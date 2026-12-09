@@ -7,8 +7,10 @@ function fn(src,name){const start=src.indexOf('function '+name+'('),end=src.inde
 test('the guarded index byte entrypoint rejects alternate hosts and coalesces exact concurrent quote requests',async()=>{
  let calls=0,release;
  const pending=new Promise(resolve=>{release=resolve;});
- const c=vm.createContext({URL,Promise,_inflight:new Map(),txGet:async()=>{calls++;await pending;return Buffer.from('fixture');}});
- vm.runInContext(fn(em,'dedup')+'\n'+fn(em,'requestQuoteBytes'),c);
+ const c=vm.createContext({URL,Promise,Buffer,_inflight:new Map(),txGet:async()=>{calls++;await pending;return Buffer.from('fixture');}});
+ // Execute the actual counter declaration alongside the extracted production functions.
+ const dedupState=em.match(/^const _inflightObserved=.*;$/m)?.[0]||'';
+ vm.runInContext(dedupState+'\n'+fn(em,'dedup')+'\n'+fn(em,'requestQuoteBytes'),c);
  for(const url of ['https://72.push2.eastmoney.com/q=sh000001','http://qt.gtimg.cn/q=sh000001',
   'https://user:password@qt.gtimg.cn/q=sh000001','https://qt.gtimg.cn/q=sh000001?other=1','https://qt.gtimg.cn/other'])
   await assert.rejects(c.requestQuoteBytes(url));

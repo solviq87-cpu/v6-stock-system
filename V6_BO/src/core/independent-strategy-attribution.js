@@ -20,7 +20,14 @@ function pointInTime(signal,entryDate){
  const availability=RECEIPT_FIELDS.slice(3).filter(k=>Object.hasOwn(signal,k)).map(k=>researchInstant(signal[k]));
  if(!present.length&&!availability.length)return {status:'undated-receipt',certified:false,entryCutoff:null};
  const times=present.map(k=>researchInstant(signal[k])),cutoff=entryDate?Date.parse(entryDate+'T09:30:00+08:00'):null;
- if(availability.some(t=>t===null||cutoff!==null&&t>=cutoff)||times.some(t=>t===null)||times.some((t,i)=>i&&t<times[i-1])||
+ // Passing the opening cutoff does not make an internally impossible receipt
+ // valid. Use the same declared time relationships as the native daily inputs;
+ // absent legacy fields remain unknown and are never filled from other clocks.
+ const ordered=[['knownAt','availableAt'],['firstKnownAt','availableAt'],
+  ['firstKnownAt','recordedAt'],['receivedAt','recordedAt']];
+ const reversed=ordered.some(([before,after])=>Object.hasOwn(signal,before)&&Object.hasOwn(signal,after)&&
+  researchInstant(signal[before])>researchInstant(signal[after]));
+ if(reversed||availability.some(t=>t===null||cutoff!==null&&t>=cutoff)||times.some(t=>t===null)||times.some((t,i)=>i&&t<times[i-1])||
   times.some(t=>t<Date.parse(signal.date+'T00:00:00+08:00'))||
   cutoff!==null&&times.some(t=>t>=cutoff))return {status:'invalid-or-late',certified:false,entryCutoff:cutoff};
  return {status:present.length===fields.length&&cutoff!==null?'declared-before-entry':'partial-receipt',certified:false,entryCutoff:cutoff};
@@ -157,7 +164,10 @@ function attributeIndependentStrategies(history,{evidence=[],feeBps=8,slippageBp
     const favorable=(Math.max(entry,buy.high,sell.open)/entry-1)*100;
     const excursion={maxAdversePct:round(adverse),maxFavorablePct:round(favorable),
      basis:'modeled-entry-price-to-entry-session-extrema-and-exit-opening-print',executionCertified:false};
-    opportunity=attribution?{status:'paper-estimate',costAssumptions:{feeBps,slippageBps,sellTaxBps},excursion,entryDate:dates[i+1],exitDate:dates[i+2],netReturnPct:attribution.netReturnPct,attribution}:
+    // Retain the original historical opening reference for the existing offline
+     // proposal consumer. It is not a prospective quote or a certified fill;
+     // the simulator applies its own slippage and execution gates.
+     opportunity=attribution?{status:'paper-estimate',costAssumptions:{feeBps,slippageBps,sellTaxBps},excursion,entryDate:dates[i+1],exitDate:dates[i+2],entryPrice:buy.open,entryPriceBasis:'historical-entry-session-open',netReturnPct:attribution.netReturnPct,attribution}:
      {status:'blocked',reason:'收益或成本数值无法进行有限值对账'};
    }
   }
@@ -172,7 +182,7 @@ function attributeIndependentStrategies(history,{evidence=[],feeBps=8,slippageBp
    winRatePct:returns.length?round(returns.filter(x=>x>0).length/returns.length*100):null,
    meanNetReturnPct:mean(returns)}];
  }));
- return {schemaVersion:1,mode:'independent-offline-attribution',canTrade:false,verifiedLive:false,
+ return {schemaVersion:1,mode:'independent-offline-attribution',receiptValidationVersion:'v6-independent-receipt-2',canTrade:false,verifiedLive:false,
   priceBasis,executionCertification:'paper-estimate-only',
   datasetFingerprint:crypto.createHash('sha256').update(JSON.stringify(history)).digest('hex'),
   evidenceFingerprint:crypto.createHash('sha256').update(JSON.stringify(evidence)).digest('hex'),

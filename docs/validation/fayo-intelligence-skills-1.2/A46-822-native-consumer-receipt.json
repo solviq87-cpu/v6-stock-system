@@ -1,0 +1,227 @@
+{
+  "number": 46,
+  "id": "cls-morning-briefing",
+  "status": "local-engineering-verified-awaiting-parent-registration-and-combined-ci",
+  "localWorkflowReview": {
+    "schemaVersion": 1,
+    "sourceCommit": "9db6c07542025542fa39fae56f2312e6129d66d3",
+    "ciHead": "9db6c07542025542fa39fae56f2312e6129d66d3",
+    "workflowRunId": 47767143164,
+    "jobId": 146455046431,
+    "scope": "原盘前简报本地工作流：08:50原定时窗口、盘前资讯及最近有效市场证据汇总，原来源和发布时间、去重及修订撤回、偏好筛选、私密预览和既有摘要调度/发送队列，权限与投递回执分离。",
+    "remaining": "真实盘前资讯持续供数、外部CLS来源授权、生产时段自然触发与真实私密接收仍待相应原数据、生产和消息任务验收。",
+    "files": [
+      {
+        "path": "server.js",
+        "blobSha": "d0434b63cbdc126b63558e45416dc4d079927822"
+      },
+      {
+        "path": "src/core/investment-assistant-center.js",
+        "blobSha": "8f87305c76ecfc67ee41b75140cbb8a1b18f4aae"
+      },
+      {
+        "path": "src/core/investment-assistant-preferences.js",
+        "blobSha": "fa25d8a970a8d56bef95bbd4d230327f120cfc8e"
+      },
+      {
+        "path": "src/core/investment-assistant-message.js",
+        "blobSha": "5c0148ee30d13f5d1c0d4901b3ab5472c7ee09cf"
+      },
+      {
+        "path": "src/server/investment-assistant-runtime.js",
+        "blobSha": "3b54b078b115183f567c6ec415464601415d9815"
+      },
+      {
+        "path": "src/server/investment-assistant-settings.js",
+        "blobSha": "1c67b183cab64ba56be492f5e01af74f8a038602"
+      },
+      {
+        "path": "src/server/investment-assistant-policy.js",
+        "blobSha": "60df5a990376ba4b19cceb38c1d40e1fd85f8cb5"
+      },
+      {
+        "path": "src/server/assistant-snapshot-sources.js",
+        "blobSha": "7daf318173567531613c8eee5ac2f8af7b9e0e30"
+      },
+      {
+        "path": "src/server/assistant-send-authority.js",
+        "blobSha": "a81205c56b6cedb31ea625f3ce9f13cf5f1dc35e"
+      },
+      {
+        "path": "feishuq.js",
+        "blobSha": "25e3a15222f8db0b41a75ffdda293242c990603a"
+      },
+      {
+        "path": "tests/investment-assistant-center.test.js",
+        "blobSha": "6bde4db8b9d47a7e252e43876cd0097300918bed"
+      },
+      {
+        "path": "tests/investment-assistant-preferences.test.js",
+        "blobSha": "2f0ed227f904399fe12598b23b6c8a585d5f33f9"
+      },
+      {
+        "path": "tests/investment-assistant-report-preferences.test.js",
+        "blobSha": "2a21584f9fd14b8dfecbc10205d7179b081a3874"
+      },
+      {
+        "path": "tests/investment-assistant-runtime.recovered-subset.test.js",
+        "blobSha": "97f7ee101569919295685fdba11221bc73734c61"
+      },
+      {
+        "path": "tests/investment-assistant-news-recheck.test.js",
+        "blobSha": "aa9aef09d16fcb65fbc24dd9af11fdf0af9fedc0"
+      },
+      {
+        "path": "tests/investment-assistant-http.test.js",
+        "blobSha": "f692e66e0ea91d6797e534695a33b18ad89c080c"
+      },
+      {
+        "path": "tests/assistant-send-authority.test.js",
+        "blobSha": "1e99f40e318b10d51a0aa4febd23966cb5b0bc91"
+      },
+      {
+        "path": "tests/assistant-snapshot-sources.test.js",
+        "blobSha": "0d11e188bdc3ed8dcb8cac15d13def8c31c26c34"
+      },
+      {
+        "path": "tests/assistant-approved-timing.test.js",
+        "blobSha": "fa305ba51467607add9a662f521649971bd5fcee"
+      }
+    ],
+    "checks": [
+      {
+        "testPath": "tests/investment-assistant-center.test.js",
+        "number": 7117,
+        "title": "five report kinds use the original snapshots with bounded common message structure"
+      },
+      {
+        "testPath": "tests/investment-assistant-center.test.js",
+        "number": 7110,
+        "title": "stale and previous-day snapshots retain original dates and are explicitly historical"
+      },
+      {
+        "testPath": "tests/investment-assistant-center.test.js",
+        "number": 7115,
+        "title": "news preserves publication time, merges duplicate headlines and does not certify keyword sentiment"
+      },
+      {
+        "testPath": "tests/investment-assistant-center.test.js",
+        "number": 7121,
+        "title": "operations never become scheduled market evidence and dated news remains a news summary"
+      },
+      {
+        "testPath": "tests/investment-assistant-center.test.js",
+        "number": 7119,
+        "title": "missing calendar identity or expired reports remain unavailable without creating fresh clocks"
+      },
+      {
+        "testPath": "tests/investment-assistant-news-recheck.test.js",
+        "number": 7153,
+        "title": "the real root preview and queue use one review hook and freeze only actually rendered news evidence"
+      },
+      {
+        "testPath": "tests/investment-assistant-news-recheck.test.js",
+        "number": 7154,
+        "title": "a same-title journal revision blocks the already frozen queued summary without waiting for source refresh"
+      },
+      {
+        "testPath": "tests/investment-assistant-news-recheck.test.js",
+        "number": 7155,
+        "title": "a terminal retraction invalidates the frozen queue even when the old title and positive cache remain"
+      },
+      {
+        "testPath": "tests/investment-assistant-http.test.js",
+        "number": 7138,
+        "title": "assistant settings persist across authenticated devices, relogin and process replacement; stale edits cannot overwrite them"
+      },
+      {
+        "testPath": "tests/investment-assistant-http.test.js",
+        "number": 7140,
+        "title": "assistant preview/defaults/history require editor access and reset reuses the original configuration CAS"
+      },
+      {
+        "testPath": "tests/investment-assistant-http.test.js",
+        "number": 7141,
+        "title": "an unrecorded future calendar remains unknown at the actual HTTP adapter"
+      },
+      {
+        "testPath": "tests/investment-assistant-runtime.recovered-subset.test.js",
+        "number": 7232,
+        "title": "queued policy version changes, revoked preference and role ABA are blocked on actual dispatch"
+      },
+      {
+        "testPath": "tests/investment-assistant-runtime.recovered-subset.test.js",
+        "number": 7225,
+        "title": "normal in-process ticks never replay an accepted or still pending scheduled report"
+      },
+      {
+        "testPath": "tests/investment-assistant-runtime.recovered-subset.test.js",
+        "number": 7226,
+        "title": "timeout and ambiguous receipts remain unknown through restart without automatic resend"
+      },
+      {
+        "testPath": "tests/assistant-snapshot-sources.test.js",
+        "number": 739,
+        "title": "source record replacement and vanished original records revoke an already queued report"
+      },
+      {
+        "testPath": "tests/investment-assistant-report-preferences.test.js",
+        "number": 7205,
+        "title": "a news category toggle cannot be bypassed by the containing research card"
+      },
+      {
+        "testPath": "tests/investment-assistant-report-preferences.test.js",
+        "number": 7204,
+        "title": "disabling market keeps a factual news summary without borrowing the omitted market source"
+      },
+      {
+        "testPath": "tests/assistant-approved-timing.test.js",
+        "number": 313,
+        "title": "the production server callback reads the original store and refuses authority changes"
+      },
+      {
+        "testPath": "tests/investment-assistant-preferences.test.js",
+        "number": 7179,
+        "title": "the five configured default times select only their own existing report type"
+      },
+      {
+        "testPath": "tests/investment-assistant-preferences.test.js",
+        "number": 7180,
+        "title": "catchup expires at five minutes and auction never crosses continuous-session opening"
+      },
+      {
+        "testPath": "tests/investment-assistant-preferences.test.js",
+        "number": 7184,
+        "title": "a real closed holiday permits research evening only, with optional Sunday summary"
+      },
+      {
+        "testPath": "tests/investment-assistant-preferences.test.js",
+        "number": 7186,
+        "title": "Shanghai midnight cannot replay yesterday and output is independent of host timezone"
+      }
+    ]
+  },
+  "localTestFiles": 9,
+  "localTests": 125,
+  "localPass": 125,
+  "localFail": 0,
+  "localSkipped": 0,
+  "localDurationMs": 5757.866437,
+  "localLog": "a46-existing-consumers.log",
+  "fullCiTests": 14449,
+  "fullCiPass": 14449,
+  "fullCiFail": 0,
+  "fullCiSkipped": 0,
+  "sourceFilesUnmodifiedDuringTest": true,
+  "newCodeNecessary": false,
+  "fieldVerification": false,
+  "externalApproved": false,
+  "newFeesCny": 0,
+  "sourceChain": [
+    "original news gate and immutable journal",
+    "investmentAssistantSnapshot",
+    "buildAssistantScheduledReport(premarket)",
+    "existing digest guard investmentAssistantRuntime.tick",
+    "original private queue with repeated authorization and receipt review"
+  ]
+}

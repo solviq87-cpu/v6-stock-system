@@ -280,3 +280,50 @@ test('original decision quote 15-second boundary survives native settlement and 
   assert.deepEqual(fs.readFileSync(x.file),ledger);
  }
 });
+
+test('L31 original frozen selection consumes only the actually archived complete FIFO settlement, preserving pre-exit history',t=>{
+ const x=setup(t),at=Date.parse('2026-11-20T10:00:15+08:00'),plan=automaticPlan(x,{at}),day=aShareCalendarDate(at);
+ const {freezeBoard,dailyReview}=require('../src/core/daily-pick-review');
+ const {createPaperExecutionReportStore}=require('../src/core/paper-execution-report-store');
+ const {executionEvidence}=require('../src/core/pick-execution-evidence');
+ const root=path.join(x.dir,'pick-review'),workspaceRoot=path.join(x.dir,'workspace'),executionRoot=path.join(x.dir,'reports'),authorize=()=>true;
+ // The bundled original calendar was first observed on Nov 12. This
+ // positive path uses a later trading date; the negative pre-observation
+ // path below keeps the original look-ahead guard intact.
+ assert.equal(require('../src/core/research-calendar-source').readResearchCalendar({asOf:Date.parse('2026-11-04T10:00:15+08:00')}).status,'unavailable');
+ // Same frozen price/decision evidence in the plan and the original selection.
+ plan.decisionEvidence.quoteBasis.price=plan.entryMax;
+ const card={...plan.decisionEvidence,name:'原候选',reason:'原冻结研究',priceBasis:'unadjusted',quoteBasis:{...plan.decisionEvidence.quoteBasis,code:plan.code},
+  plan:{...plan.decisionEvidence.plan,decisionId:plan.decisionId}};
+ freezeBoard(root,{authority:card.authority,schemaVersion:1,day,calculatedAt:card.calculatedAt,sessionOpen:true,ruleVersion:'original-l31-test',
+  scan:{status:'finished'},weather:{status:'green'},reasons:[],cards:[card]}, {now:card.calculatedAt,authorize});
+ x.service.adoptLegacy({initial:100000,cash:100000,enabled:true,positions:{},trades:[],realized:0});
+ nativeBuy(x,plan,at);let now=Date.parse(day+'T15:30:00+08:00');
+ const store=createPaperExecutionReportStore({root:executionRoot,clock:()=>now,canWrite:authorize});
+ const save=()=>store.save({day,now,book:x.service.read(),plans:[plan],observations:[],conditionalOrders:[],sources:{ledgerReadAt:now}});
+ const cfg={root,workspaceRoot,executionRoot,day,authorize};
+ const first=save(),early=dailyReview({...cfg,now,save:true});
+ assert.equal(early.rows[0].execution.paperReturn.status,'entry-only');
+ assert.equal(early.rows[0].execution.paperReturn.netReturnPct,null);
+ assert.equal(first.report.planSettlements.rows.length,0);
+ const earlyAt=now;
+ x.fill('exit-l31','sell',11,100,'2026-11-23T11:00:00');
+ now=Date.parse('2026-11-23T15:30:00+08:00');
+ const bytes=fs.readFileSync(x.file),book=x.service.read(),later=save();
+ const result=dailyReview({...cfg,now,save:true}),row=result.rows[0],e=row.execution;
+ assert.equal(e.paperReturn.status,'reconciled-paper-outcome');assert.equal(e.observationExecution.paperLedgerNetReturnPct,e.paperReturn.netReturnPct);
+ assert.equal(e.paperReturn.netPnlCny,book.account.events.at(-1).realizedPnl);
+ assert.equal(e.paperReturn.costBasisCny,book.account.events.at(-1).costBasis);
+ assert.ok(Math.abs(e.paperReturn.netReturnPct-100*e.paperReturn.netPnlCny/e.paperReturn.costBasisCny)<1e-8);
+ assert.equal(e.observationExecution.paperSettlement.exitFills[0].eventId,'exit-l31-fill');
+ assert.equal(e.observationExecution.paperSettlement.recordedAt,now);
+ assert.equal(e.observationExecution.paperSettlement.reportHash,later.reportHash);
+ assert.equal(e.settledReturn.netReturnPct,null);assert.equal(row.windows[0].netReturn,null);
+ assert.equal(result.counts.selected,1);assert.equal(e.observationExecution.canTrade,false);
+ assert.deepEqual(fs.readFileSync(x.file),bytes);
+ assert.equal(dailyReview({...cfg,now:earlyAt}).rows[0].execution.paperReturn.netReturnPct,null);
+ assert.equal(dailyReview({...cfg,now:now+1000}).rows[0].execution.paperReturn.netReturnPct,e.paperReturn.netReturnPct);
+ now+=1000;assert.equal(save().reportHash,later.reportHash);
+ const corrupt=structuredClone(later);corrupt.report.planSettlements.rows[0].netPnlCents++;
+ assert.equal(executionEvidence(row,day,{paper:corrupt},now).paperReturn.netReturnPct,null);
+});

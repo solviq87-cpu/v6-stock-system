@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-09",
+  "sourceCommit": "114d36279458cbe7572b73867b111be6a5a5549b",
+  "priorFormal": {
+    "original141": 118,
+    "original41": 26,
+    "total": 144
+  },
+  "originalTaskbook": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_B.txt",
+    "blob": "69766bf8e0316c9276deeeceb86db83987a9ae74",
+    "item": "40",
+    "originalTarget": "固定可信版本及校验值，检查许可证、漏洞、安装脚本和兼容性；不执行未知远程安装脚本。"
+  },
+  "activation": {
+    "merged": false,
+    "condition": "仅裁决原B40自身依赖治理条件。下列既有实际审计及精确锁对账可供原范围验收；若当前实际适用依赖的许可证、漏洞、安装脚本、固定校验值或兼容性仍有必要缺证，不计结案。准确候选头原门禁成功并正常同树合并后仍须独立裁决；不能仅凭登记或CI增加完成数。"
+  },
+  "changes": [
+    {
+      "id": "B40",
+      "acceptedCandidate": true,
+      "assessment": "exact-current-lock-inheritance-and-bounded-dependency-review-candidate",
+      "finding": "两份当前npm锁共80个非根包位置，均含版本、integrity和license字段。BO锁2项，WEB锁78项，后者自11月28日75项增加3项并更新ws；不能把旧75项审计视为新锁完整证据。已实际读取12月3日原安全回执所绑定的源码86e8743e9693418dea77daede278d49da6a12d36两份锁并与当前dev比对：两份Git blob均完全一致。继承该次两个npm锁零报告、12月2日15项PyPI版本公告查询、11月28日57组件许可及六wheel固定哈希离线安装。另核对12月8日#915准确头真实verify-web安装命令使用ignore-scripts，43/43通过。当前有未认证的可选依赖、旧Streamlit及需独立处置的未审查安全公告；不声称全宿主或全部依赖无漏洞。",
+      "locks": [
+        {
+          "path": "V6_BO/package-lock.json",
+          "blob": "24b191b0aa18fc9227bbac9f790273502eff7a7e",
+          "priorAuditedSource": "86e8743e9693418dea77daede278d49da6a12d36",
+          "identicalBlob": true,
+          "nonRootPositions": 2,
+          "missingVersionIntegrityLicense": 0,
+          "hasInstallScript": [],
+          "optional": "@tencent-ai/workbuddy-cloud-sdk 0.1.4-dev.ca27990.202610161713；原核心离线安装omit=optional，不认证该SDK完整许可/运行或实际安装。"
+        },
+        {
+          "path": "V6_WEB/package-lock.json",
+          "blob": "c6f7fc4a03124fce51336941fd70753bd58be348",
+          "priorAuditedSource": "86e8743e9693418dea77daede278d49da6a12d36",
+          "identicalBlob": true,
+          "nonRootPositions": 78,
+          "missingVersionIntegrityLicense": 0,
+          "hasInstallScript": [
+            "esbuild@0.25.12"
+          ],
+          "deltaFrom20261128": {
+            "priorBlob": "0108be787c2d3cd08cf98ee6ad280b25d52791a8",
+            "priorPositions": 75,
+            "added": [
+              "fast-check@4.3.0",
+              "pure-rand@7.0.1",
+              "fflate@0.8.3"
+            ],
+            "changed": [
+              "ws@8.22.1 -> 8.23.1"
+            ]
+          }
+        }
+      ],
+      "sourceBlobs": {
+        "V6_BO/package.json": "3fdb049d80a9cedc9e74da483e0ce310ddbe3400",
+        "V6_WEB/package.json": "fcdd482026a2f5e4796071bc896361c7c231dfac",
+        "V6_BO/tools/requirements-models.txt": "fa718f1fba42c55b393f7624ae21d8a9c669cd9a",
+        "V6_BO/tools/requirements-models-optional.txt": "1333cb6dee47ffc012b676619643186f0ab59979",
+        "V6_BO/requirements-research-sources.txt": "ffd64ae21ea7143907d313fda52ca2808db23eee",
+        "V6_BO/requirements-six-photo-sources.txt": "c2d0561bdd148e201ad3ed90719fe836852a735a",
+        "streamlit_readonly/requirements.txt": "1cf23848076b09d8f254c05b18d3874e1aa5ddbe",
+        "streamlit_readonly/README.md": "7a631a56983b8ffd7fa3d63a396fa9ca96aeda13",
+        "V6_BO/scripts/build-fayo-static.js": "88aa89c9fff4854e267252a4047493b7034942dd",
+        ".github/workflows/v6-ui-browser.yml": "3120410a1d2e485336cf90c8dfc1b423847ab3d3",
+        "scripts/audit-engineering-inventory.py": "06b09dbc19582af43395f5da5c93d20c61c22d2c",
+        "V6_BO/tests/runtime-dependency-audit.test.js": "9880580b685ed2379db6bbbcb6ca7042ea17540b"
+      },
+      "inheritedEvidence": [
+        {
+          "path": "docs/validation/fayo-system-integration/regression.json",
+          "blob": "c78f82f43b78ffddfa5bafc231a91ab98392c589",
+          "scope": "12月3日原实际npm审查BO/WEB均0报告；准确原锁blob与当前相同。不是本次新npm audit，也不代表不存在新公告。"
+        },
+        {
+          "path": "docs/validation/fayo-system-integration/REUSE.md",
+          "blob": "5f4a34ec5b79b6be042a7307941105b89d13f567",
+          "scope": "fflate固定版本、MIT许可、实际构建使用边界、0.8.2->0.8.3原修复及复扫。"
+        },
+        {
+          "path": "docs/validation/fayo-system-integration/python-packages.json",
+          "blob": "b460296ebb8216fb63a22f232712491020dd01df",
+          "scope": "2026-12-02 15个准确包版本公告回执，旧Streamlit6标识含别名重复，保留风险，不冒充当前所有Python传递依赖审计。"
+        },
+        {
+          "path": "docs/validation/fayo-m-offline-closeout-20261128/kit-components.json",
+          "blob": "05e49e99b325053a1fc41ada117eea49fdb6675f",
+          "scope": "57条实际组件、原许可文本与哈希绑定；仅已安装基线及浏览器构建范围。"
+        },
+        {
+          "path": "docs/validation/fayo-m-offline-closeout-20261128/kit-manifest.json",
+          "blob": "ec7e6e58e16cba5a75431b10bf99ea14df81012d",
+          "scope": "198载荷、六wheel及Node固定哈希，不认证当前新装环境所有包或未安装SDK。"
+        },
+        {
+          "path": "docs/validation/fayo-m-offline-closeout-20261128/python-vulnerability-receipt.json",
+          "blob": "b633749af92a618a4d77dd584293b5117e78c386",
+          "scope": "2026-11-28 pip-audit 2.10.1；基础6包、现有可选模型9包均无当时报告。"
+        },
+        {
+          "path": "docs/validation/fayo-m-offline-closeout-20261128/offline-install-receipt.json",
+          "blob": "f9e6545760f3de11541b308dbb06b1a4729dedb1",
+          "scope": "真实内核禁网、npm ci ignore-scripts、pip require-hashes only-binary、pip check、三模型和前端构建成功；空缓存预期拒绝。旧环境非全平台认证。"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-840-base-integration-20261208/frontend-build-receipt.json",
+          "blob": "6b8c944cc2c3f6e0a4c89ece68348288904baae1",
+          "scope": "现有固定esbuild/fflate/TypeScript实际单文件构建、源码一致性和原交接检查通过；不是生产部署。"
+        }
+      ],
+      "currentNativeEvidence": {
+        "pr": 915,
+        "head": "9701dd8977de4eda631c54a2926a15ff69ae2d4c",
+        "run": 48152794886,
+        "job": 147784090290,
+        "actualRead": [
+          "npm ci --prefix V6_BO --omit=optional --ignore-scripts --no-audit --no-fund",
+          "npm ci --ignore-scripts --no-audit --no-fund",
+          "# tests 43",
+          "# pass 43"
+        ],
+        "scope": "真实固定依赖安装和兼容性回执，禁止执行安装脚本；该次并非新漏洞审计。"
+      },
+      "advisoryDisposition": [
+        {
+          "url": "https://github.com/advisories/GHSA-37g9-w4hg-h9qr",
+          "id": "CVE-2026-140009",
+          "finding": "已审查公告受影响8.x低于8.23.0；当前锁8.23.1不在该区间。仅对该条公告裁决。"
+        },
+        {
+          "url": "https://github.com/advisories/GHSA-px8p-9vwx-vf98",
+          "id": "CVE-2026-45820",
+          "finding": "已审查公告0.8.0至0.8.2受影响、0.8.3修复。当前锁0.8.3。"
+        },
+        {
+          "url": "https://github.com/advisories/GHSA-3xf2-c6c2-98qc",
+          "id": "CVE-2026-122146",
+          "finding": "未审查公告描述包含fflate至0.8.3的unzipSync风险；数据库未给受影响包版本或修复版。当前静态构建源码明确仅导入inflateSync、strFromU8，无unzipSync；记录此受限消费路径而非宣布包安全。仍需原完整适用消费者/公告处置审查。"
+        }
+      ],
+      "retainedBoundary": [
+        "本轮实际尝试直接访问公开npm registry失败（DNS无法解析），没有取得新的完整SCA回执或包载荷，不虚构新扫描。",
+        "旧Streamlit为独立可选预览，当前原生Windows限制>=1.54；旧Linux/Python3.9保留1.32.0，真实适用性及独立托管状态仍未知，不声称已修复或已安全上线。",
+        "可选未安装SDK、动态Python传递依赖、实际宿主、平台与当前版本的全部安全许可尚未认证；不能仅凭锁字段认定完整源实审。如属于B40原必要范围则保持未结案。"
+      ],
+      "actualNewRuntimeCode": false,
+      "actualNewTests": false
+    }
+  ],
+  "summary": {
+    "candidateIds": [
+      "B40"
+    ],
+    "conditionalIncrement": 1,
+    "formalUnchanged": 144,
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "noNewRuntimeCode": true,
+  "noNewTests": true,
+  "productionWrites": 0
+}

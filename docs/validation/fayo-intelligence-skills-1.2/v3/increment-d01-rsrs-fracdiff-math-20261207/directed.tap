@@ -1,0 +1,117 @@
+TAP version 13
+# Subtest: A01 RSRS 数学口径正确且常量低价返回 unknown，不伪造斜率
+ok 1 - A01 RSRS 数学口径正确且常量低价返回 unknown，不伪造斜率
+  ---
+  duration_ms: 8.612777
+  type: 'test'
+  ...
+# Subtest: A01 RSRS 因果性：修改未来 bar 不影响已产出时点；历史不足与非法输入显式拒绝
+ok 2 - A01 RSRS 因果性：修改未来 bar 不影响已产出时点；历史不足与非法输入显式拒绝
+  ---
+  duration_ms: 10.969023
+  type: 'test'
+  ...
+# Subtest: A02 Theil–Sen 对单个极端价格稳健，OLS 被显著拉动；divergence 如实报告
+ok 3 - A02 Theil–Sen 对单个极端价格稳健，OLS 被显著拉动；divergence 如实报告
+  ---
+  duration_ms: 5.422761
+  type: 'test'
+  ...
+# Subtest: A06 中期动量剔除近月且与近月反转分列；次新股历史不足不补造长窗口
+ok 4 - A06 中期动量剔除近月且与近月反转分列；次新股历史不足不补造长窗口
+  ---
+  duration_ms: 1.100597
+  type: 'test'
+  ...
+# Subtest: A07 相同总收益下：渐进上涨 FIP 更负，跳跃上涨集中度更高；零收益日单列
+ok 5 - A07 相同总收益下：渐进上涨 FIP 更负，跳跃上涨集中度更高；零收益日单列
+  ---
+  duration_ms: 0.858518
+  type: 'test'
+  ...
+# Subtest: A08 分母近零不产生无限分；平价格显式 flat-price；分母随结果公开
+ok 6 - A08 分母近零不产生无限分；平价格显式 flat-price；分母随结果公开
+  ---
+  duration_ms: 4.041525
+  type: 'test'
+  ...
+# Subtest: D01 A01 nondegenerate RSRS slope, fit and prior-only population z-score match independent pairwise arithmetic
+ok 7 - D01 A01 nondegenerate RSRS slope, fit and prior-only population z-score match independent pairwise arithmetic
+  ---
+  duration_ms: 9.369399
+  type: 'test'
+  ...
+# D01_RSRS_INDEPENDENT {"windows":257,"nonzeroZ":212,"constantLow":23,"constantHighIncluded":8,"historyCapped":184,"currentExclusionDistinguished":212,"populationDenominatorDistinguished":212}
+# Subtest: A03 Kalman 过滤严格因果：未来观测变化不改已产出时点；全程无后向平滑
+ok 8 - A03 Kalman 过滤严格因果：未来观测变化不改已产出时点；全程无后向平滑
+  ---
+  duration_ms: 7.269268
+  type: 'test'
+  ...
+# Subtest: A03 缺失观测只走预测步不吸收伪造价格；常量序列斜率收敛到零
+ok 9 - A03 缺失观测只走预测步不吸收伪造价格；常量序列斜率收敛到零
+  ---
+  duration_ms: 5.324201
+  type: 'test'
+  ...
+# Subtest: A04 分数阶差分：d=0 恒等、d=1 一阶差分、截断宽度固定且因果
+ok 10 - A04 分数阶差分：d=0 恒等、d=1 一阶差分、截断宽度固定且因果
+  ---
+  duration_ms: 1.279403
+  type: 'test'
+  ...
+# Subtest: A05 因果带通：预热期显式标记、早期输出不受未来影响、周期信号有响应
+ok 11 - A05 因果带通：预热期显式标记、早期输出不受未来影响、周期信号有响应
+  ---
+  duration_ms: 5.244487
+  type: 'test'
+  ...
+# Subtest: A05 预热评估与参数门禁
+ok 12 - A05 预热评估与参数门禁
+  ---
+  duration_ms: 6.121157
+  type: 'test'
+  ...
+# Subtest: D01 A05 actual bandpass matches closed-form impulse convolution through startup, a jump and mixed frequencies
+ok 13 - D01 A05 actual bandpass matches closed-form impulse convolution through startup, a jump and mixed frequencies
+  ---
+  duration_ms: 7.223578
+  type: 'test'
+  ...
+# Subtest: D01 A05 measured frequency gain and phase agree with the independent transfer function
+ok 14 - D01 A05 measured frequency gain and phase agree with the independent transfer function
+  ---
+  duration_ms: 3.500355
+  type: 'test'
+  ...
+# D01_BANDPASS_RESPONSE {"options":{"period":20,"bandwidth":0.3},"burnIn":800,"sampleCount":400,"measurements":[{"cycleBars":10,"gain":4.135469077921221,"phaseRadians":-1.189114552178257,"principalPhaseDelayBars":1.8925345888167509},{"cycleBars":20,"gain":10.987350062256002,"phaseRadians":0.14413340999981084,"principalPhaseDelayBars":-0.45879089332321427},{"cycleBars":40,"gain":3.7639808419340586,"phaseRadians":1.2249194026084176,"principalPhaseDelayBars":-7.7980791125720454}]}
+# Subtest: D01 A03 original scalar Kalman states agree with independent matrix/Joseph observations and predictions
+ok 15 - D01 A03 original scalar Kalman states agree with independent matrix/Joseph observations and predictions
+  ---
+  duration_ms: 39.626624
+  type: 'test'
+  ...
+# D01_KALMAN_MATRIX {"compared":954,"maxLevelError":1.4210854715202004e-14,"maxSlopeError":2.998462751962333e-15}
+# Subtest: D01 A03 same-window step delays retain an exact EMA reference without implying financial superiority
+ok 16 - D01 A03 same-window step delays retain an exact EMA reference without implying financial superiority
+  ---
+  duration_ms: 7.347426
+  type: 'test'
+  ...
+# D01_STEP_RESPONSE {"stepAtBar":80,"sampleBars":240,"delayOrigin":"first post-step bar = 0","meaning":"first threshold crossing, not settling time or a backdated signal","measurements":[{"emaSpan":5,"fraction":0.5,"emaFirstCrossingBars":1,"kalmanFirstCrossingBars":3},{"emaSpan":5,"fraction":0.95,"emaFirstCrossingBars":7,"kalmanFirstCrossingBars":9},{"emaSpan":20,"fraction":0.5,"emaFirstCrossingBars":6,"kalmanFirstCrossingBars":3},{"emaSpan":20,"fraction":0.95,"emaFirstCrossingBars":29,"kalmanFirstCrossingBars":9},{"emaSpan":60,"fraction":0.5,"emaFirstCrossingBars":20,"kalmanFirstCrossingBars":3},{"emaSpan":60,"fraction":0.95,"emaFirstCrossingBars":89,"kalmanFirstCrossingBars":9}]}
+# Subtest: D01 A04 noninteger fractional weights, strict cutoff and warmup convolution match independent binomial arithmetic
+ok 17 - D01 A04 noninteger fractional weights, strict cutoff and warmup convolution match independent binomial arithmetic
+  ---
+  duration_ms: 2.355037
+  type: 'test'
+  ...
+# D01_FRACDIFF_INDEPENDENT {"coefficientBasis":"exact binomial products; d=1/2 central-binomial form","measurements":[{"d":0.5,"tau":0.0625,"width":4,"firstExcluded":-0.0390625},{"d":0.5,"tau":0.0634765625,"width":3,"firstExcluded":-0.0625},{"d":0.5,"tau":0.0615234375,"width":4,"firstExcluded":-0.0390625},{"d":0.4,"tau":0.04,"width":5,"firstExcluded":-0.029952},{"d":0.75,"tau":0.03,"width":4,"firstExcluded":-0.02197265625}]}
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 287.434805

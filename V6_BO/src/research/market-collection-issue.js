@@ -5,10 +5,12 @@
 const adapterIssues = new Set([
   'access-denied', 'rate-limited', 'timeout', 'network-unavailable',
   'certificate-error', 'http-error', 'source-failed', 'empty-response',
-  'invalid-response', 'invalid-clock', 'no-usable-data', 'local-capacity'
+  'invalid-response', 'invalid-clock', 'no-usable-data', 'local-capacity',
+  'legacy-cooldown-unattributed'
 ]);
 function collectionIssue(error) {
   if (error instanceof SyntaxError) return 'invalid-response';
+  if (error?.code === 'MARKET_RESTRICTED' && error.restrictionOrigin === 'legacy-other-unattributed') return 'legacy-cooldown-unattributed';
   const status = error?.statusCode ?? error?.status ?? error?.response?.status;
   if (status === 401 || status === 403) return 'access-denied';
   if (status === 429) return 'rate-limited';
@@ -26,12 +28,15 @@ function collectionIssue(error) {
 const archiveIssues=new Set([
   'WORKSPACE_BUSY','MARKET_ARCHIVE_AUTHORITY','MARKET_ARCHIVE_CAPACITY',
   'MARKET_ARCHIVE_INTEGRITY','MARKET_ARCHIVE_LOCK_BUSY','MARKET_ARCHIVE_LOCK_FAILED',
+  'MARKET_ARCHIVE_MEMORY_PRESSURE','MARKET_ARCHIVE_WORKER_OUT_OF_MEMORY',
   'MARKET_ARCHIVE_STORAGE_FULL','MARKET_ARCHIVE_STORAGE_UNWRITABLE','MARKET_ARCHIVE_STORAGE_IO',
   'MARKET_ARCHIVE_WORKER_TIMEOUT','MARKET_ARCHIVE_WORKER_EXIT','MARKET_ARCHIVE_WORKER_START',
   'MARKET_ARCHIVE_WORKER_ERROR','MARKET_ARCHIVE_WORKER_UNAVAILABLE',
   'MARKET_ARCHIVE_REJECTED','MARKET_ARCHIVE_INVALID_RECEIPT'
 ]);
 function archiveWorkerIssue(error){
+  if(error?.code==='SHORTLINE_ARCHIVE_MEMORY_PRESSURE')return 'MARKET_ARCHIVE_MEMORY_PRESSURE';
+  if(error?.code==='ERR_WORKER_OUT_OF_MEMORY')return 'MARKET_ARCHIVE_WORKER_OUT_OF_MEMORY';
   if(error?.httpStatus===413)return 'MARKET_ARCHIVE_CAPACITY';
   if(error?.httpStatus===403||['WORKSPACE_AUTHORIZATION','WORKSPACE_AUTH_REVOKED'].includes(error?.code))
     return 'MARKET_ARCHIVE_AUTHORITY';

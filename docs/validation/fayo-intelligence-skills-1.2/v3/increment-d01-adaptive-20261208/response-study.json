@@ -1,0 +1,1155 @@
+{
+  "schemaVersion": 1,
+  "original41Id": "D01",
+  "originalResearchIds": [
+    "S2-A01",
+    "S3-A08"
+  ],
+  "sourceSha256": "1f104f038b30f8d0543abf1d95f2041902334d65efa59ef1d403143d2867485f",
+  "formulaVersion": "fayo-s2-a01-hl2-adaptive-v1",
+  "parameters": {
+    "period": 20,
+    "changeIndex": 160,
+    "length": 320
+  },
+  "inputPurpose": "deterministic-synthetic-arithmetic",
+  "frozenProbe": "Half-amplitude means the first post-step observation at or above105 after an input100→110 step. It is not a trading threshold.",
+  "statisticalLimit": "The paths are mathematical probes, not an independent financial sample. No candidate selected, ranked or promoted.",
+  "safety": {
+    "marketRequests": 0,
+    "fees": 0,
+    "productionWrites": 0,
+    "externalMessages": 0,
+    "tradePermission": false,
+    "original41AcceptedDelta": 0
+  },
+  "results": [
+    {
+      "name": "constant",
+      "inputSha256": "5193c780db968b54a0a07ba2c6626c3b005a730eee3063983166a8786d6a280e",
+      "observations": 320,
+      "elapsedMs": 42.69394,
+      "comparison": {
+        "status": "descriptive-only",
+        "reason": null,
+        "commonObservations": 206,
+        "adjacentPairs": 205,
+        "from": "2026-04-25",
+        "to": "2026-11-16",
+        "unit": "same admitted HL2 price units",
+        "commonDateFingerprint": "2e30c3961eacdeb4aa0b8f51bb1736e8a9c9a56676d080d8319ed1f1758ee44e",
+        "inputMeanAbsoluteStep": 0,
+        "metrics": {
+          "sma": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "ema": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "dema": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "tema": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "kama": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "vidya": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "frama": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 9.947598300641401e-14,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 9.947598300641403e-14
+          },
+          "mcginley": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "alma": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "hma": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "zlema": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "t3": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          }
+        },
+        "metricPolicy": "All twelve methods use exactly the same mature-date intersection. Adjacent changes never cross a missing or immature point; null never means zero."
+      },
+      "currentStatus": "descriptive-only",
+      "currentReason": null,
+      "gaps": {},
+      "methods": {
+        "sma": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "currentReason": null
+        },
+        "ema": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "currentReason": null
+        },
+        "dema": {
+          "firstValidIndex": 38,
+          "firstValidAvailability": 1770534060000,
+          "currentReason": null
+        },
+        "tema": {
+          "firstValidIndex": 57,
+          "firstValidAvailability": 1772175660000,
+          "currentReason": null
+        },
+        "kama": {
+          "firstValidIndex": 20,
+          "firstValidAvailability": 1768978860000,
+          "currentReason": null
+        },
+        "vidya": {
+          "firstValidIndex": 20,
+          "firstValidAvailability": 1768978860000,
+          "currentReason": null
+        },
+        "frama": {
+          "firstValidIndex": 20,
+          "firstValidAvailability": 1768978860000,
+          "currentReason": null
+        },
+        "mcginley": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "currentReason": null
+        },
+        "alma": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "currentReason": null
+        },
+        "hma": {
+          "firstValidIndex": 22,
+          "firstValidAvailability": 1769151660000,
+          "currentReason": null
+        },
+        "zlema": {
+          "firstValidIndex": 28,
+          "firstValidAvailability": 1769670060000,
+          "currentReason": null
+        },
+        "t3": {
+          "firstValidIndex": 114,
+          "firstValidAvailability": 1777100460000,
+          "currentReason": null
+        }
+      }
+    },
+    {
+      "name": "ramp",
+      "inputSha256": "dd96c8dd4a1086f36f8d5eb2612ee55c66536b829388578304f40002ec726287",
+      "observations": 320,
+      "elapsedMs": 47.094724000000014,
+      "comparison": {
+        "status": "descriptive-only",
+        "reason": null,
+        "commonObservations": 206,
+        "adjacentPairs": 205,
+        "from": "2026-04-25",
+        "to": "2026-11-16",
+        "unit": "same admitted HL2 price units",
+        "commonDateFingerprint": "2e30c3961eacdeb4aa0b8f51bb1736e8a9c9a56676d080d8319ed1f1758ee44e",
+        "inputMeanAbsoluteStep": 0.04999999999999996,
+        "metrics": {
+          "sma": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.47500000000000175,
+            "meanAbsoluteStep": 0.049999999999999975,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "ema": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.47499973151093117,
+            "meanAbsoluteStep": 0.04999997430487955,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "dema": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.0000042015546316672485,
+            "meanAbsoluteStep": 0.05000037885203571,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "tema": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.0000310915640707721,
+            "meanAbsoluteStep": 0.04999736722515405,
+            "maximumTrailingEnvelopeExcess": 0.0005397188469657976
+          },
+          "kama": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.06249999999998642,
+            "meanAbsoluteStep": 0.049999999999999975,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "vidya": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.4749982020617177,
+            "meanAbsoluteStep": 0.049999827932503925,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "frama": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.6463989392231677,
+            "meanAbsoluteStep": 0.049997339390181465,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "mcginley": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.9881884748450537,
+            "meanAbsoluteStep": 0.0499908295445218,
+            "maximumTrailingEnvelopeExcess": 0.03924856219691719
+          },
+          "alma": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.19484250027375824,
+            "meanAbsoluteStep": 0.04999999999999997,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "hma": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.03333333333333646,
+            "meanAbsoluteStep": 0.05000000000000003,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "zlema": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.024999339127246615,
+            "meanAbsoluteStep": 0.04999993675271305,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "t3": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.43047680522031784,
+            "meanAbsoluteStep": 0.05026488486179668,
+            "maximumTrailingEnvelopeExcess": 0
+          }
+        },
+        "metricPolicy": "All twelve methods use exactly the same mature-date intersection. Adjacent changes never cross a missing or immature point; null never means zero."
+      },
+      "currentStatus": "descriptive-only",
+      "currentReason": null,
+      "gaps": {},
+      "methods": {
+        "sma": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "currentReason": null
+        },
+        "ema": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "currentReason": null
+        },
+        "dema": {
+          "firstValidIndex": 38,
+          "firstValidAvailability": 1770534060000,
+          "currentReason": null
+        },
+        "tema": {
+          "firstValidIndex": 57,
+          "firstValidAvailability": 1772175660000,
+          "currentReason": null
+        },
+        "kama": {
+          "firstValidIndex": 20,
+          "firstValidAvailability": 1768978860000,
+          "currentReason": null
+        },
+        "vidya": {
+          "firstValidIndex": 20,
+          "firstValidAvailability": 1768978860000,
+          "currentReason": null
+        },
+        "frama": {
+          "firstValidIndex": 20,
+          "firstValidAvailability": 1768978860000,
+          "currentReason": null
+        },
+        "mcginley": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "currentReason": null
+        },
+        "alma": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "currentReason": null
+        },
+        "hma": {
+          "firstValidIndex": 22,
+          "firstValidAvailability": 1769151660000,
+          "currentReason": null
+        },
+        "zlema": {
+          "firstValidIndex": 28,
+          "firstValidAvailability": 1769670060000,
+          "currentReason": null
+        },
+        "t3": {
+          "firstValidIndex": 114,
+          "firstValidAvailability": 1777100460000,
+          "currentReason": null
+        }
+      }
+    },
+    {
+      "name": "step",
+      "inputSha256": "40c81da1f4c978a296f8076fb9ba1170a6d1f3cc94b6e7f0e1a38edc82cf69bd",
+      "observations": 320,
+      "elapsedMs": 12.788960000000003,
+      "comparison": {
+        "status": "descriptive-only",
+        "reason": null,
+        "commonObservations": 206,
+        "adjacentPairs": 205,
+        "from": "2026-04-25",
+        "to": "2026-11-16",
+        "unit": "same admitted HL2 price units",
+        "commonDateFingerprint": "2e30c3961eacdeb4aa0b8f51bb1736e8a9c9a56676d080d8319ed1f1758ee44e",
+        "inputMeanAbsoluteStep": 0.048780487804878085,
+        "metrics": {
+          "sma": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.4611650485436893,
+            "meanAbsoluteStep": 0.0487804878048781,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "ema": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.46116499733474825,
+            "meanAbsoluteStep": 0.048780482388174,
+            "maximumTrailingEnvelopeExcess": 1.3510957391380032
+          },
+          "dema": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.3228784755813561,
+            "meanAbsoluteStep": 0.06070645901750393,
+            "maximumTrailingEnvelopeExcess": 1.2224199544583314
+          },
+          "tema": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.2589907854882166,
+            "meanAbsoluteStep": 0.06808312767131222,
+            "maximumTrailingEnvelopeExcess": 1.7716963404543549
+          },
+          "kama": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.06071943112819856,
+            "meanAbsoluteStep": 0.04878027440554685,
+            "maximumTrailingEnvelopeExcess": 0.00007844222392350275
+          },
+          "vidya": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 1.3170776405704274,
+            "meanAbsoluteStep": 0.042189776882253636,
+            "maximumTrailingEnvelopeExcess": 1.3510957391380032
+          },
+          "frama": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.03791460051236142,
+            "meanAbsoluteStep": 0.04878048780488003,
+            "maximumTrailingEnvelopeExcess": 3.126388037344441e-13
+          },
+          "mcginley": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 1.1341653944547485,
+            "meanAbsoluteStep": 0.04876000933250723,
+            "maximumTrailingEnvelopeExcess": 4.586121074910565
+          },
+          "alma": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.1891674759939392,
+            "meanAbsoluteStep": 0.048780487804878085,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "hma": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.21597528684907358,
+            "meanAbsoluteStep": 0.07435328898743535,
+            "maximumTrailingEnvelopeExcess": 2.6212121212121247
+          },
+          "zlema": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.2259998940575058,
+            "meanAbsoluteStep": 0.06707036063226215,
+            "maximumTrailingEnvelopeExcess": 1.8747122210102702
+          },
+          "t3": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.8085428619613451,
+            "meanAbsoluteStep": 0.06278698889550446,
+            "maximumTrailingEnvelopeExcess": 1.4327619704814936
+          }
+        },
+        "metricPolicy": "All twelve methods use exactly the same mature-date intersection. Adjacent changes never cross a missing or immature point; null never means zero."
+      },
+      "currentStatus": "descriptive-only",
+      "currentReason": null,
+      "gaps": {},
+      "methods": {
+        "sma": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "halfAmplitudeDelayBars": 9,
+          "maximumOvershootAbove110": 0,
+          "currentReason": null
+        },
+        "ema": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "halfAmplitudeDelayBars": 6,
+          "maximumOvershootAbove110": 0,
+          "currentReason": null
+        },
+        "dema": {
+          "firstValidIndex": 38,
+          "firstValidAvailability": 1770534060000,
+          "halfAmplitudeDelayBars": 3,
+          "maximumOvershootAbove110": 1.2224199544583314,
+          "currentReason": null
+        },
+        "tema": {
+          "firstValidIndex": 57,
+          "firstValidAvailability": 1772175660000,
+          "halfAmplitudeDelayBars": 2,
+          "maximumOvershootAbove110": 1.7716963404543549,
+          "currentReason": null
+        },
+        "kama": {
+          "firstValidIndex": 20,
+          "firstValidAvailability": 1768978860000,
+          "halfAmplitudeDelayBars": 1,
+          "maximumOvershootAbove110": 0,
+          "currentReason": null
+        },
+        "vidya": {
+          "firstValidIndex": 20,
+          "firstValidAvailability": 1768978860000,
+          "halfAmplitudeDelayBars": 6,
+          "maximumOvershootAbove110": 0,
+          "currentReason": null
+        },
+        "frama": {
+          "firstValidIndex": 20,
+          "firstValidAvailability": 1768978860000,
+          "halfAmplitudeDelayBars": 0,
+          "maximumOvershootAbove110": 0,
+          "currentReason": null
+        },
+        "mcginley": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "halfAmplitudeDelayBars": 17,
+          "maximumOvershootAbove110": 0,
+          "currentReason": null
+        },
+        "alma": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "halfAmplitudeDelayBars": 4,
+          "maximumOvershootAbove110": 0,
+          "currentReason": null
+        },
+        "hma": {
+          "firstValidIndex": 22,
+          "firstValidAvailability": 1769151660000,
+          "halfAmplitudeDelayBars": 3,
+          "maximumOvershootAbove110": 2.6212121212121247,
+          "currentReason": null
+        },
+        "zlema": {
+          "firstValidIndex": 28,
+          "firstValidAvailability": 1769670060000,
+          "halfAmplitudeDelayBars": 2,
+          "maximumOvershootAbove110": 1.8747122210102702,
+          "currentReason": null
+        },
+        "t3": {
+          "firstValidIndex": 114,
+          "firstValidAvailability": 1777100460000,
+          "halfAmplitudeDelayBars": 12,
+          "maximumOvershootAbove110": 1.4283412493818872,
+          "currentReason": null
+        }
+      }
+    },
+    {
+      "name": "alternating",
+      "inputSha256": "cba19ef9990fadb7ce8285c13606d443e45675d9d39b32d5ea604e2f97b3532b",
+      "observations": 320,
+      "elapsedMs": 9.673870999999991,
+      "comparison": {
+        "status": "descriptive-only",
+        "reason": null,
+        "commonObservations": 206,
+        "adjacentPairs": 205,
+        "from": "2026-04-25",
+        "to": "2026-11-16",
+        "unit": "same admitted HL2 price units",
+        "commonDateFingerprint": "2e30c3961eacdeb4aa0b8f51bb1736e8a9c9a56676d080d8319ed1f1758ee44e",
+        "inputMeanAbsoluteStep": 2,
+        "metrics": {
+          "sma": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 1,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "ema": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.9499999731510942,
+            "meanAbsoluteStep": 0.10000000256951151,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "dema": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.9025002058654841,
+            "meanAbsoluteStep": 0.19499998262291904,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "tema": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.8573744470662366,
+            "meanAbsoluteStep": 0.2852500371951189,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "kama": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.9988559964881023,
+            "meanAbsoluteStep": 0.004161276005513543,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "vidya": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.9999999999999989,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "frama": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.9957631396463683,
+            "meanAbsoluteStep": 0.010090436911935383,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "mcginley": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.9744186131570994,
+            "meanAbsoluteStep": 0.051160253387740655,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "alma": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.9596827329043905,
+            "meanAbsoluteStep": 0.08063453419121917,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "hma": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.9731601731601742,
+            "meanAbsoluteStep": 0.053679653679651565,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "zlema": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.850000198261824,
+            "meanAbsoluteStep": 0.2999999810258125,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "t3": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.9994233804670927,
+            "meanAbsoluteStep": 0.00115390810115087,
+            "maximumTrailingEnvelopeExcess": 0
+          }
+        },
+        "metricPolicy": "All twelve methods use exactly the same mature-date intersection. Adjacent changes never cross a missing or immature point; null never means zero."
+      },
+      "currentStatus": "descriptive-only",
+      "currentReason": null,
+      "gaps": {},
+      "methods": {
+        "sma": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "currentReason": null
+        },
+        "ema": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "currentReason": null
+        },
+        "dema": {
+          "firstValidIndex": 38,
+          "firstValidAvailability": 1770534060000,
+          "currentReason": null
+        },
+        "tema": {
+          "firstValidIndex": 57,
+          "firstValidAvailability": 1772175660000,
+          "currentReason": null
+        },
+        "kama": {
+          "firstValidIndex": 20,
+          "firstValidAvailability": 1768978860000,
+          "currentReason": null
+        },
+        "vidya": {
+          "firstValidIndex": 20,
+          "firstValidAvailability": 1768978860000,
+          "currentReason": null
+        },
+        "frama": {
+          "firstValidIndex": 20,
+          "firstValidAvailability": 1768978860000,
+          "currentReason": null
+        },
+        "mcginley": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "currentReason": null
+        },
+        "alma": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "currentReason": null
+        },
+        "hma": {
+          "firstValidIndex": 22,
+          "firstValidAvailability": 1769151660000,
+          "currentReason": null
+        },
+        "zlema": {
+          "firstValidIndex": 28,
+          "firstValidAvailability": 1769670060000,
+          "currentReason": null
+        },
+        "t3": {
+          "firstValidIndex": 114,
+          "firstValidAvailability": 1777100460000,
+          "currentReason": null
+        }
+      }
+    },
+    {
+      "name": "pulse",
+      "inputSha256": "63072f20faa4d35f7feac27a33dc3ca32d350cbe7766c80b289626003202fe69",
+      "observations": 320,
+      "elapsedMs": 12.491745999999978,
+      "comparison": {
+        "status": "descriptive-only",
+        "reason": null,
+        "commonObservations": 206,
+        "adjacentPairs": 205,
+        "from": "2026-04-25",
+        "to": "2026-11-16",
+        "unit": "same admitted HL2 price units",
+        "commonDateFingerprint": "2e30c3961eacdeb4aa0b8f51bb1736e8a9c9a56676d080d8319ed1f1758ee44e",
+        "inputMeanAbsoluteStep": 0.09756097560975617,
+        "metrics": {
+          "sma": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.09223300970873789,
+            "meanAbsoluteStep": 0.0048780487804878075,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "ema": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.08784095623692473,
+            "meanAbsoluteStep": 0.009291520916464336,
+            "maximumTrailingEnvelopeExcess": 0.12867578467977125
+          },
+          "dema": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.09134323390661303,
+            "meanAbsoluteStep": 0.01813759607634568,
+            "maximumTrailingEnvelopeExcess": 0.04504541458848621
+          },
+          "tema": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.09111503103606834,
+            "meanAbsoluteStep": 0.026502302089972087,
+            "maximumTrailingEnvelopeExcess": 0.11642094804371084
+          },
+          "kama": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 1.596893565170847,
+            "meanAbsoluteStep": 0.03712908521678218,
+            "maximumTrailingEnvelopeExcess": 2.2810112584596993
+          },
+          "vidya": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.7173678532901867,
+            "meanAbsoluteStep": 0.005088214147447689,
+            "maximumTrailingEnvelopeExcess": 0.8616780045351504
+          },
+          "frama": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.042590486206937,
+            "meanAbsoluteStep": 0.054763050593664896,
+            "maximumTrailingEnvelopeExcess": 8.822861161661422e-7
+          },
+          "mcginley": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.07814419483433922,
+            "meanAbsoluteStep": 0.0033313014530378738,
+            "maximumTrailingEnvelopeExcess": 0.12130185931371784
+          },
+          "alma": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.08801290635564833,
+            "meanAbsoluteStep": 0.013671746686149133,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "hma": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.11211280628756323,
+            "meanAbsoluteStep": 0.024001689367542982,
+            "maximumTrailingEnvelopeExcess": 0.3922077922077847
+          },
+          "zlema": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.09679563165095782,
+            "meanAbsoluteStep": 0.020324935598455766,
+            "maximumTrailingEnvelopeExcess": 0.17854402104860867
+          },
+          "t3": {
+            "observations": 206,
+            "meanAbsoluteTrackingError": 0.11066044425458431,
+            "meanAbsoluteStep": 0.0061827384367016455,
+            "maximumTrailingEnvelopeExcess": 0.3925968542420719
+          }
+        },
+        "metricPolicy": "All twelve methods use exactly the same mature-date intersection. Adjacent changes never cross a missing or immature point; null never means zero."
+      },
+      "currentStatus": "descriptive-only",
+      "currentReason": null,
+      "gaps": {},
+      "methods": {
+        "sma": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "currentReason": null
+        },
+        "ema": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "currentReason": null
+        },
+        "dema": {
+          "firstValidIndex": 38,
+          "firstValidAvailability": 1770534060000,
+          "currentReason": null
+        },
+        "tema": {
+          "firstValidIndex": 57,
+          "firstValidAvailability": 1772175660000,
+          "currentReason": null
+        },
+        "kama": {
+          "firstValidIndex": 20,
+          "firstValidAvailability": 1768978860000,
+          "currentReason": null
+        },
+        "vidya": {
+          "firstValidIndex": 20,
+          "firstValidAvailability": 1768978860000,
+          "currentReason": null
+        },
+        "frama": {
+          "firstValidIndex": 20,
+          "firstValidAvailability": 1768978860000,
+          "currentReason": null
+        },
+        "mcginley": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "currentReason": null
+        },
+        "alma": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "currentReason": null
+        },
+        "hma": {
+          "firstValidIndex": 22,
+          "firstValidAvailability": 1769151660000,
+          "currentReason": null
+        },
+        "zlema": {
+          "firstValidIndex": 28,
+          "firstValidAvailability": 1769670060000,
+          "currentReason": null
+        },
+        "t3": {
+          "firstValidIndex": 114,
+          "firstValidAvailability": 1777100460000,
+          "currentReason": null
+        }
+      }
+    },
+    {
+      "name": "suspension",
+      "inputSha256": "827db903625b6b7f2b650aeb4501f773d142435aa890119f8204ee9fa7579a26",
+      "observations": 320,
+      "elapsedMs": 32.701955999999996,
+      "comparison": {
+        "status": "descriptive-only",
+        "reason": null,
+        "commonObservations": 91,
+        "adjacentPairs": 89,
+        "from": "2026-04-25",
+        "to": "2026-11-16",
+        "unit": "same admitted HL2 price units",
+        "commonDateFingerprint": "141e306cace91917bb91902ac8afe84e9289a65c5738c268923829d22b62b350",
+        "inputMeanAbsoluteStep": 0,
+        "metrics": {
+          "sma": {
+            "observations": 91,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "ema": {
+            "observations": 91,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "dema": {
+            "observations": 91,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "tema": {
+            "observations": 91,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "kama": {
+            "observations": 91,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "vidya": {
+            "observations": 91,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "frama": {
+            "observations": 91,
+            "meanAbsoluteTrackingError": 9.947598300641401e-14,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 9.947598300641403e-14
+          },
+          "mcginley": {
+            "observations": 91,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "alma": {
+            "observations": 91,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "hma": {
+            "observations": 91,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "zlema": {
+            "observations": 91,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "t3": {
+            "observations": 91,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          }
+        },
+        "metricPolicy": "All twelve methods use exactly the same mature-date intersection. Adjacent changes never cross a missing or immature point; null never means zero."
+      },
+      "currentStatus": "descriptive-only",
+      "currentReason": null,
+      "gaps": {
+        "suspended-or-no-trading": 1
+      },
+      "methods": {
+        "sma": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "currentReason": null
+        },
+        "ema": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "currentReason": null
+        },
+        "dema": {
+          "firstValidIndex": 38,
+          "firstValidAvailability": 1770534060000,
+          "currentReason": null
+        },
+        "tema": {
+          "firstValidIndex": 57,
+          "firstValidAvailability": 1772175660000,
+          "currentReason": null
+        },
+        "kama": {
+          "firstValidIndex": 20,
+          "firstValidAvailability": 1768978860000,
+          "currentReason": null
+        },
+        "vidya": {
+          "firstValidIndex": 20,
+          "firstValidAvailability": 1768978860000,
+          "currentReason": null
+        },
+        "frama": {
+          "firstValidIndex": 20,
+          "firstValidAvailability": 1768978860000,
+          "currentReason": null
+        },
+        "mcginley": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "currentReason": null
+        },
+        "alma": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "currentReason": null
+        },
+        "hma": {
+          "firstValidIndex": 22,
+          "firstValidAvailability": 1769151660000,
+          "currentReason": null
+        },
+        "zlema": {
+          "firstValidIndex": 28,
+          "firstValidAvailability": 1769670060000,
+          "currentReason": null
+        },
+        "t3": {
+          "firstValidIndex": 114,
+          "firstValidAvailability": 1777100460000,
+          "currentReason": null
+        }
+      }
+    },
+    {
+      "name": "companyAction",
+      "inputSha256": "632084631432f91aec32e4e2dd79df0fa4de7814f769760b892d9f951768adc4",
+      "observations": 320,
+      "elapsedMs": 15.933793999999978,
+      "comparison": {
+        "status": "descriptive-only",
+        "reason": null,
+        "commonObservations": 91,
+        "adjacentPairs": 89,
+        "from": "2026-04-25",
+        "to": "2026-11-16",
+        "unit": "same admitted HL2 price units",
+        "commonDateFingerprint": "141e306cace91917bb91902ac8afe84e9289a65c5738c268923829d22b62b350",
+        "inputMeanAbsoluteStep": 0,
+        "metrics": {
+          "sma": {
+            "observations": 91,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "ema": {
+            "observations": 91,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "dema": {
+            "observations": 91,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "tema": {
+            "observations": 91,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "kama": {
+            "observations": 91,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "vidya": {
+            "observations": 91,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "frama": {
+            "observations": 91,
+            "meanAbsoluteTrackingError": 7.488027292241054e-14,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 9.947598300641403e-14
+          },
+          "mcginley": {
+            "observations": 91,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "alma": {
+            "observations": 91,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "hma": {
+            "observations": 91,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "zlema": {
+            "observations": 91,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "t3": {
+            "observations": 91,
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          }
+        },
+        "metricPolicy": "All twelve methods use exactly the same mature-date intersection. Adjacent changes never cross a missing or immature point; null never means zero."
+      },
+      "currentStatus": "descriptive-only",
+      "currentReason": null,
+      "gaps": {
+        "price-basis-or-corporate-action": 1
+      },
+      "methods": {
+        "sma": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "currentReason": null
+        },
+        "ema": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "currentReason": null
+        },
+        "dema": {
+          "firstValidIndex": 38,
+          "firstValidAvailability": 1770534060000,
+          "currentReason": null
+        },
+        "tema": {
+          "firstValidIndex": 57,
+          "firstValidAvailability": 1772175660000,
+          "currentReason": null
+        },
+        "kama": {
+          "firstValidIndex": 20,
+          "firstValidAvailability": 1768978860000,
+          "currentReason": null
+        },
+        "vidya": {
+          "firstValidIndex": 20,
+          "firstValidAvailability": 1768978860000,
+          "currentReason": null
+        },
+        "frama": {
+          "firstValidIndex": 20,
+          "firstValidAvailability": 1768978860000,
+          "currentReason": null
+        },
+        "mcginley": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "currentReason": null
+        },
+        "alma": {
+          "firstValidIndex": 19,
+          "firstValidAvailability": 1768892460000,
+          "currentReason": null
+        },
+        "hma": {
+          "firstValidIndex": 22,
+          "firstValidAvailability": 1769151660000,
+          "currentReason": null
+        },
+        "zlema": {
+          "firstValidIndex": 28,
+          "firstValidAvailability": 1769670060000,
+          "currentReason": null
+        },
+        "t3": {
+          "firstValidIndex": 114,
+          "firstValidAvailability": 1777100460000,
+          "currentReason": null
+        }
+      }
+    }
+  ]
+}

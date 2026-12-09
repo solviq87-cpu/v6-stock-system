@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "phase": "eight-remaining-moving-averages",
+  "original41Id": "D01",
+  "originalResearchIds": [
+    "S2-A01",
+    "S3-A08"
+  ],
+  "baseCommit": "67939da5313f03c91a70044294d6a92fc459a33a",
+  "status": "offline-engineering-verified-research-not-promoted",
+  "original41AcceptedDelta": 0,
+  "implementation": {
+    "newCandidates": [
+      "KAMA",
+      "VIDYA",
+      "FRAMA",
+      "McGinley Dynamic",
+      "ALMA",
+      "HMA",
+      "ZLEMA",
+      "T3"
+    ],
+    "inheritedBaselines": [
+      "SMA",
+      "EMA",
+      "DEMA",
+      "TEMA"
+    ],
+    "commonInput": "admitted HL2, including FRAMA actual high/low ranges",
+    "originalConsumer": "runStoredEvolutionDiagnostics -> runEvolutionDiagnostics.stage2AdaptiveAverages -> private diagnostic event -> buildEvolutionReport.statistics.diagnostics",
+    "originalCloseStudyUnchanged": true,
+    "stage4IdsUnchanged": true,
+    "archivePolicy": "Persist summary/current/fingerprint only; existing2MiB limit unchanged"
+  },
+  "validation": [
+    {
+      "file": "focused.tap",
+      "tests": 24,
+      "pass": 24,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "file": "consumer-regression.tap",
+      "tests": 85,
+      "pass": 85,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  ],
+  "static": {
+    "npm run check": {
+      "exitCode": 0,
+      "log": "static-check.txt"
+    },
+    "npm run check:tactics": {
+      "exitCode": 0,
+      "log": "types-check.txt"
+    },
+    "node --check new helper": {
+      "exitCode": 0
+    },
+    "node --check original statistics": {
+      "exitCode": 0
+    },
+    "git diff --check": {
+      "exitCode": 0
+    }
+  },
+  "capacity": {
+    "actualInputObservations": 6000,
+    "period": 500,
+    "firstAllMethodMatureObservation": 2995,
+    "sharedMatureObservations": 3006,
+    "summaryBytesUpperBoundVerified": 32768,
+    "test": "frozen parameters reject unsupported windows and all arithmetic stays bounded and non-mutating at the original6000-bar limit"
+  },
+  "privateReadback": {
+    "actualOriginalProducerAndReader": true,
+    "inputObservations": 160,
+    "period": 20,
+    "commonMatureObservations": 46,
+    "temporaryPrivateArchiveOnly": true,
+    "realMarketInput": false,
+    "originalSourceEventUnchanged": true
+  },
+  "initialFailure": {
+    "command": "node --test tests/research-stage2-adaptive-averages.test.js tests/research-stage2-moving-averages.test.js",
+    "pass": 23,
+    "fail": 1,
+    "test": "McGinley seed and successive values match exact rational arithmetic; denominator failures remain explicitly unavailable",
+    "message": "md/6:101.96897330861047 !=NaN",
+    "cause": "Independent exact rational oracle converted numerator and denominator separately to Number, yielding Infinity/Infinity. Runtime did not fail.",
+    "repair": "Divide with BigInt to15 decimal places before Number conversion; original rational recurrence and every expected observation retained.",
+    "finalFocusedPass": 24
+  },
+  "syntheticResponseStudy": {
+    "file": "response-study.json",
+    "cases": 7,
+    "methodsPerCase": 12,
+    "purpose": "arithmetic,response,smoothing,noise,suspension and company-action reset only; nofinancial outcome"
+  },
+  "remaining": {
+    "S2_A05": "Named source/formula/seed/causality disposition recorded in source-review.json. The next original-scope phase adds independent MAMA/FAMA/causal Hilbert mathematics and cycle-delay probes; not signed complete.",
+    "S3_A08": "Existing original two-rule episode consumer remains inherited. New-MA fixed-probe duration/reversion/relative lead axes continue in the next original-scope phase.",
+    "financial": "No independent matched real sample contribution, frozen actual signal performance, profitability, ranking, promotion or D01 full acceptance certified."
+  },
+  "actions": {
+    "newMarketDataRequests": 0,
+    "newDependencies": 0,
+    "newFees": 0,
+    "productionWrites": 0,
+    "notificationSends": 0,
+    "trades": 0,
+    "original141LedgerChanged": false,
+    "original41LedgerChanged": false,
+    "sharedHandoffOrDeploymentChanged": false
+  },
+  "sourceManifest": {
+    "V6_BO/src/core/research-adaptive-moving-averages.js": {
+      "bytes": 13870,
+      "sha256": "1f104f038b30f8d0543abf1d95f2041902334d65efa59ef1d403143d2867485f"
+    },
+    "V6_BO/src/core/evolution-research-statistics.js": {
+      "bytes": 78934,
+      "sha256": "d6d317928c39a6992a65de1259b668ffcc6ea710d58f5890e2391810683b2688"
+    },
+    "V6_BO/tests/research-stage2-adaptive-averages.test.js": {
+      "bytes": 17519,
+      "sha256": "994060c680f99ae5c0f6ba76a5504c1e2ce747603c3117fdc72df2c7630d1758"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-adaptive-20261208/consumer-regression.tap": {
+      "bytes": 24027,
+      "sha256": "e89fe54785bcb7ba419ab4901647e1fa6d2c4f0b65fae4aac7f253353f6d1433"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-adaptive-20261208/focused.tap": {
+      "bytes": 6792,
+      "sha256": "51702689ec5cb3107a55f040e4734c7236f98b4c6b2dedeef63373e27e612712"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-adaptive-20261208/response-study.cjs": {
+      "bytes": 3540,
+      "sha256": "fe2869fd7598fc160fce9f9d730a5825986fb3f263a1c04ebfbe8a1f2b6bbc54"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-adaptive-20261208/response-study.json": {
+      "bytes": 38964,
+      "sha256": "d9cdf9501b065f09b7063172bd74ac7efe63be4dd7c57168df595ff25665dc24"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-adaptive-20261208/source-review.json": {
+      "bytes": 8796,
+      "sha256": "2d4cb35f72723046fb378bbe72016db3528625b6d4985ad1fc1070cbc0fdd31c"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-adaptive-20261208/static-check.txt": {
+      "bytes": 3140,
+      "sha256": "7aa651cc37dfea0753c1f2328e8d258749aa347fbe4be7d779b75534a0eaf404"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-adaptive-20261208/types-check.txt": {
+      "bytes": 205,
+      "sha256": "247fa7cfa72410b4a26567b18f72eed02583a3d88110ae890f9a9602011ae9be"
+    }
+  }
+}

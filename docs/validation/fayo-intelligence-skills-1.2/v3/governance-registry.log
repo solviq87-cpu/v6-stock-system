@@ -1,0 +1,22 @@
+✔ 51 candidates are counted once and route entitlement is not implied (8.879044ms)
+✔ duplicate aliases and missing candidates are rejected (1.30629ms)
+✔ fees, auto-enable, unknown routes and unsafe evidence paths are rejected (4.014904ms)
+✔ mutating modes are rejected; absence remains absence (2.815635ms)
+✔ fixed documentation and license observations do not imply approved versions or entitlement (2.33221ms)
+✔ invalid pins, fabricated license labels, escaping paths and duplicate or unrelated resource links are refused (9.821994ms)
+✔ paid, trial, quota and payment-method risks are refused before requests (2.131058ms)
+✔ unknown, expired or self-asserted approval cannot allow execution (2.62553ms)
+✔ unsafe execution, private-data transfer and privilege escalation are blocked (0.315564ms)
+✔ reference and local-only candidates do not obtain execution rights (0.175033ms)
+✔ real registry resolves 51 skills, 50 governance items and 20 health dimensions without health claims (27.789677ms)
+✔ missing evidence and invalid governance references never produce verified verdicts (15.303345ms)
+✔ local baseline reports actual point sample but no service performance claims (0.584036ms)
+✔ shared evidence paths are checked only once, and unrelated root files are refused (7.61047ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 132.973255

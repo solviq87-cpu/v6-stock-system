@@ -1,0 +1,18 @@
+{
+  "scope": "combined-752-754-755-before-local-governance-summary-change",
+  "sourceMergeHead": "8bac69de",
+  "command": "V6_MODEL_PYTHON=/workspace/fayo-model-test-venv/bin/python OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 npm test --prefix V6_BO",
+  "result": {
+    "tests": 13934,
+    "pass": 13933,
+    "fail": 0,
+    "skipped": 1,
+    "cancelled": 0
+  },
+  "logSha256": "19e2355588feeedb621e32a09fe26f705457e3211a7bc9596a188be560ba3234",
+  "logBytes": 3359313,
+  "logWorkspacePath": "/workspace/v3-evidence-integration-full.log",
+  "skippedReason": "Linux host has no pwsh for actual PowerShell wrapper",
+  "certifiesLaterGovernanceSummaryChange": false,
+  "productionCertified": false
+}

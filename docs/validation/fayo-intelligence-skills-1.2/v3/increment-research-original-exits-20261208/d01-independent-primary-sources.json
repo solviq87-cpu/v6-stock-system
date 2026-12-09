@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "original41-D01-independent-primary-source-identities-20261208",
+  "researchScope": "Source identity and explicitly frozen algorithm conventions; neither upstream claims nor source arithmetic establish FAYO financial effectiveness.",
+  "sources": [
+    {
+      "name": "KaufmanAdaptiveMovingAverage",
+      "url": "https://github.com/QuantConnect/Lean/blob/0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9/Indicators/KaufmanAdaptiveMovingAverage.cs",
+      "gitBlob": "bc5ca6c43e78dcec1d5f515b06694a1fc6880cf3",
+      "encoding": "utf-8",
+      "returnedCharacters": 4571,
+      "readScope": "complete returned file",
+      "independentlyFetchedBy": "/root/remaining_audit",
+      "transport": "GitHub fetch_file exact immutable commit"
+    },
+    {
+      "name": "VariableIndexDynamicAverage",
+      "url": "https://github.com/QuantConnect/Lean/blob/0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9/Indicators/VariableIndexDynamicAverage.cs",
+      "gitBlob": "f3ec7f9936fc407ec05aa72b6d6bbd54248dac23",
+      "encoding": "utf-8",
+      "returnedCharacters": 3907,
+      "readScope": "complete returned file",
+      "independentlyFetchedBy": "/root/remaining_audit",
+      "transport": "GitHub fetch_file exact immutable commit"
+    },
+    {
+      "name": "FractalAdaptiveMovingAverage",
+      "url": "https://github.com/QuantConnect/Lean/blob/0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9/Indicators/FractalAdaptiveMovingAverage.cs",
+      "gitBlob": "6e6a966343719e61987761c6503254a83a8b57fb",
+      "encoding": "utf-8",
+      "returnedCharacters": 4780,
+      "readScope": "complete returned file",
+      "independentlyFetchedBy": "/root/remaining_audit",
+      "transport": "GitHub fetch_file exact immutable commit"
+    },
+    {
+      "name": "McGinleyDynamic",
+      "url": "https://github.com/QuantConnect/Lean/blob/0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9/Indicators/McGinleyDynamic.cs",
+      "gitBlob": "7cbda4ca9caa5c185a4c4534523a7cd240ee7f8b",
+      "encoding": "utf-8",
+      "returnedCharacters": 4153,
+      "readScope": "complete returned file",
+      "independentlyFetchedBy": "/root/remaining_audit",
+      "transport": "GitHub fetch_file exact immutable commit"
+    },
+    {
+      "name": "ArnaudLegouxMovingAverage",
+      "url": "https://github.com/QuantConnect/Lean/blob/0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9/Indicators/ArnaudLegouxMovingAverage.cs",
+      "gitBlob": "4a6a624322abf9cfa700f0a71b0728205e0fe95e",
+      "encoding": "utf-8",
+      "returnedCharacters": 5447,
+      "readScope": "complete returned file",
+      "independentlyFetchedBy": "/root/remaining_audit",
+      "transport": "GitHub fetch_file exact immutable commit"
+    },
+    {
+      "name": "HullMovingAverage",
+      "url": "https://github.com/QuantConnect/Lean/blob/0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9/Indicators/HullMovingAverage.cs",
+      "gitBlob": "6cfa67c5256a46f73891a4f91b86bf4402b753f4",
+      "encoding": "utf-8",
+      "returnedCharacters": 3852,
+      "readScope": "complete returned file",
+      "independentlyFetchedBy": "/root/remaining_audit",
+      "transport": "GitHub fetch_file exact immutable commit"
+    },
+    {
+      "name": "ZeroLagExponentialMovingAverage",
+      "url": "https://github.com/QuantConnect/Lean/blob/0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9/Indicators/ZeroLagExponentialMovingAverage.cs",
+      "gitBlob": "340f737d44ffce8fcd0c28f531515dbe9dee9577",
+      "encoding": "utf-8",
+      "returnedCharacters": 3751,
+      "readScope": "complete returned file",
+      "independentlyFetchedBy": "/root/remaining_audit",
+      "transport": "GitHub fetch_file exact immutable commit"
+    },
+    {
+      "name": "T3MovingAverage",
+      "url": "https://github.com/QuantConnect/Lean/blob/0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9/Indicators/T3MovingAverage.cs",
+      "gitBlob": "3f48d1974010b67ab83507382e3ef9da02d1fff2",
+      "encoding": "utf-8",
+      "returnedCharacters": 4282,
+      "readScope": "complete returned file",
+      "independentlyFetchedBy": "/root/remaining_audit",
+      "transport": "GitHub fetch_file exact immutable commit"
+    },
+    {
+      "name": "MesaAdaptiveMovingAverage",
+      "url": "https://github.com/QuantConnect/Lean/blob/0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9/Indicators/MesaAdaptiveMovingAverage.cs",
+      "gitBlob": "dd3cee3085456ec6b89886bc97f31d2d275c3d88",
+      "encoding": "utf-8",
+      "returnedCharacters": 11626,
+      "readScope": "complete returned file",
+      "independentlyFetchedBy": "/root/remaining_audit",
+      "transport": "GitHub fetch_file exact immutable commit"
+    },
+    {
+      "name": "KaufmanEfficiencyRatio",
+      "url": "https://github.com/QuantConnect/Lean/blob/0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9/Indicators/KaufmanEfficiencyRatio.cs",
+      "gitBlob": "f564d59f777f9e4c038e03f331548db4ce7a5f15",
+      "encoding": "utf-8",
+      "returnedCharacters": 3956,
+      "readScope": "complete returned file",
+      "independentlyFetchedBy": "/root/remaining_audit",
+      "transport": "GitHub fetch_file exact immutable commit"
+    },
+    {
+      "name": "ChandeMomentumOscillator",
+      "url": "https://github.com/QuantConnect/Lean/blob/0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9/Indicators/ChandeMomentumOscillator.cs",
+      "gitBlob": "3a458732d9f07eae47e1072ada2c3cb9e3cc7c6f",
+      "encoding": "utf-8",
+      "returnedCharacters": 3918,
+      "readScope": "complete returned file",
+      "independentlyFetchedBy": "/root/remaining_audit",
+      "transport": "GitHub fetch_file exact immutable commit"
+    },
+    {
+      "name": "LICENSE",
+      "url": "https://github.com/QuantConnect/Lean/blob/0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9/LICENSE",
+      "gitBlob": "6faed93d21a1a9551b11434e87c9000a393d73f2",
+      "encoding": "utf-8",
+      "returnedCharacters": 10737,
+      "readScope": "complete returned file",
+      "independentlyFetchedBy": "/root/remaining_audit",
+      "transport": "GitHub fetch_file exact immutable commit"
+    },
+    {
+      "name": "hilbert_fragment",
+      "url": "https://github.com/TA-Lib/ta-lib/blob/6a033b5374bb1a4941abccb46322a36c16072ed6/src/ta_func/ta_HT_DCPERIOD.c",
+      "gitBlob": "dc8908dd47157739e8ff4db22cd263f9de8a8eba",
+      "encoding": "utf-8",
+      "returnedCharacters": 6944,
+      "readScope": "TA_HT_DCPERIOD.c lines 210–420; not a complete-file read",
+      "independentlyFetchedBy": "/root/remaining_audit",
+      "transport": "GitHub fetch_file exact immutable commit"
+    }
+  ],
+  "findings": [
+    {
+      "family": "KAMA",
+      "upstream": "Lean KaufmanEfficiencyRatio returns efficiency ratio 1 when accumulated absolute changes are zero.",
+      "candidateConvention": "Local flat-path ER is 0. For an already constant price/seed this does not change the flat value, but it is an explicit convention difference and must not be described as bitwise equivalence to Lean.",
+      "runtimeChangeRequired": false
+    },
+    {
+      "family": "VIDYA",
+      "upstream": "Lean VariableIndexDynamicAverage calls ChandeMomentumOscillator. That dependency recursively smooths gain and loss with prior*(period-1)+new divided by period after startup; its kernel is Wilder, not a moving finite window.",
+      "candidateConvention": "Local VIDYA deliberately uses rolling CMO over period changes; alpha = 2/(period+1)*abs(net change)/sum(abs changes). This is a declared research variant, not exact Lean VIDYA equivalence.",
+      "runtimeChangeRequired": false
+    },
+    {
+      "family": "FRAMA",
+      "upstream": "Lean uses per-half-window and whole-window normalized high/low ranges to infer fractal dimension and clamps exp(log(2/(longPeriod+1))*(D-1)) to [0.01,1].",
+      "candidateFinding": "The first candidate has a concrete binary64 underflow defect when dividing tiny finite raw ranges before forming the ratio; independent before/after evidence is recorded separately. It is a new research candidate defect, not a claim about production or Lean decimal arithmetic."
+    },
+    {
+      "family": "ALMA/HMA/ZLEMA/T3/McGinley",
+      "finding": "Window orientation, even period and square-root HMA rounding, ZLEMA floor lag vs upstream midpoint rounding, T3 nested generalized-EMA warmup, and McGinley k=1/strict finite-positive-state rejection are local explicit conventions. No second concrete arithmetic defect found in the inspected source; this is not exhaustive parameter-space certification."
+    },
+    {
+      "family": "MAMA/FAMA/Hilbert",
+      "finding": "Primary source identities and one-sided WMA/Hilbert taps/discriminator/state update definitions were read before final candidate review. Fixed readiness count is not convergence or physical-cycle detection. Exact candidate and test arithmetic review will be bound in the final independent receipt."
+    }
+  ]
+}

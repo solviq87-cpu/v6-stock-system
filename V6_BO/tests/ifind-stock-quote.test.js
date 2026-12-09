@@ -58,6 +58,15 @@ test('missing entitlement or governor denial never spends quota',async()=>{
   assert.equal((await read('600000',budgetClock)).requestAttempted,false);
  }
  assert.equal(calls,0);assert.equal(reservations,0);
+ // The exported native default must also refuse a self-declared numeric grant.
+ const originalFetch=globalThis.fetch;
+ try{
+  globalThis.fetch=async()=>{calls++;throw Error('unexpected native request');};
+  const direct=await fetchIfindStockQuote(settings);
+  assert.equal(direct.requestAttempted,false);
+  assert.equal(direct.reason,'free-budget-unavailable');
+  assert.equal(calls,0);
+ }finally{globalThis.fetch=originalFetch;}
 });
 test('a failed physical request consumes a reservation without retries',async()=>{
  let reservations=0,calls=0;

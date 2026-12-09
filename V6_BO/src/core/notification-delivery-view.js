@@ -18,9 +18,15 @@ function projectPushLogDelivery(row) {
   const contradictory=accepted&&(value.gatewayAccepted===false||value.ok===false||value.notSent===true||value.blocked===true||
     typeof value.error==='string'&&!!value.error.trim()&&!/^(?:ok|success)$/i.test(value.error.trim())||
     texts.some(v=>typeof v==='string'&&rejection.test(v)));
+  // The opposite contradiction is just as uncertain: a claimed gateway
+  // acceptance cannot coexist with an explicit local rejection/no-send.
+  const contradictoryRejection=value.gatewayAccepted===true&&(
+    value.notSent===true||value.blocked===true||value.ok===false||
+    texts.some(v=>typeof v==='string'&&rejection.test(v))||original==='gateway-rejected'||
+    /未发送|未送达|不外发|拦截|未配置|条数闸门|拒绝|拒收|失败/.test(original));
   let status='unknown',label=original||'投递状态未知',gatewayAccepted=null;
   let basis='原流水未提供可核验的接收端回执', attemptFailed=false;
-  if(malformed||contradictory||gatewayReceipt&&value.detail!=='accepted'||uncertainty.test(original)||texts.some(v=>typeof v==='string'&&uncertainty.test(v))) {
+  if(malformed||contradictory||contradictoryRejection||gatewayReceipt&&value.detail!=='accepted'||uncertainty.test(original)||texts.some(v=>typeof v==='string'&&uncertainty.test(v))) {
     status='unconfirmed';label='投递未确认';basis='结果不确定，原去重记录保留；不据此重发';
   } else if(accepted) {
     status='gateway-accepted';label='网关受理 · 接收端未确认';gatewayAccepted=true;

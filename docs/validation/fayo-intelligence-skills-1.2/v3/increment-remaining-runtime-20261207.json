@@ -1,0 +1,3228 @@
+{
+  "schemaVersion": 1,
+  "scope": "原41 E03/E05/F01–F08 10项只读盘点；按原条文继承现存实际证据，不改状态或新增分母",
+  "reviewer": "repo_status independent source/evidence review",
+  "reviewedAt": "2026-12-07T15:39:47.046330+00:00",
+  "reviewMode": {
+    "repositoryReadOnly": true,
+    "productionQueriesByThisAgent": 0,
+    "rootSavedProductionReceiptRead": true,
+    "newTestsRun": 0,
+    "runtimeEdits": 0,
+    "commitsOrPushes": 0,
+    "externalMessages": 0,
+    "newCosts": 0
+  },
+  "frozenSource": {
+    "repository": "solviq87-cpu/v6-stock-system",
+    "head": "81657950ae067924427abd87ab6a1745e1e4ec08",
+    "tree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "base": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+    "worktree": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader",
+    "cleanAtRead": true
+  },
+  "originalTaskbook": {
+    "libraryFileId": "libfile_fde3_f-e944865668908191b59c765428549171_b6829653d1688191a88cb201bee2a1eb",
+    "fileId": "file_00000000ff488209838aa2f52891fc3c",
+    "versionId": "0",
+    "name": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+    "bytes": 41702,
+    "sha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+    "citationSource": "Library find exact original IDs; 10/10 returned, no truncation",
+    "clauses": [
+      {
+        "id": "E03",
+        "line": 169,
+        "text": "E03 双端可读性及交互实测。不是重设计，而是对最终源码实际DOM、320/390等窄屏、原九视口、深浅主题、iOS安全区、焦点、键盘、触控、长股票名、图表、筛选、滚动保持、缺失价格进行必要验收。保持原117能力及5图。退出：实际浏览器证据、性能/可访问性和物理手机验证分别登记；草稿跳过不得冒充通过。"
+      },
+      {
+        "id": "E05",
+        "line": 171,
+        "text": "E05 公共与私密通知分离、真实送达与连续性。对原已有配置/通道复用；检查新增信号简报及实际独有缺口的收件范围、脱敏、去重、版本、失败及未知、网关受理与手机送达/已读区分。保留现有用户设置及两路，不添加企业微信。退出：隔离测试、设置读回与原安全回归；真实发送与真机仅在原授权下验收，未授权保持待验，不重复发测试消息。"
+      },
+      {
+        "id": "F01",
+        "line": 176,
+        "text": "F01 独立在线运行与平台能力。核实用户现有生产环境、持久存储、完整运行入口、服务停止后的独立只读控制面及安全恢复能力。不要采购新服务器或新增收费资源。生产运行不能依赖ChatGPT或家中电脑持续开启。原工作器与服务不重造；若已具备对应能力直接继承。退出：独立运行、断线及重启实际回执；缺平台权限记录最小阻塞，不索取明文凭据。"
+      },
+      {
+        "id": "F02",
+        "line": 177,
+        "text": "F02 生产运行身份与真实故障定位。使用现有受授权只读网关查询实际运行版本、加载源码身份、行情及日志、服务状态。版本串/mtime/200不能证明准确SHA；退出原因不明不猜OOM。V3旧交接最后已知20261205aa、12月4日行情partial/archive-failed及独立恢复入口缺失仅为历史观察，不代表当前线上。退出：当前生产读回、构建树对应、已确认异常/剩余条件；不因观察而修改、重启或外呼供应商。"
+      },
+      {
+        "id": "F03",
+        "line": 178,
+        "text": "F03 私有数据连续性与完整恢复演练。继承原网关、备份/恢复安全目录、既有账户/设置/研究日志与投递归档。只补独立恢复入口、完整候选备份、隔离恢复和回滚的缺口；校验账户、权限、自选、历史、模型、原选股冻结、复盘及两路飞书设置。退出：恢复实际完整性、恢复时间、原最新合法数据不丢、回滚验证；禁止用旧数据覆盖新数据。"
+      },
+      {
+        "id": "F04",
+        "line": 179,
+        "text": "F04 最终同版CI和跨模块逻辑。仅对最后真实组合源码运行原必需check、类型、原生全量、覆盖、实际浏览器、构建/启动、关键消费者、安全、版本及资源门禁。核对每个关键job和步骤真实运行、无未经解释的skip，审查线程关闭，合并树与测试树一致。不得降低门禁或把父级绿色转借新版本；这是集成验收，不是把已完成专项再开发一次。"
+      },
+      {
+        "id": "F05",
+        "line": 180,
+        "text": "F05 整机交易时序与业务闭环。原行情→研究→四策略→候选/专题池/雷达→独立风险→模拟盘/通知→冻结复盘→研究学习。复用已做联动和原117能力；仅验证最终组合、独有新增消费者及真实缺口。交易日盘前/竞价/盘中/午休/收盘/休市分别留真实回执，真实行情不可用则保持未知。退出：完整实际路径、同证券证据、风险拒绝、资源和故障恢复；不把隔离夹具当市场现场。"
+      },
+      {
+        "id": "F06",
+        "line": 181,
+        "text": "F06 成熟周期、真实收益研究与现场条件。真实交易日及到期T+1/3/5/10/20按原冻结计划验证；合法历史、样本外、交易成本、真实手机、真实送达、生产恢复和长期运行分别记录。不能用今天周末的旧行情或模拟结果提前签收。没有自然条件时继续可独立开展的工程收口，不重复刷新、不编结果。"
+      },
+      {
+        "id": "F07",
+        "line": 182,
+        "text": "F07 正式部署与回滚门禁。只有原授权、准确候选、全部必须开发门禁、生产身份、完整备份/恢复、权限、配置连续性、现有网关挂载及回退均具备时，才按现有正式发布流程操作。独立恢复能力未满足时停止危险部署；不绕过网关或强行重启，不泄露凭据。部署后双端版本、真实业务、配置/历史/飞书及重启连续性逐项读回，发现异常按原回滚程序处置。没有授权或条件则保持待部署。"
+      },
+      {
+        "id": "F08",
+        "line": 183,
+        "text": "F08 总验收及交接。只合并真实有效成果，分别统计原141、历史专项与真正独有剩余，记录已继承、已完成、已开发待验、阻塞、研究保留和真实问题修复。每一项有原编号、证据、责任人、准确SHA和下一步。最终同时提供统一组合身份、正式包、未验条件及保留的原状态；不宣称没有证据的100%。"
+      }
+    ]
+  },
+  "devObservation": {
+    "sha": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "tree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "parents": [
+      "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "81657950ae067924427abd87ab6a1745e1e4ec08"
+    ],
+    "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/branches/dev",
+    "lastCommitUtc": "2026-12-07T14:47:09Z",
+    "changedFromRequestedBase": true,
+    "reason": "normal merge #836 only",
+    "sameTreeAsFrozen836": true,
+    "extraForeignOverlapFiles": [],
+    "own836ChangedPathsFromE02": [
+      "DEPLOYMENT.md",
+      "HANDOFF.md",
+      "V6_BO/src/core/adaptive-research-monitor.js",
+      "V6_BO/tests/adaptive-monitor-read-budget.test.js",
+      "V6_BO/tests/research-stage4-indicators-a2.test.js",
+      "docs/validation/fayo-deep-audit-20261203/adaptive-reader/README.md",
+      "docs/validation/fayo-deep-audit-20261203/adaptive-reader/adaptive-fifo-receipt.json",
+      "docs/validation/fayo-deep-audit-20261203/adaptive-reader/adaptive-reader-independent-review.json",
+      "docs/validation/fayo-deep-audit-20261203/adaptive-reader/adaptive-reader-repair-receipt.json",
+      "docs/validation/fayo-deep-audit-20261203/adaptive-reader/after.json",
+      "docs/validation/fayo-deep-audit-20261203/adaptive-reader/before.json",
+      "docs/validation/fayo-deep-audit-20261203/adaptive-reader/independent.json",
+      "docs/validation/fayo-deep-audit-20261203/adaptive-reader/initial-probe-auth-correction.json",
+      "docs/validation/fayo-deep-audit-20261203/adaptive-reader/integrated.json",
+      "docs/validation/fayo-deep-audit-20261203/adaptive-reader/receipt.json",
+      "docs/validation/fayo-deep-audit-20261203/adaptive-reader/static.json",
+      "docs/validation/fayo-deep-audit-20261203/issues.json",
+      "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/independent-review-original.json",
+      "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/manifest.json",
+      "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/original-signal-two-cases-before.tap.json",
+      "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/original-signal-two-cases-receipt.json",
+      "docs/validation/fayo-deep-audit-20261203/original-exit-review-20261207/receipt.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/README.md",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/a-share-session-data-quality.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/browser-batch-log-manifest.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/browser-batch-logs.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/browser.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/ci-receipt-final.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-ledger-failclosed.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-backup-preflight.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-cas-client.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-cas.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-http-auth.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-ledger-anchor-audit.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/cloud-records-real-login.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/coverage.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/job-log-manifest.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/manifest.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/merge-evidence-final.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/multi-source-data-lineage.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/remote-evidence-final.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/report-backend.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/report-browser.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146662867127.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663009934.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010024.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010065.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010089.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010098.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663010099.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-146663450345.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/smoke-head.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/verify-web.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/verify.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-evidence-20261207/workbuddy-readonly-audit.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-834-final-merge-20261207.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a01-a05-independent-review.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a02-four-evolved-paths.patch",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a02-independent-review.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a02-original-taskbook-excerpts.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/e02-independent-scope-review.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/manifest.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-current-scope-review-20261207.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/d01-math-tests.patch",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/diff-check.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/directed.tap.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/execution.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/independent-review.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/manifest.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/receipt.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/syntax.log.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.json",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.md",
+      "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-final-review-20261207.json"
+    ],
+    "own836RuntimeAndTests": [
+      "V6_BO/src/core/adaptive-research-monitor.js",
+      "V6_BO/tests/adaptive-monitor-read-budget.test.js",
+      "V6_BO/tests/research-stage4-indicators-a2.test.js"
+    ],
+    "pr835Actions": "none; original141 work not processed",
+    "observationBoundary": "Point-in-time readonly observation, not a claim the remote branch can never move."
+  },
+  "original141": {
+    "ledgerPath": "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+    "blobAtBaseAndFrozenSource": "636ff5d399580d187e50ef3676d0e2f0c5c63150",
+    "unchanged": true,
+    "crossReferencesOnly": true
+  },
+  "current836Gates": {
+    "receipt": {
+      "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/ci-receipt-final.json",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/ci-receipt-final.json",
+      "bytes": 17686,
+      "sha256": "08119efe2c042ca6a446d9b6362ba77a7d7131ddbeccc21710d509b29d7697f2",
+      "storage": "scratch",
+      "provenance": "retained actual receipt/log; read, not executed, by this inventory"
+    },
+    "identity": {
+      "base": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "head": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "testedMerge": "f24d830575c592faaf23faa94b8fbde0338c35ef",
+      "actualMerge": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "mergedAt": "2026-12-07T14:47:10Z",
+      "devObserved": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "mergeParents": [
+        "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+        "81657950ae067924427abd87ab6a1745e1e4ec08"
+      ],
+      "sourceTestedMergeTreeEqual": true,
+      "unexpectedDevDrift": false
+    },
+    "native": {
+      "tests": 14825,
+      "pass": 14825,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 555298.425467
+    },
+    "browserBatches": 66,
+    "browserScriptPaths": 69,
+    "reviewThreadsReadonly": {
+      "reviewThreads": [],
+      "read": "Live GitHub readonly list_pull_request_review_threads",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/836"
+    }
+  },
+  "productionObservation": {
+    "receipt": {
+      "path": "/workspace/scratch/60ab9e82daa8/verification/original41-production-observation-20261207.json",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/verification/original41-production-observation-20261207.json",
+      "bytes": 9462,
+      "sha256": "96fbcf673ce6b1007e302dcae769f266ea73f656a511d354d6ada005a57ae158",
+      "storage": "scratch",
+      "provenance": "retained actual receipt/log; read, not executed, by this inventory"
+    },
+    "asOf": "2026-12-07T15:10:02.944Z",
+    "meaning": "Root-authored saved actual readonly observation; this agent made no new production call. Runtime subreads retain their own slightly later timestamps."
+  },
+  "formalPackageEvidence": {
+    "actualStatic": {
+      "sourceLog": "browser-scoped/browser-6cacfbec6d9d.log",
+      "runId": 47841373819,
+      "jobId": 146705619068,
+      "step": 15,
+      "sourceSha": "f24d830575c592faaf23faa94b8fbde0338c35ef",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "execution": {
+        "args": [
+          "scripts/fayo-static-artifact-browser-check.cjs"
+        ],
+        "exitCode": 0,
+        "durationMs": 5300,
+        "log": "browser-6cacfbec6d9d.log"
+      },
+      "actualResult": {
+        "scope": "actual-generated-single-file-in-Chromium-with-original-isolated-HTTP-fixture",
+        "browser": "158.0.8127.88",
+        "artifactSha256": "15342fc6788bf445e0f6e43e527cab48a1f74a1af7e42d681b8d1ae42f593820",
+        "sizeBytes": 2095005,
+        "sources": 123,
+        "widths": [
+          390,
+          1440
+        ],
+        "restoredLabel": "模型与方法资料库",
+        "catalogEntries": 53,
+        "reportFile": "/home/runner/work/_temp/v6-ui-report/6cacfbec6d9d/fayo-static-artifact-browser.json"
+      },
+      "provenance": "Parsed from this run’s actual newly generated single-file Chromium batch, not inherited from #834; observed output bytes/hash happen to be identical."
+    },
+    "actualCompleteSourceZip": {
+      "gitTrackedFiles": 8507,
+      "output": "/home/runner/work/_temp/v6-complete-source-ci-f24d830575c592faaf23faa94b8fbde0338c35ef.zip",
+      "payloadBytes": 194372825,
+      "productionDeployed": false,
+      "result": "verified",
+      "sourceSha": "f24d830575c592faaf23faa94b8fbde0338c35ef",
+      "zipBytes": 117022752,
+      "zipSha256": "6f47f906fd25fbc45799bd8d110dca3dcf9e4df30f3b468f49ab25a53d0a515e"
+    },
+    "ciRemovedTemporaryZip": true,
+    "downloadableCompleteZipProvenByThisInventory": false
+  },
+  "recommendations": {
+    "formalAcceptedCount": 18,
+    "denominator": 41,
+    "candidateIds": [
+      "F04",
+      "F08"
+    ],
+    "candidateIdsAreNotFormalAcceptance": true,
+    "historical836EngineeringExitSupported": [
+      "F04"
+    ],
+    "boundedDocumentAndPackageCloseout": [
+      "F08"
+    ],
+    "otherEightRemainPending": [
+      "E03",
+      "E05",
+      "F01",
+      "F02",
+      "F03",
+      "F05",
+      "F06",
+      "F07"
+    ],
+    "formalLedgerMutationPerformed": false,
+    "noProductionConditionAddedToF04OrF08": true
+  },
+  "rows": [
+    {
+      "id": "E03",
+      "title": "双端可读性及交互实测",
+      "originalClause": {
+        "id": "E03",
+        "line": 169,
+        "text": "E03 双端可读性及交互实测。不是重设计，而是对最终源码实际DOM、320/390等窄屏、原九视口、深浅主题、iOS安全区、焦点、键盘、触控、长股票名、图表、筛选、滚动保持、缺失价格进行必要验收。保持原117能力及5图。退出：实际浏览器证据、性能/可访问性和物理手机验证分别登记；草稿跳过不得冒充通过。"
+      },
+      "statusAtFrozenLedger": "pending",
+      "reviewDisposition": "pending-physical-device-with-nine-width-engineering-evidence",
+      "statusChangedByThisInventory": false,
+      "summary": "原脚本当前九宽覆盖已由836六宽与同源码本机360/1024/1536三宽实际通过的并集补齐；原117能力及5图、实际Chromium、同负载性能与已有交互/可访问性证据按各自范围继承。五条补测report记录为三条正常宽度记录加readonly/fresh-login两条390记录，不是场景与宽度的笛卡尔积。六个渐变文字第二遍原报告已通过，物理手机仍单列pending。",
+      "currentImplementation": [
+        {
+          "path": "V6_BO/public/nova/product-shell.css",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/public/nova/product-shell.css",
+          "bytes": 153097,
+          "sha256": "34044b8f5a50df29d3e230f06cf95d21977a8455a38a53a70e0f7fee3d856f50",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "52ad969f8d2694e88dd46ad873905ffd3ede21d2",
+          "role": "当前正式布局、窄屏及安全区样式"
+        },
+        {
+          "path": "V6_BO/public/nova/ui.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/public/nova/ui.js",
+          "bytes": 21309,
+          "sha256": "22fec8560ee0101e73bbc126abfdbf23e71012dc4f131cc6597bf7fb5d5c6fe5",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "bf952ec25411fdd823002ea8cf656edf37cb926a",
+          "role": "原焦点、控件与可访问性消费者"
+        },
+        {
+          "path": "V6_BO/public/nova/market.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/public/nova/market.js",
+          "bytes": 185584,
+          "sha256": "762ce56fe3fce1394c1f768dec01d40de106514df99479aee3f3135e5a0ca66a",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "60a3e74fd366dd905be0e5d50327f448d4600900",
+          "role": "行情、价格未知、股票/图表工作区"
+        },
+        {
+          "path": "V6_BO/scripts/fayo-browser-check.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/fayo-browser-check.js",
+          "bytes": 110157,
+          "sha256": "1a2293c277dd97d15f8170fedc0c8053285e26b97c357368003ae76a113c3a06",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "e7013a56cf810269e0253061ce6532c8bb070be3",
+          "role": "正式FAYO实际DOM及原视口入口"
+        },
+        {
+          "path": "V6_BO/scripts/fayo-safe-area-browser-check.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/fayo-safe-area-browser-check.js",
+          "bytes": 4474,
+          "sha256": "d01a8b821476f067993004afb6145a2748a20a712cd0d411f262e5424494c171",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "4d2bb19795795e6610909a6d24bd12dd6ced10e9",
+          "role": "Chromium注入安全区、触控及对比度观察"
+        },
+        {
+          "path": "V6_BO/scripts/fayo-contrast-audit.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/fayo-contrast-audit.js",
+          "bytes": 8691,
+          "sha256": "21937405f72809a7e04680f3d3d035a170eeaa9b665757429d032b01163812cd",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "1211e239bc76acebd159be18cd03b012fa3f0c42",
+          "role": "保留首遍保守计数，另以surfaceProfiles评估不透明渐变和合成背景的有界对比度"
+        },
+        {
+          "path": "V6_BO/scripts/fayo-frontend-resources-browser.cjs",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/fayo-frontend-resources-browser.cjs",
+          "bytes": 13371,
+          "sha256": "11eedaf22923ca7d560f05544a661f17754ad7f9db8f05f4a925939824c68ba7",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "8153904f11d98259a2ab4468a5d3a7a212dbc278",
+          "role": "原B36同负载双端真实资源测量"
+        },
+        {
+          "path": "V6_BO/scripts/fayo-opportunity-visual-browser.cjs",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/fayo-opportunity-visual-browser.cjs",
+          "bytes": 27361,
+          "sha256": "db8983ec5d0cf7ad414e46bcd7f3aee5c708a30d0ffb81fbca2aa9f86c50b5b1",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "629ffff2bb9226f5956fc331394bd31e0e5c3288",
+          "role": "深浅主题、原图表及焦点/交互链"
+        }
+      ],
+      "consumers": [
+        "正式 /、/m 共用 nova 页面及原117能力",
+        "原机会雷达/信号场、五图与研究、设置等工作区"
+      ],
+      "retainedEvidence": [
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-closeout-20261207.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-closeout-20261207.json",
+          "bytes": 28410,
+          "sha256": "21665c55c3dfe59381360a9d40a29e81298df9342b5602161805ff4096ac0a76",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "db4bd9f871f8b21252652915a89cf0437d0eda52",
+          "role": "原九宽FAYO及缓存/离线证据，只属于原提交；physicalDevice=false"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/B36-frontend-resource-local-receipt.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/B36-frontend-resource-local-receipt.json",
+          "bytes": 132257,
+          "sha256": "11f743389380d8b7ae9f4cea0524fc96f7650db01472d95720bed46fb7b70e30",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "24aff4b13a97560b3be991d0d8aed56606e0fd9b",
+          "role": "原同负载资源测量详细口径及失败历史，后由836重新实跑"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-batch-log-manifest.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-batch-log-manifest.json",
+          "bytes": 23752,
+          "sha256": "7ac2546653632ad1fcb55d83e8432a42fddc8ea4f8a4c915e24a6805355059e7",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "准确836的原66批/69路径与每份真实日志哈希"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-scoped/browser-4019fc874d89.log",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-scoped/browser-4019fc874d89.log",
+          "bytes": 154,
+          "sha256": "8a6ed2e7923036b2ee76d1a3304d39f9d2a8b1f9b51b779dceddef0df5f15f08",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "本次FAYO明确8场景×6宽通过"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-scoped/browser-8b0f6c7716a6.log",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-scoped/browser-8b0f6c7716a6.log",
+          "bytes": 60417,
+          "sha256": "5662fb706c0cf55afdc4afff0d5035684d771a728aae923f63cb68fd5e6a6fb5",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "继承旧页面九视口套件，不能改写为当前FAYO每页九宽"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-scoped/browser-033a23439361.log",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-scoped/browser-033a23439361.log",
+          "bytes": 5210,
+          "sha256": "e8ca2f21daa77cffe77068046e5bb98c58120a98c3a4b8777f4f4fcda60abcdc",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "本次安全区竖/横屏触控；物理设备未验；297检查/291通过/0失败/6未解/2豁免"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/verification/e03-existing-geometry-review.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/verification/e03-existing-geometry-review.json",
+          "bytes": 25719,
+          "sha256": "dd151d663d8edc7cec306c1706c0e925c2e7572f4989aa4a53a4e5908abad215",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "既有836归档8份完整报告及源hash：复盘六个渐变文字surfaceProfiles全部pass，原保守计数不改；安全区专项仅存总计数的精确关联限制单列"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-scoped/browser-425a808720c2.log",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-scoped/browser-425a808720c2.log",
+          "bytes": 689,
+          "sha256": "d6388e67de16576aca0c1003885e5697fb116ac43f9c8c781b55c6b79f79fac9",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "390/1440各2次同负载Chromium，外部请求0；并非生产SLA"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-scoped/browser-c7e64fa2cbd5.log",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-scoped/browser-c7e64fa2cbd5.log",
+          "bytes": 8663,
+          "sha256": "ecda830cf99055711ab0aefce449f76a9669da9ed2a80aadae7f991f355cce2c",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "原机会/主题/图表/焦点的实际有限交互结果"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/research36-actual-result.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/research36-actual-result.json",
+          "bytes": 915,
+          "sha256": "53a56e01057f1ea286b5c224af5a7d53a5a03ac2d48ae9abafb781add829a4a8",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "320/390/1440原36目录均实际完成，无横溢出/页面错，非真机"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/verification/e03-missing-widths/run.log",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/verification/e03-missing-widths/run.log",
+          "bytes": 168,
+          "sha256": "139d273eb3fad1afaeef7f47eae531000491a35569d3d06eff6264bc2957a361",
+          "storage": "scratch",
+          "provenance": "Original root-produced actual receipt/log; read, not executed, by this inventory",
+          "role": "Root actual original three-width run successful stdout; reviewer did not execute it."
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/verification/e03-missing-widths/fayo-browser-report.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/verification/e03-missing-widths/fayo-browser-report.json",
+          "bytes": 70579,
+          "sha256": "5236ff0ac9b748b1003db341a7cd98c4406a82e2532b6443ffe950dca72b92d4",
+          "storage": "scratch",
+          "provenance": "Original root-produced actual receipt/log; read, not executed, by this inventory",
+          "role": "Root actual original three-width report; normal360/1024/1536 plus readonly390/fresh-login390, geometryFailures=[]",
+          "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-completed-widths-receipt-20261207.json",
+          "repositoryCopyPendingAtReview": true,
+          "repositoryDestinationMeaning": "Root-designated persistent destination; scratch original identity retained here. The destination is not claimed to exist before the root copies it."
+        }
+      ],
+      "engineeringAlreadySatisfied": [
+        "#836全部原浏览器批次成功，保留原路由与权限，未用草稿skip代替验收。",
+        "B36本次390和1440各2次同档案/动作，coldReady中位数314.697/312.960ms，manual P95 94.290/82.667ms；只限此机与夹具，不外推SLA。",
+        "安全区为实际Chromium注入inset及真实点击检查；原局部焦点、图表、历史和空态证据可继承，不重设计。",
+        "既有836 Native原6宽复盘和390/1366复盘工作区8份报告：article.fy-close-reason内h3、small、span.fy-muted、strong、span、small.fy-muted六个image-or-gradient首遍未解，第二遍全部pass；最差比值14/8.899/9.156/14/14/9.156均超过4.5，保留原未解计数且不重开六项修复。",
+        "根代理用原FAYO_UI_WIDTHS=360,1024,1536参数实际运行成功，未改源码或默认CI。原报告normal360/1024/1536与readonly390/fresh-login390共5记录，geometryFailures=[]；与836同源码320/390/402/768/1366/1920六宽合为原九宽覆盖。"
+      ],
+      "remaining": [
+        {
+          "kind": "physical-device",
+          "condition": "物理手机/iOS安全区、真实触控/键盘与屏幕可读性没有现场回执；按原E03单列，不用于推翻E02或F04工程验收。"
+        }
+      ],
+      "minimumFreeNextStep": {
+        "action": "直接继承本次已补齐的原九宽和已有渐变文字/性能/可访问性结果；不再补360/1024/1536或重跑UI。物理手机按原授权和既有设备/部署方单列现场记录，不购买设备，不将浏览器模拟当iOS真机。",
+        "newRuntimeCodeRequiredByCurrentEvidence": false,
+        "newFullSuiteRequired": false,
+        "missingOriginalWidths": []
+      },
+      "original141CrossReference": {
+        "ids": [
+          "A06",
+          "B36",
+          "L38"
+        ],
+        "matrix": "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+        "boundary": "Only reuse the corresponding original mechanism/evidence. Do not reopen, execute, accept or recount any original141 ID; its original ledger and its own scope remain unchanged."
+      },
+      "responsibility": {
+        "engineering": "原UI维护者/总纲根代理",
+        "physical": "原部署软件与用户已有手机的受授权现场"
+      },
+      "productionChanged": false,
+      "reviewHistory": [
+        {
+          "supersededAt": "2026-12-07T15:39:47.046330+00:00",
+          "priorInventorySha256": "1cb44ef4f9f37b74c2fe7127a25d4daf19222602a509e9d5a97d93d095757059",
+          "meaning": "Preserved earlier point-in-time scope, evidence interpretation and then-pending steps; current fields below supersede only the completed/newly documented parts.",
+          "state": {
+            "reviewDisposition": "pending-partial-engineering-evidence",
+            "summary": "原117能力及5图、真实Chromium、同负载资源和多种交互已有实跑；不能把旧页面九宽或注入安全区称作最终FAYO全部九宽/物理iOS完整验收。原报告六个渐变文字在第二遍有界对比度检查均已通过，不能将首遍保守unresolved重复开成六个缺陷；其他未覆盖可访问性与真机仍分别登记。",
+            "engineeringAlreadySatisfied": [
+              "#836全部原浏览器批次成功，保留原路由与权限，未用草稿skip代替验收。",
+              "B36本次390和1440各2次同档案/动作，coldReady中位数314.697/312.960ms，manual P95 94.290/82.667ms；只限此机与夹具，不外推SLA。",
+              "安全区为实际Chromium注入inset及真实点击检查；原局部焦点、图表、历史和空态证据可继承，不重设计。",
+              "既有836 Native原6宽复盘和390/1366复盘工作区8份报告：article.fy-close-reason内h3、small、span.fy-muted、strong、span、small.fy-muted六个image-or-gradient首遍未解，第二遍全部pass；最差比值14/8.899/9.156/14/14/9.156均超过4.5，保留原未解计数且不重开六项修复。"
+            ],
+            "remaining": [
+              {
+                "kind": "exact-viewport-coverage",
+                "condition": "原FAYO九宽为320/360/390/402/768/1024/1366/1536/1920；836同版Native已覆盖320/390/402/768/1366/1920。因此本地可补的具体宽度仅360/1024/1536，不是泛泛全UI复核。原脚本已支持FAYO_UI_WIDTHS参数，不需改源码或新增套件。",
+                "missingWidths": [
+                  360,
+                  1024,
+                  1536
+                ],
+                "existingCurrentWidths": [
+                  320,
+                  390,
+                  402,
+                  768,
+                  1366,
+                  1920
+                ]
+              },
+              {
+                "kind": "evidence-granularity",
+                "condition": "安全区专项844×390只保存297/291/0/6/2总计数，没有六元素逐项快照。相同836源码的8份Native原报告已精确识别并通过这六个渐变文字，但不能把对应关系写成该安全区单次原始明细。本条仅保留证据粒度限制，不单独制造六个待修缺陷或扩大原验收门槛。",
+                "newProductDefect": false,
+                "standaloneAcceptanceBlocker": false
+              },
+              {
+                "kind": "physical-device",
+                "condition": "物理手机/iOS安全区、真实触控/键盘与屏幕可读性没有现场回执；按原E03单列，不用于推翻E02或F04工程验收。"
+              }
+            ],
+            "minimumFreeNextStep": {
+              "action": "直接继承本次已读取的836原报告中六个渐变文字通过结果，不重测或重做UI。沿原脚本FAYO_UI_WIDTHS=360,1024,1536仅补原九宽中尚未被本次Native覆盖的三宽；物理手机后续沿用户已有手机和原部署方单列现场记录，不购设备。",
+              "newRuntimeCodeRequiredByCurrentEvidence": false,
+              "newFullSuiteRequired": false,
+              "preparedCommandNotExecuted": {
+                "cwd": "/workspace/scratch/60ab9e82daa8/original41-summary/V6_BO",
+                "env": {
+                  "FAYO_UI_WIDTHS": "360,1024,1536",
+                  "FAYO_QA_DIR": "/workspace/scratch/60ab9e82daa8/verification/e03-missing-widths",
+                  "V6_UI_BROWSER": "/tmp/chromium"
+                },
+                "argv": [
+                  "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+                  "scripts/fayo-browser-check.js"
+                ],
+                "meaning": "Existing original parameter only; no source/default-CI edits. The original fixed reader/login checks at390/1366 also execute; the script has no separate scenario filter. Bind the actual result to exact final source and combine with unchanged current six-width evidence. This inventory did not run it.",
+                "unrelated66BatchRerunRequired": false
+              }
+            }
+          }
+        }
+      ],
+      "retainedEvidenceLimits": [
+        {
+          "kind": "evidence-granularity",
+          "condition": "安全区专项844×390只保存297/291/0/6/2总计数，没有六元素逐项快照。相同836源码的8份Native原报告已精确识别并通过这六个渐变文字，但不能把对应关系写成该安全区单次原始明细。本条仅保留证据粒度限制，不单独制造六个待修缺陷或扩大原验收门槛。",
+          "newProductDefect": false,
+          "standaloneAcceptanceBlocker": false
+        }
+      ],
+      "currentNineWidthCompletion": {
+        "status": "passed-within-original-script-scope",
+        "existing836Widths": [
+          320,
+          390,
+          402,
+          768,
+          1366,
+          1920
+        ],
+        "newActualNormalWidths": [
+          360,
+          1024,
+          1536
+        ],
+        "unionWidths": [
+          320,
+          360,
+          390,
+          402,
+          768,
+          1024,
+          1366,
+          1536,
+          1920
+        ],
+        "newReportRecords": [
+          {
+            "kind": "normal",
+            "width": 360
+          },
+          {
+            "kind": "normal",
+            "width": 1024
+          },
+          {
+            "kind": "normal",
+            "width": 1536
+          },
+          {
+            "kind": "readonly",
+            "width": 390
+          },
+          {
+            "kind": "fresh-login",
+            "width": 390
+          }
+        ],
+        "recordCount": 5,
+        "notScenarioWidthCartesianProduct": true,
+        "geometryFailures": [],
+        "executedBy": "root",
+        "exitCodeObservedByRoot": 0,
+        "successLogSha256": "139d273eb3fad1afaeef7f47eae531000491a35569d3d06eff6264bc2957a361",
+        "rawReportSha256": "5236ff0ac9b748b1003db341a7cd98c4406a82e2532b6443ffe950dca72b92d4",
+        "sourceBinding": {
+          "unchangedOriginalScriptSha256": "1a2293c277dd97d15f8170fedc0c8053285e26b97c357368003ae76a113c3a06",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "executionCheckoutBase": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+          "runtimePublicAndScriptTrackedDiffFromMerge": [],
+          "untrackedRuntimePublicAndScripts": [],
+          "doesNotCertifyFutureChangedTree": true
+        },
+        "physicalDeviceVerified": false,
+        "productionMarketVerified": false
+      }
+    },
+    {
+      "id": "E05",
+      "title": "公共与私密通知分离、真实送达与连续性",
+      "originalClause": {
+        "id": "E05",
+        "line": 171,
+        "text": "E05 公共与私密通知分离、真实送达与连续性。对原已有配置/通道复用；检查新增信号简报及实际独有缺口的收件范围、脱敏、去重、版本、失败及未知、网关受理与手机送达/已读区分。保留现有用户设置及两路，不添加企业微信。退出：隔离测试、设置读回与原安全回归；真实发送与真机仅在原授权下验收，未授权保持待验，不重复发测试消息。"
+      },
+      "statusAtFrozenLedger": "pending",
+      "reviewDisposition": "pending-paired-continuity-and-authorized-receiver-evidence",
+      "statusChangedByThisInventory": false,
+      "summary": "原两路隔离/去重/受理与接收事实区分已有实现及836实跑。根代理北京时间23:27:36–40已取得当前只读配置存在性、公共/私密revision1/1、userSettingsRevision10及ownerBinding存在标记；当前读取这一步已完成。该点时观察仍不证明部署前后连续性、绑定有效性或真实手机送达/已读。",
+      "currentImplementation": [
+        {
+          "path": "V6_BO/src/server/feishu-settings.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/server/feishu-settings.js",
+          "bytes": 14058,
+          "sha256": "101c4229a55f0fac4cbbe0e019f22c87369a33104274d67162d0e54ae1b5059d",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "2d3bc0727e06eaf6c380bd2f91db1aa77986be7d",
+          "role": "原public/private独立字段、revision、同机器人歧义及显式停用"
+        },
+        {
+          "path": "V6_BO/src/core/private-risk-feishu-delivery.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/private-risk-feishu-delivery.js",
+          "bytes": 13660,
+          "sha256": "ab612a1218e9e523af771e0aa8e225862a1a41762bca55e35dda64283f493bd5",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "34bc577e9e25c54b6aa76bd6457dc259f49bf985",
+          "role": "原私密风险通道与发送前权限"
+        },
+        {
+          "path": "V6_BO/src/core/feishu-receipt.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/feishu-receipt.js",
+          "bytes": 2619,
+          "sha256": "d1a46ca1296428ab264063ae303037f04c975391be845301bd3844c09153d3b1",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "e1cd31b06d6e68dd64b4beff34159950f8b78c2e",
+          "role": "HTTP/业务码矛盾及未知回执保留"
+        },
+        {
+          "path": "V6_BO/src/server/investment-assistant-runtime.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/server/investment-assistant-runtime.js",
+          "bytes": 32205,
+          "sha256": "a9429588460480a30b0431ae4ef390b7f7942c4eace20532f8cac857cd38e49d",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "3b54b078b115183f567c6ec415464601415d9815",
+          "role": "原审核/预留/发送前复查、gateway-accepted与receiver分离"
+        },
+        {
+          "path": "V6_BO/src/server/assistant-delivery-readiness.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/server/assistant-delivery-readiness.js",
+          "bytes": 1855,
+          "sha256": "89d4aa004076c820d37970e21b06e857b933f5bb6564af89a58945a09a448b97",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "e9e566f0299daa46efdc57b1e81480f379da048d",
+          "role": "配置就绪不等于批准、网关受理或接收"
+        },
+        {
+          "path": "V6_BO/public/nova/push-log-readout.mjs",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/public/nova/push-log-readout.mjs",
+          "bytes": 22404,
+          "sha256": "7a3369535ea8c3a5e2727e1696aaa5792cb8a9e4f37fefd470c498a169e7bb18",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "2c1e3be611f7b1b7a305f8e4c9d123cccace7b2b",
+          "role": "原公私投递事实、未知与历史只读显示"
+        },
+        {
+          "path": "V6_BO/tests/feishu-user-settings.test.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/feishu-user-settings.test.js",
+          "bytes": 7126,
+          "sha256": "e61a7d7bbf8b8cc4fc97947f7490f33f7b439c37340a3c41016a251d4a7672b6",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "456e10a8a08e37639dcc4a9ebd06ff322bcc0f49",
+          "role": "双路设置/候选绑定/重启/撤销/持久化反例"
+        },
+        {
+          "path": "V6_BO/tests/real-world-notification-facts.test.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/real-world-notification-facts.test.js",
+          "bytes": 6849,
+          "sha256": "380cfc7b860ce1de17534c068faada17eea5f53e66ec4605613bcaaf5f6a4ceb",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "47952a2f4e2aa4d506cab13d05b0f6c0da02b0ea",
+          "role": "原事实冲突、撤销与重启反例"
+        }
+      ],
+      "consumers": [
+        "原投资助理六中心及旧报告→原审核/队列/私密或公共通道",
+        "原设置页面、投递追踪与风险历史；不增加企业微信或新发送器"
+      ],
+      "retainedEvidence": [
+        {
+          "path": "docs/real-world-quality/notifications.md",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/real-world-quality/notifications.md",
+          "bytes": 5493,
+          "sha256": "d7308e03e4d77482796873ee9e7863ca2d828f1e7a1dabb90149c2d8b15a8634",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "42ae43e551fbc70b47df7e50844123b4490f336f",
+          "role": "原0/8→8/8及849/849隔离回执；明确无真实手机接收分母"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-closeout-20261207.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-closeout-20261207.json",
+          "bytes": 28410,
+          "sha256": "21665c55c3dfe59381360a9d40a29e81298df9342b5602161805ff4096ac0a76",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "db4bd9f871f8b21252652915a89cf0437d0eda52",
+          "role": "E04原简报生成、权限与指纹工程继承；无真实外发测试"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/verify.log",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/verify.log",
+          "bytes": 6331010,
+          "sha256": "88761ab4e3ce8e2d56955c5499a6910f18162955492e20554543ccb82f68fe49",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "当前836隔离安全/设置/重启/事实测试实际通过"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-scoped/browser-33e865a583b2.log",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-scoped/browser-33e865a583b2.log",
+          "bytes": 6363,
+          "sha256": "c02c3fcde1c4739e04471ee4f5612b4988cb4dae6e53b3dc49393b5df252b892",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "原投资助理双端实际消费者，非外部发送"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/verification/original41-production-observation-20261207.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/verification/original41-production-observation-20261207.json",
+          "bytes": 9462,
+          "sha256": "96fbcf673ce6b1007e302dcae769f266ea73f656a511d354d6ada005a57ae158",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "根代理本次生产只读摘要：未取得实际手机/真实送达验收"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/verification/original41-notification-continuity-observation-20261207.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/verification/original41-notification-continuity-observation-20261207.json",
+          "bytes": 1682,
+          "sha256": "4d08eb18ef67e9105571f3edc788193a63000f8869b48d75b8c386ae4126e29b",
+          "storage": "scratch",
+          "provenance": "Original root-produced actual receipt/log; read, not executed, by this inventory",
+          "role": "Root actual current settings/continuity metadata; presence/revisions only, no paired continuity, sending or restoration.",
+          "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-notification-continuity-observation-20261207.json",
+          "repositoryCopyPendingAtReview": false,
+          "repositoryDestinationMeaning": "Root-designated persistent destination; scratch original identity retained here. The destination is not claimed to exist before the root copies it."
+        }
+      ],
+      "engineeringAlreadySatisfied": [
+        "原公共/私密字段及revision独立，原授权撤销、CAS冲突、失败/未知不得改成成功。",
+        "原受理、接收端确认与已读属于不同事实；未知不自动重试公共降级，原历史与去重保存。",
+        "当前836原生ok6404/6406、11329及其他投递反例已真实执行，无新增外发。",
+        "当前只读元数据已实际取得：config/access/paper/learnall/pushlog均存在，data28项/durable3项；hasPublicWebhook/hasPrivateWebhook/hasOwnerBinding均true，publicRevision1/privateRevision1/userSettingsRevision10。仅证明所列存在性与修订，不读取私有内容或发送。"
+      ],
+      "remaining": [
+        {
+          "kind": "paired-settings-continuity",
+          "condition": "当前两路存在性/revision读取已完成；尚无部署或恢复前后的成对权威配置/guard/来源/身份绑定连续性回执。目录项数和hasOwnerBinding仅是存在标记，不自动证明所有私有卷覆盖或绑定有效。"
+        },
+        {
+          "kind": "authorized-delivery",
+          "condition": "真实接收端送达/已读与网关受理区分的现场回执仍未取得。只在原既有发送授权下验收，未授权保持待验，不重复发测试消息。"
+        }
+      ],
+      "minimumFreeNextStep": {
+        "action": "复用已取得的当前revision/存在性快照，和原部署方已有前序元数据、现存通知归档及接收端事实做只读对应；缺少前后配对或授权时逐项保留，不重新发送测试消息。",
+        "currentPresenceAndRevisionReadCompleted": true,
+        "newRuntimeCodeRequiredByCurrentEvidence": false,
+        "newFullSuiteRequired": false
+      },
+      "original141CrossReference": {
+        "ids": [
+          "A41",
+          "B30",
+          "L37"
+        ],
+        "matrix": "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+        "boundary": "Only reuse the corresponding original mechanism/evidence. Do not reopen, execute, accept or recount any original141 ID; its original ledger and its own scope remain unchanged."
+      },
+      "responsibility": {
+        "engineering": "原通知维护者",
+        "settingsAndDelivery": "原部署软件/现有通道受授权现场"
+      },
+      "productionChanged": false,
+      "actualCurrentCiAnchors": {
+        "log": "/workspace/scratch/60ab9e82daa8/ci836-monitor/verify.log",
+        "runId": 47841373871,
+        "jobId": 146706157655,
+        "testedMerge": "f24d830575c592faaf23faa94b8fbde0338c35ef",
+        "tree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+        "matches": [
+          "2026-12-07T14:28:53.5267929Z ok 6404 - public and private are independent on first linking, disabling and legacy same-bot configurations",
+          "2026-12-07T14:28:53.5271839Z ok 6406 - late gateway response cannot mutate on CAS conflict, failed probe, revoked device or failed persistence",
+          "2026-12-07T14:31:51.9641578Z ok 11329 - contradictory or unbound receipts never certify gateway acceptance, even across restart"
+        ],
+        "meaning": "actual original tests in this successful CI, not additional tests run by this inventory"
+      },
+      "reviewHistory": [
+        {
+          "supersededAt": "2026-12-07T15:39:47.046330+00:00",
+          "priorInventorySha256": "1cb44ef4f9f37b74c2fe7127a25d4daf19222602a509e9d5a97d93d095757059",
+          "meaning": "Preserved earlier point-in-time scope, evidence interpretation and then-pending steps; current fields below supersede only the completed/newly documented parts.",
+          "state": {
+            "reviewDisposition": "pending-current-settings-and-authorized-delivery",
+            "summary": "原两路配置、私密隔离、重启去重和gateway/receiver/read区分均有实现与当前CI。生产两路设置连续性及真实接收端事实还不能由本地替身、网关受理或200替代。",
+            "engineeringAlreadySatisfied": [
+              "原公共/私密字段及revision独立，原授权撤销、CAS冲突、失败/未知不得改成成功。",
+              "原受理、接收端确认与已读属于不同事实；未知不自动重试公共降级，原历史与去重保存。",
+              "当前836原生ok6404/6406、11329及其他投递反例已真实执行，无新增外发。"
+            ],
+            "remaining": [
+              {
+                "kind": "authorized-settings-readback",
+                "condition": "当前生产两路配置及收件范围的脱敏读回、原设置连续性还未在这份盘点证据中得到完整逐项核验；不能从测试设置推断用户现状。"
+              },
+              {
+                "kind": "authorized-delivery",
+                "condition": "真实接收端送达/已读与网关受理区分的现场证据未取得。只在既有发送授权下验收，未授权保持待验，不重复发测试消息。"
+              }
+            ],
+            "minimumFreeNextStep": {
+              "action": "先复用原部署方已保存的两路脱敏设置revision、现存消息ID/时间与接收端回执做只读对账；缺授权时仅保留待验，禁止为补报告重发消息。",
+              "newRuntimeCodeRequiredByCurrentEvidence": false,
+              "newFullSuiteRequired": false
+            }
+          }
+        }
+      ],
+      "currentReadOnlyObservation": {
+        "evidenceSha256": "4d08eb18ef67e9105571f3edc788193a63000f8869b48d75b8c386ae4126e29b",
+        "asOf": {
+          "dataContinuity": "2026-12-07T15:27:40.258Z",
+          "feishuRevision": "2026-12-07T15:27:36.592Z"
+        },
+        "files": {
+          "config.json": {
+            "exists": true
+          },
+          "access.json": {
+            "exists": true
+          },
+          "paper.json": {
+            "exists": true
+          },
+          "learnall.json": {
+            "exists": true
+          },
+          "pushlog.json": {
+            "exists": true
+          }
+        },
+        "directories": {
+          "data": {
+            "entryCount": 28,
+            "contentNotRead": true
+          },
+          "durable": {
+            "entryCount": 3,
+            "contentNotRead": true
+          }
+        },
+        "feishu": {
+          "hasConfig": true,
+          "publicRevision": 1,
+          "privateRevision": 1,
+          "userSettingsRevision": 10,
+          "hasPublicWebhook": true,
+          "hasPrivateWebhook": true,
+          "hasOwnerBinding": true
+        },
+        "meaning": [
+          "只证明本次两路配置标记、revision与所列文件存在性；没有部署前后配对观察，不宣称已证明持续不变。",
+          "不含真实接收者标识、消息内容或接收端送达/已读回执，不触发任何发送。",
+          "data/durable目录项数不证明所有私有卷或文件均已进入备份；恢复覆盖以原明确清单与实际隔离恢复分别验收。"
+        ]
+      }
+    },
+    {
+      "id": "F01",
+      "title": "独立在线运行与平台能力",
+      "originalClause": {
+        "id": "F01",
+        "line": 176,
+        "text": "F01 独立在线运行与平台能力。核实用户现有生产环境、持久存储、完整运行入口、服务停止后的独立只读控制面及安全恢复能力。不要采购新服务器或新增收费资源。生产运行不能依赖ChatGPT或家中电脑持续开启。原工作器与服务不重造；若已具备对应能力直接继承。退出：独立运行、断线及重启实际回执；缺平台权限记录最小阻塞，不索取明文凭据。"
+      },
+      "statusAtFrozenLedger": "pending",
+      "reviewDisposition": "pending-specific-independent-control-plane",
+      "statusChangedByThisInventory": false,
+      "summary": "原控制器、进程身份和隔离启动/重启机制已经存在；最新现场证据明确网关与业务同进程，业务停止后没有本连接可用的带外恢复入口。这是具体平台能力缺口，不是要求新购服务器或重造worker。",
+      "currentImplementation": [
+        {
+          "path": "V6_BO/deploy/windows-host/host-runtime.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/deploy/windows-host/host-runtime.js",
+          "bytes": 23573,
+          "sha256": "34843aa0cf7455504008472c468bd29784dc1493487835224cb62f3aa53b1640",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "aaa7036b302c415d0a94c19b47524a82949f8b8f",
+          "role": "既有完整源manifest、normal start/check/stop与进程身份控制"
+        },
+        {
+          "path": "V6_BO/deploy/windows-host/host-audit.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/deploy/windows-host/host-audit.js",
+          "bytes": 6500,
+          "sha256": "5f5f52463f41ab32ab549944540ab51ee95d37a3eae9c3cb83cbc1499dd6ea1a",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "c3371f3d000727cb2e263f3b99db4d015e18047e",
+          "role": "独立宿主诊断/安装与运行SHA区分"
+        },
+        {
+          "path": "V6_BO/deploy/windows-host/safe-updater.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/deploy/windows-host/safe-updater.js",
+          "bytes": 33274,
+          "sha256": "a2be1e16b9ea8993d9339dfe8f934adbbc402410b05d9bd36253654f4a513d59",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "02e7f8c9ce93a635b52e7090249274d786aed1a1",
+          "role": "原安全升级、停写及受限恢复"
+        },
+        {
+          "path": "V6_BO/src/core/runtime-acceptance.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/runtime-acceptance.js",
+          "bytes": 64419,
+          "sha256": "d72d5ba904326d03156fc152f6bf4471f417fb424a12077283f141dacbad99d8",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "57efcec83601a5a183263d2e160cadde153f9a2e",
+          "role": "原运行观察、epoch与合格真实日证据"
+        },
+        {
+          "path": "V6_BO/tests/windows-host-safe-update.test.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/windows-host-safe-update.test.js",
+          "bytes": 26275,
+          "sha256": "bf2dbdc3c71726e23060fb7fb38bc33ee848e1c3e39248af81c159b98a4d3428",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "298aef1914465aa5926ef06bd7506ff7eea29702",
+          "role": "真实Linux进程冷停/HTTP版本切换/状态保留与重启反例"
+        }
+      ],
+      "consumers": [
+        "原宿主控制器/健康检查及 /、/m",
+        "生产现有deploy-gateway由server.js内挂载；该网关源不在本冻结Git树，身份见根只读回执"
+      ],
+      "retainedEvidence": [
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/verification/original41-production-observation-20261207.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/verification/original41-production-observation-20261207.json",
+          "bytes": 9462,
+          "sha256": "96fbcf673ce6b1007e302dcae769f266ea73f656a511d354d6ada005a57ae158",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "2026-12-07T15:10Z现有网关只读能力：independentRecovery.available=false、无platform lifecycle control"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+          "bytes": 3259,
+          "sha256": "a5dbafe3486bc33fd81c6e362034bd5900cfe9c79943ede42410632d8cebdec8",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "319e78ee7e11ca014eab57d807cec66328a9608b",
+          "role": "当日早先18:51–18:54北京时间相同独立恢复限制，保留历史身份"
+        },
+        {
+          "path": "docs/validation/fayo-stage3/KPQR.tsv",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage3/KPQR.tsv",
+          "bytes": 22939,
+          "sha256": "a3db10c9dbacbe37fb37a1447126df46ea10acafa39d4cc4b8325607a8498c15",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "8f6c31aa3bde733ad1ae8b96b972a59a37e942bf",
+          "role": "K01/K02/R03既有正常进程和断线/重启隔离范围"
+        },
+        {
+          "path": "docs/validation/fayo-stage3/runtime-recovery.sh",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage3/runtime-recovery.sh",
+          "bytes": 2944,
+          "sha256": "889533bea707411b64db9e805fa1a09f6d00893a58976cdb19a178c41748b73b",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "240c3cfe21124a10aca5ec5201b961501ee066a3",
+          "role": "原loopback-only实际中断/重启取证脚本，未在本次重新执行"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/verify.log",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/verify.log",
+          "bytes": 6331010,
+          "sha256": "88761ab4e3ce8e2d56955c5499a6910f18162955492e20554543ccb82f68fe49",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "836原host/update真实Linux链继续通过"
+        }
+      ],
+      "engineeringAlreadySatisfied": [
+        "原Linux/WSL控制器及完整manifest/私有权限/进程身份存在，不需要新控制器。",
+        "当前CI包含真实Linux冷停、原HTTP验证切换、保留状态及重启；只能继承隔离机制，不能证明用户生产独立故障域。"
+      ],
+      "remaining": [
+        {
+          "kind": "platform-capability",
+          "condition": "最新capability说明 global.__deployMCP 挂在server.js，业务停止时MCP同步不可达；当前连接没有平台实例生命周期或带外start/rollback入口。"
+        },
+        {
+          "kind": "onsite-independence",
+          "condition": "尚无不依赖ChatGPT或家中电脑持续开启的独立在线、断线与重启现场回执；不能把已有家用WSL方案充作此新条款完成。"
+        }
+      ],
+      "minimumFreeNextStep": {
+        "action": "由既有平台控制面权限持有方确认现有免费带外拉起/回退入口并给实际回执；先核现有能力，不买资源、不索明文凭据、不新开监听/守护进程。",
+        "localSoftwareGapProven": false,
+        "minimumBlocker": "现有生产平台独立生命周期入口及权限/证据不可取得"
+      },
+      "original141CrossReference": {
+        "ids": [
+          "B44",
+          "B46",
+          "B47"
+        ],
+        "matrix": "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+        "boundary": "Only reuse the corresponding original mechanism/evidence. Do not reopen, execute, accept or recount any original141 ID; its original ledger and its own scope remain unchanged."
+      },
+      "responsibility": {
+        "engineering": "原运行维护者",
+        "platform": "现有平台控制面权限方"
+      },
+      "productionChanged": false,
+      "actualCurrentCiAnchors": {
+        "log": "/workspace/scratch/60ab9e82daa8/ci836-monitor/verify.log",
+        "runId": 47841373871,
+        "jobId": 146706157655,
+        "testedMerge": "f24d830575c592faaf23faa94b8fbde0338c35ef",
+        "tree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+        "matches": [
+          "2026-12-07T14:34:43.6780272Z ok 14414 - real Linux runtime performs cold stop, HTTP-verified source switch, preserved state and restart"
+        ],
+        "meaning": "actual original tests in this successful CI, not additional tests run by this inventory"
+      }
+    },
+    {
+      "id": "F02",
+      "title": "生产运行身份与真实故障定位",
+      "originalClause": {
+        "id": "F02",
+        "line": 177,
+        "text": "F02 生产运行身份与真实故障定位。使用现有受授权只读网关查询实际运行版本、加载源码身份、行情及日志、服务状态。版本串/mtime/200不能证明准确SHA；退出原因不明不猜OOM。V3旧交接最后已知20261205aa、12月4日行情partial/archive-failed及独立恢复入口缺失仅为历史观察，不代表当前线上。退出：当前生产读回、构建树对应、已确认异常/剩余条件；不因观察而修改、重启或外呼供应商。"
+      },
+      "statusAtFrozenLedger": "pending",
+      "reviewDisposition": "pending-complete-runtime-tree-binding",
+      "statusChangedByThisInventory": false,
+      "summary": "根代理已经完成新的受授权只读现状，旧“12月4日全局行情”不再用作当前结论；运行版本/单文件hash仍不能绑定完整Git树或确认重启原因。",
+      "currentImplementation": [
+        {
+          "path": "V6_BO/src/core/release-provenance.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/release-provenance.js",
+          "bytes": 22116,
+          "sha256": "b36c65cf2a057844c336f69b2af30c37f4c6a7286c49bf5111dde032561fbb0e",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "0f0e212dc426ac76a1ef1cdf528ba6fee8da9de1",
+          "role": "安装manifest、启动捕获与当前磁盘源码分层；明确本地hash不等于签名/CI"
+        },
+        {
+          "path": "V6_BO/src/core/system-readiness.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/system-readiness.js",
+          "bytes": 39662,
+          "sha256": "f60136340c45cd8fb2a1f33bc9a682bc4d94d2d6cc6e0c379fd45413227d25de",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "922d95847e3cd39e83e035cdf1788b2819b6cf42",
+          "role": "原20域实况的只读投影"
+        },
+        {
+          "path": "V6_BO/src/core/runtime-acceptance.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/runtime-acceptance.js",
+          "bytes": 64419,
+          "sha256": "d72d5ba904326d03156fc152f6bf4471f417fb424a12077283f141dacbad99d8",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "57efcec83601a5a183263d2e160cadde153f9a2e",
+          "role": "原合格运行观察与来源/交易日/进程epoch边界"
+        },
+        {
+          "path": "V6_BO/deploy/windows-host/host-audit.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/deploy/windows-host/host-audit.js",
+          "bytes": 6500,
+          "sha256": "5f5f52463f41ab32ab549944540ab51ee95d37a3eae9c3cb83cbc1499dd6ea1a",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "c3371f3d000727cb2e263f3b99db4d015e18047e",
+          "role": "安装SHA、运行SHA和健康证据独立字段"
+        },
+        {
+          "path": "V6_BO/public/nova/readiness-diagnostics.mjs",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/public/nova/readiness-diagnostics.mjs",
+          "bytes": 8731,
+          "sha256": "fae84736f8680ef2fcccd894f81ee0b597044a8c706cae0113ec23a4587324df",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "adce98e5cde38fe07adff700f48a611444725633",
+          "role": "原页面未知/缺项/版本冲突不伪造完成"
+        }
+      ],
+      "consumers": [
+        "原readiness/维护与运行诊断页面",
+        "已有受授权production_status/runtime_identity/source_identity/capability网关；仅继承根代理现有只读回执"
+      ],
+      "retainedEvidence": [
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/verification/original41-production-observation-20261207.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/verification/original41-production-observation-20261207.json",
+          "bytes": 9462,
+          "sha256": "96fbcf673ce6b1007e302dcae769f266ea73f656a511d354d6ada005a57ae158",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "15:10Z最新生产读回：20261205aa、单实例、server SHA948679…、完整tree未证明"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+          "bytes": 3259,
+          "sha256": "a5dbafe3486bc33fd81c6e362034bd5900cfe9c79943ede42410632d8cebdec8",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "319e78ee7e11ca014eab57d807cec66328a9608b",
+          "role": "早先source.json版本/commit与实际runtime不匹配及日志未绑定当前进程"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/production-readonly-summary.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/production-readonly-summary.json",
+          "bytes": 1059,
+          "sha256": "4acfa6171513480ae1cd2195496b6828ab59b7a779c7e3bd61a1d57f8b54ae3f",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "b069cddca83a3174453c81e4b576eb4074d002d0",
+          "role": "旧2026-12-05观察明确历史身份，不覆盖现状"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/ci-receipt-final.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/ci-receipt-final.json",
+          "bytes": 17686,
+          "sha256": "08119efe2c042ca6a446d9b6362ba77a7d7131ddbeccc21710d509b29d7697f2",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "836源码/受测/合并tree精确，但不是生产安装身份"
+        }
+      ],
+      "engineeringAlreadySatisfied": [
+        "新的生产现状已由根代理只读取得，无生产写入/供应商请求/通知/费用。",
+        "最新server.js 2003061B、SHA256 948679a99520413a47aaa789603d6016625e5d8e437a0f8c09dece771bcabf73；版本20261205aa；只见1实例。",
+        "本次进程开始15:09:58.225Z；本任务没有重启，原因保持unknown。"
+      ],
+      "remaining": [
+        {
+          "kind": "source-identity",
+          "condition": "mtime、版本串与200仅支持工具推断，不证明完整加载字节/Git tree。需与准确完整部署manifest及实际运行模块身份对应，不能把836或dev源码身份转借线上。"
+        },
+        {
+          "kind": "diagnostic-evidence",
+          "condition": "实际退出原因/进程绑定日志未取得，不能推测OOM。若原条款只要求已确认异常与剩余，可如实记录unknown；不为制造因果做重启试验。"
+        }
+      ],
+      "minimumFreeNextStep": {
+        "action": "先将已有部署manifest/原程序包与本次脱敏逐文件hash离线比对，明确哪些模块可绑定、哪些缺证；仅缺的当前进程日志由原权限方读取。不改业务、不重启、不调用供应商。",
+        "newRuntimeCodeRequiredByCurrentEvidence": false
+      },
+      "original141CrossReference": {
+        "ids": [
+          "B44",
+          "B48"
+        ],
+        "matrix": "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+        "boundary": "Only reuse the corresponding original mechanism/evidence. Do not reopen, execute, accept or recount any original141 ID; its original ledger and its own scope remain unchanged."
+      },
+      "responsibility": {
+        "engineeringIdentity": "总纲根代理/原发布维护者",
+        "productionReadback": "原受授权部署网关"
+      },
+      "productionChanged": false
+    },
+    {
+      "id": "F03",
+      "title": "私有数据连续性与完整恢复演练",
+      "originalClause": {
+        "id": "F03",
+        "line": 178,
+        "text": "F03 私有数据连续性与完整恢复演练。继承原网关、备份/恢复安全目录、既有账户/设置/研究日志与投递归档。只补独立恢复入口、完整候选备份、隔离恢复和回滚的缺口；校验账户、权限、自选、历史、模型、原选股冻结、复盘及两路飞书设置。退出：恢复实际完整性、恢复时间、原最新合法数据不丢、回滚验证；禁止用旧数据覆盖新数据。"
+      },
+      "statusAtFrozenLedger": "pending",
+      "reviewDisposition": "pending-complete-current-candidate-and-private-restore",
+      "statusChangedByThisInventory": false,
+      "summary": "原恢复覆盖清单已完成并绑定18类程序/数据、13种既有工具/回执合同、59个源码hash及11条836实际CI锚点，当前存在性/revision读取也已完成。原15文件四组消费者、账户审计分段、加密本地RPO/RTO、自适应历史及短线大档案工具均继承；剩余是当前实际路径与最新合法成套恢复/回滚回执，不是缺少工具或尚未做覆盖盘点。",
+      "currentImplementation": [
+        {
+          "path": "V6_BO/scripts/disaster-recovery.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/disaster-recovery.js",
+          "bytes": 12317,
+          "sha256": "62ef3550e1af255b6ba39956a4ea74403dfaf8ddaa132e1449893f3e7433eaaa",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "6fd1fdc0f8bb25398810cddeb7bfe2e674098c56",
+          "role": "原备份manifest、逐字节校验、空目录/显式apply与拒覆盖"
+        },
+        {
+          "path": "V6_BO/scripts/secure-backup.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/secure-backup.js",
+          "bytes": 7320,
+          "sha256": "fa610493e7f6c04be9ed268285abc71d0ab1907339b11a1a9081859f63a2eead",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "ae0986282a0c6174f2276ca47b43adea11cef388",
+          "role": "原加密备份与完整性/权限保持"
+        },
+        {
+          "path": "V6_BO/src/core/authority-audit-backup.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/authority-audit-backup.js",
+          "bytes": 10681,
+          "sha256": "e078273e6c7ac9f71fb6f6de04eee47a003f11a7b3ef31087ad714d2da47f09f",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "b3e979002f7cb044f3d2b72188ba4e1a82e20e77",
+          "role": "原账本保护与恢复对账"
+        },
+        {
+          "path": "V6_BO/scripts/fayo-settings-rollback-rehearsal.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/fayo-settings-rollback-rehearsal.js",
+          "bytes": 7338,
+          "sha256": "0574d749a889252866fee440e6150d0a000fa4e2467bf6caff619b4b419dafc5",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "3bb18ede79914113462ff0aa05c6c52c5bf3e473",
+          "role": "原配置撤销/恢复演练"
+        },
+        {
+          "path": "V6_BO/scripts/settings-continuity-audit.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/settings-continuity-audit.js",
+          "bytes": 6579,
+          "sha256": "9ccce46b8dfb2ac9abd6012d859d72fe995323f95125cd8677dbe5249afa2eb2",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "71e3103bd34860d0c241b847a844db8abd2ff115",
+          "role": "原配置与设备/权限连续性"
+        },
+        {
+          "path": "V6_BO/tests/cloud-persistence-restore-rehearsal.test.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/cloud-persistence-restore-rehearsal.test.js",
+          "bytes": 8535,
+          "sha256": "54d2b7ade4f69dc4c3cde47cbfa7736d23862c7942ff567664479fd83fcc1059",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "538ea51ab00127e52ef9e9dadf2a4e5ad1574781",
+          "role": "15合成文件4个停写包；真实配置/权限/自选/账本/研究/冻结模型消费者重开"
+        },
+        {
+          "path": "V6_BO/tests/phase4-backup-restore-byte-integrity.test.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/phase4-backup-restore-byte-integrity.test.js",
+          "bytes": 3425,
+          "sha256": "9a7575cb2e41f07c03b4019755b15eea2c25ac493f5528a45c6b6e3e0f7bfe70",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "9126d3dd4e8f504b154ea7eb4ffee328e30242ab",
+          "role": "复制竞态、篡改、symlink及恢复发布前校验"
+        }
+      ],
+      "consumers": [
+        "原config/access及guard、观察池、独立paper账户、research-workspace/model-forward-evaluation原读者",
+        "原发布/恢复控制器与两路通知配置消费者"
+      ],
+      "retainedEvidence": [
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/existing-backup-isolated-drill.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/existing-backup-isolated-drill.json",
+          "bytes": 1547,
+          "sha256": "a602ca0ee3ddac35bb2ca5b40b8007e9f7a4805af98a620035c5045b5f506a76",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "fb968a6753b3bd3223468eeb24e3021b425ab224",
+          "role": "3份旧冷tar完整性成功；实际只抽取server.js/package.json，非完整服务/私有恢复"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+          "bytes": 3259,
+          "sha256": "a5dbafe3486bc33fd81c6e362034bd5900cfe9c79943ede42410632d8cebdec8",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "319e78ee7e11ca014eab57d807cec66328a9608b",
+          "role": "tar恢复分支仅2程序文件；directory分支单独遍历，不能把2文件限制泛化所有备份格式"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/verification/original41-production-observation-20261207.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/verification/original41-production-observation-20261207.json",
+          "bytes": 9462,
+          "sha256": "96fbcf673ce6b1007e302dcae769f266ea73f656a511d354d6ada005a57ae158",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "当前完整私有恢复与独立恢复仍无新现场证明"
+        },
+        {
+          "path": "docs/validation/fayo-private-deployment-20261202/README.md",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-private-deployment-20261202/README.md",
+          "bytes": 6197,
+          "sha256": "2e27ce69a63f668995151cf6f72e1b364413cd3b44e8a9868ad8018f3f6601c1",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "f1fe89c04f84257cccc3b3e62b5f45d43371351b",
+          "role": "设置4文件baseline并非完整备份，完整其他卷必须独立保护"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/verify.log",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/verify.log",
+          "bytes": 6331010,
+          "sha256": "88761ab4e3ce8e2d56955c5499a6910f18162955492e20554543ccb82f68fe49",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "当前836恢复完整性/真实原消费者重开/安全回退原测试通过"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/verification/f03-current-restore-coverage.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/verification/f03-current-restore-coverage.json",
+          "bytes": 99775,
+          "sha256": "ff52b078a34f89d287f8d7330df1a727e4369f41c0bb300b59aa85341565f57b",
+          "storage": "scratch",
+          "provenance": "Original root-produced actual receipt/log; read, not executed, by this inventory",
+          "role": "Independent source-only actual restore coverage:18 categories,13 original tool/receipt contracts,59 source hashes,11 actual836 CI anchors; current metadata included, F03 remains pending.",
+          "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-f03-current-restore-coverage-20261207.json",
+          "repositoryCopyPendingAtReview": false,
+          "repositoryDestinationMeaning": "Root-designated persistent destination; scratch original identity retained here. The destination is not claimed to exist before the root copies it."
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/verification/original41-notification-continuity-observation-20261207.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/verification/original41-notification-continuity-observation-20261207.json",
+          "bytes": 1682,
+          "sha256": "4d08eb18ef67e9105571f3edc788193a63000f8869b48d75b8c386ae4126e29b",
+          "storage": "scratch",
+          "provenance": "Original root-produced actual receipt/log; read, not executed, by this inventory",
+          "role": "Root actual current settings/continuity metadata; presence/revisions only, no paired continuity, sending or restoration.",
+          "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-notification-continuity-observation-20261207.json",
+          "repositoryCopyPendingAtReview": false,
+          "repositoryDestinationMeaning": "Root-designated persistent destination; scratch original identity retained here. The destination is not claimed to exist before the root copies it."
+        }
+      ],
+      "engineeringAlreadySatisfied": [
+        "当前CI ok1811：15合成文件4停写包的配置/权限/自选/账本/研究/候选/预测评价原消费者重开并逐字节、权限与幂等复核。",
+        "原备份拷贝期间换源/篡改/符号链接及旧目标覆盖拒绝；当前CI ok9485普通dry-run和显式恢复成功。",
+        "原升级器各中断点还原旧程序/状态以及新增私有事件阻止破坏性回滚，不能重造这些机制。",
+        "已完成18类原程序/数据和原消费者恢复覆盖清单；明确13种既有工具实际覆盖及限制，59源码hash可查，未新增备份实现。",
+        "836既有加密隔离演练已有真实本地RPO/RTO；账户+拒绝审计全引用分段、自适应128MiB完整历史、短线150MiB分块字节恢复均有原实现和本次CI证据。",
+        "当前23:27:36–40只读存在性/revision已取得；五文件存在与data28/durable3计数不能代替逐卷备份成员或实际恢复完整性。"
+      ],
+      "remaining": [
+        {
+          "kind": "R1",
+          "condition": "Original deployment owner binds exact complete candidate/program manifest plus original runtime dependency/start configuration, and an actually retained former-program recovery package. Two-file tar extraction is insufficient for complete program recovery."
+        },
+        {
+          "kind": "R2",
+          "condition": "From already authorized metadata, bind actual configured roots to the symbolic18-row inventory, including external mounts, forecasts sibling, dot-prefixed holdings histories and both notification persistence/route sources; unused domains receive evidence-backed not-configured disposition."
+        },
+        {
+          "kind": "R3",
+          "condition": "Original authorized operator captures latest legal state at the existing stopped-writer/consistent boundary. Choose existing per-domain tools within their original limits and an existing complete-tree/directory format for unsupported dot/nested members. No old archive may overwrite newer legal state."
+        },
+        {
+          "kind": "R4",
+          "condition": "Actual isolated restored copies reopen the original consumers and preserve hashes/revisions, revoked identities, audit heads, freeze/run IDs, model provenance, review dates and both route semantics. Record measured actual restore duration using the already implemented local RPO/RTO consumer; existing synthetic timing is inherited but is not production outage timing."
+        },
+        {
+          "kind": "R5",
+          "condition": "Original program-only rollback verifies that newer private events/configuration survive. Current service-down independent platform recovery remains unavailable; the local host controller does not prove the production control plane."
+        }
+      ],
+      "minimumFreeNextStep": {
+        "action": "直接使用已完成18类覆盖表，将原授权metadata中的实际配置根与对应原目录/工具绑定，标明未配置的可选域；随后由原权限方按既有停写/锁定边界保全最新合法数据，在新隔离目录用原工具恢复并由原消费者回读、原计时器计时，最后核验程序回退不覆盖新事件。现有工具不重造，旧冷备不覆盖最新合法数据。",
+        "coverageInventoryAlreadyCompleted": true,
+        "currentPresenceAndRevisionReadCompleted": true,
+        "newBackupImplementationNeeded": false,
+        "productionBackupRestoreOrRestartAuthorizedByThisInventory": false
+      },
+      "original141CrossReference": {
+        "ids": [
+          "B33",
+          "B49"
+        ],
+        "matrix": "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+        "boundary": "Only reuse the corresponding original mechanism/evidence. Do not reopen, execute, accept or recount any original141 ID; its original ledger and its own scope remain unchanged."
+      },
+      "responsibility": {
+        "engineering": "原备份/发布维护者",
+        "latestPrivateBackup": "原部署软件及权威私有数据权限方"
+      },
+      "productionChanged": false,
+      "actualCurrentCiAnchors": {
+        "log": "/workspace/scratch/60ab9e82daa8/ci836-monitor/verify.log",
+        "runId": 47841373871,
+        "jobId": 146706157655,
+        "testedMerge": "f24d830575c592faaf23faa94b8fbde0338c35ef",
+        "tree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+        "matches": [
+          "2026-12-07T14:26:37.3876542Z ok 1811 - original backup restores configuration, revocations, watchlist, reconciled account, research, candidates and evaluation",
+          "2026-12-07T14:31:17.3813085Z ok 9485 - normal dry run and explicit restore preserve all original bytes and schema",
+          "2026-12-07T14:34:42.8497942Z ok 14401 - failure at before-complete restores the previous executable and private state"
+        ],
+        "meaning": "actual original tests in this successful CI, not additional tests run by this inventory"
+      },
+      "reviewHistory": [
+        {
+          "supersededAt": "2026-12-07T15:39:47.046330+00:00",
+          "priorInventorySha256": "1cb44ef4f9f37b74c2fe7127a25d4daf19222602a509e9d5a97d93d095757059",
+          "meaning": "Preserved earlier point-in-time scope, evidence interpretation and then-pending steps; current fields below supersede only the completed/newly documented parts.",
+          "state": {
+            "reviewDisposition": "pending-complete-current-candidate-and-private-restore",
+            "summary": "原完整性保护与15文件/4组原消费者隔离恢复已真实通过，旧生产冷备也不是坏包；仍缺当前完整候选及最新全部私有数据的成套恢复/回滚回执，不可拿两文件tar预演作完整恢复。",
+            "engineeringAlreadySatisfied": [
+              "当前CI ok1811：15合成文件4停写包的配置/权限/自选/账本/研究/候选/预测评价原消费者重开并逐字节、权限与幂等复核。",
+              "原备份拷贝期间换源/篡改/符号链接及旧目标覆盖拒绝；当前CI ok9485普通dry-run和显式恢复成功。",
+              "原升级器各中断点还原旧程序/状态以及新增私有事件阻止破坏性回滚，不能重造这些机制。"
+            ],
+            "remaining": [
+              {
+                "kind": "current-complete-backup",
+                "condition": "旧冷tar完整性不能证明当前836完整程序/所有当前私有卷已经备份。早先归档最新12月4日而当前合法状态12月7日，不能用旧数据覆盖。"
+              },
+              {
+                "kind": "isolated-full-restore",
+                "condition": "尚缺当前候选与最新合法私有数据成套恢复的覆盖清单、实际完整性、恢复耗时、两路飞书/历史/模型/冻结/复盘原消费者及安全回滚回执。"
+              },
+              {
+                "kind": "independent-recovery",
+                "condition": "本次最新平台仍无业务停止后的带外恢复入口；原F01缺口不能被本地演练解除。"
+              }
+            ],
+            "minimumFreeNextStep": {
+              "action": "先用原工具离线列齐完整候选程序与全部私有卷/设置消费者覆盖表，再由原权限方提供停写后最新合法备份，于隔离新目录逐字节恢复、计时及原消费者回读；保留新事件与旧包，绝不覆盖生产迎合旧基线。",
+              "newBackupImplementationNeeded": false,
+              "canPrepareCoverageOfflineNow": true
+            }
+          }
+        }
+      ],
+      "restoreCoverageIndex": {
+        "evidenceSha256": "ff52b078a34f89d287f8d7330df1a727e4369f41c0bb300b59aa85341565f57b",
+        "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-f03-current-restore-coverage-20261207.json",
+        "categories": [
+          {
+            "id": "program",
+            "scope": "完整候选程序与启动入口"
+          },
+          {
+            "id": "settings",
+            "scope": "用户设置及权限连续性"
+          },
+          {
+            "id": "two-notification-settings",
+            "scope": "两路飞书设置及身份绑定"
+          },
+          {
+            "id": "manual-holdings",
+            "scope": "原手工持仓及操作历史"
+          },
+          {
+            "id": "paper-authority",
+            "scope": "独立模拟账本与拒绝审计"
+          },
+          {
+            "id": "paper-companion",
+            "scope": "模拟兼容快照与条件执行记录"
+          },
+          {
+            "id": "watchlists",
+            "scope": "原自选与研究观察池"
+          },
+          {
+            "id": "workspace",
+            "scope": "研究日志/偏好/候选与诊断"
+          },
+          {
+            "id": "model-forecasts",
+            "scope": "模型冻结预测及前向评价"
+          },
+          {
+            "id": "shortline",
+            "scope": "短线研究档案及关联分钟/执行档案"
+          },
+          {
+            "id": "adaptive",
+            "scope": "自适应研究完整历史"
+          },
+          {
+            "id": "original-freezes",
+            "scope": "原选股冻结与T+1/3/5/10/20复盘"
+          },
+          {
+            "id": "close-review",
+            "scope": "原市场复盘及个人复盘历史"
+          },
+          {
+            "id": "notification-ledger",
+            "scope": "公共/私密通知索引、去重及投递归档"
+          },
+          {
+            "id": "risk-and-evidence",
+            "scope": "独立风险与原信号证据"
+          },
+          {
+            "id": "model-and-learning",
+            "scope": "原模型、研究试验及学习配置"
+          },
+          {
+            "id": "research-source-history",
+            "scope": "原合法行情/研究输入及耐久副本"
+          },
+          {
+            "id": "platform-records",
+            "scope": "原平台records持久层（适用时）"
+          }
+        ],
+        "categoryCount": 18,
+        "originalToolCount": 13,
+        "sourceHashCount": 59,
+        "actualCurrentCiAnchorCount": 11,
+        "implementedToolsInherited": true,
+        "coverageInventoryCompleteForThisReadOnlyTask": true,
+        "actualCurrentProductionRestoreProven": false,
+        "materialLimits": [
+          "通用flat清单不递归、不接受点开头basename、同名跨目录不得摊平，单文件64MiB。",
+          "原宿主整树恢复限其安装目录，不自动覆盖外置V6_*卷，也不证明当前平台使用此宿主。",
+          "forecasts是workspace同级目录；原冻结/复盘/通知索引和归档必须按原路径分别保留。",
+          "专用adaptive/shortline工具已存在，不因通用64MiB限制重复开发；当前源大档案和外置存储仍须原目录身份对应。"
+        ]
+      }
+    },
+    {
+      "id": "F04",
+      "title": "最终同版CI和跨模块逻辑",
+      "originalClause": {
+        "id": "F04",
+        "line": 179,
+        "text": "F04 最终同版CI和跨模块逻辑。仅对最后真实组合源码运行原必需check、类型、原生全量、覆盖、实际浏览器、构建/启动、关键消费者、安全、版本及资源门禁。核对每个关键job和步骤真实运行、无未经解释的skip，审查线程关闭，合并树与测试树一致。不得降低门禁或把父级绿色转借新版本；这是集成验收，不是把已完成专项再开发一次。"
+      },
+      "statusAtFrozenLedger": "pending",
+      "reviewDisposition": "candidate-inherited-engineering-acceptance-pending-current-batch-gates",
+      "statusChangedByThisInventory": false,
+      "summary": "836同版真实完整CI和同树合并已满足原工程条件，可作为本批F04候选的继承证据；正式原41计数仍18/41，本盘点不把F04转为正式完成。本批总表/证据组合仍需其自身原完整门禁和正常同树合并，不附加生产/行情/真机条件。",
+      "currentImplementation": [
+        {
+          "path": ".github/workflows/v6-ci.yml",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/.github/workflows/v6-ci.yml",
+          "bytes": 25364,
+          "sha256": "4c9cea7df6260a29b9c4e927c27cdf45987679ea9e6f36d3987201ff2e39fc27",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "37f0f51c0c71788a338b7fc19540077a463332b8",
+          "role": "原完整后台/类型/构建/安全/启动等必需门禁"
+        },
+        {
+          "path": ".github/workflows/v6-ui-browser.yml",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/.github/workflows/v6-ui-browser.yml",
+          "bytes": 14970,
+          "sha256": "96d2ed2481cf36008ec28f87e26c196c87116db3ad33b2c7a72810d7e9f116f8",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "b41116148636abecfb34c9400e3f9224f9c2c1d1",
+          "role": "原完整浏览器目录、research36及静态产物检查"
+        },
+        {
+          "path": ".github/workflows/v6-pr-commit-coverage.yml",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/.github/workflows/v6-pr-commit-coverage.yml",
+          "bytes": 1654,
+          "sha256": "0a26497f351b185032d7e72915abed977227131333b2ca18a297026dfc09a1a0",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "443389bbb24ad6b2c834186e3e58f4482ddce736",
+          "role": "原每提交覆盖门禁"
+        },
+        {
+          "path": "scripts/ci/browser-suites.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/scripts/ci/browser-suites.json",
+          "bytes": 4020,
+          "sha256": "e8485ab25ca6cb821cc3526186e72378923750af68ab17784cccb41aba4b2a2f",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "a3cb57af60d7c425f91f5aa7a48c1d4942d61d9b",
+          "role": "原66批/69实际脚本目录"
+        },
+        {
+          "path": "V6_BO/scripts/run-full-regression.sh",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/run-full-regression.sh",
+          "bytes": 2166,
+          "sha256": "f56652fa85a54c8350a8f57a6a635e37cc79191c2f87fa6c5e635d9b96120857",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "7f107e46ea7c38ec2a1e6b45bcde7b160ef2103e",
+          "role": "原生完整回归入口"
+        },
+        {
+          "path": "V6_BO/scripts/v6-release-preflight.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/v6-release-preflight.js",
+          "bytes": 5326,
+          "sha256": "6c4cad89a4ec5c0f82a87402663756075ada9c01c49b5a007f473f4772239d3f",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "75cab0e016853ad367a2d5ff5245054e8a64a70e",
+          "role": "原版本/资源/发布前工程检查"
+        },
+        {
+          "path": "V6_BO/tests/full-server-isolated-smoke.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/full-server-isolated-smoke.js",
+          "bytes": 18090,
+          "sha256": "1796a457eabbc6f0928e827d32e28c20c6005819f8dfcd4c869aeb42d1834596",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "802fcca22304e7dec734d8e6d31b07f8c426835f",
+          "role": "原完整启动及offline normal boot"
+        }
+      ],
+      "consumers": [
+        "原CI正式ready PR门禁、准确源码的原消费者",
+        "正常合并 b0934d2b，非仅父级CI或草稿绿色"
+      ],
+      "retainedEvidence": [
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/ci-receipt-final.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/ci-receipt-final.json",
+          "bytes": 17686,
+          "sha256": "08119efe2c042ca6a446d9b6362ba77a7d7131ddbeccc21710d509b29d7697f2",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "独立已保存的最终12作业/全原浏览器/覆盖/逐提交/同树正常合并回执"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/backend-completion/report-backend.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/backend-completion/report-backend.json",
+          "bytes": 33999,
+          "sha256": "f9caca42d3e18e8182a097d44236f53219ccfa5b704db3bd054adfa59c5f110c",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "L4 acceptance、success、reused=false、excluded=[]；各关键step成功"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-completion/report-browser.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-completion/report-browser.json",
+          "bytes": 45861,
+          "sha256": "fac9a1c55091adf80e5f2edacf016803eb1b685c14074fe7506eee8a4afbf1e4",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "同树L4 acceptance、全部原browser/research36/static步骤实际成功"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/job-log-manifest.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/job-log-manifest.json",
+          "bytes": 11903,
+          "sha256": "7fa7a3f1738514a5118039a46aa6a4dea3c055984366668a3e43bd10721a6ac1",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "18份实际完整日志身份/哈希"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-batch-log-manifest.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-batch-log-manifest.json",
+          "bytes": 23752,
+          "sha256": "7ac2546653632ad1fcb55d83e8432a42fddc8ea4f8a4c915e24a6805355059e7",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "66份实际批次日志与原目录多重集合完全一致"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/verify.log",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/verify.log",
+          "bytes": 6331010,
+          "sha256": "88761ab4e3ce8e2d56955c5499a6910f18162955492e20554543ccb82f68fe49",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "14825/14825、0失败/取消/跳过/TODO，原source build+verify及启动实际执行"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/coverage.log",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/coverage.log",
+          "bytes": 13610,
+          "sha256": "28aff6fed86313f043f85e1d445a0ccbc3ba3f755e1b47151f12e0d0f16dc3a9",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "原准确head提交覆盖实际日志"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/static-artifact-actual-result.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/static-artifact-actual-result.json",
+          "bytes": 1103,
+          "sha256": "81d173ad46fa093a98b3a948901bd7176514e75ec0611250472c4cfd7afa0753",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "本次实际生成/打开单文件，不借834旧artifact验收"
+        }
+      ],
+      "engineeringAlreadySatisfied": [
+        "Head81657950、受测merge f24d8305、正常merge b0934d2b的tree均0acd35e5；实际父e02+816，原review_threads实时空。",
+        "原V6 CI47841373871的12作业全部成功；原生14825/14825，0失败/取消/跳过/TODO。Web及完整source ZIP build/verify、release preflight、完整服务smoke及normal boot均实际执行。",
+        "原browser47841373819：66批/69路径全部exit0；research36三宽各36结果；WorkBuddy13/13；准确coverage47841373728及原head smoke47841264580成功。",
+        "两份completion均L4/acceptance/reused=false/excluded=[]。草稿专用步骤10/11按原L4条件跳过有解释，不是npm test跳过。",
+        "单套completion的mergeAllowed=false是原要求其他必需检查共同通过的固定门禁，已通过全组与正常同树合并，不可误记为残余失败。"
+      ],
+      "remaining": [
+        {
+          "kind": "current-final-combination",
+          "condition": "原退出处置已具具体证据，当前保持候选，待本最终组合准确完整门禁和正常同树合并；各项未宣称范围不转为该原项新增门槛。"
+        }
+      ],
+      "minimumFreeNextStep": {
+        "action": "根代理按原流程完成本批准确组合自身门禁及同树合并后登记F04候选生效；当前正式仍18/41。无需重开发专项，也不重跑已经认证的836旧树。",
+        "newRuntimeCodeRequiredByCurrentEvidence": false,
+        "newFullSuiteRequiredForThisAlreadyTested836Tree": false,
+        "currentChangedBatchUsesItsOwnOriginalGates": true,
+        "productionOrPhysicalDeviceConditionAdded": false
+      },
+      "original141CrossReference": {
+        "ids": [
+          "B38",
+          "B45",
+          "B48",
+          "B50"
+        ],
+        "matrix": "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+        "boundary": "Only reuse the corresponding original mechanism/evidence. Do not reopen, execute, accept or recount any original141 ID; its original ledger and its own scope remain unchanged."
+      },
+      "responsibility": {
+        "acceptanceRegistration": "总纲根代理",
+        "independentEvidence": "market_browser_fix/已有CI日志审查"
+      },
+      "productionChanged": false,
+      "reviewHistory": [
+        {
+          "supersededAt": "2026-12-07T15:39:47.046330+00:00",
+          "priorInventorySha256": "1cb44ef4f9f37b74c2fe7127a25d4daf19222602a509e9d5a97d93d095757059",
+          "meaning": "Preserved earlier point-in-time scope, evidence interpretation and then-pending steps; current fields below supersede only the completed/newly documented parts.",
+          "state": {
+            "reviewDisposition": "eligible-inherited-engineering-acceptance",
+            "summary": "准确836真实组合已经满足自身工程退出条件，可由根代理按当前组合登记继承；不再附加生产、真实行情、物理手机或真实消息条件。后续组合若变更，按原门禁核新身份，不能转借。",
+            "engineeringAlreadySatisfied": [
+              "Head81657950、受测merge f24d8305、正常merge b0934d2b的tree均0acd35e5；实际父e02+816，原review_threads实时空。",
+              "原V6 CI47841373871的12作业全部成功；原生14825/14825，0失败/取消/跳过/TODO。Web及完整source ZIP build/verify、release preflight、完整服务smoke及normal boot均实际执行。",
+              "原browser47841373819：66批/69路径全部exit0；research36三宽各36结果；WorkBuddy13/13；准确coverage47841373728及原head smoke47841264580成功。",
+              "两份completion均L4/acceptance/reused=false/excluded=[]。草稿专用步骤10/11按原L4条件跳过有解释，不是npm test跳过。",
+              "单套completion的mergeAllowed=false是原要求其他必需检查共同通过的固定门禁，已通过全组与正常同树合并，不可误记为残余失败。"
+            ],
+            "remaining": [],
+            "minimumFreeNextStep": {
+              "action": "根代理将F04绑定836最终回执、原日志和正常同树合并登记为当前组合工程验收；不重跑已成功的完整套件、不重开发已完成专项。",
+              "newRuntimeCodeRequiredByCurrentEvidence": false,
+              "newFullSuiteRequiredForThisAlreadyTestedTree": false,
+              "futureChangedTree": "原门禁按未来实际组合重新适用，不能借此回执认证其他树"
+            }
+          }
+        }
+      ],
+      "candidateStatus": {
+        "id": "F04",
+        "formalAccepted": false,
+        "formalCountAtThisReview": 18,
+        "denominator": 41,
+        "effectiveAfter": "Current root batch exact original gates and normal same-tree merge; original source/evidence conditions still hold."
+      },
+      "historicalBeforeFinalIntegration": {
+        "id": "F04",
+        "title": "最终同版CI和跨模块逻辑",
+        "originalClause": {
+          "id": "F04",
+          "line": 179,
+          "text": "F04 最终同版CI和跨模块逻辑。仅对最后真实组合源码运行原必需check、类型、原生全量、覆盖、实际浏览器、构建/启动、关键消费者、安全、版本及资源门禁。核对每个关键job和步骤真实运行、无未经解释的skip，审查线程关闭，合并树与测试树一致。不得降低门禁或把父级绿色转借新版本；这是集成验收，不是把已完成专项再开发一次。"
+        },
+        "statusAtFrozenLedger": "pending",
+        "reviewDisposition": "candidate-inherited-engineering-acceptance-pending-current-batch-gates",
+        "statusChangedByThisInventory": false,
+        "summary": "836同版真实完整CI和同树合并已满足原工程条件，可作为本批F04候选的继承证据；正式原41计数仍18/41，本盘点不把F04转为正式完成。本批总表/证据组合仍需其自身原完整门禁和正常同树合并，不附加生产/行情/真机条件。",
+        "currentImplementation": [
+          {
+            "path": ".github/workflows/v6-ci.yml",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/.github/workflows/v6-ci.yml",
+            "bytes": 25364,
+            "sha256": "4c9cea7df6260a29b9c4e927c27cdf45987679ea9e6f36d3987201ff2e39fc27",
+            "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+            "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+            "gitBlob": "37f0f51c0c71788a338b7fc19540077a463332b8",
+            "role": "原完整后台/类型/构建/安全/启动等必需门禁"
+          },
+          {
+            "path": ".github/workflows/v6-ui-browser.yml",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/.github/workflows/v6-ui-browser.yml",
+            "bytes": 14970,
+            "sha256": "96d2ed2481cf36008ec28f87e26c196c87116db3ad33b2c7a72810d7e9f116f8",
+            "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+            "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+            "gitBlob": "b41116148636abecfb34c9400e3f9224f9c2c1d1",
+            "role": "原完整浏览器目录、research36及静态产物检查"
+          },
+          {
+            "path": ".github/workflows/v6-pr-commit-coverage.yml",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/.github/workflows/v6-pr-commit-coverage.yml",
+            "bytes": 1654,
+            "sha256": "0a26497f351b185032d7e72915abed977227131333b2ca18a297026dfc09a1a0",
+            "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+            "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+            "gitBlob": "443389bbb24ad6b2c834186e3e58f4482ddce736",
+            "role": "原每提交覆盖门禁"
+          },
+          {
+            "path": "scripts/ci/browser-suites.json",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/scripts/ci/browser-suites.json",
+            "bytes": 4020,
+            "sha256": "e8485ab25ca6cb821cc3526186e72378923750af68ab17784cccb41aba4b2a2f",
+            "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+            "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+            "gitBlob": "a3cb57af60d7c425f91f5aa7a48c1d4942d61d9b",
+            "role": "原66批/69实际脚本目录"
+          },
+          {
+            "path": "V6_BO/scripts/run-full-regression.sh",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/run-full-regression.sh",
+            "bytes": 2166,
+            "sha256": "f56652fa85a54c8350a8f57a6a635e37cc79191c2f87fa6c5e635d9b96120857",
+            "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+            "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+            "gitBlob": "7f107e46ea7c38ec2a1e6b45bcde7b160ef2103e",
+            "role": "原生完整回归入口"
+          },
+          {
+            "path": "V6_BO/scripts/v6-release-preflight.js",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/v6-release-preflight.js",
+            "bytes": 5326,
+            "sha256": "6c4cad89a4ec5c0f82a87402663756075ada9c01c49b5a007f473f4772239d3f",
+            "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+            "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+            "gitBlob": "75cab0e016853ad367a2d5ff5245054e8a64a70e",
+            "role": "原版本/资源/发布前工程检查"
+          },
+          {
+            "path": "V6_BO/tests/full-server-isolated-smoke.js",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/full-server-isolated-smoke.js",
+            "bytes": 18090,
+            "sha256": "1796a457eabbc6f0928e827d32e28c20c6005819f8dfcd4c869aeb42d1834596",
+            "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+            "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+            "gitBlob": "802fcca22304e7dec734d8e6d31b07f8c426835f",
+            "role": "原完整启动及offline normal boot"
+          }
+        ],
+        "consumers": [
+          "原CI正式ready PR门禁、准确源码的原消费者",
+          "正常合并 b0934d2b，非仅父级CI或草稿绿色"
+        ],
+        "retainedEvidence": [
+          {
+            "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/ci-receipt-final.json",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/ci-receipt-final.json",
+            "bytes": 17686,
+            "sha256": "08119efe2c042ca6a446d9b6362ba77a7d7131ddbeccc21710d509b29d7697f2",
+            "storage": "scratch",
+            "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+            "role": "独立已保存的最终12作业/全原浏览器/覆盖/逐提交/同树正常合并回执"
+          },
+          {
+            "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/backend-completion/report-backend.json",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/backend-completion/report-backend.json",
+            "bytes": 33999,
+            "sha256": "f9caca42d3e18e8182a097d44236f53219ccfa5b704db3bd054adfa59c5f110c",
+            "storage": "scratch",
+            "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+            "role": "L4 acceptance、success、reused=false、excluded=[]；各关键step成功"
+          },
+          {
+            "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-completion/report-browser.json",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-completion/report-browser.json",
+            "bytes": 45861,
+            "sha256": "fac9a1c55091adf80e5f2edacf016803eb1b685c14074fe7506eee8a4afbf1e4",
+            "storage": "scratch",
+            "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+            "role": "同树L4 acceptance、全部原browser/research36/static步骤实际成功"
+          },
+          {
+            "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/job-log-manifest.json",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/job-log-manifest.json",
+            "bytes": 11903,
+            "sha256": "7fa7a3f1738514a5118039a46aa6a4dea3c055984366668a3e43bd10721a6ac1",
+            "storage": "scratch",
+            "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+            "role": "18份实际完整日志身份/哈希"
+          },
+          {
+            "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-batch-log-manifest.json",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-batch-log-manifest.json",
+            "bytes": 23752,
+            "sha256": "7ac2546653632ad1fcb55d83e8432a42fddc8ea4f8a4c915e24a6805355059e7",
+            "storage": "scratch",
+            "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+            "role": "66份实际批次日志与原目录多重集合完全一致"
+          },
+          {
+            "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/verify.log",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/verify.log",
+            "bytes": 6331010,
+            "sha256": "88761ab4e3ce8e2d56955c5499a6910f18162955492e20554543ccb82f68fe49",
+            "storage": "scratch",
+            "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+            "role": "14825/14825、0失败/取消/跳过/TODO，原source build+verify及启动实际执行"
+          },
+          {
+            "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/coverage.log",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/coverage.log",
+            "bytes": 13610,
+            "sha256": "28aff6fed86313f043f85e1d445a0ccbc3ba3f755e1b47151f12e0d0f16dc3a9",
+            "storage": "scratch",
+            "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+            "role": "原准确head提交覆盖实际日志"
+          },
+          {
+            "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/static-artifact-actual-result.json",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/static-artifact-actual-result.json",
+            "bytes": 1103,
+            "sha256": "81d173ad46fa093a98b3a948901bd7176514e75ec0611250472c4cfd7afa0753",
+            "storage": "scratch",
+            "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+            "role": "本次实际生成/打开单文件，不借834旧artifact验收"
+          }
+        ],
+        "engineeringAlreadySatisfied": [
+          "Head81657950、受测merge f24d8305、正常merge b0934d2b的tree均0acd35e5；实际父e02+816，原review_threads实时空。",
+          "原V6 CI47841373871的12作业全部成功；原生14825/14825，0失败/取消/跳过/TODO。Web及完整source ZIP build/verify、release preflight、完整服务smoke及normal boot均实际执行。",
+          "原browser47841373819：66批/69路径全部exit0；research36三宽各36结果；WorkBuddy13/13；准确coverage47841373728及原head smoke47841264580成功。",
+          "两份completion均L4/acceptance/reused=false/excluded=[]。草稿专用步骤10/11按原L4条件跳过有解释，不是npm test跳过。",
+          "单套completion的mergeAllowed=false是原要求其他必需检查共同通过的固定门禁，已通过全组与正常同树合并，不可误记为残余失败。"
+        ],
+        "remaining": [
+          {
+            "kind": "current-batch-candidate-gate",
+            "condition": "根代理本批准确组合通过原必须CI并正常同树合并后再使F04候选生效；836已经实跑成功的事实保持，不把父级绿色借给未来改变的组合。"
+          }
+        ],
+        "minimumFreeNextStep": {
+          "action": "根代理按原流程完成本批准确组合自身门禁及同树合并后登记F04候选生效；当前正式仍18/41。无需重开发专项，也不重跑已经认证的836旧树。",
+          "newRuntimeCodeRequiredByCurrentEvidence": false,
+          "newFullSuiteRequiredForThisAlreadyTested836Tree": false,
+          "currentChangedBatchUsesItsOwnOriginalGates": true,
+          "productionOrPhysicalDeviceConditionAdded": false
+        },
+        "original141CrossReference": {
+          "ids": [
+            "B38",
+            "B45",
+            "B48",
+            "B50"
+          ],
+          "matrix": "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+          "boundary": "Only reuse the corresponding original mechanism/evidence. Do not reopen, execute, accept or recount any original141 ID; its original ledger and its own scope remain unchanged."
+        },
+        "responsibility": {
+          "acceptanceRegistration": "总纲根代理",
+          "independentEvidence": "market_browser_fix/已有CI日志审查"
+        },
+        "productionChanged": false,
+        "reviewHistory": [
+          {
+            "supersededAt": "2026-12-07T15:39:47.046330+00:00",
+            "priorInventorySha256": "1cb44ef4f9f37b74c2fe7127a25d4daf19222602a509e9d5a97d93d095757059",
+            "meaning": "Preserved earlier point-in-time scope, evidence interpretation and then-pending steps; current fields below supersede only the completed/newly documented parts.",
+            "state": {
+              "reviewDisposition": "eligible-inherited-engineering-acceptance",
+              "summary": "准确836真实组合已经满足自身工程退出条件，可由根代理按当前组合登记继承；不再附加生产、真实行情、物理手机或真实消息条件。后续组合若变更，按原门禁核新身份，不能转借。",
+              "engineeringAlreadySatisfied": [
+                "Head81657950、受测merge f24d8305、正常merge b0934d2b的tree均0acd35e5；实际父e02+816，原review_threads实时空。",
+                "原V6 CI47841373871的12作业全部成功；原生14825/14825，0失败/取消/跳过/TODO。Web及完整source ZIP build/verify、release preflight、完整服务smoke及normal boot均实际执行。",
+                "原browser47841373819：66批/69路径全部exit0；research36三宽各36结果；WorkBuddy13/13；准确coverage47841373728及原head smoke47841264580成功。",
+                "两份completion均L4/acceptance/reused=false/excluded=[]。草稿专用步骤10/11按原L4条件跳过有解释，不是npm test跳过。",
+                "单套completion的mergeAllowed=false是原要求其他必需检查共同通过的固定门禁，已通过全组与正常同树合并，不可误记为残余失败。"
+              ],
+              "remaining": [],
+              "minimumFreeNextStep": {
+                "action": "根代理将F04绑定836最终回执、原日志和正常同树合并登记为当前组合工程验收；不重跑已成功的完整套件、不重开发已完成专项。",
+                "newRuntimeCodeRequiredByCurrentEvidence": false,
+                "newFullSuiteRequiredForThisAlreadyTestedTree": false,
+                "futureChangedTree": "原门禁按未来实际组合重新适用，不能借此回执认证其他树"
+              }
+            }
+          }
+        ],
+        "candidateStatus": {
+          "id": "F04",
+          "formalAccepted": false,
+          "formalCountAtThisReview": 18,
+          "denominator": 41,
+          "effectiveAfter": "Current root batch exact original gates and normal same-tree merge; original source/evidence conditions still hold."
+        }
+      }
+    },
+    {
+      "id": "F05",
+      "title": "整机交易时序与业务闭环",
+      "originalClause": {
+        "id": "F05",
+        "line": 180,
+        "text": "F05 整机交易时序与业务闭环。原行情→研究→四策略→候选/专题池/雷达→独立风险→模拟盘/通知→冻结复盘→研究学习。复用已做联动和原117能力；仅验证最终组合、独有新增消费者及真实缺口。交易日盘前/竞价/盘中/午休/收盘/休市分别留真实回执，真实行情不可用则保持未知。退出：完整实际路径、同证券证据、风险拒绝、资源和故障恢复；不把隔离夹具当市场现场。"
+      },
+      "statusAtFrozenLedger": "pending",
+      "reviewDisposition": "pending-specific-market-session-evidence",
+      "statusChangedByThisInventory": false,
+      "summary": "原联动和117能力的工程链已存在并在当前完整CI/浏览器复验；最新真实落盘已有12月7日，仍有partial/重试与12月4日涨停池，未形成所有阶段同证券完整市场现场闭环。",
+      "currentImplementation": [
+        {
+          "path": "V6_BO/src/core/market-data-evidence.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/market-data-evidence.js",
+          "bytes": 33275,
+          "sha256": "4408166eebe0529139aa0428645006142e08ce1760043acb7f2ff89df30a857a",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "784a2b7f06a97c9191eb781a5f3d96058533b0c0",
+          "role": "原行情时点/质量/来源"
+        },
+        {
+          "path": "V6_BO/src/core/multi-strategy-engine.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/multi-strategy-engine.js",
+          "bytes": 3661,
+          "sha256": "54d5a85c69c3da72d533552918dc582f3ac828f84b278b42271bdf725407a1fa",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "7d4af87bc87fc2e827cd3af158225ccfdc613943",
+          "role": "原四策略消费者与风险未知"
+        },
+        {
+          "path": "V6_BO/src/core/live-candidate-bridge.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/live-candidate-bridge.js",
+          "bytes": 8145,
+          "sha256": "1eb8e105397867bfd2508d701bc91d8e288e3e361d668a3c0947c403f9358a26",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "a4d3f804ee8b306235f878db5b2a3ac6fa601914",
+          "role": "原候选/研究连接"
+        },
+        {
+          "path": "V6_BO/src/server/risk-workbench-runtime.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/server/risk-workbench-runtime.js",
+          "bytes": 34705,
+          "sha256": "c4171fd9a6ee6474e8c44678f2a76a2f5a363b57d80f459dff6b8f3ca56c09dd",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "e0d94bf0762adb15d2279095a0d2700b496aa024",
+          "role": "原独立风险执行及通知预留"
+        },
+        {
+          "path": "V6_BO/src/core/paper-application-service.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/paper-application-service.js",
+          "bytes": 49141,
+          "sha256": "68affc58b4516615dcddf8785c0a59239a799f072b1cd9be6c1caa4bc990da80",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "b8ae631ba4b9a61fc3eaf4e84c3a5e6b445560ff",
+          "role": "原独立模拟账户/风控/成交证据"
+        },
+        {
+          "path": "V6_BO/src/core/daily-pick-review.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/daily-pick-review.js",
+          "bytes": 22543,
+          "sha256": "972265a4ebf5cff4612d1f1c905b46d98cdf23dc6b7d022770861da6655998fe",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "50a1929f29b633f7db82811358da610a691ff19b",
+          "role": "原冻结选择及各期限复盘"
+        },
+        {
+          "path": "V6_BO/src/core/model-forward-evaluation.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/model-forward-evaluation.js",
+          "bytes": 37836,
+          "sha256": "e943854e88dc8495bc47316a9dcbd57832371f2ffd4304473054c29beb2967fa",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "423800ed58fa701b4a7713cef98fb283855477db",
+          "role": "原冻结预测成熟评价及研究"
+        },
+        {
+          "path": "V6_BO/src/core/runtime-acceptance.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/runtime-acceptance.js",
+          "bytes": 64419,
+          "sha256": "d72d5ba904326d03156fc152f6bf4471f417fb424a12077283f141dacbad99d8",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "57efcec83601a5a183263d2e160cadde153f9a2e",
+          "role": "合格现场窗口、失败/缺数及资源记录"
+        }
+      ],
+      "consumers": [
+        "原行情→研究/四策略→池/雷达→风险→模拟盘/通知→冻结复盘→研究学习",
+        "原 /、/m 和独立权限消费者，不创建第二套联动"
+      ],
+      "retainedEvidence": [
+        {
+          "path": "docs/real-world-quality/validation/lifecycle-matrix.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/real-world-quality/validation/lifecycle-matrix.json",
+          "bytes": 17791,
+          "sha256": "107f22192107e6974106e4c4a1715a1bd30893c5b263940d5a08eb6209f55573",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "ba210e97d592092fc2bbb69f9cc97b28e13826d4",
+          "role": "原14阶段/15极端具名有限证据；synthetic/archived/calendar分层"
+        },
+        {
+          "path": "docs/real-world-quality/performance-recovery.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/real-world-quality/performance-recovery.json",
+          "bytes": 24221,
+          "sha256": "096e4df17bad28610a2577bb8328e28a3e9938797a18cf51f83b15b29b9cac33",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "61b70819420c73d0b9b20ec72c48c066f4f40748",
+          "role": "245205ms本机真实时钟的503/SIGKILL/TCP复位/退避恢复；外部请求0，非生产SLA"
+        },
+        {
+          "path": "docs/real-world-quality/user-paths.md",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/real-world-quality/user-paths.md",
+          "bytes": 4954,
+          "sha256": "9ed8739f2a11b067ee8f515ead3ce42d7c35535ad08e89aa3e62b97cd341d205",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "e2cd4f74fe2f09dcf0996f02b81cf7718b42a0be",
+          "role": "原16路径32步本机实际HTTP/浏览器，非真实用户设备/账户"
+        },
+        {
+          "path": "docs/validation/fayo-unified-acceptance-20261202/validation/capability-closure/functional-matrix.tsv",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-unified-acceptance-20261202/validation/capability-closure/functional-matrix.tsv",
+          "bytes": 26798,
+          "sha256": "70213ea0d2c1f343f48c17474cba5b70fe46df682f6f31dd502fb659660d3d42",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "03955ed0fe413f506dc800af6df0a0124d1bd040",
+          "role": "原117能力映射继承"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-scoped/browser-2969b27e4cc5.log",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/browser-scoped/browser-2969b27e4cc5.log",
+          "bytes": 562,
+          "sha256": "7776de60beed767ac192eeae8e1e29ce215aca13670cbb22db5ecab8b4c2f7e7",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "当前836原16路径双端实际复跑"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/ci-receipt-final.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/ci-receipt-final.json",
+          "bytes": 17686,
+          "sha256": "08119efe2c042ca6a446d9b6362ba77a7d7131ddbeccc21710d509b29d7697f2",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "当前组合完整工程，不等于市场现场"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/verification/original41-production-observation-20261207.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/verification/original41-production-observation-20261207.json",
+          "bytes": 9462,
+          "sha256": "96fbcf673ce6b1007e302dcae769f266ea73f656a511d354d6ada005a57ae158",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "当前真实落盘/展示分日期及风险未知，保留partial与重试"
+        }
+      ],
+      "engineeringAlreadySatisfied": [
+        "原14阶段有限历史/模拟矩阵及完整16路径双端已做，不能因旧“待组合”文字重开已存在的工程。",
+        "当前同一源码完整后端、风险/账户/能力与session-paths浏览器已通过，既有风险拒绝、冻结/未知、资源与故障恢复机制继承。",
+        "新15:10Z真实读回：recovery.referenceDay=2026-12-07，phase=partial，lastAttemptIssue=null；展示指数/板块为20261207，ztPool/ztReviewPool仍20261204，mood未判定。"
+      ],
+      "remaining": [
+        {
+          "kind": "real-session-evidence",
+          "condition": "原要求的盘前/竞价/盘中/午休/收盘/休市最终组合完整真实路径、同证券证据与风险拒绝/资源/恢复现场回执仍未齐。有限archive/synthetic不得变成全市场自然场景。"
+        },
+        {
+          "kind": "current-data-quality",
+          "condition": "最新已落盘12月7日，不能继续写成全部停留12月4日；但partial、多路重试、错日涨停池及未知字段仍不能认证同一完整实际链。"
+        }
+      ],
+      "minimumFreeNextStep": {
+        "action": "先从已存原交易阶段/生产只读回执做同证券、原日期、源/风险/冻结ID的缺项对账；只列真正缺的自然阶段与消费者。沿原权限和调度等待合法现场记录，不反复刷新、不另起扫描、不买行情。",
+        "newEndToEndPipelineRequired": false
+      },
+      "original141CrossReference": {
+        "ids": [
+          "L01",
+          "L03",
+          "L22",
+          "L23",
+          "L28",
+          "L37",
+          "L38",
+          "L40"
+        ],
+        "matrix": "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+        "boundary": "Only reuse the corresponding original mechanism/evidence. Do not reopen, execute, accept or recount any original141 ID; its original ledger and its own scope remain unchanged."
+      },
+      "responsibility": {
+        "engineering": "原业务联动维护者",
+        "marketOnsite": "原部署软件及合法现有数据采集环境"
+      },
+      "productionChanged": false
+    },
+    {
+      "id": "F06",
+      "title": "成熟周期、真实收益研究与现场条件",
+      "originalClause": {
+        "id": "F06",
+        "line": 181,
+        "text": "F06 成熟周期、真实收益研究与现场条件。真实交易日及到期T+1/3/5/10/20按原冻结计划验证；合法历史、样本外、交易成本、真实手机、真实送达、生产恢复和长期运行分别记录。不能用今天周末的旧行情或模拟结果提前签收。没有自然条件时继续可独立开展的工程收口，不重复刷新、不编结果。"
+      },
+      "statusAtFrozenLedger": "pending",
+      "reviewDisposition": "pending-natural-maturity-and-separate-onsite-axes",
+      "statusChangedByThisInventory": false,
+      "summary": "T+1/3/5/10/20已经在原调度/复盘消费者中存在；研究、成熟结果、费用、真机/送达/恢复/长期观察分轴保留，不另造期限模块或从时间流逝/模拟补造真实结果。",
+      "currentImplementation": [
+        {
+          "path": "V6_BO/src/core/pick-review-horizons.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/pick-review-horizons.js",
+          "bytes": 1394,
+          "sha256": "8c0a140290865c3cb843d8acc9d4f7c42c16d51e9aff56ba1083c8df0feebfeb",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "ad01ebb07220c641141d0afd45bebf1055a24d49",
+          "role": "原冻结[1,3,5,10,20]和既有分钟轮转，不新增定时器"
+        },
+        {
+          "path": "V6_BO/src/core/daily-pick-review.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/daily-pick-review.js",
+          "bytes": 22543,
+          "sha256": "972265a4ebf5cff4612d1f1c905b46d98cdf23dc6b7d022770861da6655998fe",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "50a1929f29b633f7db82811358da610a691ff19b",
+          "role": "原各期限目标日、未知/缺价/停牌与来源价格口径"
+        },
+        {
+          "path": "V6_BO/src/core/pick-review-protocol.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/pick-review-protocol.js",
+          "bytes": 2579,
+          "sha256": "f3b1663227512fdafdd25abc0c8f96f75213e4556a09b36e30c9bc81a55c7151",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "97009c2a50bda3754e830d4087d06310447bda8d",
+          "role": "既有预注册1/3/5研究留出协议仍独立，不擅改为五期限收益协议"
+        },
+        {
+          "path": "V6_BO/src/core/model-forward-evaluation.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/model-forward-evaluation.js",
+          "bytes": 37836,
+          "sha256": "e943854e88dc8495bc47316a9dcbd57832371f2ffd4304473054c29beb2967fa",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "423800ed58fa701b4a7713cef98fb283855477db",
+          "role": "原冻结模型/输入/目标和成熟评价"
+        },
+        {
+          "path": "V6_BO/src/core/runtime-acceptance.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/runtime-acceptance.js",
+          "bytes": 64419,
+          "sha256": "d72d5ba904326d03156fc152f6bf4471f417fb424a12077283f141dacbad99d8",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "57efcec83601a5a183263d2e160cadde153f9a2e",
+          "role": "真实合格窗口、5/20/60长期观察与假数据排除"
+        },
+        {
+          "path": "V6_BO/src/core/trading-fees.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/trading-fees.js",
+          "bytes": 7559,
+          "sha256": "c7b73f8c91aef8f68eaa9b268f085d71d0b1f9acde844d9648149cb7f594b94c",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "c71b94d9afeb06476d1ac03ccc7def512902e624",
+          "role": "原版本/时点/成交或订单费用证据"
+        }
+      ],
+      "consumers": [
+        "原每日选股复盘、研究工作区和模型评价",
+        "原运行观察及风险、通知现场消费者；各自口径独立"
+      ],
+      "retainedEvidence": [
+        {
+          "path": "docs/real-world-quality/strategies.md",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/real-world-quality/strategies.md",
+          "bytes": 7969,
+          "sha256": "3855c103659e48e50eafe0e5cecf2b2a84c49480f1f91863ea8d60f5aee7d73b",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "59df2202dc5b53be26538ace33fbb53264bb7a38",
+          "role": "原480历史策略判断缺共同可执行分母，不能签真实净收益"
+        },
+        {
+          "path": "docs/validation/fayo-stage3/maturity-readback.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-stage3/maturity-readback.json",
+          "bytes": 2022,
+          "sha256": "4720f59a9c98a4e90285f697467c4034cabc1b669e74ba38e653f488f973f7d8",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "737bfeb2161ea649c980d785accd0c000a35a342",
+          "role": "原日线成熟回读有限样本，非完整样本外/自然前向认证"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/timeline-maturity-local-receipt.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/timeline-maturity-local-receipt.json",
+          "bytes": 1815,
+          "sha256": "31d601c2c3035779b3f9a1186136e5c20833ca033304df0c6ab0473bc954abd9",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "303a349d769b14e4c9987669d82d5aa89ae4b601",
+          "role": "时间线/成熟门禁的原局部研究回归"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-current-scope-review-20261207.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-c06-current-scope-review-20261207.json",
+          "bytes": 29642,
+          "sha256": "7181a5dce18c8ac83a91bf6abaf6b8b82527e59b56a15d9df23242bb77a80bac",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "5933b9f7c64f1934a4f894708815ae7a2ec60176",
+          "role": "C06费用/账务研究范围与现场边界，不重计141或要求真实盘口采购"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/verify.log",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/verify.log",
+          "bytes": 6331010,
+          "sha256": "88761ab4e3ce8e2d56955c5499a6910f18162955492e20554543ccb82f68fe49",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "当前原成熟/合成不得计live-day等原生反例通过"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/verification/original41-production-observation-20261207.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/verification/original41-production-observation-20261207.json",
+          "bytes": 9462,
+          "sha256": "96fbcf673ce6b1007e302dcae769f266ea73f656a511d354d6ada005a57ae158",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "当前现场与长期运行/真机/送达/生产恢复仍无统一通过回执"
+        }
+      ],
+      "engineeringAlreadySatisfied": [
+        "原pick-review-horizons明确[1,3,5,10,20]，独立savedWindow按days匹配，原1/3/5预注册留出协议不被描述性长周期覆盖。",
+        "当前CI ok12743/12745：一次真实tick不能造完整日，synthetic/replay/smoke永不增加live-day；缺价/停牌和版本/日历改变继续保持原分母。",
+        "已有历史、成本与成熟数学/账务门禁直接继承；不把24个数学测试或全部CI数量视为真实收益。"
+      ],
+      "remaining": [
+        {
+          "kind": "natural-maturity",
+          "condition": "需按既有冻结计划对实际到期T+1/3/5/10/20原样本记录结果/缺失/撤回；经过日历日并不证明目标交易日成熟与合法输入齐全。"
+        },
+        {
+          "kind": "heldout-and-cost-evidence",
+          "condition": "真实可执行成本后、合法历史和独立样本外效果仍按原协议单列；不能将开发用历史/模拟结果晋级为净收益证明。"
+        },
+        {
+          "kind": "separate-onsite-axes",
+          "condition": "真实手机、实际接收端、生产恢复和长期连续运行各自需要原现场证据；与已完成工程分开，不停下可免费开展的文档/算法复核。"
+        }
+      ],
+      "minimumFreeNextStep": {
+        "action": "对现有冻结清单做只读到期与缺证排序，优先复用已经合法取得的成熟回执，标清尚未自然到期、缺历史输入和已到期失败；不重复刷新、不提前结算、不新建研究模块。",
+        "newHorizonImplementationRequired": false
+      },
+      "original141CrossReference": {
+        "ids": [
+          "B21",
+          "B22",
+          "B23",
+          "B24",
+          "L28",
+          "L33",
+          "L34",
+          "L35",
+          "L36"
+        ],
+        "matrix": "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+        "boundary": "Only reuse the corresponding original mechanism/evidence. Do not reopen, execute, accept or recount any original141 ID; its original ledger and its own scope remain unchanged."
+      },
+      "responsibility": {
+        "research": "原研究/复盘维护者",
+        "naturalAndOnsite": "原合法样本与部署/设备权限方"
+      },
+      "productionChanged": false,
+      "actualCurrentCiAnchors": {
+        "log": "/workspace/scratch/60ab9e82daa8/ci836-monitor/verify.log",
+        "runId": 47841373871,
+        "jobId": 146706157655,
+        "testedMerge": "f24d830575c592faaf23faa94b8fbde0338c35ef",
+        "tree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+        "matches": [
+          "2026-12-07T14:32:41.1965631Z ok 12743 - one real tick is a partial day and repeated calls cannot manufacture time or slots",
+          "2026-12-07T14:32:41.2715809Z ok 12745 - synthetic, replay and smoke collections never start the live-day counter"
+        ],
+        "meaning": "actual original tests in this successful CI, not additional tests run by this inventory"
+      }
+    },
+    {
+      "id": "F07",
+      "title": "正式部署与回滚门禁",
+      "originalClause": {
+        "id": "F07",
+        "line": 182,
+        "text": "F07 正式部署与回滚门禁。只有原授权、准确候选、全部必须开发门禁、生产身份、完整备份/恢复、权限、配置连续性、现有网关挂载及回退均具备时，才按现有正式发布流程操作。独立恢复能力未满足时停止危险部署；不绕过网关或强行重启，不泄露凭据。部署后双端版本、真实业务、配置/历史/飞书及重启连续性逐项读回，发现异常按原回滚程序处置。没有授权或条件则保持待部署。"
+      },
+      "statusAtFrozenLedger": "pending",
+      "reviewDisposition": "pending-required-runtime-and-recovery-prerequisites",
+      "statusChangedByThisInventory": false,
+      "summary": "既有发布、身份、配置、加密备份与回退门禁均有工程实现和当前CI，不重造发布器。当前明确缺独立恢复、完整运行树与最新成套恢复条件，因此继续待部署，不能凭836绿色直接发布。",
+      "currentImplementation": [
+        {
+          "path": "V6_BO/scripts/fayo-private-deploy-preflight.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/fayo-private-deploy-preflight.js",
+          "bytes": 7899,
+          "sha256": "9d06197e552b01504f23dfc72a0293402eaac6276cfd71c50cb69dfbc05681e0",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "6f9b5469bdd11f7ab202e428c08e6294fb81ba8b",
+          "role": "原离线可信签名/准确目标/私有设置baseline组合校验，不自称部署"
+        },
+        {
+          "path": "V6_BO/scripts/v6-release-preflight.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/v6-release-preflight.js",
+          "bytes": 5326,
+          "sha256": "6c4cad89a4ec5c0f82a87402663756075ada9c01c49b5a007f473f4772239d3f",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "75cab0e016853ad367a2d5ff5245054e8a64a70e",
+          "role": "原统一版本/运行/资源检查"
+        },
+        {
+          "path": "V6_BO/src/core/release-provenance.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/release-provenance.js",
+          "bytes": 22116,
+          "sha256": "b36c65cf2a057844c336f69b2af30c37f4c6a7286c49bf5111dde032561fbb0e",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "0f0e212dc426ac76a1ef1cdf528ba6fee8da9de1",
+          "role": "原安装/运行源码、签名/CI/恢复状态分离"
+        },
+        {
+          "path": "V6_BO/scripts/repository-auto-update.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/repository-auto-update.js",
+          "bytes": 10425,
+          "sha256": "09a857ae8f5221b0fd1d3cc031a03574869de9cc973a27619ed4a99e04143111",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "5dc7a72739048fed6526101766ebf4bdd80c5fe6",
+          "role": "原静态单文件准确取件与唯一发布入口，不冒作完整Node发布器"
+        },
+        {
+          "path": "V6_BO/config/repository-auto-update-owner.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/config/repository-auto-update-owner.json",
+          "bytes": 219,
+          "sha256": "d96b0680b977f3e98ff7472bf6f3e3d89ceb4309b6032e9272ec405a5f2d679c",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "c2e7e5791938741dab2d12e3b50e623d45eeda53",
+          "role": "原唯一publisher及owner职责"
+        },
+        {
+          "path": "V6_BO/deploy/windows-host/safe-updater.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/deploy/windows-host/safe-updater.js",
+          "bytes": 33274,
+          "sha256": "a2be1e16b9ea8993d9339dfe8f934adbbc402410b05d9bd36253654f4a513d59",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "02e7f8c9ce93a635b52e7090249274d786aed1a1",
+          "role": "原停写、冷备、候选绑定与保留新增合法数据的回退"
+        },
+        {
+          "path": "V6_BO/scripts/settings-continuity-audit.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/settings-continuity-audit.js",
+          "bytes": 6579,
+          "sha256": "9ccce46b8dfb2ac9abd6012d859d72fe995323f95125cd8677dbe5249afa2eb2",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "71e3103bd34860d0c241b847a844db8abd2ff115",
+          "role": "原配置/设备/权限连续性预检"
+        }
+      ],
+      "consumers": [
+        "原正式部署软件、现有网关/唯一发布者",
+        "部署后 /、/m、设置/历史/飞书与真实业务回读；本次不执行"
+      ],
+      "retainedEvidence": [
+        {
+          "path": "docs/validation/fayo-private-deployment-20261202/README.md",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-private-deployment-20261202/README.md",
+          "bytes": 6197,
+          "sha256": "2e27ce69a63f668995151cf6f72e1b364413cd3b44e8a9868ad8018f3f6601c1",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "f1fe89c04f84257cccc3b3e62b5f45d43371351b",
+          "role": "原完整私有发布/设置baseline/签名流程及不覆盖最新状态"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+          "bytes": 3259,
+          "sha256": "a5dbafe3486bc33fd81c6e362034bd5900cfe9c79943ede42410632d8cebdec8",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "319e78ee7e11ca014eab57d807cec66328a9608b",
+          "role": "准确生产manifest和完整tar回退旧缺口，directory分支不能泛化"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/verification/original41-production-observation-20261207.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/verification/original41-production-observation-20261207.json",
+          "bytes": 9462,
+          "sha256": "96fbcf673ce6b1007e302dcae769f266ea73f656a511d354d6ada005a57ae158",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "当前独立恢复仍不可用、运行完整tree未绑定"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/ci-receipt-final.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/ci-receipt-final.json",
+          "bytes": 17686,
+          "sha256": "08119efe2c042ca6a446d9b6362ba77a7d7131ddbeccc21710d509b29d7697f2",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "836开发门禁已满足，生产acceptance/deployAllowed仍独立false"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/static-artifact-actual-result.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/static-artifact-actual-result.json",
+          "bytes": 1103,
+          "sha256": "81d173ad46fa093a98b3a948901bd7176514e75ec0611250472c4cfd7afa0753",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "静态单文件当前实际结果；不证明完整后台部署"
+        },
+        {
+          "path": "DEPLOYMENT.md",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/DEPLOYMENT.md",
+          "bytes": 301548,
+          "sha256": "56a0faa4d29d8c47f93f3d1be5e9ab8111c8f8bf5cb955efe09eff23d95be8a5",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "ee3e3d103a12a8d62a359f8d2b97ba9ed68679bc",
+          "role": "既有正式部署/程序回退与保全用户合法状态规则及全部历史"
+        }
+      ],
+      "engineeringAlreadySatisfied": [
+        "当前准确候选全部原开发门禁已通过且正常同树合并；不能再泛称“代码未验”或重写发布机制。",
+        "静态HTML本地8MiB容量链已按用户授权工程实现；平台容量仍未知，静态发布与完整Node后台发布职责各自保留。",
+        "原私有签名/配置baseline、唯一owner、停旧事务/成套回退门禁继续存在。"
+      ],
+      "remaining": [
+        {
+          "kind": "actual-release-prerequisite",
+          "condition": "F01独立恢复能力、F02完整生产程序身份、F03当前完整候选与最新合法私有卷恢复/回退仍未齐。"
+        },
+        {
+          "kind": "authorized-onsite-release",
+          "condition": "只有既有正式授权、权限/配置/网关挂载及其他原条件具备，才可用原流程发布并逐项读回；这份盘点没有发布/重启/外发授权或动作。"
+        }
+      ],
+      "minimumFreeNextStep": {
+        "action": "先逐条填原发布预检所需回执，只补F01–F03的具体缺项；全部具备后才由原部署流程执行并回读。当前保持原实例、原用户数据与设置，不强行重启或另起发布者。",
+        "newPublisherRequired": false,
+        "productionActionTaken": false
+      },
+      "original141CrossReference": {
+        "ids": [
+          "B41",
+          "B42",
+          "B47",
+          "B48",
+          "B49"
+        ],
+        "matrix": "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+        "boundary": "Only reuse the corresponding original mechanism/evidence. Do not reopen, execute, accept or recount any original141 ID; its original ledger and its own scope remain unchanged."
+      },
+      "responsibility": {
+        "release": "原正式部署软件及现有平台权限方",
+        "engineeringEvidence": "总纲根代理"
+      },
+      "productionChanged": false
+    },
+    {
+      "id": "F08",
+      "title": "总验收及原状态登记",
+      "originalClause": {
+        "id": "F08",
+        "line": 183,
+        "text": "F08 总验收及交接。只合并真实有效成果，分别统计原141、历史专项与真正独有剩余，记录已继承、已完成、已开发待验、阻塞、研究保留和真实问题修复。每一项有原编号、证据、责任人、准确SHA和下一步。最终同时提供统一组合身份、正式包、未验条件及保留的原状态；不宣称没有证据的100%。"
+      },
+      "statusAtFrozenLedger": "pending",
+      "reviewDisposition": "candidate-bounded-total-table-and-formal-package-delivery",
+      "statusChangedByThisInventory": false,
+      "summary": "原41完整长表和所有原要求/来源/责任/剩余已整合；原正式HTML实物及123输入准确绑定可继承。剩余仅最终准确组合原门禁/正常合并及原包实际提供，完整源码ZIP不作为额外门槛。",
+      "currentImplementation": [
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+          "bytes": 24588,
+          "sha256": "1190d0a59e0d8709094acbf0d3fd47809972403b7ef200e11e03ff8ffc1e5d7d",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "a016258f993d53c80fcadd442e80b4dfb83b1972",
+          "role": "原41唯一分母、18接受/23剩余与每个原ID状态"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.json",
+          "bytes": 12473,
+          "sha256": "93b1dc93693f8d8c4293709ba9eba6d236bd4726749880ef34e5d1689c254c92",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "bba2edf9a128a0fd920ad854529b5ff41218a226",
+          "role": "原退出条件管理登记、原研究/现场边界与sourceManifest"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.md",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.md",
+          "bytes": 6814,
+          "sha256": "802a22698d280967717bcbc438df0900aa027ca85780853bffa8c8390373e3c3",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "323ebd0627a323d70e9cb08702e2c5990f6491ad",
+          "role": "本批已登记ID与保留条件，非所有余项完整长表"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+          "bytes": 302716,
+          "sha256": "4582ec25154022dba02ba4670951685f18603952566266cea2ad865b5ca29dc1",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "636ff5d399580d187e50ef3676d0e2f0c5c63150",
+          "role": "原141独立账本blob不变；不替其处理835或任务"
+        },
+        {
+          "path": "V6_BO/scripts/fayo-release-handoff.cjs",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/fayo-release-handoff.cjs",
+          "bytes": 7016,
+          "sha256": "fe74a50d1401d093509281f116db2358e93a048baeebdc78f0f516a0d32f6dcb",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "088aea98b89dfe4955f7b7e5c18e89a1fdb597f8",
+          "role": "原准确源码/manifest/产物及历史回执交付检查"
+        },
+        {
+          "path": "V6_BO/scripts/build-complete-engineering-bundle.py",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/build-complete-engineering-bundle.py",
+          "bytes": 14315,
+          "sha256": "cfda6d4895c7c1b3a27fd3c4509be850eb9435ecc45039963d1bf0f0deb6878f",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "6f32d7627c7eaf4fd98fe1396a8adf24cfc39fd9",
+          "role": "原完整源码包的准确Git bytes构建/验证"
+        },
+        {
+          "path": "scripts/resume-context.js",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/scripts/resume-context.js",
+          "bytes": 2855,
+          "sha256": "1bbcbf8cbf56ec91dfd2c03570aa07b8566e899d98e7eddf3c9cdd3dc2d626c5",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "e3c10da19e608b9ab5ac3f8c0e228f323f9963a6",
+          "role": "原有界续接/仓库状态入口，不需另造交接工具"
+        }
+      ],
+      "consumers": [
+        "用户与原总纲/维护者的同一张原ID长表",
+        "原正式发布者读取准确组合/包/保留状态，所有现场条件独立登记"
+      ],
+      "retainedEvidence": [
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/ci-receipt-final.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/ci-receipt-final.json",
+          "bytes": 17686,
+          "sha256": "08119efe2c042ca6a446d9b6362ba77a7d7131ddbeccc21710d509b29d7697f2",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "准确836全部原门禁与正常同树合并"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/static-artifact-actual-result.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/static-artifact-actual-result.json",
+          "bytes": 1103,
+          "sha256": "81d173ad46fa093a98b3a948901bd7176514e75ec0611250472c4cfd7afa0753",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "正式静态单文件本次生成/打开2095005B、SHA15342fc6…"
+        },
+        {
+          "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/verify.log",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/verify.log",
+          "bytes": 6331010,
+          "sha256": "88761ab4e3ce8e2d56955c5499a6910f18162955492e20554543ccb82f68fe49",
+          "storage": "scratch",
+          "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+          "role": "准确受测f24d source完整ZIP实际build+verify后按CI删除临时包；不是未构建"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-final-review-20261207.json",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-final-review-20261207.json",
+          "bytes": 4004,
+          "sha256": "7906d9e697fd51513c326edd2746489b30fcb1d069d5eeec3f89f762d0d953d1",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "6c1534d605ac7bcb27422b8adbdc6eea131c96c5",
+          "role": "前批最终增补的独立范围/计数/无遗失复核"
+        },
+        {
+          "path": "HANDOFF.md",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/HANDOFF.md",
+          "bytes": 435171,
+          "sha256": "445949543c490d75dc16238627fec642684d52417a9c3134b5492d78546c08c6",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "bf40a7482c97763fdc09d128609317b12a368553",
+          "role": "原历史与阶段记录保留，不需要给用户停止执行式交接"
+        },
+        {
+          "path": "DEPLOYMENT.md",
+          "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/DEPLOYMENT.md",
+          "bytes": 301548,
+          "sha256": "56a0faa4d29d8c47f93f3d1be5e9ab8111c8f8bf5cb955efe09eff23d95be8a5",
+          "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+          "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+          "gitBlob": "ee3e3d103a12a8d62a359f8d2b97ba9ed68679bc",
+          "role": "原生产/版本/回退边界保留"
+        }
+      ],
+      "engineeringAlreadySatisfied": [
+        "#836已按原条件A01/A02/A03/A05/E02正常生效18/41，原141矩阵blob636ff5d399580d187e50ef3676d0e2f0c5c63150未变；不混分母。",
+        "当前CI实际完整源码ZIP build+verify：8507 tracked files，payload194372825B，ZIP117022752B，SHA6f47f906fd25fbc45799bd8d110dca3dcf9e4df30f3b468f49ab25a53d0a515e，source f24d/tree0acd；随后原CI明确rm -f临时ZIP。",
+        "当前单文件2095005B、SHA15342fc6788bf445e0f6e43e527cab48a1f74a1af7e42d681b8d1ae42f593820已经本次实际构建与双端打开；不是转借834。",
+        "原历史、失败/未验/研究保留及生产未知状态均有原文证据；本盘点只补10行，不改旧状态。"
+      ],
+      "remaining": [
+        {
+          "kind": "current-final-combination",
+          "condition": "原退出处置已具具体证据，当前保持候选，待本最终组合准确完整门禁和正常同树合并；各项未宣称范围不转为该原项新增门槛。"
+        }
+      ],
+      "minimumFreeNextStep": {
+        "action": "根代理用现有18/41正式状态和本盘点完成全部原ID登记，保全最终准确正式包/manifest的实际提供位置，完成本批自身原门禁和正常同树合并后登记F08候选生效；不等待全部研究/现场任务转绿。",
+        "newRuntimeCodeRequired": false,
+        "allOtherTasksMustBeGreen": false,
+        "productionOrPhysicalDeviceRequiredForThisManagementExit": false
+      },
+      "original141CrossReference": {
+        "ids": [
+          "B50"
+        ],
+        "matrix": "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+        "boundary": "Only reuse the corresponding original mechanism/evidence. Do not reopen, execute, accept or recount any original141 ID; its original ledger and its own scope remain unchanged."
+      },
+      "responsibility": {
+        "masterRegistration": "总纲根代理",
+        "releasePackage": "原构建/交付维护者"
+      },
+      "productionChanged": false,
+      "reviewHistory": [
+        {
+          "supersededAt": "2026-12-07T15:39:47.046330+00:00",
+          "priorInventorySha256": "1cb44ef4f9f37b74c2fe7127a25d4daf19222602a509e9d5a97d93d095757059",
+          "meaning": "Preserved earlier point-in-time scope, evidence interpretation and then-pending steps; current fields below supersede only the completed/newly documented parts.",
+          "state": {
+            "reviewDisposition": "pending-bounded-document-and-package-delivery-closeout",
+            "summary": "F08是总登记与实际交付条件，不要求其他41/141条先全绿，也不另加生产/真机验收。836已有准确组合/正常合并/真实最终静态包和完整工程ZIP构建证据；当前最短剩余是全部原ID长表及可持续取得的正式包，而非重新开发全部待验条。",
+            "engineeringAlreadySatisfied": [
+              "#836已按原条件A01/A02/A03/A05/E02正常生效18/41，原141矩阵blob636ff5d399580d187e50ef3676d0e2f0c5c63150未变；不混分母。",
+              "当前CI实际完整源码ZIP build+verify：8507 tracked files，payload194372825B，ZIP117022752B，SHA6f47f906fd25fbc45799bd8d110dca3dcf9e4df30f3b468f49ab25a53d0a515e，source f24d/tree0acd；随后原CI明确rm -f临时ZIP。",
+              "当前单文件2095005B、SHA15342fc6788bf445e0f6e43e527cab48a1f74a1af7e42d681b8d1ae42f593820已经本次实际构建与双端打开；不是转借834。",
+              "原历史、失败/未验/研究保留及生产未知状态均有原文证据；本盘点只补10行，不改旧状态。"
+            ],
+            "remaining": [
+              {
+                "kind": "concrete-management-gap",
+                "condition": "冻结836的E03/E05/F01–F08及其他剩余行多仅id/pending。根代理正在汇总的41行长表需逐项给实现、证据、责任、准确SHA和最小下一步，不能只给进度分子。"
+              },
+              {
+                "kind": "package-delivery",
+                "condition": "当前CI完整ZIP已真实构建验证但临时文件被原工作流删除。F08“提供正式包”需保全最终组合可取得的原包/manifest或明确已有持久产物定位；不能拿日志hash声称用户已可下载。无需据此要求生产部署或签全现场。"
+              }
+            ],
+            "minimumFreeNextStep": {
+              "action": "根代理将本盘点与其他原ID表合为同一份41行登记，绑定现有836最终门禁/合并、保全最终正式包及manifest下载位置，保持141/历史专项分别统计和全部未验条件。完成这些具体交付后可按F08自身条件验收，不等所有研究/现场条目变绿。",
+              "newRuntimeCodeRequired": false,
+              "allOtherTasksMustBeGreen": false,
+              "productionOrPhysicalDeviceRequiredForThisManagementExit": false
+            }
+          }
+        }
+      ],
+      "candidateStatus": {
+        "id": "F08",
+        "formalAccepted": false,
+        "formalCountAtThisReview": 18,
+        "denominator": 41,
+        "effectiveAfter": "Complete original41 table, retained/downloadable exact final formal package, own original gates and normal merge; no all-green requirement."
+      },
+      "historicalBeforeFinalIntegration": {
+        "id": "F08",
+        "title": "总验收及原状态登记",
+        "originalClause": {
+          "id": "F08",
+          "line": 183,
+          "text": "F08 总验收及交接。只合并真实有效成果，分别统计原141、历史专项与真正独有剩余，记录已继承、已完成、已开发待验、阻塞、研究保留和真实问题修复。每一项有原编号、证据、责任人、准确SHA和下一步。最终同时提供统一组合身份、正式包、未验条件及保留的原状态；不宣称没有证据的100%。"
+        },
+        "statusAtFrozenLedger": "pending",
+        "reviewDisposition": "candidate-bounded-total-table-and-formal-package-delivery",
+        "statusChangedByThisInventory": false,
+        "summary": "F08仅作为本批总表及正式包交付候选，正式计数仍18/41。836准确组合、完整CI、单文件和完整工程ZIP构建事实继承；根代理需把全部原ID记录及最终准确正式包实际提供并完成本批原门禁/正常合并。无需其他41/141条全绿或额外生产/真机验收。",
+        "currentImplementation": [
+          {
+            "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+            "bytes": 24588,
+            "sha256": "1190d0a59e0d8709094acbf0d3fd47809972403b7ef200e11e03ff8ffc1e5d7d",
+            "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+            "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+            "gitBlob": "a016258f993d53c80fcadd442e80b4dfb83b1972",
+            "role": "原41唯一分母、18接受/23剩余与每个原ID状态"
+          },
+          {
+            "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.json",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.json",
+            "bytes": 12473,
+            "sha256": "93b1dc93693f8d8c4293709ba9eba6d236bd4726749880ef34e5d1689c254c92",
+            "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+            "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+            "gitBlob": "bba2edf9a128a0fd920ad854529b5ff41218a226",
+            "role": "原退出条件管理登记、原研究/现场边界与sourceManifest"
+          },
+          {
+            "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.md",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.md",
+            "bytes": 6814,
+            "sha256": "802a22698d280967717bcbc438df0900aa027ca85780853bffa8c8390373e3c3",
+            "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+            "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+            "gitBlob": "323ebd0627a323d70e9cb08702e2c5990f6491ad",
+            "role": "本批已登记ID与保留条件，非所有余项完整长表"
+          },
+          {
+            "path": "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+            "bytes": 302716,
+            "sha256": "4582ec25154022dba02ba4670951685f18603952566266cea2ad865b5ca29dc1",
+            "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+            "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+            "gitBlob": "636ff5d399580d187e50ef3676d0e2f0c5c63150",
+            "role": "原141独立账本blob不变；不替其处理835或任务"
+          },
+          {
+            "path": "V6_BO/scripts/fayo-release-handoff.cjs",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/fayo-release-handoff.cjs",
+            "bytes": 7016,
+            "sha256": "fe74a50d1401d093509281f116db2358e93a048baeebdc78f0f516a0d32f6dcb",
+            "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+            "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+            "gitBlob": "088aea98b89dfe4955f7b7e5c18e89a1fdb597f8",
+            "role": "原准确源码/manifest/产物及历史回执交付检查"
+          },
+          {
+            "path": "V6_BO/scripts/build-complete-engineering-bundle.py",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/build-complete-engineering-bundle.py",
+            "bytes": 14315,
+            "sha256": "cfda6d4895c7c1b3a27fd3c4509be850eb9435ecc45039963d1bf0f0deb6878f",
+            "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+            "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+            "gitBlob": "6f32d7627c7eaf4fd98fe1396a8adf24cfc39fd9",
+            "role": "原完整源码包的准确Git bytes构建/验证"
+          },
+          {
+            "path": "scripts/resume-context.js",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/scripts/resume-context.js",
+            "bytes": 2855,
+            "sha256": "1bbcbf8cbf56ec91dfd2c03570aa07b8566e899d98e7eddf3c9cdd3dc2d626c5",
+            "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+            "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+            "gitBlob": "e3c10da19e608b9ab5ac3f8c0e228f323f9963a6",
+            "role": "原有界续接/仓库状态入口，不需另造交接工具"
+          }
+        ],
+        "consumers": [
+          "用户与原总纲/维护者的同一张原ID长表",
+          "原正式发布者读取准确组合/包/保留状态，所有现场条件独立登记"
+        ],
+        "retainedEvidence": [
+          {
+            "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/ci-receipt-final.json",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/ci-receipt-final.json",
+            "bytes": 17686,
+            "sha256": "08119efe2c042ca6a446d9b6362ba77a7d7131ddbeccc21710d509b29d7697f2",
+            "storage": "scratch",
+            "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+            "role": "准确836全部原门禁与正常同树合并"
+          },
+          {
+            "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/static-artifact-actual-result.json",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/static-artifact-actual-result.json",
+            "bytes": 1103,
+            "sha256": "81d173ad46fa093a98b3a948901bd7176514e75ec0611250472c4cfd7afa0753",
+            "storage": "scratch",
+            "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+            "role": "正式静态单文件本次生成/打开2095005B、SHA15342fc6…"
+          },
+          {
+            "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/verify.log",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/ci836-monitor/verify.log",
+            "bytes": 6331010,
+            "sha256": "88761ab4e3ce8e2d56955c5499a6910f18162955492e20554543ccb82f68fe49",
+            "storage": "scratch",
+            "provenance": "retained actual receipt/log; read, not executed, by this inventory",
+            "role": "准确受测f24d source完整ZIP实际build+verify后按CI删除临时包；不是未构建"
+          },
+          {
+            "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-final-review-20261207.json",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-final-review-20261207.json",
+            "bytes": 4004,
+            "sha256": "7906d9e697fd51513c326edd2746489b30fcb1d069d5eeec3f89f762d0d953d1",
+            "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+            "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+            "gitBlob": "6c1534d605ac7bcb27422b8adbdc6eea131c96c5",
+            "role": "前批最终增补的独立范围/计数/无遗失复核"
+          },
+          {
+            "path": "HANDOFF.md",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/HANDOFF.md",
+            "bytes": 435171,
+            "sha256": "445949543c490d75dc16238627fec642684d52417a9c3134b5492d78546c08c6",
+            "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+            "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+            "gitBlob": "bf40a7482c97763fdc09d128609317b12a368553",
+            "role": "原历史与阶段记录保留，不需要给用户停止执行式交接"
+          },
+          {
+            "path": "DEPLOYMENT.md",
+            "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/DEPLOYMENT.md",
+            "bytes": 301548,
+            "sha256": "56a0faa4d29d8c47f93f3d1be5e9ab8111c8f8bf5cb955efe09eff23d95be8a5",
+            "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+            "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+            "gitBlob": "ee3e3d103a12a8d62a359f8d2b97ba9ed68679bc",
+            "role": "原生产/版本/回退边界保留"
+          }
+        ],
+        "engineeringAlreadySatisfied": [
+          "#836已按原条件A01/A02/A03/A05/E02正常生效18/41，原141矩阵blob636ff5d399580d187e50ef3676d0e2f0c5c63150未变；不混分母。",
+          "当前CI实际完整源码ZIP build+verify：8507 tracked files，payload194372825B，ZIP117022752B，SHA6f47f906fd25fbc45799bd8d110dca3dcf9e4df30f3b468f49ab25a53d0a515e，source f24d/tree0acd；随后原CI明确rm -f临时ZIP。",
+          "当前单文件2095005B、SHA15342fc6788bf445e0f6e43e527cab48a1f74a1af7e42d681b8d1ae42f593820已经本次实际构建与双端打开；不是转借834。",
+          "原历史、失败/未验/研究保留及生产未知状态均有原文证据；本盘点只补10行，不改旧状态。"
+        ],
+        "remaining": [
+          {
+            "kind": "concrete-management-gap",
+            "condition": "冻结836的E03/E05/F01–F08及其他剩余行多仅id/pending。根代理正在汇总的41行长表需逐项给实现、证据、责任、准确SHA和最小下一步，不能只给进度分子。"
+          },
+          {
+            "kind": "package-delivery",
+            "condition": "当前CI完整ZIP已真实构建验证但临时文件被原工作流删除。F08“提供正式包”需保全最终组合可取得的原包/manifest或明确已有持久产物定位；不能拿日志hash声称用户已可下载。无需据此要求生产部署或签全现场。"
+          },
+          {
+            "kind": "current-batch-candidate-gate",
+            "condition": "总表与正式包交付候选须绑定本批准确组合自身原门禁/正常合并；未实际完成前不增加正式计数。"
+          }
+        ],
+        "minimumFreeNextStep": {
+          "action": "根代理用现有18/41正式状态和本盘点完成全部原ID登记，保全最终准确正式包/manifest的实际提供位置，完成本批自身原门禁和正常同树合并后登记F08候选生效；不等待全部研究/现场任务转绿。",
+          "newRuntimeCodeRequired": false,
+          "allOtherTasksMustBeGreen": false,
+          "productionOrPhysicalDeviceRequiredForThisManagementExit": false
+        },
+        "original141CrossReference": {
+          "ids": [
+            "B50"
+          ],
+          "matrix": "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+          "boundary": "Only reuse the corresponding original mechanism/evidence. Do not reopen, execute, accept or recount any original141 ID; its original ledger and its own scope remain unchanged."
+        },
+        "responsibility": {
+          "masterRegistration": "总纲根代理",
+          "releasePackage": "原构建/交付维护者"
+        },
+        "productionChanged": false,
+        "reviewHistory": [
+          {
+            "supersededAt": "2026-12-07T15:39:47.046330+00:00",
+            "priorInventorySha256": "1cb44ef4f9f37b74c2fe7127a25d4daf19222602a509e9d5a97d93d095757059",
+            "meaning": "Preserved earlier point-in-time scope, evidence interpretation and then-pending steps; current fields below supersede only the completed/newly documented parts.",
+            "state": {
+              "reviewDisposition": "pending-bounded-document-and-package-delivery-closeout",
+              "summary": "F08是总登记与实际交付条件，不要求其他41/141条先全绿，也不另加生产/真机验收。836已有准确组合/正常合并/真实最终静态包和完整工程ZIP构建证据；当前最短剩余是全部原ID长表及可持续取得的正式包，而非重新开发全部待验条。",
+              "engineeringAlreadySatisfied": [
+                "#836已按原条件A01/A02/A03/A05/E02正常生效18/41，原141矩阵blob636ff5d399580d187e50ef3676d0e2f0c5c63150未变；不混分母。",
+                "当前CI实际完整源码ZIP build+verify：8507 tracked files，payload194372825B，ZIP117022752B，SHA6f47f906fd25fbc45799bd8d110dca3dcf9e4df30f3b468f49ab25a53d0a515e，source f24d/tree0acd；随后原CI明确rm -f临时ZIP。",
+                "当前单文件2095005B、SHA15342fc6788bf445e0f6e43e527cab48a1f74a1af7e42d681b8d1ae42f593820已经本次实际构建与双端打开；不是转借834。",
+                "原历史、失败/未验/研究保留及生产未知状态均有原文证据；本盘点只补10行，不改旧状态。"
+              ],
+              "remaining": [
+                {
+                  "kind": "concrete-management-gap",
+                  "condition": "冻结836的E03/E05/F01–F08及其他剩余行多仅id/pending。根代理正在汇总的41行长表需逐项给实现、证据、责任、准确SHA和最小下一步，不能只给进度分子。"
+                },
+                {
+                  "kind": "package-delivery",
+                  "condition": "当前CI完整ZIP已真实构建验证但临时文件被原工作流删除。F08“提供正式包”需保全最终组合可取得的原包/manifest或明确已有持久产物定位；不能拿日志hash声称用户已可下载。无需据此要求生产部署或签全现场。"
+                }
+              ],
+              "minimumFreeNextStep": {
+                "action": "根代理将本盘点与其他原ID表合为同一份41行登记，绑定现有836最终门禁/合并、保全最终正式包及manifest下载位置，保持141/历史专项分别统计和全部未验条件。完成这些具体交付后可按F08自身条件验收，不等所有研究/现场条目变绿。",
+                "newRuntimeCodeRequired": false,
+                "allOtherTasksMustBeGreen": false,
+                "productionOrPhysicalDeviceRequiredForThisManagementExit": false
+              }
+            }
+          }
+        ],
+        "candidateStatus": {
+          "id": "F08",
+          "formalAccepted": false,
+          "formalCountAtThisReview": 18,
+          "denominator": 41,
+          "effectiveAfter": "Complete original41 table, retained/downloadable exact final formal package, own original gates and normal merge; no all-green requirement."
+        }
+      }
+    }
+  ],
+  "verification": {
+    "tenOriginalIdsUnique": true,
+    "allReferencedFilesExist": true,
+    "repoFilesReadFromExactFrozenCommitAndMatchedWorkingBytes": true,
+    "currentCiRawMainAndBrowserLogHashesMatchFinalReceipt": true,
+    "noWholeSuiteRerun": true,
+    "noRepositoryChanges": true,
+    "updatedSourceAndScratchReferenceCount": 100,
+    "allUpdatedSourceRefsAnd59CoverageSourceHashesChecked": true,
+    "currentNineWidthUnionVerifiedFromRetainedActualReport": true,
+    "formalCountExactly18": true,
+    "F04F08RemainCandidatesOnly": true,
+    "plannedRepositoryDestinationsNotMisrepresentedAsAlreadyPresent": true,
+    "onlyRequestedInventoryFileWritten": true
+  },
+  "reviewHistory": [
+    {
+      "supersededAt": "2026-12-07T15:39:47.046330+00:00",
+      "priorInventorySha256": "1cb44ef4f9f37b74c2fe7127a25d4daf19222602a509e9d5a97d93d095757059",
+      "priorReviewedAt": "2026-12-07T15:24:43.228054+00:00",
+      "priorRecommendations": {
+        "eligibleForOriginalExitAcceptance": [
+          "F04"
+        ],
+        "boundedDocumentAndPackageCloseout": [
+          "F08"
+        ],
+        "otherEightRemainPending": [
+          "E03",
+          "E05",
+          "F01",
+          "F02",
+          "F03",
+          "F05",
+          "F06",
+          "F07"
+        ],
+        "formalLedgerMutationPerformed": false,
+        "noProductionConditionAddedToF04OrF08": true
+      }
+    }
+  ],
+  "currentUpdateEvidence": {
+    "e03RawReport": {
+      "path": "/workspace/scratch/60ab9e82daa8/verification/e03-missing-widths/fayo-browser-report.json",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/verification/e03-missing-widths/fayo-browser-report.json",
+      "bytes": 70579,
+      "sha256": "5236ff0ac9b748b1003db341a7cd98c4406a82e2532b6443ffe950dca72b92d4",
+      "storage": "scratch",
+      "provenance": "Original root-produced actual receipt/log; read, not executed, by this inventory",
+      "role": "Root actual original three-width report; normal360/1024/1536 plus readonly390/fresh-login390, geometryFailures=[]",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-completed-widths-receipt-20261207.json",
+      "repositoryCopyPendingAtReview": true,
+      "repositoryDestinationMeaning": "Root-designated persistent destination; scratch original identity retained here. The destination is not claimed to exist before the root copies it."
+    },
+    "e03RawLog": {
+      "path": "/workspace/scratch/60ab9e82daa8/verification/e03-missing-widths/run.log",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/verification/e03-missing-widths/run.log",
+      "bytes": 168,
+      "sha256": "139d273eb3fad1afaeef7f47eae531000491a35569d3d06eff6264bc2957a361",
+      "storage": "scratch",
+      "provenance": "Original root-produced actual receipt/log; read, not executed, by this inventory",
+      "role": "Root actual original three-width run successful stdout; reviewer did not execute it."
+    },
+    "notificationContinuity": {
+      "path": "/workspace/scratch/60ab9e82daa8/verification/original41-notification-continuity-observation-20261207.json",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/verification/original41-notification-continuity-observation-20261207.json",
+      "bytes": 1682,
+      "sha256": "4d08eb18ef67e9105571f3edc788193a63000f8869b48d75b8c386ae4126e29b",
+      "storage": "scratch",
+      "provenance": "Original root-produced actual receipt/log; read, not executed, by this inventory",
+      "role": "Root actual current settings/continuity metadata; presence/revisions only, no paired continuity, sending or restoration.",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-notification-continuity-observation-20261207.json",
+      "repositoryCopyPendingAtReview": false,
+      "repositoryDestinationMeaning": "Root-designated persistent destination; scratch original identity retained here. The destination is not claimed to exist before the root copies it."
+    },
+    "restoreCoverage": {
+      "path": "/workspace/scratch/60ab9e82daa8/verification/f03-current-restore-coverage.json",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/verification/f03-current-restore-coverage.json",
+      "bytes": 99775,
+      "sha256": "ff52b078a34f89d287f8d7330df1a727e4369f41c0bb300b59aa85341565f57b",
+      "storage": "scratch",
+      "provenance": "Original root-produced actual receipt/log; read, not executed, by this inventory",
+      "role": "Independent source-only actual restore coverage:18 categories,13 original tool/receipt contracts,59 source hashes,11 actual836 CI anchors; current metadata included, F03 remains pending.",
+      "repositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-f03-current-restore-coverage-20261207.json",
+      "repositoryCopyPendingAtReview": false,
+      "repositoryDestinationMeaning": "Root-designated persistent destination; scratch original identity retained here. The destination is not claimed to exist before the root copies it."
+    },
+    "onlyInventoryFileModifiedByThisUpdate": true,
+    "runtimeOrLedgerModified": false
+  },
+  "latestStatusAuthority": "increment-41-acceptance-ledger.json",
+  "scopeEvolutionNote": "原基线源码hash不变；837后已满足的原处置范围按当前唯一台账继承，原未宣称的真实数据/研究/现场范围保留。"
+}

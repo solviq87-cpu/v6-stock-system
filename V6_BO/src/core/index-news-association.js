@@ -4,6 +4,8 @@
 const HASH=/^[a-f0-9]{64}$/;
 const ID=/^[A-Za-z0-9:._-]{1,120}$/;
 const CODE=/^\d{6}$/;
+const validCodes=rows=>Array.isArray(rows)&&rows.length<=100&&
+ Array.from({length:rows.length},(_,i)=>Object.hasOwn(rows,i)&&typeof rows[i]==='string'&&CODE.test(rows[i])).every(Boolean)&&new Set(rows).size===rows.length;
 const SOURCE='eastmoney-fast-news';
 const time=t=>Number.isSafeInteger(t)&&t>=946684800000&&t<4102444800000;
 const identity=v=>typeof v==='string'?v:Number.isSafeInteger(v)?String(v):'';
@@ -51,7 +53,11 @@ function investigateCurrentNews(event,news,{resolveCurrent,allowedHashes}={}){
  const refs=new Set(),codes=new Set(),sectors=new Set(),groups=new Map();let inspected=0,truncated=false;
  try{
   for(const key of ['goodAll','badAll','neutralAll']){
-   const rows=news[key];if(!Array.isArray(rows))continue;
+   const rows=news[key];
+   if(!Array.isArray(rows)){
+    if(Object.hasOwn(news,key))return result('unavailable','invalid-cached-news-bucket',{inspected,truncated});
+    continue;
+   }
    if(rows.length>50)truncated=true;
    for(const row of rows.slice(0,50)){
     inspected++;
@@ -67,8 +73,7 @@ function investigateCurrentNews(event,news,{resolveCurrent,allowedHashes}={}){
        !time(e.receivedAt)||e.receivedAt<e.publishedAt||e.receivedAt>entry.recordedAt||e.receivedAt>row.receivedAt||e.receivedAt>event.detectedAt||
        (Object.hasOwn(e,'firstObservedEditionRevisedAt')&&(e.kind!=='original'||!time(e.firstObservedEditionRevisedAt)||e.firstObservedEditionRevisedAt<e.publishedAt||e.firstObservedEditionRevisedAt>event.quoteAt||e.firstObservedEditionRevisedAt>e.receivedAt))||
        (e.kind==='original'?e.revisedAt!==null:!time(e.revisedAt)||e.revisedAt<e.publishedAt||e.revisedAt>event.quoteAt||e.revisedAt>e.receivedAt)||
-       !Array.isArray(e.securities)||e.securities.length>100||e.securities.some(x=>typeof x!=='string'||!CODE.test(x))||new Set(e.securities).size!==e.securities.length||
-       !Array.isArray(row.codes)||row.codes.length>100||JSON.stringify([...new Set(row.codes)].sort())!==JSON.stringify(e.securities))continue;
+       !validCodes(e.securities)||!validCodes(row.codes)||JSON.stringify([...row.codes].sort())!==JSON.stringify(e.securities))continue;
     refs.add(p.eventHash);
     collectHypothesis(groups,e,p.eventHash);
     for(const code of e.securities)if(codes.size<100)codes.add(code);
@@ -82,7 +87,10 @@ function investigateCurrentNews(event,news,{resolveCurrent,allowedHashes}={}){
 // Reuse the server's existing reference-specific archive verification. Sector
 // names are text-only associations, not frozen membership or a causal claim.
 function createIndexNewsInvestigator({readNews,allowsItem,currentState,readSectors,explicitSectorMatch}){
- return (event,allowedHashes)=>investigateCurrentNews(event,readNews(),{allowedHashes,resolveCurrent:row=>{
+ return (event,allowedHashes)=>{
+ let news;
+ try{news=readNews();}catch{return {...investigateCurrentNews(event,null),reason:'local-journal-check-failed'};}
+ return investigateCurrentNews(event,news,{allowedHashes,resolveCurrent:row=>{
   const id=identity(row.id),allowed=allowsItem(row),state=currentState(id);
   if(!state||state.unknown||!(state.latest instanceof Map))throw Error('INDEX_NEWS_ARCHIVE_UNAVAILABLE');
   const entry=state.latest.get(id);
@@ -93,5 +101,6 @@ function createIndexNewsInvestigator({readNews,allowsItem,currentState,readSecto
    Array.isArray(marketSectors)&&marketSectors.some(s=>s?.name===name)&&explicitSectorMatch(body,name));
   return {entry,explicitSectors};
  }});
+ };
 }
 module.exports={investigateCurrentNews,createIndexNewsInvestigator};

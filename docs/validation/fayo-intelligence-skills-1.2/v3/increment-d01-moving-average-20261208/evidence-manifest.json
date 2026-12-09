@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "baseHead": "da32adde7f8a2061575ddef1b96bac146b4b13e9",
+  "originalTaskId": "S2-A01",
+  "scope": "self-excluding evidence file identities and final source identities",
+  "sourceFiles": [
+    {
+      "path": "V6_BO/src/core/research-moving-average-comparison.js",
+      "bytes": 11274,
+      "sha256": "c3f39f8f3e766e287064ebb7aebf8c136b8a2de92dbc83c2fb31f895264fbd85"
+    },
+    {
+      "path": "V6_BO/src/core/evolution-research-statistics.js",
+      "bytes": 78252,
+      "sha256": "5850e3878e762ce254d4dfb478fa70e9dbd1cfec49f5550f826eea43ba67772e"
+    },
+    {
+      "path": "V6_BO/tests/research-stage2-moving-averages.test.js",
+      "bytes": 18260,
+      "sha256": "30e4cd9401b9d8f215ec52827bd722ca198ac8f17c25c468551497bdf93c0750"
+    }
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 6563,
+      "sha256": "2c302a7542bf340a5d6ca5fbc131de743c24488109c21c98042dcb5c420c7c6f"
+    },
+    {
+      "path": "capacity-receipt.json",
+      "bytes": 2828,
+      "sha256": "5c2edcac5697365ebb3bcf0c0efa2224c31d175b90c020efe647c836b2cb5758"
+    },
+    {
+      "path": "capacity-run.log",
+      "bytes": 1679,
+      "sha256": "c0f5913d0dac668a2de5a12296a37c3c6ab06c3504db76ea533391a74f70d29d"
+    },
+    {
+      "path": "compare-scenarios.cjs",
+      "bytes": 4006,
+      "sha256": "62e3a4e1b8d257f17bbcd3cfcdeade2b94637eae3aff32003b28945247073828"
+    },
+    {
+      "path": "comparison-scenarios.json",
+      "bytes": 54441,
+      "sha256": "d152482f672716beb58756589e686065ffa3098539d602c9fbc6586f573ee0b1"
+    },
+    {
+      "path": "independent-review-counterexample.json",
+      "bytes": 1374,
+      "sha256": "3bcc56f83344b50547cc8ff520738ec1d7189e4dd26ed9f7b014e562d5c93c2f"
+    },
+    {
+      "path": "independent-review-cutoff-counterexample.json",
+      "bytes": 2301,
+      "sha256": "4dfeacd2ac909f58245664c1b251eb034996298bb816c52c4939e03e58d09bd2"
+    },
+    {
+      "path": "independent-review-declaration-counterexample.json",
+      "bytes": 2251,
+      "sha256": "f775aef0a5ddcafcabd709d79394a9831386b261aa295d04c1b1d95d718925cd"
+    },
+    {
+      "path": "independent-review-metadata-counterexample.json",
+      "bytes": 1825,
+      "sha256": "39e9b7669899b7710787ca880d9cbe3ed130957d7a546885f314e188f234ffeb"
+    },
+    {
+      "path": "independent-review/manifest.json",
+      "bytes": 982,
+      "sha256": "6ee8b41c49cec3305323473cae0638e9547469e953025ec565576c02fdbcee3c"
+    },
+    {
+      "path": "independent-review/moving-average-current-review.json",
+      "bytes": 4877,
+      "sha256": "dd63676b9cd91f9f979674eb42a74760c2672ab9a0f6ec0d13d46de71a0bb088"
+    },
+    {
+      "path": "independent-review/moving-average-current-tests.tap",
+      "bytes": 3293,
+      "sha256": "ff1390ca21b3256fa4a2258b48d6b7641ad19df999c30dc3d9c80d07769e7105"
+    },
+    {
+      "path": "independent-review/moving-average-original-tests.json",
+      "bytes": 355,
+      "sha256": "df99db83901ee4a08350463dd33c576365e08c4b3fe602d32bec30f7968992bc"
+    },
+    {
+      "path": "independent-review/moving-average-original-tests.tap",
+      "bytes": 2728,
+      "sha256": "99df70fb8398e160565dc1e60daf7575d107788f3578d00d14c78c5b3ad83e36"
+    },
+    {
+      "path": "independent-review/review-moving-average.js",
+      "bytes": 6021,
+      "sha256": "42be7d5423d8e769daf55ec33c67384fbc4e4f97deaf35eab6beacaa57ae2417"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 4093,
+      "sha256": "a0c3c4960f5239d03d015328696aaacad511e954e115381950e33dee5b20dfd8"
+    },
+    {
+      "path": "source-review.json",
+      "bytes": 3851,
+      "sha256": "c334c6bb4c445f0b41ffdfac213e433f55209150977b838f1623b33c6ee2463a"
+    },
+    {
+      "path": "specialized-regression.log",
+      "bytes": 1496,
+      "sha256": "9a7425b7831f3e46b123c85445f4379d7909b3870db191c4938f7598c7a7e880"
+    },
+    {
+      "path": "targeted-regression.log",
+      "bytes": 7130,
+      "sha256": "330f05d3ade3799a35f29dca14dee7a40a520922d8b065b1c4915b61fdc2e1b4"
+    },
+    {
+      "path": "verify-capacity.cjs",
+      "bytes": 4804,
+      "sha256": "e68725631631a1de64f69f7afc595bced9848b6bd50cf4ee6662bcc5a8eda9f4"
+    }
+  ]
+}

@@ -1,0 +1,498 @@
+{
+  "scope": "Disposable synthetic legacy snapshots made by original service before the C06 fix; no production or real-market records",
+  "sourceHead": "88a5d133fafb194260957a4ddbfc6656dcbe3ace",
+  "sourceTree": "484ac546ef4e9567409b7c967f4f5be2cf686287",
+  "clock": 1794794400000,
+  "cases": [
+    {
+      "id": "legacy-star-100",
+      "order": {
+        "orderId": "legacy-star-100",
+        "symbol": "688001",
+        "side": "buy",
+        "quantity": 100,
+        "limitPrice": 11,
+        "tradeDate": "2026-11-16"
+      },
+      "eventId": "legacy-star-100-fill",
+      "quote": {
+        "symbol": "688001",
+        "tradeDate": "2026-11-16",
+        "timestamp": 1794794400000,
+        "source": "imported",
+        "provider": "isolated-c06-legacy-fixture-not-real-market",
+        "suspended": false,
+        "tradable": true,
+        "volumeUnit": "shares",
+        "volume": 100000,
+        "price": 10,
+        "lowerLimit": 8,
+        "upperLimit": 12,
+        "priceBasis": "unadjusted"
+      },
+      "snapshot": {
+        "schemaVersion": 1,
+        "initialCash": 100000,
+        "feePolicy": {
+          "version": "research-default",
+          "feeBps": 3,
+          "minFee": 5,
+          "sellTaxBps": 5
+        },
+        "account": {
+          "schemaVersion": 1,
+          "cash": 98995,
+          "positions": {
+            "688001": {
+              "quantity": 100,
+              "sellable": 0,
+              "lots": [
+                {
+                  "buyDate": "2026-11-16",
+                  "quantity": 100,
+                  "sellableDate": null,
+                  "price": 10,
+                  "fee": 5,
+                  "cost": 1005,
+                  "sourceEventId": "legacy-star-100-fill"
+                }
+              ]
+            }
+          },
+          "events": [
+            {
+              "eventId": "legacy-star-100-fill",
+              "orderId": "legacy-star-100",
+              "symbol": "688001",
+              "side": "buy",
+              "quantity": 100,
+              "price": 10,
+              "fee": 5,
+              "gross": 1000,
+              "costBasis": 0,
+              "realizedPnl": 0,
+              "tradeDate": "2026-11-16",
+              "cashAfter": 98995,
+              "timestamp": 1794794400000,
+              "fillEvidence": {
+                "schemaVersion": 1,
+                "executionKind": "research-manual",
+                "executionAt": 1794794400000,
+                "quoteAt": 1794794400000,
+                "receivedAt": null,
+                "source": "imported",
+                "provider": "isolated-c06-legacy-fixture-not-real-market",
+                "mode": "imported",
+                "symbol": "688001",
+                "tradeDate": "2026-11-16",
+                "price": 10,
+                "quotePrice": 10,
+                "volumeUnit": "shares",
+                "volume": 100000,
+                "upperLimit": 12,
+                "lowerLimit": 8,
+                "suspended": false,
+                "tradable": true,
+                "inputProvenance": null,
+                "verifiedLive": false,
+                "canTrade": false,
+                "fingerprint": "c38a28aa7196a83ab7ae2fae5c8db42ea63759ad33c7a957999d03ee92ad6418"
+              },
+              "feeEvidence": {
+                "gross": 1000,
+                "total": 5,
+                "commission": 5,
+                "tax": 0,
+                "transfer": 0,
+                "roundingAdjustment": 0,
+                "rounding": "total-once",
+                "commissionScope": "fill",
+                "version": "research-default",
+                "effectiveFrom": null
+              },
+              "entryRisk": {
+                "allowed": true,
+                "reasonCodes": [],
+                "policyVersion": null
+              },
+              "accountRevision": 3
+            }
+          ],
+          "eventHashes": {
+            "legacy-star-100-fill": "5822cd41ded257f1a675550d1089bde4464432a261e1b98a367acf5457e4da2a"
+          },
+          "fingerprint": "e2259a13b344f94122adcc429b8918d9854c1ee1cb233032fe20704aaddc08b5",
+          "updatedAt": "2026-12-07T12:09:24.446Z"
+        },
+        "orders": {
+          "legacy-star-100": {
+            "order": {
+              "orderId": "legacy-star-100",
+              "symbol": "688001",
+              "side": "buy",
+              "quantity": 100,
+              "limitPrice": 11,
+              "tradeDate": "2026-11-16"
+            },
+            "events": [
+              {
+                "eventId": "legacy-star-100-fill",
+                "orderId": "legacy-star-100",
+                "sequence": 1,
+                "type": "fill",
+                "quantity": 100,
+                "price": 10,
+                "fee": 5,
+                "date": "2026-11-16",
+                "requestHash": "33b6ea766453b0ab4bc507c05225174cf68e738ab85fd86df0adc6040157733e",
+                "feeEvidence": {
+                  "gross": 1000,
+                  "total": 5,
+                  "commission": 5,
+                  "tax": 0,
+                  "transfer": 0,
+                  "roundingAdjustment": 0,
+                  "rounding": "total-once",
+                  "commissionScope": "fill",
+                  "version": "research-default",
+                  "effectiveFrom": null
+                },
+                "entryRisk": {
+                  "allowed": true,
+                  "reasonCodes": [],
+                  "policyVersion": null
+                },
+                "accountRevision": 3,
+                "timestamp": 1794794400000,
+                "fillEvidence": {
+                  "schemaVersion": 1,
+                  "executionKind": "research-manual",
+                  "executionAt": 1794794400000,
+                  "quoteAt": 1794794400000,
+                  "receivedAt": null,
+                  "source": "imported",
+                  "provider": "isolated-c06-legacy-fixture-not-real-market",
+                  "mode": "imported",
+                  "symbol": "688001",
+                  "tradeDate": "2026-11-16",
+                  "price": 10,
+                  "quotePrice": 10,
+                  "volumeUnit": "shares",
+                  "volume": 100000,
+                  "upperLimit": 12,
+                  "lowerLimit": 8,
+                  "suspended": false,
+                  "tradable": true,
+                  "inputProvenance": null,
+                  "verifiedLive": false,
+                  "canTrade": false,
+                  "fingerprint": "c38a28aa7196a83ab7ae2fae5c8db42ea63759ad33c7a957999d03ee92ad6418"
+                }
+              }
+            ],
+            "state": {
+              "orderId": "legacy-star-100",
+              "symbol": "688001",
+              "side": "buy",
+              "quantity": 100,
+              "status": "filled",
+              "filledQuantity": 100,
+              "remainingQuantity": 0,
+              "averageFillPrice": 10,
+              "fills": [
+                {
+                  "eventId": "legacy-star-100-fill",
+                  "sequence": 1,
+                  "quantity": 100,
+                  "price": 10,
+                  "date": "2026-11-16"
+                }
+              ],
+              "events": [
+                {
+                  "eventId": "legacy-star-100-fill",
+                  "sequence": 1,
+                  "type": "fill",
+                  "statusAfter": "filled"
+                }
+              ],
+              "lastSequence": 1,
+              "averagePriceVersion": 2,
+              "terminal": true,
+              "paperOnly": true,
+              "brokerConnected": false,
+              "accountMutated": false,
+              "fingerprint": "6b5807e9d440fc45b609991b45bce90e90e3d1b1a928643ac8f1d2cbbc36fe44"
+            },
+            "entryRisk": {
+              "allowed": true,
+              "reasonCodes": [],
+              "policyVersion": null
+            }
+          }
+        },
+        "reconciliationOpening": {
+          "version": 1,
+          "kind": "empty-initialization",
+          "recordedAt": 1794794400000,
+          "sourceFingerprint": "a18d4508022541f398c1e26979982df62d4a6703c4940daf006e06fc18704747",
+          "cash": 100000,
+          "positions": {}
+        },
+        "paperOnly": true,
+        "brokerConnected": false,
+        "revision": 3,
+        "fillEvidenceVersion": 1,
+        "legacyFillEvidenceCount": 0,
+        "lastTradeDate": "2026-11-16",
+        "fingerprint": "7c41fdf8c4ddf2f61cecf8c72c03041c606c408bbaac61a408defc42b3f841f0"
+      },
+      "originalBytesSha256": "680130bcc46b9a1c29030051fb4ea42b1918925220067434dea8f65dc5e06a5d"
+    },
+    {
+      "id": "legacy-declared-subcent",
+      "order": {
+        "orderId": "legacy-declared-subcent",
+        "symbol": "600000",
+        "side": "buy",
+        "quantity": 100,
+        "limitPrice": 11,
+        "tradeDate": "2026-11-16"
+      },
+      "eventId": "legacy-declared-subcent-fill",
+      "quote": {
+        "symbol": "600000",
+        "tradeDate": "2026-11-16",
+        "timestamp": 1794794400000,
+        "source": "imported",
+        "provider": "isolated-c06-legacy-fixture-not-real-market",
+        "suspended": false,
+        "tradable": true,
+        "volumeUnit": "shares",
+        "volume": 100000,
+        "price": 10.001,
+        "lowerLimit": 9,
+        "upperLimit": 11,
+        "priceBasis": "unadjusted"
+      },
+      "snapshot": {
+        "schemaVersion": 1,
+        "initialCash": 100000,
+        "feePolicy": {
+          "version": "research-default",
+          "feeBps": 3,
+          "minFee": 5,
+          "sellTaxBps": 5
+        },
+        "account": {
+          "schemaVersion": 1,
+          "cash": 98994.9,
+          "positions": {
+            "600000": {
+              "quantity": 100,
+              "sellable": 0,
+              "lots": [
+                {
+                  "buyDate": "2026-11-16",
+                  "quantity": 100,
+                  "sellableDate": null,
+                  "price": 10.001,
+                  "fee": 5,
+                  "cost": 1005.1,
+                  "sourceEventId": "legacy-declared-subcent-fill"
+                }
+              ]
+            }
+          },
+          "events": [
+            {
+              "eventId": "legacy-declared-subcent-fill",
+              "orderId": "legacy-declared-subcent",
+              "symbol": "600000",
+              "side": "buy",
+              "quantity": 100,
+              "price": 10.001,
+              "fee": 5,
+              "gross": 1000.1,
+              "costBasis": 0,
+              "realizedPnl": 0,
+              "tradeDate": "2026-11-16",
+              "cashAfter": 98994.9,
+              "timestamp": 1794794400000,
+              "fillEvidence": {
+                "schemaVersion": 1,
+                "executionKind": "research-manual",
+                "executionAt": 1794794400000,
+                "quoteAt": 1794794400000,
+                "receivedAt": null,
+                "source": "imported",
+                "provider": "isolated-c06-legacy-fixture-not-real-market",
+                "mode": "imported",
+                "symbol": "600000",
+                "tradeDate": "2026-11-16",
+                "price": 10.001,
+                "quotePrice": 10.001,
+                "volumeUnit": "shares",
+                "volume": 100000,
+                "upperLimit": 11,
+                "lowerLimit": 9,
+                "suspended": false,
+                "tradable": true,
+                "inputProvenance": null,
+                "verifiedLive": false,
+                "canTrade": false,
+                "fingerprint": "aefa5a68a452b859d5cf89ae38da226b69205b13d76f45bb64729859df4a4dbd"
+              },
+              "feeEvidence": {
+                "gross": 1000.1,
+                "total": 5,
+                "commission": 5,
+                "tax": 0,
+                "transfer": 0,
+                "roundingAdjustment": 0,
+                "rounding": "total-once",
+                "commissionScope": "fill",
+                "version": "research-default",
+                "effectiveFrom": null
+              },
+              "entryRisk": {
+                "allowed": true,
+                "reasonCodes": [],
+                "policyVersion": null
+              },
+              "accountRevision": 3
+            }
+          ],
+          "eventHashes": {
+            "legacy-declared-subcent-fill": "50a91ed98ea2c082fa18fb021b6fba2cea3c5d191b00f30ace155aded07578e9"
+          },
+          "fingerprint": "dab07fe54b2817b6693d615458f33413efeec897a104d8e74ed7484f89dd848b",
+          "updatedAt": "2026-12-07T12:09:24.466Z"
+        },
+        "orders": {
+          "legacy-declared-subcent": {
+            "order": {
+              "orderId": "legacy-declared-subcent",
+              "symbol": "600000",
+              "side": "buy",
+              "quantity": 100,
+              "limitPrice": 11,
+              "tradeDate": "2026-11-16"
+            },
+            "events": [
+              {
+                "eventId": "legacy-declared-subcent-fill",
+                "orderId": "legacy-declared-subcent",
+                "sequence": 1,
+                "type": "fill",
+                "quantity": 100,
+                "price": 10.001,
+                "fee": 5,
+                "date": "2026-11-16",
+                "requestHash": "ddc0377669d0c72a6e1ac7663d9a59ec1c727231808e9b417c9a804e9a7e33d3",
+                "feeEvidence": {
+                  "gross": 1000.1,
+                  "total": 5,
+                  "commission": 5,
+                  "tax": 0,
+                  "transfer": 0,
+                  "roundingAdjustment": 0,
+                  "rounding": "total-once",
+                  "commissionScope": "fill",
+                  "version": "research-default",
+                  "effectiveFrom": null
+                },
+                "entryRisk": {
+                  "allowed": true,
+                  "reasonCodes": [],
+                  "policyVersion": null
+                },
+                "accountRevision": 3,
+                "timestamp": 1794794400000,
+                "fillEvidence": {
+                  "schemaVersion": 1,
+                  "executionKind": "research-manual",
+                  "executionAt": 1794794400000,
+                  "quoteAt": 1794794400000,
+                  "receivedAt": null,
+                  "source": "imported",
+                  "provider": "isolated-c06-legacy-fixture-not-real-market",
+                  "mode": "imported",
+                  "symbol": "600000",
+                  "tradeDate": "2026-11-16",
+                  "price": 10.001,
+                  "quotePrice": 10.001,
+                  "volumeUnit": "shares",
+                  "volume": 100000,
+                  "upperLimit": 11,
+                  "lowerLimit": 9,
+                  "suspended": false,
+                  "tradable": true,
+                  "inputProvenance": null,
+                  "verifiedLive": false,
+                  "canTrade": false,
+                  "fingerprint": "aefa5a68a452b859d5cf89ae38da226b69205b13d76f45bb64729859df4a4dbd"
+                }
+              }
+            ],
+            "state": {
+              "orderId": "legacy-declared-subcent",
+              "symbol": "600000",
+              "side": "buy",
+              "quantity": 100,
+              "status": "filled",
+              "filledQuantity": 100,
+              "remainingQuantity": 0,
+              "averageFillPrice": 10.001,
+              "fills": [
+                {
+                  "eventId": "legacy-declared-subcent-fill",
+                  "sequence": 1,
+                  "quantity": 100,
+                  "price": 10.001,
+                  "date": "2026-11-16"
+                }
+              ],
+              "events": [
+                {
+                  "eventId": "legacy-declared-subcent-fill",
+                  "sequence": 1,
+                  "type": "fill",
+                  "statusAfter": "filled"
+                }
+              ],
+              "lastSequence": 1,
+              "averagePriceVersion": 2,
+              "terminal": true,
+              "paperOnly": true,
+              "brokerConnected": false,
+              "accountMutated": false,
+              "fingerprint": "ef52fbf4ce5c1720d55a961ab128ba8669c70c49437786ee5e9e170710d5ebe0"
+            },
+            "entryRisk": {
+              "allowed": true,
+              "reasonCodes": [],
+              "policyVersion": null
+            }
+          }
+        },
+        "reconciliationOpening": {
+          "version": 1,
+          "kind": "empty-initialization",
+          "recordedAt": 1794794400000,
+          "sourceFingerprint": "a18d4508022541f398c1e26979982df62d4a6703c4940daf006e06fc18704747",
+          "cash": 100000,
+          "positions": {}
+        },
+        "paperOnly": true,
+        "brokerConnected": false,
+        "revision": 3,
+        "fillEvidenceVersion": 1,
+        "legacyFillEvidenceCount": 0,
+        "lastTradeDate": "2026-11-16",
+        "fingerprint": "84e390f691f7ec39201b85b2415c056d2a9547c64ca179da2de4e95fa1101c9a"
+      },
+      "originalBytesSha256": "80d0b6b991bffe21c9c4ec0eec27cefbdbc42733c9947bf6f2dc44042a3a3238"
+    }
+  ]
+}

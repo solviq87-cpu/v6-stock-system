@@ -88,7 +88,7 @@ function commandConditionContext(state,{day,now,isTradingDay,financials}){
   const verified=financials?.(codes,cutoff);
   const pool=new Map();
   for(const row of state.ztPool||[])pool.set(row.code,pool.has(row.code)?null:row);
-  const byCode={};
+  const byCode={},financialByCode={};
   for(const code of codes){
     const facts={},row=pool.get(code);
     if(row){
@@ -122,8 +122,10 @@ function commandConditionContext(state,{day,now,isTradingDay,financials}){
           facts[key]={value:m.value,source:m.source+' · 报告期 '+m.reportDate,knownAt:m.recordedAt,unit:'%'};
       }
     }
+    if(typeof financials==='function')financialByCode[code]=require('./decision-evidence').financialSelectionEvidence(verified?.byCode?.[code],{
+      code,day,now:cutoff,financialMissing:verified?.missingByCode?.[code]});
     if(Object.keys(facts).length)byCode[code]=facts;
   }
-  return {ok:true,day,until:cutoff,byCode,researchOnly:true,canTrade:false};
+  return {ok:true,day,until:cutoff,byCode,financialByCode,researchOnly:true,canTrade:false};
 }
 module.exports = {commandSelectionContext,commandConditionContext};

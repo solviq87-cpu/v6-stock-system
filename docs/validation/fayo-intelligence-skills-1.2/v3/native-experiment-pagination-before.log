@@ -1,0 +1,136 @@
+TAP version 13
+# Subtest: explicit historical report read returns the original stored data without changing records or guards
+ok 1 - explicit historical report read returns the original stored data without changing records or guards
+  ---
+  duration_ms: 300.359261
+  type: 'test'
+  ...
+# Subtest: a changed code observation blocks replay but never blocks archival read or triggers native computation
+ok 2 - a changed code observation blocks replay but never blocks archival read or triggers native computation
+  ---
+  duration_ms: 203.190661
+  type: 'test'
+  ...
+# Subtest: missing private history is explicit, read-only and never initialized as an empty successful trial
+ok 3 - missing private history is explicit, read-only and never initialized as an empty successful trial
+  ---
+  duration_ms: 0.55823
+  type: 'test'
+  ...
+# Subtest: a cutoff between registration and result cannot expose future result existence or values
+ok 4 - a cutoff between registration and result cannot expose future result existence or values
+  ---
+  duration_ms: 141.122592
+  type: 'test'
+  ...
+# Subtest: duplicate experiment identity and contradictory terminal records remain conflicted, not favorable winners
+ok 5 - duplicate experiment identity and contradictory terminal records remain conflicted, not favorable winners
+  ---
+  duration_ms: 163.583941
+  type: 'test'
+  ...
+# Subtest: orphan receipts and unsupported future record types are retained as unresolved evidence
+ok 6 - orphan receipts and unsupported future record types are retained as unresolved evidence
+  ---
+  duration_ms: 9.336461
+  type: 'test'
+  ...
+# Subtest: failed or incomplete trials stay unavailable and are never resumed by reading
+ok 7 - failed or incomplete trials stay unavailable and are never resumed by reading
+  ---
+  duration_ms: 142.236562
+  type: 'test'
+  ...
+# Subtest: pagination and security scope return summaries only; explicit report requires one selected experiment
+ok 8 - pagination and security scope return summaries only; explicit report requires one selected experiment
+  ---
+  duration_ms: 176.628575
+  type: 'test'
+  ...
+# Subtest: future cutoffs, invalid identifiers, unknown query controls and oversized pages fail before reads
+ok 9 - future cutoffs, invalid identifiers, unknown query controls and oversized pages fail before reads
+  ---
+  duration_ms: 0.649717
+  type: 'test'
+  ...
+# Subtest: public or symlink roots cannot be used for historical report reads
+ok 10 - public or symlink roots cannot be used for historical report reads
+  ---
+  duration_ms: 110.287793
+  type: 'test'
+  ...
+# Subtest: existing workspace and historical export contain bounded catalogues while full reports stay opt-in
+ok 11 - existing workspace and historical export contain bounded catalogues while full reports stay opt-in
+  ---
+  duration_ms: 125.271228
+  type: 'test'
+  ...
+# Subtest: missing historical security scope stays unknown rather than borrowing a current stock universe
+ok 12 - missing historical security scope stays unknown rather than borrowing a current stock universe
+  ---
+  duration_ms: 123.561947
+  type: 'test'
+  ...
+# Subtest: CLI read mode needs no market history, ignores new parameter proposals and cannot execute a Python script
+ok 13 - CLI read mode needs no market history, ignores new parameter proposals and cannot execute a Python script
+  ---
+  duration_ms: 321.622874
+  type: 'test'
+  ...
+# Subtest: workspace experiment pages are independent from analysis pages, keep the cutoff and never read later registrations
+not ok 14 - workspace experiment pages are independent from analysis pages, keep the cutoff and never read later registrations
+  ---
+  duration_ms: 110.9969
+  type: 'test'
+  location: '/workspace/fayo-v3-experiment-ui/V6_BO/tests/native-strategy-experiment-view.test.js:121:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + undefined
+    - true
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-v3-experiment-ui/V6_BO/tests/native-strategy-experiment-view.test.js:126:76)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: workspace rejects malformed independent experiment offsets instead of silently serving another page
+not ok 15 - workspace rejects malformed independent experiment offsets instead of silently serving another page
+  ---
+  duration_ms: 1.023389
+  type: 'test'
+  location: '/workspace/fayo-v3-experiment-ui/V6_BO/tests/native-strategy-experiment-view.test.js:132:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-v3-experiment-ui/V6_BO/tests/native-strategy-experiment-view.test.js:134:75)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 13
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2058.858535

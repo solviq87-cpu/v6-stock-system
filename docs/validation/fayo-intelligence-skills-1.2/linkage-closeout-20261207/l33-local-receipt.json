@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 1,
+  "preparedDate": "2026-12-07",
+  "originalTask": "L33",
+  "browserAlsoVerifies": [
+    "L32"
+  ],
+  "originalRequirement": "保留失败、缺失、未成交及误判样本。",
+  "status": "local-original-engineering-checks-passed; exact-head integrated CI and original ledger registration pending",
+  "formalClosure": false,
+  "formalAcceptance": false,
+  "baseline": {
+    "sha": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+    "original141Completed": 73,
+    "total": 141,
+    "changedByThisReceipt": false
+  },
+  "scope": {
+    "index": "buildReviewCaseIndex is a bounded pure-read projection over original daily review rows and original readKnowledgeIndex output.",
+    "oldT1FunctionByteIdentical": true,
+    "firstSelectionDenominator": "Existing first selection per role/security stays the denominator; later freeze versions remain in original journals and are not counted as independent samples.",
+    "history": "Existing private asOf read and reviewHistory selector reopen original outcome receipts; no second archive or new queue.",
+    "fourCategories": [
+      "original 1/3/5/10/20 window losses",
+      "original missing/conflicting/unknown window evidence",
+      "identity-and-clock-verified original manual or ended paper nonexecution",
+      "original matured model forecast error counterexamples"
+    ],
+    "modelAssociation": "Exact original symbol/provider/priceBasis links related model counterexamples; absence of an original selection-to-forecast binding is explicit. Price decline alone is never forecast error or selection-error certification.",
+    "knowledgeLifecycle": "Current, expired, withdrawn and source-unavailable original versions retain forecast/model/target/outcome/error/knowledge/version/source references; revoked or stale references are not current research authority.",
+    "pagination": "Complete inspected counts remain constant; optional code/category filters precede pagination; offset and 1..100 limit are validated. Original archives are never deleted on a budget boundary.",
+    "budgets": {
+      "rows": 2000,
+      "knowledgeRecords": 500,
+      "errorsPerRecord": 20,
+      "candidateCases": 24000,
+      "relatedSelectionsPerCounterexample": 20
+    }
+  },
+  "native": {
+    "cwd": "V6_BO",
+    "command": "node --test --test-reporter=tap tests/intelligent-linkage-review-case-index.test.js",
+    "tests": 10,
+    "pass": 10,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "durationMs": 3901.021463,
+    "output": "l33-case-index.tap",
+    "covered": [
+      "all original follow-up horizons without changing T+1 counts",
+      "missing intermediate history remains readable after later completion",
+      "actual original manual nonexecution and rejection of future/wrong identities",
+      "original terminal paper intent versus pending or filled intent",
+      "stable deduplication and order-independent conflicting evidence",
+      "row budget and bounded pagination",
+      "code/category filtering before pagination preserves full denominators",
+      "actual original forecast/problem/knowledge chain and exact references",
+      "withdrawn/expired knowledge replay across module reopening",
+      "later source correction and prior cutoff preservation"
+    ]
+  },
+  "browser": {
+    "cwd": "V6_BO",
+    "command": "NODE_PATH=/opt/codex/cua_node/lib/node_modules V6_UI_BROWSER=/tmp/chromium node scripts/fayo-review-linkage-browser.cjs ../docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207",
+    "output": "review-linkage-browser.json",
+    "passed": true,
+    "viewports": [
+      1440,
+      390
+    ],
+    "routes": [
+      "/#/assets/daily-review",
+      "/m#/assets/daily-review"
+    ],
+    "originalViewSourceSha256": "c2725bb19edac38ec98ada6e317186567ba1e7166fb2a291cfbf3feaf24d7566",
+    "actualAssetReadbacks": 6,
+    "caseCountsBeforeWithdrawal": {
+      "total": 65,
+      "loss": 1,
+      "missing": 61,
+      "nonexecution": 1,
+      "modelCounterexample": 2,
+      "pending": 0
+    },
+    "caseCountsAfterWithdrawal": {
+      "total": 68,
+      "loss": 0,
+      "missing": 65,
+      "nonexecution": 1,
+      "modelCounterexample": 2,
+      "pending": 0
+    },
+    "originalReviewHash": "26fe936eaab633cb9ef05a9f819ef661d09ea78d6a78c1bd86d4a5c2daddf9d7",
+    "withdrawnReviewHash": "ecb6bcd5da7189ae87ce3854f106790475630e736dc917f92f3a9eae3f4067f6",
+    "pagination": [
+      50,
+      15
+    ],
+    "historicalCutoff": 1796025601200,
+    "strategyGroups": {
+      "shown": 5,
+      "total": 5,
+      "omitted": 0,
+      "originalSourceBasisVisible": true,
+      "expandedCountVerified": true,
+      "truncatedGroupNoticeExercised": false
+    },
+    "sourceWithdrawalOriginalSamples": {
+      "before": {
+        "expected": 3,
+        "observed": 2,
+        "unknown": 1
+      },
+      "after": {
+        "expected": 3,
+        "observed": 0,
+        "unknown": 3
+      }
+    },
+    "fullDenominatorsPreserved": true,
+    "lateDayResponseIgnored": true,
+    "historicalReviewSelectorVerified": true,
+    "futureReplayRejected": true,
+    "viewerPrivateReads": 0,
+    "actualOriginalDenials": [
+      {
+        "role": "anonymous",
+        "status": 200,
+        "locked": true,
+        "readOnly": null,
+        "needPassword": true
+      },
+      {
+        "role": "view",
+        "status": 200,
+        "locked": true,
+        "readOnly": true,
+        "needPassword": null
+      }
+    ],
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "externalRequests": 0,
+    "browserWrites": 0,
+    "horizontalOverflow": false,
+    "sourceBasisAndShownTotalVerified": true,
+    "groupTruncationBoundary": "This native browser fixture displays 5/5 groups; a >200-group omission notice was not triggered by this fixture and is not claimed by this receipt.",
+    "fixtureBoundary": "61 original missing cases are retained: 12 original blocked controls x 5 horizons plus the original selected T+20 outside the supplied calendar range. No invented future sessions.",
+    "screenshots": [
+      "review-linkage-1440.png",
+      "review-linkage-390.png",
+      "review-linkage-withdrawn-1440.png",
+      "review-linkage-withdrawn-390.png",
+      "review-strategy-1440.png",
+      "review-strategy-390.png"
+    ]
+  },
+  "sourceFiles": [
+    {
+      "path": "V6_BO/src/core/pick-review-diagnostics.js",
+      "role": "L33-local-deliverable",
+      "sha256": "5ab589e8f819a35b4ac3f18b95bbe8a20419f358db4db02bbaf1a84221e99319"
+    },
+    {
+      "path": "V6_BO/tests/intelligent-linkage-review-case-index.test.js",
+      "role": "L33-local-deliverable",
+      "sha256": "bac0908eb9e363e1af51c514408e7f46e25b57d22e802383457ac431133b2c0e"
+    },
+    {
+      "path": "V6_BO/tests/helpers/review-case-fixture.js",
+      "role": "L33-local-deliverable",
+      "sha256": "20c1807de711ee08ce3b7d074e257fd4362da77cf3753a355b29dab1436dec41"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-review-linkage-browser.cjs",
+      "role": "L33-local-deliverable",
+      "sha256": "afb6dc11d85555b9692897fd5fea7d3c28c1051782ca6dbcffb26c9f40b7058e"
+    },
+    {
+      "path": "V6_BO/tests/helpers/pick-linkage-fixture.js",
+      "role": "integrated-original-dependency",
+      "sha256": "c4500f8a7726580a6962a9e7d7680eaaf3fc6518e6ecfe386b155b3f91a83651"
+    },
+    {
+      "path": "V6_BO/src/core/daily-pick-review.js",
+      "role": "integrated-original-dependency",
+      "sha256": "c407421096c1c9eef6f8c2d8b6f591bfe33ae8e02b520524af9bc84e79dd71d3"
+    },
+    {
+      "path": "V6_BO/src/core/pick-execution-evidence.js",
+      "role": "integrated-original-dependency",
+      "sha256": "1337c217067f97e2256b8743a5af044cac082cb18075726af02c82d623974bfa"
+    },
+    {
+      "path": "V6_BO/src/core/observation-execution-projection.js",
+      "role": "integrated-original-dependency",
+      "sha256": "05e9da376b74ee8cfb71dcbe6117d9508d07f5894e3d9416c85bcf4552339d31"
+    },
+    {
+      "path": "V6_BO/src/core/strategy-health-monitor.js",
+      "role": "integrated-original-dependency",
+      "sha256": "8f42855f08b5d41cf10d96decdaf78c3429ba75b3dc5d6adea3ca2ee771f57fc"
+    },
+    {
+      "path": "V6_BO/src/server/research-workspace-job.js",
+      "role": "integrated-original-dependency",
+      "sha256": "b6ba70dc1440e817bc3caeaa759e0d84004d7f64c7e3c8cf5fb1f7cde2c76307"
+    },
+    {
+      "path": "V6_BO/server.js",
+      "role": "integrated-original-dependency",
+      "sha256": "b1d3e32e9289656c9b20d21823f227738bd19bb5ff999d9a4cbcbccfd17431da"
+    },
+    {
+      "path": "V6_BO/public/nova/daily-pick-review.mjs",
+      "role": "integrated-original-dependency",
+      "sha256": "c2725bb19edac38ec98ada6e317186567ba1e7166fb2a291cfbf3feaf24d7566"
+    }
+  ],
+  "evidenceHashes": [
+    {
+      "file": "review-linkage-browser.json",
+      "sha256": "7c2065c53aab547c158907a58903da0d4a0084d98af8924355fb305b3bc54f85"
+    },
+    {
+      "file": "l33-case-index.tap",
+      "sha256": "a1784f4eec37ab708e4a3f69a31ffa1531f0ba7767fa1d211f96a830d4b90ff5"
+    },
+    {
+      "file": "review-linkage-1440.png",
+      "sha256": "9a0017a1ddfc47dcd26f800079fe7d20cd362a5bf990e679d264b6ae1c00ecf6"
+    },
+    {
+      "file": "review-linkage-390.png",
+      "sha256": "91651c9e3bbe890487551e45279e75cb4377b3e654933c2899ad8ed3bb861e25"
+    },
+    {
+      "file": "review-linkage-withdrawn-1440.png",
+      "sha256": "1ec2d113beb10db0cb91c8754e0f29cad81710cceb7b211bc212b4c00e8318d6"
+    },
+    {
+      "file": "review-linkage-withdrawn-390.png",
+      "sha256": "6086e55b12bfd0c901a41dfc87395c5e7dc3dc6d6a194ae9b30ce938e7943442"
+    },
+    {
+      "file": "review-strategy-1440.png",
+      "sha256": "a2354133c622081be7a89e0692cc5ac8eabfb76798925fe4abf7d568d601f34b"
+    },
+    {
+      "file": "review-strategy-390.png",
+      "sha256": "6aace99239d2a3a358e694aaa65037c46eef8f5cad30cbe1d59a7e1643ed901c"
+    }
+  ],
+  "boundaries": {
+    "syntheticInputsThroughOriginalWriters": true,
+    "realMarketAuthenticityCertified": false,
+    "specificSelectionMisjudgmentCertified": false,
+    "independentStrategyEffectCertified": false,
+    "sourceAuthenticityVerified": false,
+    "formalWeightsChanged": false,
+    "canTrade": false,
+    "canNotify": false,
+    "newExternalService": false,
+    "newSupplierRequests": false,
+    "fees": false,
+    "productionWrites": false,
+    "productionDeployed": false,
+    "physicalDevices": false,
+    "fullRepositoryCIClaimedByThisReceipt": false,
+    "mergedByThisReceipt": false,
+    "original141CountChanged": false
+  },
+  "remaining": [
+    "Integrator must verify the final exact source/CI head, normal merge and original ledger registration.",
+    "Synthetic original-chain engineering evidence does not certify live market authenticity, a specific selected forecast error, or strategy profitability; these are disclosed limits, not new task-count gates."
+  ],
+  "taskCounting": "This receipt supports original L33 and shared original L32 browser verification. Test assertions, cases, pages, helper functions and screenshots do not add original task IDs."
+}

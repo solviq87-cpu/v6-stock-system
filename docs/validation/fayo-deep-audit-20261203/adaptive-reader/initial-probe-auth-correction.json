@@ -1,0 +1,6 @@
+{
+  "encoding": "UTF-8, lossless JSON string",
+  "bytes": 1048,
+  "sha256": "49ebc6baf8390539b2a19ec2c62f656620e88565317ffbcb46b2e667c318175c",
+  "text": "{\n  \"scope\": \"41-A03 original AUD-P2-004 same-root bounded-reader audit; no production experiment\",\n  \"node\": \"v24.22.3\",\n  \"sources\": {\n    \"V6_BO/src/core/adaptive-research-monitor.js\": \"12c9d38f9d2da7e6a52a6f521c0ddbb0f3d982ce0d16090364352e34fc31b255\",\n    \"V6_BO/src/server/adaptive-monitor-view.js\": \"3679d79532fcdf6d66a834c792793775727602cc2b4207bbaaa00271a73c2116\"\n  },\n  \"requests\": [],\n  \"externalMessages\": 0,\n  \"realTrades\": 0,\n  \"repositoryWrites\": 0,\n  \"baseline\": {\n    \"status\": 422,\n    \"ok\": false,\n    \"state\": \"invalid\",\n    \"cacheControl\": \"no-store\",\n    \"elapsedMs\": 16\n  },\n  \"backendBefore\": {\n    \"status\": 200,\n    \"ok\": true,\n    \"cacheControl\": \"no-store\",\n    \"elapsedMs\": 565\n  },\n  \"anonymous\": {\n    \"status\": 200,\n    \"cacheControl\": \"no-store\",\n    \"elapsedMs\": 2\n  },\n  \"viewer\": {\n    \"status\": 200,\n    \"ok\": false,\n    \"cacheControl\": \"no-store\",\n    \"elapsedMs\": 2\n  },\n  \"completed\": false,\n  \"error\": {\n    \"name\": \"AssertionError\",\n    \"message\": \"Expected \\\"actual\\\" to be strictly unequal to: 200\"\n  }\n}\n"
+}

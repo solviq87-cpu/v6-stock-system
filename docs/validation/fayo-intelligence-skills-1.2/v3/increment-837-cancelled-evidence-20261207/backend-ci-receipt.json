@@ -1,0 +1,430 @@
+{
+  "schemaVersion": 1,
+  "repository": "solviq87-cpu/v6-stock-system",
+  "pullRequest": 837,
+  "observedAt": "2026-12-07T15:50:47.672Z",
+  "conclusion": "Original backend L4 acceptance, commit coverage and original head-push smoke succeeded for this exact existing source tree. Full PR acceptance remains blocked by a cancelled browser run; PR is open and unmerged, dev unchanged.",
+  "method": "Read-only live GitHub APIs; all 17 complete decoded backend/coverage/push-job logs preserved without trimming; native TAP parsed from those logs; immutable backend ZIP digests verified before bounded extraction; original source workflows copied from exact head. No tests rerun, no PR or branch edits, no external messages, no production operations.",
+  "identity": {
+    "base": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "head": "59017ad0178091daa6650961b8d513c9ba239bbf",
+    "branch": "fix/fayo-audit-consumer-closeout-20261207",
+    "testedMerge": "878f1d534e1556ba6dc6814db187907de2795622",
+    "sourceTree": "64f1b72a6491a0198963fb398fb34e3aad426030",
+    "testedMergeParents": [
+      "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "59017ad0178091daa6650961b8d513c9ba239bbf"
+    ],
+    "sourceTestedMergeTreeEqual": true,
+    "actualMerge": null,
+    "merged": false,
+    "mergedAt": null,
+    "prState": "open",
+    "draft": false,
+    "devObserved": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "headAndDevUnchangedBetweenObservations": true
+  },
+  "runs": [
+    {
+      "id": 47853032038,
+      "run_number": 5579,
+      "name": "V6 CI",
+      "event": "pull_request",
+      "run_attempt": 1,
+      "head_sha": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-07T15:21:21Z",
+      "updated_at": "2026-12-07T15:30:44Z",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47853032038"
+    },
+    {
+      "id": 47853031873,
+      "run_number": 1825,
+      "name": "V6 PR Commit Coverage",
+      "event": "pull_request",
+      "run_attempt": 1,
+      "head_sha": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-07T15:21:21Z",
+      "updated_at": "2026-12-07T15:21:37Z",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47853031873"
+    },
+    {
+      "id": 47852921172,
+      "run_number": 3275,
+      "name": "V6 Per-Commit Smoke",
+      "event": "push",
+      "run_attempt": 1,
+      "head_sha": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-07T15:20:49Z",
+      "updated_at": "2026-12-07T15:21:31Z",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47852921172"
+    }
+  ],
+  "completionChecks": {
+    "backend": {
+      "level": "L4",
+      "validationPhase": "acceptance",
+      "sourceSha": "878f1d534e1556ba6dc6814db187907de2795622",
+      "sourceTree": "64f1b72a6491a0198963fb398fb34e3aad426030",
+      "baseSha": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "reused": false,
+      "excluded": [],
+      "result": "success",
+      "suiteReady": true,
+      "mergeAllowed": false,
+      "unexecutedReason": null,
+      "stepOutcomes": {
+        "evidence_key": "success",
+        "reuse": "success",
+        "noopenai": "success",
+        "archivecheck": "success",
+        "sourcecheck": "success",
+        "eightpointcheck": "success",
+        "yellowfourcheck": "success",
+        "feedcheck": "success",
+        "releasecheck": "success",
+        "smokecheck": "success",
+        "offlineboot": "success"
+      }
+    },
+    "mergeAllowedInterpretation": "The completion report is suite-scoped; its false mergeAllowed value is retained verbatim. It does not by itself supersede the original complete gate requirements. Here the browser run is actually cancelled and there is no normal merge."
+  },
+  "backend": {
+    "runId": 47853032038,
+    "mainJobCount": 12,
+    "mainJobSuccessCount": 12,
+    "verifyJobId": 146747064368,
+    "verifyStepCount": 37,
+    "actualFullNpmTestStep": 20,
+    "fullNpmTest": {
+      "tests": 14825,
+      "suites": 0,
+      "pass": 14825,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 435313.286245,
+      "rawLogLineStart": 90114,
+      "rawLogLineEnd": 90121
+    },
+    "subsequentActualSuites": {
+      "independentAShareLab": {
+        "tests": 21,
+        "suites": 0,
+        "pass": 21,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 157.058784,
+        "rawLogLineStart": 90265,
+        "rawLogLineEnd": 90272
+      },
+      "eightPoint": {
+        "tests": 41,
+        "suites": 0,
+        "pass": 41,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 965.001636,
+        "rawLogLineStart": 90532,
+        "rawLogLineEnd": 90539
+      },
+      "yellowFour": {
+        "tests": 27,
+        "suites": 0,
+        "pass": 27,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 164.044366,
+        "rawLogLineStart": 90719,
+        "rawLogLineEnd": 90726
+      },
+      "offlineNormalBoot": {
+        "tests": 19,
+        "suites": 0,
+        "pass": 19,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 181.525896,
+        "rawLogLineStart": 91162,
+        "rawLogLineEnd": 91169
+      }
+    },
+    "webJobId": 146746469974,
+    "webBuildAndTreeAuditTap": [
+      {
+        "tests": 43,
+        "suites": 0,
+        "pass": 43,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 4444.380222,
+        "rawLogLineStart": 489,
+        "rawLogLineEnd": 496
+      },
+      {
+        "tests": 19,
+        "suites": 0,
+        "pass": 19,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 5485.744105,
+        "rawLogLineStart": 614,
+        "rawLogLineEnd": 621
+      },
+      {
+        "tests": 10,
+        "suites": 0,
+        "pass": 10,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 405.212422,
+        "rawLogLineStart": 693,
+        "rawLogLineEnd": 700
+      }
+    ],
+    "actualSourceBuildStep": 19,
+    "actualFullServerSmokeStep": 26,
+    "actualOfflineNormalBootStep": 27,
+    "fullServerActualPassLines": [
+      {
+        "line": 91027,
+        "text": "PASS: 完整服务、绯曜原生入口/版本/业务路由映射、恢复资产、404与真实鉴权拒绝/登录"
+      },
+      {
+        "line": 91028,
+        "text": "PASS: 临时副本与合成权限配置已清理，源目录数据清单保持一致"
+      },
+      {
+        "line": 91042,
+        "text": "PASS: 正常初始化、禁止出站连接、PC/手机共用服务、缺失证据保持未知"
+      },
+      {
+        "line": 91043,
+        "text": "PASS: 完整服务、绯曜原生入口/版本/业务路由映射、恢复资产、404与真实鉴权拒绝/登录"
+      },
+      {
+        "line": 91044,
+        "text": "PASS: 临时副本与合成权限配置已清理，源目录数据清单保持一致"
+      }
+    ],
+    "sourceArchiveActualBuildAndVerify": [
+      {
+        "rawLogLine": 509,
+        "gitTrackedFiles": 8542,
+        "output": "/home/runner/work/_temp/v6-complete-source-ci-878f1d534e1556ba6dc6814db187907de2795622.zip",
+        "payloadBytes": 195113796,
+        "productionDeployed": false,
+        "result": "verified",
+        "sourceSha": "878f1d534e1556ba6dc6814db187907de2795622",
+        "zipBytes": 117191942,
+        "zipSha256": "e9b31ddc8b6e4d3c5b25b68085f0926252a66437ee5d2e49ea9b025a9b90f0bf"
+      },
+      {
+        "rawLogLine": 510,
+        "gitTrackedFiles": 8542,
+        "output": "/home/runner/work/_temp/v6-complete-source-ci-878f1d534e1556ba6dc6814db187907de2795622.zip",
+        "payloadBytes": 195113796,
+        "productionDeployed": false,
+        "result": "verified",
+        "sourceSha": "878f1d534e1556ba6dc6814db187907de2795622",
+        "zipBytes": 117191942,
+        "zipSha256": "e9b31ddc8b6e4d3c5b25b68085f0926252a66437ee5d2e49ea9b025a9b90f0bf"
+      }
+    ],
+    "sourceArchiveDeliveryBoundary": "The original CI step deleted its temporary verified ZIP. This receipt certifies its actual build/verify, not download, user delivery or production deployment of that ZIP.",
+    "conditionalSkippedWorkflowSteps": [
+      {
+        "number": 10,
+        "name": "Draft batch preflight without repeating complete acceptance"
+      },
+      {
+        "number": 11,
+        "name": "Run precise impacted module and business tests"
+      }
+    ],
+    "conditionalSkipReason": "Original workflow conditions skip draft-only preflight and the non-L4 precise subset during L4 acceptance; the actual full npm test TAP has zero skips.",
+    "fullJobLog": {
+      "path": "verify.log",
+      "bytes": 6330318,
+      "sha256": "50a8c848709bee5d93bba870fdde4115c6efacc15f0f9fc58a6dc703def29e7c"
+    }
+  },
+  "coverageAndSmoke": {
+    "coverageRun": 47853031873,
+    "coverageJob": 146746469162,
+    "originalPushRun": 47852921172,
+    "headSmokeJob": 146746242969,
+    "headSmokeTap": [
+      {
+        "tests": 41,
+        "suites": 0,
+        "pass": 41,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 344.304839,
+        "rawLogLineStart": 429,
+        "rawLogLineEnd": 436
+      }
+    ],
+    "baseSmokeJob": 146746242848,
+    "baseSmokeTap": [
+      {
+        "tests": 41,
+        "suites": 0,
+        "pass": 41,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 315.585,
+        "rawLogLineStart": 413,
+        "rawLogLineEnd": 420
+      }
+    ],
+    "pushJobsSucceeded": 4,
+    "headPushNotSubstitutedWithLaterMutableDevStatus": true
+  },
+  "remainingGate": {
+    "browserRun": 47853031742,
+    "head": "59017ad0178091daa6650961b8d513c9ba239bbf",
+    "status": "completed",
+    "conclusion": "cancelled",
+    "updatedAt": "2026-12-07T15:46:38Z",
+    "allOriginalGatesSucceeded": false,
+    "normalMergeVerified": false,
+    "maySignWholePRGreen": false,
+    "cancellationCause": "Not established by this backend observation; successful browser interior steps do not replace a successful terminal run.",
+    "browserDetailMaintainedSeparately": "browser-ci-receipt.json"
+  },
+  "evidence": {
+    "fullOriginalJobLogs": 17,
+    "jobManifest": {
+      "path": "backend-job-log-manifest.json",
+      "bytes": 17481,
+      "sha256": "92c95e57804df0ba765b2ab90cc6d95b00eb86ec84f0696feec373d64b6ab80c"
+    },
+    "fileManifest": {
+      "path": "backend-evidence-file-manifest.json",
+      "bytes": 5698,
+      "sha256": "4ae1b70e72acdca7674816d4ceb755059e6a871842a4278bf522a68fb75ae819"
+    },
+    "remoteMetadata": {
+      "path": "backend-remote-metadata.json",
+      "bytes": 217079,
+      "sha256": "afe1679d488127574ad7acd4d220fe6bd2c87d30a3fa2183a13e43301e4ba30a"
+    },
+    "completionReports": [
+      {
+        "path": "backend-completion/report-backend.json",
+        "bytes": 17300,
+        "sha256": "3b6bf7bcc22ae8662548e63a9413b35b494154ffc17986f20e57e8b80f645cb0"
+      },
+      {
+        "path": "backend-scoped/report-backend.json",
+        "bytes": 17300,
+        "sha256": "3b6bf7bcc22ae8662548e63a9413b35b494154ffc17986f20e57e8b80f645cb0"
+      }
+    ],
+    "downloadedArtifacts": [
+      {
+        "label": "backend-completion",
+        "id": 16074772782,
+        "bytes": 1790,
+        "sha256": "e98ab1a7d9a1b8f73292494813574c6bd52e7a39b592c02c1c346b7f6a99cf87",
+        "remoteDigestVerified": true,
+        "members": 1,
+        "files": [
+          {
+            "path": "report-backend.json",
+            "bytes": 17300,
+            "sha256": "3b6bf7bcc22ae8662548e63a9413b35b494154ffc17986f20e57e8b80f645cb0"
+          }
+        ]
+      },
+      {
+        "label": "backend-scoped",
+        "id": 16073938690,
+        "bytes": 5341,
+        "sha256": "84a526178859ed6103084a4ebc655d187b8b0a83e212f7677f65373619fcaa46",
+        "remoteDigestVerified": true,
+        "members": 6,
+        "files": [
+          {
+            "path": "cache-backend/receipt.json",
+            "bytes": 1470,
+            "sha256": "ec6a0619f45fbd79538ab5f8d804221e530b48af041b252928a81c31a06b9a4e"
+          },
+          {
+            "path": "plan.json",
+            "bytes": 16397,
+            "sha256": "1390aa02244f93e0116aac462f0d091cae780b8cfcadc58704217d8f16b3a89f"
+          },
+          {
+            "path": "identity-backend.json",
+            "bytes": 1170,
+            "sha256": "0f027a975b6e1b95f3730d916f944299838f2b64ad47a296085540a8b0e101d8"
+          },
+          {
+            "path": "report-backend.json",
+            "bytes": 17300,
+            "sha256": "3b6bf7bcc22ae8662548e63a9413b35b494154ffc17986f20e57e8b80f645cb0"
+          },
+          {
+            "path": "reuse-backend.json",
+            "bytes": 99,
+            "sha256": "df540b84fd7fec53ea9995850b2dad641970963b27cc492269334bf7101a314d"
+          },
+          {
+            "path": "started.json",
+            "bytes": 26,
+            "sha256": "28e414c1f656c41660202134c5bfa03dc135093afe1e1fe2069fdc0f781bae2d"
+          }
+        ]
+      }
+    ],
+    "exactHeadWorkflowSources": [
+      {
+        "path": "backend-source-v6-ci.yml",
+        "bytes": 25364,
+        "sha256": "4c9cea7df6260a29b9c4e927c27cdf45987679ea9e6f36d3987201ff2e39fc27"
+      },
+      {
+        "path": "backend-source-v6-per-commit-smoke.yml",
+        "bytes": 7627,
+        "sha256": "8f521821e2b2bbfa20ceebfc99054225a83a0ae37e5db8477633ee8ba2439ddd"
+      },
+      {
+        "path": "backend-source-v6-pr-commit-coverage.yml",
+        "bytes": 1654,
+        "sha256": "0a26497f351b185032d7e72915abed977227131333b2ca18a297026dfc09a1a0"
+      }
+    ]
+  },
+  "scopeLimits": [
+    "This evidence belongs to head 59017ad0 / tested tree 64f1b72a only; later combined edits require their own applicable original gates.",
+    "Offline CI evidence does not certify production deployment, real-device operation, live-market results, real notification delivery or independent host recovery.",
+    "Original task statuses and counts are not modified by this monitoring pass."
+  ]
+}

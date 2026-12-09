@@ -1,0 +1,968 @@
+{
+  "schemaVersion": 1,
+  "sourceHead": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+  "timing": "Captured before this acceptance-only phase; original paths and fixture limitations retained.",
+  "counterexamples": [
+    {
+      "ids": [
+        "L18"
+      ],
+      "kind": "executed-isolated-original-path",
+      "observedOnSource": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+      "inputArtifactSha256": "fabb13767155e8227f2713f9377513d3398b68584f36ca3143d33e3274de0bee",
+      "result": {
+        "baseline": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+        "scope": "synthetic original raw archive -> verified reader -> complete candidate -> original decision center",
+        "day": "2026-11-25",
+        "now": 1795572000000,
+        "cardCount": 1,
+        "originalFinancialHealth": {
+          "status": "partial",
+          "coverage": {
+            "observed": 7,
+            "total": 16
+          },
+          "risks": [
+            {
+              "id": "debtAssetsPct",
+              "reason": "高负债需结合行业核验",
+              "evidence": {
+                "source": "eastmoney-financials",
+                "reportDate": "2026-09-30",
+                "publicationDate": "2026-10-30",
+                "updatedDate": "2026-10-30",
+                "availableAt": 1795140000000,
+                "recordedAt": 1795140000000,
+                "revisionId": "9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e::2026-09-30:debtAssetsPct",
+                "evidenceId": "9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e::2026-09-30:debtAssetsPct"
+              }
+            },
+            {
+              "id": "operatingCashToProfit",
+              "reason": "利润现金支持偏弱",
+              "evidence": {
+                "source": "eastmoney-financials",
+                "reportDate": "2026-09-30",
+                "publicationDate": "2026-10-30",
+                "updatedDate": "2026-10-30",
+                "availableAt": 1795140000000,
+                "recordedAt": 1795140000000,
+                "revisionId": "9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e::2026-09-30:operatingCashToProfit",
+                "evidenceId": "9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e::2026-09-30:operatingCashToProfit"
+              }
+            },
+            {
+              "id": "operatingCashPerShare",
+              "reason": "每股经营现金流为负",
+              "evidence": {
+                "source": "eastmoney-financials",
+                "reportDate": "2026-09-30",
+                "publicationDate": "2026-10-30",
+                "updatedDate": "2026-10-30",
+                "availableAt": 1795140000000,
+                "recordedAt": 1795140000000,
+                "revisionId": "9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e::2026-09-30:operatingCashPerShare",
+                "evidenceId": "9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e::2026-09-30:operatingCashPerShare"
+              }
+            },
+            {
+              "id": "audit",
+              "reason": "保留意见",
+              "evidence": {
+                "source": "exchange-report",
+                "recordedAt": 1795140000000,
+                "availableAt": 1795140000000,
+                "publishedAt": 1793325600000,
+                "updatedAt": 1793325600000,
+                "reportDate": "2026-09-30",
+                "revisionId": "audit-v1",
+                "evidenceHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "url": null
+              }
+            }
+          ],
+          "missing": [
+            "应收账款同比",
+            "存货同比",
+            "毛利率",
+            "商誉占净资产",
+            "基本每股收益",
+            "应收账款周转天数",
+            "存货周转天数",
+            "流动比率",
+            "速动比率",
+            "股东减持及重要股权变化",
+            "商誉及减值风险",
+            "财务异常和重大风险披露",
+            "滚动市盈率",
+            "市净率",
+            "近12个月现金股息率",
+            "滚动市盈率行业对照",
+            "市净率行业对照",
+            "近12个月现金股息率行业对照"
+          ]
+        },
+        "card": {
+          "decisionId": "43d9f3967896026b01512960784a76dfb0dcdb4864439d8666aa3144708f9622",
+          "plan": {
+            "buyLow": 9.8,
+            "buyHigh": 10,
+            "stop": 9.5,
+            "target": 11,
+            "positionPct": 19.6,
+            "riskReward": {
+              "status": "meets-gross-discipline",
+              "minimumGrossRewardRisk": 2,
+              "ratio": 2,
+              "riskPct": 5,
+              "rewardPct": 10,
+              "maxEntryAtMinimumRatio": 10,
+              "ma5DistancePct": 2.04,
+              "canTrade": false,
+              "costBasis": "gross-before-fees-slippage-and-T+1-gap-risk",
+              "reason": "按原始第一目标与止损计算的毛收益风险比满足1:2；费用、滑点、跳空与T+1风险尚未扣除"
+            },
+            "complete": true,
+            "missing": [],
+            "priceBasis": "现有 MA5 至本行原始报价；止损与目标取现有 levels.stop / levels.t1",
+            "positionBasis": "取原模拟盘单票预算与可用资金比例较小值；费用、整手和最终仓位由原买入门禁核验",
+            "authority": "fayo-decision-center",
+            "decisionId": "43d9f3967896026b01512960784a76dfb0dcdb4864439d8666aa3144708f9622",
+            "asOf": 1795572000000,
+            "derivedBy": "fayo-center-v1",
+            "source": "现有策略、原始行情与原模拟账户",
+            "sourceAt": 1795571999000,
+            "lineage": {
+              "buyLow": {
+                "derivedBy": "现有 MA5",
+                "source": "tencent",
+                "sourceAt": 1795571940000,
+                "throughDay": "2026-11-25"
+              },
+              "buyHigh": {
+                "derivedBy": "同一完整原始报价行 price",
+                "source": "tencent",
+                "sourceAt": 1795571999000,
+                "receivedAt": 1795571999500
+              },
+              "stop": {
+                "derivedBy": "现有 computeLevels.stop",
+                "source": "tencent",
+                "sourceAt": 1795571940000,
+                "throughDay": "2026-11-25"
+              },
+              "target": {
+                "derivedBy": "现有 computeLevels.t1",
+                "source": "tencent",
+                "sourceAt": 1795571940000,
+                "throughDay": "2026-11-25"
+              },
+              "positionPct": {
+                "derivedBy": "原账户分仓预算与可用资金比例的较小值，并核对天气上限",
+                "source": "原账户",
+                "sourceAt": 1795572000000,
+                "kind": "server-account-snapshot",
+                "inputs": {
+                  "cash": 100000,
+                  "equity": 100000,
+                  "allocationPct": 19.6,
+                  "maxPositions": null
+                }
+              },
+              "strategy": {
+                "day": "2026-11-25",
+                "quoteAt": 1795571999000,
+                "calculatedAt": null,
+                "score": 85,
+                "source": "V6 原策略候选",
+                "timestampKind": "strategy-quote-anchor",
+                "strategyAt": 1795571999000
+              },
+              "quote": {
+                "code": "600000",
+                "price": 10,
+                "quoteAt": 1795571999000,
+                "receivedAt": 1795571999500,
+                "source": "tencent",
+                "mode": "public-live-unverified",
+                "kind": "strategy-original-row"
+              },
+              "quality": {
+                "status": "unknown",
+                "blocked": false,
+                "canAdmit": false,
+                "reason": "missing-or-mismatched-original-diagnostic",
+                "checkedAt": null,
+                "sourceEvidence": [],
+                "canTrade": false,
+                "changesOriginalGates": false,
+                "qScore": null,
+                "quality": {
+                  "status": "partial-evidence",
+                  "formula": "Q = 0.35×实时性 + 0.25×完整性 + 0.20×一致性 + 0.10×连续性 + 0.10×异常检查",
+                  "score": null,
+                  "knownWeight": 0.6,
+                  "possibleRange": [
+                    37.66666667,
+                    77.66666667
+                  ],
+                  "components": [
+                    {
+                      "id": "realtime",
+                      "label": "实时性",
+                      "weight": 0.35,
+                      "value": 0.93333333,
+                      "status": "observed",
+                      "evidence": {
+                        "source": "tencent",
+                        "sourceAt": 1795571999000,
+                        "knownAt": 1795571999500,
+                        "code": "600000",
+                        "day": "2026-11-25",
+                        "ageMs": 1000,
+                        "maxAgeMs": 15000,
+                        "method": "max(0, 1 − 原始报价年龄 / 15000ms)"
+                      }
+                    },
+                    {
+                      "id": "completeness",
+                      "label": "完整性",
+                      "weight": 0.25,
+                      "value": 0.2,
+                      "status": "observed",
+                      "evidence": {
+                        "source": "tencent",
+                        "sourceAt": 1795571999000,
+                        "knownAt": 1795571999500,
+                        "code": "600000",
+                        "day": "2026-11-25",
+                        "fields": [
+                          {
+                            "field": "price",
+                            "present": true
+                          },
+                          {
+                            "field": "preClose",
+                            "present": false
+                          },
+                          {
+                            "field": "open",
+                            "present": false
+                          },
+                          {
+                            "field": "high",
+                            "present": false
+                          },
+                          {
+                            "field": "low",
+                            "present": false
+                          },
+                          {
+                            "field": "volume",
+                            "present": false
+                          },
+                          {
+                            "field": "amount",
+                            "present": true
+                          },
+                          {
+                            "field": "pct",
+                            "present": false
+                          },
+                          {
+                            "field": "turnover",
+                            "present": false
+                          },
+                          {
+                            "field": "mktcap",
+                            "present": false
+                          }
+                        ],
+                        "method": "原始报价十项明确数值的覆盖比例；缺值是缺项，不代填原始数值"
+                      }
+                    },
+                    {
+                      "id": "consistency",
+                      "label": "一致性",
+                      "weight": 0.2,
+                      "value": null,
+                      "status": "unknown",
+                      "evidence": {
+                        "source": "原多源交叉核验",
+                        "checkedAt": null,
+                        "missing": "需要至少两个独立且同日有效来源"
+                      }
+                    },
+                    {
+                      "id": "continuity",
+                      "label": "连续性",
+                      "weight": 0.1,
+                      "value": null,
+                      "status": "unknown",
+                      "evidence": {
+                        "source": null,
+                        "missing": "需要前复权原始日K、实际取得时间及最近20个已收盘交易日历"
+                      }
+                    },
+                    {
+                      "id": "anomaly",
+                      "label": "异常检查",
+                      "weight": 0.1,
+                      "value": null,
+                      "status": "unknown",
+                      "evidence": {
+                        "source": "tencent",
+                        "sourceAt": 1795571999000,
+                        "knownAt": 1795571999500,
+                        "code": "600000",
+                        "day": "2026-11-25",
+                        "missing": "需要完整开高低现价、前收、量额及其原始时点"
+                      }
+                    }
+                  ],
+                  "note": "分量为可核验检查通过比例；未知不补 0，不重新归一权重。区间仅表示未知分量的数学范围。",
+                  "canTrade": false
+                },
+                "sourceDeviations": [],
+                "qReason": "缺少一致性、连续性、异常检查证据；不补零、不重分配权重",
+                "formulaVersion": "fayo-decision-quality-v1"
+              },
+              "ruleVersion": "fayo-center-v1"
+            }
+          },
+          "fundamental": {
+            "code": "600000",
+            "day": "2026-11-25",
+            "score": 100,
+            "value": 100,
+            "source": "eastmoney-financials",
+            "knownAt": 1795140000000,
+            "sourceAt": 1795140000000,
+            "reportDate": "2026-09-30",
+            "reason": "2026-09-30 财报：累计 ROE 12%，上年同期 10%；单季利润同比 20%，营收同比 10%；四项规则满足 4/4。",
+            "formula": "100 × 满足的四项财务规则 / 4；四项输入全部可核验才评分，不是估值或盈利概率",
+            "ruleVersion": "decision-evidence-v1",
+            "inputs": [
+              {
+                "field": "roePct",
+                "code": "600000",
+                "value": 12,
+                "unit": "percent",
+                "source": "eastmoney-financials",
+                "evidenceId": "9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e::2026-09-30:roePct",
+                "observedAt": 1790783999000,
+                "availableAt": 1795140000000,
+                "recordedAt": 1795140000000,
+                "reportDate": "2026-09-30",
+                "publicationDate": "2026-10-30",
+                "updatedDate": "2026-10-30",
+                "periodKind": "period",
+                "verifiedExternal": false
+              },
+              {
+                "field": "roePriorYearPct",
+                "code": "600000",
+                "value": 10,
+                "unit": "percent",
+                "source": "eastmoney-financials",
+                "evidenceId": "9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e::2025-09-30:roePriorYearPct",
+                "observedAt": 1759247999000,
+                "availableAt": 1795140000000,
+                "recordedAt": 1795140000000,
+                "reportDate": "2025-09-30",
+                "publicationDate": "2025-10-30",
+                "updatedDate": "2025-10-30",
+                "periodKind": "period",
+                "verifiedExternal": false
+              },
+              {
+                "field": "earningsGrowthPct",
+                "code": "600000",
+                "value": 20,
+                "unit": "percent",
+                "source": "eastmoney-financials",
+                "evidenceId": "efd279d1f7cbbbfc60c017753e40d762f49b069f894e0c82ad2474a53c3b29c8:9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e:2026-09-30:earningsGrowthPct",
+                "observedAt": 1790783999000,
+                "availableAt": 1795140000000,
+                "recordedAt": 1795140000000,
+                "reportDate": "2026-09-30",
+                "publicationDate": "2026-10-30",
+                "updatedDate": "2026-10-30",
+                "periodKind": "quarter",
+                "verifiedExternal": false
+              },
+              {
+                "field": "revenueGrowthPct",
+                "code": "600000",
+                "value": 10,
+                "unit": "percent",
+                "source": "eastmoney-financials",
+                "evidenceId": "efd279d1f7cbbbfc60c017753e40d762f49b069f894e0c82ad2474a53c3b29c8:9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e:2026-09-30:revenueGrowthPct",
+                "observedAt": 1790783999000,
+                "availableAt": 1795140000000,
+                "recordedAt": 1795140000000,
+                "reportDate": "2026-09-30",
+                "publicationDate": "2026-10-30",
+                "updatedDate": "2026-10-30",
+                "periodKind": "quarter",
+                "verifiedExternal": false
+              }
+            ],
+            "rules": [
+              {
+                "id": "positive-roe",
+                "label": "累计 ROE 为正",
+                "value": 12,
+                "operator": ">",
+                "threshold": 0,
+                "pass": true
+              },
+              {
+                "id": "roe-not-lower",
+                "label": "ROE 不低于上年同期",
+                "value": 12,
+                "operator": ">=",
+                "threshold": 10,
+                "pass": true
+              },
+              {
+                "id": "profit-growth",
+                "label": "单季净利润同比非负",
+                "value": 20,
+                "operator": ">=",
+                "threshold": 0,
+                "pass": true
+              },
+              {
+                "id": "revenue-growth",
+                "label": "单季营收同比非负",
+                "value": 10,
+                "operator": ">=",
+                "threshold": 0,
+                "pass": true
+              }
+            ],
+            "sourceTimes": [
+              {
+                "source": "eastmoney-financials",
+                "sourceAt": 1795140000000,
+                "knownAt": 1795140000000,
+                "reportDate": "2026-09-30",
+                "publicationDate": "2026-10-30",
+                "updatedDate": "2026-10-30",
+                "evidenceId": "9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e::2026-09-30:roePct"
+              },
+              {
+                "source": "eastmoney-financials",
+                "sourceAt": 1795140000000,
+                "knownAt": 1795140000000,
+                "reportDate": "2025-09-30",
+                "publicationDate": "2025-10-30",
+                "updatedDate": "2025-10-30",
+                "evidenceId": "9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e::2025-09-30:roePriorYearPct"
+              },
+              {
+                "source": "eastmoney-financials",
+                "sourceAt": 1795140000000,
+                "knownAt": 1795140000000,
+                "reportDate": "2026-09-30",
+                "publicationDate": "2026-10-30",
+                "updatedDate": "2026-10-30",
+                "evidenceId": "efd279d1f7cbbbfc60c017753e40d762f49b069f894e0c82ad2474a53c3b29c8:9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e:2026-09-30:earningsGrowthPct"
+              },
+              {
+                "source": "eastmoney-financials",
+                "sourceAt": 1795140000000,
+                "knownAt": 1795140000000,
+                "reportDate": "2026-09-30",
+                "publicationDate": "2026-10-30",
+                "updatedDate": "2026-10-30",
+                "evidenceId": "efd279d1f7cbbbfc60c017753e40d762f49b069f894e0c82ad2474a53c3b29c8:9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e:2026-09-30:revenueGrowthPct"
+              }
+            ],
+            "missing": [],
+            "seasonalCash": {
+              "status": "observed-unverified",
+              "current": {
+                "code": "600000",
+                "value": -2,
+                "unit": "CNY/share",
+                "source": "eastmoney-financials",
+                "evidenceId": "9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e::2026-09-30:operatingCashPerShare",
+                "observedAt": 1790783999000,
+                "availableAt": 1795140000000,
+                "recordedAt": 1795140000000,
+                "reportDate": "2026-09-30",
+                "publicationDate": "2026-10-30",
+                "updatedDate": "2026-10-30",
+                "periodKind": "period",
+                "verifiedExternal": false
+              },
+              "prior": {
+                "code": "600000",
+                "value": -2,
+                "unit": "CNY/share",
+                "source": "eastmoney-financials",
+                "evidenceId": "9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e::2025-09-30:operatingCashPerSharePriorYear",
+                "observedAt": 1759247999000,
+                "availableAt": 1795140000000,
+                "recordedAt": 1795140000000,
+                "reportDate": "2025-09-30",
+                "publicationDate": "2025-10-30",
+                "updatedDate": "2025-10-30",
+                "periodKind": "period",
+                "verifiedExternal": false
+              },
+              "differenceCnyPerShare": 0,
+              "knownAt": 1795140000000,
+              "unit": "CNY/share",
+              "industryComparison": null,
+              "orderEvidence": null,
+              "initialDisclosureVerified": false,
+              "basis": "same-report-period; latest received revision, not initial disclosure",
+              "researchOnly": true,
+              "canTrade": false,
+              "canTrain": false,
+              "canNotify": false
+            },
+            "operatingResearch": {
+              "status": "company-observations-only",
+              "rows": [
+                {
+                  "field": "grossMarginPct",
+                  "unit": "percent",
+                  "status": "unknown",
+                  "current": null,
+                  "prior": null,
+                  "delta": null
+                },
+                {
+                  "field": "netMarginPct",
+                  "unit": "percent",
+                  "status": "observed-unverified",
+                  "current": {
+                    "code": "600000",
+                    "value": 10,
+                    "unit": "percent",
+                    "source": "eastmoney-financials",
+                    "evidenceId": "9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e::2026-09-30:netMarginPct",
+                    "observedAt": 1790783999000,
+                    "availableAt": 1795140000000,
+                    "recordedAt": 1795140000000,
+                    "reportDate": "2026-09-30",
+                    "publicationDate": "2026-10-30",
+                    "updatedDate": "2026-10-30",
+                    "periodKind": "period",
+                    "verifiedExternal": false
+                  },
+                  "prior": {
+                    "code": "600000",
+                    "value": 10,
+                    "unit": "percent",
+                    "source": "eastmoney-financials",
+                    "evidenceId": "9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e::2025-09-30:netMarginPctPriorYear",
+                    "observedAt": 1759247999000,
+                    "availableAt": 1795140000000,
+                    "recordedAt": 1795140000000,
+                    "reportDate": "2025-09-30",
+                    "publicationDate": "2025-10-30",
+                    "updatedDate": "2025-10-30",
+                    "periodKind": "period",
+                    "verifiedExternal": false
+                  },
+                  "delta": 0,
+                  "direction": "not-lower-than-prior-report-period"
+                },
+                {
+                  "field": "receivableDays",
+                  "unit": "days",
+                  "status": "unknown",
+                  "current": null,
+                  "prior": null,
+                  "delta": null
+                },
+                {
+                  "field": "inventoryDays",
+                  "unit": "days",
+                  "status": "unknown",
+                  "current": null,
+                  "prior": null,
+                  "delta": null
+                }
+              ],
+              "industryDemand": {
+                "status": "unknown",
+                "value": null,
+                "reason": "无带时点、单位和历史修订的同行业供需原始材料"
+              },
+              "earningsGuidance": {
+                "status": "unknown",
+                "companyGuidanceRevision": null,
+                "consensusExpectation": null,
+                "reason": "无可核对的原公司指引修订及独立一致预期；与F07原公告链联动待验"
+              },
+              "valuationDivergence": {
+                "status": "unknown",
+                "peerValuation": null,
+                "priceDivergence": null,
+                "persistentDeterioration": null,
+                "samePeriodMarginsBothLower": null,
+                "reason": "同报告期毛利率和净利率下降仅是公司经营反证；没有同行估值、原价格基准和连续修订，不能判定背离或低估"
+              },
+              "initialDisclosureVerified": false,
+              "researchOnly": true,
+              "canTrade": false,
+              "canNotify": false,
+              "canTrain": false
+            },
+            "researchOnly": true,
+            "canTrade": false,
+            "canNotify": false,
+            "calibrationCertified": false
+          },
+          "council": {
+            "mode": "规则型四视角会商",
+            "llmInvoked": false,
+            "views": [
+              {
+                "id": "fundamental",
+                "label": "基本面",
+                "score": 100,
+                "vote": "支持",
+                "confidence": 100,
+                "confidenceLevel": "高",
+                "confidenceKind": "证据覆盖度，非胜率",
+                "evidence": [
+                  {
+                    "label": "已封存财报规则",
+                    "known": true,
+                    "source": "eastmoney-financials",
+                    "sourceAt": 1795140000000,
+                    "sourceTimes": [
+                      {
+                        "source": "eastmoney-financials",
+                        "sourceAt": 1795140000000,
+                        "knownAt": 1795140000000,
+                        "reportDate": "2026-09-30",
+                        "publicationDate": "2026-10-30",
+                        "updatedDate": "2026-10-30",
+                        "evidenceId": "9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e::2026-09-30:roePct"
+                      },
+                      {
+                        "source": "eastmoney-financials",
+                        "sourceAt": 1795140000000,
+                        "knownAt": 1795140000000,
+                        "reportDate": "2025-09-30",
+                        "publicationDate": "2025-10-30",
+                        "updatedDate": "2025-10-30",
+                        "evidenceId": "9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e::2025-09-30:roePriorYearPct"
+                      },
+                      {
+                        "source": "eastmoney-financials",
+                        "sourceAt": 1795140000000,
+                        "knownAt": 1795140000000,
+                        "reportDate": "2026-09-30",
+                        "publicationDate": "2026-10-30",
+                        "updatedDate": "2026-10-30",
+                        "evidenceId": "efd279d1f7cbbbfc60c017753e40d762f49b069f894e0c82ad2474a53c3b29c8:9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e:2026-09-30:earningsGrowthPct"
+                      },
+                      {
+                        "source": "eastmoney-financials",
+                        "sourceAt": 1795140000000,
+                        "knownAt": 1795140000000,
+                        "reportDate": "2026-09-30",
+                        "publicationDate": "2026-10-30",
+                        "updatedDate": "2026-10-30",
+                        "evidenceId": "efd279d1f7cbbbfc60c017753e40d762f49b069f894e0c82ad2474a53c3b29c8:9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e:2026-09-30:revenueGrowthPct"
+                      }
+                    ],
+                    "text": "2026-09-30 财报：累计 ROE 12%，上年同期 10%；单季利润同比 20%，营收同比 10%；四项规则满足 4/4。",
+                    "formula": "100 × 满足的四项财务规则 / 4；四项输入全部可核验才评分，不是估值或盈利概率",
+                    "inputs": [
+                      {
+                        "field": "roePct",
+                        "code": "600000",
+                        "value": 12,
+                        "unit": "percent",
+                        "source": "eastmoney-financials",
+                        "evidenceId": "9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e::2026-09-30:roePct",
+                        "observedAt": 1790783999000,
+                        "availableAt": 1795140000000,
+                        "recordedAt": 1795140000000,
+                        "reportDate": "2026-09-30",
+                        "publicationDate": "2026-10-30",
+                        "updatedDate": "2026-10-30",
+                        "periodKind": "period",
+                        "verifiedExternal": false
+                      },
+                      {
+                        "field": "roePriorYearPct",
+                        "code": "600000",
+                        "value": 10,
+                        "unit": "percent",
+                        "source": "eastmoney-financials",
+                        "evidenceId": "9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e::2025-09-30:roePriorYearPct",
+                        "observedAt": 1759247999000,
+                        "availableAt": 1795140000000,
+                        "recordedAt": 1795140000000,
+                        "reportDate": "2025-09-30",
+                        "publicationDate": "2025-10-30",
+                        "updatedDate": "2025-10-30",
+                        "periodKind": "period",
+                        "verifiedExternal": false
+                      },
+                      {
+                        "field": "earningsGrowthPct",
+                        "code": "600000",
+                        "value": 20,
+                        "unit": "percent",
+                        "source": "eastmoney-financials",
+                        "evidenceId": "efd279d1f7cbbbfc60c017753e40d762f49b069f894e0c82ad2474a53c3b29c8:9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e:2026-09-30:earningsGrowthPct",
+                        "observedAt": 1790783999000,
+                        "availableAt": 1795140000000,
+                        "recordedAt": 1795140000000,
+                        "reportDate": "2026-09-30",
+                        "publicationDate": "2026-10-30",
+                        "updatedDate": "2026-10-30",
+                        "periodKind": "quarter",
+                        "verifiedExternal": false
+                      },
+                      {
+                        "field": "revenueGrowthPct",
+                        "code": "600000",
+                        "value": 10,
+                        "unit": "percent",
+                        "source": "eastmoney-financials",
+                        "evidenceId": "efd279d1f7cbbbfc60c017753e40d762f49b069f894e0c82ad2474a53c3b29c8:9f86f517dcfeeaf37ea03c8e0c8e2c2c194d71d9c766e1184aa455ebcc40990e:2026-09-30:revenueGrowthPct",
+                        "observedAt": 1790783999000,
+                        "availableAt": 1795140000000,
+                        "recordedAt": 1795140000000,
+                        "reportDate": "2026-09-30",
+                        "publicationDate": "2026-10-30",
+                        "updatedDate": "2026-10-30",
+                        "periodKind": "quarter",
+                        "verifiedExternal": false
+                      }
+                    ]
+                  }
+                ],
+                "missing": [],
+                "engine": "existing-evidence-rules",
+                "calibrationCertified": false
+              },
+              {
+                "id": "technical",
+                "label": "技术面",
+                "score": 82,
+                "vote": "支持",
+                "confidence": 100,
+                "confidenceLevel": "高",
+                "confidenceKind": "证据覆盖度，非胜率",
+                "evidence": [
+                  {
+                    "label": "原八字趋势分",
+                    "known": true,
+                    "source": "V6 八字趋势维度",
+                    "sourceAt": 1795571999000,
+                    "text": "原策略趋势分 82"
+                  },
+                  {
+                    "label": "原技术依据",
+                    "known": true,
+                    "source": "V6 原策略",
+                    "sourceAt": 1795571999000,
+                    "text": "均线原条件成立"
+                  }
+                ],
+                "missing": [],
+                "engine": "existing-evidence-rules",
+                "calibrationCertified": false
+              },
+              {
+                "id": "funding",
+                "label": "资金面",
+                "score": 78,
+                "vote": "支持",
+                "confidence": 100,
+                "confidenceLevel": "高",
+                "confidenceKind": "证据覆盖度，非胜率",
+                "evidence": [
+                  {
+                    "label": "原资金评分",
+                    "known": true,
+                    "source": "V6 八字资金维度",
+                    "sourceAt": 1795571999000,
+                    "text": "已有资金维度分 78"
+                  },
+                  {
+                    "label": "实际资金数据",
+                    "known": true,
+                    "source": "eastmoney",
+                    "sourceAt": 1795571999000,
+                    "text": "原记录净额 2000000；口径 vendor-order-size-estimate"
+                  },
+                  {
+                    "label": "资金原始时点",
+                    "known": true,
+                    "source": "eastmoney",
+                    "sourceAt": 1795571999000,
+                    "text": "资金源端时点与当日对应"
+                  }
+                ],
+                "missing": [],
+                "engine": "existing-evidence-rules",
+                "calibrationCertified": false
+              },
+              {
+                "id": "sentiment",
+                "label": "情绪面",
+                "score": 100,
+                "vote": "支持",
+                "confidence": 100,
+                "confidenceLevel": "高",
+                "confidenceKind": "证据覆盖度，非胜率",
+                "evidence": [
+                  {
+                    "label": "宽度、涨跌停与封板率",
+                    "known": true,
+                    "source": "打板客盘中涨跌分布 / 打板客",
+                    "sourceAt": 1795571991000,
+                    "sourceTimes": [
+                      {
+                        "source": "打板客盘中涨跌分布",
+                        "sourceAt": 1795571991000,
+                        "scope": "沪深京 A 股（含 ST）"
+                      },
+                      {
+                        "source": "打板客",
+                        "sourceAt": 1795571991000,
+                        "scope": "当日触板池（不含 ST）"
+                      }
+                    ],
+                    "text": "三项公开规则命中 3/3；规则评分不代表预测胜率"
+                  }
+                ],
+                "missing": [],
+                "engine": "existing-evidence-rules",
+                "calibrationCertified": false
+              }
+            ],
+            "support": 4,
+            "veto": 0,
+            "assessed": 4,
+            "missingViews": [],
+            "confidence": 100,
+            "confidenceLevel": "高",
+            "confidenceKind": "已具备完整证据的视角比例，非胜率",
+            "conclusion": "多视角支持",
+            "affectsExistingTradingRules": false
+          },
+          "financialHealth": null
+        },
+        "inputUnchanged": true
+      },
+      "notProductionData": true,
+      "claim": "specific original-scope counterexample only; not complete task reimplementation"
+    },
+    {
+      "ids": [
+        "A21"
+      ],
+      "kind": "executed-isolated-original-function",
+      "observedOnSource": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+      "inputArtifactSha256": "daf7c1d1c874d2279dd5127dcb7e3d6684bcee084f2013bbc20d8187a321b0f9",
+      "result": {
+        "scope": "typed original financialHealth disclosure withdrawal",
+        "baseline": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+        "actual": {
+          "id": "audit",
+          "label": "审计意见",
+          "status": "observed",
+          "items": [
+            {
+              "id": "audit-2026-09-30",
+              "category": "audit",
+              "description": "本期原审计意见",
+              "verified": true,
+              "statementKind": "typed-source-disclosure",
+              "value": null,
+              "unit": null,
+              "auditOpinion": "unmodified",
+              "auditLabel": "标准无保留意见",
+              "risk": null,
+              "evidence": {
+                "source": "exchange-report",
+                "recordedAt": 1795571999999,
+                "availableAt": 1795571999999,
+                "publishedAt": 1793343600000,
+                "updatedAt": 1793343600000,
+                "reportDate": "2026-09-30",
+                "revisionId": "withdrawn",
+                "evidenceHash": "a87f5314f630c024b03c2bfcbcd504383e7d8b78aa346fcd154be3e2535cd88f",
+                "url": null
+              }
+            }
+          ],
+          "clues": [],
+          "missingReason": null
+        }
+      },
+      "notProductionData": true,
+      "claim": "specific original-scope counterexample only; not complete task reimplementation"
+    },
+    {
+      "ids": [
+        "A36"
+      ],
+      "kind": "executed-original-manual-journal-and-review",
+      "observedOnSource": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+      "inputArtifactSha256": "5b8f8ca4e00f9f3faef39fd465a73de3ae0b09d4bde8b77498a68f418ae1b620",
+      "result": {
+        "sourceHead": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+        "scope": "A36 original unselected holding and day operation",
+        "source": {
+          "plans": 1,
+          "positions": [
+            {
+              "code": "600099",
+              "quantity": 60,
+              "realizedPnlCents": 3500,
+              "fillCount": 2
+            }
+          ]
+        },
+        "actualReview": {
+          "status": "no-freeze",
+          "day": "2026-11-03",
+          "rows": [],
+          "counts": null
+        },
+        "reproduced": true
+      },
+      "notProductionData": true,
+      "claim": "specific original-scope counterexample only; not complete task reimplementation"
+    },
+    {
+      "ids": [
+        "L23"
+      ],
+      "kind": "executed-isolated-full-server-original-publication",
+      "observedOnSource": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+      "artifact": "L23_FIRST_COUNTEREXAMPLE.tap",
+      "sha256": "f0484ff264c349033c79a87cc3549d4f6627548d968dbc74e7e0b9a3b335dbf8",
+      "result": {
+        "tests": 1,
+        "pass": 0,
+        "fail": 1,
+        "skipped": 0,
+        "publishedStocks": 1,
+        "observationQueueBefore": 0,
+        "observationQueueAfter": 0,
+        "pushCalled": false
+      },
+      "notProductionData": true,
+      "claim": "one original no-push publication path; not all pools"
+    }
+  ],
+  "L31": "Static inspection only in this review; no dynamic failed run claimed."
+}

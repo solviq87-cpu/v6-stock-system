@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original41 current production observation; read-only summary, no runtime change",
+  "observedAtBeijing": "2026-12-07T22:34:14+08:00",
+  "originalIds": [
+    "F01",
+    "F02",
+    "F03",
+    "F05",
+    "F06",
+    "F07"
+  ],
+  "version": "20261205aa",
+  "serverSha256": "948679a99520413a47aaa789603d6016625e5d8e437a0f8c09dece771bcabf73",
+  "serverBytes": 2003061,
+  "productionStatus": {
+    "pcHttp": 200,
+    "mobileHttp": 200,
+    "gatewayVersion": "1.3.0"
+  },
+  "independentRecovery": {
+    "available": false,
+    "reason": "The existing MCP gateway runs inside server.js; no independently callable instance lifecycle or recovery interface is available in this connection.",
+    "source": "capability_matrix 2026-12-07T14:29:41.886Z"
+  },
+  "runtimeObservation": {
+    "observedAt": "2026-12-07T14:30:04.535Z",
+    "instanceCount": 1,
+    "processStartedAt": "2026-12-07T14:29:34.231Z",
+    "pageVersion": "20261205aa",
+    "newerProgramFilesThanProcess": 0,
+    "exactLoadedGitShaCertified": false,
+    "note": "mtime and page-version agreement is retained only as an observation. It does not prove exact loaded Git SHA; the observed process start was not performed by this turn and its cause is unknown."
+  },
+  "businessProbe": {
+    "observedAt": "2026-12-07T14:33:52.518Z",
+    "health": {
+      "httpStatus": 200,
+      "locked": true,
+      "needPassword": true
+    },
+    "heartbeat": {
+      "httpStatus": 200
+    },
+    "businessContentsVerified": false,
+    "credentialBypass": false
+  },
+  "marketObservation": {
+    "observedAt": "2026-12-07T14:33:54.972Z",
+    "recoveryPhase": "partial",
+    "referenceDay": "2026-12-07",
+    "displaySnapshotDay": "20261207",
+    "originalLimitUpPoolDay": "20261204",
+    "originalReviewPoolDay": "20261204",
+    "mood": "未判定",
+    "externalDecisionEligible": false,
+    "fieldDatesRemainSeparate": true,
+    "note": "A newer snapshot date does not certify each field as current or complete. Persisted observations only, no fresh supplier request or real-time approval."
+  },
+  "logs": {
+    "observedAt": "2026-12-07T14:34:14Z",
+    "linesRead": 70,
+    "note": "Existing tail contains historical/undated boot and supplier fallback records. It does not establish the current process's exit cause or prove that old messages describe a new incident. Private runtime log bytes not copied into this public repository."
+  },
+  "disposition": {
+    "formalAcceptedDelta": 0,
+    "F01": "blocked-independent-lifecycle-control",
+    "F02": "pending-exact-build-and-running-identity",
+    "F03": "pending-full-independent-restore",
+    "F05": "pending-real-session-paths",
+    "F06": "pending-mature-and-device-evidence",
+    "F07": "blocked-by-original-recovery-and-deployment-gates"
+  },
+  "actions": {
+    "productionWrites": 0,
+    "restarts": 0,
+    "providerRequests": 0,
+    "notifications": 0,
+    "trades": 0,
+    "newFees": 0
+  },
+  "minimumExternalCondition": "A platform lifecycle/recovery interface that remains reachable after the business process stops, with an observed recovery receipt; do not request secrets in chat."
+}

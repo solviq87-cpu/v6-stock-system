@@ -50,7 +50,15 @@ const server=http.createServer((req,res)=>{
      systems:[{id:'fourteen',version,verdict:'pass'}],conditions:[{id:'original-condition',system:'fourteen',name:'原冻结评分',field:'score',op:'>=',threshold:70,value:80,
       version,status:'pass',evidenceIds:['original-evidence'],invalidation:'原评分低于门槛时复查'}],
      evidence:[{id:'original-evidence',symbol:'600000',field:'score',value:80,source:'隔离原档案',availableAt:now-30,receivedAt:now-20,sourceTimestamp:now-40,periodEnd:now-40,evidenceRef:'original-ref',status:'observed-unverified'}]};
-    const view={asOf:now,selectedRun:run,runs:{total:1,rows:[run]},preferences:{revision:0,value:{},history:[]},screenRuns:[],presets:[],dailyConclusion,screening};
+    const archiveStates=['archived-result-not-recomputed','registered-no-terminal-evidence','failed-stop-and-review','conflicting-terminal-evidence'];
+    const archiveRows=Array.from({length:24},(_,i)=>({
+     ...flags,experimentId:'isolated_archive_'+i,recordedAt:now-1000,status:archiveStates[i%4],reason:'隔离合成界面契约样本，不是真实实验结果',
+     initialCash:1000000,registrationId:(i+1).toString(16).padStart(64,'0'),resultId:'f'.repeat(64),programFingerprint:'e'.repeat(64),terminalCounts:{completed:i%4===0||i%4===3?1:0,failed:i%4>=2?1:0}}));
+    const view={asOf:now,selectedRun:run,runs:{total:1,rows:[run]},preferences:{revision:0,value:{},history:[]},screenRuns:[],presets:[],dailyConclusion,screening,
+     nativeExperiments:{...flags,schemaVersion:1,mode:'native-experiment-history-readonly',asOf:now,historicalOnly:true,rankingAuthorized:false,autoPromotion:false,verifiedLive:false,
+      total:24,offset:0,limit:20,pagingSupported:true,rows:archiveRows.slice(0,20),orphanTerminalCount:1,unsupportedRecordCount:0,unresolvedScopeCount:0,requestedSymbol:'600000',
+      report:{secret:'FULL_ACCOUNT_REPORT_MUST_NOT_RENDER',returnPct:999999}}};
+    window.archiveView=view;window.archiveOriginalRun=run;
     const row={code:'600000',source:'原模拟执行日报',date:'2026-11-06',accountId:'pool',knownAt:now-100,planFrozenAt:now-200,ref:'c'.repeat(64),planId:'plan-original',planVersion:version,
      ruleVersion:'original-paper-score-v1',rule:'按计划止损',status:'触发',evidence:'原日报止损窗口事实',refs:['original-fill','original-observation'],evidenceRefs:['original-fill','original-observation']};
     const nextPlanCheck={status:'observed',label:'后续计划原核验符合',scope:'read-archive-window-same-account-source-symbol',accountId:'pool',source:row.source,code:row.code,
@@ -60,7 +68,10 @@ const server=http.createServer((req,res)=>{
     window.calls=[];window.mode='failed';window.disciplineMode='observed';window.controller=new AbortController();
     const ctx={role:'edit',stock:'600000',state:{},signal:window.controller.signal,onState:()=>{},notify:()=>{},api:async(p,o={})=>{
      window.calls.push({path:p,method:o.method||'GET',body:o.body});
-     if(p.startsWith('/api/research/workspace?'))return {ok:true,result:view};
+     if(p.startsWith('/api/research/workspace?')){
+      const offset=Number(new URL(p,location.origin).searchParams.get('experimentOffset')||0),archive=view.nativeExperiments;
+      return {ok:true,result:{...view,nativeExperiments:archive?.pagingSupported===true&&archive.total===24?{...archive,offset,rows:archiveRows.slice(offset,offset+20)}:archive}};
+     }
      const query=new URL(p,location.origin).searchParams;
      if(query.get('mode')==='model-status')return {ok:true,result:{...flags,configured:false,reason:'隔离模型未配置'}};
      if(query.get('mode')==='similar')return {ok:true,result:{...flags,runId:hash,symbol:'600000',asOf:now,reason:'原前向条件分组，不是个股预测',similarCases:{status:'pending-integration',reason:'原五维相似样本接口待统一集成'},groups:[{
@@ -128,6 +139,73 @@ const server=http.createServer((req,res)=>{
    await page.getByText('原五维相似样本接口待统一集成',{exact:true}).waitFor();
    await page.locator('.fy-record-detail details').evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
    assert.match(await page.locator('.fy-record-detail').innerText(),/非重叠窗口\s*1/);
+   const archiveCalls=await page.evaluate(()=>window.calls.length);
+   const archivePosts=await page.evaluate(()=>window.calls.filter(x=>x.method==='POST').length);started=performance.now();
+   await page.getByRole('tab',{name:'数据诊断',exact:true}).click();
+   const archivePanel=page.locator('[data-native-experiments=observed]');await archivePanel.waitFor();
+   const archiveText=await archivePanel.innerText();
+   for(const text of ['已归档，未认证','仅见登记','失败，待复核','完成与失败记录冲突','当前展示第 1—20 条','600000'])assert.ok(archiveText.includes(text),text);
+   assert.equal(archiveText.includes('FULL_ACCOUNT_REPORT_MUST_NOT_RENDER'),false);
+   assert.equal(await page.evaluate(()=>window.calls.length),archiveCalls,'archive tab reuses the same workspace response');
+   timings.nativeArchiveRenderMs=Math.round(performance.now()-started);
+   const firstArchive=archivePanel.locator('details').first();await firstArchive.locator('summary').first().focus();await page.keyboard.press('Enter');
+   assert.equal(await firstArchive.evaluate(n=>n.open),true,'original archive details support keyboard activation');
+   await firstArchive.locator('details').evaluate(n=>n.open=true);
+   const archiveTargetHeight=await archivePanel.locator('summary').evaluateAll(nodes=>Math.min(...nodes.map(n=>n.getBoundingClientRect().height)));
+   assert.ok(archiveTargetHeight>=44,'archive detail targets retain the original 44px minimum');
+   assert.equal(await archivePanel.evaluate(n=>n.scrollWidth<=n.clientWidth+1),true,'archive references fit the original narrow/wide panel');
+   await capture('native-experiment-archive',archivePanel,{region:true});
+   const archiveContrast=async()=>archivePanel.evaluate(panel=>{
+    const rgb=s=>s.match(/[\d.]+/g)?.map(Number),luminance=c=>c.slice(0,3).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;}).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);
+    const rows=[];
+    for(const el of panel.querySelectorAll('h3,p,dt,dd,summary')){
+     if(!el.getClientRects().length||!el.textContent.trim())continue;
+     const style=getComputedStyle(el),fg=rgb(style.color);let bg=null;
+     for(let p=el;p;p=p.parentElement){const color=rgb(getComputedStyle(p).backgroundColor);if(color&&color.length>=3&&(color.length===3||color[3]===1)){bg=color;break;}}
+     if(!fg||!bg)throw Error('Archive contrast color unavailable');
+     const a=luminance(fg),b=luminance(bg),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+     rows.push({text:el.textContent.slice(0,40),ratio});
+    }
+    if(!rows.length)throw Error('No archive text measured');
+    return {minimum:Math.min(...rows.map(x=>x.ratio)),count:rows.length};
+   });
+   const darkArchiveContrast=await archiveContrast();assert.ok(darkArchiveContrast.minimum>=4.5,JSON.stringify(darkArchiveContrast));
+   const lightStyle=await page.addStyleTag({url:origin+'/nova/product-shell.css'});
+   await page.evaluate(()=>{document.body.className='fayo-app fy-product-shell';document.body.style.padding='0';document.getElementById('mount').classList.add('fy-main');});
+   const lightArchiveContrast=await archiveContrast();assert.ok(lightArchiveContrast.minimum>=4.5,JSON.stringify(lightArchiveContrast));
+   assert.equal(await archivePanel.evaluate(n=>n.scrollWidth<=n.clientWidth+1),true,'archive fits the original product reading surface');
+   await capture('native-experiment-archive-light',archivePanel,{region:true});
+   await lightStyle.evaluate(n=>n.remove());await page.evaluate(()=>{document.body.className='';document.body.style.padding='';document.getElementById('mount').classList.remove('fy-main');});
+   await page.getByRole('button',{name:'实验下一页',exact:true}).click();
+   await page.getByText('当前展示第 21—24 条，可见登记共 24 条。',{exact:true}).waitFor();
+   const pageQuery=await page.evaluate(()=>new URL(window.calls.at(-1).path,location.origin).searchParams.toString());
+   assert.equal(new URLSearchParams(pageQuery).get('experimentOffset'),'20');assert.equal(new URLSearchParams(pageQuery).get('offset'),'0');
+   assert.equal(new URLSearchParams(pageQuery).get('asOf'),String(Date.parse('2026-11-10T15:30:00+08:00')),'page reads preserve the original research cutoff');
+   assert.equal(await page.getByRole('button',{name:'比较已存股票',exact:true}).isDisabled(),true,'frozen archive paging keeps the original historical write gate');
+   assert.equal(await page.getByRole('button',{name:'实验下一页',exact:true}).isDisabled(),true);
+   await page.getByRole('button',{name:'实验上一页',exact:true}).click();
+   await page.getByText('当前展示第 1—20 条，可见登记共 24 条。',{exact:true}).waitFor();
+   await page.evaluate(()=>{window.archiveView.nativeExperiments.pagingSupported=false;});
+   await page.getByRole('button',{name:'读取研究档案',exact:true}).click();
+   await page.getByText('更多已存记录暂不可读取。',{exact:true}).waitFor();
+   assert.equal(await page.getByRole('button',{name:'实验下一页',exact:true}).count(),0,'old service without page capability receives no new page query');
+   await page.evaluate(()=>{window.archiveView.selectedRun=null;window.archiveView.runs={total:0,rows:[]};window.archiveView.nativeExperiments={...window.archiveView.nativeExperiments,total:0,rows:[],orphanTerminalCount:1};});
+   await page.getByRole('button',{name:'读取研究档案',exact:true}).click();
+   await page.getByText('实验记录尚待关联',{exact:true}).waitFor();
+   assert.equal(await page.locator('[data-native-experiments=unresolved]').count(),1,'experiments remain visible without an analysis record');
+   await page.evaluate(()=>{window.archiveView.nativeExperiments={...window.archiveView.nativeExperiments,total:0,offset:0,rows:[],orphanTerminalCount:0,unsupportedRecordCount:0,unresolvedScopeCount:0,hasMore:false,storageAvailability:'not-present'};});
+   await page.getByRole('button',{name:'读取研究档案',exact:true}).click();
+   await page.getByText('当前读取未发现原私有档案；不能把缺失当作已验证零记录。',{exact:true}).waitFor();
+   assert.equal(await page.locator('[data-native-experiments=unavailable]').count(),1);
+   assert.equal(await page.getByRole('button',{name:'实验下一页',exact:true}).count(),0);
+   await page.evaluate(()=>{window.archiveView.nativeExperiments.storageAvailability='verified';});
+   await page.getByRole('button',{name:'读取研究档案',exact:true}).click();
+   await page.getByText('当前范围未见实验登记',{exact:true}).waitFor();
+   assert.equal(await page.locator('[data-native-experiments=empty]').count(),1);
+   await page.evaluate(()=>{window.archiveView.nativeExperiments=undefined;});
+   await page.getByRole('button',{name:'读取研究档案',exact:true}).click();await page.getByText('实验目录待核验',{exact:true}).waitFor();
+   await page.evaluate(()=>{window.archiveView.selectedRun=window.archiveOriginalRun;window.archiveView.runs={total:1,rows:[window.archiveOriginalRun]};});
+   assert.equal(await page.evaluate(()=>window.calls.filter(x=>x.method==='POST').length),archivePosts,'archive states never execute or write an experiment');
    await page.evaluate(()=>window.showDiscipline('edit'));await page.locator('#mount>details').evaluate(n=>{n.open=true;});
    started=performance.now();await page.getByRole('button',{name:'读取个人纪律与后续落实',exact:true}).click();
    await page.getByText('最近20份原日报',{exact:true}).waitFor();await page.locator('#mount details').evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
@@ -205,7 +283,7 @@ const server=http.createServer((req,res)=>{
    await historical.getByText('已读取研究结果',{exact:true}).waitFor();
    await historical.getByText('完整证据与检验链',{exact:true}).click();
    assert.equal(await historical.getByText('选股证据',{exact:true}).count(),1,'a historical result without a public review renders its evidence');
-   report.push({width,passed:true,timings,screenshots,genericHistoricalReportRendered:true,nextPlanChecks:['original incident retained','separate later-plan original fact','same-account-source-symbol binding','future receipt rejected','different rule version stays unknown','no selected next plan retains the original coverage reason','no added mutation request']});await page.close();
+   report.push({width,passed:true,timings,screenshots,nativeArchive:{summaryMinTargetHeight:archiveTargetHeight,darkContrast:darkArchiveContrast,lightContrast:lightArchiveContrast,checks:["same-response-no-extra-call","keyboard-details","narrow-wide-hash-wrap","no-full-report","no-analysis-record","unresolved-vs-empty","missing-old-server-contract","no-experiment-write","independent-page-offset","frozen-page-cutoff","historical-write-gate","old-service-no-new-parameter"]},genericHistoricalReportRendered:true,nextPlanChecks:['original incident retained','separate later-plan original fact','same-account-source-symbol binding','future receipt rejected','different rule version stays unknown','no selected next plan retains the original coverage reason','no added mutation request']});await page.close();
   }
   const result={scope:'native modules, synthetic read-only APIs and optional-model fixtures; timings are local interaction measurements, not production or live-model certification',report};
   if(output)fs.writeFileSync(path.join(output,'fayo-research-discipline-report.json'),JSON.stringify(result,null,2)+'\n');

@@ -3,6 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {execFileSync}=require('node:child_process');
 const {parseArgs,loadConfig,immutableArtifact,runCommand}=require('../scripts/repository-auto-update');
 const {TARGET}=require('../src/core/workbuddy-static-publisher');
+const {MAX_BYTES}=require('../scripts/build-workbuddy-static');
 const A='a'.repeat(40),B='b'.repeat(40),H='c'.repeat(64);
 const html=label=>`<!doctype html><html><head><title>${label}</title></head><body><h1>${label}</h1></body></html>`;
 function setup(t){const root=fs.mkdtempSync(path.join(os.tmpdir(),'v6-auto-cli-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
@@ -28,10 +29,22 @@ test('configuration fixes repository branch target and required CI while protect
 test('immutable source comes from the selected commit even when the working tree is edited',async t=>{
  const f=setup(t),repo=path.join(f.root,'repo');fs.mkdirSync(repo);const git=args=>execFileSync('git',['-C',repo,...args],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();
  git(['init']);git(['config','user.email','fixture@example.invalid']);git(['config','user.name','fixture']);
- const file=path.join(repo,'V6_WEB','workbuddy','index.html');fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,html('committed'));
+ const committed=html('committed').replace('</body>','x'.repeat(2*1024*1024)+'</body>');
+ const file=path.join(repo,'V6_WEB','workbuddy','index.html');fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,committed);
  git(['add','.']);git(['commit','-m','fixture']);const sha=git(['rev-parse','HEAD']);fs.writeFileSync(file,html('uncommitted'));
  const artifact=await immutableArtifact({...f.config,repositoryRoot:repo,sourcePath:'V6_WEB/workbuddy/index.html'},sha,{fetchFile:()=>assert.fail('must not fetch')});
  assert.equal(artifact.sha,sha);assert.match(artifact.html,/committed/);assert.doesNotMatch(artifact.html,/uncommitted/);assert.match(fs.readFileSync(file,'utf8'),/uncommitted/);
+ assert.ok(Buffer.byteLength(artifact.html)>2*1024*1024);
+});
+test('immutable fallback accepts over 2 MiB and rejects over 8 MiB before staging',async t=>{
+ const f=setup(t),config={...f.config,sourcePath:'V6_WEB/workbuddy/index.html'};
+ const large=html('large').replace('</body>','x'.repeat(2*1024*1024)+'</body>');
+ const deps={readGit:async()=>{throw Error('missing');},fetchFile:async()=>large};
+ const artifact=await immutableArtifact(config,A,deps);
+ assert.ok(Buffer.byteLength(artifact.html)>2*1024*1024);
+ assert.deepEqual(fs.readdirSync(path.join(config.stateDir,'artifacts')),[]);
+ await assert.rejects(immutableArtifact(config,A,{...deps,fetchFile:async()=>Buffer.alloc(MAX_BYTES+1,0x78)}),/artifact-unavailable/);
+ assert.deepEqual(fs.readdirSync(path.join(config.stateDir,'artifacts')),[]);
 });
 test('missing local objects fetch immutable SHA content and staging is removed after success or failure',async t=>{
  const f=setup(t),config={...f.config,sourcePath:'V6_WEB/workbuddy/index.html'};let called=0;

@@ -1,0 +1,29 @@
+✔ native modules, dynamic imports, CSS, logo and public catalog become one standalone document (89.051879ms)
+✔ embedded catalog avoids a network asset while actual API requests remain real and unchanged (28.124519ms)
+✔ legacy and out-of-tree module imports cannot enter the new product artifact (10.032408ms)
+✔ external CSS resources, active logo markup and ambiguous source assets fail before output (33.878136ms)
+✔ embedded credential literals and private catalog fields are rejected without replacing prior output (32.723694ms)
+✔ source files and hard links to canonical bytes cannot be used as output targets (23.761764ms)
+✔ standalone review reserves publisher attestation space before replacing output (281.657389ms)
+FAYO actual standalone bytes: 2091749 / 2096128
+✔ the actual native FAYO source passes the unchanged static publisher validation (5142.447318ms)
+✔ actual standalone app executes after its root markup and reaches the native login gate (3510.530886ms)
+✔ actual standalone models page renders the embedded catalog when network assets are denied (4410.458935ms)
+✔ approved product styles retain cascade order, source hashes and publisher asset guards (559.170569ms)
+✔ literal replacement metacharacters in generated script and CSS survive HTML insertion (69.13868ms)
+✔ artifact-only identifier compaction preserves public properties, function and class names (73.820446ms)
+✔ standalone insertion preserves literal JavaScript replacement sequences (31.636302ms)
+✔ packed public sample CSV reconstructs the exact original data URL without a network asset request (326.409348ms)
+✔ public prose packing preserves original values, syntax boundaries, property keys and directives (217.627897ms)
+✔ large native public text uses the shared offline decoder and leaves native files intact (336.570086ms)
+✔ repeated short public labels share a lossless dictionary while unique tiny text and property identities stay literal (22.712949ms)
+✔ assigned and fallback public prose preserves setters, short circuit results and property identities (107.001839ms)
+✔ compact dictionary references preserve token boundaries, expression precedence and constructed argument values (40.734828ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15651.033326

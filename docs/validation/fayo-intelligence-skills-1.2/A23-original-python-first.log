@@ -1,0 +1,64 @@
+✔ industry collector actual Python stream: test_error_after_all_apparently_valid_rows_is_rejected (100.405961ms)
+✔ industry collector actual Python stream: test_successful_complete_stream_keeps_current_snapshot_contract (65.915061ms)
+✔ BaoStock Python collector: offline SDK fake, chronology and actual Python to Node contract (297.848317ms)
+✖ centre HFQ Python collector enforces explicit adjustment, bounded complete SDK streams and original clocks offline (197.671984ms)
+✔ hfq adapters preserve original adjustment flags, units and unknown source clocks (5.261375ms)
+✔ qfq/unadjusted, renamed source, missing fields, bad stream flags and fabricated clocks are rejected (2.172703ms)
+✔ private append-only receipts survive restart, preserve earliest known time and quarantine corrections (47.281264ms)
+✔ read-only supply never creates directories and rejects public, symlink or broad-permission stores (7.108804ms)
+✔ bounded collector uses actual fqt=2 and SDK flag1, persists only research evidence, dedupes across calls (24.912612ms)
+✔ network/replica preflight is side-effect free; role revocation during fetch stops all later writes and sources (8.705477ms)
+✔ failed collection remains bounded across restart, and concurrent collector does not bypass the lock (55.655483ms)
+✔ centre composition and actual worker consume hfq history without rewriting the shortline archive or weakening the time gate (163.532041ms)
+✔ actual Python collector preserves hfq SDK requests and detects late stream errors offline (70.861436ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 12
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 750.299313
+
+✖ failing tests:
+
+test at V6_BO/tests/center-hfq-python-collector.test.js:5:1
+✖ centre HFQ Python collector enforces explicit adjustment, bounded complete SDK streams and original clocks offline (197.671984ms)
+  AssertionError [ERR_ASSERTION]: test_backward_capture_clock_fails_closed (__main__.CollectorContract.test_backward_capture_clock_fails_closed) ... ok
+  test_bad_identity_and_ranges_stop_before_login (__main__.CollectorContract.test_bad_identity_and_ranges_stop_before_login) ... ok
+  test_duplicate_missing_fields_row_width_and_limits_fail_closed (__main__.CollectorContract.test_duplicate_missing_fields_row_width_and_limits_fail_closed) ... ok
+  test_explicit_hfq_and_original_receipt_clocks (__main__.CollectorContract.test_explicit_hfq_and_original_receipt_clocks) ... ok
+  test_initial_and_final_query_errors_never_produce_partial_success (__main__.CollectorContract.test_initial_and_final_query_errors_never_produce_partial_success) ... ok
+  test_login_diagnostics_are_not_raw_evidence_and_logout_runs_on_failed_stream (__main__.CollectorContract.test_login_diagnostics_are_not_raw_evidence_and_logout_runs_on_failed_stream) ... FAIL
+  test_missing_sdk_returns_explicit_missing_dependency (__main__.CollectorContract.test_missing_sdk_returns_explicit_missing_dependency) ... ok
+
+  ======================================================================
+  FAIL: test_login_diagnostics_are_not_raw_evidence_and_logout_runs_on_failed_stream (__main__.CollectorContract.test_login_diagnostics_are_not_raw_evidence_and_logout_runs_on_failed_stream)
+  ----------------------------------------------------------------------
+  Traceback (most recent call last):
+    File "/workspace/fayo-141-a23/V6_BO/tests/test_center_hfq_collector_offline.py", line 113, in test_login_diagnostics_are_not_raw_evidence_and_logout_runs_on_failed_stream
+      provider.logout.assert_called_once()
+    File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py", line 928, in assert_called_once
+      raise AssertionError(msg)
+  AssertionError: Expected 'logout' to have been called once. Called 0 times.
+
+  ----------------------------------------------------------------------
+  Ran 7 tests in 0.009s
+
+  FAILED (failures=1)
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (/workspace/fayo-141-a23/V6_BO/tests/center-hfq-python-collector.test.js:11:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

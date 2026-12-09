@@ -1,0 +1,465 @@
+{
+  "schemaVersion": 1,
+  "originalWorkItem": "41-A04",
+  "originalRequirement": "A04 旧候选与新组合协调。对#706/#707已关闭未直接合并的历史代码，不按PR号重合并；逐提交、blob及语义检查已纳入部分，找出遗漏的独有变更。针对#702/#703/#725/#753与其他活跃PR明确文件责任。退出：最终组合无丢失有效成果，无同功能重复模块，保留双方独有反例。",
+  "reviewedOn": "2026-12-07",
+  "status": "engineering-review-complete-pending-next-exact-head-gates-and-merge",
+  "acceptanceDecision": {
+    "candidateAcceptedEligible": true,
+    "effectiveAcceptance": false,
+    "currentFormal41": 12,
+    "a04DeltaNow": 0,
+    "a04DeltaAfterAllConditions": 1,
+    "reason": "原退出条件要求的有效成果、原消费者、独有反例和共享路径责任已核；没有未解决的具体来源或代码丢失。原703历史收回后的实际修复组合仍须准确头完整门禁和真实同树合并。"
+  },
+  "reviewedSourceIdentity": {
+    "candidateHead": "88a5d133fafb194260957a4ddbfc6656dcbe3ace",
+    "candidateTree": "484ac546ef4e9567409b7c967f4f5be2cf686287",
+    "thenVerifiedDev": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+    "laterMergedPr": 753,
+    "laterMerge": "515c71068f24fefe1645f2848865c4fc471fd3eb",
+    "sameMergeTree": "484ac546ef4e9567409b7c967f4f5be2cf686287",
+    "mergedAtBeijing": "2026-12-07 19:32:58",
+    "sourceBaseFor706707": "e2a4dae0b1be949ccbaeaa00b433dfbec4528044"
+  },
+  "sourceRetention": [
+    {
+      "pr": 706,
+      "head": "e7667e22d6c9649754d310687e72e5370ef11dab",
+      "comparisonPaths": 204,
+      "sameBlob": 154,
+      "evolved": 50,
+      "missing": 0,
+      "comparisonBase": "e2a4dae0b1be949ccbaeaa00b433dfbec4528044"
+    },
+    {
+      "pr": 707,
+      "head": "9ebe0528ff82eb3aec1966d36e2ec275c47fdbe5",
+      "comparisonPaths": 332,
+      "sameBlob": 269,
+      "evolved": 63,
+      "missing": 0,
+      "comparisonBase": "e2a4dae0b1be949ccbaeaa00b433dfbec4528044"
+    },
+    {
+      "pr": 702,
+      "head": "64aba76de57131437aa99432a70288ae7039a296",
+      "comparisonPaths": 331,
+      "sameBlob": 271,
+      "evolved": 60,
+      "missing": 0,
+      "comparisonBase": "88a5d133fafb194260957a4ddbfc6656dcbe3ace"
+    },
+    {
+      "pr": 703,
+      "head": "a727762c8a618cd3f8a084b00afd89b303feb075",
+      "comparisonPaths": 124,
+      "sameBlob": 110,
+      "evolved": 14,
+      "missing": 0,
+      "comparisonBase": "88a5d133fafb194260957a4ddbfc6656dcbe3ace"
+    },
+    {
+      "pr": 725,
+      "head": "13fd1629cf4b9cbf8a7d9bdd3737f1741215ad01",
+      "comparisonPaths": 5,
+      "sameBlob": 1,
+      "evolved": 4,
+      "missing": 0,
+      "comparisonBase": "88a5d133fafb194260957a4ddbfc6656dcbe3ace"
+    }
+  ],
+  "semanticReview": [
+    "706/707原分叉逐新增/删除语义与当前消费者对照；没有缺失文件、停留原始基线或原有效删除被重新引入；不以祖先/名称相同替代语义核验。",
+    "702额外九路径及不同原版本已核：原研究契约、因果时钟、账户暂存清理、私有根目录、worker/journal/HTTP与反例保留；不代签120条A02。",
+    "703对旧dev为111同/13异，当前候选为110同/14异；额外E04四段/风险/证据/预算及指纹前布局保留。原12个既有AUD与#809原子发布反例已复验，12不是新分母。",
+    "725三模式主题、存储失败容忍、旧控制器撤权、评分说明与复盘参考/窗口/执行分区保留；后续SIGNAL FIELD视觉替换不视为业务丢失。",
+    "原63条浏览器命令仍在：61条进入批次清单，时钟与research36独立执行；新完整候选仍须实跑所有必需步骤。"
+  ],
+  "additionalInheritedSources": [
+    {
+      "pr": 708,
+      "head": "a671cdbcfac257fb545715520e2a3f4d5673e2c7",
+      "changedPaths": 16,
+      "sameBlob": 14,
+      "evolvedOnly": [
+        "DEPLOYMENT.md",
+        "HANDOFF.md"
+      ],
+      "retained": "整数分夹具、实际账本拒绝反例、失败日志和原prior-gaps来源证据"
+    },
+    {
+      "pr": 774,
+      "originalHead": "5d1875ab14023e1a85dbfe002d4677ef4be7b72d",
+      "absorbingPr": 775,
+      "trueMerge": "b6c71174fbde5f14d90ce75477d8d1035bb3b6a2",
+      "mergedAtUTC": "2026-12-06T06:52:12Z",
+      "originalSourceTestEvidenceFilesIdentical": 8,
+      "decision": "C01保持accepted-inherited；旧PR仍open不回退任务或重复合入"
+    },
+    {
+      "pr": 809,
+      "head": "f9d37fc88d4dc790dddc3f11dd5e10028b810423",
+      "trueMerge": "b3e0a08bc848002357e1b558f6cf388298f3ddcb",
+      "sameHeadAndMergeTree": "c4d4ead5689480037eff2a2da210449aaa6d82bc",
+      "exactHeadRuns": [
+        47678907868,
+        47678908099,
+        47678907862,
+        47678902113
+      ],
+      "decision": "真实四绿与同树merge继承，旧pending文字保留历史身份"
+    },
+    {
+      "prs": [
+        668,
+        669,
+        670,
+        671,
+        672,
+        673,
+        674,
+        675,
+        676,
+        677,
+        678
+      ],
+      "decision": "原路径、历史资料及现行原消费者保留；共享页面/构建归753，配置/设备/现场余项仍按原A05/E/F条件处理；不整包重并旧UI草稿。"
+    }
+  ],
+  "original703NormalMergeProof": {
+    "head": "a727762c8a618cd3f8a084b00afd89b303feb075",
+    "originalBaseRef": "fix/fayo-holdings-path-assert-20261203",
+    "originalBase": "0436ae9656f8ec50b9d11f903a0962bfb730d1b7",
+    "mergeInput": "88a5d133fafb194260957a4ddbfc6656dcbe3ace",
+    "method": "normal git merge --no-commit --no-ff",
+    "conflicts": 0,
+    "resultTree": "484ac546ef4e9567409b7c967f4f5be2cf686287",
+    "cachedDiffToInputEmpty": true,
+    "meaning": "原703剩余历史提交与当前候选三方组合无额外源码差异；并非强推、覆盖或降低门禁"
+  },
+  "openPrSnapshot": {
+    "recordedAtUTC": "2026-12-07T11:29:40.164Z",
+    "recordedAtBeijing": "2026-12-07 19:29:40.164",
+    "countAtThatSnapshot": 26,
+    "notCurrentOpenList": true,
+    "laterChanges": [
+      {
+        "pr": 753,
+        "state": "merged",
+        "merge": "515c71068f24fefe1645f2848865c4fc471fd3eb"
+      },
+      {
+        "pr": 827,
+        "state": "closed-as-superseded-by753"
+      }
+    ],
+    "entries": [
+      {
+        "pr": 833,
+        "head": "3221bc89acde40fb4b57520841c970ba50e28fce",
+        "baseRef": "dev",
+        "draft": false
+      },
+      {
+        "pr": 827,
+        "head": "ea3cb792ab3913f2682647403dae5fa9c5382e9b",
+        "baseRef": "dev",
+        "draft": false
+      },
+      {
+        "pr": 774,
+        "head": "5d1875ab14023e1a85dbfe002d4677ef4be7b72d",
+        "baseRef": "dev",
+        "draft": false
+      },
+      {
+        "pr": 753,
+        "head": "88a5d133fafb194260957a4ddbfc6656dcbe3ace",
+        "baseRef": "dev",
+        "draft": false
+      },
+      {
+        "pr": 751,
+        "head": "b475bf509c5445728b9a2448ba41fb921850a2d6",
+        "baseRef": "dev",
+        "draft": false
+      },
+      {
+        "pr": 750,
+        "head": "6ddc15fac6ff831fb3be8c45a975113c3c02feab",
+        "baseRef": "dev",
+        "draft": false
+      },
+      {
+        "pr": 744,
+        "head": "494c4e0e5b38d108154c473d8dde39265f45c611",
+        "baseRef": "dev",
+        "draft": false
+      },
+      {
+        "pr": 736,
+        "head": "f23ecd01a4eca9abbde0e16d130c0b2f50191fb1",
+        "baseRef": "dev",
+        "draft": true
+      },
+      {
+        "pr": 733,
+        "head": "c7365f173738911fc15c569266c2723ccf5540fb",
+        "baseRef": "dev",
+        "draft": true
+      },
+      {
+        "pr": 731,
+        "head": "e04f70d656027a51a379dd0261c9a732882621fd",
+        "baseRef": "dev",
+        "draft": true
+      },
+      {
+        "pr": 726,
+        "head": "4d2acf0c7f0bbee5c6494a9a892692ac2604735d",
+        "baseRef": "dev",
+        "draft": true
+      },
+      {
+        "pr": 725,
+        "head": "13fd1629cf4b9cbf8a7d9bdd3737f1741215ad01",
+        "baseRef": "dev",
+        "draft": true
+      },
+      {
+        "pr": 708,
+        "head": "a671cdbcfac257fb545715520e2a3f4d5673e2c7",
+        "baseRef": "integration/fayo-final-be-20261203",
+        "draft": true
+      },
+      {
+        "pr": 703,
+        "head": "a727762c8a618cd3f8a084b00afd89b303feb075",
+        "baseRef": "fix/fayo-holdings-path-assert-20261203",
+        "draft": true
+      },
+      {
+        "pr": 702,
+        "head": "64aba76de57131437aa99432a70288ae7039a296",
+        "baseRef": "dev",
+        "draft": true
+      },
+      {
+        "pr": 678,
+        "head": "97d2ec0fd8fd0925c3e43ffdb02236ec0fb2c1be",
+        "baseRef": "dev",
+        "draft": true
+      },
+      {
+        "pr": 677,
+        "head": "63e496ffa5106338a5083f2cf9ee9a4f90aa5bb0",
+        "baseRef": "fix/fayo-webhook-exact-input-20261202",
+        "draft": true
+      },
+      {
+        "pr": 676,
+        "head": "5534b19862bea901f4637543fce550b8d36c0c82",
+        "baseRef": "fix/fayo-ui-remaining-contrast-20261202",
+        "draft": true
+      },
+      {
+        "pr": 675,
+        "head": "3d5d35fea237dd749055107d92c94c416c57c4f8",
+        "baseRef": "fix/fayo-ui-remaining-contrast-20261202",
+        "draft": true
+      },
+      {
+        "pr": 674,
+        "head": "2ee95832efafa935d91683444b0f1d8e63d22e13",
+        "baseRef": "integration/fayo-ui-combined-20261202",
+        "draft": true
+      },
+      {
+        "pr": 673,
+        "head": "b0832a9b67259f5903e29598d0f67ad3ddac2f8f",
+        "baseRef": "fix/fayo-ui-reader-reentrancy-20261202",
+        "draft": true
+      },
+      {
+        "pr": 672,
+        "head": "419ef08b1a512337e5ef28c05ddde91821b663bb",
+        "baseRef": "work/fayo-ui-technical-feishu-integration",
+        "draft": true
+      },
+      {
+        "pr": 671,
+        "head": "76194aeab214137531666104074325916d8f62ef",
+        "baseRef": "dev",
+        "draft": true
+      },
+      {
+        "pr": 670,
+        "head": "d9af17626a5b0c3a3ac5acdbd92edf1c1262e2d7",
+        "baseRef": "fix/fayo-dual-ui-20261202",
+        "draft": true
+      },
+      {
+        "pr": 669,
+        "head": "da57f7d208c1dd5554b98c5995aa9291e0dab70c",
+        "baseRef": "dev",
+        "draft": true
+      },
+      {
+        "pr": 668,
+        "head": "0bc05afb9dab78cf36f5db2d32d439f7202af641",
+        "baseRef": "dev",
+        "draft": true
+      }
+    ]
+  },
+  "sharedFileResponsibility": [
+    {
+      "owner": "原753整合执行者",
+      "scope": [
+        "C08策略比较",
+        "D04角色证据",
+        "D06实验生命周期",
+        "E01原设计",
+        "E04简报生产",
+        "E06静态包/SW"
+      ],
+      "action": "已完成同树合并，原827替代关闭"
+    },
+    {
+      "owner": "原703审计执行者",
+      "scope": [
+        "paper-application-service.js的repairPositions/saveLegacy",
+        "原真实market浏览器与账本反例",
+        "A01/A05来源证据"
+      ],
+      "action": "只带真实新修复/反例，沿正常整合后的原分支；不搬运已吸收旧树"
+    },
+    {
+      "owner": "原141的833执行者及后续整合者",
+      "headAtSnapshot": "3221bc89acde40fb4b57520841c970ba50e28fce",
+      "scope": [
+        "decision-evidence.js原财报文件身份回调",
+        "market.js复权口径标签",
+        "paper-application-service.js权益认购newExposureAllowed",
+        "sw.js的141-knowledge2"
+      ],
+      "action": "原分支保留待验成果；与本线不同逻辑区逐区域合并，保留新成本守卫，合成唯一SW代次；不统计141进度"
+    },
+    {
+      "owner": "整合执行者",
+      "scope": [
+        "HANDOFF.md",
+        "DEPLOYMENT.md",
+        "browser-suites.json"
+      ],
+      "action": "保留双方历史前缀和原步骤；不将旧绿灯转借新树"
+    },
+    {
+      "owner": "原历史条款/A05执行者",
+      "scope": [
+        "prior-task-crosswalk",
+        "prior65-index",
+        "original-items.tsv",
+        "tasks.tsv",
+        "CAPABILITY_CLOSURE"
+      ],
+      "action": "原ID与原缺文/现场边界保留；open快照无其他分支修改这些确切索引"
+    }
+  ],
+  "inheritedValidation": {
+    "tree": "484ac546ef4e9567409b7c967f4f5be2cf686287",
+    "pr753RequiredGates": 14,
+    "checks": 25,
+    "mainNative": {
+      "passed": 14757,
+      "total": 14757,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "browser": {
+      "run": 47807610011,
+      "job": 146589488965,
+      "batches": 66,
+      "scripts": 71,
+      "exitCode": 0,
+      "executedSteps": [
+        15,
+        16,
+        17
+      ]
+    },
+    "mainRun": 47807609934,
+    "localOriginalCounterexamples": {
+      "fileGroups": [
+        12,
+        3,
+        4
+      ],
+      "passGroups": [
+        181,
+        26,
+        29
+      ],
+      "negativeCounts": 0,
+      "sameTree": true,
+      "rerunForThisDraft": false,
+      "overlapWarning": "可与完整CI重叠，禁止相加成独立总量"
+    }
+  },
+  "independentReviewOfNewDelta": {
+    "paperRepairCostGuard": "原锁内、数量检查后、发布前拒绝成本与canonical lot不符；正例保持权威账本与档案，原真实浏览器断言核验通过；未改费用/交易公式。",
+    "indicatorFailureWrapper": "总体unknown/failedAt优先于旧成功前缀；原数学、预热、合法缺失保持；原归一器/私有journal/读回反例有消费者。",
+    "b03Clarification": "仅固定原函数的两分支/日期/分页来源事实，原生成抽取结果全相同；未准入/未知费用许可保持。",
+    "e02Delta": "独立五文件blob/SHA、原状态/权限/原因与SW审查通过；实际最终包2096090字节、预留后38。最终完整assistant原分页超时仍保留；八例新空态与单文件成功不代替新头完整门禁。回执见increment-703-evidence-20261207/e02-preview-peer-review.json。"
+  },
+  "specificUnclosedSourceOrCodeGaps": [],
+  "activationConditions": [
+    "固定实际修复接续候选准确head/tree及最新目标base；仅核实际新增交叉改动，确保本审查的保留事实仍成立。",
+    "新候选通过全部原必需后台、浏览器、research36、静态交互、构建/启动、提交覆盖、smoke及审查；关键步骤实际执行。",
+    "若纳入E02前端增量，独立核对空态/无权/未知语义，保留原路由；实际最终单文件不超过2097152字节且保留1024字节发布余量，按新树验证SW。",
+    "合并前读回head/base，以expected head正常合并实际修复接续PR，再确认真实merge tree与受测tree完全一致。",
+    "满足条件后才把A04正式计为+1；本草稿本身不改变12/41，也不自动结案A01/A02/A03/A05或任何生产/现场条目。"
+  ],
+  "finalBinding": {
+    "pr": 834,
+    "head": null,
+    "tree": null,
+    "base": "2f73af97cae965ccde4d8cd2c6dbf8850981592a",
+    "requiredChecks": null,
+    "merge": null,
+    "mergeTree": null,
+    "effectiveAt": null,
+    "originalPR": 703
+  },
+  "provenance": {
+    "fullAuditReceiptSha256": "94627ff15b5fda78446693032cd2e9bb3d033400565be571f0f090be8e25bfc3",
+    "openSnapshotArtifactSha256": "d4bdaa1e9e61265fd9dfcfcb2a5851bc85bbe522d8bdc82bb6f1cf583a2e3c42",
+    "reproducibleSources": [
+      "GitHub original heads/base trees listed above",
+      "original PR files API pages; 678 second page included",
+      "original source blobs and consumers at reviewed tree"
+    ],
+    "intendedRepositoryPath": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a04-absorption-review-20261207.json"
+  },
+  "productionWrites": [],
+  "providerRequests": 0,
+  "newFees": 0,
+  "reviewOnly": true,
+  "carrierContinuation": {
+    "reason": "Original703 -> latest dev sync would import >65 historical commits and fail unchanged push-range selection. No gate changed.",
+    "sequence": [
+      "Retarget original703 unchanged a727 head to dev; normal merge proof is exactly current484ac tree, with four original per-SHA smoke proofs.",
+      "Original703 is closed only after current base L0/coverage and normal same-tree historical merge; no new original41 acceptance.",
+      "Create actual source-repair continuation from that confirmed dev. Only this new L4 complete-gate and normal same-tree merge may activate A04."
+    ],
+    "gateChanges": false,
+    "forcePush": false,
+    "original703IsNotFinalRepairCarrier": true,
+    "confirmedOriginal703Merge": "2f73af97cae965ccde4d8cd2c6dbf8850981592a",
+    "confirmedOriginal703Tree": "484ac546ef4e9567409b7c967f4f5be2cf686287",
+    "actualSuccessorPR": 834
+  }
+}

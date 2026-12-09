@@ -41,3 +41,34 @@ test('normal dry run and explicit restore preserve all original bytes and schema
  assert.equal(restore(x.saved,x.out).restored,false);assert.equal(fs.existsSync(x.out),false);
  assert.equal(restore(x.saved,x.out,{apply:true}).restored,true);assert.deepEqual(fs.readFileSync(path.join(x.out,'state.json')),fs.readFileSync(x.input));
 });
+test('multi-file backup rejects an earlier member replaced while a later member is opened',t=>{
+ const x=fixture(t),second=path.join(x.dir,'second.json');fs.writeFileSync(second,'revision');
+ const open=fs.openSync;let injected=false;
+ t.mock.method(fs,'openSync',(file,...args)=>{
+  if(!injected&&file===second){injected=true;fs.renameSync(x.input,x.input+'.prior');fs.writeFileSync(x.input,'replaced');}
+  return open.call(fs,file,...args);
+ });
+ try{assert.throws(()=>backup([x.input,second],x.saved),{code:'BACKUP_SOURCE_CHANGED'});}finally{t.mock.restoreAll();}
+ assert.equal(injected,true);assert.equal(fs.existsSync(x.saved),false);
+ assert.equal(fs.readFileSync(x.input,'utf8'),'replaced');assert.equal(fs.readFileSync(x.input+'.prior','utf8'),'original');
+ assert.equal(fs.readFileSync(second,'utf8'),'revision');
+});
+test('multi-file backup rejects deletion of an earlier member during later capture',t=>{
+ const x=fixture(t),second=path.join(x.dir,'second.json');fs.writeFileSync(second,'revision');
+ const open=fs.openSync;let injected=false;
+ t.mock.method(fs,'openSync',(file,...args)=>{
+  if(!injected&&file===second){injected=true;fs.unlinkSync(x.input);}
+  return open.call(fs,file,...args);
+ });
+ try{assert.throws(()=>backup([x.input,second],x.saved),{code:'BACKUP_SOURCE_CHANGED'});}finally{t.mock.restoreAll();}
+ assert.equal(injected,true);assert.equal(fs.existsSync(x.saved),false);assert.equal(fs.existsSync(x.input),false);
+});
+test('stable multi-file capture retains original manifest, byte budget and exact restore',t=>{
+ const x=fixture(t),second=path.join(x.dir,'second.json');fs.writeFileSync(second,'revision');
+ const manifest=backup([x.input,second],x.saved,{maxTotalBytes:16});
+ assert.deepEqual(verify(x.saved),manifest);assert.deepEqual(manifest.files.map(v=>v.name),['state.json','second.json']);
+ assert.equal(restore(x.saved,x.out,{apply:true}).restored,true);
+ assert.equal(fs.readFileSync(path.join(x.out,'state.json'),'utf8'),'original');
+ assert.equal(fs.readFileSync(path.join(x.out,'second.json'),'utf8'),'revision');
+ assert.throws(()=>backup([x.input,second],path.join(x.dir,'over-budget'),{maxTotalBytes:15}),{code:'BACKUP_BYTE_BUDGET_EXCEEDED'});
+});

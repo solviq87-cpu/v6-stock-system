@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "baselineHead": "fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+  "scope": "现有公式独立数学与定量响应补验，D01整项仍pending",
+  "files": [
+    {
+      "path": "receipt.json",
+      "bytes": 10417,
+      "sha256": "77036d7cc20bb3ccf57aafce462587cb7872ed4410e705643961bcc80cfbafaf"
+    },
+    {
+      "path": "independent-review.json",
+      "bytes": 5352,
+      "sha256": "179b348988d85ba1542daf5a7148ff5194b3e2d806a5a131fe167fed8ee1bc79"
+    },
+    {
+      "path": "execution.json",
+      "bytes": 800,
+      "sha256": "e3da42dc7a8d26f65061406126bf5445cef2e319bc5cfe7e70102fa1df5b2852"
+    },
+    {
+      "path": "directed.tap.json",
+      "bytes": 7847,
+      "sha256": "60cdd65d49ab5fb55697455711c4db8c27b6f711c928b47d8305e5b96c6efc87"
+    },
+    {
+      "path": "syntax.log.json",
+      "bytes": 207,
+      "sha256": "75adbb05299d1b2b165df8e6319ad40800cae97a855c6cd136d212d5b43952f9"
+    },
+    {
+      "path": "diff-check.log.json",
+      "bytes": 211,
+      "sha256": "faef97da056ea281f69d38c35c55324e158a742bcab2d22261ada1c692ee8cd1"
+    },
+    {
+      "path": "d01-math-tests.patch",
+      "bytes": 9413,
+      "sha256": "f27e3d3e94d1add874b1c413533af93908259e7ae7bd68c52ab4159a007da67d"
+    }
+  ]
+}

@@ -114,6 +114,33 @@ test('P0 separates frozen stock prices and independent current source quotes',as
  assert.equal(projectCardPrices({...row,poolDay:'20261204',quoteAt:q.quoteAt,receivedAt:q.receivedAt},q,now).current,null);
  assert.equal(JSON.stringify(row),before);
 });
+test('B05 card price bases preserve adjusted historical records without admitting adjusted or withdrawn current quotes',async()=>{
+ const {projectCardPrices}=await evidence,now=at('2026-12-04','10:14');
+ const q={code:'600000',price:12,pct:2,quoteAt:now-1000,receivedAt:now-500,publishedAt:now,
+  tradeDate:'2026-12-04',quoteSource:'tencent',priceBasis:'unadjusted',quoteStatus:'recent-unverified'};
+ const row={...q,price:8,adjust:'qfq'};delete row.priceBasis;
+ const result=projectCardPrices(row,q,now);
+ assert.equal(result.record.priceBasis,'qfq');assert.equal(result.record.price,8);
+ assert.equal(result.current.price,12,'different explicit price bases do not create a false same-basis conflict');
+ for(const patch of [{adjust:'qfq'},{adjustment:'hfq'},{retractedAt:now},{expired:true},{withdrawn:true},
+  {evidenceStatus:'withdrawn'},{quoteMode:'historical'},{publishedAt:now+1},{publishedAt:now-600}]){
+  const denied=projectCardPrices({...row,quoteAt:now-60000,receivedAt:now-59000},{...q,...patch},now);
+  assert.equal(denied.current,null,JSON.stringify(patch));assert.ok(denied.reason);
+  assert.equal(denied.record.price,8,'the original recorded price remains readable');
+ }
+ const conflict=projectCardPrices({...row,priceBasis:'unadjusted'},null,now);
+ assert.equal(conflict.record.priceBasis,'unknown');assert.equal(conflict.record.status,'原记录待核验');
+});
+test('B05 original dashboard null price basis keeps its unverified display contract without erasing an explicit adjusted alias',async()=>{
+ const {projectCardPrices}=await evidence,{dashboardView}=require('../src/core/dashboard-view'),now=at('2026-12-04','10:14');
+ const row={code:'600000',price:8,quoteAt:now-60000,receivedAt:now-59000,quoteSource:'tencent'};
+ const quote={code:row.code,price:12,quoteAt:now-1000,receivedAt:now-500,quoteSource:'tencent',canTrade:true,canNotify:true};
+ const projected=dashboardView({stocksAt:now,stocks:[quote],candidatePool:[row]},null,now).rows[0];
+ assert.equal(projected.currentQuote.priceBasis,null);
+ const shown=projectCardPrices(row,projected.currentQuote,now);
+ assert.equal(shown.current.price,12);assert.equal(shown.current.priceBasis,null);
+ assert.equal(projectCardPrices(row,{...projected.currentQuote,adjust:'qfq'},now).current,null);
+});
 test('P0 distinguishes current market distribution from stale, scoped or contradictory batches',async()=>{
  const {currentDistribution,currentBreadthSample}=await evidence,now=at('2026-12-04','10:14'),day='2026-12-04';
  const r={kind:'market-distribution-intraday',day,source:'打板客',scope:'沪深京 A 股（含 ST）',quoteAt:now-60000,knownAt:now-1000,observed:5000,total:5400,adv:1800,dec:3160,flat:40,upLimit:33,downLimit:5};

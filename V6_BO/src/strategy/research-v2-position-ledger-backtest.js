@@ -1,6 +1,6 @@
 'use strict';
 const {scanUniverse}=require('./research-v2-universe-scanner');
-const {atLockedLimit,historicalStock,assertAligned,historicalLimitEvidence}=require('./historical-session');
+const {HISTORICAL_STATUS_POLICY,invalidHistoricalStatus,atLockedLimit,historicalStock,assertAligned,historicalLimitEvidence}=require('./historical-session');
 const {validateRiskLimits,evaluatePreviousCloseRisk}=require('../core/portfolio-risk-gate');
 const {validateExecutionRisk,executionCapacity}=require('../core/execution-risk');
 const {performanceStatistics}=require('../core/performance-statistics');
@@ -163,7 +163,7 @@ function ledgerBacktest({stocks=[],start=27,end,initialCash=100000,topN=3,holdDa
   const ranked=typeof selectCandidates==='function'?selectCandidates(input,day).map(symbol=>({symbol:String(symbol)})):
    scanUniverse({stocks:input,now,maxAgeMs}).items.filter(x=>x.tradable);
   const slots=Math.max(0,topN-positions.size);
-  const eligible=new Set(input.filter(s=>!s.isST&&!s.suspended&&s.tradable!==false).map(s=>String(s.symbol)));
+  const eligible=new Set(input.filter(s=>!invalidHistoricalStatus(s)&&!s.isST&&!s.suspended&&s.tradable!==false).map(s=>String(s.symbol)));
   const rankedSymbols=[...new Set(ranked.map(x=>x.symbol))];
   const available=rankedSymbols.filter(symbol=>byCode.has(symbol)&&!positions.has(symbol)&&eligible.has(symbol)).slice(0,slots);
   executionCounts.rankedSignals+=rankedSymbols.length;
@@ -198,7 +198,7 @@ function ledgerBacktest({stocks=[],start=27,end,initialCash=100000,topN=3,holdDa
   entryQuantityBasis:'affordable lot-rounded quantity at modeled opening before participation cap; not original brokerage order quantity',
   coverageNote:'observed paper completion fractions; open or company-action-unknown cohorts retained; no fill or return certification',
   allMarketSignals:false,partialEntryUsesActualOrderQuantity:false,executionCertified:false,predictiveProbability:null,canTrade:false,canTrain:false};
- return {...historicalLimitEvidence(orders),signalExecution,dataProvenance:{source,mode:selectCandidates?'test-selector':'strategy-scanner',syntheticOrImported:source==='imported'||source==='simulated'},
+ return {historicalStatusPolicy:HISTORICAL_STATUS_POLICY,...historicalLimitEvidence(orders),signalExecution,dataProvenance:{source,mode:selectCandidates?'test-selector':'strategy-scanner',syntheticOrImported:source==='imported'||source==='simulated'},
   cashFlows,statistics:performanceStatistics(equity,{initialCash,trades}),equity,orders,trades,openPositions:[...positions.values()],cash:+cash.toFixed(2),warnings,
   metrics:{...historicalLimitEvidence(orders),initialCash,finalEquity:last.value,returnPct:+((last.value/initialCash-1)*100).toFixed(4),
    maxDrawdownPct:+(maxDD*100).toFixed(4),riskPauseDays,closedTrades:trades.length,

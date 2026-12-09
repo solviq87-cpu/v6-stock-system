@@ -1,0 +1,45 @@
+{
+  "sourceHead": "beee29458f43e6aef9926ea627372895748a1de5",
+  "files": [
+    {
+      "path": "V6_BO/public/nova/daily-pick-review.mjs",
+      "sha256": "4684ecaba291942a0a356ceed45b214fe942bf10d17fa86bb861bb2379af839a",
+      "gitBlob": "fe6233e958bcd0a581a4e2652c4559321ff08c71"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-review-linkage-browser.cjs",
+      "sha256": "5b587a3442e21e3e945ba8e0ee22c0759c6afe96d61f8525c8c12838decec694",
+      "gitBlob": "e2beed5e2832cf2160290962e5628b4f0cba353f"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-pick-review-browser.cjs",
+      "sha256": "5664e3524edb633976112dcff8a8cda9c3897bee15f8a059be7185f4179f58e5",
+      "gitBlob": "6bf65e1b88c73fd5336cfffa34e40a43f8ee4224"
+    },
+    {
+      "path": "V6_BO/public/nova/product-shell.css",
+      "sha256": "34044b8f5a50df29d3e230f06cf95d21977a8455a38a53a70e0f7fee3d856f50",
+      "gitBlob": "52ad969f8d2694e88dd46ad873905ffd3ede21d2"
+    },
+    {
+      "path": "V6_BO/src/core/daily-pick-review.js",
+      "sha256": "c407421096c1c9eef6f8c2d8b6f591bfe33ae8e02b520524af9bc84e79dd71d3",
+      "gitBlob": "10e80b8dd500f6194644ca42182f51c8e1af5618"
+    },
+    {
+      "path": "V6_BO/src/core/pick-review-diagnostics.js",
+      "sha256": "5ab589e8f819a35b4ac3f18b95bbe8a20419f358db4db02bbaf1a84221e99319",
+      "gitBlob": "c86ce56f82b8dc42672b075e0fc0f304e6a58f1d"
+    },
+    {
+      "path": "V6_BO/tests/helpers/pick-linkage-fixture.js",
+      "sha256": "c4500f8a7726580a6962a9e7d7680eaaf3fc6518e6ecfe386b155b3f91a83651",
+      "gitBlob": "f785991faf881b846770aec1090411eb6abd1ed1"
+    },
+    {
+      "path": "V6_BO/tests/helpers/review-case-fixture.js",
+      "sha256": "20c1807de711ee08ce3b7d074e257fd4362da77cf3753a355b29dab1436dec41",
+      "gitBlob": "b0fd2a1d914cbe7256148140a298093fc628f76d"
+    }
+  ]
+}

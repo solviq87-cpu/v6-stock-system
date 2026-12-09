@@ -1,0 +1,548 @@
+{
+  "completed": true,
+  "scope": "synthetic past trading session; original native product and HTTP; not a real-data or return validation",
+  "cases": [
+    {
+      "id": "quant",
+      "width": 1366,
+      "displayedRows": 50,
+      "serverRows": 50,
+      "scopeTotal": 250,
+      "symbol": "600000",
+      "price": 10.4,
+      "canTradeCertified": false
+    },
+    {
+      "id": "kline",
+      "width": 1366,
+      "symbol": "600000",
+      "originalRows": 240,
+      "noFutureBar": true,
+      "nativeDrawerVisible": true
+    },
+    {
+      "id": "analyze",
+      "width": 1366,
+      "symbol": "600000",
+      "price": 10.4,
+      "ma5": 10.08,
+      "nativeMaVisible": true,
+      "analysisRequests": 1,
+      "httpStatus": 200,
+      "flowUnavailable": true
+    },
+    {
+      "id": "marks",
+      "width": 1366,
+      "cutoff": "2026-11-30",
+      "nativeCutoffVisible": true
+    },
+    {
+      "id": "search",
+      "width": 1366,
+      "matchedSymbol": "600001",
+      "matched": 1,
+      "validEmpty": 0,
+      "previousResultRemoved": true
+    },
+    {
+      "id": "matches",
+      "width": 1366,
+      "firstPage": 50,
+      "secondPage": 50,
+      "displayedUnique": 100,
+      "sameSnapshot": true,
+      "fullMarketCertified": false
+    },
+    {
+      "id": "strategyStats",
+      "width": 1366,
+      "independentRule14": 1,
+      "rawAttributedRows": 2,
+      "gpt": 1,
+      "nativeCountVisible": true
+    },
+    {
+      "id": "strategyDashboard",
+      "width": 1366,
+      "inputRows": 3,
+      "uniqueSymbols": 2,
+      "symbol": "600000",
+      "score": 0,
+      "nativeScoreVisible": true,
+      "duplicateAttributionRowsPreserved": true
+    },
+    {
+      "id": "paper.read",
+      "width": 1366,
+      "cash": 100000,
+      "initial": 100000,
+      "positions": 0,
+      "nativeAccountVisible": true,
+      "maintenanceOpenSurvivedAuthoritativeRead": true,
+      "maintenanceCloseSurvivedAuthoritativeRead": true
+    },
+    {
+      "id": "paper.toggle",
+      "width": 1366,
+      "enabled": false,
+      "authorityRevision": 2,
+      "nativeReadback": true
+    },
+    {
+      "id": "paper.setInitialKeep",
+      "width": 1366,
+      "initial": 221366,
+      "cashPreserved": true,
+      "authorityRevision": 3,
+      "nativeReview": true
+    },
+    {
+      "id": "paper.setInitial",
+      "width": 1366,
+      "initial": 231366,
+      "cash": 231366,
+      "authorityRevision": 4,
+      "nativeReview": true
+    },
+    {
+      "id": "paper.repairPositions",
+      "width": 1366,
+      "cash": 231366,
+      "authorityRevision": 4,
+      "emptyBookOnly": true,
+      "nativeReview": true
+    },
+    {
+      "id": "paper.archivePhantomTrades",
+      "width": 1366,
+      "cash": 231366,
+      "authorityRevision": 4,
+      "emptyBookOnly": true,
+      "nativeReview": true
+    },
+    {
+      "id": "paper.reset",
+      "width": 1366,
+      "cash": 231366,
+      "authorityRevision": 5,
+      "emptyBookOnly": true,
+      "nativeReview": true
+    },
+    {
+      "id": "auctionLog",
+      "width": 1366,
+      "archivedRows": 1,
+      "score": 88,
+      "nativeArchiveVisible": true
+    },
+    {
+      "id": "auctionReview",
+      "width": 1366,
+      "day": "20261130",
+      "close": 10,
+      "nativeEvidenceVisible": true
+    },
+    {
+      "id": "indices",
+      "width": 1366,
+      "quotes": 4,
+      "price": 100,
+      "changePct": 1.01,
+      "quoteAt": 1796092200000,
+      "transportFixtureOnly": true,
+      "crossValidated": false
+    },
+    {
+      "id": "backtestStart",
+      "width": 1366,
+      "stocks": 250,
+      "samples": 9750,
+      "excludedUnfinishedBars": 250,
+      "nativeCompleted": true,
+      "executionSimulated": false
+    },
+    {
+      "id": "backtestRead",
+      "width": 1366,
+      "samples": 9750,
+      "sameRecordedAt": true,
+      "nativeReadback": true,
+      "persistenceCertified": false
+    },
+    {
+      "id": "quant",
+      "width": 390,
+      "displayedRows": 50,
+      "serverRows": 50,
+      "scopeTotal": 250,
+      "symbol": "600000",
+      "price": 10.4,
+      "canTradeCertified": false
+    },
+    {
+      "id": "kline",
+      "width": 390,
+      "symbol": "600000",
+      "originalRows": 240,
+      "noFutureBar": true,
+      "nativeDrawerVisible": true
+    },
+    {
+      "id": "analyze",
+      "width": 390,
+      "symbol": "600000",
+      "price": 10.4,
+      "ma5": 10.08,
+      "nativeMaVisible": true,
+      "analysisRequests": 1,
+      "httpStatus": 200,
+      "flowUnavailable": true
+    },
+    {
+      "id": "marks",
+      "width": 390,
+      "cutoff": "2026-11-30",
+      "nativeCutoffVisible": true
+    },
+    {
+      "id": "search",
+      "width": 390,
+      "matchedSymbol": "600001",
+      "matched": 1,
+      "validEmpty": 0,
+      "previousResultRemoved": true
+    },
+    {
+      "id": "matches",
+      "width": 390,
+      "firstPage": 50,
+      "secondPage": 50,
+      "displayedUnique": 100,
+      "sameSnapshot": true,
+      "fullMarketCertified": false
+    },
+    {
+      "id": "strategyStats",
+      "width": 390,
+      "independentRule14": 1,
+      "rawAttributedRows": 2,
+      "gpt": 1,
+      "nativeCountVisible": true
+    },
+    {
+      "id": "strategyDashboard",
+      "width": 390,
+      "inputRows": 3,
+      "uniqueSymbols": 2,
+      "symbol": "600000",
+      "score": 0,
+      "nativeScoreVisible": true,
+      "duplicateAttributionRowsPreserved": true
+    },
+    {
+      "id": "paper.read",
+      "width": 390,
+      "cash": 231366,
+      "initial": 231366,
+      "positions": 0,
+      "nativeAccountVisible": true,
+      "maintenanceOpenSurvivedAuthoritativeRead": true,
+      "maintenanceCloseSurvivedAuthoritativeRead": true
+    },
+    {
+      "id": "paper.toggle",
+      "width": 390,
+      "enabled": false,
+      "authorityRevision": 6,
+      "nativeReadback": true
+    },
+    {
+      "id": "paper.setInitialKeep",
+      "width": 390,
+      "initial": 220390,
+      "cashPreserved": true,
+      "authorityRevision": 7,
+      "nativeReview": true
+    },
+    {
+      "id": "paper.setInitial",
+      "width": 390,
+      "initial": 230390,
+      "cash": 230390,
+      "authorityRevision": 8,
+      "nativeReview": true
+    },
+    {
+      "id": "paper.repairPositions",
+      "width": 390,
+      "cash": 230390,
+      "authorityRevision": 8,
+      "emptyBookOnly": true,
+      "nativeReview": true
+    },
+    {
+      "id": "paper.archivePhantomTrades",
+      "width": 390,
+      "cash": 230390,
+      "authorityRevision": 8,
+      "emptyBookOnly": true,
+      "nativeReview": true
+    },
+    {
+      "id": "paper.reset",
+      "width": 390,
+      "cash": 230390,
+      "authorityRevision": 9,
+      "emptyBookOnly": true,
+      "nativeReview": true
+    },
+    {
+      "id": "auctionLog",
+      "width": 390,
+      "archivedRows": 1,
+      "score": 88,
+      "nativeArchiveVisible": true
+    },
+    {
+      "id": "auctionReview",
+      "width": 390,
+      "day": "20261130",
+      "close": 10,
+      "nativeEvidenceVisible": true
+    },
+    {
+      "id": "indices",
+      "width": 390,
+      "quotes": 4,
+      "price": 100,
+      "changePct": 1.01,
+      "quoteAt": 1796092200000,
+      "transportFixtureOnly": true,
+      "crossValidated": false
+    },
+    {
+      "id": "backtestStart",
+      "width": 390,
+      "stocks": 250,
+      "samples": 9750,
+      "excludedUnfinishedBars": 250,
+      "nativeCompleted": true,
+      "executionSimulated": false
+    },
+    {
+      "id": "backtestRead",
+      "width": 390,
+      "samples": 9750,
+      "sameRecordedAt": true,
+      "nativeReadback": true,
+      "persistenceCertified": false
+    }
+  ],
+  "pageErrors": [],
+  "externalRequests": [],
+  "paperMaintenance": {
+    "completed": true,
+    "scope": "synthetic nonempty opening records; original isolated server, native maintenance and HTTP; canonical files survive full service restarts",
+    "actualDevice": false,
+    "productionVerified": false,
+    "realTrades": 0,
+    "realExternalMessages": 0,
+    "pageErrors": [],
+    "externalRequests": [],
+    "results": [
+      {
+        "id": "paper.maintenance.permissions",
+        "width": 1366,
+        "anonymousDenied": true,
+        "approvedViewerDenied": true,
+        "privateRecordsHidden": true,
+        "authorityAndCompatibilityBytesUnchanged": true
+      },
+      {
+        "id": "paper.repairPositions",
+        "scenario": "conflicting-cost-rejected",
+        "width": 1366,
+        "httpStatus": 200,
+        "businessAccepted": false,
+        "revision": 1,
+        "cash": 497795,
+        "shares": 200,
+        "basis": 2000,
+        "originalTradesAndArchivePreserved": true,
+        "authorityAndCompatibilityBytesUnchanged": true,
+        "nativeConfirmation": true
+      },
+      {
+        "id": "paper.repairPositions",
+        "scenario": "conflicting-quantity-rejected",
+        "width": 1366,
+        "httpStatus": 200,
+        "businessAccepted": false,
+        "revision": 1,
+        "shares": 100,
+        "authorityAndCompatibilityBytesUnchanged": true,
+        "nativeConfirmation": true
+      },
+      {
+        "id": "paper.archivePhantomTrades",
+        "scenario": "nonempty-archive-persists",
+        "width": 1366,
+        "httpStatus": 200,
+        "businessAccepted": true,
+        "changed": 1,
+        "revision": 2,
+        "canonicalCashSharesCostsUnchanged": true,
+        "retainedTradeCount": 1,
+        "archiveCount": 2,
+        "originalArchivePreserved": true,
+        "originalGhostFieldsPreserved": true,
+        "nativeConfirmation": true,
+        "authoritySha256": "29c32c171abb02e632dcdcd79557bd7d3fe2335960459469ad46658edbc1cc07"
+      },
+      {
+        "id": "paper.repairPositions",
+        "scenario": "valid-nonempty-unchanged",
+        "width": 1366,
+        "httpStatus": 200,
+        "businessAccepted": true,
+        "changed": 0,
+        "revision": 2,
+        "authorityAndCompatibilityBytesUnchanged": true,
+        "nativeConfirmation": true
+      },
+      {
+        "id": "paper.archivePhantomTrades",
+        "scenario": "valid-nonempty-unchanged",
+        "width": 1366,
+        "httpStatus": 200,
+        "businessAccepted": true,
+        "changed": 0,
+        "revision": 2,
+        "authorityAndCompatibilityBytesUnchanged": true,
+        "nativeConfirmation": true
+      },
+      {
+        "id": "paper.repairPositions",
+        "scenario": "nonauthoritative-projection-restored",
+        "width": 1366,
+        "httpStatus": 200,
+        "businessAccepted": true,
+        "changed": 1,
+        "previousProjectionBasis": 900,
+        "canonicalBasis": 1005,
+        "readbackBasis": 1005,
+        "revision": 3,
+        "canonicalCashSharesCostsUnchanged": true,
+        "originalTradesAndArchivePreserved": true,
+        "nativeConfirmation": true
+      },
+      {
+        "id": "paper.maintenance.restart",
+        "width": 1366,
+        "fullOriginalServiceRestarts": 2,
+        "staleCompatibilityFileDidNotReplaceAuthority": true,
+        "originalArchiveAndTradesPersisted": true,
+        "nativeHoldingsVisible": true,
+        "revision": 3,
+        "authoritySha256": "fa337a779387b3c5e32c2a1dbe0b20a16f58bfafc07680a0158af435d61393bd"
+      },
+      {
+        "id": "paper.maintenance.permissions",
+        "width": 390,
+        "anonymousDenied": true,
+        "approvedViewerDenied": true,
+        "privateRecordsHidden": true,
+        "authorityAndCompatibilityBytesUnchanged": true
+      },
+      {
+        "id": "paper.repairPositions",
+        "scenario": "conflicting-cost-rejected",
+        "width": 390,
+        "httpStatus": 200,
+        "businessAccepted": false,
+        "revision": 1,
+        "cash": 497795,
+        "shares": 200,
+        "basis": 2000,
+        "originalTradesAndArchivePreserved": true,
+        "authorityAndCompatibilityBytesUnchanged": true,
+        "nativeConfirmation": true
+      },
+      {
+        "id": "paper.repairPositions",
+        "scenario": "conflicting-quantity-rejected",
+        "width": 390,
+        "httpStatus": 200,
+        "businessAccepted": false,
+        "revision": 1,
+        "shares": 100,
+        "authorityAndCompatibilityBytesUnchanged": true,
+        "nativeConfirmation": true
+      },
+      {
+        "id": "paper.archivePhantomTrades",
+        "scenario": "nonempty-archive-persists",
+        "width": 390,
+        "httpStatus": 200,
+        "businessAccepted": true,
+        "changed": 1,
+        "revision": 2,
+        "canonicalCashSharesCostsUnchanged": true,
+        "retainedTradeCount": 1,
+        "archiveCount": 2,
+        "originalArchivePreserved": true,
+        "originalGhostFieldsPreserved": true,
+        "nativeConfirmation": true,
+        "authoritySha256": "29c32c171abb02e632dcdcd79557bd7d3fe2335960459469ad46658edbc1cc07"
+      },
+      {
+        "id": "paper.repairPositions",
+        "scenario": "valid-nonempty-unchanged",
+        "width": 390,
+        "httpStatus": 200,
+        "businessAccepted": true,
+        "changed": 0,
+        "revision": 2,
+        "authorityAndCompatibilityBytesUnchanged": true,
+        "nativeConfirmation": true
+      },
+      {
+        "id": "paper.archivePhantomTrades",
+        "scenario": "valid-nonempty-unchanged",
+        "width": 390,
+        "httpStatus": 200,
+        "businessAccepted": true,
+        "changed": 0,
+        "revision": 2,
+        "authorityAndCompatibilityBytesUnchanged": true,
+        "nativeConfirmation": true
+      },
+      {
+        "id": "paper.repairPositions",
+        "scenario": "nonauthoritative-projection-restored",
+        "width": 390,
+        "httpStatus": 200,
+        "businessAccepted": true,
+        "changed": 1,
+        "previousProjectionBasis": 900,
+        "canonicalBasis": 1005,
+        "readbackBasis": 1005,
+        "revision": 3,
+        "canonicalCashSharesCostsUnchanged": true,
+        "originalTradesAndArchivePreserved": true,
+        "nativeConfirmation": true
+      },
+      {
+        "id": "paper.maintenance.restart",
+        "width": 390,
+        "fullOriginalServiceRestarts": 2,
+        "staleCompatibilityFileDidNotReplaceAuthority": true,
+        "originalArchiveAndTradesPersisted": true,
+        "nativeHoldingsVisible": true,
+        "revision": 3,
+        "authoritySha256": "fa337a779387b3c5e32c2a1dbe0b20a16f58bfafc07680a0158af435d61393bd"
+      }
+    ]
+  }
+}

@@ -233,17 +233,32 @@ const AUDIT_OPINIONS={unmodified:'标准无保留意见',qualified:'保留意见
 const safeText=(value,max=1000)=>typeof value==='string'?value.replace(/[\x00-\x1f\x7f]/g,' ').slice(0,max).trim():'';
 const hashOK=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
 const disclosureType=category=>({审计意见:'audit',减持:'shareholding',解禁:'shareholding',股权变化:'shareholding',商誉:'impairment',减值:'impairment',问询:'material-risk',监管:'material-risk',重大风险:'material-risk'})[category]||category;
+// A visible withdrawal is a newer piece of evidence, not an absent row. Keep
+// its identity/receipt until revision selection, then expose an unknown value.
+function financialDeclarationIssue(value){
+ for(const key of ['retracted','withdrawn','revoked','invalidated','superseded','conflict','sourceConflict','quoteSourceConflict'])
+  if(value&&Object.hasOwn(value,key)&&value[key]!==false)return key;
+ for(const key of ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt'])if(value?.[key]!=null)return key;
+ for(const key of ['status','evidenceStatus','quoteStatus','quoteFreshness'])
+  if(typeof value?.[key]==='string'&&/^(?:conflict|conflicting|retracted|withdrawn|revoked|invalidated|superseded|future|expired|unknown)$/i.test(value[key]))return value[key];
+ return null;
+}
 // Child timestamps cannot make an enclosing future/retracted snapshot visible.
 // Missing wrapper clocks are allowed only because each consumed child still
 // requires its own complete receipt; supplied clocks must all be valid.
-function financialEnvelopeVisible(value,asOf){
- if(!value||asOf===null||isTest(value)||value.retracted===true)return false;
+function financialEnvelopeVisible(value,asOf,{allowInvalidated=false}={}){
+ if(!value||asOf===null||isTest(value)||!allowInvalidated&&financialDeclarationIssue(value))return false;
  return ['knownAt','receivedAt','recordedAt','availableAt','createdAt','observedAt','observedAtMs','capturedAt','decisionAt','asOf','publishedAt','updatedAt','publicationDate','updatedDate']
   .filter(key=>Object.hasOwn(value,key)).every(key=>{const at=instant(value[key],['publicationDate','updatedDate'].includes(key));return at!==null&&at<=asOf;});
 }
-function financialRecordMeta(record,code,at,{disclosure=false}={}){
+// Explicitly supplied code and symbol aliases must describe the same security.
+function matchesFinancialCode(record,code){
+ if(!record||String(record.code||record.symbol)!==String(code))return false;
+ return ['code','symbol'].every(key=>record[key]==null||String(record[key])===String(code));
+}
+function financialRecordMeta(record,code,at,{disclosure=false,allowInvalidated=false}={}){
  const received=receipt(record),available=instant(record?.availableAt),published=instant(record?.publishedAt)||instant(record?.publicationDate,true),updated=instant(record?.updatedAt)||instant(record?.updatedDate,true);
- if(!record||String(record.code||record.symbol)!==String(code)||!source(record)||isTest(record)||record.retracted===true||received===null||available===null||received>at||available>at||!hashOK(record.evidenceHash)||!safeText(record.revisionId,120))return null;
+ if(!matchesFinancialCode(record,code)||!source(record)||!financialEnvelopeVisible(record,at,{allowInvalidated})||received===null||available===null||received>at||available>at||!hashOK(record.evidenceHash)||!safeText(record.revisionId,120))return null;
  if(disclosure&&(published===null||updated===null||published>updated||updated>received||updated>available||record.reportDate&&(!dayOK(record.reportDate)||instant(record.reportDate)>published)))return null;
  return {source:source(record),recordedAt:received,availableAt:available,publishedAt:published,updatedAt:updated,reportDate:dayOK(record.reportDate)?record.reportDate:null,
   revisionId:safeText(record.revisionId,120),evidenceHash:record.evidenceHash,url:/^https:\/\/[^\s]+$/.test(record.url||'')?record.url:null};
@@ -252,15 +267,20 @@ function financialDisclosures({versions,archive={},code,asOf}){
  const accepted=[],clues=[],coverage=[],seen=new Map(),conflicts=new Set();
  const add=row=>{
   const key=row.category+'/'+row.id,prior=seen.get(key);
-  if(prior&&row.evidence.recordedAt===prior.evidence.recordedAt&&hash(row)!==hash(prior)){conflicts.add(key);return;}
-  if(!prior||row.evidence.recordedAt>prior.evidence.recordedAt)seen.set(key,row);
+  // Quarantine contradictions at the current receipt, but retain earlier
+  // conflicting rows for replay. A newer receipt supersedes an older conflict.
   accepted.push(row);
+  if(!prior||row.evidence.recordedAt>prior.evidence.recordedAt){seen.set(key,row);conflicts.delete(key);}
+  else if(row.evidence.recordedAt===prior.evidence.recordedAt&&hash(row)!==hash(prior))conflicts.add(key);
  };
  for(const version of versions.slice(0,1000)){
-  if(!version||isTest(version)||version.retracted===true||String(version.symbol||version.code)!==String(code))continue;
+  if(!matchesFinancialCode(version,code)||isTest(version))continue;
   for(const e of list(version.disclosures).slice(0,1000)){
-   const category=disclosureType(e?.category),meta=financialRecordMeta(e,code,asOf,{disclosure:true}),description=safeText(e?.description||e?.title),id=safeText(e?.id,160);
-   if(!meta||!id||!description||!DISCLOSURE_TYPES.some(([type])=>type===category)||e.verified!==true)continue;
+   const category=disclosureType(e?.category),meta=financialRecordMeta(e,code,asOf,{disclosure:true,allowInvalidated:true}),description=safeText(e?.description||e?.title),id=safeText(e?.id,160);
+   if(!meta||!id||!DISCLOSURE_TYPES.some(([type])=>type===category))continue;
+   const invalidationReason=financialDeclarationIssue(version)||financialDeclarationIssue(e);
+   if(invalidationReason){add({id,category,description,verified:false,statementKind:'typed-source-disclosure',invalidationReason,evidence:meta});continue;}
+   if(!description||e.verified!==true)continue;
    if(category==='audit'&&!Object.hasOwn(AUDIT_OPINIONS,e.auditOpinion))continue;
    add({id,category,description,verified:true,statementKind:'typed-source-disclosure',value:finite(e.value)?e.value:null,unit:safeText(e.unit,40)||null,
     auditOpinion:category==='audit'?e.auditOpinion:null,auditLabel:category==='audit'?AUDIT_OPINIONS[e.auditOpinion]:null,
@@ -297,32 +317,35 @@ function financialDisclosures({versions,archive={},code,asOf}){
    }
   }
  }
- const visible=[...seen].filter(([key])=>!conflicts.has(key)).map(([,value])=>value).sort((a,b)=>b.evidence.recordedAt-a.evidence.recordedAt||a.id.localeCompare(b.id));
- const categories=DISCLOSURE_TYPES.map(([id,label])=>{const items=visible.filter(row=>row.category===id),unverified=[...new Map(clues.filter(row=>row.category===id).map(row=>[row.id,row])).values()];return {id,label,status:items.length?'observed':unverified.length?'clues-only':'unknown',items,clues:unverified,missingReason:items.length?null:'尚无当时已知、同股且可核对的'+label+'证据；不能据此断定无风险'};});
+ const invalidations=[...seen].filter(([key,row])=>!conflicts.has(key)&&row.invalidationReason).map(([,row])=>row);
+ const visible=[...seen].filter(([key,value])=>!conflicts.has(key)&&!value.invalidationReason).map(([,value])=>value).sort((a,b)=>b.evidence.recordedAt-a.evidence.recordedAt||a.id.localeCompare(b.id));
+ const categories=DISCLOSURE_TYPES.map(([id,label])=>{const items=visible.filter(row=>row.category===id),unverified=[...new Map(clues.filter(row=>row.category===id).map(row=>[row.id,row])).values()],invalid=invalidations.filter(row=>row.category===id);return {id,label,status:items.length?'observed':unverified.length?'clues-only':'unknown',items,clues:unverified,missingReason:items.length?null:invalid.length?'原'+label+'披露已撤回或失效，不沿用历史值；不能据此断定无风险':'尚无当时已知、同股且可核对的'+label+'证据；不能据此断定无风险'};});
  return {categories,coverage:{observed:categories.filter(c=>c.items.length).length,total:categories.length},sourceCoverage:[...new Map(coverage.map(c=>[c.id,c])).values()],conflicts:[...conflicts].sort(),
-  revisions:accepted.sort((a,b)=>a.evidence.recordedAt-b.evidence.recordedAt||a.id.localeCompare(b.id)),absenceIsNotNoRisk:true};
+  revisions:accepted.sort((a,b)=>a.evidence.recordedAt-b.evidence.recordedAt||a.id.localeCompare(b.id)||hash(a).localeCompare(hash(b))),invalidations,absenceIsNotNoRisk:true};
 }
 const VALUATION_FIELDS=[['peTtm','滚动市盈率','ratio','TTM'],['pb','市净率','ratio','latest-disclosed-book'],['dividendYieldPct','近12个月现金股息率','percent','trailing-12m-cash-dividend']];
 function financialValuation({versions,code,asOf}){
  const observations=[],conflicts=new Set(),byIdentity=new Map();
  for(const version of versions.slice(0,1000)){
-  if(!version||isTest(version)||version.retracted===true||String(version.symbol||version.code)!==String(code))continue;
+  if(!matchesFinancialCode(version,code)||isTest(version))continue;
   for(const row of list(version.valuationObservations).slice(0,1000)){
-   const meta=financialRecordMeta(row,code,asOf),observed=instant(row?.observedAt),definition=VALUATION_FIELDS.find(([id])=>id===row?.metric),published=instant(row?.financialPublishedAt);
-   if(!meta||!definition||observed===null||observed>meta.recordedAt||observed>meta.availableAt||published===null||published>observed||row.unit!==definition[2]||row.basis!==definition[3]||row.currency!=='CNY'||row.priceBasis!=='unadjusted'||!finite(row.value))continue;
-   const item={metric:row.metric,value:row.value,unit:row.unit,basis:row.basis,currency:row.currency,priceBasis:row.priceBasis,observedAt:observed,financialPublishedAt:published,evidence:meta,industry:row.industry||null};
+   const meta=financialRecordMeta(row,code,asOf,{allowInvalidated:true}),observed=instant(row?.observedAt),definition=VALUATION_FIELDS.find(([id])=>id===row?.metric),published=instant(row?.financialPublishedAt);
+   const invalidationReason=financialDeclarationIssue(version)||financialDeclarationIssue(row);
+   if(!meta||!definition||observed===null||observed>meta.recordedAt||observed>meta.availableAt||published===null||published>observed||row.unit!==definition[2]||row.basis!==definition[3]||row.currency!=='CNY'||row.priceBasis!=='unadjusted'||!invalidationReason&&!finite(row.value))continue;
+   const item={metric:row.metric,value:invalidationReason?null:row.value,unit:row.unit,basis:row.basis,currency:row.currency,priceBasis:row.priceBasis,observedAt:observed,financialPublishedAt:published,evidence:meta,industry:row.industry||null,...(invalidationReason?{invalidationReason}:{})};
    const key=row.metric+'/'+observed+'/'+meta.recordedAt,old=byIdentity.get(key);
    if(old&&hash(old)!==hash(item))conflicts.add(key);else byIdentity.set(key,item);
   }
  }
- for(const [key,row] of byIdentity)if(!conflicts.has(key))observations.push(row);
+ for(const [key,row] of byIdentity)observations.push(conflicts.has(key)?{...row,value:null,invalidationReason:'conflict'}:row);
  const metrics=VALUATION_FIELDS.map(([id,label,unit,basis])=>{
-  const e=observations.filter(row=>row.metric===id).sort((a,b)=>b.observedAt-a.observedAt||b.evidence.recordedAt-a.evidence.recordedAt)[0];
+  const selected=observations.filter(row=>row.metric===id).sort((a,b)=>b.observedAt-a.observedAt||b.evidence.recordedAt-a.evidence.recordedAt)[0],e=selected?.invalidationReason?null:selected;
   const base={id,label,unit,basis,status:e?'observed':'unknown',value:e?.value??null,observedAt:e?.observedAt??null,evidence:e?.evidence??null,
+   ...(selected?.invalidationReason?{invalidationReason:selected.invalidationReason,invalidatedEvidence:selected.evidence}:{}),
    industryComparison:{status:'unknown',value:null,difference:null,premiumPct:null,reason:'缺少同期同口径行业样本及当时归属证据'}};
   if(!e)return base;
   const p=e.industry,received=receipt(p),available=instant(p?.availableAt),observed=instant(p?.observedAt),membership=instant(p?.membershipKnownAt);
-  if(!p||!source(p)||isTest(p)||p.retracted===true||!safeText(p.code,80)||!safeText(p.classificationVersion,120)||membership===null||membership>e.observedAt||received===null||received>asOf||available===null||available>asOf||observed!==e.observedAt||observed>received||observed>available||p.unit!==unit||p.basis!==basis||p.currency!==e.currency||p.priceBasis!==e.priceBasis||p.method!=='median'||!Number.isSafeInteger(p.sampleSize)||p.sampleSize<3||!finite(p.value)||!hashOK(p.evidenceHash)||!safeText(p.revisionId,120))return base;
+  if(!p||!source(p)||!financialEnvelopeVisible(p,asOf)||p.metric!==undefined&&p.metric!==id||!safeText(p.code,80)||!safeText(p.classificationVersion,120)||membership===null||membership>e.observedAt||received===null||received>asOf||available===null||available>asOf||observed!==e.observedAt||observed>received||observed>available||p.unit!==unit||p.basis!==basis||p.currency!==e.currency||p.priceBasis!==e.priceBasis||p.method!=='median'||!Number.isSafeInteger(p.sampleSize)||p.sampleSize<3||!finite(p.value)||!hashOK(p.evidenceHash)||!safeText(p.revisionId,120))return base;
   const meaningful=(id==='dividendYieldPct'?e.value>=0&&p.value>=0:e.value>0&&p.value>0);
   base.industryComparison={status:meaningful?'comparable':'not-comparable',industryCode:p.code,classificationVersion:p.classificationVersion,membershipKnownAt:membership,method:'median',sampleSize:p.sampleSize,
    value:p.value,difference:meaningful?round(e.value-p.value):null,premiumPct:meaningful&&p.value>0?round((e.value/p.value-1)*100):null,
@@ -332,7 +355,7 @@ function financialValuation({versions,code,asOf}){
  return {status:metrics.every(m=>m.status==='observed')?'observed':metrics.some(m=>m.status==='observed')?'partial':'unknown',metrics,coverage:{observed:metrics.filter(m=>m.status==='observed').length,total:metrics.length},conflicts:[...conflicts].sort(),comparisonIsNotRecommendation:true};
 }
 function buildFinancialHealthEvidence({financials,archive={},code,asOf,radar}={}){
- const at=instant(asOf,true),versions=financialEnvelopeVisible(financials,at)?(list(financials?.versions).length?financials.versions:Array.isArray(financials)?financials:[financials]).filter(version=>financialEnvelopeVisible(version,at)):[],features={},used=[],conflicts=[];
+ const at=instant(asOf,true),versions=financialEnvelopeVisible(financials,at)?(list(financials?.versions).length?financials.versions:Array.isArray(financials)?financials:[financials]).filter(version=>financialEnvelopeVisible(version,at,{allowInvalidated:true})):[],features={},used=[],conflicts=[];
  // A newer same-supplier report can invalidate this ratio. Keep older versions
  // replayable, while preventing their values from filling a current-period gap.
  const visibleVersions=versions.slice(0,1000);
@@ -349,18 +372,24 @@ function buildFinancialHealthEvidence({financials,archive={},code,asOf,radar}={}
  const cashStatus=contradictory?'source-field-conflict':latest?.status;
  if(cashStatus==='source-field-conflict')conflicts.push('operatingCashToProfit');
  if(at!==null)for(const version of visibleVersions){
-  if(isTest(version)||version?.retracted===true)continue;
-  let fields={};try{fields=financialFeatures(version,{code:String(code),asOf:at});}catch{fields={};}
+  if(isTest(version))continue;
+  const versionIssue=financialDeclarationIssue(version);
+  let fields={};try{if(!versionIssue)fields=financialFeatures(version,{code:String(code),asOf:at});}catch{fields={};}
+  // A newly disclosed period/revision replaces the supplier's whole receipt,
+  // including its gaps. Do not manufacture a complete current report by taking
+  // a missing field from an older revision or a later download of that revision.
+  const period=version?.datasets?.period;
+  if(latest&&period?.source===latest.source&&!latestChecks.some(check=>check.rawHash===period.rawHash&&check.receivedAt===period.receivedAt))fields={};
   const cash=fields.operatingCashToProfit;
   if(cash&&(cashStatus!=='observed-unverified'||cash.recordedAt!==latest?.receivedAt||cash.reportDate!==latest?.reportDate||cash.updatedDate!==latest?.updatedDate))delete fields.operatingCashToProfit;
   // Supplementary typed observations must carry their own disclosed revision,
   // unit and receipt. No unverified supplier numeric alias is interpreted here.
   for(const [key,,unit] of FINANCIAL_FIELDS){
-   // The original F10 check owns this supplier field when its report is
-   // present. A typed copy cannot substitute for a withdrawn or missing ratio.
-   if(key==='operatingCashToProfit'&&latest&&version?.features?.[key]?.source===latest.source)continue;
-   const e=version?.features?.[key],received=receipt(e),available=instant(e?.availableAt),publication=instant(e?.publishedAt)||instant(e?.publicationDate,true),updated=instant(e?.updatedAt)||instant(e?.updatedDate,true);
-   if(version?.symbol===String(code)&&!isTest(version)&&version.retracted!==true&&!isTest(e)&&e?.code===String(code)&&source(e)&&e.unit===unit&&finite(e.value)&&dayOK(e.reportDate)&&publication!==null&&updated!==null&&received!==null&&available!==null&&instant(e.reportDate)<=publication&&publication<=updated&&updated<=received&&updated<=available&&received<=at&&available<=at&&/^[a-f0-9]{64}$/.test(e.evidenceHash||'')&&typeof e.revisionId==='string'&&e.revisionId.length)fields[key]={...e,recordedAt:received,availableAt:available};
+   // The original raw F10 receipt owns its supplier fields. A typed copy from
+   // that same source cannot substitute for any current missing field.
+   if(latest&&version?.features?.[key]?.source===latest.source)continue;
+   const e=version?.features?.[key],meta=financialRecordMeta(e,code,at,{disclosure:true,allowInvalidated:true}),invalidationReason=versionIssue||financialDeclarationIssue(e);
+   if(version?.symbol===String(code)&&matchesFinancialCode(version,code)&&meta&&dayOK(e.reportDate)&&e.unit===unit&&(invalidationReason||finite(e.value)))fields[key]={...e,value:invalidationReason?null:e.value,recordedAt:meta.recordedAt,availableAt:meta.availableAt,...(invalidationReason?{invalidationReason}:{})};
   }
   for(const [key,e] of Object.entries(fields)){
    const old=features[key],id=e.evidenceId||e.evidenceHash;
@@ -370,12 +399,12 @@ function buildFinancialHealthEvidence({financials,archive={},code,asOf,radar}={}
    used.push({field:key,reportDate:e.reportDate,publicationDate:e.publicationDate||null,updatedDate:e.updatedDate||null,recordedAt:e.recordedAt,revisionId:e.revisionId||id,evidenceId:id,value:e.value});
   }
  }
- const metrics=FINANCIAL_FIELDS.map(([id,label,unit,risk])=>{const e=features[id];return {id,label,unit,status:e?'observed':'unknown',value:e?.value??null,risk:e?risk(e.value):null,evidence:e?{source:e.source,reportDate:e.reportDate,publicationDate:e.publicationDate||null,updatedDate:e.updatedDate||null,availableAt:e.availableAt,recordedAt:e.recordedAt,revisionId:e.revisionId||e.evidenceId||e.evidenceHash,evidenceId:e.evidenceId||e.evidenceHash}:null};});
+ const metrics=FINANCIAL_FIELDS.map(([id,label,unit,risk])=>{const selected=features[id],e=selected?.invalidationReason?null:selected;return {id,label,unit,status:e?'observed':'unknown',value:e?.value??null,risk:e?risk(e.value):null,evidence:e?{source:e.source,reportDate:e.reportDate,publicationDate:e.publicationDate||null,updatedDate:e.updatedDate||null,availableAt:e.availableAt,recordedAt:e.recordedAt,revisionId:e.revisionId||e.evidenceId||e.evidenceHash,evidenceId:e.evidenceId||e.evidenceHash}:null,...(selected?.invalidationReason?{invalidationReason:selected.invalidationReason,invalidatedEvidence:{source:selected.source,reportDate:selected.reportDate,recordedAt:selected.recordedAt,revisionId:selected.revisionId,evidenceHash:selected.evidenceHash}}:{})};});
  const cashMetric=metrics.find(m=>m.id==='operatingCashToProfit');
  if(latest)cashMetric.supplierCheck={status:conflicts.includes(cashMetric.id)?'source-field-conflict':cashStatus,
   source:latest.source,reportDate:latest.reportDate,updatedDate:latest.updatedDate,receivedAt:latest.receivedAt,rawHashes:[...new Set((contradictory?revisionChecks:latestChecks).map(c=>c.rawHash))]};
  const risks=metrics.filter(m=>m.risk).map(m=>({id:m.id,reason:m.risk,evidence:m.evidence}));
- for(const field of ['receivableGrowthPct','inventoryGrowthPct'])if(features[field]&&features.revenueGrowthPct&&features[field].reportDate===features.revenueGrowthPct.reportDate&&features[field].value-features.revenueGrowthPct.value>20)risks.push({id:field,reason:field==='receivableGrowthPct'?'应收增速超过营收20个百分点':'存货增速超过营收20个百分点',evidence:metrics.find(m=>m.id===field).evidence});
+ for(const field of ['receivableGrowthPct','inventoryGrowthPct'])if(features[field]&&!features[field].invalidationReason&&features.revenueGrowthPct&&!features.revenueGrowthPct.invalidationReason&&features[field].reportDate===features.revenueGrowthPct.reportDate&&features[field].value-features.revenueGrowthPct.value>20)risks.push({id:field,reason:field==='receivableGrowthPct'?'应收增速超过营收20个百分点':'存货增速超过营收20个百分点',evidence:metrics.find(m=>m.id===field).evidence});
  const count=metrics.filter(m=>m.status==='observed').length;
  const disclosures=financialDisclosures({versions,archive,code:String(code||''),asOf:at}),valuation=financialValuation({versions,code:String(code||''),asOf:at});
  const disclosureRisks=disclosures.categories.flatMap(c=>c.items.filter(e=>e.risk).map(e=>({id:c.id,reason:e.risk,evidence:e.evidence})));

@@ -441,8 +441,16 @@ export function archivedStockQuote(bars,code,day=chinaDay(Date.now()),asOf=Date.
 const priceTime=v=>Number.isSafeInteger(v)&&v>0&&v<8e15;
 const quoteDay=v=>typeof v==='string'?v.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'):null;
 const quoteText=v=>typeof v==='string'&&v.trim()?v.trim():null;
+const cardPriceBasis=row=>{
+ const values=['priceBasis','adjust','adjustment','priceAdjustment'].filter(key=>row?.[key]!=null)
+  .map(key=>key==='priceAdjustment'&&row[key]&&typeof row[key]==='object'?row[key].mode:row[key]);
+ if(!values.length)return null;
+ return ['unadjusted','qfq','hfq'].includes(values[0])&&values.every(value=>value===values[0])?values[0]:'unknown';
+};
 const badQuote=r=>['sourceConflict','quoteSourceConflict','conflict','synthetic','simulated','mock','fixture','imported','testSample','readOnlyBackup'].some(k=>r?.[k]===true)||
- ['conflict','conflicting','unknown','future','invalid'].includes(r?.evidenceStatus)||['conflict','future'].includes(r?.quoteStatus)||
+ ['retracted','withdrawn','revoked','invalidated','superseded','expired'].some(k=>r?.[k]!==undefined&&r[k]!==false)||
+ ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt'].some(k=>r?.[k]!=null)||
+ ['conflict','conflicting','unknown','future','invalid','retracted','withdrawn','revoked','invalidated','superseded','expired'].includes(r?.evidenceStatus)||['conflict','future'].includes(r?.quoteStatus)||
  /simulat|synthetic|mock|fixture|imported|readonlybackup/i.test([r?.quoteMode,r?.mode,r?.quoteSource].filter(Boolean).join(' '));
 export function projectCardPrices(row={},q=null,now=Date.now()){
  const at=row.vendorQuoteAt??row.quoteAt??row.quoteTimestamp;
@@ -450,24 +458,26 @@ export function projectCardPrices(row={},q=null,now=Date.now()){
  const day=quoteDay(row.poolDay||row.sourceTradeDate||row.tradeDate)||chinaDay(t);
  const source=quoteText(row.quoteSource)||quoteText(row.quoteProvider)||quoteText(row.source);
  const price=finite(row.price)&&row.price>0?row.price:null;
- const bad=badQuote(row)||t===null||!source||!validDay(day)||chinaDay(t)!==day||
+ const basis=cardPriceBasis(row),currentBasis=cardPriceBasis(q);
+ const bad=badQuote(row)||basis==='unknown'||t===null||!source||!validDay(day)||chinaDay(t)!==day||
   row.vendorQuoteAt!=null&&row.quoteAt!=null&&row.vendorQuoteAt!==row.quoteAt||
   row.quoteTimestamp!=null&&row.quoteTimestamp!==t||
   row.receivedAt!=null&&(!priceTime(row.receivedAt)||row.receivedAt>now||row.receivedAt<t);
  const record={price,pct:!bad&&price!==null&&finite(row.pct)?row.pct:null,quoteAt:t,
-  receivedAt:priceTime(row.receivedAt)&&row.receivedAt<=now?row.receivedAt:null,day:validDay(day)?day:null,source,
+  receivedAt:priceTime(row.receivedAt)&&row.receivedAt<=now?row.receivedAt:null,day:validDay(day)?day:null,source,priceBasis:basis,
   status:bad?'原记录待核验':row.historicalClose||row.pickSource||now-t>15000?'历史/入选快照（非当前行情）':'原记录（非独立当前行情）'};
  let reason='尚无独立当前源端报价';
  if(q?.code===row.code){
-  if(badQuote(q))reason='独立报价来源冲突或无效';
+  if(badQuote(q)||/histor|research|carried|cost/i.test([q.quoteMode,q.mode].filter(Boolean).join(' ')))reason='独立报价来源冲突或无效';
   else if(!finite(q.price)||q.price<=0||!quoteText(q.quoteSource)||!priceTime(q.quoteAt)||!priceTime(q.receivedAt)||
    q.quoteAt>q.receivedAt||q.receivedAt>now||q.tradeDate!==chinaDay(q.quoteAt)||q.tradeDate!==chinaDay(now)||
-   q.quoteStatus!=='recent-unverified'||q.priceBasis!=null&&q.priceBasis!=='unadjusted')reason='独立报价缺少有效原时点或口径';
+   q.quoteStatus!=='recent-unverified'||currentBasis!==null&&currentBasis!=='unadjusted'||
+   q.publishedAt!=null&&(!priceTime(q.publishedAt)||q.publishedAt>now||q.publishedAt<q.receivedAt))reason='独立报价缺少有效原时点或口径';
   else if(now-q.quoteAt>15000)reason='独立报价已超过15秒';
   else if(t!==null&&t>q.quoteAt)reason='独立报价早于原记录';
-  else if(t===q.quoteAt&&price!==null&&price!==q.price&&(!row.priceBasis||!q.priceBasis||row.priceBasis===q.priceBasis))reason='同证券同时点价格冲突';
+  else if(t===q.quoteAt&&price!==null&&price!==q.price&&(!basis||!currentBasis||basis===currentBasis||basis==='unknown'))reason='同证券同时点价格冲突';
   else return {record,current:{price:q.price,pct:finite(q.pct)?q.pct:null,quoteAt:q.quoteAt,receivedAt:q.receivedAt,
-   day:q.tradeDate,source:q.quoteSource,priceBasis:q.priceBasis??null,status:'近15秒源端报价（未完成多源核验）'},reason:null};
+   day:q.tradeDate,source:q.quoteSource,priceBasis:currentBasis,status:'近15秒源端报价（未完成多源核验）'},reason:null};
  }
  return {record,current:null,reason};
 }

@@ -1,0 +1,1151 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "original41-D01-exact-remaining-and-bounded-math-followup-20261207",
+  "reviewedAtBeijing": "2026-12-07T23:40:32.763057+08:00",
+  "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+  "baseTree": "64f1b72a6491a0198963fb398fb34e3aad426030",
+  "baseState": "PR837 exact committed documentation candidate; its CI/merge owned by root",
+  "worktree": "/workspace/scratch/8f1e751c040a/d01-followup",
+  "reviewScope": "原D01中十族均线、MAMA/FAMA/Hilbert及现有波动/路径、RSRS/Theil-Sen/Kalman/fracdiff/带通/动量/FIP/风险/成熟标签的有限定位；不是全部136/144/120完整复验。",
+  "originalAuthority": {
+    "original41": {
+      "path": "/workspace/scratch/c5f00ef3f966/audit41/original-41-taskbook.txt",
+      "sha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+      "line": 156,
+      "text": "D01 独立指标与新算法余项。以原136/144/120条文与当前模块为依据，检查自适应均线、波动/路径、RSRS、Theil–Sen、因果滤波、分数阶差分、趋势扫描、统计稳健等研究的未完成独有部分。原数学实现已在则继承，不重复编写同公式；指标同口径独立算术、防重绘、缺失、预热及真实样本外贡献分别验证。退出：有增益证据才提出晋级，无证据保留离线或拒绝。"
+    },
+    "savedOriginal136": {
+      "library_file_id": "libfile_fde3_f-66edaceb6964819186283c944929d315_b6829653d1688191a88cb201bee2a1eb",
+      "file_id": "file_00000000eef48209814266d61b5b6a2e",
+      "version_id": "0",
+      "name": "FAYO_第二阶段全系统深度进化_136项完整任务书.txt",
+      "total_lines": 591,
+      "has_more": false,
+      "selectedLines": [
+        {
+          "line": 18,
+          "text": "按“已实现并有效 / 已有但缺接线 / 有缺陷 / 可复用 / 数据或授权不足 / 不适用”六类逐项登记。本书任务为研究和开发范围，非已证明有效的交易建议；每项须有代码位置、接口、页面入口（适用时）、独立证据、成本及回滚办法。所有开源候选先确认准确版本、LICENSE、来源及依赖，兼容后直接复用小模块；不能证明价值的保留为研究候选，不强制安装。不得使用仓库自述收益作为绯曜实证。"
+        },
+        {
+          "line": 26,
+          "text": "A01 自适应均线族 [研究]"
+        },
+        {
+          "line": 27,
+          "text": "核对 KAMA、VIDYA、FRAMA、McGinley Dynamic、ALMA、HMA、DEMA、TEMA、ZLEMA、T3。针对平滑与响应速度、预热长度、噪声、停牌和跳空设计同口径对照；仅保留对现有均线有独立贡献的实现。参考 S01、S02、S03。"
+        },
+        {
+          "line": 38,
+          "text": "A05 自适应周期与噪声过滤 [研究]"
+        },
+        {
+          "line": 39,
+          "text": "研究 MAMA/FAMA、Hilbert变换周期估计、Ehlers滤波器、双向平滑与因果滤波的差别。优先离线检验，实时版本不得用对称未来窗口；计算滞后应写入信号可用时间。"
+        },
+        {
+          "line": 574,
+          "text": "本书17个模块、136项任务及37组参考入口作为统一第二阶段专项。开发负责人须先与前65项任务及原仓库逐项去重，登记实际缺口；所有条目都须给出可核验证据或有理由的处理结论。不能借“已有功能”跳过实际路径核对，不能因待取得数据、真实设备或在线资源而假称已完成。未验证的新策略只作为研究，不强制进入生产。"
+        },
+        {
+          "line": 577,
+          "text": "P0＝关键安全、数据质量、核心业务及发布门禁优先；产品＝正式双端可见、可用，依据实际接线验收；工程＝内部治理和运行优化；研究＝独立比较后决定是否晋级。优先级不等于可删减范围，研究条目允许证据充分的“不适用/无增量价值”结论。"
+        }
+      ]
+    },
+    "savedOriginal144": {
+      "library_file_id": "libfile_fde3_f-8391b7e571848191b11c6a5ce862d576_b6829653d1688191a88cb201bee2a1eb",
+      "file_id": "file_00000000b9f08209aaba4a118c702bf5",
+      "version_id": "0",
+      "name": "FAYO_第三阶段_144项深度优化与全功能联动任务书.txt",
+      "total_lines": 590,
+      "has_more": false,
+      "selectedLines": [
+        {
+          "line": 62,
+          "text": "A01 收益路径的连续性与最长运行段"
+        },
+        {
+          "line": 63,
+          "text": "从已成熟交易日收益序列提取连续正收益段、正负运行段长度、翻转频率和连续性。将持续平稳走强与单日跳涨后停滞区分，按波动、行业、价格限制匹配反例。遇停牌或数据断档不能拼接成连续上涨；与既有动量指标比较独立贡献。"
+        },
+        {
+          "line": 65,
+          "text": "A02 多尺度自相关与方差比"
+        },
+        {
+          "line": 66,
+          "text": "研究收益滞后自相关、Ljung-Box诊断及方差比，分别评估短期延续与反转。按实际交易日、有效窗口计算，处理重叠收益、自相关及小样本误差。它们是统计研究工具，不是确定涨跌信号；不直接沿用其他市场的阈值。参考 R03、R04。"
+        },
+        {
+          "line": 68,
+          "text": "A03 顺序熵与价格结构复杂度"
+        },
+        {
+          "line": 69,
+          "text": "研究排列熵、符号序列复杂度、方向翻转密度，区分规则性趋势、随机震荡及混乱波动。验证相等值、涨跌停造成的大量重复值、短窗口偏差。使用单边历史窗口，不将高熵简单解释为高风险或低熵解释为必涨。"
+        },
+        {
+          "line": 71,
+          "text": "A04 精简时间序列特征族"
+        },
+        {
+          "line": 72,
+          "text": "参考 catch22、tsfresh 的时间序列特征与共享计算方式，核查分位间距、极值出现位置、趋势聚合、正负偏离持续时间等新特征。只选在A股样本、CPU预算与原有因子去重后仍有价值的公式；高级特征留在原Python离线环境。参考 R01、R02。"
+        },
+        {
+          "line": 74,
+          "text": "A05 趋势回撤的非对称结构"
+        },
+        {
+          "line": 75,
+          "text": "比较上涨段和回撤段的速度、长度、相对波动、回撤恢复后是否创出新高。研究回撤较浅是否真的来自稳健趋势，而非流动性枯竭。不能使用事后波峰波谷回填历史信号；波段确认事件单独记录。"
+        },
+        {
+          "line": 77,
+          "text": "A06 收益集中与跳跃贡献"
+        },
+        {
+          "line": 78,
+          "text": "将历史累计表现拆成少数极端交易日的贡献与其余交易日贡献；研究去掉最大涨幅日后的相对强弱、路径集中度及稳定性。任何删除极端日的操作仅用于研究诊断，不改变真实历史收益或回测账本。"
+        },
+        {
+          "line": 80,
+          "text": "A07 价格与量能的条件响应"
+        },
+        {
+          "line": 81,
+          "text": "按不同涨跌幅、市场宽度及前期波动条件分组，研究成交额增加与后续价格保持的条件关系。避免单一全局相关系数遮盖高位放量滞涨与低位启动的区别；同步控制样本规模和复权口径。"
+        },
+        {
+          "line": 83,
+          "text": "A08 指标发现时点与响应曲线"
+        },
+        {
+          "line": 84,
+          "text": "对新指标测量首次有效时间、阈值触发延迟、信号持续期、触发后失效比例及相对原指标提前量。选择简单指标作为基线，冻结参数再检验。界面只呈现通过验证且真正改善研究判断的结果，保留候选研究档案。"
+        }
+      ]
+    },
+    "original120": {
+      "library_file_id": "libfile_fde3_f-1d988967eb7c8191b22ffe14b3f40def_b6829653d1688191a88cb201bee2a1eb",
+      "file_id": "file_0000000058d0820994295d4ab2205476",
+      "version_id": "0",
+      "name": "FAYO_第四阶段_120项实战深化与整机逻辑验收任务书.txt",
+      "size_bytes": 39003,
+      "total_lines": 480,
+      "readWindows": [
+        {
+          "start": 1,
+          "end": 130
+        },
+        {
+          "start": 138,
+          "end": 193
+        }
+      ],
+      "selected": [
+        {
+          "id": "S4-A01",
+          "line": 36,
+          "text": "A01 RSRS高低价回归研究",
+          "requirementLine": 37,
+          "requirement": "用同口径完整日K的高价对低价做滚动回归，分别研究斜率、拟合质量和历史标准化值；常量低价序列返回未知。对比简单趋势及突破基线，检验其对A股选股的独立贡献，不直接照搬网络阈值。"
+        },
+        {
+          "id": "S4-A02",
+          "line": 39,
+          "text": "A02 Theil–Sen稳健趋势",
+          "requirementLine": 40,
+          "requirement": "比较普通最小二乘斜率和成对斜率中位数，研究少量异常价格对趋势判断的影响。限定窗口及候选数量，保留拟合区间；极端价格、复权断点与重复时点建立反例。"
+        },
+        {
+          "id": "S4-A03",
+          "line": 42,
+          "text": "A03 因果局部趋势滤波",
+          "requirementLine": 43,
+          "requirement": "研究Kalman滤波或简单局部水平/斜率模型的在线更新。盘中只允许过滤结果，禁止使用全样本平滑值倒填早期趋势；与EMA等轻量基线比较滞后、误报、计算耗时。"
+        },
+        {
+          "id": "S4-A04",
+          "line": 45,
+          "text": "A04 分数阶差分研究",
+          "requirementLine": 46,
+          "requirement": "参考R04的固定宽度分数阶差分，在离线研究中比较平稳性、历史信息保留与预测增益。参数只能由训练期选择，验证截断权重、预热和缺失值，不替换原复权价格或账本价格。"
+        },
+        {
+          "id": "S4-A05",
+          "line": 48,
+          "text": "A05 周期特征的因果边界",
+          "requirementLine": 49,
+          "requirement": "研究适用的单边周期滤波、TA-Lib Hilbert类周期指标及其预热不稳定期。分别验证趋势行情、震荡行情与涨停截断行情；不从中心化滤波或未来频谱生成历史买卖信号。参考R05。"
+        },
+        {
+          "id": "S4-A06",
+          "line": 51,
+          "text": "A06 中期动量与近月反转分离",
+          "requirementLine": 52,
+          "requirement": "以约12个月剔除最近1个月的历史收益研究中期动量，另将近期收益作为独立反转特征。按实际可得交易日和上市长度计算，不给缺历史次新股补造长窗口；与原多周期RPS去重。"
+        },
+        {
+          "id": "S4-A07",
+          "line": 54,
+          "text": "A07 信息连续性与跳跃型上涨",
+          "requirementLine": 55,
+          "requirement": "研究FIP（Frog-in-the-Pan）类收益符号分布特征，将多日渐进上涨与少数集中大涨分开。明确窗口及总收益方向，控制停牌、零收益和涨跌停；与既有路径连续性因子做增量对照，重叠则仅保留独立有效部分。"
+        },
+        {
+          "id": "S4-A08",
+          "line": 57,
+          "text": "A08 风险调整后的个股强度",
+          "requirementLine": 58,
+          "requirement": "比较收益除以下行风险、稳健波动及市场残差风险的排名表现；分母过小或样本不足不得产生无限高分。显示原始收益和风险分母，防止把低流动性、价格不变的股票排为高质量候选。"
+        },
+        {
+          "id": "S4-E01",
+          "line": 140,
+          "text": "E01 趋势扫描成熟标签",
+          "requirementLine": 141,
+          "requirement": "参考R04的Trend Scanning，研究不同未来观察窗内趋势显著性、终点及方向。此算法只能生成未来成熟标签，绝不能当作实时输入；最远观察终点用于隔离训练和验证窗口。"
+        }
+      ]
+    },
+    "original136Additional": {
+      "library_file_id": "libfile_fde3_f-66edaceb6964819186283c944929d315_b6829653d1688191a88cb201bee2a1eb",
+      "file_id": "file_00000000eef48209814266d61b5b6a2e",
+      "version_id": "0",
+      "name": "FAYO_第二阶段全系统深度进化_136项完整任务书.txt",
+      "selected": [
+        {
+          "id": "S2-B02",
+          "line": 56,
+          "text": "B02 OHLC波动估计与跳空分解 [研究]",
+          "requirementLine": 57,
+          "requirement": "对 Parkinson、Garman-Klass、Rogers-Satchell、Yang-Zhang、实现波动及隔夜/日内波动开展独立公式验证。涨跌停截断、停牌、除权或样本不足时标记适用边界；高低价估计不能冒充逐笔波动。"
+        },
+        {
+          "id": "S2-B07",
+          "line": 71,
+          "text": "B07 风险与路径质量指标 [研究]",
+          "requirementLine": 72,
+          "requirement": "研究 Ulcer Index、下行半方差、偏度、峰度、Expected Shortfall/CVaR、回撤持续期与恢复期、特异波动、极端上涨后回落分布。明确估计窗口、尾部样本及不确定性，不给同类风险重复扣分。"
+        }
+      ]
+    }
+  },
+  "identityPolicy": {
+    "stagePrefixesAreEssential": true,
+    "S2A01": "十族自适应均线",
+    "S4A01": "RSRS",
+    "neitherCanSubstituteForOther": true,
+    "theseRowsAreEvidenceMappingsNotNewTasks": true
+  },
+  "decision": {
+    "D01": "pending",
+    "wholeItemAccepted": false,
+    "formalCountDelta": 0,
+    "confirmedReachableRuntimeDefects": [],
+    "specificInitialMathEvidenceGapsFound": [
+      "S4-A01非零历史标准化独立数值",
+      "S4-A04非整数权重/卷积独立数值"
+    ],
+    "initialGapsAddressedInUncommittedCandidate": true,
+    "testOnlyChanges": 2,
+    "newTestCases": 2,
+    "testResult": {
+      "tests": 17,
+      "pass": 17,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "independentReview": "completed-no-blocker-for-two-additions-only",
+    "remainingIsOnlyOOS": false,
+    "reason": "两项现有公式的具体数学缺证已在独立工作树补成可审候选；十族/MAMA/FAMA/Hilbert仍没有具名实现/数值对照或充分研究处置，不能统称只差OOS。已存在其他数学与消费者继承；真实效力、成熟及现场条件继续单列。",
+    "newRuntimeAlgorithmRequiredByThisReview": false,
+    "commitPushOrPROwnedByRoot": true
+  },
+  "namedAdaptiveAverages": [
+    {
+      "name": "KAMA",
+      "originalId": "S2-A01",
+      "implementationFoundInReviewedCode": false,
+      "independentMathReceiptFound": false,
+      "actualNamedConsumerFound": false,
+      "disposition": "research-unverified; no production admission; not a measured no-value conclusion"
+    },
+    {
+      "name": "VIDYA",
+      "originalId": "S2-A01",
+      "implementationFoundInReviewedCode": false,
+      "independentMathReceiptFound": false,
+      "actualNamedConsumerFound": false,
+      "disposition": "research-unverified; no production admission; not a measured no-value conclusion"
+    },
+    {
+      "name": "FRAMA",
+      "originalId": "S2-A01",
+      "implementationFoundInReviewedCode": false,
+      "independentMathReceiptFound": false,
+      "actualNamedConsumerFound": false,
+      "disposition": "research-unverified; no production admission; not a measured no-value conclusion"
+    },
+    {
+      "name": "McGinley Dynamic",
+      "originalId": "S2-A01",
+      "implementationFoundInReviewedCode": false,
+      "independentMathReceiptFound": false,
+      "actualNamedConsumerFound": false,
+      "disposition": "research-unverified; no production admission; not a measured no-value conclusion"
+    },
+    {
+      "name": "ALMA",
+      "originalId": "S2-A01",
+      "implementationFoundInReviewedCode": false,
+      "independentMathReceiptFound": false,
+      "actualNamedConsumerFound": false,
+      "disposition": "research-unverified; no production admission; not a measured no-value conclusion"
+    },
+    {
+      "name": "HMA",
+      "originalId": "S2-A01",
+      "implementationFoundInReviewedCode": false,
+      "independentMathReceiptFound": false,
+      "actualNamedConsumerFound": false,
+      "disposition": "research-unverified; no production admission; not a measured no-value conclusion"
+    },
+    {
+      "name": "DEMA",
+      "originalId": "S2-A01",
+      "implementationFoundInReviewedCode": false,
+      "independentMathReceiptFound": false,
+      "actualNamedConsumerFound": false,
+      "disposition": "research-unverified; no production admission; not a measured no-value conclusion"
+    },
+    {
+      "name": "TEMA",
+      "originalId": "S2-A01",
+      "implementationFoundInReviewedCode": false,
+      "independentMathReceiptFound": false,
+      "actualNamedConsumerFound": false,
+      "disposition": "research-unverified; no production admission; not a measured no-value conclusion"
+    },
+    {
+      "name": "ZLEMA",
+      "originalId": "S2-A01",
+      "implementationFoundInReviewedCode": false,
+      "independentMathReceiptFound": false,
+      "actualNamedConsumerFound": false,
+      "disposition": "research-unverified; no production admission; not a measured no-value conclusion"
+    },
+    {
+      "name": "T3",
+      "originalId": "S2-A01",
+      "implementationFoundInReviewedCode": false,
+      "independentMathReceiptFound": false,
+      "actualNamedConsumerFound": false,
+      "disposition": "research-unverified; no production admission; not a measured no-value conclusion"
+    }
+  ],
+  "rows": [
+    {
+      "originalIds": [
+        "S2-A01"
+      ],
+      "title": "十族自适应均线",
+      "originalDefinition": "原136第26–27行列出十个名字，并要求平滑/响应/预热/噪声/停牌/跳空同口径对照，仅保留独立贡献实现。第18/574/577行允许有据研究候选或不适用处置，不强制安装。",
+      "done": [
+        "原historical-indicators的SMA/EMA/MACD/RSI/KDJ等基线已在；stage2-indicator-contract有80个历史前缀独立算术、价格尺度、常量、缺失和日期反例。",
+        "S01/S02/S03固定参考身份及许可已登记；该登记仅检查RSI/EMA等既有文件，不等于十族已审完。"
+      ],
+      "specificMissing": [
+        "未在当前JS/MJS/Python/TS源、脚本和测试找到KAMA/VIDYA/FRAMA/McGinley/ALMA/HMA/DEMA/TEMA/ZLEMA/T3的具名实现/实际消费者或独立数学结果。",
+        "未取得十个候选逐个的平滑、响应、种子、预热、停牌/跳空合同与保留/拒绝理由；不能把已有EMA改名为这些算法，也不能把暂缺数据写成已证明无增量价值。"
+      ],
+      "externalConditions": [
+        "真实同口径历史及独立样本外贡献只影响效果晋级；具名定义/固定源码/数学范围核对可离线进行。"
+      ],
+      "minimumNextStep": "按原十名称保留待研究，先对确有原研究用途的具名候选核固定源码和精确种子/预热合同；复用现有研究环境，只在选择有据后作最小比较。原文允许充分理由的保留/拒绝，不为计数安装或实现十套算法。",
+      "existingEvidence": [
+        "docs/validation/fayo-stage2-20261203/matrix.json#A01",
+        "docs/validation/fayo-prior-gaps-20261203/prior-task-crosswalk.json#S2-A01",
+        "docs/validation/fayo-stage2-20261203/sources.json#S01/S02/S03",
+        "V6_BO/src/strategy/historical-indicators.js",
+        "V6_BO/src/strategy/historical-indicator-dictionary.js",
+        "V6_BO/tests/stage2-indicator-contract.test.js"
+      ],
+      "status": "named-research-candidates-unverified; not-only-OOS"
+    },
+    {
+      "originalIds": [
+        "S2-A05",
+        "S4-A05"
+      ],
+      "title": "MAMA/FAMA/Hilbert 与现有单边带通的边界",
+      "originalDefinition": "原136第38–39行包括MAMA/FAMA、Hilbert/Ehlers及双向/因果差别；原120第48–49行包括Hilbert类预热不稳定期及趋势/震荡/涨停截断场景。",
+      "done": [
+        "现有单边bandpass有参数固定初始化误差预算；原前缀状态/值不重绘、缺失与数值边界及836独立频率/卷积已证。",
+        "TA-Lib固定C SHA62021c1d14ef5499505af5547384cab509adf3fc和Python参考SHA46cfa3e76bb8bba8cc3d8e34b2509682407439fa已有源码/许可审查；HT_DCPERIOD的lookback还含配置unstable部分，不可统一写32根。"
+      ],
+      "specificMissing": [
+        "未找到MAMA、FAMA或Hilbert指标在当前FAYO中的数值实现、实际消费者或种子/不稳定期的执行对照；现带通不能冒充这些算法。",
+        "真实制度下涨停截断分层、误报与样本外效果未认证；已有合成阶跃/混合波/趋势测试不替真实行情分层。"
+      ],
+      "externalConditions": [
+        "真实限幅/停牌制度和实际历史仅用于后续效果研究。"
+      ],
+      "minimumNextStep": "保留现带通和固定参考审查，不重造滤波器；对MAMA/FAMA/Hilbert分别保留未验证，若选择做研究则先明确固定算法、seed/lookback/unstable合同和单边可用时点，再用原离线流程比较。",
+      "existingEvidence": [
+        "docs/validation/fayo-stage2-20261203/matrix.json#A05",
+        "docs/validation/fayo-prior-gaps-20261203/prior-task-crosswalk.json#S2-A05",
+        "docs/validation/fayo-stage4-20261203/crossasset-close.sources.json#R05-C/R05-Python",
+        "V6_BO/src/core/research-causal-cycle.js",
+        "V6_BO/tests/research-stage4-causal-boundaries.test.js",
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/receipt.json"
+      ],
+      "status": "existing-causal-filter-inherited; named-other-families-unverified"
+    },
+    {
+      "originalIds": [
+        "S2-B02",
+        "S2-B07"
+      ],
+      "title": "已存在OHLC波动、尾部和回撤数学",
+      "originalDefinition": "原136第56–57行要求四种OHLC估计等独立公式；第71–72行要求风险路径窗口、尾部和不确定性。",
+      "done": [
+        "ohlc-volatility-research原四种OHLC估计有可手算三收益路径、独立成对样本方差、尺度不变、零/停牌/缺失/除权/混合复权拒绝、Ulcer/水下时长及全部前缀反例。",
+        "经验ES按分位质量作部分边界权重，已有独立小样本计算。原worker/HTTP/journal/nova路径存在。"
+      ],
+      "specificMissing": [
+        "本次所读已有公式未定位新增具体数学错误；真实限幅/公司行为偏差、尾部样本稳定性和增量效力继续未证。",
+        "这只覆盖原现有四估计、ES/Ulcer/回撤子范围，不替S2-B07所有列举指标作完整验收。"
+      ],
+      "externalConditions": [
+        "合法实际OHLC与逐日状态、足够尾部观察和独立成熟样本。"
+      ],
+      "minimumNextStep": "直接继承原算术与消费者，不重跑或重写相同公式；真实分层与独立效果仍按原实验补证。",
+      "existingEvidence": [
+        "docs/validation/fayo-stage2-20261203/matrix.json#B02/B07",
+        "V6_BO/src/core/ohlc-volatility-research.js",
+        "V6_BO/tests/ohlc-volatility-research.test.js",
+        "V6_BO/tests/ohlc-volatility-http.test.js"
+      ],
+      "status": "reviewed-existing-math-inherited; real-evidence-retained"
+    },
+    {
+      "originalIds": [
+        "S3-A01",
+        "S3-A02",
+        "S3-A03",
+        "S3-A04",
+        "S3-A05",
+        "S3-A06",
+        "S3-A07",
+        "S3-A08"
+      ],
+      "title": "原路径、自相关/方差比、熵和发现时点",
+      "originalDefinition": "原144第62–84行及AD.tsv各原编号。",
+      "done": [
+        "原路径模块有零收益切段、真正恢复日、日历/停牌/缺口/未来/错股/未收盘拒绝；单边窗口和标签成熟分开。",
+        "AD-reference已保存statsmodels0.14.6、arch8.0.0同120日归档对照：Q最大绝对误差7.593925488436071e−14，重叠方差比误差1.6653345369377348e−15。",
+        "原A07/A08响应回放使用冻结当日条件与独立1/3/5日后标签，原研究消费者已接。"
+      ],
+      "specificMissing": [
+        "A01行业/波动/制度匹配的独立贡献；A02稳健临界值/显著性未启用；A03有限样本熵的预测力；A04更多特征的去重增益。",
+        "A05流动性稀薄与真稳健趋势分辨；A06晚收取未复权价格不能还原事前信号/总收益；A07真实成交额/同期宽度和独立样本；A08历史输入均晚于对应日15:30，不能认证盘中提前量。"
+      ],
+      "externalConditions": [
+        "真实历史身份/公司行为/可知时点、同市场宽度/成交额和独立成熟样本。"
+      ],
+      "minimumNextStep": "沿原路径与冻结计划保留这些真实研究未知，当前未发现需新代码的可达数学错误；已有单股/四银行回顾结果不改称OOS。",
+      "existingEvidence": [
+        "docs/validation/fayo-stage3/AD.tsv",
+        "docs/validation/fayo-stage3/AD-methods.md",
+        "docs/validation/fayo-stage3/AD-reference.json",
+        "docs/validation/fayo-prior-gaps-20261203/prior-task-crosswalk.json#S3-A01..A08",
+        "V6_BO/src/core/close-sequence-research.js",
+        "V6_BO/src/core/close-response-replay.js",
+        "V6_BO/tests/close-sequence-research.test.js"
+      ],
+      "status": "descriptive-consumers-and-independent-math-inherited; real-research-retained"
+    },
+    {
+      "originalIds": [
+        "S4-A01"
+      ],
+      "title": "RSRS非退化斜率/R²/历史标准化",
+      "originalDefinition": "原120第36–37行明确三个数学输出；原41-D01第156行将独立算术与OOS分开。",
+      "done": [
+        "既有实现及原消费者已经存在，原线性斜率/R²=1、常量低价、近零历史std及未来扰动反例继承。",
+        "本次只在原测试追加独立pairwise OLS和历史总体方差对照：257窗口、212非零z；当前值排除、有效历史截窗及constant-high零斜率纳入均可区分。"
+      ],
+      "specificMissing": [
+        "初始定位的非零历史标准化独立数学证据已由本次未提交候选补齐；最终准确候选门禁和正常合并待root。",
+        "同股票池趋势/突破基线的独立真实贡献仍未认证。"
+      ],
+      "externalConditions": [
+        "仅真实效果研究仍需合法固定历史/独立样本，不阻塞这次算术补证。"
+      ],
+      "minimumNextStep": "在837正常合并后沿原分支接续这项追加测试与证据；不改RSRS运行公式，不签D01整项。",
+      "existingEvidence": [
+        "V6_BO/src/core/research-rsrs.js",
+        "V6_BO/tests/research-stage4-indicators-a.test.js",
+        "V6_BO/src/core/research-stage4-indicator-evidence.js",
+        "/workspace/scratch/8f1e751c040a/d01-followup-evidence/receipt.json",
+        "/workspace/scratch/8f1e751c040a/d01-followup-evidence/independent-review.json"
+      ],
+      "status": "specific-math-gap-addressed-in-test-only-candidate"
+    },
+    {
+      "originalIds": [
+        "S4-A02"
+      ],
+      "title": "Theil–Sen与OLS",
+      "originalDefinition": "原120第39–40行，同窗斜率、极端价/复权/重复时点及有界成本。",
+      "done": [
+        "原成对中位数手算[1,2,4,8]得到13/6；单个极端价比较、窗口>200拒绝、历史不足反例存在。",
+        "原消费者统一校验日期顺序、证券、复权、完整日线和真实取得时间；最多4组601根，Theil–Sen只取最后30观察。"
+      ],
+      "specificMissing": [
+        "真实异常价格/公司行为资料、同窗独立增量仍待；本次未发现可达运行错误。",
+        "本次没有把原少量算术反例扩称全参数/全复权历史认证。"
+      ],
+      "externalConditions": [
+        "合法同口径历史与真实异常/复权证据、独立基线贡献。"
+      ],
+      "minimumNextStep": "继承原模块及有界实际消费者，不再实现同算法；继续原研究未知。",
+      "existingEvidence": [
+        "V6_BO/src/core/research-theil-sen.js",
+        "V6_BO/tests/research-stage4-indicators-a.test.js",
+        "V6_BO/src/core/research-stage4-indicator-evidence.js"
+      ],
+      "status": "existing-math-consumer-inherited; full-research-not-signed"
+    },
+    {
+      "originalIds": [
+        "S4-A03",
+        "S4-A05-existing-bandpass-subscope"
+      ],
+      "title": "Kalman/EMA与原带通独立算术",
+      "originalDefinition": "原120第42–43/48–49行；已有836数学子范围。",
+      "done": [
+        "836保存的独立Joseph矩阵954状态、EMA闭式阶跃首次越阈延迟、带通闭式脉冲卷积及频率增益/相位。",
+        "原因果测试逐前缀核输出及可用状态、未来追加、缺失前缀/只预测、固定初始化误差预算、非法日期/数值溢出。",
+        "原消费者整体失败不能发布最后成功前缀为当前；原真实normalizer/journal读回反例已有。"
+      ],
+      "specificMissing": [
+        "真实误报、同口径运行成本和独立预测增益未认证；初始化误差假设不等同市场稳定性。"
+      ],
+      "externalConditions": [
+        "合法真实数据与事前固定比较协议。"
+      ],
+      "minimumNextStep": "原836的24项直接继承；本次17项只包含其中15项旧测试，不与24相加，不重造算法。",
+      "existingEvidence": [
+        "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/receipt.json",
+        "V6_BO/tests/research-stage4-causal-boundaries.test.js",
+        "V6_BO/tests/research-stage4-indicator-failure.test.js",
+        "V6_BO/src/core/research-kalman-trend.js",
+        "V6_BO/src/core/research-causal-cycle.js"
+      ],
+      "status": "math-and-causal-evidence-inherited; gain-unproven"
+    },
+    {
+      "originalIds": [
+        "S4-A04"
+      ],
+      "title": "非整数分数阶差分权重/截断/预热",
+      "originalDefinition": "原120第45–46行明确固定宽度、训练选参、截断权重、预热、缺失；不替换原价格。",
+      "done": [
+        "原d=0/1数值、d=.5固定宽度、未来扰动与参数拒绝继承。",
+        "本次只追加独立二项式BigInt产品和半阶中央二项式闭式、五组阈值/非整数参数、时间正序卷积、首成熟点与缺失拒绝；实际定向通过且独立审查无阻断。",
+        "原消费者只用事前固定默认参数并canTrain=false，未在当前样本内选择d/tau。"
+      ],
+      "specificMissing": [
+        "初始发现的非整数权重/卷积独立数值证据已在本次未提交候选补齐；仍待最终准确候选门禁/合并。",
+        "平稳性、历史信息保留、训练选参和预测增益的真实研究未完成。"
+      ],
+      "externalConditions": [
+        "后续事前训练/验证划分及合法独立样本。"
+      ],
+      "minimumNextStep": "与RSRS同批接续原测试；保留原无前填缺失合同，不安装不兼容mlfinpy依赖，不改价格/账本。",
+      "existingEvidence": [
+        "V6_BO/src/core/research-fracdiff.js",
+        "V6_BO/tests/research-stage4-indicators-a2.test.js",
+        "docs/validation/fayo-stage4-20261203/crossasset-close.sources.json#R04",
+        "/workspace/scratch/8f1e751c040a/d01-followup-evidence/receipt.json"
+      ],
+      "status": "specific-math-gap-addressed-in-test-only-candidate"
+    },
+    {
+      "originalIds": [
+        "S4-A06",
+        "S4-A07",
+        "S4-A08"
+      ],
+      "title": "分窗动量、FIP与风险调整强度",
+      "originalDefinition": "原120第51–58行。",
+      "done": [
+        "原253观察长/近月分列，缺历史拒绝；FIP同总收益渐进/跳跃及零日计数；风险分母/近零/平价/市场残差尺度/溢出拒绝反例存在。",
+        "原research消费者真实调用；缺制度截断日数和同源市场收益明确null，不用于排名/交易。"
+      ],
+      "specificMissing": [
+        "真实交易日/上市历史、逐日限幅/停牌状态、同源市场收益及RPS/路径基线独立贡献仍待。",
+        "本次未执行这些模块新增数学验证，也未判定它们全部数学/研究完成。"
+      ],
+      "externalConditions": [
+        "真实连续历史、制度与同期市场输入、固定同池OOS。"
+      ],
+      "minimumNextStep": "沿原消费者补现有明确缺输入，不另建候选/排序模块或把空值填0。",
+      "existingEvidence": [
+        "V6_BO/src/core/research-momentum-split.js",
+        "V6_BO/src/core/research-fip.js",
+        "V6_BO/src/core/research-risk-adjusted-strength.js",
+        "V6_BO/tests/research-stage4-indicators-a.test.js",
+        "V6_BO/tests/research-risk-strength-boundaries.test.js",
+        "V6_BO/src/core/research-stage4-indicator-evidence.js"
+      ],
+      "status": "existing-consumers-and-boundaries-inherited; research-retained"
+    },
+    {
+      "originalIds": [
+        "S4-E01"
+      ],
+      "title": "趋势扫描成熟标签",
+      "originalDefinition": "原120第140–141行只能未来成熟目标，最远观察终点隔离训练/验证。",
+      "done": [
+        "原最长搜索终点已用作labelKnownIndex，即使较短窗获胜也不提前成熟。",
+        "原短窗获胜的具体反例、未成熟拒绝、未来更晚扰动不影响已成熟标签、正价格/极端有限范围及nonfinite拒绝存在；原消费者只显示mature-label-only且canTrain=false。"
+      ],
+      "specificMissing": [
+        "不认证所有统计假设或独立预测收益；原F07盲态/模型研究与41-C07/D03关联，不另建任务分母。"
+      ],
+      "externalConditions": [
+        "独立训练/验证协议与真实可知时点样本。"
+      ],
+      "minimumNextStep": "直接继承原标签隔离修复和消费者，禁止当实时特征；本次无新增代码建议。",
+      "existingEvidence": [
+        "V6_BO/src/core/research-trend-scan-labels.js",
+        "V6_BO/tests/research-stage4-e01-d07.test.js",
+        "V6_BO/tests/research-stage4-label-maturity.test.js",
+        "V6_BO/src/core/research-stage4-indicator-evidence.js"
+      ],
+      "status": "existing-maturity-boundary-inherited; research-retained"
+    }
+  ],
+  "commonActualStage4Consumer": [
+    {
+      "path": "V6_BO/src/core/research-stage4-indicator-evidence.js",
+      "symbol": "buildStage4IndicatorEvidence/calculate"
+    },
+    {
+      "path": "V6_BO/src/core/evolution-research-statistics.js",
+      "symbol": "runEvolutionDiagnostics"
+    },
+    {
+      "path": "V6_BO/src/core/intelligence-evolution.js",
+      "symbol": "volatilityInputs/runStoredEvolutionDiagnostics"
+    },
+    {
+      "path": "V6_BO/src/server/research-workspace-job.js",
+      "symbol": "runWorkspaceJob evolution/diagnostic"
+    },
+    {
+      "path": "V6_BO/public/nova/evolution-view.js",
+      "symbol": "stage4Indicators read-only rendering"
+    }
+  ],
+  "currentConsumerBoundaries": [
+    "原4组/601根交互预算",
+    "源/证券/复权/完整OHLC/有效日期/knownAt共同核验",
+    "只读研究结果，canTrade/canNotify/canTrain均false",
+    "数值非有限明确unknown；已失败整体不把历史末成功点冒作当前",
+    "真实制度/市场残差缺输入明确unknown/null，未造正式排名"
+  ],
+  "followupArtifacts": [
+    {
+      "path": "/workspace/scratch/8f1e751c040a/d01-followup-evidence/receipt.json",
+      "bytes": 19528,
+      "sha256": "83d119e12f9d1ded151dd77bdd6435897eaff2a59073a79c8de84cd6ea84f830"
+    },
+    {
+      "path": "/workspace/scratch/8f1e751c040a/d01-followup-evidence/execution.json",
+      "bytes": 2280,
+      "sha256": "81a35761e0e59d5cf4b28c5d00fe23243be78e4935d40a703be46daa58450803"
+    },
+    {
+      "path": "/workspace/scratch/8f1e751c040a/d01-followup-evidence/directed.tap",
+      "bytes": 6365,
+      "sha256": "23a53342a96a90235ce9264831630ba301eaa92da88e22ac567848ea2f6590e0"
+    },
+    {
+      "path": "/workspace/scratch/8f1e751c040a/d01-followup-evidence/d01-independent-math.patch",
+      "bytes": 9111,
+      "sha256": "a199083119d0ffdf59921f42a297c184070d830392a2d7ba28d6ac440e739335"
+    },
+    {
+      "path": "/workspace/scratch/8f1e751c040a/d01-followup-evidence/independent-review.json",
+      "bytes": 10982,
+      "sha256": "8e1e1a1e98195ce5f5da8b85cc1e92a450ab091e2caf5cdc320ef31b4fc6bf7b"
+    },
+    {
+      "path": "/workspace/scratch/8f1e751c040a/d01-followup-evidence/README.md",
+      "bytes": 2758,
+      "sha256": "4d6d83addfacfd533e9469c62708cd7f0aeb79ed59b4f21cc2a0d6eb3f140403"
+    }
+  ],
+  "sourceManifest": [
+    {
+      "path": "V6_BO/public/nova/evolution-view.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 38728,
+      "baseSha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962",
+      "baseGitBlob": "19577b74cbef770d51ed6a1d3eba3587643dfc25",
+      "currentBytes": 38728,
+      "currentSha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/close-response-replay.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 6076,
+      "baseSha256": "3523387d56ac72d4bbcff5ed925d5f2e063bd5f2165eb4a7d92ad2a540814887",
+      "baseGitBlob": "b35f5b4ace654264899cd43ac220be247aa0206e",
+      "currentBytes": 6076,
+      "currentSha256": "3523387d56ac72d4bbcff5ed925d5f2e063bd5f2165eb4a7d92ad2a540814887",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/close-sequence-research.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 6820,
+      "baseSha256": "6e85bbb30d01f84ea9126c0506ea424008dd72342a5ec4794ce03b6a0e55c3cc",
+      "baseGitBlob": "eeba9ca1bfa5ae1c9dc5a86ad751f1bbbb47bff0",
+      "currentBytes": 6820,
+      "currentSha256": "6e85bbb30d01f84ea9126c0506ea424008dd72342a5ec4794ce03b6a0e55c3cc",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/evolution-research-statistics.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 77423,
+      "baseSha256": "5329841abd2985ffcb158c72237524a81b6f9c82113ff2827db57de066a13a34",
+      "baseGitBlob": "5a9d220b17a4317f6b7f3e559588e27574f9df0c",
+      "currentBytes": 77423,
+      "currentSha256": "5329841abd2985ffcb158c72237524a81b6f9c82113ff2827db57de066a13a34",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/intelligence-evolution.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 25689,
+      "baseSha256": "0aee69ae5bbfb08451564cab416142820d6cd90dee5d43316f40899993a92e61",
+      "baseGitBlob": "8472ae2ff689891087c0413ccf8211b0e7136726",
+      "currentBytes": 25689,
+      "currentSha256": "0aee69ae5bbfb08451564cab416142820d6cd90dee5d43316f40899993a92e61",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/ohlc-volatility-research.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 8104,
+      "baseSha256": "0bea15738a9059daef7800501b3579f28653e62c3a8cada2f8620ca828fbe6fc",
+      "baseGitBlob": "e2297b3365b257d2a6fff02583e4f43995cd64fb",
+      "currentBytes": 8104,
+      "currentSha256": "0bea15738a9059daef7800501b3579f28653e62c3a8cada2f8620ca828fbe6fc",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/research-causal-cycle.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 5294,
+      "baseSha256": "57fb704e15b18f71ede9538ce2a849aef827375feb65810b110b62311faaea02",
+      "baseGitBlob": "09aefb20ed7f4eb2edae151e338571e9abf02551",
+      "currentBytes": 5294,
+      "currentSha256": "57fb704e15b18f71ede9538ce2a849aef827375feb65810b110b62311faaea02",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/research-fip.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 2493,
+      "baseSha256": "0234f30028b1012b79168987197e0aa8723e1f17c89158cd48803d889f04b1e6",
+      "baseGitBlob": "2ccd0d1f211122f09c7b4354a7b4a9aee057db31",
+      "currentBytes": 2493,
+      "currentSha256": "0234f30028b1012b79168987197e0aa8723e1f17c89158cd48803d889f04b1e6",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/research-fracdiff.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 1612,
+      "baseSha256": "636472046985b8b6ee7c7c0f18a08d756105bb9ad738c95b1f136c72af1dcba6",
+      "baseGitBlob": "999386ecb5ccfc13e465a596a1c4072773eff1d5",
+      "currentBytes": 1612,
+      "currentSha256": "636472046985b8b6ee7c7c0f18a08d756105bb9ad738c95b1f136c72af1dcba6",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/research-kalman-trend.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 2863,
+      "baseSha256": "4af70caa5b3353ba614da085451602827448095d86255fbfc3eb5dfaf266f78a",
+      "baseGitBlob": "0daf21d53ef69f3079c3a64ae682f4d4682cd5ff",
+      "currentBytes": 2863,
+      "currentSha256": "4af70caa5b3353ba614da085451602827448095d86255fbfc3eb5dfaf266f78a",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/research-momentum-split.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 1767,
+      "baseSha256": "5985239e8bc6eba9593f856767cc45a68ce77de6b56c3149953920e4a6af6ea7",
+      "baseGitBlob": "57e6b274014e63d0d5db6334007248db8c6e08ca",
+      "currentBytes": 1767,
+      "currentSha256": "5985239e8bc6eba9593f856767cc45a68ce77de6b56c3149953920e4a6af6ea7",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/research-risk-adjusted-strength.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 3847,
+      "baseSha256": "901c364c49c5f8c5c3cd497f2a5d897140264b69788bf5b86e91ff220d2956e8",
+      "baseGitBlob": "5db951b52633eb1ac349011629e839a82ea9c76c",
+      "currentBytes": 3847,
+      "currentSha256": "901c364c49c5f8c5c3cd497f2a5d897140264b69788bf5b86e91ff220d2956e8",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/research-rsrs.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 2898,
+      "baseSha256": "07a823f5217a20bcdacffa3ee3d13b38105c296fc14f5c83bb00868684490546",
+      "baseGitBlob": "ad4d7260fdcde6755a2411a3a4d0ceed1b5ded26",
+      "currentBytes": 2898,
+      "currentSha256": "07a823f5217a20bcdacffa3ee3d13b38105c296fc14f5c83bb00868684490546",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/research-stage4-indicator-evidence.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 8086,
+      "baseSha256": "f3f5ea9c0c207b733b17f9fc4d08bb4b64651c9f89e9b1137cbe3b1619dcce38",
+      "baseGitBlob": "f774d3ef1d7dc87ac0beabb3b4a845ac09bd75b0",
+      "currentBytes": 8086,
+      "currentSha256": "f3f5ea9c0c207b733b17f9fc4d08bb4b64651c9f89e9b1137cbe3b1619dcce38",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/research-theil-sen.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 2328,
+      "baseSha256": "1708010d69314f8f3472516cade80b4021569f62e14d4a4492bf7d4b3734625f",
+      "baseGitBlob": "c038c229d31bb38300cf9b0adae5d204e25b68d7",
+      "currentBytes": 2328,
+      "currentSha256": "1708010d69314f8f3472516cade80b4021569f62e14d4a4492bf7d4b3734625f",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/core/research-trend-scan-labels.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 3474,
+      "baseSha256": "0d2f020c7cbd56a12c0f6b44e84ac5c0ab47a423d05397316a68616c6bd7ae12",
+      "baseGitBlob": "dfaed97902664cdb66a68163e5f89a59de89aa50",
+      "currentBytes": 3474,
+      "currentSha256": "0d2f020c7cbd56a12c0f6b44e84ac5c0ab47a423d05397316a68616c6bd7ae12",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/server/research-workspace-job.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 20896,
+      "baseSha256": "fd034047643de2b86c3baa951ed831f3486a3a00ff9f6d8c508c68cdbde18c23",
+      "baseGitBlob": "69b0e88f5519efedec2223436df45c170a7a7679",
+      "currentBytes": 20896,
+      "currentSha256": "fd034047643de2b86c3baa951ed831f3486a3a00ff9f6d8c508c68cdbde18c23",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/strategy/historical-indicator-dictionary.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 3924,
+      "baseSha256": "0cb74cdc5e36c74604f319505ae47f551e3e475e7d947cc09a1af713acfd3248",
+      "baseGitBlob": "24d211ff7688076e2d0f888f5ccf014796be9a61",
+      "currentBytes": 3924,
+      "currentSha256": "0cb74cdc5e36c74604f319505ae47f551e3e475e7d947cc09a1af713acfd3248",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/src/strategy/historical-indicators.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 6402,
+      "baseSha256": "5c868e860ab3bdc771e1010a0675468af3730c04b37ca840e7c0262d54e8ffe7",
+      "baseGitBlob": "3917c2f9eddcbdc98e9b8330e81cf789a9ca9acd",
+      "currentBytes": 6402,
+      "currentSha256": "5c868e860ab3bdc771e1010a0675468af3730c04b37ca840e7c0262d54e8ffe7",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/tests/close-sequence-research.test.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 6752,
+      "baseSha256": "c7cdd15f4d8982d8776027400d7f290c2dbc4d44fa8d4f358d8bb30b154bc7a8",
+      "baseGitBlob": "4dfc9055a256b34323a52e802bfab09cd8b0b138",
+      "currentBytes": 6752,
+      "currentSha256": "c7cdd15f4d8982d8776027400d7f290c2dbc4d44fa8d4f358d8bb30b154bc7a8",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/tests/ohlc-volatility-http.test.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 4726,
+      "baseSha256": "e7258dcb749e425ab7555fc8734996ad89210dfd5b5135b8359fc8e57db7ea72",
+      "baseGitBlob": "4eda02bf5a41087119bfd862817bb1045261bb10",
+      "currentBytes": 4726,
+      "currentSha256": "e7258dcb749e425ab7555fc8734996ad89210dfd5b5135b8359fc8e57db7ea72",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/tests/ohlc-volatility-research.test.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 6001,
+      "baseSha256": "648a406b681a5f52b8a83bd72991c30297dd060e0db997c2e14b37f8d39e3122",
+      "baseGitBlob": "4ab892ee658a54a99fad5d5831ba87064da8c04f",
+      "currentBytes": 6001,
+      "currentSha256": "648a406b681a5f52b8a83bd72991c30297dd060e0db997c2e14b37f8d39e3122",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/tests/research-risk-strength-boundaries.test.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 2483,
+      "baseSha256": "fdae315b45e44075cadac74dcce37365a8ebb478a6fd1de4cf5be6bfd1f4b4a0",
+      "baseGitBlob": "83224874250051df388034b636b4d342350b5f7e",
+      "currentBytes": 2483,
+      "currentSha256": "fdae315b45e44075cadac74dcce37365a8ebb478a6fd1de4cf5be6bfd1f4b4a0",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-causal-boundaries.test.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 5469,
+      "baseSha256": "3eb615bb4b6febb9ed32aa5a7c93fc5bee86e3bc56193c5c4e31c99588fc3f5b",
+      "baseGitBlob": "6744634e41b4579eff1abc2afa7b8dabbea28760",
+      "currentBytes": 5469,
+      "currentSha256": "3eb615bb4b6febb9ed32aa5a7c93fc5bee86e3bc56193c5c4e31c99588fc3f5b",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-e01-d07.test.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 3569,
+      "baseSha256": "2606e988092e8549287d54addaf5376cc8a192a1f264f962d1703f8457dd8320",
+      "baseGitBlob": "324bdd8a47a7fcca46b0ab7dc2e00f1e824fbed9",
+      "currentBytes": 3569,
+      "currentSha256": "2606e988092e8549287d54addaf5376cc8a192a1f264f962d1703f8457dd8320",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-indicator-failure.test.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 6713,
+      "baseSha256": "8ce0831e0c7115b002a4c4d2bee9acbf888d9799518711a8faab1119294c84b5",
+      "baseGitBlob": "4869079654a3366652974280eacf1fd6475d5812",
+      "currentBytes": 6713,
+      "currentSha256": "8ce0831e0c7115b002a4c4d2bee9acbf888d9799518711a8faab1119294c84b5",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-indicators-a.test.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 7100,
+      "baseSha256": "2fb4fad3254e333d57e70f8c4e8685c96e33ad13f8054554353e9027da11281b",
+      "baseGitBlob": "55c188d2b961e0e2a44b28378b36425bb33bd7f3",
+      "currentBytes": 11430,
+      "currentSha256": "a8a8839bf5313ad812c1385d18c41b217fb3fd8622cf7424a20f58f82958d830",
+      "unchangedFromBase": false,
+      "onlyAuthorizedTestAppend": true
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-indicators-a2.test.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 14239,
+      "baseSha256": "c941e10e0b3711f085aba2865782c27c1a5ada6da8a0c9cb806313ae7e410cd0",
+      "baseGitBlob": "0ded72ef96d2b66305355099737e19f1588bbf11",
+      "currentBytes": 17675,
+      "currentSha256": "419a14ad5cea47477d780ec5671b1f06d9a49ac589117943df0c7190c545fc6f",
+      "unchangedFromBase": false,
+      "onlyAuthorizedTestAppend": true
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-label-maturity.test.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 1775,
+      "baseSha256": "91c7e600825b281dfef6a0c357f13f8958bcc00f388b95da0e276cdb68f72d22",
+      "baseGitBlob": "41688ae50c1f28023effb124ec3f25e88b7b2634",
+      "currentBytes": 1775,
+      "currentSha256": "91c7e600825b281dfef6a0c357f13f8958bcc00f388b95da0e276cdb68f72d22",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "V6_BO/tests/stage2-indicator-contract.test.js",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 4672,
+      "baseSha256": "b9d4970b63759930d690843d4dd41243c2dc094de5ab25df12fe99e2be1d9168",
+      "baseGitBlob": "73d880ae518bf017833eb0fb363bbbb1c7b25859",
+      "currentBytes": 4672,
+      "currentSha256": "b9d4970b63759930d690843d4dd41243c2dc094de5ab25df12fe99e2be1d9168",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/receipt.json",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 10417,
+      "baseSha256": "77036d7cc20bb3ccf57aafce462587cb7872ed4410e705643961bcc80cfbafaf",
+      "baseGitBlob": "c0360faa7034b0a67ed9e487df6581d757f6f800",
+      "currentBytes": 10417,
+      "currentSha256": "77036d7cc20bb3ccf57aafce462587cb7872ed4410e705643961bcc80cfbafaf",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "docs/validation/fayo-prior-gaps-20261203/prior-task-crosswalk.json",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 467664,
+      "baseSha256": "3596690ba6a1f9bc5d89e982ecaba206577f9839133c8e903924b3a986c786ec",
+      "baseGitBlob": "75799805c47ccba8d00af8c6f0d31feda63a3bef",
+      "currentBytes": 467664,
+      "currentSha256": "3596690ba6a1f9bc5d89e982ecaba206577f9839133c8e903924b3a986c786ec",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "docs/validation/fayo-stage2-20261203/matrix.json",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 250191,
+      "baseSha256": "da21fc5801226d90cf641a104f3b23b19509e00e9b4457d70eecd93b028f3a26",
+      "baseGitBlob": "d2f521bb6db14b9c332dea85c1df3fee6818c9c0",
+      "currentBytes": 250191,
+      "currentSha256": "da21fc5801226d90cf641a104f3b23b19509e00e9b4457d70eecd93b028f3a26",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "docs/validation/fayo-stage2-20261203/sources.json",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 31001,
+      "baseSha256": "8a986e116f9d3fcd8a1c97eedd90b5cd3a540389396d3a9bcc56acd4fb6ca367",
+      "baseGitBlob": "a3493b908dbd0463e5da4ad207a63d74a9f11218",
+      "currentBytes": 31001,
+      "currentSha256": "8a986e116f9d3fcd8a1c97eedd90b5cd3a540389396d3a9bcc56acd4fb6ca367",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "docs/validation/fayo-stage3/AD-methods.md",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 4460,
+      "baseSha256": "0973e593e2523a72d25575b6003a2c93fe2b6d2518d96a20bedd81e8f0f5fb86",
+      "baseGitBlob": "b88da41c8fe824562db85dd661004426975d2874",
+      "currentBytes": 4460,
+      "currentSha256": "0973e593e2523a72d25575b6003a2c93fe2b6d2518d96a20bedd81e8f0f5fb86",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "docs/validation/fayo-stage3/AD-reference.json",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 554,
+      "baseSha256": "79458a4c33dfbbc2471572d82066f52431973223a3c31e11971141a9de183cb0",
+      "baseGitBlob": "2bf17e7a68e95a3bf822629c25e6daf6787e4df7",
+      "currentBytes": 554,
+      "currentSha256": "79458a4c33dfbbc2471572d82066f52431973223a3c31e11971141a9de183cb0",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "docs/validation/fayo-stage3/AD.tsv",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 11768,
+      "baseSha256": "379ff36f138573a8451d20b26f554dd9ca0090942ba19f8adb4c57eb3e3557b2",
+      "baseGitBlob": "ba3e6da71827524fa639959a6d41c884c7a1315f",
+      "currentBytes": 11768,
+      "currentSha256": "379ff36f138573a8451d20b26f554dd9ca0090942ba19f8adb4c57eb3e3557b2",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    },
+    {
+      "path": "docs/validation/fayo-stage4-20261203/crossasset-close.sources.json",
+      "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+      "baseBytes": 7934,
+      "baseSha256": "1a7b32f3e661caa1e374a2a6257692ca093a1b8f38d6781f4f502356831ec80c",
+      "baseGitBlob": "79eee22330df68141de580c8a7964ad76c9ad4fc",
+      "currentBytes": 7934,
+      "currentSha256": "1a7b32f3e661caa1e374a2a6257692ca093a1b8f38d6781f4f502356831ec80c",
+      "unchangedFromBase": true,
+      "onlyAuthorizedTestAppend": false
+    }
+  ],
+  "method": {
+    "repositoryReadOnlyPhase": true,
+    "libraryReadOnlyWindows": [
+      "原120 1–130及138–193",
+      "原136 50–82，其余沿已保存准确原文摘录"
+    ],
+    "namedCodeSearch": "bounded case-insensitive whole-word scan of current V6_BO JS/MJS/Python/TS code excluding vendor/dependencies; T3 source/scripts separately; no matching named implementation found",
+    "testInspection": "现有测试源码及保存回执逐相关模块读取；只执行根明确授权两个原测试文件",
+    "newProviderOrWebLookup": false,
+    "actualTestsRun": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "--test",
+      "--test-reporter=tap",
+      "tests/research-stage4-indicators-a.test.js",
+      "tests/research-stage4-indicators-a2.test.js"
+    ],
+    "runtime": "v24.22.3",
+    "noFullSuiteRerun": true
+  },
+  "actions": {
+    "runtimeCodeWrites": 0,
+    "existingTestFilesAppended": 2,
+    "repositoryDocsOrLedgerWrites": 0,
+    "original141Writes": 0,
+    "commits": 0,
+    "pushes": 0,
+    "prActions": 0,
+    "providerRequests": 0,
+    "upstreamMessages": 0,
+    "productionWrites": 0,
+    "notifications": 0,
+    "trades": 0,
+    "newFees": 0
+  },
+  "nextRootAction": "独立审查已无阻断；等837正常合并后把准确两测试追加及证据沿原分支接续，更新原交接和新准确候选门禁。D01仍pending、增计0；不用重跑无关套件或为研究计数造全部算法。"
+}

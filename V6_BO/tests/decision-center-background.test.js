@@ -275,3 +275,165 @@ test('committed financial capture and later withdrawal notify once without makin
  now+=60000;archived=null;await worker.tick();assert.equal(events.length,2);assert.equal(events[1].available,false);assert.equal(worker.status().lastResult.status,'incomplete');
  now+=60000;await worker.tick();assert.equal(events.length,2);assert.equal(collections,1,'withdrawal does not bypass original retry cooldown');
 });
+
+test('L24 needs-based financial collection skips removed candidates after the original async archive lookup',async()=>{
+ let now=Date.parse('2026-11-25T10:00:00+08:00'),candidates=['600000','600001'],release,reads=0;const calls=[],lookups=[];
+ const missing=codes=>({validationByCode:Object.fromEntries(codes.map(code=>[code,{status:'ready',asOf:now,completedAt:now,expiresAt:now+1000}])),
+  byCode:{},missingByCode:Object.fromEntries(codes.map(code=>[code,'尚无已封存的原始财报回执']))});
+ const worker=createDecisionCenterBackground({clock:()=>now,enabled:()=>true,isPrimary:()=>true,
+  session:()=>({openDay:true,trading:true,minute:600,day:'20261125'}),candidates:()=>candidates,
+  readExistingFinancials:codes=>{reads++;lookups.push(codes.slice());return reads===1?new Promise(r=>{release=r;}):Promise.resolve(missing(codes));},
+  collectHistory:async()=>assert.fail('intraday must not start historical outcome collection'),
+  collectFinancials:async({code})=>{calls.push(code);return {ok:false};}});
+ const running=worker.tick();await new Promise(setImmediate);
+ candidates=['600001','600002'];release(missing(['600000','600001']));await running;
+ assert.deepEqual(calls,['600001']);assert.deepEqual(lookups,[['600000','600001']]);
+ assert.equal(worker.status().lastAttempt.code,'600001');
+ now+=60000;await worker.tick();assert.deepEqual(calls,['600001','600002']);
+ assert.deepEqual(lookups[1],['600002']);
+});
+
+test('L24 disappearing candidates do not consume a financial retry or start an unreviewed new code',async()=>{
+ let now=Date.parse('2026-11-25T10:00:00+08:00'),candidates=['600000'],release,reads=0;const calls=[];
+ const missing=codes=>({validationByCode:Object.fromEntries(codes.map(code=>[code,{status:'ready',asOf:now,completedAt:now,expiresAt:now+1000}])),
+  byCode:{},missingByCode:Object.fromEntries(codes.map(code=>[code,'尚无已封存的原始财报回执']))});
+ const worker=createDecisionCenterBackground({clock:()=>now,enabled:()=>true,isPrimary:()=>true,
+  session:()=>({openDay:true,trading:true,minute:600,day:'20261125'}),candidates:()=>candidates,
+  readExistingFinancials:codes=>++reads===1?new Promise(r=>{release=r;}):Promise.resolve(missing(codes)),
+  collectHistory:async()=>assert.fail('unexpected historical collection'),
+  collectFinancials:async({code})=>{calls.push(code);return {ok:false};}});
+ const running=worker.tick();await new Promise(setImmediate);
+ candidates=['600099'];release(missing(['600000']));assert.equal(await running,null);
+ assert.deepEqual(calls,[]);assert.equal(worker.status().lastAttempt,null);
+ candidates=['600000'];now+=60000;await worker.tick();
+ assert.deepEqual(calls,['600000']);
+});
+
+ 
+// Exercise the original server factory (including its real scheduler) rather
+// than constructing a different candidate publisher in the acceptance test.
+// Only the archive and outbound supplier boundaries are controlled fixtures.
+function originalServerBackgroundFixture(){
+ const fs=require('node:fs'),path=require('node:path');
+ const source=fs.readFileSync(path.resolve(__dirname,'../server.js'),'utf8');
+ const start=source.indexOf('function decisionBackground(){'),end=source.indexOf('\nlet _paperConditionalStore=',start);
+ assert.ok(start>=0&&end>start);
+ const s={now:Date.parse('2026-11-25T10:00:00+08:00'),primary:true,replica:false,enabled:true,epoch:1,
+  candidatePool:[{code:'600000'},{code:'600001'}],trendPool:[{code:'600001'},{code:'600002'},{code:'600003'}],
+  archives:new Map(),pending:new Set(['600002']),corrupt:new Set(['600003']),calls:[],invalidated:[],events:[],reads:[]};
+ s.archives.set('600000',financialEvidence('600000',s.now-1000));
+ const reader={
+  readReady(codes,{now}){
+   s.reads.push([...codes]);
+   const validationByCode={},byCode={},missingByCode={};
+   for(const code of codes){
+    validationByCode[code]={status:s.pending.has(code)?'pending':'ready',asOf:now,completedAt:now,expiresAt:now+1000};
+    if(s.archives.has(code))byCode[code]=s.archives.get(code);
+    else if(!s.pending.has(code))missingByCode[code]=s.corrupt.has(code)?'原始财报校验失败':'尚无已封存的原始财报回执';
+   }
+   return {validationByCode,byCode,missingByCode};
+  },invalidate(code){s.invalidated.push(code);}
+ };
+ const options={jobGroup:'automatic',acceptanceFixture:true};
+ const modules={
+  './src/server/decision-center-background':{createDecisionCenterBackground:args=>createDecisionCenterBackground({...args,clock:()=>s.now})},
+  './src/research/shortline-notice-scheduler':{noticeAuthorityVersion:()=>s.epoch},
+  './src/server/research-workspace-job':{runWorkspaceJob:async()=>assert.fail('no historical collection during intraday research')},
+  './src/server/stock-observation-job':{runStockObservationJob:async(payload,opts,permission)=>{
+   s.calls.push({payload,opts});
+   assert.equal(permission.authorize(),true);
+   if(s.beforeCommit)return s.beforeCommit(payload,opts,permission);
+   const evidence=financialEvidence(payload.symbol,s.now);
+   s.archives.set(payload.symbol,evidence);
+   return {ok:true,result:{marketContext:{financials:evidence}}};
+  }}
+ };
+ const factory=new Function('require','S','sseSendEdit','decisionCenterEnabled','isReplica','researchPrimary',
+  'marketDisplaySession','decisionFinancialReader','stockObservationOptions',
+  'let _decisionBackground=null;\n'+source.slice(start,end)+'\nreturn decisionBackground;');
+ const create=factory(id=>{assert.ok(Object.hasOwn(modules,id),id);return modules[id];},s,(kind,value)=>s.events.push({kind,...value}),
+  ()=>s.enabled,()=>s.replica,()=>s.primary,()=>({openDay:true,trading:true,minute:600,day:'20261125'}),
+  ()=>reader,()=>options);
+ return {s,worker:create()};
+}
+test('L24 original server candidate publishers start only needs-based automatic local research and read back the same identity',async()=>{
+ const {s,worker}=originalServerBackgroundFixture();
+ const r=await worker.tick();
+ assert.equal(r.status,'collected');assert.equal(r.code,'600001');assert.equal(r.kind,'financials');
+ assert.deepEqual(s.reads,[['600000','600001','600002','600003'],['600001']]);
+ assert.deepEqual(s.calls,[{payload:{symbol:'600001',provider:'auto',historyDays:120,includeContext:false,includeFinancials:true,trigger:'decision-center-financial-refresh'},
+  opts:{jobGroup:'automatic',acceptanceFixture:true}}]);
+ assert.deepEqual(s.invalidated,['600001']);assert.deepEqual(s.events,[{kind:'evidence',code:'600001'}]);
+ assert.equal(worker.status().supplyReview.reused,1);
+ assert.equal(worker.status().supplyReview.pending,1);
+ assert.equal(worker.status().supplyReview.blocked,1);
+ assert.equal(worker.status().supplyReview.needsCollection,1);
+ assert.equal(s.archives.has('600001'),true);
+});
+test('L24 original server route reuses complete archives and leaves pending and corrupt inputs without supplier calls',async()=>{
+ const {s,worker}=originalServerBackgroundFixture();
+ s.archives.set('600001',financialEvidence('600001',s.now-1000));
+ assert.equal(await worker.tick(),null);
+ assert.deepEqual(s.calls,[]);assert.deepEqual(s.events,[]);assert.deepEqual(s.invalidated,[]);
+ assert.equal(worker.status().supplyReview.reused,2);
+ assert.equal(worker.status().supplyReview.pending,1);
+ assert.equal(worker.status().supplyReview.blocked,1);
+ assert.equal(worker.status().supplyReview.needsCollection,0);
+});
+test('L24 original server automatic worker permission is revoked before a supplier worker is admitted',async()=>{
+ const {s,worker}=originalServerBackgroundFixture();
+ s.beforeCommit=async(payload,opts,permission)=>{
+  s.primary=false;
+  assert.equal(permission.authorize(),false);
+  // Real admission boundary: false authorization returns before spawning a
+  // worker or contacting any provider, not a mocked successful capture.
+  const denied=await require('../src/server/stock-observation-job').runStockObservationJob(payload,opts,permission);
+  assert.equal(denied.httpStatus,403);assert.equal(denied.code,'WORKSPACE_AUTH_REVOKED');
+  return denied;
+ };
+ const r=await worker.tick();assert.equal(r.status,'superseded');
+ assert.equal(s.calls.length,1);assert.deepEqual(s.invalidated,[]);assert.deepEqual(s.events,[]);
+ assert.equal(s.archives.has('600001'),false);
+});
+
+
+test('L24 removed live candidate cannot revive the in-flight original automatic worker even after reappearance',async()=>{
+ const {s,worker}=originalServerBackgroundFixture();
+ s.beforeCommit=async(payload,opts,permission)=>{
+  assert.equal(payload.symbol,'600001');
+  s.candidatePool=s.candidatePool.filter(row=>row.code!==payload.symbol);
+  s.trendPool=s.trendPool.filter(row=>row.code!==payload.symbol);
+  assert.equal(permission.authorize(),false,'the original worker commit permit loses candidate eligibility');
+  s.candidatePool.push({code:payload.symbol});
+  assert.equal(permission.authorize(),false,'a fresh selection cannot revive the prior revoked capture');
+  const denied=await require('../src/server/stock-observation-job').runStockObservationJob(payload,opts,permission);
+  assert.equal(denied.httpStatus,403);
+  assert.equal(denied.code,'WORKSPACE_AUTH_REVOKED');
+  return denied;
+ };
+ const result=await worker.tick();
+ assert.equal(result.status,'superseded');
+ assert.equal(worker.status().lastSuccessAt,null);
+ assert.equal(s.calls.length,1);assert.deepEqual(s.events,[]);assert.deepEqual(s.invalidated,[]);
+ assert.equal(s.archives.has('600001'),false);
+});
+
+test('L24 financial receipt already archived is not published as current success after candidate removal during readback',async()=>{
+ const now=Date.parse('2026-11-25T10:00:00+08:00'),code='600000',evidence=financialEvidence(code,now);
+ let codes=[code],release,reads=0,permission;const events=[];
+ const validation={status:'ready',asOf:now,completedAt:now,expiresAt:now+1000};
+ const worker=createDecisionCenterBackground({clock:()=>now,enabled:()=>true,isPrimary:()=>true,
+  session:()=>({openDay:true,trading:true,minute:600,day:'20261125'}),candidates:()=>codes,
+  readExistingFinancials:()=>++reads===1?Promise.resolve({validationByCode:{[code]:validation},byCode:{},
+   missingByCode:{[code]:'尚无已封存的原始财报回执'}}):new Promise(r=>{release=r;}),
+  collectHistory:async()=>assert.fail('not a historical outcome task'),
+  collectFinancials:async(payload,permit)=>{permission=permit;assert.equal(payload.code,code);assert.equal(permit.authorize(),true);
+   return {ok:true,result:{marketContext:{financials:evidence}}};},
+  onChange:event=>events.push(event)});
+ const running=worker.tick();await new Promise(setImmediate);
+ assert.equal(reads,2);assert.equal(typeof release,'function');
+ codes=[];release({validationByCode:{[code]:validation},byCode:{[code]:evidence},missingByCode:{}});
+ const result=await running;
+ assert.equal(result.status,'superseded');assert.equal(worker.status().lastSuccessAt,null);
+ assert.deepEqual(events,[]);assert.equal(permission.authorize(),false);
+});

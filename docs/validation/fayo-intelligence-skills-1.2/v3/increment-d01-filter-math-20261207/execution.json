@@ -1,0 +1,20 @@
+{
+  "runtime": "v24.22.3",
+  "node": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/research-stage4-indicators-a.test.js",
+    "tests/research-stage4-indicators-a2.test.js",
+    "tests/research-stage4-causal-boundaries.test.js"
+  ],
+  "cwd": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO",
+  "startedAtUTC": "2026-12-07T13:39:01.325729+00:00",
+  "elapsedSeconds": 0.4939291010014131,
+  "exitCode": 0,
+  "syntaxExitCode": 0,
+  "diffCheckExitCode": 0,
+  "logSha256": "f572e247a7d226589e9d75ca4ea85ba19fe8efe39c51d4dc7686da9802e8ca26",
+  "patchSha256": "f27e3d3e94d1add874b1c413533af93908259e7ae7bd68c52ab4159a007da67d"
+}

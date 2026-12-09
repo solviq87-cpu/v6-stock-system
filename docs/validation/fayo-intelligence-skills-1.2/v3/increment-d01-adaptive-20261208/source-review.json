@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "original41Id": "D01",
+  "originalResearchIds": [
+    "S2-A01",
+    "S2-A05",
+    "S3-A08"
+  ],
+  "baseCommit": "67939da5313f03c91a70044294d6a92fc459a33a",
+  "method": "Reviewed primary upstream implementation at an exact commit through the GitHub connector. No upstream code installed, executed or copied into runtime; local formula composition reuses existing FAYO SMA/EMA/DEMA/TEMA.",
+  "sources": [
+    {
+      "repository": "QuantConnect/Lean",
+      "commit": "0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9",
+      "path": "Indicators/KaufmanAdaptiveMovingAverage.cs",
+      "gitBlob": "bc5ca6c43e78dcec1d5f515b06694a1fc6880cf3",
+      "url": "https://github.com/QuantConnect/Lean/blob/0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9/Indicators/KaufmanAdaptiveMovingAverage.cs",
+      "readScope": "full file"
+    },
+    {
+      "repository": "QuantConnect/Lean",
+      "commit": "0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9",
+      "path": "Indicators/VariableIndexDynamicAverage.cs",
+      "gitBlob": "f3ec7f9936fc407ec05aa72b6d6bbd54248dac23",
+      "url": "https://github.com/QuantConnect/Lean/blob/0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9/Indicators/VariableIndexDynamicAverage.cs",
+      "readScope": "full file"
+    },
+    {
+      "repository": "QuantConnect/Lean",
+      "commit": "0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9",
+      "path": "Indicators/FractalAdaptiveMovingAverage.cs",
+      "gitBlob": "6e6a966343719e61987761c6503254a83a8b57fb",
+      "url": "https://github.com/QuantConnect/Lean/blob/0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9/Indicators/FractalAdaptiveMovingAverage.cs",
+      "readScope": "full file"
+    },
+    {
+      "repository": "QuantConnect/Lean",
+      "commit": "0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9",
+      "path": "Indicators/McGinleyDynamic.cs",
+      "gitBlob": "7cbda4ca9caa5c185a4c4534523a7cd240ee7f8b",
+      "url": "https://github.com/QuantConnect/Lean/blob/0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9/Indicators/McGinleyDynamic.cs",
+      "readScope": "full file"
+    },
+    {
+      "repository": "QuantConnect/Lean",
+      "commit": "0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9",
+      "path": "Indicators/ArnaudLegouxMovingAverage.cs",
+      "gitBlob": "4a6a624322abf9cfa700f0a71b0728205e0fe95e",
+      "url": "https://github.com/QuantConnect/Lean/blob/0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9/Indicators/ArnaudLegouxMovingAverage.cs",
+      "readScope": "full file"
+    },
+    {
+      "repository": "QuantConnect/Lean",
+      "commit": "0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9",
+      "path": "Indicators/HullMovingAverage.cs",
+      "gitBlob": "6cfa67c5256a46f73891a4f91b86bf4402b753f4",
+      "url": "https://github.com/QuantConnect/Lean/blob/0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9/Indicators/HullMovingAverage.cs",
+      "readScope": "full file"
+    },
+    {
+      "repository": "QuantConnect/Lean",
+      "commit": "0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9",
+      "path": "Indicators/ZeroLagExponentialMovingAverage.cs",
+      "gitBlob": "340f737d44ffce8fcd0c28f531515dbe9dee9577",
+      "url": "https://github.com/QuantConnect/Lean/blob/0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9/Indicators/ZeroLagExponentialMovingAverage.cs",
+      "readScope": "full file"
+    },
+    {
+      "repository": "QuantConnect/Lean",
+      "commit": "0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9",
+      "path": "Indicators/T3MovingAverage.cs",
+      "gitBlob": "3f48d1974010b67ab83507382e3ef9da02d1fff2",
+      "url": "https://github.com/QuantConnect/Lean/blob/0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9/Indicators/T3MovingAverage.cs",
+      "readScope": "full file"
+    },
+    {
+      "repository": "QuantConnect/Lean",
+      "commit": "0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9",
+      "path": "Indicators/MesaAdaptiveMovingAverage.cs",
+      "gitBlob": "dd3cee3085456ec6b89886bc97f31d2d275c3d88",
+      "url": "https://github.com/QuantConnect/Lean/blob/0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9/Indicators/MesaAdaptiveMovingAverage.cs",
+      "readScope": "full file"
+    }
+  ],
+  "license": {
+    "repository": "QuantConnect/Lean",
+    "commit": "0ab297a8e6fe1f5468a13e4d4a4d4c7a47cd01f9",
+    "declaration": "Apache-2.0",
+    "path": "LICENSE",
+    "gitBlob": "6faed93d21a1a9551b11434e87c9000a393d73f2",
+    "scope": "Primary source reviewed; no dependency or upstream code copied."
+  },
+  "fixedChoices": {
+    "input": "All 12 methods use the identical admitted (high+low)/2. Original four-method close study remains separate and unchanged.",
+    "kama": "Rolling n differences; fast 2, slow 30; previous price before the first complete ER window is the seed; first value n+1. This differs from any upstream partial-window initialization.",
+    "vidya": "Rolling CMO variant with EMA factor 2/(n+1); previous price before first complete CMO window is seed. Flat variation gives CMO 0.",
+    "frama": "Even n, high/low range in each half and whole, longPeriod198, alpha clamp 0.01..1. Seed is nth HL2; first adaptive update n+1. No early identity marked as an adaptive result.",
+    "mcginley": "SMA seed, k=1 denominator n*(price/previous)^4. Nonfinite denominator/result or nonpositive recursive state stays unavailable until an actual input gap resets it. No silent clamp.",
+    "alma": "sigma6 offset0.85, floored Gaussian center. Explicit oldest-to-newest orientation.",
+    "hma": "Even n gives exact n/2; rounded sqrt(n) outer WMA, normalized weights. Independent FIR convolution validation.",
+    "zlema": "Frozen lag floor((n-1)/2), explicitly different from Lean's round-to-even choice; first-observation EMA on adjusted input, n+lag warmup.",
+    "t3": "Three sequential generalized DEMA levels, factor0.7, every nested EMA waits n contiguous inputs. No claim of six-EMA seed-default equivalence.",
+    "boundaries": "Every input gap resets all candidates. Numerical failure retains per-method cause and removes that date from the shared 12-method denominator. Minimum warmup is not convergence or statistical adequacy."
+  },
+  "cycleDisposition": {
+    "originalTaskId": "S2-A05",
+    "status": "research-not-promoted",
+    "runtimeImplementationAdded": false,
+    "mama": {
+      "formula": "MAMA[t]=alpha[t]*HL2[t]+(1-alpha[t])*MAMA[t-1]; alpha=max(slowLimit,fastLimit/max(deltaPhase,1)); phase derives from causal lagged detrending/quadrature and a bounded smoothed period.",
+      "source": "QuantConnect/Lean pinned MesaAdaptiveMovingAverage.cs",
+      "defaultLimits": {
+        "fast": 0.5,
+        "slow": 0.05
+      },
+      "sourceWarmup": 33,
+      "reasonNotAdopted": "The 33-observation source readiness is not independent convergence/phase-accuracy evidence. A fixed initial-state and phase-wrap convention, independent arithmetic/cycle-delay comparison and matched real sample contribution are not yet demonstrated here. No replacement of approved signals."
+    },
+    "fama": {
+      "formula": "FAMA[t]=0.5*alpha[t]*MAMA[t]+(1-0.5*alpha[t])*FAMA[t-1]",
+      "source": "Same pinned MAMA implementation; secondary output",
+      "reasonNotAdopted": "Depends on the same unvalidated causal phase estimator and initial-state convention; not an independent successful candidate or a free extra trading signal."
+    },
+    "hilbert": {
+      "reference": "TA-Lib/ta-lib",
+      "commit": "6a033b5374bb1a4941abccb46322a36c16072ed6",
+      "path": "src/ta_func/ta_HT_DCPERIOD.c",
+      "gitBlob": "dc8908dd47157739e8ff4db22cd263f9de8a8eba",
+      "url": "https://github.com/TA-Lib/ta-lib/blob/6a033b5374bb1a4941abccb46322a36c16072ed6/src/ta_func/ta_HT_DCPERIOD.c",
+      "readLines": [
+        [
+          70,
+          180
+        ],
+        [
+          210,
+          420
+        ]
+      ],
+      "formula": "One-sided smoothed-price detrending/quadrature with 0.0962/0.5769 lag coefficients, 0.075*previousPeriod+0.54 adjustment, smoothed real/imaginary phase discriminator and 6..50 period bounds; no whole-series FFT or symmetric future-window substitute.",
+      "reasonNotAdopted": "Source-level exact estimator is distinct from existing causal bandpass. No independent stationary/chirped/noisy/gapped-cycle oracle or estimator latency/convergence study is completed here. Existing one-sided filter mathematics remains inherited, not renamed Hilbert.",
+      "availability": "Any future candidate may only be available after the actual contributing observation receipts and full causal filter delay; never backdate a future/symmetric estimate."
+    },
+    "claimsExcluded": [
+      "real independent incremental value",
+      "profitable signal",
+      "library equality",
+      "runtime adoption",
+      "D01 full acceptance",
+      "original141 acceptance"
+    ]
+  },
+  "actions": {
+    "newDependencies": 0,
+    "marketDataCalls": 0,
+    "productionChanges": false,
+    "fees": 0,
+    "upstreamExecuted": false
+  }
+}

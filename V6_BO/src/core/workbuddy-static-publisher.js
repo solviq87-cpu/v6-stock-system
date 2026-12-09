@@ -4,10 +4,17 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawn, spawnSync } = require('node:child_process');
-const { parseStaticRelease, MAX_BYTES } = require('../../scripts/build-workbuddy-static');
+const { parseStaticRelease, MAX_BYTES, MAX_RESPONSE_BYTES } = require('../../scripts/build-workbuddy-static');
 const TARGET = 'https://af3c7822e6aafc135.app.workbuddy.host';
 const SHA = /^[a-f0-9]{40}$/, HASH = /^[a-f0-9]{64}$/;
 const ID = /^[A-Za-z0-9_.:-]{1,160}$/;
+// A snapshot encrypts the selected /api/site JSON fields plus bounded local
+// identity/timestamp fields. AES-GCM preserves plaintext length; only its data
+// field expands to base64. The fixed envelope has a 12-byte IV and 16-byte tag.
+const MAX_SNAPSHOT_PLAIN_BYTES = MAX_RESPONSE_BYTES + 1024;
+const MAX_SNAPSHOT_BYTES = 4 * Math.ceil(MAX_SNAPSHOT_PLAIN_BYTES / 3) +
+  Buffer.byteLength(JSON.stringify({ version: 1, iv: 'A'.repeat(16), tag: 'A'.repeat(24), data: '' }));
+const responseLimit = route => route === '/' ? MAX_BYTES : MAX_RESPONSE_BYTES;
 const digest = value => crypto.createHash('sha256').update(value).digest('hex');
 const same = (a, b) => a && b && a.sha === b.sha && a.releaseId === b.releaseId && a.artifactHash === b.artifactHash;
 function fault(code) { const e = new Error(code); e.code = code; throw e; }
@@ -30,40 +37,57 @@ function safeRead(file) {
   try {
     fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
     const s = fs.fstatSync(fd);
-    check(s.isFile() && s.nlink === 1 && s.uid === process.getuid() && !(s.mode & 0o077) && s.size <= 3 * MAX_BYTES, 'unsafe-snapshot');
+    check(s.isFile() && s.nlink === 1 && s.uid === process.getuid() && !(s.mode & 0o077) && s.size <= MAX_SNAPSHOT_BYTES, 'unsafe-snapshot');
     return fs.readFileSync(fd, 'utf8');
   } catch (_) { fault('unsafe-snapshot'); }
   finally { if (fd !== undefined) fs.closeSync(fd); }
 }
 function curlTransport({ targetOrigin, shareCode }) {
   return ({ method, path: route, body, timeoutMs = 12000 }) => new Promise((resolve, reject) => {
+    const limit = responseLimit(route);
     const url = `${targetOrigin}${route}${route.includes('?') ? '&' : '?'}sharecode=${encodeURIComponent(shareCode)}`;
     const options = [`url = ${JSON.stringify(url)}`, `request = ${JSON.stringify(method)}`, 'silent', 'proto = "=https"',
-      `max-time = ${Math.max(1, Math.min(12, timeoutMs / 1000))}`, `max-filesize = ${MAX_BYTES}`,
+      `max-time = ${Math.max(1, Math.min(12, timeoutMs / 1000))}`, `max-filesize = ${limit}`,
       'write-out = "\\nV6_HTTP_STATUS:%{http_code}"'];
+    let serialized;
     if (body !== undefined) {
       // Some hosts decode each incoming byte chunk separately. ASCII JSON escapes keep
       // UTF-8 characters intact across those boundaries; JSON.parse restores exact HTML.
-      const serialized = JSON.stringify(body).replace(/[\u007f-\uffff]/g,
+      const json = JSON.stringify(body);
+      check(Buffer.byteLength(json) <= MAX_RESPONSE_BYTES, 'request-failed');
+      // Bound the ASCII-escaped POST before allocating its expanded string.
+      let length = 0;
+      for (let i = 0; i < json.length; i++) {
+        length += json.charCodeAt(i) >= 0x7f ? 6 : 1;
+        check(length <= MAX_RESPONSE_BYTES, 'request-failed');
+      }
+      serialized = json.replace(/[\u007f-\uffff]/g,
         character => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`);
-      options.push('header = "Content-Type: application/json"', `data-binary = ${JSON.stringify(serialized)}`);
+      // Keep this option last: curl consumes the remaining stdin as the body
+      // while parsing @-, so the page never becomes an oversized config line.
+      // Neither the credential URL nor page bytes enter argv or a temporary file.
+      options.push('header = "Content-Type: application/json"', 'data-binary = "@-"');
     }
     // Ignore user curlrc files: they may enable redirects, tracing or unsafe TLS.
     const process = spawn('curl', ['--disable', '--config', '-'], { stdio: ['pipe', 'pipe', 'pipe'] });
-    let chunks = [], length = 0, oversized = false;
-    const timer = setTimeout(() => process.kill('SIGKILL'), timeoutMs + 500);
-    process.stdout.on('data', data => { length += data.length; if (length > MAX_BYTES + 100) { oversized = true; process.kill('SIGKILL'); } else chunks.push(data); });
-    process.stderr.resume(); process.stdin.on('error', () => {});
-    process.on('error', () => { clearTimeout(timer); reject(new Error('transport-failed')); });
+    let chunks = [], length = 0, oversized = false, inputFailed = false;
+    const abort = () => { process.stdin.destroy(); process.kill('SIGKILL'); };
+    const timer = setTimeout(abort, timeoutMs + 500);
+    process.stdout.on('data', data => { length += data.length; if (length > limit + 100) { oversized = true; abort(); } else chunks.push(data); });
+    process.stderr.resume(); process.stdin.on('error', () => { inputFailed = true; abort(); });
+    process.on('error', () => { clearTimeout(timer); process.stdin.destroy(); reject(new Error('transport-failed')); });
     process.on('close', code => {
       clearTimeout(timer);
-      if (code !== 0 || oversized) return reject(new Error('transport-failed'));
+      if (!process.stdin.writableFinished) inputFailed = true;
+      process.stdin.destroy();
+      if (code !== 0 || oversized || inputFailed) return reject(new Error('transport-failed'));
       const raw = Buffer.concat(chunks).toString('utf8');
       const match = /\nV6_HTTP_STATUS:(\d{3})$/.exec(raw);
       if (!match) return reject(new Error('transport-failed'));
       resolve({ raw: raw.slice(0, match.index), statusCode: Number(match[1]) });
     });
-    process.stdin.end(options.join('\n') + '\n');
+    process.stdin.write(options.join('\n') + '\n');
+    process.stdin.end(serialized);
   });
 }
 
@@ -88,7 +112,7 @@ function createWorkBuddyStaticPublisher(config, dependencies = {}) {
         new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('request-timeout')), Math.min(12000, remaining)); })]);
       check(response && response.statusCode === 200 && (typeof response.raw === 'string' || Buffer.isBuffer(response.raw)), 'request-failed');
       const raw = Buffer.isBuffer(response.raw) ? response.raw.toString('utf8') : response.raw;
-      check(Buffer.byteLength(raw) <= MAX_BYTES, 'response-too-large');
+      check(Buffer.byteLength(raw) <= responseLimit(route), 'response-too-large');
       if (route === '/') return raw;
       try { return JSON.parse(raw); } catch (_) { fault('invalid-response'); }
     } catch (_) { fault('request-failed'); }
@@ -122,9 +146,12 @@ function createWorkBuddyStaticPublisher(config, dependencies = {}) {
     try {
       const envelope = JSON.parse(safeRead(backupFile(hash)));
       check(envelope.version === 1, 'invalid-snapshot');
+      const encrypted = Buffer.from(envelope.data, 'base64');
+      check(encrypted.length <= MAX_SNAPSHOT_PLAIN_BYTES, 'invalid-snapshot');
       const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(envelope.iv, 'base64'));
       decipher.setAAD(Buffer.from(`${targetOrigin}\0${hash}`)); decipher.setAuthTag(Buffer.from(envelope.tag, 'base64'));
-      const plain = Buffer.concat([decipher.update(Buffer.from(envelope.data, 'base64')), decipher.final()]);
+      const plain = Buffer.concat([decipher.update(encrypted), decipher.final()]);
+      check(plain.length <= MAX_SNAPSHOT_PLAIN_BYTES, 'invalid-snapshot');
       const value = JSON.parse(plain.toString('utf8')); const identity = identify(value.html);
       check(identity.artifactHash === hash && value.verified === true && identity.sha === value.sha && identity.releaseId === value.releaseId &&
         Number.isSafeInteger(value.createdAt) && value.createdAt >= 0, 'invalid-snapshot');
@@ -133,16 +160,28 @@ function createWorkBuddyStaticPublisher(config, dependencies = {}) {
   }
   function backup(record, protectedHash) {
     const file = backupFile(record.artifactHash);
+    let existing = false;
     const entries = fs.readdirSync(snapshots).map(name => {
       check(/^[a-f0-9]{64}\.json$/.test(name), 'invalid-snapshot');
-      return readBackup(name.slice(0, -5));
+      const saved = readBackup(name.slice(0, -5));
+      if (saved.artifactHash === record.artifactHash) {
+        check(saved.html === record.html, 'invalid-snapshot'); existing = true;
+      }
+      // Validate every snapshot, then retain only the fields needed for pruning.
+      return { artifactHash: saved.artifactHash, sha: saved.sha, createdAt: saved.createdAt };
     });
     check(entries.length <= 32, 'snapshot-limit');
-    const existing = entries.find(item => item.artifactHash === record.artifactHash);
-    if (existing) { check(existing.html === record.html, 'invalid-snapshot'); return; }
+    if (existing) return;
     const latestLegacy = entries.filter(item => !item.sha).sort((a, b) => b.createdAt - a.createdAt || a.artifactHash.localeCompare(b.artifactHash))[0];
     const protectedHashes = new Set([record.artifactHash, protectedHash, latestLegacy && latestLegacy.artifactHash]);
     const createdAt = now(); check(Number.isSafeInteger(createdAt) && createdAt >= 0, 'invalid-snapshot');
+    const plain = JSON.stringify({ ...record, verified: true, createdAt });
+    check(Buffer.byteLength(plain) <= MAX_SNAPSHOT_PLAIN_BYTES, 'invalid-snapshot');
+    const iv = crypto.randomBytes(12); const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+    cipher.setAAD(Buffer.from(`${targetOrigin}\0${record.artifactHash}`));
+    const data = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()]);
+    const payload = JSON.stringify({ version: 1, iv: iv.toString('base64'), tag: cipher.getAuthTag().toString('base64'), data: data.toString('base64') });
+    check(Buffer.byteLength(payload) <= MAX_SNAPSHOT_BYTES, 'invalid-snapshot');
     if (entries.length === 32) {
       const evict = entries.filter(item => item.sha && !protectedHashes.has(item.artifactHash))
         .sort((a, b) => a.createdAt - b.createdAt || a.artifactHash.localeCompare(b.artifactHash))[0];
@@ -150,10 +189,6 @@ function createWorkBuddyStaticPublisher(config, dependencies = {}) {
       // Only verified, decrypted deployment snapshots are eligible; never raw files.
       fs.unlinkSync(backupFile(evict.artifactHash));
     }
-    const iv = crypto.randomBytes(12); const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-    cipher.setAAD(Buffer.from(`${targetOrigin}\0${record.artifactHash}`));
-    const data = Buffer.concat([cipher.update(JSON.stringify({ ...record, verified: true, createdAt }), 'utf8'), cipher.final()]);
-    const payload = JSON.stringify({ version: 1, iv: iv.toString('base64'), tag: cipher.getAuthTag().toString('base64'), data: data.toString('base64') });
     const temporary = path.join(snapshots, `.${crypto.randomBytes(16).toString('hex')}.tmp`);
     let fd;
     try {
@@ -306,4 +341,4 @@ function createWorkBuddyStaticPublisher(config, dependencies = {}) {
   };
 }
 
-module.exports = { createWorkBuddyStaticPublisher, TARGET };
+module.exports = { createWorkBuddyStaticPublisher, TARGET, MAX_SNAPSHOT_PLAIN_BYTES, MAX_SNAPSHOT_BYTES };

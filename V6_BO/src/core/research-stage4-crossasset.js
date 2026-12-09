@@ -37,7 +37,7 @@ function pct(a,b){const v=100*(b/a-1);return a>0&&b>0&&finite(v)?v:null;}
 
 function etfReview(rows,asOf,monthlyComparisons=[]){
  const values=list(rows).map(r=>{
-  const base={symbol:r?.symbol||null,trackingIndex:r?.trackingIndex||null,premiumPct:null,shareChange:null,turnover:null,status:'unknown',reason:null};
+  const base={symbol:r?.symbol||null,trackingIndex:r?.trackingIndex||null,premiumPct:null,shareChange:null,shareChangeScope:null,turnover:null,status:'unknown',reason:null};
   if(teaching(r)||!/^\d{6}$/.test(r?.symbol)||!reference(r.identity,asOf)||r.identity.symbol!==r.symbol)return {...base,reason:'fund-identity-not-evidenced'};
   const p=r.price,n=r.nav,s=r.shares,previous=r.previousShares,t=r.turnover;
   const refs=[r.identity],good=x=>metric(x,asOf)&&x.symbol===r.symbol;
@@ -46,8 +46,12 @@ function etfReview(rows,asOf,monthlyComparisons=[]){
     p.valuationAt===n.valuationAt&&['official-nav','indicative-nav'].includes(n.kind)){
    base.premiumPct=pct(n.value,p.value);base.premiumKind=n.kind==='official-nav'?'historical-official-nav-premium':'indicative-nav-premium';refs.push(p,n);premiumReason=null;
   }
-  if(good(s)&&good(previous)&&s.unit==='fund-units'&&s.unit===previous.unit&&s.value>=0&&previous.value>=0&&previous.valuationAt<s.valuationAt){
-   base.shareChange=s.value-previous.value;refs.push(s,previous);
+  // Fund totals include off-exchange units; listed units are a different population.
+  // Legacy receipts without an explicit comparable scope remain readable, not comparable.
+  if(good(s)&&good(previous)&&s.unit==='fund-units'&&s.unit===previous.unit&&
+    ['total','exchange-listed','off-exchange'].includes(s.shareScope)&&s.shareScope===previous.shareScope&&
+    s.value>=0&&previous.value>=0&&previous.valuationAt<s.valuationAt){
+   base.shareChange=s.value-previous.value;base.shareChangeScope=s.shareScope;refs.push(s,previous);
   }
   if(good(t)&&t.unit==='CNY'&&t.value>=0){base.turnover=t.value;refs.push(t);}
   return {...base,status:base.premiumPct===null?'partial-evidence':'descriptive-imported',reason:premiumReason,...provenance(refs),
@@ -60,12 +64,13 @@ function etfReview(rows,asOf,monthlyComparisons=[]){
   const valid=months.every(x=>/^20\d{2}-(?:0[1-9]|1[0-2])$/.test(x.month)&&hash(x.receipt)&&time(x.availableAt)&&x.availableAt<=r.decisionAt&&x.row?.symbol===r.symbol&&finite(x.row.monthlyTurnoverWanCny)&&x.row.monthlyTurnoverWanCny>=0);
   const number=x=>Number(x.slice(0,4))*12+Number(x.slice(5)),[a,b]=months;
   if(!valid)return {...base,months,reason:'monthly-archive-or-fund-unavailable-at-query'};
-  const ratio=a.row.monthlyTurnoverWanCny>0&&number(b.month)===number(a.month)+1&&text(a.row.trackingIndex)&&a.row.trackingIndex===b.row.trackingIndex?b.row.monthlyTurnoverWanCny/a.row.monthlyTurnoverWanCny:null;
-  return {...base,status:ratio===null?'partial-monthly-evidence':'descriptive-monthly-turnover',months,turnoverRatio:ratio,reason:ratio===null?'non-adjacent-changed-index-or-zero-denominator':null,
+  const rawRatio=a.row.monthlyTurnoverWanCny>0&&number(b.month)===number(a.month)+1&&text(a.row.trackingIndex)&&a.row.trackingIndex===b.row.trackingIndex?b.row.monthlyTurnoverWanCny/a.row.monthlyTurnoverWanCny:null;
+  const ratio=finite(rawRatio)?rawRatio:null;
+  return {...base,status:ratio===null?'partial-monthly-evidence':'descriptive-monthly-turnover',months,turnoverRatio:ratio,reason:ratio===null?(rawRatio===null?'non-adjacent-changed-index-or-zero-denominator':'non-finite-monthly-turnover-ratio'):null,
    inputKnownAt:Math.max(a.availableAt,b.availableAt),evidenceIds:[a.receipt,b.receipt],premiumPct:null,nav:null,netSubscriptions:null,realTimeFundFlow:null,unit:'万元人民币',frequency:'calendar-month',pointInTimeBacktestReady:false};
  });
  return out('D04',values.length||monthly.length?'research-only':'unknown',{metrics:{rows:values,covered:values.filter(x=>x.premiumPct!==null).length,denominator:values.length,monthlyComparisons:monthly,monthlyCovered:monthly.filter(x=>x.turnoverRatio!==null).length},reason:values.length||monthly.length?null:'no-original-etf-evidence',
-  ...aggregateProvenance([...values,...monthly]),limits:['月成交额不是净申赎；份额变化不是实时资金流。','价格与净值须同一估值时点、币种和每份单位；导入资料未认证实时或供应商独立性。','原月报归档以真实接收时间首次可知；历史报告月份不是历史公开时点，不能回填当月实时策略。']});
+  ...aggregateProvenance([...values,...monthly]),limits:['月成交额不是净申赎；份额变化须同一明确范围（总份额、场内或场外），且不是实时资金流。','价格与净值须同一估值时点、币种和每份单位；导入资料未认证实时或供应商独立性。','原月报归档以真实接收时间首次可知；历史报告月份不是历史公开时点，不能回填当月实时策略。']});
 }
 function sessionAt(s,at,market,cutoff){
  return reference(s,cutoff)&&s.market===market&&time(s.openAt)&&time(s.closeAt)&&s.openAt<s.closeAt&&s.openAt<=at&&at<=s.closeAt&&s.publishedAt<=s.openAt;
@@ -113,8 +118,8 @@ function sensitivityReview(plans,asOf,registrations=[]){
   const all=list(p?.rows),counts=new Map(),valid=[],excluded=[];
   for(const r of all)counts.set(r?.id,(counts.get(r?.id)||0)+1);
   for(const r of all){const id=r?.id;if(!text(id)||counts.get(id)!==1){excluded.push({id:id||null,reason:'duplicate-or-missing-pair-id'});continue;}const v=teaching(p)?null:pairedChanges(r,asOf);if(v)valid.push(v);else excluded.push({id,reason:'unavailable-mismatched-or-not-known-before-target-open'});}
-  const panels=new Set(valid.map(x=>x.panelFingerprint)),dates=valid.map(x=>x.signalAt),ends=valid.map(x=>x.endAt),expected=list(p.expectedPairIds);
-  const declared=expected.length>0&&expected.length<=MAX_ROWS&&new Set(expected).size===expected.length&&expected.every(text)&&all.every(x=>expected.includes(x.id))&&['positive','negative','unspecified'].includes(p.direction);
+  const panels=new Set(valid.map(x=>x.panelFingerprint)),dates=valid.map(x=>x.signalAt),ends=valid.map(x=>x.endAt),expected=list(p?.expectedPairIds);
+  const declared=expected.length>0&&expected.length<=MAX_ROWS&&new Set(expected).size===expected.length&&expected.every(text)&&all.every(x=>plain(x)&&expected.includes(x.id))&&['positive','negative','unspecified'].includes(p.direction);
   const registered=dates.length&&panels.size===1&&declared?registeredReviewPlan(p,Math.min(...dates),Math.max(...ends),registrations,{objective:'industry-driver-matched-excess-correlation',
    featureFingerprint:digest({method:'known-before-open-driver-excess-v1',panelFingerprint:valid[0].panelFingerprint,direction:p.direction}),datasetFingerprint:digest({method:'known-before-open-driver-excess-v1',expectedPairIds:expected.slice().sort()})}):null;
   const corr=valid.length>=20&&panels.size===1?correlation(valid.map(x=>x.driverChange),valid.map(x=>x.excessReturn)):null;

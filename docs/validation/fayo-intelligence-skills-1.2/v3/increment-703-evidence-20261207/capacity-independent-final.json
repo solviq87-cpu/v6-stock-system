@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "scope": "independent-capacity-source-review-and-in-memory-transport-check",
+  "date": "2026-12-07",
+  "reviewer": "/root/market_browser_fix",
+  "repository": "/workspace/scratch/60ab9e82daa8/fayo-834",
+  "baselineDev": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+  "workspaceHead": "8f149e5ea3f182edca50be76deaeaabc1f08fdf8",
+  "verdict": "no-blocking-defect-found-in-final-capacity-candidate",
+  "status": "complete-independent-review-and-probe-passed",
+  "authorization": "User explicitly authorized relaxing or removing the local size cap; parent selected an 8 MiB HTML engineering budget. This is not a downstream platform capacity certification.",
+  "reviewedFiles": [
+    {
+      "path": "V6_BO/scripts/build-workbuddy-static.js",
+      "sha256": "49d019133feb9c6ab61cd8ca02c1340cc7b3261c4944f898a1130ac37d817b7c"
+    },
+    {
+      "path": "V6_BO/src/core/workbuddy-static-publisher.js",
+      "sha256": "0480b54623c76f8d2f353cc5f618cf77ecf41695b1e125f5070bf78856ab04a2"
+    },
+    {
+      "path": "V6_BO/scripts/repository-auto-update.js",
+      "sha256": "09a857ae8f5221b0fd1d3cc031a03574869de9cc973a27619ed4a99e04143111"
+    },
+    {
+      "path": "V6_BO/scripts/workbuddy-readonly-audit.js",
+      "sha256": "4171d3ad7f83e7e77a4bfc8c1398f3d4b77cdace3938ddf6c5a11525dfaf963c"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-static-artifact-browser-check.cjs",
+      "sha256": "da531776063cbbfd4aa98b99edc7b6c1e6aa0616a491307045faa1dc47e3f766"
+    },
+    {
+      "path": "V6_BO/scripts/build-fayo-static.js",
+      "sha256": "cae31f98564d2490fd3ea95053c3a253637ae12b32790b81fdf241a6ed119af0"
+    }
+  ],
+  "findings": [
+    "HTML budget is now 8,388,608 bytes; raw JSON transport has a separate 50,397,184-byte budget; root HTML remains subject to the HTML budget.",
+    "Immutable artifact acquisition synchronizes git maxBuffer, curl max-filesize/maxBuffer, and post-read byte checks with the HTML budget.",
+    "Read-only audit uses the new budgets only for / and /api/site; /api/records and /api/health retain their previous 4 MiB budget; decoded site HTML is separately limited to 8 MiB.",
+    "Release metadata block, canonical/content/artifact SHA-256 hashes, immutable SHA checks and full HTML equality during readback remain unchanged. These hashes are not newly claimed to be digital signatures.",
+    "Snapshot limit derives from bounded selected site JSON plus 1,024 bytes for local identity/timestamps, AES-GCM length preservation, and exact base64/envelope expansion; both writes and reads validate their layer budgets.",
+    "AES-GCM algorithm/key derivation/AAD/authentication tag and authenticated snapshot identities remain unchanged.",
+    "Snapshot pruning still verifies every file and protects required versions; it keeps only hash/SHA/time metadata instead of simultaneously retaining up to 32 HTML strings.",
+    "POST JSON length is checked before the Unicode-to-ASCII replacement expands the string; the final request remains byte-for-byte reversible by JSON.parse.",
+    "Build metadata headroom remains 1,024 bytes; static browser receipt now reports the imported HTML budget instead of a stale hardcoded 2 MiB.",
+    "Actual large curl HTTP tests exposed curl's --config line-size limit. The final transport uses data-binary = \"@-\" as the last config line, writes the config newline once, then sends the exact bounded ASCII JSON through stdin.end(serialized) without a trailing body newline.",
+    "The final transport keeps the original curl argv ['--disable','--config','-'], HTTPS-only policy, no redirects and bounded request/response deadlines. No extra descriptor path or temporary plaintext body file is used.",
+    "Input error, incomplete writableFinished, timeout and spawn error cannot produce a successful transport response; stdin is destroyed and the child is killed when applicable. A synthetic HTTP 200 cannot mask incomplete input.",
+    "Final source diff and repo-status's 91-pass, zero-failure, zero-skip six-file suite were inspected, including real-curl large-page publication, encrypted snapshot restart/rollback and original credential/redirect guards."
+  ],
+  "platformEvidence": {
+    "localIntroductionCommit": "4f98e7aff",
+    "localEvidence": "build-workbuddy-static.js already introduced const MAX_BYTES = 2 * 1024 * 1024 in that repository commit. Current local official-guide records identify /api/publish protocol but do not state a 2 MiB host limit.",
+    "publicOfficialPagesRead": [
+      "https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Library/Lightweight-Publish",
+      "https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/App-Publishing/Web-App"
+    ],
+    "conclusion": "No exact /api/publish byte capacity was found in the reviewed public official pages. Lightweight publishing documents workbuddy.link, which must not be treated as capacity proof for the user-designated app.workbuddy.host endpoint.",
+    "actualPlatformCapacityVerified": false,
+    "unlimitedPlatformCapacityClaimed": false
+  },
+  "independentExecution": {
+    "executionForm": "Actual repository curlTransport loaded in memory; production curl process/argv/stdio are retained. A test-only interceptor rewrites the single synthetic review.invalid URL and HTTPS protocol to the local 127.0.0.1 receiver. Separate child-process mocks inject input failures.",
+    "command": "node /workspace/scratch/60ab9e82daa8/capacity-independent-transport-final.cjs > /workspace/scratch/60ab9e82daa8/capacity-independent-transport-final.log 2>&1",
+    "cwd": "/workspace/scratch/60ab9e82daa8/fayo-834",
+    "scriptFile": "/workspace/scratch/60ab9e82daa8/capacity-independent-transport-final.cjs",
+    "scriptSha256": "d71114d4358faa31b4cc91b84d19b7fe0bb852d96a97cf4ae1ec63e8a613b179",
+    "scriptContent": "'use strict';\nconst assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),Module=require('node:module');\nconst http=require('node:http'),crypto=require('node:crypto'),{EventEmitter}=require('node:events'),{Writable}=require('node:stream');\nconst {spawn:realSpawn,execFileSync}=require('node:child_process');\nconst root='/workspace/scratch/60ab9e82daa8/fayo-834';\nconst publisherFile=path.join(root,'V6_BO/src/core/workbuddy-static-publisher.js');\nconst publisherSource=fs.readFileSync(publisherFile,'utf8');\nconst {MAX_BYTES,MAX_RESPONSE_BYTES}=require(path.join(root,'V6_BO/scripts/build-workbuddy-static'));\nconst hash=value=>crypto.createHash('sha256').update(value).digest('hex');\nfunction transportWith(spawn){\n const loaded=new Module(publisherFile,module);loaded.filename=publisherFile;loaded.paths=Module._nodeModulePaths(path.dirname(publisherFile));\n const nativeRequire=loaded.require.bind(loaded);\n loaded.require=id=>id==='node:child_process'?{spawn,spawnSync:()=>{throw Error('not-used');}}:nativeRequire(id);\n loaded._compile(publisherSource+'\\nmodule.exports.__independentTransport=curlTransport;',publisherFile);\n return loaded.exports.__independentTransport({targetOrigin:'https://review.invalid',shareCode:'FAKE_REVIEW_ONLY'});\n}\nasync function injectedFailure(mode){\n let child,killed=false;\n const transport=transportWith(()=>{\n  const p=new EventEmitter();child=p;p.stdout=new EventEmitter();p.stderr={resume(){}};\n  p.stdin=new Writable({write(chunk,encoding,done){\n   if(mode==='epipe'){const error=Error('EPIPE');error.code='EPIPE';done(error);}\n   else if(mode==='spawn-error')done();\n  }});\n  const finish=()=>{p.stdout.emit('data',Buffer.from('{\"ok\":true}\\nV6_HTTP_STATUS:200'));p.emit('close',0);};\n  p.kill=()=>{killed=true;queueMicrotask(finish);return true;};\n  if(mode==='unfinished')setImmediate(finish);\n  if(mode==='spawn-error')setImmediate(()=>p.emit('error',Error('synthetic-spawn-error')));\n  return p;\n });\n await assert.rejects(transport({method:'POST',path:'/api/publish',body:{html:'small'},timeoutMs:20}),/transport-failed/);\n assert.equal(child.stdin.destroyed,true);\n if(mode==='epipe'||mode==='timeout')assert.equal(killed,true);\n return {mode,rejectedDespiteSyntheticHttp200:mode!=='spawn-error',stdinDestroyed:true,killed};\n}\n(async()=>{\n let state,wireBytes=0,wireAscii=false,wireHash='',loopbackRequests=0,spawned=0,maximumConfigLineBytes=0;\n const server=http.createServer((req,res)=>{\n  loopbackRequests++;const route=req.url.split('?')[0];\n  if(req.method==='POST'){\n   const chunks=[];req.on('data',chunk=>chunks.push(chunk));req.on('end',()=>{\n    try{\n     const raw=Buffer.concat(chunks);wireBytes=raw.length;wireHash=hash(raw);wireAscii=raw.every(value=>value<128);state=JSON.parse(raw.toString('utf8'));\n     res.setHeader('content-type','application/json');res.end('{\"ok\":true}');\n    }catch{res.statusCode=400;res.end('{\"ok\":false}');}\n   });\n  }else if(route==='/api/site'){\n   res.setHeader('content-type','application/json');res.end(JSON.stringify({ok:true,published:true,site:{...state,at:1}}));\n  }else if(route==='/'){res.setHeader('content-type','text/html; charset=utf-8');res.end(state.html);}\n  else{res.statusCode=404;res.end();}\n });\n await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));\n const localOrigin='http://127.0.0.1:'+server.address().port;\n const transport=transportWith((command,args,options)=>{\n  assert.equal(command,'curl');assert.deepEqual(args,['--disable','--config','-']);assert.deepEqual(options.stdio,['pipe','pipe','pipe']);\n  spawned++;const child=realSpawn(command,args,options);const nativeWrite=child.stdin.write.bind(child.stdin);let rewritten=false;\n  child.stdin.write=(chunk,...rest)=>{\n   if(!rewritten){\n    rewritten=true;let text=String(chunk);const line=text.split('\\n').find(row=>row.startsWith('url = '));const url=new URL(JSON.parse(line.slice(6)));\n    assert.equal(url.origin,'https://review.invalid');assert.equal(url.searchParams.get('sharecode'),'FAKE_REVIEW_ONLY');\n    assert.equal(text.includes('location'),false);assert.ok(text.includes('proto = \"=https\"'));\n    maximumConfigLineBytes=Math.max(maximumConfigLineBytes,...text.split('\\n').map(row=>Buffer.byteLength(row)));\n    if(url.pathname==='/api/publish')assert.ok(text.endsWith('data-binary = \"@-\"\\n'));\n    text=text.replace(/^url = .+$/m,'url = '+JSON.stringify(localOrigin+url.pathname+url.search)).replace('proto = \"=https\"','proto = \"=http\"');\n    return nativeWrite(text,...rest);\n   }\n   return nativeWrite(chunk,...rest);\n  };\n  return child;\n });\n try{\n  const body={html:'<!doctype html><html><head><title>独立容量复核</title></head><body>'+'\\x01'.repeat(3*1024*1024)+'中文😀\"\\\\\\n'.repeat(256)+'</body></html>',title:'实际curl本地接收',author:'review'};\n  const htmlBytes=Buffer.byteLength(body.html);assert.ok(htmlBytes>2*1024*1024&&htmlBytes<MAX_BYTES);\n  const ack=await transport({method:'POST',path:'/api/publish',body});assert.equal(ack.statusCode,200);assert.equal(JSON.parse(ack.raw).ok,true);\n  assert.ok(wireBytes>10*1024*1024&&wireBytes<=MAX_RESPONSE_BYTES);assert.equal(wireAscii,true);assert.deepEqual(state,body);\n  const rootResult=await transport({method:'GET',path:'/'});assert.equal(rootResult.raw,body.html);assert.equal(hash(rootResult.raw),hash(body.html));\n  const siteResult=await transport({method:'GET',path:'/api/site'});assert.equal(JSON.parse(siteResult.raw).site.html,body.html);\n  assert.ok(Buffer.byteLength(siteResult.raw)>MAX_BYTES);assert.equal(loopbackRequests,3);\n  const before=spawned;\n  await assert.rejects(transport({method:'POST',path:'/api/publish',body:{html:'ok',title:'\\x7f'.repeat(Math.floor(MAX_RESPONSE_BYTES/6)+1)}}),/request-failed/);\n  assert.equal(spawned,before);assert.equal(loopbackRequests,3);\n  const failures=[];for(const mode of ['epipe','unfinished','timeout','spawn-error'])failures.push(await injectedFailure(mode));\n  console.log(JSON.stringify({scope:'independent-actual-curl-loopback-and-input-fault-review',node:process.version,curl:execFileSync('curl',['--version'],{encoding:'utf8'}).split('\\n')[0],publisherSha256:hash(publisherSource),htmlBytes,wireBytes,siteResponseBytes:Buffer.byteLength(siteResult.raw),maximumConfigLineBytes,wireAscii,exactHtmlSha256:hash(body.html),wireSha256:wireHash,postAndBothReadbacksExact:true,oversizedPostRejectedBeforeSpawn:true,failures,loopbackRequests,externalNetworkRequests:0,realCredentialsRead:false,productionPublish:false,repositoryFilesWritten:0,temporaryPlaintextFiles:0}));\n }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}\n})().catch(error=>{console.error(error.message);process.exitCode=1;});\n",
+    "logFile": "/workspace/scratch/60ab9e82daa8/capacity-independent-transport-final.log",
+    "logSha256": "10c6c113cf838458df3d510c4dde988ee8b5774049e1ebfa63f12f4313931fb2",
+    "exitCode": 0,
+    "stdout": {
+      "scope": "independent-actual-curl-loopback-and-input-fault-review",
+      "node": "v24.22.3",
+      "curl": "curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.9 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10",
+      "publisherSha256": "0480b54623c76f8d2f353cc5f618cf77ecf41695b1e125f5070bf78856ab04a2",
+      "htmlBytes": 3149143,
+      "wireBytes": 18882233,
+      "siteResponseBytes": 18878656,
+      "maximumConfigLineBytes": 69,
+      "wireAscii": true,
+      "exactHtmlSha256": "571868bf9f0fcad2b38f8705294d7395d639e60090beb32a7cdb7e069c17173f",
+      "wireSha256": "ddf4285c652b862f694845102ef8abdf45adc8762e049e75375d7c1e36fc4348",
+      "postAndBothReadbacksExact": true,
+      "oversizedPostRejectedBeforeSpawn": true,
+      "failures": [
+        {
+          "mode": "epipe",
+          "rejectedDespiteSyntheticHttp200": true,
+          "stdinDestroyed": true,
+          "killed": true
+        },
+        {
+          "mode": "unfinished",
+          "rejectedDespiteSyntheticHttp200": true,
+          "stdinDestroyed": true,
+          "killed": false
+        },
+        {
+          "mode": "timeout",
+          "rejectedDespiteSyntheticHttp200": true,
+          "stdinDestroyed": true,
+          "killed": true
+        },
+        {
+          "mode": "spawn-error",
+          "rejectedDespiteSyntheticHttp200": false,
+          "stdinDestroyed": true,
+          "killed": false
+        }
+      ],
+      "loopbackRequests": 3,
+      "externalNetworkRequests": 0,
+      "realCredentialsRead": false,
+      "productionPublish": false,
+      "repositoryFilesWritten": 0,
+      "temporaryPlaintextFiles": 0
+    },
+    "isolation": "Three HTTP requests went only to a temporary 127.0.0.1 server. The synthetic review.invalid target was never contacted. FAKE_REVIEW_ONLY is a test value; no real credential was read. Failure injection uses EventEmitter/Writable mocks and creates no child/network connection.",
+    "externalNetworkRequests": 0,
+    "loopbackRequests": 3,
+    "realCredentialsRead": false,
+    "actualProductionPublisherCalled": false,
+    "actualDeployment": false,
+    "executionRepositoryWrites": 0,
+    "temporaryPlaintextBodyFiles": 0
+  },
+  "residualLimits": [
+    "No live provider upload or downstream platform byte capacity was probed. The 8 MiB HTML value remains a local engineering budget, not an unlimited-platform claim.",
+    "Current Linux Node 24.22.3 and curl 8.14.1 were exercised; this review does not certify every OS or curl release. The final approach avoids the rejected /dev/fd/3 socketpair design.",
+    "Metadata-only pruning reduces simultaneous retained HTML, but JSON strings, Buffers, encryption and cached artifacts still use transient memory. Host RSS/disk quotas were not certified.",
+    "The existing retention count and 12-second request/45-second publisher deadlines remain. Larger local acceptance is not a guarantee that a remote service or network meets those budgets.",
+    "The root agent is separately rebuilding and validating the final combined artifact. This reviewer did not rerun the original full-page browser suite or claim a production deployment.",
+    "Historical receipts describing old 2 MiB artifacts remain historical evidence; the final local capacity is explicitly 8 MiB."
+  ],
+  "finalPageBrowserRepeatedByReviewer": false,
+  "initialReview": {
+    "path": "/workspace/scratch/60ab9e82daa8/capacity-independent-review-receipt.json",
+    "sha256": "043487382b02e18576d019a6a794ef9b27b5da0a9619fc54df38ee7bffd6d5db",
+    "scope": "Historical first-candidate source review and mocked curl spawn; it did not establish real curl capacity. The final candidate and execution below supersede its implementation verdict."
+  },
+  "transportConstraintEvidence": {
+    "reference": "https://curl.se/docs/manpage.html",
+    "section": "--config",
+    "observation": "The curl documentation limits one config line to 10 megabytes since curl 8.2.0. This is a client config-line limit, not a WorkBuddy HTML-hosting limit.",
+    "actualCurlVersion": "8.14.1",
+    "finalApproach": "Small stdin config ending with data-binary @-, followed directly by bounded ASCII JSON on the same stdin stream."
+  },
+  "implementationSuiteReviewed": {
+    "performedBy": "/root/repo_status",
+    "log": "/workspace/scratch/60ab9e82daa8/static-budget-evidence/budget-tests.tap",
+    "logSha256": "ce0b4e7521ca14ac48e850876e6952aa0b545bdcd0d70783d582a8c5b8835c0f",
+    "tests": 91,
+    "pass": 91,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "reviewerReexecutedWholeSuite": false,
+    "checksObserved": [
+      "over-2-MiB immutable artifacts accepted and over-8-MiB rejected before staging",
+      "HTML/JSON/root/records/health budgets separately verified",
+      "exact 8 MiB release boundary and first excess byte rejection",
+      "malformed release markers, embedded credentials and external resources still rejected",
+      "real curl large-page ASCII transfer with split UTF-8 negative control",
+      "expanded encrypted snapshot survives publisher restart and exact rollback",
+      "early HTTP 200 plus incomplete input rejected"
+    ]
+  }
+}

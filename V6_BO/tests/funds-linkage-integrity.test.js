@@ -211,3 +211,52 @@ test('funds observations store unknown and replace prior sector baseline with un
   vm.runInContext(extract(server, '  const cur = new Map(S.sectors.map(', '  // ⛔ 基线必须') + '\nthis.baseline = cur;', ctx);
   assert.equal(ctx.baseline.get('行业'), null);
 });
+
+test('big-money cache and in-flight funds enrichment cannot cross a committed market publication', async () => {
+  const mk = (price) => ({code:'000001',name:'样本',price,pct:3,floatCap:5e9});
+  const initial = [mk(10)];
+  const S = {stocks:initial,stocksAt:100,stocksVersion:'a',bigMoney:{time:null,items:[]}};
+  const marks=[], tasks=[];
+  const ctx=context({S,Date,console:{error(){},log(){}},staleMark:(pool,kind)=>marks.push(kind),
+    taskSet:(pool,value)=>tasks.push(value),outN:()=>1,outWhy:()=>'',A:{isJunkName:()=>false},
+    capTooSmall:()=>false,_govCfg:()=>6,marketReady:()=>true});
+  vm.runInContext(extract(server,'let _bmBusy = false','// 取K线（内存'),ctx);
+  const original=ctx.scanBigMoneyInner;
+  let runs=0;
+  ctx.scanBigMoneyInner=async()=>{runs++;S.bigMoney={time:'10:00',items:[{price:S.stocks[0].price}]};return S.bigMoney.items;};
+  assert.equal((await ctx.scanBigMoney(true))[0].price,10);
+  assert.equal((await ctx.scanBigMoney())[0].price,10);
+  assert.equal(runs,1);
+  S.stocks=[mk(11)];S.stocksAt=101;S.stocksVersion='b';
+  ctx.bigMoneyPublicationChanged();
+  assert.equal(marks.at(-1),'held');
+  assert.equal((await ctx.scanBigMoney())[0].price,11);
+  assert.equal(runs,2);
+  // The same array and version with a changed receipt clock is also a new identity.
+  S.stocksAt=102;
+  assert.equal((await ctx.scanBigMoney())[0].price,11);
+  assert.equal(runs,3);
+  const retained=S.bigMoney;
+  ctx.scanBigMoneyInner=original;
+  let release, fallbackCalls=0, applied=0;
+  ctx.em={fetchBatchFlowEM:()=>new Promise(resolve=>{release=resolve;}),
+    fetchThsActiveBatch:async()=>{fallbackCalls++;return new Map();}};
+  ctx.applyObservedFunds=()=>{applied++;};
+  const pending=ctx.scanBigMoney(true);
+  assert.equal(typeof release,'function');
+  S.stocks=[mk(12)];S.stocksAt=103;S.stocksVersion='c';
+  assert.equal((await ctx.scanBigMoney()).length,0);
+  release([{code:'000001',pct:8,today:1000}]);
+  assert.equal((await pending).length,0);
+  assert.equal(applied,0);
+  assert.equal(fallbackCalls,0);
+  assert.equal(S.bigMoney,retained);
+  assert.equal(marks.at(-1),'held');
+  assert.equal(tasks.at(-1).ok,false);
+  assert.match(tasks.at(-1).error,/BIGMONEY_MARKET_PUBLICATION_CHANGED/);
+  // No stale rows are returned when the upstream universe is absent.
+  S.stocks=[];S.stocksAt=104;S.stocksVersion='d';ctx.marketReady=()=>false;
+  assert.equal((await ctx.scanBigMoney(true)).length,0);
+  assert.equal(S.bigMoney,retained);
+  assert.equal((await ctx.scanBigMoney()).length,0);
+});

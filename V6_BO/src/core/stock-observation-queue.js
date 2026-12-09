@@ -5,6 +5,7 @@ const {readBoundedJsonEvidence}=require('./bounded-evidence-json');
 const MAX_INTENTS=1000,MAX_INTENT_BYTES=8192,MAX_ATTEMPT_BYTES=2048,MAX_TOTAL_BYTES=16*1024*1024;
 const flags={researchOnly:true,verifiedLive:false,canTrade:false,canNotify:false,triggerStatus:'unverified',exactlyOnce:false};
 const active=new Set(),hex=/^[a-f0-9]{64}$/;
+const stockPools=new Set(['candidate-pool','trend-pool','yier','lianban','trendScan','steadyUp','ztPre']);
 const validTime=n=>Number.isSafeInteger(n)&&n>0;
 function canonical(x,depth=0){
  if(depth>12)throw Error('invalid JSON');
@@ -47,14 +48,25 @@ function names(dir){
  }
  return out.sort();
 }
+// One publication contract for queue intake and the downstream research archive.
+function cleanStockPoolPublication(p,decisionAt){
+ const day=p?.tradeDate;
+ if(!p||typeof p!=='object'||Array.isArray(p)||!validTime(decisionAt)||
+    Object.keys(p).some(k=>!['pool','tradeDate'].includes(k))||!stockPools.has(p.pool)||
+    typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day))||
+    new Date(day).toISOString().slice(0,10)!==day||
+    day>new Date(decisionAt+28800000).toISOString().slice(0,10))throw Error('invalid stock pool publication');
+ return {pool:p.pool,tradeDate:day};
+}
 function cleanIntent(input){
- if(!input||!/^\d{6}$/.test(input.symbol||'')||!validTime(input.decisionAt)||input.trigger!=='push-attempt')throw Error('invalid intent');
+ if(!input||!/^\d{6}$/.test(input.symbol||'')||!validTime(input.decisionAt)||!['push-attempt','stock-pool-publication'].includes(input.trigger))throw Error('invalid intent');
  const refs=input.signalRefs===undefined?[]:input.signalRefs;if(!Array.isArray(refs)||refs.length>100)throw Error('invalid refs');
  const signalRefs=refs.map(ref=>{
   if(!ref||typeof ref!=='object'||Array.isArray(ref)||Object.keys(ref).some(k=>!['code','type','ts','id'].includes(k))||!/^\d{6}$/.test(ref.code||'')||typeof ref.type!=='string'||!ref.type.trim()||ref.type.length>80||ref.ts!==undefined&&(!validTime(ref.ts)||ref.ts>input.decisionAt)||ref.id!==undefined&&(typeof ref.id!=='string'||!ref.id||ref.id.length>160))throw Error('invalid ref');
   return canonical(ref);
  }).sort((a,b)=>encode(a).localeCompare(encode(b)));
- const out={symbol:input.symbol,decisionAt:input.decisionAt,trigger:'push-attempt',signalRefs:[...new Map(signalRefs.map(r=>[encode(r),r])).values()]};
+ const out={symbol:input.symbol,decisionAt:input.decisionAt,trigger:input.trigger,signalRefs:[...new Map(signalRefs.map(r=>[encode(r),r])).values()]};
+ if(input.trigger==='stock-pool-publication')out.publication=cleanStockPoolPublication(input.publication,input.decisionAt);
  if(input.messageHash!==undefined){if(!hex.test(input.messageHash))throw Error('invalid message hash');out.messageHash=input.messageHash;}
  if(input.quote!==undefined){
   const quote=input.quote;if(!quote||typeof quote!=='object'||Array.isArray(quote)||Object.keys(quote).some(k=>!['source','quoteSource','quoteAt','receivedAt','sourceTimestamp','firstObservedAt','retrievedAt','price','quoteFreshness','quoteStatus'].includes(k)))throw Error('invalid quote');
@@ -129,11 +141,17 @@ function refKind(ref,symbol){
  return ref.type==='news-evidence-revision'?'news':marketTypes.has(ref.type)?'market':/^risk-|^plan-/.test(ref.type)?'risk':'unknown';
 }
 function stableTriggerKey(intent){
+ // A fresh publication may change scores/quote values or be in several pools.
+ // It requests one research observation per original security/source day,
+ // never a new capture merely because a card was refreshed or a message sent.
+ if(intent.trigger==='stock-pool-publication')return hash([intent.trigger,intent.symbol,intent.publication.tradeDate]);
  const refs=intent.signalRefs;
  if(!refs.length||refs.some(r=>!['news','market'].includes(refKind(r,intent.symbol))))return null;
  return hash([intent.symbol,refs]);
 }
 function triggerEvidence(intent){
+ if(intent.trigger==='stock-pool-publication')return {kind:'stock-pool',references:{news:0,market:0,risk:0,unknown:0},
+  stableTriggerKey:stableTriggerKey(intent),sourceCertification:'producer-reference-only'};
  const counts={news:0,market:0,risk:0,unknown:0};
  for(const r of intent.signalRefs)counts[refKind(r,intent.symbol)]++;
  const kinds=Object.keys(counts).filter(k=>counts[k]>0);
@@ -141,7 +159,8 @@ function triggerEvidence(intent){
 }
 function summaryEntry({event,attempts}){
  const last=attempts.at(-1),status=last?.status==='captured'?'completed':attempts.length===3?'failed':'pending';
- return {id:event.id,symbol:event.intent.symbol,decisionAt:event.intent.decisionAt,queuedAt:event.queuedAt,trigger:'push-attempt',triggerStatus:'unverified',triggerEvidence:triggerEvidence(event.intent),status,attempts:attempts.length,nextAttemptAt:status==='pending'?(last?.nextAttemptAt||event.queuedAt):null,...(last?{completedAt:last.completedAt,...(last.error?{error:last.error}:{}),...(last.result?{result:last.result}:{})}:{})};
+ return {id:event.id,symbol:event.intent.symbol,decisionAt:event.intent.decisionAt,queuedAt:event.queuedAt,trigger:event.intent.trigger,
+  ...(event.intent.publication?{publication:event.intent.publication}:{}),triggerStatus:'unverified',triggerEvidence:triggerEvidence(event.intent),status,attempts:attempts.length,nextAttemptAt:status==='pending'?(last?.nextAttemptAt||event.queuedAt):null,...(last?{completedAt:last.completedAt,...(last.error?{error:last.error}:{}),...(last.result?{result:last.result}:{})}:{})};
 }
 function summarize(state,now,currentStorage=false){
  // Verify the complete chain first, but disclose only records visible at the
@@ -156,7 +175,7 @@ function enqueueStockObservation(root,input){
   const intent=cleanIntent(input),queuedAt=Date.now();if(intent.decisionAt>queuedAt)throw Error('future decision');const id=hash(intent),triggerKey=stableTriggerKey(intent),blocked=reason=>({queued:false,reused:false,blocked:true,reason,id,...flags});
   const base=privateDir(root,true);privateDir(path.join(base,'intents'),true);privateDir(path.join(base,'attempts'),true);
   for(let retry=0;retry<5;retry++){
-   const state=readState(root),same=state.entries.find(e=>e.event.id===id)||(triggerKey!==null?state.entries.find(e=>stableTriggerKey(e.event.intent)===triggerKey):null);if(same)return {queued:true,id:same.event.id,reused:true,reuseBasis:same.event.id===id?'exact-intent':'stable-producer-references',blocked:false,...flags};
+   const state=readState(root),same=state.entries.find(e=>e.event.id===id)||(triggerKey!==null?state.entries.find(e=>stableTriggerKey(e.event.intent)===triggerKey):null);if(same)return {queued:true,id:same.event.id,reused:true,reuseBasis:same.event.id===id?'exact-intent':intent.trigger==='stock-pool-publication'?'security-source-day':'stable-producer-references',blocked:false,...flags};
    if(state.entries.length>=MAX_INTENTS)return blocked('QUEUE_CAPACITY');
    const payload={schemaVersion:1,...flags,id,queueRevision:state.entries.length+1,previousHash:state.entries.at(-1)?.event.recordHash||null,queuedAt,intent},event={...payload,recordHash:hash(payload)},size=Buffer.byteLength(encode(event));
    if(size>MAX_INTENT_BYTES)return blocked('INTENT_TOO_LARGE');if(state.bytes+size>MAX_TOTAL_BYTES)return blocked('QUEUE_BYTES_CAPACITY');
@@ -218,4 +237,46 @@ async function processStockObservationQueue(root,{capture,now=Date.now,maxJobs=1
   return {processed:results.length,results,running:false,...flags};
  }catch{throw Error('采集队列处理或完整性校验失败');}finally{active.delete(key);}
 }
-module.exports={enqueueStockObservation,readStockObservationQueue,processStockObservationQueue};
+// Four server-owned pool producers share one short-lived intake lane. It only
+// yields the existing publication work; it owns no collector or periodic task.
+// Pending entries use the durable queue's existing capacity, and repeated
+// publications coalesce before any private disk scan is started.
+function createStockPoolObservationIntake(root,{enqueue=enqueueStockObservation,yieldControl=()=>new Promise(setImmediate),onError=()=>{}}={}){
+ const pending=new Map();let activeRun=null;
+ const report=reason=>{try{onError(reason);}catch{}};
+ const authorized=job=>{try{return job.authorize()===true;}catch{return false;}};
+ async function drain(){
+  while(pending.size){
+   const key=pending.keys().next().value;
+   await yieldControl();
+   const job=pending.get(key);if(!job)continue;
+   if(!authorized(job)){pending.delete(key);continue;}
+   try{
+    const receipt=enqueue(root,job.intent);
+    if(receipt.queued&&authorized(job))job.onAccepted?.();
+    else if(!receipt.queued){report(receipt.reason);if(['QUEUE_CAPACITY','QUEUE_BYTES_CAPACITY'].includes(receipt.reason)){pending.clear();break;}}
+   }catch{report('POOL_INTAKE_INVALID');}
+   pending.delete(key);
+  }
+ }
+ function run(){
+  if(!activeRun)activeRun=Promise.resolve().then(drain).finally(()=>{activeRun=null;if(pending.size)run();});
+  return activeRun;
+ }
+ return {
+  enqueue(inputs,{authorize,onAccepted}={}){
+   let accepted=0,reused=0,rejected=0;
+   if(typeof authorize!=='function')return {accepted,reused,rejected:inputs.length,completion:Promise.resolve()};
+   for(const input of inputs){
+    let intent;try{intent=cleanIntent(input);if(intent.trigger!=='stock-pool-publication')throw Error('invalid publication');}catch{rejected++;report('POOL_INTAKE_INVALID');continue;}
+    const key=stableTriggerKey(intent);
+    if(pending.has(key)&&authorized(pending.get(key))){reused++;continue;}
+    if(!pending.has(key)&&pending.size>=MAX_INTENTS){rejected++;report('POOL_PENDING_CAPACITY');continue;}
+    pending.set(key,{intent,authorize,onAccepted});accepted++;
+   }
+   return {accepted,reused,rejected,completion:pending.size?run():activeRun||Promise.resolve()};
+  },
+  status:()=>({pending:pending.size,running:!!activeRun,capacity:MAX_INTENTS})
+ };
+}
+module.exports={enqueueStockObservation,readStockObservationQueue,processStockObservationQueue,createStockPoolObservationIntake,cleanStockPoolPublication};

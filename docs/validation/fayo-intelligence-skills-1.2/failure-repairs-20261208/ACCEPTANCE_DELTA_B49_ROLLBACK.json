@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-09",
+  "sourceCommit": "56892d4249f74943ae082e4a68bedd4d17e61c39",
+  "originalTaskbooks": [
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_B.txt",
+      "blob": "69766bf8e0316c9276deeeceb86db83987a9ae74",
+      "item": "49"
+    }
+  ],
+  "scopeRule": "原B49：演练代码和配置回滚；数据结构变更须有兼容及恢复方案，不覆盖运行期间新增有效业务数据。按原回滚演练工程范围核对，不将原41 F03全站真实私有数据完整恢复或F07生产发布归入B49，不用隔离夹具替代真实生产恢复。",
+  "priorLedger": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_L09_LEADER_TRACKING.json",
+  "inheritedCI": {
+    "sourcePR": 885,
+    "mergedSource": "6aeadc7a852be2c06078a8915ef556e8d19671df",
+    "native": {
+      "run": 48104572818,
+      "job": 147613351599,
+      "tests": 15033,
+      "pass": 15033,
+      "fail": 0,
+      "skipped": 0
+    },
+    "browser": {
+      "run": 48104572866,
+      "conclusion": "success"
+    },
+    "commitCoverage": {
+      "run": 48104572767,
+      "conclusion": "success"
+    },
+    "basis": "实际读取原作业日志及原用例；下列8个文件当前固定dev与#885已合并源码blob逐一相同。未新增或重跑测试。"
+  },
+  "activation": {
+    "merged": false,
+    "currentFormal": {
+      "original141": 103,
+      "original41": 26,
+      "total": 129
+    },
+    "condition": "准确当前组合通过原门禁、审核B49全部自身原条件、正常dev合并且确认受测与实际树一致，唯一ID方可计入；其他在途PR独立不预计。若实际B49自身尚有未满足的兼容或恢复条件，保持未结案。"
+  },
+  "summary": {
+    "denominator": 141,
+    "newIds": [
+      "B49"
+    ],
+    "acceptedIfOnlyThisCandidateActivated": 104,
+    "remainingIfOnlyThisCandidateActivated": 37,
+    "original41": 26,
+    "totalIfOnlyThisCandidateActivated": 130,
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "changes": [
+    {
+      "id": "B49",
+      "acceptedCandidate": true,
+      "assessment": "original-code-configuration-rollback-rehearsal-and-new-data-protection",
+      "originalTarget": "演练代码和配置回滚；数据结构变更须有兼容及恢复方案，不覆盖运行期间新增有效业务数据。",
+      "finding": "原宿主更新器的已有真实隔离Linux进程、HTTP及文件系统用例实际完成冷停写者、更新前备份、源码切换、资源读回和重启；候选启动后拒绝时旧可执行程序恢复，原HTTP CSS及私密账本字节仍可读。真实进程用的是隔离夹具；不冒充WorkBuddy生产。原更新过程中合法新账本事件反例实际拒绝破坏性数据回滚，保留新事件并禁止旧启动器，异常回滚保留私有备份和恢复日志；不宣称该反例成功重启。原敏感账本/结构更新需准确候选审批，迁移准备失败在停机前拒绝；原结构迁移预检绑定账户修订、订单、账本事件、分段审计及显式覆盖。原加密备份/隔离恢复实际执行原账户和审计消费者，逐字匹配、原输入不变、私有模式及本地RPO/RTO，不声称全站或生产恢复。历史独立新旧可信版本配置演练实际九组通过：新版读取、保存后旧版读回最新修订、旧修订拒绝、撤权和access字节保留、新字段、原guard和权限、无关文件字节保持、空替换卷拒绝、原卷重读。回滚需保留新版外部预检；原新版工具的源码身份检查不伪造一次新的跨版本执行。上述按B49自身演练要求提交完整工程候选，实际结构变更仍须随具体候选保留兼容/恢复方案，禁止覆盖新增有效数据。",
+      "sourceBlobs": {
+        "V6_BO/deploy/windows-host/safe-updater.js": "02e7f8c9ce93a635b52e7090249274d786aed1a1",
+        "V6_BO/tests/windows-host-safe-update.test.js": "298aef1914465aa5926ef06bd7506ff7eea29702",
+        "V6_BO/scripts/fayo-settings-rollback-rehearsal.js": "3bb18ede79914113462ff0aa05c6c52c5bf3e473",
+        "V6_BO/tests/advanced-safety-operations.test.js": "0f1ec438fa3e4f5eaef14591c3be893e0671b354",
+        "V6_BO/scripts/advanced-safety-operations.js": "5846fe0d9266a9261c4bd7ead03e5c2cc26d62da",
+        "V6_BO/src/core/authority-audit-backup.js": "b3e979002f7cb044f3d2b72188ba4e1a82e20e77",
+        "V6_BO/scripts/disaster-recovery.js": "d58b1c19702f9b01be22d4721f4a75271b816d75",
+        "V6_BO/scripts/secure-backup.js": "ae0986282a0c6174f2276ca47b43adea11cef388"
+      },
+      "nativeEvidence": [
+        {
+          "number": 252,
+          "title": "migration preflight validates original financial and segmented audit evidence and lists explicit coverage"
+        },
+        {
+          "number": 253,
+          "title": "isolated drill consumes the real encrypted backup and original restore tools with measured local RPO/RTO"
+        },
+        {
+          "number": 260,
+          "title": "an account or audit inventory changed since preflight is rejected under the original writer locks"
+        },
+        {
+          "number": 14598,
+          "title": "ledger/schema/server/controller changes require approval bound to this exact candidate"
+        },
+        {
+          "number": 14600,
+          "title": "candidate CI failure and migration preparation failure occur before downtime"
+        },
+        {
+          "number": 14601,
+          "title": "successful atomic update preserves accounts, credentials, archive, old executable and cold restore evidence"
+        },
+        {
+          "number": 14602,
+          "title": "mutable source seeds are retained as private user state across the release"
+        },
+        {
+          "number": 14614,
+          "title": "candidate startup failure restores the prior executable, rather than only restoring data"
+        },
+        {
+          "number": 14615,
+          "title": "new private events prohibit destructive data rollback and block old launchers through ready=false"
+        },
+        {
+          "number": 14616,
+          "title": "rollback startup failure retains private backups and a recovery journal"
+        },
+        {
+          "number": 14622,
+          "title": "real Linux runtime performs cold stop, HTTP-verified source switch, preserved state and restart"
+        },
+        {
+          "number": 14623,
+          "title": "real Linux runtime restores the old executable and HTTP resources after post-start rejection"
+        }
+      ],
+      "historicalConfigurationEvidence": {
+        "path": "docs/validation/fayo-ui-technical-feishu-20261202/README.md",
+        "blob": "c13f72ebc22a531deed32d2a10d7202476fbd576",
+        "section": "11.4 安全回滚（T→P）",
+        "oldCommit": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+        "newCommit": "ee4835d0305165e173ee9e00a672b19d1f5a30f5",
+        "historicalScriptBlob": "3b977083641260995d7eacb0fddde187c73f97d6",
+        "actualHistoricalChecks": 9,
+        "boundary": "历史演练只认证配置与access数据，其他隔离哨兵仅字节保留；不认证真实账户全格式、真机、物理容器及生产。"
+      },
+      "remainingIndependentFieldConditions": "原41 F01/F03/F07生产独立恢复、完整实际候选备份、完整私有数据恢复和现场回滚均保留；不认定实际WorkBuddy当前运行身份、真实私有数据恢复、全站RPO/RTO或未发生的生产结构迁移。"
+    }
+  ],
+  "unchanged": "只新增原验收证据登记，不修改运行代码、测试、配置、权限、账户、生产、飞书或依赖；不新增外部费用。"
+}

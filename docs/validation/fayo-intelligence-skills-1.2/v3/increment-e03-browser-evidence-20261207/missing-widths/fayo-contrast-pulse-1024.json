@@ -1,0 +1,456 @@
+{
+  "label": "pulse-1024",
+  "scope": "visible HTML text on resolvable solid surfaces; SVG, images, gradients and composited backgrounds require review",
+  "checked": 595,
+  "pass": 570,
+  "fail": 0,
+  "unresolved": 25,
+  "exempt": 0,
+  "truncated": false,
+  "unresolvedReasons": {
+    "image-or-gradient": 24,
+    "composited-effect": 1
+  },
+  "failExamples": [],
+  "unresolvedExamples": [
+    {
+      "tag": "span",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "strong",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "small",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "span",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "strong",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "small",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "span",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "strong",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "small",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "span",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "strong",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "small",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "span",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "strong",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "small",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "span",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "strong",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "small",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "span",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "strong",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "small",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "span",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "strong",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "small",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "div",
+      "classes": [
+        "fy-toast"
+      ],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "composited-effect"
+    }
+  ],
+  "svgElements": 47,
+  "elementsVisited": 1962,
+  "surfaceProfiles": [
+    {
+      "node": "span",
+      "kind": "text",
+      "originalReason": "image-or-gradient",
+      "foreground": [
+        212,
+        230,
+        250,
+        1
+      ],
+      "threshold": 4.5,
+      "base": "opaque-gradient",
+      "obstacles": [],
+      "layers": [
+        {
+          "node": "article.fy-terminal-stat",
+          "color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "image": "linear-gradient(160deg, rgb(60, 36, 78), rgb(25, 41, 83))",
+          "effects": [],
+          "filteredBackdrop": false
+        }
+      ],
+      "status": "pass",
+      "minRatio": 10.096,
+      "maxRatio": 11.754,
+      "count": 1
+    },
+    {
+      "node": "strong",
+      "kind": "text",
+      "originalReason": "image-or-gradient",
+      "foreground": [
+        255,
+        159,
+        196,
+        1
+      ],
+      "threshold": 3,
+      "base": "opaque-gradient",
+      "obstacles": [],
+      "layers": [
+        {
+          "node": "article.fy-terminal-stat",
+          "color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "image": "linear-gradient(160deg, rgb(60, 36, 78), rgb(25, 41, 83))",
+          "effects": [],
+          "filteredBackdrop": false
+        }
+      ],
+      "status": "pass",
+      "minRatio": 6.736,
+      "maxRatio": 7.842,
+      "count": 1
+    },
+    {
+      "node": "small",
+      "kind": "text",
+      "originalReason": "image-or-gradient",
+      "foreground": [
+        167,
+        192,
+        223,
+        1
+      ],
+      "threshold": 4.5,
+      "base": "opaque-gradient",
+      "obstacles": [],
+      "layers": [
+        {
+          "node": "article.fy-terminal-stat",
+          "color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "image": "linear-gradient(160deg, rgb(60, 36, 78), rgb(25, 41, 83))",
+          "effects": [],
+          "filteredBackdrop": false
+        }
+      ],
+      "status": "pass",
+      "minRatio": 6.883,
+      "maxRatio": 8.013,
+      "count": 1
+    },
+    {
+      "node": "span",
+      "kind": "text",
+      "originalReason": "image-or-gradient",
+      "foreground": [
+        212,
+        230,
+        250,
+        1
+      ],
+      "threshold": 4.5,
+      "base": "opaque-gradient",
+      "obstacles": [],
+      "layers": [
+        {
+          "node": "article.fy-terminal-stat",
+          "color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "image": "linear-gradient(160deg, rgb(21, 47, 96), rgb(12, 33, 66))",
+          "effects": [],
+          "filteredBackdrop": false
+        }
+      ],
+      "status": "pass",
+      "minRatio": 10.264,
+      "maxRatio": 12.577,
+      "count": 7
+    },
+    {
+      "node": "strong",
+      "kind": "text",
+      "originalReason": "image-or-gradient",
+      "foreground": [
+        255,
+        130,
+        151,
+        1
+      ],
+      "threshold": 3,
+      "base": "opaque-gradient",
+      "obstacles": [],
+      "layers": [
+        {
+          "node": "article.fy-terminal-stat",
+          "color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "image": "linear-gradient(160deg, rgb(21, 47, 96), rgb(12, 33, 66))",
+          "effects": [],
+          "filteredBackdrop": false
+        }
+      ],
+      "status": "pass",
+      "minRatio": 5.532,
+      "maxRatio": 6.778,
+      "count": 7
+    },
+    {
+      "node": "small",
+      "kind": "text",
+      "originalReason": "image-or-gradient",
+      "foreground": [
+        167,
+        192,
+        223,
+        1
+      ],
+      "threshold": 4.5,
+      "base": "opaque-gradient",
+      "obstacles": [],
+      "layers": [
+        {
+          "node": "article.fy-terminal-stat",
+          "color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "image": "linear-gradient(160deg, rgb(21, 47, 96), rgb(12, 33, 66))",
+          "effects": [],
+          "filteredBackdrop": false
+        }
+      ],
+      "status": "pass",
+      "minRatio": 6.998,
+      "maxRatio": 8.575,
+      "count": 7
+    },
+    {
+      "node": "text",
+      "kind": "svg-text",
+      "originalReason": "svg-paint",
+      "foreground": [
+        85,
+        90,
+        112,
+        1
+      ],
+      "threshold": 4.5,
+      "base": "opaque-solid",
+      "obstacles": [
+        "svg-paint-order"
+      ],
+      "layers": [
+        {
+          "node": "section.fy-section.fy-panel",
+          "color": [
+            255,
+            255,
+            255,
+            1
+          ],
+          "image": null,
+          "effects": [],
+          "filteredBackdrop": false
+        }
+      ],
+      "status": "unresolved",
+      "minRatio": null,
+      "maxRatio": null,
+      "count": 5
+    },
+    {
+      "node": "div.fy-toast",
+      "kind": "text",
+      "originalReason": "composited-effect",
+      "foreground": [
+        246,
+        217,
+        242,
+        1
+      ],
+      "threshold": 4.5,
+      "base": "bounded-filtered-backdrop",
+      "obstacles": [],
+      "layers": [
+        {
+          "node": "div.fy-toast",
+          "color": [
+            53,
+            32,
+            63,
+            0.95
+          ],
+          "image": null,
+          "effects": [],
+          "filteredBackdrop": true
+        }
+      ],
+      "status": "pass",
+      "minRatio": 9.744,
+      "maxRatio": 11.584,
+      "count": 1
+    }
+  ]
+}

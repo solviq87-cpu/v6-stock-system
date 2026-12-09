@@ -15,3 +15,12 @@ test('wrong versions, duplicated systems and permission-claiming outputs cannot 
  for(const patch of [{schemaVersion:2},{canTrade:true},{canNotify:true},{verifiedLive:true},{eligibleForPromotion:true},{weightsChanged:true},{systems:[sample().systems[0],...sample().systems.slice(0,3)]}])assert.match(text(renderStrategyComparison({...sample(),...patch})),/同条件回放未完成/);
  const s=text(renderStrategyComparison({status:'unavailable',reason:'缺少可比较成本'}));assert.match(s,/缺少可比较成本/);assert.doesNotMatch(s,/0\.00%/);
 });
+test('fair grouping shows input identity only with consistent non-certifying evidence',async()=>{
+ dom();const {renderStrategyComparison}=await import('../public/nova/strategy-comparison-view.mjs');
+ const data=sample();data.datasetFingerprint='a'.repeat(64);data.protocolFingerprint='b'.repeat(64);
+ data.fairComparisonGroup={schemaVersion:1,status:'input-identity-bound-not-certified',fingerprint:'c'.repeat(64),productionCertified:false,rankingAuthorized:false,inputs:{datasetFingerprint:data.datasetFingerprint,protocolFingerprint:data.protocolFingerprint,snapshotsFingerprint:'d'.repeat(64),pythonEvidenceFingerprint:'e'.repeat(64),executionModelVersion:'native-paper-prior-liquidity-v1'}};
+ assert.match(text(renderStrategyComparison(data)),/已记录实验条件身份/);
+ for(const mutate of [g=>g.productionCertified=true,g=>g.rankingAuthorized=true,g=>g.inputs.datasetFingerprint='f'.repeat(64),g=>g.inputs.snapshotsFingerprint=null]){
+  const copy=structuredClone(data);mutate(copy.fairComparisonGroup);assert.match(text(renderStrategyComparison(copy)),/实验条件身份待核验/);assert.doesNotMatch(text(renderStrategyComparison(copy)),/已记录实验条件身份/);
+ }
+});

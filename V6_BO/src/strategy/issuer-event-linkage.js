@@ -3,7 +3,7 @@
 const {createHash}=require('node:crypto');
 const OFFICIAL_PDF=/^https:\/\/static\.cninfo\.com\.cn\/finalpage\/\d{4}-\d{2}-\d{2}\/\d+\.pdf$/i;
 const TIME=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
-const RISK=/立案调查|行政处罚|退市风险|终止上市|债务违约|资金占用|业绩预亏|重大亏损|净利润下降|业绩下滑|冻结|失信被执行|被执行人|停产|重大诉讼|减持计划|减持股份|财务造假|终止回购|终止合同|取消分红|终止重组/;
+const RISK=/立案调查|行政处罚|退市风险|终止上市|债务违约|资金占用|业绩预亏|重大亏损|净利润下降|业绩下滑|冻结|失信被执行|被执行人|停产|重大诉讼|减持计划|减持股份|股份减持|减持公司股份|监管问询|问询函|关注函|重大经营风险|持续经营重大不确定性|财务造假|终止回购|终止合同|取消分红|终止重组/;
 const STRENGTH=/回购股份|股份回购|增持股份|增持计划|现金分红|利润分配|业绩预增|业绩增长|净利润增长|扭亏为盈|中标|签订重大合同|重大订单|技术突破|获批|订单增长/;
 function clean(value,max=180){return typeof value==='string'?value.replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max):'';}
 function strictInstant(value,now){
@@ -24,7 +24,9 @@ const UNCERTAIN=/传闻|谣言|澄清|否认|尚未|暂未|未收到|未发生|�
 function classifyTitle(title){
  if(typeof title!=='string'||!title.trim())return 'neutral-review';
  const risk=RISK.test(title),strength=STRENGTH.test(title);
- return (risk||strength)&&UNCERTAIN.test(title)||risk&&strength?'conflicting':risk?'risk-clue':strength?'strength-clue':'neutral-review';
+ // A reply or correction is a clue for review, not proof of a newly issued letter.
+ const inquiryReply=/监管问询|问询函|关注函/.test(title)&&/回复|答复|撤回|撤销|更正/.test(title);
+ return inquiryReply||(risk||strength)&&UNCERTAIN.test(title)||risk&&strength?'conflicting':risk?'risk-clue':strength?'strength-clue':'neutral-review';
 }
 const knownClock=x=>Number.isSafeInteger(x)&&x>0&&x<8e15;
 const timeOf=(x,now)=>knownClock(x)&&x<=now?x:strictInstant(x,now);
@@ -41,7 +43,7 @@ function identityCodes(item){
 }
 function knownMetadata(item,published,now){
  const times={};
- for(const key of ['knownAt','availableAt','receivedAt','recordedAt','observedAt','retrievedAt','firstObservedAt','revisedAt','retractedAt','revokedAt','withdrawnAt','supersededAt']){
+ for(const key of ['knownAt','availableAt','receivedAt','recordedAt','observedAt','retrievedAt','firstObservedAt','revisedAt','retractedAt','revokedAt','withdrawnAt','supersededAt','invalidatedAt','expiredAt']){
   if(!declared(item,key))continue;
   const t=timeOf(item[key],now);
   if(t===null||t<published)return null;
@@ -59,8 +61,9 @@ const negativeMetadata=item=>item.kind==='model-generated'||item.evidenceType===
  ['simulation','synthetic','mock','test','demo'].includes(item.mode)||
  ['source','provider','provenance','mode','dataMode','sampleSource'].some(k=>typeof item[k]==='string'&&
  /(?:^|[-_:/\.\s])(?:simulat(?:ed|ion)?|fixture|mock|synthetic|test|demo)(?:$|[-_:/\.\s])/i.test(item[k]));
-const revoked=item=>item.retracted===true||item.revoked===true||item.withdrawn===true||
- ['retracted','revoked','withdrawn','superseded'].includes(item.kind)||['retracted','revoked','withdrawn','superseded'].includes(item.status);
+const withdrawalFlags=['retracted','revoked','withdrawn','superseded','invalidated','expired'];
+const revoked=item=>withdrawalFlags.some(k=>item[k]===true)||
+ withdrawalFlags.includes(item.kind)||withdrawalFlags.includes(item.status);
 function documentKey(url,now){
  // Only the narrow CNINFO PDF path is accepted. Normalize case for identity
  // comparison, but never rewrite the supplied original link for display.
@@ -100,9 +103,9 @@ function linkIssuerEvents({symbol,announcements=[],now=Date.now(),maxAgeDays=90}
   if(!title||!source||published===null||publicationFields(published).publishedAt===null&&!metadata?.knownAt||now-published>maxAgeDays*86400000||
     !key||!metadata||negativeMetadata(item)){unusableCount++;continue;}
   if(!groups.has(key))groups.set(key,[]);
-  const withdrawn=revoked(item)||['retractedAt','revokedAt','withdrawnAt','supersededAt'].some(k=>declared(item,k));
+  const withdrawn=revoked(item)||withdrawalFlags.some(k=>declared(item,k+'At'));
   const disputed=item.sourceConflict===true||item.conflict===true||['conflict','conflicting'].includes(item.status)||
-   ['sourceConflict','conflict','retracted','revoked','withdrawn'].some(k=>declared(item,k)&&typeof item[k]!=='boolean');
+   ['sourceConflict','conflict',...withdrawalFlags].some(k=>declared(item,k)&&typeof item[k]!=='boolean');
   groups.get(key).push({title,source,url,published,metadata,withdrawn,disputed});
  }
  for(const [key,group] of groups){
@@ -175,4 +178,45 @@ function buildIssuerPools(items=[]){
  for(const rows of Object.values(pools))rows.sort((a,b)=>b.riskClues-a.riskClues||a.symbol.localeCompare(b.symbol));
  return pools;
 }
-module.exports={publicationFields,linkIssuerEvents,buildIssuerLinkage,buildIssuerPools,classifyTitle,knownMetadata,identityCodes,negativeMetadata,revoked,documentKey};
+// L16: a current, integrity-checked archived PDF may expose literal page-local
+// event clues, never an independently verified operating fact or trading input.
+// The journal owns source identity, permission, revision and as-of validation.
+function reviewArchivedIssuerBody(row){
+ const e=row?.evidence,unknown=()=>({status:'unavailable',events:[],verified:false,riskConfirmed:false,canTrade:false,canNotify:false});
+ if(!e||row.current!==true||row.associated!==true||e.kind!=='original'||e.source!=='cninfo-operator-pdf'||
+  e.bodyScope!=='pdf-text-layer'||!Array.isArray(e.securities)||e.securities.length!==1||!codeOK(e.securities[0])||
+  !/^[a-f0-9]{64}$/.test(row.eventHash||'')||!/^[a-f0-9]{64}$/.test(e.sourceRevisionId||'')||
+  !/^[a-f0-9]{64}$/.test(e.bodyHash||'')||!knownClock(row.recordedAt)||!knownClock(e.receivedAt)||e.receivedAt>row.recordedAt||
+  !documentKey(e.url,row.recordedAt)||typeof e.body!=='string'||e.body.length>50000||
+  createHash('sha256').update(e.body).digest('hex')!==e.bodyHash)return unknown();
+ const pages=e.body.split('\f');if(!pages.at(-1)?.trim())pages.pop();
+ if(!pages.length||pages.length!==e.attachment?.pages||pages.length>300||pages.some(p=>!p.trim()))return unknown();
+ const kinds=[
+  ['share-reduction',/减持|股份.{0,12}出售|出售.{0,12}股份/],
+  ['regulatory-inquiry',/监管问询|问询函|关注函/],
+  ['major-risk',/立案调查|行政处罚|退市风险|终止上市|重大(?:经营风险|诉讼|亏损)|债务违约|持续经营重大不确定性|财务造假|资金占用/]
+ ];
+ const events=[];let limited=false;
+ for(let i=0;i<pages.length;i++){
+  const page=pages[i],pageTextHash=createHash('sha256').update(page).digest('hex');
+  let offset=0;
+  for(const raw of page.split('\n')){
+   const line=raw.trim(),start=offset+raw.indexOf(line);offset+=raw.length+1;
+   if(!line)continue;
+   const eventTypes=kinds.filter(([,pattern])=>pattern.test(line)).map(([kind])=>kind);
+   if(!eventTypes.length)continue;
+   if(line.length>512||events.length>=64){limited=true;continue;}
+   events.push({eventTypes,page:i+1,pageTextHash,offsetEncoding:'utf16-code-unit',start,end:start+line.length,
+    excerpt:line,status:'context-review-required',riskConfirmed:false,
+    // A keyword does not distinguish historical execution, plans, zero or
+    // denial, inquiry replies, conditional risk, or definitive decisions.
+    occurrence:'unknown'});
+  }
+ }
+ return {status:events.length?'body-clues-review-required':limited?'body-clues-limited':'no-literal-clue-found',
+  symbol:e.securities[0],eventHash:row.eventHash,sourceRevisionId:e.sourceRevisionId,bodyHash:e.bodyHash,url:e.url,
+  publishedAt:e.publishedAt??null,publicationDate:e.attachment.publicationDate,receivedAt:e.receivedAt,knownAt:row.recordedAt,
+  events,limited,verified:false,riskConfirmed:false,canTrade:false,canNotify:false,
+  note:'仅原归档正文的页内字面线索，发生状态、主体角色、金额及影响待人工核验；未发现线索不代表无风险'};
+}
+module.exports={publicationFields,linkIssuerEvents,buildIssuerLinkage,buildIssuerPools,classifyTitle,knownMetadata,identityCodes,negativeMetadata,revoked,documentKey,reviewArchivedIssuerBody};

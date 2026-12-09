@@ -1,0 +1,87 @@
+✔ rule and optional model share duplicate/late/missing evidence gates and preserve current invalidation as unknown (269.557114ms)
+✔ model completion checks authorization again and retains model failure fallback (32.25461ms)
+✔ original condition cohorts disclose independent windows, never impersonate pending five-dimensional matching (77.705967ms)
+✖ D08 history explanation binds original modeled contributors and both frozen outcome receipts (78.529487ms)
+✔ D08 blocked cohort rows stay visible for audit but cannot supply modeled citations (54.542615ms)
+✔ real original paper importer fingerprint survives projection and both replay fills retain original identifiers (48.775995ms)
+✔ future fills, changed plan fingerprints and repeated imported identities cannot establish discipline (34.232164ms)
+✔ original daily report identity carries rule/plan versions and singular fill plus observation IDs (0.978078ms)
+✔ follow-up keeps original incident and needs same plan/version/rule plus latest concrete evidence (0.975675ms)
+✖ B26 sealed model evidence shares in-flight and cached requests, but isolates cutoff and archive scope (31.606147ms)
+✔ B26 invalid model prose and dispatch failures never retain a successful shared explanation (37.470531ms)
+✖ B26 original loopback adapter sends one real localhost HTTP request for a repeated sealed explanation (25.337749ms)
+✔ encrypted backup restores verified data; wrong key and corruption never publish destination (239.626697ms)
+✔ single model is unavailable until explicitly supplied, and only passes the explicit prompt (1.791023ms)
+✖ B26 explicit model reuse freezes the dispatched prompt, isolates adapter identities and expires conservatively (0.747459ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 11
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 877.867906
+
+✖ failing tests:
+
+test at V6_BO/tests/fayo-research-discipline-boundaries.test.js:59:1
+✖ D08 history explanation binds original modeled contributors and both frozen outcome receipts (78.529487ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (/workspace/fayo-141-b26/V6_BO/tests/fayo-research-discipline-boundaries.test.js:87:93)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/fayo-research-discipline-boundaries.test.js:173:1
+✖ B26 sealed model evidence shares in-flight and cached requests, but isolates cutoff and archive scope (31.606147ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (/workspace/fayo-141-b26/V6_BO/tests/fayo-research-discipline-boundaries.test.js:181:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/fayo-research-discipline-boundaries.test.js:201:1
+✖ B26 original loopback adapter sends one real localhost HTTP request for a repeated sealed explanation (25.337749ms)
+  AssertionError [ERR_ASSERTION]: Values have same structure but are not reference-equal:
+  
+  {
+    complete: [AsyncFunction: complete],
+    id: 'isolated-protocol-fixture'
+  }
+  
+      at TestContext.<anonymous> (/workspace/fayo-141-b26/V6_BO/tests/fayo-research-discipline-boundaries.test.js:209:81)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Object],
+    expected: [Object],
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/mainline-backup-model.test.js:7:1
+✖ B26 explicit model reuse freezes the dispatched prompt, isolates adapter identities and expires conservatively (0.747459ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'adapterCalls')
+      at TestContext.<anonymous> (/workspace/fayo-141-b26/V6_BO/tests/mainline-backup-model.test.js:12:152)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

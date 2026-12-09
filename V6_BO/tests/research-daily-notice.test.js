@@ -126,3 +126,55 @@ test('changed, expired and stale attachments are rejected without losing the ori
  assert.equal(refreshed.status,'prepared');assert.equal(refreshed.source.priority.length,0);assert.notEqual(refreshed.fingerprint,short.fingerprint);
  const unavailable=f.build(f.summary,{historical:true});assert.deepEqual(N.composeDailyResearchReview(report,unavailable,{now}).report,report);
 });
+
+test('A32/A48 original report attachment refuses forged industry direction and change counts',t=>{
+ const f=setup(t),before=S.readEvents(f.root);
+ for(const mutate of [
+  s=>{s.directions=[{code:'invented',name:'无依据行业',relativeReturn:999,breadth:{coverage:1}}];},
+  s=>{s.changes.screen.total=999;},
+  s=>{s.changes.screen.rows=[{symbol:'600999',kind:'judgment-changed',reason:'伪造变化'}];},
+  s=>{s.changes.analysis.sourceRunId='a'.repeat(64);}
+ ]){
+  const altered=structuredClone(f.summary);mutate(altered);
+  assert.equal(f.build(altered).reasonCodes[0],'ORIGINAL_RESEARCH_PROJECTION_MISMATCH');
+ }
+ assert.deepEqual(S.readEvents(f.root),before);assert.equal(f.build().status,'prepared');
+ const row=item();row.rationale.conditions.waiting=['新证据待核验'];
+ S.appendEvent(f.root,'screen',D.screeningRecord({items:[row]},{asOf:now,provenance:'isolated-change-identity'}),{requestId:'native_change_projection',now:now+1});
+ const view=W.workspaceView(f.root,{}, {now:now+2});
+ assert.equal(view.dailyResearchNotice.status,'prepared');
+ assert.equal(view.dailyResearchNotice.source.changes.screen.total,1);
+ assert.deepEqual(view.dailyResearchNotice.source.changes,view.dailyConclusion.changes);
+});
+
+test('A32 archived evidence withdrawal changes the actual report, export and attachment without erasing the original',t=>{
+ for(const patch of [
+  ref=>{ref.withdrawnAt=at(70);},
+  ref=>{ref.revokedAt=at(70);},
+  ref=>{ref.invalidatedAt=at(70);},
+  ref=>{ref.quality={sourceConflict:true};},
+  ref=>{ref.quoteSourceConflict=true;}
+ ]){
+  const f=setup(t),original=W.workspaceView(f.root,{}, {now});
+  assert.equal(original.dailyConclusion.priority.length,1);
+  const row=item();patch(row.rationale.evidenceReferences[1]);
+  const data=D.screeningRecord({items:[row]},{asOf:now,provenance:'original-evidence-revision-test'});
+  S.appendEvent(f.root,'screen',data,{requestId:'withdrawn_report_reference',now:now+1});
+  const view=W.workspaceView(f.root,{}, {now:now+2});
+  assert.equal(view.dailyConclusion.priority.length,0);
+  assert.equal(view.dailyConclusion.coverage.input,1);
+  assert.equal(view.dailyConclusion.changes.screen.total,1);
+  assert.equal(view.dailyConclusion.changes.screen.rows[0].kind,'judgment-changed');
+  assert.equal(view.dailyResearchNotice.status,'prepared');
+  assert.equal(view.dailyResearchNotice.source.changes.screen.total,1);
+  assert.match(view.dailyResearchNotice.text,/变化：1 项筛选变化/);
+  assert.deepEqual(W.exportResearch(view).dailyConclusion,view.dailyConclusion);
+  assert.deepEqual(W.exportResearch(view).dailyResearchNotice,view.dailyResearchNotice);
+  assert.equal(S.readEvents(f.root).find(e=>e.hash===f.screen.hash).data.rows[0].researchContext.evidenceReferences[1].withdrawnAt,undefined);
+  assert.equal(view.canNotify,false);assert.equal(view.canTrade,false);
+  // A repeated archive of unchanged original evidence is not a second change.
+  S.appendEvent(f.root,'screen',{...data,asOf:now+3},{requestId:'same_report_reference_again',now:now+4});
+  const repeated=W.workspaceView(f.root,{}, {now:now+5});
+  assert.equal(repeated.dailyConclusion.changes.screen.total,0);
+ }
+});

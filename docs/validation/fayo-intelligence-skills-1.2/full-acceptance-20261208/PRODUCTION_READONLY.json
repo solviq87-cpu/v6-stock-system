@@ -1,0 +1,486 @@
+{
+  "schemaVersion": 1,
+  "scope": "read-only-existing-production-observation-not-source-deployment-acceptance",
+  "sourceHead": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+  "asOf": "2026-12-07T16:40:15.207Z",
+  "observedVia": [
+    "production_status",
+    "runtime_identity",
+    "quote_source_probe",
+    "business_api_probe"
+  ],
+  "mutations": {
+    "deployment": false,
+    "restart": false,
+    "notification": false,
+    "trade": false,
+    "accountWrite": false,
+    "sourceFetch": false
+  },
+  "status": {
+    "version": "20261205aa",
+    "serverSha256": "948679a99520413a47aaa789603d6016625e5d8e437a0f8c09dece771bcabf73",
+    "serverBytes": 2003061,
+    "health": {
+      "pc": 200,
+      "mobile": 200
+    }
+  },
+  "runtime": {
+    "asOf": "2026-12-07T16:40:03.159Z",
+    "instanceCount": 1,
+    "node": "v22.13.1",
+    "loadedMatchesDiskReported": true,
+    "method": "进程启动时间 ≥ 全部程序文件 mtime ⇒ 运行进程加载的即当前磁盘版本；反之则内存版本可能滞后，需 restart_service",
+    "pageVersions": {
+      "pc": {
+        "status": 200,
+        "bytes": 1099,
+        "versions": [
+          "20261205aa"
+        ]
+      },
+      "mobile": {
+        "status": 200,
+        "bytes": 1099,
+        "versions": [
+          "20261205aa"
+        ]
+      }
+    },
+    "versionCrossCheck": {
+      "disk": "20261205aa",
+      "page": [
+        "20261205aa"
+      ],
+      "consistent": true
+    },
+    "limitation": "mtime/version-string observation is not an independent cryptographic proof of all loaded modules or this Git baseline"
+  },
+  "quotes": {
+    "asOf": "2026-12-07T16:40:12.961Z",
+    "sources": {
+      "market-recovery-public.json": {
+        "readable": true,
+        "bytes": 61925,
+        "phase": "partial",
+        "referenceDay": "2026-12-07",
+        "lastAttemptAt": 1796647540271,
+        "lastSuccessAt": 1796647612701,
+        "nextRetryAt": 1796648122705,
+        "consecutiveMisses": 3,
+        "lastAttemptIssue": null,
+        "circuitState": "降级/重试中",
+        "sources": [
+          {
+            "name": "东方财富涨停池",
+            "status": "available"
+          },
+          {
+            "name": "东方财富",
+            "status": "available"
+          },
+          {
+            "name": "V6 收盘证据／东方财富跌停池",
+            "status": "available"
+          },
+          {
+            "name": "同花顺 收盘复盘 2026-12-04",
+            "status": "retrying"
+          },
+          {
+            "name": "同花顺 收盘复盘 2026-12-07",
+            "status": "retrying"
+          },
+          {
+            "name": "Agu 收盘复盘 2026-12-07",
+            "status": "retrying"
+          },
+          {
+            "name": "Agu 收盘复盘 2026-12-04",
+            "status": "retrying"
+          },
+          {
+            "name": "东方财富 涨停池 2026-12-04",
+            "status": "retrying"
+          },
+          {
+            "name": "东方财富 跌停池 2026-12-04",
+            "status": "retrying"
+          },
+          {
+            "name": "同花顺 收盘复盘 2026-12-03",
+            "status": "retrying"
+          },
+          {
+            "name": "同花顺 收盘复盘 2026-12-02",
+            "status": "retrying"
+          },
+          {
+            "name": "Agu 收盘复盘 2026-12-03",
+            "status": "retrying"
+          },
+          {
+            "name": "Agu 收盘复盘 2026-12-02",
+            "status": "retrying"
+          },
+          {
+            "name": "东方财富 涨停池 2026-12-03",
+            "status": "retrying"
+          },
+          {
+            "name": "东方财富 涨停池 2026-12-02",
+            "status": "retrying"
+          },
+          {
+            "name": "东方财富 跌停池 2026-12-03",
+            "status": "retrying"
+          },
+          {
+            "name": "乐咕乐股收盘赚钱效应",
+            "status": "available"
+          },
+          {
+            "name": "财联社原始板块日K",
+            "status": "available"
+          },
+          {
+            "name": "打板客收盘涨跌分布",
+            "status": "available"
+          },
+          {
+            "name": "V6 原始行情和收盘证据",
+            "status": "available"
+          },
+          {
+            "name": "V6/sina-tencent",
+            "status": "available"
+          }
+        ],
+        "coverageCount": 12,
+        "historyCount": 13
+      },
+      "market-response-snapshots.json": {
+        "readable": true,
+        "bytes": 98293,
+        "entryCount": 2,
+        "entries": {
+          "auction:all": {
+            "day": "20261207",
+            "asOf": 1796626623989,
+            "board": "all",
+            "totalScanned": 4602,
+            "candidateCount": 22,
+            "count": 22,
+            "itemsLength": 22,
+            "note": "【主板+创业板】扫描 4602 只，候选 22 只，展示 TOP 22；竞价分+板块强度+近5日净流入+近3日回撤综合评分。板块视图（lf）：先看板块竞价强度，再取板块内未封板可买票。",
+            "isSnapshot": true,
+            "errorClass": "正常"
+          },
+          "quant:all": {
+            "day": "20261207",
+            "asOf": 1796626623952,
+            "board": "all",
+            "totalScanned": 5576,
+            "candidateCount": null,
+            "count": 4,
+            "itemsLength": 4,
+            "note": "扫描 5576 只，命中 4 只；命中多条件者优先展示。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+            "isSnapshot": null,
+            "errorClass": "正常"
+          }
+        },
+        "schemaVersion": 2
+      },
+      "market-display-snapshot.json": {
+        "readable": true,
+        "bytes": 472541,
+        "day": "20261207",
+        "capturedAt": 1796626683871,
+        "fieldDays": {
+          "stocksAt": null,
+          "idxRt": "20261207",
+          "candidatePool": null,
+          "sectors": "20261207",
+          "sectorsAt": null,
+          "sectorsDay": null,
+          "sectorsInd": "20261207",
+          "ztPool": "20261204",
+          "ztReviewPool": "20261204",
+          "ztReviewPoolMeta": null,
+          "ztDay": null,
+          "ztDayProbed": null,
+          "ztBySector": null,
+          "ztTopics": null,
+          "ztReasonHit": null,
+          "auction": null,
+          "preselect": null,
+          "bigMoney": null,
+          "abMove": null,
+          "extLink": null,
+          "global": null,
+          "external": null,
+          "ztPre": null,
+          "ztPreBasis": null,
+          "trendScan": null,
+          "trendScanBasis": null,
+          "steadyUp": null,
+          "steadyUpBasis": null,
+          "myrules": null,
+          "buzhang": null,
+          "pre": null,
+          "nextplan": null,
+          "idxDisc": null
+        },
+        "historyCurrentIsolation": "按字段记录归属交易日，历史与当前数据分离",
+        "idxRtAt": 1796626651892,
+        "quoteSourceDistribution": [
+          "sina-index",
+          "tencent-index"
+        ],
+        "quoteAtSampleCount": 4,
+        "quoteAtMin": 1796626623000,
+        "quoteAtMax": 1796626650000,
+        "mood": {
+          "mood": "未判定",
+          "externalDecisionEligible": false
+        }
+      }
+    },
+    "diagnostics": {
+      "dataDate": "20261207",
+      "isTradingDayCurrent": null,
+      "note": "dataDate 为快照归属交易日；是否为当前交易日需结合交易日历判断，本工具不臆断，交由调用方结合 runtime / 行情实时性验收。",
+      "quoteSources": [
+        {
+          "name": "东方财富涨停池",
+          "status": "available"
+        },
+        {
+          "name": "东方财富",
+          "status": "available"
+        },
+        {
+          "name": "V6 收盘证据／东方财富跌停池",
+          "status": "available"
+        },
+        {
+          "name": "同花顺 收盘复盘 2026-12-04",
+          "status": "retrying"
+        },
+        {
+          "name": "同花顺 收盘复盘 2026-12-07",
+          "status": "retrying"
+        },
+        {
+          "name": "Agu 收盘复盘 2026-12-07",
+          "status": "retrying"
+        },
+        {
+          "name": "Agu 收盘复盘 2026-12-04",
+          "status": "retrying"
+        },
+        {
+          "name": "东方财富 涨停池 2026-12-04",
+          "status": "retrying"
+        },
+        {
+          "name": "东方财富 跌停池 2026-12-04",
+          "status": "retrying"
+        },
+        {
+          "name": "同花顺 收盘复盘 2026-12-03",
+          "status": "retrying"
+        },
+        {
+          "name": "同花顺 收盘复盘 2026-12-02",
+          "status": "retrying"
+        },
+        {
+          "name": "Agu 收盘复盘 2026-12-03",
+          "status": "retrying"
+        },
+        {
+          "name": "Agu 收盘复盘 2026-12-02",
+          "status": "retrying"
+        },
+        {
+          "name": "东方财富 涨停池 2026-12-03",
+          "status": "retrying"
+        },
+        {
+          "name": "东方财富 涨停池 2026-12-02",
+          "status": "retrying"
+        },
+        {
+          "name": "东方财富 跌停池 2026-12-03",
+          "status": "retrying"
+        },
+        {
+          "name": "乐咕乐股收盘赚钱效应",
+          "status": "available"
+        },
+        {
+          "name": "财联社原始板块日K",
+          "status": "available"
+        },
+        {
+          "name": "打板客收盘涨跌分布",
+          "status": "available"
+        },
+        {
+          "name": "V6 原始行情和收盘证据",
+          "status": "available"
+        },
+        {
+          "name": "V6/sina-tencent",
+          "status": "available"
+        }
+      ],
+      "circuitState": "降级/重试中",
+      "notRestored": "真实行情是否完全恢复需交易时段现场验收（多源切换/熔断/报价时点/交易日期/缺口），本工具仅如实回显落盘状态，不以 HTTP 200 或文件存在宣布整改成功。"
+    }
+  },
+  "api": {
+    "asOf": "2026-12-07T16:40:15.207Z",
+    "method": "GET",
+    "protection": "访问码门禁保持开启，本工具不绕过；业务数据正文仍受访问码保护。",
+    "results": {
+      "/api/health": {
+        "status": 200,
+        "bytes": 75,
+        "contentType": "application/json",
+        "locked": true,
+        "needPassword": true,
+        "appVer": null
+      },
+      "/api/heartbeat": {
+        "status": 200,
+        "bytes": 21,
+        "contentType": "application/json",
+        "locked": null,
+        "needPassword": null,
+        "appVer": null
+      },
+      "/api/diag": {
+        "status": 200,
+        "bytes": 75,
+        "contentType": "application/json",
+        "locked": true,
+        "needPassword": true,
+        "appVer": null
+      },
+      "/api/config": {
+        "status": 200,
+        "bytes": 75,
+        "contentType": "application/json",
+        "locked": true,
+        "needPassword": true,
+        "appVer": null
+      },
+      "/api/learn-status": {
+        "status": 200,
+        "bytes": 75,
+        "contentType": "application/json",
+        "locked": true,
+        "needPassword": true,
+        "appVer": null
+      },
+      "/api/learnall-status": {
+        "status": 200,
+        "bytes": 75,
+        "contentType": "application/json",
+        "locked": true,
+        "needPassword": true,
+        "appVer": null
+      },
+      "/api/lock/status": {
+        "status": 200,
+        "bytes": 170,
+        "contentType": "application/json",
+        "locked": null,
+        "needPassword": null,
+        "appVer": "20261205aa"
+      },
+      "/api/auction-digest": {
+        "status": 200,
+        "bytes": 75,
+        "contentType": "application/json",
+        "locked": true,
+        "needPassword": true,
+        "appVer": null
+      },
+      "/api/fast-stock-moves": {
+        "status": 200,
+        "bytes": 75,
+        "contentType": "application/json",
+        "locked": true,
+        "needPassword": true,
+        "appVer": null
+      },
+      "/api/intraday-strong": {
+        "status": 200,
+        "bytes": 75,
+        "contentType": "application/json",
+        "locked": true,
+        "needPassword": true,
+        "appVer": null
+      },
+      "/api/abnormal-move": {
+        "status": 200,
+        "bytes": 75,
+        "contentType": "application/json",
+        "locked": true,
+        "needPassword": true,
+        "appVer": null
+      },
+      "/api/decision-center/research": {
+        "status": 200,
+        "bytes": 75,
+        "contentType": "application/json",
+        "locked": true,
+        "needPassword": true,
+        "appVer": null
+      },
+      "/api/kline-marks": {
+        "status": 200,
+        "bytes": 75,
+        "contentType": "application/json",
+        "locked": true,
+        "needPassword": true,
+        "appVer": null
+      },
+      "/api/backtest/result": {
+        "status": 200,
+        "bytes": 75,
+        "contentType": "application/json",
+        "locked": true,
+        "needPassword": true,
+        "appVer": null
+      },
+      "/api/close-review-evidence": {
+        "status": 200,
+        "bytes": 75,
+        "contentType": "application/json",
+        "locked": true,
+        "needPassword": true,
+        "appVer": null
+      },
+      "/api/auction-review": {
+        "status": 200,
+        "bytes": 75,
+        "contentType": "application/json",
+        "locked": true,
+        "needPassword": true,
+        "appVer": null
+      }
+    },
+    "summary": {
+      "probed": 16,
+      "http200": 16,
+      "unreachable": 0,
+      "allProtected": true
+    },
+    "limitation": "Protected responses certify access boundaries/reachability only, not private business values."
+  }
+}

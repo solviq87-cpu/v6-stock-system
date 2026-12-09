@@ -1,0 +1,942 @@
+{
+  "schemaVersion": 1,
+  "level": "L4",
+  "clockSensitive": false,
+  "changed": [
+    "DEPLOYMENT.md",
+    "HANDOFF.md",
+    "V6_BO/public/nova/close-review.js",
+    "V6_BO/public/nova/daily-pick-review.mjs",
+    "V6_BO/public/sw.js",
+    "V6_BO/scripts/build-fayo-static.test.js",
+    "V6_BO/scripts/fayo-l17-financial-browser-check.cjs",
+    "V6_BO/scripts/fayo-review-linkage-browser.cjs",
+    "V6_BO/scripts/fayo-theme-risk-browser.cjs",
+    "V6_BO/scripts/pack-fayo-public-text.js",
+    "V6_BO/server.js",
+    "V6_BO/src/core/close-review-evidence.js",
+    "V6_BO/src/core/daily-pick-review.js",
+    "V6_BO/src/core/evolution-market-evidence.js",
+    "V6_BO/src/core/linked-market-intelligence.js",
+    "V6_BO/src/core/observation-execution-projection.js",
+    "V6_BO/src/core/pick-execution-evidence.js",
+    "V6_BO/src/core/pick-review-benchmark.js",
+    "V6_BO/src/core/pick-review-diagnostics.js",
+    "V6_BO/src/core/strategy-health-monitor.js",
+    "V6_BO/src/server/research-workspace-job.js",
+    "V6_BO/tests/evolution-market-evidence.test.js",
+    "V6_BO/tests/factor-agent-http.test.js",
+    "V6_BO/tests/fayo-l17-financial-linkage.test.js",
+    "V6_BO/tests/fayo-l32-strategy-review-linkage.test.js",
+    "V6_BO/tests/fayo-review-receipt-readback.test.js",
+    "V6_BO/tests/helpers/financial-linkage-fixture.js",
+    "V6_BO/tests/helpers/pick-linkage-fixture.js",
+    "V6_BO/tests/helpers/review-case-fixture.js",
+    "V6_BO/tests/helpers/theme-close-fixture.js",
+    "V6_BO/tests/intelligent-linkage-review-case-index.test.js",
+    "V6_BO/tests/intelligent-linkage-theme-http.test.js",
+    "V6_BO/tests/intelligent-linkage-theme-scope-receipts.test.js",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/L17-baseline-failures.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/L17-browser-local.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/L17-local-receipt.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/L17-native-targeted.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/L32-local-receipt.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/full-native-first-failures.txt",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l20-l21-before-consumer.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l20-l21-before-core.txt",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l20-l21-before-retained.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l20-l21-browser.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l20-l21-local-receipt.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l20-l21-native-final.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l33-case-index.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l33-local-receipt.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/local-integration.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-final-targeted.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-1440.png",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-390.png",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-browser.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-withdrawn-1440.png",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-withdrawn-390.png",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-readback-before.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-readback-first-after.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-strategy-1440.png",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-strategy-390.png",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/static-capacity-before.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/static-capacity-browser.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/static-capacity-local-receipt.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/static-capacity-tests.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/static-final-local.txt",
+    "scripts/ci/browser-suites.json"
+  ],
+  "effective": [
+    "V6_BO/public/nova/close-review.js",
+    "V6_BO/public/nova/daily-pick-review.mjs",
+    "V6_BO/public/sw.js",
+    "V6_BO/scripts/build-fayo-static.test.js",
+    "V6_BO/scripts/fayo-l17-financial-browser-check.cjs",
+    "V6_BO/scripts/fayo-review-linkage-browser.cjs",
+    "V6_BO/scripts/fayo-theme-risk-browser.cjs",
+    "V6_BO/scripts/pack-fayo-public-text.js",
+    "V6_BO/server.js",
+    "V6_BO/src/core/close-review-evidence.js",
+    "V6_BO/src/core/daily-pick-review.js",
+    "V6_BO/src/core/evolution-market-evidence.js",
+    "V6_BO/src/core/linked-market-intelligence.js",
+    "V6_BO/src/core/observation-execution-projection.js",
+    "V6_BO/src/core/pick-execution-evidence.js",
+    "V6_BO/src/core/pick-review-benchmark.js",
+    "V6_BO/src/core/pick-review-diagnostics.js",
+    "V6_BO/src/core/strategy-health-monitor.js",
+    "V6_BO/src/server/research-workspace-job.js",
+    "V6_BO/tests/evolution-market-evidence.test.js",
+    "V6_BO/tests/factor-agent-http.test.js",
+    "V6_BO/tests/fayo-l17-financial-linkage.test.js",
+    "V6_BO/tests/fayo-l32-strategy-review-linkage.test.js",
+    "V6_BO/tests/fayo-review-receipt-readback.test.js",
+    "V6_BO/tests/helpers/financial-linkage-fixture.js",
+    "V6_BO/tests/helpers/pick-linkage-fixture.js",
+    "V6_BO/tests/helpers/review-case-fixture.js",
+    "V6_BO/tests/helpers/theme-close-fixture.js",
+    "V6_BO/tests/intelligent-linkage-review-case-index.test.js",
+    "V6_BO/tests/intelligent-linkage-theme-http.test.js",
+    "V6_BO/tests/intelligent-linkage-theme-scope-receipts.test.js",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/L17-baseline-failures.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/L17-browser-local.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/L17-local-receipt.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/L17-native-targeted.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/L32-local-receipt.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/full-native-first-failures.txt",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l20-l21-before-consumer.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l20-l21-before-core.txt",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l20-l21-before-retained.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l20-l21-browser.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l20-l21-local-receipt.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l20-l21-native-final.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l33-case-index.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l33-local-receipt.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/local-integration.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-final-targeted.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-1440.png",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-390.png",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-browser.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-withdrawn-1440.png",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-withdrawn-390.png",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-readback-before.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-readback-first-after.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-strategy-1440.png",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-strategy-390.png",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/static-capacity-before.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/static-capacity-browser.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/static-capacity-local-receipt.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/static-capacity-tests.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/static-final-local.txt",
+    "scripts/ci/browser-suites.json"
+  ],
+  "affected": [
+    "V6_BO/public/nova/close-review.js",
+    "V6_BO/public/nova/daily-pick-review.mjs",
+    "V6_BO/public/sw.js",
+    "V6_BO/scripts/build-fayo-static.test.js",
+    "V6_BO/scripts/fayo-l17-financial-browser-check.cjs",
+    "V6_BO/scripts/fayo-review-linkage-browser.cjs",
+    "V6_BO/scripts/fayo-theme-risk-browser.cjs",
+    "V6_BO/scripts/pack-fayo-public-text.js",
+    "V6_BO/server.js",
+    "V6_BO/src/core/close-review-evidence.js",
+    "V6_BO/src/core/daily-pick-review.js",
+    "V6_BO/src/core/evolution-market-evidence.js",
+    "V6_BO/src/core/linked-market-intelligence.js",
+    "V6_BO/src/core/observation-execution-projection.js",
+    "V6_BO/src/core/pick-execution-evidence.js",
+    "V6_BO/src/core/pick-review-benchmark.js",
+    "V6_BO/src/core/pick-review-diagnostics.js",
+    "V6_BO/src/core/strategy-health-monitor.js",
+    "V6_BO/src/server/research-workspace-job.js",
+    "V6_BO/tests/evolution-market-evidence.test.js",
+    "V6_BO/tests/factor-agent-http.test.js",
+    "V6_BO/tests/fayo-l17-financial-linkage.test.js",
+    "V6_BO/tests/fayo-l32-strategy-review-linkage.test.js",
+    "V6_BO/tests/fayo-review-receipt-readback.test.js",
+    "V6_BO/tests/helpers/financial-linkage-fixture.js",
+    "V6_BO/tests/helpers/pick-linkage-fixture.js",
+    "V6_BO/tests/helpers/review-case-fixture.js",
+    "V6_BO/tests/helpers/theme-close-fixture.js",
+    "V6_BO/tests/intelligent-linkage-review-case-index.test.js",
+    "V6_BO/tests/intelligent-linkage-theme-http.test.js",
+    "V6_BO/tests/intelligent-linkage-theme-scope-receipts.test.js",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/L17-baseline-failures.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/L17-browser-local.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/L17-local-receipt.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/L17-native-targeted.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/L32-local-receipt.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/full-native-first-failures.txt",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l20-l21-before-consumer.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l20-l21-before-core.txt",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l20-l21-before-retained.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l20-l21-browser.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l20-l21-local-receipt.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l20-l21-native-final.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l33-case-index.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l33-local-receipt.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/local-integration.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-final-targeted.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-1440.png",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-390.png",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-browser.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-withdrawn-1440.png",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-withdrawn-390.png",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-readback-before.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-readback-first-after.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-strategy-1440.png",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-strategy-390.png",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/static-capacity-before.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/static-capacity-browser.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/static-capacity-local-receipt.json",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/static-capacity-tests.tap",
+    "docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/static-final-local.txt",
+    "scripts/ci/browser-suites.json"
+  ],
+  "pages": [
+    "V6_BO/public/nova/close-review.js",
+    "V6_BO/public/nova/daily-pick-review.mjs",
+    "V6_BO/public/sw.js"
+  ],
+  "tests": [
+    "*"
+  ],
+  "browsers": [
+    "*"
+  ],
+  "reasons": [
+    "core-business:V6_BO/src/core/pick-execution-evidence.js",
+    "native-view-code:V6_BO/public/sw.js",
+    "protected-or-CI-contract:V6_BO/scripts/fayo-theme-risk-browser.cjs",
+    "protected-or-CI-contract:scripts/ci/browser-suites.json",
+    "sensitive-code-or-evidence-contract:V6_BO/public/nova/close-review.js",
+    "sensitive-code-or-evidence-contract:V6_BO/public/nova/daily-pick-review.mjs",
+    "sensitive-code-or-evidence-contract:V6_BO/scripts/fayo-l17-financial-browser-check.cjs",
+    "sensitive-code-or-evidence-contract:V6_BO/server.js",
+    "sensitive-code-or-evidence-contract:V6_BO/src/core/close-review-evidence.js",
+    "sensitive-code-or-evidence-contract:V6_BO/src/core/daily-pick-review.js",
+    "sensitive-code-or-evidence-contract:V6_BO/src/core/evolution-market-evidence.js",
+    "sensitive-code-or-evidence-contract:V6_BO/src/core/linked-market-intelligence.js",
+    "sensitive-code-or-evidence-contract:V6_BO/src/core/observation-execution-projection.js",
+    "sensitive-code-or-evidence-contract:V6_BO/src/core/pick-review-benchmark.js",
+    "sensitive-code-or-evidence-contract:V6_BO/src/core/pick-review-diagnostics.js",
+    "sensitive-code-or-evidence-contract:V6_BO/src/core/strategy-health-monitor.js",
+    "sensitive-code-or-evidence-contract:V6_BO/src/server/research-workspace-job.js",
+    "sensitive-code-or-evidence-contract:V6_BO/tests/helpers/financial-linkage-fixture.js",
+    "sensitive-code-or-evidence-contract:V6_BO/tests/helpers/pick-linkage-fixture.js",
+    "sensitive-code-or-evidence-contract:V6_BO/tests/helpers/review-case-fixture.js",
+    "sensitive-code-or-evidence-contract:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/full-native-first-failures.txt",
+    "sensitive-code-or-evidence-contract:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l20-l21-browser.json",
+    "sensitive-code-or-evidence-contract:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l20-l21-local-receipt.json",
+    "sensitive-code-or-evidence-contract:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l33-local-receipt.json",
+    "sensitive-code-or-evidence-contract:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-readback-before.tap",
+    "sensitive-code-or-evidence-contract:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-readback-first-after.tap",
+    "test-assertion-change:V6_BO/scripts/build-fayo-static.test.js",
+    "test-assertion-change:V6_BO/tests/evolution-market-evidence.test.js",
+    "test-assertion-change:V6_BO/tests/factor-agent-http.test.js",
+    "test-assertion-change:V6_BO/tests/fayo-l17-financial-linkage.test.js",
+    "test-assertion-change:V6_BO/tests/fayo-l32-strategy-review-linkage.test.js",
+    "test-assertion-change:V6_BO/tests/fayo-review-receipt-readback.test.js",
+    "test-assertion-change:V6_BO/tests/intelligent-linkage-review-case-index.test.js",
+    "test-assertion-change:V6_BO/tests/intelligent-linkage-theme-http.test.js",
+    "test-assertion-change:V6_BO/tests/intelligent-linkage-theme-scope-receipts.test.js",
+    "unclassified-change:V6_BO/scripts/fayo-review-linkage-browser.cjs",
+    "unclassified-change:V6_BO/scripts/pack-fayo-public-text.js",
+    "unclassified-change:V6_BO/tests/helpers/theme-close-fixture.js",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/L17-baseline-failures.tap",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/L17-browser-local.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/L17-local-receipt.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/L17-native-targeted.tap",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/L32-local-receipt.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l20-l21-before-consumer.tap",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l20-l21-before-core.txt",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l20-l21-before-retained.tap",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l20-l21-native-final.tap",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/l33-case-index.tap",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/local-integration.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-final-targeted.tap",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-1440.png",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-390.png",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-browser.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-withdrawn-1440.png",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-linkage-withdrawn-390.png",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-strategy-1440.png",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/review-strategy-390.png",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/static-capacity-before.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/static-capacity-browser.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/static-capacity-local-receipt.json",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/static-capacity-tests.tap",
+    "unclassified-change:docs/validation/fayo-intelligence-skills-1.2/linkage-closeout-20261207/static-final-local.txt"
+  ],
+  "layoutViewports": 9,
+  "unexecutedReason": null,
+  "productionAcceptance": [
+    "live-market",
+    "physical-phone",
+    "actual-delivery",
+    "independent-host"
+  ],
+  "deployAllowed": false,
+  "baseSha": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+  "sourceSha": "4e09f25e096f03520750dee2f0fac62c08ae2097",
+  "sourceTree": "abebdbdc83d18d1ad762a44bd5128d6fcfa049cb",
+  "policyHash": "a7fab9202144ba1c55d5836bae4e2919d3683d9207f07695d600e8dcb5c4254d",
+  "dependencyLockHash": "2a6c8e634b322741e47c451bbec84fca768a3aada943dca0f49be39ff256f833",
+  "productionDelta": [
+    {
+      "path": "V6_BO/public/nova/close-review.js",
+      "deleted": false,
+      "sha256": "aeacc5a999c9363975ca907f78f096484264679dea2f8e169084f876cc0c97bf"
+    },
+    {
+      "path": "V6_BO/public/nova/daily-pick-review.mjs",
+      "deleted": false,
+      "sha256": "c2725bb19edac38ec98ada6e317186567ba1e7166fb2a291cfbf3feaf24d7566"
+    },
+    {
+      "path": "V6_BO/public/sw.js",
+      "deleted": false,
+      "sha256": "ac8c8225145d452bd65d9366c41412da79833bf8709d5d4ae57e578a8791fd4a"
+    },
+    {
+      "path": "V6_BO/server.js",
+      "deleted": false,
+      "sha256": "b1d3e32e9289656c9b20d21823f227738bd19bb5ff999d9a4cbcbccfd17431da"
+    },
+    {
+      "path": "V6_BO/src/core/close-review-evidence.js",
+      "deleted": false,
+      "sha256": "638e7335da95b4dd3fe6fd9da2a23d41f0845631db863f0df91a110199bbca9a"
+    },
+    {
+      "path": "V6_BO/src/core/daily-pick-review.js",
+      "deleted": false,
+      "sha256": "c407421096c1c9eef6f8c2d8b6f591bfe33ae8e02b520524af9bc84e79dd71d3"
+    },
+    {
+      "path": "V6_BO/src/core/evolution-market-evidence.js",
+      "deleted": false,
+      "sha256": "4c9ee96cc7f75993672a1f01b924ef75600ecf3712ac587c2bc593e7cb248860"
+    },
+    {
+      "path": "V6_BO/src/core/linked-market-intelligence.js",
+      "deleted": false,
+      "sha256": "8b65f848c1ca42401b5e303632d9b65581f2d4c5688840390867f7f4a2e30646"
+    },
+    {
+      "path": "V6_BO/src/core/observation-execution-projection.js",
+      "deleted": false,
+      "sha256": "05e9da376b74ee8cfb71dcbe6117d9508d07f5894e3d9416c85bcf4552339d31"
+    },
+    {
+      "path": "V6_BO/src/core/pick-execution-evidence.js",
+      "deleted": false,
+      "sha256": "1337c217067f97e2256b8743a5af044cac082cb18075726af02c82d623974bfa"
+    },
+    {
+      "path": "V6_BO/src/core/pick-review-benchmark.js",
+      "deleted": false,
+      "sha256": "968c52f42e97450b834a5fa866513d547cf1201bc0007010c777350531070268"
+    },
+    {
+      "path": "V6_BO/src/core/pick-review-diagnostics.js",
+      "deleted": false,
+      "sha256": "5ab589e8f819a35b4ac3f18b95bbe8a20419f358db4db02bbaf1a84221e99319"
+    },
+    {
+      "path": "V6_BO/src/core/strategy-health-monitor.js",
+      "deleted": false,
+      "sha256": "8f42855f08b5d41cf10d96decdaf78c3429ba75b3dc5d6adea3ca2ee771f57fc"
+    },
+    {
+      "path": "V6_BO/src/server/research-workspace-job.js",
+      "deleted": false,
+      "sha256": "b6ba70dc1440e817bc3caeaa759e0d84004d7f64c7e3c8cf5fb1f7cde2c76307"
+    }
+  ],
+  "testConfigHash": "7d79a95c7bbdcdebe593b395aa2bac047950d55b3fe15b3986223df467d2e167",
+  "validationPhase": "acceptance",
+  "suite": "browser",
+  "result": "failure",
+  "reused": false,
+  "executions": [
+    {
+      "args": [
+        "scripts/fayo-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 151674,
+      "log": "browser-4019fc874d89.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-frontend-resources-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 12766,
+      "log": "browser-425a808720c2.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-static-artifact-browser-check.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 6033,
+      "log": "browser-6cacfbec6d9d.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-safe-area-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 1506,
+      "log": "browser-033a23439361.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-chart-ink-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 8920,
+      "log": "browser-e1b39c84cb70.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-authority-linkage-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 38983,
+      "log": "browser-217fc320f23a.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-capability-closure-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 82431,
+      "log": "browser-cc387f406c7f.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-intraday-discovery-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 11473,
+      "log": "browser-b9680b2e3b58.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-opportunity-radar-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 29306,
+      "log": "browser-63a4350de4f0.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-radar-card-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 10202,
+      "log": "browser-04f39e791340.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-capability-market-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 38667,
+      "log": "browser-1a0a92553b70.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-capability-account-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 46449,
+      "log": "browser-9a4f3b9a8925.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-capability-research-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 73163,
+      "log": "browser-c89b54271e1e.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-capability-final-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 30809,
+      "log": "browser-36c4c9e7618f.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-command-evidence-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 12588,
+      "log": "browser-0e8b1f4aaa54.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-replay-boundaries-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 13125,
+      "log": "browser-b653767ce797.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-research-discipline-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 9531,
+      "log": "browser-0b7919430619.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-decision-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 43173,
+      "log": "browser-07dccec97931.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-execution-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 6065,
+      "log": "browser-fe039863ad79.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-risk-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 16491,
+      "log": "browser-0a43b3784675.log"
+    },
+    {
+      "args": [
+        "--test",
+        "--test-concurrency=1",
+        "scripts/ui-unified-workspace-browser-check.js",
+        "scripts/ui-original-workspace-browser-check.js",
+        "scripts/ui-reference-browser-check.js",
+        "scripts/ui-learning-workbench-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 109367,
+      "log": "browser-8b0f6c7716a6.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-advanced-safety-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 16312,
+      "log": "browser-bfa217975018.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-intelligence-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 8941,
+      "log": "browser-f082f0f83b42.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-deep-research-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 14613,
+      "log": "browser-0fd9e6f5686b.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-research-knowledge-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 13910,
+      "log": "browser-54f3dd788015.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-evolution-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 35862,
+      "log": "browser-78e142dcfacb.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-financial-disclosure-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 11424,
+      "log": "browser-ddebcf284cea.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-ai-explanation-browser-check.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 5019,
+      "log": "browser-160fa9181db7.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-review-linkage-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 18043,
+      "log": "browser-e67f8c76cdd1.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-theme-risk-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 8679,
+      "log": "browser-a5c2eef5c596.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-l17-financial-browser-check.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 24669,
+      "log": "browser-731486ef744e.log"
+    },
+    {
+      "args": [
+        "tests/helpers/stage4-research-layers-browser-check.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 19277,
+      "log": "browser-3f645b1b4137.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-operations-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 6225,
+      "log": "browser-25d9778f17ab.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-product-close-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 4294,
+      "log": "browser-5458260c6438.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-authority-cost-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 12624,
+      "log": "browser-ad7c225c7347.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-product-export-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 6961,
+      "log": "browser-4c7bb25546f1.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-records-storage-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 13057,
+      "log": "browser-0740f1959a5a.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-risk-execution-evidence-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 13722,
+      "log": "browser-3f83e679ccbc.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-opportunity-visual-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 21742,
+      "log": "browser-c7e64fa2cbd5.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-pick-review-browser.cjs"
+      ],
+      "exitCode": 1,
+      "durationMs": 2335,
+      "log": "browser-802b78e24308.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-selection-template-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 10471,
+      "log": "browser-c2247e41ddf6.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-settings-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 25363,
+      "log": "browser-7afcf3f704a3.log"
+    },
+    {
+      "args": [
+        "scripts/shortline-notice-history-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 5619,
+      "log": "browser-566dcf4fa628.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-session-paths-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 15733,
+      "log": "browser-2969b27e4cc5.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-assistant-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 14198,
+      "log": "browser-33e865a583b2.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-product-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 10766,
+      "log": "browser-f87dc5172def.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-source-review-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 14053,
+      "log": "browser-af7838266f37.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-manual-loop-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 32700,
+      "log": "browser-b06616bfcbbb.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-kline-learning-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 29219,
+      "log": "browser-a8ce8bb73983.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-close-freeze-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 4436,
+      "log": "browser-1f68dba81aab.log"
+    },
+    {
+      "args": [
+        "scripts/ui-mobile-roles-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 6268,
+      "log": "browser-49834b5e8af8.log"
+    },
+    {
+      "args": [
+        "scripts/ui-cache-upgrade-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 3801,
+      "log": "browser-1a2a9071f56d.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-offline-entry-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 3001,
+      "log": "browser-6307509e348e.log"
+    },
+    {
+      "args": [
+        "scripts/fayo-pending-evidence-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 9023,
+      "log": "browser-17bf5393aeab.log"
+    },
+    {
+      "args": [
+        "scripts/ui-picks-three-k-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 14527,
+      "log": "browser-6ca5e994b272.log"
+    },
+    {
+      "args": [
+        "scripts/ui-stream-recovery-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 4325,
+      "log": "browser-8c7c21c84c23.log"
+    },
+    {
+      "args": [
+        "scripts/ui-stock-list-import-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 7279,
+      "log": "browser-187b7d131e62.log"
+    },
+    {
+      "args": [
+        "scripts/ui-research-decision-review-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 4664,
+      "log": "browser-04a47b01a666.log"
+    },
+    {
+      "args": [
+        "scripts/ui-research-workspace-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 13483,
+      "log": "browser-fac9faf4427a.log"
+    },
+    {
+      "args": [
+        "scripts/ui-model-forecast-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 6436,
+      "log": "browser-37ab22dbfc13.log"
+    },
+    {
+      "args": [
+        "scripts/ui-model-library-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 10385,
+      "log": "browser-babb49dfeea5.log"
+    },
+    {
+      "args": [
+        "scripts/ui-research-summary-cards-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 20764,
+      "log": "browser-fdacd8ba2d93.log"
+    },
+    {
+      "args": [
+        "scripts/ui-research-selection-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 39227,
+      "log": "browser-7abe90f68bf8.log"
+    },
+    {
+      "args": [
+        "scripts/ui-research-navigation-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 16352,
+      "log": "browser-0b8427bf0b3a.log"
+    },
+    {
+      "args": [
+        "scripts/ui-research-tab-race-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 13957,
+      "log": "browser-edffc2c82678.log"
+    },
+    {
+      "args": [
+        "scripts/ui-research-recovery-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 21196,
+      "log": "browser-0374559e7e5c.log"
+    },
+    {
+      "args": [
+        "scripts/ui-research-context-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 9807,
+      "log": "browser-7dfe327963c6.log"
+    },
+    {
+      "args": [
+        "scripts/ui-market-linkage-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 9082,
+      "log": "browser-97d69bc3a793.log"
+    },
+    {
+      "args": [
+        "scripts/ui-model-library-context-check.js"
+      ],
+      "exitCode": 0,
+      "durationMs": 6926,
+      "log": "browser-a8bb07ebb57b.log"
+    }
+  ],
+  "phaseElapsedMs": 1323079,
+  "suiteReady": false,
+  "mergeAllowed": false,
+  "mergeCondition": "Requires all canonical required checks, current base and this suite to succeed; a suite alone cannot authorize merge.",
+  "stepOutcomes": {
+    "scope": "success",
+    "evidence_key": "success",
+    "reuse": "success",
+    "browser": "success",
+    "browser_batch": "failure",
+    "research36": "skipped",
+    "static_browser": "skipped"
+  },
+  "excluded": [],
+  "exclusionReason": null,
+  "computeSavedMs": null,
+  "computeSavingsReason": "Requires paired same-resource job timing; no invented percentage.",
+  "evidenceScope": "isolated/offline-CI; not real market or production acceptance"
+}

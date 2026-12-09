@@ -110,6 +110,7 @@ function fuseMultiSourcePrices({code,now,sources,priceToleranceBps=30,previousCl
   const q=s.quote,receipt=receiptEvidence(s,q,now);
   let reason='unavailable';
   if(s.status==='unconfigured')reason='unconfigured';
+  else if(s.status==='cost-unverified')reason='cost-unverified';
   else if(s.status==='dated-snapshot')reason='dated-snapshot';
   else if(s.status==='fresh-unverified'){
    if(!q||q.code!==code||q.exchange!==expectedExchange||q.currency!=='CNY'||
@@ -227,24 +228,23 @@ async function checkMultiPublicPrices(config={}){
   priceToleranceBps,previousCloseToleranceBps,timeGapMs,maxAgeMs});
  // A single optional adapter or public probe exception must not abort the
  // complete research result. Errors are downgraded to explicitly unavailable.
- let projected,publicReceipts=new Map(),originalVetoes=new Set(),originalQuoteReceipts=new Map();
+ let projected,originalVetoes=new Set(),originalQuoteReceipts=new Map();
  try{
   const raw=await probe({code,providers:PUBLIC_IDS});
   projected=projectProbe(raw,currentClock());
-  // Keep each validated original snapshot's local observation time; the batch
-  // generatedAt and final check clock never substitute for individual receipts.
-  publicReceipts=new Map(raw.sources.filter(s=>s.status==='ok').map(s=>[s.id,s.snapshot.observedAt]));
+  // The projection retains each validated provider receipt, including dated
+  // observations; its batch clock never substitutes for missing receipts.
   // Structural projection intentionally drops non-schema fields; never lose an original veto.
   for(const row of raw.sources){
    const original=row.snapshot?.quotes?.[0]??row.lastQuote;
    if([raw,row,row.snapshot,original].some(badEvidence))originalVetoes.add(row.id);
    if(original&&Object.hasOwn(original,'receivedAt'))originalQuoteReceipts.set(row.id,original.receivedAt);
   }
- }catch{projected={sources:[]};publicReceipts=new Map();originalVetoes=new Set();originalQuoteReceipts=new Map();}
+ }catch{projected={sources:[]};originalVetoes=new Set();originalQuoteReceipts=new Map();}
  const sources=PUBLIC_IDS.map(id=>{
   const s=projected.sources.find(item=>item.id===id);
   const quote=s?.quote&&originalQuoteReceipts.has(id)?{...s.quote,receivedAt:originalQuoteReceipts.get(id)}:s?.quote;
-  return s?{id,status:s.status,quote,receivedAt:publicReceipts.get(id)??null,...(originalVetoes.has(id)?{originalEvidenceVeto:true}:{})}: {id,status:'unavailable'};
+  return s?{id,status:s.status,quote,receivedAt:s.receivedAt??null,...(originalVetoes.has(id)?{originalEvidenceVeto:true}:{})}: {id,status:'unavailable'};
  });
  // Public-source work can span an exchange lunch or close boundary.
  // Do not contact a paid/quota-limited optional provider after the window ends.
@@ -253,12 +253,18 @@ async function checkMultiPublicPrices(config={}){
   return fuseMultiSourcePrices({code,now:publicFinishedAt,tradingDates,
    sources:[...sources,{id:'itick',status:'unconfigured'},...extraSources],
    priceToleranceBps,previousCloseToleranceBps,timeGapMs,maxAgeMs});
- // Official iTick is opt-in and needs an operator token, never embedded in code.
+ // B43: a credential is not trusted evidence of a zero-cost plan or allowance.
+ // Never forward it to an optional provider. Keep credential-free fixture/replay
+ // injection and the original public-source comparison available.
  let itick;
- try{itick=await fetchItick({code,token:itickToken,now:currentClock()});}
- catch{itick=null;}
- if(!itick||itick.id!=='itick'||!['fresh-unverified','dated-snapshot','unavailable','unconfigured'].includes(itick.status))
-  itick={id:'itick',status:'unavailable'};
+ if(typeof itickToken==='string'&&itickToken.trim()!=='')
+  itick={id:'itick',status:'cost-unverified',requestAttempted:false};
+ else {
+  try{itick=await fetchItick({code,now:currentClock()});}
+  catch{itick=null;}
+  if(!itick||itick.id!=='itick'||!['fresh-unverified','dated-snapshot','unavailable','unconfigured'].includes(itick.status))
+   itick={id:'itick',status:'unavailable'};
+ }
  return fuseMultiSourcePrices({code,now:currentClock(),tradingDates,sources:[...sources,itick,...extraSources],
   priceToleranceBps,previousCloseToleranceBps,timeGapMs,maxAgeMs});
 }

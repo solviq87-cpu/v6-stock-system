@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "scope": "PR837 real curl fixture drain evidence; full final CI remains separate",
+  "selfHashExcluded": true,
+  "entries": [
+    {
+      "path": "README.md",
+      "bytes": 3168,
+      "sha256": "50f764b0869e43cfd123244ef5b7f29fa27004a1657dc3ac8ce5ec5dba848080"
+    },
+    {
+      "path": "dependency-reuse.json",
+      "bytes": 671,
+      "sha256": "c5ea91965bd07f88bfd242afea49afb34b0d5df956875a119d1c3b02b869740d"
+    },
+    {
+      "path": "fixed-capacity-execution.json",
+      "bytes": 787,
+      "sha256": "ac881daf7b9756c03dc8f879003f7ca120ae7c5ef0eb2073dceb6704f51e8f2e"
+    },
+    {
+      "path": "fixed-capacity-locked-deps-execution.json",
+      "bytes": 785,
+      "sha256": "d6c3228734de87a659bc27f395b65f72212951cc02f85cc89880cb49cad7dd7a"
+    },
+    {
+      "path": "fixed-capacity-locked-deps.tap",
+      "bytes": 21012,
+      "sha256": "6d3ef192cf12c19924959fbd47462427e44f550e97e5a75c72e5f7446a499b93"
+    },
+    {
+      "path": "fixed-capacity.tap",
+      "bytes": 41039,
+      "sha256": "aa5c7c888e9d9da6ae75f8e7d01882b5113bf1787636e85f22914409011cdd22"
+    },
+    {
+      "path": "original-ci-failure-excerpt.txt",
+      "bytes": 1559,
+      "sha256": "4cf3f183fcb0e796757691cf77054c3e3b7db17c08d5301595c2cecc56ff00da"
+    },
+    {
+      "path": "original-publisher-execution.json",
+      "bytes": 298,
+      "sha256": "1b6700dc2eeb5ae13a9b9dc0aea5ce42f21280c67448780c3480c221e81b168c"
+    },
+    {
+      "path": "original-publisher.tap",
+      "bytes": 8186,
+      "sha256": "a0a2acede169179cdc398640c43e177c374fdfc12b514071f1494f5ceb1ee614"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 7334,
+      "sha256": "f795444e01af1ad8d29bcc9ea57a561302ea1da0e46b8acf60d1531f90f9a6cb"
+    },
+    {
+      "path": "reproduce-corked-drain-results.json",
+      "bytes": 1920,
+      "sha256": "bd7be83e1f38fa4e4ea74a7e97045d613869ebbc92c7418556d6c07bb2eb376c"
+    },
+    {
+      "path": "reproduce-corked-drain.js",
+      "bytes": 3294,
+      "sha256": "84b46fc38ea68acbbbf0879d14d8ee60ce2c8a77778b65ced734eb81a912e6ce"
+    },
+    {
+      "path": "reproduce-forwarder-results.json",
+      "bytes": 3415,
+      "sha256": "c672e4618d716a08038bb5e6cc2641ffa4b829ba5f1c8a652ef506f807c3ebce"
+    },
+    {
+      "path": "reproduce-forwarder.js",
+      "bytes": 3128,
+      "sha256": "9eeba152143213c85b60501a6ec65a0cb69bf0aacb73d423cca7a1e81ef46bac"
+    },
+    {
+      "path": "test-forwarder-drain.patch",
+      "bytes": 1542,
+      "sha256": "4afbf37d2528977ea5cc3a6475b64b8cd5dd649af95f291699ef8a426036fabd"
+    }
+  ]
+}

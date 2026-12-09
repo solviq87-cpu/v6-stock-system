@@ -58,3 +58,25 @@ export function workspaceSubLabel(rows,role,view,sub){
  const row=rows.find(item=>Array.isArray(item)&&item[1]===view&&item[2]===sub&&(!item[3]||item[3]===role));
  return typeof row?.[0]==='string'&&row[0].trim()?row[0]:null;
 }
+
+// Session-only, one-use navigation intent. It carries no quote, plan, account,
+// source credential, private archive payload or execution permission.
+export function researchNavigationIntent(target,input,{role,now=Date.now()}={}){
+ if(role!=='edit'||!['lab/records','assets/daily-review'].includes(target)||
+  typeof input?.code!=='string'||!/^\d{6}$/.test(input.code)||typeof input.day!=='string'||
+  !/^\d{4}-\d{2}-\d{2}$/.test(input.day)||!Number.isSafeInteger(now)||now<=0||now>=8e15)return null;
+ const start=Date.parse(input.day+'T00:00:00+08:00');
+ if(!Number.isFinite(start)||new Date(start+28800000).toISOString().slice(0,10)!==input.day||start>now)return null;
+ const cutoff=Math.min(now,start+86399999);
+ return Object.freeze({target,code:input.code,day:input.day,cutoff,role:'edit'});
+}
+export function createResearchNavigation(){
+ let pending=null;
+ return {prepare(target,input,options){pending=researchNavigationIntent(target,input,options);return pending;},
+  take(target,role){const value=pending;pending=null;return value?.target===target&&value.role===role?value:null;},
+  clear(){pending=null;}};
+}
+export function researchCutoffInput(intent){
+ const value=intent?.cutoff;
+ return Number.isSafeInteger(value)&&value>0&&value<8e15?new Date(value+28800000).toISOString().slice(0,23):'';
+}

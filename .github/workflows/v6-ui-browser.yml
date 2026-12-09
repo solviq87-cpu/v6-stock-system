@@ -27,7 +27,11 @@ jobs:
     # research36, then the final retained static interaction suite. No assertion
     # failed. Keep every command, viewport and per-interaction deadline; allow
     # a bounded 25-minute total budget for this complete serial acceptance job.
-    timeout-minutes: 25
+    # PR837 completed all 66 batches and the following suites near 25 minutes,
+    # but the job/report concluded cancelled. The cause is not explicit in logs.
+    # Retain every command/assertion/interaction deadline; allow report/upload
+    # and cache finalization within a bounded 35-minute total budget.
+    timeout-minutes: 35
     defaults:
       run:
         working-directory: V6_BO
@@ -60,6 +64,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/ci/runner.cjs reuse browser
+      - name: Install existing locked static build dependencies
+        if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'
+        working-directory: .
+        # verify-web runs in another job; the real single-file browser suite
+        # needs its own locked esbuild/fflate installation before building.
+        run: npm ci --prefix V6_WEB --ignore-scripts --no-audit --no-fund
       - name: Find pre-installed Chromium/Google Chrome
         if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'
         id: browser

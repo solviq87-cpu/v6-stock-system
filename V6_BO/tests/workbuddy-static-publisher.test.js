@@ -5,8 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
-const { createWorkBuddyStaticPublisher, TARGET } = require('../src/core/workbuddy-static-publisher');
-const { buildWorkBuddyStatic } = require('../scripts/build-workbuddy-static');
+const { createWorkBuddyStaticPublisher, TARGET, MAX_SNAPSHOT_BYTES } = require('../src/core/workbuddy-static-publisher');
+const { buildWorkBuddyStatic, MAX_BYTES, MAX_RESPONSE_BYTES } = require('../scripts/build-workbuddy-static');
 const SHA = 'a'.repeat(40), NEXT = 'b'.repeat(40), FOREIGN = 'c'.repeat(40);
 const hash = html => crypto.createHash('sha256').update(html).digest('hex');
 const LEGACY = '<!doctype html><html><head><title>Legacy</title></head><body><script>const SHARE="OLD_PRIVATE_ACCESS_VALUE";</script>Legacy</body></html>';
@@ -54,6 +54,16 @@ test('inspect and health prove exact marked SHA/root; snapshot excludes private 
   assert.equal((await f.provider.health(actual)).healthy, true);
   const snapshot = await f.provider.snapshot();
   assert.equal(snapshot.artifactHash, hash(f.get().html)); assert.equal(Object.hasOwn(snapshot, 'html'), false);
+  assert.equal(f.posts(), 0);
+});
+test('JSON transport and decoded HTML enforce independent finite budgets', async t => {
+  const f = setup(t);
+  f.set({ html: '<!doctype html>' + 'x'.repeat(MAX_BYTES) });
+  await assert.rejects(f.provider.snapshot(), /invalid-site/);
+  const provider = createWorkBuddyStaticPublisher(f.config, {
+    requestJson: async () => ({ statusCode: 200, raw: Buffer.alloc(MAX_RESPONSE_BYTES + 1, 0x20) })
+  });
+  await assert.rejects(provider.snapshot(), /request-failed/);
   assert.equal(f.posts(), 0);
 });
 test('apply snapshots encrypted prior HTML, verifies published root and returns evidence receipt', async t => {
@@ -231,6 +241,13 @@ test('wrong decryption credential and missing snapshots block rollback', async t
   await assert.rejects(f.provider.rollback(f.rollbackArgs), /snapshot-not-found/);
   assert.equal(f.posts(), 1);
 });
+test('oversized encrypted snapshot is rejected before reading or publishing it', async t => {
+  const f = setup(t); await f.provider.apply(f.args);
+  const file = path.join(f.stateDir, 'snapshots', `${f.artifacts[SHA].artifactHash}.json`);
+  fs.truncateSync(file, MAX_SNAPSHOT_BYTES + 1);
+  await assert.rejects(f.create().rollback(f.rollbackArgs), /invalid-snapshot/);
+  assert.equal(f.posts(), 1);
+});
 test('foreign target changes block both apply and rollback', async t => {
   const f = setup(t); f.set({ html: f.artifacts[FOREIGN].html });
   await assert.rejects(f.provider.apply(f.args), /target-changed/);
@@ -329,7 +346,7 @@ process.stdin.on('data', d=>input+=d);process.stdin.on('end',()=>{
   if(JSON.stringify(args)!=='["--disable","--config","-"]')process.exit(2);
   const line=input.split('\\n').find(l=>l.startsWith('url = '));const url=new URL(JSON.parse(line.slice(6)));
   if(url.origin!==${JSON.stringify(TARGET)}||url.searchParams.get('sharecode')!==${JSON.stringify(PRIVATE)})process.exit(3);
-  if(!input.includes('max-filesize = 2097152')||input.includes('location'))process.exit(4);
+  if(!input.includes('max-filesize = ${MAX_RESPONSE_BYTES}')||input.includes('location'))process.exit(4);
   fs.writeFileSync(${JSON.stringify(output)},JSON.stringify({args,receivedSecretViaStdin:true}));
   process.stdout.write('{"redirect":"https://other.example"}\\nV6_HTTP_STATUS:302');
 });`;
@@ -342,19 +359,53 @@ process.stdin.on('data', d=>input+=d);process.stdin.on('end',()=>{
   assert.deepEqual(report.args, ['--disable', '--config', '-']); assert.equal(report.receivedSecretViaStdin, true);
   assert.equal(JSON.stringify(report).includes(PRIVATE), false);
 });
-test('real curl preserves exact Unicode HTML through a receiver that decodes split UTF-8 chunks incorrectly', { timeout: 10000 }, async t => {
+test('an early HTTP 200 cannot hide an incomplete publication input pipe', async t => {
+  const f = setup(t), sourceFile = path.join(f.dir, 'large-input.html');
+  fs.writeFileSync(sourceFile, '<!doctype html><html><head><title>Large</title></head><body>' + 'x'.repeat(2 * 1024 * 1024) + '</body></html>');
+  f.artifacts[NEXT] = buildWorkBuddyStatic({ sourceFile, sha: NEXT });
+  const oldFile = path.join(f.dir, 'old.html'), nextFile = path.join(f.dir, 'next.html'), written = path.join(f.dir, 'post-started');
+  fs.writeFileSync(oldFile, f.artifacts[SHA].html); fs.writeFileSync(nextFile, f.artifacts[NEXT].html);
+  const bin = path.join(f.dir, 'early-success-curl'); fs.mkdirSync(bin);
+  fs.writeFileSync(path.join(bin, 'curl'), `#!/usr/bin/env node
+const fs=require('node:fs');let input='',handled=false;
+const send=raw=>process.stdout.end(raw+'\\nV6_HTTP_STATUS:200');
+process.stdin.on('data',chunk=>{
+ input+=chunk;
+ if(!handled&&input.includes('request = "POST"')&&input.includes('data-binary = "@-"\\n')){
+  handled=true;fs.writeFileSync(${JSON.stringify(written)},'candidate');process.stdin.destroy();send('{"ok":true}');
+ }
+});
+process.stdin.on('end',()=>{
+ if(handled)return;
+ const line=input.split('\\n').find(s=>s.startsWith('url = '));const url=new URL(JSON.parse(line.slice(6)));
+ const html=fs.readFileSync(fs.existsSync(${JSON.stringify(written)})?${JSON.stringify(nextFile)}:${JSON.stringify(oldFile)},'utf8');
+ if(url.pathname==='/api/site')send(JSON.stringify({ok:true,published:true,site:{html,title:'V6',author:'test',at:1}}));
+ else if(url.pathname==='/api/health')send('{"ok":true,"published":true}');else send(html);
+});`, { mode: 0o700 });
+  const originalPath = process.env.PATH; process.env.PATH = `${bin}${path.delimiter}${originalPath}`;
+  t.after(() => { process.env.PATH = originalPath; });
+  const provider = createWorkBuddyStaticPublisher(f.config);
+  await assert.rejects(provider.apply(f.actionArgs(f.artifacts[NEXT], f.artifacts[SHA])), /request-failed/);
+  assert.equal(fs.readFileSync(written, 'utf8'), 'candidate');
+  assert.equal(fs.existsSync(path.join(f.stateDir, 'snapshots', `${f.artifacts[NEXT].artifactHash}.json`)), false);
+});
+test('real curl publishes and rolls back over 2 MiB HTML with expanded JSON and split UTF-8 decoding', { timeout: 30000 }, async t => {
   const http = require('node:http'); const { spawn } = require('node:child_process');
   const f = setup(t); const sourceFile = path.join(f.dir, 'unicode.html');
   fs.writeFileSync(sourceFile, '<!doctype html><html><head><title>天枢智策</title></head><body>' +
-    '低波稳健 中文 😀 𠮷 \\n \\u4e2d "quoted" <p>换行\n制表\t</p>'.repeat(900) + '</body></html>');
+    '低波稳健 中文 😀 𠮷 \\n \\u4e2d "quoted" <p>换行\n制表\t</p>'.repeat(900) + '\u0001'.repeat(2 * 1024 * 1024) + '</body></html>');
   for (const sha of [SHA, NEXT]) f.artifacts[sha] = buildWorkBuddyStatic({ sourceFile, sha });
+  assert.ok(Buffer.byteLength(f.artifacts[SHA].html) > 2 * 1024 * 1024);
+  assert.ok(Buffer.byteLength(JSON.stringify({ html: f.artifacts[SHA].html })) > MAX_BYTES, 'JSON escapes exceed the HTML budget');
   let actual = { html: f.artifacts[SHA].html, title: '天枢智策', author: '测试', at: 1 };
   const receivedAscii = [];
   const server = http.createServer((req, res) => {
     let text = '', ascii = true;
     req.on('data', chunk => {
       // Deliberately reproduce the host bug at every byte boundary, independent of TCP packet sizes.
-      for (let i = 0; i < chunk.length; i++) { ascii = ascii && chunk[i] < 128; text += chunk.subarray(i, i + 1).toString('utf8'); }
+      const chunkAscii = chunk.every(byte => byte < 128); ascii = ascii && chunkAscii;
+      if (chunkAscii) text += chunk.toString('utf8');
+      else for (let i = 0; i < chunk.length; i++) text += chunk.subarray(i, i + 1).toString('utf8');
     });
     req.on('end', () => {
       res.setHeader('Content-Type', 'application/json');
@@ -380,9 +431,10 @@ test('real curl preserves exact Unicode HTML through a receiver that decodes spl
     child.on('close', code => code === 0 ? resolve() : reject(Error('local curl failed'))); child.stdin.end(options.join('\n') + '\n');
   });
   // Control uses the original serializer and must demonstrate corruption at the real HTTP receiver.
+  const controlHtml = '<!doctype html><html><body>中文 😀 𠮷</body></html>';
   await send([`url = ${JSON.stringify(`${localOrigin}/api/publish`)}`, 'request = "POST"', 'silent', 'proto = "=http"', 'max-time = 2',
-    'header = "Content-Type: application/json"', `data-binary = ${JSON.stringify(JSON.stringify({ html: f.artifacts[NEXT].html }))}`]);
-  assert.equal(receivedAscii[0], false); assert.notEqual(actual.html, f.artifacts[NEXT].html); assert.ok(actual.html.includes('\ufffd'));
+    'header = "Content-Type: application/json"', `data-binary = ${JSON.stringify(JSON.stringify({ html: controlHtml }))}`]);
+  assert.equal(receivedAscii[0], false); assert.notEqual(actual.html, controlHtml); assert.ok(actual.html.includes('\ufffd'));
   actual = { ...actual, html: f.artifacts[SHA].html };
   // Forward the production transport's exact stdin configuration to a loopback-only real curl.
   const bin = path.join(f.dir, 'curl-forwarder'); fs.mkdirSync(bin);
@@ -391,11 +443,22 @@ const {spawn}=require('node:child_process');let input='';process.stdin.on('data'
 const line=input.split('\\n').find(s=>s.startsWith('url = '));const url=new URL(JSON.parse(line.slice(6)));
 if(url.origin!==${JSON.stringify(TARGET)})process.exit(3);
 input=input.replace(/^url = .+$/m,'url = '+JSON.stringify(${JSON.stringify(localOrigin)}+url.pathname+url.search)).replace('proto = "=https"','proto = "=http"');
-const p=spawn(${JSON.stringify(curl)},['--disable','--config','-'],{stdio:['pipe','pipe','pipe']});p.stdout.pipe(process.stdout);p.stderr.resume();p.on('error',()=>process.exit(4));p.on('close',code=>process.exit(code??5));p.stdin.end(input);
+const p=spawn(${JSON.stringify(curl)},['--disable','--config','-'],{stdio:['pipe','pipe','pipe']});p.stdout.pipe(process.stdout);p.stderr.resume();p.on('error',()=>process.exit(4));
+// Inner curl close does not flush this forwarder's stdout. Let pending large
+// JSON bytes and the final HTTP status marker drain before the wrapper exits.
+p.on('close',code=>{process.exitCode=code??5;});p.stdin.end(input);
 });`, { mode: 0o700 });
   process.env.PATH = `${bin}${path.delimiter}${originalPath}`; t.after(() => { process.env.PATH = originalPath; });
   const provider = createWorkBuddyStaticPublisher(f.config);
   const receipt = await provider.apply(f.actionArgs(f.artifacts[NEXT], f.artifacts[SHA]));
   assert.equal(receivedAscii[1], true); assert.equal(actual.html, f.artifacts[NEXT].html);
   assert.equal(receipt.artifactHash, f.artifacts[NEXT].artifactHash); assert.equal(receipt.releaseId, f.artifacts[NEXT].releaseId);
+  const snapshot = path.join(f.stateDir, 'snapshots', `${f.artifacts[SHA].artifactHash}.json`);
+  assert.ok(fs.statSync(snapshot).size > 3 * 2 * 1024 * 1024, 'encrypted JSON exceeds the former snapshot budget');
+  assert.ok(fs.statSync(snapshot).size <= MAX_SNAPSHOT_BYTES);
+  const restarted = createWorkBuddyStaticPublisher(f.config);
+  const restored = await restarted.rollback(f.actionArgs(f.artifacts[SHA], f.artifacts[NEXT]));
+  assert.equal(restored.artifactHash, f.artifacts[SHA].artifactHash);
+  assert.equal(actual.html, f.artifacts[SHA].html);
+  assert.deepEqual(receivedAscii, [false, true, true]);
 });

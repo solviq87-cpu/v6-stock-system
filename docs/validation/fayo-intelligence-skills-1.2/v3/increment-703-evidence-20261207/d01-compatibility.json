@@ -1,0 +1,37 @@
+{
+  "normalOutputComparisons": [
+    {
+      "bars": 3,
+      "identical": true,
+      "sha256": "e9bcc59ca0f63b10d94f81e64c831f7304d0363b856c7ce01d92abed0736248e"
+    },
+    {
+      "bars": 30,
+      "identical": true,
+      "sha256": "1658a90181f88a099c7e48679d95e547213d5d9158ccc3e0ee84eee946bdd519"
+    },
+    {
+      "bars": 360,
+      "identical": true,
+      "sha256": "f7654ffc747d59acd2d4c6bc3eaf678c8d7e7b8272027232e74bad78d996fce0"
+    }
+  ],
+  "comparisonMethod": "original fixed Git blob evaluated with the unchanged native dependencies; actual journal consumer separately tested",
+  "diagnosticImplementationFingerprint": "9c85edc92ca59ec0c2dea42be29c6ac76980402591c52a691646a7c63c63a4ed",
+  "wrapper": {
+    "path": "src/core/research-stage4-indicator-evidence.js",
+    "bytes": 8086,
+    "sha256": "f3f5ea9c0c207b733b17f9fc4d08bb4b64651c9f89e9b1137cbe3b1619dcce38",
+    "dependencies": [
+      "src/core/research-causal-cycle.js",
+      "src/core/research-fip.js",
+      "src/core/research-fracdiff.js",
+      "src/core/research-kalman-trend.js",
+      "src/core/research-momentum-split.js",
+      "src/core/research-risk-adjusted-strength.js",
+      "src/core/research-rsrs.js",
+      "src/core/research-theil-sen.js",
+      "src/core/research-trend-scan-labels.js"
+    ]
+  }
+}

@@ -22,6 +22,25 @@ const colors={stock:'#ff78ae',sector:'#b59aff',index:'#68d4df'};
 const safe=(v)=>{try{const u=new URL(v);return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:null;}catch{return null;}};
 function facts(items){return h('dl',{class:'fy-facts'},items.map(([k,v])=>h('div',{},h('dt',{},k),h('dd',{},text(v)))));}
 function details(label,...children){return h('details',{class:'fy-details'},h('summary',{},label),children);}
+function localNewsRules(attention,symbol,asOf){
+ const r=attention?.ruleSentiment,count=r?.counts,integer=n=>Number.isSafeInteger(n)&&n>=0;
+ const valid=attention?.symbol===symbol&&attention.asOf===asOf&&attention.researchOnly===true&&attention.canTrade===false&&
+  attention.canTrain===false&&attention.canNotify===false&&r?.scope==='unique-local-exact-body-groups'&&
+  r.sourceWindow==='three-china-calendar-days'&&r.marketSentiment===null&&r.sourceAuthenticityCertified===false&&r.predictiveValueCertified===false&&
+  ['good','bad','neutral','unknown'].every(k=>integer(count?.[k]))&&integer(attention.exactTextGroups)&&integer(attention.ungroupedRecords)&&
+  Object.values(count).length===4&&count.good+count.bad+count.neutral+count.unknown===attention.exactTextGroups&&
+  r.totalClassifications===attention.exactTextGroups+attention.ungroupedRecords&&
+  integer(r.retractedEvents)&&integer(r.ambiguousChains)&&typeof r.version==='string'&&r.version.length<=100;
+ if(!valid)return h('article',{class:'fy-item'},h('h3',{},'本地新闻规则判断'),note('原新闻档案或同一证券、截点的回执未齐，情绪证据未知。'));
+ const labels={good:'规则利好',bad:'规则利空',neutral:'规则中性'},reasons={WITHDRAWAL_CONFLICT:'存在撤稿副本',REVISION_CONFLICT:'正文或证券关联已修订',CONFLICTING_TEXT_CLASSIFICATIONS:'同文标题判断冲突',UNKNOWN_OR_EXPIRED_SOURCE_TIME:'原发布时间缺失或已过三日窗口',UNKNOWN_OR_CONFLICTING_EDITION_TIME:'版本时点缺失或矛盾',MISSING_NEWS_TEXT:'原文缺失',UNKNOWN_RULE_ASSESSMENT:'规则不能判断'};
+ return h('article',{class:'fy-item'},h('h3',{},'本地新闻规则判断'),
+  facts([['规则利好',count.good],['规则利空',count.bad],['规则中性',count.neutral],['未知文本组',count.unknown],['无法分组记录',attention.ungroupedRecords],['已撤稿事件',r.retractedEvents],['冲突链路',r.ambiguousChains]]),
+  note('仅按所选截点已入档文本判断，利好、利空和中性要求原发布时间在当日及前两日内。同范围、同正文只计一组，无法分组记录单列。缺失、冲突和过期保持未知；不代表真实市场情绪或收益预测。'),
+  details('原文本组、判断与引用',facts([['规则版本',r.version],['核对截点',dateTime(asOf)],['已分组文本',attention.exactTextGroups],['分类项合计（文本组＋未分组记录）',r.totalClassifications],['未展开组数',attention.omittedGroups]]),
+   ...arr(attention.rows).slice(0,20).map(g=>facts([['文本判断',g.ruleSentiment?.status==='heuristic'?labels[g.ruleSentiment.type]||'证据未知':'证据未知'],
+    ['判断依据',g.ruleSentiment?.status==='heuristic'?g.ruleSentiment.why:reasons[g.ruleSentiment?.reason]||'证据不足'],
+    ['原始引用',refs(g.refs)],['同文记录',g.activeRecords]]))));
+}
 function select(options,selected,aria){
  const node=h('select',{'aria-label':aria},options.map(([v,l])=>h('option',{value:String(v)},l)));
  node.value=String(selected??options[0]?.[0]??'');return node;
@@ -151,6 +170,7 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
   display.replaceChildren(plotReplay(visible,data.markers,enabled,paintEvents,display.clientWidth||720),
    h('p',{class:'fy-muted'},'粉色：个股 · 紫色：板块 · 青色：指数 · 黄色：事件。证券、分类或计算口径变化处断开；各自来源的涨幅不自动等于超额收益。'),
    ...arr(data.missing).map(s=>h('small',{class:'fy-muted'},s)),
+   ...(data.newsAttention?[localNewsRules(data.newsAttention,data.symbol,data.asOf)]:[]),
    ...(data.attentionPair?[details('本地新闻与同期成交额配对',facts([['状态',data.attentionPair.status],['完整本地股票池',data.attentionPair.expectedSecurities],['有效证券',data.attentionPair.validSecurities],['配对证券',data.attentionPair.pairedSecurities],['成交额集中度',data.attentionPair.turnoverHHI],['新闻组集中度',data.attentionPair.attentionHHI],['高关注低成交反例',arr(data.attentionPair.counterexamples).join('、')||'无已核对结果']]),note('仅本地封存样本，不代表全市场热度或资金流。舆情聚合许可、样本偏差和机器人处理证据未齐，暂停采集。'))]:[]),
    h('div',{class:'fy-inline'},days.map(r=>button(r.date+' 证据',()=>paintEvents(r.date),'quiet'))),
    professionalDetails('逐日数值、数据源与原始时点',...visible.map(r=>details(r.date+' · '+(r.comparison==='same-window'?'同窗口':'非完整同口径'),

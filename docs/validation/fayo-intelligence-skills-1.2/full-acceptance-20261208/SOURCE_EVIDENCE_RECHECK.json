@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "scope": "existing-exact-source-full-engineering-evidence-revalidation",
+  "sourceHead": "826e3aaf58915040982df5762f65d0d2b45b61f1",
+  "sourceTree": "8d9e136f6344e6e151bc63d21de60033f20bc546",
+  "testedMerge": "dae4a115ae970cb0baa473309d4e1a03bad01a0b",
+  "sameCompleteTree": true,
+  "native": {
+    "run": 47857730071,
+    "job": 146763868480,
+    "counts": {
+      "tests": 14864,
+      "suites": 0,
+      "pass": 14864,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "jobsSuccessful": 12,
+    "checksSuccessful": 17,
+    "tap": {
+      "file": "linkage-final-ci.tap",
+      "bytes": 3600255,
+      "sha256": "f0008439715cc586e5d5fbbf2b5f31d077ad0f4c6f975c89d1c457ab8a4b02e3",
+      "derivation": "Exact largest native TAP block from saved decoded job log, removing only per-line GitHub timestamps and optional line-leading BOM transport markers."
+    },
+    "log": {
+      "file": "linkage-final-ci.log",
+      "bytes": 6349440,
+      "sha256": "eb7fe0102433c34845b55ffbdeb3cd38a8d015437d38be4390942eaa6f8c9385"
+    }
+  },
+  "browser": {
+    "run": 47857730090,
+    "job": 146763166837,
+    "registeredSuites": 69,
+    "executedUniqueSuites": 69,
+    "allExitZero": true,
+    "validationPhase": "acceptance",
+    "level": "L4",
+    "originalRunReused": false,
+    "excluded": [],
+    "artifact": {
+      "id": 16076934857,
+      "digest": "sha256:e4e34e32d71ab7393e23a3b5187e435d114180a1852fa2c07c33e355f0203c70",
+      "bytes": 62943
+    }
+  },
+  "currentReview": {
+    "reusesCompletedEvidence": true,
+    "reranUnchangedFullSuites": false,
+    "productCodeChanged": false,
+    "productionDeploymentVerified": false,
+    "realDeviceVerified": false
+  },
+  "preservedEvidence": [
+    {
+      "file": "NATIVE_FULL.tap.gz",
+      "bytes": 699336,
+      "sha256": "400bf49e92da7793e230352ba5b2281d9ad67b77b9b1febd121966abd1e61c13"
+    },
+    {
+      "file": "NATIVE_JOB.log.gz",
+      "bytes": 1202050,
+      "sha256": "fbcdb4207a2329ffd35a6529f5be17891b0877223b89f5760f4a04dd98e89de8"
+    },
+    {
+      "file": "BROWSER_FULL.zip",
+      "bytes": 62943,
+      "sha256": "e4e34e32d71ab7393e23a3b5187e435d114180a1852fa2c07c33e355f0203c70"
+    },
+    {
+      "file": "NATIVE_SUMMARY.json",
+      "bytes": 3185,
+      "sha256": "f509211c03f2067bdf26d8ddb89a7e1db756fb6e3f334fbd5d789e308aa5cade"
+    },
+    {
+      "file": "BROWSER_SUMMARY.json",
+      "bytes": 23051,
+      "sha256": "789c16340c8a2eb47776d7593b78a76aca201cecf2e0bdfff683d81fe11f23de"
+    },
+    {
+      "file": "BASELINE_MERGE_RECEIPT.json",
+      "bytes": 1409,
+      "sha256": "79e1b33877d203164d60c50a27fc1a64053edfbb6d1ecb6925a14279617dc329"
+    },
+    {
+      "file": "SKILLS_VERIFY.json.gz",
+      "bytes": 48028,
+      "sha256": "ed00d67ecf6cb37ce073e22d2010f26499d55493391d8b896936fd0b1610a240",
+      "uncompressedSha256": "7d32e490379fad11d312a448c37f32255340f530f11205bc05261e56a325b1db",
+      "uncompressedBytes": 255126
+    },
+    {
+      "file": "GOVERNANCE_STATUS.json.gz",
+      "bytes": 63395,
+      "sha256": "0983e24c9ae8e9e76ad08730946956dfd684bd4d61582b9a0b07364b7bc1aa7b",
+      "uncompressedSha256": "5e1dcb0cb0340ffa6f620113cd22b0141cf80b9465e81a2a353362c4f114662d",
+      "uncompressedBytes": 390106
+    }
+  ]
+}

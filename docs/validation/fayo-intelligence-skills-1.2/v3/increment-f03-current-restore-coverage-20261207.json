@@ -1,0 +1,1957 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original41 F03/E05 source-only actual restore-coverage inventory; no new restoration and no additional acceptance denominator.",
+  "reviewer": "repo_status independent read-only review",
+  "reviewedAt": "2026-12-07T15:34:43.251102+00:00",
+  "sourceIdentity": {
+    "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+    "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "actualMergedCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "actualTestedMerge": "f24d830575c592faaf23faa94b8fbde0338c35ef",
+    "newSummaryWorktreeNotEdited": true
+  },
+  "originalClauses": [
+    {
+      "id": "E05",
+      "line": 171,
+      "text": "E05 公共与私密通知分离、真实送达与连续性。对原已有配置/通道复用；检查新增信号简报及实际独有缺口的收件范围、脱敏、去重、版本、失败及未知、网关受理与手机送达/已读区分。保留现有用户设置及两路，不添加企业微信。退出：隔离测试、设置读回与原安全回归；真实发送与真机仅在原授权下验收，未授权保持待验，不重复发测试消息。"
+    },
+    {
+      "id": "F03",
+      "line": 178,
+      "text": "F03 私有数据连续性与完整恢复演练。继承原网关、备份/恢复安全目录、既有账户/设置/研究日志与投递归档。只补独立恢复入口、完整候选备份、隔离恢复和回滚的缺口；校验账户、权限、自选、历史、模型、原选股冻结、复盘及两路飞书设置。退出：恢复实际完整性、恢复时间、原最新合法数据不丢、回滚验证；禁止用旧数据覆盖新数据。"
+    }
+  ],
+  "status": {
+    "F03": "pending",
+    "E05": "pending",
+    "formalCountChanged": false,
+    "original141": "B33/B49 and A41/B30/L37 references only; no execution or recount"
+  },
+  "operations": {
+    "privateFilesRead": 0,
+    "credentialsRead": 0,
+    "productionRequests": 0,
+    "backupCommands": 0,
+    "restoreCommands": 0,
+    "restarts": 0,
+    "notifications": 0,
+    "newTests": 0,
+    "runtimeEdits": 0,
+    "repositoryEdits": 0
+  },
+  "scopeBoundary": "Symbolic code-defined paths only. Optional unused domains may be marked not-configured with evidence. Do not impose every optional store as a new mandatory F03 feature. Current production has not been identified with this candidate Git tree.",
+  "existingTools": [
+    {
+      "id": "complete-source",
+      "source": "V6_BO/scripts/build-complete-engineering-bundle.py",
+      "covers": "Exact Git-tracked full source tree; runtime profile uses the original host selector and preserves an exclusion/restore index.",
+      "doesNotCover": [
+        "Untracked/live private volumes, data/, durable/, access/holdings/paper/pushlog files, credentials and node_modules are excluded/rejected.",
+        "A verified source ZIP is not a deployed runtime or a private-state backup."
+      ],
+      "currentEvidence": "#836 actual full ZIP built and verified: 8507 files, 117022752 ZIP bytes, SHA256 6f47f906fd25fbc45799bd8d110dca3dcf9e4df30f3b468f49ab25a53d0a515e; its temporary CI ZIP was then deleted."
+    },
+    {
+      "id": "plain-explicit-files",
+      "source": "V6_BO/scripts/disaster-recovery.js",
+      "covers": "Caller-supplied ordinary files, exact bytes/size/SHA, private publication, manifest verification and new/empty-directory explicit apply.",
+      "doesNotCover": [
+        "No recursive directory discovery, no whole-site path map, no original-consumer validation by itself.",
+        "Flat basenames must be unique and begin with an alphanumeric character: dot-prefixed holdings files and directories cannot be passed as-is.",
+        "Single file limit is 64 MiB; separate parent directories must remain separate packages. Multiple same-named dated journal files cannot be flattened together.",
+        "No site-wide atomic snapshot is claimed; callers must arrange the existing stopped-writer/consistent capture window."
+      ]
+    },
+    {
+      "id": "encrypted-wrapper",
+      "source": "V6_BO/scripts/secure-backup.js",
+      "covers": "AES-256-GCM authenticated wrapper around the existing plain manifest package, exact byte readback and private exclusive output.",
+      "doesNotCover": [
+        "Does not discover or add omitted files; inherits the flat-file input contract.",
+        "64 MiB plaintext JSON budget includes inner Base64 and metadata; 100 MiB envelope read limit is not 100 MiB of original files.",
+        "No production secret or backup password was read by this inventory."
+      ]
+    },
+    {
+      "id": "account-and-audit",
+      "source": "V6_BO/src/core/authority-audit-backup.js",
+      "covers": "Original account snapshot plus current rejection audit and every referenced audit segment under the original writer locks; restored account reader and chain head are validated.",
+      "doesNotCover": [
+        "Not whole-site DR. Only account/audit members named by this special manifest are covered.",
+        "Do not infer inclusion of account .guard, compatible paper.json, settings, unrelated accounts or notification history; the complete inventory must list auxiliary state separately."
+      ]
+    },
+    {
+      "id": "existing-isolated-drill",
+      "source": "V6_BO/scripts/advanced-safety-operations.js",
+      "covers": "Explicit accounts and extra files, original encrypted tools, original account/audit consumers, measured monotonic local backup/RPO/RTO and post-drill source equality.",
+      "doesNotCover": [
+        "No live cutover, cross-host service recovery, production RPO/RTO or full-site claim.",
+        "The manifest must supply each category; model-artifact/not-supplied is not silently complete.",
+        "Original limits: 1–20 accounts, at most64 explicit extra files, 32MiB per source/account bundle, 128MiB total. It is not an automatic recursive site backup."
+      ]
+    },
+    {
+      "id": "host-tree-update",
+      "source": "V6_BO/deploy/windows-host/safe-updater.js",
+      "covers": "For the original Linux/WSL host installation only: stop the owned writer, copy/verify the installation tree, restore rehearsal, preserve every app file not in the source manifest plus mutable seeds, and refuse destructive rollback after new private transactions.",
+      "doesNotCover": [
+        "Does not automatically traverse V6_* external storage mounts or external model services.",
+        "This implementation and its successful isolated CI are not evidence that the current WorkBuddy production uses this host controller.",
+        "Do not invoke it to replace the missing production out-of-band recovery control."
+      ]
+    },
+    {
+      "id": "settings-baseline",
+      "source": "V6_BO/scripts/fayo-private-deploy-preflight.js",
+      "covers": "Original config.json/access.json and their guards are bound to a trusted stopped-writer byte baseline before candidate deployment.",
+      "doesNotCover": [
+        "A four-file digest baseline is not a backup.",
+        "It does not cover holdings, ledgers, research, models, original freezes, review or all notification histories; external storage and baseline trust remain operator obligations."
+      ]
+    },
+    {
+      "id": "settings-readonly-inventory",
+      "source": "V6_BO/scripts/settings-continuity-audit.js",
+      "covers": "Existing original paths, file/directory presence/mode, config revision, device count, independent public/private route diagnostic enums.",
+      "doesNotCover": [
+        "Presence alone is not a recovery, completeness, durable mount, connection or receiver receipt.",
+        "This source inventory did not execute the audit or read its private inputs."
+      ]
+    },
+    {
+      "id": "settings-cross-version",
+      "source": "V6_BO/scripts/fayo-settings-rollback-rehearsal.js",
+      "covers": "Synthetic old/new config store migration and rollback, both channel fields, new settings revision, revoked access bytes, guards, permission checks and empty-volume rejection.",
+      "doesNotCover": [
+        "Unrelated account/watch/history/learning fixtures are preserved as bytes, not reopened as complete business schemas.",
+        "No real current configuration, phone authorization, container lifecycle or actual sending is certified."
+      ]
+    },
+    {
+      "id": "adaptive-history-archive",
+      "source": "V6_BO/src/core/adaptive-monitor-archive.js",
+      "covers": "Existing adaptive manifest and every referenced report, optional matching latest input, expected revision/fingerprint, atomic new-directory publication and complete history restore.",
+      "doesNotCover": [
+        "Not other research/workspace/notification/private volumes.",
+        "Original current CI verifies1000 entries and exact128MiB history without using the generic64MiB single-file package as a false replacement."
+      ]
+    },
+    {
+      "id": "shortline-byte-archive",
+      "source": "V6_BO/src/research/shortline-archive-byte-pack.js",
+      "covers": "Original research.json byte transport at the original writer ceiling, bounded parts, source/part/whole hashes and a new isolated restored file.",
+      "doesNotCover": [
+        "No production path discovery or overwrite.",
+        "Exact byte transport of research.json alone does not include the separate minute-generations, execution reports or other child archives, nor certify every consumer semantically."
+      ]
+    },
+    {
+      "id": "cloud-records-preview",
+      "source": "V6_BO/scripts/cloud-records-backup-preflight.js",
+      "covers": "Read-only structural preview of an independently obtained private WorkBuddy records export, optionally matching its expected file hash.",
+      "doesNotCover": [
+        "It performs no restore, initialization, remote write or account history reconciliation; backup authority remains unverified.",
+        "It is not a Node program/private-volume recovery tool."
+      ]
+    },
+    {
+      "id": "existing-production-gateway",
+      "sourceEvidence": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+      "covers": "The already saved read-only gateway observation distinguishes tar two-program-file restore/drill from the separate directory-backup traversal.",
+      "doesNotCover": [
+        "The three old tar archives passed structural integrity; the actual retained extraction covers only server.js and package.json.",
+        "No current complete program/private recovery or independent restart is proven.",
+        "The gateway is not tracked in this repository. Do not generalize the two-file tar branch to all directory formats."
+      ]
+    }
+  ],
+  "coverage": [
+    {
+      "id": "program",
+      "originalScope": "完整候选程序与启动入口",
+      "symbolicOriginalPaths": [
+        "Exact approved Git source SHA/tree → original full/runtime bundle; server.js, src/, public/, original helper modules, package/lock and original launch metadata"
+      ],
+      "pathSemantics": "APP_DIR and environment variable names are source-defined symbolic locations. No actual private values or contents were read.",
+      "configuredPresenceObservedByThisAgent": false,
+      "optionalIfUnused": false,
+      "originalConsumers": [
+        "Original Node server and original runtime launcher; source-manifest/installation metadata"
+      ],
+      "sourceRefs": [
+        "V6_BO/scripts/build-windows-host-bundle.py",
+        "V6_BO/scripts/build-complete-engineering-bundle.py",
+        "V6_BO/deploy/windows-host/safe-updater.js"
+      ],
+      "existingToolCoverage": [
+        "complete-source",
+        "host-tree-update"
+      ],
+      "specificUnverifiedBoundary": [
+        "#836 full source ZIP is genuine but not the current production loaded tree. Existing production tar extraction validates only server.js/package.json.",
+        "Dependencies and platform env/start command are not a source ZIP private-state backup."
+      ],
+      "minimumNextStep": "Bind the final exact program manifest and original entry/start configuration to the existing platform target. Keep the former executable separately; original owner must demonstrate a complete program restore, not the two-file extraction alone.",
+      "actualCurrentProductionRestoreProven": false
+    },
+    {
+      "id": "settings",
+      "originalScope": "用户设置及权限连续性",
+      "symbolicOriginalPaths": [
+        "${V6_USER_SETTINGS_DIR}/config.json",
+        "${V6_USER_SETTINGS_DIR}/config.json.guard",
+        "${V6_USER_SETTINGS_DIR}/access.json",
+        "${V6_USER_SETTINGS_DIR}/access.json.guard",
+        "Fallback when original explicit mount is not configured: APP_DIR same filenames"
+      ],
+      "pathSemantics": "APP_DIR and environment variable names are source-defined symbolic locations. No actual private values or contents were read.",
+      "configuredPresenceObservedByThisAgent": false,
+      "optionalIfUnused": false,
+      "originalConsumers": [
+        "openUserConfigStore",
+        "loadAccessSettings",
+        "strict existing-settings startup gate",
+        "original account/principal/device revocation readers"
+      ],
+      "sourceRefs": [
+        "V6_BO/src/server/settings-paths.js",
+        "V6_BO/src/server/user-config-store.js",
+        "V6_BO/src/server/access-settings.js"
+      ],
+      "existingToolCoverage": [
+        "plain-explicit-files",
+        "encrypted-wrapper",
+        "settings-baseline",
+        "settings-cross-version",
+        "settings-readonly-inventory"
+      ],
+      "specificUnverifiedBoundary": [
+        "The15-file rehearsal reopens synthetic configuration/access/guard data. A four-file baseline alone stores no recoverable payload.",
+        "No actual latest production volume bytes or post-restore device/principal state was inspected."
+      ],
+      "minimumNextStep": "Use the existing redacted revision/device/guard metadata to identify the current authority. In the authorized stopped-writer recovery exercise retain all four members and reopen original readers; never initialize a new empty authority or restore old credentials over newer changes.",
+      "actualCurrentProductionRestoreProven": false
+    },
+    {
+      "id": "two-notification-settings",
+      "originalScope": "两路飞书设置及身份绑定",
+      "symbolicOriginalPaths": [
+        "Same authoritative config.json: feishuWebhook/feishuSecret/feishuPublicOverride/feishuPublicRevision; feishuSecWebhook/feishuSecSecret/feishuPrivateOverride/feishuPrivateRevision; feishuPrivateOwnerBinding; investmentAssistant preferences/approvals",
+        "Same access.json: original principal identity, device authorization and revocation state",
+        "Optional existing platform env: V6_FEISHU_PUBLIC_WEBHOOK/SECRET and V6_FEISHU_PRIVATE_WEBHOOK/SECRET"
+      ],
+      "pathSemantics": "APP_DIR and environment variable names are source-defined symbolic locations. No actual private values or contents were read.",
+      "configuredPresenceObservedByThisAgent": false,
+      "optionalIfUnused": false,
+      "originalConsumers": [
+        "feishu-settings.channelValues/routeDiagnostics/view",
+        "readInvestmentAssistantDeliveryIdentity",
+        "original private queue and original sender"
+      ],
+      "sourceRefs": [
+        "V6_BO/src/server/feishu-settings.js",
+        "V6_BO/server.js",
+        "V6_BO/src/server/assistant-principal-identity.js"
+      ],
+      "existingToolCoverage": [
+        "plain-explicit-files",
+        "settings-cross-version",
+        "settings-readonly-inventory"
+      ],
+      "specificUnverifiedBoundary": [
+        "The15-file general restore fixture has private-channel configuration only; do not claim it independently exercises both real routes. The separate cross-version fixture preserves both synthetic routes.",
+        "Environment secrets are not captured by config.json if the effective route comes from environment. Configuration presence/revision is not gateway acceptance or receiver delivery."
+      ],
+      "minimumNextStep": "Read only redacted public/private route sources, independent revisions and owner-binding status using the original authorized reader. Preserve source/override/disable and platform-managed env continuity without exporting secrets. Real sending remains a separate originally authorized task.",
+      "actualCurrentProductionRestoreProven": false
+    },
+    {
+      "id": "manual-holdings",
+      "originalScope": "原手工持仓及操作历史",
+      "symbolicOriginalPaths": [
+        "APP_DIR/holdings.json",
+        "APP_DIR/.holdings_ops.json",
+        "APP_DIR/.holdings_push.json",
+        "APP_DIR/.holdings_pull_history.json",
+        "APP_DIR/.holdings_bak/"
+      ],
+      "pathSemantics": "APP_DIR and environment variable names are source-defined symbolic locations. No actual private values or contents were read.",
+      "configuredPresenceObservedByThisAgent": false,
+      "optionalIfUnused": false,
+      "originalConsumers": [
+        "Original holdings.js load/operations/backup recovery; original private notices"
+      ],
+      "sourceRefs": [
+        "V6_BO/holdings.js",
+        "V6_BO/server.js"
+      ],
+      "existingToolCoverage": [
+        "host-tree-update",
+        "settings-readonly-inventory"
+      ],
+      "specificUnverifiedBoundary": [
+        "Generic flat backup rejects leading-dot basenames and directories, so these files are not automatically covered by plain-explicit-files.",
+        "Host-tree coverage is conditional on these files residing inside that existing installation; this is not current WorkBuddy full recovery evidence."
+      ],
+      "minimumNextStep": "Have the original deployment owner bind all five original path groups in the existing full-tree/directory backup format and retain latest operation/backup generation; do not rename or omit hidden histories to fit the flat tool.",
+      "actualCurrentProductionRestoreProven": false
+    },
+    {
+      "id": "paper-authority",
+      "originalScope": "独立模拟账本与拒绝审计",
+      "symbolicOriginalPaths": [
+        "${V6_ORDER_ACCOUNTS_DIR:-APP_DIR/data/order-accounts}/{pool,pre}.json",
+        "Each account .guard, .audit.json and referenced .audit.json.segments/",
+        "Other originally configured account files, only if actually present"
+      ],
+      "pathSemantics": "APP_DIR and environment variable names are source-defined symbolic locations. No actual private values or contents were read.",
+      "configuredPresenceObservedByThisAgent": false,
+      "optionalIfUnused": false,
+      "originalConsumers": [
+        "createPaperApplicationService",
+        "createRejectionAudit",
+        "original paper routes and risk workbench"
+      ],
+      "sourceRefs": [
+        "V6_BO/server.js",
+        "V6_BO/src/core/paper-application-service.js",
+        "V6_BO/src/core/rejection-audit.js",
+        "V6_BO/src/core/authority-audit-backup.js"
+      ],
+      "existingToolCoverage": [
+        "account-and-audit",
+        "existing-isolated-drill",
+        "plain-explicit-files"
+      ],
+      "specificUnverifiedBoundary": [
+        "Original account/audit tool validates its explicit manifest, not all auxiliary guards/other accounts.",
+        "Current CI15-file general rehearsal exercises one synthetic account+guard and duplicate fill; separate audit restore exercises referenced segments. This does not certify latest production pool and pre together."
+      ],
+      "minimumNextStep": "List every configured original account and its guard plus all audit references under the original stopped writer/locks. Restore each original account/audit package and guard group into new isolated locations; reopen original readers and verify revision, ledger identity, no duplicate fill and audit head.",
+      "actualCurrentProductionRestoreProven": false
+    },
+    {
+      "id": "paper-companion",
+      "originalScope": "模拟兼容快照与条件执行记录",
+      "symbolicOriginalPaths": [
+        "APP_DIR/paper.json",
+        "${V6_OFFLINE_ORDER_FILE:-APP_DIR/data/v6-offline-orders.json}",
+        "${V6_PAPER_CONDITIONAL_DIR:-APP_DIR/data/paper-conditional-orders}/",
+        "${V6_PAPER_ACCOUNTS_DIR:-APP_DIR/data/paper-accounts}/ when used",
+        "${V6_SHORTLINE_DIR:-APP_DIR/data/shortline-research}/execution-reports/"
+      ],
+      "pathSemantics": "APP_DIR and environment variable names are source-defined symbolic locations. No actual private values or contents were read.",
+      "configuredPresenceObservedByThisAgent": false,
+      "optionalIfUnused": true,
+      "originalConsumers": [
+        "Original paper compatibility view rebuilt from authoritative pool/pre",
+        "Original conditional-order/execution report readers"
+      ],
+      "sourceRefs": [
+        "V6_BO/server.js"
+      ],
+      "existingToolCoverage": [
+        "host-tree-update",
+        "plain-explicit-files"
+      ],
+      "specificUnverifiedBoundary": [
+        "paper.json is a compatibility snapshot, not a replacement for authoritative books. Nested conditional/execution records are not discovered by a flat backup."
+      ],
+      "minimumNextStep": "Mark which companion stores are actually configured and preserve their original linkage to authoritative account revision. Restore existing directories explicitly; do not reset cash from a stale compatibility snapshot.",
+      "actualCurrentProductionRestoreProven": false
+    },
+    {
+      "id": "watchlists",
+      "originalScope": "原自选与研究观察池",
+      "symbolicOriginalPaths": [
+        "APP_DIR/data/fast-stock-watch.json",
+        "${V6_STOCK_RESEARCH_WATCH_DIR:-APP_DIR/data/stock-research-watchlist}/",
+        "Original watchlist/preference fields in config.json"
+      ],
+      "pathSemantics": "APP_DIR and environment variable names are source-defined symbolic locations. No actual private values or contents were read.",
+      "configuredPresenceObservedByThisAgent": false,
+      "optionalIfUnused": false,
+      "originalConsumers": [
+        "createFastStockWatch",
+        "stock observation monitor/watch journal",
+        "original workspace and assistant subscription filters"
+      ],
+      "sourceRefs": [
+        "V6_BO/server.js",
+        "V6_BO/src/core/fast-stock-watch.js",
+        "V6_BO/src/core/research-watch-journal.js"
+      ],
+      "existingToolCoverage": [
+        "plain-explicit-files",
+        "host-tree-update"
+      ],
+      "specificUnverifiedBoundary": [
+        "The general15-file test reopens fast-stock-watch, not every research watch directory or current production subscriptions."
+      ],
+      "minimumNextStep": "Bind both original watchlist stores, not just the main JSON, to current redacted inventory. Preserve subscription settings and reopen the original reader against restored copies.",
+      "actualCurrentProductionRestoreProven": false
+    },
+    {
+      "id": "workspace",
+      "originalScope": "研究日志/偏好/候选与诊断",
+      "symbolicOriginalPaths": [
+        "${V6_RESEARCH_WORKSPACE_DIR:-APP_DIR/data/research-workspace}/workspace.guard",
+        "Same root numbered event JSON files and original journal state"
+      ],
+      "pathSemantics": "APP_DIR and environment variable names are source-defined symbolic locations. No actual private values or contents were read.",
+      "configuredPresenceObservedByThisAgent": false,
+      "optionalIfUnused": false,
+      "originalConsumers": [
+        "research-workspace-store.readEvents",
+        "workspaceView",
+        "existing evolution diagnostics worker/HTTP/Nova"
+      ],
+      "sourceRefs": [
+        "V6_BO/server.js",
+        "V6_BO/src/core/research-workspace-store.js",
+        "V6_BO/src/core/research-workspace.js",
+        "V6_BO/src/core/intelligence-evolution.js"
+      ],
+      "existingToolCoverage": [
+        "plain-explicit-files",
+        "host-tree-update"
+      ],
+      "specificUnverifiedBoundary": [
+        "15-file test restores actual synthetic research events, preferences, candidate-lifecycle and consumer selectedRun; it is not every current live journal.",
+        "Files sharing basenames in separate dated directories must not be flattened together."
+      ],
+      "minimumNextStep": "Preserve complete original event sequences and guard for each original directory; run original readEvents/workspaceView on the isolated restored copy, retaining run IDs/revisions and historical research-only decisions.",
+      "actualCurrentProductionRestoreProven": false
+    },
+    {
+      "id": "model-forecasts",
+      "originalScope": "模型冻结预测及前向评价",
+      "symbolicOriginalPaths": [
+        "Sibling of workspace root: <workspace-basename>-forecasts/",
+        "Original forecast event chain and model input/weights/source identity stored by model-forward-evaluation"
+      ],
+      "pathSemantics": "APP_DIR and environment variable names are source-defined symbolic locations. No actual private values or contents were read.",
+      "configuredPresenceObservedByThisAgent": false,
+      "optionalIfUnused": false,
+      "originalConsumers": [
+        "model-forward-evaluation.rootFor",
+        "workspaceView.forecastEvaluation"
+      ],
+      "sourceRefs": [
+        "V6_BO/src/core/model-forward-evaluation.js",
+        "V6_BO/src/core/research-workspace-store.js"
+      ],
+      "existingToolCoverage": [
+        "plain-explicit-files",
+        "host-tree-update"
+      ],
+      "specificUnverifiedBoundary": [
+        "This is a sibling directory, not a child of research-workspace. Backing up only workspace misses it.",
+        "The existing15-file test explicitly restores this fourth package; reuse that engineering proof without claiming current private content."
+      ],
+      "minimumNextStep": "List and bind the forecasts sibling with its workspace package; restore both and verify original prediction identity, frozen provenance and evaluation rows without generating new forecasts.",
+      "actualCurrentProductionRestoreProven": false
+    },
+    {
+      "id": "shortline",
+      "originalScope": "短线研究档案及关联分钟/执行档案",
+      "symbolicOriginalPaths": [
+        "${V6_SHORTLINE_DIR:-APP_DIR/data/shortline-research}/research.json",
+        "Same original root minute-generations/ and other actual original child archives including execution-reports/"
+      ],
+      "pathSemantics": "APP_DIR and environment variable names are source-defined symbolic locations. No actual private values or contents were read.",
+      "configuredPresenceObservedByThisAgent": false,
+      "optionalIfUnused": false,
+      "originalConsumers": [
+        "Original shortline/store.mjs",
+        "original minute archive readers",
+        "original weekly and execution evidence consumers"
+      ],
+      "sourceRefs": [
+        "V6_BO/server.js",
+        "V6_BO/src/research/shortline/store.mjs",
+        "V6_BO/src/research/shortline-archive-byte-pack.js",
+        "V6_BO/src/research/shortline-archive-capacity.js"
+      ],
+      "existingToolCoverage": [
+        "shortline-byte-archive",
+        "host-tree-update"
+      ],
+      "specificUnverifiedBoundary": [
+        "Original research.json ceiling150MiB exceeds generic64MiB file capture; existing fixed-buffer byte-pack is the relevant original transport.",
+        "That byte-pack covers research.json only; external minute generations and reports require their own original inventory and semantic reader checks."
+      ],
+      "minimumNextStep": "Use existing byte-pack for a hash-bound source when needed and retain the directory-level companion inventory. Validate original consumers against the reconstructed isolated directory; do not lower capacity, trim history or create another database.",
+      "actualCurrentProductionRestoreProven": false
+    },
+    {
+      "id": "adaptive",
+      "originalScope": "自适应研究完整历史",
+      "symbolicOriginalPaths": [
+        "Configured V6_ADAPTIVE_RUNS_DIR: manifest.json, reports/<hash>.json, monitor.guard",
+        "Explicit original input file only when the existing archive command is given its --input option"
+      ],
+      "pathSemantics": "APP_DIR and environment variable names are source-defined symbolic locations. No actual private values or contents were read.",
+      "configuredPresenceObservedByThisAgent": false,
+      "optionalIfUnused": true,
+      "originalConsumers": [
+        "createAdaptiveResearchMonitor",
+        "export/verify/restoreMonitorArchive",
+        "original monitor HTTP reader"
+      ],
+      "sourceRefs": [
+        "V6_BO/src/core/adaptive-research-monitor.js",
+        "V6_BO/src/core/adaptive-monitor-archive.js",
+        "V6_BO/scripts/adaptive-monitor-archive.js"
+      ],
+      "existingToolCoverage": [
+        "adaptive-history-archive"
+      ],
+      "specificUnverifiedBoundary": [
+        "Current CI already validates1000 versions, exact128MiB history, no-replace publication, kill/retry and real CLI. This is engineering proof, not latest production recovery.",
+        "Do not feed the combined128MiB history through a generic64MiB single-file restore or call the missing current receipt a missing implementation."
+      ],
+      "minimumNextStep": "If this store is configured, bind expected revision/fingerprint and original source input; retain all referenced reports through the existing archive API and restore into a new directory.",
+      "actualCurrentProductionRestoreProven": false
+    },
+    {
+      "id": "original-freezes",
+      "originalScope": "原选股冻结与T+1/3/5/10/20复盘",
+      "symbolicOriginalPaths": [
+        "${V6_DAILY_PICK_DIR:-APP_DIR/data/daily-pick-research}/<YYYY-MM-DD>/ numbered original journal events and guard",
+        "Explicit offline quant cohort destination supplied to original freeze-quant-picks CLI, if used",
+        "${V6_SIGNAL_EVIDENCE_DIR:-APP_DIR/data/signal-evidence}/<day>/<code>/<signalId>.json"
+      ],
+      "pathSemantics": "APP_DIR and environment variable names are source-defined symbolic locations. No actual private values or contents were read.",
+      "configuredPresenceObservedByThisAgent": false,
+      "optionalIfUnused": false,
+      "originalConsumers": [
+        "daily-pick-review.freezeBoard/dailyReview/frozenRevision",
+        "pick-review-horizons.savedWindow",
+        "production-signal-journal and original radar history"
+      ],
+      "sourceRefs": [
+        "V6_BO/server.js",
+        "V6_BO/src/core/daily-pick-review.js",
+        "V6_BO/src/core/pick-review-horizons.js",
+        "V6_BO/scripts/freeze-quant-picks.js",
+        "V6_BO/src/core/production-signal-journal.js"
+      ],
+      "existingToolCoverage": [
+        "plain-explicit-files",
+        "host-tree-update"
+      ],
+      "specificUnverifiedBoundary": [
+        "15-file workspace fixture does not exercise every dated daily-pick freeze or matured horizon. Explicit CLI cohort destinations have no automatic global location.",
+        "A copied report cannot recreate omitted original freeze hashes, source calendars or per-horizon observations."
+      ],
+      "minimumNextStep": "Inventory existing dated freeze directories/cohorts and their source references; verify restored original IDs, dates, freeze hashes and horizon identity through original readers. Do not recompute old selections or borrow short horizons for long ones.",
+      "actualCurrentProductionRestoreProven": false
+    },
+    {
+      "id": "close-review",
+      "originalScope": "原市场复盘及个人复盘历史",
+      "symbolicOriginalPaths": [
+        "APP_DIR/review.json",
+        "APP_DIR/data/close-review-limit-pools.json",
+        "APP_DIR/data/close-review-reports/",
+        "APP_DIR/data/dabanke-reviews/",
+        "${V6_MANUAL_DECISION_LOOP_DIR:-APP_DIR/data/manual-decision-loop}/",
+        "${V6_PUSH_OUTCOME_ROOT:-APP_DIR}/learn_pushed_outcomes_review.json"
+      ],
+      "pathSemantics": "APP_DIR and environment variable names are source-defined symbolic locations. No actual private values or contents were read.",
+      "configuredPresenceObservedByThisAgent": false,
+      "optionalIfUnused": false,
+      "originalConsumers": [
+        "Original close-review-evidence/history HTTP and Nova",
+        "Original manual decision loop and shortline import",
+        "Original pushed-outcomes review"
+      ],
+      "sourceRefs": [
+        "V6_BO/server.js",
+        "V6_BO/src/core/close-review-history.js",
+        "V6_BO/src/core/close-review-evidence.js",
+        "V6_BO/src/research/shortline-manual-import.js"
+      ],
+      "existingToolCoverage": [
+        "plain-explicit-files",
+        "host-tree-update"
+      ],
+      "specificUnverifiedBoundary": [
+        "These are separate original root files/directories; sourceZIP and the15-file restore fixture do not certify their current data.",
+        "No archived data may be silently relabelled as current or regenerated to fill missing prior observations."
+      ],
+      "minimumNextStep": "List each existing store and latest original date/record count using metadata only. Restore the actual originals and verify existing history/retained-date consumers without network refresh.",
+      "actualCurrentProductionRestoreProven": false
+    },
+    {
+      "id": "notification-ledger",
+      "originalScope": "公共/私密通知索引、去重及投递归档",
+      "symbolicOriginalPaths": [
+        "APP_DIR/pushgov.json including assistantMessages and matching captured assistant history",
+        "APP_DIR/pushlog.json",
+        "APP_DIR/durable/pushlog.json",
+        "${V6_REPAIR_PATTERN_DIR:-APP_DIR/data/repair-pattern-research}/notice-receipts/",
+        "Existing original cloud push-log mirror, if configured"
+      ],
+      "pathSemantics": "APP_DIR and environment variable names are source-defined symbolic locations. No actual private values or contents were read.",
+      "configuredPresenceObservedByThisAgent": false,
+      "optionalIfUnused": false,
+      "originalConsumers": [
+        "Original verifyPushGovStorage and sole pushgov writer",
+        "assistant-delivery-history",
+        "original pushlog merger and Nova readout",
+        "original repair notice reader"
+      ],
+      "sourceRefs": [
+        "V6_BO/server.js",
+        "V6_BO/src/server/assistant-delivery-history.js",
+        "V6_BO/src/server/repair-pattern-delivery.js",
+        "V6_BO/cloud.js"
+      ],
+      "existingToolCoverage": [
+        "plain-explicit-files",
+        "host-tree-update",
+        "settings-readonly-inventory"
+      ],
+      "specificUnverifiedBoundary": [
+        "Config restoration alone does not preserve daily quota, unknown/pending reservations or history. Current index and captured history live in the same pushgov document and must remain bound.",
+        "Captured assistant history retains priorHistory=unknown; a hash does not prove pre-cutover completeness. Cloud push mirror is not whole-site DR.",
+        "Gateway-accepted/receiver-confirmed/read remain distinct; recovery must not retry unknown messages or send to a public fallback."
+      ],
+      "minimumNextStep": "Bind original pushgov and pushlog/durable/notice archives to the current settings revisions. Reopen original read-only projections and dedup checks in isolation; record missing/unknown facts and perform no transport.",
+      "actualCurrentProductionRestoreProven": false
+    },
+    {
+      "id": "risk-and-evidence",
+      "originalScope": "独立风险与原信号证据",
+      "symbolicOriginalPaths": [
+        "${V6_RISK_EVIDENCE_DIR:-APP_DIR/data/risk-evidence}/",
+        "${V6_SIGNAL_EVIDENCE_DIR:-APP_DIR/data/signal-evidence}/",
+        "${V6_NEWS_EVIDENCE_DIR:-APP_DIR/data/news-evidence}/",
+        "Original account rejection audit segments and configured manual holding-watch source"
+      ],
+      "pathSemantics": "APP_DIR and environment variable names are source-defined symbolic locations. No actual private values or contents were read.",
+      "configuredPresenceObservedByThisAgent": false,
+      "optionalIfUnused": false,
+      "originalConsumers": [
+        "Original risk-workbench-runtime",
+        "original private-risk transport admission",
+        "original journal/fingerprint readers"
+      ],
+      "sourceRefs": [
+        "V6_BO/server.js",
+        "V6_BO/src/server/risk-workbench-runtime.js",
+        "V6_BO/src/core/private-risk-feishu-delivery.js"
+      ],
+      "existingToolCoverage": [
+        "account-and-audit",
+        "plain-explicit-files",
+        "host-tree-update"
+      ],
+      "specificUnverifiedBoundary": [
+        "Account-and-audit backs its rejection evidence only, not all risk/news/signal archives. Configured external manual sources are not discovered by copying app/."
+      ],
+      "minimumNextStep": "Bind only actually configured original evidence roots and their account/signal identities. Preserve unavailable/unknown and refusal evidence; restore with original readers without risk re-evaluation or notifications.",
+      "actualCurrentProductionRestoreProven": false
+    },
+    {
+      "id": "model-and-learning",
+      "originalScope": "原模型、研究试验及学习配置",
+      "symbolicOriginalPaths": [
+        "Original factor-agent configured cycle.modelDir/captureDir/trackingDir/manifestFile/neutralDir, if used",
+        "APP_DIR/stats.json, learn_history.json and learnall.json",
+        "APP_DIR/learn_missed_seals.json and other originally configured learning receipts",
+        "Optional local model service identity V6_LOCAL_LEARNING_MODEL/DIGEST/ENDPOINT; service-managed weights are outside this repository archive"
+      ],
+      "pathSemantics": "APP_DIR and environment variable names are source-defined symbolic locations. No actual private values or contents were read.",
+      "configuredPresenceObservedByThisAgent": false,
+      "optionalIfUnused": true,
+      "originalConsumers": [
+        "Original factor/evolution trial reader",
+        "original learning-outcome calibration reader and LEARNALL",
+        "original model preflight"
+      ],
+      "sourceRefs": [
+        "V6_BO/server.js",
+        "V6_BO/learnall.js",
+        "V6_BO/src/core/evolution-research-statistics.js",
+        "V6_BO/src/core/factor-daily-research-cycle.js",
+        "V6_BO/src/core/learning-runtime-preflight.js"
+      ],
+      "existingToolCoverage": [
+        "existing-isolated-drill",
+        "plain-explicit-files",
+        "host-tree-update"
+      ],
+      "specificUnverifiedBoundary": [
+        "The advanced safety fixture explicitly leaves model-artifact not supplied; do not infer model restoration from account success.",
+        "No existing model service weights or real model paths were inspected. Optional unused engines need a not-configured disposition, not a fabricated required backup."
+      ],
+      "minimumNextStep": "Use the existing configured model-path metadata and source/model digest to identify only actual model artifacts and lineage. Include them explicitly in original tools under existing limits; no install, download, retraining or promotion.",
+      "actualCurrentProductionRestoreProven": false
+    },
+    {
+      "id": "research-source-history",
+      "originalScope": "原合法行情/研究输入及耐久副本",
+      "symbolicOriginalPaths": [
+        "Original stockObservationOptions configured roots: stock-observations, stock-intelligence-memory, stock-research-evidence, stock-price-event-research, stock-research-followups, public-sector-research",
+        "Original V6_RESEARCH_CALENDAR_FILE and sector capture root when configured",
+        "APP_DIR/durable/auction_log.json, durable/marketBeta.json and original market archives/cache locations"
+      ],
+      "pathSemantics": "APP_DIR and environment variable names are source-defined symbolic locations. No actual private values or contents were read.",
+      "configuredPresenceObservedByThisAgent": false,
+      "optionalIfUnused": true,
+      "originalConsumers": [
+        "Original workspace, freeze, review and model evidence readers",
+        "Original market startup merge and calendar readers"
+      ],
+      "sourceRefs": [
+        "V6_BO/server.js",
+        "V6_BO/scripts/settings-continuity-audit.js"
+      ],
+      "existingToolCoverage": [
+        "plain-explicit-files",
+        "host-tree-update",
+        "existing-isolated-drill"
+      ],
+      "specificUnverifiedBoundary": [
+        "data-root/durable-root presence is not a complete per-directory manifest or latest data proof.",
+        "Source evidence consumed by frozen research must retain provenance; regenerating a cache cannot replace the actual historical observation. Reconstructible unused cache is not automatically a mandatory business artifact."
+      ],
+      "minimumNextStep": "Distinguish required retained source evidence from unused/reconstructible cache using original consumer references. Bind actual existing roots and restore provenance/calendars without new supplier fetches.",
+      "actualCurrentProductionRestoreProven": false
+    },
+    {
+      "id": "platform-records",
+      "originalScope": "原平台records持久层（适用时）",
+      "symbolicOriginalPaths": [
+        "Independently obtained original WorkBuddy records export; no private export path requested or read"
+      ],
+      "pathSemantics": "APP_DIR and environment variable names are source-defined symbolic locations. No actual private values or contents were read.",
+      "configuredPresenceObservedByThisAgent": false,
+      "optionalIfUnused": true,
+      "originalConsumers": [
+        "Original cloud-records CAS/account authority reader"
+      ],
+      "sourceRefs": [
+        "V6_BO/src/core/cloud-records-cas-store.js",
+        "V6_BO/scripts/cloud-records-backup-preflight.js"
+      ],
+      "existingToolCoverage": [
+        "cloud-records-preview"
+      ],
+      "specificUnverifiedBoundary": [
+        "Only structure/hash preview exists in this listed helper; it neither authenticates the backup source nor reconciles or restores the authoritative account.",
+        "Not a substitute for Node program/private-directory restore; do not assume the optional records path is this production deployment."
+      ],
+      "minimumNextStep": "If this original persistence domain is actually in use, retain the already authorized export identity and source-authority metadata and follow its original owner-controlled recovery contract; do not import or initialize from this inventory.",
+      "actualCurrentProductionRestoreProven": false
+    }
+  ],
+  "existingCurrentCiEvidence": {
+    "log": {
+      "path": "/workspace/scratch/60ab9e82daa8/ci836-monitor/verify.log",
+      "bytes": 6331010,
+      "sha256": "88761ab4e3ce8e2d56955c5499a6910f18162955492e20554543ccb82f68fe49",
+      "role": "Original #836 complete actual CI log; read only"
+    },
+    "runId": 47841373871,
+    "jobId": 146706157655,
+    "anchors": {
+      "four-package-consumer-restore": {
+        "line": 11485,
+        "actualLogLine": "2026-12-07T14:26:37.3876542Z ok 1811 - original backup restores configuration, revocations, watchlist, reconciled account, research, candidates and evaluation"
+      },
+      "local-encrypted-rpo-rto": {
+        "line": 2126,
+        "actualLogLine": "2026-12-07T14:26:09.7604158Z ok 253 - isolated drill consumes the real encrypted backup and original restore tools with measured local RPO/RTO"
+      },
+      "audit-segment-restore": {
+        "line": 69868,
+        "actualLogLine": "2026-12-07T14:31:54.8806133Z ok 11515 - account and all referenced audit segments backup and restore as one verified snapshot"
+      },
+      "adaptive128": {
+        "line": 1448,
+        "actualLogLine": "2026-12-07T14:26:06.4414910Z ok 140 - exact 128MiB history archives, verifies and restores without relaxing report limits"
+      },
+      "adaptive-cli": {
+        "line": 1460,
+        "actualLogLine": "2026-12-07T14:26:09.0959096Z ok 142 - real CLI archive/verify/restore and JSON results use the same complete history"
+      },
+      "shortline-byte-ceiling": {
+        "line": 80049,
+        "actualLogLine": "2026-12-07T14:32:55.7195468Z ok 13209 - exact writer ceiling and maximum manifest entry count round-trip with fixed small buffers"
+      },
+      "encrypted-private-permissions": {
+        "line": 79611,
+        "actualLogLine": "2026-12-07T14:32:48.9113706Z ok 13136 - normal encrypted format remains compatible and restored files retain private permissions"
+      },
+      "public-private-settings": {
+        "line": 39088,
+        "actualLogLine": "2026-12-07T14:28:53.5267929Z ok 6404 - public and private are independent on first linking, disabling and legacy same-bot configurations"
+      },
+      "late-settings-revocation": {
+        "line": 39100,
+        "actualLogLine": "2026-12-07T14:28:53.5271839Z ok 6406 - late gateway response cannot mutate on CAS conflict, failed probe, revoked device or failed persistence"
+      },
+      "notification-receipt-restart": {
+        "line": 68752,
+        "actualLogLine": "2026-12-07T14:31:51.9641578Z ok 11329 - contradictory or unbound receipts never certify gateway acceptance, even across restart"
+      },
+      "new-events-no-old-data-rollback": {
+        "line": 87272,
+        "actualLogLine": "2026-12-07T14:34:42.8537401Z ok 14407 - new private events prohibit destructive data rollback and block old launchers through ready=false"
+      }
+    },
+    "noNewExecution": true
+  },
+  "retainedOperationalEvidence": [
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/existing-backup-isolated-drill.json",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/existing-backup-isolated-drill.json",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "fb968a6753b3bd3223468eeb24e3021b425ab224",
+      "bytes": 1547,
+      "sha256": "a602ca0ee3ddac35bb2ca5b40b8007e9f7a4805af98a620035c5045b5f506a76",
+      "anchors": [],
+      "role": "Old3 tar integrity passes; actual2-file program extraction only; privateDataRestored=false, serviceRecoveryVerified=false."
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "319e78ee7e11ca014eab57d807cec66328a9608b",
+      "bytes": 3259,
+      "sha256": "a5dbafe3486bc33fd81c6e362034bd5900cfe9c79943ede42410632d8cebdec8",
+      "anchors": [],
+      "role": "Earlier authorized production metadata; separate tar/directory branch semantics; old archive freshness limit."
+    },
+    {
+      "path": "docs/validation/fayo-private-deployment-20261202/README.md",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-private-deployment-20261202/README.md",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "f1fe89c04f84257cccc3b3e62b5f45d43371351b",
+      "bytes": 6197,
+      "sha256": "2e27ce69a63f668995151cf6f72e1b364413cd3b44e8a9868ad8018f3f6601c1",
+      "anchors": [],
+      "role": "Original four-file settings baseline explicitly is not full backup; program rollback must retain newer data."
+    },
+    {
+      "path": "/workspace/scratch/60ab9e82daa8/verification/original41-production-observation-20261207.json",
+      "bytes": 9462,
+      "sha256": "96fbcf673ce6b1007e302dcae769f266ea73f656a511d354d6ada005a57ae158",
+      "role": "Root retained runtime/platform observation; this reviewer made no production call; independentRecovery.available=false."
+    },
+    {
+      "path": "/workspace/scratch/60ab9e82daa8/verification/original41-notification-continuity-observation-20261207.json",
+      "bytes": 1682,
+      "sha256": "4d08eb18ef67e9105571f3edc788193a63000f8869b48d75b8c386ae4126e29b",
+      "role": "Root newer15:27:36–40Z metadata: config/access/paper/learnall/pushlog present; data28/durable3 entries; public/private revisions1/1, userSettingsRevision10, webhook and owner-binding presence. Not a before/after continuity or recovery proof."
+    }
+  ],
+  "currentProductionMetadata": {
+    "source": "/workspace/scratch/60ab9e82daa8/verification/original41-notification-continuity-observation-20261207.json",
+    "observedBy": "root using existing authorized readonly data_continuity and feishu_revision_check; repo_status only read the saved redacted result",
+    "asOf": {
+      "dataContinuity": "2026-12-07T15:27:40.258Z",
+      "feishuRevision": "2026-12-07T15:27:36.592Z"
+    },
+    "filePresence": [
+      "config.json",
+      "access.json",
+      "paper.json",
+      "learnall.json",
+      "pushlog.json"
+    ],
+    "directoryEntryCounts": {
+      "data": 28,
+      "durable": 3
+    },
+    "notificationMarkers": {
+      "hasConfig": true,
+      "publicRevision": 1,
+      "privateRevision": 1,
+      "userSettingsRevision": 10,
+      "hasPublicWebhook": true,
+      "hasPrivateWebhook": true,
+      "hasOwnerBinding": true
+    },
+    "completedReadOnlyEvidence": "Current listed presence and revision observation obtained; do not leave this step as wholly not yet read.",
+    "unverified": [
+      "Not a per-volume inventory or backup membership proof.",
+      "No guard/mount durability or complete configured-root mapping is inferred from directory entry counts.",
+      "Owner-binding presence is not a verification of current principal/channel validity.",
+      "No paired deployment-before/after continuity and no isolated restore occurred.",
+      "No recipient identity, receiver delivery or read receipt was returned."
+    ]
+  },
+  "completedByThisReadOnlyPass": [
+    "18 concrete original program/data categories and original consumers mapped.",
+    "13 existing tool/receipt contracts distinguished; no missing implementation inferred from a missing current production receipt.",
+    "Existing local encrypted RPO/RTO, account audit restore, four-package consumer reopen, adaptive archive and large shortline byte transport inherited.",
+    "Generic flat-file/dotted-name, duplicate basename, size, external-mount and environment-configuration limits explicitly recorded."
+  ],
+  "specificRemainingForF03": [
+    {
+      "id": "R1",
+      "condition": "Original deployment owner binds exact complete candidate/program manifest plus original runtime dependency/start configuration, and an actually retained former-program recovery package. Two-file tar extraction is insufficient for complete program recovery."
+    },
+    {
+      "id": "R2",
+      "condition": "From already authorized metadata, bind actual configured roots to the symbolic18-row inventory, including external mounts, forecasts sibling, dot-prefixed holdings histories and both notification persistence/route sources; unused domains receive evidence-backed not-configured disposition."
+    },
+    {
+      "id": "R3",
+      "condition": "Original authorized operator captures latest legal state at the existing stopped-writer/consistent boundary. Choose existing per-domain tools within their original limits and an existing complete-tree/directory format for unsupported dot/nested members. No old archive may overwrite newer legal state."
+    },
+    {
+      "id": "R4",
+      "condition": "Actual isolated restored copies reopen the original consumers and preserve hashes/revisions, revoked identities, audit heads, freeze/run IDs, model provenance, review dates and both route semantics. Record measured actual restore duration using the already implemented local RPO/RTO consumer; existing synthetic timing is inherited but is not production outage timing."
+    },
+    {
+      "id": "R5",
+      "condition": "Original program-only rollback verifies that newer private events/configuration survive. Current service-down independent platform recovery remains unavailable; the local host controller does not prove the production control plane."
+    }
+  ],
+  "e05MinimumReadOnlyClosure": {
+    "rootMetadataAlreadyObtained": true,
+    "completed": [
+      "Current config present, public/private channel markers and revisions1/1, user settings revision10, owner-binding presence; original pushlog present."
+    ],
+    "stillUnverified": [
+      "Guard/strict-path/mount continuity and paired prior/current revision observations",
+      "Effective route source/reason/override when distinguishing platform env from stored config",
+      "Current principal/owner-binding validity, beyond its presence marker",
+      "Existing notification archive coverage/revision and receiver/read status distinctions, without bodies or send attempts"
+    ],
+    "notEnoughForActualDelivery": "Settings metadata, HTTP200 and gateway accepted do not prove receiver-confirmed or read. Keep those original authorized field conditions separate; never send a new test merely to populate the receipt."
+  },
+  "validation": {
+    "sourceHashesAndWorkingBytesMatchFrozenCommit": true,
+    "all18IdsUnique": true,
+    "allSourceFilesExist": true,
+    "all11CiAnchorTitlesFoundExactlyOnce": true,
+    "frozenWorktreeClean": true,
+    "noPrivateContentInReceipt": true
+  },
+  "sourceManifest": [
+    {
+      "path": "V6_BO/scripts/build-complete-engineering-bundle.py",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/build-complete-engineering-bundle.py",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "6f32d7627c7eaf4fd98fe1396a8adf24cfc39fd9",
+      "bytes": 14315,
+      "sha256": "cfda6d4895c7c1b3a27fd3c4509be850eb9435ecc45039963d1bf0f0deb6878f",
+      "anchors": [
+        {
+          "line": 4,
+          "text": "This is a SOURCE archive, not a runtime-data backup, a Git history bundle, or"
+        },
+        {
+          "line": 24,
+          "text": "PRIVATE_DIRS = {\".fayo-owner-recovery\", \".git\", \"node_modules\", \"__pycache__\", \".workbuddy\", \".kline_cache\", \".pytest_cache\"}"
+        },
+        {
+          "line": 54,
+          "text": "    if any(part.casefold() in PRIVATE_DIRS for part in path.parts):"
+        },
+        {
+          "line": 25,
+          "text": "PRIVATE_FILENAMES = {\"access.json\", \"holdings.json\", \"paper.json\", \"pushlog.json\", \".holdings_ops.json\"}"
+        },
+        {
+          "line": 56,
+          "text": "    if (path.name.casefold() in PRIVATE_FILENAMES or (path.name == \"config.json\" and len(path.parts) <= 2)"
+        },
+        {
+          "line": 127,
+          "text": "def included(name, profile):"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/scripts/disaster-recovery.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/disaster-recovery.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "6fd1fdc0f8bb25398810cddeb7bfe2e674098c56",
+      "bytes": 12317,
+      "sha256": "62ef3550e1af255b6ba39956a4ea74403dfaf8ddaa132e1449893f3e7433eaaa",
+      "anchors": [
+        {
+          "line": 9,
+          "text": "function safeName(name){return typeof name==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$/.test(name)&&name!=='.'&&name!=='..'}"
+        },
+        {
+          "line": 50,
+          "text": "function backup(files,backupDir,options={}){"
+        },
+        {
+          "line": 101,
+          "text": "function restore(backupDir,destination,{apply=false}={}){"
+        },
+        {
+          "line": 30,
+          "text": "function captureBytes(file,expected,remaining,maxFileBytes=64*1024*1024){"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/scripts/secure-backup.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/secure-backup.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "ae0986282a0c6174f2276ca47b43adea11cef388",
+      "bytes": 7320,
+      "sha256": "fa610493e7f6c04be9ed268285abc71d0ab1907339b11a1a9081859f63a2eead",
+      "anchors": [
+        {
+          "line": 6,
+          "text": "const PAYLOAD_LIMIT=64*1024*1024,ENVELOPE_LIMIT=100*1024*1024;"
+        },
+        {
+          "line": 42,
+          "text": " if(!Number.isSafeInteger(encodedSize)||encodedSize>PAYLOAD_LIMIT)throw Error('备份超过64MiB限制');"
+        },
+        {
+          "line": 54,
+          "text": " if(e.salt.length>24||e.iv.length>16||e.tag.length>24||e.ciphertext.length>4*Math.ceil(PAYLOAD_LIMIT/3))throw Error('备份超过64MiB限制');"
+        },
+        {
+          "line": 37,
+          "text": "function encrypt(backupDir,output,password){"
+        },
+        {
+          "line": 50,
+          "text": "function decrypt(input,destination,password){"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/src/core/authority-audit-backup.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/authority-audit-backup.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "b3e979002f7cb044f3d2b72188ba4e1a82e20e77",
+      "bytes": 10681,
+      "sha256": "e078273e6c7ac9f71fb6f6de04eee47a003f11a7b3ef31087ad714d2da47f09f",
+      "anchors": [
+        {
+          "line": 13,
+          "text": "function backupAccountWithAudit(accountFile,destination,{maxTotalBytes=256*1024*1024,expectedFiles}={}){"
+        },
+        {
+          "line": 29,
+          "text": "  const files=[accountFile,...state.files];const totalBytes=files.reduce((n,f)=>n+fs.statSync(f).size,0);if(totalBytes>maxTotalBytes)captureFailure('BACKUP_BYTE_BUDGET_EXCEEDED');"
+        },
+        {
+          "line": 51,
+          "text": "function restoreAccountWithAudit(directory,destination,{apply=false}={}){"
+        },
+        {
+          "line": 57,
+          "text": " const expectedNames=[meta.accountName,...(meta.auditPresent?[meta.auditName]:[]),...(meta.archiveNames.length?[meta.auditName+'.segments']:[])].sort();"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/scripts/advanced-safety-operations.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/advanced-safety-operations.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "5846fe0d9266a9261c4bd7ead03e5c2cc26d62da",
+      "bytes": 16807,
+      "sha256": "8223ce7395f0bf5dd822e27a9df79fbb1fec53f8d867bfb9b2d3acd4102c7dba",
+      "anchors": [
+        {
+          "line": 11,
+          "text": "const CATEGORIES=['authoritative-account','rejection-audit','configuration','access-control','model-artifact','market-source-evidence','research','cache'];"
+        },
+        {
+          "line": 13,
+          "text": "const BUNDLE_LIMIT=32*1024*1024,TOTAL_LIMIT=128*1024*1024;"
+        },
+        {
+          "line": 35,
+          "text": " if(!stat.isFile()||stat.size>BUNDLE_LIMIT)fail('SOURCE_FILE_INVALID_OR_OVER_BUDGET');"
+        },
+        {
+          "line": 89,
+          "text": "  const st=fs.fstatSync(fd);if(!st.isFile()||st.size>BUNDLE_LIMIT)fail('SOURCE_FILE_INVALID_OR_OVER_BUDGET');"
+        },
+        {
+          "line": 119,
+          "text": "  readyForIsolatedDrill:true,productionReady:false,fullSiteBackup:false,mutatesOriginalAccounts:false,"
+        },
+        {
+          "line": 189,
+          "text": "   productionExercise:false,productionReady:false,fullSiteBackup:false,cutoverPerformed:false,mutatesOriginalAccounts:false,"
+        },
+        {
+          "line": 196,
+          "text": "   limitations:['No live cutover, cross-host recovery, full-site restoration or real outage was exercised.','Only the supplied source files and referenced audit segments are covered.']};"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/deploy/windows-host/safe-updater.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/deploy/windows-host/safe-updater.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "02e7f8c9ce93a635b52e7090249274d786aed1a1",
+      "bytes": 33274,
+      "sha256": "a2be1e16b9ea8993d9339dfe8f934adbbc402410b05d9bd36253654f4a513d59",
+      "anchors": [
+        {
+          "line": 81,
+          "text": "function copyTree(source, target) {"
+        },
+        {
+          "line": 94,
+          "text": "function privateStateManifest(root) {"
+        },
+        {
+          "line": 355,
+          "text": "    copyTree(root, backup);"
+        },
+        {
+          "line": 373,
+          "text": "    requireThat(JSON.stringify(beforeState) === JSON.stringify(privateStateManifest(root)), 'new-private-transactions-detected');"
+        },
+        {
+          "line": 390,
+          "text": "          requireThat(JSON.stringify(beforeState) === JSON.stringify(privateStateManifest(root)), 'rollback-private-transactions-detected');"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/scripts/fayo-private-deploy-preflight.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/fayo-private-deploy-preflight.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "6f9b5469bdd11f7ab202e428c08e6294fb81ba8b",
+      "bytes": 7899,
+      "sha256": "9d06197e552b01504f23dfc72a0293402eaac6276cfd71c50cb69dfbc05681e0",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/scripts/settings-continuity-audit.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/settings-continuity-audit.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "71e3103bd34860d0c241b847a844db8abd2ff115",
+      "bytes": 6579,
+      "sha256": "9ccce46b8dfb2ac9abd6012d859d72fe995323f95125cd8677dbe5249afa2eb2",
+      "anchors": [
+        {
+          "line": 57,
+          "text": " const inventory=["
+        },
+        {
+          "line": 36,
+          "text": "  return {schemaVersion:1,status:'blocked',reason:'settings-path-unavailable',durability:'not-proven',writesPerformed:false,notificationsSent:false};"
+        },
+        {
+          "line": 70,
+          "text": "  storage:{explicitDirectory:env.V6_USER_SETTINGS_DIR!==undefined,strictRequired:requireExisting,strictPreflight,sameFilesystem,legacyConfig:configPath!==path.join(appDir,'config.json')?probe(path.join(appDir,'config.json')).status:'same-location',durability:'not-proven'},"
+        },
+        {
+          "line": 73,
+          "text": "  routes,inventory,warnings,connectionVerified:false,deviceReceiptVerified:false,durability:'not-proven',writesPerformed:false,notificationsSent:false};"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/scripts/fayo-settings-rollback-rehearsal.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/fayo-settings-rollback-rehearsal.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "3bb18ede79914113462ff0aa05c6c52c5bf3e473",
+      "bytes": 7338,
+      "sha256": "0574d749a889252866fee440e6150d0a000fa4e2467bf6caff619b4b419dafc5",
+      "anchors": [
+        {
+          "line": 30,
+          "text": "  const initial={userSettingsRevision:7,feishuWebhook:'https://open.feishu.cn/open-apis/bot/v2/hook/fixture-public-only',"
+        },
+        {
+          "line": 85,
+          "text": "   checks:['old migration and new strict read','new write survives rollback','stale revision denied','new fields survive old write','access-file bytes and revoked-device records preserved','unrelated fixture bytes unchanged','private mode and guard retained','empty replacement volume blocked by newer preflight','same original volume reopened'],"
+        },
+        {
+          "line": 86,
+          "text": "   fullAccountSchemaVerified:false,actualDeviceAuthorizationVerified:false,actualContainerLifecycleVerified:false,productionVerified:false,rollbackRequiresNewerPreflight:true};"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/src/core/adaptive-monitor-archive.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/adaptive-monitor-archive.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "f3a2ba59512e6cd1f5a4d5dd88a44e74c9c8437c",
+      "bytes": 13941,
+      "sha256": "92dc79c1d663c55ff4b5a650a98220a094cfc461a610a700f06a74cc9bb7c980",
+      "anchors": [
+        {
+          "line": 30,
+          "text": "function snapshot(root){directory(root);const names=fs.readdirSync(root);if(names.some(n=>!['manifest.json','reports','monitor.guard'].includes(n)))throw Error('监视目录含未知/未提交内容，不能静默丢弃');if(exists(path.join(root,'monitor.guard'))&&!fs.lstatSync(path.join(root,'monitor.guard')).isFile())throw Error('监视锁不是普通文件');"
+        },
+        {
+          "line": 53,
+          "text": "function exportMonitorArchive({sourceRoot,destination,expectedRevision,inputFile,onCheckpoint=()=>{}}={}){"
+        },
+        {
+          "line": 69,
+          "text": "function restoreMonitorArchive({archiveRoot,destination,expectedFingerprint,onCheckpoint=()=>{}}={}){if(typeof onCheckpoint!=='function')throw Error('恢复检查点回调无效');if(!validFingerprint(expectedFingerprint))throw Error('恢复必须提供预期归档指纹');archiveRoot=safePath(archiveRoot);destination=safePath(destination);disjoint(archiveRoot,destination);"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/src/research/shortline-archive-byte-pack.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/research/shortline-archive-byte-pack.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "c84cedb6c6b2ff2c99b81bb04ec14f48c0ac427b",
+      "bytes": 7215,
+      "sha256": "776919c864eaa2a37c6be564b09af41f09570646edd5ed2cb8d91d0c91253126",
+      "anchors": [
+        {
+          "line": 2,
+          "text": "// Offline backup/recovery rehearsal. This is a byte transport, not a new live"
+        },
+        {
+          "line": 49,
+          "text": "function packArchiveBytes({sourceFile,scratchRoot,packName,expectedSha256,partBytes=2*1024*1024}={}){return guarded(()=>{"
+        },
+        {
+          "line": 82,
+          "text": "function restoreArchiveBytes({scratchRoot,packName,restoreName,expectedSha256}={}){return guarded(()=>{"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/scripts/cloud-records-backup-preflight.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/cloud-records-backup-preflight.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "b7790d947b555a607d1c56e8c84973f5b17b15a8",
+      "bytes": 4770,
+      "sha256": "d89895389f2d6aa0ac4fd0edf4ee51b207b15e09efb8d11e15b170f0cfc09ddc",
+      "anchors": [
+        {
+          "line": 4,
+          "text": "// This NEVER imports, initializes, restores, posts, publishes, or changes account data."
+        },
+        {
+          "line": 73,
+          "text": "    accountHistoryReconciled:false,"
+        },
+        {
+          "line": 74,
+          "text": "    restorePerformed:false,"
+        },
+        {
+          "line": 95,
+          "text": "      readOnly:true,restorePerformed:false,productionDataModified:false})+'\\n');"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/server.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/server.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "f96b9918834152ea82fe1a458e0ba2ee5c32fbe6",
+      "bytes": 2009076,
+      "sha256": "ed429e6a7a63fc69e692415a807c4d8edd9b950f101a95f95d3203abdf2acc95",
+      "anchors": [
+        {
+          "line": 9465,
+          "text": "const PUSH_GOV_FILE = path.join(__dirname, 'pushgov.json');"
+        },
+        {
+          "line": 10226,
+          "text": "const PUSH_LOG_FILE = path.join(__dirname, 'pushlog.json');"
+        },
+        {
+          "line": 10230,
+          "text": "const DURABLE_DIR = path.join(__dirname, 'durable');"
+        },
+        {
+          "line": 13193,
+          "text": "function shortlineResearchDir(){return process.env.V6_SHORTLINE_DIR||path.join(__dirname,'data','shortline-research');}"
+        },
+        {
+          "line": 16090,
+          "text": "function dailyPickOptions(){"
+        },
+        {
+          "line": 13542,
+          "text": "    const accountDir=process.env.V6_ORDER_ACCOUNTS_DIR||path.join(__dirname,'data','order-accounts');"
+        },
+        {
+          "line": 16408,
+          "text": "  const authorityRoot=process.env.V6_ORDER_ACCOUNTS_DIR||path.join(__dirname,'data','order-accounts');"
+        },
+        {
+          "line": 16421,
+          "text": "    const file=path.join(process.env.V6_ORDER_ACCOUNTS_DIR||path.join(__dirname,'data','order-accounts'),key+'.json');"
+        },
+        {
+          "line": 1135,
+          "text": "const STAT_FILE = path.join(__dirname, 'stats.json');"
+        },
+        {
+          "line": 13409,
+          "text": "function manualResearchLedgerDir(){return process.env.V6_MANUAL_DECISION_LOOP_DIR||path.join(__dirname,'data','manual-decision-loop');}"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/src/server/settings-paths.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/server/settings-paths.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "8b7a5d2a80d6a2a15bf1f36ae9f8ca408336350b",
+      "bytes": 6025,
+      "sha256": "e5be28a05381c9ca4bdc5cd4ce2963eab5b95c2b1ed5c750c767aa5154d6b46f",
+      "anchors": [
+        {
+          "line": 10,
+          "text": "  const root = env.V6_USER_SETTINGS_DIR;"
+        },
+        {
+          "line": 11,
+          "text": "  const requireExisting = env.V6_REQUIRE_EXISTING_USER_SETTINGS;"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/src/server/user-config-store.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/server/user-config-store.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "c8e26d6e01af1d303c46e88de2eb03c5cc22efea",
+      "bytes": 8412,
+      "sha256": "4e8e021aeb8dc7527966848a55aaeb8394251f7594f8829446fd445a8d257ef9",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/src/server/access-settings.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/server/access-settings.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "f301661894803d94c0e7bd6ee9db55386f468e43",
+      "bytes": 3493,
+      "sha256": "72c7f97f44adb4fb158ae7a5cb2743035afc6497b29a02bd1d4ee7bf94b59cb5",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/src/server/feishu-settings.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/server/feishu-settings.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "2d3bc0727e06eaf6c380bd2f91db1aa77986be7d",
+      "bytes": 14058,
+      "sha256": "101c4229a55f0fac4cbbe0e019f22c87369a33104274d67162d0e54ae1b5059d",
+      "anchors": [
+        {
+          "line": 10,
+          "text": "    envHook: 'V6_FEISHU_PUBLIC_WEBHOOK', envSecret: 'V6_FEISHU_PUBLIC_SECRET'"
+        },
+        {
+          "line": 14,
+          "text": "    envHook: 'V6_FEISHU_PRIVATE_WEBHOOK', envSecret: 'V6_FEISHU_PRIVATE_SECRET'"
+        },
+        {
+          "line": 41,
+          "text": "function routeDiagnostics(config, env, channel) {"
+        },
+        {
+          "line": 86,
+          "text": "function view(config, env, revision, binding = '', now = Date.now()) {"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-store.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-workspace-store.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "ac4d17cae448b89de364630c84bd6650e9a579c8",
+      "bytes": 15996,
+      "sha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63",
+      "anchors": [
+        {
+          "line": 40,
+          "text": " const names=fs.readdirSync(dir).filter(n=>n!=='workspace.guard'&&!/^\\.stage-[a-f0-9]{24}$/.test(n)).sort();"
+        },
+        {
+          "line": 110,
+          "text": "  const dir = privateRoot(root), guard = path.join(dir, 'workspace.guard');"
+        },
+        {
+          "line": 121,
+          "text": "    if (!entries.includes('workspace.guard')) {"
+        },
+        {
+          "line": 61,
+          "text": "  if(name!==String(i+1).padStart(6,'0')+'.json')throw Error('研究历史链缺失');"
+        },
+        {
+          "line": 167,
+          "text": " const file=path.join(dir,String(event.sequence).padStart(6,'0')+'.json');"
+        },
+        {
+          "line": 201,
+          "text": "  const temp=path.join(dir,'.stage-'+crypto.randomBytes(12).toString('hex')),target=path.join(dir,String(event.sequence).padStart(6,'0')+'.json');let fd;"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/src/core/model-forward-evaluation.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/model-forward-evaluation.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "423800ed58fa701b4a7713cef98fb283855477db",
+      "bytes": 37836,
+      "sha256": "e943854e88dc8495bc47316a9dcbd57832371f2ffd4304473054c29beb2967fa",
+      "anchors": [
+        {
+          "line": 43,
+          "text": "const rootFor=workspace=>{const root=S.privateRoot(workspace);return path.join(path.dirname(root),path.basename(root)+'-forecasts');};"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/scripts/build-windows-host-bundle.py",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/build-windows-host-bundle.py",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "e4805340802047ebdaf4ee7e08350da7a2246659",
+      "bytes": 19437,
+      "sha256": "c5e4a1f7ebc7a1c4e285d125926f172473d19a3d62cf28e6e01187ed4e1dc454",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/src/server/assistant-principal-identity.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/server/assistant-principal-identity.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "81f54e480c5cedbcdb292bf73ec67d3bb5ca1f7d",
+      "bytes": 7176,
+      "sha256": "da232f936d2ae5cad27a9ef9f1366097c06b4f0602c0711975d4f4f598eb1836",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/holdings.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/holdings.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "47513ca1f75b87d74f21676f47ca8c0c8067971a",
+      "bytes": 79892,
+      "sha256": "9b59c9af8c609f4851996e3617cfeec6bd521400c1771373ea04ba29673a01b1",
+      "anchors": [
+        {
+          "line": 72,
+          "text": "  const HOLD_FILE = path.join(dir, 'holdings.json');"
+        },
+        {
+          "line": 100,
+          "text": "  const HOLD_PUSH_FILE = path.join(dir, '.holdings_push.json');"
+        },
+        {
+          "line": 170,
+          "text": "  const HOLD_BAK_DIR = path.join(dir, '.holdings_bak');"
+        },
+        {
+          "line": 171,
+          "text": "  const OPS_FILE = path.join(dir, '.holdings_ops.json');"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/src/core/paper-application-service.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/paper-application-service.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "b8ae631ba4b9a61fc3eaf4e84c3a5e6b445560ff",
+      "bytes": 49141,
+      "sha256": "68affc58b4516615dcddf8785c0a59239a799f072b1cd9be6c1caa4bc990da80",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/src/core/rejection-audit.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/rejection-audit.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "29235fc6b820c41a5c2c1111889d1ace80e7c6bd",
+      "bytes": 6020,
+      "sha256": "29c596d95f08686d2516c47f77f6553b4d52ae79c54aaf8e21bd37fdf2214202",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/src/core/fast-stock-watch.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/fast-stock-watch.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "eb74cc80bedca83081185bad9dff770d474a4e7d",
+      "bytes": 3501,
+      "sha256": "847f3a75a4d06b96320e74033890c3aa6962f850162adaa73f4ec2a41192e8ab",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/src/core/research-watch-journal.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-watch-journal.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "c4341c0a94e7ed8b7c98333716c7af2f55bc6b24",
+      "bytes": 5481,
+      "sha256": "f993269db374ec17bc137020dcf2523aa8da0f2c8e1edaf49e1b80c6575ed602",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/research-workspace.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "347665304a989a1b2752c86f7ab4ba020a944e9c",
+      "bytes": 23251,
+      "sha256": "99a2c61e48a10791ef8bba58f7b772b38152f911ce3b4e15f144e5dbcc99088b",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/src/core/intelligence-evolution.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/intelligence-evolution.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "8472ae2ff689891087c0413ccf8211b0e7136726",
+      "bytes": 25689,
+      "sha256": "0aee69ae5bbfb08451564cab416142820d6cd90dee5d43316f40899993a92e61",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/src/research/shortline/store.mjs",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/research/shortline/store.mjs",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "e0832c14b0f4bf6cd5a212c67386a35a513b692f",
+      "bytes": 24105,
+      "sha256": "49411663ced837e3abdc8b8cd7699336fd5f508df72e918a6470481996bdd8bd",
+      "anchors": [
+        {
+          "line": 33,
+          "text": "  const file=path.join(workspaceStore.privateRoot(root),'research.json');"
+        },
+        {
+          "line": 54,
+          "text": "// arrays into research.json, its digest, or unrelated background writes."
+        },
+        {
+          "line": 145,
+          "text": "  marketData.atomicWrite(path.join(dir,'research.json'),packet.raw,{beforeRename:beforeCommit});"
+        },
+        {
+          "line": 58,
+          "text": "  return path.join(root,'minute-generations',state.minuteGeneration);"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/src/research/shortline-archive-capacity.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/research/shortline-archive-capacity.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "0ebc36c3823de3471fbc2ca66408fabb4144750b",
+      "bytes": 5122,
+      "sha256": "6ff33b37a6e30fbb3a0920842b8581fc3492ab06d8ff52be34173153e3a670e3",
+      "anchors": [
+        {
+          "line": 4,
+          "text": "const MAX_ARCHIVE_BYTES=150*MiB;"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/src/core/adaptive-research-monitor.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/adaptive-research-monitor.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "b9c6fd8e264e27a455e16e2a4de8e9e8585c2d38",
+      "bytes": 12174,
+      "sha256": "3b3cd80328fd2a75ab982558457bb593d6a0d8a926365d8bc582e5a125d21efc",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/scripts/adaptive-monitor-archive.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/adaptive-monitor-archive.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "29b85d7af0fc8fa3668a0f2f76f3f76addca58c3",
+      "bytes": 2077,
+      "sha256": "80ee7a6d144eaf47b45ae2f5662840232bdf3d0ea72de9d9754faa9ddc6f22c3",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/src/core/daily-pick-review.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/daily-pick-review.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "50a1929f29b633f7db82811358da610a691ff19b",
+      "bytes": 22543,
+      "sha256": "972265a4ebf5cff4612d1f1c905b46d98cdf23dc6b7d022770861da6655998fe",
+      "anchors": [
+        {
+          "line": 16,
+          "text": "const dayDir=(root,day)=>{"
+        },
+        {
+          "line": 94,
+          "text": " return appendChanged(root,day,'daily-pick-freeze',freezeKey(value),value,authorize,now,freezeKey);"
+        },
+        {
+          "line": 222,
+          "text": " const event=store.readEvents(dayDir(root,day),{asOf:now}).find(e=>e.hash===revision&&e.data.type==='daily-pick-freeze');"
+        },
+        {
+          "line": 233,
+          "text": " const events=store.readEvents(dayDir(root,day),{asOf:now}),frozen=events.filter(e=>e.data.type==='daily-pick-freeze').map(e=>"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/src/core/pick-review-horizons.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/pick-review-horizons.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "ad01ebb07220c641141d0afd45bebf1055a24d49",
+      "bytes": 1394,
+      "sha256": "8c0a140290865c3cb843d8acc9d4f7c42c16d51e9aff56ba1083c8df0feebfeb",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/scripts/freeze-quant-picks.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/scripts/freeze-quant-picks.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "d104053d2c86539e7eafdcf38bcc52499456ade4",
+      "bytes": 2761,
+      "sha256": "0d5e6bdabf6cfac6049c3168854df29faf77b5b521db25c77ab873ec44db39a5",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/src/core/production-signal-journal.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/production-signal-journal.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "aa1ad06baf569ffbc6499f261b51f39641b11974",
+      "bytes": 7931,
+      "sha256": "b1edae6c1a593f8ddbdb1b63546136cb5586d701a706f604aaa1dc706702d13d",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/src/core/close-review-history.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/close-review-history.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "74bb772b1b25e1897d4b67dffcf99be037743db7",
+      "bytes": 4508,
+      "sha256": "2c02f40612fb9f87754b35716f12c0871b8b9fd8a27b4dd8035eeced7a2eda62",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/src/core/close-review-evidence.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/close-review-evidence.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "e9ecea0e5ed82031e1ac6a82bff6badb01f29d3d",
+      "bytes": 23400,
+      "sha256": "61924ca5b792487043f730de3c00f5cec75533f413241f0fec84d8077e79d46d",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/src/research/shortline-manual-import.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/research/shortline-manual-import.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "b8978a82c81960ce2dc6b88c6171d0b147c92326",
+      "bytes": 15177,
+      "sha256": "6b2961419fa21ebf2101517530a855182bf04c71c86dfc8bff4e18cbae2d20ce",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/src/server/assistant-delivery-history.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/server/assistant-delivery-history.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "dc38c68184666225d24b7e4cafb6ba4d14ced32c",
+      "bytes": 14538,
+      "sha256": "0cf9ef6ba4c6c5eb7ebd38ef348819df27a9af5c2f50699bdc0291a7714a84fa",
+      "anchors": [
+        {
+          "line": 3,
+          "text": "// Pure candidate metadata for the existing pushgov writer, never another store"
+        },
+        {
+          "line": 12,
+          "text": "// coverage: [fromAt, throughAt] is the observed capture interval; priorHistory"
+        },
+        {
+          "line": 68,
+          "text": "      !fields(raw.coverage, ['fromAt', 'throughAt', 'priorHistory']) ||"
+        },
+        {
+          "line": 70,
+          "text": "      raw.coverage.fromAt > raw.coverage.throughAt || raw.coverage.priorHistory !== 'unknown' ||"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/src/server/repair-pattern-delivery.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/server/repair-pattern-delivery.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "b6ac4175e347c08063830a02a5e9d65b10d5d5a7",
+      "bytes": 15556,
+      "sha256": "cbe1f7e036f3e646438af2ccd6b0e0e9cbd4e4a72b5fb571f5f78049dc1e7c5c",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/cloud.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/cloud.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "caa4bf87e7fda20267115cd75180e286485eab2a",
+      "bytes": 4822,
+      "sha256": "4d3e36eaf7ea2cb8a410581fc958a71ab2d2605a7d22e0e5e2272e2296a2a1cf",
+      "anchors": [
+        {
+          "line": 77,
+          "text": "async function savePushLogToCloud(rec) {"
+        },
+        {
+          "line": 88,
+          "text": "async function loadPushLogFromCloud(days = 14) {"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/src/server/risk-workbench-runtime.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/server/risk-workbench-runtime.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "e0d94bf0762adb15d2279095a0d2700b496aa024",
+      "bytes": 34705,
+      "sha256": "c4171fd9a6ee6474e8c44678f2a76a2f5a363b57d80f459dff6b8f3ca56c09dd",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/src/core/private-risk-feishu-delivery.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/private-risk-feishu-delivery.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "34bc577e9e25c54b6aa76bd6457dc259f49bf985",
+      "bytes": 13660,
+      "sha256": "ab612a1218e9e523af771e0aa8e225862a1a41762bca55e35dda64283f493bd5",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/learnall.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/learnall.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "0d729d9924641b29e4950874e6a0201ba627bf7e",
+      "bytes": 36884,
+      "sha256": "d0240c7dd5ea2a975aeee54e154f010e91b961f83994263b39e6720441278241",
+      "anchors": [
+        {
+          "line": 41,
+          "text": "const FILE = path.join(__dirname, 'learnall.json');"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/src/core/evolution-research-statistics.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/evolution-research-statistics.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "5a9d220b17a4317f6b7f3e559588e27574f9df0c",
+      "bytes": 77423,
+      "sha256": "5329841abd2985ffcb158c72237524a81b6f9c82113ff2827db57de066a13a34",
+      "anchors": [
+        {
+          "line": 514,
+          "text": " * operator config owns cycle.modelDir/captureDir (the example path is not evidence)."
+        },
+        {
+          "line": 522,
+          "text": "    modelDir = config.cycle.modelDir; captureDir = config.cycle.captureDir;"
+        },
+        {
+          "line": 525,
+          "text": "  if (!modelDir) return { ...unavailable('现有 factor agent 配置未提供 cycle.modelDir；示例目录不作为真实档案来源'), trialReports: [], signalDays: [], packFingerprint };"
+        },
+        {
+          "line": 516,
+          "text": "function readEvolutionTrialInputs({ modelDir, captureDir, configFile, signalDays, asOf = Date.now() } = {}) {"
+        },
+        {
+          "line": 831,
+          "text": "  fusionStudy, deflatedSharpe, probabilityOfBacktestOverfitting, blockBootstrap, tradeExpectation, benchmarkComparison, sensitivityStudy, overfittingStudy, readEvolutionTrialInputs, diagnosticInputsFromEvents, researchSignalDays };"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/src/core/factor-daily-research-cycle.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/factor-daily-research-cycle.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "749e636e65988861f8085ce3eb1c43ef76215179",
+      "bytes": 10997,
+      "sha256": "24ba48863e922cfd0c371027c7732baf651eb9c44d573fe1f8d32d8a9ef6ecc5",
+      "anchors": [
+        {
+          "line": 25,
+          "text": "const DIRS=new Set(['captureDir','trackingDir','neutralDir','modelDir']);"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/src/core/learning-runtime-preflight.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/learning-runtime-preflight.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "c139a35d7f0b5bd6e6204b94589a8ddd9341a0ad",
+      "bytes": 10440,
+      "sha256": "7923c9f7e5b9162020e76c01c0cebf7facb06e5330d65394791b4bf3d6797150",
+      "anchors": [
+        {
+          "line": 9,
+          "text": "const modelKeys=['V6_LOCAL_LEARNING_MODEL','V6_LOCAL_LEARNING_ENDPOINT','V6_LOCAL_LEARNING_DIGEST'];"
+        },
+        {
+          "line": 85,
+          "text": "  if(modelKeys.some(k=>(env[k]||'')!==(process.env[k]||'')))throw Error('environment');"
+        }
+      ]
+    },
+    {
+      "path": "V6_BO/src/core/cloud-records-cas-store.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/src/core/cloud-records-cas-store.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "9bfe378542cc858d9c523c77a3a692bc861f437d",
+      "bytes": 15053,
+      "sha256": "db09449385c8b18fd178d1e0b9cb0f91dd888085a2a65126f0b596f3a63e82b0",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/tests/cloud-persistence-restore-rehearsal.test.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/cloud-persistence-restore-rehearsal.test.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "538ea51ab00127e52ef9e9dadf2a4e5ad1574781",
+      "bytes": 8535,
+      "sha256": "54d2b7ade4f69dc4c3cde47cbfa7736d23862c7942ff567664479fd83fcc1059",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/tests/advanced-safety-operations.test.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/advanced-safety-operations.test.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "0f1ec438fa3e4f5eaef14591c3be893e0671b354",
+      "bytes": 15176,
+      "sha256": "b2c0303e553feaf273d08de12903e4885b4ff69acf02a612e2baa2eb00bc013f",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/tests/rejection-audit-rotation.test.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/rejection-audit-rotation.test.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "052c4e6c07b20ff7db4a811bcd80f4d0e575faa5",
+      "bytes": 10364,
+      "sha256": "2ba791ed861f6cc16ece74b34d37ef02cf75681a6cc2948e38125ef0fb74693b",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/tests/adaptive-monitor-archive.test.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/adaptive-monitor-archive.test.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "7066c02cedda2695c188b7962311a4b8f75ef956",
+      "bytes": 19799,
+      "sha256": "e0060f65ee85eab0f0b114fa8356dc23b9ad05aec134194e43a6ebbfa27e8a5c",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/tests/secure-backup-integrity.test.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/secure-backup-integrity.test.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "02e16acebed0938ddd3585610ac5595986211201",
+      "bytes": 18798,
+      "sha256": "0e9eb1222967ef7d79a56f377fb7a57e0a1a24446f17f9c695fd1a3214c850d6",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/tests/feishu-user-settings.test.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/feishu-user-settings.test.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "456e10a8a08e37639dcc4a9ebd06ff322bcc0f49",
+      "bytes": 7126,
+      "sha256": "e61a7d7bbf8b8cc4fc97947f7490f33f7b439c37340a3c41016a251d4a7672b6",
+      "anchors": []
+    },
+    {
+      "path": "V6_BO/tests/settings-continuity-audit.test.js",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/V6_BO/tests/settings-continuity-audit.test.js",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "d5f32cb2b8eb0e7cc8080866313c8f70b4c18f65",
+      "bytes": 4368,
+      "sha256": "432a07d06db6e13371b0fa508ab122439e97a902a39a4b710d63dcce3c5dc8fc",
+      "anchors": []
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/existing-backup-isolated-drill.json",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/existing-backup-isolated-drill.json",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "fb968a6753b3bd3223468eeb24e3021b425ab224",
+      "bytes": 1547,
+      "sha256": "a602ca0ee3ddac35bb2ca5b40b8007e9f7a4805af98a620035c5045b5f506a76",
+      "anchors": []
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-readonly-20261207.json",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "319e78ee7e11ca014eab57d807cec66328a9608b",
+      "bytes": 3259,
+      "sha256": "a5dbafe3486bc33fd81c6e362034bd5900cfe9c79943ede42410632d8cebdec8",
+      "anchors": []
+    },
+    {
+      "path": "docs/validation/fayo-private-deployment-20261202/README.md",
+      "absolutePath": "/workspace/scratch/60ab9e82daa8/a03-adaptive-reader/docs/validation/fayo-private-deployment-20261202/README.md",
+      "sourceCommit": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "gitBlob": "f1fe89c04f84257cccc3b3e62b5f45d43371351b",
+      "bytes": 6197,
+      "sha256": "2e27ce69a63f668995151cf6f72e1b364413cd3b44e8a9868ad8018f3f6601c1",
+      "anchors": []
+    }
+  ]
+}

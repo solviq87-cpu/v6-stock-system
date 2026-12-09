@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta",
+  "date": "2026-12-08",
+  "priorLedger": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_B11.json",
+  "priorAccepted": 84,
+  "activation": {
+    "pr": 869,
+    "merged": true,
+    "mergeCommit": "3839079f1aedbfdb06d84a49807fc238e78deb6f",
+    "exactHead": "8ab3c69db21457584cb1e21436bdef75a72b9ce7",
+    "testedMergeCommit": "8494d7b9c6beaad38f0654c24512a4dad831b2cf",
+    "compareTestedMergeToDevFiles": 0,
+    "registration": "This A15 registration becomes effective only after normal merge to dev.",
+    "checks": {
+      "native": {
+        "run": 48009017584,
+        "job": 147282461236,
+        "tests": 15022,
+        "pass": 15022,
+        "fail": 0,
+        "conclusion": "success"
+      },
+      "browser": {
+        "run": 48009017515,
+        "job": 147282125373,
+        "reused": false,
+        "level": "L4",
+        "batch": "success",
+        "research36": "success",
+        "staticBrowser": "success",
+        "artifact": 16146061011
+      },
+      "commitCoverage": {
+        "run": 48009017552,
+        "conclusion": "success"
+      }
+    }
+  },
+  "summary": {
+    "denominator": 141,
+    "accepted": 85,
+    "remaining": 56,
+    "familyAccepted": {
+      "A": 39,
+      "B": 25,
+      "L": 21
+    },
+    "newIds": [
+      "A15"
+    ],
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "changes": [
+    {
+      "id": "A15",
+      "accepted": true,
+      "assessment": "accepted-original-reference",
+      "originalTarget": "A股行情、资金流向、热点、智能盯盘、交互体验。",
+      "originalScope": "原任务书第十五候选与第十二节界面参考；原注册表 policy=reference，参考本地行情界面、复盘、按需刷新及双端交互。原 A15 只结案本地参考机制，不安装 go-stock 或认证其数据服务。",
+      "upstream": {
+        "repository": "https://github.com/ArvinLovegood/go-stock",
+        "observedCommit": "d3081db45d35a99df10bb6a0cf3b8e9fa4d2ad13",
+        "license": "GPL-3.0",
+        "readmeBlob": "eebc24b9dc343e6ef88b643ad1f186666d0f197c",
+        "licenseBlob": "e72bfddabc15be5718a7cc061ac10e47741d8219",
+        "basis": "原已登记公开上游观察，不复制、不安装、不启用外部服务。"
+      },
+      "finding": "原行情与双端真实 HTTP/Chromium 本地交互复用，报价原始时点和历史价格隔离；资金流向保留真实零、缺失、来源和统计范围，避免混源；原热点按时点回读与重启，题材、资金及消息证据明确缺口；原智能盯盘复用 A38 的私密条件日志、近/成立/撤回及原220只预算，不能把自选监控数据送入正式策略；原市场工作区双端已执行查询、原价、K线、诊断、按需读取、持久历史和热点图形交互。原参考范围完成，不以此替代 A27、B01–B10、L01、L11、L13 的完整业务或生产条件。",
+      "sourceBlobs": {
+        "V6_BO/config/intelligence-skills.json": "8dbc8b9ea088660153087a868d60ffd6add58958",
+        "V6_BO/public/nova/app.js": "95cf01d7939e397f6003937b17eb0c08aa52b833",
+        "V6_BO/public/nova/market.js": "60a3e74fd366dd905be0e5d50327f448d4600900",
+        "V6_BO/public/nova/decision-view.mjs": "0d08707e51ef333da08350ad0e8865472cfcc0c2",
+        "V6_BO/public/nova/shortline/market.mjs": "6ab15309819053a15cda17b468094f30c353ae47",
+        "V6_BO/public/nova/opportunity-map.mjs": "000c3cb255971cf68ba0019f17de5c703480cb2a",
+        "V6_BO/src/core/fast-stock-watch.js": "f48e6e952b9270089ce72d63b7946aeeb521fb47",
+        "V6_BO/src/core/watch-condition-alert.js": "40e5b21c0eac79237e54a1b6c5b6d7a654fbe7a1",
+        "V6_BO/scripts/fayo-capability-market-browser-check.js": "be795f0d514e86a68be340c07bc49a691efcb56c",
+        "V6_BO/scripts/fayo-opportunity-visual-browser.cjs": "c7c2cdf770225db505599913489212cf03e5bf4f",
+        "V6_BO/scripts/fayo-opportunity-radar-browser-check.js": "e1d72e37214ec98f30fb66d3a3f95402901354fb",
+        "V6_BO/tests/monitor-capacity.test.js": "6fc755bcd3e74e7a15ea7b342a1c5426583eded3",
+        "V6_BO/tests/funds-linkage-integrity.test.js": "e46c23fc5a6aeca145ecdfc9c8c13ca0b5699784",
+        "V6_BO/tests/hotspot-workflow-http.test.mjs": "f1ec27d7c746524e62e44849f6714a38676de85f",
+        "V6_BO/tests/opportunity-radar.test.js": "2136066bbd497ce999af694e7743b807ed0376af",
+        "V6_BO/tests/assistant-intraday-producer.test.js": "b7c7b91aaf8f09436bfd42bb3d505183300377b2",
+        "scripts/ci/browser-suites.json": "b8272a55a2d7628a37a6cde14a80db046929f432"
+      },
+      "nativeEvidence": [
+        {
+          "number": 727,
+          "title": "original market distribution reaches the actual snapshot, center and scheduled report without a mood claim"
+        },
+        {
+          "number": 5994,
+          "title": "L38 original durable market publication reaches independent HTTP readers without advancing a failed or stale quote"
+        },
+        {
+          "number": 6633,
+          "title": "funds updates clear stale fields and preserve observed zero with separate provenance"
+        },
+        {
+          "number": 6635,
+          "title": "sector aggregation counts known zero but never mixes THS or unmarked funds into EM sum"
+        },
+        {
+          "number": 6638,
+          "title": "K-line funds UI renders unknown explicitly while displaying genuine zero"
+        },
+        {
+          "number": 6812,
+          "title": "A47 original hotspot samples reach the authenticated HTTP replay and rotation consumer after restart"
+        },
+        {
+          "number": 6813,
+          "title": "A47 existing editor news archive supplies only point-in-time hotspot clues, with revisions and unknowns separate"
+        },
+        {
+          "number": 8502,
+          "title": "private watch uses spare capacity without entering strategy prices or public coverage"
+        },
+        {
+          "number": 8516,
+          "title": "A27 watch budget refuses malformed, duplicate and over-cap identities while keeping private quotes out of strategy"
+        },
+        {
+          "number": 8963,
+          "title": "original trigger identity and price survive restart, fresh quotes cannot revive withdrawn evidence"
+        },
+        {
+          "number": 8964,
+          "title": "watch prices and conditions stay private in the original journal, and equal state does not append"
+        },
+        {
+          "number": 8967,
+          "title": "same-state quotes update the displayed condition gap without rewriting the frozen event, and expiry invalidates a fresh quote"
+        },
+        {
+          "number": 459,
+          "title": "actual user-condition digest contains state, exact reference price, evidence time and risk without a forecast percentage"
+        },
+        {
+          "number": 5786,
+          "title": "manual refresh retains success intent and bypasses automatic throttle"
+        }
+      ],
+      "browserEvidence": [
+        {
+          "script": "V6_BO/scripts/fayo-capability-market-browser-check.js",
+          "scope": "1366/390 CSS: 原HTTP股票池、价格、K线、诊断、资金未知、搜索、分页、指数原始回执、复盘"
+        },
+        {
+          "script": "V6_BO/scripts/fayo-opportunity-visual-browser.cjs",
+          "scope": "1440/390 CSS: 热点热力图、分组盯盘、真实私有读取与编辑/只读角色隔离、历史证据"
+        },
+        {
+          "script": "V6_BO/scripts/fayo-opportunity-radar-browser-check.js",
+          "scope": "1440/390 CSS: 现有盘中机会/历史观察、角色权限和数据缺口边界"
+        }
+      ],
+      "remaining": "实际生产实时供应商数据、全部自选风险/财务/新闻条件、物理设备、真实通知接收与正式部署未认证，继续按其各自原任务验收，不重复计入本参考项。所有本地输入和浏览器测试传输是隔离样本。"
+    }
+  ],
+  "unchanged": "不改原业务、配置、策略、权限、测试、数据或其他专项。只登记原A15的现有参考能力及已通过回执；未将A27或其他未结案项提前标绿。"
+}

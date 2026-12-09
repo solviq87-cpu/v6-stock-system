@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-acceptance-delta",
+  "date": "2026-12-09",
+  "sourceCommit": "e516c0c0a74680affef40cc2eb24a6e3e1a20cea",
+  "originalTaskbook": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_B.txt",
+    "blob": "69766bf8e0316c9276deeeceb86db83987a9ae74",
+    "item": "28"
+  },
+  "priorLedger": {
+    "formal141": 105,
+    "formal41": 26,
+    "combined": 131,
+    "latestNormalMerge": 892
+  },
+  "activation": "仅在本候选原门禁通过并正常合并dev后，按唯一原编号B28裁决，不提前计数；不替代其他编号的独立退出条件。",
+  "summary": {
+    "candidateIds": [
+      "B28"
+    ],
+    "candidateIncrement": 1,
+    "formalBefore": 105,
+    "conditionalFormalAfter": 106,
+    "conditionalCombinedAfter": 132
+  },
+  "inheritedCI": {
+    "basis": "已合并#890的准确运行源码原生及#892实际原生日志均含下列同名编号回执；当前文件身份另读，候选自身仍走原门禁。",
+    "jobs": [
+      147642448227,
+      147654044622
+    ],
+    "nativeCount": 15033,
+    "scope": "既有隔离软件运行回执；不认定生产现场、真实供应商覆盖或真实通知送达。"
+  },
+  "changes": [
+    {
+      "id": "B28",
+      "acceptedCandidate": true,
+      "originalTarget": "行情、策略、财务排雷、政策新闻、风险、模拟盘、复盘联动，但不越过原有门禁。",
+      "assessment": "原七类业务的已有实际联动与身份、时间、权限门禁逐类绑定；不要求另造总链或叠加其他编号的现场条件。",
+      "finding": "原B28缺的是七类业务消费者的完整证据绑定，非新增模块。继承原L14/L15/L17/L18、#862 L24/L31、#883 B05、#884 L26、#885 L03/L04/L30及#890/#892已合并证据。原同一决策从已保存观察至私密回执、读价复核及成交否决，原模拟盘真实隔离账本至原冻结样本复盘。政策和新闻以可验证来源/时点、适用范围、关联及风险线索进入既有研究与风控，保留描述而非因果证明；不将标题线索升级为原L16公告正文事实。既有历史实验工作区按原证券、截点、权限和独立分页只读投影，保留失败、冲突和未知，禁止读取触发执行、恢复或外发。不是声称每一类同时执行于单一真实生产交易，也不是声称全路径现场覆盖。",
+      "domains": [
+        {
+          "domain": "行情",
+          "binding": "原持久行情发布进入独立HTTP消费者，源时点和失败不被刷新；同一报价进入决策、价格复核、成交或明确拒绝。",
+          "native": [
+            5995,
+            2355,
+            2993,
+            4077
+          ]
+        },
+        {
+          "domain": "策略",
+          "binding": "既有候选/原决策冻结、背景工作器、原HTTP与原计划消费者保留同一身份和证据；撤回与损坏不能变成成功。",
+          "native": [
+            6598,
+            2355,
+            2993,
+            5016
+          ]
+        },
+        {
+          "domain": "财务排雷",
+          "binding": "原验证raw reader到完整选股卡、会商和风险因子保持同一风险证据，撤回后原HTTP更新未知，历史不改，私密原件不向无权限方暴露。",
+          "native": [
+            5016,
+            5017
+          ]
+        },
+        {
+          "domain": "政策新闻",
+          "binding": "原存档资讯证券及板块关联、政策版本/生效及样本时点约束、原自动跟随新闻风险门禁，区分标题线索与事实，拒绝未来/撤回、错误证券或范围。",
+          "native": [
+            6934,
+            6944,
+            7246,
+            5453,
+            4911,
+            7627
+          ]
+        },
+        {
+          "domain": "风险",
+          "binding": "同一决策回执至价格复核/成交否决、财务风险完整共享、原新闻冲突保留，风险阻断不得晋级或越过原门禁。",
+          "native": [
+            2355,
+            4911,
+            5016,
+            7627,
+            7628,
+            7394
+          ]
+        },
+        {
+          "domain": "模拟盘",
+          "binding": "原实际隔离HTTP经批准进入模拟成交、账户估值和日报保持三种价格分离；原私密账本结算与原冻结身份关联，不将研究输出变成批准。",
+          "native": [
+            4077,
+            2355,
+            13570
+          ]
+        },
+        {
+          "domain": "复盘",
+          "binding": "原计划、执行报告和反馈HTTP只读保留原档；原FIFO账务结算进入冻结选股复盘，早期截点仍未知，原始账本不变；历史研究报告按截点独立分页并受权限约束。",
+          "native": [
+            2993,
+            13570,
+            7394,
+            8650,
+            8651,
+            8663,
+            12577
+          ]
+        }
+      ],
+      "sourceBlobs": {
+        "V6_BO/server.js": "22a8fe024554d208e0e6ad1df2999721229b4d03",
+        "V6_BO/src/core/intelligence-research.js": "23e630c92b30a4dc3205ccd509f586f6207838e1",
+        "V6_BO/src/core/signal-evidence-chain.js": "783503851c757cb3c676cf8d5738f96bd5ad7a0d",
+        "V6_BO/src/core/decision-center.js": "cb3c1d732219f9ff23c9708cb1be31657bc67efb",
+        "V6_BO/src/core/decision-evidence.js": "b88658f734c83376c8e3ec2a3d039fb9ebf4b1ce",
+        "V6_BO/src/server/decision-evidence-runtime.js": "adcb3f5fd43b7ca610d92e6ca565246b8a826c86",
+        "V6_BO/src/server/decision-center-background.js": "14f93c2943ad37f026dd81b5496ec642164609d5",
+        "V6_BO/src/core/index-news-association.js": "9da479fd6a5ad45ee176614c360409319c541cdf",
+        "V6_BO/src/core/fayo-policy-macro-study.js": "35ff0ccd21ee5c9668d2faf9d5331a99c6075245",
+        "V6_BO/src/core/paper-application-service.js": "b8ae631ba4b9a61fc3eaf4e84c3a5e6b445560ff",
+        "V6_BO/src/core/daily-pick-review.js": "604944007e8e096531615a70616e6c62c9c28d07",
+        "V6_BO/src/core/native-strategy-experiment-view.js": "31e4f559c2322dae6820a85c4b3078d12e9a1167",
+        "V6_BO/src/core/research-workspace.js": "347665304a989a1b2752c86f7ab4ba020a944e9c",
+        "V6_BO/src/core/quote-observation-view.js": "718cc6cf574c60fe681e81cccbfcbfade7f67f00",
+        "V6_BO/tests/fayo-shared-authority-http.test.js": "3a0d27fccc65fc634caa4f8e1521b8cbcbcbd8c9",
+        "V6_BO/tests/research-workspace-http.test.js": "0e69be3534da40fbf2c2cd64e8f7ce394a487164",
+        "V6_BO/tests/decision-evidence-server-contract.test.js": "fce64e17eed567fb9eb42a67d5adc29e043edc28",
+        "V6_BO/tests/fayo-financial-selection-repair.test.js": "20260f0a4cbf80492d5c5c442b593141be000b7c",
+        "V6_BO/tests/shortline-paper-import.test.js": "026339a653126745afed5251c59c84c513429102",
+        "V6_BO/tests/evolution-sources-http.test.js": "b8bc94e187d714e00325d8650e2c84f5f620ad8b",
+        "V6_BO/tests/automatic-entry-preview.test.js": "4e4e99d81bd1dcba62d7e60f20777272366475a1",
+        "V6_BO/tests/intelligent-linkage-theme-http.test.js": "7581cdb340fce5575cdf12506163f4243a98c6ed",
+        "V6_BO/tests/index-news-association.test.js": "715bae7b523b10ec612186e9f06cd8f3adb4d1d3",
+        "V6_BO/tests/fayo-policy-macro-study.test.js": "8e2fcdef0a2d6b6a3d3084db64a208190e5fd830",
+        "V6_BO/tests/intelligent-linkage-event-review-boundaries.test.js": "e5548c3d6adcb18048a92659bd44613a5b32d18e",
+        "V6_BO/tests/issuer-event-linkage.test.js": "93cd0be25cd45468e17381dda7930c8041e4e1cb",
+        "V6_BO/tests/function-integration-closed-loop.test.js": "cebe81c2ae05743e057758f08996563f1833bbe7",
+        "V6_BO/tests/native-strategy-experiment-view.test.js": "bd3114e29e02189c08542a8a21adad87a1b2b78b",
+        "V6_BO/tests/fayo-b05-paper-valuation.test.js": "4225f27aeab1f5fa0298a7b8e22e5d554152fefb"
+      },
+      "native": [
+        {
+          "number": 2355,
+          "title": "same decision travels from persisted trigger and private receipt to read-only price review and original paper execution veto",
+          "result": "ok"
+        },
+        {
+          "number": 2993,
+          "title": "real HTTP connects original quote, plan, execution report and feedback while preserving original private files",
+          "result": "ok"
+        },
+        {
+          "number": 4077,
+          "title": "B05 approved original HTTP plan fill, account valuation and persisted daily report retain separate prices",
+          "result": "ok"
+        },
+        {
+          "number": 4911,
+          "title": "the original explicit-sector news risk gate also applies to automatic system following",
+          "result": "ok"
+        },
+        {
+          "number": 5016,
+          "title": "L18 the original verified raw reader feeds complete candidates and council with the same full financial risks",
+          "result": "ok"
+        },
+        {
+          "number": 5017,
+          "title": "L18 original private HTTP worker updates withdrawn financial evidence and retains historical reader facts",
+          "result": "ok"
+        },
+        {
+          "number": 5453,
+          "title": "F43.1 delayed revision history is retained and mature hypothesis blocked after a later adverse stage",
+          "result": "ok"
+        },
+        {
+          "number": 5995,
+          "title": "L38 original durable market publication reaches independent HTTP readers without advancing a failed or stale quote",
+          "result": "ok"
+        },
+        {
+          "number": 6598,
+          "title": "native background, raw archive worker and original HTTP decision agree after successful and damaged captures",
+          "result": "ok"
+        },
+        {
+          "number": 6934,
+          "title": "current local evidence links explicit securities and sectors without claiming causation",
+          "result": "ok"
+        },
+        {
+          "number": 6944,
+          "title": "server adapter reuses reference-specific gate and matches sectors against archived text and current sector names",
+          "result": "ok"
+        },
+        {
+          "number": 7246,
+          "title": "policy excludes wrong security and future returns, invalid edition clock",
+          "result": "ok"
+        },
+        {
+          "number": 7394,
+          "title": "L20/L21 original HTTP and persisted close reader carry same-scope themes, revisions and risk rejection across restart",
+          "result": "ok"
+        },
+        {
+          "number": 7627,
+          "title": "bullish pattern + issuer risk creates conflict without changing original score, official pool or trading authority",
+          "result": "ok"
+        },
+        {
+          "number": 7628,
+          "title": "risk still surfaces for blocked stocks; strength pool does not promote risk-blocked stocks",
+          "result": "ok"
+        },
+        {
+          "number": 8650,
+          "title": "explicit historical report read returns the original stored data without changing records or guards",
+          "result": "ok"
+        },
+        {
+          "number": 8651,
+          "title": "a changed code observation blocks replay but never blocks archival read or triggers native computation",
+          "result": "ok"
+        },
+        {
+          "number": 8663,
+          "title": "workspace experiment pages are independent from analysis pages, keep the cutoff and never read later registrations",
+          "result": "ok"
+        },
+        {
+          "number": 12577,
+          "title": "real workspace HTTP enforces editor access, private CAS writes, restart/replay, read-only GET/export and zero egress",
+          "result": "ok"
+        },
+        {
+          "number": 13570,
+          "title": "L31 original frozen selection consumes only the actually archived complete FIFO settlement, preserving pre-exit history",
+          "result": "ok"
+        }
+      ],
+      "retainedBoundary": "不将原B28工程联动验收解释为B01/B10全消费者现场一致性、L16真实正文完整核验、L27全部独立批准执行、真实成熟样本、实际生产恢复或通知送达；若原B28自身必要链仍缺实质证据则不结案。"
+    }
+  ],
+  "unchanged": {
+    "businessSource": true,
+    "tests": true,
+    "feesCny": 0,
+    "productionOperations": false,
+    "externalDeliveries": false
+  }
+}

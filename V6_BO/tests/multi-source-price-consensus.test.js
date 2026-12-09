@@ -322,6 +322,13 @@ test('original public probe receipts survive the consensus adapter without refre
  const r=await checkMultiPublicPrices({code:'600519',now,probe,fetchItick:async()=>({id:'itick',status:'unconfigured'})});
  assert.equal(r.status,'sources-agree-unverified');assert.deepEqual(r.sourceStatuses.slice(0,3).map(x=>x.receivedAt),[now,now-100,now-200]);
  assert.equal(r.receiptCoverage.supportingWithLocalReceipt,3);assert.equal(r.receiptCoverage.independentReceiptVerification,false);
+ const staleProbe=async args=>{const report=await probe(args), row=report.sources[0];
+  row.lastQuote={...row.snapshot.quotes[0],timestamp:now-20000};row.receivedAt=now-3000;
+  row.status='stale-or-invalid';delete row.snapshot;return report;};
+ const stale=await checkMultiPublicPrices({code:'600519',now,probe:staleProbe,fetchItick:async()=>({id:'itick',status:'unconfigured'})});
+ assert.equal(stale.sourceStatuses[0].status,'dated-snapshot');assert.equal(stale.sourceStatuses[0].receivedAt,now-3000);
+ assert.equal(stale.sourceStatuses[0].quoteAt,now-20000);assert.equal(stale.sourceStatuses[0].inConsensus,false);
+ assert.equal(stale.canTrade,false);
 });
 
 
@@ -377,4 +384,15 @@ test('original public probe negative declarations survive narrow snapshot valida
   assert.equal(r.sourceStatuses[1].status,patch.receivedAt===null?'invalid-original-reception-time':'contradictory-quote-evidence');
   assert.equal(r.canTrade,false);
  }
+});
+
+
+test('B43 direct public consensus never dispatches optional iTick for an unverified token',async()=>{
+ let calls=0;
+ const r=await checkMultiPublicPrices({code:'600519',now,itickToken:'fixture-only',
+  probe:async()=>{throw Error('fixture public source unavailable');},
+  fetchItick:async()=>{calls++;return src('itick',10);}});
+ assert.equal(calls,0);assert.equal(r.sourceStatuses.find(s=>s.provider==='itick').status,'cost-unverified');
+ assert.equal(r.referencePrice,null);assert.equal(r.canTrade,false);
+ assert.doesNotMatch(JSON.stringify(r),/fixture-only/);
 });

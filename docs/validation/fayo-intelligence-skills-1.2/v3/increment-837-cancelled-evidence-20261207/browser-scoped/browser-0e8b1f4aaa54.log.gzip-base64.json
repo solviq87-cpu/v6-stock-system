@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "representation": "gzip+base64-original-utf8-log",
+  "originalPath": "browser-scoped/browser-0e8b1f4aaa54.log",
+  "originalBytes": 5636,
+  "originalSha256": "a22c4b5aa5f821845ff5c0be0fb8b3e2cdf8e407b252fe2231feeb19a1ac16d4",
+  "originalEncoding": "UTF-8; original BOM, line endings and all whitespace retained as bytes",
+  "gzip": {
+    "mtime": 0,
+    "filename": "",
+    "compressionLevel": 9,
+    "bytes": 979,
+    "sha256": "53749a1c5d71b34c929b95611dd41a10517eb41df24c651ec3152528a35286a3"
+  },
+  "restore": "base64.b64decode(payloadBase64, validate=True), then gzip.decompress; verify originalBytes and originalSha256 before use. Do not decode/re-encode text or trim.",
+  "payloadBase64": "H4sIAAAAAAAC/91Y34/aOBB+56+w/HQnBQVCCIE+naqTetJdVfW1WlXGGTYWjp2zHbgT4n+/cQjZZKGr7YHoFh4i4pl4fnyfx2N/ZE5sgOS6AGKAZYTropTghFbkF6UdDlpghue1VCiw9tcF2dGtyFxOF+NJkgQUJCstZH9ZHJhPpwE1UEoB+PplR0vmFWnIShEaYdfDrTbrJSie04Bax1yFetFoFFC9pgtnKggo1xnQhaqkxMmN0eb40nh3sDWfJ/vgmYHG2xA2WlY+ikuNjKcvWLG5Nk5iVi62gmnbP+wHHy+DYzIf9dFIJjdDYzae3gCNKI5ugAamzaPxGaRGDL4bjS4C6Sy5FQKT2Q0QmKe3ACCd1QDsBoRQy3WJ3xAqrJYMNYg6rJKl0VsLhjCVEcZdxSTJKsOWEogDnA11yW+f/nhHnCiEerSEGSBSc9QrgNnKQAHK2YB4KEujs4rX0DLOoXRMcYzDO7ARsEWnyBd8IWRXP3H4kAJCw1qrHmqWIanL4nFQb8CspN7i+IpJC8HTBI/wu8+Bn3zUDh+i+4Ck+4ys+tfng6Rp0pFvxCOrsVy03uB4pov3WjkM6U9k7SGRJI6nwZPKShjrGqVVJT8xoVytFs2iRmvf2skbD963pO/b67Cc1GX/SdTyvcnZ4bfr/O/m79xK6KseyUQ8m/oiTy1Sc6s/fiAaqcnVlzS0OyfqkZDg/tIR74PXhnJmzb2FcPxOdlE8neX9JuJBznXjaf8/nFDZl+c+G7sBf9P/895/08P+ikjng+euPbQOWbaBKzrUsTvpgNyB+FrTx9H4NKxBx9hpeSxO66PvU65ZHpN0/v/K42Q6f015HMejy8qj78PurTxiw3dX5RFby7sqj8i5V5dH3+d++B5C+7b23giN/fM9ERo79bviczp7w9v9ZBxffdt9ld1R+kPsjuPkx9idXaOtiqPo1KFe93FiOOpU02eNz6BxAXn3dwXWvXRWfFYwRIblD84UQsp4U4HroIbHAy19udf6OaZvEwb/ODCKSZ+wwwjPga+fEkgzsGuny6HTw0IvBR7tbY7H+Ky+cWns4TS4/XDhiOUGQOFZ/yhBxKW/u9kI60/2pXfeIEeIUGXljloGVijwtzjWaXwQl6MdVsDpfcJWuFxXjmyNcEi1ZgJRFJAJL+eSVRZw+g2TImOd3YDW3+PspVZeo77M6IiVxiWBjSnRxl9IiJXgtZw0rKJt1tC+d94D4pvQ0FRKgQk9DOFX72m4SYaVGOKujBU8xDJaMJUNj3iFI0iX41XMGJvGdLAf/Aej0tr+BBYAAA=="
+}

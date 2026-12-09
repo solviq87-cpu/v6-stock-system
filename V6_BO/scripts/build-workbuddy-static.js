@@ -8,7 +8,10 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { TextDecoder } = require('node:util');
 
-const MAX_BYTES = 2 * 1024 * 1024;
+// Local engineering budgets; the provider's actual upload limit is not verified.
+const MAX_BYTES = 8 * 1024 * 1024;
+// JSON may encode one HTML byte as a six-byte escape, plus response metadata.
+const MAX_RESPONSE_BYTES = 6 * MAX_BYTES + 64 * 1024;
 const SCOPE = 'static-frontend-only';
 const BEGIN = '\n<!-- v6-static-release:begin -->\n';
 const END = '\n<!-- v6-static-release:end -->';
@@ -131,4 +134,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { buildWorkBuddyStatic, parseStaticRelease, MAX_BYTES, SCOPE };
+module.exports = { buildWorkBuddyStatic, parseStaticRelease, MAX_BYTES, MAX_RESPONSE_BYTES, SCOPE };

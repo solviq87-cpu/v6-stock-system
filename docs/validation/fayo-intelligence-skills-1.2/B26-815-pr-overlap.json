@@ -1,0 +1,349 @@
+{
+  "checkedAt": "2026-12-06 20:38:29 UTC",
+  "openPRs": [
+    {
+      "pr": 815,
+      "title": "fix(B26): share immutable research inputs and measure actual model dispatches",
+      "draft": false
+    },
+    {
+      "pr": 753,
+      "title": "[FAYO SIGNAL FIELD] 第一至七批：统一视觉、信号简报与最新主线整合候选",
+      "draft": false
+    },
+    {
+      "pr": 792,
+      "title": "FAYO Intelligence Radar 1.0：公开扫描、策略证据、T+1复盘与跨日战绩（整合验收）",
+      "draft": false
+    },
+    {
+      "pr": 774,
+      "title": "fix(V3): 原实验档案缺失、未知计数与分页完整性门禁",
+      "draft": false
+    },
+    {
+      "pr": 703,
+      "title": "FAYO独立深审：真实回执、因果用途、恢复与业务断言修复",
+      "draft": true
+    },
+    {
+      "pr": 702,
+      "title": "FAYO第四阶段续接：120项真实消费者校准与分批源码检查点",
+      "draft": true
+    },
+    {
+      "pr": 751,
+      "title": "FAYO 原141项统一验收索引：承接#748与#749",
+      "draft": false
+    },
+    {
+      "pr": 750,
+      "title": "绯曜 FAYO：原141项一次性真实验收核对及合并证据对账",
+      "draft": false
+    },
+    {
+      "pr": 744,
+      "title": "[FAYO 治理收口] L05 原研究联动完整验收与固定20项缺口销账",
+      "draft": false
+    },
+    {
+      "pr": 736,
+      "title": "AI Developer 3.0 连续双批实测验收成果（待审查）",
+      "draft": true
+    },
+    {
+      "pr": 733,
+      "title": "FAYO AI Developer 3.0 实测第一批（保留待审查成果）",
+      "draft": true
+    },
+    {
+      "pr": 731,
+      "title": "FAYO AI Developer 2.0 实测批次1（仅供审查）",
+      "draft": true
+    },
+    {
+      "pr": 726,
+      "title": "[FAYO 1.2 + 1.3] 统一技能治理、零费用门禁、复盘窗口与资源准入",
+      "draft": true
+    },
+    {
+      "pr": 725,
+      "title": "[FAYO UI 2.0] 第一、二阶段：双端视觉、手动主题与次日复盘证据",
+      "draft": true
+    },
+    {
+      "pr": 708,
+      "title": "FAYO be统一验收纠偏：合法原价夹具与完整失败留档",
+      "draft": true
+    },
+    {
+      "pr": 678,
+      "title": "FAYO保护性优化原始整合记录（保留逐组提交与回滚点）",
+      "draft": true
+    },
+    {
+      "pr": 671,
+      "title": "[FAYO 第三组] 实时状态刷新与SSE重连 第一轮阶段候选",
+      "draft": true
+    },
+    {
+      "pr": 669,
+      "title": "FAYO UX 深度整改（终验集中第1批10项）",
+      "draft": true
+    },
+    {
+      "pr": 676,
+      "title": "绯曜第一组第2轮：飞书原始地址逐字符防错及10项验收记录",
+      "draft": true
+    },
+    {
+      "pr": 677,
+      "title": "绯曜第一组第3轮：历史筛选与双通道诊断隔离、缓存更新及10项验收",
+      "draft": true
+    },
+    {
+      "pr": 675,
+      "title": "[FAYO UI] 原地址防错闭环及第2轮逐项验收",
+      "draft": true
+    },
+    {
+      "pr": 674,
+      "title": "[FAYO UI] 剩余对比度修复及原72项首轮逐项验收",
+      "draft": true
+    },
+    {
+      "pr": 673,
+      "title": "[FAYO 双端最终组合验收候选] 第一组UI联动 + 第二组深度布局",
+      "draft": true
+    },
+    {
+      "pr": 672,
+      "title": "[FAYO 第一组续作] 飞书配置读取器同步重入与退出取消修复",
+      "draft": true
+    },
+    {
+      "pr": 670,
+      "title": "[FAYO UI技术/飞书防错] 两批续作候选：配置重读、原始地址核对与数据状态",
+      "draft": true
+    },
+    {
+      "pr": 668,
+      "title": "绯曜 FAYO：双端UI整改、飞书双通道诊断与配置连续性防护",
+      "draft": true
+    }
+  ],
+  "results": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 753,
+        "error": false,
+        "matches": []
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 792,
+        "error": false,
+        "matches": [
+          "V6_BO/server.js",
+          "V6_BO/src/research/automatic-research.js"
+        ]
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 774,
+        "error": false,
+        "matches": []
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 703,
+        "error": false,
+        "matches": []
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 702,
+        "error": false,
+        "matches": [
+          "V6_BO/server.js",
+          "V6_BO/src/core/research-interaction-workbench.js"
+        ]
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 751,
+        "error": false,
+        "matches": []
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 750,
+        "error": false,
+        "matches": []
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 744,
+        "error": false,
+        "matches": []
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 736,
+        "error": false,
+        "matches": []
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 733,
+        "error": false,
+        "matches": []
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 731,
+        "error": false,
+        "matches": []
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 726,
+        "error": false,
+        "matches": []
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 725,
+        "error": false,
+        "matches": []
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 708,
+        "error": false,
+        "matches": []
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 678,
+        "error": false,
+        "matches": [
+          "V6_BO/server.js"
+        ]
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 671,
+        "error": false,
+        "matches": [
+          "V6_BO/server.js"
+        ]
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 669,
+        "error": false,
+        "matches": []
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 676,
+        "error": false,
+        "matches": []
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 677,
+        "error": false,
+        "matches": []
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 675,
+        "error": false,
+        "matches": []
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 674,
+        "error": false,
+        "matches": []
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 673,
+        "error": false,
+        "matches": []
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 672,
+        "error": false,
+        "matches": []
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 670,
+        "error": false,
+        "matches": []
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "pr": 668,
+        "error": false,
+        "matches": []
+      }
+    }
+  ],
+  "scope": "read-only overlap audit; no other branch modified or merged",
+  "resolution": "792 original optional pattern readout retained as a future integration requirement; 702 old explanation additions already present and strengthened in current dev; 678/671 shared server filename requires normal future merges; no new single-model-interface competing PR."
+}

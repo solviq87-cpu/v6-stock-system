@@ -1,0 +1,88 @@
+{
+  "baselineSha": "6c1766a6f3401529f1e81d555c443a528f4f05ea",
+  "scopeEnumerationComplete": false,
+  "completionRate": null,
+  "productionDeployed": false,
+  "tests": {
+    "command": "node --test tests/market-request-governor.test.js tests/paper-account-ledger.test.js tests/paper-fill-evidence.test.js tests/pick-review-horizons.test.js",
+    "pass": 61,
+    "fail": 0,
+    "skip": 0
+  },
+  "sources": [
+    {
+      "name": "zzshare",
+      "sha": "a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4",
+      "files": [
+        {
+          "path": "LICENSE",
+          "sha256": "175e1df9f7ad4dd51e39072fd8a7f08daba04db911b4846921ac3199199a0870"
+        },
+        {
+          "path": "README.md",
+          "sha256": "d4702e0214b1d6cb33d7abc43f79facca8381ee9a2d0f97640f281e1fff2419c"
+        },
+        {
+          "path": "zzshare/core.py",
+          "sha256": "94d43e3b591562153af72a4cf989a150d48906ca988415697cc88f0101264076"
+        },
+        {
+          "path": "test/test_transport_offline.py",
+          "sha256": "072400ab2a8d978694cf8122ca5d5016b2d921b5c708bf1ccd9273950d34c0fe"
+        }
+      ]
+    },
+    {
+      "name": "a-stock-data",
+      "sha": "0121f1ed0fa44025c13f96cb8b03062b31fc3938",
+      "files": [
+        {
+          "path": "LICENSE",
+          "sha256": "199bab40163ad21135c2c4d5db43bffdadb14ed80762b048f04931cc48700bbf"
+        },
+        {
+          "path": "README.md",
+          "sha256": "bda3cfbeef2cf7410a625fb800bfacfa11d9e831fb1b0c87174f80531e211eda"
+        },
+        {
+          "path": "SKILL.md",
+          "sha256": "24a445b990cf7aea46399c5f0b0a54c1fbfb157417fe39de3d2249a2b7408d12"
+        },
+        {
+          "path": "tests/test_official_data.py",
+          "sha256": "f4c62fb65753dc68ce94fe613e96d44444ca358b33142535243067e5f8acf107"
+        },
+        {
+          "path": "tests/test_v37_adjust_factor.py",
+          "sha256": "2bcc4c6409536c653fa007d3f9c33c1d6f21dbf97d80b0680fd3ca96e7166bcc"
+        }
+      ]
+    },
+    {
+      "name": "risk-aware",
+      "sha": "bb7603cbe6728b26ce2bc27d2cbd97d11928eda1",
+      "files": [
+        {
+          "path": "LICENSE",
+          "sha256": "6a18ea2827c5e5c6b90c40bc1dbff67c09d21a1c4af865119c4be223ee3d8978"
+        },
+        {
+          "path": "README.md",
+          "sha256": "0b816741feee666b326ccc5b57b5be906bb39210484297071d1f9d714a0fd3ee"
+        },
+        {
+          "path": "pyproject.toml",
+          "sha256": "f9914862fbeec4fbe856c8b7941568f66207247d07f5a152e4c2c7f461d4fb6e"
+        },
+        {
+          "path": "src/riskaware/arena.py",
+          "sha256": "4660ea963e2c5ea0b40ac4388590a809c14f1af4b027a8d164be63229f7c61d2"
+        },
+        {
+          "path": "src/riskaware/research/bench.py",
+          "sha256": "deedba1f6845cf2bf496681a41a185126b6331bbf732f129ed1318a5bed53d01"
+        }
+      ]
+    }
+  ]
+}

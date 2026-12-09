@@ -61,6 +61,24 @@ const open=fs.openSync;fs.openSync=function(file,flags,...args){if(exists(guard)
   }finally{fs.unlinkSync(slow);}assert.equal((await pending).body.ok,true);
   assert.equal(fs.existsSync(mutations),false);assert.equal(fs.existsSync(egress),false);
   await stop();fs.unlinkSync(guard);
+  // Actual original HTTP settings -> guarded worker -> private diagnostic
+  // chain -> workspace/export. It never needs a second public endpoint/store.
+  port=await boot(root);
+  const beforeKnowledge=require('../src/core/research-workspace-store').readEvents(root),knowledge={action:'record-knowledge',requestId:'http_knowledge_001',expectedRevision:beforeKnowledge.filter(e=>e.kind==='diagnostic').length,value:{sourceId:runId,previousId:null,validUntil:Date.now()+86400000}};
+  assert.equal((await request(port,'/api/research/workspace',viewer,knowledge)).status,403);
+  const knowledgeSaved=await request(port,'/api/research/workspace',editor,knowledge);assert.equal(knowledgeSaved.status,200,JSON.stringify(knowledgeSaved.body));
+  assert.equal((await request(port,'/api/research/workspace',editor,knowledge)).body.reused,true);
+  let kv=(await request(port,'/api/research/workspace',editor)).body.result.knowledgeIndex;
+  assert.equal(kv.current[0].recordId,knowledgeSaved.body.recordId);const knowledgeAt=kv.rows[0].recordedAt;
+  const withdrawal={action:'withdraw-knowledge',requestId:'http_knowledge_withdraw_001',expectedRevision:kv.diagnosticRevision,value:{recordId:knowledgeSaved.body.recordId}};
+  assert.equal((await request(port,'/api/research/workspace',viewer,withdrawal)).status,403);
+  assert.equal((await request(port,'/api/research/workspace',editor,withdrawal)).status,200);
+  await stop();port=await boot(root);fs.writeFileSync(guard,'knowledge current/replay/export only');
+  kv=(await request(port,'/api/research/workspace',editor)).body.result.knowledgeIndex;assert.equal(kv.rows[0].status,'withdrawn');assert.deepEqual(kv.current,[]);
+  assert.deepEqual((await request(port,'/api/research/workspace?export=1',editor)).body.result.knowledgeIndex.current,[]);
+  assert.equal((await request(port,'/api/research/workspace?asOf='+knowledgeAt,editor)).body.result.knowledgeIndex.rows[0].status,'current-research');
+  assert.deepEqual(require('../src/core/research-workspace-store').readEvents(root).slice(0,beforeKnowledge.length),beforeKnowledge);assert.equal(fs.existsSync(mutations),false);assert.equal(fs.existsSync(egress),false);
+  fs.unlinkSync(guard);await stop();
   // Control time only in this disposable worker copy; production has no clock override.
   const forecastRoot=path.join(dir,'forecast-workspace'),clockFile=path.join(dir,'synthetic-clock'),F=require('../src/core/model-forward-evaluation'),S=require('../src/core/research-workspace-store'),D=require('../src/core/research-workspace-decision');
   const {at}=require('./helpers/research-workspace-fixtures'),data=D.buildWorkspaceDecision(fixture()),seed=S.appendEvent(forecastRoot,'analysis',data,{requestId:'http_model_origin_001',now:data.asOf});
@@ -86,5 +104,26 @@ const open=fs.openSync;fs.openSync=function(file,flags,...args){if(exists(guard)
   for(const command of [settings,review,body])assert.equal((await request(port,'/api/research/workspace',editor,command)).status,409,'replica refuses every workspace mutation');
   assert.equal((await request(port,workbench,editor,{...template,expectedRevision:1,requestId:'replica_template_001'})).status,403);
   assert.deepEqual(S.readEvents(root),original);assert.deepEqual(S.readEvents(templateRoot),originalTemplates);
+
+  // New archive pagination uses the same private, replica-readable GET boundary.
+  const pageAt=Date.now(),archiveFlags={researchOnly:true,canTrade:false,canNotify:false,productionWeightsChanged:false};
+  for(let i=0;i<24;i++)S.appendEvent(root,'diagnostic',{type:require('../src/core/native-strategy-experiment').REGISTER,experimentId:'http_page_'+i,
+   scope:{symbols:['600001']},configuration:{initialCash:1000000},implementation:{fingerprint:'a'.repeat(64)},...archiveFlags},{requestId:'http_page_register_'+i,now:pageAt+i});
+  fs.writeFileSync(clockFile,String(pageAt+10000));const archiveBefore=S.readEvents(root);fs.writeFileSync(guard,'readonly archive paging');
+  const pageQuery='/api/research/workspace?symbol=600001&offset=2&asOf='+(pageAt+100);
+  assert.equal((await request(port,pageQuery+'&experimentOffset=20',viewer)).status,403);
+  const first=await request(port,pageQuery,editor),last=await request(port,pageQuery+'&experimentOffset=20',editor);
+  assert.equal(first.status,200);assert.equal(last.status,200);assert.equal(last.body.result.runs.offset,2);
+  assert.equal(first.body.result.nativeExperiments.rows.length,20);assert.equal(last.body.result.nativeExperiments.rows.length,4);
+   assert.equal(first.body.result.nativeExperiments.storageAvailability,'verified');assert.equal(last.body.result.nativeExperiments.storageAvailability,'verified');
+  assert.equal(last.body.result.nativeExperiments.offset,20);assert.equal(last.body.result.nativeExperiments.pagingSupported,true);
+  assert.equal(new Set([...first.body.result.nativeExperiments.rows,...last.body.result.nativeExperiments.rows].map(x=>x.experimentId)).size,24);
+  const earlier=await request(port,'/api/research/workspace?symbol=600001&asOf='+(pageAt+12)+'&experimentOffset=20',editor);
+  assert.equal(earlier.body.result.nativeExperiments.total,13);assert.equal(earlier.body.result.nativeExperiments.rows.length,0);
+  const archiveExport=await request(port,pageQuery+'&experimentOffset=20&export=1',editor);
+  assert.equal(archiveExport.body.result.nativeExperiments.rows.length,4);assert.equal(archiveExport.body.result.nativeExperiments.report,null);assert.equal(archiveExport.body.result.nativeExperiments.storageAvailability,'verified');
+  for(const raw of ['-1','1.5','2001','true','0&experimentOffset=20'])assert.equal((await request(port,pageQuery+'&experimentOffset='+raw,editor)).status,422);
+  assert.deepEqual(S.readEvents(root),archiveBefore);fs.unlinkSync(guard);
+
  }finally{await stop();fs.rmSync(dir,{recursive:true,force:true});}
 });

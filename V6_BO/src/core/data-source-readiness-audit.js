@@ -11,6 +11,8 @@ const PROVIDERS=new Set(['tencent','eastmoney','sina']);
 
 // Static review, never a runtime or authorization receipt.
 const WIRING=Object.freeze({
+ "eastmoney-financials":["manual-research-archive","V6_BO/src/core/public-stock-financials.js","V6_BO/src/core/decision-evidence.js","V6_BO/src/strategy/research36-observation.js"],
+ "eastmoney-stock-flow":["manual-research-archive","V6_BO/src/core/public-market-context.js","V6_BO/src/core/stock-observation-research.js"],
  "eastmoney":["mainline-quote","V6_BO/em.js","V6_BO/holdings.js"],
  "tencent":["mainline-quote","V6_BO/em.js","V6_BO/holdings.js"],
  "sina":["mainline-quote","V6_BO/em.js"],
@@ -66,10 +68,13 @@ const REVIEWED_NEEDS = {
  },
  'cn-financial-period': {
   // The public Eastmoney quote route has a different contract. Do not inherit its permissions.
-  routes: [], required: ['symbol','reportDate','publicationDate','currency'], optional: ['updatedDate','ROEJQ','ZCFZL','PARENTNETPROFITTZ','TOTALOPERATEREVETZ','NCO_NETPROFIT','operatingCashToProfit'],
+  routes: ['eastmoney-financials'], required: ['symbol','reportDate','publicationDate','currency'], optional: ['updatedDate','ROEJQ','ZCFZL','PARENTNETPROFITTZ','TOTALOPERATEREVETZ','NCO_NETPROFIT','operatingCashToProfit'],
   period: 'report-period', coverage: '东方财富报表供应行，财报更正及首次实际公开时间另核',
-  unregisteredImplementation: {source:'eastmoney-financials', market:'CN', upstreamGroup:'eastmoney',
-   sourcePaths:['V6_BO/src/core/public-stock-financials.js','V6_BO/src/core/decision-evidence.js','V6_BO/src/strategy/research36-observation.js']},
+ },
+ 'cn-stock-funds': {
+  routes: ['eastmoney-stock-flow'], required: ['symbol','tradeDate','unit','mainNetInflow'],
+  optional: ['smallNetInflow','midNetInflow','bigNetInflow','superNetInflow','retrievedAt','sourceTimestamp'],
+  period: '1d', coverage: '现有个股资金流原始记录，人民币元供应商订单规模估算；接收时间不等于原始源时点，实际授权和完整覆盖待核',
  },
  'us-company-fact': {
   routes: ['sec-edgar'], required: ['cik','tag','unit','accession','reportedEnd','filedDate','reportedValue'],
@@ -167,7 +172,7 @@ function consistentHttp(status,code){
 }
 function assertIdentity(row,snapshot,routeById){
  const source=routeById.get(row.provider);
- if(!source||source.adapter!=='public-quote-probe'||
+ if(!source||source.adapter!=='public-quote-probe'||source.market!=='CN'||source.dataClass!=='a-share-quote'||source.upstreamGroup!==row.provider||
   ['id','source','quoteSource'].some(k=>row[k]!==undefined&&row[k]!==row.provider)||
   row.upstreamGroup!==undefined&&row.upstreamGroup!==source.upstreamGroup||
   ['code','symbol'].some(k=>row[k]!==undefined&&row[k]!==snapshot.code)||

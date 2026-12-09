@@ -1,0 +1,23 @@
+{
+  "scope": "local-full-native-regression-not-production-acceptance",
+  "command": "V6_MODEL_PYTHON=/workspace/fayo-model-test-venv/bin/python OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 npm test --prefix V6_BO",
+  "result": {
+    "tests": 13920,
+    "pass": 13919,
+    "fail": 0,
+    "skipped": 1,
+    "cancelled": 0
+  },
+  "fullLogSha256": "6b1d42c83149a34c58441d01d2c1791521d90ba0be998f2eeab05ae86264cc41",
+  "fullLogBytes": 3355527,
+  "fullLogWorkspacePath": "/workspace/v3-full-with-models.log",
+  "sourceFileSha256": {
+    "V6_BO/src/core/strategy-portfolio-lab.js": "5930a4224bd31c03ef855e4031914567ab8db9d270c5ce8e7aa237a6b0fa420c",
+    "V6_BO/public/nova/strategy-comparison-view.mjs": "dbd67b362c2e573934469fd67bf7aa58b0fe62e5b20d2f93701d470ae0eb2749",
+    "V6_BO/tests/strategy-portfolio-daily-state.test.js": "3a3c544d28b8fed92562ca33801e358dc52a9a3c810147f3040975f35beef2de"
+  },
+  "skippedReason": "actual PowerShell wrapper: pwsh unavailable on Linux test host",
+  "exactGitCommitPending": true,
+  "ciApproval": false,
+  "productionCertified": false
+}

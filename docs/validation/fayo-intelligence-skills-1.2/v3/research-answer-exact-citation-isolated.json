@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "scope": "原41项D08、A03：实际研究问答引用身份；不新增执行包",
+  "baselineCommit": "26209d96c4a125bdb55a278a88aacc4fad5e5e83",
+  "baselineBlobs": {
+    "V6_BO/src/core/research-interaction-workbench.js": "c075039e74ea24f39c9985b61177b1aafe42dd2f",
+    "V6_BO/src/core/research-explanation-contract.js": "5fb992e8cd80c75ed379c1ce796984e47b43f3cf"
+  },
+  "candidateBlobs": {
+    "V6_BO/src/core/research-interaction-workbench.js": "080b48367fb94311bfa4bbacbc17b1e68bb28bae",
+    "V6_BO/src/core/research-explanation-contract.js": "70aacb829f15541ab074b485e6653aa5d9852d09",
+    "V6_BO/tests/stage4-ai-explanation-close.test.js": "dcd2e2bbd479bd672f6641c0fe61642ecb92911f"
+  },
+  "method": "提取实际旧/新validateExplanation执行，合成事实与引用，V8隔离（非原生Node或实际模型、HTTP）；三个候选源码/测试语法编译通过。原生新增问答、归档、引用与历史收盘日期回归待准确CI。",
+  "cases": [
+    {
+      "name": "valid condition",
+      "expected": true,
+      "old": true,
+      "candidate": true
+    },
+    {
+      "name": "valid explicit close",
+      "expected": true,
+      "old": true,
+      "candidate": true
+    },
+    {
+      "name": "equal scalar wrong day",
+      "expected": false,
+      "old": true,
+      "candidate": false
+    },
+    {
+      "name": "generic price",
+      "expected": false,
+      "old": true,
+      "candidate": false
+    },
+    {
+      "name": "valid code",
+      "expected": true,
+      "old": true,
+      "candidate": true
+    },
+    {
+      "name": "unverified code",
+      "expected": false,
+      "old": true,
+      "candidate": false
+    },
+    {
+      "name": "history group code",
+      "expected": false,
+      "old": true,
+      "candidate": false
+    },
+    {
+      "name": "wrong numeric condition",
+      "expected": false,
+      "old": false,
+      "candidate": false
+    },
+    {
+      "name": "revoked code",
+      "expected": false,
+      "old": true,
+      "candidate": false
+    }
+  ],
+  "counts": {
+    "baselinePassed": 4,
+    "candidatePassed": 9,
+    "total": 9
+  },
+  "boundaries": [
+    "后台原已核对引用与展示层逐项匹配；缺失仍未知",
+    "封存未复权收盘声明仅允许同证券原条件明确绑定同日收盘，不根据相同数值推断时点",
+    "模型回执摘要纳入原引用及已核对的上下文身份；不把语言模型回答认证为外部真实",
+    "保持原单次可选模型接口，无外部请求、生产写入、权重或正式准入变化",
+    "原41分母及原141统计不变"
+  ],
+  "productionWrites": [],
+  "newFees": 0
+}

@@ -1,0 +1,45 @@
+{
+  "recordedAt": "2026-12-05T23:33:59.024512+00:00",
+  "base": "af7608aa888c4d9dc4489367e7385cd1e3768007",
+  "sameFiveGroupsBefore": {
+    "pass": 0,
+    "fail": 5
+  },
+  "consumerFiles": [
+    "V6_BO/tests/evolution-market-integration.test.js",
+    "V6_BO/tests/phase4-workspace-fourteen-replay.test.js",
+    "V6_BO/tests/evolution-operating-evidence.test.js",
+    "V6_BO/tests/research-risk-strength-boundaries.test.js",
+    "V6_BO/tests/research-stage4-indicators-a.test.js",
+    "V6_BO/tests/evolution-statistics.test.js",
+    "V6_BO/tests/vendor-format-drift-stage4.test.js",
+    "V6_BO/tests/evolution-workflow-diagnostic-version.test.js",
+    "V6_BO/tests/phase4-learning-cohort-integrity.test.js",
+    "V6_BO/tests/evolution-model-cache.test.js",
+    "V6_BO/tests/evolution-sources-http.test.js",
+    "V6_BO/tests/evolution-server-integration.test.js",
+    "V6_BO/tests/research-stage4-indicator-evidence.test.js",
+    "V6_BO/tests/evolution-operating-safety.test.js",
+    "V6_BO/tests/research-stage4-validation-review.test.js"
+  ],
+  "consumers": {
+    "pass": 115,
+    "fail": 0,
+    "skip": 0
+  },
+  "ordinaryComparison": "risk-strength-compat.json",
+  "sourceSha256": {
+    "V6_BO/src/core/research-risk-adjusted-strength.js": "901c364c49c5f8c5c3cd497f2a5d897140264b69788bf5b86e91ff220d2956e8",
+    "V6_BO/tests/research-risk-strength-boundaries.test.js": "fdae315b45e44075cadac74dcce37365a8ebb478a6fd1de4cf5be6bfd1f4b4a0"
+  },
+  "scope": "offline synthetic numeric evidence only, not certified real risk scores or returns",
+  "productionWritten": false,
+  "exactHeadCi": "pending",
+  "commands": [
+    "FAYO_STRENGTH_MODULE=<fixed-base-module> node --test V6_BO/tests/research-risk-strength-boundaries.test.js",
+    "node --test <consumerFiles listed in this receipt>",
+    "npm run check --prefix V6_BO",
+    "npm run check:tactics --prefix V6_BO (original pinned TypeScript from adjacent worktree)",
+    "npm run test:governance"
+  ]
+}

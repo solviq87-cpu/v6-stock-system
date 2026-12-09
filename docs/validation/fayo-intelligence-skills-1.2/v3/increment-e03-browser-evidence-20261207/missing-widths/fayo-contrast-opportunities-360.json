@@ -1,0 +1,119 @@
+{
+  "label": "opportunities-360",
+  "scope": "visible HTML text on resolvable solid surfaces; SVG, images, gradients and composited backgrounds require review",
+  "checked": 291,
+  "pass": 286,
+  "fail": 0,
+  "unresolved": 5,
+  "exempt": 0,
+  "truncated": false,
+  "unresolvedReasons": {
+    "composited-effect": 5
+  },
+  "failExamples": [],
+  "unresolvedExamples": [
+    {
+      "tag": "span",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "composited-effect"
+    },
+    {
+      "tag": "span",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "composited-effect"
+    },
+    {
+      "tag": "span",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "composited-effect"
+    },
+    {
+      "tag": "span",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "composited-effect"
+    },
+    {
+      "tag": "span",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "composited-effect"
+    }
+  ],
+  "svgElements": 17,
+  "elementsVisited": 1027,
+  "surfaceProfiles": [
+    {
+      "node": "span",
+      "kind": "text",
+      "originalReason": "composited-effect",
+      "foreground": [
+        85,
+        90,
+        112,
+        1
+      ],
+      "threshold": 4.5,
+      "base": "opaque-solid",
+      "obstacles": [],
+      "layers": [
+        {
+          "node": "nav.fy-dock",
+          "color": [
+            255,
+            255,
+            255,
+            1
+          ],
+          "image": null,
+          "effects": [],
+          "filteredBackdrop": true
+        }
+      ],
+      "status": "pass",
+      "minRatio": 6.812,
+      "maxRatio": 6.812,
+      "count": 4
+    },
+    {
+      "node": "span",
+      "kind": "text",
+      "originalReason": "composited-effect",
+      "foreground": [
+        85,
+        69,
+        165,
+        1
+      ],
+      "threshold": 4.5,
+      "base": "opaque-solid",
+      "obstacles": [],
+      "layers": [
+        {
+          "node": "button",
+          "color": [
+            233,
+            227,
+            251,
+            1
+          ],
+          "image": null,
+          "effects": [],
+          "filteredBackdrop": false
+        }
+      ],
+      "status": "pass",
+      "minRatio": 6.058,
+      "maxRatio": 6.058,
+      "count": 1
+    }
+  ]
+}

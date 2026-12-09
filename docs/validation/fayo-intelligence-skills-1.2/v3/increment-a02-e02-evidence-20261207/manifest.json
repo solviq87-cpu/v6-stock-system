@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "reviewedSourceHead": "fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+  "reviewedSourceTree": "9432a16778bbf130c1dfefcb5c780c216f7d9c75",
+  "scope": "原41 A01/A02/A05与E02原退出条件独立复核；准确完整CI/正常合并另绑定，不代签子研究或生产",
+  "files": [
+    {
+      "path": "a02-independent-review.json",
+      "bytes": 1022065,
+      "sha256": "f6a943baea34d0a24492cb7acf10bc58379abd5cf99b499594f22b64ce77f19e"
+    },
+    {
+      "path": "a02-original-taskbook-excerpts.json",
+      "bytes": 8750,
+      "sha256": "79222485f6f5a00774dfe11495049f13166819f352a2aa2b576ef3edbb3fd6f1"
+    },
+    {
+      "path": "a02-four-evolved-paths.patch",
+      "bytes": 7807,
+      "sha256": "1b87bbb8aa8551738d67e089ce5e27319aff994a49f971c70acbfe52dea635b9"
+    },
+    {
+      "path": "e02-independent-scope-review.json",
+      "bytes": 6623,
+      "sha256": "15c3e2e09e25a5e698da1b5b133c8ad1360dbd44eb3d584ef1a69343f7de7a39"
+    },
+    {
+      "path": "a01-a05-independent-review.json",
+      "bytes": 23960,
+      "sha256": "7745cd1a802939b0dab429d12d87ec11165b1597fe4140f68f66c254df45aa76"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+TAP version 13
+# Subtest: L20/L21 close-pool promotion and ratios respect every declared universe alias
+ok 1 - L20/L21 close-pool promotion and ratios respect every declared universe alias
+  ---
+  duration_ms: 10.51495
+  type: 'test'
+  ...
+# Subtest: L20 promotion archive retains original universe fields across recreation and does not match another scope
+ok 2 - L20 promotion archive retains original universe fields across recreation and does not match another scope
+  ---
+  duration_ms: 17.253696
+  type: 'test'
+  ...
+# Subtest: L20/L21 row scope and malformed universe declarations cannot qualify a complete close pool
+ok 3 - L20/L21 row scope and malformed universe declarations cannot qualify a complete close pool
+  ---
+  duration_ms: 5.05311
+  type: 'test'
+  ...
+# Subtest: L21 linked research rejects nested withdrawals and expiration at context, pair, pool and row boundaries
+ok 4 - L21 linked research rejects nested withdrawals and expiration at context, pair, pool and row boundaries
+  ---
+  duration_ms: 8.026365
+  type: 'test'
+  ...
+# Subtest: L20/L21 linked research checks pool providers and every declared scope without borrowing parent identity
+ok 5 - L20/L21 linked research checks pool providers and every declared scope without borrowing parent identity
+  ---
+  duration_ms: 1.247748
+  type: 'test'
+  ...
+# Subtest: L20/L21 original close-review consumer keeps dated themes and descriptive risks while withholding incompatible pool ratio
+ok 6 - L20/L21 original close-review consumer keeps dated themes and descriptive risks while withholding incompatible pool ratio
+  ---
+  duration_ms: 56.956288
+  type: 'test'
+  ...
+# Subtest: L20 chosen pool classification and roles cannot be replaced by another same-day population
+not ok 7 - L20 chosen pool classification and roles cannot be replaced by another same-day population
+  ---
+  duration_ms: 15.001066
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/intelligent-linkage-theme-scope-receipts.test.js:80:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   '另一个范围'
+    -   '同行业'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: '同行业'
+  actual:
+    0: '另一个范围'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/intelligent-linkage-theme-scope-receipts.test.js:87:9)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: L21 same-batch broken pool enters original theme risk observation without turning into a prediction
+not ok 8 - L21 same-batch broken pool enters original theme risk observation without turning into a prediction
+  ---
+  duration_ms: 1.361434
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/intelligent-linkage-theme-scope-receipts.test.js:93:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'status')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/intelligent-linkage-theme-scope-receipts.test.js:97:30)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 6
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 318.361541

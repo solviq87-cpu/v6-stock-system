@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-09",
+  "sourceCommit": "78e4fc2ee85830c911b3d5ea51d6992d24698fd0",
+  "priorFormal": {
+    "original141": 113,
+    "original41": 26,
+    "total": 139
+  },
+  "originalTaskbook": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_B.txt",
+    "blob": "69766bf8e0316c9276deeeceb86db83987a9ae74",
+    "item": "17"
+  },
+  "activation": {
+    "merged": false,
+    "condition": "原B17自身目标的工程研究机制及证据范围独立审核；准确新组合原必要门禁成功、正常合并且受测内容一致后仅按唯一B17计数，不将受控研究测试认证为真实多环境投资效果。若原B17自身必须真实多环境样本而未取得，保持未结案。"
+  },
+  "inheritedCI": {
+    "sourcePR": 899,
+    "exactHead": "67e00528f571b8f6bd2c8f4e4ccd54c7359d7747",
+    "mergedCommit": "78e4fc2ee85830c911b3d5ea51d6992d24698fd0",
+    "native": {
+      "run": 48136516902,
+      "job": 147726913710,
+      "tests": 15033,
+      "pass": 15033,
+      "fail": 0,
+      "skipped": 0,
+      "matchedReceiptCount": 22
+    },
+    "browser": {
+      "run": 48136516893,
+      "conclusion": "success"
+    },
+    "commitCoverage": {
+      "run": 48136516863,
+      "conclusion": "success"
+    },
+    "basis": "本轮实际读取原生完整日志，逐个定位成功标题；固定dev源文件与上述正式合并版本核对。"
+  },
+  "changes": [
+    {
+      "id": "B17",
+      "acceptedCandidate": true,
+      "originalTarget": "研究不同市场环境下的策略表现，不凭短期结果自动调整生产权重。",
+      "assessment": "original-market-regime-research-and-no-automatic-production-reweighting",
+      "finding": "原public-rule-forward-audit按固定规则、证券、原信号日、隔离时间窗口及1/5/20/60交易日结果建档，按ruleId、marketRegime及horizon分组计算描述性表现；原市场证据不足标unknown，系统性下跌不删除任何负面或无法成交结果。原complete-workbench在明确选择validatePublicRules后实际调用原审计，既有认证HTTP前端路径展示独立结果及阻塞，默认不运行昂贵研究。原research-rule-weight-review要求至少两类明确市场环境、独立窗口/去重/成本及有效数据，不足返回insufficient-evidence；仅输出人工审查标签，recommendedDeltaPct=null、weightsChanged=false、autoPromotion=false、canTrade=false。原repair-pattern-evaluation独立按up/sideways/down/unknown及训练/验证/测试窗口统计，拒绝事后市场分类和跨界标签；原intelligence-execution-validation按市场环境、策略和周期分层，保留成本压力及拒绝晚到结算，不授予生产晋级。原factor-learning-reliability识别市场分组方向相反、未知市场与短期反转，研究调整与正式权重分离。上述是原研究机制、门禁及消费者的可执行工程证据，并非实际市场多环境收益、样本外有效性或生产启用认证。",
+      "sourceBlobs": {
+        "V6_BO/src/strategy/public-rule-forward-audit.js": "ddc8d949a6971298c59afd349b81b32991edb73d",
+        "V6_BO/src/strategy/research-rule-weight-review.js": "394fcdbaaf27cfbd68bb620f891e100b88093258",
+        "V6_BO/src/core/complete-workbench.js": "4f40df0fdfe20df07a19a97bcbd992a92d6c933a",
+        "V6_BO/src/strategy/repair-pattern-evaluation.js": "e988254b9c3859cc6ae1c486f016133aa0c23f3b",
+        "V6_BO/src/core/intelligence-execution-validation.js": "5c321c29423056f9d2ae2f4a05989018201d96d7",
+        "V6_BO/src/core/factor-learning-reliability.js": "623a53300c3e96596a8661f5c023864457e58264",
+        "V6_BO/tests/public-rule-forward-audit.test.js": "a5e7d43999f838a820ad782bce4544b05c23b8e7",
+        "V6_BO/tests/research-rule-weight-review.test.js": "22590ffcfc51eac74afc4ddb340d82364705db30",
+        "V6_BO/tests/public-rule-audit-ui.test.js": "a592396182481dcef8c19a9ac6e42a393fe6e826",
+        "V6_BO/tests/repair-pattern-evaluation.test.js": "c5e77da309367d0671c0d0062839ad7a257ccbea",
+        "V6_BO/tests/intelligence-execution-validation.test.js": "b0e7c1f8816df631b743eb65eccc9e13a838b5b4",
+        "V6_BO/tests/factor-learning-reliability.test.js": "3d918a9ca00b0b6ee05d4d7ee25a62f493e86257"
+      },
+      "nativeEvidence": [
+        {
+          "number": 3200,
+          "title": "opposing bull/weak-market regimes block a misleading overall positive IC"
+        },
+        {
+          "number": 3201,
+          "title": "regime comparison never treats unknown market labels as proven context"
+        },
+        {
+          "number": 3202,
+          "title": "unstable improvement across validation halves blocks promotion"
+        },
+        {
+          "number": 3204,
+          "title": "late five-session block reversal pauses automatic research reweighting despite positive overall and recent-half IC"
+        },
+        {
+          "number": 7066,
+          "title": "cost stress recalculates actual ledger fees and additive slippage without using adjusted-price labels"
+        },
+        {
+          "number": 7069,
+          "title": "WF phase validation cannot reuse a settlement first recorded after the holdout boundary"
+        },
+        {
+          "number": 7073,
+          "title": "full research report exposes actual execution validation even when HFQ IC history is insufficient"
+        },
+        {
+          "number": 10535,
+          "title": "web option is opt-in, non-live and description includes horizons"
+        },
+        {
+          "number": 10536,
+          "title": "checked box runs authenticated existing research endpoint and prints blocked statistics"
+        },
+        {
+          "number": 10537,
+          "title": "unchecked box does not request expensive audit and subsequent results clear previous audit"
+        },
+        {
+          "number": 10539,
+          "title": "separate public-rule evaluation folds never select from future-bar prices"
+        },
+        {
+          "number": 10540,
+          "title": "reports horizons of 1,5,20,60 and retains all blocked cases"
+        },
+        {
+          "number": 10541,
+          "title": "insufficient or missing corporate-action verification never fabricates research profit"
+        },
+        {
+          "number": 10544,
+          "title": "all outcomes remain in report during observed systemic selloff and are not discarded"
+        },
+        {
+          "number": 10545,
+          "title": "unverified market context is UNKNOWN, not proof of a normal market"
+        },
+        {
+          "number": 11713,
+          "title": "train, validation and final-test labels cannot cross a time boundary"
+        },
+        {
+          "number": 11725,
+          "title": "unknown market regimes do not backfill later market classifications"
+        },
+        {
+          "number": 12279,
+          "title": "good, weak, mixed and insufficient windows produce only manual-review labels"
+        },
+        {
+          "number": 12280,
+          "title": "simulated samples, duplicate family evidence and blocked outcomes stop manual promotion"
+        },
+        {
+          "number": 12281,
+          "title": "missing market regimes or impossible price evidence cannot become a weight verdict"
+        },
+        {
+          "number": 12282,
+          "title": "audit mismatch, missing fold freeze, absent de-dup or absent cost fail closed"
+        },
+        {
+          "number": 12283,
+          "title": "original event order and negative/blocked cases are not silently removed"
+        }
+      ],
+      "retainedBoundary": "受控测试数据、声明imported的测试样本与真实历史行情独立标识；尚未取得完整真实多环境样本及实际收益、独立样本外效果或生产执行认证。原B17工程机制不自动调整正式权重，不为增加数量代签真实样本、B21、L36或生产验证。若原编号自身要求实际历史环境实证则仅保留工程候选，不能强行结案。"
+    }
+  ],
+  "summary": {
+    "candidateIds": [
+      "B17"
+    ],
+    "candidateIncrement": 1,
+    "conditionalFormal141": 114,
+    "conditionalCombined": 140,
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "noNewRuntimeCode": true,
+  "noNewTests": true
+}

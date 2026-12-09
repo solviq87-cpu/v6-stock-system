@@ -792,6 +792,26 @@ async function runEvolutionDiagnostics({ history, ohlcSeries = [], archive = {},
   if(history)boundedHistory(history);
   if(!Array.isArray(ohlcSeries)||ohlcSeries.length>4||ohlcSeries.some(s=>!Array.isArray(s?.bars)||s.bars.length>601))throw Error('描述性OHLC研究超出原交互预算');
   const stage4Indicators=require('./research-stage4-indicator-evidence').buildStage4IndicatorEvidence({ohlcSeries,asOf});
+  // S2-A01 retains its own original identity; these two MA candidates are
+  // descriptive offline comparisons, never S4-A01 or approved signal inputs.
+  // Compute every input observation, but persist the summary/current/hash only.
+  // Original bars already live in the archive; do not spend its 2MiB event
+  // budget on up to 6000 duplicated expanded points. No denominator is clipped.
+  const stage2MovingAverages=(ohlcSeries.length?ohlcSeries:history?.stocks||[]).map(s=>
+    require('./research-moving-average-comparison').movingAverageComparison(s.bars,{asOf,
+      period:options.stage2MovingAverages?.period??20,symbol:String(s.symbol||s.code),
+      priceBasis:s.priceBasis||history?.priceBasis,source:s.source||history?.source,sampleSet:s.sampleSet,includePoints:false}));
+  // Keep the original close-based comparison unchanged. The remaining eight
+  // candidates share an HL2 input with the four inherited baselines, including
+  // FRAMA's actual high/low ranges. Persist a bounded summary, never all points.
+  const stage2AdaptiveAverages=(ohlcSeries.length?ohlcSeries:history?.stocks||[]).map(s=>
+    require('./research-adaptive-moving-averages').adaptiveMovingAverageComparison(s.bars,{
+      ...(options.stage2AdaptiveAverages||{}),asOf,symbol:String(s.symbol||s.code),
+      priceBasis:s.priceBasis||history?.priceBasis,source:s.source||history?.source,sampleSet:s.sampleSet,includePoints:false}));
+  const stage2CausalCycles=(ohlcSeries.length?ohlcSeries:history?.stocks||[]).map(s=>
+    require('./research-causal-cycle').causalMesaComparison(s.bars,{
+      ...(options.stage2CausalCycles||{}),asOf,symbol:String(s.symbol||s.code),
+      priceBasis:s.priceBasis||history?.priceBasis,source:s.source||history?.source,sampleSet:s.sampleSet,includePoints:false}));
   const stage4CrossAsset=stage4Inputs?.inputCount>2000?unavailable('跨资产档案超过2000事件交互预算；未截断分母或影响原核心诊断'):
     require('./research-stage4-crossasset').buildCrossAssetResearch({events:stage4Inputs?.events||[],code:stage4Inputs?.code,archive,history,asOf});
   let stage4Validation;
@@ -810,7 +830,7 @@ async function runEvolutionDiagnostics({ history, ohlcSeries = [], archive = {},
     return {symbol:String(s.symbol||s.code),...result,...(s.inputIssue&&result.status==='not-evaluated'?{reason:s.inputIssue}:{})};
   });
   if (!history) return unavailable('缺少封存行情；数值档案诊断与Python运行状态分别列示', {
-    volatilityResearch,stage4Indicators,stage4CrossAsset,stage4Validation,
+    volatilityResearch,stage2MovingAverages,stage2AdaptiveAverages,stage2CausalCycles,stage4Indicators,stage4CrossAsset,stage4Validation,
     modelCausality: await modelCausalDiagnostics({ archive, asOf, trustedPython, deadlineAt }) });
   if (history.asOf > new Date(asOf + 28800000).toISOString().slice(0, 10)) return unavailable('历史行情晚于诊断查询时点');
   const { nativeCausalDiagnostics, indicatorPathDiagnostics } = require('./research-causal-diagnostics');
@@ -825,7 +845,7 @@ async function runEvolutionDiagnostics({ history, ohlcSeries = [], archive = {},
   return report({ status: causal.status === 'fail' || modelCausality.status === 'fail' || indicators.some(x => x.status === 'fail') ? 'fail' : 'research-only', asOf,
     dataFingerprint: hash(history), causal, modelCausality,
     allModelsCausalityVerified: causal.status === 'pass' && modelCausality.status === 'pass',
-    indicators, volatilityResearch, stage4Indicators, stage4CrossAsset, stage4Validation, benchmarks, robustness, inspectedConfigurations: robustness.inspectedConfigurations || 0 });
+    indicators, volatilityResearch, stage2MovingAverages, stage2AdaptiveAverages, stage2CausalCycles, stage4Indicators, stage4CrossAsset, stage4Validation, benchmarks, robustness, inspectedConfigurations: robustness.inspectedConfigurations || 0 });
 }
 module.exports = { buildEvolutionStatistics, runEvolutionDiagnostics, workspaceStatisticalRows, commonCohorts, strategyCompetition,
   fusionStudy, deflatedSharpe, probabilityOfBacktestOverfitting, blockBootstrap, tradeExpectation, benchmarkComparison, sensitivityStudy, overfittingStudy, readEvolutionTrialInputs, diagnosticInputsFromEvents, researchSignalDays };

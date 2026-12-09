@@ -1,0 +1,55 @@
+{
+  "scope": "single local process, synthetic120bar archive, real original private file readers, sequential warm-cache sample; not supplier or production performance certification",
+  "baselineCommit": "2108bf56a4c6f2fa88077fdf9b081e5543f1d952",
+  "candidateCommit": "c9b1d5abb22578e486e92171f1128864142e0662",
+  "results": [
+    {
+      "name": "original",
+      "samples": 100,
+      "p50Ms": 0.0031440000000202417,
+      "p95Ms": 0.012707999999975073,
+      "maxMs": 0.07061500000000365,
+      "historyFetches": 0,
+      "stats": {
+        "requests": 101,
+        "cacheHits": 100,
+        "inFlightJoins": 0,
+        "loads": 1,
+        "historyAdapterCalls": 0,
+        "loadFailures": 0,
+        "activeLoads": 0,
+        "cachedResults": 1,
+        "scope": "automatic-evidence-process-local"
+      }
+    },
+    {
+      "name": "candidate",
+      "samples": 100,
+      "p50Ms": 4.219290999999998,
+      "p95Ms": 7.925426000000016,
+      "maxMs": 18.43597299999999,
+      "historyFetches": 0,
+      "stats": {
+        "requests": 101,
+        "cacheHits": 100,
+        "inFlightJoins": 0,
+        "loads": 1,
+        "historyAdapterCalls": 0,
+        "loadFailures": 0,
+        "evidenceRevisionChecks": 101,
+        "evidenceRevisionFailures": 0,
+        "evidenceReaderCalls": 303,
+        "observationReaderCalls": 303,
+        "calendarReaderCalls": 101,
+        "workspaceReaderCalls": 101,
+        "closeMemberReaderCalls": 0,
+        "inputValidationFailures": 0,
+        "decisionComputations": 1,
+        "patternComputations": 1,
+        "activeLoads": 0,
+        "cachedResults": 1,
+        "scope": "automatic-evidence-process-local"
+      }
+    }
+  ]
+}

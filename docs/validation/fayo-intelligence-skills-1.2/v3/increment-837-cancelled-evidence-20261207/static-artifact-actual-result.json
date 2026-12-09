@@ -1,0 +1,14 @@
+{
+  "scope": "actual-generated-single-file-in-Chromium-with-original-isolated-HTTP-fixture",
+  "browser": "158.0.8127.88",
+  "artifactSha256": "15342fc6788bf445e0f6e43e527cab48a1f74a1af7e42d681b8d1ae42f593820",
+  "sizeBytes": 2095005,
+  "sources": 123,
+  "widths": [
+    390,
+    1440
+  ],
+  "restoredLabel": "模型与方法资料库",
+  "catalogEntries": 53,
+  "reportFile": "/home/runner/work/_temp/v6-ui-report/6cacfbec6d9d/fayo-static-artifact-browser.json"
+}

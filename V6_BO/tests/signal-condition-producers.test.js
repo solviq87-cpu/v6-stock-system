@@ -41,6 +41,8 @@ function sandbox(src=source){
  // Keep the actual purpose gates active in both sides of the metadata comparison.
  // createRequire(serverPath) resolves their real module instead of a permissive VM stub.
  require('./helpers/news-known-empty-fixture').install(c);
+ // The extracted scanner uses the real publication identity guard when present.
+ if(src.includes('function bigMoneyBatchCurrent('))vm.runInContext(fn('bigMoneyBatchCurrent',src),c);
  for(const name of ['reviewRecommendation','reviewedRows','reviewSnapshotFields','researchSnapshotFields','researchQuoteFields',
   'freezeRecommendationRows','recommendationSendOptions','prepareRecommendationDelivery','auctionSendOptions'])vm.runInContext(fn(name),c);
  return {c,logs,messages,rows,run:name=>vm.runInContext(fn(name,src),c),src};
@@ -95,7 +97,14 @@ test('actual similar scanner freezes the effective dynamic similarity gate witho
 });
 test('actual pre and buzhang scanners preserve membership while recording original range and exception gates',async()=>{
  for(const name of ['preBreakoutInner','computeBuZhang']){
-  const {result}=await pair([name],({c})=>{c.S.ztPool=[stock({code:'000008',limitUpCount:2})];c.S.ztBySector={'板块':c.S.ztPool};c.S.sectors=[{name:'板块',code:'BK0001',pct:1,mainInflow:1e8}];c.em.fetchBoardStocks=async()=>[stock(),stock({code:'000002',pct:10})];},async({c})=>{const result=await c[name]();return result||c.S.buzhang.items;});
+  const {result}=await pair([name],({c,run,src})=>{
+   c.S.ztPool=[stock({code:'000008',limitUpCount:2})];c.S.ztBySector={'板块':c.S.ztPool};c.S.sectors=[{name:'板块',code:'BK0001',pct:1,mainInflow:1e8}];
+   const members=[stock(),stock({code:'000002',pct:10})];
+   c.S.stocks=members.map(row=>({...row}));c.S.stocksVersion='fixture-publication';
+   c.em.fetchBoardStocks=async()=>members;
+   // Both sides compare metadata with the same underlying quote publication.
+   if(src.includes('function boardQuotePublication('))for(const helper of ['boardQuotePublication','boardQuotePublicationCurrent','boardQuoteIndex','boardQuoteRows'])run(helper);
+  },async({c})=>{const result=await c[name]();return result||c.S.buzhang.items;});
   assert.equal(result.length,1);const upper=result[0].conditionEvidence.find(rule=>rule.id.endsWith(':return-high'));
   assert.equal(upper.threshold,name==='preBreakoutInner'?4:9);assert.equal(upper.value,2);assert.equal(result[0].conditionCoverage.status,'partial');
   if(name==='preBreakoutInner')assert.deepEqual(plain(result[0].conditionInputs[0].values.scoreBranchThresholds.volume),[1.2,1.5]);
@@ -158,6 +167,8 @@ test('actual A/B bigmoney selection freezes the same raw hot-factor and cutoff g
   const {c}=sandbox(src);Object.assign(c,{BM_HOT_FACTOR_MIN:2,BM_PUSH_END_MIN:870,BIGMONEY_GAP_HOT:1000,BIGMONEY_GAP_NORMAL:1000,BIGMONEY_CARD_PER_ROUND:2,
    bigMoneyLastPush:{hot:0,normal:0},bmEarlyWin:()=>true,bmBucket:()=> 'cell',bmEmpBuckets:()=>({cell:{rate:60}})});
   c.scanBigMoney=async()=>[stock({code:'000001',prob:70,ctx:{flowKind:'趋势中加仓'},heat:{hot:true},startSignal:true,launchReady:true}),stock({code:'000002',prob:71,ctx:{flowKind:'趋势中加仓'},heat:{hot:true},startSignal:true,launchReady:true})];
+  // This test stubs scanBigMoney's successful result, so bind it to the same fixture publication.
+  c._bmPublished={rows:c.S.stocks,at:c.S.stocksAt,version:c.S.stocksVersion};
   vm.runInContext(fn('bmHotFactors',src),c);
   const original=fn('scanBigMoneyPush',src),end=original.indexOf('  const srcTag =');assert.ok(end>0);
   vm.runInContext(original.slice(0,end)+'return fresh;\n}',c);outputs.push(await c.scanBigMoneyPush());
@@ -182,4 +193,29 @@ test('actual trend consumer preserves the external rule result and does not clai
  assert.deepEqual(plain(outputs[1]),plain(outputs[0]));assert.equal(outputs[1].length,1);
  const row=outputs[1][0];assert.equal(row.conditionInputs[0].values.trendResult.trendScore,70);assert.equal(row.conditionCoverage.status,'partial');
  assert.ok(row.conditionCoverage.missing.some(gap=>gap.id==='ANALYSIS_TREND_POOL_CHECK_INTERNAL_CHANNEL_OR_GATES_NOT_EXPANDED'));
+});
+
+test('original L01/B01 similar scanner never mixes publications or replaces the old card after an asynchronous batch change',async()=>{
+ const {c,rows,logs,messages,run}=sandbox();
+ c.S.stocks=[stock({code:'000008',pct:8}),stock({code:'000001',pct:2,price:10})];
+ c.S.stocksVersion='original-1';
+ run('findSimilarStocks');
+ const before=await c.findSimilarStocks();
+ assert.equal(before.length,1);assert.equal(before[0].price,10);
+ const old={time:'09:30:00',items:before};c.S.similar=old;
+ c._similarPublished={rows:c.S.stocks,at:c.S.stocksAt,version:c.S.stocksVersion};
+ run('similarPublicationCurrent');run('scanSimilarPush');
+ const status=[];c.taskSet=(name,value)=>status.push({name,value});c.outN=()=>0;c.outWhy=()=>null;
+ let release,entered;const pending=new Promise(resolve=>{release=resolve;});const started=new Promise(resolve=>{entered=resolve;});
+ c._simRows=async()=>{entered();await pending;return rows;};
+ const scan=c.scanSimilarPush();await started;
+ c.S.stocks=[stock({code:'000008',pct:8}),stock({code:'000001',pct:2,price:11})];
+ c.S.stocksAt=now+1000;c.S.stocksVersion='original-2';release();await scan;
+ assert.equal(c.S.similar,old);assert.equal(c.similarPublicationCurrent(),false);
+ assert.equal(status.length,1);assert.equal(status[0].value.ok,false);
+ assert.match(status[0].value.error,/SIMILAR_MARKET_PUBLICATION_CHANGED/);
+ assert.equal(logs.length,0);assert.equal(messages.length,0);
+ c._simRows=async()=>rows;
+ const after=await c.findSimilarStocks();assert.equal(after.length,1);assert.equal(after[0].price,11);
+ c.S.stocks=[];await assert.rejects(c.findSimilarStocks(),/SIMILAR_MARKET_PUBLICATION_UNAVAILABLE/);
 });

@@ -1,0 +1,69 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "tests/adaptive-monitor-read-budget.test.js",
+    "tests/adaptive-monitor.test.js",
+    "tests/adaptive-monitor-view.test.js",
+    "tests/adaptive-monitor-archive.test.js",
+    "tests/research-stage4-indicators-a2.test.js",
+    "tests/fayo-l32-strategy-review-linkage.test.js",
+    "tests/intelligent-linkage-review-case-index.test.js"
+  ],
+  "cwd": "/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO",
+  "headBefore": "d5422a3a32b2ebcc102108530be95a482f7a28ee",
+  "mergeHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+  "node": "v24.22.3",
+  "startedAt": "2026-12-07T15:13:33.486106+00:00",
+  "sourceSha256Before": {
+    "tests/adaptive-monitor-read-budget.test.js": "cb70d524fa420459ff1057207f562539b8204bb457c521439a1b49798ff0646b",
+    "tests/adaptive-monitor.test.js": "ed7d3fc18f86549fb1598e223a3780a2371aebd8d0d1d5c7293848c6f925189d",
+    "tests/adaptive-monitor-view.test.js": "dd16ebbd6be44ccad6f41e61875a36af6e9c4629be3470da335078820ba0bf57",
+    "tests/adaptive-monitor-archive.test.js": "e0060f65ee85eab0f0b114fa8356dc23b9ad05aec134194e43a6ebbfa27e8a5c",
+    "tests/research-stage4-indicators-a2.test.js": "c941e10e0b3711f085aba2865782c27c1a5ada6da8a0c9cb806313ae7e410cd0",
+    "tests/fayo-l32-strategy-review-linkage.test.js": "a8dcdb7a1e989f5d0396cf0f4dfd3a2d295f6b575fb7ffc5805c2047ff6e44c9",
+    "tests/intelligent-linkage-review-case-index.test.js": "bac0908eb9e363e1af51c514408e7f46e25b57d22e802383457ac431133b2c0e",
+    "src/core/adaptive-research-monitor.js": "3b3cd80328fd2a75ab982558457bb593d6a0d8a926365d8bc582e5a125d21efc",
+    "src/server/adaptive-monitor-view.js": "3679d79532fcdf6d66a834c792793775727602cc2b4207bbaaa00271a73c2116",
+    "src/core/daily-pick-review.js": "c407421096c1c9eef6f8c2d8b6f591bfe33ae8e02b520524af9bc84e79dd71d3",
+    "src/core/strategy-health-monitor.js": "8f42855f08b5d41cf10d96decdaf78c3429ba75b3dc5d6adea3ca2ee771f57fc",
+    "src/core/pick-review-diagnostics.js": "5ab589e8f819a35b4ac3f18b95bbe8a20419f358db4db02bbaf1a84221e99319",
+    "src/core/research-knowledge-index.js": "dbdf22529d12f84a13a858901d74860e78a1f195d02f5de8f21a64fad57ab0cb"
+  },
+  "formalAcceptance": false,
+  "productionOrRealSupplyCertified": false,
+  "exitCode": 0,
+  "finishedAt": "2026-12-07T15:14:02.081209+00:00",
+  "sourceSha256After": {
+    "tests/adaptive-monitor-read-budget.test.js": "cb70d524fa420459ff1057207f562539b8204bb457c521439a1b49798ff0646b",
+    "tests/adaptive-monitor.test.js": "ed7d3fc18f86549fb1598e223a3780a2371aebd8d0d1d5c7293848c6f925189d",
+    "tests/adaptive-monitor-view.test.js": "dd16ebbd6be44ccad6f41e61875a36af6e9c4629be3470da335078820ba0bf57",
+    "tests/adaptive-monitor-archive.test.js": "e0060f65ee85eab0f0b114fa8356dc23b9ad05aec134194e43a6ebbfa27e8a5c",
+    "tests/research-stage4-indicators-a2.test.js": "c941e10e0b3711f085aba2865782c27c1a5ada6da8a0c9cb806313ae7e410cd0",
+    "tests/fayo-l32-strategy-review-linkage.test.js": "a8dcdb7a1e989f5d0396cf0f4dfd3a2d295f6b575fb7ffc5805c2047ff6e44c9",
+    "tests/intelligent-linkage-review-case-index.test.js": "bac0908eb9e363e1af51c514408e7f46e25b57d22e802383457ac431133b2c0e",
+    "src/core/adaptive-research-monitor.js": "3b3cd80328fd2a75ab982558457bb593d6a0d8a926365d8bc582e5a125d21efc",
+    "src/server/adaptive-monitor-view.js": "3679d79532fcdf6d66a834c792793775727602cc2b4207bbaaa00271a73c2116",
+    "src/core/daily-pick-review.js": "c407421096c1c9eef6f8c2d8b6f591bfe33ae8e02b520524af9bc84e79dd71d3",
+    "src/core/strategy-health-monitor.js": "8f42855f08b5d41cf10d96decdaf78c3429ba75b3dc5d6adea3ca2ee771f57fc",
+    "src/core/pick-review-diagnostics.js": "5ab589e8f819a35b4ac3f18b95bbe8a20419f358db4db02bbaf1a84221e99319",
+    "src/core/research-knowledge-index.js": "dbdf22529d12f84a13a858901d74860e78a1f195d02f5de8f21a64fad57ab0cb"
+  },
+  "counts": {
+    "tests": 97,
+    "suites": 0,
+    "pass": 97,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "log": {
+    "path": "/workspace/scratch/33ed13d7c55d/evidence-financial/integrated-836-related-native.log",
+    "bytes": 11712,
+    "sha256": "a5d71651b081d71e983f23426126310dcdf58c195059ebaf5a131a3d76dbac97"
+  },
+  "sourcesUnchangedDuringRun": true,
+  "reporter": "Node default spec reporter; exact original output retained",
+  "durationMs": 28455.069824
+}

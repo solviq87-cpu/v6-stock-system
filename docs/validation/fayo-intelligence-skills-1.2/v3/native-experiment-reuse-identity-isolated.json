@@ -1,0 +1,434 @@
+{
+  "base": "d02d746eef92d190192c66298f49bb14dcf22d12",
+  "originalWriterBlob": "38ac84ec34557ea896e532cc656b0c8417af842e",
+  "originalViewBlob": "ae81a3f28e10f6ba7833bf4dbd973917c8f54326",
+  "method": "Exact JS writer and readback modules executed in V8 with isolated journal, lock, digest equality, manifest and input-validation test doubles; no filesystem, actual lock, full strategy replay, native Node runner or production execution.",
+  "cases": 20,
+  "oldPass": 4,
+  "candidatePass": 20,
+  "results": [
+    {
+      "name": "normal retry",
+      "oldPass": true,
+      "candidatePass": true,
+      "before": {
+        "reused": true,
+        "readReport": true,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": null,
+        "readStatus": "archived-result-not-recomputed"
+      },
+      "after": {
+        "reused": true,
+        "readReport": true,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": null,
+        "readStatus": "archived-result-not-recomputed"
+      }
+    },
+    {
+      "name": "unrelated registration",
+      "oldPass": true,
+      "candidatePass": true,
+      "before": {
+        "reused": true,
+        "readReport": true,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": null,
+        "readStatus": "archived-result-not-recomputed"
+      },
+      "after": {
+        "reused": true,
+        "readReport": true,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": null,
+        "readStatus": "archived-result-not-recomputed"
+      }
+    },
+    {
+      "name": "duplicate registration",
+      "oldPass": false,
+      "candidatePass": true,
+      "before": {
+        "reused": true,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": null,
+        "readStatus": null
+      },
+      "after": {
+        "reused": false,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": "实验登记身份冲突，禁止复用或自动重放",
+        "readStatus": null
+      }
+    },
+    {
+      "name": "duplicate result",
+      "oldPass": false,
+      "candidatePass": true,
+      "before": {
+        "reused": true,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": null,
+        "readStatus": "conflicting-terminal-evidence"
+      },
+      "after": {
+        "reused": false,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": "实验原完成/失败回执冲突，禁止复用或自动重放",
+        "readStatus": "conflicting-terminal-evidence"
+      }
+    },
+    {
+      "name": "success and failure",
+      "oldPass": false,
+      "candidatePass": true,
+      "before": {
+        "reused": true,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": null,
+        "readStatus": "conflicting-terminal-evidence"
+      },
+      "after": {
+        "reused": false,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": "实验原完成/失败回执冲突，禁止复用或自动重放",
+        "readStatus": "conflicting-terminal-evidence"
+      }
+    },
+    {
+      "name": "failure only",
+      "oldPass": true,
+      "candidatePass": true,
+      "before": {
+        "reused": false,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": "实验失败记录已保留，禁止自动重试或覆盖；请审查后使用新实验ID",
+        "readStatus": "failed-stop-and-review"
+      },
+      "after": {
+        "reused": false,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": "实验失败记录已保留，禁止自动重试或覆盖；请审查后使用新实验ID",
+        "readStatus": "failed-stop-and-review"
+      }
+    },
+    {
+      "name": "pending registration",
+      "oldPass": true,
+      "candidatePass": true,
+      "before": {
+        "reused": false,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": "实验只有登记而无完整结果，需先审查中断状态；禁止自动重放或补造结果",
+        "readStatus": "registered-no-terminal-evidence"
+      },
+      "after": {
+        "reused": false,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": "实验只有登记而无完整结果，需先审查中断状态；禁止自动重放或补造结果",
+        "readStatus": "registered-no-terminal-evidence"
+      }
+    },
+    {
+      "name": "terminal permission",
+      "oldPass": false,
+      "candidatePass": true,
+      "before": {
+        "reused": true,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": null,
+        "readStatus": "contradictory-research-authority"
+      },
+      "after": {
+        "reused": false,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": "实验原回执权限或时序冲突，禁止复用",
+        "readStatus": "contradictory-research-authority"
+      }
+    },
+    {
+      "name": "terminal account mutation",
+      "oldPass": false,
+      "candidatePass": true,
+      "before": {
+        "reused": true,
+        "readReport": true,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": null,
+        "readStatus": "archived-result-not-recomputed"
+      },
+      "after": {
+        "reused": false,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": "实验原回执权限或时序冲突，禁止复用",
+        "readStatus": "contradictory-research-authority"
+      }
+    },
+    {
+      "name": "report permission",
+      "oldPass": false,
+      "candidatePass": true,
+      "before": {
+        "reused": true,
+        "readReport": true,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": null,
+        "readStatus": "archived-result-not-recomputed"
+      },
+      "after": {
+        "reused": false,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": "实验原报告权限、冻结身份或截至日不一致，禁止复用",
+        "readStatus": "stored-result-unavailable-or-contradictory"
+      }
+    },
+    {
+      "name": "gate permission",
+      "oldPass": false,
+      "candidatePass": true,
+      "before": {
+        "reused": true,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": null,
+        "readStatus": "stored-result-unavailable-or-contradictory"
+      },
+      "after": {
+        "reused": false,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": "实验原报告权限、冻结身份或截至日不一致，禁止复用",
+        "readStatus": "stored-result-unavailable-or-contradictory"
+      }
+    },
+    {
+      "name": "dataset mismatch",
+      "oldPass": false,
+      "candidatePass": true,
+      "before": {
+        "reused": true,
+        "readReport": true,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": null,
+        "readStatus": "archived-result-not-recomputed"
+      },
+      "after": {
+        "reused": false,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": "实验原报告权限、冻结身份或截至日不一致，禁止复用",
+        "readStatus": "stored-result-unavailable-or-contradictory"
+      }
+    },
+    {
+      "name": "run ID mismatch",
+      "oldPass": false,
+      "candidatePass": true,
+      "before": {
+        "reused": true,
+        "readReport": true,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": null,
+        "readStatus": "archived-result-not-recomputed"
+      },
+      "after": {
+        "reused": false,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": "实验原报告权限、冻结身份或截至日不一致，禁止复用",
+        "readStatus": "stored-result-unavailable-or-contradictory"
+      }
+    },
+    {
+      "name": "input mismatch",
+      "oldPass": false,
+      "candidatePass": true,
+      "before": {
+        "reused": true,
+        "readReport": true,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": null,
+        "readStatus": "archived-result-not-recomputed"
+      },
+      "after": {
+        "reused": false,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": "实验原报告权限、冻结身份或截至日不一致，禁止复用",
+        "readStatus": "stored-result-unavailable-or-contradictory"
+      }
+    },
+    {
+      "name": "capital mismatch",
+      "oldPass": false,
+      "candidatePass": true,
+      "before": {
+        "reused": true,
+        "readReport": true,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": null,
+        "readStatus": "archived-result-not-recomputed"
+      },
+      "after": {
+        "reused": false,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": "实验原报告权限、冻结身份或截至日不一致，禁止复用",
+        "readStatus": "stored-result-unavailable-or-contradictory"
+      }
+    },
+    {
+      "name": "orders assertion",
+      "oldPass": false,
+      "candidatePass": true,
+      "before": {
+        "reused": true,
+        "readReport": true,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": null,
+        "readStatus": "archived-result-not-recomputed"
+      },
+      "after": {
+        "reused": false,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": "实验原报告权限、冻结身份或截至日不一致，禁止复用",
+        "readStatus": "stored-result-unavailable-or-contradictory"
+      }
+    },
+    {
+      "name": "missing report",
+      "oldPass": false,
+      "candidatePass": true,
+      "before": {
+        "reused": true,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": null,
+        "readStatus": "stored-result-unavailable-or-contradictory"
+      },
+      "after": {
+        "reused": false,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": "实验原报告权限、冻结身份或截至日不一致，禁止复用",
+        "readStatus": "stored-result-unavailable-or-contradictory"
+      }
+    },
+    {
+      "name": "mismatched cutoff",
+      "oldPass": false,
+      "candidatePass": true,
+      "before": {
+        "reused": true,
+        "readReport": true,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": null,
+        "readStatus": "archived-result-not-recomputed"
+      },
+      "after": {
+        "reused": false,
+        "readReport": true,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": "实验原报告权限、冻结身份或截至日不一致，禁止复用",
+        "readStatus": "archived-result-not-recomputed"
+      }
+    },
+    {
+      "name": "invalid terminal order",
+      "oldPass": false,
+      "candidatePass": true,
+      "before": {
+        "reused": true,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": null,
+        "readStatus": "registered-no-terminal-evidence"
+      },
+      "after": {
+        "reused": false,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 0,
+        "error": "实验原回执权限或时序冲突，禁止复用",
+        "readStatus": "registered-no-terminal-evidence"
+      }
+    },
+    {
+      "name": "append reuse race",
+      "oldPass": false,
+      "candidatePass": true,
+      "before": {
+        "reused": false,
+        "readReport": false,
+        "replayCalls": 1,
+        "writes": 2,
+        "error": "unexpected replay",
+        "readStatus": "registered-no-terminal-evidence"
+      },
+      "after": {
+        "reused": false,
+        "readReport": false,
+        "replayCalls": 0,
+        "writes": 1,
+        "error": "实验只有登记而无完整结果，需先审查中断状态；禁止自动重放或补造结果",
+        "readStatus": "registered-no-terminal-evidence"
+      }
+    }
+  ],
+  "productionWrite": false,
+  "fieldAcceptance": false,
+  "fullCI": "pending exact candidate"
+}

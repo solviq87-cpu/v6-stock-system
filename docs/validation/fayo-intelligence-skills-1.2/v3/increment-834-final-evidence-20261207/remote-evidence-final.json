@@ -1,0 +1,2713 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-12-07T13:45:02.130Z",
+  "repository": "solviq87-cpu/v6-stock-system",
+  "pullRequest": 834,
+  "readyAt": "2026-12-07T13:18:51Z",
+  "pr": {
+    "state": "open",
+    "draft": false,
+    "head": "fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+    "base": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+    "mergeable": true,
+    "mergeableState": "clean"
+  },
+  "remoteHead": {
+    "sha": "fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+    "tree": "9432a16778bbf130c1dfefcb5c780c216f7d9c75",
+    "parents": [
+      "2e884a7621291db115b6e19d6aa4a49eaf9d27ba"
+    ]
+  },
+  "testedMerge": {
+    "sha": "9b08b3c928bc753d1b4e87b03ad413da478ce914",
+    "tree": "9432a16778bbf130c1dfefcb5c780c216f7d9c75",
+    "parents": [
+      "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+      "fb174fdd5b1b990afcdeacd4848b79fee99edff1"
+    ]
+  },
+  "dev": {
+    "sha": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+    "tree": "61e88191f02fcdfb9cf9b8e2ac37173b308d2613"
+  },
+  "runs": {
+    "47829205853": {
+      "id": 47829205853,
+      "name": "V6 CI",
+      "run_number": 5571,
+      "run_attempt": 1,
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+      "created_at": "2026-12-07T13:18:54Z",
+      "updated_at": "2026-12-07T13:32:17Z",
+      "run_started_at": "2026-12-07T13:18:54Z",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47829205853",
+      "path": ".github/workflows/v6-ci.yml",
+      "jobs": [
+        {
+          "id": 146663453626,
+          "name": "verify-web",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47829205853,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Install existing locked AST parser for change analysis",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Determine actual diff, causal dependencies and risk",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Preserve immutable plan for backend validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Run actions/cache@5a3ec84eff668545956fd18022155c47e93e2684",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Install pinned web build and test dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Build and verify causal browser research",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Audit exact tracked tree and static source references (metadata only)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Save exact-commit non-sensitive audit inventory",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            },
+            {
+              "name": "Record web CI evidence in workflow summary",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Post Run actions/cache@5a3ec84eff668545956fd18022155c47e93e2684",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 22
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 24
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 25
+            }
+          ]
+        },
+        {
+          "id": 146663836596,
+          "name": "cloud-records-cas-client",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47829205853,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Verify browser-compatible CAS client against isolated real HTTP store",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            }
+          ]
+        },
+        {
+          "id": 146663836619,
+          "name": "cloud-records-http-auth",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47829205853,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Verify real localhost HTTP boundaries with synthetic tokens only",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            }
+          ]
+        },
+        {
+          "id": 146663836636,
+          "name": "cloud-records-real-login",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47829205853,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Verify full V6 login and private CAS HTTP without real accounts or network",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            }
+          ]
+        },
+        {
+          "id": 146663836711,
+          "name": "cloud-records-backup-preflight",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47829205853,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Test no-write backup validation and source integrity rejection",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            }
+          ]
+        },
+        {
+          "id": 146663836788,
+          "name": "cloud-records-ledger-anchor-audit",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47829205853,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Detect valid-chain rollback and reject nonauthoritative recovery claims",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            }
+          ]
+        },
+        {
+          "id": 146663836867,
+          "name": "verify",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47829205853,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Read the exact checkout-bound impact plan",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Install existing locked AST parser",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Compute exact source, environment and configuration evidence key",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Restore evidence index only, never authoritative test state",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Independently verify indexed run and job evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Draft batch preflight without repeating complete acceptance",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 10
+            },
+            {
+              "name": "Run precise impacted module and business tests",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 11
+            },
+            {
+              "name": "Validate workflow syntax and Actions context availability",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Audit cloud model dependencies and shipped page resources",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Verify archived source intake guards (offline fixtures only)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Cache pinned ML downloads only when this job actually installs them",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Install Python ML test dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Verify Windows local-host bundle uses exact Git source and excludes runtime state",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            },
+            {
+              "name": "Verify complete engineering archive integrity, reproducibility and privacy guards",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18
+            },
+            {
+              "name": "Build and verify the full real source tree without deploying",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19
+            },
+            {
+              "name": "Verify source and run tests",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20
+            },
+            {
+              "name": "Verify independent A-share strategy lab",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21
+            },
+            {
+              "name": "Eight-point integration regression (offline evidence only)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 22
+            },
+            {
+              "name": "Four-yellow remediation regression (network is mocked, never deliver externally)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23
+            },
+            {
+              "name": "Audit fourteen market-source registrations (offline only)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 24
+            },
+            {
+              "name": "Eleven-workstream release structure preflight (not production approval)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 25
+            },
+            {
+              "name": "Isolated full-server HTTP startup smoke",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 26
+            },
+            {
+              "name": "Normal initialization and offline research with kernel-enforced egress denial",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 27
+            },
+            {
+              "name": "Record backend CI evidence in workflow summary",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 28
+            },
+            {
+              "name": "Record scoped acceptance, actual outcomes and remaining field verification",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 29
+            },
+            {
+              "name": "Preserve scoped CI evidence and failures",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 30
+            },
+            {
+              "name": "Preserve small immutable completion input",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 31
+            },
+            {
+              "name": "Post Cache pinned ML downloads only when this job actually installs them",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 58
+            },
+            {
+              "name": "Post Restore evidence index only, never authoritative test state",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 59
+            },
+            {
+              "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 60
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 61
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 62
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 63
+            }
+          ]
+        },
+        {
+          "id": 146663836881,
+          "name": "a-share-session-data-quality",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47829205853,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Compile research-only calendar and halt evidence gate",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Audit open sessions, provider-declared halts, shared missing dates and point-in-time boundaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            }
+          ]
+        },
+        {
+          "id": 146663836882,
+          "name": "multi-source-data-lineage",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47829205853,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Audit original upstream mapping and authorization status",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Compile official SEC and ECB read-only adapters",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Compile offline source readiness audit",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Independent publisher, historical unit and candidate evidence regression",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            }
+          ]
+        },
+        {
+          "id": 146663836928,
+          "name": "workbuddy-readonly-audit",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47829205853,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Verify private credentials never escape and only GET requests are allowed",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            }
+          ]
+        },
+        {
+          "id": 146663836984,
+          "name": "cloud-records-cas",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47829205853,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Check append-only ledger, CAS conflicts, idempotency and child process races",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            }
+          ]
+        },
+        {
+          "id": 146663837006,
+          "name": "cloud-ledger-failclosed",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47829205853,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Missing or unreadable cloud ledger must never be overwritten",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            }
+          ]
+        }
+      ]
+    },
+    "47829205925": {
+      "id": 47829205925,
+      "name": "V6 UI Browser Geometry",
+      "run_number": 4347,
+      "run_attempt": 1,
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+      "created_at": "2026-12-07T13:18:54Z",
+      "updated_at": "2026-12-07T13:41:53Z",
+      "run_started_at": "2026-12-07T13:18:54Z",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47829205925",
+      "path": ".github/workflows/v6-ui-browser.yml",
+      "jobs": [
+        {
+          "id": 146663335555,
+          "name": "visual-geometry",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47829205925,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Install existing locked AST parser",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Determine impacted real browser consumers and layout scope",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Compute exact browser evidence identity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Restore browser evidence index",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Verify prior exact browser run and job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Install existing locked static build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Find pre-installed Chromium/Google Chrome",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Install free Chinese fonts for accurate visual review",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            },
+            {
+              "name": "Install pinned Playwright driver (no browser download, no app dependencies)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Reject a browser test clock that moves backward",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Check original offline PDF parser runtime for native financial evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Verify research36 evidence import, configuration, privacy and responsive layout",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Verify the WorkBuddy static artifact preserves current page interactions",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            },
+            {
+              "name": "Save temporary fixture screenshots and geometry for reviewers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18
+            },
+            {
+              "name": "State QA boundaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19
+            },
+            {
+              "name": "Record browser selection, real results and field limitations",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20
+            },
+            {
+              "name": "Preserve browser scoped evidence and per-suite failure logs",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21
+            },
+            {
+              "name": "Preserve small immutable completion input",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 22
+            },
+            {
+              "name": "Post Restore browser evidence index",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 42
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 43
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 44
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 45
+            }
+          ]
+        }
+      ]
+    },
+    "47829085674": {
+      "id": 47829085674,
+      "name": "V6 PR Commit Coverage",
+      "run_number": 1819,
+      "run_attempt": 1,
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+      "created_at": "2026-12-07T13:18:14Z",
+      "updated_at": "2026-12-07T13:19:38Z",
+      "run_started_at": "2026-12-07T13:18:14Z",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47829085674",
+      "path": ".github/workflows/v6-pr-commit-coverage.yml",
+      "jobs": [
+        {
+          "id": 146662913637,
+          "name": "commit-status-coverage",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47829085674,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Check exact PR head against each real per-SHA test result",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            }
+          ]
+        }
+      ]
+    },
+    "47829072560": {
+      "id": 47829072560,
+      "name": "V6 Per-Commit Smoke",
+      "run_number": 3264,
+      "run_attempt": 1,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+      "created_at": "2026-12-07T13:18:09Z",
+      "updated_at": "2026-12-07T13:19:20Z",
+      "run_started_at": "2026-12-07T13:18:09Z",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47829072560",
+      "path": ".github/workflows/v6-per-commit-smoke.yml",
+      "jobs": [
+        {
+          "id": 146662867127,
+          "name": "select",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47829072560,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Obtain the full forward commit range, not a truncated webhook list",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            }
+          ]
+        },
+        {
+          "id": 146663009934,
+          "name": "per-sha-ba19981198bc723a349aaa84a703229dfbb237b0",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47829072560,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Install locked AST parser for the pushed head only",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 4
+            },
+            {
+              "name": "Record pushed-head risk and consumers without repeating full PR validation",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5
+            },
+            {
+              "name": "Verify exact revision, syntax and isolated safety fixtures",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Record actually executed push smoke and deferred acceptance",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 7
+            },
+            {
+              "name": "Preserve pushed-head impact report",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ]
+        },
+        {
+          "id": 146663010024,
+          "name": "per-sha-3221bc89acde40fb4b57520841c970ba50e28fce",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47829072560,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Install locked AST parser for the pushed head only",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 4
+            },
+            {
+              "name": "Record pushed-head risk and consumers without repeating full PR validation",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5
+            },
+            {
+              "name": "Verify exact revision, syntax and isolated safety fixtures",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Record actually executed push smoke and deferred acceptance",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 7
+            },
+            {
+              "name": "Preserve pushed-head impact report",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ]
+        },
+        {
+          "id": 146663010065,
+          "name": "per-sha-db8b108a41efd90f27ecfd2ab2874c7fe845c0f1",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47829072560,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Install locked AST parser for the pushed head only",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 4
+            },
+            {
+              "name": "Record pushed-head risk and consumers without repeating full PR validation",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5
+            },
+            {
+              "name": "Verify exact revision, syntax and isolated safety fixtures",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Record actually executed push smoke and deferred acceptance",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 7
+            },
+            {
+              "name": "Preserve pushed-head impact report",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ]
+        },
+        {
+          "id": 146663010089,
+          "name": "per-sha-2e884a7621291db115b6e19d6aa4a49eaf9d27ba",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47829072560,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Install locked AST parser for the pushed head only",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 4
+            },
+            {
+              "name": "Record pushed-head risk and consumers without repeating full PR validation",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5
+            },
+            {
+              "name": "Verify exact revision, syntax and isolated safety fixtures",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Record actually executed push smoke and deferred acceptance",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 7
+            },
+            {
+              "name": "Preserve pushed-head impact report",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ]
+        },
+        {
+          "id": 146663010098,
+          "name": "per-sha-79d251bd06261415955e5e64c83b9bdfe28f1a14",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47829072560,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Install locked AST parser for the pushed head only",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 4
+            },
+            {
+              "name": "Record pushed-head risk and consumers without repeating full PR validation",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5
+            },
+            {
+              "name": "Verify exact revision, syntax and isolated safety fixtures",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Record actually executed push smoke and deferred acceptance",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 7
+            },
+            {
+              "name": "Preserve pushed-head impact report",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ]
+        },
+        {
+          "id": 146663010099,
+          "name": "per-sha-6b3ae0aa7d9d1653773079a09158cd4aa2b60069",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47829072560,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Install locked AST parser for the pushed head only",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 4
+            },
+            {
+              "name": "Record pushed-head risk and consumers without repeating full PR validation",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5
+            },
+            {
+              "name": "Verify exact revision, syntax and isolated safety fixtures",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Record actually executed push smoke and deferred acceptance",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 7
+            },
+            {
+              "name": "Preserve pushed-head impact report",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ]
+        },
+        {
+          "id": 146663010129,
+          "name": "per-sha-fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47829072560,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Install locked AST parser for the pushed head only",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Record pushed-head risk and consumers without repeating full PR validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Verify exact revision, syntax and isolated safety fixtures",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Record actually executed push smoke and deferred acceptance",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Preserve pushed-head impact report",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ]
+        },
+        {
+          "id": 146663450345,
+          "name": "per-commit-evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47829072560,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Attach one truthful status per tested SHA",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "excludedDraftRuns": [
+    47829085359,
+    47829085503
+  ],
+  "perCommitStatuses": {
+    "4d80871b535b04df0defef101e83f856b17ed360": {
+      "statuses": [
+        {
+          "context": "v6/per-commit-smoke",
+          "state": "success",
+          "target_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47818066842/attempts/1"
+        }
+      ]
+    },
+    "2e884a7621291db115b6e19d6aa4a49eaf9d27ba": {
+      "statuses": [
+        {
+          "context": "v6/per-commit-smoke",
+          "state": "success",
+          "target_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47829072560/attempts/1"
+        }
+      ]
+    },
+    "fb174fdd5b1b990afcdeacd4848b79fee99edff1": {
+      "statuses": [
+        {
+          "context": "v6/per-commit-smoke",
+          "state": "success",
+          "target_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47829072560/attempts/1"
+        }
+      ]
+    }
+  },
+  "artifacts": {
+    "backend": {
+      "artifacts": [
+        {
+          "id": 16065655323,
+          "name": "ci-result-backend-9b08b3c928bc753d1b4e87b03ad413da478ce914",
+          "size_in_bytes": 3646,
+          "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16065655323",
+          "archive_download_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16065655323/zip",
+          "expired": false,
+          "created_at": "2026-12-07T13:32:12Z",
+          "expires_at": "2027-01-06T13:32:11Z",
+          "updated_at": "2026-12-07T13:32:12Z",
+          "digest": "sha256:c9baea4b32a91c9525c26d8edacec67ba20bd6be4585b71cdacb82617b848293",
+          "workflow_run": {
+            "id": 47829205853,
+            "repository_id": 1449079415,
+            "head_repository_id": 1449079415,
+            "head_branch": "fix/fayo-audit-consumer-closeout-20261207",
+            "head_sha": "fb174fdd5b1b990afcdeacd4848b79fee99edff1"
+          }
+        },
+        {
+          "id": 16065461328,
+          "name": "ci-backend-9b08b3c928bc753d1b4e87b03ad413da478ce914",
+          "size_in_bytes": 9028,
+          "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16065461328",
+          "archive_download_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16065461328/zip",
+          "expired": false,
+          "created_at": "2026-12-07T13:32:11Z",
+          "expires_at": "2026-12-21T13:32:10Z",
+          "updated_at": "2026-12-07T13:32:11Z",
+          "digest": "sha256:02ce9337f03ffb12eda0c1acc39f10cd38623bd1bc101e4b7d532b75a107a715",
+          "workflow_run": {
+            "id": 47829205853,
+            "repository_id": 1449079415,
+            "head_repository_id": 1449079415,
+            "head_branch": "fix/fayo-audit-consumer-closeout-20261207",
+            "head_sha": "fb174fdd5b1b990afcdeacd4848b79fee99edff1"
+          }
+        },
+        {
+          "id": 16064880692,
+          "name": "fayo-source-audit-9b08b3c928bc753d1b4e87b03ad413da478ce914",
+          "size_in_bytes": 632358,
+          "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16064880692",
+          "archive_download_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16064880692/zip",
+          "expired": false,
+          "created_at": "2026-12-07T13:19:40Z",
+          "expires_at": "2026-12-14T13:19:39Z",
+          "updated_at": "2026-12-07T13:19:40Z",
+          "digest": "sha256:079f31b9bfa638e77f23af5cafaebf7a6d69758341b570f086d84b62e348e8f8",
+          "workflow_run": {
+            "id": 47829205853,
+            "repository_id": 1449079415,
+            "head_repository_id": 1449079415,
+            "head_branch": "fix/fayo-audit-consumer-closeout-20261207",
+            "head_sha": "fb174fdd5b1b990afcdeacd4848b79fee99edff1"
+          }
+        },
+        {
+          "id": 16064006603,
+          "name": "ci-impact-9b08b3c928bc753d1b4e87b03ad413da478ce914",
+          "size_in_bytes": 3406,
+          "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16064006603",
+          "archive_download_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16064006603/zip",
+          "expired": false,
+          "created_at": "2026-12-07T13:19:17Z",
+          "expires_at": "2026-12-21T13:19:16Z",
+          "updated_at": "2026-12-07T13:19:17Z",
+          "digest": "sha256:21d5eb47ffe7059b4150a8c53537da6ce1e2ac2de35b86a22f6810f2abca604a",
+          "workflow_run": {
+            "id": 47829205853,
+            "repository_id": 1449079415,
+            "head_repository_id": 1449079415,
+            "head_branch": "fix/fayo-audit-consumer-closeout-20261207",
+            "head_sha": "fb174fdd5b1b990afcdeacd4848b79fee99edff1"
+          }
+        }
+      ]
+    },
+    "browser": {
+      "artifacts": [
+        {
+          "id": 16066221545,
+          "name": "ci-result-browser-9b08b3c928bc753d1b4e87b03ad413da478ce914",
+          "size_in_bytes": 5299,
+          "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16066221545",
+          "archive_download_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16066221545/zip",
+          "expired": false,
+          "created_at": "2026-12-07T13:41:50Z",
+          "expires_at": "2027-01-06T13:41:49Z",
+          "updated_at": "2026-12-07T13:41:50Z",
+          "digest": "sha256:8f113c4d7c02d31634933163bb8d170187776535f916e6467efe408745059601",
+          "workflow_run": {
+            "id": 47829205925,
+            "repository_id": 1449079415,
+            "head_repository_id": 1449079415,
+            "head_branch": "fix/fayo-audit-consumer-closeout-20261207",
+            "head_sha": "fb174fdd5b1b990afcdeacd4848b79fee99edff1"
+          }
+        },
+        {
+          "id": 16065761819,
+          "name": "ci-browser-9b08b3c928bc753d1b4e87b03ad413da478ce914",
+          "size_in_bytes": 57000,
+          "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16065761819",
+          "archive_download_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16065761819/zip",
+          "expired": false,
+          "created_at": "2026-12-07T13:41:49Z",
+          "expires_at": "2026-12-21T13:41:48Z",
+          "updated_at": "2026-12-07T13:41:49Z",
+          "digest": "sha256:9e14100ff68bfe5d0201dc6ba1594113a5dfbe639fc854efd74db2a4e6abf512",
+          "workflow_run": {
+            "id": 47829205925,
+            "repository_id": 1449079415,
+            "head_repository_id": 1449079415,
+            "head_branch": "fix/fayo-audit-consumer-closeout-20261207",
+            "head_sha": "fb174fdd5b1b990afcdeacd4848b79fee99edff1"
+          }
+        },
+        {
+          "id": 16065573282,
+          "name": "v6-isolated-ui-geometry-4347",
+          "size_in_bytes": 115425332,
+          "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16065573282",
+          "archive_download_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16065573282/zip",
+          "expired": false,
+          "created_at": "2026-12-07T13:41:47Z",
+          "expires_at": "2026-12-14T13:41:42Z",
+          "updated_at": "2026-12-07T13:41:47Z",
+          "digest": "sha256:5c7be0cd0f77f858d92cd0fce10214149d445ee0a13b9236818aad163d761b5c",
+          "workflow_run": {
+            "id": 47829205925,
+            "repository_id": 1449079415,
+            "head_repository_id": 1449079415,
+            "head_branch": "fix/fayo-audit-consumer-closeout-20261207",
+            "head_sha": "fb174fdd5b1b990afcdeacd4848b79fee99edff1"
+          }
+        }
+      ]
+    }
+  },
+  "polls": [
+    {
+      "id": 47829205853,
+      "observedAt": "2026-12-07T13:21:21.204Z",
+      "jobs": [
+        {
+          "id": 146663453626,
+          "name": "verify-web",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836596,
+          "name": "cloud-records-cas-client",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836619,
+          "name": "cloud-records-http-auth",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836636,
+          "name": "cloud-records-real-login",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836711,
+          "name": "cloud-records-backup-preflight",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836788,
+          "name": "cloud-records-ledger-anchor-audit",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836867,
+          "name": "verify",
+          "status": "in_progress",
+          "conclusion": null,
+          "current": [
+            {
+              "number": 20,
+              "name": "Verify source and run tests"
+            }
+          ],
+          "failed": []
+        },
+        {
+          "id": 146663836881,
+          "name": "a-share-session-data-quality",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836882,
+          "name": "multi-source-data-lineage",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836928,
+          "name": "workbuddy-readonly-audit",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836984,
+          "name": "cloud-records-cas",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663837006,
+          "name": "cloud-ledger-failclosed",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        }
+      ]
+    },
+    {
+      "id": 47829205925,
+      "observedAt": "2026-12-07T13:21:21.204Z",
+      "jobs": [
+        {
+          "id": 146663335555,
+          "name": "visual-geometry",
+          "status": "in_progress",
+          "conclusion": null,
+          "current": [
+            {
+              "number": 15,
+              "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports"
+            }
+          ],
+          "failed": []
+        }
+      ]
+    },
+    {
+      "id": 47829205853,
+      "observedAt": "2026-12-07T13:22:46.467Z",
+      "jobs": [
+        {
+          "id": 146663453626,
+          "name": "verify-web",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836596,
+          "name": "cloud-records-cas-client",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836619,
+          "name": "cloud-records-http-auth",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836636,
+          "name": "cloud-records-real-login",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836711,
+          "name": "cloud-records-backup-preflight",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836788,
+          "name": "cloud-records-ledger-anchor-audit",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836867,
+          "name": "verify",
+          "status": "in_progress",
+          "conclusion": null,
+          "current": [
+            {
+              "number": 20,
+              "name": "Verify source and run tests"
+            }
+          ],
+          "failed": []
+        },
+        {
+          "id": 146663836881,
+          "name": "a-share-session-data-quality",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836882,
+          "name": "multi-source-data-lineage",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836928,
+          "name": "workbuddy-readonly-audit",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836984,
+          "name": "cloud-records-cas",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663837006,
+          "name": "cloud-ledger-failclosed",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        }
+      ]
+    },
+    {
+      "id": 47829205925,
+      "observedAt": "2026-12-07T13:22:46.467Z",
+      "jobs": [
+        {
+          "id": 146663335555,
+          "name": "visual-geometry",
+          "status": "in_progress",
+          "conclusion": null,
+          "current": [
+            {
+              "number": 15,
+              "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports"
+            }
+          ],
+          "failed": []
+        }
+      ]
+    },
+    {
+      "id": 47829205853,
+      "observedAt": "2026-12-07T13:24:08.431Z",
+      "jobs": [
+        {
+          "id": 146663453626,
+          "name": "verify-web",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836596,
+          "name": "cloud-records-cas-client",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836619,
+          "name": "cloud-records-http-auth",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836636,
+          "name": "cloud-records-real-login",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836711,
+          "name": "cloud-records-backup-preflight",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836788,
+          "name": "cloud-records-ledger-anchor-audit",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836867,
+          "name": "verify",
+          "status": "in_progress",
+          "conclusion": null,
+          "current": [
+            {
+              "number": 20,
+              "name": "Verify source and run tests"
+            }
+          ],
+          "failed": []
+        },
+        {
+          "id": 146663836881,
+          "name": "a-share-session-data-quality",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836882,
+          "name": "multi-source-data-lineage",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836928,
+          "name": "workbuddy-readonly-audit",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836984,
+          "name": "cloud-records-cas",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663837006,
+          "name": "cloud-ledger-failclosed",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        }
+      ]
+    },
+    {
+      "id": 47829205925,
+      "observedAt": "2026-12-07T13:24:08.431Z",
+      "jobs": [
+        {
+          "id": 146663335555,
+          "name": "visual-geometry",
+          "status": "in_progress",
+          "conclusion": null,
+          "current": [
+            {
+              "number": 15,
+              "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports"
+            }
+          ],
+          "failed": []
+        }
+      ]
+    },
+    {
+      "id": 47829205853,
+      "observedAt": "2026-12-07T13:26:50.244Z",
+      "jobs": [
+        {
+          "id": 146663453626,
+          "name": "verify-web",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836596,
+          "name": "cloud-records-cas-client",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836619,
+          "name": "cloud-records-http-auth",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836636,
+          "name": "cloud-records-real-login",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836711,
+          "name": "cloud-records-backup-preflight",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836788,
+          "name": "cloud-records-ledger-anchor-audit",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836867,
+          "name": "verify",
+          "status": "in_progress",
+          "conclusion": null,
+          "current": [
+            {
+              "number": 20,
+              "name": "Verify source and run tests"
+            }
+          ],
+          "failed": []
+        },
+        {
+          "id": 146663836881,
+          "name": "a-share-session-data-quality",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836882,
+          "name": "multi-source-data-lineage",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836928,
+          "name": "workbuddy-readonly-audit",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663836984,
+          "name": "cloud-records-cas",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        },
+        {
+          "id": 146663837006,
+          "name": "cloud-ledger-failclosed",
+          "status": "completed",
+          "conclusion": "success",
+          "current": [],
+          "failed": []
+        }
+      ]
+    },
+    {
+      "id": 47829205925,
+      "observedAt": "2026-12-07T13:26:50.244Z",
+      "jobs": [
+        {
+          "id": 146663335555,
+          "name": "visual-geometry",
+          "status": "in_progress",
+          "conclusion": null,
+          "current": [
+            {
+              "number": 15,
+              "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports"
+            }
+          ],
+          "failed": []
+        }
+      ]
+    },
+    {
+      "at": "2026-12-07T13:30:04.198Z",
+      "run": 47829205853,
+      "completed": 11,
+      "total": 12,
+      "failed": [],
+      "active": [
+        {
+          "id": 146663836867,
+          "name": "verify",
+          "status": "in_progress",
+          "step": {
+            "name": "Verify source and run tests",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 20
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-07T13:30:04.199Z",
+      "run": 47829205925,
+      "completed": 0,
+      "total": 1,
+      "failed": [],
+      "active": [
+        {
+          "id": 146663335555,
+          "name": "visual-geometry",
+          "status": "in_progress",
+          "step": {
+            "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 15
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-07T13:31:32.697Z",
+      "run": 47829205853,
+      "completed": 11,
+      "total": 12,
+      "failed": [],
+      "active": [
+        {
+          "id": 146663836867,
+          "name": "verify",
+          "status": "in_progress",
+          "step": {
+            "name": "Verify source and run tests",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 20
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-07T13:31:32.697Z",
+      "run": 47829205925,
+      "completed": 0,
+      "total": 1,
+      "failed": [],
+      "active": [
+        {
+          "id": 146663335555,
+          "name": "visual-geometry",
+          "status": "in_progress",
+          "step": {
+            "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 15
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-07T13:32:33.524Z",
+      "run": 47829205853,
+      "completed": 12,
+      "total": 12,
+      "failed": [],
+      "active": []
+    },
+    {
+      "at": "2026-12-07T13:32:33.524Z",
+      "run": 47829205925,
+      "completed": 0,
+      "total": 1,
+      "failed": [],
+      "active": [
+        {
+          "id": 146663335555,
+          "name": "visual-geometry",
+          "step": {
+            "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 15
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-07T13:33:40.406Z",
+      "run": 47829205925,
+      "completed": 0,
+      "total": 1,
+      "failed": [],
+      "active": [
+        {
+          "id": 146663335555,
+          "name": "visual-geometry",
+          "step": {
+            "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 15
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-07T13:34:51.169Z",
+      "run": 47829205925,
+      "completed": 0,
+      "total": 1,
+      "failed": [],
+      "active": [
+        {
+          "id": 146663335555,
+          "name": "visual-geometry",
+          "step": {
+            "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 15
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-07T13:36:15.018Z",
+      "run": 47829205925,
+      "completed": 0,
+      "total": 1,
+      "failed": [],
+      "active": [
+        {
+          "id": 146663335555,
+          "name": "visual-geometry",
+          "step": {
+            "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 15
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-07T13:37:25.586Z",
+      "run": 47829205925,
+      "completed": 0,
+      "total": 1,
+      "failed": [],
+      "active": [
+        {
+          "id": 146663335555,
+          "name": "visual-geometry",
+          "step": {
+            "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 15
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-07T13:38:36.059Z",
+      "run": 47829205925,
+      "completed": 0,
+      "total": 1,
+      "failed": [],
+      "active": [
+        {
+          "id": 146663335555,
+          "name": "visual-geometry",
+          "step": {
+            "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 15
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-07T13:39:46.789Z",
+      "run": 47829205925,
+      "completed": 0,
+      "total": 1,
+      "failed": [],
+      "active": [
+        {
+          "id": 146663335555,
+          "name": "visual-geometry",
+          "step": {
+            "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 15
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-07T13:41:26.155Z",
+      "run": 47829205925,
+      "completed": 0,
+      "total": 1,
+      "failed": [],
+      "active": [
+        {
+          "id": 146663335555,
+          "name": "visual-geometry",
+          "step": {
+            "name": "Verify the WorkBuddy static artifact preserves current page interactions",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 17
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-07T13:42:31.683Z",
+      "run": 47829205925,
+      "completed": 1,
+      "total": 1,
+      "failed": [],
+      "active": []
+    }
+  ],
+  "readOnly": true,
+  "ciRerunRequested": false,
+  "mergedByReviewer": false
+}

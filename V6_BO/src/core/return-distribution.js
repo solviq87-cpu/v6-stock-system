@@ -4,15 +4,40 @@
 // A singleton has an observed return but cannot describe cross-observation spread.
 function returnDistribution(sortedChanges) {
   const n = sortedChanges.length;
+  for (let i=0; i<n; i++) {
+    if (!Number.isFinite(sortedChanges[i])) throw Error('收益样本包含非有限值');
+    if (i && sortedChanges[i]<sortedChanges[i-1]) throw Error('收益样本必须按升序排列');
+  }
   if (n < 2) return {returnIqrPctPoints:null, returnPopulationSdPctPoints:null};
-  const mean = sortedChanges.reduce((sum, value) => sum + value, 0) / n;
-  const quantile = p => {
-    const index = (n - 1) * p, lower = Math.floor(index);
-    return sortedChanges[lower] + (index - lower) * (sortedChanges[Math.ceil(index)] - sortedChanges[lower]);
-  };
-  return {
-    returnIqrPctPoints:quantile(.75)-quantile(.25),
-    returnPopulationSdPctPoints:Math.sqrt(sortedChanges.reduce((sum, r) => sum+(r-mean)**2, 0)/n)
-  };
+  const min=sortedChanges[0], max=sortedChanges[n-1];
+  // Center near the quartiles so a large common offset does not erase the IQR.
+  let origin=sortedChanges[Math.floor((n-1)/2)];
+  let scale=Math.max(origin-min,max-origin);
+  if (!Number.isFinite(scale)) {
+    origin=0;
+    scale=Math.max(Math.abs(min),Math.abs(max));
+  }
+  if (scale===0) return {returnIqrPctPoints:0, returnPopulationSdPctPoints:0};
+  const normalized=i=>(sortedChanges[i]-origin)/scale;
+  let sum=0;
+  for (let i=0; i<n; i++) sum+=normalized(i);
+  const mean=sum/n;
+  // Type-7 IQR is the sum of the weighted adjacent gaps between the
+  // two quartile indices. Do not normalize quartiles by the entire range:
+  // extreme tail values could erase representable differences in the middle.
+  const lower=(n-1)*.25, upper=(n-1)*.75;
+  let iqr=0;
+  for (let i=Math.floor(lower); i<Math.ceil(upper); i++) {
+    const weight=Math.min(upper,i+1)-Math.max(lower,i);
+    const left=sortedChanges[i], right=sortedChanges[i+1];
+    const gap=right-left;
+    iqr+=Number.isFinite(gap)?weight*gap:right*weight-left*weight;
+  }
+  let squared=0;
+  for (let i=0; i<n; i++) squared+=(normalized(i)-mean)**2;
+  const returnIqrPctPoints=iqr;
+  const returnPopulationSdPctPoints=Math.min(1,Math.sqrt(squared/n))*scale;
+  if (!Number.isFinite(returnIqrPctPoints)) throw Error('收益分布数值超出可计算范围');
+  return {returnIqrPctPoints, returnPopulationSdPctPoints};
 }
 module.exports = {returnDistribution};

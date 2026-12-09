@@ -1,0 +1,376 @@
+TAP version 13
+# Subtest: no supplied independent evidence never fabricates four strategy returns
+ok 1 - no supplied independent evidence never fabricates four strategy returns
+  ---
+  duration_ms: 4.144124
+  type: 'test'
+  ...
+# Subtest: dated native evidence yields strictly later execution and cost-aware return
+ok 2 - dated native evidence yields strictly later execution and cost-aware return
+  ---
+  duration_ms: 2.54585
+  type: 'test'
+  ...
+# Subtest: reject duplicates, fake provenance and unrecognized strategy
+ok 3 - reject duplicates, fake provenance and unrecognized strategy
+  ---
+  duration_ms: 1.368179
+  type: 'test'
+  ...
+# Subtest: unknown and final-session signals never create fake trades
+ok 4 - unknown and final-session signals never create fake trades
+  ---
+  duration_ms: 0.676858
+  type: 'test'
+  ...
+# Subtest: offline closure exposes four independent unavailable states without changing ranking
+ok 5 - offline closure exposes four independent unavailable states without changing ranking
+  ---
+  duration_ms: 33.705036
+  type: 'test'
+  ...
+# Subtest: independent attribution rejects adjusted execution prices
+ok 6 - independent attribution rejects adjusted execution prices
+  ---
+  duration_ms: 0.27965
+  type: 'test'
+  ...
+# Subtest: opening locked limits and suspended rows cannot be estimated fills
+ok 7 - opening locked limits and suspended rows cannot be estimated fills
+  ---
+  duration_ms: 1.098061
+  type: 'test'
+  ...
+# Subtest: a 20 percent board uses the original opening-price gate, not a fixed 10 percent rule
+ok 8 - a 20 percent board uses the original opening-price gate, not a fixed 10 percent rule
+  ---
+  duration_ms: 0.522796
+  type: 'test'
+  ...
+# Subtest: gross move and declared fee, tax and slippage reconcile to the same original net estimate
+ok 9 - gross move and declared fee, tax and slippage reconcile to the same original net estimate
+  ---
+  duration_ms: 0.534374
+  type: 'test'
+  ...
+# Subtest: explicit future, reversed or malformed signal receipts cannot become an earlier paper trade
+ok 10 - explicit future, reversed or malformed signal receipts cannot become an earlier paper trade
+  ---
+  duration_ms: 1.413125
+  type: 'test'
+  ...
+# Subtest: matched policy comparison uses same feasible opportunity and keeps missing or unknown decisions outside denominator
+ok 11 - matched policy comparison uses same feasible opportunity and keeps missing or unknown decisions outside denominator
+  ---
+  duration_ms: 2.174802
+  type: 'test'
+  ...
+# Subtest: direct attribution preserves evaluator versions and rejects explicit future observation cutoffs
+ok 12 - direct attribution preserves evaluator versions and rejects explicit future observation cutoffs
+  ---
+  duration_ms: 1.787729
+  type: 'test'
+  ...
+# Subtest: first availability and revision at the opening cutoff cannot enter the matched pool
+ok 13 - first availability and revision at the opening cutoff cannot enter the matched pool
+  ---
+  duration_ms: 1.103941
+  type: 'test'
+  ...
+# Subtest: security-date comparison rejects mismatched cost assumptions at identical rounded net and checks all four identities
+ok 14 - security-date comparison rejects mismatched cost assumptions at identical rounded net and checks all four identities
+  ---
+  duration_ms: 0.762387
+  type: 'test'
+  ...
+# Subtest: missed-selection funnel includes unknown, blocked and unsupplied decisions; excursion ends at exit open
+ok 15 - missed-selection funnel includes unknown, blocked and unsupplied decisions; excursion ends at exit open
+  ---
+  duration_ms: 0.657128
+  type: 'test'
+  ...
+# Subtest: an imported price path cannot certify historical universe membership or the two opening sessions
+ok 16 - an imported price path cannot certify historical universe membership or the two opening sessions
+  ---
+  duration_ms: 2.077856
+  type: 'test'
+  ...
+# Subtest: explicit internally reversed availability clocks cannot certify a before-entry receipt
+ok 17 - explicit internally reversed availability clocks cannot certify a before-entry receipt
+  ---
+  duration_ms: 1.034106
+  type: 'test'
+  ...
+# Subtest: partial receipts still reject explicit chronology conflicts instead of ignoring missing core fields
+ok 18 - partial receipts still reject explicit chronology conflicts instead of ignoring missing core fields
+  ---
+  duration_ms: 0.622246
+  type: 'test'
+  ...
+# Subtest: the original replay keeps contradictory clocks out of per-version returns and matched comparisons
+ok 19 - the original replay keeps contradictory clocks out of per-version returns and matched comparisons
+  ---
+  duration_ms: 2.857359
+  type: 'test'
+  ...
+# Subtest: equal numeric and ISO clocks, honest partial receipts and undated legacy evidence retain their meanings
+ok 20 - equal numeric and ISO clocks, honest partial receipts and undated legacy evidence retain their meanings
+  ---
+  duration_ms: 0.676648
+  type: 'test'
+  ...
+# Subtest: explicit historical report read returns the original stored data without changing records or guards
+ok 21 - explicit historical report read returns the original stored data without changing records or guards
+  ---
+  duration_ms: 268.017883
+  type: 'test'
+  ...
+# Subtest: a changed code observation blocks replay but never blocks archival read or triggers native computation
+ok 22 - a changed code observation blocks replay but never blocks archival read or triggers native computation
+  ---
+  duration_ms: 174.064514
+  type: 'test'
+  ...
+# Subtest: missing private history is explicit, read-only and never initialized as an empty successful trial
+ok 23 - missing private history is explicit, read-only and never initialized as an empty successful trial
+  ---
+  duration_ms: 0.599883
+  type: 'test'
+  ...
+# Subtest: a cutoff between registration and result cannot expose future result existence or values
+ok 24 - a cutoff between registration and result cannot expose future result existence or values
+  ---
+  duration_ms: 130.321627
+  type: 'test'
+  ...
+# Subtest: duplicate experiment identity and contradictory terminal records remain conflicted, not favorable winners
+ok 25 - duplicate experiment identity and contradictory terminal records remain conflicted, not favorable winners
+  ---
+  duration_ms: 152.722276
+  type: 'test'
+  ...
+# Subtest: orphan receipts and unsupported future record types are retained as unresolved evidence
+ok 26 - orphan receipts and unsupported future record types are retained as unresolved evidence
+  ---
+  duration_ms: 8.849843
+  type: 'test'
+  ...
+# Subtest: failed or incomplete trials stay unavailable and are never resumed by reading
+ok 27 - failed or incomplete trials stay unavailable and are never resumed by reading
+  ---
+  duration_ms: 153.952958
+  type: 'test'
+  ...
+# Subtest: pagination and security scope return summaries only; explicit report requires one selected experiment
+ok 28 - pagination and security scope return summaries only; explicit report requires one selected experiment
+  ---
+  duration_ms: 131.034439
+  type: 'test'
+  ...
+# Subtest: future cutoffs, invalid identifiers, unknown query controls and oversized pages fail before reads
+ok 29 - future cutoffs, invalid identifiers, unknown query controls and oversized pages fail before reads
+  ---
+  duration_ms: 0.702677
+  type: 'test'
+  ...
+# Subtest: public or symlink roots cannot be used for historical report reads
+ok 30 - public or symlink roots cannot be used for historical report reads
+  ---
+  duration_ms: 112.082598
+  type: 'test'
+  ...
+# Subtest: existing workspace and historical export contain bounded catalogues while full reports stay opt-in
+ok 31 - existing workspace and historical export contain bounded catalogues while full reports stay opt-in
+  ---
+  duration_ms: 130.654633
+  type: 'test'
+  ...
+# Subtest: missing historical security scope stays unknown rather than borrowing a current stock universe
+ok 32 - missing historical security scope stays unknown rather than borrowing a current stock universe
+  ---
+  duration_ms: 135.489781
+  type: 'test'
+  ...
+# Subtest: CLI read mode needs no market history, ignores new parameter proposals and cannot execute a Python script
+ok 33 - CLI read mode needs no market history, ignores new parameter proposals and cannot execute a Python script
+  ---
+  duration_ms: 287.749762
+  type: 'test'
+  ...
+# Subtest: offensive and defensive regimes
+ok 34 - offensive and defensive regimes
+  ---
+  duration_ms: 6.479968
+  type: 'test'
+  ...
+# Subtest: duplicate factor discount
+ok 35 - duplicate factor discount
+  ---
+  duration_ms: 3.584452
+  type: 'test'
+  ...
+# Subtest: zero caps pause without redistribution
+ok 36 - zero caps pause without redistribution
+  ---
+  duration_ms: 0.926394
+  type: 'test'
+  ...
+# Subtest: cap recovery is isolated
+ok 37 - cap recovery is isolated
+  ---
+  duration_ms: 0.57829
+  type: 'test'
+  ...
+# Subtest: missing or conflicting direct risk abstains
+ok 38 - missing or conflicting direct risk abstains
+  ---
+  duration_ms: 0.379151
+  type: 'test'
+  ...
+# Subtest: missing fields are not imputed
+ok 39 - missing fields are not imputed
+  ---
+  duration_ms: 0.314333
+  type: 'test'
+  ...
+# Subtest: stale original source clock
+ok 40 - stale original source clock
+  ---
+  duration_ms: 0.569437
+  type: 'test'
+  ...
+# Subtest: stale and duplicate quote coverage
+ok 41 - stale and duplicate quote coverage
+  ---
+  duration_ms: 0.149214
+  type: 'test'
+  ...
+# Subtest: future or missing knowledge
+ok 42 - future or missing knowledge
+  ---
+  duration_ms: 0.477318
+  type: 'test'
+  ...
+# Subtest: fabricated context and invalid cap
+ok 43 - fabricated context and invalid cap
+  ---
+  duration_ms: 0.271128
+  type: 'test'
+  ...
+# Subtest: unchanged original ensemble
+ok 44 - unchanged original ensemble
+  ---
+  duration_ms: 1.015428
+  type: 'test'
+  ...
+# Subtest: negative rules preserved; duplicate rules fail closed
+ok 45 - negative rules preserved; duplicate rules fail closed
+  ---
+  duration_ms: 0.65133
+  type: 'test'
+  ...
+# Subtest: pausing a duplicated family never boosts remaining shadow contribution
+ok 46 - pausing a duplicated family never boosts remaining shadow contribution
+  ---
+  duration_ms: 1.343402
+  type: 'test'
+  ...
+# Subtest: optional adaptive policy pauses offensive families during defensive regime without changing fixed lane
+ok 47 - optional adaptive policy pauses offensive families during defensive regime without changing fixed lane
+  ---
+  duration_ms: 0.810159
+  type: 'test'
+  ...
+# Subtest: missing previous session cannot be called recovery
+ok 48 - missing previous session cannot be called recovery
+  ---
+  duration_ms: 0.410147
+  type: 'test'
+  ...
+# Subtest: shadow comparison abstains on duplicate explicit identities even across names, versions or paused rows
+ok 49 - shadow comparison abstains on duplicate explicit identities even across names, versions or paused rows
+  ---
+  duration_ms: 1.441859
+  type: 'test'
+  ...
+# Subtest: shadow comparison shares original legacy identity fallbacks without conflating independent ids
+ok 50 - shadow comparison shares original legacy identity fallbacks without conflating independent ids
+  ---
+  duration_ms: 0.93742
+  type: 'test'
+  ...
+# Subtest: optional duplicate shadow diagnosis does not alter the original official exclusion result
+ok 51 - optional duplicate shadow diagnosis does not alter the original official exclusion result
+  ---
+  duration_ms: 1.07038
+  type: 'test'
+  ...
+# Subtest: paid, trial, quota and payment-method risks are refused before requests
+ok 52 - paid, trial, quota and payment-method risks are refused before requests
+  ---
+  duration_ms: 1.417923
+  type: 'test'
+  ...
+# Subtest: unknown, expired or self-asserted approval cannot allow execution
+ok 53 - unknown, expired or self-asserted approval cannot allow execution
+  ---
+  duration_ms: 0.430668
+  type: 'test'
+  ...
+# Subtest: unsafe execution, private-data transfer and privilege escalation are blocked
+ok 54 - unsafe execution, private-data transfer and privilege escalation are blocked
+  ---
+  duration_ms: 0.289746
+  type: 'test'
+  ...
+# Subtest: reference and local-only candidates do not obtain execution rights
+ok 55 - reference and local-only candidates do not obtain execution rights
+  ---
+  duration_ms: 0.214673
+  type: 'test'
+  ...
+# Subtest: real registry resolves 51 skills, 50 governance items and 20 health dimensions without health claims
+ok 56 - real registry resolves 51 skills, 50 governance items and 20 health dimensions without health claims
+  ---
+  duration_ms: 42.30213
+  type: 'test'
+  ...
+# Subtest: missing evidence and invalid governance references never produce verified verdicts
+ok 57 - missing evidence and invalid governance references never produce verified verdicts
+  ---
+  duration_ms: 24.252917
+  type: 'test'
+  ...
+# Subtest: local baseline reports actual point sample but no service performance claims
+ok 58 - local baseline reports actual point sample but no service performance claims
+  ---
+  duration_ms: 0.57785
+  type: 'test'
+  ...
+# Subtest: shared evidence paths are checked only once, and unrelated root files are refused
+ok 59 - shared evidence paths are checked only once, and unrelated root files are refused
+  ---
+  duration_ms: 19.898375
+  type: 'test'
+  ...
+# Subtest: V3 scope maps all 32 requested modules to existing IDs without inventing completion
+ok 60 - V3 scope maps all 32 requested modules to existing IDs without inventing completion
+  ---
+  duration_ms: 17.9607
+  type: 'test'
+  ...
+# Subtest: V3 mapping refuses invalid references, duplicated IDs and invented verified status
+ok 61 - V3 mapping refuses invalid references, duplicated IDs and invented verified status
+  ---
+  duration_ms: 26.819407
+  type: 'test'
+  ...
+1..61
+# tests 61
+# suites 0
+# pass 61
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1820.807689

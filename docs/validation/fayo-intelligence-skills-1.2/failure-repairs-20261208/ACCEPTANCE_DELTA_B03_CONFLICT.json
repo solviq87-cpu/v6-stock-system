@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-09",
+  "sourceCommit": "f17262673214742be74459a1d03de2087a73fdf4",
+  "sourceTree": "804100d1c3eef84c718484d51d4229fcd05d7fd5",
+  "priorFormal": {
+    "original141": 111,
+    "original41": 26,
+    "total": 137
+  },
+  "originalTaskbook": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_B.txt",
+    "blob": "69766bf8e0316c9276deeeceb86db83987a9ae74",
+    "item": "03"
+  },
+  "activation": {
+    "merged": false,
+    "condition": "按原B03自身原定目标审核；准确新头的原必要门禁成功、正常合并dev且受测/合并树一致后只计一次。不得代签B02、B10、L07或真实实时供数。"
+  },
+  "inheritedCI": {
+    "sourcePR": 897,
+    "exactHead": "5da079b9a536cbdda42bc22ea876f3af7847d384",
+    "testedMerge": "4de34f8cb072d3b4c5c45f5e87b50fe805c7f059",
+    "native": {
+      "run": 48129483867,
+      "job": 147702051369,
+      "tests": 15033,
+      "pass": 15033,
+      "fail": 0
+    },
+    "browser": {
+      "run": 48129483956,
+      "conclusion": "success"
+    },
+    "commitCoverage": {
+      "run": 48129483793,
+      "conclusion": "success"
+    },
+    "perCommit": {
+      "run": 48129448784,
+      "conclusion": "success"
+    },
+    "basis": "本轮实际读取原原生日志及准确固定dev文件；既有真实历史样本和隔离回归分开标记。"
+  },
+  "changes": [
+    {
+      "id": "B03",
+      "acceptedCandidate": true,
+      "originalTarget": "同证券、同日期、同报价时点、同复权及统计范围进行核验；禁止简单平均冲突价格。",
+      "assessment": "original-conflict-detection-and-scope-comparability",
+      "finding": "原公开报价比较限定同股票、交易所、币种CNY、未复权、同中国交易日及有界原始时差，比较现价及前收盘，拒绝撤回、失效、未来、身份冲突和重复上游或非股票报价投票。无唯一可比较多数时 referencePrice=null；有唯一合格组也只选组内原供应商真实观测值，不求平均，不授予交易资格。既有11月10日历史留存公开样本在当前精确原解析及融合模块实际回放，6秒差拒绝严格5秒窗、仅显式10秒研究窗时保留东方财富原价，不抹掉两源原时点。原生产代码quote-cross-check的隔离传输回归覆盖同证券、保存逐源原时间、实际函数消费及冲突后拒绝，历史独立参考冲突进入原归档隔离。统计范围部分另由原决策模型同源同日同原报价时点与完整市场scope进行核对；实际原模型回归同scope不同数值、格式变体、交换输入顺序均阻断，非全市场不能冒充全市场；匹配样本仍可消费。保留历史档案回放与隔离样本的事实类别，不把比较合同解释成B02真实全字段溯源完成、B10全端对账或独立交易所认证。",
+      "historicalObservedQuote": {
+        "source": "V6_BO/tests/public-quote-real-sample-20261110.test.js",
+        "sourceKind": "repository-preserved historical observed sample fields; not a new fetch or full vendor response certification",
+        "symbol": "600519",
+        "tradeDate": "2026-11-10",
+        "currency": "CNY",
+        "adjustment": "unadjusted",
+        "eastmoney": {
+          "price": 1440.03,
+          "previousClose": 1444.99,
+          "quoteAt": "2026-11-10T13:47:44+08:00",
+          "volumeShares": 1647700
+        },
+        "tencent": {
+          "price": 1440.41,
+          "previousClose": 1444.99,
+          "quoteAt": "2026-11-10T13:47:38+08:00",
+          "volumeShares": 1647600
+        },
+        "comparison": {
+          "actualGapSeconds": 6,
+          "defaultWindowSeconds": 5,
+          "defaultResult": "source-price-or-time-conflict",
+          "defaultReferencePrice": null,
+          "explicitResearchWindowSeconds": 10,
+          "researchResult": "sources-agree-unverified",
+          "researchReferencePrice": 1440.03,
+          "canTrade": false,
+          "certifiedLive": false
+        },
+        "limitations": "样本中的原始字段留存不认证完整HTTP响应、独立交易所源、使用权、持续供数或缺失逐源本地接收时间。100倍异常测试属于人为反例，不标真实供应商异常。"
+      },
+      "sourceBlobs": {
+        "V6_BO/src/core/multi-source-price-consensus.js": "23695347cd5f3664798bac449a8f4dc9e54649b6",
+        "V6_BO/src/core/public-market.js": "85490f64c67a7ff6047c6d9873189ab2fa9b3039",
+        "V6_BO/src/core/quote-cross-check.js": "4d5694cba70f1974e66963452e215153798b71d8",
+        "V6_BO/src/core/decision-model.mjs": "ec0dfdf1a3f3c912c011301df67bcc51f72b34ea",
+        "V6_BO/src/core/data-source-lineage.js": "00140268194bbb909fddb87a87f691cbaedbd50e",
+        "V6_BO/src/core/market-data-evidence.js": "784a2b7f06a97c9191eb781a5f3d96058533b0c0",
+        "V6_BO/tests/multi-source-price-consensus.test.js": "a39320f7cc0af2fbc9262ac18b31967702277d11",
+        "V6_BO/tests/public-quote-real-sample-20261110.test.js": "d8756d10e5a9ef10cc6f1d08ea411ac56e8e07eb",
+        "V6_BO/tests/quote-cross-check.test.js": "aff56126b02841ce8ad0b9214bfd065bca10eada",
+        "V6_BO/tests/phase4-market-weather-source-integrity.test.js": "62c45e17f1224e104769c07eb9663e68d3201f35",
+        "V6_BO/tests/fayo-d-quote-class-integrity.test.js": "8f5a573d06adb8400e37d4707edef08ab71b4574",
+        "V6_BO/tests/data-source-lineage.test.js": "0a3cbc0386f11bc5239822d0e871083c4df0b774",
+        "V6_BO/tests/fayo-d-history-archive-combination.test.js": "7606abcff1879bab28d1eb0119f01b87d4dcfc3d"
+      },
+      "nativeEvidence": [
+        {
+          "number": 8522,
+          "title": "three close sources yield a real vendor price, not an invented mean or a trade permission"
+        },
+        {
+          "number": 8523,
+          "title": "one outlier is excluded rather than averaged into the final reference price"
+        },
+        {
+          "number": 8524,
+          "title": "overlapping possible pairs are ambiguous, so no arbitrary reference price"
+        },
+        {
+          "number": 8525,
+          "title": "two incompatible pairs among four fresh sources are not enough for a majority"
+        },
+        {
+          "number": 8526,
+          "title": "time mismatch fails closed even if prices coincide"
+        },
+        {
+          "number": 8527,
+          "title": "stale, future, wrong stock and provider mismatch cannot help consensus"
+        },
+        {
+          "number": 8528,
+          "title": "same-stock quotes from different market days cannot combine at midnight"
+        },
+        {
+          "number": 8532,
+          "title": "100x provider-price anomaly is displayed, not guessed back into CNY units"
+        },
+        {
+          "number": 8538,
+          "title": "matching latest prices do not override conflicting previous closes"
+        },
+        {
+          "number": 8539,
+          "title": "two sources with aligned prev-close exclude a third with mismatched adjustment base"
+        },
+        {
+          "number": 8541,
+          "title": "different provider labels sharing a declared upstream cannot manufacture independent consensus"
+        },
+        {
+          "number": 8542,
+          "title": "a duplicate upstream among three sources cannot pad votes while a stale alias is excluded"
+        },
+        {
+          "number": 2256,
+          "title": "six SDK labels are only three underlying tapes; no 6-vote false independence"
+        },
+        {
+          "number": 4564,
+          "title": "nonquote routes cannot supply a decisive majority when two valid quotes conflict"
+        },
+        {
+          "number": 10527,
+          "title": "Eastmoney fltt=2 f43/f60 are already quoted in CNY, no implicit 100x adjustment"
+        },
+        {
+          "number": 10528,
+          "title": "Tencent share-volume, price and vendor-original timestamp are independently parsed"
+        },
+        {
+          "number": 10529,
+          "title": "actual 6-second vendor time gap is not silently collapsed to a single timestamp"
+        },
+        {
+          "number": 10530,
+          "title": "wrong f43 unit is isolated as an outlier, not auto divided by 100"
+        },
+        {
+          "number": 11147,
+          "title": "three sources share a per-process request budget, same-stock callers and original supplier times"
+        },
+        {
+          "number": 11151,
+          "title": "cross-check consumes the original per-provider receipt instead of losing or restamping it"
+        },
+        {
+          "number": 9925,
+          "title": "market source integrity: simultaneous same-scope conflicting providers must not depend on input order"
+        },
+        {
+          "number": 9926,
+          "title": "market source integrity: scope formatting cannot hide an equivalent conflicting batch"
+        },
+        {
+          "number": 9927,
+          "title": "market source integrity: identical comparable sources are still usable"
+        },
+        {
+          "number": 9928,
+          "title": "market source integrity: a sector-labelled distribution cannot certify the full market"
+        },
+        {
+          "number": 9936,
+          "title": "market weather comparison does not mutate input or pick a favourable provider ordering"
+        },
+        {
+          "number": 4431,
+          "title": "independent original reference is archived and a contradictory subsequent pair cannot replace valid output"
+        }
+      ],
+      "retainedBoundary": "原B03自身冲突识别及不可比拒绝，不要求B02、B10独立现场标准全部通过；不放宽原5秒默认窗口，不新增外部数据请求，不伪造现场真实同秒对账。若原编号自身明确要求未取得的真实同刻多源原始现场验收，则维持未结案，不把历史6秒拒绝或合成同秒对账冒作现场。"
+    }
+  ],
+  "summary": {
+    "candidateIds": [
+      "B03"
+    ],
+    "candidateIncrement": 1,
+    "conditionalFormal141": 112,
+    "conditionalCombined": 138,
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "noNewRuntimeCode": true,
+  "noNewTests": true
+}

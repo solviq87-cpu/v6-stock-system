@@ -29,6 +29,29 @@ test('failure before publishing the authoritative snapshot never exposes half a 
 test('metadata updates preserve financial state and share restart state with the new order service',t=>{
  const x=setup(t),before=x.app.read();x.app.saveLegacy({...x.app.legacy(),enabled:false},before.revision);const reopened=createPaperApplicationService({file:x.file});assert.equal(reopened.legacy().enabled,false);assert.equal(reopened.read().account.cash,100000);assert.deepEqual(reopened.read().account.events,[]);
 });
+test('legacy position repair rejects a cost reconstruction that the authoritative lots cannot persist',t=>{
+ const x=setup(t),trade={t:x.now()-86400000,side:'买入',code:'600001',name:'隔离期初',price:11,shares:200,amount:2200,fee:5,pnl:null,reason:'synthetic historical opening'};
+ const opening={initial:500000,cash:497795,realized:0,enabled:false,positions:{'600001':{code:'600001',shares:200,buyPrice:11,buyTs:trade.t,basis:2000}},trades:[trade],tradesArchive:[{...trade,code:'600002',archivedAt:trade.t,archivedReason:'prior synthetic evidence'}]};
+ x.app.saveLegacy(opening,x.app.read().revision,{action:'setInitial'});
+ const before=x.app.read(),raw=fs.readFileSync(x.file),legacy=x.app.legacy();
+ for(const basis of [2205,2000.01]){
+  const proposed={...legacy,positions:{'600001':{...legacy.positions['600001'],basis,buyPrice:+(basis/200).toFixed(2)}}};
+  assert.throws(()=>x.app.saveLegacy(proposed,before.revision,{action:'repairPositions'}),/成本与权威账本不符/);
+  assert.deepEqual(fs.readFileSync(x.file),raw,'rejected repair must not publish a revision or rewrite any archive');
+  assert.deepEqual(x.app.read(),before);
+ }
+ const reopened=createPaperApplicationService({file:x.file});assert.deepEqual(reopened.read(),before);assert.deepEqual(reopened.legacy(),legacy);
+});
+test('legacy position repair accepts a matching nonempty projection without changing authoritative cash or lots',t=>{
+ const x=setup(t),trade={t:x.now()-86400000,side:'买入',code:'600001',name:'隔离期初',price:11,shares:200,amount:2200,fee:5,pnl:null,reason:'synthetic historical opening'};
+ const opening={initial:500000,cash:497795,realized:0,enabled:false,positions:{'600001':{code:'600001',shares:200,buyPrice:11,buyTs:trade.t,basis:2205}},trades:[trade]};
+ x.app.saveLegacy(opening,x.app.read().revision,{action:'setInitial'});
+ const before=x.app.read(),legacy=x.app.legacy(),proposed={...legacy,positions:{'600001':{...legacy.positions['600001'],lastPrice:10.7,peak:.2}}};
+ const saved=x.app.saveLegacy(proposed,before.revision,{action:'repairPositions'});
+ assert.equal(saved.revision,before.revision+1);assert.deepEqual(saved.account,before.account);assert.deepEqual(saved.orders,before.orders);assert.deepEqual(saved.archives,before.archives);assert.deepEqual(saved.legacyOpeningTrades,before.legacyOpeningTrades);
+ assert.equal(saved.legacy.positions['600001'].basis,2205);assert.equal(saved.legacy.positions['600001'].lastPrice,10.7);assert.equal(saved.legacy.positions['600001'].peak,.2);
+ const reopened=createPaperApplicationService({file:x.file});assert.deepEqual(reopened.read(),saved);assert.deepEqual(reopened.legacy(),saved.legacy);
+});
 test('unchanged authority revision preserves unflushed stop-loss peak metadata; force reload rolls back',()=>{
  const vm=require('node:vm'),source=fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');const start=source.indexOf('function refreshPaperAuthority('),end=source.indexOf('function paperAuthorityQuotes(',start);const book={revision:1};const legacy={initial:100000,cash:100000,positions:{'600000':{peak:.1}},trades:[]};
  const context={isReplica:()=>false,PAPER_CFG:{pool:{initial:100000}},PAPER:{pool:{positions:{'600000':{peak:.25}}}},_paperAuthority:{pool:{read:()=>book}},_paperAuthorityRevision:{pool:1},fs:{existsSync:()=>true},path,process:{env:{}},__dirname:'/test',require:()=>({projectLegacy:()=>structuredClone(legacy)})};vm.runInNewContext(source.slice(start,end)+'\nthis.refresh=refreshPaperAuthority;',context);context.refresh();assert.equal(context.PAPER.pool.positions['600000'].peak,.25);context.refresh(true);assert.equal(context.PAPER.pool.positions['600000'].peak,.1);

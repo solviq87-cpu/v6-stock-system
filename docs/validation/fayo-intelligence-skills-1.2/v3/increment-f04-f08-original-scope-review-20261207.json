@@ -1,0 +1,345 @@
+{
+  "schemaVersion": 1,
+  "kind": "original-f04-f08-exit-scope-readonly-review",
+  "reviewedAtBeijing": "2026-12-07T23:12:19.149320+08:00",
+  "worktree": "/workspace/scratch/8f1e751c040a/original41-next",
+  "baseline": {
+    "head": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "tree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "formalOriginal41": 18,
+    "currentConditionalOriginal41": 20,
+    "currentCandidateIds": [
+      "B01",
+      "C06"
+    ],
+    "runtimeSourceChanges": []
+  },
+  "originalSource": {
+    "name": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+    "libraryFileId": "libfile_fde3_f-e944865668908191b59c765428549171_b6829653d1688191a88cb201bee2a1eb",
+    "fileId": "file_00000000ff488209838aa2f52891fc3c",
+    "versionId": "0",
+    "bytes": 41702,
+    "totalLines": 235,
+    "readThisTurn": true,
+    "readRanges": [
+      [
+        175,
+        235
+      ],
+      [
+        100,
+        121
+      ]
+    ],
+    "F04": {
+      "line": 179,
+      "text": "F04 最终同版CI和跨模块逻辑。仅对最后真实组合源码运行原必需check、类型、原生全量、覆盖、实际浏览器、构建/启动、关键消费者、安全、版本及资源门禁。核对每个关键job和步骤真实运行、无未经解释的skip，审查线程关闭，合并树与测试树一致。不得降低门禁或把父级绿色转借新版本；这是集成验收，不是把已完成专项再开发一次。"
+    },
+    "F08": {
+      "line": 183,
+      "text": "F08 总验收及交接。只合并真实有效成果，分别统计原141、历史专项与真正独有剩余，记录已继承、已完成、已开发待验、阻塞、研究保留和真实问题修复。每一项有原编号、证据、责任人、准确SHA和下一步。最终同时提供统一组合身份、正式包、未验条件及保留的原状态；不宣称没有证据的100%。"
+    },
+    "supportingClauses": {
+      "115": "待真实条件/阻塞：数据授权、交易日、真实手机、生产控制面、样本外、未来到期；保留原原因，不假设完成。",
+      "116": "研究不晋级/明确不适用：保留研究成果或正式不准入证据；符合原任务允许的范围才结案。",
+      "207_211": "每批分开报告原141权威当前状态、独有剩余分母、继承/本批新增/剩余证据阻塞、开发/合并/生产/实际业务验收。",
+      "109": "已验收继承：必要的原证据有效，无新缺陷；无需再开发或重签同一任务。",
+      "194": "优先使用已有运行回执，不为报告而重复执行无关全量测试；最终组合按原正式门禁执行。",
+      "192": "最终：F04—F08，同一最终组合的整机验收及有授权现场签收。真实外部条件阻塞独立登记；没有证据不提前染绿。"
+    },
+    "additionalLineNumberRead": [
+      175,
+      199
+    ]
+  },
+  "F04": {
+    "decision": "conditional-engineering-integration-acceptance-supported",
+    "canRegisterConditionalCandidate": true,
+    "canBeEffectiveBeforeNewCandidateGatesAndMerge": false,
+    "scope": "本次明确冻结的最后真实组合源码及其全部原必需验收；不替代F01/F02/F03/F05/F06/F07的生产、恢复、自然时序或研究条件。",
+    "evidence": {
+      "inherited836": {
+        "head": "81657950ae067924427abd87ab6a1745e1e4ec08",
+        "testedMerge": "f24d830575c592faaf23faa94b8fbde0338c35ef",
+        "actualMerge": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+        "sameTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+        "backendJobsPassed": 12,
+        "backendJobsTotal": 12,
+        "backendStep12Through31": "success",
+        "native": {
+          "tests": 14825,
+          "pass": 14825,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "durationMs": 555298.425467
+        },
+        "browserBatches": 66,
+        "browserScripts": 69,
+        "browserAllArgsMatchOriginalCatalog": true,
+        "browserAllExitsZero": true,
+        "research36": {
+          "script": "scripts/ui-research36-check.js",
+          "widths": [
+            320,
+            390,
+            1440
+          ],
+          "pageErrors": 0,
+          "overflow": false,
+          "offlineCleared": true
+        },
+        "workBuddy": {
+          "scripts": [
+            "scripts/workbuddy-static-browser-check.js",
+            "scripts/workbuddy-module-browser-check.js",
+            "scripts/workbuddy-news-browser-check.js"
+          ],
+          "tests": 13,
+          "pass": 13,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0
+        },
+        "expectedSkippedSteps": [
+          {
+            "name": "Draft batch preflight without repeating complete acceptance",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 10
+          },
+          {
+            "name": "Run precise impacted module and business tests",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 11
+          }
+        ],
+        "reviewThreadsAtRecordedMerge": []
+      },
+      "currentCandidate": "当前改动为原41文档与检查点；运行源码未变，但新候选尚须其准确头自身必需门禁、审查和正常同树合并，836证据不能冒作该新头已验。"
+    },
+    "actualRemaining": [
+      "冻结本候选准确head/tree，完成原必需完整job与实际steps核验，解释适用skip，确认无阻塞审查，正常合并后核测试树等于实际合并树。"
+    ],
+    "notRequiredByOriginalF04": [
+      "所有研究/真实市场/自然到期/物理设备/通知/生产条目先变绿",
+      "所有未来版本或未来功能先完成",
+      "重做已完成专项或为凑计数另造测试"
+    ],
+    "futureChanges": "后续改变组合应使新版本重新履行相应原验收门禁；这是版本适用性，不抹去已验准确组合的历史事实，也不再新增同一F04任务数量。",
+    "suggestedAcceptanceScope": "本次冻结准确组合的原CI/跨模块集成验收；仅在本候选全部原必需job、实际steps、审查及正常同树合并核实后生效。未来组合另按原门禁重验。"
+  },
+  "F08": {
+    "decision": "conditional-management-handoff-exit-supported-with-finite-delivery-gaps",
+    "canRegisterConditionalCandidate": true,
+    "canBeEffectiveImmediatelyFromTableExistenceAlone": false,
+    "interpretation": "原文明确要求交付未验条件与保留原状态，因此有真实剩余不是F08管理退出的无限否决条件。管理交接可完成而研究/现场任务仍按原编号保留未验。",
+    "existingEvidence": [
+      {
+        "requirement": "固定原编号、真实有效状态与证据",
+        "status": "supported",
+        "detail": "同一41项台账/41行派生视图与剩余精确补集已独立校验；继承与新候选分开，C01-C05不重签，旧记录和历史保留。"
+      },
+      {
+        "requirement": "每项证据、责任人、准确SHA、下一步",
+        "status": "supported-for-current-base-with-final-candidate-binding-pending",
+        "detail": "41/41行具备originalId/evidence/owner/implementationBaseHead/uniqueAction；owner沿原41续作角色，不要求新增人员或把141责任揽入本专项。实现绑定b093，新增证据最终身份须随本候选回执绑定。",
+        "ownerValues": [
+          "原41续作；原141交叉项由原专项负责"
+        ]
+      },
+      {
+        "requirement": "未验条件与保留原状态",
+        "status": "supported",
+        "detail": "研究、独立样本外、真实数据、手机、通知、生产身份及独立恢复继续分列；本次没有100%声明、没有生产部署。"
+      }
+    ],
+    "finiteGapsBeforeEffectiveAcceptance": [
+      {
+        "id": "F08-SEPARATE-CURRENT-SUMMARIES",
+        "requirement": "分别统计原141、历史专项与真正独有剩余；原任务书207-211四种数字口径。",
+        "currentObservation": "当前派生总表详细统计原41，只泛指原141；原历史345/120/305/117范围与管理退出在行内/继承文件可追溯，尚未作为当前三口径摘要集中交付。",
+        "minimalCompletion": "在当前交付中只读引用原141现行权威登记，明确原历史专项的管理/子项范围与未验口径，再列原41正式/条件/剩余；不能跨分母加总或把历史索引数冒作全部完成率。",
+        "noNewRuntimeOrExternalDataRequired": true
+      },
+      {
+        "id": "F08-FINAL-COMBINATION-AND-PACKAGE",
+        "requirement": "最终同时提供统一组合身份、正式包。",
+        "currentObservation": "有准确836组合和真实可复用FAYO正式HTML，但当前总表未明确绑定并提供本次最终组合/正式包的交付身份；本候选准确head/tree/正常合并尚未形成。",
+        "minimalCompletion": "在本候选最终交付附准确源head、受测/合并tree、正式FAYO包可取得路径、字节数/SHA256、前端需要后台及未部署范围，并按实际现成原构建/原回执建立对应；已有字节/构建输入相同可继承，不需要重造包或发布器。",
+        "sharesFinalGateWithF04": true,
+        "noProductionDeploymentRequiredForHandoff": true
+      }
+    ],
+    "existingFormalPackageReuse": {
+      "artifact": {
+        "path": "/workspace/scratch/60ab9e82daa8/verification/static-browser-8m/fayo-static-artifact.html",
+        "bytes": 2095005,
+        "sha256": "15342fc6788bf445e0f6e43e527cab48a1f74a1af7e42d681b8d1ae42f593820"
+      },
+      "originalBrowserReceipt": {
+        "path": "/workspace/scratch/60ab9e82daa8/verification/static-browser-8m/fayo-static-artifact-browser.json",
+        "bytes": 24944,
+        "sha256": "bba995998bbdba25b1236bb31a3683b6c066d038caddee31adfb9959690676ac"
+      },
+      "artifactShaMatchesReceipt": true,
+      "artifactBytesMatchReceipt": true,
+      "currentSourceHashMatches": 123,
+      "declaredSources": 123,
+      "mismatches": [],
+      "frontendAndBuilderChangedSince834": false,
+      "scope": "original FAYO frontend-only package; existing backend is still required; no production/device/market certification",
+      "notTheSameArtifactAs": "V6_WEB/workbuddy/index.html is a different older canonical WorkBuddy source (796980 bytes), not the 2095005-byte FAYO artifact audited here.",
+      "sourceManifest": {
+        "file": "/workspace/scratch/60ab9e82daa8/verification/static-browser-8m/fayo-static-artifact-browser.json",
+        "jsonPointer": "/sources",
+        "fileSha256": "bba995998bbdba25b1236bb31a3683b6c066d038caddee31adfb9959690676ac",
+        "entries": 123,
+        "sourcePathBase": "/workspace/scratch/8f1e751c040a/original41-next/V6_BO/public/nova",
+        "comparison": "All 123 declared file SHA256 values match the resolved current source files; 0 mismatches. The actual HTML SHA256 and bytes also match this original browser receipt. No build or tests rerun.",
+        "comparisonToolChunk": "19ac3a"
+      }
+    },
+    "original141ReadOnlyReference": {
+      "protectedMatrix": "docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+      "protectedBlob": "636ff5d399580d187e50ef3676d0e2f0c5c63150",
+      "receipt": "docs/validation/fayo-intelligence-skills-1.2/INTEGRATED_833_ACCEPTANCE_RECEIPT.json",
+      "originalAfterNormal833Merge": {
+        "green": 73,
+        "yellow": 68,
+        "red": 0,
+        "total": 141
+      },
+      "mergeCommitInCurrentAncestry": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+      "meaning": "只引用原141自身登记与其已合并身份，不在原41重新审签、变更分母或修改原141内容；最终交付仍应引用当时真实权威状态。"
+    },
+    "notRequiredByOriginalF08": [
+      "所有41项或141项均为绿色",
+      "所有真实数据、独立样本外、自然成熟、手机或生产条件已满足",
+      "把正式包交付等同于已经生产部署",
+      "对历史全部子项再做一次无差别源码或现场验收"
+    ],
+    "wordingCorrectionNeeded": "当前F08把“仍有真实外部/独立研究/现场剩余，不具备总100%”写作整项未完成依据，描述整体状态是正确的，但单独不足以否决F08。其实际剩余应改为上述有界管理与正式交付条件；其他任务仍按原编号保留。",
+    "suggestedAcceptanceScope": "本次最终准确组合的统一总纲管理及交接：三类原分母/真实状态独立统计，41行身份/证据/责任/下一步完整，正式包和组合身份可核对，原未验条件与历史状态保留；不代表总100%或生产/研究现场完成。"
+  },
+  "nonDuplicationAndCountPolicy": {
+    "ledgerEdited": false,
+    "formalCountDeltaByThisReview": 0,
+    "suggestedFutureNewIdsOnlyIfAllTheirOwnConditionsMet": [
+      "F04",
+      "F08"
+    ],
+    "F04AndF08AreDifferentExits": "F04检验实际组合与门禁；F08交付准确身份/包/统一状态与交接。不得把同一测试数或文档行数再次当任务。",
+    "noRecountOfLockedInheritedFive": true
+  },
+  "evidenceFileIdentities": [
+    {
+      "path": "/workspace/scratch/8f1e751c040a/original41-next/docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+      "bytes": 40889,
+      "sha256": "8021ae835c28a6243deb79a91ac540c16a72e29d5b8b3c59b2ad975ca921fa1b"
+    },
+    {
+      "path": "/workspace/scratch/8f1e751c040a/original41-next/docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-current-20261207.json",
+      "bytes": 38508,
+      "sha256": "b9843806114706272839205fb4000151ceace255954bfc4203a3d3dcab71ef04"
+    },
+    {
+      "path": "/workspace/scratch/8f1e751c040a/original41-next/docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-current-20261207.md",
+      "bytes": 21456,
+      "sha256": "c400f73e1d1d338f47f7728836020fb5e92717b1bb61cbbd20cccb10520fe69d"
+    },
+    {
+      "path": "/workspace/scratch/8f1e751c040a/original41-next/docs/validation/fayo-intelligence-skills-1.2/v3/increment-remaining-scope-20261207.json",
+      "bytes": 11961,
+      "sha256": "bdf66ff948c2f3b8f990b2c146672bff5f31df3680680502022df49c5f828c19"
+    },
+    {
+      "path": "/workspace/scratch/8f1e751c040a/original41-next/docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-merge-20261207.json",
+      "bytes": 3088,
+      "sha256": "82e167f214a7e366e5e8350e22d9360e62a7783ca56bda98149e4811dbdfb507"
+    },
+    {
+      "path": "/workspace/scratch/8f1e751c040a/original41-next/docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-evidence-20261207/final-ci-review.json",
+      "bytes": 8919,
+      "sha256": "0bbddf2097e9669f4d17560e944c45879aeac2916405cec43f9370bc14902d5b"
+    },
+    {
+      "path": "/workspace/scratch/8f1e751c040a/original41-next/docs/validation/fayo-intelligence-skills-1.2/v3/increment-historical-source-continuation-20261207.json",
+      "bytes": 46843,
+      "sha256": "a463ff4ba6ebb0a9cca60151deac9e7b5e1bc4c8fa01fef4a8e79140ed943598"
+    },
+    {
+      "path": "/workspace/scratch/8f1e751c040a/original41-next/docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.json",
+      "bytes": 12473,
+      "sha256": "93b1dc93693f8d8c4293709ba9eba6d236bd4726749880ef34e5d1689c254c92"
+    },
+    {
+      "path": "/workspace/scratch/8f1e751c040a/original41-next/HANDOFF.md",
+      "bytes": 435931,
+      "sha256": "746e79d110374a5791cf9cc9ecf95d888e6b948984b69de032eba23f3f526997"
+    },
+    {
+      "path": "/workspace/scratch/8f1e751c040a/original41-next/DEPLOYMENT.md",
+      "bytes": 302229,
+      "sha256": "562f833a0e4ebd6eea87fdef8df6dd6d43f800194e2bd391fafecc1d90562b8e"
+    },
+    {
+      "path": "/workspace/scratch/8f1e751c040a/original41-next/docs/validation/fayo-intelligence-skills-1.2/LINKAGE_1_4_MATRIX.md",
+      "bytes": 302716,
+      "sha256": "4582ec25154022dba02ba4670951685f18603952566266cea2ad865b5ca29dc1"
+    },
+    {
+      "path": "/workspace/scratch/8f1e751c040a/original41-next/docs/validation/fayo-intelligence-skills-1.2/INTEGRATED_833_ACCEPTANCE_RECEIPT.json",
+      "bytes": 194189,
+      "sha256": "8c4f5de6ab091ec06a1ff656b42f4a15e9739078dc5d02c6dd3d18d6e8130462"
+    },
+    {
+      "path": "/workspace/scratch/8f1e751c040a/original41-next/V6_BO/scripts/build-fayo-static.js",
+      "bytes": 18376,
+      "sha256": "cae31f98564d2490fd3ea95053c3a253637ae12b32790b81fdf241a6ed119af0"
+    },
+    {
+      "path": "/workspace/scratch/60ab9e82daa8/verification/static-browser-8m/fayo-static-artifact-browser.json",
+      "bytes": 24944,
+      "sha256": "bba995998bbdba25b1236bb31a3683b6c066d038caddee31adfb9959690676ac"
+    },
+    {
+      "path": "/workspace/scratch/60ab9e82daa8/verification/static-browser-8m/fayo-static-artifact.html",
+      "bytes": 2095005,
+      "sha256": "15342fc6788bf445e0f6e43e527cab48a1f74a1af7e42d681b8d1ae42f593820"
+    }
+  ],
+  "operations": {
+    "repositoryWrites": false,
+    "ledgerWrites": false,
+    "original141Writes": false,
+    "buildsRun": false,
+    "testsRerun": false,
+    "providerRequests": false,
+    "productionOperations": false,
+    "messagesSent": false,
+    "newFees": 0,
+    "scratchReceiptOnly": true
+  },
+  "candidateAcceptableForF04": true,
+  "candidateAcceptableForF08": true,
+  "conditionalDecisionBoundary": "Both booleans authorize conditional candidate registration only. Formal counts remain unchanged until the finite original conditions, accurate new candidate gates and normal same-tree merge are actually satisfied.",
+  "conditionsAfterRequestedDocumentCorrections": {
+    "F04": [
+      "本候选准确新head/tree及原必需完整job/实际steps成功；所有skip适用理由可核，审查无阻塞。",
+      "正常合并后实际tree与受测tree一致，保留准确run/job/审查/合并回执。"
+    ],
+    "F08": [
+      "补原141只读权威引用、历史专项范围及剩余状态、原41正式/条件/剩余三口径摘要；不重算或重签原141/历史子项。",
+      "交付既有正式FAYO包及准确字节/SHA256、123输入manifest与原验证范围，绑定最终PR/head/受测及合并tree，声明前端仍需后台且未部署。",
+      "维持41行原编号/证据/责任角色/准确源身份/下一步及原未验状态；在本候选准确新门禁及正常同树合并后才生效。"
+    ],
+    "requiresRecountOriginal141OrHistoricalSubitems": false,
+    "requiresRebuildingExistingPackage": false,
+    "requiresExtraTestsForThisReadOnlyScopeReview": false,
+    "requiresActualFinalCandidateMandatoryGates": true,
+    "formalCountIncreasedNow": false
+  }
+}

@@ -1,0 +1,260 @@
+# Actual headless Chrome geometry on isolated fixture pages. Not a production deployment.
+# This required job runs for every development push and matching PR. Backend
+# contracts can change both clients; workflow path filters would leave required
+# checks pending forever on documentation/backend-only PRs.
+name: V6 UI Browser Geometry
+on:
+  # Every nonarchive code push receives a real browser check.
+  push:
+    branches: [dev, main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main, dev, "feat/**", "chore/**", "fix/**", "audit/**", "integration/**", "ci/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: v6-ui-browser.yml-${{ github.event.pull_request.number || github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  visual-geometry:
+    runs-on: ubuntu-24.04
+    # Final source 88001cff reached the 20-minute total limit twice: first at
+    # research36, then the final retained static interaction suite. No assertion
+    # failed. Keep every command, viewport and per-interaction deadline; allow
+    # a bounded 25-minute total budget for this complete serial acceptance job.
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: V6_BO
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Install existing locked AST parser
+        working-directory: .
+        run: npm ci --prefix V6_BO --omit=optional --ignore-scripts --no-audit --no-fund
+      - name: Determine impacted real browser consumers and layout scope
+        id: scope
+        working-directory: .
+        run: node scripts/ci/runner.cjs plan
+      - name: Compute exact browser evidence identity
+        id: evidence_key
+        working-directory: .
+        run: node scripts/ci/runner.cjs key browser
+      - name: Restore browser evidence index
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ${{ runner.temp }}/fayo-smart-ci/cache-browser/
+          key: ${{ steps.evidence_key.outputs.key }}
+      - name: Verify prior exact browser run and job
+        id: reuse
+        working-directory: .
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/ci/runner.cjs reuse browser
+      - name: Install existing locked static build dependencies
+        if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'
+        working-directory: .
+        # verify-web runs in another job; the real single-file browser suite
+        # needs its own locked esbuild/fflate installation before building.
+        run: npm ci --prefix V6_WEB --ignore-scripts --no-audit --no-fund
+      - name: Find pre-installed Chromium/Google Chrome
+        if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'
+        id: browser
+        shell: bash
+        run: |
+          set -euo pipefail
+          CHROME="$(command -v google-chrome-stable || command -v google-chrome || command -v chromium || true)"
+          test -n "$CHROME" || { echo 'No Chrome on runner; cannot claim layout is verified'; exit 1; }
+          "$CHROME" --version
+          echo "binary=$CHROME" >> "$GITHUB_OUTPUT"
+      - name: Install free Chinese fonts for accurate visual review
+        if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Runner images are ephemeral; Ubuntu package mirrors can be unreachable.
+          # Use a version-pinned, content-hash-verified OFL Google Fonts file
+          # as a bounded fallback. It is installed in the test runner only.
+          # No unbounded apt-get update and no font is committed to this repo.
+          has_chinese_font() {
+            # Ubuntu apt installs "Noto Sans CJK SC" while the pinned,
+            # region-specific OFL font installs "Noto Sans SC".
+            { fc-match -f '%{family}\n' 'Noto Sans CJK SC';
+              fc-match -f '%{family}\n' 'Noto Sans SC'; } |
+              grep -Eq 'Noto Sans (CJK|SC)'
+          }
+          if ! has_chinese_font; then
+            mkdir -p "$HOME/.local/share/fonts/v6-qa"
+            font_tmp="$RUNNER_TEMP/NotoSansSC-wght.ttf"
+            font_url='https://raw.githubusercontent.com/google/fonts/2894aab31764f10f29c421bdfd2340d3b382d384/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf'
+            if timeout --signal=TERM --kill-after=5s 85s curl --fail --location --silent --show-error \
+                --connect-timeout 10 --max-time 80 "$font_url" -o "$font_tmp" && \
+                test "$(git hash-object "$font_tmp")" = 'fb0637bafbcd804fe32152370a1225990745b4bc'; then
+              install -m 644 "$font_tmp" "$HOME/.local/share/fonts/v6-qa/NotoSansSC-wght.ttf"
+              echo 'CJK_FONT_SOURCE=google-fonts-pinned-git-blob'
+            else
+              echo 'Pinned Google Fonts unavailable or blob hash mismatch; trying bounded apt fallback.'
+              rm -f "$font_tmp"
+              timeout --signal=TERM --kill-after=5s 45s sudo env DEBIAN_FRONTEND=noninteractive \
+                apt-get -o Acquire::Retries=0 -o Acquire::http::Timeout=15 \
+                -o Acquire::https::Timeout=15 install -y -qq fonts-noto-cjk >/dev/null || {
+                  echo 'FONT_SETUP_UNAVAILABLE: both verified font sources failed; browser test NOT executed.' >&2
+                  exit 1
+                }
+              echo 'CJK_FONT_SOURCE=bounded-ubuntu-package'
+            fi
+          else
+            echo 'CJK_FONT_SOURCE=preinstalled'
+          fi
+          timeout --signal=TERM --kill-after=5s 30s fc-cache -f >/dev/null || {
+            echo 'FONT_CACHE_UNAVAILABLE: font cache rebuild timed out; do not certify screenshots.' >&2
+            exit 1
+          }
+          has_chinese_font || {
+            echo 'FONT_MISSING: No verified Noto Sans Chinese font; visual geometry NOT certified.' >&2
+            exit 1
+          }
+      - name: Install pinned Playwright driver (no browser download, no app dependencies)
+        if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/v6-ui-driver"
+          npm install --prefix "$RUNNER_TEMP/v6-ui-driver" --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.57.0
+      - name: Reject a browser test clock that moves backward
+        if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'
+        env:
+          NODE_PATH: ${{ runner.temp }}/v6-ui-driver/node_modules
+        run: node scripts/verify-browser-clock.js
+      - name: Check original offline PDF parser runtime for native financial evidence
+        if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'
+        run: |
+          set -euo pipefail
+          if ! command -v bwrap >/dev/null || ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends bubblewrap poppler-utils
+          fi
+          bwrap --version
+          pdftotext -v
+      - name: Check actual DOM rectangles and visual screenshots on 9 CSS viewports
+        id: browser_batch
+        if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'
+        env:
+          NODE_PATH: ${{ runner.temp }}/v6-ui-driver/node_modules
+          V6_UI_BROWSER: ${{ steps.browser.outputs.binary }}
+          V6_UI_QA_DIR: ${{ runner.temp }}/v6-ui-report
+          FAYO_EXECUTION_QA_DIR: ${{ runner.temp }}/v6-ui-report/execution
+          FAYO_PRODUCT_QA_DIR: ${{ runner.temp }}/v6-ui-report/product
+          FAYO_SETTINGS_QA_DIR: ${{ runner.temp }}/v6-ui-report/settings
+          FAYO_ASSISTANT_QA_DIR: ${{ runner.temp }}/v6-ui-report/investment-assistant
+          FAYO_RISK_QA_DIR: ${{ runner.temp }}/v6-ui-report/risk
+          FAYO_ADVANCED_QA_DIR: ${{ runner.temp }}/v6-ui-report/advanced-safety
+          FAYO_COMMAND_QA_DIR: ${{ runner.temp }}/v6-ui-report/command-evidence
+          FAYO_EVOLUTION_QA_DIR: ${{ runner.temp }}/v6-ui-report/evolution
+          FAYO_AI_QA_DIR: ${{ runner.temp }}/v6-ui-report/ai-explanation
+          FAYO_LAYERS_QA_DIR: ${{ runner.temp }}/v6-ui-report/research-layers
+          FAYO_EXPECT_POSITION_READOUT: '1'
+          FAYO_PENDING_EVIDENCE_QA_DIR: ${{ runner.temp }}/v6-ui-report/pending-evidence
+          FAYO_CAPABILITY_OUTPUT: ${{ runner.temp }}/v6-ui-report/capability-closure.json
+          FAYO_CAPABILITY_MARKET_OUTPUT: ${{ runner.temp }}/v6-ui-report/capability-market.json
+          FAYO_CAPABILITY_ACCOUNT_OUTPUT: ${{ runner.temp }}/v6-ui-report/capability-account.json
+          FAYO_CAPABILITY_RESEARCH_OUTPUT: ${{ runner.temp }}/v6-ui-report/capability-research.json
+          FAYO_RADAR_QA_DIR: ${{ runner.temp }}/v6-ui-report/opportunity-radar
+          FAYO_RADAR_CARD_QA_DIR: ${{ runner.temp }}/v6-ui-report/radar-card
+          V6_UI_SCREENSHOTS: '1'
+        run: |
+          set -euo pipefail
+          # Ubuntu 24.04 permits userns creation but denies capabilities inside
+          # an unprofiled namespace. Use its package-owned restricted profile:
+          # bwrap may set up isolation, then its children are denied capabilities.
+          # Source a34bc3b84aa3419beacd7ed3482402fb771dcffa, apparmor-profiles
+          # 4.0.1really4.0.1-0ubuntu0.24.04.9; GPL-2+. Never disable global policy.
+          restriction=/proc/sys/kernel/apparmor_restrict_unprivileged_userns
+          if test -r "$restriction" && test "$(cat "$restriction")" = 1; then
+            profile=/usr/share/apparmor/extra-profiles/bwrap-userns-restrict
+            if ! test -r "$profile"; then
+              timeout --signal=TERM --kill-after=5s 90s sudo apt-get -o Acquire::Retries=0 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 update
+              timeout --signal=TERM --kill-after=5s 90s sudo env DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=0 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 install -y --no-install-recommends apparmor-profiles
+            fi
+            test "$(readlink -f /usr/bin/bwrap)" = /usr/bin/bwrap
+            test "$(stat -c '%u:%a' /usr/bin/bwrap)" = 0:755
+            test ! -e /etc/apparmor.d/local/bwrap-userns-restrict
+            test ! -e /etc/apparmor.d/local/unpriv_bwrap
+            printf '%s\n' '11d39094f044f0cda0febb3ad517b830301da6b2ce929664af09ee9e4dd264f9  /usr/share/apparmor/extra-profiles/bwrap-userns-restrict' | sha256sum --check --strict
+            # Add only: an existing conflicting profile must fail, never be replaced.
+            sudo apparmor_parser --add "$profile"
+            sudo cat /sys/kernel/security/apparmor/profiles | grep -Fx 'bwrap (enforce)'
+            sudo cat /sys/kernel/security/apparmor/profiles | grep -Fx 'unpriv_bwrap (enforce)'
+            test "$(cat "$restriction")" = 1
+            dpkg-query -W -f='${Package} ${Version}\n' apparmor apparmor-profiles bubblewrap poppler-utils
+          fi
+          node scripts/check-pdf-sandbox-runtime.js
+          node ../scripts/ci/runner.cjs browser browser
+      - name: Verify research36 evidence import, configuration, privacy and responsive layout
+        id: research36
+        if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'
+        env:
+          NODE_PATH: ${{ runner.temp }}/v6-ui-driver/node_modules
+          V6_CHROMIUM_PATH: ${{ steps.browser.outputs.binary }}
+          V6_UI_SCREENSHOT_DIR: ${{ runner.temp }}/v6-ui-report/research36
+        run: node scripts/ui-research36-check.js
+      - name: Verify the WorkBuddy static artifact preserves current page interactions
+        id: static_browser
+        if: steps.scope.outputs.browsers == 'true' && steps.reuse.outputs.reused != 'true'
+        env:
+          NODE_PATH: ${{ runner.temp }}/v6-ui-driver/node_modules
+          CHROMIUM_PATH: ${{ steps.browser.outputs.binary }}
+          V6_UI_BROWSER: ${{ steps.browser.outputs.binary }}
+          V6_UI_QA_DIR: ${{ runner.temp }}/v6-ui-report
+        run: node --test scripts/workbuddy-static-browser-check.js scripts/workbuddy-module-browser-check.js scripts/workbuddy-news-browser-check.js
+      - name: Save temporary fixture screenshots and geometry for reviewers
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: v6-isolated-ui-geometry-${{ github.run_number }}
+          path: ${{ runner.temp }}/v6-ui-report
+          if-no-files-found: warn
+          retention-days: 7
+      - name: State QA boundaries
+        if: always()
+        run: |
+          {
+            echo '## V6 UI 浏览器几何验收'
+            echo ''
+            echo 'Chrome 真实排版 + 隔离本地测试数据；320/375/390/393/430/1024 手机及 1366/1536/1920 电脑 CSS 视口。'
+            echo '新FAYO独立应用：17个共享工作区、原业务路由、机会看板、股票抽屉、登录/撤权、休市空响应保留及确认计划冻结；新增1440/390正常服务导航与用户设置持久化专项。'
+            echo '投资助理页：1440/390共享配置、409草稿保留、写入后读回、默认草稿与接收证据边界；仅隔离后台，不作为真实飞书或手机接收验收。'
+            echo '随后运行保留旧页面的历史回归（含原七项底栏）；历史通过不作为新产品认证。截图见本次 Artifacts（7天保留）。'
+            echo ''
+            echo '现场待验：生产节点部署及正常升级、iOS Safari/Android 真机触摸、真实行情和飞书设备收码。整体设计已获用户确认，隔离邮箱只验证软件流程。'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Record browser selection, real results and field limitations
+        if: always()
+        working-directory: .
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FAYO_CI_STEPS_JSON: ${{ toJSON(steps) }}
+        run: node scripts/ci/runner.cjs report browser '${{ job.status }}'
+      - name: Preserve browser scoped evidence and per-suite failure logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ci-browser-${{ github.sha }}
+          path: ${{ runner.temp }}/fayo-smart-ci/
+          retention-days: 14
+          if-no-files-found: error
+      - name: Preserve small immutable completion input
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ci-result-browser-${{ github.sha }}
+          path: ${{ runner.temp }}/fayo-smart-ci/report-browser.json
+          if-no-files-found: warn
+          retention-days: 30

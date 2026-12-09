@@ -59,7 +59,9 @@ function sma(values,period){
 }
 function barsToIndicators(bars=[],context){
  if(!Array.isArray(bars)||!bars.length)return {valid:false,reason:'无历史K线',bars:0};
- if(bars.some(b=>!completeOHLCV(b)))return {valid:false,reason:'K线字段缺失或无效',bars:bars.length};
+ // Array#some skips sparse slots; every original observation must actually exist.
+ for(let i=0;i<bars.length;i++)if(!Object.hasOwn(bars,i)||!completeOHLCV(bars[i]))
+  return {valid:false,reason:'K线字段缺失或无效',bars:bars.length};
  // Undated legacy arrays remain supported. Once dates are supplied, they
  // must describe a single ordered daily series; never silently sort history.
  const dated=bars.some(b=>Object.hasOwn(b,'date'));

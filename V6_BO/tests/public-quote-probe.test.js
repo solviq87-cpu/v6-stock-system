@@ -24,7 +24,35 @@ test('stale close data retains its original date and is never promoted by recent
   const view = project(r, now); assert.equal(view.status, 'snapshot-only');
   assert.ok(view.sources.every(s => s.status === 'dated-snapshot' && s.quote.quoteAt === old));
   assert.ok(view.sources.every(s => s.quote.freshness === 'not-realtime' && s.quote.status === 'market-state-unverified'));
+  assert.ok(r.sources.every(s => s.receivedAt === now));
+  assert.ok(view.sources.every(s => s.receivedAt === now));
+  assert.ok(project(r, now + 60000).sources.every(s => s.receivedAt === now));
+  const legacy = structuredClone(r); delete legacy.sources[0].receivedAt;
+  assert.equal(project(legacy, now).sources[0].receivedAt, null);
+  for (const invalid of [old-1, now+1, 'invalid']) {
+    const bad = structuredClone(r); bad.sources[0].receivedAt = invalid;
+    assert.throws(() => project(bad, now));
+  }
   r.verifiedLive = true; assert.throws(() => project(r, now));
+});
+test('a slow peer demotes the earlier quote without replacing its original receipt', async () => {
+  let at=now, release;
+  const delayed=new Promise(resolve=>{release=resolve;});
+  const pending=probe({...base,clock:()=>at,fetchImpl:async url=>{
+    if(url.includes('gtimg'))return fetchGood(now)(url);
+    await delayed;return fetchGood(now+16000)(url);
+  }});
+  await new Promise(setImmediate);
+  at=now+16000;release();
+  const r=await pending, view=project(r,at);
+  assert.equal(r.sources[0].status,'stale-or-invalid');
+  assert.equal(r.sources[0].receivedAt,now);
+  assert.equal(view.sources[0].status,'dated-snapshot');
+  assert.equal(view.sources[0].receivedAt,now);
+  assert.equal(view.sources[0].quote.quoteAt,now);
+  assert.equal(view.sources[1].status,'fresh-unverified');
+  assert.equal(view.sources[1].receivedAt,at);
+  assert.equal(view.canTrade,false);
 });
 test('one transport retry is bounded and an unavailable peer never replaces the healthy source', async () => {
   let calls = 0;

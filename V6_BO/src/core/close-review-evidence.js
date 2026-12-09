@@ -124,16 +124,36 @@ const readyInterval=5*60000;
 const keepSessions=4;
 const maxStoreBytes=8*1024*1024;
 const poolMatches=(pool,day)=>Boolean(day&&normalizeDay(day)===day&&pool?.tradeDate===day&&Array.isArray(pool.records)&&pool.records.length<=10000);
-const poolBad=row=>!row||['sourceConflict','quoteSourceConflict','conflict','synthetic','simulated','mock','fixture','retracted','withdrawn'].some(k=>Object.hasOwn(row,k)&&row[k]!==false)||
- ['unknown','partial-evidence','conflict','retracted','unavailable'].includes(row.status);
-const samePoolScope=(a,b)=>['source','provider','scope','universe','universeId','scopeId'].every(k=>a[k]==null&&b[k]==null||a[k]!=null&&a[k]===b[k]);
+const invalidPoolFlags=['sourceConflict','quoteSourceConflict','conflict','synthetic','simulated','mock','fixture','retracted','withdrawn','revoked','invalidated','superseded','expired'];
+const invalidPoolClocks=['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt'];
+const invalidPoolState=/^(?:unknown|partial-evidence|conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|expired|unavailable|simulat(?:ed|ion)|synthetic|mock|fixture)$/i;
+const badPoolDeclaration=row=>!!row&&typeof row==='object'&&(
+ invalidPoolFlags.some(k=>Object.hasOwn(row,k)&&row[k]!==false)||
+ ['status','evidenceStatus'].some(k=>typeof row[k]==='string'&&invalidPoolState.test(row[k].trim()))||
+ invalidPoolClocks.some(k=>row[k]!=null));
+const poolBad=row=>!row||typeof row!=='object'||Array.isArray(row)||badPoolDeclaration(row)||badPoolDeclaration(row.quality)||badPoolDeclaration(row.feed);
+// A missing/partial response can fall back to retained evidence. An explicit
+// same-session rejection cannot: this is an invalidation, not mere absence.
+const rejectedPoolState=/^(?:conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|expired|simulat(?:ed|ion)|synthetic|mock|fixture)$/i;
+const rejectedPoolDeclaration=row=>!!row&&typeof row==='object'&&(
+ invalidPoolFlags.some(k=>Object.hasOwn(row,k)&&row[k]!==false)||
+ ['status','evidenceStatus'].some(k=>typeof row[k]==='string'&&rejectedPoolState.test(row[k].trim()))||
+ invalidPoolClocks.some(k=>row[k]!=null));
+const rejectedPoolRow=row=>!!row&&(rejectedPoolDeclaration(row)||rejectedPoolDeclaration(row.quality)||rejectedPoolDeclaration(row.feed));
+const explicitlyRejectedPool=(pool,day)=>!!day&&normalizeDay(day)===day&&pool?.tradeDate===day&&(
+ rejectedPoolRow(pool)||Array.isArray(pool.records)&&pool.records.length<=10000&&pool.records.some(rejectedPoolRow));
+const poolScopeKeys=['source','provider','scope','universeScope','board','universe','universeId','scopeId'];
+const poolScopeValid=row=>poolScopeKeys.every(k=>row[k]==null||typeof row[k]==='string'&&row[k].trim().length>0);
+const poolRowValid=(row,pool,day)=>!poolBad(row)&&typeof row.symbol==='string'&&/^\d{6}$/.test(row.symbol)&&
+ (row.code==null||row.code===row.symbol)&&(row.tradeDate==null||row.tradeDate===day)&&
+ poolScopeValid(row)&&poolScopeKeys.every(k=>row[k]==null||pool[k]!=null&&row[k]===pool[k]);
+const samePoolScope=(a,b)=>poolScopeKeys.every(k=>a[k]==null&&b[k]==null||a[k]!=null&&a[k]===b[k]);
 const completePool=(pool,day)=>poolMatches(pool,day)&&pool.complete===true&&pool.partial!==true&&!poolBad(pool)&&
+ poolScopeValid(pool)&&
  Number.isSafeInteger(pool.totalCount)&&pool.totalCount===pool.records.length&&
  (pool.requestedDate==null||pool.requestedDate===day)&&(pool.dateMatched==null||pool.dateMatched===true)&&
  (pool.fetchedCount==null||pool.fetchedCount===pool.records.length)&&(pool.invalidCount==null||pool.invalidCount===0)&&
- Array.from(pool.records).every(row=>!poolBad(row)&&typeof row.symbol==='string'&&/^\d{6}$/.test(row.symbol)&&
-  (row.code==null||row.code===row.symbol)&&(row.tradeDate==null||row.tradeDate===day)&&
-  ['source','provider'].every(k=>row[k]==null||pool[k]!=null&&row[k]===pool[k]))&&new Set(pool.records.map(row=>row.symbol)).size===pool.records.length;
+ Array.from(pool.records).every(row=>poolRowValid(row,pool,day))&&new Set(pool.records.map(row=>row.symbol)).size===pool.records.length;
 
 function promotionPool(pool){
  if(!completePool(pool,normalizeDay(pool?.tradeDate))||pool.records.length>10000)return null;
@@ -145,60 +165,109 @@ function promotionPool(pool){
   seen.add(symbol);
   records.push({symbol,name:typeof row.name==='string'?row.name.slice(0,80):null,consecutiveLimits:height(row)});
  }
- return {tradeDate:pool.tradeDate,complete:true,totalCount:records.length,records,...Object.fromEntries(['source','provider','scope','universe','universeId','scopeId'].filter(k=>pool[k]!=null).map(k=>[k,pool[k]]))};
+ return {tradeDate:pool.tradeDate,complete:true,totalCount:records.length,records,...Object.fromEntries(poolScopeKeys.filter(k=>pool[k]!=null).map(k=>[k,pool[k]]))};
 }
 
-function createPromotionStore(file){
- let initial=[];
+function createPromotionStore(file,canPersist){
+ let initial=[],rejected=new Set(),archiveReadable=true;
+ const key=(day,kind)=>kind+':'+day;
+ const validKey=k=>typeof k==='string'&&/^(?:sealed|broken):\d{4}-\d{2}-\d{2}$/.test(k)&&normalizeDay(k.slice(k.indexOf(':')+1))===k.slice(k.indexOf(':')+1);
  if(file){
   try{
    if(fs.statSync(file).size>maxStoreBytes)throw Error('snapshot exceeds size limit');
    const source=JSON.parse(fs.readFileSync(file,'utf8'));
-   if(source?.version!==1||!Array.isArray(source.pools)||source.pools.length>keepSessions)throw Error('unexpected snapshot schema');
-   initial=source.pools.map(promotionPool).filter(Boolean);
+   if(source?.version!==1||!Array.isArray(source.pools)||source.pools.length>keepSessions||
+    source.rejected!==undefined&&(!Array.isArray(source.rejected)||source.rejected.length>keepSessions*4||
+      source.rejected.some(k=>!validKey(k))||new Set(source.rejected).size!==source.rejected.length))throw Error('unexpected snapshot schema');
+   rejected=new Set(source.rejected||[]);
+   initial=source.pools.map(promotionPool).filter(p=>p&&!rejected.has(key(p.tradeDate,'sealed')));
   }catch(error){
-   if(error.code!=='ENOENT')console.warn('[close-review] previous-session snapshot could not be read:',error.message);
+   if(error.code!=='ENOENT'){
+    archiveReadable=false;
+    console.warn('[close-review] previous-session snapshot could not be read:',error.message);
+   }
   }
  }
  let pools=new Map(initial.map(pool=>[pool.tradeDate,pool]));
- let saved=file?JSON.stringify([...pools.values()]):'';
+ const snapshot=()=>({version:1,pools:[...pools.values()],rejected:[...rejected].sort()});
+ let saved=file?JSON.stringify(snapshot()):'';
+ function save(){
+  if(!file||!archiveReadable||!canPersist())return;
+  const next=JSON.stringify(snapshot());
+  if(next===saved)return;
+  const temp=file+'.'+randomUUID()+'.tmp';
+  try{
+   fs.mkdirSync(path.dirname(file),{recursive:true});
+   fs.writeFileSync(temp,next,{flag:'wx',mode:0o600});
+   fs.renameSync(temp,file);
+   saved=next;
+  }catch(error){
+   console.warn('[close-review] previous-session snapshot could not be saved:',error.message);
+   try{fs.unlinkSync(temp);}catch{}
+  }
+ }
  return {
-  get:day=>pools.get(day)||null,
+  archiveReadable:()=>archiveReadable,
+  get:day=>rejected.has(key(day,'sealed'))?null:pools.get(day)||null,
+  isRejected:(day,kind='sealed')=>rejected.has(key(day,kind)),
+  reject(day,kind='sealed'){
+   if(!['sealed','broken'].includes(kind)||normalizeDay(day)!==day)return;
+   rejected.add(key(day,kind));
+   if(kind==='sealed')pools.delete(day);
+   // Keep both pool kinds for the newest eight rejected sessions.
+   const dates=[...new Set([...rejected].map(k=>k.slice(k.indexOf(':')+1)))].sort().reverse();
+   for(const d of dates.slice(keepSessions*2))for(const k of ['sealed','broken'])rejected.delete(key(d,k));
+   save();
+  },
+  accept(day,kind){
+   if(kind==='broken'&&rejected.delete(key(day,kind)))save();
+  },
   remember(...observations){
    for(const observation of observations){
     const pool=promotionPool(observation);
-    if(pool)pools.set(pool.tradeDate,pool);
+    if(pool){pools.set(pool.tradeDate,pool);rejected.delete(key(pool.tradeDate,'sealed'));}
    }
    pools=new Map([...pools].sort(([a],[b])=>b.localeCompare(a)).slice(0,keepSessions));
-   if(!file||!pools.size)return;
-   const next=JSON.stringify([...pools.values()]);
-   if(next===saved)return;
-   const temp=file+'.'+randomUUID()+'.tmp';
-   try{
-    fs.mkdirSync(path.dirname(file),{recursive:true});
-    fs.writeFileSync(temp,JSON.stringify({version:1,pools:[...pools.values()]}),{flag:'wx',mode:0o600});
-    fs.renameSync(temp,file);
-    saved=next;
-   }catch(error){
-    console.warn('[close-review] previous-session snapshot could not be saved:',error.message);
-    try{fs.unlinkSync(temp);}catch{}
-   }
+   save();
   }
  };
 }
 
 function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchReason=fetchF10Reason,fetchBrief,clock=Date.now,poolFile,reportDirectory,canPersist=()=>true}){
- const previousPools=createPromotionStore(poolFile);
+ const previousPools=createPromotionStore(poolFile,canPersist);
  const days=new Map(), pending=new Map();
+ function denials(day,previousDay){
+  if(!day||normalizeDay(day)!==day)return null;
+  const result={day,sealed:previousPools.isRejected(day),broken:previousPools.isRejected(day,'broken'),
+   previousSealed:previousPools.isRejected(previousDay),archiveUnavailable:!previousPools.archiveReadable()};
+  return result.sealed||result.broken||result.previousSealed||result.archiveUnavailable?result:null;
+ }
  function retained(day){
   if(!day||normalizeDay(day)!==day)return null;
+  // A retained report is not a new source receipt. A persisted denial must
+  // not be bypassed through the separate report cache after a restart.
+  const currentRejected=previousPools.isRejected(day)||previousPools.isRejected(day,'broken');
+  if(currentRejected)return null;
+  const sanitize=report=>{
+   if(!report)return report;
+   const brokenValid=completePool(report.broken,day),sealedValid=completePool(report.sealed,day);
+   const symbols=sealedValid?new Set(report.sealed.records.map(row=>row.symbol)):null;
+   const paired=sealedValid&&brokenValid&&samePoolScope(report.sealed,report.broken)&&
+    !report.broken.records.some(row=>symbols.has(row.symbol));
+   if(!paired)report={...report,sealRate:null,
+    broken:report.broken&&!brokenValid?{...report.broken,complete:false,partial:true}:report.broken,
+    poolPair:{...report.poolPair,compatible:false,basis:'retained-pair-invalid',quoteTimeVerified:false,canTrade:false}};
+   const rejected=denials(day,report.promotion?.previousDay);
+   return rejected?{...report,promotion:rejected.previousSealed?null:report.promotion,poolRejections:rejected}:report;
+  };
   const memory=days.get(day)?.report;
-  if(memory||!reportDirectory)return memory||null;
+  if(memory||!reportDirectory)return sanitize(memory||null);
+  if(!previousPools.archiveReadable())return null;
   try{
    const file=path.join(reportDirectory,day+'.json');
    const stat=fs.lstatSync(file);if(!stat.isFile()||stat.size>maxStoreBytes)return null;
    const report=JSON.parse(fs.readFileSync(file,'utf8'));
-   return report.day===day&&completePool(report.sealed,day)&&Array.isArray(report.reasons)&&Array.isArray(report.seats)?report:null;
+   return report.day===day&&completePool(report.sealed,day)&&Array.isArray(report.reasons)&&Array.isArray(report.seats)?sanitize(report):null;
   }catch{return null;}
  }
  function saveReport(report){
@@ -218,7 +287,10 @@ function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchRea
    if(report)days.set(day,{key:day+':'+(report.seatsStatus==='observed'),at:0,report});
   }
   const cached=days.get(day);
-  if(cached?.key===key&&clock()-cached.at<(cached.report.retryAfterMs??readyInterval))return cached.report;
+  const cachedRejected=cached&&(previousPools.isRejected(day)&&cached.report.sealed!=null||
+   previousPools.isRejected(day,'broken')&&cached.report.broken!=null||
+   previousPools.isRejected(previousDay)&&cached.report.promotion!=null);
+  if(cached?.key===key&&!cachedRejected&&clock()-cached.at<(cached.report.retryAfterMs??readyInterval))return cached.report;
   if(pending.has(key))return pending.get(key);
   const task=(async()=>{
    const seats=new Map();
@@ -241,7 +313,7 @@ function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchRea
    }
    const primaryCount=reasons.length;
    const known=new Set([...reasons,...(days.get(day)?.report?.reasons||[])].map(row=>row.code));
-   const priority=(poolMatches(freshSealed,day)?freshSealed.records:[]).filter(row=>!known.has(row.symbol))
+   const priority=(poolMatches(freshSealed,day)&&!poolBad(freshSealed)?freshSealed.records:[]).filter(row=>poolRowValid(row,freshSealed,day)&&!known.has(row.symbol))
     .sort((a,b)=>(height(b)||0)-(height(a)||0)||(b.amountCny||0)-(a.amountCny||0)).slice(0,4);
    const backups=await Promise.allSettled(priority.map(row=>fetchReason(row.symbol,day)));
    for(const [i,response] of backups.entries()){
@@ -260,12 +332,23 @@ function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchRea
     return older[field];
    }
    function choosePool(field,fresh){
-    if(completePool(fresh,day))return fresh;
+    if(explicitlyRejectedPool(fresh,day)){
+     previousPools.reject(day,field);
+     return null;
+    }
+    if(completePool(fresh,day)){
+     if(field==='broken')previousPools.accept(day,field);
+     return fresh;
+    }
+    if(previousPools.isRejected(day,field))return null;
     if(completePool(older?.[field],day))return recover(field,null);
-    return poolMatches(fresh,day)?fresh:null;
+    // Retain partial diagnostics, but never pass the supplier's rejected
+    // completeness declaration to consumers that use it as their gate.
+    return poolMatches(fresh,day)?{...fresh,complete:false,partial:true}:null;
    }
    const sealed=choosePool('sealed',freshSealed);
    const broken=choosePool('broken',freshBroken);
+   if(explicitlyRejectedPool(freshPrevious,previousDay))previousPools.reject(previousDay);
    const previous=completePool(freshPrevious,previousDay)?freshPrevious:previousPools.get(previousDay);
    previousPools.remember(completePool(freshSealed,day)?freshSealed:null,previous===freshPrevious?freshPrevious:null);
    const sealedCodes=new Set(sealed?.records.map(row=>row.symbol));
@@ -297,9 +380,9 @@ function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchRea
    const completeNow=compatible&&completePool(freshSealed,day)&&completePool(freshBroken,day)&&freshDown!==null&&
     (!published||finalSeatsStatus==='observed')&&!missingReasons;
    const brief=result(briefResult);
-   const freshEvidence=poolMatches(freshSealed,day)||poolMatches(freshBroken,day)||freshDown!==null||
+   const freshEvidence=poolMatches(freshSealed,day)||poolMatches(freshBroken,day)||explicitlyRejectedPool(freshSealed,day)||explicitlyRejectedPool(freshBroken,day)||explicitlyRejectedPool(freshPrevious,previousDay)||freshDown!==null||
     reasons.length>0||seats.size>0||brief?.day===day||Number.isFinite(result(northResult))||Number.isFinite(marketTurnover(result(indexResult),day));
-   const report={day,receivedAt:freshEvidence?clock():older?.receivedAt??null,source:'东方财富',thsBrief:recover('thsBrief',brief?.day===day?brief:null),sealed,broken,reasons:[...mergedReasons.values()],reasonChannels,retained,
+   const report={day,poolRejections:denials(day,previousDay),receivedAt:freshEvidence?clock():older?.receivedAt??null,source:'东方财富',thsBrief:recover('thsBrief',brief?.day===day?brief:null),sealed,broken,reasons:[...mergedReasons.values()],reasonChannels,retained,
     retryAfterMs:completeNow?null:retryInterval,northTurnover:recover('northTurnover',result(northResult)),
     marketTurnover:recover('marketTurnover',marketTurnover(result(indexResult),day)),
     sealRate:touched?sealed.records.length/touched:null,
@@ -319,7 +402,7 @@ function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchRea
   pending.set(key,task);
   try{return await task;}finally{pending.delete(key);}
  }
- return Object.assign(read,{retained});
+ return Object.assign(read,{retained,denials});
 }
 
 module.exports={createCloseReviewReader,summarizePromotion,seatFrom,marketTurnover,reasonFromF10,thsDailyBrief,fetchThsDailyBrief};

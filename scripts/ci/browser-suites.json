@@ -3,6 +3,12 @@
     "scripts/fayo-browser-check.js"
   ],
   [
+    "scripts/fayo-frontend-resources-browser.cjs"
+  ],
+  [
+    "scripts/fayo-static-artifact-browser-check.cjs"
+  ],
+  [
     "scripts/fayo-safe-area-browser-check.js"
   ],
   [
@@ -71,6 +77,9 @@
     "scripts/fayo-deep-research-browser-check.js"
   ],
   [
+    "scripts/fayo-research-knowledge-browser-check.js"
+  ],
+  [
     "scripts/fayo-evolution-browser-check.js"
   ],
   [
@@ -78,6 +87,15 @@
   ],
   [
     "scripts/fayo-ai-explanation-browser-check.cjs"
+  ],
+  [
+    "scripts/fayo-review-linkage-browser.cjs"
+  ],
+  [
+    "scripts/fayo-theme-risk-browser.cjs"
+  ],
+  [
+    "scripts/fayo-l17-financial-browser-check.cjs"
   ],
   [
     "tests/helpers/stage4-research-layers-browser-check.cjs"
@@ -192,5 +210,8 @@
   ],
   [
     "scripts/ui-model-library-context-check.js"
+  ],
+  [
+    "scripts/fayo-financial-selection-browser-check.cjs"
   ]
 ]

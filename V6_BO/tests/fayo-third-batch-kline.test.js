@@ -41,6 +41,11 @@ test('Tencent raw day response cannot impersonate adjusted stock history',async(
  const make=payload=>fn(()=> 'sz',()=> '000001',async()=>({data:{sz000001:payload}}),()=>continuity,{now:()=>after});
  assert.equal(await make({day:daily})('000001'),null);
  const adjusted=await make({qfqday:daily})('000001');assert.equal(adjusted.adjust,'qfq');
+ assert.equal(adjusted.rows[0].amount,100000);assert.equal(adjusted.amountMethod,'close-times-volume-estimate');
+ const legacy={...adjusted.rows[0],amount:0};
+ const zero={...legacy,date:'2026-11-26',volume:0};
+ const page=require('../src/core/kline-read-pagination').paginateKlineRows([legacy,zero]);
+ assert.equal(page.rows[0].amount,null);assert.equal(page.rows[1].amount,0);assert.equal(legacy.amount,0);
  const index=await make({day:daily})('0.000001');assert.equal(index.adjust,'unadjusted');
  assert.equal(await make({qfqday:[...daily,...daily]})('000001'),null);
 });

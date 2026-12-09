@@ -1,0 +1,393 @@
+TAP version 13
+# Subtest: L32 stored displayed gross change cannot contradict the original saved OHLC return
+not ok 1 - L32 stored displayed gross change cannot contradict the original saved OHLC return
+  ---
+  duration_ms: 108.04197
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/fayo-review-receipt-readback.test.js:21:1'
+  failureType: 'testCodeFailure'
+  error: 'Expected "actual" to be strictly unequal to: 999'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 999
+  actual: 999
+  operator: 'notStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/fayo-review-receipt-readback.test.js:23:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: L32 cached index evidence must match its original anchor, end quote, clocks and content hash
+not ok 2 - L32 cached index evidence must match its original anchor, end quote, clocks and content hash
+  ---
+  duration_ms: 59.751153
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/fayo-review-receipt-readback.test.js:26:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + {
+    +   changePct: 888,
+    +   closePrice: 3030,
+    +   code: '1.000001',
+    +   endSource: 'isolated original index',
+    +   receivedAt: 1795421400000,
+    +   referenceHash: 'badb4a6148f7541a57f40d43508aa5d567232d750f529187637a8732c1918067',
+    +   startAt: 1795140599500,
+    +   startPrice: 3000,
+    +   status: 'observed',
+    +   target: '2026-11-23'
+    + }
+    - null
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual:
+    changePct: 888
+    closePrice: 3030
+    code: '1.000001'
+    endSource: 'isolated original index'
+    receivedAt: 1795421400000
+    referenceHash: 'badb4a6148f7541a57f40d43508aa5d567232d750f529187637a8732c1918067'
+    startAt: 1795140599500
+    startPrice: 3000
+    status: 'observed'
+    target: '2026-11-23'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/fayo-review-receipt-readback.test.js:29:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: L32 cached valid prices remain identical and cannot acquire invented execution returns
+not ok 3 - L32 cached valid prices remain identical and cannot acquire invented execution returns
+  ---
+  duration_ms: 42.538857
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/fayo-review-receipt-readback.test.js:32:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    ... Skipped lines
+    
+      [
+        {
+          archiveHash: '5cea2a10afed789e756ecfdca6ba6af52bf4a53880dca529cb597907589b96aa',
+          benchmark: {
+            changePct: 1.0000000000000009,
+    ...
+            startPrice: 3000,
+    -       startSource: undefined,
+            status: 'observed',
+            target: '2026-11-23'
+          },
+          changePct: 5.000000000000004,
+          days: 1,
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      days: 1
+      target: '2026-11-23'
+      status: 'observed'
+      ohlc:
+        open: 10
+        high: 11
+        low: 9
+        close: 10.5
+      changePct: 5.000000000000004
+      execution: 'unknown'
+      benchmark:
+        code: '1.000001'
+        target: '2026-11-23'
+        startPrice: 3000
+        startAt: 1795140599500
+        status: 'observed'
+        closePrice: 3030
+        endSource: 'isolated original index'
+        receivedAt: 1795421400000
+        changePct: 1.0000000000000009
+        referenceHash: 'badb4a6148f7541a57f40d43508aa5d567232d750f529187637a8732c1918067'
+      netReturn: ~
+      source: 'tencent'
+      receivedAt: 1795421400000
+      archiveHash: '5cea2a10afed789e756ecfdca6ba6af52bf4a53880dca529cb597907589b96aa'
+      observationHash: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'
+      rawChangePct: 5.000000000000004
+      touches:
+        target: false
+        stop: false
+      order: ~
+      windowEvidenceVersion: 'complete-original-window-v1'
+      windowEvidenceDates:
+        0: '2026-11-23'
+    1:
+      days: 3
+      target: '2026-11-25'
+      status: 'pending-close'
+      ohlc: ~
+      changePct: ~
+      execution: 'unknown'
+      benchmark: ~
+      netReturn: ~
+      source: ~
+      receivedAt: ~
+    2:
+      days: 5
+      target: '2026-11-27'
+      status: 'pending-close'
+      ohlc: ~
+      changePct: ~
+      execution: 'unknown'
+      benchmark: ~
+      netReturn: ~
+      source: ~
+      receivedAt: ~
+    3:
+      days: 10
+      target: '2026-12-04'
+      status: 'pending-close'
+      ohlc: ~
+      changePct: ~
+      execution: 'unknown'
+      benchmark: ~
+      netReturn: ~
+      source: ~
+      receivedAt: ~
+    4:
+      days: 20
+      target: '2026-12-18'
+      status: 'pending-close'
+      ohlc: ~
+      changePct: ~
+      execution: 'unknown'
+      benchmark: ~
+      netReturn: ~
+      source: ~
+      receivedAt: ~
+  actual:
+    0:
+      archiveHash: '5cea2a10afed789e756ecfdca6ba6af52bf4a53880dca529cb597907589b96aa'
+      benchmark:
+        changePct: 1.0000000000000009
+        closePrice: 3030
+        code: '1.000001'
+        endSource: 'isolated original index'
+        receivedAt: 1795421400000
+        referenceHash: 'badb4a6148f7541a57f40d43508aa5d567232d750f529187637a8732c1918067'
+        startAt: 1795140599500
+        startPrice: 3000
+        status: 'observed'
+        target: '2026-11-23'
+      changePct: 5.000000000000004
+      days: 1
+      execution: 'unknown'
+      netReturn: ~
+      observationHash: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'
+      ohlc:
+        close: 10.5
+        high: 11
+        low: 9
+        open: 10
+      order: ~
+      rawChangePct: 5.000000000000004
+      receivedAt: 1795421400000
+      source: 'tencent'
+      status: 'observed'
+      target: '2026-11-23'
+      touches:
+        stop: false
+        target: false
+      windowEvidenceDates:
+        0: '2026-11-23'
+      windowEvidenceVersion: 'complete-original-window-v1'
+    1:
+      benchmark: ~
+      changePct: ~
+      days: 3
+      execution: 'unknown'
+      netReturn: ~
+      ohlc: ~
+      receivedAt: ~
+      source: ~
+      status: 'pending-close'
+      target: '2026-11-25'
+    2:
+      benchmark: ~
+      changePct: ~
+      days: 5
+      execution: 'unknown'
+      netReturn: ~
+      ohlc: ~
+      receivedAt: ~
+      source: ~
+      status: 'pending-close'
+      target: '2026-11-27'
+    3:
+      benchmark: ~
+      changePct: ~
+      days: 10
+      execution: 'unknown'
+      netReturn: ~
+      ohlc: ~
+      receivedAt: ~
+      source: ~
+      status: 'pending-close'
+      target: '2026-12-04'
+    4:
+      benchmark: ~
+      changePct: ~
+      days: 20
+      execution: 'unknown'
+      netReturn: ~
+      ohlc: ~
+      receivedAt: ~
+      source: ~
+      status: 'pending-close'
+      target: '2026-12-18'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/fayo-review-receipt-readback.test.js:33:98)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: L33 stored execution views require original source readback instead of a matching decision ID alone
+not ok 4 - L33 stored execution views require original source readback instead of a matching decision ID alone
+  ---
+  duration_ms: 53.214984
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/fayo-review-receipt-readback.test.js:37:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + {
+    +   at: 1795422399999,
+    +   price: 888,
+    +   quantity: 100,
+    +   source: 'original-paper-ledger'
+    + }
+    - null
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual:
+    at: 1795422399999
+    price: 888
+    quantity: 100
+    source: 'original-paper-ledger'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/fayo-review-receipt-readback.test.js:40:48)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: L33 duplicate execution receipt identities cannot silently select the first positive copy
+not ok 5 - L33 duplicate execution receipt identities cannot silently select the first positive copy
+  ---
+  duration_ms: 54.939035
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/fayo-review-receipt-readback.test.js:42:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '3e45cdbaca7c09dec289be8cc9cdbefd559a6b85bcb62f8fb6c71a1d79a37d80'
+    - null
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual: '3e45cdbaca7c09dec289be8cc9cdbefd559a6b85bcb62f8fb6c71a1d79a37d80'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/fayo-review-receipt-readback.test.js:43:100)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: L32 standalone index fallback rejects internally inconsistent prior receipts
+not ok 6 - L32 standalone index fallback rejects internally inconsistent prior receipts
+  ---
+  duration_ms: 0.877157
+  type: 'test'
+  location: '/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/fayo-review-receipt-readback.test.js:45:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + {
+    +   changePct: 999,
+    +   closePrice: 3030,
+    +   code: '1.000001',
+    +   endSource: 'index source',
+    +   receivedAt: 1795421400000,
+    +   referenceHash: 'e627d6a5a751cb35d7cc0f95fde285dbf3b58c9fb813611a3e9a24fc88a2689f',
+    +   startAt: 1795140600000,
+    +   startPrice: 3000,
+    +   startSource: 'tencent-index',
+    +   status: 'observed',
+    +   target: '2026-11-23'
+    + }
+    - null
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual:
+    code: '1.000001'
+    target: '2026-11-23'
+    startPrice: 3000
+    startAt: 1795140600000
+    startSource: 'tencent-index'
+    status: 'observed'
+    closePrice: 3030
+    endSource: 'index source'
+    receivedAt: 1795421400000
+    changePct: 999
+    referenceHash: 'e627d6a5a751cb35d7cc0f95fde285dbf3b58c9fb813611a3e9a24fc88a2689f'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/33ed13d7c55d/fayo-141/V6_BO/tests/fayo-review-receipt-readback.test.js:48:124)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 0
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 603.539432

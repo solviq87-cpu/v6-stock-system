@@ -22,13 +22,13 @@ function runPublicFactorJob(payload){
  active=true;
  return new Promise(resolve=>{
   let worker,timer,done=false;
-  const finish=async result=>{if(done)return;done=true;clearTimeout(timer);await lease.stop();active=false;resolve(observation.receive(span.context,'factor.worker-execute',result,span));};
+  const finish=async (result,stopReason)=>{if(done)return;done=true;clearTimeout(timer);await lease.stop(stopReason);active=false;resolve(observation.receive(span.context,'factor.worker-execute',result,span));};
   try{
    worker=lease.watch(new Worker(__filename,lease.options(observation.payload({kind:'public-factor-job',payload}))));
    worker.once('message',finish);worker.once('error',()=>finish({ok:false,error:'因子计算失败'}));
    worker.once('exit',()=>finish({ok:false,error:'因子计算已停止'}));
-   timer=setTimeout(()=>finish({ok:false,error:'因子计算超过时限'}),10000);
-  }catch{finish({ok:false,error:'无法启动因子研究'});}
+   timer=setTimeout(()=>finish({ok:false,error:'因子计算超过时限'},'timeout'),10000);
+  }catch{finish({ok:false,error:'无法启动因子研究'},'start-failed');}
  });
  });
 }

@@ -1,0 +1,31 @@
+{
+  "scope": "bounded-upstream-history-review-not-exhaustive-issue-enumeration",
+  "issues": [
+    {
+      "url": "https://github.com/simonlin1212/a-stock-data/issues/66",
+      "title": "标题：tencent_ticks 因腾讯分页窗口重叠而全天不可用；macro_calendar 拒收 importance=0",
+      "state": "closed",
+      "observedAs": "upstream-reported-issue-not-FAYO-live-reproduction"
+    },
+    {
+      "url": "https://github.com/simonlin1212/a-stock-data/issues/64",
+      "title": "§1.6 新浪复权因子对基金类标的（ETF/LOF）因子恒 1.0 空转，现有自检口径测不出",
+      "state": "closed",
+      "observedAs": "upstream-reported-issue-not-FAYO-live-reproduction"
+    },
+    {
+      "url": "https://github.com/jackson-cmd/risk-aware-trading-agents/pull/69",
+      "title": "Drop the Open Market News dataset; pull imports a folder you collected (0.10.1)",
+      "state": "closed",
+      "observedAs": "upstream-reported-issue-not-FAYO-live-reproduction"
+    },
+    {
+      "url": "https://github.com/zzquant/zzshare/issues/1",
+      "title": "stock_info接口数据返回为空",
+      "state": "open",
+      "observedAs": "upstream-reported-issue-not-FAYO-live-reproduction"
+    }
+  ],
+  "upstreamReportsIndependentlyVerified": false,
+  "productionDataAdmitted": false
+}

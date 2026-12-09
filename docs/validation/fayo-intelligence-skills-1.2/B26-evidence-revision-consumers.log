@@ -1,0 +1,316 @@
+TAP version 13
+# Subtest: automatic research coalesces reads, follows the next session and never re-dates late history
+ok 1 - automatic research coalesces reads, follows the next session and never re-dates late history
+  ---
+  duration_ms: 112.481287
+  type: 'test'
+  ...
+# Subtest: replay observes field-level receipt times, preserves true zero and rejects a calendar gap
+ok 2 - replay observes field-level receipt times, preserves true zero and rejects a calendar gap
+  ---
+  duration_ms: 1.20763
+  type: 'test'
+  ...
+# Subtest: public daily backup handles a failed primary and excludes the unfinished daily candle
+ok 3 - public daily backup handles a failed primary and excludes the unfinished daily candle
+  ---
+  duration_ms: 1.108835
+  type: 'test'
+  ...
+# Subtest: net flow joins require the requested security and day, keep zero and signed amounts under their own vendor
+ok 4 - net flow joins require the requested security and day, keep zero and signed amounts under their own vendor
+  ---
+  duration_ms: 0.942029
+  type: 'test'
+  ...
+# Subtest: daily review uses the signal close for its five-day mean and preceding twenty-bar high
+ok 5 - daily review uses the signal close for its five-day mean and preceding twenty-bar high
+  ---
+  duration_ms: 0.874859
+  type: 'test'
+  ...
+# Subtest: two dated provider reports preserve different reasons for the same stock across a restart
+ok 6 - two dated provider reports preserve different reasons for the same stock across a restart
+  ---
+  duration_ms: 5.163482
+  type: 'test'
+  ...
+# Subtest: shortlist ranks only same-date evidenced observations, keeps both selection and risk distinct from the full universe
+ok 7 - shortlist ranks only same-date evidenced observations, keeps both selection and risk distinct from the full universe
+  ---
+  duration_ms: 24.386851
+  type: 'test'
+  ...
+# Subtest: explicit conflict compatibility preserves only the status after revocation, never the private body
+ok 8 - explicit conflict compatibility preserves only the status after revocation, never the private body
+  ---
+  duration_ms: 2.21781
+  type: 'test'
+  ...
+# Subtest: original strategy36/observe private delivery after none
+ok 9 - original strategy36/observe private delivery after none
+  ---
+  duration_ms: 14.236137
+  type: 'test'
+  ...
+# Subtest: original strategy36/observe private delivery after revoked
+ok 10 - original strategy36/observe private delivery after revoked
+  ---
+  duration_ms: 3.79198
+  type: 'test'
+  ...
+# Subtest: original strategy36/observe private delivery after role-restored
+ok 11 - original strategy36/observe private delivery after role-restored
+  ---
+  duration_ms: 3.195661
+  type: 'test'
+  ...
+# Subtest: original manual-loop private delivery after none
+ok 12 - original manual-loop private delivery after none
+  ---
+  duration_ms: 3.844797
+  type: 'test'
+  ...
+# Subtest: original manual-loop private delivery after revoked
+ok 13 - original manual-loop private delivery after revoked
+  ---
+  duration_ms: 3.972096
+  type: 'test'
+  ...
+# Subtest: original manual-loop private delivery after role-restored
+ok 14 - original manual-loop private delivery after role-restored
+  ---
+  duration_ms: 3.875683
+  type: 'test'
+  ...
+# Subtest: original live-market private delivery after none
+ok 15 - original live-market private delivery after none
+  ---
+  duration_ms: 5.117544
+  type: 'test'
+  ...
+# Subtest: original live-market private delivery after revoked
+ok 16 - original live-market private delivery after revoked
+  ---
+  duration_ms: 4.07027
+  type: 'test'
+  ...
+# Subtest: original live-market private delivery after role-restored
+ok 17 - original live-market private delivery after role-restored
+  ---
+  duration_ms: 4.378515
+  type: 'test'
+  ...
+# Subtest: original decision-pipeline private delivery after none
+ok 18 - original decision-pipeline private delivery after none
+  ---
+  duration_ms: 4.73423
+  type: 'test'
+  ...
+# Subtest: original decision-pipeline private delivery after revoked
+ok 19 - original decision-pipeline private delivery after revoked
+  ---
+  duration_ms: 2.692239
+  type: 'test'
+  ...
+# Subtest: original decision-pipeline private delivery after role-restored
+ok 20 - original decision-pipeline private delivery after role-restored
+  ---
+  duration_ms: 2.697887
+  type: 'test'
+  ...
+# Subtest: original automatic-evidence private delivery after none
+ok 21 - original automatic-evidence private delivery after none
+  ---
+  duration_ms: 3.488623
+  type: 'test'
+  ...
+# Subtest: original automatic-evidence private delivery after revoked
+ok 22 - original automatic-evidence private delivery after revoked
+  ---
+  duration_ms: 2.494908
+  type: 'test'
+  ...
+# Subtest: original automatic-evidence private delivery after role-restored
+ok 23 - original automatic-evidence private delivery after role-restored
+  ---
+  duration_ms: 2.400899
+  type: 'test'
+  ...
+# Subtest: original learn-status private delivery after none
+ok 24 - original learn-status private delivery after none
+  ---
+  duration_ms: 2.791015
+  type: 'test'
+  ...
+# Subtest: original learn-status private delivery after revoked
+ok 25 - original learn-status private delivery after revoked
+  ---
+  duration_ms: 2.559042
+  type: 'test'
+  ...
+# Subtest: original learn-status private delivery after role-restored
+ok 26 - original learn-status private delivery after role-restored
+  ---
+  duration_ms: 2.518423
+  type: 'test'
+  ...
+# Subtest: original holdings private delivery after none
+ok 27 - original holdings private delivery after none
+  ---
+  duration_ms: 2.654023
+  type: 'test'
+  ...
+# Subtest: original holdings private delivery after revoked
+ok 28 - original holdings private delivery after revoked
+  ---
+  duration_ms: 2.441479
+  type: 'test'
+  ...
+# Subtest: original holdings private delivery after role-restored
+ok 29 - original holdings private delivery after role-restored
+  ---
+  duration_ms: 2.511623
+  type: 'test'
+  ...
+# Subtest: original risk-workbench private delivery after none
+ok 30 - original risk-workbench private delivery after none
+  ---
+  duration_ms: 3.604284
+  type: 'test'
+  ...
+# Subtest: original risk-workbench private delivery after revoked
+ok 31 - original risk-workbench private delivery after revoked
+  ---
+  duration_ms: 5.246103
+  type: 'test'
+  ...
+# Subtest: original risk-workbench private delivery after role-restored
+ok 32 - original risk-workbench private delivery after role-restored
+  ---
+  duration_ms: 2.818825
+  type: 'test'
+  ...
+# Subtest: original risk-workbench/alerts private delivery after none
+ok 33 - original risk-workbench/alerts private delivery after none
+  ---
+  duration_ms: 2.825896
+  type: 'test'
+  ...
+# Subtest: original risk-workbench/alerts private delivery after revoked
+ok 34 - original risk-workbench/alerts private delivery after revoked
+  ---
+  duration_ms: 2.630047
+  type: 'test'
+  ...
+# Subtest: original risk-workbench/alerts private delivery after role-restored
+ok 35 - original risk-workbench/alerts private delivery after role-restored
+  ---
+  duration_ms: 6.226138
+  type: 'test'
+  ...
+# Subtest: automatic research rejects known nonstandard raw archive classifications before reusing projected prices
+ok 36 - automatic research rejects known nonstandard raw archive classifications before reusing projected prices
+  ---
+  duration_ms: 3.658263
+  type: 'test'
+  ...
+# Subtest: automatic research does not retain contradictory fresh source or security declarations
+ok 37 - automatic research does not retain contradictory fresh source or security declarations
+  ---
+  duration_ms: 2.25207
+  type: 'test'
+  ...
+# Subtest: automatic research retains ordinary source receipts but cannot revive a nonstandard same-provider history
+ok 38 - automatic research retains ordinary source receipts but cannot revive a nonstandard same-provider history
+  ---
+  duration_ms: 0.872716
+  type: 'test'
+  ...
+# Subtest: same-day rejected archive is not silently replaced by a fresh favorable receipt
+ok 39 - same-day rejected archive is not silently replaced by a fresh favorable receipt
+  ---
+  duration_ms: 0.486417
+  type: 'test'
+  ...
+# Subtest: a conflicting fresh receipt cannot silently fall back to an earlier saved window
+ok 40 - a conflicting fresh receipt cannot silently fall back to an earlier saved window
+  ---
+  duration_ms: 0.520377
+  type: 'test'
+  ...
+# Subtest: paired metric counts cannot disagree with the original holdout coverage
+ok 41 - paired metric counts cannot disagree with the original holdout coverage
+  ---
+  duration_ms: 1.150186
+  type: 'test'
+  ...
+# Subtest: future research-day identity cannot be published or consumed by original risk projection
+ok 42 - future research-day identity cannot be published or consumed by original risk projection
+  ---
+  duration_ms: 1.303691
+  type: 'test'
+  ...
+# Subtest: automatic research rejects wrong-security and unfinished saved archives
+ok 43 - automatic research rejects wrong-security and unfinished saved archives
+  ---
+  duration_ms: 2.968065
+  type: 'test'
+  ...
+# Subtest: original automatic research cache is isolated against consumer mutation and clock rollback
+ok 44 - original automatic research cache is isolated against consumer mutation and clock rollback
+  ---
+  duration_ms: 18.347097
+  type: 'test'
+  ...
+# Subtest: invalid observed bar cannot be dropped to score a different historical window
+ok 45 - invalid observed bar cannot be dropped to score a different historical window
+  ---
+  duration_ms: 0.484654
+  type: 'test'
+  ...
+# Subtest: B26 runtime reuse counts joined and cached requests, but isolates different evidence roots
+ok 46 - B26 runtime reuse counts joined and cached requests, but isolates different evidence roots
+  ---
+  duration_ms: 13.941682
+  type: 'test'
+  ...
+# Subtest: B26 failed history adapter flight is counted once and never cached
+ok 47 - B26 failed history adapter flight is counted once and never cached
+  ---
+  duration_ms: 0.561638
+  type: 'test'
+  ...
+# Subtest: B26 a backwards-clock request cannot join a later evidence flight
+ok 48 - B26 a backwards-clock request cannot join a later evidence flight
+  ---
+  duration_ms: 0.406239
+  type: 'test'
+  ...
+# Subtest: B26 original evidence directory revisions invalidate cache and corrupt evidence never returns an old success
+ok 49 - B26 original evidence directory revisions invalidate cache and corrupt evidence never returns an old success
+  ---
+  duration_ms: 37.281551
+  type: 'test'
+  ...
+# Subtest: B26 different evidence revisions never join the same pending research computation
+ok 50 - B26 different evidence revisions never join the same pending research computation
+  ---
+  duration_ms: 15.808675
+  type: 'test'
+  ...
+# Subtest: B26 invalid evidence in an unused provider does not add a new risk gate
+ok 51 - B26 invalid evidence in an unused provider does not add a new risk gate
+  ---
+  duration_ms: 6.2472
+  type: 'test'
+  ...
+1..51
+# tests 51
+# suites 0
+# pass 51
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 312.114284

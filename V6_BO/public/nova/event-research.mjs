@@ -239,3 +239,54 @@ export function projectNewsEvents(rows,asOf,now=Date.now(),{currentView=false}={
   return {status:'bounded-evidence',rows:projected.sort((a,b)=>b.row.sequence-a.row.sequence),excluded,
     missing:['仅使用本次返回的档案版本；不代表全部新闻或完整历史'],canTrade:false};
 }
+
+ // A47: link the existing editor-only historical news receipt to the exact
+ // visible market frame. This is a bounded clue projection, not attribution.
+export function projectHotspotCatalysts(result,frame,sector,now=Date.now()){
+ const flags={researchOnly:true,canTrade:false,canNotify:false,cause:'unknown',independentSourcesVerified:false};
+ const unknown=reason=>({status:'unknown',reason,items:[],...flags});
+ const time=t=>Number.isSafeInteger(t)&&t>=946684800000&&t<4102444800000&&t<=now;
+ if(!time(frame?.at)||typeof sector!=='string'||sector.length<2||sector.length>80||sector==='未知'||
+    frame.day!==new Date(frame.at+28800000).toISOString().slice(0,10)||
+    !Array.isArray(frame.groups)||frame.groups.filter(g=>g?.name===sector).length!==1)return unknown('market-frame-unavailable');
+ const group=frame.groups.find(g=>g.name===sector);
+ if(!result||result.mode!=='news-evidence-readonly'||result.asOf!==frame.at||result.readonly!==true||
+    result.canTrade!==false||result.canNotify!==false||result.offset!==0||
+    !Array.isArray(result.rows)||result.rows.length>200||!Number.isSafeInteger(result.total)||result.total<result.rows.length||
+    (result.nextOffset!==null&&(result.nextOffset!==result.rows.length||result.total<=result.rows.length||!result.rows.length))||
+    (result.nextOffset===null&&result.total!==result.rows.length))return unknown('news-receipt-unavailable');
+ const projected=projectNewsEvents(result.rows,frame.at,now);
+ if(projected.status!=='bounded-evidence')return unknown('news-projection-unavailable');
+ const leaders=new Set((Array.isArray(group.leaders)?group.leaders:[]).slice(0,3).map(x=>x?.code).filter(x=>typeof x==='string'&&/^\d{6}$/.test(x)));
+ const items=[];
+ for(const p of projected.rows){
+  const row=p.row,e=row.evidence;
+  const title=typeof e.title==='string'?e.title.slice(0,1000):'';
+  const codes=[...new Set(e.securities.filter(code=>leaders.has(code)))];
+  const titleMatch=title.includes(sector);
+  // A correction may remove every original keyword and security association.
+  // Retain that verified local revision link as inactive evidence, not as a
+  // new catalyst. Never infer the earlier association from an incomplete chain.
+  const prior=p.chainComplete?p.versions.slice(0,-1).findLast(v=>
+    (typeof v.evidence.title==='string'&&v.evidence.title.slice(0,1000).includes(sector))||
+    v.evidence.securities.some(code=>leaders.has(code))):null;
+  if(!titleMatch&&!codes.length&&!prior)continue;
+  const removedAssociation=!!prior&&!titleMatch&&!codes.length;
+  const clocks=[e.publishedAt,e.receivedAt,row.recordedAt];
+  const edition=e.kind==='original'?e.firstObservedEditionRevisedAt:e.revisedAt;
+  let status='timely-clue';
+  if(row.current!==true||row.associated===false||e.kind==='retracted'||removedAssociation)status='inactive';
+  else if(!p.chainComplete||!clocks.every(time)||e.publishedAt>e.receivedAt||e.receivedAt>row.recordedAt||
+     row.recordedAt>frame.at||(e.kind==='revised'&&!time(edition))||
+     (edition!=null&&(!time(edition)||edition<e.publishedAt||edition>e.receivedAt||edition>frame.at)))status='unknown';
+  else if(e.publishedAt<frame.at-86400000)status='older';
+  let url=null;try{const u=new URL(e.url);if(['http:','https:'].includes(u.protocol)&&!u.username&&!u.password)url=u.href;}catch{}
+  items.push({title,source:e.source,eventHash:row.eventHash,publishedAt:e.publishedAt??null,receivedAt:e.receivedAt,recordedAt:row.recordedAt,
+   editionAt:edition??null,status,bodyScope:e.bodyScope,sourceDeclaredSupport:status==='timely-clue'&&row.eligibleForResearchSupport===true,
+   titleMatch,leaderCodes:codes,removedAssociation,
+   priorMatch:prior?{eventHash:prior.eventHash,title:prior.evidence.title}:null,clues:p.clues.map(c=>c.label),url});
+ }
+ return {status:'bounded-clues',asOf:frame.at,sector,marketRelative:Number.isFinite(group.relative)?group.relative:null,
+  inspected:result.rows.length,total:result.total,partial:result.nextOffset!==null||projected.excluded>0||projected.rows.some(p=>!p.chainComplete),
+  matching:items.length,items:items.slice(0,12),...flags};
+}

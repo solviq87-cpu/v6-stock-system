@@ -1,8 +1,31 @@
-import {h,dateTime,format} from './ui.js';
+import {h,dateTime,format ,createLocalRenderQueue} from './ui.js';
 
 const labels={'calendar-unknown':'日历缺失','pending-close':'待收盘','missing-bar':'缺少同口径收盘档案',
  'awaiting-review':'等待后台回验','invalid-bar':'原始日线证据无效',conflict:'多个原始版本冲突','suspended-or-no-volume':'停牌或无成交',
  'basis-unknown':'参考价口径未知','volume-unknown':'成交量未知','corporate-action-unknown':'公司行为待核验',observed:'已回验'};
+// Only the original frozen selected sample and its first follow-up window.
+export function frozenReviewCounts(result){
+ const c=result?.counts,keys=['selected','observed','up','down','flat','unknown','pending'];
+ if(!c||!['selected','coverage-incomplete','risk-blocked','screened-empty'].includes(result.status)||
+    !keys.every(k=>Number.isSafeInteger(c[k])&&c[k]>=0)||
+    c.up+c.down+c.flat!==c.observed||c.observed+c.unknown+c.pending!==c.selected||
+    (result.status==='selected')!==(c.selected>0))return null;
+ return Object.fromEntries(keys.map(k=>[k,k==='selected'&&result.status==='coverage-incomplete'?null:c[k]]));
+}
+export function firstReviewWindowState(row){
+ const w=Array.isArray(row?.windows)?row.windows[0]:null;
+ if(w?.days!==1)return 'unknown';
+ if(w.status==='pending-close')return 'pending';
+ return w.status==='observed'&&typeof w.changePct==='number'&&Number.isFinite(w.changePct)?'observed':'unknown';
+}
+export function filterFrozenReviewRows(rows,{query='',role='all',state='all'}={}){
+ if(!Array.isArray(rows))return [];
+ const term=typeof query==='string'?query.trim().toLowerCase():'';
+ const roles=['all','selected','blocked','near','contrast'],states=['all','observed','pending','unknown'];
+ if(!roles.includes(role)||!states.includes(state))return [];
+ return rows.filter(r=>r&&typeof r==='object'&&(role==='all'||r.role===role)&&(state==='all'||firstReviewWindowState(r)===state)&&
+   [r.code,r.name,...(Array.isArray(r.strategies)?r.strategies.flatMap(s=>[s?.id,s?.label]):[])].some(v=>String(v??'').toLowerCase().includes(term)));
+}
 export function settledReturnText(result){
  if(result?.status==='not-executed')return '人工记录未执行，无法计算成交收益';
  if(result?.status!=='reconciled-manual-outcome'||result.basis!=='manual-reconciled-round-trip'||
@@ -10,6 +33,76 @@ export function settledReturnText(result){
     result.costBasisCny<=0||result.feesCny<0)return '人工记录净收益未知';
  return '人工记录已对账 · 净盈亏 '+format(result.netPnlCny,2)+' 元 · 净收益率 '+format(result.netReturnPct,2)+'% · 买入含费成本 '+
   format(result.costBasisCny,2)+' 元 · 买卖费用 '+format(result.feesCny,2)+' 元 · 券商核验未知';
+}
+function accountReviewReadout(value,{limit,more}){
+ if(!value)return null;
+ const node=h('section',{'data-daily-account-review':true,style:'overflow-wrap:anywhere'},h('h3',{},'当日持仓与操作'));
+ const safe=value.mode==='original-daily-account-review-v1'&&value.researchOnly===true&&value.canTrade===false&&
+  value.canNotify===false&&value.accountWrites===false&&value.brokerVerified===false&&value.selectedDenominatorChanged===false;
+ if(!safe){node.append(h('p',{},'当日账务复盘口径待核验'));return node;}
+ const cents=n=>Number.isSafeInteger(n)?format(n/100,2)+' 元':'未知';
+ const quantity=n=>Number.isSafeInteger(n)&&n>=0?String(n)+' 股':'未知';
+ node.append(h('p',{},value.day+' · 操作截止 '+dateTime(value.period?.through)+' · 档案知晓截止 '+dateTime(value.knowledgeAsOf)),
+  h('p',{},'人工记录来自本人录入的原日志，未获券商核验；独立于冻结选股样本及模拟账户。'));
+ const manual=value.manual,c=manual?.counts;
+ const known=['available','verified-empty'].includes(manual?.status)&&c&&
+  ['openingHoldings','closingHoldings','fills','buyFills','sellFills','recordChanges','feesCents'].every(k=>Number.isSafeInteger(c[k])&&c[k]>=0)&&
+  Number.isSafeInteger(c.realizedPnlCents)&&Array.isArray(manual.positions)&&Array.isArray(manual.operations)&&Array.isArray(manual.recordChanges);
+ if(!known)node.append(h('p',{'data-daily-manual-status':manual?.status||'unknown'},manual?.reason||'原人工成交日志尚不可核对，持仓、操作及盈亏未知'));
+ else{
+  node.append(h('p',{'data-daily-manual-counts':true},'人工持仓期初 '+c.openingHoldings+' 只 · 期末 '+c.closingHoldings+' 只 · 当日成交 '+c.fills+' 条（买 '+c.buyFills+'、卖 '+c.sellFills+'）'),
+   h('p',{},'当日已实现盈亏 '+cents(c.realizedPnlCents)+' · 当日录入成交费用 '+cents(c.feesCents)),
+   h('p',{},'市值与浮动盈亏未知：未取得同日同口径的估值证据。已实现盈亏沿用原日志实际费用与 FIFO 成本分摊。'));
+  for(const p of manual.positions.slice(0,limit))node.append(h('article',{class:'fy-pick-review-row','data-daily-manual-position':p.code},
+   h('h4',{},p.code+' '+(p.name||'')+' · 持仓期 '+p.period),
+   h('p',{},'期初 '+quantity(p.openingQuantity)+' → 期末 '+quantity(p.closingQuantity)+' · '+({holding:'持有',closed:'本持仓期已清仓','partially-settled':'部分卖出'}[p.status]||'状态待核验')),
+   h('p',{},'当日已实现盈亏 '+cents(p.realizedPnlCents)+' · 期末含费成本 '+cents(p.closingCostCents)+' · 当日成交费用 '+cents(p.feesCents)),
+   ...(p.deviations?.length?[h('p',{},'原日志偏离：'+p.deviations.join('；'))]:[])));
+  for(const o of manual.operations.slice(0,limit))node.append(h('p',{'data-daily-manual-operation':o.eventId},
+   o.code+' · '+(o.kind==='fill'?(o.side==='buy'?'买入 ':'卖出 ')+quantity(o.quantity)+' · 价格 '+
+    (Number.isSafeInteger(o.priceUnits)?format(o.priceUnits/10000,4)+' 元':'未知')+' · 费用 '+cents(o.feeCents):'公司行为 · 原记录现金 '+cents(o.cashCents))+
+   ' · 执行 '+dateTime(o.executedAt)+' · 录入 '+dateTime(o.recordedAt)+(o.lateRecorded?' · 所选日期之后补录或更正':'')));
+  const changes=manual.recordChanges.filter(r=>r.type!=='fill');
+  const changesText={freeze:'冻结原计划','freeze-participation':'冻结原参与计划','correct-fill':'更正成交','void-fill':'撤销成交记录',
+   'not-executed':'记录未执行','revise-plan':'修订计划','corporate-action':'登记公司行为',reconcile:'记录人工对账',review:'记录复盘',reopen:'重开复核',propose:'提出研究假设',validate:'记录研究验证'};
+  for(const change of changes.slice(0,limit))node.append(h('p',{'data-daily-record-change':change.eventId},
+   (change.code?change.code+' · ':'')+(changesText[change.type]||'原日志变更')+' · '+dateTime(change.recordedAt)+
+   (change.reason?' · '+change.reason:'')+(change.note?' · '+change.note:'')));
+  if(!manual.positions.length&&!manual.operations.length&&!manual.recordChanges.length)node.append(h('p',{},'原日志可读；所选日期未见持仓、成交或记录变更。'));
+  if(Math.max(manual.positions.length,manual.operations.length,changes.length)>limit)node.append(h('button',{type:'button',class:'fy-button quiet',onClick:more},'显示更多当日账务记录'));
+  node.append(h('small',{},'人工日志修订 '+manual.sourceReceipt?.revision+' · 原凭据 '+(manual.sourceReceipt?.headHash?.slice(0,12)||'已核空日志')));
+ }
+ node.append(h('h4',{},'当日模拟账务'),h('p',{'data-daily-paper-status':value.paper?.status||'unknown'},
+  value.paper?.reason||'缺少可证明所选日期与知晓时点的原模拟账务读回；模拟收益未知。'));
+ const activity=value.paper?.activity,ac=activity?.counts,receipt=activity?.sourceReceipt;
+ if(value.paper?.status==='dated-ledger-activity'&&activity?.mode==='original-paper-day-activity-v1'&&activity.day===value.day&&
+    activity.fullAccountCoverage===false&&activity.accountWrites===false&&activity.canTrade===false&&activity.brokerVerified===false&&
+    Array.isArray(activity.operations)&&Number.isSafeInteger(ac?.datedFills)&&ac.datedFills===activity.operations.length&&
+    Number.isSafeInteger(receipt?.recordedAt)&&receipt.recordedAt<=value.knowledgeAsOf){
+  node.append(h('p',{'data-daily-paper-counts':true},'原模拟账本当日已核流水 '+ac.datedFills+' 条（买 '+ac.buyFills+'、卖 '+ac.sellFills+'） · 未纳入 '+ac.excluded+' 条'),
+   h('p',{},'本切片账面费用 '+cents(ac.feesCents)+' · 本切片账面已实现盈亏 '+cents(ac.realizedPnlCents)+' · 全账户结算、持仓和收益率仍未知'),
+   h('small',{},'原执行日报版本 '+receipt.reportVersion+' · 归档 '+dateTime(receipt.recordedAt)+' · 原账本读取 '+dateTime(receipt.ledgerReadAt)));
+  for(const o of activity.operations.slice(0,limit))node.append(h('p',{'data-daily-paper-operation':o.eventId,'data-daily-paper-period':o.periodIndex},
+    '账本期次 '+(Number.isSafeInteger(o.periodIndex)&&o.periodIndex>=0?o.periodIndex+1:'未知')+' · '+o.code+' · '+(o.side==='buy'?'模拟买入 ':'模拟卖出 ')+quantity(o.quantity)+' · 价格 '+format(o.price,2)+' 元 · 费用 '+cents(o.feeCents)+
+    ' · 执行 '+dateTime(o.executedAt)+(o.planId?' · 原冻结计划 '+o.planId:' · 计划归属未核验')));
+  if(activity.operations.length>limit)node.append(h('button',{type:'button',class:'fy-button quiet',onClick:more},'显示更多模拟流水'));
+ }
+ return node;
+}
+function matchedPaperSettlement(row){
+ const e=row?.execution,r=e?.observationExecution,p=r?.paperSettlement,f=r?.paperFill,s=e?.paperReturn;
+ const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+ if(!p||!f||r.symbol!==row.code||r.decisionId!==row.decisionId||p.symbol!==row.code||p.decisionId!==row.decisionId||
+    p.basis!=='original-paper-ledger-round-trip'||p.account!=='pool'||p.brokerVerified!==false||p.researchOnly!==true||
+    r.canTrade!==false||r.canNotify!==false||r.accountMutated!==false||p.entryEventId!==f.eventId||p.planId!==f.planId||
+    p.entryAt!==f.executionAt||p.entryPrice!==f.price||p.quantity!==f.quantity||!hash(p.reportHash)||p.reportHash!==f.reportHash||
+    !hash(p.sourceFingerprint)||!hash(p.ledgerFingerprint)||!Number.isSafeInteger(p.exitAt)||p.exitAt<=p.entryAt||
+    !Number.isSafeInteger(p.ledgerReadAt)||p.exitAt>p.ledgerReadAt||!Number.isSafeInteger(p.recordedAt)||p.ledgerReadAt>p.recordedAt||
+    !Number.isFinite(p.costBasisCny)||p.costBasisCny<=0||!Number.isFinite(p.netPnlCny)||!Number.isFinite(p.feesCny)||p.feesCny<0||
+    !Number.isFinite(p.netReturnPct)||Math.abs(p.netReturnPct-100*p.netPnlCny/p.costBasisCny)>1e-8||
+    r.paperLedgerNetReturnPct!==p.netReturnPct||s?.status!=='reconciled-paper-outcome'||s.brokerVerified!==false||
+    s.netReturnPct!==p.netReturnPct||s.netPnlCny!==p.netPnlCny||s.costBasisCny!==p.costBasisCny||s.feesCny!==p.feesCny||s.reportHash!==p.reportHash)return null;
+ return p;
 }
 function observationExecutionReadout(row){
  const detail=h('details',{class:'fy-details','data-observation-execution':true,style:'overflow-wrap:anywhere'},h('summary',{},'原发现与执行证据（分口径）'));
@@ -34,7 +127,8 @@ function observationExecutionReadout(row){
  const fill=r.paperFill,validPaper=fill?.source==='original-paper-ledger'&&typeof fill.eventId==='string'&&hash(fill.reportHash)&&positive(fill.price)&&Number.isSafeInteger(fill.quantity)&&fill.quantity>0&&time(fill.executionAt);
  detail.append(h('p',{},validPaper?'原模拟入场 '+price(fill.price)+' × '+fill.quantity+' 股 · 成交 '+stamp(fill.executionAt)+' · 费用 '+(Number.isFinite(fill.feeCny)&&fill.feeCny>=0?format(fill.feeCny,2)+' 元':'未知'):'原模拟成交：未知（缺少唯一匹配的原账本入场回执）'),
   ...(validPaper?[h('small',{},'原模拟事件 '+fill.eventId+' · 执行报告 '+fill.reportHash)]:[]),
-  h('p',{},'原模拟账本净收益：未知；本回执未提供完整模拟往返结算。'));
+  h('p',{},matchedPaperSettlement(row)?'原模拟账本净收益 '+format(r.paperSettlement.netReturnPct,2)+'% · 净盈亏 '+format(r.paperSettlement.netPnlCny,2)+' 元 · 含费成本 '+format(r.paperSettlement.costBasisCny,2)+' 元 · 往返费用 '+format(r.paperSettlement.feesCny,2)+' 元（仅模拟账本）':'原模拟账本净收益：未知；本回执未提供完整模拟往返结算。'));
+ if(matchedPaperSettlement(row))detail.append(h('small',{},'原离场 '+stamp(r.paperSettlement.exitAt)+' · 归档 '+stamp(r.paperSettlement.recordedAt)+' · 结算凭据 '+r.paperSettlement.sourceFingerprint));
  const manual=Array.isArray(r.manualFills)&&r.manualFills.every(f=>f?.source==='user-entered-manual-journal'&&f.brokerVerified===false&&hash(f.id)&&
   ['buy','sell'].includes(f.side)&&positive(f.price)&&Number.isSafeInteger(f.quantity)&&f.quantity>0&&Number.isFinite(f.feeCny)&&f.feeCny>=0&&time(f.executedAt)&&time(f.recordedAt)&&f.recordedAt>=f.executedAt)?r.manualFills:null;
  detail.append(h('p',{},manual===null?'人工成交记录：未取得唯一匹配的原人工档案':manual.length?'原人工录入成交 '+manual.length+' 条（未获券商核验）':'原人工档案明确 0 条成交'),
@@ -48,24 +142,83 @@ function observationExecutionReadout(row){
   h('p',{},'人工对账不是模拟账本收益或券商核验成交。次日价格观察在上方独立展示，本执行回执未提供已认证的后续路径极值。'));
  return detail;
 }
-export function createDailyPickReview(ctx,{embedded=false}={}){
- const title=h('h2',{},'上一交易日选股复盘'),summary=h('p',{'aria-live':'polite'},ctx.role==='edit'?'正在读取冻结名单':'仅编辑可见');
- const body=h('div'),day=h('input',{type:'date','aria-label':'冻结名单日期'}),filter=h('input',{type:'search','aria-label':'按股票或策略筛选',placeholder:'股票代码或策略'});
- const detail=h('details',{class:'fy-details'},h('summary',{},'逐股依据和后续走势'),day,filter,body);
+export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLink?.target==='assets/daily-review'?ctx.researchLink:null}={}){
+ if(ctx.role!=='edit')linked=null;
+ const title=h('h2',{},'上一交易日选股复盘'),summary=h('p',{class:'fy-pick-review-summary','aria-live':'polite'},ctx.role==='edit'?'正在读取冻结名单':'仅编辑可见');
+ const body=h('div',{class:'fy-pick-review-results'}),day=h('input',{type:'date','aria-label':'冻结名单日期'}),filter=h('input',{type:'search','aria-label':'按股票或策略筛选',placeholder:'股票代码或策略'});
+ const optionSelect=(label,options)=>h('select',{'aria-label':label},options.map(([value,text])=>h('option',{value},text)));
+ const roleFilter=optionSelect('冻结记录角色',[['all','全部角色'],['selected','首次入选'],['blocked','风控对照'],['near','接近门槛'],['contrast','排序对照']]);
+ const stateFilter=optionSelect('次日回验状态',[['all','全部 T+1 状态'],['observed','T+1 已回验'],['pending','T+1 待收盘'],['unknown','T+1 待核验']]);
+ const caseCode=h('input',{type:'search',inputmode:'numeric',maxLength:6,'aria-label':'案例证券代码',placeholder:'六位证券代码'});
+ const caseCategory=optionSelect('案例类型',[['','全部案例'],['loss','后续收低'],['missing','证据缺失'],['nonexecution','未执行记录'],['modelCounterexample','原模型反例'],['pending','等待成熟']]);
+ const caseHistory=optionSelect('回验记录',[['','最新已保存回验记录']]);
+ const caseNotice=h('p',{role:'status'});
+ const caseForm=h('form',{class:'fy-review-filter-bar',onSubmit:e=>{e.preventDefault();if(caseCode.value&&!/^\d{6}$/.test(caseCode.value)){caseNotice.textContent='请输入六位证券代码';return;}caseNotice.textContent='';caseOffset=0;void refresh();}},
+  h('label',{class:'fy-field'},h('span',{},'案例证券'),caseCode),h('label',{class:'fy-field'},h('span',{},'案例类型'),caseCategory),
+  h('label',{class:'fy-field'},h('span',{},'回验记录'),caseHistory),h('button',{type:'submit',class:'fy-button quiet'},'检索原案例'),caseNotice);
+ const filterStatus=h('p',{class:'fy-review-filter-status',role:'status'},'尚未读取冻结名单');
+ const reset=h('button',{type:'button',class:'fy-button quiet',onClick:()=>{filter.value='';roleFilter.value='all';stateFilter.value='all';limit=15;redraw();}},'清除筛选');
+ const filterBar=h('div',{class:'fy-review-filter-bar'},h('label',{class:'fy-field'},h('span',{},'冻结名单日期'),day),
+  h('label',{class:'fy-field'},h('span',{},'股票或策略'),filter),h('label',{class:'fy-field'},h('span',{},'冻结角色'),roleFilter),
+  h('label',{class:'fy-field'},h('span',{},'次日回验状态'),stateFilter),reset);
+ const detail=h('details',{class:'fy-details fy-pick-review-detail'},h('summary',{},'逐股依据和后续走势'),filterBar,filterStatus,body);
  let node;
  if(embedded){
   detail.firstElementChild.replaceChildren(title);
-  detail.insertBefore(summary,day);
+  detail.insertBefore(summary,filterBar);
   summary.textContent='展开读取冻结名单与后续走势';node=detail;
  }else node=h('section',{class:'fy-section fy-panel fy-pick-review','aria-label':'冻结名单与回验'},title,summary,detail);
- let data=null,sequence=0,limit=15,requested='',busyRetry=null;
+ let data=null,sequence=0,limit=15,accountLimit=15,requested=linked?.day||'',busyRetry=null,caseOffset=0,reviewAsOf='';
+ caseHistory.addEventListener('change',()=>{reviewAsOf=caseHistory.value;caseOffset=0;void refresh();});
+ if(linked){day.value=requested;filter.value=linked.code;summary.textContent='同股冻结名单 · '+linked.code+' · '+requested+'；正在读取原档案。';}
+
  const retry=h('button',{type:'button',onClick:()=>{void refresh();}},'重新读取冻结名单');retry.hidden=true;detail.append(retry);
  function cancelRetry(){clearTimeout(busyRetry);busyRetry=null;}
  ctx.signal?.addEventListener('abort',cancelRetry,{once:true});
  const redraw=()=>{
+  redrawQueue.cancel();
   body.replaceChildren();
-  if(!data?.counts||!Array.isArray(data.rows))return;
+  const account=accountReviewReadout(data?.accountReview,{limit:accountLimit,more:()=>{accountLimit+=15;redraw();}});
+  if(account)body.append(account);
+  if(!data?.counts||!Array.isArray(data.rows)){filterStatus.textContent='冻结名单尚不可读取，记录数未知';return;}
   const diag=data.diagnostics;
+  const evaluation=data.strategyEvaluation;
+  if(evaluation?.mode==='original-frozen-strategy-evidence-v1'){
+   const s=evaluation.summary,groups=Array.isArray(evaluation.groups)?evaluation.groups:[];
+   body.append(h('section',{'data-review-strategy-evaluation':true,style:'overflow-wrap:anywhere'},h('h3',{},'原策略的后续结果'),
+    h('p',{'data-review-strategy-cutoff':true},'按查阅截止 '+dateTime(data.asOf)+' 重核原行情档案；本区使用该时点可核对的原证据。'),
+    h('p',{},(evaluation.period?.from||'日期未知')+' 至 '+(evaluation.period?.through||'日期未知')+' · 冻结 '+s.selected+' 条 · '+s.noFreezeDays+' 天缺少冻结 · '+s.unavailableDays+' 天档案不可读'),
+    h('p',{},evaluation.status==='available'?'按原规则版本、来源、价格口径与期限分组。':'部分证据待核对，缺项保留在样本分母。'),
+    h('details',{},h('summary',{},'查看 '+groups.length+' / '+evaluation.totalGroups+' 组只读评估'),...groups.map(g=>h('p',{},g.strategy+' · T+'+g.horizon+' · 原规则 '+(g.ruleFingerprint?.slice(0,12)||'未知')+' · '+(g.source||'来源未知')+' / '+(g.priceBasis==='unadjusted'?'未复权':'价格口径未知')+
+     ' · '+(g.protocolPhase||'未预登记窗口')+' · 样本 '+g.expectedSamples+'，已回验 '+g.observed+'，收低 '+g.down+'，未知 '+g.unknown+'，待收盘 '+g.pending+
+     ' · 完整日 '+g.completeDays+'/'+g.selectedDays+' · 完整日平均原价变动 '+(Number.isFinite(g.meanCompleteDayGrossPct)?format(g.meanCompleteDayGrossPct,2)+'%':'未知')))),
+    evaluation.truncatedGroups?h('p',{},'另有 '+evaluation.truncatedGroups+' 组本次未展开，原档案与完整成员摘要保留。'):null,
+    h('p',{},'原价变化未扣费用；人工结算 '+s.manualSettled+' 条、未执行 '+s.manualNonexecution+' 条、执行未知 '+s.executionUnknown+' 条分别保留。正式权重保持不变，独立效果和策略净收益尚未认证。')));
+  }
+  const cases=data.caseIndex;
+  if(cases?.mode==='original-review-case-index-v1'){
+   caseHistory.replaceChildren(h('option',{value:''},'最新已保存回验记录'),...(data.reviewHistory?.rows||[]).map(r=>h('option',{value:String(r.recordedAt)},dateTime(r.recordedAt)+' · '+r.reviewHash.slice(0,10))));caseHistory.value=reviewAsOf;
+   const receiptHash=typeof cases.reviewHash==='string'&&/^[a-f0-9]{64}$/.test(cases.reviewHash)?cases.reviewHash:null;
+   const matches=(data.reviewHistory?.rows||[]).filter(r=>receiptHash&&r.reviewHash===receiptHash);
+   const receipt=matches.length===1&&Number.isSafeInteger(matches[0].recordedAt)&&matches[0].recordedAt>0&&matches[0].recordedAt<=data.asOf?matches[0]:null;
+   const c=cases.counts,p=cases.pagination,names={'window-loss':'后续收低','window-evidence':'证据缺失','window-pending':'等待成熟','manual-nonexecution':'人工未执行','paper-nonexecution':'模拟意图结束','execution-evidence':'执行证据缺失','model-counterexample':'相关原模型反例'};
+   const states={'current-research':'当前原版本',withdrawn:'已撤回',expired:'已过期',superseded:'已被后续版本替代','source-unavailable':'原来源不可用','recorded-not-executed':'原人工记录未执行',cancelled:'原模拟意图已取消',unauthorized:'原模拟意图授权失效'};
+   const section=h('section',{'data-review-case-index':true,style:'overflow-wrap:anywhere'},h('h3',{},'复盘案例'),
+    h('p',{'data-review-case-receipt':true,'data-recorded-at':receipt?.recordedAt??''},'案例所用原回验：'+(receipt?'保存时点 '+dateTime(receipt.recordedAt):'保存时点未知，未找到唯一匹配的原回验记录')+' · '+(receiptHash?'完整哈希 '+receiptHash:'回验哈希未知')),
+    h('p',{'data-review-case-basis':true},'窗口结果和执行案例按所用已保存回验读取；模型反例按查阅截止时点的原知识版本读取。旧回验记录不认证当前价格来源仍有效。'),
+    h('p',{},'原范围 '+c.total+' 条：收低 '+c.loss+'、缺证 '+c.missing+'、未执行 '+c.nonexecution+'、模型反例 '+c.modelCounterexample+'、待成熟 '+c.pending+'。案例数不等于独立样本数。'),
+    h('p',{},(cases.status==='available'?'原冻结、执行和知识引用可回查。':'部分案例证据或知识档案不可核对，保留未知状态。')+'查阅截至 '+dateTime(data.asOf)+(data.reviewHistory?.earlierOmitted?'；更早 '+data.reviewHistory.earlierOmitted+' 份原档案仍保留。':'')),caseForm,
+    h('p',{},'匹配 '+p.total+' 条 · 当前 '+Math.min(p.total,p.offset+1)+'–'+Math.min(p.total,p.offset+p.limit)));
+   for(const item of cases.cases||[])section.append(h('article',{'data-review-case':item.kind},h('h4',{},item.code+' · '+(names[item.kind]||'待核对案例')+(item.horizon?' · T+'+item.horizon:'')),
+    h('p',{},(item.target||cases.day)+' · '+(states[item.status]||labels[item.status]||(item.usableForResearch?'原回执已核对':'原证据待核对'))+(item.nonexecutionReason?' · '+item.nonexecutionReason:'')+(Number.isFinite(item.changePct)?' · 原价变化 '+format(item.changePct,2)+'%':'')),
+    item.kind==='model-counterexample'?h('p',{},'原模型误差 '+format(item.absoluteError,4)+'，同输入参考误差 '+format(item.naiveError,4)+'；仅按同股同源关联，不认证该次选股误判。'):null,
+    h('details',{},h('summary',{},'原证据引用'),...Object.entries({freezeHash:'冻结记录',archiveHash:'原行情归档',planRecordId:'人工计划',reportHash:'执行回执',forecastId:'原预测',modelKey:'模型版本',outcomeRunId:'结果归档',knowledgeRecordId:'知识记录',knowledgeKey:'知识身份',sourceId:'原来源',sourceFingerprint:'来源摘要'}).filter(([k])=>item[k]).map(([k,label])=>h('p',{},label+' · '+item[k])),
+     h('p',{},(item.kind==='model-counterexample'?'结果知晓时点 '+dateTime(item.outcomeKnownAt)+' · 知识记录时点 '+dateTime(item.knowledgeRecordedAt)+' · 知识有效期至 '+dateTime(item.validUntil):'原知晓时点 '+dateTime(item.knownAt))+(item.knowledgeVersion?' · 知识版本 '+item.knowledgeVersion:'')))));
+   const page=(offset,text)=>h('button',{type:'button',class:'fy-button quiet',onClick:()=>{caseOffset=offset;void refresh();}},text);
+   if(p.offset>0)section.append(page(Math.max(0,p.offset-p.limit),'上一页案例'));
+   if(p.hasMore)section.append(page(p.nextOffset,'下一页案例'));
+   body.append(section);
+  }
   if(diag){
    const controls=diag.controls,paired=diag.pairedDay;
    body.append(h('details',{},h('summary',{},'漏选、拦截及策略对照'),
@@ -75,14 +228,16 @@ export function createDailyPickReview(ctx,{embedded=false}={}){
     ...diag.warnings.map(w=>h('p',{},dateTime(w.at)+' · '+w.reason)),
     h('p',{},'同日分组 '+diag.cohortDays+' 天。尚无经独立验证的净收益增量。')));
   }
-  const term=filter.value.trim().toLowerCase();
-  const rows=data.rows.filter(r=>[r.code,r.name,...(r.strategies||[]).flatMap(s=>[s.id,s.label])].some(v=>String(v??'').toLowerCase().includes(term)));
+  const term=filter.value.trim().toLowerCase(),filtered=!!term||roleFilter.value!=='all'||stateFilter.value!=='all';
+  const rows=filterFrozenReviewRows(data.rows,{query:term,role:roleFilter.value,state:stateFilter.value});
+  filterStatus.textContent='冻结记录 '+data.rows.length+' 条（含对照） · '+(filtered?'筛选匹配 ':'当前范围 ')+rows.length+' 条 · 展示 '+Math.min(rows.length,limit)+' 条；上方 T+1 统计不随筛选变化。';
   for(const row of rows.slice(0,limit)){
    const plan=row.plan,strategies=(row.strategies||[]).map(s=>s.label).join('、');
-   const section=h('article',{},h('h3',{},row.code+' '+(row.name||'')+' · '+({selected:'首次入选',blocked:'风控对照',near:'接近门槛',contrast:'排序对照'}[row.role]||'研究')),
+   const section=h('article',{class:'fy-pick-review-row'},h('h3',{},row.code+' '+(row.name||'')+' · '+({selected:'首次入选',blocked:'风控对照',near:'接近门槛',contrast:'排序对照'}[row.role]||'研究')),
     h('p',{},dateTime(row.at)+' · '+(row.reason||'原因未知')+(strategies?' · '+strategies:'')),
-    h('p',{},'原参考价 '+format(row.price,2)+' · '+(row.source||'来源未知')+' · 报价 '+dateTime(row.quoteAt)),
-    plan?h('p',{},'确认区间 '+format(plan.buyLow,2)+'–'+format(plan.buyHigh,2)+' · 止损 '+format(plan.stop,2)+' · 目标 '+format(plan.target,2)):null);
+    h('p',{class:'fy-pick-review-reference'},'原参考价 '+format(row.price,2)+' · '+(row.source||'来源未知')+' · 报价 '+dateTime(row.quoteAt)),
+    plan?h('p',{},'确认区间 '+format(plan.buyLow,2)+'–'+format(plan.buyHigh,2)+' · 止损 '+format(plan.stop,2)+' · 目标 '+format(plan.target,2)):null,
+    typeof ctx.navigateResearch==='function'&&ctx.role==='edit'?h('button',{type:'button',class:'fy-button quiet',onClick:()=>ctx.navigateResearch('lab/records',{code:row.code,day:data.day})},'查看同股研究档案'):null);
    if(row.versions.length>1){
     const list=h('select',{'aria-label':'选择冻结版本'},row.versions.map((v,i)=>h('option',{value:v},(i+1)+' · '+v.slice(0,12))));
     const receipt=h('p');let selected=0;
@@ -107,7 +262,7 @@ export function createDailyPickReview(ctx,{embedded=false}={}){
    }
    for(const w of row.windows){
     const o=w.ohlc;
-    section.append(h('p',{},'T+'+w.days+' '+(w.target||'日期未知')+' · '+(labels[w.status]||'待核验')+
+    section.append(h('p',{class:'fy-pick-review-window','data-review-status':Object.hasOwn(labels,w.status)?w.status:'unknown'},'T+'+w.days+' '+(w.target||'日期未知')+' · '+(Object.hasOwn(labels,w.status)?labels[w.status]:'待核验')+
      (o?' · 开 '+format(o.open,2)+' 高 '+format(o.high,2)+' 低 '+format(o.low,2)+' 收 '+format(o.close,2):'')+
      (Number.isFinite(w.rawChangePct)?' · 原价变动 '+format(w.rawChangePct,2)+'%（未扣费）':'')+(w.benchmark?.status==='observed'?' · 同起点指数变动 '+format(w.benchmark.changePct,2)+'%':' · 同起点指数待核对')+(w.order?' · 同日触及目标与止损，先后未知':'')));
    }
@@ -117,23 +272,26 @@ export function createDailyPickReview(ctx,{embedded=false}={}){
     ...row.scenario.hypotheses.map(hyp=>h('p',{},hyp.name+' · 核对 '+hyp.confirm+' · 失效 '+hyp.invalidate+' · '+(hyp.evidence||[hyp.friday,hyp.monday].join(' / '))))));
    const execution=row.execution, paper=execution?.paper;
    if(execution?.plan)section.append(h('p',{},'原执行计划 · '+execution.plan.reason));
-   section.append(h('p',{},(paper?'模拟买入 '+format(paper.price,2)+' × '+paper.quantity+' · '+dateTime(paper.at):'模拟成交缺少原决策关联回执')+' · 模拟净收益未知'),
+   section.append(h('p',{class:'fy-pick-review-execution'},(paper?'模拟买入 '+format(paper.price,2)+' × '+paper.quantity+' · '+dateTime(paper.at):'模拟成交缺少原决策关联回执')+(matchedPaperSettlement(row)?' · 模拟净收益 '+format(execution.paperReturn.netReturnPct,2)+'%':' · 模拟净收益未知')),
     h('p',{},execution?.confirmed?.length?'人工确认 '+execution.confirmed.map(f=>(f.side==='buy'?'买入 ':'卖出 ')+format(f.price,2)+' × '+f.quantity+'，费用 '+format(f.fee,2)).join('；'):'人工确认成交未知'),
     h('p',{},settledReturnText(execution?.settledReturn)),
     observationExecutionReadout(row),
     h('small',{},'冻结记录 '+row.freezeHash.slice(0,12)));
    body.append(section);
   }
-  if(!rows.length)body.append(h('p',{},term?'当前筛选没有匹配记录。已核对 '+data.rows.length+' 条冻结记录；其余股票当时是否扫描或未入选，缺少逐股证据。':'当日没有可展示的冻结记录。'));
-  if(rows.length>limit)body.append(h('button',{type:'button',onClick:()=>{limit+=15;redraw();}},'显示更多记录'));
+  if(!rows.length)body.append(h('p',{},filtered?'当前筛选没有匹配记录。已核对 '+data.rows.length+' 条冻结记录；其余股票当时是否扫描或未入选，缺少逐股证据。':'当日没有可展示的冻结记录。'));
+  if(rows.length>limit)body.append(h('button',{type:'button',class:'fy-button quiet',onClick:()=>{limit+=15;redraw();}},'显示更多记录（'+Math.min(rows.length,limit)+'/'+rows.length+'）'));
  };
+ const redrawQueue=createLocalRenderQueue(redraw,{signal:ctx.signal});
  function paint(){
    if(data.day)day.value=data.day;
    title.textContent=(requested?'所选日期':'上一交易日')+'选股复盘'+(data.day?' · '+data.day:'');
-   const c=data.counts;
-   summary.textContent=c?(data.status==='coverage-incomplete'&&!c.selected?'扫描覆盖不完整，入选总数未知':'已冻结入选 '+c.selected)+' · T+1 已回验 '+c.observed+' · 上涨 '+c.up+' · 下跌 '+c.down+' · 持平 '+c.flat+' · 未知 '+c.unknown+' · 待收盘 '+c.pending+
-     ' · 统计限于留存时段':
-     data.status==='calendar-unknown'?'所属交易日历缺失':'当日没有冻结名单，入选数未知';
+   const c=frozenReviewCounts(data);
+   if(c){
+    const entries=[['已冻结入选',c.selected,'selected'],['T+1 已回验',c.observed,'observed'],['上涨',c.up,'up'],['下跌',c.down,'down'],['持平',c.flat,'flat'],['未知',c.unknown,'unknown'],['待收盘',c.pending,'pending']];
+    summary.replaceChildren(h('span',{class:'fy-review-count-scope'},(c.selected===null?'扫描覆盖不完整，入选总数未知；':'')+'T+1 统计仅限原冻结入选名单及留存时段，不代表交易收益。'),
+     ...entries.map(([label,value,kind])=>h('span',{class:'fy-review-count','data-review-count':kind},h('span',{},label+' '),h('strong',{},value===null?'未知':String(value)))));
+   }else summary.textContent=data.counts?'冻结统计口径待核验，数量未知':data.status==='calendar-unknown'?'所属交易日历缺失':'当日没有冻结名单，入选数未知';
    redraw();
  }
  async function refresh(attempt=0){
@@ -141,9 +299,12 @@ export function createDailyPickReview(ctx,{embedded=false}={}){
   if(ctx.role!=='edit'||ctx.signal?.aborted||typeof ctx.api!=='function'){data=null;detail.hidden=true;summary.textContent=ctx.role!=='edit'?'仅编辑可见':'复盘读取通道不可用';redraw();return;}
   detail.hidden=false;
   try{
-   const response=await ctx.api('/api/decision-center/pick-review'+(requested?'?day='+encodeURIComponent(requested):''),{signal:ctx.signal});
+   const params=new URLSearchParams();if(requested)params.set('day',requested);
+   if(reviewAsOf)params.set('asOf',reviewAsOf);
+   if(caseOffset)params.set('caseOffset',String(caseOffset));if(caseCode.value)params.set('caseCode',caseCode.value);if(caseCategory.value)params.set('caseCategory',caseCategory.value);
+   const query=params.toString(),response=await ctx.api('/api/decision-center/pick-review'+(query?'?'+query:''),{signal:ctx.signal});
    if(id!==sequence||ctx.signal?.aborted||ctx.role!=='edit')return;
-   if(response?.ok!==true||!response.result)throw Error();
+   if(response?.ok!==true||!response.result||requested&&response.result.day!==requested)throw Error();
    data=response.result;
    paint();
   }catch(error){
@@ -155,10 +316,12 @@ export function createDailyPickReview(ctx,{embedded=false}={}){
    }else retry.hidden=false;
   }
  }
- day.addEventListener('change',()=>{requested=day.value;data=null;limit=15;summary.textContent='正在读取所选日期';redraw();void refresh();});
- filter.addEventListener('input',()=>{limit=15;redraw();});
+ day.addEventListener('change',()=>{requested=day.value;data=null;limit=15;accountLimit=15;caseOffset=0;reviewAsOf='';summary.textContent='正在读取所选日期';redraw();void refresh();});
+ filter.addEventListener('input',()=>{limit=15;redrawQueue.schedule();});
+ for(const control of [roleFilter,stateFilter])control.addEventListener('change',()=>{limit=15;redraw();});
  detail.addEventListener('toggle',()=>{if(detail.open&&!Array.isArray(data?.rows))void refresh();else if(!detail.open)cancelRetry();});
  detail.hidden=ctx.role!=='edit';
+ if(linked&&!detail.hidden)detail.open=true;
  return {node,snapshot(value){
   if(ctx.role!=='edit'||ctx.signal?.aborted||requested||detail.open)return;
   data=value||null;

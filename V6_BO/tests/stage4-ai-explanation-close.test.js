@@ -84,3 +84,80 @@ test('I02/I04/I07 original authenticated HTTP/worker returns priorities and unco
  assert.equal(model.body.result.comparison.modelCalls,0);assert.equal(model.body.result.baseline.runId,x.event.hash);
  for(const token of ['',app.viewerToken]){const denied=await app.request(endpoint+query,'GET',null,token);assert.ok(denied.status===403||denied.body.locked===true);assert.equal(denied.body.result,undefined);}
 });
+
+test('D08 an unresolved original reference is not emitted as a verified model citation; exact refs are bound in the receipt',async t=>{
+ const x=setup(t,{unbound:true}),response=adapter({answer:'原引用尚需核对',citations:['R1']});
+ const r=await W.explain(x.roots.root,x.input,{authorize:()=>true,adapter:response});
+ assert.equal(r.status,'completed');assert.equal(r.citations[0].evidenceStatus,'incomplete');assert.deepEqual(r.citations[0].refs,[]);
+ assert.match(r.comparison.citationFingerprint,/^[a-f0-9]{64}$/);
+ assert.match(r.comparison.inputFingerprint,/^[a-f0-9]{64}$/);
+ const denied=await W.explain(x.roots.root,x.input,{authorize:()=>true,adapter:adapter({answer:'原引用尚需核对',citations:['R1'],claims:[{field:'code',citation:'R1',value:x.d.symbol}]})});
+ assert.equal(denied.status,'failed');assert.equal(denied.validationReason,'code-reference-not-bound');
+ const good=setup(t),v=await W.explain(good.roots.root,good.input,{authorize:()=>true,adapter:response});
+ assert.equal(v.citations[0].evidenceStatus,'observed');assert.equal(v.citations[0].refs[0].id,good.d.evidence[0].id);
+ assert.notEqual(v.comparison.citationFingerprint,r.comparison.citationFingerprint);
+ const repeat=await W.explain(good.roots.root,good.input,{authorize:()=>true,adapter:response});
+ assert.equal(repeat.comparison.citationFingerprint,v.comparison.citationFingerprint);assert.equal(repeat.comparison.inputFingerprint,v.comparison.inputFingerprint);
+});
+test('D08 an equal scalar from another day or generic price field cannot impersonate the last sealed close',async t=>{
+ const x=setup(t),d=structuredClone(x.d),last=d.bars.at(-1),end=Date.parse(last.date+'T15:00:00+08:00'),older=Date.parse(d.bars.at(-2).date+'T15:00:00+08:00');
+ assert.ok(last.knownAt<=x.now);const before=S.readEvents(x.roots.root);
+ for(const [name,field,stamp,expected] of [['exact','close',end,'completed'],['old','close',older,'failed'],['generic','price',end,'failed']]){
+  const row=structuredClone(d),node={symbol:row.symbol,source:row.provider,availableAt:x.now,receivedAt:x.now,sourceTimestamp:stamp,periodEnd:stamp,status:'observed-unverified',value:last.close,field,evidenceRef:row.observationHash};
+  node.id=S.digest(node);row.evidence=[node];row.conditions=[{id:'close-check',system:'fourteen',version:'synthetic-v1',status:'pass',field,value:last.close,op:'>=',threshold:last.close,evidenceIds:[node.id]}];
+  const event=S.appendEvent(x.roots.root,'analysis',row,{now:x.now,requestId:'ai-close-day-'+name});
+  const stored=S.readEvents(x.roots.root),res=await W.explain(x.roots.root,{...x.input,runId:event.hash},{authorize:()=>true,adapter:adapter({answer:'仅核对原封存条件',citations:['R1'],claims:[{field:'historicalClose',citation:'R1',value:last.close}]})});
+  assert.equal(res.status,expected,name);
+  if(expected==='completed'){assert.equal(res.grounding.claims[0].value,last.close);assert.match(res.answer,new RegExp(last.date));}
+  else{assert.equal(res.validationReason,'price-reference-not-bound');assert.equal(res.answer,undefined);}
+  assert.deepEqual(S.readEvents(x.roots.root),stored);
+ }
+ assert.deepEqual(S.readEvents(x.roots.root).slice(0,before.length),before);
+});
+
+test('B27 unknown source never exports the old pass verdict or displays model prose as a supported conclusion',async t=>{
+ const x=setup(t,{unbound:true});let prompt;
+ const r=await W.explain(x.roots.root,x.input,{authorize:()=>true,adapter:{id:'isolated',complete:async req=>{
+  prompt=req.prompt;return {text:JSON.stringify({answer:'条件充分支持结论',citations:['R1']})};
+ }}});
+ assert.equal(r.status,'completed');assert.equal(r.modelCalled,true);
+ assert.equal(r.grounding.modelProseSuppressed,true);assert.equal(r.grounding.qualitativeAnswer,null);
+ assert.doesNotMatch(r.answer,/条件充分支持结论/);assert.match(r.answer,/暂不能形成定性结论/);
+ assert.doesNotMatch(prompt,/"archivedStatus":"pass"/);assert.match(prompt,/"archivedStatus":"unknown"/);
+ assert.equal(r.researchLayers.inferences[0].statement,null);
+ assert.equal(r.researchLayers.inferences[0].modelCalled,true);
+ assert.equal(r.researchLayers.inferences[0].reason,'model-prose-suppressed-unverified-citation');
+ assert.equal(r.citations[0].evidenceStatus,'incomplete');assert.deepEqual(r.citations[0].refs,[]);
+ assert.equal(r.canTrade,false);assert.equal(r.canNotify,false);
+ const original=S.readEvents(x.roots.root).find(e=>e.hash===x.event.hash);
+ assert.equal(original.data.conditions[0].status,'pass');
+});
+test('B27 a mixed set of citations preserves original typed claims but suppresses unsupported model commentary',()=>{
+ const E=require('../src/core/research-explanation-contract');
+ const facts=[{id:'R1',value:0,evidenceStatus:'observed',currentValidity:'unknown'},{id:'R2',evidenceStatus:'incomplete',value:null}];
+ const citations=[{id:'R1',evidenceStatus:'observed',refs:[{id:'real-archive'}]},{id:'R2',evidenceStatus:'incomplete',refs:[]}];
+ const input={answer:'原条件充分支持结论',citations:['R1','R2'],claims:[{field:'condition-value',citation:'R1',value:0}]};
+ const result=E.validateExplanation(input,{facts,citations});
+ assert.equal(result.modelProseSuppressed,true);assert.equal(result.qualitativeAnswer,null);
+ assert.equal(result.claims[0].value,0);assert.match(result.answer,/封存条件值：0/);
+ assert.doesNotMatch(result.answer,/原条件充分支持结论/);
+ const good=E.validateExplanation({...input,citations:['R1']},{facts,citations});
+ assert.equal(good.modelProseSuppressed,false);assert.equal(good.qualitativeAnswer,input.answer);
+ assert.equal(good.qualitativeProseIndependentTruthCertified,false);
+});
+
+test('D08 typed claims require their own resolved citation, including valid historical zero',()=>{
+ const E=require('../src/core/research-explanation-contract');
+ const fact={id:'R1',value:0,evidenceStatus:'observed',currentValidity:'unknown'};
+ const historical={id:'H1',descriptiveOnly:true,positiveFractionPct:0};
+ const input=(id,field)=>({answer:'仅核对原条件',citations:[id],claims:[{field,citation:id,value:0}]});
+ for(const [f,field] of [[fact,'condition-value'],[historical,'history-positive-frequency']]){
+  const valid={id:f.id,evidenceStatus:'observed',refs:[{id:'fixture'}]};
+  const good=E.validateExplanation(input(f.id,field),{facts:[f],citations:[valid]});
+  assert.equal(good.claims[0].value,0);
+  for(const invalid of [{...valid,refs:[]},{id:f.id,evidenceStatus:'observed'},{...valid,evidenceStatus:'incomplete'},{id:f.id,refs:valid.refs}]){
+   assert.throws(()=>E.validateExplanation(input(f.id,field),{facts:[f],citations:[invalid]}),
+    error=>error.reasonCode==='claim-reference-not-backed');
+  }
+ }
+});

@@ -308,8 +308,8 @@ test('both npm entry points invoke the existing read-only readiness CLI',()=>{
 
 test('all registered routes keep static adapter, actual attempt, successful data and business execution phases separate',()=>{
  const r=audit({asOf:NOW}),s=r.summary,byId=new Map(r.routes.map(x=>[x.id,x]));
- assert.equal(s.registeredRoutes,122);assert.equal(new Set(r.routes.map(x=>x.id)).size,122);
- assert.equal(s.candidateRegistrationOnlyRoutes,96);assert.equal(s.namedAdapterCodeReviewedRoutes,21);
+ assert.equal(s.registeredRoutes,124);assert.equal(new Set(r.routes.map(x=>x.id)).size,124);
+ assert.equal(s.candidateRegistrationOnlyRoutes,96);assert.equal(s.namedAdapterCodeReviewedRoutes,23);
  assert.equal(s.genericGatewayContractRoutes,2);assert.equal(s.manualImportContractRoutes,3);
  assert.equal(s.namedAdapterNotReviewedRoutes,0);assert.equal(s.staticBusinessAnalysisPathRoutes,4);
  assert.equal(s.businessAnalysisExecutionRoutesVerified,0);assert.equal(s.productionActiveSourcesVerified,0);
@@ -379,8 +379,8 @@ test('D group: ECB derived cross-reference belongs to the canonical single sourc
 });
 test('D group: offline implementation reconciliation preserves discovery partition and authorization flags',()=>{
  const r=audit({asOf:NOW}),s=r.summary;
- assert.equal(s.registeredRoutes,122);
- assert.equal(s.candidateRegistrationOnlyRoutes+s.namedAdapterCodeReviewedRoutes+s.genericGatewayContractRoutes+s.manualImportContractRoutes+s.namedAdapterNotReviewedRoutes,122);
+ assert.equal(s.registeredRoutes,124);
+ assert.equal(s.candidateRegistrationOnlyRoutes+s.namedAdapterCodeReviewedRoutes+s.genericGatewayContractRoutes+s.manualImportContractRoutes+s.namedAdapterNotReviewedRoutes,124);
  assert.equal(s.guardedResearchRoutes,2);
  assert.equal(s.licensedLiveSourcesVerified,0);
  assert.equal(s.productionActiveSourcesVerified,0);
@@ -389,4 +389,20 @@ test('D group: offline implementation reconciliation preserves discovery partiti
  assert.equal(r.canTrain,false);
  assert.equal(r.canNotify,false);
  assert.equal(r.summary.attemptedExactRoutes,0);
+});
+
+test('increment B02/B03 one-shot receipt must match the exact CN quote class and canonical publisher',()=>{
+ const actual=require('../src/core/data-source-lineage');
+ const file=path.resolve(__dirname,'../src/core/data-source-readiness-audit.js');
+ const code=fs.readFileSync(file,'utf8'),load=require('node:module').createRequire(file);
+ const createAudit=changes=>{
+  const m={exports:{}};
+  const lineage={...actual,registeredSourceRows:()=>actual.registeredSourceRows().map(r=>r.id==='tencent'?{...r,...changes}:r)};
+  new Function('require','module',code)(id=>id==='./data-source-lineage'?lineage:load(id),m);
+  return m.exports.auditRegisteredSourceReadiness;
+ };
+ const report=snapshot();
+ assert.equal(createAudit({})({asOf:NOW,snapshot:report}).summary.successfulQuoteObservations,2);
+ for(const changes of [{market:'US'},{dataClass:'a-share-daily'},{upstreamGroup:'eastmoney'},{adapter:'candidate'}])
+  assert.throws(()=>createAudit(changes)({asOf:NOW,snapshot:report}),/健康快照来源身份/);
 });

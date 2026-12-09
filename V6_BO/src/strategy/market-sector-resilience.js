@@ -1,5 +1,5 @@
 'use strict';
-const {contextFresh}=require('./research-context-evidence');
+const {contextFresh,sectorMembershipWindow}=require('./research-context-evidence');
 const {researchInstant}=require('../core/observed-market-timing');
 // Read-only market→sector relative resilience. All input is user-supplied,
 // same-day and timestamp-limited. No fallback guesses, score changes or orders.
@@ -63,7 +63,7 @@ function evaluateMarketSectorResilience({
    marketRegime:regime,upBreadthPct:upPct,
    marketIndexChanges:observed,marketSource:market.source,
    coreBenchmarkChangePct:fixed(mean),fallingIndexCount:falling,severeIndexCount:severe};
- if(!valid(sector,{date:tradeDate,asOf,maxAgeMs})||
+ if(!valid(sector,{date:tradeDate,asOf,maxAgeMs})||!sectorMembershipWindow(sector,{asOf}).valid||
    !finite(sector.changePct)||sector.changePct< -100||sector.changePct>100||
    typeof sector.name!=='string'||!sector.name.trim()||sector.name.length>80)
    return {...base,reason:'sector-change-or-source-invalid'};

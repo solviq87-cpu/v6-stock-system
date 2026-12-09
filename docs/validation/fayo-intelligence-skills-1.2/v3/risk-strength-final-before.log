@@ -1,0 +1,120 @@
+✖ nonrepresentable return and percent never serialize from ok Infinity to null (2.295978ms)
+✖ impossible calendar dates do not become an observed risk time (0.410979ms)
+✖ market residual is invariant to finite market scale even when raw squares overflow (6.517005ms)
+✖ constant huge market remains unidentified without erasing valid other risk measures (0.433533ms)
+✖ missing market samples are not silently treated as a constant unidentified series (1.771238ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90.649629
+
+✖ failing tests:
+
+test at V6_BO/tests/research-risk-strength-boundaries.test.js:7:1
+✖ nonrepresentable return and percent never serialize from ok Infinity to null (2.295978ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  'ok' !== 'unknown'
+
+      at TestContext.<anonymous> (/workspace/fayo-v3-strength/V6_BO/tests/research-risk-strength-boundaries.test.js:10:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'ok',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/research-risk-strength-boundaries.test.js:14:1
+✖ impossible calendar dates do not become an observed risk time (0.410979ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + null
+  - 'invalid-bars'
+
+      at TestContext.<anonymous> (/workspace/fayo-v3-strength/V6_BO/tests/research-risk-strength-boundaries.test.js:17:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'invalid-bars',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/research-risk-strength-boundaries.test.js:20:1
+✖ market residual is invariant to finite market scale even when raw squares overflow (6.517005ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(Math.abs(a.residualRisk-b.residualRisk)<1e-14)
+
+      at TestContext.<anonymous> (/workspace/fayo-v3-strength/V6_BO/tests/research-risk-strength-boundaries.test.js:26:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/research-risk-strength-boundaries.test.js:29:1
+✖ constant huge market remains unidentified without erasing valid other risk measures (0.433533ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  NaN !== null
+
+      at TestContext.<anonymous> (/workspace/fayo-v3-strength/V6_BO/tests/research-risk-strength-boundaries.test.js:31:37)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: NaN,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/research-risk-strength-boundaries.test.js:34:1
+✖ missing market samples are not silently treated as a constant unidentified series (1.771238ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  'ok' !== 'unknown'
+
+      at TestContext.<anonymous> (/workspace/fayo-v3-strength/V6_BO/tests/research-risk-strength-boundaries.test.js:37:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'ok',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

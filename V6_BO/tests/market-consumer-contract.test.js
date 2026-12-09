@@ -22,7 +22,9 @@ function run(source,names,extra={}){
    assert.ok(['./src/core/paper-realized-series','./src/core/market-snapshot-quote-time','./src/core/quote-observation-view'].includes(name),name);
    return serverRequire(name);
   },...extra});
- vm.runInContext(names.map(name=>fn(source,name)).join('\n'),c);return c;
+ // Execute dedup with its actual lexical counter declaration from the same source.
+ const dedupState=names.includes('dedup')?(source.match(/^const _inflightObserved=.*;$/m)?.[0]||''):'';
+ vm.runInContext([dedupState,...names.map(name=>fn(source,name))].join('\n'),c);return c;
 }
 
 test('use eligibility requires the original row, actual reception and explicit use permissions',()=>{
@@ -92,7 +94,7 @@ test('index collection retains Tencent original time, including old and unknown 
  // Tencent's wire identity is sh000001; 1.000001 is our normalized public ID.
  const wire=at=>{const f=Array(40).fill('0');f[3]='3000';f[30]=at;f[32]='1';return `v_sh000001="${f.join('~')}";`;};
  for(const [original,at] of [['20261113100000',now],['20261112150000',Date.parse('2026-11-12T15:00:00+08:00')],['',null]]){
-  const c=run(em,['fetchIdxRt','batchQuoteAtPublication'],{Buffer,TextDecoder,
+  const c=run(em,['fetchIdxRt','batchQuoteAtPublication','dedup','requestQuoteBytes'],{Buffer,TextDecoder,URL,_inflight:new Map(),
    require:name=>{assert.equal(name,'./src/core/public-market');return require('../src/core/public-market');},
    txGet:async()=>Buffer.from(wire(original))});
   const [r]=await c.fetchIdxRt();assert.equal(r.code,'1.000001');assert.equal(r.quoteAt,at);assert.equal(r.receivedAt,now);

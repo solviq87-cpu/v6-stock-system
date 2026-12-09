@@ -103,7 +103,14 @@ test('failed no-evidence capture retains its original diagnostic and cooldown',a
 test('same-stock pending deduplication, different-stock cooldown and session gate remain intact',async()=>{
  const f=fixture(),release=f.delay(),one=f.check(code),two=f.check(code);
  assert.equal((await f.check('600002')).status,'rate-limited');release();
- const [a,b]=await Promise.all([one,two]);assert.equal(a.referencePrice,10);assert.equal(a,b);
+ const [a,b]=await Promise.all([one,two]);assert.equal(a.referencePrice,10);
+ // The original single-flight content is identical, but consumers must not
+ // share mutable references. Retain the one-wire assertion and strengthen it
+ // with mutation and cached-read isolation.
+ assert.deepEqual(a,b);assert.notEqual(a,b);assert.notEqual(a.sourceStatuses,b.sourceStatuses);
+ a.sourceStatuses[0].quoteAt=1;a.referencePrice=999;
+ assert.equal(b.referencePrice,10);assert.equal(b.sourceStatuses[0].quoteAt,START-2000);
+ assert.deepEqual(await f.check(code),b);
  assert.equal(f.counts().wireCalls,1);f.halt();
  assert.equal((await f.check(code)).status,'session-closed');assert.equal(f.counts().wireCalls,1);
 });

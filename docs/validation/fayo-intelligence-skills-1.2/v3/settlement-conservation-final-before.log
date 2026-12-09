@@ -1,0 +1,104 @@
+✖ distributed shares cannot overflow safe integer quantities in either settlement consumer (3.278108ms)
+✖ inconsistent or malformed opening lot quantities cannot be hidden by a matching aggregate statement (0.51918ms)
+✖ rights subscription cannot overflow aggregate cost basis even when each amount is representable (0.370938ms)
+✔ the exact share boundary and ordinary rights settlement retain cash, quantity and basis conservation (0.599821ms)
+✖ aggregate cent basis must round-trip without silently changing one cent inside the safe integer range (0.43263ms)
+✖ unknown research opening balances cannot become zero or erase the original position (0.636367ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 1
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123.143183
+
+✖ failing tests:
+
+test at ../../tmp/fayo-settlement-old-ijkvck72/boundary.test.js:8:1
+✖ distributed shares cannot overflow safe integer quantities in either settlement consumer (3.278108ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/tmp/fayo-settlement-old-ijkvck72/boundary.test.js:10:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /数量|股份|安全/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at ../../tmp/fayo-settlement-old-ijkvck72/boundary.test.js:14:1
+✖ inconsistent or malformed opening lot quantities cannot be hidden by a matching aggregate statement (0.51918ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/tmp/fayo-settlement-old-ijkvck72/boundary.test.js:18:41)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /数量|批次|安全/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at ../../tmp/fayo-settlement-old-ijkvck72/boundary.test.js:21:1
+✖ rights subscription cannot overflow aggregate cost basis even when each amount is representable (0.370938ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/tmp/fayo-settlement-old-ijkvck72/boundary.test.js:23:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /金额|成本|安全/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at ../../tmp/fayo-settlement-old-ijkvck72/boundary.test.js:31:1
+✖ aggregate cent basis must round-trip without silently changing one cent inside the safe integer range (0.43263ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/tmp/fayo-settlement-old-ijkvck72/boundary.test.js:33:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /金额|成本|整数分|写回/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at ../../tmp/fayo-settlement-old-ijkvck72/boundary.test.js:35:1
+✖ unknown research opening balances cannot become zero or erase the original position (0.636367ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/tmp/fayo-settlement-old-ijkvck72/boundary.test.js:39:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /数量|持仓|金额|成本/,
+    operator: 'throws',
+    diff: 'simple'
+  }

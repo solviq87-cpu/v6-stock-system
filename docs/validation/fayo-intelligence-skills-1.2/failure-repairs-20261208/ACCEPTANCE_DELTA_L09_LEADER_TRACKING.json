@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-09",
+  "sourceCommit": "6aeadc7a852be2c06078a8915ef556e8d19671df",
+  "stackedParent": "77a393a3bfef216e3165c1ab01dcd3757622dbf2",
+  "originalTaskbooks": [
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_L.txt",
+      "blob": "54c3d9bba04a3ca288f9413d264e02e13d6456f4",
+      "line": 191
+    }
+  ],
+  "scopeRule": "仅原L09自身目标：根据可追溯依据识别和跟踪核心候选。实际隔离执行原业务链、身份与历史跟踪，不等同外部行情真实性、源权利、真实主题覆盖或投资绩效。L07已核验板块与个股成分关联的独立条件保持，不以L09登记替代。",
+  "priorLedger": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_DISK_SCHEDULING_SCOPE.json",
+  "inheritedCI": {
+    "sourcePR": 885,
+    "mergedSource": "6aeadc7a852be2c06078a8915ef556e8d19671df",
+    "exactHead": "1d5c4e06ed583caa3e71cb2f90324f64345037ad",
+    "testedMerge": "7acdd3a04676976a224a40ce7895e60688f34b64",
+    "compareTestedAndMergedFilesBothDirections": [
+      0,
+      0
+    ],
+    "native": {
+      "run": 48104572818,
+      "job": 147613351599,
+      "tests": 15033,
+      "pass": 15033,
+      "fail": 0,
+      "skipped": 0
+    },
+    "browser": {
+      "run": 48104572866,
+      "job": 147612707240,
+      "artifact": 16190240825,
+      "conclusion": "success"
+    },
+    "commitCoverage": {
+      "run": 48104572767,
+      "conclusion": "success"
+    },
+    "basis": "本次读取实际完整原生作业、原执行用例、准确已合并源码；不新增或重跑业务测试。"
+  },
+  "activation": {
+    "merged": false,
+    "currentFormal": {
+      "original141": 99,
+      "original41": 26,
+      "total": 125
+    },
+    "predecessors": [
+      886,
+      888
+    ],
+    "condition": "先前两PR按原门禁正常合并，当前PR精确组合原CI、浏览器及逐提交覆盖成功，正常合并dev且受测与落地树一致，独立原ID去重后才计入。"
+  },
+  "summary": {
+    "denominator": 141,
+    "newIds": [
+      "L09"
+    ],
+    "acceptedAfterThisAndPredecessors": 103,
+    "remainingAfterThisAndPredecessors": 38,
+    "original41": 26,
+    "totalAfterThisAndPredecessors": 129,
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "changes": [
+    {
+      "id": "L09",
+      "acceptedCandidate": true,
+      "assessment": "original-traceable-core-candidate-identification-and-tracking",
+      "originalTarget": "根据可追溯依据识别和跟踪核心候选。",
+      "finding": "原冻结板块档案通过原sector-rotation-history计算明确3/5交易日窗口，保留原来源、分类版本、成员哈希、原行情观察时间及日历；实际原bindSectorRotationResearch验证证券、同日、同分类、成员声明与原成员时点/有效区间，所有领涨引用必须同冻结成员集合，唯一领涨候选与并列候选严格区分，成员身份不明/已撤回/矛盾/未来记录拒绝。原两套scanner确实调用该绑定路径，研究角色为observed-leading-return或other-observed-member，不造独立交易权限。原实际隔离HTTP工作流执行两次同人口热点样本的持久发布、原时间截点查询、领涨代码与相对强弱轨迹消费、服务重启后逐字恢复及权限边界；变更人口时旧轨迹不延伸。另原冻结两帧桥接实际对比证券领涨替换与宽度变化，分类/成员变化和并列拒绝推断唯一龙头。原五交易日归档执行可追溯且幂等，缺交易日不补造、冲突不重写。以上为原核心候选的身份识别与跨帧可追溯跟踪运行证据，而非仅凭一条排名或存在代码结案。",
+      "sourceBlobs": {
+        "V6_BO/src/strategy/sector-rotation-history.js": "c273dc4de66089adff92a161a8268e0b81263bbd",
+        "V6_BO/src/strategy/universe-scanner.js": "a25dc5a855e5a68bef8713199a0defc486ac8923",
+        "V6_BO/src/strategy/research-v2-universe-scanner.js": "ce5ca42ab9e001efd7366f56d26b7527b00a5b79",
+        "V6_BO/src/core/sector-breadth-market-bridge.js": "28b58a9e1dbc1fc065a1df7008ce950d8fdde912",
+        "V6_BO/src/server/opportunity-study.js": "91965b87e06d7905ad333d5a3a33060afcaa2c93",
+        "V6_BO/public/nova/opportunity-map.mjs": "000c3cb255971cf68ba0019f17de5c703480cb2a",
+        "V6_BO/tests/fayo-adjacent-path-and-sector-transition.test.js": "bd763d0054a634cf18df08e5141d5f934419a81d",
+        "V6_BO/tests/hotspot-workflow-http.test.mjs": "f1ec27d7c746524e62e44849f6714a38676de85f",
+        "V6_BO/tests/sector-rotation-history.test.js": "ff58c36edb464c996fdedb0adcabd6466790c28e",
+        "V6_BO/tests/intelligent-linkage-sector-attention-tracking.test.js": "874df71a6a520474cbaf107b676e693a1ca865ad",
+        "V6_BO/tests/intelligent-linkage-batch-constituent-pool-candidate.test.js": "ec6619fa70cd60878dfe256ec96dc83d5d65eba0"
+      },
+      "nativeEvidence": [
+        {
+          "number": 4052,
+          "title": "same actual frozen sector bridge yields leader replacement and breadth contraction without causal attribution"
+        },
+        {
+          "number": 4053,
+          "title": "changing a frozen classification version, membership, or incomplete sector coverage cannot fabricate rotation"
+        },
+        {
+          "number": 4057,
+          "title": "tied leaders remain unknown, not chosen by arbitrary row ordering"
+        },
+        {
+          "number": 6813,
+          "title": "A47 original hotspot samples reach the authenticated HTTP replay and rotation consumer after restart"
+        },
+        {
+          "number": 7198,
+          "title": "L09 disputed, withdrawn and future leader records retain an unknown stock role"
+        },
+        {
+          "number": 7203,
+          "title": "L09 rotation checks all constituent aliases and effective interval at the archived market frame"
+        },
+        {
+          "number": 7204,
+          "title": "L09 an effective window must also cover the actual member observation before the frame"
+        },
+        {
+          "number": 7364,
+          "title": "L09 explicit membership binds all leader references and ties are not a unique leader"
+        },
+        {
+          "number": 13244,
+          "title": "five explicit sessions classify broad sustained strength, preserve source and no orders"
+        },
+        {
+          "number": 13247,
+          "title": "missing holiday-adjacent session never skips the observation and calls it consecutive"
+        },
+        {
+          "number": 13249,
+          "title": "immutable archive runner creates idempotent private daily output, conflict blocks rewrite"
+        }
+      ],
+      "historicalBoundary": "保留原l07-l09-membership-20261208/README.md当时未结案、当时等待原生CI的真实状态，不改写历史。现以已实际通过的原生+原持久HTTP回放补齐识别及跟踪工程证据。所有输入样本均为隔离研究测试，observed/imported-unverified和roleVerified=false原样保留；不认定真实市场主题来源、生产长期龙头表现、独立源权利、荐股准确率或L07通过，不新增调用、数据、交易或发送权限。"
+    }
+  ],
+  "unchanged": "B04实际实时/延迟状态证据、B09适用跨进程物理采集、B50正式实际业务/资源/费用各自剩余条件继续保留。仅添加证据登记JSON，不改任何业务源码、测试、配置、生产或权限；零新增外部费用。"
+}

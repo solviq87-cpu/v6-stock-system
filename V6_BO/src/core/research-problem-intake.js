@@ -55,6 +55,18 @@ function snapshot(workspace,refs,now){
  const evidence=sourceEvidence(refs,evaluation.rows,now);
  return {events,forecasts,evidence,evidenceFingerprint:S.digest(evidence),problemKey:problemKey(evidence[0])};
 }
+function safeHypothesis(value){
+ return typeof value==='string'&&!!value.trim()&&value.length<=1000&&!/[\u0000-\u001f]|https?:\/\/|webhook|sharecode|api[_ -]?key|password|bearer\s|token\s*[:=]/i.test(value);
+}
+function archivedProblemIdentitySafe(d){
+ if(!safeHypothesis(d.hypothesis)||d.hypothesis!==d.hypothesis.trim())return false;
+ if(['canTrain','autoPromotion','statisticalIndependenceCertified','sourceLicenseVerified','marketAuthenticityVerified'].some(k=>Object.hasOwn(d,k)&&d[k]!==false))return false;
+ const refs=refsSorted(d.sourceEvidence.map(e=>({forecastId:e.forecastId,horizon:e.horizon,outcomeRunId:e.outcomeRunId})));
+ const windows=d.sourceEvidence.slice().sort((a,b)=>a.targetDate.localeCompare(b.targetDate)||a.originDate.localeCompare(b.originDate));
+ let through='';for(const w of windows){if(w.originDate<=through)return false;through=w.targetDate;}
+ return d.evidenceIndependentTargetDays===new Set(windows.map(w=>w.targetDate)).size&&d.evidenceIndependentTargetDays>=2&&
+  d.requestFingerprint===S.digest({evidence:refs,hypothesis:d.hypothesis,validUntil:d.validUntil});
+}
 function validProblem(event){
  const d=event?.data;
  return event?.kind==='diagnostic'&&d?.mode===MODE&&d.schemaVersion===1&&d.objective===OBJECTIVE&&d.asOf===event.recordedAt&&time(d.validUntil)&&d.validUntil>d.asOf&&d.validUntil-d.asOf<=MAX_AGE&&
@@ -62,14 +74,14 @@ function validProblem(event){
   d.sourceEvidence.every(e=>validArchivedSource(e,event.recordedAt))&&new Set(d.sourceEvidence.map(e=>e.forecastId+'/'+e.horizon)).size===d.sourceEvidence.length&&
   d.sourceEvidence.every(e=>['modelKey','provider','horizon','pointKind'].every(k=>e[k]===d.sourceEvidence[0][k]))&&
   d.evidenceFingerprint===S.digest(d.sourceEvidence)&&d.problemKey===problemKey(d.sourceEvidence[0])&&Object.entries(S.FLAGS).every(([k,v])=>d[k]===v)&&d.statisticalAdvantageVerified===false&&
-  d.experimentBudget===20&&d.baseline==='same-input-last-observed-close'&&d.costScope==='price-error-not-execution-return';
+  archivedProblemIdentitySafe(d)&&d.experimentBudget===20&&d.baseline==='same-input-last-observed-close'&&d.costScope==='price-error-not-execution-return';
 }
 function problemEvents(events){const rows=events.filter(e=>e.kind==='diagnostic'&&e.data?.mode===MODE);if(rows.some(e=>!validProblem(e)))fail('ARCHIVE');return rows;}
 function registerResearchProblem(workspace,request,{now=Date.now(),beforeCommit}={}){
  requireAuthority(beforeCommit);
  if(!only(request,['action','requestId','expectedRevision','evidence','hypothesis','validUntil'])||request.action!=='register-research-problem'||!time(now)||now>Date.now()||
   typeof request.requestId!=='string'||!(/^[A-Za-z0-9_-]{8,100}$/).test(request.requestId)||!Number.isSafeInteger(request.expectedRevision)||request.expectedRevision<0||
-  typeof request.hypothesis!=='string'||!request.hypothesis.trim()||request.hypothesis.length>1000||/[\u0000-\u001f]|https?:\/\/|webhook|sharecode|api[_ -]?key|password|bearer\s|token\s*[:=]/i.test(request.hypothesis)||
+  !safeHypothesis(request.hypothesis)||
   !time(request.validUntil)||request.validUntil<=now||request.validUntil-now>MAX_AGE)fail('INPUT');
  const refs=references(request.evidence),fingerprint=S.digest({evidence:refs,hypothesis:request.hypothesis.trim(),validUntil:request.validUntil});
  const current=snapshot(workspace,refs,now),problems=problemEvents(current.events);
@@ -126,6 +138,19 @@ function readResearchProblems(workspace,{asOf=Date.now(),events}={}){
   status:asOf>=e.data.validUntil?'expired-for-new-research':'registered-requires-source-recheck',consumerForecasts:forecasts.filter(f=>f.data?.researchProblem?.problemId===e.hash).length,
   sourceEvidence:e.data.sourceEvidence,evidenceFingerprint:e.data.evidenceFingerprint,requiresSourceRecheck:true,productionApproved:false,...S.FLAGS})),omittedRows:Math.max(0,problems.length-50),...S.FLAGS};
 }
+// The knowledge index consumes the same original mature-outcome gate as intake
+// and forecast binding. An archived hypothesis alone is not a current failure.
+function reviewProblemEvidence(workspace,problemId,{asOf=Date.now(),events}={}){
+ projectionCutoff(asOf);
+ const all=visibleEvents(events||S.readEvents(workspace,{asOf}),asOf),problem=problemEvents(all).find(e=>e.hash===problemId);
+ if(!problem)fail('SOURCE');
+ const d=problem.data,refs=references(d.sourceEvidence.map(r=>({forecastId:r.forecastId,horizon:r.horizon,outcomeRunId:r.outcomeRunId})));
+ const F=require('./model-forward-evaluation'),forecasts=S.readEvents(F.rootFor(workspace),{asOf});let current=false;
+ try{const evaluation=F.evaluateForecasts(forecasts,all,{asOf,limit:100,evidenceIds:refs.map(r=>r.forecastId)});
+  current=S.digest(sourceEvidence(refs,evaluation.rows,asOf))===d.evidenceFingerprint;}catch{}
+ return {problemId,problemKey:d.problemKey,hypothesis:d.hypothesis,objective:d.objective,validUntil:d.validUntil,sourceEvidence:d.sourceEvidence,
+  evidenceFingerprint:d.evidenceFingerprint,status:current?'source-current':'source-changed',...S.FLAGS};
+}
 function reviewProblemConsumers(rows,forecasts,events,asOf){
  projectionCutoff(asOf);
  const problems=problemEvents(visibleEvents(events,asOf)),knownForecasts=visibleEvents(forecasts,asOf),knownRows=rows.filter(r=>time(r.recordedAt)&&r.recordedAt<=asOf),out=[];
@@ -159,4 +184,4 @@ function reviewProblemConsumers(rows,forecasts,events,asOf){
  }
  return {mode:MODE,total:out.length,rows:out.slice(0,50),omittedRows:Math.max(0,out.length-50),...S.FLAGS};
 }
-module.exports={registerResearchProblem,readResearchProblems,bindProblem,validateBinding,reviewProblemConsumers};
+module.exports={registerResearchProblem,readResearchProblems,bindProblem,validateBinding,reviewProblemConsumers,reviewProblemEvidence};

@@ -87,8 +87,18 @@ test('A5: malformed and missing realized P&L cannot improve win-rate by exclusio
  for(const netPnl of [null,undefined,'-1',NaN,Infinity])assert.throws(()=>stats([{value:100}],{initialCash:100,trades:[{netPnl:1},{netPnl}]}),/平仓|绩效/);
  const sparse=Array(2);sparse[0]={netPnl:1};assert.throws(()=>stats([{value:100}],{initialCash:100,trades:sparse}),/平仓|绩效/);
 });
-test('A5: overflow in returns, variance or percent cannot escape as an infinite statistic',()=>{
- for(const [initialCash,equity] of [[1e-300,[{value:1e300}]],[1,[{value:1e200},{value:1e200}]],[1,[{value:1e307}]]])assert.throws(()=>stats(equity,{initialCash}),/绩效.*范围|收益.*范围/);
+test('A5: unrepresentable returns or percentages cannot escape as an infinite statistic',()=>{
+ for(const [initialCash,equity] of [[1e-300,[{value:1e300}]],[1,[{value:1e307}]]])assert.throws(()=>stats(equity,{initialCash}),/绩效.*范围|收益.*范围/);
+});
+test('A5: representable standard deviation survives an overflowing intermediate variance',()=>{
+ const r=stats([{value:1e200},{value:1e200}],{initialCash:1});
+ // Returns are [1e200 - 1, 0]: sample SD is 1e200/sqrt(2).
+ const expected=1e200*Math.sqrt(252/2)*100;
+ assert.ok(Math.abs(r.annualizedVolatilityPct/expected-1)<1e-14);
+ assert.ok(Math.abs(r.sharpe/Math.sqrt(252/2)-1)<1e-14);
+ assert.equal(r.returnPct,1e202);assert.equal(r.maxDrawdownPct,0);
+ assert.equal(r.annualizedReturnPct,null);
+ for(const value of Object.values(r))if(typeof value==='number')assert.ok(Number.isFinite(value));
 });
 test('A5: ordinary realized wins, losses and flat trades retain the full denominator',()=>{
  const r=stats([{value:101},{value:100}],{initialCash:100,trades:[{netPnl:1},{netPnl:-1},{netPnl:0}]});assert.equal(r.closedTrades,3);assert.ok(Math.abs(r.winRatePct-100/3)<1e-10);assert.equal(r.returnPct,0);assert.ok(Number.isFinite(r.annualizedVolatilityPct));assert.equal(r.annualizedReturnPct,null);

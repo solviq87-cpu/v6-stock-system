@@ -1,0 +1,50 @@
+{
+  "scope": "existing-backup-integrity-and-isolated-two-program-file-extraction-only",
+  "observedAt": "2026-12-05T20:39:17.672Z",
+  "backups": [
+    {
+      "file": "v6-fayo-backup-before-20261204aa-20261204-194114.tar.gz",
+      "bytes": 113542019,
+      "tarIntegrity": true,
+      "fileCount": 15435,
+      "error": null
+    },
+    {
+      "file": "v6-fayo-backup-before-deploygw-20261204-160420.tar.gz",
+      "bytes": 127647386,
+      "tarIntegrity": true,
+      "fileCount": 20588,
+      "error": null
+    },
+    {
+      "file": "v6-fayo-backup-predeploy-20261122-195723.tar.gz",
+      "bytes": 18930649,
+      "tarIntegrity": true,
+      "fileCount": 3604,
+      "error": null
+    }
+  ],
+  "allIntegrityOk": true,
+  "drill": {
+    "backup": "v6-fayo-backup-before-20261204aa-20261204-194114.tar.gz",
+    "files": {
+      "server.js": {
+        "bytes": 1999669,
+        "sha256": "4f40082015c7001a8f7e948fe3e7d909369cc0ff893a5047fa5f6de74f2227ce",
+        "productionSha256": "948679a99520413a47aaa789603d6016625e5d8e437a0f8c09dece771bcabf73",
+        "matchesProduction": false
+      },
+      "package.json": {
+        "bytes": 8378,
+        "sha256": "c9d9174c723b413bd99f578b0368cabc16752ab18c8ffde8e52f40604febb2f8",
+        "productionSha256": "c9d9174c723b413bd99f578b0368cabc16752ab18c8ffde8e52f40604febb2f8",
+        "matchesProduction": true
+      }
+    }
+  },
+  "privateDataRestored": false,
+  "productionRestarted": false,
+  "serviceRecoveryVerified": false,
+  "backupFreshForCandidate": false,
+  "productionModified": false
+}

@@ -15,13 +15,19 @@ function assertDeclaredBasis(record){
  if(!record||typeof record!=='object'||Array.isArray(record))return;
  if(record.priceBasis!==undefined&&record.priceBasis!=='unadjusted')
   throw Error('历史模拟成交必须使用未复权价格：priceBasis 不是 unadjusted');
+ // Provider/cache readers also retain these original aliases. A raw outer
+ // declaration must not hide adjusted prices on the actual consumed row.
+ for(const key of ['adjust','adjustment'])if(record[key]!==undefined&&record[key]!=='unadjusted')
+  throw Error('历史模拟成交必须使用未复权价格：'+key+' 不是 unadjusted');
  const adjustment=record.priceAdjustment;
  if(adjustment!==undefined){
   if(!adjustment||typeof adjustment!=='object'||Array.isArray(adjustment)||adjustment.mode!=='unadjusted')
    throw Error('历史模拟成交必须使用未复权价格：禁止前复权、后复权或未知 priceAdjustment');
   assertVendorBasis(adjustment.provider);
+  assertVendorBasis(adjustment.source);
  }
  assertVendorBasis(record.provider);
+ assertVendorBasis(record.source);
 }
 function assertUnadjustedExecutionPriceBasis(history){
  if(!history||typeof history!=='object'||Array.isArray(history))
@@ -33,7 +39,7 @@ function assertUnadjustedExecutionPriceBasis(history){
   assertDeclaredBasis(stock);
   if(Array.isArray(stock?.bars))for(const bar of stock.bars)assertDeclaredBasis(bar);
  }
- return {basis:history.priceAdjustment!==undefined||history.priceBasis!==undefined?
+ return {basis:['priceAdjustment','priceBasis','adjust','adjustment'].some(key=>history[key]!==undefined)?
   'declared-unadjusted-unverified':'legacy-undeclared-unverified',
   verifiedExternal:false,canTrade:false};
 }

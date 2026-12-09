@@ -55,7 +55,10 @@ test('H02 structured archive receipt distinguishes fixed failure classes and req
   [{lockCode:'ACCOUNT_LOCK_FAILED'},'MARKET_ARCHIVE_LOCK_FAILED'],[{message:'私有研究档案校验失败，请检查受控备份'},'MARKET_ARCHIVE_INTEGRITY'],
   [{code:'ENOSPC'},'MARKET_ARCHIVE_STORAGE_FULL'],[{code:'EDQUOT'},'MARKET_ARCHIVE_STORAGE_FULL'],
   [{code:'EACCES'},'MARKET_ARCHIVE_STORAGE_UNWRITABLE'],[{code:'EROFS'},'MARKET_ARCHIVE_STORAGE_UNWRITABLE'],
-  [{code:'EIO'},'MARKET_ARCHIVE_STORAGE_IO'],[{message:'synthetic private path'},'MARKET_ARCHIVE_REJECTED']]){
+  [{code:'EIO'},'MARKET_ARCHIVE_STORAGE_IO'],
+  [{code:'SHORTLINE_ARCHIVE_MEMORY_PRESSURE',httpStatus:503},'MARKET_ARCHIVE_MEMORY_PRESSURE'],
+  [{code:'ERR_WORKER_OUT_OF_MEMORY'},'MARKET_ARCHIVE_WORKER_OUT_OF_MEMORY'],
+  [{message:'synthetic private path'},'MARKET_ARCHIVE_REJECTED']]){
   assert.equal(archiveWorkerIssue(error),expected);
   assert.equal(archiveReceiptIssue({ok:false,code:expected,error:'synthetic secret'}),expected);
  }
@@ -109,6 +112,12 @@ test('H02 capacity telemetry follows only current durable receipts and never aut
  target=next;assert.equal(r.display().lastArchiveCapacityState,null);target=day;
  clock=d.nextRetryAt;reply={ok:false,code:'WORKSPACE_BUSY',archiveCapacityState:'over-limit'};
  await r.tick();d=r.display();assert.equal(d.lastArchiveCapacityState,null);assert.equal(d.lastSuccessAt,at);
+ clock=d.nextRetryAt;reply={ok:false,httpStatus:503,code:'MARKET_ARCHIVE_MEMORY_PRESSURE',error:'synthetic private path'};
+ await r.tick();d=r.display();assert.equal(d.lastArchiveIssue,'MARKET_ARCHIVE_MEMORY_PRESSURE');
+ assert.equal(d.lastArchiveCapacityState,null);assert.equal(d.lastSuccessAt,at);assert.equal(d.metrics.upLimit.value,1);
+ assert.ok(!JSON.stringify(d).includes('synthetic private path'));
+ clock=d.nextRetryAt;reply={ok:false,httpStatus:503,code:'MARKET_ARCHIVE_WORKER_OUT_OF_MEMORY'};
+ await r.tick();d=r.display();assert.equal(d.lastArchiveIssue,'MARKET_ARCHIVE_WORKER_OUT_OF_MEMORY');assert.equal(d.lastSuccessAt,at);
  clock=d.nextRetryAt;reply={ok:true,result:{revision:2,archiveCapacityState:'warning'}};await r.tick();
  assert.equal(r.display().lastArchiveCapacityState,'warning');assert.equal(r.display().lastSuccessAt,clock);assert.equal(r.display().metrics.upLimit.value,2);
 });

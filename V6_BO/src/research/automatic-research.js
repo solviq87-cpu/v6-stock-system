@@ -8,6 +8,7 @@ const {readResearchEvidenceBundle}=require('../core/research-evidence-bundle');
 const {publicContextView}=require('../core/linked-market-intelligence');
 const {workspaceView}=require('../core/research-workspace');
 const {compileObservation}=require('../strategy/research36-observation');
+const {createHash}=require('node:crypto');
 
 const codeOK=code=>typeof code==='string'&&/^(?:60|68|00|30|43|83|87|88|92)\d{4}$/.test(code);
 const closeAt=date=>Date.parse(date+'T15:10:00+08:00');
@@ -15,10 +16,39 @@ const dayEnd=date=>Date.parse(date+'T23:59:59.999+08:00');
 const timeOK=n=>Number.isSafeInteger(n)&&n>0&&n<8e15;
 const dayOK=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
 const providers=['eastmoney','tencent','sina'];
+// Preserve explicit source rejection before the observation store can normalize
+// the input. Historical suspension is not itself an invalid price observation.
+function invalidHistoryDeclaration(row,identity){
+ if(!row||typeof row!=='object'||Array.isArray(row))return false;
+ const flags=['simulated','synthetic','mock','fixture','testSample','retracted','withdrawn','revoked','invalidated','superseded','sourceConflict','quoteSourceConflict','conflict','expired'];
+ const negative=value=>typeof value==='string'&&/^(?:simulation|simulated|synthetic|mock|fixture|retracted|withdrawn|revoked|invalidated|superseded|conflict(?:ing)?|expired|unavailable|unknown)$/i.test(value.trim());
+ for(const entry of [row,row.quality,row.feed,row.provenance]){
+  if(!entry||typeof entry!=='object'||Array.isArray(entry))continue;
+  if(flags.some(k=>Object.hasOwn(entry,k)&&entry[k]!==false)||
+   ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt'].some(k=>entry[k]!=null)||
+   ['status','evidenceStatus','quoteStatus','mode'].some(k=>negative(entry[k]))||
+   entry.usable===false||entry.complete===false||entry.final===false||entry.closed===false||entry.isClosed===false||
+   ['symbol','code'].some(k=>entry[k]!=null&&entry[k]!==identity.symbol)||
+   ['provider','source','priceBasis','currency'].some(k=>entry[k]!=null&&identity[k]!=null&&entry[k]!==identity[k]))return true;
+ }
+ return row.tradeDate!=null&&row.date!=null&&row.tradeDate!==row.date;
+}
+function archivedNonstandard(record,day){
+ return Array.isArray(record?.sampleClassification?.rows)&&record.sampleClassification.rows.some(r=>r?.status==='nonstandard'&&dayOK(r.date)&&r.date<=day&&record.stock?.bars.some(b=>b.date===r.date));
+}
 function stockMatches(stock,symbol,provider){
  return stock?.symbol===symbol&&stock.provider===provider&&providers.includes(provider)&&stock.priceBasis==='unadjusted'&&
   (stock.code==null||stock.code===symbol)&&(stock.source==null||stock.source===provider)&&Array.isArray(stock.bars)&&stock.bars.length>0&&stock.bars.length<=500&&
   Array.from(stock.bars).every((b,i)=>dayOK(b?.date)&&(!i||b.date>stock.bars[i-1].date));
+}
+function invalidHistoryStock(stock,symbol,provider){
+ const identity={symbol,provider,source:provider,priceBasis:'unadjusted',currency:'CNY'};
+ return invalidHistoryDeclaration(stock,identity)||stock.bars.some(b=>invalidHistoryDeclaration(b,identity));
+}
+function assertArchivedEvidence(record,day,symbol){
+ if(archivedNonstandard(record,day))throw Error('原归档含非标准样本，不能作为当前研究证据');
+ if(record?.stock&&invalidHistoryStock(record.stock,symbol,record.stock.provider))
+  throw Error('收盘记录存在冲突或未完成证据');
 }
 function usableBar(b){
  return b&&['open','high','low','close'].every(k=>typeof b[k]==='number'&&Number.isFinite(b[k])&&b[k]>0)&&
@@ -30,6 +60,43 @@ function immutableResult(value){
  const detached=structuredClone(value),seen=new WeakSet();
  function freeze(v){if(v&&typeof v==='object'&&!seen.has(v)){seen.add(v);for(const x of Object.values(v))freeze(x);Object.freeze(v);}}
  freeze(detached);return detached;
+}
+
+// The workspace reader already verifies the original knowledge journal and
+// revalidates its sources at the requested cutoff. Preserve only its original
+// versions, references and typed counts; these are context, never score inputs.
+function workspaceKnowledge(workspace,{symbol,provider,date,asOf}){
+ const version=workspace?.selectedRun,index=workspace?.knowledgeIndex;
+ const base={mode:'original-workspace-knowledge-context-v1',symbol,provider,priceBasis:'unadjusted',decisionAt:null,runId:null,
+  status:'unavailable',rows:[],available:0,excludedAfterDecision:0,unavailableKnownVersions:0,
+  researchOnly:true,canTrade:false,canNotify:false,canTrain:false,productionWeightsChanged:false,
+  originalDecisionPreserved:true,sourceAuthenticityVerified:false};
+ if(version?.symbol!==symbol||version.provider!==provider||version.priceBasis!=='unadjusted'||version.tradeDate!==date||
+  !timeOK(version.asOf)||!timeOK(version.recordedAt)||version.asOf>version.recordedAt||version.recordedAt>asOf||
+  workspace?.readCompatibility?.selected?.numericalEvaluation&&workspace.readCompatibility.selected.numericalEvaluation!=='available')
+  return {...base,reason:'original-decision-unavailable'};
+ base.decisionAt=version.asOf;base.runId=version.id??null;
+ if(index?.mode!=='research-knowledge-v1'||index.status!=='available'||index.asOf!==asOf||!Array.isArray(index.rows)||index.rows.length>500)
+  return {...base,reason:'original-knowledge-index-unavailable'};
+ const matching=row=>row?.priceBasis==='unadjusted'&&(row?.type==='conclusion'?row.summary?.symbol===symbol&&row.summary.provider===provider:
+  row?.type==='counterexample'&&Array.isArray(row.summary?.errors)&&row.summary.errors.length>0&&
+   row.summary.errors.every(error=>error.symbol===symbol&&error.provider===provider));
+ const records=index.rows.filter(matching),known=records.filter(row=>timeOK(row.recordedAt)&&row.recordedAt<=version.asOf);
+ const eligible=known.filter(row=>row.status==='current-research'&&row.usableForResearch===true&&row.currentVersion===true&&
+  timeOK(row.validUntil)&&row.validUntil>asOf&&timeOK(row.sourceAsOf)&&row.sourceAsOf<=row.recordedAt&&
+  timeOK(row.sourceRecordedAt)&&row.sourceRecordedAt<=row.recordedAt);
+ const rows=eligible.map(row=>({recordId:row.recordId,version:row.version,type:row.type,priceBasis:row.priceBasis,sourceId:row.sourceId,
+  sourceFingerprint:row.sourceFingerprint,knownAt:row.recordedAt,validUntil:row.validUntil,
+  references:row.references.map(({kind,id,inputHash,source,receivedAt})=>({kind,id,...(inputHash?{inputHash}:{}),...(source?{source}:{}),...(receivedAt?{receivedAt}:{})})),
+  oppositionCount:row.type==='conclusion'?row.summary.opposition.length:null,
+  counterexampleCount:row.type==='counterexample'?row.summary.errors.length:null}));
+ // Do not include the advancing query clock in the reuse identity. The
+ // original reader changes status when an actual expiry/withdrawal occurs.
+ const states=records.map(row=>({recordId:row.recordId,version:row.version,sourceFingerprint:row.sourceFingerprint,
+  recordedAt:row.recordedAt,validUntil:row.validUntil,status:row.status}));
+ return {...base,status:'available',rows,available:rows.length,
+  excludedAfterDecision:records.filter(row=>row.recordedAt>version.asOf).length,unavailableKnownVersions:known.length-rows.length,
+  fingerprint:createHash('sha256').update(JSON.stringify({symbol,provider,priceBasis:'unadjusted',decisionAt:version.asOf,states,rows})).digest('hex')};
 }
 
 // A late first receipt may explain today's formation. It never becomes an
@@ -73,28 +140,84 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
  readStored=readObservedStock,retain=retainStockObservation,calendar=readResearchCalendar,
  readBundle=readResearchEvidenceBundle,readWorkspace=workspaceView}){
  const cache=new Map(),pending=new Map();
- async function load(symbol,day){
-  const start=clock(),options=paths();
+ const reuse={requests:0,cacheHits:0,inFlightJoins:0,loads:0,historyAdapterCalls:0,loadFailures:0,
+  evidenceRevisionChecks:0,evidenceRevisionFailures:0,evidenceReaderCalls:0,observationReaderCalls:0,calendarReaderCalls:0,workspaceReaderCalls:0,closeMemberReaderCalls:0,inputValidationFailures:0,decisionComputations:0,patternComputations:0};
+ // Read through the original bounded integrity validators, rather than treating
+ // a directory name, mtime or an old cache entry as proof of unchanged evidence.
+ function captureInputs(symbol,day,options,asOf,extraDates=[]){
+  reuse.evidenceRevisionChecks++;
+  try{
+  const errors=new Map();
+  const records=providers.map(provider=>{
+   reuse.observationReaderCalls++;
+   return {provider,record:readStored(options.observationRoot,symbol,{provider,priceBasis:'unadjusted',asOf})??null};
+  });
+  const bundles=providers.map(provider=>{
+   reuse.evidenceReaderCalls++;
+   try{return {provider,bundle:readBundle(options.evidenceRoot,{symbol,provider,asOf})??null};}
+   catch(error){reuse.evidenceRevisionFailures++;errors.set('bundle/'+provider,error);return {provider,invalidEvidence:true};}
+  });
+  reuse.calendarReaderCalls++;
+  const cal=calendar({asOf,symbol,calendarFile:options.calendarFile});
+  const current=records.filter(x=>stockMatches(x.record?.stock,symbol,x.provider)&&x.record.stock.bars.at(-1).date===day)
+   .sort((a,b)=>b.record.stock.bars.length-a.record.stock.bars.length)[0];
+  const workspaceProviders=current?[current.provider]:providers;
+  const workspaces=workspaceProviders.map(provider=>{
+   reuse.workspaceReaderCalls++;
+   try{const w=readWorkspace(options.workspaceRoot,{symbol,provider,asOf,limit:1}),date=records.find(x=>x.provider===provider)?.record?.stock?.bars?.at(-1)?.date??day;
+    return {provider,selectedRun:w?.selectedRun??null,compatibility:w?.readCompatibility?.selected??null,
+     knowledge:workspaceKnowledge(w,{symbol,provider,date,asOf})};}
+   catch(error){errors.set('workspace/'+provider,error);return {provider,invalidWorkspace:true};}
+  });
+  const dates=[...new Set([day,...records.map(x=>x.record?.stock?.bars?.at(-1)?.date),...extraDates].filter(dayOK))].sort();
+  const members=dates.map(date=>{if(closeMember)reuse.closeMemberReaderCalls++;return {date,value:closeMember?.(symbol,date)??null};});
+  const data=immutableResult({records,bundles,workspaces,members,calendar:{tradeDates:cal?.tradeDates??[],metadata:cal?.metadata??null,status:cal?.status??null}});
+  return {data,errors,capturedAt:asOf,revision:createHash('sha256').update(JSON.stringify(data)).digest('hex')};
+  }catch(error){reuse.inputValidationFailures++;throw error;}
+ }
+ // A reused result is scoped to the same original evidence stores, not just the ticker.
+ function scopedKey(symbol,day,options){
+  if(!options||typeof options!=='object'||Array.isArray(options))throw Error('研究档案范围无效');
+  const scope=['observationRoot','evidenceRoot','workspaceRoot','calendarFile'].map(k=>options[k]??null);
+  if(scope.some(v=>v!==null&&typeof v!=='string'))throw Error('研究档案范围无效');
+  return JSON.stringify([day,symbol,...scope]);
+ }
+ async function load(symbol,day,options,start,snapshot){
   if(!timeOK(start)||!dayOK(day))throw Error('研究时点无效');
-  const saved=providers.map(provider=>({provider,record:readStored(options.observationRoot,symbol,{provider,priceBasis:'unadjusted',asOf:start})}))
+  const saved=snapshot.data.records
    .filter(({provider,record})=>stockMatches(record?.stock,symbol,provider)).map(({record})=>record)
    .sort((a,b)=>b.stock.bars.at(-1).date.localeCompare(a.stock.bars.at(-1).date)||b.stock.bars.length-a.stock.bars.length);
   let record=saved.find(r=>r.stock.bars.at(-1)?.date===day),stock=record?.stock,source='V6 行情档案';
+  assertArchivedEvidence(record,day,symbol);
   if(!stock){
+   reuse.historyAdapterCalls++;
    const fresh=await fetchHistory({symbol,historyDays:120,provider:'auto'}).catch(()=>null);
    const received=clock();
    if(!timeOK(received)||received<start)throw Error('研究时钟发生倒退');
    if(stockMatches(fresh?.stock,symbol,fresh?.stock?.provider)&&fresh.status==='observed-unverified'&&fresh.units?.volume==='shares'&&fresh.priceBasis==='unadjusted'&&
     timeOK(fresh.retrievedAt)&&fresh.retrievedAt<=received){
-    stock={...fresh.stock,name:fresh.stock.name||closeMember?.(symbol,day)?.name||symbol};source='公开行情补采';
+    const identity={symbol,provider:fresh.stock.provider,source:fresh.stock.provider,priceBasis:'unadjusted',currency:'CNY'};
+    const previous=saved.find(r=>r.stock.provider===fresh.stock.provider);
+    if(invalidHistoryDeclaration(fresh,identity)||invalidHistoryStock(fresh.stock,symbol,fresh.stock.provider)||
+      archivedNonstandard(previous,day)||previous&&invalidHistoryStock(previous.stock,symbol,fresh.stock.provider))
+     throw Error('原行情或同源归档有无效研究证据，拒绝封存');
+    stock={...fresh.stock,name:fresh.stock.name||snapshot.data.members.find(x=>x.date===day)?.value?.name||symbol};source='公开行情补采';
     // Keep the earliest proven receipt for unchanged price bars across sessions.
     record=canPersist()?retain(options.observationRoot,{stock,observedAt:fresh.retrievedAt,context:{sourceEvidence:fresh.provenance,units:fresh.units}}):{stock,observationHash:fresh.rawHash};
     if(record.stock){if(!stockMatches(record.stock,symbol,stock.provider))throw Error('封存研究证券身份不一致');stock=record.stock;}
    }else{record=saved[0];stock=record?.stock;}
+   const capturedAt=clock();if(!timeOK(capturedAt)||capturedAt<received)throw Error('研究时钟发生倒退');
+   snapshot=captureInputs(symbol,day,options,capturedAt,[stock?.bars?.at(-1)?.date]);
+   // Our own first retention is part of the newly used input, not a reason to
+   // compute the same report again. Concurrent visible revisions use that same snapshot.
+   const latest=snapshot.data.records.filter(x=>stockMatches(x.record?.stock,symbol,x.provider)&&x.record.stock.bars.at(-1).date===day)
+    .sort((a,b)=>b.record.stock.bars.length-a.record.stock.bars.length)[0]?.record??snapshot.data.records.find(x=>x.provider===stock?.provider)?.record;
+   if(latest?.stock){if(latest.stock.provider!==stock?.provider)source='V6 行情档案';record=latest;stock=latest.stock;}
   }
   const asOf=clock();
   if(!timeOK(asOf)||asOf<start)throw Error('研究时钟发生倒退');
   if(!stock)throw Error('行情源暂未返回 '+symbol+' 的收盘记录，联网后自动重试');
+  assertArchivedEvidence(record,day,symbol);
   if(!timeOK(stock.observedAt)||stock.observedAt>asOf)throw Error('收盘记录观察时点无效');
   const bars=stock.bars.filter(b=>b.date<=day&&timeOK(b.knownAt)&&b.knownAt>=closeAt(b.date)&&b.knownAt<=asOf);
   // A rejected observed bar is not a missing session. Preserve the original
@@ -102,20 +225,22 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
   if(bars.some(b=>!usableBar(b)))throw Error('收盘记录存在冲突或未完成证据');
   if(!bars.length)throw Error(symbol+' 的可核对收盘记录正在同步');
   stock={...stock,bars};const date=bars.at(-1).date;
-  const tradeDates=calendar({asOf,symbol,calendarFile:options.calendarFile}).tradeDates||[];
-  const history=causalHistory(stock,tradeDates),member=closeMember?.(symbol,date);
-  const candidateBundle=readBundle(options.evidenceRoot,{symbol,provider:stock.provider,asOf});
+  const tradeDates=snapshot.data.calendar.tradeDates;
+  const history=causalHistory(stock,tradeDates),member=snapshot.data.members.find(x=>x.date===date)?.value;
+  if(snapshot.errors.has('bundle/'+stock.provider))throw snapshot.errors.get('bundle/'+stock.provider);
+  const candidateBundle=snapshot.data.bundles.find(x=>x.provider===stock.provider)?.bundle;
   // The archive's visible decision clock and exact identity travel together.
   const bundle=candidateBundle?.symbol===symbol&&candidateBundle.provider===stock.provider&&candidateBundle.priceBasis==='unadjusted'&&
    timeOK(candidateBundle.decisionAt)&&candidateBundle.decisionAt<=asOf&&
    (candidateBundle.recordedAt==null||timeOK(candidateBundle.recordedAt)&&candidateBundle.recordedAt>=candidateBundle.decisionAt&&candidateBundle.recordedAt<=asOf)?candidateBundle:null;
   const publicContext=bundle?.marketContext?.source==='eastmoney'&&bundle.marketContext.tradeDate===date?bundle.marketContext:undefined;
   const marketContext=bundle?.marketContext?.tradeDate===date?bundle.marketContext:publicContextView(publicContext,asOf);
-  const workspace=readWorkspace(options.workspaceRoot,{symbol,provider:stock.provider,asOf,limit:1}),version=workspace?.selectedRun;
+  if(snapshot.errors.has('workspace/'+stock.provider))throw snapshot.errors.get('workspace/'+stock.provider);
+  const workspace=snapshot.data.workspaces.find(x=>x.provider===stock.provider),version=workspace?.selectedRun;
   const inputs={};
   if(version?.symbol===symbol&&version.provider===stock.provider&&version.tradeDate===date&&timeOK(version.recordedAt)&&version.recordedAt<=asOf&&
     (version.asOf==null||timeOK(version.asOf)&&version.asOf<=version.recordedAt)&&
-    (workspace?.readCompatibility?.selected?.numericalEvaluation==null||workspace.readCompatibility.selected.numericalEvaluation==='available')){
+    (workspace?.compatibility?.numericalEvaluation==null||workspace.compatibility.numericalEvaluation==='available')){
    for(const [key,id] of [['fourteenEvidence','fourteen'],['gptEvidence','gpt'],['pythonEvidence','python']]){
     const e=version.nativeInputs?.[id];if(e&&e.symbol===symbol&&e.date===date&&timeOK(e.knownAt)&&e.knownAt<=Math.min(version.asOf??version.recordedAt,version.recordedAt))inputs[key]=e;
    }
@@ -124,33 +249,52 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
    const fields=Object.fromEntries([['limitUpCount',member.level],['breakCount',member.breakCount],['sealAmount',member.sealAmount],['amount',member.amount]].filter(([,v])=>Number.isFinite(v)));
    if(Object.keys(fields).length)inputs.fourteenEvidence={symbol,date,knownAt:member.knownAt,source:'v6.close-watch',stock:fields};
   }
-  const decision=buildWorkspaceDecision({stock,asOf,marketContext},inputs,{publicHistory:true});
+  reuse.decisionComputations++;
+  const decision=buildWorkspaceDecision({stock,asOf,marketContext},inputs,{publicHistory:true,includePatternReadout:true});
   const observationHash=record?.observationHash||record?.observations?.at(-1)?.observationHash;
+  reuse.patternComputations++;
   const research36=compileObservation({stock,asOf,marketContext,observation:{observationHash}},{tradingDates:tradeDates,publicHistory:true}).result;
-  return {symbol,name:stock.name||symbol,source,provider:stock.provider,tradeDate:date,requestedDay:day,asOf,stock,
-   observations:currentMeasures(stock),publicReview:publicReview?.(symbol,date,clock())||null,history,tradeDates,publicContext,systems:decision.systems,research36,canTrade:false};
+  return {revision:snapshot.revision,raw:{symbol,name:stock.name||symbol,source,provider:stock.provider,tradeDate:date,requestedDay:day,asOf,stock,
+   observations:currentMeasures(stock),publicReview:publicReview?.(symbol,date,clock())||null,history,tradeDates,publicContext,systems:decision.systems,patternReadout:decision.patternReadout,research36,
+   knowledgeContext:{...(workspace?.knowledge??workspaceKnowledge(null,{symbol,provider:stock.provider,date,asOf})),asOf:snapshot.capturedAt,scope:'original-index-known-at-original-decision-and-valid-at-snapshot-cutoff'},canTrade:false}};
  }
- return async function automatic(symbol){
+ async function automatic(symbol){
   if(symbol!=null&&symbol!==''&&!codeOK(symbol))throw Error('研究标的代码无效');
   const day=getDay();if(!dayOK(day)||!timeOK(clock()))throw Error('研究时点无效');symbol=symbol||await defaultSymbol(day);
   if(!codeOK(symbol))throw Error('最近交易日的候选池正在同步');
-  const key=day+'/'+symbol,hit=cache.get(key),at=clock();
+  const supplied=paths(),scope=scopedKey(symbol,day,supplied),options={...supplied},at=clock();
   if(!timeOK(at))throw Error('研究时点无效');
-  if(hit&&hit.value.asOf<=at&&hit.until>at){
+  reuse.requests++;
+  const snapshot=captureInputs(symbol,day,options,at),key=JSON.stringify([scope,snapshot.revision]),hit=cache.get(key);
+  if(hit&&hit.value.asOf<=at&&hit.completedAt<=at&&hit.until>at){
+   reuse.cacheHits++;
    if(!publicReview)return hit.value;
-   const latest=publicReview(symbol,hit.value.tradeDate,clock())||null;
-   return {...hit.value,publicReview:latest};
+   const latest=publicReview(symbol,hit.value.tradeDate,at)||null;
+   return Object.freeze({...hit.value,publicReview:immutableResult(latest)});
   }
-  if(pending.has(key))return pending.get(key);
+  const flight=pending.get(key);
+  if(flight){
+   if(at<flight.startedAt)throw Error('研究时钟发生倒退');
+   reuse.inFlightJoins++;
+   const result=await flight.work,observed=clock();
+   if(!timeOK(observed)||observed<result.asOf)throw Error('研究时钟发生倒退');
+   return result;
+  }
   if(pending.size>=6)throw Error('已有研究数据正在同步，请稍候');
-  const work=load(symbol,day).then(raw=>{
+  reuse.loads++;
+  // Publish a shared flight before the load starts, even if an injected reader throws.
+  const work=Promise.resolve().then(()=>load(symbol,day,options,at,snapshot)).then(({raw,revision})=>{
    const completedAt=clock();if(!timeOK(completedAt)||completedAt<raw.asOf)throw Error('研究时钟发生倒退');
    const value=immutableResult(raw);
-   cache.set(key,{value,until:completedAt+(value.tradeDate===day?300000:30000)});
+   // Bind reuse to the exact snapshot consumed by the local computations.
+   cache.set(JSON.stringify([scope,revision]),{value,completedAt,until:completedAt+(value.tradeDate===day?300000:30000)});
    if(cache.size>48)cache.delete(cache.keys().next().value);
    return value;
-  }).finally(()=>pending.delete(key));
-  pending.set(key,work);return work;
- };
+  }).catch(error=>{reuse.loadFailures++;throw error;}).finally(()=>pending.delete(key));
+  pending.set(key,{work,startedAt:at});return work;
+ }
+ // Counts reflect this existing runtime's real calls, not estimated network traffic.
+ Object.defineProperty(automatic,'reuseStats',{value:()=>Object.freeze({...reuse,activeLoads:pending.size,cachedResults:cache.size,scope:'automatic-evidence-process-local'}),enumerable:false});
+ return automatic;
 }
 module.exports={createAutomaticResearch,causalHistory};

@@ -1,0 +1,14 @@
+✔ explicit unknown historical flags survive projection and refuse opening execution (2.698514ms)
+✔ position-ledger-backtest cannot buy on an explicit unknown signal or execution state (7.878847ms)
+✔ position-ledger-backtest keeps a blocked unknown-state exit in the account until a later known session (0.896327ms)
+✔ research-v2-position-ledger-backtest cannot buy on an explicit unknown signal or execution state (4.785009ms)
+✔ research-v2-position-ledger-backtest keeps a blocked unknown-state exit in the account until a later known session (0.378008ms)
+✔ model training excludes explicit unknown signal and price-label states without borrowing current flags (3124.049528ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3260.061776

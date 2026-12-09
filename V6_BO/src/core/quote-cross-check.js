@@ -9,6 +9,9 @@ const {marketRequests}=require('./market-request-governor');
 const PROVIDERS=['tencent','eastmoney','sina'];
 const INTERVAL_MS=30000;
 const QUOTE_MAX_AGE_MS=15000;
+// Consensus receipts are bounded, plain JSON data. Copy at the publication
+// boundary, including when the module runs in a restricted VM context.
+const copyReceipt=value=>JSON.parse(JSON.stringify(value));
 const supportsQuoteCheck=code=>typeof code==='string'&&/^(?:60|68|00|30)\d{4}$/.test(code);
 
 function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketRequests, fetchImpl=globalThis.fetch, readIfind}) {
@@ -64,13 +67,9 @@ function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketReques
     if(clockFaults!==faultMark)return status(code,'clock-invalid',null);
     if(!open(at))return status(code,'session-closed',at);
     const projected=projectProbe({...capture,code,mode:'public-quote-probe',probeOnly:true,paidServicesUsed:false},at);
-    // The public adapter already records each completed response's local receipt.
-    // Projection preserves the vendor quote time but intentionally discards the
-    // envelope; restore ONLY the matched successful snapshot receipt. Never
-    // substitute batch completion time or a cached check time for a receipt.
-    const receipts=new Map(capture.sources.filter(s=>s.status==='ok')
-      .map(s=>[s.id,s.snapshot.observedAt]));
-    const sources=projected.sources.map(s=>({...s,receivedAt:receipts.get(s.id)??null}));
+    // The validated projection keeps the original per-provider receipt for
+    // both current and dated quotes. Unknown remains unknown; never restamp.
+    const sources=projected.sources.map(s=>({...s,receivedAt:s.receivedAt??null}));
     const result=fuseMultiSourcePrices({code,now:at,sources});
     if(!ifind)return result;
     const reasons=['replica-disabled','credentials-required','invalid-credential-format','free-entitlement-or-budget-unconfirmed','free-budget-unavailable','outside-weekday-session','trading-calendar-unavailable','outside-research-trading-calendar','provider-request-blocked','provider-or-contract-failure'];
@@ -93,12 +92,16 @@ function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketReques
     const at=readClock();
     if(at===null)return status(code,'clock-invalid',null);
     if(!open(at))return status(code,'session-closed',at);
-    if(active?.code===code)return active.promise;
-    if(last?.code===code&&at<last.reuseUntil)return reuse(last.result,at);
+    // Never expose the original shared or cached receipt to a mutable caller.
+    if(active?.code===code)return copyReceipt(await active.promise);
+    if(last?.code===code&&at<last.reuseUntil)return copyReceipt(reuse(last.result,at));
     if(active||at<nextStart)return status(code,'rate-limited',at);
     nextStart=at+INTERVAL_MS;
     const faultMark=clockFaults;
-    const promise=compare(code,faultMark).catch(()=>{
+    // Preserve the start of the actual shared comparison, not the time at
+    // which a later caller joined or consumed its cached result.
+    const promise=compare(code,faultMark).then(result=>result?.mode==='multi-source-price-consensus-research'?
+      {...result,comparisonStartedAt:at}:result).catch(()=>{
       const ended=readClock();
       return ended===null||clockFaults!==faultMark?status(code,'clock-invalid',null):status(code,'unavailable',ended);
     }).then(result=>{
@@ -106,7 +109,7 @@ function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketReques
       return result;
     }).finally(()=>{active=null;});
     active={code,promise};
-    return promise;
+    return copyReceipt(await promise);
   };
 }
 

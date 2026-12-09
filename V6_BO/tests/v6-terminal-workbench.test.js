@@ -394,6 +394,7 @@ test('homepage dates compact and full sector evidence without dating an undated 
  check(digest,(cards,status)=>{
   assert.match(cards,/速览涨停池节选 · 2026-11-23/);assert.match(cards,/源端板块\s+1 只/);
   assert.match(cards,/已返回标的/);assert.match(cards,/同日资金/);assert.match(cards,/2\.00 亿/);
+  assert.match(cards,/分类未确认 · 同日原始资金记录（不排名）/);assert.doesNotMatch(cards,/当期无同日金额记录/);
   assert.doesNotMatch(cards,/日期未知|95 只/);assert.match(status,/盘面参考交易日 2026-11-23/);assert.doesNotMatch(status,/原始复盘日期/);
  });
  const full={...digest,ztPool:[],ztDay:'20261123',ztBySector:[{sector:'已核分类',count:2,stocks:[{...row,lb:2}]}]};
@@ -413,4 +414,12 @@ test('closing snapshot preserves the intraday identity of an earlier index quote
  const day='2026-11-06',at=Date.parse(day+'T10:15:00+08:00');
  const parts=marketOverviewParts({closeSession:{day},marketClock:{trading:false},dashboard:{indices:[{code:'1.000001',price:3210,pct:1,quoteAt:at,quoteSource:'fixture'}]}});
  assert.match(textOf(parts.indices[0]),/盘中/);assert.doesNotMatch(textOf(parts.indices[0]),/收盘/);
+});
+
+test('homepage radar receipt mounts in the existing preview layout without issuing a research read',async()=>{
+ dom();const {opportunityRadarPanel}=await import('../public/nova/opportunity-radar.js'),ctx=context({});
+ const view=opportunityRadarPanel(ctx,{preview:true});
+ assert.match(textOf(view),/公开扫描回执待核验/);
+ assert.equal(ctx.calls.some(x=>x.path.includes('strategy-cohort')||x.path.includes('next-session-review')),false);
+ ctx.controller.abort();
 });

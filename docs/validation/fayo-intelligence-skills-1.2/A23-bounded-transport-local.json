@@ -1,0 +1,68 @@
+{
+  "task": "A23",
+  "status": "developed-pending-exact-ci-and-real-source-acceptance",
+  "baseCommit": "19fbff387125afed7e66c9544da9aafec81e57a3",
+  "generatedAt": "2026-12-06T21:26:25.863797+00:00",
+  "sdkPublisher": "https://pypi.org/project/baostock/0.9.4/",
+  "sdkWheelSha256": "0bf71c6069ab5890ff3596632f9c3f8f1fbc6bfcac582c2f9d6a5c11ab2cfaf8",
+  "helperSha256": "cafa0da513e3a06e521dd3e456e424d91e3745a26e0713ba69a2c1e3cd3b36ab",
+  "runtimeDelta": "One shared SDK-module-local transport boundary installed before login at six original guarded BaoStock entries. EOF becomes unavailable, public peer only, complete TCP writes, per-response monotonic5s deadline,4MiB wire/inflated bounds. Parent deadlines and original source/role/period/data validators remain.",
+  "proofs": {
+    "transport": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "originalConsumerFiles": 29,
+    "consumerTests": {
+      "passed": 147,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "static": "passed",
+    "pythonSyntaxFiles": 8,
+    "pinnedTypeScript": "5.9.3 passed",
+    "governance": {
+      "passed": 13,
+      "failed": 0
+    },
+    "pinnedSDK": "Actual0.9.4 SDK old localhost EOF busy-loop timed out after3s; guarded returned unavailable. Fragmented uncompressed and compressed positive SDK responses byte-identical before/after."
+  },
+  "originalFixtureAdjustment": "First original Python collector fixture failed because its Mock SDK has no real socket module. Original assertions retained; provide an explicit no-I/O guard boundary and assert guard runs before SDK login. Real transport contracts are tested separately. First failure log preserved.",
+  "sourceAttempt": {
+    "scope": "one existing enabled-private-research/guarded-research operator entry; public endpoint only; one attempt, no retry, no SDK installation, no token or VIP",
+    "startedAt": "2026-12-06T21:13:15.243973+00:00",
+    "sdkVersion": "0.9.4",
+    "sdkSha256": "0bf71c6069ab5890ff3596632f9c3f8f1fbc6bfcac582c2f9d6a5c11ab2cfaf8",
+    "code": "600000",
+    "range": [
+      "2026-09-01",
+      "2026-12-04"
+    ],
+    "parentTimeoutSeconds": 12,
+    "socketTimeoutSeconds": 5,
+    "canTrade": false,
+    "productionEnabled": false,
+    "exitCode": 0,
+    "processStatus": "returned",
+    "businessStatus": "source-failed",
+    "rows": null,
+    "calendarRows": null,
+    "rawSha256": "6bb429c778b126b4e51cb834b617c48c1fec18c2d03ae3b3507c7daab84dff25",
+    "rawBytes": 50,
+    "elapsedSeconds": 0.834
+  },
+  "entitlementBoundary": "Original catalog enabled-private-research and registry guarded-research retained; no new route granted. Publisher software BSD declaration and free-data description do not certify redistribution, all interface coverage or production use. Existing global candidate gate remains unchanged.",
+  "currentOfficial141": {
+    "green": 41,
+    "remaining": 100,
+    "total": 141,
+    "newAcceptedThisPatch": []
+  },
+  "releaseBoundary": "Shared helper and all six importers must release/rollback together. No SDK package installation/upgrade, configuration/role/credential change, deployment, notification, order or storage-format migration.",
+  "failureLogPreservation": {
+    "rawLocalLogSha256": "da165c9b5bb7abf6d40c5c293733dc0c16d4507644aadc8e9712f4b37571d37b",
+    "normalization": "Repository logs trim trailing whitespace only; failure assertions, tracebacks, statuses and test counts retained."
+  }
+}

@@ -1,0 +1,446 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "original41-D01-RSRS-fracdiff-independent-arithmetic-candidate-20261207",
+  "generatedAtBeijing": "2026-12-07T23:37:59.504177+08:00",
+  "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+  "baseTree": "64f1b72a6491a0198963fb398fb34e3aad426030",
+  "worktree": "/workspace/scratch/8f1e751c040a/d01-followup",
+  "candidateState": "uncommitted detached test-only candidate; root owns later integration after PR837",
+  "originalIds": [
+    "41-D01",
+    "S4-A01",
+    "S4-A04"
+  ],
+  "originalAuthority": {
+    "original120": {
+      "library_file_id": "libfile_fde3_f-1d988967eb7c8191b22ffe14b3f40def_b6829653d1688191a88cb201bee2a1eb",
+      "file_id": "file_0000000058d0820994295d4ab2205476",
+      "version_id": "0",
+      "name": "FAYO_第四阶段_120项实战深化与整机逻辑验收任务书.txt",
+      "size_bytes": 39003,
+      "total_lines": 480,
+      "readWindows": [
+        {
+          "start": 1,
+          "end": 130
+        },
+        {
+          "start": 138,
+          "end": 193
+        }
+      ],
+      "selected": [
+        {
+          "id": "S4-A01",
+          "line": 36,
+          "text": "A01 RSRS高低价回归研究",
+          "requirementLine": 37,
+          "requirement": "用同口径完整日K的高价对低价做滚动回归，分别研究斜率、拟合质量和历史标准化值；常量低价序列返回未知。对比简单趋势及突破基线，检验其对A股选股的独立贡献，不直接照搬网络阈值。"
+        },
+        {
+          "id": "S4-A02",
+          "line": 39,
+          "text": "A02 Theil–Sen稳健趋势",
+          "requirementLine": 40,
+          "requirement": "比较普通最小二乘斜率和成对斜率中位数，研究少量异常价格对趋势判断的影响。限定窗口及候选数量，保留拟合区间；极端价格、复权断点与重复时点建立反例。"
+        },
+        {
+          "id": "S4-A03",
+          "line": 42,
+          "text": "A03 因果局部趋势滤波",
+          "requirementLine": 43,
+          "requirement": "研究Kalman滤波或简单局部水平/斜率模型的在线更新。盘中只允许过滤结果，禁止使用全样本平滑值倒填早期趋势；与EMA等轻量基线比较滞后、误报、计算耗时。"
+        },
+        {
+          "id": "S4-A04",
+          "line": 45,
+          "text": "A04 分数阶差分研究",
+          "requirementLine": 46,
+          "requirement": "参考R04的固定宽度分数阶差分，在离线研究中比较平稳性、历史信息保留与预测增益。参数只能由训练期选择，验证截断权重、预热和缺失值，不替换原复权价格或账本价格。"
+        },
+        {
+          "id": "S4-A05",
+          "line": 48,
+          "text": "A05 周期特征的因果边界",
+          "requirementLine": 49,
+          "requirement": "研究适用的单边周期滤波、TA-Lib Hilbert类周期指标及其预热不稳定期。分别验证趋势行情、震荡行情与涨停截断行情；不从中心化滤波或未来频谱生成历史买卖信号。参考R05。"
+        },
+        {
+          "id": "S4-A06",
+          "line": 51,
+          "text": "A06 中期动量与近月反转分离",
+          "requirementLine": 52,
+          "requirement": "以约12个月剔除最近1个月的历史收益研究中期动量，另将近期收益作为独立反转特征。按实际可得交易日和上市长度计算，不给缺历史次新股补造长窗口；与原多周期RPS去重。"
+        },
+        {
+          "id": "S4-A07",
+          "line": 54,
+          "text": "A07 信息连续性与跳跃型上涨",
+          "requirementLine": 55,
+          "requirement": "研究FIP（Frog-in-the-Pan）类收益符号分布特征，将多日渐进上涨与少数集中大涨分开。明确窗口及总收益方向，控制停牌、零收益和涨跌停；与既有路径连续性因子做增量对照，重叠则仅保留独立有效部分。"
+        },
+        {
+          "id": "S4-A08",
+          "line": 57,
+          "text": "A08 风险调整后的个股强度",
+          "requirementLine": 58,
+          "requirement": "比较收益除以下行风险、稳健波动及市场残差风险的排名表现；分母过小或样本不足不得产生无限高分。显示原始收益和风险分母，防止把低流动性、价格不变的股票排为高质量候选。"
+        },
+        {
+          "id": "S4-E01",
+          "line": 140,
+          "text": "E01 趋势扫描成熟标签",
+          "requirementLine": 141,
+          "requirement": "参考R04的Trend Scanning，研究不同未来观察窗内趋势显著性、终点及方向。此算法只能生成未来成熟标签，绝不能当作实时输入；最远观察终点用于隔离训练和验证窗口。"
+        }
+      ]
+    },
+    "original136Additional": {
+      "library_file_id": "libfile_fde3_f-66edaceb6964819186283c944929d315_b6829653d1688191a88cb201bee2a1eb",
+      "file_id": "file_00000000eef48209814266d61b5b6a2e",
+      "version_id": "0",
+      "name": "FAYO_第二阶段全系统深度进化_136项完整任务书.txt",
+      "selected": [
+        {
+          "id": "S2-B02",
+          "line": 56,
+          "text": "B02 OHLC波动估计与跳空分解 [研究]",
+          "requirementLine": 57,
+          "requirement": "对 Parkinson、Garman-Klass、Rogers-Satchell、Yang-Zhang、实现波动及隔夜/日内波动开展独立公式验证。涨跌停截断、停牌、除权或样本不足时标记适用边界；高低价估计不能冒充逐笔波动。"
+        },
+        {
+          "id": "S2-B07",
+          "line": 71,
+          "text": "B07 风险与路径质量指标 [研究]",
+          "requirementLine": 72,
+          "requirement": "研究 Ulcer Index、下行半方差、偏度、峰度、Expected Shortfall/CVaR、回撤持续期与恢复期、特异波动、极端上涨后回落分布。明确估计窗口、尾部样本及不确定性，不给同类风险重复扣分。"
+        }
+      ]
+    }
+  },
+  "scope": {
+    "initialGap": "原RSRS只独立核严格线性斜率/R²及零历史标准化，原fracdiff只数值核d=0/1退化情形。补非退化数学对照，非运行公式修复。",
+    "trackedFilesChanged": [
+      "V6_BO/tests/research-stage4-indicators-a.test.js",
+      "V6_BO/tests/research-stage4-indicators-a2.test.js"
+    ],
+    "appendOnly": true,
+    "originalBytesPreserved": true,
+    "newTestCases": 2,
+    "runtimeFilesChanged": 0,
+    "dependenciesChanged": 0,
+    "original141Changed": false,
+    "newTaskIds": 0,
+    "formalAcceptedDelta": 0,
+    "D01Status": "pending"
+  },
+  "mathematicalBasis": {
+    "RSRS": {
+      "regressionOracle": "Dxx=Σ(i<j)(xj−xi)^2；Dxy=Σ(i<j)(xj−xi)(yj−yi)；Dyy=Σ(i<j)(yj−yi)^2。β=Dxy/Dxx，R²=Dxy²/(Dxx·Dyy)。各D等于n倍相应中心矩；与原逐项中心化实现不同。",
+      "handOracle": {
+        "low": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "high": [
+          6,
+          9,
+          8,
+          11,
+          11
+        ],
+        "slope": "6/5",
+        "rSquared": "4/5"
+      },
+      "historyOracle": "从原输入每个历史窗口重新计算独立fit；排除constant-low无定义窗口，再取最近stdWindow个有效fit；当前窗口不入历史。constant-high但low非恒定的fit有斜率0，R²未知，仍是有效历史。",
+      "varianceContract": "原rsrsSeries使用总体方差：Σ(β−mean)^2/m。独立参考使用Σ(i<j)(βj−βi)^2/m²；不是样本方差，也不作无偏修正。",
+      "nondegenerateFixture": "96个有界正价合成日序，三组window/stdWindow/minStdHistory；包含先前离群值、常量低价窗和常量高价窗。所有被比较历史标准差>1e−6，避开原1e−12近零门禁。",
+      "wrongAlternativesDistinguished": [
+        "当前fit误入历史",
+        "样本方差代替总体方差",
+        "没有按最近stdWindow个有效fit截窗",
+        "常量high的有效零斜率误排除"
+      ],
+      "originalCausalityEvidence": "原修改未来bar、历史不足、非法高低价、乱序及输入不变测试均完整保留；不另建消费者。"
+    },
+    "FractionalDifference": {
+      "coefficientOracle": "d=p/q，wk=(-1)^k·∏(j=0..k−1)(p−jq)/(q^k·k!)，每个k从精确BigInt乘积独立求值；没有读取生产weights生成期望。",
+      "halfClosedForm": "w0=1；d=1/2时wk=−C(2k,k)/(4^k·(2k−1)), k≥1。",
+      "strictCutoff": "首个|wk|<tau的系数不入窗口；恰好等于tau仍保留。d=1/2,tau=1/16给[1,−1/2,−1/8,−1/16]，首个排除−5/128；tau增加1/1024则宽度3。边界用精确二进制分数，2/5与3/4的其它阈值离系数相等点有距离。",
+      "convolutionOracle": "按时间先后累加非对称整数价格与独立闭式滞后权重，方向与生产从当前向过去迭代相反；分别核N=width−1、width、width+1和完整输入。",
+      "warmupContract": "预热输出仍是已知前缀的部分卷积；terms=min(i+1,width)，首个成熟点index=width−1；warmup=min(N,width−1)，complete=max(0,N−width+1)。",
+      "missingContract": "null/NaN/Infinity输入整段返回unknown/invalid-values且points为空；不前填、不补0。",
+      "notCertified": "未触发maxTerms上限、不据样本选择d/tau；不认证平稳性、信息保留、预测增益或生产价格替换。"
+    }
+  },
+  "execution": {
+    "schemaVersion": 1,
+    "baseCommit": "59017ad0178091daa6650961b8d513c9ba239bbf",
+    "baseTree": "64f1b72a6491a0198963fb398fb34e3aad426030",
+    "worktree": "/workspace/scratch/8f1e751c040a/d01-followup",
+    "candidateState": "uncommitted-test-only-candidate",
+    "node": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "runtime": "v24.22.3",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "--test",
+      "--test-reporter=tap",
+      "tests/research-stage4-indicators-a.test.js",
+      "tests/research-stage4-indicators-a2.test.js"
+    ],
+    "cwd": "/workspace/scratch/8f1e751c040a/d01-followup/V6_BO",
+    "startedAtUTC": "2026-12-07T15:35:43.089365+00:00",
+    "elapsedSeconds": 0.42927289600265794,
+    "exitCode": 0,
+    "logPath": "/workspace/scratch/8f1e751c040a/d01-followup-evidence/directed.tap",
+    "logSha256": "23a53342a96a90235ce9264831630ba301eaa92da88e22ac567848ea2f6590e0",
+    "logBytes": 6365,
+    "diffCheck": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": "/workspace/scratch/8f1e751c040a/d01-followup",
+      "exitCode": 0,
+      "logPath": "/workspace/scratch/8f1e751c040a/d01-followup-evidence/diff-check.log"
+    },
+    "patchPath": "/workspace/scratch/8f1e751c040a/d01-followup-evidence/d01-independent-math.patch",
+    "patchSha256": "a199083119d0ffdf59921f42a297c184070d830392a2d7ba28d6ac440e739335",
+    "sourceFiles": [
+      {
+        "path": "V6_BO/tests/research-stage4-indicators-a.test.js",
+        "baseBytes": 7100,
+        "baseSha256": "2fb4fad3254e333d57e70f8c4e8685c96e33ad13f8054554353e9027da11281b",
+        "bytes": 11430,
+        "sha256": "a8a8839bf5313ad812c1385d18c41b217fb3fd8622cf7424a20f58f82958d830",
+        "originalBytesRetainedAsExactPrefix": true
+      },
+      {
+        "path": "V6_BO/tests/research-stage4-indicators-a2.test.js",
+        "baseBytes": 14239,
+        "baseSha256": "c941e10e0b3711f085aba2865782c27c1a5ada6da8a0c9cb806313ae7e410cd0",
+        "bytes": 17675,
+        "sha256": "419a14ad5cea47477d780ec5671b1f06d9a49ac589117943df0c7190c545fc6f",
+        "originalBytesRetainedAsExactPrefix": true
+      }
+    ],
+    "runtimeAlgorithmChanged": false,
+    "newImplementationFailureClaimed": false,
+    "committed": false,
+    "pushed": false,
+    "fullCIExecutedByThisCheck": false
+  },
+  "testCounts": {
+    "tests": 17,
+    "pass": 17,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "measurements": {
+    "D01_RSRS_INDEPENDENT": {
+      "windows": 257,
+      "nonzeroZ": 212,
+      "constantLow": 23,
+      "constantHighIncluded": 8,
+      "historyCapped": 184,
+      "currentExclusionDistinguished": 212,
+      "populationDenominatorDistinguished": 212
+    },
+    "D01_FRACDIFF_INDEPENDENT": {
+      "coefficientBasis": "exact binomial products; d=1/2 central-binomial form",
+      "measurements": [
+        {
+          "d": 0.5,
+          "tau": 0.0625,
+          "width": 4,
+          "firstExcluded": -0.0390625
+        },
+        {
+          "d": 0.5,
+          "tau": 0.0634765625,
+          "width": 3,
+          "firstExcluded": -0.0625
+        },
+        {
+          "d": 0.5,
+          "tau": 0.0615234375,
+          "width": 4,
+          "firstExcluded": -0.0390625
+        },
+        {
+          "d": 0.4,
+          "tau": 0.04,
+          "width": 5,
+          "firstExcluded": -0.029952
+        },
+        {
+          "d": 0.75,
+          "tau": 0.03,
+          "width": 4,
+          "firstExcluded": -0.02197265625
+        }
+      ]
+    }
+  },
+  "sourceManifest": [
+    {
+      "path": "V6_BO/src/core/research-rsrs.js",
+      "bytes": 2898,
+      "sha256": "07a823f5217a20bcdacffa3ee3d13b38105c296fc14f5c83bb00868684490546",
+      "gitBlob": "ad4d7260fdcde6755a2411a3a4d0ceed1b5ded26",
+      "matches59017ad": true,
+      "matchesB093": true
+    },
+    {
+      "path": "V6_BO/src/core/research-fracdiff.js",
+      "bytes": 1612,
+      "sha256": "636472046985b8b6ee7c7c0f18a08d756105bb9ad738c95b1f136c72af1dcba6",
+      "gitBlob": "999386ecb5ccfc13e465a596a1c4072773eff1d5",
+      "matches59017ad": true,
+      "matchesB093": true
+    },
+    {
+      "path": "V6_BO/src/core/research-stage4-indicator-evidence.js",
+      "bytes": 8086,
+      "sha256": "f3f5ea9c0c207b733b17f9fc4d08bb4b64651c9f89e9b1137cbe3b1619dcce38",
+      "gitBlob": "f774d3ef1d7dc87ac0beabb3b4a845ac09bd75b0",
+      "matches59017ad": true,
+      "matchesB093": true
+    },
+    {
+      "path": "V6_BO/src/core/research-kalman-trend.js",
+      "bytes": 2863,
+      "sha256": "4af70caa5b3353ba614da085451602827448095d86255fbfc3eb5dfaf266f78a",
+      "gitBlob": "0daf21d53ef69f3079c3a64ae682f4d4682cd5ff",
+      "matches59017ad": true,
+      "matchesB093": true
+    },
+    {
+      "path": "V6_BO/src/core/research-causal-cycle.js",
+      "bytes": 5294,
+      "sha256": "57fb704e15b18f71ede9538ce2a849aef827375feb65810b110b62311faaea02",
+      "gitBlob": "09aefb20ed7f4eb2edae151e338571e9abf02551",
+      "matches59017ad": true,
+      "matchesB093": true
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-causal-boundaries.test.js",
+      "bytes": 5469,
+      "sha256": "3eb615bb4b6febb9ed32aa5a7c93fc5bee86e3bc56193c5c4e31c99588fc3f5b",
+      "gitBlob": "6744634e41b4579eff1abc2afa7b8dabbea28760",
+      "matches59017ad": true,
+      "matchesB093": true
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-indicator-evidence.test.js",
+      "bytes": 3324,
+      "sha256": "3ad45c0dfdc021a4d1990f10bfed3e4d89f12665e1b9388baa7a19efc3572483",
+      "gitBlob": "114d93884b735f50531235e517dc57e55a5618c5",
+      "matches59017ad": true,
+      "matchesB093": true
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-indicator-failure.test.js",
+      "bytes": 6713,
+      "sha256": "8ce0831e0c7115b002a4c4d2bee9acbf888d9799518711a8faab1119294c84b5",
+      "gitBlob": "4869079654a3366652974280eacf1fd6475d5812",
+      "matches59017ad": true,
+      "matchesB093": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/receipt.json",
+      "bytes": 10417,
+      "sha256": "77036d7cc20bb3ccf57aafce462587cb7872ed4410e705643961bcc80cfbafaf",
+      "gitBlob": "c0360faa7034b0a67ed9e487df6581d757f6f800",
+      "matches59017ad": true,
+      "matchesB093": true
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-836-final-merge-20261207.json",
+      "bytes": 3088,
+      "sha256": "82e167f214a7e366e5e8350e22d9360e62a7783ca56bda98149e4811dbdfb507",
+      "gitBlob": "4d13295b9240857eb4455fb03dcb225874edb706",
+      "matches59017ad": true,
+      "matchesB093": null
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-a02-e02-evidence-20261207/a02-original-taskbook-excerpts.json",
+      "bytes": 8750,
+      "sha256": "79222485f6f5a00774dfe11495049f13166819f352a2aa2b576ef3edbb3fd6f1",
+      "gitBlob": "e56baac5343aba7ac1cc47b6a5102cf5ba7f963f",
+      "matches59017ad": true,
+      "matchesB093": true
+    }
+  ],
+  "testFileManifest": [
+    {
+      "path": "V6_BO/tests/research-stage4-indicators-a.test.js",
+      "baseBytes": 7100,
+      "baseSha256": "2fb4fad3254e333d57e70f8c4e8685c96e33ad13f8054554353e9027da11281b",
+      "bytes": 11430,
+      "sha256": "a8a8839bf5313ad812c1385d18c41b217fb3fd8622cf7424a20f58f82958d830",
+      "originalBytesRetainedAsExactPrefix": true
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-indicators-a2.test.js",
+      "baseBytes": 14239,
+      "baseSha256": "c941e10e0b3711f085aba2865782c27c1a5ada6da8a0c9cb806313ae7e410cd0",
+      "bytes": 17675,
+      "sha256": "419a14ad5cea47477d780ec5671b1f06d9a49ac589117943df0c7190c545fc6f",
+      "originalBytesRetainedAsExactPrefix": true
+    }
+  ],
+  "inheritance": {
+    "previous836Receipt": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-filter-math-20261207/receipt.json",
+    "previous836DirectedTests": 24,
+    "previousSourceScope": "带通独立卷积/频率响应、Kalman Joseph对照、EMA阶跃延迟及既有因果边界",
+    "thisRun": {
+      "originalTestCasesInTwoFiles": 15,
+      "appendedTestCases": 2,
+      "total": 17
+    },
+    "countPolicy": "本次17与既有24及完整CI重叠，禁止相加为独立测试或原任务完成数。此处数值比较次数也不是测试/任务分母。"
+  },
+  "independentReview": {
+    "reviewer": "/root/review_next_original41",
+    "status": "completed-no-blocker",
+    "receipt": "/workspace/scratch/8f1e751c040a/d01-followup-evidence/independent-review.json",
+    "bytes": 10982,
+    "sha256": "8e1e1a1e98195ce5f5da8b85cc1e92a450ab091e2caf5cdc320ef31b4fc6bf7b",
+    "scope": "exact two appended mathematical cases, original-prefix preservation and unchanged algorithms; no test rerun or whole-D01 acceptance"
+  },
+  "findings": {
+    "mathematicalRuntimeFailureObserved": false,
+    "oldFailureInvented": false,
+    "sourceAlgorithmsByteIdentical": true,
+    "testOnlyEvidenceAdded": true,
+    "realOutOfSampleOrGainCertified": false,
+    "wholeD01Accepted": false
+  },
+  "limitations": [
+    "只验证原现有RSRS与分数阶差分的指定非退化合同，不代表所有参数或全D01数学完备。",
+    "十族均线、MAMA/FAMA/Hilbert没有因本补证获得实现/有效性认证；既有固定参考审查继续保留。",
+    "未取得新的真实历史、成熟样本、参数盲态协议、成本或收益证据；研究不晋级。",
+    "当前未commit/push/PR，后续须root在837正常合并后沿原分支接续并执行新准确候选必需门禁。"
+  ],
+  "actions": {
+    "providerRequests": 0,
+    "upstreamMessages": 0,
+    "productionWrites": 0,
+    "restarts": 0,
+    "notifications": 0,
+    "trades": 0,
+    "newFees": 0,
+    "runtimeDependenciesAdded": 0,
+    "commits": 0,
+    "pushes": 0,
+    "pullRequestsCreated": 0
+  },
+  "rollback": "仅撤销两原测试文件追加段；原测试字节、现有运行算法及全部历史/配置/账户/研究档案保留。"
+}

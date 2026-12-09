@@ -33,6 +33,24 @@ test('changed executable and injected unmanifested code both invalidate installa
  fs.writeFileSync(path.join(f.app,'src/injected.js'),'module.exports=1;');
  assert.equal(inspect(f).reason,'release-unmanifested-executable');
 });
+test('unmanifested root and config executables invalidate installed source identity',t=>{
+ const f=fixture(t),rootModule=path.join(f.app,'injected.js');
+ fs.writeFileSync(rootModule,'module.exports=1;');
+ assert.equal(inspect(f).reason,'release-unmanifested-executable');
+ fs.unlinkSync(rootModule);
+ const config=path.join(f.app,'config');fs.mkdirSync(config);
+ fs.writeFileSync(path.join(config,'injected.js'),'module.exports=1;');
+ assert.equal(inspect(f).reason,'release-unmanifested-executable');
+ fs.rmSync(config,{recursive:true});
+ assert.equal(inspect(f).status,'verified-local-manifest');
+});
+test('symlinked source directory cannot bypass complete manifest coverage',t=>{
+ const f=fixture(t);
+ fs.symlinkSync(f.root,path.join(f.app,'config'),'dir');
+ const result=inspect(f);
+ assert.equal(result.status,'integrity-failed');
+ assert.equal(result.reason,'release-symlink');
+});
 test('manifest update cannot conceal a front/backend version mismatch',t=>{
  const f=fixture(t);f.files['public/sw.js']="const APP_VER='wrong-version';";
  fs.writeFileSync(path.join(f.app,'public/sw.js'),f.files['public/sw.js']);f.manifest();
@@ -59,4 +77,27 @@ test('changing an installed source manifest without restarting cannot attest the
 });
 test('invalid application roots are harmless unknown evidence',()=>{
  assert.equal(inspectReleaseProvenance({appRoot:null}).reason,'release-absolute-root-required');
+});
+
+test('unmanifested static configuration is not covered by an otherwise valid source receipt',t=>{
+ const f=fixture(t),dir=path.join(f.app,'config/push-rules');fs.mkdirSync(dir,{recursive:true});
+ fs.writeFileSync(path.join(dir,'mandatory.v1.json'),'{}');
+ assert.equal(inspect(f).reason,'release-unmanifested-executable');
+ fs.rmSync(path.join(f.app,'config'),{recursive:true});
+ // Private root settings are deliberately excluded from the source manifest.
+ fs.writeFileSync(path.join(f.app,'config.json'),'{}');
+ assert.equal(inspect(f).status,'verified-local-manifest');
+});
+test('same-SHA manifest replacement cannot certify a process captured before configuration changed',t=>{
+ const f=fixture(t),name='config/intelligence-skills.json',file=path.join(f.app,name);
+ fs.mkdirSync(path.dirname(file),{recursive:true});f.files[name]='{"revision":1}';fs.writeFileSync(file,f.files[name]);f.manifest();
+ f.running=captureRunningRelease({appRoot:f.app,appVersion:'20261126test'});
+ assert.match(f.running.manifestSha256,/^[a-f0-9]{64}$/);
+ assert.equal(inspect(f).verifiedInstalled,true);
+ f.files[name]='{"revision":2}';fs.writeFileSync(file,f.files[name]);f.manifest();
+ const result=inspect(f);assert.equal(result.sourceSha,sha);assert.equal(result.runningMatches,false);
+ assert.equal(result.verifiedInstalled,false);assert.equal(result.reason,'running-source-binding-mismatch-or-missing');
+ assert.notEqual(result.manifestSha256,f.running.manifestSha256);
+ const current=captureRunningRelease({appRoot:f.app,appVersion:'20261126test'});
+ assert.equal(inspectReleaseProvenance({appRoot:f.app,running:current}).verifiedInstalled,true);
 });

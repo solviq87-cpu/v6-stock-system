@@ -22,20 +22,26 @@ function roundTrip(t,size,partBytes){
  assert.equal(fs.statSync(output).mode&0o077,0);
  return f;
 }
-test('offline byte limit is identical to the original writer limit',()=>{
- assert.equal(MAX_SOURCE_BYTES,MAX_ARCHIVE_BYTES);assert.equal(MAX_SOURCE_BYTES,150*MiB);
+test('offline byte transport follows the native writer representation boundary, not the former quota',()=>{
+ assert.equal(MAX_SOURCE_BYTES,MAX_ARCHIVE_BYTES);assert.ok(MAX_SOURCE_BYTES>150*MiB);
 });
 test('archive just beyond legacy 64 MiB is preserved without a whole-file allocation',t=>{
  roundTrip(t,64*MiB+1,2*MiB);
 });
-test('exact writer ceiling and maximum manifest entry count round-trip with fixed small buffers',t=>{
- const f=roundTrip(t,MAX_ARCHIVE_BYTES,MIN_PART_BYTES);
+test('archive beyond former writer ceiling round-trips with fixed small buffers and bounded manifest',t=>{
+ const f=roundTrip(t,150*MiB+1,MIN_PART_BYTES);
  const manifest=path.join(f.root,'pack','manifest.json');assert.ok(fs.statSync(manifest).size<=512*1024);
- assert.equal(JSON.parse(fs.readFileSync(manifest,'utf8')).parts.length,2400);
+ assert.equal(JSON.parse(fs.readFileSync(manifest,'utf8')).parts.length,2401);
 });
-test('byte above writer ceiling fails before creating a pack or restore output',t=>{
+test('native representation overflow and oversized part manifest fail before creating output',t=>{
  const f=fixture(t,1);fs.truncateSync(f.sourceFile,MAX_ARCHIVE_BYTES+1);
  assert.throws(()=>packArchiveBytes(f.pack),/^Error: SHORTLINE_BYTE_PACK_INVALID$/);
  assert.equal(fs.existsSync(path.join(f.root,'pack')),false);
  assert.equal(fs.statSync(f.sourceFile).size,MAX_ARCHIVE_BYTES+1);
+ // A sparse source within the native byte boundary can still require too
+ // many small chunks. The existing 512 KiB manifest budget remains binding.
+ fs.truncateSync(f.sourceFile,MAX_ARCHIVE_BYTES);
+ assert.throws(()=>packArchiveBytes({...f.pack,partBytes:MIN_PART_BYTES}),/^Error: SHORTLINE_BYTE_PACK_INVALID$/);
+ assert.equal(fs.existsSync(path.join(f.root,'pack')),false);
+ assert.equal(fs.statSync(f.sourceFile).size,MAX_ARCHIVE_BYTES);
 });

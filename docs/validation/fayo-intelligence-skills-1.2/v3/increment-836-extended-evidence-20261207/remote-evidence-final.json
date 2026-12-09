@@ -1,0 +1,2951 @@
+{
+  "schemaVersion": 1,
+  "repository": "solviq87-cpu/v6-stock-system",
+  "pullRequest": 836,
+  "observedAt": "2026-12-07T15:11:58.679Z",
+  "method": "Readonly GitHub connector; decoded complete job logs, immutable ZIP artifact bytes verified against REST SHA-256 digest, local Git object for exact tree catalog; no test reruns",
+  "pr": {
+    "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/pulls/836",
+    "id": 5693346113,
+    "node_id": "PR_kwDOVl8yd88AAAABU1mRQQ",
+    "html_url": "https://github.com/solviq87-cpu/v6-stock-system/pull/836",
+    "diff_url": "https://github.com/solviq87-cpu/v6-stock-system/pull/836.diff",
+    "patch_url": "https://github.com/solviq87-cpu/v6-stock-system/pull/836.patch",
+    "issue_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/836",
+    "commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/pulls/836/commits",
+    "review_comments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/pulls/836/comments",
+    "review_comment_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/pulls/comments{/number}",
+    "comments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/836/comments",
+    "statuses_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/statuses/81657950ae067924427abd87ab6a1745e1e4ec08",
+    "number": 836,
+    "state": "closed",
+    "locked": false,
+    "title": "fix(original41): 修复研究归档读取并登记五项原验收",
+    "user": {
+      "login": "solviq87-cpu",
+      "id": 353615246,
+      "node_id": "U_kgDOFRO9jg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/solviq87-cpu",
+      "html_url": "https://github.com/solviq87-cpu",
+      "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+      "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+      "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+      "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+      "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+      "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "body": "## 正常合并后的最终验收\n\n2026-12-07 22:47:10（北京时间）正常合并为 `b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6`，父提交为 `e02b5a0a4f2f5e57ab84c330a4970630cdf57e18` 与准确 head `81657950ae067924427abd87ab6a1745e1e4ec08`。实际 merge tree 与受测 merge `f24d830575c592faaf23faa94b8fbde0338c35ef` 均为 `0acd35e5e5bb0d968b869c85b2ff84cb312783bd`。\n\n- [原 L4 后端 47841373871](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47841373871)：12/12 jobs success，原生 14825/14825，失败/取消/跳过 0；后续构建、启动及原专项步骤实际成功。\n- [完整浏览器 47841373819](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47841373819)：原 catalog 66 批/69 条不同脚本路径精确匹配，66 份原日志 exit 0；research36 三宽与 WorkBuddy 13/13 实际通过。\n- [Coverage 47841373728](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47841373728) 和 [head smoke 47841264580](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47841264580) 成功。两份 completion 均为 L4 / acceptance、reused=false、excluded=[]，绑定上述准确受测 source/tree。\n\n本次仅 A01/A02/A03/A05/E02 的原退出条件生效，原41正式 **13 → 18/41**。管理项不代签345/120/305/117各子项的研究、现场或全部工程条件；C06与D01未因本PR自动结案。原141台账未修改。本次没有生产部署、重启、真实外发、交易或新增费用。\n\n---\n\n## 问题与实际变更\n\n原 `/api/research/adaptive-latest` 在普通文件检查前阻塞式打开归档：异常 FIFO 会连同并行工作区请求一起卡住；读取期间增长也可能突破已检查大小。只在原 `readBytes` 补非阻塞打开、size+1实际读取上界及读后元数据核对，保留原权限、内容封印、索引和归档容量边界。\n\n原 D01 的带通、Kalman、EMA 已有实现。本批只给原测试追加4个独立闭式/矩阵/定量响应对照，运行公式不变，D01整项仍pending。原C06只读复核收窄剩余条件，仍pending，没有追加运行代码或任务数。\n\n## 原41登记及边界\n\n原41正式基线为 #834 正常合并后的 **13/41**。本批按原任务书退出条件登记 **A01、A02、A03、A05、E02**，仅在本PR准确最终完整门禁和正常同树合并后为 **18/41，余23**。\n\n- A01/A02/A05是原接续、来源、消费者和残留清单的管理退出；没有把345/120/305/117子项全部代签。\n- A03逐项承接原6个审计＋4个量化根因及原扩展。缺失的原signal日志以准确旧blob有界重跑原FIFO/16MiB两例补证，旧两失败与834当前四通过对应；不扩大为全仓所有模块已审认证。\n- E02的原空态、分页、100地图分组、权限/历史/旧服务/V3路由工程已由834实际完整门禁与同树合并证明。本批没有UI源码变更，新组合仍执行原门禁。\n- 数学/样本外、逐证券事实、真机、真实送达、生产配置和恢复等原剩余条件继续分别保留。\n- 原141主台账blob仍为 `636ff5d399580d187e50ef3676d0e2f0c5c63150`。用户授权的本地8MiB容量直接继承834，不新增验收数。\n\n## 精确源码与本地验证\n\n- 基线：`e02b5a0a4f2f5e57ab84c330a4970630cdf57e18`\n- 提交：`81657950ae067924427abd87ab6a1745e1e4ec08`\n- tree：`0acd35e5e5bb0d968b869c85b2ff84cb312783bd`\n- 与本地已复核提交 `d998c967573a968896fa01c133774c9ccf135e5d` 完全同树；通过原GitHub连接器快进原分支，无强推、无覆盖旧成果。\n- Adaptive原3个新反例：旧代码0/3；修后五文件83/83，独立5/5边界另列、不叠加。\n- 既有滤波数学原三文件24/24，0失败/跳过；4个新增断言，无虚构旧失败。\n- 静态、类型及diff检查通过；两轮独立范围/数学/登记审查无阻断。\n- 原始日志以无损UTF-8或gzip+base64 JSON保存，原字节与hash保持，未删断言或放宽门禁。\n\n## 验收与证据\n\n以本PR ready准确头执行完整原L4/backend/browser、coverage、每提交smoke；核实真实步骤、审查及测试树/合并树一致后正常合并。834绿色只用于其自身历史证据，不代替本批。\n\n[原ID长表](https://github.com/solviq87-cpu/v6-stock-system/blob/81657950ae067924427abd87ab6a1745e1e4ec08/docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.md) · [统一登记](https://github.com/solviq87-cpu/v6-stock-system/blob/81657950ae067924427abd87ab6a1745e1e4ec08/docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-continuation-20261207.json) · [唯一41台账](https://github.com/solviq87-cpu/v6-stock-system/blob/81657950ae067924427abd87ab6a1745e1e4ec08/docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json) · [独立最终审查](https://github.com/solviq87-cpu/v6-stock-system/blob/81657950ae067924427abd87ab6a1745e1e4ec08/docs/validation/fayo-intelligence-skills-1.2/v3/increment-original41-final-review-20261207.json)\n\n未生产部署、重启、外发、交易或新增费用/依赖。回退仅撤本批程序、测试和登记，保留全部旧档案及运行中新合法数据；没有持久格式或配置迁移。",
+    "labels": [],
+    "milestone": null,
+    "active_lock_reason": null,
+    "created_at": "2026-12-07T14:23:43Z",
+    "updated_at": "2026-12-07T14:49:01Z",
+    "closed_at": "2026-12-07T14:47:10Z",
+    "merged_at": "2026-12-07T14:47:10Z",
+    "merge_commit_sha": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "assignee": null,
+    "assignees": [],
+    "requested_reviewers": [],
+    "requested_teams": [],
+    "head": {
+      "label": "solviq87-cpu:fix/fayo-audit-consumer-closeout-20261207",
+      "ref": "fix/fayo-audit-consumer-closeout-20261207",
+      "repo": {
+        "id": 1449079415,
+        "node_id": "R_kgDOVl8ydw",
+        "name": "v6-stock-system",
+        "full_name": "solviq87-cpu/v6-stock-system",
+        "owner": {
+          "login": "solviq87-cpu",
+          "id": 353615246,
+          "node_id": "U_kgDOFRO9jg",
+          "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/solviq87-cpu",
+          "html_url": "https://github.com/solviq87-cpu",
+          "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+          "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+          "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+          "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+          "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+          "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "private": false,
+        "fork": false,
+        "archived": false,
+        "disabled": false,
+        "description": "V6 智能选股系统｜实时行情、智能选股、涨停复盘、风险控制",
+        "homepage": null,
+        "language": "JavaScript",
+        "visibility": "public",
+        "is_template": false,
+        "topics": [],
+        "forks_count": 0,
+        "forks": 0,
+        "stargazers_count": 0,
+        "watchers_count": 0,
+        "watchers": 0,
+        "open_issues_count": 29,
+        "open_issues": 29,
+        "size": 357306,
+        "default_branch": "dev",
+        "has_issues": true,
+        "has_projects": true,
+        "has_wiki": false,
+        "has_pages": false,
+        "has_downloads": false,
+        "has_discussions": false,
+        "has_pull_requests": true,
+        "pushed_at": "2026-12-07T15:01:55Z",
+        "created_at": "2026-11-07T06:04:34Z",
+        "updated_at": "2026-11-12T14:08:26Z",
+        "allow_forking": true,
+        "web_commit_signoff_required": false,
+        "pull_request_creation_policy": "all",
+        "license": null,
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system",
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system",
+        "archive_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/{archive_format}{/ref}",
+        "assignees_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/assignees{/user}",
+        "blobs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/blobs{/sha}",
+        "branches_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/branches{/branch}",
+        "collaborators_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/collaborators{/collaborator}",
+        "comments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/comments{/number}",
+        "commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/commits{/sha}",
+        "compare_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/compare/{base}...{head}",
+        "contents_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/contents/{+path}",
+        "contributors_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/contributors",
+        "deployments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/deployments",
+        "downloads_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/downloads",
+        "events_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/events",
+        "forks_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/forks",
+        "git_commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/commits{/sha}",
+        "git_refs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/refs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/tags{/sha}",
+        "git_url": "git://github.com/solviq87-cpu/v6-stock-system.git",
+        "issue_comment_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/comments{/number}",
+        "issue_events_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/events{/number}",
+        "issues_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues{/number}",
+        "keys_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/keys{/key_id}",
+        "labels_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/labels{/name}",
+        "languages_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/languages",
+        "merges_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/merges",
+        "milestones_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/milestones{/number}",
+        "notifications_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/notifications{?since,all,participating}",
+        "pulls_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/pulls{/number}",
+        "releases_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/releases{/id}",
+        "ssh_url": "git@github.com:solviq87-cpu/v6-stock-system.git",
+        "stargazers_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/stargazers",
+        "statuses_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/statuses/{sha}",
+        "subscribers_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/subscribers",
+        "subscription_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/subscription",
+        "tags_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/tags",
+        "teams_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/teams",
+        "trees_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/trees{/sha}",
+        "clone_url": "https://github.com/solviq87-cpu/v6-stock-system.git",
+        "mirror_url": null,
+        "hooks_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/hooks",
+        "svn_url": "https://github.com/solviq87-cpu/v6-stock-system"
+      },
+      "sha": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "user": {
+        "login": "solviq87-cpu",
+        "id": 353615246,
+        "node_id": "U_kgDOFRO9jg",
+        "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/solviq87-cpu",
+        "html_url": "https://github.com/solviq87-cpu",
+        "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+        "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+        "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+        "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+        "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+        "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      }
+    },
+    "base": {
+      "label": "solviq87-cpu:dev",
+      "ref": "dev",
+      "repo": {
+        "id": 1449079415,
+        "node_id": "R_kgDOVl8ydw",
+        "name": "v6-stock-system",
+        "full_name": "solviq87-cpu/v6-stock-system",
+        "owner": {
+          "login": "solviq87-cpu",
+          "id": 353615246,
+          "node_id": "U_kgDOFRO9jg",
+          "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/solviq87-cpu",
+          "html_url": "https://github.com/solviq87-cpu",
+          "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+          "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+          "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+          "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+          "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+          "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "private": false,
+        "fork": false,
+        "archived": false,
+        "disabled": false,
+        "description": "V6 智能选股系统｜实时行情、智能选股、涨停复盘、风险控制",
+        "homepage": null,
+        "language": "JavaScript",
+        "visibility": "public",
+        "is_template": false,
+        "topics": [],
+        "forks_count": 0,
+        "forks": 0,
+        "stargazers_count": 0,
+        "watchers_count": 0,
+        "watchers": 0,
+        "open_issues_count": 29,
+        "open_issues": 29,
+        "size": 357306,
+        "default_branch": "dev",
+        "has_issues": true,
+        "has_projects": true,
+        "has_wiki": false,
+        "has_pages": false,
+        "has_downloads": false,
+        "has_discussions": false,
+        "has_pull_requests": true,
+        "pushed_at": "2026-12-07T15:01:55Z",
+        "created_at": "2026-11-07T06:04:34Z",
+        "updated_at": "2026-11-12T14:08:26Z",
+        "allow_forking": true,
+        "web_commit_signoff_required": false,
+        "pull_request_creation_policy": "all",
+        "license": null,
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system",
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system",
+        "archive_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/{archive_format}{/ref}",
+        "assignees_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/assignees{/user}",
+        "blobs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/blobs{/sha}",
+        "branches_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/branches{/branch}",
+        "collaborators_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/collaborators{/collaborator}",
+        "comments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/comments{/number}",
+        "commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/commits{/sha}",
+        "compare_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/compare/{base}...{head}",
+        "contents_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/contents/{+path}",
+        "contributors_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/contributors",
+        "deployments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/deployments",
+        "downloads_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/downloads",
+        "events_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/events",
+        "forks_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/forks",
+        "git_commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/commits{/sha}",
+        "git_refs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/refs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/tags{/sha}",
+        "git_url": "git://github.com/solviq87-cpu/v6-stock-system.git",
+        "issue_comment_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/comments{/number}",
+        "issue_events_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/events{/number}",
+        "issues_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues{/number}",
+        "keys_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/keys{/key_id}",
+        "labels_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/labels{/name}",
+        "languages_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/languages",
+        "merges_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/merges",
+        "milestones_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/milestones{/number}",
+        "notifications_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/notifications{?since,all,participating}",
+        "pulls_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/pulls{/number}",
+        "releases_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/releases{/id}",
+        "ssh_url": "git@github.com:solviq87-cpu/v6-stock-system.git",
+        "stargazers_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/stargazers",
+        "statuses_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/statuses/{sha}",
+        "subscribers_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/subscribers",
+        "subscription_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/subscription",
+        "tags_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/tags",
+        "teams_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/teams",
+        "trees_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/trees{/sha}",
+        "clone_url": "https://github.com/solviq87-cpu/v6-stock-system.git",
+        "mirror_url": null,
+        "hooks_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/hooks",
+        "svn_url": "https://github.com/solviq87-cpu/v6-stock-system"
+      },
+      "sha": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+      "user": {
+        "login": "solviq87-cpu",
+        "id": 353615246,
+        "node_id": "U_kgDOFRO9jg",
+        "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/solviq87-cpu",
+        "html_url": "https://github.com/solviq87-cpu",
+        "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+        "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+        "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+        "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+        "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+        "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      }
+    },
+    "_links": {
+      "comments": {
+        "href": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/836/comments"
+      },
+      "commits": {
+        "href": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/pulls/836/commits"
+      },
+      "statuses": {
+        "href": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/statuses/81657950ae067924427abd87ab6a1745e1e4ec08"
+      },
+      "html": {
+        "href": "https://github.com/solviq87-cpu/v6-stock-system/pull/836"
+      },
+      "issue": {
+        "href": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/836"
+      },
+      "review_comments": {
+        "href": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/pulls/836/comments"
+      },
+      "review_comment": {
+        "href": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/pulls/comments{/number}"
+      },
+      "self": {
+        "href": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/pulls/836"
+      }
+    },
+    "author_association": "OWNER",
+    "auto_merge": null,
+    "draft": false,
+    "merged": true,
+    "mergeable": null,
+    "rebaseable": null,
+    "mergeable_state": "unknown",
+    "merged_by": {
+      "login": "solviq87-cpu",
+      "id": 353615246,
+      "node_id": "U_kgDOFRO9jg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/solviq87-cpu",
+      "html_url": "https://github.com/solviq87-cpu",
+      "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+      "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+      "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+      "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+      "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+      "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "comments": 0,
+    "review_comments": 0,
+    "maintainer_can_modify": false,
+    "commits": 1,
+    "additions": 34769,
+    "deletions": 48,
+    "changed_files": 75
+  },
+  "runs": [
+    {
+      "id": 47841373871,
+      "name": "V6 CI",
+      "node_id": "WFR_kwLOVl8yd88AAAALI5Furw",
+      "head_branch": "fix/fayo-audit-consumer-closeout-20261207",
+      "head_sha": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "path": ".github/workflows/v6-ci.yml",
+      "display_title": "fix(original41): 修复研究归档读取并登记五项原验收",
+      "run_number": 5576,
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "workflow_id": 410113067,
+      "check_suite_id": 129339047348,
+      "check_suite_node_id": "CS_kwDOVl8yd88AAAAeHTU9tA",
+      "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841373871",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47841373871",
+      "pull_requests": [],
+      "created_at": "2026-12-07T14:23:48Z",
+      "updated_at": "2026-12-07T14:35:21Z",
+      "actor": {
+        "login": "solviq87-cpu",
+        "id": 353615246,
+        "node_id": "U_kgDOFRO9jg",
+        "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/solviq87-cpu",
+        "html_url": "https://github.com/solviq87-cpu",
+        "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+        "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+        "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+        "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+        "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+        "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "run_attempt": 1,
+      "referenced_workflows": [],
+      "run_started_at": "2026-12-07T14:23:48Z",
+      "triggering_actor": {
+        "login": "solviq87-cpu",
+        "id": 353615246,
+        "node_id": "U_kgDOFRO9jg",
+        "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/solviq87-cpu",
+        "html_url": "https://github.com/solviq87-cpu",
+        "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+        "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+        "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+        "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+        "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+        "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "jobs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841373871/jobs",
+      "logs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841373871/logs",
+      "check_suite_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/check-suites/129339047348",
+      "artifacts_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841373871/artifacts",
+      "cancel_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841373871/cancel",
+      "rerun_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841373871/rerun",
+      "previous_attempt_url": null,
+      "workflow_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/workflows/410113067",
+      "head_commit": {
+        "id": "81657950ae067924427abd87ab6a1745e1e4ec08",
+        "tree_id": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+        "message": "fix(original41): bound adaptive archive reads and register verified original exits\n\nContinue original branch after normal #834 merge e02b5a0a. Same source tree as reviewed local commit d998c967573a968896fa01c133774c9ccf135e5d.\n\nOriginal AUD-P2-004 reader rejects FIFO before blocking, bounds descriptor growth to inspected size+1 and checks metadata. Original HTTP old3fail/new83pass; independent5 boundaries retained. Append4 independent bandpass/Kalman/EMA math tests; original3files24pass, production formulas unchanged.\n\nRegister original A01/A02/A03/A05/E02 exit criteria conditionally: formal13/41 until this exact head passes complete original gates and normal same-tree merge, then18/41. D01/C06 and underlying real data/field/production conditions remain. Preserve original141 ledger, all history, #834 full CI logs and authorized8MiB local budget. No deployment, restart, external message, trade, new fee or dependency.",
+        "timestamp": "2026-12-07T14:23:11Z",
+        "author": {
+          "name": "solviq87-cpu",
+          "email": "solviq87@gmail.com"
+        },
+        "committer": {
+          "name": "solviq87-cpu",
+          "email": "solviq87@gmail.com"
+        }
+      },
+      "repository": {
+        "id": 1449079415,
+        "node_id": "R_kgDOVl8ydw",
+        "name": "v6-stock-system",
+        "full_name": "solviq87-cpu/v6-stock-system",
+        "private": false,
+        "owner": {
+          "login": "solviq87-cpu",
+          "id": 353615246,
+          "node_id": "U_kgDOFRO9jg",
+          "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/solviq87-cpu",
+          "html_url": "https://github.com/solviq87-cpu",
+          "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+          "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+          "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+          "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+          "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+          "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system",
+        "description": "V6 智能选股系统｜实时行情、智能选股、涨停复盘、风险控制",
+        "fork": false,
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system",
+        "forks_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/forks",
+        "keys_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/keys{/key_id}",
+        "collaborators_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/collaborators{/collaborator}",
+        "teams_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/teams",
+        "hooks_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/hooks",
+        "issue_events_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/events{/number}",
+        "events_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/events",
+        "assignees_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/assignees{/user}",
+        "branches_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/branches{/branch}",
+        "tags_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/tags",
+        "blobs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/blobs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/tags{/sha}",
+        "git_refs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/refs{/sha}",
+        "trees_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/trees{/sha}",
+        "statuses_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/statuses/{sha}",
+        "languages_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/languages",
+        "stargazers_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/stargazers",
+        "contributors_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/contributors",
+        "subscribers_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/subscribers",
+        "subscription_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/subscription",
+        "commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/commits{/sha}",
+        "git_commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/commits{/sha}",
+        "comments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/comments{/number}",
+        "issue_comment_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/comments{/number}",
+        "contents_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/contents/{+path}",
+        "compare_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/compare/{base}...{head}",
+        "merges_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/merges",
+        "archive_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/{archive_format}{/ref}",
+        "downloads_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/downloads",
+        "issues_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues{/number}",
+        "pulls_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/pulls{/number}",
+        "milestones_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/milestones{/number}",
+        "notifications_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/notifications{?since,all,participating}",
+        "labels_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/labels{/name}",
+        "releases_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/releases{/id}",
+        "deployments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/deployments"
+      },
+      "head_repository": {
+        "id": 1449079415,
+        "node_id": "R_kgDOVl8ydw",
+        "name": "v6-stock-system",
+        "full_name": "solviq87-cpu/v6-stock-system",
+        "private": false,
+        "owner": {
+          "login": "solviq87-cpu",
+          "id": 353615246,
+          "node_id": "U_kgDOFRO9jg",
+          "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/solviq87-cpu",
+          "html_url": "https://github.com/solviq87-cpu",
+          "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+          "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+          "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+          "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+          "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+          "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system",
+        "description": "V6 智能选股系统｜实时行情、智能选股、涨停复盘、风险控制",
+        "fork": false,
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system",
+        "forks_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/forks",
+        "keys_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/keys{/key_id}",
+        "collaborators_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/collaborators{/collaborator}",
+        "teams_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/teams",
+        "hooks_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/hooks",
+        "issue_events_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/events{/number}",
+        "events_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/events",
+        "assignees_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/assignees{/user}",
+        "branches_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/branches{/branch}",
+        "tags_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/tags",
+        "blobs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/blobs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/tags{/sha}",
+        "git_refs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/refs{/sha}",
+        "trees_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/trees{/sha}",
+        "statuses_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/statuses/{sha}",
+        "languages_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/languages",
+        "stargazers_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/stargazers",
+        "contributors_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/contributors",
+        "subscribers_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/subscribers",
+        "subscription_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/subscription",
+        "commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/commits{/sha}",
+        "git_commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/commits{/sha}",
+        "comments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/comments{/number}",
+        "issue_comment_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/comments{/number}",
+        "contents_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/contents/{+path}",
+        "compare_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/compare/{base}...{head}",
+        "merges_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/merges",
+        "archive_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/{archive_format}{/ref}",
+        "downloads_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/downloads",
+        "issues_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues{/number}",
+        "pulls_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/pulls{/number}",
+        "milestones_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/milestones{/number}",
+        "notifications_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/notifications{?since,all,participating}",
+        "labels_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/labels{/name}",
+        "releases_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/releases{/id}",
+        "deployments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/deployments"
+      }
+    },
+    {
+      "id": 47841373819,
+      "name": "V6 UI Browser Geometry",
+      "node_id": "WFR_kwLOVl8yd88AAAALI5Fuew",
+      "head_branch": "fix/fayo-audit-consumer-closeout-20261207",
+      "head_sha": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "path": ".github/workflows/v6-ui-browser.yml",
+      "display_title": "fix(original41): 修复研究归档读取并登记五项原验收",
+      "run_number": 4352,
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "workflow_id": 412010695,
+      "check_suite_id": 129339047246,
+      "check_suite_node_id": "CS_kwDOVl8yd88AAAAeHTU9Tg",
+      "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841373819",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47841373819",
+      "pull_requests": [],
+      "created_at": "2026-12-07T14:23:48Z",
+      "updated_at": "2026-12-07T14:44:04Z",
+      "actor": {
+        "login": "solviq87-cpu",
+        "id": 353615246,
+        "node_id": "U_kgDOFRO9jg",
+        "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/solviq87-cpu",
+        "html_url": "https://github.com/solviq87-cpu",
+        "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+        "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+        "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+        "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+        "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+        "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "run_attempt": 1,
+      "referenced_workflows": [],
+      "run_started_at": "2026-12-07T14:23:48Z",
+      "triggering_actor": {
+        "login": "solviq87-cpu",
+        "id": 353615246,
+        "node_id": "U_kgDOFRO9jg",
+        "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/solviq87-cpu",
+        "html_url": "https://github.com/solviq87-cpu",
+        "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+        "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+        "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+        "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+        "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+        "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "jobs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841373819/jobs",
+      "logs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841373819/logs",
+      "check_suite_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/check-suites/129339047246",
+      "artifacts_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841373819/artifacts",
+      "cancel_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841373819/cancel",
+      "rerun_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841373819/rerun",
+      "previous_attempt_url": null,
+      "workflow_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/workflows/412010695",
+      "head_commit": {
+        "id": "81657950ae067924427abd87ab6a1745e1e4ec08",
+        "tree_id": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+        "message": "fix(original41): bound adaptive archive reads and register verified original exits\n\nContinue original branch after normal #834 merge e02b5a0a. Same source tree as reviewed local commit d998c967573a968896fa01c133774c9ccf135e5d.\n\nOriginal AUD-P2-004 reader rejects FIFO before blocking, bounds descriptor growth to inspected size+1 and checks metadata. Original HTTP old3fail/new83pass; independent5 boundaries retained. Append4 independent bandpass/Kalman/EMA math tests; original3files24pass, production formulas unchanged.\n\nRegister original A01/A02/A03/A05/E02 exit criteria conditionally: formal13/41 until this exact head passes complete original gates and normal same-tree merge, then18/41. D01/C06 and underlying real data/field/production conditions remain. Preserve original141 ledger, all history, #834 full CI logs and authorized8MiB local budget. No deployment, restart, external message, trade, new fee or dependency.",
+        "timestamp": "2026-12-07T14:23:11Z",
+        "author": {
+          "name": "solviq87-cpu",
+          "email": "solviq87@gmail.com"
+        },
+        "committer": {
+          "name": "solviq87-cpu",
+          "email": "solviq87@gmail.com"
+        }
+      },
+      "repository": {
+        "id": 1449079415,
+        "node_id": "R_kgDOVl8ydw",
+        "name": "v6-stock-system",
+        "full_name": "solviq87-cpu/v6-stock-system",
+        "private": false,
+        "owner": {
+          "login": "solviq87-cpu",
+          "id": 353615246,
+          "node_id": "U_kgDOFRO9jg",
+          "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/solviq87-cpu",
+          "html_url": "https://github.com/solviq87-cpu",
+          "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+          "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+          "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+          "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+          "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+          "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system",
+        "description": "V6 智能选股系统｜实时行情、智能选股、涨停复盘、风险控制",
+        "fork": false,
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system",
+        "forks_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/forks",
+        "keys_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/keys{/key_id}",
+        "collaborators_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/collaborators{/collaborator}",
+        "teams_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/teams",
+        "hooks_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/hooks",
+        "issue_events_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/events{/number}",
+        "events_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/events",
+        "assignees_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/assignees{/user}",
+        "branches_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/branches{/branch}",
+        "tags_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/tags",
+        "blobs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/blobs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/tags{/sha}",
+        "git_refs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/refs{/sha}",
+        "trees_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/trees{/sha}",
+        "statuses_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/statuses/{sha}",
+        "languages_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/languages",
+        "stargazers_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/stargazers",
+        "contributors_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/contributors",
+        "subscribers_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/subscribers",
+        "subscription_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/subscription",
+        "commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/commits{/sha}",
+        "git_commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/commits{/sha}",
+        "comments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/comments{/number}",
+        "issue_comment_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/comments{/number}",
+        "contents_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/contents/{+path}",
+        "compare_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/compare/{base}...{head}",
+        "merges_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/merges",
+        "archive_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/{archive_format}{/ref}",
+        "downloads_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/downloads",
+        "issues_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues{/number}",
+        "pulls_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/pulls{/number}",
+        "milestones_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/milestones{/number}",
+        "notifications_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/notifications{?since,all,participating}",
+        "labels_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/labels{/name}",
+        "releases_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/releases{/id}",
+        "deployments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/deployments"
+      },
+      "head_repository": {
+        "id": 1449079415,
+        "node_id": "R_kgDOVl8ydw",
+        "name": "v6-stock-system",
+        "full_name": "solviq87-cpu/v6-stock-system",
+        "private": false,
+        "owner": {
+          "login": "solviq87-cpu",
+          "id": 353615246,
+          "node_id": "U_kgDOFRO9jg",
+          "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/solviq87-cpu",
+          "html_url": "https://github.com/solviq87-cpu",
+          "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+          "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+          "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+          "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+          "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+          "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system",
+        "description": "V6 智能选股系统｜实时行情、智能选股、涨停复盘、风险控制",
+        "fork": false,
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system",
+        "forks_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/forks",
+        "keys_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/keys{/key_id}",
+        "collaborators_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/collaborators{/collaborator}",
+        "teams_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/teams",
+        "hooks_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/hooks",
+        "issue_events_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/events{/number}",
+        "events_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/events",
+        "assignees_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/assignees{/user}",
+        "branches_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/branches{/branch}",
+        "tags_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/tags",
+        "blobs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/blobs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/tags{/sha}",
+        "git_refs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/refs{/sha}",
+        "trees_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/trees{/sha}",
+        "statuses_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/statuses/{sha}",
+        "languages_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/languages",
+        "stargazers_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/stargazers",
+        "contributors_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/contributors",
+        "subscribers_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/subscribers",
+        "subscription_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/subscription",
+        "commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/commits{/sha}",
+        "git_commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/commits{/sha}",
+        "comments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/comments{/number}",
+        "issue_comment_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/comments{/number}",
+        "contents_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/contents/{+path}",
+        "compare_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/compare/{base}...{head}",
+        "merges_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/merges",
+        "archive_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/{archive_format}{/ref}",
+        "downloads_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/downloads",
+        "issues_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues{/number}",
+        "pulls_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/pulls{/number}",
+        "milestones_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/milestones{/number}",
+        "notifications_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/notifications{?since,all,participating}",
+        "labels_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/labels{/name}",
+        "releases_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/releases{/id}",
+        "deployments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/deployments"
+      }
+    },
+    {
+      "id": 47841373728,
+      "name": "V6 PR Commit Coverage",
+      "node_id": "WFR_kwLOVl8yd88AAAALI5FuIA",
+      "head_branch": "fix/fayo-audit-consumer-closeout-20261207",
+      "head_sha": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "path": ".github/workflows/v6-pr-commit-coverage.yml",
+      "display_title": "fix(original41): 修复研究归档读取并登记五项原验收",
+      "run_number": 1823,
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "workflow_id": 418480263,
+      "check_suite_id": 129339046993,
+      "check_suite_node_id": "CS_kwDOVl8yd88AAAAeHTU8UQ",
+      "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841373728",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47841373728",
+      "pull_requests": [],
+      "created_at": "2026-12-07T14:23:48Z",
+      "updated_at": "2026-12-07T14:24:04Z",
+      "actor": {
+        "login": "solviq87-cpu",
+        "id": 353615246,
+        "node_id": "U_kgDOFRO9jg",
+        "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/solviq87-cpu",
+        "html_url": "https://github.com/solviq87-cpu",
+        "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+        "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+        "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+        "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+        "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+        "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "run_attempt": 1,
+      "referenced_workflows": [],
+      "run_started_at": "2026-12-07T14:23:48Z",
+      "triggering_actor": {
+        "login": "solviq87-cpu",
+        "id": 353615246,
+        "node_id": "U_kgDOFRO9jg",
+        "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/solviq87-cpu",
+        "html_url": "https://github.com/solviq87-cpu",
+        "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+        "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+        "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+        "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+        "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+        "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "jobs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841373728/jobs",
+      "logs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841373728/logs",
+      "check_suite_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/check-suites/129339046993",
+      "artifacts_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841373728/artifacts",
+      "cancel_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841373728/cancel",
+      "rerun_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841373728/rerun",
+      "previous_attempt_url": null,
+      "workflow_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/workflows/418480263",
+      "head_commit": {
+        "id": "81657950ae067924427abd87ab6a1745e1e4ec08",
+        "tree_id": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+        "message": "fix(original41): bound adaptive archive reads and register verified original exits\n\nContinue original branch after normal #834 merge e02b5a0a. Same source tree as reviewed local commit d998c967573a968896fa01c133774c9ccf135e5d.\n\nOriginal AUD-P2-004 reader rejects FIFO before blocking, bounds descriptor growth to inspected size+1 and checks metadata. Original HTTP old3fail/new83pass; independent5 boundaries retained. Append4 independent bandpass/Kalman/EMA math tests; original3files24pass, production formulas unchanged.\n\nRegister original A01/A02/A03/A05/E02 exit criteria conditionally: formal13/41 until this exact head passes complete original gates and normal same-tree merge, then18/41. D01/C06 and underlying real data/field/production conditions remain. Preserve original141 ledger, all history, #834 full CI logs and authorized8MiB local budget. No deployment, restart, external message, trade, new fee or dependency.",
+        "timestamp": "2026-12-07T14:23:11Z",
+        "author": {
+          "name": "solviq87-cpu",
+          "email": "solviq87@gmail.com"
+        },
+        "committer": {
+          "name": "solviq87-cpu",
+          "email": "solviq87@gmail.com"
+        }
+      },
+      "repository": {
+        "id": 1449079415,
+        "node_id": "R_kgDOVl8ydw",
+        "name": "v6-stock-system",
+        "full_name": "solviq87-cpu/v6-stock-system",
+        "private": false,
+        "owner": {
+          "login": "solviq87-cpu",
+          "id": 353615246,
+          "node_id": "U_kgDOFRO9jg",
+          "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/solviq87-cpu",
+          "html_url": "https://github.com/solviq87-cpu",
+          "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+          "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+          "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+          "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+          "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+          "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system",
+        "description": "V6 智能选股系统｜实时行情、智能选股、涨停复盘、风险控制",
+        "fork": false,
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system",
+        "forks_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/forks",
+        "keys_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/keys{/key_id}",
+        "collaborators_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/collaborators{/collaborator}",
+        "teams_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/teams",
+        "hooks_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/hooks",
+        "issue_events_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/events{/number}",
+        "events_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/events",
+        "assignees_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/assignees{/user}",
+        "branches_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/branches{/branch}",
+        "tags_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/tags",
+        "blobs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/blobs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/tags{/sha}",
+        "git_refs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/refs{/sha}",
+        "trees_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/trees{/sha}",
+        "statuses_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/statuses/{sha}",
+        "languages_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/languages",
+        "stargazers_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/stargazers",
+        "contributors_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/contributors",
+        "subscribers_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/subscribers",
+        "subscription_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/subscription",
+        "commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/commits{/sha}",
+        "git_commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/commits{/sha}",
+        "comments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/comments{/number}",
+        "issue_comment_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/comments{/number}",
+        "contents_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/contents/{+path}",
+        "compare_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/compare/{base}...{head}",
+        "merges_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/merges",
+        "archive_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/{archive_format}{/ref}",
+        "downloads_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/downloads",
+        "issues_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues{/number}",
+        "pulls_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/pulls{/number}",
+        "milestones_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/milestones{/number}",
+        "notifications_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/notifications{?since,all,participating}",
+        "labels_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/labels{/name}",
+        "releases_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/releases{/id}",
+        "deployments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/deployments"
+      },
+      "head_repository": {
+        "id": 1449079415,
+        "node_id": "R_kgDOVl8ydw",
+        "name": "v6-stock-system",
+        "full_name": "solviq87-cpu/v6-stock-system",
+        "private": false,
+        "owner": {
+          "login": "solviq87-cpu",
+          "id": 353615246,
+          "node_id": "U_kgDOFRO9jg",
+          "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/solviq87-cpu",
+          "html_url": "https://github.com/solviq87-cpu",
+          "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+          "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+          "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+          "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+          "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+          "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system",
+        "description": "V6 智能选股系统｜实时行情、智能选股、涨停复盘、风险控制",
+        "fork": false,
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system",
+        "forks_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/forks",
+        "keys_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/keys{/key_id}",
+        "collaborators_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/collaborators{/collaborator}",
+        "teams_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/teams",
+        "hooks_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/hooks",
+        "issue_events_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/events{/number}",
+        "events_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/events",
+        "assignees_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/assignees{/user}",
+        "branches_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/branches{/branch}",
+        "tags_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/tags",
+        "blobs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/blobs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/tags{/sha}",
+        "git_refs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/refs{/sha}",
+        "trees_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/trees{/sha}",
+        "statuses_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/statuses/{sha}",
+        "languages_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/languages",
+        "stargazers_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/stargazers",
+        "contributors_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/contributors",
+        "subscribers_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/subscribers",
+        "subscription_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/subscription",
+        "commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/commits{/sha}",
+        "git_commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/commits{/sha}",
+        "comments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/comments{/number}",
+        "issue_comment_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/comments{/number}",
+        "contents_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/contents/{+path}",
+        "compare_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/compare/{base}...{head}",
+        "merges_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/merges",
+        "archive_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/{archive_format}{/ref}",
+        "downloads_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/downloads",
+        "issues_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues{/number}",
+        "pulls_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/pulls{/number}",
+        "milestones_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/milestones{/number}",
+        "notifications_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/notifications{?since,all,participating}",
+        "labels_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/labels{/name}",
+        "releases_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/releases{/id}",
+        "deployments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/deployments"
+      }
+    },
+    {
+      "id": 47841264580,
+      "name": "V6 Per-Commit Smoke",
+      "node_id": "WFR_kwLOVl8yd88AAAALI4_DxA",
+      "head_branch": "fix/fayo-audit-consumer-closeout-20261207",
+      "head_sha": "81657950ae067924427abd87ab6a1745e1e4ec08",
+      "path": ".github/workflows/v6-per-commit-smoke.yml",
+      "display_title": "fix(original41): bound adaptive archive reads and register verified o…",
+      "run_number": 3269,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "workflow_id": 418454019,
+      "check_suite_id": 129338752407,
+      "check_suite_node_id": "CS_kwDOVl8yd88AAAAeHTC9lw",
+      "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841264580",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47841264580",
+      "pull_requests": [],
+      "created_at": "2026-12-07T14:23:15Z",
+      "updated_at": "2026-12-07T14:23:59Z",
+      "actor": {
+        "login": "solviq87-cpu",
+        "id": 353615246,
+        "node_id": "U_kgDOFRO9jg",
+        "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/solviq87-cpu",
+        "html_url": "https://github.com/solviq87-cpu",
+        "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+        "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+        "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+        "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+        "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+        "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "run_attempt": 1,
+      "referenced_workflows": [],
+      "run_started_at": "2026-12-07T14:23:15Z",
+      "triggering_actor": {
+        "login": "solviq87-cpu",
+        "id": 353615246,
+        "node_id": "U_kgDOFRO9jg",
+        "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/solviq87-cpu",
+        "html_url": "https://github.com/solviq87-cpu",
+        "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+        "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+        "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+        "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+        "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+        "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "jobs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841264580/jobs",
+      "logs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841264580/logs",
+      "check_suite_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/check-suites/129338752407",
+      "artifacts_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841264580/artifacts",
+      "cancel_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841264580/cancel",
+      "rerun_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47841264580/rerun",
+      "previous_attempt_url": null,
+      "workflow_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/workflows/418454019",
+      "head_commit": {
+        "id": "81657950ae067924427abd87ab6a1745e1e4ec08",
+        "tree_id": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+        "message": "fix(original41): bound adaptive archive reads and register verified original exits\n\nContinue original branch after normal #834 merge e02b5a0a. Same source tree as reviewed local commit d998c967573a968896fa01c133774c9ccf135e5d.\n\nOriginal AUD-P2-004 reader rejects FIFO before blocking, bounds descriptor growth to inspected size+1 and checks metadata. Original HTTP old3fail/new83pass; independent5 boundaries retained. Append4 independent bandpass/Kalman/EMA math tests; original3files24pass, production formulas unchanged.\n\nRegister original A01/A02/A03/A05/E02 exit criteria conditionally: formal13/41 until this exact head passes complete original gates and normal same-tree merge, then18/41. D01/C06 and underlying real data/field/production conditions remain. Preserve original141 ledger, all history, #834 full CI logs and authorized8MiB local budget. No deployment, restart, external message, trade, new fee or dependency.",
+        "timestamp": "2026-12-07T14:23:11Z",
+        "author": {
+          "name": "solviq87-cpu",
+          "email": "solviq87@gmail.com"
+        },
+        "committer": {
+          "name": "solviq87-cpu",
+          "email": "solviq87@gmail.com"
+        }
+      },
+      "repository": {
+        "id": 1449079415,
+        "node_id": "R_kgDOVl8ydw",
+        "name": "v6-stock-system",
+        "full_name": "solviq87-cpu/v6-stock-system",
+        "private": false,
+        "owner": {
+          "login": "solviq87-cpu",
+          "id": 353615246,
+          "node_id": "U_kgDOFRO9jg",
+          "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/solviq87-cpu",
+          "html_url": "https://github.com/solviq87-cpu",
+          "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+          "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+          "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+          "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+          "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+          "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system",
+        "description": "V6 智能选股系统｜实时行情、智能选股、涨停复盘、风险控制",
+        "fork": false,
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system",
+        "forks_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/forks",
+        "keys_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/keys{/key_id}",
+        "collaborators_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/collaborators{/collaborator}",
+        "teams_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/teams",
+        "hooks_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/hooks",
+        "issue_events_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/events{/number}",
+        "events_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/events",
+        "assignees_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/assignees{/user}",
+        "branches_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/branches{/branch}",
+        "tags_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/tags",
+        "blobs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/blobs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/tags{/sha}",
+        "git_refs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/refs{/sha}",
+        "trees_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/trees{/sha}",
+        "statuses_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/statuses/{sha}",
+        "languages_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/languages",
+        "stargazers_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/stargazers",
+        "contributors_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/contributors",
+        "subscribers_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/subscribers",
+        "subscription_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/subscription",
+        "commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/commits{/sha}",
+        "git_commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/commits{/sha}",
+        "comments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/comments{/number}",
+        "issue_comment_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/comments{/number}",
+        "contents_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/contents/{+path}",
+        "compare_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/compare/{base}...{head}",
+        "merges_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/merges",
+        "archive_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/{archive_format}{/ref}",
+        "downloads_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/downloads",
+        "issues_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues{/number}",
+        "pulls_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/pulls{/number}",
+        "milestones_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/milestones{/number}",
+        "notifications_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/notifications{?since,all,participating}",
+        "labels_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/labels{/name}",
+        "releases_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/releases{/id}",
+        "deployments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/deployments"
+      },
+      "head_repository": {
+        "id": 1449079415,
+        "node_id": "R_kgDOVl8ydw",
+        "name": "v6-stock-system",
+        "full_name": "solviq87-cpu/v6-stock-system",
+        "private": false,
+        "owner": {
+          "login": "solviq87-cpu",
+          "id": 353615246,
+          "node_id": "U_kgDOFRO9jg",
+          "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/solviq87-cpu",
+          "html_url": "https://github.com/solviq87-cpu",
+          "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+          "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+          "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+          "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+          "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+          "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system",
+        "description": "V6 智能选股系统｜实时行情、智能选股、涨停复盘、风险控制",
+        "fork": false,
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system",
+        "forks_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/forks",
+        "keys_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/keys{/key_id}",
+        "collaborators_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/collaborators{/collaborator}",
+        "teams_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/teams",
+        "hooks_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/hooks",
+        "issue_events_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/events{/number}",
+        "events_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/events",
+        "assignees_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/assignees{/user}",
+        "branches_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/branches{/branch}",
+        "tags_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/tags",
+        "blobs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/blobs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/tags{/sha}",
+        "git_refs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/refs{/sha}",
+        "trees_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/trees{/sha}",
+        "statuses_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/statuses/{sha}",
+        "languages_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/languages",
+        "stargazers_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/stargazers",
+        "contributors_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/contributors",
+        "subscribers_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/subscribers",
+        "subscription_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/subscription",
+        "commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/commits{/sha}",
+        "git_commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/commits{/sha}",
+        "comments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/comments{/number}",
+        "issue_comment_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/comments{/number}",
+        "contents_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/contents/{+path}",
+        "compare_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/compare/{base}...{head}",
+        "merges_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/merges",
+        "archive_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/{archive_format}{/ref}",
+        "downloads_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/downloads",
+        "issues_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues{/number}",
+        "pulls_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/pulls{/number}",
+        "milestones_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/milestones{/number}",
+        "notifications_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/notifications{?since,all,participating}",
+        "labels_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/labels{/name}",
+        "releases_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/releases{/id}",
+        "deployments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/deployments"
+      }
+    }
+  ],
+  "jobs": {
+    "47841373871": [
+      {
+        "id": 146705619419,
+        "name": "verify-web",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47841373871,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install existing locked AST parser for change analysis",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Determine actual diff, causal dependencies and risk",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Preserve immutable plan for backend validation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Run actions/cache@5a3ec84eff668545956fd18022155c47e93e2684",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Install pinned web build and test dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Build and verify causal browser research",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Audit exact tracked tree and static source references (metadata only)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Save exact-commit non-sensitive audit inventory",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Record web CI evidence in workflow summary",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Post Run actions/cache@5a3ec84eff668545956fd18022155c47e93e2684",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 24
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 25
+          }
+        ]
+      },
+      {
+        "id": 146706157241,
+        "name": "cloud-records-cas-client",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47841373871,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Verify browser-compatible CAS client against isolated real HTTP store",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          }
+        ]
+      },
+      {
+        "id": 146706157300,
+        "name": "cloud-records-http-auth",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47841373871,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Verify real localhost HTTP boundaries with synthetic tokens only",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          }
+        ]
+      },
+      {
+        "id": 146706157376,
+        "name": "cloud-records-backup-preflight",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47841373871,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Test no-write backup validation and source integrity rejection",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          }
+        ]
+      },
+      {
+        "id": 146706157474,
+        "name": "multi-source-data-lineage",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47841373871,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Audit original upstream mapping and authorization status",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Compile official SEC and ECB read-only adapters",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Compile offline source readiness audit",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Independent publisher, historical unit and candidate evidence regression",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          }
+        ]
+      },
+      {
+        "id": 146706157538,
+        "name": "cloud-records-real-login",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47841373871,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Verify full V6 login and private CAS HTTP without real accounts or network",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          }
+        ]
+      },
+      {
+        "id": 146706157550,
+        "name": "cloud-records-cas",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47841373871,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Check append-only ledger, CAS conflicts, idempotency and child process races",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          }
+        ]
+      },
+      {
+        "id": 146706157587,
+        "name": "workbuddy-readonly-audit",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47841373871,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Verify private credentials never escape and only GET requests are allowed",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          }
+        ]
+      },
+      {
+        "id": 146706157655,
+        "name": "verify",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47841373871,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Read the exact checkout-bound impact plan",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Install existing locked AST parser",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Compute exact source, environment and configuration evidence key",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Restore evidence index only, never authoritative test state",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Independently verify indexed run and job evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Draft batch preflight without repeating complete acceptance",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 10
+          },
+          {
+            "name": "Run precise impacted module and business tests",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 11
+          },
+          {
+            "name": "Validate workflow syntax and Actions context availability",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Audit cloud model dependencies and shipped page resources",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          },
+          {
+            "name": "Verify archived source intake guards (offline fixtures only)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Cache pinned ML downloads only when this job actually installs them",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Install Python ML test dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Verify Windows local-host bundle uses exact Git source and excludes runtime state",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          },
+          {
+            "name": "Verify complete engineering archive integrity, reproducibility and privacy guards",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18
+          },
+          {
+            "name": "Build and verify the full real source tree without deploying",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          },
+          {
+            "name": "Verify source and run tests",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20
+          },
+          {
+            "name": "Verify independent A-share strategy lab",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21
+          },
+          {
+            "name": "Eight-point integration regression (offline evidence only)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22
+          },
+          {
+            "name": "Four-yellow remediation regression (network is mocked, never deliver externally)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23
+          },
+          {
+            "name": "Audit fourteen market-source registrations (offline only)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 24
+          },
+          {
+            "name": "Eleven-workstream release structure preflight (not production approval)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 25
+          },
+          {
+            "name": "Isolated full-server HTTP startup smoke",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 26
+          },
+          {
+            "name": "Normal initialization and offline research with kernel-enforced egress denial",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 27
+          },
+          {
+            "name": "Record backend CI evidence in workflow summary",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 28
+          },
+          {
+            "name": "Record scoped acceptance, actual outcomes and remaining field verification",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 29
+          },
+          {
+            "name": "Preserve scoped CI evidence and failures",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 30
+          },
+          {
+            "name": "Preserve small immutable completion input",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 31
+          },
+          {
+            "name": "Post Cache pinned ML downloads only when this job actually installs them",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 58
+          },
+          {
+            "name": "Post Restore evidence index only, never authoritative test state",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 59
+          },
+          {
+            "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 60
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 61
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 62
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 63
+          }
+        ]
+      },
+      {
+        "id": 146706157734,
+        "name": "cloud-ledger-failclosed",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47841373871,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Missing or unreadable cloud ledger must never be overwritten",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          }
+        ]
+      },
+      {
+        "id": 146706157758,
+        "name": "a-share-session-data-quality",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47841373871,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Compile research-only calendar and halt evidence gate",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Audit open sessions, provider-declared halts, shared missing dates and point-in-time boundaries",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          }
+        ]
+      },
+      {
+        "id": 146706157767,
+        "name": "cloud-records-ledger-anchor-audit",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47841373871,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Detect valid-chain rollback and reject nonauthoritative recovery claims",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          }
+        ]
+      }
+    ],
+    "47841373819": [
+      {
+        "id": 146705619068,
+        "name": "visual-geometry",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47841373819,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install existing locked AST parser",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Determine impacted real browser consumers and layout scope",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Compute exact browser evidence identity",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Restore browser evidence index",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Verify prior exact browser run and job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Install existing locked static build dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Find pre-installed Chromium/Google Chrome",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Install free Chinese fonts for accurate visual review",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Install pinned Playwright driver (no browser download, no app dependencies)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Reject a browser test clock that moves backward",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          },
+          {
+            "name": "Check original offline PDF parser runtime for native financial evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Verify research36 evidence import, configuration, privacy and responsive layout",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Verify the WorkBuddy static artifact preserves current page interactions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          },
+          {
+            "name": "Save temporary fixture screenshots and geometry for reviewers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18
+          },
+          {
+            "name": "State QA boundaries",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          },
+          {
+            "name": "Record browser selection, real results and field limitations",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20
+          },
+          {
+            "name": "Preserve browser scoped evidence and per-suite failure logs",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21
+          },
+          {
+            "name": "Preserve small immutable completion input",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22
+          },
+          {
+            "name": "Post Restore browser evidence index",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 42
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 43
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 44
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 45
+          }
+        ]
+      }
+    ],
+    "47841373728": [
+      {
+        "id": 146705618610,
+        "name": "commit-status-coverage",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47841373728,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Check exact PR head against each real per-SHA test result",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          }
+        ]
+      }
+    ],
+    "47841264580": [
+      {
+        "id": 146705239801,
+        "name": "select",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47841264580,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Obtain the full forward commit range, not a truncated webhook list",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          }
+        ]
+      },
+      {
+        "id": 146705355499,
+        "name": "per-sha-e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47841264580,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install locked AST parser for the pushed head only",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 4
+          },
+          {
+            "name": "Record pushed-head risk and consumers without repeating full PR validation",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 5
+          },
+          {
+            "name": "Verify exact revision, syntax and isolated safety fixtures",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Record actually executed push smoke and deferred acceptance",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 7
+          },
+          {
+            "name": "Preserve pushed-head impact report",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ]
+      },
+      {
+        "id": 146705355507,
+        "name": "per-sha-81657950ae067924427abd87ab6a1745e1e4ec08",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47841264580,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install locked AST parser for the pushed head only",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Record pushed-head risk and consumers without repeating full PR validation",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Verify exact revision, syntax and isolated safety fixtures",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Record actually executed push smoke and deferred acceptance",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Preserve pushed-head impact report",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ]
+      },
+      {
+        "id": 146705625055,
+        "name": "per-commit-evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47841264580,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Attach one truthful status per tested SHA",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          }
+        ]
+      }
+    ]
+  },
+  "artifacts": [
+    {
+      "id": 16070156650,
+      "name": "ci-result-backend-f24d830575c592faaf23faa94b8fbde0338c35ef",
+      "size_in_bytes": 2520,
+      "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16070156650",
+      "archive_download_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16070156650/zip",
+      "expired": false,
+      "created_at": "2026-12-07T14:35:18Z",
+      "expires_at": "2027-01-06T14:35:17Z",
+      "updated_at": "2026-12-07T14:35:18Z",
+      "digest": "sha256:14e3cd94795bb12e9be6af002d8ee146273578b14171b2e70a501f63341948f1",
+      "workflow_run": {
+        "id": 47841373871,
+        "repository_id": 1449079415,
+        "head_repository_id": 1449079415,
+        "head_branch": "fix/fayo-audit-consumer-closeout-20261207",
+        "head_sha": "81657950ae067924427abd87ab6a1745e1e4ec08"
+      }
+    },
+    {
+      "id": 16068944372,
+      "name": "ci-backend-f24d830575c592faaf23faa94b8fbde0338c35ef",
+      "size_in_bytes": 6797,
+      "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16068944372",
+      "archive_download_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16068944372/zip",
+      "expired": false,
+      "created_at": "2026-12-07T14:35:17Z",
+      "expires_at": "2026-12-21T14:35:16Z",
+      "updated_at": "2026-12-07T14:35:17Z",
+      "digest": "sha256:e003addf98232f61a6eedf4035437bcc4be1bb614b31aa351d226ae95cf379ad",
+      "workflow_run": {
+        "id": 47841373871,
+        "repository_id": 1449079415,
+        "head_repository_id": 1449079415,
+        "head_branch": "fix/fayo-audit-consumer-closeout-20261207",
+        "head_sha": "81657950ae067924427abd87ab6a1745e1e4ec08"
+      }
+    },
+    {
+      "id": 16067264712,
+      "name": "fayo-source-audit-f24d830575c592faaf23faa94b8fbde0338c35ef",
+      "size_in_bytes": 635201,
+      "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16067264712",
+      "archive_download_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16067264712/zip",
+      "expired": false,
+      "created_at": "2026-12-07T14:24:32Z",
+      "expires_at": "2026-12-14T14:24:31Z",
+      "updated_at": "2026-12-07T14:24:32Z",
+      "digest": "sha256:b3c1f3268a17319ed89ebb2c5c92697dc4cad0c05ab290336bf176f9d6ec2aa7",
+      "workflow_run": {
+        "id": 47841373871,
+        "repository_id": 1449079415,
+        "head_repository_id": 1449079415,
+        "head_branch": "fix/fayo-audit-consumer-closeout-20261207",
+        "head_sha": "81657950ae067924427abd87ab6a1745e1e4ec08"
+      }
+    },
+    {
+      "id": 16067224601,
+      "name": "ci-impact-f24d830575c592faaf23faa94b8fbde0338c35ef",
+      "size_in_bytes": 2294,
+      "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16067224601",
+      "archive_download_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16067224601/zip",
+      "expired": false,
+      "created_at": "2026-12-07T14:24:10Z",
+      "expires_at": "2026-12-21T14:24:09Z",
+      "updated_at": "2026-12-07T14:24:10Z",
+      "digest": "sha256:fdd0e30a17ffef9f3c19bf4fdc28572cb141ad8c996b7398fc4a5e4545ccaddb",
+      "workflow_run": {
+        "id": 47841373871,
+        "repository_id": 1449079415,
+        "head_repository_id": 1449079415,
+        "head_branch": "fix/fayo-audit-consumer-closeout-20261207",
+        "head_sha": "81657950ae067924427abd87ab6a1745e1e4ec08"
+      }
+    },
+    {
+      "id": 16071961141,
+      "name": "v6-isolated-ui-geometry-4352",
+      "size_in_bytes": 115443636,
+      "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16071961141",
+      "archive_download_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16071961141/zip",
+      "expired": false,
+      "created_at": "2026-12-07T14:43:55Z",
+      "expires_at": "2026-12-14T14:43:50Z",
+      "updated_at": "2026-12-07T14:43:55Z",
+      "digest": "sha256:4ceda6f20197aff1f5e321a3bd1abe1ce7311ddd18564311d43e51bfe03fa71e",
+      "workflow_run": {
+        "id": 47841373819,
+        "repository_id": 1449079415,
+        "head_repository_id": 1449079415,
+        "head_branch": "fix/fayo-audit-consumer-closeout-20261207",
+        "head_sha": "81657950ae067924427abd87ab6a1745e1e4ec08"
+      }
+    },
+    {
+      "id": 16071945660,
+      "name": "ci-result-browser-f24d830575c592faaf23faa94b8fbde0338c35ef",
+      "size_in_bytes": 4226,
+      "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16071945660",
+      "archive_download_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16071945660/zip",
+      "expired": false,
+      "created_at": "2026-12-07T14:43:58Z",
+      "expires_at": "2027-01-06T14:43:57Z",
+      "updated_at": "2026-12-07T14:43:58Z",
+      "digest": "sha256:fcfe6716918dec4686a024a028650755cd7555de36d655e7e38a6be4fed515dd",
+      "workflow_run": {
+        "id": 47841373819,
+        "repository_id": 1449079415,
+        "head_repository_id": 1449079415,
+        "head_branch": "fix/fayo-audit-consumer-closeout-20261207",
+        "head_sha": "81657950ae067924427abd87ab6a1745e1e4ec08"
+      }
+    },
+    {
+      "id": 16071875727,
+      "name": "ci-browser-f24d830575c592faaf23faa94b8fbde0338c35ef",
+      "size_in_bytes": 54778,
+      "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16071875727",
+      "archive_download_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/16071875727/zip",
+      "expired": false,
+      "created_at": "2026-12-07T14:43:57Z",
+      "expires_at": "2026-12-21T14:43:56Z",
+      "updated_at": "2026-12-07T14:43:57Z",
+      "digest": "sha256:88598d1ed989605facb2caa613d20a5a63ef231468824701d9e86b393fe0336e",
+      "workflow_run": {
+        "id": 47841373819,
+        "repository_id": 1449079415,
+        "head_repository_id": 1449079415,
+        "head_branch": "fix/fayo-audit-consumer-closeout-20261207",
+        "head_sha": "81657950ae067924427abd87ab6a1745e1e4ec08"
+      }
+    }
+  ],
+  "currentHeadStatus": {
+    "statuses": [
+      {
+        "context": "v6/per-commit-smoke",
+        "state": "success",
+        "target_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47846039502/attempts/1"
+      }
+    ]
+  },
+  "postMergeSmokeMetadata": {
+    "id": 47846039502,
+    "name": "V6 Per-Commit Smoke",
+    "node_id": "WFR_kwLOVl8yd88AAAALI9ifzg",
+    "head_branch": "dev",
+    "head_sha": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "path": ".github/workflows/v6-per-commit-smoke.yml",
+    "display_title": "Merge pull request #836: 原41五项验收与研究归档读取修复",
+    "run_number": 3270,
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "workflow_id": 418454019,
+    "check_suite_id": 129351729283,
+    "check_suite_node_id": "CS_kwDOVl8yd88AAAAeHfbAgw",
+    "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47846039502",
+    "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47846039502",
+    "pull_requests": [],
+    "created_at": "2026-12-07T14:47:13Z",
+    "updated_at": "2026-12-07T14:47:56Z",
+    "actor": {
+      "login": "solviq87-cpu",
+      "id": 353615246,
+      "node_id": "U_kgDOFRO9jg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/solviq87-cpu",
+      "html_url": "https://github.com/solviq87-cpu",
+      "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+      "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+      "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+      "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+      "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+      "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "run_attempt": 1,
+    "referenced_workflows": [],
+    "run_started_at": "2026-12-07T14:47:13Z",
+    "triggering_actor": {
+      "login": "solviq87-cpu",
+      "id": 353615246,
+      "node_id": "U_kgDOFRO9jg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/solviq87-cpu",
+      "html_url": "https://github.com/solviq87-cpu",
+      "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+      "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+      "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+      "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+      "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+      "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "jobs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47846039502/jobs",
+    "logs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47846039502/logs",
+    "check_suite_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/check-suites/129351729283",
+    "artifacts_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47846039502/artifacts",
+    "cancel_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47846039502/cancel",
+    "rerun_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/runs/47846039502/rerun",
+    "previous_attempt_url": null,
+    "workflow_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/workflows/418454019",
+    "head_commit": {
+      "id": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "tree_id": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+      "message": "Merge pull request #836: 原41五项验收与研究归档读取修复\n\nAccept original41 A01/A02/A03/A05/E02 only after full canonical exact-candidate gates. Original41 13 -> 18 of 41; retain all original subitem and production limitations.\n\nExact head: 81657950ae067924427abd87ab6a1745e1e4ec08\nBase: e02b5a0a4f2f5e57ab84c330a4970630cdf57e18\nTested merge: f24d830575c592faaf23faa94b8fbde0338c35ef\nTested tree: 0acd35e5e5bb0d968b869c85b2ff84cb312783bd\nBackend run 47841373871: 12/12 jobs, 14825/14825 native tests, fail/cancel/skip 0.\nBrowser run 47841373819: all 66 catalog batches / 69 distinct scripts, research36 at 320/390/1440, WorkBuddy 13/13; L4 acceptance, reused=false, excluded=[].\nCoverage 47841373728 and head smoke 47841264580 successful.\nNo original141 ledger change, no new cost, no production deployment.",
+      "timestamp": "2026-12-07T14:47:09Z",
+      "author": {
+        "name": "solviq87-cpu",
+        "email": "solviq87@gmail.com"
+      },
+      "committer": {
+        "name": "GitHub",
+        "email": "noreply@github.com"
+      }
+    },
+    "repository": {
+      "id": 1449079415,
+      "node_id": "R_kgDOVl8ydw",
+      "name": "v6-stock-system",
+      "full_name": "solviq87-cpu/v6-stock-system",
+      "private": false,
+      "owner": {
+        "login": "solviq87-cpu",
+        "id": 353615246,
+        "node_id": "U_kgDOFRO9jg",
+        "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/solviq87-cpu",
+        "html_url": "https://github.com/solviq87-cpu",
+        "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+        "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+        "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+        "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+        "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+        "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system",
+      "description": "V6 智能选股系统｜实时行情、智能选股、涨停复盘、风险控制",
+      "fork": false,
+      "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system",
+      "forks_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/forks",
+      "keys_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/keys{/key_id}",
+      "collaborators_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/collaborators{/collaborator}",
+      "teams_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/teams",
+      "hooks_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/hooks",
+      "issue_events_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/events{/number}",
+      "events_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/events",
+      "assignees_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/assignees{/user}",
+      "branches_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/branches{/branch}",
+      "tags_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/tags",
+      "blobs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/blobs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/tags{/sha}",
+      "git_refs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/refs{/sha}",
+      "trees_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/trees{/sha}",
+      "statuses_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/statuses/{sha}",
+      "languages_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/languages",
+      "stargazers_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/stargazers",
+      "contributors_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/contributors",
+      "subscribers_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/subscribers",
+      "subscription_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/subscription",
+      "commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/commits{/sha}",
+      "git_commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/commits{/sha}",
+      "comments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/comments{/number}",
+      "issue_comment_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/comments{/number}",
+      "contents_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/contents/{+path}",
+      "compare_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/compare/{base}...{head}",
+      "merges_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/merges",
+      "archive_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/{archive_format}{/ref}",
+      "downloads_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/downloads",
+      "issues_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues{/number}",
+      "pulls_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/pulls{/number}",
+      "milestones_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/milestones{/number}",
+      "notifications_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/notifications{?since,all,participating}",
+      "labels_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/labels{/name}",
+      "releases_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/releases{/id}",
+      "deployments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/deployments"
+    },
+    "head_repository": {
+      "id": 1449079415,
+      "node_id": "R_kgDOVl8ydw",
+      "name": "v6-stock-system",
+      "full_name": "solviq87-cpu/v6-stock-system",
+      "private": false,
+      "owner": {
+        "login": "solviq87-cpu",
+        "id": 353615246,
+        "node_id": "U_kgDOFRO9jg",
+        "avatar_url": "https://avatars.githubusercontent.com/u/353615246?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/solviq87-cpu",
+        "html_url": "https://github.com/solviq87-cpu",
+        "followers_url": "https://api.github.com/users/solviq87-cpu/followers",
+        "following_url": "https://api.github.com/users/solviq87-cpu/following{/other_user}",
+        "gists_url": "https://api.github.com/users/solviq87-cpu/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/solviq87-cpu/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/solviq87-cpu/subscriptions",
+        "organizations_url": "https://api.github.com/users/solviq87-cpu/orgs",
+        "repos_url": "https://api.github.com/users/solviq87-cpu/repos",
+        "events_url": "https://api.github.com/users/solviq87-cpu/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/solviq87-cpu/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system",
+      "description": "V6 智能选股系统｜实时行情、智能选股、涨停复盘、风险控制",
+      "fork": false,
+      "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system",
+      "forks_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/forks",
+      "keys_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/keys{/key_id}",
+      "collaborators_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/collaborators{/collaborator}",
+      "teams_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/teams",
+      "hooks_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/hooks",
+      "issue_events_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/events{/number}",
+      "events_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/events",
+      "assignees_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/assignees{/user}",
+      "branches_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/branches{/branch}",
+      "tags_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/tags",
+      "blobs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/blobs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/tags{/sha}",
+      "git_refs_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/refs{/sha}",
+      "trees_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/trees{/sha}",
+      "statuses_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/statuses/{sha}",
+      "languages_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/languages",
+      "stargazers_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/stargazers",
+      "contributors_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/contributors",
+      "subscribers_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/subscribers",
+      "subscription_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/subscription",
+      "commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/commits{/sha}",
+      "git_commits_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/git/commits{/sha}",
+      "comments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/comments{/number}",
+      "issue_comment_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues/comments{/number}",
+      "contents_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/contents/{+path}",
+      "compare_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/compare/{base}...{head}",
+      "merges_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/merges",
+      "archive_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/{archive_format}{/ref}",
+      "downloads_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/downloads",
+      "issues_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/issues{/number}",
+      "pulls_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/pulls{/number}",
+      "milestones_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/milestones{/number}",
+      "notifications_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/notifications{?since,all,participating}",
+      "labels_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/labels{/name}",
+      "releases_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/releases{/id}",
+      "deployments_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/deployments"
+    }
+  },
+  "statusNote": "Mutable v6/per-commit-smoke status now points to successful post-merge dev-push run 47846039502; original ready-PR coverage 47841373728 and original head smoke 47841264580 remain separately identified by their successful jobs/logs before merge."
+}

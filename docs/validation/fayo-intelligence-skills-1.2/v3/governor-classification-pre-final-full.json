@@ -1,0 +1,12 @@
+{
+  "scope": "local pre-diagnostic-enum, pre-dev-71753 combination; NOT final exact-head certification",
+  "command": "V6_MODEL_PYTHON=/workspace/fayo-model-test-venv/bin/python OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 npm test --prefix V6_BO",
+  "pass": 13929,
+  "fail": 0,
+  "skip": 1,
+  "total": 13930,
+  "skipReason": "Linux has no pwsh for real wrapper test",
+  "logSha256": "c0b459de80a548013af90c32e8c73a8037eba2d9411d821d5dd71624a3fb3c34",
+  "logBytes": 3357772,
+  "productionCertified": false
+}

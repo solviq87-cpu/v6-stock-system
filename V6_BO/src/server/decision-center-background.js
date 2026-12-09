@@ -113,7 +113,11 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
     if (day !== currentDay) { day=currentDay;attempts.clear();financialCursor=0;historyCache={day:'',at:0,codes:[],cursor:historyCache.cursor}; }
     const codesOf = (rows,limit=30) => [...new Set((Array.isArray(rows)?rows:[]).map(row => typeof row === 'string' ? row : row?.code)
       .filter(code => typeof code === 'string' && /^\d{6}$/.test(code)))].slice(0,limit);
-    const codes=codesOf(candidates() || []), afterClose=current.minute>=960;
+    // The local financial archive lookup can yield to the original live
+    // candidate publisher. Recheck that same bounded universe before starting
+    // research; a historical frozen signal is a separate outcome obligation.
+    const currentCodes=()=>codesOf(candidates() || []);
+    const codes=currentCodes(), afterClose=current.minute>=960;
     if (!afterClose&&!current.trading) return null;
     // Hold the busy guard across the asynchronous archive read too. A previous
     // signal still needs its outcome after it leaves today's candidate pool.
@@ -128,7 +132,7 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
     const lateResult=(at,dispatchAt)=>{
       root.mark('blocked','BUSINESS_REJECTED');
       state.lastResult={...state.lastAttempt,completedAt:Number.isSafeInteger(at)&&at>=dispatchAt&&at<=8e15?at:null,
-        status:'superseded',reasonCode:'COLLECTION_CONTEXT_CHANGED',reason:'采集回执到达时原交易日、时段、时钟或授权已变化；仅保留原采集档案，不认作当前成功'};
+        status:'superseded',reasonCode:'COLLECTION_CONTEXT_CHANGED',reason:'采集回执到达时原交易日、时段、时钟、候选资格或授权已变化；仅保留原采集档案，不认作当前成功'};
       return state.lastResult;
     };
     try {
@@ -177,7 +181,8 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
            reasonCode:check.reasonCode,reason:previous.success?null:'本次财报尚未由原决策档案读回同一版本'};
          if(previous.success)state.lastSuccessAt=check.at;
        }
-       financialCodes=review.codes.filter(code=>due('financials',code,now));
+       const currentCandidates=new Set(currentCodes());
+       financialCodes=review.codes.filter(code=>currentCandidates.has(code)&&due('financials',code,now));
       }
       const tasks=[...historyCodes.map(code=>({kind:'history',code})),...financialCodes.map(code=>({kind:'financials',code}))];
       if(!tasks.length){root.mark('skipped','NO_CANDIDATE');return null;}
@@ -185,15 +190,30 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
       // Recheck before admission; rejected attempts must not consume retries.
       const dispatchAt=clock();
       if (!stillEligible(dispatchAt)){root.mark('blocked','BUSINESS_REJECTED');return null;}
+      if(task.kind==='financials'&&!currentCodes().includes(task.code)){
+       root.mark('skipped','NO_CANDIDATE');return null;
+      }
+      // A financial task is admitted only for a current needs-based candidate.
+      // The original worker asks this guard again before each commit. Once a
+      // removal is observed, reappearance cannot revive this in-flight task.
+      // Frozen historical outcome obligations are deliberately independent.
+      let candidateRevoked=false;
+      const taskEligible=(at=clock(),notBefore=dispatchAt)=>{
+        if(candidateRevoked||!stillEligible(at,notBefore))return false;
+        if(task.kind==='financials')try{
+          if(!currentCodes().includes(task.code))candidateRevoked=true;
+        }catch{candidateRevoked=true;}
+        return !candidateRevoked;
+      };
       const row={at:dispatchAt,count:(prior?.success?0:prior?.count||0)+1,success:false};
       attempts.set(key,row);state.lastAttempt={kind:task.kind,code:task.code,day,at:dispatchAt};
       let receiptAt=null,admitted=false,deferredReason=null,historyReceipt=null,reasonCode=null,checkFailure=null;
       await trace.async(task.kind==='history'?'market.history':'market.financials',async span=>{
         try{
           const result=await (task.kind === 'history' ? collectHistory : collectFinancials)({code:task.code,day,now:dispatchAt},
-            {authorize:()=>stillEligible(clock(),dispatchAt)});
+            {authorize:()=>taskEligible(clock(),dispatchAt)});
           receiptAt=clock();
-          if(!stillEligible(receiptAt,dispatchAt)){span.mark('blocked','BUSINESS_REJECTED');return;}
+          if(!taskEligible(receiptAt,dispatchAt)){span.mark('blocked','BUSINESS_REJECTED');return;}
           admitted=true;
           const receipt=result?.result??result;
           if(result?.ok===false&&result.code==='WORKSPACE_BUSY'){
@@ -218,7 +238,7 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
               const proof={code:task.code,authority,receivedAt:receiptAt,fingerprint:digest(financials.datasets)};
               let archived;try{archived=await readExistingFinancials([task.code],{now:receiptAt});}catch{}
               const validatedAt=clock();
-              if(!stillEligible(validatedAt,receiptAt)){row.success=false;admitted=false;span.mark('blocked','BUSINESS_REJECTED');return;}
+              if(!taskEligible(validatedAt,receiptAt)){row.success=false;admitted=false;span.mark('blocked','BUSINESS_REJECTED');return;}
               checkFailure=archiveProblem(proof,archived,validatedAt);
               receiptAt=validatedAt;
               row.proof=proof;row.success=!checkFailure;
@@ -235,12 +255,12 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
           else if(!row.success)span.mark('unknown','SOURCE_UNAVAILABLE');
         }catch(error){
           receiptAt=clock();
-          if(!stillEligible(receiptAt,dispatchAt)){span.mark('blocked','BUSINESS_REJECTED');return;}
+          if(!taskEligible(receiptAt,dispatchAt)){span.mark('blocked','BUSINESS_REJECTED');return;}
           throw error;
         }
       });
       const completedAt=clock();
-      if(!admitted||!stillEligible(completedAt,receiptAt)){delete row.proof;row.success=false;return lateResult(completedAt,dispatchAt);}
+      if(!admitted||!taskEligible(completedAt,receiptAt)){delete row.proof;row.success=false;return lateResult(completedAt,dispatchAt);}
       if(['COLLECTION_QUEUE_BUSY','FINANCIAL_ARCHIVE_QUEUE_FULL'].includes(reasonCode))root.mark('blocked','QUEUE_FULL');
       else if(checkFailure==='FINANCIAL_ARCHIVE_VALIDATION_PENDING')root.mark('blocked','BUSINESS_REJECTED');
       else if(checkFailure)root.mark('blocked','STAGE_FAILED');

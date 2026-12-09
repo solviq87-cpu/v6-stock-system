@@ -117,7 +117,7 @@ function strategyVersions(){
  const files={fourteen:['../../myrules.js','../../analysis.js'],bazi:['../../bazi.js','../../analysis.js'],gpt:['multi-strategy-engine.js','strategy-engine.js','market-regime.js','../../strategies/a-share-strategy-pack.json'],python:['python-three-round-evidence.js']};
  return Object.fromEntries(Object.entries(files).map(([id,names])=>[id,id+'/'+digest(names.map(f=>fs.readFileSync(path.join(__dirname,f),'utf8'))).slice(0,16)]));
 }
-function buildWorkspaceDecision(result,{pythonEvidence,gptEvidence,fourteenEvidence,benchmarkEvidence,marketLinkageEvidence}={},{publicHistory=false}={}){
+function buildWorkspaceDecision(result,{pythonEvidence,gptEvidence,fourteenEvidence,benchmarkEvidence,marketLinkageEvidence}={},{publicHistory=false,includePatternReadout=false}={}){
  const r=result||{},stock=r.stock,at=r.asOf,bundle=r.evidenceBundle;
  if(!stock||!/^\d{6}$/.test(stock.symbol)||!time(at)||!known(stock.observedAt,at)||
   !Array.isArray(stock.bars)||stock.bars.length>500||!(['eastmoney','tencent'].includes(stock.provider)||publicHistory&&stock.provider==='sina')||stock.source!==stock.provider||stock.priceBasis!=='unadjusted')throw Error('需要带身份和时点的已归档股票');
@@ -263,6 +263,7 @@ function buildWorkspaceDecision(result,{pythonEvidence,gptEvidence,fourteenEvide
  return {schemaVersion:1,...FLAGS,asOf:at,symbol:stock.symbol,name:stock.name||'',provider:stock.provider,tradeDate:last.date,
   priceBasis:stock.priceBasis,observationHash:r.observation?.observationHash||null,bundleHash,sourceRefs,
   inputCoverage:{providedBars:stock.bars.length,admittedClosedBars:bars.length,excludedBars:stock.bars.length-bars.length},
+  ...(includePatternReadout===true?{patternReadout:{schemaVersion:1,scope:'original-workspace-native-pattern-readout',symbol:stock.symbol,provider:stock.provider,tradeDate:last.date,asOf:at,priceBasis:stock.priceBasis,patternEvidence:systems.fourteen.patternEvidence??null,technicalPatternEvidence:systems.fourteen.technicalPatternEvidence??null,verifiedLive:false,canTrade:false,rankingModified:false}}:{}),
   conditions:rules,evidence:nodes,systems:conditionGroups,decisionAssessment,regime,regimeMeaning:'同日上证涨跌方向分组，不是行情因果或生产市场择时',
   nativeInputs:{fourteen:fourteenEvidence||null,gpt:gptEvidence?{symbol:stock.symbol,date:last.date,knownAt:gptEvidence.knownAt,source:gptEvidence.source,scores,market:gptMarket}:null,python:pythonEvidence||null},
   context:{linkage:linked?r.linkage||null:null,sectorContext:linked?bundle.sectorContext:null,financials:linked?bundle.marketContext?.financials:null,

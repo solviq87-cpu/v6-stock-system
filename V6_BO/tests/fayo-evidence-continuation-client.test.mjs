@@ -175,6 +175,23 @@ test('optional attention evidence never inserts a null child or keeps a previous
  assert.match(view.textContent,/逐日数值/);assert.ok(walk(view).every(node=>node instanceof El));assert.equal(calls,2);
 });
 
+test('A29 replay renders same-cutoff local rule counts, explicit unknown and references without promoting market sentiment',async t=>{
+ dom(t);let mismatch=false,wrongUnits=false;
+ const ctx={role:'edit',api:async p=>{const q=new URL(p,'http://localhost').searchParams;return replayResult(q,{newsAttention:{symbol:mismatch?'600001':run.symbol,asOf:cutoff,
+  researchOnly:true,canTrade:false,canNotify:false,canTrain:false,omittedGroups:0,exactTextGroups:4,ungroupedRecords:1,
+  ruleSentiment:{version:'news-context-v2',scope:'unique-local-exact-body-groups',sourceWindow:'three-china-calendar-days',counts:{good:1,bad:1,neutral:0,unknown:wrongUnits?3:2},totalClassifications:5,retractedEvents:1,ambiguousChains:0,marketSentiment:null,predictiveValueCertified:false,sourceAuthenticityCertified:false},
+  rows:[{activeRecords:1,refs:['original-news-ref'],ruleSentiment:{status:'unknown',type:null,reason:'REVISION_CONFLICT'}}]}});}};
+ const view=createResearchReplay(ctx,{symbol:run.symbol,runId:run.id,asOf:cutoff});await trigger(byButton(view,'读取联动回放'));
+ assert.match(view.textContent,/本地新闻规则判断/);assert.match(view.textContent,/规则中性0/);assert.match(view.textContent,/未知文本组2/);
+ assert.match(view.textContent,/无法分组记录1/);assert.match(view.textContent,/已分组文本4/);assert.doesNotMatch(view.textContent,/文本组总数5/);
+ assert.match(view.textContent,/已撤稿事件1/);assert.match(view.textContent,/original-news-ref/);assert.match(view.textContent,/正文或证券关联已修订/);
+ assert.match(view.textContent,/不代表真实市场情绪或收益预测/);
+ mismatch=true;await trigger(byButton(view,'读取联动回放'));
+ assert.match(view.textContent,/情绪证据未知/);assert.doesNotMatch(view.textContent,/original-news-ref|规则利好1/);
+ mismatch=false;wrongUnits=true;await trigger(byButton(view,'读取联动回放'));
+ assert.match(view.textContent,/情绪证据未知/);assert.doesNotMatch(view.textContent,/original-news-ref|规则利好1/,'ungrouped records cannot be silently included in text-group counts');
+});
+
 test('I07/I08 model panel shows the same sealed baseline and correction without claiming fees or predictive value',async t=>{
  dom(t);const tools=createModelTools({role:'edit',api:async()=>modelResult({
   baseline:{runId:run.id,asOf:cutoff,originalCounts:{support:1,opposition:0,missing:2}},
@@ -192,4 +209,15 @@ test('I07 old or mismatched baseline cannot be displayed as a same-run compariso
  })},{run,asOf:cutoff,question:()=> 'support'});
  await trigger(byButton(tools.node,'明确调用已授权模型'));
  assert.match(tools.node.textContent,/有引用的合成解释/);assert.doesNotMatch(tools.node.textContent,/程序与模型对照/);
+});
+
+test('B26 model panel accepts validated reused provenance and shows zero new adapter attempts',async t=>{
+ dom(t);const tools=createModelTools({role:'edit',api:async()=>modelResult({
+  baseline:{runId:run.id,asOf:cutoff,originalCounts:{support:1,opposition:0,missing:2}},
+  comparison:{sameFrozenRun:true,sameCutoff:true,modelCalls:0,requestBytes:0,responseBytes:0,elapsedMs:1,
+   reuse:{mode:'cache',adapterCalls:0},financialCost:null,predictiveGainCertified:false}
+ })},{run,asOf:cutoff,question:()=> 'support'});
+ await trigger(byButton(tools.node,'明确调用已授权模型'));
+ assert.match(tools.node.textContent,/有引用的合成解释/);assert.match(tools.node.textContent,/模型请求尝试\s*0/);
+ assert.match(tools.node.textContent,/未知：未取得费用回执/);assert.doesNotMatch(tools.node.textContent,/模型回执缺少/);
 });

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "sourceHead": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+  "sourceTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+  "entries": [
+    {
+      "path": "README.md",
+      "bytes": 1172,
+      "sha256": "79220083b08b8a84097e84f9085f43bed4b752fda4ff1ae6ae2a3eb146e5b7df"
+    },
+    {
+      "path": "field-consumer-disposition.json",
+      "bytes": 285357,
+      "sha256": "2ca75d39839ae32b28c902a74478d549db319c1bbd418f4dafc06531961e453d"
+    },
+    {
+      "path": "field-consumer-disposition.md",
+      "bytes": 5127,
+      "sha256": "712eb06bfdd41968c9de0075cdacf8431cd7030cc7f500807de7978183bc8c47"
+    },
+    {
+      "path": "field-consumer-independent-review.json",
+      "bytes": 47387,
+      "sha256": "b1d16f41dc1a00e4eb52424a72897e1f2ca04e9fe96d3d804169bf0fd975a440"
+    },
+    {
+      "path": "independent-exit-review.json",
+      "bytes": 16678,
+      "sha256": "9e135fff997e8d5b737cef69c4f0a524ee2dda56756d2947b061a8b04e3603b4"
+    }
+  ],
+  "scope": "Original candidate disposition and existing consumer field review; no new data admission or provider calls",
+  "exactCandidateAcceptance": "Conditional on this candidate original mandatory gates and normal same-tree merge."
+}

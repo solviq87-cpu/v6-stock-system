@@ -434,3 +434,84 @@ test('damaged, replaced, busy and unavailable notification read guards preserve 
   assert.deepEqual(fs.readFileSync(file), original);
   assert.equal(read().revision,1);
 });
+
+test('receipt persistence retries only temporary read contention before and after the durable append', t => {
+  const x = fixture(t), reservation = x.journal.reserve(x.event);
+  const read = store.readEventsWithGuard, append = store.appendEvent;
+  let remaining = 2, busyReads = 0, appends = 0;
+  store.readEventsWithGuard = root => {
+    if (root === x.directory() && remaining-- > 0) {
+      busyReads++;
+      throw Object.assign(Error('研究档案读锁暂忙'), {lockCode: 'ACCOUNT_BUSY'});
+    }
+    return read(root);
+  };
+  store.appendEvent = (root, ...args) => {
+    const result = append(root, ...args);
+    if (root === x.directory()) { appends++; remaining = 2; }
+    return result;
+  };
+  try {
+    const result = x.journal.recordReceipt(reservation, {status: 'gateway-accepted'});
+    assert.equal(result.recorded, true); assert.equal(result.status, 'gateway-accepted');
+    assert.equal(result.receiverConfirmed, false); assert.equal(result.revision, 2);
+    assert.equal(busyReads, 4); assert.equal(appends, 1);
+  } finally { store.readEventsWithGuard = read; store.appendEvent = append; }
+  assert.equal(x.journal.recordReceipt(reservation, {status: 'gateway-accepted'}).recorded, false);
+  assert.equal(x.journal.reserve(x.event).reserved, false);
+});
+
+test('persistent receipt read contention is bounded and does not replace original reservation', t => {
+  const x = fixture(t), reservation = x.journal.reserve(x.event), read = store.readEventsWithGuard;
+  let calls = 0;
+  store.readEventsWithGuard = () => {
+    calls++;
+    throw Object.assign(Error('研究档案读锁暂忙'), {lockCode: 'ACCOUNT_BUSY'});
+  };
+  try {
+    assert.throws(() => x.journal.recordReceipt(reservation, {status: 'gateway-rejected'}), {lockCode: 'ACCOUNT_BUSY'});
+    assert.equal(calls, 4);
+  } finally { store.readEventsWithGuard = read; }
+  assert.equal(x.journal.read(x.event.eventId).revision, 1);
+  assert.equal(x.journal.reserve(x.event).reserved, false);
+});
+
+test('a busy read followed by an integrity error is not retried or replaced by a blank journal', t => {
+  const x = fixture(t), reservation = x.journal.reserve(x.event), read = store.readEventsWithGuard;
+  let calls = 0;
+  store.readEventsWithGuard = () => {
+    if (++calls === 1) throw Object.assign(Error('研究档案读锁暂忙'), {lockCode: 'ACCOUNT_BUSY'});
+    throw Error('研究历史完整性校验失败');
+  };
+  try {
+    assert.throws(() => x.journal.recordReceipt(reservation, {status: 'gateway-rejected'}), /完整性/);
+    assert.equal(calls, 2);
+  } finally { store.readEventsWithGuard = read; }
+  assert.equal(x.journal.read(x.event.eventId).revision, 1);
+  assert.equal(x.journal.reserve(x.event).reserved, false);
+});
+
+test('exhausted readback contention cannot erase a committed receipt or permit duplicate sending', t => {
+  const x = fixture(t), reservation = x.journal.reserve(x.event), read = store.readEventsWithGuard, append = store.appendEvent;
+  let committed = false, calls = 0;
+  store.readEventsWithGuard = root => {
+    if (committed && root === x.directory()) {
+      calls++;
+      throw Object.assign(Error('研究档案读锁暂忙'), {lockCode: 'ACCOUNT_BUSY'});
+    }
+    return read(root);
+  };
+  store.appendEvent = (root, ...args) => {
+    const result = append(root, ...args);
+    if (root === x.directory()) committed = true;
+    return result;
+  };
+  try {
+    assert.throws(() => x.journal.recordReceipt(reservation, {status: 'gateway-accepted'}), {lockCode: 'ACCOUNT_BUSY'});
+    assert.equal(calls, 4);
+  } finally { store.readEventsWithGuard = read; store.appendEvent = append; }
+  const result = x.journal.read(x.event.eventId);
+  assert.equal(result.revision, 2); assert.equal(result.status, 'gateway-accepted');
+  assert.equal(x.journal.recordReceipt(reservation, {status: 'gateway-accepted'}).recorded, false);
+  assert.equal(x.journal.reserve(x.event).reserved, false);
+});

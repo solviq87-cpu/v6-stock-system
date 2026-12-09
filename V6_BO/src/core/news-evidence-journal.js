@@ -311,6 +311,7 @@ function queryAt(root=ROOT,{symbol=null,limit=50,offset=0,asOf=Date.now(),now=Da
   if(row.current&&row.associated&&row.evidence.kind==='original'&&
     row.evidence.source==='cninfo-operator-pdf'&&row.evidence.bodyScope==='pdf-text-layer'){
    row.financialReview=require('./fayo-e3-financial-table').reviewArchivedFinancialReport(row.evidence,{knownAt:row.recordedAt,asOf});
+   row.issuerBodyReview=require('../strategy/issuer-event-linkage').reviewArchivedIssuerBody(row);
   }
  }
  // Reconcile explicit forecast references against the same visible archive

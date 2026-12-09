@@ -1,0 +1,3906 @@
+{
+  "schemaVersion": 1,
+  "originalTaskId": "B36",
+  "originalTitle": "前端优化",
+  "originalAcceptance": "同负载双端响应与资源；#725；复用#725双端与真实浏览器资源对照",
+  "workspaceBaseCommit": "35250126ac4704e3b1d13bda5e23d81c20365a1b",
+  "workspaceWasModified": true,
+  "evidenceScope": "Original native / and /m clients, identical archived synthetic HTTP bytes and identical actions, actual Chromium resources and physical loopback HTTP. Local consumer evidence; final exact-commit CI and normal merge remain required.",
+  "implementation": "Existing app/client/ui/market behavior is reused. The measured helper runs directly in the original browser-suites manifest, using the original fayo-browser-check HTTP fixture. No production runtime, feature, polling cadence, source, authorization or performance threshold changed.",
+  "sourceFilesAtLocalMeasurement": [
+    {
+      "path": "V6_BO/scripts/fayo-frontend-resources-browser.cjs",
+      "sha256": "11eedaf22923ca7d560f05544a661f17754ad7f9db8f05f4a925939824c68ba7",
+      "gitBlob": "8153904f11d98259a2ab4468a5d3a7a212dbc278"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-browser-check.js",
+      "sha256": "be68c51529a17ef7a912dd3743015d0c4b5af3b60cb12503ab0e105db236f654",
+      "gitBlob": "6b8dde52067f3c0b781831632feba7d93050c57a"
+    },
+    {
+      "path": "V6_BO/public/nova/client.js",
+      "sha256": "47fa67f5f6b6c56258a9f34093c138b21c48f905659fe644b3426b0fb64b2215",
+      "gitBlob": "352724f191c4a645635579b9eeb7e944d2042db9"
+    },
+    {
+      "path": "V6_BO/public/nova/app.js",
+      "sha256": "7db2a1bdfcba66f56617f89388a1db71a51bc574a1cd4f98f4d63e8e1a8c9beb",
+      "gitBlob": "e9228d110d4345d86ccc8d0fe9091aec7980998d"
+    },
+    {
+      "path": "V6_BO/public/nova/ui.js",
+      "sha256": "7fe9ad4fa8db18d58f8da1d82cf53b742f17056113b01173d739e57761eb97ae",
+      "gitBlob": "fc4f92e7fc7c5a6ec4a2130735f532ede11ac33d"
+    },
+    {
+      "path": "V6_BO/public/nova/market.js",
+      "sha256": "328fbf3e03180bb60ee8f3d2ed028bacd54813907f4689b72aab6d3e7519f055",
+      "gitBlob": "241417b3a8aab0651b700071e8a75c62643ea79d"
+    },
+    {
+      "path": "V6_BO/tests/fayo-ux-acceptance-group1.test.mjs",
+      "sha256": "fae71b7a115bcbb8aeb1c020ee6a8a1c5dd6c07d08924b735398158c1b2621ec",
+      "gitBlob": "4e9926f5b4caf593c579fb962635790b2c5405f1"
+    },
+    {
+      "path": "V6_BO/tests/fayo-polling.test.js",
+      "sha256": "e676fe20cd8f49c99ce95c9dec33e12b496a6215bd4c910c6a9abd2aa029c4d2",
+      "gitBlob": "c6e5470369f47c9874e7ecc05b09361f01bd530b"
+    }
+  ],
+  "commands": {
+    "browser": "NODE_PATH=\"$CODEX_PRIMARY_RUNTIME_NODE_MODULES\" V6_UI_BROWSER=/tmp/chromium FAYO_QA_DIR=<isolated-output> node V6_BO/scripts/fayo-frontend-resources-browser.cjs",
+    "native": "node --test V6_BO/tests/fayo-ux-acceptance-group1.test.mjs V6_BO/tests/fayo-polling.test.js"
+  },
+  "nativeResults": {
+    "tests": 13,
+    "pass": 13,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "originalFailurePreserved": {
+    "log": {
+      "file": "b36-resources-first.log",
+      "bytes": 4573,
+      "sha256": "7a3de2e1a9ebf25f5241d4f5da402b69be00508561425d82e824b10cbee0c79d"
+    },
+    "cause": "The existing /usr/bin/chromium wrapper points to absent /usr/lib/chromium/chromium. The existing /tmp/chromium 143.0.7499.0 runs successfully; no browser or dependency was installed.",
+    "assertionsChangedToResolveFailure": false
+  },
+  "logs": [
+    {
+      "file": "b36-resources-second.log",
+      "bytes": 693,
+      "sha256": "8d2066faac5c4731a9cfea90c9404512c3bcea45da4dc372da47d24e3bc4e03c"
+    },
+    {
+      "file": "b36-resources-final-local.log",
+      "bytes": 695,
+      "sha256": "a4d3cfb0129d318d1b191a95c0611dd988d299aaa62b4a4a40f7c3bc297cf44a"
+    },
+    {
+      "file": "b36-native-consumers.log",
+      "bytes": 1602,
+      "sha256": "18e4b9143f5287262bf25854dee9e84b5af665aa2cd057905d69cc28553c6456"
+    }
+  ],
+  "actualBrowserReport": {
+    "schemaVersion": 1,
+    "originalTaskId": "B36",
+    "scope": "same synthetic retained research payload and actions, actual native / and /m Chromium pages and localhost HTTP; no physical-device, live-market or production-SLA claim",
+    "browserVersion": "143.0.7499.0",
+    "nodeVersion": "v24.22.3",
+    "platform": "linux",
+    "architecture": "x64",
+    "cpuCount": 9,
+    "viewportOrder": [
+      390,
+      1440,
+      1440,
+      390
+    ],
+    "snapshotSha256": "088da81241541052099cfd15ab5e8cccd950988b7c9c3665707a66260a07b83d",
+    "snapshotBytes": 53613,
+    "cpuMeaning": "Chromium Performance-domain cumulative task/script/layout/style seconds; not whole-host CPU percentage",
+    "heapMeaning": "peak of explicit JSHeapUsedSize samples, not whole-browser RSS or continuous peak",
+    "networkMeaning": "physical fixture HTTP requests and response body bytes; no TLS/header accounting or external provider calls",
+    "timingMeaning": "navigation-to-ready and completed action-to-render observations on this machine; no new performance threshold or production improvement percentage",
+    "summary": [
+      {
+        "width": 390,
+        "runs": 2,
+        "coldReadyMedianMs": 499.458,
+        "manualSamples": 10,
+        "manualP50Ms": 104.964,
+        "manualP95Ms": 199.106,
+        "browserTaskMedianSeconds": 0.684,
+        "sampledHeapPeakBytes": 5516364,
+        "physicalRequests": [
+          80,
+          80
+        ],
+        "recoveryStateReads": [
+          2,
+          2
+        ]
+      },
+      {
+        "width": 1440,
+        "runs": 2,
+        "coldReadyMedianMs": 337.243,
+        "manualSamples": 10,
+        "manualP50Ms": 91.215,
+        "manualP95Ms": 119.971,
+        "browserTaskMedianSeconds": 0.51,
+        "sampledHeapPeakBytes": 5505968,
+        "physicalRequests": [
+          80,
+          80
+        ],
+        "recoveryStateReads": [
+          2,
+          2
+        ]
+      }
+    ],
+    "observations": [
+      {
+        "run": 1,
+        "width": 390,
+        "height": 900,
+        "snapshotSha256": "088da81241541052099cfd15ab5e8cccd950988b7c9c3665707a66260a07b83d",
+        "rows": 8,
+        "manualActions": 5,
+        "reconnectEvents": 80,
+        "coldReadyMs": 596.422,
+        "manualResponseMs": [
+          168.861,
+          199.106,
+          125.193,
+          127.955,
+          95.05
+        ],
+        "recoveryObservationMs": 1187.738,
+        "physicalHttp": {
+          "requests": 80,
+          "byPath": {
+            "/m": 1,
+            "/nova/fayo.css": 1,
+            "/nova/product-shell.css": 1,
+            "/nova/decision-brief.css": 1,
+            "/nova/mark.svg": 2,
+            "/nova/app.js": 1,
+            "/nova/opportunity-radar.js": 1,
+            "/nova/product-workspaces.mjs": 1,
+            "/nova/stock-timeline.js": 1,
+            "/nova/shortline/context.mjs": 1,
+            "/nova/ui.js": 1,
+            "/nova/client.js": 1,
+            "/nova/market.js": 1,
+            "/nova/terminal-workbench.js": 1,
+            "/nova/push-log-readout.mjs": 1,
+            "/nova/mobile-viewport.mjs": 1,
+            "/nova/daily-pick-review.mjs": 1,
+            "/nova/radar-receipt-view.mjs": 1,
+            "/nova/opportunity-watch.mjs": 1,
+            "/nova/discovery-map.mjs": 1,
+            "/nova/stock-roles.js": 1,
+            "/nova/market-evidence.js": 1,
+            "/nova/decision-view.mjs": 1,
+            "/nova/decision-sector-context.mjs": 1,
+            "/nova/intelligence-view.mjs": 1,
+            "/nova/close-review.js": 1,
+            "/nova/decision-brief.mjs": 1,
+            "/nova/home-layout.js": 1,
+            "/nova/risk-workbench-view.mjs": 1,
+            "/nova/evolution-view.js": 1,
+            "/nova/evidence-workbench.mjs": 1,
+            "/nova/index-continuity-view.mjs": 1,
+            "/nova/decision-model.mjs": 1,
+            "/nova/system-picks.mjs": 1,
+            "/nova/review-pool.js": 1,
+            "/nova/participation-lifecycle.js": 1,
+            "/nova/tactics-view.js": 1,
+            "/nova/radar-cohort-view.mjs": 1,
+            "/nova/treemap-binary.mjs": 1,
+            "/nova/command-selection.mjs": 1,
+            "/nova/decision-mini-kline.mjs": 1,
+            "/nova/execution-evidence.mjs": 1,
+            "/nova/dabanke-view.js": 1,
+            "/nova/home-session.mjs": 1,
+            "/nova/home-pick-readout.mjs": 1,
+            "/nova/tactics.js": 1,
+            "/nova/research-card-archive.mjs": 1,
+            "/nova/automatic-research.js": 1,
+            "/nova/risk-workbench-read-scope.mjs": 1,
+            "/api/lock/status": 1,
+            "/api/state": 8,
+            "/api/config": 8,
+            "/api/quant-picks": 8,
+            "/nova/shortline/web-notices.mjs": 1,
+            "/api/stream": 1,
+            "/nova/shortline/book-session.mjs": 1,
+            "/nova/shortline/factor-dictionary.mjs": 1,
+            "/api/research/shortline": 1
+          },
+          "responseBodyBytes": 1748263,
+          "manualStateReads": 5,
+          "recoveryStateReads": 2,
+          "maxConcurrentStateReads": 1
+        },
+        "browser": {
+          "taskSeconds": 0.812,
+          "scriptSeconds": 0.018,
+          "layoutSeconds": 0.19,
+          "styleSeconds": 0.032,
+          "coldTaskSeconds": 0.492,
+          "sampledHeapPeakBytes": 5516364,
+          "readyHeapBytes": 3259260,
+          "finalHeapBytes": 5516364,
+          "readyNodes": 1410,
+          "finalNodes": 6080,
+          "longTasks": [
+            {
+              "start": 73.29999999981374,
+              "duration": 92
+            },
+            {
+              "start": 432.8999999994412,
+              "duration": 54
+            }
+          ]
+        },
+        "sourceResources": [
+          {
+            "path": "/nova/app.js",
+            "sha256": "7db2a1bdfcba66f56617f89388a1db71a51bc574a1cd4f98f4d63e8e1a8c9beb"
+          },
+          {
+            "path": "/nova/automatic-research.js",
+            "sha256": "5bd5d3b376dacd209f49e58e90c1d3fd91e74a2f98aaac8161a2f5c6bd78bd9d"
+          },
+          {
+            "path": "/nova/client.js",
+            "sha256": "47fa67f5f6b6c56258a9f34093c138b21c48f905659fe644b3426b0fb64b2215"
+          },
+          {
+            "path": "/nova/close-review.js",
+            "sha256": "db7213c9330e157174fc81358b68e98cfc574a23a7693386f56c954b16ab54ea"
+          },
+          {
+            "path": "/nova/command-selection.mjs",
+            "sha256": "e1276fa53d09e0cfc27b26be99f01a4d1df1ef92082a89c725056750cb532180"
+          },
+          {
+            "path": "/nova/dabanke-view.js",
+            "sha256": "bb6c840216d636a7b2b30c66a3f7dc3a8da26aa90d8dd1c3a53a60f3fe8720ae"
+          },
+          {
+            "path": "/nova/daily-pick-review.mjs",
+            "sha256": "978e9ec87b75debe997e519167b61f82a88db8bcea83f486da91304ade58edc5"
+          },
+          {
+            "path": "/nova/decision-brief.css",
+            "sha256": "6938519977444091ed1db01d48bc391156cb1951041ec13b7e500e569d0c4441"
+          },
+          {
+            "path": "/nova/decision-brief.mjs",
+            "sha256": "2a9f1b897cc5c09281a6d43acda9b837af3fee7ff035194a364e9c8f4c38e1f7"
+          },
+          {
+            "path": "/nova/decision-mini-kline.mjs",
+            "sha256": "818c2e0ef7ba9770ab18ddc1aae3a15ce9ee3e7854d478ace3f7e09b95d4de2a"
+          },
+          {
+            "path": "/nova/decision-model.mjs",
+            "sha256": "ea0fcc1e2940942c22d1705061ebb0d03a0d28dfd7eec73cd49d2c4680bb358d"
+          },
+          {
+            "path": "/nova/decision-sector-context.mjs",
+            "sha256": "9af478571f3a595861039bfede94325be30849379611769c84ce6a3714037b33"
+          },
+          {
+            "path": "/nova/decision-view.mjs",
+            "sha256": "78ac55f1fe818d461a6cc815226637accb6d8dcd2d6b76560b0cbd0c2c31705e"
+          },
+          {
+            "path": "/nova/discovery-map.mjs",
+            "sha256": "2a92c3f3c92a35f39b81aaabcb765ba7ae89ad04a848eb3e4cad4a563930c369"
+          },
+          {
+            "path": "/nova/evidence-workbench.mjs",
+            "sha256": "56a466d0884b67468aaccea7f24446c0fd79f11032f7dbac4093d57c64d458d6"
+          },
+          {
+            "path": "/nova/evolution-view.js",
+            "sha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962"
+          },
+          {
+            "path": "/nova/execution-evidence.mjs",
+            "sha256": "042bbf800aa5d86c41c77eee950e9ee316b475394f30fa0e9a4ced12c90becc9"
+          },
+          {
+            "path": "/nova/fayo.css",
+            "sha256": "3cf3f100be83b0f38e26b866a4320fca995c5ee9a14244aa140e4e0797d544a8"
+          },
+          {
+            "path": "/nova/home-layout.js",
+            "sha256": "aa54e3ed387ea1636b7a0a7888eb05c84b16cb614c906a36cb9e80cfbd7ff7ed"
+          },
+          {
+            "path": "/nova/home-pick-readout.mjs",
+            "sha256": "66a8ef7969cdde159e20a66438e2e0b848ab3da806106405ce0c8846e75454fb"
+          },
+          {
+            "path": "/nova/home-session.mjs",
+            "sha256": "355baa65f49d7a4b47d958e18b8822ac3232962b225ab71d7c2a1fb221f3707b"
+          },
+          {
+            "path": "/nova/index-continuity-view.mjs",
+            "sha256": "322b22624e7b77db64b26b722fa89576a95e495c92bb20cace7e52b0ac0ee9a6"
+          },
+          {
+            "path": "/nova/intelligence-view.mjs",
+            "sha256": "a60c084781ea25c1942bfd54ecb59017c1be755e31c1efd589ce21dcab660bed"
+          },
+          {
+            "path": "/nova/market-evidence.js",
+            "sha256": "a190d96db4c0d9085114d62677add462adc51552620ce785fef1f3882624a9bb"
+          },
+          {
+            "path": "/nova/market.js",
+            "sha256": "328fbf3e03180bb60ee8f3d2ed028bacd54813907f4689b72aab6d3e7519f055"
+          },
+          {
+            "path": "/nova/mobile-viewport.mjs",
+            "sha256": "f28227b6399eb14fedf3c3766edda7af9714a508351c9e28458cf5ce7cdb7b46"
+          },
+          {
+            "path": "/nova/opportunity-radar.js",
+            "sha256": "79dc9c0b36fa7a0ddd0a5059ddc1d93867813a828dd4bafcc47cf8657f605c9c"
+          },
+          {
+            "path": "/nova/opportunity-watch.mjs",
+            "sha256": "1af5c7ddcd113a867c4d3274d6479adaca5eae1cae5619f44ee2beea7dde0768"
+          },
+          {
+            "path": "/nova/participation-lifecycle.js",
+            "sha256": "810e9f2e3ee6ece83898cdcacb5acdb127fe7903d0dd30277b94b9c50fa6431c"
+          },
+          {
+            "path": "/nova/product-shell.css",
+            "sha256": "2b3dfbcb3d8f5a203ed2ef1dcfc8abeba855e0cf491ffad23752e89d7b689021"
+          },
+          {
+            "path": "/nova/product-workspaces.mjs",
+            "sha256": "3ae732b65b1949e3f72f90da81d73ebbb90e157db31ee3810428744a26f805b0"
+          },
+          {
+            "path": "/nova/push-log-readout.mjs",
+            "sha256": "968658e20762f061880750d5cc2c753759607915d8be7164741d494634ccdcdd"
+          },
+          {
+            "path": "/nova/radar-cohort-view.mjs",
+            "sha256": "a0e1a83ec2c0d435765db6618b3d1ca8eb114a99904d782ee86eac06fdd37e7f"
+          },
+          {
+            "path": "/nova/radar-receipt-view.mjs",
+            "sha256": "a8b29abda12df3fb2e0944ed6976bb119606e3a59bb995aee95b12dc946d1190"
+          },
+          {
+            "path": "/nova/research-card-archive.mjs",
+            "sha256": "fc58eaba7b9d9085d9e5c68c013e8190596d5536e1b9f1d34b714a36d362d24e"
+          },
+          {
+            "path": "/nova/review-pool.js",
+            "sha256": "fc760709b103557442adc36a3ce788b48f5081cba2828e5e7fe7799ed33bb5ed"
+          },
+          {
+            "path": "/nova/risk-workbench-read-scope.mjs",
+            "sha256": "472c992769994dc434004a3894f2bcbc02848764fc6644404055aa53be8a4194"
+          },
+          {
+            "path": "/nova/risk-workbench-view.mjs",
+            "sha256": "37bff4f599574fe3f8aba8d0b3a0f404a750c1ee5f0997a284d2eb28fcd6402f"
+          },
+          {
+            "path": "/nova/shortline/book-session.mjs",
+            "sha256": "c44d48a4555810623d42dca2f1a518924988023767f7d6aaec50ab72712aae85"
+          },
+          {
+            "path": "/nova/shortline/context.mjs",
+            "sha256": "9b10504ee61b16eafe3ff1b1793fb36470d39895be4e1e2cef05207920e9922b"
+          },
+          {
+            "path": "/nova/shortline/factor-dictionary.mjs",
+            "sha256": "9eced6f53aedbd87eb504ef2d5bd967cf9925d335ee95cefb2ecaaca1888ac89"
+          },
+          {
+            "path": "/nova/shortline/web-notices.mjs",
+            "sha256": "4a580184afa48e0617eb63cdb0c03c26b91f292d2251e74b47af480fbbdcbf78"
+          },
+          {
+            "path": "/nova/stock-roles.js",
+            "sha256": "9a49b7c78ae63d79bca4882859cd2d0b4fe0bb4d5c2fc6351c324c84694d5d12"
+          },
+          {
+            "path": "/nova/stock-timeline.js",
+            "sha256": "dd5bab49abfb6d656e89c657b524d79727c39784c974c35ae0727afdae1cd1dd"
+          },
+          {
+            "path": "/nova/system-picks.mjs",
+            "sha256": "ee32e9d7789246c0473562c7d1e9839f502a6352a55c4141282a97ee8b13cb4b"
+          },
+          {
+            "path": "/nova/tactics-view.js",
+            "sha256": "00ad147c6758929fc15bea58ea842dd023facf398b9308df290a638f89cc86d2"
+          },
+          {
+            "path": "/nova/tactics.js",
+            "sha256": "f78517861e02342d6722791b31b703c13a4eba9b9baee57ec06ec8107b009138"
+          },
+          {
+            "path": "/nova/terminal-workbench.js",
+            "sha256": "ab9f8402ca09b32a43771126f45d096311850c17faf50f3219d3b3ee35f70490"
+          },
+          {
+            "path": "/nova/treemap-binary.mjs",
+            "sha256": "16aa680f39365bea3eb077517392f0e9b7a4bc043dac52ab6cc951cfb21848f9"
+          },
+          {
+            "path": "/nova/ui.js",
+            "sha256": "7fe9ad4fa8db18d58f8da1d82cf53b742f17056113b01173d739e57761eb97ae"
+          }
+        ],
+        "resourceTimings": [
+          {
+            "path": "/nova/fayo.css",
+            "type": "link",
+            "encodedBodySize": 202566,
+            "decodedBodySize": 202566,
+            "transferSize": 202866,
+            "duration": 24.399999999441206
+          },
+          {
+            "path": "/nova/product-shell.css",
+            "type": "link",
+            "encodedBodySize": 58029,
+            "decodedBodySize": 58029,
+            "transferSize": 58329,
+            "duration": 24.899999999441206
+          },
+          {
+            "path": "/nova/decision-brief.css",
+            "type": "link",
+            "encodedBodySize": 8882,
+            "decodedBodySize": 8882,
+            "transferSize": 9182,
+            "duration": 26.799999999813735
+          },
+          {
+            "path": "/nova/app.js",
+            "type": "script",
+            "encodedBodySize": 62637,
+            "decodedBodySize": 62637,
+            "transferSize": 62937,
+            "duration": 30.200000000186265
+          },
+          {
+            "path": "/nova/mark.svg",
+            "type": "img",
+            "encodedBodySize": 1074,
+            "decodedBodySize": 1074,
+            "transferSize": 1374,
+            "duration": 29.40000000037253
+          },
+          {
+            "path": "/nova/opportunity-radar.js",
+            "type": "script",
+            "encodedBodySize": 28912,
+            "decodedBodySize": 28912,
+            "transferSize": 29212,
+            "duration": 18.5
+          },
+          {
+            "path": "/nova/product-workspaces.mjs",
+            "type": "script",
+            "encodedBodySize": 3241,
+            "decodedBodySize": 3241,
+            "transferSize": 3541,
+            "duration": 20.899999999441206
+          },
+          {
+            "path": "/nova/stock-timeline.js",
+            "type": "script",
+            "encodedBodySize": 5058,
+            "decodedBodySize": 5058,
+            "transferSize": 5358,
+            "duration": 22
+          },
+          {
+            "path": "/nova/shortline/context.mjs",
+            "type": "script",
+            "encodedBodySize": 1013,
+            "decodedBodySize": 1013,
+            "transferSize": 1313,
+            "duration": 23.5
+          },
+          {
+            "path": "/nova/ui.js",
+            "type": "script",
+            "encodedBodySize": 19275,
+            "decodedBodySize": 19275,
+            "transferSize": 19575,
+            "duration": 25.5
+          },
+          {
+            "path": "/nova/client.js",
+            "type": "script",
+            "encodedBodySize": 26885,
+            "decodedBodySize": 26885,
+            "transferSize": 27185,
+            "duration": 26.799999999813735
+          },
+          {
+            "path": "/nova/push-log-readout.mjs",
+            "type": "script",
+            "encodedBodySize": 19006,
+            "decodedBodySize": 19006,
+            "transferSize": 19306,
+            "duration": 30.200000000186265
+          },
+          {
+            "path": "/nova/terminal-workbench.js",
+            "type": "script",
+            "encodedBodySize": 52800,
+            "decodedBodySize": 52800,
+            "transferSize": 53100,
+            "duration": 30.09999999962747
+          },
+          {
+            "path": "/nova/market.js",
+            "type": "script",
+            "encodedBodySize": 176816,
+            "decodedBodySize": 176816,
+            "transferSize": 177116,
+            "duration": 28.90000000037253
+          },
+          {
+            "path": "/nova/mobile-viewport.mjs",
+            "type": "script",
+            "encodedBodySize": 3195,
+            "decodedBodySize": 3195,
+            "transferSize": 3495,
+            "duration": 30.100000000558794
+          },
+          {
+            "path": "/nova/daily-pick-review.mjs",
+            "type": "script",
+            "encodedBodySize": 16358,
+            "decodedBodySize": 16358,
+            "transferSize": 16658,
+            "duration": 28.5
+          },
+          {
+            "path": "/nova/radar-receipt-view.mjs",
+            "type": "script",
+            "encodedBodySize": 28010,
+            "decodedBodySize": 28010,
+            "transferSize": 28310,
+            "duration": 29.5
+          },
+          {
+            "path": "/nova/opportunity-watch.mjs",
+            "type": "script",
+            "encodedBodySize": 3780,
+            "decodedBodySize": 3780,
+            "transferSize": 4080,
+            "duration": 30.700000000186265
+          },
+          {
+            "path": "/nova/discovery-map.mjs",
+            "type": "script",
+            "encodedBodySize": 4529,
+            "decodedBodySize": 4529,
+            "transferSize": 4829,
+            "duration": 31.5
+          },
+          {
+            "path": "/nova/stock-roles.js",
+            "type": "script",
+            "encodedBodySize": 5658,
+            "decodedBodySize": 5658,
+            "transferSize": 5958,
+            "duration": 31.5
+          },
+          {
+            "path": "/nova/market-evidence.js",
+            "type": "script",
+            "encodedBodySize": 37988,
+            "decodedBodySize": 37988,
+            "transferSize": 38288,
+            "duration": 32.200000000186265
+          },
+          {
+            "path": "/nova/decision-brief.mjs",
+            "type": "script",
+            "encodedBodySize": 15635,
+            "decodedBodySize": 15635,
+            "transferSize": 15935,
+            "duration": 37.700000000186265
+          },
+          {
+            "path": "/nova/decision-sector-context.mjs",
+            "type": "script",
+            "encodedBodySize": 8604,
+            "decodedBodySize": 8604,
+            "transferSize": 8904,
+            "duration": 35.700000000186265
+          },
+          {
+            "path": "/nova/decision-view.mjs",
+            "type": "script",
+            "encodedBodySize": 19032,
+            "decodedBodySize": 19032,
+            "transferSize": 19332,
+            "duration": 33.700000000186265
+          },
+          {
+            "path": "/nova/home-layout.js",
+            "type": "script",
+            "encodedBodySize": 13630,
+            "decodedBodySize": 13630,
+            "transferSize": 13930,
+            "duration": 37.60000000055879
+          },
+          {
+            "path": "/nova/intelligence-view.mjs",
+            "type": "script",
+            "encodedBodySize": 35752,
+            "decodedBodySize": 35752,
+            "transferSize": 36052,
+            "duration": 35.700000000186265
+          },
+          {
+            "path": "/nova/close-review.js",
+            "type": "script",
+            "encodedBodySize": 32462,
+            "decodedBodySize": 32462,
+            "transferSize": 32762,
+            "duration": 35.700000000186265
+          },
+          {
+            "path": "/nova/risk-workbench-view.mjs",
+            "type": "script",
+            "encodedBodySize": 45553,
+            "decodedBodySize": 45553,
+            "transferSize": 45853,
+            "duration": 38.5
+          },
+          {
+            "path": "/nova/evolution-view.js",
+            "type": "script",
+            "encodedBodySize": 38728,
+            "decodedBodySize": 38728,
+            "transferSize": 39028,
+            "duration": 40.09999999962747
+          },
+          {
+            "path": "/nova/evidence-workbench.mjs",
+            "type": "script",
+            "encodedBodySize": 52802,
+            "decodedBodySize": 52802,
+            "transferSize": 53102,
+            "duration": 40.59999999962747
+          },
+          {
+            "path": "/nova/index-continuity-view.mjs",
+            "type": "script",
+            "encodedBodySize": 6066,
+            "decodedBodySize": 6066,
+            "transferSize": 6366,
+            "duration": 32.59999999962747
+          },
+          {
+            "path": "/nova/decision-model.mjs",
+            "type": "script",
+            "encodedBodySize": 8785,
+            "decodedBodySize": 8785,
+            "transferSize": 9085,
+            "duration": 32.299999999813735
+          },
+          {
+            "path": "/nova/system-picks.mjs",
+            "type": "script",
+            "encodedBodySize": 3585,
+            "decodedBodySize": 3585,
+            "transferSize": 3885,
+            "duration": 32.19999999925494
+          },
+          {
+            "path": "/nova/review-pool.js",
+            "type": "script",
+            "encodedBodySize": 9942,
+            "decodedBodySize": 9942,
+            "transferSize": 10242,
+            "duration": 32.40000000037253
+          },
+          {
+            "path": "/nova/participation-lifecycle.js",
+            "type": "script",
+            "encodedBodySize": 43081,
+            "decodedBodySize": 43081,
+            "transferSize": 43381,
+            "duration": 33.60000000055879
+          },
+          {
+            "path": "/nova/tactics-view.js",
+            "type": "script",
+            "encodedBodySize": 6582,
+            "decodedBodySize": 6582,
+            "transferSize": 6882,
+            "duration": 35.40000000037253
+          },
+          {
+            "path": "/nova/radar-cohort-view.mjs",
+            "type": "script",
+            "encodedBodySize": 17446,
+            "decodedBodySize": 17446,
+            "transferSize": 17746,
+            "duration": 16.300000000745058
+          },
+          {
+            "path": "/nova/treemap-binary.mjs",
+            "type": "script",
+            "encodedBodySize": 2152,
+            "decodedBodySize": 2152,
+            "transferSize": 2452,
+            "duration": 17.40000000037253
+          },
+          {
+            "path": "/nova/command-selection.mjs",
+            "type": "script",
+            "encodedBodySize": 48859,
+            "decodedBodySize": 48859,
+            "transferSize": 49159,
+            "duration": 16.5
+          },
+          {
+            "path": "/nova/decision-mini-kline.mjs",
+            "type": "script",
+            "encodedBodySize": 3931,
+            "decodedBodySize": 3931,
+            "transferSize": 4231,
+            "duration": 16.59999999962747
+          },
+          {
+            "path": "/nova/execution-evidence.mjs",
+            "type": "script",
+            "encodedBodySize": 5255,
+            "decodedBodySize": 5255,
+            "transferSize": 5555,
+            "duration": 17.5
+          },
+          {
+            "path": "/nova/dabanke-view.js",
+            "type": "script",
+            "encodedBodySize": 7568,
+            "decodedBodySize": 7568,
+            "transferSize": 7868,
+            "duration": 18.299999999813735
+          },
+          {
+            "path": "/nova/home-session.mjs",
+            "type": "script",
+            "encodedBodySize": 4143,
+            "decodedBodySize": 4143,
+            "transferSize": 4443,
+            "duration": 18.399999999441206
+          },
+          {
+            "path": "/nova/home-pick-readout.mjs",
+            "type": "script",
+            "encodedBodySize": 3021,
+            "decodedBodySize": 3021,
+            "transferSize": 3321,
+            "duration": 20.40000000037253
+          },
+          {
+            "path": "/nova/tactics.js",
+            "type": "script",
+            "encodedBodySize": 17666,
+            "decodedBodySize": 17666,
+            "transferSize": 17966,
+            "duration": 14.5
+          },
+          {
+            "path": "/nova/research-card-archive.mjs",
+            "type": "script",
+            "encodedBodySize": 2733,
+            "decodedBodySize": 2733,
+            "transferSize": 3033,
+            "duration": 14.700000000186265
+          },
+          {
+            "path": "/nova/automatic-research.js",
+            "type": "script",
+            "encodedBodySize": 3032,
+            "decodedBodySize": 3032,
+            "transferSize": 3332,
+            "duration": 15.400000000372529
+          },
+          {
+            "path": "/nova/risk-workbench-read-scope.mjs",
+            "type": "script",
+            "encodedBodySize": 16478,
+            "decodedBodySize": 16478,
+            "transferSize": 16778,
+            "duration": 11.799999999813735
+          },
+          {
+            "path": "/api/lock/status",
+            "type": "fetch",
+            "encodedBodySize": 110,
+            "decodedBodySize": 110,
+            "transferSize": 410,
+            "duration": 12.200000000186265
+          },
+          {
+            "path": "/nova/mark.svg",
+            "type": "img",
+            "encodedBodySize": 1074,
+            "decodedBodySize": 1074,
+            "transferSize": 1374,
+            "duration": 26.700000000186265
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 9.400000000372529
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 9.299999999813735
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 19.09999999962747
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 18.100000000558794
+          },
+          {
+            "path": "/nova/shortline/web-notices.mjs",
+            "type": "script",
+            "encodedBodySize": 9157,
+            "decodedBodySize": 9157,
+            "transferSize": 9457,
+            "duration": 18.700000000186265
+          },
+          {
+            "path": "/nova/shortline/book-session.mjs",
+            "type": "script",
+            "encodedBodySize": 1111,
+            "decodedBodySize": 1111,
+            "transferSize": 1411,
+            "duration": 3.900000000372529
+          },
+          {
+            "path": "/nova/shortline/factor-dictionary.mjs",
+            "type": "script",
+            "encodedBodySize": 6040,
+            "decodedBodySize": 6040,
+            "transferSize": 6340,
+            "duration": 6.7999999998137355
+          },
+          {
+            "path": "/api/research/shortline",
+            "type": "fetch",
+            "encodedBodySize": 16745,
+            "decodedBodySize": 16745,
+            "transferSize": 17045,
+            "duration": 4.400000000372529
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 13.400000000372529
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 13.300000000745058
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 6.5
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 22
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 20.5
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 8.299999999813735
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 9.900000000372529
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 9.899999999441206
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 4.7999999998137355
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 14
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 13.399999999441206
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 4.2000000001862645
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 8.700000000186265
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 8.400000000372529
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 5.300000000745058
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 25
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 6.900000000372529
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 9.900000000372529
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 9.5
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 10.100000000558794
+          }
+        ],
+        "hostLoadAverage": [
+          0.27,
+          0.42,
+          0.45
+        ],
+        "pageErrors": 0,
+        "externalRequests": 0
+      },
+      {
+        "run": 2,
+        "width": 1440,
+        "height": 900,
+        "snapshotSha256": "088da81241541052099cfd15ab5e8cccd950988b7c9c3665707a66260a07b83d",
+        "rows": 8,
+        "manualActions": 5,
+        "reconnectEvents": 80,
+        "coldReadyMs": 340.473,
+        "manualResponseMs": [
+          116.991,
+          86.216,
+          83.589,
+          82.561,
+          100.384
+        ],
+        "recoveryObservationMs": 1145.333,
+        "physicalHttp": {
+          "requests": 80,
+          "byPath": {
+            "/": 1,
+            "/nova/fayo.css": 1,
+            "/nova/product-shell.css": 1,
+            "/nova/decision-brief.css": 1,
+            "/nova/app.js": 1,
+            "/nova/mark.svg": 2,
+            "/nova/opportunity-radar.js": 1,
+            "/nova/product-workspaces.mjs": 1,
+            "/nova/stock-timeline.js": 1,
+            "/nova/shortline/context.mjs": 1,
+            "/nova/ui.js": 1,
+            "/nova/client.js": 1,
+            "/nova/market.js": 1,
+            "/nova/terminal-workbench.js": 1,
+            "/nova/push-log-readout.mjs": 1,
+            "/nova/mobile-viewport.mjs": 1,
+            "/nova/daily-pick-review.mjs": 1,
+            "/nova/radar-receipt-view.mjs": 1,
+            "/nova/opportunity-watch.mjs": 1,
+            "/nova/discovery-map.mjs": 1,
+            "/nova/stock-roles.js": 1,
+            "/nova/home-layout.js": 1,
+            "/nova/decision-view.mjs": 1,
+            "/nova/market-evidence.js": 1,
+            "/nova/decision-brief.mjs": 1,
+            "/nova/intelligence-view.mjs": 1,
+            "/nova/decision-sector-context.mjs": 1,
+            "/nova/index-continuity-view.mjs": 1,
+            "/nova/decision-model.mjs": 1,
+            "/nova/close-review.js": 1,
+            "/nova/risk-workbench-view.mjs": 1,
+            "/nova/evolution-view.js": 1,
+            "/nova/evidence-workbench.mjs": 1,
+            "/nova/system-picks.mjs": 1,
+            "/nova/review-pool.js": 1,
+            "/nova/participation-lifecycle.js": 1,
+            "/nova/tactics-view.js": 1,
+            "/nova/radar-cohort-view.mjs": 1,
+            "/nova/treemap-binary.mjs": 1,
+            "/nova/home-session.mjs": 1,
+            "/nova/home-pick-readout.mjs": 1,
+            "/nova/command-selection.mjs": 1,
+            "/nova/decision-mini-kline.mjs": 1,
+            "/nova/execution-evidence.mjs": 1,
+            "/nova/dabanke-view.js": 1,
+            "/nova/risk-workbench-read-scope.mjs": 1,
+            "/nova/tactics.js": 1,
+            "/nova/research-card-archive.mjs": 1,
+            "/nova/automatic-research.js": 1,
+            "/api/lock/status": 1,
+            "/api/state": 8,
+            "/api/config": 8,
+            "/api/quant-picks": 8,
+            "/nova/shortline/web-notices.mjs": 1,
+            "/api/stream": 1,
+            "/nova/shortline/book-session.mjs": 1,
+            "/nova/shortline/factor-dictionary.mjs": 1,
+            "/api/research/shortline": 1
+          },
+          "responseBodyBytes": 1748263,
+          "manualStateReads": 5,
+          "recoveryStateReads": 2,
+          "maxConcurrentStateReads": 1
+        },
+        "browser": {
+          "taskSeconds": 0.502,
+          "scriptSeconds": 0.016,
+          "layoutSeconds": 0.092,
+          "styleSeconds": 0.023,
+          "coldTaskSeconds": 0.257,
+          "sampledHeapPeakBytes": 5505968,
+          "readyHeapBytes": 3216576,
+          "finalHeapBytes": 5505968,
+          "readyNodes": 1409,
+          "finalNodes": 6073,
+          "longTasks": []
+        },
+        "sourceResources": [
+          {
+            "path": "/nova/app.js",
+            "sha256": "7db2a1bdfcba66f56617f89388a1db71a51bc574a1cd4f98f4d63e8e1a8c9beb"
+          },
+          {
+            "path": "/nova/automatic-research.js",
+            "sha256": "5bd5d3b376dacd209f49e58e90c1d3fd91e74a2f98aaac8161a2f5c6bd78bd9d"
+          },
+          {
+            "path": "/nova/client.js",
+            "sha256": "47fa67f5f6b6c56258a9f34093c138b21c48f905659fe644b3426b0fb64b2215"
+          },
+          {
+            "path": "/nova/close-review.js",
+            "sha256": "db7213c9330e157174fc81358b68e98cfc574a23a7693386f56c954b16ab54ea"
+          },
+          {
+            "path": "/nova/command-selection.mjs",
+            "sha256": "e1276fa53d09e0cfc27b26be99f01a4d1df1ef92082a89c725056750cb532180"
+          },
+          {
+            "path": "/nova/dabanke-view.js",
+            "sha256": "bb6c840216d636a7b2b30c66a3f7dc3a8da26aa90d8dd1c3a53a60f3fe8720ae"
+          },
+          {
+            "path": "/nova/daily-pick-review.mjs",
+            "sha256": "978e9ec87b75debe997e519167b61f82a88db8bcea83f486da91304ade58edc5"
+          },
+          {
+            "path": "/nova/decision-brief.css",
+            "sha256": "6938519977444091ed1db01d48bc391156cb1951041ec13b7e500e569d0c4441"
+          },
+          {
+            "path": "/nova/decision-brief.mjs",
+            "sha256": "2a9f1b897cc5c09281a6d43acda9b837af3fee7ff035194a364e9c8f4c38e1f7"
+          },
+          {
+            "path": "/nova/decision-mini-kline.mjs",
+            "sha256": "818c2e0ef7ba9770ab18ddc1aae3a15ce9ee3e7854d478ace3f7e09b95d4de2a"
+          },
+          {
+            "path": "/nova/decision-model.mjs",
+            "sha256": "ea0fcc1e2940942c22d1705061ebb0d03a0d28dfd7eec73cd49d2c4680bb358d"
+          },
+          {
+            "path": "/nova/decision-sector-context.mjs",
+            "sha256": "9af478571f3a595861039bfede94325be30849379611769c84ce6a3714037b33"
+          },
+          {
+            "path": "/nova/decision-view.mjs",
+            "sha256": "78ac55f1fe818d461a6cc815226637accb6d8dcd2d6b76560b0cbd0c2c31705e"
+          },
+          {
+            "path": "/nova/discovery-map.mjs",
+            "sha256": "2a92c3f3c92a35f39b81aaabcb765ba7ae89ad04a848eb3e4cad4a563930c369"
+          },
+          {
+            "path": "/nova/evidence-workbench.mjs",
+            "sha256": "56a466d0884b67468aaccea7f24446c0fd79f11032f7dbac4093d57c64d458d6"
+          },
+          {
+            "path": "/nova/evolution-view.js",
+            "sha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962"
+          },
+          {
+            "path": "/nova/execution-evidence.mjs",
+            "sha256": "042bbf800aa5d86c41c77eee950e9ee316b475394f30fa0e9a4ced12c90becc9"
+          },
+          {
+            "path": "/nova/fayo.css",
+            "sha256": "3cf3f100be83b0f38e26b866a4320fca995c5ee9a14244aa140e4e0797d544a8"
+          },
+          {
+            "path": "/nova/home-layout.js",
+            "sha256": "aa54e3ed387ea1636b7a0a7888eb05c84b16cb614c906a36cb9e80cfbd7ff7ed"
+          },
+          {
+            "path": "/nova/home-pick-readout.mjs",
+            "sha256": "66a8ef7969cdde159e20a66438e2e0b848ab3da806106405ce0c8846e75454fb"
+          },
+          {
+            "path": "/nova/home-session.mjs",
+            "sha256": "355baa65f49d7a4b47d958e18b8822ac3232962b225ab71d7c2a1fb221f3707b"
+          },
+          {
+            "path": "/nova/index-continuity-view.mjs",
+            "sha256": "322b22624e7b77db64b26b722fa89576a95e495c92bb20cace7e52b0ac0ee9a6"
+          },
+          {
+            "path": "/nova/intelligence-view.mjs",
+            "sha256": "a60c084781ea25c1942bfd54ecb59017c1be755e31c1efd589ce21dcab660bed"
+          },
+          {
+            "path": "/nova/market-evidence.js",
+            "sha256": "a190d96db4c0d9085114d62677add462adc51552620ce785fef1f3882624a9bb"
+          },
+          {
+            "path": "/nova/market.js",
+            "sha256": "328fbf3e03180bb60ee8f3d2ed028bacd54813907f4689b72aab6d3e7519f055"
+          },
+          {
+            "path": "/nova/mobile-viewport.mjs",
+            "sha256": "f28227b6399eb14fedf3c3766edda7af9714a508351c9e28458cf5ce7cdb7b46"
+          },
+          {
+            "path": "/nova/opportunity-radar.js",
+            "sha256": "79dc9c0b36fa7a0ddd0a5059ddc1d93867813a828dd4bafcc47cf8657f605c9c"
+          },
+          {
+            "path": "/nova/opportunity-watch.mjs",
+            "sha256": "1af5c7ddcd113a867c4d3274d6479adaca5eae1cae5619f44ee2beea7dde0768"
+          },
+          {
+            "path": "/nova/participation-lifecycle.js",
+            "sha256": "810e9f2e3ee6ece83898cdcacb5acdb127fe7903d0dd30277b94b9c50fa6431c"
+          },
+          {
+            "path": "/nova/product-shell.css",
+            "sha256": "2b3dfbcb3d8f5a203ed2ef1dcfc8abeba855e0cf491ffad23752e89d7b689021"
+          },
+          {
+            "path": "/nova/product-workspaces.mjs",
+            "sha256": "3ae732b65b1949e3f72f90da81d73ebbb90e157db31ee3810428744a26f805b0"
+          },
+          {
+            "path": "/nova/push-log-readout.mjs",
+            "sha256": "968658e20762f061880750d5cc2c753759607915d8be7164741d494634ccdcdd"
+          },
+          {
+            "path": "/nova/radar-cohort-view.mjs",
+            "sha256": "a0e1a83ec2c0d435765db6618b3d1ca8eb114a99904d782ee86eac06fdd37e7f"
+          },
+          {
+            "path": "/nova/radar-receipt-view.mjs",
+            "sha256": "a8b29abda12df3fb2e0944ed6976bb119606e3a59bb995aee95b12dc946d1190"
+          },
+          {
+            "path": "/nova/research-card-archive.mjs",
+            "sha256": "fc58eaba7b9d9085d9e5c68c013e8190596d5536e1b9f1d34b714a36d362d24e"
+          },
+          {
+            "path": "/nova/review-pool.js",
+            "sha256": "fc760709b103557442adc36a3ce788b48f5081cba2828e5e7fe7799ed33bb5ed"
+          },
+          {
+            "path": "/nova/risk-workbench-read-scope.mjs",
+            "sha256": "472c992769994dc434004a3894f2bcbc02848764fc6644404055aa53be8a4194"
+          },
+          {
+            "path": "/nova/risk-workbench-view.mjs",
+            "sha256": "37bff4f599574fe3f8aba8d0b3a0f404a750c1ee5f0997a284d2eb28fcd6402f"
+          },
+          {
+            "path": "/nova/shortline/book-session.mjs",
+            "sha256": "c44d48a4555810623d42dca2f1a518924988023767f7d6aaec50ab72712aae85"
+          },
+          {
+            "path": "/nova/shortline/context.mjs",
+            "sha256": "9b10504ee61b16eafe3ff1b1793fb36470d39895be4e1e2cef05207920e9922b"
+          },
+          {
+            "path": "/nova/shortline/factor-dictionary.mjs",
+            "sha256": "9eced6f53aedbd87eb504ef2d5bd967cf9925d335ee95cefb2ecaaca1888ac89"
+          },
+          {
+            "path": "/nova/shortline/web-notices.mjs",
+            "sha256": "4a580184afa48e0617eb63cdb0c03c26b91f292d2251e74b47af480fbbdcbf78"
+          },
+          {
+            "path": "/nova/stock-roles.js",
+            "sha256": "9a49b7c78ae63d79bca4882859cd2d0b4fe0bb4d5c2fc6351c324c84694d5d12"
+          },
+          {
+            "path": "/nova/stock-timeline.js",
+            "sha256": "dd5bab49abfb6d656e89c657b524d79727c39784c974c35ae0727afdae1cd1dd"
+          },
+          {
+            "path": "/nova/system-picks.mjs",
+            "sha256": "ee32e9d7789246c0473562c7d1e9839f502a6352a55c4141282a97ee8b13cb4b"
+          },
+          {
+            "path": "/nova/tactics-view.js",
+            "sha256": "00ad147c6758929fc15bea58ea842dd023facf398b9308df290a638f89cc86d2"
+          },
+          {
+            "path": "/nova/tactics.js",
+            "sha256": "f78517861e02342d6722791b31b703c13a4eba9b9baee57ec06ec8107b009138"
+          },
+          {
+            "path": "/nova/terminal-workbench.js",
+            "sha256": "ab9f8402ca09b32a43771126f45d096311850c17faf50f3219d3b3ee35f70490"
+          },
+          {
+            "path": "/nova/treemap-binary.mjs",
+            "sha256": "16aa680f39365bea3eb077517392f0e9b7a4bc043dac52ab6cc951cfb21848f9"
+          },
+          {
+            "path": "/nova/ui.js",
+            "sha256": "7fe9ad4fa8db18d58f8da1d82cf53b742f17056113b01173d739e57761eb97ae"
+          }
+        ],
+        "resourceTimings": [
+          {
+            "path": "/nova/fayo.css",
+            "type": "link",
+            "encodedBodySize": 202566,
+            "decodedBodySize": 202566,
+            "transferSize": 202866,
+            "duration": 16.200000000186265
+          },
+          {
+            "path": "/nova/product-shell.css",
+            "type": "link",
+            "encodedBodySize": 58029,
+            "decodedBodySize": 58029,
+            "transferSize": 58329,
+            "duration": 15.799999999813735
+          },
+          {
+            "path": "/nova/decision-brief.css",
+            "type": "link",
+            "encodedBodySize": 8882,
+            "decodedBodySize": 8882,
+            "transferSize": 9182,
+            "duration": 15.900000000372529
+          },
+          {
+            "path": "/nova/app.js",
+            "type": "script",
+            "encodedBodySize": 62637,
+            "decodedBodySize": 62637,
+            "transferSize": 62937,
+            "duration": 15.900000000372529
+          },
+          {
+            "path": "/nova/mark.svg",
+            "type": "img",
+            "encodedBodySize": 1074,
+            "decodedBodySize": 1074,
+            "transferSize": 1374,
+            "duration": 16.90000000037253
+          },
+          {
+            "path": "/nova/opportunity-radar.js",
+            "type": "script",
+            "encodedBodySize": 28912,
+            "decodedBodySize": 28912,
+            "transferSize": 29212,
+            "duration": 7.400000000372529
+          },
+          {
+            "path": "/nova/product-workspaces.mjs",
+            "type": "script",
+            "encodedBodySize": 3241,
+            "decodedBodySize": 3241,
+            "transferSize": 3541,
+            "duration": 7.5
+          },
+          {
+            "path": "/nova/stock-timeline.js",
+            "type": "script",
+            "encodedBodySize": 5058,
+            "decodedBodySize": 5058,
+            "transferSize": 5358,
+            "duration": 11.100000000558794
+          },
+          {
+            "path": "/nova/shortline/context.mjs",
+            "type": "script",
+            "encodedBodySize": 1013,
+            "decodedBodySize": 1013,
+            "transferSize": 1313,
+            "duration": 11
+          },
+          {
+            "path": "/nova/ui.js",
+            "type": "script",
+            "encodedBodySize": 19275,
+            "decodedBodySize": 19275,
+            "transferSize": 19575,
+            "duration": 11
+          },
+          {
+            "path": "/nova/client.js",
+            "type": "script",
+            "encodedBodySize": 26885,
+            "decodedBodySize": 26885,
+            "transferSize": 27185,
+            "duration": 11.799999999813735
+          },
+          {
+            "path": "/nova/terminal-workbench.js",
+            "type": "script",
+            "encodedBodySize": 52800,
+            "decodedBodySize": 52800,
+            "transferSize": 53100,
+            "duration": 14.400000000372529
+          },
+          {
+            "path": "/nova/market.js",
+            "type": "script",
+            "encodedBodySize": 176816,
+            "decodedBodySize": 176816,
+            "transferSize": 177116,
+            "duration": 14.700000000186265
+          },
+          {
+            "path": "/nova/push-log-readout.mjs",
+            "type": "script",
+            "encodedBodySize": 19006,
+            "decodedBodySize": 19006,
+            "transferSize": 19306,
+            "duration": 14.700000000186265
+          },
+          {
+            "path": "/nova/mobile-viewport.mjs",
+            "type": "script",
+            "encodedBodySize": 3195,
+            "decodedBodySize": 3195,
+            "transferSize": 3495,
+            "duration": 13.700000000186265
+          },
+          {
+            "path": "/nova/daily-pick-review.mjs",
+            "type": "script",
+            "encodedBodySize": 16358,
+            "decodedBodySize": 16358,
+            "transferSize": 16658,
+            "duration": 12.400000000372529
+          },
+          {
+            "path": "/nova/opportunity-watch.mjs",
+            "type": "script",
+            "encodedBodySize": 3780,
+            "decodedBodySize": 3780,
+            "transferSize": 4080,
+            "duration": 15.099999999627471
+          },
+          {
+            "path": "/nova/radar-receipt-view.mjs",
+            "type": "script",
+            "encodedBodySize": 28010,
+            "decodedBodySize": 28010,
+            "transferSize": 28310,
+            "duration": 14.399999999441206
+          },
+          {
+            "path": "/nova/discovery-map.mjs",
+            "type": "script",
+            "encodedBodySize": 4529,
+            "decodedBodySize": 4529,
+            "transferSize": 4829,
+            "duration": 16.299999999813735
+          },
+          {
+            "path": "/nova/stock-roles.js",
+            "type": "script",
+            "encodedBodySize": 5658,
+            "decodedBodySize": 5658,
+            "transferSize": 5958,
+            "duration": 16
+          },
+          {
+            "path": "/nova/decision-brief.mjs",
+            "type": "script",
+            "encodedBodySize": 15635,
+            "decodedBodySize": 15635,
+            "transferSize": 15935,
+            "duration": 25.100000000558794
+          },
+          {
+            "path": "/nova/market-evidence.js",
+            "type": "script",
+            "encodedBodySize": 37988,
+            "decodedBodySize": 37988,
+            "transferSize": 38288,
+            "duration": 24.700000000186265
+          },
+          {
+            "path": "/nova/home-layout.js",
+            "type": "script",
+            "encodedBodySize": 13630,
+            "decodedBodySize": 13630,
+            "transferSize": 13930,
+            "duration": 21.5
+          },
+          {
+            "path": "/nova/decision-view.mjs",
+            "type": "script",
+            "encodedBodySize": 19032,
+            "decodedBodySize": 19032,
+            "transferSize": 19332,
+            "duration": 21.699999999254942
+          },
+          {
+            "path": "/nova/decision-sector-context.mjs",
+            "type": "script",
+            "encodedBodySize": 8604,
+            "decodedBodySize": 8604,
+            "transferSize": 8904,
+            "duration": 29.200000000186265
+          },
+          {
+            "path": "/nova/intelligence-view.mjs",
+            "type": "script",
+            "encodedBodySize": 35752,
+            "decodedBodySize": 35752,
+            "transferSize": 36052,
+            "duration": 29
+          },
+          {
+            "path": "/nova/close-review.js",
+            "type": "script",
+            "encodedBodySize": 32462,
+            "decodedBodySize": 32462,
+            "transferSize": 32762,
+            "duration": 37
+          },
+          {
+            "path": "/nova/evolution-view.js",
+            "type": "script",
+            "encodedBodySize": 38728,
+            "decodedBodySize": 38728,
+            "transferSize": 39028,
+            "duration": 37.09999999962747
+          },
+          {
+            "path": "/nova/risk-workbench-view.mjs",
+            "type": "script",
+            "encodedBodySize": 45553,
+            "decodedBodySize": 45553,
+            "transferSize": 45853,
+            "duration": 37.09999999962747
+          },
+          {
+            "path": "/nova/evidence-workbench.mjs",
+            "type": "script",
+            "encodedBodySize": 52802,
+            "decodedBodySize": 52802,
+            "transferSize": 53102,
+            "duration": 36.90000000037253
+          },
+          {
+            "path": "/nova/index-continuity-view.mjs",
+            "type": "script",
+            "encodedBodySize": 6066,
+            "decodedBodySize": 6066,
+            "transferSize": 6366,
+            "duration": 33.40000000037253
+          },
+          {
+            "path": "/nova/decision-model.mjs",
+            "type": "script",
+            "encodedBodySize": 8785,
+            "decodedBodySize": 8785,
+            "transferSize": 9085,
+            "duration": 36
+          },
+          {
+            "path": "/nova/system-picks.mjs",
+            "type": "script",
+            "encodedBodySize": 3585,
+            "decodedBodySize": 3585,
+            "transferSize": 3885,
+            "duration": 37.799999999813735
+          },
+          {
+            "path": "/nova/review-pool.js",
+            "type": "script",
+            "encodedBodySize": 9942,
+            "decodedBodySize": 9942,
+            "transferSize": 10242,
+            "duration": 39.90000000037253
+          },
+          {
+            "path": "/nova/participation-lifecycle.js",
+            "type": "script",
+            "encodedBodySize": 43081,
+            "decodedBodySize": 43081,
+            "transferSize": 43381,
+            "duration": 40
+          },
+          {
+            "path": "/nova/tactics-view.js",
+            "type": "script",
+            "encodedBodySize": 6582,
+            "decodedBodySize": 6582,
+            "transferSize": 6882,
+            "duration": 40.40000000037253
+          },
+          {
+            "path": "/nova/radar-cohort-view.mjs",
+            "type": "script",
+            "encodedBodySize": 17446,
+            "decodedBodySize": 17446,
+            "transferSize": 17746,
+            "duration": 23.600000000558794
+          },
+          {
+            "path": "/nova/treemap-binary.mjs",
+            "type": "script",
+            "encodedBodySize": 2152,
+            "decodedBodySize": 2152,
+            "transferSize": 2452,
+            "duration": 22.5
+          },
+          {
+            "path": "/nova/home-session.mjs",
+            "type": "script",
+            "encodedBodySize": 4143,
+            "decodedBodySize": 4143,
+            "transferSize": 4443,
+            "duration": 17
+          },
+          {
+            "path": "/nova/home-pick-readout.mjs",
+            "type": "script",
+            "encodedBodySize": 3021,
+            "decodedBodySize": 3021,
+            "transferSize": 3321,
+            "duration": 18.5
+          },
+          {
+            "path": "/nova/decision-mini-kline.mjs",
+            "type": "script",
+            "encodedBodySize": 3931,
+            "decodedBodySize": 3931,
+            "transferSize": 4231,
+            "duration": 19.799999999813735
+          },
+          {
+            "path": "/nova/execution-evidence.mjs",
+            "type": "script",
+            "encodedBodySize": 5255,
+            "decodedBodySize": 5255,
+            "transferSize": 5555,
+            "duration": 19.90000000037253
+          },
+          {
+            "path": "/nova/command-selection.mjs",
+            "type": "script",
+            "encodedBodySize": 48859,
+            "decodedBodySize": 48859,
+            "transferSize": 49159,
+            "duration": 19.200000000186265
+          },
+          {
+            "path": "/nova/dabanke-view.js",
+            "type": "script",
+            "encodedBodySize": 7568,
+            "decodedBodySize": 7568,
+            "transferSize": 7868,
+            "duration": 6.2999999998137355
+          },
+          {
+            "path": "/nova/risk-workbench-read-scope.mjs",
+            "type": "script",
+            "encodedBodySize": 16478,
+            "decodedBodySize": 16478,
+            "transferSize": 16778,
+            "duration": 6.599999999627471
+          },
+          {
+            "path": "/nova/tactics.js",
+            "type": "script",
+            "encodedBodySize": 17666,
+            "decodedBodySize": 17666,
+            "transferSize": 17966,
+            "duration": 8.600000000558794
+          },
+          {
+            "path": "/nova/research-card-archive.mjs",
+            "type": "script",
+            "encodedBodySize": 2733,
+            "decodedBodySize": 2733,
+            "transferSize": 3033,
+            "duration": 8.599999999627471
+          },
+          {
+            "path": "/nova/automatic-research.js",
+            "type": "script",
+            "encodedBodySize": 3032,
+            "decodedBodySize": 3032,
+            "transferSize": 3332,
+            "duration": 8.700000000186265
+          },
+          {
+            "path": "/api/lock/status",
+            "type": "fetch",
+            "encodedBodySize": 110,
+            "decodedBodySize": 110,
+            "transferSize": 410,
+            "duration": 6.6000000005587935
+          },
+          {
+            "path": "/nova/mark.svg",
+            "type": "img",
+            "encodedBodySize": 1074,
+            "decodedBodySize": 1074,
+            "transferSize": 1374,
+            "duration": 14.200000000186265
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 6.599999999627471
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 5.900000000372529
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 8
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 10.5
+          },
+          {
+            "path": "/nova/shortline/web-notices.mjs",
+            "type": "script",
+            "encodedBodySize": 9157,
+            "decodedBodySize": 9157,
+            "transferSize": 9457,
+            "duration": 10.099999999627471
+          },
+          {
+            "path": "/nova/shortline/book-session.mjs",
+            "type": "script",
+            "encodedBodySize": 1111,
+            "decodedBodySize": 1111,
+            "transferSize": 1411,
+            "duration": 3.2000000001862645
+          },
+          {
+            "path": "/nova/shortline/factor-dictionary.mjs",
+            "type": "script",
+            "encodedBodySize": 6040,
+            "decodedBodySize": 6040,
+            "transferSize": 6340,
+            "duration": 4
+          },
+          {
+            "path": "/api/research/shortline",
+            "type": "fetch",
+            "encodedBodySize": 16745,
+            "decodedBodySize": 16745,
+            "transferSize": 17045,
+            "duration": 5.2999999998137355
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 3.6000000005587935
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 4.1000000005587935
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 2.900000000372529
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 4.7999999998137355
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 5.099999999627471
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 6.2000000001862645
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 3.8999999994412065
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 3.7999999998137355
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 2.599999999627471
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 3.5
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 4
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 2.7999999998137355
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 8.899999999441206
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 7.2999999998137355
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 3
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 23.59999999962747
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 8.5
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 9.5
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 9.5
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 3.400000000372529
+          }
+        ],
+        "hostLoadAverage": [
+          0.27,
+          0.42,
+          0.45
+        ],
+        "pageErrors": 0,
+        "externalRequests": 0
+      },
+      {
+        "run": 3,
+        "width": 1440,
+        "height": 900,
+        "snapshotSha256": "088da81241541052099cfd15ab5e8cccd950988b7c9c3665707a66260a07b83d",
+        "rows": 8,
+        "manualActions": 5,
+        "reconnectEvents": 80,
+        "coldReadyMs": 334.013,
+        "manualResponseMs": [
+          119.971,
+          82.265,
+          100.223,
+          96.214,
+          84.833
+        ],
+        "recoveryObservationMs": 1135.235,
+        "physicalHttp": {
+          "requests": 80,
+          "byPath": {
+            "/": 1,
+            "/nova/fayo.css": 1,
+            "/nova/product-shell.css": 1,
+            "/nova/decision-brief.css": 1,
+            "/nova/app.js": 1,
+            "/nova/mark.svg": 2,
+            "/nova/opportunity-radar.js": 1,
+            "/nova/product-workspaces.mjs": 1,
+            "/nova/stock-timeline.js": 1,
+            "/nova/shortline/context.mjs": 1,
+            "/nova/ui.js": 1,
+            "/nova/client.js": 1,
+            "/nova/market.js": 1,
+            "/nova/terminal-workbench.js": 1,
+            "/nova/push-log-readout.mjs": 1,
+            "/nova/mobile-viewport.mjs": 1,
+            "/nova/daily-pick-review.mjs": 1,
+            "/nova/radar-receipt-view.mjs": 1,
+            "/nova/opportunity-watch.mjs": 1,
+            "/nova/discovery-map.mjs": 1,
+            "/nova/stock-roles.js": 1,
+            "/nova/market-evidence.js": 1,
+            "/nova/decision-brief.mjs": 1,
+            "/nova/home-layout.js": 1,
+            "/nova/decision-view.mjs": 1,
+            "/nova/decision-sector-context.mjs": 1,
+            "/nova/intelligence-view.mjs": 1,
+            "/nova/close-review.js": 1,
+            "/nova/risk-workbench-view.mjs": 1,
+            "/nova/evolution-view.js": 1,
+            "/nova/treemap-binary.mjs": 1,
+            "/nova/evidence-workbench.mjs": 1,
+            "/nova/index-continuity-view.mjs": 1,
+            "/nova/decision-model.mjs": 1,
+            "/nova/system-picks.mjs": 1,
+            "/nova/review-pool.js": 1,
+            "/nova/participation-lifecycle.js": 1,
+            "/nova/tactics-view.js": 1,
+            "/nova/radar-cohort-view.mjs": 1,
+            "/nova/command-selection.mjs": 1,
+            "/nova/decision-mini-kline.mjs": 1,
+            "/nova/execution-evidence.mjs": 1,
+            "/nova/home-session.mjs": 1,
+            "/nova/home-pick-readout.mjs": 1,
+            "/nova/dabanke-view.js": 1,
+            "/nova/risk-workbench-read-scope.mjs": 1,
+            "/nova/tactics.js": 1,
+            "/nova/research-card-archive.mjs": 1,
+            "/nova/automatic-research.js": 1,
+            "/api/lock/status": 1,
+            "/api/state": 8,
+            "/api/config": 8,
+            "/api/quant-picks": 8,
+            "/nova/shortline/web-notices.mjs": 1,
+            "/api/stream": 1,
+            "/nova/shortline/book-session.mjs": 1,
+            "/nova/shortline/factor-dictionary.mjs": 1,
+            "/api/research/shortline": 1
+          },
+          "responseBodyBytes": 1748263,
+          "manualStateReads": 5,
+          "recoveryStateReads": 2,
+          "maxConcurrentStateReads": 1
+        },
+        "browser": {
+          "taskSeconds": 0.517,
+          "scriptSeconds": 0.028,
+          "layoutSeconds": 0.057,
+          "styleSeconds": 0.016,
+          "coldTaskSeconds": 0.234,
+          "sampledHeapPeakBytes": 5495308,
+          "readyHeapBytes": 3255972,
+          "finalHeapBytes": 5495308,
+          "readyNodes": 1409,
+          "finalNodes": 6073,
+          "longTasks": []
+        },
+        "sourceResources": [
+          {
+            "path": "/nova/app.js",
+            "sha256": "7db2a1bdfcba66f56617f89388a1db71a51bc574a1cd4f98f4d63e8e1a8c9beb"
+          },
+          {
+            "path": "/nova/automatic-research.js",
+            "sha256": "5bd5d3b376dacd209f49e58e90c1d3fd91e74a2f98aaac8161a2f5c6bd78bd9d"
+          },
+          {
+            "path": "/nova/client.js",
+            "sha256": "47fa67f5f6b6c56258a9f34093c138b21c48f905659fe644b3426b0fb64b2215"
+          },
+          {
+            "path": "/nova/close-review.js",
+            "sha256": "db7213c9330e157174fc81358b68e98cfc574a23a7693386f56c954b16ab54ea"
+          },
+          {
+            "path": "/nova/command-selection.mjs",
+            "sha256": "e1276fa53d09e0cfc27b26be99f01a4d1df1ef92082a89c725056750cb532180"
+          },
+          {
+            "path": "/nova/dabanke-view.js",
+            "sha256": "bb6c840216d636a7b2b30c66a3f7dc3a8da26aa90d8dd1c3a53a60f3fe8720ae"
+          },
+          {
+            "path": "/nova/daily-pick-review.mjs",
+            "sha256": "978e9ec87b75debe997e519167b61f82a88db8bcea83f486da91304ade58edc5"
+          },
+          {
+            "path": "/nova/decision-brief.css",
+            "sha256": "6938519977444091ed1db01d48bc391156cb1951041ec13b7e500e569d0c4441"
+          },
+          {
+            "path": "/nova/decision-brief.mjs",
+            "sha256": "2a9f1b897cc5c09281a6d43acda9b837af3fee7ff035194a364e9c8f4c38e1f7"
+          },
+          {
+            "path": "/nova/decision-mini-kline.mjs",
+            "sha256": "818c2e0ef7ba9770ab18ddc1aae3a15ce9ee3e7854d478ace3f7e09b95d4de2a"
+          },
+          {
+            "path": "/nova/decision-model.mjs",
+            "sha256": "ea0fcc1e2940942c22d1705061ebb0d03a0d28dfd7eec73cd49d2c4680bb358d"
+          },
+          {
+            "path": "/nova/decision-sector-context.mjs",
+            "sha256": "9af478571f3a595861039bfede94325be30849379611769c84ce6a3714037b33"
+          },
+          {
+            "path": "/nova/decision-view.mjs",
+            "sha256": "78ac55f1fe818d461a6cc815226637accb6d8dcd2d6b76560b0cbd0c2c31705e"
+          },
+          {
+            "path": "/nova/discovery-map.mjs",
+            "sha256": "2a92c3f3c92a35f39b81aaabcb765ba7ae89ad04a848eb3e4cad4a563930c369"
+          },
+          {
+            "path": "/nova/evidence-workbench.mjs",
+            "sha256": "56a466d0884b67468aaccea7f24446c0fd79f11032f7dbac4093d57c64d458d6"
+          },
+          {
+            "path": "/nova/evolution-view.js",
+            "sha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962"
+          },
+          {
+            "path": "/nova/execution-evidence.mjs",
+            "sha256": "042bbf800aa5d86c41c77eee950e9ee316b475394f30fa0e9a4ced12c90becc9"
+          },
+          {
+            "path": "/nova/fayo.css",
+            "sha256": "3cf3f100be83b0f38e26b866a4320fca995c5ee9a14244aa140e4e0797d544a8"
+          },
+          {
+            "path": "/nova/home-layout.js",
+            "sha256": "aa54e3ed387ea1636b7a0a7888eb05c84b16cb614c906a36cb9e80cfbd7ff7ed"
+          },
+          {
+            "path": "/nova/home-pick-readout.mjs",
+            "sha256": "66a8ef7969cdde159e20a66438e2e0b848ab3da806106405ce0c8846e75454fb"
+          },
+          {
+            "path": "/nova/home-session.mjs",
+            "sha256": "355baa65f49d7a4b47d958e18b8822ac3232962b225ab71d7c2a1fb221f3707b"
+          },
+          {
+            "path": "/nova/index-continuity-view.mjs",
+            "sha256": "322b22624e7b77db64b26b722fa89576a95e495c92bb20cace7e52b0ac0ee9a6"
+          },
+          {
+            "path": "/nova/intelligence-view.mjs",
+            "sha256": "a60c084781ea25c1942bfd54ecb59017c1be755e31c1efd589ce21dcab660bed"
+          },
+          {
+            "path": "/nova/market-evidence.js",
+            "sha256": "a190d96db4c0d9085114d62677add462adc51552620ce785fef1f3882624a9bb"
+          },
+          {
+            "path": "/nova/market.js",
+            "sha256": "328fbf3e03180bb60ee8f3d2ed028bacd54813907f4689b72aab6d3e7519f055"
+          },
+          {
+            "path": "/nova/mobile-viewport.mjs",
+            "sha256": "f28227b6399eb14fedf3c3766edda7af9714a508351c9e28458cf5ce7cdb7b46"
+          },
+          {
+            "path": "/nova/opportunity-radar.js",
+            "sha256": "79dc9c0b36fa7a0ddd0a5059ddc1d93867813a828dd4bafcc47cf8657f605c9c"
+          },
+          {
+            "path": "/nova/opportunity-watch.mjs",
+            "sha256": "1af5c7ddcd113a867c4d3274d6479adaca5eae1cae5619f44ee2beea7dde0768"
+          },
+          {
+            "path": "/nova/participation-lifecycle.js",
+            "sha256": "810e9f2e3ee6ece83898cdcacb5acdb127fe7903d0dd30277b94b9c50fa6431c"
+          },
+          {
+            "path": "/nova/product-shell.css",
+            "sha256": "2b3dfbcb3d8f5a203ed2ef1dcfc8abeba855e0cf491ffad23752e89d7b689021"
+          },
+          {
+            "path": "/nova/product-workspaces.mjs",
+            "sha256": "3ae732b65b1949e3f72f90da81d73ebbb90e157db31ee3810428744a26f805b0"
+          },
+          {
+            "path": "/nova/push-log-readout.mjs",
+            "sha256": "968658e20762f061880750d5cc2c753759607915d8be7164741d494634ccdcdd"
+          },
+          {
+            "path": "/nova/radar-cohort-view.mjs",
+            "sha256": "a0e1a83ec2c0d435765db6618b3d1ca8eb114a99904d782ee86eac06fdd37e7f"
+          },
+          {
+            "path": "/nova/radar-receipt-view.mjs",
+            "sha256": "a8b29abda12df3fb2e0944ed6976bb119606e3a59bb995aee95b12dc946d1190"
+          },
+          {
+            "path": "/nova/research-card-archive.mjs",
+            "sha256": "fc58eaba7b9d9085d9e5c68c013e8190596d5536e1b9f1d34b714a36d362d24e"
+          },
+          {
+            "path": "/nova/review-pool.js",
+            "sha256": "fc760709b103557442adc36a3ce788b48f5081cba2828e5e7fe7799ed33bb5ed"
+          },
+          {
+            "path": "/nova/risk-workbench-read-scope.mjs",
+            "sha256": "472c992769994dc434004a3894f2bcbc02848764fc6644404055aa53be8a4194"
+          },
+          {
+            "path": "/nova/risk-workbench-view.mjs",
+            "sha256": "37bff4f599574fe3f8aba8d0b3a0f404a750c1ee5f0997a284d2eb28fcd6402f"
+          },
+          {
+            "path": "/nova/shortline/book-session.mjs",
+            "sha256": "c44d48a4555810623d42dca2f1a518924988023767f7d6aaec50ab72712aae85"
+          },
+          {
+            "path": "/nova/shortline/context.mjs",
+            "sha256": "9b10504ee61b16eafe3ff1b1793fb36470d39895be4e1e2cef05207920e9922b"
+          },
+          {
+            "path": "/nova/shortline/factor-dictionary.mjs",
+            "sha256": "9eced6f53aedbd87eb504ef2d5bd967cf9925d335ee95cefb2ecaaca1888ac89"
+          },
+          {
+            "path": "/nova/shortline/web-notices.mjs",
+            "sha256": "4a580184afa48e0617eb63cdb0c03c26b91f292d2251e74b47af480fbbdcbf78"
+          },
+          {
+            "path": "/nova/stock-roles.js",
+            "sha256": "9a49b7c78ae63d79bca4882859cd2d0b4fe0bb4d5c2fc6351c324c84694d5d12"
+          },
+          {
+            "path": "/nova/stock-timeline.js",
+            "sha256": "dd5bab49abfb6d656e89c657b524d79727c39784c974c35ae0727afdae1cd1dd"
+          },
+          {
+            "path": "/nova/system-picks.mjs",
+            "sha256": "ee32e9d7789246c0473562c7d1e9839f502a6352a55c4141282a97ee8b13cb4b"
+          },
+          {
+            "path": "/nova/tactics-view.js",
+            "sha256": "00ad147c6758929fc15bea58ea842dd023facf398b9308df290a638f89cc86d2"
+          },
+          {
+            "path": "/nova/tactics.js",
+            "sha256": "f78517861e02342d6722791b31b703c13a4eba9b9baee57ec06ec8107b009138"
+          },
+          {
+            "path": "/nova/terminal-workbench.js",
+            "sha256": "ab9f8402ca09b32a43771126f45d096311850c17faf50f3219d3b3ee35f70490"
+          },
+          {
+            "path": "/nova/treemap-binary.mjs",
+            "sha256": "16aa680f39365bea3eb077517392f0e9b7a4bc043dac52ab6cc951cfb21848f9"
+          },
+          {
+            "path": "/nova/ui.js",
+            "sha256": "7fe9ad4fa8db18d58f8da1d82cf53b742f17056113b01173d739e57761eb97ae"
+          }
+        ],
+        "resourceTimings": [
+          {
+            "path": "/nova/fayo.css",
+            "type": "link",
+            "encodedBodySize": 202566,
+            "decodedBodySize": 202566,
+            "transferSize": 202866,
+            "duration": 19.299999999813735
+          },
+          {
+            "path": "/nova/product-shell.css",
+            "type": "link",
+            "encodedBodySize": 58029,
+            "decodedBodySize": 58029,
+            "transferSize": 58329,
+            "duration": 25.600000000558794
+          },
+          {
+            "path": "/nova/decision-brief.css",
+            "type": "link",
+            "encodedBodySize": 8882,
+            "decodedBodySize": 8882,
+            "transferSize": 9182,
+            "duration": 27.799999999813735
+          },
+          {
+            "path": "/nova/app.js",
+            "type": "script",
+            "encodedBodySize": 62637,
+            "decodedBodySize": 62637,
+            "transferSize": 62937,
+            "duration": 28
+          },
+          {
+            "path": "/nova/mark.svg",
+            "type": "img",
+            "encodedBodySize": 1074,
+            "decodedBodySize": 1074,
+            "transferSize": 1374,
+            "duration": 28.799999999813735
+          },
+          {
+            "path": "/nova/opportunity-radar.js",
+            "type": "script",
+            "encodedBodySize": 28912,
+            "decodedBodySize": 28912,
+            "transferSize": 29212,
+            "duration": 14
+          },
+          {
+            "path": "/nova/product-workspaces.mjs",
+            "type": "script",
+            "encodedBodySize": 3241,
+            "decodedBodySize": 3241,
+            "transferSize": 3541,
+            "duration": 14.099999999627471
+          },
+          {
+            "path": "/nova/shortline/context.mjs",
+            "type": "script",
+            "encodedBodySize": 1013,
+            "decodedBodySize": 1013,
+            "transferSize": 1313,
+            "duration": 24.600000000558794
+          },
+          {
+            "path": "/nova/stock-timeline.js",
+            "type": "script",
+            "encodedBodySize": 5058,
+            "decodedBodySize": 5058,
+            "transferSize": 5358,
+            "duration": 25.100000000558794
+          },
+          {
+            "path": "/nova/ui.js",
+            "type": "script",
+            "encodedBodySize": 19275,
+            "decodedBodySize": 19275,
+            "transferSize": 19575,
+            "duration": 25.200000000186265
+          },
+          {
+            "path": "/nova/client.js",
+            "type": "script",
+            "encodedBodySize": 26885,
+            "decodedBodySize": 26885,
+            "transferSize": 27185,
+            "duration": 32.799999999813735
+          },
+          {
+            "path": "/nova/terminal-workbench.js",
+            "type": "script",
+            "encodedBodySize": 52800,
+            "decodedBodySize": 52800,
+            "transferSize": 53100,
+            "duration": 38.700000000186265
+          },
+          {
+            "path": "/nova/market.js",
+            "type": "script",
+            "encodedBodySize": 176816,
+            "decodedBodySize": 176816,
+            "transferSize": 177116,
+            "duration": 40.700000000186265
+          },
+          {
+            "path": "/nova/push-log-readout.mjs",
+            "type": "script",
+            "encodedBodySize": 19006,
+            "decodedBodySize": 19006,
+            "transferSize": 19306,
+            "duration": 40.30000000074506
+          },
+          {
+            "path": "/nova/mobile-viewport.mjs",
+            "type": "script",
+            "encodedBodySize": 3195,
+            "decodedBodySize": 3195,
+            "transferSize": 3495,
+            "duration": 38.5
+          },
+          {
+            "path": "/nova/daily-pick-review.mjs",
+            "type": "script",
+            "encodedBodySize": 16358,
+            "decodedBodySize": 16358,
+            "transferSize": 16658,
+            "duration": 21.600000000558794
+          },
+          {
+            "path": "/nova/discovery-map.mjs",
+            "type": "script",
+            "encodedBodySize": 4529,
+            "decodedBodySize": 4529,
+            "transferSize": 4829,
+            "duration": 24.09999999962747
+          },
+          {
+            "path": "/nova/opportunity-watch.mjs",
+            "type": "script",
+            "encodedBodySize": 3780,
+            "decodedBodySize": 3780,
+            "transferSize": 4080,
+            "duration": 23.399999999441206
+          },
+          {
+            "path": "/nova/radar-receipt-view.mjs",
+            "type": "script",
+            "encodedBodySize": 28010,
+            "decodedBodySize": 28010,
+            "transferSize": 28310,
+            "duration": 22.59999999962747
+          },
+          {
+            "path": "/nova/stock-roles.js",
+            "type": "script",
+            "encodedBodySize": 5658,
+            "decodedBodySize": 5658,
+            "transferSize": 5958,
+            "duration": 5.2000000001862645
+          },
+          {
+            "path": "/nova/market-evidence.js",
+            "type": "script",
+            "encodedBodySize": 37988,
+            "decodedBodySize": 37988,
+            "transferSize": 38288,
+            "duration": 7.7000000001862645
+          },
+          {
+            "path": "/nova/decision-brief.mjs",
+            "type": "script",
+            "encodedBodySize": 15635,
+            "decodedBodySize": 15635,
+            "transferSize": 15935,
+            "duration": 12
+          },
+          {
+            "path": "/nova/decision-view.mjs",
+            "type": "script",
+            "encodedBodySize": 19032,
+            "decodedBodySize": 19032,
+            "transferSize": 19332,
+            "duration": 18.200000000186265
+          },
+          {
+            "path": "/nova/home-layout.js",
+            "type": "script",
+            "encodedBodySize": 13630,
+            "decodedBodySize": 13630,
+            "transferSize": 13930,
+            "duration": 13.799999999813735
+          },
+          {
+            "path": "/nova/decision-sector-context.mjs",
+            "type": "script",
+            "encodedBodySize": 8604,
+            "decodedBodySize": 8604,
+            "transferSize": 8904,
+            "duration": 19.100000000558794
+          },
+          {
+            "path": "/nova/intelligence-view.mjs",
+            "type": "script",
+            "encodedBodySize": 35752,
+            "decodedBodySize": 35752,
+            "transferSize": 36052,
+            "duration": 19.59999999962747
+          },
+          {
+            "path": "/nova/evolution-view.js",
+            "type": "script",
+            "encodedBodySize": 38728,
+            "decodedBodySize": 38728,
+            "transferSize": 39028,
+            "duration": 22.700000000186265
+          },
+          {
+            "path": "/nova/close-review.js",
+            "type": "script",
+            "encodedBodySize": 32462,
+            "decodedBodySize": 32462,
+            "transferSize": 32762,
+            "duration": 20.200000000186265
+          },
+          {
+            "path": "/nova/risk-workbench-view.mjs",
+            "type": "script",
+            "encodedBodySize": 45553,
+            "decodedBodySize": 45553,
+            "transferSize": 45853,
+            "duration": 21.200000000186265
+          },
+          {
+            "path": "/nova/treemap-binary.mjs",
+            "type": "script",
+            "encodedBodySize": 2152,
+            "decodedBodySize": 2152,
+            "transferSize": 2452,
+            "duration": 20.5
+          },
+          {
+            "path": "/nova/evidence-workbench.mjs",
+            "type": "script",
+            "encodedBodySize": 52802,
+            "decodedBodySize": 52802,
+            "transferSize": 53102,
+            "duration": 23.299999999813735
+          },
+          {
+            "path": "/nova/index-continuity-view.mjs",
+            "type": "script",
+            "encodedBodySize": 6066,
+            "decodedBodySize": 6066,
+            "transferSize": 6366,
+            "duration": 24.699999999254942
+          },
+          {
+            "path": "/nova/decision-model.mjs",
+            "type": "script",
+            "encodedBodySize": 8785,
+            "decodedBodySize": 8785,
+            "transferSize": 9085,
+            "duration": 25.59999999962747
+          },
+          {
+            "path": "/nova/system-picks.mjs",
+            "type": "script",
+            "encodedBodySize": 3585,
+            "decodedBodySize": 3585,
+            "transferSize": 3885,
+            "duration": 25.5
+          },
+          {
+            "path": "/nova/tactics-view.js",
+            "type": "script",
+            "encodedBodySize": 6582,
+            "decodedBodySize": 6582,
+            "transferSize": 6882,
+            "duration": 27.40000000037253
+          },
+          {
+            "path": "/nova/review-pool.js",
+            "type": "script",
+            "encodedBodySize": 9942,
+            "decodedBodySize": 9942,
+            "transferSize": 10242,
+            "duration": 25.700000000186265
+          },
+          {
+            "path": "/nova/participation-lifecycle.js",
+            "type": "script",
+            "encodedBodySize": 43081,
+            "decodedBodySize": 43081,
+            "transferSize": 43381,
+            "duration": 25.800000000745058
+          },
+          {
+            "path": "/nova/radar-cohort-view.mjs",
+            "type": "script",
+            "encodedBodySize": 17446,
+            "decodedBodySize": 17446,
+            "transferSize": 17746,
+            "duration": 27.40000000037253
+          },
+          {
+            "path": "/nova/command-selection.mjs",
+            "type": "script",
+            "encodedBodySize": 48859,
+            "decodedBodySize": 48859,
+            "transferSize": 49159,
+            "duration": 8.900000000372529
+          },
+          {
+            "path": "/nova/decision-mini-kline.mjs",
+            "type": "script",
+            "encodedBodySize": 3931,
+            "decodedBodySize": 3931,
+            "transferSize": 4231,
+            "duration": 9.599999999627471
+          },
+          {
+            "path": "/nova/execution-evidence.mjs",
+            "type": "script",
+            "encodedBodySize": 5255,
+            "decodedBodySize": 5255,
+            "transferSize": 5555,
+            "duration": 9.799999999813735
+          },
+          {
+            "path": "/nova/home-session.mjs",
+            "type": "script",
+            "encodedBodySize": 4143,
+            "decodedBodySize": 4143,
+            "transferSize": 4443,
+            "duration": 12.799999999813735
+          },
+          {
+            "path": "/nova/home-pick-readout.mjs",
+            "type": "script",
+            "encodedBodySize": 3021,
+            "decodedBodySize": 3021,
+            "transferSize": 3321,
+            "duration": 12.799999999813735
+          },
+          {
+            "path": "/nova/dabanke-view.js",
+            "type": "script",
+            "encodedBodySize": 7568,
+            "decodedBodySize": 7568,
+            "transferSize": 7868,
+            "duration": 15.399999999441206
+          },
+          {
+            "path": "/nova/risk-workbench-read-scope.mjs",
+            "type": "script",
+            "encodedBodySize": 16478,
+            "decodedBodySize": 16478,
+            "transferSize": 16778,
+            "duration": 16.700000000186265
+          },
+          {
+            "path": "/nova/tactics.js",
+            "type": "script",
+            "encodedBodySize": 17666,
+            "decodedBodySize": 17666,
+            "transferSize": 17966,
+            "duration": 16.90000000037253
+          },
+          {
+            "path": "/nova/research-card-archive.mjs",
+            "type": "script",
+            "encodedBodySize": 2733,
+            "decodedBodySize": 2733,
+            "transferSize": 3033,
+            "duration": 16.299999999813735
+          },
+          {
+            "path": "/nova/automatic-research.js",
+            "type": "script",
+            "encodedBodySize": 3032,
+            "decodedBodySize": 3032,
+            "transferSize": 3332,
+            "duration": 16.5
+          },
+          {
+            "path": "/api/lock/status",
+            "type": "fetch",
+            "encodedBodySize": 110,
+            "decodedBodySize": 110,
+            "transferSize": 410,
+            "duration": 9.900000000372529
+          },
+          {
+            "path": "/nova/mark.svg",
+            "type": "img",
+            "encodedBodySize": 1074,
+            "decodedBodySize": 1074,
+            "transferSize": 1374,
+            "duration": 13.799999999813735
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 5.599999999627471
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 5.099999999627471
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 8.200000000186265
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 9.299999999813735
+          },
+          {
+            "path": "/nova/shortline/web-notices.mjs",
+            "type": "script",
+            "encodedBodySize": 9157,
+            "decodedBodySize": 9157,
+            "transferSize": 9457,
+            "duration": 9.399999999441206
+          },
+          {
+            "path": "/nova/shortline/book-session.mjs",
+            "type": "script",
+            "encodedBodySize": 1111,
+            "decodedBodySize": 1111,
+            "transferSize": 1411,
+            "duration": 3.400000000372529
+          },
+          {
+            "path": "/nova/shortline/factor-dictionary.mjs",
+            "type": "script",
+            "encodedBodySize": 6040,
+            "decodedBodySize": 6040,
+            "transferSize": 6340,
+            "duration": 3.2000000001862645
+          },
+          {
+            "path": "/api/research/shortline",
+            "type": "fetch",
+            "encodedBodySize": 16745,
+            "decodedBodySize": 16745,
+            "transferSize": 17045,
+            "duration": 5.199999999254942
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 4.7999999998137355
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 5
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 8.900000000372529
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 4.7999999998137355
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 5.5
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 3.5
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 4.2000000001862645
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 4.099999999627471
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 3.900000000372529
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 4.7999999998137355
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 6.3999999994412065
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 3.7999999998137355
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 5.099999999627471
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 5.2000000001862645
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 3.900000000372529
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 28.40000000037253
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 4.699999999254942
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 14.200000000186265
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 14.200000000186265
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 4.2000000001862645
+          }
+        ],
+        "hostLoadAverage": [
+          0.49,
+          0.46,
+          0.46
+        ],
+        "pageErrors": 0,
+        "externalRequests": 0
+      },
+      {
+        "run": 4,
+        "width": 390,
+        "height": 900,
+        "snapshotSha256": "088da81241541052099cfd15ab5e8cccd950988b7c9c3665707a66260a07b83d",
+        "rows": 8,
+        "manualActions": 5,
+        "reconnectEvents": 80,
+        "coldReadyMs": 402.494,
+        "manualResponseMs": [
+          114.878,
+          90.593,
+          81.916,
+          81.879,
+          86.181
+        ],
+        "recoveryObservationMs": 1135.579,
+        "physicalHttp": {
+          "requests": 80,
+          "byPath": {
+            "/m": 1,
+            "/nova/fayo.css": 1,
+            "/nova/product-shell.css": 1,
+            "/nova/decision-brief.css": 1,
+            "/nova/app.js": 1,
+            "/nova/mark.svg": 2,
+            "/nova/opportunity-radar.js": 1,
+            "/nova/product-workspaces.mjs": 1,
+            "/nova/stock-timeline.js": 1,
+            "/nova/shortline/context.mjs": 1,
+            "/nova/ui.js": 1,
+            "/nova/client.js": 1,
+            "/nova/market.js": 1,
+            "/nova/terminal-workbench.js": 1,
+            "/nova/push-log-readout.mjs": 1,
+            "/nova/mobile-viewport.mjs": 1,
+            "/nova/daily-pick-review.mjs": 1,
+            "/nova/radar-receipt-view.mjs": 1,
+            "/nova/opportunity-watch.mjs": 1,
+            "/nova/discovery-map.mjs": 1,
+            "/nova/stock-roles.js": 1,
+            "/nova/market-evidence.js": 1,
+            "/nova/decision-brief.mjs": 1,
+            "/nova/home-layout.js": 1,
+            "/nova/decision-view.mjs": 1,
+            "/nova/decision-sector-context.mjs": 1,
+            "/nova/intelligence-view.mjs": 1,
+            "/nova/close-review.js": 1,
+            "/nova/risk-workbench-view.mjs": 1,
+            "/nova/evolution-view.js": 1,
+            "/nova/evidence-workbench.mjs": 1,
+            "/nova/index-continuity-view.mjs": 1,
+            "/nova/decision-model.mjs": 1,
+            "/nova/review-pool.js": 1,
+            "/nova/participation-lifecycle.js": 1,
+            "/nova/system-picks.mjs": 1,
+            "/nova/tactics-view.js": 1,
+            "/nova/radar-cohort-view.mjs": 1,
+            "/nova/treemap-binary.mjs": 1,
+            "/nova/home-session.mjs": 1,
+            "/nova/home-pick-readout.mjs": 1,
+            "/nova/command-selection.mjs": 1,
+            "/nova/decision-mini-kline.mjs": 1,
+            "/nova/execution-evidence.mjs": 1,
+            "/nova/dabanke-view.js": 1,
+            "/nova/risk-workbench-read-scope.mjs": 1,
+            "/nova/tactics.js": 1,
+            "/nova/research-card-archive.mjs": 1,
+            "/nova/automatic-research.js": 1,
+            "/api/lock/status": 1,
+            "/api/state": 8,
+            "/api/config": 8,
+            "/api/quant-picks": 8,
+            "/nova/shortline/web-notices.mjs": 1,
+            "/api/stream": 1,
+            "/nova/shortline/book-session.mjs": 1,
+            "/nova/shortline/factor-dictionary.mjs": 1,
+            "/api/research/shortline": 1
+          },
+          "responseBodyBytes": 1748263,
+          "manualStateReads": 5,
+          "recoveryStateReads": 2,
+          "maxConcurrentStateReads": 1
+        },
+        "browser": {
+          "taskSeconds": 0.556,
+          "scriptSeconds": 0.048,
+          "layoutSeconds": 0.102,
+          "styleSeconds": 0.023,
+          "coldTaskSeconds": 0.293,
+          "sampledHeapPeakBytes": 5493200,
+          "readyHeapBytes": 3182600,
+          "finalHeapBytes": 5493200,
+          "readyNodes": 1410,
+          "finalNodes": 6080,
+          "longTasks": []
+        },
+        "sourceResources": [
+          {
+            "path": "/nova/app.js",
+            "sha256": "7db2a1bdfcba66f56617f89388a1db71a51bc574a1cd4f98f4d63e8e1a8c9beb"
+          },
+          {
+            "path": "/nova/automatic-research.js",
+            "sha256": "5bd5d3b376dacd209f49e58e90c1d3fd91e74a2f98aaac8161a2f5c6bd78bd9d"
+          },
+          {
+            "path": "/nova/client.js",
+            "sha256": "47fa67f5f6b6c56258a9f34093c138b21c48f905659fe644b3426b0fb64b2215"
+          },
+          {
+            "path": "/nova/close-review.js",
+            "sha256": "db7213c9330e157174fc81358b68e98cfc574a23a7693386f56c954b16ab54ea"
+          },
+          {
+            "path": "/nova/command-selection.mjs",
+            "sha256": "e1276fa53d09e0cfc27b26be99f01a4d1df1ef92082a89c725056750cb532180"
+          },
+          {
+            "path": "/nova/dabanke-view.js",
+            "sha256": "bb6c840216d636a7b2b30c66a3f7dc3a8da26aa90d8dd1c3a53a60f3fe8720ae"
+          },
+          {
+            "path": "/nova/daily-pick-review.mjs",
+            "sha256": "978e9ec87b75debe997e519167b61f82a88db8bcea83f486da91304ade58edc5"
+          },
+          {
+            "path": "/nova/decision-brief.css",
+            "sha256": "6938519977444091ed1db01d48bc391156cb1951041ec13b7e500e569d0c4441"
+          },
+          {
+            "path": "/nova/decision-brief.mjs",
+            "sha256": "2a9f1b897cc5c09281a6d43acda9b837af3fee7ff035194a364e9c8f4c38e1f7"
+          },
+          {
+            "path": "/nova/decision-mini-kline.mjs",
+            "sha256": "818c2e0ef7ba9770ab18ddc1aae3a15ce9ee3e7854d478ace3f7e09b95d4de2a"
+          },
+          {
+            "path": "/nova/decision-model.mjs",
+            "sha256": "ea0fcc1e2940942c22d1705061ebb0d03a0d28dfd7eec73cd49d2c4680bb358d"
+          },
+          {
+            "path": "/nova/decision-sector-context.mjs",
+            "sha256": "9af478571f3a595861039bfede94325be30849379611769c84ce6a3714037b33"
+          },
+          {
+            "path": "/nova/decision-view.mjs",
+            "sha256": "78ac55f1fe818d461a6cc815226637accb6d8dcd2d6b76560b0cbd0c2c31705e"
+          },
+          {
+            "path": "/nova/discovery-map.mjs",
+            "sha256": "2a92c3f3c92a35f39b81aaabcb765ba7ae89ad04a848eb3e4cad4a563930c369"
+          },
+          {
+            "path": "/nova/evidence-workbench.mjs",
+            "sha256": "56a466d0884b67468aaccea7f24446c0fd79f11032f7dbac4093d57c64d458d6"
+          },
+          {
+            "path": "/nova/evolution-view.js",
+            "sha256": "01396e31fe8b6bd12efdc6bf44dd35aa9b5553a6577bd9896d3075f3a4cd9962"
+          },
+          {
+            "path": "/nova/execution-evidence.mjs",
+            "sha256": "042bbf800aa5d86c41c77eee950e9ee316b475394f30fa0e9a4ced12c90becc9"
+          },
+          {
+            "path": "/nova/fayo.css",
+            "sha256": "3cf3f100be83b0f38e26b866a4320fca995c5ee9a14244aa140e4e0797d544a8"
+          },
+          {
+            "path": "/nova/home-layout.js",
+            "sha256": "aa54e3ed387ea1636b7a0a7888eb05c84b16cb614c906a36cb9e80cfbd7ff7ed"
+          },
+          {
+            "path": "/nova/home-pick-readout.mjs",
+            "sha256": "66a8ef7969cdde159e20a66438e2e0b848ab3da806106405ce0c8846e75454fb"
+          },
+          {
+            "path": "/nova/home-session.mjs",
+            "sha256": "355baa65f49d7a4b47d958e18b8822ac3232962b225ab71d7c2a1fb221f3707b"
+          },
+          {
+            "path": "/nova/index-continuity-view.mjs",
+            "sha256": "322b22624e7b77db64b26b722fa89576a95e495c92bb20cace7e52b0ac0ee9a6"
+          },
+          {
+            "path": "/nova/intelligence-view.mjs",
+            "sha256": "a60c084781ea25c1942bfd54ecb59017c1be755e31c1efd589ce21dcab660bed"
+          },
+          {
+            "path": "/nova/market-evidence.js",
+            "sha256": "a190d96db4c0d9085114d62677add462adc51552620ce785fef1f3882624a9bb"
+          },
+          {
+            "path": "/nova/market.js",
+            "sha256": "328fbf3e03180bb60ee8f3d2ed028bacd54813907f4689b72aab6d3e7519f055"
+          },
+          {
+            "path": "/nova/mobile-viewport.mjs",
+            "sha256": "f28227b6399eb14fedf3c3766edda7af9714a508351c9e28458cf5ce7cdb7b46"
+          },
+          {
+            "path": "/nova/opportunity-radar.js",
+            "sha256": "79dc9c0b36fa7a0ddd0a5059ddc1d93867813a828dd4bafcc47cf8657f605c9c"
+          },
+          {
+            "path": "/nova/opportunity-watch.mjs",
+            "sha256": "1af5c7ddcd113a867c4d3274d6479adaca5eae1cae5619f44ee2beea7dde0768"
+          },
+          {
+            "path": "/nova/participation-lifecycle.js",
+            "sha256": "810e9f2e3ee6ece83898cdcacb5acdb127fe7903d0dd30277b94b9c50fa6431c"
+          },
+          {
+            "path": "/nova/product-shell.css",
+            "sha256": "2b3dfbcb3d8f5a203ed2ef1dcfc8abeba855e0cf491ffad23752e89d7b689021"
+          },
+          {
+            "path": "/nova/product-workspaces.mjs",
+            "sha256": "3ae732b65b1949e3f72f90da81d73ebbb90e157db31ee3810428744a26f805b0"
+          },
+          {
+            "path": "/nova/push-log-readout.mjs",
+            "sha256": "968658e20762f061880750d5cc2c753759607915d8be7164741d494634ccdcdd"
+          },
+          {
+            "path": "/nova/radar-cohort-view.mjs",
+            "sha256": "a0e1a83ec2c0d435765db6618b3d1ca8eb114a99904d782ee86eac06fdd37e7f"
+          },
+          {
+            "path": "/nova/radar-receipt-view.mjs",
+            "sha256": "a8b29abda12df3fb2e0944ed6976bb119606e3a59bb995aee95b12dc946d1190"
+          },
+          {
+            "path": "/nova/research-card-archive.mjs",
+            "sha256": "fc58eaba7b9d9085d9e5c68c013e8190596d5536e1b9f1d34b714a36d362d24e"
+          },
+          {
+            "path": "/nova/review-pool.js",
+            "sha256": "fc760709b103557442adc36a3ce788b48f5081cba2828e5e7fe7799ed33bb5ed"
+          },
+          {
+            "path": "/nova/risk-workbench-read-scope.mjs",
+            "sha256": "472c992769994dc434004a3894f2bcbc02848764fc6644404055aa53be8a4194"
+          },
+          {
+            "path": "/nova/risk-workbench-view.mjs",
+            "sha256": "37bff4f599574fe3f8aba8d0b3a0f404a750c1ee5f0997a284d2eb28fcd6402f"
+          },
+          {
+            "path": "/nova/shortline/book-session.mjs",
+            "sha256": "c44d48a4555810623d42dca2f1a518924988023767f7d6aaec50ab72712aae85"
+          },
+          {
+            "path": "/nova/shortline/context.mjs",
+            "sha256": "9b10504ee61b16eafe3ff1b1793fb36470d39895be4e1e2cef05207920e9922b"
+          },
+          {
+            "path": "/nova/shortline/factor-dictionary.mjs",
+            "sha256": "9eced6f53aedbd87eb504ef2d5bd967cf9925d335ee95cefb2ecaaca1888ac89"
+          },
+          {
+            "path": "/nova/shortline/web-notices.mjs",
+            "sha256": "4a580184afa48e0617eb63cdb0c03c26b91f292d2251e74b47af480fbbdcbf78"
+          },
+          {
+            "path": "/nova/stock-roles.js",
+            "sha256": "9a49b7c78ae63d79bca4882859cd2d0b4fe0bb4d5c2fc6351c324c84694d5d12"
+          },
+          {
+            "path": "/nova/stock-timeline.js",
+            "sha256": "dd5bab49abfb6d656e89c657b524d79727c39784c974c35ae0727afdae1cd1dd"
+          },
+          {
+            "path": "/nova/system-picks.mjs",
+            "sha256": "ee32e9d7789246c0473562c7d1e9839f502a6352a55c4141282a97ee8b13cb4b"
+          },
+          {
+            "path": "/nova/tactics-view.js",
+            "sha256": "00ad147c6758929fc15bea58ea842dd023facf398b9308df290a638f89cc86d2"
+          },
+          {
+            "path": "/nova/tactics.js",
+            "sha256": "f78517861e02342d6722791b31b703c13a4eba9b9baee57ec06ec8107b009138"
+          },
+          {
+            "path": "/nova/terminal-workbench.js",
+            "sha256": "ab9f8402ca09b32a43771126f45d096311850c17faf50f3219d3b3ee35f70490"
+          },
+          {
+            "path": "/nova/treemap-binary.mjs",
+            "sha256": "16aa680f39365bea3eb077517392f0e9b7a4bc043dac52ab6cc951cfb21848f9"
+          },
+          {
+            "path": "/nova/ui.js",
+            "sha256": "7fe9ad4fa8db18d58f8da1d82cf53b742f17056113b01173d739e57761eb97ae"
+          }
+        ],
+        "resourceTimings": [
+          {
+            "path": "/nova/fayo.css",
+            "type": "link",
+            "encodedBodySize": 202566,
+            "decodedBodySize": 202566,
+            "transferSize": 202866,
+            "duration": 16.399999999441206
+          },
+          {
+            "path": "/nova/product-shell.css",
+            "type": "link",
+            "encodedBodySize": 58029,
+            "decodedBodySize": 58029,
+            "transferSize": 58329,
+            "duration": 17.799999999813735
+          },
+          {
+            "path": "/nova/decision-brief.css",
+            "type": "link",
+            "encodedBodySize": 8882,
+            "decodedBodySize": 8882,
+            "transferSize": 9182,
+            "duration": 18.399999999441206
+          },
+          {
+            "path": "/nova/app.js",
+            "type": "script",
+            "encodedBodySize": 62637,
+            "decodedBodySize": 62637,
+            "transferSize": 62937,
+            "duration": 18.899999999441206
+          },
+          {
+            "path": "/nova/mark.svg",
+            "type": "img",
+            "encodedBodySize": 1074,
+            "decodedBodySize": 1074,
+            "transferSize": 1374,
+            "duration": 19.5
+          },
+          {
+            "path": "/nova/opportunity-radar.js",
+            "type": "script",
+            "encodedBodySize": 28912,
+            "decodedBodySize": 28912,
+            "transferSize": 29212,
+            "duration": 8.799999999813735
+          },
+          {
+            "path": "/nova/product-workspaces.mjs",
+            "type": "script",
+            "encodedBodySize": 3241,
+            "decodedBodySize": 3241,
+            "transferSize": 3541,
+            "duration": 9.100000000558794
+          },
+          {
+            "path": "/nova/stock-timeline.js",
+            "type": "script",
+            "encodedBodySize": 5058,
+            "decodedBodySize": 5058,
+            "transferSize": 5358,
+            "duration": 10.799999999813735
+          },
+          {
+            "path": "/nova/shortline/context.mjs",
+            "type": "script",
+            "encodedBodySize": 1013,
+            "decodedBodySize": 1013,
+            "transferSize": 1313,
+            "duration": 10.799999999813735
+          },
+          {
+            "path": "/nova/ui.js",
+            "type": "script",
+            "encodedBodySize": 19275,
+            "decodedBodySize": 19275,
+            "transferSize": 19575,
+            "duration": 14
+          },
+          {
+            "path": "/nova/client.js",
+            "type": "script",
+            "encodedBodySize": 26885,
+            "decodedBodySize": 26885,
+            "transferSize": 27185,
+            "duration": 15.5
+          },
+          {
+            "path": "/nova/terminal-workbench.js",
+            "type": "script",
+            "encodedBodySize": 52800,
+            "decodedBodySize": 52800,
+            "transferSize": 53100,
+            "duration": 18.200000000186265
+          },
+          {
+            "path": "/nova/market.js",
+            "type": "script",
+            "encodedBodySize": 176816,
+            "decodedBodySize": 176816,
+            "transferSize": 177116,
+            "duration": 20
+          },
+          {
+            "path": "/nova/push-log-readout.mjs",
+            "type": "script",
+            "encodedBodySize": 19006,
+            "decodedBodySize": 19006,
+            "transferSize": 19306,
+            "duration": 19
+          },
+          {
+            "path": "/nova/mobile-viewport.mjs",
+            "type": "script",
+            "encodedBodySize": 3195,
+            "decodedBodySize": 3195,
+            "transferSize": 3495,
+            "duration": 16.899999999441206
+          },
+          {
+            "path": "/nova/daily-pick-review.mjs",
+            "type": "script",
+            "encodedBodySize": 16358,
+            "decodedBodySize": 16358,
+            "transferSize": 16658,
+            "duration": 13
+          },
+          {
+            "path": "/nova/radar-receipt-view.mjs",
+            "type": "script",
+            "encodedBodySize": 28010,
+            "decodedBodySize": 28010,
+            "transferSize": 28310,
+            "duration": 16.09999999962747
+          },
+          {
+            "path": "/nova/opportunity-watch.mjs",
+            "type": "script",
+            "encodedBodySize": 3780,
+            "decodedBodySize": 3780,
+            "transferSize": 4080,
+            "duration": 19.199999999254942
+          },
+          {
+            "path": "/nova/discovery-map.mjs",
+            "type": "script",
+            "encodedBodySize": 4529,
+            "decodedBodySize": 4529,
+            "transferSize": 4829,
+            "duration": 24.09999999962747
+          },
+          {
+            "path": "/nova/stock-roles.js",
+            "type": "script",
+            "encodedBodySize": 5658,
+            "decodedBodySize": 5658,
+            "transferSize": 5958,
+            "duration": 24
+          },
+          {
+            "path": "/nova/market-evidence.js",
+            "type": "script",
+            "encodedBodySize": 37988,
+            "decodedBodySize": 37988,
+            "transferSize": 38288,
+            "duration": 24.399999999441206
+          },
+          {
+            "path": "/nova/decision-brief.mjs",
+            "type": "script",
+            "encodedBodySize": 15635,
+            "decodedBodySize": 15635,
+            "transferSize": 15935,
+            "duration": 30.299999999813735
+          },
+          {
+            "path": "/nova/home-layout.js",
+            "type": "script",
+            "encodedBodySize": 13630,
+            "decodedBodySize": 13630,
+            "transferSize": 13930,
+            "duration": 31.200000000186265
+          },
+          {
+            "path": "/nova/decision-view.mjs",
+            "type": "script",
+            "encodedBodySize": 19032,
+            "decodedBodySize": 19032,
+            "transferSize": 19332,
+            "duration": 32.90000000037253
+          },
+          {
+            "path": "/nova/decision-sector-context.mjs",
+            "type": "script",
+            "encodedBodySize": 8604,
+            "decodedBodySize": 8604,
+            "transferSize": 8904,
+            "duration": 32.90000000037253
+          },
+          {
+            "path": "/nova/intelligence-view.mjs",
+            "type": "script",
+            "encodedBodySize": 35752,
+            "decodedBodySize": 35752,
+            "transferSize": 36052,
+            "duration": 32.89999999944121
+          },
+          {
+            "path": "/nova/close-review.js",
+            "type": "script",
+            "encodedBodySize": 32462,
+            "decodedBodySize": 32462,
+            "transferSize": 32762,
+            "duration": 32.700000000186265
+          },
+          {
+            "path": "/nova/risk-workbench-view.mjs",
+            "type": "script",
+            "encodedBodySize": 45553,
+            "decodedBodySize": 45553,
+            "transferSize": 45853,
+            "duration": 34
+          },
+          {
+            "path": "/nova/evolution-view.js",
+            "type": "script",
+            "encodedBodySize": 38728,
+            "decodedBodySize": 38728,
+            "transferSize": 39028,
+            "duration": 34.69999999925494
+          },
+          {
+            "path": "/nova/evidence-workbench.mjs",
+            "type": "script",
+            "encodedBodySize": 52802,
+            "decodedBodySize": 52802,
+            "transferSize": 53102,
+            "duration": 35.5
+          },
+          {
+            "path": "/nova/index-continuity-view.mjs",
+            "type": "script",
+            "encodedBodySize": 6066,
+            "decodedBodySize": 6066,
+            "transferSize": 6366,
+            "duration": 38.40000000037253
+          },
+          {
+            "path": "/nova/decision-model.mjs",
+            "type": "script",
+            "encodedBodySize": 8785,
+            "decodedBodySize": 8785,
+            "transferSize": 9085,
+            "duration": 39.30000000074506
+          },
+          {
+            "path": "/nova/system-picks.mjs",
+            "type": "script",
+            "encodedBodySize": 3585,
+            "decodedBodySize": 3585,
+            "transferSize": 3885,
+            "duration": 38.60000000055879
+          },
+          {
+            "path": "/nova/review-pool.js",
+            "type": "script",
+            "encodedBodySize": 9942,
+            "decodedBodySize": 9942,
+            "transferSize": 10242,
+            "duration": 39.299999999813735
+          },
+          {
+            "path": "/nova/participation-lifecycle.js",
+            "type": "script",
+            "encodedBodySize": 43081,
+            "decodedBodySize": 43081,
+            "transferSize": 43381,
+            "duration": 39.39999999944121
+          },
+          {
+            "path": "/nova/tactics-view.js",
+            "type": "script",
+            "encodedBodySize": 6582,
+            "decodedBodySize": 6582,
+            "transferSize": 6882,
+            "duration": 43.39999999944121
+          },
+          {
+            "path": "/nova/radar-cohort-view.mjs",
+            "type": "script",
+            "encodedBodySize": 17446,
+            "decodedBodySize": 17446,
+            "transferSize": 17746,
+            "duration": 31.899999999441206
+          },
+          {
+            "path": "/nova/treemap-binary.mjs",
+            "type": "script",
+            "encodedBodySize": 2152,
+            "decodedBodySize": 2152,
+            "transferSize": 2452,
+            "duration": 23.200000000186265
+          },
+          {
+            "path": "/nova/home-session.mjs",
+            "type": "script",
+            "encodedBodySize": 4143,
+            "decodedBodySize": 4143,
+            "transferSize": 4443,
+            "duration": 15.899999999441206
+          },
+          {
+            "path": "/nova/home-pick-readout.mjs",
+            "type": "script",
+            "encodedBodySize": 3021,
+            "decodedBodySize": 3021,
+            "transferSize": 3321,
+            "duration": 15
+          },
+          {
+            "path": "/nova/decision-mini-kline.mjs",
+            "type": "script",
+            "encodedBodySize": 3931,
+            "decodedBodySize": 3931,
+            "transferSize": 4231,
+            "duration": 16.5
+          },
+          {
+            "path": "/nova/command-selection.mjs",
+            "type": "script",
+            "encodedBodySize": 48859,
+            "decodedBodySize": 48859,
+            "transferSize": 49159,
+            "duration": 15.799999999813735
+          },
+          {
+            "path": "/nova/execution-evidence.mjs",
+            "type": "script",
+            "encodedBodySize": 5255,
+            "decodedBodySize": 5255,
+            "transferSize": 5555,
+            "duration": 21.200000000186265
+          },
+          {
+            "path": "/nova/dabanke-view.js",
+            "type": "script",
+            "encodedBodySize": 7568,
+            "decodedBodySize": 7568,
+            "transferSize": 7868,
+            "duration": 18.799999999813735
+          },
+          {
+            "path": "/nova/risk-workbench-read-scope.mjs",
+            "type": "script",
+            "encodedBodySize": 16478,
+            "decodedBodySize": 16478,
+            "transferSize": 16778,
+            "duration": 16.90000000037253
+          },
+          {
+            "path": "/nova/tactics.js",
+            "type": "script",
+            "encodedBodySize": 17666,
+            "decodedBodySize": 17666,
+            "transferSize": 17966,
+            "duration": 13.099999999627471
+          },
+          {
+            "path": "/nova/research-card-archive.mjs",
+            "type": "script",
+            "encodedBodySize": 2733,
+            "decodedBodySize": 2733,
+            "transferSize": 3033,
+            "duration": 13.799999999813735
+          },
+          {
+            "path": "/nova/automatic-research.js",
+            "type": "script",
+            "encodedBodySize": 3032,
+            "decodedBodySize": 3032,
+            "transferSize": 3332,
+            "duration": 13.899999999441206
+          },
+          {
+            "path": "/api/lock/status",
+            "type": "fetch",
+            "encodedBodySize": 110,
+            "decodedBodySize": 110,
+            "transferSize": 410,
+            "duration": 25.399999999441206
+          },
+          {
+            "path": "/nova/mark.svg",
+            "type": "img",
+            "encodedBodySize": 1074,
+            "decodedBodySize": 1074,
+            "transferSize": 1374,
+            "duration": 17.299999999813735
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 6.5
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 5.400000000372529
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 15.5
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 16.199999999254942
+          },
+          {
+            "path": "/nova/shortline/web-notices.mjs",
+            "type": "script",
+            "encodedBodySize": 9157,
+            "decodedBodySize": 9157,
+            "transferSize": 9457,
+            "duration": 15.700000000186265
+          },
+          {
+            "path": "/nova/shortline/book-session.mjs",
+            "type": "script",
+            "encodedBodySize": 1111,
+            "decodedBodySize": 1111,
+            "transferSize": 1411,
+            "duration": 2.2999999998137355
+          },
+          {
+            "path": "/nova/shortline/factor-dictionary.mjs",
+            "type": "script",
+            "encodedBodySize": 6040,
+            "decodedBodySize": 6040,
+            "transferSize": 6340,
+            "duration": 3.3999999994412065
+          },
+          {
+            "path": "/api/research/shortline",
+            "type": "fetch",
+            "encodedBodySize": 16745,
+            "decodedBodySize": 16745,
+            "transferSize": 17045,
+            "duration": 8.400000000372529
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 5.300000000745058
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 5.2000000001862645
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 3.199999999254942
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 5.900000000372529
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 6.5
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 2.5
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 4.5
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 5.7000000001862645
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 4.2000000001862645
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 4.2000000001862645
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 5.2000000001862645
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 4.599999999627471
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 3.7000000001862645
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 3.7000000001862645
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 3
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 28.59999999962747
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 10.599999999627471
+          },
+          {
+            "path": "/api/state",
+            "type": "fetch",
+            "encodedBodySize": 53613,
+            "decodedBodySize": 53613,
+            "transferSize": 53913,
+            "duration": 11.599999999627471
+          },
+          {
+            "path": "/api/config",
+            "type": "fetch",
+            "encodedBodySize": 59,
+            "decodedBodySize": 59,
+            "transferSize": 359,
+            "duration": 10.099999999627471
+          },
+          {
+            "path": "/api/quant-picks",
+            "type": "fetch",
+            "encodedBodySize": 5643,
+            "decodedBodySize": 5643,
+            "transferSize": 5943,
+            "duration": 2.7000000001862645
+          }
+        ],
+        "hostLoadAverage": [
+          0.45,
+          0.45,
+          0.46
+        ],
+        "pageErrors": 0,
+        "externalRequests": 0
+      }
+    ]
+  },
+  "limits": [
+    "Four fresh browser contexts on one Linux host, CSS widths 390 and 1440 at deviceScaleFactor 1; no physical-phone claim.",
+    "Chromium task counters and explicit JS heap samples are not whole-host CPU percentages or whole-browser RSS.",
+    "Two rounds and ten manual-response samples per width are descriptive observations, not a production latency SLA or a claimed improvement percentage.",
+    "The response body bytes exclude TCP/TLS headers; all HTTP requests are real loopback transport with synthetic data and external requests blocked.",
+    "Exact final source and combined mainline acceptance are bound separately in the batch receipt and original CI."
+  ],
+  "integrationAdjustment": {
+    "reason": "The original integration audit requires every discovered browser script to be one executable manifest argument. The initial nested call was replaced by one direct entry; the original audit was retained.",
+    "historicalLocalMeasurement": "sourceFilesAtLocalMeasurement remains the exact historical local bytes, including the temporary parent nested entry. The helper was executed directly in the local measurement; the updated source and its original full browser gate are independently required.",
+    "newWorkflow": false,
+    "changedOriginalAssertions": false
+  }
+}

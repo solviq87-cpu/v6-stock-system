@@ -80,6 +80,19 @@ const server=http.createServer(async(req,res)=>{
  reply(res,200,file.endsWith('.css')?'text/css; charset=utf-8':'text/javascript; charset=utf-8',fs.readFileSync(file));
 });
 async function waitFor(check,message){const until=Date.now()+15000;while(!check()){if(Date.now()>until)throw Error(message);await new Promise(resolve=>setTimeout(resolve,25));}}
+async function completedWrite(page,pathname,control){
+ // The worker publishes a hard link before removing its stage file. Reading
+ // before the original HTTP receipt can race that nlink/ctime change; the
+ // strict archive reader must keep rejecting changed evidence identities.
+ const [response]=await Promise.all([
+  page.waitForResponse(r=>new URL(r.url()).pathname===pathname&&r.request().method()==='POST',{timeout:15000}),
+  control.click()
+ ]);
+ assert.equal(await response.finished(),null,'original write response must finish');
+ assert.equal(response.status(),200,'original write handler must confirm success');
+ const receipt=await response.json();assert.equal(receipt.ok,true,'original worker must confirm the write');
+ return receipt.result;
+}
 async function checkEtfMonth(browser, origin) {
  const views=[];
  for(const viewport of [{width:1536,height:1000,path:'/'},{width:390,height:844,path:'/m'}]){
@@ -151,6 +164,39 @@ async function checkDerivativeImport(page,current,viewport){
  const exported=JSON.parse(fs.readFileSync(await (await downloaded).path(),'utf8')).research.modules[69].assetTransmission.derivatives;
  assert.deepEqual(exported,p);assert.equal(JSON.stringify(current.account),current.accountBytes);
 }
+async function checkRelationshipImport(page,current,viewport){
+ await page.getByLabel('深度研究主题',{exact:true}).selectOption('relations');
+ const file=page.getByLabel('选择结构化研究证据',{exact:true});
+ if(!await file.isVisible())await page.getByText('导入自有或已授权研究证据',{exact:true}).click();
+ const at=Date.now()-10000,relation=(id,from,to,relationClass='business')=>({id,revision:1,from,to,relation:'公开供货声明',relationClass,bodyScope:'declared-body',validFrom:at,validUntil:Date.now()+86400000,
+  source:'isolated-business-declaration',sourceUrl:'https://example.org/business/'+id,publishedAt:at});
+ const records=[relation('browser-business-one','甲公司','乙公司'),relation('browser-business-two','乙公司','600000'),relation('browser-concept','概念甲','600001','concept')];
+ async function save(rows){
+  const before=Store.readEvents(current.root);
+  await file.setInputFiles({name:'isolated-relationship-declaration.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({type:'relations',records:rows}))});
+  await page.getByText(`已读取 ${rows.length} 条，点击保存后才会进入研究档案。`,{exact:true}).waitFor();
+  const receipt=await completedWrite(page,'/api/research/deep/evidence',page.getByRole('button',{name:'保存研究证据',exact:true}));
+  await page.getByText('已保存带服务器接收时点的证据版本。',{exact:true}).waitFor();
+  const after=Store.readEvents(current.root);
+  assert.equal(after.length,before.length+1,'original worker must archive exactly one relationship revision');
+  assert.deepEqual(after.slice(0,before.length),before,'relationship import must preserve the verified history');
+  assert.equal(after.at(-1).hash,receipt.hash,'strict readback must match the original HTTP receipt');
+ }
+ await save(records);
+ const panel=page.locator('[data-relationship-logic="available"]');
+ await panel.locator('[data-relationship-id="browser-business-two"]').waitFor();
+ assert.equal(await panel.locator('[data-relationship-id]').count(),3);
+ assert.match(await panel.innerText(),/甲公司[\s\S]*公开供货声明 → 乙公司/);assert.match(await panel.innerText(),/概念关联/);assert.match(await panel.innerText(),/价格影响方向与因果保持未知/);
+ assert.match(await panel.innerText(),/尚无完整的事件到持仓业务路径/);
+ const before=Store.readEvents(current.root),cutoff=before.at(-1).recordedAt;
+ await save([{...records[1],revision:2,publishedAt:Date.now(),retracted:true}]);
+ await page.waitForFunction(()=>document.querySelectorAll('[data-relationship-id]').length===2);
+ assert.equal(await panel.locator('[data-relationship-id="browser-business-two"]').count(),0);
+ const all=require('../src/core/deep-research-workspace').readDeepEvidence(current.root,{asOf:cutoff}),prior=require('../src/core/deep-research-evidence').buildRelationshipGraph(all.materials,{asOf:cutoff});
+ assert.equal(prior.rows.some(r=>r.id==='browser-business-two'),true);assert.deepEqual(Store.readEvents(current.root).slice(0,before.length),before);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=1,'relationship directions and hashes stay within the viewport');
+ await panel.screenshot({path:path.join(output,'deep-'+viewport.width+'-relationships-isolated.png')});
+}
 async function run(){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port;let browser;
@@ -196,11 +242,12 @@ async function run(){
     let stored=Store.readEvents(current.root);assert.equal(stored.length,1);assert.equal(stored[0].data.records[0].independentlyVerified,false);
     assert.equal(stored[0].data.records[0].firstKnownAt,stored[0].recordedAt);assert.equal(stored[0].data.records[0].declaredFirstKnownAt,old+1);
     await page.getByLabel('深度研究主题',{exact:true}).selectOption('review');
-    await page.getByRole('button',{name:'封存当前对照方案',exact:true}).click();
-    await waitFor(()=>Store.readEvents(current.root).length===2,'actual worker did not freeze the comparison');
+    const frozenReceipt=await completedWrite(page,'/api/research/deep/alternatives',page.getByRole('button',{name:'封存当前对照方案',exact:true}));
     await page.waitForFunction(()=>deepHarness.calls.some(c=>c.url.endsWith('/alternatives')&&c.status===200));
     await page.waitForFunction(()=>deepHarness.calls.filter(c=>c.method==='GET'&&c.url==='/api/research/deep'&&c.status===200).length>=3);
-    stored=Store.readEvents(current.root);const frozen=stored[1].data;
+    stored=Store.readEvents(current.root);assert.equal(stored.length,2,'actual worker must freeze exactly one comparison');
+    assert.equal(stored[1].hash,frozenReceipt.id,'strict frozen readback must match the original HTTP receipt');
+    const frozen=stored[1].data;
     assert.deepEqual(frozen.alternatives.map(a=>a.id),['hold','cash']);assert.equal(frozen.accountRevision,1);
     assert.equal(frozen.sourceSnapshot.account.cash,100000);assert.equal(frozen.sourceSnapshot.quotes.length,0);
     assert.equal(JSON.stringify(current.account),current.accountBytes,'research freezes never modify the authority account input');
@@ -233,6 +280,7 @@ async function run(){
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert.ok(overflow<=1,'no page-level horizontal overflow');
     await page.screenshot({path:path.join(output,'deep-'+viewport.width+'-acceptance-isolated.png'),fullPage:true});
     await checkDerivativeImport(page,current,viewport);
+    await checkRelationshipImport(page,current,viewport);
     await page.getByLabel('深度研究主题',{exact:true}).selectOption('mechanisms');
     await page.getByRole('button',{name:'归档本次市场现象',exact:true}).click();
     await page.getByText(/^版本 \d+$/).first().waitFor();
@@ -254,7 +302,7 @@ async function run(){
     assert.deepEqual(fs.readFileSync(current.backgroundRawFile),current.backgroundRaw);assert.deepEqual(fs.readFileSync(current.backgroundEventFile),current.backgroundEvent);
     assert.equal(Store.readEvents(path.join(current.backgroundRoot,'events')).length,1);
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-    report.views.push({...viewport,importedRecords:3,derivativeSnapshots:2,conditionalDerivativeReports:4,derivativeIdentityVerified:true,originalReportExportVerified:true,frozenComparisons:1,taskRows:78,unknownOriginalTasks:66,
+    report.views.push({...viewport,importedRecords:7,relationDeclarations:3,relationWithdrawals:1,relationshipConsumerVerified:true,derivativeSnapshots:2,conditionalDerivativeReports:4,derivativeIdentityVerified:true,originalReportExportVerified:true,frozenComparisons:1,taskRows:78,unknownOriginalTasks:66,
      observedTradingDays:0,completeObservationDays:0,longTermAccepted:false,revokedReadDenied:true,abortedPrivateStateCleared:true,
      authorityAccountUnchanged:true,overflow,errors});
    }catch(error){

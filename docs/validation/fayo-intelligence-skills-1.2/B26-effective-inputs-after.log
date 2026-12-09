@@ -1,0 +1,136 @@
+TAP version 13
+# Subtest: automatic research coalesces reads, follows the next session and never re-dates late history
+ok 1 - automatic research coalesces reads, follows the next session and never re-dates late history
+  ---
+  duration_ms: 131.081375
+  type: 'test'
+  ...
+# Subtest: replay observes field-level receipt times, preserves true zero and rejects a calendar gap
+ok 2 - replay observes field-level receipt times, preserves true zero and rejects a calendar gap
+  ---
+  duration_ms: 1.03759
+  type: 'test'
+  ...
+# Subtest: public daily backup handles a failed primary and excludes the unfinished daily candle
+ok 3 - public daily backup handles a failed primary and excludes the unfinished daily candle
+  ---
+  duration_ms: 0.775954
+  type: 'test'
+  ...
+# Subtest: net flow joins require the requested security and day, keep zero and signed amounts under their own vendor
+ok 4 - net flow joins require the requested security and day, keep zero and signed amounts under their own vendor
+  ---
+  duration_ms: 0.789665
+  type: 'test'
+  ...
+# Subtest: daily review uses the signal close for its five-day mean and preceding twenty-bar high
+ok 5 - daily review uses the signal close for its five-day mean and preceding twenty-bar high
+  ---
+  duration_ms: 0.863523
+  type: 'test'
+  ...
+# Subtest: two dated provider reports preserve different reasons for the same stock across a restart
+ok 6 - two dated provider reports preserve different reasons for the same stock across a restart
+  ---
+  duration_ms: 4.046826
+  type: 'test'
+  ...
+# Subtest: shortlist ranks only same-date evidenced observations, keeps both selection and risk distinct from the full universe
+ok 7 - shortlist ranks only same-date evidenced observations, keeps both selection and risk distinct from the full universe
+  ---
+  duration_ms: 32.07461
+  type: 'test'
+  ...
+# Subtest: paired metric counts cannot disagree with the original holdout coverage
+ok 8 - paired metric counts cannot disagree with the original holdout coverage
+  ---
+  duration_ms: 1.320697
+  type: 'test'
+  ...
+# Subtest: future research-day identity cannot be published or consumed by original risk projection
+ok 9 - future research-day identity cannot be published or consumed by original risk projection
+  ---
+  duration_ms: 1.656803
+  type: 'test'
+  ...
+# Subtest: automatic research rejects wrong-security and unfinished saved archives
+ok 10 - automatic research rejects wrong-security and unfinished saved archives
+  ---
+  duration_ms: 4.906425
+  type: 'test'
+  ...
+# Subtest: original automatic research cache is isolated against consumer mutation and clock rollback
+ok 11 - original automatic research cache is isolated against consumer mutation and clock rollback
+  ---
+  duration_ms: 25.944232
+  type: 'test'
+  ...
+# Subtest: invalid observed bar cannot be dropped to score a different historical window
+ok 12 - invalid observed bar cannot be dropped to score a different historical window
+  ---
+  duration_ms: 0.932896
+  type: 'test'
+  ...
+# Subtest: B26 runtime reuse counts joined and cached requests, but isolates different evidence roots
+ok 13 - B26 runtime reuse counts joined and cached requests, but isolates different evidence roots
+  ---
+  duration_ms: 23.668287
+  type: 'test'
+  ...
+# Subtest: B26 failed history adapter flight is counted once and never cached
+ok 14 - B26 failed history adapter flight is counted once and never cached
+  ---
+  duration_ms: 0.945654
+  type: 'test'
+  ...
+# Subtest: B26 a backwards-clock request cannot join a later evidence flight
+ok 15 - B26 a backwards-clock request cannot join a later evidence flight
+  ---
+  duration_ms: 0.539595
+  type: 'test'
+  ...
+# Subtest: B26 original evidence directory revisions invalidate cache and corrupt evidence never returns an old success
+ok 16 - B26 original evidence directory revisions invalidate cache and corrupt evidence never returns an old success
+  ---
+  duration_ms: 31.85045
+  type: 'test'
+  ...
+# Subtest: B26 different evidence revisions never join the same pending research computation
+ok 17 - B26 different evidence revisions never join the same pending research computation
+  ---
+  duration_ms: 12.129003
+  type: 'test'
+  ...
+# Subtest: B26 invalid evidence in an unused provider does not add a new risk gate
+ok 18 - B26 invalid evidence in an unused provider does not add a new risk gate
+  ---
+  duration_ms: 5.286725
+  type: 'test'
+  ...
+# Subtest: B26 changed observed prices cannot reuse a result under an unchanged directory or claimed hash
+ok 19 - B26 changed observed prices cannot reuse a result under an unchanged directory or claimed hash
+  ---
+  duration_ms: 16.424432
+  type: 'test'
+  ...
+# Subtest: B26 calendar, stored native inputs and close-member revisions each invalidate only the local result reuse
+ok 20 - B26 calendar, stored native inputs and close-member revisions each invalidate only the local result reuse
+  ---
+  duration_ms: 41.005678
+  type: 'test'
+  ...
+# Subtest: B26 a first history retention becoming visible after the fetch clock still reuses one computation
+ok 21 - B26 a first history retention becoming visible after the fetch clock still reuses one computation
+  ---
+  duration_ms: 5.39884
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 334.014589

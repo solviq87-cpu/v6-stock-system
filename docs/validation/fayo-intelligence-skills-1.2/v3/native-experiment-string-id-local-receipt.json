@@ -1,0 +1,43 @@
+{
+  "recordedAt": "2026-12-06T01:10:42.608176+00:00",
+  "base": "fbf7d40b83874f5a03fc26c3c0970d927fd61110",
+  "previousCandidateHead": "4bbbaa4cd8f36a411b66d9a578b3daa12709dc13",
+  "scope": "same opt-in historical experiment foundation; strict string experiment ID prevents boolean/numeric lock-key aliasing",
+  "consumerFileListRef": "native-experiment-local-receipt.json#/consumerFiles",
+  "sourceSha256": {
+    "V6_BO/src/core/native-strategy-experiment.js": "eda23a86102272980b1ebba67cb14ea5e4d9a6a4976663e35c210030b67c33cd",
+    "V6_BO/src/core/unified-strategy-project.js": "38235f7acc8149a349b2024ac1ea8920d2ec911afa1fc405b43ded2131506512",
+    "V6_BO/src/core/research-workspace.js": "7160123d746794c4b580b14276618e729749ca619e9e7a7bf0d5cbaec9b84bd9",
+    "V6_BO/scripts/unified-strategy-project.js": "f06f8b34ffe6b2e8e0022717c578d2b871ecfeb119846f58916838ac91757a56",
+    "V6_BO/tests/native-strategy-experiment.test.js": "b6385fc75ef87eb8220ddfc7f4c60c45a01085811d6d5f14a9c7ad94fd8d0f7e",
+    "V6_BO/config/system-governance.json": "3028a7a54f871f43a867bbd4807275fbf5f23c125a76edfb9cb4144c6fc446fa"
+  },
+  "focused": {
+    "tests": 41,
+    "pass": 41,
+    "fail": 0,
+    "skip": 0
+  },
+  "consumers": {
+    "actualJsFiles": 442,
+    "tests": 4649,
+    "pass": 4649,
+    "fail": 0,
+    "cancelled": 0,
+    "skip": 0,
+    "durationMs": 144306.062655
+  },
+  "checks": [
+    "backend static",
+    "original pinned TypeScript",
+    "governance13/13",
+    "staged and unstaged diff checks"
+  ],
+  "fixtureAdditions": [
+    "experimentId123 rejects before storage",
+    "experimentId true rejects before storage"
+  ],
+  "sourceStatus": "final exact new commit CI pending; never borrow previous4bb fullCI",
+  "productionWritten": false,
+  "v3EffectiveTaskDenominator": null
+}

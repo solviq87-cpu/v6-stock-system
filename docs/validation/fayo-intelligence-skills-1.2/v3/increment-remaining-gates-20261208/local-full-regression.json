@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original complete local regression on exact saved source; later final exact CI separately required",
+  "command": [
+    "npm",
+    "test"
+  ],
+  "cwd": "V6_BO",
+  "startedAtUTC": "2026-12-07T17:57:51.233464+00:00",
+  "completedAtUTC": "2026-12-07T18:03:27.948687+00:00",
+  "seconds": 336.70808539599966,
+  "exitCode": 0,
+  "sourceHead": "6c0a2b25939a5d2e79db30da9764125694ddafa4",
+  "sourceTree": "6471b4dcd7d9c85bc24dc328c03ab6ff7a5cbec7",
+  "node": "v24.22.3",
+  "nativePython": "Python 3.13.5",
+  "modelPython": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+  "modelPythonVersion": "3.12.16",
+  "summary": [
+    "# tests 14900",
+    "# suites 0",
+    "# pass 14895",
+    "# fail 0",
+    "# cancelled 0",
+    "# skipped 5",
+    "# todo 0",
+    "# duration_ms 335859.601585"
+  ],
+  "totals": {
+    "tests": 14900,
+    "suites": 0,
+    "pass": 14895,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 5,
+    "todo": 0,
+    "duration_ms": 335859.601585
+  },
+  "log": {
+    "artifactPath": "local/full-regression.log",
+    "bytes": 3612267,
+    "sha256": "cb18e0a5de149a70c0681c576a16e3b05332089b5d1cd50f53491b82ae67db65"
+  },
+  "failures": [],
+  "limitations": [
+    "Local Node24 is distinct from original CI Node22; CI and original actual browser jobs still required.",
+    "Synthetic and isolated test evidence does not certify actual market gain, physical device, live delivery or production recovery."
+  ],
+  "newFees": 0,
+  "productionMutation": false,
+  "skippedTests": [
+    "ok 6212 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
+    "ok 8420 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
+    "ok 8935 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
+    "ok 8937 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行",
+    "ok 8938 - day-grouped ranker requires comparable relevance within a day # SKIP optional LightGBM absent"
+  ],
+  "skipReason": "本机未安装PowerShell、可选LightGBM/XGBoost；原准确CI全环境验收另行执行，不把skip写成pass。",
+  "sourceUnchangedAcrossLater838Inheritance": "2d2559c07f710c14da09871115c761a93ccf6ce7 only adds original141 documents/HANDOFF; no V6_BO/V6_WEB/.github changes from67939. New full exact candidate CI is still mandatory."
+}

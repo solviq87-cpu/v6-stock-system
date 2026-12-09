@@ -20,10 +20,30 @@ const financialFields=['roePct','roePriorYearPct','earningsGrowthPct','revenueGr
 const MAX_RAW_BYTES=2*1024*1024;
 const rawError=message=>Object.assign(Error(message),{code:'FAYO_FINANCIAL_RAW_INVALID'});
 
+// The original Bazi score is only a calculation. Its funds source must remain
+// usable independently; a high score cannot revive a failed or withdrawn role.
+// Older Bazi receipts omit reception metadata. Keep that original contract,
+// while checking every explicit receipt instead of borrowing the quote clock.
+function usableFundingEvidence(fund,{code,day,now}={}){
+ if(!time(now)||day!==dayOf(now)||!codeOK(code)||!real(fund)||fund.observed!==true||!finite(fund.net)||
+  typeof fund.source!=='string'||!fund.source.trim()||!time(fund.sourceTimestamp)||
+  fund.sourceTimestamp>now||dayOf(fund.sourceTimestamp)!==day)return false;
+ if(['stale','expired','fundsConflict','fundsSourceConflict','fundsSynthetic','fundsRetracted','fundsWithdrawn','fundsRevoked','fundsInvalidated','fundsSuperseded','fundsExpired']
+  .some(k=>Object.hasOwn(fund,k)&&fund[k]!==false))return false;
+ if(['invalidatedAt','expiredAt','fundsRetractedAt','fundsWithdrawnAt','fundsRevokedAt','fundsInvalidatedAt','fundsSupersededAt','fundsExpiredAt']
+  .some(k=>fund[k]!=null))return false;
+ if(['status','evidenceStatus','fundsStatus','fundsEvidenceStatus','fundsFreshness'].some(k=>fund[k]!==undefined&&
+  (typeof fund[k]!=='string'||/^(?:failed|failure|error|unavailable|timeout|timed[- ]?out|pending|denied|cancelled|canceled|not-ready|conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|expired|stale|unknown|future|simulat(?:ed|ion)|synthetic|mock|fixture)$/i.test(fund[k].trim()))))return false;
+ if(fund.ok!==undefined&&fund.ok!==true||fund.missing!=null&&(!Array.isArray(fund.missing)||fund.missing.length)||
+  ['code','symbol'].some(k=>fund[k]!=null&&fund[k]!==code))return false;
+ const receipts=['receivedAt','retrievedAt','fundsRetrievedAt'].filter(k=>Object.hasOwn(fund,k)).map(k=>fund[k]);
+ return receipts.every(at=>time(at)&&at>=fund.sourceTimestamp&&at<=now)&&new Set(receipts).size<=1;
+}
+
 // Read the original stock-observation archive without creating directories,
 // restoring files or following links. The bytes, not merely the bundle's hash
 // reference, must still be present and match the recorded receipt exactly.
-function verifyFinancialRaw(observationRoot,reference){
+function verifyFinancialRaw(observationRoot,reference,onVerified){
  let fd;
  try{
   if(typeof observationRoot!=='string'||!path.isAbsolute(observationRoot)||observationRoot.includes('\0'))throw rawError('原始财报响应目录未配置或无效');
@@ -44,11 +64,17 @@ function verifyFinancialRaw(observationRoot,reference){
   fd=fs.openSync(file,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW|(fs.constants.O_NONBLOCK||0));
   const opened=fs.fstatSync(fd);
   if(!opened.isFile()||(opened.mode&0o077)!==0||opened.dev!==before.dev||opened.ino!==before.ino||opened.size!==reference.byteLength)throw rawError('原始财报响应在读取前已变化');
+  const binding=fs.fstatSync(fd,{bigint:true}),identity=st=>['dev','ino','mode','nlink','size','mtimeNs','ctimeNs'].map(k=>st[k]).join(':');
   const bytes=Buffer.alloc(reference.byteLength+1);let length=0,read;
   while(length<bytes.length&&(read=fs.readSync(fd,bytes,length,bytes.length-length,null))>0)length+=read;
   const after=fs.fstatSync(fd);
   if(length!==reference.byteLength||after.size!==opened.size||after.mtimeMs!==opened.mtimeMs||after.ctimeMs!==opened.ctimeMs||(after.mode&0o077)!==0)throw rawError('原始财报响应在读取期间已变化');
   if(crypto.createHash('sha256').update(bytes.subarray(0,length)).digest('hex')!==reference.sha256)throw rawError('原始财报响应内容与封存 SHA256 不一致');
+  const verified=fs.fstatSync(fd,{bigint:true});
+  if(identity(binding)!==identity(verified))throw rawError('原始财报响应在校验期间已变化');
+  // The disposable cache worker binds this private identity to its reply.
+  // It is never returned as a financial value or an external source attestation.
+  onVerified?.(reference.sha256,identity(verified));
   return bytes.subarray(0,length);
  }catch(error){
   if(error.code==='FAYO_FINANCIAL_RAW_INVALID')throw error;
@@ -191,11 +217,47 @@ function riskEvidence(row,{day,now=Date.now(),account,accountEvidence}={}){
   inputs:valid?{price:row.price,stop:row.levels.stop,positionPct:budget,accountLossPct:round(lossPct)}:null,
   missing:valid?[]:[reason],ruleVersion:VERSION,...flags};
 }
+// Reuse the full financial-health contract. The four original score inputs
+// remain a separate calculation: neither that score nor a complete cash/price
+// plan is an approval of the issuer's financial risks.
+function financialSelectionEvidence(financials,{code,day,now=Date.now(),financialMissing}={}){
+ const scoped=time(now)&&day===dayOf(now)&&codeOK(code);
+ const usable=scoped&&real(financials)&&financials.symbol===code&&
+  Object.values(financials.datasets||{}).every(real);
+ const health=require('./evolution-market-evidence').buildFinancialHealthEvidence({
+  financials:usable?financials:null,code,asOf:scoped?now:null});
+ if(!usable)health.sourceReason=financialMissing||'缺少同股、同截止且仍有效的原始财报回执';
+ const currentReportDate=health.metrics.find(m=>m.id==='operatingCashToProfit')?.supplierCheck?.reportDate||null;
+ const periodMismatches=health.metrics.filter(m=>m.status==='observed'&&currentReportDate&&m.evidence?.reportDate!==currentReportDate)
+  .map(m=>({id:m.id,label:m.label,reportDate:m.evidence.reportDate,expectedReportDate:currentReportDate}));
+ const missing=[...new Set([...health.missing,...periodMismatches.map(m=>m.label+'与当前财报报告期不一致'),
+  ...(health.sourceReason?[health.sourceReason]:[])])];
+ const conflicts={metrics:health.conflictingFields,disclosures:health.disclosures.conflicts,valuation:health.valuation.conflicts};
+ const riskCount=health.risks.length,requiresReview=riskCount>0||missing.length>0||Object.values(conflicts).some(v=>v.length);
+ const status=riskCount?'risk-review':requiresReview?'evidence-incomplete':'no-rule-risk-observed';
+ const label=riskCount?'财务风险待复核':requiresReview?'财务证据未齐':'已有证据未触发原财务风险规则';
+ const receipts=[...health.metrics.map(m=>m.evidence),...health.disclosures.categories.flatMap(c=>c.items.map(item=>item.evidence)),
+  ...health.valuation.metrics.flatMap(m=>[m.evidence,m.industryComparison.evidence])].filter(Boolean);
+ const times=receipts.map(e=>e.recordedAt).filter(at=>time(at)&&at<=now);
+ const evidenceHash=crypto.createHash('sha256').update(JSON.stringify({code,day,asOf:health.asOf,health})).digest('hex');
+ const review={protocol:'fayo-financial-selection-review-v1',code,day,asOf:health.asOf,evidenceHash,
+  knownAt:times.length?Math.max(...times):null,currentReportDate,periodMismatches,status,label,requiresReview,
+  reason:label+'；'+health.coverage.observed+'/'+health.coverage.total+'项财务指标，'+health.disclosures.coverage.observed+'/4类披露，'+
+   health.valuation.coverage.observed+'/3项估值；'+riskCount+'条原规则风险，'+missing.length+'项待核证据。',
+  risks:health.risks,missing,conflicts,coverage:health.coverage,disclosureCoverage:health.disclosures.coverage,
+  valuationCoverage:health.valuation.coverage,thresholdVersion:health.thresholdVersion,
+  cashQuality:health.metrics.find(m=>m.id==='operatingCashToProfit')?.supplierCheck||null,
+  absenceIsNotNoRisk:true,changesSelectionScore:false,changesOriginalGates:false,
+  requiresOriginalExecutionGate:true,productionWeightsChanged:false,...flags};
+ return {financialHealth:health,financialReview:review};
+}
 function enrichDecisionEvidence(row,{financials,financialMissing,day,now=Date.now(),account,accountEvidence}={}){
  const fundamental=fundamentalEvidence(financials,{code:row.code,day,now});
  if(financialMissing&&!financials)fundamental.reason=financialMissing+'；'+fundamental.reason;
  const liquidity=liquidityEvidence(row,{day,now}),risk=riskEvidence(row,{day,now,account,accountEvidence});
- return {...row,fundamentalEvidence:fundamental,factorScores:{...row.factorScores,fundamental,liquidity,risk}};
+ const financial=financialSelectionEvidence(financials,{code:row.code,day,now,financialMissing});
+ risk.financialReview=financial.financialReview;
+ return {...row,...financial,fundamentalEvidence:fundamental,factorScores:{...row.factorScores,fundamental,liquidity,risk}};
 }
 
 // Verify the values actually consumed by the original financial feature
@@ -213,9 +275,9 @@ function financialDatasetMatchesRaw(stored,parsed){
  }
  return true;
 }
-function createDecisionFinancialReader({evidenceRoot,observationRoot,clock=Date.now,ttlMs=30000,readBundle,readRaw}={}){
+function createDecisionFinancialReader({evidenceRoot,observationRoot,clock=Date.now,ttlMs=30000,readBundle,readRaw,onRawVerified}={}){
  const reader=readBundle||require('./research-evidence-bundle').readResearchFinancialEvidenceBundle,
-  checkRaw=readRaw||verifyFinancialRaw,cache=new Map();
+  checkRaw=readRaw||((root,ref)=>verifyFinancialRaw(root,ref,onRawVerified)),cache=new Map();
  function read(codes,{now=clock()}={}){
   const byCode={},missingByCode={};
   for(const code of [...new Set(Array.isArray(codes)?codes:[])].filter(codeOK).slice(0,50)){
@@ -268,4 +330,4 @@ function createDecisionFinancialReader({evidenceRoot,observationRoot,clock=Date.
  }
  return {read,invalidate:code=>cache.delete(code)};
 }
-module.exports={fundamentalEvidence,liquidityEvidence,riskEvidence,enrichDecisionEvidence,createDecisionFinancialReader,VERSION};
+module.exports={fundamentalEvidence,liquidityEvidence,riskEvidence,financialSelectionEvidence,enrichDecisionEvidence,createDecisionFinancialReader,usableFundingEvidence,VERSION};

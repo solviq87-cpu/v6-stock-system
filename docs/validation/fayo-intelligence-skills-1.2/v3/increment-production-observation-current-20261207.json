@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "scope": "原41 F01/F02/F03/F05/F06/F07只读现状；不修改原141及生产",
+  "observedAt": "2026-12-07T15:10:02.944Z",
+  "tools": [
+    "production_status",
+    "runtime_identity",
+    "capability_matrix",
+    "source_identity",
+    "quote_source_probe"
+  ],
+  "readsOnly": true,
+  "productionWrites": 0,
+  "externalProviderCalls": 0,
+  "externalMessages": 0,
+  "newCosts": 0,
+  "status": {
+    "ok": true,
+    "gateway": {
+      "ok": true,
+      "enabled": true,
+      "openMode": true,
+      "target": "v6-fayo"
+    },
+    "version": "20261205aa",
+    "serverSha256": "948679a99520413a47aaa789603d6016625e5d8e437a0f8c09dece771bcabf73",
+    "serverBytes": 2003061,
+    "protocol": "2025-06-18",
+    "toolVersion": "1.3.0",
+    "health": {
+      "pc": 200,
+      "mobile": 200
+    }
+  },
+  "runtime": {
+    "asOf": "2026-12-07T15:10:17.993Z",
+    "instanceCount": 1,
+    "processStartedAt": "2026-12-07T15:09:58.225Z",
+    "runtimeNode": "v22.13.1",
+    "diskServerJs": {
+      "version": "20261205aa",
+      "sha256": "948679a99520413a47aaa789603d6016625e5d8e437a0f8c09dece771bcabf73",
+      "bytes": 2003061,
+      "mtimeMs": 1796448500962.1948
+    },
+    "pageVersions": {
+      "pc": {
+        "status": 200,
+        "bytes": 1099,
+        "versions": [
+          "20261205aa"
+        ]
+      },
+      "mobile": {
+        "status": 200,
+        "bytes": 1099,
+        "versions": [
+          "20261205aa"
+        ]
+      }
+    },
+    "reportedLoadedMatchesDisk": true,
+    "identityLimit": "mtime与版本串仅是工具推断，不证明完整Git tree或进程实际加载字节；不以200/版本串/mtime签收准确生产SHA。",
+    "restartCause": "unknown; no restart requested by this task"
+  },
+  "programSourceIdentity": {
+    "ok": true,
+    "asOf": "2026-12-07T15:10:20.693Z",
+    "version": "20261205aa",
+    "files": {
+      "server.js": {
+        "bytes": 2003061,
+        "sha256": "948679a99520413a47aaa789603d6016625e5d8e437a0f8c09dece771bcabf73"
+      },
+      "package.json": {
+        "bytes": 8378,
+        "sha256": "c9d9174c723b413bd99f578b0368cabc16752ab18c8ffde8e52f40604febb2f8"
+      },
+      "deploy-gateway/mcp.js": {
+        "bytes": 54247,
+        "sha256": "13cb03c7c507555e03e52629e0b92a1a8c8fa9434088aae03f29cf878667c9ba"
+      },
+      "deploy-gateway/gateway.js": {
+        "bytes": 13415,
+        "sha256": "84abd10453a1ace86e3dd1aa06a06674d279b08644743d3c61b3b27d57201033"
+      },
+      "deploy-gateway/policy.js": {
+        "bytes": 4532,
+        "sha256": "3169860c0744c25e1415ab57bbd2236850c532526185e0f23720498c42cec2e6"
+      },
+      "deploy-gateway/gate.js": {
+        "bytes": 9550,
+        "sha256": "eba3696b33196e4f9bbe3888c9b94458d4b03efe1eaa9e0fb260d61da3b5bb84"
+      },
+      "deploy-gateway/audit.js": {
+        "bytes": 2439,
+        "sha256": "10bdc990ab9717622b41a1f731df6aad4eb4ac869d22eaacadbe1de4af833b39"
+      }
+    }
+  },
+  "platform": {
+    "asOf": "2026-12-07T15:10:15.205Z",
+    "independentRecovery": {
+      "available": false,
+      "fact": "当前 MCP 网关内嵌于业务进程 server.js（global.__deployMCP 挂载），业务进程停止时 MCP 同步不可达，存在循环依赖。",
+      "requirement": "需平台侧提供独立于业务进程的实例生命周期 / 带外管理入口（watchdog、独立控制面或托管平台 API）。",
+      "whyNotHere": "创建独立监听端口 / 常驻守护进程 / 平台控制面属网络变更与实例生命周期变更，需单独授权，且本环境不具备该平台接口。",
+      "minimumRemedy": "由具平台控制面权限的一方提供：业务进程崩溃时的带外拉起入口 + 回执；本工具如实标注不可取得，不伪造。"
+    },
+    "accessCodeGateKept": true,
+    "platformLifecycleControlAvailable": false
+  },
+  "market": {
+    "asOf": "2026-12-07T15:10:02.944Z",
+    "recovery": {
+      "readable": true,
+      "bytes": 61925,
+      "phase": "partial",
+      "referenceDay": "2026-12-07",
+      "lastAttemptAt": 1796647540271,
+      "lastSuccessAt": 1796647612701,
+      "nextRetryAt": 1796648122705,
+      "consecutiveMisses": 3,
+      "lastAttemptIssue": null,
+      "circuitState": "降级/重试中",
+      "sources": [
+        {
+          "name": "东方财富涨停池",
+          "status": "available"
+        },
+        {
+          "name": "东方财富",
+          "status": "available"
+        },
+        {
+          "name": "V6 收盘证据／东方财富跌停池",
+          "status": "available"
+        },
+        {
+          "name": "同花顺 收盘复盘 2026-12-04",
+          "status": "retrying"
+        },
+        {
+          "name": "同花顺 收盘复盘 2026-12-07",
+          "status": "retrying"
+        },
+        {
+          "name": "Agu 收盘复盘 2026-12-07",
+          "status": "retrying"
+        },
+        {
+          "name": "Agu 收盘复盘 2026-12-04",
+          "status": "retrying"
+        },
+        {
+          "name": "东方财富 涨停池 2026-12-04",
+          "status": "retrying"
+        },
+        {
+          "name": "东方财富 跌停池 2026-12-04",
+          "status": "retrying"
+        },
+        {
+          "name": "同花顺 收盘复盘 2026-12-03",
+          "status": "retrying"
+        },
+        {
+          "name": "同花顺 收盘复盘 2026-12-02",
+          "status": "retrying"
+        },
+        {
+          "name": "Agu 收盘复盘 2026-12-03",
+          "status": "retrying"
+        },
+        {
+          "name": "Agu 收盘复盘 2026-12-02",
+          "status": "retrying"
+        },
+        {
+          "name": "东方财富 涨停池 2026-12-03",
+          "status": "retrying"
+        },
+        {
+          "name": "东方财富 涨停池 2026-12-02",
+          "status": "retrying"
+        },
+        {
+          "name": "东方财富 跌停池 2026-12-03",
+          "status": "retrying"
+        },
+        {
+          "name": "乐咕乐股收盘赚钱效应",
+          "status": "available"
+        },
+        {
+          "name": "财联社原始板块日K",
+          "status": "available"
+        },
+        {
+          "name": "打板客收盘涨跌分布",
+          "status": "available"
+        },
+        {
+          "name": "V6 原始行情和收盘证据",
+          "status": "available"
+        },
+        {
+          "name": "V6/sina-tencent",
+          "status": "available"
+        }
+      ],
+      "coverageCount": 12,
+      "historyCount": 13
+    },
+    "display": {
+      "day": "20261207",
+      "capturedAt": 1796626683871,
+      "fieldDays": {
+        "stocksAt": null,
+        "idxRt": "20261207",
+        "candidatePool": null,
+        "sectors": "20261207",
+        "sectorsAt": null,
+        "sectorsDay": null,
+        "sectorsInd": "20261207",
+        "ztPool": "20261204",
+        "ztReviewPool": "20261204",
+        "ztReviewPoolMeta": null,
+        "ztDay": null,
+        "ztDayProbed": null,
+        "ztBySector": null,
+        "ztTopics": null,
+        "ztReasonHit": null,
+        "auction": null,
+        "preselect": null,
+        "bigMoney": null,
+        "abMove": null,
+        "extLink": null,
+        "global": null,
+        "external": null,
+        "ztPre": null,
+        "ztPreBasis": null,
+        "trendScan": null,
+        "trendScanBasis": null,
+        "steadyUp": null,
+        "steadyUpBasis": null,
+        "myrules": null,
+        "buzhang": null,
+        "pre": null,
+        "nextplan": null,
+        "idxDisc": null
+      },
+      "mood": {
+        "mood": "未判定",
+        "externalDecisionEligible": false
+      },
+      "quoteAtMin": 1796626623000,
+      "quoteAtMax": 1796626650000
+    },
+    "currentTradingSessionCertification": false,
+    "origin": "existing sanitized persisted production snapshots; no new provider request"
+  },
+  "remaining": [
+    "完整运行Git tree/部署manifest及实际加载字节未认证，不能将20261205aa映射为836或当前dev。",
+    "网关与业务同进程，业务停止时独立恢复入口仍不可用。",
+    "现存采集已含2026-12-07，但partial、重试及展示涨停池2026-12-04保留；不拿旧12月4日全局观察代替本次状态，也不宣布市场现场完全恢复。",
+    "实际完整私有恢复、长期运行、分时段现场与真机/真实送达条件仍按原项目待验。"
+  ],
+  "currentRepositoryComparison": {
+    "comparedCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+    "comparedTree": "0acd35e5e5bb0d968b869c85b2ff84cb312783bd",
+    "same": [],
+    "different": [
+      {
+        "path": "V6_BO/server.js",
+        "bytes": 2009076,
+        "sha256": "ed429e6a7a63fc69e692415a807c4d8edd9b950f101a95f95d3203abdf2acc95",
+        "observedProductionSha256": "948679a99520413a47aaa789603d6016625e5d8e437a0f8c09dece771bcabf73"
+      },
+      {
+        "path": "V6_BO/package.json",
+        "bytes": 8991,
+        "sha256": "183e9728fb453a0932fbeda1e9b2f0b32c957d25519d6fef014a3815a411595d",
+        "observedProductionSha256": "c9d9174c723b413bd99f578b0368cabc16752ab18c8ffde8e52f40604febb2f8"
+      }
+    ],
+    "notTrackedAtComparedPath": [
+      "deploy-gateway/mcp.js",
+      "deploy-gateway/gateway.js",
+      "deploy-gateway/policy.js",
+      "deploy-gateway/gate.js",
+      "deploy-gateway/audit.js"
+    ],
+    "fullProductionGitTreeVerified": false,
+    "meaning": "逐已返回程序指纹比较，不把缺少/不同的网关定制文件当成新的仓库缺陷；没有启动或部署请求。"
+  }
+}

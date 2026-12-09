@@ -1,0 +1,91 @@
+✔ automatic research coalesces reads, follows the next session and never re-dates late history (192.592994ms)
+✔ replay observes field-level receipt times, preserves true zero and rejects a calendar gap (1.57295ms)
+✔ public daily backup handles a failed primary and excludes the unfinished daily candle (1.018933ms)
+✔ net flow joins require the requested security and day, keep zero and signed amounts under their own vendor (1.276573ms)
+✔ daily review uses the signal close for its five-day mean and preceding twenty-bar high (1.1998ms)
+✔ two dated provider reports preserve different reasons for the same stock across a restart (6.300564ms)
+✔ shortlist ranks only same-date evidenced observations, keeps both selection and risk distinct from the full universe (38.708815ms)
+✔ explicit conflict compatibility preserves only the status after revocation, never the private body (2.854213ms)
+✔ original strategy36/observe private delivery after none (24.022576ms)
+✔ original strategy36/observe private delivery after revoked (3.864858ms)
+✔ original strategy36/observe private delivery after role-restored (3.28326ms)
+✔ original manual-loop private delivery after none (3.726865ms)
+✔ original manual-loop private delivery after revoked (3.976762ms)
+✔ original manual-loop private delivery after role-restored (3.704312ms)
+✔ original live-market private delivery after none (4.933854ms)
+✔ original live-market private delivery after revoked (3.829956ms)
+✔ original live-market private delivery after role-restored (3.953859ms)
+✔ original decision-pipeline private delivery after none (5.042604ms)
+✔ original decision-pipeline private delivery after revoked (3.477947ms)
+✔ original decision-pipeline private delivery after role-restored (3.714096ms)
+✔ original automatic-evidence private delivery after none (4.874316ms)
+✔ original automatic-evidence private delivery after revoked (3.583853ms)
+✔ original automatic-evidence private delivery after role-restored (3.167079ms)
+✔ original automatic-evidence private delivery after failed (4.091783ms)
+✔ original automatic-evidence private delivery after failed-revoked (3.800994ms)
+✔ original learn-status private delivery after none (4.111341ms)
+✔ original learn-status private delivery after revoked (3.929032ms)
+✔ original learn-status private delivery after role-restored (5.242189ms)
+✔ original holdings private delivery after none (3.793366ms)
+✔ original holdings private delivery after revoked (3.793406ms)
+✔ original holdings private delivery after role-restored (6.310975ms)
+✔ original risk-workbench private delivery after none (4.049384ms)
+✔ original risk-workbench private delivery after revoked (3.562876ms)
+✔ original risk-workbench private delivery after role-restored (3.3892ms)
+✔ original risk-workbench/alerts private delivery after none (3.35557ms)
+✔ original risk-workbench/alerts private delivery after revoked (3.268552ms)
+✔ original risk-workbench/alerts private delivery after role-restored (2.892437ms)
+✖ B26 actual authenticated HTTP failure returns only aggregate reuse counts to the editor (785.395612ms)
+✔ automatic research rejects known nonstandard raw archive classifications before reusing projected prices (5.743528ms)
+✔ automatic research does not retain contradictory fresh source or security declarations (4.575796ms)
+✔ automatic research retains ordinary source receipts but cannot revive a nonstandard same-provider history (1.841935ms)
+✔ same-day rejected archive is not silently replaced by a fresh favorable receipt (1.038101ms)
+✔ a conflicting fresh receipt cannot silently fall back to an earlier saved window (6.217637ms)
+✔ paired metric counts cannot disagree with the original holdout coverage (2.312101ms)
+✔ future research-day identity cannot be published or consumed by original risk projection (2.113007ms)
+✔ automatic research rejects wrong-security and unfinished saved archives (6.814242ms)
+✔ original automatic research cache is isolated against consumer mutation and clock rollback (33.366092ms)
+✔ invalid observed bar cannot be dropped to score a different historical window (1.08445ms)
+✔ B26 runtime reuse counts joined and cached requests, but isolates different evidence roots (30.999781ms)
+✔ B26 failed history adapter flight is counted once and never cached (1.171128ms)
+✔ B26 a backwards-clock request cannot join a later evidence flight (0.795744ms)
+✔ B26 original evidence directory revisions invalidate cache and corrupt evidence never returns an old success (53.900976ms)
+✔ B26 different evidence revisions never join the same pending research computation (15.642056ms)
+✔ B26 invalid evidence in an unused provider does not add a new risk gate (9.200343ms)
+✔ B26 changed observed prices cannot reuse a result under an unchanged directory or claimed hash (13.013818ms)
+✔ B26 calendar, stored native inputs and close-member revisions each invalidate only the local result reuse (31.988195ms)
+✔ B26 a first history retention becoming visible after the fetch clock still reuses one computation (7.24647ms)
+✔ B26 a newly unreadable observation is counted as input-validation failure, not a cache hit or extra computation (5.44326ms)
+✔ B26 advancing only the request clock keeps the same effective input reusable (5.790042ms)
+✔ B26 detaches the input snapshot before asynchronous dispatch without mutating the source (9.078458ms)
+✔ B26 fetched-name fallback consumes the same captured close member and counts every read (6.289878ms)
+ℹ tests 61
+ℹ suites 0
+ℹ pass 60
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2240.029048
+
+✖ failing tests:
+
+test at V6_BO/tests/fayo-r-adjacent-private-delivery.test.js:61:1
+✖ B26 actual authenticated HTTP failure returns only aggregate reuse counts to the editor (785.395612ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'no-store'
+  - 'private, no-store'
+  
+      at TestContext.<anonymous> (/workspace/fayo-141-b26-models/V6_BO/tests/fayo-r-adjacent-private-delivery.test.js:67:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'no-store',
+    expected: 'private, no-store',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

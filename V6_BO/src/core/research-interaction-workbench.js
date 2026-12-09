@@ -189,6 +189,9 @@ function newsMarkers(rows,symbol,asOf){
     url:e.url||null,associated,securities:e.securities,
     current:row.current===true,supportStatus:text(row.supportStatus)||'unknown',supersedes:e.supersedes||null,
     eligibleForResearchSupport:row.current===true&&associated&&row.eligibleForResearchSupport===true,
+    ...(row.issuerBodyReview?.symbol===symbol&&row.issuerBodyReview.eventHash===row.eventHash&&
+     row.issuerBodyReview.sourceRevisionId===e.sourceRevisionId&&row.issuerBodyReview.bodyHash===e.bodyHash&&
+     row.issuerBodyReview.knownAt===row.recordedAt&&row.current===true&&associated?{issuerBodyReview:row.issuerBodyReview}:{}),
     subject:associated?symbol:null,industry:null,effectiveAt:null,
     note:'主体以原证券关联为准；行业、金额语义及生效时间未核实则保持未知；非因果证据'
   },asOf);
@@ -246,12 +249,13 @@ async function readReplay(roots,query,{now=Date.now(),readShortline}={}){
  const dates=Array.from({length:window},(_,i)=>day(asOf-(window-1-i)*86400000));
  const series=dailySeries(own,selected,dates,asOf,board);
  const markers=[],missing=[...series.missing],readFailures=[],holdings=[];let attentionPair=projectMatchedAttention(analysis,null,{selected,asOf});
+ let newsAttention={asOf,symbol,status:'unavailable',ruleSentiment:null};
  let referenceReview=reviewSealedNewsReferences(selected,null,{symbol,asOf,expectedHead:null});
   const add=m=>{if(m&&(day(m.at)>=first&&day(m.at)<=last||day(m.knownAt)>=first&&day(m.knownAt)<=last))markers.push(m);};
  for(const e of own)if(day(e.recordedAt)>=first){
   add(marker('research',e.hash,e.recordedAt,e.recordedAt,e.data.provider,{tradeDate:e.data.tradeDate,systems:list(e.data.systems).map(s=>({id:s.id,version:s.version,verdict:s.verdict})),note:'原封存研究判断，非交易指令'},asOf));
  }
- try{const n=Journal.queryAt(roots.newsRoot,{symbol,asOf,now,limit:200});for(const m of newsMarkers(n.rows,symbol,asOf))add(m);
+ try{const n=Journal.queryAt(roots.newsRoot,{symbol,asOf,now,limit:200});newsAttention=n.attention;for(const m of newsMarkers(n.rows,symbol,asOf))add(m);
   if(n.nextOffset!==null)missing.push('新闻回放仅显示最近200条版本，完整原文档案可分页查询');
   if(selected||attentionPair.status==='news-unavailable'){
    const events=Journal.readJournal(roots.newsRoot,{now});
@@ -330,13 +334,37 @@ async function readReplay(roots,query,{now=Date.now(),readShortline}={}){
  }
  if(all.length>500)missing.push('标记超出500条，仅显示最近500条；原档案保留');
  return {protocol:'fayo-evidence-replay-v1',symbol,asOf,from:first,to:last,window,runId:selected?.hash??null,
-   ...series,attentionPair,referenceReview,evidenceReviewSummary:((({rows,...summary})=>summary)(reviewRun(selected,{asOf,newsReview:referenceReview}))),markers:all.slice(-500),missing:[...new Set([...missing,...readFailures,'成交以持久日报、原结算或实际手工记录可知时点为限；无当时证据不回填'])],
+   ...series,attentionPair,newsAttention,referenceReview,evidenceReviewSummary:((({rows,...summary})=>summary)(reviewRun(selected,{asOf,newsReview:referenceReview}))),markers:all.slice(-500),missing:[...new Set([...missing,...readFailures,'成交以持久日报、原结算或实际手工记录可知时点为限；无当时证据不回填'])],
    scope:'historical-readonly',...flags};
 }
 function ruleSignature(conditions,system){
  const rows=conditions.filter(c=>c.system===system.id&&!c.coverageOnly);
  if(!rows.length||rows.some(c=>!text(c.id)||!text(c.version)||!['pass','fail'].includes(c.status)))return null;
  return S.digest(rows.map(c=>[c.id,c.version,c.field,c.op,c.threshold,c.status]).sort((a,b)=>a[0].localeCompare(b[0])));
+}
+// The bounded display list also contains blocked observations. Bind the model
+// only to the exact paper-estimate contributors, including both outcome receipts.
+function modeledCohortEvidence(realized,identity,asOf){
+ if(!realized.length)return null;
+ const seen=new Set(),sampleDigests=[];
+ for(const o of realized){
+  if(!hash(o.sampleId)||seen.has(o.sampleId)||!hash(o.runId)||!hash(o.entryOutcomeRunId)||!hash(o.exitOutcomeRunId)||
+   !time(o.signalRecordedAt,asOf)||!time(o.entryOutcomeRecordedAt,asOf)||!time(o.exitOutcomeRecordedAt,asOf)||
+   o.status!=='paper-estimate'||!finite(o.netReturnPct))return null;
+  seen.add(o.sampleId);
+  sampleDigests.push(S.digest({sampleId:o.sampleId,runId:o.runId,signalRecordedAt:o.signalRecordedAt,
+   entryDate:o.entryDate,exitDate:o.exitDate,entryOutcomeRunId:o.entryOutcomeRunId,exitOutcomeRunId:o.exitOutcomeRunId,
+   entryOutcomeRecordedAt:o.entryOutcomeRecordedAt,exitOutcomeRecordedAt:o.exitOutcomeRecordedAt,
+   specificationHash:o.specificationHash??null,netReturnPct:o.netReturnPct}));
+ }
+ // Incremental digest avoids the canonical archive's per-array length limit.
+ // The read cutoff controls eligibility; the cohort identity changes only when its actual evidence changes.
+ let fingerprint=S.digest({protocol:'fayo-modeled-cohort-evidence-v1',identity,count:realized.length});
+ for(const value of sampleDigests)fingerprint=S.digest({previous:fingerprint,sample:value});
+ const refs=realized.slice(0,6).map(o=>({id:o.runId,sampleId:o.sampleId,source:identity.provider,
+  knownAt:o.exitOutcomeRecordedAt,ref:o.exitOutcomeRunId,entryRef:o.entryOutcomeRunId,entryKnownAt:o.entryOutcomeRecordedAt}));
+ return {protocol:'fayo-modeled-cohort-evidence-v1',fingerprint,count:realized.length,displayedCount:refs.length,
+  truncated:refs.length<realized.length,refs};
 }
 async function similarSamples(root,{symbol,runId,asOf}){
  const {events,selected}=readRuns(root,symbol,runId,asOf);
@@ -364,6 +392,7 @@ async function similarSamples(root,{symbol,runId,asOf}){
     averageNetReturnPct:realized.length?realized.reduce((n,o)=>n+o.netReturnPct,0)/realized.length:null,
     positiveFractionPct:realized.length?100*realized.filter(o=>o.netReturnPct>0).length/realized.length:null,
     samples:rows.slice(-30).map(o=>({...o,signalRecordedAt:index.get(o.runId)?.recordedAt??null})),
+    modeledEvidence:modeledCohortEvidence(realized,{selectedRunId:selected.hash,system:sys.id,version:sys.version,regime:d.regime,provider:d.provider,priceBasis:d.priceBasis,horizon,conditionSignature:sig},asOf),
     status:realized.length?'descriptive-only':'unknown'});
   }
  }
@@ -596,9 +625,12 @@ async function readDiscipline(roots,{symbol=null,asOf=Date.now()}={},readShortli
 }
 const modelName=()=>process.env.V6_RESEARCH_EXPLAIN_ENABLE_LOCAL==='1'&&/^[a-zA-Z0-9._:/-]{1,100}$/.test(process.env.V6_RESEARCH_EXPLAIN_MODEL||'')?process.env.V6_RESEARCH_EXPLAIN_MODEL:null;
 function modelStatus(){const id=modelName();return {configured:!!id,model:id,transport:id?'explicit-loopback-ollama':null,reason:id?'本地适配器已配置，实际调用仍须核对回执':'未明确启用本地语言模型或模型名称未配置',...flags};}
+const localAdapters=new WeakMap();
 function localAdapter({fetchImpl=global.fetch,id=modelName()}={}){
  if(!id)return null;
- return {id,async complete({prompt}){
+ let entries=localAdapters.get(fetchImpl);if(!entries){entries=new Map();localAdapters.set(fetchImpl,entries);}
+ if(entries.has(id))return entries.get(id);
+ const adapter=Object.freeze({id,async complete({prompt}){
    const response=await fetchImpl('http://127.0.0.1:11434/api/generate',{method:'POST',redirect:'error',
     headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(12000),
     body:JSON.stringify({model:id,prompt,stream:false,format:'json',options:{num_predict:400,temperature:0}})});
@@ -608,7 +640,8 @@ function localAdapter({fetchImpl=global.fetch,id=modelName()}={}){
    const result=JSON.parse(Buffer.concat(parts).toString('utf8'));
    if(result.model!==id||typeof result.response!=='string'||result.done!==true)throw Error('实际模型回执不一致');
    return {text:result.response};
- }};
+ }});
+ if(entries.size>=4)entries.delete(entries.keys().next().value);entries.set(id,adapter);return adapter;
 }
 const allowedQuestions=new Set(['support','opposition','missing','invalidation','history']);
 async function explain(root,input,{authorize=()=>false,adapter=localAdapter(),newsRoot}={}){
@@ -627,63 +660,112 @@ async function explain(root,input,{authorize=()=>false,adapter=localAdapter(),ne
   ruleWeightsChanged:false,source:'original-private-research-archive'};
  const comparison=(calls=0,details={})=>({elapsedScope:'model-request-and-output-validation',sameFrozenRun:true,sameCutoff:true,modelCalls:calls,modelCallsKind:'explicit-adapter-invocations-not-inference-certification',actualInferenceCertified:false,predictiveGainCertified:false,
   incrementalInformationCertified:false,financialCost:null,costReason:'没有可核验费用或实际模型资源回执',requestBytes:0,responseBytes:0,...details});
- const context={baseline,correctionContext:review.correctionContext,researchLayers:review.researchLayers,counterEvidence:review.counterEvidence,evidenceContext:review.evidenceContext};
+ const readKnowledge=()=>require('./research-knowledge-index').readKnowledgeForDecision(root,{symbol:d.symbol,provider:d.provider,priceBasis:d.priceBasis,decisionAt:d.asOf,asOf:input.asOf});
+ const knowledge=authorize()?readKnowledge():null;
+ const knowledgeView=(value,used=0)=>{const {rows,...metadata}=value;return {...metadata,used,omitted:rows.length-used,
+  scope:'original-index-known-at-decision-and-valid-at-requested-cutoff',externalTruthCertified:false};};
+ const context={baseline,correctionContext:review.correctionContext,researchLayers:review.researchLayers,counterEvidence:review.counterEvidence,evidenceContext:review.evidenceContext,
+  ...(knowledge?{knowledgeContext:knowledgeView(knowledge)}:{})};
  if(!model.status().configured)return {...base,...(authorize()?{...context,comparison:comparison()}:{}),status:'unconfigured',modelCalled:false,model:null,reason:'未配置语言模型，保留原规则解释'};
  // No source article, user free text, account data, instructions or raw
  // provider content is transmitted. The model receives only typed facts and
  // ordinal citations; IDs are resolved back to the original archive server-side.
  const {explainSealedResearch}=await import('../../public/nova/research-review.mjs');
  const projected=explainSealedResearch({selectedRun:{...d,id:selected.hash,recordedAt:selected.recordedAt},asOf:input.asOf},input.question);
- const facts=[],citations=[];
+ const facts=[],citations=[],closeCitations=new Set();
+ const last=list(d.bars).at(-1),lastClose=validBar(last,selected,input.asOf)&&d.priceBasis==='unadjusted'?last:null;
  const priority=new Map((review.evidenceNeeds||[]).map((r,i)=>[r.conditionId,i]));
  const ordered=input.question==='missing'?[...projected.rows].sort((a,b)=>(priority.get(a.id)??10000)-(priority.get(b.id)??10000)):projected.rows;
  for(const c of ordered){
   if(input.question==='history'||facts.length>=60||c.coverageOnly)continue;
   const refs=c.evidence;
   const assessed=certified.get(c.id);
+  // The presentation projection alone is not a receipt. Resolve only exact
+  // references accepted by the server's original evidence review.
+  const checkedRefs=list(assessed?.refs).filter(r=>refs.some(e=>e.id===r.id&&e.source===r.source&&
+   e.evidenceRef===r.ref&&Math.max(e.availableAt,e.receivedAt)===r.knownAt));
   const computation=review.researchLayers.computations.find(x=>x.conditionId===c.id);
   const explicitScalar=finite(c.value)&&finite(c.threshold)&&['>','>=','<','<=','=','!='].includes(c.op);
   const computedConflict=explicitScalar&&!computation||computation&&(computation.applicable===false||computation.consistentWithArchivedStatus===false);
   const id='R'+(facts.length+1),backed=['pass','fail'].includes(c.status)&&refs.length>0&&
-   assessed&&['support','opposition'].includes(assessed.status)&&!assessed.correctionRequired&&!computedConflict;
+   assessed&&['support','opposition'].includes(assessed.status)&&assessed.version===c.version&&
+   checkedRefs.length===refs.length&&!assessed.correctionRequired&&!computedConflict;
+  // Numeric equality is not identity. A close claim must point to the
+  // selected bar's own explicit session-end observation, not an equal score
+  // or a price from another day/provider.
+  if(backed&&lastClose&&c.field==='close'&&c.value===lastClose.close&&refs.length===1){
+   const n=refs[0],at=close(lastClose.date);
+   if(n.field==='close'&&n.source===d.provider&&n.value===lastClose.close&&
+    (n.periodEnd===at||n.sourceTimestamp===at)&&
+    [n.periodEnd,n.sourceTimestamp].every(v=>v==null||day(v)===lastClose.date)&&
+    Math.max(n.availableAt,n.receivedAt)>=lastClose.knownAt)closeCitations.add(id);
+  }
   const evidenceStatus=refs.length?(backed?'observed':'incomplete'):'missing';
   // An unknown projection can retain its archived numeric display value even
   // when the source arrived after the cutoff. Do not transmit that value to a
   // model through the missing-evidence or invalidation question.
-  facts.push({id,field:['close','price'].includes(c.field)?c.field:null,system:['fourteen','bazi','gpt','python','research36'].includes(c.system)?c.system:'other',status:backed?c.status:'unknown',archivedStatus:c.status,
+  facts.push({id,field:['close','price'].includes(c.field)?c.field:null,system:['fourteen','bazi','gpt','python','research36'].includes(c.system)?c.system:'other',status:backed?c.status:'unknown',archivedStatus:backed?c.status:'unknown',
     value:backed&&finite(c.value)?c.value:null,threshold:backed&&finite(c.threshold)?c.threshold:null,op:backed&&['>','>=','<','<=','=','!='].includes(c.op)?c.op:null,
     currentValidity:assessed?.correctionRequired?'review-required':'unknown',evidenceStatus});
   citations.push({id,ruleId:text(c.id),rule:text(c.name||c.id),version:text(c.version)||null,
     evidenceStatus,missingReason:backed?null:assessed?.correctionRequired?'原引用已更正或撤销，后续适用性需要重验':text(c.missing)||'该封存条件缺少可核对的原始证据',
-    refs:refs.map(e=>({id:e.id,source:e.source,knownAt:Math.max(e.availableAt,e.receivedAt),ref:e.evidenceRef}))});
+    refs:checkedRefs.map(e=>({id:e.id,source:e.source,knownAt:e.knownAt,ref:e.ref}))});
  }
  if(input.question==='history'){
-  for(const g of list(similar?.groups).filter(g=>g.modeled>0).slice(0,20)){
+  for(const g of list(similar?.groups).filter(g=>g.modeled>0&&g.modeledEvidence?.count===g.modeled&&g.modeledEvidence.refs.length&&finite(g.averageNetReturnPct)&&finite(g.positiveFractionPct)).slice(0,20)){
    const id='H'+(facts.length+1);
    facts.push({id,horizon:g.horizon,modeled:g.modeled,independentDays:g.independentDays,nonOverlappingWindows:g.nonOverlappingWindows,
     distinctSymbols:g.distinctSymbols,averageNetReturnPct:g.averageNetReturnPct,positiveFractionPct:g.positiveFractionPct,descriptiveOnly:true,individualPrediction:false});
    citations.push({id,ruleId:g.conditionSignature,rule:'原前向评测同条件分组（非五维相似匹配）',version:g.version,evidenceStatus:'observed',missingReason:null,
-    refs:g.samples.slice(0,6).map(x=>({id:x.runId,source:g.provider,knownAt:x.exitOutcomeRecordedAt,ref:x.exitOutcomeRunId}))});
+    refs:g.modeledEvidence.refs,cohort:{protocol:g.modeledEvidence.protocol,fingerprint:g.modeledEvidence.fingerprint,count:g.modeledEvidence.count,
+     displayedCount:g.modeledEvidence.displayedCount,truncated:g.modeledEvidence.truncated}});
   }
  }
+ // Keep the original 60-fact and 16KiB model budgets. Only program-owned
+ // counts cross this boundary; hypotheses, article text and arbitrary source
+ // fields remain inside the original private archive.
+ const knowledgeRows=knowledge?.rows.slice(0,Math.min(8,Math.max(0,60-facts.length)))||[];
+ for(const [i,row] of knowledgeRows.entries()){
+  const id='K'+(i+1);
+  facts.push({id,kind:'original-knowledge',knowledgeType:row.type,oppositionCount:row.oppositionCount,counterexampleCount:row.counterexampleCount,
+   evidenceStatus:'observed',currentValidity:'validated-at-cutoffs',descriptiveOnly:true,individualPrediction:false,originalDecisionChanged:false});
+  citations.push({id,ruleId:row.recordId,rule:'原版本化研究知识（历史反证）',version:String(row.version),evidenceStatus:'observed',missingReason:null,
+   knowledge:{recordId:row.recordId,sourceId:row.sourceId,sourceFingerprint:row.sourceFingerprint,version:row.version,decisionAt:d.asOf},
+   refs:[{id:row.recordId,source:'original-private-knowledge-index',knownAt:row.knownAt,ref:'knowledge:'+row.recordId},
+    ...row.references.map(r=>({id:r.id,source:r.source||r.kind,knownAt:r.receivedAt||row.knownAt,ref:r.kind+':'+r.id}))]});
+ }
+ if(knowledge)context.knowledgeContext=knowledgeView(knowledge,knowledgeRows.length);
  if(!facts.length)return {...base,...(authorize()?{...context,comparison:comparison()}:{}),status:'not-ready',modelCalled:false,model:model.status().model,reason:'没有可供模型解释的封存条件'};
  if(!authorize())return {...base,status:'denied',modelCalled:false,reason:'授权已变化'};
  const prompt=Explanation.explanationPrompt(input.question,facts),started=require('node:perf_hooks').performance.now();
- const inputFingerprint=S.digest({runId:selected.hash,asOf:input.asOf,question:input.question,facts});let responseBytes=0;
+ const citationFingerprint=S.digest({runId:selected.hash,asOf:input.asOf,citations:citations.map(c=>({id:c.id,ruleId:c.ruleId,version:c.version,evidenceStatus:c.evidenceStatus,refs:c.refs,...(c.cohort?{cohort:c.cohort}:{})})),sourceFingerprint:review.evidenceContext.sourceFingerprint,
+  knowledgeFingerprint:knowledge?.fingerprint??null});
+ const inputFingerprint=S.digest({runId:selected.hash,asOf:input.asOf,question:input.question,facts,citationFingerprint});let responseBytes=0;
  if(Buffer.byteLength(prompt)>16384)return {...base,...context,status:'not-ready',modelCalled:false,
-  comparison:comparison(0,{inputFingerprint,requestBytes:Buffer.byteLength(prompt)}),reason:'程序筛选后的模型输入超过原预算，保留规则解释'};
- const measured=()=>comparison(1,{inputFingerprint,requestBytes:Buffer.byteLength(prompt),responseBytes,
+  comparison:comparison(0,{inputFingerprint,citationFingerprint,requestBytes:Buffer.byteLength(prompt)}),reason:'程序筛选后的模型输入超过原预算，保留规则解释'};
+ // Archive scope and the full original receipt identity isolate equal-looking prompts.
+ const modelRequest={prompt,reuseScope:S.digest({root:path.resolve(root),inputFingerprint,citationFingerprint})};
+ let invocation={mode:'not-started',adapterCalls:0};
+ const measured=()=>comparison(invocation.adapterCalls,{inputFingerprint,citationFingerprint,
+  requestBytes:invocation.adapterCalls?Buffer.byteLength(prompt):0,responseBytes:invocation.adapterCalls?responseBytes:0,
+  inputBytes:Buffer.byteLength(prompt),outputBytes:responseBytes,byteScope:'prompt-and-text-at-adapter-boundary',
+  reuse:invocation,reuseTotals:model.reuseStats(),modelCalledMeaning:'validated-model-response-provenance; modelCalls counts this request dispatches',
   elapsedMs:Math.max(0,require('node:perf_hooks').performance.now()-started)});
  try{
-  const r=await model.complete({prompt});responseBytes=Buffer.byteLength(r.text);
-  const x=JSON.parse(r.text),last=list(d.bars).at(-1),authority={code:d.symbol,
-   historicalClose:validBar(last,selected,input.asOf)?{value:last.close,day:last.date,priceBasis:d.priceBasis}:null};
+  const r=await model.complete(modelRequest);invocation=r.reuse;responseBytes=Buffer.byteLength(r.text);
+  const x=JSON.parse(r.text),authority={code:d.symbol,
+   historicalClose:lastClose?{value:lastClose.close,day:lastClose.date,priceBasis:d.priceBasis,citations:[...closeCitations]}:null};
   const checked=Explanation.validateExplanation(x,{facts,citations,authority});
-  if(!authorize())return {...base,status:'denied',modelCalled:true,model:r.model,reason:'模型回执后授权已变化，未返回私有内容'};
+  if(!authorize()){model.discard(modelRequest);return {...base,status:'denied',modelCalled:true,model:r.model,reason:'模型回执后授权已变化，未返回私有内容'};}
+  if(knowledgeRows.length){
+   const fresh=readKnowledge();
+   if(fresh.fingerprint!==knowledge.fingerprint){context.knowledgeContext=knowledgeView(fresh);throw Object.assign(Error('知识来源已变化'),{reasonCode:'knowledge-source-changed'});}
+  }
   const accepted={...base,status:'completed',modelCalled:true,model:r.model,answer:checked.answer,grounding:checked,citations:citations.filter(c=>x.citations.includes(c.id))};
   return {...accepted,...context,researchLayers:Explanation.buildResearchLayers({event:selected,review:review.selected,asOf:input.asOf,model:accepted}),comparison:measured(),
    reason:'模型定性文字未独立核实；结构字段仅与原封存程序值核对，原规则解释保留，不能用于执行'};
  }catch(error){
+  if(error?.reuse)invocation=error.reuse;model.discard(modelRequest);
   if(!authorize())return {...base,status:'denied',modelCalled:true,model:model.status().model,reason:'模型回执后授权已变化，未返回私有内容'};
   return {...base,...context,status:'failed',modelCalled:true,model:model.status().model,comparison:measured(),
    validationReason:error?.reasonCode||'model-or-response-unavailable',reason:'模型调用、字段或引用核验失败，保留原规则解释'};

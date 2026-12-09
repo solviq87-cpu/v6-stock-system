@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-L16-public-disclosure-body-visual-review",
+  "originalId": "L16",
+  "originalRequirement": "识别减持、监管问询、重大风险等可核验事件。",
+  "date": "2026-12-09",
+  "sourceBase": "67fe078cb7b54aa34df90236fbf8549a4a4a61bf",
+  "sourceBlobs": {
+    "V6_BO/src/strategy/issuer-event-linkage.js": "2100b397a8cb52126092bf32997b060cf7683e4d"
+  },
+  "method": "本轮实际打开4份巨潮公开PDF并检查6个对应原始页的页面图像；仅保存必要事实、原文URL、公告编号、日期与页码，不复制全文。实际加载原始issuer-event-linkage.js并调用classifyTitle四次；未调用hash-dependent路径、未运行整个linkIssuerEvents或scanner、未部署。原网页公开查阅不是供应商接口自动采集，未取得PDF原始字节/哈希/精确首次可知时间。",
+  "docs": [
+    {
+      "symbol": "600180",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-12-01/1225697998.PDF",
+      "documentDate": "2026-12-01",
+      "announcementId": "2026-137",
+      "title": "关于公司股票存在可能因股价低于1元而终止上市的第五次风险提示公告",
+      "pages": [
+        1
+      ],
+      "facts": {
+        "event": "regulatory-investigation-and-delisting-risk",
+        "investigationNoticeReceivedDate": "2026-11-29",
+        "noticeId": "0042026019",
+        "investigationStatus": "pending-as-reported",
+        "delistingStatus": "risk-warning-not-final-delisting"
+      },
+      "boundary": "发行人披露立案及可能退市风险，不宣称监管机关已经认定违法或已作出退市决定。",
+      "publishedAt": null,
+      "firstKnownAt": null,
+      "rawSha256": null,
+      "actualTitleClassification": "conflicting"
+    },
+    {
+      "symbol": "603797",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-12-05/1225707722.PDF",
+      "documentDate": "2026-12-05",
+      "announcementId": "2026-041",
+      "title": "关于延期回复上海证券交易所《关于对广东联泰环保股份有限公司重大资产出售报告书（草案）的问询函》的公告",
+      "pages": [
+        1
+      ],
+      "facts": {
+        "event": "regulatory-inquiry-reply-extension-request",
+        "originalInquiryReceivedDate": "2026-11-20",
+        "originalInquiryReference": "上证公函〔2026〕1862号",
+        "requestedResponseDeadline": "2026-12-11"
+      },
+      "boundary": "延期申请不是新问询、已获准延期或已完成回复。",
+      "publishedAt": null,
+      "firstKnownAt": null,
+      "rawSha256": null,
+      "actualTitleClassification": "conflicting"
+    },
+    {
+      "symbol": "300389",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225712446.PDF",
+      "documentDate": "2026-12-07",
+      "announcementId": "2026-067",
+      "title": "回购股份报告书",
+      "pages": [
+        1,
+        6
+      ],
+      "facts": {
+        "event": "historical-shareholder-reduction",
+        "historicalPlanEndDate": "2026-10-16",
+        "historicalReferencedAnnouncementId": "2026-051",
+        "historicalReducedShares": 7258300,
+        "historicalReducedRatioPct": 1.97,
+        "newReductionPlan": "none-explicitly-reported-for-next-three-or-six-months"
+      },
+      "boundary": "历史已完成减持不属于本次公告当日新成交；不得因回购标题推断无历史风险或未来绝不减持。",
+      "publishedAt": null,
+      "firstKnownAt": null,
+      "rawSha256": null,
+      "actualTitleClassification": "strength-clue"
+    },
+    {
+      "symbol": "688129",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-12-02/1225699004.PDF",
+      "documentDate": "2026-12-02",
+      "announcementId": "2026-050",
+      "title": "关于回购股份集中竞价出售股份进展公告",
+      "pages": [
+        1,
+        2
+      ],
+      "facts": {
+        "event": "treasury-share-sale-plan-progress",
+        "planDisclosedDate": "2026-09-15",
+        "planMaximumShares": 2358777,
+        "periodStart": "2026-11-01",
+        "periodEnd": "2026-11-30",
+        "periodReducedShares": 0,
+        "periodReducedAmountCny": 0,
+        "subject": "issuer-treasury-share-account"
+      },
+      "boundary": "真实零是明确期间、主体和字段的零；不代表没有减持计划，也不能混为控股股东减持。",
+      "publishedAt": null,
+      "firstKnownAt": null,
+      "rawSha256": null,
+      "actualTitleClassification": "strength-clue"
+    }
+  ],
+  "findings": [
+    "已建立三类事件的真实公开正文样本及明确零值反例，供原L16后续同文档身份绑定和原消费者验证。",
+    "原标题分类不承诺正文事实；回购报告书与实际历史减持的正文并存，回购出售进展可含真实零减持。重大风险的条件性语义与问询回复延期不可升级为正式违法或新问询。",
+    "不替换原公告原始标题，不补造时钟，不将网页复核结果当作真实生产采集或审批。"
+  ],
+  "remaining": "原正文证据与原不可变档案、实际scanner/个股风险消费者同一来源身份链尚未验证；精确首次获知时间及原始字节缺失。保持原L16未正式结案，不附加独立L37送达条件。",
+  "formalDelta": 0,
+  "productionWrites": 0,
+  "additionalExternalFees": 0
+}

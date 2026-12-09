@@ -1,6 +1,7 @@
 'use strict';
 const {quoteObservationView}=require('./quote-observation-view');
 const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
+const adverse=['sourceConflict','quoteSourceConflict','conflict','retracted','withdrawn','revoked','invalidated','superseded','expired','simulated','synthetic','mock','fixture','imported'];
 
 // The opening field and accumulated turnover describe the auction only in the
 // interval after matching and before continuous trading on this exchange day.
@@ -25,9 +26,13 @@ function auctionSourceRows(rows,phase,now,tape){
  }
  if(![1,2].includes(phase)||!tape||tape.day!==day||now<cutoff-600000||now>=cutoff)return [];
  const start=phase===2?cutoff-300000:cutoff-600000;
- return (tape.indicativeObserved||[]).filter(r=>r.day===day&&!duplicates.has(r.code)&&r.source==='东方财富竞价分时'&&
-  Number.isSafeInteger(r.quoteAt)&&r.quoteAt>=start&&r.quoteAt<=r.receivedAt&&r.receivedAt<=r.knownAt&&r.knownAt<=now&&
-  now-r.quoteAt<=120000&&positive(r.price)&&positive(r.preClose)).map(r=>{
+ if(!Array.isArray(tape.indicativeObserved))return [];
+ return tape.indicativeObserved.filter(r=>r&&r.day===day&&typeof r.code==='string'&&/^(?:00|30|60|68)\d{4}$/.test(r.code)&&
+  (r.symbol==null||r.symbol===r.code)&&!duplicates.has(r.code)&&r.source==='东方财富竞价分时'&&
+  !adverse.some(k=>Object.hasOwn(r,k)&&r[k]!==false)&&!adverse.some(k=>r[k+'At']!=null)&&
+  [r.quoteAt,r.receivedAt,r.knownAt].every(Number.isSafeInteger)&&r.quoteAt>=start&&r.quoteAt<=r.receivedAt&&r.receivedAt<=r.knownAt&&r.knownAt<=now&&
+  now-r.quoteAt<=120000&&positive(r.price)&&positive(r.preClose)&&Number.isFinite(r.openPct)&&
+  r.openPct===Math.round((r.price/r.preClose-1)*10000)/100).map(r=>{
    const meta=byCode.get(r.code);
    return {code:r.code,name:r.name,price:r.price,preClose:r.preClose,open:null,pct:r.openPct,volume:null,amount:null,
     turnover:null,sector:meta?.sector||null,floatCap:meta?.floatCap??null,mktcap:meta?.mktcap??null,listedDate:meta?.listedDate??null,

@@ -1,0 +1,530 @@
+{
+  "scope": "observed-open-PR-file-overlap-not-semantic-equivalence-or-review-approval",
+  "searchMaximum": 100,
+  "returnedOpenPrCount": 29,
+  "searchTruncationKnown": false,
+  "comparisonDevSha": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
+  "comparisonCandidateSha": "4b0285c03f61fee035ced1fc9cb2f14b605f6ae1",
+  "candidateUncommitted": false,
+  "nonPrBranchesEnumerated": false,
+  "rows": [
+    {
+      "number": 753,
+      "title": "[FAYO SIGNAL FIELD] 第一至三批：信号场、图表检视、策略证据与研究回测工作台",
+      "draft": true,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/753",
+      "observedHeadSha": "d70501c2601b604bd7728e9c7559c7bdd1131d31",
+      "comparisonMergeBase": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
+      "changedFileCount": 20,
+      "overlappingPaths": [
+        "V6_BO/public/nova/strategy-comparison-view.mjs"
+      ],
+      "overlappingRuntimePaths": [
+        "V6_BO/public/nova/strategy-comparison-view.mjs"
+      ],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 755,
+      "title": "FAYO 原A37/B25/L34：个股记忆证据门禁及修订时点补强",
+      "draft": false,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/755",
+      "observedHeadSha": "c1f8178c501bfecb43a4ce44a6aa3a06cee651e5",
+      "comparisonMergeBase": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
+      "changedFileCount": 4,
+      "overlappingPaths": [
+        "DEPLOYMENT.md",
+        "HANDOFF.md"
+      ],
+      "overlappingRuntimePaths": [],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 754,
+      "title": "FAYO 原A50：现有量化资源索引接入学习查询及因果截止门禁",
+      "draft": false,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/754",
+      "observedHeadSha": "04a392ea5111957a1d46fb1d192d4f2806353bf4",
+      "comparisonMergeBase": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
+      "changedFileCount": 6,
+      "overlappingPaths": [
+        "DEPLOYMENT.md",
+        "HANDOFF.md"
+      ],
+      "overlappingRuntimePaths": [],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 752,
+      "title": "绯曜原12项本地技能：统一原生证据读回与未验条件门禁",
+      "draft": false,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/752",
+      "observedHeadSha": "7a8e20ef7c1167c106d87a29e0012b6fb5ce32a9",
+      "comparisonMergeBase": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
+      "changedFileCount": 3,
+      "overlappingPaths": [],
+      "overlappingRuntimePaths": [],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 751,
+      "title": "FAYO 原141项统一验收索引：承接#748与#749",
+      "draft": false,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/751",
+      "observedHeadSha": "b475bf509c5445728b9a2448ba41fb921850a2d6",
+      "comparisonMergeBase": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
+      "changedFileCount": 1,
+      "overlappingPaths": [],
+      "overlappingRuntimePaths": [],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 750,
+      "title": "绯曜 FAYO：原141项一次性真实验收核对及合并证据对账",
+      "draft": false,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/750",
+      "observedHeadSha": "6ddc15fac6ff831fb3be8c45a975113c3c02feab",
+      "comparisonMergeBase": "c34aff4656c2e3d4957cd68d371170bf57af79e4",
+      "changedFileCount": 2,
+      "overlappingPaths": [],
+      "overlappingRuntimePaths": [],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 744,
+      "title": "[FAYO 治理收口] L05 原研究联动完整验收与固定20项缺口销账",
+      "draft": false,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/744",
+      "observedHeadSha": "494c4e0e5b38d108154c473d8dde39265f45c611",
+      "comparisonMergeBase": "6c1766a6f3401529f1e81d555c443a528f4f05ea",
+      "changedFileCount": 1,
+      "overlappingPaths": [],
+      "overlappingRuntimePaths": [],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 743,
+      "title": "FAYO 多源V2 / Arena：供应商故障隔离与统一审计检查点",
+      "draft": true,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/743",
+      "observedHeadSha": "8160a6804e29f3f70ba3c03eb88805fd79990681",
+      "comparisonMergeBase": "6c1766a6f3401529f1e81d555c443a528f4f05ea",
+      "changedFileCount": 9,
+      "overlappingPaths": [
+        "DEPLOYMENT.md",
+        "HANDOFF.md",
+        "V6_BO/src/core/market-request-governor.js",
+        "V6_BO/tests/zzshare-supplier-isolation.test.js",
+        "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/README.md",
+        "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/anonymous-probe-receipts.json",
+        "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/checkpoint.json",
+        "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/zzshare-LICENSE.txt",
+        "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/zzshare-interface-audit.json"
+      ],
+      "overlappingRuntimePaths": [
+        "V6_BO/src/core/market-request-governor.js"
+      ],
+      "alreadyContainedInCandidate": true,
+      "reviewDisposition": "retained-original-history-in-candidate"
+    },
+    {
+      "number": 740,
+      "title": "绯曜 FAYO：独立量化研究算法优化与数值边界复核",
+      "draft": false,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/740",
+      "observedHeadSha": "249348587e7133f490cf0cddd21fbac75686b598",
+      "comparisonMergeBase": "954e8be7a882cc222bbc193a275bb911b710c060",
+      "changedFileCount": 7,
+      "overlappingPaths": [],
+      "overlappingRuntimePaths": [],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 736,
+      "title": "AI Developer 3.0 连续双批实测验收成果（待审查）",
+      "draft": true,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/736",
+      "observedHeadSha": "f23ecd01a4eca9abbde0e16d130c0b2f50191fb1",
+      "comparisonMergeBase": "20c80c920a43c932cf6eb4f7b2848e4e9784a2b4",
+      "changedFileCount": 3,
+      "overlappingPaths": [],
+      "overlappingRuntimePaths": [],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 733,
+      "title": "FAYO AI Developer 3.0 实测第一批（保留待审查成果）",
+      "draft": true,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/733",
+      "observedHeadSha": "c7365f173738911fc15c569266c2723ccf5540fb",
+      "comparisonMergeBase": "653eccaa51b28a3b85a48b3b9e50e51b38e1ef18",
+      "changedFileCount": 2,
+      "overlappingPaths": [],
+      "overlappingRuntimePaths": [],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 731,
+      "title": "FAYO AI Developer 2.0 实测批次1（仅供审查）",
+      "draft": true,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/731",
+      "observedHeadSha": "e04f70d656027a51a379dd0261c9a732882621fd",
+      "comparisonMergeBase": "83cf5863fc38321de7790a8946da91c72a3d73bb",
+      "changedFileCount": 5,
+      "overlappingPaths": [],
+      "overlappingRuntimePaths": [],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 726,
+      "title": "[FAYO 1.2 + 1.3] 统一技能治理、零费用门禁、复盘窗口与资源准入",
+      "draft": true,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/726",
+      "observedHeadSha": "4d2acf0c7f0bbee5c6494a9a892692ac2604735d",
+      "comparisonMergeBase": "41efbe50a01a740ea5d20200ab8e3c7fed0260e9",
+      "changedFileCount": 39,
+      "overlappingPaths": [
+        "DEPLOYMENT.md",
+        "HANDOFF.md",
+        "V6_BO/config/system-governance.json",
+        "V6_BO/scripts/system-governance.js",
+        "V6_BO/src/core/market-request-governor.js",
+        "V6_BO/src/core/system-readiness.js",
+        "V6_BO/tests/market-request-governor.test.js",
+        "V6_BO/tests/system-governance.test.js"
+      ],
+      "overlappingRuntimePaths": [
+        "V6_BO/config/system-governance.json",
+        "V6_BO/scripts/system-governance.js",
+        "V6_BO/src/core/market-request-governor.js",
+        "V6_BO/src/core/system-readiness.js"
+      ],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 725,
+      "title": "[FAYO UI 2.0] 第一、二阶段：双端视觉、手动主题与次日复盘证据",
+      "draft": true,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/725",
+      "observedHeadSha": "13fd1629cf4b9cbf8a7d9bdd3737f1741215ad01",
+      "comparisonMergeBase": "4a65e9d8efebbb200aba91f4060e0c08215eebd8",
+      "changedFileCount": 5,
+      "overlappingPaths": [],
+      "overlappingRuntimePaths": [],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 703,
+      "title": "FAYO独立深审：真实回执、因果用途、恢复与业务断言修复",
+      "draft": true,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/703",
+      "observedHeadSha": "a727762c8a618cd3f8a084b00afd89b303feb075",
+      "comparisonMergeBase": "b5b93db98e723865fb081468917b3d3f145ca35b",
+      "changedFileCount": 22,
+      "overlappingPaths": [],
+      "overlappingRuntimePaths": [],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 702,
+      "title": "FAYO第四阶段续接：120项真实消费者校准与分批源码检查点",
+      "draft": true,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/702",
+      "observedHeadSha": "64aba76de57131437aa99432a70288ae7039a296",
+      "comparisonMergeBase": "0fe133db32c1467186352cc301f74160bee45607",
+      "changedFileCount": 275,
+      "overlappingPaths": [
+        "DEPLOYMENT.md",
+        "HANDOFF.md",
+        "V6_BO/public/nova/operations.js"
+      ],
+      "overlappingRuntimePaths": [
+        "V6_BO/public/nova/operations.js"
+      ],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 708,
+      "title": "FAYO be统一验收纠偏：合法原价夹具与完整失败留档",
+      "draft": true,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/708",
+      "observedHeadSha": "a671cdbcfac257fb545715520e2a3f4d5673e2c7",
+      "comparisonMergeBase": "7286834e46e118fb35b772991ee6660f73cda7af",
+      "changedFileCount": 415,
+      "overlappingPaths": [
+        "DEPLOYMENT.md",
+        "HANDOFF.md",
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/scripts/fayo-operations-browser-check.js"
+      ],
+      "overlappingRuntimePaths": [
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/scripts/fayo-operations-browser-check.js"
+      ],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 678,
+      "title": "FAYO保护性优化原始整合记录（保留逐组提交与回滚点）",
+      "draft": true,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/678",
+      "observedHeadSha": "97d2ec0fd8fd0925c3e43ffdb02236ec0fb2c1be",
+      "comparisonMergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "changedFileCount": 122,
+      "overlappingPaths": [
+        "DEPLOYMENT.md",
+        "HANDOFF.md",
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/public/nova/readiness-diagnostics.mjs",
+        "V6_BO/public/nova/strategy-comparison-view.mjs",
+        "V6_BO/scripts/fayo-operations-browser-check.js",
+        "V6_BO/tests/fayo-readiness-diagnostics.test.mjs"
+      ],
+      "overlappingRuntimePaths": [
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/public/nova/readiness-diagnostics.mjs",
+        "V6_BO/public/nova/strategy-comparison-view.mjs",
+        "V6_BO/scripts/fayo-operations-browser-check.js"
+      ],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 671,
+      "title": "[FAYO 第三组] 实时状态刷新与SSE重连 第一轮阶段候选",
+      "draft": true,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/671",
+      "observedHeadSha": "76194aeab214137531666104074325916d8f62ef",
+      "comparisonMergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "changedFileCount": 26,
+      "overlappingPaths": [
+        "DEPLOYMENT.md",
+        "HANDOFF.md",
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/public/nova/readiness-diagnostics.mjs",
+        "V6_BO/tests/fayo-readiness-diagnostics.test.mjs"
+      ],
+      "overlappingRuntimePaths": [
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/public/nova/readiness-diagnostics.mjs"
+      ],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 669,
+      "title": "FAYO UX 深度整改（终验集中第1批10项）",
+      "draft": true,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/669",
+      "observedHeadSha": "da57f7d208c1dd5554b98c5995aa9291e0dab70c",
+      "comparisonMergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "changedFileCount": 81,
+      "overlappingPaths": [
+        "DEPLOYMENT.md",
+        "HANDOFF.md",
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/public/nova/strategy-comparison-view.mjs",
+        "V6_BO/scripts/fayo-operations-browser-check.js"
+      ],
+      "overlappingRuntimePaths": [
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/public/nova/strategy-comparison-view.mjs",
+        "V6_BO/scripts/fayo-operations-browser-check.js"
+      ],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 676,
+      "title": "绯曜第一组第2轮：飞书原始地址逐字符防错及10项验收记录",
+      "draft": true,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/676",
+      "observedHeadSha": "5534b19862bea901f4637543fce550b8d36c0c82",
+      "comparisonMergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "changedFileCount": 88,
+      "overlappingPaths": [
+        "DEPLOYMENT.md",
+        "HANDOFF.md",
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/public/nova/strategy-comparison-view.mjs",
+        "V6_BO/scripts/fayo-operations-browser-check.js"
+      ],
+      "overlappingRuntimePaths": [
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/public/nova/strategy-comparison-view.mjs",
+        "V6_BO/scripts/fayo-operations-browser-check.js"
+      ],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 677,
+      "title": "绯曜第一组第3轮：历史筛选与双通道诊断隔离、缓存更新及10项验收",
+      "draft": true,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/677",
+      "observedHeadSha": "63e496ffa5106338a5083f2cf9ee9a4f90aa5bb0",
+      "comparisonMergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "changedFileCount": 89,
+      "overlappingPaths": [
+        "DEPLOYMENT.md",
+        "HANDOFF.md",
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/public/nova/strategy-comparison-view.mjs",
+        "V6_BO/scripts/fayo-operations-browser-check.js"
+      ],
+      "overlappingRuntimePaths": [
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/public/nova/strategy-comparison-view.mjs",
+        "V6_BO/scripts/fayo-operations-browser-check.js"
+      ],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 675,
+      "title": "[FAYO UI] 原地址防错闭环及第2轮逐项验收",
+      "draft": true,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/675",
+      "observedHeadSha": "3d5d35fea237dd749055107d92c94c416c57c4f8",
+      "comparisonMergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "changedFileCount": 88,
+      "overlappingPaths": [
+        "DEPLOYMENT.md",
+        "HANDOFF.md",
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/public/nova/strategy-comparison-view.mjs",
+        "V6_BO/scripts/fayo-operations-browser-check.js"
+      ],
+      "overlappingRuntimePaths": [
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/public/nova/strategy-comparison-view.mjs",
+        "V6_BO/scripts/fayo-operations-browser-check.js"
+      ],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 674,
+      "title": "[FAYO UI] 剩余对比度修复及原72项首轮逐项验收",
+      "draft": true,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/674",
+      "observedHeadSha": "2ee95832efafa935d91683444b0f1d8e63d22e13",
+      "comparisonMergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "changedFileCount": 87,
+      "overlappingPaths": [
+        "DEPLOYMENT.md",
+        "HANDOFF.md",
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/public/nova/strategy-comparison-view.mjs",
+        "V6_BO/scripts/fayo-operations-browser-check.js"
+      ],
+      "overlappingRuntimePaths": [
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/public/nova/strategy-comparison-view.mjs",
+        "V6_BO/scripts/fayo-operations-browser-check.js"
+      ],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 673,
+      "title": "[FAYO 双端最终组合验收候选] 第一组UI联动 + 第二组深度布局",
+      "draft": true,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/673",
+      "observedHeadSha": "b0832a9b67259f5903e29598d0f67ad3ddac2f8f",
+      "comparisonMergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "changedFileCount": 86,
+      "overlappingPaths": [
+        "DEPLOYMENT.md",
+        "HANDOFF.md",
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/public/nova/strategy-comparison-view.mjs",
+        "V6_BO/scripts/fayo-operations-browser-check.js"
+      ],
+      "overlappingRuntimePaths": [
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/public/nova/strategy-comparison-view.mjs",
+        "V6_BO/scripts/fayo-operations-browser-check.js"
+      ],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 672,
+      "title": "[FAYO 第一组续作] 飞书配置读取器同步重入与退出取消修复",
+      "draft": true,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/672",
+      "observedHeadSha": "419ef08b1a512337e5ef28c05ddde91821b663bb",
+      "comparisonMergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "changedFileCount": 44,
+      "overlappingPaths": [
+        "DEPLOYMENT.md",
+        "HANDOFF.md",
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/scripts/fayo-operations-browser-check.js"
+      ],
+      "overlappingRuntimePaths": [
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/scripts/fayo-operations-browser-check.js"
+      ],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 670,
+      "title": "[FAYO UI技术/飞书防错] 两批续作候选：配置重读、原始地址核对与数据状态",
+      "draft": true,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/670",
+      "observedHeadSha": "d9af17626a5b0c3a3ac5acdbd92edf1c1262e2d7",
+      "comparisonMergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "changedFileCount": 44,
+      "overlappingPaths": [
+        "DEPLOYMENT.md",
+        "HANDOFF.md",
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/scripts/fayo-operations-browser-check.js"
+      ],
+      "overlappingRuntimePaths": [
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/scripts/fayo-operations-browser-check.js"
+      ],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    },
+    {
+      "number": 668,
+      "title": "绯曜 FAYO：双端UI整改、飞书双通道诊断与配置连续性防护",
+      "draft": true,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/668",
+      "observedHeadSha": "0bc05afb9dab78cf36f5db2d32d439f7202af641",
+      "comparisonMergeBase": "36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0",
+      "changedFileCount": 28,
+      "overlappingPaths": [
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/scripts/fayo-operations-browser-check.js"
+      ],
+      "overlappingRuntimePaths": [
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/scripts/fayo-operations-browser-check.js"
+      ],
+      "alreadyContainedInCandidate": false,
+      "reviewDisposition": "separate-candidate-not-overwritten"
+    }
+  ]
+}

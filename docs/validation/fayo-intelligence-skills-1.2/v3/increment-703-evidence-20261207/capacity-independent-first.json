@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "scope": "independent-capacity-source-review-and-in-memory-transport-check",
+  "date": "2026-12-07",
+  "reviewer": "/root/market_browser_fix",
+  "repository": "/workspace/scratch/60ab9e82daa8/fayo-834",
+  "baselineDev": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+  "workspaceHead": "8f149e5ea3f182edca50be76deaeaabc1f08fdf8",
+  "verdict": "no-blocking-defect-found-in-first-capacity-source-candidate",
+  "status": "awaiting-repo-status-focused-tests-and-final-diff-check",
+  "authorization": "User explicitly authorized relaxing or removing the local size cap; parent selected an 8 MiB HTML engineering budget. This is not a downstream platform capacity certification.",
+  "reviewedFiles": [
+    {
+      "path": "V6_BO/scripts/build-workbuddy-static.js",
+      "sha256": "49d019133feb9c6ab61cd8ca02c1340cc7b3261c4944f898a1130ac37d817b7c"
+    },
+    {
+      "path": "V6_BO/src/core/workbuddy-static-publisher.js",
+      "sha256": "0dd86b087b5d4ab3518eac8c03193c8c46bef6e813c8d9b593e171bf4c3f07f8"
+    },
+    {
+      "path": "V6_BO/scripts/repository-auto-update.js",
+      "sha256": "09a857ae8f5221b0fd1d3cc031a03574869de9cc973a27619ed4a99e04143111"
+    },
+    {
+      "path": "V6_BO/scripts/workbuddy-readonly-audit.js",
+      "sha256": "4171d3ad7f83e7e77a4bfc8c1398f3d4b77cdace3938ddf6c5a11525dfaf963c"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-static-artifact-browser-check.cjs",
+      "sha256": "da531776063cbbfd4aa98b99edc7b6c1e6aa0616a491307045faa1dc47e3f766"
+    },
+    {
+      "path": "V6_BO/scripts/build-fayo-static.js",
+      "sha256": "cae31f98564d2490fd3ea95053c3a253637ae12b32790b81fdf241a6ed119af0"
+    }
+  ],
+  "findings": [
+    "HTML budget is now 8,388,608 bytes; raw JSON transport has a separate 50,397,184-byte budget; root HTML remains subject to the HTML budget.",
+    "Immutable artifact acquisition synchronizes git maxBuffer, curl max-filesize/maxBuffer, and post-read byte checks with the HTML budget.",
+    "Read-only audit uses the new budgets only for / and /api/site; /api/records and /api/health retain their previous 4 MiB budget; decoded site HTML is separately limited to 8 MiB.",
+    "Release metadata block, canonical/content/artifact SHA-256 hashes, immutable SHA checks and full HTML equality during readback remain unchanged. These hashes are not newly claimed to be digital signatures.",
+    "Snapshot limit derives from bounded selected site JSON plus 1,024 bytes for local identity/timestamps, AES-GCM length preservation, and exact base64/envelope expansion; both writes and reads validate their layer budgets.",
+    "AES-GCM algorithm/key derivation/AAD/authentication tag and authenticated snapshot identities remain unchanged.",
+    "Snapshot pruning still verifies every file and protects required versions; it keeps only hash/SHA/time metadata instead of simultaneously retaining up to 32 HTML strings.",
+    "POST JSON length is checked before the Unicode-to-ASCII replacement expands the string; the final request remains byte-for-byte reversible by JSON.parse.",
+    "Build metadata headroom remains 1,024 bytes; static browser receipt now reports the imported HTML budget instead of a stale hardcoded 2 MiB."
+  ],
+  "platformEvidence": {
+    "localIntroductionCommit": "4f98e7aff",
+    "localEvidence": "build-workbuddy-static.js already introduced const MAX_BYTES = 2 * 1024 * 1024 in that repository commit. Current local official-guide records identify /api/publish protocol but do not state a 2 MiB host limit.",
+    "publicOfficialPagesRead": [
+      "https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Library/Lightweight-Publish",
+      "https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/App-Publishing/Web-App"
+    ],
+    "conclusion": "No exact /api/publish byte capacity was found in the reviewed public official pages. Lightweight publishing documents workbuddy.link, which must not be treated as capacity proof for the user-designated app.workbuddy.host endpoint.",
+    "actualPlatformCapacityVerified": false,
+    "unlimitedPlatformCapacityClaimed": false
+  },
+  "independentExecution": {
+    "executionForm": "node heredoc from repository cwd; saved body can be rerun through stdin without changing relative module resolution",
+    "rerunCommand": "node < /workspace/scratch/60ab9e82daa8/capacity-independent-transport-review.cjs",
+    "cwd": "/workspace/scratch/60ab9e82daa8/fayo-834",
+    "scriptFile": "/workspace/scratch/60ab9e82daa8/capacity-independent-transport-review.cjs",
+    "scriptContent": "'use strict';\nconst assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),Module=require('node:module'),{EventEmitter}=require('node:events');\nconst file=path.resolve('V6_BO/src/core/workbuddy-static-publisher.js');\nconst mod=new Module(file,module);mod.filename=file;mod.paths=Module._nodeModulePaths(path.dirname(file));\nlet spawned=0,lastConfig='';\nconst originalRequire=mod.require.bind(mod);\nmod.require=id=>id==='node:child_process'?{spawn:(cmd,args)=>{assert.equal(cmd,'curl');assert.deepEqual(args,['--disable','--config','-']);spawned++;const p=new EventEmitter();p.stdout=new EventEmitter();p.stderr={resume(){}};p.stdin=new EventEmitter();p.stdin.end=config=>{lastConfig=config;process.nextTick(()=>{p.stdout.emit('data',Buffer.from('{\"ok\":true}\\nV6_HTTP_STATUS:200'));p.emit('close',0);});};p.kill=()=>p.emit('close',-9);return p;},spawnSync:()=>{throw Error('not-used');}}:originalRequire(id);\nmod._compile(fs.readFileSync(file,'utf8')+'\\nmodule.exports.__reviewTransport=curlTransport;module.exports.__reviewSnapshot={MAX_SNAPSHOT_PLAIN_BYTES,MAX_SNAPSHOT_BYTES};',file);\nconst {MAX_BYTES,MAX_RESPONSE_BYTES}=require('./V6_BO/scripts/build-workbuddy-static');\n(async()=>{\n const transport=mod.exports.__reviewTransport({targetOrigin:'https://review.invalid',shareCode:'FAKE_REVIEW_ONLY'});\n const body={html:'<!doctype html><html><head><title>测试</title></head><body>'+('中😀\"\\\\\\n\\x7f'.repeat(260000))+'</body></html>',title:'完整字符回读',author:'review'};\n const sourceBytes=Buffer.byteLength(body.html);assert.ok(sourceBytes>2*1024*1024&&sourceBytes<MAX_BYTES);\n await transport({method:'POST',path:'/api/publish',body});\n const line=lastConfig.split('\\n').find(x=>x.startsWith('data-binary = '));\n const wire=JSON.parse(line.slice('data-binary = '.length));\n assert.match(wire,/^[\\x00-\\x7f]*$/);assert.deepEqual(JSON.parse(wire),body);assert.ok(Buffer.byteLength(wire)<=MAX_RESPONSE_BYTES);\n const calls=spawned;\n await assert.rejects(transport({method:'POST',path:'/api/publish',body:{html:'ok',title:'\\x7f'.repeat(Math.floor(MAX_RESPONSE_BYTES/6)+1)}}),/request-failed/);\n assert.equal(spawned,calls,'oversized escaped payload must fail before curl starts');\n await transport({method:'GET',path:'/'});assert.ok(lastConfig.includes('max-filesize = '+MAX_BYTES));\n await transport({method:'GET',path:'/api/site'});assert.ok(lastConfig.includes('max-filesize = '+MAX_RESPONSE_BYTES));\n const limits=mod.exports.__reviewSnapshot;\n assert.equal(limits.MAX_SNAPSHOT_BYTES,4*Math.ceil(limits.MAX_SNAPSHOT_PLAIN_BYTES/3)+Buffer.byteLength(JSON.stringify({version:1,iv:'A'.repeat(16),tag:'A'.repeat(24),data:''})));\n console.log(JSON.stringify({kind:'independent-in-memory-transport-review',node:process.version,sourceHtmlBytes:sourceBytes,asciiWireBytes:Buffer.byteLength(wire),exactUnicodeRoundtrip:true,oversizedPostRejectedBeforeSpawn:true,routeSpecificReadLimits:true,htmlBudgetBytes:MAX_BYTES,responseBudgetBytes:MAX_RESPONSE_BYTES,snapshotLimits:limits,networkRequests:0,repositoryFilesWritten:0}));\n})().catch(error=>{console.error(error.message);process.exitCode=1;});\n",
+    "exitCode": 0,
+    "stdout": {
+      "kind": "independent-in-memory-transport-review",
+      "node": "v24.22.3",
+      "sourceHtmlBytes": 2860075,
+      "asciiWireBytes": 7800157,
+      "exactUnicodeRoundtrip": true,
+      "oversizedPostRejectedBeforeSpawn": true,
+      "routeSpecificReadLimits": true,
+      "htmlBudgetBytes": 8388608,
+      "responseBudgetBytes": 50397184,
+      "snapshotLimits": {
+        "MAX_SNAPSHOT_PLAIN_BYTES": 50398208,
+        "MAX_SNAPSHOT_BYTES": 67197692
+      },
+      "networkRequests": 0,
+      "repositoryFilesWritten": 0
+    },
+    "isolation": "Actual publisher module loaded in memory; only node:child_process is replaced with an EventEmitter mock. No curl process is started and no network request occurs. Synthetic review.invalid target and FAKE_REVIEW_ONLY value are test-only, not credentials.",
+    "executionRepositoryWrites": 0,
+    "realCredentialsRead": false,
+    "actualPublisherCalled": false,
+    "actualDeployment": false
+  },
+  "residualLimits": [
+    "Repo-status focused large-page, snapshot-restart/rollback, original tamper and loopback HTTP tests are still being completed; this receipt does not substitute for their results.",
+    "No live provider upload or downstream size limit was probed.",
+    "Metadata-only pruning reduces simultaneous retained HTML, but JSON strings, Buffers, encryption and cached artifacts still use transient memory. No host RSS or disk quota certification was performed.",
+    "The unchanged retention count of 32 means the derived worst-case snapshot disk bound grows with permitted payloads; this is finite and is not a promise of available platform disk.",
+    "The existing 12-second request and 45-second publisher phase timeouts were preserved; 8 MiB local acceptance does not guarantee a live network transfer meets them.",
+    "Existing release evidence that accurately describes old 2 MiB artifacts remains historical evidence; new capacity receipts must state the new local budget explicitly."
+  ],
+  "finalPageBrowserRepeatedByReviewer": false
+}

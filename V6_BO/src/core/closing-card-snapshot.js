@@ -180,6 +180,11 @@ function selectPayload(kind, value, capturedAt) {
   if (value.dashboard) {
     const {indices, ...dashboard} = value.dashboard;
     fields.dashboard = pick(dashboard, DASHBOARD_FIELDS);
+    // The frozen dashboard owns its observedAt/version pair. Legacy or
+    // inconsistent receipts must not inherit the current dashboard's version.
+    const at=fields.dashboard.observedAt,version=dashboard.snapshotVersion;
+    fields.dashboard.snapshotVersion=Number.isSafeInteger(at)&&at>0&&at<=capturedAt&&
+      fields.stocksAt===at&&typeof version==='string'&&/^[a-f0-9]{64}$/.test(version)?version:null;
     if (Array.isArray(indices)) {
       // Check the unsanitized observation against its own capture cutoff. A
       // future tick or malformed clock must not become credible on restart.
@@ -194,6 +199,30 @@ function validKey(key) {
     KINDS.has(kind) && ['all', 'main', 'gem'].includes(board) && !extra.length
   );
 }
+// A fresh presentation clock cannot turn an old or unfinished candidate result
+// into a current-session snapshot. State/mobile retain their per-field dates.
+function candidateCaptureEligible(kind, value, sourceDay, now) {
+  if (kind === 'state' || kind === 'mobile') return true;
+  if (!value || typeof value !== 'object' || value.locked || value.needAuth ||
+      value.error || value.ok === false || value.freezeUnavailable) return false;
+  if (value.pending === true || value.computing === true ||
+      ['computing','pending','busy','loading','retrying','unavailable','error','held','stale','failed','locked'].includes(String(value.status || '').toLowerCase()) ||
+      value.repairStatus === 'evaluation-unavailable' ||
+      /^(行情未就绪|计算异常[：:]|正在计算|全市场行情已更新，等待)/.test(String(value.note || ''))) return false;
+  for (const field of ['day','tradeDate','snapshotDay','sourceDay']) {
+    const day = value[field];
+    if (day == null || day === '') continue;
+    if (typeof day !== 'string' || !/^(?:\d{8}|\d{4}-\d{2}-\d{2})$/.test(day) ||
+        day.replaceAll('-', '') !== sourceDay) return false;
+  }
+  for (const field of ['asOf','generatedAt','stockSnapshotAt']) {
+    const at = value[field];
+    if (at == null) continue;
+    if (!Number.isSafeInteger(at) || at <= 0 || at > now || dayOf(at) !== sourceDay) return false;
+  }
+  return true;
+}
+
 function createClosingCardSnapshot({
   file,
   clock = Date.now,
@@ -285,8 +314,9 @@ function createClosingCardSnapshot({
       value.boardFallback !== true
     )
       return false;
-    const kind = key.split(':')[0],
-      next = selectPayload(kind, value, now);
+    const kind = key.split(':')[0];
+    if (!candidateCaptureEligible(kind, value, sourceDay, now)) return false;
+    const next = selectPayload(kind, value, now);
     if (Buffer.byteLength(JSON.stringify(next)) > 2 * 1024 * 1024) return false;
     const old = saved[key];
     if (old?.capturedAt > now) return false;
@@ -358,7 +388,48 @@ function createClosingCardSnapshot({
       ...e.meta,
     };
   }
-  return { remember, read, project, flush };
+  // Before-close warming is bounded per card and per phase, not a one-shot
+  // global day flag. A slow/failed scanner cannot consume every other card's
+  // opportunity. Never launch a second calculation while the first is in flight.
+  let warmDay = '', warmAttempts = new Map();
+  const warmKinds = new Set(['quant','auction','intraday','shortline']);
+  function warmBeforeClose(session, jobs, contextFor) {
+    const now = clock(), day = dayOf(now);
+    if (!session?.trading || session.day !== day || !beforeClose(now) ||
+        !Number.isFinite(session.minute) || session.minute < 14*60+45 ||
+        session.minute >= 15*60 || typeof contextFor !== 'function') return [];
+    if (warmDay !== day) { warmDay = day; warmAttempts = new Map(); }
+    const final = session.minute >= 14*60+55;
+    const finalStart = Date.parse(day.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3')+'T14:55:00+08:00');
+    const phase = final ? 'final' : 'early';
+    const started = [];
+    const currentEntry = key => {
+      const entry = saved[key];
+      return entry?.day === day && entry.capturedAt <= clock() &&
+        candidateCaptureEligible(key.split(':')[0], entry.value, day, entry.capturedAt) ? entry : null;
+    };
+    for (const [kind, job] of Object.entries(jobs || {})) {
+      if (!warmKinds.has(kind) || typeof job !== 'function') continue;
+      const key = kind+':all', current = currentEntry(key);
+      if (current && (!final || current.capturedAt >= finalStart)) continue;
+      let record = warmAttempts.get(kind);
+      if (!record) { record = {pending:false,early:{count:0,last:0},final:{count:0,last:0}}; warmAttempts.set(kind,record); }
+      const attempt = record[phase];
+      if (record.pending || attempt.count >= 2 || record.early.count+record.final.count >= 3 ||
+          (attempt.count && now-attempt.last < 90000)) continue;
+      record.pending = true; attempt.count++; attempt.last = now;
+      const work = Promise.resolve().then(job).then(value => {
+        const finished = clock();
+        if (dayOf(finished) !== day || !beforeClose(finished)) return false;
+        const context = contextFor();
+        if (context?.session?.day !== day || context.sourceDay !== day) return false;
+        return remember(key,value,context);
+      }).catch(() => false).finally(() => {record.pending=false;attempt.last=clock();});
+      started.push(work);
+    }
+    return started;
+  }
+  return { remember, read, project, flush, warmBeforeClose };
 }
 module.exports = {
   createClosingCardSnapshot,

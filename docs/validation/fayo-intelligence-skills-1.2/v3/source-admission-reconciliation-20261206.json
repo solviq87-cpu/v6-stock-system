@@ -1,0 +1,945 @@
+{
+  "schemaVersion": 1,
+  "scope": "B01/B02/B03/B04/B05/B06 原准入证据对账；不是新增数据注册表，不是生产验收",
+  "baselineCommit": "26209d96c4a125bdb55a278a88aacc4fad5e5e83",
+  "inputs": [
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/zzshare-interface-audit.json",
+      "blob": "44db73a18fe6d1d030c5b3e3f17b02815cf59c02"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/anonymous-probe-receipts.json",
+      "blob": "53bf2b7e93c05a38f8f445ff577780e825caea11"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/multisource-arena/checkpoint.json",
+      "blob": "ade869843133624bba5bdcf97d1f82dd2b8284f9"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/astock-source-contracts.json",
+      "blob": "082fb6fb1081d8844d06181748f0b759bdf96993"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/source-evidence.json",
+      "blob": "3f1cf278399b15c6c28c77857e708699c257bc8c"
+    },
+    {
+      "path": "V6_BO/config/data-source-registry-2026.json",
+      "blob": "237acfbea047e877c93cae4bb9367e91e9758a89"
+    }
+  ],
+  "zzshare": {
+    "interfaces": 68,
+    "distinctRoutes": 68,
+    "originalProbes": 13,
+    "originalHttp200": 12,
+    "counts": {
+      "authorization-and-probe-pending": 53,
+      "not-admitted-failed-probe": 1,
+      "authorization-and-contract-pending": 11,
+      "excluded-zero-cost-scope": 2,
+      "authorization-pending": 1
+    },
+    "items": [
+      {
+        "interface": "pct_tier",
+        "route": "v3/market/pct-tier",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "pct_tier_ladder",
+        "route": "v3/market/pct-tier/ladder",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "uplimit_hot",
+        "route": "v3/open/review/uplimit/hot",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "not-admitted-failed-probe",
+        "reason": "原单次探测失败，保留回执，不重复尝试",
+        "originalProbe": {
+          "httpStatus": 503,
+          "businessCode": null,
+          "receiptSha256": "2f85832e31ca57711e6107af6b142363351ae516adb71c69afc643fac26be7f6",
+          "observedAt": "2026-12-05T17:47:53.148893+00:00"
+        },
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "uplimit_stocks",
+        "route": "v3/open/review/uplimit/stocks/{date1}",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-contract-pending",
+        "reason": "479题材关联行对应37证券；不能用行数替代市场涨停家数",
+        "originalProbe": {
+          "httpStatus": 200,
+          "businessCode": 20000,
+          "receiptSha256": "913a3f2ad3b6787fa81c0b756176b2b20330004e1bbe02dc6cd520c07349c028",
+          "observedAt": "2026-12-05T17:46:53.147040+00:00"
+        },
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "market_plate_stocks",
+        "route": "v3/market/plates/{plate_type}/{plate_code}/stocks/rank",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "market_plate_popular_reason",
+        "route": "v3/market/plate/popular/reason",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "market_sentiment",
+        "route": "v3/market/sentiment/0/kline",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-contract-pending",
+        "reason": "原匿名响应仅证明当时返回结构，未证明字段/覆盖、使用权限及持续免费",
+        "originalProbe": {
+          "httpStatus": 200,
+          "businessCode": 200,
+          "receiptSha256": "c74c587fc8f337062433afbca2c819c790899f12b389835aed7946f24ecb918b",
+          "observedAt": "2026-12-05T17:48:53.148265+00:00"
+        },
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "market_hot_sentiment",
+        "route": "v3/market/sentiment/20/kline",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "market_style",
+        "route": "v3/api/timing/market/style",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "open_sentiment_data",
+        "route": "v3/sentiment/data",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-contract-pending",
+        "reason": "原匿名响应仅证明当时返回结构，未证明字段/覆盖、使用权限及持续免费",
+        "originalProbe": {
+          "httpStatus": 200,
+          "businessCode": 20000,
+          "receiptSha256": "af9d566c3841a5572de37e04d18951cfc5183d0d2970bc9240f7b09290d3b64e",
+          "observedAt": "2026-12-05T17:49:53.149439+00:00"
+        },
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "sentiment_timing",
+        "route": "v3/sentiment/timing",
+        "documentedAccess": "vip-excluded",
+        "disposition": "excluded-zero-cost-scope",
+        "reason": "原VIP排除规则，禁止购买或启用",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "daily",
+        "route": "v3/open/kline/d/{code}",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-contract-pending",
+        "reason": "仅单证券单日探测；单位、历史覆盖及权限尚未确认",
+        "originalProbe": {
+          "httpStatus": 200,
+          "businessCode": 200,
+          "receiptSha256": "e28aa10ebdbdde5040c8e3cb45c8b2cc54beb747f8d0170fc9224d5fba7fe22e",
+          "observedAt": "2026-12-05T17:41:53.145688+00:00"
+        },
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "plate_kline",
+        "route": "v3/market/kline/plate/{b_code}",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "trade_days",
+        "route": "v3/market/trade/days",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "ths_hot_top",
+        "route": "v3/open/sentiment/media/ths2/top",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-contract-pending",
+        "reason": "原匿名响应仅证明当时返回结构，未证明字段/覆盖、使用权限及持续免费",
+        "originalProbe": {
+          "httpStatus": 200,
+          "businessCode": 20000,
+          "receiptSha256": "0ce394929dd1176073917e08b52adfabd91b487b913a0a7f72b963ea0b1aae8b",
+          "observedAt": "2026-12-05T17:52:53.151122+00:00"
+        },
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "stock_ths_hot",
+        "route": "v3/api/sentiment/media/ths/symbol/{code}",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "sentiment_market_hot_day",
+        "route": "v3/api/sentiment/market/hot/day",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "sentiment_trend",
+        "route": "v3/api/sentiment/trend/{model}",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "sentiment_trend_range",
+        "route": "v3/api/sentiment/trend/{model}/range",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "review_uplimit_reason",
+        "route": "v3/api/review/uplimit/reason",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "review_uplimit_hot_step",
+        "route": "v3/open/review/uplimit/hot",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "review_uplimit_hot_open",
+        "route": "v3/open/review/uplimit/hot",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "stock_uplimit_reason",
+        "route": "v3/open/stock/uplimit/reason/{stock_code}",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "stock_uplimit_reason_history",
+        "route": "v3/open/stock/uplimit/reason/history/{stock_code}",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "review_uplimit_reason_open",
+        "route": "v3/open/review/uplimit/reason",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "stock_info",
+        "route": "v3/open/stock/info",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "lhb_list",
+        "route": "v3/market/lhb/list",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "lhb_detail",
+        "route": "v3/market/lhb/detail",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "lhb_stock_history",
+        "route": "v3/market/lhb/stock/history",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "lhb_trader_history",
+        "route": "v3/market/lhb/trader/history",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "ths_boards",
+        "route": "v3/market/ths/boards",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "ths_board_members",
+        "route": "v3/market/ths/boards/{kind}/{code}/members",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "ths_stock_boards",
+        "route": "v3/market/ths/stocks/{stock_code}/boards",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "ths_boards_coverage",
+        "route": "v3/market/ths/coverage",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-contract-pending",
+        "reason": "原覆盖说明不是逐日成分或PIT认证",
+        "originalProbe": {
+          "httpStatus": 200,
+          "businessCode": 20000,
+          "receiptSha256": "15c15748037ad84308a75d0d4f420c5667e1cd09e2a0f8698e1fa15ed9827632",
+          "observedAt": "2026-12-05T17:51:53.149831+00:00"
+        },
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "plates_list",
+        "route": "v3/market/plates/{plate_type}",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "plates_rank",
+        "route": "v3/market/plates/{plate_type}/rank",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-contract-pending",
+        "reason": "原匿名响应仅证明当时返回结构，未证明字段/覆盖、使用权限及持续免费",
+        "originalProbe": {
+          "httpStatus": 200,
+          "businessCode": 200,
+          "receiptSha256": "d680cb5324d38e19796f671293aabbcf66d9850a449e337eb44c2199e1712c83",
+          "observedAt": "2026-12-05T17:50:53.148932+00:00"
+        },
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "plates_trend",
+        "route": "v3/market/plates/{plate_type}/trend",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "trend_minute",
+        "route": "v3/market/trend/{code}",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "trend_minute_date",
+        "route": "v3/market/trend/{code}/date/{date}",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "plates_rank_days",
+        "route": "v3/market/plates/{plate_type}/rank/days",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "plates_rank_days_new",
+        "route": "v3/market/plates/{plate_type}/rank/days/new",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "plates_stocks",
+        "route": "v3/market/plates/{plate_type}/{plate_code}/stocks",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "updown_distribution",
+        "route": "v3/open/sentiment/updown/disctribution",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-contract-pending",
+        "reason": "原匿名响应仅证明当时返回结构，未证明字段/覆盖、使用权限及持续免费",
+        "originalProbe": {
+          "httpStatus": 200,
+          "businessCode": 20000,
+          "receiptSha256": "7deb58558fb3fbeaeb68d5e4d41bfb1ce1d6a9b2d00e2b2daccef248f200a683",
+          "observedAt": "2026-12-05T17:45:53.147038+00:00"
+        },
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "uplimit_trend",
+        "route": "v3/open/sentiment/uplimit/trend",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "sentiment_hot_day",
+        "route": "v3/open/sentiment/hot/day",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "sentiment_bull_data",
+        "route": "v3/open/sentiment/bull/data",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "uplimit_market_value",
+        "route": "v3/api/uplimit/market/value",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "movement_alerts",
+        "route": "v3/market/movement/alerts",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-contract-pending",
+        "reason": "原匿名响应仅证明当时返回结构，未证明字段/覆盖、使用权限及持续免费",
+        "originalProbe": {
+          "httpStatus": 200,
+          "businessCode": 20000,
+          "receiptSha256": "9b133391143bd5c5337c25e1d8b3ff38ad58cb11fb00164b27a7c40fe2ac05fc",
+          "observedAt": "2026-12-05T17:53:53.150885+00:00"
+        },
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "zdjk_get",
+        "route": "v3/open/zdjk/get",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "ai_report_list",
+        "route": "v3/ai-report/list",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "ai_report_detail",
+        "route": "v3/ai-report/detail/{post_id}",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "topic_table_list",
+        "route": "v3/topic/tables",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "topic_table_detail",
+        "route": "v3/topic/table/{tid}",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "topic_table_stocks",
+        "route": "v3/topic/table/{tid}/stocks",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "topic_anchor_ranking",
+        "route": "v3/topic/tables/anchor-ranking",
+        "documentedAccess": "vip-excluded",
+        "disposition": "excluded-zero-cost-scope",
+        "reason": "原VIP排除规则，禁止购买或启用",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "topic_kline",
+        "route": "v3/topic/table/{tid}/kline",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "finance_valuation",
+        "route": "v3/fundamentals/valuation/{date_value}",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "finance_indicator",
+        "route": "v3/fundamentals/indicator/{date_value}",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "finance_income",
+        "route": "v3/fundamentals/income/{date_value}",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "finance_balance",
+        "route": "v3/fundamentals/balance/{date_value}",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "finance_cash_flow",
+        "route": "v3/fundamentals/cash_flow/{date_value}",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "finance_pit",
+        "route": "v3/fundamentals/{table}/pit/{trade_date}",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "finance_range",
+        "route": "v3/fundamentals/{table}/range",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "finance_stock",
+        "route": "v3/fundamentals/{table}/stock/{code}",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "finance_latest",
+        "route": "v3/fundamentals/{table}/latest",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-probe-pending",
+        "reason": "已有SDK声明，无独立真实回执及数据使用授权",
+        "originalProbe": null,
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "rt_k",
+        "documentedAccess": "token-required",
+        "disposition": "authorization-pending",
+        "reason": "原接口需要令牌，未有免费及用途授权证明",
+        "originalProbe": {
+          "httpStatus": 200,
+          "businessCode": 200,
+          "receiptSha256": "cef042a56bf690801efdc520f2841927859c1b576ca8fbf02d88a9b4e605b56f",
+          "observedAt": "2026-12-05T17:43:53.146472+00:00"
+        },
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "stk_mins",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-contract-pending",
+        "reason": "仅单证券单分钟探测；单位、缺口及权限尚未确认",
+        "originalProbe": {
+          "httpStatus": 200,
+          "businessCode": 200,
+          "receiptSha256": "4e20f8d01bd79ed8ccac6334c9f408f79591422f306773df5320e8b8f1657ee5",
+          "observedAt": "2026-12-05T17:42:53.145916+00:00"
+        },
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      },
+      {
+        "interface": "stock_basic",
+        "documentedAccess": "anonymous-candidate-unverified",
+        "disposition": "authorization-and-contract-pending",
+        "reason": "原回执仅上交所上市范围；非完整沪深京历史股票池",
+        "originalProbe": {
+          "httpStatus": 200,
+          "businessCode": 20000,
+          "receiptSha256": "9b0bd04874ed550c567c03236ad7f70a8eb7111edb964aaddf06da2b273dbf80",
+          "observedAt": "2026-12-05T17:44:53.146815+00:00"
+        },
+        "productionAdmitted": false,
+        "independentPublisherCertified": false
+      }
+    ],
+    "aliases": {
+      "plate_minute": "trend_minute",
+      "plate_fenshi": "trend_minute"
+    },
+    "documentedButNotCallable": [
+      {
+        "name": "stock_moneyflow",
+        "disposition": "excluded-not-callable",
+        "reason": "原文档/存根无实际可调用实现"
+      },
+      {
+        "name": "market_mf",
+        "disposition": "excluded-not-callable",
+        "reason": "原文档/存根无实际可调用实现"
+      },
+      {
+        "name": "sentiment_market_top_n",
+        "disposition": "excluded-not-callable",
+        "reason": "原文档/存根无实际可调用实现"
+      }
+    ],
+    "historicalDistinctRoutes": {
+      "value": 64,
+      "sourceCommit": "b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "sourceSha256": "5f33a5422d0d0c632b08139798685904be83121889149c7d77b9b9bafaba257c",
+      "method": "len({item.get('route') for item in originalInterfaces})",
+      "includesMissingValue": true,
+      "preservedAsHistoricalCount": true
+    },
+    "distinctRoutesMeaning": "union of nonempty declared scalar route and explicit routes strings, including declarations overridden by explicit methods; not certified live routes, interface count, or independent publishers",
+    "nonemptyScalarRoutes": 63,
+    "explicitMethodRouteStrings": 5,
+    "routeCountReview": "increment-b01-use-disposition-review-20261207.json#routeCountClarification"
+  },
+  "aStockData": {
+    "staticFunctions": 187,
+    "uniqueFunctionNames": 186,
+    "sourceMappedFunctions": 39,
+    "ambiguousRoutes": 14,
+    "notAdmitted": 187,
+    "permissionUnknown": 187,
+    "feesUnknown": 187,
+    "note": "逐函数原静态登记在既有 astock-source-contracts.json；保留原身份及不准入结论，不再复制187条或将函数当API",
+    "branchClarifications": [
+      {
+        "reviewedOn": "2026-12-07",
+        "originalWorkItem": "41-B03",
+        "function": "announcements_backup",
+        "sourceCommit": "0121f1ed0fa44025c13f96cb8b03062b31fc3938",
+        "sourceFile": "SKILL.md",
+        "sourceSha256": "24a445b990cf7aea46399c5f0b0a54c1fbfb157417fe39de3d2249a2b7408d12",
+        "sourceLines": [
+          7688,
+          7708
+        ],
+        "functionSourceSha256": "c24cd01c5e9d77cba5a6804bdda304e763ca9c5eec5c46ad9786da0b57cab787",
+        "functionSourceHashMethod": "UTF-8 ast.get_source_segment of the named function in its original fenced Python block",
+        "staticFieldMeaning": "candidatePublisherGroups只记录现有注册表evidenceUrl的主机重合；routeSelectionAmbiguous=false不认证唯一上游、覆盖完整或数据使用许可。",
+        "originalStaticProjection": {
+          "candidatePublisherGroups": [
+            "szse"
+          ],
+          "routeSelectionAmbiguous": false,
+          "mappingScope": "static-host-overlap-only-not-interface-equivalence-or-permission"
+        },
+        "branches": [
+          {
+            "condition": "code.startswith(('0', '3'))",
+            "requestHost": "www.szse.cn",
+            "requestPath": "/api/disc/announcement/annList",
+            "documentHost": "disc.static.szse.cn",
+            "documentedPublisher": "szse",
+            "requestPage": 1,
+            "dateProjection": "publishTime[:10]",
+            "marketScope": "原文称深市；代码仅判断前缀，未独立核验证券身份或完整市场覆盖"
+          },
+          {
+            "condition": "其余输入；不是显式沪市判断",
+            "requestHost": "np-anotice-stock.eastmoney.com",
+            "requestPath": "/api/security/ann",
+            "documentHost": "pdf.dfcfw.com",
+            "documentedPublisher": "eastmoney",
+            "requestPage": 1,
+            "dateProjection": "notice_date[:10]",
+            "marketScope": "原文称沪市，但实现未单独拒绝北交所或非法证券代码；不能据此声称覆盖沪深京"
+          }
+        ],
+        "returnedFields": [
+          "title",
+          "time",
+          "pdf"
+        ],
+        "remainingContract": [
+          "两路只取第一页，没有循环分页或完整总数回执；不得把返回数量当完整公告覆盖。",
+          "日期字段截成十位，不能证明原始发布时间、修订时点或FAYO首次可知时间。",
+          "输出未绑定证券、发布者、原始响应与接收时点；原统一消费者准入前仍须核验完整证据身份。",
+          "东财主机未命中本次evidenceUrl域名表，不等于第二分支不存在，也不意味着新增独立投票。"
+        ],
+        "verification": {
+          "fixedSourceHashMatchesOriginal": true,
+          "fullOriginalStaticExtractionIdentical": true,
+          "originalFunctionAstReadOnly": true,
+          "upstreamCodeExecuted": false,
+          "providerRequests": 0,
+          "registryChanged": false,
+          "independentVotesAdded": 0
+        },
+        "productionAdmitted": false,
+        "admission": "not-admitted",
+        "permission": "unknown",
+        "fees": "unknown",
+        "storageRedistribution": "unknown",
+        "upstreamIndependenceVerified": false
+      }
+    ]
+  },
+  "arenaReference": {
+    "disposition": "code-design-reference-only",
+    "basis": [
+      "src/riskaware/arena.py: AgentSpec, QuoteCache, isolated account paths, New York scheduler",
+      "src/riskaware/research/bench.py: frozen tasks, seed and training-cutoff classification"
+    ],
+    "excludedDefaults": [
+      "US trading calendar and Yahoo price feed",
+      "fixed 30% cash floor",
+      "USD starting capital and float ledger without A-share precision validation",
+      "live broker adapters",
+      "paid model API or arbitrary CLI command invocation",
+      "licensed news headlines not distributed with reference project"
+    ]
+  },
+  "existingRegistry": {
+    "sources": 122,
+    "researchRepositories": 30,
+    "productionEntitlementGranted": false,
+    "autoEnableNewProviders": false,
+    "identityPolicy": "SDK wrappers are not independent upstream publishers; multi:* means upstream cannot be uniquely attributed without exact feed-level provenance"
+  },
+  "remaining": [
+    "B01真实数据许可/免费与逐接口用途字段契约仍未全部确认",
+    "B02原历史匿名回执不等于当前合法准入",
+    "B03真实同口径比较仍缺，不凭SDK别名确认上游独立",
+    "B04历史成分、PIT与真实日期覆盖仍缺",
+    "B05正式消费者及真实供数回归待验",
+    "B06专业字段按原消费者分别验证"
+  ],
+  "productionWrites": [],
+  "newProviderRequests": 0,
+  "newFees": 0,
+  "currentDispositionSupplement": {
+    "workItem": "B01",
+    "evidence": "increment-b01-use-disposition-review-20261207.json",
+    "originalInterfaceIdsUnchanged": true,
+    "originalFunctionPositionsUnchanged": true,
+    "runtimeAdmissionChanged": false,
+    "historicalReasonsPreserved": true,
+    "note": "45用途族补充68原接口和187函数位置的具体用途/契约/理由；不以SDK代码许可替代数据许可，不新增真实请求。"
+  }
+}

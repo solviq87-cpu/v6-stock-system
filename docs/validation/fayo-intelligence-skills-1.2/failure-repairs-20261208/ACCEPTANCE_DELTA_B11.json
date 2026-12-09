@@ -1,0 +1,899 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta",
+  "date": "2026-12-08",
+  "priorLedger": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_862.json",
+  "priorAccepted": 83,
+  "activation": {
+    "pr": 868,
+    "merged": true,
+    "mergeCommit": "df04d8808a25a4397ea6e2c4cf4354bfcb9613d4",
+    "exactHead": "a40b520a4b55e3840fd694ba2c7c6479ed197ac7",
+    "testedMergeCommit": "8947327627753a16116c50206886c2df8bfd07bb",
+    "testedTree": "0110a3aeb0d1bde833fc7f78103e83100b65b970",
+    "registration": "B11 delta is effective only when this registration PR is normally merged to dev.",
+    "checks": {
+      "native": {
+        "run": 48004638473,
+        "job": 147268237033,
+        "tests": 15022,
+        "pass": 15022,
+        "fail": 0
+      },
+      "browser": {
+        "run": 48004638350,
+        "job": 147267800720,
+        "reused": false,
+        "conclusion": "success"
+      },
+      "commitCoverage": {
+        "run": 48004638338,
+        "conclusion": "success"
+      },
+      "pushSmoke": {
+        "run": 48004599035,
+        "conclusion": "success"
+      }
+    }
+  },
+  "summary": {
+    "denominator": 141,
+    "accepted": 84,
+    "remaining": 57,
+    "familyAccepted": {
+      "A": 38,
+      "B": 25,
+      "L": 21
+    },
+    "newIds": [
+      "B11"
+    ],
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "changes": [
+    {
+      "id": "B11",
+      "accepted": true,
+      "assessment": "accepted-original-engineering",
+      "originalTarget": "51项候选按业务能力归并，保留成熟实现。",
+      "finding": "原51项与7个重复名称已由唯一候选、规范化别名、仓库身份、既有路线和单一只读管理器实际收口。对原14个复用组逐组核对固定主线的实际命令入口、原本地共享文件、既有已验原功能与真实原生回执：51个原ID各出现一次，18个唯一命令均指向现有真实实现，25个唯一共享文件均在完整Git树内。跨组同名命令复用同一package命令与同一源码blob，不建立新的技能安装、执行、调度或供数入口。原四种CLI实际执行均为同一inventoryReport，禁止外部调用、安装、启用；不同候选同一路线只登记一次。原成熟实现的代表性运行证据逐组列于groups，不把登记或引用本身当作全部业务已验。未获授权或未验候选保持原处理状态。原B11只认证候选能力合并与成熟实现复用，不替代B09全部运行物理请求、B12实际第三方沙箱、B40依赖权利或未结案A类功能。",
+      "sourceBlobs": {
+        "V6_BO/config/intelligence-skills.json": "8dbc8b9ea088660153087a868d60ffd6add58958",
+        "V6_BO/package.json": "3fdb049d80a9cedc9e74da483e0ce310ddbe3400",
+        "V6_BO/scripts/skills-manager.js": "ddb2363ed68048d11d7ee88c528a70b549bb3b7f",
+        "V6_BO/tests/fayo-b11-reuse-boundaries.test.js": "3af222a5a58649f99ded6fecf1e9483439004854",
+        "V6_BO/tests/skills-manager.test.js": "8dcd4f26ec923ba37b44257c8f2a776c245b93a8"
+      },
+      "nativeTAP": [
+        3460,
+        4077,
+        4078,
+        4079,
+        5431,
+        13735
+      ],
+      "groups": [
+        {
+          "group": "market-data",
+          "originalCandidates": [
+            {
+              "id": "A01",
+              "canonicalId": "openbb",
+              "policy": "reference"
+            },
+            {
+              "id": "A17",
+              "canonicalId": "akshare",
+              "policy": "source-pending"
+            },
+            {
+              "id": "A18",
+              "canonicalId": "tushare-data",
+              "policy": "source-pending"
+            },
+            {
+              "id": "A23",
+              "canonicalId": "baostock",
+              "policy": "reuse-candidate"
+            },
+            {
+              "id": "A25",
+              "canonicalId": "astock-utils",
+              "policy": "local-workflow"
+            },
+            {
+              "id": "A39",
+              "canonicalId": "a-shares-data",
+              "policy": "source-pending"
+            },
+            {
+              "id": "A44",
+              "canonicalId": "a-stock-data",
+              "policy": "source-pending"
+            }
+          ],
+          "commands": [
+            {
+              "name": "data:sources:audit",
+              "command": "node scripts/audit-data-source-lineage.js",
+              "entryBlob": "a5d199c2aa187e1b55f5c5b99705cdf5832aa21f"
+            },
+            {
+              "name": "data:sources:readiness",
+              "command": "node scripts/audit-data-source-readiness.js",
+              "entryBlob": "c8fd6ed456a3ed0218cf10f7a04e9328c301f3e6"
+            },
+            {
+              "name": "data:history:crosscheck",
+              "command": "node scripts/research-cross-source-history.js",
+              "entryBlob": "866c1a331fb1ed1c0e10bb948899f48063a3fe75"
+            }
+          ],
+          "sharedFiles": [
+            {
+              "path": "config/data-source-registry-2026.json",
+              "blob": "237acfbea047e877c93cae4bb9367e91e9758a89"
+            },
+            {
+              "path": "config/data-source-catalog.json",
+              "blob": "33817eaee4ef039127b9624bbbc9ac9d3e74802d"
+            },
+            {
+              "path": "src/core/data-source-lineage.js",
+              "blob": "00140268194bbb909fddb87a87f691cbaedbd50e"
+            },
+            {
+              "path": "src/core/data-source-readiness-audit.js",
+              "blob": "ee6b355912ee321831e14302a42fab62cd7bb0fd"
+            }
+          ],
+          "existingOriginalEvidence": {
+            "accepted": [
+              "A01",
+              "A25",
+              "B34"
+            ],
+            "tap": [
+              2256,
+              4086,
+              8293
+            ]
+          }
+        },
+        {
+          "group": "source-resilience",
+          "originalCandidates": [
+            {
+              "id": "A20",
+              "canonicalId": "astock-data-source",
+              "policy": "source-pending"
+            },
+            {
+              "id": "A24",
+              "canonicalId": "astock-cache",
+              "policy": "local-workflow"
+            }
+          ],
+          "commands": [
+            {
+              "name": "data:sources:readiness",
+              "command": "node scripts/audit-data-source-readiness.js",
+              "entryBlob": "c8fd6ed456a3ed0218cf10f7a04e9328c301f3e6"
+            }
+          ],
+          "sharedFiles": [
+            {
+              "path": "src/research/shortline-quote-fallback.js",
+              "blob": "d446174b075d138ba5e9cebd5c7b67fc645ea7ff"
+            },
+            {
+              "path": "src/research/market-recovery.js",
+              "blob": "89412e96031911dd45888ac329e3844ef96ab4ee"
+            },
+            {
+              "path": "src/core/bounded-evidence-json.js",
+              "blob": "99a255f54e53adfa87ca16e97e03832024a6d808"
+            }
+          ],
+          "existingOriginalEvidence": {
+            "accepted": [
+              "A24"
+            ],
+            "tap": [
+              1001,
+              1734,
+              4087
+            ]
+          }
+        },
+        {
+          "group": "factor-research",
+          "originalCandidates": [
+            {
+              "id": "A04",
+              "canonicalId": "qlib",
+              "policy": "reference"
+            },
+            {
+              "id": "A09",
+              "canonicalId": "vibe-trading",
+              "policy": "reference"
+            }
+          ],
+          "commands": [
+            {
+              "name": "research:agent",
+              "command": "node scripts/factor-research-agent.js",
+              "entryBlob": "c4eeabe7f1316fd803f0001ff3e15f215b7aced8"
+            },
+            {
+              "name": "research:models",
+              "command": "node tools/research-runner.js models",
+              "entryBlob": "dab178aaca177ac7ec9001da86fcfd26d6314092"
+            },
+            {
+              "name": "research:public-factors",
+              "command": "node tools/research-runner.js public-factors",
+              "entryBlob": "dab178aaca177ac7ec9001da86fcfd26d6314092"
+            },
+            {
+              "name": "factor:shadow",
+              "command": "node scripts/factor-shadow-evolution.js",
+              "entryBlob": "99bf8ec02be00335c95a62d91050fae0756ea5ed"
+            }
+          ],
+          "sharedFiles": [
+            {
+              "path": "scripts/factor-research-agent.js",
+              "blob": "c4eeabe7f1316fd803f0001ff3e15f215b7aced8"
+            },
+            {
+              "path": "src/research/shortline-pressure.js",
+              "blob": "43fd439b380f8561fccd116694a294a2436dd2f1"
+            }
+          ],
+          "existingOriginalEvidence": {
+            "accepted": [
+              "A04",
+              "A09"
+            ],
+            "tap": [
+              3232,
+              3260,
+              3369
+            ]
+          }
+        },
+        {
+          "group": "multi-agent",
+          "originalCandidates": [
+            {
+              "id": "A03",
+              "canonicalId": "ai-hedge-fund",
+              "policy": "reference"
+            },
+            {
+              "id": "A13",
+              "canonicalId": "trading-agents",
+              "policy": "reference"
+            },
+            {
+              "id": "A32",
+              "canonicalId": "alphaear-reporter",
+              "policy": "local-workflow"
+            },
+            {
+              "id": "A35",
+              "canonicalId": "stock-analyst",
+              "policy": "local-workflow"
+            }
+          ],
+          "commands": [
+            {
+              "name": "research:agent",
+              "command": "node scripts/factor-research-agent.js",
+              "entryBlob": "c4eeabe7f1316fd803f0001ff3e15f215b7aced8"
+            },
+            {
+              "name": "research:once",
+              "command": "node scripts/continuous-research.js",
+              "entryBlob": "c4e225bd194027fe842d92fe74bfd69075f25dcf"
+            },
+            {
+              "name": "research:stock",
+              "command": "node scripts/stock-observation-monitor.js",
+              "entryBlob": "71d3d3c409d87e6224a91c4440d4bcc8816a1f7b"
+            }
+          ],
+          "sharedFiles": [
+            {
+              "path": "scripts/factor-research-agent.js",
+              "blob": "c4eeabe7f1316fd803f0001ff3e15f215b7aced8"
+            },
+            {
+              "path": "src/research/automatic-research.js",
+              "blob": "cd202a72a6ccd18b9c969d4eaeb694dd6493b80b"
+            }
+          ],
+          "existingOriginalEvidence": {
+            "accepted": [
+              "A03",
+              "A13",
+              "A32",
+              "A35",
+              "L24"
+            ],
+            "tap": [
+              2322,
+              2366
+            ]
+          }
+        },
+        {
+          "group": "financial-review",
+          "originalCandidates": [
+            {
+              "id": "A12",
+              "canonicalId": "ai-berkshire",
+              "policy": "reference"
+            },
+            {
+              "id": "A14",
+              "canonicalId": "finrobot",
+              "policy": "reference"
+            },
+            {
+              "id": "A19",
+              "canonicalId": "china-stock-analysis",
+              "policy": "local-workflow"
+            },
+            {
+              "id": "A21",
+              "canonicalId": "minesweeper",
+              "policy": "local-workflow"
+            },
+            {
+              "id": "A40",
+              "canonicalId": "report-extractor",
+              "policy": "local-workflow"
+            }
+          ],
+          "commands": [
+            {
+              "name": "data:sources:readiness",
+              "command": "node scripts/audit-data-source-readiness.js",
+              "entryBlob": "c8fd6ed456a3ed0218cf10f7a04e9328c301f3e6"
+            },
+            {
+              "name": "data:official:sec",
+              "command": "node scripts/collect-sec-companyfact.js",
+              "entryBlob": "60ee533805bba1677def8d66b08df537ea446dda"
+            }
+          ],
+          "sharedFiles": [
+            {
+              "path": "src/core/fayo-e3-financial-table.js",
+              "blob": "2fa647983dc7c803ca6ddb3fd446cfeb15f7a1ce"
+            },
+            {
+              "path": "src/core/public-stock-financials.js",
+              "blob": "669125f66225d605c0eeb4c72cccfe61fa6cc5e7"
+            }
+          ],
+          "existingOriginalEvidence": {
+            "accepted": [
+              "A12",
+              "A14"
+            ],
+            "tap": [
+              5913,
+              13977,
+              14015
+            ]
+          }
+        },
+        {
+          "group": "backtest-replay",
+          "originalCandidates": [
+            {
+              "id": "A05",
+              "canonicalId": "vnpy",
+              "policy": "reference"
+            },
+            {
+              "id": "A07",
+              "canonicalId": "backtrader",
+              "policy": "reference"
+            },
+            {
+              "id": "A08",
+              "canonicalId": "lean",
+              "policy": "reference"
+            },
+            {
+              "id": "A16",
+              "canonicalId": "mars",
+              "policy": "reference"
+            },
+            {
+              "id": "A42",
+              "canonicalId": "backtest-engine",
+              "policy": "local-workflow"
+            },
+            {
+              "id": "A49",
+              "canonicalId": "nautilus-trader",
+              "policy": "reference"
+            }
+          ],
+          "commands": [
+            {
+              "name": "research:models",
+              "command": "node tools/research-runner.js models",
+              "entryBlob": "dab178aaca177ac7ec9001da86fcfd26d6314092"
+            },
+            {
+              "name": "factor:shadow",
+              "command": "node scripts/factor-shadow-evolution.js",
+              "entryBlob": "99bf8ec02be00335c95a62d91050fae0756ea5ed"
+            }
+          ],
+          "sharedFiles": [
+            {
+              "path": "src/research/shortline-paper-import.js",
+              "blob": "55f8839c06a686a7c94d2a88a60e4612aeaabf24"
+            },
+            {
+              "path": "src/research/shortline-pressure.js",
+              "blob": "43fd439b380f8561fccd116694a294a2436dd2f1"
+            }
+          ],
+          "existingOriginalEvidence": {
+            "accepted": [
+              "A05",
+              "A07",
+              "A08",
+              "A16",
+              "A42",
+              "A49",
+              "L31"
+            ],
+            "tap": [
+              9342,
+              9343,
+              13559
+            ]
+          }
+        },
+        {
+          "group": "news-events",
+          "originalCandidates": [
+            {
+              "id": "A10",
+              "canonicalId": "fingpt",
+              "policy": "reference"
+            },
+            {
+              "id": "A22",
+              "canonicalId": "alphaear-news",
+              "policy": "local-workflow"
+            },
+            {
+              "id": "A29",
+              "canonicalId": "alphaear-sentiment",
+              "policy": "local-workflow"
+            },
+            {
+              "id": "A31",
+              "canonicalId": "alphaear-logic-visualizer",
+              "policy": "local-workflow"
+            },
+            {
+              "id": "A34",
+              "canonicalId": "policy-monitor",
+              "policy": "local-workflow"
+            }
+          ],
+          "commands": [
+            {
+              "name": "news:evidence",
+              "command": "node scripts/news-evidence.js",
+              "entryBlob": "accf7388c6530c5a46f1998650a7404cf61938d5"
+            },
+            {
+              "name": "research:context:capture",
+              "command": "node scripts/capture-public-market-context.js",
+              "entryBlob": "cb8e774add4e5fe2e9ea031102439852d851908e"
+            }
+          ],
+          "sharedFiles": [
+            {
+              "path": "docs/NEWS_EVIDENCE_OPERATIONS_20261113.md",
+              "blob": "ca9875427e9d61b5c72a3a20fb941ae45fc82d28"
+            }
+          ],
+          "existingOriginalEvidence": {
+            "accepted": [
+              "A10",
+              "A22",
+              "A29",
+              "A31",
+              "A34"
+            ],
+            "tap": [
+              5409,
+              6933,
+              12219
+            ]
+          }
+        },
+        {
+          "group": "daily-review",
+          "originalCandidates": [
+            {
+              "id": "A02",
+              "canonicalId": "daily-stock-analysis",
+              "policy": "reference"
+            },
+            {
+              "id": "A26",
+              "canonicalId": "trade-journal",
+              "policy": "local-workflow"
+            },
+            {
+              "id": "A30",
+              "canonicalId": "alphaear-signal-tracker",
+              "policy": "local-workflow"
+            },
+            {
+              "id": "A36",
+              "canonicalId": "daily-trade-review",
+              "policy": "local-workflow"
+            },
+            {
+              "id": "A48",
+              "canonicalId": "cue-after-market-assistant",
+              "policy": "local-workflow"
+            }
+          ],
+          "commands": [
+            {
+              "name": "tracking:freeze:picks",
+              "command": "node scripts/freeze-quant-picks.js",
+              "entryBlob": "d104053d2c86539e7eafdcf38bcc52499456ade4"
+            },
+            {
+              "name": "tracking:once",
+              "command": "node scripts/forward-tracking-cloud.js once",
+              "entryBlob": "ee286dc39da31f2945e15c7d87f092cf0bfa5b06"
+            }
+          ],
+          "sharedFiles": [
+            {
+              "path": "src/research/shortline-close-runner.js",
+              "blob": "fd369ef4601e85f212e48dba63babc5f0d841dfe"
+            },
+            {
+              "path": "src/research/shortline-review-notice-policy.js",
+              "blob": "11cb3df3c7cceb71bb033403a28c290020f9d6e9"
+            }
+          ],
+          "existingOriginalEvidence": {
+            "accepted": [
+              "A02",
+              "A26",
+              "A30",
+              "A36",
+              "A48"
+            ],
+            "tap": [
+              2133,
+              7393,
+              9232
+            ]
+          }
+        },
+        {
+          "group": "risk-monitor",
+          "originalCandidates": [
+            {
+              "id": "A11",
+              "canonicalId": "nofx",
+              "policy": "reference"
+            },
+            {
+              "id": "A27",
+              "canonicalId": "watchlist-monitor",
+              "policy": "local-workflow"
+            },
+            {
+              "id": "A38",
+              "canonicalId": "stock-watcher",
+              "policy": "local-workflow"
+            },
+            {
+              "id": "A41",
+              "canonicalId": "risk-alert-system",
+              "policy": "local-workflow"
+            }
+          ],
+          "commands": [
+            {
+              "name": "research:stock",
+              "command": "node scripts/stock-observation-monitor.js",
+              "entryBlob": "71d3d3c409d87e6224a91c4440d4bcc8816a1f7b"
+            },
+            {
+              "name": "quality:audit",
+              "command": "node scripts/audit-product-quality.js",
+              "entryBlob": "0d39199905a1e25e590c7faa2eda6d2911239cb3"
+            }
+          ],
+          "sharedFiles": [
+            {
+              "path": "src/research/market-collection-issue.js",
+              "blob": "bea8879034833e6819d07b066b565d07bf2f095d"
+            },
+            {
+              "path": "src/research/shortline-notice-scheduler.js",
+              "blob": "fe7b52fb0ca56c3a1d0b26f14864721d4aa97ba1"
+            }
+          ],
+          "existingOriginalEvidence": {
+            "accepted": [
+              "A11",
+              "A38",
+              "A41"
+            ],
+            "tap": [
+              3443,
+              12727
+            ]
+          }
+        },
+        {
+          "group": "design",
+          "originalCandidates": [
+            {
+              "id": "A06",
+              "canonicalId": "fincept-terminal",
+              "policy": "reference"
+            },
+            {
+              "id": "A15",
+              "canonicalId": "go-stock",
+              "policy": "reference"
+            },
+            {
+              "id": "A33",
+              "canonicalId": "fayo-design-skill",
+              "policy": "reference"
+            }
+          ],
+          "commands": [],
+          "sharedFiles": [
+            {
+              "path": "public/nova/market.js",
+              "blob": "60a3e74fd366dd905be0e5d50327f448d4600900"
+            },
+            {
+              "path": "public/nova/app.js",
+              "blob": "95cf01d7939e397f6003937b17eb0c08aa52b833"
+            },
+            {
+              "path": "public/nova/ui.js",
+              "blob": "bf952ec25411fdd823002ea8cf656edf37cb926a"
+            },
+            {
+              "path": "docs/skills/fayo-design/SKILL.md",
+              "blob": "7255d9270f4ee2286a4539bd81689576cdc77c21"
+            }
+          ],
+          "existingOriginalEvidence": {
+            "accepted": [
+              "A06",
+              "A33",
+              "L38"
+            ],
+            "tap": [
+              4028,
+              5993
+            ]
+          }
+        },
+        {
+          "group": "knowledge",
+          "originalCandidates": [
+            {
+              "id": "A37",
+              "canonicalId": "quant-kb",
+              "policy": "local-workflow"
+            },
+            {
+              "id": "A50",
+              "canonicalId": "awesome-quant",
+              "policy": "reference"
+            }
+          ],
+          "commands": [
+            {
+              "name": "research:public-factors",
+              "command": "node tools/research-runner.js public-factors",
+              "entryBlob": "dab178aaca177ac7ec9001da86fcfd26d6314092"
+            },
+            {
+              "name": "research:learning:status",
+              "command": "node scripts/learning-runtime-preflight.js",
+              "entryBlob": "30b89ff5bcbc4dfa213ab7ace998219f83dc83fb"
+            }
+          ],
+          "sharedFiles": [
+            {
+              "path": "config/data-source-registry-2026.json",
+              "blob": "237acfbea047e877c93cae4bb9367e91e9758a89"
+            }
+          ],
+          "existingOriginalEvidence": {
+            "accepted": [
+              "A37",
+              "A50"
+            ],
+            "tap": [
+              11105,
+              12170
+            ]
+          }
+        },
+        {
+          "group": "security-review",
+          "originalCandidates": [
+            {
+              "id": "A43",
+              "canonicalId": "skill-vetter",
+              "policy": "local-workflow"
+            }
+          ],
+          "commands": [
+            {
+              "name": "data:sources:readiness",
+              "command": "node scripts/audit-data-source-readiness.js",
+              "entryBlob": "c8fd6ed456a3ed0218cf10f7a04e9328c301f3e6"
+            },
+            {
+              "name": "quality:audit",
+              "command": "node scripts/audit-product-quality.js",
+              "entryBlob": "0d39199905a1e25e590c7faa2eda6d2911239cb3"
+            }
+          ],
+          "sharedFiles": [
+            {
+              "path": "src/core/source-commercial-evidence.js",
+              "blob": "aabe7e42a31c6a16babe46ffbf592e0280ec1c36"
+            },
+            {
+              "path": "src/core/bounded-evidence-json.js",
+              "blob": "99a255f54e53adfa87ca16e97e03832024a6d808"
+            }
+          ],
+          "existingOriginalEvidence": {
+            "accepted": [
+              "B41"
+            ],
+            "tap": [
+              1115,
+              12566
+            ]
+          }
+        },
+        {
+          "group": "trading-day",
+          "originalCandidates": [
+            {
+              "id": "A46",
+              "canonicalId": "cls-morning-briefing",
+              "policy": "local-workflow"
+            },
+            {
+              "id": "A47",
+              "canonicalId": "cue-hotspot-tracker",
+              "policy": "local-workflow"
+            }
+          ],
+          "commands": [
+            {
+              "name": "research:sector:once",
+              "command": "node scripts/sector-strength-research.js once",
+              "entryBlob": "82a63bd55690e21e8c3d90da1c67e584d728f097"
+            },
+            {
+              "name": "tracking:once",
+              "command": "node scripts/forward-tracking-cloud.js once",
+              "entryBlob": "ee286dc39da31f2945e15c7d87f092cf0bfa5b06"
+            }
+          ],
+          "sharedFiles": [
+            {
+              "path": "src/research/shortline-runtime.js",
+              "blob": "9a7870dd52d6e8e6bc9e9011f3a7778a2825e2b5"
+            },
+            {
+              "path": "src/research/shortline-auction-observation.js",
+              "blob": "4bdea3a81a2708197c2ed28f27d5897c2eac1041"
+            },
+            {
+              "path": "src/research/shortline-close-runner.js",
+              "blob": "fd369ef4601e85f212e48dba63babc5f0d841dfe"
+            }
+          ],
+          "existingOriginalEvidence": {
+            "accepted": [
+              "A46",
+              "A47"
+            ],
+            "tap": [
+              857,
+              7468,
+              8350
+            ]
+          }
+        },
+        {
+          "group": "global-research",
+          "originalCandidates": [
+            {
+              "id": "A28",
+              "canonicalId": "alphaear-stock",
+              "policy": "source-pending"
+            },
+            {
+              "id": "A45",
+              "canonicalId": "global-stock-data",
+              "policy": "source-pending"
+            },
+            {
+              "id": "A51",
+              "canonicalId": "yfinance",
+              "policy": "source-pending"
+            }
+          ],
+          "commands": [
+            {
+              "name": "data:official:sec",
+              "command": "node scripts/collect-sec-companyfact.js",
+              "entryBlob": "60ee533805bba1677def8d66b08df537ea446dda"
+            },
+            {
+              "name": "data:official:ecb",
+              "command": "node scripts/collect-ecb-fx.js",
+              "entryBlob": "e824a34bb944d09ae07989bf1fd48d860aa06b64"
+            }
+          ],
+          "sharedFiles": [
+            {
+              "path": "config/data-source-registry-2026.json",
+              "blob": "237acfbea047e877c93cae4bb9367e91e9758a89"
+            },
+            {
+              "path": "src/core/data-source-readiness-audit.js",
+              "blob": "ee6b355912ee321831e14302a42fab62cd7bb0fd"
+            }
+          ],
+          "existingOriginalEvidence": {
+            "accepted": [
+              "A51"
+            ],
+            "tap": [
+              2261,
+              2284,
+              2755,
+              13029
+            ]
+          }
+        }
+      ],
+      "remaining": "未获授权来源、实际第三方执行、未结案候选与全系统物理请求计数仍各自保持原专项状态；不声明生产已上线或全部技能已安装。"
+    }
+  ],
+  "unchanged": "不改业务、策略、生产、权限、测试或其他专项。只补原B11已有证据的正式登记，不重复运行原验收。"
+}

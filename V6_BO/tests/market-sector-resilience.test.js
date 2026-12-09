@@ -123,3 +123,28 @@ test('optional fields not supplied leave existing explanation contract unchanged
  assert.equal(x.positiveContextCount,2);
  assert.equal(x.resilienceResearch,undefined);
 });
+
+test('L07 direct index resilience cannot ignore a declared constituent validity interval',()=>{
+ const input=source();Object.assign(input.sector,{effectiveFrom:observedAt-1,effectiveTo:asOf+1});
+ assert.equal(evaluate(input).sectorRegime,'countertrend-observed');
+ for(const patch of [{effectiveTo:asOf},{effectiveFrom:observedAt+1},{effectiveTo:'bad'},{sourceTimestamp:observedAt-2}]){
+  const r=evaluate({...input,sector:{...input.sector,...patch}});
+  assert.equal(r.marketRegime,'systemic-selloff-observed');assert.equal(r.sectorRegime,'unknown');
+  assert.equal(r.relativeToCorePct,null);assert.deepEqual(r.support,[]);
+ }
+});
+
+test('L07 candidate readout cannot reuse an expired earlier countertrend result',()=>{
+ const input=source();Object.assign(input.sector,{effectiveFrom:observedAt-10,effectiveTo:asOf+1000});
+ const bars=[{date:'2026-11-05',close:10},{date,close:10.4}],symbol='600001';
+ const link=evaluateLinkage({symbol,quality:{usable:true},bars,asOf,patterns:{positiveCount:1,riskCount:0},
+  linkage:{market:input.market,sectors:{[symbol]:input.sector}}});
+ const item={symbol,name:'隔离样本',tradable:false,quality:{usable:true,fresh:true,simulated:false,source:'imported',timestamp:asOf},
+  patterns:{matched:[]},linkageResearch:link};
+ assert.equal(candidateRationale(item,{stock:{bars},asOf}).marketSectorResilience.sectorRegime,'countertrend-observed');
+ link.sectorEvidence.effectiveTo=asOf;
+ const reread=candidateRationale(item,{stock:{bars},asOf});
+ assert.equal(reread.sector.status,'unknown');assert.equal(reread.marketSectorResilience.sectorRegime,'unknown');
+ assert.equal(reread.marketSectorResilience.sectorChangePct,null);assert.equal(reread.marketSectorResilience.marketRegime,'systemic-selloff-observed');
+ assert.equal(reread.whyUp.possibleContributors.some(x=>x.includes('逆势')),false);
+});

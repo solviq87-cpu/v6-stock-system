@@ -1,0 +1,16 @@
+{
+  "label": "opportunities-1536",
+  "scope": "visible HTML text on resolvable solid surfaces; SVG, images, gradients and composited backgrounds require review",
+  "checked": 315,
+  "pass": 315,
+  "fail": 0,
+  "unresolved": 0,
+  "exempt": 0,
+  "truncated": false,
+  "unresolvedReasons": {},
+  "failExamples": [],
+  "unresolvedExamples": [],
+  "svgElements": 34,
+  "elementsVisited": 1132,
+  "surfaceProfiles": []
+}

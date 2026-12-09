@@ -1,0 +1,407 @@
+{
+  "at": "2026-12-06T02:10:14.675Z",
+  "repoWideQuery": "is:open; topn100; no author restriction",
+  "repoWideIds": [
+    766,
+    765,
+    764,
+    753,
+    751,
+    750,
+    744,
+    736,
+    733,
+    731,
+    726,
+    725,
+    703,
+    702,
+    708,
+    678,
+    671,
+    669,
+    676,
+    677,
+    675,
+    674,
+    673,
+    672,
+    670,
+    668
+  ],
+  "heads": [
+    {
+      "number": 766,
+      "head": "9b17de9b57a50884617bffc98d213a9ec614e8cc",
+      "draft": false
+    },
+    {
+      "number": 765,
+      "head": "b957d04f2f0e07901bf75a02badfdac335aaf569",
+      "draft": false
+    },
+    {
+      "number": 764,
+      "head": "86f5ed44062e616d22bc186e124a5284f15f3dc0",
+      "draft": false
+    },
+    {
+      "number": 753,
+      "head": "d70501c2601b604bd7728e9c7559c7bdd1131d31",
+      "draft": true
+    },
+    {
+      "number": 751,
+      "head": "b475bf509c5445728b9a2448ba41fb921850a2d6",
+      "draft": false
+    },
+    {
+      "number": 750,
+      "head": "6ddc15fac6ff831fb3be8c45a975113c3c02feab",
+      "draft": false
+    },
+    {
+      "number": 744,
+      "head": "494c4e0e5b38d108154c473d8dde39265f45c611",
+      "draft": false
+    },
+    {
+      "number": 736,
+      "head": "f23ecd01a4eca9abbde0e16d130c0b2f50191fb1",
+      "draft": true
+    },
+    {
+      "number": 733,
+      "head": "c7365f173738911fc15c569266c2723ccf5540fb",
+      "draft": true
+    },
+    {
+      "number": 731,
+      "head": "e04f70d656027a51a379dd0261c9a732882621fd",
+      "draft": true
+    },
+    {
+      "number": 726,
+      "head": "4d2acf0c7f0bbee5c6494a9a892692ac2604735d",
+      "draft": true
+    },
+    {
+      "number": 725,
+      "head": "13fd1629cf4b9cbf8a7d9bdd3737f1741215ad01",
+      "draft": true
+    },
+    {
+      "number": 708,
+      "head": "a671cdbcfac257fb545715520e2a3f4d5673e2c7",
+      "draft": true
+    },
+    {
+      "number": 703,
+      "head": "a727762c8a618cd3f8a084b00afd89b303feb075",
+      "draft": true
+    },
+    {
+      "number": 702,
+      "head": "64aba76de57131437aa99432a70288ae7039a296",
+      "draft": true
+    },
+    {
+      "number": 678,
+      "head": "97d2ec0fd8fd0925c3e43ffdb02236ec0fb2c1be",
+      "draft": true
+    },
+    {
+      "number": 677,
+      "head": "63e496ffa5106338a5083f2cf9ee9a4f90aa5bb0",
+      "draft": true
+    },
+    {
+      "number": 676,
+      "head": "5534b19862bea901f4637543fce550b8d36c0c82",
+      "draft": true
+    },
+    {
+      "number": 675,
+      "head": "3d5d35fea237dd749055107d92c94c416c57c4f8",
+      "draft": true
+    },
+    {
+      "number": 674,
+      "head": "2ee95832efafa935d91683444b0f1d8e63d22e13",
+      "draft": true
+    },
+    {
+      "number": 673,
+      "head": "b0832a9b67259f5903e29598d0f67ad3ddac2f8f",
+      "draft": true
+    },
+    {
+      "number": 672,
+      "head": "419ef08b1a512337e5ef28c05ddde91821b663bb",
+      "draft": true
+    },
+    {
+      "number": 671,
+      "head": "76194aeab214137531666104074325916d8f62ef",
+      "draft": true
+    },
+    {
+      "number": 670,
+      "head": "d9af17626a5b0c3a3ac5acdbd92edf1c1262e2d7",
+      "draft": true
+    },
+    {
+      "number": 669,
+      "head": "da57f7d208c1dd5554b98c5995aa9291e0dab70c",
+      "draft": true
+    },
+    {
+      "number": 668,
+      "head": "0bc05afb9dab78cf36f5db2d32d439f7202af641",
+      "draft": true
+    }
+  ],
+  "sameIdSet": true,
+  "results": [
+    {
+      "number": 766,
+      "head": "9b17de9b57a50884617bffc98d213a9ec614e8cc",
+      "draft": false,
+      "status": 0,
+      "overlap": [
+        "V6_BO/config/system-governance.json"
+      ],
+      "error": null
+    },
+    {
+      "number": 765,
+      "head": "b957d04f2f0e07901bf75a02badfdac335aaf569",
+      "draft": false,
+      "status": 0,
+      "overlap": [
+        "V6_BO/config/system-governance.json"
+      ],
+      "error": null
+    },
+    {
+      "number": 764,
+      "head": "86f5ed44062e616d22bc186e124a5284f15f3dc0",
+      "draft": false,
+      "status": 0,
+      "overlap": [
+        "V6_BO/config/system-governance.json"
+      ],
+      "error": null
+    },
+    {
+      "number": 753,
+      "head": "d70501c2601b604bd7728e9c7559c7bdd1131d31",
+      "draft": true,
+      "status": 0,
+      "overlap": [],
+      "error": null
+    },
+    {
+      "number": 751,
+      "head": "b475bf509c5445728b9a2448ba41fb921850a2d6",
+      "draft": false,
+      "status": 0,
+      "overlap": [],
+      "error": null
+    },
+    {
+      "number": 750,
+      "head": "6ddc15fac6ff831fb3be8c45a975113c3c02feab",
+      "draft": false,
+      "status": 0,
+      "overlap": [],
+      "error": null
+    },
+    {
+      "number": 744,
+      "head": "494c4e0e5b38d108154c473d8dde39265f45c611",
+      "draft": false,
+      "status": 0,
+      "overlap": [],
+      "error": null
+    },
+    {
+      "number": 736,
+      "head": "f23ecd01a4eca9abbde0e16d130c0b2f50191fb1",
+      "draft": true,
+      "status": 0,
+      "overlap": [],
+      "error": null
+    },
+    {
+      "number": 733,
+      "head": "c7365f173738911fc15c569266c2723ccf5540fb",
+      "draft": true,
+      "status": 0,
+      "overlap": [],
+      "error": null
+    },
+    {
+      "number": 731,
+      "head": "e04f70d656027a51a379dd0261c9a732882621fd",
+      "draft": true,
+      "status": 0,
+      "overlap": [],
+      "error": null
+    },
+    {
+      "number": 726,
+      "head": "4d2acf0c7f0bbee5c6494a9a892692ac2604735d",
+      "draft": true,
+      "status": 0,
+      "overlap": [
+        "V6_BO/config/system-governance.json"
+      ],
+      "error": null
+    },
+    {
+      "number": 725,
+      "head": "13fd1629cf4b9cbf8a7d9bdd3737f1741215ad01",
+      "draft": true,
+      "status": 0,
+      "overlap": [],
+      "error": null
+    },
+    {
+      "number": 708,
+      "head": "a671cdbcfac257fb545715520e2a3f4d5673e2c7",
+      "draft": true,
+      "status": 0,
+      "overlap": [
+        "V6_BO/public/nova/research-records.js"
+      ],
+      "error": null
+    },
+    {
+      "number": 703,
+      "head": "a727762c8a618cd3f8a084b00afd89b303feb075",
+      "draft": true,
+      "status": 0,
+      "overlap": [],
+      "error": null
+    },
+    {
+      "number": 702,
+      "head": "64aba76de57131437aa99432a70288ae7039a296",
+      "draft": true,
+      "status": 0,
+      "overlap": [
+        "V6_BO/public/nova/research-records.js"
+      ],
+      "error": null
+    },
+    {
+      "number": 678,
+      "head": "97d2ec0fd8fd0925c3e43ffdb02236ec0fb2c1be",
+      "draft": true,
+      "status": 0,
+      "overlap": [
+        "V6_BO/public/nova/fayo.css"
+      ],
+      "error": null
+    },
+    {
+      "number": 677,
+      "head": "63e496ffa5106338a5083f2cf9ee9a4f90aa5bb0",
+      "draft": true,
+      "status": 0,
+      "overlap": [
+        "V6_BO/public/nova/fayo.css"
+      ],
+      "error": null
+    },
+    {
+      "number": 676,
+      "head": "5534b19862bea901f4637543fce550b8d36c0c82",
+      "draft": true,
+      "status": 0,
+      "overlap": [
+        "V6_BO/public/nova/fayo.css"
+      ],
+      "error": null
+    },
+    {
+      "number": 675,
+      "head": "3d5d35fea237dd749055107d92c94c416c57c4f8",
+      "draft": true,
+      "status": 0,
+      "overlap": [
+        "V6_BO/public/nova/fayo.css"
+      ],
+      "error": null
+    },
+    {
+      "number": 674,
+      "head": "2ee95832efafa935d91683444b0f1d8e63d22e13",
+      "draft": true,
+      "status": 0,
+      "overlap": [
+        "V6_BO/public/nova/fayo.css"
+      ],
+      "error": null
+    },
+    {
+      "number": 673,
+      "head": "b0832a9b67259f5903e29598d0f67ad3ddac2f8f",
+      "draft": true,
+      "status": 0,
+      "overlap": [
+        "V6_BO/public/nova/fayo.css"
+      ],
+      "error": null
+    },
+    {
+      "number": 672,
+      "head": "419ef08b1a512337e5ef28c05ddde91821b663bb",
+      "draft": true,
+      "status": 0,
+      "overlap": [
+        "V6_BO/public/nova/fayo.css"
+      ],
+      "error": null
+    },
+    {
+      "number": 671,
+      "head": "76194aeab214137531666104074325916d8f62ef",
+      "draft": true,
+      "status": 0,
+      "overlap": [],
+      "error": null
+    },
+    {
+      "number": 670,
+      "head": "d9af17626a5b0c3a3ac5acdbd92edf1c1262e2d7",
+      "draft": true,
+      "status": 0,
+      "overlap": [
+        "V6_BO/public/nova/fayo.css"
+      ],
+      "error": null
+    },
+    {
+      "number": 669,
+      "head": "da57f7d208c1dd5554b98c5995aa9291e0dab70c",
+      "draft": true,
+      "status": 0,
+      "overlap": [
+        "V6_BO/public/nova/fayo.css"
+      ],
+      "error": null
+    },
+    {
+      "number": 668,
+      "head": "0bc05afb9dab78cf36f5db2d32d439f7202af641",
+      "draft": true,
+      "status": 0,
+      "overlap": [
+        "V6_BO/public/nova/fayo.css"
+      ],
+      "error": null
+    }
+  ]
+}

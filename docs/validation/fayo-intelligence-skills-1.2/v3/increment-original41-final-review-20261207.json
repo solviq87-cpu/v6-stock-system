@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "reviewedAtUTC": "2026-12-07T14:01:14.700798+00:00",
+  "reviewer": "/root/repo_status",
+  "scope": "Final incremental A03/C06 registration and lossless signal-log storage; earlier57-file review inherited",
+  "decision": "no-blocker",
+  "baseHead": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+  "baseTree": "9432a16778bbf130c1dfefcb5c780c216f7d9c75",
+  "counts": {
+    "originalDenominator": 41,
+    "candidateAccepted": 18,
+    "candidateRemaining": 23,
+    "newlyAcceptedIds": [
+      "A01",
+      "A02",
+      "A03",
+      "A05",
+      "E02"
+    ],
+    "formalUntilNewExactGatesAndSameTreeMerge": 13,
+    "C06": "pending",
+    "D01": "pending"
+  },
+  "A03": {
+    "originalAuthorityLine": 130,
+    "originalExit": "旧失败—新成功—真实消费者—合并树证据，重复根因只修一次。",
+    "sixOriginalPlusFourQuantIdsMatch": true,
+    "rootCount": 10,
+    "wholeRepositoryAndProductionNotCertified": true,
+    "previousPendingConditionsAndPreviousEvidencePreserved": true,
+    "oldSignalSourceBlob": "986128dca6b0acb7396d281ed1d6036c89a9562c",
+    "oldSelectedTests": {
+      "tests": 2,
+      "pass": 0,
+      "fail": 2,
+      "skipped": 0
+    },
+    "currentFourPassLinesVerifiedAgainstPersisted834FullLog": true,
+    "currentLogSha256": "4a11170989403328db1de17b29334b1163b44dbf1f24143ae983d3a040d25cf3",
+    "reproductionIsNewBoundedOldVersionRunNotRecoveredOldSession": true,
+    "adaptiveSameRootNotNewTask": true,
+    "newExactHeadFullGatesAndNormalSameTreeMergeStillRequired": true
+  },
+  "signalLogStorage": {
+    "format": "lossless UTF-8 JSON envelope",
+    "originalBytes": 2254,
+    "originalSha256": "ce7d74f0ce99b948400b6cf80f02df5613e19b4ab2bff0b57d333d783f122772",
+    "originalWhitespacePreserved": true,
+    "originalIndependentReviewPreservedSha256": "1a3c37a3775af9ae7b3012b6c44aee1dfa9441489e1bbc7a7fa8091efe6d68fc",
+    "onlyReceiptStorageReferencesChanged": true,
+    "allNewManifestHashesMatch": true,
+    "gitDiffCheckPass": true
+  },
+  "preservedImplementation": {
+    "runtimeChanges": [
+      "V6_BO/src/core/adaptive-research-monitor.js"
+    ],
+    "unchangedSincePriorReviewSha256": {
+      "V6_BO/src/core/adaptive-research-monitor.js": "3b3cd80328fd2a75ab982558457bb593d6a0d8a926365d8bc582e5a125d21efc",
+      "V6_BO/tests/adaptive-monitor-read-budget.test.js": "cb70d524fa420459ff1057207f562539b8204bb457c521439a1b49798ff0646b",
+      "V6_BO/tests/research-stage4-indicators-a2.test.js": "c941e10e0b3711f085aba2865782c27c1a5ada6da8a0c9cb806313ae7e410cd0"
+    },
+    "D01ThreeFormulaFilesUnchanged": true,
+    "original141Blob": "636ff5d399580d187e50ef3676d0e2f0c5c63150",
+    "deletedTrackedFiles": 0
+  },
+  "C06": "Remaining narrowed to declared securities/dates and existing evidence; pending; no new code/tests/count. Root separately verified26 source hashes.",
+  "incrementalEvidencePathsChecked": 49,
+  "documentSha256BeforeRootFinalRebinding": {
+    "A03Receipt": "78e2ef727a4b53880bbd876c11af712227129ee94853dbff22a7fd3e8bf2fc92",
+    "A03Manifest": "94374835f6e2cb5c1c906f05cd2febfce3a0f1a7b063392cb33fa80e12a43ea2",
+    "C06ScopeReceipt": "7181a5dce18c8ac83a91bf6abaf6b8b82527e59b56a15d9df23242bb77a80bac",
+    "original41Ledger": "1190d0a59e0d8709094acbf0d3fd47809972403b7ef200e11e03ff8ffc1e5d7d",
+    "continuationJson": "93b1dc93693f8d8c4293709ba9eba6d236bd4726749880ef34e5d1689c254c92",
+    "continuationMarkdown": "802a22698d280967717bcbc438df0900aa027ca85780853bffa8c8390373e3c3"
+  },
+  "boundary": "No new all-root implementation audit or full-suite run. Original10-root independent review and preserved source-bound evidence support original A03 scope; final candidate CI/merge remains required. Earlier57 hashes and23-job/66-batch verification are not repeated or recounted.",
+  "actions": {
+    "repositoryEdits": 0,
+    "testsRun": 0,
+    "productionRequests": 0,
+    "newFees": 0,
+    "scratchReviewWritten": "/workspace/scratch/60ab9e82daa8/verification/original41-final-increment-review.json"
+  }
+}

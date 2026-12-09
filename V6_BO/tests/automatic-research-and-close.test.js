@@ -32,10 +32,17 @@ test('automatic research coalesces reads, follows the next session and never re-
   }});
  const [first,again]=await Promise.all([run(),run(symbol)]);assert.equal(first,again);assert.equal(fetches,1);
  assert.equal(first.name,'测试标的');assert.equal(first.tradeDate,friday);assert.equal(first.systems.length,4);
+ assert.equal(first.patternReadout.symbol,symbol);assert.equal(first.patternReadout.tradeDate,friday);assert.equal(first.patternReadout.provider,'sina');
+ assert.equal(first.patternReadout.verifiedLive,false);assert.equal(first.patternReadout.rankingModified,false);
+ assert.equal(first.patternReadout.patternEvidence.patterns.length,4);assert.equal(first.patternReadout.technicalPatternEvidence.researchPatterns.candidates.length,3);
+ assert.equal(first.patternReadout.technicalPatternEvidence.inputEndDate,friday);
  assert.equal(first.research36.evaluations.length,36);assert.equal(first.research36.pipeline.barsUsed,first.stock.bars.length);
  assert.equal(first.history,null);assert.equal(first.canTrade,false);
  publicRecord={day:friday,facts:{status:'封住'}};
- const supplemented=await run(symbol);assert.equal(supplemented.publicReview,publicRecord);
+ const supplemented=await run(symbol);assert.deepEqual(supplemented.publicReview,publicRecord);
+ assert.notEqual(supplemented.publicReview,publicRecord);assert.ok(Object.isFrozen(supplemented));
+ assert.throws(()=>{supplemented.publicReview.facts.status='mutated';},TypeError);
+ assert.equal(publicRecord.facts.status,'封住');
  assert.equal(supplemented.research36,first.research36);assert.equal(fetches,1);
  day=monday;const next=await run();assert.equal(next.tradeDate,monday);assert.equal(fetches,2);assert.equal(next.history,null);
  assert.equal(next.publicReview,null);
@@ -93,4 +100,22 @@ test('shortlist ranks only same-date evidenced observations, keeps both selectio
  const joined=projectClosingWorkspace({...state,review:{date:friday,items:[{code:symbol,turnover:null,sealAmount:null,mainInflow:null}]}},close(friday));
  assert.deepEqual(['turnover','sealAmount','mainInflow'].map(k=>joined.review.items.find(r=>r.code===symbol)[k]),[9.3,0,-8000]);
  assert.deepEqual(selectResearchPicks({...state,closeSession:{day:monday}},{now:close(monday)}).items,[]);
+});
+
+test('optional native-pattern readout preserves the exact original decision and same closed-bar receipts',()=>{
+ const {buildWorkspaceDecision}=require('../src/core/research-workspace-decision');
+ const {projectNativeTechnicalPatterns}=require('../src/core/native-technical-pattern-evidence');
+ const bars=calendar.filter(d=>d<=friday).map(d=>bar(d));
+ const stock={symbol,name:'研究样本',provider:'sina',source:'sina',priceBasis:'unadjusted',observedAt:close(friday),bars};
+ const input={stock,asOf:close(friday)};
+ const legacy=buildWorkspaceDecision(input,{}, {publicHistory:true});
+ const {patternReadout,...candidate}=buildWorkspaceDecision(input,{}, {publicHistory:true,includePatternReadout:true});
+ assert.equal(legacy.patternReadout,undefined);assert.deepEqual(candidate,legacy);
+ assert.equal(patternReadout.scope,'original-workspace-native-pattern-readout');
+ assert.equal(patternReadout.asOf,input.asOf);assert.equal(patternReadout.symbol,symbol);
+ assert.equal(patternReadout.tradeDate,friday);assert.equal(patternReadout.priceBasis,'unadjusted');
+ const nativeRows=bars.map((b,i)=>({...b,pct:i?100*(b.close/bars[i-1].close-1):null}));
+ assert.deepEqual(patternReadout.technicalPatternEvidence,projectNativeTechnicalPatterns({stock:{code:symbol,name:stock.name,price:bars.at(-1).close},rows:nativeRows}));
+ assert.equal(patternReadout.patternEvidence.inputEndDate,friday);
+ assert.equal(patternReadout.canTrade,false);assert.equal(patternReadout.rankingModified,false);
 });

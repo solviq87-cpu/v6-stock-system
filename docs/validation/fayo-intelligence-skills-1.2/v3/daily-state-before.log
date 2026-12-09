@@ -1,0 +1,338 @@
+✖ later current ST and suspension flags cannot replace explicit historical states (17.045504ms)
+✖ a historical ST flag blocks a new position even when the current flag is false (1.217281ms)
+✖ explicit unknown daily trading states cannot fall back to a current permissive flag (1.026776ms)
+✔ a historical suspension blocks the exit and preserves the original position until a later session (7.139342ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 184.67074
+
+✖ failing tests:
+
+test at V6_BO/tests/strategy-portfolio-daily-state.test.js:9:1
+✖ later current ST and suspension flags cannot replace explicit historical states (17.045504ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+
+    {
+      canTrade: false,
+      equity: [
+        {
+          cash: 100000,
+  ...
+        {
+  +       cash: 75956.7808,
+  -       cash: 100000,
+          date: '2025-02-02',
+  +       drawdownPct: 0.0432,
+  +       equity: 99956.7808,
+  +       positions: 1
+  -       drawdownPct: 0,
+  -       equity: 100000,
+  -       positions: 0
+        },
+        {
+  +       cash: 99901.612,
+  -       cash: 100000,
+          date: '2025-02-03',
+  +       drawdownPct: 0.0984,
+  +       equity: 99901.612,
+  -       drawdownPct: 0,
+  -       equity: 100000,
+          positions: 0
+        },
+        {
+  +       cash: 99901.612,
+  -       cash: 100000,
+          date: '2025-02-04',
+  +       drawdownPct: 0.0984,
+  +       equity: 99901.612,
+  -       drawdownPct: 0,
+  -       equity: 100000,
+          positions: 0
+        },
+        {
+  +       cash: 99901.612,
+  -       cash: 100000,
+          date: '2025-02-05',
+  +       drawdownPct: 0.0984,
+  +       equity: 99901.612,
+  -       drawdownPct: 0,
+  -       equity: 100000,
+          positions: 0
+        },
+        {
+  +       cash: 99901.612,
+  -       cash: 100000,
+          date: '2025-02-06',
+  +       drawdownPct: 0.0984,
+  +       equity: 99901.612,
+  -       drawdownPct: 0,
+  -       equity: 100000,
+          positions: 0
+        },
+        {
+  +       cash: 99901.612,
+  -       cash: 100000,
+          date: '2025-02-07',
+  +       drawdownPct: 0.0984,
+  +       equity: 99901.612,
+  -       drawdownPct: 0,
+  -       equity: 100000,
+          positions: 0
+        },
+        {
+  +       cash: 99901.612,
+  -       cash: 100000,
+          date: '2025-02-08',
+  +       drawdownPct: 0.0984,
+  +       equity: 99901.612,
+  -       drawdownPct: 0,
+  -       equity: 100000,
+          positions: 0
+        },
+        {
+  +       cash: 99901.612,
+  -       cash: 100000,
+          date: '2025-02-09',
+  +       drawdownPct: 0.0984,
+  +       equity: 99901.612,
+  -       drawdownPct: 0,
+  -       equity: 100000,
+          positions: 0
+        }
+      ],
+  +   fills: [
+  +     {
+  +       date: '2025-02-02',
+  +       entryRisk: {
+  +         allowed: true,
+  +         policyVersion: null,
+  +         reasonCodes: []
+  +       },
+  +       executionCertified: false,
+  +       feeEvidence: null,
+  +       fees: 19.2192,
+  +       liquidityReason: null,
+  +       price: 10.01,
+  +       qty: 2400,
+  +       reason: 'previous-session-native-pass',
+  +       requestedQty: 2400,
+  +       side: 'buy',
+  +       signalDate: '2025-02-01',
+  +       signalRef: {
+  +         evaluatorVersion: 'v1',
+  +         provenance: 'fixture',
+  +         signalDate: '2025-02-01',
+  +         symbol: '600001'
+  +       },
+  +       symbol: '600001'
+  +     },
+  +     {
+  +       date: '2025-02-03',
+  +       executionCertified: false,
+  +       feeEvidence: null,
+  +       fees: 31.1688,
+  +       liquidityReason: null,
+  +       pnl: -98.388,
+  +       price: 9.99,
+  +       qty: 2400,
+  +       reason: 'one-session-hold',
+  +       requestedQty: 2400,
+  +       side: 'sell',
+  +       signalRef: {
+  +         evaluatorVersion: 'v1',
+  +         provenance: 'fixture',
+  +         signalDate: '2025-02-01',
+  +         symbol: '600001'
+  +       },
+  +       symbol: '600001'
+  +     }
+  +   ],
+  -   fills: [],
+      metrics: {
+  +     blockedOrders: 0,
+  +     closedTrades: 1,
+  +     finalEquity: 99901.612,
+  -     blockedOrders: 1,
+  -     closedTrades: 0,
+  -     finalEquity: 100000,
+        halted: false,
+        initialCash: 100000,
+  +     maxDrawdownPct: 0.0984,
+  -     maxDrawdownPct: 0,
+        openPositions: 0,
+        passSignalsConsidered: 1,
+  +     realizedPnl: -98.388,
+  +     returnPct: -0.0984,
+  +     sharpeEstimate: -8.4898,
+  +     winRatePct: 0
+  -     realizedPnl: 0,
+  -     returnPct: 0,
+  -     sharpeEstimate: null,
+  -     winRatePct: null
+      },
+      orders: [
+        {
+          date: '2025-02-02',
+  +       entryRisk: {
+  +         allowed: true,
+  +         policyVersion: null,
+  +         reasonCodes: []
+  +       },
+  +       executionCertified: false,
+  +       feeEvidence: null,
+  +       fees: 19.2192,
+  +       liquidityReason: null,
+  +       price: 10.01,
+  +       qty: 2400,
+  +       reason: 'previous-session-native-pass',
+  +       requestedQty: 2400,
+  -       reason: 'ST风险门禁',
+          side: 'buy',
+  +       signalDate: '2025-02-01',
+  +       signalRef: {
+  +         evaluatorVersion: 'v1',
+  +         provenance: 'fixture',
+  +         signalDate: '2025-02-01',
+  +         symbol: '600001'
+  +       },
+  +       status: 'filled',
+  -       status: 'blocked',
+          symbol: '600001'
+        },
+  +     {
+  +       date: '2025-02-03',
+  +       executionCertified: false,
+  +       feeEvidence: null,
+  +       fees: 31.1688,
+  +       liquidityReason: null,
+  +       pnl: -98.388,
+  +       price: 9.99,
+  +       qty: 2400,
+  +       reason: 'one-session-hold',
+  +       requestedQty: 2400,
+  +       side: 'sell',
+  +       signalRef: {
+  +         evaluatorVersion: 'v1',
+  +         provenance: 'fixture',
+  +         signalDate: '2025-02-01',
+  +         symbol: '600001'
+  +       },
+  +       status: 'filled',
+  +       symbol: '600001'
+  +     }
+      ],
+      positions: [],
+      status: 'research-paper-estimate',
+      verifiedLive: false,
+      versionAttribution: {
+  ...
+          {
+  +         buys: 1,
+  +         closedTrades: 1,
+  -         buys: 0,
+  -         closedTrades: 0,
+            evaluatorVersion: 'v1',
+            passSignalsConsidered: 1,
+  +         realizedPnl: -98.388,
+  +         winRatePct: 0,
+  -         realizedPnl: 0,
+  -         winRatePct: null,
+            wins: 0
+          }
+        ]
+      }
+    }
+
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/strategy-portfolio-daily-state.test.js:11:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: {
+      versionAttribution: { scope: 'entry-signal-version-within-system-account', separateCapitalByVersion: false, status: 'single-version', unattributedFills: 0, versions: [Array] },
+      status: 'research-paper-estimate',
+      canTrade: false,
+      verifiedLive: false,
+      metrics: { initialCash: 100000, finalEquity: 99901.612, returnPct: -0.0984, maxDrawdownPct: 0.0984, closedTrades: 1, winRatePct: 0, realizedPnl: -98.388, blockedOrders: 0, openPositions: 0, sharpeEstimate: -8.4898, halted: false, passSignalsConsidered: 1 },
+      equity: [
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object],
+        [Object]
+      ],
+      orders: [ [Object], [Object] ],
+      positions: [],
+      fills: [ [Object], [Object] ]
+    },
+    expected: {
+      versionAttribution: { scope: 'entry-signal-version-within-system-account', separateCapitalByVersion: false, status: 'single-version', unattributedFills: 0, versions: [Array] },
+      status: 'research-paper-estimate',
+      canTrade: false,
+      verifiedLive: false,
+      metrics: { initialCash: 100000, finalEquity: 100000, returnPct: 0, maxDrawdownPct: 0, closedTrades: 0, winRatePct: null, realizedPnl: 0, blockedOrders: 1, openPositions: 0, sharpeEstimate: null, halted: false, passSignalsConsidered: 1 },
+      equity: [
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object],
+        [Object]
+      ],
+      orders: [ [Object] ],
+      positions: [],
+      fills: []
+    },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/strategy-portfolio-daily-state.test.js:13:1
+✖ a historical ST flag blocks a new position even when the current flag is false (1.217281ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 0
+
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/strategy-portfolio-daily-state.test.js:16:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/strategy-portfolio-daily-state.test.js:19:1
+✖ explicit unknown daily trading states cannot fall back to a current permissive flag (1.026776ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 0
+
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/strategy-portfolio-daily-state.test.js:22:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

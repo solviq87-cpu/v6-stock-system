@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-08",
+  "sourceCommit": "132a93e05120881d28efced2eefe0a961bef0d6c",
+  "priorLedger": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_B05_PRICE_ISOLATION.json",
+  "originalTaskbook": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_L.txt",
+  "activation": {
+    "registration": "候选，按#882六项→#883 B05→本批原必要准确组合门禁和正常同树dev合并生效；按唯一原编号去重，不提前登记正式完成。",
+    "merged": false,
+    "prerequisitePRs": [
+      882,
+      883
+    ],
+    "currentFormal": {
+      "original141": 85,
+      "original41": 26,
+      "total": 111
+    }
+  },
+  "summary": {
+    "denominator": 141,
+    "priorAcceptedAfterPrerequisites": 92,
+    "accepted": 95,
+    "remaining": 46,
+    "familyAccepted": {
+      "A": 39,
+      "B": 31,
+      "L": 25
+    },
+    "newIds": [
+      "L11",
+      "L13",
+      "L26"
+    ],
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "inheritedCI": {
+    "run": 48089954315,
+    "job": 147561177558,
+    "tests": 15033,
+    "pass": 15033,
+    "conclusion": "success",
+    "browserRun": 48089954413,
+    "browserJob": 147560570200,
+    "browserConclusion": "success",
+    "commitCoverageRun": 48089954384,
+    "commitCoverageConclusion": "success",
+    "scope": "已合并#881准确源码；本次只读取并绑定既有测试和原生实际日志，不重新运行测试，不认证生产/真机/实际飞书。"
+  },
+  "changes": [
+    {
+      "id": "L11",
+      "accepted": true,
+      "assessment": "original-engineering-linkage-candidate",
+      "originalTarget": "使用统一口径研究板块资金变化。",
+      "finding": "原聚合、板块资金排序、决策板块快照、机会研究时间序列均沿既有消费者执行。原server聚合实码隔离运行：四个唯一成员，两个有同一东财订单口径资金记录（0、20），观察和20、已知资金覆盖2/4、全量mainInflow仍null；不把同花顺或无来源金额加总。原sectorRankMap按可比源、CNY、原时点、范围过滤，保留正/零/负值，缺失、混源、冲突及过期不入有效排名；原板块决策快照保留原来源与取得时点、可见撤回使旧记录退出，未来撤回不改历史；原marketFrame按源和方法分组并记录成员身份、计数及原研究范围，不将换成员后的结果连成同一趋势。现有固定输入实际执行和原测试是机制证据，不是外部供应商真实性证明。原L11不要求全部板块资金齐全；L07真实成分、L12真实个股资金、B02/B03供应商时点/独立对账仍分别验收。",
+      "sourceBlobs": {
+        "V6_BO/src/core/quote-observation-view.js": "fc96c8e67b4bc42d1ce6e9250910b906425fcd18",
+        "V6_BO/tests/market-consumer-contract.test.js": "98d927e073f6dff101e9448a2fe9b9a168ced4c1",
+        "V6_BO/tests/intelligent-linkage-review-funds-risk.test.js": "d32b13d45f4672cbf971ac08b983b2b7bc358cbd",
+        "V6_BO/tests/fayo-141-independent-consumer-boundaries.test.js": "8823b5531137b503c2d09d9b8886f4d803632f70",
+        "V6_BO/tests/fayo-third-batch-quote-funds.test.js": "c8b0595f126def7e2518781689dfc1eb89f4805a",
+        "V6_BO/src/core/opportunity-visuals.js": "03bd141c0bd9e96cc722848bbd0a11274fc00f2b",
+        "V6_BO/src/core/decision-sector-context.js": "6041ab9d1f25f6f4bd6986bf34ba81d9b67ded2f",
+        "V6_BO/tests/funds-linkage-integrity.test.js": "e46c23fc5a6aeca145ecdfc9c8c13ca0b5699784",
+        "V6_BO/tests/fayo-market-funds-scoring-eligibility.test.js": "75a63a8a359d258da046af7c4214a8d0b953faac",
+        "V6_BO/tests/opportunity-visual-research.test.mjs": "8c1c7341be757549313d760e186318259d5dd41f"
+      },
+      "native": [
+        {
+          "number": 3455,
+          "title": "L11 visible withdrawal fences the earlier board in the original decision-sector snapshot",
+          "result": "ok"
+        },
+        {
+          "number": 5281,
+          "title": "unknown, stale or contradictory funds do not score; true zero stays zero",
+          "result": "ok"
+        },
+        {
+          "number": 5283,
+          "title": "sector rank excludes unknown, mismatched date and conflicts, preserves zero and negative, and expires",
+          "result": "ok"
+        },
+        {
+          "number": 6636,
+          "title": "sector aggregation counts known zero but never mixes THS or unmarked funds into EM sum",
+          "result": "ok"
+        },
+        {
+          "number": 6642,
+          "title": "sector surge requires two observed amounts and treats real zero as comparable",
+          "result": "ok"
+        },
+        {
+          "number": 6644,
+          "title": "funds observations store unknown and replace prior sector baseline with unknown",
+          "result": "ok"
+        },
+        {
+          "number": 7341,
+          "title": "L11/L12/L13 shared funds identity mismatch cannot feed sector, individual or current/receipt research evidence",
+          "result": "ok"
+        },
+        {
+          "number": 8109,
+          "title": "sector funds require causal timestamps and keep stale observations dated",
+          "result": "ok"
+        },
+        {
+          "number": 8981,
+          "title": "rotation has no trail across constituent or benchmark replacement; funds missing stay unknown",
+          "result": "ok"
+        }
+      ]
+    },
+    {
+      "id": "L13",
+      "accepted": true,
+      "assessment": "original-engineering-linkage-candidate",
+      "originalTarget": "向策略提供明确时点与有效范围的资金证据。",
+      "finding": "沿真实既有策略/研究消费者，不要求为验收新设数据源或改权重。原共享资金门禁按代码身份、独立资金源/方法、人民币单位、资金原时点和接收时点及同日有效期核验，缺项/旧资料仍可标记历史但不冒作当前策略证据；0、负值和正值独立保留。原策略强势API、评分中性缺项边界及资金历史窗口有正反向真实回归；原持仓风险策略调用同一fundsObservationView，未具有效正流入不通过相关理由；原opportunity-radar只在匹配原信号证券、价格源和报价时点且不重复的情况下，记录单证券fundsEvidence金额/单位/独立来源/原时点/接收时间/方法，原study按原事件投影。源码绑定和原CI回执支持资金输入机制，未把测试资金当实盘真实供数，未声称实际策略收益/所有供应商均可用。真实独立供数和样本外表现仍按B02/B03/L12/B17等各自原条件。",
+      "sourceBlobs": {
+        "V6_BO/src/core/quote-observation-view.js": "fc96c8e67b4bc42d1ce6e9250910b906425fcd18",
+        "V6_BO/tests/market-consumer-contract.test.js": "98d927e073f6dff101e9448a2fe9b9a168ced4c1",
+        "V6_BO/tests/intelligent-linkage-review-funds-risk.test.js": "d32b13d45f4672cbf971ac08b983b2b7bc358cbd",
+        "V6_BO/tests/fayo-141-independent-consumer-boundaries.test.js": "8823b5531137b503c2d09d9b8886f4d803632f70",
+        "V6_BO/tests/fayo-third-batch-quote-funds.test.js": "c8b0595f126def7e2518781689dfc1eb89f4805a",
+        "V6_BO/holdings.js": "47513ca1f75b87d74f21676f47ca8c0c8067971a",
+        "V6_BO/src/server/opportunity-radar.js": "6fabb48b39887c3349c0c5a5767c1c49633026a1",
+        "V6_BO/src/server/opportunity-study.js": "91965b87e06d7905ad333d5a3a33060afcaa2c93"
+      },
+      "native": [
+        {
+          "number": 3456,
+          "title": "L13 funds-mode declarations cannot promote simulation/import into current strategy input",
+          "result": "ok"
+        },
+        {
+          "number": 3466,
+          "title": "141-04 offline funds labels are excluded from both strategy and monitor evidence",
+          "result": "ok"
+        },
+        {
+          "number": 6247,
+          "title": "current funds analysis preserves actual zero and negative amounts without authorizing trading",
+          "result": "ok"
+        },
+        {
+          "number": 6248,
+          "title": "funds aliases, units and amounts must agree; unknown and historical data are not current inputs",
+          "result": "ok"
+        },
+        {
+          "number": 6252,
+          "title": "expired funds clocks disable reported, source-time and receipt-only analyses",
+          "result": "ok"
+        },
+        {
+          "number": 6638,
+          "title": "trend funds check distinguishes unknown history from three positive days",
+          "result": "ok"
+        },
+        {
+          "number": 6645,
+          "title": "normal funds windows keep observed zero, signed deltas and independently unknown vendor time",
+          "result": "ok"
+        },
+        {
+          "number": 6646,
+          "title": "funds source and method changes invalidate a window independently of price source",
+          "result": "ok"
+        },
+        {
+          "number": 7341,
+          "title": "L11/L12/L13 shared funds identity mismatch cannot feed sector, individual or current/receipt research evidence",
+          "result": "ok"
+        },
+        {
+          "number": 7456,
+          "title": "intraday strong rows keep missing and invalid funds unknown at the API boundary",
+          "result": "ok"
+        },
+        {
+          "number": 7457,
+          "title": "intraday strong keeps missing funds distinct before the existing model neutral-value boundary",
+          "result": "ok"
+        },
+        {
+          "number": 7458,
+          "title": "intraday strong preserves real zero and signed observed funds without changing valid scores",
+          "result": "ok"
+        },
+        {
+          "number": 7459,
+          "title": "intraday strong validates each funds field independently and cache retains unknown values",
+          "result": "ok"
+        },
+        {
+          "number": 8108,
+          "title": "funds preserve a genuine zero and never borrow a price timestamp",
+          "result": "ok"
+        }
+      ]
+    },
+    {
+      "id": "L26",
+      "accepted": true,
+      "assessment": "original-engineering-linkage-candidate",
+      "originalTarget": "核验数据质量、信号条件及风险限制。",
+      "finding": "继承已合并#874的原风险采集窗和撤回边界，原decision-evidence实际检查同证券/日、15秒原报价、止损归因、账户预算/原账户快照，缺项不能生成风险评分；现有decision-center的四角色/九轴正向消费验证仍有效，未用风险分替代交易批准。原候选同决策身份、原信号、原价、时点、计划条件与风险门禁可达真实回归；原候选、playbook、ladder、feed路径复用数学而分别复核时效和硬风险；原inspectPaperPlanEntry实际调用原计划、资金、仓位、行情、账户和新闻/封板/停牌等门禁，合格隔离输入只读给出候选检查结果，原错误风险政策、挂单、篡改证据、额度、陈旧或硬风险拒绝/未知，保留输入不写账。原候选风险审查不要求另做独立模拟审批/执行（L27），不把风险审查机制标为真实生产批准或保证损失上限。",
+      "sourceBlobs": {
+        "V6_BO/src/core/decision-evidence.js": "b88658f734c83376c8e3ec2a3d039fb9ebf4b1ce",
+        "V6_BO/src/core/decision-center.js": "cb3c1d732219f9ff23c9708cb1be31657bc67efb",
+        "V6_BO/src/core/common-entry-risk.js": "23a6108d6d60c556a808d4001f19dfbf1385bc84",
+        "V6_BO/tests/decision-evidence.test.js": "5f9e4fd76e6a84e45ee44141f78189b7bd5deff2",
+        "V6_BO/tests/decision-evidence-integration.test.js": "e23b928cd691441710449df0c11f0c6a2c9c4c29",
+        "V6_BO/tests/paper-plan-entry-check.test.js": "370bcbcd27e74467d51856bb1fef965ffc4efaac",
+        "V6_BO/tests/fayo-141-independent-consumer-boundaries.test.js": "8823b5531137b503c2d09d9b8886f4d803632f70"
+      },
+      "native": [
+        {
+          "number": 241,
+          "title": "position risk budgets reuse original policy and pending exposure without replacing original gate",
+          "result": "ok"
+        },
+        {
+          "number": 2355,
+          "title": "same decision travels from persisted trigger and private receipt to read-only price review and original paper execution veto",
+          "result": "ok"
+        },
+        {
+          "number": 2362,
+          "title": "risk score traces the original plan and account and disclaims gap and T+1 execution risk",
+          "result": "ok"
+        },
+        {
+          "number": 2647,
+          "title": "original quote conflicts and invalid source modes cannot enter existing liquidity or risk evidence",
+          "result": "ok"
+        },
+        {
+          "number": 3475,
+          "title": "L26 original risk evidence cannot certify an explicitly withdrawn source or candidate",
+          "result": "ok"
+        },
+        {
+          "number": 5423,
+          "title": "hard risk dominates despite apparent eligible receipt; invalid and conflicting candidate identities not admitted",
+          "result": "ok"
+        },
+        {
+          "number": 6741,
+          "title": "original feed, candidate, playbook and ladder paths share math but recheck freshness and hard risk",
+          "result": "ok"
+        },
+        {
+          "number": 7496,
+          "title": "a risk pass bound to a different signal, price or original time cannot promote a candidate",
+          "result": "ok"
+        },
+        {
+          "number": 9189,
+          "title": "replica, midday, wrong day, risk, forged or incomplete plans and budget conflicts leave the ledger byte-identical",
+          "result": "ok"
+        },
+        {
+          "number": 12264,
+          "title": "duplicate candidates retain original explicit IDs, strategy versions and ranks; any hard risk vetoes the group",
+          "result": "ok"
+        }
+      ]
+    }
+  ],
+  "unchanged": "仅验收增量登记；不改业务、测试、生产、权限、策略或依赖，零新增费用。未进行真实发送、交易或部署。原外部29项原标准保持。回退只撤此证据登记，不改变原既有合法档案。"
+}

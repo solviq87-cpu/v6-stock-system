@@ -1,0 +1,361 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-08",
+  "sourceCommit": "d2a78f7cf2ef10dc6526719bc2421fe23df2f7ef",
+  "priorLedger": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_L11_L13_L26.json",
+  "originalTaskbook": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_L.txt",
+  "activation": {
+    "registration": "仅在#883及#884先按原准确组合门禁正常合并，并且本批准确组合门禁通过正常合并dev后生效；按唯一编号去重。未满足前均为候选。",
+    "merged": false,
+    "prerequisitePRs": [
+      883,
+      884
+    ],
+    "currentFormal": {
+      "original141": 91,
+      "original41": 26,
+      "total": 117
+    }
+  },
+  "summary": {
+    "denominator": 141,
+    "priorAcceptedAfterPrerequisites": 95,
+    "accepted": 99,
+    "remaining": 42,
+    "familyAccepted": {
+      "A": 39,
+      "B": 31,
+      "L": 29
+    },
+    "newIds": [
+      "L03",
+      "L04",
+      "L30",
+      "L40"
+    ],
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "inheritedCI": {
+    "testedMerge": "02fc9054915727acd5daebcf7d298e934a6e8684",
+    "tree": "f067c543096d2bd49e3c7c511ba518cd910e1f18",
+    "run": 48095480248,
+    "job": 147580945831,
+    "tests": 15033,
+    "pass": 15033,
+    "conclusion": "success",
+    "browserRun": 48095480181,
+    "browserJob": 147580282946,
+    "browserConclusion": "success",
+    "commitCoverageRun": 48095480857,
+    "commitCoverageConclusion": "success",
+    "scope": "已合并#882原实际运行回执；复用现有证据，不重跑既有局部测试，不冒认生产现场。"
+  },
+  "changes": [
+    {
+      "id": "L03",
+      "accepted": true,
+      "assessment": "original-engineering-linkage-candidate",
+      "originalTarget": "符合时效的价格变化触发风险监测。",
+      "finding": "原运行时读取同一账户、计划及报价，实际隔离执行原runtime→observer→私有持久观察→原风险生命周期/评分链。保留原始源时钟、接收时间、来源及账户指纹；有效报价形成观察和风险事件，陈旧、错日、伪造或未持久化观察拒绝新触发，历史触发保留，重启及重复tick不重复事件或写权威账本。隔离通知发送者为测试替身，不认证真实飞书收件。生产供数、独立来源对账、通知实际送达继续按其原编号验收，不将固定输入称为生产行情。",
+      "sourceBlobs": {
+        "V6_BO/src/server/risk-workbench-runtime.js": "e0d94bf0762adb15d2279095a0d2700b496aa024",
+        "V6_BO/src/core/paper-plan-observer.js": "dead6b779bed02fd8736c852ca8e7f26a5298676",
+        "V6_BO/src/core/risk-workbench.js": "2374f285547f1e6aadadcf173ee58fd94f7fbf6e",
+        "V6_BO/tests/risk-workbench-http.test.js": "9dbff58818f5a187a0ccde6dd7943d30874c3851",
+        "V6_BO/tests/risk-workbench-runtime-notifications.test.js": "e1a772dc4ecad51bbaec3dd5dc218995c0ba637a",
+        "V6_BO/tests/risk-workbench.test.js": "4b6eebfb0e437d7949f431a4d7561475eaef604c",
+        "V6_BO/src/server/decision-evidence-runtime.js": "adcb3f5fd43b7ca610d92e6ca565246b8a826c86",
+        "V6_BO/tests/decision-evidence-integration.test.js": "e23b928cd691441710449df0c11f0c6a2c9c4c29"
+      },
+      "native": [
+        {
+          "number": 2327,
+          "title": "real runtime → observer → private store → score retains exact source clocks, dedupes across restart and preserves ledger bytes",
+          "result": "ok"
+        },
+        {
+          "number": 12835,
+          "title": "real runtime tick writes only account-separated derived evidence and repeated reads or ticks do not trade",
+          "result": "ok"
+        },
+        {
+          "number": 12846,
+          "title": "committed plan alerts use original rows and one reservation across callback repeats and runtime restart",
+          "result": "ok"
+        },
+        {
+          "number": 12847,
+          "title": "an authentic in-memory observation cannot reserve a notification before its original trigger is durably committed",
+          "result": "ok"
+        },
+        {
+          "number": 12848,
+          "title": "a missing committed observation batch cannot be replaced by a warm display cache when sending",
+          "result": "ok"
+        },
+        {
+          "number": 12858,
+          "title": "forged, stale, wrong-day or uncommitted plan alerts never reach the sender",
+          "result": "ok"
+        },
+        {
+          "number": 12874,
+          "title": "a newer same-plan observation supersedes an old trigger instead of reopening it",
+          "result": "ok"
+        },
+        {
+          "number": 12875,
+          "title": "stale price with retained historical trigger produces unknown and cannot derive a new liquidation",
+          "result": "ok"
+        }
+      ]
+    },
+    {
+      "id": "L04",
+      "accepted": true,
+      "assessment": "original-engineering-linkage-candidate",
+      "originalTarget": "仅向通过现有成交门禁的流程提供价格证据。",
+      "finding": "继承原HTTP计划执行与实际隔离账户原子写入证据：成交10.4、当前估值12、复权历史信号8不混用，账本及日报保留成交10.4；原买入使用已检查观测价而非不同池价，陈旧池价不触发卖出。资金占用、行情时效、独立原计划条件、风险政策、停牌、涨跌停、参与率、T+1、日历、锁与角色不合格均拒绝或未知；合格隔离价格进入原成交服务，原重复成交幂等，失败不写账。仅认原价格证据经过原模拟成交门禁的工程联动，不认证真实用户账户、真实市场成交、生产阶段或L27的独立批准。",
+      "sourceBlobs": {
+        "V6_BO/server.js": "22a8fe024554d208e0e6ad1df2999721229b4d03",
+        "V6_BO/src/core/paper-application-service.js": "b8ae631ba4b9a61fc3eaf4e84c3a5e6b445560ff",
+        "V6_BO/src/core/paper-fill-evidence.js": "30b439b0f4dda5ef9d1badd05426b12b34f8de87",
+        "V6_BO/src/core/paper-plan-entry-check.js": "4571330bbe3feb4a87a0ae4404e4de432efdfadf",
+        "V6_BO/src/core/paper-ledger-reconciliation.js": "66d3967da99e31f2e6e3de0ea8a0850d1170677b",
+        "V6_BO/tests/paper-application-service.test.js": "c1989a93a66e3091fd9173635a47442fac12f641",
+        "V6_BO/tests/paper-execution-observed-price.test.js": "24100a1144afa4d7b62c5ae1d0eb59e9e3dcf2c9",
+        "V6_BO/tests/paper-plan-entry-check.test.js": "370bcbcd27e74467d51856bb1fef965ffc4efaac",
+        "V6_BO/tests/fayo-b05-paper-valuation.test.js": "4225f27aeab1f5fa0298a7b8e22e5d554152fefb"
+      },
+      "native": [
+        {
+          "number": 4077,
+          "title": "B05 approved original HTTP plan fill, account valuation and persisted daily report retain separate prices",
+          "result": "ok"
+        },
+        {
+          "number": 9118,
+          "title": "atomic service commits partial order and ledger together; duplicate fills survive restart",
+          "result": "ok"
+        },
+        {
+          "number": 9120,
+          "title": "T+1 rejection leaves the combined snapshot unchanged; next day sale reconciles",
+          "result": "ok"
+        },
+        {
+          "number": 9121,
+          "title": "unknown calendar, stale data and writer lock fail without writing",
+          "result": "ok"
+        },
+        {
+          "number": 9206,
+          "title": "paper buy executes at the checked observation, not a different pool price",
+          "result": "ok"
+        },
+        {
+          "number": 9207,
+          "title": "paper sell ignores stale pool price and does not raise profit peak from it",
+          "result": "ok"
+        },
+        {
+          "number": 9319,
+          "title": "read-only entry observation reuses the real plan checks and preserves all input state",
+          "result": "ok"
+        },
+        {
+          "number": 9320,
+          "title": "original plan exclusions and account capacity cannot become buy opportunities",
+          "result": "ok"
+        },
+        {
+          "number": 9321,
+          "title": "risk policies, pending orders and malformed provenance remain unassessed, without bypassing original checks",
+          "result": "ok"
+        },
+        {
+          "number": 9322,
+          "title": "suspension, limit lock, missing size and daily volume participation never certify a window",
+          "result": "ok"
+        }
+      ]
+    },
+    {
+      "id": "L30",
+      "accepted": true,
+      "assessment": "original-engineering-linkage-candidate",
+      "originalTarget": "按私密权限检查持仓、成交、资金及账务异常。",
+      "finding": "原隔离权威账户和实际HTTP覆盖私密权限、持仓/可卖数量、成交/部分成交、资金占用及账务异常。匿名和viewer拒绝，editor按pool/pre隔离账户读取，分别100000/500000现金与不同epoch；GET不写账或派生文件，真实tick只产生独立账户风险派生证据，风险限制仍生效。完整成交解除对应持仓风险、部分成交持续跟踪、订单与账本不一致保持待对账；同一账本的现金冻结不符限制新增敞口。撤权、复本及跨账户指纹不符保持拒绝/未知。不声称访问真实用户资产、实际生产部署或飞书真实送达。",
+      "sourceBlobs": {
+        "V6_BO/src/server/risk-workbench-runtime.js": "e0d94bf0762adb15d2279095a0d2700b496aa024",
+        "V6_BO/src/core/paper-plan-observer.js": "dead6b779bed02fd8736c852ca8e7f26a5298676",
+        "V6_BO/src/core/risk-workbench.js": "2374f285547f1e6aadadcf173ee58fd94f7fbf6e",
+        "V6_BO/tests/risk-workbench-http.test.js": "9dbff58818f5a187a0ccde6dd7943d30874c3851",
+        "V6_BO/tests/risk-workbench-runtime-notifications.test.js": "e1a772dc4ecad51bbaec3dd5dc218995c0ba637a",
+        "V6_BO/tests/risk-workbench.test.js": "4b6eebfb0e437d7949f431a4d7561475eaef604c",
+        "V6_BO/src/core/effective-risk-evidence.js": "0c861826746b881f52a8513f88afc29087d0c24f",
+        "V6_BO/src/core/account-equity-evidence.js": "83b8028dc12db4abc41f05a707958328c179ad70",
+        "V6_BO/src/core/paper-ledger-reconciliation.js": "66d3967da99e31f2e6e3de0ea8a0850d1170677b",
+        "V6_BO/tests/risk-workbench-account-safety-integration.test.js": "7c2666a67798938198d1ade830c4a103f4f2c681"
+      },
+      "native": [
+        {
+          "number": 12827,
+          "title": "same-snapshot projection keeps a cash reservation restriction despite internal consistency",
+          "result": "ok"
+        },
+        {
+          "number": 12834,
+          "title": "real risk HTTP reads are editor-only, no-store, scoped to original accounts and do not write evidence or ledgers",
+          "result": "ok"
+        },
+        {
+          "number": 12835,
+          "title": "real runtime tick writes only account-separated derived evidence and repeated reads or ticks do not trade",
+          "result": "ok"
+        },
+        {
+          "number": 12837,
+          "title": "forged receipt, arbitrary mutations, invalid bodies, stale revisions and cross-account epochs are rejected without writes",
+          "result": "ok"
+        },
+        {
+          "number": 12839,
+          "title": "replica serves explicit unknown authority evidence and cannot mutate reminder state or derived samples",
+          "result": "ok"
+        },
+        {
+          "number": 12840,
+          "title": "in-flight device revocation blocks GET risk evidence or notification changes after original async archive read",
+          "result": "ok"
+        },
+        {
+          "number": 12841,
+          "title": "in-flight device revocation blocks POST risk evidence or notification changes after original async archive read",
+          "result": "ok"
+        },
+        {
+          "number": 12868,
+          "title": "real authority, effective pending exposure and execution constraints are composed without changing the ledger",
+          "result": "ok"
+        },
+        {
+          "number": 12871,
+          "title": "fully matched original exit resolves independently of any present quote or old trigger",
+          "result": "ok"
+        },
+        {
+          "number": 12872,
+          "title": "partial exit retains plan, original order references and remaining holding observation",
+          "result": "ok"
+        },
+        {
+          "number": 12873,
+          "title": "an exit order and ledger mismatch stays pending reconciliation and cannot resolve the risk",
+          "result": "ok"
+        },
+        {
+          "number": 12880,
+          "title": "mixed account or reset epoch evidence cannot be relabeled as a different account",
+          "result": "ok"
+        }
+      ]
+    },
+    {
+      "id": "L40",
+      "accepted": true,
+      "assessment": "original-engineering-linkage-candidate",
+      "originalTarget": "限制非核心任务并发，保护主服务，保留恢复进度。",
+      "finding": "原共享worker准入真实嵌套worker与独立风险槽验证，压力限制及冷却恢复有原生运行回执；全服务占满两个后台槽时六类非核心包装器推迟，核心双端HTTP和独立风险worker仍可用。释放槽后原调度器恢复一次，不重复需求。原授权HTTP暂停、排空、持久化及重启恢复、原factor消费者恢复，保留新配置及原启动限制；原观察队列时钟回退保留待执行意图，恢复继续；195项复盘首次180、余15记录，下一轮仅请求15。仅认原资源联动、核心保护和已保留的恢复进度，不声称任意计算支持字节级断点、生产长期资源压力或实际RSS验收。",
+      "sourceBlobs": {
+        "V6_BO/src/server/worker-admission-budget.js": "4377150bae6d700cea109fde8238210fb12a2627",
+        "V6_BO/src/server/optional-research-control.js": "dcb575e8ed50ab8d7d8a7b4a040a2a489d493da9",
+        "V6_BO/src/server/research-workspace-job.js": "e9f4fe72bd10d0c0de76c8dae0f0025e56c01359",
+        "V6_BO/src/server/stock-observation-job.js": "b3166d1dadc7840807665b9b474e40eb9c2a5684",
+        "V6_BO/src/server/public-factor-job.js": "3db4df3742281a0d45c6314cce0e4986366f390c",
+        "V6_BO/src/core/stock-observation-queue.js": "a9a8ed44c45f43286a128e3d70a23d070cbf8bfd",
+        "V6_BO/tests/worker-admission-budget.test.js": "f7cdf7b22f2d6fb4f8140faa442119aabac02196",
+        "V6_BO/tests/worker-admission-native.test.js": "d3fd74719f5d120c690e9820aa45c3da1183b84e",
+        "V6_BO/tests/worker-admission-cpu.test.js": "00d47095b6a287fb88363a2caf4a0786709c50be",
+        "V6_BO/tests/intelligent-linkage-candidates-budget.test.js": "8b484030efef1f571e351306627f0dc246d8b1d5",
+        "V6_BO/tests/intelligent-resource-recovery-boundaries.test.js": "387148cccea2fe7944b8a088debfe98b5d4b8989",
+        "V6_BO/tests/pool-linkage-review.test.js": "113de9188ca622e69865aa74b16ae77ef86aadbb"
+      },
+      "native": [
+        {
+          "number": 7210,
+          "title": "L40 released lease options cannot be used",
+          "result": "ok"
+        },
+        {
+          "number": 7211,
+          "title": "L40 one worker per lease",
+          "result": "ok"
+        },
+        {
+          "number": 7212,
+          "title": "L40 an initialized worker with a reclaimed capability cannot acquire new work",
+          "result": "ok"
+        },
+        {
+          "number": 7428,
+          "title": "initial queue clock regression does not dispatch and leaves the intent pending",
+          "result": "ok"
+        },
+        {
+          "number": 7429,
+          "title": "capture completion with regressed clock does not append a successful or failed attempt and can resume",
+          "result": "ok"
+        },
+        {
+          "number": 10247,
+          "title": "large review remains bounded, reports deferred structure and resumes on next cycle",
+          "result": "ok"
+        },
+        {
+          "number": 14979,
+          "title": "real nested workers share the same admission and parent termination reclaims orphaned child leases",
+          "result": "ok"
+        },
+        {
+          "number": 14980,
+          "title": "simultaneous child admissions use atomic shared slots, not a budget per worker",
+          "result": "ok"
+        },
+        {
+          "number": 14983,
+          "title": "H06 adaptive admission applies pressure threshold and sixty-second recovery cooldown",
+          "result": "ok"
+        },
+        {
+          "number": 14985,
+          "title": "H06 local resource probe uses only actual bounded OS/process readings",
+          "result": "ok"
+        },
+        {
+          "number": 14986,
+          "title": "H06 opt-in adaptive budget limits new background work without borrowing risk slot",
+          "result": "ok"
+        },
+        {
+          "number": 14990,
+          "title": "B31 same original core HTTP and background workload retains native CPU receipts under fixed and adaptive admission",
+          "result": "ok"
+        },
+        {
+          "number": 14991,
+          "title": "B13 actual full-service core reads and native risk remain available while every optional wrapper defers and the original scheduler retries",
+          "result": "ok"
+        },
+        {
+          "number": 14992,
+          "title": "B15 original authenticated config HTTP persists pause drain and restart recovery without changing startup or risk gates",
+          "result": "ok"
+        }
+      ]
+    }
+  ],
+  "unchanged": "仅原编号证据登记；业务源码、测试、配置、权限、生产、历史数据、原外部29项及费用保持，不部署、不重启、不发送、不交易。"
+}

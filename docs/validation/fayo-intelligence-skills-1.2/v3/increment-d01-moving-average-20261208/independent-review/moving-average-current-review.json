@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "/root/d01_existing_math",
+  "startedAt": "2026-12-07T16:25:02.588Z",
+  "finishedAt": "2026-12-07T16:25:04.800Z",
+  "sources": {
+    "V6_BO/src/core/research-moving-average-comparison.js": {
+      "bytes": 11274,
+      "sha256": "c3f39f8f3e766e287064ebb7aebf8c136b8a2de92dbc83c2fb31f895264fbd85"
+    },
+    "V6_BO/src/core/evolution-research-statistics.js": {
+      "bytes": 78252,
+      "sha256": "5850e3878e762ce254d4dfb478fa70e9dbd1cfec49f5550f826eea43ba67772e"
+    },
+    "V6_BO/tests/research-stage2-moving-averages.test.js": {
+      "bytes": 18260,
+      "sha256": "30e4cd9401b9d8f215ec52827bd722ca198ac8f17c25c468551497bdf93c0750"
+    }
+  },
+  "currentTests": {
+    "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-reporter=tap tests/research-stage2-moving-averages.test.js",
+    "cwd": "/workspace/scratch/aee6c3340994/d01-moving-averages/V6_BO",
+    "exitCode": 0,
+    "summary": [
+      "# tests 12",
+      "# suites 0",
+      "# pass 12",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0",
+      "# duration_ms 1530.455071"
+    ]
+  },
+  "maximum": [
+    {
+      "period": 1,
+      "observations": 6000,
+      "firstCommonIndex": 0,
+      "restartCheckedPoints": 2499
+    },
+    {
+      "period": 2,
+      "observations": 6000,
+      "firstCommonIndex": 3,
+      "restartCheckedPoints": 2499
+    },
+    {
+      "period": 5,
+      "observations": 6000,
+      "firstCommonIndex": 12,
+      "restartCheckedPoints": 2499
+    },
+    {
+      "period": 20,
+      "observations": 6000,
+      "firstCommonIndex": 57,
+      "restartCheckedPoints": 2499
+    },
+    {
+      "period": 500,
+      "observations": 6000,
+      "firstCommonIndex": 1497,
+      "restartCheckedPoints": 2499
+    }
+  ],
+  "stored": {
+    "groups": 4,
+    "barsPerGroup": 601,
+    "totalBars": 2404,
+    "resultJsonBytes": 69678,
+    "storedEventJsonBytes": 70146,
+    "eventLimitBytes": 2097152,
+    "persistedAndReadBack": true,
+    "allGroupsExactlyMatchFullSeriesExceptOmittedPoints": true
+  },
+  "metadata": [
+    {
+      "field": "priceKnownAt",
+      "futureValueIgnored": true,
+      "reset": true
+    },
+    {
+      "field": "statusKnownAt",
+      "futureValueIgnored": true,
+      "reset": true
+    },
+    {
+      "field": "corporateActionKnownAt",
+      "futureValueIgnored": true,
+      "reset": true
+    }
+  ],
+  "interpretation": "Local arithmetic, metadata exclusion and capacity probes only. No real market profit, point-in-time certification, ranking, promotion, production network or remote write.",
+  "blockingFindings": [],
+  "readOnlyImplementationReview": true,
+  "findings": [
+    "DEMA and TEMA implement 2*EMA1-EMA2 and 3*EMA1-3*EMA2+EMA3 using the existing first-observation EMA; algebraic difference forms reduce needless multiplication of a shared large level.",
+    "Staged warmup requires p, 2p-1, 3p-2 consecutive observations; it is explicitly minimum warmup, not convergence or statistical sufficiency.",
+    "Null or declared unavailable inputs reset every EMA level. Missing exchange sessions or omitted metadata cannot be inferred and remain explicitly uncertified.",
+    "All four metrics share the mature finite date intersection. Adjacent changes require the previous physical observation to be mature, so declared gaps are not bridged.",
+    "Price, trading-state and company-action availability clocks are included in the cutoff; future payload changes at excluded rows do not affect the report.",
+    "Closed-form convolution and analytic step/ramp/alternating tests are independent mathematical checks, not TA-Lib binary-equivalence tests.",
+    "The producer suppresses only expanded points after full computation; exact comparison with full helper output confirms unchanged current value, counts, metrics and fingerprints.",
+    "Persisted evidence remains descriptive research with false trade/train/notify/ranking/promotion and point-in-time/calendar certification flags; no independent return contribution is certified."
+  ],
+  "limitations": [
+    "No full-repository suite or actual remote CI was run for this read-only review.",
+    "The 4x601 capacity check uses runEvolutionDiagnostics with no history plus the original appendEvent/readEvents store. The existing 12-test suite separately covers runStoredEvolutionDiagnostics and buildEvolutionReport with a 70-bar fixture.",
+    "The review_837_candidate agent independently owns 20x300 and 10x600 history-capacity probes; these are not represented by this receipt.",
+    "Only two moving-average candidates are implemented here. This does not close original41 D01 or certify the other eight averages or MAMA/FAMA/Hilbert.",
+    "All additional probes used isolated arithmetic fixtures and private temporary files, with no network, deployment or real-market performance experiment."
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-12-07T13:12:18.569Z",
+  "scope": "local static publication capacity policy and isolated regression only",
+  "workspace": "/workspace/scratch/60ab9e82daa8/fayo-834",
+  "branch": "fix/fayo-audit-consumer-closeout-20261207",
+  "headBeforeCommit": "8f149e5ea3f182edca50be76deaeaabc1f08fdf8",
+  "authorization": "User explicitly allowed a larger or removed local size limit; implemented bounded 8 MiB without changing production configuration.",
+  "localBudgets": {
+    "htmlBytes": 8388608,
+    "releaseReserveBytes": 1024,
+    "standaloneBytes": 8387584,
+    "jsonResponseAndAsciiPostBytes": 50397184,
+    "snapshotPlainBytes": 50398208,
+    "snapshotEncodedBytes": 67197692,
+    "readonlyHealthAndRecordsBytes": 4194304
+  },
+  "platformLimit": {
+    "verified": false,
+    "claim": "These are local engineering budgets. Actual WorkBuddy service capacity remains unverified; no real upload was attempted."
+  },
+  "snapshotBound": "MAX_RESPONSE_BYTES + 1024 local identity/timestamp bytes, then 4 * ceil(plaintext / 3) + exact fixed AES-GCM envelope overhead; ciphertext length equals plaintext length.",
+  "snapshotInventory": "Every existing snapshot still decrypts and validates; inventory retains hash, SHA and createdAt only. Same-hash exact HTML match, legacy protection, predecessor protection, ordering and 32-entry retention remain.",
+  "transport": "Original curl argv and private stdin URL preserved. Last config option data-binary=@- consumes bounded ASCII JSON from the remaining stdin, without an oversized config line or a temporary plaintext file. Input errors, unfinished input, timeout and oversized response fail closed.",
+  "sourceChanges": [
+    {
+      "relative": "V6_BO/scripts/build-workbuddy-static.js",
+      "path": "/workspace/scratch/60ab9e82daa8/fayo-834/V6_BO/scripts/build-workbuddy-static.js",
+      "sha256": "49d019133feb9c6ab61cd8ca02c1340cc7b3261c4944f898a1130ac37d817b7c"
+    },
+    {
+      "relative": "V6_BO/src/core/workbuddy-static-publisher.js",
+      "path": "/workspace/scratch/60ab9e82daa8/fayo-834/V6_BO/src/core/workbuddy-static-publisher.js",
+      "sha256": "0480b54623c76f8d2f353cc5f618cf77ecf41695b1e125f5070bf78856ab04a2"
+    },
+    {
+      "relative": "V6_BO/scripts/repository-auto-update.js",
+      "path": "/workspace/scratch/60ab9e82daa8/fayo-834/V6_BO/scripts/repository-auto-update.js",
+      "sha256": "09a857ae8f5221b0fd1d3cc031a03574869de9cc973a27619ed4a99e04143111"
+    },
+    {
+      "relative": "V6_BO/scripts/workbuddy-readonly-audit.js",
+      "path": "/workspace/scratch/60ab9e82daa8/fayo-834/V6_BO/scripts/workbuddy-readonly-audit.js",
+      "sha256": "4171d3ad7f83e7e77a4bfc8c1398f3d4b77cdace3938ddf6c5a11525dfaf963c"
+    },
+    {
+      "relative": "V6_BO/scripts/fayo-static-artifact-browser-check.cjs",
+      "path": "/workspace/scratch/60ab9e82daa8/fayo-834/V6_BO/scripts/fayo-static-artifact-browser-check.cjs",
+      "sha256": "da531776063cbbfd4aa98b99edc7b6c1e6aa0616a491307045faa1dc47e3f766"
+    },
+    {
+      "relative": "V6_BO/scripts/build-fayo-static.test.js",
+      "path": "/workspace/scratch/60ab9e82daa8/fayo-834/V6_BO/scripts/build-fayo-static.test.js",
+      "sha256": "4e78bb6a3797058ae1533db1f80a75e38a483818ecaa12094df708e2785d8c5c"
+    },
+    {
+      "relative": "V6_BO/tests/workbuddy-static-site.test.js",
+      "path": "/workspace/scratch/60ab9e82daa8/fayo-834/V6_BO/tests/workbuddy-static-site.test.js",
+      "sha256": "ef19c2df8c92bc3c8822e80a55ac7e85e89d863d01946695a84c1e50763c551b"
+    },
+    {
+      "relative": "V6_BO/tests/workbuddy-static-publisher.test.js",
+      "path": "/workspace/scratch/60ab9e82daa8/fayo-834/V6_BO/tests/workbuddy-static-publisher.test.js",
+      "sha256": "ed24aafc9c7359456f026cd119cbd3cbe510397c659de62d8f0a471ebe36bbf6"
+    },
+    {
+      "relative": "V6_BO/tests/workbuddy-readonly-audit.test.js",
+      "path": "/workspace/scratch/60ab9e82daa8/fayo-834/V6_BO/tests/workbuddy-readonly-audit.test.js",
+      "sha256": "6ed2f7f731e81a2cb9d615ecde087422d53b1e038b32c7a7c492d141e3981d5a"
+    },
+    {
+      "relative": "V6_BO/tests/repository-auto-update-cli.test.js",
+      "path": "/workspace/scratch/60ab9e82daa8/fayo-834/V6_BO/tests/repository-auto-update-cli.test.js",
+      "sha256": "c075988fd9469d250adbc851da2b4481e2fb5b96131c1a99562dc026401d7bfc"
+    }
+  ],
+  "inheritedConsumersWithoutCodeChanges": [
+    "V6_BO/scripts/build-fayo-static.js",
+    "V6_BO/scripts/fayo-release-handoff.cjs"
+  ],
+  "tests": {
+    "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node --test --test-concurrency=1 scripts/build-fayo-static.test.js tests/workbuddy-static-site.test.js tests/workbuddy-static-publisher.test.js tests/workbuddy-readonly-audit.test.js tests/repository-auto-update-cli.test.js scripts/fayo-release-handoff.test.cjs",
+    "cwd": "/workspace/scratch/60ab9e82daa8/fayo-834/V6_BO",
+    "runtime": "v24.22.3",
+    "exitCode": 0,
+    "tests": 91,
+    "passed": 91,
+    "failed": 0,
+    "durationMs": 27521.142948,
+    "log": "/workspace/scratch/60ab9e82daa8/static-budget-evidence/budget-tests.log",
+    "logSha256": "ce0b4e7521ca14ac48e850876e6952aa0b545bdcd0d70783d582a8c5b8835c0f",
+    "coverage": [
+      "exact 8 MiB release accepted; first excess byte rejected without replacing output",
+      "over 2 MiB immutable Git and fallback acquisition accepted; over 8 MiB rejected before staging",
+      "expanded site JSON above the HTML budget accepted; independent HTML and raw response budget rejection",
+      "read-only root and site large exact digest; health/records stay 4 MiB",
+      "real curl loopback with over 2 MiB HTML, expanded JSON, encrypted snapshot and fresh publisher rollback with exact identity and bytes",
+      "old retention, tampering, wrong key, external change and missing snapshot gates",
+      "early HTTP 200 with incomplete stdin cannot produce a successful publication receipt"
+    ]
+  },
+  "checks": {
+    "diffWhitespaceExitCode": 0,
+    "productionRequests": 0,
+    "externalMessages": 0,
+    "newCosts": 0,
+    "dependencyInstalls": 0,
+    "committed": false,
+    "pushed": false
+  },
+  "evidence": {
+    "diff": "/workspace/scratch/60ab9e82daa8/static-budget-evidence/capacity-changes.patch",
+    "diffSha256": "f5e339a6eae54fb0e9c2c323226ba57cd19d11396ccb2c0a04eb32e2fb79fc72",
+    "initialFailure": "/workspace/scratch/60ab9e82daa8/static-budget-evidence/budget-tests-before-body-pipe.tap",
+    "curlProbe": "/workspace/scratch/60ab9e82daa8/static-budget-evidence/curl-body-probe.json"
+  },
+  "integrationRemaining": [
+    "Parent rebuilds final single HTML and runs the actual static browser fixture after integrating its independent layout change.",
+    "Parent updates historical docs, ledger and final commit; this child changed no public source or documentation."
+  ],
+  "independentReview": {
+    "reviewer": "market_browser_fix",
+    "verdict": "no blocking findings in final source",
+    "log": "/workspace/scratch/60ab9e82daa8/capacity-independent-transport-final.log",
+    "reproduction": "/workspace/scratch/60ab9e82daa8/capacity-independent-transport-final.cjs",
+    "results": {
+      "scope": "independent-actual-curl-loopback-and-input-fault-review",
+      "node": "v24.22.3",
+      "curl": "curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.9 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10",
+      "publisherSha256": "0480b54623c76f8d2f353cc5f618cf77ecf41695b1e125f5070bf78856ab04a2",
+      "htmlBytes": 3149143,
+      "wireBytes": 18882233,
+      "siteResponseBytes": 18878656,
+      "maximumConfigLineBytes": 69,
+      "wireAscii": true,
+      "exactHtmlSha256": "571868bf9f0fcad2b38f8705294d7395d639e60090beb32a7cdb7e069c17173f",
+      "wireSha256": "ddf4285c652b862f694845102ef8abdf45adc8762e049e75375d7c1e36fc4348",
+      "postAndBothReadbacksExact": true,
+      "oversizedPostRejectedBeforeSpawn": true,
+      "failures": [
+        {
+          "mode": "epipe",
+          "rejectedDespiteSyntheticHttp200": true,
+          "stdinDestroyed": true,
+          "killed": true
+        },
+        {
+          "mode": "unfinished",
+          "rejectedDespiteSyntheticHttp200": true,
+          "stdinDestroyed": true,
+          "killed": false
+        },
+        {
+          "mode": "timeout",
+          "rejectedDespiteSyntheticHttp200": true,
+          "stdinDestroyed": true,
+          "killed": true
+        },
+        {
+          "mode": "spawn-error",
+          "rejectedDespiteSyntheticHttp200": false,
+          "stdinDestroyed": true,
+          "killed": false
+        }
+      ],
+      "loopbackRequests": 3,
+      "externalNetworkRequests": 0,
+      "realCredentialsRead": false,
+      "productionPublish": false,
+      "repositoryFilesWritten": 0,
+      "temporaryPlaintextFiles": 0
+    },
+    "spawnErrorInterpretation": "The injected spawn-error also rejects and destroys stdin; synthetic HTTP 200 is not emitted in that case."
+  }
+}

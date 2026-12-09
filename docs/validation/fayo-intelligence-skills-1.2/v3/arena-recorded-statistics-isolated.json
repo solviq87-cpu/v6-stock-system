@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "scope": "C08 原Arena比较统计完整性独有缺口；继承#777，不重算旧实验、不新增账户或权重",
+  "baselineCommit": "1c9c26c7f63c190247bf7483d36201746677682d",
+  "baselineBlob": "b3eec13361f07e26758553122514a7758ecdf0e6",
+  "testBaselineBlob": "c624be8e5aef0a03c52b257633f54ccde3dfdada",
+  "method": "实际 Git blob 抽取 assertAccountComparisonEvidence 及候选共享统计函数，在 V8 中使用确定性合成估值、成交和身份数据；不运行完整原生 Node、HTTP、真实市场、文件IO或生产",
+  "results": [
+    {
+      "name": "positive legal",
+      "expectedAccepted": true,
+      "oldAccepted": true,
+      "candidateAccepted": true
+    },
+    {
+      "name": "negative legal",
+      "expectedAccepted": true,
+      "oldAccepted": true,
+      "candidateAccepted": true
+    },
+    {
+      "name": "rounded-zero legal zero wins",
+      "expectedAccepted": true,
+      "oldAccepted": true,
+      "candidateAccepted": true
+    },
+    {
+      "name": "rounded-zero legal possible win",
+      "expectedAccepted": true,
+      "oldAccepted": true,
+      "candidateAccepted": true
+    },
+    {
+      "name": "exact settlement zero legal",
+      "expectedAccepted": true,
+      "oldAccepted": true,
+      "candidateAccepted": true
+    },
+    {
+      "name": "no-fill null legal",
+      "expectedAccepted": true,
+      "oldAccepted": true,
+      "candidateAccepted": true
+    },
+    {
+      "name": "positive fabricated zero wins",
+      "expectedAccepted": false,
+      "oldAccepted": true,
+      "candidateAccepted": false
+    },
+    {
+      "name": "one exit fabricated 50 percent",
+      "expectedAccepted": false,
+      "oldAccepted": true,
+      "candidateAccepted": false
+    },
+    {
+      "name": "negative fabricated win",
+      "expectedAccepted": false,
+      "oldAccepted": true,
+      "candidateAccepted": false
+    },
+    {
+      "name": "rounded zero impossible 50 percent",
+      "expectedAccepted": false,
+      "oldAccepted": true,
+      "candidateAccepted": false
+    },
+    {
+      "name": "exact settlement zero fabricated win",
+      "expectedAccepted": false,
+      "oldAccepted": true,
+      "candidateAccepted": false
+    },
+    {
+      "name": "fabricated finite Sharpe",
+      "expectedAccepted": false,
+      "oldAccepted": true,
+      "candidateAccepted": false
+    },
+    {
+      "name": "fabricated absent Sharpe",
+      "expectedAccepted": false,
+      "oldAccepted": true,
+      "candidateAccepted": false
+    },
+    {
+      "name": "no-trade fabricated Sharpe",
+      "expectedAccepted": false,
+      "oldAccepted": true,
+      "candidateAccepted": false
+    },
+    {
+      "name": "zero exits fabricated win rate",
+      "expectedAccepted": false,
+      "oldAccepted": false,
+      "candidateAccepted": false
+    }
+  ],
+  "counts": {
+    "total": 15,
+    "baselinePassed": 7,
+    "candidatePassed": 15
+  },
+  "limits": [
+    "普通成交盈亏四位小数舍入零的实际符号不能重建，允许离散可能胜笔范围；明确非零成交或原始结算盈亏不允许伪造胜率",
+    "仅校验已存估值序列的原夏普公式，不证明历史样本外效果、逐笔成交或收益真实性",
+    "新增原生测试只做语法编译；候选完整CI、最终合并树、现场验收另行取得"
+  ],
+  "productionWrites": [],
+  "externalActions": [],
+  "newFees": 0
+}

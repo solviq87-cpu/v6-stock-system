@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "issueId": "AUD-P2-004",
+  "scope": "Recover only the two missing original baseline failures using unchanged existing original tests; no current-suite rerun",
+  "startedAt": "2026-12-07T13:51:54.625855+00:00",
+  "baselineCommit": "0fe133db32c1467186352cc301f74160bee45607",
+  "baselineSourceBlob": "986128dca6b0acb7396d281ed1d6036c89a9562c",
+  "baselineSourceSHA256": "eab549ef4b3a7be0962ce5b1dde6bc63063cec92ec06cd9c1ec46c110328da50",
+  "temporaryDependencyAndTestSourceCommit": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+  "testPath": "V6_BO/tests/production-signal-read-budget.test.js",
+  "unchangedTestBlob": "9cfc73f0eebb66c69634d2aa45cd40d8ae62bf09",
+  "unchangedTestSHA256": "a0511425433b7d49927309b729752535d1fde682a2b4aeeaf59d6165174316d8",
+  "node": "v24.22.3",
+  "networkGuard": "original tests/helpers/deny-network-connect.py: kernel connect denial inherited by Node and child process",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/workspace/scratch/60ab9e82daa8/a03-scope-review/original-signal-two-cases-r57ib3np/V6_BO/tests/helpers/deny-network-connect.py",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "--test-name-pattern=^(nonregular retained signal entries cannot block the original synchronous HTTP reader|an externally restored valid per-file archive cannot bypass the original 16 MiB aggregate read budget)$",
+    "/workspace/scratch/60ab9e82daa8/a03-scope-review/original-signal-two-cases-r57ib3np/V6_BO/tests/production-signal-read-budget.test.js"
+  ],
+  "selectedExistingTests": [
+    "nonregular retained signal entries cannot block the original synchronous HTTP reader",
+    "an externally restored valid per-file archive cannot bypass the original 16 MiB aggregate read budget"
+  ],
+  "exitCode": 1,
+  "counts": {
+    "tests": 2,
+    "pass": 0,
+    "fail": 2,
+    "skipped": 0
+  },
+  "expectedFailures": [
+    "original FIFO open waits until the original 5000ms child deadline: ETIMEDOUT",
+    "original aggregate read returns instead of throwing above 16MiB: Missing expected exception"
+  ],
+  "beforeLog": {
+    "path": "/workspace/scratch/60ab9e82daa8/a03-scope-review/original-signal-two-cases-before.tap",
+    "bytes": 2254,
+    "sha256": "ce7d74f0ce99b948400b6cf80f02df5613e19b4ab2bff0b57d333d783f122772"
+  },
+  "currentSuccess": {
+    "runId": 47829205853,
+    "jobId": 146663836867,
+    "step": 20,
+    "testedTree": "9432a16778bbf130c1dfefcb5c780c216f7d9c75",
+    "normalSameTreeMerge": "e02b5a0a4f2f5e57ab84c330a4970630cdf57e18",
+    "log": "/workspace/scratch/60ab9e82daa8/ci834-fb174-monitor/verify.log",
+    "sha256": "4a11170989403328db1de17b29334b1163b44dbf1f24143ae983d3a040d25cf3",
+    "actualPassedLines": [
+      "2026-12-07T13:27:41.7968591Z ok 10314 - nonregular retained signal entries cannot block the original synchronous HTTP reader",
+      "2026-12-07T13:27:41.7979661Z ok 10315 - an externally restored valid per-file archive cannot bypass the original 16 MiB aggregate read budget",
+      "2026-12-07T13:27:41.7985791Z ok 10316 - a retained file that grows after the inspected stat is rejected without an unbounded read or rewrite",
+      "2026-12-07T13:27:42.4493185Z ok 10317 - the original private HTTP reader rejects an abnormal entry while the full backend keeps responding"
+    ]
+  },
+  "unchangedProductAndTests": true,
+  "sourceCopiedIntoTemporaryDirectory": "/workspace/scratch/60ab9e82daa8/a03-scope-review/original-signal-two-cases-r57ib3np",
+  "newTests": 0,
+  "externalRequests": 0,
+  "productionWrites": 0,
+  "claims": "Isolated malformed archive and local reader/HTTP correctness only; no claim an anonymous HTTP caller can create FIFO or production restore is certified."
+}

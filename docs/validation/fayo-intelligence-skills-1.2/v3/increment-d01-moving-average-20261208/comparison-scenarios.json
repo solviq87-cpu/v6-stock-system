@@ -1,0 +1,1979 @@
+{
+  "schemaVersion": 1,
+  "original41Id": "D01",
+  "originalTaskId": "S2-A01",
+  "kind": "deterministic-offline-synthetic-comparison",
+  "period": 5,
+  "cutoff": 1784448000000,
+  "cutoffISO": "2026-07-19T08:00:00.000Z",
+  "source": "Generated deterministic arithmetic paths only; not downloaded market data.",
+  "helperSha256": "c3f39f8f3e766e287064ebb7aebf8c136b8a2de92dbc83c2fb31f895264fbd85",
+  "calendarCoverageCertified": false,
+  "pointInTimeCertified": false,
+  "independentContribution": "not-established",
+  "candidateDisposition": "research-not-promoted",
+  "liveRequests": 0,
+  "newDependencies": 0,
+  "scenarios": {
+    "constant": {
+      "samplePurpose": "synthetic-arithmetic",
+      "asOf": 1784448000000,
+      "inputDateRange": [
+        "2026-01-01",
+        "2026-07-19"
+      ],
+      "inputCount": 200,
+      "inputSha256": "57b0d4f69c2180239b33d415603b35ce7af75f3966fd169d5247ca035f2d4e06",
+      "inputFingerprint": "87995be4821ff715580c7d4f965f50a5e22efa6600eff440b1ca03354f2bfe8b",
+      "status": "descriptive-only",
+      "reason": null,
+      "conventions": {
+        "sma": 5,
+        "ema": 5,
+        "dema": 9,
+        "tema": 13
+      },
+      "gaps": {},
+      "comparison": {
+        "status": "descriptive-only",
+        "reason": null,
+        "commonObservations": 188,
+        "adjacentPairs": 187,
+        "from": "2026-01-13",
+        "to": "2026-07-19",
+        "unit": "same input price units",
+        "commonDateFingerprint": "4df044cc2d23f4708d8bd691d62aa85bfb3b02d727f7b42068f7ca69ebbeb68a",
+        "inputMeanAbsoluteStep": 0,
+        "metrics": {
+          "sma": {
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "ema": {
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "dema": {
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "tema": {
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          }
+        },
+        "metricPolicy": "All four methods use the identical mature-date intersection; differences never bridge gaps. A null metric is unavailable, not zero."
+      },
+      "eventWindow": [
+        {
+          "index": 79,
+          "date": "2026-03-21",
+          "knownAt": 1774076460000,
+          "close": 100,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 80,
+          "values": {
+            "sma": 100,
+            "ema": 100,
+            "dema": 100,
+            "tema": 100
+          }
+        },
+        {
+          "index": 80,
+          "date": "2026-03-22",
+          "knownAt": 1774162860000,
+          "close": 100,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 81,
+          "values": {
+            "sma": 100,
+            "ema": 100,
+            "dema": 100,
+            "tema": 100
+          }
+        },
+        {
+          "index": 81,
+          "date": "2026-03-23",
+          "knownAt": 1774249260000,
+          "close": 100,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 82,
+          "values": {
+            "sma": 100,
+            "ema": 100,
+            "dema": 100,
+            "tema": 100
+          }
+        },
+        {
+          "index": 84,
+          "date": "2026-03-26",
+          "knownAt": 1774508460000,
+          "close": 100,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 85,
+          "values": {
+            "sma": 100,
+            "ema": 100,
+            "dema": 100,
+            "tema": 100
+          }
+        },
+        {
+          "index": 88,
+          "date": "2026-03-30",
+          "knownAt": 1774854060000,
+          "close": 100,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 89,
+          "values": {
+            "sma": 100,
+            "ema": 100,
+            "dema": 100,
+            "tema": 100
+          }
+        },
+        {
+          "index": 92,
+          "date": "2026-04-03",
+          "knownAt": 1775199660000,
+          "close": 100,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 93,
+          "values": {
+            "sma": 100,
+            "ema": 100,
+            "dema": 100,
+            "tema": 100
+          }
+        },
+        {
+          "index": 93,
+          "date": "2026-04-04",
+          "knownAt": 1775286060000,
+          "close": 100,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 94,
+          "values": {
+            "sma": 100,
+            "ema": 100,
+            "dema": 100,
+            "tema": 100
+          }
+        },
+        {
+          "index": 199,
+          "date": "2026-07-19",
+          "knownAt": 1784444460000,
+          "close": 100,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 200,
+          "values": {
+            "sma": 100,
+            "ema": 100,
+            "dema": 100,
+            "tema": 100
+          }
+        }
+      ],
+      "current": {
+        "date": "2026-07-19",
+        "knownAt": 1784444460000,
+        "close": 100,
+        "issue": null,
+        "index": 199,
+        "consecutiveObservations": 200,
+        "status": "ok",
+        "values": {
+          "sma": 100,
+          "ema": 100,
+          "dema": 100,
+          "tema": 100
+        },
+        "unavailable": {}
+      }
+    },
+    "step": {
+      "samplePurpose": "synthetic-arithmetic",
+      "asOf": 1784448000000,
+      "inputDateRange": [
+        "2026-01-01",
+        "2026-07-19"
+      ],
+      "inputCount": 200,
+      "inputSha256": "99af17018f132634a01b0ccd1bb80bb8d392955d3c6f3f5d2644c29c76e1fbf9",
+      "inputFingerprint": "83a1c523a0522647295849fcd32fd6fad7f53c99642874225eef5641d2cfbe22",
+      "status": "descriptive-only",
+      "reason": null,
+      "conventions": {
+        "sma": 5,
+        "ema": 5,
+        "dema": 9,
+        "tema": 13
+      },
+      "gaps": {},
+      "comparison": {
+        "status": "descriptive-only",
+        "reason": null,
+        "commonObservations": 188,
+        "adjacentPairs": 187,
+        "from": "2026-01-13",
+        "to": "2026-07-19",
+        "unit": "same input price units",
+        "commonDateFingerprint": "4df044cc2d23f4708d8bd691d62aa85bfb3b02d727f7b42068f7ca69ebbeb68a",
+        "inputMeanAbsoluteStep": 0.05347593582887706,
+        "metrics": {
+          "sma": {
+            "meanAbsoluteTrackingError": 0.10638297872340435,
+            "meanAbsoluteStep": 0.05347593582887706,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "ema": {
+            "meanAbsoluteTrackingError": 0.1063829787233922,
+            "meanAbsoluteStep": 0.053475935828877046,
+            "maximumTrailingEnvelopeExcess": 1.316872427983526
+          },
+          "dema": {
+            "meanAbsoluteTrackingError": 0.06304176516942478,
+            "meanAbsoluteStep": 0.06286540055603236,
+            "maximumTrailingEnvelopeExcess": 0.8779149519890268
+          },
+          "tema": {
+            "meanAbsoluteTrackingError": 0.04258994423311204,
+            "meanAbsoluteStep": 0.06658662531701166,
+            "maximumTrailingEnvelopeExcess": 1.0973936899862622
+          }
+        },
+        "metricPolicy": "All four methods use the identical mature-date intersection; differences never bridge gaps. A null metric is unavailable, not zero."
+      },
+      "eventWindow": [
+        {
+          "index": 79,
+          "date": "2026-03-21",
+          "knownAt": 1774076460000,
+          "close": 100,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 80,
+          "values": {
+            "sma": 100,
+            "ema": 100,
+            "dema": 100,
+            "tema": 100
+          }
+        },
+        {
+          "index": 80,
+          "date": "2026-03-22",
+          "knownAt": 1774162860000,
+          "close": 110,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 81,
+          "values": {
+            "sma": 102,
+            "ema": 103.33333333333334,
+            "dema": 105.55555555555557,
+            "tema": 107.03703703703707
+          }
+        },
+        {
+          "index": 81,
+          "date": "2026-03-23",
+          "knownAt": 1774249260000,
+          "close": 110,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 82,
+          "values": {
+            "sma": 104,
+            "ema": 105.55555555555557,
+            "dema": 108.51851851851853,
+            "tema": 110.00000000000003
+          }
+        },
+        {
+          "index": 84,
+          "date": "2026-03-26",
+          "knownAt": 1774508460000,
+          "close": 110,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 85,
+          "values": {
+            "sma": 110,
+            "ema": 108.68312757201647,
+            "dema": 110.87791495198901,
+            "tema": 110.87791495198901
+          }
+        },
+        {
+          "index": 88,
+          "date": "2026-03-30",
+          "knownAt": 1774854060000,
+          "close": 110,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 89,
+          "values": {
+            "sma": 110,
+            "ema": 109.73987705126254,
+            "dema": 110.52024589747498,
+            "tema": 110
+          }
+        },
+        {
+          "index": 92,
+          "date": "2026-04-03",
+          "knownAt": 1775199660000,
+          "close": 110,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 93,
+          "values": {
+            "sma": 110,
+            "ema": 109.9486176891383,
+            "dema": 110.1712743695391,
+            "tema": 109.87439879567137
+          }
+        },
+        {
+          "index": 93,
+          "date": "2026-04-04",
+          "knownAt": 1775286060000,
+          "close": 110,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 94,
+          "values": {
+            "sma": 110,
+            "ema": 109.9657451260922,
+            "dema": 110.12560120432866,
+            "tema": 109.88581708697393
+          }
+        },
+        {
+          "index": 199,
+          "date": "2026-07-19",
+          "knownAt": 1784444460000,
+          "close": 110,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 200,
+          "values": {
+            "sma": 110,
+            "ema": 110,
+            "dema": 110,
+            "tema": 110
+          }
+        }
+      ],
+      "current": {
+        "date": "2026-07-19",
+        "knownAt": 1784444460000,
+        "close": 110,
+        "issue": null,
+        "index": 199,
+        "consecutiveObservations": 200,
+        "status": "ok",
+        "values": {
+          "sma": 110,
+          "ema": 110,
+          "dema": 110,
+          "tema": 110
+        },
+        "unavailable": {}
+      },
+      "analyticalResponse": {
+        "eventIndex": 80,
+        "targetFraction": 0.9,
+        "first90PercentOffsets": {
+          "sma": 4,
+          "ema": 5,
+          "dema": 2,
+          "tema": 1
+        },
+        "maximumOvershoot": {
+          "sma": 0,
+          "ema": 0,
+          "dema": 0.8779149519890268,
+          "tema": 1.0973936899862622
+        }
+      }
+    },
+    "ramp": {
+      "samplePurpose": "synthetic-arithmetic",
+      "asOf": 1784448000000,
+      "inputDateRange": [
+        "2026-01-01",
+        "2026-07-19"
+      ],
+      "inputCount": 200,
+      "inputSha256": "f83c9b7459c416deed101e67c2bdadda6a54dc24e2a75937b801b4872b80d507",
+      "inputFingerprint": "564e04b7a2c0c7979658a461cf570c247170fdba773077a7ba86f1fa1fa0f752",
+      "status": "descriptive-only",
+      "reason": null,
+      "conventions": {
+        "sma": 5,
+        "ema": 5,
+        "dema": 9,
+        "tema": 13
+      },
+      "gaps": {},
+      "comparison": {
+        "status": "descriptive-only",
+        "reason": null,
+        "commonObservations": 188,
+        "adjacentPairs": 187,
+        "from": "2026-01-13",
+        "to": "2026-07-19",
+        "unit": "same input price units",
+        "commonDateFingerprint": "4df044cc2d23f4708d8bd691d62aa85bfb3b02d727f7b42068f7ca69ebbeb68a",
+        "inputMeanAbsoluteStep": 0.1999999999999999,
+        "metrics": {
+          "sma": {
+            "meanAbsoluteTrackingError": 0.4000000000000017,
+            "meanAbsoluteStep": 0.19999999999999996,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "ema": {
+            "meanAbsoluteTrackingError": 0.3999508041704285,
+            "meanAbsoluteStep": 0.1999835136970496,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "dema": {
+            "meanAbsoluteTrackingError": 0.00036384415603959443,
+            "meanAbsoluteStep": 0.20011093908026964,
+            "maximumTrailingEnvelopeExcess": 4.263256414560601e-14
+          },
+          "tema": {
+            "meanAbsoluteTrackingError": 0.0012444366935432736,
+            "meanAbsoluteStep": 0.1996569289084413,
+            "maximumTrailingEnvelopeExcess": 0.06415429412152207
+          }
+        },
+        "metricPolicy": "All four methods use the identical mature-date intersection; differences never bridge gaps. A null metric is unavailable, not zero."
+      },
+      "eventWindow": [
+        {
+          "index": 79,
+          "date": "2026-03-21",
+          "knownAt": 1774076460000,
+          "close": 115.8,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 80,
+          "values": {
+            "sma": 115.4,
+            "ema": 115.40000000000003,
+            "dema": 115.79999999999984,
+            "tema": 115.80000000000192
+          }
+        },
+        {
+          "index": 80,
+          "date": "2026-03-22",
+          "knownAt": 1774162860000,
+          "close": 116,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 81,
+          "values": {
+            "sma": 115.6,
+            "ema": 115.60000000000002,
+            "dema": 115.99999999999989,
+            "tema": 116.00000000000131
+          }
+        },
+        {
+          "index": 81,
+          "date": "2026-03-23",
+          "knownAt": 1774249260000,
+          "close": 116.2,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 82,
+          "values": {
+            "sma": 115.8,
+            "ema": 115.80000000000003,
+            "dema": 116.19999999999993,
+            "tema": 116.20000000000091
+          }
+        },
+        {
+          "index": 84,
+          "date": "2026-03-26",
+          "knownAt": 1774508460000,
+          "close": 116.8,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 85,
+          "values": {
+            "sma": 116.4,
+            "ema": 116.4,
+            "dema": 116.79999999999993,
+            "tema": 116.80000000000021
+          }
+        },
+        {
+          "index": 88,
+          "date": "2026-03-30",
+          "knownAt": 1774854060000,
+          "close": 117.6,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 89,
+          "values": {
+            "sma": 117.2,
+            "ema": 117.20000000000002,
+            "dema": 117.6,
+            "tema": 117.60000000000008
+          }
+        },
+        {
+          "index": 92,
+          "date": "2026-04-03",
+          "knownAt": 1775199660000,
+          "close": 118.4,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 93,
+          "values": {
+            "sma": 118,
+            "ema": 118.00000000000001,
+            "dema": 118.4,
+            "tema": 118.40000000000005
+          }
+        },
+        {
+          "index": 93,
+          "date": "2026-04-04",
+          "knownAt": 1775286060000,
+          "close": 118.6,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 94,
+          "values": {
+            "sma": 118.2,
+            "ema": 118.20000000000002,
+            "dema": 118.60000000000001,
+            "tema": 118.60000000000004
+          }
+        },
+        {
+          "index": 199,
+          "date": "2026-07-19",
+          "knownAt": 1784444460000,
+          "close": 139.8,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 200,
+          "values": {
+            "sma": 139.4,
+            "ema": 139.4,
+            "dema": 139.8,
+            "tema": 139.80000000000004
+          }
+        }
+      ],
+      "current": {
+        "date": "2026-07-19",
+        "knownAt": 1784444460000,
+        "close": 139.8,
+        "issue": null,
+        "index": 199,
+        "consecutiveObservations": 200,
+        "status": "ok",
+        "values": {
+          "sma": 139.4,
+          "ema": 139.4,
+          "dema": 139.8,
+          "tema": 139.80000000000004
+        },
+        "unavailable": {}
+      }
+    },
+    "alternatingNoise": {
+      "samplePurpose": "synthetic-arithmetic",
+      "asOf": 1784448000000,
+      "inputDateRange": [
+        "2026-01-01",
+        "2026-07-19"
+      ],
+      "inputCount": 200,
+      "inputSha256": "4a1dfddb1cd2dad3e60771b74bc625b60f45b3621ff8e3336689315da0d6b11f",
+      "inputFingerprint": "d480301a24c545857022cba5d8d9fdc0b16b5189c046fb3eaefccb368fc1fc3b",
+      "status": "descriptive-only",
+      "reason": null,
+      "conventions": {
+        "sma": 5,
+        "ema": 5,
+        "dema": 9,
+        "tema": 13
+      },
+      "gaps": {},
+      "comparison": {
+        "status": "descriptive-only",
+        "reason": null,
+        "commonObservations": 188,
+        "adjacentPairs": 187,
+        "from": "2026-01-13",
+        "to": "2026-07-19",
+        "unit": "same input price units",
+        "commonDateFingerprint": "4df044cc2d23f4708d8bd691d62aa85bfb3b02d727f7b42068f7ca69ebbeb68a",
+        "inputMeanAbsoluteStep": 2,
+        "metrics": {
+          "sma": {
+            "meanAbsoluteTrackingError": 0.7999999999999977,
+            "meanAbsoluteStep": 0.4000000000000059,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "ema": {
+            "meanAbsoluteTrackingError": 0.7999803216681782,
+            "meanAbsoluteStep": 0.4000065945211845,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "dema": {
+            "meanAbsoluteTrackingError": 0.6400500977530844,
+            "meanAbsoluteStep": 0.7199876077956244,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "tema": {
+            "meanAbsoluteTrackingError": 0.5120264642815524,
+            "meanAbsoluteStep": 0.9759828699298281,
+            "maximumTrailingEnvelopeExcess": 0
+          }
+        },
+        "metricPolicy": "All four methods use the identical mature-date intersection; differences never bridge gaps. A null metric is unavailable, not zero."
+      },
+      "eventWindow": [
+        {
+          "index": 79,
+          "date": "2026-03-21",
+          "knownAt": 1774076460000,
+          "close": 99,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 80,
+          "values": {
+            "sma": 99.8,
+            "ema": 99.80000000000004,
+            "dema": 99.63999999999974,
+            "tema": 99.51200000000283
+          }
+        },
+        {
+          "index": 80,
+          "date": "2026-03-22",
+          "knownAt": 1774162860000,
+          "close": 101,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 81,
+          "values": {
+            "sma": 100.2,
+            "ema": 100.20000000000005,
+            "dema": 100.35999999999984,
+            "tema": 100.48800000000196
+          }
+        },
+        {
+          "index": 81,
+          "date": "2026-03-23",
+          "knownAt": 1774249260000,
+          "close": 99,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 82,
+          "values": {
+            "sma": 99.8,
+            "ema": 99.80000000000004,
+            "dema": 99.63999999999989,
+            "tema": 99.51200000000132
+          }
+        },
+        {
+          "index": 84,
+          "date": "2026-03-26",
+          "knownAt": 1774508460000,
+          "close": 101,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 85,
+          "values": {
+            "sma": 100.2,
+            "ema": 100.20000000000005,
+            "dema": 100.35999999999999,
+            "tema": 100.48800000000045
+          }
+        },
+        {
+          "index": 88,
+          "date": "2026-03-30",
+          "knownAt": 1774854060000,
+          "close": 101,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 89,
+          "values": {
+            "sma": 100.2,
+            "ema": 100.20000000000005,
+            "dema": 100.36000000000001,
+            "tema": 100.48800000000013
+          }
+        },
+        {
+          "index": 92,
+          "date": "2026-04-03",
+          "knownAt": 1775199660000,
+          "close": 101,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 93,
+          "values": {
+            "sma": 100.2,
+            "ema": 100.20000000000005,
+            "dema": 100.36000000000001,
+            "tema": 100.48800000000004
+          }
+        },
+        {
+          "index": 93,
+          "date": "2026-04-04",
+          "knownAt": 1775286060000,
+          "close": 99,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 94,
+          "values": {
+            "sma": 99.8,
+            "ema": 99.80000000000004,
+            "dema": 99.64,
+            "tema": 99.51200000000001
+          }
+        },
+        {
+          "index": 199,
+          "date": "2026-07-19",
+          "knownAt": 1784444460000,
+          "close": 99,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 200,
+          "values": {
+            "sma": 99.8,
+            "ema": 99.80000000000004,
+            "dema": 99.64,
+            "tema": 99.51200000000001
+          }
+        }
+      ],
+      "current": {
+        "date": "2026-07-19",
+        "knownAt": 1784444460000,
+        "close": 99,
+        "issue": null,
+        "index": 199,
+        "consecutiveObservations": 200,
+        "status": "ok",
+        "values": {
+          "sma": 99.8,
+          "ema": 99.80000000000004,
+          "dema": 99.64,
+          "tema": 99.51200000000001
+        },
+        "unavailable": {}
+      },
+      "knownSteadyState": {
+        "inputAmplitude": 1,
+        "emaGain": 0.2,
+        "demaGain": 0.36000000000000004,
+        "temaGain": 0.488,
+        "lastDeviationFrom100": {
+          "sma": 0.20000000000000284,
+          "ema": 0.1999999999999602,
+          "dema": 0.35999999999999943,
+          "tema": 0.48799999999998533
+        }
+      }
+    },
+    "missing": {
+      "samplePurpose": "synthetic-arithmetic",
+      "asOf": 1784448000000,
+      "inputDateRange": [
+        "2026-01-01",
+        "2026-07-19"
+      ],
+      "inputCount": 200,
+      "inputSha256": "c5791f431bced6587f01e7e9d2a4e55894030ee8722c5c240a2f4cd501c2fb03",
+      "inputFingerprint": "fa007bc9a967fc3dfc45ac4c632cb07b82d02b02c128d2dd3e6d9d6c530ff9df",
+      "status": "descriptive-only",
+      "reason": null,
+      "conventions": {
+        "sma": 5,
+        "ema": 5,
+        "dema": 9,
+        "tema": 13
+      },
+      "gaps": {
+        "missing-close": 1
+      },
+      "comparison": {
+        "status": "descriptive-only",
+        "reason": null,
+        "commonObservations": 175,
+        "adjacentPairs": 173,
+        "from": "2026-01-13",
+        "to": "2026-07-19",
+        "unit": "same input price units",
+        "commonDateFingerprint": "dd949c0432eb99d647c7d03e6be1e51e3db4165a1d4a73ac9fcb4617253f7115",
+        "inputMeanAbsoluteStep": 0,
+        "metrics": {
+          "sma": {
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "ema": {
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "dema": {
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "tema": {
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          }
+        },
+        "metricPolicy": "All four methods use the identical mature-date intersection; differences never bridge gaps. A null metric is unavailable, not zero."
+      },
+      "eventWindow": [
+        {
+          "index": 79,
+          "date": "2026-03-21",
+          "knownAt": 1774076460000,
+          "close": 100,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 80,
+          "values": {
+            "sma": 100,
+            "ema": 100,
+            "dema": 100,
+            "tema": 100
+          }
+        },
+        {
+          "index": 80,
+          "date": "2026-03-22",
+          "knownAt": 1774162860000,
+          "close": null,
+          "issue": "missing-close",
+          "status": "unknown",
+          "consecutiveObservations": 0,
+          "values": {
+            "sma": null,
+            "ema": null,
+            "dema": null,
+            "tema": null
+          }
+        },
+        {
+          "index": 81,
+          "date": "2026-03-23",
+          "knownAt": 1774249260000,
+          "close": 110,
+          "issue": null,
+          "status": "warmup",
+          "consecutiveObservations": 1,
+          "values": {
+            "sma": null,
+            "ema": null,
+            "dema": null,
+            "tema": null
+          }
+        },
+        {
+          "index": 84,
+          "date": "2026-03-26",
+          "knownAt": 1774508460000,
+          "close": 110,
+          "issue": null,
+          "status": "warmup",
+          "consecutiveObservations": 4,
+          "values": {
+            "sma": null,
+            "ema": null,
+            "dema": null,
+            "tema": null
+          }
+        },
+        {
+          "index": 88,
+          "date": "2026-03-30",
+          "knownAt": 1774854060000,
+          "close": 110,
+          "issue": null,
+          "status": "warmup",
+          "consecutiveObservations": 8,
+          "values": {
+            "sma": 110,
+            "ema": 110,
+            "dema": null,
+            "tema": null
+          }
+        },
+        {
+          "index": 92,
+          "date": "2026-04-03",
+          "knownAt": 1775199660000,
+          "close": 110,
+          "issue": null,
+          "status": "warmup",
+          "consecutiveObservations": 12,
+          "values": {
+            "sma": 110,
+            "ema": 110,
+            "dema": 110,
+            "tema": null
+          }
+        },
+        {
+          "index": 93,
+          "date": "2026-04-04",
+          "knownAt": 1775286060000,
+          "close": 110,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 13,
+          "values": {
+            "sma": 110,
+            "ema": 110,
+            "dema": 110,
+            "tema": 110
+          }
+        },
+        {
+          "index": 199,
+          "date": "2026-07-19",
+          "knownAt": 1784444460000,
+          "close": 110,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 119,
+          "values": {
+            "sma": 110,
+            "ema": 110,
+            "dema": 110,
+            "tema": 110
+          }
+        }
+      ],
+      "current": {
+        "date": "2026-07-19",
+        "knownAt": 1784444460000,
+        "close": 110,
+        "issue": null,
+        "index": 199,
+        "consecutiveObservations": 119,
+        "status": "ok",
+        "values": {
+          "sma": 110,
+          "ema": 110,
+          "dema": 110,
+          "tema": 110
+        },
+        "unavailable": {}
+      }
+    },
+    "suspension": {
+      "samplePurpose": "synthetic-arithmetic",
+      "asOf": 1784448000000,
+      "inputDateRange": [
+        "2026-01-01",
+        "2026-07-19"
+      ],
+      "inputCount": 200,
+      "inputSha256": "361b2d0a7752b5364ab9a2d30fd931151687f00f42f538bec23e895ee271d02a",
+      "inputFingerprint": "381c480706371dbd8d7e69ffbed420a37b4c21a093de974c79fec6ab1a98afe9",
+      "status": "descriptive-only",
+      "reason": null,
+      "conventions": {
+        "sma": 5,
+        "ema": 5,
+        "dema": 9,
+        "tema": 13
+      },
+      "gaps": {
+        "suspended-or-no-trading": 1
+      },
+      "comparison": {
+        "status": "descriptive-only",
+        "reason": null,
+        "commonObservations": 175,
+        "adjacentPairs": 173,
+        "from": "2026-01-13",
+        "to": "2026-07-19",
+        "unit": "same input price units",
+        "commonDateFingerprint": "dd949c0432eb99d647c7d03e6be1e51e3db4165a1d4a73ac9fcb4617253f7115",
+        "inputMeanAbsoluteStep": 0,
+        "metrics": {
+          "sma": {
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "ema": {
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "dema": {
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "tema": {
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          }
+        },
+        "metricPolicy": "All four methods use the identical mature-date intersection; differences never bridge gaps. A null metric is unavailable, not zero."
+      },
+      "eventWindow": [
+        {
+          "index": 79,
+          "date": "2026-03-21",
+          "knownAt": 1774076460000,
+          "close": 100,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 80,
+          "values": {
+            "sma": 100,
+            "ema": 100,
+            "dema": 100,
+            "tema": 100
+          }
+        },
+        {
+          "index": 80,
+          "date": "2026-03-22",
+          "knownAt": 1774162860000,
+          "close": null,
+          "issue": "suspended-or-no-trading",
+          "status": "unknown",
+          "consecutiveObservations": 0,
+          "values": {
+            "sma": null,
+            "ema": null,
+            "dema": null,
+            "tema": null
+          }
+        },
+        {
+          "index": 81,
+          "date": "2026-03-23",
+          "knownAt": 1774249260000,
+          "close": 110,
+          "issue": null,
+          "status": "warmup",
+          "consecutiveObservations": 1,
+          "values": {
+            "sma": null,
+            "ema": null,
+            "dema": null,
+            "tema": null
+          }
+        },
+        {
+          "index": 84,
+          "date": "2026-03-26",
+          "knownAt": 1774508460000,
+          "close": 110,
+          "issue": null,
+          "status": "warmup",
+          "consecutiveObservations": 4,
+          "values": {
+            "sma": null,
+            "ema": null,
+            "dema": null,
+            "tema": null
+          }
+        },
+        {
+          "index": 88,
+          "date": "2026-03-30",
+          "knownAt": 1774854060000,
+          "close": 110,
+          "issue": null,
+          "status": "warmup",
+          "consecutiveObservations": 8,
+          "values": {
+            "sma": 110,
+            "ema": 110,
+            "dema": null,
+            "tema": null
+          }
+        },
+        {
+          "index": 92,
+          "date": "2026-04-03",
+          "knownAt": 1775199660000,
+          "close": 110,
+          "issue": null,
+          "status": "warmup",
+          "consecutiveObservations": 12,
+          "values": {
+            "sma": 110,
+            "ema": 110,
+            "dema": 110,
+            "tema": null
+          }
+        },
+        {
+          "index": 93,
+          "date": "2026-04-04",
+          "knownAt": 1775286060000,
+          "close": 110,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 13,
+          "values": {
+            "sma": 110,
+            "ema": 110,
+            "dema": 110,
+            "tema": 110
+          }
+        },
+        {
+          "index": 199,
+          "date": "2026-07-19",
+          "knownAt": 1784444460000,
+          "close": 110,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 119,
+          "values": {
+            "sma": 110,
+            "ema": 110,
+            "dema": 110,
+            "tema": 110
+          }
+        }
+      ],
+      "current": {
+        "date": "2026-07-19",
+        "knownAt": 1784444460000,
+        "close": 110,
+        "issue": null,
+        "index": 199,
+        "consecutiveObservations": 119,
+        "status": "ok",
+        "values": {
+          "sma": 110,
+          "ema": 110,
+          "dema": 110,
+          "tema": 110
+        },
+        "unavailable": {}
+      }
+    },
+    "priceGap": {
+      "samplePurpose": "synthetic-arithmetic",
+      "asOf": 1784448000000,
+      "inputDateRange": [
+        "2026-01-01",
+        "2026-07-19"
+      ],
+      "inputCount": 200,
+      "inputSha256": "7cdb91b2d11a9c4777cce14a9522396589e98ff2b3aa20e34d80427b19d1c3c6",
+      "inputFingerprint": "8083035e5a34a1d897e9bcc79297b536e7788459a97e4c4aa6a64d8703d6363d",
+      "status": "descriptive-only",
+      "reason": null,
+      "conventions": {
+        "sma": 5,
+        "ema": 5,
+        "dema": 9,
+        "tema": 13
+      },
+      "gaps": {},
+      "comparison": {
+        "status": "descriptive-only",
+        "reason": null,
+        "commonObservations": 188,
+        "adjacentPairs": 187,
+        "from": "2026-01-13",
+        "to": "2026-07-19",
+        "unit": "same input price units",
+        "commonDateFingerprint": "4df044cc2d23f4708d8bd691d62aa85bfb3b02d727f7b42068f7ca69ebbeb68a",
+        "inputMeanAbsoluteStep": 0.1604278074866311,
+        "metrics": {
+          "sma": {
+            "meanAbsoluteTrackingError": 0.3191489361702129,
+            "meanAbsoluteStep": 0.16042780748663107,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "ema": {
+            "meanAbsoluteTrackingError": 0.3191489361702004,
+            "meanAbsoluteStep": 0.1604278074866312,
+            "maximumTrailingEnvelopeExcess": 3.950617283950578
+          },
+          "dema": {
+            "meanAbsoluteTrackingError": 0.189125295508274,
+            "meanAbsoluteStep": 0.1885962016680975,
+            "maximumTrailingEnvelopeExcess": 2.633744855967109
+          },
+          "tema": {
+            "meanAbsoluteTrackingError": 0.12776983269934805,
+            "meanAbsoluteStep": 0.19975987595103442,
+            "maximumTrailingEnvelopeExcess": 3.292181069958815
+          }
+        },
+        "metricPolicy": "All four methods use the identical mature-date intersection; differences never bridge gaps. A null metric is unavailable, not zero."
+      },
+      "eventWindow": [
+        {
+          "index": 79,
+          "date": "2026-03-21",
+          "knownAt": 1774076460000,
+          "close": 100,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 80,
+          "values": {
+            "sma": 100,
+            "ema": 100,
+            "dema": 100,
+            "tema": 100
+          }
+        },
+        {
+          "index": 80,
+          "date": "2026-03-22",
+          "knownAt": 1774162860000,
+          "close": 130,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 81,
+          "values": {
+            "sma": 106,
+            "ema": 110,
+            "dema": 116.66666666666666,
+            "tema": 121.11111111111109
+          }
+        },
+        {
+          "index": 81,
+          "date": "2026-03-23",
+          "knownAt": 1774249260000,
+          "close": 130,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 82,
+          "values": {
+            "sma": 112,
+            "ema": 116.66666666666669,
+            "dema": 125.55555555555557,
+            "tema": 130
+          }
+        },
+        {
+          "index": 84,
+          "date": "2026-03-26",
+          "knownAt": 1774508460000,
+          "close": 130,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 85,
+          "values": {
+            "sma": 130,
+            "ema": 126.04938271604942,
+            "dema": 132.6337448559671,
+            "tema": 132.6337448559671
+          }
+        },
+        {
+          "index": 88,
+          "date": "2026-03-30",
+          "knownAt": 1774854060000,
+          "close": 130,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 89,
+          "values": {
+            "sma": 130,
+            "ema": 129.21963115378756,
+            "dema": 131.56073769242494,
+            "tema": 130
+          }
+        },
+        {
+          "index": 92,
+          "date": "2026-04-03",
+          "knownAt": 1775199660000,
+          "close": 130,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 93,
+          "values": {
+            "sma": 130,
+            "ema": 129.84585306741485,
+            "dema": 130.51382310861726,
+            "tema": 129.623196387014
+          }
+        },
+        {
+          "index": 93,
+          "date": "2026-04-04",
+          "knownAt": 1775286060000,
+          "close": 130,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 94,
+          "values": {
+            "sma": 130,
+            "ema": 129.89723537827658,
+            "dema": 130.37680361298598,
+            "tema": 129.6574512609218
+          }
+        },
+        {
+          "index": 199,
+          "date": "2026-07-19",
+          "knownAt": 1784444460000,
+          "close": 130,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 200,
+          "values": {
+            "sma": 130,
+            "ema": 130,
+            "dema": 130,
+            "tema": 130
+          }
+        }
+      ],
+      "current": {
+        "date": "2026-07-19",
+        "knownAt": 1784444460000,
+        "close": 130,
+        "issue": null,
+        "index": 199,
+        "consecutiveObservations": 200,
+        "status": "ok",
+        "values": {
+          "sma": 130,
+          "ema": 130,
+          "dema": 130,
+          "tema": 130
+        },
+        "unavailable": {}
+      }
+    },
+    "companyAction": {
+      "samplePurpose": "synthetic-arithmetic",
+      "asOf": 1784448000000,
+      "inputDateRange": [
+        "2026-01-01",
+        "2026-07-19"
+      ],
+      "inputCount": 200,
+      "inputSha256": "e45ae2197f9392e31c3ba945b5b2396238f7610386f340650ccc441dd0775798",
+      "inputFingerprint": "dbc3a9438382c6ef3da5131671a73e55fdd9db5f890957adc9e596adcfadcf27",
+      "status": "descriptive-only",
+      "reason": null,
+      "conventions": {
+        "sma": 5,
+        "ema": 5,
+        "dema": 9,
+        "tema": 13
+      },
+      "gaps": {
+        "price-basis-or-corporate-action": 1
+      },
+      "comparison": {
+        "status": "descriptive-only",
+        "reason": null,
+        "commonObservations": 175,
+        "adjacentPairs": 173,
+        "from": "2026-01-13",
+        "to": "2026-07-19",
+        "unit": "same input price units",
+        "commonDateFingerprint": "dd949c0432eb99d647c7d03e6be1e51e3db4165a1d4a73ac9fcb4617253f7115",
+        "inputMeanAbsoluteStep": 0,
+        "metrics": {
+          "sma": {
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "ema": {
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "dema": {
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "tema": {
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          }
+        },
+        "metricPolicy": "All four methods use the identical mature-date intersection; differences never bridge gaps. A null metric is unavailable, not zero."
+      },
+      "eventWindow": [
+        {
+          "index": 79,
+          "date": "2026-03-21",
+          "knownAt": 1774076460000,
+          "close": 100,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 80,
+          "values": {
+            "sma": 100,
+            "ema": 100,
+            "dema": 100,
+            "tema": 100
+          }
+        },
+        {
+          "index": 80,
+          "date": "2026-03-22",
+          "knownAt": 1774162860000,
+          "close": null,
+          "issue": "price-basis-or-corporate-action",
+          "status": "unknown",
+          "consecutiveObservations": 0,
+          "values": {
+            "sma": null,
+            "ema": null,
+            "dema": null,
+            "tema": null
+          }
+        },
+        {
+          "index": 81,
+          "date": "2026-03-23",
+          "knownAt": 1774249260000,
+          "close": 50,
+          "issue": null,
+          "status": "warmup",
+          "consecutiveObservations": 1,
+          "values": {
+            "sma": null,
+            "ema": null,
+            "dema": null,
+            "tema": null
+          }
+        },
+        {
+          "index": 84,
+          "date": "2026-03-26",
+          "knownAt": 1774508460000,
+          "close": 50,
+          "issue": null,
+          "status": "warmup",
+          "consecutiveObservations": 4,
+          "values": {
+            "sma": null,
+            "ema": null,
+            "dema": null,
+            "tema": null
+          }
+        },
+        {
+          "index": 88,
+          "date": "2026-03-30",
+          "knownAt": 1774854060000,
+          "close": 50,
+          "issue": null,
+          "status": "warmup",
+          "consecutiveObservations": 8,
+          "values": {
+            "sma": 50,
+            "ema": 50,
+            "dema": null,
+            "tema": null
+          }
+        },
+        {
+          "index": 92,
+          "date": "2026-04-03",
+          "knownAt": 1775199660000,
+          "close": 50,
+          "issue": null,
+          "status": "warmup",
+          "consecutiveObservations": 12,
+          "values": {
+            "sma": 50,
+            "ema": 50,
+            "dema": 50,
+            "tema": null
+          }
+        },
+        {
+          "index": 93,
+          "date": "2026-04-04",
+          "knownAt": 1775286060000,
+          "close": 50,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 13,
+          "values": {
+            "sma": 50,
+            "ema": 50,
+            "dema": 50,
+            "tema": 50
+          }
+        },
+        {
+          "index": 199,
+          "date": "2026-07-19",
+          "knownAt": 1784444460000,
+          "close": 50,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 119,
+          "values": {
+            "sma": 50,
+            "ema": 50,
+            "dema": 50,
+            "tema": 50
+          }
+        }
+      ],
+      "current": {
+        "date": "2026-07-19",
+        "knownAt": 1784444460000,
+        "close": 50,
+        "issue": null,
+        "index": 199,
+        "consecutiveObservations": 119,
+        "status": "ok",
+        "values": {
+          "sma": 50,
+          "ema": 50,
+          "dema": 50,
+          "tema": 50
+        },
+        "unavailable": {}
+      }
+    },
+    "lateKnown": {
+      "samplePurpose": "synthetic-arithmetic",
+      "asOf": 1784448000000,
+      "inputDateRange": [
+        "2026-01-01",
+        "2026-07-19"
+      ],
+      "inputCount": 200,
+      "inputSha256": "07f29beecfa9b9a45d746733cd1a7e9a1cfbec0f270fa06af7f86ada66ddb3af",
+      "inputFingerprint": "8a4a36f4b07e59d651ae386757deb4b58a713f397c23fdf3f72ffc0e131ded0d",
+      "status": "descriptive-only",
+      "reason": null,
+      "conventions": {
+        "sma": 5,
+        "ema": 5,
+        "dema": 9,
+        "tema": 13
+      },
+      "gaps": {
+        "not-known-by-cutoff": 1
+      },
+      "comparison": {
+        "status": "descriptive-only",
+        "reason": null,
+        "commonObservations": 175,
+        "adjacentPairs": 173,
+        "from": "2026-01-13",
+        "to": "2026-07-19",
+        "unit": "same input price units",
+        "commonDateFingerprint": "dd949c0432eb99d647c7d03e6be1e51e3db4165a1d4a73ac9fcb4617253f7115",
+        "inputMeanAbsoluteStep": 0,
+        "metrics": {
+          "sma": {
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "ema": {
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "dema": {
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "tema": {
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          }
+        },
+        "metricPolicy": "All four methods use the identical mature-date intersection; differences never bridge gaps. A null metric is unavailable, not zero."
+      },
+      "eventWindow": [
+        {
+          "index": 79,
+          "date": "2026-03-21",
+          "knownAt": 1774076460000,
+          "close": 100,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 80,
+          "values": {
+            "sma": 100,
+            "ema": 100,
+            "dema": 100,
+            "tema": 100
+          }
+        },
+        {
+          "index": 80,
+          "date": "2026-03-22",
+          "knownAt": 1784448000001,
+          "close": null,
+          "issue": "not-known-by-cutoff",
+          "status": "unknown",
+          "consecutiveObservations": 0,
+          "values": {
+            "sma": null,
+            "ema": null,
+            "dema": null,
+            "tema": null
+          }
+        },
+        {
+          "index": 81,
+          "date": "2026-03-23",
+          "knownAt": 1774249260000,
+          "close": 110,
+          "issue": null,
+          "status": "warmup",
+          "consecutiveObservations": 1,
+          "values": {
+            "sma": null,
+            "ema": null,
+            "dema": null,
+            "tema": null
+          }
+        },
+        {
+          "index": 84,
+          "date": "2026-03-26",
+          "knownAt": 1774508460000,
+          "close": 110,
+          "issue": null,
+          "status": "warmup",
+          "consecutiveObservations": 4,
+          "values": {
+            "sma": null,
+            "ema": null,
+            "dema": null,
+            "tema": null
+          }
+        },
+        {
+          "index": 88,
+          "date": "2026-03-30",
+          "knownAt": 1774854060000,
+          "close": 110,
+          "issue": null,
+          "status": "warmup",
+          "consecutiveObservations": 8,
+          "values": {
+            "sma": 110,
+            "ema": 110,
+            "dema": null,
+            "tema": null
+          }
+        },
+        {
+          "index": 92,
+          "date": "2026-04-03",
+          "knownAt": 1775199660000,
+          "close": 110,
+          "issue": null,
+          "status": "warmup",
+          "consecutiveObservations": 12,
+          "values": {
+            "sma": 110,
+            "ema": 110,
+            "dema": 110,
+            "tema": null
+          }
+        },
+        {
+          "index": 93,
+          "date": "2026-04-04",
+          "knownAt": 1775286060000,
+          "close": 110,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 13,
+          "values": {
+            "sma": 110,
+            "ema": 110,
+            "dema": 110,
+            "tema": 110
+          }
+        },
+        {
+          "index": 199,
+          "date": "2026-07-19",
+          "knownAt": 1784444460000,
+          "close": 110,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 119,
+          "values": {
+            "sma": 110,
+            "ema": 110,
+            "dema": 110,
+            "tema": 110
+          }
+        }
+      ],
+      "current": {
+        "date": "2026-07-19",
+        "knownAt": 1784444460000,
+        "close": 110,
+        "issue": null,
+        "index": 199,
+        "consecutiveObservations": 119,
+        "status": "ok",
+        "values": {
+          "sma": 110,
+          "ema": 110,
+          "dema": 110,
+          "tema": 110
+        },
+        "unavailable": {}
+      }
+    },
+    "overflow": {
+      "samplePurpose": "synthetic-arithmetic",
+      "asOf": 1784448000000,
+      "inputDateRange": [
+        "2026-01-01",
+        "2026-07-19"
+      ],
+      "inputCount": 200,
+      "inputSha256": "577d9d742655b4b5952e26b948e142046ae7bcdc289c0322021e22cc1386d5ec",
+      "inputFingerprint": "8c4b349759958347c9134d6c415a9318b76be7098f8ca412ed9bd9bbd59e230b",
+      "status": "unknown",
+      "reason": "numerical-instability",
+      "conventions": {
+        "sma": 5,
+        "ema": 5,
+        "dema": 9,
+        "tema": 13
+      },
+      "gaps": {},
+      "comparison": {
+        "status": "descriptive-only",
+        "reason": null,
+        "commonObservations": 187,
+        "adjacentPairs": 186,
+        "from": "2026-01-13",
+        "to": "2026-07-18",
+        "unit": "same input price units",
+        "commonDateFingerprint": "1593954b54d82fed151bd60113a5f2c1b4a3a53536ee362845e348f1aec0b19d",
+        "inputMeanAbsoluteStep": 0,
+        "metrics": {
+          "sma": {
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "ema": {
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "dema": {
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          },
+          "tema": {
+            "meanAbsoluteTrackingError": 0,
+            "meanAbsoluteStep": 0,
+            "maximumTrailingEnvelopeExcess": 0
+          }
+        },
+        "metricPolicy": "All four methods use the identical mature-date intersection; differences never bridge gaps. A null metric is unavailable, not zero."
+      },
+      "eventWindow": [
+        {
+          "index": 79,
+          "date": "2026-03-21",
+          "knownAt": 1774076460000,
+          "close": 100,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 80,
+          "values": {
+            "sma": 100,
+            "ema": 100,
+            "dema": 100,
+            "tema": 100
+          }
+        },
+        {
+          "index": 80,
+          "date": "2026-03-22",
+          "knownAt": 1774162860000,
+          "close": 100,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 81,
+          "values": {
+            "sma": 100,
+            "ema": 100,
+            "dema": 100,
+            "tema": 100
+          }
+        },
+        {
+          "index": 81,
+          "date": "2026-03-23",
+          "knownAt": 1774249260000,
+          "close": 100,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 82,
+          "values": {
+            "sma": 100,
+            "ema": 100,
+            "dema": 100,
+            "tema": 100
+          }
+        },
+        {
+          "index": 84,
+          "date": "2026-03-26",
+          "knownAt": 1774508460000,
+          "close": 100,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 85,
+          "values": {
+            "sma": 100,
+            "ema": 100,
+            "dema": 100,
+            "tema": 100
+          }
+        },
+        {
+          "index": 88,
+          "date": "2026-03-30",
+          "knownAt": 1774854060000,
+          "close": 100,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 89,
+          "values": {
+            "sma": 100,
+            "ema": 100,
+            "dema": 100,
+            "tema": 100
+          }
+        },
+        {
+          "index": 92,
+          "date": "2026-04-03",
+          "knownAt": 1775199660000,
+          "close": 100,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 93,
+          "values": {
+            "sma": 100,
+            "ema": 100,
+            "dema": 100,
+            "tema": 100
+          }
+        },
+        {
+          "index": 93,
+          "date": "2026-04-04",
+          "knownAt": 1775286060000,
+          "close": 100,
+          "issue": null,
+          "status": "ok",
+          "consecutiveObservations": 94,
+          "values": {
+            "sma": 100,
+            "ema": 100,
+            "dema": 100,
+            "tema": 100
+          }
+        },
+        {
+          "index": 199,
+          "date": "2026-07-19",
+          "knownAt": 1784444460000,
+          "close": 1.7e+308,
+          "issue": null,
+          "status": "unknown",
+          "consecutiveObservations": 200,
+          "values": {
+            "sma": 3.4e+307,
+            "ema": null,
+            "dema": null,
+            "tema": null
+          }
+        }
+      ],
+      "current": {
+        "date": "2026-07-19",
+        "knownAt": 1784444460000,
+        "close": 1.7e+308,
+        "issue": null,
+        "index": 199,
+        "consecutiveObservations": 200,
+        "status": "unknown",
+        "values": {
+          "sma": 3.4e+307,
+          "ema": null,
+          "dema": null,
+          "tema": null
+        },
+        "unavailable": {
+          "ema": "numerical-instability",
+          "dema": "numerical-instability",
+          "tema": "numerical-instability"
+        }
+      }
+    }
+  }
+}

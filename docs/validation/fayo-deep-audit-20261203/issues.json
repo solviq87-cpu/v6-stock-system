@@ -225,6 +225,22 @@
           "evidence": "news-reader/receipt.json",
           "state": "fixed-targeted-new-commit-pending",
           "newDefectCount": 0
+        },
+        {
+          "baselineSha": "79d251bd06261415955e5e64c83b9bdfe28f1a14",
+          "integratedParent": "fb174fdd5b1b990afcdeacd4848b79fee99edff1",
+          "files": [
+            "V6_BO/src/core/adaptive-research-monitor.js",
+            "V6_BO/tests/adaptive-monitor-read-budget.test.js"
+          ],
+          "consumer": [
+            "GET /api/research/adaptive-latest",
+            "src/server/adaptive-monitor-view.js:readLatestAdaptiveReport",
+            "src/core/adaptive-research-monitor.js:readBytes"
+          ],
+          "evidence": "adaptive-reader/receipt.json",
+          "state": "fixed-local-integrated-gates-pending",
+          "newDefectCount": 0
         }
       ]
     }
@@ -246,5 +262,13 @@
       "state": "integration-in-progress-not-final-certified",
       "integrationTarget": "integration/fayo-final-be-20261203"
     }
-  ]
+  ],
+  "originalExitReview20261207": {
+    "receipt": "original-exit-review-20261207/receipt.json",
+    "originalRootCountWithQuantAudit": 10,
+    "verdict": "原记录缺陷及扩展已保留，无未闭合软件阻断；本批adaptive源码准确完整门禁与同树正常合并后按原A03退出条件生效",
+    "originalSignalMissingSessionLogResolution": "未找回旧会话；按原baseline精确blob有界重跑原两例补证，当前成功继承834实际CI",
+    "newDefectCountFromExtensions": 0,
+    "notClaimed": "全仓未审目录或生产现场全部认证"
+  }
 }

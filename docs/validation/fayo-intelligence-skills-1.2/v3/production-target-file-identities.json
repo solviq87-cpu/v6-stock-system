@@ -1,0 +1,120 @@
+{
+  "scope": "readonly-selected-program-files-not-whole-tree",
+  "productionChanged": false,
+  "rows": [
+    {
+      "path": "src/core/paper-durable-order-service.js",
+      "observedAt": "2026-12-05T20:32:00.293Z",
+      "ok": true,
+      "bytes": 5800,
+      "mtime": "2026-12-03T18:10:32.000Z",
+      "sha256": "1f344c9abcedb334eb8d22bebf9cede4f153620e55a0844e184201de7a166989",
+      "note": "仅返回大小/时间/哈希，绝不返回文件内容（保护 config/access/paper/data/durable）",
+      "matchingExaminedRefs": [
+        "0960c36366759cc33ee4dc20c7018ee16c26cff2",
+        "4a65e9d8",
+        "6c1766a6",
+        "c34aff46"
+      ]
+    },
+    {
+      "path": "src/core/paper-account-ledger.js",
+      "observedAt": "2026-12-05T20:32:02.801Z",
+      "ok": true,
+      "bytes": 11621,
+      "mtime": "2026-12-03T18:10:32.000Z",
+      "sha256": "1c77c76f3d231215dceb20ff17c6745bbea0db86ae16c6f6478a8fd35810d22f",
+      "note": "仅返回大小/时间/哈希，绝不返回文件内容（保护 config/access/paper/data/durable）",
+      "matchingExaminedRefs": [
+        "0960c36366759cc33ee4dc20c7018ee16c26cff2",
+        "4a65e9d8",
+        "6c1766a6",
+        "c34aff46",
+        "d668ae41"
+      ]
+    },
+    {
+      "path": "src/core/research-workspace-store.js",
+      "observedAt": "2026-12-05T20:32:11.750Z",
+      "ok": true,
+      "bytes": 15996,
+      "mtime": "2026-12-03T18:10:32.000Z",
+      "sha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63",
+      "note": "仅返回大小/时间/哈希，绝不返回文件内容（保护 config/access/paper/data/durable）",
+      "matchingExaminedRefs": [
+        "0960c36366759cc33ee4dc20c7018ee16c26cff2",
+        "4a65e9d8",
+        "6c1766a6",
+        "c34aff46",
+        "d668ae41"
+      ]
+    },
+    {
+      "path": "src/strategy/historical-session.js",
+      "observedAt": "2026-12-05T20:32:08.916Z",
+      "ok": true,
+      "bytes": 8419,
+      "mtime": "2026-12-03T18:10:32.000Z",
+      "sha256": "9e488343e67eb87901ccae2905e7af824714af2b7409dd910e8b520f95269eeb",
+      "note": "仅返回大小/时间/哈希，绝不返回文件内容（保护 config/access/paper/data/durable）",
+      "matchingExaminedRefs": [
+        "0960c36366759cc33ee4dc20c7018ee16c26cff2",
+        "4a65e9d8",
+        "6c1766a6",
+        "c34aff46",
+        "d668ae41"
+      ]
+    },
+    {
+      "path": "src/core/historical-universe.js",
+      "observedAt": "2026-12-05T20:31:56.819Z",
+      "ok": true,
+      "bytes": 10641,
+      "mtime": "2026-12-03T18:10:32.000Z",
+      "sha256": "741d5f1a484cb58ba494fc75339cfe72b7649c0d784c67e619bf8889ea982006",
+      "note": "仅返回大小/时间/哈希，绝不返回文件内容（保护 config/access/paper/data/durable）",
+      "matchingExaminedRefs": [
+        "0960c36366759cc33ee4dc20c7018ee16c26cff2",
+        "4a65e9d8",
+        "6c1766a6",
+        "c34aff46",
+        "d668ae41"
+      ]
+    },
+    {
+      "path": "src/core/system-readiness.js",
+      "observedAt": "2026-12-05T20:32:06.300Z",
+      "ok": true,
+      "bytes": 34143,
+      "mtime": "2026-12-03T18:10:32.000Z",
+      "sha256": "0d07222ff58290b9c3d474525062a845b80a10a10309ce29d326451d4117d07c",
+      "note": "仅返回大小/时间/哈希，绝不返回文件内容（保护 config/access/paper/data/durable）",
+      "matchingExaminedRefs": [
+        "0960c36366759cc33ee4dc20c7018ee16c26cff2",
+        "4a65e9d8"
+      ]
+    },
+    {
+      "path": "public/nova/operations.js",
+      "observedAt": "2026-12-05T20:32:18.025Z",
+      "ok": true,
+      "bytes": 136455,
+      "mtime": "2026-12-03T18:10:32.000Z",
+      "sha256": "92c9731ae0858641405c5761815b1b7071a3969cac3c0ce287981de4d57eea91",
+      "note": "仅返回大小/时间/哈希，绝不返回文件内容（保护 config/access/paper/data/durable）",
+      "matchingExaminedRefs": [
+        "0960c36366759cc33ee4dc20c7018ee16c26cff2",
+        "4a65e9d8",
+        "6c1766a6",
+        "c34aff46"
+      ]
+    },
+    {
+      "path": "config/system-governance.json",
+      "observedAt": "2026-12-05T20:32:15.142Z",
+      "ok": true,
+      "exists": false,
+      "matchingExaminedRefs": []
+    }
+  ]
+}

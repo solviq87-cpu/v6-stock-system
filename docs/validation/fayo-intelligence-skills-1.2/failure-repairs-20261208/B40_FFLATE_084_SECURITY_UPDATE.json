@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-B40-fflate-security-update-candidate",
+  "originalId": "B40",
+  "sourceBase": "d3680b55a3dfcf1ec03ed5bddc8849e6908be1ba",
+  "originalScope": "固定可信版本及校验值，检查许可证、漏洞、安装脚本和兼容性；不执行未知远程安装脚本。",
+  "oldLockBlob": "c6f7fc4a03124fce51336941fd70753bd58be348",
+  "oldManifestBlob": "fcdd482026a2f5e4796071bc896361c7c231dfac",
+  "package": {
+    "name": "fflate",
+    "oldVersion": "0.8.3",
+    "version": "0.8.4",
+    "upstreamCommit": "f64ca79db88dbb021bd9f16191dbe212ed66515d",
+    "upstreamTag": "3b574e8616dcc69b0c22e01775836e98872f6df8",
+    "tagSignatureVerified": false,
+    "release": "https://github.com/101arrowz/fflate/releases/tag/v0.8.4",
+    "publishedAt": "2026-12-07T05:45:38Z",
+    "license": "MIT",
+    "runtimeDependencyCount": 0,
+    "integrity": "sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==",
+    "integritySource": "three public independent lockfile diffs agree; actual registry tarball not fetched locally; npm ci on exact candidate must verify",
+    "lockSources": [
+      "https://github.com/janbaykara/ebook-scraper/pull/106/files",
+      "https://github.com/stalmok/musicxml-to-mnx/pull/64/files",
+      "https://github.com/elastic/kibana/pull/310086/files"
+    ],
+    "registry": "https://registry.npmjs.org/fflate/-/fflate-0.8.4.tgz"
+  },
+  "advisories": [
+    {
+      "id": "CVE-2026-45820",
+      "url": "https://github.com/advisories/GHSA-px8p-9vwx-vf98",
+      "finding": "0.8.3 patched original issue; do not count this again."
+    },
+    {
+      "id": "CVE-2026-142183",
+      "url": "https://www.openadvisories.org/vuln/CVE-2026-142183",
+      "finding": "0.8.3 affected; upstream 0.8.4 release describes ZIP hang fix and decompression bounds; conflicting cached scanner reports are not a complete audit."
+    },
+    {
+      "id": "CVE-2026-122146",
+      "url": "https://github.com/advisories/GHSA-3xf2-c6c2-98qc",
+      "finding": "Unreviewed, package/version fields unknown; no claim that 0.8.4 fixes this advisory."
+    }
+  ],
+  "sourceConsumer": {
+    "path": "V6_BO/scripts/build-fayo-static.js",
+    "blob": "88aa89c9fff4854e267252a4047493b7034942dd",
+    "exports": [
+      "inflateSync",
+      "strFromU8"
+    ],
+    "input": "builder-generated deflateRawSync packed text, no ZIP reader; retain embedded MIT notice and original browser checks"
+  },
+  "validation": {
+    "manifestAndLockJSONParsed": true,
+    "exactOtherPackagePositionsUnchanged": true,
+    "nonRootPositions": 78,
+    "actualInstall": "pending",
+    "actualNative": "pending",
+    "actualBrowser": "pending",
+    "formalAcceptance": "pending; B40 remaining applicable dependency and optional runtime scope still requires independent review"
+  },
+  "scope": "No new package, no new runtime function, no changes to optional Streamlit deployment or model environment; no production operation or new external fee. Retain historical evidence and do not replace its old hashes.",
+  "additionalExternalFees": 0
+}

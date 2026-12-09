@@ -61,3 +61,18 @@ test('shared evidence paths are checked only once, and unrelated root files are 
  const invalid=structuredClone(config);invalid.items[0].files=['access.json'];
  assert.throws(()=>buildReport(invalid,s,()=>true));
 });
+
+test('V3 scope maps all 32 requested modules to existing IDs without inventing completion',()=>{
+ const r=run(['status']),v=r.v3ScopeMapping;
+ assert.equal(v.moduleCount,32);assert.equal(v.effectiveTaskDenominator,null);assert.equal(v.completionRate,null);
+ assert.equal(v.originalManagementDenominatorChanged,false);assert.equal(r.governanceCount,50);
+ assert.ok(v.modules.every(m=>m.status==='ACCEPTANCE_NOT_ESTABLISHED'&&m.productionVerified===false&&m.developmentComplete===null));
+ assert.ok(v.modules.every(m=>m.sourceReferences.every(x=>r.items.some(item=>item.id===x.governanceId))));
+});
+test('V3 mapping refuses invalid references, duplicated IDs and invented verified status',()=>{
+ const skills=skillsRun(['status']);
+ for(const mutate of [c=>c.v3ScopeMapping.modules[0].governanceIds=[51],c=>c.v3ScopeMapping.modules[0].linkageIds=['L41'],c=>c.v3ScopeMapping.modules[1].id='V3-M01',c=>c.v3ScopeMapping.modules[0].productionVerified=true,c=>c.v3ScopeMapping.effectiveTaskDenominator=32]){
+  const c=structuredClone(config);mutate(c);assert.throws(()=>buildReport(c,skills,()=>true));
+ }
+ const legacy=structuredClone(config);delete legacy.v3ScopeMapping;assert.equal(buildReport(legacy,skills,()=>true).v3ScopeMapping,null);
+});

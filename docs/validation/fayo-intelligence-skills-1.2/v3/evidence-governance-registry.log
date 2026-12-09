@@ -1,0 +1,21 @@
+✔ original readiness exposes selected-file groups without turning them into accepted tasks (13.864189ms)
+✔ old, incoherent or authority-claiming manager receipts remain unknown (14.062647ms)
+✔ private diagnostics reject forged group counts and copy no source paths or private fields (6.671103ms)
+✔ paid, trial, quota and payment-method risks are refused before requests (1.449435ms)
+✔ unknown, expired or self-asserted approval cannot allow execution (0.388332ms)
+✔ unsafe execution, private-data transfer and privilege escalation are blocked (0.278719ms)
+✔ reference and local-only candidates do not obtain execution rights (0.440882ms)
+✔ real registry resolves 51 skills, 50 governance items and 20 health dimensions without health claims (48.913775ms)
+✔ missing evidence and invalid governance references never produce verified verdicts (27.449089ms)
+✔ local baseline reports actual point sample but no service performance claims (0.514091ms)
+✔ shared evidence paths are checked only once, and unrelated root files are refused (18.377323ms)
+✔ V3 scope maps all 32 requested modules to existing IDs without inventing completion (17.00348ms)
+✔ V3 mapping refuses invalid references, duplicated IDs and invented verified status (30.60785ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 273.269248

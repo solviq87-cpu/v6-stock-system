@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-09",
+  "sourceCommit": "daffc0780ced4ad9f1564a566d9056a0746d8279",
+  "originalTaskbook": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_B.txt",
+    "blob": "69766bf8e0316c9276deeeceb86db83987a9ae74",
+    "item": "04"
+  },
+  "scopeRule": "原B04：区分实时、延迟、历史、休市冻结、过期和无法核验，禁止旧数据冒充实时。以原时效识别及消费门禁为工程验收对象，不能借此认证真实上游实时供数；B02、B03、B10和L01独立。若原B04自身的实际分类或消费者仍有缺证，继续待验。",
+  "priorLedger": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_B50_UNIFIED_EVIDENCE.json",
+  "inheritedCI": {
+    "sourcePR": 890,
+    "exactHead": "6cf09a967b645262054f76f8cb472ddf64f7e5af",
+    "testedMerge": "9a2f43ab074cfb06e38463f27c086a0ac7540ec4",
+    "mergedSource": "6e41abbc901d34ea4b2ec36f85f373cdfab1e0eb",
+    "native": {
+      "run": 48112757674,
+      "job": 147642448227,
+      "tests": 15033,
+      "pass": 15033,
+      "fail": 0,
+      "skipped": 0
+    },
+    "browser": {
+      "run": 48112757812,
+      "job": 147641999670,
+      "conclusion": "success"
+    },
+    "commitCoverage": {
+      "run": 48112757797,
+      "conclusion": "success"
+    },
+    "comparison": "#890实际CI日志绑定受测头与旧基线；合并时实际额外变化为#886/#888/#889三个证据登记文件。之后#891仅新增B50证据登记，未改运行代码。"
+  },
+  "activation": {
+    "merged": false,
+    "currentFormal": {
+      "original141": 104,
+      "original41": 26,
+      "total": 130
+    },
+    "condition": "准确新组合原必要门禁成功、审核原B04全部自身退出条件、正常dev合并后按唯一原ID计入。若必须补齐真实实时正向认证等原B04自身条件而未取得证据，不结案。"
+  },
+  "summary": {
+    "denominator": 141,
+    "newIds": [
+      "B04"
+    ],
+    "acceptedIfOnlyThisCandidateActivated": 105,
+    "remainingIfOnlyThisCandidateActivated": 36,
+    "original41": 26,
+    "totalIfOnlyThisCandidateActivated": 131,
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "changes": [
+    {
+      "id": "B04",
+      "acceptedCandidate": true,
+      "assessment": "original-time-state-and-stale-data-use-gate",
+      "originalTarget": "区分实时、延迟、历史、休市冻结、过期和无法核验，禁止旧数据冒充实时。",
+      "finding": "既有共享报价视图按原报价时间而非列表或接收时钟识别新近观察、过期、未来、缺失/畸形，并保留同一行价格及证据。原新近公开观察标记recent-unverified，verifiedLive=false；源授权及真实实时认证不由15秒推断。原#890补上明确延迟标记：七种mode/status/freshness/source输入在原记录及快照投影均保持delayed身份及原时点、拒绝成交和通知，不把延迟伪作当前。原独立历史价及历史收盘不作为新报价，跨中国日期标记过期并保留原价格与时点；休市用上个交易日有效档并保留原日，下一开市旧价仍是历史，关闭时段拒绝纸面成交及不合规强制刷新。原仪表盘、风险投影和实际隔离HTTP持久市场发布到独立消费者的回执均绑定原时点和缺失状态；原成交及提醒负面门禁保持。原真实历史生产只读快照的5576行原报价时点/交易日均缺失且交易和通知资格为0，作为真实异常样本而非现网已修或供数正常的证明。",
+      "sourceBlobs": {
+        "V6_BO/src/core/quote-observation-view.js": "718cc6cf574c60fe681e81cccbfcbfade7f67f00",
+        "V6_BO/tests/quote-observation-view.test.js": "83c5dc44589b43b25c7001da1372aa9ccad61352",
+        "V6_BO/src/core/public-quote-endpoint-health.js": "0e43501bbd581ae9d82daebbe4fb10f44bebaecd",
+        "V6_BO/src/core/market-display-snapshot.js": "85bad265708ac3b1eb5c731383583ec6358b7a42",
+        "V6_BO/src/core/system-readiness.js": "922d95847e3cd39e83e035cdf1788b2819b6cf42",
+        "V6_BO/src/core/dashboard-view.js": "3454793e7be6be04dad0bc00c0a139627f4dd5f5",
+        "V6_BO/src/core/risk-evidence-view.js": "a09f74cdd6484e7a9ec668172d03df9b36e2cb34",
+        "V6_BO/tests/limit-review-verification.test.js": "9cc412490768f1a7def8225da8dade24fcc1b2a3"
+      },
+      "nativeEvidence": [
+        {
+          "number": 11167,
+          "title": "display reports provider time with strict 15-second bounds and never grants trade certification"
+        },
+        {
+          "number": 11168,
+          "title": "missing or malformed original evidence stays unknown despite recent receive times"
+        },
+        {
+          "number": 11170,
+          "title": "fresh list receipt does not mask unknown, old or future per-stock observations in risk view"
+        },
+        {
+          "number": 11171,
+          "title": "snapshot regeneration expires original rows without changing their price or strategy ordering"
+        },
+        {
+          "number": 11173,
+          "title": "negative quote mode aliases and malformed supplied date survive candidate projection",
+          "note": "#890原同一测试内实际执行七种延迟声明与快照读回断言；未新增测试项目。"
+        },
+        {
+          "number": 11174,
+          "title": "a recent quote crossing China-local midnight is historical, not current; original price and clocks stay intact"
+        },
+        {
+          "number": 11176,
+          "title": "explicit non-market price bases cannot be counted as fresh market quotes across display and risk evidence"
+        },
+        {
+          "number": 11177,
+          "title": "ordinary observed prices and dated historical marks keep their distinct display semantics"
+        },
+        {
+          "number": 7903,
+          "title": "休市午夜使用上个交易日收盘档，不因本机日期变更重复换档"
+        },
+        {
+          "number": 8178,
+          "title": "Monday open with only Friday quotes stays explicitly historical and preserves public plan cards"
+        },
+        {
+          "number": 10497,
+          "title": "closed-market stale public snapshots retain raw time but never become realtime consensus"
+        },
+        {
+          "number": 5995,
+          "title": "L38 original durable market publication reaches independent HTTP readers without advancing a failed or stale quote"
+        },
+        {
+          "number": 9159,
+          "title": "missing, stale, future, wrong-day, suspended, partial and sealed quotes never invoke execution; original gate rejection stays pending"
+        },
+        {
+          "number": 9324,
+          "title": "stale, missing, future, wrong-day, fabricated and conflicting-source quotes produce no usable observation or alert"
+        },
+        {
+          "number": 14740,
+          "title": "session closure refuses a fresh paper quote before delayed effective-state timers fire"
+        },
+        {
+          "number": 14817,
+          "title": "closed-session forced quote/history requests are blocked while explicitly requested research remains bounded"
+        }
+      ],
+      "productionEvidence": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/B06-actual-cache-evidence.json",
+        "blob": "c91a8cc7e7a520859f0308dfd1e4db15d93669cc",
+        "asOf": "2026-12-07T05:15:46.292Z",
+        "rows": 5576,
+        "missingQuoteAt": 5576,
+        "missingTradeDate": 5576,
+        "canTrade": 0,
+        "canNotify": 0,
+        "note": "历史生产真实缺项回执，未重新读生产或外呼。不是实际盘中新鲜/延迟供应商正向验证，不认证最新生产部署。"
+      },
+      "retainedBoundary": "当前候选仅针对原时效门禁识别、降级、隔离及禁止旧价冒作实时的原工程目标。真实盘中上游授权与报价时点正向样本、所有生产消费者同口径、当前生产实际运行版本依原现场编号保留。不能把recent-unverified称为verifiedLive；如果审核认定B04原自身仍需真实实时/延迟样本闭环，则不得将本候选计入。"
+    }
+  ],
+  "unchanged": "仅新增一份原验收证据登记；不改运行源码、测试、依赖、配置、生产、账户、通知、权限，不新增费用，不再次检测外部阻塞。"
+}

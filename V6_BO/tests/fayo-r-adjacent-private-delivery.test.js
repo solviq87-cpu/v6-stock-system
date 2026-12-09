@@ -26,9 +26,11 @@ const routes=[
 ];
 function named(name){const a=source.indexOf('function '+name+'('),b=source.indexOf('\n}\n',a);assert.ok(a>=0&&b>a,name);return source.slice(a,b+2);}
 function block(anchor){const a=source.indexOf(anchor),next=/\n  if\s*\(/g;next.lastIndex=a+4;const b=next.exec(source)?.index;assert.ok(a>=0&&b>a,anchor);return source.slice(a,b);}
-for(const [id,verb,anchor]of routes)for(const change of ['none','revoked','role-restored'])test('original '+id+' private delivery after '+change,async()=>{
- let resolve;const pending=new Promise(r=>resolve=r),state={allowed:true,calls:0},out={};
+for(const [id,verb,anchor]of routes)for(const change of id==='automatic-evidence'?['none','revoked','role-restored','failed','failed-revoked']:['none','revoked','role-restored'])test('original '+id+' private delivery after '+change,async()=>{
+ let resolve,reject;const pending=new Promise((r,j)=>{resolve=r;reject=j;}),state={allowed:true,calls:0},out={};
  const work=()=>{state.calls++;return pending;},marker='private-fixture-'+id;
+ const reuseMarker='private-reuse-fixture';
+ if(id==='automatic-evidence')Object.defineProperty(work,'reuseStats',{value:()=>({scope:reuseMarker,requests:1})});
  const result={ok:true,result:{evidence:marker},evidence:marker};
  const p=id==='holdings'||id==='learn-status'||id.startsWith('risk-workbench')?'/api/'+id:'/api/research/'+id;
  const payload=id==='strategy36/observe'?{symbol:'600000'}:id==='learn-status'?{force:true}:{};
@@ -46,8 +48,25 @@ for(const [id,verb,anchor]of routes)for(const change of ['none','revoked','role-
  vm.runInContext(source.match(/^function isEditorReq\([^\n]+$/m)[0]+'\n'+named('json')+'\n'+named('requireEditor'),context);
  const running=vm.runInContext('(async()=>{'+block(anchor)+'\n})()',context);
  assert.equal(state.calls,1,id);
- if(change==='revoked')state.allowed=false;if(change==='role-restored')revokeNoticeAuthority();resolve(result);
+ if(change==='revoked'||change==='failed-revoked')state.allowed=false;if(change==='role-restored')revokeNoticeAuthority();
+ if(change.startsWith('failed'))reject(Error(marker));else resolve(result);
  await running;await new Promise(setImmediate);
- if(change==='none'){assert.equal(out.status,200);assert.ok(out.raw.includes(marker));}
- else{assert.equal(out.status,403);assert.ok(!out.raw.includes(marker));}
+ if(change==='none'){assert.equal(out.status,200);assert.ok(out.raw.includes(marker));
+  if(id==='automatic-evidence'&&source.includes('reuse:automaticResearch.reuseStats()'))assert.deepEqual(out.body.reuse,{scope:reuseMarker,requests:1});
+ }
+ else if(change==='failed'){assert.equal(out.status,422);assert.equal(out.body.error,marker);assert.deepEqual(out.body.reuse,{scope:reuseMarker,requests:1});}
+ else{assert.equal(out.status,403);assert.ok(!out.raw.includes(marker));assert.ok(!out.raw.includes(reuseMarker));}
+});
+
+test('B26 actual authenticated HTTP failure returns only aggregate reuse counts to the editor',{timeout:20000},async t=>{
+ const {createFixture}=require('./helpers/v6-studio-fixture'),app=await createFixture({count:0});t.after(()=>app.close());
+ // Invalid identity is rejected before history loading; the fixture also denies
+ // external network. No supplier or model is contacted for this HTTP contract.
+ const url='/api/research/automatic-evidence?symbol=invalid-code';
+ const failure=await app.request(url);assert.equal(failure.status,422);assert.equal(failure.body.ok,false);
+ assert.equal(failure.headers['cache-control'],'no-store');assert.equal(failure.body.reuse.scope,'automatic-evidence-process-local');
+ assert.equal(failure.body.reuse.historyAdapterCalls,0);assert.equal(failure.body.reuse.decisionComputations,0);
+ assert.equal(failure.body.reuse.cachedResults,0);assert.equal(failure.body.result,undefined);
+ for(const token of ['',app.viewerToken]){const denied=await app.request(url,'GET',null,token);
+  assert.ok(denied.status===403||denied.body.locked===true);assert.equal(denied.body.reuse,undefined);}
 });

@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "phase": "original-causal-cycle-and-fixed-probe-research",
+  "original41Id": "D01",
+  "originalResearchIds": [
+    "S2-A01",
+    "S2-A05",
+    "S3-A08"
+  ],
+  "inheritedResearchIds": [
+    "S4-A05"
+  ],
+  "baseCommit": "67939da5313f03c91a70044294d6a92fc459a33a",
+  "precedingPhaseCommit": "8f648abf2688d92adaaefbd02f0e73b91378902d",
+  "status": "offline-engineering-verified-research-not-promoted",
+  "original41AcceptedDelta": 0,
+  "implementation": {
+    "newFormula": "causal MAMA/FAMA and approximate Hilbert period, within original research-causal-cycle.js",
+    "fixedWarmup": 33,
+    "firstArithmeticObservation": 13,
+    "commonBaselineInput": "Admitted HL2, same SMA/EMA baseline dates",
+    "existingS4ImplementationBytesUnchanged": true,
+    "existingCloseStudyUnchanged": true,
+    "framaFix": "Subnormal high-low range must be normalized as a dimensionless ratio before window division.",
+    "sourceConventionClarifications": [
+      "KAMA flat ER0 vs pinned Lean ER1",
+      "rolling-CMO VIDYA vs pinned Lean recursive/Wilder CMO"
+    ],
+    "originalConsumer": "runStoredEvolutionDiagnostics -> runEvolutionDiagnostics.stage2CausalCycles -> private diagnostic event -> buildEvolutionReport.statistics.diagnostics",
+    "identity": "Actual recursive diagnosis source closure covers both files; old fingerprint fails after only helper/cycle bytes change.",
+    "archivePolicy": "Summary/current/hash only; no full point archive; existing2MiB private-event limit unchanged."
+  },
+  "validation": [
+    {
+      "file": "focused.txt",
+      "command": "node --test tests/research-stage2-causal-mesa.test.js tests/research-stage2-adaptive-averages.test.js tests/research-stage2-moving-averages.test.js",
+      "tests": 34,
+      "pass": 34,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "exitCode": 0
+    },
+    {
+      "file": "consumer-regression.txt",
+      "command": "node --test tests/evolution-statistics.test.js tests/evolution-http.test.js tests/evolution-sources-http.test.js tests/evolution-workflow-diagnostic-version.test.js tests/research-stage4-indicator-evidence.test.js tests/research-stage4-indicator-failure.test.js tests/research-stage4-indicators-a.test.js tests/research-stage4-indicators-a2.test.js tests/stage2-indicator-contract.test.js tests/research-stage4-causal-boundaries.test.js",
+      "tests": 94,
+      "pass": 94,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "exitCode": 0
+    }
+  ],
+  "validationScope": "Original targeted consumers and the changed formula/admission/identity/capacity risks. These128 local checks are not a full-suite or hosted-CI claim.",
+  "static": {
+    "node": "v24.22.3",
+    "npm run check": {
+      "exitCode": 0,
+      "log": "static-check.txt"
+    },
+    "npm run check:tactics": {
+      "exitCode": 0,
+      "log": "types-check.txt",
+      "scope": "Original fixed tsconfig.json includes only src/data/tactics.ts. Passing this gate is not type checking of the new JavaScript."
+    },
+    "node --check": {
+      "exitCode": 0,
+      "checkedFiles": 7,
+      "log": "node-checks.txt",
+      "scope": "Actual new/changed source, tests and study scripts; syntax only."
+    },
+    "git diff --check": {
+      "exitCode": 0
+    },
+    "logNormalization": "Trailing blank output lines removed from types-check.txt after staged whitespace check; command, warning and exit status unchanged.",
+    "whitespaceCorrection": {
+      "initialStagedExitCode": 2,
+      "reason": "New types-check.txt had an extra final blank line.",
+      "repair": "Normalize only the log ending; no source or test behavior changed."
+    }
+  },
+  "capacity": {
+    "file": "capacity.json",
+    "actualInputObservations": 6000,
+    "sharedMatureCounts": {
+      "all12Adaptive": 3006,
+      "mamaFamaSmaEma": 5968
+    },
+    "summaryBytes": 9961,
+    "singleRunTimesMilliseconds": {
+      "stage2AdaptiveAverages": 1467.323674,
+      "stage2CausalCycles": 135.83219200000008
+    },
+    "scope": "Synthetic software fixture, one local run, not a service latency SLA or real historical dataset.",
+    "eventCapBytes": 2097152,
+    "inputMutated": false
+  },
+  "privateReadback": {
+    "actualOriginalProducerAndReader": true,
+    "inputObservations": 160,
+    "sharedMatureObservations": 128,
+    "inputSource": "isolated-fixture",
+    "temporaryPrivateArchiveOnly": true,
+    "originalInputEventUnchanged": true,
+    "storedSummaryReadBack": true,
+    "liveAccountOrProduction": false,
+    "availability": "Original post-computation journal recordedAt is actual diagnostic availability; per-point inputAvailableAt is not backdated by phase/response lag."
+  },
+  "cycleStudy": {
+    "file": "cycle-study.json",
+    "cases": 9,
+    "observationsPerCase": 1200,
+    "fixedBurnIn": 400,
+    "stationaryMeanAbsoluteErrors": {
+      "stationary-10": 0.0888487023254935,
+      "stationary-20": 0.01702628580730595,
+      "stationary-40": 0.0935705456539716,
+      "stationary-100": 50
+    },
+    "period20To40TrackingDelay": 29,
+    "clippedSyntheticOnly": true,
+    "realLimitUpRegimeValidation": "unknown"
+  },
+  "fixedProbeStudy": {
+    "file": "response-study.json",
+    "cases": 3,
+    "outputsPerCase": 14,
+    "commonMatureObservations": [
+      206,
+      206,
+      206
+    ],
+    "axes": [
+      "first available output",
+      "threshold crossing delay",
+      "observed duration with censoring",
+      "1/3/5 input reversion and output reversion with separate denominators",
+      "comparable first crossing lead vs SMA/EMA"
+    ],
+    "registeredFinancialSignals": false,
+    "historicalSignalFailureRate": "unknown"
+  },
+  "historicalPhase1": "The preceding phase receipt/source-review remains immutable and documents then-unfinished A05/A08 work. This phase supplies that offline mathematics and those fixed numerical probes. It does not rewrite historical validation or claim previously unavailable real evidence.",
+  "remaining": {
+    "financialContribution": "unknown: no matched independent real sample improvement after same-definition frozen signals, availability, costs and mature outcomes.",
+    "realSignalFailureRate": "unknown: the mathematical probe rates cannot substitute for original real signal definitions/outcomes.",
+    "cycleAccuracy": "Only listed deterministic synthetic cases measured. No universal convergence, true-cycle discovery, live regime validation or profitable-signal claim.",
+    "promotion": "research-not-promoted; D01 and original41 acceptance count unchanged."
+  },
+  "actions": {
+    "newMarketDataRequests": 0,
+    "newDependencies": 0,
+    "newFees": 0,
+    "productionWrites": 0,
+    "notificationSends": 0,
+    "trades": 0,
+    "original141LedgerChanged": false,
+    "original41LedgerChanged": false,
+    "sharedHandoffOrDeploymentChanged": false
+  },
+  "rollback": "Local D01-only changes can be reverted as a commit. No live data, configuration, external dependency or production state changed.",
+  "sourceManifest": {
+    "V6_BO/src/core/evolution-research-statistics.js": {
+      "bytes": 79338,
+      "sha256": "303b0392ce22c0b0850e2f37e2692dcf731638286dfbd00478b7e90b85c86480"
+    },
+    "V6_BO/src/core/research-adaptive-moving-averages.js": {
+      "bytes": 14253,
+      "sha256": "f9cdc89beb027b392453bf3cf534e3cde1be032d53ff6e91673a474fb2f3dfea"
+    },
+    "V6_BO/src/core/research-causal-cycle.js": {
+      "bytes": 13621,
+      "sha256": "e12891a17f140f7fb561eed841218f9ec12c1e990289c7a19da83ee92c00e51b"
+    },
+    "V6_BO/tests/research-stage2-adaptive-averages.test.js": {
+      "bytes": 18234,
+      "sha256": "c1c12c1212c99157e90d2018261f71ac739f154d11dc2c4bc1678a0cd6edde20"
+    },
+    "V6_BO/tests/research-stage2-causal-mesa.test.js": {
+      "bytes": 13490,
+      "sha256": "8883a95bf6c5c3fae91d2028cfc4d7a88493011e41c842d0da1023c1be20ac1d"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/capacity.json": {
+      "bytes": 935,
+      "sha256": "15537a51d8c02d2f8c598822a5f411e5010e8cbf26345932ad0a2e25172b4fee"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/consumer-regression.txt": {
+      "bytes": 12495,
+      "sha256": "5f225c864ea78799ebb153f2afd63b6c931c8ad69cb87ad5ae9cf0a441b3566b"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/cycle-study.cjs": {
+      "bytes": 5951,
+      "sha256": "caf03fca980e361bf12722089b142e4e9f990e35b4e25e77dce5b4b404587eed"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/cycle-study.json": {
+      "bytes": 16812,
+      "sha256": "652328f03f3c346a1b50d85496a5dbe081dc34c29fe0cfe597669de24c0f56ff"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/focused.txt": {
+      "bytes": 4393,
+      "sha256": "d0f440beb78c986e25c9fe59d8d6b77044effb845b73014f5c5e09aebcab7f3e"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/node-checks.txt": {
+      "bytes": 1187,
+      "sha256": "8f00ee6ad975dcc96f2bd622ad797ee2abd1f5a1535ab6751d0790e3614eaf5f"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/response-study.cjs": {
+      "bytes": 6330,
+      "sha256": "adea63d7e9dbad2f4c5bd2102ce4392c4a66cc1d550836c90fb970e04cccbef1"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/response-study.json": {
+      "bytes": 283101,
+      "sha256": "a04f803b5189101546e3a482de5805a3a539af792a04ba5abf40ce1f39ba03f2"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/source-review.json": {
+      "bytes": 12302,
+      "sha256": "5df9f9c5a568025f740d78ccfc5398e20189712611808fea42973e568410ce83"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/static-check.txt": {
+      "bytes": 3140,
+      "sha256": "7aa651cc37dfea0753c1f2328e8d258749aa347fbe4be7d779b75534a0eaf404"
+    },
+    "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d01-cycle-20261208/types-check.txt": {
+      "bytes": 204,
+      "sha256": "c4960c23f72a69972a69f5c089efab50c5f3c789bbff5ccc35e7ef4e545b51cd"
+    }
+  }
+}

@@ -112,3 +112,44 @@ test('an imported price path cannot certify historical universe membership or th
  assert.equal(target().status,'paper-estimate');
  data.stocks[0].bars[35].statusKnownAt++;assert.equal(target().status,'blocked');
 });
+
+test('explicit internally reversed availability clocks cannot certify a before-entry receipt',()=>{
+ const cutoff=Date.parse(dates[34]+'T09:30:00+08:00');
+ const base={...signal,signalAt:cutoff-5000,knownAt:cutoff-4000,recordedAt:cutoff-1000};
+ for(const patch of [{availableAt:cutoff-4500},{firstKnownAt:cutoff-500,availableAt:cutoff-1000},
+  {firstKnownAt:cutoff-500},{receivedAt:cutoff-500}]){
+  const evidence=['fourteen','bazi','gpt','python'].map(system=>({...base,system,...(system==='gpt'?patch:{})}));
+  const r=attributeIndependentStrategies(history,{evidence}),bad=r.records[2];
+  assert.equal(bad.receipt.status,'invalid-or-late');assert.equal(bad.outcome.status,'blocked');
+  assert.equal(r.matchedAttribution.comparable,0);assert.equal(r.matchedAttribution.lateOrInvalidReceipt,1);
+  assert.equal(r.records[0].outcome.status,'paper-estimate');
+ }
+});
+test('partial receipts still reject explicit chronology conflicts instead of ignoring missing core fields',()=>{
+ const at=Date.parse(dates[33]+'T16:00:00+08:00');
+ for(const patch of [{knownAt:at+1,availableAt:at},{firstKnownAt:at+1,availableAt:at},
+  {firstKnownAt:at+1,recordedAt:at},{receivedAt:at+1,recordedAt:at}]){
+  const r=attributeIndependentStrategies(history,{evidence:[{...signal,...patch}]});
+  assert.equal(r.records[0].receipt.status,'invalid-or-late');assert.equal(r.systems.fourteen.paperTrades,0);
+ }
+});
+test('the original replay keeps contradictory clocks out of per-version returns and matched comparisons',()=>{
+ const {replayStrategyEvidence}=require('../src/core/strategy-evidence-replay');
+ const at=Date.parse(dates[33]+'T16:00:00+08:00');
+ const signals=['fourteen','bazi','gpt','python'].map(system=>({...signal,system,observedThrough:signal.date,evaluatorVersion:'receipt/v1',
+  signalAt:at,knownAt:at+1,recordedAt:at+4,...(system==='gpt'?{receivedAt:at+5}:{})}));
+ const r=replayStrategyEvidence(history,{source:'fixed-regression-input',generatedAt:dates[39]+'T16:00:00+08:00',signals});
+ const window=r.windows.unassigned;
+ assert.equal(r.receiptValidationVersion,'v6-independent-receipt-2');
+ assert.equal(window.systems.gpt.paperTrades,0);assert.equal(window.systems.gpt.versionSummaries[0].paperTrades,0);
+ assert.equal(window.matchedAttribution.comparable,0);assert.equal(window.records[2].receipt.status,'invalid-or-late');
+});
+test('equal numeric and ISO clocks, honest partial receipts and undated legacy evidence retain their meanings',()=>{
+ const at=Date.parse(dates[33]+'T16:00:00+08:00'),iso=new Date(at).toISOString();
+ const timed={...signal,signalAt:at,knownAt:iso,recordedAt:at,firstKnownAt:iso,receivedAt:at,availableAt:iso};
+ const before=structuredClone(timed),r=attributeIndependentStrategies(history,{evidence:[timed]});
+ assert.equal(r.records[0].receipt.status,'declared-before-entry');assert.equal(r.records[0].receipt.certified,false);
+ assert.equal(r.records[0].outcome.status,'paper-estimate');assert.deepEqual(timed,before);
+ assert.equal(attributeIndependentStrategies(history,{evidence:[{...signal,firstKnownAt:at,availableAt:iso}]}).records[0].receipt.status,'partial-receipt');
+ assert.equal(attributeIndependentStrategies(history,{evidence:[signal]}).records[0].receipt.status,'undated-receipt');
+});

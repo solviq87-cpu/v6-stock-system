@@ -34,7 +34,9 @@ function inspectPaperPlanEntry(input, {sealedUp, heldCount, monitorCapacity, lot
     scope: 'original-paper-account-observation',canTrade:false,writesAccount:false,reservesCash:false,...extra});
   if (!book || typeof feeFor !== 'function') return result(null, '原账户预检资料尚未齐备');
   try {
-    if(require('./account-safety-state').defensiveStatus(book).state==='restricted')
+    const defense=require('./account-safety-state').defensiveStatus(book);
+    if(!defense.stopSlotAvailable)return result(false,'原账户防御审计预算已满，无法记录下一次紧急停止；先核对原历史');
+    if(defense.state==='restricted')
       return result(false,'原账户防御状态限制新增风险，尚未取得明确解除审批');
   } catch { return result(null,'原账户防御状态完整性尚未核验'); }
   const reachedBuy = Symbol('original-plan-adapter-accepted');

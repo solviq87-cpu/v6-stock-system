@@ -8,6 +8,9 @@ function validNumber(v) {
   return (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '')) && Number.isFinite(Number(v));
 }
 const own=(object,key)=>Object.prototype.hasOwnProperty.call(object,key);
+// Shared by the official ensemble and its shadow comparison. A new version
+// under the same strategy ID is not an independent vote within one run.
+const strategyIdentity=s=>typeof s.id==='string'&&s.id.trim()?JSON.stringify(['id',s.id]):JSON.stringify(['legacy',s.family||s.name||'default',s.name||s.family||'unnamed']);
 function ruleSignature(rule) {
   if(!rule || typeof rule.field!=='string' || !rule.field.trim() || rule.field!==rule.field.trim())return null;
   if(rule.op==='between'){
@@ -42,9 +45,9 @@ function evaluateRule(snapshot, rule) {
   }
 }
 
-function evaluateStrategy(snapshot, strategy) {
+function evaluateStrategy(snapshot, strategy, {retainRuleEvidence=false}={}) {
   const rules = strategy && Array.isArray(strategy.rules) ? strategy.rules : [];
-  const hits = [];
+  const hits = [],counterEvidence=[];
   let score = 0;
   const ids=new Set(),signatures=new Set(),configurationErrors=[];
   for (const rule of rules) {
@@ -60,21 +63,27 @@ function evaluateStrategy(snapshot, strategy) {
       configurationErrors.push('DUPLICATE_RULE');continue;
     }
     signatures.add(signature);if(hasId)ids.add(rule.id);
-    if(evaluateRule(snapshot,rule)){
-      const weight=Number(rule.weight);
+    const matched=evaluateRule(snapshot,rule),weight=Number(rule.weight);
+    if(matched){
       score+=weight;
       hits.push({id:rule.id||rule.field,weight,label:rule.label||rule.field});
+    }
+    if(retainRuleEvidence&&(!matched||weight<0)){
+      const observed=snapshot&&own(snapshot,rule.field)&&validNumber(snapshot[rule.field]);
+      counterEvidence.push({id:rule.id||rule.field,field:rule.field,label:rule.label||rule.field,weight,
+        status:matched?'negative-weight-match':observed?'condition-not-met':'input-unavailable',
+        observedValue:observed?Number(snapshot[rule.field]):null});
     }
   }
   if(!Number.isFinite(score))configurationErrors.push('NONFINITE_RULE_SCORE');
   // A corrupt rule set must not contribute a partial score to the ensemble.
   if(configurationErrors.length)return {pass:false,score:0,minScore:validMinScore(strategy?.minScore)?Number(strategy.minScore):0,
-    hits:[],hitRate:0,configurationValid:false,configurationErrors:[...new Set(configurationErrors)]};
+    hits:[],hitRate:0,configurationValid:false,configurationErrors:[...new Set(configurationErrors)],...(retainRuleEvidence?{counterEvidence:[]}: {})};
   // A missing/invalid threshold or zero-hit strategy must not silently select a stock.
   const configuredMinScore = strategy && strategy.minScore;
   const thresholdValid = validMinScore(configuredMinScore);
   const minScore = thresholdValid ? Number(configuredMinScore) : 0;
-  return { pass: thresholdValid && rules.length > 0 && hits.length > 0 && score > 0 && score >= minScore, score, minScore, hits, hitRate: rules.length ? hits.length / rules.length : 0 };
+  return { pass: thresholdValid && rules.length > 0 && hits.length > 0 && score > 0 && score >= minScore, score, minScore, hits, hitRate: rules.length ? hits.length / rules.length : 0, ...(retainRuleEvidence?{counterEvidence}: {}) };
 }
 
-module.exports = { evaluateRule, evaluateStrategy, validMinScore };
+module.exports = { evaluateRule, evaluateStrategy, validMinScore, strategyIdentity };

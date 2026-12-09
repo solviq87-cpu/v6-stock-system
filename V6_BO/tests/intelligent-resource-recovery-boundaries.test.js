@@ -83,3 +83,24 @@ test('monitor does not enter downstream followup or daily queue on paused clock'
  const r=await monitor.runOnce();assert.equal(r.status,'paused-clock');assert.equal(calls,0);
  assert.equal(monitor.status({lifecycleOnly:true}).last.status,'paused-clock');assert.equal(Q.readStockObservationQueue(root,{now:at}).counts.attempts,0);
 });
+
+
+test('B44 malformed component evidence cannot become a normal readiness receipt',()=>{
+ for(const patch of [{missing:'unknown'},{missing:null},{reasonCodes:'OBSERVED'},{reasonCodes:['OBSERVED',null]},{reasonCodes:Array(1)}]){
+  const r=buildEvidenceGapLedger({components:[{id:'quotes',status:'normal',...patch}],dependencies:[],asOf:100});
+  assert.equal(r.observedNormal,0);assert.equal(r.gapCount,1);
+  assert.equal(r.rows[0].reasonCode,'NORMAL_RECEIPT_CONFLICT');assert.equal(r.rows[0].dispatchAllowed,false);
+ }
+ const good=buildEvidenceGapLedger({components:[{id:'quotes',status:'normal',missing:[],reasonCodes:['OBSERVED']}],dependencies:[],asOf:100});
+ assert.equal(good.observedNormal,1);
+});
+
+test('B44 an external-ready flag cannot hide malformed or nonempty missing evidence',()=>{
+ for(const missing of ['unverified',null,[null],Array(1),['unverified']]){
+  const r=buildEvidenceGapLedger({components:[],dependencies:[{id:'external',ready:true,missing}],asOf:100});
+  assert.equal(r.externalReady,0);assert.equal(r.rows[0].kind,'external-acceptance');
+  assert.equal(r.productionCertified,false);
+ }
+ const good=buildEvidenceGapLedger({components:[],dependencies:[{id:'external',ready:true,missing:[]}],asOf:100});
+ assert.equal(good.externalReady,1);assert.equal(good.productionCertified,false);
+});

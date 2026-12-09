@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "defectId": "41-D01-S4-A03-CURRENT-FAILURE-001",
+  "originalIds": [
+    "41-D01",
+    "fourth-stage-A03"
+  ],
+  "generatedAtBeijing": "2026-12-07T19:37:11+08:00",
+  "baselineHead": "88a5d133fafb194260957a4ddbfc6656dcbe3ace",
+  "baselineTree": "484ac546ef4e9567409b7c967f4f5be2cf686287",
+  "candidateHead": null,
+  "candidateIndexTree": "a7921b123be10e90baae59e85771f2d22b0ad2cd",
+  "candidateState": "two staged files in isolated worktree; no commit, push or merge",
+  "worktree": "/workspace/scratch/550f29389c34/research-d01-closeout",
+  "runtime": "v24.22.3",
+  "files": [
+    {
+      "path": "V6_BO/src/core/research-stage4-indicator-evidence.js",
+      "baselineBlob": "d436634befa85b3f258bf9a814d40b496d92f0f5",
+      "candidateBlob": "f774d3ef1d7dc87ac0beabb3b4a845ac09bd75b0",
+      "sha256": "f3f5ea9c0c207b733b17f9fc4d08bb4b64651c9f89e9b1137cbe3b1619dcce38"
+    },
+    {
+      "path": "V6_BO/tests/research-stage4-indicator-failure.test.js",
+      "baselineBlob": null,
+      "candidateBlob": "4869079654a3366652974280eacf1fd6475d5812",
+      "sha256": "8ce0831e0c7115b002a4c4d2bee9acbf888d9799518711a8faab1119294c84b5"
+    }
+  ],
+  "failure": {
+    "inputs": "finite positive unadjusted OHLC [1, 1.7e308, 1] on 2026-12-01/02/03; explicit isolated numeric boundary sample",
+    "helper": "unknown / numerical-instability / failedAt 2026-12-03, with two intact historical points",
+    "oldConsumer": "observedThrough 2026-12-03 but A03 status ok and old 2026-12-02 metrics",
+    "normalization": "Original fetchPublicStockHistory accepts injected raw Tencent decimal-string bytes as observed-unverified; no provider request was made.",
+    "actualConsumer": "Original private appendEvent/readEvents -> evidenceBars -> runStoredEvolutionDiagnostics -> saved diagnostic -> buildEvolutionReport readback"
+  },
+  "change": "Only current() in original indicator wrapper: an overall unknown calculation with retained points remains unknown, metrics null, original reason and failedAt retained. No formula change.",
+  "validation": {
+    "oldFailure": {
+      "path": "/workspace/scratch/550f29389c34/research-next/d01-old-failure.tap",
+      "sha256": "7e6a84adf668961617d95cc073f4fc84096bdce2f9d688c8d625a6adebfdbd26",
+      "tests": 3,
+      "pass": 1,
+      "fail": 2,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "focused": {
+      "path": "/workspace/scratch/550f29389c34/research-next/d01-fixed-focused.tap",
+      "sha256": "2cf9ccde50edcd15b8cdc7391813dc90650a5e974949b0bee7dd1855c4fb4092",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "consumerRegression": {
+      "path": "/workspace/scratch/550f29389c34/research-next/d01-consumer-regression.tap",
+      "sha256": "e46bf7c4e66c19ba22cd59341cf6c271cc3c92e7fd2e10d740cf6a5768fd6ce6",
+      "tests": 51,
+      "pass": 51,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "compatibility": {
+    "normalOutputComparisons": [
+      {
+        "bars": 3,
+        "identical": true,
+        "sha256": "e9bcc59ca0f63b10d94f81e64c831f7304d0363b856c7ce01d92abed0736248e"
+      },
+      {
+        "bars": 30,
+        "identical": true,
+        "sha256": "1658a90181f88a099c7e48679d95e547213d5d9158ccc3e0ee84eee946bdd519"
+      },
+      {
+        "bars": 360,
+        "identical": true,
+        "sha256": "f7654ffc747d59acd2d4c6bc3eaf678c8d7e7b8272027232e74bad78d996fce0"
+      }
+    ],
+    "comparisonMethod": "original fixed Git blob evaluated with the unchanged native dependencies; actual journal consumer separately tested",
+    "diagnosticImplementationFingerprint": "9c85edc92ca59ec0c2dea42be29c6ac76980402591c52a691646a7c63c63a4ed",
+    "wrapper": {
+      "path": "src/core/research-stage4-indicator-evidence.js",
+      "bytes": 8086,
+      "sha256": "f3f5ea9c0c207b733b17f9fc4d08bb4b64651c9f89e9b1137cbe3b1619dcce38",
+      "dependencies": [
+        "src/core/research-causal-cycle.js",
+        "src/core/research-fip.js",
+        "src/core/research-fracdiff.js",
+        "src/core/research-kalman-trend.js",
+        "src/core/research-momentum-split.js",
+        "src/core/research-risk-adjusted-strength.js",
+        "src/core/research-rsrs.js",
+        "src/core/research-theil-sen.js",
+        "src/core/research-trend-scan-labels.js"
+      ]
+    }
+  },
+  "commands": {
+    "focused": "node --test --test-reporter=tap V6_BO/tests/research-stage4-indicator-failure.test.js V6_BO/tests/research-stage4-indicator-evidence.test.js V6_BO/tests/research-stage4-indicators-a2.test.js",
+    "consumerRegression": "node --test --test-reporter=tap V6_BO/tests/evolution-model-cache.test.js V6_BO/tests/evolution-workflow-diagnostic-version.test.js V6_BO/tests/evolution-statistics.test.js",
+    "oldFailure": "node --test --test-reporter=tap V6_BO/tests/research-stage4-indicator-failure.test.js with only original wrapper bytes restored temporarily, then fixed bytes restored in finally"
+  },
+  "patch": {
+    "path": "/workspace/scratch/550f29389c34/research-next/d01-indicator-failure.patch",
+    "sha256": "19a878f5641fdd386662e92e187f0a6a4228db3a19c6501883f47cda8cb787f8"
+  },
+  "formalStatus": {
+    "D01": "pending; one reproducible consumer defect corrected locally only",
+    "original41": "12/41 from parent confirmed PR753 merge; this patch adds no accepted item",
+    "nextPR": 703
+  },
+  "production": {
+    "deployment": false,
+    "restart": false,
+    "externalMessages": false,
+    "marketProviderRequests": false,
+    "transactions": false,
+    "newCosts": false
+  },
+  "remaining": [
+    "Root integrate the two files and affected HANDOFF/DEPLOYMENT notes into original PR703, preserving original audit and shared branch semantics.",
+    "Run exact combined-tree mandatory checks; local Node24 verification is not a substituted CI pass.",
+    "D01 true independent sample-out contribution and original external requirements remain unaccepted."
+  ],
+  "rollback": "Revert only the wrapper/test patch; never alter immutable research source or diagnostic history. Original implementation fingerprint changes automatically reject stale cached diagnostics."
+}

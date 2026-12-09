@@ -19,7 +19,14 @@ function forPick(anchors,code,at){
 }
 function closingIndex(anchor,date,series,now,prior){
  if(!anchor||!date||Date.parse(date+'T15:10:00+08:00')>now)return null;
- const priorValid=prior?.target===date&&prior.code===anchor.code&&prior.startAt===anchor.quoteAt&&prior.startPrice===anchor.price;
+ // A stored reference hash is useful only when it authenticates these exact
+ // displayed fields. Never reuse an unrelated or internally changed quote.
+ const priorBase=prior?.target===date&&prior.code===anchor.code&&prior.startAt===anchor.quoteAt&&prior.startPrice===anchor.price&&
+  prior.startSource===anchor.source&&valid(prior.closePrice)&&typeof prior.endSource==='string'&&!!prior.endSource.trim()&&
+  Number.isSafeInteger(prior.receivedAt)&&prior.receivedAt>=Date.parse(date+'T15:00:00+08:00')&&prior.receivedAt<=now&&!clash(prior);
+ const priorValid=priorBase&&(prior.status==='conflict'?prior.changePct===null:
+  prior.status==='observed'&&Number.isFinite(prior.changePct)&&Math.abs(prior.changePct-(prior.closePrice/anchor.price-1)*100)<=1e-8&&
+  hash(prior.referenceHash)&&prior.referenceHash===digest([anchor,date,{price:prior.closePrice,source:prior.endSource,receivedAt:prior.receivedAt}]));
  if(priorValid&&prior.status==='conflict')return prior;
  const records=[];
  for(const group of series||[]){

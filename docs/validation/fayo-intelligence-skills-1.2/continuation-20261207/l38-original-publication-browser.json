@@ -1,0 +1,175 @@
+{
+  "scope": "actual nova app, isolated source/HTTP fixtures, not physical-device or production verification",
+  "browser": "143.0.7499.0",
+  "cases": [
+    {
+      "width": 390,
+      "kind": "authoritative empty and restoration",
+      "oldRows": 8,
+      "emptyRows": 0,
+      "recoveredRows": 8
+    },
+    {
+      "width": 390,
+      "kind": "optional pool failure and recovery",
+      "failedCurrentRows": 0,
+      "recoveredRows": 8
+    },
+    {
+      "width": 390,
+      "kind": "retained empty metadata without scan receipt stays unknown",
+      "unprovenZeroRejected": true,
+      "negativeVariants": [
+        {},
+        {
+          "count": 0,
+          "completeForScope": false
+        },
+        {
+          "count": 0,
+          "completeForScope": true,
+          "freezeUnavailable": true
+        },
+        {
+          "count": 2,
+          "completeForScope": true
+        },
+        {
+          "count": null,
+          "completeForScope": true
+        }
+      ],
+      "recoveredRows": 8
+    },
+    {
+      "width": 390,
+      "kind": "background completion, inactive pane and authority recovery",
+      "completionReads": 1,
+      "hiddenReads": 0,
+      "completionDelayMs": 804.43,
+      "completionAndRecoveryMs": 1932.25
+    },
+    {
+      "width": 390,
+      "kind": "push result, missed-event recovery and unrelated-event isolation",
+      "pushUpdateReads": 1,
+      "unrelatedHistoryReads": 0,
+      "deviceConfirmed": false
+    },
+    {
+      "width": 1366,
+      "kind": "authoritative empty and restoration",
+      "oldRows": 8,
+      "emptyRows": 0,
+      "recoveredRows": 8
+    },
+    {
+      "width": 1366,
+      "kind": "optional pool failure and recovery",
+      "failedCurrentRows": 0,
+      "recoveredRows": 8
+    },
+    {
+      "width": 1366,
+      "kind": "retained empty metadata without scan receipt stays unknown",
+      "unprovenZeroRejected": true,
+      "negativeVariants": [
+        {},
+        {
+          "count": 0,
+          "completeForScope": false
+        },
+        {
+          "count": 0,
+          "completeForScope": true,
+          "freezeUnavailable": true
+        },
+        {
+          "count": 2,
+          "completeForScope": true
+        },
+        {
+          "count": null,
+          "completeForScope": true
+        }
+      ],
+      "recoveredRows": 8
+    },
+    {
+      "width": 1366,
+      "kind": "background completion, inactive pane and authority recovery",
+      "completionReads": 1,
+      "hiddenReads": 0,
+      "completionDelayMs": 1314.42,
+      "completionAndRecoveryMs": 1945.82
+    },
+    {
+      "width": 1366,
+      "kind": "push result, missed-event recovery and unrelated-event isolation",
+      "pushUpdateReads": 1,
+      "unrelatedHistoryReads": 0,
+      "deviceConfirmed": false
+    },
+    {
+      "kind": "B05/L38 independent mobile and desktop shared prices, withdrawal and offline peer",
+      "widths": [
+        390,
+        1366
+      ],
+      "sameCommittedRead": true,
+      "recordPrice": 8.25,
+      "currentPrice": 14.56,
+      "withdrawnCurrent": "unknown",
+      "expiredCurrent": "unknown",
+      "recordBasis": "qfq",
+      "currentBasis": "unadjusted"
+    }
+  ],
+  "stateReads": 39,
+  "learningReads": 6,
+  "historyReads": 6,
+  "originalPublication": {
+    "scope": "original durable writer, original authenticated HTTP and actual nova assets; isolated synthetic source only",
+    "cases": [
+      {
+        "kind": "original durable publisher to two authenticated HTTP readers and real DOM",
+        "widths": [
+          390,
+          1440
+        ],
+        "sameCommittedFields": true,
+        "failedWriteRetainedPrevious": true,
+        "updatedPrice": 15.67,
+        "recordPrice": 8.25
+      },
+      {
+        "kind": "source invalidity and independent refresh/reopen",
+        "withdrawn": "unknown",
+        "future": "unknown",
+        "missing": "unknown",
+        "expired": "unknown",
+        "otherClientOffline": true,
+        "historyPreserved": true
+      }
+    ],
+    "sourceAssets": {
+      "390:/nova/app.js": "7db2a1bdfcba66f56617f89388a1db71a51bc574a1cd4f98f4d63e8e1a8c9beb",
+      "390:/nova/client.js": "47fa67f5f6b6c56258a9f34093c138b21c48f905659fe644b3426b0fb64b2215",
+      "390:/nova/market.js": "2bdd6b085ac4d574a3c5f9a6ec78326e8bc94177b3924c59027c2adb27d487dc",
+      "390:/nova/market-evidence.js": "5458858299798218acf248e240bd54c35cfcb662f8bc823db0f61defe5f0d747",
+      "1440:/nova/app.js": "7db2a1bdfcba66f56617f89388a1db71a51bc574a1cd4f98f4d63e8e1a8c9beb",
+      "1440:/nova/client.js": "47fa67f5f6b6c56258a9f34093c138b21c48f905659fe644b3426b0fb64b2215",
+      "1440:/nova/market.js": "2bdd6b085ac4d574a3c5f9a6ec78326e8bc94177b3924c59027c2adb27d487dc",
+      "1440:/nova/market-evidence.js": "5458858299798218acf248e240bd54c35cfcb662f8bc823db0f61defe5f0d747"
+    },
+    "requestCounts": {
+      "/api/lock/status": 3,
+      "/api/state": 24,
+      "/api/config": 15,
+      "/api/stream": 3,
+      "/api/research/shortline": 3,
+      "/api/mobile-digest": 8
+    },
+    "pageErrors": []
+  }
+}

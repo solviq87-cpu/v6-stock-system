@@ -27,6 +27,18 @@ const sellableOn = (lot, day) => lot.buyDate < day ? lot.sellableDate == null ||
 function availableLotQuantity(lot, day) {
   return sellableOn(lot, day) ? lot.quantity - (lot.reserved ?? 0) : 0;
 }
+// Shared with explicit corporate settlements; dates and reservation policy stay
+// in the original account validator, while aggregate/lot quantities have one gate.
+function validatePositionQuantities(pos) {
+  if (!plain(pos) || !Number.isSafeInteger(pos.quantity) || pos.quantity < 0 || !Array.isArray(pos.lots)) throw new Error('账户持仓数量或结构无效');
+  let quantity = 0;
+  for (const lot of pos.lots) {
+    if (!plain(lot) || !Number.isSafeInteger(lot.quantity) || lot.quantity <= 0) throw new Error('账户持仓批次数量或交易日期无效');
+    quantity += lot.quantity;
+    if (!Number.isSafeInteger(quantity)) throw new Error('账户持仓数量超出安全范围');
+  }
+  if (quantity !== pos.quantity) throw new Error('LOT_QUANTITY_MISMATCH: 账户持仓数量与批次合计不一致');
+}
 function validateAccount(account) {
   if (!plain(account) || account.schemaVersion !== 1 || !safeMoney(account.cash) || account.cash < 0 ||
       !plain(account.positions) || !Array.isArray(account.events) || !plain(account.eventHashes))
@@ -46,16 +58,13 @@ function validateAccount(account) {
   if (Object.keys(account.eventHashes).length !== ids.size)
     throw new Error('账户成交事件与幂等索引不一致');
   for (const [symbol, pos] of Object.entries(account.positions)) {
-    if (!/^\d{6}$/.test(symbol) || !plain(pos) || !Number.isSafeInteger(pos.quantity) || pos.quantity < 0 || !Array.isArray(pos.lots)) throw new Error('账户持仓数量或结构无效');
-    let quantity = 0;
+    if (!/^\d{6}$/.test(symbol)) throw new Error('账户持仓数量或结构无效');
+    validatePositionQuantities(pos);
     for (const lot of pos.lots) {
-      if (!plain(lot) || !Number.isSafeInteger(lot.quantity) || lot.quantity <= 0 || !validDate(lot.buyDate) ||
+      if (!validDate(lot.buyDate) ||
           (lot.sellableDate != null && (!validDate(lot.sellableDate) || lot.sellableDate < lot.buyDate || lot.sellableDate === lot.buyDate && !corporateSameDay(lot))) ||
           (lot.reserved != null && (!Number.isSafeInteger(lot.reserved) || lot.reserved < 0 || lot.reserved > lot.quantity))) throw new Error('账户持仓批次数量或交易日期无效');
-      quantity += lot.quantity;
-      if (!Number.isSafeInteger(quantity)) throw new Error('账户持仓数量超出安全范围');
     }
-    if (quantity !== pos.quantity) throw new Error('LOT_QUANTITY_MISMATCH: 账户持仓数量与批次合计不一致');
   }
 }
 function atomicWrite(file, value, faultInjector) {
@@ -163,4 +172,4 @@ function createPaperAccountLedger(filePath, { faultInjector } = {}) {
   }
   return Object.freeze({ transact, read });
 }
-module.exports = { createPaperAccountLedger, validateAccount, availableLotQuantity };
+module.exports = { createPaperAccountLedger, validateAccount, availableLotQuantity, validatePositionQuantities };

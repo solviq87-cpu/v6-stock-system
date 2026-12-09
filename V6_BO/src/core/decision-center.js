@@ -2,6 +2,7 @@
 const crypto=require('node:crypto');
 const {isDeepStrictEqual}=require('node:util');
 const {quoteSnapshotFields}=require('./quote-observation-view');
+const {usableFundingEvidence}=require('./decision-evidence');
 const fs=require('node:fs'),path=require('node:path');
 const AUTHORITY='fayo-decision-center',SCHEMA=1;
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
@@ -150,6 +151,12 @@ function buildCouncil(row,weather,now){
   {label:'已封存财报规则',known:Boolean(validFact),source:fact?.source||null,sourceAt:fact?.knownAt||null,
    sourceTimes:fact?.sourceTimes||[],text:fact?.reason||'缺少已封存财报、报告期与原始回执',formula:fact?.formula||null,inputs:fact?.inputs||[]}
  ],validFact?[]:fact?.missing?.length?fact.missing:['基本面评分与来源']);
+ const financialReview=row.financialReview;
+ fundamentals.scoreScope='原四项财报规则；完整财务排雷另列，不代表风险审批';
+ fundamentals.financialReview=financialReview;
+ fundamentals.evidence.push({label:'完整财务风险复核',known:financialReview?.status==='no-rule-risk-observed',
+  source:'原 financialHealth 财务、披露与估值证据',sourceAt:financialReview?.knownAt??null,
+  evidenceHash:financialReview?.evidenceHash??null,text:financialReview?.reason||'完整财务证据尚未核验'});
  const trend=dated&&finite(row.baziDims?.trend)&&row.baziDims.trend>=0&&row.baziDims.trend<=100?row.baziDims.trend:null;
  const trendReasons=Array.isArray(row.baziWhy?.trend)?row.baziWhy.trend:[row.baziWhy?.trend];
  const why=trendReasons.filter(value=>typeof value==='string'&&value.trim()).join('；');
@@ -158,13 +165,12 @@ function buildCouncil(row,weather,now){
   {label:'原技术依据',known:Boolean(dated&&why),source:'V6 原策略',sourceAt:row.strategyAt,text:why||'技术依据未提供'}
  ],trend!==null&&why?[]:['技术评分或原判断依据']);
  const fund=row.bazi?.fundsEvidence,originalFund=dated&&finite(row.baziDims?.fund)?row.baziDims.fund:null;
- const fundTime=fund?.sourceTimestamp,usableFund=dated&&fund?.observed===true&&finite(fund.net)&&typeof fund.source==='string'&&fund.source&&
-  validTime(fundTime)&&fundTime<=now&&chinaDay(fundTime)===day;
+ const fundTime=fund?.sourceTimestamp,usableFund=dated&&usableFundingEvidence(fund,{code:row.code,day,now});
  const funding=councilView('funding','资金面',usableFund?originalFund:null,[
   {label:'原资金评分',known:originalFund!==null,source:'V6 八字资金维度',sourceAt:row.strategyAt,text:originalFund!==null?'已有资金维度分 '+originalFund:'原资金评分未提供'},
-  {label:'实际资金数据',known:fund?.observed===true&&finite(fund?.net)&&Boolean(fund.source),source:fund?.source||null,sourceAt:fundTime??null,text:fund?.observed===true&&finite(fund?.net)?'原记录净额 '+fund.net+'；口径 '+(fund.method||'未注明'):'没有可核实资金净额'},
+  {label:'实际资金数据',known:Boolean(usableFund),source:fund?.source||null,sourceAt:fundTime??null,text:fund?.observed===true&&finite(fund?.net)?'原记录净额 '+fund.net+'；口径 '+(fund.method||'未注明'):'没有可核实资金净额'},
   {label:'资金原始时点',known:Boolean(usableFund),source:fund?.source||null,sourceAt:fundTime??null,text:usableFund?'资金源端时点与当日对应':'资金原始时点未核验，不能借价格时间补齐'}
- ],usableFund&&originalFund!==null?[]:['资金评分、日期或原始时点']);
+ ],usableFund&&originalFund!==null?[]:['资金评分、原始时点或来源有效性']);
  const m=weather.metrics,complete=!weather.missing.length;
  const hits=complete?Number(m.breadth>=55)+Number(m.upLimit>0&&(m.downLimit===0||m.upLimit/m.downLimit>=1.5))+Number(m.sealRate>=70):null;
  const sourceTimes=weather.basis.map(x=>({source:x.source,sourceAt:x.knownAt??x.quoteAt??null,scope:x.scope}));
@@ -177,9 +183,11 @@ function buildCouncil(row,weather,now){
  const views=[fundamentals,technical,funding,emotion],support=views.filter(v=>v.vote==='支持').length,veto=views.filter(v=>v.vote==='回避').length;
  const assessed=views.filter(v=>v.score!==null&&!v.missing.length).length;
  const confidence=Math.round(assessed/views.length*100);
+ const scoringConclusion=veto?'存在回避意见，逐项核对':assessed<views.length?'证据未齐，保留分歧与缺项':support>=3?'多视角支持':'等待更多一致证据';
  return {mode:'规则型四视角会商',llmInvoked:false,views,support,veto,assessed,missingViews:views.filter(v=>v.missing.length).map(v=>v.label),
   confidence,confidenceLevel:confidenceLevel(confidence),confidenceKind:'已具备完整证据的视角比例，非胜率',
-  conclusion:veto?'存在回避意见，逐项核对':assessed<views.length?'证据未齐，保留分歧与缺项':support>=3?'多视角支持':'等待更多一致证据',
+  scoringConclusion,financialReview,
+  conclusion:financialReview?.requiresReview?financialReview.label+'；'+scoringConclusion:scoringConclusion,
   affectsExistingTradingRules:false};
 }
 
@@ -238,7 +246,8 @@ async function buildDecisionCenter(state={}, {now=Date.now(),config}={}){
    source:'现有策略、原始行情与原模拟账户',sourceAt:card.quoteAt,lineage};
   return {...card,authority:AUTHORITY,decisionId,calculatedAt:now,plan,authoritativePlan:plan,lineage,council,conclusion:conclusions[card.code]};
  });
- const evidenceByCode=Object.fromEntries(pool.map(row=>[row.code,{code:row.code,day:board.day,fundamental:row.fundamentalEvidence,factorScores:row.factorScores}]));
+ const evidenceByCode=Object.fromEntries(pool.map(row=>[row.code,{code:row.code,day:board.day,fundamental:row.fundamentalEvidence,
+  financialHealth:row.financialHealth,financialReview:row.financialReview,factorScores:row.factorScores}]));
  if(state.collectRankingStudy)board.reviewIndices=require('./pick-review-benchmark').anchors(state.dashboard?.indices,now);
  const receipt=state.candidateScanReceipt;
  const current=receipt&&receipt.day===board.day&&validTime(receipt.receivedAt)&&

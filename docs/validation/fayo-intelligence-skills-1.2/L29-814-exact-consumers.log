@@ -1,0 +1,196 @@
+TAP version 13
+# Subtest: explanation separates original hits, research hits and unverified factor scores
+ok 1 - explanation separates original hits, research hits and unverified factor scores
+  ---
+  duration_ms: 3.615123
+  type: 'test'
+  ...
+# Subtest: missing market and sector evidence never become false positive context
+ok 2 - missing market and sector evidence never become false positive context
+  ---
+  duration_ms: 0.439438
+  type: 'test'
+  ...
+# Subtest: simulated stale and safety blocked items do not enter watchlist or claim official candidate
+ok 3 - simulated stale and safety blocked items do not enter watchlist or claim official candidate
+  ---
+  duration_ms: 0.764608
+  type: 'test'
+  ...
+# Subtest: upward explanation is unknown without valid recent observations
+ok 4 - upward explanation is unknown without valid recent observations
+  ---
+  duration_ms: 0.258511
+  type: 'test'
+  ...
+# Subtest: risk headlines and bearish shapes remain visible even with bullish matches
+ok 5 - risk headlines and bearish shapes remain visible even with bullish matches
+  ---
+  duration_ms: 0.301034
+  type: 'test'
+  ...
+# Subtest: annotated research watchlist ranks independent rule hits without reordering original report
+ok 6 - annotated research watchlist ranks independent rule hits without reordering original report
+  ---
+  duration_ms: 2.465858
+  type: 'test'
+  ...
+# Subtest: duplicate stock sources cannot supply arbitrary price attribution
+ok 7 - duplicate stock sources cannot supply arbitrary price attribution
+  ---
+  duration_ms: 0.255587
+  type: 'test'
+  ...
+# Subtest: a fresh quote with an old or undated K-line cannot explain current rise
+ok 8 - a fresh quote with an old or undated K-line cannot explain current rise
+  ---
+  duration_ms: 0.503723
+  type: 'test'
+  ...
+# Subtest: empty universe retains original scan shape and adds empty explained watchlist
+ok 9 - empty universe retains original scan shape and adds empty explained watchlist
+  ---
+  duration_ms: 17.141515
+  type: 'test'
+  ...
+# Subtest: L29 candidate explanation preserves distinct original strategies with identical names
+ok 10 - L29 candidate explanation preserves distinct original strategies with identical names
+  ---
+  duration_ms: 1.795328
+  type: 'test'
+  ...
+# Subtest: L29 full original evaluations retain non-top and rejected strategies, contrary conditions, exact identities and original gates
+ok 11 - L29 full original evaluations retain non-top and rejected strategies, contrary conditions, exact identities and original gates
+  ---
+  duration_ms: 8.089403
+  type: 'test'
+  ...
+# Subtest: dated imported sample has traced explanations but no official or live candidates
+ok 12 - dated imported sample has traced explanations but no official or live candidates
+  ---
+  duration_ms: 33.869151
+  type: 'test'
+  ...
+# Subtest: simulation has no present-day rising attribution and no official watchlist
+ok 13 - simulation has no present-day rising attribution and no official watchlist
+  ---
+  duration_ms: 5.617696
+  type: 'test'
+  ...
+# Subtest: same-day market sector linkage is imported and unverified, never a proven cause
+ok 14 - same-day market sector linkage is imported and unverified, never a proven cause
+  ---
+  duration_ms: 7.401569
+  type: 'test'
+  ...
+# Subtest: stale market and mismatched sector dates remain unknown
+ok 15 - stale market and mismatched sector dates remain unknown
+  ---
+  duration_ms: 3.546511
+  type: 'test'
+  ...
+# Subtest: undated historical bars cannot be presented as dated market selection
+ok 16 - undated historical bars cannot be presented as dated market selection
+  ---
+  duration_ms: 0.448452
+  type: 'test'
+  ...
+# Subtest: complete workbench integrates additional explanation into existing route result
+ok 17 - complete workbench integrates additional explanation into existing route result
+  ---
+  duration_ms: 14.691672
+  type: 'test'
+  ...
+# Subtest: 历史股票池已排除的证券保留规则证据但不进入研究观察池
+ok 18 - 历史股票池已排除的证券保留规则证据但不进入研究观察池
+  ---
+  duration_ms: 11.802791
+  type: 'test'
+  ...
+# Subtest: 股票池首次可知时点按原历史收盘截点核对，不使用之后的纳入信息
+ok 19 - 股票池首次可知时点按原历史收盘截点核对，不使用之后的纳入信息
+  ---
+  duration_ms: 10.023316
+  type: 'test'
+  ...
+# Subtest: 证券主数据的迟到、ST、停牌及退市状态分别限制历史观察资格
+ok 20 - 证券主数据的迟到、ST、停牌及退市状态分别限制历史观察资格
+  ---
+  duration_ms: 16.328926
+  type: 'test'
+  ...
+# Subtest: 每只证券按自身历史股票池身份核对，缺记录不借用其他证券资格
+ok 21 - 每只证券按自身历史股票池身份核对，缺记录不借用其他证券资格
+  ---
+  duration_ms: 14.998434
+  type: 'test'
+  ...
+# Subtest: 没有历史股票池的旧研究保留未知，不伪造身份认证
+ok 22 - 没有历史股票池的旧研究保留未知，不伪造身份认证
+  ---
+  duration_ms: 3.921345
+  type: 'test'
+  ...
+# Subtest: 历史解释复用原股票池校验，重叠及非法身份不能绕过直接调用
+ok 23 - 历史解释复用原股票池校验，重叠及非法身份不能绕过直接调用
+  ---
+  duration_ms: 0.866378
+  type: 'test'
+  ...
+# Subtest: L29 existing comprehensive historical research entry carries actual scanner per-strategy results and contrary conditions
+ok 24 - L29 existing comprehensive historical research entry carries actual scanner per-strategy results and contrary conditions
+  ---
+  duration_ms: 8.595609
+  type: 'test'
+  ...
+# Subtest: complete-run uses authenticated existing research API and shows historical provenance
+ok 25 - complete-run uses authenticated existing research API and shows historical provenance
+  ---
+  duration_ms: 8.622854
+  type: 'test'
+  ...
+# Subtest: strategy filter is wired and load-more reveals remaining matched stocks
+ok 26 - strategy filter is wired and load-more reveals remaining matched stocks
+  ---
+  duration_ms: 3.191548
+  type: 'test'
+  ...
+# Subtest: historical stock evidence uses textContent rather than untrusted HTML
+ok 27 - historical stock evidence uses textContent rather than untrusted HTML
+  ---
+  duration_ms: 0.191423
+  type: 'test'
+  ...
+# Subtest: sector cohort percentile is disclosed only as a historical limited-universe comparison
+ok 28 - sector cohort percentile is disclosed only as a historical limited-universe comparison
+  ---
+  duration_ms: 1.410681
+  type: 'test'
+  ...
+# Subtest: weak-market preference is visible, moves only historical display order, and never hides signal hits
+ok 29 - weak-market preference is visible, moves only historical display order, and never hides signal hits
+  ---
+  duration_ms: 3.512241
+  type: 'test'
+  ...
+# Subtest: eight linked areas display from one authenticated complete-run without asserting real deployment
+ok 30 - eight linked areas display from one authenticated complete-run without asserting real deployment
+  ---
+  duration_ms: 2.594938
+  type: 'test'
+  ...
+# Subtest: L29 original comprehensive research renders every independent strategy and explicit contrary/unknown conditions
+ok 31 - L29 original comprehensive research renders every independent strategy and explicit contrary/unknown conditions
+  ---
+  duration_ms: 1.608984
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 259.73932

@@ -3,6 +3,7 @@
 const crypto = require('node:crypto');
 const {aShareCalendarDate} = require('./a-share-calendar');
 const {validateInputProvenance}=require('./paper-input-provenance');
+const {boardOf,priceToTickCents}=require('./a-share-price-limit');
 const fingerprint = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const timestamp = value => Number.isSafeInteger(value) && value > 0 && value <= 8e15;
 const label = value => value === null || typeof value === 'string' && value.trim().length > 0 && value.length <= 80 && !/[\x00-\x1f\x7f]/.test(value);
@@ -40,7 +41,7 @@ function validateFillEvidence(value, expected = {}) {
   return value;
 }
 
-function createFillEvidence(quote, {executionAt, executionKind, symbol, tradeDate, price} = {}) {
+function createFillEvidence(quote, {executionAt, executionKind, symbol, tradeDate, price, limitPrice} = {}) {
   // Do not relabel an explicitly different security or market day with the
   // order's identity. Legacy rows without these aliases retain compatibility.
   if ([quote?.symbol,quote?.code].some(id=>id!=null&&id!==symbol) ||
@@ -48,11 +49,18 @@ function createFillEvidence(quote, {executionAt, executionKind, symbol, tradeDat
     throw Error('成交报价证据与原报价证券或交易日不一致');
   // Preserve the separate offline manual/simulated modes. Never erase an
   // explicitly disputed quote or an adjusted price by sealing a clean receipt.
-  if(['sourceConflict','quoteSourceConflict','conflict','retracted','withdrawn','revoked'].some(k=>Object.hasOwn(quote||{},k)&&quote[k]!==false)||
-     ['quoteStatus','evidenceStatus'].some(k=>['conflict','retracted','withdrawn','revoked'].includes(quote?.[k]))||
+  if(['sourceConflict','quoteSourceConflict','conflict','retracted','withdrawn','revoked','invalidated','superseded','expired'].some(k=>Object.hasOwn(quote||{},k)&&quote[k]!==false)||
+     ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt','quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteInvalidatedAt','quoteSupersededAt','quoteExpiredAt'].some(k=>quote?.[k]!=null)||
+     ['quoteStatus','evidenceStatus','quoteFreshness','freshness'].some(k=>typeof quote?.[k]==='string'&&/^(?:conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|expired)$/i.test(quote[k].trim()))||
      ['priceBasis','adjustment','adjust','priceAdjustment'].some(k=>quote?.[k]!=null&&quote[k]!=='unadjusted')||
      ['vendorQuoteAt','quoteTimestamp'].some(k=>quote?.[k]!=null&&quote[k]!== (quote?.quoteAt??quote?.timestamp)))
     throw Error('成交报价证据来源、口径或原时点冲突');
+  // Only a new explicitly unadjusted A-share receipt claims this stock-cent
+  // unit. Keep ETF/other identities and undeclared historical mathematics on
+  // their existing research contracts; stored receipts remain readable.
+  if(boardOf(String(symbol||''))&&['priceBasis','adjustment','adjust','priceAdjustment'].some(k=>quote?.[k]==='unadjusted')&&
+     [price,quote.price,quote.upperLimit,quote.lowerLimit,...(limitPrice===undefined?[]:[limitPrice])].some(value=>!(priceToTickCents(value)>0)))
+    throw Error('明确未复权A股的成交、委托和涨跌停价格须为安全整数分');
   // timestamp is the existing validated quote clock. Do not borrow a later clock.
   const quoteAt = quote?.quoteAt ?? quote?.timestamp;
   if (quote?.quoteAt != null && quote.quoteAt !== quote.timestamp) throw Error('报价原始时点字段冲突');

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "scope": "41项增量D08；数值及历史统计自身引用门禁，非原141重复销账",
+  "base": "e38d78c29fdd65dae4e4fedafbc4c7343169740b",
+  "baselineBlob": "e27f830fffcf71835a9a83809732d115bded13a2",
+  "method": "准确旧/新 validateExplanation 源码隔离V8执行，合成事实与引用，非原生Node或真实模型",
+  "isolated": {
+    "oldPass": 2,
+    "newPass": 8,
+    "total": 8,
+    "validZero": true,
+    "validHistoricalZero": true,
+    "blocked": [
+      "empty refs",
+      "missing refs",
+      "incomplete citation",
+      "missing status",
+      "historical without refs",
+      "historical incomplete"
+    ]
+  },
+  "priorMergedEvidence": {
+    "pr": 795,
+    "sha": "5c0a2eb144d10e9d68b9f5f17f35a6b595628fc5",
+    "ci": 47665898123,
+    "job": 146133947899,
+    "tests": 14111,
+    "failed": 0,
+    "d08TAP": [
+      12904,
+      12905
+    ],
+    "c08TAP": [
+      13189
+    ]
+  },
+  "nativeCandidate": "pending",
+  "productionWrites": [],
+  "newFees": 0
+}

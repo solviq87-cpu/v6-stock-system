@@ -1,6 +1,7 @@
 'use strict';
 // Read-only cross-system evidence. Never merges independent strategy scores.
 const {evaluateOne,DEFAULTS}=require('../../myrules');
+const {projectNativeTechnicalPatterns}=require('../core/native-technical-pattern-evidence');
 const bazi=require('../../bazi');
 const {loadPack}=require('./strategy-service');
 const OWN=Object.prototype.hasOwnProperty;
@@ -59,7 +60,7 @@ function packComparison(scores={},pack=loadPack()){
 }
 function myrulesComparison(input,config){
   if(!input)return {available:false,reason:'未提供十四条原生评估上下文'};
-  const result=evaluateOne(input,config);
+  const result=evaluateOne(input,config,{includePatternEvidence:true});
   const c={...DEFAULTS,...config},thresholds={1:{capLo:c.capLo,capHi:c.capHi},2:c.priceMax,3:{glueSpread:c.glueSpread,channelR2:c.channelR2},4:{geneDays:c.geneDays,pileRatio:c.pileRatio},5:{secZtMin:c.secZtMin,secPctMin:c.secPctMin},6:{aucTurnLo:c.aucTurnLo,aucTurnHi:c.aucTurnHi,aucPctLo:c.aucPctLo,aucPctHi:c.aucPctHi},8:{jingliu:c.jingliu,fengliu:c.fengliu,fengcheng:c.fengcheng,jingzuo:c.jingzuo},9:c.sealRatio,10:c.profitMax,11:c.maxLianBan,13:c.volRatio};
   const stock=input.stock||{},prior=Array.isArray(input.rows)?input.rows.at(-2):null;
   const count=v=>Number.isSafeInteger(v)&&v>=0,positive=v=>finite(v)&&v>0,
@@ -86,7 +87,9 @@ function myrulesComparison(input,config){
     counts.passed+counts.unknown<requiredHits?'fail':'unknown';
   return {available:true,pass:verdict==='pass',verdict,excluded:exclusion?.status==='fail'?result.excluded:[],
     coverage:counts,rules,hits:counts.passed,requiredHits,
-    nativePass:result.pass,nativeHits:result.hits,nativeExcluded:result.excluded};
+    nativePass:result.pass,nativeHits:result.hits,nativeExcluded:result.excluded,
+    ...(result.patternEvidence?{patternEvidence:result.patternEvidence}:{}),
+    technicalPatternEvidence:projectNativeTechnicalPatterns(input)};
 }
 function baziComparison(input){
   if(!input)return {available:false,reason:'未提供八字原生评估上下文'};

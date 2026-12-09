@@ -1,0 +1,580 @@
+{
+  "schemaVersion": 1,
+  "repository": "solviq87-cpu/v6-stock-system",
+  "pullRequest": 837,
+  "head": "59017ad0178091daa6650961b8d513c9ba239bbf",
+  "testedMerge": "878f1d534e1556ba6dc6814db187907de2795622",
+  "tree": "64f1b72a6491a0198963fb398fb34e3aad426030",
+  "observedAt": "2026-12-07T15:50:47.672Z",
+  "jobs": [
+    {
+      "runId": 47853032038,
+      "jobId": 146746469974,
+      "jobName": "verify-web",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-07T15:21:24Z",
+      "completedAt": "2026-12-07T15:22:11Z",
+      "path": "verify-web.log",
+      "bytes": 72727,
+      "sha256": "975bfe8998b04d0c0884680dd5c5ba2a229135f02778afdee49ffd6661117e05",
+      "rawEncoding": "UTF-8 including GitHub BOM, original LF and trailing whitespace preserved",
+      "sourceUtf16CodeUnits": 72539,
+      "rawLines": 765,
+      "tapSummaries": [
+        {
+          "tests": 43,
+          "suites": 0,
+          "pass": 43,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 4444.380222,
+          "rawLogLineStart": 489,
+          "rawLogLineEnd": 496
+        },
+        {
+          "tests": 19,
+          "suites": 0,
+          "pass": 19,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 5485.744105,
+          "rawLogLineStart": 614,
+          "rawLogLineEnd": 621
+        },
+        {
+          "tests": 10,
+          "suites": 0,
+          "pass": 10,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 405.212422,
+          "rawLogLineStart": 693,
+          "rawLogLineEnd": 700
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47853032038,
+      "jobId": 146747064182,
+      "jobName": "a-share-session-data-quality",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-07T15:22:14Z",
+      "completedAt": "2026-12-07T15:22:26Z",
+      "path": "a-share-session-data-quality.log",
+      "bytes": 47391,
+      "sha256": "f80f27c8de956cd48cd90f225a5a8035eab468111f454b61991701fb11bca4a9",
+      "rawEncoding": "UTF-8 including GitHub BOM, original LF and trailing whitespace preserved",
+      "sourceUtf16CodeUnits": 47389,
+      "rawLines": 649,
+      "tapSummaries": [
+        {
+          "tests": 76,
+          "suites": 0,
+          "pass": 76,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 1490.742552,
+          "rawLogLineStart": 625,
+          "rawLogLineEnd": 632
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47853032038,
+      "jobId": 146747064189,
+      "jobName": "workbuddy-readonly-audit",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-07T15:22:15Z",
+      "completedAt": "2026-12-07T15:22:37Z",
+      "path": "workbuddy-readonly-audit.log",
+      "bytes": 20672,
+      "sha256": "b84c178e316fcb52ef67617d548e70309722d4b76fcd7dcfd2589b8e3c28497d",
+      "rawEncoding": "UTF-8 including GitHub BOM, original LF and trailing whitespace preserved",
+      "sourceUtf16CodeUnits": 20670,
+      "rawLines": 280,
+      "tapSummaries": [
+        {
+          "tests": 17,
+          "suites": 0,
+          "pass": 17,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 376.90073,
+          "rawLogLineStart": 256,
+          "rawLogLineEnd": 263
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47853032038,
+      "jobId": 146747064197,
+      "jobName": "cloud-records-cas-client",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-07T15:22:14Z",
+      "completedAt": "2026-12-07T15:22:30Z",
+      "path": "cloud-records-cas-client.log",
+      "bytes": 21212,
+      "sha256": "6bfddd82a0ae233f5cae8abe273992163595fa2aabcda8f47ba3288b43130535",
+      "rawEncoding": "UTF-8 including GitHub BOM, original LF and trailing whitespace preserved",
+      "sourceUtf16CodeUnits": 21210,
+      "rawLines": 281,
+      "tapSummaries": [
+        {
+          "tests": 17,
+          "suites": 0,
+          "pass": 17,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 311.581375,
+          "rawLogLineStart": 257,
+          "rawLogLineEnd": 264
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47853032038,
+      "jobId": 146747064253,
+      "jobName": "cloud-records-ledger-anchor-audit",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-07T15:22:14Z",
+      "completedAt": "2026-12-07T15:22:23Z",
+      "path": "cloud-records-ledger-anchor-audit.log",
+      "bytes": 18384,
+      "sha256": "1ae801630feef4c07d89f66559304866717cdb5396e9f475da023dc756c9ef6e",
+      "rawEncoding": "UTF-8 including GitHub BOM, original LF and trailing whitespace preserved",
+      "sourceUtf16CodeUnits": 18382,
+      "rawLines": 239,
+      "tapSummaries": [
+        {
+          "tests": 10,
+          "suites": 0,
+          "pass": 10,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 225.146146,
+          "rawLogLineStart": 215,
+          "rawLogLineEnd": 222
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47853032038,
+      "jobId": 146747064310,
+      "jobName": "cloud-records-backup-preflight",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-07T15:22:15Z",
+      "completedAt": "2026-12-07T15:22:31Z",
+      "path": "cloud-records-backup-preflight.log",
+      "bytes": 18010,
+      "sha256": "e4ce6b7d15d6b844d40b027ba0c2c151861acb0adcfeb1b66278f12d4ed28b3a",
+      "rawEncoding": "UTF-8 including GitHub BOM, original LF and trailing whitespace preserved",
+      "sourceUtf16CodeUnits": 18008,
+      "rawLines": 233,
+      "tapSummaries": [
+        {
+          "tests": 9,
+          "suites": 0,
+          "pass": 9,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 216.476746,
+          "rawLogLineStart": 209,
+          "rawLogLineEnd": 216
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47853032038,
+      "jobId": 146747064335,
+      "jobName": "cloud-records-real-login",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-07T15:22:15Z",
+      "completedAt": "2026-12-07T15:22:36Z",
+      "path": "cloud-records-real-login.log",
+      "bytes": 15094,
+      "sha256": "59fc6f7cf07e601239c6d0f87f822100de427bd142eb2320038a7667a0520e71",
+      "rawEncoding": "UTF-8 including GitHub BOM, original LF and trailing whitespace preserved",
+      "sourceUtf16CodeUnits": 15092,
+      "rawLines": 190,
+      "tapSummaries": [
+        {
+          "tests": 2,
+          "suites": 0,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 2379.706451,
+          "rawLogLineStart": 166,
+          "rawLogLineEnd": 173
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47853032038,
+      "jobId": 146747064368,
+      "jobName": "verify",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-07T15:22:14Z",
+      "completedAt": "2026-12-07T15:30:43Z",
+      "path": "verify.log",
+      "bytes": 6330318,
+      "sha256": "50a8c848709bee5d93bba870fdde4115c6efacc15f0f9fc58a6dc703def29e7c",
+      "rawEncoding": "UTF-8 including GitHub BOM, original LF and trailing whitespace preserved",
+      "sourceUtf16CodeUnits": 6255445,
+      "rawLines": 91374,
+      "tapSummaries": [
+        {
+          "tests": 14825,
+          "suites": 0,
+          "pass": 14825,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 435313.286245,
+          "rawLogLineStart": 90114,
+          "rawLogLineEnd": 90121
+        },
+        {
+          "tests": 21,
+          "suites": 0,
+          "pass": 21,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 157.058784,
+          "rawLogLineStart": 90265,
+          "rawLogLineEnd": 90272
+        },
+        {
+          "tests": 41,
+          "suites": 0,
+          "pass": 41,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 965.001636,
+          "rawLogLineStart": 90532,
+          "rawLogLineEnd": 90539
+        },
+        {
+          "tests": 27,
+          "suites": 0,
+          "pass": 27,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 164.044366,
+          "rawLogLineStart": 90719,
+          "rawLogLineEnd": 90726
+        },
+        {
+          "tests": 19,
+          "suites": 0,
+          "pass": 19,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 181.525896,
+          "rawLogLineStart": 91162,
+          "rawLogLineEnd": 91169
+        }
+      ],
+      "skippedWorkflowSteps": [
+        {
+          "number": 10,
+          "name": "Draft batch preflight without repeating complete acceptance"
+        },
+        {
+          "number": 11,
+          "name": "Run precise impacted module and business tests"
+        }
+      ]
+    },
+    {
+      "runId": 47853032038,
+      "jobId": 146747064404,
+      "jobName": "cloud-records-http-auth",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-07T15:22:14Z",
+      "completedAt": "2026-12-07T15:22:22Z",
+      "path": "cloud-records-http-auth.log",
+      "bytes": 20912,
+      "sha256": "74aac6d3c538fc975eb151e2d6523fa7204f5a16fb8ef39cf636d699e2396c85",
+      "rawEncoding": "UTF-8 including GitHub BOM, original LF and trailing whitespace preserved",
+      "sourceUtf16CodeUnits": 20910,
+      "rawLines": 275,
+      "tapSummaries": [
+        {
+          "tests": 16,
+          "suites": 0,
+          "pass": 16,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 228.021959,
+          "rawLogLineStart": 251,
+          "rawLogLineEnd": 258
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47853032038,
+      "jobId": 146747064419,
+      "jobName": "cloud-records-cas",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-07T15:22:15Z",
+      "completedAt": "2026-12-07T15:22:26Z",
+      "path": "cloud-records-cas.log",
+      "bytes": 22808,
+      "sha256": "0c7c8e362fb5b7731bef716b42e73bcb289c34d15b559ab7d79ab3b94812f47c",
+      "rawEncoding": "UTF-8 including GitHub BOM, original LF and trailing whitespace preserved",
+      "sourceUtf16CodeUnits": 22806,
+      "rawLines": 305,
+      "tapSummaries": [
+        {
+          "tests": 21,
+          "suites": 0,
+          "pass": 21,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 290.226186,
+          "rawLogLineStart": 281,
+          "rawLogLineEnd": 288
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47853032038,
+      "jobId": 146747064430,
+      "jobName": "multi-source-data-lineage",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-07T15:22:14Z",
+      "completedAt": "2026-12-07T15:22:30Z",
+      "path": "multi-source-data-lineage.log",
+      "bytes": 87655,
+      "sha256": "6ac54326e32611e929f4c17ede58c8e74333ff666d0f48967e70815f50c0f311",
+      "rawEncoding": "UTF-8 including GitHub BOM, original LF and trailing whitespace preserved",
+      "sourceUtf16CodeUnits": 85965,
+      "rawLines": 1264,
+      "tapSummaries": [
+        {
+          "tests": 163,
+          "suites": 0,
+          "pass": 163,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 1329.414142,
+          "rawLogLineStart": 1240,
+          "rawLogLineEnd": 1247
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47853032038,
+      "jobId": 146747064808,
+      "jobName": "cloud-ledger-failclosed",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-07T15:22:15Z",
+      "completedAt": "2026-12-07T15:22:25Z",
+      "path": "cloud-ledger-failclosed.log",
+      "bytes": 17886,
+      "sha256": "11e8d9b41701d5abade269b9f18997adda142dc2900303d8949b5fc7c4cea310",
+      "rawEncoding": "UTF-8 including GitHub BOM, original LF and trailing whitespace preserved",
+      "sourceUtf16CodeUnits": 17884,
+      "rawLines": 232,
+      "tapSummaries": [
+        {
+          "tests": 9,
+          "suites": 0,
+          "pass": 9,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 83.283205,
+          "rawLogLineStart": 208,
+          "rawLogLineEnd": 215
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47853031873,
+      "jobId": 146746469162,
+      "jobName": "commit-status-coverage",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-07T15:21:25Z",
+      "completedAt": "2026-12-07T15:21:36Z",
+      "path": "coverage.log",
+      "bytes": 13610,
+      "sha256": "565ccd2c6111b73cf4b043acee74d7cdc6aceb7cc48f0add7cf1702ff45caad0",
+      "rawEncoding": "UTF-8 including GitHub BOM, original LF and trailing whitespace preserved",
+      "sourceUtf16CodeUnits": 13608,
+      "rawLines": 169,
+      "tapSummaries": [],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47852921172,
+      "jobId": 146746085193,
+      "jobName": "select",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-07T15:20:53Z",
+      "completedAt": "2026-12-07T15:21:02Z",
+      "path": "smoke-select.log",
+      "bytes": 4797,
+      "sha256": "bfdf8dc43e9390d0fabd36c9382fc61bee010714e0f1869a15732c3d5307b59d",
+      "rawEncoding": "UTF-8 including GitHub BOM, original LF and trailing whitespace preserved",
+      "sourceUtf16CodeUnits": 4751,
+      "rawLines": 74,
+      "tapSummaries": [],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47852921172,
+      "jobId": 146746242848,
+      "jobName": "per-sha-b0934d2b008b86ab2c6c22b3fbf97510b7ce71a6",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-07T15:21:06Z",
+      "completedAt": "2026-12-07T15:21:20Z",
+      "path": "smoke-base.log",
+      "bytes": 31100,
+      "sha256": "d1c65c5aeabd6fd94484ad23a4b371c89b5d99a59d8d465c5c5cc008184e394d",
+      "rawEncoding": "UTF-8 including GitHub BOM, original LF and trailing whitespace preserved",
+      "sourceUtf16CodeUnits": 29798,
+      "rawLines": 437,
+      "tapSummaries": [
+        {
+          "tests": 41,
+          "suites": 0,
+          "pass": 41,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 315.585,
+          "rawLogLineStart": 413,
+          "rawLogLineEnd": 420
+        }
+      ],
+      "skippedWorkflowSteps": [
+        {
+          "number": 4,
+          "name": "Install locked AST parser for the pushed head only"
+        },
+        {
+          "number": 5,
+          "name": "Record pushed-head risk and consumers without repeating full PR validation"
+        },
+        {
+          "number": 7,
+          "name": "Record actually executed push smoke and deferred acceptance"
+        },
+        {
+          "number": 8,
+          "name": "Preserve pushed-head impact report"
+        }
+      ]
+    },
+    {
+      "runId": 47852921172,
+      "jobId": 146746242969,
+      "jobName": "per-sha-59017ad0178091daa6650961b8d513c9ba239bbf",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-07T15:21:05Z",
+      "completedAt": "2026-12-07T15:21:21Z",
+      "path": "smoke-head.log",
+      "bytes": 50548,
+      "sha256": "b56a5501088d7f3291cb9bdba9413b13b931801ad46162028abe72541ced564a",
+      "rawEncoding": "UTF-8 including GitHub BOM, original LF and trailing whitespace preserved",
+      "sourceUtf16CodeUnits": 49246,
+      "rawLines": 485,
+      "tapSummaries": [
+        {
+          "tests": 41,
+          "suites": 0,
+          "pass": 41,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "duration_ms": 344.304839,
+          "rawLogLineStart": 429,
+          "rawLogLineEnd": 436
+        }
+      ],
+      "skippedWorkflowSteps": []
+    },
+    {
+      "runId": 47852921172,
+      "jobId": 146746468976,
+      "jobName": "per-commit-evidence",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-07T15:21:25Z",
+      "completedAt": "2026-12-07T15:21:31Z",
+      "path": "smoke-evidence.log",
+      "bytes": 4681,
+      "sha256": "daaccfa3d4a77be07be236938186d32419dafc1f027a1e65ae73e44b85c71ca1",
+      "rawEncoding": "UTF-8 including GitHub BOM, original LF and trailing whitespace preserved",
+      "sourceUtf16CodeUnits": 4631,
+      "rawLines": 72,
+      "tapSummaries": [],
+      "skippedWorkflowSteps": []
+    }
+  ]
+}

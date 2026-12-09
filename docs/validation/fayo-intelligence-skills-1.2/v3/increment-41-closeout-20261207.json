@@ -1,0 +1,676 @@
+{
+  "schemaVersion": 1,
+  "scope": "original-41-only",
+  "createdDate": "2026-12-07",
+  "timezone": "Asia/Shanghai",
+  "originalTaskbook": {
+    "name": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+    "sha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab"
+  },
+  "acceptance": {
+    "effectiveOn": "Only the merge of PR #753 into dev after exact-head required checks and equality of tested/merge trees. A proposed branch receipt is not a completed merge.",
+    "pr": 753,
+    "beforeAccepted": 6,
+    "newIds": [
+      "C08",
+      "D04",
+      "D06",
+      "E01",
+      "E04",
+      "E06"
+    ],
+    "afterAccepted": 12,
+    "denominator": 41,
+    "remaining": 29,
+    "requiredChecks": [
+      "V6 CI / actual full acceptance",
+      "UI browser / actual browser batch and static interactions",
+      "commit coverage"
+    ],
+    "remoteCheckResults": "Read exact PR head Actions; never inherit the old 4e967756 browser failure or a draft/preflight result."
+  },
+  "parents": {
+    "design": "4e967756e172a18a31bfe0755ff1cf8b9bf16b2e",
+    "dev": "f51925be23903a18a1f34a5bb8a35f2df1a4a670"
+  },
+  "criteria": [
+    {
+      "id": "C08",
+      "original": "C08 Arena多维比较及排行榜。仅在共同数据/日期/执行模型/样本及真实权限一致后展示相应研究排名；收益、回撤、换手、成本、风险、覆盖、胜率、空仓和无效样本明确分开。复用现有strategy-comparison-view与已存档实验，不重建独立页面。退出：合法零、未知、无成交、跨组错配、无权用户和历史冻结均正确；无公平证据时不出虚假名次。",
+      "acceptedEngineeringScope": "原策略比较页完整消费原账户指标及普通成交/权益结算回执；合法零、未知、无普通成交、配股无普通买入、跨组或能力声明冲突、冻结历史均按原契约处理；证据不足不排名。"
+    },
+    {
+      "id": "D04",
+      "original": "D04 多角色研究与独立裁决。复用现有AI和程序化研究中心、证据链与独立风控，验证V3独有角色分工、反证、失败超时及结论冲突。不新增付费模型；角色不能绕过统一数据、直接改策略权重、风控或账户。退出：事实/计算/推断区分，证据可追溯，风险否决独立，权限或证据不足时不输出伪共识。",
+      "acceptedEngineeringScope": "原四视角会商与研究分层保留事实/计算/推断、证据引用与反证、独立风险否决；撤回、冲突、失败、真实超时、过期、身份与权限不足不形成伪共识。"
+    },
+    {
+      "id": "D06",
+      "original": "D06 策略实验室和组合研究。复用原model-experiment、portfolio-lab及私有研究档案；补独有的实验参数冻结、随机性、可复现记录、组合权重约束、相关暴露/集中度、压力测试、回撤及实验暂停恢复。禁止自动将研究配置写入正式策略或真实账户。退出：相同输入可重现、组合风险有证据、实验与正式状态隔离。",
+      "acceptedEngineeringScope": "原私有实验日志、四独立研究账户、模型与组合证据复用；冻结参数和输入可重现，权重/集中/相关/压力/回撤有原生消费证据；支持同步回放前暂停及同冻结输入显式恢复，正式状态隔离。"
+    },
+    {
+      "id": "E01",
+      "original": "E01 原设计分支整合与冲突消解。接续#753最新头，对#725和#702及最新dev的共享文件逐差异核查；保留石墨/雾紫、独立浅色主题、导航和业务投影等已完成源码。对operations.js、readiness-diagnostics.mjs、strategy-comparison-view.mjs及其他实际交叉路径保留V3和原治理功能。退出：无主线功能丢失、无旧UI覆盖新功能、必要准确头CI及原生浏览器通过。",
+      "acceptedEngineeringScope": "继承#753并整合最新dev，核查#725/#702前端独有增量；原治理/权限/归档/账户消费者与信号场主题导航保留，以最终准确头CI和浏览器为合并门禁。"
+    },
+    {
+      "id": "E04",
+      "original": "E04 信号简报生产者补齐。继承#753第六批原投资助理六中心及原报告的msg_type=text、时间标识、原四段/原风险及链接、原预览和指纹前生成器。仅对未迁移且确有必要的旧推送生产者做差异对照，先查#703及其他通知工作线。不要重造发送器、签名、队列、审核、频控或通道。保留用户已确认风格；如果文本已满足阅读需求，不强行开发飞书交互卡片。交互卡片属于未实现可选项，须确认现有通道支持、无费用及不增加风险后才评估实施。退出：原生生成/指纹/审核/截断/权限反例；无丢原证据，无真实外发测试。",
+      "acceptedEngineeringScope": "继承原六中心与原报告文本简报，验证正文先生成后指纹/审核、预览与截断保留原证据、权限与历史身份；原发送器及通道保持，交互卡片是原文可选项。"
+    },
+    {
+      "id": "E06",
+      "original": "E06 最终UI包体与缓存发布。复用原构建、原资源版本及SW，不重复开发发布器。核验#753最终组合实际静态包2MiB硬上限、双端正常载入、旧缓存迁移及发布代次、原设计无额外网络/依赖。退出：真实最终包、准确源码树、体积、浏览器及恢复证据。若超限只优化实际重复资源，不删有效业务。",
+      "acceptedEngineeringScope": "真实最终单文件保留2MiB硬上限与1024字节发布预留；原公共文本无损共享，实际Chromium双端、原SW旧缓存迁移与离线授权拒绝通过；无新依赖或外部资源。"
+    }
+  ],
+  "localNative": {
+    "combined": {
+      "tests": 477,
+      "passed": 477,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "log": "final-native-combined.log"
+    },
+    "web": {
+      "tests": 43,
+      "passed": 43
+    },
+    "staticArtifact": {
+      "tests": 18,
+      "passed": 18
+    },
+    "ciRegistry": {
+      "tests": 16,
+      "passed": 16
+    },
+    "syntax": "npm run check passed",
+    "types": "npm run check:tactics passed",
+    "unitScope": "Real Node/filesystem/Python/HTTP with explicit isolated synthetic inputs; no market performance or physical device certification."
+  },
+  "localBrowser": {
+    "originalProduct": {
+      "command": "V6_UI_BROWSER=<Chromium> node scripts/fayo-browser-check.js",
+      "widths": [
+        320,
+        390,
+        402,
+        768,
+        1366,
+        1920
+      ],
+      "additionalSizes": [
+        [
+          402,
+          714
+        ],
+        [
+          874,
+          402
+        ]
+      ],
+      "geometryFailures": [],
+      "scope": "native product with original isolated HTTP fixture"
+    },
+    "finalNineWidthRun": {
+      "command": "V6_UI_BROWSER=<Chromium> FAYO_UI_WIDTHS=320,360,390,402,768,1024,1366,1536,1920 node scripts/fayo-browser-check.js",
+      "status": "passed",
+      "widths": [
+        320,
+        360,
+        390,
+        402,
+        768,
+        1024,
+        1366,
+        1536,
+        1920
+      ],
+      "scenarios": 11,
+      "geometryFailures": [],
+      "scope": "Actual Chromium and isolated original HTTP; the <=350px single-column follow-up was separately rechecked with a current screenshot and final artifact; no physical-device claim."
+    },
+    "radar": {
+      "widths": [
+        1366,
+        390
+      ],
+      "firstRowYBeforeMobile": 787.46875,
+      "firstRowYAfterMobile": 731.46875,
+      "sameReadFocusState": true,
+      "offlineExpiryRecovery": true
+    },
+    "narrowControls": {
+      "width": 320,
+      "layout": "single column below 351 CSS px; full selected labels and >=44px targets"
+    },
+    "cacheUpgrade": {
+      "oldWorkerReproduced": true,
+      "sameUrlFresh": true,
+      "oldCacheRemoved": true,
+      "revokedRoleFresh": true,
+      "privateOfflineDenied": true,
+      "publicOfflineShell": true
+    },
+    "offlineEntry": {
+      "widths": [
+        1536,
+        390
+      ],
+      "freshInstall": true,
+      "serviceStopped": true,
+      "privateCache": [],
+      "apiStatus": 503
+    },
+    "staticArtifact": {
+      "artifactSha256": "8422fdf640f6d526ef9a364398dca280ab9429868b78c25f571e6885b3cce7c2",
+      "sizeBytes": 2081666,
+      "hardLimitBytes": 2097152,
+      "releaseReserveBytes": 1024,
+      "browser": "143.0.7499.0",
+      "widths": [
+        390,
+        1440
+      ]
+    },
+    "physicalDevice": false
+  },
+  "corrections": [
+    "C08 does not require proven live profits: the original exit requires honest unavailable/no-ranking states when fair evidence is insufficient.",
+    "Withdrawn intermediate assumption: no ordinary buy does not mean an empty account. The original rights-subscription contract can create holdings from zero opening quantity; real producer tests cover sale, halted holding and later settlement exit.",
+    "E04 interactive cards are optional. No new sender and no real external message test.",
+    "D06 pause/resume is before the original synchronous replay; no claim of in-flight preemption or mid-computation checkpoint recovery."
+  ],
+  "unchangedScopes": {
+    "original141": "unchanged from inherited dev",
+    "radar24": "unchanged from inherited dev",
+    "productionDeployment": false,
+    "productionRestart": false,
+    "externalMessages": 0,
+    "realTrades": 0,
+    "newDependencies": 0,
+    "addedPaidServices": 0
+  },
+  "remaining": "The other 29 original tasks retain their original status and original exit conditions; actual market/PIT/held-out maturation, physical devices, independent host recovery and production deployment are not certified by this engineering receipt.",
+  "sourceFiles": [
+    {
+      "path": "V6_BO/integration/NATIVE_EXPERIMENT_LIFECYCLE.md",
+      "gitBlob": "626a6ae65a5a76a66be572a516c0facf44a18a27",
+      "sha256": "bb2f3901c81a45a36b50af077bd0f40cc97e270d87a5645628f9365bb9a1ac49",
+      "bytes": 4290
+    },
+    {
+      "path": "V6_BO/public/nova/account-readout.mjs",
+      "gitBlob": "51b6369e0eb51b45dcbc50fa78bba9de54e34850",
+      "sha256": "dd9ebae2ee4c5c1f071d5a944215a6b66256a3e791cec6276f73e01e5d8fd737",
+      "bytes": 16210
+    },
+    {
+      "path": "V6_BO/public/nova/app.js",
+      "gitBlob": "95cf01d7939e397f6003937b17eb0c08aa52b833",
+      "sha256": "5e2742e2888683baa2af9bd6134e36d5fb4bb3332fa18a81962eece3a7e6cf6d",
+      "bytes": 64182
+    },
+    {
+      "path": "V6_BO/public/nova/daily-pick-review.mjs",
+      "gitBlob": "e9e0df4fb075721c6d10a1bc234fba151ee57782",
+      "sha256": "a916854c147bda1e0b8d3f9554348cef63839d578f94bb7a750edc7974aeedb5",
+      "bytes": 21041
+    },
+    {
+      "path": "V6_BO/public/nova/decision-view.mjs",
+      "gitBlob": "0791689782f63558a4d6ee23206926bc703078a6",
+      "sha256": "f265733c4eee49a7d810874b0bf71de39effd37d703f72e78706b980bb3db17c",
+      "bytes": 22410
+    },
+    {
+      "path": "V6_BO/public/nova/discovery-map.mjs",
+      "gitBlob": "0d3b78e7f6ecdb1c370971c815de721d44463ee8",
+      "sha256": "636137bc766a0b85fc268efea1643472c9f108ba87bb810d0bb53746c4c5765f",
+      "bytes": 14330
+    },
+    {
+      "path": "V6_BO/public/nova/holding-period-view.mjs",
+      "gitBlob": "702e4b216ccc4c42d963d5647df828eb8508e7eb",
+      "sha256": "f4556721711c0c28ece017ac08eb6bfdf60cac331fccd413437d5439c4708cff",
+      "bytes": 13619
+    },
+    {
+      "path": "V6_BO/public/nova/investment-assistant-view.mjs",
+      "gitBlob": "67d23723316eaf0782b487d3ac33239428ad93af",
+      "sha256": "b961791bc55ab5a1fc708694fe78052c7a2d0ef65051ad1e279cc5ab80eac20f",
+      "bytes": 36386
+    },
+    {
+      "path": "V6_BO/public/nova/market.js",
+      "gitBlob": "11c7e55bb5911443a0c4a3e0050867311a80bc39",
+      "sha256": "55b64b2fc3b46dc0afa1f6d8dbe93f10b071e228dc60f115f26ef676d05c318f",
+      "bytes": 185488
+    },
+    {
+      "path": "V6_BO/public/nova/native-experiment-summary.mjs",
+      "gitBlob": "7739885cffc51cca4c5218db2c563dca15067eb7",
+      "sha256": "ccdcc3c88dad9dffc4a40b4357746d9f5919c810895878c6d9649123c95701d3",
+      "bytes": 5302
+    },
+    {
+      "path": "V6_BO/public/nova/operations.js",
+      "gitBlob": "30a6249afe8d977cba61b6513d182793ecc00067",
+      "sha256": "924931e8cd103731cff6c2162e45bab02d06acbdf39a0fbbcfa780c9cb92e4ec",
+      "bytes": 145496
+    },
+    {
+      "path": "V6_BO/public/nova/opportunity-radar.js",
+      "gitBlob": "356f827aa0ef5f133f94f01ff34695d551a58754",
+      "sha256": "a441c6ec7419f6e1365cb29312107e13349f5ef0c368db2096c0a421b3ef43ed",
+      "bytes": 29606
+    },
+    {
+      "path": "V6_BO/public/nova/participation-lifecycle.js",
+      "gitBlob": "d4eae663feda90b8462875c427c9404f9827f60e",
+      "sha256": "3c04bd2c3ff9a0a8f83e3f9ad3098ea9c3bbfe507b44e14400312984b321d451",
+      "bytes": 43264
+    },
+    {
+      "path": "V6_BO/public/nova/product-shell.css",
+      "gitBlob": "b2ed9aa2f3210c03833bdbeba0e27cc126556a8c",
+      "sha256": "73c1fe611548c6104783d8cb267434e1cfe20d1ca084f86990e2a0e41da4768e",
+      "bytes": 153029
+    },
+    {
+      "path": "V6_BO/public/nova/product-workspaces.mjs",
+      "gitBlob": "bfff6897743fb836aa0b244516cdc4dab1a8b7a2",
+      "sha256": "0ad040ad80ea1b10c68bc53541ae56934ea09e6b03eddd03bb427ceb6fa3d5df",
+      "bytes": 4550
+    },
+    {
+      "path": "V6_BO/public/nova/push-log-readout.mjs",
+      "gitBlob": "2c1e3be611f7b1b7a305f8e4c9d123cccace7b2b",
+      "sha256": "7a3369535ea8c3a5e2727e1696aaa5792cb8a9e4f37fefd470c498a169e7bb18",
+      "bytes": 22404
+    },
+    {
+      "path": "V6_BO/public/nova/readiness-diagnostics.mjs",
+      "gitBlob": "adce98e5cde38fe07adff700f48a611444725633",
+      "sha256": "fae84736f8680ef2fcccd894f81ee0b597044a8c706cae0113ec23a4587324df",
+      "bytes": 8731
+    },
+    {
+      "path": "V6_BO/public/nova/research-extensions.js",
+      "gitBlob": "32be9ee5dd5886d55b61293ef0f78a142a0c8bf1",
+      "sha256": "e843b7ed318a101855e58f405833cb641225e7febe183994ad508b68d406f29c",
+      "bytes": 20230
+    },
+    {
+      "path": "V6_BO/public/nova/research-records.js",
+      "gitBlob": "1466f3205213273f5a9d25e513b88e3ef778765d",
+      "sha256": "8513e3ac7904ef257081208e4f29599682d4ae6d14a58ac19ff97e81277c0b41",
+      "bytes": 59783
+    },
+    {
+      "path": "V6_BO/public/nova/research.js",
+      "gitBlob": "d1d2740cb0b74d24c0212a68f511f29072ea3eb5",
+      "sha256": "a740e7c11ae941e2c626f1d05144091f8e38fc0df51b525bb15a93a19ecf081d",
+      "bytes": 86761
+    },
+    {
+      "path": "V6_BO/public/nova/risk-workbench-view.mjs",
+      "gitBlob": "b861ab8179b967b8247fb4a877ee535b24e5554a",
+      "sha256": "d10f0a259d37477ae5e3d443a6d52f3046fa7361d0fe93e86d5024429db5b206",
+      "bytes": 50615
+    },
+    {
+      "path": "V6_BO/public/nova/stock-timeline.js",
+      "gitBlob": "a6b367c748a2188b92fc9cecd62ec39bb793e593",
+      "sha256": "7180353733defed75861d015ef32a554ddac3365e3ec7efc8ddce5074f862e3f",
+      "bytes": 15203
+    },
+    {
+      "path": "V6_BO/public/nova/strategy-comparison-view.mjs",
+      "gitBlob": "f39c486ad19a94bdca50d144ddcb942628224d80",
+      "sha256": "9cbdb632eed616c7bdb855f72c5407974bcdc817ff7f0a18b6edb54734dd3c38",
+      "bytes": 17233
+    },
+    {
+      "path": "V6_BO/public/nova/system-picks.mjs",
+      "gitBlob": "3d298028dd8e4baacb001d334be5bd504868ddde",
+      "sha256": "88b0cf1e90ce9a1fcf8bd8e1680f8be85a1ac0f2eabf77e94211819b3d80ea8f",
+      "bytes": 3959
+    },
+    {
+      "path": "V6_BO/public/nova/terminal-workbench.js",
+      "gitBlob": "961247d856e6177b21cb884a3b2808bb286b126f",
+      "sha256": "b9ffac88bcbbc2874d4715a4c90d06f52b4c034f645148ea23f21be042e21726",
+      "bytes": 54172
+    },
+    {
+      "path": "V6_BO/public/nova/ui.js",
+      "gitBlob": "bf952ec25411fdd823002ea8cf656edf37cb926a",
+      "sha256": "22fec8560ee0101e73bbc126abfdbf23e71012dc4f131cc6597bf7fb5d5c6fe5",
+      "bytes": 21309
+    },
+    {
+      "path": "V6_BO/public/sw.js",
+      "gitBlob": "f21bbda86e0365971455f4b3934e1f5235ec8185",
+      "sha256": "dddf927dece7120d6c247feb163432167cb84fd6a0d465fb0f4728f2d03acb8d",
+      "bytes": 7757
+    },
+    {
+      "path": "V6_BO/scripts/build-fayo-static.js",
+      "gitBlob": "88aa89c9fff4854e267252a4047493b7034942dd",
+      "sha256": "cae31f98564d2490fd3ea95053c3a253637ae12b32790b81fdf241a6ed119af0",
+      "bytes": 18376
+    },
+    {
+      "path": "V6_BO/scripts/build-fayo-static.test.js",
+      "gitBlob": "c204132e04d228b7f0d64f3d955008914c681306",
+      "sha256": "02610fde04d53809dcb01f035bd53609eb4c34079640020e32b5a13caa76431a",
+      "bytes": 30493
+    },
+    {
+      "path": "V6_BO/scripts/fayo-radar-card-browser-check.js",
+      "gitBlob": "b82f6abd4f83c12856033c1b28934a691137fb1f",
+      "sha256": "d05c06904247efcc2d67db633e061abed5a128a20406c2d89af76db88f6cac1c",
+      "bytes": 7123
+    },
+    {
+      "path": "V6_BO/scripts/fayo-static-artifact-browser-check.cjs",
+      "gitBlob": "4f6989469d0ee4c97f9fe2c90455867449fe8253",
+      "sha256": "7c0e60c620b821758a60accd9305bc9891e5d6ebeaa9eb6d2befb4e442c1ec0d",
+      "bytes": 9650
+    },
+    {
+      "path": "V6_BO/scripts/pack-fayo-public-text.js",
+      "gitBlob": "50945bb496364c39041689fc3c17480986a4fc8a",
+      "sha256": "f0d6f873aeaf5ea10a2ef7ca41d8b1119e450d4b02835e79d42ca59ed3182fc1",
+      "bytes": 3433
+    },
+    {
+      "path": "V6_BO/src/core/decision-center.js",
+      "gitBlob": "25ec0a523637be9b2d7c4755a00f54fc881316a7",
+      "sha256": "90972fd92bf4ca3ee1ce0d024e62b465227a37cb67f2c9b91b045500e5e10540",
+      "bytes": 22135
+    },
+    {
+      "path": "V6_BO/src/core/decision-evidence.js",
+      "gitBlob": "9903f310917b938a7aaee09743f761750525169f",
+      "sha256": "fec8493fa783b03d6fdd3fb15aab6b8ea182bab668a9ecf73989e1ea59b2a4b9",
+      "bytes": 24714
+    },
+    {
+      "path": "V6_BO/src/core/investment-assistant-message.js",
+      "gitBlob": "eec82fcc24c7aacef692083bc0bd3a3e1d056a6d",
+      "sha256": "9b3416a91d4751636504ecbab81955c5de75061362dd24ddc7e6374ad3a7b618",
+      "bytes": 24778
+    },
+    {
+      "path": "V6_BO/src/core/native-strategy-experiment-view.js",
+      "gitBlob": "31e4f559c2322dae6820a85c4b3078d12e9a1167",
+      "sha256": "00389ac404f8cf5f2035d03280c4c68cffac46545a9d053b58a502a8dc729d4a",
+      "bytes": 7949
+    },
+    {
+      "path": "V6_BO/src/core/native-strategy-experiment.js",
+      "gitBlob": "d055aa52059986037a61b387d1357d93faf3fad4",
+      "sha256": "912b353304ed1558186b40f73f532b7903f4655673e6145795ec33b4526aa8ec",
+      "bytes": 20508
+    },
+    {
+      "path": "V6_BO/tests/decision-evidence.test.js",
+      "gitBlob": "5f9e4fd76e6a84e45ee44141f78189b7bd5deff2",
+      "sha256": "e22c3889b725ff5f3b814fae453ce6cb3798bcb74fe5b9102ed2c4ec60bd8444",
+      "bytes": 23377
+    },
+    {
+      "path": "V6_BO/tests/fayo-research-input-invalidation.test.js",
+      "gitBlob": "452c6ed0f16a3e63604ea6794a8f3fb5a924aebe",
+      "sha256": "f5cf8d4a4a74d3b9fbf416d89dc9462c8d9630bf42b39ad30621cf741dc71760",
+      "bytes": 6828
+    },
+    {
+      "path": "V6_BO/tests/fayo-research-observation-render.test.js",
+      "gitBlob": "1f10f1d428fffaf0812aa856f5b13f76db335952",
+      "sha256": "a7e6519cae34df2f52932bf9f3a2bb3b09030d858b94a30dcd6ccb27a8d16705",
+      "bytes": 7655
+    },
+    {
+      "path": "V6_BO/tests/fayo-signal-brief-layout.test.js",
+      "gitBlob": "aa57971236a54492085944af5a8cea0240f1b5f3",
+      "sha256": "2648919c0c5ccf7bf98baedd7d5051c2bc212d73c201355c9e57b5f8b7446320",
+      "bytes": 4880
+    },
+    {
+      "path": "V6_BO/tests/fayo-signal-field-account-visuals.test.js",
+      "gitBlob": "2a364987a9201b4894aefa0b2107bce35ce9fe35",
+      "sha256": "9cfbba7e6d41e2d473d02c6db3724767c875b61b5842b9b2c4e4550ab0934f41",
+      "bytes": 4346
+    },
+    {
+      "path": "V6_BO/tests/fayo-signal-field-arena-execution.test.js",
+      "gitBlob": "103e29c125758d3201641c22f11ff96c47ae8184",
+      "sha256": "a5636e3b13ffa67c78bf02cd2963b10c31e8193ae5322968290e593f8afb0a33",
+      "bytes": 22370
+    },
+    {
+      "path": "V6_BO/tests/fayo-signal-field-assets.test.js",
+      "gitBlob": "73b41cdb8d8a6b6e9f7ad2b2880c3b765c43e56d",
+      "sha256": "c1261a9b4de2652934d1df2961697d076d230cfceda128d7ef294ee7000f9e9e",
+      "bytes": 3331
+    },
+    {
+      "path": "V6_BO/tests/fayo-signal-field-charts.test.js",
+      "gitBlob": "a91f085d8ee15cb86fc6f7d8f513300a4a58e16b",
+      "sha256": "dadccd8e17b1e6740935bc05fbb274ac0653403b64cda0b5e896514cce512b29",
+      "bytes": 9197
+    },
+    {
+      "path": "V6_BO/tests/fayo-signal-field-decision.test.js",
+      "gitBlob": "d573bc7614ba8e13393a9f738764ff4dafd20bca",
+      "sha256": "9451cdfa05775fd41635d1fdd14fd3d6b52d9f6ee59eea8172be3821c723a441",
+      "bytes": 2832
+    },
+    {
+      "path": "V6_BO/tests/fayo-signal-field-lab-charts.test.js",
+      "gitBlob": "3ecbee37e4703824f8b5b6dcf730571f66693d1e",
+      "sha256": "eef765e5fa6be5bc7b830feab65429d561fe884b967d36db1fbadbeeec2f3d69",
+      "bytes": 3437
+    },
+    {
+      "path": "V6_BO/tests/fayo-signal-field-message-reading.test.js",
+      "gitBlob": "4d0503ed7f0602057ba04695a26805fd1f525a99",
+      "sha256": "2a4388f6ee0c2e3ed9b67eeb36109ed04ee073ad785e1b19bdd7fc8a2f34f4d3",
+      "bytes": 2789
+    },
+    {
+      "path": "V6_BO/tests/fayo-signal-field-navigation.test.js",
+      "gitBlob": "0fd89db1280c6126d60965ff79b352f958768488",
+      "sha256": "5c9ca9d1f0e2058a7c8a76ce8606ac17fd55453fdf8258e7270ddf671e1fcba0",
+      "bytes": 2244
+    },
+    {
+      "path": "V6_BO/tests/fayo-signal-field-notices.test.js",
+      "gitBlob": "04ae315f5d6d62e8b68a56698babea6efa8faeaa",
+      "sha256": "1cca6a65a52d6affa7f3e6b43d7fc244564236403131c9427103acc6589c6cfa",
+      "bytes": 4443
+    },
+    {
+      "path": "V6_BO/tests/fayo-signal-field-performance.test.js",
+      "gitBlob": "9e332fb38417f1833a3d0b80747f4bd66667c3b6",
+      "sha256": "a530d146785d5480f97d9718d3b60352e19953312bb6728c1a9fe409cf1fde03",
+      "bytes": 3571
+    },
+    {
+      "path": "V6_BO/tests/fayo-signal-field-research.test.js",
+      "gitBlob": "f2341f6751503a92d281a0ffd3fea315ada4583c",
+      "sha256": "b01d0606ee7c9d241687d659529c0a94b2bf96fc778683386f0a8bf337d096e2",
+      "bytes": 3220
+    },
+    {
+      "path": "V6_BO/tests/fayo-signal-field-review.test.js",
+      "gitBlob": "0a0fccb43fe73e4b15aa1262924535818972ca59",
+      "sha256": "d20e70272637921ee5d0de31dd7cdb2ce4691e8c94b1c67283d26b6ff51f7cda",
+      "bytes": 2493
+    },
+    {
+      "path": "V6_BO/tests/fayo-signal-field-timeline.test.js",
+      "gitBlob": "694e0acbff9e5e25b0571d49ba19db395479a9f2",
+      "sha256": "ca753384b17ad175262d4af0009a3b7b17cb0dbfb29cbde8c2a8c535901525e9",
+      "bytes": 3387
+    },
+    {
+      "path": "V6_BO/tests/fayo-signal-field.test.js",
+      "gitBlob": "4b3c0af81f349bc12d9b0d184a0237143d28e240",
+      "sha256": "b99a3615c4ba4b3b4cb3f39a3c5bd9e9dc1ee737c4877db40597d554d33c3ffb",
+      "bytes": 3724
+    },
+    {
+      "path": "V6_BO/tests/fayo-theme-preference.test.js",
+      "gitBlob": "24f267294c028f088dcebded2c7dee086961ca0a",
+      "sha256": "4910d3ca5dac3f58431dac40f29430491def200f1e453daabf598c9f6a8254bf",
+      "bytes": 3095
+    },
+    {
+      "path": "V6_BO/tests/native-experiment-summary.test.js",
+      "gitBlob": "3c9cac1ac6fe7e449d814668e612772de60dc3de",
+      "sha256": "4c0456ffaea6ebd63c60233943e118391bb70290f87389825b3d0ec1993ce453",
+      "bytes": 9483
+    },
+    {
+      "path": "V6_BO/tests/native-strategy-experiment-lifecycle.test.js",
+      "gitBlob": "bdc9621c8a70ecd6d70a2a4eade12a7d13bb3584",
+      "sha256": "48f901b54e7c232be3e825f6bc911175434099c06f4951d1bd474237a9c831a9",
+      "bytes": 13603
+    },
+    {
+      "path": "V6_BO/tests/stage4-research-layers-runtime.test.js",
+      "gitBlob": "b2001837935a699c3b97437acea1916c0d1a387d",
+      "sha256": "f7fbc464eb088e0420c127743234762302391769e810c04ea8399beb64ba7c70",
+      "bytes": 14580
+    },
+    {
+      "path": "V6_BO/tests/v6-terminal-workbench.test.js",
+      "gitBlob": "aef3105e8338c68dd2ecb3c8b926f2bce8c79c08",
+      "sha256": "fb8e9616066a3c35bad8d2129d31ef1169855579d617bb8d2036c72ef26a14b7",
+      "bytes": 27917
+    },
+    {
+      "path": "scripts/ci/browser-suites.json",
+      "gitBlob": "a374586443ebea2b4d8052796d25a5bbab509eb1",
+      "sha256": "14f40c3a763cdec79b792c7c911225e6daaab52812a62ed39f870ec7b0299575",
+      "bytes": 3897
+    }
+  ],
+  "localLogDigests": [
+    {
+      "name": "final-native-combined.log",
+      "sha256": "75d45cde49589e643a8948247d53c30875e1d2a5b9478032bb78602b5ab3b09b",
+      "bytes": 45890
+    },
+    {
+      "name": "final-check.log",
+      "sha256": "0b40d8ad9e85ab2e1bfbf5957a81e9d27655494916101c83ca33ad861ac3c13d",
+      "bytes": 2931
+    },
+    {
+      "name": "final-types.log",
+      "sha256": "247fa7cfa72410b4a26567b18f72eed02583a3d88110ae890f9a9602011ae9be",
+      "bytes": 205
+    },
+    {
+      "name": "final-ci-registry.log",
+      "sha256": "1708bdb0c95b9da452a51c3f3ea65e2b3f67b1c934b7b58505a38a42df5c3f3b",
+      "bytes": 1666
+    },
+    {
+      "name": "web-build.log",
+      "sha256": "2155dcde6a93e4b74e38b347931cd886716c86dd96be0e5d1899683ff1b44bd2",
+      "bytes": 215
+    },
+    {
+      "name": "web-tests.log",
+      "sha256": "4884bd711e32c89b5416628d168fca417b847114664b536cf8a8fcd81109166c",
+      "bytes": 4448
+    },
+    {
+      "name": "cache-upgrade.log",
+      "sha256": "09dbd32e4c4a010fa1def8bca99b9c09a6d7858b06771daa1a086c6690d7151c",
+      "bytes": 171
+    },
+    {
+      "name": "offline-entry.log",
+      "sha256": "a41de6a25f2538adc194420db8b0b50c12d39d39a104a28e1215b74518138470",
+      "bytes": 390
+    },
+    {
+      "name": "radar-after.log",
+      "sha256": "7509a49db1dce2cd26d91576704857c7f39f51e385cc97d53472bea14fb2385c",
+      "bytes": 722
+    },
+    {
+      "name": "narrow-filter.log",
+      "sha256": "546d790974cfd7c3f092c67f6c3366b2c008e2d2a1c737c6a2557d865c908dc1",
+      "bytes": 960
+    },
+    {
+      "name": "d04-funding-invalidity-test.log",
+      "sha256": "592c07ab7e6113e454f6c45675dc7fc0c64c9abbb07a7351968ceb5b3a0efc27",
+      "bytes": 3285
+    },
+    {
+      "name": "c08-rights-native.log",
+      "sha256": "c7b902ac1c39e78af66d2488c8ad0fca9cfc0c17612723bedb76f34dcd471096",
+      "bytes": 7926
+    },
+    {
+      "name": "e06-final-native.log",
+      "sha256": "84480f8de401ae8ff8032a78e724d416fb8a6133cfe4689d572ec23a91445d50",
+      "bytes": 2096
+    },
+    {
+      "name": "e06-final-chromium.log",
+      "sha256": "5f85da13f8fa220f8c5b509deac2831469784f4a5fbee55140ce4c9b26e8fb6c",
+      "bytes": 414
+    },
+    {
+      "name": "final-nine-viewports.log",
+      "sha256": "44bd39874e1c172b5ca18f885acafe4f823f52f761b7bdcdf4e6ab18915e3ad6",
+      "bytes": 163
+    }
+  ],
+  "rollback": "Revert this source increment as a coordinated reviewed patch; keep original research/history files. Decision evidence+consumer and experiment writer+reader+summary travel together. Old readers must retain unknown lifecycle receipts; never delete or fabricate an experiment result.",
+  "synchronization": {
+    "previousCandidate": "8aadbcd2fd8ccf16a0085f87f2c307d895e14c59",
+    "dev": "35250126ac4704e3b1d13bda5e23d81c20365a1b",
+    "inheritedPR": 828,
+    "changedPaths": 18,
+    "runtimePaths": [
+      "V6_BO/src/core/close-review-evidence.js",
+      "V6_BO/src/core/research-daily-conclusion.js",
+      "V6_BO/src/core/watch-condition-alert.js"
+    ],
+    "conflicts": [
+      "HANDOFF.md",
+      "DEPLOYMENT.md"
+    ],
+    "resolution": "Both conflicting additions retained. Every original line from each parent remains in original relative order; all latest-dev non-conflicting paths kept verbatim. Public frontend and static artifact identity unchanged."
+  },
+  "gateRepairContinuation": {
+    "receipt": "increment-41-gate-repair-20261207.json",
+    "originalRemoteHead": "7c0b75d0f83d77f4bfabd0d62114e34b6ff29689",
+    "integratedDev": "1cbcb3bdf414601af8b6e24062bdbd34b3b5a5ac",
+    "historicalEvidencePreserved": true,
+    "formalProgressBeforeNewExactGatesAndMerge": "6/41",
+    "finalGateReceiptLocation": "Original PR #753 and immutable normal merge commit"
+  },
+  "subsequentFinalMergeReceipt": {
+    "file": "increment-753-final-merge-20261207.json",
+    "head": "88a5d133fafb194260957a4ddbfc6656dcbe3ace",
+    "merge": "515c71068f24fefe1645f2848865c4fc471fd3eb",
+    "tree": "484ac546ef4e9567409b7c967f4f5be2cf686287",
+    "effectiveAtBeijing": "2026-12-07T19:32:58+08:00",
+    "formalOriginal41": 12,
+    "previousFieldsRetainedAsHistoricalSnapshots": true
+  }
+}

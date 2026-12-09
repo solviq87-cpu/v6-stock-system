@@ -11,17 +11,17 @@ function runLearningRuntimeJob({probeModel=false}={}){
  active=true;
  return new Promise(resolve=>{
   let worker,timer,settled=false;
-  const finish=async result=>{
+  const finish=async (result,stopReason)=>{
    if(settled)return;settled=true;clearTimeout(timer);
-   await lease.stop();active=false;resolve(result);
+   await lease.stop(stopReason);active=false;resolve(result);
   };
   try{
    worker=lease.watch(new Worker(__filename,lease.options({kind:'learning-runtime',probeModel})));
    worker.once('message',result=>finish(result));
    worker.once('error',()=>finish({ok:false,httpStatus:503,error:'运行检查未完成，请稍后重试'}));
    worker.once('exit',()=>finish({ok:false,httpStatus:503,error:'运行检查已停止，请稍后重试'}));
-   timer=setTimeout(()=>finish({ok:false,httpStatus:503,error:'运行检查超过时限，请缩小私有研究输入后重试'}),15000);
-  }catch{void finish({ok:false,httpStatus:503,error:'运行检查无法启动'});}
+   timer=setTimeout(()=>finish({ok:false,httpStatus:503,error:'运行检查超过时限，请缩小私有研究输入后重试'},'timeout'),15000);
+  }catch{void finish({ok:false,httpStatus:503,error:'运行检查无法启动'},'start-failed');}
  });
 }
 if(!isMainThread&&workerData?.kind==='learning-runtime'){
