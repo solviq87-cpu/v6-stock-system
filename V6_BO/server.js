@@ -13341,7 +13341,17 @@ async function sampleDecisionCrossChecks(){
 function marketDisplayState() {
   const session=marketDisplaySession();
   const selected=marketDisplaySnapshots.select(S,{trading:session.trading,openDay:session.openDay,mood:marketMood()});
-  return {...selected,state:require('./src/core/limit-review-pool').selectLimitReviewDisplay(S,selected.state)};
+  const state=require('./src/core/limit-review-pool').selectLimitReviewDisplay(S,selected.state);
+  // Both clients recover the same original legacy files. A pool date is not
+  // a stock publication identity, and the two files can belong to different days.
+  if(!marketReady()&&!state.ztPool?.length&&!state.sectors?.length){
+    const retained=loadMarketSnapshot();
+    if(retained)return {...selected,state:{...state,...retained.fields},meta:{...selected.meta,
+      isSnapshot:true,marketFrozen:true,
+      snapshotSource:selected.meta.snapshotDay?selected.meta.snapshotSource:'legacy-pool-snapshots',
+      snapshotFieldDays:{...selected.meta.snapshotFieldDays,...retained.fieldDays}}};
+  }
+  return {...selected,state};
 }
 
 let _decisionSectorContext;
@@ -13791,30 +13801,34 @@ function dashboardPushMeta(includePrivate = false) {
 // ⛔⛔ 字段必须复用同源数据（marketMood / S.auction / S.ztPool / S.sectors / S.mainline / S.nextplan），
 //    绝不新写聚合口径 —— 否则「速览页说涨、主面板说跌」就是新的「两份实现」铁律违规。
 
-// 休市/未开盘时回退到最近交易日快照（ztPool_snapshot.json / sectors.json），让 /m 周末也能看上周五数据。
-// 数据来源与生产口径同源：ztPool_snapshot.json 由 S.ztPool 写入，sectors.json 由 S.sectors 写入。
+// Shared display-only recovery; legacy pool files never establish stock identity.
 function loadMarketSnapshot() {
-  try {
-    const ztFile = path.join(__dirname, 'ztPool_snapshot.json');
-    const secFile = path.join(__dirname, 'sectors.json');
-    const ztRaw = fs.existsSync(ztFile) ? fs.readFileSync(ztFile, 'utf8') : '';
-    const secRaw = fs.existsSync(secFile) ? fs.readFileSync(secFile, 'utf8') : '';
-    if (!ztRaw && !secRaw) return null;
-    const ztSnap = ztRaw ? JSON.parse(ztRaw) : {};
-    const secSnap = secRaw ? JSON.parse(secRaw) : {};
-    const day = ztSnap.day || secSnap.day || '';
-    if (!day) return null;
-    const parsedDay = Date.parse(String(day).slice(0,4)+'-'+String(day).slice(4,6)+'-'+String(day).slice(6,8)+'T00:00:00+08:00');
-    if (!Number.isFinite(parsedDay) || parsedDay > Date.now()) return null; // 休市长假仍保留最后实际快照，不作整数日期减法
-    return {
-      day,
-      ztPool: Array.isArray(ztSnap.pool) ? ztSnap.pool : [],
-      sectors: Array.isArray(secSnap.rows) ? secSnap.rows : (Array.isArray(secSnap) ? secSnap : [])
-    };
-  } catch (e) {
-    console.error('[mobile-digest] 读取历史快照失败', e && e.message);
-    return null;
+  const now=Date.now(),fields={},fieldDays={};
+  const {marketFieldDay}=require('./src/core/market-display-snapshot');
+  const isSessionDay=day=>isTradeDay(new Date(Number(day.slice(0,4)),Number(day.slice(4,6))-1,Number(day.slice(6,8)),12));
+  const read=file=>{
+    try{return JSON.parse(fs.readFileSync(file,'utf8'));}catch{return null;}
+  };
+  const z=read(ZTPOOL_SNAP_FILE);
+  if(Array.isArray(z?.pool)&&z.pool.length){
+    const day=marketFieldDay('ztPool',{ztPool:z.pool,ztDay:z.day},now,isSessionDay);
+    if(day){
+      const pool=A.ztTallyOf(z.pool),dropped=A.ztDroppedOf(z.pool);
+      fields.ztPool=pool;fields.ztDay=day;fields.ztDayProbed=false;
+      fields.ztExcluded={day,count:dropped.length,items:dropped.map(x=>({code:x.code,name:x.name,pct:x.pct!=null?+x.pct:null}))};
+      fieldDays.ztPool=day;
+    }
   }
+  const sec=read(SECTORS_FILE);
+  if(Array.isArray(sec?.rows)&&sec.rows.length){
+    const day=marketFieldDay('sectors',{sectors:sec.rows,sectorsDay:sec.day},now,isSessionDay);
+    if(day){
+      fields.sectors=sec.rows;fields.sectorsDay=day;
+      fields.sectorsAt=Number.isSafeInteger(sec.at)&&sec.at>0&&sec.at<=now?sec.at:0;
+      fieldDays.sectors=day;
+    }
+  }
+  return Object.keys(fieldDays).length?{fields,fieldDays}:null;
 }
 
 // ── 量化选股扫描（手机速览页「量化选股」卡片，仅开发者可见）────────────────────
@@ -13828,11 +13842,15 @@ async function quantPicksScan(opts = {}) {
   const force = opts.force || false;
   const board = ['main', 'gem'].includes(opts.board) ? opts.board : 'all';   // lo：对齐竞价共振的板块切换
   const now = Date.now();
-  if (!force && _quantPicksCache.data?.board===board && _quantPicksCache.max>=max && (now - _quantPicksCache.ts) < 60 * 1000) return {..._quantPicksCache.data,items:_quantPicksCache.data.items.slice(0,max)};
-  if (_quantPicksCache.busy) return (_quantPicksCache.data?.board===board?_quantPicksCache.data:null) || { asOf: now, board, count: 0, items: [], note: '正在计算...' };
+  const sourceBatch=S.stocks, sourceAt=S.stocksAt, sourceVersion=S.stocksVersion;
+  const batchCurrent=()=>S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
+  const awaitingBatch=()=>({asOf:now,board,status:'computing',count:0,items:[],note:'全市场行情已更新，等待同批策略结果'});
+  const cacheMatches=_quantPicksCache.batch===sourceBatch&&_quantPicksCache.batchAt===sourceAt&&_quantPicksCache.batchVersion===sourceVersion;
+  if (!force && cacheMatches && _quantPicksCache.data?.board===board && _quantPicksCache.max>=max && (now - _quantPicksCache.ts) < 60 * 1000) return {..._quantPicksCache.data,items:_quantPicksCache.data.items.slice(0,max)};
+  if (_quantPicksCache.busy) return (cacheMatches&&_quantPicksCache.data?.board===board?_quantPicksCache.data:null) || awaitingBatch();
   _quantPicksCache.busy = true;
   try {
-    const stocks = (S.stocks || []).filter(s => s && s.code && s.name && s.price > 0);
+    const stocks = (sourceBatch || []).filter(s => s && s.code && s.name && s.price > 0);
     if (!stocks.length) return { asOf: now, count: 0, items: [], note: '行情未就绪' };
 
     // 预计算：两日平均换手排名（条件1用）
@@ -14024,6 +14042,7 @@ async function quantPicksScan(opts = {}) {
 
     // Freeze this completed six-condition pass before the existing response cap.
     // Reading pages of the frozen snapshot never schedules another scanner pass.
+    if(!batchCurrent())return awaitingBatch();
     if (board === 'all' && marketDisplaySession().trading) {
       const published = v6MatchesSnapshotStore.publish({ items: uniq, asOf: now,
         totalScanned: stocks.length, board, evidence: { hotSectorsReady } });
@@ -14048,6 +14067,8 @@ async function quantPicksScan(opts = {}) {
 
     const data = {
       asOf: now,
+      stockSnapshotAt: Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now?sourceAt:null,
+      stockSnapshotVersion: Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now&&typeof sourceVersion==='string'&&/^[a-f0-9]{64}$/.test(sourceVersion)?sourceVersion:null,
       board,
       totalScanned: stocks.length,
       sectorView,
@@ -14056,7 +14077,8 @@ async function quantPicksScan(opts = {}) {
       note: `扫描 ${stocks.length} 只，命中 ${uniq.length} 只；命中多条件者优先展示。` +
         (hotSectorsReady ? '' : ' ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是"没判"，不是"都不满足"。')
     };
-    _quantPicksCache = { ts: now, data, busy: false, max };
+    if(!batchCurrent())return awaitingBatch();
+    _quantPicksCache = { ts: now, data, busy: false, max, batch:sourceBatch, batchAt:sourceAt, batchVersion:sourceVersion };
     rememberMarketScan('quant',board,{...data,items:uniq.slice(0,50)});
     return data;
   } catch (e) {
@@ -14108,17 +14130,21 @@ async function auctionResonanceScan(opts = {}) {
     if (Math.abs(n) >= 1e4) return Math.round(n / 1e4) + '万';
     return Math.round(n) + '';
   };
+  const sourceBatch=S.stocks, sourceAt=S.stocksAt, sourceVersion=S.stocksVersion;
+  const batchCurrent=()=>S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
+  const awaitingBatch=()=>({asOf:now,board,status:'computing',count:0,items:[],note:'全市场行情已更新，等待同批策略结果'});
   const cache = _auctionResonanceCache.get(board) || { ts: 0, data: null, busy: false, max: 0 };
-  if (!force && cache.data && cache.max >= max && (now - cache.ts) < AUCTION_RESONANCE_CACHE_MS) {
+  const cacheMatches=cache.batch===sourceBatch&&cache.batchAt===sourceAt&&cache.batchVersion===sourceVersion;
+  if (!force && cacheMatches && cache.data && cache.max >= max && (now - cache.ts) < AUCTION_RESONANCE_CACHE_MS) {
     return {...cache.data,items:cache.data.items.slice(0,max),count:Math.min(cache.data.items.length,max)};
   }
   if (cache.busy) {
-    return cache.data || { asOf: now, count: 0, items: [], note: '正在计算...' };
+    return (cacheMatches&&cache.data) || awaitingBatch();
   }
   cache.busy = true;
   _auctionResonanceCache.set(board, cache);
   try {
-    const stocks = (S.stocks || []).filter(s => {
+    const stocks = (sourceBatch || []).filter(s => {
       if (!s || !s.code || !s.name || !Number.isFinite(s.price) || s.price <= 0) return false;
       if (board === 'main') return A.isMainBoard(s.code);
       if (board === 'gem') return A.isGEM(s.code);
@@ -14134,9 +14160,9 @@ async function auctionResonanceScan(opts = {}) {
     const sectorRank = new Map((S.sectors || []).map((s, i) => [s.name, i + 1]));
     const topSectorNames = new Set((S.sectors || []).slice(0, 20).map(s => s.name));
     const auctionEvidence = require('./src/core/auction-resonance-basis').auditAuctionResonanceBasis({
-      auction:S.auction,stockSnapshotAt:S.stocksAt,now,
+      auction:S.auction,stockSnapshotAt:sourceAt,now,
       calendarDay:require('./src/core/news-china-clock').newsChinaClock(now).dayKey,
-      expectedDay:quoteDayOf(now),stockSnapshotDay:S.stocksAt?quoteDayOf(S.stocksAt):''
+      expectedDay:quoteDayOf(now),stockSnapshotDay:sourceAt?quoteDayOf(sourceAt):''
     });
     const aucMap = new Map();
     // Do not join yesterday's recovered auction to today's stock/sector feed.
@@ -14265,11 +14291,13 @@ async function auctionResonanceScan(opts = {}) {
 
     // ls/ny：所有选中票强制过筹码+十日量能+K线形态（用户硬要求，全页面统一）——top 内逐只 K线判定后微调分并重排
     for (const it of top) {
+      if(!batchCurrent())return awaitingBatch();
       try {
         // Read-only clients use the existing Kline cache only; they cannot
         // cause historical provider refreshes or disk writes.
         const cached = S.klines?.get?.(it.code);
         const rows = internal ? await klineRows(it.code) : (cached?.rows || []);
+        if(!batchCurrent())return awaitingBatch();
         if (!rows || rows.length < 15) continue;
         const chip = (typeof A.chipPeakOf === 'function') ? A.chipPeakOf(rows, {price: it.price, priceBasis: 'unadjusted', historicalPriceBasis: typeof _klineReadMeta === 'undefined' ? null :
             (_klineReadMeta.get(it.code)?.snapshot?.priceBasis || _klineReadMeta.get(it.code)?.snapshot?.adjust || null)}) : null;
@@ -14328,6 +14356,8 @@ async function auctionResonanceScan(opts = {}) {
     const boardLabel = { all: '主板+创业板', main: '仅主板', gem: '仅创业板' }[board];
     const data = {
       asOf: now, // computation time; never a market provider quote time
+      stockSnapshotAt: Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now?sourceAt:null,
+      stockSnapshotVersion: Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now&&typeof sourceVersion==='string'&&/^[a-f0-9]{64}$/.test(sourceVersion)?sourceVersion:null,
       board,
       auctionEvidence,
       isSnapshot: !isTradingTime() || auctionEvidence.stale,
@@ -14338,7 +14368,9 @@ async function auctionResonanceScan(opts = {}) {
       sectorView,
       note: `【${boardLabel}】扫描 ${stocks.length} 只，候选 ${candidates.length} 只，展示 TOP ${top.length}；竞价分+板块强度+近5日净流入+近3日回撤综合评分。板块视图（lf）：先看板块竞价强度，再取板块内未封板可买票。`
     };
+    if(!batchCurrent())return awaitingBatch();
     cache.ts = now; cache.data = data; cache.max = max;
+    cache.batch=sourceBatch;cache.batchAt=sourceAt;cache.batchVersion=sourceVersion;
     rememberMarketScan('auction',board,data);
     // Viewer reads can never send private messages or mutate the learning log.
     // The server-owned schedule below retains eligible legacy automation.
@@ -14386,17 +14418,23 @@ async function scanAbnormalMove(opts = {}) {
   const max = Math.min(100, Math.max(1, opts.max || 100));
   const force = opts.force || false;
   const now = Date.now();
-  if (!force && _abMoveCache.data && (now - _abMoveCache.ts) < ABMOVE_CACHE_MS) return _abMoveCache.data;
-  if (_abMoveCache.busy) return _abMoveCache.data || { asOf: now, count: 0, total: 0, items: [], note: '正在计算...' };
+  const sourceBatch=S.stocks,sourceAt=S.stocksAt,sourceVersion=S.stocksVersion;
+  const batchCurrent=()=>S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
+  const cacheMatches=_abMoveCache.batch===sourceBatch&&_abMoveCache.batchAt===sourceAt&&_abMoveCache.batchVersion===sourceVersion;
+  const awaitingBatch=()=>({asOf:now,status:'computing',count:0,total:0,items:[],note:'全市场行情已更新，等待同批异动结果'});
+  if (!force && cacheMatches && _abMoveCache.data && (now - _abMoveCache.ts) < ABMOVE_CACHE_MS) return _abMoveCache.data;
+  if (_abMoveCache.busy) return (cacheMatches&&_abMoveCache.data) || awaitingBatch();
   _abMoveCache.busy = true;
   const t0 = Date.now();
   try {
-    const stocks = (S.stocks || []).filter(s => s && s.code && s.name && s.price > 0 && !A.isJunkName(s.name) && !capTooSmall(s));
+    const stocks = (sourceBatch || []).filter(s => s && s.code && s.name && s.price > 0 && !A.isJunkName(s.name) && !capTooSmall(s));
     const items = [];
     for (const s of stocks) {
       // 超 20 秒预算就截断，避免阻塞主循环
       if (Date.now() - t0 > 20000) break;
+      if(!batchCurrent())return awaitingBatch();
       const rows = await klineRows(s.code);
+      if(!batchCurrent())return awaitingBatch();
       if (!rows || rows.length < 4) continue;
       const r0 = rows[rows.length - 4];
       const r1 = rows[rows.length - 1];
@@ -14420,12 +14458,15 @@ async function scanAbnormalMove(opts = {}) {
     const top = items.slice(0, max);
     const data = {
       asOf: now,
+      stockSnapshotAt: Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now?sourceAt:null,
+      stockSnapshotVersion: Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now&&typeof sourceVersion==='string'&&/^[a-f0-9]{64}$/.test(sourceVersion)?sourceVersion:null,
       count: top.length,
       total: items.length,
       items: top,
       note: `扫描 ${stocks.length} 只，命中 ${items.length} 只，展示 TOP ${top.length}；近 3 个交易日累计涨幅。`
     };
-    _abMoveCache = { ts: now, data, busy: false };
+    if(!batchCurrent())return awaitingBatch();
+    _abMoveCache = { ts: now, data, busy: false, batch:sourceBatch, batchAt:sourceAt, batchVersion:sourceVersion };
     return data;
   } catch (e) {
     console.error('[scanAbnormalMove]', e && e.message);
@@ -16381,22 +16422,10 @@ function buildMobileDigest(includePrivate = false) {
       signals:require('./src/core/intraday-discoveries').publicSignals(display.state.signals)};
   const mood = display.mood;
   const auc = D.auction || {};
-  let zt = D.ztPool || [];
-  let ztDay = D.ztDay || '';
-  let sectors = D.sectors || [];
-  let isSnapshot = display.meta.isSnapshot;
-  let snapshotDay = display.meta.snapshotDay;
-  // 未开盘且当前内存无实时数据 → 尝试历史快照
-  if (!marketReady() && !zt.length && !sectors.length) {
-    const snap = loadMarketSnapshot();
-    if (snap) {
-      isSnapshot = true;
-      snapshotDay = snap.day;
-      zt = snap.ztPool || [];
-      ztDay = snap.day || ztDay;
-      sectors = snap.sectors || [];
-    }
-  }
+  const zt = D.ztPool || [];
+  const ztDay = D.ztDay || '';
+  const sectors = D.sectors || [];
+  const {isSnapshot,snapshotDay}=display.meta;
   return {
     dashboard: {...require('./src/core/dashboard-view').dashboardView(newsEvidenceVisibleState(D),mood,Date.now(),dashboardPushMeta(includePrivate)),...display.meta},
     marketRecovery:marketRecovery().display(),
@@ -16420,7 +16449,7 @@ function buildMobileDigest(includePrivate = false) {
       day: ztDay, tag: ztDayTag(ztDay), count: zt.length,
       excluded: (D.ztExcluded && +D.ztExcluded.count) || 0,   // 剔除的退市整理期股只数（不计入 count）
       top: zt.slice(0, 8).map(z => {
-        const sec = (D.sectors || []).find(s => s && s.name && s.name === (z && z.sector));
+        const sec = ztDay && ztDay===D.sectorsDay ? sectors.find(s => s && s.name && s.name === (z && z.sector)) : null;
         return {
           name: z && z.name, code: z && z.code, pct: z && z.pct != null ? +z.pct : null, sector: z && z.sector,
           sectorPct: sec && sec.pct != null ? +sec.pct : null,
@@ -17679,7 +17708,7 @@ function newsPublicationMetadata(raw,now=Date.now()){
 }
 // Revocation is checked against the current immutable chain, including CLI
 // imports made after this server started. A damaged archive is unknown.
-let newsEvidenceCache={stamp:null,inventory:null,files:new Map(),latest:new Map(),assessments:new Map(),withdrawn:new Set(),unknown:false,chainVerifiedAt:null,metadataCheckedAt:null};
+let newsEvidenceCache={stamp:null,inventory:null,files:new Map(),latest:new Map(),issuerLatest:new Map(),issuerByCode:new Map(),assessments:new Map(),withdrawn:new Set(),unknown:false,chainVerifiedAt:null,metadataCheckedAt:null};
 let newsRecommendationCache={latest:null,sectorKey:null,rows:[]};
 const NEWS_EVIDENCE_METADATA_INTERVAL_MS=1000,NEWS_EVIDENCE_MAX_FILES=10000;
 function newsEvidenceFileStamp(file){
@@ -17687,7 +17716,7 @@ function newsEvidenceFileStamp(file){
   if(!s.isFile()||s.isSymbolicLink()||(s.mode&0o077n)!==0n||s.size<2n||s.size>131072n)throw Error('INVALID_PRIVATE_NEWS_FILE');
   return [s.dev,s.ino,s.size,s.mode,s.mtimeNs,s.ctimeNs,s.nlink].join(':');
 }
-function newsEvidenceCurrent(eventId=null){
+function newsEvidenceCurrent(eventId=null,source='eastmoney-fast-news'){
   if(S.news.evidenceIntake?.status==='unknown')return {...newsEvidenceCache,unknown:true};
   const now=Date.now();let stamp=null;
   try{
@@ -17700,7 +17729,7 @@ function newsEvidenceCurrent(eventId=null){
     let changed=stamp!==newsEvidenceCache.stamp;
     // Check the version actually being consumed on every use. The rest of the
     // bounded archive gets a metadata scan at most once per second.
-    const referenced=eventId===null?null:newsEvidenceCache.latest.get(eventId);
+    const referenced=eventId===null?null:(source==='cninfo-operator-pdf'?newsEvidenceCache.issuerLatest:newsEvidenceCache.latest).get(eventId);
     if(!changed&&!newsEvidenceCache.unknown&&referenced){
       const name=String(referenced.sequence).padStart(6,'0')+'.json';
       changed=newsEvidenceFileStamp(NEWS_EVIDENCE_ROOT+'/'+name)!==newsEvidenceCache.files.get(name);
@@ -17714,9 +17743,18 @@ function newsEvidenceCurrent(eventId=null){
       }
       const inventory=JSON.stringify([...files]);
       if(changed||newsEvidenceCache.unknown||inventory!==newsEvidenceCache.inventory){
-        const rows=journal.readJournal(NEWS_EVIDENCE_ROOT),latest=new Map();
-        for(const e of rows)if(e.evidence.source==='eastmoney-fast-news')latest.set(e.evidence.eventId,e);
-        newsEvidenceCache={stamp,inventory,files,latest,assessments:new Map(),unknown:false,chainVerifiedAt:now,metadataCheckedAt:now,
+        const rows=journal.readJournal(NEWS_EVIDENCE_ROOT),latest=new Map(),issuerLatest=new Map(),issuerByCode=new Map();
+        for(const e of rows){
+          if(e.evidence.source==='eastmoney-fast-news')latest.set(e.evidence.eventId,e);
+          else if(e.evidence.source==='cninfo-operator-pdf')issuerLatest.set(e.evidence.eventId,e);
+        }
+        // Keep issuer-document versions separate from provider-news IDs. Index
+        // only the current original archive rows, never a replaced/retracted body.
+        for(const e of issuerLatest.values())if(e.evidence.kind==='original'&&e.evidence.bodyScope==='pdf-text-layer'&&e.evidence.securities.length===1){
+          const code=e.evidence.securities[0],docs=issuerByCode.get(code)||[];
+          docs.push(e);issuerByCode.set(code,docs);
+        }
+        newsEvidenceCache={stamp,inventory,files,latest,issuerLatest,issuerByCode,assessments:new Map(),unknown:false,chainVerifiedAt:now,metadataCheckedAt:now,
           withdrawn:new Set([...latest].filter(([,e])=>e.evidence.kind==='retracted').map(([id])=>id))};
       }else newsEvidenceCache={...newsEvidenceCache,files,metadataCheckedAt:now};
     }
@@ -17792,8 +17830,37 @@ function reviewRecommendationNews(row,now=Date.now(),retry=0){
     if(state.latest.has(String(item&&item.id||'')))continue;
     if((Array.isArray(item?.codes)&&item.codes.includes(code))||(Array.isArray(item?.sectors)&&item.sectors.some(name=>sectors.has(name))))return unknown('UNBOUND_NEGATIVE_NEWS');
   }
+  // L16: consume the same private, integrity-checked PDF archive in the
+  // original per-security risk review. Literal clues are context-review
+  // evidence, not confirmed negative news, a trade veto or new authority.
+  const issuerDisclosureReview={status:'unavailable',documentCount:0,documents:[],limited:false,complete:false,riskConfirmed:false,canTrade:false,canNotify:false,
+    scope:'direct-security-current-original-disclosure-three-calendar-days'};
+  if(state.issuerByCode instanceof Map){
+    const docs=(state.issuerByCode.get(code)||[]).filter(e=>e.evidence.attachment?.publicationDate>=firstDate);
+    issuerDisclosureReview.documentCount=docs.length;
+    issuerDisclosureReview.limited=docs.length>20;
+    let unavailable=false;
+    for(const current of docs.slice(-20)){
+      const evidence=current.evidence;
+      if(current.recordedAt>now||evidence.receivedAt>now){unavailable=true;continue;}
+      let checked;try{checked=newsEvidenceCurrent(evidence.eventId,'cninfo-operator-pdf');}catch{return unknown('NEWS_EVIDENCE_UNAVAILABLE');}
+      if(!checked||checked.unknown)return unknown('NEWS_EVIDENCE_UNAVAILABLE');
+      if(checked.latest!==state.latest||checked.issuerLatest!==state.issuerLatest)
+        return retry<1?reviewRecommendationNews(row,now,retry+1):unknown('NEWS_CHANGED_DURING_REVIEW');
+      const review=require('./src/strategy/issuer-event-linkage').reviewArchivedIssuerBody({...current,current:true,associated:true});
+      if(review.status==='unavailable'){unavailable=true;continue;}
+      if(review.limited)issuerDisclosureReview.limited=true;
+      // The risk endpoint exposes references and page coordinates, not private
+      // document excerpts or permission references.
+      issuerDisclosureReview.documents.push({eventHash:review.eventHash,sourceRevisionId:review.sourceRevisionId,bodyHash:review.bodyHash,
+        knownAt:review.knownAt,publicationDate:review.publicationDate,publicationTime:review.publishedAt,
+        status:review.status,events:review.events.map(({eventTypes,page,pageTextHash,start,end,occurrence})=>({eventTypes,page,pageTextHash,start,end,occurrence,riskConfirmed:false}))});
+    }
+    issuerDisclosureReview.status=issuerDisclosureReview.documents.some(d=>d.events.length)?'context-review-required':
+      unavailable?'unavailable':issuerDisclosureReview.limited?'limited':docs.length?'no-literal-clue-found':'not-observed';
+  }
   return {schemaVersion:1,code,status:matches.length?'blocked':'available',canRecommend:matches.length===0,
-    reason:matches.length?'CURRENT_NEGATIVE_NEWS':'NO_CURRENT_NEGATIVE_NEWS',matches,checkedAt:now,
+    reason:matches.length?'CURRENT_NEGATIVE_NEWS':'NO_CURRENT_NEGATIVE_NEWS',matches,issuerDisclosureReview,checkedAt:now,
     snapshotCheckedAt:coverage.checkedAt,sectorAssociation:{status:sectors.size?'available-unverified':'unknown',values:[...sectors],basis:sectorBasis},scope:'direct-security-and-explicit-sector',verified:false};
 }
 function newsSupportsCode(code){
