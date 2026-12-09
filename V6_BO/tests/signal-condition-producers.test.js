@@ -41,6 +41,8 @@ function sandbox(src=source){
  // Keep the actual purpose gates active in both sides of the metadata comparison.
  // createRequire(serverPath) resolves their real module instead of a permissive VM stub.
  require('./helpers/news-known-empty-fixture').install(c);
+ // The extracted scanner uses the real publication identity guard when present.
+ if(src.includes('function bigMoneyBatchCurrent('))vm.runInContext(fn('bigMoneyBatchCurrent',src),c);
  for(const name of ['reviewRecommendation','reviewedRows','reviewSnapshotFields','researchSnapshotFields','researchQuoteFields',
   'freezeRecommendationRows','recommendationSendOptions','prepareRecommendationDelivery','auctionSendOptions'])vm.runInContext(fn(name),c);
  return {c,logs,messages,rows,run:name=>vm.runInContext(fn(name,src),c),src};
@@ -158,6 +160,8 @@ test('actual A/B bigmoney selection freezes the same raw hot-factor and cutoff g
   const {c}=sandbox(src);Object.assign(c,{BM_HOT_FACTOR_MIN:2,BM_PUSH_END_MIN:870,BIGMONEY_GAP_HOT:1000,BIGMONEY_GAP_NORMAL:1000,BIGMONEY_CARD_PER_ROUND:2,
    bigMoneyLastPush:{hot:0,normal:0},bmEarlyWin:()=>true,bmBucket:()=> 'cell',bmEmpBuckets:()=>({cell:{rate:60}})});
   c.scanBigMoney=async()=>[stock({code:'000001',prob:70,ctx:{flowKind:'趋势中加仓'},heat:{hot:true},startSignal:true,launchReady:true}),stock({code:'000002',prob:71,ctx:{flowKind:'趋势中加仓'},heat:{hot:true},startSignal:true,launchReady:true})];
+  // This test stubs scanBigMoney's successful result, so bind it to the same fixture publication.
+  c._bmPublished={rows:c.S.stocks,at:c.S.stocksAt,version:c.S.stocksVersion};
   vm.runInContext(fn('bmHotFactors',src),c);
   const original=fn('scanBigMoneyPush',src),end=original.indexOf('  const srcTag =');assert.ok(end>0);
   vm.runInContext(original.slice(0,end)+'return fresh;\n}',c);outputs.push(await c.scanBigMoneyPush());
