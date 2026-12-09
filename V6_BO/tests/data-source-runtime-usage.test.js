@@ -16,9 +16,13 @@ function fixture(t){
 }
 test('all existing registry routes retain a declaration stage without claiming actual use',()=>{
  const r=auditRegisteredSourceReadiness({asOf:start});
- assert.equal(r.routes.length,122);assert.deepEqual(r.summary.byDeclaredIntegrationKind,{'named-adapter':21,candidate:96,'operator-import':3,'authorized-gateway':2});
+ assert.equal(r.routes.length,124);assert.deepEqual(r.summary.byDeclaredIntegrationKind,{'named-adapter':23,candidate:96,'operator-import':3,'authorized-gateway':2});
  assert.ok(r.routes.every(x=>x.declaredAdapter&&x.runtimeUsage.status==='not-checked'&&x.runtimeUsage.adapterInvocationVerified===false));
  assert.equal(r.runtimeUsage.matchedSourceLabels,null);
+ for(const id of ['eastmoney-financials','eastmoney-stock-flow']){
+  const x=route(r,id);assert.equal(x.declaredIntegrationKind,'named-adapter');assert.equal(x.access,'permission-review');
+  assert.equal(x.phases.authorization,'unknown');assert.equal(x.runtimeUsage.adapterInvocationVerified,false);assert.equal(x.canTrade,false);
+ }
  const treasury=route(r,'us-treasury-yield-curve');
  assert.equal(treasury.declaredAdapter,'treasury-yield-curve.js');
  assert.equal(treasury.integration.staticWiringScope,'manual-background-archive');
