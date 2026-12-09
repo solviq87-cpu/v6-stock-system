@@ -108,13 +108,29 @@ function originalWindowObserved(row,w,asOf){
 // unchanged; these windows grant no research promotion or net-return claim.
 function longHorizonDiagnostics(frozen,rows,disputedRows,asOf){
  const key=(freeze,code)=>JSON.stringify([freeze,code]);
- const events=new Map(frozen.map(e=>[e.hash,e])),members=new Map(rows.map(r=>[key(r.freezeHash,r.code),r]));
- const roleOK=r=>['selected','near','blocked','contrast'].includes(r.role);
- function outcome(row,h){
-  if(disputedRows.has(key(row.freezeHash,row.code)))return {status:'conflict'};
-  const event=events.get(row.freezeHash),registered=event&&[...event.data.selected,...(event.data.controls||[])].find(x=>x.code===row.code&&
-   (x.role|| (event.data.selected.includes(x)?'selected':null))===row.role);
-  if(!registered||!roleOK(row)||!caseTime(row.at)||row.at!==event.data.at||row.at>asOf||
+ const members=new Map(rows.map(r=>[key(r.freezeHash,r.code),r]));
+ const roleOK=role=>['selected','near','blocked','contrast'].includes(role);
+ // Count frozen attempts, not just the first per-security outcome projection.
+ // A later freeze without its own receipt is missing evidence, not zero or
+ // an invitation to copy the first freeze's price/return.
+ const registrations=new Map(),registrationConflicts=new Set();
+ for(const event of frozen){
+  for(const [group,isSelected] of [[event.data.selected,true],[event.data.controls||[],false]]){
+   for(const registered of group){
+    const k=key(event.hash,registered.code),role=registered.role||(isSelected?'selected':null);
+    if(registrations.has(k)){
+     registrationConflicts.add(k);
+     if(!isSelected)continue;
+    }
+    registrations.set(k,{event,registered,role,isSelected});
+   }
+  }
+ }
+ function outcome(k,entry,h){
+  if(disputedRows.has(k)||registrationConflicts.has(k))return {status:'conflict'};
+  const row=members.get(k),{event,registered,role}=entry;
+  if(!row)return {status:'missing-frozen-receipt'};
+  if(!roleOK(role)||row.role!==role||!caseTime(row.at)||row.at!==event.data.at||row.at>asOf||
    row.price!==registered.price||row.source!==registered.source||row.priceBasis!==registered.priceBasis)return {status:'identity-unverified'};
   const matches=Array.isArray(row.windows)?row.windows.filter(w=>w?.days===h):[];
   if(matches.length!==1)return {status:matches.length?'conflict':'missing-window'};
@@ -126,16 +142,16 @@ function longHorizonDiagnostics(frozen,rows,disputedRows,asOf){
  return {scope:'descriptive-original-frozen-gross-change',asOf,registeredPrimaryHorizon:1,
   preRegisteredLongWindowEffect:false,independentEffect:null,netEffect:null,changesWeights:false,
   horizons:[3,5,10,20].map(h=>{
-   const outcomes=new Map(rows.map(row=>[row,outcome(row,h)]));
+   const outcomes=new Map([...registrations].map(([k,entry])=>[k,outcome(k,entry,h)]));
    function summarize(group){
-    const statuses={},counts={total:group.length,observed:0,up:0,down:0,flat:0,pending:0,unknown:0,statuses};
-    for(const row of group){
-     const o=outcomes.get(row);
-     statuses[o.status]=(statuses[o.status]||0)+1;
+    const statuses=new Map(),counts={total:group.length,observed:0,up:0,down:0,flat:0,pending:0,unknown:0};
+    for(const [k] of group){
+     const o=outcomes.get(k);
+     statuses.set(o.status,(statuses.get(o.status)||0)+1);
      if(o.status==='observed'){counts.observed++;counts[o.window.changePct>0?'up':o.window.changePct<0?'down':'flat']++;}
      else counts[o.status==='pending-close'?'pending':'unknown']++;
     }
-    return counts;
+    return {...counts,statuses:Object.fromEntries(statuses)};
    }
    const comparisons=[];
    for(const event of frozen){
@@ -146,13 +162,12 @@ function longHorizonDiagnostics(frozen,rows,disputedRows,asOf){
       codes.length===new Set(codes).size;
      const other=Array.isArray(alternative)?alternative:[];
      const union=[...new Set([...codes,...other])];
-     const relevant=union.map(code=>members.get(key(event.hash,code)));
-     const observed=relevant.map(row=>outcomes.get(row));
+     const observed=union.map(code=>outcomes.get(key(event.hash,code)));
      const complete=valid&&observed.every(o=>o?.status==='observed');
      const first=complete?observed[0].window:null;
      const paired=Boolean(complete&&observed.every(o=>o.window.source===first.source&&o.window.target===first.target&&
       o.window.windowEvidenceDates.every((d,i)=>d===first.windowEvidenceDates[i])));
-     const mean=list=>paired?list.reduce((sum,code)=>sum+outcomes.get(members.get(key(event.hash,code))).window.changePct/list.length,0):null;
+     const mean=list=>paired?list.reduce((sum,code)=>sum+outcomes.get(key(event.hash,code)).window.changePct/list.length,0):null;
      return {paired,reason:paired?null:!valid?'invalid-original-cohort':!complete?'incomplete-original-cohort':'incomparable-source-or-window',
       selectedCount:codes.length,comparisonCount:other.length,uniqueRequired:union.length,
       observedRequired:observed.filter(o=>o?.status==='observed').length,target:paired?first.target:null,
@@ -161,8 +176,10 @@ function longHorizonDiagnostics(frozen,rows,disputedRows,asOf){
     comparisons.push({freezeHash:event.hash,at:event.data.at,baseline:compare(study.baseline),
      without:(Array.isArray(study.without)?study.without:[]).map(s=>({remove:s.remove,...compare(s.codes)}))});
    }
-   return {days:h,selected:summarize(rows.filter(r=>r.role==='selected')),
-    controls:summarize(rows.filter(r=>['near','blocked','contrast'].includes(r.role))),comparisons};
+   return {days:h,selected:summarize([...registrations].filter(([,r])=>r.isSelected)),
+    controls:summarize([...registrations].filter(([,r])=>!r.isSelected)),comparisons,
+    unmatchedOutcomeRows:rows.filter(r=>!registrations.has(key(r.freezeHash,r.code))).length,
+    denominator:'unique-security-per-original-freeze-not-independent-trades'};
   })};
 }
 function buildReviewCaseIndex({day,rows,knowledge,asOf,reviewHash=null,offset=0,limit=50,code,category}={}){
