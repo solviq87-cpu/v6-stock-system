@@ -16,7 +16,8 @@ function route(start, next) {
 const similar = route("  if (p === '/api/similar') {", "  if (p === '/api/shortline') {");
 const clientError = route("  if (p === '/api/client-error') {", "  // 数据源自检快照");
 
-async function similarRequest(role, force) {
+const publicationCheck = route('function similarPublicationCurrent(', 'async function findSimilarStocks()');
+async function similarRequest(role, force, { stale = false } = {}) {
   let scans = 0, result;
   const context = {
     p: '/api/similar', req: { __tok: 'fixture-' + role }, res: {},
@@ -27,10 +28,11 @@ async function similarRequest(role, force) {
       if (role === 'edit') return true;
       result = { ok: false, readOnly: true }; return false;
     },
-    S: { similar: { time: 'fixture-time', items: [{ code: '000001' }] }, learn: {} },
+    S: { stocks: [{ code: '000001' }], stocksAt: 100, stocksVersion: 'fixture-v1', similar: { time: 'fixture-time', items: [{ code: '000001' }] }, learn: {} },
     _govCfg: () => 70, json: (_, value) => { result = value; }, console
   };
-  await vm.runInNewContext('(async()=>{' + similar + '})()', context);
+  context._similarPublished = { rows: context.S.stocks, at: context.S.stocksAt, version: stale ? 'fixture-v0' : context.S.stocksVersion };
+  await vm.runInNewContext(publicationCheck + '\n(async()=>{' + similar + '})()', context);
   return { scans, result };
 }
 
@@ -42,6 +44,11 @@ test('view ordinary similar query retains the existing result without a scan', a
   const r = await similarRequest('view', false);
   assert.equal(r.scans, 0); assert.equal(r.result.ok, true);
   assert.equal(r.result.items[0].code, '000001');
+  assert.equal(r.result.freshness, 'current');
+  const held = await similarRequest('view', false, { stale: true });
+  assert.equal(held.scans, 0); assert.equal(held.result.ok, true);
+  assert.equal(held.result.freshness, 'held'); assert.equal(held.result.items.length, 0);
+  assert.equal(held.result.lastTime, 'fixture-time'); assert.equal(held.result.time, '');
 });
 test('editor can still explicitly force the similar scan', async () => {
   const r = await similarRequest('edit', true);

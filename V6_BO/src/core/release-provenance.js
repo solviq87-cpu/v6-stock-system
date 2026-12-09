@@ -92,7 +92,9 @@ function unexpectedExecutables(appRoot,names){
       const relative=prefix+'/'+entry.name,full=path.join(dir,entry.name);
       if(entry.isSymbolicLink())throw Error('release-symlink');
       if(entry.isDirectory()){if(walk(full,relative))return true;}
-      else if(executable.test(relative)&&!names.has(relative))return true;
+      // Versioned JSON in config/ can change source and strategy behavior.
+      // Private root config.json remains outside this static-source scan.
+      else if((executable.test(relative)||((prefix==='config'||prefix.startsWith('config/'))&&/\.json$/i.test(entry.name)))&&!names.has(relative))return true;
     }
     return false;
   }
@@ -110,7 +112,7 @@ function unexpectedExecutables(appRoot,names){
 function captureRunningRelease({appRoot = path.resolve(__dirname, '../..'),appVersion}={}) {
   const captured={schemaVersion:1,capturedAt:Date.now(),processId:process.pid,
     appVersion:typeof appVersion==='string'&&/^[A-Za-z0-9._-]{1,100}$/.test(appVersion)?appVersion:null,
-    sourceSha:null,serverSha256:null,status:'unbound-source',signatureVerified:false};
+    sourceSha:null,serverSha256:null,manifestSha256:null,status:'unbound-source',signatureVerified:false};
   if(typeof appRoot!=='string'||!path.isAbsolute(appRoot))return Object.freeze(captured);
   try {
     captured.serverSha256=hash(regularBytes(path.join(appRoot,'server.js'),4*1024*1024));
@@ -120,7 +122,7 @@ function captureRunningRelease({appRoot = path.resolve(__dirname, '../..'),appVe
       const source=manifest.files?.find(f=>f.path==='server.js');
       if(installation.schemaVersion===1&&installation.ready===true&&SHA.test(installation.sourceSha||'')&&
         installation.sourceSha===manifest.sourceSha&&installation.manifestHash===hash(raw)&&source?.sha256===captured.serverSha256){
-        captured.sourceSha=manifest.sourceSha;captured.status='captured-installed-source';
+        captured.sourceSha=manifest.sourceSha;captured.manifestSha256=hash(raw);captured.status='captured-installed-source';
       }
     }
   } catch {captured.status='unreadable-source';}
@@ -160,12 +162,14 @@ function inspectReleaseProvenance({appRoot = path.resolve(__dirname, '../..'), n
         HASH.test(provenance.builderSha256 || '') && SHA.test(provenance.sourceTree || '');
       const runningMatches=running?.schemaVersion===1&&running.status==='captured-installed-source'&&running.processId===process.pid&&
         Number.isSafeInteger(running.capturedAt)&&running.capturedAt<=now&&running.sourceSha===manifest.sourceSha&&
-        running.appVersion===versions.appVersion&&running.serverSha256===manifest.files.find(f=>f.path==='server.js')?.sha256;
+        running.appVersion===versions.appVersion&&running.serverSha256===manifest.files.find(f=>f.path==='server.js')?.sha256&&
+        running.manifestSha256===hash(raw);
       const verifiedInstalled = versions.compatible && sbom.lockMatches === true && provenanceMatches && sbom.dependencyVersions?.status==='matched'&&runningMatches;
       return {...base, sourceSha: manifest.sourceSha, status: verifiedInstalled ? 'verified-local-manifest' : 'incomplete-release-evidence',
         verifiedInstalled, manifestSha256: hash(raw), checkedFiles, sbom,runningMatches,
         running:{appVersion:running?.appVersion||null,sourceSha:SHA.test(running?.sourceSha||'')?running.sourceSha:null,
-          capturedAt:Number.isSafeInteger(running?.capturedAt)?running.capturedAt:null},
+          capturedAt:Number.isSafeInteger(running?.capturedAt)?running.capturedAt:null,
+          manifestSha256:HASH.test(running?.manifestSha256||'')?running.manifestSha256:null},
         sourceCommittedAt: provenance?.sourceCommittedAt || null,
         buildTime: null, buildTimeBasis: 'external-build-receipt',
         reason: verifiedInstalled ? null : !versions.compatible ? 'release-version-mismatch' : !runningMatches ? 'running-source-binding-mismatch-or-missing' : 'release-inventory-or-provenance-missing',

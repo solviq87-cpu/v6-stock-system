@@ -26,3 +26,23 @@ test('F02 invalid seed and nonfinite observed contrast cannot manufacture a smal
  assert.equal(S.conditionalPermutation(rows,{perms:100,seed:'42'}).reason,'invalid-seed');
  assert.equal(S.conditionalPermutation(rows,{perms:100}).status,'unknown');
 });
+
+test('F02 D03 cluster permutation preserves intact assignments and refuses unexchangeable blocks',()=>{
+ // Four equal-sized assignment clusters; with two treated, only six distinct
+ // cluster allocations exist. Two attain the absolute observed contrast:
+ // the exact cluster null tail is 2/6, not the row-shuffle tail.
+ const rows=Array.from({length:12},(_,i)=>({stratum:'same-regime',cluster:'day-'+Math.floor(i/3),value:i<6?10:0,group:i<6?'treat':'control'}));
+ const options={perms:1000,seed:42,unit:'cluster'},r=S.conditionalPermutation(rows,options);
+ assert.equal(r.status,'ok');assert.equal(r.observed,10);assert.equal(r.assignmentUnit,'cluster');assert.equal(r.clusters,4);
+ assert.equal(r.exchangeabilityBlocks,1);assert.equal(r.preservesStratumRowCounts,true);assert.equal(r.exchangeabilityVerified,false);
+ assert.ok(Math.abs(r.pValue-2/6)<.05);assert.deepEqual(S.conditionalPermutation(rows,options),r);
+ const legacy=S.conditionalPermutation(rows,{perms:1000,seed:42});
+ assert.ok(legacy.pValue<.01);assert.deepEqual(S.conditionalPermutation(rows,{perms:1000,seed:42,unit:'row'}),legacy);
+ const changed=(i,patch)=>rows.map((row,k)=>k===i?{...row,...patch}:row);
+ assert.equal(S.conditionalPermutation(changed(0,{group:'control'}),options).reason,'cluster-crosses-stratum-or-assignment');
+ assert.equal(S.conditionalPermutation(changed(0,{cluster:''}),options).reason,'missing-cluster-identity');
+ assert.equal(S.conditionalPermutation(changed(0,{cluster:'single'}),options).reason,'cluster-block-missing-group');
+ const mixed=rows.map((row,i)=>i===0||i>=9?{...row,stratum:'other-regime'}:row);
+ assert.equal(S.conditionalPermutation(mixed,options).reason,'cluster-crosses-stratum-or-assignment');
+ assert.equal(S.conditionalPermutation(rows,{...options,unit:'arbitrary'}).reason,'invalid-permutation-unit');
+});
