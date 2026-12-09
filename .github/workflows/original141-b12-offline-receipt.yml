@@ -1,0 +1,59 @@
+name: Original141 B12 isolated offline receipt
+on:
+  push:
+    branches: [validation/original141-b12-20261209]
+permissions:
+  contents: read
+jobs:
+  original-offline-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Run existing pinned audit in its original system sandbox
+        shell: bash
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_NO_REPLACE_OBJECTS: '1'
+          PIP_CONFIG_FILE: /dev/null
+          PIP_NO_CACHE_DIR: '1'
+          PIP_DISABLE_PIP_VERSION_CHECK: '1'
+        run: |
+          set -euo pipefail
+          script=scripts/audit/upstream-offline-contracts.py
+          lock=docs/validation/fayo-intelligence-skills-1.2/v3/audit-python-freeze.txt
+          test "$(git rev-parse HEAD^)" = bcd7db40bf6e52bc9b343777d8a45d1f41ad2af3
+          test "$(git hash-object "$script")" = 1f1ecbdf6bca26c208afa4499fdb13580de33b96
+          test "$(git hash-object "$lock")" = 79702ae718e48fc54abea76a2e1661aab2f4e1ba
+          printf 'original source=%s\nscript=%s\nlock=%s\n' "$(git rev-parse HEAD^)" "$(git hash-object "$script")" "$(git hash-object "$lock")"
+          if ! command -v bwrap >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends bubblewrap
+          fi
+          bwrap --version
+          command -v prlimit
+          /usr/bin/python3 --version
+          tmp="$(mktemp -d)"
+          trap 'rm -rf -- "$tmp"' EXIT
+          /usr/bin/python3 -m venv "$tmp/venv"
+          mkdir "$tmp/wheels"
+          "$tmp/venv/bin/python" -m pip download --only-binary=:all: --no-deps --timeout 15 --retries 1 --index-url https://pypi.org/simple -r "$lock" -d "$tmp/wheels"
+          sha256sum "$tmp/wheels/"*
+          "$tmp/venv/bin/python" -m pip install --no-index --no-deps --only-binary=:all: --find-links "$tmp/wheels" -r "$lock"
+          "$tmp/venv/bin/python" -m pip check
+          fetch_pin() {
+            local dest="$1" url="$2" sha="$3"
+            git init --bare "$dest"
+            timeout 90 git -C "$dest" -c core.hooksPath=/dev/null fetch --no-tags --depth=1 "$url" "$sha"
+            git -C "$dest" update-ref HEAD "$sha"
+            test "$(git -C "$dest" rev-parse HEAD)" = "$sha"
+            printf 'pinned upstream=%s\n' "$sha"
+          }
+          fetch_pin "$tmp/zzshare" https://github.com/zzquant/zzshare.git a2afbcc1bda72d96cf4526d52a68a3dd50d01ca4
+          fetch_pin "$tmp/astock" https://github.com/simonlin1212/a-stock-data.git 0121f1ed0fa44025c13f96cb8b03062b31fc3938
+          "$tmp/venv/bin/python" -I -B "$script" --zzshare "$tmp/zzshare" --astock "$tmp/astock"
