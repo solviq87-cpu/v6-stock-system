@@ -13828,11 +13828,15 @@ async function quantPicksScan(opts = {}) {
   const force = opts.force || false;
   const board = ['main', 'gem'].includes(opts.board) ? opts.board : 'all';   // lo：对齐竞价共振的板块切换
   const now = Date.now();
-  if (!force && _quantPicksCache.data?.board===board && _quantPicksCache.max>=max && (now - _quantPicksCache.ts) < 60 * 1000) return {..._quantPicksCache.data,items:_quantPicksCache.data.items.slice(0,max)};
-  if (_quantPicksCache.busy) return (_quantPicksCache.data?.board===board?_quantPicksCache.data:null) || { asOf: now, board, count: 0, items: [], note: '正在计算...' };
+  const sourceBatch=S.stocks, sourceAt=S.stocksAt, sourceVersion=S.stocksVersion;
+  const batchCurrent=()=>S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
+  const awaitingBatch=()=>({asOf:now,board,status:'computing',count:0,items:[],note:'全市场行情已更新，等待同批策略结果'});
+  const cacheMatches=_quantPicksCache.batch===sourceBatch&&_quantPicksCache.batchAt===sourceAt&&_quantPicksCache.batchVersion===sourceVersion;
+  if (!force && cacheMatches && _quantPicksCache.data?.board===board && _quantPicksCache.max>=max && (now - _quantPicksCache.ts) < 60 * 1000) return {..._quantPicksCache.data,items:_quantPicksCache.data.items.slice(0,max)};
+  if (_quantPicksCache.busy) return (cacheMatches&&_quantPicksCache.data?.board===board?_quantPicksCache.data:null) || awaitingBatch();
   _quantPicksCache.busy = true;
   try {
-    const stocks = (S.stocks || []).filter(s => s && s.code && s.name && s.price > 0);
+    const stocks = (sourceBatch || []).filter(s => s && s.code && s.name && s.price > 0);
     if (!stocks.length) return { asOf: now, count: 0, items: [], note: '行情未就绪' };
 
     // 预计算：两日平均换手排名（条件1用）
@@ -14024,6 +14028,7 @@ async function quantPicksScan(opts = {}) {
 
     // Freeze this completed six-condition pass before the existing response cap.
     // Reading pages of the frozen snapshot never schedules another scanner pass.
+    if(!batchCurrent())return awaitingBatch();
     if (board === 'all' && marketDisplaySession().trading) {
       const published = v6MatchesSnapshotStore.publish({ items: uniq, asOf: now,
         totalScanned: stocks.length, board, evidence: { hotSectorsReady } });
@@ -14048,6 +14053,8 @@ async function quantPicksScan(opts = {}) {
 
     const data = {
       asOf: now,
+      stockSnapshotAt: Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now?sourceAt:null,
+      stockSnapshotVersion: Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now&&typeof sourceVersion==='string'&&/^[a-f0-9]{64}$/.test(sourceVersion)?sourceVersion:null,
       board,
       totalScanned: stocks.length,
       sectorView,
@@ -14056,7 +14063,8 @@ async function quantPicksScan(opts = {}) {
       note: `扫描 ${stocks.length} 只，命中 ${uniq.length} 只；命中多条件者优先展示。` +
         (hotSectorsReady ? '' : ' ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是"没判"，不是"都不满足"。')
     };
-    _quantPicksCache = { ts: now, data, busy: false, max };
+    if(!batchCurrent())return awaitingBatch();
+    _quantPicksCache = { ts: now, data, busy: false, max, batch:sourceBatch, batchAt:sourceAt, batchVersion:sourceVersion };
     rememberMarketScan('quant',board,{...data,items:uniq.slice(0,50)});
     return data;
   } catch (e) {
@@ -14108,17 +14116,21 @@ async function auctionResonanceScan(opts = {}) {
     if (Math.abs(n) >= 1e4) return Math.round(n / 1e4) + '万';
     return Math.round(n) + '';
   };
+  const sourceBatch=S.stocks, sourceAt=S.stocksAt, sourceVersion=S.stocksVersion;
+  const batchCurrent=()=>S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
+  const awaitingBatch=()=>({asOf:now,board,status:'computing',count:0,items:[],note:'全市场行情已更新，等待同批策略结果'});
   const cache = _auctionResonanceCache.get(board) || { ts: 0, data: null, busy: false, max: 0 };
-  if (!force && cache.data && cache.max >= max && (now - cache.ts) < AUCTION_RESONANCE_CACHE_MS) {
+  const cacheMatches=cache.batch===sourceBatch&&cache.batchAt===sourceAt&&cache.batchVersion===sourceVersion;
+  if (!force && cacheMatches && cache.data && cache.max >= max && (now - cache.ts) < AUCTION_RESONANCE_CACHE_MS) {
     return {...cache.data,items:cache.data.items.slice(0,max),count:Math.min(cache.data.items.length,max)};
   }
   if (cache.busy) {
-    return cache.data || { asOf: now, count: 0, items: [], note: '正在计算...' };
+    return (cacheMatches&&cache.data) || awaitingBatch();
   }
   cache.busy = true;
   _auctionResonanceCache.set(board, cache);
   try {
-    const stocks = (S.stocks || []).filter(s => {
+    const stocks = (sourceBatch || []).filter(s => {
       if (!s || !s.code || !s.name || !Number.isFinite(s.price) || s.price <= 0) return false;
       if (board === 'main') return A.isMainBoard(s.code);
       if (board === 'gem') return A.isGEM(s.code);
@@ -14134,9 +14146,9 @@ async function auctionResonanceScan(opts = {}) {
     const sectorRank = new Map((S.sectors || []).map((s, i) => [s.name, i + 1]));
     const topSectorNames = new Set((S.sectors || []).slice(0, 20).map(s => s.name));
     const auctionEvidence = require('./src/core/auction-resonance-basis').auditAuctionResonanceBasis({
-      auction:S.auction,stockSnapshotAt:S.stocksAt,now,
+      auction:S.auction,stockSnapshotAt:sourceAt,now,
       calendarDay:require('./src/core/news-china-clock').newsChinaClock(now).dayKey,
-      expectedDay:quoteDayOf(now),stockSnapshotDay:S.stocksAt?quoteDayOf(S.stocksAt):''
+      expectedDay:quoteDayOf(now),stockSnapshotDay:sourceAt?quoteDayOf(sourceAt):''
     });
     const aucMap = new Map();
     // Do not join yesterday's recovered auction to today's stock/sector feed.
@@ -14265,11 +14277,13 @@ async function auctionResonanceScan(opts = {}) {
 
     // ls/ny：所有选中票强制过筹码+十日量能+K线形态（用户硬要求，全页面统一）——top 内逐只 K线判定后微调分并重排
     for (const it of top) {
+      if(!batchCurrent())return awaitingBatch();
       try {
         // Read-only clients use the existing Kline cache only; they cannot
         // cause historical provider refreshes or disk writes.
         const cached = S.klines?.get?.(it.code);
         const rows = internal ? await klineRows(it.code) : (cached?.rows || []);
+        if(!batchCurrent())return awaitingBatch();
         if (!rows || rows.length < 15) continue;
         const chip = (typeof A.chipPeakOf === 'function') ? A.chipPeakOf(rows, {price: it.price, priceBasis: 'unadjusted', historicalPriceBasis: typeof _klineReadMeta === 'undefined' ? null :
             (_klineReadMeta.get(it.code)?.snapshot?.priceBasis || _klineReadMeta.get(it.code)?.snapshot?.adjust || null)}) : null;
@@ -14328,6 +14342,8 @@ async function auctionResonanceScan(opts = {}) {
     const boardLabel = { all: '主板+创业板', main: '仅主板', gem: '仅创业板' }[board];
     const data = {
       asOf: now, // computation time; never a market provider quote time
+      stockSnapshotAt: Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now?sourceAt:null,
+      stockSnapshotVersion: Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now&&typeof sourceVersion==='string'&&/^[a-f0-9]{64}$/.test(sourceVersion)?sourceVersion:null,
       board,
       auctionEvidence,
       isSnapshot: !isTradingTime() || auctionEvidence.stale,
@@ -14338,7 +14354,9 @@ async function auctionResonanceScan(opts = {}) {
       sectorView,
       note: `【${boardLabel}】扫描 ${stocks.length} 只，候选 ${candidates.length} 只，展示 TOP ${top.length}；竞价分+板块强度+近5日净流入+近3日回撤综合评分。板块视图（lf）：先看板块竞价强度，再取板块内未封板可买票。`
     };
+    if(!batchCurrent())return awaitingBatch();
     cache.ts = now; cache.data = data; cache.max = max;
+    cache.batch=sourceBatch;cache.batchAt=sourceAt;cache.batchVersion=sourceVersion;
     rememberMarketScan('auction',board,data);
     // Viewer reads can never send private messages or mutate the learning log.
     // The server-owned schedule below retains eligible legacy automation.

@@ -13,7 +13,7 @@ function engine(){
   stocks:[
    {code:'000001',name:'A1',price:10.2,pct:2.2,quoteAt:now-1000,receivedAt:now,quoteSource:'vendor-original',mode:'public-live-unverified',canNotify:true,amount:1e8},
    {code:'000002',name:'A2',price:10.3,pct:2.3,quoteAt:now-1000,receivedAt:now,quoteSource:'vendor-original',mode:'public-live-unverified',canNotify:true,amount:1e8}
-  ],stocksAt:now-20000,klines:new Map(),
+  ],stocksAt:now-20000,stocksVersion:'a'.repeat(64),klines:new Map(),
   sectors:[{name:'半导体',mainInflow:100000000,pct:2.5}],
   auction:{date:'20261109',phase:3,time:'09:25:07',
    strong:[
@@ -51,7 +51,7 @@ function engine(){
   empNdProb:()=>null,
   isTradeDay:()=>true,
   isTradingTime:()=>true,
-  klineRows:async()=>{events.klineFetches++;return [];},
+  klineRows:async()=>{events.klineFetches++;if(events.advanceBatchOnKline){events.advanceBatchOnKline=false;S.stocks=S.stocks.map(row=>({...row}));S.stocksAt=now-500;S.stocksVersion='c'.repeat(64);}return [];},
   pushAuctionResonanceTop3:()=>{events.pushed++;},
   logSignal:()=>{events.logged++;},
   productionSignalVersion:()=> 'fixture-v1',
@@ -85,7 +85,7 @@ test('viewer GET recomputes market research without push, learning writes or tra
  assert.ok(events.computed>=1);
 });
 test('different page max counts do not poison 30 second board cache',async()=>{
- const {scan,events}=engine();
+ const {scan,S,events}=engine();
  const first=await scan({board:'all',max:1});
  assert.equal(first.items.length,1,JSON.stringify({result:first,events}));
  const computed=events.computed;
@@ -95,6 +95,12 @@ test('different page max counts do not poison 30 second board cache',async()=>{
  const smallAgain=await scan({board:'all',max:1});
  assert.equal(smallAgain.items.length,1);
  assert.equal(events.computed,computed+1,'smaller max reuses larger cached result');
+ const oldPrices=new Map(larger.items.map(row=>[row.code,row.price]));
+ S.stocks=S.stocks.map(row=>({...row,price:row.price+1}));S.stocksAt=now-500;S.stocksVersion='b'.repeat(64);
+ const updated=await scan({board:'all',max:2});
+ assert.equal(events.computed,computed+2,'new stock publication cannot reuse the old board cache');
+ assert.equal(updated.items.length,2);assert.equal(updated.stockSnapshotAt,S.stocksAt);assert.equal(updated.stockSnapshotVersion,S.stocksVersion);
+ for(const row of updated.items)assert.equal(row.price,oldPrices.get(row.code)+1);
  assert.equal(events.pushed,0);assert.equal(events.logged,0);
 });
 test('only internal scheduled scan may emit existing legacy learning/Feishu event',async()=>{
@@ -107,6 +113,20 @@ test('only internal scheduled scan may emit existing legacy learning/Feishu even
  assert.equal(events.pushed,1);
  assert.ok(events.klineFetches>=2,'server scheduled scan retains normal internal Kline ability');
  assert.ok(events.smoothWrites>=2,'server owned scan may record actual smoothing observations');
+ events.advanceBatchOnKline=true;
+ const obsolete=await scan({board:'all',max:2,force:true,internal:true});
+ assert.equal(obsolete.status,'computing');assert.equal(obsolete.items.length,0);
+ assert.equal(events.logged,2,'obsolete publication must not log a current signal');assert.equal(events.pushed,1);
+});
+test('L01 quant cache cannot return a different stock publication as the current result',async()=>{
+ const original=/async function quantPicksScan\(opts = \{\}\) \{[\s\S]*?\n\}\n/.exec(server);assert.ok(original);
+ const previous=[{code:'000001',price:10}],S={stocks:previous,stocksAt:now-1000,stocksVersion:'a'.repeat(64)};
+ class Clock extends Date{static now(){return now;}}
+ const cache={ts:now,max:1,busy:false,batch:previous,batchAt:S.stocksAt,batchVersion:S.stocksVersion,data:{board:'all',items:previous,count:1}};
+ const scan=vm.runInNewContext(original[0]+'\nquantPicksScan;',{Date:Clock,S,_quantPicksCache:cache});
+ assert.equal((await scan({max:1})).items[0].price,10);
+ S.stocks=[{code:'000001',price:11}];S.stocksAt=now-500;S.stocksVersion='b'.repeat(64);cache.busy=true;
+ const stale=await scan({max:1});assert.equal(stale.status,'computing');assert.equal(stale.items.length,0);
 });
 test('Friday recovered auction and Monday stock quotes never mix; internal tick refuses stale send',async()=>{
  const {scan,S,events}=engine();
