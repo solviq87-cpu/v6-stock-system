@@ -178,4 +178,45 @@ function buildIssuerPools(items=[]){
  for(const rows of Object.values(pools))rows.sort((a,b)=>b.riskClues-a.riskClues||a.symbol.localeCompare(b.symbol));
  return pools;
 }
-module.exports={publicationFields,linkIssuerEvents,buildIssuerLinkage,buildIssuerPools,classifyTitle,knownMetadata,identityCodes,negativeMetadata,revoked,documentKey};
+// L16: a current, integrity-checked archived PDF may expose literal page-local
+// event clues, never an independently verified operating fact or trading input.
+// The journal owns source identity, permission, revision and as-of validation.
+function reviewArchivedIssuerBody(row){
+ const e=row?.evidence,unknown=()=>({status:'unavailable',events:[],verified:false,riskConfirmed:false,canTrade:false,canNotify:false});
+ if(!e||row.current!==true||row.associated!==true||e.kind!=='original'||e.source!=='cninfo-operator-pdf'||
+  e.bodyScope!=='pdf-text-layer'||!Array.isArray(e.securities)||e.securities.length!==1||!codeOK(e.securities[0])||
+  !/^[a-f0-9]{64}$/.test(row.eventHash||'')||!/^[a-f0-9]{64}$/.test(e.sourceRevisionId||'')||
+  !/^[a-f0-9]{64}$/.test(e.bodyHash||'')||!knownClock(row.recordedAt)||!knownClock(e.receivedAt)||e.receivedAt>row.recordedAt||
+  !documentKey(e.url,row.recordedAt)||typeof e.body!=='string'||e.body.length>50000||
+  createHash('sha256').update(e.body).digest('hex')!==e.bodyHash)return unknown();
+ const pages=e.body.split('\f');if(!pages.at(-1)?.trim())pages.pop();
+ if(!pages.length||pages.length!==e.attachment?.pages||pages.length>300||pages.some(p=>!p.trim()))return unknown();
+ const kinds=[
+  ['share-reduction',/减持|股份.{0,12}出售|出售.{0,12}股份/],
+  ['regulatory-inquiry',/监管问询|问询函|关注函/],
+  ['major-risk',/立案调查|行政处罚|退市风险|终止上市|重大(?:经营风险|诉讼|亏损)|债务违约|持续经营重大不确定性|财务造假|资金占用/]
+ ];
+ const events=[];let limited=false;
+ for(let i=0;i<pages.length;i++){
+  const page=pages[i],pageTextHash=createHash('sha256').update(page).digest('hex');
+  let offset=0;
+  for(const raw of page.split('\n')){
+   const line=raw.trim(),start=offset+raw.indexOf(line);offset+=raw.length+1;
+   if(!line)continue;
+   const eventTypes=kinds.filter(([,pattern])=>pattern.test(line)).map(([kind])=>kind);
+   if(!eventTypes.length)continue;
+   if(line.length>512||events.length>=64){limited=true;continue;}
+   events.push({eventTypes,page:i+1,pageTextHash,offsetEncoding:'utf16-code-unit',start,end:start+line.length,
+    excerpt:line,status:'context-review-required',riskConfirmed:false,
+    // A keyword does not distinguish historical execution, plans, zero or
+    // denial, inquiry replies, conditional risk, or definitive decisions.
+    occurrence:'unknown'});
+  }
+ }
+ return {status:events.length?'body-clues-review-required':limited?'body-clues-limited':'no-literal-clue-found',
+  symbol:e.securities[0],eventHash:row.eventHash,sourceRevisionId:e.sourceRevisionId,bodyHash:e.bodyHash,url:e.url,
+  publishedAt:e.publishedAt??null,publicationDate:e.attachment.publicationDate,receivedAt:e.receivedAt,knownAt:row.recordedAt,
+  events,limited,verified:false,riskConfirmed:false,canTrade:false,canNotify:false,
+  note:'仅原归档正文的页内字面线索，发生状态、主体角色、金额及影响待人工核验；未发现线索不代表无风险'};
+}
+module.exports={publicationFields,linkIssuerEvents,buildIssuerLinkage,buildIssuerPools,classifyTitle,knownMetadata,identityCodes,negativeMetadata,revoked,documentKey,reviewArchivedIssuerBody};

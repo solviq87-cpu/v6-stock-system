@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-b17-inherited-historical-regime-research-review",
+  "originalId": "B17",
+  "date": "2026-12-09",
+  "sourceCommit": "5f497458cb3da5c2c9d2ff900d8224dcc24cdcbd",
+  "priorFormal": {
+    "original141": 119,
+    "original41": 26,
+    "total": 145
+  },
+  "originalTaskbook": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_B.txt",
+    "blob": "69766bf8e0316c9276deeeceb86db83987a9ae74",
+    "line": 42,
+    "text": "环境适配：研究不同市场环境下的策略表现，不凭短期结果自动调整生产权重。"
+  },
+  "historicalProvenance": {
+    "importCommit": "2c3f0f63201aa0ad0b670e2f3af83b5990a3de68",
+    "importCommitDate": "2026-11-07T09:31:05Z",
+    "method": "本轮分别读取固定当前dev和原11月7日导入提交的两份历史日报及原回测脚本；三个blob逐一一致。实际复核报告的分层分母、命中率四舍五入可反推整数及未分类余数；未重新执行历史回测或取得私有原始行。",
+    "sources": [
+      {
+        "path": "V6_BO/backtest_report_20261022.md",
+        "blob": "8694b0f11b278f3552c9b883f20d67a6987cecf9",
+        "reportDate": "2026-10-22",
+        "scope": "原报告明示实际脚本退出0；市场三层与未知层；当日候选改动撤回、未发布。"
+      },
+      {
+        "path": "V6_BO/backtest_report_20261023.md",
+        "blob": "097c52d29047fe1ae0ba92920212c1935023494d",
+        "reportDate": "2026-10-23",
+        "scope": "原报告明示实际脚本退出0；扩大样本跟踪、分层归因、未改模型、未发布；一进二分层样本太薄不调整门槛。"
+      },
+      {
+        "path": "V6_BO/_backtest_nd.js",
+        "blob": "f57ee8703ec0c586ba94a014d2748d1146e80106",
+        "scope": "原回测脚本按信号日breadth upRatio分为普跌<40、退潮40至52、普涨>52；缺失为未知；填充次日nextPct才进入统计，作废及待填分开，CLI读取stats/breadth生成报告，不写正式权重。"
+      }
+    ]
+  },
+  "arithmeticReadback": {
+    "method": "对报告一位小数命中率枚举0..n整数，验证round(k/n*100,1)与原报告一致。以下命中数及未知层命中数均为报告汇总值反推，并非逐票原始成交行；不同日期报告样本重叠，绝不相加。",
+    "target": "次日涨幅>=3%的历史报告命中统计，非可执行净收益",
+    "rows": [
+      {
+        "reportDate": "2026-10-22",
+        "strategy": "auczt",
+        "filled": 273,
+        "pending": 44,
+        "invalid": 287,
+        "totalHitsInferred": 51,
+        "totalRatePct": 18.7,
+        "groups": [
+          {
+            "name": "普跌",
+            "n": 126,
+            "hitsInferred": 24,
+            "ratePct": 19
+          },
+          {
+            "name": "退潮",
+            "n": 34,
+            "hitsInferred": 7,
+            "ratePct": 20.6
+          },
+          {
+            "name": "普涨",
+            "n": 77,
+            "hitsInferred": 12,
+            "ratePct": 15.6
+          },
+          {
+            "name": "未知",
+            "n": 36,
+            "hitsInferred": 8
+          }
+        ],
+        "denominatorMatch": true
+      },
+      {
+        "reportDate": "2026-10-23",
+        "strategy": "auczt",
+        "filled": 317,
+        "pending": 33,
+        "invalid": 281,
+        "totalHitsInferred": 57,
+        "totalRatePct": 18,
+        "groups": [
+          {
+            "name": "普跌",
+            "n": 170,
+            "hitsInferred": 30,
+            "ratePct": 17.6
+          },
+          {
+            "name": "退潮",
+            "n": 34,
+            "hitsInferred": 7,
+            "ratePct": 20.6
+          },
+          {
+            "name": "普涨",
+            "n": 77,
+            "hitsInferred": 12,
+            "ratePct": 15.6
+          },
+          {
+            "name": "未知",
+            "n": 36,
+            "hitsInferred": 8
+          }
+        ],
+        "denominatorMatch": true
+      },
+      {
+        "reportDate": "2026-10-22",
+        "strategy": "yier",
+        "filled": 26,
+        "totalHitsInferred": 10,
+        "totalRatePct": 38.5,
+        "groups": [
+          {
+            "name": "普跌",
+            "n": 4,
+            "hitsInferred": 1,
+            "ratePct": 25
+          },
+          {
+            "name": "退潮",
+            "n": 5,
+            "hitsInferred": 1,
+            "ratePct": 20
+          },
+          {
+            "name": "普涨",
+            "n": 17,
+            "hitsInferred": 8,
+            "ratePct": 47.1
+          }
+        ],
+        "denominatorMatch": true
+      },
+      {
+        "reportDate": "2026-10-23",
+        "strategy": "yier",
+        "filled": 21,
+        "totalHitsInferred": 9,
+        "totalRatePct": 42.9,
+        "groups": [
+          {
+            "name": "普跌",
+            "n": 4,
+            "hitsInferred": 1,
+            "ratePct": 25
+          },
+          {
+            "name": "退潮",
+            "n": 0,
+            "hitsInferred": 0,
+            "ratePct": null
+          },
+          {
+            "name": "普涨",
+            "n": 17,
+            "hitsInferred": 8,
+            "ratePct": 47.1
+          }
+        ],
+        "denominatorMatch": true
+      }
+    ],
+    "reportDecisions": [
+      "10月22日报告记录候选撤回、没有发布。",
+      "10月23日报告记录未改模型、未发布，一进二普跌组仅4条因此不调整门槛。",
+      "二进三样本仅1条，无统计意义。"
+    ]
+  },
+  "existingEngineering": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_B17_MARKET_REGIME.json",
+    "mergedThrough": 905,
+    "originalCandidate": "原市场分层、成本压力、时间隔离、权重人工审查及不自动晋级工程证据已合并；承接原22条实际成功回执（#899 native 15033/15033）和当前#920 15040/15040总体门禁，不把新文档当作新增运行测试。"
+  },
+  "limits": [
+    "原历史报告由11月7日初始导入保留，未取得对应当日原stats.json、breadth.json、backtest_nd.json逐条字节或运行日志；当前tracked stats.json为空初始模板，blob a93689019a84f0f4ba71aa6aede25848c838664f，不能用于伪造旧输入。",
+    "报告载有原时点缺失、10月22/23日期的样本漂移、旧概率刻度、基线差异、市值代理与一字板等限制；保留其原样，不将汇总核算等同独立原数据认证、样本外效力或可成交收益。",
+    "原B17只要求分环境研究及禁止短期自动调整生产权重；不附加B21真实全部日选、41-C07或41-D03独立样本外验收等其他编号要求。历史报告证据质量由原范围独立裁决；若必须取得原逐行数据则保持未结案。"
+  ],
+  "activation": {
+    "assessment": "candidate-original-scope-review",
+    "conditionalIncrement": 1,
+    "formalIncrementBeforeMerge": 0,
+    "condition": "准确候选头原必需CI和浏览器门禁通过，正常同树合并，且原B17自身历史分层研究证据审核满足后方可按唯一编号登记一次。不得仅凭此新增证据文件自动计数。"
+  },
+  "additionalExternalFees": 0,
+  "productionWrites": 0,
+  "newRuntimeCode": false,
+  "newTests": false
+}
