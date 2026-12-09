@@ -893,10 +893,10 @@ const EXT_MAP = [
 ];
 const EXT_PUSH_GAP = 2 * 60 * 60 * 1000; // 同一联动组推送间隔2小时
 async function refreshExtLink({notify=true}={}) {
+  const publication=boardQuotePublication();
   try {
     // Board membership is research context; the domestic stock quotes must
     // come from one committed all-market publication, not the 30-minute cache.
-    const publication=boardQuotePublication();
     const validPublication=Number.isSafeInteger(publication.at)&&publication.at>0&&
       typeof publication.version==='string'&&publication.version.length>0&&Array.isArray(publication.rows);
     const index=validPublication?boardQuoteIndex(publication):new Map();
@@ -980,6 +980,7 @@ async function refreshExtLink({notify=true}={}) {
       status:'unverified-session-display-only',conflicts:[...conflicts],researchOnly:true,canTrade:false,canNotify:false,
       note:'跨市场交易时段和原始数据时间未核验；仅描述性板块映射，不作为因果、超额、推荐或推送证据'};
   } catch(e){
+    if(!boardQuotePublicationCurrent(publication))return;
     S.extLink={time:new Date().toLocaleTimeString('zh-CN'),status:'unknown',basePct:null,groups:[],picks:[],researchOnly:true,canTrade:false,canNotify:false};
     console.error('[extlink]',e.message);
   }

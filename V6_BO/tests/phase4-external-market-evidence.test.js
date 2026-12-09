@@ -88,6 +88,14 @@ test('display refresh and scheduled external linkage retain research mapping wit
  await c.refreshExtLink();assert.equal(S.extLink.picks[0].price,13);assert.equal(S.extLink.picks.length,1);
  assert.equal(S.extLink.quoteCoverage.members,2);assert.equal(S.extLink.quoteCoverage.missing,1);
  assert.equal(S.extLink.domesticQuoteStatus,'partial');
+ S.extCache.sectors=null;
+ let rejectSectors,enteredSectors;const sectorPending=new Promise((_,reject)=>rejectSectors=reject),sectorStarted=new Promise(r=>enteredSectors=r);
+ c.em.fetchSinaSectors=async()=>{enteredSectors();return sectorPending;};
+ const oldSectorResult=S.extLink,sectorScan=c.refreshExtLink();await sectorStarted;
+ S.stocks=[{...S.stocks[0],price:14}];S.stocksAt=now+3;S.stocksVersion='batch-d';
+ rejectSectors(Error('late board error'));await sectorScan;
+ assert.equal(S.extLink,oldSectorResult);assert.equal(c.extLinkForPublication(S.extLink,c.boardQuotePublication()).picks.length,0);
+ S.extCache.sectors=[{name:'板块',node:'b',pct:2}];
  S.stocks=[];S.stocksAt=0;S.stocksVersion=null;
  await c.refreshExtLink();assert.equal(S.extLink.picks.length,0);assert.equal(S.extLink.domesticQuoteStatus,'unavailable');
  assert.equal(S.extLink.groups.length,1);assert.equal(sends,0);
