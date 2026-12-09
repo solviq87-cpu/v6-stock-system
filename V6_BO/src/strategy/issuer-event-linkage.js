@@ -21,12 +21,16 @@ function strictInstant(value,now){
 // A directional keyword inside a clarification, denial or unconfirmed
 // rumor is not an affirmative event. Retain the warning for manual review.
 const UNCERTAIN=/传闻|谣言|澄清|否认|尚未|暂未|未收到|未发生|未实施|未进行|未达成|未签订|未中标|未获批|不涉及|不存在|无(?:股份)?回购|无(?:股份)?增持|无减持|不进行|不实施|不再|未能|拟取消|可能取消|取消.*(?:回购|增持|中标|合同)|终止/;
+// Selling already repurchased shares is not a new repurchase. A progress
+// notice may describe a plan, a prior sale or an explicitly zero period.
+// Keep this narrow issuer-treasury-share context as a review clue only.
+const TREASURY_SHARE_DISPOSAL=/(?:回购股份|回购的股份|股份回购专用账户|库存股).{0,24}(?:出售|卖出|转让)|(?:出售|卖出|转让).{0,16}(?:已回购股份|回购股份|回购的股份|库存股)/;
 function classifyTitle(title){
  if(typeof title!=='string'||!title.trim())return 'neutral-review';
  const risk=RISK.test(title),strength=STRENGTH.test(title);
  // A reply or correction is a clue for review, not proof of a newly issued letter.
  const inquiryReply=/监管问询|问询函|关注函/.test(title)&&/回复|答复|撤回|撤销|更正/.test(title);
- return inquiryReply||(risk||strength)&&UNCERTAIN.test(title)||risk&&strength?'conflicting':risk?'risk-clue':strength?'strength-clue':'neutral-review';
+ return inquiryReply||TREASURY_SHARE_DISPOSAL.test(title)||(risk||strength)&&UNCERTAIN.test(title)||risk&&strength?'conflicting':risk?'risk-clue':strength?'strength-clue':'neutral-review';
 }
 const knownClock=x=>Number.isSafeInteger(x)&&x>0&&x<8e15;
 const timeOf=(x,now)=>knownClock(x)&&x<=now?x:strictInstant(x,now);
@@ -133,7 +137,9 @@ function linkIssuerEvents({symbol,announcements=[],now=Date.now(),maxAgeDays=90}
    reason:conflicting?'公告存在原文身份、标题、发布时间或来源状态冲突，不采用任一版本作为独立利好':
     category==='risk-clue'?'公告标题包含风险类词语，正文及影响尚待核实':
     category==='strength-clue'?'公告标题包含经营或股东支持线索，不等于已实现收益':
-    category==='conflicting'?'标题存在否认、澄清、传闻或方向冲突，需核对正文，不自动判定方向':'未从标题识别出可靠方向，保持中性'});
+    category==='conflicting'?(TREASURY_SHARE_DISPOSAL.test(first.title)?
+     '标题涉及已回购股份的处置，计划、期间实际数量及主体须核对正文，不自动判定方向':
+     '标题存在否认、澄清、传闻或方向冲突，需核对正文，不自动判定方向'):'未从标题识别出可靠方向，保持中性'});
  }
  const events=[...unique.values()].sort((a,b)=>(b.publishedAt??b.publicationDate).localeCompare(a.publishedAt??a.publicationDate)||a.id.localeCompare(b.id)).slice(0,30);
  return {...base,status:events.length?'headline-research-only': 'no-eligible-documents',
