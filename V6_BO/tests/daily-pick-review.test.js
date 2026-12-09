@@ -36,6 +36,7 @@ test('the actual native journal freezes once, retains changed and withdrawn sele
  const early=dailyReview({...cfg,now:at+3000});assert.equal(early.rows[0].windows[0].target,target);assert.equal(early.counts.pending,1);
  observe(cfg.workspaceRoot,{});const done=dailyReview({...cfg,now:after+1000,save:true});
  assert.equal(done.counts.selected,1);assert.equal(done.counts.down,1);assert.equal(done.rows[0].freezeHash,f.hash);
+ assert.equal(done.diagnostics.recent.zeroBasis,'selected-recorded');assert.equal(done.diagnostics.recent.zeroObservedSessions,0);
  assert.deepEqual(done.rows[0].versions,[f.hash,v.hash]);const w=done.rows[0].windows[0];
  assert.equal(w.order,'unknown-intraday-order');assert.equal(w.execution,'unknown');assert.equal(w.ohlc.open,9);assert.equal(w.netReturn,null);
  assert.deepEqual(done.rows[0].windows.map(w=>w.days),[1,3,5,10,20]);
@@ -51,8 +52,10 @@ test('the actual native journal freezes once, retains changed and withdrawn sele
 test('lost sources, verified empty, no freeze and late snapshots stay distinct',t=>{
  const cfg=setup(t),b=emptyScan();
  assert.equal(dailyReview({...cfg,now:at}).counts,null);
- freezeBoard(cfg.root,b,{now:at,authorize});assert.equal(dailyReview({...cfg,now:at}).status,'screened-empty');
- b.scan.status='partial';b.scan.outcome='incomplete';freezeBoard(cfg.root,b,{now:at,authorize});assert.equal(dailyReview({...cfg,now:at}).status,'coverage-incomplete');
+ freezeBoard(cfg.root,b,{now:at,authorize});const complete=dailyReview({...cfg,now:at});assert.equal(complete.status,'screened-empty');
+ assert.equal(complete.diagnostics.recent.zeroBasis,'completed-source-scan');assert.equal(complete.diagnostics.recent.zeroObservedSessions,1);
+ b.scan.status='partial';b.scan.outcome='incomplete';freezeBoard(cfg.root,b,{now:at,authorize});const incomplete=dailyReview({...cfg,now:at});assert.equal(incomplete.status,'coverage-incomplete');
+ assert.equal(incomplete.diagnostics.recent.zeroBasis,'source-scan-unverified');assert.equal(incomplete.diagnostics.recent.zeroObservedSessions,null);
  assert.throws(()=>freezeBoard(cfg.root,b,{now:after,authorize}));
  assert.throws(()=>freezeBoard(cfg.root,b,{now:at,authorize:()=>false}));
 });
@@ -203,8 +206,14 @@ test('a frozen zero requires a complete original scan; contradictory archived ze
  const journal=path.join(cfg.root,day);
  const legacy=appendEvent(journal,'diagnostic',{...first.data,status:'screened-empty'},{now:at,requestId:'legacy_partial_zero'});
  assert.equal(dailyReview({...cfg,now:at}).status,'coverage-incomplete');
- assert.equal(dailyReview({...cfg,now:at}).diagnostics.recent.zeroObservedSessions,null);
+ const unknown=dailyReview({...cfg,now:at});assert.equal(unknown.diagnostics.recent.zeroObservedSessions,null);
+ assert.equal(unknown.diagnostics.recent.zeroBasis,'source-scan-unverified');
  assert.equal(readEvents(journal).at(-1).hash,legacy.hash);
+ const saved=dailyReview({...cfg,now:at,save:true});
+ const receipt=readEvents(journal).find(e=>e.hash===saved.reviewHash);
+ assert.equal(receipt.data.health.zeroBasis,'source-scan-unverified');assert.equal(receipt.data.health.zeroObservedSessions,null);
+ assert.equal(dailyReview({...cfg,now:at+1,save:true}).reviewHash,saved.reviewHash);
+ assert.equal(readEvents(journal).find(e=>e.hash===legacy.hash).data.status,'screened-empty');
  for(const patch of [s=>{delete s.receipt;},s=>{s.receipt.day='2026-11-19';},s=>{s.receipt.coverage.duplicates=1;},
   s=>{s.receipt.currentHistory=0;},s=>{s.unassessed=1;},s=>{s.receipt.finishedAt=at+1;}]){
   const next=emptyScan();patch(next.scan);assert.equal(freezeBoard(cfg.root,next,{now:at,authorize}).data.status,'unavailable');
