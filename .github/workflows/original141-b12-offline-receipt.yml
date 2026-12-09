@@ -13,7 +13,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 1
-          ref: bcd7db40bf6e52bc9b343777d8a45d1f41ad2af3
+          ref: 3a520e25f86aaf853006bdb64e098f93a72eded9
       - name: Run existing pinned audit in its original system sandbox
         shell: bash
         env:
@@ -28,8 +28,8 @@ jobs:
           set -euo pipefail
           script=scripts/audit/upstream-offline-contracts.py
           lock=docs/validation/fayo-intelligence-skills-1.2/v3/audit-python-freeze.txt
-          test "$(git rev-parse HEAD)" = bcd7db40bf6e52bc9b343777d8a45d1f41ad2af3
-          test "$(git hash-object "$script")" = 1f1ecbdf6bca26c208afa4499fdb13580de33b96
+          test "$(git rev-parse HEAD)" = 3a520e25f86aaf853006bdb64e098f93a72eded9
+          test "$(git hash-object "$script")" = 03b08a1543a9a2d049bebaa76ecf0986117d7ebe
           test "$(git hash-object "$lock")" = 79702ae718e48fc54abea76a2e1661aab2f4e1ba
           printf 'original source=%s\nscript=%s\nlock=%s\n' "$(git rev-parse HEAD)" "$(git hash-object "$script")" "$(git hash-object "$lock")"
           if ! command -v bwrap >/dev/null; then
