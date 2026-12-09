@@ -189,6 +189,9 @@ function newsMarkers(rows,symbol,asOf){
     url:e.url||null,associated,securities:e.securities,
     current:row.current===true,supportStatus:text(row.supportStatus)||'unknown',supersedes:e.supersedes||null,
     eligibleForResearchSupport:row.current===true&&associated&&row.eligibleForResearchSupport===true,
+    ...(row.issuerBodyReview?.symbol===symbol&&row.issuerBodyReview.eventHash===row.eventHash&&
+     row.issuerBodyReview.sourceRevisionId===e.sourceRevisionId&&row.issuerBodyReview.bodyHash===e.bodyHash&&
+     row.issuerBodyReview.knownAt===row.recordedAt&&row.current===true&&associated?{issuerBodyReview:row.issuerBodyReview}:{}),
     subject:associated?symbol:null,industry:null,effectiveAt:null,
     note:'主体以原证券关联为准；行业、金额语义及生效时间未核实则保持未知；非因果证据'
   },asOf);
