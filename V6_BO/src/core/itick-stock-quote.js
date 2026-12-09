@@ -66,7 +66,10 @@ async function fetchItickStockQuote({code,token,now=Date.now(),fetchImpl=globalT
  if(typeof code!=='string'||!/^(?:60|68|00|30)\d{4}$/.test(code)||!validTime(now)||!validTimeout(timeoutMs)||typeof fetchImpl!=='function')
   throw Error('iTick 股票诊断参数无效');
  const empty=status=>({id:'itick',status,quote:null,verifiedLive:false,canTrade:false});
- if(!presentToken(token))return empty('unconfigured');validateToken(token);
+ if(!presentToken(token))return empty('unconfigured');
+ // No independently approved zero-cost live entitlement exists for iTick.
+ if(fetchImpl===globalThis.fetch)return empty('cost-unverified');
+ validateToken(token);
  const exchange=code.startsWith('6')?'SH':'SZ';
  try{
   const {data:q}=await requestQuote({region:exchange,code,token,fetchImpl,timeoutMs});
@@ -102,7 +105,9 @@ async function fetchItickGlobalStockQuote({region,code,exchange=null,currency,di
   canTrade:false,canNotify:false,canTrain:false,verifiedLive:false,quote:null,requestStartedAt:null,receivedAt:null,quoteAgeMs:null};
  const scoped=()=>matchesDisplayScope(displayScope,region,code,currency,exchange);
  if(!scoped())return {...base,status:'authorization-unconfirmed'};
- if(!presentToken(token))return {...base,status:'unconfigured'};validateToken(token);
+ if(!presentToken(token))return {...base,status:'unconfigured'};
+ if(fetchImpl===globalThis.fetch)return {...base,status:'cost-unverified'};
+ validateToken(token);
  let high=0,started=null;
  const sample=()=>{let at;try{at=clock();}catch{throw issue('invalid-clock');}if(!validTime(at)||at<high)throw issue('invalid-clock');high=at;return at;};
  try{
