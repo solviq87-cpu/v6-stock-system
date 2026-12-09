@@ -1,0 +1,320 @@
+{
+  "schemaVersion": 1,
+  "kind": "original-182-field-evidence-acceptance-delta-candidate",
+  "date": "2026-12-09",
+  "sourceCommit": "0f306394606a71ae50e6350cd62452ea8edeb8aa",
+  "sourceTree": "ced504d5560e89457811d5c2b7994a8332b6e376",
+  "priorFormal": {
+    "original141": 124,
+    "original41": 26,
+    "total": 150,
+    "remaining": 32,
+    "source": "https://github.com/solviq87-cpu/v6-stock-system/pull/928#issuecomment-7543371954",
+    "original41AuthorityBlob": "89dbb026ce044f0503f8a84e4a04f2cd8c32130a"
+  },
+  "originalTaskbooks": {
+    "L": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_L.txt",
+    "E05F01Authority": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+    "original41TaskbookSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab"
+  },
+  "activation": {
+    "merged": false,
+    "condition": "仅在本候选准确头原必要CI、实际浏览器门禁、原定审查及正常expected-head同树合并后，按原编号独立裁决生效；不能把候选或现场局部回执提前计为正式结案。若复核仍缺原退出条件，保持待验并修正候选。",
+    "independentOriginalScope": true
+  },
+  "currentNativeEvidence": {
+    "sourceCommit": "0f306394606a71ae50e6350cd62452ea8edeb8aa",
+    "run": 48249472599,
+    "verifyJob": 148116481555,
+    "tests": 15047,
+    "pass": 15047,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "all12Jobs": "success",
+    "browserRun": 48249472647,
+    "commitCoverageRun": 48249472627,
+    "source": "Existing exact-mainline push workflow logs read back; no rerun."
+  },
+  "changes": [
+    {
+      "family": "original141",
+      "id": "L37",
+      "acceptedCandidate": true,
+      "originalTarget": "风险→飞书：按既有通知权限、通道及去重规则发送。",
+      "originalAuthorityLine": 219,
+      "assessment": "original-risk-send-path-and-real-channel-receipts",
+      "inheritedEvidence": {
+        "source": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/ACCEPTANCE_141.json",
+        "currentSourceBlobs": {
+          "V6_BO/src/server/risk-workbench-runtime.js": "e0d94bf0762adb15d2279095a0d2700b496aa024",
+          "V6_BO/src/core/risk-alert-lifecycle.js": "0fba66595cbfb2f0eb4701c6d7e53068b9b015b3",
+          "V6_BO/src/server/feishu-transport-scheduler.js": "4f63ed6995dd642fc15a3393c6cc9100f87c75f9",
+          "V6_BO/tests/risk-workbench-runtime-notifications.test.js": "e1a772dc4ecad51bbaec3dd5dc218995c0ba637a",
+          "V6_BO/tests/risk-workbench-http.test.js": "9dbff58818f5a187a0ccde6dd7943d30874c3851"
+        },
+        "actualNativePassNumbers": [
+          12848,
+          12849,
+          12850,
+          12860,
+          12861,
+          12862
+        ],
+        "note": "原风险HTTP授权、无交易副作用、静音、原事实持久化、单次预留与重启去重；上述5文件与原826基线相同，server.js未宣称同blob。"
+      },
+      "production": {
+        "path": "pushlog.json",
+        "gatewayReportedSha256": "2f321496d82c41f2e5754be58d886423e5062fa2f3cbece2c6f270bff15940d8",
+        "recordCount": 478,
+        "records": [
+          {
+            "timeShanghai": "2026-12-09 11:06:17",
+            "category": "风险工作台·解除观察",
+            "channel": "private",
+            "gatewayStatus": "accepted",
+            "channelRevision": 1,
+            "authorityRevision": 10,
+            "authorityEpoch": 0,
+            "attemptCount": 1,
+            "events": [
+              "attempt",
+              "receipt:accepted",
+              "settled:accepted"
+            ],
+            "signalRefsCount": 0,
+            "receiverConfirmed": false
+          },
+          {
+            "timeShanghai": "2026-12-08 09:21:19",
+            "category": "风险工作台·解除观察",
+            "channel": "private",
+            "gatewayStatus": "accepted",
+            "channelRevision": 1,
+            "authorityRevision": 10,
+            "authorityEpoch": 0,
+            "attemptCount": 1,
+            "events": [
+              "attempt",
+              "receipt:accepted",
+              "settled:accepted"
+            ],
+            "signalRefsCount": 0,
+            "receiverConfirmed": false
+          },
+          {
+            "timeShanghai": "2026-12-07 13:14:54",
+            "category": "风险工作台·解除观察",
+            "channel": "private",
+            "gatewayStatus": "accepted",
+            "channelRevision": 1,
+            "authorityRevision": 10,
+            "authorityEpoch": 0,
+            "attemptCount": 1,
+            "events": [
+              "attempt",
+              "receipt:accepted",
+              "settled:accepted"
+            ],
+            "signalRefsCount": 0,
+            "receiverConfirmed": false
+          },
+          {
+            "timeShanghai": "2026-12-04 10:07:37",
+            "category": "风险工作台·解除观察",
+            "channel": "private",
+            "gatewayStatus": "accepted",
+            "channelRevision": 1,
+            "authorityRevision": 10,
+            "authorityEpoch": 0,
+            "attemptCount": 1,
+            "events": [
+              "attempt",
+              "receipt:accepted",
+              "settled:accepted"
+            ],
+            "signalRefsCount": 1,
+            "receiverConfirmed": false
+          }
+        ],
+        "riskRelatedRows": 9,
+        "acceptedRows": 4,
+        "note": "保留另外4条条数闸门和1条占位退回；只读按标题及既有网关回执筛选，不认证不同风险事件完整分母或实际风险消息手机已读。"
+      },
+      "finding": "实际原风险工作台四条单次发送均获私密网关受理，原权限/持久预留/去重工程链已有准确主线回执；同一原私密机器人本日经授权独立测试获用户接收确认。按原L37的发送要求提出结案，不附加真实风险消息必须在手机已读、盈利、F07正式整站发布等其他编号条件。",
+      "retainedBoundary": "原风险类四条自身 receiverConfirmed=false；不把一般测试消息认作风险触发，不声称当前生产加载最新Git树，不触发风险、交易或新消息。"
+    },
+    {
+      "family": "original41",
+      "id": "E05",
+      "acceptedCandidate": true,
+      "originalRequirement": {
+        "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+        "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+        "line": 171,
+        "text": "E05 公共与私密通知分离、真实送达与连续性。对原已有配置/通道复用；检查新增信号简报及实际独有缺口的收件范围、脱敏、去重、版本、失败及未知、网关受理与手机送达/已读区分。保留现有用户设置及两路，不添加企业微信。退出：隔离测试、设置读回与原安全回归；真实发送与真机仅在原授权下验收，未授权保持待验，不重复发测试消息。"
+      },
+      "assessment": "two-existing-channels-user-confirmed-and-config-continuity-candidate",
+      "fieldReceipts": [
+        {
+          "testId": "E05-CHATGPT-20261209-S01",
+          "channel": "private",
+          "sentAt": "2026-12-09T09:28:37.724Z",
+          "seq": 1796808518022,
+          "idem": "b4523ed9d8b9",
+          "revision": 1,
+          "http": 200,
+          "code": 0,
+          "receiverConfirmedByUser": true,
+          "receiverTime": null
+        },
+        {
+          "testId": "E05-CHATGPT-20261209-P01",
+          "channel": "public",
+          "sentAt": "2026-12-09T09:30:17.135Z",
+          "seq": 1796808617757,
+          "idem": "6cda0cf597c3",
+          "revision": 1,
+          "http": 200,
+          "code": 0,
+          "receiverConfirmedByUser": true,
+          "receiverTime": null
+        }
+      ],
+      "receiptEvidence": [
+        "https://github.com/solviq87-cpu/v6-stock-system/pull/840#issuecomment-7546548161",
+        "https://github.com/solviq87-cpu/v6-stock-system/pull/840#issuecomment-7546595340"
+      ],
+      "configuration": {
+        "beforeUpgradeConfigSha256": "be381bac9d731a2a26e78c2e3c102c8552822fe7b54a1a4097ba84a7a9aed4e4",
+        "afterGuardianDrillConfigSha256": "be381bac9d731a2a26e78c2e3c102c8552822fe7b54a1a4097ba84a7a9aed4e4",
+        "beforeAndAfterGuardBytes": 0,
+        "guardSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "revisionFingerprint": "22d4076b2ef2b002ae66843b5037e4cd945590ce649533b5ca17d106eb253199",
+        "publicRevision": 1,
+        "privateRevision": 1,
+        "userSettingsRevision": 10,
+        "publicOverride": true,
+        "privateOverride": true,
+        "hasOwnerBinding": true,
+        "source": "两路用户覆盖生效；既有config逐字节哈希相同，实际发送回执复用对应通道revision；不外发完整Webhook/密钥。"
+      },
+      "originalSafetyEvidence": {
+        "actualNativePassNumbers": [
+          610,
+          612,
+          1796,
+          1797,
+          2331,
+          2335,
+          2355,
+          3883,
+          4994,
+          5498,
+          5875,
+          6328,
+          6398,
+          6405,
+          6410,
+          6414,
+          6419,
+          6428,
+          6431,
+          6475,
+          7445,
+          8838,
+          8909,
+          9000
+        ],
+        "source": "准确主线原生job148116481555，原通知和配置回归；不是新MCP工具全部负向分支的生产测试。"
+      },
+      "finding": "两路均获真实手机接收确认；原配置整文件和元数据指纹在本日升级/恢复观测前后不变，原guard仍空文件，公私来源和既有绑定保持。原隔离、权限、失败/未知与历史投影回归继承；按原E05自身条件提出结案。原来未收到的测试历史保留，不重发。",
+      "retainedBoundary": "仅实际确认收到，不宣称精确接收时间或已读状态。生产受保护设置业务API仍未以认证会话读回；guard空文件与绑定存在/配置字节连续不等同严格guard、挂载和principal有效性独立验证。新受控测试模块不是原业务发送器，未借原CI代签其全部安全分支。若原E05自身必须具备这些尚缺证据，则保留待验；不把F03/F07整站恢复/发布门禁附加给本项。"
+    },
+    {
+      "family": "original41",
+      "id": "F01",
+      "acceptedCandidate": true,
+      "originalRequirement": {
+        "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+        "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+        "line": 176,
+        "text": "F01 独立在线运行与平台能力。核实用户现有生产环境、持久存储、完整运行入口、服务停止后的独立只读控制面及安全恢复能力。不要采购新服务器或新增收费资源。生产运行不能依赖ChatGPT或家中电脑持续开启。原工作器与服务不重造；若已具备对应能力直接继承。退出：独立运行、断线及重启实际回执；缺平台权限记录最小阻塞，不索取明文凭据。"
+      },
+      "assessment": "independent-business-process-recovery-observed",
+      "production": {
+        "guardianSourceSha256": "04dad66aae6a9ea1477df33a2c5916180f92a1c8fd48939b67cbe76ea720adb2",
+        "supervisorConfigSha256": "95f8e322f242734d924e4dc4abc91d81689a6698bc88f8082d486619c3538aa4",
+        "guardianLogSha256": "48a66db112d22e2ed7f7e5acc0b8e92d6d61e327165d2869c972f1aef148d8ad",
+        "logPath": "deploy-gateway/logs/guardian.jsonl",
+        "watchdog": {
+          "ts": "2026-12-09T10:01:35.016Z",
+          "failCount": 2,
+          "autoStartChildPid": 32061
+        },
+        "drill": {
+          "guardianPid": 44271,
+          "statusBefore": "2026-12-09T11:30:13.976Z",
+          "start": "2026-12-09T11:30:16.969Z",
+          "startAction": "2026-12-09T11:30:16.972Z",
+          "childPid": 44304,
+          "reason": "public recovery drill",
+          "statusAfter": "2026-12-09T11:30:24.764Z",
+          "subsequentGuardianPid": 44397
+        },
+        "runtime": {
+          "asOf": "2026-12-09T11:43:26.743Z",
+          "pid": 44355,
+          "ppid": 44304,
+          "startedAt": "2026-12-09T11:30:18.997Z",
+          "version": "20261205aa",
+          "nodePort": 3000,
+          "instanceCount": 1,
+          "pc": 200,
+          "mobile": 200,
+          "guardianLocalPort": 4317,
+          "guardianPid": 44397
+        }
+      },
+      "finding": "原生产WorkBuddy独立Guardian由supervisord托管；业务进程之外的status/start已有公开恢复演练实际审计。原start动作仅在未同时满足业务进程运行与3000监听时安排拉起，实际启动子进程44304与当前业务进程父PID一致；随后双端健康。继承已存在的持久配置、业务运行及无新服务器费用事实，满足原F01独立在线及业务进程恢复范围候选。",
+      "retainedBoundary": "Guardian审计status行只有结果ok，不含完整前后健康正文；不能断言断线根因、整台WorkBuddy容器/平台故障恢复、长时SLA或独立离线程序回滚。现有Guardian rollback在业务进程不在线时不能直接回滚，当前对话未加载独立连接工具；F03/F07保持待验，原B47唯一发布治理独立。"
+    }
+  ],
+  "relatedEvidenceOnly": [
+    {
+      "id": "41-F03",
+      "finding": "12月9日完整tar 92954011字节、24539条目、SHA256 4d80924bc7a5ff8a0d7c06adfef198edf5c42112bf3711abd86c9b25a18ae615，完整性通过；隔离预演只证明server.js和package.json实际匹配。原18域一致性、全部原消费者恢复及保留新合法数据的回滚尚待，不结案。"
+    },
+    {
+      "id": "41-F07",
+      "finding": "v1.5容量5000及原分段通道已有证据；实际最新Git部署尚未执行，当前完整构建身份和原恢复/发布门禁保留，不结案。"
+    }
+  ],
+  "summary": {
+    "candidateIds": [
+      "141-L37",
+      "41-E05",
+      "41-F01"
+    ],
+    "conditionalIncrement": 3,
+    "formalUnchanged": 150,
+    "conditionalAfter": {
+      "original141": 125,
+      "original41": 28,
+      "total": 153,
+      "remaining": 29
+    },
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "noNewRuntimeCode": true,
+  "noNewTests": true,
+  "productionWrites": 0,
+  "operations": {
+    "newSends": 0,
+    "restarts": 0,
+    "deployments": 0,
+    "externalSupplierRequests": 0,
+    "trades": 0
+  }
+}
