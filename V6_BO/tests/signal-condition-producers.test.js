@@ -95,7 +95,14 @@ test('actual similar scanner freezes the effective dynamic similarity gate witho
 });
 test('actual pre and buzhang scanners preserve membership while recording original range and exception gates',async()=>{
  for(const name of ['preBreakoutInner','computeBuZhang']){
-  const {result}=await pair([name],({c})=>{c.S.ztPool=[stock({code:'000008',limitUpCount:2})];c.S.ztBySector={'板块':c.S.ztPool};c.S.sectors=[{name:'板块',code:'BK0001',pct:1,mainInflow:1e8}];c.em.fetchBoardStocks=async()=>[stock(),stock({code:'000002',pct:10})];},async({c})=>{const result=await c[name]();return result||c.S.buzhang.items;});
+  const {result}=await pair([name],({c,run,src})=>{
+   c.S.ztPool=[stock({code:'000008',limitUpCount:2})];c.S.ztBySector={'板块':c.S.ztPool};c.S.sectors=[{name:'板块',code:'BK0001',pct:1,mainInflow:1e8}];
+   const members=[stock(),stock({code:'000002',pct:10})];
+   c.S.stocks=members.map(row=>({...row}));c.S.stocksVersion='fixture-publication';
+   c.em.fetchBoardStocks=async()=>members;
+   // Both sides compare metadata with the same underlying quote publication.
+   if(src.includes('function boardQuotePublication('))for(const helper of ['boardQuotePublication','boardQuotePublicationCurrent','boardQuoteIndex','boardQuoteRows'])run(helper);
+  },async({c})=>{const result=await c[name]();return result||c.S.buzhang.items;});
   assert.equal(result.length,1);const upper=result[0].conditionEvidence.find(rule=>rule.id.endsWith(':return-high'));
   assert.equal(upper.threshold,name==='preBreakoutInner'?4:9);assert.equal(upper.value,2);assert.equal(result[0].conditionCoverage.status,'partial');
   if(name==='preBreakoutInner')assert.deepEqual(plain(result[0].conditionInputs[0].values.scoreBranchThresholds.volume),[1.2,1.5]);
