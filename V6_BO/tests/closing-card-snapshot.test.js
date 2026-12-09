@@ -263,3 +263,67 @@ test('L01 closing dashboard preserves its observed stock publication version and
   assert.equal(r.dashboard.rows[0].price,1);
  }
 });
+
+test('unfinished and old-session candidate replies cannot replace an actual frozen receipt',t=>{
+ const x=setup(t),s=x.open();
+ const good={items:[{code:'600001',price:1}],asOf:at('14:59:30'),board:'all'};
+ assert.equal(s.remember('quant:all',good,x.context()),true);
+ const nextDay='20261117',nextAt=Date.parse('2026-11-17T14:50:00+08:00');
+ x.set(nextAt);
+ const ctx={sourceDay:nextDay,session:{day:nextDay,trading:true,minute:890}};
+ for(const bad of [
+   {status:'computing',items:[]},{status:'unavailable',items:[]},
+   {pending:true,items:[]},{computing:true,items:[]},{status:'busy',items:[]},
+   {status:'RETRYING',items:[]},{status:'locked',items:[]},
+   {status:'error',items:[]},{note:'行情未就绪',items:[]},
+   {note:'计算异常：超时',items:[]},{repairStatus:'evaluation-unavailable',items:[]},
+   {...good,day:'20261116'},{...good,asOf:nextAt,snapshotDay:'20261116'},
+   {...good,asOf:nextAt,tradeDate:'2026-11-16'},{...good,asOf:nextAt,sourceDay:'20261116'},
+   {...good,asOf:nextAt,generatedAt:nextAt+1000},
+   {...good,asOf:nextAt+1},{...good,asOf:nextAt,stockSnapshotAt:at('14:59:30')}
+ ]){
+   assert.equal(s.remember('quant:all',bad,ctx),false,JSON.stringify(bad));
+   assert.equal(s.read('quant:all').meta.snapshotDay,day);
+ }
+ // An observed empty candidate list on the new session is not a failure.
+ assert.equal(s.remember('quant:all',{status:'empty',items:[],asOf:nextAt,totalScanned:40},ctx),true);
+ assert.equal(s.read('quant:all').meta.snapshotDay,nextDay);
+ assert.equal(s.read('quant:all').value.items.length,0);
+});
+test('per-card warmup retries only missing failed work, throttles, captures final frame and refuses late results',async t=>{
+ const x=setup(t),s=x.open();
+ let now=at('14:45:00');x.set(now);
+ const ctx=()=>({sourceDay:day,session:{day,trading:beforeClose(now),minute:Math.floor((now-at('00:00:00'))/60000)}});
+ const set=time=>{now=at(time);x.set(now);};
+ const calls={quant:0,auction:0,intraday:0};
+ let release;
+ const jobs={
+   quant:()=>{calls.quant++;return {status:calls.quant===1?'computing':'ready',items:calls.quant===1?[]:[{code:'600001'}],asOf:now};},
+   auction:()=>{calls.auction++;return {items:[{code:'600002'}],asOf:now};},
+   intraday:()=>{calls.intraday++;return new Promise(r=>{release=r;});}
+ };
+ const first=s.warmBeforeClose(ctx().session,jobs,ctx);
+ assert.equal(first.length,3);
+ await Promise.all(first.slice(0,2));
+ set('14:45:30');assert.equal(s.warmBeforeClose(ctx().session,jobs,ctx).length,0);
+ set('14:46:30');await Promise.all(s.warmBeforeClose(ctx().session,jobs,ctx));
+ assert.deepEqual(calls,{quant:2,auction:1,intraday:1});
+ assert.equal(s.read('quant:all').meta.snapshotDay,day);
+ set('14:55:00');await Promise.all(s.warmBeforeClose(ctx().session,jobs,ctx));
+ assert.deepEqual(calls,{quant:3,auction:2,intraday:1});
+ set('14:55:30');assert.equal(s.warmBeforeClose(ctx().session,jobs,ctx).length,0);
+ set('15:00:00');release({items:[{code:'600003'}],asOf:at('14:59:59')});await first[2];
+ assert.equal(s.read('intraday:all'),null);
+ assert.equal(s.warmBeforeClose(ctx().session,jobs,ctx).length,0);
+});
+
+test('a failing warmup is limited to three starts across both phases and keeps an absent card absent',async t=>{
+ const x=setup(t),s=x.open();let now=at('14:45:00'),calls=0;
+ const ctx=()=>({sourceDay:day,session:{day,trading:beforeClose(now),minute:Math.floor((now-at('00:00:00'))/60000)}});
+ const jobs={shortline:()=>{calls++;throw Error('source unavailable');}};
+ for(const time of ['14:45:00','14:46:30','14:48:00','14:55:00','14:56:30','14:58:00']){
+   now=at(time);x.set(now);await Promise.all(s.warmBeforeClose(ctx().session,jobs,ctx));
+ }
+ assert.equal(calls,3);
+ assert.equal(s.read('shortline:all'),null);
+});
