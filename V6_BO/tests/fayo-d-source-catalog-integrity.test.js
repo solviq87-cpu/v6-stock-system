@@ -16,30 +16,32 @@ function probe(group='tencent'){
 }
 test('all catalogue rows partition exactly into resolved groups and unresolved routes, not independent publishers',()=>{
  const r=read(),g=r.lineage;
- assert.equal(r.summary.registeredRoutes,122);
- assert.equal(g.cataloguedPublisherGroups,73);assert.equal(g.resolvedRouteCount,114);
- assert.equal(g.sharedPublisherGroups,18);assert.equal(g.sharedPublisherRoutes,59);
+ assert.equal(r.summary.registeredRoutes,124);
+ assert.equal(g.cataloguedPublisherGroups,73);assert.equal(g.resolvedRouteCount,116);
+ assert.equal(g.sharedPublisherGroups,18);assert.equal(g.sharedPublisherRoutes,61);
  assert.equal(g.singleRoutePublisherGroups,55);
  assert.equal(g.unresolvedRouteIds.length,8);
  const ids=[...g.groups.flatMap(x=>x.routeIds),...g.unresolvedRouteIds];
- assert.equal(ids.length,122);assert.equal(new Set(ids).size,122);
+ assert.equal(ids.length,124);assert.equal(new Set(ids).size,124);
  assert.deepEqual(ids.sort(),registry.sources.map(x=>x.id).sort());
  assert.equal(r.summary.cataloguedPublisherGroups,73);
  assert.equal(r.summary.unresolvedUpstreamRoutes,8);
- assert.equal(r.summary.sharedPublisherGroups,18);assert.equal(r.summary.sharedPublisherRoutes,59);
+ assert.equal(r.summary.sharedPublisherGroups,18);assert.equal(r.summary.sharedPublisherRoutes,61);
  assert.equal(r.summary.singleRoutePublisherGroups,55);
  assert.equal(g.independentlyAuthenticatedPublishers,0);
  assert.equal(g.providerIndependenceVerified,false);assert.equal(g.commonFailureRiskMeasured,false);
 });
 test('eastmoney SDKs, history and funds share one declared upstream; ambiguous frameworks remain unresolved',()=>{
  const r=read(),g=r.lineage.groups.find(x=>x.upstreamGroup==='eastmoney');
- assert.equal(g.routeCount,9);assert.ok(g.routeIds.includes('choice'));
+ assert.equal(g.routeCount,11);assert.ok(g.routeIds.includes('choice'));
  assert.ok(g.routeIds.includes('efinance-fund'));assert.ok(g.routeIds.includes('akshare-em-daily'));
  assert.ok(g.dataClasses.includes('cn-fund'));assert.ok(g.dataClasses.includes('a-share-quote'));
+ assert.ok(g.routeIds.includes('eastmoney-financials'));assert.ok(g.routeIds.includes('eastmoney-stock-flow'));
+ assert.ok(g.dataClasses.includes('cn-financial-period'));assert.ok(g.dataClasses.includes('a-share-funds'));
  assert.equal(g.publisherIdentityVerified,false);
  for(const id of g.routeIds){
   const x=find(r,id);assert.equal(x.upstreamUnique,true);
-  assert.equal(x.upstreamResolved,true);assert.equal(x.upstreamGroupRouteCount,9);
+  assert.equal(x.upstreamResolved,true);assert.equal(x.upstreamGroupRouteCount,11);
   assert.equal(x.sharesCataloguedUpstream,true);
  }
  const single=find(r,'baostock');assert.equal(single.upstreamGroupRouteCount,1);
@@ -56,7 +58,7 @@ test('mutable require-cache rows cannot create extra catalogue routes or change 
   raw.upstreamGroup='tencent';raw.access='guarded-research';raw.adapter='public-quote-probe';
   registry.sources=[...prior.filter(x=>x.id!=='baostock'),{...raw,id:'new-unauthorized'}];
   const r=read();
-  assert.equal(r.routes.length,122);assert.equal(r.summary.registeredRoutes,122);
+  assert.equal(r.routes.length,124);assert.equal(r.summary.registeredRoutes,124);
   assert.equal(find(r,'new-unauthorized'),undefined);
   assert.ok(find(r,'baostock'));
   assert.equal(find(r,'efinance').upstreamGroup,'eastmoney');
@@ -77,19 +79,19 @@ test('probe identity comes from the same immutable catalogue as source resolutio
 });
 test('exported registry projection is detached from the validated catalogue',()=>{
  const rows=lineage.registeredSourceRows();
- assert.equal(rows.length,122);
+ assert.equal(rows.length,124);
  const a=rows.find(x=>x.id==='eastmoney');
  assert.deepEqual(Object.keys(a).sort(),['access','adapter','dataClass','id','market','upstreamGroup']);
  a.upstreamGroup='bad';rows.pop();
  assert.equal(lineage.sourceLineage('eastmoney').upstreamGroup,'eastmoney');
- assert.equal(lineage.registeredSourceRows().length,122);
+ assert.equal(lineage.registeredSourceRows().length,124);
  assert.equal(find(read(),'eastmoney').upstreamGroup,'eastmoney');
 });
 test('mutating a returned graph cannot alter later reports',()=>{
  const first=read(),group=first.lineage.groups.find(x=>x.upstreamGroup==='eastmoney');
  group.routeIds.push('fake');group.routeCount=99;first.lineage.unresolvedRouteIds.pop();
  const next=read(),again=next.lineage.groups.find(x=>x.upstreamGroup==='eastmoney');
- assert.equal(again.routeCount,9);assert.equal(again.routeIds.includes('fake'),false);
+ assert.equal(again.routeCount,11);assert.equal(again.routeIds.includes('fake'),false);
  assert.equal(next.lineage.unresolvedRouteIds.length,8);
 });
 test('existing exact-route attempts, authorization and observed evidence remain separate',()=>{

@@ -12,10 +12,12 @@ const ledger=records=>({schemaVersion:1,mode:'operator-declared-source-commercia
 const get=(records,at=AT)=>audit({asOf:at,ledger:ledger(records),registeredRoutes:registeredSourceRows()});
 const row=(r,id='eastmoney')=>r.routes.find(x=>x.routeId===id);
 test('D73 all exact registered routes retain distinct missing license and cost status',()=>{
- const r=get([record()]);assert.equal(r.registeredRouteCount,122);assert.equal(r.reportedLicenseRouteCount,1);assert.equal(r.reportedCostRouteCount,1);
+ const r=get([record()]);assert.equal(r.registeredRouteCount,124);assert.equal(r.reportedLicenseRouteCount,1);assert.equal(r.reportedCostRouteCount,1);
  assert.equal(row(r).reportedCosts[0].amountMinor,0);assert.equal(row(r).costStatus,'declared-cost-unverified');
  assert.deepEqual(row(r,'akshare-em-daily').currentLicenseDeclarations,[]);assert.deepEqual(row(r,'akshare-em-daily').reportedCosts,[]);
- assert.equal(row(r,'akshare-em-daily').costStatus,'unknown-cost');assert.equal(r.actualAuthorizationVerifiedCount,0);assert.equal(r.canTrade,false);
+ assert.equal(row(r,'akshare-em-daily').costStatus,'unknown-cost');
+ for(const id of ['eastmoney-financials','eastmoney-stock-flow']){assert.deepEqual(row(r,id).currentLicenseDeclarations,[]);assert.equal(row(r,id).costStatus,'unknown-cost');assert.equal(row(r,id).actualAuthorizationVerified,false);}
+ assert.equal(r.actualAuthorizationVerifiedCount,0);assert.equal(r.canTrade,false);
 });
 test('D73 current declared scope preserves previous license history and does not revive revoked rights',()=>{
  const r=row(get([record('eastmoney',[license({status:'declared-revoked',observedAt:AT-D}),license(),license({scope:'display',status:'declared-restricted'})],[])]));
@@ -63,7 +65,7 @@ test('D73 registered readiness attaches commercial review without modifying exis
 });
 test('D73 original no-evidence readiness remains backward compatible',()=>{
  const r=readiness({asOf:AT});assert.equal(r.schemaVersion,2);assert.equal(r.commercialEvidence,undefined);
- assert.equal(r.summary.registeredRoutes,122);assert.equal(r.summary.attemptedExactRoutes,0);assert.equal(r.canTrade,false);
+ assert.equal(r.summary.registeredRoutes,124);assert.equal(r.summary.attemptedExactRoutes,0);assert.equal(r.canTrade,false);
 });
 test('D73 commercial evidence cannot be smuggled into the report root through extra fields',()=>{
  assert.throws(()=>audit({asOf:AT,registeredRoutes:registeredSourceRows(),ledger:{...ledger([]),canTrade:true}}),/证据无效/);
