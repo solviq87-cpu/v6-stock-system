@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-B17-inherited-historical-research-reconciliation",
+  "date": "2026-12-09",
+  "originalId": "B17",
+  "sourceBase": "5f497458cb3da5c2c9d2ff900d8224dcc24cdcbd",
+  "originalRequirement": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_B.txt",
+    "blob": "69766bf8e0316c9276deeeceb86db83987a9ae74",
+    "text": "研究不同市场环境下的策略表现，不凭短期结果自动调整生产权重。"
+  },
+  "historyImport": {
+    "commit": "2c3f0f63201aa0ad0b670e2f3af83b5990a3de68",
+    "committerDate": "2026-11-07T09:31:05Z",
+    "message": "Import V6_BO source code",
+    "note": "两份报告均为该历史导入提交的原文件，当前dev逐一读取的blob完全相同。报告自述日期及原执行是历史文档记载，不是本轮直接观察。"
+  },
+  "historicalSources": [
+    {
+      "path": "V6_BO/backtest_report_20261022.md",
+      "blob": "8694b0f11b278f3552c9b883f20d67a6987cecf9",
+      "reportedDate": "2026-10-22",
+      "reportedExecution": "_backtest_nd.js exit 0；跟踪和归因，候选撤回未发布"
+    },
+    {
+      "path": "V6_BO/backtest_report_20261023.md",
+      "blob": "097c52d29047fe1ae0ba92920212c1935023494d",
+      "reportedDate": "2026-10-23",
+      "reportedExecution": "_backtest_nd.js exit 0；跟踪日，不改模型、不发布"
+    }
+  ],
+  "historicalMethod": {
+    "script": "V6_BO/_backtest_nd.js",
+    "blob": "f57ee8703ec0c586ba94a014d2748d1146e80106",
+    "existingTest": "V6_BO/_test_backtest_nd.js",
+    "testBlob": "8b790995875bb3a3c2484bb73b5ac8751ba81cc1",
+    "sameScriptAndTestAtImport": true,
+    "regime": "breadth upRatio<40 普跌；40至52含边界退潮；>52 普涨；缺失未知",
+    "result": "历史报告按sig.nd次日价格变化口径统计；竞价当日封板另列，不能当真实成交收益",
+    "rawInputAvailability": "Git历史导入和当前的stats.json blob a93689019a84f0f4ba71aa6aede25848c838664f均为空信号模板；未找到原backtest_nd.json的dev路径提交记录，breadth.json、learnall.json原时点数据未取得。本轮未重跑旧脚本或历史真实输入。"
+  },
+  "reconciliation": [
+    {
+      "date": "2026-10-22",
+      "strategy": "auczt",
+      "reportedFilled": 273,
+      "reportedPending": 44,
+      "reportedInvalid": 287,
+      "reportedOverallPct": 18.7,
+      "regimes": [
+        {
+          "name": "普跌",
+          "n": 126,
+          "reportedPct": 19,
+          "inferredHits": 24
+        },
+        {
+          "name": "退潮",
+          "n": 34,
+          "reportedPct": 20.6,
+          "inferredHits": 7
+        },
+        {
+          "name": "普涨",
+          "n": 77,
+          "reportedPct": 15.6,
+          "inferredHits": 12
+        },
+        {
+          "name": "未知",
+          "n": 36,
+          "reportedPct": null,
+          "inferredHits": 8
+        }
+      ],
+      "denominatorSum": 273,
+      "inferredTotalHits": 51,
+      "reportedYier": {
+        "filled": 26,
+        "regimeCounts": [
+          4,
+          5,
+          17
+        ],
+        "regimePct": [
+          25,
+          20,
+          47.1
+        ]
+      },
+      "reportedLianbanFilled": 1
+    },
+    {
+      "date": "2026-10-23",
+      "strategy": "auczt",
+      "reportedFilled": 317,
+      "reportedPending": 33,
+      "reportedInvalid": 281,
+      "reportedOverallPct": 18,
+      "regimes": [
+        {
+          "name": "普跌",
+          "n": 170,
+          "reportedPct": 17.6,
+          "inferredHits": 30
+        },
+        {
+          "name": "退潮",
+          "n": 34,
+          "reportedPct": 20.6,
+          "inferredHits": 7
+        },
+        {
+          "name": "普涨",
+          "n": 77,
+          "reportedPct": 15.6,
+          "inferredHits": 12
+        },
+        {
+          "name": "未知",
+          "n": 36,
+          "reportedPct": null,
+          "inferredHits": 8
+        }
+      ],
+      "denominatorSum": 317,
+      "inferredTotalHits": 57,
+      "reportedYier": {
+        "filled": 21,
+        "regimeCounts": [
+          4,
+          0,
+          17
+        ],
+        "regimePct": [
+          25,
+          null,
+          47.1
+        ]
+      },
+      "reportedLianbanFilled": 1
+    }
+  ],
+  "arithmeticMethod": "实际枚举0..n的整数命中数，按原报告百分比一位小数四舍五入求唯一整数解；未知命中数仅由总体减已知分组推算，不是从原始行读取。两个报告分母均相符、已知各层及总命中均有唯一整数解。两天样本重叠，不能加成590个独立样本；10月23日一进二减少5条，原报告记载发布回拉/覆盖风险，不能解释为新增完整队列。",
+  "retainedLimitations": [
+    "36条缺原市场环境的记录仅计未知；不补造环境。",
+    "两份历史报告自述基准硬编码12.8%/2.94%，与当时learnall报告的动态基线有偏差；流通市值采用当时快照代理旧信号日值。",
+    "小样本、不可买入的一字板、待回填及作废记录、历史样本漂移保持原报告限定。不能宣布策略有效、真实收益、充分样本外或自动生产改权。",
+    "原报告不是当前原始行情或独立逐行验证；原始时点、原始结果档案和发布审计仍未取得。"
+  ],
+  "existingModernEvidence": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_B17_MARKET_REGIME.json",
+    "blob": "a4d04e37837ba175a6290899f72afbc2c1b4c6bd",
+    "sourcePR": 899,
+    "nativeRun": 48136516902,
+    "nativeJob": 147726913710,
+    "nativeTests": 15033,
+    "matchedSourceAndTestBlobs": 12,
+    "totalSourceAndTestBlobs": 12,
+    "actualRecheck": "读取原候选中的12个源/测试blob与当前dev树逐项比对12/12一致；继承原22项测试标题及人工审查、unknown、禁止自动晋级和禁止生产改权边界；未执行新原生回归。"
+  },
+  "assessment": "新增的是历史已入库分市场环境研究报告及整数分母核验，不是重写既有工程候选。原B17按自身要求可进入独立原范围裁决：已存在历史研究记录与当前治理门禁，但历史报告原始行未独立重演；如自身真实历史输入证据仍不足则保持未结案。不得附加B21/B24或原41 C07/D03独立条件，也不能把历史报告称为已认证的真实投资效果。",
+  "formalBefore": {
+    "original141": 119,
+    "original41": 26,
+    "total": 145
+  },
+  "formalDelta": 0,
+  "newProductCode": 0,
+  "newTests": 0,
+  "productionWrites": 0,
+  "additionalExternalFees": 0
+}
