@@ -308,6 +308,47 @@ test('original replica scan does not dispatch and row quote time remains the sou
   assert.equal(result.items.length, 1);
   assert.equal(result.items[0].quoteAt, original.quoteAt);
   assert.equal(result.items[0].quoteSource, original.quoteSource);
+
+  // The same original scanner must neither reuse an older live publication
+  // nor commit its pending results after a new generation is published.
+  const firstVersion='a'.repeat(64), secondVersion='b'.repeat(64), thirdVersion='c'.repeat(64);
+  const y=fixture();
+  y.state.stocksAt=initialTime; y.state.stocksVersion=firstVersion;
+  const first=await y.scan();
+  assert.equal(first.stockSnapshotVersion,firstVersion);
+  const count=y.calls.klines.length;
+  assert.equal((await y.context.washTrendScan()).stockSnapshotVersion,firstVersion);
+  assert.equal(y.calls.klines.length,count,'same publication retains the original bounded cache');
+  y.advance(1000);
+  y.state.stocks=[stock({price:13.23})]; y.state.stocksAt=y.now(); y.state.stocksVersion=secondVersion;
+  const refreshed=await y.context.washTrendScan();
+  assert.equal(refreshed.stockSnapshotVersion,secondVersion);
+  assert.equal(refreshed.items[0].price,13.23);
+  const captureCount=y.calls.captures.length;
+  const originalReader=y.context.klineRows;
+  let entered, release;
+  const started=new Promise(resolve=>{entered=resolve;});
+  const pending=new Promise(resolve=>{release=resolve;});
+  y.context.klineRows=async (...args)=>{entered(); await pending; return originalReader(...args);};
+  const running=y.scan();
+  await started;
+  y.advance(1000);
+  y.state.stocks=[stock({price:13.24})]; y.state.stocksAt=y.now(); y.state.stocksVersion=thirdVersion;
+  try {
+    const busy=await y.context.washTrendScan();
+    assert.equal(busy.status,'computing');
+    assert.equal(busy.items.length,0,'an old live pool is not the current publication');
+  } finally {release();}
+  const raced=await running;
+  assert.equal(raced.status,'computing');
+  assert.equal(raced.items.length,0);
+  assert.equal(y.calls.captures.length,captureCount,'no mixed-generation research commit');
+  assert.equal(y.calls.push.length,0);
+  assert.equal(y.context._washTrendCache.all.busy,false);
+  y.context.klineRows=originalReader;
+  const latest=await y.scan();
+  assert.equal(latest.stockSnapshotVersion,thirdVersion);
+  assert.equal(latest.items[0].price,13.24);
 });
 
 test('an adverse original flow gate still rejects a research-observable candidate and preserves its sample', async () => {

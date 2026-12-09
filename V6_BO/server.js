@@ -15573,6 +15573,14 @@ async function washTrendScan(opts = {}) {
   const board = ['main', 'gem'].includes(opts.board) ? opts.board : 'all';
   const cache = _washTrendCache[board] || (_washTrendCache[board] = { ts: 0, data: null, busy: false });
   const now = Date.now();
+  const sourceBatch=S.stocks, sourceAt=S.stocksAt, sourceVersion=S.stocksVersion;
+  const batchCurrent=()=>S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
+  const cacheMatches=cache.batch===sourceBatch&&cache.batchAt===sourceAt&&cache.batchVersion===sourceVersion;
+  const sourceIdentity={
+    stockSnapshotAt:Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now?sourceAt:null,
+    stockSnapshotVersion:Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now&&typeof sourceVersion==='string'&&/^[a-f0-9]{64}$/.test(sourceVersion)?sourceVersion:null
+  };
+  const awaitingBatch=()=>({asOf:now,board,status:'computing',count:0,total:0,items:[],note:'全市场行情已更新，等待同批洗盘趋势结果'});
   const repairRuntime = getRepairPatternRuntime();
   let repairBefore;
   try {
@@ -15662,34 +15670,35 @@ async function washTrendScan(opts = {}) {
       preserveFrozen = cache.data;
     }
   }
-  if (!preserveFrozen && !force && cache.data && cache.data.day === day && (now - cache.ts) < WASH_TREND_CACHE_MS) {
+  if (!preserveFrozen && !force && cacheMatches && cache.data && cache.data.day === day && (now - cache.ts) < WASH_TREND_CACHE_MS) {
     flushRepairChanges();
     return cache.data;
   }
   // ky：stale-while-revalidate——TTL 过期且非手动时，先返回旧池并后台重算（手机 15 秒轮询不再傻等 ~30s 扫描）；
   // 手动 force（用户点🔄）仍同步等最新结果。冻结锁优先级更高，在前面已返回。
-  if (!preserveFrozen && !force && cache.data && cache.data.day === day && !cache.busy) {
+  if (!preserveFrozen && !force && cacheMatches && cache.data && cache.data.day === day && !cache.busy) {
     washTrendScan(Object.assign({}, opts, { force: true })).catch(() => {});
     return cache.data;
   }
   if (cache.busy) {
-    return cache.data || { asOf: now, count: 0, total: 0, items: [], note: '正在计算...' };
+    return preserveFrozen || (cacheMatches && cache.data?.day===day ? cache.data : null) || awaitingBatch();
   }
   cache.busy = true;
   if (preserveFrozen) cache.repairCloseAttemptAt = now;
   try {
-    const missingQuotes = RepairRuntime.missingRepairQuoteSignals(S.stocks || [], repairBefore.signals, {asOf: now, limit: 128});
-    const stocks = (S.stocks || []).filter(s => s && s.code && s.name && s.price > 0 && !A.isJunkName(s.name));
+    const missingQuotes = RepairRuntime.missingRepairQuoteSignals(sourceBatch || [], repairBefore.signals, {asOf: now, limit: 128});
+    const stocks = (sourceBatch || []).filter(s => s && s.code && s.name && s.price > 0 && !A.isJunkName(s.name));
     if (!stocks.length) {
       const missing = repairRuntime.capture({signals: missingQuotes, scan: {board, reason: 'quote-population-unavailable'}, asOf: now});
       if (S.nextplan?.plan?.repairResearch) S.nextplan.plan.repairResearch = RepairPlans.reconcileRepairPlans(
         S.nextplan.plan.repairResearch, missing.signals, {now});
       flushRepairChanges(missing.changes);
       cache.ts = now;
-      cache.data = {...(preserveFrozen || {asOf: now, count: 0, total: 0, items: [], day, frozen: afterClose, board}),
+      cache.data = {...(preserveFrozen || {asOf: now, ...sourceIdentity, count: 0, total: 0, items: [], day, frozen: afterClose, board}),
         repairSignals: missing.signals, repairChanges: missing.changes,
         repairNotificationStatus: require('./src/server/assistant-repair-pattern-producer').NOTIFICATION_STATUS,
         note: '行情未就绪，已跟踪判断暂停核验'};
+      cache.batch=sourceBatch; cache.batchAt=sourceAt; cache.batchVersion=sourceVersion;
       S.washTrend = cache.data;
       return cache.data;   // busy 释放走外层 finally（⛔ 不许在这里单独写 cache.busy=false——锁配对守门只认 finally）
     }
@@ -15749,7 +15758,7 @@ async function washTrendScan(opts = {}) {
       accCands.push(s);
     }
     accCands.sort((a, b) => (+b.amount || 0) - (+a.amount || 0));
-    const deepList = missingQuotes.length < 128 ? RepairRuntime.continueRepairCandidates(S.stocks || [], shortlist.concat(accCands.slice(0, 30)),
+    const deepList = missingQuotes.length < 128 ? RepairRuntime.continueRepairCandidates(sourceBatch || [], shortlist.concat(accCands.slice(0, 30)),
       repairBefore.signals, {limit: 128 - missingQuotes.length}) : [];
     const repairEvaluations = new Map(missingQuotes.map(signal => [signal.code, signal]));
     const repairHistoryEvidence = {};
@@ -15765,6 +15774,7 @@ async function washTrendScan(opts = {}) {
         const _sec = sectorOfStock(s) || s.sector || '';
         const _heat = sectorHeat(_sec);
         const rows = await klineRows(s.code, 80);
+        if(!batchCurrent())return null;
         const evaluatedAt = Date.now();
         const riskFacts = [];
         if (negativeNews) riskFacts.push({id: 'original-news-risk', triggered: true, knownAt: evaluatedAt, description: '原新闻风险门禁已触发'});
@@ -15784,6 +15794,7 @@ async function washTrendScan(opts = {}) {
         const tail = rows.slice(-30);
         // 实取四级资金流（东财主源/同花顺兜底，取不到 data=null 不拿 0 冒充）
         const flowRec = await klineFlowOf(s.code);
+        if(!batchCurrent())return null;
         judged++;
         const fl = flowRec && flowRec.data;
         if (!(fl && (fl.today > 2e6 || fl.mainPct > 0.8))) return;   // ⛔ 核心前提：主力净流入未撤（大单在）；kt：3e6/1%→2e6/0.8% 适度放宽治池小
@@ -15803,6 +15814,7 @@ async function washTrendScan(opts = {}) {
           wBreak = rw.breakout && rw.breakout.fired ? rw.breakout : null;   // 放量站上5/10日线=洗盘结束信号
         } else {
           const flowHist = await klineFlowHistOf(s.code);            // kq：近12日资金流（多日吸筹判定，惰性只在吸筹路径拉取）
+          if(!batchCurrent())return null;
           const acc = accumulateOf(tail, flowRec, day, { flowHist, capYi: s.floatCap > 0 ? +(s.floatCap / 1e8).toFixed(1) : null, turnover: +s.turnover || 0 });
           if (acc.verdict === 'accumulate') {
             signal = '吸筹'; wScore = acc.score;
@@ -15832,6 +15844,7 @@ async function washTrendScan(opts = {}) {
           reasons: wReasons || [], repairSignal,
         };
       } catch (e) {
+        if(!batchCurrent())return null;
         console.error('[wash-trend] ' + s.code, e && e.message);
         const previousSignal = priorRepairByCode.get(s.code) || null;
         repairEvaluations.set(s.code, RepairPatterns.evaluateRepairPattern({code: String(s.code), name: s.name || '',
@@ -15841,8 +15854,10 @@ async function washTrendScan(opts = {}) {
         return null;
       }
     };
-    const _worker = async () => { while (_next < deepList.length) { const i = _next++; _results[i] = await judgeOne(deepList[i]); } };
+    const _worker = async () => { while (batchCurrent() && _next < deepList.length) { const i = _next++; _results[i] = await judgeOne(deepList[i]); } };
     await Promise.all(Array.from({ length: WASH_TREND_CONC }, _worker));
+    // A changed publication cannot commit a research record or dispatch an old quotation.
+    if(!batchCurrent())return preserveFrozen || awaitingBatch();
     const eligibleCodes = [...new Set(candidates.concat(accCands).map(s => s.code))].sort();
     const assessedCodes = [...repairEvaluations.keys()].sort();
     const captured = repairRuntime.capture({signals: [...repairEvaluations.values()].sort((a, b) => a.code.localeCompare(b.code)),
@@ -15868,7 +15883,7 @@ async function washTrendScan(opts = {}) {
     const nBreak = items.filter(x => x.breakout && x.breakout.fired).length;
     const boardTag = board === 'main' ? '【主板】' : board === 'gem' ? '【创业板】' : '';
     let data = {
-      asOf: now, count: top.length, total: candidates.length, scanned: judged, keptFlow, nWash, nAcc, nBreak, nCold, nHeatTight, items: top, day, frozen: afterClose, board,
+      asOf: now, ...sourceIdentity, count: top.length, total: candidates.length, scanned: judged, keptFlow, nWash, nAcc, nBreak, nCold, nHeatTight, items: top, day, frozen: afterClose, board,
       repairSignals: captured.signals, repairChanges: captured.changes, repairSampleCount: repairEvaluations.size,
       repairNotificationStatus: require('./src/server/assistant-repair-pattern-producer').NOTIFICATION_STATUS,
       repairStrategyVersion: RepairPatterns.VERSION, repairPersisted: captured.persisted === true,
@@ -15887,7 +15902,8 @@ async function washTrendScan(opts = {}) {
     S.washTrend = data;
     if (S.nextplan?.plan?.repairResearch) S.nextplan.plan.repairResearch = RepairPlans.reconcileRepairPlans(
       S.nextplan.plan.repairResearch, captured.signals, {now: Date.now()});
-    cache.ts = now; cache.data = data;   // busy 释放走外层 finally（锁配对守门只认 finally）
+    cache.ts = now; cache.data = data;
+    cache.batch=sourceBatch; cache.batchAt=sourceAt; cache.batchVersion=sourceVersion;   // busy 释放走外层 finally（锁配对守门只认 finally）
     if (data.frozen) _washTrendPersist();   // kj：收盘后冷启动补算的冻结结果直接落盘
 
     // 新命中私密推送（当日按代码去重、单次限量、仅主实例+数据窗口内；观察池提示非买入建议）
@@ -27033,7 +27049,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       try {
         let d = await washTrendScan({ force, max, board });
         // lp：主板/创业板视图无票时自动回退全板块（弱势日板块闸+资金闸叠加常把单板块清空），note 明示
-        if (d && !d.locked && !(d.items || []).length && board !== 'all') {
+        if (d && !d.locked && d.status!=='computing' && !(d.items || []).length && board !== 'all') {
           d = await washTrendScan({ force: false, max, board: 'all' });
           if (d && !d.locked) { d.boardFallback = true; d.note = (d.note || '') + '（' + board + ' 视图无命中，已回退全板块）'; }
         }
