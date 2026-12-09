@@ -4,9 +4,9 @@
   "baselineSource": "用户本轮锁定 5/41",
   "baselineCommit": "adfbac98e8e85529d12b9cc20fa9a934b7bb54ce",
   "denominator": 41,
-  "accepted": 26,
-  "remaining": 15,
-  "delta": 21,
+  "accepted": 27,
+  "remaining": 14,
+  "delta": 22,
   "tasks": [
     {
       "id": "A01",
@@ -2225,14 +2225,14 @@
     },
     {
       "id": "D02",
-      "status": "pending",
+      "status": "accepted",
       "previousEvidenceBeforeRemainingReview": {
         "id": "D02",
         "status": "pending"
       },
-      "remaining": "完整报告/附件及主体、期间、审计/重述/单位；历史成分/权重；同估值时点ETF净值/价格/份额；A/H同主体权利/FX和共同压力原输入未齐。",
+      "remaining": "本原编号在本登记候选正常同内容合并且原必要门禁成功后生效；未覆盖的原字段保持unknown，不推定新数据授权或独立效果。",
       "remainingReview": "increment-remaining-scope-20261207.json",
-      "nextOriginalAction": "按各原用途取得合法真实原输入并沿既有消费者读回；无覆盖保持未知，不由成交额推净申购。",
+      "nextOriginalAction": "继承原有限研究与缺覆盖降级；仅在原真实输入出现时核验相应字段，不重复研究或追加新目标。",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
         "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
@@ -2385,7 +2385,7 @@
         "remaining": "财务：所声明字段的真实完整报告、精确报告期/币种/单位、发行主体/合并范围/重述身份及原文实际可得时点仍须逐条绑定；当前未有这些元数据的比较/差分继续null。；行业：当前投影不保留全部成分收益/权重；只有原始capture中确实存在且带有效成员日期/首次可知证据时，才能评价组成变化、HHI和真实指数贡献；不以f6/f20/f21存在自证已认证。；跨资产：ETF真实同时间价格/NAV、A/H同主体权利/FX/双开市时点、行业驱动面板或共同压力截点分别按已声明用途补证；月报成交额不能替代上述字段。；独立样本与反例不足时不输出因果关系、套利或确定性策略贡献；只需处置实际宣称的覆盖范围。",
         "nextOriginalAction": "沿原消费者取得合法同主体/同期间/原可知时点证据；缺覆盖保持未知。"
       },
-      "lastEvidence": "increment-research-original-exits-20261208/original-exit-review.json",
+      "lastEvidence": "increment-d02-a39-original-exits-20261209.json",
       "currentReview20261208": {
         "sourceBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
         "sourceBaseTree": "deec8ad30d52f0ea76f72d07a248f2a07d0a7987",
@@ -2400,6 +2400,31 @@
         "productionStatus": "本批未部署/重启/真实外发/交易/启用新供应商；已授权只读诊断已执行。",
         "newFees": 0,
         "original141Boundary": "同源只交叉引用，不修改原141权威台账或重复计数。"
+      },
+      "previousReviewBeforeD02FinalScope20261209": {
+        "status": "pending",
+        "lastEvidence": "increment-research-original-exits-20261208/original-exit-review.json",
+        "remaining": "完整报告/附件及主体、期间、审计/重述/单位；历史成分/权重；同估值时点ETF净值/价格/份额；A/H同主体权利/FX和共同压力原输入未齐。",
+        "nextOriginalAction": "按各原用途取得合法真实原输入并沿既有消费者读回；无覆盖保持未知，不由成交额推净申购。"
+      },
+      "acceptanceKind": "original-bounded-real-research-with-explicit-unknown",
+      "acceptanceScope": "原第157行财务质量、市场结构与跨资产有限真实数据和原消费者回执；无覆盖保持unknown，不输出虚假确定性。",
+      "retainedSubconditions": [
+        "真实原始发布时点、后续报告修订及完整附注仍不认证；原报告解析可靠性边界保留。",
+        "历史成分/实际权重未覆盖，HHI、贡献及成分效应明确unknown，不用板块名称或涨跌家数推断。",
+        "同估值时点ETF NAV/份额、A/H权利和FX、共同压力与因果效果无合格输入，仍unknown；不开放交易或晋级。",
+        "现有数据合法研究范围和原文件证据与独立外部供应商授权分别保留；不新增接口或批准生产供数。"
+      ],
+      "effectiveOn": "仅在本登记PR准确必要门禁、原定审查及正常同内容合并dev后生效；此前正式26/41。",
+      "currentReviewD02Exit20261209": {
+        "sourceCommit": "635c6bb7050be727366390d55bde0056f1448f52",
+        "evidencePath": "increment-d02-a39-original-exits-20261209.json",
+        "actualSectorRows": 200,
+        "unknownSourceTime": 200,
+        "actualFinancialReceiptRows": 16,
+        "actualEtfMonthlyReceiptMonths": 2,
+        "additionalFees": 0,
+        "productionWrites": 0
       }
     },
     {
@@ -5088,39 +5113,28 @@
   ],
   "productionDeployment": "not-performed",
   "lastFormalDevCheckpoint": {
-    "accepted": 25,
-    "remaining": 16,
-    "observedDev": "c3f72ff1896671830d1bc85a98fd8f25dfb6db22",
-    "ledgerBlob": "ca01909d389870de98f5573a90498eb69985d00a",
-    "meaning": "继承主线已有25项；#878条件候选不提前生效。"
+    "accepted": 26,
+    "remaining": 15,
+    "observedDev": "635c6bb7050be727366390d55bde0056f1448f52",
+    "ledgerBlob": "89dbb026ce044f0503f8a84e4a04f2cd8c32130a",
+    "meaning": "已核实#878正常合并，原41正式26/41。"
   },
   "proposedAcceptance": {
     "ids": [
-      "B02"
+      "D02"
     ],
-    "afterAccepted": 26,
-    "remaining": 15,
-    "formalCountUntilActualConditions": 25,
-    "effectiveOn": "仅在 #878 最终准确头通过原强制 CI、实际浏览器门禁、原定审查及正常 expected-head 同树合并 dev 后生效；此前正式25/41，余16。仅原41 B02 原固定候选真实回执与负向准入结论结案，不认证任何新来源的正向准入，不解除 B03/B05 阻塞。",
+    "afterAccepted": 27,
+    "remaining": 14,
+    "formalCountUntilActualConditions": 26,
+    "effectiveOn": "仅在本登记PR准确必要门禁、原定审查及正常同内容合并dev后生效；此前正式26/41。",
     "registration": "条件合并后状态；不得提前当正式完成。"
   },
   "consolidation": {
-    "source": "increment-original41-current-20261207.md",
-    "uniqueAuthority": "this existing increment-41-acceptance-ledger.json only; all other inventories and tables are evidence/views",
-    "allOriginalIds": 41,
-    "allRowsHaveOriginalRequirement": true,
-    "allRowsHaveSourceEvidenceOwnerAndNextAction": true,
-    "fixedDenominator": 41,
-    "formalBeforeThisBatch": 25,
-    "conditionalNewIds": [
-      "B02"
-    ],
-    "noRuntimeImplementationChanged": true,
-    "original141Directive": "完整继承已合并835的原141成果及权威台账，逐字节保持；本线不执行原141任务、不改其登记或重复计数。",
-    "upstreamCandidatePreserved": "59017ad0178091daa6650961b8d513c9ba239bbf",
-    "runtimeChangeScope20261208": "仅既有B02证据及原权威台账条件登记；无运行源码变化。",
-    "currentIntegrationBase": "c3f72ff1896671830d1bc85a98fd8f25dfb6db22",
-    "finalEffectiveness": "仅在 #878 最终准确头通过原强制 CI、实际浏览器门禁、原定审查及正常 expected-head 同树合并 dev 后生效；此前正式25/41，余16。仅原41 B02 原固定候选真实回执与负向准入结论结案，不认证任何新来源的正向准入，不解除 B03/B05 阻塞。"
+    "scope": "仅原41 D02登记，原141 A39另在同一证据文件独立裁定",
+    "sourceBase": "635c6bb7050be727366390d55bde0056f1448f52",
+    "priorLedgerBlob": "89dbb026ce044f0503f8a84e4a04f2cd8c32130a",
+    "noRuntimeChanges": true,
+    "newFees": 0
   },
   "priorCandidateLedgerIdentity": {
     "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
@@ -5128,8 +5142,8 @@
     "bytes": 318511,
     "sha256": "35aec3d55c315e81010db9538be83c2ffec7c7e96d05077a329fe46a2a609c4e"
   },
-  "registrationMode": "conditional-post-merge-state-following-original-836-precedent",
-  "countApplicationRule": "仅在 #878 最终准确头通过原强制 CI、实际浏览器门禁、原定审查及正常 expected-head 同树合并 dev 后生效；此前正式25/41，余16。仅原41 B02 原固定候选真实回执与负向准入结论结案，不认证任何新来源的正向准入，不解除 B03/B05 阻塞。",
+  "registrationMode": "conditional-post-merge-state-following-original-878-precedent",
+  "countApplicationRule": "仅在本登记PR准确必要门禁、原定审查及正常同内容合并dev后生效；此前正式26/41。 不计其他41编号。",
   "previousProposedAcceptanceBefore878": {
     "ids": [
       "D01",
@@ -5159,5 +5173,33 @@
     "runtimeChangeScope20261208": "仅原D01离线均线/单边周期研究与原诊断接线及反例；正式策略、准入、调度、权限和发布版本入口不变。",
     "currentIntegrationBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
     "finalEffectiveness": "本批仅在准确最终候选头完整原L4门禁、全部实际浏览器步骤、独立审查及正常expected-head同树合并到dev后生效。此前正式23/41、余18；条件满足后仅D01/D05新增，正式25/41、余16。准确head/base、测试merge/tree、所有原jobs/steps及实际merge/tree由本PR正文和不可变正常merge提交绑定。"
+  },
+  "previousProposedAcceptanceBeforeFinalScope20261209": {
+    "ids": [
+      "B02"
+    ],
+    "afterAccepted": 26,
+    "remaining": 15,
+    "formalCountUntilActualConditions": 25,
+    "effectiveOn": "仅在 #878 最终准确头通过原强制 CI、实际浏览器门禁、原定审查及正常 expected-head 同树合并 dev 后生效；此前正式25/41，余16。仅原41 B02 原固定候选真实回执与负向准入结论结案，不认证任何新来源的正向准入，不解除 B03/B05 阻塞。",
+    "registration": "条件合并后状态；不得提前当正式完成。"
+  },
+  "previousConsolidationBeforeFinalScope20261209": {
+    "source": "increment-original41-current-20261207.md",
+    "uniqueAuthority": "this existing increment-41-acceptance-ledger.json only; all other inventories and tables are evidence/views",
+    "allOriginalIds": 41,
+    "allRowsHaveOriginalRequirement": true,
+    "allRowsHaveSourceEvidenceOwnerAndNextAction": true,
+    "fixedDenominator": 41,
+    "formalBeforeThisBatch": 25,
+    "conditionalNewIds": [
+      "B02"
+    ],
+    "noRuntimeImplementationChanged": true,
+    "original141Directive": "完整继承已合并835的原141成果及权威台账，逐字节保持；本线不执行原141任务、不改其登记或重复计数。",
+    "upstreamCandidatePreserved": "59017ad0178091daa6650961b8d513c9ba239bbf",
+    "runtimeChangeScope20261208": "仅既有B02证据及原权威台账条件登记；无运行源码变化。",
+    "currentIntegrationBase": "c3f72ff1896671830d1bc85a98fd8f25dfb6db22",
+    "finalEffectiveness": "仅在 #878 最终准确头通过原强制 CI、实际浏览器门禁、原定审查及正常 expected-head 同树合并 dev 后生效；此前正式25/41，余16。仅原41 B02 原固定候选真实回执与负向准入结论结案，不认证任何新来源的正向准入，不解除 B03/B05 阻塞。"
   }
 }

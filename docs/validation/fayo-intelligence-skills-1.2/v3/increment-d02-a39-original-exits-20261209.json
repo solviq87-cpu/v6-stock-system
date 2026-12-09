@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "kind": "original182-final-scope-registration-candidate",
+  "date": "2026-12-09",
+  "sourceCommit": "635c6bb7050be727366390d55bde0056f1448f52",
+  "priorFormal": {
+    "original141": 123,
+    "original41": 26,
+    "total": 149
+  },
+  "scope": "只登记原41 D02和原141 A39自身退出条件，沿用原已经合并的财报、数据、行业、跨资产消费者与历史回执。无新功能、新测试、新源、费用或生产修改。当前149/182；准确登记候选依原必须门禁和正常合并生效，不提前计数。",
+  "changes": [
+    {
+      "special": "41",
+      "id": "D02",
+      "candidate": true,
+      "originalRequirement": {
+        "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+        "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+        "line": 157,
+        "text": "D02 财务质量、市场结构及跨资产研究。继承原财报单位、修订、商誉、可比性、行业结构、跨资产时间和同主体研究的修复；沿原任务检查剩余独有字段、原文可得时点、报告期、单位、主体、跨市场错时、成分及统计样本。退出：合法真实数据和消费者有回执；无覆盖不输出确定性或伪造关联。"
+      },
+      "assessment": "bounded-real-financial-market-structure-crossasset-consumer-receipts-with-explicit-no-coverage",
+      "finding": "原第157行要求真实合法数据和消费者有回执，无覆盖不输出确定性或伪造关联。原真实公开财报本地inspect-once、16个实际字段、财务质量及已保存审计/附注原页；原SZSE正式公开月报两份真实HTTP/原解析/归档/原CLI journal及ETF成交额对照；本轮实际读取生产既有两个交易日板块展示档案并直接执行准确原投影与结构算法，真实200条均可回读且缺原时点、成员总数、权重明确unknown。没有为缺覆盖制造成员、份额、FX、套利或统计结论。原D02的已声明有限研究覆盖和明确降级有真实正向/负向回执，裁定原范围候选通过；不以全覆盖为额外条件，也不冒充未覆盖的独立研究结果。",
+      "inheritedEvidence": [
+        {
+          "path": "docs/function-integration/validation/financial-real-review.json",
+          "blob": "5f5b2c07fa9372b73ebeb62b3506b507075a0ae1",
+          "scope": "原真实公开三季报16个字段，inspect-once、12页、freeCashflow缺失；原始文件历史消费回执。"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A19_A21_A40_VISUAL_ORIGINAL_EVIDENCE.json",
+          "blob": "800ef51f7e675707e8934e6659282683ebcb356c",
+          "scope": "原真实年报审计/附注和同行字段目视，非本轮重新导入。"
+        },
+        {
+          "path": "docs/validation/fayo-stage4-20261203/crossasset-close.evidence.json",
+          "blob": "1b7361c565b3f10f8876951d9c9a146a7250d23e",
+          "scope": "真实SZSE两份原月报解析、归档、CLI与journal readback，159915 2025-03/04成交额比1.2721603759077298；NAV、份额、净申购未知，2025点时不可认证。",
+          "recordId": "3da6d012420e34ff0a4f13d736a9fea5496d934abfadce131a548dc316ded548"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-exit-review.json",
+          "scope": "继承五族逐条原审查和当前回归，原未知保留；不重复审计。"
+        }
+      ],
+      "newReadback": {
+        "method": "受授权生产只读网关原档案完整读回；准确Git源码的纯函数在隔离V8执行，fs/path/crypto依赖为未调用的替身；未重算原归档fingerprint，不称完整HTTP、生产新运行或原始供应商外呼。",
+        "sourceBlobs": {
+          "V6_BO/src/core/decision-sector-context.js": "6041ab9d1f25f6f4bd6986bf34ba81d9b67ded2f",
+          "V6_BO/src/core/research-sector-structure.js": "bc62e9e81305873576f75feb9fef5bc90fd5ace5",
+          "V6_BO/src/core/research-stage4-crossasset.js": "d3d97c41556a28294c3119a7036e4fa854c9d336"
+        },
+        "records": [
+          {
+            "day": "2026-12-07",
+            "path": "data/decision-sector-history/2026-12-07.json",
+            "gatewayFileSha256": "1a5048d4120b6feae93c1b82bc8199e843757db3057c2e6b0cd564d2a18c45c2",
+            "recordedAt": 1796708613519,
+            "archiveFingerprint": "a9f589ccc379c288a8626a5ae2eaede7723b4e301fdee74690fe11bbcc06be64",
+            "rows": 100,
+            "unique": 100,
+            "projected": 100,
+            "rejected": 0,
+            "unknownSourceTime": 100,
+            "knownRowTradeDate": 0,
+            "knownTotalMemberCount": 0,
+            "weightCovered": 0,
+            "canTradeOrNotify": 0
+          },
+          {
+            "day": "2026-12-08",
+            "path": "data/decision-sector-history/2026-12-08.json",
+            "gatewayFileSha256": "edecf3829aa51b0f6f25f8b6960d36fb8f980c496f7d2e7368d91f0ce6b106ad",
+            "recordedAt": 1796785718401,
+            "archiveFingerprint": "c331f14cbeb04c90176753068bcff963f026240384956be02b55be66d7347d05",
+            "rows": 100,
+            "unique": 100,
+            "projected": 100,
+            "rejected": 0,
+            "unknownSourceTime": 100,
+            "knownRowTradeDate": 0,
+            "knownTotalMemberCount": 0,
+            "weightCovered": 0,
+            "canTradeOrNotify": 0
+          }
+        ],
+        "provider": "eastmoney",
+        "fundsMethod": "vendor-order-size-estimate",
+        "unit": "CNY",
+        "structureResultBothDays": {
+          "herfindahl": {
+            "status": "unknown",
+            "reason": "invalid-entries"
+          },
+          "decomposeSectorChange": {
+            "status": "unknown",
+            "reason": "invalid-members"
+          },
+          "indexContribution": {
+            "status": "unknown",
+            "reason": "invalid-input"
+          }
+        }
+      },
+      "nativeReceipt": {
+        "pr": 927,
+        "head": "93419ba76b49740f37f9d7880229095086df86e8",
+        "job": 148081052203,
+        "tests": 15047,
+        "pass": 15047,
+        "selected": [
+          2967,
+          4639,
+          6533,
+          6534,
+          6535,
+          8117,
+          8376,
+          12428,
+          12490
+        ],
+        "scope": "准确合并版原回归，不为文档登记重跑原独立实验。"
+      },
+      "retainedSubconditions": [
+        "真实原始发布时点、后续报告修订及完整附注仍不认证；原报告解析可靠性边界保留。",
+        "历史成分/实际权重未覆盖，HHI、贡献及成分效应明确unknown，不用板块名称或涨跌家数推断。",
+        "同估值时点ETF NAV/份额、A/H权利和FX、共同压力与因果效果无合格输入，仍unknown；不开放交易或晋级。",
+        "现有数据合法研究范围和原文件证据与独立外部供应商授权分别保留；不新增接口或批准生产供数。"
+      ]
+    },
+    {
+      "special": "141",
+      "id": "A39",
+      "candidate": true,
+      "originalRequirement": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_A.txt",
+        "blob": "330e0250e938d102a7b36abb824cf4f0e87a7a84",
+        "line": 62,
+        "text": "39. A-Shares-Data：A股行情、历史K线、基本面、财务及资金数据；纳入统一数据源注册表，不重复建设行情层。"
+      },
+      "assessment": "reuse-of-original-market-data-capabilities-with-registered-candidate-and-no-new-source-admission",
+      "finding": "原A39在既有统一技能表为source-pending，与A20/A44共用东财/腾讯/新浪三路，原122路数据注册表保留单一上游身份与不自动启用门禁。本轮不安装或启用同名外部技能；原目标五类A股数据在现有系统内均有实际历史或业务档案：原B02腾讯真实个股运输回执；A20真实东财/新浪共同119日未复权价及原东财119行OHLCVA与原响应对账；原B06回顾性5581证券名册/5576快照，A19/A21真实财报、基础财务字段和估值/同行；原L12实际工程资金消费者及两日200条真实板块资金展示档案。后者源时间和逐行交易日未知、资金为估算，不能声称完整个股真实资金覆盖。按原复用现有统一数据能力、不新增行情层的范围提交独立候选；源授权、可交易实时报价、所有基本面和资金接口覆盖、同名上游身份未认证，不据此修改source-pending或开放访问。",
+      "evidence": [
+        {
+          "path": "V6_BO/config/intelligence-skills.json",
+          "blob": "8dbc8b9ea088660153087a868d60ffd6add58958",
+          "id": "a-shares-data",
+          "policy": "source-pending",
+          "routeIds": [
+            "eastmoney",
+            "tencent",
+            "sina"
+          ],
+          "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE"
+        },
+        {
+          "path": "V6_BO/config/data-source-registry-2026.json",
+          "blob": "237acfbea047e877c93cae4bb9367e91e9758a89",
+          "routes": 122,
+          "autoEnable": false
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_B02_RECEIPT_REPLAY.json",
+          "blob": "0a34939c7434b50aebc85f5563aac1632fc001e2"
+        },
+        {
+          "pr": 906,
+          "comment": 7542398696,
+          "scope": "原A20正式验收，历史原始来源和119日逐条对账。"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_ORIGINAL_SCOPE.json",
+          "scope": "B06 5576/5581回顾性真实名册；原报价/资金缺失不能补造。"
+        },
+        {
+          "path": "docs/function-integration/validation/financial-real-review.json",
+          "blob": "5f5b2c07fa9372b73ebeb62b3506b507075a0ae1"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A19_DISCLOSED_VALUATION_RECONSTRUCTION_20261209.json",
+          "blob": "6d83e2d170b6589e33b15442b40a5f18c48409f6"
+        },
+        {
+          "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_L12_INDIVIDUAL_FUNDS.json",
+          "blob": "907980118f477dfb1756e346050ae6f0df254ceb",
+          "scope": "原个股资金工程正反例，不宣称真实个股源端资金时点已取回。"
+        },
+        {
+          "scope": "复用本文件原D02的两日真实板块资金档案；保持原估算、未知时点和不准交易标记。"
+        }
+      ],
+      "nativeReceipt": {
+        "job": 148081052203,
+        "test": 13759,
+        "title": "original A17 A23 A28 A39 A44 A45 share registered routes and cannot activate unreviewed external candidates",
+        "result": "pass"
+      },
+      "retainedSubconditions": [
+        "同名外部技能上游身份、代码许可及数据授权未知，仍不准新安装/启用。",
+        "真实源端报价时效、资金的独立原时点、覆盖及外部数据使用权保持各原编号条件；不代签B10、B43、41-B03/B05。"
+      ]
+    }
+  ],
+  "conditionalFormalIfBothAccepted": {
+    "original141": 124,
+    "original41": 27,
+    "total": 151,
+    "remaining": 31
+  },
+  "activation": "原两个ID分别审核；本PR准确必要门禁、审查和正常同内容合并后才登记，任何不满足自身原标准者保持未结，不提前计数。",
+  "newRuntimeCode": false,
+  "newTests": false,
+  "newProviderRequests": 0,
+  "productionWrites": 0,
+  "additionalExternalFees": 0
+}
