@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-09",
+  "sourceCommit": "114d36279458cbe7572b73867b111be6a5a5549b",
+  "priorFormal": {
+    "original141": 118,
+    "original41": 26,
+    "total": 144
+  },
+  "originalTaskbook": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_L.txt",
+    "blob": "54c3d9bba04a3ca288f9413d264e02e13d6456f4",
+    "item": "07",
+    "target": "板块→个股：把已核验板块变化关联至有效成分股。"
+  },
+  "assessment": "candidate-engineering-membership-and-consumer-path-not-live-source-certified",
+  "changes": [
+    {
+      "id": "L07",
+      "acceptedCandidate": true,
+      "finding": "继承#847/#842及#867已经合并的原成员与时点验证。原sectorMembershipEvidence验证成员别名集合、目标证券、数量、原冻结哈希和有效期；两个实际scanner在正向有效成员输入下生成同向观察池，错成员、过期、未来声明拒绝且原分数/交易资格不变。原market-sector-stock-linkage规范化同证券、来源、交易日、分类版本、时点及成员有效时间，研究工作台持久冻结、版本回放、导出复用；原sector-breadth-market-bridge逐票原始报价时间、重复成员与错日门禁，实际隔离CLI写入并拒绝冲突覆盖。记录已验证的契约与消费者，不将输入自称来源、未独立核验的研究结论或合成报价升级为供应商真实核验证据。",
+      "sourceBlobs": {
+        "V6_BO/src/strategy/research-context-evidence.js": "f851a871a6aa9ee40adf0314a4d74c3a3505a48c",
+        "V6_BO/src/strategy/market-sector-pattern-linkage.js": "ddbc706475cec4979ced0335b0ccee100e50b455",
+        "V6_BO/src/strategy/market-sector-resilience.js": "7b040a7d41364ea890b6f46f30173c2283292e0c",
+        "V6_BO/src/strategy/candidate-rationale.js": "dd9615a5c8829a59574e65cf8e88abc45d10e0ae",
+        "V6_BO/src/core/screening-research-context.js": "400aa1c9ab5b1f860c4a41df72bb18b353cfa479",
+        "V6_BO/src/core/market-sector-stock-linkage.js": "4f80025d938e602e3af222188e37e2321b8a8e27",
+        "V6_BO/src/core/sector-breadth-market-bridge.js": "28b58a9e1dbc1fc065a1df7008ce950d8fdde912",
+        "V6_BO/tests/market-sector-pattern-linkage.test.js": "3a12a15dffabdf430ab4e1c3ccdf9fd458aec5b2",
+        "V6_BO/tests/market-sector-resilience.test.js": "9f7c86646ab56dc7fcc14dc9b706c5116c170a66",
+        "V6_BO/tests/intelligent-linkage-batch-constituent-pool-candidate.test.js": "ec6619fa70cd60878dfe256ec96dc83d5d65eba0",
+        "V6_BO/tests/market-sector-stock-linkage.test.js": "a39ba1cfdfbd7afe17393b0c7c6eded84536fb93",
+        "V6_BO/tests/research-market-linkage-integration.test.js": "a4a44eab1ce5af84e08079f39cf32a4ca9218c33",
+        "V6_BO/tests/sector-breadth-market-bridge.test.js": "bfd47feda7ed158f6a6be47c32d009c7045e89bf",
+        "V6_BO/tests/sector-research-evidence-audit.test.js": "b1ae19b19748e1ebcc8d7ada63ecd9774815d598"
+      },
+      "nativeEvidence": {
+        "pr": 915,
+        "head": "9701dd8977de4eda631c54a2926a15ff69ae2d4c",
+        "run": 48152794886,
+        "job": 147784752751,
+        "tests": 15034,
+        "pass": 15034,
+        "fail": 0,
+        "receipts": [
+          {
+            "number": 7197,
+            "title": "L07 sparse or inconsistent declared constituent aliases cannot support individual research"
+          },
+          {
+            "number": 7202,
+            "title": "L07 declared member aliases and effective interval cannot authorize a mismatched stock"
+          },
+          {
+            "number": 8351,
+            "title": "L07 actual original scanners retain scores but reject expired and nonmember sector support"
+          },
+          {
+            "number": 8361,
+            "title": "L07 direct index resilience cannot ignore a declared constituent validity interval"
+          },
+          {
+            "number": 8362,
+            "title": "L07 candidate readout cannot reuse an expired earlier countertrend result"
+          },
+          {
+            "number": 8366,
+            "title": "mismatched identity, clocks and membership rejected"
+          },
+          {
+            "number": 12197,
+            "title": "L07 original linkage explanation and screen retain the classification interval and reject expiry"
+          },
+          {
+            "number": 12199,
+            "title": "existing explicit review freezes linkage evidence and original strategy outputs stay identical"
+          },
+          {
+            "number": 12200,
+            "title": "selected version and replay keep original contribution when later input changes"
+          },
+          {
+            "number": 12201,
+            "title": "future or arbitrary fields cannot be archived as accepted linkage evidence"
+          },
+          {
+            "number": 13058,
+            "title": "reuse fifteen original-timestamp quotes; equal-weight proxy is explicitly not a sector index"
+          },
+          {
+            "number": 13060,
+            "title": "wrong-day, future, stale, fake source and missing classification version fail closed"
+          },
+          {
+            "number": 13061,
+            "title": "duplicate members, wrong size and duplicate source quotes block publication"
+          },
+          {
+            "number": 13062,
+            "title": "one existing live research fetch optionally generates sector study; old contract unchanged"
+          },
+          {
+            "number": 13063,
+            "title": "one-shot CLI writes immutable private research record, idempotent and refuses conflicting overwrite"
+          },
+          {
+            "number": 13243,
+            "title": "B06/L07 sector evidence cannot borrow a later review clock to repair a future-at-capture quote"
+          },
+          {
+            "number": 13244,
+            "title": "B06/L07 sector snapshot refuses invalid original capture clocks instead of replacing them with read time"
+          }
+        ],
+        "actualRead": "上述原job完整日志17条实际ok及15034/15034已读回；#915正式合并与受测头文件比较无差异。未重跑原生。"
+      },
+      "remaining": "原消费者和成员有效期工程回执已绑定；正向受控输入仍标observed/imported-unverified，未取得真实合法板块变化独立核验、真实成分有效时点及消费者同批次现场回执。原L07自身已核验条件若须该真实输入则不得结案，不附加L09持续追踪、B10双端飞书或其他独立编号。"
+    }
+  ],
+  "activation": {
+    "merged": false,
+    "condition": "独立裁定原L07自身已核验板块变化及有效成分股要求，真实来源条件未满足继续保持未结案。准确新头原门禁通过并正常同树合并前不计唯一ID。"
+  },
+  "noNewRuntimeCode": true,
+  "noNewTests": true,
+  "additionalExternalFee": 0,
+  "productionWrites": 0
+}

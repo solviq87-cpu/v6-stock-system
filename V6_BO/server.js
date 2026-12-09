@@ -6247,7 +6247,7 @@ async function captureAuction(force) {
     //    导致面板/文案/学习库的归属日漂移。
     date: (typeof quoteDayOf === 'function') ? quoteDayOf(Date.now())
       : ((typeof todayStr === 'function') ? todayStr() : ''),
-    time: new Date().toLocaleTimeString('zh-CN'), strong, validCount: valid.length,coverageScope:_inAuction?'typed-indicative-observations':'same-session-provider-opening-fields',
+    time: new Date().toLocaleTimeString('zh-CN'), signalObservedAt:_nd.getTime(), strong, validCount: valid.length,coverageScope:_inAuction?'typed-indicative-observations':'same-session-provider-opening-fields',
     subStrong,   // lz：次强档（温和高开留档，不推送）
     sectors: S.sectors.slice(0, 15), live: _ph >= 1 && _ph <= 2,
     phase: _ph, pxSrc: _inAuction ? '虚拟匹配价' : '开盘价',
@@ -12427,12 +12427,36 @@ function saveAuctionLog() {
   return _o ? true : _diskFail(AUCTION_LOG_FILE);
 }
 // captureAuction 跑完（已算分/概率）后调用：把本轮强势票写入留档。tickMap 是本轮补拉的竞价分时（仅 _ph>=2 才有）。
+// Preserve the original quote and receipt clocks separately from the archive write.
+function auctionLogSignalEvidence(row, au, recordedAt) {
+  const clock=v=>Number.isSafeInteger(v)&&v>0&&v<8e15;
+  const dayOf=v=>clock(v)?new Date(v+28800000).toISOString().slice(0,10).replace(/-/g,''):null;
+  const unknown=reason=>({status:'unknown',reason,recordedAt:clock(recordedAt)?recordedAt:null});
+  const observedAt=au.signalObservedAt, phase=au.phase, r=row.fourteenAuctionEvidence, kind=row.auctionEvidenceKind;
+  const day=au.date;
+  if(typeof day!=='string'||!/^\d{8}$/.test(day)||dayOf(observedAt)!==day||
+     dayOf(recordedAt)!==day||observedAt>recordedAt)return unknown('signal-clock-or-day-unavailable');
+  const cutoff=Date.parse(day.slice(0,4)+'-'+day.slice(4,6)+'-'+day.slice(6,8)+'T09:25:00+08:00');
+  const start=phase===1?cutoff-600000:phase===2?cutoff-300000:phase===3?cutoff:null;
+  const end=phase===1?cutoff-300000:phase===2?cutoff:phase===3?cutoff+300000:null;
+  if(start===null||!Number.isFinite(start)||observedAt<start||observedAt>=end)
+    return unknown('observation-outside-auction-phase');
+  const sourceOK=phase===3?kind==='provider-opening-field-before-continuous'&&['eastmoney','tencent'].includes(r?.quoteSource)
+    :kind==='indicative-reference'&&r?.quoteSource==='eastmoney-auction';
+  if(!sourceOK||!r||r.code!==row.code||!clock(r.quoteAt)||!clock(r.receivedAt)||
+     r.quoteAt<start||r.quoteAt>r.receivedAt||r.receivedAt>observedAt||
+     typeof r.price!=='number'||!Number.isFinite(r.price)||r.price<=0||
+     (phase!==3&&observedAt-r.quoteAt>120000))return unknown('original-quote-identity-or-clock-unavailable');
+  return {status:'observed-unverified',phase,kind,observedAt,recordedAt,quoteAt:r.quoteAt,
+    receivedAt:r.receivedAt,source:r.quoteSource,price:r.price};
+}
 function logAuctionSignals(tickMap) {
   try {
     const au = S.auction;
     if (!au || !au.strong || !au.strong.length) return;
-    const ds = (au.date && /^\d{8}$/.test(au.date)) ? au.date : ((typeof todayStr === 'function') ? todayStr() : '');
-    if (!ds) return;
+    const ds = typeof au.date==='string' && /^\d{8}$/.test(au.date) ? au.date : '';
+    if (!ds) return; // Never relabel an unidentified historical signal with today's date.
+    const recordedAt=Date.now();
     const log = loadAuctionLog();
     const seen = new Set(log.map(r => r.date + '|' + r.code));
     const ztMap = au.ztProbMap || {};
@@ -12444,7 +12468,8 @@ function logAuctionSignals(tickMap) {
     for (const x of _subList) {
       if (seen.has(ds + '|' + x.code)) continue;
       log.push({ date: ds, code: x.code, name: x.name, auctionPct: x.auctionPct, floatCap: x.floatCap || 0,
-        mainInflow: x.mainInflow || 0, score: null, tier: 'sub', why: ['次强档：竞价温和高开留档（漏网学习）'], ticks: null });
+        mainInflow: x.mainInflow || 0, score: null, tier: 'sub', why: ['次强档：竞价温和高开留档（漏网学习）'], ticks: null,
+        auctionSignalEvidence:auctionLogSignalEvidence(x,au,recordedAt) });
       seen.add(ds + '|' + x.code); added++;
     }
     for (const x of au.strong) {
@@ -12457,6 +12482,7 @@ function logAuctionSignals(tickMap) {
         why: x.why || [], risk: x.risk || [], factors: x.factors || [],
         prob: (ztMap[x.code] && ztMap[x.code].prob) || null,
         mktUpRatio: _up,
+        auctionSignalEvidence:auctionLogSignalEvidence(x,au,recordedAt),
         ticks: (tk && tk.bars && tk.bars.length)
           ? { preClose: tk.preClose, bars: tk.bars.map(b => ({ t: b.t, price: b.price, high: b.high, low: b.low, volume: b.volume })) }
           : null,

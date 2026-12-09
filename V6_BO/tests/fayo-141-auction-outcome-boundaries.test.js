@@ -62,3 +62,34 @@ test('L19 原次日消费者使用实际日历及同一次K线收据的定稿门
   assert.equal(r.pending,false);assert.equal(calls,2);assert.equal(r.signalDay.close,10);
   assert.ok(source.includes('const sigDay = outcome.signalDay || null;'));
 });
+
+test('L19 原留档保留竞价阶段及真实原价、报价、接收和写入时钟；原日期/代码去重不改历史',()=>{
+  const start=source.indexOf('function auctionLogSignalEvidence(');
+  const end=source.indexOf('function computeNdOutcome(',start);
+  assert.ok(start>=0&&end>start);
+  const observed=Date.parse('2026-12-03T09:24:30+08:00');
+  const recorded=observed+45000;
+  const make=(code,patch={})=>({code,name:'样本',auctionPct:1,auctionEvidenceKind:'indicative-reference',
+    fourteenAuctionEvidence:{code,quoteAt:observed-30000,receivedAt:observed-20000,quoteSource:'eastmoney-auction',price:10,...patch}});
+  const strong=make('600001'),sub=make('600002'),bad=make('600003',{receivedAt:observed+1});
+  const S={auction:{date:'20261203',phase:2,signalObservedAt:observed,strong:[strong,bad],subStrong:[sub]}};
+  const legacy={date:'20261203',code:'600004',score:12};
+  const archive=[legacy];let saves=0;
+  const fn=new Function('S','loadAuctionLog','saveAuctionLog','Date','console',source.slice(start,end)+'\nreturn logAuctionSignals;')
+    (S,()=>archive,()=>{saves++},class extends Date{static now(){return recorded}}, {log(){},error(e){throw Error(e)}});
+  fn(new Map());
+  assert.equal(saves,1);assert.equal(archive.length,4);
+  for(const code of ['600001','600002']){
+    const e=archive.find(r=>r.code===code).auctionSignalEvidence;
+    assert.deepEqual(e,{status:'observed-unverified',phase:2,kind:'indicative-reference',observedAt:observed,
+      recordedAt:recorded,quoteAt:observed-30000,receivedAt:observed-20000,source:'eastmoney-auction',price:10});
+  }
+  assert.equal(archive.find(r=>r.code==='600003').auctionSignalEvidence.status,'unknown');
+  assert.equal(legacy.auctionSignalEvidence,undefined);
+  strong.fourteenAuctionEvidence.price=99;fn(new Map());
+  assert.equal(archive.find(r=>r.code==='600001').auctionSignalEvidence.price,10);assert.equal(saves,1);
+  S.auction={...S.auction,date:null,strong:[make('600005')],subStrong:[]};fn(new Map());assert.equal(archive.length,4);
+  const result=core([signal,following],archive.find(r=>r.code==='600001').date,'600001','样本',options);
+  assert.equal(result.pending,false);assert.equal(result.date,'20261204');
+  assert.ok(source.includes('signalObservedAt:_nd.getTime()'));
+});
