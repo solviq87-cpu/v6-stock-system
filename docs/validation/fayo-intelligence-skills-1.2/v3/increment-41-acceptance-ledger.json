@@ -4,9 +4,9 @@
   "baselineSource": "用户本轮锁定 5/41",
   "baselineCommit": "adfbac98e8e85529d12b9cc20fa9a934b7bb54ce",
   "denominator": 41,
-  "accepted": 28,
-  "remaining": 13,
-  "delta": 23,
+  "accepted": 29,
+  "remaining": 12,
+  "delta": 24,
   "tasks": [
     {
       "id": "A01",
@@ -2225,14 +2225,14 @@
     },
     {
       "id": "D02",
-      "status": "pending",
+      "status": "accepted",
       "previousEvidenceBeforeRemainingReview": {
         "id": "D02",
         "status": "pending"
       },
-      "remaining": "完整报告/附件及主体、期间、审计/重述/单位；历史成分/权重；同估值时点ETF净值/价格/份额；A/H同主体权利/FX和共同压力原输入未齐。",
+      "remaining": "条件登记；无覆盖项保持unknown，完整报告附件/审计重述/历史成分权重/同估值ETF净值价格份额/A/H权益FX/共同压力等不获认证；若原必要实证不足不生效。",
       "remainingReview": "increment-remaining-scope-20261207.json",
-      "nextOriginalAction": "按各原用途取得合法真实原输入并沿既有消费者读回；无覆盖保持未知，不由成交额推净申购。",
+      "nextOriginalAction": "仅按原退出条件独立复核并通过原必要CI及正常同树合并；不新增开发或测试。",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
         "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
@@ -2385,7 +2385,7 @@
         "remaining": "财务：所声明字段的真实完整报告、精确报告期/币种/单位、发行主体/合并范围/重述身份及原文实际可得时点仍须逐条绑定；当前未有这些元数据的比较/差分继续null。；行业：当前投影不保留全部成分收益/权重；只有原始capture中确实存在且带有效成员日期/首次可知证据时，才能评价组成变化、HHI和真实指数贡献；不以f6/f20/f21存在自证已认证。；跨资产：ETF真实同时间价格/NAV、A/H同主体权利/FX/双开市时点、行业驱动面板或共同压力截点分别按已声明用途补证；月报成交额不能替代上述字段。；独立样本与反例不足时不输出因果关系、套利或确定性策略贡献；只需处置实际宣称的覆盖范围。",
         "nextOriginalAction": "沿原消费者取得合法同主体/同期间/原可知时点证据；缺覆盖保持未知。"
       },
-      "lastEvidence": "increment-research-original-exits-20261208/original-exit-review.json",
+      "lastEvidence": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d02-real-consumer-acceptance-20261209.json",
       "currentReview20261208": {
         "sourceBase": "2d2559c07f710c14da09871115c761a93ccf6ce7",
         "sourceBaseTree": "deec8ad30d52f0ea76f72d07a248f2a07d0a7987",
@@ -2400,6 +2400,31 @@
         "productionStatus": "本批未部署/重启/真实外发/交易/启用新供应商；已授权只读诊断已执行。",
         "newFees": 0,
         "original141Boundary": "同源只交叉引用，不修改原141权威台账或重复计数。"
+      },
+      "previousReviewBeforeD02Scope20261209": {
+        "status": "pending",
+        "remaining": "完整报告/附件及主体、期间、审计/重述/单位；历史成分/权重；同估值时点ETF净值/价格/份额；A/H同主体权利/FX和共同压力原输入未齐。",
+        "nextOriginalAction": "按各原用途取得合法真实原输入并沿既有消费者读回；无覆盖保持未知，不由成交额推净申购。",
+        "lastEvidence": "increment-research-original-exits-20261208/original-exit-review.json"
+      },
+      "currentReviewD02Scope20261209": {
+        "sourceBase": "1ea9b9c4aba95c1f7f1a0b16d5b8145f62139bcf",
+        "sourceBaseTree": "ed926280f0c5fe12e3dfe8de328711e8a8d27dda",
+        "finding": "原文要求逐项检查且合法真实数据和消费者有回执、无覆盖不输出确定性。既有财报与官方ETF/宏观真实回执、原消费者及缺项边界可作独立结案候选；不能把未授权行业观察当授权实证。未覆盖完整附件审计重述、历史成分权重、同估值ETF净值价格份额、A/H权益FX、共同压力及独立统计效应仍unknown；若独立复核认为原退出条件尚缺必要实证，不得生效。不是全字段、全市场、生产或新来源认证。",
+        "evidencePaths": [
+          "docs/function-integration/validation/financial-real-review.json",
+          "docs/function-integration/provider-checks.json",
+          "docs/function-integration/provider-szse-check.json",
+          "docs/validation/fayo-s08-etf/receipts.json",
+          "docs/validation/fayo-stage4-20261203/crossasset-close.evidence.json",
+          "docs/validation/fayo-stage4-20261203/crossasset-close.sector-review.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-exit-review.json",
+          "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A19_DISCLOSED_VALUATION_RECONSTRUCTION_20261209.json",
+          "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A39_EXISTING_SOURCE_REGISTRATION_20261209.json",
+          "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d02-real-consumer-acceptance-20261209.json"
+        ],
+        "newFees": 0,
+        "effectiveOn": "仅在本候选准确头原必要CI、实际浏览器门禁、原定审查及正常expected-head同树合并后，按原编号独立裁决生效；不能把候选或现场局部回执提前计为正式结案。若复核仍缺原退出条件，保持待验并修正候选。"
       }
     },
     {
@@ -5143,24 +5168,42 @@
       "newTaskIds": 0,
       "productionDeployment": false,
       "newFees": 0
+    },
+    {
+      "id": "original41-d02-retained-real-consumers-20261209",
+      "scope": [
+        "D02"
+      ],
+      "newlyAcceptedIds": [
+        "D02"
+      ],
+      "previousAccepted": 28,
+      "newAccepted": 1,
+      "proposedAfterAccepted": 29,
+      "proposedRemaining": 12,
+      "inheritedDev": "1ea9b9c4aba95c1f7f1a0b16d5b8145f62139bcf",
+      "sourceEvidence": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d02-real-consumer-acceptance-20261209.json",
+      "state": "仅在本候选准确头原必要CI、实际浏览器门禁、原定审查及正常expected-head同树合并后，按原编号独立裁决生效；不能把候选或现场局部回执提前计为正式结案。若复核仍缺原退出条件，保持待验并修正候选。",
+      "newTaskIds": 0,
+      "productionDeployment": false,
+      "newFees": 0
     }
   ],
   "productionDeployment": "not-performed",
   "lastFormalDevCheckpoint": {
-    "accepted": 26,
-    "remaining": 15,
-    "observedDev": "0f306394606a71ae50e6350cd62452ea8edeb8aa",
-    "ledgerBlob": "89dbb026ce044f0503f8a84e4a04f2cd8c32130a",
-    "meaning": "#878已实际正常合并生效；本次候选不提前计数。"
+    "accepted": 28,
+    "remaining": 13,
+    "observedDev": "1ea9b9c4aba95c1f7f1a0b16d5b8145f62139bcf",
+    "ledgerBlob": "a4eeffbb3f163a6f89f3ca646c0e4b8c5feeb982",
+    "meaning": "继承已生效E05/F01；D02候选不提前计数。"
   },
   "proposedAcceptance": {
     "ids": [
-      "E05",
-      "F01"
+      "D02"
     ],
-    "afterAccepted": 28,
-    "remaining": 13,
-    "formalCountUntilActualConditions": 26,
+    "afterAccepted": 29,
+    "remaining": 12,
+    "formalCountUntilActualConditions": 28,
     "effectiveOn": "仅在本候选准确头原必要CI、实际浏览器门禁、原定审查及正常expected-head同树合并后，按原编号独立裁决生效；不能把候选或现场局部回执提前计为正式结案。若复核仍缺原退出条件，保持待验并修正候选。",
     "registration": "条件合并后状态；不得提前当正式完成。"
   },
@@ -5171,17 +5214,17 @@
     "allRowsHaveOriginalRequirement": true,
     "allRowsHaveSourceEvidenceOwnerAndNextAction": true,
     "fixedDenominator": 41,
-    "formalBeforeThisBatch": 26,
+    "formalBeforeThisBatch": 28,
     "conditionalNewIds": [
-      "E05",
-      "F01"
+      "D02"
     ],
     "noRuntimeImplementationChanged": true,
-    "original141Directive": "仅并列原141 L37独立候选证据，保留原141唯一台账及固定分母；不重复计数。",
+    "original141Directive": "原141不变，不重复计数。",
     "upstreamCandidatePreserved": "59017ad0178091daa6650961b8d513c9ba239bbf",
     "runtimeChangeScope20261208": "仅既有B02证据及原权威台账条件登记；无运行源码变化。",
-    "currentIntegrationBase": "0f306394606a71ae50e6350cd62452ea8edeb8aa",
-    "finalEffectiveness": "仅在本候选准确头原必要CI、实际浏览器门禁、原定审查及正常expected-head同树合并后，按原编号独立裁决生效；不能把候选或现场局部回执提前计为正式结案。若复核仍缺原退出条件，保持待验并修正候选。"
+    "currentIntegrationBase": "1ea9b9c4aba95c1f7f1a0b16d5b8145f62139bcf",
+    "finalEffectiveness": "仅在本候选准确头原必要CI、实际浏览器门禁、原定审查及正常expected-head同树合并后，按原编号独立裁决生效；不能把候选或现场局部回执提前计为正式结案。若复核仍缺原退出条件，保持待验并修正候选。",
+    "runtimeChangeScope20261209": "仅既有回执整理及原台账条件登记"
   },
   "priorCandidateLedgerIdentity": {
     "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
@@ -5248,5 +5291,42 @@
     "runtimeChangeScope20261208": "仅既有B02证据及原权威台账条件登记；无运行源码变化。",
     "currentIntegrationBase": "c3f72ff1896671830d1bc85a98fd8f25dfb6db22",
     "finalEffectiveness": "仅在 #878 最终准确头通过原强制 CI、实际浏览器门禁、原定审查及正常 expected-head 同树合并 dev 后生效；此前正式25/41，余16。仅原41 B02 原固定候选真实回执与负向准入结论结案，不认证任何新来源的正向准入，不解除 B03/B05 阻塞。"
+  },
+  "previousProposedAcceptanceBeforeD02Scope20261209": {
+    "ids": [
+      "E05",
+      "F01"
+    ],
+    "afterAccepted": 28,
+    "remaining": 13,
+    "formalCountUntilActualConditions": 26,
+    "effectiveOn": "仅在本候选准确头原必要CI、实际浏览器门禁、原定审查及正常expected-head同树合并后，按原编号独立裁决生效；不能把候选或现场局部回执提前计为正式结案。若复核仍缺原退出条件，保持待验并修正候选。",
+    "registration": "条件合并后状态；不得提前当正式完成。"
+  },
+  "previousConsolidationBeforeD02Scope20261209": {
+    "source": "increment-original41-current-20261207.md",
+    "uniqueAuthority": "this existing increment-41-acceptance-ledger.json only; all other inventories and tables are evidence/views",
+    "allOriginalIds": 41,
+    "allRowsHaveOriginalRequirement": true,
+    "allRowsHaveSourceEvidenceOwnerAndNextAction": true,
+    "fixedDenominator": 41,
+    "formalBeforeThisBatch": 26,
+    "conditionalNewIds": [
+      "E05",
+      "F01"
+    ],
+    "noRuntimeImplementationChanged": true,
+    "original141Directive": "仅并列原141 L37独立候选证据，保留原141唯一台账及固定分母；不重复计数。",
+    "upstreamCandidatePreserved": "59017ad0178091daa6650961b8d513c9ba239bbf",
+    "runtimeChangeScope20261208": "仅既有B02证据及原权威台账条件登记；无运行源码变化。",
+    "currentIntegrationBase": "0f306394606a71ae50e6350cd62452ea8edeb8aa",
+    "finalEffectiveness": "仅在本候选准确头原必要CI、实际浏览器门禁、原定审查及正常expected-head同树合并后，按原编号独立裁决生效；不能把候选或现场局部回执提前计为正式结案。若复核仍缺原退出条件，保持待验并修正候选。"
+  },
+  "previousFormalDevCheckpointBeforeD02Scope20261209": {
+    "accepted": 26,
+    "remaining": 15,
+    "observedDev": "0f306394606a71ae50e6350cd62452ea8edeb8aa",
+    "ledgerBlob": "89dbb026ce044f0503f8a84e4a04f2cd8c32130a",
+    "meaning": "#878已实际正常合并生效；本次候选不提前计数。"
   }
 }
