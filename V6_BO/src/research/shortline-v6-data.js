@@ -336,6 +336,10 @@ function createShortlineV6Reader({getState,readCloseReviewEvidence,fetchHistory=
     fetchPreviousPool=fetchReviewLimitPool,fetchIndexKline,fetchAuctionTicks,previousTradeDay,getLatestClosedDay,quoteFallback,marketBackfill,breadthFallback,recoveredRows,calendarFor,clock=Date.now}={}) {
   if(typeof getState!=='function')throw Error('V6 研究接口需要读取现有行情状态');
   const cache=new Map();
+  // Reuse only the original close-review reader, including its rejection
+  // checks. Never reopen private archive paths independently in this consumer.
+  const readRetainedReview=typeof readCloseReviewEvidence?.retained==='function'
+    ? day=>readCloseReviewEvidence.retained(day):undefined;
   // Reuse the original result with its receipt time. Requests share the V6
   // supplier governor. The cache holds bounded promises, including in-flight reads.
   async function once(key,load){
@@ -377,7 +381,7 @@ function createShortlineV6Reader({getState,readCloseReviewEvidence,fetchHistory=
       if(calendar.calendarKnownAt>base.knownAt){base.knownAt=calendar.calendarKnownAt;base.availableAt=minute(base.knownAt);}
     }
     const parts=await Promise.allSettled([
-      marketBackfill?Promise.resolve().then(()=>marketBackfill({day,review:inputs.report,previousPool:inputs.previousPool,clsPool:state.ztReviewPool})):null,
+      marketBackfill?Promise.resolve().then(()=>marketBackfill({day,review:inputs.report,previousPool:inputs.previousPool,clsPool:state.ztReviewPool,readRetainedReview})):null,
       breadthFallback?Promise.resolve().then(()=>breadthFallback({day,latestClosedDay,state,needBreadth:base?.adv==null||base?.dec==null,needAmount:base?.amount==null,includeDistribution:true})):null
     ]);
     const sentiment=parts[0].value,width=parts[1].value,now=clock();
@@ -443,7 +447,7 @@ function createShortlineV6Reader({getState,readCloseReviewEvidence,fetchHistory=
     // Persistent market recovery stores compact scalar evidence. Retain the
     // original dated members separately in the private research archive.
     if(marketBackfill&&!recovered.some(r=>r.date===requestedDay&&r.structurePools?.length)){
-      const packet=await once('structure/'+requestedDay,()=>marketBackfill({day:requestedDay,review:inputs.report,previousPool:inputs.previousPool}));
+      const packet=await once('structure/'+requestedDay,()=>marketBackfill({day:requestedDay,review:inputs.report,previousPool:inputs.previousPool,readRetainedReview}));
       const dated=new Map(recovered.map(r=>[r.date,r]));
       for(const row of packet?.value?.rows||[]){
         if(row.date>requestedDay||!row.structurePools?.length||!timeOK(row.knownAt,clock()))continue;

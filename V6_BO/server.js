@@ -4636,6 +4636,7 @@ function staleLine(pool, time) {
   return '未产出';
 }
 function staleState() {
+  if(typeof boardQuotePublicationChanged==='function')boardQuotePublicationChanged();
   const o = {};
   for (const k of Object.keys(STALE_RULE)) {
     const v = _stale[k] || {}, kind = v.kind || 'none';
@@ -8917,25 +8918,38 @@ function _simScore(a, b) {
   const ampScore = Math.max(0, 1 - mad / 8);      // 日均涨跌差 8% 以上视为完全不像
   return Math.max(0, Math.min(100, Math.round(((corr + 1) / 2) * 70 + ampScore * 30)));
 }
+let _similarPublished = null;
+function similarPublicationCurrent(batch = _similarPublished) {
+  return !!batch && batch.rows === S.stocks && batch.at === S.stocksAt && batch.version === S.stocksVersion;
+}
 async function findSimilarStocks() {
+  const publication = { rows: S.stocks, at: S.stocksAt, version: S.stocksVersion };
+  const requireCurrent = () => {
+    if (publication.rows !== S.stocks || publication.at !== S.stocksAt || publication.version !== S.stocksVersion)
+      throw new Error('SIMILAR_MARKET_PUBLICATION_CHANGED');
+  };
+  if (!Array.isArray(publication.rows) || !publication.rows.length) throw new Error('SIMILAR_MARKET_PUBLICATION_UNAVAILABLE');
   const gate = _govCfg('simGate');
   let _best = 0, _checked = 0, _noRows = 0;   // 诊断：相似度到底落在什么区间
   // 样板：当日最强的几只（涨幅榜前列，且已明显走强）
-  const refs = (S.stocks || []).filter(s => (s.pct || 0) >= 5 && s.price > 0)
+  const refs = publication.rows.filter(s => (s.pct || 0) >= 5 && s.price > 0)
     .sort((a, b) => (b.pct || 0) - (a.pct || 0)).slice(0, 3);
   if (!refs.length) return [];
   const out = [];
   for (const ref of refs) {
     const refRows = await _simRows(ref.code);
+    requireCurrent();
     if (refRows.length < 6) continue;
     const refRet = _retSeries(refRows);
     // 候选：涨了一点但没涨停的（0.5%~7%），才有跟随空间
-    const cands = (S.stocks || []).filter(s => s.code !== ref.code && (s.pct || 0) >= 0.5 && (s.pct || 0) <= 7 && s.price > 0)
+    const cands = publication.rows.filter(s => s.code !== ref.code && (s.pct || 0) >= 0.5 && (s.pct || 0) <= 7 && s.price > 0)
       .sort((a, b) => (b.pct || 0) - (a.pct || 0)).slice(0, 14);
     // 并发预取K线（每批6个），串行会把这一步拖到几分钟
     await _mapLimit(cands, 6, async c => { await _simRows(c.code); });
+    requireCurrent();
     for (const c of cands) {
       const rows = await _simRows(c.code);
+      requireCurrent();
       if (rows.length < 6) { _noRows++; continue; }
       const sim = _simScore(refRet, _retSeries(rows));
       _checked++; if (sim > _best) _best = sim;
@@ -8971,13 +8985,17 @@ async function findSimilarStocks() {
       // CONDITION_EVIDENCE_END
     }
   }
+  requireCurrent();
   console.log(`[similar] 样板${refs.length}个 · 比对${_checked}只(K线缺失${_noRows}只) · 最高相似度${_best}（门槛${gate}）· 入围${out.length}只`);
   return out.sort((a, b) => b.sim - a.sim || b.prob - a.prob).slice(0, 6);
 }
 async function scanSimilarPush() {
   try {
+    const publication = { rows: S.stocks, at: S.stocksAt, version: S.stocksVersion };
     const list = await findSimilarStocks();
+    if (!similarPublicationCurrent(publication)) throw new Error('SIMILAR_MARKET_PUBLICATION_CHANGED');
     S.similar = { time: new Date().toLocaleTimeString('zh-CN'), items: list };
+    _similarPublished = publication;
     taskSet('similar', { ok: true, error: '', n: outN('similar', list.length), empty: outWhy(list.length) });
     if (!list.length) return;
     sseSend('similar', { time: new Date().toLocaleTimeString('zh-CN'), items: list });
@@ -20071,27 +20089,69 @@ function newsTitlesFor(code, name) {
   return { good, bad };
 }
 S.pre = S.pre || { time: null, items: [] };
-let _preBusy = false, _preTs = 0;
+let _preBusy = false, _preTs = 0, _prePublished = null, _buzhangPublished = null;
+function boardQuotePublication() {
+  return {rows:S.stocks,at:S.stocksAt,version:S.stocksVersion};
+}
+function boardQuotePublicationCurrent(batch) {
+  return !!batch && batch.rows === S.stocks && batch.at === S.stocksAt && batch.version === S.stocksVersion;
+}
+function boardQuotePublicationChanged() {
+  if (S.pre?.time && !boardQuotePublicationCurrent(_prePublished) && staleOf('pre') !== 'held') staleMark('pre','held');
+  if (S.buzhang?.time && !boardQuotePublicationCurrent(_buzhangPublished) && staleOf('buzhang') !== 'held') staleMark('buzhang','held');
+}
+function boardQuoteIndex(batch) {
+  const index = new Map();
+  for (const row of batch.rows || []) {
+    if (row && typeof row.code === 'string' && Number.isFinite(row.price) && row.price > 0 && Number.isFinite(row.pct)) index.set(row.code,row);
+  }
+  return index;
+}
+// Board responses determine membership only. Quote/funds fields come from the
+// exact original all-market publication; never upgrade a cached board quote.
+function boardQuoteRows(index, members, coverage) {
+  const rows=[], seen=new Set();
+  for (const member of members) {
+    const code=member?.code;
+    if (seen.has(code)) continue;
+    seen.add(code); coverage.members++;
+    const row=index.get(code);
+    if (!row) { coverage.missing++; continue; }
+    coverage.matched++; rows.push(row);
+  }
+  return rows;
+}
 async function scanPreBreakout(force) {
   const _nowMin = new Date().getHours() * 60 + new Date().getMinutes();
   const _isEarly = _nowMin >= 570 && _nowMin < 600;
   const _cacheMs = (_isEarly ? 3 : 8) * 60 * 1000; // 早盘窗口缓存缩短到 3 分钟，捕捉快速变化
-  if (!force && Date.now() - _preTs < _cacheMs) return S.pre.items || [];
-  if (_preBusy) return S.pre.items || [];
+  if (!force && boardQuotePublicationCurrent(_prePublished) && Date.now() - _preTs < _cacheMs) return S.pre.items || [];
+  if (_preBusy) {
+    boardQuotePublicationChanged();
+    return boardQuotePublicationCurrent(_prePublished) ? (S.pre.items || []) : [];
+  }
+  const publication=boardQuotePublication(),previous=S.pre;
   _preBusy = true;
   try {
-    _preTs = Date.now();
     const _r = await preBreakoutInner();
+    if (!boardQuotePublicationCurrent(publication)) throw new Error('PRE_MARKET_PUBLICATION_CHANGED');
+    if (S.pre === previous) { _prePublished=null; taskSet('pre',{ok:false,error:'行情或成分证据未就绪'}); return []; }
+    _prePublished=publication; _preTs=Date.now();
     taskSet('pre', { ok: true, error: '', n: outN('pre'),
                      empty: outWhy(outN('pre')) });
     return _r;
   } catch (e) {
     taskSet('pre', { ok: false, error: String((e && e.message) || e || '未知异常') });
     console.error('[pre] 埋伏扫描失败:', e && e.message);
-    return S.pre.items || [];
+    _prePublished=null; staleMark('pre','held');
+    return [];
   } finally { _preBusy = false; }
 }
 async function preBreakoutInner() {
+  const publication=boardQuotePublication(), index=boardQuoteIndex(publication);
+  const requireCurrent=()=>{if(!boardQuotePublicationCurrent(publication))throw new Error('PRE_MARKET_PUBLICATION_CHANGED');};
+  if (!index.size) { staleMark('pre','held'); return []; }
+  const coverage={members:0,matched:0,missing:0,unavailableBoards:0};
   const time = new Date().toLocaleTimeString('zh-CN');
   const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
   const isEarlyWindow = nowMin >= 570 && nowMin < 600; // 9:30–10:00 早盘起爆窗口
@@ -20117,6 +20177,8 @@ async function preBreakoutInner() {
     for (const s of (S.sectors || [])) {
       if (hot.length >= 8) break;
       if (!(s.pct >= 2.5) || !(s.mainInflow > 0)) continue;
+      // A fallback sector must not duplicate a qualified limit-up sector or its members.
+      if (hot.some(item => item.sec === s.name)) continue;
       hot.push({ sec: s.name, ztN: 0, lb: 0, ztCodes: new Set(), score: +(s.pct * 6).toFixed(0) });
     }
   }
@@ -20130,9 +20192,10 @@ async function preBreakoutInner() {
   const out = [];
   for (const c of cands) {
     const bk = S.bkOfSector(c.sec);
-    if (!bk) { console.log(`[pre] ${c.sec} 无 BK 代码，跳过`); continue; }
+    if (!bk) { coverage.unavailableBoards++; console.log(`[pre] ${c.sec} 无 BK 代码，跳过`); continue; }
     let list = [], staleBoard = false;
     try { list = await em.fetchBoardStocks(bk, 60); } catch (e) { /* 退避/失败 → 走下面的缓存兜底 */ }
+    requireCurrent();
     // 同 buzhang：拿到就回填，保证退避期真有旧名单可用（否则兜底是摆设）
     // 同样用自愈写法：抛错会被外层 catch 吞掉 → 整块产出 0 只且无日志
     if (list.length) (S.secStocks || (S.secStocks = new Map())).set(c.sec, { time: Date.now(), list });
@@ -20141,18 +20204,21 @@ async function preBreakoutInner() {
       const cc = S.secStocks && S.secStocks.get(c.sec);
       if (cc && cc.list && cc.list.length) { list = cc.list; staleBoard = true; console.log(`[pre] ${c.sec} 成分源退避中，沿用缓存 ${list.length} 只`); }
     }
-    if (!list.length) { console.log(`[pre] ${c.sec}(${bk}) 成分拉取失败`); continue; }
+    if (!list.length) { coverage.unavailableBoards++; console.log(`[pre] ${c.sec}(${bk}) 成分拉取失败`); continue; }
+    const liveMembers=boardQuoteRows(index,list,coverage);
     // ② 尚未启动：未涨停、当日涨幅 -1.5%~+4%（涨过了就不叫"启动前"）、非 ST/退市
     //    早盘 9:30–10:00 放宽到 6%，给低位起爆票留出被扫描到的空间
     const maxPct = isEarlyWindow ? 6 : 4;
-    const wait = list.filter(s => !c.ztCodes.has(s.code) && s.pct != null && s.pct >= -1.5 && s.pct <= maxPct
+    const wait = liveMembers.filter(s => !c.ztCodes.has(s.code) && s.pct != null && s.pct >= -1.5 && s.pct <= maxPct
       && !A.isJunkName(s.name) && s.price > 0);
     if (!wait.length) continue;
     // ③ 先用"便宜指标"粗排，只对头部取 K 线，避免逐票拉历史拖慢整轮扫描
     wait.sort((a, b) => ((b.mainPct || 0) * 2 + (b.pct || 0)) - ((a.mainPct || 0) * 2 + (a.pct || 0)));
     for (const [wi, s] of wait.slice(0, 6).entries()) {
+      requireCurrent();
       try {
         const rows = await klineRows(s.code);
+        requireCurrent();
         const r5 = rows.slice(-5).map(x => x.close);
         const ma5 = r5.length >= 5 ? r5.reduce((a, b) => a + b, 0) / 5 : null;
         const aboveMa5 = ma5 ? s.price > ma5 : null;
@@ -20260,15 +20326,17 @@ async function preBreakoutInner() {
     }
   }
   out.sort((a, b) => b.prob - a.prob);
-  S.pre = { time, items: out.slice(0, 12) };
-  staleMark('pre', 'fresh');
+  requireCurrent();
+  if (!out.length && (coverage.missing || coverage.unavailableBoards)) { staleMark('pre','held'); return []; }
+  S.pre = { time, items: out.slice(0, 12), quoteCoverage:coverage };
+  staleMark('pre', out.length?'fresh':'empty');
   console.log(`[pre] 热点板块 ${cands.length} 个 → 启动前候选 ${out.length} 只`);
   return out;
 }
 async function scanPrePush() {
   try {
     const list = await scanPreBreakout();
-    if (!list.length) return;
+    if (!list.length || !boardQuotePublicationCurrent(_prePublished)) return;
     // ⚠️ 埋伏类不能用统一的 55 分门槛：这批票的**定义**就是"还没涨"，
     //    一个还没涨的票，手工分注定了它就是中等分；卡 55 等于把"提前告诉你"这条路直接堵死
     //    —— 这正是用户质问「为什么没有在涨停前推送我」的根因之一。
@@ -20339,8 +20407,11 @@ async function scanPrePush() {
 // 评分权重（历史涨停板块补涨规律回测）：龙头连板高度→空间扩散；板块涨停家数→板块效应；
 //   个股净占比→抢筹迹象；涨幅2~6%为补涨黄金区；板块主力净流入>0→资金承接。
 async function computeBuZhang() {
+  const publication=boardQuotePublication(),index=boardQuoteIndex(publication);
+  if (!index.size) { staleMark('buzhang','held'); return; }
+  const coverage={members:0,matched:0,missing:0,unavailableBoards:0};
   if (!S.ztPool.length) {
-    if (marketReady()) { S.buzhang = { time: new Date().toLocaleTimeString('zh-CN'), items: [], empty: emptyWhyOf('justNone') }; staleMark('buzhang', 'empty'); }
+    if (marketReady()) { S.buzhang = { time: new Date().toLocaleTimeString('zh-CN'), items: [], empty: emptyWhyOf('justNone') }; _buzhangPublished=publication; staleMark('buzhang', 'empty'); }
     else staleMark('buzhang', 'held');
     return;
   }
@@ -20354,7 +20425,7 @@ async function computeBuZhang() {
   //    现在：龙头门槛 lb≥1、板块数 4→8、个股放宽到 -1%~9%、资金改为加分项而非硬门槛。
   }).filter(x => x.lb >= 1).sort((a, b) => b.score - a.score).slice(0, 8);
   if (!cands.length) {
-    if (marketReady()) { S.buzhang = { time: new Date().toLocaleTimeString('zh-CN'), items: [], empty: emptyWhyOf('gate') }; staleMark('buzhang', 'empty'); }
+    if (marketReady()) { S.buzhang = { time: new Date().toLocaleTimeString('zh-CN'), items: [], empty: emptyWhyOf('gate') }; _buzhangPublished=publication; staleMark('buzhang', 'empty'); }
     else staleMark('buzhang', 'held');
     return;
   }
@@ -20364,7 +20435,7 @@ async function computeBuZhang() {
     // （东财涨停池 hybk 常把板块名截成 4 个字，如「汽车零部」，精确匹配必 miss）
     const sec = S.sectors.find(x => x.name === c.sec);
     const bk = (sec && sec.code) || S.bkOfSector(c.sec);
-    if (!bk) { console.log(`[buzhang] ${c.sec} 未找到东财板块代码，跳过`); continue; }
+    if (!bk) { coverage.unavailableBoards++; console.log(`[buzhang] ${c.sec} 未找到东财板块代码，跳过`); continue; }
     // ⚠️ 以前这里直接用 sec.mainInflow，而 sec 来自只有 120 条的 sectors.json 快照，
     //    概念板块几乎都查不到 → undefined.mainInflow 抛错 → 被外层 .catch(()=>{}) 静默吞掉，
     //    结果【整个补涨龙模块整天零输出】，盘面上明明有大把热点板块也不知道。
@@ -20372,6 +20443,7 @@ async function computeBuZhang() {
     const secObj = sec || (S.sectors || []).find(x => x.code === bk) || {};
     let list = [], staleBoard = false;
     try { list = await em.fetchBoardStocks(bk, 50); } catch {}
+    if (!boardQuotePublicationCurrent(publication)) { boardQuotePublicationChanged(); return; }
     // ⛔ 拿到就回填缓存（2026-10-06 补）：S.secStocks 原本只由新闻模块按「每轮最多 3 个板块」慢慢填，
     //    而补涨龙一轮要扫 8 个板块 —— 光靠新闻那条线，退避真正发生时缓存里往往还没有这些板块，
     //    兜底就成了摆设。这里成功一次就存一份，下次退避期才真的有旧名单可用。
@@ -20385,12 +20457,13 @@ async function computeBuZhang() {
       const cc = S.secStocks && S.secStocks.get(c.sec);
       if (cc && cc.list && cc.list.length) { list = cc.list; staleBoard = true; }
     }
-    if (!list.length) { console.log(`[buzhang] ${c.sec}(${bk}) 成分股拉取失败`); continue; }
+    if (!list.length) { coverage.unavailableBoards++; console.log(`[buzhang] ${c.sec}(${bk}) 成分股拉取失败`); continue; }
+    const liveMembers=boardQuoteRows(index,list,coverage);
     if (staleBoard) console.log(`[buzhang] ${c.sec} 成分源退避中，沿用缓存 ${list.length} 只（可能略旧）`);
     const ztCodes = new Set(c.arr.map(z => z.code));
     // 补涨候选：未涨停、涨幅 -1%~9%（允许微跌埋伏）、非ST；主力净流入改为加分项而非硬门槛，
     // 按「板块效应 + 资金」综合排序取前10（原来勉强取前8且要求 mainInflow>0，被限流时整板块报废）
-    const pool = list.filter(s => !ztCodes.has(s.code) && s.pct != null && s.pct >= -1 && s.pct <= 9 && !A.isJunkName(s.name))
+    const pool = liveMembers.filter(s => !ztCodes.has(s.code) && s.pct != null && s.pct >= -1 && s.pct <= 9 && !A.isJunkName(s.name))
       .sort((a, b) => ((b.mainInflow || 0) + (b.amount || 0) * 0.02) - ((a.mainInflow || 0) + (a.amount || 0) * 0.02)).slice(0, 10);
     console.log(`[buzhang] ${c.sec}(${bk}) 成分股${list.length} 候选${pool.length}`);
     for (const s of pool) {
@@ -20434,8 +20507,11 @@ async function computeBuZhang() {
     }
   }
   out.sort((a, b) => b.prob - a.prob);
-  S.buzhang = { time: new Date().toLocaleTimeString('zh-CN'), items: out.slice(0, 12) };
-  staleMark('buzhang', 'fresh');
+  if (!boardQuotePublicationCurrent(publication)) { boardQuotePublicationChanged(); return; }
+  if (!out.length && (coverage.missing || coverage.unavailableBoards)) { _buzhangPublished=null; staleMark('buzhang','held'); return; }
+  S.buzhang = { time: new Date().toLocaleTimeString('zh-CN'), items: out.slice(0, 12), quoteCoverage:coverage };
+  _buzhangPublished=publication;
+  staleMark('buzhang', out.length?'fresh':'empty');
   // ══ 交易时段推送 ══════════════════════════════════════════════════
   // ⚠️ 2026-10-01 降噪（用户原话「推送太多跟菜市场一样」）：
   //    实测 9/30 全天 250 条飞书推送里，**补涨龙一个模块独占 ~110 条（44%）**，
@@ -21877,9 +21953,19 @@ async function init() {
     try {
       if (!marketReady()) return { skip: 'reviewNoPool' };          // 行情源没回来 ≠ 今天没涨停
       let it = (S.review && S.review.items) || [];
-      if (!it.length) { try { await computeReview(); } catch (e) { console.error('[health] 补推复盘 computeReview 失败:', e && e.message); } }
+      // A populated retained report does not certify today's close. Recompute
+      // only against the confirmed original pool for the expected closed day.
+      if (!it.length || reviewIsStale() || staleOf('review')==='held') {
+        if(S.ztDayProbed!==true||String(S.ztDay||'').replace(/-/g,'')!==reviewDataDay())
+          return { skip: 'reviewNoPool' };
+        try { await computeReview(); } catch (e) {
+          console.error('[health] 补推复盘 computeReview 失败:', e && e.message);
+          return { ok:false,error:'复盘重算失败' };
+        }
+      }
       it = (S.review && S.review.items) || [];
       if (!it.length) return { skip: 'reviewNoPool' };
+      if (reviewIsStale() || staleOf('review')==='held') return { skip: 'reviewNoPool' };
       if (pushReviewMessage() !== false) { reviewSentDate = todayStr(); return { ok: true, n: it.length }; }
       return { ok: false, error: '被闸门拦下' };
     } catch (e) { return { ok: false, error: (e && e.message) || String(e) }; }
@@ -22344,7 +22430,6 @@ const _httpBootstrap = createDashboardServer({
         root:shortlineResearchDir(),getMarketSession:marketDisplaySession,isPrimary:researchPrimary,
         runJob:require('./src/server/research-workspace-job').runWorkspaceJob});
       void marketRecovery().tick().catch(()=>{});
-      let displayWarmDay='';
       const displaySnapshotTimer=setInterval(()=>{try{
         const session=marketDisplaySession();marketDisplayState();
         if(!isReplica())exchangeRoster.refresh(session);
@@ -22358,11 +22443,14 @@ const _httpBootstrap = createDashboardServer({
           marketCardState('state',buildDashboardState(false));marketCardState('mobile',buildMobileDigest(false));
           marketCardResponse('preseal','all',presealAggregate());
           if(S.washTrend)marketCardResponse('wash',['all','main','gem'].includes(S.washTrend.board)?S.washTrend.board:'all',S.washTrend);
-          if(session.minute>=14*60+55&&displayWarmDay!==session.day){displayWarmDay=session.day;
-            // Observe existing read-only card calculators before close; never dispatch signals.
-            const save=(kind,job)=>Promise.resolve(job).then(value=>marketCardResponse(kind,'all',value));
-            Promise.allSettled([save('quant',quantPicksScan({max:50,board:'all'})),save('auction',auctionResonanceScan({max:50,board:'all'})),save('intraday',intradayStrongScan({max:50,board:'all'})),save('shortline',analyzeShortline(S,em))]);
-          }
+          // Missing or unfinished cards get bounded earlier attempts, then the
+          // existing final pre-close capture. The store rejects prior-session results.
+          closingCardSnapshots.warmBeforeClose(session,{
+            quant:()=>quantPicksScan({max:50,board:'all'}),
+            auction:()=>auctionResonanceScan({max:50,board:'all'}),
+            intraday:()=>intradayStrongScan({max:50,board:'all'}),
+            shortline:()=>analyzeShortline(S,em)
+          },marketCardContext);
         }else {closingCardSnapshots.flush(true);runShortlineClose().catch(()=>console.error('[shortline] 收盘研究待下次重试'));}
       }catch{console.error('[display-snapshot] capture-failed');}},30000);
       displaySnapshotTimer.unref();
@@ -26480,13 +26568,18 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     //    原来 `.catch(() => ...)` 把错误整个吞掉 —— 既不打日志也不回原因，
     //    用户只看到三个字「扫描失败」，既不知道是哪一步挂的，也不知道该重试还是该等，
     //    而这个接口恰恰是会被反复点的（面板上一键扫描）。现在回传原因并提示多半是限流。
-    return done.then(() => json(res, {
-      ok: true,
-      time: (S.similar && S.similar.time) || '',
-      items: (S.similar && S.similar.items) || [],
-      gate: _govCfg('simGate'),
-      stats: S.learn.similar || { n: 0 }
-    })).catch(e => {
+    return done.then(() => {
+      const current = similarPublicationCurrent();
+      return json(res, {
+        ok: true,
+        time: current ? (S.similar?.time || '') : '',
+        items: current ? (S.similar?.items || []) : [],
+        freshness: current ? 'current' : (S.similar?.time ? 'held' : 'unknown'),
+        lastTime: S.similar?.time || '',
+        gate: _govCfg('simGate'),
+        stats: S.learn.similar || { n: 0 }
+      });
+    }).catch(e => {
       const _sm = (e && e.message) || String(e);
       console.error('[similar] 扫描失败', _sm);
       json(res, { ok: false, error: '扫描失败：' + _sm + '（可稍后重试一次；若反复失败多为行情源限流，等几分钟再点）' });

@@ -73,3 +73,48 @@ test('备用原交易日选择拒绝冲突前日，不能将上周旧名单算�
   const load=configure(()=>captured,{agu:async d=>({...ths(d),previousDay:'2026-10-08'})});
   const x=await load({day:days[3]});assert.ok(x.rows.every(r=>r.upLimit===4&&!Object.hasOwn(r,'premium')&&!Object.hasOwn(r,'leader')));
 });
+
+test('retained dated close reports restore a missing previous leader cohort without relabelling receipt time or mixing pairs',async()=>{
+  const archivedAt=d=>Date.parse(d+'T18:30:00+08:00');
+  const archived=d=>{
+    const records=codes.map((symbol,i)=>({symbol,consecutiveLimits:i<2?3:1}));
+    const packet=rows=>({source:'eastmoney',status:'observed-unverified',tradeDate:d,requestedDate:d,dateMatched:true,
+      complete:true,partial:false,invalidCount:0,fetchedCount:rows.length,totalCount:rows.length,records:rows});
+    return {day:d,receivedAt:archivedAt(d),sealed:packet(records),broken:packet([{symbol:'600099'}]),sealRate:4/5,
+      ...(d===days[0]?{}:{poolPair:{compatible:true,basis:'retained-same-pair',originalPairReceivedAt:archivedAt(d)-60000}})};
+  };
+  const unavailable=async()=>{throw Object.assign(Error('supplier restricted'),{status:403});};
+  const load=configure(()=>captured,{ths:unavailable,agu:unavailable,east:unavailable});
+  const x=await load({day:days[3],readRetainedReview:archived});
+  assert.deepEqual(x.rows.map(r=>r.date),days.slice(1));
+  for(const row of x.rows){
+    const previous=previousTradeDay(row.date),old=archived(previous);
+    assert.equal(row.leader,1);assert.equal(row.height,3);assert.equal(row.breakRate,20);
+    assert.deepEqual(row.fieldSources.leader.codes,codes.slice(0,2));
+    const prior=row.fieldSources.leader.sources[0];
+    assert.equal(prior.tradeDate,previous);
+    assert.equal(prior.receivedAt,old.poolPair?.originalPairReceivedAt??old.receivedAt);
+    assert.equal(prior.receiptBasis,old.poolPair?'retained-original-pair':'retained-report-publication');
+    assert.equal(row.fieldSources.upLimit.knownAt,archived(row.date).poolPair.originalPairReceivedAt);
+    assert.ok(row.fieldSources.breakRate.sources.every(v=>v.receiptBasis==='retained-original-pair'));
+    assert.equal(row.fieldSources.leader.knownAt,captured,'late outcome must keep its actual knowledge time');
+  }
+  assert.ok(x.sources.some(s=>s.status==='retrying'&&s.reason==='access-denied'));
+  for(const mutate of [
+    r=>({...r,day:'2026-11-01'}),
+    r=>({...r,poolRejections:{day:r.day,sealed:true}}),
+    r=>({...r,poolPair:{compatible:false}}),
+    r=>({...r,poolPair:{compatible:true,basis:'same-read-batch',originalPairReceivedAt:captured+1}}),
+    r=>({...r,sealed:{...r.sealed,totalCount:99}}),
+    r=>({...r,broken:{...r.broken,records:[{symbol:codes[0]}]}})
+  ]){
+    const blocked=await load({day:days[3],readRetainedReview:d=>mutate(archived(d))});
+    assert.ok(blocked.rows.every(r=>r.leader==null&&r.upLimit==null));
+  }
+  const conflicting=configure(()=>captured,{ths:off,agu:off,east:async(d,kind)=>kind==='sealed'?{tradeDate:d,complete:false,records:[]}:null});
+  const denied=await conflicting({day:days[3],readRetainedReview:archived});
+  assert.ok(denied.rows.every(r=>r.upLimit==null&&r.leader==null),'an explicit incomplete packet never reopens the old archive');
+  const missingOutcome=configure(()=>captured,{ths:unavailable,agu:unavailable,east:unavailable,ladder:async d=>{const p=ledger(d);p.changes.delete(codes[1]);return p;}});
+  const partial=await missingOutcome({day:days[3],readRetainedReview:archived});
+  assert.ok(partial.rows.every(r=>r.leader==null),'no partial cohort mean or guessed zero');
+});
