@@ -110,6 +110,7 @@ function fuseMultiSourcePrices({code,now,sources,priceToleranceBps=30,previousCl
   const q=s.quote,receipt=receiptEvidence(s,q,now);
   let reason='unavailable';
   if(s.status==='unconfigured')reason='unconfigured';
+  else if(s.status==='cost-unverified')reason='cost-unverified';
   else if(s.status==='dated-snapshot')reason='dated-snapshot';
   else if(s.status==='fresh-unverified'){
    if(!q||q.code!==code||q.exchange!==expectedExchange||q.currency!=='CNY'||
@@ -252,12 +253,18 @@ async function checkMultiPublicPrices(config={}){
   return fuseMultiSourcePrices({code,now:publicFinishedAt,tradingDates,
    sources:[...sources,{id:'itick',status:'unconfigured'},...extraSources],
    priceToleranceBps,previousCloseToleranceBps,timeGapMs,maxAgeMs});
- // Official iTick is opt-in and needs an operator token, never embedded in code.
+ // B43: a credential is not trusted evidence of a zero-cost plan or allowance.
+ // Never forward it to an optional provider. Keep credential-free fixture/replay
+ // injection and the original public-source comparison available.
  let itick;
- try{itick=await fetchItick({code,token:itickToken,now:currentClock()});}
- catch{itick=null;}
- if(!itick||itick.id!=='itick'||!['fresh-unverified','dated-snapshot','unavailable','unconfigured'].includes(itick.status))
-  itick={id:'itick',status:'unavailable'};
+ if(typeof itickToken==='string'&&itickToken.trim()!=='')
+  itick={id:'itick',status:'cost-unverified',requestAttempted:false};
+ else {
+  try{itick=await fetchItick({code,now:currentClock()});}
+  catch{itick=null;}
+  if(!itick||itick.id!=='itick'||!['fresh-unverified','dated-snapshot','unavailable','unconfigured'].includes(itick.status))
+   itick={id:'itick',status:'unavailable'};
+ }
  return fuseMultiSourcePrices({code,now:currentClock(),tradingDates,sources:[...sources,itick,...extraSources],
   priceToleranceBps,previousCloseToleranceBps,timeGapMs,maxAgeMs});
 }

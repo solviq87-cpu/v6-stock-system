@@ -385,3 +385,14 @@ test('original public probe negative declarations survive narrow snapshot valida
   assert.equal(r.canTrade,false);
  }
 });
+
+
+test('B43 direct public consensus never dispatches optional iTick for an unverified token',async()=>{
+ let calls=0;
+ const r=await checkMultiPublicPrices({code:'600519',now,itickToken:'fixture-only',
+  probe:async()=>{throw Error('fixture public source unavailable');},
+  fetchItick:async()=>{calls++;return src('itick',10);}});
+ assert.equal(calls,0);assert.equal(r.sourceStatuses.find(s=>s.provider==='itick').status,'cost-unverified');
+ assert.equal(r.referencePrice,null);assert.equal(r.canTrade,false);
+ assert.doesNotMatch(JSON.stringify(r),/fixture-only/);
+});
