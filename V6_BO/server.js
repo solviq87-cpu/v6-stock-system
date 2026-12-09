@@ -4157,6 +4157,7 @@ function marketSnapshotRuntime() {
       try { ingestPx(rows); } catch (error) { S.lastPx = previousPx; throw error; }
       const changed=S.stocksVersion!==version;
       S.stocks = rows; S.stocksAt = at; S.stocksVersion = version;
+      if(typeof bigMoneyPublicationChanged==='function')bigMoneyPublicationChanged();
       if(changed&&typeof observePublicRadarQuotes==='function')observePublicRadarQuotes(rows,'all-market-publication',{receivedAt:at,snapshotVersion:version});
       if(changed&&typeof publishOpportunityStudy==='function')publishOpportunityStudy(rows,at,true);
       // Record only a committed original publication; no synchronous network call.
@@ -7456,15 +7457,29 @@ function sectorHeat(sec) {
 // 识别逻辑：主力净占比必须**超过**门槛(严格大于) 且 当日上涨但涨幅温和(<8%) 且 主力净额>0 → 资金真实买入而非情绪追板
 S.bigMoney = S.bigMoney || { time: null, items: [] };
 S.bigMoneyPushed = S.bigMoneyPushed || new Map();
-let _bmBusy = false, _bmTs = 0;
+let _bmBusy = false, _bmTs = 0, _bmPublished = null;
+function bigMoneyBatchCurrent(batch) {
+  return !!batch && batch.rows === S.stocks && batch.at === S.stocksAt && batch.version === S.stocksVersion;
+}
+function bigMoneyPublicationChanged() {
+  if (S.bigMoney?.time && !bigMoneyBatchCurrent(_bmPublished)) staleMark('bigMoney', 'held');
+}
 async function scanBigMoney(force) {
   // 45秒结果缓存：定时器已提到每分钟调用，配 shorter TTL 保证"实时刷新"拿到的是当分钟数据
-  if (!force && Date.now() - _bmTs < 45 * 1000) return S.bigMoney.items || [];
-  if (_bmBusy) return S.bigMoney.items || [];
+  if (!force && bigMoneyBatchCurrent(_bmPublished) && Date.now() - _bmTs < 45 * 1000) return S.bigMoney.items || [];
+  if (_bmBusy) {
+    bigMoneyPublicationChanged();
+    return bigMoneyBatchCurrent(_bmPublished) ? (S.bigMoney.items || []) : [];
+  }
+  const publication = { rows: S.stocks, at: S.stocksAt, version: S.stocksVersion };
+  const previous = S.bigMoney;
   _bmBusy = true;
   try {
-    _bmTs = Date.now();
     const _r = await scanBigMoneyInner();
+    if (!bigMoneyBatchCurrent(publication)) throw new Error('BIGMONEY_MARKET_PUBLICATION_CHANGED');
+    if (S.bigMoney === previous) { _bmPublished = null; taskSet('bigmoney', { ok: false, error: '行情未就绪' }); return []; }
+    _bmPublished = publication;
+    _bmTs = Date.now();
     taskSet('bigmoney', { ok: true, error: '', n: outN('bigmoney'),
                           empty: outWhy(outN('bigmoney')) });
     return _r;
@@ -7473,12 +7488,16 @@ async function scanBigMoney(force) {
     //    看起来刚跑完，实际那批数据是几分钟前甚至上一轮休市前的。
     taskSet('bigmoney', { ok: false, error: String((e && e.message) || e || '未知异常') });
     console.error('[bigmoney] 扫描失败:', e && e.message);
-    return S.bigMoney.items || [];
+    _bmPublished = null;
+    staleMark('bigMoney', 'held');
+    return [];
   } finally { _bmBusy = false; }
 }
 async function scanBigMoneyInner() {
+  const publication = { rows: S.stocks, at: S.stocksAt, version: S.stocksVersion };
+  const requireCurrent = () => { if (!bigMoneyBatchCurrent(publication)) throw new Error('BIGMONEY_MARKET_PUBLICATION_CHANGED'); };
   const th = _govCfg('bigMoneyPct'); // 主力净占比门槛（默认6%）
-  let base = (S.stocks || []).filter(s =>
+  let base = (publication.rows || []).filter(s =>
     s.price > 0 && !A.isJunkName(s.name) && !s.code.startsWith('30') && !s.code.startsWith('68') &&
     s.pct > 0 && s.pct < 8 && !capTooSmall(s)
   );
@@ -7495,6 +7514,7 @@ async function scanBigMoneyInner() {
     const top = [...base].sort((a, b) => (b.amount || 0) - (a.amount || 0)).slice(0, 700);
     try {
       const flows = await em.fetchBatchFlowEM(top.map(s => s.code));
+      requireCurrent();
       const fm = new Map(flows.map(f => [f.code, f]));
       let n = 0;
       for (const s of top) {
@@ -7504,6 +7524,7 @@ async function scanBigMoneyInner() {
       }
       console.log(`[bigmoney] push2 补齐主力资金 ${n}/${top.length} 只`);
     } catch (e) { console.error('[bigmoney] push2补齐失败:', e.message); }
+    requireCurrent();
     base = top;
   }
   // 数据源三级保障：① 东财主力资金流 → ② 同花顺外盘/内盘（主动净买）→ ③ 纯量价代理
@@ -7518,6 +7539,7 @@ async function scanBigMoneyInner() {
       if (ths.size) source = 'ths';
       console.log(`[bigmoney] 同花顺外盘/内盘补齐主动买盘 ${ths.size}/${cand.length} 只`);
     } catch (e) { console.error('[bigmoney] 同花顺兜底失败:', e.message); }
+    requireCurrent();
   }
   const enrich = (src, mpOverride, miOverride) => s => {
     // 涨停概率（与后排蓄势同一套模型），供"大单流入→可能涨停"实时推送判定
@@ -7597,8 +7619,10 @@ async function scanBigMoneyInner() {
   // 不然银行/石油/军工这类权重股三层反查全落空 → 板块一栏全是"未知"，
   // 冷热判定就会把它们全误判成「冷门」——用户说的"冷门"有一半其实是这个数据缺口。
   try { await ensureStockBoards(list.map(x => x.code)); } catch {}
+  requireCurrent();
   // 补「20日新高 / 启动信号 / 大单性质 / 板块冷热」后再落库，保证面板每条卡片都带完整信息
   await enrichHigh20(list);
+  requireCurrent();
   // ── 加权重排（2026-09-30）────────────────────────────────────────────
   // 旧排序纯看主力净占比 → 大盘权重股天然占比高，「下跌途中护盘单」永远排在「上升通道主线票」前面。
   // 现在名次 = 净占比 × 位置权重 × 板块冷热：接盘0.25/深跌承接0.40/震荡0.60/回踩0.85/趋势加仓1.00，
@@ -8541,6 +8565,7 @@ function runDataAccuracyMonitor() {
 }
 async function scanBigMoneyPush() {
   const list = await scanBigMoney();
+  if (!bigMoneyBatchCurrent(_bmPublished)) return;
   const now = Date.now();
   const aged = (x, min) => now - (S.bigMoneyPushed.get(x.code) || 0) > min * 60000;
   // —— A/B 对照实验（方案C，2026-09-29 用户拍板）——
@@ -27166,7 +27191,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       return true;
     })));
     // 大单识别独立成一路：只刷新榜单不推送，避免手动点刷新时被消息轰炸
-    if (mod === 'bigmoney') tasks.push(_g('bigmoney', () => scanBigMoney(true).then(() => { sseSend('bigmoney', { time: new Date().toLocaleTimeString('zh-CN'), hot: [], items: (S.bigMoney.items || []).slice(0, 12) }); })));
+    if (mod === 'bigmoney') tasks.push(_g('bigmoney', () => scanBigMoney(true).then(items => { if(bigMoneyBatchCurrent(_bmPublished))sseSend('bigmoney', { time: S.bigMoney.time, hot: [], items: items.slice(0, 12) }); })));
     // jn 轮：涨幅异动池手动刷新（纯计算，不写盘，不推送；结果随 /api/state 下发，无需 SSE）
     if (mod === 'abmove') tasks.push(_g('abmove', () => scanAbnormalMove({ force: true }).then(d => { S.abMove = d; })));
     // ⛔ 一进二 / 连板接力卡片（2026-10-08 用户要求独立成卡）：纯扫描、不推送。
