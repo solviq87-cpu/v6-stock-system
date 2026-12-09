@@ -56,16 +56,41 @@ test('undated overseas changes cannot warm or cool the domestic decision, and ge
 test('display refresh and scheduled external linkage retain research mapping without false excess or push',async()=>{
  const start=server.indexOf('async function refreshExtLink('),end=server.indexOf('\nasync function refreshGlobalForDisplay(',start);
  let sends=0;
- const S={global:[{code:'usIXIC',name:'index',pct:3}],extCache:{at:now,sectors:[{name:'板块',node:'b',pct:2}],
- stocks:new Map([['b',[{code:'600001',name:'sample',pct:2,price:10,turnover:3}]]])}};
+ const S={global:[{code:'usIXIC',name:'index',pct:3}],
+ stocks:[{code:'600001',name:'sample',pct:2,price:11,turnover:3,quoteSource:'tencent',quoteAt:now-1000,receivedAt:now}],
+ stocksAt:now,stocksVersion:'batch-a',extCache:{at:now,sectors:[{name:'板块',node:'b',pct:2}],
+ stocks:new Map([['b',[{code:'600001',name:'old',pct:8,price:9,turnover:99}]]])}};
  const c=vm.createContext({Date:Clock,S,console,EXT_PUSH_GAP:7200000,EXT_MAP:[{name:'fixture',exts:['usIXIC'],keys:['板块']}],
  em:{fetchExtQuotes:async()=>[]},A:{isJunkName:()=>false},capTooSmall:()=>false,reviewSnapshotFields:x=>x,reviewedRows:x=>x,isTradingTime:()=>true,
  sign:x=>x>0?'+':'',recommendationSendOptions:()=>({}),pushAll:()=>{sends++;}});
- vm.runInContext(server.slice(start,end),c);
+ const helperStart=server.indexOf('function boardQuotePublication()'),helperEnd=server.indexOf('async function scanPreBreakout(',helperStart);
+ vm.runInContext(server.slice(helperStart,helperEnd)+'\n'+server.slice(start,end),c);
  await c.refreshExtLink({notify:false});await c.refreshExtLink();
  assert.equal(sends,0);assert.equal(S.extPushed,undefined);assert.equal(S.extLink.basePct,null);
  assert.equal(S.extLink.groups[0].strength,null);assert.equal(S.extLink.picks.length,1);
  assert.equal(S.extLink.picks[0].canTrade,false);assert.equal(S.extLink.canNotify,false);
+ assert.equal(S.extLink.picks[0].price,11);assert.equal(S.extLink.picks[0].pct,2);
+ assert.equal(S.extLink.picks[0].quoteSource,'tencent');assert.equal(S.extLink.picks[0].quoteAt,now-1000);
+ assert.equal(S.extLink.domesticQuoteStatus,'matched-publication');assert.equal(S.extLink.quoteCoverage.matched,1);
+ const first=S.extLink;
+ S.stocks=[{...S.stocks[0],price:12,pct:4}];S.stocksAt=now+1;S.stocksVersion='batch-b';
+ const held=c.extLinkForPublication(first,c.boardQuotePublication());
+ assert.equal(held.picks.length,0);assert.equal(held.domesticQuoteStatus,'held');assert.equal(first.picks.length,1);
+ await c.refreshExtLink();assert.equal(S.extLink.picks[0].price,12);
+ S.extCache.stocks.clear();
+ let release,entered;const pending=new Promise(r=>release=r),started=new Promise(r=>entered=r);
+ c.em.fetchSinaSectorStocks=async()=>{entered();return pending;};
+ const oldResult=S.extLink,scan=c.refreshExtLink();await started;
+ S.stocks=[{...S.stocks[0],price:13,pct:5}];S.stocksAt=now+2;S.stocksVersion='batch-c';
+ release([{code:'600001',price:1,pct:99}]);await scan;
+ assert.equal(S.extLink,oldResult);assert.equal(c.extLinkForPublication(S.extLink,c.boardQuotePublication()).picks.length,0);
+ c.em.fetchSinaSectorStocks=async()=>[{code:'600001'},{code:'600001'},{code:'600002'}];
+ await c.refreshExtLink();assert.equal(S.extLink.picks[0].price,13);assert.equal(S.extLink.picks.length,1);
+ assert.equal(S.extLink.quoteCoverage.members,2);assert.equal(S.extLink.quoteCoverage.missing,1);
+ assert.equal(S.extLink.domesticQuoteStatus,'partial');
+ S.stocks=[];S.stocksAt=0;S.stocksVersion=null;
+ await c.refreshExtLink();assert.equal(S.extLink.picks.length,0);assert.equal(S.extLink.domesticQuoteStatus,'unavailable');
+ assert.equal(S.extLink.groups.length,1);assert.equal(sends,0);
  c.em.fetchExtQuotes=async()=>[{code:'usIXIC',name:'index',pct:-3}];await c.refreshExtLink();
  assert.equal(S.extLink.groups.length,0);assert.equal(S.extLink.status,'unknown');
 });
