@@ -5,10 +5,10 @@ Use an isolated audit venv, never the production environment. No unsandboxed
 fallback: a missing runtime or a failed sandbox is a blocked audit, not a pass.
 """
 import argparse
+import hashlib
 import subprocess
 import sys
 import sysconfig
-import tarfile
 import tempfile
 from pathlib import Path
 
@@ -37,7 +37,8 @@ sys.exit(0 if result.wasSuccessful() and not blocked and result.testsRun > 0 and
 '''
 SAFE_ENV = {'PATH': '/usr/bin:/bin', 'LANG': 'C.UTF-8', 'HOME': '/nonexistent',
             'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': '/dev/null',
-            'GIT_TERMINAL_PROMPT': '0', 'GIT_NO_REPLACE_OBJECTS': '1'}
+            'GIT_TERMINAL_PROMPT': '0', 'GIT_NO_REPLACE_OBJECTS': '1',
+            'GIT_NO_LAZY_FETCH': '1', 'GIT_ALLOW_PROTOCOL': ''}
 
 
 def git(root, *args, **kwargs):
@@ -50,18 +51,52 @@ def export_reviewed(root, expected, target):
     sha = git(root, 'rev-parse', 'HEAD', capture_output=True, text=True).stdout.strip()
     if sha != expected:
         raise ValueError('upstream must be at the reviewed pinned revision')
-    # Export the exact Git object, not the host checkout, .git, or untracked files.
-    # Do not inspect checkout contents using Git filters or run upstream hooks.
-    target.mkdir()
-    archive = target.parent / (target.name + '.tar')
-    git(root, 'archive', '--format=tar', '-o', str(archive), expected)
-    with tarfile.open(archive) as tar:
-        members = tar.getmembers()
-        if any(not (m.isfile() or m.isdir()) for m in members):
-            raise ValueError('upstream archive contains an unsupported file type')
-        tar.extractall(target, members=members, filter='data')
-    archive.unlink()
-
+    # git archive can omit or rewrite pinned blobs via export-ignore/export-subst,
+    # including local attributes. Read the Git tree and raw blobs directly instead.
+    raw = git(root, 'ls-tree', '-r', '-z', '-l', '--full-tree', expected,
+              capture_output=True).stdout
+    entries = []
+    seen = set()
+    if not raw or not raw.endswith(b'\0'):
+        raise ValueError('invalid upstream tree')
+    for row in raw[:-1].split(b'\0'):
+        metadata, name = row.split(b'\t', 1)
+        mode, kind, oid, size = metadata.split()
+        parts = name.decode('utf-8').split('/')
+        if (mode not in {b'100644', b'100755'} or kind != b'blob' or
+                len(oid) != 40 or any(c not in b'0123456789abcdef' for c in oid) or
+                not size.isdigit() or name in seen or b'\\' in name or
+                any(not p or p in {'.', '..'} or p.lower() == '.git' for p in parts)):
+            raise ValueError('unsupported upstream tree entry')
+        seen.add(name)
+        entries.append((parts, mode, oid, int(size)))
+    # Keep bulk Git output on disk, never execute filters or checkout hooks, and
+    # verify every blob's identity before any of this tree can enter the sandbox.
+    with tempfile.TemporaryFile() as stream:
+        git(root, 'cat-file', '--batch',
+            input=b''.join(oid + b'\n' for _, _, oid, _ in entries), stdout=stream)
+        stream.seek(0)
+        target.mkdir()
+        for parts, mode, oid, size in entries:
+            if stream.readline(200) != oid + b' blob ' + str(size).encode('ascii') + b'\n':
+                raise ValueError('unexpected upstream blob header')
+            destination = target.joinpath(*parts)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            digest = hashlib.sha1(b'blob ' + str(size).encode('ascii') + b'\0')
+            remaining = size
+            with destination.open('xb') as out:
+                while remaining:
+                    chunk = stream.read(min(remaining, 1024 * 1024))
+                    if not chunk:
+                        raise ValueError('truncated upstream blob')
+                    digest.update(chunk)
+                    out.write(chunk)
+                    remaining -= len(chunk)
+            if digest.hexdigest().encode('ascii') != oid or stream.read(1) != b'\n':
+                raise ValueError('upstream blob identity mismatch')
+            destination.chmod(0o755 if mode == b'100755' else 0o644)
+        if stream.read(1):
+            raise ValueError('unexpected trailing upstream blob data')
 
 def main():
     parser = argparse.ArgumentParser()
@@ -70,7 +105,7 @@ def main():
     args = parser.parse_args()
     interpreter = Path(sys.executable).resolve()
     if (sys.platform != 'linux' or not Path('/usr/bin/bwrap').is_file() or
-            not Path('/usr/bin/prlimit').is_file() or not hasattr(tarfile, 'data_filter') or
+            not Path('/usr/bin/prlimit').is_file() or
             sys.prefix == sys.base_prefix or interpreter.parent not in {Path('/usr/bin'), Path('/usr/local/bin')}):
         parser.error('isolated Linux audit venv and existing bubblewrap/prlimit runtime required')
     # Mount the venv dependency directories only, not the venv root, project,
@@ -113,6 +148,6 @@ def main():
 if __name__ == '__main__':
     try:
         sys.exit(main())
-    except (OSError, ValueError, subprocess.SubprocessError, tarfile.TarError):
+    except (OSError, ValueError, subprocess.SubprocessError):
         print('offline audit blocked: pinned export or sandbox failed', file=sys.stderr)
         sys.exit(1)
