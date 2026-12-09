@@ -11,8 +11,14 @@ const {rehearsal}=require('../scripts/fayo-settings-rollback-rehearsal');
 test('A28 fixed skill source shares only existing routes and cannot authorize data',()=>{
  const r=inventoryReport(cfg,registeredSourceRows(),require('../package.json').scripts,()=>true),a=r.candidates[27];
  assert.equal(a.id,'alphaear-stock');assert.equal(a.upstreamReferenceObserved,true);assert.equal(a.publicUpstreamObservation.observedCommit,'853f09b4d0baae747759ed31e21ed5c5b2316a5f');
- assert.equal(a.status,'LICENSE_OR_ACCESS_PENDING');assert.equal(a.sourceRoutes.length,4);
- assert.equal(new Set(a.sourceRoutes.map(x=>x.upstreamGroup)).size,2);
+ assert.equal(a.status,'LICENSE_OR_ACCESS_PENDING');assert.equal(a.sourceRoutes.length,6);
+ assert.deepEqual(a.sourceRoutes.map(x=>x.id),['akshare-em-daily','eastmoney-public-history','yfinance','yfinance-hk','tencent-global','sina-global']);
+ assert.deepEqual([...new Set(a.sourceRoutes.map(x=>x.upstreamGroup))].sort(),['eastmoney','sina','tencent','yahoo-finance']);
+ assert.equal(a.exactRouteReview.independentlyAuthenticatedPublishers,0);
+ for(const [id,group] of [['tencent-global','tencent'],['sina-global','sina']]){
+  const x=a.sourceRoutes.find(r=>r.id===id);assert.equal(x.upstreamGroup,group);assert.equal(x.access,'permission-review');
+  assert.equal(x.canTrade,false);assert.equal(x.feeVerified,false);assert.equal(x.actualCallVerified,false);
+ }
  assert.ok(a.sourceRoutes.every(x=>!x.productionEnableAllowed&&x.exactRouteAuthorization==='not-verified'));
  assert.equal(a.externalProposalDecision.allowed,false);
 });

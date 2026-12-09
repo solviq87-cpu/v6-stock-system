@@ -19,10 +19,30 @@ const sourceRelative=name=>{
  if(typeof name!=='string'||name.length>400||!/^[A-Za-z0-9_.\-/]+$/.test(name)||name.split('/').some(x=>!x||x==='.'||x==='..'))throw Error('invalid-build-source');
  return 'V6_BO/public/nova/'+name;
 };
+// Supplement the original static review with committed root modules and
+// versioned configuration. Never enumerate private runtime files on disk.
+function runtimeRootConfigPaths(raw){
+ const result=new Set(),privateParts=new Set(['data','durable','node_modules','.git','__pycache__','.kline_cache','.workbuddy','.fayo-owner-recovery']),
+ privateNames=new Set(['config.json','access.json','holdings.json','paper.json','pushlog.json','stats.json','changes_state.json','.holdings_ops.json']);
+ for(const row of raw.toString('utf8').split('\0').filter(Boolean)){
+  const tab=row.indexOf('\t'),name=row.slice(tab+1);
+  if(tab<0||!name.startsWith('V6_BO/'))throw Error('invalid-runtime-tree-entry');
+  const relative=name.slice(6),parts=relative.split('/'),last=parts[parts.length-1].toLowerCase();
+  if(parts.some(p=>!p||p==='.'||p==='..'))throw Error('invalid-runtime-source-entry');
+  if(parts.some(p=>privateParts.has(p.toLowerCase())||p.startsWith('.'))||privateNames.has(last))continue;
+  const selected=parts.length===1&&/\.js$/i.test(relative)||parts.length>1&&parts[0]==='config'&&/\.json$/i.test(last);
+  if(!selected)continue;
+  if(!/^[A-Za-z0-9_.\/-]+$/.test(relative)||
+    !/^100(?:644|755) blob [a-f0-9]{40}$/.test(row.slice(0,tab))||result.has(name))throw Error('invalid-runtime-source-entry');
+  result.add(name);
+ }
+ return [...result].sort();
+}
 async function capture(){
  const sourceSha=git(['rev-parse','--verify','HEAD']).toString().trim(),treeSha=git(['rev-parse','HEAD^{tree}']).toString().trim();
  if(!SHA.test(sourceSha)||!SHA.test(treeSha))throw Error('invalid-source-identity');
- const files=fixed.map(name=>exactFile(sourceSha,name));
+ const runtimePaths=runtimeRootConfigPaths(git(['ls-tree','-r','-z','--full-tree',sourceSha,'--','V6_BO']));
+ const files=[...new Set([...fixed,...runtimePaths])].map(name=>exactFile(sourceSha,name));
  const {sourceVersions}=require('../src/core/release-provenance');
  const versions=sourceVersions(path.join(ROOT,'V6_BO'));
  if(!versions.compatible)throw Error('original-version-contract-failed');
@@ -39,10 +59,10 @@ async function capture(){
  for(const row of files)if(exactFile(sourceSha,row.path).sha256!==row.sha256)throw Error('source-bytes-changed');
  if(git(['rev-parse','--verify','HEAD']).toString().trim()!==sourceSha)throw Error('source-head-changed');
  return {schemaVersion:1,scope:'exact-committed-source-review',sourceSha,treeSha,versions,
-  files,sources,artifact:{scope:built.scope,sha256:built.artifactSha256,sizeBytes:built.sizeBytes,maxBytes:MAX_BYTES,
+  files,sources,runtimeReviewScope:'tracked-root-js-and-versioned-config-json',artifact:{scope:built.scope,sha256:built.artifactSha256,sizeBytes:built.sizeBytes,maxBytes:MAX_BYTES,
    remainingBytes:headroom,requiredReleaseHeadroomBytes:1024,esbuildVersion:built.esbuildVersion,catalogCount:built.embeddedCatalogCount},
   sourceVerified:true,releaseApproved:false,deployed:false,productionCertified:false,configurationMigrationCertified:false,browserCacheCertified:false,
-  limitations:['metadata only; no deployment or runtime state inspected','build uses original publisher limits','a version label match does not certify loaded browser assets or data compatibility']};
+  limitations:['metadata only; no deployment or runtime state inspected','root modules and versioned config are supplemental; not a complete running module graph or production manifest','build uses original publisher limits','a version label match does not certify loaded browser assets or data compatibility']};
 }
 function compare(before,after){
  function check(r){
@@ -67,14 +87,17 @@ function compare(before,after){
   if(x?.sha256!==y?.sha256||x?.bytes!==y?.bytes)changes.push({path:name,kind:!x?'added':!y?'removed':'modified',before:x,after:y});
  }
  const changed=changes.map(x=>x.path);
+ const sourceTreeChanged=before.treeSha!==after.treeSha;
+ const runtimeReviewScopeComparable=before.runtimeReviewScope==='tracked-root-js-and-versioned-config-json'&&after.runtimeReviewScope===before.runtimeReviewScope;
  const labels=['appVersion','frontendVersion','frontendRevision','serviceWorkerVersion'];
  const changedLabels=labels.filter(k=>before.versions[k]!==after.versions[k]);
  const locksChanged=changed.filter(x=>x.endsWith('package-lock.json'));
  return {schemaVersion:1,scope:'release-review-delta',beforeSha:before.sourceSha,afterSha:after.sourceSha,changes,changedLabels,locksChanged,
   artifactSizeDelta:after.artifact.sizeBytes-before.artifact.sizeBytes,
   artifactHashChanged:before.artifact.sha256!==after.artifact.sha256,remainingBytes:after.artifact.remainingBytes,
-  sourceChangedWithoutLabelChange:changes.length>0&&!changedLabels.length,
-  reviewRequired:changes.length>0||before.artifact.sha256!==after.artifact.sha256,
+  sourceTreeChanged,runtimeReviewScopeComparable,treeChangeOutsideObservedFiles:sourceTreeChanged&&changes.length===0,
+  sourceChangedWithoutLabelChange:(sourceTreeChanged||changes.length>0)&&!changedLabels.length,
+  reviewRequired:sourceTreeChanged||changes.length>0||before.artifact.sha256!==after.artifact.sha256,
   runtimeCompatibilityCertified:false,rollbackCertified:false,releaseApproved:false,deployed:false};
 }
 function read(file){
@@ -85,4 +108,4 @@ if(require.main===module){
  Promise.resolve().then(()=>args.length===0?capture():args.length===3&&args[0]==='--compare'?compare(read(args[1]),read(args[2])):Promise.reject(Error('invalid-arguments')))
   .then(r=>console.log(JSON.stringify(r,null,2))).catch(()=>{console.error('release handoff review failed');process.exitCode=1;});
 }
-module.exports={capture,compare,fixed};
+module.exports={capture,compare,fixed,runtimeRootConfigPaths};

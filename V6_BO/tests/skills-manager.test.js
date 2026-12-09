@@ -21,10 +21,10 @@ test('original A17 A23 A28 A39 A44 A45 share registered routes and cannot activa
  const expected={
   17:['akshare-em-daily','akshare-em-minute','akshare-sina-minute','akshare-sina-daily','akshare-tencent-daily'],
   23:['baostock'],
-  28:['akshare-em-daily','eastmoney-public-history','yfinance','yfinance-hk'],
+  28:['akshare-em-daily','eastmoney-public-history','yfinance','yfinance-hk','tencent-global','sina-global'],
   39:['eastmoney','tencent','sina','eastmoney-public-history','cninfo','eastmoney-financials','eastmoney-stock-flow'],
   44:['eastmoney','tencent','sina'],
-  45:['yfinance','sec-edgar','ecb']
+  45:['yfinance','sec-edgar','ecb','tencent-global','sina-global']
  };
  const billing=['requiresPayment','requiresPoints','requiresSubscription','requiresBillingAccount','requiresPaymentMethod','trial','autoCharge','usesPaidQuota','quotaExhausted','mayOverage'];
  for(const mode of ['status','plan','verify','all']){
@@ -56,9 +56,17 @@ test('original A17 A23 A28 A39 A44 A45 share registered routes and cannot activa
   const bao=report.candidates[22].sourceRoutes[0];
   assert.equal(bao.access,'guarded-research','do not disable or relabel the existing guarded adapter');
   const global=report.candidates[44].sourceRoutes;
-  assert.deepEqual(global.map(r=>r.dataClass),['global-quote','us-disclosure','macro-rates']);
+  assert.deepEqual(global.map(r=>r.dataClass),['global-quote','us-disclosure','macro-rates','global-quote','global-index']);
   assert.equal(report.candidates[16].sourceRoutes.filter(r=>r.upstreamGroup==='eastmoney').length,2);
   assert.equal(report.candidates[27].sourceRoutes.filter(r=>r.upstreamGroup==='yahoo-finance').length,2);
+  for(const [id,group] of [['tencent-global','tencent'],['sina-global','sina']]){
+   const exact=report.sourceRouteReview.routes.filter(r=>r.id===id);
+   assert.equal(exact.length,1);assert.equal(exact[0].upstreamGroup,group);assert.equal(exact[0].access,'permission-review');
+   assert.deepEqual(exact[0].candidateIds,['alphaear-stock','global-stock-data']);
+   assert.equal(exact[0].exactRouteAuthorization,'not-verified');assert.equal(exact[0].actualCallVerified,false);
+   assert.equal(exact[0].canTrade,false);
+  }
+  assert.equal(report.sourceRouteReview.independentPublishersVerified,0);
  }
 });
 

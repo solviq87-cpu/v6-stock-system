@@ -893,10 +893,18 @@ const EXT_MAP = [
 ];
 const EXT_PUSH_GAP = 2 * 60 * 60 * 1000; // 同一联动组推送间隔2小时
 async function refreshExtLink({notify=true}={}) {
+  const publication=boardQuotePublication();
   try {
+    // Board membership is research context; the domestic stock quotes must
+    // come from one committed all-market publication, not the 30-minute cache.
+    const validPublication=Number.isSafeInteger(publication.at)&&publication.at>0&&
+      typeof publication.version==='string'&&publication.version.length>0&&Array.isArray(publication.rows);
+    const index=validPublication?boardQuoteIndex(publication):new Map();
+    const coverage={members:0,matched:0,missing:0,unavailableBoards:0};
     // 合并外围指数（10国）+ 美股代表个股：指数与联动预选深度联动
     const local=Array.isArray(S.global)?S.global:[];
     let remote=[];try{remote=await em.fetchExtQuotes();}catch(e){console.warn('[extlink] 外围代表行情未取得',e.message);}
+    if(!boardQuotePublicationCurrent(publication))return;
     const seen=new Map(),conflicts=new Set();
     for(const q of [...local,...(Array.isArray(remote)?remote:[])]){
       if(!q||typeof q.code!=='string'||!Number.isFinite(q.pct)||q.pct< -100||conflicts.has(q.code))continue;
@@ -915,7 +923,9 @@ async function refreshExtLink({notify=true}={}) {
     // 板块列表缓存30分钟
     S.extCache = S.extCache || { at: 0, sectors: null, stocks: new Map() };
     if (!S.extCache.sectors || Date.now() - S.extCache.at > 30 * 60 * 1000) {
-      S.extCache.sectors = await em.fetchSinaSectors();
+      const sectorRows=await em.fetchSinaSectors();
+      if(!boardQuotePublicationCurrent(publication))return;
+      S.extCache.sectors = sectorRows;
       S.extCache.stocks = new Map();
       S.extCache.at = Date.now();
     }
@@ -935,11 +945,18 @@ async function refreshExtLink({notify=true}={}) {
     for (const g of groups.slice(0, 3)) {
       const sec = g.sectors[0];
       if (!sec) continue;
+      if(!index.size){coverage.unavailableBoards++;continue;}
       let stocks = S.extCache.stocks.get(sec.node);
       if (!stocks) {
-        try { stocks = await em.fetchSinaSectorStocks(sec.node, 60); S.extCache.stocks.set(sec.node, stocks); } catch {}
+        try {
+          stocks=await em.fetchSinaSectorStocks(sec.node,60);
+          if(!boardQuotePublicationCurrent(publication))return;
+          if(Array.isArray(stocks)&&stocks.length)S.extCache.stocks.set(sec.node,stocks);
+        } catch {}
       }
-      const sel = (stocks || []).filter(s => !A.isJunkName(s.name) && !s.code.startsWith('30') && !s.code.startsWith('68') && s.pct > 0 && !capTooSmall(s))
+      if(!boardQuotePublicationCurrent(publication))return;
+      if(!Array.isArray(stocks)||!stocks.length){coverage.unavailableBoards++;continue;}
+      const sel = boardQuoteRows(index,stocks,coverage).filter(s => !A.isJunkName(s.name) && !s.code.startsWith('30') && !s.code.startsWith('68') && s.pct > 0 && !capTooSmall(s))
         .sort((a, b) => ((b.turnover || 0) * (b.pct || 0)) - ((a.turnover || 0) * (a.pct || 0))).slice(0, 3)
         .map(s => ({ ...reviewSnapshotFields(s), code: s.code, name: s.name, price: s.price, pct: s.pct, group: g.name, sector: sec.name,researchOnly:true,canTrade:false,canNotify:false }));
       picks.push(...sel);
@@ -955,13 +972,29 @@ async function refreshExtLink({notify=true}={}) {
         }
       }
     }
+    if(!boardQuotePublicationCurrent(publication))return;
     S.extLink={time:new Date().toLocaleTimeString('zh-CN'),basePct:basePct===null?null:+basePct.toFixed(2),groups,picks,
+      domesticPublication:index.size?{at:publication.at,version:publication.version}:null,
+      domesticQuoteStatus:!index.size?'unavailable':coverage.missing||coverage.unavailableBoards?'partial':'matched-publication',
+      quoteCoverage:coverage,
       status:'unverified-session-display-only',conflicts:[...conflicts],researchOnly:true,canTrade:false,canNotify:false,
       note:'跨市场交易时段和原始数据时间未核验；仅描述性板块映射，不作为因果、超额、推荐或推送证据'};
   } catch(e){
+    if(!boardQuotePublicationCurrent(publication))return;
     S.extLink={time:new Date().toLocaleTimeString('zh-CN'),status:'unknown',basePct:null,groups:[],picks:[],researchOnly:true,canTrade:false,canNotify:false};
     console.error('[extlink]',e.message);
   }
+}
+
+// Live readers must not present retained domestic picks as a newer publication.
+function extLinkForPublication(value,publication){
+  if(!value||!Array.isArray(value.picks)||!value.picks.length)return value;
+  const identity=value.domesticPublication;
+  if(identity&&Array.isArray(publication.rows)&&publication.rows.length&&
+     Number.isSafeInteger(identity.at)&&identity.at>0&&identity.at===publication.at&&
+     typeof identity.version==='string'&&identity.version.length>0&&identity.version===publication.version)return value;
+  return {...value,picks:[],domesticPublication:null,domesticQuoteStatus:'held',
+    retainedPickCount:value.picks.length,quoteCoverage:null};
 }
 
 async function refreshGlobalForDisplay() {
@@ -13383,8 +13416,14 @@ async function sampleDecisionCrossChecks(){
 }
 function marketDisplayState() {
   const session=marketDisplaySession();
-  const selected=marketDisplaySnapshots.select(S,{trading:session.trading,openDay:session.openDay,mood:marketMood()});
-  const state=require('./src/core/limit-review-pool').selectLimitReviewDisplay(S,selected.state);
+  const publication=boardQuotePublication(),extLink=extLinkForPublication(S.extLink,publication);
+  const input=extLink===S.extLink?S:{...S,extLink};
+  const selected=marketDisplaySnapshots.select(input,{trading:session.trading,openDay:session.openDay,mood:marketMood()});
+  let state=require('./src/core/limit-review-pool').selectLimitReviewDisplay(S,selected.state);
+  if(!selected.meta.marketFrozen){
+    const current=extLinkForPublication(state.extLink,publication);
+    if(current!==state.extLink)state={...state,extLink:current};
+  }
   // Both clients recover the same original legacy files. A pool date is not
   // a stock publication identity, and the two files can belong to different days.
   if(!marketReady()&&!state.ztPool?.length&&!state.sectors?.length){

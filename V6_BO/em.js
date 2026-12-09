@@ -1844,9 +1844,24 @@ function externalObservedNumber(value) {
   if(typeof value!=='string'||!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value.trim()))return null;
   const n=Number(value);return Number.isFinite(n)?n:null;
 }
+// Instrument-reference metadata describes only the fixed symbol allowlist.
+ // It must never be used to interpret an undocumented provider timestamp,
+ // infer a current trading session or convert an index level into money.
+const EXTERNAL_INSTRUMENT_REFERENCE=Object.freeze({
+  usDJI:['US','index','America/New_York'],usIXIC:['US','index','America/New_York'],usINX:['US','index','America/New_York'],
+  hkHSI:['HK','index','Asia/Hong_Kong'],hkHSTECH:['HK','index','Asia/Hong_Kong'],
+  usNVDA:['US','equity','America/New_York'],usAAPL:['US','equity','America/New_York'],usTSLA:['US','equity','America/New_York'],
+  nikkei:['JP','index','Asia/Tokyo'],KOSPI:['KR','index','Asia/Seoul'],dax30:['DE','index','Europe/Berlin'],
+  ftse:['GB','index','Europe/London'],SENSEX:['IN','index','Asia/Kolkata']
+});
 function externalQuoteRow(code,name,price,pct,source,receivedAt,providerTimeRaw=null){
   if(!Number.isFinite(price)||price<=0||typeof name!=='string'||!name.trim()||!Number.isSafeInteger(receivedAt)||receivedAt<=0)return null;
+  const reference=Object.hasOwn(EXTERNAL_INSTRUMENT_REFERENCE,code)?EXTERNAL_INSTRUMENT_REFERENCE[code]:null;
+  if(!reference||((code.startsWith('us')||code.startsWith('hk'))?'tencent-global':'sina-global')!==source)return null;
+  const [instrumentMarket,instrumentKind,instrumentTimeZone]=reference;
   return {code,name:name.trim(),price,pct:Number.isFinite(pct)&&pct>=-100?pct:null,
+    instrumentMarket,instrumentKind,instrumentTimeZone,referencePriceUnit:instrumentKind==='index'?'index-points':'USD',
+    sourcePriceUnitVerified:false,quoteDelayMs:null,quoteDelayStatus:'unknown-provider-delay',
     quoteSource:source,receivedAt,providerTimeRaw:typeof providerTimeRaw==='string'&&providerTimeRaw.trim()?providerTimeRaw.slice(0,80):null,
     quoteAt:null,tradeDate:null,sourceTimeZone:null,sourceTimeStatus:'unknown-provider-time-contract',
     quoteMode:'external-descriptive-unverified',verifiedLive:false,canTrade:false,canNotify:false,decisionEligible:false};

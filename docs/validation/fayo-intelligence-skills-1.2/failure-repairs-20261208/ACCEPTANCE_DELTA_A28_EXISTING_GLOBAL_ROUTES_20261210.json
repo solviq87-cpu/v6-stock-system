@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-conditional-acceptance-delta",
+  "date": "2026-12-10",
+  "priorLedger": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_A39_EXISTING_REGISTRY_20261210.json",
+  "sourceCommit": "2fddaf3e335f5fe6499a46baebc3de40bb92930c",
+  "integrationBase": "c31ef585f5585e61431b3418a86feb1bda5c8408",
+  "activation": {
+    "merged": false,
+    "pr": 955,
+    "condition": "最终准确组合完整原生CI、实际浏览器、逐提交覆盖、审查、expected-head同树合并全部成功后，按A28自身条件独立裁决，当前不计正式分子。"
+  },
+  "changes": [
+    {
+      "id": "A28",
+      "acceptedCandidate": true,
+      "originalTaskbook": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_A.txt",
+      "originalAuthorityLine": 47,
+      "originalTarget": "alphaear-stock：多市场行情补充。",
+      "existingEvidence": {
+        "receipt": "https://github.com/solviq87-cpu/v6-stock-system/pull/955#issuecomment-7562552639",
+        "snapshot": "data/market-display-snapshot.json",
+        "snapshotBytes": 541294,
+        "gatewayReportedSha256": "b06c94dfa2bb1208154ed67cff95ab707f334c1aaadeed503917f78490dd7d06",
+        "sha256IndependentlyRecomputed": false,
+        "day": "20261209",
+        "capturedAt": 1796799047210,
+        "observedGlobalRows": 10,
+        "markets": 7,
+        "existingUpstreams": 2,
+        "tencent": [
+          "usDJI",
+          "usIXIC",
+          "usINX",
+          "hkHSI",
+          "hkHSTECH"
+        ],
+        "sina": [
+          "nikkei",
+          "KOSPI",
+          "dax30",
+          "ftse",
+          "SENSEX"
+        ],
+        "quoteAt": null,
+        "tradeDate": null,
+        "decisionEligible": false,
+        "consumerStatus": "unverified-session-display-only"
+      },
+      "sourceEvidence": {
+        "head": "2fddaf3e335f5fe6499a46baebc3de40bb92930c",
+        "policy": "source-pending/DENY_UNREVIEWED_EXTERNAL_USE",
+        "newRegistryDeclarations": [
+          "tencent-global",
+          "sina-global"
+        ],
+        "originalRegistryRoutes": 124,
+        "resultRegistryRoutes": 126,
+        "newIndependentSupplierVotes": 0,
+        "newGuardedResearchRoutes": 0,
+        "ciRun": 48390269511,
+        "verifyJob": 148612519070,
+        "nativePass": 15063,
+        "nativeFail": 0,
+        "actualNativeReceipts": [
+          7055,
+          9109,
+          9772,
+          9776,
+          13775
+        ],
+        "notFinalCombination": true
+      },
+      "finding": "既有七市场十行描述性快照和原消费链，补登记既有两路线，保留未知源时间与数据权利边界。A28仅就原多市场行情补充复用范围提出结案候选；A45的免费合法数据、币种、时区、交易日、延迟等仍按A45自身条件审查。",
+      "retainedBoundary": "不认证同名技能已安装、免费合法供数权利、真实源时点或可交易性；未知授权新项目继续跳过，不把历史快照当作本次新供数，不代签A17/A45/L01/B01/L16/F02/F07或生产验收。"
+    }
+  ],
+  "integration": {
+    "preservedPRHeads": [
+      "2fddaf3e335f5fe6499a46baebc3de40bb92930c",
+      "dcc5abbe7d5564ec90d6c71f19b59bb71f0d3fff",
+      "fa05348f050bd5d826aefd62d143e06a7e1fcfcb"
+    ],
+    "absorbedPRs": [
+      954,
+      956,
+      957,
+      958
+    ],
+    "priorNativeRuns": [
+      48390269511,
+      48389803563,
+      48389942502
+    ],
+    "priorChecksDoNotReplaceFinalChecks": true
+  },
+  "summary": {
+    "denominator": 141,
+    "conditionalIncrement": 1,
+    "proposedUniqueIds": [
+      "A28"
+    ],
+    "formalBaseline": {
+      "original141": 128,
+      "original41": 29,
+      "total": 157,
+      "remaining": 25
+    },
+    "conditionalAfter": {
+      "original141": 129,
+      "original41": 29,
+      "total": 158,
+      "remaining": 24
+    },
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "operations": {
+    "newExternalRequests": 0,
+    "productionWrites": 0,
+    "deployments": 0,
+    "notifications": 0,
+    "trades": 0,
+    "additionalFees": 0
+  },
+  "rollback": "保留原证据及各PR提交历史；验收索引与运行变更分别撤销。"
+}

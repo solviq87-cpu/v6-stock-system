@@ -16,6 +16,8 @@ const WIRING=Object.freeze({
  "eastmoney":["mainline-quote","V6_BO/em.js","V6_BO/holdings.js"],
  "tencent":["mainline-quote","V6_BO/em.js","V6_BO/holdings.js"],
  "sina":["mainline-quote","V6_BO/em.js"],
+ "tencent-global":["descriptive-external-display","V6_BO/em.js","V6_BO/server.js"],
+ "sina-global":["descriptive-external-display","V6_BO/em.js","V6_BO/server.js"],
  "baostock":["manual-research-comparison","V6_BO/scripts/optional-research-sources.py","V6_BO/scripts/research-cross-source-history.js"],
  "mootdx":["optional-report-only","V6_BO/scripts/optional-research-sources.py","V6_BO/src/core/optional-research-view.js"],
  "ashare":["optional-report-only","V6_BO/scripts/optional-research-sources.py","V6_BO/src/core/optional-research-view.js"],

@@ -308,8 +308,8 @@ test('both npm entry points invoke the existing read-only readiness CLI',()=>{
 
 test('all registered routes keep static adapter, actual attempt, successful data and business execution phases separate',()=>{
  const r=audit({asOf:NOW}),s=r.summary,byId=new Map(r.routes.map(x=>[x.id,x]));
- assert.equal(s.registeredRoutes,124);assert.equal(new Set(r.routes.map(x=>x.id)).size,124);
- assert.equal(s.candidateRegistrationOnlyRoutes,96);assert.equal(s.namedAdapterCodeReviewedRoutes,23);
+ assert.equal(s.registeredRoutes,126);assert.equal(new Set(r.routes.map(x=>x.id)).size,126);
+ assert.equal(s.candidateRegistrationOnlyRoutes,96);assert.equal(s.namedAdapterCodeReviewedRoutes,25);
  assert.equal(s.genericGatewayContractRoutes,2);assert.equal(s.manualImportContractRoutes,3);
  assert.equal(s.namedAdapterNotReviewedRoutes,0);assert.equal(s.staticBusinessAnalysisPathRoutes,4);
  assert.equal(s.businessAnalysisExecutionRoutesVerified,0);assert.equal(s.productionActiveSourcesVerified,0);
@@ -379,8 +379,8 @@ test('D group: ECB derived cross-reference belongs to the canonical single sourc
 });
 test('D group: offline implementation reconciliation preserves discovery partition and authorization flags',()=>{
  const r=audit({asOf:NOW}),s=r.summary;
- assert.equal(s.registeredRoutes,124);
- assert.equal(s.candidateRegistrationOnlyRoutes+s.namedAdapterCodeReviewedRoutes+s.genericGatewayContractRoutes+s.manualImportContractRoutes+s.namedAdapterNotReviewedRoutes,124);
+ assert.equal(s.registeredRoutes,126);
+ assert.equal(s.candidateRegistrationOnlyRoutes+s.namedAdapterCodeReviewedRoutes+s.genericGatewayContractRoutes+s.manualImportContractRoutes+s.namedAdapterNotReviewedRoutes,126);
  assert.equal(s.guardedResearchRoutes,2);
  assert.equal(s.licensedLiveSourcesVerified,0);
  assert.equal(s.productionActiveSourcesVerified,0);

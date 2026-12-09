@@ -58,6 +58,26 @@
       "note": "Publisher identity only; public quote API availability, terms and data entitlement remain unverified. The former BaoStock third-party repository was unrelated evidence."
     },
     {
+      "id": "tencent-global",
+      "upstreamGroup": "tencent",
+      "dataClass": "global-quote",
+      "market": "GLOBAL",
+      "access": "permission-review",
+      "adapter": "em.js",
+      "evidenceUrl": "https://qt.gtimg.cn/",
+      "note": "Existing fetchGlobal / fetchExtQuotes descriptive US/HK index and US representative equity route; original provider-time convention, delay, data rights and cost unverified. No new collection or authority."
+    },
+    {
+      "id": "sina-global",
+      "upstreamGroup": "sina",
+      "dataClass": "global-index",
+      "market": "GLOBAL",
+      "access": "permission-review",
+      "adapter": "em.js",
+      "evidenceUrl": "https://finance.sina.com.cn/",
+      "note": "Existing fetchGlobal descriptive JP/KR/DE/GB/IN index route; original market-local timestamp and delay unverified. Same Sina upstream; no extra publisher or permission."
+    },
+    {
       "id": "baostock",
       "upstreamGroup": "baostock",
       "dataClass": "a-share-daily",
