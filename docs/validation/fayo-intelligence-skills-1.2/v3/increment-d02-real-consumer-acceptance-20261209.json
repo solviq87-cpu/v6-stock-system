@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "originalId": "D02",
+  "originalRequirement": {
+    "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+    "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+    "line": 157,
+    "text": "D02 财务质量、市场结构及跨资产研究。继承原财报单位、修订、商誉、可比性、行业结构、跨资产时间和同主体研究的修复；沿原任务检查剩余独有字段、原文可得时点、报告期、单位、主体、跨市场错时、成分及统计样本。退出：合法真实数据和消费者有回执；无覆盖不输出确定性或伪造关联。"
+  },
+  "base": "1ea9b9c4aba95c1f7f1a0b16d5b8145f62139bcf",
+  "baseTree": "ed926280f0c5fe12e3dfe8de328711e8a8d27dda",
+  "disposition": "conditional-original-scope-acceptance-candidate",
+  "formalBefore": 28,
+  "formalAfterOnlyWhenGateSatisfied": 29,
+  "independentOfOriginal141": true,
+  "sourceEvidence": [
+    {
+      "path": "docs/function-integration/validation/financial-real-review.json",
+      "blob": "5f5b2c07fa9372b73ebeb62b3506b507075a0ae1",
+      "finding": "既有巨潮600519 2026-10-31实际财报PDF，inspect-once，193430字节，SHA256 96ba51ebf414f841bce79b3ba019927df2f795142392e12e96a9d559e96ebb9b，12页16字段，现金流消费者比值1.259930743101135；FCF缺失、评分null；不扩展授权，不伪称其他字段完整。"
+    },
+    {
+      "path": "docs/function-integration/provider-checks.json",
+      "blob": "f93e40454a176f837cc71cc564879e5aa3dc8ca2",
+      "finding": "既有12月1日隔离真实观测：行业49行、单页成分6行、海外8条；refreshExtLink实际消费者5组、10行业匹配、3只读展示；交易通知false。此来源权限仍待确认，限历史隔离回执，不据此认定完整合法历史成分或新源准入。官方WorldBank 2、Treasury 249、ECB 3条真实公开记录，归档及readBackgroundOverview展示2/5/3，未认证历史vintage。"
+    },
+    {
+      "path": "docs/function-integration/provider-szse-check.json",
+      "blob": "737e5fa054ac512530391d92040f421d7e4ec504",
+      "finding": "深交所真实两个月917行，原compareArchivedMonths消费者回执。"
+    },
+    {
+      "path": "docs/validation/fayo-s08-etf/receipts.json",
+      "blob": "0c9d54afd9eab856f14250787e95cb15742efac0",
+      "finding": "深交所2025-03/04真实450/467行，159915跟踪399006，成交额5254497.96/6684564.1万元，原比较比值1.2721603759077298；原1536/390浏览器读取同四月归档，非真机或生产。firstKnownAt 1795797213344/1795797220651，不能倒填至2025年。"
+    },
+    {
+      "path": "docs/validation/fayo-stage4-20261203/crossasset-close.evidence.json",
+      "blob": "1b7361c565b3f10f8876951d9c9a146a7250d23e",
+      "finding": "同官方月报→原CLI→journal→原研究消费者，record 3da6d012420e34ff0a4f13d736a9fea5496d934abfadce131a548dc316ded548；限成交额，净申购、同估值净值价格、份额、完整PIT不推定。"
+    },
+    {
+      "path": "docs/validation/fayo-stage4-20261203/crossasset-close.sector-review.json",
+      "blob": "32e023bd0d0bd9c6adbd1b3e4d9196f39ad95757",
+      "finding": "逐字段原结构/权重/可比性边界。"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-exit-review.json",
+      "blob": "7c305a899f7aa49eae3008c913c8ec2a49ea89df",
+      "finding": "继承先前未完成字段清单，原材料不重建。"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A19_DISCLOSED_VALUATION_RECONSTRUCTION_20261209.json",
+      "blob": "6d83e2d170b6589e33b15442b40a5f18c48409f6",
+      "finding": "复用三份财报六页真实阅览及历史双源算术；不是正式估值。"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A39_EXISTING_SOURCE_REGISTRATION_20261209.json",
+      "blob": "2a57c0fd3816ac10202bb1f3a3b5327500761283",
+      "finding": "原财务12/12、资金120估算、日线120→119；不改变来源权限，不重复计原141。"
+    }
+  ],
+  "scopeDecision": "原文要求逐项检查且合法真实数据和消费者有回执、无覆盖不输出确定性。既有财报与官方ETF/宏观真实回执、原消费者及缺项边界可作独立结案候选；不能把未授权行业观察当授权实证。未覆盖完整附件审计重述、历史成分权重、同估值ETF净值价格份额、A/H权益FX、共同压力及独立统计效应仍unknown；若独立复核认为原退出条件尚缺必要实证，不得生效。不是全字段、全市场、生产或新来源认证。",
+  "inheritedVerification": {
+    "pr": 935,
+    "commit": "1ea9b9c4aba95c1f7f1a0b16d5b8145f62139bcf",
+    "job": 148378856440,
+    "passed": 15047,
+    "total": 15047,
+    "notes": "原准确树全套已有回执，候选登记仍走原必要门禁，不新增测试。"
+  },
+  "noRuntimeChanges": true,
+  "newTests": 0,
+  "newFees": 0,
+  "productionDeployment": false,
+  "gate": "仅在本候选准确头原必要CI、实际浏览器门禁、原定审查及正常expected-head同树合并后，按原编号独立裁决生效；不能把候选或现场局部回执提前计为正式结案。若复核仍缺原退出条件，保持待验并修正候选。"
+}
