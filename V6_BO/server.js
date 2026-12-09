@@ -20135,6 +20135,8 @@ async function preBreakoutInner() {
     for (const s of (S.sectors || [])) {
       if (hot.length >= 8) break;
       if (!(s.pct >= 2.5) || !(s.mainInflow > 0)) continue;
+      // A fallback sector must not duplicate a qualified limit-up sector or its members.
+      if (hot.some(item => item.sec === s.name)) continue;
       hot.push({ sec: s.name, ztN: 0, lb: 0, ztCodes: new Set(), score: +(s.pct * 6).toFixed(0) });
     }
   }
