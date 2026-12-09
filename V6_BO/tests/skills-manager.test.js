@@ -22,7 +22,7 @@ test('original A17 A23 A28 A39 A44 A45 share registered routes and cannot activa
   17:['akshare-em-daily','akshare-em-minute','akshare-sina-minute','akshare-sina-daily','akshare-tencent-daily'],
   23:['baostock'],
   28:['akshare-em-daily','eastmoney-public-history','yfinance','yfinance-hk'],
-  39:['eastmoney','tencent','sina'],
+  39:['eastmoney','tencent','sina','eastmoney-public-history','cninfo','eastmoney-financials','eastmoney-stock-flow'],
   44:['eastmoney','tencent','sina'],
   45:['yfinance','sec-edgar','ecb']
  };

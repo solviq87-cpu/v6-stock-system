@@ -8,6 +8,26 @@
   "identityPolicy": "SDK wrappers are not independent upstream publishers; multi:* means upstream cannot be uniquely attributed without exact feed-level provenance",
   "sources": [
     {
+      "id": "eastmoney-financials",
+      "upstreamGroup": "eastmoney",
+      "dataClass": "cn-financial-period",
+      "market": "CN",
+      "access": "permission-review",
+      "adapter": "public-stock-financials.js",
+      "evidenceUrl": "https://emweb.securities.eastmoney.com/PC_HSF10/NewFinanceAnalysis/Index",
+      "note": "Existing original report-period and quarterly financial adapter; separate contract from quote. Historical receipts do not grant permission, cost certification, dispatch or production activation."
+    },
+    {
+      "id": "eastmoney-stock-flow",
+      "upstreamGroup": "eastmoney",
+      "dataClass": "a-share-funds",
+      "market": "CN",
+      "access": "permission-review",
+      "adapter": "public-market-context.js",
+      "evidenceUrl": "https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get",
+      "note": "Existing stockFlow route (raw evidence label eastmoney:stockFlow); vendor order-size estimate in CNY, not independent cash flow or market timestamp. Rights and fees unverified; registration only."
+    },
+    {
       "id": "eastmoney",
       "upstreamGroup": "eastmoney",
       "dataClass": "a-share-quote",

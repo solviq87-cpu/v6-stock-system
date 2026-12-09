@@ -12,9 +12,18 @@ const {projectPushLogDelivery}=require('../src/core/notification-delivery-view')
 const {normalizeRiskReceipt}=require('../src/core/risk-alert-lifecycle');
 const {inspectReleaseProvenance}=require('../src/core/release-provenance');
 const report=()=>inventoryReport(cfg,registeredSourceRows(),require('../package.json').scripts,()=>true);
-test('A-share skills refer to one exact route without extra source calls or publisher votes',()=>{
+test('A-share skills share exact quote routes while registered financial and funds routes grant no extra calls or publisher votes',()=>{
  const r=report(),ids=['astock-data-source','a-shares-data','a-stock-data'];
- for(const id of ids){const c=r.candidates.find(x=>x.id===id);assert.equal(c.exactRouteReview.uniqueRouteCount,3);assert.equal(c.exactRouteReview.sharedRouteCount,3);assert.equal(c.exactRouteReview.actualDispatchAllowed,false);}
+ for(const id of ids){
+  const c=r.candidates.find(x=>x.id===id),a39=id==='a-shares-data';
+  assert.deepEqual(c.sourceRoutes.map(x=>x.id),a39?['eastmoney','tencent','sina','eastmoney-public-history','cninfo','eastmoney-financials','eastmoney-stock-flow']:['eastmoney','tencent','sina']);
+  assert.equal(c.exactRouteReview.uniqueRouteCount,a39?7:3);assert.equal(c.exactRouteReview.sharedRouteCount,a39?4:3);assert.equal(c.exactRouteReview.actualDispatchAllowed,false);
+ }
+ for(const id of ['eastmoney-financials','eastmoney-stock-flow']){
+  const matches=r.sourceRouteReview.routes.filter(x=>x.id===id);assert.equal(matches.length,1);
+  assert.equal(matches[0].upstreamGroup,'eastmoney');assert.equal(matches[0].access,'permission-review');
+  assert.equal(matches[0].exactRouteAuthorization,'not-verified');assert.equal(matches[0].feeVerified,false);assert.equal(matches[0].actualCallVerified,false);assert.equal(matches[0].productionEnableAllowed,false);
+ }
  for(const id of ['eastmoney','tencent','sina']){const matches=r.sourceRouteReview.routes.filter(x=>x.id===id);assert.equal(matches.length,1);assert.ok(ids.every(n=>matches[0].candidateIds.includes(n)));assert.equal(matches[0].exactRouteAuthorization,'not-verified');}
  assert.equal(r.sourceRouteReview.uniqueReferencedRoutes,new Set(cfg.candidates.flatMap(c=>c.routeIds)).size);assert.equal(r.sourceRouteReview.independentPublishersVerified,0);
  const g=buildReport(require('../config/system-governance.json'),r,()=>true);assert.equal(g.productionVerifiedCount,0);
