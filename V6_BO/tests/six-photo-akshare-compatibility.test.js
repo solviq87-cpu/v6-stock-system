@@ -139,3 +139,24 @@ test('an invalid calendar date in the Sina response never receives the requested
  assert.equal(result.reason, 'invalid-bar-source-date');
  assert.equal(result.data, undefined);
 });
+
+test('Eastmoney AKShare daily and minute responses keep requested bars before the 200-record cap', () => {
+ for (const [id,key,suffix] of [['akshare.daily','日期',''],['akshare.minute.em','时间',' 09:35:00']]) {
+  const wanted = ['2026-11-02'+suffix,'2026-11-06'+suffix];
+  const outside = Array.from({length:201},(_,i)=>new Date(Date.UTC(2026,10,9+i)).toISOString().slice(0,10)+suffix);
+  const {result,calls}=runWorker(id,{dates:[...outside,...wanted]});
+  assert.equal(calls.length,1);
+  assert.deepEqual(result.data.records.map(row=>row[key]),wanted);
+  assert.equal(result.data.truncated,false);
+  const entry=buildBank(reportFor(id,result),now).sources.find(row=>row.id===id);
+  assert.deepEqual(entry.records.map(row=>row.date),['2026-11-02','2026-11-06']);
+  assert.equal(entry.canTrade,false);
+  for(const [date,reason] of [[outside[0],'no-bars-in-requested-window'],['2026-11-31'+suffix,'invalid-bar-source-date']]){
+   const rejected=runWorker(id,{dates:[date]});
+   assert.equal(rejected.calls.length,1);
+   assert.equal(rejected.result.status,'unavailable');
+   assert.equal(rejected.result.reason,reason);
+   assert.equal(rejected.result.data,undefined);
+  }
+ }
+});
