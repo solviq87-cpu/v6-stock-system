@@ -1356,6 +1356,11 @@ test('local model auto-registration writes audited candidate once while holding 
  for(let i=0;i<56;i++){const e=episode(i),ff=path.join(dir,'f'+i+'.json'),rf=path.join(dir,'r'+i+'.json');fs.writeFileSync(ff,JSON.stringify(e.features));fs.writeFileSync(rf,JSON.stringify(e.report));entries.push({featuresFile:ff,reportFile:rf});}
  fs.writeFileSync(manifestFile,JSON.stringify({schemaVersion:1,episodes:entries}));const now=at(dates[60],'16:05:00');
  assert.equal(runShadowWorker({manifestFile,outputDir,now}).status,'shadow-updated');
+ // The original asynchronous registration deliberately seals the actual
+ // response-receipt wall clock. Keep this synthetic timeline consistent
+ // with the real completion clock rather than backdating the candidate.
+ let wallNow=now+1000;
+ t.mock.method(Date,'now',()=>wallNow);
  let calls=0,locked=false,onInference=null;const model='qwen3:4b',digest='a'.repeat(64);
  const server=http.createServer((req,res)=>{calls++;let body='';req.on('data',x=>body+=x);req.on('end',()=>{locked=fs.existsSync(path.join(outputDir,'.shadow-worker.lock'));res.setHeader('content-type','application/json');if(req.url==='/api/tags')return res.end(JSON.stringify({models:[{name:model,digest}]}));const p=JSON.parse(body),f=JSON.parse(p.messages[1].content).factors;const candidateWeights=Object.fromEntries(f.map(x=>[x.id,x.referenceCandidateWeight]));onInference?.();res.end(JSON.stringify({model,done:true,message:{role:'assistant',content:JSON.stringify({candidateWeights,rationale:'research'})}}));});});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
@@ -1382,6 +1387,37 @@ test('local model auto-registration writes audited candidate once while holding 
  assert.equal(calls,3);noPublication();calls=0;
  const result=await runRegisterAuto({manifestFile,outputDir,now});assert.equal(result.candidateMethod,'ollama-native-structured');assert.equal(locked,true);assert.equal(calls,3);assert.equal(fs.existsSync(path.join(outputDir,'.shadow-worker.lock')),false);
  const registration=latestCandidateRegistration(outputDir,latestAccepted(outputDir),null);assert.equal(registration.modelProvenance.method,'ollama-native-structured');assert.equal(registration.modelProvenance.digest,digest);assert.equal(registration.modelProvenance.hypothesis.label,'model-hypothesis');assert.equal(registration.modelProvenance.hypothesis.rationale,'research');assert.match(registration.modelProvenance.candidateBindingFingerprint,/^[a-f0-9]{64}$/);assert.equal(registration.modelProvenance.outputReview.autoPromotion,false);assert.throws(()=>runRegisterAuto({manifestFile,outputDir,now}),/已存在预注册候选/);assert.equal(calls,3);
+ // L36: consume the SAME model-bound preregistration in the original worker.
+ // The endpoint and price/feature episodes are synthetic protocol fixtures.
+ // No actual model accuracy, live prices or production promotion is claimed.
+ assert.equal(registration.fingerprint,result.fingerprint);
+ assert.equal(registration.registeredAt,wallNow);
+ const waiting=runShadowWorker({manifestFile,outputDir,now:wallNow,requirePreRegistration:true});
+ assert.equal(waiting.status,'skipped-awaiting-post-prereg-signals');
+ assert.equal(waiting.preregistrationFingerprint,registration.fingerprint);
+ for(let i=61;i<66;i++){
+  const e=episode(i),ff=path.join(dir,'f'+i+'.json'),rf=path.join(dir,'r'+i+'.json');
+  fs.writeFileSync(ff,JSON.stringify(e.features));fs.writeFileSync(rf,JSON.stringify(e.report));
+  entries.push({featuresFile:ff,reportFile:rf});
+ }
+ fs.writeFileSync(manifestFile,JSON.stringify({schemaVersion:1,episodes:entries}));
+ wallNow=at(dates[70],'16:05:00');
+ const checked=runShadowWorker({manifestFile,outputDir,now:wallNow,requirePreRegistration:true});
+ assert.ok(['shadow-updated','shadow-retained','paused-shadow-decay'].includes(checked.status),checked.status);
+ const reportFile=fs.readdirSync(outputDir).find(x=>x.startsWith('shadow-')&&x.includes(checked.fingerprint.slice(0,12)));
+ assert.ok(reportFile);
+ const evaluated=JSON.parse(fs.readFileSync(path.join(outputDir,reportFile),'utf8'));
+ assert.equal(evaluated.preregistration.registrationFingerprint,registration.fingerprint);
+ assert.equal(evaluated.preregistration.status,'candidate-committed-before-new-signal');
+ assert.equal(evaluated.preregistration.holdoutFirstDay,dates[61]);
+ assert.deepEqual(evaluated.proposedShadowWeights,registration.candidateWeights);
+ assert.equal(evaluated.freshHoldoutOnly,true);
+ assert.equal(evaluated.trialAudit.status,'consumed');
+ assert.equal(evaluated.globalTrialBudget.consumedThisRun,true);
+ assert.equal(evaluated.productionWeightsChanged,false);
+ assert.equal(evaluated.canTrade,false);
+ assert.equal(calls,3,'evaluating a sealed candidate must not request a new hypothesis');
+
 });
 test('unchanged local review is sealed once and reused without inference or a trial',async t=>{
  const http=require('node:http'),dir=fs.mkdtempSync(path.join(os.tmpdir(),'v6-local-model-retain-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));const outputDir=path.join(dir,'private'),manifestFile=path.join(dir,'manifest.json'),entries=[];

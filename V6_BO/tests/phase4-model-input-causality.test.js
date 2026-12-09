@@ -6,10 +6,10 @@ const scannerPath=path.resolve(__dirname,'../src/strategy/research-v2-universe-s
 // Instrument the trainer and original ledger boundary, not the sample builder.
 // No trained-performance assertion is made by these input-level counterexamples.
 function harness(){
- const module={exports:{}},fits=[],scans=[],runs=[];
+ const module={exports:{}},fits=[],fitEnvironments=[],scans=[],runs=[];
  const req=id=>{
   if(id==='node:child_process')return {spawnSync(_bin,_args,opts){
-   const p=JSON.parse(opts.input);fits.push(p);
+   const p=JSON.parse(opts.input);fits.push(p);fitEnvironments.push(opts.env);
    return {status:0,stdout:JSON.stringify({version:'isolated-matrix-fixture',modelVersions:{ridge:'fixture'},scores:{ridge:p.test.map(()=>0)}})};
   }};
   if(id==='./research-v2-position-ledger-backtest')return {ledgerBacktest(opts){
@@ -21,7 +21,7 @@ function harness(){
   return require(id.startsWith('.')?path.resolve(path.dirname(sourcePath),id):id);
  };
  new Function('require','module','exports','__dirname',fs.readFileSync(sourcePath,'utf8'))(req,module,module.exports,path.dirname(sourcePath));
- return {run:module.exports.modelExperiment,fits,scans,runs};
+ return {run:module.exports.modelExperiment,fits,fitEnvironments,scans,runs};
 }
 function fixture(){
  const dates=[];for(let i=0;dates.length<104;i++){const d=new Date(Date.UTC(2025,0,2+i));if(d.getUTCDay()%6!==0)dates.push(d.toISOString().slice(0,10));}
@@ -131,4 +131,21 @@ test('the explicitly selected simulated legacy input preserves simulation proven
  assert.equal(harness().run(d).trainingRows,130);
  d.stocks[0].bars[59].withdrawn=true;
  assert.equal(harness().run(d).trainingRows,104);
+});
+
+
+test('B12 model trainer receives only the fixed runtime environment and no service credentials or startup overrides',()=>{
+ const keys=['V6_B12_SYNTHETIC_SECRET','PYTHONPATH','PYTHONHOME','HTTP_PROXY','OMP_NUM_THREADS'];
+ const saved=Object.fromEntries(keys.map(key=>[key,process.env[key]]));
+ try{
+  for(const key of keys)process.env[key]='synthetic-b12-probe';
+  const h=harness();h.run(fixture());assert.equal(h.fitEnvironments.length,1);
+  const env=h.fitEnvironments[0];
+  const expected=['PATH','LANG','OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS',...(process.env.SystemRoot?['SystemRoot']:[])];
+  assert.deepEqual(Object.keys(env).sort(),expected.sort());
+  for(const key of keys.slice(0,-1))assert.equal(Object.hasOwn(env,key),false,key);
+  assert.equal(env.PATH,process.env.PATH||'/usr/bin:/bin');
+  assert.equal(env.LANG,'C.UTF-8');
+  for(const key of ['OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS'])assert.equal(env[key],'1');
+ }finally{for(const key of keys){if(saved[key]===undefined)delete process.env[key];else process.env[key]=saved[key];}}
 });

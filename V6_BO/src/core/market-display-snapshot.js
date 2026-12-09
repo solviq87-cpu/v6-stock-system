@@ -14,6 +14,13 @@ const forbidden = /secret|token|password|credential|cookie|account|cash|balance|
 const denied=new Set(['canTrade','canNotify','verifiedLive','certifiedLive','canExecute','canTrain','autoPromotion']);
 const {quoteSnapshotFields}=require('./quote-observation-view');
 const validTime=at=>Number.isSafeInteger(at)&&at>0&&at<=8e15;
+// Display-only identity, inherited from the original durable universe publisher.
+// Never attach an unrelated in-memory generation to a restored receipt time.
+const publicationVersion=(at,version,cutoff)=>validTime(at)&&at<=cutoff&&typeof version==='string'&&/^[a-f0-9]{64}$/.test(version)?version:null;
+function savedPublication(receipt,fields,cutoff){
+ const version=receipt&&receipt.at===fields.stocksAt?publicationVersion(receipt.at,receipt.version,cutoff):null;
+ return version?{at:receipt.at,version}:null;
+}
 const dayOf = at => validTime(at)
   ? new Date(at + 8 * 3600000).toISOString().slice(0,10).replaceAll('-','') : '';
 const validDay = day => typeof day === 'string' && /^\d{8}$/.test(day) &&
@@ -165,6 +172,7 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
     {
       const fields=Object.fromEntries(MARKET_FIELDS.filter(k=>k in data.fields&&validField(k,data.fields[k])).map(k=>[k,safe(data.fields[k])]));
       saved={schemaVersion:1,day:data.day,capturedAt:data.capturedAt,fields,
+        stockPublication:savedPublication(data.stockPublication,fields,data.capturedAt),
         fieldDays:Object.fromEntries(Object.keys(fields).map(key=>[key,marketFieldDay(key,fields,data.capturedAt,isSessionDay)])),mood:safe(data.mood)};
     }
     }
@@ -185,13 +193,18 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
     if(canCapture) {
       const previous=saved?.day===sourceDay?saved.fields:{};
       const fields={...previous},fieldDays=saved?.day===sourceDay?{...saved.fieldDays}:{};
+      let stockPublication=saved?.day===sourceDay?saved.stockPublication:null;
       for(const key of MARKET_FIELDS) if((replaceCurrent || !populated(fields[key])) && (populated(state[key]) || !(key in fields))) {
         if(state[key]!==undefined && validField(key,state[key])) {
           fields[key]=safe(state[key]);
+          if(key==='stocksAt'){
+            const version=Array.isArray(state.stocks)&&state.stocks.length?publicationVersion(state.stocksAt,state.stocksVersion,now):null;
+            stockPublication=version?{at:state.stocksAt,version}:null;
+          }
           fieldDays[key]=marketFieldDay(key,state,now,isSessionDay);
         }
       }
-      const next={schemaVersion:1,day:sourceDay,capturedAt:now,fields,fieldDays,mood:(!replaceCurrent&&saved?.day===sourceDay&&saved.mood)||safe(mood)||null};
+      const next={schemaVersion:1,day:sourceDay,capturedAt:now,fields,stockPublication,fieldDays,mood:(!replaceCurrent&&saved?.day===sourceDay&&saved.mood)||safe(mood)||null};
       saved=next;dirty=true;
     }
     // A failed/throttled write still needs to be retried after the market closes,
@@ -218,6 +231,14 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
       const fields={};
       for(const key of MARKET_FIELDS) if(key in saved.fields &&
           (retained || ((!sourceDay || sourceDay===saved.day) && !populated(state[key])))) fields[key]=safe(saved.fields[key]);
+      // A restored timestamp and its generation are one identity. Do not
+      // persist another full universe or overwrite any execution-state rows.
+      if(retained||Object.hasOwn(fields,'stocksAt')){
+        if(!Object.hasOwn(fields,'stocksAt'))fields.stocksAt=null;
+        const receipt=savedPublication(saved.stockPublication,fields,now);
+        fields.stocksVersion=receipt?.version??null;
+        if(!receipt||state.stocksAt!==receipt.at||state.stocksVersion!==receipt.version)fields.stocks=[];
+      }
       return {state:{...state,...fields},mood:retained?safe(saved.mood):mood,
         meta:{trading,isSnapshot:retained,snapshotRetained:retained,snapshotDay:saved.day,
           snapshotCapturedAt:saved.capturedAt,snapshotFieldDays:{...saved.fieldDays},snapshotSource:'last-valid-provider-quotes',marketFrozen:retained,canTrade:false}};

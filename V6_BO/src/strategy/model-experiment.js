@@ -149,7 +149,10 @@ function modelExperiment(options) {
   }
   const fit=spawnSync(process.env.V6_MODEL_PYTHON||'python3',[path.join(__dirname,'../../tools/fit-market-models.py')],{
     input:JSON.stringify({x,y,test,models,...(models.includes('lightgbmRanker')?{groups:[...trainingDays.values()]}:{})}),encoding:'utf8',timeout:180000,maxBuffer:128*1024*1024,
-    env:{...process.env,OMP_NUM_THREADS:'1',OPENBLAS_NUM_THREADS:'1',MKL_NUM_THREADS:'1'}});
+    // The trainer needs the interpreter search path, not the service's secrets,
+    // credentials, proxy settings or Python startup overrides.
+    env:{PATH:process.env.PATH||'/usr/bin:/bin',LANG:'C.UTF-8',...(process.env.SystemRoot?{SystemRoot:process.env.SystemRoot}:{}),
+      OMP_NUM_THREADS:'1',OPENBLAS_NUM_THREADS:'1',MKL_NUM_THREADS:'1'}});
   if(fit.error||fit.status!==0)throw Error('模型训练失败 '+(fit.error?.message||fit.stderr.trim()));
   const {version,scores,modelVersions}=JSON.parse(fit.stdout);
   if(!scores||models.some(name=>!Array.isArray(scores[name])||scores[name].length!==rows.length||
