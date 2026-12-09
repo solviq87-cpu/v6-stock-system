@@ -78,3 +78,26 @@ test('changing an installed source manifest without restarting cannot attest the
 test('invalid application roots are harmless unknown evidence',()=>{
  assert.equal(inspectReleaseProvenance({appRoot:null}).reason,'release-absolute-root-required');
 });
+
+test('unmanifested static configuration is not covered by an otherwise valid source receipt',t=>{
+ const f=fixture(t),dir=path.join(f.app,'config/push-rules');fs.mkdirSync(dir,{recursive:true});
+ fs.writeFileSync(path.join(dir,'mandatory.v1.json'),'{}');
+ assert.equal(inspect(f).reason,'release-unmanifested-executable');
+ fs.rmSync(path.join(f.app,'config'),{recursive:true});
+ // Private root settings are deliberately excluded from the source manifest.
+ fs.writeFileSync(path.join(f.app,'config.json'),'{}');
+ assert.equal(inspect(f).status,'verified-local-manifest');
+});
+test('same-SHA manifest replacement cannot certify a process captured before configuration changed',t=>{
+ const f=fixture(t),name='config/intelligence-skills.json',file=path.join(f.app,name);
+ fs.mkdirSync(path.dirname(file),{recursive:true});f.files[name]='{"revision":1}';fs.writeFileSync(file,f.files[name]);f.manifest();
+ f.running=captureRunningRelease({appRoot:f.app,appVersion:'20261126test'});
+ assert.match(f.running.manifestSha256,/^[a-f0-9]{64}$/);
+ assert.equal(inspect(f).verifiedInstalled,true);
+ f.files[name]='{"revision":2}';fs.writeFileSync(file,f.files[name]);f.manifest();
+ const result=inspect(f);assert.equal(result.sourceSha,sha);assert.equal(result.runningMatches,false);
+ assert.equal(result.verifiedInstalled,false);assert.equal(result.reason,'running-source-binding-mismatch-or-missing');
+ assert.notEqual(result.manifestSha256,f.running.manifestSha256);
+ const current=captureRunningRelease({appRoot:f.app,appVersion:'20261126test'});
+ assert.equal(inspectReleaseProvenance({appRoot:f.app,running:current}).verifiedInstalled,true);
+});
