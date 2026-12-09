@@ -64,6 +64,8 @@ CI失败47554648088已定位：gateway-before.log两行尾随空格导致diff --
 
 ## 上游离线契约实跑与依赖阻塞解除
 
+> **2026-12-09 原141-B12 安全续接（候选）**：原审计入口现在要求已存在的 Linux Bubblewrap/prlimit、独立审计 venv 及支持安全 tar 提取的 Python；仅导出两份固定 Git 对象，不读取执行当前工作树、未跟踪文件或 .git，不运行上游安装脚本。原四类测试与 Python egress 守卫保留，额外要求隔离网络、清空环境、只读挂载原件和审计依赖、独立临时目录及有界资源，无不隔离降级。旧 69/100 条历史实际回执仍是旧 Python 层隔离，不能改称系统级沙箱。实际本地候选源码和内嵌 worker 语法通过，合成 Git 仓库验证固定对象导出（忽略被修改的工作树和未跟踪私有标记）、错 SHA、符号链接拒绝；当前环境 bwrap 缺失且上游 Git DNS 失败，实际隔离审计未运行，B12 仍待原运行及完整范围验收。无生产程序、凭据、安装、外部行情、费用或正式计数变更。回退仅撤本审计入口及本批记录，保留原历史证据。
+
 本轮以锁定Node安装命令补齐现有TypeScript（npm ci --prefix V6_BO --omit=optional --ignore-scripts --no-audit --no-fund），未变更package/lock文件。原CI策略五文件54/54通过、无跳过。之前本地缺依赖失败保留为历史，不能与远端diff格式失败混为同一原因。
 
 独立审计venv安装requests==2.32.5、pandas==2.3.3、openpyxl==3.1.5；实际完整解析版本见audit-python-freeze.txt，不属于生产依赖。运行：

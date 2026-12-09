@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-A39-existing-source-registration-evidence",
+  "originalId": "A39",
+  "baseCommit": "386ab60c026bf38706c46e56aa80f37707949377",
+  "originalRequirement": "A股行情、历史K线、基本面、财务及资金；纳入统一数据源注册表，不重复建设行情层。",
+  "originalTaskbook": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_A.txt",
+  "scope": "仅为两个已存在且有历史原始证据的接口补登记和原字段审查；既有3报价、历史日线及公告路线复用，不启用、无新采集器，不继承报价权利。",
+  "productionReadOnly": {
+    "historicalResearchBundleSha256": "e40a283dc46b991e2f03dd8cd593ae79d7973584ff0aa433276d45397fdb46cd",
+    "historicalRawHistory": {
+      "sha256": "584552aea8cb0afe024c7d73f60acfb0ceffc0af7590b3ef65c3627c9e5619fc",
+      "rawRows": 120,
+      "archivedRows": 119
+    },
+    "financialPeriod": {
+      "sha256": "c1a22f8938b85de96d440058fcfaa71f47ab158dec628ff0424d65b9c60e52f9",
+      "rawRows": 12,
+      "archivedRows": 12
+    },
+    "financialQuarter": {
+      "sha256": "be64e4ca7c25b45026dca31f40f680f022a2a8770bf0df6fb17f3e44f2c82543",
+      "rawRows": 12,
+      "archivedRows": 12
+    },
+    "stockFlow": {
+      "sha256": "03a5d76c51e2bcc20b00d69006be091dc3e3404e94d445c447937dc0da4d8a4e",
+      "rawRows": 120,
+      "archivedRows": 120,
+      "sourceTimestamp": null,
+      "unit": "CNY",
+      "basis": "vendor-order-size-estimate"
+    }
+  },
+  "inheritedQuote": "V6_BO/tests/public-quote-real-sample-20261110.test.js",
+  "inheritedHistoricalSDK": "V6_BO/integration/six-photo-final-live-20261106bi.json",
+  "registry": {
+    "before": 122,
+    "after": 124,
+    "upstreamPublisherGroups": 73,
+    "guardedResearchRoutes": 2,
+    "oldRowsPreserved": true,
+    "originalCandidates": 51,
+    "newRouteIds": [
+      "eastmoney-financials",
+      "eastmoney-stock-flow"
+    ],
+    "authorizationGranted": false
+  },
+  "checks": {
+    "method": "V8 isolated execution of original registry and updated readiness source with actual JSON; session stub unused in no-probe path; JS syntax only for existing test files; exact native CI and browser required",
+    "summary": {
+      "registeredRoutes": 124,
+      "cataloguedPublisherGroups": 73,
+      "namedAdapterCodeReviewedRoutes": 23,
+      "guardedResearchRoutes": 2
+    },
+    "fieldReview": [
+      {
+        "needId": "cn-financial-period",
+        "routes": [
+          "eastmoney-financials"
+        ],
+        "dispatchAllowed": false,
+        "authorizationVerified": false
+      },
+      {
+        "needId": "cn-stock-funds",
+        "routes": [
+          "eastmoney-stock-flow"
+        ],
+        "dispatchAllowed": false,
+        "authorizationVerified": false
+      }
+    ]
+  },
+  "remaining": "真实历史样本只证明旧档及原消费者投影；同名外部来源身份、实际用途/费用权利及当前合法供给仍未知。原资金估算不是真实交易净额，不把旧档冒充当前市场，不提前销账。",
+  "formalDelta": 0,
+  "additionalExternalFees": 0,
+  "productionWrites": 0,
+  "newTests": 0
+}

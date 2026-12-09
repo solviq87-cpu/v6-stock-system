@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {run}=require('../scripts/audit-data-source-readiness');
 
 test('reviewed fields preserve known schema, unknown permissions and unmapped facts',()=>{
- const catalog=run(['--need']);assert.equal(catalog.needIds.length,9);
+ const catalog=run(['--need']);assert.equal(catalog.needIds.length,10);
  for(const id of catalog.needIds){
   const result=run(['--need',id]);
   assert.equal(result.schemaStatus,'fields-documented');
@@ -16,8 +16,11 @@ test('reviewed fields preserve known schema, unknown permissions and unmapped fa
  assert.equal(ann.schemaStatus,'fields-not-documented');assert.equal(ann.routes[0].declaredAccess,'permission-review');
  const daily=run(['--need','cn-daily-bars']);assert.deepEqual(daily.routes.map(r=>r.upstreamGroup),['eastmoney','eastmoney']);
  const financial=run(['--need','cn-financial-period','operatingCashToProfit']);
- assert.equal(financial.unregisteredImplementation.source,'eastmoney-financials');
- assert.equal(financial.unregisteredImplementation.declaredAccess,null);assert.deepEqual(financial.routes,[]);
+ assert.equal(financial.unregisteredImplementation,undefined);assert.deepEqual(financial.routes.map(r=>r.id),['eastmoney-financials']);
+ assert.equal(financial.routes[0].declaredAccess,'permission-review');assert.equal(financial.routes[0].upstreamGroup,'eastmoney');
+ const funds=run(['--need','cn-stock-funds','mainNetInflow','sourceTimestamp']);
+ assert.deepEqual(funds.routes.map(r=>r.id),['eastmoney-stock-flow']);assert.equal(funds.routes[0].declaredAccess,'permission-review');
+ assert.equal(funds.routes[0].upstreamGroup,'eastmoney');assert.equal(funds.actualFieldCoverage,null);assert.equal(funds.dispatchAllowed,false);
  assert.throws(()=>run(['--need','__proto__']));
  assert.throws(()=>run(['--need','cn-quote',...Array(25).fill('code')]));
  assert.throws(()=>run(['--need','cn-quote','--demand']));

@@ -3608,7 +3608,11 @@
       "routeIds": [
         "eastmoney",
         "tencent",
-        "sina"
+        "sina",
+        "eastmoney-public-history",
+        "cninfo",
+        "eastmoney-financials",
+        "eastmoney-stock-flow"
       ],
       "upstreamHint": null,
       "upstreamVersion": null,
