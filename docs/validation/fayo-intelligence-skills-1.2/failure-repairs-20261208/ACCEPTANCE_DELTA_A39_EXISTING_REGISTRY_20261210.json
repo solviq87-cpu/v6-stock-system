@@ -1,18 +1,19 @@
 {
   "schemaVersion": 1,
-  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "kind": "original141-accepted-evidence-index-supplement",
   "date": "2026-12-10",
   "sourceCommit": "bcd7db40bf6e52bc9b343777d8a45d1f41ad2af3",
   "priorLedger": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_L37_E05_F01_FIELD_20261209.json",
-  "scopeRule": "仅补原A39既有路线归并、统一注册和原能力覆盖的正式登记；不重新实现、接入或启用第三方，不附加B01/B02/B43等独立原编号的生产/授权条件。历史157/182执行检查点保留为待对账成果，按唯一原ID去重，不直接将其作为当前Git正式台账基线。",
+  "scopeRule": "A39已由#935正式结案，本文件仅补索引，不新增原编号、不重复计数。正式基线128/141+29/41=157/182。",
   "activation": {
     "merged": false,
-    "condition": "本候选准确头通过现有必需CI、实际浏览器、提交覆盖和原范围审核并正常同树合并后，仅按唯一A39销账一次；如果已有正式同ID登记则只补引用、不增量。"
+    "condition": "仅补索引引用，合并不改变正式计数。",
+    "formalReceipt": "https://github.com/solviq87-cpu/v6-stock-system/pull/935#issuecomment-7555161862"
   },
   "changes": [
     {
       "id": "A39",
-      "acceptedCandidate": true,
+      "acceptedCandidate": false,
       "originalTaskbook": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_A.txt",
       "originalAuthorityLine": 62,
       "originalTarget": "A股行情、历史K线、基本面、财务及资金数据；纳入统一数据源注册表，不重复建设行情层。",
@@ -95,17 +96,22 @@
         "conclusion": "success"
       },
       "finding": "原A39统一数据源注册目标对应已有行情、日线、公告、基本面/财务、资金路由；#935补登记既有财务和个股资金路由，复用同一东财上游，未重复建设行情层；当前配置、原候选51及登记124与已合并源码保持相同blob。旧候选证据的formalDelta=0为准备期边界，本登记仅在后续正常合并后独立生效。",
-      "retainedBoundary": "不认证同名第三方项目已安装或获授权，不启用新采集器，不认证当前生产实际供数、独立上游、费用权利或资金估计为真实成交净额，不代签B01/B02/B43/L01/L16/B12；此前历史执行记录与候选保留。"
+      "retainedBoundary": "不认证同名第三方项目已安装或获授权，不启用新采集器，不认证当前生产实际供数、独立上游、费用权利或资金估计为真实成交净额，不代签B01/B02/B43/L01/L16/B12；此前历史执行记录与候选保留。",
+      "alreadyAccepted": true
     }
   ],
   "summary": {
     "denominator": 141,
-    "proposedUniqueIds": [
-      "A39"
-    ],
-    "conditionalIncrement": 1,
+    "proposedUniqueIds": [],
+    "conditionalIncrement": 0,
     "productionFullyAccepted": false,
-    "additionalFees": 0
+    "additionalFees": 0,
+    "formalBaseline": {
+      "original141": 128,
+      "original41": 29,
+      "total": 157,
+      "remaining": 25
+    }
   },
   "operations": {
     "runtimeChanges": 0,
