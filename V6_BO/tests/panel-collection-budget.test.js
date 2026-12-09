@@ -31,18 +31,24 @@ test('two real desktop startup blocks read cloud state without triggering suppli
 test('display-only and scheduled unverified external linkage cannot consume a notification marker',async()=>{
  const start=source.indexOf('async function refreshExtLink('),end=source.indexOf('\nasync function refreshGlobalForDisplay(',start);
  assert.ok(start>0&&end>start);
- let sends=0;
+ const helperStart=source.indexOf('function boardQuotePublication()'),helperEnd=source.indexOf('async function scanPreBreakout(',helperStart);
+ assert.ok(helperStart>0&&helperEnd>helperStart);
+ const at=Date.now();let sends=0;
  const c=vm.createContext({Date,Map,Set,console,EXT_PUSH_GAP:7200000,
   EXT_MAP:[{name:'fixture',exts:['usIXIC'],keys:['fixture-sector']}],
-  S:{global:[{code:'usIXIC',name:'fixture-index',pct:2}],extCache:{at:Date.now(),
-   sectors:[{name:'fixture-sector',node:'fixture-node',pct:2}],stocks:new Map([['fixture-node',[{code:'600000',name:'fixture',pct:2,price:10,turnover:3}]]])}},
+  S:{global:[{code:'usIXIC',name:'fixture-index',pct:2}],stocks:[{code:'600000',name:'fixture',pct:2,price:11,turnover:3}],
+   stocksAt:at,stocksVersion:'fixture-publication',extCache:{at,
+   sectors:[{name:'fixture-sector',node:'fixture-node',pct:2}],stocks:new Map([['fixture-node',[{code:'600000',name:'fixture',pct:9,price:10,turnover:99}]]])}},
   em:{fetchExtQuotes:async()=>[]},A:{isJunkName:()=>false},capTooSmall:()=>false,
   reviewSnapshotFields:row=>row,reviewedRows:rows=>rows,isTradingTime:()=>true,
   sign:value=>value>0?'+':'',recommendationSendOptions:()=>({}),pushAll:()=>{sends++;}});
- vm.runInContext(source.slice(start,end),c);
+ vm.runInContext(source.slice(helperStart,helperEnd)+'\n'+source.slice(start,end),c);
  await c.refreshExtLink({notify:false});assert.equal(sends,0);assert.equal(c.S.extPushed,undefined);
  await c.refreshExtLink();assert.equal(sends,0);assert.equal(c.S.extPushed,undefined);
  assert.equal(c.S.extLink.groups[0].decisionEligible,false);assert.equal(c.S.extLink.groups[0].strength,null);
+ assert.equal(c.S.extLink.domesticQuoteStatus,'matched-publication');assert.equal(c.S.extLink.quoteCoverage.matched,1);
+ assert.equal(c.S.extLink.picks.length,1);assert.equal(c.S.extLink.picks[0].price,11);assert.equal(c.S.extLink.picks[0].pct,2);
+ assert.equal(c.S.extLink.picks[0].canNotify,false);assert.equal(c.S.extLink.picks[0].canTrade,false);
 });
 
 test('real HTTP refresh aliases and two clients share cached recollection without invoking the trading hook',async t=>{
