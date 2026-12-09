@@ -41,6 +41,25 @@ test('abnormal movement alerts require a configured private channel, a primary t
  assert.deepEqual(Array.from(sent[0].options.batch,r=>r.code),[code]);
 });
 
+test('L01 abnormal movement cache does not publish a superseded stock batch',async()=>{
+ const source=fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');
+ const fn=/async function scanAbnormalMove\(opts = \{\}\) \{[\s\S]*?\n\}\n/.exec(source);
+ assert.ok(fn);
+ const S={stocks:[{code,name:'隔离样本',price:10,pct:2}],stocksAt:now-1000,stocksVersion:'a'.repeat(64)};
+ let calls=0,advance=false;
+ class Clock extends Date{static now(){return now;}}
+ const ctx={S,Date:Clock,_abMoveCache:{ts:0,data:null,busy:false},ABMOVE_CACHE_MS:60000,
+  A:{isJunkName:()=>false},capTooSmall:()=>false,abMoveThreshold:()=>20,reviewSnapshotFields:()=>({}),sectorOfStock:()=>'',console,
+  klineRows:async()=>{calls++;if(advance){advance=false;S.stocks=[{...S.stocks[0],price:12}];S.stocksAt=now-250;S.stocksVersion='c'.repeat(64);}return [{close:10},{close:10},{close:11},{close:12,date:day}];}};
+ const scan=vm.runInNewContext(fn[0]+'\nscanAbnormalMove',ctx);
+ const first=await scan();assert.equal(first.items[0].price,10);assert.equal(first.stockSnapshotVersion,S.stocksVersion);
+ assert.equal((await scan()).items[0].price,10);assert.equal(calls,1);
+ S.stocks=[{...S.stocks[0],price:11}];S.stocksAt=now-500;S.stocksVersion='b'.repeat(64);
+ const second=await scan();assert.equal(second.items[0].price,11);assert.equal(second.stockSnapshotAt,S.stocksAt);assert.equal(second.stockSnapshotVersion,S.stocksVersion);assert.equal(calls,2);
+ advance=true;const obsolete=await scan({force:true});assert.equal(obsolete.status,'computing');assert.equal(obsolete.items.length,0);
+ assert.equal((await scan()).items[0].price,12);assert.equal(calls,4);
+});
+
 test('the shared simulated execution clock stops at lunch and the start of the closing auction',()=>{
  const source=fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');
  const fn=source.slice(source.indexOf('const isContinuousTrading ='),source.indexOf('// 收盘后（交易日15:00之后）'));
