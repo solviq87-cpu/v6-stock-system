@@ -16,17 +16,17 @@ function probe(group='tencent'){
 }
 test('all catalogue rows partition exactly into resolved groups and unresolved routes, not independent publishers',()=>{
  const r=read(),g=r.lineage;
- assert.equal(r.summary.registeredRoutes,124);
- assert.equal(g.cataloguedPublisherGroups,73);assert.equal(g.resolvedRouteCount,116);
- assert.equal(g.sharedPublisherGroups,18);assert.equal(g.sharedPublisherRoutes,61);
+ assert.equal(r.summary.registeredRoutes,126);
+ assert.equal(g.cataloguedPublisherGroups,73);assert.equal(g.resolvedRouteCount,118);
+ assert.equal(g.sharedPublisherGroups,18);assert.equal(g.sharedPublisherRoutes,63);
  assert.equal(g.singleRoutePublisherGroups,55);
  assert.equal(g.unresolvedRouteIds.length,8);
  const ids=[...g.groups.flatMap(x=>x.routeIds),...g.unresolvedRouteIds];
- assert.equal(ids.length,124);assert.equal(new Set(ids).size,124);
+ assert.equal(ids.length,126);assert.equal(new Set(ids).size,126);
  assert.deepEqual(ids.sort(),registry.sources.map(x=>x.id).sort());
  assert.equal(r.summary.cataloguedPublisherGroups,73);
  assert.equal(r.summary.unresolvedUpstreamRoutes,8);
- assert.equal(r.summary.sharedPublisherGroups,18);assert.equal(r.summary.sharedPublisherRoutes,61);
+ assert.equal(r.summary.sharedPublisherGroups,18);assert.equal(r.summary.sharedPublisherRoutes,63);
  assert.equal(r.summary.singleRoutePublisherGroups,55);
  assert.equal(g.independentlyAuthenticatedPublishers,0);
  assert.equal(g.providerIndependenceVerified,false);assert.equal(g.commonFailureRiskMeasured,false);
@@ -58,7 +58,7 @@ test('mutable require-cache rows cannot create extra catalogue routes or change 
   raw.upstreamGroup='tencent';raw.access='guarded-research';raw.adapter='public-quote-probe';
   registry.sources=[...prior.filter(x=>x.id!=='baostock'),{...raw,id:'new-unauthorized'}];
   const r=read();
-  assert.equal(r.routes.length,124);assert.equal(r.summary.registeredRoutes,124);
+  assert.equal(r.routes.length,126);assert.equal(r.summary.registeredRoutes,126);
   assert.equal(find(r,'new-unauthorized'),undefined);
   assert.ok(find(r,'baostock'));
   assert.equal(find(r,'efinance').upstreamGroup,'eastmoney');
@@ -79,12 +79,12 @@ test('probe identity comes from the same immutable catalogue as source resolutio
 });
 test('exported registry projection is detached from the validated catalogue',()=>{
  const rows=lineage.registeredSourceRows();
- assert.equal(rows.length,124);
+ assert.equal(rows.length,126);
  const a=rows.find(x=>x.id==='eastmoney');
  assert.deepEqual(Object.keys(a).sort(),['access','adapter','dataClass','id','market','upstreamGroup']);
  a.upstreamGroup='bad';rows.pop();
  assert.equal(lineage.sourceLineage('eastmoney').upstreamGroup,'eastmoney');
- assert.equal(lineage.registeredSourceRows().length,124);
+ assert.equal(lineage.registeredSourceRows().length,126);
  assert.equal(find(read(),'eastmoney').upstreamGroup,'eastmoney');
 });
 test('mutating a returned graph cannot alter later reports',()=>{

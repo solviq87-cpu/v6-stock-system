@@ -2436,7 +2436,9 @@
         "akshare-em-daily",
         "eastmoney-public-history",
         "yfinance",
-        "yfinance-hk"
+        "yfinance-hk",
+        "tencent-global",
+        "sina-global"
       ],
       "upstreamHint": "https://github.com/RKiding/Awesome-finance-skills",
       "upstreamVersion": null,
@@ -3974,7 +3976,9 @@
       "routeIds": [
         "yfinance",
         "sec-edgar",
-        "ecb"
+        "ecb",
+        "tencent-global",
+        "sina-global"
       ],
       "upstreamHint": null,
       "upstreamVersion": null,

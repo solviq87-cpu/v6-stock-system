@@ -93,3 +93,24 @@ test('ECB direct projection validates its own query and retains the EUR denomina
  const r=projectEcbCsv(c,cfg);assert.equal(r.baseCurrency,'EUR');assert.equal(r.direction,'USD per 1 EUR');
  assert.equal(r.rows[0].providerPublishedAt,null);assert.equal(r.verifiedLive,false);assert.equal(r.canTrade,false);
 });
+
+test('A28/A45 existing international quote routes retain distinct market, unit and unknown source clock',async()=>{
+ const c=collectors(tencent('usDJI')+tencent('hkHSI')+tencent('usAAPL','110','100','10'),
+  'var hq_str_int_nikkei="日经,100,0,0";var hq_str_int_dax30="德国,200,0,0";');
+ const indices=await c.fetchGlobal(),equity=(await c.fetchExtQuotes()).find(r=>r.code==='usAAPL');
+ const us=indices.find(r=>r.code==='usDJI'),hk=indices.find(r=>r.code==='hkHSI'),jp=indices.find(r=>r.code==='nikkei'),de=indices.find(r=>r.code==='dax30');
+ assert.equal(us.instrumentMarket,'US');assert.equal(us.instrumentTimeZone,'America/New_York');
+ assert.equal(hk.instrumentMarket,'HK');assert.equal(hk.instrumentTimeZone,'Asia/Hong_Kong');
+ assert.equal(jp.instrumentMarket,'JP');assert.equal(jp.instrumentTimeZone,'Asia/Tokyo');
+ assert.equal(de.instrumentMarket,'DE');assert.equal(de.instrumentTimeZone,'Europe/Berlin');
+ assert.equal(us.quoteSource,'tencent-global');assert.equal(jp.quoteSource,'sina-global');
+ assert.equal(equity.instrumentKind,'equity');assert.equal(equity.referencePriceUnit,'USD');
+ for(const row of [us,hk,jp,de,equity]){
+  assert.equal(row.quoteAt,null);assert.equal(row.tradeDate,null);assert.equal(row.sourceTimeZone,null);
+  assert.equal(row.sourcePriceUnitVerified,false);assert.equal(row.quoteDelayMs,null);
+  assert.equal(row.decisionEligible,false);assert.equal(row.canTrade,false);assert.equal(row.canNotify,false);
+  if(row.instrumentKind==='index')assert.equal(row.referencePriceUnit,'index-points');
+ }
+ assert.equal(c.externalQuoteRow('usDJI','index',100,0,'sina-global',now),null);
+ assert.equal(c.externalQuoteRow('unknown','index',100,0,'sina-global',now),null);
+});
