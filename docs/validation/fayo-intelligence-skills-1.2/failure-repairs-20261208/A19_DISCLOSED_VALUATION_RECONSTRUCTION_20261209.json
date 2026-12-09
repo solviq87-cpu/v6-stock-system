@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-A19-real-disclosed-input-retrospective-valuation-arithmetic",
+  "originalId": "A19",
+  "sourceBase": "69793a6d8b9b1e75590e05d237a9397cb7968c52",
+  "priorFormal": {
+    "original141": 119,
+    "original41": 26,
+    "total": 145
+  },
+  "originalRequirement": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_A.txt",
+    "blob": "330e0250e938d102a7b36abb824cf4f0e87a7a84",
+    "item": "19",
+    "text": "财务筛选、行业比较、估值与盈利质量。"
+  },
+  "scope": "继承既有A19原四项本地工作流候选；本次仅补此前没有的真实公开财务分母与原历史两路价的估值算术，不追加行业覆盖、生产或其他编号条件，不冒充已核验当时可知值。",
+  "issuer": "600519",
+  "publicPdfVisualReview": [
+    {
+      "url": "https://static.cninfo.com.cn/finalpage/2026-04-17/1225114741.PDF",
+      "disclosureDate": "2026-04-17",
+      "reportPeriod": "2025-12-31",
+      "pages": [
+        6
+      ],
+      "facts": {
+        "parentNetProfitCny": "82320067101.68",
+        "yearEndShareCapitalCny": "1252270215.00"
+      },
+      "publicationTimestamp": null
+    },
+    {
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-15/1225475868.PDF",
+      "disclosureDate": "2026-08-15",
+      "reportPeriod": "2026-06-30",
+      "pages": [
+        5,
+        23
+      ],
+      "facts": {
+        "ordinarySharesAtPeriodEnd": 1250081601,
+        "priorShares": 1252270215,
+        "sharesCancelled": 2188614,
+        "cancellationReference": "临2026-021"
+      },
+      "publicationTimestamp": null
+    },
+    {
+      "url": "https://static.cninfo.com.cn/finalpage/2026-10-31/1225649896.PDF",
+      "disclosureDate": "2026-10-31",
+      "reportPeriod": "2026-09-30",
+      "pages": [
+        2,
+        7,
+        9
+      ],
+      "facts": {
+        "parentEquityCny": "271204740541.63",
+        "paidInCapitalCny": "1250081601.00",
+        "parentNetProfitYtd2026Cny": "64467425981.95",
+        "parentNetProfitYtd2025Cny": "64626746712.18"
+      },
+      "publicationTimestamp": null
+    }
+  ],
+  "visualMethod": "本轮实际打开3份巨潮原公开PDF并核对6个原始页面图像，报告期、人民币元、归母范围及股本变动分别保留；未取得原始PDF字节及哈希、未调用原导入器。",
+  "historicalQuotes": {
+    "sourcePath": "V6_BO/tests/public-quote-real-sample-20261110.test.js",
+    "sourceBlob": "d8756d10e5a9ef10cc6f1d08ea411ac56e8e07eb",
+    "evidenceScope": "仓库明示2026-11-10约13:47的历史原报价样本；保留实际原时间与独立来源。未重新调用供应商或证明可持续授权。",
+    "prices": [
+      {
+        "provider": "eastmoney",
+        "quoteAt": "2026-11-10T13:47:44+08:00",
+        "priceCny": "1440.03",
+        "previousCloseCny": "1444.99"
+      },
+      {
+        "provider": "tencent",
+        "quoteAt": "2026-11-10T13:47:38+08:00",
+        "priceCny": "1440.41",
+        "previousCloseCny": "1444.99"
+      }
+    ],
+    "gapSeconds": 6,
+    "originalDefaultGapSeconds": 5,
+    "strictConsensus": "source-price-or-time-conflict",
+    "referencePrice": null,
+    "canTrade": false
+  },
+  "arithmetic": {
+    "method": "实际使用整数人民币分与整数股数运算，PE=历史报价×最后披露股数/最近12月归母净利润，PB=同一来源历史报价×最后披露股数/最近披露归母权益。以2025年全年+2026前三季−2025前三季计算TTM；不相加或平均两报价。",
+    "ttmParentProfitCny": "82160746371.45",
+    "lastDisclosedSharesBasis": 1250081601,
+    "lastDisclosedParentEquityCny": "271204740541.63",
+    "rows": [
+      {
+        "provider": "eastmoney",
+        "impliedMarketCapCny": "1800155007888.03",
+        "peTtmIndicative": 21.910158894485956,
+        "pbIndicative": 6.637623679781164
+      },
+      {
+        "provider": "tencent",
+        "impliedMarketCapCny": "1800630038896.41",
+        "peTtmIndicative": 21.915940621519354,
+        "pbIndicative": 6.639375238428079
+      }
+    ],
+    "valuationStatus": "retrospective-source-specific-arithmetic-only",
+    "certifiedValuation": null,
+    "dividendYield": null,
+    "industryMedian": null,
+    "sourceConsensus": false
+  },
+  "existingEvidence": {
+    "originalCandidatePath": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_A19_FINANCIAL_WORKFLOW.json",
+    "originalCandidateBlob": "83444e65639b22a49cd7b48f737ad4e915c67a2b",
+    "consumer": "V6_BO/src/core/evolution-market-evidence.js#financialValuation",
+    "consumerBlob": "032a18dfae85137afab0636a287d9d295a6ae77a",
+    "existingActualEngineering": "原#905继承15条原生回执，包括财务筛选、现金流、同行、估值字段时点/单位/范围及消费门禁；原#880同行财报和历史解析回执保持不变。",
+    "consumerDisposition": "实际阅读当前原函数：需可见真实来源、精确披露及观察时点、已知币种和未复权价格口径。此次回顾性算术未建立原当时入档时间与完整合格证据，不能注入正式valuationObservations；原同点行业中位数至少3样本的工程门禁不变。"
+  },
+  "limits": [
+    "原两源报价时差超默认门禁，不调整阈值或平均价格。",
+    "最后披露股数与报告归母权益不是11月10日实时会计数据，报告期后股本、公司行为和后续修订未穷尽。",
+    "所有报告披露日早于原报价日，但精确发布时间、当时系统收据及同点真实价格认证未取得；不得回填旧档案的firstKnownAt。",
+    "本次只证明使用原可追溯真实披露值和历史样本进行回顾性估值计算；不等于正式同点市场估值认证或真实行业中位数、不提供投资建议、不代签A21、41-D02。"
+  ],
+  "activation": {
+    "assessment": "original-scope-candidate-with-additional-historical-valuation-evidence",
+    "formalDelta": 0,
+    "condition": "按原A19四项本地目标及已有真实财报和工程回执独立裁定，准确新头必要门禁及同树合并后按唯一编号计数；如原自身仍需合格同点真实估值消费者回执则保留未结案。"
+  },
+  "newRuntimeCode": 0,
+  "newTests": 0,
+  "productionWrites": 0,
+  "additionalExternalFees": 0
+}
