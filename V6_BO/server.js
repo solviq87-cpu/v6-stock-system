@@ -22329,18 +22329,6 @@ const _httpBootstrap = createDashboardServer({
         root:shortlineResearchDir(),getMarketSession:marketDisplaySession,isPrimary:researchPrimary,
         runJob:require('./src/server/research-workspace-job').runWorkspaceJob});
       void marketRecovery().tick().catch(()=>{});
-      const displayWarmup=require('./src/core/closing-card-snapshot').createClosingCardWarmup({
-        jobs:{
-          quant:()=>quantPicksScan({max:50,board:'all'}),
-          auction:()=>auctionResonanceScan({max:50,board:'all'}),
-          intraday:()=>intradayStrongScan({max:50,board:'all'}),
-          shortline:()=>analyzeShortline(S,em)
-        },
-        save:(kind,value,day)=>{
-          const context=marketCardContext();
-          return context.session.day===day&&closingCardSnapshots.remember(kind+':all',value,context);
-        }
-      });
       const displaySnapshotTimer=setInterval(()=>{try{
         const session=marketDisplaySession();marketDisplayState();
         if(!isReplica())exchangeRoster.refresh(session);
@@ -22354,8 +22342,14 @@ const _httpBootstrap = createDashboardServer({
           marketCardState('state',buildDashboardState(false));marketCardState('mobile',buildMobileDigest(false));
           marketCardResponse('preseal','all',presealAggregate());
           if(S.washTrend)marketCardResponse('wash',['all','main','gem'].includes(S.washTrend.board)?S.washTrend.board:'all',S.washTrend);
-          // Existing read-only calculators; only a failed admission may retry.
-          displayWarmup(session);
+          // Missing or unfinished cards get bounded earlier attempts, then the
+          // existing final pre-close capture. The store rejects prior-session results.
+          closingCardSnapshots.warmBeforeClose(session,{
+            quant:()=>quantPicksScan({max:50,board:'all'}),
+            auction:()=>auctionResonanceScan({max:50,board:'all'}),
+            intraday:()=>intradayStrongScan({max:50,board:'all'}),
+            shortline:()=>analyzeShortline(S,em)
+          },marketCardContext);
         }else {closingCardSnapshots.flush(true);runShortlineClose().catch(()=>console.error('[shortline] 收盘研究待下次重试'));}
       }catch{console.error('[display-snapshot] capture-failed');}},30000);
       displaySnapshotTimer.unref();

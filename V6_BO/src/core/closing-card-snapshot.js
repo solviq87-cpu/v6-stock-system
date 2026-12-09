@@ -199,49 +199,30 @@ function validKey(key) {
     KINDS.has(kind) && ['all', 'main', 'gem'].includes(board) && !extra.length
   );
 }
-// Pending or explicitly wrong-session observations cannot certify today's frozen card.
-function cardCaptureReady(kind,value,sourceDay,now){
-  if(kind==='state'||kind==='mobile')return true;
-  if(value.pending===true||value.computing===true||
-     ['computing','pending','busy','loading','retrying','unavailable','error','failed','locked'].includes(String(value.status||'').toLowerCase()))return false;
-  for(const key of ['day','tradeDate','snapshotDay']){
-    if(value[key]==null||value[key]==='')continue;
-    const day=String(value[key]).replace(/-/g,'');
-    if(!/^\d{8}$/.test(day)||day!==sourceDay)return false;
+// A fresh presentation clock cannot turn an old or unfinished candidate result
+// into a current-session snapshot. State/mobile retain their per-field dates.
+function candidateCaptureEligible(kind, value, sourceDay, now) {
+  if (kind === 'state' || kind === 'mobile') return true;
+  if (!value || typeof value !== 'object' || value.locked || value.needAuth ||
+      value.error || value.ok === false || value.freezeUnavailable) return false;
+  if (value.pending === true || value.computing === true ||
+      ['computing','pending','busy','loading','retrying','unavailable','error','held','stale','failed','locked'].includes(String(value.status || '').toLowerCase()) ||
+      value.repairStatus === 'evaluation-unavailable' ||
+      /^(行情未就绪|计算异常[：:]|正在计算|全市场行情已更新，等待)/.test(String(value.note || ''))) return false;
+  for (const field of ['day','tradeDate','snapshotDay','sourceDay']) {
+    const day = value[field];
+    if (day == null || day === '') continue;
+    if (typeof day !== 'string' || !/^(?:\d{8}|\d{4}-\d{2}-\d{2})$/.test(day) ||
+        day.replaceAll('-', '') !== sourceDay) return false;
   }
-  for(const key of ['asOf','generatedAt']){
-    const at=value[key];
-    if(typeof at==='number'&&(!Number.isSafeInteger(at)||at<=0||at>now||dayOf(at)!==sourceDay))return false;
+  for (const field of ['asOf','generatedAt','stockSnapshotAt']) {
+    const at = value[field];
+    if (at == null) continue;
+    if (!Number.isSafeInteger(at) || at <= 0 || at > now || dayOf(at) !== sourceDay) return false;
   }
   return true;
 }
-// Observe the original calculators only. No concurrent duplicate, no post-close
-// write, and one additional attempt only when the original snapshot admission fails.
-function createClosingCardWarmup({jobs,save,clock=Date.now}){
-  let day='',slots=new Map();
-  return function warm(session){
-    const now=clock();
-    if(!session?.trading||session.minute<14*60+54||session.minute>=15*60||
-       !beforeClose(now)||dayOf(now)!==session.day)return [];
-    if(day!==session.day){day=session.day;slots=new Map();}
-    const runDay=day,started=[];
-    for(const [kind,job] of Object.entries(jobs)){
-      let slot=slots.get(kind);
-      if(!slot){slot={attempts:0,running:false,done:false,nextAt:0};slots.set(kind,slot);}
-      if(slot.done||slot.running||slot.attempts>=2||now<slot.nextAt)continue;
-      slot.attempts++;slot.running=true;
-      const current=slot;
-      started.push(Promise.resolve().then(()=>job()).then(value=>{
-        if(day!==runDay||dayOf(clock())!==runDay||!beforeClose(clock()))return false;
-        current.done=save(kind,value,runDay)===true;
-        return current.done;
-      }).catch(()=>false).finally(()=>{
-        current.running=false;current.nextAt=clock()+90000;
-      }));
-    }
-    return started;
-  };
-}
+
 function createClosingCardSnapshot({
   file,
   clock = Date.now,
@@ -334,7 +315,7 @@ function createClosingCardSnapshot({
     )
       return false;
     const kind = key.split(':')[0];
-    if(!cardCaptureReady(kind,value,sourceDay,now))return false;
+    if (!candidateCaptureEligible(kind, value, sourceDay, now)) return false;
     const next = selectPayload(kind, value, now);
     if (Buffer.byteLength(JSON.stringify(next)) > 2 * 1024 * 1024) return false;
     const old = saved[key];
@@ -407,11 +388,51 @@ function createClosingCardSnapshot({
       ...e.meta,
     };
   }
-  return { remember, read, project, flush };
+  // Before-close warming is bounded per card and per phase, not a one-shot
+  // global day flag. A slow/failed scanner cannot consume every other card's
+  // opportunity. Never launch a second calculation while the first is in flight.
+  let warmDay = '', warmAttempts = new Map();
+  const warmKinds = new Set(['quant','auction','intraday','shortline']);
+  function warmBeforeClose(session, jobs, contextFor) {
+    const now = clock(), day = dayOf(now);
+    if (!session?.trading || session.day !== day || !beforeClose(now) ||
+        !Number.isFinite(session.minute) || session.minute < 14*60+45 ||
+        session.minute >= 15*60 || typeof contextFor !== 'function') return [];
+    if (warmDay !== day) { warmDay = day; warmAttempts = new Map(); }
+    const final = session.minute >= 14*60+55;
+    const finalStart = Date.parse(day.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3')+'T14:55:00+08:00');
+    const phase = final ? 'final' : 'early';
+    const started = [];
+    const currentEntry = key => {
+      const entry = saved[key];
+      return entry?.day === day && entry.capturedAt <= clock() &&
+        candidateCaptureEligible(key.split(':')[0], entry.value, day, entry.capturedAt) ? entry : null;
+    };
+    for (const [kind, job] of Object.entries(jobs || {})) {
+      if (!warmKinds.has(kind) || typeof job !== 'function') continue;
+      const key = kind+':all', current = currentEntry(key);
+      if (current && (!final || current.capturedAt >= finalStart)) continue;
+      let record = warmAttempts.get(kind);
+      if (!record) { record = {pending:false,early:{count:0,last:0},final:{count:0,last:0}}; warmAttempts.set(kind,record); }
+      const attempt = record[phase];
+      if (record.pending || attempt.count >= 2 || record.early.count+record.final.count >= 3 ||
+          (attempt.count && now-attempt.last < 90000)) continue;
+      record.pending = true; attempt.count++; attempt.last = now;
+      const work = Promise.resolve().then(job).then(value => {
+        const finished = clock();
+        if (dayOf(finished) !== day || !beforeClose(finished)) return false;
+        const context = contextFor();
+        if (context?.session?.day !== day || context.sourceDay !== day) return false;
+        return remember(key,value,context);
+      }).catch(() => false).finally(() => {record.pending=false;attempt.last=clock();});
+      started.push(work);
+    }
+    return started;
+  }
+  return { remember, read, project, flush, warmBeforeClose };
 }
 module.exports = {
   createClosingCardSnapshot,
-  createClosingCardWarmup,
   latestIndexObservations,
   beforeClose,
   closeDisplayDay,
