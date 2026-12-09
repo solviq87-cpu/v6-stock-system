@@ -58,3 +58,16 @@ test('wrong scope, malformed byte streams, length and unknown price metadata can
  const bad=[()=>response(payload(),{headers:{'content-type':'application/json','content-length':'1'}}),()=>new Response(Buffer.from([0xff,0x7b])),()=>({ok:true,status:200,text:async()=>JSON.stringify(payload())}),()=>({ok:true,status:200,body:(async function*(){yield Buffer.alloc(65537,65);})()})];
  for(const fetchImpl of bad){const r=await read({...params(),fetchImpl:async()=>fetchImpl()});assert.equal(r.status,'unavailable');assert.equal(r.quote,null);}
 });
+
+
+test('B43 original overseas CLI refuses a credential without independently established zero-cost admission before transport',async()=>{
+ const {run}=require('../scripts/global-stock-quote');
+ let calls=0;
+ const readOriginal=options=>read({...options,clock:()=>at,fetchImpl:async()=>{calls++;return response();}});
+ const args=['HK','700','HKD','--authorized-local-display'];
+ const env={V6_ITICK_GLOBAL_TOKEN:'fixture-only',V6_ITICK_FREE_PLAN_CONFIRMED:'1',V6_ITICK_REMAINING_CALLS:'999'};
+ const result=await run(args,{env,read:readOriginal});
+ assert.equal(calls,0);assert.equal(result.status,'cost-unverified');assert.equal(result.requestAttempted,false);assert.equal(result.quote,null);flags(result);
+ assert.doesNotMatch(JSON.stringify(result),/fixture-only/);
+ assert.equal((await run(args,{env:{},read:readOriginal})).status,'unconfigured');assert.equal(calls,0);
+});

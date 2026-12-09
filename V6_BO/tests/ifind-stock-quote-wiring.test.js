@@ -54,3 +54,15 @@ test('configured shared budget participates in default CLI without --ifind',asyn
   fetchIfind:()=>{throw Error('legacy branch');},check:async o=>{assert.equal(o.extraSources[0].id,'ifind');return {canTrade:false};}});
  assert.equal(calls,1);assert.equal(r.ifindProbe.requestAttempted,false);
 });
+
+
+test('B43 configured iTick credentials never authorize a quote dispatch from the original CLI',async()=>{
+ const env={V6_ITICK_TOKEN:'fixture-only',V6_ITICK_FREE_PLAN_CONFIRMED:'1',V6_ITICK_REMAINING_CALLS:'999'};
+ let checked=0;
+ const check=async options=>{checked++;assert.equal(options.itickToken,undefined);return {canTrade:false};};
+ const r=await run(['600000'],{env,check});
+ assert.equal(checked,1);assert.equal(r.itickProbe.status,'cost-unverified');assert.equal(r.itickProbe.requestAttempted,false);assert.equal(r.itickProbe.canTrade,false);
+ assert.doesNotMatch(JSON.stringify(r),/fixture-only/);
+ const combined=await run(['600000','--ifind'],{env,check,fetchIfind:async()=>({id:'ifind',status:'unconfigured',requestAttempted:false})});
+ assert.equal(checked,2);assert.equal(combined.itickProbe.requestAttempted,false);assert.equal(combined.ifindProbe.requestAttempted,false);
+});
