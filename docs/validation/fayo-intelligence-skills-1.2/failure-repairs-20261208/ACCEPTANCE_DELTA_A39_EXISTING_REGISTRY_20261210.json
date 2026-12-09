@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "kind": "original141-post-merge-acceptance-delta-candidate",
+  "date": "2026-12-10",
+  "sourceCommit": "bcd7db40bf6e52bc9b343777d8a45d1f41ad2af3",
+  "priorLedger": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_L37_E05_F01_FIELD_20261209.json",
+  "scopeRule": "仅补原A39既有路线归并、统一注册和原能力覆盖的正式登记；不重新实现、接入或启用第三方，不附加B01/B02/B43等独立原编号的生产/授权条件。历史157/182执行检查点保留为待对账成果，按唯一原ID去重，不直接将其作为当前Git正式台账基线。",
+  "activation": {
+    "merged": false,
+    "condition": "本候选准确头通过现有必需CI、实际浏览器、提交覆盖和原范围审核并正常同树合并后，仅按唯一A39销账一次；如果已有正式同ID登记则只补引用、不增量。"
+  },
+  "changes": [
+    {
+      "id": "A39",
+      "acceptedCandidate": true,
+      "originalTaskbook": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_A.txt",
+      "originalAuthorityLine": 62,
+      "originalTarget": "A股行情、历史K线、基本面、财务及资金数据；纳入统一数据源注册表，不重复建设行情层。",
+      "assessment": "original-existing-data-route-registration-scope",
+      "existingEvidence": {
+        "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A39_EXISTING_SOURCE_REGISTRATION_20261209.json",
+        "blob": "2a57c0fd3816ac10202bb1f3a3b5327500761283",
+        "historicalEvidence": "原回执载明真实历史K线120原行/119归档、财务报告期及季度各12/12、个股资金120/120；保留历史样本的来源与摘要，资金原报价时点未知、供应商订单大小估计、CNY；不重新外呼或将历史回执冒充本轮供数。"
+      },
+      "mergedSource": {
+        "pr": 935,
+        "head": "64abb6ac77afe802f7c6f39c352d3ff41d4569d9",
+        "mergeCommit": "1ea9b9c4aba95c1f7f1a0b16d5b8145f62139bcf",
+        "mergedAt": "2026-12-09T14:56:35Z",
+        "headTree": "ed926280f0c5fe12e3dfe8de328711e8a8d27dda",
+        "mergeTree": "ed926280f0c5fe12e3dfe8de328711e8a8d27dda",
+        "ciRun": 48325186458,
+        "verifyJob": 148378856440,
+        "browserRun": 48325186510,
+        "coverageRun": 48325186381,
+        "smokeRun": 48325169794,
+        "checkConclusion": "all 19 checks success; native and browser workflow runs explicitly success",
+        "actualNativeReceipts": [
+          {
+            "number": 7038,
+            "title": "A-share skills share exact quote routes while registered financial and funds routes grant no extra calls or publisher votes"
+          },
+          {
+            "number": 2290,
+            "title": "all existing registry routes retain a declaration stage without claiming actual use"
+          },
+          {
+            "number": 1833,
+            "title": "existing Eastmoney quote, history, auction, board and funds routes preserve Beijing 92 identity"
+          }
+        ]
+      },
+      "currentSourceReadback": {
+        "ref": "bcd7db40bf6e52bc9b343777d8a45d1f41ad2af3",
+        "blobs": {
+          "V6_BO/config/data-source-registry-2026.json": "aec5425d84efba7e02348c86bb21c7075599997a",
+          "V6_BO/config/intelligence-skills.json": "ed5a43154efbb985eab4f7072d9f607a8196b5d4",
+          "V6_BO/tests/data-source-runtime-usage.test.js": "6363eea356cc4e8dc3bc4d0aa5d7d2333301e8d2",
+          "V6_BO/tests/data-source-readiness-audit.test.js": "53727791f66f4c7e80b3fdfddf592a6ae0769aec"
+        },
+        "routes": 124,
+        "originalSkills": 51,
+        "a39RouteIds": [
+          "eastmoney",
+          "tencent",
+          "sina",
+          "eastmoney-public-history",
+          "cninfo",
+          "eastmoney-financials",
+          "eastmoney-stock-flow"
+        ],
+        "newlyRegisteredExistingRoutes": [
+          {
+            "id": "eastmoney-financials",
+            "adapter": "public-stock-financials.js",
+            "dataClass": "cn-financial-period"
+          },
+          {
+            "id": "eastmoney-stock-flow",
+            "adapter": "public-market-context.js",
+            "dataClass": "a-share-funds"
+          }
+        ],
+        "upstreamGroup": "eastmoney",
+        "access": "permission-review",
+        "externalServicePolicy": "DENY_UNREVIEWED_EXTERNAL_USE",
+        "candidatePolicy": "source-pending"
+      },
+      "inheritedRecheck": {
+        "run": 48330759774,
+        "job": 148399051812,
+        "actualNativeNumber": 7040,
+        "title": "A-share skills share exact quote routes while registered financial and funds routes grant no extra calls or publisher votes",
+        "browserRun": 48330759525,
+        "conclusion": "success"
+      },
+      "finding": "原A39统一数据源注册目标对应已有行情、日线、公告、基本面/财务、资金路由；#935补登记既有财务和个股资金路由，复用同一东财上游，未重复建设行情层；当前配置、原候选51及登记124与已合并源码保持相同blob。旧候选证据的formalDelta=0为准备期边界，本登记仅在后续正常合并后独立生效。",
+      "retainedBoundary": "不认证同名第三方项目已安装或获授权，不启用新采集器，不认证当前生产实际供数、独立上游、费用权利或资金估计为真实成交净额，不代签B01/B02/B43/L01/L16/B12；此前历史执行记录与候选保留。"
+    }
+  ],
+  "summary": {
+    "denominator": 141,
+    "proposedUniqueIds": [
+      "A39"
+    ],
+    "conditionalIncrement": 1,
+    "productionFullyAccepted": false,
+    "additionalFees": 0
+  },
+  "operations": {
+    "runtimeChanges": 0,
+    "newTests": 0,
+    "productionWrites": 0,
+    "newExternalRequests": 0,
+    "additionalExternalFees": 0
+  },
+  "rollback": "仅撤销本登记，不撤销已合并原注册表及原历史证据。"
+}
