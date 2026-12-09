@@ -97,3 +97,30 @@ test('news linkage and pools cannot reuse another security or historical-only da
  for(const quality of [{...good.quality,historical:true},{...good.quality,readOnlyBackup:true}])
   assert.equal(buildIssuerPools([{...good,quality}])['公告优势线索池'].length,0);
 });
+
+test('L16 repurchased-share disposal progress is a disputed headline, not a new buyback',()=>{
+ // The first title is the public announcement already retained in
+ // L16_PUBLIC_DISCLOSURE_BODY_REVIEW_20261209.json (688129, 2026-050).
+ // The rows below are isolated fixture receipts, not a new source or archive.
+ const titles=["关于回购股份集中竞价出售股份进展公告",'关于出售已回购股份的公告',
+  '关于库存股转让进展的公告','关于股份回购专用账户卖出股份的公告',
+  '关于回购股份出售期间未实施出售的公告'];
+ for(const title of titles){
+  assert.equal(classifyTitle(title),'conflicting');
+  const e=run([row({title})]);assert.equal(e.count,1);
+  assert.equal(e.strengthClues.length,0);assert.equal(e.riskClues.length,0);
+  assert.equal(e.conflicts.length,1);assert.equal(e.conflicts[0].verified,false);
+  assert.equal(e.conflicts[0].impactScore,null);assert.match(e.conflicts[0].reason,/计划、期间实际数量及主体/);
+  const item={symbol,issuerEvidence:e,patterns:{positiveCount:1},quality:{usable:true,fresh:true}};
+  const l=buildIssuerLinkage(item);assert.equal(l.strengthConfluence,false);
+  assert.equal(l.riskConflict,true);assert.equal(l.bonusPoints,0);
+  const pools=buildIssuerPools([{...item,issuerLinkage:l}]);
+  assert.equal(pools['公告优势线索池'].length,0);
+  assert.equal(pools['公告矛盾待核对池'].length,1);
+ }
+ for(const title of ['关于回购股份进展的公告','关于股份回购计划的公告','回购股份报告书'])
+  assert.equal(classifyTitle(title),'strength-clue');
+ assert.equal(classifyTitle('关于减持公司股份计划的公告'),'risk-clue');
+ assert.equal(classifyTitle('关于延期回复交易所问询函的公告'),'conflicting');
+ assert.equal(classifyTitle('关于出售重大资产的公告'),'neutral-review');
+});

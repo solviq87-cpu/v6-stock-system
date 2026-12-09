@@ -29,6 +29,26 @@ function fullPool(value,day) {
   const codes=value.records.map(r=>r?.symbol);
   if(codes.every(symbol)&&new Set(codes).size===codes.length)return value;
 }
+// The existing close-review reader owns archive validation and persisted denials.
+// Old reports without a pair receipt may only use their later report publication
+// as a conservative knowledge bound; never invent a supplier quote/receipt time.
+function retainedCloseBook(report,day,now){
+  if(report?.day!==day||report.poolRejections?.sealed||report.poolRejections?.broken||report.poolRejections?.archiveUnavailable)return null;
+  const usable=p=>fullPool(p,day)&&p.source==='eastmoney'&&p.status==='observed-unverified'&&
+    p.requestedDate===day&&p.dateMatched===true&&p.partial===false&&p.invalidCount===0&&p.fetchedCount===p.totalCount&&
+    (p.scope==null||p.scope===emScope)&&p.records.every(r=>(r.tradeDate==null||r.tradeDate===day)&&(r.code==null||r.code===r.symbol));
+  const sealed=report.sealed,broken=report.broken;
+  if(!usable(sealed)||!usable(broken))return null;
+  const members=new Set(sealed.records.map(r=>r.symbol)),total=sealed.totalCount+broken.totalCount;
+  if(broken.records.some(r=>members.has(r.symbol))||!total||!Number.isFinite(report.sealRate)||
+     Math.abs(report.sealRate-sealed.totalCount/total)>1e-9)return null;
+  const pair=report.poolPair;
+  if(pair!=null&&(pair.compatible!==true||!['same-read-batch','retained-same-pair'].includes(pair.basis)))return null;
+  const at=pair==null?report.receivedAt:pair.originalPairReceivedAt;
+  if(!positive(at)||at<Date.parse(day+'T15:00:00+08:00')||at>now||
+     !positive(report.receivedAt)||report.receivedAt<at||report.receivedAt>now)return null;
+  return {sealed,broken,at,basis:pair==null?'retained-report-publication':'retained-original-pair'};
+}
 function pool(day,records,source,scope,sourceUrl,extra={}){
   return {tradeDate:day,complete:true,totalCount:records.length,records,source,scope,sourceUrl,...extra};
 }
@@ -197,7 +217,7 @@ function createMarketBackfill({previousTradeDay,clock=Date.now,providers={}}={})
     });
     cache.set(key,slot);return slot.promise;
   }
-  return async function backfill({day,review,previousPool,clsPool}={}){
+  return async function backfill({day,review,previousPool,clsPool,readRetainedReview}={}){
     const start=clock(),evidence=[],missing=[],rows=[];
     if(!positive(start)||!validDay(day)||start<closeGate(day))return {rows,evidence,sources:[],missing:['未确认已收盘的请求日期']};
     const failures=new Map();
@@ -232,14 +252,21 @@ function createMarketBackfill({previousTradeDay,clock=Date.now,providers={}}={})
       const a=await read('agu',d);
       const agu=fullPool(a.value?.sealed,d)?a.value:null;
       let selected=native||ths?.sealed||agu?.sealed,selAt=native?start:ths?t.receivedAt:a.receivedAt;
+      let archived=null,usingArchive=false;
       if(!selected){
         const p=await read('east',d,'sealed');selected=fullPool(p.value,d);selAt=p.receivedAt;
+        // Only unavailable/empty packets can fall back to the owning dated archive.
+        // A contradictory or explicitly incomplete provider packet is not a new receipt.
+        if(!selected&&!p.value&&!['invalid-response','invalid-clock','local-capacity'].includes(p.issue)&&typeof readRetainedReview==='function'){
+          try{archived=retainedCloseBook(await readRetainedReview(d),d,clock());}catch{/* Missing archive stays missing. */}
+          if(archived){selected=archived.sealed;selAt=archived.at;usingArchive=true;}
+        }
       }
       const selectedSource=selected?.source==='eastmoney'||(native&&!native.source)?'东方财富涨停池':selected?.source;
       const ref=(val,receivedAt,scope)=>({source:val?.source==='eastmoney'?'东方财富':val?.source||'东方财富',scope:val?.scope||scope||emScope,
         sourceUrl:val?.sourceUrl||val?.requestUrl||null,tradeDate:d,sourceUpdatedAt:val?.sourceUpdatedAt||null,receivedAt});
       const sel=selected?{...selected,source:selectedSource,scope:selected.scope||emScope}:null;
-      const outputs={ths,agu,selected:sel,selMeta:sel&&ref(sel,selAt),ref,t,a};
+      const outputs={ths,agu,selected:sel,selMeta:sel&&{...ref(sel,selAt),...(usingArchive?{receiptBasis:archived.basis}:{})},ref,t,a};
       if(priorOnly)return outputs;
       if(count(rep?.down))outputs.down={n:rep.down,meta:ref({source:'V6 收盘证据／东方财富跌停池'},start)};
       else if(count(ths?.down))outputs.down={n:ths.down,meta:ref(ths.sealed,t.receivedAt)};
@@ -252,6 +279,13 @@ function createMarketBackfill({previousTradeDay,clock=Date.now,providers={}}={})
       const codeSet=new Set(sel.records.map(r=>r.symbol));
       const exact=v=>v?.totalCount===codeSet.size&&v.records.every(r=>codeSet.has(r.symbol));
       const pair=(p,receivedAt)=>fullPool(p,d)&&sel.scope===emScope&&!p.records.some(r=>codeSet.has(r.symbol))&&{n:p.totalCount,meta:ref(p,receivedAt)};
+      // An archived sealed cohort must use its own archived broken companion,
+      // not a different fresh pool. Keep original publication evidence attached.
+      if(usingArchive){
+        const retainedPair=pair(archived.broken,archived.at);
+        if(retainedPair)outputs.broken={...retainedPair,meta:{...retainedPair.meta,receiptBasis:archived.basis}};
+        return outputs;
+      }
       outputs.broken=pair(rep?.broken,start);
       if(!outputs.broken){
         if(count(ths?.brokenCount)&&exact(ths.sealed))outputs.broken={n:ths.brokenCount,meta:ref(ths.sealed,t.receivedAt)};

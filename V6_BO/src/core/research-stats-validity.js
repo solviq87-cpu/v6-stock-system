@@ -83,9 +83,10 @@ function placeboShift(events,calendar,{shiftDays=5,seed=1}={}){
 // ---- F02 条件内排列检验 ----
 // rows: [{stratum, value, group:'treat'|'control'}]；在同一层内打乱组别标签，
 // 统计量 = 处理组均值 − 对照组均值（层内计算后按层样本量加权合并）。
-function conditionalPermutation(rows,{perms=1000,seed=42}={}){
+function conditionalPermutation(rows,{perms=1000,seed=42,unit='row'}={}){
  if(!Array.isArray(rows)||rows.length<10||rows.length>200000)return {status:'unknown',reason:'invalid-rows'};
  for(const r of rows)if(!r||typeof r.stratum!=='string'||!r.stratum||!finite(r.value)||!['treat','control'].includes(r.group))return {status:'unknown',reason:'invalid-rows'};
+ if(!['row','cluster'].includes(unit))return {status:'unknown',reason:'invalid-permutation-unit'};
  if(!Number.isSafeInteger(perms)||perms<100||perms>100000)return {status:'unknown',reason:'invalid-perms'};
  if(!Number.isSafeInteger(seed))return {status:'unknown',reason:'invalid-seed'};
  if(rows.length*(perms+1)>5000000)return {status:'unknown',reason:'operation-budget-exceeded',rows:rows.length,perms,maxAssignments:5000000};
@@ -93,6 +94,34 @@ function conditionalPermutation(rows,{perms=1000,seed=42}={}){
  const strata=new Map();
  rows.forEach((r,i)=>{if(!strata.has(r.stratum))strata.set(r.stratum,[]);strata.get(r.stratum).push(i);});
  for(const [k,v] of strata)if(!v.some(i=>rows[i].group==='treat')||!v.some(i=>rows[i].group==='control'))return {status:'unknown',reason:'stratum-missing-group',stratum:k};
+ // Preserve the original row-level mathematical API. For clustered observations,
+ // exchange only intact, homogeneous assignment clusters inside the same
+ // stratum AND size block; equal sizes preserve row-level treatment counts.
+ // The caller must establish the exchangeability assumption independently.
+ let blocks=[...strata.values()].map(indices=>indices.map(i=>[i])),clusterCount=null;
+ if(unit==='cluster'){
+  const clusters=new Map();
+  for(const [i,r] of rows.entries()){
+   if(typeof r.cluster!=='string'||!r.cluster.trim())return {status:'unknown',reason:'missing-cluster-identity'};
+   let c=clusters.get(r.cluster);
+   if(!c){c={stratum:r.stratum,group:r.group,indices:[]};clusters.set(r.cluster,c);}
+   if(c.stratum!==r.stratum||c.group!==r.group)return {status:'unknown',reason:'cluster-crosses-stratum-or-assignment',cluster:r.cluster};
+   c.indices.push(i);
+  }
+  const byStratum=new Map();
+  for(const c of clusters.values()){
+   if(!byStratum.has(c.stratum))byStratum.set(c.stratum,new Map());
+   const sizes=byStratum.get(c.stratum),size=c.indices.length;
+   if(!sizes.has(size))sizes.set(size,[]);
+   sizes.get(size).push(c);
+  }
+  blocks=[];
+  for(const [stratum,sizes] of byStratum)for(const [size,cs] of sizes){
+   if(!cs.some(c=>c.group==='treat')||!cs.some(c=>c.group==='control'))return {status:'unknown',reason:'cluster-block-missing-group',stratum,clusterSize:size};
+   blocks.push(cs.map(c=>c.indices));
+  }
+  clusterCount=clusters.size;
+ }
  const stat=rs=>{
   let sw=0,sd=0;
   for(const [,v] of strata){
@@ -107,16 +136,17 @@ function conditionalPermutation(rows,{perms=1000,seed=42}={}){
  let exceed=0;
  for(let p=0;p<perms;p++){
   const assignment=new Array(rows.length);
-  for(const [,v] of strata){
-   const labels=v.map(i=>rows[i].group);
+  for(const block of blocks){
+   const labels=block.map(indices=>rows[indices[0]].group);
    for(let i=labels.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[labels[i],labels[j]]=[labels[j],labels[i]];}
-   v.forEach((rowIndex,i)=>{assignment[rowIndex]=labels[i];});
+   block.forEach((indices,i)=>{for(const rowIndex of indices)assignment[rowIndex]=labels[i];});
   }
   const sampled=stat(assignment);
   if(!finite(sampled))return {status:'unknown',reason:'numerical-overflow'};
   if(Math.abs(sampled)>=Math.abs(observed))exceed++;
  }
- return {status:'ok',observed,perms,pValue:(exceed+1)/(perms+1),strata:strata.size,rows:rows.length,seed};
+ return {status:'ok',observed,perms,pValue:(exceed+1)/(perms+1),strata:strata.size,rows:rows.length,seed,
+  ...(unit==='cluster'?{assignmentUnit:'cluster',clusters:clusterCount,exchangeabilityBlocks:blocks.length,preservesStratumRowCounts:true,exchangeabilityVerified:false}: {})};
 }
 // ---- F08 极端样本影响诊断 ----
 // values: [{id, value}]；报告全量统计与逐样本剔除后的最大偏移。
