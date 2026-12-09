@@ -132,6 +132,25 @@ test('journal retraction invalidates the old negative projection without another
  x.append({kind:'retracted',title:'已撤稿'});
  assert.equal(x.c.S.news.badAll.length,1,'the old negative cache remains present for this regression');
  assert.equal(x.c.reviewRecommendationNews(x.row()).canRecommend,true);
+ // Reuse the original private journal and risk consumer, with a clearly
+ // synthetic archived PDF text-layer fixture (no vendor access).
+ x.advance(1);const day=new Date(x.now()+28800000).toISOString().slice(0,10);
+ const issuer={schemaVersion:1,source:'cninfo-operator-pdf',eventId:'123456789',sourceRevisionId:'a'.repeat(64),kind:'original',supersedes:null,
+  url:'https://static.cninfo.com.cn/finalpage/'+day+'/123456789.PDF',title:'回购股份报告书',
+  body:'此前减持股份，期间实际减持0股。\n关于问询函延期回复。\n公司股票可能终止上市。\f',bodyScope:'pdf-text-layer',securities:['000001'],
+  publishedAt:null,receivedAt:x.now(),revisedAt:null,attachment:{catalogueSha256:'b'.repeat(64),permissionRef:'fixture-only',pages:1,publicationDate:day}};
+ const saved=Journal.appendBatch(x.root,[issuer],{now:x.now()}).results[0];
+ const reviewed=x.c.reviewRecommendationNews(x.row());
+ assert.equal(reviewed.canRecommend,true,'literal context clues do not alter original decision policy');
+ assert.equal(reviewed.issuerDisclosureReview.status,'context-review-required');
+ assert.equal(reviewed.issuerDisclosureReview.riskConfirmed,false);
+ const doc=reviewed.issuerDisclosureReview.documents[0];assert.equal(doc.eventHash,saved.eventHash);
+ assert.equal(doc.sourceRevisionId,issuer.sourceRevisionId);assert.equal(doc.knownAt,x.now());assert.equal(doc.publicationTime,null);
+ assert.deepEqual(JSON.parse(JSON.stringify(doc.events.map(e=>e.eventTypes))),[['share-reduction'],['regulatory-inquiry'],['major-risk']]);
+ assert.ok(doc.events.every(e=>e.occurrence==='unknown'&&e.riskConfirmed===false&&!Object.hasOwn(e,'excerpt')));
+ assert.equal(x.c.reviewRecommendationNews(x.row({code:'600000'})).issuerDisclosureReview.status,'not-observed');
+ x.advance(1);Journal.appendBatch(x.root,[{...issuer,kind:'retracted',supersedes:saved.eventHash,sourceRevisionId:'c'.repeat(64),receivedAt:x.now(),revisedAt:x.now(),title:'已撤稿'}],{now:x.now()});
+ assert.equal(x.c.reviewRecommendationNews(x.row()).issuerDisclosureReview.status,'not-observed','a withdrawn PDF cannot revive its prior body');
 });
 
 for(const fault of ['content','permissions'])test('an invalid private journal keeps current recommendations unknown: '+fault,async t=>{

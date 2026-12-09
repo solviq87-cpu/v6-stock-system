@@ -17679,7 +17679,7 @@ function newsPublicationMetadata(raw,now=Date.now()){
 }
 // Revocation is checked against the current immutable chain, including CLI
 // imports made after this server started. A damaged archive is unknown.
-let newsEvidenceCache={stamp:null,inventory:null,files:new Map(),latest:new Map(),assessments:new Map(),withdrawn:new Set(),unknown:false,chainVerifiedAt:null,metadataCheckedAt:null};
+let newsEvidenceCache={stamp:null,inventory:null,files:new Map(),latest:new Map(),issuerLatest:new Map(),issuerByCode:new Map(),assessments:new Map(),withdrawn:new Set(),unknown:false,chainVerifiedAt:null,metadataCheckedAt:null};
 let newsRecommendationCache={latest:null,sectorKey:null,rows:[]};
 const NEWS_EVIDENCE_METADATA_INTERVAL_MS=1000,NEWS_EVIDENCE_MAX_FILES=10000;
 function newsEvidenceFileStamp(file){
@@ -17687,7 +17687,7 @@ function newsEvidenceFileStamp(file){
   if(!s.isFile()||s.isSymbolicLink()||(s.mode&0o077n)!==0n||s.size<2n||s.size>131072n)throw Error('INVALID_PRIVATE_NEWS_FILE');
   return [s.dev,s.ino,s.size,s.mode,s.mtimeNs,s.ctimeNs,s.nlink].join(':');
 }
-function newsEvidenceCurrent(eventId=null){
+function newsEvidenceCurrent(eventId=null,source='eastmoney-fast-news'){
   if(S.news.evidenceIntake?.status==='unknown')return {...newsEvidenceCache,unknown:true};
   const now=Date.now();let stamp=null;
   try{
@@ -17700,7 +17700,7 @@ function newsEvidenceCurrent(eventId=null){
     let changed=stamp!==newsEvidenceCache.stamp;
     // Check the version actually being consumed on every use. The rest of the
     // bounded archive gets a metadata scan at most once per second.
-    const referenced=eventId===null?null:newsEvidenceCache.latest.get(eventId);
+    const referenced=eventId===null?null:(source==='cninfo-operator-pdf'?newsEvidenceCache.issuerLatest:newsEvidenceCache.latest).get(eventId);
     if(!changed&&!newsEvidenceCache.unknown&&referenced){
       const name=String(referenced.sequence).padStart(6,'0')+'.json';
       changed=newsEvidenceFileStamp(NEWS_EVIDENCE_ROOT+'/'+name)!==newsEvidenceCache.files.get(name);
@@ -17714,9 +17714,18 @@ function newsEvidenceCurrent(eventId=null){
       }
       const inventory=JSON.stringify([...files]);
       if(changed||newsEvidenceCache.unknown||inventory!==newsEvidenceCache.inventory){
-        const rows=journal.readJournal(NEWS_EVIDENCE_ROOT),latest=new Map();
-        for(const e of rows)if(e.evidence.source==='eastmoney-fast-news')latest.set(e.evidence.eventId,e);
-        newsEvidenceCache={stamp,inventory,files,latest,assessments:new Map(),unknown:false,chainVerifiedAt:now,metadataCheckedAt:now,
+        const rows=journal.readJournal(NEWS_EVIDENCE_ROOT),latest=new Map(),issuerLatest=new Map(),issuerByCode=new Map();
+        for(const e of rows){
+          if(e.evidence.source==='eastmoney-fast-news')latest.set(e.evidence.eventId,e);
+          else if(e.evidence.source==='cninfo-operator-pdf')issuerLatest.set(e.evidence.eventId,e);
+        }
+        // Keep issuer-document versions separate from provider-news IDs. Index
+        // only the current original archive rows, never a replaced/retracted body.
+        for(const e of issuerLatest.values())if(e.evidence.kind==='original'&&e.evidence.bodyScope==='pdf-text-layer'&&e.evidence.securities.length===1){
+          const code=e.evidence.securities[0],docs=issuerByCode.get(code)||[];
+          docs.push(e);issuerByCode.set(code,docs);
+        }
+        newsEvidenceCache={stamp,inventory,files,latest,issuerLatest,issuerByCode,assessments:new Map(),unknown:false,chainVerifiedAt:now,metadataCheckedAt:now,
           withdrawn:new Set([...latest].filter(([,e])=>e.evidence.kind==='retracted').map(([id])=>id))};
       }else newsEvidenceCache={...newsEvidenceCache,files,metadataCheckedAt:now};
     }
@@ -17792,8 +17801,37 @@ function reviewRecommendationNews(row,now=Date.now(),retry=0){
     if(state.latest.has(String(item&&item.id||'')))continue;
     if((Array.isArray(item?.codes)&&item.codes.includes(code))||(Array.isArray(item?.sectors)&&item.sectors.some(name=>sectors.has(name))))return unknown('UNBOUND_NEGATIVE_NEWS');
   }
+  // L16: consume the same private, integrity-checked PDF archive in the
+  // original per-security risk review. Literal clues are context-review
+  // evidence, not confirmed negative news, a trade veto or new authority.
+  const issuerDisclosureReview={status:'unavailable',documentCount:0,documents:[],limited:false,complete:false,riskConfirmed:false,canTrade:false,canNotify:false,
+    scope:'direct-security-current-original-disclosure-three-calendar-days'};
+  if(state.issuerByCode instanceof Map){
+    const docs=(state.issuerByCode.get(code)||[]).filter(e=>e.evidence.attachment?.publicationDate>=firstDate);
+    issuerDisclosureReview.documentCount=docs.length;
+    issuerDisclosureReview.limited=docs.length>20;
+    let unavailable=false;
+    for(const current of docs.slice(-20)){
+      const evidence=current.evidence;
+      if(current.recordedAt>now||evidence.receivedAt>now){unavailable=true;continue;}
+      let checked;try{checked=newsEvidenceCurrent(evidence.eventId,'cninfo-operator-pdf');}catch{return unknown('NEWS_EVIDENCE_UNAVAILABLE');}
+      if(!checked||checked.unknown)return unknown('NEWS_EVIDENCE_UNAVAILABLE');
+      if(checked.latest!==state.latest||checked.issuerLatest!==state.issuerLatest)
+        return retry<1?reviewRecommendationNews(row,now,retry+1):unknown('NEWS_CHANGED_DURING_REVIEW');
+      const review=require('./src/strategy/issuer-event-linkage').reviewArchivedIssuerBody({...current,current:true,associated:true});
+      if(review.status==='unavailable'){unavailable=true;continue;}
+      if(review.limited)issuerDisclosureReview.limited=true;
+      // The risk endpoint exposes references and page coordinates, not private
+      // document excerpts or permission references.
+      issuerDisclosureReview.documents.push({eventHash:review.eventHash,sourceRevisionId:review.sourceRevisionId,bodyHash:review.bodyHash,
+        knownAt:review.knownAt,publicationDate:review.publicationDate,publicationTime:review.publishedAt,
+        status:review.status,events:review.events.map(({eventTypes,page,pageTextHash,start,end,occurrence})=>({eventTypes,page,pageTextHash,start,end,occurrence,riskConfirmed:false}))});
+    }
+    issuerDisclosureReview.status=issuerDisclosureReview.documents.some(d=>d.events.length)?'context-review-required':
+      unavailable?'unavailable':issuerDisclosureReview.limited?'limited':docs.length?'no-literal-clue-found':'not-observed';
+  }
   return {schemaVersion:1,code,status:matches.length?'blocked':'available',canRecommend:matches.length===0,
-    reason:matches.length?'CURRENT_NEGATIVE_NEWS':'NO_CURRENT_NEGATIVE_NEWS',matches,checkedAt:now,
+    reason:matches.length?'CURRENT_NEGATIVE_NEWS':'NO_CURRENT_NEGATIVE_NEWS',matches,issuerDisclosureReview,checkedAt:now,
     snapshotCheckedAt:coverage.checkedAt,sectorAssociation:{status:sectors.size?'available-unverified':'unknown',values:[...sectors],basis:sectorBasis},scope:'direct-security-and-explicit-sector',verified:false};
 }
 function newsSupportsCode(code){
