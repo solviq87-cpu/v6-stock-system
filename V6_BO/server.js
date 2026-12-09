@@ -14386,17 +14386,23 @@ async function scanAbnormalMove(opts = {}) {
   const max = Math.min(100, Math.max(1, opts.max || 100));
   const force = opts.force || false;
   const now = Date.now();
-  if (!force && _abMoveCache.data && (now - _abMoveCache.ts) < ABMOVE_CACHE_MS) return _abMoveCache.data;
-  if (_abMoveCache.busy) return _abMoveCache.data || { asOf: now, count: 0, total: 0, items: [], note: '正在计算...' };
+  const sourceBatch=S.stocks,sourceAt=S.stocksAt,sourceVersion=S.stocksVersion;
+  const batchCurrent=()=>S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
+  const cacheMatches=_abMoveCache.batch===sourceBatch&&_abMoveCache.batchAt===sourceAt&&_abMoveCache.batchVersion===sourceVersion;
+  const awaitingBatch=()=>({asOf:now,status:'computing',count:0,total:0,items:[],note:'全市场行情已更新，等待同批异动结果'});
+  if (!force && cacheMatches && _abMoveCache.data && (now - _abMoveCache.ts) < ABMOVE_CACHE_MS) return _abMoveCache.data;
+  if (_abMoveCache.busy) return (cacheMatches&&_abMoveCache.data) || awaitingBatch();
   _abMoveCache.busy = true;
   const t0 = Date.now();
   try {
-    const stocks = (S.stocks || []).filter(s => s && s.code && s.name && s.price > 0 && !A.isJunkName(s.name) && !capTooSmall(s));
+    const stocks = (sourceBatch || []).filter(s => s && s.code && s.name && s.price > 0 && !A.isJunkName(s.name) && !capTooSmall(s));
     const items = [];
     for (const s of stocks) {
       // 超 20 秒预算就截断，避免阻塞主循环
       if (Date.now() - t0 > 20000) break;
+      if(!batchCurrent())return awaitingBatch();
       const rows = await klineRows(s.code);
+      if(!batchCurrent())return awaitingBatch();
       if (!rows || rows.length < 4) continue;
       const r0 = rows[rows.length - 4];
       const r1 = rows[rows.length - 1];
@@ -14420,12 +14426,15 @@ async function scanAbnormalMove(opts = {}) {
     const top = items.slice(0, max);
     const data = {
       asOf: now,
+      stockSnapshotAt: Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now?sourceAt:null,
+      stockSnapshotVersion: Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now&&typeof sourceVersion==='string'&&/^[a-f0-9]{64}$/.test(sourceVersion)?sourceVersion:null,
       count: top.length,
       total: items.length,
       items: top,
       note: `扫描 ${stocks.length} 只，命中 ${items.length} 只，展示 TOP ${top.length}；近 3 个交易日累计涨幅。`
     };
-    _abMoveCache = { ts: now, data, busy: false };
+    if(!batchCurrent())return awaitingBatch();
+    _abMoveCache = { ts: now, data, busy: false, batch:sourceBatch, batchAt:sourceAt, batchVersion:sourceVersion };
     return data;
   } catch (e) {
     console.error('[scanAbnormalMove]', e && e.message);
