@@ -75,3 +75,54 @@ test('actual sector scan shares its normalized key with message construction and
   if(valid){assert.equal(inputs[0].sectorZT,2);assert.equal(selected[0].quoteAt,at-1000);assert.match(e.sent[0][0],/板块异动/);}
  }
 });
+
+
+function boardCardFixture(src, run) {
+  const quote=(price)=>({code:'000001',name:'样本',price,pct:3,mainPct:7,mainInflow:1e7,amount:3e8,floatCap:5e9,turnover:4,mktCap:6e9});
+  const leader={code:'000009',name:'龙头',limitUpCount:2};
+  const S={stocks:[quote(11)],stocksAt:100,stocksVersion:'a',pre:{time:null,items:[]},buzhang:{time:null,items:[]},
+    ztPool:[leader],ztBySector:{板块:[leader]},sectors:[{name:'板块',code:'BK1',pct:3,mainInflow:1}],bkOfSector:()=> 'BK1',secStocks:new Map()};
+  const bars=Array.from({length:25},()=>({close:9,high:12,low:8,amount:1e8}));
+  const marks={},tasks=[],board={...quote(10),mainPct:40,mainInflow:9e7};
+  let boardCalls=0;
+  const globals={S,Date,console:{log(){},error(){}},marketReady:()=>S.stocks.length>0,
+    staleMark:(pool,kind)=>marks[pool]=kind,staleOf:pool=>marks[pool],
+    taskSet:(pool,value)=>tasks.push(value),outN:()=>1,outWhy:()=>'',emptyWhyOf:()=>'',A:{isJunkName:()=>false},
+    em:{fetchBoardStocks:async()=>{boardCalls++;return [board];}},klineRows:async()=>bars,laProb:()=>null,
+    newsTitlesFor:()=>({good:[],bad:[]}),LOGIC:{attribute:()=>({kind:'不明'})},reviewSnapshotFields:r=>({quoteAt:r.quoteAt??null}),
+    annotateSignalConditions(){},classifySectorRoles:arr=>({leader:arr[0]}),isTradingTime:()=>false};
+  const a=src.indexOf('let _preBusy = false'),b=src.indexOf('async function scanPrePush()',a);
+  const c=src.indexOf('async function computeBuZhang()'),d=src.indexOf('\n}\n',c)+2;
+  const code=src.slice(a,b)+'\n'+src.slice(c,d);
+  const engine=run(code,globals);
+  return {S,marks,tasks,bars,quote,board,globals,engine,boardCalls:()=>boardCalls};
+}
+
+test('board-card consumers use one committed quote batch, not independent or cached board prices',async()=>{
+  const f=boardCardFixture(source,(code,globals)=>{const c=vm.createContext(globals);vm.runInContext(code,c);return c;});
+  const {S,engine:c,quote,marks,bars}=f;
+  const pre=await c.scanPreBreakout(true);assert.equal(pre[0].price,11);assert.equal(pre[0].mainPct,7);
+  await c.computeBuZhang();assert.equal(S.buzhang.items[0].price,11);assert.equal(S.buzhang.items[0].mainInflow,1e7);
+  assert.equal(S.pre.quoteCoverage.matched,1);assert.equal(S.buzhang.quoteCoverage.matched,1);
+  const n=f.boardCalls();await c.scanPreBreakout();assert.equal(f.boardCalls(),n);
+  S.stocks=[quote(12)];S.stocksAt=101;S.stocksVersion='b';c.boardQuotePublicationChanged();
+  assert.equal(marks.pre,'held');assert.equal(marks.buzhang,'held');
+  assert.equal((await c.scanPreBreakout())[0].price,12);
+  await c.computeBuZhang();assert.equal(S.buzhang.items[0].price,12);
+  const oldPre=S.pre,oldBz=S.buzhang;
+  c.em.fetchBoardStocks=async()=>[{...f.board,code:'000002'}];
+  assert.equal((await c.scanPreBreakout(true)).length,0);await c.computeBuZhang();
+  assert.equal(S.pre,oldPre);assert.equal(S.buzhang,oldBz);
+  assert.equal(marks.pre,'held');assert.equal(marks.buzhang,'held');
+  c.em.fetchBoardStocks=async()=>[f.board];
+  let release;
+  c.klineRows=()=>new Promise(resolve=>{release=resolve;});
+  const pending=c.scanPreBreakout(true);await Promise.resolve();
+  assert.equal(typeof release,'function');
+  S.stocks=[quote(13)];S.stocksAt=102;S.stocksVersion='c';
+  release(bars);assert.equal((await pending).length,0);assert.equal(S.pre,oldPre);
+  c.em.fetchBoardStocks=()=>new Promise(resolve=>{release=resolve;});
+  const bzPending=c.computeBuZhang();
+  S.stocks=[quote(14)];S.stocksAt=103;S.stocksVersion='d';
+  release([f.board]);await bzPending;assert.equal(S.buzhang,oldBz);
+});
