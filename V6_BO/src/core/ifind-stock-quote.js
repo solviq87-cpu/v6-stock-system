@@ -39,6 +39,9 @@ async function fetchIfindStockQuote({code,token,freePlanConfirmed=false,remainin
  if(typeof token!=='string'||!token)return {...base,status:'unconfigured',reason:'credentials-required'};
  if(token.length>2048||!/^[\x21-\x7e]+$/.test(token))return {...base,status:'unavailable',reason:'invalid-credential-format'};
  if(freePlanConfirmed!==true||!Number.isSafeInteger(remainingCells)||remainingCells<CELLS)return {...base,status:'unavailable',reason:'free-entitlement-or-budget-unconfirmed'};
+ // Direct native transport must not bypass the persistent shared allowance.
+ // The budgeted reader below supplies its own governor/reservation transport.
+ if(fetchImpl===globalThis.fetch)return {...base,status:'unavailable',reason:'free-budget-unavailable'};
  const started=clock();if(!validClock(started)||!weekdaySession(started))return {...base,status:'unavailable',reason:'outside-weekday-session'};
  // The existing explicit research calendar is evidence of covered sessions,
  // not independent exchange authentication. Never spend quota when it is

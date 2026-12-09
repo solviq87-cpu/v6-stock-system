@@ -42,6 +42,14 @@ test('receipt clock jumping to another session day cannot return a quote',async(
 
 const budgetEnv={V6_IFIND_ACCESS_TOKEN:'FIXTURE_TOKEN',V6_IFIND_FREE_PLAN_CONFIRMED:'1',V6_IFIND_BUDGET_FILE:'/private/fixture.json'};
 const budgetClock={clock:()=>now,isOpenDay:()=>true};
+test('direct native iFinD transport cannot bypass the persistent free grant',async()=>{
+ const originalFetch=globalThis.fetch;let calls=0;
+ try{
+  globalThis.fetch=async()=>{calls++;return response(sample());};
+  const out=await fetchIfindStockQuote(settings);
+  assert.equal(calls,0);assert.equal(out.requestAttempted,false);assert.equal(out.reason,'free-budget-unavailable');assert.equal(out.quote,null);
+ }finally{globalThis.fetch=originalFetch;}
+});
 test('configured free grant is used without a separate enable flag',async()=>{
  let reservations=0,calls=0;
  const read=createBudgetedIfindQuote({env:budgetEnv,governor:{run:async(u,fn)=>fn(),checkResponse(){}},
