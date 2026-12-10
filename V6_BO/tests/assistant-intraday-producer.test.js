@@ -5,7 +5,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto');
 const {createRequire}=require('node:module');
-const serverFile=require.resolve('../server.js'),source=fs.readFileSync(serverFile,'utf8');
+const serverFile=require.resolve('../server.js'),source=fs.readFileSync(process.env.V6_TEST_INTRADAY_DEADLINE_BASELINE||serverFile,'utf8');
 const {readAssistantPreferences}=require('../src/core/investment-assistant-preferences');
 const NOW=Date.parse('2026-11-30T10:00:00+08:00');
 const clean=value=>JSON.parse(JSON.stringify(value));
@@ -290,4 +290,32 @@ test('actual mixed digest preserves per-row technical coverage policy without op
  const h=harness(),r=row(),options=h.c.recommendationSendOptions([r],{newsCoverageRequired:false,intradaySourceRows:[r]});
  h.enqueueIntradayMsg('原精选趋势消息',options);h.flushIntraday();assert.equal(h.jobs.length,1);
  assert.equal(h.jobs[0].options.newsRecommendationRows[0].newsCoverageRequired,false);
+});
+
+// Advance the original timer's actual delay before invoking the real frozen
+// price review. Immediate manual flush tests cannot catch this timing defect.
+test('actual buffered stock and prebuilt part reach original evidence review before their quote expires',()=>{
+ for(const kind of ['row','part']){
+  const h=harness(),r=row();h.state.lastSent=NOW;
+  if(kind==='row')h.enqueueIntraday([r]);else h.enqueueIntradayMsg('原预拼正文 000001',h.part([r]));
+  const timer=h.timers.at(-1);assert.ok(timer&&timer.wait<=12000,kind+' original quote deadline');
+  h.at(NOW+timer.wait);timer.run();assert.equal(h.jobs.length,1);
+  const frozen=h.jobs[0].options.recommendationRows[0];
+  const review=require('../src/core/recommendation-evidence-review').reviewRecommendationEvidence(frozen,{purpose:'intraday-recommendation',now:NOW+timer.wait});
+  assert.equal(review.canRecommend,true,kind);assert.equal(frozen.quoteAt,r.quoteAt);assert.equal(frozen.price,r.price);
+ }
+});
+test('an older new quote advances the existing shared timer without creating a second live flush',()=>{
+ const h=harness(),first=row(),second=row('000002',{quoteAt:NOW-13000});h.state.lastSent=NOW;
+ h.enqueueIntraday([first]);const original=h.state.timer;
+ h.enqueueIntraday([second]);assert.notEqual(h.state.timer,original);assert.equal(h.timers.at(-1).wait,0);
+ original.run();assert.equal(h.jobs.length,0,'cancelled timer cannot consume the newer batch');
+ h.timers.at(-1).run();assert.equal(h.jobs.length,1);assert.equal(h.jobs[0].options.recommendationRows.length,2);
+ h.flushIntraday();assert.equal(h.jobs.length,1,'buffer was consumed exactly once');
+});
+test('delayed execution still rejects an expired original quote instead of renewing its timestamp',()=>{
+ const h=harness(),r=row();h.state.lastSent=NOW;h.enqueueIntraday([r]);
+ h.at(NOW+16000);h.timers.at(-1).run();assert.equal(h.jobs.length,1);
+ const frozen=h.jobs[0].options.recommendationRows[0];assert.equal(frozen.quoteAt,r.quoteAt);
+ assert.equal(require('../src/core/recommendation-evidence-review').reviewRecommendationEvidence(frozen,{purpose:'intraday-recommendation',now:NOW+16000}).canRecommend,false);
 });

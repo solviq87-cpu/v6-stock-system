@@ -27,6 +27,10 @@ function operationalHealthFailures({tasks={},labels={},news,lastPush,fundsSupple
  }
  if(news?.status==='unknown'&&recent(news.checkedAt))rows.push('新闻采集覆盖不完整；新闻驱动策略保持核验，技术观察独立审核已知风险。');
  if(lastPush?.ret===false&&recent(lastPush.t))rows.push('正式发送入口最近一次返回拒绝；请查看对应信号的拒绝原因，尚无受理证明。');
+ if(lastPush?.ret===true&&lastPush.sent===false&&recent(lastPush.t))rows.push(
+  /未知|未确认/.test(String(lastPush.why||''))
+   ?'最近发送结果未知；尚无可核验的受理证明，保留原去重，不自动重放股票信号。'
+   :'最近排队发送未成功；请核对原通道回执和对应信号状态，入队不代表发送完成。');
  const funds=fundsSupplement;
  if(funds?.schemaVersion===1&&funds.provider==='eastmoney'&&recent(funds.finishedAt)&&
     Number.isSafeInteger(funds.startedAt)&&funds.startedAt>0&&funds.startedAt<=funds.finishedAt&&

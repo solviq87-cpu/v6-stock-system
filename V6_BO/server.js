@@ -8748,9 +8748,21 @@ async function scanBigMoneyPush() {
   const fresh = [...freshHot, ...freshNormal];
   // 每张卡各自的占位（undo）：一张发送失败只退这一张，不连坐其它票
   // （旧实现整批一个 undo，一条失败全批退回，被拦的票当轮起就没机会了）。
-  freshHotA.forEach(x => { x._u = govUndoOf(freshHotA); });
-  freshHotB.forEach(x => { x._u = govUndoOf(freshHotB); });
-  freshNormal.forEach(x => { x._u = govUndoOf(freshNormal); });
+  freshHotA.forEach(x => { x._u = govUndoOf(freshHotA).filter(handle=>handle.code===x.code); });
+  freshHotB.forEach(x => { x._u = govUndoOf(freshHotB).filter(handle=>handle.code===x.code); });
+  freshNormal.forEach(x => { x._u = govUndoOf(freshNormal).filter(handle=>handle.code===x.code); });
+  const previousMarks=new Map(fresh.map(row=>[row.code,S.bigMoneyPushed.get(row.code)]));
+  const previousIntervals={...bigMoneyLastPush},deliveryStates=new Map(fresh.map(row=>[row,'pending']));
+  const releaseStock=row=>{
+    if(S.bigMoneyPushed.get(row.code)!==now)return;
+    const previous=previousMarks.get(row.code);
+    if(previous===undefined)S.bigMoneyPushed.delete(row.code);else S.bigMoneyPushed.set(row.code,previous);
+  };
+  const releaseInterval=kind=>{
+    const sameKind=fresh.filter(row=>(freshHot.includes(row)?'hot':'normal')===kind);
+    if(sameKind.every(row=>deliveryStates.get(row)==='not-sent')&&bigMoneyLastPush[kind]===now)
+      bigMoneyLastPush[kind]=previousIntervals[kind];
+  };
   const time = new Date().toLocaleTimeString('zh-CN');
   // 无论是否推送：面板榜单已更新，实时通知一次
   if (list.length) sseSend('bigmoney', { time, hot: freshHot, items: list.slice(0, 12) });
@@ -8777,6 +8789,7 @@ async function scanBigMoneyPush() {
   //      覆盖午后异动；判据仍是单个命名常量，改起来是一行。
   //    ⛔ 必须放在 logSignal 之前：没推出去的不许进学习库（§4：统计口径=推送口径）。
   if (!_pushWin) {
+    for(const row of fresh)govReleaseAll(row._u);
     sseSend('pushed', { time, hot: [], normal: [], note: '已过 14:30 大单推送截止（午后窗口 13-14 点恢复，14:30 后只更新面板）' });
     return;
   }
@@ -8870,24 +8883,28 @@ async function scanBigMoneyPush() {
     const _kind = freshHot.indexOf(x) >= 0 ? 'hot' : 'normal';
     if (!modDayTake('bigmoney')) {
       pushLog('模块日上限拦截', '大单流入', { note: '本模块当日条数已达上限（每票一张卡，A/B 两组共享额度），本轮只更新面板' });
+      deliveryStates.set(x,'not-sent');releaseStock(x);releaseInterval(_kind);
       govReleaseAll(x._u);       // ⛔ 占了 govTake 却没发出去 → 占位必须退，否则这票当天再没机会
       continue;
     }
     // 学习闭环与历史战绩只在最后一张卡上带（每票都挂一段脚注 = 又变成长消息）
     const _foot = (_i === fresh.length - 1) ? `\n${bmHist()}${govFoot()}` : '';
+    let marksReleased=false;
+    const releaseMarks=()=>{
+      if(marksReleased)return;marksReleased=true;
+      deliveryStates.set(x,'not-sent');releaseStock(x);releaseInterval(_kind);
+    };
+    const onReceipt=receipt=>{
+      const audit=receipt?.deliveryAudit;
+      if(receipt?.ok===true||receipt?.status==='unknown'||audit?.truncated===true||sendResultUnknown(receipt?.msg)||
+        audit?.events?.some(event=>['accepted','unknown'].includes(event.gatewayStatus)))return;
+      if(receipt?.notSent===true||receipt?.status==='rejected'||receipt?.ok===false&&typeof receipt.msg==='string')releaseMarks();
+    };
     const _ok = pushAll(_cardOf(x, _kind) + _foot, false,
-      recommendationSendOptions([x], { newsCoverageRequired:false, undo: x._u, modDay: 'bigmoney', private: true }));  // go 轮 A1：大单流入改私密（用户决策 2026-10-12）
-    if (_ok !== false) {
-      if (_kind === 'hot') bigMoneyLastPush.hot = now; else bigMoneyLastPush.normal = now;
-    } else {
-      // 被闸门拦下（夜间静默）：把本轮的去重登记撤回，下一轮扫到还能推（否则这轮机会就白丢了）
-      S.bigMoneyPushed.delete(x.code);
-      // ⛔ 2026-10-06 补：以前只撤了 bigMoneyPushed，**没退 govTake 的占位** ——
-      //    额度扣了、「今天已推过它」也记了，下一轮照样被挡住，等于白撤一半。
-      //    静默时段一过本来就该重推，占位必须一起退掉。
-      govReleaseAll(x._u);
-      modDayRelease('bigmoney');
-    }
+      recommendationSendOptions([x], { newsCoverageRequired:false, undo: x._u, modDay: 'bigmoney', private: true, onReceipt }));  // go 轮 A1：大单流入改私密（用户决策 2026-10-12）
+    if(_ok===false)releaseMarks();
+    else if(!marksReleased)bigMoneyLastPush[_kind]=now;
+    // Central pushAll exclusively releases governor/module reservations.
   }
   sseSend('pushed', { time, hot: freshHot.map(x => x.name), normal: freshNormal.map(x => x.name) });
 }
@@ -9078,16 +9095,32 @@ async function scanSimilarPush() {
     // ⛔ slice 后置：让 govFilter 先按融合概率排序，再用 govTrim 截断到 4 只。
     const fresh = modDayKeepOrDrop('similar', govTrim(govFilter('similar', list.filter(x => now - (S.simPushed.get(x.code) || 0) > 60 * 60000)), 4));
     if (!fresh.length) return;
+    const previousMarks = new Map(fresh.map(row=>[row.code,S.simPushed.get(row.code)]));
+    let marksReleased = false;
+    const releaseMarks = () => {
+      if(marksReleased)return;marksReleased=true;
+      for(const row of fresh)if(S.simPushed.get(row.code)===now){
+        const previous=previousMarks.get(row.code);
+        if(previous===undefined)S.simPushed.delete(row.code);else S.simPushed.set(row.code,previous);
+      }
+    };
+    const onReceipt = receipt => {
+      const audit=receipt?.deliveryAudit;
+      if(receipt?.ok===true||receipt?.status==='unknown'||audit?.truncated===true||sendResultUnknown(receipt?.msg)||
+        audit?.events?.some(event=>['accepted','unknown'].includes(event.gatewayStatus)))return;
+      if(receipt?.notSent===true||receipt?.status==='rejected'||receipt?.ok===false&&typeof receipt.msg==='string')releaseMarks();
+    };
     for (const x of fresh) { S.simPushed.set(x.code, now); const fz = logSignal('similar', x.code, x.name, x.price, x.prob, learningSignalExtra(x, { sim: x.sim, ref: x.ref })); if (fz) x._fz = fz; }
     const st = similarStats();
     const hist = st.n ? `\n【学习闭环】相似跟随累计${st.n}个：次日涨≥${HIT_THR}% ${st.hitRate}%、真涨停 ${st.luRate}%；相似度门槛 ${_govCfg('simGate')} 由学习自动校准` : '';
     // ⛔ 主推数字用融合概率（学后胜率）。
     const _fprob = x => (x._fz && x._fz.prob != null ? x._fz.prob : x.prob);
-    pushAll('═══ 🧬 相似走势 · 跟随候选 ═══\n' + fresh.map(x =>
+    const queued = pushAll('═══ 🧬 相似走势 · 跟随候选 ═══\n' + fresh.map(x =>
       `▪ ${x.name}(${x.code}) 现价${x.price} ${x.pct > 0 ? '+' : ''}${x.pct}%\n` +
       `  ${probDef('ztToday')}概率 ${_fprob(x)}% · 相似度 ${x.sim} · 样板 ${x.ref}（今日${x.refPct > 0 ? '+' : ''}${x.refPct}%）\n` +
       `  选股逻辑: 形态跟随（${x.why}）${fuseLine(x)}`
-    ).join('\n') + hist + `\n（同股60分钟内不重复推送，完整榜单见面板）${govFoot()}`, false, recommendationSendOptions(fresh, { newsCoverageRequired:false, undo: fresh.$undo, modDay: 'similar' }));
+    ).join('\n') + hist + `\n（同股60分钟内不重复推送，完整榜单见面板）${govFoot()}`, false, recommendationSendOptions(fresh, { newsCoverageRequired:false, undo: fresh.$undo, modDay: 'similar', onReceipt }));
+    if(queued===false)releaseMarks();
   } catch (e) {
     taskSet('similar', { ok: false, error: String((e && e.message) || e || '未知异常') });
     console.error('[similar]', e && e.message);
@@ -11765,15 +11798,15 @@ function isStrongAlert(a) {
 //   2 分钟内连发 5 条（10:09:41 / 10:10:35 / 10:10:52 / 10:11:17 / 10:11:22），手机被刷屏，
 //   真正重要的那几条反而被淹没。
 // 方案：命中先入缓冲区 → 到点合并成一条发出；每份只推最值得看的几只，其余留在面板实时看。
-const INTRADAY = { buf: new Map(), timer: null, lastSent: 0, firstAt: 0, parts: [] };
+const INTRADAY = { buf: new Map(), timer: null, timerDueAt: 0, timerToken: null, lastSent: 0, firstAt: 0, parts: [] };
 // parts：hg 轮新增 —— 「盘中新增达标标的 / 趋势票」直推段的暂存队列。
 // ⛔⛔ 病根（用户「重复推送的问题要改正」；线上实证 10-13 13:07:09 / 13:07:13 四秒连发两条
 //    同标题「═══ 📊 量化看盘·盘中推送 ═══」）：主循环的涨停/大单/后排概率信号走
 //    enqueueIntraday 缓冲（3 分钟间隔 + 攒批合并），而 scanTrendUniverse 里的
 //    pool/trend 段是**直接 pushAll**，两条路径互不知晓 → 同一点上各发一条。
 //    现在直推段也走这一条统一出口：同一节流、到点合并成一条。
-const INTRADAY_MIN_GAP = 3 * 60 * 1000;   // 两份盘中快报最短间隔 3 分钟
-const INTRADAY_MAX_WAIT = 60 * 1000;      // 命中后最多等 60 秒必发，保证时效
+const INTRADAY_MIN_GAP = 3 * 60 * 1000;   // 常规聚合目标；原报价期限更短时提前审核，原消息额度不变
+const INTRADAY_MAX_WAIT = 60 * 1000;      // 原聚合上限；仍须受原始报价剩余有效期约束
 const INTRADAY_MAX_ITEMS = 4;             // 每份快报最多推 4 只
 const ALERT_RANK = { '涨停': 0, '后排涨停概率': 1, '大单快速流入': 2, '趋势票': 3 };
 let _assistantIntradayProducer = null;
@@ -11811,6 +11844,28 @@ function intradaySendOptions(text, options, entries, configured) {
 function alertScore(a) {
   return (a.prob || 0) * 2 + (a.riseProb || 0) + (a.mainPct || 0) * 3 + (a.strong ? 30 : 0);
 }
+function armIntradayFlush() {
+  const now=Date.now(),since=now-INTRADAY.lastSent;
+  let wait=Math.max(5000,Math.min(INTRADAY_MAX_WAIT,INTRADAY_MIN_GAP-since));
+  const {QUOTE_NOTIFY_MAX_AGE_MS}=require('./src/core/quote-observation-view');
+  // This only tightens batching time. Original evidence and permissions are
+  // still reviewed at actual dispatch, without borrowing a newer quote.
+  for(const entry of [...INTRADAY.buf.values(),...INTRADAY.parts])for(const row of entry.rows||[]){
+    if(!Number.isSafeInteger(row?.quoteAt)||row.quoteAt<=0||row.quoteAt>now)continue;
+    let deadline=row.quoteAt+QUOTE_NOTIFY_MAX_AGE_MS;
+    for(const key of ['expiresAt','validUntil'])if(Number.isSafeInteger(row[key])&&row[key]>0)deadline=Math.min(deadline,row[key]);
+    wait=Math.min(wait,Math.max(0,deadline-now-2000));
+  }
+  const dueAt=now+wait;
+  if(INTRADAY.timer&&Number.isSafeInteger(INTRADAY.timerDueAt)&&INTRADAY.timerDueAt<=dueAt)return;
+  if(INTRADAY.timer)clearTimeout(INTRADAY.timer);
+  const token={};INTRADAY.timerToken=token;INTRADAY.timerDueAt=dueAt;
+  INTRADAY.timer=setTimeout(()=>{
+    if(INTRADAY.timerToken!==token)return;
+    INTRADAY.timer=null;INTRADAY.timerDueAt=0;INTRADAY.timerToken=null;flushIntraday();
+  },wait);
+  console.log('[盘中推送] 原报价期限内聚合，'+Math.round(wait/1000)+' 秒后审核发送');
+}
 function enqueueIntraday(list, reservations) {
   const trace=require('./src/core/runtime-trace'),producer=assistantIntradayProducer();
   for (const a of list) {
@@ -11837,11 +11892,8 @@ function enqueueIntraday(list, reservations) {
       INTRADAY.buf.set(k, trace.associate(captured));
     } else releaseIntradayEntry(captured,[old]);
   }
-  if (INTRADAY.timer || !INTRADAY.buf.size) return;
-  const since = Date.now() - INTRADAY.lastSent;
-  const wait = Math.max(5000, Math.min(INTRADAY_MAX_WAIT, INTRADAY_MIN_GAP - since));
-  INTRADAY.timer = setTimeout(() => { INTRADAY.timer = null; flushIntraday(); }, wait);
-  console.log('[盘中推送] 入队 ' + INTRADAY.buf.size + ' 条，' + Math.round(wait / 1000) + ' 秒后合并发出');
+  if(!INTRADAY.buf.size)return;
+  armIntradayFlush();
 }
 // hg 轮：盘中推送的【统一出口】—— 已拼好正文的消息段（趋势票/新增达标标的）也走同一条节流。
 // 距上一份不足 3 分钟就入队等下一场 flush（与信号缓冲合并成一条），够距就直接发。
@@ -11860,16 +11912,14 @@ function enqueueIntradayMsg(text, opt) {
     return;
   }
   INTRADAY.parts.push(require('./src/core/runtime-trace').associate(captured));
-  if (INTRADAY.timer) return;
-  const wait = Math.max(5000, Math.min(INTRADAY_MAX_WAIT, INTRADAY_MIN_GAP - since));
-  INTRADAY.timer = setTimeout(() => { INTRADAY.timer = null; flushIntraday(); }, wait);
-  console.log('[盘中推送] 直推段入队，' + Math.round(wait / 1000) + ' 秒后与信号快报合并发出');
+  armIntradayFlush();
 }
 function flushIntraday() {
   const buffered = [...INTRADAY.buf.values(),...INTRADAY.parts.splice(0)];
   const since = INTRADAY.firstAt;
   INTRADAY.buf.clear(); INTRADAY.firstAt = 0;
   if(INTRADAY.timer){clearTimeout(INTRADAY.timer);INTRADAY.timer=null;}
+  INTRADAY.timerDueAt=0;INTRADAY.timerToken=null;
   if (!buffered.length) return;
   const producer=assistantIntradayProducer(),selected=producer.select(buffered);
   for(const denied of selected.rejected)releaseIntradayEntry(denied.entry,selected.accepted);
@@ -15564,13 +15614,21 @@ function ztRushScan() {
       _rushCool.set(s.code, now);
       const line = `${s.name}(${s.code}) ${pct}% 净入${Math.round((s.mainInflow || 0) / 1e4)}万 距板${(lp - pct).toFixed(1)}%`;
       sentLogPush('rush', { code: s.code, name: s.name, text: line });
-      const queued = pushAll(`═══ ⚡ 冲板预警 ═══\n${line}\n距涨停处于原策略窗口；资金为供应商分类估计。封板仍需观察，仅提示不追单。`, false, recommendationSendOptions([s], { newsCoverageRequired:false, private: true }));
-      if (queued === false) {
+      let marksReleased = false;
+      const releaseMarks = () => {
+        if(marksReleased)return;marksReleased=true;
+        if(_rushCool.get(s.code)!==now)return;
         _ztRushPushed.delete(s.code);
-        if (_rushCool.get(s.code) === now) {
-          if (previousCooldown === undefined) _rushCool.delete(s.code); else _rushCool.set(s.code, previousCooldown);
-        }
-      }
+        if(previousCooldown===undefined)_rushCool.delete(s.code);else _rushCool.set(s.code,previousCooldown);
+      };
+      const onReceipt = receipt => {
+        const audit=receipt?.deliveryAudit;
+        if(receipt?.ok===true||receipt?.status==='unknown'||audit?.truncated===true||sendResultUnknown(receipt?.msg)||
+          audit?.events?.some(event=>['accepted','unknown'].includes(event.gatewayStatus)))return;
+        if(receipt?.notSent===true||receipt?.status==='rejected'||receipt?.ok===false&&typeof receipt.msg==='string')releaseMarks();
+      };
+      const queued = pushAll(`═══ ⚡ 冲板预警 ═══\n${line}\n距涨停处于原策略窗口；资金为供应商分类估计。封板仍需观察，仅提示不追单。`, false, recommendationSendOptions([s], { newsCoverageRequired:false, private: true, onReceipt }));
+      if (queued === false) releaseMarks();
     }
   }
 }
@@ -15699,13 +15757,21 @@ function surgeScan() {
     const line = `${s.name}(${s.code}) +${pct}% 供应商资金净占比${flowText} 涨速${Number.isFinite(s.speed) ? s.speed : '未取得'}`;
     const basisText = _fast ? '涨速加速分支触发，未将资金净流入作为入选条件。' : '原量价及资金条件触发；资金为供应商分类估计。';
     sentLogPush('surge', { code: s.code, name: s.name, text: line });
-    const queued = pushAll(`═══ \u{1f680} 起涨哨兵 ═══\n${line}\n${basisText}距涨停尚有空间，仅观察不追单。`, false, recommendationSendOptions([s], { newsCoverageRequired:false, private: true }));
-    if (queued === false) {
+    let marksReleased = false;
+    const releaseMarks = () => {
+      if(marksReleased)return;marksReleased=true;
+      if(_rushCool.get(s.code)!==now)return;
       _surgePushed.delete(s.code);
-      if (_rushCool.get(s.code) === now) {
-        if (previousCooldown === undefined) _rushCool.delete(s.code); else _rushCool.set(s.code, previousCooldown);
-      }
-    }
+      if(previousCooldown===undefined)_rushCool.delete(s.code);else _rushCool.set(s.code,previousCooldown);
+    };
+    const onReceipt = receipt => {
+      const audit=receipt?.deliveryAudit;
+      if(receipt?.ok===true||receipt?.status==='unknown'||audit?.truncated===true||sendResultUnknown(receipt?.msg)||
+        audit?.events?.some(event=>['accepted','unknown'].includes(event.gatewayStatus)))return;
+      if(receipt?.notSent===true||receipt?.status==='rejected'||receipt?.ok===false&&typeof receipt.msg==='string')releaseMarks();
+    };
+    const queued = pushAll(`═══ \u{1f680} 起涨哨兵 ═══\n${line}\n${basisText}距涨停尚有空间，仅观察不追单。`, false, recommendationSendOptions([s], { newsCoverageRequired:false, private: true, onReceipt }));
+    if (queued === false) releaseMarks();
   }
 }
 
@@ -20482,6 +20548,7 @@ async function scanPrePush() {
     //      PUSH_GOV.total 也白扣，脚注"今日推送 N 只"虚高；最后 return 前还没有任何留痕。
     if (!modDayTake('pre')) { pushLog('模块日上限拦截', '涨停前埋伏', { note: '本模块当日条数已达上限，本轮不推也不登记样本' }); return; }
     let fresh = [];
+    const claimedAt=Date.now(),previousMarks=new Map();
     for (const x of top) {
       if (Date.now() - (S.prePushed.get(x.code) || 0) < 120 * 60000) continue;   // 同票 2 小时内不重复
       // 选股类信号要过胜率质量门（第四个参数就是模型预估胜率）
@@ -20499,26 +20566,42 @@ async function scanPrePush() {
         ['code-age','原同票冷却',Date.now()-(S.prePushed.get(x.code)||0),120*60000,'>=']],
         ['SHARED_GOVERNOR_AND_SORT_TRIM_ARE_SEPARATE_FROM_MODEL_CONDITIONS'],{isEarlyPush,ztPThr,strongThreshold:strongThr,governorFused:_g.fused||null});
       // CONDITION_EVIDENCE_END
-      S.prePushed.set(x.code, Date.now());
+      previousMarks.set(x.code,S.prePushed.get(x.code));
+      S.prePushed.set(x.code, claimedAt);
       logSignal('pre', x.code, x.name, x.price, x.prob, learningSignalExtra(x, { paths: ['板块效应埋伏'], sector: x.sector, secZT: x.secZT }));
       fresh.push(x);
     }
     // ⛔ 包一层（cx 轮）：2 小时去重把 5 只候选全挡掉时，模块日名额要还回去
     fresh = modDayKeepOrDrop('pre', fresh);
     if (!fresh.length) return;
+    let marksReleased=false;
+    const releaseMarks=()=>{
+      if(marksReleased)return;marksReleased=true;
+      for(const row of fresh)if(S.prePushed.get(row.code)===claimedAt){
+        const previous=previousMarks.get(row.code);
+        if(previous===undefined)S.prePushed.delete(row.code);else S.prePushed.set(row.code,previous);
+      }
+    };
+    const onReceipt=receipt=>{
+      const audit=receipt?.deliveryAudit;
+      if(receipt?.ok===true||receipt?.status==='unknown'||audit?.truncated===true||sendResultUnknown(receipt?.msg)||
+        audit?.events?.some(event=>['accepted','unknown'].includes(event.gatewayStatus)))return;
+      if(receipt?.notSent===true||receipt?.status==='rejected'||receipt?.ok===false&&typeof receipt.msg==='string')releaseMarks();
+    };
     // ⛔ 主推数字用融合概率（学后胜率），让用户看到的是"学完之后的数字"。
     const _fprob = x => (x._fz && x._fz.prob != null ? x._fz.prob : x.prob);
     const preTitle = isEarlyPush ? '═══ 🚀 早盘起爆点 · 研究排序 ═══' : '═══ 🌱 涨停前埋伏 · 研究排序 ═══';
     const preFoot = isEarlyPush
       ? '\n（早盘 9:30–10:00 热点板块候选；埋伏分由规则和历史形态形成研究排序，次日封板数值是历史形态频率，均未经独立样本外校准）'
       : '\n（热点板块尚未启动候选；埋伏分由规则和历史形态形成研究排序，次日封板数值是历史形态频率，均未经独立样本外校准）';
-    pushAll(preTitle + '\n' + fresh.map(x =>
+    const queued=pushAll(preTitle + '\n' + fresh.map(x =>
       `▪ ${x.name}(${x.code}) 现价${x.price} ${x.pct > 0 ? '+' : ''}${x.pct}%  ` +
       `次日封板形态频率<b>${x.ztP != null ? x.ztP + '%' : '—'}</b>（历史基准${x.ztBase != null ? x.ztBase + '%' : '—'}）  埋伏分 ${_fprob(x)}/100\n` +
       `  依据: ${x.reason}\n  板块:${x.sector}（${x.secZT}只涨停）${fuseLine(x)}`
     ).join('\n') + preFoot + govFoot(),
       // ⛔ 2026-10-08 修：用户要求"涨停分析全部走私密通道" —— 涨停前埋伏改私密机器人
-      false, recommendationSendOptions(fresh, { newsCoverageRequired:false, undo: fresh.$undo, modDay: 'pre', private: true }));   // ⛔ 2026-10-06：发送失败要把这一批占位退回
+      false, recommendationSendOptions(fresh, { newsCoverageRequired:false, undo: fresh.$undo, modDay: 'pre', private: true, onReceipt }));   // ⛔ 2026-10-06：发送失败要把这一批占位退回
+    if(queued===false)releaseMarks();
   } catch (e) { console.error('[pre]', e && e.message); }
 }
 
@@ -20653,6 +20736,7 @@ async function computeBuZhang() {
       //    把同一批票反复 logSignal 登记进 stats.json → 实测命中率标定被重复样本污染。
       //    （2026-10-01 修正：原来这行在循环之后，属于"算完了却在最后一步被丢弃"的同类错误）
       if (!modDayTake('buzhang')) { S.bzLastPush = now; return; }  // 额度用尽 → 今天不再进
+      const previousMarks=new Map(),previousLast=S.bzLastPush;
       const kept = [];
       const _bzUndo = [];   // ⛔ 2026-10-06：本批占位句柄
       for (const x of picks) {
@@ -20660,6 +20744,7 @@ async function computeBuZhang() {
         if (!g.ok) continue;
         if (g.undo) _bzUndo.push(g.undo);
         x._fz = g.fused;
+        previousMarks.set(x.code,S.bzPushed.get(x.code));
         S.bzPushed.set(x.code, now);
         kept.push(x);
         // ⚠️ 概率统一按「百分数」登记（如 68 表示 68%）。以前这里 /100 存成 0.68，
@@ -20667,7 +20752,22 @@ async function computeBuZhang() {
         const fz = logSignal('buzhang', x.code, x.name, x.price, x.prob, learningSignalExtra(x, { paths: ['补涨龙联动'] }));
         if (fz) x._fz = fz;
       }
-      if (!kept.length) return;
+      if (!kept.length) { modDayRelease('buzhang'); return; }
+      let marksReleased=false;
+      const releaseMarks=()=>{
+        if(marksReleased)return;marksReleased=true;
+        for(const row of kept)if(S.bzPushed.get(row.code)===now){
+          const previous=previousMarks.get(row.code);
+          if(previous===undefined)S.bzPushed.delete(row.code);else S.bzPushed.set(row.code,previous);
+        }
+        if(S.bzLastPush===now)S.bzLastPush=previousLast;
+      };
+      const onReceipt=receipt=>{
+        const audit=receipt?.deliveryAudit;
+        if(receipt?.ok===true||receipt?.status==='unknown'||audit?.truncated===true||sendResultUnknown(receipt?.msg)||
+          audit?.events?.some(event=>['accepted','unknown'].includes(event.gatewayStatus)))return;
+        if(receipt?.notSent===true||receipt?.status==='rejected'||receipt?.ok===false&&typeof receipt.msg==='string')releaseMarks();
+      };
       const w = x => x.mainInflow == null ? '待确认'
         : x.mainInflow >= 1e8 ? (x.mainInflow / 1e8).toFixed(1) + '亿'
           : Math.round(x.mainInflow / 1e4) + '万';
@@ -20678,14 +20778,10 @@ async function computeBuZhang() {
         `▪ ${x.name}(${x.code}) ${probDef('ztToday')}概率${_fprob(x)}%\n  推算原因: ${x.reason}\n` +
         `  板块: ${x.sector}(${x.secZT}只涨停) | 龙头: ${x.leaderName}${x.leaderLb}板\n` +
         `  现价${x.price} 涨${x.pct}% 主力净流入${w(x)}${fuseLine(x)}`
-      ).join('\n') + typeHist(['buzhang'], '补涨龙'), false, recommendationSendOptions(kept, { newsCoverageRequired:false, undo: _bzUndo, modDay: 'buzhang', private: true }));  // go 轮 A2：补涨龙改私密
-      if (_bzOk !== false) S.bzLastPush = now;
-      else {
-        for (const x of kept) S.bzPushed.delete(x.code);   // 被拦下 → 撤回去重，下轮还能推
-        // ⛔ 2026-10-06 补：只撤去重不撤占位的话，票仍被记成"今天已推过" → 下轮照样推不出来
-        govReleaseAll(_bzUndo);
-        modDayRelease('buzhang');
-      }
+      ).join('\n') + typeHist(['buzhang'], '补涨龙'), false, recommendationSendOptions(kept, { newsCoverageRequired:false, undo: _bzUndo, modDay: 'buzhang', private: true, onReceipt }));  // go 轮 A2：补涨龙改私密
+      if(_bzOk===false)releaseMarks();
+      else if(!marksReleased)S.bzLastPush=now;
+      // Central pushAll exclusively releases governor/module reservations.
     }
   } catch {}
 }
@@ -22068,7 +22164,10 @@ async function init() {
       true, { private: true, onReceipt:receipt=>{
         // Confirmed non-send may retry at the existing minute cadence. Unknown
         // transport outcomes retain the reservation to avoid duplicate alerts.
-        if(receipt?.notSent===true||receipt?.status==='rejected')delete _healthAlerted[k];
+        const audit=receipt?.deliveryAudit;
+        if(receipt?.ok===true||receipt?.status==='unknown'||audit?.truncated===true||sendResultUnknown(receipt?.msg)||
+          audit?.events?.some(event=>['accepted','unknown'].includes(event.gatewayStatus)))return;
+        if(receipt?.notSent===true||receipt?.status==='rejected'||receipt?.ok===false&&typeof receipt.msg==='string')delete _healthAlerted[k];
       } });
     if(queued===false)delete _healthAlerted[k];
   };
@@ -22135,15 +22234,22 @@ async function init() {
   const _pushHealthTick = async () => {
     if (isReplica()) return;                                   // 推送执行者只有线上主实例
     const d = new Date(), t = d.getHours() * 60 + d.getMinutes(), ds = todayStr();
-    const faults=require('./src/core/operational-health-failures').operationalHealthFailures({tasks:_taskState,labels:TASK_RULE,
-      news:S.news?.riskSnapshot,lastPush:_pushLast,
-      trace:require('./src/core/runtime-trace').read({recent:128}),now:Date.now()});
-    if(faults.length)_healthAlert('operational','扫描与供数',faults.join('\n')+'\n报价和选股资格保持原门禁；未执行补股或过期信号重放。');
-    // A prior news/scan warning must not consume today's funds outage notice.
-    const fundsFaults=require('./src/core/operational-health-failures').operationalHealthFailures({
-      fundsSupplement:S.bigMoney?.fundsSupplement,now:Date.now()});
+    const health=require('./src/core/operational-health-failures').operationalHealthFailures,healthNow=Date.now();
+    // Capture every outcome before an operations notice changes _pushLast.
+    const scanFaults=health({tasks:_taskState,labels:TASK_RULE,
+      trace:require('./src/core/runtime-trace').read({recent:128}),now:healthNow});
+    const deliveryFaults=health({lastPush:_pushLast,now:healthNow});
+    const fundsFaults=health({fundsSupplement:S.bigMoney?.fundsSupplement,now:healthNow});
+    const newsFaults=health({news:S.news?.riskSnapshot,now:healthNow});
+    // Distinct daily keys keep an early news warning from consuming a later
+    // scan, funds or delivery fault. Original channel and health quotas remain.
+    if(deliveryFaults.length)_healthAlert('delivery','发送异常',deliveryFaults.join('\n'),
+      '保留原信号、回执和未知结果去重；不将漏发旧股票重放为实时机会。');
+    if(scanFaults.length)_healthAlert('operational','扫描与供数',scanFaults.join('\n')+'\n报价和选股资格保持原门禁；未执行补股或过期信号重放。');
     if(fundsFaults.length)_healthAlert('funds','资金补采',fundsFaults.join('\n'),
       '采集按原调度及供应商退避重试；未补造资金、扩大收件人或重放过期信号。');
+    if(newsFaults.length)_healthAlert('news-source','新闻供数',newsFaults.join('\n'),
+      '新闻依赖入口保持审核；技术入口独立核查已知风险，不补造新闻覆盖。');
     for (const R of PUSH_HEALTH_RULE) {
       try {
         if(!originalReportHealthExpected(R.key))continue;

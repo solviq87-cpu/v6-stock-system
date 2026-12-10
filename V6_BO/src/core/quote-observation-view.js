@@ -1,5 +1,6 @@
 'use strict';
 const {aShareCalendarDate,assessDailyBarFinality,MAX_MARKET_INSTANT}=require('./a-share-calendar');
+const QUOTE_NOTIFY_MAX_AGE_MS=15000; // Existing quote-use window; scheduling must not outlive it.
 const validObservationTime=v=>Number.isSafeInteger(v)&&v>0&&v<=MAX_MARKET_INSTANT;
 // Omitted legacy flags remain unknown. Explicit malformed declarations must
 // neither grant use nor disappear when their observation is projected.
@@ -29,7 +30,7 @@ function quoteObservationView(row,now=Date.now()){
  const quoteSource=typeof row?.quoteSource==='string'?row.quoteSource.trim().slice(0,100):'';
  const price=typeof row?.price==='number'&&Number.isFinite(row.price)&&row.price>0?row.price:null;
  const quoteAgeMs=quoteAt!==null&&quoteAt<=now?now-quoteAt:null;
- let quoteStatus=price===null||!quoteSource||quoteAt===null?'unknown':quoteAt>now?'future':quoteAgeMs>15000?'stale':'recent-unverified';
+ let quoteStatus=price===null||!quoteSource||quoteAt===null?'unknown':quoteAt>now?'future':quoteAgeMs>QUOTE_NOTIFY_MAX_AGE_MS?'stale':'recent-unverified';
  const receivedAt=validObservationTime(row?.receivedAt)?row.receivedAt:null;
  const invalidReceipt=row?.receivedAt!=null&&receivedAt===null;
  if(invalidReceipt)quoteStatus='unknown';
@@ -250,4 +251,4 @@ function valuationObservation(state,code,price,position,provided,now=Date.now())
  return {...quoteObservationView({price,quoteSource:carried?'position-last-price':'position-cost',quoteMode:kind},now),
    valuationKind:kind,missingReason:carried?'last-mark-time-unavailable':'cost-basis-fallback'};
 }
-module.exports={quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
+module.exports={QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
