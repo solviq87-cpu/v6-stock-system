@@ -352,7 +352,7 @@ function createFrame() {
   REFERENCE_TOP.map(([label,view,sub,key])=>h('button',{type:'button','data-reference-view':view,'data-reference-sub':sub,'data-workspace-tab':label,onClick:()=>navigate(view,sub)},icon(key),
    h('span',{class:'fy-desktop-tab-label'},label),h('span',{class:'fy-mobile-tab-label'},mobileLabels[label]||label))));
  connection=h('span',{class:'fy-status','aria-live':'polite'});
- const search=button(icon('search'),openSearch,'quiet');search.setAttribute('aria-label','搜索股票与功能');search.setAttribute('aria-keyshortcuts','Control+K Meta+K');
+ const search=button([icon('search'),h('span',{},'搜股票')],openSearch,'quiet');search.classList.add('fy-stock-search-entry');search.setAttribute('aria-label','搜索股票与功能');search.setAttribute('aria-keyshortcuts','Control+K Meta+K');
  const refreshButton=button(icon('refresh'),()=>refresh(true),'quiet');refreshButton.setAttribute('aria-label','刷新云端数据');
  const badge=h('b',{class:'fy-radar-unread',hidden:true});const inbox=button(icon('bell'),()=>navigate('inbox','all'),'quiet');inbox.append(badge);
  const notifier=createRadarNotifier(notify);subscribeReadListener(listeners,()=>{const radar=state?.opportunityRadar,n=radar?.system?.unreadCount;badge.hidden=!(n>0);badge.textContent=n>99?'99+':String(n??'');notifier.update(radar);},sessionController?.signal);sessionController?.signal.addEventListener('abort',()=>notifier.stop(),{once:true});inbox.setAttribute('aria-label','资讯与通知');
@@ -379,8 +379,6 @@ function createFrame() {
   ...[['system','跟随系统'],['light','浅色'],['dark','深色']].map(([value,label])=>h('option',{value},label)));
  themeSelect.value=theme.mode;
  const workspaceTitle=h('div',{class:'fy-workspace-heading'},productBar,h('div',{class:'fy-workspace-actions'},readingControls,themeSelect,favoriteButton));
-  const stockSearch=button([icon('search'),h('strong',{},'搜索股票'),h('span',{},'名称 / 六位代码')],openSearch,'quiet');stockSearch.classList.add('fy-stock-search-entry');
-  stockSearch.setAttribute('aria-label','搜索股票');
  // The compact dock uses the same role-filtered destinations as the desktop.
  const quick=visibleProductRows(role).filter(([id])=>['home','market','picks',role==='edit'?'portfolio':'notice'].includes(id));
  dock.replaceChildren(...quick.map(([id,label,view,sub,glyph])=>h('button',{type:'button','data-product':id,onClick:()=>navigate(view,sub)},icon(glyph),h('span',{},({home:'首页',market:'行情',picks:'选股',portfolio:'资产',notice:'资讯'})[id]))),h('button',{type:'button',onClick:openSearch},icon('settings'),h('span',{},'全部')));
@@ -394,7 +392,7 @@ function createFrame() {
   href:'https://github.com/solviq87-cpu/v6-stock-system/blob/dev/DEPLOYMENT.md',target:'_blank',rel:'noopener noreferrer'},'部署交接文档'):null;
  const meta=h('div',{class:deploymentGuide?'fy-connection-bar fy-has-deployment-guide':'fy-connection-bar'},
   h('span',{class:'fy-connection-caption'},'你的投资研究空间'),deploymentGuide,connection);
-  frame=h('div',{class:'fayo-app fy-reference-shell fy-product-shell'},h('a',{class:'fy-skip',href:'#fayo-content'},'跳转到主要内容'),sidebar,header,businessNav,meta,snapshot,stockSearch,workspaceTitle,workspaceNav,main,dock);
+  frame=h('div',{class:'fayo-app fy-reference-shell fy-product-shell'},h('a',{class:'fy-skip',href:'#fayo-content'},'跳转到主要内容'),sidebar,header,businessNav,meta,snapshot,workspaceTitle,workspaceNav,main,dock);
  root.replaceChildren(frame);
  frame.dataset.readingMode='plain';reading=createReadingMode(root,{signal:sessionController.signal});
  if(role==='edit')void readFavoriteWorkspaces(sessionController.signal).catch(()=>{});

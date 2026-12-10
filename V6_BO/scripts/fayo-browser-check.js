@@ -610,7 +610,8 @@ const runChecks=async()=>{
     // Resize the actual Chromium layout viewport while editing. This models
     // the resize branch of keyboard geometry only, not the physical OS IME.
     const normal=page.viewportSize();
-    const stockSearch=page.getByRole('button',{name:'搜索股票',exact:true});
+    const stockSearch=page.getByRole('button',{name:'搜索股票与功能',exact:true});
+    assert.match(await stockSearch.innerText(),/搜股票/,'the original search control has a visible stock label');
     assert.equal(await stockSearch.isVisible(),true,'stock search has a visible text entry on mobile');
     assert.ok((await stockSearch.boundingBox()).height>=44,'stock search retains a touch-sized target');
     await stockSearch.click();
