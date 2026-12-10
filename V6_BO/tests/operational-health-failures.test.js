@@ -43,3 +43,21 @@ test('trace requires bounded original scope, allowed stage and valid nonfuture i
   {spans:[{...span,startedAt:now+1}]},{spans:[{...span,finishedAt:now-900001,startedAt:now-900002}]}])
   assert.deepEqual(read({now,trace:{...trace,...changed}}),[]);
 });
+
+test('the original funds supplement reports incomplete evidence without leaking supplier errors or claiming current time',()=>{
+ const fundsSupplement={schemaVersion:1,provider:'eastmoney',startedAt:now-1000,finishedAt:now,status:'partial',requested:422,returned:100,completeTodayRows:99,error:'PRIVATE_TOKEN'};
+ const rows=read({now,fundsSupplement});assert.equal(rows.length,1);assert.match(rows[0],/99\/422/);assert.match(rows[0],/不代表原始资金时点/);assert.doesNotMatch(rows[0],/PRIVATE_TOKEN/);
+ for(const changes of [{status:'observed',completeTodayRows:422},{status:'empty-request',requested:0},{provider:'other'},
+  {finishedAt:now+1},{finishedAt:now-900001,startedAt:now-900002},{completeTodayRows:-1},{requested:701},{completeTodayRows:423}])
+  assert.deepEqual(read({now,fundsSupplement:{...fundsSupplement,...changes}}),[]);
+ assert.match(read({now,fundsSupplement:{...fundsSupplement,status:'unavailable',completeTodayRows:0}})[0],/0\/422/);
+});
+
+test('a prior scan/news warning does not suppress the original private funds warning and repeated warnings stay bounded',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ const a=source.indexOf('  const _healthAlerted = {};'),b=source.indexOf('  // —— 补推：每日复盘',a);assert.ok(a>0&&b>a);
+ const calls=[],context=vm.createContext({Date,_bootAt:now,todayStr:()=> '20261210',pushedToday:()=>false,pushAll:(...args)=>{calls.push(args);return true;}});
+ vm.runInContext(source.slice(a,b)+"\n_healthAlert('operational','扫描与供数','news missing');_healthAlert('funds','资金补采','0/422','原调度退避');_healthAlert('funds','资金补采','0/422');",context);
+ assert.equal(calls.length,2);assert.equal(calls[1][2].private,true);assert.match(calls[1][0],/资金补采/);assert.match(calls[1][0],/原调度退避/);
+ assert.doesNotMatch(calls[1][0],/面板手动补发/);
+});

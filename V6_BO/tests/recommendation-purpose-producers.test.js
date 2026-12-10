@@ -73,7 +73,9 @@ test('actual sector scan shares its normalized key with message construction and
   await c.sectorSurgeScan();await new Promise(setImmediate);
   assert.deepEqual(errors,[]);assert.equal(e.sent.length,valid?1:0);assert.equal(e.logged.length,valid?1:0);
   assert.equal(c._sectorAlertMap.has('板块'),valid);
-  if(valid){assert.equal(inputs[0].sectorZT,2);assert.equal(selected[0].quoteAt,at-1000);assert.match(e.sent[0][0],/板块异动/);}
+  if(valid){assert.equal(inputs[0].sectorZT,2);assert.equal(selected[0].quoteAt,at-1000);assert.match(e.sent[0][0],/板块异动/);assert.equal(e.sent[0][2].newsRecommendationRows[0].newsCoverageRequired,false);
+   Object.defineProperty(c.S.news,'riskSnapshot',{configurable:true,value:{status:'unknown',checkedAt:at-300001}});
+   assert.equal(c.prepareRecommendationDelivery(e.sent[0][0],e.sent[0][2],at).ok,true);}
  }
 });
 

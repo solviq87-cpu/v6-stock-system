@@ -13,12 +13,12 @@ import minuteArchive from '../shortline-minute-archive.js';
 import windowTurnover from '../shortline-window-turnover.js';
 import {bookIdOk,booksOf,bookPath,createBook} from './workbooks.mjs';
 import {seedDemo} from './demo.mjs';
-import {mergePressureHistory} from '../../../public/nova/shortline/pressure.mjs';
+import {mergePressureHistory} from '../../core/shortline-pressure.mjs';
 import {observeDerivedFactors} from '../../../public/nova/shortline/derived-factor-observations.mjs';
 import {learningSnapshot} from '../../../public/nova/shortline/learning.mjs';
-import {dictionaryVersion,factorPacket,factorDictionary} from '../../../public/nova/shortline/factor-dictionary.mjs';
+import {dictionaryVersion,factorPacket,factorDictionary} from '../../core/shortline-factor-dictionary.mjs';
 
-const catalogFile=fileURLToPath(new URL('../../../public/nova/shortline/catalog.json',import.meta.url));
+const catalogFile=fileURLToPath(new URL('../../core/shortline-factor-catalog.json',import.meta.url));
 const arrays=['market','marketHistory','checks','plans','trades','explanations','candidates','versions','notes','bars','corrections','checkins'];
 const {MAX_ARCHIVE_BYTES:archiveLimit,capacityState,encodeArchive,assertExtendedArchiveHeadroom}=archiveCapacity;
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');

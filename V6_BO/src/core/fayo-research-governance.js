@@ -1,6 +1,6 @@
 'use strict';
 // Read-only research projections. Never authorize a trade or replace an account.
-const numeric=require('../../public/nova/shortline/numeric-factors');
+const numeric=require('./numeric-factor-model.js');
 const {verifiedSettlement}=require('./intelligence-execution-validation');
 const {spearman}=require('./factor-redundancy');
 const finite=x=>typeof x==='number'&&Number.isFinite(x);

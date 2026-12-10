@@ -1,7 +1,7 @@
 'use strict';
 const { spawn } = require('node:child_process');
 const path = require('node:path');
-const { parseStockRows } = require('../../public/assets/stock-list-parser');
+const { parseStockRows } = require('../core/stock-list-parser');
 const MAX_FILE = 512 * 1024, MAX_REQUEST = 710000;
 let active = false;
 function runStockWorkbookJob(payload) {

@@ -189,7 +189,7 @@ function compareFoundationWindows(rows){
 // scorer is reused for both copies; no production model, holdout or registry is
 // mutated. Float32 storage is a parameter representation, not measured RSS.
 function compareNumericPrecision({model,vectors}={}){
- const numeric=require('../../public/nova/shortline/numeric-factors');
+ const numeric=require('./numeric-factor-model.js');
  if(!numeric.validModel(model)||!Array.isArray(vectors)||vectors.length>1000||!vectors.length)throw Error('precision-audit-invalid-input');
  const ids=new Set();
  for(const row of vectors){

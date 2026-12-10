@@ -68,8 +68,8 @@ async function proposeLocalModel(input,options){
  const shortIds=ids.filter(id=>/^[A-Z]{2}-\d+$/.test(id));
  let dict=null,entries=[];
  if(shortIds.length){
-   const {factorDictionary}=await import('../../public/nova/shortline/factor-dictionary.mjs');
-   dict=factorDictionary(require('../../public/nova/shortline/catalog.json'));entries=shortIds.map(id=>dict.byCode.get(id));
+   const {factorDictionary}=await import('./shortline-factor-dictionary.mjs');
+   dict=factorDictionary(require('./shortline-factor-catalog.json'));entries=shortIds.map(id=>dict.byCode.get(id));
    if(entries.some(e=>!e))fail();
  }
  recheck();

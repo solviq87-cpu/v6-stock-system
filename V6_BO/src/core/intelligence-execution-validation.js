@@ -16,7 +16,7 @@ const precise=n=>finite(n)&&Number.isSafeInteger(money(n))&&Math.abs(n*100-money
 const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const round=x=>finite(x)?+x.toFixed(8):null;
 const mean=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null;
-const real=require('../../public/nova/shortline/numeric-factors').realEvidence;
+const real=require('./numeric-factor-model.js').realEvidence;
 const settings={minTrades:5,stressSlippageBps:[0,5,10,20],stressFeeMultipliers:[1,2],maximumIndividualLossPct:20};
 const identity=x=>typeof x==='string'&&x.length>0&&x.length<=500&&x.trim()===x;
 const centPrice=x=>finite(x)&&Number.isSafeInteger(money(x))&&
