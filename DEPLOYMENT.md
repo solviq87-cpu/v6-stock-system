@@ -1,3 +1,5 @@
+> 2026-12-10 · 第二独立线诊断隐私修复候选：从dev8fb71777，仅client-error-diagnostics.js脱敏Webhook路径及合法Basic凭据，普通源码URL和正文保持；无配置/存储格式/依赖变化，与server/K线/发送器在途成果独立。原匿名错误路由与共享内容安全消费者56/56通过，准确HEAD完整门禁待PR。运行发布仅需该模块，回退仅撤该模块，保留全部新增合法数据；历史错误日志是否已有凭据未验，不自动清理日志。未部署/重启/回滚/发送/增费；原完整恢复门禁保持。详见docs/validation/fayo-independent-audit-20261210/README.md。
+
 > 2026-12-10 · 盘中正式技术信号候选：接dev3c79ac15，修复正式行冻结忽略显式新闻依赖选项及govTake上游无条件完整快照阻断；六个原技术入口、similar/abmove中央类型按原规则独立审核，未知覆盖仍记unknown、已知风险/档案门禁不撤。并修冲板/起涨同步未发锁不退、起涨跨日永久去重。113/113定向、server语法/diff通过，准确完整门禁/合并及生产待验。详见docs/validation/fayo-system-health-20261210/INTRADAY_NEWS_DEPENDENCY.md。未发送、交易或新增费用；422资金与完整恢复仍未解决。
 
 > 2026-12-10 · 独立后台共享模型候选：接已合并#972的dev3c79ac15；仅迁出原public共享纯模型/因子目录到src/core并调整消费者，原UI/算法/版本/权限保持。AST字面量依赖64→28，其中CJS25→0，其他ESM/动态/文件依赖仍需审，不宣称全系统已完成解耦。新增core及消费者须同批发布/回退，保留所有运行新增档案；完整恢复门禁未齐，未部署。验证失败与接续说明见docs/validation/fayo-system-health-20261210/shared-core/README.md。
