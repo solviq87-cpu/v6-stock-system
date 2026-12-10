@@ -104,3 +104,46 @@ test('diagnostic fields remain bounded on oversized or malformed reports', () =>
   assert.equal(report.msg.length, 500); assert.equal(report.stack.length, 4000);
   assert.equal(report.where.length, 60); assert.equal(report.ua.length, 300); assert.equal(report.url, '');
 });
+
+// Synthetic credentials only: no request is made to any external service.
+const secretPathUrls = [
+  'https://open.feishu.cn/open-apis/bot/v2/hook/fixture-path-secret',
+  'https://open.larksuite.com/open-apis/bot/v2/hook/fixture-path-secret/extra',
+  'https://example.test/webhooks/fixture-path-secret',
+  'https://hooks.slack.com/services/fixture-path-secret/more',
+  'https://open.feishu.cn/open-apis/bot/v2/%68ook/fixture-path-secret',
+  'https://open.feishu.cn/open-apis/bot/v2/%2568ook%252ffixture-path-secret'
+];
+test('diagnostics remove path credentials including encoded webhook routes', () => {
+  for (const url of secretPathUrls) {
+    const result = diagnostics.sanitizeClientError(Object.fromEntries(['msg','stack','where','ua','url'].map(k => [k, url])));
+    assert.ok(!JSON.stringify(result).includes('fixture-path-secret'), url);
+    assert.match(result.url, /REDACTED/);
+    assert.equal(new URL(result.url).origin, new URL(url).origin);
+  }
+  assert.equal(diagnostics.diagnosticUrl('https://example.test/nova/hooks.js'), 'https://example.test/nova/hooks.js');
+});
+test('original anonymous error route never persists or logs webhook path credentials', async () => {
+  for (const url of secretPathUrls) {
+    let saved = '', logged = '';
+    const context = {
+      p: '/api/client-error', __dirname: '/fixture', res: {}, Date,
+      body: JSON.stringify(Object.fromEntries(['msg','stack','where','ua','url'].map(k => [k, url]))),
+      fs: { existsSync: () => false, appendFileSync: (_, line) => { saved += line; } },
+      require: name => name === './src/server/client-error-diagnostics' ? diagnostics : require(name),
+      console: { error: (...args) => { logged += args.join(' '); } },
+      json: () => {}
+    };
+    await vm.runInNewContext('(async()=>{' + clientError + '})()', context);
+    assert.ok(saved.length && logged.length);
+    assert.ok(!saved.includes('fixture-path-secret'), 'credential persisted');
+    assert.ok(!logged.includes('fixture-path-secret'), 'credential logged');
+  }
+});
+
+test('diagnostics redact Basic authorization credentials before serialized field handling', () => {
+  const credential = Buffer.from('fixture-user:fixture-password').toString('base64');
+  for (const value of ['Authorization: Basic ' + credential, 'request failed with Basic ' + credential, '"authorization":"Basic ' + credential + '"']) {
+    assert.ok(!diagnostics.diagnosticText(value, 500).includes(credential));
+  }
+});

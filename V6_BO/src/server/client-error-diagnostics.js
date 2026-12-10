@@ -7,6 +7,16 @@ function diagnosticUrl(value) {
     const u = new URL(String(value || ''));
     if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
     u.username = ''; u.password = ''; u.search = ''; u.hash = '';
+    // Webhook capabilities live in the path, not only in query parameters.
+    // Decode for detection only; preserve ordinary source-map locations exactly.
+    let pathname = u.pathname;
+    for (let i = 0; i < 2; i++) {
+      try { pathname = decodeURIComponent(pathname); } catch { break; }
+    }
+    if (/\/(?:hook|webhooks?)\/[^/]/i.test(pathname) ||
+        (/^(?:hooks\.)?slack\.com$/i.test(u.hostname) && /^\/services\//i.test(pathname))) {
+      u.pathname = '/[REDACTED]';
+    }
     return u.href;
   } catch { return ''; }
 }
@@ -15,7 +25,8 @@ function diagnosticText(value, limit) {
   return String(value || '').slice(0, limit * 4)
     .replace(/https?:\/\/[^\s<>"'`\\]+/gi, value => diagnosticUrl(value) || '[URL]')
     .replace(/\bFYR1-[A-Za-z0-9_-]{43}\b/g, '[REDACTED]')
-    .replace(/\bBearer\s+[A-Za-z0-9._~+/=-]+/gi, 'Bearer [REDACTED]')
+    .replace(/\b(Bearer|Basic)\s+([A-Za-z0-9._~+/=-]+)/gi, (match, scheme, value) =>
+      /^Bearer$/i.test(scheme) || Buffer.from(value, 'base64').includes(58) ? scheme + ' [REDACTED]' : match)
     .replace(/((?:["']?)(?:access[_-]?token|refresh[_-]?token|device[_-]?token|reset[_-]?token|otp[_-]?token|recovery[_-]?code|auth[_-]?code|token|authorization|sharecode|password|passwd|pwd|secret|api[_-]?key|machine[_-]?key|密码|口令|密钥|秘钥)(?:["']?)\s*[:=：]\s*)("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s,;&}\]]+)/gi,
       '$1[REDACTED]')
     .slice(0, limit);
