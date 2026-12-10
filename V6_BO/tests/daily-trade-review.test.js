@@ -132,7 +132,14 @@ test('A36 future-date account unknowns preserve the original daily review no-fre
  const options={root,manualRoot,day:'2026-12-09',now:Date.parse('2026-12-07T08:00:00Z')};
  const original=dailyReview({...options,includeAccountReview:false});
  const {accountReview,...result}=dailyReview(options);
- assert.deepEqual(original,{status:'no-freeze',day:'2026-12-09',rows:[],counts:null});
+ const {producerReview,...central}=original;
+ assert.deepEqual(central,{status:'no-freeze',day:'2026-12-09',rows:[],counts:null});
+ assert.deepEqual(producerReview,{
+  scope:'independent-dated-producers',status:'no-producer-freeze',centralCoverageCertified:false,performanceCertified:false,
+  producerCounts:Object.fromEntries(['candidate-pool','trend-pool','ztPre','trendScan','steadyUp','yier','lianban'].map(producer=>[producer,{
+   status:'unobserved',publications:0,sourceRowCount:0,uniqueSignalVersions:0,selected:0,missing:0,withdrawn:0,incomplete:0,contra:0
+  }])),freezeCount:0,sourceHashes:[],rows:[],taskCount:0,reviewHash:null
+ });
  assert.deepEqual(result,original);
  assert.equal(accountReview.manual.status,'future-date');assert.equal(accountReview.manual.counts,null);
  assert.equal(accountReview.manual.sourceReceipt,null);assert.deepEqual(accountReview.manual.positions,[]);
