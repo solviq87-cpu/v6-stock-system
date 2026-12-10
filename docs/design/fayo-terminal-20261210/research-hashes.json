@@ -168,5 +168,10 @@
     "file": "FinceptTerminal-tree.json",
     "bytes": 1446854,
     "sha256": "fe1d31ae57216906e2a9bf52383210af03bc90ca37443e526f28f167f46e631e"
+  },
+  {
+    "file": "hig-json.txt",
+    "bytes": 53610,
+    "sha256": "206a83349e8a0bfcdd9ba647b995988ca7d464f8554c7fe93b7044dd8ced2ec5"
   }
 ]

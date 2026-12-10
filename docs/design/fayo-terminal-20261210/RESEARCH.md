@@ -14,7 +14,7 @@
 |[FinceptTerminal](https://github.com/Fincept-Corporation/FinceptTerminal)|官方 Dashboard.png 为黑底紧凑多窗、市场指数/热图/新闻/日历；实际 C++ 源码有 WidgetRegistry、模板、DataHub 和空态原因|卡片注册、主题避免重复重绘、空行情原因适用|极小字体与横向工具密度不适合手机；桌面Qt架构不宜移植|截图为上游示例而非当前真实行情；当前README标注 AGPL-3.0 和Qt6，不沿用旧印象|
 |[东方财富](https://quote.eastmoney.com/center/)|蓝色多级导航、证券搜索、全球/资金/板块/排行并列，截图存在未加载区域|A股字段齐全，分类直达适合专业模式|导航多、阅读路径长；不能把加载失败当零行情|已看公开行情页和截图；资金图交互未验证|
 |[同花顺](https://q.10jqka.com.cn/)|GB18030解码后可见A股表格、代码/价格/涨跌/换手/成交等字段|适合列对齐、单位、快速比较和筛选|高密表格在手机需转摘要与详情|已读实际公开行情正文；未实测问财及客户端|
-|[Apple Stocks](https://support.apple.com/guide/iphone/check-stocks-iph1ac0b1bc/ios) / [HIG Charts](https://developer.apple.com/design/human-interface-guidelines/charts)|官方股票使用说明；HIG页面仅取得文档外壳|渐进披露、可读列表及系统交互作为设计方向|过简摘要不能承载策略依据；不得使用苹果专有字体和素材|Stocks官方说明已读；HIG具体图表条款正文未取得，不虚报最新规范细则|
+|[Apple Stocks](https://support.apple.com/guide/iphone/check-stocks-iph1ac0b1bc/ios) / [HIG Charts](https://developer.apple.com/design/human-interface-guidelines/charts)|官方股票使用说明；HIG页面初取文档外壳，后通过官方DocC JSON取得图表正文|渐进披露、可读列表及系统交互作为设计方向|过简摘要不能承载策略依据；不得使用苹果专有字体和素材|Stocks官方说明已读；已读HIG图表结构、键盘导航、非颜色替代和辅助标签条款；未把Swift Charts专用API套到网页|
 |[富途牛牛](https://www.futunn.com/)|实际页面有深浅切换、行情/工具/资讯分类、热图/业绩分析/选股器入口、报价及风险披露|行情与工具分组；“条件→结果→详情”适合筛选流程|营销和交易入口多；FAYO 研究结果不应被暗示为成交|公开页正文已读；客户端/登录后交互未测|
 |[雪球](https://xueqiu.com/)|搜索证券/用户/组合；热门、7×24、热股榜；多处 Loading interface|资讯与证券关联适合研究旁栏|社区热度不能当策略收益；加载空白影响判断|只核实公开壳，结果正文未加载，不评价组合内部功能|
 |[通达信](https://www.tdx.com.cn/)|官网明确个人版/手机/研究终端/帮助/行情授权/交易所休息日入口|交易日历、帮助和数据授权应放入 FAYO 证据说明|官网不等于软件操作；不能推断自定义布局已实测|公开门户已读，客户端未安装|
@@ -53,3 +53,5 @@
 |C 绯曜交易台|紧凑行表、工具栏、热图+多图联动，粉紫仅定位|大屏高密度；手机需改为观察列表|专业检索快但学习成本最高，完整密度不适合触控|作为专业阅读演进方向，不能整套缩到手机|
 
 以上为有证据约束的设计判断，不是用户实验测得的效率排名。[三方向结构原型](directions.html)可切换主题、手机阅读、移除/上移/恢复卡片，风险卡不可移除；尚未完成全部业务流程原型及用户比较，选择B是当前可逆实施决策；不可据此宣称竞品研究及全站设计已终验。
+
+补充核查：实际读取 [Apple官方Charts DocC正文](https://developer.apple.com/tutorials/data/design/human-interface-guidelines/charts.json)，其规范建议图表说明上下文、键盘路径、非颜色替代，并按图表用途提供实际数值描述。本批逐日表与日期/口径说明遵循此原则；完整辅助技术实测仍待。Bloomberg另一官方入口 https://professional.bloomberg.com/products/bloomberg-terminal/ 同样403，缺口保留。

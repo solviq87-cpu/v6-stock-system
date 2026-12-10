@@ -8,11 +8,11 @@
 - `node --test V6_BO/tests/fayo-product-contract.test.js V6_BO/tests/fayo-integration-gates.test.js V6_BO/tests/fayo-ux-acceptance-group1.test.mjs V6_BO/tests/decision-mini-kline.test.mjs`：27/27。原离线启动图首次拒绝新依赖；已将两个新模块加入原SW并递增缓存后复验。
 - `node --test V6_BO/scripts/build-fayo-static.test.js`：20/20。首次环境缺V6_WEB依赖失败，随后按原lock安装现有依赖，未变依赖或lock。
 - 原 `fayo-decision-browser-check.js`：1366 `/` 与390 `/m` 实际通过；原门禁拒绝、选择联动、只读身份、模拟预填/取消、账本不变断言保留。
-- 新 `fayo-card-system-browser-check.cjs`：320/390/768/1366/1920 × light/dark 共10场景通过；实际测试零值、未知、文本注入、11类语义、OHLC表格值、键盘展开、44px目标、更新保持展开及整页无横向溢出。减少动效环境。该组件检查不等于全站WCAG或真机。
+- 新 `fayo-card-system-browser-check.cjs`：320/390/768/1366/1920 × light/dark 共10场景通过；实际测试零值、未知、文本注入、11类语义、OHLC表格值、键盘展开、44px目标、更新保持展开及整页无横向溢出。减少动效环境；价格表summary文本实测深浅均超过4.5:1。初次组件夹具遗漏原fy-decision-cards容器且主题属性挂错层，新增对比度断言暴露1.03:1；已按真实app类/容器/html主题修正fixture后10/10通过，未放宽断言。该组件检查不等于全站WCAG或真机。
 - 三方向HTML结构原型：真实Chromium切换三方向、移除/恢复及固定风险卡通过；手机宽度与主题截图已生成。首次 file:// 被浏览器策略阻止，改用本地HTTP供稿测试，没有更改浏览器策略。
-- 原全量 `npm test`：首轮15122测试，15076通过、41失败、5跳过；包含缺BO/Web锁定依赖、Python模型环境不符，以及本批两处离线/CI登记缺口。失败证据留在 `/workspace/qa/full-regression.log`，不能算全量通过。依赖、接线修复后全量复跑结果待追加。
+- 原全量 `npm test`：首轮15122测试，15076通过、41失败、5跳过；包含缺BO/Web锁定依赖、Python模型环境不符，以及本批两处离线/CI登记缺口。失败证据留在 `/workspace/qa/full-regression.log`，不能算全量通过。第二轮15122项：15109通过、8失败、5跳过，其中7项在BO依赖安装前启动，另1项原board-risk HTTP夹具读取未写完JSON；该HTTP测试独立复验1/1通过，未修改后台或夹具。失败不抹掉，也不将独立通过替代全量通过。最新dev04bfea4b整合后，齐备环境的全量复跑结果待追加。
 - `ci-smart-impact`/`ci-smart-runtime`：补齐BO现有typescript后31/31通过。
-- 原九视口 `fayo-browser-check.js`：运行结果待追加。
+- 原 `fayo-browser-check.js`：通过，实际报告为6种宽度、8种场景（含横屏/紧凑视口），不是物理设备或全浏览器目录验收。
 
 ## 构建
 

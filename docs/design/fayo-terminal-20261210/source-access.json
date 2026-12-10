@@ -114,5 +114,16 @@
     "status": 200,
     "bytes": 11990,
     "title": []
+  },
+  {
+    "id": "hig-json",
+    "url": "https://developer.apple.com/tutorials/data/design/human-interface-guidelines/charts.json",
+    "status": 200,
+    "bytes": 53610
+  },
+  {
+    "id": "bloomberg-alt",
+    "url": "https://professional.bloomberg.com/products/bloomberg-terminal/",
+    "error": "HTTP Error 403: Forbidden"
   }
 ]
