@@ -7751,7 +7751,16 @@ async function klineRows(code) {
   // callers may inspect shorter retained history and still request 30 on miss.
   const minimumBars = arguments.length > 1 ? arguments[1] : 1;
   if (!Number.isInteger(minimumBars) || minimumBars < 1 || minimumBars > 240) throw Error('日K请求窗口无效');
-  const target = latestTradeDate();
+  const requestedDate = latestTradeDate(), requestNow = Date.now();
+  const requestClock = new Date(requestNow + 28800000);
+  const sessionStarted = requestClock.getUTCHours() * 60 + requestClock.getUTCMinutes() >= 9 * 60 + 30;
+  let target = requestedDate;
+  // Before continuous trading, today's daily bar does not yet exist. Keep the
+  // actual previous calendar session, including holidays, without relabelling it.
+  if (!sessionStarted && requestedDate === requestClock.toISOString().slice(0,10) && typeof prevTradeDay === 'function') {
+    const previous = prevTradeDay(new Date(requestedDate + 'T12:00:00+08:00'));
+    if (/^\d{4}-\d{2}-\d{2}$/.test(previous) && previous < target) target = previous;
+  }
   const read=(rows,snapshot,cacheLayer,cacheAt=null,lastAttemptAt=null)=>{
     if(typeof _klineReadMeta!=='undefined'){
       if(_klineReadMeta.size>1500)_klineReadMeta.clear();
@@ -7801,7 +7810,7 @@ async function klineRows(code) {
     const ld = klineLastDate(mem.rows);
     if (mem.rows.length >= minimumBars && ld === target && _settled(mem.rows, mem.receivedAt)) {
       const age = Date.now() - (mem.receivedAt || 0);
-      if (!isMarketOpenNow() || age < KLINE_INTRADAY_TTL) return read(mem.rows,mem,'memory',_klineAt.get(code)||null);
+      if (!sessionStarted || !isMarketOpenNow() || age < KLINE_INTRADAY_TTL) return read(mem.rows,mem,'memory',_klineAt.get(code)||null);
     }
   }
   // ② 磁盘层：最新交易日以内且当日行已定稿则载入内存返回（klineSet 会刷新 _klineAt）
@@ -7813,12 +7822,24 @@ async function klineRows(code) {
       disk = k;
       let mt = 0; try { mt = fs.statSync(cf).mtimeMs; } catch {}
       diskAt=mt||null;
-      if (k.rows.length >= minimumBars && klineLastDate(k.rows) === target && _settled(k.rows, k.receivedAt)) { klineSet(code, k); return read(k.rows,k,'disk',mt||null); }
+      if (k.rows.length >= minimumBars && klineLastDate(k.rows) === target && _settled(k.rows, k.receivedAt)) {
+        const age = Date.now() - (k.receivedAt || 0);
+        // An expired memory entry must not be refreshed from the same expired
+        // disk bytes. Cache mtime is never substituted for provider receipt time.
+        if (!sessionStarted || !isMarketOpenNow() || age < KLINE_INTRADAY_TTL) {
+          klineSet(code, k); return read(k.rows,k,'disk',mt||null);
+        }
+      }
     }
   } catch {}
   // ③ 当天已回源但源无更优数据（周末/节假日/源滞后）：直接返回缓存，不空转
   //    ⛔ le 轮：盘中的「已试过」不算数 —— 收盘后要允许再试一次（否则盘中失败一次就锁死到明天）
   let gate = _klineFreshGate.get(code);
+  // A temporary source failure must not pin all intraday readers to yesterday
+  // until 15:10. Retry only during the original open window and after its TTL;
+  // the provider governor still controls admission, restrictions and transport.
+  if (gate && gate.date === target && gate.failed && sessionStarted && isMarketOpenNow() &&
+      Number.isSafeInteger(gate.at) && requestNow - gate.at >= KLINE_INTRADAY_TTL) gate = null;
   if (gate && gate.date === target && gate.failed) {
     const now = new Date();
     const cut = new Date(now); cut.setHours(15, 10, 0, 0);
