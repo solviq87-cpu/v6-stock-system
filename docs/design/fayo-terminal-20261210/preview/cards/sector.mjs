@@ -1,0 +1,2 @@
+import {h,subtitle} from './common.mjs';
+export default ()=>h('div',{},h('table',{class:'data-table'},h('caption',{class:'help-text'},'同交易日、同统计范围'),h('thead',{},h('tr',{},['板块','主力净额','成员覆盖','强度'].map(s=>h('th',{scope:'col'},s)))),h('tbody',{},h('tr',{},h('td',{colspan:4},'未取得原板块与资金快照')))),h('div',{class:'legend'},h('span',{},'价格与资金口径分别核对'),h('span',{},'估计净额 ≠ 机构真实流入')),subtitle('不将未知板块填成“中性”热图。'));

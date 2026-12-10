@@ -216,5 +216,8 @@
   ],
   [
     "scripts/fayo-card-system-browser-check.cjs"
+  ],
+  [
+    "scripts/fayo-workbench-browser-check.cjs"
   ]
 ]
