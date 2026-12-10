@@ -761,6 +761,9 @@ function openIdentity(){
 }
 
 function openSearch() {
+ const existing=document.querySelector('.fy-command-layer [role="dialog"][aria-label="全局搜索"]');
+ // Repeated shortcuts return to the same draft and original return target.
+ if(existing){existing.querySelector('input[type="search"]')?.focus();return;}
  document.querySelector('.fy-command-layer')?.remove();searchController?.abort();
  const controller=new AbortController();searchController=controller;
  const previous=document.activeElement,results=h('div',{class:'fy-command-results'}),input=h('input',{type:'search',placeholder:'搜索股票、观察池或工作空间','aria-label':'搜索股票与工作空间'}),status=note('输入名称或六位代码；也可以直接打开一个工作空间。');
@@ -769,7 +772,9 @@ function openSearch() {
  const dialog=h('section',{class:'fy-command',role:'dialog','aria-modal':'true','aria-label':'全局搜索'},h('header',{class:'fy-inline'},icon('search'),input,closeButton),status,results);
  const layer=h('div',{class:'fy-command-layer'},dialog);layer.addEventListener('click',event=>{if(event.target===layer)close();});dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();}if(event.key==='Tab'){const nodes=[...dialog.querySelectorAll('button,input,a[href],select')].filter(n=>!n.disabled&&n.getClientRects().length),first=nodes[0],last=nodes.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}});
  const products=visibleProductRows(role);
+ let destinationsPending=false;
  function showDestinations(query=''){
+  destinationsPending=false;
   const priority=[...new Set([...favorites,...recentWorkspaces])].map(id=>products.find(row=>row[0]===id)).filter(Boolean);
   const sections=[],seen=new Set();
   function section(title,rows){
@@ -786,8 +791,14 @@ function openSearch() {
   status.textContent=query?(sections.length?'匹配的工作区与功能':'没有匹配的工作区'):'按工作区浏览，或输入股票名称及代码。';
  }
  if(role==='edit')void readFavoriteWorkspaces(controller.signal).then(()=>{
-  if(!controller.signal.aborted && !input.value.trim())showDestinations();
+  if(!controller.signal.aborted && !input.value.trim()){
+   // A passive preference receipt must not detach a destination being used.
+   // Apply the latest order when the reader returns to the search input.
+   if(results.contains(document.activeElement))destinationsPending=true;
+   else showDestinations();
+  }
  }).catch(()=>{if(!controller.signal.aborted)status.textContent='常用工作区同步失败，可重开搜索重试。';});
+ input.addEventListener('focus',()=>{if(destinationsPending&&!input.value.trim())showDestinations();});
  let timer,epoch=0;
  input.addEventListener('input',()=>{const query=input.value.trim();clearTimeout(timer);const turn=++epoch;showDestinations(query);if(query.length<2)return;timer=setTimeout(async()=>{try{status.textContent='搜索中…';const r=await api('/api/search?q='+encodeURIComponent(query),{signal:controller.signal});if(turn!==epoch||controller.signal.aborted)return;const rows=rowsFrom(r.items||r.results||r);status.textContent='找到 '+rows.length+' 只股票';if(rows.length)results.prepend(h('div',{class:'fy-list'},rows.slice(0,15).map(row=>button(row.name+' / '+row.code,()=>{close();selectStock(row.code,row);},'quiet'))));}catch(error){if(turn===epoch&&!controller.signal.aborted)status.textContent=error.message;}},250);});
  showDestinations();document.body.append(layer);input.focus();

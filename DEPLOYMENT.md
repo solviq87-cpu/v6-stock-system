@@ -1,6 +1,8 @@
 > 2026-12-10 · 同一设计PR986续作：独立三方向Cloud预览、12套截图、原生布局/卡片模块和只读UI上下文；正式app不导入新workbench模块，不改后端/策略/推送/配置，不新增生产任务。沿既有发布者统一部署；预览3000仅本Cloud所有者可访问。代码/增量验证/旧提交覆盖缺口见docs/design/fayo-terminal-20261210/CONTINUATION.md，未宣称真实行情或生产闭环通过。
 
 > 2026-12-10 · 独立设计线首批候选：基线dev8fb71777，新增nova卡片展示原语/历史微图数据表，沿用原decision-center/kline及reader，不改server/策略/推送/配置。新card-system.mjs、daily-candle-chart.mjs、decision-view.mjs、product-shell.css和sw.js缓存代次card-system1须同批核验/回退；不改变APP_VER生产版本。研究/原型/回归及缺口见docs/design/fayo-terminal-20261210/。未合并、部署、重启、发送或交易，零新增费用；原大体检及恢复门禁保持。
+> 2026-12-10 · 第二独立线联合续作：dev04bfea4b（#982主线全绿），仅app.js搜索焦点与查询保持修复，原34双端用户路径通过；新增离线日志计数工具不属于运行依赖。在线SW原no-store重验保留，不碰#986认领的卡片/图表/SW或其他线server。#983保护JSON为待批准提案、当前集成administration读取403；历史日志指定文件ENOENT/尾部有限零匹配不能证明无泄露。准确候选门禁待PR，无生产动作或新费用。回退仅撤本批表现/工具，保留所有数据和其他线成果。见docs/validation/fayo-independent-followup-20261210/README.md。
+
 > 2026-12-10 · 第二独立线诊断隐私修复候选：从dev8fb71777，仅client-error-diagnostics.js脱敏Webhook路径及合法Basic凭据，普通源码URL和正文保持；无配置/存储格式/依赖变化，与server/K线/发送器在途成果独立。原匿名错误路由与共享内容安全消费者56/56通过，准确HEAD完整门禁待PR。运行发布仅需该模块，回退仅撤该模块，保留全部新增合法数据；历史错误日志是否已有凭据未验，不自动清理日志。未部署/重启/回滚/发送/增费；原完整恢复门禁保持。详见docs/validation/fayo-independent-audit-20261210/README.md。
 
 > 2026-12-10 · 盘中正式技术信号候选：接dev3c79ac15，修复正式行冻结忽略显式新闻依赖选项及govTake上游无条件完整快照阻断；六个原技术入口、similar/abmove中央类型按原规则独立审核，未知覆盖仍记unknown、已知风险/档案门禁不撤。并修冲板/起涨同步未发锁不退、起涨跨日永久去重。113/113定向、server语法/diff通过，准确完整门禁/合并及生产待验。详见docs/validation/fayo-system-health-20261210/INTRADAY_NEWS_DEPENDENCY.md。未发送、交易或新增费用；422资金与完整恢复仍未解决。
