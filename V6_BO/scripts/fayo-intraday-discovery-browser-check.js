@@ -21,11 +21,20 @@ const testTimer=setInterval(async()=>{
   const t=Date.now();S.stocks=[{...base,quoteAt:t-1000,receivedAt:t}];S.stocksAt=t;
   em.fetchBatchSnapshot=async codes=>codes.includes(code)?[{...base,price:11,pct:10,quoteAt:t-250,receivedAt:t}]:[];
  };
- S.candidatePool=[];setQuotes();await tick();
- const rejectedSignals=S.signals.length;
+ S.candidatePool=[];setQuotes();
+ const requiredCoverage=reviewRecommendationNews(S.stocks[0]);
+ await tick();
+ const technicalSignalsWithoutCoverage=S.signals.length;
  fetchNewsPage=async()=>({data:{fastNewsList:[]}});
  await refreshNews();setQuotes();await tick();
- fs.writeFileSync(path.join(__dirname,'discovery-result'),JSON.stringify({rejectedSignals,monitored:monitorCodes.includes(code),freshNews:S.news.riskSnapshot.status}));
+ const afterRefreshSignals=S.signals.length;
+ const previousBad=S.news.badAll;
+ S.news.badAll=[{id:'isolated-unbound-negative',codes:[code]}];
+ const technicalRisk=reviewRecommendationNews({...S.stocks[0],newsCoverageRequired:false});
+ S.news.badAll=previousBad;
+ fs.writeFileSync(path.join(__dirname,'discovery-result'),JSON.stringify({technicalSignalsWithoutCoverage,afterRefreshSignals,
+  requiredCoverageRejected:requiredCoverage.canRecommend===false,requiredCoverageReason:requiredCoverage.reason,
+  knownRiskRejected:technicalRisk.canRecommend===false,monitored:monitorCodes.includes(code),freshNews:S.news.riskSnapshot.status}));
 },100);
 `;
 
@@ -161,8 +170,9 @@ function instrument({token,offset}){
    assert.equal(await radar.locator('[data-radar-code]').count(),0);
   }
   const result=JSON.parse(fs.readFileSync(path.join(f.tmp,'discovery-result'),'utf8'));
-  assert.deepEqual(result,{rejectedSignals:0,monitored:true,freshNews:'available'});
-  assert.match(f.logs(),/NEWS_SNAPSHOT_UNAVAILABLE_OR_STALE/);
+  assert.deepEqual(result,{technicalSignalsWithoutCoverage:1,afterRefreshSignals:1,
+   requiredCoverageRejected:true,requiredCoverageReason:'NEWS_SNAPSHOT_UNAVAILABLE_OR_STALE',knownRiskRejected:true,
+   monitored:true,freshNews:'available'});
   assert.match(f.logs(),/入队 1 条/);
   assert.equal(receipts[0].signalId,receipts[1].signalId);
   const output={scope:'synthetic isolated session; local loopback only',...result,receipts,queued:true,gatewayAcceptedAt:null};
