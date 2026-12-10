@@ -15535,7 +15535,7 @@ function ztRushScan() {
       _rushCool.set(s.code, now);
       const line = `${s.name}(${s.code}) ${pct}% 净入${Math.round((s.mainInflow || 0) / 1e4)}万 距板${(lp - pct).toFixed(1)}%`;
       sentLogPush('rush', { code: s.code, name: s.name, text: line });
-      const queued = pushAll(`═══ ⚡ 冲板预警 ═══\n${line}\n距涨停 ≤2% 且主力在买——封不封看盘口，仅提示不追单。`, false, recommendationSendOptions([s], { newsCoverageRequired:false, private: true }));
+      const queued = pushAll(`═══ ⚡ 冲板预警 ═══\n${line}\n距涨停处于原策略窗口；资金为供应商分类估计。封板仍需观察，仅提示不追单。`, false, recommendationSendOptions([s], { newsCoverageRequired:false, private: true }));
       if (queued === false) {
         _ztRushPushed.delete(s.code);
         if (_rushCool.get(s.code) === now) {
@@ -15666,9 +15666,11 @@ function surgeScan() {
     const previousCooldown = _rushCool.get(s.code);
     _surgePushed.add(s.code);
     _rushCool.set(s.code, now);
-    const line = `${s.name}(${s.code}) +${pct}% 净占比${s.mainPct || '-'}% 涨速${s.speed || '-'}`;
+    const flowText = Number.isFinite(s.mainPct) ? s.mainPct + '%' : '未取得';
+    const line = `${s.name}(${s.code}) +${pct}% 供应商资金净占比${flowText} 涨速${Number.isFinite(s.speed) ? s.speed : '未取得'}`;
+    const basisText = _fast ? '涨速加速分支触发，未将资金净流入作为入选条件。' : '原量价及资金条件触发；资金为供应商分类估计。';
     sentLogPush('surge', { code: s.code, name: s.name, text: line });
-    const queued = pushAll(`═══ \u{1f680} 起涨哨兵 ═══\n${line}\n放量起涨且主力在买、距涨停尚有空间——涨停前发现窗口，仅观察不追单。`, false, recommendationSendOptions([s], { newsCoverageRequired:false, private: true }));
+    const queued = pushAll(`═══ \u{1f680} 起涨哨兵 ═══\n${line}\n${basisText}距涨停尚有空间，仅观察不追单。`, false, recommendationSendOptions([s], { newsCoverageRequired:false, private: true }));
     if (queued === false) {
       _surgePushed.delete(s.code);
       if (_rushCool.get(s.code) === now) {

@@ -152,3 +152,12 @@ test('new dated surge signals are not permanently blocked by a prior session; re
  c.surgeScan();c.surgeScan();assert.equal(c.outbound.length,2);
  setNow(now);c.S.stocks=[live()];c.surgeScan();assert.equal(c.outbound.length,2);
 });
+
+test('the original acceleration branch never invents funds or investor identity in its notice',()=>{
+ for(const mainPct of [null,0]){
+  const {c}=context();c.S.stocks=[live({speed:3,mainPct,mainInflow:null,superNet:null,bigNet:null})];c.surgeScan();
+  assert.equal(c.outbound.length,1);const text=c.outbound[0][0];
+  assert.match(text,/涨速加速分支触发，未将资金净流入作为入选条件/);assert.doesNotMatch(text,/主力在买|放量起涨/);
+  assert.match(text,mainPct===null?/资金净占比未取得/:/资金净占比0%/);
+ }
+});
