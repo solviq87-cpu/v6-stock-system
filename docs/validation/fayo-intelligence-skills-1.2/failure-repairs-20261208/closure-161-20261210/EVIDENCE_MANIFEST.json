@@ -1,0 +1,137 @@
+[
+  {
+    "path": "A17-five-target-reuse-decision.json",
+    "bytes": 12073,
+    "sha256": "9d57ccfd522e26cb20290748e71dc9ef802283dbe27dab68285e7b737380bf1b"
+  },
+  {
+    "path": "A45_RIGHTS_REVIEW_20261210.json",
+    "bytes": 10588,
+    "sha256": "77e320808cd808b0835d37fcf089f9588d7dd93411670c7ae5c3c8adaded2847"
+  },
+  {
+    "path": "B47_SCHEDULER_TERMINAL_READBACK.json",
+    "bytes": 1056,
+    "sha256": "1a2eb003c7d8257019a607073b5cca2b9cb7bf56ce59bd9b8920236a1a761592"
+  },
+  {
+    "path": "F02_LOADED_CANDIDATE_FINAL_REVIEW.json",
+    "bytes": 3166,
+    "sha256": "2e736f3af16d53a26d034454231b75187e12800472e919cf272d057ee6b71826"
+  },
+  {
+    "path": "F02_LOADED_CANDIDATE_FINAL_REVIEW.md",
+    "bytes": 3337,
+    "sha256": "83460d17494f801e768b76ff4a96c0b6b60ca2303dfe148ee5bb04795166a420"
+  },
+  {
+    "path": "F02_METADATA_SUMMARY.json",
+    "bytes": 1640,
+    "sha256": "f2059bb600e43cf8743ba8d4ed8c76fb9bcdd8afb74257265927bee8d292c9d6"
+  },
+  {
+    "path": "F02_PUBLIC_SAFE_SUMMARY.md",
+    "bytes": 2910,
+    "sha256": "81785383c5b26a41a7852ae3f88ec09b9dedb7850e31e38258b1a7474ba293d1"
+  },
+  {
+    "path": "F03_DEFAULT_PATH_PRESENCE.json",
+    "bytes": 15208,
+    "sha256": "be6b4ebb254a3b431299279b9e93eb8a2e34da347b5b8b33463fabd981c7e0a0"
+  },
+  {
+    "path": "F07_GATE_LOCAL_FIX_RECEIPT.json",
+    "bytes": 3801,
+    "sha256": "5e17146458413e9f1f331495ed037534483882e258d4a2cd308425d46cc0a820"
+  },
+  {
+    "path": "F07_GUARDIAN_SCOPE_REVIEW_20261210.json",
+    "bytes": 1425,
+    "sha256": "b535880c1ee955c7ec9781865bb63d4e74cd20d55a51a30dbf8f5844a39531dd"
+  },
+  {
+    "path": "F07_GUARDIAN_SCOPE_REVIEW_20261210.md",
+    "bytes": 7712,
+    "sha256": "2b961a98559b851dd9eeb99416b42d9fbd6e6fe34a6ad8c601bd54af43e68f1b"
+  },
+  {
+    "path": "F07_RUNTIME_PREVIEW.json",
+    "bytes": 2644,
+    "sha256": "a0f4fe716030710795e7dc7da61b84d56cc38128256162b0c45444c965c575ff"
+  },
+  {
+    "path": "F15_LINUX_PROGRAM_MANIFEST.json",
+    "bytes": 675291,
+    "sha256": "15b3d7e813f8643f83859c19b1497790de5116a36f964731a83ada54b69d158d"
+  },
+  {
+    "path": "F15_SOURCE_PACKAGE_RECEIPT.json",
+    "bytes": 1479,
+    "sha256": "ddaf0410303eafd2e0c965ea7f59d2bc49389d95227842e03343ec4af0a35895"
+  },
+  {
+    "path": "FORMAL_A17.md",
+    "bytes": 4324,
+    "sha256": "68eabad8527331a991fcbb58b29b596ddc36f9423ad076f546e417bbf8a3d290"
+  },
+  {
+    "path": "FORMAL_DELTA_161.json",
+    "bytes": 2591,
+    "sha256": "288e221e2bb714f9e137515d3707f96a59b7e0a2d99ec5b841d77963859e8a5f"
+  },
+  {
+    "path": "FORMAL_L16.md",
+    "bytes": 5197,
+    "sha256": "27e4aa6a7ab7e669ca2cce192557da602bb3f2c083cfa6b60b03d9e5c9ab61f0"
+  },
+  {
+    "path": "L16_EXIT_RECOMMENDATION_20261210.json",
+    "bytes": 11049,
+    "sha256": "a651a5a4d7889a9bb8436d7c9437484556aed8b6af68a3cf4112abd00c11cca7"
+  },
+  {
+    "path": "L16_EXIT_RECOMMENDATION_20261210.md",
+    "bytes": 4722,
+    "sha256": "4896d29c336e0064e965826f906cc568cea07e7fe886de5ac52c3fa98f2ff5a1"
+  },
+  {
+    "path": "MANAGEMENT_CONTROL_ACCESS.json",
+    "bytes": 1043,
+    "sha256": "b2dbb0e9404df42ca1ddc834a1a92f9c75ffe190a09613483eece87ce59dc88f"
+  },
+  {
+    "path": "PR961-browser-CI-summary.json",
+    "bytes": 4554,
+    "sha256": "ef48c9c609f92b4de9375ff35454c364a107bab3a43078c95aa136c7d3c3b24f"
+  },
+  {
+    "path": "PR961-main-CI-summary.json",
+    "bytes": 1658,
+    "sha256": "03e41a540f421e382c7e86c1fe6ae7f22a7668b76af8171fa87b252fe8e0765c"
+  },
+  {
+    "path": "PR961-post-merge-CI-summary.json",
+    "bytes": 1543,
+    "sha256": "447b9357a6900ba7aa85ce8d35ef3e43c78f934e5bc714b20b513d4b969da361"
+  },
+  {
+    "path": "PR961_MERGE_RECEIPT.md",
+    "bytes": 2086,
+    "sha256": "9742a45649a553e47910be0ebaf755359e09aba46ff93e0276befee3784e3af6"
+  },
+  {
+    "path": "README.md",
+    "bytes": 14245,
+    "sha256": "3c381d600bc5e0206ed981cd2c4096229b847f0220ee183954119f6eccff6851"
+  },
+  {
+    "path": "REMAINING_ORIGINAL_EXITS.json",
+    "bytes": 31441,
+    "sha256": "87e8944c019f82e2f123756d8ae06b3ddaed2684d7856186b70808682514f627"
+  },
+  {
+    "path": "SOURCE_PACKAGE_RECEIPT.json",
+    "bytes": 957,
+    "sha256": "f46d6bfbcd7de1a5d1983c9c846ed7e66a1a4c1e1c7a01e298902eaa352cf770"
+  }
+]

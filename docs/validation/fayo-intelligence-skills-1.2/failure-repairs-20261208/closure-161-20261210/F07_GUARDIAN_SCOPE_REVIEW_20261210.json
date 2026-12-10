@@ -1,0 +1,46 @@
+{
+  "task": "41-F07",
+  "reviewMode": "local-read-only",
+  "date": "2026-12-10",
+  "oldCachedScopeBlocker": "cleared-by-post-upgrade-guardian-boot-and-source-load-path",
+  "formalAcceptance": false,
+  "productionWrite": false,
+  "networkRequest": false,
+  "guardianPid": 35964,
+  "postUpgradeBootAt": "2026-12-10T09:41:38.629Z",
+  "signedUpgradeAt": "2026-12-10T09:35:21.997Z",
+  "sourceScope": {
+    "prefixes": 4,
+    "explicitProgramFiles": 47
+  },
+  "taskQuery": {
+    "ok": true,
+    "count": 0
+  },
+  "guardianLog": {
+    "bytes": 18299,
+    "sha256": "161afa2100d82230d30c24ba9c7d25fb37421e456d18845e386a30c96fab33b9",
+    "totalEvents": 163,
+    "historicalLoadFailures": [
+      {
+        "ts": "2026-12-09T12:39:51.236Z",
+        "action": "guardian.tx.load.fail",
+        "ok": false,
+        "error": "Cannot access 'audit' before initialization"
+      }
+    ],
+    "postUpgradeLoadFailures": []
+  },
+  "unknown": [
+    "reason-of-guardian-lifecycle-change",
+    "future-exact-target-package-completeness",
+    "full-18-domain-and-consumer-recovery",
+    "remaining-B47-management-retirement-receipts",
+    "F07-complete-post-release-business-evidence"
+  ],
+  "currentGuardianRestartNeededForOldScope": false,
+  "futureSelfUpgradeFrom161Supported": false,
+  "guardianJsWhitelisted": true,
+  "selfUpgradeJsWhitelisted": false,
+  "reportSha256": "2b961a98559b851dd9eeb99416b42d9fbd6e6fe34a6ad8c601bd54af43e68f1b"
+}

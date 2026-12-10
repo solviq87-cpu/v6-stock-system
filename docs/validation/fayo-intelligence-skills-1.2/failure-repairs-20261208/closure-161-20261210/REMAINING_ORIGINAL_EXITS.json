@@ -1,0 +1,455 @@
+{
+  "schemaVersion": 1,
+  "scope": "original41-B03-B04-B05-C07-D03-E03-F03-F05-F06-own-exit-review",
+  "sourceCommit": "5784f8a03f90115d7829aa46f8b79b31ddf8b5fa",
+  "sourceTree": "fffc066689e54040b8ad02b74b01f26fce743e3c",
+  "reviewedAt": "2026-12-10T10:03:04.156Z",
+  "authority": "Original requirement text and source-line/hash inherited from immutable ledger; newer formal receipts and actual evidence override old snapshots.",
+  "formalAcceptanceDelta": 0,
+  "independentlyClosableIds": [],
+  "items": [
+    {
+      "id": "41-B03",
+      "originalRequirement": {
+        "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+        "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+        "line": 138,
+        "text": "B03 同源识别与真实覆盖。对新候选所用上游、股票/指数/ETF/沪深京范围、历史池、分钟/逐笔、公告和财务字段建立可比身份；不把相同腾讯/东财等上游当独立验证。只补现有注册表没有的映射或覆盖证据。退出：新来源与原系统同口径比较，错范围/缺字段/单位混用拒绝。"
+      },
+      "originalExitAssessment": "Body requires new-source comparable identity and actual same-basis comparison; static same-upstream rejection alone does not supply it.",
+      "decision": "pending-no-independent-acceptance",
+      "inheritedActualEvidence": [
+        "The fixed SDK source and13 original probe identities are bound;12HTTP200/1HTTP503 remain historical observations, not authority.",
+        "rt_k lacks per-stock original source quote time;479 relation rows represent37 securities; Tencent wrapper routes remain one upstream.",
+        "A23/A39 inherited119-day existing-source comparison is valid but is not proof a new V3 candidate is legally admitted or independently supplies coverage."
+      ],
+      "specificMissingInputsOrControls": [
+        "A candidate with verified underlying source and legal free use for the declared fields/range.",
+        "Actual same security/market/date/source clock/unit/adjustment/scope evidence and its original shadow consumer; missing timestamp cannot be inferred from request time."
+      ],
+      "autonomousNextAction": "Current receipt/identity review completed. Once one legally admitted candidate supplies an original same-basis receipt, compare through existing consensus/lineage and retain explicit uncovered ranges; no resampling authorized in this pass.",
+      "scopeBoundary": "No requirement for every possible vendor or market; scope is the declared original applicable range. A rejected wrapper cannot count as completed actual comparison.",
+      "evidenceRefs": [
+        "increment-b-receipt-identity-20261208/receipt-route-binding.json",
+        "A23 formal7579436553"
+      ]
+    },
+    {
+      "id": "41-B04",
+      "originalRequirement": {
+        "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+        "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+        "line": 139,
+        "text": "B04 历史成分、PIT及数据回补独有缺口。复用原历史仓库；核验合法历史指数/行业/题材成员，证券上市退市、ST/停牌、财务披露及修订、复权事件首次可知时间，原日期覆盖、断点回补和归档回执。只补原141和既有历史任务未覆盖的独有字段/验证。退出：真实历史样本中无当前成员回填、未来信息或假完整记录；缺历史则研究保持未知。"
+      },
+      "originalExitAssessment": "Real historical scope must be evaluated without current-member backfill, future information or false completeness; absence remains unknown.",
+      "decision": "pending-no-independent-acceptance",
+      "inheritedActualEvidence": [
+        "SDK stock_basic was SS/L only, list/delist dates empty; P branch is a local empty table, not a past-membership receipt.",
+        "Current retained sector archives have leaders but no effective member intervals/source timestamps/trade dates.",
+        "New local CNINFO documents preserve original body identities and current first-known clocks, but publication-time unknowns cannot produce historical vintages."
+      ],
+      "specificMissingInputsOrControls": [
+        "For the declared research securities/windows: historical member effective intervals/known-at evidence and applicable listing/delisting/ST/suspension facts.",
+        "Applicable disclosure/revision and corporate-action adjustment event identities with first-known times, or evidence-backed non-applicability.",
+        "Original dated coverage/backfill/archive receipt and actual historical reader behavior for a real qualifying sample."
+      ],
+      "autonomousNextAction": "Read receipt and new immutable sector/document summaries; no adequate historical member/status input found in this evidence set. Use existing historical reader only when an admissible original sample is available; never construct past constituents from current lists.",
+      "scopeBoundary": "Do not require an unlimited all-market history, all optional feeds or a new collector. Correct unknown gating is inherited, but does not replace missing requested historical facts.",
+      "evidenceRefs": [
+        "increment-b-receipt-identity-20261208/receipt-route-binding.json",
+        "/workspace/fayo-evidence/L07-L19-real-archive-review.json",
+        "/workspace/fayo-evidence/L16-real-document-verification.json"
+      ]
+    },
+    {
+      "id": "41-B05",
+      "originalRequirement": {
+        "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+        "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+        "line": 140,
+        "text": "B05 新数据接入全链验证。被批准的新适配器必须沿原统一快照走正式消费者，不能让卡片、AI、策略各自请求。验证同股同日同时点、原单位和范围一致，缓存/限流/故障/恢复与既有来源共存。凡是141原行情真实性或已有网关整改的同一缺陷，交原负责人，只关联。退出：新的数据价值有真实对照及正式调用证据，原行情和业务不退化。"
+      },
+      "originalExitAssessment": "Requires real added value and formal calls of an approved new adapter through the original shared snapshot, with no business regression.",
+      "decision": "pending-no-independent-acceptance",
+      "inheritedActualEvidence": [
+        "Original strict lineage returns UNRESOLVED_UPSTREAM for zzshare; no new independent source vote or approved adapter is established by the retained13 probes.",
+        "Already accepted D02 financial/ETF/macro background consumers remain valid. Their existing historical research role is not a newly approved comparable equity quote adapter and must not be relabeled just to close B05."
+      ],
+      "specificMissingInputsOrControls": [
+        "One legally/free approved adapter with genuine new data value and a source-specific declared contract.",
+        "Actual same-stock/day/time/unit/scope reference and original formal-consumer call evidence, plus coexistence/cache/rate-limit/failure/recovery results."
+      ],
+      "autonomousNextAction": "Admission and role review completed. Preserve deny/unresolved state. If a qualifying candidate is supplied, reuse original snapshot/readers and compare its declared added value; do not launch card-specific fetchers.",
+      "scopeBoundary": "Not a requirement to buy/register/install or force a new source. No-admission/blocked is truthful but is not the actual new-value/formal-call exit.",
+      "evidenceRefs": [
+        "increment-b-receipt-identity-20261208/receipt-route-binding.json",
+        "increment-d02-real-consumer-acceptance-20261209.json"
+      ]
+    },
+    {
+      "id": "41-C07",
+      "originalRequirement": {
+        "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+        "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+        "line": 151,
+        "text": "C07 公平基准、盲测与样本外。复用既有回测、实验、历史研究和原策略注册，补齐历史股票池、训练截止、验证/测试隔离、封存预测、全样本/失败样本、基准、成本、交易限制和统计区间。确认无未来函数、幸存者偏差的已知风险及模型历史记忆局限；不同市场环境分开。退出：独立样本外证据足够才允许研究排名/晋级；否则保持研究状态和真实不确定性。"
+      },
+      "originalExitAssessment": "Conditional ranking denial is necessary, while the body independently requires complete independent blind/out-of-sample experiment inputs.",
+      "decision": "pending-no-independent-acceptance",
+      "inheritedActualEvidence": [
+        "Current original consumers actually replayed the retained public journal:2events,16attempts,0observed/modeled outcomes, source/copy hashes unchanged.",
+        "One600000 run/one signal date under4systems and4paper horizons is not16 independent samples; benchmarkScope remains null and no blindReviewPlans are supplied.",
+        "Later-acquired120-bar histories may support dated descriptive evaluation but cannot be recast as then-known training data."
+      ],
+      "specificMissingInputsOrControls": [
+        "Predeclared historical eligible pool/security status, training cutoff, isolated validation/holdout and frozen model predictions.",
+        "Full attempted/failed/control denominator, matched benchmark/cost/execution constraints and uncertainty in declared environments.",
+        "Original independent blind-plan registration and honest model-memory/contamination limits; negative or inconclusive results are acceptable."
+      ],
+      "autonomousNextAction": "Completed time-updated original journal/validation-consumer replay. Retain research-only/no-ranking/no-promotion. Existing evidence cannot supply absent past blind preregistration; a future lawful study can be preregistered without claiming completed outcomes.",
+      "scopeBoundary": "No positive profit or all market regimes is required beyond the declared plan; a correct rejection alone is not the requested independent experiment.",
+      "evidenceRefs": [
+        "/workspace/fayo-evidence/remaining-original-consumer-readback-20261210.json",
+        "increment-research-original-exits-20261208/original-exit-review.json"
+      ]
+    },
+    {
+      "id": "41-D03",
+      "originalRequirement": {
+        "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+        "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+        "line": 158,
+        "text": "D03 模型评价、标签、反证和统计。原成熟标签/因果时点/数值边界已做部分继承；补齐剩余独有的配对基准、分层样本外、重叠标签、时间错位安慰剂、条件排列、概率校准、排序质量、样本权重、极端值和分布外拒绝。退出：固定数据/版本/窗口、独立可复现实验、结果及不确定性；不自动改正式策略参数。"
+      },
+      "originalExitAssessment": "Requires fixed actual data/version/windows, reproducible independent experiment, results and uncertainty; does not require all methods regardless of prerequisites.",
+      "decision": "pending-no-independent-acceptance",
+      "inheritedActualEvidence": [
+        "Current actual validation consumer returns9explicit unknowns: six connected original consumers and three named non-adoptions remain intact.",
+        "Numeric/OOD model has fewer than12eligible mature rows; paired cohort evidence and original same-semantic probability output are absent.",
+        "Placebo shift lacks real event/window and predeclared cluster-preserving plan; conditional permutation lacks justified exchangeability strata and preregistration."
+      ],
+      "specificMissingInputsOrControls": [
+        "Fixed actual original candidate/model rows, mature labels, versions, cutoff and isolated windows; paired complete cohorts with declared costs and dependent labels.",
+        "Valid probability output for calibration/nested probability checks, or explicit justified non-adoption.",
+        "Real event/window and cluster-preserving shift; exchangeability strata for conditional permutation, or explicit justified non-adoption.",
+        "Actual ranking/weight/extreme/OOD results with uncertainty, not reused synthetic outcomes."
+      ],
+      "autonomousNextAction": "Completed real retained-journal replay through the current original stage4 consumer and recorded all9specific prerequisite failures. No mathematics rerun or model/weight change can create missing independent inputs.",
+      "scopeBoundary": "Keep justified non-adoptions; do not force probabilities from scores, all techniques, positive significance or production parameter changes.",
+      "evidenceRefs": [
+        "/workspace/fayo-evidence/remaining-original-consumer-readback-20261210.json",
+        "increment-research-original-exits-20261208/original-exit-review.json"
+      ]
+    },
+    {
+      "id": "41-E03",
+      "originalRequirement": {
+        "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+        "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+        "line": 169,
+        "text": "E03 双端可读性及交互实测。不是重设计，而是对最终源码实际DOM、320/390等窄屏、原九视口、深浅主题、iOS安全区、焦点、键盘、触控、长股票名、图表、筛选、滚动保持、缺失价格进行必要验收。保持原117能力及5图。退出：实际浏览器证据、性能/可访问性和物理手机验证分别登记；草稿跳过不得冒充通过。"
+      },
+      "originalExitAssessment": "Browser, performance/accessibility and physical-phone evidence must each retain their own level; no redesign is required.",
+      "decision": "pending-no-independent-acceptance",
+      "inheritedActualEvidence": [
+        "Original nine widths, DOM/contrast/safe-area checks,117capabilities/5charts and later browser gates remain valid within their emulated/native-browser scope.",
+        "Retained browser records explicitly label physicalDevice=false/realDevice=false; no actual phone/iOS session or device-specific touch/keyboard receipt is available in this reviewed evidence."
+      ],
+      "specificMissingInputsOrControls": [
+        "An actual operable physical phone, device/model/OS/browser version and the existing original routes/scenarios.",
+        "Observed safe area/touch/scroll/focus/soft-keyboard/narrow-screen/theme/long-name/chart/filter/missing-price actions and outcomes."
+      ],
+      "autonomousNextAction": "Reviewed already-completed nine-width report and explicit physical-device boundaries. Inherit root-tracked exact-candidate browser gate; do not rerun browsers as a substitute for absent hardware.",
+      "scopeBoundary": "Does not depend on production deployment/recovery. A phone can test an approved existing local or production route; simulation/screenshots alone are insufficient.",
+      "evidenceRefs": [
+        "increment-e03-completed-widths-receipt-20261207.json",
+        "increment-e03-existing-geometry-review-20261207.json",
+        "increment-delivery-observation-20261208/original-scope-review.json"
+      ]
+    },
+    {
+      "id": "41-F03",
+      "originalRequirement": {
+        "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+        "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+        "line": 178,
+        "text": "F03 私有数据连续性与完整恢复演练。继承原网关、备份/恢复安全目录、既有账户/设置/研究日志与投递归档。只补独立恢复入口、完整候选备份、隔离恢复和回滚的缺口；校验账户、权限、自选、历史、模型、原选股冻结、复盘及两路飞书设置。退出：恢复实际完整性、恢复时间、原最新合法数据不丢、回滚验证；禁止用旧数据覆盖新数据。"
+      },
+      "originalExitAssessment": "Requires actual complete applicable state recovery, measured restore time, latest legal records preserved and rollback validation; optional unused domains can be evidenced as unconfigured.",
+      "decision": "pending-no-independent-acceptance",
+      "inheritedActualEvidence": [
+        "Inherit latest real2026-12-09 backup228375761bytes/36865files, SHAada2bc4938bedc79fc24b64c533d78673c39fb443dba77e20aa85cfb0fd64c2a/tarIntegritytrue; the old Dec4-only statement is superseded.",
+        "Inherit34different-file isolated restores:31match,3differences (server/learnall/research) are not presumed corruption;5.174/5.399sec are tool timings only.",
+        "Current Guardian/platform supervisord watchdog independently online. Original9-file preflight is a limited baseline, not all configured private roots or original consumer reopening."
+      ],
+      "specificMissingInputsOrControls": [
+        "Bind actual configured roots and external volumes to original18-domain inventory; unused optional domains require proof, not mandatory synthetic new stores.",
+        "An authorized consistent/stopped-writer boundary and complete latest recoverable payload for applicable private authorities/guards/audits/histories/both Feishu route sources.",
+        "Isolation with original readers reopened across applicable domains, measured full restore duration, and program rollback preserving later lawful records.",
+        "Instance-rebuild/mount restoration control if applicable; Guardian process supervision alone does not reconstruct an erased instance."
+      ],
+      "autonomousNextAction": "Read old18-domain source inventory against latest retained preflight/Guardian/backup facts. Existing restore_drill_any returns extracted-file hashes; no exposed full original-consumer restore runner or external-volume inventory receipt was found. Root may use/extend only the authorized original management path for missing isolated full-domain exercise; this pass made no production operation.",
+      "scopeBoundary": "No requirement to resubmit all optional stores, downgrade latest backup, overwrite old research, send messages or perform a destructive live rollback. F07 formal deployment is not an added F03 prerequisite.",
+      "evidenceRefs": [
+        "increment-f03-current-restore-coverage-20261207.json",
+        "/workspace/fayo-evidence/preflight.json",
+        "/workspace/fayo-evidence/guardian.json",
+        "https://github.com/solviq87-cpu/v6-stock-system/pull/942#issuecomment-7575108815"
+      ]
+    },
+    {
+      "id": "41-F05",
+      "originalRequirement": {
+        "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+        "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+        "line": 180,
+        "text": "F05 整机交易时序与业务闭环。原行情→研究→四策略→候选/专题池/雷达→独立风险→模拟盘/通知→冻结复盘→研究学习。复用已做联动和原117能力；仅验证最终组合、独有新增消费者及真实缺口。交易日盘前/竞价/盘中/午休/收盘/休市分别留真实回执，真实行情不可用则保持未知。退出：完整实际路径、同证券证据、风险拒绝、资源和故障恢复；不把隔离夹具当市场现场。"
+      },
+      "originalExitAssessment": "Requires six real stages and original same-security end-to-end path plus risk/resource/recovery evidence; incomplete market inputs stay unknown.",
+      "decision": "pending-no-independent-acceptance",
+      "inheritedActualEvidence": [
+        "Current retained Dec10daily freeze is unavailable;scan.receipt=null/examined0/unconfirmed, not a qualified empty selection.",
+        "002579Dec10intraday ztsent signal and000158earlier auction observation are real archived identities; original review is partial and is not the full daily selection or six-stage chain.",
+        "Original Nov24research internal five-step completed record and isolated117capability/browser paths do not certify market-wide whole-system closure."
+      ],
+      "specificMissingInputsOrControls": [
+        "Existing lawful natural records for pre-open/auction/intraday/noon/close/closed-market phases with same-security source, research/4strategy, pool/radar, independent risk, original paper-or-authorized-notification, freeze/review/learning identities.",
+        "Actual risk refusal, resource-limits and fault/recovery receipts bound to that chain; absent stages remain explicit."
+      ],
+      "autonomousNextAction": "Reviewed original signal and latest freeze readbacks. No further same-security six-stage chain was present in the retained immutable evidence. Continue original natural scheduler and lawful production collection; do not synthesize missing phases or initiate orders/messages for acceptance.",
+      "scopeBoundary": "Does not require real trading, fresh recommendation, new notifications, all possible securities or F07 deployment merely to audit existing lawful records.",
+      "evidenceRefs": [
+        "/workspace/fayo-evidence/f02-review/original-signal-source-review.json",
+        "/workspace/fayo-evidence/remaining-scan/daily-original-consumer.json",
+        "increment-delivery-observation-20261208/original-scope-review.json"
+      ]
+    },
+    {
+      "id": "41-F06",
+      "originalRequirement": {
+        "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+        "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+        "line": 181,
+        "text": "F06 成熟周期、真实收益研究与现场条件。真实交易日及到期T+1/3/5/10/20按原冻结计划验证；合法历史、样本外、交易成本、真实手机、真实送达、生产恢复和长期运行分别记录。不能用今天周末的旧行情或模拟结果提前签收。没有自然条件时继续可独立开展的工程收口，不重复刷新、不编结果。"
+      },
+      "originalExitAssessment": "Each frozen natural horizon and separate field axis needs its own actual evidence; calendar passage and paper protocols cannot substitute.",
+      "decision": "pending-no-independent-acceptance",
+      "inheritedActualEvidence": [
+        "Original16paper attempts remain0actual outcomes. T+1Dec2 andT+5Dec8 are now calendar-due without admissible outcomes; T+20Dec29 notyetdue;paperT+60calendarunknown.",
+        "The separate original paper1/5/20/60 protocol does not become original daily-pick1/3/5/10/20. Latest daily freeze has no valid selected cohort.",
+        "E05 actual delivery is already formally accepted and may be reused; do not reopen or resend. Real phone, independent study and complete restoration still retain their own missing scope."
+      ],
+      "specificMissingInputsOrControls": [
+        "A valid actual original daily selection/freeze cohort and its original natural trading calendar/window outcomes, failures/withdrawals/missing records.",
+        "For already due paper windows, missing original eligible entry/exit outcome receipts and original benchmark—not further elapsed days.",
+        "Legal historical/out-of-sample/cost/phone/restore/long-run receipts within each declared axis; inherit already accepted delivery without duplication."
+      ],
+      "autonomousNextAction": "Executed current-clock original consumers and explicitly updated due-state table. No new admissible prices/outcomes were present; future natural daily windows cannot be scheduled from an unavailable freeze as if a sample existed.",
+      "scopeBoundary": "No positive returns, synthetic maturity, unregistered windows or mandatory new sending. Independent axes may close earlier; F06 aggregation waits only for its own applicable fields.",
+      "evidenceRefs": [
+        "/workspace/fayo-evidence/remaining-original-consumer-readback-20261210.json",
+        "/workspace/fayo-evidence/remaining-scan/daily-original-consumer.json",
+        "failure-repairs-20261208/ACCEPTANCE_DELTA_L37_E05_F01_FIELD_20261209.json"
+      ]
+    }
+  ],
+  "actualActionsThisPass": {
+    "journalCommand": "node docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/read-original-archive.cjs",
+    "originalEvents": 2,
+    "attempts": 16,
+    "newOutcomes": 0,
+    "validationUnknowns": [
+      {
+        "taskId": "E04",
+        "status": "unknown",
+        "reason": "original-numeric-model-needs-twelve-eligible-mature-rows"
+      },
+      {
+        "taskId": "E05",
+        "status": "unknown",
+        "reason": "original-numeric-input-unavailable"
+      },
+      {
+        "taskId": "E06",
+        "status": "unknown",
+        "reason": "no-original-matching-event-probability-producer"
+      },
+      {
+        "taskId": "E08",
+        "status": "unknown",
+        "reason": "original-numeric-model-needs-twelve-eligible-mature-rows"
+      },
+      {
+        "taskId": "F01",
+        "status": "unknown",
+        "reason": "real-event-window-and-predeclared-cluster-preserving-placebo-not-supplied"
+      },
+      {
+        "taskId": "F02",
+        "status": "unknown",
+        "reason": "exchangeability-strata-and-preregistered-test-not-supplied"
+      },
+      {
+        "taskId": "F04",
+        "status": "unknown",
+        "reason": "original-common-cohorts-not-supplied"
+      },
+      {
+        "taskId": "F05",
+        "status": "unknown",
+        "reason": "original-common-cohorts-not-supplied"
+      },
+      {
+        "taskId": "F08",
+        "status": "unknown",
+        "reason": "original-common-cohorts-not-supplied"
+      }
+    ],
+    "sourceBytesUnchanged": true,
+    "copiedBytesUnchanged": true,
+    "paperMaturityUpdate": [
+      {
+        "protocol": "frozen-paper-evaluation-v1",
+        "horizon": 1,
+        "attempts": 4,
+        "entryDate": "2026-12-01",
+        "exitDate": "2026-12-02",
+        "dueAt": 1796195400000,
+        "calendarState": "due-without-admissible-outcome",
+        "actualOutcomes": 0,
+        "unknown": 4
+      },
+      {
+        "protocol": "frozen-paper-evaluation-v1",
+        "horizon": 5,
+        "attempts": 4,
+        "entryDate": "2026-12-01",
+        "exitDate": "2026-12-08",
+        "dueAt": 1796713800000,
+        "calendarState": "due-without-admissible-outcome",
+        "actualOutcomes": 0,
+        "unknown": 4
+      },
+      {
+        "protocol": "frozen-paper-evaluation-v1",
+        "horizon": 20,
+        "attempts": 4,
+        "entryDate": "2026-12-01",
+        "exitDate": "2026-12-29",
+        "dueAt": 1798528200000,
+        "calendarState": "not-yet-due",
+        "actualOutcomes": 0,
+        "unknown": 4
+      },
+      {
+        "protocol": "frozen-paper-evaluation-v1",
+        "horizon": 60,
+        "attempts": 4,
+        "entryDate": "2026-12-01",
+        "exitDate": null,
+        "dueAt": null,
+        "calendarState": "calendar-unknown",
+        "actualOutcomes": 0,
+        "unknown": 4
+      }
+    ],
+    "originalRestoreInventoryRows": 18
+  },
+  "operations": {
+    "supplierRequests": 0,
+    "notifications": 0,
+    "productionWrites": 0,
+    "newExperiments": 0,
+    "sourceEdits": 0,
+    "newFees": 0,
+    "githubWrites": 0
+  },
+  "limits": [
+    "No claim that every possible production archive or future source was searched; conclusions are about the declared retained immutable evidence and exposed current tool boundaries.",
+    "Root owns current frozen PR gates/merge, formal A17 decision and all formal count changes; this pass does not freeze a new code candidate.",
+    "Actual inability to obtain a missing external field does not erase valid already accepted engineering or independent narrower evidence."
+  ],
+  "evidenceManifest": [
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-41-acceptance-ledger.json",
+      "bytes": 379181,
+      "sha256": "fd35f7980e20d3c3abdd8e55abda65910c2c6df39b0e27c67362485c08e93378"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-b-receipt-identity-20261208/receipt-route-binding.json",
+      "bytes": 23224,
+      "sha256": "cb6409ae16668fb8275238da80d1a1d6d390eec4d44a4ce55821a3757254c59c"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/original-exit-review.json",
+      "bytes": 54918,
+      "sha256": "c81b2e463769ae59ade2e9bd920552683601ef90ae2159da8c0b25903ac8db5e"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-research-original-exits-20261208/read-original-archive.cjs",
+      "bytes": 6380,
+      "sha256": "085636b378880e7e6f53514343fd49719024d8c860df32dfb568b54c03a30e4b"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-f03-current-restore-coverage-20261207.json",
+      "bytes": 99775,
+      "sha256": "ff52b078a34f89d287f8d7330df1a727e4369f41c0bb300b59aa85341565f57b"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-e03-completed-widths-receipt-20261207.json",
+      "bytes": 44243,
+      "sha256": "5f229e8bbfe441db364d023756b03aa64dfee1688e9aede103b827c03951140e"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/original-scope-review.json",
+      "bytes": 21097,
+      "sha256": "d02b636fe0401e12c4430e8a75c23bc1b5ecb00d0a3b4d3e6adb11e1870e7692"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_L37_E05_F01_FIELD_20261209.json",
+      "bytes": 14580,
+      "sha256": "c4426c69caff96189aef9ddf8a36f176191ee9212f5e6e497e179194055fc246"
+    },
+    {
+      "path": "/workspace/fayo-evidence/remaining-original-consumer-readback-20261210.json",
+      "bytes": 149633,
+      "sha256": "df2569822c3692924c88570a987bf05e505902b8f88c513449ee109eeaa337a4"
+    },
+    {
+      "path": "/workspace/fayo-evidence/remaining-scan/daily-original-consumer.json",
+      "bytes": 1288,
+      "sha256": "2b122f8a421b6fd6d2b2508d2572aa419605d66da7de0955b4b631c293d1e00b"
+    },
+    {
+      "path": "/workspace/fayo-evidence/f02-review/original-signal-source-review.json",
+      "bytes": 21208,
+      "sha256": "b16b1dab26ccd529fc513f09ba39bf3064920a26c66faf38055cf060323b1d20"
+    },
+    {
+      "path": "/workspace/fayo-evidence/preflight.json",
+      "bytes": 4672,
+      "sha256": "faeb7074d46caa160619fadff6241933c797f007fcc763704ab4fd98f7dc8f75"
+    },
+    {
+      "path": "/workspace/fayo-evidence/guardian.json",
+      "bytes": 947,
+      "sha256": "a4d5efa06d4b22ec9bd47ea10cac05b83ecc0b0d48dd42f448ad8d935c2cc474"
+    },
+    {
+      "path": "/workspace/fayo-evidence/L16-real-document-verification.json",
+      "bytes": 2945,
+      "sha256": "503f2e5ac3bd12bf09977d47cf76d77e080e7a206ec4d6e7ab42fba2e02c6031"
+    },
+    {
+      "path": "/workspace/fayo-evidence/L07-L19-real-archive-review.json",
+      "bytes": 3922,
+      "sha256": "ad98e92e2b8aa3ff32cc2b7124074054f558b20a95c459c93148f2300c9b7225"
+    },
+    {
+      "path": "/workspace/fayo-evidence/EXECUTION_RESULT.md",
+      "bytes": 11496,
+      "sha256": "7345b1a76d8e5e4daeb90c76f6afd96ee4fb01ca190d66b111b8fd13b8c372a4"
+    }
+  ]
+}

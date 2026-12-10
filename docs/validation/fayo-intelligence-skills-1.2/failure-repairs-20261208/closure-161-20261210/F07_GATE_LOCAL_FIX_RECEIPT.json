@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "scope": "F07-original-gate-L1-comparison-operator-misclassification-local-candidate-only",
+  "originalGate": {
+    "path": "/workspace/fayo-evidence/f07-gate-candidate/original/gate.js",
+    "sha256": "7cbcd5fbe9f863119fc083a0b949291bf03cc83d8b13d01af5fe4b9c56673eb0"
+  },
+  "candidateGate": {
+    "path": "/workspace/fayo-evidence/f07-gate-candidate/candidate/gate.js",
+    "sha256": "40d3c72536cdc113427089b7b6311c583f5207b8204561075e95fc57b5c956bc"
+  },
+  "change": "Only the third L1 regex assignment discriminator now excludes = preceded by = ! < >. Existing broad global candidate recognition is retained conservatively; no literal/global-root overhaul or baseline exemptions.",
+  "unchanged": [
+    "All three DANGEROUS detectors",
+    "Other L1 rules and global/config/Object.assign true-hardcoding rejection",
+    "L2/L3 classification, downstream guards, trusted exact-line baselines and fixture scope",
+    "Original gateCheck, syntax-check behavior and runtime-scope file",
+    "Production business source, whitelist, candidate package and restored/private data"
+  ],
+  "regression": {
+    "nodeVersion": "v22.13.1",
+    "nodeBinarySha256": "a3627568bc920247f5edecc025a040bfa3c3f76bf3456ac424f6ac76aa5e6a47",
+    "originalTargetedTests": {
+      "pass": 5,
+      "total": 10,
+      "fail": 5
+    },
+    "candidateTargetedTests": {
+      "pass": 10,
+      "total": 10,
+      "fail": 0,
+      "cancel": 0,
+      "skip": 0
+    },
+    "originalSelftest": {
+      "pass": 13,
+      "total": 13,
+      "passed": true
+    },
+    "crossModule": {
+      "pass": 8,
+      "total": 8,
+      "passed": true,
+      "gateStrength": {
+        "realSwitchBlocked": true,
+        "fixtureAllowed": true,
+        "configStillBlocked": true,
+        "pass": true
+      }
+    },
+    "real964PureAnalyzerReplay": {
+      "files": 964,
+      "trustedReceiptLines": 2,
+      "originalFailures": 1,
+      "candidateFailures": 0,
+      "newLivePreview": false
+    },
+    "syntax": "Original and candidate gate.js node22 --check passed; real .mjs copied/read but not imported/executed."
+  },
+  "liveFailurePreserved": {
+    "path": "/workspace/fayo-evidence/package-f15/STAGING_PREVIEW.json",
+    "sha256": "9908ed5efc2f35f09498157697c4156d676a8d4ffcd0ae057f7fb741bb418c0f",
+    "sessionId": "mxhes8bj-1cace0dfe2",
+    "realPreviewOk": false,
+    "commitProhibited": true
+  },
+  "externalControlDependency": {
+    "receipt": "/workspace/fayo-gateway-audit/current-upgrade-compatibility-20261210.json",
+    "sha256": "0c992c0a2731e5175b77d3ae5f2b81fb4d350b43a32629e6078e246ebfc0d765",
+    "currentVersion": "1.6.1",
+    "supportedFrom": [
+      "1.6.0",
+      "1.5.2",
+      "1.5.1",
+      "1.5.0"
+    ],
+    "currentVersionSupported": false,
+    "handling": "No upload/upgrade/staging, spoofed version, rollback-to-supported-version, business-source workaround or whitelist expansion. Apply only through an actually authorized original management path after its control/upgrade baseline is valid; local success is not production repair."
+  },
+  "limitations": [
+    "Regex remains intentionally conservative for ambiguous global-candidate text; this narrow fix only distinguishes comparison from assignment.",
+    "No AST/parser dependency or unverified new module is introduced.",
+    "Only exact receipt-confirmed trusted lines are used by the964 pure analyzer replay; this is not a complete production baseline or fresh semantic preview.",
+    "Original syntax gate covers.js only; this change does not expand or reduce its source-format scope."
+  ],
+  "operations": {
+    "networkRequests": 0,
+    "productionWrites": 0,
+    "productionStage": 0,
+    "gatewayUploads": 0,
+    "newDependencies": 0,
+    "repositoryEdits": 0,
+    "githubWrites": 0,
+    "formalAcceptanceDelta": 0
+  }
+}

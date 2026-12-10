@@ -1,0 +1,71 @@
+{
+  "kind": "independent-final-readonly-local-candidate-review",
+  "asOf": "2026-12-10T10:40:22.621228+00:00",
+  "decision": "bounded-local-diagnostic-review-passed-production-remains-pending",
+  "formalAcceptanceDelta": 0,
+  "productionActions": [],
+  "candidateFile": "/workspace/fayo-evidence/f02-loaded-source-candidate/ops-readonly.js",
+  "candidateSha256": "97cda450331911a090a4bdf762521e639d08419430a82069d59d5a3997f947d0",
+  "patchSha256": "9a301a52a8d33a901b19aa5974db75805f3d7279919f89c8761ac18dcf5b1d61",
+  "regressionSha256": "cd18b400240069c342e79879d9d1b77a4ddc8c5084306751db9e8f242887dbf6",
+  "nodeVersion": "v22.13.1",
+  "independentTests": {
+    "pass": 9,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "syntaxPass": true,
+    "suiteWallMs": 3050.869,
+    "smallRealCaptureElapsedMs": 36,
+    "smallRealCaptureSourceBytes": 3306,
+    "smallRealCaptureDiskBytes": 3262,
+    "smallRealCaptureRecords": 4,
+    "productionCostClaim": false
+  },
+  "initialDefect": {
+    "workerThreadMislabelConfirmed": true,
+    "initialCounterexamplePreserved": "/workspace/fayo-evidence/f02-review/worker-boundary-proof/result.json",
+    "repairedByCandidateOwner": true,
+    "explicitIsMainThreadGuardBeforeInspector": true,
+    "originalReviewerProofNowRejected": {
+      "exitCode": 0,
+      "isMainThread": false,
+      "reasons": [
+        "NOT_MAIN_THREAD"
+      ],
+      "ok": false,
+      "complete": false,
+      "records": 0,
+      "identity": null
+    }
+  },
+  "privacyAndBoundsReview": {
+    "onlyFixedInspectorCommands": true,
+    "noListenerNoEvaluateNoCallerPath": true,
+    "noSourceBodyOutput": true,
+    "noRawInspectorErrorOutput": true,
+    "lexicalAndPhysicalContainment": true,
+    "openedFdRechecked": true,
+    "exactEightSegmentDenylistDocumented": true,
+    "fixedCountSourceDiskOutputBudgets": true,
+    "deadlineCooperativeOnly": true,
+    "sourceUrlIsReadProof": false,
+    "atomicSnapshot": false,
+    "wholeProcessComplete": false
+  },
+  "patchCleanAppliedToOriginalAndEqualsCandidate": true,
+  "candidateNotChangedByReviewer": true,
+  "pendingConditions": [
+    "Original supported gateway upgrade path excludes current 1.6.1; no staging or bypass was attempted",
+    "mcp.js tool description still needs original owner coordination before any legitimate supported upgrade",
+    "Production instrumentation/performance suitability is unmeasured; synchronous enable/file/hash operations are not preempted by 2s cooperative deadline",
+    "No current production compiled-source capture or build-tree binding obtained; F02 remains pending",
+    "Other isolates/processes/native/JSON/client-delivered pages/unloaded/build artifacts remain outside diagnostic proof",
+    "V8 file URLs remain declared script origins; production deployment GitSHA and restart cause remain unknown without evidence"
+  ],
+  "receipts": {
+    "node22OfficialDownload": "/workspace/fayo-evidence/node22-compat/download-receipt.json",
+    "independentRun": "/workspace/fayo-evidence/f02-review/node22-corrected-test-copy/run-receipt.json",
+    "fixedWorkerProof": "/workspace/fayo-evidence/f02-review/worker-boundary-proof/corrected-result.json"
+  }
+}

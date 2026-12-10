@@ -1,0 +1,218 @@
+{
+  "kind": "independent-original-L16-exit-recommendation",
+  "reviewedHead": "154e270f37079aafe84b257d5e0b37d8cad277fb",
+  "reviewedTree": "8b460a64c5834b9853373cf5c6b85b0d5395a32a",
+  "originalClause": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_L.txt",
+    "line": 198,
+    "text": "16 公告→风控：识别减持、监管问询、重大风险等可核验事件。"
+  },
+  "recommendation": "在准确候选完整原门禁通过且正常同树合并后，原141-L16可按“可核验公告正文证据→研究风险原消费者”范围独立正式接受；本文件仅建议，不生效登记。",
+  "proposedUniqueDelta": {
+    "141-L16": 1
+  },
+  "currentFormalDelta": 0,
+  "actualEvidence": [
+    {
+      "symbol": "300389",
+      "sourceUrl": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225712446.PDF",
+      "sourceEventId": "1225712446",
+      "rawPdfSha256": "65c515997229c02921f65d50d3bdf47118e72b53b8ceae0aa396ab3e29a73358",
+      "bodySha256": "3a23aa45b6b1f0b391077e1aa350d8e31c6e8ec698164e2717468deea3f38c1c",
+      "catalogueSha256": "5676accc50ac1707e552658eabefd3e3e3dc51a0c401cbeff0ef8dda5f3a124b",
+      "archiveEventHash": "93e41e58e4a0a0fad7a5190bf79cf95ef1d0ad124dab00ebffb7aab7e98ad392",
+      "actualReceivedAt": 1796893823102,
+      "actualKnownAt": 1796893823184,
+      "publicationDate": "2026-12-07",
+      "publishedAt": 1796642648000,
+      "permissionRef": "user-L16-handoff-20261210",
+      "manualReview": {
+        "categories": [
+          "share-reduction"
+        ],
+        "pages": [
+          5,
+          6
+        ],
+        "subject": "丁彦辉（控股股东、实际控制人、董事长）；主体由第5页末与第6页续文相接核实",
+        "finding": "历史减持计划累计7,258,300股，占当时总股本1.97%，计划期限2026-10-16届满；截至本公告披露日所列主体未来三个月、六个月无明确减持计划。",
+        "notAsserted": [
+          "2026-12-07当日新成交",
+          "未来绝不减持",
+          "回购标题排除历史风险"
+        ],
+        "scope": "historical-executed-plan-distinct-from-current-plan",
+        "sourceMeaning": "原件中发行人披露的事实/申请/计划或期间零值，经人工原文核对；不冒称监管机关独立认证或自动事实抽取。"
+      },
+      "pageTextHashes": {
+        "5": "7daafaf5c091068c37b4f09d859764450410b58de40a156a4f8a7f597f6bde55",
+        "6": "bdeba180bb4621d198ac1d24efe8c2f9af3fb62213b3921803a901c3ade95864"
+      },
+      "machineBoundary": {
+        "occurrence": "unknown",
+        "riskConfirmed": false,
+        "verified": false,
+        "canTrade": false,
+        "canNotify": false
+      }
+    },
+    {
+      "symbol": "603797",
+      "sourceUrl": "https://static.cninfo.com.cn/finalpage/2026-12-05/1225707722.PDF",
+      "sourceEventId": "1225707722",
+      "rawPdfSha256": "bed4c4eb4837d5bf5c899702427685c00db37143d7c0cb4c9d15d0f03181765d",
+      "bodySha256": "dca168c69f104aec20f46dd2f684f77ed51eaf165a8aa3ebd99eb386deb0d775",
+      "catalogueSha256": "c8c32401a48a77add0df4d6b7abfa84535f3a8713708d9924283075e8d942228",
+      "archiveEventHash": "a95e0a428ce01081ac617481928a885860470083eefa96edd50f60d06c6a3bad",
+      "actualReceivedAt": 1796893822941,
+      "actualKnownAt": 1796893823026,
+      "publicationDate": "2026-12-05",
+      "publishedAt": null,
+      "permissionRef": "user-L16-handoff-20261210",
+      "manualReview": {
+        "categories": [
+          "regulatory-inquiry"
+        ],
+        "pages": [
+          1
+        ],
+        "subject": "广东联泰环保股份有限公司（问询函接收及回复主体）",
+        "finding": "原问询收到日2026-11-20，文号上证公函〔2026〕1862号；本件披露申请延期5个交易日，拟在2026-12-11前回复。",
+        "notAsserted": [
+          "本公告当日新发问询",
+          "延期已经获准",
+          "已完成回复",
+          "资产出售字样代表真实股东减持"
+        ],
+        "scope": "inquiry-reply-extension-application",
+        "sourceMeaning": "原件中发行人披露的事实/申请/计划或期间零值，经人工原文核对；不冒称监管机关独立认证或自动事实抽取。"
+      },
+      "pageTextHashes": {
+        "1": "44e7ecd4f17dab960555f6b5cb5d318cc4f9426bdbe3fbca41f42c9bb91e3a80"
+      },
+      "machineBoundary": {
+        "occurrence": "unknown",
+        "riskConfirmed": false,
+        "verified": false,
+        "canTrade": false,
+        "canNotify": false
+      }
+    },
+    {
+      "symbol": "688129",
+      "sourceUrl": "https://static.cninfo.com.cn/finalpage/2026-12-02/1225699004.PDF",
+      "sourceEventId": "1225699004",
+      "rawPdfSha256": "e5cf8e2048cd55062100004617addef0352e148f46f032c4effd4dd85922ee54",
+      "bodySha256": "2e78478b663b282622cbe022501789e048a69324371605620d471c745d13648c",
+      "catalogueSha256": "03acca003f497a2ea3f91eebe59e8578e04358c6bb806fba59f2053195b73ece",
+      "archiveEventHash": "1e7fe7d02e3799d1eb5f03092251fb02be4189b4ea457e339e892d66cd7ae2f7",
+      "actualReceivedAt": 1796893822765,
+      "actualKnownAt": 1796893822850,
+      "publicationDate": "2026-12-02",
+      "publishedAt": null,
+      "permissionRef": "user-L16-handoff-20261210",
+      "manualReview": {
+        "categories": [
+          "share-reduction"
+        ],
+        "pages": [
+          2,
+          3
+        ],
+        "subject": "东来涂料技术（上海）股份有限公司回购专用证券账户，并非控股股东/董监高减持主体",
+        "finding": "计划首次披露2026-09-15、计划数量上限2,358,777股；2026-11-01至11-30期间实际0股、0元。2026-09-23员工持股计划非交易过户1,509,250股另列。",
+        "notAsserted": [
+          "没有出售计划",
+          "零值代表未知",
+          "员工持股计划非交易过户是本期集中竞价减持",
+          "回购股份出售是新的回购利好"
+        ],
+        "scope": "period-actual-zero-and-separate-plan-and-nontrade-transfer",
+        "sourceMeaning": "原件中发行人披露的事实/申请/计划或期间零值，经人工原文核对；不冒称监管机关独立认证或自动事实抽取。"
+      },
+      "pageTextHashes": {
+        "2": "465ec68b95b62924432b8c9cf48447917ad4f43c4877e88b583e226a92d1305d",
+        "3": "e6214a53799d2e347334e21c857197aef3bd78100f4e114d3cc7a5c79c953ed0"
+      },
+      "machineBoundary": {
+        "occurrence": "unknown",
+        "riskConfirmed": false,
+        "verified": false,
+        "canTrade": false,
+        "canNotify": false
+      }
+    },
+    {
+      "symbol": "600180",
+      "sourceUrl": "https://static.cninfo.com.cn/finalpage/2026-12-01/1225697998.PDF",
+      "sourceEventId": "1225697998",
+      "rawPdfSha256": "f45f066a291fe82d9e319be391b9bb2f26ad2dce7a7ea78e9c303a035aed2c77",
+      "bodySha256": "94a1dac7efc1c55c6131cb214c60230ffdec658a1e717603f793ded3e85e57e5",
+      "catalogueSha256": "ba44664119cba8b06851ffe9e75118b5a5f8d350b3b8bcd59622bfc6551ce376",
+      "archiveEventHash": "f51356da251bfa08390084724c8357be498c62911e000f3ddb8de2c4524127ea",
+      "actualReceivedAt": 1796895291906,
+      "actualKnownAt": 1796895292000,
+      "publicationDate": "2026-12-01",
+      "publishedAt": null,
+      "permissionRef": "user-L16-handoff-20261210",
+      "manualReview": {
+        "categories": [
+          "major-risk"
+        ],
+        "pages": [
+          1,
+          2,
+          3
+        ],
+        "subject": "瑞茂通供应链管理股份有限公司（发行人）",
+        "finding": "发行人披露2026-11-29收到立案告知书，调查进行中、未收到结论性意见或决定；股价低于1元构成可能终止上市风险。",
+        "notAsserted": [
+          "已认定违法",
+          "已退市",
+          "法院已正式受理重整或重整已成功"
+        ],
+        "scope": "issuer-reported-facts-and-conditional-risk",
+        "sourceMeaning": "原件中发行人披露的事实/申请/计划或期间零值，经人工原文核对；不冒称监管机关独立认证或自动事实抽取。"
+      },
+      "pageTextHashes": {
+        "1": "099e737c16c98580969a741501bcc4902c2f746dc2f689c3f3363a6f3a1450e8",
+        "2": "43ad68274462285497794d51f3c589f1fac2bfdfab41ba8bbc8b05ac46a8cfad",
+        "3": "4cdb76d52f564dd2dcde290147f849ff929f5e2c9b6ca5f5a0b965ccb72f7880"
+      },
+      "machineBoundary": {
+        "occurrence": "unknown",
+        "riskConfirmed": false,
+        "verified": false,
+        "canTrade": false,
+        "canNotify": false
+      }
+    }
+  ],
+  "requirementsSatisfied": [
+    "四份真实CNINFO目录与原PDF字节绑定相同证券、事件ID、标题及公开源URL，未伪造目录或原件。",
+    "原CLI实际归档，以当前实际接收/归档时点作为可证明的本地可知时间；目录只有日期时publishedAt=null，绝不倒填历史时点或事后信号。",
+    "减持、监管问询、重大风险三类均有可复核正文；人工逐条区别计划、历史实际、期间真实零、主体、延期申请与监管尚未定论。",
+    "原journal核验原件hash/正文hash/页码，同事件进入原研究工作台；本次修复使原风险中心保留相同原正文评审引用。四真实档案经候选原风险消费者读回，档案SHA前后不变。",
+    "撤回/非当前/非关联/改正文/页数矛盾/未来归档与伪造true评审标记均按原界限拒绝；未制造真实撤回公告，不把无撤回记录当永未撤回证明。",
+    "使用任务授权的私有研究处理范围并保留权限引用，原件未公开提交全文、不触发通知/账户/交易、不新增来源或外部费用。"
+  ],
+  "notAdditionalExitRequirements": [
+    "原L16没有要求自动监管定性、自动确认风险已发生或把riskConfirmed改成true。保留unknown/false是原安全边界，不是自身待验的替代定义。",
+    "原L16没有要求收益、样本外盈利、五期限成熟、实盘交易或真实手机通知送达；这些分别属于其他原编号。",
+    "原L16没有要求生产启用持续采集源、购买授权或本轮强行发送消息；不能把原F07全局部署或L37送达额外加成L16独有要求。"
+  ],
+  "remainingMandatoryConditionsBeforeRegistration": [
+    "#961准确HEAD的原完整CI、实际浏览器、逐提交覆盖及必要审查全部通过",
+    "正常expected-head同树合并至dev，并以最终真实合并回执及连续登记更新原唯一计数"
+  ],
+  "retainedUncertaintiesNotClaimedComplete": [
+    "供应商独立来源/授权长期认证和持续生产供数",
+    "历史最早首次知悉时点及日期精度以上的发布时钟",
+    "对发行人陈述的监管/司法事实独立认证",
+    "未观察到的后续修订撤回、实际生产风控启用、真实消息送达、收益或交易执行"
+  ],
+  "noCandidateChanges": true,
+  "newNetworkCalls": 0,
+  "testsRepeated": 0,
+  "newExternalFees": 0
+}

@@ -1,0 +1,22 @@
+{
+  "readbackAt": "2026-12-10T10:01:29Z",
+  "originalId": "141-B47",
+  "formalDelta": 0,
+  "scope": "Only exact confirmed old static publisher task in original scheduler control; unrelated tasks unchanged.",
+  "taskId": "Automation_9d581d26198c8191b6b84a1fc759f06b",
+  "enabled": false,
+  "schedule": "BEGIN:VEVENT\nDTSTART:20261113T081112Z\nRRULE:FREQ=HOURLY;COUNT=1\nEND:VEVENT",
+  "nextRunTime": null,
+  "scheduleStatus": "paused",
+  "terminalNoPublishPromptPreserved": true,
+  "originalTaskHistoryRetained": true,
+  "recentRunRecord": null,
+  "notProved": [
+    "No recent run record is not proof of an empty old journal or absent in-flight transaction.",
+    "The other four old scheduled-publisher identities are not mapped by this single task.",
+    "Hosted journal/lock, old authorization revocation and actual old-target denied write remain unknown.",
+    "Current production owner remains managed-task, dev versioned owner retired; final governed release must bind one approved publisher."
+  ],
+  "newNotifications": 0,
+  "newPaidResources": 0
+}

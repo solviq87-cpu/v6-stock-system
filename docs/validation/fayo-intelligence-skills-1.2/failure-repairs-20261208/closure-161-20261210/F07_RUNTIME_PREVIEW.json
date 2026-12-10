@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "scope": "original-controlled-isolated-runtime-package-preview",
+  "formalDelta": 0,
+  "sourceSha": "f15efcb058f74312660d9265dbe9cd6b059094f9",
+  "sourceTree": "8b460a64c5834b9853373cf5c6b85b0d5395a32a",
+  "programManifest": "F15_LINUX_PROGRAM_MANIFEST.json",
+  "programFiles": 976,
+  "allowedFilesDeclared": 964,
+  "retainedProtectedUnchangedFiles": 12,
+  "begin": {
+    "ok": true,
+    "sessionId": "mxhes8bj-1cace0dfe2",
+    "reusedFiles": 943,
+    "uploadedFiles": 21,
+    "uploadedChunks": 129,
+    "uploadedBytes": 2926635
+  },
+  "preview": {
+    "ok": false,
+    "fileChecks": 964,
+    "changedCount": 21,
+    "gate": {
+      "ok": false,
+      "failures": [
+        "权限开关被写死开启(public/nova/index-continuity-view.mjs:38): if(value?.status!=='cached-window-checked'||value.currentLocalEvidence!==true||value.attribution!=='"
+      ],
+      "records": [
+        {
+          "file": "em.js",
+          "line": 364,
+          "label": "canTrade=true",
+          "cls": "DATA_FIELD",
+          "decision": "baseline_trusted",
+          "note": "命中行在可信生产基线逐字存在、本次未改动，非本次引入"
+        },
+        {
+          "file": "src/core/recommendation-evidence-review.js",
+          "line": 17,
+          "label": "canTrade=true",
+          "cls": "SWITCH_ASSIGN",
+          "decision": "baseline_trusted",
+          "note": "命中行在可信生产基线逐字存在、本次未改动，非本次引入"
+        }
+      ],
+      "scope": {
+        "enabled": true,
+        "closureSize": 639,
+        "testOnlyPaths": []
+      },
+      "mode": "semantic+baseline+scope"
+    },
+    "errorCode": "INVALID_ARGUMENT",
+    "rawReceiptSha256": "9908ed5efc2f35f09498157697c4156d676a8d4ffcd0ae057f7fb741bb418c0f"
+  },
+  "abort": {
+    "ok": true,
+    "sessionId": "mxhes8bj-1cace0dfe2",
+    "aborted": true,
+    "note": "隔离暂存目录已删除，未触碰生产"
+  },
+  "businessCommitCalled": false,
+  "businessProgramPublished": false,
+  "retainedDependencyRequirements": [
+    "12 protected paths all matched the frozen target when actually observed; retain them in place without expanding write whitelist.",
+    "Those non-atomic preconditions must be reverified at the eventual original approved release boundary."
+  ],
+  "failureDisposition": "Original live failure is preserved. Local minimal L1 comparison/assignment fix has targeted10/10 +original13/13 +crossmodule8/8;964file pure analyzer replay1→0 is not a new production preview. Current1.6.1 is unsupported by original upgrader; management access unavailable; no unsupported upgrade or bypass."
+}
