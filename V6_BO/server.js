@@ -137,6 +137,11 @@ function queuePushedStockObservations(text,codes,opts){
 // Original shared pool publication is independent of notification eligibility.
 // Keep the existing opt-in primary observer and its private immutable queue;
 // this never changes user picks, marks a message delivered, or grants trading.
+function freezePublishedPickRows(producer,rows,sourceDay,{completePublishedList=false,sourceContext=null}={}){
+  try{void dailyPickRuntime().publish({producer,rows,sourceDay,sourceContext,strategyVersion:productionSignalVersion(),
+    ruleFingerprint:SIGNAL_RULE_SOURCE_HASH,completePublishedList}).catch(()=>console.error('[daily-pick] '+producer+' 原发布尚未冻结，原批次及失败保留'));}
+  catch{console.error('[daily-pick] '+producer+' 原发布冻结输入未接收，原批次及失败保留');}
+}
 async function queuePublishedStockObservations(pool,rows,sourceDate,publicationAuthority){
   if(!Array.isArray(rows)||!rows.length)return;
   const callerAuthority=publicationAuthority===undefined?stockPoolObservationAuthority():publicationAuthority;
@@ -2962,6 +2967,7 @@ async function scanZtPre(topN) {
     out.sort((a, b) => (b.lift - a.lift) || (b.ztP - a.ztP));
     S.ztPre = out.slice(0, topN || 20);
     S.ztPreBasis = basisOf(_bd, _bTot, _expDay);   // 基准日：同上
+    freezePublishedPickRows('ztPre',S.ztPre,S.ztPreBasis?.day,{sourceContext:S.ztPreBasis});
     publishIndependentScanObservations('ztPre',S.ztPre,S.ztPreBasis,scanObservationAuthority);
     zpProgSet({ ok: true, error: '', scanned: files.length, total: out.length, ms: Date.now() - t0, n: db.n });
     try{sseSend('strategy',{module:'ztpre'});}catch{/* Completed zero and nonzero scans remain authoritative. */}
@@ -3408,6 +3414,7 @@ async function scanTrendUniverse(topN) {
     out.sort((a, b) => (b.lift - a.lift) || (b.ztP - a.ztP));
     S.trendScan = out.slice(0, topN || 30);
     S.trendScanBasis = basisOf(_bd, _bTot, _expDay);   // 基准日：这份榜单到底是哪个收盘日的形态
+    freezePublishedPickRows('trendScan',S.trendScan,S.trendScanBasis?.day,{sourceContext:S.trendScanBasis});
     publishIndependentScanObservations('trendScan',S.trendScan,S.trendScanBasis,scanObservationAuthority);
     tsProgSet({ ok: true, error: '', scanned: files.length, total: out.length, elapsedMs: Date.now() - t0, ver: db.ver || 0 });
     try{sseSend('strategy',{module:'trendScan'});}catch{/* Completed zero and nonzero scans remain authoritative. */}
@@ -3507,6 +3514,7 @@ async function scanSteadyUp(topN) {
   out.sort((a, b) => (b.run - a.run) || ((b.ztP || 0) - (a.ztP || 0)));
   S.steadyUp = out.slice(0, topN || 12);
   S.steadyUpBasis = basisOf(_bd, _bTot, _expDay);   // 基准日：同上，连涨形态算到哪天为止
+  freezePublishedPickRows('steadyUp',S.steadyUp,S.steadyUpBasis?.day,{sourceContext:S.steadyUpBasis});
   publishIndependentScanObservations('steadyUp',S.steadyUp,S.steadyUpBasis,scanObservationAuthority);
   taskSet('steadyUp', { ok: true, error: '', n: outN('steadyUp', out.length), empty: outWhy(out.length) });
   try{sseSend('strategy',{module:'steadyUp'});}catch{/* Completed zero and nonzero scans remain authoritative. */}
@@ -5706,6 +5714,7 @@ async function rebuildPool({follow = false} = {}) {
     published:picked.length
   };
   trace.sync('candidate.publish',span=>{S.candidatePool = picked;S.candidateScanReceipt=scanReceipt;latestCandidateStages={receipt:scanReceipt,stages};if(!picked.length)span.mark('skipped','NO_CANDIDATE');});
+  freezePublishedPickRows('candidate-pool',picked,tradeKey,{sourceContext:scanReceipt});
   if (follow) {
     try { await followSystemPicks(picked,tradeKey,scanIsCurrent); }
     catch (error) { console.error('[paper/pool] 精选跟单未完成',error.message); }
@@ -5998,6 +6007,7 @@ async function rebuildPool({follow = false} = {}) {
   };
   console.log(`[pool] 连阳扫描：真连涨 ${syRaw.length} 只 → 剔银行 ${S.smallyang.bankFiltered} 只 / 小市值与上蹿下跳后剩 ${syKeep.length} 只`);
   S.trendPool = trend;
+  freezePublishedPickRows('trend-pool',trend,tradeKey);
   try{void queuePublishedStockObservations('trend-pool',trend,tradeKey,observationAuthority).catch(()=>console.error('[research-observation] 趋势池观察未接收，原发布保留'));}catch{console.error('[research-observation] 趋势池观察未接收，原发布保留');}
   paperCheckAll(paperPrices()); // 池重建后全市场价格兜底巡检止盈止损
   console.log(`[pool] 趋势票池完成 ${trend.length} 只（拦下：市值<50亿 ${trendRej.cap} 只、上蹿下跳 ${trendRej.jumpy} 只；连阳 ${trend.filter(x => x.smallYang).length} 只）`);
@@ -20018,12 +20028,14 @@ function refreshStrategyCards(reason, only) {
   if (_only !== 'lianban') try {
     const yi = scanYiEr() || [];
     if (yi.length) { S.yierList = yi; S.yierAsOf = _asOf(); changed++;
+      freezePublishedPickRows('yier',yi,S.yierAsOf,{completePublishedList:true});
       try{void queuePublishedStockObservations('yier',yi,S.ztDay).catch(()=>console.error('[research-observation] 一进二观察未接收，原卡片保留'));}catch{console.error('[research-observation] 一进二观察未接收，原卡片保留');} }
     else if ((S.yierList || []).length) console.log('[一进二] 本轮扫描为空，保留现有卡片 ' + (S.yierList || []).length + ' 只（' + _r + '）');
   } catch (e) { console.error('[一进二] 卡片刷新失败:', e && e.message); }
   if (_only !== 'yier') try {
     const lb = scanLianbanRelay() || [];
     if (lb.length) { S.lianbanList = lb; S.lianbanAsOf = _asOf(); changed++;
+      freezePublishedPickRows('lianban',lb,S.lianbanAsOf,{completePublishedList:true});
       try{void queuePublishedStockObservations('lianban',lb,S.ztDay).catch(()=>console.error('[research-observation] 连板观察未接收，原卡片保留'));}catch{console.error('[research-observation] 连板观察未接收，原卡片保留');} }
     else if ((S.lianbanList || []).length) console.log('[连板接力] 本轮扫描为空，保留现有卡片 ' + (S.lianbanList || []).length + ' 只（' + _r + '）');
   } catch (e) { console.error('[连板接力] 卡片刷新失败:', e && e.message); }

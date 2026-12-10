@@ -1,0 +1,180 @@
+'use strict';
+// Independent published research selections share the original private journal.
+// They never acquire the decision center's live-quote authority or denominator.
+const path=require('node:path');
+const store=require('./research-workspace-store');
+const {aShareCalendarDate,isAShareCalendarDate}=require('./a-share-calendar');
+const {readResearchCalendar}=require('./research-calendar-source');
+const {horizons}=require('./pick-review-horizons');
+const {reviewRecommendationEvidence}=require('./recommendation-evidence-review');
+const {immutableSnapshot}=require('./signal-evidence-chain');
+const TYPE='daily-pick-producer-freeze',OUTCOMES='daily-pick-producer-outcomes';
+const producers=new Set(['candidate-pool','trend-pool','ztPre','trendScan','steadyUp','yier','lianban']);
+const clock=x=>Number.isSafeInteger(x)&&x>0&&x<=8e15;
+const hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+const dayOf=value=>typeof value==='string'?value.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'):null;
+const close=day=>Date.parse(day+'T15:10:00+08:00');
+const open=day=>Date.parse(day+'T09:30:00+08:00');
+const directory=(root,day)=>path.join(store.privateRoot(root),day);
+
+function semanticRow(raw){
+ const row=store.canonical(raw);
+ // These two clocks identify a repeat calculation, not a new source input.
+ // Preserve them in raw; remove no source quote/receipt/availability clocks.
+ if(row&&Array.isArray(row.conditionEvidence))row.conditionEvidence=row.conditionEvidence.map(value=>{if(!value||typeof value!=='object'||Array.isArray(value))return value;const {updatedAt,...condition}=value;return condition;});
+ if(row&&Array.isArray(row.conditionInputs))row.conditionInputs=row.conditionInputs.map(value=>{if(!value||typeof value!=='object'||Array.isArray(value))return value;const {evaluatedAt,...condition}=value;return condition;});
+ return row;
+}
+function originalRowDay(raw){
+ const value=raw&&typeof raw==='object'&&Object.hasOwn(raw,'researchEvidence')?raw.researchEvidence?.tradeDate:
+  raw?.tradeDate??raw?.sourceTradeDate??(clock(raw?.quoteAt)?aShareCalendarDate(raw.quoteAt):null);
+ return isAShareCalendarDate(value)?value:null;
+}
+const rowIdentity=raw=>JSON.stringify([raw?.code??null,originalRowDay(raw)]);
+function captureProducerPublication(input,{capturedAt=Date.now()}={}){
+ if(!clock(capturedAt)||!input||!producers.has(input.producer)||!Array.isArray(input.rows)||input.rows.length>(input.producer==='trend-pool'?870:200))
+  throw Error('原策略发布输入无效');
+ const declaredSourceDay=Object.hasOwn(input,'declaredSourceDay')?input.declaredSourceDay:input.sourceDay??null,normalized=dayOf(declaredSourceDay),captureDay=aShareCalendarDate(capturedAt);
+ const sourceDay=isAShareCalendarDate(normalized)&&normalized<=captureDay?normalized:null,archiveDay=sourceDay||captureDay;
+ if(input.strategyVersion!=null&&(typeof input.strategyVersion!=='string'||!input.strategyVersion.trim()||input.strategyVersion.length>160))throw Error('原策略发布版本无效');
+ if(input.ruleFingerprint!=null&&!hash(input.ruleFingerprint))throw Error('原策略发布指纹无效');
+ // Bounded, detached and synchronous: a producer cannot mutate a queued version.
+ const detached=immutableSnapshot({rows:input.rows,sourceContext:input.sourceContext??null});
+ const rows=store.canonical(detached.rows);
+ const value={schemaVersion:1,producer:input.producer,sourceDay,declaredSourceDay,archiveDay,capturedAt,
+  sourceContext:store.canonical(detached.sourceContext),
+  strategyVersion:input.strategyVersion||null,ruleFingerprint:input.ruleFingerprint||null,
+  completePublishedList:input.completePublishedList===true,rows};
+ const semantic={...value,rows:rows.map(semanticRow)};delete semantic.capturedAt;
+ if(value.producer==='candidate-pool'&&semantic.sourceContext&&typeof semantic.sourceContext==='object'){
+  const context=store.canonical(semantic.sourceContext);delete context.finishedAt;
+  if(context.strategyAttribution&&typeof context.strategyAttribution==='object')delete context.strategyAttribution.asOf;
+  semantic.sourceContext=context;
+ }
+ return immutableSnapshot({...value,key:store.digest(semantic)});
+}
+
+function registration(row,publication,now,calendarFile){
+ const calendar=readResearchCalendar({asOf:publication.capturedAt,symbol:row.code,calendarFile});
+ const index=calendar.tradeDates.indexOf(row.sourceDay),sessions=index<0?[]:calendar.tradeDates.slice(index+1);
+ const first=sessions[0]||null,prospective=first?Math.max(publication.capturedAt,now)<open(first):null;
+ const context={producer:publication.producer,sourceDay:row.sourceDay,code:row.code,originalOrdinal:row.ordinal,
+  signalId:row.signalId,calendarHash:calendar.metadata?.sha256||null,registeredAt:now,capturedAt:publication.capturedAt,prospective};
+ const tasks=horizons.map(days=>{
+  const target=sessions[days-1]||null;
+  const status=!target?'calendar-unknown':!row.canObserve?'original-evidence-incomplete':prospective?'registered':'late-observation';
+  // IDs retain the complete original body; only its repeated representation is factored.
+  const body={...context,days,target,status};
+  return {id:store.digest(body),days,target,status,dueAt:target?close(target):null};
+ });
+ return {context,tasks};
+}
+
+function freezeProducerPublication(root,input,{now=Date.now(),authorize,calendarFile}={}){
+ if(typeof authorize!=='function'||!authorize())throw Error('主实例授权已失效');
+ if(!clock(input?.capturedAt))throw Error('原策略发布冻结时钟或指纹无效');
+ const publication=captureProducerPublication(input,{capturedAt:input?.capturedAt});
+ if(publication.key!==input.key||!clock(now)||publication.capturedAt>now)throw Error('原策略发布冻结时钟或指纹无效');
+ const dir=directory(root,publication.archiveDay),events=store.readEvents(dir),
+  same=e=>e.data.type===TYPE&&e.data.producer===publication.producer,
+  last=events.filter(same).at(-1);
+ // Only the last same-producer publication is idempotent. A→B→A appends A again.
+ if(last?.data.key===publication.key)return store.appendEvent(dir,'diagnostic',last.data,{
+  requestId:last.requestId,now,beforeCommit:authorize,
+  beforeCommitLocked:({events:locked})=>locked.filter(same).at(-1)?.hash===last.hash});
+ const counts=new Map();for(const row of publication.rows)if(typeof row?.code==='string')counts.set(rowIdentity(row),(counts.get(rowIdentity(row))||0)+1);
+ const rows=publication.rows.map((raw,ordinal)=>{
+  const validCode=typeof raw?.code==='string'&&/^\d{6}$/.test(raw.code);
+  let evidence=raw?.researchEvidence,evidenceKind='attached-research-evidence';
+  if(raw&&typeof raw==='object'&&!Object.hasOwn(raw,'researchEvidence')){
+   evidenceKind='same-original-quote-fields';
+   const quoteDay=clock(raw.quoteAt)?aShareCalendarDate(raw.quoteAt):null;
+   evidence={tradeDate:raw.tradeDate??raw.sourceTradeDate??quoteDay,source:raw.quoteSource??null,receivedAt:raw.receivedAt??null};
+  }
+  const rowSourceDay=isAShareCalendarDate(evidence?.tradeDate)?evidence.tradeDate:null;
+  const reviewInput=evidenceKind==='same-original-quote-fields'?{...raw,researchEvidence:evidence}:raw;
+  let review;try{review=reviewRecommendationEvidence(reviewInput,{purpose:'dated-observation',now:publication.capturedAt});}
+  catch{review={canObserve:false,contra:[],missing:[{code:'ORIGINAL_REVIEW_UNAVAILABLE'}]};}
+  const reasons=[...review.contra,...review.missing].map(x=>x.code);
+  if(!validCode)reasons.push('INVALID_ORIGINAL_SECURITY');
+  if(counts.get(rowIdentity(raw))>1)reasons.push('DUPLICATE_ORIGINAL_SECURITY');
+  const quoteDay=clock(raw?.quoteAt)?aShareCalendarDate(raw.quoteAt):null;
+  const quoteConflict=evidenceKind==='same-original-quote-fields'&&quoteDay&&[raw.tradeDate,raw.sourceTradeDate].some(day=>day!=null&&day!==quoteDay);
+  if(quoteConflict)reasons.push('ORIGINAL_QUOTE_DATE_CONFLICT');
+  const quoteTimeConflict=evidenceKind==='same-original-quote-fields'&&raw.quoteAt!=null&&(!clock(raw.quoteAt)||raw.quoteAt>publication.capturedAt||!clock(raw.receivedAt)||raw.receivedAt<raw.quoteAt);
+  if(quoteTimeConflict)reasons.push('ORIGINAL_QUOTE_TIME_CONFLICT');
+  const inputHash=store.digest(semanticRow(raw)),signalId=store.digest([publication.producer,rowSourceDay,raw?.code??null,publication.strategyVersion,inputHash]);
+  const canObserve=validCode&&counts.get(rowIdentity(raw))===1&&!quoteConflict&&!quoteTimeConflict&&review.canObserve===true;
+  const withdrawn=review.contra?.some(x=>x.code==='INVALIDATED_RESEARCH_EVIDENCE')===true;
+  const row={ordinal,sourceDay:rowSourceDay,researchEvidence:evidence??null,evidenceKind,code:validCode?raw.code:null,originalCode:raw?.code??null,inputHash,signalId,
+   canObserve,status:withdrawn?'withdrawn':canObserve?'selected':review.contra?.length?'contra':'incomplete',reasons:[...new Set(reasons)],raw};
+  const registered=validCode?registration(row,publication,now,calendarFile):{context:null,tasks:[]};
+  return {...row,registration:registered.context,tasks:registered.tasks};
+ });
+ const completePublishedList=publication.completePublishedList&&rows.length>0&&publication.sourceDay!==null&&rows.every(row=>row.canObserve&&row.code&&counts.get(rowIdentity(row.raw))===1&&row.sourceDay===publication.sourceDay);
+ const prior=last?.data.completePublishedList===true?last:events.filter(e=>same(e)&&e.data.completePublishedList===true).at(-1);
+ const codes=new Set(rows.filter(r=>r.code).map(r=>r.code));
+ const withdrawn=completePublishedList&&prior?prior.data.rows.filter(r=>r.code&&!codes.has(r.code))
+  .map(r=>({code:r.code,sourceDay:r.sourceDay,signalId:r.signalId,from:prior.hash,reason:'producer-no-longer-selected'})):[];
+ const dates=[...new Set(rows.map(row=>row.sourceDay))];
+ const sourceGroups=dates.map(sourceDay=>({sourceDay,sourceRowCount:rows.filter(row=>row.sourceDay===sourceDay).length,selected:rows.filter(row=>row.sourceDay===sourceDay&&row.canObserve).length,completeReplacement:false}));
+ const value={type:TYPE,day:publication.archiveDay,sourceDay:publication.sourceDay,declaredSourceDay:publication.declaredSourceDay,sourceContext:publication.sourceContext,publicationStatus:rows.length?'published-list':'published-empty-unconfirmed',key:publication.key,producer:publication.producer,
+  capturedAt:publication.capturedAt,strategyVersion:publication.strategyVersion,ruleFingerprint:publication.ruleFingerprint,
+  completePublishedList,declaredCompletePublishedList:publication.completePublishedList,sourceRowCount:publication.rows.length,rows,withdrawn,
+  coverage:{scope:'actual-published-list-only',universeComplete:false,sourceRowCount:rows.length,sourceGroups,
+   selected:rows.filter(r=>r.canObserve).length,incomplete:rows.filter(r=>r.status==='incomplete').length,contra:rows.filter(r=>r.status==='contra').length,withdrawn:rows.filter(r=>r.status==='withdrawn').length}};
+ return store.appendEvent(dir,'diagnostic',value,{requestId:store.digest([TYPE,publication.producer,publication.archiveDay,last?.hash||null,publication.key]),
+  now,beforeCommit:authorize,beforeCommitLocked:({events:locked})=>locked.filter(same).at(-1)?.hash===last?.hash});
+}
+
+function reviewProducerPublications({root,day,now=Date.now(),events,save=false,authorize,summaryOnly=false}={}){
+ const history=events||store.readEvents(directory(root,day),{asOf:now}),freezes=history.filter(e=>e.data.type===TYPE);
+ const cases=new Map();
+ for(const event of freezes){
+  const p=event.data;
+  for(const row of p.rows){
+   // Invalid IDs remain in source counts; never invent a replacement security.
+   if(!row.code)continue;
+   const id=JSON.stringify([p.producer,row.sourceDay,row.code,p.strategyVersion,row.signalId]);
+   for(const prior of cases.values())if(prior.producer===p.producer&&prior.sourceDay===row.sourceDay&&prior.code===row.code&&prior.signalId!==row.signalId&&prior.currentStatus!=='withdrawn')prior.currentStatus='superseded';
+   let item=cases.get(id);
+   if(!item){item={producer:p.producer,sourceDay:row.sourceDay,code:row.code,strategyVersion:p.strategyVersion,
+    firstFreezeHash:event.hash,firstCapturedAt:p.capturedAt,firstRecordedAt:event.recordedAt,
+    signalId:row.signalId,price:row.raw.price??null,name:row.raw.name??null,
+    source:row.researchEvidence?.source??null,sourceReceivedAt:row.researchEvidence?.receivedAt??null,
+    quoteAt:row.raw.quoteAt??null,priceBasis:row.raw.priceBasis??null,
+    canObserve:row.canObserve,tasks:row.tasks.map(task=>row.registration?{...row.registration,...task}:task),versions:[],status:row.status};cases.set(id,item);}
+   item.versions.push({freezeHash:event.hash,signalId:row.signalId,inputHash:row.inputHash,capturedAt:p.capturedAt,recordedAt:event.recordedAt,status:row.status});
+   item.currentStatus=row.status;
+  }
+  if(!p.completePublishedList&&p.sourceDay){const codes=new Set(p.rows.filter(row=>row.code).map(row=>row.code));for(const item of cases.values())if(item.producer===p.producer&&item.sourceDay===p.sourceDay&&!codes.has(item.code)&&item.currentStatus!=='withdrawn')item.currentStatus='unconfirmed-in-later-publication';}
+  for(const removed of p.withdrawn)for(const item of cases.values())if(item.producer===p.producer&&item.sourceDay===removed.sourceDay&&item.code===removed.code)item.currentStatus='withdrawn';
+ }
+ const rows=[...cases.values()].map(row=>({...row,tasks:row.tasks.map(task=>({...task,
+  status:task.status!=='registered'?task.status:now<task.dueAt?'pending-close':'awaiting-original-evidence',
+  changePct:null,netReturn:null,performanceCertified:false}))}));
+ const producerCounts=Object.fromEntries([...producers].map(producer=>{
+  const originals=freezes.filter(e=>e.data.producer===producer),group=rows.filter(r=>r.producer===producer);
+  return [producer,{status:originals.length?'observed-publications':'unobserved',publications:originals.length,
+   sourceRowCount:originals.reduce((n,e)=>n+e.data.sourceRowCount,0),uniqueSignalVersions:group.length,
+   selected:group.filter(r=>r.canObserve).length,missing:group.filter(r=>r.currentStatus==='unconfirmed-in-later-publication').length,withdrawn:group.filter(r=>r.currentStatus==='withdrawn').length,
+   incomplete:originals.reduce((n,e)=>n+e.data.coverage.incomplete,0),contra:originals.reduce((n,e)=>n+e.data.coverage.contra,0)}];
+ }));
+ const result={scope:'independent-dated-producers',status:freezes.length?'recorded':'no-producer-freeze',
+  centralCoverageCertified:false,performanceCertified:false,producerCounts,
+  freezeCount:freezes.length,sourceHashes:freezes.map(e=>e.hash),rows:summaryOnly?[]:rows,
+  taskCount:rows.reduce((n,r)=>n+r.tasks.length,0),reviewHash:null};
+ if(save&&freezes.length){
+  if(typeof authorize!=='function'||!authorize())throw Error('主实例授权已失效');
+  const facts=rows.map(r=>({producer:r.producer,code:r.code,strategyVersion:r.strategyVersion,firstFreezeHash:r.firstFreezeHash,
+   versions:r.versions.map(v=>v.freezeHash),currentStatus:r.currentStatus,tasks:r.tasks.map(t=>({id:t.id,status:t.status}))}));
+  const key=store.digest([result.sourceHashes,facts]),last=history.filter(e=>e.data.type===OUTCOMES).at(-1);
+  const data=last?.data.key===key?last.data:{type:OUTCOMES,day,key,checkedAt:now,sourceHashes:result.sourceHashes,facts};
+  const event=store.appendEvent(directory(root,day),'diagnostic',data,{requestId:last?.data.key===key?last.requestId:store.digest([OUTCOMES,day,last?.hash||null,key]),
+   now,beforeCommit:authorize,beforeCommitLocked:({events:locked})=>locked.filter(e=>e.data.type===OUTCOMES).at(-1)?.hash===last?.hash&&
+    JSON.stringify(locked.filter(e=>e.data.type===TYPE).map(e=>e.hash))===JSON.stringify(result.sourceHashes)});
+  result.reviewHash=event.hash;
+ }
+ return result;
+}
+module.exports={captureProducerPublication,freezeProducerPublication,reviewProducerPublications};
