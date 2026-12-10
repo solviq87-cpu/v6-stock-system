@@ -346,3 +346,14 @@ test('shared Tencent bytes retain one supplier receipt and detached buffers acro
  assert.notEqual(a.bytes,b.bytes);const before=b.bytes[0];a.bytes[0]^=255;assert.equal(b.bytes[0],before);
  assert.equal(h.api.inflightSize(),0);
 });
+
+test('a restricted primary cannot veto fresh independent secondary quotes',async()=>{
+ const h=harness({primary:async()=>{throw Object.assign(Error('restricted'),{code:'MARKET_RESTRICTED'});},
+ secondary:async requested=>requested.map(code=>quote(code,start,{quoteSource:'tencent'}))});
+ const rows=await h.api.fetchBatchSnapshot(['000001']);assert.equal(rows.length,1);assert.equal(rows[0].quoteSource,'tencent');
+ assert.equal(h.primaryCalls.length,1);assert.equal(h.secondaryCalls.length,1);
+});
+test('all-source restriction still rejects rather than returning a clean empty snapshot',async()=>{
+ const fail=async()=>{throw Object.assign(Error('restricted'),{code:'MARKET_RESTRICTED'});};
+ const h=harness({primary:fail,secondary:fail});await assert.rejects(h.api.fetchBatchSnapshot(['000001']),{code:'MARKET_RESTRICTED'});
+});
