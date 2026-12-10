@@ -85,3 +85,48 @@ test('real optional news module supports revisions and retractions and rejects t
  const file=path.join(newsRoot,'000002.json'),bad=JSON.parse(fs.readFileSync(file));bad.evidence.body='tampered';fs.writeFileSync(file,JSON.stringify(bad),{mode:0o600});
  const unknown=read({now,newsRoot});assert.equal(unknown.news.status,'unavailable');assert.equal(unknown.news.summary,null);assert.equal(unknown.riskScore,null);
 });
+
+test('original archived announcement body reaches risk-center with exact page references and unknown occurrence',t=>{
+ const newsRoot=path.join(fixture(t),'news'),J=require(path.join(root,'src/core/news-evidence-journal'));
+ const body='证券代码：600000\n减持计划：计划不等于实际；本期减持数量0股、金额0元。\f监管问询函的回复内容仍待核对。\f公司披露立案调查尚在进行中，不代表监管结论。\f';
+ const input={schemaVersion:1,source:'cninfo-operator-pdf',eventId:'1234',sourceRevisionId:'b'.repeat(64),kind:'original',supersedes:null,
+  url:'https://static.cninfo.com.cn/finalpage/2026-11-05/1234.PDF',title:'公告正文风险核对',body,bodyScope:'pdf-text-layer',securities:['600000'],
+  attachment:{catalogueSha256:'c'.repeat(64),permissionRef:'fixture-private-research-permission',pages:3,publicationDate:'2026-11-05'},publishedAt:null,receivedAt:now-1,revisedAt:null};
+ const imported=J.appendBatch(newsRoot,[input],{now});
+ const before=fs.readFileSync(path.join(newsRoot,'000001.json'));
+ const result=read({now,newsRoot}),row=result.news.rows[0],review=row.issuerBodyReview;
+ assert.ok(review,'original risk consumer dropped the archived body review');
+ assert.equal(review.eventHash,imported.results[0].eventHash);assert.equal(review.sourceRevisionId,input.sourceRevisionId);
+ assert.equal(review.bodyHash,J.query(newsRoot,{now}).rows[0].evidence.bodyHash);assert.equal(review.knownAt,now);
+ assert.equal(review.publishedAt,null);assert.equal(review.publicationDate,'2026-11-05');
+ assert.deepEqual([...new Set(review.events.flatMap(x=>x.eventTypes))],['share-reduction','regulatory-inquiry','major-risk']);
+ assert.ok(review.events.some(x=>x.page===1&&x.excerpt.includes('0股')));
+ assert.ok(review.events.every(x=>x.occurrence==='unknown'&&x.riskConfirmed===false&&/^[a-f0-9]{64}$/.test(x.pageTextHash)));
+ assert.equal(review.riskConfirmed,false);assert.equal(review.verified,false);assert.equal(review.canTrade,false);assert.equal(review.canNotify,false);
+ assert.equal(result.riskScore,null);assert.equal(result.canTrade,false);assert.equal(result.canNotify,false);
+ assert.deepEqual(fs.readFileSync(path.join(newsRoot,'000001.json')),before);
+});
+
+test('risk-center recomputes body references and rejects altered, unassociated or superseded PDF clues',t=>{
+ const newsRoot=path.join(fixture(t),'news'),J=require(path.join(root,'src/core/news-evidence-journal'));
+ const input={schemaVersion:1,source:'cninfo-operator-pdf',eventId:'1234',sourceRevisionId:'b'.repeat(64),kind:'original',supersedes:null,
+  url:'https://static.cninfo.com.cn/finalpage/2026-11-05/1234.PDF',title:'减持计划核对',body:'证券代码：600000\n本期减持0股，计划仍待核对。\f',bodyScope:'pdf-text-layer',securities:['600000'],
+  attachment:{catalogueSha256:'c'.repeat(64),permissionRef:'fixture-private-research-permission',pages:1,publicationDate:'2026-11-05'},publishedAt:null,receivedAt:now-1,revisedAt:null};
+ const first=J.appendBatch(newsRoot,[input],{now});
+ const original=J.query(newsRoot,{now});
+ for(const patch of [{body:input.body+'changed'}, {attachment:{...input.attachment,pages:2}}]){
+  const supplied=structuredClone(original);Object.assign(supplied.rows[0].evidence,patch);
+  supplied.rows[0].issuerBodyReview={...supplied.rows[0].issuerBodyReview,riskConfirmed:true,canNotify:true};
+  assert.equal(read({now,readNews:()=>supplied}).news.rows[0].issuerBodyReview,undefined);
+ }
+ for(const patch of [{associated:false},{current:false},{recordedAt:now+1},{eventHash:'not-a-hash'}]){
+  const supplied=structuredClone(original);Object.assign(supplied.rows[0],patch);
+  assert.equal(read({now,readNews:()=>supplied}).news.rows[0].issuerBodyReview,undefined);
+ }
+ const supplied=structuredClone(original);supplied.rows[0].issuerBodyReview={...supplied.rows[0].issuerBodyReview,riskConfirmed:true,canNotify:true};
+ const rebuilt=read({now,readNews:()=>supplied}).news.rows[0].issuerBodyReview;
+ assert.ok(rebuilt,'valid original PDF review is required before checking authority flags');assert.equal(rebuilt.riskConfirmed,false);
+ const {attachment,...withdrawal}=input;
+ J.appendBatch(newsRoot,[{...withdrawal,sourceRevisionId:'withdrawal',kind:'retracted',supersedes:first.results[0].eventHash,body:'',bodyScope:'declared-body',receivedAt:now+1,revisedAt:now+1}],{now:now+1});
+ assert.ok(read({now:now+1,newsRoot}).news.rows.every(x=>x.issuerBodyReview===undefined));
+});

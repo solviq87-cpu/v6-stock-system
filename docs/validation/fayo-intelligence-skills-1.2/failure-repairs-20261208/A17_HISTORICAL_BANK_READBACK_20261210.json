@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "originalId": "141-A17",
+  "kind": "real-retained-fund-history-consumer-repair",
+  "baseCommit": "5784f8a03f90115d7829aa46f8b79b31ddf8b5fa",
+  "formalDelta": 0,
+  "files": [
+    {
+      "path": "V6_BO/src/core/six-photo-backups.js",
+      "bytes": 15368,
+      "sha256": "017829f2770018a2c2c6167700732ab39e5cb97037e684711f9f8f73e7a532bd",
+      "gitBlob": "772a9e482f472794b51603d50b570bec13dbdb50"
+    },
+    {
+      "path": "V6_BO/tests/six-photo-backups.test.js",
+      "bytes": 20764,
+      "sha256": "8596012f743b0d2d5fef58853940044cddb237c28c79677805fd97d3068644c1",
+      "gitBlob": "8b595b2c9d84f1758e044abab2c24a7a654045a2"
+    },
+    {
+      "path": "V6_BO/integration/six-photo-final-live-20261106bi.json",
+      "bytes": 112022,
+      "sha256": "f0bb95a21687af255bb50c07d1ae71c3b3b883f007dcb769fcddef3e4653ab2d",
+      "gitBlob": "615d30e48c772ff140f17df63abfeaaa1161d036"
+    }
+  ],
+  "before": {
+    "bankStatus": "expired",
+    "fundSelection": null,
+    "declaredOriginalTimeReplayRows": 200
+  },
+  "after": {
+    "bankStatus": "expired",
+    "retainedOriginalClock": 1793970764279,
+    "reportGeneratedAt": 1793970804454,
+    "selected": {
+      "kind": "fund-nav",
+      "code": "161725",
+      "records": 200,
+      "truncated": true,
+      "first": {
+        "date": "2026-01-08",
+        "nav": 0.7215,
+        "cumulativeNav": 2.4376
+      },
+      "last": {
+        "date": "2026-11-06",
+        "nav": 0.5896,
+        "cumulativeNav": 2.3057
+      },
+      "upstream": "eastmoney",
+      "sdkVersion": "0.5.9",
+      "unitStatus": "provider-native-unverified",
+      "canTrade": false,
+      "verifiedLive": false
+    },
+    "historicalKinds": [
+      {
+        "kind": "daily",
+        "rows": 5
+      },
+      {
+        "kind": "minute",
+        "rows": 200
+      },
+      {
+        "kind": "announcements",
+        "rows": 1
+      }
+    ],
+    "quoteRejected": true,
+    "inputUnchanged": true
+  },
+  "verification": {
+    "originalAffectedFile": {
+      "tests": 27,
+      "passCount": 25,
+      "failCount": 2
+    },
+    "candidateAffectedFile": {
+      "tests": 27,
+      "passCount": 27,
+      "failCount": 0
+    },
+    "candidateRelatedFourFiles": {
+      "tests": 67,
+      "passCount": 67,
+      "failCount": 0,
+      "skipped": 0
+    },
+    "command": "node --test V6_BO/tests/six-photo-backups.test.js V6_BO/tests/six-photo-akshare-compatibility.test.js V6_BO/tests/data-source-readiness-audit.test.js V6_BO/tests/dashboard-view.test.js",
+    "syntheticCounterexamples": "Source/record withdrawal, conflict, simulation, authority claims and cached identity/clock negatives are separate controlled cases, not supplier observations."
+  },
+  "boundaries": [
+    "This is an offline read of the original repository-held 2026-11-06 report, not a new data request or certification of vendor terms.",
+    "The original 200-row truncated fund series, receipt clock, original values and provider-native-unverified unit status remain unchanged.",
+    "Current bank remains expired, current quotes still unavailable, no source refresh time or original first-known clock is invented.",
+    "No production writes, deploy, restart, notification, trade, installation or new external fee.",
+    "Exact-head full CI/browser/coverage and normal same-tree merge remain with the root integration line; this receipt does not formally accept A17."
+  ]
+}

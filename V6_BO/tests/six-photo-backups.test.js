@@ -42,6 +42,51 @@ test('bank expiry cannot reactivate frozen quotes',()=>{
  const r=fixture();returned(r,'easyquotation.realtime',[{now:10,date:'2026-11-06',time:'16:00:00'}]);assert.equal(select(build(r,now),{kind:'quote',code:'600519',now}).records.length,1);
  assert.equal(select(build(r,now+86400001),{kind:'quote',code:'600519'}),null);
 });
+test('retained original fund NAV archive stays readable for historical research after bank expiry',()=>{
+ const report=require('../integration/six-photo-final-live-20261106bi.json');
+ const original=report.sources.find(s=>s.id==='efinance.fund.nav'),at=report.generatedAt+86400001;
+ const bank=build(report,at),before=JSON.stringify(report),selected=select(bank,{kind:'fund-nav',code:'161725',now:at});
+ assert.equal(bank.status,'expired');assert.ok(selected);
+ assert.equal(selected.records.length,200);assert.equal(selected.truncated,true);
+ assert.deepEqual(selected.records[0],{date:'2026-01-08',nav:0.7215,cumulativeNav:2.4376});
+ assert.deepEqual(selected.records.at(-1),{date:'2026-11-06',nav:0.5896,cumulativeNav:2.3057});
+ assert.equal(selected.observedAt,original.observedAt);assert.equal(selected.sdkVersion,'0.5.9');
+ assert.equal(selected.upstream,'eastmoney');assert.equal(selected.unitStatus,'provider-native-unverified');
+ assert.equal(selected.canTrade,false);assert.equal(selected.verifiedLive,false);
+ assert.equal(select(bank,{kind:'quote',code:'600519',now:at}),null);
+ assert.equal(JSON.stringify(report),before);
+});
+test('expired historical banks retain separate dated instruments while quote clocks still expire',()=>{
+ const report=fixture(),announcement={secCode:'600519',announcementId:'123',announcementTitle:'公告',announcementTime:now-1,adjunctUrl:'finalpage/2026-11-06/123.PDF'};
+ returned(report,'akshare.daily',[bar]);returned(report,'akshare.minute.em',[{...bar,日期:undefined,时间:'2026-11-06 14:55:00'}]);
+ returned(report,'efinance.fund.nav',[{日期:'2026-11-05',单位净值:2,累计净值:3}]);returned(report,'cninfo.announcements',[announcement]);
+ returned(report,'easyquotation.realtime',[{now:10,date:'2026-11-06',time:'16:00:00'}]);
+ const at=now+86400001,bank=build(report,at);
+ for(const [kind,code] of [['daily','600519'],['minute','600519'],['fund-nav','161725'],['announcements','600519']]){
+  const selected=select(bank,{kind,code,now:at});assert.ok(selected,kind);assert.equal(selected.observedAt,now);assert.equal(selected.canTrade,false);assert.equal(selected.verifiedLive,false);
+ }
+ assert.equal(select(bank,{kind:'daily',code:'600519',adjustment:'qfq',now:at}),null);
+ assert.equal(select(bank,{kind:'daily',code:'600519',excludeUpstreams:['eastmoney'],now:at}),null);
+ assert.equal(select(bank,{kind:'fund-nav',code:'600519',now:at}),null);
+ assert.equal(select(bank,{kind:'quote',code:'600519',now:at}),null);
+ assert.equal(select(bank,{kind:'daily',code:'600519',now:now-1}),null);
+ assert.equal(select(bank,{kind:'daily',code:'600519',now:NaN}),null);
+});
+test('expired historical reuse never admits negative evidence or missing source identity',()=>{
+ const at=now+86400001;
+ for(const patch of [{retracted:true},{revoked:true},{withdrawn:true},{retractedAt:now-1},{withdrawnAt:now-1},{conflict:true},{sourceConflict:true},{evidenceStatus:'withdrawn'},{sourceStatus:'conflicting'},{simulated:true},{canTrade:true},{verifiedLive:true}]){
+  for(const where of ['source','record']){
+   const report=fixture(),source=returned(report,'efinance.fund.nav',[{日期:'2026-11-05',单位净值:2,累计净值:3}]);
+   Object.assign(where==='source'?source:source.data.records[0],patch);
+   assert.equal(select(build(report,at),{kind:'fund-nav',code:'161725',now:at}),null,where+JSON.stringify(patch));
+  }
+ }
+ const report=fixture();returned(report,'akshare.daily',[bar]);const bank=build(report,at),source=bank.sources.find(s=>s.id==='akshare.daily');
+ for(const patch of [{id:'unregistered'},{provider:'other'},{upstream:'other'},{observedAt:now+1},{retracted:true},{conflict:true}]){
+  const changed=structuredClone(bank);Object.assign(changed.sources.find(s=>s.id===source.id),patch);
+  assert.equal(select(changed,{kind:'daily',code:'600519',now:at}),null,JSON.stringify(patch));
+ }
+});
 test('fixed-file fallback validates symbols/time and does not expose raw fields or synthesize missing cashflow',t=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'photo-bank-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));const file=path.join(dir,'bank.json'),r=fixture();returned(r,'easyquotation.realtime',[{now:10,close:9,date:'2026-11-06',time:'16:00:00',secret:'PRIVATE_PHOTO_SENTINEL'}]);fs.writeFileSync(file,JSON.stringify(r));
  const rows=fallback(['600519','000001'],file,now);assert.equal(rows.length,1);assert.equal(rows[0].mainInflow,null);assert.equal(rows[0].canTrade,false);assert.ok(!JSON.stringify(read(file,now)).includes('PRIVATE_PHOTO_SENTINEL'));
