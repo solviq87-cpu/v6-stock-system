@@ -250,7 +250,13 @@ async function buildDecisionCenter(state={}, {now=Date.now(),config}={}){
   financialHealth:row.financialHealth,financialReview:row.financialReview,factorScores:row.factorScores}]));
  if(state.collectRankingStudy)board.reviewIndices=require('./pick-review-benchmark').anchors(state.dashboard?.indices,now);
  const receipt=state.candidateScanReceipt;
- const current=receipt&&receipt.day===board.day&&validTime(receipt.receivedAt)&&
+ // dashboardView uses the source-owned publication hash or an explicit null.
+ // A same-day scan from a replaced publication cannot certify a current zero.
+ // Only legacy injected adapters without this field retain the dated path.
+ const version=state.dashboard?.snapshotVersion;
+ const publicationCurrent=!Object.hasOwn(state.dashboard||{},'snapshotVersion')||
+  typeof version==='string'&&/^[a-f0-9]{64}$/.test(version)&&receipt?.snapshotVersion===version;
+ const current=receipt&&publicationCurrent&&receipt.day===board.day&&validTime(receipt.receivedAt)&&
   chinaDay(receipt.receivedAt)===board.day&&receipt.receivedAt<=receipt.finishedAt&&receipt.finishedAt<=now;
  const scanState=!receipt?'unconfirmed':!current?'stale':!receipt.observed||!receipt.coverage?.positivePrices?'source-unavailable':
   receipt.coverage.listing?.missing.length||receipt.coverage.listing?.outside.length||receipt.coverage.invalidIdentifiers||receipt.coverage.duplicates||receipt.coverage.positivePrices<receipt.coverage.uniqueReceived?'partial':

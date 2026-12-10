@@ -57,12 +57,24 @@ function readResearchRiskCenter({state={},now=Date.now(),holdingWatchFile=null,a
    const e=row.evidence;
    if(!e||!['original','revised','retracted'].includes(e.kind)||
      !['superseded','retracted','unknown','source-declared-unverified'].includes(row.supportStatus)||typeof row.current!=='boolean')throw Error('news-row');
+   // Preserve the original page-local PDF review through this consumer. Rebuild
+   // it from the validated journal row rather than trusting caller-supplied
+   // review flags; the existing reader keeps every occurrence unconfirmed.
+   let issuerBodyReview;
+   if(e.source==='cninfo-operator-pdf'&&e.bodyScope==='pdf-text-layer'&&
+     timestamp(row.recordedAt)!==null&&row.recordedAt<=now){
+    try{
+     const review=require('../strategy/issuer-event-linkage').reviewArchivedIssuerBody(row);
+     if(review.status!=='unavailable')issuerBodyReview=review;
+    }catch{ /* Optional body inspection must not hide ordinary news evidence. */ }
+   }
    return {eventHash:text(row.eventHash,64),source:text(e.source,120),eventId:text(e.eventId,120),
     sourceRevisionId:text(e.sourceRevisionId,120),recordedAt:timestamp(row.recordedAt),title:text(e.title,1000),kind:e.kind,
     current:row.current,supportStatus:row.supportStatus,
     eligibleForResearchSupport:row.current&&e.kind!=='retracted'&&row.supportStatus==='source-declared-unverified'&&row.eligibleForResearchSupport===true,
     securities:Array.isArray(e.securities)?e.securities.filter(s=>typeof s==='string'&&/^\d{6}$/.test(s)):[],
-    publishedAt:timestamp(e.publishedAt),receivedAt:timestamp(e.receivedAt),revisedAt:timestamp(e.revisedAt),url:safeUrl(e.url)};
+    publishedAt:timestamp(e.publishedAt),receivedAt:timestamp(e.receivedAt),revisedAt:timestamp(e.revisedAt),url:safeUrl(e.url),
+    ...(issuerBodyReview?{issuerBodyReview}:{})};
   });
   news={status:summary.totalRevisions?'observed-unverified':'empty',summary:Object.fromEntries(summaryKeys.map(k=>[k,summary[k]])),rows,
    visibleRevisedEvents:rows.filter(r=>r.current&&r.kind==='revised').length,

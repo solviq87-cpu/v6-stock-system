@@ -185,6 +185,42 @@ test('server authority owns plan arithmetic; the browser exports only receipt va
  assert.equal(client.stockConclusion(stock(),{day,now}).label,'回避');
 });
 
+test('a completed empty scan belongs to the declared current market publication',async t=>{
+ const {buildDecisionCenter}=require('../src/core/decision-center');
+ const {freezeBoard}=require('../src/core/daily-pick-review');
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'v6-current-scan-publication-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const version='a'.repeat(64);
+ function input(){
+  const s=state([]);s.dashboard={snapshotVersion:version};
+  s.candidateScanReceipt={day,snapshotVersion:version,receivedAt:now-1000,finishedAt:now-500,
+   observed:2,prescreened:0,scored:0,currentHistory:0,evidenceMissing:0,
+   coverage:{uniqueReceived:2,positivePrices:2,invalidIdentifiers:0,duplicates:0}};
+  return s;
+ }
+ const original=input(),before=JSON.stringify(original),current=await buildDecisionCenter(original,{now});
+ assert.equal(current.scan.status,'finished');assert.equal(current.scan.outcome,'screened-empty');
+ assert.equal(freezeBoard(path.join(root,'current'),current,{now,authorize:()=>true}).data.status,'screened-empty');
+ assert.equal(JSON.stringify(original),before);
+ for(const alter of [
+  s=>{s.dashboard.snapshotVersion='b'.repeat(64);},
+  s=>{s.dashboard.snapshotVersion=null;},
+  s=>{s.dashboard.snapshotVersion=undefined;},
+  s=>{s.dashboard.snapshotVersion='invalid-publication';},
+  s=>{delete s.candidateScanReceipt.snapshotVersion;}
+ ]){
+  const s=input();alter(s);const board=await buildDecisionCenter(s,{now});
+  assert.equal(board.scan.status,'stale');assert.equal(board.scan.outcome,'incomplete');
+  assert.equal(board.scan.receipt,s.candidateScanReceipt,'retain the original scan receipt identity');
+  assert.equal(freezeBoard(path.join(root,'incomplete'),board,{now,authorize:()=>true}).data.status,'unavailable');
+ }
+ // Legacy injected adapters had no publication field. An explicit null above
+ // is a current unavailable publication and must not enter this compatibility path.
+ const legacy=input();delete legacy.dashboard.snapshotVersion;
+ assert.equal((await buildDecisionCenter(legacy,{now})).scan.status,'finished');
+});
+
 test('the real scanner quote projection can produce a decision without manufacturing canTrade=true',async()=>{
  const {buildDecisionCenter}=require('../src/core/decision-center');
  const {reviewQuoteSnapshotFields}=require('../src/core/recommendation-evidence-review');

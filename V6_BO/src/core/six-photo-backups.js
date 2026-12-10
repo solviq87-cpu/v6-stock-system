@@ -12,8 +12,10 @@ function quoteFreshness(stamp,receivedAt,now){
  if(stamp>receivedAt||receivedAt>now)return 'future';
  return now-stamp>15000||dayOf(stamp)!==dayOf(now)?'stale':'recent-unverified';
 }
-const negativeQuote=row=>row?.simulated===true||row?.synthetic===true||row?.retracted===true||
+const negativeQuote=row=>row?.simulated===true||row?.synthetic===true||row?.retracted===true||row?.revoked===true||row?.withdrawn===true||
  row?.conflict===true||row?.sourceConflict===true||row?.canTrade===true||row?.verifiedLive===true||
+  ['revokedAt','retractedAt','withdrawnAt'].some(k=>row?.[k]!=null)||
+  ['status','evidenceStatus','sourceStatus'].some(k=>['retracted','withdrawn','revoked','conflict','conflicting','synthetic','simulated'].includes(row?.[k]))||
  ['simulation','synthetic','fixture','mock','test'].includes(row?.mode);
 function priceAliases(row,keys,{required=false}={}){
  const values=keys.filter(k=>row[k]!=null&&row[k]!=='').map(k=>number(row[k]));
@@ -71,9 +73,10 @@ function baoStockFiveMinuteEnd(row,code) {
 function normalize(e, source, report, now) {
   const rows=source.data?.records;
   if (!Array.isArray(rows)||!rows.length||rows.length>200) throw Error('records');
+  if(negativeQuote(source)||negativeQuote(report))throw Error('unverified-source');
   const out=[];let previous='';
   for (const r of rows) {
-    if (!r||typeof r!=='object') throw Error('record');
+    if (!r||typeof r!=='object'||negativeQuote(r)) throw Error('record');
     if (r['股票代码']!==undefined && String(r['股票代码'])!==report.code) throw Error('symbol');
     if (r.code!==undefined && ['daily','minute','quote'].includes(e.kind) && ![report.code,(report.code.startsWith('6')?'sh.':'sz.')+report.code].includes(r.code)) throw Error('symbol');
     if (e.kind==='daily'||e.kind==='minute') {
@@ -127,7 +130,7 @@ function normalize(e, source, report, now) {
   return out;
 }
 function buildBank(report, now=Date.now()) {
-  if(!clock(now)||!report||report.schemaVersion!==1||report.mode!=='six-photo-source-backups'||report.scope!==catalog.scope||report.canTrade!==false||report.verifiedLive!==false||report.paidServicesUsed!==false||!clock(report.generatedAt)||report.generatedAt>now||!Array.isArray(report.sources)||report.sources.length!==entries.size||new Set(report.sources.map(x=>x?.id)).size!==entries.size||!/^(?:60|68|00|30)\d{4}$/.test(report.code))throw Error('bank');
+  if(!clock(now)||!report||negativeQuote(report)||report.schemaVersion!==1||report.mode!=='six-photo-source-backups'||report.scope!==catalog.scope||report.canTrade!==false||report.verifiedLive!==false||report.paidServicesUsed!==false||!clock(report.generatedAt)||report.generatedAt>now||!Array.isArray(report.sources)||report.sources.length!==entries.size||new Set(report.sources.map(x=>x?.id)).size!==entries.size||!/^(?:60|68|00|30)\d{4}$/.test(report.code))throw Error('bank');
   date(report.start);date(report.end);if(report.start>report.end||report.end>new Date(report.generatedAt+28800000).toISOString().slice(0,10))throw Error('range');
   const sources=report.sources.map(s=>{
     const e=entries.get(s.id),interfaces=e?[e.interface,...(e.legacyInterfaces||[])]:[];
@@ -156,18 +159,21 @@ function readSixPhotoBank(file,now=Date.now()) {
   try{const stat=fs.lstatSync(file);if(!stat.isFile()||stat.isSymbolicLink()||stat.size>8*1024*1024)throw Error('file');return buildBank(JSON.parse(fs.readFileSync(file,'utf8')),now);}catch{return {...empty,status:'invalid'};}
 }
 function selectBackup(bank,{kind,code,adjustment='unadjusted-requested',frequency,excludeUpstreams=[],now=Date.now()}={}) {
-  if(bank?.status!=='research-bank'||!Array.isArray(bank.sources)||!Array.isArray(excludeUpstreams)||
+  if(!['research-bank','expired'].includes(bank?.status)||!Array.isArray(bank.sources)||!Array.isArray(excludeUpstreams)||
+     !clock(now)||!clock(bank.generatedAt)||bank.generatedAt>now||negativeQuote(bank)||
      !['daily','minute','quote','fund-nav','announcements'].includes(kind))return null;
   // Historical research remains anchored to its imported bank. Quotes alone
   // are time-sensitive at every read, including an already-normalized bank.
-  if(kind==='quote'&&(!clock(now)||!clock(bank.generatedAt)||bank.generatedAt>now||
+  if(kind==='quote'&&(bank.status!=='research-bank'||
      now-bank.generatedAt>86400000||bank.code!==code||negativeQuote(bank)))return null;
   for(const s of bank.sources){
+    const e=entries.get(s?.id);
     if(!s||s.status!=='research-backup'||s.kind!==kind||s.instrument?.code!==code||
+       !e||e.requires!=='public'||s.provider!==e.provider||s.kind!==e.kind||s.upstream!==e.upstream||
+       !clock(s.observedAt)||s.observedAt>bank.generatedAt||s.canTrade!==false||s.verifiedLive!==false||negativeQuote(s)||
        frequency&&s.frequency!==frequency||excludeUpstreams.includes(s.upstream)||
-       ['daily','minute'].includes(kind)&&s.adjustment!==adjustment||!Array.isArray(s.records))continue;
+       ['daily','minute'].includes(kind)&&s.adjustment!==adjustment||!Array.isArray(s.records)||s.records.some(negativeQuote))continue;
     if(kind!=='quote')return {...s,records:s.records.slice()};
-    const e=entries.get(s.id);
     if(!e||e.kind!=='quote'||e.requires!=='public'||s.provider!==e.provider||s.upstream!==e.upstream||
        s.observedAt>bank.generatedAt)continue;
     const q=newestQuote(s,code,now);
