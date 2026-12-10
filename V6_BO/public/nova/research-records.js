@@ -82,6 +82,26 @@ function select(options){const el=n('select');for(const [v,label]of options){con
 function field(label,control){return append(n('label',null,'field'),n('span',label),control);}
 function card(title,...children){return append(n('article',null,'panel'),n('h3',title),...children);}
 function detail(title,...children){return append(n('details',null,'evidence-detail'),n('summary',title),...children);}
+function storageRecordDetail(runId,title,...children){const node=detail(title,...children);if(validHash(runId))node.dataset.storageRecord=runId;return node;}
+function storageDisclosureKey(node,panel){
+ const keys=[];
+ for(let current=node;current&&panel.contains(current);current=current.parentElement)if(current.tagName==='DETAILS')
+  keys.unshift(current.dataset.storageRecord||current.querySelector(':scope > summary')?.textContent||'');
+ return JSON.stringify(keys);
+}
+function captureStorageReading(panel){
+ if(!panel)return null;
+ const nodes=[panel,...panel.querySelectorAll('details')],focused=document.activeElement;
+ return {open:new Set(nodes.filter(node=>node.open).map(node=>storageDisclosureKey(node,panel))),
+  focus:focused?.tagName==='SUMMARY'&&panel.contains(focused)?storageDisclosureKey(focused.parentElement,panel):null};
+}
+function restoreStorageReading(panel,reading){
+ if(!reading)return;
+ for(const node of [panel,...panel.querySelectorAll('details')]){
+  const key=storageDisclosureKey(node,panel);if(reading.open.has(key))node.open=true;
+  if(reading.focus===key)node.querySelector(':scope > summary')?.focus({preventScroll:true});
+ }
+}
 function empty(title,description){return append(n('div',null,'empty-state'),n('strong',title),n('p',description));}
 function grid(rows){return append(n('div',null,'detail-grid'),...rows);}
 function download(name,data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=n('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),0);}
@@ -146,7 +166,12 @@ export function renderRecords(ctx){
     if(prior&&current?.sourceFingerprint===prior.sourceFingerprint){view=next;selectedId=view.selectedRun.id;settings();notice(`后台已核对同一原来源；保留本次说明截点 ${clock(session.asOf)}，可返回最新版本重新查看。`);return;}
    }
    if(evidenceSession)evidenceWarning='原来源、版本或身份已变化/无法核对，旧研究说明已失效；';
-   evidenceSession?.cancel();view=next;selectedId=view.selectedRun?.id||selectedId;render();settings();notice(`${evidenceWarning}已读取 ${clock(view.asOf)} 的封存记录。`);
+   // A response already in flight can arrive after focus enters a disclosure.
+   // Rebuild the latest facts, retaining only passive reading state for the
+   // same immutable record; manual queries and identity changes start afresh.
+   const storageReading=automatic&&validHash(view?.selectedRun?.id)&&view.selectedRun.id===next.selectedRun?.id&&view.selectedRun.symbol===next.selectedRun.symbol
+    ?captureStorageReading(body.querySelector('[data-storage-review]')):null;
+   evidenceSession?.cancel();view=next;selectedId=view.selectedRun?.id||selectedId;render(storageReading);settings();notice(`${evidenceWarning}已读取 ${clock(view.asOf)} 的封存记录。`);
   }catch(error){if(alive(id)){if([401,403].includes(error.status)||error.body?.locked||error.body?.needAuth){clear('研究授权已失效，私有记录和偏好已清空。',true);}else{evidenceSession?.cancel();view=null;deck.replaceChildren();body.replaceChildren();notice(error.message||'研究记录读取失败','error');}}}
   finally{if(alive(id)){busy=false;sync();}}
  }
@@ -219,7 +244,7 @@ export function renderRecords(ctx){
  const prev=button('上一页',()=>{offset=Math.max(0,offset-20);read();}),next=button('下一页',()=>{offset+=20;read();}),pageNote=n('span');
  const pagination=append(n('div',null,'toolbar'),prev,pageNote,next);
  function sync(){for(const control of [...knowledgeButtons,...knowledgeInputs])control.disabled=busy||historical()||!view||!canEdit;readButton.disabled=busy||!canEdit;latest.disabled=busy||!canEdit;review.disabled=busy||historical()||!canEdit;exportButton.disabled=busy||!view;prev.disabled=busy||offset===0;const total=activeTab==='screening'?view?.screening?.total:activeTab==='timeline'?view?.timelineTotal:activeTab==='scorecard'?view?.forecastEvaluation?.total:view?.runs?.total;next.disabled=busy||offset+20>=(total||0);pageNote.textContent=total?`${offset+1}—${Math.min(offset+20,total)} / ${total}`:'暂无已读取分页';savePreferences.disabled=busy||historical()||!view||preferenceConflict||!canEdit;restorePreference.disabled=busy||historical()||!view||!canEdit;freeze.disabled=busy||historical()||!view?.forecastEvaluation?.freezeAllowed||!prediction||!canEdit;forecastInput.disabled=!view?.forecastEvaluation?.input||busy;savePreset.disabled=busy||historical()||!view||!canEdit;restorePreset.disabled=busy||historical()||!view||!canEdit;if(experimentPager){experimentPager.earlier.disabled=busy||experimentPager.offset===0;experimentPager.later.disabled=busy||!experimentPager.hasMore;}}
- function render(){
+ function render(storageReading=null){
   experimentPager=null;
   evidenceSession?.cancel();
   tabButtons.forEach((el,i)=>{const selected=tabs[i][0]===activeTab;el.setAttribute('aria-selected',String(selected));el.tabIndex=selected?0:-1;});
@@ -253,7 +278,7 @@ export function renderRecords(ctx){
     detail('写入日增长（不是交易日）',n('p','按北京时间实际 recordedAt 写入日，不是交易日或每日行情增长率。','muted'),
      ...list(storage.growth?.byRecordedDay).filter(object).map(x=>row(x.recordedDay||'写入日未知',`${value(count(x.records))} 条 · ${value(count(x.bytes))} 字节`))),
     detail('本页原记录与血缘',facts({'本范围记录':count(storage.records?.total),'分页偏移':count(storage.records?.offset),'本页上限':count(storage.records?.limit)}),
-     ...list(storage.records?.rows).filter(object).map(x=>detail(`${x.symbol||'身份未知'} · ${x.kind||'类型未知'} · ${(x.runId||'').slice(0,12)}`,
+     ...list(storage.records?.rows).filter(object).map(x=>storageRecordDetail(x.runId,`${x.symbol||'身份未知'} · ${x.kind||'类型未知'} · ${(x.runId||'').slice(0,12)}`,
       facts({'原记录':x.runId,'原序号':x.sequence,'实际写入':clock(x.recordedAt),'原证据时点':clock(x.evidenceAsOf),'原交易日':x.tradeDate,'原文件字节':count(x.bytes),
        '结构状态':x.compatibility?.status==='legacy-partial'?'旧记录结构不完整':'结构读回不等于证据验收','原条件条目（非通过数）':count(x.compatibility?.conditionCount),
        '原证据条目':count(x.compatibility?.evidenceCount),'原来源引用条目':count(x.compatibility?.sourceReferenceCount),
@@ -264,6 +289,7 @@ export function renderRecords(ctx){
       n('p','哈希与声明引用不等于已重验外部对象、因果或完整可复现认证。','muted')))));
   }else storagePanel.append(n('p','此响应尚无可核对的档案读取范围回执，覆盖和存储成本未知。','muted'));
   body.append(storagePanel);
+  restoreStorageReading(storagePanel,storageReading);
   const compatibility=view.readCompatibility?.selected,localMissing=r&&['systems','conditions','evidence'].some(k=>!Array.isArray(r[k])||r[k].some(x=>!object(x)));
   if(r&&['evidence','systems','market'].includes(activeTab)&&(compatibility?.numericalEvaluation==='unavailable'||localMissing)){
    body.append(card('原记录结构待核验',facts({'原记录身份':r.id,'股票':r.symbol,'名称':r.name,'原交易日':r.tradeDate,'来源':r.provider,'原判断时点':clock(r.asOf),'原封存时点':clock(r.recordedAt)}),
