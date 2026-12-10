@@ -1,0 +1,203 @@
+{
+  "schemaVersion": 1,
+  "originalId": "141-A17",
+  "sourceBase": "5784f8a03f90115d7829aa46f8b79b31ddf8b5fa",
+  "proposal": "accepted-reused-existing-capability",
+  "condition": "Root independently reviews these exact five target scopes and retained rights boundaries; required exact-candidate CI, browser, per-commit coverage and normal same-tree merge precede any formal registration. This file makes no formal increment.",
+  "formalDelta": 0,
+  "taskbook": {
+    "itemLine": 35,
+    "reuseLines": [
+      10,
+      13,
+      16
+    ]
+  },
+  "precedents": {
+    "A19": "https://github.com/solviq87-cpu/v6-stock-system/pull/922#issuecomment-7541682251",
+    "A39": "https://github.com/solviq87-cpu/v6-stock-system/pull/935#issuecomment-7555161862",
+    "D02": "https://github.com/solviq87-cpu/v6-stock-system/pull/940#issuecomment-7557218785",
+    "A23": "https://github.com/solviq87-cpu/v6-stock-system/pull/942#issuecomment-7579436553"
+  },
+  "targets": [
+    {
+      "target": "行情",
+      "reused": "Retained source-dated public quotation parsing and descriptive views; existing shared quote layer",
+      "evidence": "V6_BO/tests/public-quote-real-sample-20261110.test.js; docs/evidence-acquisition/cross-group/result.json",
+      "observed": "600519 Eastmoney/Tencent CNY 1440.03/1440.41 at 2026-11-10 13:47:44/13:47:38+08; 600000 real GBK response is a dated snapshot, not a fresh execution quote",
+      "consumer": "public-market.parse → multi-source-price-consensus; original observed display and stale/conflict rejection",
+      "unit": "price CNY; normalized share-volume; source clocks separate",
+      "rights": "Existing retained public sample/private offline research scope inherited; no new source request or continuing feed entitlement granted",
+      "limits": "No current live source or all-consumer production certification; old prices never supply current execution"
+    },
+    {
+      "target": "历史K线",
+      "reused": "Existing historical supplementation independently accepted as A23; AKShare 1.20.35 retained daily/minute bank",
+      "evidence": "A23 formal7579436553; A39_EXISTING_SOURCE_REGISTRATION_20261209.json; six-photo-final-live-20261106bi.json",
+      "observed": "600619 119 common closed sessions with matched OHLC; retained 600519 AKShare five daily and200 minute rows available as dated research after targeted expiry repair",
+      "consumer": "public-stock-history rowsFor/normalize, stock observation validate/project; six-photo buildBank/selectBackup",
+      "unit": "A23 OHLC price identity/adjustment none retained; original volume rounding/unknown units remain unknown",
+      "rights": "Reuses actual existing archived historical capability; no new BaoStock/AKShare data request, license transfer or additional upstream vote",
+      "limits": "Late-acquired history is not earlier-known training data; retained SDK wrapper unitStatus remains unverified"
+    },
+    {
+      "target": "财务",
+      "reused": "Original legal limited financial report/F10 evidence and actual financial research consumers already accepted in A19/A39/D02 scopes",
+      "evidence": "financial-real-review.json; A39_EXISTING_SOURCE_REGISTRATION_20261209.json; D02 formal7557218785",
+      "observed": "600519 2026Q3 actual original193430-byte12-page PDF SHA96ba51…;16 located CNY fields; cashflow/net-profit ratio1.259930743101135; F10 cumulative/quarter original12/12",
+      "consumer": "public-stock-financials → createDecisionFinancialReader.read/financialFeatures → decision-evidence/research36 cashflow; original E3 table consumer",
+      "unit": "CNY report cells, report period2026-01-01..09-30, dimensionless cashflow ratio; own receipt/revision clocks",
+      "rights": "Original report inspect-once and retained derived research evidence only, per formal A19/D02 scope; no renewed PDF permission or continuous supplier license asserted",
+      "limits": "Missing FCF/score remain null; no complete report attachments/audit, no same-clock live valuation or future revision assumptions"
+    },
+    {
+      "target": "基金",
+      "reused": "Already legal SZSE ETF monthly historical archive, comparison and shared HTTP/browser consumers accepted in D02",
+      "evidence": "fayo-s08-etf/receipts.json; crossasset-close.evidence.json; D02 formal7557218785",
+      "observed": "2025-03/04 official450/467 ETF rows;159915 tracking399006, turnover5254497.96/6684564.10, ratio1.2721603759077298; original journal record3da6d012420e34ff0a4f13d736a9fea5496d934abfadce131a548dc316ded548",
+      "consumer": "szse-etf-monthly.projectEtfMonthly → archiveBackgroundResult/readBackgroundAsOf → compareArchivedMonths → original crossasset CLI/journal → /api/research/deep and1536/390 views",
+      "unit": "万元人民币; calendar-month; firstKnownAt1795797213344/1795797220651; source precise publication/revision unknown",
+      "rights": "Existing official-monthly, private historical research processing inherited from formal D02; no continuous collection, redistribution, exchange account or new authorization requested",
+      "limits": "No intraday funds flow, net creation/redemption or buyer identities; originalA17 does not add NAV/all-fund or all-exchange requirements. Repaired200-rowNAV is supplementary and is not claimed as currency-certified"
+    },
+    {
+      "target": "宏观",
+      "reused": "Existing US Treasury official annual nominal yield archive and background consumer, explicitly confirmed in formal D02",
+      "evidence": "treasury-receipt.json; evidence-acquisition/README.md; D02 formal7557218785",
+      "observed": "2025 official249 daily rows, raw20155bytes, CSV SHA cf2fa3da7f160384b63d2ead698532b1d76cd9f789ce4911e2304db85b14e6d5; original overview five rows,2025-12-31 10Y4.18/2Y3.47/spread71",
+      "consumer": "treasury-yield-curve.project → archiveBackgroundResult → readBackgroundOverview → official-background research view",
+      "unit": "% nominal par yield; spreadbasispoints; year2025; request1796128773175/observed1796128774070/firstKnown1796128774091",
+      "rights": "Original official US Treasury capture, attribution and US government works boundary already documented at17USC105; reuses original249-row consumer receipt, does not recapture a now404 URL",
+      "limits": "No vintage/precise original publication clock, no historical then-known claim or macro causal/forecast significance; PMIunknown does not invalidate this separate qualified macro evidence"
+    }
+  ],
+  "candidateStatus": "AKShare unreviewed financial/fund/macro new interfaces and ongoing data rights stay source-pending/DENY_UNREVIEWED_EXTERNAL_USE. This proposal covers existing five-category research capability, not installing or certifying AKShare as an independent upstream.",
+  "remainingBeyondScope": [
+    "B01/L01/B10 current production consistency",
+    "A45 HK/US equity/index qualified source coverage",
+    "41-B03/B04/B05 new-source value and PIT",
+    "Independent experiments and predictive/financial performance"
+  ],
+  "identityFiles": [
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/taskbooks/ORIGINAL_A.txt",
+      "bytes": 38411,
+      "sha256": "94dbf78dcebb07a8fc2755d3e531b56e69304c32ef041e60cf2c127f9b03ddf3",
+      "gitBlob": "330e0250e938d102a7b36abb824cf4f0e87a7a84"
+    },
+    {
+      "path": "docs/validation/fayo-s08-etf/receipts.json",
+      "bytes": 3974,
+      "sha256": "4aaded36d063ac6096e807b30ffab04ac1e5eecff6b63cbfcf11198dfa96f2e0",
+      "gitBlob": "0c9d54afd9eab856f14250787e95cb15742efac0"
+    },
+    {
+      "path": "docs/validation/fayo-stage4-20261203/crossasset-close.evidence.json",
+      "bytes": 12147,
+      "sha256": "aae05a02e0a04031bb7a821035e6b3a33496de37c0f329770ca0ebf5c42c7101",
+      "gitBlob": "1b7361c565b3f10f8876951d9c9a146a7250d23e"
+    },
+    {
+      "path": "docs/evidence-acquisition/treasury-receipt.json",
+      "bytes": 2112,
+      "sha256": "5e2782ae9a03badb164500c898ae48702d9c6edefab5b58a2702565303b74afc",
+      "gitBlob": "ab760610946bd65c5120f6c79dff4da99c7974bf"
+    },
+    {
+      "path": "docs/evidence-acquisition/README.md",
+      "bytes": 12491,
+      "sha256": "69fe9a4b240f169001e741c58841adef9310d20920d540d3278d7610d4effb1c",
+      "gitBlob": "b221be9bbe26d292e87c68b943982f6c82e397a2"
+    },
+    {
+      "path": "docs/function-integration/validation/financial-real-review.json",
+      "bytes": 7667,
+      "sha256": "15e97b1986ba2126d7e61dacb4103879e54e12db46edc406d0fb4b8bd48cb957",
+      "gitBlob": "5f5b2c07fa9372b73ebeb62b3506b507075a0ae1"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/A39_EXISTING_SOURCE_REGISTRATION_20261209.json",
+      "bytes": 3169,
+      "sha256": "08fd12d0189bc60475e03d1a2ec834bc0522dddefaf0542a19414fd46fedb8f0",
+      "gitBlob": "2a57c0fd3816ac10202bb1f3a3b5327500761283"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/ACCEPTANCE_DELTA_A19_FINANCIAL_WORKFLOW.json",
+      "bytes": 7197,
+      "sha256": "7869843f6280c3d746619b96e3c86e3f3eccb71932110172acc6cfeafacfdcf7",
+      "gitBlob": "83444e65639b22a49cd7b48f737ad4e915c67a2b"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-d02-real-consumer-acceptance-20261209.json",
+      "bytes": 5400,
+      "sha256": "321fef3de63f2093b90c2225ccd339de912cbe09be9ecff7991127bff84300f4",
+      "gitBlob": "7c4096a11254f42d8cfb0321f7e54bc1cd28f2a3"
+    },
+    {
+      "path": "V6_BO/src/core/public-stock-financials.js",
+      "bytes": 16906,
+      "sha256": "d3aaf9755a0064d39da3442a970877bf80bd382161635f3bdad9989430cc2a55",
+      "gitBlob": "669125f66225d605c0eeb4c72cccfe61fa6cc5e7"
+    },
+    {
+      "path": "V6_BO/src/server/decision-financial-cache.js",
+      "bytes": 14986,
+      "sha256": "5bb4062527d36f1785af7a7772253af011b604fcf8f2cc696756d8b6a1476728",
+      "gitBlob": "d60814713715833df1a7cd1531d3da0272023538"
+    },
+    {
+      "path": "V6_BO/src/core/decision-evidence.js",
+      "bytes": 28662,
+      "sha256": "b68bc94c5e7d31fcfc72e9454add7fd00fa7f129d47ffaebb6aefb5a0db1e68c",
+      "gitBlob": "b88658f734c83376c8e3ec2a3d039fb9ebf4b1ce"
+    },
+    {
+      "path": "V6_BO/src/strategy/research36-observation.js",
+      "bytes": 9033,
+      "sha256": "7a77ea93da84c2dede52bdf0bf5a9aa27f17285c9836944997fded8bf3906f48",
+      "gitBlob": "64ea6c878c6609f9aad0db74dac0b730ca873558"
+    },
+    {
+      "path": "V6_BO/src/core/szse-etf-monthly.js",
+      "bytes": 7850,
+      "sha256": "f804eba506c9b4c2dc4554661510ebddc8b4b91150c5dbf9f5cfb939b0aac494",
+      "gitBlob": "0bb742b75548c4b27ab12d68473589ba49ce4621"
+    },
+    {
+      "path": "V6_BO/src/core/market-data-evidence.js",
+      "bytes": 33275,
+      "sha256": "4408166eebe0529139aa0428645006142e08ce1760043acb7f2ff89df30a857a",
+      "gitBlob": "784a2b7f06a97c9191eb781a5f3d96058533b0c0"
+    },
+    {
+      "path": "V6_BO/src/core/treasury-yield-curve.js",
+      "bytes": 4172,
+      "sha256": "6440aa71e1b7a3aafd8e794e044b24c0f0d3ac1d9e00ca20bb35d697dd473e36",
+      "gitBlob": "7aef8edc9ab9642b42c72579df5b7bc2776a383c"
+    },
+    {
+      "path": "V6_BO/src/core/public-market.js",
+      "bytes": 10021,
+      "sha256": "134776c44da8fa1fa25854f0b3d7cb461aebdf94d63b3e9575e120c0602b0253",
+      "gitBlob": "4162520c91f2015130f03e6e782f9fa3c4a6df1f"
+    },
+    {
+      "path": "V6_BO/tests/public-quote-real-sample-20261110.test.js",
+      "bytes": 2866,
+      "sha256": "9e267ff663c4a0e4151a5a95e3606226f65a8985964220f6fbcd67747c0def3a",
+      "gitBlob": "d8756d10e5a9ef10cc6f1d08ea411ac56e8e07eb"
+    },
+    {
+      "path": "V6_BO/em.js",
+      "bytes": 132419,
+      "sha256": "4ab8b2252a0b02072f4a3c3a18d917af766051b023920d8044b7a19d47f73b30",
+      "gitBlob": "ac2dc529a1b7c20a0c3f2e160256cf483d4ded38"
+    },
+    {
+      "path": "V6_BO/config/data-source-registry-2026.json",
+      "bytes": 48039,
+      "sha256": "641a87ec78a33353cd29b1b01cda7f9e686de89aaa5e53575c0a9a0f0652a9ab",
+      "gitBlob": "8bfdfe99c1f935db2871a93fbf86dce809db95f6"
+    }
+  ]
+}

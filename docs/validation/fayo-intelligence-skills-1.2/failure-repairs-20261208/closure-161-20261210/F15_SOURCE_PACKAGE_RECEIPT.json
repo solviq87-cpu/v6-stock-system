@@ -1,0 +1,45 @@
+{
+  "sourceSha": "f15efcb058f74312660d9265dbe9cd6b059094f9",
+  "sourceTree": "8b460a64c5834b9853373cf5c6b85b0d5395a32a",
+  "fullSourceArchive": {
+    "gitTrackedFiles": 9313,
+    "output": "/workspace/fayo-evidence/package-f15/v6-complete-source-f15efcb058f74312660d9265dbe9cd6b059094f9.zip",
+    "payloadBytes": 230123862,
+    "productionDeployed": false,
+    "result": "verified",
+    "sourceSha": "f15efcb058f74312660d9265dbe9cd6b059094f9",
+    "zipBytes": 141102634,
+    "zipSha256": "b2e9113689ceb7716f03db1cd3a68a8060688ea3d5c793446468187f2ac46a0d"
+  },
+  "linuxProgramArchive": {
+    "path": "/workspace/fayo-evidence/package-f15/fayo-linux-program-f15efcb058f74312660d9265dbe9cd6b059094f9.zip",
+    "fileCount": 976,
+    "bytes": 5614168,
+    "sha256": "6a2df7333ea1dcca6781b97a2e1d91efc97167fed38ae41a23317fcee9b8e570",
+    "sourceBytes": 15958403,
+    "verifiedAllModeBytesSha256AndGitBlobs": true,
+    "containsOnlyManifestProgramPaths": true
+  },
+  "linuxManifestSha256": "15b3d7e813f8643f83859c19b1497790de5116a36f964731a83ada54b69d158d",
+  "stagePlan": {
+    "allowedChanges": 21,
+    "unchangedAllowed": 943,
+    "nonStageable": 12,
+    "nonStageableChangedOrUnobserved": 0
+  },
+  "scopeCounts": {
+    "(root)": 31,
+    "config": 14,
+    "public": 214,
+    "scripts": 31,
+    "src": 672,
+    "strategies": 6,
+    "third_party": 2,
+    "tools": 6
+  },
+  "productionWrites": 0,
+  "networkRequests": 0,
+  "installs": 0,
+  "newFees": 0,
+  "formalAcceptanceDelta": 0
+}

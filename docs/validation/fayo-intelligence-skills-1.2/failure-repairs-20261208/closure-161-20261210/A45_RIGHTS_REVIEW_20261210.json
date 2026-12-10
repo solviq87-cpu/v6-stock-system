@@ -1,0 +1,200 @@
+{
+  "schemaVersion": "fayo-a45-rights-review/v1",
+  "originalId": "141-A45",
+  "observedAt": 1796896604017,
+  "purpose": "Find a free, no-registration legal private-research path for actual HK/US stocks and indices before any quote/dataset request; source/cost/right gates remain in place.",
+  "result": "No qualified new data acquisition path in the reviewed candidates. No quote or dataset request made. A45 remains pending; this is an actual negative rights/access review, not a completed data-source integration.",
+  "formalDelta": 0,
+  "repositoryChanged": false,
+  "frozenCandidateChanged": false,
+  "quotesRequested": 0,
+  "newAccounts": 0,
+  "newFees": 0,
+  "candidates": [
+    {
+      "id": "hkex",
+      "url": "https://www.hkex.com.hk/Global/Exchange/Terms-of-Use?sc_lang=en",
+      "receipt": "hkex-terms.receipt.json",
+      "section": "5. Copyright and Permitted Use",
+      "decision": "Explicitly prohibited for the proposed automated research collection absent express written permission; stopped.",
+      "clauses": [
+        "Personal pages may be stored electronically, but not on any server or other storage device connected to a network.",
+        "Without express written permission, derivative collections/databases and programmatic, scripted or mechanical access are not permitted.",
+        "Text/data mining or web scraping for any purpose, including AI development/training/fine-tuning/validation, is not permitted."
+      ],
+      "freeContinuousUseConfirmed": false,
+      "personalPrivateUse": "Limited individual page use is not authorization for FAYO network-server archives or automated consumers.",
+      "nextBoundary": "Existing express written authorization with appropriate rights, if ever supplied; no contact or request sent."
+    },
+    {
+      "id": "nasdaq",
+      "url": "https://www.nasdaq.com/legal",
+      "receipt": "nasdaq-legal-linked.receipt.json",
+      "discovery": "The exact legal URL was observed in the Nasdaq404 footer; preceding obsolete guessed legal paths returned404, not403/429.",
+      "sections": [
+        "6. License",
+        "7. Restrictions",
+        "10. Payment",
+        "11. Ownership, Proprietary Rights"
+      ],
+      "decision": "Explicit content-capture/analysis/storage restrictions block this proposed use despite the personal non-commercial service license; stopped.",
+      "clauses": [
+        "Personal, limited, revocable service-use license; except as authorized, no copying, distribution or derivative works.",
+        "No automated or manual process to capture data/content; no extraction for AI, machine learning or other data analysis software without express written permission.",
+        "No storing content for subsequent use or derivative works without prior written consent."
+      ],
+      "freeContinuousUseConfirmed": false,
+      "fees": "Section10 requires then-effective charges, if any; no price commitment, registration or payment accepted.",
+      "nextBoundary": "Express rights for capture/storage/analysis and verified source-specific terms; no contact or quote request sent."
+    },
+    {
+      "id": "stooq",
+      "url": "https://stooq.com/t/?i=52",
+      "receipt": "stooq-terms.receipt.json",
+      "decision": "Access-blocked before readable terms;200 response is a browser-verification challenge, not terms or permission. Stopped without JavaScript challenge/proxy/WAF bypass.",
+      "actualResponse": "This site requires JavaScript to verify your browser. Please enable JavaScript and reload.",
+      "freeContinuousUseConfirmed": false,
+      "nextBoundary": "A readable official data-use grant valid for proposed collection/storage/consumer scope; none established, no dataset called."
+    },
+    {
+      "id": "yahoo-finance",
+      "url": "https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html",
+      "receipt": "yahoo-general-terms.receipt.json",
+      "section": "Using the Services — Community Guidelines / conduct restrictions",
+      "decision": "Automated access/collection requires express prior permission; no such supplier grant is present. Stopped, yfinance not installed or called.",
+      "exactExcerpt": "access or collect data, or attempt to access or collect data, from our Services using any automated means, devices, programs, algorithms or methodologies, including but not limited to robots, spiders, scrapers, data mining tools, or data gathering or extraction tools, for any purpose without our express, prior permission.",
+      "additionalTerms": "The fetched finance/product-atos page is currently Yahoo Finance Community terms; it is not a general market-data collection license. A software personal/royalty-free API license applies only as permitted by all applicable terms.",
+      "freeContinuousUseConfirmed": false,
+      "nextBoundary": "Express supplier permission for this automated path and source data-use scope; personal use or Apache/MIT wrapper licenses do not supply it."
+    }
+  ],
+  "remainingA45ActualDataGaps": [
+    "A28 retained ten rows are indices; no qualified real Hong Kong equity chain.",
+    "Existing code has representative US equity symbols, but no adequate source-specific stock receipt with actual source quote time/trading day, currency, timezone/delay and permitted continued research use.",
+    "Current instrument reference currency/timezone are not source-verified quotation contracts; unknowns cannot be inferred from symbols.",
+    "SEC disclosure/ECB macro do not substitute comparable equity/index quotes. Existing descriptive A28 evidence remains valid in its original narrow scope."
+  ],
+  "attempts": [
+    {
+      "id": "hkex-terms",
+      "requestedUrl": "https://www.hkex.com.hk/Global/Exchange/Terms-of-Use?sc_lang=en",
+      "requestedAt": 1796896411726,
+      "purpose": "official-public-use-terms-only; no quote or dataset request",
+      "attempt": 1,
+      "status": 200,
+      "finalUrl": "https://www.hkex.com.hk/Global/Exchange/Terms-of-Use?sc_lang=en",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 380920,
+      "sha256": "21bec57bb71dc73f0ea28ab771204bf97a01f9cb9596f0564f9a0da4bf6296e5",
+      "observedAt": 1796896413825
+    },
+    {
+      "id": "nasdaq-about-terms",
+      "requestedUrl": "https://www.nasdaq.com/about/terms-of-use",
+      "requestedAt": 1796896501237,
+      "purpose": "official-public-use-terms-only; no quote or dataset request",
+      "attempt": 1,
+      "status": 404,
+      "bytes": 140348,
+      "sha256": "e85564e49d21239948b0874637d14025c5e7abba1aa7c5e0773b92dbff6bd311",
+      "stop": "No further attempt for this candidate if403/429",
+      "observedAt": 1796896503536
+    },
+    {
+      "id": "nasdaq-data-conditions",
+      "requestedUrl": "https://data.nasdaq.com/terms-and-conditions",
+      "requestedAt": 1796896501240,
+      "purpose": "official-public-use-terms-only; no quote or dataset request",
+      "attempt": 1,
+      "status": 404,
+      "bytes": 3184,
+      "sha256": "f4aba9e74cb39ad2cb02bd26cb5d6c6ce538f234d5dc35271199a7de4dbfb431",
+      "stop": "No further attempt for this candidate if403/429",
+      "observedAt": 1796896501747
+    },
+    {
+      "id": "nasdaq-data-terms",
+      "requestedUrl": "https://data.nasdaq.com/terms",
+      "requestedAt": 1796896457013,
+      "purpose": "official-public-use-terms-only; no quote or dataset request",
+      "attempt": 1,
+      "status": 404,
+      "stop": "No further attempt for this candidate if403/429",
+      "observedAt": 1796896457546
+    },
+    {
+      "id": "nasdaq-legal-linked",
+      "requestedUrl": "https://www.nasdaq.com/legal",
+      "requestedAt": 1796896542207,
+      "purpose": "Official legal href observed in Nasdaq404 footer; no quote/data request",
+      "linkEvidence": "nasdaq-about-terms.html",
+      "attempt": 1,
+      "status": 200,
+      "finalUrl": "https://www.nasdaq.com/legal",
+      "contentType": "text/html; charset=UTF-8",
+      "bytes": 194943,
+      "sha256": "cf40e434003d60844c53f4987de362e4204cf4cd33fd18b2aada6b367938de2b",
+      "observedAt": 1796896542706
+    },
+    {
+      "id": "nasdaq-legal",
+      "requestedUrl": "https://www.nasdaq.com/about/legal",
+      "requestedAt": 1796896411727,
+      "purpose": "official-public-use-terms-only; no quote or dataset request",
+      "attempt": 1,
+      "status": 404,
+      "stop": "No further attempt for this candidate if403/429",
+      "observedAt": 1796896413518
+    },
+    {
+      "id": "nasdaq-terms",
+      "requestedUrl": "https://www.nasdaq.com/terms-of-use",
+      "requestedAt": 1796896457012,
+      "purpose": "official-public-use-terms-only; no quote or dataset request",
+      "attempt": 1,
+      "status": 404,
+      "stop": "No further attempt for this candidate if403/429",
+      "observedAt": 1796896458552
+    },
+    {
+      "id": "stooq-terms",
+      "requestedUrl": "https://stooq.com/t/?i=52",
+      "requestedAt": 1796896411728,
+      "purpose": "official-public-use-terms-only; no quote or dataset request",
+      "attempt": 1,
+      "status": 200,
+      "finalUrl": "https://stooq.com/t/?i=52",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 796,
+      "sha256": "a0693cd612d5aac6907d413b5311c5632f500a61d846c99e3521e43ba8670ce9",
+      "observedAt": 1796896412628
+    },
+    {
+      "id": "yahoo-finance-terms",
+      "requestedUrl": "https://legal.yahoo.com/us/en/yahoo/terms/product-atos/finance/index.html",
+      "requestedAt": 1796896457014,
+      "purpose": "official-public-use-terms-only; no quote or dataset request",
+      "attempt": 1,
+      "status": 200,
+      "finalUrl": "https://legal.yahoo.com/us/en/yahoo/terms/product-atos/finance/index.html",
+      "contentType": "text/html; charset=UTF-8",
+      "bytes": 45776,
+      "sha256": "189c5b83145a7afbcc4dab999f894ebdcaddcabf14f8c1a76475548223c4957f",
+      "observedAt": 1796896457446
+    },
+    {
+      "id": "yahoo-general-terms",
+      "requestedUrl": "https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html",
+      "requestedAt": 1796896457014,
+      "purpose": "official-public-use-terms-only; no quote or dataset request",
+      "attempt": 1,
+      "status": 200,
+      "finalUrl": "https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html",
+      "contentType": "text/html; charset=UTF-8",
+      "bytes": 171656,
+      "sha256": "268da8486fc5ac8919487c759188e60055386f7dd6aae0d0c667d06bb45439fe",
+      "observedAt": 1796896457573
+    }
+  ],
+  "stoppingRule": "Prohibited candidates and challenge/access limits were stopped; no retries against restricted sources, proxy, registration, payment, production route activation, data request or push."
+}

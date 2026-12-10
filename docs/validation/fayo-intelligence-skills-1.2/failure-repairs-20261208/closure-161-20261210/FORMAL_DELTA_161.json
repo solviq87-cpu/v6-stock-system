@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "kind": "original182-continuous-formal-acceptance-delta",
+  "asOf": "2026-12-10",
+  "previousFormal": {
+    "original141": 130,
+    "original41": 29,
+    "total": 159
+  },
+  "currentFormal": {
+    "original141": 132,
+    "original41": 29,
+    "total": 161,
+    "denominator": 182,
+    "remaining": 21,
+    "percent": "88.46%",
+    "families141": {
+      "A": 50,
+      "B": 46,
+      "L": 36
+    }
+  },
+  "acceptedThisDelta": [
+    {
+      "originalId": "141-A17",
+      "status": "accepted-reused-existing-capability",
+      "registration": "https://github.com/solviq87-cpu/v6-stock-system/pull/942#issuecomment-7582454237",
+      "evidence": "A17-five-target-reuse-decision.json"
+    },
+    {
+      "originalId": "141-L16",
+      "status": "accepted-original-document-risk-consumer",
+      "registration": "https://github.com/solviq87-cpu/v6-stock-system/pull/942#issuecomment-7582471715",
+      "evidence": "L16_EXIT_RECOMMENDATION_20261210.json"
+    }
+  ],
+  "activation": {
+    "sourceHead": "154e270f37079aafe84b257d5e0b37d8cad277fb",
+    "testedMerge": "033d6ad3982a1bc1d0d3a457c4e359f1aeffb5cc",
+    "normalMerge": "f15efcb058f74312660d9265dbe9cd6b059094f9",
+    "tree": "8b460a64c5834b9853373cf5c6b85b0d5395a32a",
+    "sameTree": true,
+    "nativeTests": 15073,
+    "nativePassed": 15073,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "ciJobsSucceeded": 12,
+    "ciRun": 48517776833,
+    "browserRun": 48517776788,
+    "commitCoverageRun": 48517776841,
+    "smokeRun": 48517708477,
+    "mergeReceipt": "https://github.com/solviq87-cpu/v6-stock-system/pull/961#issuecomment-7582439985"
+  },
+  "remaining141": [
+    "A45",
+    "B01",
+    "B10",
+    "B21",
+    "B47",
+    "L01",
+    "L07",
+    "L19",
+    "L28"
+  ],
+  "remaining41": [
+    "B03",
+    "B04",
+    "B05",
+    "C07",
+    "D03",
+    "D07",
+    "E03",
+    "F02",
+    "F03",
+    "F05",
+    "F06",
+    "F07"
+  ],
+  "boundaries": [
+    "A23/A28 and every previous accepted ID remain accepted with no additional count.",
+    "The separate Radar24 ledger is excluded from182.",
+    "Existing archived/research capabilities are accepted only in their stated source/time/unit/rights scopes.",
+    "New source admission/continuous data rights, current production business consistency, physical devices, actual delivery and natural matured experiments are separately scoped.",
+    "PR961 merge is not production deployment.",
+    "Recommendation files retain their pre-activation historical wording; this delta and exact official registration activate onlyA17/L16."
+  ],
+  "additionalFees": 0
+}

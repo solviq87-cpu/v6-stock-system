@@ -1,0 +1,466 @@
+{
+  "schemaVersion": 1,
+  "originalId": "41-F03",
+  "asOf": "2026-12-10T10:19:47Z",
+  "formalDelta": 0,
+  "scope": "Reuses original root listing and adds only data/durable parent directory metadata. No private record bodies read.",
+  "sourceCoverageSha256": "ff52b078a34f89d287f8d7330df1a727e4369f41c0bb300b59aa85341565f57b",
+  "parentEntryCounts": {
+    "root": 781,
+    "data": 28,
+    "durable": 3
+  },
+  "domains": [
+    {
+      "id": "program",
+      "optionalIfUnused": false,
+      "scope": "完整候选程序与启动入口",
+      "parentDirectoryObservations": [
+        {
+          "defaultRelativePath": "server.js",
+          "observedInListedParent": true,
+          "entryType": "file"
+        },
+        {
+          "defaultRelativePath": "em.js",
+          "observedInListedParent": true,
+          "entryType": "file"
+        },
+        {
+          "defaultRelativePath": "src",
+          "observedInListedParent": true,
+          "entryType": "dir"
+        },
+        {
+          "defaultRelativePath": "public",
+          "observedInListedParent": true,
+          "entryType": "dir"
+        },
+        {
+          "defaultRelativePath": "scripts",
+          "observedInListedParent": true,
+          "entryType": "dir"
+        },
+        {
+          "defaultRelativePath": "config",
+          "observedInListedParent": true,
+          "entryType": "dir"
+        },
+        {
+          "defaultRelativePath": "tools",
+          "observedInListedParent": true,
+          "entryType": "dir"
+        }
+      ],
+      "effectiveConfiguredRoot": "unverified-by-directory-presence",
+      "actualIsolatedConsumerRestoreProven": false
+    },
+    {
+      "id": "settings",
+      "optionalIfUnused": false,
+      "scope": "用户设置及权限连续性",
+      "parentDirectoryObservations": [
+        {
+          "defaultRelativePath": "config.json",
+          "observedInListedParent": true,
+          "entryType": "file"
+        },
+        {
+          "defaultRelativePath": "config.json.guard",
+          "observedInListedParent": true,
+          "entryType": "file"
+        },
+        {
+          "defaultRelativePath": "access.json",
+          "observedInListedParent": true,
+          "entryType": "file"
+        },
+        {
+          "defaultRelativePath": "access.json.guard",
+          "observedInListedParent": true,
+          "entryType": "file"
+        }
+      ],
+      "effectiveConfiguredRoot": "unverified-by-directory-presence",
+      "actualIsolatedConsumerRestoreProven": false
+    },
+    {
+      "id": "two-notification-settings",
+      "optionalIfUnused": false,
+      "scope": "两路飞书设置及身份绑定",
+      "parentDirectoryObservations": [
+        {
+          "defaultRelativePath": "config.json",
+          "observedInListedParent": true,
+          "entryType": "file"
+        },
+        {
+          "defaultRelativePath": "access.json",
+          "observedInListedParent": true,
+          "entryType": "file"
+        }
+      ],
+      "effectiveConfiguredRoot": "unverified-by-directory-presence",
+      "actualIsolatedConsumerRestoreProven": false
+    },
+    {
+      "id": "manual-holdings",
+      "optionalIfUnused": false,
+      "scope": "原手工持仓及操作历史",
+      "parentDirectoryObservations": [
+        {
+          "defaultRelativePath": "holdings.json",
+          "observedInListedParent": false,
+          "entryType": null
+        },
+        {
+          "defaultRelativePath": ".holdings_ops.json",
+          "observedInListedParent": false,
+          "entryType": null
+        },
+        {
+          "defaultRelativePath": ".holdings_push.json",
+          "observedInListedParent": false,
+          "entryType": null
+        },
+        {
+          "defaultRelativePath": ".holdings_pull_history.json",
+          "observedInListedParent": false,
+          "entryType": null
+        },
+        {
+          "defaultRelativePath": ".holdings_bak",
+          "observedInListedParent": false,
+          "entryType": null
+        }
+      ],
+      "effectiveConfiguredRoot": "unverified-by-directory-presence",
+      "actualIsolatedConsumerRestoreProven": false
+    },
+    {
+      "id": "paper-authority",
+      "optionalIfUnused": false,
+      "scope": "独立模拟账本与拒绝审计",
+      "parentDirectoryObservations": [
+        {
+          "defaultRelativePath": "data/order-accounts",
+          "observedInListedParent": true,
+          "entryType": "dir"
+        }
+      ],
+      "effectiveConfiguredRoot": "unverified-by-directory-presence",
+      "actualIsolatedConsumerRestoreProven": false
+    },
+    {
+      "id": "paper-companion",
+      "optionalIfUnused": true,
+      "scope": "模拟兼容快照与条件执行记录",
+      "parentDirectoryObservations": [
+        {
+          "defaultRelativePath": "paper.json",
+          "observedInListedParent": true,
+          "entryType": "file"
+        },
+        {
+          "defaultRelativePath": "data/v6-offline-orders.json",
+          "observedInListedParent": false,
+          "entryType": null
+        },
+        {
+          "defaultRelativePath": "data/paper-conditional-orders",
+          "observedInListedParent": false,
+          "entryType": null
+        },
+        {
+          "defaultRelativePath": "data/paper-accounts",
+          "observedInListedParent": false,
+          "entryType": null
+        }
+      ],
+      "effectiveConfiguredRoot": "unverified-by-directory-presence",
+      "actualIsolatedConsumerRestoreProven": false
+    },
+    {
+      "id": "watchlists",
+      "optionalIfUnused": false,
+      "scope": "原自选与研究观察池",
+      "parentDirectoryObservations": [
+        {
+          "defaultRelativePath": "data/fast-stock-watch.json",
+          "observedInListedParent": false,
+          "entryType": null
+        },
+        {
+          "defaultRelativePath": "data/stock-research-watchlist",
+          "observedInListedParent": true,
+          "entryType": "dir"
+        },
+        {
+          "defaultRelativePath": "config.json",
+          "observedInListedParent": true,
+          "entryType": "file"
+        }
+      ],
+      "effectiveConfiguredRoot": "unverified-by-directory-presence",
+      "actualIsolatedConsumerRestoreProven": false
+    },
+    {
+      "id": "workspace",
+      "optionalIfUnused": false,
+      "scope": "研究日志/偏好/候选与诊断",
+      "parentDirectoryObservations": [
+        {
+          "defaultRelativePath": "data/research-workspace",
+          "observedInListedParent": true,
+          "entryType": "dir"
+        }
+      ],
+      "effectiveConfiguredRoot": "unverified-by-directory-presence",
+      "actualIsolatedConsumerRestoreProven": false
+    },
+    {
+      "id": "model-forecasts",
+      "optionalIfUnused": false,
+      "scope": "模型冻结预测及前向评价",
+      "parentDirectoryObservations": [
+        {
+          "defaultRelativePath": "data/research-workspace-forecasts",
+          "observedInListedParent": false,
+          "entryType": null
+        }
+      ],
+      "effectiveConfiguredRoot": "unverified-by-directory-presence",
+      "actualIsolatedConsumerRestoreProven": false
+    },
+    {
+      "id": "shortline",
+      "optionalIfUnused": false,
+      "scope": "短线研究档案及关联分钟/执行档案",
+      "parentDirectoryObservations": [
+        {
+          "defaultRelativePath": "data/shortline-research",
+          "observedInListedParent": true,
+          "entryType": "dir"
+        }
+      ],
+      "effectiveConfiguredRoot": "unverified-by-directory-presence",
+      "actualIsolatedConsumerRestoreProven": false
+    },
+    {
+      "id": "adaptive",
+      "optionalIfUnused": true,
+      "scope": "自适应研究完整历史",
+      "parentDirectoryObservations": [],
+      "effectiveConfiguredRoot": "unverified-by-directory-presence",
+      "actualIsolatedConsumerRestoreProven": false
+    },
+    {
+      "id": "original-freezes",
+      "optionalIfUnused": false,
+      "scope": "原选股冻结与T+1/3/5/10/20复盘",
+      "parentDirectoryObservations": [
+        {
+          "defaultRelativePath": "data/daily-pick-research",
+          "observedInListedParent": true,
+          "entryType": "dir"
+        },
+        {
+          "defaultRelativePath": "data/signal-evidence",
+          "observedInListedParent": true,
+          "entryType": "dir"
+        }
+      ],
+      "effectiveConfiguredRoot": "unverified-by-directory-presence",
+      "actualIsolatedConsumerRestoreProven": false
+    },
+    {
+      "id": "close-review",
+      "optionalIfUnused": false,
+      "scope": "原市场复盘及个人复盘历史",
+      "parentDirectoryObservations": [
+        {
+          "defaultRelativePath": "review.json",
+          "observedInListedParent": true,
+          "entryType": "file"
+        },
+        {
+          "defaultRelativePath": "data/close-review-limit-pools.json",
+          "observedInListedParent": true,
+          "entryType": "file"
+        },
+        {
+          "defaultRelativePath": "data/close-review-reports",
+          "observedInListedParent": true,
+          "entryType": "dir"
+        },
+        {
+          "defaultRelativePath": "data/dabanke-reviews",
+          "observedInListedParent": true,
+          "entryType": "dir"
+        },
+        {
+          "defaultRelativePath": "data/manual-decision-loop",
+          "observedInListedParent": false,
+          "entryType": null
+        },
+        {
+          "defaultRelativePath": "learn_pushed_outcomes_review.json",
+          "observedInListedParent": true,
+          "entryType": "file"
+        }
+      ],
+      "effectiveConfiguredRoot": "unverified-by-directory-presence",
+      "actualIsolatedConsumerRestoreProven": false
+    },
+    {
+      "id": "notification-ledger",
+      "optionalIfUnused": false,
+      "scope": "公共/私密通知索引、去重及投递归档",
+      "parentDirectoryObservations": [
+        {
+          "defaultRelativePath": "pushgov.json",
+          "observedInListedParent": true,
+          "entryType": "file"
+        },
+        {
+          "defaultRelativePath": "pushlog.json",
+          "observedInListedParent": true,
+          "entryType": "file"
+        },
+        {
+          "defaultRelativePath": "durable/pushlog.json",
+          "observedInListedParent": true,
+          "entryType": "file"
+        },
+        {
+          "defaultRelativePath": "data/repair-pattern-research",
+          "observedInListedParent": true,
+          "entryType": "dir"
+        }
+      ],
+      "effectiveConfiguredRoot": "unverified-by-directory-presence",
+      "actualIsolatedConsumerRestoreProven": false
+    },
+    {
+      "id": "risk-and-evidence",
+      "optionalIfUnused": false,
+      "scope": "独立风险与原信号证据",
+      "parentDirectoryObservations": [
+        {
+          "defaultRelativePath": "data/risk-evidence",
+          "observedInListedParent": true,
+          "entryType": "dir"
+        },
+        {
+          "defaultRelativePath": "data/signal-evidence",
+          "observedInListedParent": true,
+          "entryType": "dir"
+        },
+        {
+          "defaultRelativePath": "data/news-evidence",
+          "observedInListedParent": true,
+          "entryType": "dir"
+        }
+      ],
+      "effectiveConfiguredRoot": "unverified-by-directory-presence",
+      "actualIsolatedConsumerRestoreProven": false
+    },
+    {
+      "id": "model-and-learning",
+      "optionalIfUnused": true,
+      "scope": "原模型、研究试验及学习配置",
+      "parentDirectoryObservations": [
+        {
+          "defaultRelativePath": "stats.json",
+          "observedInListedParent": true,
+          "entryType": "file"
+        },
+        {
+          "defaultRelativePath": "learn_history.json",
+          "observedInListedParent": true,
+          "entryType": "file"
+        },
+        {
+          "defaultRelativePath": "learnall.json",
+          "observedInListedParent": true,
+          "entryType": "file"
+        },
+        {
+          "defaultRelativePath": "learn_missed_seals.json",
+          "observedInListedParent": true,
+          "entryType": "file"
+        }
+      ],
+      "effectiveConfiguredRoot": "unverified-by-directory-presence",
+      "actualIsolatedConsumerRestoreProven": false
+    },
+    {
+      "id": "research-source-history",
+      "optionalIfUnused": true,
+      "scope": "原合法行情/研究输入及耐久副本",
+      "parentDirectoryObservations": [
+        {
+          "defaultRelativePath": "data/stock-observations",
+          "observedInListedParent": true,
+          "entryType": "dir"
+        },
+        {
+          "defaultRelativePath": "data/stock-intelligence-memory",
+          "observedInListedParent": true,
+          "entryType": "dir"
+        },
+        {
+          "defaultRelativePath": "data/stock-research-evidence",
+          "observedInListedParent": true,
+          "entryType": "dir"
+        },
+        {
+          "defaultRelativePath": "data/stock-price-event-research",
+          "observedInListedParent": true,
+          "entryType": "dir"
+        },
+        {
+          "defaultRelativePath": "data/stock-research-followups",
+          "observedInListedParent": false,
+          "entryType": null
+        },
+        {
+          "defaultRelativePath": "data/public-sector-research",
+          "observedInListedParent": false,
+          "entryType": null
+        },
+        {
+          "defaultRelativePath": "durable/auction_log.json",
+          "observedInListedParent": true,
+          "entryType": "file"
+        },
+        {
+          "defaultRelativePath": "durable/marketBeta.json",
+          "observedInListedParent": true,
+          "entryType": "file"
+        }
+      ],
+      "effectiveConfiguredRoot": "unverified-by-directory-presence",
+      "actualIsolatedConsumerRestoreProven": false
+    },
+    {
+      "id": "platform-records",
+      "optionalIfUnused": true,
+      "scope": "原平台records持久层（适用时）",
+      "parentDirectoryObservations": [],
+      "effectiveConfiguredRoot": "unverified-by-directory-presence",
+      "actualIsolatedConsumerRestoreProven": false
+    }
+  ],
+  "limits": [
+    "Observed default-path entries do not prove they are the active authority or that environment overrides/external mounts are absent.",
+    "Not observed in the listed parent is not proof that the domain is unused, deleted or safely recreatable.",
+    "Two notification routes are inherited from original redacted route/revision observations; listing config.json is not a new route or delivery check.",
+    "A present directory does not prove complete backup, consistent snapshot, recoverability, consumer read-back or rollback continuity.",
+    "Original Dec9 backup and34-file isolated restoration remain valid in their stated scope; not repeated here."
+  ],
+  "nextOriginalActions": [
+    "Original existing operator/control surface must bind actual effective configured roots and any external mounts to these18 original domains; optional not-configured dispositions need evidence.",
+    "Use original consistent snapshot/stopped-writer-lock boundary, restore complete applicable packages in isolated paths, reopen original consumers, measure duration, and verify later legal records survive program rollback."
+  ]
+}

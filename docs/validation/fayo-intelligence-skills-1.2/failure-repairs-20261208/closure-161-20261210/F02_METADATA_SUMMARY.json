@@ -1,0 +1,48 @@
+{
+  "asOf": "2026-12-10T10:15:23.690991+00:00",
+  "baseline": "5784f8a03f90115d7829aa46f8b79b31ddf8b5fa",
+  "inventoryDispositions": 1868,
+  "observedSourceHashes": 1858,
+  "readErrorCount": 1,
+  "notObservedCount": 9,
+  "newMetadataRequests": 673,
+  "duplicateMetadataPaths": 0,
+  "clientReadWindow": {
+    "started": "2026-12-10T09:43:16.205Z",
+    "finished": "2026-12-10T10:12:59.909Z"
+  },
+  "loadedMemorySourceIdentity": "unverified",
+  "deployGitSha": null,
+  "nonAtomicSequentialRead": true,
+  "observedSourceStateDigest": "584ec88447e83ea1592a52e34d67cb3ccb3c129cfcb5fa2974f4f7d987af24bc",
+  "digestAlgorithm": "SHA256 UTF-8, codepoint-ascending path:observationStatus:sha256 lines joined by LF, excluding mutable seeds",
+  "privateDetailedInventory": {
+    "fileName": "F02-final-metadata-inventory.json",
+    "sha256": "e19a9fa0bcf4659d36f634cd2d302c751a389eaab9617e269a37f6c2be59d024",
+    "rows": 1868,
+    "scope": "private original source-metadata receipt; no first-byte contents retained"
+  },
+  "sourceComparisonScopes": {
+    "baselineInventory": 1698,
+    "observedBaseline": 1688,
+    "sameBaselineStatic": 1656,
+    "differentBaselineStatic": 31,
+    "mutableSeed": 1,
+    "additionalInstalledRootSources": 170,
+    "additionalMatchingGit": 138,
+    "additionalUnattributedGit": 32,
+    "literalClosure": {
+      "total": 600,
+      "same": 585,
+      "different": 13,
+      "readError": 1,
+      "notObserved": 1
+    },
+    "identifiedDynamicSources": {
+      "total": 4,
+      "same": 4
+    }
+  },
+  "actualLoadedBinding": "pending; source hash inventory is not a V8/worker/process memory read",
+  "formalDelta": 0
+}
