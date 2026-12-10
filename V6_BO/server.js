@@ -10984,10 +10984,19 @@ function pushAll(text, force, opts) {
     govReleaseAll(opts && opts.undo || []);
     for (const mod of (Array.isArray(opts && opts.modDay) ? opts.modDay : opts && opts.modDay ? [opts.modDay] : [])) modDayRelease(mod);
     const news=delivery.newsReview;
+    // Keep the original structured identity when evidence denies dispatch.
+    // Never recover identity from message text or borrow a newer quote.
+    const rejectedRows=Array.isArray(opts?.recommendationRows)?opts.recommendationRows:[];
+    const rejectedRefs=rejectedRows.filter(row=>/^\d{6}$/.test(row?.code||'')).map(row=>({code:row.code,
+      ...(typeof row.type==='string'?{type:row.type}:{}),
+      ...(Number.isSafeInteger(row.triggerAt)&&row.triggerAt>0?{ts:row.triggerAt}:{}),
+      ...(/^[a-f0-9]{64}$/.test(row.signalId||'')?{signalId:row.signalId}:{})}));
     if(news)_pushLast={ret:false,sent:false,why:news.status==='blocked'?'当前有效利空命中，股票推荐已暂停':'新闻状态未知，股票推荐已暂停',t:Date.now()};
     pushLog('推荐证据未通过·不外发', '[原始行缺失或不可用]', {note:news?'新闻避险：'+news.reason:delivery.kind,
       ...(news?{extra:{codes:news.reviews.map(row=>row.code).filter(code=>/^\d{6}$/.test(code||'')),newsRisk:{status:news.status,reason:news.reason,
-        rows:news.reviews.slice(0,30).map(row=>({code:row.code,status:row.status,reason:row.reason,matches:row.matches.slice(0,8)}))}}}:{})});
+        rows:news.reviews.slice(0,30).map(row=>({code:row.code,status:row.status,reason:row.reason,matches:row.matches.slice(0,8)}))},signalRefs:rejectedRefs}}
+        :{extra:{codes:[...new Set(rejectedRefs.map(row=>row.code))],signalRefs:rejectedRefs,
+          deliveryRejection:{stage:'evidence-review',reason:delivery.kind}}})});
     return false;
   }
   text = delivery.text;

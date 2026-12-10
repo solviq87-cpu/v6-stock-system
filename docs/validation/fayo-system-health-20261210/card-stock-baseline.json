@@ -1,0 +1,184 @@
+[
+  {
+    "pool": "yierList",
+    "code": "002631",
+    "name": "德尔未来",
+    "price": 8.56,
+    "researchEvidence": {
+      "tradeDate": "2026-12-10",
+      "source": "em",
+      "receivedAt": 1796879000536
+    },
+    "identity": "research candidate; formal admission unproven",
+    "notification": "not individually established by snapshot",
+    "sourceSha256": "6792d5fc090850a0ae0784b5ff1f50aea9cde15e584a6142517cffc66e918a79"
+  },
+  {
+    "pool": "yierList",
+    "code": "003004",
+    "name": "声迅股份",
+    "price": 40.7,
+    "researchEvidence": {
+      "tradeDate": "2026-12-10",
+      "source": "em",
+      "receivedAt": 1796879000536
+    },
+    "identity": "research candidate; formal admission unproven",
+    "notification": "not individually established by snapshot",
+    "sourceSha256": "6792d5fc090850a0ae0784b5ff1f50aea9cde15e584a6142517cffc66e918a79"
+  },
+  {
+    "pool": "yierList",
+    "code": "000910",
+    "name": "大亚圣象",
+    "price": 5.07,
+    "researchEvidence": {
+      "tradeDate": "2026-12-10",
+      "source": "em",
+      "receivedAt": 1796879000536
+    },
+    "identity": "research candidate; formal admission unproven",
+    "notification": "not individually established by snapshot",
+    "sourceSha256": "6792d5fc090850a0ae0784b5ff1f50aea9cde15e584a6142517cffc66e918a79"
+  },
+  {
+    "pool": "yierList",
+    "code": "002123",
+    "name": "梦网科技",
+    "price": 8.13,
+    "researchEvidence": {
+      "tradeDate": "2026-12-10",
+      "source": "em",
+      "receivedAt": 1796879000536
+    },
+    "identity": "research candidate; formal admission unproven",
+    "notification": "not individually established by snapshot",
+    "sourceSha256": "6792d5fc090850a0ae0784b5ff1f50aea9cde15e584a6142517cffc66e918a79"
+  },
+  {
+    "pool": "yierList",
+    "code": "600797",
+    "name": "浙大网新",
+    "price": 7.39,
+    "researchEvidence": {
+      "tradeDate": "2026-12-10",
+      "source": "em",
+      "receivedAt": 1796879000536
+    },
+    "identity": "research candidate; formal admission unproven",
+    "notification": "not individually established by snapshot",
+    "sourceSha256": "6792d5fc090850a0ae0784b5ff1f50aea9cde15e584a6142517cffc66e918a79"
+  },
+  {
+    "pool": "yierList",
+    "code": "688797",
+    "name": "臻宝科技",
+    "price": 212.16,
+    "researchEvidence": {
+      "tradeDate": "2026-12-10",
+      "source": "em",
+      "receivedAt": 1796879000536
+    },
+    "identity": "research candidate; formal admission unproven",
+    "notification": "not individually established by snapshot",
+    "sourceSha256": "6792d5fc090850a0ae0784b5ff1f50aea9cde15e584a6142517cffc66e918a79"
+  },
+  {
+    "pool": "yierList",
+    "code": "000812",
+    "name": "陕西金叶",
+    "price": 3.7,
+    "researchEvidence": {
+      "tradeDate": "2026-12-10",
+      "source": "em",
+      "receivedAt": 1796879000536
+    },
+    "identity": "research candidate; formal admission unproven",
+    "notification": "not individually established by snapshot",
+    "sourceSha256": "6792d5fc090850a0ae0784b5ff1f50aea9cde15e584a6142517cffc66e918a79"
+  },
+  {
+    "pool": "yierList",
+    "code": "688785",
+    "name": "恒运昌",
+    "price": 307.72,
+    "researchEvidence": {
+      "tradeDate": "2026-12-10",
+      "source": "em",
+      "receivedAt": 1796879000536
+    },
+    "identity": "research candidate; formal admission unproven",
+    "notification": "not individually established by snapshot",
+    "sourceSha256": "6792d5fc090850a0ae0784b5ff1f50aea9cde15e584a6142517cffc66e918a79"
+  },
+  {
+    "pool": "lianbanList",
+    "code": "605366",
+    "name": "宏柏新材",
+    "price": 7.69,
+    "researchEvidence": {
+      "tradeDate": "2026-12-10",
+      "source": "em",
+      "receivedAt": 1796879000536
+    },
+    "identity": "research candidate; formal admission unproven",
+    "notification": "not individually established by snapshot",
+    "sourceSha256": "6792d5fc090850a0ae0784b5ff1f50aea9cde15e584a6142517cffc66e918a79"
+  },
+  {
+    "pool": "lianbanList",
+    "code": "002786",
+    "name": "银宝山新",
+    "price": 7.74,
+    "researchEvidence": {
+      "tradeDate": "2026-12-10",
+      "source": "em",
+      "receivedAt": 1796879000536
+    },
+    "identity": "research candidate; formal admission unproven",
+    "notification": "not individually established by snapshot",
+    "sourceSha256": "6792d5fc090850a0ae0784b5ff1f50aea9cde15e584a6142517cffc66e918a79"
+  },
+  {
+    "pool": "lianbanList",
+    "code": "000888",
+    "name": "峨眉山Ａ",
+    "price": 13.11,
+    "researchEvidence": {
+      "tradeDate": "2026-12-10",
+      "source": "em",
+      "receivedAt": 1796879000536
+    },
+    "identity": "research candidate; formal admission unproven",
+    "notification": "not individually established by snapshot",
+    "sourceSha256": "6792d5fc090850a0ae0784b5ff1f50aea9cde15e584a6142517cffc66e918a79"
+  },
+  {
+    "pool": "lianbanList",
+    "code": "002017",
+    "name": "东信和平",
+    "price": 15.8,
+    "researchEvidence": {
+      "tradeDate": "2026-12-10",
+      "source": "em",
+      "receivedAt": 1796879000536
+    },
+    "identity": "research candidate; formal admission unproven",
+    "notification": "not individually established by snapshot",
+    "sourceSha256": "6792d5fc090850a0ae0784b5ff1f50aea9cde15e584a6142517cffc66e918a79"
+  },
+  {
+    "pool": "lianbanList",
+    "code": "002467",
+    "name": "二六三",
+    "price": 5.58,
+    "researchEvidence": {
+      "tradeDate": "2026-12-10",
+      "source": "em",
+      "receivedAt": 1796879000536
+    },
+    "identity": "research candidate; formal admission unproven",
+    "notification": "not individually established by snapshot",
+    "sourceSha256": "6792d5fc090850a0ae0784b5ff1f50aea9cde15e584a6142517cffc66e918a79"
+  }
+]

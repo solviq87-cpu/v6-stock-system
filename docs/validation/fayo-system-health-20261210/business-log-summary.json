@@ -1,0 +1,30 @@
+{
+  "scope": "retained 500-row business pushlog snapshot; not complete day history",
+  "todayRetained": 112,
+  "statuses": {
+    "🔍 数据准确性巡检": 47,
+    "🩺 每日可信度自检": 18,
+    "🩺 每日沉默诊断": 19,
+    "✅ 网关已受理(私密)": 15,
+    "新闻摘要·当前订阅或原证据未通过": 1,
+    "推荐证据未通过·不外发": 1,
+    "↩️ 占位已退回": 1,
+    "🚫 条数闸门": 9,
+    "板块订阅或原事实未通过·不外发": 1
+  },
+  "rejections": [
+    {
+      "time": "2026/12/10 17:32:59",
+      "status": "推荐证据未通过·不外发",
+      "reason": "新闻避险：NEWS_SNAPSHOT_UNAVAILABLE_OR_STALE",
+      "codes": [
+        "002631",
+        "003004",
+        "000910",
+        "002123",
+        "600797"
+      ]
+    }
+  ],
+  "receiverConfirmed": false
+}

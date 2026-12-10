@@ -434,6 +434,8 @@
 网关新9文件已由原完整rollback8/真实hash核对/from1.6.0及新签名流程于12:35:05.104Z commit1.6.3，专属备份su-backup-1796906105085-59022103；先前12:35:59 PID57895仍为旧06baa源与disk不一致的pending证据保留；12:38:52.270 PID25790实际compiled deploy-gateway/ops-extended.js为47395字节/SHAec2783b8d7ed40c8d4b8c62f95817a56ddb5a07f09e581c424fafd6ca04e5041，与disk同且exactMatch=true，未额外recover，由自然启动实际激活；这仅证明该模块范围，不是whole-process。新全root旧Dec9备份隔离恢复实际于inspect拒绝RESTORE_UNSAFE_OR_UNSUPPORTED_TAR_TYPE（1530ms，非恢复RTO）；原SHRINK/309字节仍未解，F03/F07未签，不据此称旧tar损坏或过滤不支持成员后签全量；固定文件集合稳定捕获和原reader子集不等于全18域、应用事务、外部卷或无损恢复。F02仍pending，反向接受建议撤回；main-isolate具名范围哈希不等于whole-process或完整运行/构建归属。
 
 下一步：分别收口#964夹具、#965检查点必要CI修复并正常forward集成；根核准确HEAD全门禁/同树后再正常合并。继续按原21项自身条件推进，纸面1/5/20/60不混每日1/3/5/10/20，L28不额外等待B21T+20。本文档工作线无生产写、恢复、重启、发送或新增费用。
+
+独立全系统体检首批：dev489bc260；只读基线、13研究候选及2920静态位置见docs/validation/fayo-system-health-20261210/README.md。本线仅补pushAll证据拒绝证券/信号关联，定向60/60，原全回归运行中；未合并/部署/外发。正式161/182、Radar与309字节/SHRINK未解均继承。
 <!-- CURRENT_CHECKPOINT_END -->
 
 <details id="checkpoint-pr965-before-budget-fix-20261210"><summary>2026-12-10 · PR965预算修复前的完整旧检查点（历史全文，不覆盖上方当前状态）</summary>
