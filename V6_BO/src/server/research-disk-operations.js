@@ -1,0 +1,59 @@
+'use strict';
+// Run only inside the original admitted research worker. No market collection,
+// notification, account operation or provider certification belongs here.
+const cache=require('../strategy/persistent-research-cache');
+const validCodes=codes=>Array.isArray(codes)&&codes.length<=100&&codes.every(c=>/^\d{6}$/.test(String(c)));
+function authorize(beforeCommit){
+ if(typeof beforeCommit!=='function'||beforeCommit()!==true)
+  throw Object.assign(Error('研究编辑授权已变化，未继续保存'),{code:'WORKSPACE_AUTHORIZATION'});
+}
+function snapshotInputs(codes,klines,receipts){
+ return [...new Set(codes.map(String))].map(code=>{
+  const k=klines.get(code);
+  if(!k)return {code,missing:true};
+  // Do not copy arbitrary in-memory attachments or unbounded histories into a
+  // worker. The original adapter still validates every retained row and clock.
+  if(!Array.isArray(k.rows)||k.rows.length<27||k.rows.length>500)return {code,invalid:true};
+  const snapshot={};
+  for(const key of ['code','symbol','name','rows','adjust','adjustment','priceBasis','frequency','period',
+   'complete','finalized','observedAt','receivedAt','source','src','origin'])if(k[key]!==undefined)snapshot[key]=k[key];
+  if(k.priceAdjustment!==undefined)snapshot.priceAdjustment={mode:k.priceAdjustment?.mode};
+  if(k.feed!==undefined)snapshot.feed={source:k.feed?.source};
+  return {code,snapshot,cachedAt:receipts.get(code)||0};
+ });
+}
+function runDiskOperation(p,{beforeCommit,storage=cache,saveScreen}={}){
+ if(!['save','scan','ledger'].includes(p.operation)||p.codes!==undefined&&!validCodes(p.codes))throw Error('磁盘研究参数无效');
+ if(p.operation==='save'){
+  if(!p.codes?.length||!Array.isArray(p.entries)||p.entries.length>100)throw Error('磁盘研究参数无效');
+  const saved=[],skipped=[];
+  for(const item of p.entries){
+   authorize(beforeCommit);
+   if(item.missing){skipped.push({code:item.code,reason:'内存K线不存在'});continue;}
+   if(item.invalid){skipped.push({code:item.code,reason:'内存K线长度或结构无效'});continue;}
+   try{saved.push(storage.store(p.root,{code:item.code,snapshot:item.snapshot,cachedAt:item.cachedAt,origin:'imported'},{beforeCommit}));}
+   catch(error){
+    if(error.code==='WORKSPACE_AUTHORIZATION')throw error;
+    skipped.push({code:item.code,reason:'缓存证据无效或磁盘保存未完成，原缓存保留'});
+   }
+  }
+  return {ok:true,verifiedLive:false,saved,skipped};
+ }
+ const codes=p.codes??storage.list(p.root,{limit:50});
+ if(!validCodes(codes))throw Error('磁盘研究参数无效');
+ const stocks=[],skipped=[];
+ for(const code of [...new Set(codes.map(String))]){
+  authorize(beforeCommit);
+  const item=storage.read(p.root,code,{now:Date.now()});
+  if(item.stock)stocks.push(item.stock);else skipped.push({code,reason:item.error});
+ }
+ if(p.operation==='ledger'&&skipped.length)return {ok:false,error:'历史样本不完整，拒绝回测',skipped};
+ if(!stocks.length)return {ok:false,error:'没有合格磁盘K线',skipped};
+ const result=p.operation==='scan'?require('../strategy/universe-scanner').scanUniverse({stocks,now:Date.now(),maxAgeMs:86400000}):
+  require('../strategy/position-ledger-backtest').ledgerBacktest({stocks,start:27,topN:3});
+ authorize(beforeCommit);
+ if(p.operation==='scan')result.workspace=saveScreen(p.workspaceRoot,result,'persisted-unverified-cache',{beforeCommit});
+ return {ok:true,verifiedLive:false,provenance:'persisted-unverified-cache',selected:codes.length,
+  accepted:stocks.length,skipped,warning:'磁盘缓存不是实时行情；没有验证真实供应商及成交可行性',result};
+}
+module.exports={snapshotInputs,runDiskOperation};

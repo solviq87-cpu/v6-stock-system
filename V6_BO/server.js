@@ -26516,33 +26516,21 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     if(!requireEditor(res,req.__tok,req))return;
     let b;try{b=JSON.parse(body||'{}');}catch{return json(res,{ok:false,error:'JSON格式错误'});}
     const root=process.env.V6_RESEARCH_CACHE_DIR || require('node:path').join(__dirname,'data','research-kline-cache');
-    try {
-      if(p.endsWith('disk-save')){
-        const codes=Array.isArray(b.codes)?b.codes:[];
-        if(!codes.length||codes.length>100||codes.some(c=>!/^\d{6}$/.test(String(c))))return json(res,{ok:false,error:'指定1至100个六位股票代码'});
-        const saved=[],skipped=[];
-        for(const code of [...new Set(codes.map(String))]){
-          const k=S.klines.get(code);if(!k){skipped.push({code,reason:'内存K线不存在'});continue;}
-          try{saved.push(V6DiskCache.store(root,{code,snapshot:k,cachedAt:_klineAt.get(code)||0,origin:'imported'}));}
-          catch(e){skipped.push({code,reason:String(e.message).slice(0,150)});}
-        }
-        return json(res,{ok:true,verifiedLive:false,saved,skipped});
-      }
-      const codes=Array.isArray(b.codes)?b.codes:V6DiskCache.list(root,{limit:50});
-      if(codes.length>100||codes.some(c=>!/^\d{6}$/.test(String(c))))return json(res,{ok:false,error:'代码无效或超过100只'});
-      const stocks=[],skipped=[];
-      for(const code of [...new Set(codes.map(String))]){
-        const item=V6DiskCache.read(root,code,{now:Date.now()});
-        if(item.stock)stocks.push(item.stock);else skipped.push({code,reason:item.error});
-      }
-      if(p.endsWith('disk-ledger')&&skipped.length)return json(res,{ok:false,error:'历史样本不完整，拒绝回测',skipped});
-      if(!stocks.length)return json(res,{ok:false,error:'没有合格磁盘K线',skipped});
-      const result=p.endsWith('disk-scan')?V6ResearchScan({stocks,now:Date.now(),maxAgeMs:86400000}):
-        V6ResearchLedger({stocks,start:27,topN:3});
-      if(p.endsWith('disk-scan'))saveWorkspaceScan(result,'persisted-unverified-cache');
-      return json(res,{ok:true,verifiedLive:false,provenance:'persisted-unverified-cache',selected:codes.length,
-        accepted:stocks.length,skipped,warning:'磁盘缓存不是实时行情；没有验证真实供应商及成交可行性',result});
-    }catch(e){return json(res,{ok:false,error:String(e.message||e).slice(0,240)});}
+    if(!b||typeof b!=='object'||Array.isArray(b))return json(res,{ok:false,error:'需要磁盘研究参数对象'});
+    const operation=p.endsWith('disk-save')?'save':p.endsWith('disk-scan')?'scan':'ledger';
+    const codes=Array.isArray(b.codes)?b.codes:operation==='save'?[]:undefined;
+    if(codes&&(codes.length>100||codes.some(c=>!/^\d{6}$/.test(String(c)))||operation==='save'&&!codes.length))
+      return json(res,{ok:false,error:'指定1至100个六位股票代码'});
+    const authorize=()=>isEditorReq(req,req.__tok);
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,authorize);
+    const disk=require('./src/server/research-disk-operations');
+    // Collection/strategy timers retain the main event loop. Use the original
+    // shared research admission, deadline and per-commit authority protocol.
+    return require('./src/server/research-workspace-job').runWorkspaceJob({action:'research-disk',operation,root,
+      workspaceRoot:stockObservationOptions().workspaceRoot,codes,
+      ...(operation==='save'?{entries:disk.snapshotInputs(codes,S.klines,_klineAt)}:{})}, {authorize})
+      .then(result=>reply(result.httpStatus||200,result))
+      .catch(()=>reply(503,{ok:false,error:'磁盘研究未完成，原档案保留'}));
   }
 
   // Explicit historical K-line refresh: developer only; no background fetch, no trading.

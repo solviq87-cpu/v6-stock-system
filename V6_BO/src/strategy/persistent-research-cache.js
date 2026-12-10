@@ -60,7 +60,7 @@ function createPersistentResearchCache(adapt) {
   // At most 32 validated stocks × 500 flattened OHLCV bars in each adapter.
   // Each access still reads the authorized file and fingerprints all its bytes.
   const recent = new Map();
-  function store(root,{code,rows,name='',snapshot,cachedAt=Date.now(),origin='imported'}={}) {
+  function store(root,{code,rows,name='',snapshot,cachedAt=Date.now(),origin='imported'}={}, {beforeCommit}={}) {
     const now=Date.now();
     let metadata={};
     if(snapshot!==undefined){
@@ -84,6 +84,14 @@ function createPersistentResearchCache(adapt) {
     const raw=JSON.stringify(payload);
     if(Buffer.byteLength(raw)>400000)throw Error('缓存超过400KB');
     const hash=digest(raw),receipt={code,hash,cachedAt,origin};
+    const permit=()=>{
+      if(beforeCommit!==undefined&&(typeof beforeCommit!=='function'||beforeCommit()!==true))
+        throw Object.assign(Error('研究编辑授权已变化，原缓存保留'),{code:'WORKSPACE_AUTHORIZATION'});
+    };
+    const syncDirectory=()=>{
+      const directory=fs.openSync(dir,fs.constants.O_RDONLY|(fs.constants.O_DIRECTORY||0));
+      try{fs.fsyncSync(directory);}finally{fs.closeSync(directory);}
+    };
     const file=path.join(dir,code+'.json');
     // Replay is a read. Do not replace the inode, touch the data clock or
     // acquire a writer lease for bytes already committed on disk.
@@ -92,10 +100,10 @@ function createPersistentResearchCache(adapt) {
     const temp=path.join(dir,'.'+code+'.'+process.pid+'.'+crypto.randomBytes(8).toString('hex')+'.tmp');
     const fd=fs.openSync(temp,'wx',0o600);
     try {
-      try{fs.writeFileSync(fd,JSON.stringify({hash,payload}));}finally{fs.closeSync(fd);}
+      try{fs.writeFileSync(fd,JSON.stringify({hash,payload}));fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
       if(!prior){
         // Only the first publisher can win this target; never replace a raced creation.
-        try { fs.linkSync(temp,file);return receipt; }
+        try { permit();fs.linkSync(temp,file);syncDirectory();return receipt; }
         catch(error){if(error.code!=='EEXIST')throw error;}
       }
       return withAccountLock(file,()=>{
@@ -112,7 +120,7 @@ function createPersistentResearchCache(adapt) {
         }
         if(current.payload.cachedAt===cachedAt)throw Error('同一时点缓存证据冲突，保留原文件');
         if(current.payload.rows.at(-1)?.date>rows.at(-1).date)throw Error('拒绝以较旧交易日覆盖较新缓存');
-        fs.renameSync(temp,file);
+        permit();fs.renameSync(temp,file);syncDirectory();
         return receipt;
       });
     } finally { try{fs.unlinkSync(temp);}catch(error){if(error.code!=='ENOENT')throw error;} }
