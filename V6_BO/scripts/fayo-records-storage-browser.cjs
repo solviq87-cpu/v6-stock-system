@@ -39,7 +39,19 @@ async function run(){
    await page.waitForFunction(()=>{const s=document.querySelector('.fy-record-layout')?.parentElement.querySelector('p[role=status]');return s&&!/正在/.test(s.textContent);});
    assert.match(await status.innerText(),/已读取/,'a preserved legacy run must render unknowns instead of being discarded by a UI exception');
    await records.getByText('原记录结构待核验',{exact:true}).waitFor();assert.match(await records.innerText(),new RegExp(legacy.hash));
-   const storage=records.locator('[data-storage-review]');await storage.locator('summary').first().click();
+   // An ordinary automatic GET may finish after the user opens a disclosure.
+   // Hold that real response so this does not depend on the CI poll timing.
+   const storage=records.locator('[data-storage-review]'),readPattern=origin+'/api/research/workspace?*';
+   let releaseAutomatic;const release=new Promise(resolve=>{releaseAutomatic=resolve;});
+   let holdNext=true;
+   const delayRead=async route=>{
+    if(!holdNext||route.request().method()!=='GET'||new URL(route.request().url()).searchParams.has('export'))return route.continue();
+    holdNext=false;const response=await route.fetch();await release;await route.fulfill({response});
+   };
+   await page.route(readPattern,delayRead);const beforeAutomatic=calls.length;
+   const automaticStarted=page.waitForRequest(r=>(requestIds.get(r)||0)>beforeAutomatic&&new URL(r.url()).pathname==='/api/research/workspace'&&r.method()==='GET');
+   await page.evaluate(()=>{document.activeElement?.blur();window.dispatchEvent(new Event('online'));});await automaticStarted;
+   await storage.locator('summary').first().click();
    assert.match(await storage.innerText(),/完整链核验后逻辑筛选/);assert.match(await storage.innerText(),/没有物理分区读取/);
    assert.match(await storage.innerText(),/完整历史覆盖未知/);
    assert.equal(await storage.getByText('稳定视图文件数',{exact:true}).count(),1,'committed file count must describe the last stable physical view');
@@ -52,6 +64,13 @@ async function run(){
    assert.match(await storage.innerText(),/可删除记录[\s\S]*0/);
    await storage.getByText('写入日增长（不是交易日）',{exact:true}).click();
    assert.match(await storage.innerText(),/写入日，不是交易日/);
+   const priorStorage=await storage.elementHandle(),automaticRead=page.waitForResponse(r=>(requestIds.get(r.request())||0)>beforeAutomatic&&new URL(r.url()).pathname==='/api/research/workspace'&&r.request().method()==='GET');
+   releaseAutomatic();const automaticBody=await (await automaticRead).json();assert.equal(automaticBody.ok,true);assert.equal(automaticBody.result.selectedRun.id,legacy.hash);
+   await page.waitForFunction(node=>!node.isConnected,priorStorage);
+   await page.unroute(readPattern,delayRead);
+   assert.equal(await storage.evaluate(node=>node.open),true,'a late automatic GET must retain the opened storage disclosure');
+   assert.equal(await storage.getByText('写入日增长（不是交易日）',{exact:true}).evaluate(node=>node.parentElement.open),true,'the nested disclosure remains open after the same-record read');
+   assert.equal(await page.evaluate(()=>document.activeElement?.textContent),'写入日增长（不是交易日）','the same-record background read retains the summary keyboard focus');
    await storage.getByText('本页原记录与血缘',{exact:true}).click();
    await storage.getByText('000001 · analysis · '+legacy.hash.slice(0,12),{exact:true}).click();
    assert.match(await storage.innerText(),new RegExp(legacy.hash));assert.match(await storage.innerText(),/不等于已重验外部对象/);
@@ -70,15 +89,17 @@ async function run(){
    const downloaded=page.waitForEvent('download');await records.getByRole('button',{name:'导出当前证据',exact:true}).click();
    const raw=JSON.parse(fs.readFileSync(await (await downloaded).path(),'utf8'));assert.equal(raw.run.id,legacy.hash);assert.deepEqual(raw.run.conditions,[null]);
    assert.equal(raw.run.systems,null,'export preserves raw legacy fields');
+   if(!await storage.evaluate(node=>node.open))await storage.locator('summary').first().click();
    await records.locator('button.fy-record-choice').filter({hasText:new RegExp(valid.runId.slice(0,10))}).click();
    await page.waitForFunction(()=>{const s=document.querySelector('.fy-record-layout')?.parentElement.querySelector('p[role=status]');return s&&!/正在/.test(s.textContent);});
    assert.match(await status.innerText(),/已读取/);assert.equal(await records.getByText('原记录结构待核验',{exact:true}).count(),0,'a valid original run remains usable');
+   assert.equal(await storage.evaluate(node=>node.open),false,'manual version selection starts fresh instead of restoring a different record disclosure');
    await records.getByRole('tab',{name:'封存证据',exact:true}).click();
    assert.equal(await records.getByText('原记录结构待核验',{exact:true}).count(),0);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'records metadata stays inside the native mobile viewport');
    if(out)await records.screenshot({path:path.join(out,'records-storage-'+width+'.png')});
    assert.deepEqual(errors,[]);assert.equal(calls.some(c=>c.method!=='GET'),false);
-   results.push({width,legacyRun:legacy.hash,validRun:valid.runId,legacyRawExportPreserved:true,tabReads:0,stableViewFiles:cost.verifiedFiles,committedJsonBytes:cost.committedJsonBytes,readAttempts:cost.attempts??null,completeBufferReads:cost.completeBufferReads??null,completeBufferBytes:cost.completeBufferBytes??null,errors});await context.close();
+   results.push({width,legacyRun:legacy.hash,validRun:valid.runId,legacyRawExportPreserved:true,automaticReadDisclosureRetained:true,tabReads:0,stableViewFiles:cost.verifiedFiles,committedJsonBytes:cost.committedJsonBytes,readAttempts:cost.attempts??null,completeBufferReads:cost.completeBufferReads??null,completeBufferBytes:cost.completeBufferBytes??null,errors});await context.close();
   }
   assert.equal(JSON.stringify(S.readEvents(root)),original,'view/export does not rewrite or delete committed records');
   const result={scope:'native-workspace-GET-original-records-legacy-and-storage',actualDevice:false,synthetic:true,externalMessages:0,results};
