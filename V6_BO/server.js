@@ -22100,7 +22100,10 @@ async function init() {
       true, { private: true, onReceipt:receipt=>{
         // Confirmed non-send may retry at the existing minute cadence. Unknown
         // transport outcomes retain the reservation to avoid duplicate alerts.
-        if(receipt?.notSent===true||receipt?.status==='rejected')delete _healthAlerted[k];
+        const audit=receipt?.deliveryAudit;
+        if(receipt?.ok===true||receipt?.status==='unknown'||audit?.truncated===true||sendResultUnknown(receipt?.msg)||
+          audit?.events?.some(event=>['accepted','unknown'].includes(event.gatewayStatus)))return;
+        if(receipt?.notSent===true||receipt?.status==='rejected'||receipt?.ok===false&&typeof receipt.msg==='string')delete _healthAlerted[k];
       } });
     if(queued===false)delete _healthAlerted[k];
   };
@@ -22167,15 +22170,22 @@ async function init() {
   const _pushHealthTick = async () => {
     if (isReplica()) return;                                   // 推送执行者只有线上主实例
     const d = new Date(), t = d.getHours() * 60 + d.getMinutes(), ds = todayStr();
-    const faults=require('./src/core/operational-health-failures').operationalHealthFailures({tasks:_taskState,labels:TASK_RULE,
-      news:S.news?.riskSnapshot,lastPush:_pushLast,
-      trace:require('./src/core/runtime-trace').read({recent:128}),now:Date.now()});
-    if(faults.length)_healthAlert('operational','扫描与供数',faults.join('\n')+'\n报价和选股资格保持原门禁；未执行补股或过期信号重放。');
-    // A prior news/scan warning must not consume today's funds outage notice.
-    const fundsFaults=require('./src/core/operational-health-failures').operationalHealthFailures({
-      fundsSupplement:S.bigMoney?.fundsSupplement,now:Date.now()});
+    const health=require('./src/core/operational-health-failures').operationalHealthFailures,healthNow=Date.now();
+    // Capture every outcome before an operations notice changes _pushLast.
+    const scanFaults=health({tasks:_taskState,labels:TASK_RULE,
+      trace:require('./src/core/runtime-trace').read({recent:128}),now:healthNow});
+    const deliveryFaults=health({lastPush:_pushLast,now:healthNow});
+    const fundsFaults=health({fundsSupplement:S.bigMoney?.fundsSupplement,now:healthNow});
+    const newsFaults=health({news:S.news?.riskSnapshot,now:healthNow});
+    // Distinct daily keys keep an early news warning from consuming a later
+    // scan, funds or delivery fault. Original channel and health quotas remain.
+    if(deliveryFaults.length)_healthAlert('delivery','发送异常',deliveryFaults.join('\n'),
+      '保留原信号、回执和未知结果去重；不将漏发旧股票重放为实时机会。');
+    if(scanFaults.length)_healthAlert('operational','扫描与供数',scanFaults.join('\n')+'\n报价和选股资格保持原门禁；未执行补股或过期信号重放。');
     if(fundsFaults.length)_healthAlert('funds','资金补采',fundsFaults.join('\n'),
       '采集按原调度及供应商退避重试；未补造资金、扩大收件人或重放过期信号。');
+    if(newsFaults.length)_healthAlert('news-source','新闻供数',newsFaults.join('\n'),
+      '新闻依赖入口保持审核；技术入口独立核查已知风险，不补造新闻覆盖。');
     for (const R of PUSH_HEALTH_RULE) {
       try {
         if(!originalReportHealthExpected(R.key))continue;
