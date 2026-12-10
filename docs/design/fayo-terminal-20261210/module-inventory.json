@@ -1,0 +1,887 @@
+[
+  {
+    "file": "V6_BO/public/nova/native-pattern-readout.mjs",
+    "bytes": 14398,
+    "imports": [],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/opportunity-stock.mjs",
+    "bytes": 18974,
+    "imports": [
+      "./opportunity-radar.js",
+      "./ui.js",
+      "./shortline/book-session.mjs",
+      "./kline-synced-history.js",
+      "./opportunity-observation-window.mjs"
+    ],
+    "apiPaths": [
+      "/api/opportunity-radar",
+      "/api/research/shortline",
+      "/api/signals/evidence"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/manual-loop.js",
+    "bytes": 25180,
+    "imports": [
+      "./participation-lifecycle.js"
+    ],
+    "apiPaths": [
+      "/api/research/manual-loop"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/kline-factor-engine.js",
+    "bytes": 31188,
+    "imports": [
+      "./shortline/signal-window.mjs",
+      "./shortline/settings.mjs"
+    ],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/home-pick-readout.mjs",
+    "bytes": 3021,
+    "imports": [],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/evidence-workbench.mjs",
+    "bytes": 55750,
+    "imports": [
+      "./ui.js"
+    ],
+    "apiPaths": [
+      "/api/research/evidence-workbench"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/radar-cohort-view.mjs",
+    "bytes": 17446,
+    "imports": [
+      "./ui.js"
+    ],
+    "apiPaths": [
+      "/api/opportunity-radar"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/risk-workbench-view.mjs",
+    "bytes": 50615,
+    "imports": [
+      "./ui.js",
+      "./account-readout.mjs",
+      "./push-log-readout.mjs",
+      "./risk-workbench-read-scope.mjs"
+    ],
+    "apiPaths": [
+      "/api/risk-workbench",
+      "/api/risk-workbench/alerts"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/app.js",
+    "bytes": 64290,
+    "imports": [
+      "./opportunity-radar.js",
+      "./product-workspaces.mjs",
+      "./stock-timeline.js",
+      "./shortline/context.mjs",
+      "./ui.js",
+      "./client.js",
+      "./market.js",
+      "./terminal-workbench.js",
+      "./push-log-readout.mjs",
+      "./mobile-viewport.mjs"
+    ],
+    "apiPaths": [
+      "/api/auth/redeem",
+      "/api/config",
+      "/api/decision-center",
+      "/api/fast-stock-moves",
+      "/api/lock/pending-status",
+      "/api/lock/reset-pwd",
+      "/api/lock/setup",
+      "/api/lock/status",
+      "/api/lock/unlock",
+      "/api/search",
+      "/api/settings/feishu",
+      "/api/state",
+      "/api/stream"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/kline-synced-history.js",
+    "bytes": 14348,
+    "imports": [
+      "./kline-factor-engine.js"
+    ],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/push-log-readout.mjs",
+    "bytes": 22404,
+    "imports": [],
+    "apiPaths": [
+      "/api/push-log",
+      "/api/state"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/radar-receipt-view.mjs",
+    "bytes": 33021,
+    "imports": [
+      "./ui.js",
+      "./radar-cohort-view.mjs"
+    ],
+    "apiPaths": [
+      "/api/opportunity-radar"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/readiness-diagnostics.mjs",
+    "bytes": 8731,
+    "imports": [],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/risk-workbench-read-scope.mjs",
+    "bytes": 16478,
+    "imports": [],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/treemap-binary.mjs",
+    "bytes": 2152,
+    "imports": [],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/execution-evidence.mjs",
+    "bytes": 5255,
+    "imports": [],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/research-records.js",
+    "bytes": 68063,
+    "imports": [
+      "./evidence-workbench.mjs",
+      "./research-review.mjs",
+      "./automatic-research.js",
+      "./native-experiment-summary.mjs",
+      "./product-workspaces.mjs"
+    ],
+    "apiPaths": [
+      "/api/research/evidence-workbench",
+      "/api/research/workspace"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/market.js",
+    "bytes": 187116,
+    "imports": [
+      "./opportunity-radar.js",
+      "./evidence-workbench.mjs",
+      "./index-continuity-view.mjs",
+      "./stock-timeline.js",
+      "./decision-view.mjs",
+      "./stock-daily-facts.mjs",
+      "./risk-workbench-view.mjs",
+      "./decision-sector-context.mjs",
+      "./decision-model.mjs",
+      "./decision-brief.mjs",
+      "./intelligence-view.mjs",
+      "./system-picks.mjs",
+      "./stock-roles.js",
+      "./review-pool.js",
+      "./participation-lifecycle.js",
+      "./tactics-view.js",
+      "./market-evidence.js",
+      "./ui.js"
+    ],
+    "apiPaths": [
+      "/api/analyze",
+      "/api/auction-log",
+      "/api/auction-resonance",
+      "/api/auction-review",
+      "/api/decision-center",
+      "/api/fast-stock-moves/watch",
+      "/api/intraday-strong",
+      "/api/kline",
+      "/api/kline-marks",
+      "/api/mobile-digest",
+      "/api/preseal",
+      "/api/quant-picks",
+      "/api/quote-cross-check",
+      "/api/reference-indexes",
+      "/api/refresh",
+      "/api/shortline",
+      "/api/stock-news-risk",
+      "/api/v6/matches",
+      "/api/wash-trend"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/product-workspaces.mjs",
+    "bytes": 4550,
+    "imports": [],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/workbook-view.js",
+    "bytes": 6554,
+    "imports": [
+      "./market.js",
+      "./ui.js",
+      "./workbook.js"
+    ],
+    "apiPaths": [
+      "/api/research/import-workbook"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/daily-pick-review.mjs",
+    "bytes": 37882,
+    "imports": [
+      "./ui.js"
+    ],
+    "apiPaths": [
+      "/api/decision-center/pick-review"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/intelligence-view.mjs",
+    "bytes": 35752,
+    "imports": [
+      "./treemap-binary.mjs",
+      "./ui.js"
+    ],
+    "apiPaths": [
+      "/api/decision-center/feedback",
+      "/api/decision-center/research",
+      "/api/decision-center/visuals"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/kline-learning-view.js",
+    "bytes": 30028,
+    "imports": [
+      "./relative-charts.mjs",
+      "./research-card-archive.mjs",
+      "./automatic-research.js",
+      "./shortline/book-session.mjs",
+      "./shortline/context.mjs",
+      "./kline-factor-engine.js",
+      "./kline-synced-history.js"
+    ],
+    "apiPaths": [
+      "/api/research/shortline"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/card-system.mjs",
+    "bytes": 1585,
+    "imports": [
+      "./ui.js"
+    ],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/home-layout.js",
+    "bytes": 13630,
+    "imports": [
+      "./ui.js",
+      "./market.js",
+      "./home-session.mjs",
+      "./home-pick-readout.mjs"
+    ],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/decision-view.mjs",
+    "bytes": 23314,
+    "imports": [
+      "./card-system.mjs",
+      "./daily-candle-chart.mjs",
+      "./ui.js",
+      "./decision-brief.mjs",
+      "./push-log-readout.mjs",
+      "./decision-model.mjs",
+      "./command-selection.mjs",
+      "./decision-mini-kline.mjs",
+      "./decision-sector-context.mjs",
+      "./execution-evidence.mjs"
+    ],
+    "apiPaths": [
+      "/api/kline"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/dabanke-view.js",
+    "bytes": 7568,
+    "imports": [
+      "./ui.js",
+      "./stock-roles.js"
+    ],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/research-extensions.js",
+    "bytes": 20230,
+    "imports": [
+      "./automatic-research.js",
+      "./tactics-view.js",
+      "./deep-research.js",
+      "./advanced-risk-view.js",
+      "./ui.js",
+      "./workbook-view.js"
+    ],
+    "apiPaths": [
+      "/api/backtest",
+      "/api/backtest/result",
+      "/api/reference-strategy-research",
+      "/api/reference-strategy-stats",
+      "/api/research/risk-center",
+      "/api/research/sector-capture-relations",
+      "/api/strategy/dashboard"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/stock-roles.js",
+    "bytes": 5658,
+    "imports": [
+      "./ui.js"
+    ],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/shortline-host.mjs",
+    "bytes": 18791,
+    "imports": [
+      "./ui.js",
+      "./shortline/context.mjs",
+      "./shortline/book-session.mjs",
+      "./shortline/quote-links.mjs",
+      "./market-evidence.js",
+      "./automatic-research.js",
+      "./market.js"
+    ],
+    "apiPaths": [
+      "/api/research/shortline"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/mobile-viewport.mjs",
+    "bytes": 3195,
+    "imports": [],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/deep-research.js",
+    "bytes": 54154,
+    "imports": [
+      "./ui.js"
+    ],
+    "apiPaths": [
+      "/api/research/deep",
+      "/api/research/deep/alternatives",
+      "/api/research/deep/evidence"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/event-research.mjs",
+    "bytes": 25411,
+    "imports": [],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/ui.js",
+    "bytes": 21309,
+    "imports": [],
+    "apiPaths": [
+      "/api/lock/forgot",
+      "/api/lock/otp-delivery",
+      "/api/lock/verify-code"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/opportunity-patterns.mjs",
+    "bytes": 4076,
+    "imports": [],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/stock-daily-facts.mjs",
+    "bytes": 2233,
+    "imports": [
+      "./decision-model.mjs"
+    ],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/system-picks.mjs",
+    "bytes": 3959,
+    "imports": [],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/home-session.mjs",
+    "bytes": 4143,
+    "imports": [],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/native-experiment-summary.mjs",
+    "bytes": 5302,
+    "imports": [],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/tactics-view.js",
+    "bytes": 6582,
+    "imports": [
+      "./ui.js",
+      "./tactics.js",
+      "./research-card-archive.mjs",
+      "./automatic-research.js"
+    ],
+    "apiPaths": [
+      "/api/kline"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/terminal-workbench.js",
+    "bytes": 54172,
+    "imports": [
+      "./opportunity-radar.js",
+      "./stock-roles.js",
+      "./ui.js",
+      "./market.js",
+      "./market-evidence.js",
+      "./decision-brief.mjs",
+      "./home-layout.js",
+      "./decision-view.mjs",
+      "./decision-sector-context.mjs",
+      "./intelligence-view.mjs",
+      "./close-review.js",
+      "./risk-workbench-view.mjs",
+      "./evolution-view.js"
+    ],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/investment-assistant-view.mjs",
+    "bytes": 37249,
+    "imports": [
+      "./push-log-readout.mjs"
+    ],
+    "apiPaths": [
+      "/api/config",
+      "/api/investment-assistant",
+      "/api/investment-assistant/history"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/decision-model.mjs",
+    "bytes": 8785,
+    "imports": [],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/opportunity-map.mjs",
+    "bytes": 23749,
+    "imports": [
+      "./ui.js",
+      "./intelligence-view.mjs",
+      "./event-research.mjs"
+    ],
+    "apiPaths": [
+      "/api/opportunity-radar",
+      "/api/research/news-evidence",
+      "/api/research/shortline"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/research-review.mjs",
+    "bytes": 7276,
+    "imports": [],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/decision-brief.mjs",
+    "bytes": 15635,
+    "imports": [
+      "./ui.js",
+      "./daily-pick-review.mjs",
+      "./market-evidence.js",
+      "./push-log-readout.mjs"
+    ],
+    "apiPaths": [
+      "/api/decision-center/account-summary"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/opportunity-observation-window.mjs",
+    "bytes": 3905,
+    "imports": [],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/index-continuity-view.mjs",
+    "bytes": 6066,
+    "imports": [],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/advanced-risk-view.js",
+    "bytes": 28654,
+    "imports": [
+      "./ui.js",
+      "./account-readout.mjs"
+    ],
+    "apiPaths": [
+      "/api/research/order-account"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/opportunity-watch.mjs",
+    "bytes": 3780,
+    "imports": [
+      "./ui.js"
+    ],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/tactics.js",
+    "bytes": 17666,
+    "imports": [],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/participation-lifecycle.js",
+    "bytes": 43264,
+    "imports": [
+      "./ui.js"
+    ],
+    "apiPaths": [
+      "/api/participation-lifecycle"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/discovery-map.mjs",
+    "bytes": 14967,
+    "imports": [
+      "./treemap-binary.mjs",
+      "./ui.js",
+      "./intelligence-view.mjs"
+    ],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/research.js",
+    "bytes": 86761,
+    "imports": [
+      "./evidence-workbench.mjs",
+      "./strategy-comparison-view.mjs",
+      "./native-pattern-readout.mjs",
+      "./holding-period-view.mjs",
+      "./ui.js",
+      "./research-records.js",
+      "./research-card-archive.mjs",
+      "./market.js",
+      "./operations.js",
+      "./kline-learning-view.js",
+      "./automatic-research.js",
+      "./research-extensions.js",
+      "./event-research.mjs",
+      "./evolution-view.js",
+      "./market-expansion-view.mjs",
+      "./turnover-crowding-view.mjs"
+    ],
+    "apiPaths": [
+      "/api/learn-status",
+      "/api/reference-strategy-research",
+      "/api/research/",
+      "/api/research/adaptive-latest",
+      "/api/research/adaptive-market",
+      "/api/research/agent-status",
+      "/api/research/capabilities",
+      "/api/research/complete-run",
+      "/api/research/decision-pipeline",
+      "/api/research/disk-save",
+      "/api/research/eastmoney-breadth",
+      "/api/research/history-refresh",
+      "/api/research/learning-runtime",
+      "/api/research/ledger",
+      "/api/research/linked-intelligence",
+      "/api/research/live-market",
+      "/api/research/news-evidence",
+      "/api/research/observe-stock",
+      "/api/research/observed-regime",
+      "/api/research/paper-account",
+      "/api/research/public-context",
+      "/api/research/public-factors",
+      "/api/research/public-sectors",
+      "/api/research/rule-comparison",
+      "/api/research/scan",
+      "/api/research/stock-memory",
+      "/api/research/stock-observation-status",
+      "/api/research/stock-observations",
+      "/api/research/strategy36",
+      "/api/research/strategy36/observe"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/client.js",
+    "bytes": 26885,
+    "imports": [],
+    "apiPaths": [
+      "/api/config",
+      "/api/fast-stock-moves",
+      "/api/kline",
+      "/api/lock/",
+      "/api/research/",
+      "/api/settings/feishu",
+      "/api/state"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/opportunity-radar.js",
+    "bytes": 29606,
+    "imports": [
+      "./daily-pick-review.mjs",
+      "./radar-receipt-view.mjs",
+      "./opportunity-watch.mjs",
+      "./discovery-map.mjs",
+      "./ui.js"
+    ],
+    "apiPaths": [
+      "/api/fast-stock-moves/watch",
+      "/api/opportunity-radar",
+      "/api/opportunity-radar/receiver",
+      "/api/refresh",
+      "/api/signals/evidence"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/command-selection.mjs",
+    "bytes": 48859,
+    "imports": [
+      "./ui.js",
+      "./system-picks.mjs"
+    ],
+    "apiPaths": [
+      "/api/opportunity-radar",
+      "/api/research/evidence-workbench",
+      "/api/selection-command/context"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/operations.js",
+    "bytes": 145496,
+    "imports": [
+      "./client.js",
+      "./ui.js",
+      "./account-readout.mjs",
+      "./push-log-readout.mjs",
+      "./readiness-diagnostics.mjs",
+      "./evidence-workbench.mjs",
+      "./research-review.mjs",
+      "./stock-timeline.js",
+      "./market-evidence.js",
+      "./market.js",
+      "./daily-pick-review.mjs",
+      "./manual-loop.js",
+      "./participation-lifecycle.js",
+      "./execution-evidence.mjs",
+      "./risk-workbench-view.mjs",
+      "./investment-assistant-view.mjs"
+    ],
+    "apiPaths": [
+      "/api/auth/code",
+      "/api/config",
+      "/api/devices",
+      "/api/holdings",
+      "/api/holdings/ops",
+      "/api/holdings/restore",
+      "/api/lock/bind-phone",
+      "/api/lock/change",
+      "/api/lock/devices",
+      "/api/lock/pending-approve",
+      "/api/lock/pending-list",
+      "/api/lock/phone",
+      "/api/lock/revoke",
+      "/api/lock/setup",
+      "/api/lock/status",
+      "/api/news-digest",
+      "/api/paper",
+      "/api/paper/conditional-orders",
+      "/api/paper/execution-score",
+      "/api/paper/ledger",
+      "/api/push-log",
+      "/api/push-note",
+      "/api/release/publish",
+      "/api/release/requests",
+      "/api/release/update",
+      "/api/research/order-account",
+      "/api/settings/feishu",
+      "/api/source",
+      "/api/source-all",
+      "/api/test-push"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/market-evidence.js",
+    "bytes": 38948,
+    "imports": [],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/review-pool.js",
+    "bytes": 9942,
+    "imports": [
+      "./stock-roles.js",
+      "./market-evidence.js",
+      "./ui.js"
+    ],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/relative-charts.mjs",
+    "bytes": 4969,
+    "imports": [
+      "./ui.js"
+    ],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/market-expansion-view.mjs",
+    "bytes": 2739,
+    "imports": [],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/research-card-archive.mjs",
+    "bytes": 2733,
+    "imports": [],
+    "apiPaths": [
+      "/api/research/workspace"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/account-readout.mjs",
+    "bytes": 16210,
+    "imports": [
+      "./push-log-readout.mjs"
+    ],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/close-review.js",
+    "bytes": 34349,
+    "imports": [
+      "./discovery-map.mjs",
+      "./dabanke-view.js",
+      "./stock-roles.js",
+      "./ui.js",
+      "./market.js",
+      "./market-evidence.js",
+      "./review-pool.js"
+    ],
+    "apiPaths": [
+      "/api/close-review-evidence"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/turnover-crowding-view.mjs",
+    "bytes": 9000,
+    "imports": [],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/stock-timeline.js",
+    "bytes": 15203,
+    "imports": [
+      "./ui.js"
+    ],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/strategy-comparison-view.mjs",
+    "bytes": 17233,
+    "imports": [
+      "./ui.js"
+    ],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/decision-mini-kline.mjs",
+    "bytes": 3931,
+    "imports": [],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/capital-policy-workspaces.mjs",
+    "bytes": 9338,
+    "imports": [
+      "./ui.js",
+      "./market-evidence.js"
+    ],
+    "apiPaths": [
+      "/api/research/deep/capital-policy"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/evolution-view.js",
+    "bytes": 38728,
+    "imports": [
+      "./ui.js"
+    ],
+    "apiPaths": [
+      "/api/research/evolution"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/workbook.js",
+    "bytes": 7715,
+    "imports": [],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/holding-period-view.mjs",
+    "bytes": 13619,
+    "imports": [
+      "./ui.js",
+      "./strategy-comparison-view.mjs"
+    ],
+    "apiPaths": []
+  },
+  {
+    "file": "V6_BO/public/nova/decision-sector-context.mjs",
+    "bytes": 8604,
+    "imports": [],
+    "apiPaths": [
+      "/api/decision-sector-context"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/automatic-research.js",
+    "bytes": 3032,
+    "imports": [
+      "./market.js"
+    ],
+    "apiPaths": [
+      "/api/research/automatic-evidence"
+    ]
+  },
+  {
+    "file": "V6_BO/public/nova/daily-candle-chart.mjs",
+    "bytes": 2359,
+    "imports": [
+      "./ui.js"
+    ],
+    "apiPaths": []
+  }
+]

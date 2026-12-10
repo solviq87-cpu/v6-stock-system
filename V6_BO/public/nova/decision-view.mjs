@@ -1,3 +1,5 @@
+import {cardSurface,evidenceFacts} from './card-system.mjs';
+import {dailyCandleChart} from './daily-candle-chart.mjs';
 import {h,button,format,money,dateTime,updateReadout} from './ui.js';
 import {decisionSelectionSummary} from './decision-brief.mjs';
 import {channelStatusFor,watchChannelStatus} from './push-log-readout.mjs';
@@ -43,9 +45,9 @@ function decisionFrontEvidence(card){
   h('section',{class:'fy-decision-quote-readout','aria-label':'原决策报价与时点'},
    h('h4',{},'原决策报价（非持续实时价）'),
    h('strong',{},r.quote?price(r.quote.price):'待核验'),
-   h('dl',{},[['报价来源',r.quote?.source||'未知'],['源端报价',r.quote?dateTime(r.quote.quoteAt):'未知'],
+   evidenceFacts([['报价来源',r.quote?.source||'未知'],['源端报价',r.quote?dateTime(r.quote.quoteAt):'未知'],
     ['实际取得',r.quote?dateTime(r.quote.receivedAt):'未知'],['策略依据',r.strategyAt?dateTime(r.strategyAt):'未知'],
-    ['决策计算',r.calculatedAt?dateTime(r.calculatedAt):'未知']].map(([label,value])=>h('div',{},h('dt',{},label),h('dd',{},value))))));
+    ['决策计算',r.calculatedAt?dateTime(r.calculatedAt):'未知']])));
 }
 export function decisionFinancialReadout(card){
  const review=card?.financialReview,health=card?.financialHealth;
@@ -130,21 +132,6 @@ export function conclusionBar(row,{day,now=Date.now()}={}){
   h('dl',{},(result.evidence||[]).map(e=>h('div',{},h('dt',{},e.label||e.kind),h('dd',{},e.text||'待核验')))));
 }
 
-function miniCandles(rows){
- const w=300,height=58,pad=4,lo=Math.min(...rows.map(r=>r.low)),hi=Math.max(...rows.map(r=>r.high)),span=hi-lo||1;
- const y=value=>pad+(hi-value)/span*(height-pad*2),step=(w-pad*2)/rows.length;
- const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
- svg.setAttribute('viewBox',`0 0 ${w} ${height}`);svg.setAttribute('role','img');svg.setAttribute('aria-label','实际历史日 K 线');
- for(const [i,r]of rows.entries()){
-  const color=r.close>r.open?'var(--sf-up,#ed94bc)':r.close<r.open?'var(--sf-down,#69cbb0)':'var(--product-muted,#acb9cf)',x=pad+step*(i+.5);
-  const wick=document.createElementNS(svg.namespaceURI,'line');
-  for(const [key,value]of Object.entries({x1:x,x2:x,y1:y(r.high),y2:y(r.low),stroke:color,'stroke-width':1}))wick.setAttribute(key,value);
-  const body=document.createElementNS(svg.namespaceURI,'rect');
-  for(const [key,value]of Object.entries({x:x-step*.3,y:Math.min(y(r.open),y(r.close)),width:Math.max(1,step*.6),height:Math.max(1,Math.abs(y(r.open)-y(r.close))),fill:color}))body.setAttribute(key,value);
-  svg.append(wick,body);
- }
- return svg;
-}
 
 export function createDecisionHome(ctx,brief=null){
  const weather=h('div',{class:'fy-decision-weather',role:'status'}),cards=h('div',{class:'fy-decision-cards','aria-label':'买入决策卡'});
@@ -186,7 +173,7 @@ export function createDecisionHome(ctx,brief=null){
  function cardNode(card){
   const plan=card.plan||{},record=history.get(card.day+':'+card.code);
   const open=event=>ctx.chooseDecision?.(card,event.currentTarget);
-  const node=h('article',{class:'fy-decision-card','data-code':card.code,'data-day':card.day,'data-selected':String(selected(card)),'data-signal-card':'decision'},
+  const node=cardSurface('resonance',{class:'fy-decision-card','data-code':card.code,'data-day':card.day,'data-selected':String(selected(card)),'data-signal-card':'decision'},
    h('p',{class:'fy-signal-card-kind'},'后台决策 · 执行仍需原门禁复核'),
    h('button',{type:'button',class:'fy-decision-stock','data-code':card.code,'data-day':card.day,onClick:open,
     'aria-label':`${card.name||card.code} ${card.code}，打开决策详情`},
@@ -204,7 +191,7 @@ export function createDecisionHome(ctx,brief=null){
    decisionFrontEvidence(card),
    h('p',{class:'fy-decision-reason'},h('strong',{},'入选依据 · '),card.reason||card.selectionWhy||'尚未返回具体入选依据，不能据此确认选择原因'),
    h('figure',{class:'fy-decision-mini','data-mini-code':card.code},
-    record?.rows?.length?miniCandles(record.rows):h('p',{},record?.error||'日 K 读取中…'),
+    record?.rows?.length?dailyCandleChart(record.rows,{code:card.code}):h('p',{},record?.error||'日 K 读取中…'),
     h('figcaption',{},record?.rows?.length?record.rows[0].date+' 至 '+record.rows.at(-1).date+' · 前复权 · '+record.source+
      ' · 取得于 '+dateTime(record.receivedAt)+'（日线日期，非实时价）':'沿用历史行情接口')),
    h('div',{class:'fy-decision-actions'},button('查看依据',open,'quiet'),

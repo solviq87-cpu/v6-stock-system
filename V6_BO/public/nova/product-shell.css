@@ -1456,3 +1456,24 @@
  .fayo-app.fy-product-shell :is(.fy-main,.fy-reference-topnav,.fy-workspace-nav,.fy-command,.fy-product-dock) *,
  .fy-stock-drawer,.fy-stock-drawer *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Evidence card primitives: use the active FAYO theme and market convention. */
+.fy-card-facts{margin:0;display:grid;gap:6px;font-variant-numeric:tabular-nums}
+.fy-card-facts>div{display:grid;grid-template-columns:minmax(70px,.8fr) minmax(0,1.2fr);gap:8px}
+.fy-card-facts dt{color:var(--product-muted)}
+.fy-card-facts dd{margin:0;text-align:end;overflow-wrap:anywhere}
+.fy-card-state{border-inline-start:3px solid var(--product-muted);padding:12px;color:var(--product-ink);background:var(--product-raised)}
+.fy-candle-chart{min-width:0;color:var(--product-ink);font-variant-numeric:tabular-nums}
+.fayo-app.fy-product-shell .fy-main .fy-decision-mini .fy-candle-chart svg{display:block;width:100%;height:auto;max-height:96px}
+.fy-candle-range{display:flex;justify-content:space-between;gap:8px;color:var(--product-muted);font-size:11px}
+.fy-candle-data{margin-block-start:6px;border-top:1px solid var(--product-line);color:var(--product-ink)}
+.fy-candle-data>summary{min-height:44px;display:list-item;align-content:center;cursor:pointer;font-size:12px}
+.fy-candle-scroll{max-width:100%;overflow:auto;overscroll-behavior-inline:contain}
+.fy-candle-scroll table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
+.fy-candle-scroll caption{text-align:start;white-space:normal;color:var(--product-muted);padding-block:8px}
+.fy-candle-scroll :is(th,td){padding:8px 6px;text-align:end;border-bottom:1px solid var(--product-line);color:var(--product-ink)}
+.fy-candle-scroll th:first-child{text-align:start;font-weight:500}
+.fy-candle-scroll thead th{color:var(--product-muted);font-weight:600}
+.fy-candle-data summary:focus-visible,.fy-candle-scroll:focus-visible{outline:2px solid var(--sf-accent);outline-offset:2px}
+
+.fayo-app.fy-product-shell .fy-main .fy-decision-card .fy-candle-data>summary{color:var(--product-ink);font-weight:600}

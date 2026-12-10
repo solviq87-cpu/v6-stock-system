@@ -1,0 +1,172 @@
+[
+  {
+    "file": "openbb-read.txt",
+    "bytes": 8432,
+    "sha256": "c63c057eb23a832c980d5f56851087e5b4c4f9a65773856133cc2eb61370c538"
+  },
+  {
+    "file": "openbb-license.txt",
+    "bytes": 11476,
+    "sha256": "2c40e795cd5d3179d45c57b534e953e3fa2f1fb499602e2b314f57aeec813885"
+  },
+  {
+    "file": "fincept-read.txt",
+    "bytes": 22313,
+    "sha256": "2bffe0ac844012f59db73d48580e75b9dfca4b39241b1e40e6cb404ac44bcec8"
+  },
+  {
+    "file": "tradingview.png",
+    "bytes": 387757,
+    "sha256": "65ff24b2180568230ec01a02e45e2da686ce7b9bb073d1a7e0c9de2ae4aebf4b"
+  },
+  {
+    "file": "xueqiu.txt",
+    "bytes": 27946,
+    "sha256": "419f5e80fc11d2006d73bf5e71b4ab9cde47a276fad5987b2b5d697f4919813e"
+  },
+  {
+    "file": "echarts.txt",
+    "bytes": 11990,
+    "sha256": "634293835b43a6dd2094fa39182a3d9a6b9ca43b7fdb9ac354e8037af2a3093a"
+  },
+  {
+    "file": "tradingview.txt",
+    "bytes": 468447,
+    "sha256": "54e96f9c3f7094aa4580ba7bde66d9e53d048a4800e31c84bf6172d669e68b81"
+  },
+  {
+    "file": "ths-read.txt",
+    "bytes": 3951,
+    "sha256": "dc2078f38785fd2660c9fe40e473f4a8a7d076f08003c53e2d2e0fb7edf16a60"
+  },
+  {
+    "file": "stocks.txt",
+    "bytes": 1024823,
+    "sha256": "fe391dc963aca76b719f3322ef0a978a3069c2ff6fa36991464929d5c3ac7da8"
+  },
+  {
+    "file": "eastmoney-read.txt",
+    "bytes": 2583,
+    "sha256": "31d554dc106c0947a930b82dc26674fab7eda79cbfde93cfcabcc5b39ea9a73a"
+  },
+  {
+    "file": "sources.json",
+    "bytes": 2770,
+    "sha256": "3be474922a9e7c2dc529ca8daeeb31d918e5042e1d2f08931224dd3168d406d4"
+  },
+  {
+    "file": "fincept-source.txt",
+    "bytes": 52837,
+    "sha256": "41981901d67e8a69c63b7b2de991bf5fe7042a21b86ad450eda3115b9d4731e0"
+  },
+  {
+    "file": "eastmoney.png",
+    "bytes": 143606,
+    "sha256": "4b1ef2a6b059b2bb2caf613eee5c94207f87299a6a2fde95a88be0f16aef7690"
+  },
+  {
+    "file": "fincept.txt",
+    "bytes": 22313,
+    "sha256": "2bffe0ac844012f59db73d48580e75b9dfca4b39241b1e40e6cb404ac44bcec8"
+  },
+  {
+    "file": "xueqiu-read.txt",
+    "bytes": 460,
+    "sha256": "38885ba26b5a7d6a676772113d3dd4c40f6a5aa793ab59246dd9eac378727b2e"
+  },
+  {
+    "file": "apple.txt",
+    "bytes": 17894,
+    "sha256": "b3870bb0030384308ed635b00fbb77c8da90cd6a671f142376e50416e11a5830"
+  },
+  {
+    "file": "futu.txt",
+    "bytes": 465033,
+    "sha256": "6af3e6af47463b4a1f75457ce0a0dac970f94638a421e2a9e83a22faefc3b6f6"
+  },
+  {
+    "file": "openbb.png",
+    "bytes": 271637,
+    "sha256": "9e64a73cd631e1bb7aa47d11798ba3fbd7ed71dc21614fcbfb7a0d8d484756d3"
+  },
+  {
+    "file": "OpenBB-tree.json",
+    "bytes": 1353287,
+    "sha256": "beb40cde924e1db948969f6ccf624941caa5c5766d95093462cb40a2fa2defe3"
+  },
+  {
+    "file": "ths.txt",
+    "bytes": 54653,
+    "sha256": "5a7b21a6dd654eab9391d471142d618dfd0b827b58532e403c9739f8f06998ae"
+  },
+  {
+    "file": "stocks-read.txt",
+    "bytes": 32724,
+    "sha256": "6920ee2af14ac96c6d1164f8cb44097a50d0fa4342e56a6e30045f7a0ce3e3b1"
+  },
+  {
+    "file": "tradingview-read.txt",
+    "bytes": 25289,
+    "sha256": "4e5426c88759c00e248745984d08d9ae481ea46285a0441ce5430e9badf89cc9"
+  },
+  {
+    "file": "openbb-source.txt",
+    "bytes": 30523,
+    "sha256": "3a29e21951e3df720328fd9c4e6b370f2160ddbac6fce82a8d1d27b8cbfedf3f"
+  },
+  {
+    "file": "openbb.txt",
+    "bytes": 49452,
+    "sha256": "6cf05cf69474809c5ba9eded77a4101b157b30cd55c6e73e4446c544aa8fdd10"
+  },
+  {
+    "file": "koyfin.txt",
+    "bytes": 127843,
+    "sha256": "d9173075e0fc51d2238f50aaadc5420e5201051a432c574a107b7313bb5f93ac"
+  },
+  {
+    "file": "eastmoney.txt",
+    "bytes": 23304,
+    "sha256": "f6e07e22f50575851c7f4f4fe693b8a5fa2132088dfa57e31219eb9ca0d1e925"
+  },
+  {
+    "file": "futu-read.txt",
+    "bytes": 19213,
+    "sha256": "330c64a8e307824d9390a6c14c62f50224c23e48b10b23193dcb3513cf09f76e"
+  },
+  {
+    "file": "koyfin-read.txt",
+    "bytes": 8708,
+    "sha256": "8f9c8b678f7d67b7cae0e5ccb43b0dfb7d385ae7a5accb44f8722678228e428a"
+  },
+  {
+    "file": "openbb-merge.txt",
+    "bytes": 3382,
+    "sha256": "df790d9f2c6c8521ee28556a5051d2bae1ce4a39e2f7cec19994e27daac31fea"
+  },
+  {
+    "file": "tdx.txt",
+    "bytes": 32256,
+    "sha256": "377ebf63b61ccd5580975371f4dd406adcfd7c335fc26d25d5342b02d07f00e0"
+  },
+  {
+    "file": "lightweight.txt",
+    "bytes": 11347,
+    "sha256": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823"
+  },
+  {
+    "file": "fincept.png",
+    "bytes": 330207,
+    "sha256": "97da14471c887f74afd2d056e8b57f0bcd9b134712c8b53ff9a529ec6913ff9c"
+  },
+  {
+    "file": "tdx-read.txt",
+    "bytes": 3404,
+    "sha256": "b6c7013263df1bf3c05bf23c5dde67b99c54e8609821d2f781e262b15684f39c"
+  },
+  {
+    "file": "FinceptTerminal-tree.json",
+    "bytes": 1446854,
+    "sha256": "fe1d31ae57216906e2a9bf52383210af03bc90ca37443e526f28f167f46e631e"
+  }
+]

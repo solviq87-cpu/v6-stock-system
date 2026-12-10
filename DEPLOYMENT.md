@@ -1,3 +1,5 @@
+> 2026-12-10 · 独立设计线首批候选：基线dev8fb71777，新增nova卡片展示原语/历史微图数据表，沿用原decision-center/kline及reader，不改server/策略/推送/配置。新card-system.mjs、daily-candle-chart.mjs、decision-view.mjs、product-shell.css和sw.js缓存代次card-system1须同批核验/回退；不改变APP_VER生产版本。研究/原型/回归及缺口见docs/design/fayo-terminal-20261210/。未合并、部署、重启、发送或交易，零新增费用；原大体检及恢复门禁保持。
+
 > 2026-12-10 · 盘中正式技术信号候选：接dev3c79ac15，修复正式行冻结忽略显式新闻依赖选项及govTake上游无条件完整快照阻断；六个原技术入口、similar/abmove中央类型按原规则独立审核，未知覆盖仍记unknown、已知风险/档案门禁不撤。并修冲板/起涨同步未发锁不退、起涨跨日永久去重。113/113定向、server语法/diff通过，准确完整门禁/合并及生产待验。详见docs/validation/fayo-system-health-20261210/INTRADAY_NEWS_DEPENDENCY.md。未发送、交易或新增费用；422资金与完整恢复仍未解决。
 
 > 2026-12-10 · 独立后台共享模型候选：接已合并#972的dev3c79ac15；仅迁出原public共享纯模型/因子目录到src/core并调整消费者，原UI/算法/版本/权限保持。AST字面量依赖64→28，其中CJS25→0，其他ESM/动态/文件依赖仍需审，不宣称全系统已完成解耦。新增core及消费者须同批发布/回退，保留所有运行新增档案；完整恢复门禁未齐，未部署。验证失败与接续说明见docs/validation/fayo-system-health-20261210/shared-core/README.md。
