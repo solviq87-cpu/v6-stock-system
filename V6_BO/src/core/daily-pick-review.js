@@ -244,7 +244,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
  // original manual journal separately; never add it to the selected sample,
  // its outcome hash, or the five-window performance denominator.
  const account=includeAccountReview&&!summaryOnly?{accountReview:require('./daily-trade-review').dailyAccountReview({manualRoot,executionRoot,day,now})}:{};
- const events=store.readEvents(dayDir(root,day),{asOf:now}),producerReview=require('./pick-producer-freeze').reviewProducerPublications({root,day,now,events,save,authorize,summaryOnly}),frozen=events.filter(e=>e.data.type==='daily-pick-freeze').map(e=>
+ const events=store.readEvents(dayDir(root,day),{asOf:now}),producerReview=require('./pick-producer-freeze').reviewProducerPublications({root,workspaceRoot,calendarFile,day,now,events,save,authorize,summaryOnly}),frozen=events.filter(e=>e.data.type==='daily-pick-freeze').map(e=>
   e.data.status==='screened-empty'&&!completedEmptyScan(e.data.scan,day,e.data.at)?
    {...e,data:{...e.data,status:'unavailable'}}:e);
  if(!frozen.length)return {status:'no-freeze',day,rows:[],counts:null,producerReview,...account};

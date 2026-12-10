@@ -17,6 +17,100 @@ function receipt(event,verifiedAt=event.recordedAt){return {ok:true,result:{hash
  sourceRowCount:event.data.sourceRowCount,taskIds:event.data.rows.flatMap(r=>r.tasks.map(t=>t.id))}};}
 const turn=()=>new Promise(setImmediate);
 
+test('every original producer horizon consumes compatible frozen history, retaining negative outcomes and original identity',t=>{
+ const cfg=setup(t),originDay='2026-10-23',originAt=Date.parse(originDay+'T18:45:00+08:00'),quoteAt=originAt-1000;
+ cfg.calendarFile=path.join(path.dirname(cfg.root),'synthetic-calendar.json');
+ const sessions=require('../config/research-calendar-2026.json').sessions;
+ fs.writeFileSync(cfg.calendarFile,JSON.stringify({schemaVersion:1,exchange:'SSE',source:'synthetic-test-calendar-not-official',
+  from:'2026-01-01',to:'2026-12-31',sessions,observedAt:'2026-01-01T00:00:00Z'}));
+ const raw={code:'600000',name:'synthetic original',price:10,quoteSource:'tencent',tradeDate:originDay,
+  quoteAt,receivedAt:quoteAt+1,priceBasis:'unadjusted',canTrade:false,calibrationCertified:false};
+ const frozen=freezeProducerPublication(cfg.root,publication('candidate-pool',[raw],originAt,{sourceDay:originDay}),
+  {now:originAt,authorize:allowed,calendarFile:cfg.calendarFile});
+ const targets=frozen.data.rows[0].tasks.map(task=>task.target),last=targets.at(-1),now=Date.parse(last+'T16:10:00+08:00');
+ const early=dailyReview({...cfg,day:originDay,now:Date.parse(targets[0]+'T15:09:00+08:00'),save:false});
+ assert.equal(early.producerReview.rows[0].tasks[0].status,'pending-close');
+ const missing=dailyReview({...cfg,day:originDay,now:now+1000,save:true});
+ assert.deepEqual(missing.producerReview.needed,[{symbol:raw.code,provider:'tencent',target:targets[0]}]);
+ const dates=require('../src/core/research-calendar-source').readResearchCalendar({asOf:now,symbol:raw.code,calendarFile:cfg.calendarFile}).tradeDates.filter(d=>d>originDay&&d<=last);
+ for(const [i,target] of targets.entries()){
+  const receiptAt=Date.parse(target+'T16:10:00+08:00');
+  const bars=dates.filter(d=>d<=target).map(date=>({date,open:10,high:11,low:9,close:9.5,volume:1000,
+   knownAt:Date.parse(date+'T15:20:00+08:00'),corporateAction:false,corporateActionKnownAt:receiptAt-4000}));
+  store.appendEvent(cfg.workspaceRoot,'analysis',{asOf:receiptAt-2000,symbol:raw.code,provider:'tencent',
+   observationHash:String(i+1).repeat(64),priceBasis:'unadjusted',bars},{requestId:'producer_observation_'+i,now:receiptAt});
+ }
+ const before=store.readEvents(path.join(cfg.root,originDay)).find(e=>e.hash===frozen.hash);
+ const result=dailyReview({...cfg,day:originDay,now:now+1000,save:true});
+ const row=result.producerReview.rows[0];
+ assert.deepEqual(row.tasks.map(task=>task.id),frozen.data.rows[0].tasks.map(task=>task.id));
+ assert.equal(row.firstFreezeHash,frozen.hash);assert.equal(row.price,10);
+ for(const task of row.tasks){assert.equal(task.status,'observed');assert.ok(Math.abs(task.changePct+5)<1e-8);assert.equal(task.netReturn,null);}
+ assert.equal(result.producerReview.performanceCertified,false);
+ assert.deepEqual(store.readEvents(path.join(cfg.root,originDay)).find(e=>e.hash===frozen.hash),before);
+ const hash=result.producerReview.reviewHash;
+ assert.equal(dailyReview({...cfg,day:originDay,now:now+2000,save:true}).producerReview.reviewHash,hash);
+ const futureView=dailyReview({...cfg,day:originDay,now:Date.parse(targets[0]+'T15:09:00+08:00')});
+ assert.equal(futureView.producerReview.rows[0].tasks[0].status,'pending-close');
+ const altered={date:targets[0],open:10,high:11,low:9,close:9.6,volume:1000,
+  knownAt:now+3000,corporateAction:false,corporateActionKnownAt:now+3000};
+ store.appendEvent(cfg.workspaceRoot,'analysis',{asOf:now+4000,symbol:raw.code,provider:'tencent',observationHash:'e'.repeat(64),
+  priceBasis:'unadjusted',bars:[altered]},{requestId:'producer_conflicting_revision',now:now+5000});
+ const revised=dailyReview({...cfg,day:originDay,now:now+6000,save:true});
+ assert.equal(revised.producerReview.rows[0].tasks[0].status,'conflict');
+ assert.equal(revised.producerReview.rows[0].tasks[0].changePct,null);
+ assert.notEqual(revised.producerReview.reviewHash,hash);
+ assert.ok(store.readEvents(path.join(cfg.root,originDay)).some(e=>e.hash===hash));
+});
+
+test('producer-only missing history enters the original worker demand and collection slot, respecting through date',async t=>{
+ const cfg=setup(t),quoteAt=at-1000;
+ const raw={code:'600000',price:10,quoteSource:'tencent',tradeDate:day,quoteAt,receivedAt:quoteAt+1,
+  priceBasis:'unadjusted',canTrade:false};
+ write(cfg.root,publication('candidate-pool',[raw]));
+ const jobs=require('../src/server/research-workspace-job');
+ const {authorize:unused,...paths}=cfg;
+ const result=await jobs.runWorkspaceJob({...paths,action:'daily-pick-update',through:next,now:Date.parse(next+'T16:10:00+08:00'),guardWorkspaceWrite:true},{authorize:allowed});
+ assert.equal(result.ok,true,JSON.stringify(result));assert.deepEqual(result.result.needed,[{symbol:raw.code,provider:'tencent'}]);
+ const collected=[];let clock=Date.parse(next+'T16:10:00+08:00');
+ const runtime=createDailyPickRuntime({enabled:allowed,session:()=>({day:next,openDay:true,calendarKnown:true,minute:970}),now:()=>clock,
+  decision:()=>{throw Error('must not need a live center board');},options:()=>cfg,job:async()=>result,
+  collect:async row=>{collected.push(row);return {ok:false};}});
+ await runtime.tick();clock+=60000;await runtime.tick();
+ assert.deepEqual(collected,[{symbol:raw.code,provider:'tencent'}]);
+});
+
+test('the original 870-stock scope saves all 4350 matured windows within the unchanged event budget',t=>{
+ const cfg=setup(t),originDay='2026-10-23',originAt=Date.parse(originDay+'T18:45:00+08:00');
+ cfg.calendarFile=path.join(path.dirname(cfg.root),'synthetic-capacity-calendar.json');
+ fs.writeFileSync(cfg.calendarFile,JSON.stringify({schemaVersion:1,exchange:'SSE',source:'synthetic-capacity-not-official',
+  from:'2026-01-01',to:'2026-12-31',sessions:require('../config/research-calendar-2026.json').sessions,observedAt:'2026-01-01T00:00:00Z'}));
+ const raw=Array.from({length:870},(_,i)=>({code:String(600000+i),price:10,quoteSource:'tencent',tradeDate:originDay,
+  quoteAt:originAt-1000,receivedAt:originAt-999,priceBasis:'unadjusted',canTrade:false}));
+ const frozen=freezeProducerPublication(cfg.root,publication('trend-pool',raw,originAt,{sourceDay:originDay}),
+  {now:originAt,authorize:allowed,calendarFile:cfg.calendarFile});
+ const last=frozen.data.rows[0].tasks.at(-1).target,now=Date.parse(last+'T16:10:00+08:00');
+ const dates=require('../src/core/research-calendar-source').readResearchCalendar({asOf:now,symbol:'600000',calendarFile:cfg.calendarFile})
+  .tradeDates.filter(d=>d>originDay&&d<=last);
+ const bars=dates.map(date=>({date,open:10,high:11,low:9,close:9.5,volume:1000,
+  knownAt:Date.parse(date+'T15:20:00+08:00'),corporateAction:false,corporateActionKnownAt:now-4000}));
+ // In-memory synthetic input isolates serialization capacity; the original
+ // producer freeze and derived-outcome writer below really commit/read back.
+ // The real validated-source reader has separate original tests, not replaced.
+ const observations=raw.map((row,i)=>({kind:'analysis',hash:store.digest(['synthetic',row.code]),recordedAt:now,
+  data:{asOf:now-2000,symbol:row.code,provider:'tencent',observationHash:String(i).padStart(64,'0'),priceBasis:'unadjusted',bars}}));
+ const read=store.readEvents;let result;
+ store.readEvents=function(root,...args){return root===cfg.workspaceRoot?observations:read.call(this,root,...args);};
+ try{result=dailyReview({...cfg,day:originDay,now:now+1000,save:true});}
+ finally{store.readEvents=read;}
+ assert.equal(result.producerReview.rows.length,870);assert.equal(result.producerReview.taskCount,4350);
+ assert.equal(result.producerReview.rows.flatMap(row=>row.tasks).filter(task=>task.status==='observed').length,4350);
+ const event=store.readEvents(path.join(cfg.root,originDay)).find(e=>e.hash===result.producerReview.reviewHash);
+ assert.equal(event.data.facts.flatMap(row=>row.tasks).length,4350);
+ assert.ok(event.data.outcomeReceipts.length<=870);assert.ok(Buffer.byteLength(JSON.stringify(event))<2*1024*1024);
+ assert.equal(event.data.performanceCertified,false);assert.equal(event.data.netReturn,null);
+});
+
 test('both complete independent lists retain original raw rows and five task identities without certifying an unavailable center',t=>{
  const cfg=setup(t),centralAt=Date.parse(day+'T10:10:00+08:00');
  const center=freezeBoard(cfg.root,{authority:'fayo-decision-center',schemaVersion:1,day,calculatedAt:centralAt,sessionOpen:true,

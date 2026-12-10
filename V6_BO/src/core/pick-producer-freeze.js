@@ -127,7 +127,7 @@ function freezeProducerPublication(root,input,{now=Date.now(),authorize,calendar
   now,beforeCommit:authorize,beforeCommitLocked:({events:locked})=>locked.filter(same).at(-1)?.hash===last?.hash});
 }
 
-function reviewProducerPublications({root,day,now=Date.now(),events,save=false,authorize,summaryOnly=false}={}){
+function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Date.now(),events,save=false,authorize,summaryOnly=false}={}){
  const history=events||store.readEvents(directory(root,day),{asOf:now}),freezes=history.filter(e=>e.data.type===TYPE);
  const cases=new Map();
  for(const event of freezes){
@@ -150,9 +150,47 @@ function reviewProducerPublications({root,day,now=Date.now(),events,save=false,a
   if(!p.completePublishedList&&p.sourceDay){const codes=new Set(p.rows.filter(row=>row.code).map(row=>row.code));for(const item of cases.values())if(item.producer===p.producer&&item.sourceDay===p.sourceDay&&!codes.has(item.code)&&item.currentStatus!=='withdrawn')item.currentStatus='unconfirmed-in-later-publication';}
   for(const removed of p.withdrawn)for(const item of cases.values())if(item.producer===p.producer&&item.sourceDay===removed.sourceDay&&item.code===removed.code)item.currentStatus='withdrawn';
  }
- const rows=[...cases.values()].map(row=>({...row,tasks:row.tasks.map(task=>({...task,
-  status:task.status!=='registered'?task.status:now<task.dueAt?'pending-close':'awaiting-original-evidence',
-  changePct:null,netReturn:null,performanceCertified:false}))}));
+ const needsHistory=[...cases.values()].some(row=>row.canObserve&&row.priceBasis==='unadjusted'&&
+  ['tencent','eastmoney'].includes(row.source)&&row.tasks.some(task=>task.status==='registered'&&task.dueAt<=now));
+ let historyStatus='not-needed',observations=[];
+ if(needsHistory){
+  if(typeof workspaceRoot!=='string')historyStatus='unavailable';
+  else try{observations=store.readEvents(workspaceRoot,{asOf:now});historyStatus='available';}
+  catch{historyStatus='unavailable';}
+ }
+ const bySource=new Map();
+ for(const event of observations){
+  const key=JSON.stringify([event.data?.symbol,event.data?.provider]),group=bySource.get(key)||[];
+  group.push(event);bySource.set(key,group);
+ }
+ const calendars=new Map(),needed=new Map();
+ const rows=[...cases.values()].map(row=>({...row,tasks:row.tasks.map(task=>{
+  const pending={...task,status:task.status!=='registered'?task.status:now<task.dueAt?'pending-close':'awaiting-original-evidence',
+   changePct:null,netReturn:null,performanceCertified:false};
+  if(task.status!=='registered'||now<task.dueAt)return pending;
+  const missing=[];
+  if(!row.canObserve)missing.push('ORIGINAL_SELECTION_EVIDENCE_INCOMPLETE');
+  if(row.priceBasis!=='unadjusted')missing.push('ORIGINAL_PRICE_BASIS_UNVERIFIED');
+  if(!['tencent','eastmoney'].includes(row.source))missing.push('ORIGINAL_PROVIDER_UNSUPPORTED');
+  if(!Number.isFinite(row.price)||row.price<=0)missing.push('ORIGINAL_SELECTION_PRICE_UNAVAILABLE');
+  if(missing.length)return {...pending,missingOriginal:missing};
+  if(historyStatus!=='available')return {...pending,outcomeStatus:'source-unavailable'};
+  if(!calendars.has(row.code))calendars.set(row.code,readResearchCalendar({asOf:now,symbol:row.code,calendarFile}));
+  const calendar=calendars.get(row.code),index=calendar.tradeDates.indexOf(row.sourceDay),sessions=index<0?[]:calendar.tradeDates.slice(index+1);
+  if(!sessions.length||sessions[task.days-1]!==task.target)return {...pending,
+   outcomeStatus:calendar.status==='available'?'calendar-conflict':'calendar-unavailable',calendarEvidenceHash:calendar.metadata?.sha256??null};
+  // The original central review already enforces source, basis, full window,
+  // original receipt times, suspension, corrections and corporate actions.
+  // Reuse it without giving independent research a formal/performance license.
+  const outcome=require('./daily-pick-review').reviewOriginalPriceWindow(row,sessions,task.days,
+   bySource.get(JSON.stringify([row.code,row.source]))||[],now);
+  if(outcome.status==='missing-bar'){
+   const key=row.source+'/'+row.code,prior=needed.get(key);
+   if(!prior||task.target<prior.target)needed.set(key,{symbol:row.code,provider:row.source,target:task.target});
+  }
+  return {...pending,...outcome,id:task.id,status:outcome.status==='missing-bar'?'awaiting-original-evidence':outcome.status,
+   outcomeStatus:outcome.status,calendarEvidenceHash:calendar.metadata?.sha256??null,netReturn:null,performanceCertified:false};
+ })}));
  const producerCounts=Object.fromEntries([...producers].map(producer=>{
   const originals=freezes.filter(e=>e.data.producer===producer),group=rows.filter(r=>r.producer===producer);
   return [producer,{status:originals.length?'observed-publications':'unobserved',publications:originals.length,
@@ -163,13 +201,29 @@ function reviewProducerPublications({root,day,now=Date.now(),events,save=false,a
  const result={scope:'independent-dated-producers',status:freezes.length?'recorded':'no-producer-freeze',
   centralCoverageCertified:false,performanceCertified:false,producerCounts,
   freezeCount:freezes.length,sourceHashes:freezes.map(e=>e.hash),rows:summaryOnly?[]:rows,
-  taskCount:rows.reduce((n,r)=>n+r.tasks.length,0),reviewHash:null};
+  taskCount:rows.reduce((n,r)=>n+r.tasks.length,0),...(freezes.length?{historyStatus,needed:[...needed.values()]}:{}),reviewHash:null};
  if(save&&freezes.length){
   if(typeof authorize!=='function'||!authorize())throw Error('主实例授权已失效');
+  // Five windows frequently share one validated source receipt. Factor only
+  // its repeated representation, not task identities or original evidence.
+  // This keeps the existing 870-stock scope inside the original event budget.
+  const outcomeReceipts=[],receiptIndices=new Map();
+  const compactTask=t=>{
+   const task={id:t.id,status:t.status};
+   if(t.missingOriginal)task.missingOriginal=t.missingOriginal;
+   if(t.outcomeStatus){
+    const receipt=[t.source??null,t.receivedAt??null,t.archiveHash??null,t.observationHash??null,t.calendarEvidenceHash??null];
+    const key=JSON.stringify(receipt);let index=receiptIndices.get(key);
+    if(index===undefined){index=outcomeReceipts.length;receiptIndices.set(key,index);outcomeReceipts.push(receipt);}
+    task.observation=[t.outcomeStatus,t.changePct,t.ohlc?[t.ohlc.open,t.ohlc.high,t.ohlc.low,t.ohlc.close]:null,index];
+   }
+   return task;
+  };
   const facts=rows.map(r=>({producer:r.producer,code:r.code,strategyVersion:r.strategyVersion,firstFreezeHash:r.firstFreezeHash,
-   versions:r.versions.map(v=>v.freezeHash),currentStatus:r.currentStatus,tasks:r.tasks.map(t=>({id:t.id,status:t.status}))}));
-  const key=store.digest([result.sourceHashes,facts]),last=history.filter(e=>e.data.type===OUTCOMES).at(-1);
-  const data=last?.data.key===key?last.data:{type:OUTCOMES,day,key,checkedAt:now,sourceHashes:result.sourceHashes,facts};
+   versions:r.versions.map(v=>v.freezeHash),currentStatus:r.currentStatus,tasks:r.tasks.map(compactTask)}));
+  const key=store.digest([result.sourceHashes,facts,outcomeReceipts]),last=history.filter(e=>e.data.type===OUTCOMES).at(-1);
+  const data=last?.data.key===key?last.data:{type:OUTCOMES,day,key,checkedAt:now,sourceHashes:result.sourceHashes,facts,
+   outcomeFormat:'producer-original-price-windows-v1',outcomeReceipts,performanceCertified:false,netReturn:null};
   const event=store.appendEvent(directory(root,day),'diagnostic',data,{requestId:last?.data.key===key?last.requestId:store.digest([OUTCOMES,day,last?.hash||null,key]),
    now,beforeCommit:authorize,beforeCommitLocked:({events:locked})=>locked.filter(e=>e.data.type===OUTCOMES).at(-1)?.hash===last?.hash&&
     JSON.stringify(locked.filter(e=>e.data.type===TYPE).map(e=>e.hash))===JSON.stringify(result.sourceHashes)});
