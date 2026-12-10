@@ -1,0 +1,48 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const source=fs.readFileSync(process.env.V6_TEST_KLINE_BASELINE_PATH||require.resolve('../server.js'),'utf8');
+function fn(name){let a=source.indexOf('function '+name+'(');assert.ok(a>=0,name);if(source.slice(a-6,a)==='async ')a-=6;return source.slice(a,source.indexOf('\n}\n',a)+2);}
+const at=text=>Date.parse(text+'+08:00'),bar=date=>({date,open:10,high:11,low:9,close:10,volume:100});
+function harness(start){
+ let clock=at(start),calls=0,failed=false;
+ class Clock extends Date{constructor(...args){super(...(args.length?args:[clock]));}static now(){return clock;}}
+ const stock={src:'tx',adjust:'qfq',receivedAt:at('2026-12-10T15:30:00'),rows:[bar('2026-12-10')]};
+ const c=vm.createContext({Date:Clock,path,console,S:{klines:new Map([['000001',stock]])},_klineAt:new Map([['000001',stock.receivedAt]]),
+ _klineFreshGate:new Map(),_klineReadMeta:new Map(),KLINE_CACHE:'/fixture',KLINE_INTRADAY_TTL:300000,
+ latestTradeDate:()=>new Date(clock+28800000).toISOString().slice(0,10),klineLastDate:rows=>rows?.at(-1)?.date||'',
+ isTradeDay:date=>![0,6].includes(date.getUTCDay())&&date.toISOString().slice(0,10)!=='2026-12-10',
+ isMarketOpenNow:()=>{const d=new Date(clock+28800000),m=d.getUTCHours()*60+d.getUTCMinutes();return m>=570&&m<=690||m>=780&&m<=910;},
+ fs:{readFileSync(){throw Error('no disk');},writeFileSync(){}},_klineWriteErr(){},
+ em:{fetchKline:async()=>{calls++;if(failed)throw Error('isolated unavailable');const day=new Date(clock+28800000).toISOString().slice(0,10);return {src:'tx',adjust:'qfq',receivedAt:clock,rows:[bar(day)]};}},
+ klineSet:(code,k)=>c.S.klines.set(code,k)});
+ vm.runInContext(fn('prevTradeDay')+'\n'+fn('klineRows'),c);
+ return {c,read:()=>c.klineRows('000001'),at:text=>{clock=at(text);},fail:value=>{failed=value;},calls:()=>calls};
+}
+test('pre-open daily reads use the previous actual trading session and do not query a not-yet-formed current bar',async()=>{
+ const h=harness('2026-12-11T09:20:00');
+ // A calendar-declared holiday is skipped, rather than assuming yesterday.
+ h.c.S.klines.set('000001',{src:'tx',adjust:'qfq',receivedAt:at('2026-12-09T15:30:00'),rows:[bar('2026-12-09')]});
+ const rows=await h.read();assert.equal(rows[0].date,'2026-12-09');assert.equal(h.calls(),0);
+ assert.equal(h.c._klineReadMeta.get('000001').targetDate,'2026-12-09');
+ h.at('2026-12-11T09:30:00');const current=await h.read();assert.equal(current.at(-1).date,'2026-12-11');assert.equal(h.calls(),1);
+});
+test('an intraday source failure retries after the existing bounded TTL instead of locking K-lines until close',async()=>{
+ const h=harness('2026-12-11T10:00:00');h.fail(true);assert.equal((await h.read())[0].date,'2026-12-10');assert.equal(h.calls(),1);
+ h.fail(false);h.at('2026-12-11T10:04:59');await h.read();assert.equal(h.calls(),1);
+ h.at('2026-12-11T10:05:00');assert.equal((await h.read())[0].date,'2026-12-11');assert.equal(h.calls(),2);
+ assert.equal(h.c._klineFreshGate.has('000001'),false);
+});
+test('lunch and reversed clocks do not bypass backoff and source outages never fabricate a current bar',async()=>{
+ const h=harness('2026-12-11T11:30:00');h.fail(true);await h.read();
+ h.at('2026-12-11T12:30:00');assert.equal((await h.read())[0].date,'2026-12-10');assert.equal(h.calls(),1);
+ h.at('2026-12-11T11:29:00');await h.read();assert.equal(h.calls(),1);
+ h.at('2026-12-11T13:00:00');assert.equal((await h.read())[0].date,'2026-12-10');assert.equal(h.calls(),2);
+ assert.equal(h.c._klineReadMeta.get('000001').cacheLayer,'held-after-source-failure');
+});
+
+test('a weekend already resolved to the latest real session never skips back an extra trading day',async()=>{
+ const h=harness('2026-12-13T08:00:00');h.c.latestTradeDate=()=> '2026-12-11';
+ h.c.S.klines.set('000001',{src:'tx',adjust:'qfq',receivedAt:at('2026-12-11T15:30:00'),rows:[bar('2026-12-11')]});
+ assert.equal((await h.read())[0].date,'2026-12-11');assert.equal(h.calls(),0);
+ assert.equal(h.c._klineReadMeta.get('000001').targetDate,'2026-12-11');
+});
