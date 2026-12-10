@@ -137,3 +137,13 @@ test('actual refresh admits CLS only to readonly review, leaving the original st
    reason:'源原因',reasonTradeDate:'2026-11-13',reasonSource:'cls',reasonDateStatus:'matched',sectorTags:['板块甲','板块乙']}))};
  const a=admission(rows,{cls});await a.run();assert.equal(a.state.ztPool.length,37);assert.equal(a.state.ztReviewPool.length,38);assert.equal(a.state.ztReviewPool[37].reason,'源原因');assert.equal(a.state.ztPool[0].reason,undefined);
 });
+
+test('limit-up pool restriction skips same-family curl but retains independent unverified THS observations',async()=>{
+ let curlCalls=0,thsCalls=0;
+ const c=vm.createContext({Date,EMX:'https://eastmoney.invalid',get:async()=>{throw Object.assign(Error('restricted'),{code:'MARKET_RESTRICTED'});},
+ curlGet:async()=>{curlCalls++;throw Error('must not bypass cooldown');},fetchZTPoolThs:async()=>{thsCalls++;return [{code:'000001',price:10}];},_srcWarn(){},require:require('node:module').createRequire(path.join(root,'em.js'))});
+ vm.runInContext(fn(emSource,'fetchZTPool'),c);const rows=await c.fetchZTPool('20261113');
+ assert.equal(curlCalls,0);assert.equal(thsCalls,1);assert.equal(rows.length,1);
+ assert.equal(rows[0].sourceDateStatus,'unknown');assert.equal(rows[0].tradeDate,null);assert.equal(rows[0].canNotify,false);
+ c.fetchZTPoolThs=async()=>[];await assert.rejects(c.fetchZTPool('20261113'),{code:'MARKET_RESTRICTED'});
+});

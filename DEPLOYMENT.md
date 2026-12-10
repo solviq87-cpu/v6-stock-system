@@ -1,3 +1,5 @@
+> 2026-12-10 · 独立全系统体检组合候选：从dev630ae50d完整保留#966/#967/#969现有修复，原分支和正常整合历史另存archive/fayo-assembled-reviewed-20261210。新增组合需自身准确HEAD原完整CI/浏览器/覆盖及正常合并；原单分支证据保留不冒充组合通过。生产仍20261205aa，完整备份因socket拒绝，422资金/正式送达/真机/全域恢复未验收，不部署。来源、回退和未完成见docs/validation/fayo-system-health-20261210/INTEGRATION.md；不重启原182验收。
+
 > 2026-12-10 · 当前必要CI/恢复断点：#964已正常forward c0a274ed（仅3原fixture/合同），#965仅检查点及正常继承该上游；原28/28与新组合37/37是本地证据，准确新HEAD原全门禁未完成。网关新ops-extended ec2783b8已于12:38:52实际compiled==disk、无额外recover；新全root旧Dec9包恢复在inspect拒绝RESTORE_UNSAFE_OR_UNSUPPORTED_TAR_TYPE，1530ms不是恢复RTO。不得据此称旧tar损坏/全恢复或删成员绕过；旧SHRINK与309字节对象未知继续保留，业务修复未上线，正式161/182不变。
 
 > 2026-12-10 · #965必要CI修复：仅缩HANDOFF唯一current至原4000字符内，完整旧文移marker外历史details，budget不变。原#964三fixture失败由其独立线修；#965实际15091/15087过/4失败中检查点超界由本线修，不冒称原native已pass。原9文件网关已于12:35:05.104Z签名commit1.6.3，备份su-backup-1796906105085-59022103，先前12:35:59 PID57895旧06baa与disk不一致的pending证据保留；12:38:52.270 PID25790实际compiled ops-extended47395B/ec2783b8与disk同、exactMatch=true，由自然启动激活，未额外recover；仅该模块范围，新fullroot隔离恢复尚未返回，F03/F07未签。原full-baseline SHRINK/309字节对象unknown保留，F02仍pending且反向接受建议撤回，正式161/182。本文档修复未生产操作。
@@ -1443,3 +1445,14 @@ E1 续作冻结代码 0e22a1f6：12次提交/45文件，原财报补证、严格
 > 2026-12-10 · 原L28七个实际选股发布入口冻结补缺（本地候选）：基线78ad0696dfbd3f10529c898fba36237444a9cf90；原中央只冻结准入卡片，不能覆盖全部原candidate/trend及五个独立名单。原七发布点同步冻结完整原行，沿同一runtime/授权worker/私有diagnostic journal登记1/3/5/10/20；主15秒/扫描代次、旧unavailable及中央分母不改，缺quoteAt/basis不补、晚采不倒填、不认证收益。Node22本地组合71/71及原worker相关17/17已过，完整准确HEAD原CI/浏览器/审查/合并和真实生产次日链待验；正式161/182，本项新增0。未生产部署、重启、采集、推送、交易或新增费用；回退成组撤hook/helper/runtime/worker/metadata/投影，保留全部旧及新增合法私有档案。详情见docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L28_PUBLISHED_PRODUCER_FREEZE_20261210.md。
 
 原182专项工程收口仅文档与Git成果保全，不启动生产发布。历史161及另线既有F02登记保留；独立大体检PR966/967/969不受本收口改动。清单与未解边界见docs/validation/original182-final-closeout-20261210/README.md。
+
+
+## 2026-12-10 全系统体检独立首批（未部署）
+原pushAll拒绝审计补证券与signalRefs，原发送、策略和权限不变，无迁移。验证及生产基线见[本批记录](docs/validation/fayo-system-health-20261210/README.md)。全量门禁及恢复连续性未通过不得部署；回退仅本批程序增量，保全全部私有历史。
+
+第二批未部署：em.js独立供应商故障隔离、server技术观察新闻依赖与连板逐股高度门禁、现有私密运维告警及operational-health-failures.js同批发布/回退。无新数据格式迁移、源、收件人或费用。原309字节/SHRINK和完整恢复阻塞仍有效；不得用定向测试代替完整发布门禁。
+
+独立大体检恢复：原逐提交状态写者只增加官方作业投影有界等待，权限/唯一SHA/失败拒绝不变；原CI源码与门禁回执分别保存。新备份在inventory因网关socket拒绝，无生产替换，完整恢复与发布仍阻塞。见独立体检README。
+> 2026-12-10 · 本批仅修nova共用个股详情与搜索可发现性：基线489bc260d43dc931c613c933158c6592ac68192e。原K线响应已返回的开高低收按各股原日期/来源/复权口径展示；成交量/额只在原单位明确时展示，盘中取得的bar不因晚间读取变成收盘，历史有效数据保留原日。客户端无有效策略结论仅显示中性状态，原后台15秒/风控/交易/推送门禁与真实风险不变；去除四条默认等待和无内容研究卡，保留公告入口、资料缺失与原功能。手机增加文字搜索入口，退出搜索主动收起输入焦点。本分支未部署，不更改正式161/182；用户iPhone回执属原生产版本的部分证据，未代签新源码。只运行相关增量验证；回退本批前端/对应回归即可，保留全部合法业务档案。
+
+架构与涨停池隔离后续候选：后台loadSystemPickRules改用src/core/system-pick-rules.mjs，同批发布/回退server.js及该纯模块；前端与原API字段保持。em涨停池单源冷却不再禁止独立观察备用，但未知日期不提升权限。证据及未解问题见docs/validation/fayo-system-health-20261210/RISK_REGISTER.md；未生产部署。

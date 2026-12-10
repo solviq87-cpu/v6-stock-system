@@ -171,7 +171,7 @@ async function fetchAllStocksOnce() {
   //          ② FULL_MIN_OK 提到 4800，东财部分页不再被误判为全量；
   //          ③ 东财降为兜底，腾讯补价兜底。
   //    数据准确性：新浪 HQ 为实时行情标准源，pct/现价/流通市值均准确；北交所(8/4/92)一并纳入（全量）。
-  let best = [], lastErr = null;
+  let best = [], lastErr = null, restriction = null;
   // ① 首选：新浪全A（含北交所，全量、稳定）
   try {
     const s = await fetchAllStocksSina();
@@ -180,7 +180,7 @@ async function fetchAllStocksOnce() {
       best = s;
       console.error('[em] 新浪全A仅 ' + s.length + ' 只（不足' + FULL_MIN_OK + '），转东财兜底');
     }
-  } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e; console.error('[em] 新浪全A异常，转东财:', e && e.message); }
+  } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') restriction ||= e; console.error('[em] 新浪全A异常，转东财:', e && e.message); }
 
   // ② 东财只跑一轮，分页器自带缺页重试。保留两路中覆盖较大的单源快照。
   let eastmoney = [];
@@ -188,17 +188,18 @@ async function fetchAllStocksOnce() {
     eastmoney = (await fetchAllStocksEM()) || [];
     if (eastmoney.length >= FULL_MIN_OK) return eastmoney;
     if (eastmoney.length > best.length) best = eastmoney;
-  } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e; lastErr = e; }
+  } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') restriction ||= e; lastErr = e; }
   // ③ 腾讯使用已缓存的代码清单补价。资金字段仍以东财原记录为依据。
   if (best.length || fs.existsSync(UNIVERSE_CACHE)) {
     try {
       const filled = await fetchAllStocksTx(eastmoney, best);
       if (filled && filled.length >= FULL_MIN_OK) return filled;
       if (filled && filled.length > best.length) best = filled;
-    } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e; console.error('[em] 腾讯补价失败:', e.message); }
+    } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') restriction ||= e; console.error('[em] 腾讯补价失败:', e.message); }
   }
   if (best.length >= FULL_MIN_USE) { console.error('[em] 全A仅取到 ' + best.length + ' 只，降级使用'); return best; }
   console.error('[em] 全A全渠道失败:', lastErr ? lastErr.message : '样本不足');
+  if (!best.length && restriction) throw restriction;
   return best;
 }
 
@@ -595,15 +596,16 @@ async function fetchZTPool(date) {
       totalCount:j.data.tc,tradeDate,receivedAt});
     return rows;
   };
+  let restriction = null;
   try {
     const r = parse(await get(u));
     if (r && r.length) return r;
-  } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e; }
+  } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') restriction = e; }
   // Node 通道被反爬/断连 → curl 子进程（同 fetchBoardStocks 的策略）
-  try {
+  if (!restriction) try {
     const r = parse(await curlGet(u, 12000));
     if (r && r.length) return r;
-  } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e; }
+  } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') restriction = e; }
   // 东财两条路都不通 → 同花顺涨停池
   // ⛔ 铁律③ 兜底不许静默：涨停池是全项目涨跌停计数的唯一权威源（东财封板池 tc）。
   //    三源（东财 Node 通道 → 东财 curl 通道 → 同花顺兜底）全空时返回 [] 本身是诚实的
@@ -613,6 +615,7 @@ async function fetchZTPool(date) {
   let t = [];
   try { t = await fetchZTPoolThs(date); } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e;
     _srcWarn('涨停池·同花顺兜底抛错', `东财双通道已不通，同花顺兜底又抛错：${(e && e.message) || e} —— 返回空池，调用方须按「未确认」处理`);
+    if (restriction) throw restriction;
     return [];
   }
   // This adapter has no supplier session field. Retain rows as unknown-date
@@ -620,6 +623,7 @@ async function fetchZTPool(date) {
   if (t.length) return t.map(row => ({...row, tradeDate: null, sourceTradeDate: null,
     sourceDateStatus: 'unknown', receivedAt: Date.now(), canTrade: false, canNotify: false}));
   _srcWarn('涨停池·三源全空', `东财 EMX 双通道 + 同花顺兜底均无数据（date=${date}）—— 返回空池，调用方须按「未确认」处理，⛔ 不可直接判今日无涨停`);
+  if (restriction) throw restriction;
   return [];
 }
 
@@ -1168,48 +1172,30 @@ function _klineAllSrcFail(code, e) {
   }
 }
 async function _fetchKlineCore(code, days = 95) {
-  // 东财已判死：直接腾讯/同花顺，别浪费 26 秒
-  // ⚠️ 2026-10-02 修：原来这里只试腾讯就 return —— 腾讯一旦也挂，这个函数在东财熔断期内
-  //    就是彻底死的（返回 undefined），所有依赖 K 线的模块整片空白。补上同花顺兜底。
-  if (emKlineDown()) {
-    try { const k = await fetchKlineTx(code, days); if (k && k.rows && k.rows.length) { k.fallback = true; return k; } } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e; }
+  // A supplier restriction belongs to its governor family. It must not skip
+  // independent, already configured sources; each physical call still goes
+  // through that source's governor (including persisted cooldowns).
+  const sources = emKlineDown() ? [['tx', fetchKlineTx], ['ths', fetchKlineThs]]
+    : [['em', fetchKlineEM], ['tx', fetchKlineTx], ['ths', fetchKlineThs]];
+  let restriction = null;
+  for (const [source, fetch] of sources) {
     try {
-      const k = await fetchKlineThs(code, days);
-      if (k && k.rows && k.rows.length) { k.fallback = true; return k; }
-    } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e; }
-    // Do not reopen an active circuit or repeat the same fallback requests.
-    _klineAllSrcFail(code, '东财熔断，腾讯/同花顺均无有效日线');
-    return null;
+      const k = await fetch(code, days);
+      if (k && k.rows && k.rows.length) {
+        if (source === 'em') _emKlineOk(); else k.fallback = true;
+        return k;
+      }
+      if (source === 'em') _emKlineBad();
+    } catch (error) {
+      if (error && error.code === 'MARKET_RESTRICTED') restriction ||= error;
+      else if (source === 'em') _emKlineBad();
+    }
   }
-  try {
-    const k = await fetchKlineEM(code, days);
-    if (k && k.rows && k.rows.length) { _emKlineOk(); return k; }
-    _emKlineBad();
-  } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e;
-    _emKlineBad();
-    // 东财挂了 → 腾讯 → 同花顺（不再把腾讯当唯一的最后一道防线）
-    try {
-      const k = await fetchKlineTx(code, days);
-      if (k && k.rows && k.rows.length) { k.fallback = true; return k; }
-    } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e; }
-    const k2 = await fetchKlineThs(code, days);
-    if (k2 && k2.rows && k2.rows.length) { k2.fallback = true; return k2; }
-    throw e;
-  }
-  // 东财返回空（没抛错）也要有数据：腾讯 → 同花顺
-  try {
-    const k = await fetchKlineTx(code, days);
-    if (k && k.rows && k.rows.length) { k.fallback = true; return k; }
-  } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e; }
-  try {
-    const k = await fetchKlineThs(code, days);
-    if (k && k.rows && k.rows.length) { k.fallback = true; return k; }
-    _klineAllSrcFail(code, '三源均无有效日线');
-    return null;
-    // ⛔ 铁律③ 兜底不许静默：走到这里 = 东财返回空 + 腾讯失败 + 同花顺失败，三源全挂。
-    //    返回 null 本身是诚实的（不拿假数据冒充），但**没有任何日志** —— 全A补K线时每只都静默 null，
-    //    运维只看到「K线拉不到/陈旧」却查不到是三源全挂。逐票调用故 60 秒限频 + 累计计数。
-  } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e; _klineAllSrcFail(code, e); return null; }
+  _klineAllSrcFail(code, '配置的独立日线来源均不可用');
+  // Preserve the restriction for the bounded batch stop when no independent
+  // source could serve the request. Never retry a blocked family via curl.
+  if (restriction) throw restriction;
+  return null;
 }
 
 // ── 批量拉取 K 线（全市场补齐专用）──────────────────────────────────────
@@ -1312,7 +1298,7 @@ async function fetchAuctionTicks(code, targetTradeDate) {
 async function fetchBatchSnapshot(codes) {
   const requested = [...new Set(codes)], chosen = new Map();
   const txAttempted = new Set();
-  let lastError;
+  let lastError, restriction;
   const refresh = now => {
     for (const [code, row] of chosen) {
       const current = batchQuoteAtPublication(row, now);
@@ -1352,7 +1338,8 @@ async function fetchBatchSnapshot(codes) {
       const rows = await fetchRows(wanted), now = Date.now();
       refresh(now);
       collect(rows, wanted, now, provider);
-    } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e;
+    } catch (e) {
+      if(e?.code==='MARKET_RESTRICTED')restriction ||= e;
       lastError = e;
       batchQuoteWarn(provider, wanted, classifyNetErr(String(e && e.message || e)));
     }
@@ -1373,14 +1360,15 @@ async function fetchBatchSnapshot(codes) {
       const now = Date.now();
       refresh(now);
       collect(rows, remaining, now, 'research');
-    } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e;
+    } catch (e) {
+      if(e?.code==='MARKET_RESTRICTED')restriction ||= e;
       lastError = e;
       batchQuoteWarn('research', remaining, 'unavailable');
     }
   }
   // One clock for the entire published batch, after every request/backup read.
   refresh(Date.now());
-  if (!chosen.size && lastError) throw lastError;
+  if (!chosen.size && (restriction || lastError)) throw restriction || lastError;
   return requested.map(code => chosen.get(code)).filter(Boolean);
 }
 

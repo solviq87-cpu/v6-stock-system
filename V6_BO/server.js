@@ -240,14 +240,14 @@ function freezeRecommendationRows(rows, historical = false) {
     ...(row.participationPlan?{participationPlan:row.participationPlan}:{})
   }));
 }
-function freezeNewsRecommendationRows(rows) {
-  return Object.freeze((Array.isArray(rows)?rows:[]).map(row=>Object.freeze({code:row&&row.code,name:row&&row.name,
+function freezeNewsRecommendationRows(rows, coverageRequired = true) {
+  return Object.freeze((Array.isArray(rows)?rows:[]).map(row=>Object.freeze({code:row&&row.code,name:row&&row.name,newsCoverageRequired:coverageRequired&&row?.newsCoverageRequired!==false,
     sector:typeof row?.sector==='string'?row.sector:null,industry:typeof row?.industry==='string'?row.industry:null,
     sectorSource:typeof row?.sectorSource==='string'?row.sectorSource:null,sectorAsOf:Number.isSafeInteger(row?.sectorAsOf)?row.sectorAsOf:null,sectors:Object.freeze(Array.isArray(row?.sectors)?row.sectors.filter(x=>typeof x==='string').slice(0,16):[])})));
 }
 function newsRecommendationSendOptions(rows, options = {}) {
   const planned=typeof bindParticipationRows==='function'?bindParticipationRows(Array.isArray(rows)?rows:[]):null;
-  return {...options,newsRecommendationRows:freezeNewsRecommendationRows(rows),
+  return {...options,newsRecommendationRows:freezeNewsRecommendationRows(rows,options.newsCoverageRequired!==false),
     ...(planned?{participationRows:Object.freeze(planned.map(row=>Object.freeze({...row})))}:{})};
 }
 function recommendationSendOptions(rows, options = {}, historical = false) {
@@ -5172,7 +5172,7 @@ function laLogic(c) {
   return `自学依据: ${c.laWhy} → 次日涨≥3% ${c.laP}%（全市场基准${c.laBase}%）`;
 }
 
-const loadSystemPickRules = () => import('./public/nova/system-picks.mjs');
+const loadSystemPickRules = () => import('./src/core/system-pick-rules.mjs');
 async function followSystemPicks(picked, poolDay, scanIsCurrent = () => true) {
   if (isReplica() || !isContinuousTrading()) return;
   const tradeDay = aShareCalendarDate();
@@ -10984,10 +10984,19 @@ function pushAll(text, force, opts) {
     govReleaseAll(opts && opts.undo || []);
     for (const mod of (Array.isArray(opts && opts.modDay) ? opts.modDay : opts && opts.modDay ? [opts.modDay] : [])) modDayRelease(mod);
     const news=delivery.newsReview;
+    // Keep the original structured identity when evidence denies dispatch.
+    // Never recover identity from message text or borrow a newer quote.
+    const rejectedRows=Array.isArray(opts?.recommendationRows)?opts.recommendationRows:[];
+    const rejectedRefs=rejectedRows.filter(row=>/^\d{6}$/.test(row?.code||'')).map(row=>({code:row.code,
+      ...(typeof row.type==='string'?{type:row.type}:{}),
+      ...(Number.isSafeInteger(row.triggerAt)&&row.triggerAt>0?{ts:row.triggerAt}:{}),
+      ...(/^[a-f0-9]{64}$/.test(row.signalId||'')?{signalId:row.signalId}:{})}));
     if(news)_pushLast={ret:false,sent:false,why:news.status==='blocked'?'当前有效利空命中，股票推荐已暂停':'新闻状态未知，股票推荐已暂停',t:Date.now()};
     pushLog('推荐证据未通过·不外发', '[原始行缺失或不可用]', {note:news?'新闻避险：'+news.reason:delivery.kind,
       ...(news?{extra:{codes:news.reviews.map(row=>row.code).filter(code=>/^\d{6}$/.test(code||'')),newsRisk:{status:news.status,reason:news.reason,
-        rows:news.reviews.slice(0,30).map(row=>({code:row.code,status:row.status,reason:row.reason,matches:row.matches.slice(0,8)}))}}}:{})});
+        rows:news.reviews.slice(0,30).map(row=>({code:row.code,status:row.status,reason:row.reason,matches:row.matches.slice(0,8)}))},signalRefs:rejectedRefs}}
+        :{extra:{codes:[...new Set(rejectedRefs.map(row=>row.code))],signalRefs:rejectedRefs,
+          deliveryRejection:{stage:'evidence-review',reason:delivery.kind}}})});
     return false;
   }
   text = delivery.text;
@@ -17896,8 +17905,9 @@ function reviewRecommendationNews(row,now=Date.now(),retry=0){
   const unknown=reason=>({schemaVersion:1,code:/^\d{6}$/.test(String(row&&row.code||''))?String(row.code):null,status:'unknown',canRecommend:false,reason,matches:[],scope:'direct-security-and-explicit-sector',verified:false});
   if(!Number.isSafeInteger(now)||now<=0||now>8e15||!row||!/^\d{6}$/.test(String(row.code||'')))return unknown('NEWS_REVIEW_INPUT_INVALID');
   const coverage=S.news&&S.news.riskSnapshot;
-  if(!coverage||coverage.status!=='available'||coverage.columnsComplete!==true||coverage.source!=='eastmoney-fast-news'||
-    !Number.isSafeInteger(coverage.checkedAt)||coverage.checkedAt<=0||coverage.checkedAt>now||now-coverage.checkedAt>300000)return unknown('NEWS_SNAPSHOT_UNAVAILABLE_OR_STALE');
+  const coverageAvailable=!!coverage&&coverage.status==='available'&&coverage.columnsComplete===true&&coverage.source==='eastmoney-fast-news'&&
+    Number.isSafeInteger(coverage.checkedAt)&&coverage.checkedAt>0&&coverage.checkedAt<=now&&now-coverage.checkedAt<=300000;
+  if(!coverageAvailable&&row.newsCoverageRequired!==false)return unknown('NEWS_SNAPSHOT_UNAVAILABLE_OR_STALE');
   let state;try{state=newsEvidenceCurrent();}catch{return unknown('NEWS_EVIDENCE_UNAVAILABLE');}
   if(!state||state.unknown||!(state.latest instanceof Map))return unknown('NEWS_EVIDENCE_UNAVAILABLE');
   const validSector=value=>typeof value==='string'&&value.trim().length>=2&&value.trim().length<=80&&!['未知','其他','行业待核实','全A','全市场','个股','A股','-','—'].includes(value.trim());
@@ -17970,8 +17980,9 @@ function reviewRecommendationNews(row,now=Date.now(),retry=0){
       unavailable?'unavailable':issuerDisclosureReview.limited?'limited':docs.length?'no-literal-clue-found':'not-observed';
   }
   return {schemaVersion:1,code,status:matches.length?'blocked':'available',canRecommend:matches.length===0,
-    reason:matches.length?'CURRENT_NEGATIVE_NEWS':'NO_CURRENT_NEGATIVE_NEWS',matches,issuerDisclosureReview,checkedAt:now,
-    snapshotCheckedAt:coverage.checkedAt,sectorAssociation:{status:sectors.size?'available-unverified':'unknown',values:[...sectors],basis:sectorBasis},scope:'direct-security-and-explicit-sector',verified:false};
+    reason:matches.length?'CURRENT_NEGATIVE_NEWS':coverageAvailable?'NO_CURRENT_NEGATIVE_NEWS':'TECHNICAL_OBSERVATION_NEWS_COVERAGE_UNAVAILABLE',matches,issuerDisclosureReview,checkedAt:now,
+    coverageStatus:coverageAvailable?'available':'unknown',coverageRequired:row.newsCoverageRequired!==false,
+    snapshotCheckedAt:coverage?.checkedAt??null,sectorAssociation:{status:sectors.size?'available-unverified':'unknown',values:[...sectors],basis:sectorBasis},scope:'direct-security-and-explicit-sector',verified:false};
 }
 function newsSupportsCode(code){
   const state=newsEvidenceCurrent();
@@ -19787,7 +19798,7 @@ function pushYiEr() {
   }
   // ⛔ 面板「一进二」卡片已经在上面的 refreshStrategyCards 里刷好了（含完整候选：
   //    主线强度/封单/资金/涨停逻辑），此处不再重复写 —— 推送与展示彻底分家。
-  if (pushAll(msg, false, newsRecommendationSendOptions(toPush,{ private: true })) !== false) {
+  if (pushAll(msg, false, newsRecommendationSendOptions(toPush,{ private: true, newsCoverageRequired:false })) !== false) {
     yierSentDate = ds;
     S.yierYesterday = { date: ds, items: toPush.map(x => ({ code: x.code, name: x.name, sector: x.sector, role: x.role, prob: x.prob })) };
   }
@@ -19991,9 +20002,10 @@ function pushLianbanRelay() {
   const items = S.lianbanList || [];
   if (!items.length) return;
   // 三进四条件：必须有最高板≥7的证据
-  const hasSan = items.some(x => x.level === 3);
-  if (hasSan && !(items[0] && items[0].maxLb >= 7)) return;
-  const toPush = reviewedRows(items, 'dated-observation').slice(0, 5);
+  // This height rule belongs to each third-board candidate, not the batch.
+  // A rejected third-board observation cannot veto independent second boards.
+  const eligible = items.filter(x => x.level !== 3 || (Number.isFinite(x.maxLb) && x.maxLb >= 7));
+  const toPush = reviewedRows(eligible, 'dated-observation').slice(0, 5);
   if (!toPush.length) return;
   const msg = buildLianbanRelayMessage(toPush);
   if (!msg) return;
@@ -20001,7 +20013,7 @@ function pushLianbanRelay() {
     try { logSignal('lianban', x.code, x.name, x.price, x.prob, learningSignalExtra(x, { role: x.role, sector: x.sector, sealRatio: x.sealRatio, level: x.level })); } catch {}
   }
   // ⛔ 同上面一进二：卡片已在 refreshStrategyCards 里刷新（推送被拦下面板照样有得看），此处不重复写。
-  if (pushAll(msg, false, newsRecommendationSendOptions(toPush,{ private: true })) !== false) {
+  if (pushAll(msg, false, newsRecommendationSendOptions(toPush,{ private: true, newsCoverageRequired:false })) !== false) {
     erjinSanSentDate = ds;
     S.lianbanYesterday = { date: ds, items: toPush.map(x => ({ code: x.code, name: x.name, sector: x.sector, role: x.role, prob: x.prob, level: x.level })) };
   }
@@ -21994,10 +22006,15 @@ async function init() {
     if (pushedToday(new RegExp('健康告警 · ' + label))) { _healthAlerted[k] = true; return; }  // 落盘流水：跨重启只响一次
     _healthAlerted[k] = true;
     const boot = new Date(_bootAt);
-    pushAll(`═══ ⚠️ 健康告警 · ${label} ═══\n${text}\n` +
+    const queued=pushAll(`═══ ⚠️ 健康告警 · ${label} ═══\n${text}\n` +
       `本实例启动于 ${boot.getHours()}:${String(boot.getMinutes()).padStart(2, '0')}，现在 ${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2, '0')}。\n` +
       `系统会继续周期性尝试自动补推；数据源持续未恢复时，也可在面板手动补发。\n（本告警每天每类只发一次）`,
-      true, { private: true });
+      true, { private: true, onReceipt:receipt=>{
+        // Confirmed non-send may retry at the existing minute cadence. Unknown
+        // transport outcomes retain the reservation to avoid duplicate alerts.
+        if(receipt?.notSent===true||receipt?.status==='rejected')delete _healthAlerted[k];
+      } });
+    if(queued===false)delete _healthAlerted[k];
   };
   // —— 补推：每日复盘（与 10895 行定时器同一表达式，含 10-06 修：数据没回来绝不空推）——
   const _healthHealReview = async () => {
@@ -22062,6 +22079,9 @@ async function init() {
   const _pushHealthTick = async () => {
     if (isReplica()) return;                                   // 推送执行者只有线上主实例
     const d = new Date(), t = d.getHours() * 60 + d.getMinutes(), ds = todayStr();
+    const faults=require('./src/core/operational-health-failures').operationalHealthFailures({tasks:_taskState,labels:TASK_RULE,
+      news:S.news?.riskSnapshot,lastPush:_pushLast,now:Date.now()});
+    if(faults.length)_healthAlert('operational','扫描与供数',faults.join('\n')+'\n报价和选股资格保持原门禁；未执行补股或过期信号重放。');
     for (const R of PUSH_HEALTH_RULE) {
       try {
         if(!originalReportHealthExpected(R.key))continue;

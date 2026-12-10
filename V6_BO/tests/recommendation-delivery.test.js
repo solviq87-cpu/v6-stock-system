@@ -95,7 +95,15 @@ test('an originally missing or prohibited row never becomes an approved historic
  for(const patch of [{quoteAt:null},{canNotify:false},{mode:'simulated'},{volume:0},{receivedAt:at-2000}]){
   const e=engine(),opts=e.c.recommendationSendOptions([row(patch)],{undo:[{code:'000001',type:'pool'}],modDay:'pool'});
   e.set(at+180000);assert.equal(e.c.pushAll('当前可买',true,opts),false);assert.equal(e.sends.length,0);
-  assert.equal(e.releases.length,2);assert.ok(e.logs.some(entry=>entry[0]==='推荐证据未通过·不外发'));
+  assert.equal(e.releases.length,2);
+  const rejected=e.logs.find(entry=>entry[0]==='推荐证据未通过·不外发');
+  assert.ok(rejected);
+  assert.deepEqual(Array.from(rejected[2].extra.codes),['000001']);
+  const ref=rejected[2].extra.signalRefs[0];
+  assert.equal(ref.code,'000001');assert.equal(ref.signalId,'a'.repeat(64));
+  assert.equal(ref.ts,at);assert.equal(ref.type,'趋势票');
+  assert.equal(rejected[2].extra.deliveryRejection.stage,'evidence-review');
+  assert.equal(rejected[2].extra.deliveryRejection.reason,'unverified-original-trigger');
  }
 });
 test('manual resend is an explicit historical observation even when its original row remains fresh',async()=>{

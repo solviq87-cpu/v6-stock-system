@@ -391,3 +391,24 @@ test('the merged private queue preserves the current recommendation quote expiry
  x.advance(16000);x.dispatchPrivate();await new Promise(setImmediate);
  assert.equal(x.sends.length,0);assert.equal(x.releases.length,1);assert.equal(x.privateQueues[0].running,false);
 });
+
+test('dated technical observations keep known risk checks without requiring fresh positive-news coverage',async t=>{
+ const x=fixture(t);await x.refresh([]);x.advance(300001);
+ const row=x.row();
+ const mandatory=x.c.newsRecommendationSendOptions([row],{private:true});
+ assert.equal(x.c.prepareRecommendationDelivery('技术观察',mandatory).ok,false);
+ const optional=x.c.newsRecommendationSendOptions([row],{private:true,newsCoverageRequired:false});
+ const delivery=x.c.prepareRecommendationDelivery('带原日期技术观察',optional);
+ assert.equal(delivery.ok,true);assert.equal(delivery.canRecommend,false);
+ assert.equal(delivery.newsReview.reviews[0].coverageStatus,'unknown');
+ assert.equal(delivery.newsReview.reviews[0].reason,'TECHNICAL_OBSERVATION_NEWS_COVERAGE_UNAVAILABLE');
+ assert.equal(x.c.pushAll('带原日期技术观察',false,optional),true);
+ await new Promise(setImmediate);assert.equal(x.sends.length,1);
+});
+for(const fault of ['negative','damaged'])test('optional technical news coverage never bypasses '+fault+' evidence',async t=>{
+ const x=fixture(t);await x.refresh(fault==='negative'?[x.raw()]:[]);x.advance(300001);
+ if(fault==='damaged')x.c.newsEvidenceCurrent=()=>({unknown:true,latest:new Map()});
+ const opts=x.c.newsRecommendationSendOptions([x.row()],{private:true,newsCoverageRequired:false});
+ assert.equal(x.c.pushAll('带原日期技术观察',false,opts),false);
+ assert.equal(x.sends.length,0);
+});
