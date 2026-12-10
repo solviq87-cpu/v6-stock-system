@@ -134,3 +134,12 @@ test('board-card consumers use one committed quote batch, not independent or cac
   S.stocks=[quote(14)];S.stocksAt=103;S.stocksVersion='d';
   releaseBoard([f.board]);await bzPending;assert.equal(S.buzhang,oldBz);
 });
+
+test('relay third-board height veto is per security and never vetoes eligible second boards',()=>{
+ const e=engine();e.c.S.lianbanList=[dated({code:'000001',level:3,maxLb:4}),dated({code:'000002',level:2,maxLb:4})];
+ e.c.pushLianbanRelay();assert.equal(e.sent.length,1);assert.equal(e.logged.length,1);assert.equal(e.logged[0][1],'000002');
+ for(const maxLb of [4,undefined,NaN]){
+  const blocked=engine();blocked.c.S.lianbanList=[dated({level:3,maxLb})];blocked.c.pushLianbanRelay();assert.equal(blocked.sent.length,0);
+ }
+ const allowed=engine();allowed.c.S.lianbanList=[dated({level:3,maxLb:7})];allowed.c.pushLianbanRelay();assert.equal(allowed.sent.length,1);
+});

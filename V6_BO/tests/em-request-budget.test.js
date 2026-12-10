@@ -82,15 +82,15 @@ test('real EM transport reserves concurrent starts atomically across history and
   assert.deepEqual(h.starts.map(row => row.at), [0, 1000, 2000, 3000, 4000, 5000]);
 });
 
-for (const status of [429, 403]) test(`HTTP ${status} stops retries, aliases, curl and later source fallback`, async () => {
+for (const status of [429, 403]) test(`HTTP ${status} stops retries, aliases and curl within the restricted family; independent sources keep their own budget`, async () => {
   const h = fixture({respond: () => ({status, headers: {'retry-after': '120'}, body: '{}'})});
   const result = rejected(h.api.fetchBatchSnapshot(['000001']));
   await h.advance(10000); const error = await result;
   assert.equal(error.code, 'MARKET_RESTRICTED'); assert.equal(error.status, status);
   assert.equal(error.resumeAt, epoch + (status === 429 ? 120000 : 900000));
-  assert.equal(h.starts.length, 1);
+  assert.equal(h.starts.length, 2);
   const queued = await rejected(h.api.get('https://82.push2.eastmoney.com/fixture'));
-  assert.equal(queued.code, 'MARKET_RESTRICTED'); assert.equal(h.starts.length, 1);
+  assert.equal(queued.code, 'MARKET_RESTRICTED'); assert.equal(h.starts.length, 2);
 });
 
 test('ordinary network retries each consume the same provider budget and stop after three attempts', async () => {
@@ -117,7 +117,7 @@ test('curl observes a restriction even when the transfer fails and always remove
   const result = rejected(h.api.fetchBatchSnapshot(['000001']));
   await h.advance(2000); const error = await result;
   assert.equal(error.code, 'MARKET_RESTRICTED'); assert.equal(error.resumeAt, epoch + 181000);
-  assert.deepEqual(h.starts.map(row => row.transport), ['node', 'curl']);
+  assert.deepEqual(h.starts.filter(row=>row.url.includes('eastmoney.com')).map(row => row.transport), ['node', 'curl']);
   assert.ok(h.temporary.every(dir => !fs.existsSync(dir)));
 });
 
@@ -143,7 +143,7 @@ test('curl header and cleanup errors cannot hide a restriction or activate anoth
   const result = rejected(h.api.fetchBatchSnapshot(['000001']));
   await h.advance(2000); const error = await result;
   assert.equal(error.code, 'MARKET_RESTRICTED'); assert.equal(error.status, 403);
-  assert.deepEqual(h.starts.map(row => row.transport), ['node', 'curl']);
+  assert.deepEqual(h.starts.filter(row=>row.url.includes('eastmoney.com')).map(row => row.transport), ['node', 'curl']);
   assert.ok(h.temporary.every(dir => !fs.existsSync(dir)));
 });
 
@@ -176,7 +176,9 @@ test('automatic and concurrent full-market callers share one supplier round', as
   const outcome = rejected(primary);
   await h.advance(1000);
   assert.equal((await outcome).status,429);
-  assert.equal(h.starts.length,1);
+  assert.equal(h.starts.length,2);
+  assert.equal(h.starts.filter(row=>row.url.includes('sina.com.cn')).length,1);
+  assert.equal(h.starts.filter(row=>row.url.includes('eastmoney.com')).length,1);
   assert.match(h.starts[0].url,/sina\.com\.cn/);
 });
 
@@ -227,10 +229,10 @@ test('both fallback sources empty: active EM circuit never reopens or duplicates
   assert.equal(h.starts.length,2); assert.ok(h.starts.every(x=>!x.url.includes('eastmoney.com')));
   assert.equal(h.api.emKlineDown(),true);
 });
-test('explicit supplier restriction still stops the current Kline chain', async () => {
+test('all independently restricted Kline sources stop the batch without bypassing either cooldown', async () => {
   const h=fixture({respond:()=>({status:429})}); openEmCircuit(h);
   const p=rejected(h.api.fetchKline('000001',2)); await h.advance(2000);
-  assert.equal((await p).code,'MARKET_RESTRICTED'); assert.equal(h.starts.length,1);
+  assert.equal((await p).code,'MARKET_RESTRICTED'); assert.equal(h.starts.length,2);
   assert.equal(new URL(h.starts[0].url).hostname,'web.ifzq.gtimg.cn');
 });
 
@@ -256,4 +258,18 @@ test('identical EM funds inputs share one request, distinct scopes do not merge'
  await h.advance(2000);const [x,y,z]=await Promise.all([a,b,c]);
  assert.equal(h.starts.length,2);assert.equal(x[0].today,0);assert.equal(y[0].today,0);assert.equal(z[0].today,1);
  assert.equal(x[0].retrievedAt,y[0].retrievedAt);assert.notEqual(x[0],y[0]);
+});
+
+test('Eastmoney restriction does not prevent a valid independent Tencent Kline', async () => {
+ const h=fixture({respond:url=>url.includes('eastmoney.com')?{status:429}:{body:JSON.stringify(txBars)}});
+ const p=h.api.fetchKline('000001',2);await h.advance(4000);
+ const r=await p;assert.equal(r.src,'tx');assert.equal(r.fallback,true);
+ assert.equal(h.starts.filter(x=>x.url.includes('eastmoney.com')).length,1);
+ assert.ok(h.starts.some(x=>x.url.includes('gtimg.cn')));
+});
+test('Tencent restriction during EM circuit still permits independent THS, without retrying Tencent',async()=>{
+ const h=fixture({respond:url=>url.includes('10jqka.com.cn')?{body:thsBars}:{status:429}});openEmCircuit(h);
+ const p=h.api.fetchKline('000001',2);await h.advance(4000);
+ assert.equal((await p).src,'ths');assert.equal(h.starts.length,2);
+ assert.equal(h.starts.filter(x=>x.url.includes('gtimg.cn')).length,1);
 });

@@ -124,8 +124,9 @@ export function linkedDecisionPanel(ctx,{compact=false,when=()=>true}={}){
 
 export function conclusionBar(row,{day,now=Date.now()}={}){
  const result=stockConclusion(row||{},{day,now});
+ if(result!==row?.conclusion)return h('p',{class:'fy-stock-assessment-status','data-conclusion':'unknown'},'暂无有效策略结论 · 可先查看行情与历史走势');
  return h('section',{class:'fy-stock-conclusion','data-conclusion':result.label,'aria-label':'个股结论'},
-  h('strong',{},result===row?.conclusion?result.label:'待核验 · 暂时回避'),h('span',{},result.reason),
+  h('strong',{},result.label),h('span',{},result.reason),
   h('dl',{},(result.evidence||[]).map(e=>h('div',{},h('dt',{},e.label||e.kind),h('dd',{},e.text||'待核验')))));
 }
 

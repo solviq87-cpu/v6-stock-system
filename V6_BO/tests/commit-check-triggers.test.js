@@ -113,7 +113,7 @@ test('a new ref validates only its exact head, not unrelated historical ancestor
 function publisherFixture(n, missing = false) {
   const shas=Array.from({length:n},(_,i)=>commitSha(i+1)), statuses=[];
   const jobs=shas.filter((_,i)=>!missing||i!==0).map(sha=>({name:'per-sha-'+sha,status:'completed',conclusion:'success'}));
-  const globals={context:{repo:{owner:'solviq87-cpu',repo:'v6-stock-system'},runId:123},process:{env:{COVERAGE_SHAS:JSON.stringify(shas),GITHUB_RUN_ATTEMPT:'1'}},github:{rest:{actions:{listJobsForWorkflowRunAttempt:async()=>({data:{total_count:jobs.length,jobs}})},repos:{createCommitStatus:async args=>{statuses.push(args);}}}},core:{summary:{addRaw(){return this;},async write(){}}}};
+  const globals={setTimeout:fn=>queueMicrotask(fn),context:{repo:{owner:'solviq87-cpu',repo:'v6-stock-system'},runId:123},process:{env:{COVERAGE_SHAS:JSON.stringify(shas),GITHUB_RUN_ATTEMPT:'1'}},github:{rest:{actions:{listJobsForWorkflowRunAttempt:async()=>({data:{total_count:jobs.length,jobs}})},repos:{createCommitStatus:async args=>{statuses.push(args);}}}},core:{summary:{addRaw(){return this;},async write(){}}}};
   return {globals,shas,statuses};
 }
 test('merge-size publisher requires and records one successful job per SHA',async()=>{

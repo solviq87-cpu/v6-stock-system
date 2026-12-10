@@ -1,0 +1,43 @@
+{
+  "node": "24.22.3",
+  "initialFull": {
+    "tests": 15068,
+    "pass": 15025,
+    "fail": 38,
+    "cancelled": 0,
+    "skipped": 5
+  },
+  "initialFullExit": 1,
+  "initialFailureCause": "TypeScript absent at start; runner native Python lacks model dependencies",
+  "rechecks": {
+    "ci": {
+      "tests": 31,
+      "pass": 31,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "historicalModel": {
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "modelSuites": {
+      "tests": 60,
+      "pass": 56,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 4
+    }
+  },
+  "targetedSenderAndNews": {
+    "tests": 60,
+    "pass": 60,
+    "fail": 0
+  },
+  "staticCheck": "npm run check exit 0",
+  "fullGreen": false,
+  "note": "Selective rechecks do not replace exact-head complete CI/browser/startup/production acceptance. Optional model suites remain skipped; no added model dependencies."
+}
