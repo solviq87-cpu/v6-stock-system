@@ -201,7 +201,7 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
  const result={scope:'independent-dated-producers',status:freezes.length?'recorded':'no-producer-freeze',
   centralCoverageCertified:false,performanceCertified:false,producerCounts,
   freezeCount:freezes.length,sourceHashes:freezes.map(e=>e.hash),rows:summaryOnly?[]:rows,
-  taskCount:rows.reduce((n,r)=>n+r.tasks.length,0),historyStatus,needed:[...needed.values()],reviewHash:null};
+  taskCount:rows.reduce((n,r)=>n+r.tasks.length,0),...(freezes.length?{historyStatus,needed:[...needed.values()]}:{}),reviewHash:null};
  if(save&&freezes.length){
   if(typeof authorize!=='function'||!authorize())throw Error('主实例授权已失效');
   // Five windows frequently share one validated source receipt. Factor only
