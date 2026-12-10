@@ -1,3 +1,5 @@
+> 2026-12-10 · 第二独立线联合续作：dev04bfea4b（#982主线全绿），仅app.js搜索焦点与查询保持修复，原34双端用户路径通过；新增离线日志计数工具不属于运行依赖。在线SW原no-store重验保留，不碰#986认领的卡片/图表/SW或其他线server。#983保护JSON为待批准提案、当前集成administration读取403；历史日志指定文件ENOENT/尾部有限零匹配不能证明无泄露。准确候选门禁待PR，无生产动作或新费用。回退仅撤本批表现/工具，保留所有数据和其他线成果。见docs/validation/fayo-independent-followup-20261210/README.md。
+
 > 2026-12-10 · 第二独立线诊断隐私修复候选：从dev8fb71777，仅client-error-diagnostics.js脱敏Webhook路径及合法Basic凭据，普通源码URL和正文保持；无配置/存储格式/依赖变化，与server/K线/发送器在途成果独立。原匿名错误路由与共享内容安全消费者56/56通过，准确HEAD完整门禁待PR。运行发布仅需该模块，回退仅撤该模块，保留全部新增合法数据；历史错误日志是否已有凭据未验，不自动清理日志。未部署/重启/回滚/发送/增费；原完整恢复门禁保持。详见docs/validation/fayo-independent-audit-20261210/README.md。
 
 > 2026-12-10 · 盘中正式技术信号候选：接dev3c79ac15，修复正式行冻结忽略显式新闻依赖选项及govTake上游无条件完整快照阻断；六个原技术入口、similar/abmove中央类型按原规则独立审核，未知覆盖仍记unknown、已知风险/档案门禁不撤。并修冲板/起涨同步未发锁不退、起涨跨日永久去重。113/113定向、server语法/diff通过，准确完整门禁/合并及生产待验。详见docs/validation/fayo-system-health-20261210/INTRADAY_NEWS_DEPENDENCY.md。未发送、交易或新增费用；422资金与完整恢复仍未解决。

@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const { createFixture } = require('../tests/helpers/v6-studio-fixture');
+const { checkCommandFocus } = require('./helpers/command-focus-browser.cjs');
 const output = process.env.FAYO_USER_PATH_OUTPUT;
 const report = {fixture:'isolated-server',physicalDevices:false,paths:[],externalRequests:[],pageErrors:[]};
 function snapshot(page, file) {
@@ -60,6 +61,7 @@ async function exercise(browser, server, width, expectedPreference) {
       await page.getByRole('button',{name:'进入绯曜',exact:true}).click();
       await page.locator('.fy-product-title h1').waitFor();
     });
+    await step('全局搜索键盘与迟到收藏',()=>checkCommandFocus(page));
     await step('市场行情',async()=>{
       await route('/pulse/market-overview','实时行情');
       await main.getByText('行情来源与补采状态',{exact:true}).click();
@@ -174,7 +176,7 @@ async function exercise(browser, server, width, expectedPreference) {
     const persisted=await exercise(browser,server,1440);
     await exercise(browser,server,390,persisted);
     assert.deepEqual(report.pageErrors,[]);assert.deepEqual(report.externalRequests,[]);
-    assert.equal(report.paths.length,32);
+    assert.equal(report.paths.length,34);
   }finally{
     await browser?.close();await server.close();
     if(output)fs.writeFileSync(path.join(output,'native-paths.json'),JSON.stringify(report,null,2)+'\n');
