@@ -7554,20 +7554,25 @@ async function scanBigMoneyInner() {
   }
   // 备用快照源（新浪/腾讯）不带主力资金字段 → 先用东财 push2 给"交投最活跃头部"补齐，再扫描
   const hasFlow = base.filter(s => fundsNumber(s.mainPct) !== null).length > base.length * 0.3;
+  let fundsSupplement = null;
   if (!hasFlow) {
     const top = [...base].sort((a, b) => (b.amount || 0) - (a.amount || 0)).slice(0, 700);
     try {
       const flows = await em.fetchBatchFlowEM(top.map(s => s.code));
       requireCurrent();
+      fundsSupplement = flows.fundsCoverage || null;
       const fm = new Map(flows.map(f => [f.code, f]));
       let n = 0;
       for (const s of top) {
         const f = fm.get(s.code); if (!f) continue;
         applyObservedFunds(s, f);
-        n++;
+        if (fundsNumber(f.today) !== null && fundsNumber(f.pct) !== null) n++;
       }
       console.log(`[bigmoney] push2 补齐主力资金 ${n}/${top.length} 只`);
-    } catch (e) { console.error('[bigmoney] push2补齐失败:', e.message); }
+    } catch (e) {
+      fundsSupplement = e.fundsCoverage || null;
+      console.error('[bigmoney] push2补齐失败:', e.message);
+    }
     requireCurrent();
     base = top;
   }
@@ -7705,7 +7710,7 @@ async function scanBigMoneyInner() {
   const coldN = list.filter(x => x.heat && x.heat.cold).length;
   const heavyN = list.filter(isHeavy).length;
   S.bigMoney = {
-    time: new Date().toLocaleTimeString('zh-CN'), source, items: list,
+    time: new Date().toLocaleTimeString('zh-CN'), source, items: list, fundsSupplement,
     stat: { down: downN, cold: coldN, heavy: heavyN, total: list.length }
   };
   staleMark('bigMoney', 'fresh');
@@ -22000,7 +22005,7 @@ async function init() {
   //   · 告警去重双保险：本进程 Map + pushedToday 落盘流水（跨重启同一天同类只响一次）。
   //   · 副本整段不跑：推送执行者只有线上主实例。
   const _healthAlerted = {};
-  const _healthAlert = (key, label, text) => {
+  const _healthAlert = (key, label, text, recoveryText) => {
     const k = todayStr() + '|' + key;
     if (_healthAlerted[k]) return;
     if (pushedToday(new RegExp('健康告警 · ' + label))) { _healthAlerted[k] = true; return; }  // 落盘流水：跨重启只响一次
@@ -22008,7 +22013,7 @@ async function init() {
     const boot = new Date(_bootAt);
     const queued=pushAll(`═══ ⚠️ 健康告警 · ${label} ═══\n${text}\n` +
       `本实例启动于 ${boot.getHours()}:${String(boot.getMinutes()).padStart(2, '0')}，现在 ${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2, '0')}。\n` +
-      `系统会继续周期性尝试自动补推；数据源持续未恢复时，也可在面板手动补发。\n（本告警每天每类只发一次）`,
+      `${recoveryText || '系统会继续周期性尝试自动补推；数据源持续未恢复时，也可在面板手动补发。'}\n（本告警每天每类只发一次）`,
       true, { private: true, onReceipt:receipt=>{
         // Confirmed non-send may retry at the existing minute cadence. Unknown
         // transport outcomes retain the reservation to avoid duplicate alerts.
@@ -22080,8 +22085,14 @@ async function init() {
     if (isReplica()) return;                                   // 推送执行者只有线上主实例
     const d = new Date(), t = d.getHours() * 60 + d.getMinutes(), ds = todayStr();
     const faults=require('./src/core/operational-health-failures').operationalHealthFailures({tasks:_taskState,labels:TASK_RULE,
-      news:S.news?.riskSnapshot,lastPush:_pushLast,trace:require('./src/core/runtime-trace').read({recent:128}),now:Date.now()});
+      news:S.news?.riskSnapshot,lastPush:_pushLast,
+      trace:require('./src/core/runtime-trace').read({recent:128}),now:Date.now()});
     if(faults.length)_healthAlert('operational','扫描与供数',faults.join('\n')+'\n报价和选股资格保持原门禁；未执行补股或过期信号重放。');
+    // A prior news/scan warning must not consume today's funds outage notice.
+    const fundsFaults=require('./src/core/operational-health-failures').operationalHealthFailures({
+      fundsSupplement:S.bigMoney?.fundsSupplement,now:Date.now()});
+    if(fundsFaults.length)_healthAlert('funds','资金补采',fundsFaults.join('\n'),
+      '采集按原调度及供应商退避重试；未补造资金、扩大收件人或重放过期信号。');
     for (const R of PUSH_HEALTH_RULE) {
       try {
         if(!originalReportHealthExpected(R.key))continue;

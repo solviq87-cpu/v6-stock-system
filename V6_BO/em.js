@@ -1523,7 +1523,7 @@ function curlGet(u, timeoutMs = 8000, referer, asBytes = false) {
 //    以前只推 f62 这一个数字，等于把"主力内部打架"这种关键信息直接丢掉。
 async function fetchBatchFlowEM(codes) {
   const requested=[...new Set((Array.isArray(codes)?codes:[]).filter(code=>typeof code==='string'&&/^\d{6}$/.test(code)))];
-  const wireCodes=[...requested].sort();
+  const wireCodes=[...requested].sort(), startedAt=Date.now();
   const chunks = [];
   for (let i = 0; i < wireCodes.length; i += 100) chunks.push(wireCodes.slice(i, i + 100));
   const one = async batch => {
@@ -1536,10 +1536,9 @@ async function fetchBatchFlowEM(codes) {
       return {j,retrievedAt:Date.now()};
     });
     if (!Array.isArray(j?.data?.diff)) {
-      // ⛔ 铁律③：批量主力资金（当日/5日/10日 + 四级单）整批取不到 → 返回 [] 是诚实的，
-      //    但原来静默无日志：表现为「资金硬门槛整批不达标/全票无资金流」，
-      //    排查时看不到是 push2 快照通道挂了还是真无资金（全A循环内故走 60s 限频）。
-      _srcWarn('批量资金流·两通道均失败', `本批 ${batch.length} 只（${batch[0]}…）Node/curl 双通道均无数据 —— 返回 []，调用方须按「无资金流」处理，⛔ 不拿 0 冒充`);
+      // This batch has no usable response. The outer receipt records failure;
+      // a wholly unavailable request must not look like a successful zero set.
+      _srcWarn('批量资金流·来源响应不可用', `同一东财来源的现有传输未返回有效响应；本批${batch.length}只，记录采集失败，不当作净流入为0`);
       return [];
     }
     const wanted=new Set(batch);
@@ -1553,9 +1552,55 @@ async function fetchBatchFlowEM(codes) {
       ...flowProvenance(retrievedAt)
     })));
   };
-  const results = await pool(chunks, one, 4);
-  const byCode=new Map(results.filter(Boolean).flat().map(row=>[row.code,row]));
-  return requested.map(code=>byCode.get(code)).filter(Boolean);
+  // The generic pool discards all completed batches when one worker is
+  // restricted and hides ordinary terminal failures as null. Own the outcome
+  // here while retaining that pool's original bound and ordinary retry limit.
+  let restriction=null;
+  const failures=new Map(),attempts=new Map();
+  const results=await pool(chunks,async (batch,index)=>{
+    if(restriction){if(!attempts.has(index))failures.set(index,'NOT_STARTED_SOURCE_RESTRICTED');return [];}
+    attempts.set(index,(attempts.get(index)||0)+1);
+    try{
+      const rows=await one(batch);failures.delete(index);
+      if(!rows.length)failures.set(index,'NO_USABLE_ROWS');
+      else if(rows.length<batch.length)failures.set(index,'PARTIAL_RESPONSE');
+      else if(rows.some(row=>!Number.isFinite(row.today)||!Number.isFinite(row.pct)))failures.set(index,'INCOMPLETE_TODAY_FIELDS');
+      return rows;
+    }catch(error){
+      const limited=error?.code==='MARKET_RESTRICTED';
+      failures.set(index,limited?'SOURCE_RESTRICTED':
+        /timeout|ECONN|ENOTFOUND|socket/i.test(String(error?.code||'')+' '+String(error?.message||''))?'TRANSPORT_FAILURE':'RESPONSE_UNAVAILABLE');
+      if(limited){restriction ||= error;return [];}
+      throw error; // Only ordinary failures retain the existing bounded retry.
+    }
+  },4);
+  const byCode=new Map(results.filter(Array.isArray).flat().map(row=>[row.code,row]));
+  const rows=requested.map(code=>byCode.get(code)).filter(Boolean);
+  const completeToday=rows.filter(row=>Number.isFinite(row.today)&&Number.isFinite(row.pct)).length;
+  const observed=rows.filter(row=>['today','pct','d5','d10','superNet','bigNet','midNet','smallNet'].some(key=>Number.isFinite(row[key]))).length;
+  const batches=chunks.map((codes,index)=>Object.freeze({index,codes:Object.freeze(codes.slice()),
+    attempts:attempts.get(index)||0,reasonCode:failures.get(index)||null,
+    returned:codes.filter(code=>byCode.has(code)).length,
+    missingCodes:Object.freeze(codes.filter(code=>!byCode.has(code))),
+    incompleteTodayCodes:Object.freeze(codes.filter(code=>byCode.has(code)&&
+      (!Number.isFinite(byCode.get(code).today)||!Number.isFinite(byCode.get(code).pct))))}));
+  const coverage=Object.freeze({schemaVersion:1,provider:'eastmoney',startedAt,finishedAt:Date.now(),
+    status:!requested.length?'empty-request':!rows.length?'unavailable':completeToday===requested.length?'observed':'partial',
+    requested:requested.length,returned:rows.length,observedMetricRows:observed,completeTodayRows:completeToday,
+    originalTimeKnownRows:rows.filter(row=>Number.isSafeInteger(row.sourceTimestamp)&&row.sourceTimestamp>0).length,
+    currentUseCertified:false,batches:Object.freeze(batches)});
+  if(requested.length&&!rows.length){
+    const error=Object.assign(new Error(restriction?'Market supplier temporarily restricted':'Eastmoney funds source unavailable'),
+      {code:restriction?'MARKET_RESTRICTED':'FUNDS_SOURCE_UNAVAILABLE',provider:'eastmoney',fundsCoverage:coverage});
+    if(restriction)for(const key of ['status','statusCode','resumeAt','stateUnavailable','restrictionOrigin']){
+      const value=restriction[key];
+      if(typeof value==='number'&&Number.isFinite(value)||typeof value==='boolean'||typeof value==='string'&&/^[a-z-]{1,60}$/.test(value))error[key]=value;
+    }
+    throw error;
+  }
+  // Compatible array API. Receipt clocks never replace a supplier funds clock.
+  Object.defineProperty(rows,'fundsCoverage',{value:coverage,enumerable:false});
+  return rows;
 }
 
 // 供应商订单大小分类的净额对比；净额不能证明投资者身份或总参与度。
