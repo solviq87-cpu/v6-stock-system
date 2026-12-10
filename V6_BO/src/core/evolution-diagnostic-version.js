@@ -35,6 +35,9 @@ const local=name=>name.startsWith('./')||name.startsWith('../');
 function permitted(relative){
  if(relative.split('/').some(p=>['data','node_modules','tests','.git','secrets'].includes(p)))return false;
  if(SEEDS.includes(relative))return true;
+ // The original public factor catalogue moved with its backend consumers.
+ // Permit that exact source asset, not arbitrary core JSON/private archives.
+ if(relative==='src/core/shortline-factor-catalog.json')return true;
  if(/\.(?:js|cjs|mjs)$/.test(relative))return /^(?:src|scripts|public\/nova)\//.test(relative)||!relative.includes('/');
  return /\.json$/.test(relative)&&/^(?:strategies|config|public\/nova)\//.test(relative)&&!/(?:\.local\.|secret|credential|access-token)/i.test(relative);
 }

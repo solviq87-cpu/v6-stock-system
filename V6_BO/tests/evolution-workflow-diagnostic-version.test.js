@@ -14,6 +14,19 @@ test('diagnostic identity includes the actual native models, indicators, risk, f
  assert.equal(files.size,m.files.length);assert.equal(m.runtime.node,process.versions.node);assert.match(m.fingerprint,/^[a-f0-9]{64}$/);assert.ok(m.files.every(f=>!path.isAbsolute(f.path)&&!f.path.startsWith('data/')));
  assert.ok(files.has('src/strategy/historical-indicator-dictionary.js'));
  assert.ok(files.has('src/core/ohlc-volatility-research.js'));
+ assert.ok(files.has('src/core/shortline-factor-catalog.json'));
+ assert.ok(!files.has('public/nova/shortline/catalog.json'));
+});
+test('the relocated source catalogue invalidates diagnostics while arbitrary core JSON remains forbidden',t=>{
+ const {root,write}=sources(t);
+ write('src/core/evolution-research-statistics.js',"require('./shortline-factor-catalog.json');\n");
+ write('src/core/shortline-factor-catalog.json','{"version":1}');
+ const first=fingerprint({root});
+ write('src/core/shortline-factor-catalog.json','{"version":2}');
+ assert.notEqual(fingerprint({root}),first);
+ write('src/core/evolution-research-statistics.js',"require('./private-fixture.json');\n");
+ write('src/core/private-fixture.json','{}');
+ assert.throws(()=>fingerprint({root}),e=>e.code==='DIAGNOSTIC_IMPLEMENTATION_UNAVAILABLE');
 });
 test('transitive implementation and rule/fee changes invalidate persisted diagnostic identity without executing code',t=>{
  const {root,write}=sources(t);
