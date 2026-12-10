@@ -421,6 +421,22 @@
 独立原41：#837已正常合并67939da5，正式23/41、余18；其14878/14878及69原浏览器属于原837准确组合。原41与Radar历史成果、全部证据和运行新增合法数据保留。生产仍沿用原身份、独立恢复、完整预检及回滚门禁；本次未部署、重启、实发、交易或增加费用。
 
 <!-- CURRENT_CHECKPOINT_START -->
+2026-12-10 · 正式132/141＋29/41＝161/182（88.46%），余21；只继承A17/L16正式新增（#942评论7582454237/7582471715），A23/A28及其他已结案不重计，Radar另账。完整原编号补集与证据：[正式增量](docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/closure-161-20261210/FORMAL_DELTA_161.json)。
+
+已正常合并dev：e6f46f9bf5daea059e2234dbb04b2b2ff37215b5（#963），与准确UI头548da214767672cf74b9b202cb64bd82a21195b6同树f9d3120802de94b7ce614d50ab38c1efe114fc21。原完整CI15073/15073、12作业，实际浏览器/覆盖/冒烟成功；此成功不代签后续stack。UI只修同有效runId＋symbol后台回读的details/焦点保持，手动换身份、撤权/离线清空不变；未生产部署。
+
+在途#964为L28有界候选9b9234889037fd24472daf3d61459746164cd9ec，直接继承UI548；#965为启动流水保留候选23c1107605364d058d7a2434d513f791c489abad，直接继承9b923。原fc456、ebf941分支/提交保留，未force。#964七发布点、原worker/journal、200/870行及512KiB/2MiB/4MiB界保持；富历史超界仍可拒绝，不认证七路全容量、真实日选或次日链。#965仅把启动merge上界显式设为两已读数组总长，helper原500、运行期默认1500、原去重身份/压实/通知规则不变；独立原链旧1/4→新4/4、相关69/69，均非整套CI或现场完成。
+
+当前真实失败必须继承：#964原生CI48543911861为15087项/15084过/3失败；#965 CI48544520770、verify149145524654为15091项/15087过/4失败。前三项是继承L28新hook后原pool、A36、system-pick测试夹具未适配，由remaining_gap_scan在独立线修，根审后forward继承，不修回em#960、不删除测试。#965独有第4项是当前检查点超过原4000字符预算；本线只压缩当前段、完整旧文移[历史全文](#checkpoint-pr965-before-budget-fix-20261210)，不提高budget。原resume-context前测4/5、预算失败；本修复后该原测试5/5及context:resume预算通过，本地回执另存，不冒称上述nativeCI已转绿。随后根通过正常merge继承#964已审fixture修复，重跑准确组合门禁；不得force/删除历史。
+
+现网业务仍20261205aa、server SHA77a483eb401f82fc811df5efd7528c2c7830452f7921f9331c25a400f70d348b；UI/L28/startup业务修复均未上线。原完整baseline验收真实SHRINK/ok=false/noDataLoss=false保留：11:51两pushlog副本266536字节→266227字节，309字节具体对象unknown；不能据后续两post样本119条outward状态记录保留就反证前置全量无损/真实送达。私有副本仅留私有目录，不恢复旧数据覆盖新记录，程序修复不等同F03/F07结案。
+
+网关新9文件已由原完整rollback8/真实hash核对/from1.6.0及新签名流程于12:35:05.104Z commit1.6.3，专属备份su-backup-1796906105085-59022103；目前仍pending activation，不以状态串/mtime/HTTP200宣称新ops-extended已加载，不额外recover诱发已知启动裁剪。需原真实自然平台boot后由compiled源哈希及当前进程/健康核对激活；固定文件集合稳定捕获和原reader子集不等于全18域、应用事务、外部卷或无损恢复。F02仍pending，反向接受建议撤回；main-isolate具名范围哈希不等于whole-process或完整运行/构建归属。
+
+下一步：分别收口#964夹具、#965检查点必要CI修复并正常forward集成；根核准确HEAD全门禁/同树后再正常合并。继续按原21项自身条件推进，纸面1/5/20/60不混每日1/3/5/10/20，L28不额外等待B21T+20。本文档工作线无生产写、恢复、重启、发送或新增费用。
+<!-- CURRENT_CHECKPOINT_END -->
+
+<details id="checkpoint-pr965-before-budget-fix-20261210"><summary>2026-12-10 · PR965预算修复前的完整旧检查点（历史全文，不覆盖上方当前状态）</summary>
 2026-12-10 · 当前pushlog启动保留独立stack候选：原冻结ebf9414409832ad6e16394b302be85a87e7b81dc及fix/pushlog-startup-preserve-20261210分支保留；新fix/pushlog-startup-l28-stack-20261210正常rebase到L28有界集成头9b9234889037fd24472daf3d61459746164cd9ec（直接上游UI548da214767672cf74b9b202cb64bd82a21195b6）。原四文件启动修复/回归/安全证据delta保持；server整体字节含上游七发布点，新增业务差异仍仅启动merge显式并集上界。下述69/69与原安全证据保存独立冻结时的范围/身份，不代签本组合完整门禁；root负责上游正常合并后retargetdev、准确受测树核对和正常合并。正式161/182、余21不变，本stack新增原编号0，未部署。
 2026-12-10 · F03原私有流水连续性缺口：以dev78ad0696dfbd3f10529c898fba36237444a9cf90独立准备最小启动保留候选。仅把server启动mergePushLogs显式传入两个已读数组长度之和，修正“启动不裁历史”注释与helper缺省500的冲突；helper原缺省500、ts/title/status去重及existing优先、原运行期默认1500/压实/清理/通知权限不变。原启动块与原atomicWrite/mirrorDurable/pushLogFlush的真实隔离磁盘链：旧1/4→新4/4；相关原生69/69、零失败/取消/跳过；原durable24/24、耐久9/9、cap6/6通过。额外旧load/codes/cloud脚本原基线同样失败，未删/降测试。准确本候选全CI/浏览器/覆盖/正常合并仍待根集成；root与独立交叉审查已对本最小范围无阻碍。证据见docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/PUSHLOG_STARTUP_RETENTION_FIX_20261210.json。
 现网业务仍20261205aa/server SHA77a483eb401f82fc811df5efd7528c2c7830452f7921f9331c25a400f70d348b，本次startup修复未部署。原受控网关已真实完整回退六文件并按记录还原1.6.0，再由原签名/Guardian于11:54:39完成八文件1.6.2（digest f9b60b4496226eb9c2a64efc485379523e01e825bb58fe12ec4786d70c53c960），原recover审计成功；没有手改版本/白名单。11:57运行时340条主isolate源码比较完成且哈希同磁盘，仅属该范围，不是whole-process身份。12:02:59原postdeploy_acceptance完整baseline真实返回SHRINK/ok=false/noDataLoss=false：pushlog及durable副本11:51的266536字节降至266227字节，309字节具体对象仍unknown；未以NO_BEFORE或局部匹配冒签无损，未用旧备份覆盖新数据。后续PID变化原因仍unknown。
@@ -436,7 +452,9 @@ UI阶段边界保留：当时L28由remaining_gap_scan在另一独立工作树继
 证据/完整21项续接入口：docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/closure-161-20261210/FORMAL_DELTA_161.json。原141剩A45、B01/B10/B21/B47、L01/L07/L19/L28；原41剩B03/B04/B05/C07/D03/D07/E03/F02/F03/F05/F06/F07。合法历史与源码包可复用，但无新源持续权限、无成熟真实日选、不把纸面1/5/20/60混成每日1/3/5/10/20。A45权利审查未新增报价请求；实际手机缺真实设备。
 #961阶段封存：专用网关当时原签名六文件升级1.6.1；最新1.6.2加载及SHRINK依赖以本检查点顶部为准。业务源码未发布，server.js仍版本20261205aa/SHA77a483eb401f82fc811df5efd7528c2c7830452f7921f9331c25a400f70d348b。原recover工具连接中断已由真实Guardian09:36:02.165Z成功审计补正；新Guardian35964于09:41:38.629Z启动晚于升级，task_query成功，旧缓存scope推定已解除；本轮未再重启，进程变化原因unknown。9项私有基线不变只证明这些文件，不等于18适用域完整恢复。现网owner仍managed-task；Git dev retired。旧发布任务已停用、COUNT1过去时程无next_run，托管私有journal/锁/其他旧计划任务身份、旧授权撤销及目标拒绝写入仍需原控制面。
 准确f15完整source包9313文件/230123862payload字节，ZIP141102634字节，SHAb2e9113689ceb7716f03db1cd3a68a8060688ea3d5c793446468187f2ac46a0d，原builder校验通过；Linux976文件/15958403字节、ZIP5614168字节、SHA6a2df7333ea1dcca6781b97a2e1d91efc97167fed38ae41a23317fcee9b8e570，逐ZIP/Git独立复核。F02固定673元数据已完成，仍缺实际加载绑定；独立只读候选Node22本地9/9，未安装。准确f15 Linux976文件已独立校验，原964文件隔离stage/preview真实失败于未变mjs的!==比较误判，随后abort成功，业务未commit。原门禁最小修复本地10/10、13原自检、8跨模块通过，未安装；上述f15预检时的1.6.1升级基线不兼容及管理界面平台错误为当时控制依赖；根后续原流程已解决并真实加载1.6.2，旧业务仍未发布，最新full_acceptance实测SHRINK另行阻塞后续部署。12个白名单外同SHA依赖保留，无需扩权；F03一致性恢复与保新回退仍待原控制。无新收费、交易或通知。
-<!-- CURRENT_CHECKPOINT_END -->
+
+</details>
+
 
 ## 2026-12-08 原837整合前检查点留档
 
