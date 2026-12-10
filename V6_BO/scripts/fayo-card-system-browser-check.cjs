@@ -21,12 +21,12 @@ const root=path.resolve(__dirname,'../public'),out=process.env.FAYO_CARD_QA_DIR|
     const {dailyCandleChart}=await import('/nova/daily-candle-chart.mjs');
     const main=h('main',{class:'fy-main'}),shell=h('div',{class:'fayo-app fy-reference-shell fy-product-shell','data-fy-theme':theme},main);document.body.append(shell);document.documentElement.dataset.fyTheme=theme;
     const rows=[{date:'2026-11-16',open:10,high:12,low:9,close:11},{date:'2026-11-17',open:11,high:11,low:11,close:11}];
-    const content=()=>[h('h2',{},'隔离组件测试'),evidenceFacts([['有效零值',0],['未取得',null],['不可信文本','<img src=x onerror=alert(1)>']]),h('figure',{class:'fy-decision-mini'},dailyCandleChart(rows,{code:'000001'}))];
+    const content=()=>[h('h2',{},'隔离组件测试'),evidenceFacts([['有效零值',0],['未取得',null],['不可信文本','<img src=x onerror=alert(1)>'],['真',true],['假',false],['非有限',NaN],['正无限',Infinity],['负无限',-Infinity]]),h('figure',{class:'fy-decision-mini'},dailyCandleChart(rows,{code:'000001'}))];
     const card=cardSurface('resonance',{class:'fy-decision-card',style:'max-width:420px'},...content());
     main.append(h('div',{class:'fy-decision-cards'},card),...Object.keys(CARD_KINDS).map(k=>cardSurface(k,{},cardState({state:'error',reason:'测试失败原因',source:'测试夹具',scope:'组件测试',at:'原时点未提供'}))));
     window.repaintFixture=()=>updateReadout(card,...content());
    },theme);
-   assert.equal(await page.locator('.fy-card-facts dd').first().textContent(),'0');assert.equal(await page.locator('img').count(),0);assert.equal(await page.locator('[data-fy-card-kind]').count(),12);
+   assert.equal(await page.locator('.fy-card-facts dd').first().textContent(),'0');assert.equal(await page.locator('img').count(),0);assert.deepEqual(await page.locator('.fy-decision-card .fy-card-facts dd').allTextContents(),['0','未知','<img src=x onerror=alert(1)>','是','否','未知','未知','未知']);assert.equal(await page.locator('[data-fy-card-kind]').count(),12);
    const summary=page.locator('.fy-candle-data summary');await summary.focus();await page.keyboard.press('Enter');assert.ok(await page.locator('.fy-candle-data').evaluate(e=>e.open));
    assert.equal(await page.locator('.fy-candle-scroll tbody tr').count(),2);assert.equal(await page.locator('.fy-candle-scroll tbody tr').first().innerText(),'2026-11-16\t10.00\t12.00\t9.00\t11.00');
    await page.evaluate(()=>window.repaintFixture());assert.ok(await page.locator('.fy-candle-data').evaluate(e=>e.open),'refresh retains disclosure');

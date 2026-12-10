@@ -1,3 +1,5 @@
+> 长效恢复入口：依AGENTS强制先读本文件与context:resume；唯一共享总表#168由全系统体检线维护，历史要求附录7599545601/U44附录7600050260及设计更新7600053688按需读取。设计本聊天来源附件CHAT-D986不另作运行总账；其他会话44/28章节原文缺失不得凭空补写，第四线总验收不得由开发线代签。
+
 > 2026-12-10 · 同一设计PR986续作：独立三方向Cloud预览、12套截图、原生布局/卡片模块和只读UI上下文；正式app不导入新workbench模块，不改后端/策略/推送/配置，不新增生产任务。沿既有发布者统一部署；预览3000仅本Cloud所有者可访问。代码/增量验证/旧提交覆盖缺口见docs/design/fayo-terminal-20261210/CONTINUATION.md，未宣称真实行情或生产闭环通过。
 
 > 2026-12-10 · 独立设计线首批候选：基线dev8fb71777，新增nova卡片展示原语/历史微图数据表，沿用原decision-center/kline及reader，不改server/策略/推送/配置。新card-system.mjs、daily-candle-chart.mjs、decision-view.mjs、product-shell.css和sw.js缓存代次card-system1须同批核验/回退；不改变APP_VER生产版本。研究/原型/回归及缺口见docs/design/fayo-terminal-20261210/。未合并、部署、重启、发送或交易，零新增费用；原大体检及恢复门禁保持。

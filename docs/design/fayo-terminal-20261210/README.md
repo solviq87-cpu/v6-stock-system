@@ -29,4 +29,4 @@
 
 - 可访问预览及12套截图：`preview/`（由只读Cloud预览服务提供，不是生产发布）；[源码级十项目/20维矩阵](architecture/COMPARISON.md)、[数据资产与八闭环/追溯接续](architecture/DATA_AND_CLOSURE.md)。
 - 布局、独立renderer、全局阅读上下文的功能与证据见[续作记录](CONTINUATION.md)。
-- 所有本聊天有效要求及责任/状态在现有 `V6_BO/docs/V6_唯一统一总任务大纲.md` 的CHAT-D986子项；恢复工作先读该总账及当前PR，不另建任务系统。
+- 唯一共享状态总表为 GitHub #168（设计更新评论7600053688）；本聊天原始要求来源附件位于现有 `V6_BO/docs/V6_唯一统一总任务大纲.md` 的CHAT-D986段，后续不在此另维护运行状态。恢复先按AGENTS读取DEPLOYMENT/HANDOFF、#168及当前PR。

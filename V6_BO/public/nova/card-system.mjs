@@ -13,9 +13,16 @@ export function cardSurface(kind,attrs,...content){
 }
 // No inferred freshness: a timestamp is not proof that a quote is live.
 // Keep missing fields visible, and preserve legitimate numeric zero.
+export function evidenceFactValue(value){
+ if(typeof value==='boolean')return value?'是':'否';
+ if(typeof value==='number')return Number.isFinite(value)?value:'未知';
+ if(typeof value==='string')return value.trim()?value:'未知';
+ if(typeof globalThis.Node==='function'&&value instanceof globalThis.Node)return value;
+ return '未知';
+}
 export function evidenceFacts(fields,{className=''}={}){
  return h('dl',{class:'fy-card-facts '+className},fields.map(([label,value])=>
-  h('div',{},h('dt',{},label),h('dd',{},value===null||value===undefined||value===''?'未知':value))));
+  h('div',{},h('dt',{},label),h('dd',{},evidenceFactValue(value)))));
 }
 export function cardState({state='unknown',reason,source,scope,at}={}){
  const labels={loading:'读取中',empty:'暂无记录',error:'读取失败',stale:'历史或过期',ready:'已有数据',unknown:'待核验'};
