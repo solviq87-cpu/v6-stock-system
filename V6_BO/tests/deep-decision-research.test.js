@@ -3,7 +3,9 @@
 // of these fixtures are real market observations or production acceptance.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const D=require('../src/core/deep-decision-research'),S=require('../src/core/research-workspace-store');
-const now=Date.now()-10000,copy=x=>structuredClone(x);
+// Keep the synthetic boundary fixture inside a fixed China trading session.
+// Wall midnight must not turn a 15-second same-day assertion into cross-day evidence.
+const now=Date.parse('2026-11-13T10:00:00+08:00'),copy=x=>structuredClone(x);
 function portfolio(at=now){return {
   account:{authorityRef:'authority-test-only',revision:7,observedAt:at,equity:100000,cash:60000,availableCash:60000,pendingOrders:0,pendingBuyOrders:0,pendingSellOrders:0,positions:[{symbol:'600000',quantity:4000,availableQuantity:3000}]},
   candidates:[
@@ -38,6 +40,12 @@ test('73 preserves exact quote time: 15s boundary, stale, unknown, future and re
   for(const mutate of [q=>q.quoteAt=now-15001,q=>q.quoteAt=null,q=>q.quoteAt=now+1,q=>q.receivedAt=now+1,q=>q.quoteMode='historical',q=>q.canTrade=false]){
     const p=portfolio();mutate(p.candidates[0].quote);const r=D.researchPortfolioWeights(p,{asOf:now});assert.equal(r.status,'no-adjust');assert.equal(r.candidate,null);
   }
+});
+test('73 rejects a cross-China-date quote even when its age is exactly fifteen seconds',()=>{
+ const afterMidnight=Date.parse('2026-12-11T00:00:05+08:00'),p=portfolio(afterMidnight);
+ p.candidates[0].quote.quoteAt=afterMidnight-15000;
+ const r=D.researchPortfolioWeights(p,{asOf:afterMidnight});
+ assert.equal(r.status,'no-adjust');assert.equal(r.candidate,null);assert.ok(r.missing.length>0);
 });
 test('73 rejects late estimates, uncovered holdings, malformed and non-PSD correlations',()=>{
   for(const mutate of [p=>p.candidates[0].estimate.knownAt=now+1,p=>p.correlation.knownAt=now+1,p=>p.correlation.horizonDays=20,p=>p.correlation.matrix=[[1,.4],[.2,1]],p=>p.account.positions.push({symbol:'600002',quantity:1,availableQuantity:1})]){
