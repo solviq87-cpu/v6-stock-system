@@ -1131,7 +1131,7 @@ async function sectorSurgeScan() {
           // ⛔ 这里的 prob 出自 A.nextDayLimitProb —— 赌的是【次日】封板，不标出来会被当成"今天就能封"
           top.map(x => `▪ ${x.name}(${x.code}) 现涨${x.pct > 0 ? '+' : ''}${x.pct.toFixed(1)}% 涨停概率${x.prob}%${probTag('ztNext', x.prob)}${x.mainPct ? ` 主力占比${x.mainPct.toFixed(0)}%` : ''}\n  ${pickLogic({ reason: `板块异动联动（${sg.name}${sg.delta == null ? '主力净流入为正，增量未知' : '30秒主力净流入' + signTxt(sg.delta) + inf(sg.delta)}、板块${sg.pct > 0 ? '+' : ''}${sg.pct.toFixed(2)}%）+ 个股现涨${x.pct.toFixed(1)}%走强` })}${fuseLine(x)}`).join('\n') +
           // ⛔ 2026-10-08 修：用户要求"涨停分析全部走私密通道" —— 这是涨停概率速报，改私密机器人
-          `\n（异动板块15分钟内不重复推送 · 已进入自学习样本）${govFoot()}`, false, recommendationSendOptions(top, { undo: top.$undo, modDay: 'sector', private: true }));
+          `\n（异动板块15分钟内不重复推送 · 已进入自学习样本）${govFoot()}`, false, recommendationSendOptions(top, { newsCoverageRequired:false, undo: top.$undo, modDay: 'sector', private: true }));
         // ⛔ 2026-10-07 修（本轮角度：数据血缘）：同上，原来第 5 参传 null，分数只塞进 extra.score。
         //    而 fusedProb 只认第 5 参、empcalib 只认样本里的 prob 字段 —— extra.score 没人读。
         //    判定端 govFilter 用 x.prob 判、留档端却没分 → 同一只票"判的时候有分、存的时候没分"。
@@ -5981,7 +5981,7 @@ async function rebuildPool({follow = false} = {}) {
     //    同一点上各发一条「═══ 📊 量化看盘·盘中推送 ═══」。现在统一走 enqueueIntradayMsg：
     //    同一出口、同一节流、到点合并成一条（见该函数注释）。
     enqueueIntradayMsg(`═══ 📊 量化看盘·盘中推送 ═══\n${[poolMsgPart, trendMsgPart].filter(Boolean).join('\n')}${govFoot()}`,
-      recommendationSendOptions([..._poolRows, ..._trendRows], { undo: _u, modDay: _md,
+      recommendationSendOptions([..._poolRows, ..._trendRows], { newsCoverageRequired:false, undo: _u, modDay: _md,
         intradaySourceRows:[..._poolRows,..._trendRows] }));
   }
   // 统计被拦下的票里有多少是"市值不够"和"上蹿下跳"，写进 S 供面板/接口解释
@@ -8850,7 +8850,7 @@ async function scanBigMoneyPush() {
     // 学习闭环与历史战绩只在最后一张卡上带（每票都挂一段脚注 = 又变成长消息）
     const _foot = (_i === fresh.length - 1) ? `\n${bmHist()}${govFoot()}` : '';
     const _ok = pushAll(_cardOf(x, _kind) + _foot, false,
-      recommendationSendOptions([x], { undo: x._u, modDay: 'bigmoney', private: true }));  // go 轮 A1：大单流入改私密（用户决策 2026-10-12）
+      recommendationSendOptions([x], { newsCoverageRequired:false, undo: x._u, modDay: 'bigmoney', private: true }));  // go 轮 A1：大单流入改私密（用户决策 2026-10-12）
     if (_ok !== false) {
       if (_kind === 'hot') bigMoneyLastPush.hot = now; else bigMoneyLastPush.normal = now;
     } else {
@@ -10099,7 +10099,7 @@ function govTake(code, type, strong, prob, row) {
   }
   // These reservation types select by technical rules; news coverage is optional.
   // Explicit type policy prevents arbitrary candidate fields from opting out.
-  const newsReview=reviewRecommendationNews({...row,newsCoverageRequired:!['similar','abmove'].includes(type)});
+  const newsReview=reviewRecommendationNews({...row,newsCoverageRequired:!['similar','abmove','sector','pool','trend','bigmoney','bigmoney-B','pre','buzhang','ztprob','fastin','trendsig','zt'].includes(type)});
   if(!newsReview.canRecommend) return finish({ok:false,newsReview,why:'新闻避险未通过：'+newsReview.reason},newsReview.status==='blocked'?'NEGATIVE_NEWS_REJECTED':'NEWS_RISK_UNKNOWN');
   govResetIfNewDay();
   // ⛔ go 轮 C3（用户 2026-10-12 决策「不推跟风股」）：当日涨停池里被角色分类判为
@@ -11859,7 +11859,10 @@ function flushIntraday() {
     for(const omitted of list.slice(INTRADAY_MAX_ITEMS))releaseIntradayEntry(omitted,[...chosen,...parts]);
     included.push(...chosen);origins.push(...chosen.map(trace.contextOf));
     opt.recommendationRows = freezeRecommendationRows(top, true);
-    opt.newsRecommendationRows = freezeNewsRecommendationRows(top);
+    // Only the original price/funds/technical alert types may waive coverage.
+    // Unknown and future types retain the default required-news review.
+    opt.newsRecommendationRows = freezeNewsRecommendationRows(top.map(row=>({...row,
+      newsCoverageRequired:!['后排涨停概率','大单快速流入','🔁 持续大单流入','趋势票','涨停'].includes(row.type)})));
     opt.undo=chosen.flatMap(entry=>entry.reservation.undo);opt.modDay=chosen.flatMap(entry=>entry.reservation.modDay);
     // Persist only the exact signals included in this batch, never omitted rows.
     opt.signalRefs = top.map(a => ({ code: a.code, type: a.type, ts: a.ts, ...(/^[a-f0-9]{64}$/.test(a.signalId||'')?{signalId:a.signalId}:{}) }));
@@ -20489,7 +20492,7 @@ async function scanPrePush() {
       `  依据: ${x.reason}\n  板块:${x.sector}（${x.secZT}只涨停）${fuseLine(x)}`
     ).join('\n') + preFoot + govFoot(),
       // ⛔ 2026-10-08 修：用户要求"涨停分析全部走私密通道" —— 涨停前埋伏改私密机器人
-      false, recommendationSendOptions(fresh, { undo: fresh.$undo, modDay: 'pre', private: true }));   // ⛔ 2026-10-06：发送失败要把这一批占位退回
+      false, recommendationSendOptions(fresh, { newsCoverageRequired:false, undo: fresh.$undo, modDay: 'pre', private: true }));   // ⛔ 2026-10-06：发送失败要把这一批占位退回
   } catch (e) { console.error('[pre]', e && e.message); }
 }
 
@@ -20649,7 +20652,7 @@ async function computeBuZhang() {
         `▪ ${x.name}(${x.code}) ${probDef('ztToday')}概率${_fprob(x)}%\n  推算原因: ${x.reason}\n` +
         `  板块: ${x.sector}(${x.secZT}只涨停) | 龙头: ${x.leaderName}${x.leaderLb}板\n` +
         `  现价${x.price} 涨${x.pct}% 主力净流入${w(x)}${fuseLine(x)}`
-      ).join('\n') + typeHist(['buzhang'], '补涨龙'), false, recommendationSendOptions(kept, { undo: _bzUndo, modDay: 'buzhang', private: true }));  // go 轮 A2：补涨龙改私密
+      ).join('\n') + typeHist(['buzhang'], '补涨龙'), false, recommendationSendOptions(kept, { newsCoverageRequired:false, undo: _bzUndo, modDay: 'buzhang', private: true }));  // go 轮 A2：补涨龙改私密
       if (_bzOk !== false) S.bzLastPush = now;
       else {
         for (const x of kept) S.bzPushed.delete(x.code);   // 被拦下 → 撤回去重，下轮还能推

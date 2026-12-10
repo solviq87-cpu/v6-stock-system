@@ -133,7 +133,7 @@ test('technical reservation policy is explicit and cannot skip model, known-risk
   assert.equal(c.govTake('000001',type,false,80,live()).ok,false,'damaged archive remains');assert.equal(c.PUSH_GOV.total,0);
  }
  const {c}=context();Object.defineProperty(c.S.news,'riskSnapshot',{configurable:true,value:{status:'unknown',checkedAt:now-300001}});
- assert.equal(c.govTake('000001','pool',true,99,live({newsCoverageRequired:false})).ok,false,'a raw row cannot waive a required strategy dependency');
+ assert.equal(c.govTake('000001','news-driven',true,99,live({newsCoverageRequired:false})).ok,false,'a raw row cannot waive a required strategy dependency');
  assert.equal(c.PUSH_GOV.total,0);
 });
 
@@ -159,5 +159,20 @@ test('the original acceleration branch never invents funds or investor identity 
   assert.equal(c.outbound.length,1);const text=c.outbound[0][0];
   assert.match(text,/涨速加速分支触发，未将资金净流入作为入选条件/);assert.doesNotMatch(text,/主力在买|放量起涨/);
   assert.match(text,mainPct===null?/资金净占比未取得/:/资金净占比0%/);
+ }
+});
+
+test('every audited technical reservation type survives missing broad news coverage and retains necessary risk gates',()=>{
+ for(const type of ['sector','pool','trend','bigmoney','bigmoney-B','pre','buzhang','ztprob','fastin','trendsig','zt']){
+  const {c}=context();Object.defineProperty(c.S.news,'riskSnapshot',{configurable:true,value:{status:'unknown',checkedAt:now-300001}});
+  assert.equal(c.govTake('000001',type,true,80,live()).ok,true,type);
+  const negative=context().c;Object.defineProperty(negative.S.news,'riskSnapshot',{configurable:true,value:{status:'unknown',checkedAt:now-300001}});
+  negative.S.news.badAll=[{id:'unbound-negative',codes:['000001']}];
+  assert.equal(negative.govTake('000001',type,true,80,live()).ok,false,type+' known or unbound risk');
+  assert.equal(negative.PUSH_GOV.total,0);
+  negative.S.news.badAll=[];negative.newsEvidenceCurrent=()=>({unknown:true,latest:new Map()});
+  assert.equal(negative.govTake('000001',type,true,80,live()).ok,false,type+' damaged archive');
+  const invalid=context().c;assert.equal(invalid.govTake('000001',type,true,99,live({quoteAt:now-60000})).ok,false,type+' stale price');
+  assert.equal(invalid.PUSH_GOV.total,0);
  }
 });
