@@ -252,13 +252,16 @@ function newsRecommendationSendOptions(rows, options = {}) {
 }
 function recommendationSendOptions(rows, options = {}, historical = false) {
   return { ...options, recommendationRows: freezeRecommendationRows(rows, historical),
-    ...(!historical?{newsRecommendationRows:freezeNewsRecommendationRows(rows)}:{}),forceHistoricalObservation: historical };
+    ...(!historical?{newsRecommendationRows:freezeNewsRecommendationRows(rows,options.newsCoverageRequired!==false)}:{}),forceHistoricalObservation: historical };
 }
 function recommendationNewsReview(rows, now = Date.now()) {
   if (!Array.isArray(rows) || !rows.length) return {canRecommend:false,status:'unknown',reason:'MISSING_RECOMMENDATION_ROWS',reviews:[]};
   const reviews=rows.map(row=>reviewRecommendationNews(row,now));
   const denied=reviews.find(review=>review.canRecommend!==true);
-  return {canRecommend:!denied,status:denied?.status||'available',reason:denied?.reason||'NO_CURRENT_NEGATIVE_NEWS',reviews};
+  const limited=reviews.find(review=>review.canRecommend===true&&review.coverageStatus==='unknown');
+  return {canRecommend:!denied,status:denied?.status||limited?.status||'available',
+    reason:denied?.reason||limited?.reason||'NO_CURRENT_NEGATIVE_NEWS',
+    coverageStatus:reviews.every(review=>review.coverageStatus==='available')?'available':'unknown',reviews};
 }
 function prepareRecommendationDelivery(text, options, now = Date.now()) {
   const newsRows=options&&Array.isArray(options.newsRecommendationRows)?freezeNewsRecommendationRows(options.newsRecommendationRows):null;
@@ -9058,7 +9061,7 @@ async function scanSimilarPush() {
       `▪ ${x.name}(${x.code}) 现价${x.price} ${x.pct > 0 ? '+' : ''}${x.pct}%\n` +
       `  ${probDef('ztToday')}概率 ${_fprob(x)}% · 相似度 ${x.sim} · 样板 ${x.ref}（今日${x.refPct > 0 ? '+' : ''}${x.refPct}%）\n` +
       `  选股逻辑: 形态跟随（${x.why}）${fuseLine(x)}`
-    ).join('\n') + hist + `\n（同股60分钟内不重复推送，完整榜单见面板）${govFoot()}`, false, recommendationSendOptions(fresh, { undo: fresh.$undo, modDay: 'similar' }));
+    ).join('\n') + hist + `\n（同股60分钟内不重复推送，完整榜单见面板）${govFoot()}`, false, recommendationSendOptions(fresh, { newsCoverageRequired:false, undo: fresh.$undo, modDay: 'similar' }));
   } catch (e) {
     taskSet('similar', { ok: false, error: String((e && e.message) || e || '未知异常') });
     console.error('[similar]', e && e.message);
@@ -10094,7 +10097,9 @@ function govTake(code, type, strong, prob, row) {
     row.recommendationReviewedAt = reviewedAt;
     trace.reviewedAt = reviewedAt;
   }
-  const newsReview=reviewRecommendationNews(row);
+  // These reservation types select by technical rules; news coverage is optional.
+  // Explicit type policy prevents arbitrary candidate fields from opting out.
+  const newsReview=reviewRecommendationNews({...row,newsCoverageRequired:!['similar','abmove'].includes(type)});
   if(!newsReview.canRecommend) return finish({ok:false,newsReview,why:'新闻避险未通过：'+newsReview.reason},newsReview.status==='blocked'?'NEGATIVE_NEWS_REJECTED':'NEWS_RISK_UNKNOWN');
   govResetIfNewDay();
   // ⛔ go 轮 C3（用户 2026-10-12 决策「不推跟风股」）：当日涨停池里被角色分类判为
@@ -14509,7 +14514,7 @@ function notifyAbnormalMoves(result) {
   const lines = batch.map(row => row.name+'('+row.code+') 近三日上涨 '+row.gain+'%，'+
     (row.status==='top'?'达到':'接近')+row.threshold+'% 观察阈值');
   pushAll('异动预警 · '+today+'\n'+lines.join('\n'), false,
-    recommendationSendOptions(batch,{private:true,undo:batch.$undo||[]}));
+    recommendationSendOptions(batch, { newsCoverageRequired:false,private:true,undo:batch.$undo||[]}));
 }
 function abMoveThreshold(code) {
   const c = String(code || '');
@@ -15525,11 +15530,18 @@ function ztRushScan() {
         _rushMomentumCache.set(s.code, momentumReady);
       }
       if (!momentumReady) continue;
+      const previousCooldown = _rushCool.get(s.code);
       _ztRushPushed.add(s.code);
       _rushCool.set(s.code, now);
       const line = `${s.name}(${s.code}) ${pct}% 净入${Math.round((s.mainInflow || 0) / 1e4)}万 距板${(lp - pct).toFixed(1)}%`;
       sentLogPush('rush', { code: s.code, name: s.name, text: line });
-      pushAll(`═══ ⚡ 冲板预警 ═══\n${line}\n距涨停 ≤2% 且主力在买——封不封看盘口，仅提示不追单。`, false, recommendationSendOptions([s], { private: true }));
+      const queued = pushAll(`═══ ⚡ 冲板预警 ═══\n${line}\n距涨停处于原策略窗口；资金为供应商分类估计。封板仍需观察，仅提示不追单。`, false, recommendationSendOptions([s], { newsCoverageRequired:false, private: true }));
+      if (queued === false) {
+        _ztRushPushed.delete(s.code);
+        if (_rushCool.get(s.code) === now) {
+          if (previousCooldown === undefined) _rushCool.delete(s.code); else _rushCool.set(s.code, previousCooldown);
+        }
+      }
     }
   }
 }
@@ -15630,6 +15642,12 @@ const _surgePushed = new Set();
 // ln：改即时单独推（30min 代码冷却），不等合并窗口。
 function surgeScan() {
   const now = Date.now();
+  const day = new Date(now + 28800000).toISOString().slice(0,10);
+  // This set is process-local. A new trading date must not inherit a prior
+  // day's one-notice marker; a reversed clock must not reopen it either.
+  if (_surgePushed.day && day < _surgePushed.day) return;
+  if (_surgePushed.day && day > _surgePushed.day) _surgePushed.clear();
+  _surgePushed.day = day;
   for (const s of (S.stocks || [])) {
     if (!s || !s.code || s.price <= 0) continue;
     if (!reviewRecommendation(s, 'intraday-recommendation', now).canRecommend) continue;
@@ -15645,11 +15663,20 @@ function surgeScan() {
     if (!_fast && (s.speed || 0) <= 0) continue;
     if (A.isLimitUp(s.code, s.name, pct)) continue;
     if (!_fast && !((s.mainPct || 0) > 0.3 || (s.mainInflow || 0) > 0 || (s.superNet || 0) > 0 || (s.bigNet || 0) > 0)) continue;   // lr：资金条件放宽；ly：加速度档免资金条件（秒封窗口来不及验证资金）
+    const previousCooldown = _rushCool.get(s.code);
     _surgePushed.add(s.code);
     _rushCool.set(s.code, now);
-    const line = `${s.name}(${s.code}) +${pct}% 净占比${s.mainPct || '-'}% 涨速${s.speed || '-'}`;
+    const flowText = Number.isFinite(s.mainPct) ? s.mainPct + '%' : '未取得';
+    const line = `${s.name}(${s.code}) +${pct}% 供应商资金净占比${flowText} 涨速${Number.isFinite(s.speed) ? s.speed : '未取得'}`;
+    const basisText = _fast ? '涨速加速分支触发，未将资金净流入作为入选条件。' : '原量价及资金条件触发；资金为供应商分类估计。';
     sentLogPush('surge', { code: s.code, name: s.name, text: line });
-    pushAll(`═══ \u{1f680} 起涨哨兵 ═══\n${line}\n放量起涨且主力在买、距涨停尚有空间——涨停前发现窗口，仅观察不追单。`, false, recommendationSendOptions([s], { private: true }));
+    const queued = pushAll(`═══ \u{1f680} 起涨哨兵 ═══\n${line}\n${basisText}距涨停尚有空间，仅观察不追单。`, false, recommendationSendOptions([s], { newsCoverageRequired:false, private: true }));
+    if (queued === false) {
+      _surgePushed.delete(s.code);
+      if (_rushCool.get(s.code) === now) {
+        if (previousCooldown === undefined) _rushCool.delete(s.code); else _rushCool.set(s.code, previousCooldown);
+      }
+    }
   }
 }
 
@@ -16080,7 +16107,7 @@ function pushAuctionResonanceTop3(items) {
     return `${i + 1}. ${x.name}(${x.code}) ${gain} · 板块${x.sector || '未知'} · 评分${x.score}\n竞价参考价 ${x.openingEvidence.price} · 原时点 ${new Date(x.openingEvidence.quoteAt).toLocaleTimeString('zh-CN')} · ${x.openingEvidence.source}\n${(x.reasons || []).slice(0,3).join('；')}`;
   }).join('\n');
   const text = `═══ 🔥 竞价共振 · TOP3 ═══\n${new Date().toLocaleTimeString('zh-CN')}\n${lines}\n\n研究观察。开盘后复核价格、板块与可成交条件；策略收益待验证。`;
-  pushAll(text, false, recommendationSendOptions(top3, { private: true }));
+  pushAll(text, false, recommendationSendOptions(top3, { newsCoverageRequired:false, private: true }));
 }
 
 function buildDashboardState(_stEdit = false) {
@@ -17979,7 +18006,7 @@ function reviewRecommendationNews(row,now=Date.now(),retry=0){
     issuerDisclosureReview.status=issuerDisclosureReview.documents.some(d=>d.events.length)?'context-review-required':
       unavailable?'unavailable':issuerDisclosureReview.limited?'limited':docs.length?'no-literal-clue-found':'not-observed';
   }
-  return {schemaVersion:1,code,status:matches.length?'blocked':'available',canRecommend:matches.length===0,
+  return {schemaVersion:1,code,status:matches.length?'blocked':coverageAvailable?'available':'unknown',canRecommend:matches.length===0,
     reason:matches.length?'CURRENT_NEGATIVE_NEWS':coverageAvailable?'NO_CURRENT_NEGATIVE_NEWS':'TECHNICAL_OBSERVATION_NEWS_COVERAGE_UNAVAILABLE',matches,issuerDisclosureReview,checkedAt:now,
     coverageStatus:coverageAvailable?'available':'unknown',coverageRequired:row.newsCoverageRequired!==false,
     snapshotCheckedAt:coverage?.checkedAt??null,sectorAssociation:{status:sectors.size?'available-unverified':'unknown',values:[...sectors],basis:sectorBasis},scope:'direct-security-and-explicit-sector',verified:false};
@@ -20133,7 +20160,7 @@ function pushYiErAuction() {
   if (!items.length) return;
   const msg = buildYiErAuctionMessage(items);
   if (!msg) return;
-  if (pushAll(msg, false, recommendationSendOptions(items, { private: true })) !== false) yierAuctionSentDate = ds;
+  if (pushAll(msg, false, recommendationSendOptions(items, { newsCoverageRequired:false, private: true })) !== false) yierAuctionSentDate = ds;
 }
 
 // ---------------- 板块效应 · 启动前埋伏（直接回答"为什么涨停前没发现"） ----------------

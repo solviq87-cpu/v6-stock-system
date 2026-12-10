@@ -37,7 +37,7 @@ test('abnormal movement alerts require a configured private channel, a primary t
  const scan=()=>ctx.notifyAbnormalMoves({items:[alert,{...alert,code:'600001',canNotify:false},{...alert,code:'600002',evidenceDay:'2026-11-05'}]});
  scan();ctx.feishuSecReady=()=>true;ctx.isReplica=()=>true;scan();ctx.isReplica=()=>false;ctx.isContinuousTrading=()=>false;scan();
  assert.equal(sent.length,0);ctx.isContinuousTrading=()=>true;scan();
- assert.equal(sent.length,1);assert.equal(sent[0].options.private,true);assert.equal(sent[0].force,false);
+ assert.equal(sent.length,1);assert.equal(sent[0].options.private,true);assert.equal(sent[0].force,false);assert.equal(sent[0].options.newsCoverageRequired,false);
  assert.deepEqual(Array.from(sent[0].options.batch,r=>r.code),[code]);
 });
 

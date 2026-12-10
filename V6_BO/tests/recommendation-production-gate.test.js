@@ -5,7 +5,7 @@ const serverPath=require.resolve('../server.js'),source=fs.readFileSync(serverPa
 const now=Date.parse('2026-11-13T10:00:00+08:00');
 const live=overrides=>({code:'000001',name:'正常股票',price:10,pct:5,prob:80,quoteAt:now-1000,receivedAt:now,
  quoteSource:'vendor-original',mode:'public-live-unverified',canNotify:true,volume:1e6,amount:2e8,mainInflow:1e7,mainPct:2,speed:1,...overrides});
-function fn(name){const start=source.indexOf('function '+name+'('),end=source.indexOf('\n}\n',start)+2;assert.ok(start>=0&&end>start,'missing actual '+name);return source.slice(start,end);}
+function fn(name){let start=source.indexOf('function '+name+'(');if(source.slice(start-6,start)==='async ')start-=6;const end=source.indexOf('\n}\n',start)+2;assert.ok(start>=0&&end>start,'missing actual '+name);return source.slice(start,end);}
 function context({quota=10,reserve=.2,cooldown=90,maxPerCode=3}={}){
  let clock=now,saves=0,resets=0;
  class Clock extends Date{constructor(...args){super(...(args.length?args:[clock]));}static now(){return clock;}}
@@ -79,5 +79,85 @@ test('actual sentinel scanners preserve valid source-row sends and existing cool
   assert.equal(c.outbound.length,1,name);assert.equal(c.sentinelLog.length,1);assert.equal(c._rushCool.get(row.code),now);
   assert.match(c.outbound[0][0],/冲板预警|起涨哨兵/);assert.equal(c.outbound[0][2].private,true);
   c[name]();assert.equal(c.outbound.length,1,name+' must retain its existing no-repeat behavior');
+ }
+});
+
+test('actual intraday price-volume sentinel eligibility does not require positive news coverage',()=>{
+ for(const name of ['ztRushScan','surgeScan']){
+  const {c,setNow}=context();c.S.stocks=[live({pct:name==='ztRushScan'?8:5})];
+  Object.defineProperty(c.S.news,'riskSnapshot',{configurable:true,value:{status:'unknown',checkedAt:now-300001}});
+  c[name]();assert.equal(c.outbound.length,1,name);
+  const [text,,options]=c.outbound[0];
+  assert.equal(options.newsCoverageRequired,false,name);
+  const current=c.prepareRecommendationDelivery(text,options,now);
+  assert.equal(current.ok,true,name);assert.equal(current.canRecommend,true,name);
+  assert.equal(current.newsReview.reviews[0].coverageStatus,'unknown',name);
+  setNow(now+16000);assert.equal(c.prepareRecommendationDelivery(text,options,now+16000).canRecommend,false,name+' keeps quote expiry');
+  setNow(now);c.S.news.badAll=[{id:'unbound-negative',codes:['000001']}];
+  assert.equal(c.prepareRecommendationDelivery(text,options,now).ok,false,name+' keeps unbound negative veto');
+  c.S.news.badAll=[];c.newsEvidenceCurrent=()=>({unknown:true,latest:new Map()});
+  assert.equal(c.prepareRecommendationDelivery(text,options,now).ok,false,name+' keeps archive integrity veto');
+ }
+});
+
+test('actual similar and abnormal movement producers carry explicit technical coverage policy to final review',async()=>{
+ for(const kind of ['similar','abnormal']){
+  const states=[];
+  const {c}=context(),row=live({sim:80,ref:'原形态',refPct:3,why:'原形态条件',evidenceDay:'2026-11-13',gain:21,threshold:20,status:'top'});
+  c.S.stocks=[row];c.S.stocksAt=now;c.S.stocksVersion='a'.repeat(64);c.S.simPushed=new Map();
+  Object.defineProperty(c.S.news,'riskSnapshot',{configurable:true,value:{status:'unknown',checkedAt:now-300001}});
+  Object.assign(c,{taskSet:(_key,state)=>states.push(state),outN:()=>1,outWhy:()=>'',sseSend(){},modDayTake:()=>true,
+   modDayKeepOrDrop:(_name,rows)=>rows,govTrim:rows=>rows,logSignal:()=>null,learningSignalExtra:()=>({}),
+   similarStats:()=>({n:0}),probDef:()=> '原概率口径',fuseLine:()=>'',govFoot:()=>'',_similarPublished:null,
+   findSimilarStocks:async()=>[row],feishuSecReady:()=>true,isReplica:()=>false,isContinuousTrading:()=>true,aShareCalendarDate:()=> '2026-11-13'});
+  if(kind==='similar'){
+   vm.runInContext(fn('similarPublicationCurrent')+'\n'+fn('scanSimilarPush'),c);
+   await c.scanSimilarPush();
+  }else{vm.runInContext(fn('notifyAbnormalMoves'),c);c.notifyAbnormalMoves({items:[row]});}
+  assert.equal(c.outbound.length,1,kind+' '+JSON.stringify(states));
+  const [text,,options]=c.outbound[0];assert.equal(options.newsCoverageRequired,false,kind);
+  const reviewed=c.prepareRecommendationDelivery(text,options,now);
+  assert.equal(reviewed.ok,true,kind);assert.equal(reviewed.canRecommend,true,kind);
+  assert.equal(reviewed.newsReview.reviews[0].coverageStatus,'unknown',kind);
+ }
+});
+
+test('technical reservation policy is explicit and cannot skip model, known-risk or required-news gates',()=>{
+ for(const type of ['similar','abmove']){
+  const {c}=context();Object.defineProperty(c.S.news,'riskSnapshot',{configurable:true,value:{status:'unknown',checkedAt:now-300001}});
+  assert.equal(c.govTake('000001',type,false,54,live({prob:54})).ok,false,'model threshold remains');
+  assert.equal(c.PUSH_GOV.total,0);
+  c.S.news.badAll=[{id:'unbound-negative',codes:['000001']}];
+  assert.equal(c.govTake('000001',type,false,80,live()).ok,false,'unbound negative remains');assert.equal(c.PUSH_GOV.total,0);
+  c.S.news.badAll=[];c.newsEvidenceCurrent=()=>({unknown:true,latest:new Map()});
+  assert.equal(c.govTake('000001',type,false,80,live()).ok,false,'damaged archive remains');assert.equal(c.PUSH_GOV.total,0);
+ }
+ const {c}=context();Object.defineProperty(c.S.news,'riskSnapshot',{configurable:true,value:{status:'unknown',checkedAt:now-300001}});
+ assert.equal(c.govTake('000001','pool',true,99,live({newsCoverageRequired:false})).ok,false,'a raw row cannot waive a required strategy dependency');
+ assert.equal(c.PUSH_GOV.total,0);
+});
+
+test('confirmed synchronous non-send releases only original sentinel markers; acceptance keeps dedup',()=>{
+ for(const [name,marker] of [['ztRushScan','_ztRushPushed'],['surgeScan','_surgePushed']]){
+  const {c}=context(),row=live({pct:name==='ztRushScan'?8:5}),old=now-2*3600000;c.S.stocks=[row];c._rushCool.set(row.code,old);
+  let attempts=0;c.pushAll=()=>{attempts++;return false;};c[name]();
+  assert.equal(attempts,1);assert.equal(c[marker].size,0);assert.equal(c._rushCool.get(row.code),old);
+  c.pushAll=()=>{attempts++;return true;};c[name]();c[name]();
+  assert.equal(attempts,2);assert.equal(c[marker].has(row.code),true);assert.equal(c._rushCool.get(row.code),now);
+ }
+});
+test('new dated surge signals are not permanently blocked by a prior session; reversed dates stay closed',()=>{
+ const {c,setNow}=context();c.S.stocks=[live()];c.surgeScan();c.surgeScan();assert.equal(c.outbound.length,1);
+ const monday=now+3*86400000;setNow(monday);c.S.stocks=[live({quoteAt:monday-1000,receivedAt:monday})];
+ c.surgeScan();c.surgeScan();assert.equal(c.outbound.length,2);
+ setNow(now);c.S.stocks=[live()];c.surgeScan();assert.equal(c.outbound.length,2);
+});
+
+test('the original acceleration branch never invents funds or investor identity in its notice',()=>{
+ for(const mainPct of [null,0]){
+  const {c}=context();c.S.stocks=[live({speed:3,mainPct,mainInflow:null,superNet:null,bigNet:null})];c.surgeScan();
+  assert.equal(c.outbound.length,1);const text=c.outbound[0][0];
+  assert.match(text,/涨速加速分支触发，未将资金净流入作为入选条件/);assert.doesNotMatch(text,/主力在买|放量起涨/);
+  assert.match(text,mainPct===null?/资金净占比未取得/:/资金净占比0%/);
  }
 });
