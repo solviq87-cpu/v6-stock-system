@@ -596,15 +596,16 @@ async function fetchZTPool(date) {
       totalCount:j.data.tc,tradeDate,receivedAt});
     return rows;
   };
+  let restriction = null;
   try {
     const r = parse(await get(u));
     if (r && r.length) return r;
-  } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e; }
+  } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') restriction = e; }
   // Node 通道被反爬/断连 → curl 子进程（同 fetchBoardStocks 的策略）
-  try {
+  if (!restriction) try {
     const r = parse(await curlGet(u, 12000));
     if (r && r.length) return r;
-  } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e; }
+  } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') restriction = e; }
   // 东财两条路都不通 → 同花顺涨停池
   // ⛔ 铁律③ 兜底不许静默：涨停池是全项目涨跌停计数的唯一权威源（东财封板池 tc）。
   //    三源（东财 Node 通道 → 东财 curl 通道 → 同花顺兜底）全空时返回 [] 本身是诚实的
@@ -614,6 +615,7 @@ async function fetchZTPool(date) {
   let t = [];
   try { t = await fetchZTPoolThs(date); } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e;
     _srcWarn('涨停池·同花顺兜底抛错', `东财双通道已不通，同花顺兜底又抛错：${(e && e.message) || e} —— 返回空池，调用方须按「未确认」处理`);
+    if (restriction) throw restriction;
     return [];
   }
   // This adapter has no supplier session field. Retain rows as unknown-date
@@ -621,6 +623,7 @@ async function fetchZTPool(date) {
   if (t.length) return t.map(row => ({...row, tradeDate: null, sourceTradeDate: null,
     sourceDateStatus: 'unknown', receivedAt: Date.now(), canTrade: false, canNotify: false}));
   _srcWarn('涨停池·三源全空', `东财 EMX 双通道 + 同花顺兜底均无数据（date=${date}）—— 返回空池，调用方须按「未确认」处理，⛔ 不可直接判今日无涨停`);
+  if (restriction) throw restriction;
   return [];
 }
 

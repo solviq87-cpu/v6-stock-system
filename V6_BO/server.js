@@ -5172,7 +5172,7 @@ function laLogic(c) {
   return `自学依据: ${c.laWhy} → 次日涨≥3% ${c.laP}%（全市场基准${c.laBase}%）`;
 }
 
-const loadSystemPickRules = () => import('./public/nova/system-picks.mjs');
+const loadSystemPickRules = () => import('./src/core/system-pick-rules.mjs');
 async function followSystemPicks(picked, poolDay, scanIsCurrent = () => true) {
   if (isReplica() || !isContinuousTrading()) return;
   const tradeDay = aShareCalendarDate();
