@@ -100,3 +100,63 @@ test('system follow rechecks the original generation after its async rules read'
  await ready.promise;current=false;resume.resolve();await done;
  assert.equal(paperReads,0);
 });
+
+function originalMarketPool(delay){
+ const source=fs.readFileSync(require.resolve('../em.js'),'utf8');
+ const begin=source.indexOf('async function pool(items, worker, limit = 6)'),end=source.indexOf('\n}\n',begin)+2;
+ assert.ok(begin>=0&&end>begin);
+ return vm.runInNewContext(source.slice(begin,end)+'\n;pool',{delay});
+}
+async function drainPoolMicrotasks(){for(let i=0;i<24;i++)await Promise.resolve();}
+test('market restriction stops admitting items and keeps the candidate scan slot until already running workers finish',async()=>{
+ const pool=originalMarketPool(async()=>{}),state={},gate=deferred(),started=deferred();
+ const restriction=Object.assign(Error('restricted fixture'),{code:'MARKET_RESTRICTED',status:403,resumeAt:12345});
+ const seen=[];let settled=false,secondStarted=false;
+ const first=runCandidateScan(state,{},()=>pool([0,1,2,3,4],async n=>{
+  seen.push(n);
+  if(n===0){await started.promise;throw restriction;}
+  if(n===1){started.resolve();await gate.promise;}
+  return n;
+ },2)).then(()=>{settled=true;return null;},error=>{settled=true;return error;});
+ await started.promise;
+ const second=runCandidateScan(state,{},()=>{secondStarted=true;return 'next';});
+ await drainPoolMicrotasks();
+ const held=!settled&&!secondStarted;
+ gate.resolve();
+ const returned=await first, next=await second;
+ await drainPoolMicrotasks();
+ assert.equal(held,true);
+ assert.deepEqual(seen,[0,1]);
+ assert.equal(returned,restriction);
+ assert.equal(next,'next');
+});
+test('market restriction also cancels a pending ordinary retry without losing the first restriction',async()=>{
+ const retryWaiting=deferred(),releaseRetry=deferred();
+ const pool=originalMarketPool(async()=>{retryWaiting.resolve();await releaseRetry.promise;});
+ const restriction=Object.assign(Error('rate-limited fixture'),{code:'MARKET_RESTRICTED',status:429,resumeAt:12345});
+ const seen=[];let settled=false;
+ const run=pool([0,1,2],async n=>{
+  seen.push(n);
+  if(n===0)throw Error('ordinary retry fixture');
+  if(n===1){await retryWaiting.promise;throw restriction;}
+  return n;
+ },2).then(()=>{settled=true;return null;},error=>{settled=true;return error;});
+ await retryWaiting.promise;await drainPoolMicrotasks();
+ const held=!settled;
+ releaseRetry.resolve();
+ const returned=await run;await drainPoolMicrotasks();
+ assert.equal(held,true);
+ assert.deepEqual(seen,[0,1]);
+ assert.equal(returned,restriction);
+});
+test('market pool preserves normal ordered results, one ordinary retry and explicit missing items',async()=>{
+ const pool=originalMarketPool(async()=>{}),attempts={};
+ const result=await pool([0,1,2],async n=>{
+  attempts[n]=(attempts[n]||0)+1;
+  if(n===1&&attempts[n]===1||n===2)throw Error('ordinary fixture');
+  return n;
+ },2);
+ assert.deepEqual(Array.from(result),[0,1,null]);
+ assert.deepEqual(attempts,{0:1,1:2,2:2});
+ assert.equal((await pool([],async()=>{throw Error('unexpected worker')})).length,0);
+});

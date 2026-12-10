@@ -88,16 +88,27 @@ async function doGet(url, timeout = 10000) {
 // 并发受限的批量执行
 async function pool(items, worker, limit = 6) {
   const ret = new Array(items.length);
-  let i = 0;
+  let i = 0, restricted = null;
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (i < items.length) {
+    while (!restricted && i < items.length) {
       const idx = i++;
       for (let t = 0; t < 2; t++) {
+        if (restricted) return;
         try { ret[idx] = await worker(items[idx], idx); break; }
-        catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e; if (t === 1) ret[idx] = null; else await delay(500); }
+        catch (e) {
+          if (e && e.code === 'MARKET_RESTRICTED') {
+            // Preserve the first restriction, stop admitting work, and drain
+            // already-running workers before the caller releases its scan slot.
+            restricted ||= e;
+            return;
+          }
+          if (restricted) return;
+          if (t === 1) ret[idx] = null; else await delay(500);
+        }
       }
     }
   }));
+  if (restricted) throw restricted;
   return ret;
 }
 
