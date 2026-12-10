@@ -132,11 +132,22 @@ jobs:
             if(!shas.length||shas.length>65||new Set(shas).size!==shas.length||!shas.every(valid))throw Error('invalid-coverage-targets');
             const attempt=Number(process.env.GITHUB_RUN_ATTEMPT||'1');
             if(!Number.isSafeInteger(attempt)||attempt<1)throw Error('invalid-run-attempt');
-            const response=await github.rest.actions.listJobsForWorkflowRunAttempt({
-              owner,repo,run_id:context.runId,attempt_number:attempt,per_page:100,page:1
-            });
-            if(response.data.total_count>100||response.data.jobs.length!==response.data.total_count)throw Error('job-records-not-complete');
-            const jobs=response.data.jobs;
+            // Matrix completion can precede the REST job projection. Wait only
+            // for missing/pending evidence; never reinterpret a terminal failure.
+            let jobs=[];
+            for(let read=0;read<10;read++){
+              const response=await github.rest.actions.listJobsForWorkflowRunAttempt({
+                owner,repo,run_id:context.runId,attempt_number:attempt,per_page:100,page:1
+              });
+              if(response.data.total_count>100||response.data.jobs.length!==response.data.total_count)throw Error('job-records-not-complete');
+              jobs=response.data.jobs;
+              const settled=shas.every(sha=>{
+                const matches=jobs.filter(job=>job.name==='per-sha-'+sha);
+                return matches.length===1&&matches[0].status==='completed';
+              });
+              if(settled||read===9)break;
+              await new Promise(resolve=>setTimeout(resolve,2000));
+            }
             let failures=0;
             for(const sha of shas){
               const matches=jobs.filter(job=>job.name==='per-sha-'+sha);
