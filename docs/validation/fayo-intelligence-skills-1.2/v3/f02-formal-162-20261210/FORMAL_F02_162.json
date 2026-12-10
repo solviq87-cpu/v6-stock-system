@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "id": "41-F02",
+  "status": "accepted",
+  "formalRegistration": {
+    "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/942#issuecomment-7590104394",
+    "issueCommentId": 7590104394,
+    "mechanism": "original-PR942-continuous-formal-acceptance-comment",
+    "alreadyRegisteredBeforeThisDocsArchive": true
+  },
+  "originalRequirement": {
+    "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
+    "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
+    "line": 177,
+    "text": "F02 生产运行身份与真实故障定位。使用现有受授权只读网关查询实际运行版本、加载源码身份、行情及日志、服务状态。版本串/mtime/200不能证明准确SHA；退出原因不明不猜OOM。V3旧交接最后已知20261205aa、12月4日行情partial/archive-failed及独立恢复入口缺失仅为历史观察，不代表当前线上。退出：当前生产读回、构建树对应、已确认异常/剩余条件；不因观察而修改、重启或外呼供应商。"
+  },
+  "baseline": {
+    "dev": "489bc260d43dc931c613c933158c6592ac68192e",
+    "fullTree": "c0beb45de4ce1da604121e8cdc0dc82222496629",
+    "V6_BO_tree": "ee776eb3731d2b7d5dca6ccfcf59cdbd117bdf3e",
+    "meaning": "exact repository comparison baseline, not a deployment claim"
+  },
+  "runtimeProjection": {
+    "path": "RUNTIME_PUBLIC_PROJECTION.json",
+    "sha256": "94f3d9ade6b75a6f77c7ec6ce3d34e6acd4b5b0c5390e879b1b8f2604ce6e9f0",
+    "sourceArtifact": "F02_CURRENT_RUNTIME.json",
+    "sourceSha256": "b5f5e5ea8aa1c0b7b08e4418f3bb3f025eb47e3a74452950d8b39a5f30c3e527",
+    "privacy": "Approved public projection; no raw process args/environment values, credentials, private business records or source bodies."
+  },
+  "sourceAttribution": {
+    "path": "SOURCE_ATTRIBUTION_242.json",
+    "sha256": "89a3f3c637fe1a9fca804f86cfe770a77940b0eef3f8c6b80e7e0256f7ea421c",
+    "summary": {
+      "records": 242,
+      "allCompiledEqualCurrentDisk": true,
+      "unmapped": [],
+      "primaryAttributionCounts": {
+        "retained-production-inventory": 225,
+        "prior-main-compiled-and-disk": 8,
+        "signed-gateway-v164-file-manifest": 9
+      },
+      "dev489ComparisonCounts": {
+        "same": 215,
+        "different-known-production-source": 10,
+        "outside-business-git-tree": 17
+      },
+      "cachedApplicationJsExactlyEqualsMainRecords": true
+    }
+  },
+  "criteria": [
+    {
+      "original": "当前生产读回、实际加载源码身份",
+      "result": "met",
+      "evidence": "PID35105; main242/242 compiled=current disk,4911929bytes,159ms,no truncation; actual opsRO951b/opsExt3752 identify active v164 diagnostics."
+    },
+    {
+      "original": "构建树对应",
+      "result": "met-for-finite-current-application-scope",
+      "evidence": "All242 paths match retained production inventory, prior actual compiled/disk fingerprints or signed v164 manifest; dev489 differences are enumerated, not relabeled as deployed dev."
+    },
+    {
+      "original": "有限实际应用域处置",
+      "result": "met",
+      "evidence": "CJS application loaded set equals242main records; no partial cache; worker protocol complete/0 targets plus original admission0; Python and other descendants0; application dependency graph0; optional SDK configuration false/cache0;19program JSON disk identities plus2confirmed missing,4actual cached JSON objects match disk."
+    },
+    {
+      "original": "已确认异常/剩余条件",
+      "result": "met-with-explicit-unknowns",
+      "evidence": "Known missing configuration, old business version, actual continuity failures and unknown restart cause remain explicit. No forced OOM cause, future workload or destroyed-object proof is required."
+    },
+    {
+      "original": "不因观察修改、重启或外呼供应商",
+      "result": "met-for-this-acceptance-readback",
+      "evidence": "This observation created no worker/process/port, evaluated no arbitrary code and made no supplier or notification request. Prior authorized gateway maintenance is separately audited, not represented as a passive read."
+    }
+  ],
+  "retainedUnknowns": [
+    "deployGitSha remains null; current content correspondence is not a guessed Git release SHA",
+    "Source URL is a declared origin, not proof of the initial disk read; retained parsed code is not necessarily executing",
+    "The finite non-atomic window does not certify later PIDs, past destroyed objects, all OS code, browser caches or future workers",
+    "Missing intelligence-skills/system-governance configuration is an observed degradation, not a fabricated file identity",
+    "Unknown restart/exit causes remain unknown; no OOM inference",
+    "F03/F07 continuity, the original pushlog SHRINK/noDataLoss=false, B47 and business deployment keep their own conditions"
+  ],
+  "notClaimed": [
+    "business dev489 deployed",
+    "F03/F07 continuity or data restoration complete",
+    "all later production states or all providers authenticated",
+    "Radar24 counted in182"
+  ],
+  "formalDelta": {
+    "thisIdOnly": 1,
+    "before": {
+      "original141": 132,
+      "original41": 29,
+      "combined": 161
+    },
+    "after": {
+      "original141": 132,
+      "original41": 30,
+      "combined": 162
+    },
+    "denominators": {
+      "original141": 141,
+      "original41": 41,
+      "combined": 182
+    },
+    "remaining": 20
+  },
+  "remainingIds": {
+    "original141": [
+      "A45",
+      "B01",
+      "B10",
+      "B21",
+      "B47",
+      "L01",
+      "L07",
+      "L19",
+      "L28"
+    ],
+    "original41": [
+      "B03",
+      "B04",
+      "B05",
+      "C07",
+      "D03",
+      "D07",
+      "E03",
+      "F03",
+      "F05",
+      "F06",
+      "F07"
+    ]
+  },
+  "documentaryChangeOnly": true,
+  "businessSourceChanged": false,
+  "newProductionActions": [],
+  "newFees": 0,
+  "validation": {
+    "jsonAndCounterConsistency": {
+      "passed": true,
+      "original41Accepted": 30,
+      "original41Remaining": 11,
+      "combinedAccepted": 162,
+      "F02OnlyTaskChanged": true,
+      "originalRequirementUnchanged": true,
+      "all242PathsMapped": true,
+      "approvedProjectionByteExact": true,
+      "noSensitiveProcessArgsOrAbsoluteProcessPaths": true
+    },
+    "originalCheckpointParser": {
+      "command": "node --test V6_BO/tests/resume-context.test.js",
+      "node": "v22.13.1",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "currentCheckpointCharacters": 1120,
+      "limit": 4000,
+      "originalCurrentBodyFullyRetainedAsHistory": true
+    },
+    "exactDocsHeadCIAndBrowser": "root-owned-required-gates-not-run-by-this-archive"
+  }
+}

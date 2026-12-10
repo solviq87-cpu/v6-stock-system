@@ -4,9 +4,9 @@
   "baselineSource": "用户本轮锁定 5/41",
   "baselineCommit": "adfbac98e8e85529d12b9cc20fa9a934b7bb54ce",
   "denominator": 41,
-  "accepted": 29,
-  "remaining": 12,
-  "delta": 24,
+  "accepted": 30,
+  "remaining": 11,
+  "delta": 25,
   "tasks": [
     {
       "id": "A01",
@@ -3804,14 +3804,14 @@
     },
     {
       "id": "F02",
-      "status": "pending",
+      "status": "accepted",
       "previousEvidenceBeforeRemainingReview": {
         "id": "F02",
         "status": "pending"
       },
-      "remaining": "完整运行程序树与进程实际加载的全部源码未认证；17 个文件的 manifest 只承诺列明的部分。；两次进程启动变化没有当前审计窗口内的网关 deploy/service 事件；实际退出原因仍未知。",
+      "remaining": "已按原F02自身条件正式结案；部署GitSHA、未知退出根因、缺失配置及其他原编号的连续性/发布条件如实保留，不重复计数。",
       "remainingReview": "increment-remaining-scope-20261207.json",
-      "nextOriginalAction": "原发布 manifest/实际加载证据或合法只读完整程序清单，用于绑定唯一完整运行构建；未明退出/重启对应事件证据。",
+      "nextOriginalAction": "继承#942正式评论7590104394与本次有限时窗证据；本分支仅归档已生效结论，不重跑已完成工程或把F07部署作为F02新前提。",
       "originalRequirement": {
         "source": "FAYO_141之外_增量续作与统一验收总任务书_20261206.txt",
         "sourceSha256": "c63839a8d6dc35e4b0a0b5957e455059210d17af7e5f73eebd870c14ad2dfaab",
@@ -3916,6 +3916,29 @@
         "productionStatus": "本批未部署/重启/真实外发/交易/启用新供应商；已授权只读诊断已执行。",
         "newFees": 0,
         "original141Boundary": "同源只交叉引用，不修改原141权威台账或重复计数。"
+      },
+      "previousStateBeforeF02Formal20261210": {
+        "status": "pending",
+        "remaining": "完整运行程序树与进程实际加载的全部源码未认证；17 个文件的 manifest 只承诺列明的部分。；两次进程启动变化没有当前审计窗口内的网关 deploy/service 事件；实际退出原因仍未知。",
+        "nextOriginalAction": "原发布 manifest/实际加载证据或合法只读完整程序清单，用于绑定唯一完整运行构建；未明退出/重启对应事件证据。"
+      },
+      "formalAcceptance20261210": {
+        "status": "accepted",
+        "registration": "https://github.com/solviq87-cpu/v6-stock-system/pull/942#issuecomment-7590104394",
+        "scope": "complete finite current application runtime/build attribution and original readonly fault diagnosis",
+        "evidence": "docs/validation/fayo-intelligence-skills-1.2/v3/f02-formal-162-20261210/FORMAL_F02_162.json",
+        "runtimeAsOf": "2026-12-10T14:49:25.223Z",
+        "processPid": 35105,
+        "accepted41After": 30,
+        "accepted182After": 162,
+        "retainedUnknowns": [
+          "deployGitSha remains null; current content correspondence is not a guessed Git release SHA",
+          "Source URL is a declared origin, not proof of the initial disk read; retained parsed code is not necessarily executing",
+          "The finite non-atomic window does not certify later PIDs, past destroyed objects, all OS code, browser caches or future workers",
+          "Missing intelligence-skills/system-governance configuration is an observed degradation, not a fabricated file identity",
+          "Unknown restart/exit causes remain unknown; no OOM inference",
+          "F03/F07 continuity, the original pushlog SHRINK/noDataLoss=false, B47 and business deployment keep their own conditions"
+        ]
       }
     },
     {
@@ -5191,11 +5214,12 @@
   ],
   "productionDeployment": "not-performed",
   "lastFormalDevCheckpoint": {
-    "accepted": 28,
-    "remaining": 13,
-    "observedDev": "1ea9b9c4aba95c1f7f1a0b16d5b8145f62139bcf",
-    "ledgerBlob": "a4eeffbb3f163a6f89f3ca646c0e4b8c5feeb982",
-    "meaning": "继承已生效E05/F01；D02候选不提前计数。"
+    "accepted": 30,
+    "remaining": 11,
+    "observedDev": "489bc260d43dc931c613c933158c6592ac68192e",
+    "preArchiveLedgerBlob": "1493ba99d8f2e4326800fd2753e63b64bc6f18a8",
+    "formalRegistration": "https://github.com/solviq87-cpu/v6-stock-system/pull/942#issuecomment-7590104394",
+    "meaning": "F02已由原#942正式登记；本docs分支同步已生效30/41，不使其他候选提前生效，保留原未知与历史。"
   },
   "proposedAcceptance": {
     "ids": [
@@ -5328,5 +5352,32 @@
     "observedDev": "0f306394606a71ae50e6350cd62452ea8edeb8aa",
     "ledgerBlob": "89dbb026ce044f0503f8a84e4a04f2cd8c32130a",
     "meaning": "#878已实际正常合并生效；本次候选不提前计数。"
+  },
+  "previousFormalDevCheckpointBeforeF02Current20261210": {
+    "accepted": 28,
+    "remaining": 13,
+    "observedDev": "1ea9b9c4aba95c1f7f1a0b16d5b8145f62139bcf",
+    "ledgerBlob": "a4eeffbb3f163a6f89f3ca646c0e4b8c5feeb982",
+    "meaning": "继承已生效E05/F01；D02候选不提前计数。"
+  },
+  "latestFormalCombinedCount": {
+    "original141": {
+      "accepted": 132,
+      "denominator": 141
+    },
+    "original41": {
+      "accepted": 30,
+      "denominator": 41
+    },
+    "combined": {
+      "accepted": 162,
+      "denominator": 182,
+      "remaining": 20
+    },
+    "source": "https://github.com/solviq87-cpu/v6-stock-system/pull/942#issuecomment-7590104394",
+    "deltaIds": [
+      "41-F02"
+    ],
+    "radarIncluded": false
   }
 }
