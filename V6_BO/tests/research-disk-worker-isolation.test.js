@@ -1,0 +1,100 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {spawn}=require('node:child_process');
+const cache=require('../src/strategy/persistent-research-cache');
+const {snapshotInputs}=require('../src/server/research-disk-operations');
+const {runWorkspaceJob}=require('../src/server/research-workspace-job');
+function setup(t){
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-disk-worker-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const codes=['600000'],cachedAt=Date.now()-1000;
+ const rows=Array.from({length:40},(_,i)=>({date:new Date(Date.UTC(2025,0,i+1)).toISOString().slice(0,10),
+  open:10,high:12,low:9,close:11,volume:1000}));
+ const snapshot={rows,frequency:'1d',adjust:'qfq',receivedAt:cachedAt,finalized:true};
+ const entries=snapshotInputs(codes,new Map(codes.map(code=>[code,snapshot])),new Map(codes.map(code=>[code,cachedAt])));
+ return {root,codes,entries,action:'research-disk',operation:'save',workspaceRoot:path.join(root,'workspace')};
+}
+test('original admitted disk worker rechecks authority before publication and retains prior bytes',async t=>{
+ const p=setup(t),file=path.join(p.root,'600000.json');
+ assert.equal((await runWorkspaceJob(p,{authorize:()=>false})).httpStatus,403);
+ assert.equal(fs.existsSync(file),false);
+ const first=await runWorkspaceJob(p,{authorize:()=>true});
+ assert.equal(first.saved.length,1);const before=fs.readFileSync(file),stat=fs.statSync(file);
+ p.entries[0].cachedAt+=1;p.entries[0].snapshot.receivedAt+=1;p.entries[0].snapshot.name='later';
+ let checks=0;
+ const denied=await runWorkspaceJob(p,{authorize:()=>++checks<3});
+ assert.equal(denied.ok,false);assert.equal(denied.httpStatus,403);assert.ok(checks>=3);
+ assert.deepEqual(fs.readFileSync(file),before);assert.equal(fs.statSync(file).ino,stat.ino);
+ assert.equal(fs.readdirSync(p.root).some(name=>name.endsWith('.tmp')),false);
+});
+test('cache receipt requires file and directory sync, with no publication on a failed file flush',t=>{
+ const p=setup(t),entry=p.entries[0],events=[],originalSync=fs.fsyncSync,originalLink=fs.linkSync;
+ fs.fsyncSync=fd=>{events.push(fs.fstatSync(fd).isDirectory()?'directory-sync':'file-sync');return originalSync(fd);};
+ fs.linkSync=(...args)=>{events.push('publish');return originalLink(...args);};
+ try{cache.store(p.root,{...entry,origin:'imported'},{beforeCommit:()=>true});}
+ finally{fs.fsyncSync=originalSync;fs.linkSync=originalLink;}
+ assert.deepEqual(events,['file-sync','publish','directory-sync']);
+ const missing=path.join(p.root,'600001.json');
+ fs.fsyncSync=()=>{throw Object.assign(Error('synthetic flush failure'),{code:'EIO'});};
+ try{assert.throws(()=>cache.store(p.root,{...entry,code:'600001',origin:'imported'}),/flush failure/);}
+ finally{fs.fsyncSync=originalSync;}
+ assert.equal(fs.existsSync(missing),false);
+ assert.equal(fs.readdirSync(p.root).some(name=>name.endsWith('.tmp')),false);
+});
+test('100 slow saves stay in the existing worker while main-loop timer and busy rejection progress',async t=>{
+ const p=setup(t),preload=path.join(p.root,'synthetic-slow-storage.cjs');
+ // Inject only into the test child's worker. No production flag, real provider,
+ // network or account is involved. The original admission and worker run intact.
+ fs.writeFileSync(preload,`if(!require('node:worker_threads').isMainThread){
+  const c=require(${JSON.stringify(require.resolve('../src/strategy/persistent-research-cache'))}),store=c.store;
+  c.store=(...args)=>{Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,5);return store(...args);};
+ }`);
+ const job=require.resolve('../src/server/research-workspace-job');
+ const script=`const {runWorkspaceJob}=require(${JSON.stringify(job)}),p=JSON.parse(process.argv[1]);
+ p.codes=Array.from({length:100},(_,i)=>String(600000+i));p.entries=p.codes.map(code=>({...p.entries[0],code}));
+ let timer=false,finished=false;const task=runWorkspaceJob(p,{authorize:()=>true});
+ setTimeout(()=>{timer=!finished;},20);
+ Promise.all([task.then(result=>{finished=true;return result;}),runWorkspaceJob(p,{authorize:()=>true})]).then(([a,b])=>{
+  if(a.saved?.length!==100||b.code!=='WORKSPACE_BUSY'||!timer)throw Error(JSON.stringify({a,b,timer}));
+  process.stdout.write(JSON.stringify({saved:a.saved.length,mainTimerProgressed:timer,busy:b.code}));
+ }).catch(e=>{console.error(e.message);process.exitCode=1;});`;
+ const child=spawn(process.execPath,['--require',preload,'-e',script,JSON.stringify(p)],{stdio:['ignore','pipe','pipe']});
+ let stdout='',stderr='';child.stdout.on('data',x=>stdout+=x);child.stderr.on('data',x=>stderr+=x);
+ const timeout=setTimeout(()=>child.kill('SIGKILL'),15000);t.after(()=>{clearTimeout(timeout);if(child.exitCode===null)child.kill('SIGKILL');});
+ const status=await new Promise(resolve=>child.once('exit',(code,signal)=>resolve({code,signal})));
+ clearTimeout(timeout);assert.equal(status.code,0,stderr);assert.equal(status.signal,null);
+ assert.deepEqual(JSON.parse(stdout),{saved:100,mainTimerProgressed:true,busy:'WORKSPACE_BUSY'});
+ assert.equal(cache.list(p.root).length,100);
+});
+
+for(const initiallyExists of [false,true])test('directory sync failure preserves visible publication identity and stops later writes '+initiallyExists,t=>{
+ const p=setup(t),originalSync=fs.fsyncSync,file=path.join(p.root,'600000.json');
+ if(initiallyExists)cache.store(p.root,{...p.entries[0],origin:'imported'});
+ const before=initiallyExists?fs.readFileSync(file):null;
+ p.entries[0].cachedAt+=1;p.entries[0].snapshot.receivedAt+=1;p.entries[0].snapshot.name='new permitted bytes';
+ p.codes.push('600001');p.entries.push({...p.entries[0],code:'600001'});
+ fs.fsyncSync=fd=>{if(fs.fstatSync(fd).isDirectory())throw Object.assign(Error('synthetic directory failure'),{code:'EIO'});return originalSync(fd);};
+ let out,retry;
+ try{
+  const run=require('../src/server/research-disk-operations').runDiskOperation;
+  out=run(p,{beforeCommit:()=>true});
+  retry=run(p,{beforeCommit:()=>true});
+ }
+ finally{fs.fsyncSync=originalSync;}
+ assert.equal(out.ok,false);assert.equal(out.httpStatus,503);assert.equal(out.code,'CACHE_PUBLICATION_UNCONFIRMED');
+ assert.equal(out.saved.length,0);assert.equal(out.published.length,1);assert.equal(out.published[0].durability,'unconfirmed');
+ assert.equal(out.skipped[0].outcome,'publication-unconfirmed');assert.equal(out.skipped[1].outcome,'not-attempted');
+ assert.equal(retry.ok,false);assert.equal(retry.code,'CACHE_PUBLICATION_UNCONFIRMED');assert.equal(retry.saved.length,0);
+ assert.equal(retry.published[0].hash,out.published[0].hash);
+ const raw=fs.readFileSync(file),packet=JSON.parse(raw);
+ assert.equal(packet.payload.name,'new permitted bytes');assert.equal(packet.hash,out.published[0].hash);
+ if(before)assert.notDeepEqual(raw,before);
+ assert.equal(fs.existsSync(path.join(p.root,'600001.json')),false);
+ assert.equal(fs.readdirSync(p.root).some(name=>name.endsWith('.tmp')),false);
+ assert.doesNotMatch(JSON.stringify(out),/原缓存保留/);
+ const inode=fs.statSync(file).ino,visible=fs.readFileSync(file);
+ const recovered=require('../src/server/research-disk-operations').runDiskOperation(p,{beforeCommit:()=>true});
+ assert.equal(recovered.ok,true);assert.equal(recovered.saved.length,2);
+ assert.equal(fs.statSync(file).ino,inode);assert.deepEqual(fs.readFileSync(file),visible);
+});

@@ -107,13 +107,13 @@ function saveEvolutionPreferences(root,input={}, {now=Date.now(),beforeCommit}={
  const event=store.appendEvent(root,'evolution-preferences',{protocol:'evolution-workbench-v1',value},{requestId,expectedRevision,now,beforeCommit});
  return {revision:event.revision,value:event.data.value,recordedAt:event.recordedAt,hash:event.hash,reused:event.reused,...FLAGS};
 }
-function recordCandidateTransitions(root,{sourceId}={}, {now=Date.now()}={}){
+function recordCandidateTransitions(root,{sourceId}={}, {now=Date.now(),beforeCommit}={}){
  if(!hashOk(sourceId))throw Error('生命周期需要原筛选快照引用');
  const source=store.readEvents(root,{asOf:now}).find(e=>e.kind==='screen'&&e.hash===sourceId);
  if(!source)throw Error('原筛选快照不存在或尚不可知');
  const data={protocol:'candidate-lifecycle-v1',sourceId,sourceSequence:source.sequence,asOf:source.data.asOf,
   version:source.data.codeVersion?.fingerprint||null,items:source.data.rows};
- return store.appendEvent(root,'candidate-lifecycle',data,{requestId:'lifecycle_'+sourceId,now});
+ return store.appendEvent(root,'candidate-lifecycle',data,{requestId:'lifecycle_'+sourceId,now,beforeCommit});
 }
 function screenSnapshots(events,asOf){
  const visible=events.filter(e=>visibleEvent(e,asOf));

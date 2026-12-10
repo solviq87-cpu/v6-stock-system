@@ -129,7 +129,7 @@ test('repeated reads skip validation only for identical bytes, adapter, symbol a
   assert.equal(cache.read(root,wrongCode,{now:cachedAt}).stock,null);
 });
 
-test('actual protected disk-save and disk-scan retain receipt, basis, symbol, source and finality',t=>{
+test('actual protected disk-save and disk-scan retain receipt, basis, symbol, source and finality',async t=>{
   const vm=require('node:vm');
   const server=fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');
   const start=server.indexOf("  if (p === '/api/research/disk-save'"),end=server.indexOf('  // Explicit historical K-line refresh',start);
@@ -137,28 +137,34 @@ test('actual protected disk-save and disk-scan retain receipt, basis, symbol, so
   const dir=temporary(t),rows=bars(),cachedAt=Date.now()-10000,receivedAt=cachedAt-500;
   const snapshot={code,name:'test',rows,src:'simulated',frequency:'1d',adjust:'qfq',finalized:true,receivedAt};
   const cache=require(adapters[0][1]),state={klines:new Map([[code,snapshot]])};
-  const context={require,process:{env:{V6_RESEARCH_CACHE_DIR:dir}},S:state,_klineAt:new Map([[code,cachedAt]]),V6DiskCache:cache,
+  const context={require:require('node:module').createRequire(path.join(__dirname,'../server.js')),
+    process:{env:{V6_RESEARCH_CACHE_DIR:dir}},S:state,_klineAt:new Map([[code,cachedAt]]),V6DiskCache:cache,
     requireEditor:(_,token)=>token==='editor',json:(_,out)=>out,saveWorkspaceScan:()=>{},
+    isEditorReq:(_,token)=>token==='editor',stockObservationOptions:()=>({workspaceRoot:path.join(dir,'workspace')}),
     V6ResearchScan:require('../src/strategy/universe-scanner').scanUniverse,Date};
   const run=vm.runInNewContext('(function(req,res,p,body){'+server.slice(start,end)+'})',context);
-  const invoke=(suffix,token)=>run({method:'POST',__tok:token},{},'/api/research/disk-'+suffix,JSON.stringify({codes:[code]}));
-  assert.equal(invoke('save','visitor'),undefined);
+  const invoke=async(suffix,token)=>{
+    const res={writeHead(status){this.status=status;},end(raw){this.out=JSON.parse(raw);}};
+    const direct=await run({method:'POST',__tok:token},res,'/api/research/disk-'+suffix,JSON.stringify({codes:[code]}));
+    return res.out??direct;
+  };
+  assert.equal(await invoke('save','visitor'),undefined);
   assert.deepEqual(cache.list(dir),[]);
-  assert.equal(invoke('save','editor').saved.length,1);
+  assert.equal((await invoke('save','editor')).saved.length,1);
   const saved=fs.readFileSync(path.join(dir,code+'.json'),'utf8'),packet=JSON.parse(saved);
   assert.equal(packet.payload.adjust,'qfq');
   assert.equal(packet.payload.receivedAt,receivedAt);
   assert.equal(cache.read(dir,code).stock.feed.timestamp,receivedAt);
   assert.equal(cache.read(dir,code,{now:cachedAt-1}).stock,null);
-  assert.equal(invoke('scan','editor').result.simulated,1);
+  assert.equal((await invoke('scan','editor')).result.simulated,1);
   for(const fault of [{frequency:'5min'},{priceBasis:'hfq'},{complete:false},{receivedAt:cachedAt+1},{code:'600001'},
     {receivedAt:Date.now()-dayMs-5000}]){
     state.klines.set(code,{...snapshot,...fault});
-    assert.equal(invoke('save','editor').skipped.length,1);
+    assert.equal((await invoke('save','editor')).skipped.length,1);
     assert.equal(fs.readFileSync(path.join(dir,code+'.json'),'utf8'),saved);
   }
   context._klineAt.set(code,cachedAt+100);
   state.klines.set(code,snapshot);
-  assert.equal(invoke('save','editor').saved[0].cachedAt,cachedAt);
+  assert.equal((await invoke('save','editor')).saved[0].cachedAt,cachedAt);
   assert.equal(fs.readFileSync(path.join(dir,code+'.json'),'utf8'),saved);
 });
