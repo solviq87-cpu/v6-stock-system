@@ -20,7 +20,8 @@ try{
  ok(read(root,'000001',{now}).error.includes('校验和'));
  ok(read(root,'000002',{now}).stock===null);
  ok(server.includes("p === '/api/research/disk-save'"));ok(server.includes('if(!requireEditor(res,req.__tok,req))return;'));
- ok(server.includes('历史样本不完整，拒绝回测'));ok(server.includes("provenance:'persisted-unverified-cache'"));
+ const diskWorker=fs.readFileSync(path.join(__dirname,'../src/server/research-disk-operations.js'),'utf8');
+ ok(diskWorker.includes('历史样本不完整，拒绝回测'));ok(diskWorker.includes("provenance:'persisted-unverified-cache'"));
  const old=now-86400001;assert.throws(()=>store(root,{code:'000003',rows:bars,cachedAt:old}));n++;
  console.log('PASS '+n+' persistent cache and integration assertions');
 }finally{fs.rmSync(root,{recursive:true,force:true});}
