@@ -431,7 +431,7 @@
 
 现网业务仍20261205aa、server SHA77a483eb401f82fc811df5efd7528c2c7830452f7921f9331c25a400f70d348b；UI/L28/startup业务修复均未上线。原完整baseline验收真实SHRINK/ok=false/noDataLoss=false保留：11:51两pushlog副本266536字节→266227字节，309字节具体对象unknown；不能据后续两post样本119条outward状态记录保留就反证前置全量无损/真实送达。私有副本仅留私有目录，不恢复旧数据覆盖新记录，程序修复不等同F03/F07结案。
 
-网关新9文件已由原完整rollback8/真实hash核对/from1.6.0及新签名流程于12:35:05.104Z commit1.6.3，专属备份su-backup-1796906105085-59022103；目前仍pending activation，不以状态串/mtime/HTTP200宣称新ops-extended已加载，不额外recover诱发已知启动裁剪。需原真实自然平台boot后由compiled源哈希及当前进程/健康核对激活；固定文件集合稳定捕获和原reader子集不等于全18域、应用事务、外部卷或无损恢复。F02仍pending，反向接受建议撤回；main-isolate具名范围哈希不等于whole-process或完整运行/构建归属。
+网关新9文件已由原完整rollback8/真实hash核对/from1.6.0及新签名流程于12:35:05.104Z commit1.6.3，专属备份su-backup-1796906105085-59022103；先前12:35:59 PID57895仍为旧06baa源与disk不一致的pending证据保留；12:38:52.270 PID25790实际compiled deploy-gateway/ops-extended.js为47395字节/SHAec2783b8d7ed40c8d4b8c62f95817a56ddb5a07f09e581c424fafd6ca04e5041，与disk同且exactMatch=true，未额外recover，由自然启动实际激活；这仅证明该模块范围，不是whole-process。新fullroot隔离恢复尚未返回，原SHRINK/309字节仍未解，F03/F07未签；固定文件集合稳定捕获和原reader子集不等于全18域、应用事务、外部卷或无损恢复。F02仍pending，反向接受建议撤回；main-isolate具名范围哈希不等于whole-process或完整运行/构建归属。
 
 下一步：分别收口#964夹具、#965检查点必要CI修复并正常forward集成；根核准确HEAD全门禁/同树后再正常合并。继续按原21项自身条件推进，纸面1/5/20/60不混每日1/3/5/10/20，L28不额外等待B21T+20。本文档工作线无生产写、恢复、重启、发送或新增费用。
 <!-- CURRENT_CHECKPOINT_END -->
