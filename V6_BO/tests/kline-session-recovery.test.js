@@ -46,3 +46,10 @@ test('a weekend already resolved to the latest real session never skips back an 
  assert.equal((await h.read())[0].date,'2026-12-11');assert.equal(h.calls(),0);
  assert.equal(h.c._klineReadMeta.get('000001').targetDate,'2026-12-11');
 });
+
+test('expired memory and disk copies cannot bypass the original intraday TTL and hide a fresh source bar',async()=>{
+ const h=harness('2026-12-11T10:00:00'),old={src:'tx',adjust:'qfq',receivedAt:at('2026-12-11T09:30:00'),rows:[{...bar('2026-12-11'),close:9}]};
+ h.c.S.klines.set('000001',old);h.c.fs.readFileSync=()=>JSON.stringify(old);
+ const rows=await h.read();assert.equal(h.calls(),1);assert.equal(rows[0].close,10);
+ assert.equal(h.c._klineReadMeta.get('000001').cacheLayer,'source');
+});
