@@ -63,7 +63,11 @@ async function createFixture({count=250,serverSource,legacyFrontend=false,clockF
  // Only the temporary server copy receives synthetic state. Production has no fixture endpoint.
  // Opt-in chart fixtures use the actual server calendar, including holidays.
  // Preserve count/OHLC and never relax klineRows' rejection of future sessions.
- const alignBars=barEndAtLatestSession?`const fixtureBarShift=Date.parse(latestTradeDate())-Date.parse(studioFixture.rows.at(-1).date); for(const bar of studioFixture.rows)bar.date=new Date(Date.parse(bar.date)+fixtureBarShift).toISOString().slice(0,10);`:'';
+ const alignBars=barEndAtLatestSession?`const fixtureClock=new Date(Date.now()+28800000); let fixtureBarDay=latestTradeDate();
+ if(fixtureBarDay===fixtureClock.toISOString().slice(0,10)&&fixtureClock.getUTCHours()*60+fixtureClock.getUTCMinutes()<570)
+  fixtureBarDay=prevTradeDay(new Date(fixtureBarDay+'T12:00:00+08:00'));
+ const fixtureBarShift=Date.parse(fixtureBarDay)-Date.parse(studioFixture.rows.at(-1).date);
+ for(const bar of studioFixture.rows)bar.date=new Date(Date.parse(bar.date)+fixtureBarShift).toISOString().slice(0,10);`:'';
  fs.writeFileSync(entry,fixtureSource.replace(anchor,`const studioFixture = JSON.parse(fs.readFileSync(path.join(__dirname,'studio-fixture.json'),'utf8')); ${alignBars} S.stocks=studioFixture.stocks; for (const stock of S.stocks) klineSet(stock.code,{rows:studioFixture.rows${barEndAtLatestSession?',receivedAt:Date.now()':''}});\n`+anchor));
  const guard=path.join(tmp,'deny-external.cjs');
  fs.writeFileSync(guard,`for(const name of ['http','https']){const m=require(name);for(const key of ['request','get']){const original=m[key];m[key]=function(...args){const v=args[0],h=typeof v==='string'?new URL(v).hostname:v?.hostname||v?.host||'localhost';if(!['127.0.0.1','localhost','::1'].includes(h))throw Error('studio fixture denies external network');return original.apply(this,args);};}}const originalFetch=global.fetch;global.fetch=function(url,...args){if(!['127.0.0.1','localhost','::1'].includes(new URL(url).hostname))throw Error('studio fixture denies external fetch');return originalFetch(url,...args);};`);
