@@ -99,11 +99,14 @@ function createPersistentResearchCache(adapt) {
     if(prior?.hash===hash)return receipt;
     const temp=path.join(dir,'.'+code+'.'+process.pid+'.'+crypto.randomBytes(8).toString('hex')+'.tmp');
     const fd=fs.openSync(temp,'wx',0o600);
+    let published=false;
+    const publicationIssue=()=>Object.assign(Error('缓存已发布，持久性或清理未确认'),
+      {code:'CACHE_PUBLICATION_UNCONFIRMED',receipt:Object.freeze({...receipt})});
     try {
       try{fs.writeFileSync(fd,JSON.stringify({hash,payload}));fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
       if(!prior){
         // Only the first publisher can win this target; never replace a raced creation.
-        try { permit();fs.linkSync(temp,file);syncDirectory();return receipt; }
+        try { permit();fs.linkSync(temp,file);published=true;syncDirectory();return receipt; }
         catch(error){if(error.code!=='EEXIST')throw error;}
       }
       return withAccountLock(file,()=>{
@@ -120,10 +123,11 @@ function createPersistentResearchCache(adapt) {
         }
         if(current.payload.cachedAt===cachedAt)throw Error('同一时点缓存证据冲突，保留原文件');
         if(current.payload.rows.at(-1)?.date>rows.at(-1).date)throw Error('拒绝以较旧交易日覆盖较新缓存');
-        permit();fs.renameSync(temp,file);syncDirectory();
+        permit();fs.renameSync(temp,file);published=true;syncDirectory();
         return receipt;
       });
-    } finally { try{fs.unlinkSync(temp);}catch(error){if(error.code!=='ENOENT')throw error;} }
+    } catch(error){if(published)throw publicationIssue();throw error;}
+    finally { try{fs.unlinkSync(temp);}catch(error){if(error.code!=='ENOENT')throw published?publicationIssue():error;} }
   }
 
   function read(root,code,{now=Date.now()}={}) {

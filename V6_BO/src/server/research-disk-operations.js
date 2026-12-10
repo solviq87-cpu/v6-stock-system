@@ -27,13 +27,22 @@ function runDiskOperation(p,{beforeCommit,storage=cache,saveScreen}={}){
  if(p.operation==='save'){
   if(!p.codes?.length||!Array.isArray(p.entries)||p.entries.length>100)throw Error('磁盘研究参数无效');
   const saved=[],skipped=[];
-  for(const item of p.entries){
+  for(const [index,item] of p.entries.entries()){
    authorize(beforeCommit);
    if(item.missing){skipped.push({code:item.code,reason:'内存K线不存在'});continue;}
    if(item.invalid){skipped.push({code:item.code,reason:'内存K线长度或结构无效'});continue;}
    try{saved.push(storage.store(p.root,{code:item.code,snapshot:item.snapshot,cachedAt:item.cachedAt,origin:'imported'},{beforeCommit}));}
    catch(error){
     if(error.code==='WORKSPACE_AUTHORIZATION')throw error;
+    if(error.code==='CACHE_PUBLICATION_UNCONFIRMED'){
+     // Publication is irreversible evidence, not a failed pre-write. Never
+     // silently restore older bytes or continue this uncertain storage batch.
+     skipped.push({code:item.code,outcome:'publication-unconfirmed',
+      reason:'缓存已发布，但持久性或清理未确认；保留现存字节并暂停本批'});
+     for(const later of p.entries.slice(index+1))skipped.push({code:later.code,outcome:'not-attempted',reason:'本批已暂停，须先核对前次发布状态'});
+     return {ok:false,httpStatus:503,code:'CACHE_PUBLICATION_UNCONFIRMED',verifiedLive:false,saved,skipped,
+      published:[{...error.receipt,durability:'unconfirmed'}],error:'缓存发布后状态未确认，须核对现存档案；未回退或继续提交'};
+    }
     skipped.push({code:item.code,reason:'缓存证据无效或磁盘保存未完成，原缓存保留'});
    }
   }

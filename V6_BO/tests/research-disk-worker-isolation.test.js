@@ -67,3 +67,24 @@ test('100 slow saves stay in the existing worker while main-loop timer and busy 
  assert.deepEqual(JSON.parse(stdout),{saved:100,mainTimerProgressed:true,busy:'WORKSPACE_BUSY'});
  assert.equal(cache.list(p.root).length,100);
 });
+
+for(const initiallyExists of [false,true])test('directory sync failure preserves visible publication identity and stops later writes '+initiallyExists,t=>{
+ const p=setup(t),originalSync=fs.fsyncSync,file=path.join(p.root,'600000.json');
+ if(initiallyExists)cache.store(p.root,{...p.entries[0],origin:'imported'});
+ const before=initiallyExists?fs.readFileSync(file):null;
+ p.entries[0].cachedAt+=1;p.entries[0].snapshot.receivedAt+=1;p.entries[0].snapshot.name='new permitted bytes';
+ p.codes.push('600001');p.entries.push({...p.entries[0],code:'600001'});
+ fs.fsyncSync=fd=>{if(fs.fstatSync(fd).isDirectory())throw Object.assign(Error('synthetic directory failure'),{code:'EIO'});return originalSync(fd);};
+ let out;
+ try{out=require('../src/server/research-disk-operations').runDiskOperation(p,{beforeCommit:()=>true});}
+ finally{fs.fsyncSync=originalSync;}
+ assert.equal(out.ok,false);assert.equal(out.httpStatus,503);assert.equal(out.code,'CACHE_PUBLICATION_UNCONFIRMED');
+ assert.equal(out.saved.length,0);assert.equal(out.published.length,1);assert.equal(out.published[0].durability,'unconfirmed');
+ assert.equal(out.skipped[0].outcome,'publication-unconfirmed');assert.equal(out.skipped[1].outcome,'not-attempted');
+ const raw=fs.readFileSync(file),packet=JSON.parse(raw);
+ assert.equal(packet.payload.name,'new permitted bytes');assert.equal(packet.hash,out.published[0].hash);
+ if(before)assert.notDeepEqual(raw,before);
+ assert.equal(fs.existsSync(path.join(p.root,'600001.json')),false);
+ assert.equal(fs.readdirSync(p.root).some(name=>name.endsWith('.tmp')),false);
+ assert.doesNotMatch(JSON.stringify(out),/原缓存保留/);
+});
