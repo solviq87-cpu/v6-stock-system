@@ -10991,7 +10991,7 @@ function pushAll(text, force, opts) {
       ...(typeof row.type==='string'?{type:row.type}:{}),
       ...(Number.isSafeInteger(row.triggerAt)&&row.triggerAt>0?{ts:row.triggerAt}:{}),
       ...(/^[a-f0-9]{64}$/.test(row.signalId||'')?{signalId:row.signalId}:{})}));
-    if(news)_pushLast={ret:false,sent:false,why:news.status==='blocked'?'当前有效利空命中，股票推荐已暂停':'新闻状态未知，股票推荐已暂停',t:Date.now()};
+    _pushLast={ret:false,sent:false,why:news?(news.status==='blocked'?'当前有效利空命中，股票推荐已暂停':'新闻状态未知，股票推荐已暂停'):'推荐证据未通过：'+delivery.kind,t:Date.now()};
     pushLog('推荐证据未通过·不外发', '[原始行缺失或不可用]', {note:news?'新闻避险：'+news.reason:delivery.kind,
       ...(news?{extra:{codes:news.reviews.map(row=>row.code).filter(code=>/^\d{6}$/.test(code||'')),newsRisk:{status:news.status,reason:news.reason,
         rows:news.reviews.slice(0,30).map(row=>({code:row.code,status:row.status,reason:row.reason,matches:row.matches.slice(0,8)}))},signalRefs:rejectedRefs}}
@@ -22080,7 +22080,7 @@ async function init() {
     if (isReplica()) return;                                   // 推送执行者只有线上主实例
     const d = new Date(), t = d.getHours() * 60 + d.getMinutes(), ds = todayStr();
     const faults=require('./src/core/operational-health-failures').operationalHealthFailures({tasks:_taskState,labels:TASK_RULE,
-      news:S.news?.riskSnapshot,lastPush:_pushLast,now:Date.now()});
+      news:S.news?.riskSnapshot,lastPush:_pushLast,trace:require('./src/core/runtime-trace').read({recent:128}),now:Date.now()});
     if(faults.length)_healthAlert('operational','扫描与供数',faults.join('\n')+'\n报价和选股资格保持原门禁；未执行补股或过期信号重放。');
     for (const R of PUSH_HEALTH_RULE) {
       try {

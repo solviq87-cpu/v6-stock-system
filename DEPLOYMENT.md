@@ -1,3 +1,5 @@
+> 2026-12-10 · 独立健康接线补缺候选：继承#971冻结组合，不改变其受测树。将原精选池/行情采集trace中最近真实失败接入现有私密分钟健康巡检，并让非新闻正式证据拒绝更新原_pushLast。真实trace及原pushAll拒绝组合33/33通过，server语法/diff通过；仍待准确候选原门禁及合并/部署，不实发测试。固定五平台架构/许可证核查见OPEN_SOURCE_DATA_RECHECK.md，未复制或安装上游。422资金、全域恢复及实际收件未验收，原182结束状态保持。
+
 > 2026-12-10 · 独立全系统体检组合候选：从dev630ae50d完整保留#966/#967/#969现有修复，原分支和正常整合历史另存archive/fayo-assembled-reviewed-20261210。新增组合需自身准确HEAD原完整CI/浏览器/覆盖及正常合并；原单分支证据保留不冒充组合通过。生产仍20261205aa，完整备份因socket拒绝，422资金/正式送达/真机/全域恢复未验收，不部署。来源、回退和未完成见docs/validation/fayo-system-health-20261210/INTEGRATION.md；不重启原182验收。
 
 > 2026-12-10 · 当前必要CI/恢复断点：#964已正常forward c0a274ed（仅3原fixture/合同），#965仅检查点及正常继承该上游；原28/28与新组合37/37是本地证据，准确新HEAD原全门禁未完成。网关新ops-extended ec2783b8已于12:38:52实际compiled==disk、无额外recover；新全root旧Dec9包恢复在inspect拒绝RESTORE_UNSAFE_OR_UNSUPPORTED_TAR_TYPE，1530ms不是恢复RTO。不得据此称旧tar损坏/全恢复或删成员绕过；旧SHRINK与309字节对象未知继续保留，业务修复未上线，正式161/182不变。

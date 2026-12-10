@@ -104,6 +104,9 @@ test('an originally missing or prohibited row never becomes an approved historic
   assert.equal(ref.ts,at);assert.equal(ref.type,'趋势票');
   assert.equal(rejected[2].extra.deliveryRejection.stage,'evidence-review');
   assert.equal(rejected[2].extra.deliveryRejection.reason,'unverified-original-trigger');
+  assert.equal(e.c._pushLast.ret,false);
+  assert.equal(e.c._pushLast.sent,false);
+  assert.match(require('../src/core/operational-health-failures').operationalHealthFailures({now:at+180000,lastPush:e.c._pushLast})[0],/正式发送入口/);
  }
 });
 test('manual resend is an explicit historical observation even when its original row remains fresh',async()=>{
