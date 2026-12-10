@@ -17,7 +17,12 @@ function auditLog(file){
   serializedCredential:/(?:token|password|passwd|pwd|secret|sharecode|api[_-]?key)["']?\s*[:=：]\s*["']?(?!\[REDACTED\])[^\s,"';&}\]]+/gi,
   recoveryCode:/\bFYR1-[A-Za-z0-9_-]{43}\b/g
  };
- const counts=Object.fromEntries(Object.entries(patterns).map(([name,pattern])=>[name,[...text.matchAll(pattern)].length]));
+ // The input cap does not cap the number of matches. Count incrementally so
+ // a dense log cannot allocate an array of credential-bearing match objects.
+ const counts=Object.fromEntries(Object.entries(patterns).map(([name,pattern])=>{
+  let count=0;while(pattern.exec(text)!==null)count++;
+  return [name,count];
+ }));
  return {schemaVersion:1,bytes:raw.length,fileSha256:crypto.createHash('sha256').update(raw).digest('hex'),counts,
   status:Object.values(counts).some(Boolean)?'potential-credentials':'no-pattern-found',
   completeDisclosureAudit:false,modified:false};
