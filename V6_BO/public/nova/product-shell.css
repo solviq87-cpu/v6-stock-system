@@ -203,6 +203,17 @@
 .fy-drawer-summary .fy-stock-reading {display:grid;gap:6px;min-width:0}
 .fy-stock-reading p {margin:0;overflow-wrap:anywhere}
 .fy-stock-reading strong {margin-inline-end:6px}
+.fayo-app.fy-product-shell>.fy-stock-search-entry{display:flex;align-items:center;gap:10px;min-height:46px;margin:12px clamp(16px,2.8vw,46px) 0;width:calc(100% - 2 * clamp(16px,2.8vw,46px));box-sizing:border-box;padding:10px 14px;border:1px solid var(--product-line);border-radius:10px;background:var(--product-paper);color:var(--product-ink);text-align:left}
+.fy-stock-search-entry>span{margin-inline-start:auto;font-size:12px;color:var(--product-muted)}
+.fy-command>header>input{min-width:0;flex:1}
+.fy-command>header>button{flex:0 0 44px;width:44px;min-width:44px;min-height:44px;padding:10px}
+.fy-stock-daily-facts header{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fy-stock-daily-facts header small{color:var(--sf-chart-muted)}
+.fy-stock-daily-facts dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 0}
+.fy-stock-daily-facts dl>div{padding:8px 10px;border-radius:8px;background:var(--sf-chart-raised);min-width:0}
+.fy-stock-daily-facts dt{font-size:12px;color:var(--sf-chart-muted)}
+.fy-stock-daily-facts dd{margin:4px 0 0;font-variant-numeric:tabular-nums;font-weight:650;overflow-wrap:anywhere}
+.fy-stock-assessment-status{margin:0;font-size:12px;color:var(--sf-chart-muted)}
 
 .fayo-app.fy-product-shell .fy-main [aria-label='全域证据缺口台账'] .fy-item{min-width:0;overflow-wrap:anywhere}
 .fayo-app.fy-product-shell .fy-main [data-operations-view] .fy-status:not(:empty){color:var(--product-muted)}

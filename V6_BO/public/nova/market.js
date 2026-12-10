@@ -3,6 +3,7 @@ import {createResearchReplay} from './evidence-workbench.mjs';
 import {indexContinuityRows,indexHistoryDisclosure,indexHypothesisDisclosure} from './index-continuity-view.mjs';
 import {minutePoint,archivePoints,priceLine,createCandleInspector,stockDetailTabScrollDelta,projectStockRadarTimeline,stockRadarTimelineView} from './stock-timeline.js';
 import {conclusionBar,linkedDecisionPanel} from './decision-view.mjs';
+import {stockDailyFacts} from './stock-daily-facts.mjs';
 import {createRiskSummary} from './risk-workbench-view.mjs';
 import {decisionSectorReader,sectorDay,projectSectorFlows} from './decision-sector-context.mjs';
 import {readDecisionBoard,stockConclusion} from './decision-model.mjs';
@@ -1517,6 +1518,7 @@ export function createStockDrawer(ctx) {
  let study=null,studyRequest=null;
  const minuteSlot=h('div',{class:'fy-minute-slot'});
  const overview=h('section',{class:'fy-drawer-summary','aria-label':'个股概况'});
+ let dailyFacts=null;
  const stockRisk=createRiskSummary(ctx,{title:'个股风险与执行约束',autoload:false});stockRisk.hidden=true;
  const decisionLinks=linkedDecisionPanel(ctx,{compact:true,when:selected=>selected.code===code&&selected.day===chartDay&&!!row?.decisionPlan});
  const decisionRadar=createDrawerRadar(ctx,()=>({code,day:chartDay}));
@@ -1535,8 +1537,21 @@ export function createStockDrawer(ctx) {
   const formal=historical?null:readDecisionBoard(ctx.decisionPayload,{now}).cards.find(card=>card.code===code&&card.day===chartDay&&card.decisionId===row?.decisionPlan?.decisionId);
   const risk=[row?.selectionRisk,...(Array.isArray(fact?.risks)?fact.risks:[])].filter(x=>typeof x==='string'&&x.trim());
   const invalidation=formal?'原计划止损 '+format(formal.plan.stop)+' 元；报价及决策时效到期或原风控不再通过，须重新核验。':'未取得同股同日有效决策计划，不能确认当前失效价位；历史记录不用于当前执行。';
-  updateReadout(overview,historical?h('p',{class:'fy-note'},'历史价格/原记录展示；当时可知的证据请进入联动回放，不用于当前执行。'):conclusionBar({...row,conclusion},{day:chartDay,now}),h('div',{class:'fy-stock-reading'},h('p',{},h('strong',{},'研究原因'),why||'当前没有可核实的入选依据。'),h('p',{},h('strong',{},'已列明支持依据'),pickReasons(row||{}).slice(0,3).join('；')||'原记录尚未返回'),h('p',{},h('strong',{},'风险与反向观察'),risk.join('；')||'尚未返回具体风险，不代表无风险'),h('p',{},h('strong',{},'判断失效条件'),invalidation)),
-   h('p',{class:'fy-muted'},tags.length?'所属题材 · '+tags.join(' / '):row?.sector?'所属行业或板块 · '+row.sector:'本股暂无已记录题材'),
+  const support=pickReasons(row||{}).slice(0,3).join('；');
+  const readings=[why&&h('p',{},h('strong',{},'研究原因'),why),support&&support!==why&&h('p',{},h('strong',{},'已列明支持依据'),support),
+   risk.length&&h('p',{class:'fy-note'},h('strong',{},'风险与反向观察'),risk.join('；')),formal&&h('p',{},h('strong',{},'判断失效条件'),invalidation)].filter(Boolean);
+  const facts=dailyFacts?.code===code&&dailyFacts.date<=chartDay?dailyFacts:null;
+  const basis={unadjusted:'未复权',qfq:'前复权',hfq:'后复权'}[facts?.priceBasis]||'复权口径未提供';
+  updateReadout(overview,
+   facts&&h('section',{class:'fy-stock-daily-facts','data-stock-facts':code,'aria-label':'日线行情事实'},
+    h('header',{},h('strong',{},facts.date+' 日线'),h('small',{},reviewSupplier(facts.source==='tx'?'tencent':facts.source)+' · '+basis)),
+    h('dl',{},facts.fields.map(field=>h('div',{},h('dt',{},field.label),h('dd',{},field.key==='amount'?money(field.value):field.key==='volume'?format(field.value,0)+' '+field.unit:format(field.value)+' '+field.unit))))),
+   historical?h('p',{class:'fy-note'},'历史价格/原记录展示；当时可知的证据请进入联动回放，不用于当前执行。'):conclusionBar({...row,conclusion},{day:chartDay,now}),
+   readings.length&&h('div',{class:'fy-stock-reading'},...readings),
+   (tags.length||row?.sector)&&h('p',{class:'fy-muted'},tags.length?'所属题材 · '+tags.join(' / '):'所属行业或板块 · '+row.sector),
+   h('details',{class:'fy-details fy-stock-data-status'},h('summary',{},'资料状态 · '+(!risk.length?'本记录无风险明细':!why?'暂无研究依据':'查看来源')),
+    !risk.length&&h('p',{},'当前个股记录未附风险明细，不能据此认定无风险。'),!facts&&h('p',{},historyPending?'历史行情读取中':'尚无本次可展示的完整收盘日线'),
+    h('p',{},'公告匹配 '+uniqueEvents.length+' 条；策略结论、行情及研究记录分别核对。')),
    h('details',{class:'fy-details',id:'fy-stock-notices-'+code},h('summary',{},'近期公告 · '+uniqueEvents.length+' 条'),
     uniqueEvents.length?uniqueEvents.map(e=>h('p',{},safeLink(e.url,e.title),' · '+dateTime(e.publishedAt))):h('p',{},'本次公告源中没有该股的匹配记录。')));
   if(!localOnly){decisionLinks.refresh();decisionRadar.refresh();}
@@ -1788,6 +1803,8 @@ export function createStockDrawer(ctx) {
      for(const bar of rows)if(Number.isFinite(bar.amount)&&bar.amount>=0)amounts.set(bar.date,{amount:bar.amount,amountMode:quality.amountMethod==='reported'?'供应商成交额':'收盘价乘量估算成交额'});
     const observed=aggregate(rows,'day').filter(b=>!cutoff||b.date<=cutoff).map(bar=>({...bar,...amounts.get(bar.date)}));
     if(!observed.length)break;
+     const facts=stockDailyFacts({code,rows:observed,quality:quality||{},source:result.source,day:chartDay,now:Date.now()});
+     if(facts&&(!dailyFacts||facts.date>=dailyFacts.date))dailyFacts=facts;
     historyBasis=result.dataQuality?.priceBasis||'unverified';
     historySource=result.dataQuality?.source||result.source||historySource;
     const combined=[...daily,...observed],metadata=new Map([...combined].reverse().map(b=>[b.date,b.amountMode?{amount:b.amount,amountMode:b.amountMode}:{}]));
@@ -1812,7 +1829,7 @@ export function createStockDrawer(ctx) {
     end=daily[0]?.date||'';pages++;
     if(!older||period==='day'||rows.length<240)break;
    }while(pages<8&&daily.length<1920);
-   historyPending=false;if(tab==='chart'||tab==='evidence'||tab==='visual')paint();
+    historyPending=false;paintSummary({localOnly:true});if(tab==='chart'||tab==='evidence'||tab==='visual')paint();
   }catch(error){if(turn!==generation||error.name==='AbortError')return;if(tab==='chart')body.replaceChildren(empty('历史数据暂时未能读取',error.message),button('重新读取',()=>loadHistory(false)));}
   finally{if(turn===generation){historyLoading=false;if(loadQueued){loadQueued=false;loadHistory(true);}}}
  }
@@ -1941,6 +1958,7 @@ export function createStockDrawer(ctx) {
   researchScope.textContent=(eligible?code+' · '+chartDay+' · 查询原档案，不带入报价或委托':'研究日期或授权待核验')+'；原交易权限不变。';
  }
  async function open(nextCode,nextRow,trigger) {
+  dailyFacts=null;
   if(!/^\d{6}$/.test(nextCode))return;previousFocus=trigger||document.activeElement;generation++;controller?.abort();controller=new AbortController();code=nextCode;boundEvidence=nextRow?.code===nextCode;row=(boundEvidence?nextRow:ctx.findStock(nextCode))||{code:nextCode};daily=[];historySource='';historyBasis='';historyLoading=false;loadQueued=false;period='day';tab='chart';chartInspectionDate=null;
   const baseline=ctx.findStock(nextCode),baselineAt=quoteAt(baseline);
   const state=ctx.state||{},quoteDay=quoteAt(row)||baselineAt;

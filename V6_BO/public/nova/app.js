@@ -379,6 +379,8 @@ function createFrame() {
   ...[['system','跟随系统'],['light','浅色'],['dark','深色']].map(([value,label])=>h('option',{value},label)));
  themeSelect.value=theme.mode;
  const workspaceTitle=h('div',{class:'fy-workspace-heading'},productBar,h('div',{class:'fy-workspace-actions'},readingControls,themeSelect,favoriteButton));
+  const stockSearch=button([icon('search'),h('strong',{},'搜索股票'),h('span',{},'名称 / 六位代码')],openSearch,'quiet');stockSearch.classList.add('fy-stock-search-entry');
+  stockSearch.setAttribute('aria-label','搜索股票');
  // The compact dock uses the same role-filtered destinations as the desktop.
  const quick=visibleProductRows(role).filter(([id])=>['home','market','picks',role==='edit'?'portfolio':'notice'].includes(id));
  dock.replaceChildren(...quick.map(([id,label,view,sub,glyph])=>h('button',{type:'button','data-product':id,onClick:()=>navigate(view,sub)},icon(glyph),h('span',{},({home:'首页',market:'行情',picks:'选股',portfolio:'资产',notice:'资讯'})[id]))),h('button',{type:'button',onClick:openSearch},icon('settings'),h('span',{},'全部')));
@@ -392,7 +394,7 @@ function createFrame() {
   href:'https://github.com/solviq87-cpu/v6-stock-system/blob/dev/DEPLOYMENT.md',target:'_blank',rel:'noopener noreferrer'},'部署交接文档'):null;
  const meta=h('div',{class:deploymentGuide?'fy-connection-bar fy-has-deployment-guide':'fy-connection-bar'},
   h('span',{class:'fy-connection-caption'},'你的投资研究空间'),deploymentGuide,connection);
- frame=h('div',{class:'fayo-app fy-reference-shell fy-product-shell'},h('a',{class:'fy-skip',href:'#fayo-content'},'跳转到主要内容'),sidebar,header,businessNav,meta,snapshot,workspaceTitle,workspaceNav,main,dock);
+  frame=h('div',{class:'fayo-app fy-reference-shell fy-product-shell'},h('a',{class:'fy-skip',href:'#fayo-content'},'跳转到主要内容'),sidebar,header,businessNav,meta,snapshot,stockSearch,workspaceTitle,workspaceNav,main,dock);
  root.replaceChildren(frame);
  frame.dataset.readingMode='plain';reading=createReadingMode(root,{signal:sessionController.signal});
  if(role==='edit')void readFavoriteWorkspaces(sessionController.signal).catch(()=>{});
@@ -764,7 +766,7 @@ function openSearch() {
  document.querySelector('.fy-command-layer')?.remove();searchController?.abort();
  const controller=new AbortController();searchController=controller;
  const previous=document.activeElement,results=h('div',{class:'fy-command-results'}),input=h('input',{type:'search',placeholder:'搜索股票、观察池或工作空间','aria-label':'搜索股票与工作空间'}),status=note('输入名称或六位代码；也可以直接打开一个工作空间。');
- const close=()=>{controller.abort();layer.remove();previous?.focus?.();};
+  const close=()=>{controller.abort();input.blur();layer.remove();previous?.focus?.({preventScroll:true});};
  const closeButton=button(icon('close'),close,'quiet');closeButton.setAttribute('aria-label','关闭搜索');
  const dialog=h('section',{class:'fy-command',role:'dialog','aria-modal':'true','aria-label':'全局搜索'},h('header',{class:'fy-inline'},icon('search'),input,closeButton),status,results);
  const layer=h('div',{class:'fy-command-layer'},dialog);layer.addEventListener('click',event=>{if(event.target===layer)close();});dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();}if(event.key==='Tab'){const nodes=[...dialog.querySelectorAll('button,input,a[href],select')].filter(n=>!n.disabled&&n.getClientRects().length),first=nodes[0],last=nodes.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}});

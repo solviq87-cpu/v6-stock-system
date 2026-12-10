@@ -610,7 +610,10 @@ const runChecks=async()=>{
     // Resize the actual Chromium layout viewport while editing. This models
     // the resize branch of keyboard geometry only, not the physical OS IME.
     const normal=page.viewportSize();
-    await page.getByRole('button',{name:'搜索股票与功能',exact:true}).click();
+    const stockSearch=page.getByRole('button',{name:'搜索股票',exact:true});
+    assert.equal(await stockSearch.isVisible(),true,'stock search has a visible text entry on mobile');
+    assert.ok((await stockSearch.boundingBox()).height>=44,'stock search retains a touch-sized target');
+    await stockSearch.click();
     const dialog=page.getByRole('dialog',{name:'全局搜索'}),input=dialog.locator('input').first();
     await input.focus();await page.setViewportSize({width,height:440});
     await page.waitForFunction(()=>document.documentElement.dataset.fyKeyboard==='open');
@@ -985,6 +988,19 @@ const runChecks=async()=>{
    await originCard.evaluate(node=>node.click()); // Touch browsers can activate a card without focusing it.
    const drawer=page.locator('.fy-stock-drawer');
    await drawer.waitFor({state:'visible'});
+   await drawer.locator('[data-stock-facts="600101"]').waitFor({state:'visible'});
+   assert.match(await drawer.locator('[data-stock-facts="600101"]').innerText(),/开盘[\s\S]*最高[\s\S]*最低[\s\S]*收盘/,'returned daily fields are usable without a decision package');
+   assert.doesNotMatch(await drawer.locator('.fy-drawer-summary').innerText(),/待核验 · 暂时回避|等待后台核验|原记录尚未返回/,'missing decision fields do not replace available daily facts with repeated defaults');
+   const conclusionPresentation=await page.evaluate(async()=>{
+    const {conclusionBar}=await import('/nova/decision-view.mjs'),now=Date.now(),day=new Date(now+28800000).toISOString().slice(0,10),code='600101';
+    const conclusion={authority:'fayo-decision-center',schemaVersion:1,code,day,asOf:now,label:'回避',reason:'隔离验证：真实风险依据必须保留',evidence:[{label:'风险',known:true,text:'隔离原风险记录'}]};
+    const known=conclusionBar({code,conclusion},{day,now}),missing=conclusionBar({code},{day,now});
+    return {known:known.textContent,knownState:known.dataset.conclusion,missing:missing.textContent,missingState:missing.dataset.conclusion};
+   });
+   assert.equal(conclusionPresentation.knownState,'回避');assert.match(conclusionPresentation.known,/真实风险依据必须保留/);
+   assert.equal(conclusionPresentation.missingState,'unknown');assert.doesNotMatch(conclusionPresentation.missing,/回避/);
+   await drawer.evaluate(node=>node.scrollTop=0);
+   await page.screenshot({path:path.join(output,'fayo-stock-facts-'+width+'.png'),fullPage:false});
    assert.equal(await drawer.locator('.fy-drawer-quote strong').innerText(),'11.11');
    if(width===402){
     await originCard.evaluate(node=>{window.poolCardBeforeQuotePoll=node;});
