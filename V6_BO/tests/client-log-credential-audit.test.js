@@ -16,3 +16,17 @@ test('no-pattern result is not a clean historical disclosure certificate; symlin
  const cli=spawnSync(process.execPath,[require.resolve('../scripts/audit-client-log-credentials'),path.join(dir,'absent-private-name')],{encoding:'utf8'});assert.notEqual(cli.status,0);assert.ok(!cli.stderr.includes('absent-private-name'));
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+test('dense bounded logs can be audited under a 48 MiB heap without retaining every match',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-log-dense-')),file=path.join(dir,'dense.log');
+ try{
+  const occurrences=400000,raw=Buffer.from('Bearer synthetic-resource-token\n'.repeat(occurrences));
+  assert.ok(raw.length<16*1024*1024);fs.writeFileSync(file,raw,{mode:0o600});
+  const child=spawnSync(process.execPath,['--max-old-space-size=48',require.resolve('../scripts/audit-client-log-credentials'),file],{encoding:'utf8',timeout:15000,maxBuffer:65536,cwd:dir});
+  assert.equal(child.error,undefined,'bounded audit must finish within the existing test budget');
+  assert.equal(child.status,0,'bounded log must not exhaust the audit process heap');
+  const report=JSON.parse(child.stdout).results[0];assert.equal(report.counts.authorization,occurrences);
+  assert.equal(report.fileSha256,crypto.createHash('sha256').update(raw).digest('hex'));
+  assert.equal(child.stderr,'');assert.ok(!child.stdout.includes('synthetic-resource-token'));assert.ok(!child.stdout.includes(file));
+  assert.ok(fs.readFileSync(file).equals(raw));
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
