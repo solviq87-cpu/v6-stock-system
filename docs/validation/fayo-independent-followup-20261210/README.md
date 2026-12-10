@@ -1,0 +1,42 @@
+# 独立联合审计与搜索交互升级
+
+基线dev `04bfea4b02122c1bac12a1d77909a52b9116ee14`，继承#982；其主线CI48629819788、浏览器48629819829及逐提交48629819803均已成功。本轮独立分支audit/fayo-log-design-followup-20261210，不改另一线server/行情/策略/通知/账户。
+
+## 已有工作继承与设计协作
+
+先核对活动#979/#984/#985与#986的全部改动路径。#986准确77642bc3452250296192b429c053493fdedf1dda已包含竞品研究、粉紫品牌研究终端方向、三方向原型、卡片原语、日线图表OHLC替代及双端证据；复用其成果，不重造设计系统、不同时修改其card-system/daily-candle-chart/decision-view/product-shell/SW/CI目录。已在#986协调。本线实际升级只改app.js全局搜索及原浏览器验收入口。
+
+用户要求的设计专家已作为独立只读审查角色工作，Codex负责代码。已读云端FAYO design技能及仓库同名技能。沿用#986的B研究终端方向：品牌粉紫与市场涨跌语义分离，证券/日期/价格状态/风险优先，桌面并列比较，手机摘要→详情，卡片表现层不承担取数、权限或业务计算。
+
+独立官方资料实读：IBKR Desktop官网 https://www.interactivebrokers.com/en/trading/ibkr-desktop.php 和W3C Modal Dialog APG https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/ 均返回200。仅支持统一任务工作区、模态内焦点与关闭回原触发器的设计判断；未登录实测付费终端、不复制素材/专有字体。全球竞品矩阵和品牌/图表主规范复用#986原来源，不将官网宣传当实测。
+
+## 问题、修复与证据
+
+| 级别 | 定位 | 原证据与用户影响 | 改动/验收 |
+| --- | --- | --- | --- |
+| P1 | app.js openSearch收藏GET回调 | 原真实服务+浏览器中，Tab已到工作区按钮后config迟到回包replaceChildren，按钮断开，焦点丢失 | 有结果焦点时仅记录待更新，回到输入框才按最新收藏重排；输入查询和原权限/版本/取消门保持 |
+| P2 | app.js openSearch入口 | 连续Ctrl+K先删除旧弹层，清空查询；Escape无法回到原搜索按钮 | 复用现有搜索弹层和查询，关闭恢复原触发器；不增加请求 |
+| P1 待继续 | 搜索/身份模态 | 仅aria-modal与Tab循环，未使背景inert；源码风险，尚未完成辅助技术终验 | 本批不重写全弹层生命周期，后续独立修复需覆盖退出/撤权与背景恢复 |
+| P2 后续 | #986移动首页fixture | 390宽“大盘一眼看”top4916.5，320宽5207.23，关键事实阅读距离仍长 | 沿原home-layout摘要层级审查，不能据卡片首批宣称全站升级完成；不是物理手机结论 |
+
+旧源码在同一个浏览器用例实际同时失败：repeat shortcut cleared draft、close lost original trigger、late favorites detached focused destination。修后1440/390各3项通过，0页面错误/外部请求。原fayo-session-paths-browser-check追加两端同一路径，原32路径全部保留，总34路径通过；只在原已登记CI入口增加断言，不改#986的CI目录。原客户端日志/UX/新离线审计23/23及npm run check通过。未安装新依赖。
+
+## 历史日志核查（只读）
+
+通过原FAYO网关read_logs读取当前进程脱敏尾部300行；工具回执bytes=209397。未输出/提交正文，仅在内存计数，目标Webhook/Bearer/Basic模式匹配0。read_file分别读取生产根client_errors.jsonl及client_errors.jsonl.1，均返回ENOENT。以上只证明指定路径当前不可读/不存在及脱敏尾部无模式；不证明所有历史日志、已删除文件、备份或未脱敏原文从未泄漏。未检索无关私有配置，未清理日志、轮换凭据或触发消息。
+
+新增离线scripts/audit-client-log-credentials.js：对操作者明确指定的有界普通日志只读，拒绝软链接/增长/超16MiB文件；仅返回文件整体SHA256、字节数、疑似模式计数，不返回路径、行、匹配值或凭据单独摘要。支持两层URL编码检测；模式不穷尽，因此始终completeDisclosureAudit=false，零匹配不出具无泄漏证明。合成凭据/编码、字节保全、CLI不泄露、空文件、软链接/超界/失败脱敏测试2/2。统一运维主体可在私有节点对留存文件执行，超界需在私有环境按受控分片流程审计，不能绕限。
+
+若发现实际凭据暴露：先保全私有证据，仅报告类型/计数/受影响系统，再为具体撤销/轮换及消费者更新取得单独授权；本线未执行此类变更。
+
+## #983具体提案与权限阻塞
+
+当前集成读取branches/dev/protection就返回403 Resource not accessible by integration；gh同样403。仓库元数据admin=true描述用户角色，不能代替GitHub App的administration授权。未尝试扩大令牌、提取浏览器凭据或越权写配置。
+
+可审查JSON为dev-protection-proposal.json，尚未应用：强制PR，要求最新基线及verify/verify-web/visual-geometry/commit-status-coverage/per-commit-evidence五个原稳定检查；适用管理员，禁止强推/删分支，解决对话后合并。审批数0，保留单维护者能通过原门禁正常合并；不授予新角色、不强制线性历史，保留原正常merge方式，不新增费用。strict要求新dev组合重新验收是预期安全效果。应用需用户针对该权限设置明确批准，并由具有administration权限的原管理员连接操作；未将准备提案写成已修复。
+
+## 发布、依赖与回退
+
+只发布app.js表现修复；后台核心运行不依赖此新增审计CLI/浏览器helper。现有SW publicShell在线no-store重新验证相同URL，因此不必为本补丁修改#986认领的SW；离线旧副本不等于上线。原APP_VER及接口/权限/数据格式不变。正式版本与统一缓存发布由唯一发布主体协调，不碰在途server.js。
+
+原精确PR门禁及正常合并另记录在PR；不借#982或#986结果签收本候选。没有生产发布、重启、回滚、发送、交易或新费用。回退只撤本批app.js表现代码及审计工具/测试，保留其他线所有成果和合法数据。全站卡片/专业图表迁移、模态inert、完整备份恢复、历史日志全面性、真机/辅助技术和长期性能仍未完成。
