@@ -1447,3 +1447,5 @@ E1 续作冻结代码 0e22a1f6：12次提交/45文件，原财报补证、严格
 原pushAll拒绝审计补证券与signalRefs，原发送、策略和权限不变，无迁移。验证及生产基线见[本批记录](docs/validation/fayo-system-health-20261210/README.md)。全量门禁及恢复连续性未通过不得部署；回退仅本批程序增量，保全全部私有历史。
 
 第二批未部署：em.js独立供应商故障隔离、server技术观察新闻依赖与连板逐股高度门禁、现有私密运维告警及operational-health-failures.js同批发布/回退。无新数据格式迁移、源、收件人或费用。原309字节/SHRINK和完整恢复阻塞仍有效；不得用定向测试代替完整发布门禁。
+
+架构与涨停池隔离后续候选：后台loadSystemPickRules改用src/core/system-pick-rules.mjs，同批发布/回退server.js及该纯模块；前端与原API字段保持。em涨停池单源冷却不再禁止独立观察备用，但未知日期不提升权限。证据及未解问题见docs/validation/fayo-system-health-20261210/RISK_REGISTER.md；未生产部署。
