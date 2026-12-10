@@ -93,7 +93,7 @@ ok('坏输入 元素缺 ts', (() => { const m = mergePushLogs([{ title: 'x', sta
   ok('durable 合并块存在（锚点命中）', blk.length > 0);
   const code = blk.replace(/\/\/[^\n]*/g, '');   // 剥行注释再判，防注释里提到 dataCapOf 造成假红/假绿
   ok('durable 合并块代码不调 dataCapOf（TDZ 防回归）', !/dataCapOf/.test(code));
-  ok('durable 合并不传 cap（载入期全量进内存，运行时裁）', /mergePushLogs\(PUSH_LOG, _dur\)/.test(code));
+  ok('durable 启动合并不使用 helper 缺省500上限（载入完整并集，运行时裁）', !/mergePushLogs\(PUSH_LOG,\s*_dur\)/.test(code));
   // 沙箱真跑：dataCapOf 一调就炸的环境下，合并块照样完成且早期证据并进内存
   const sandbox = new Function('path', 'DURABLE_DIR', 'readJsonSafe', 'PUSH_LOG', 'mergePushLogs', 'dataCapOf', [
     blk,

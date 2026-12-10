@@ -10475,7 +10475,9 @@ try {
   const _dur = readJsonSafe(_dp, 'durable/pushlog.json（本地耐久副本）');
   if (Array.isArray(_dur) && _dur.length) {
     const _before = PUSH_LOG.length;
-    const _merged = mergePushLogs(PUSH_LOG, _dur);
+    // helper 缺省 cap=500；两个已读数组的总长覆盖完整去重并集，不在启动期裁历史。
+    // 不读取后置 DATA_CAP；运行期 pushLog/flush 的原容量和压实规则保持不变。
+    const _merged = mergePushLogs(PUSH_LOG, _dur, PUSH_LOG.length + _dur.length);
     PUSH_LOG.length = 0;
     for (const _r of _merged) PUSH_LOG.push(_r);
     if (PUSH_LOG.length > _before) console.log('[durable] 启动从本地副本恢复 ' + (PUSH_LOG.length - _before) + ' 条推送流水');

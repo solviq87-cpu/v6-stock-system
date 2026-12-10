@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "kind": "original-F03-pushlog-startup-retention-causal-fix-candidate",
+  "sourceBase": "78ad0696dfbd3f10529c898fba36237444a9cf90",
+  "sourceBeforeSha256": "3f8c232c3628efda3c081f7e82cd650eba724339e7fed2810143d3d84d5690b4",
+  "sourceCandidateSha256": "2976979e0b83d1bed4cf1997bfb6101fe166cfa8aa9af655686a53b01e116adf",
+  "originalLoadedHelperSha256": "03792f389a22aa08f751fc168a453be3ab15276c270380e117b3ffdeff07403e",
+  "causalDefect": {
+    "originalStartup": "mergePushLogs(PUSH_LOG, _dur) omitted cap although the original helper defaults to500; startup comments promise no historical trimming.",
+    "normalRuntimeDefaultCap": 1500,
+    "isolatedProof": "Exact original startup block + exact original atomicWrite/mirrorDurable/pushLogFlush, synthetic records, disposable real filesystem:501 unique original keys become500 before fix, then both persistent copies contain only500.",
+    "productionAttribution": "This proves a source-level retention risk, not which specific record explains the live309-byte shrink. The pre-maintenance11:51receipt retains metadata but not the complete then-current record bytes."
+  },
+  "minimalChange": {
+    "startupCap": "PUSH_LOG.length + _dur.length, the upper bound of the already-read deduplicated union",
+    "noPostDeclarationDataCapRead": true,
+    "helperDefaultAndOriginalKeyUnchanged": true,
+    "sameKeyDifferentPayload": "Original existing-array priority is retained; this candidate does not invent a new event identity or combine conflicting payloads.",
+    "unchanged": [
+      "runtime pushLog/flush capacity and compaction/purge rules",
+      "all timestamp/title/status identity, ordering and notification permissions",
+      "all source bytes in _pushlog_durable.js",
+      "latest legal production data; no restoration or mutation"
+    ]
+  },
+  "liveEvidence": {
+    "preMetadataAsOf": "2026-12-10T11:51:12.862Z",
+    "preBothPushlogCopies": {
+      "bytes": 266536,
+      "sha256": "cae7db06e43d21ffda6da42aa91564552740b1fae410ae8f86005fee783572dc"
+    },
+    "privatePostCopies": [
+      {
+        "privateFile": "pushlog-readback-decoded.json",
+        "bytes": 266227,
+        "sha256": "561d48860d0eee55fe43de12e4e3ff551faa21d4cd53e1515b361cd97bafc0fc",
+        "rows": 499,
+        "publicSourceBodyIncluded": false
+      },
+      {
+        "privateFile": "durable-pushlog-readback-decoded.json",
+        "bytes": 266227,
+        "sha256": "561d48860d0eee55fe43de12e4e3ff551faa21d4cd53e1515b361cd97bafc0fc",
+        "rows": 499,
+        "publicSourceBodyIncluded": false
+      },
+      {
+        "privateFile": "capture2-pushlog-readback-decoded.json",
+        "bytes": 266492,
+        "sha256": "57757128f91f311c6517903dc3c747508b9df6dc4adbb3113681ba833926246a",
+        "rows": 500,
+        "publicSourceBodyIncluded": false
+      },
+      {
+        "privateFile": "capture2-durable-pushlog-readback-decoded.json",
+        "bytes": 266492,
+        "sha256": "57757128f91f311c6517903dc3c747508b9df6dc4adbb3113681ba833926246a",
+        "rows": 500,
+        "publicSourceBodyIncluded": false
+      }
+    ],
+    "twoActuallySavedPostSnapshotsComparison": {
+      "oldSavedRows": 499,
+      "newSavedRows": 500,
+      "removedOriginalIdentityKeys": 27,
+      "addedOriginalIdentityKeys": 28,
+      "changedPayloadSameKey": 27,
+      "removedOutwardStatusRows": 0,
+      "oldOutwardStatusRows": 119,
+      "newOutwardStatusRows": 119,
+      "oldOutwardRowsAllByteEquivalentPresent": true,
+      "scope": "Only these two actually saved post-maintenance snapshots; not the missing11:51baseline bytes",
+      "newMainAndDurableBytesIdentical": true
+    },
+    "startupLogObservedLoadCounts": [
+      502,
+      501
+    ],
+    "postMainProcessLoadedHelperHashMatchesDisk": true,
+    "fullOriginalContinuityAcceptance": "The root original full-baseline postdeploy acceptance returns SHRINK/noDataLoss=false; preserved as a failure, not replaced by NO_BEFORE or a chat claim.",
+    "unknown": [
+      "the exact pre-maintenance record inventory",
+      "which exact removed/modified records explain309 bytes",
+      "whether pre-maintenance accepted-delivery or latest legal records were lost"
+    ],
+    "notificationReceiptRead": "Original read-only tool returned four existing Dec9 controlled-send receipts; none was created or resent and they do not certify all live pushlog delivery."
+  },
+  "validation": {
+    "runtime": "official reused Node22.13.1, no dependency installed",
+    "newExactOriginalFunctionsRegression": {
+      "beforePass": 1,
+      "beforeTotal": 4,
+      "beforeFail": 3,
+      "afterPass": 4,
+      "afterTotal": 4,
+      "afterFail": 0
+    },
+    "relatedNativeNode": {
+      "tests": 69,
+      "pass": 69,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "includesNewFour": true
+    },
+    "legacyOriginalScriptResults": [
+      {
+        "file": "_test_pushlog_durable.js",
+        "exitCode": 0,
+        "summary": "24 通过 / 0 失败"
+      },
+      {
+        "file": "_test_pushlog_durable_runtime.js",
+        "exitCode": 0,
+        "summary": "9 通过 / 0 失败"
+      },
+      {
+        "file": "_test_pushlog_load.js",
+        "exitCode": 1,
+        "summary": "❌ 有失败项"
+      },
+      {
+        "file": "_test_pushlog_cap.js",
+        "exitCode": 0,
+        "summary": "6 通过 / 0 失败"
+      },
+      {
+        "file": "_test_pushlog_codes.js",
+        "exitCode": 1,
+        "summary": "──── 结果：25 通过 / 3 失败 ────"
+      },
+      {
+        "file": "_test_cloud_pushlog.js",
+        "exitCode": 1,
+        "summary": "cloud-pushlog 守门：8 通过 / 1 失败"
+      }
+    ],
+    "threeUnchangedHistoricalScriptFailures": {
+      "baselineCommit": "78ad0696dfbd3f10529c898fba36237444a9cf90",
+      "candidateSameFailuresAsBaseline": true,
+      "results": [
+        {
+          "file": "_test_pushlog_load.js",
+          "baselineExitCode": 1,
+          "failureLines": [
+            "✅ ❌ 失败流水不算送达（该补推的还能补）",
+            "❌ 两端 APP_VER 一致（否则前端无限刷新）  → 20261205aa vs undefined",
+            "❌ 有失败项"
+          ]
+        },
+        {
+          "file": "_test_pushlog_codes.js",
+          "baselineExitCode": 1,
+          "failureLines": [
+            "❌ C7 pushLog 调用经过 _extra 包装：pushLog('推荐证据未通过·不外发', '[原始行缺失或不可用]', {note:news?'新闻避险：'+new",
+            "❌ C7 pushLog 调用经过 _extra 包装：pushLog('新闻避险·该次发送暂停','[当前发送尝试已暂停]',info)",
+            "✅ C7 pushLog 调用经过 _extra 包装：pushLog(sendResultUnknown(info) ? '⚠️ 送达结果未知' : '❌ 发送失败', te",
+            "✅ C7 pushLog 调用经过 _extra 包装：pushLog(sendResultUnknown(e && e.message) ? '⚠️ 送达结果未知' : '❌",
+            "❌ C8 _extra 将 codes 写入 extra.codes 以便云端同步"
+          ]
+        },
+        {
+          "file": "_test_cloud_pushlog.js",
+          "baselineExitCode": 1,
+          "failureLines": [
+            "❌ cloud.js 含 endpoint 与 publishableKey（来自 publicConfig）"
+          ]
+        }
+      ],
+      "handling": "No unrelated script, assertion or UI version changed; exact parent integration CI remains required."
+    },
+    "syntaxPassed": true,
+    "diffCheckPassed": true,
+    "exactCandidateFullCiAndBrowser": "Root owns complete exact-head gates, normal merge and same-PR shared deployment/handoff records; this candidate is not full CI or production acceptance."
+  },
+  "permissions": {
+    "productionReadToolCallsByThisDiagnosticPass": 6,
+    "productionWrites": 0,
+    "restores": 0,
+    "serviceRestarts": 0,
+    "notificationSends": 0,
+    "supplierRequests": 0,
+    "newFees": 0,
+    "rawPrivateFilesCommitted": 0,
+    "formalAcceptanceDelta": 0
+  },
+  "note": "Formal progress stays161/182. This engineering candidate neither signsF03/F07 nor proves the observed rolling-file shrink harmless."
+}
