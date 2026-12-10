@@ -93,15 +93,35 @@ function createPersistentResearchCache(adapt) {
       try{fs.fsyncSync(directory);}finally{fs.closeSync(directory);}
     };
     const file=path.join(dir,code+'.json');
-    // Replay is a read. Do not replace the inode, touch the data clock or
-    // acquire a writer lease for bytes already committed on disk.
+    const publicationIssue=value=>Object.assign(Error('缓存已发布，持久性或清理未确认'),
+      {code:'CACHE_PUBLICATION_UNCONFIRMED',receipt:Object.freeze({...value})});
+    const identity=s=>[s.dev,s.ino,s.mode,s.nlink,s.size,s.mtimeNs,s.ctimeNs].join(':');
+    function confirmExisting(value){
+      // A prior failed directory flush leaves valid visible bytes. Their hash
+      // alone cannot turn a retry into a confirmed save. Flush the exact same
+      // bounded, checked inode without replacing it or changing its clocks.
+      let handle,observed=false;
+      try{
+        const evidence=readBoundedEvidenceBytes(file,readOptions);
+        if(checkedPacket(evidence.raw,code).hash!==value.hash)throw Error('缓存已变化，请重新核对');
+        handle=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0)|(fs.constants.O_NONBLOCK||0));
+        const unchanged=()=>identity(fs.fstatSync(handle,{bigint:true}))===identity(evidence.stat)&&
+          identity(fs.lstatSync(file,{bigint:true}))===identity(evidence.stat);
+        if(!unchanged())throw Error('缓存身份已变化，请重新核对');
+        observed=true;permit();fs.fsyncSync(handle);syncDirectory();
+        if(!unchanged())throw Error('缓存身份已变化，请重新核对');
+        return value;
+      }catch(error){
+        if(error.code==='WORKSPACE_AUTHORIZATION')throw error;
+        if(observed)throw publicationIssue(value);throw error;
+      }finally{if(handle!==undefined)fs.closeSync(handle);}
+    }
+    // Replay preserves the inode, original clock and no-writer-lease contract.
     const prior=existing(file,code);
-    if(prior?.hash===hash)return receipt;
+    if(prior?.hash===hash)return confirmExisting(receipt);
     const temp=path.join(dir,'.'+code+'.'+process.pid+'.'+crypto.randomBytes(8).toString('hex')+'.tmp');
     const fd=fs.openSync(temp,'wx',0o600);
     let published=false;
-    const publicationIssue=()=>Object.assign(Error('缓存已发布，持久性或清理未确认'),
-      {code:'CACHE_PUBLICATION_UNCONFIRMED',receipt:Object.freeze({...receipt})});
     try {
       try{fs.writeFileSync(fd,JSON.stringify({hash,payload}));fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
       if(!prior){
@@ -112,13 +132,13 @@ function createPersistentResearchCache(adapt) {
       return withAccountLock(file,()=>{
         const current=existing(file,code);
         if(!current)throw Error('缓存已变化，请重试');
-        if(current.hash===hash)return receipt;
+        if(current.hash===hash)return confirmExisting(receipt);
         const currentAt=current.payload.receivedAt??current.payload.cachedAt;
         const incomingAt=payload.receivedAt??cachedAt;
         if(current.payload.cachedAt>cachedAt||currentAt>incomingAt)throw Error('拒绝以旧回执覆盖较新缓存');
         if(currentAt===incomingAt){
           if(JSON.stringify({...payload,cachedAt:current.payload.cachedAt})===JSON.stringify(current.payload))
-            return {...receipt,cachedAt:current.payload.cachedAt,hash:current.hash};
+            return confirmExisting({...receipt,cachedAt:current.payload.cachedAt,hash:current.hash});
           throw Error('同一时点缓存证据冲突，保留原文件');
         }
         if(current.payload.cachedAt===cachedAt)throw Error('同一时点缓存证据冲突，保留原文件');
@@ -126,8 +146,8 @@ function createPersistentResearchCache(adapt) {
         permit();fs.renameSync(temp,file);published=true;syncDirectory();
         return receipt;
       });
-    } catch(error){if(published)throw publicationIssue();throw error;}
-    finally { try{fs.unlinkSync(temp);}catch(error){if(error.code!=='ENOENT')throw published?publicationIssue():error;} }
+    } catch(error){if(published)throw publicationIssue(receipt);throw error;}
+    finally { try{fs.unlinkSync(temp);}catch(error){if(error.code!=='ENOENT')throw published?publicationIssue(receipt):error;} }
   }
 
   function read(root,code,{now=Date.now()}={}) {

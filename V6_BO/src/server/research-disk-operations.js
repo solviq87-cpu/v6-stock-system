@@ -43,7 +43,7 @@ function runDiskOperation(p,{beforeCommit,storage=cache,saveScreen}={}){
      return {ok:false,httpStatus:503,code:'CACHE_PUBLICATION_UNCONFIRMED',verifiedLive:false,saved,skipped,
       published:[{...error.receipt,durability:'unconfirmed'}],error:'缓存发布后状态未确认，须核对现存档案；未回退或继续提交'};
     }
-    skipped.push({code:item.code,reason:'缓存证据无效或磁盘保存未完成，原缓存保留'});
+    skipped.push({code:item.code,reason:'缓存证据无效或保存未确认，未回退现存档案'});
    }
   }
   return {ok:true,verifiedLive:false,saved,skipped};
