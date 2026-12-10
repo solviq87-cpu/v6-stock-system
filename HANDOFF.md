@@ -421,13 +421,9 @@
 独立原41：#837已正常合并67939da5，正式23/41、余18；其14878/14878及69原浏览器属于原837准确组合。原41与Radar历史成果、全部证据和运行新增合法数据保留。生产仍沿用原身份、独立恢复、完整预检及回滚门禁；本次未部署、重启、实发、交易或增加费用。
 
 <!-- CURRENT_CHECKPOINT_START -->
-2026-12-10 · 正式132/141＋30/41＝162/182（89.01%），余20。原41-F02已由原#942[评论7590104394](https://github.com/solviq87-cpu/v6-stock-system/pull/942#issuecomment-7590104394)正式登记；本分支仅归档这一项，不重计A17/L16、A23/A28或其他已验收编号，Radar继续另账。证据与逐路径归属：[F02正式登记](docs/validation/fayo-intelligence-skills-1.2/v3/f02-formal-162-20261210/FORMAL_F02_162.json)。
-
-本次仓库比较基线dev489bc260d43dc931c613c933158c6592ac68192e，完整树c0beb45de4ce1da604121e8cdc0dc82222496629；已继承合并的#963/#964/#965及其原门禁/历史，不重复工程。14:49:25Z、PID35105实际主isolate242份/4911929字节与同窗磁盘全同，242条均归属旧库存/原真实源码或v164签名清单；CJS集合对应，worker域0目标、原准入0，Python/其他后代0，SDK实际未加载且配置不允许实例化，固定JSON和静态入口身份及缺项已记录。v164的opsRO951b/opsExt3752均实际compiled=disk。此有限非原子时窗不延伸给以后PID或未观察工作负载。
-
-现网业务仍20261205aa/server77a483eb401f82fc811df5efd7528c2c7830452f7921f9331c25a400f70d348b，deployGitSha未知；不写成dev489业务已部署。缺失配置、未知退出原因及原pushlog SHRINK/noDataLoss=false等事实继续保留，F02结案不代签F03/F07/B47或证明恢复无损。原UI、L28、pushlog工程与真实生产/自然次日验收仍分层。
-
-剩余原141：A45、B01、B10、B21、B47、L01、L07、L19、L28；原41：B03、B04、B05、C07、D03、D07、E03、F03、F05、F06、F07。按各自原退出条件独立推进，不为L28叠加B21的T+20；不主动交易、重复通知或绕过授权/冷却。本docs-only归档从dev489隔离准备，原全量CI/浏览器/覆盖与正常合并由根统一门禁；不触碰PR966、生产或自动任务，新增费用0。
+2026-12-10 原182工程专项最终收口：停止新开发及追求182/182；历史161/182与当时21项完整保留。本次新增正式验收0；另线既有F02正式登记7590104394的162/182/余20独立继承，归档PR968已正常merge25fa1d339c45807596190acfd120b22bdb5a18ae，业务子树不变。
+原#960–965等已合并工程全部继承；旧暂存bc9的8个父成果均为dev祖先，不重灌旧树覆盖后修。1085远端refs与21项159处源码/测试引用、未合并历史/草稿处置、全引用bundle校验见docs/validation/original182-final-closeout-20261210/README.md。未删分支、未丢未提交业务源码；无新的实验或生产操作。
+本线结束原182专项。PR966/967/969及其在途CI和已推送成果留给独立大体检执行线，不再介入。未验现场/成熟周期、数据合法性、309字节SHRINK/全量恢复/发布等按原编号保留未通过，不能把工程合并当生产验收；Radar另账。零新增费用。
 <!-- CURRENT_CHECKPOINT_END -->
 
 <details id="checkpoint-before-f02-formal162-20261210"><summary>2026-12-10 F02正式登记前原161检查点全文（历史保留）</summary>
@@ -2393,3 +2389,16 @@ PR head `1e52cb9` 的 [V6 CI](https://github.com/solviq87-cpu/v6-stock-system/ac
 </details>
 
 > 2026-12-10 · 原L28七个实际选股发布入口冻结补缺（本地候选）：基线78ad0696dfbd3f10529c898fba36237444a9cf90；原中央只冻结准入卡片，不能覆盖全部原candidate/trend及五个独立名单。原七发布点同步冻结完整原行，沿同一runtime/授权worker/私有diagnostic journal登记1/3/5/10/20；主15秒/扫描代次、旧unavailable及中央分母不改，缺quoteAt/basis不补、晚采不倒填、不认证收益。Node22本地组合71/71及原worker相关17/17已过，完整准确HEAD原CI/浏览器/审查/合并和真实生产次日链待验；正式161/182，本项新增0。未生产部署、重启、采集、推送、交易或新增费用；回退成组撤hook/helper/runtime/worker/metadata/投影，保留全部旧及新增合法私有档案。详情见docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L28_PUBLISHED_PRODUCER_FREEZE_20261210.md。
+
+<details>
+<summary>原182工程最终收口前检查点（完整保留）</summary>
+
+2026-12-10 · 正式132/141＋30/41＝162/182（89.01%），余20。原41-F02已由原#942[评论7590104394](https://github.com/solviq87-cpu/v6-stock-system/pull/942#issuecomment-7590104394)正式登记；本分支仅归档这一项，不重计A17/L16、A23/A28或其他已验收编号，Radar继续另账。证据与逐路径归属：[F02正式登记](docs/validation/fayo-intelligence-skills-1.2/v3/f02-formal-162-20261210/FORMAL_F02_162.json)。
+
+本次仓库比较基线dev489bc260d43dc931c613c933158c6592ac68192e，完整树c0beb45de4ce1da604121e8cdc0dc82222496629；已继承合并的#963/#964/#965及其原门禁/历史，不重复工程。14:49:25Z、PID35105实际主isolate242份/4911929字节与同窗磁盘全同，242条均归属旧库存/原真实源码或v164签名清单；CJS集合对应，worker域0目标、原准入0，Python/其他后代0，SDK实际未加载且配置不允许实例化，固定JSON和静态入口身份及缺项已记录。v164的opsRO951b/opsExt3752均实际compiled=disk。此有限非原子时窗不延伸给以后PID或未观察工作负载。
+
+现网业务仍20261205aa/server77a483eb401f82fc811df5efd7528c2c7830452f7921f9331c25a400f70d348b，deployGitSha未知；不写成dev489业务已部署。缺失配置、未知退出原因及原pushlog SHRINK/noDataLoss=false等事实继续保留，F02结案不代签F03/F07/B47或证明恢复无损。原UI、L28、pushlog工程与真实生产/自然次日验收仍分层。
+
+剩余原141：A45、B01、B10、B21、B47、L01、L07、L19、L28；原41：B03、B04、B05、C07、D03、D07、E03、F03、F05、F06、F07。按各自原退出条件独立推进，不为L28叠加B21的T+20；不主动交易、重复通知或绕过授权/冷却。本docs-only归档从dev489隔离准备，原全量CI/浏览器/覆盖与正常合并由根统一门禁；不触碰PR966、生产或自动任务，新增费用0。
+
+</details>
