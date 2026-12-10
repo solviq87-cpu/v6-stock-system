@@ -1,0 +1,193 @@
+[
+  {
+    "pool": "yierList",
+    "code": "002631",
+    "name": "德尔未来",
+    "candidatePrice": 8.56,
+    "candidateDate": "2026-12-10",
+    "formalAdmission": "unproven",
+    "retainedBusinessLogMatches": [
+      {
+        "time": "2026/12/10 17:32:59",
+        "status": "推荐证据未通过·不外发",
+        "reason": "新闻避险：NEWS_SNAPSHOT_UNAVAILABLE_OR_STALE",
+        "signalRefs": []
+      }
+    ],
+    "receiptCorrelation": "requires same signalId and batch; code match alone is not delivery proof",
+    "userReceipt": "unconfirmed",
+    "scope": "retained 500 rows only; unmatched does not prove no send"
+  },
+  {
+    "pool": "yierList",
+    "code": "003004",
+    "name": "声迅股份",
+    "candidatePrice": 40.7,
+    "candidateDate": "2026-12-10",
+    "formalAdmission": "unproven",
+    "retainedBusinessLogMatches": [
+      {
+        "time": "2026/12/10 17:32:59",
+        "status": "推荐证据未通过·不外发",
+        "reason": "新闻避险：NEWS_SNAPSHOT_UNAVAILABLE_OR_STALE",
+        "signalRefs": []
+      }
+    ],
+    "receiptCorrelation": "requires same signalId and batch; code match alone is not delivery proof",
+    "userReceipt": "unconfirmed",
+    "scope": "retained 500 rows only; unmatched does not prove no send"
+  },
+  {
+    "pool": "yierList",
+    "code": "000910",
+    "name": "大亚圣象",
+    "candidatePrice": 5.07,
+    "candidateDate": "2026-12-10",
+    "formalAdmission": "unproven",
+    "retainedBusinessLogMatches": [
+      {
+        "time": "2026/12/10 17:32:59",
+        "status": "推荐证据未通过·不外发",
+        "reason": "新闻避险：NEWS_SNAPSHOT_UNAVAILABLE_OR_STALE",
+        "signalRefs": []
+      }
+    ],
+    "receiptCorrelation": "requires same signalId and batch; code match alone is not delivery proof",
+    "userReceipt": "unconfirmed",
+    "scope": "retained 500 rows only; unmatched does not prove no send"
+  },
+  {
+    "pool": "yierList",
+    "code": "002123",
+    "name": "梦网科技",
+    "candidatePrice": 8.13,
+    "candidateDate": "2026-12-10",
+    "formalAdmission": "unproven",
+    "retainedBusinessLogMatches": [
+      {
+        "time": "2026/12/10 17:32:59",
+        "status": "推荐证据未通过·不外发",
+        "reason": "新闻避险：NEWS_SNAPSHOT_UNAVAILABLE_OR_STALE",
+        "signalRefs": []
+      }
+    ],
+    "receiptCorrelation": "requires same signalId and batch; code match alone is not delivery proof",
+    "userReceipt": "unconfirmed",
+    "scope": "retained 500 rows only; unmatched does not prove no send"
+  },
+  {
+    "pool": "yierList",
+    "code": "600797",
+    "name": "浙大网新",
+    "candidatePrice": 7.39,
+    "candidateDate": "2026-12-10",
+    "formalAdmission": "unproven",
+    "retainedBusinessLogMatches": [
+      {
+        "time": "2026/12/10 17:32:59",
+        "status": "推荐证据未通过·不外发",
+        "reason": "新闻避险：NEWS_SNAPSHOT_UNAVAILABLE_OR_STALE",
+        "signalRefs": []
+      }
+    ],
+    "receiptCorrelation": "requires same signalId and batch; code match alone is not delivery proof",
+    "userReceipt": "unconfirmed",
+    "scope": "retained 500 rows only; unmatched does not prove no send"
+  },
+  {
+    "pool": "yierList",
+    "code": "688797",
+    "name": "臻宝科技",
+    "candidatePrice": 212.16,
+    "candidateDate": "2026-12-10",
+    "formalAdmission": "unproven",
+    "retainedBusinessLogMatches": [],
+    "receiptCorrelation": "requires same signalId and batch; code match alone is not delivery proof",
+    "userReceipt": "unconfirmed",
+    "scope": "retained 500 rows only; unmatched does not prove no send"
+  },
+  {
+    "pool": "yierList",
+    "code": "000812",
+    "name": "陕西金叶",
+    "candidatePrice": 3.7,
+    "candidateDate": "2026-12-10",
+    "formalAdmission": "unproven",
+    "retainedBusinessLogMatches": [],
+    "receiptCorrelation": "requires same signalId and batch; code match alone is not delivery proof",
+    "userReceipt": "unconfirmed",
+    "scope": "retained 500 rows only; unmatched does not prove no send"
+  },
+  {
+    "pool": "yierList",
+    "code": "688785",
+    "name": "恒运昌",
+    "candidatePrice": 307.72,
+    "candidateDate": "2026-12-10",
+    "formalAdmission": "unproven",
+    "retainedBusinessLogMatches": [],
+    "receiptCorrelation": "requires same signalId and batch; code match alone is not delivery proof",
+    "userReceipt": "unconfirmed",
+    "scope": "retained 500 rows only; unmatched does not prove no send"
+  },
+  {
+    "pool": "lianbanList",
+    "code": "605366",
+    "name": "宏柏新材",
+    "candidatePrice": 7.69,
+    "candidateDate": "2026-12-10",
+    "formalAdmission": "unproven",
+    "retainedBusinessLogMatches": [],
+    "receiptCorrelation": "requires same signalId and batch; code match alone is not delivery proof",
+    "userReceipt": "unconfirmed",
+    "scope": "retained 500 rows only; unmatched does not prove no send"
+  },
+  {
+    "pool": "lianbanList",
+    "code": "002786",
+    "name": "银宝山新",
+    "candidatePrice": 7.74,
+    "candidateDate": "2026-12-10",
+    "formalAdmission": "unproven",
+    "retainedBusinessLogMatches": [],
+    "receiptCorrelation": "requires same signalId and batch; code match alone is not delivery proof",
+    "userReceipt": "unconfirmed",
+    "scope": "retained 500 rows only; unmatched does not prove no send"
+  },
+  {
+    "pool": "lianbanList",
+    "code": "000888",
+    "name": "峨眉山Ａ",
+    "candidatePrice": 13.11,
+    "candidateDate": "2026-12-10",
+    "formalAdmission": "unproven",
+    "retainedBusinessLogMatches": [],
+    "receiptCorrelation": "requires same signalId and batch; code match alone is not delivery proof",
+    "userReceipt": "unconfirmed",
+    "scope": "retained 500 rows only; unmatched does not prove no send"
+  },
+  {
+    "pool": "lianbanList",
+    "code": "002017",
+    "name": "东信和平",
+    "candidatePrice": 15.8,
+    "candidateDate": "2026-12-10",
+    "formalAdmission": "unproven",
+    "retainedBusinessLogMatches": [],
+    "receiptCorrelation": "requires same signalId and batch; code match alone is not delivery proof",
+    "userReceipt": "unconfirmed",
+    "scope": "retained 500 rows only; unmatched does not prove no send"
+  },
+  {
+    "pool": "lianbanList",
+    "code": "002467",
+    "name": "二六三",
+    "candidatePrice": 5.58,
+    "candidateDate": "2026-12-10",
+    "formalAdmission": "unproven",
+    "retainedBusinessLogMatches": [],
+    "receiptCorrelation": "requires same signalId and batch; code match alone is not delivery proof",
+    "userReceipt": "unconfirmed",
+    "scope": "retained 500 rows only; unmatched does not prove no send"
+  }
+]
