@@ -3,7 +3,7 @@
 const {collectionIssue}=require('./market-collection-issue');
 const {fetchReviewLimitPool}=require('../core/public-market-context');
 const {requestResearchBytes}=require('../core/research-curl-bytes');
-const {canonicalTheme,references,sealTime}=require('../../public/nova/shortline/structure-core');
+const {canonicalTheme,references,sealTime}=require('../core/shortline-structure');
 const {normalizeDay}=require('../core/limit-reason-evidence');
 
 const asDay=value=>normalizeDay(value);

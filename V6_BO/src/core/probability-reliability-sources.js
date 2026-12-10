@@ -5,7 +5,7 @@ const {readEvidence} = require('./production-signal-journal');
 const {reviewProductionSignalEvidence} = require('./signal-evidence-chain');
 const {readObservedStock} = require('./stock-observation-store');
 const {digest} = require('./research-workspace-store');
-const {realEvidence} = require('../../public/nova/shortline/numeric-factors.js');
+const {realEvidence} = require('./numeric-factor-model.js');
 const integer = n => Number.isSafeInteger(n) && n > 0;
 const hex = s => typeof s === 'string' && /^[a-f0-9]{64}$/.test(s);
 const day = at => new Date(at + 28800000).toISOString().slice(0, 10);

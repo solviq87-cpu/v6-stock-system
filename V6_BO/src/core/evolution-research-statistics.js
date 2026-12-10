@@ -8,7 +8,7 @@ const { validateDataset, validateBacktestConfig } = require('./historical-valida
 const { ledgerBacktest } = require('../strategy/research-v2-position-ledger-backtest');
 const { universeObservation } = require('./historical-universe');
 const { assertUnadjustedExecutionPriceBasis } = require('./historical-execution-price-basis');
-const { isTestSample, isLearningTestSample, sampleMatches } = require('../../public/nova/shortline/sample-quality.js');
+const { isTestSample, isLearningTestSample, sampleMatches } = require('./sample-quality.js');
 const { isDeepStrictEqual } = require('node:util');
 const finite = x => typeof x === 'number' && Number.isFinite(x);
 const date = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) && Number.isFinite(Date.parse(x)) && new Date(x).toISOString().slice(0, 10) === x;

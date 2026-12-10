@@ -6,7 +6,7 @@
  */
 const crypto = require('node:crypto');
 const defaults = require('../../config/intelligence-center.json');
-const installedCatalog = require('../../public/nova/shortline/catalog.json');
+const installedCatalog = require('./shortline-factor-catalog.json');
 const {resolveUpstream, sourceLineage} = require('./data-source-lineage');
 const {fuseMultiSourcePrices, compareQuoteGroups, ashareQuoteClass, badEvidence} = require('./multi-source-price-consensus');
 const {evaluateThreeToFour,evaluateTemplateLibrary} = require('./intelligence-templates');
@@ -16,8 +16,8 @@ const {reviewCrossMarketLead,reviewCommonAssetShock} = require('./cross-market-l
 const {researchCohortCoverage} = require('./research-cohort-coverage');
 const {compareFrozenRankModels} = require('./factor-rank-baselines');
 const {marketStateAt,compareStateAdaptation,reviewCatalogRights} = require('./research-state-review');
-const numeric = require('../../public/nova/shortline/numeric-factors');
-const {approvedModelEvidenceReview,uniqueEvidenceRows,evidenceVisibleAt,learningIdentityVisibleAt,isLearningTestSample,isTestSample,verifiedLearningObservation}=require('../../public/nova/shortline/sample-quality.js');
+const numeric = require('./numeric-factor-model.js');
+const {approvedModelEvidenceReview,uniqueEvidenceRows,evidenceVisibleAt,learningIdentityVisibleAt,isLearningTestSample,isTestSample,verifiedLearningObservation}=require('./sample-quality.js');
 const MAX_BARS = 20000, MAX_CHECKS = 5000, MAX_FACTORS = 128;
 const finite = n => typeof n === 'number' && Number.isFinite(n);
 const mean = xs => xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;

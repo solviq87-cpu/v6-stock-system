@@ -4,7 +4,7 @@ import {auditTrade} from '../../../public/nova/shortline/learning.mjs';
 import {structureDemo} from '../../../public/nova/shortline/structure.mjs';
 import {autoValidate} from '../../../public/nova/shortline/market.mjs';
 import {reviewAction} from '../../../public/nova/shortline/review.mjs';
-import {chipHistory,mergePressureHistory} from '../../../public/nova/shortline/pressure.mjs';
+import {chipHistory,mergePressureHistory} from '../../core/shortline-pressure.mjs';
 
 const readTime=(day,time)=>Date.parse(day+'T'+time+':00+08:00');
 const source='V6 合成教学场景';
