@@ -252,13 +252,16 @@ function newsRecommendationSendOptions(rows, options = {}) {
 }
 function recommendationSendOptions(rows, options = {}, historical = false) {
   return { ...options, recommendationRows: freezeRecommendationRows(rows, historical),
-    ...(!historical?{newsRecommendationRows:freezeNewsRecommendationRows(rows)}:{}),forceHistoricalObservation: historical };
+    ...(!historical?{newsRecommendationRows:freezeNewsRecommendationRows(rows,options.newsCoverageRequired!==false)}:{}),forceHistoricalObservation: historical };
 }
 function recommendationNewsReview(rows, now = Date.now()) {
   if (!Array.isArray(rows) || !rows.length) return {canRecommend:false,status:'unknown',reason:'MISSING_RECOMMENDATION_ROWS',reviews:[]};
   const reviews=rows.map(row=>reviewRecommendationNews(row,now));
   const denied=reviews.find(review=>review.canRecommend!==true);
-  return {canRecommend:!denied,status:denied?.status||'available',reason:denied?.reason||'NO_CURRENT_NEGATIVE_NEWS',reviews};
+  const limited=reviews.find(review=>review.canRecommend===true&&review.coverageStatus==='unknown');
+  return {canRecommend:!denied,status:denied?.status||limited?.status||'available',
+    reason:denied?.reason||limited?.reason||'NO_CURRENT_NEGATIVE_NEWS',
+    coverageStatus:reviews.every(review=>review.coverageStatus==='available')?'available':'unknown',reviews};
 }
 function prepareRecommendationDelivery(text, options, now = Date.now()) {
   const newsRows=options&&Array.isArray(options.newsRecommendationRows)?freezeNewsRecommendationRows(options.newsRecommendationRows):null;
@@ -1128,7 +1131,7 @@ async function sectorSurgeScan() {
           // ⛔ 这里的 prob 出自 A.nextDayLimitProb —— 赌的是【次日】封板，不标出来会被当成"今天就能封"
           top.map(x => `▪ ${x.name}(${x.code}) 现涨${x.pct > 0 ? '+' : ''}${x.pct.toFixed(1)}% 涨停概率${x.prob}%${probTag('ztNext', x.prob)}${x.mainPct ? ` 主力占比${x.mainPct.toFixed(0)}%` : ''}\n  ${pickLogic({ reason: `板块异动联动（${sg.name}${sg.delta == null ? '主力净流入为正，增量未知' : '30秒主力净流入' + signTxt(sg.delta) + inf(sg.delta)}、板块${sg.pct > 0 ? '+' : ''}${sg.pct.toFixed(2)}%）+ 个股现涨${x.pct.toFixed(1)}%走强` })}${fuseLine(x)}`).join('\n') +
           // ⛔ 2026-10-08 修：用户要求"涨停分析全部走私密通道" —— 这是涨停概率速报，改私密机器人
-          `\n（异动板块15分钟内不重复推送 · 已进入自学习样本）${govFoot()}`, false, recommendationSendOptions(top, { undo: top.$undo, modDay: 'sector', private: true }));
+          `\n（异动板块15分钟内不重复推送 · 已进入自学习样本）${govFoot()}`, false, recommendationSendOptions(top, { newsCoverageRequired:false, undo: top.$undo, modDay: 'sector', private: true }));
         // ⛔ 2026-10-07 修（本轮角度：数据血缘）：同上，原来第 5 参传 null，分数只塞进 extra.score。
         //    而 fusedProb 只认第 5 参、empcalib 只认样本里的 prob 字段 —— extra.score 没人读。
         //    判定端 govFilter 用 x.prob 判、留档端却没分 → 同一只票"判的时候有分、存的时候没分"。
@@ -5978,7 +5981,7 @@ async function rebuildPool({follow = false} = {}) {
     //    同一点上各发一条「═══ 📊 量化看盘·盘中推送 ═══」。现在统一走 enqueueIntradayMsg：
     //    同一出口、同一节流、到点合并成一条（见该函数注释）。
     enqueueIntradayMsg(`═══ 📊 量化看盘·盘中推送 ═══\n${[poolMsgPart, trendMsgPart].filter(Boolean).join('\n')}${govFoot()}`,
-      recommendationSendOptions([..._poolRows, ..._trendRows], { undo: _u, modDay: _md,
+      recommendationSendOptions([..._poolRows, ..._trendRows], { newsCoverageRequired:false, undo: _u, modDay: _md,
         intradaySourceRows:[..._poolRows,..._trendRows] }));
   }
   // 统计被拦下的票里有多少是"市值不够"和"上蹿下跳"，写进 S 供面板/接口解释
@@ -7554,20 +7557,25 @@ async function scanBigMoneyInner() {
   }
   // 备用快照源（新浪/腾讯）不带主力资金字段 → 先用东财 push2 给"交投最活跃头部"补齐，再扫描
   const hasFlow = base.filter(s => fundsNumber(s.mainPct) !== null).length > base.length * 0.3;
+  let fundsSupplement = null;
   if (!hasFlow) {
     const top = [...base].sort((a, b) => (b.amount || 0) - (a.amount || 0)).slice(0, 700);
     try {
       const flows = await em.fetchBatchFlowEM(top.map(s => s.code));
       requireCurrent();
+      fundsSupplement = flows.fundsCoverage || null;
       const fm = new Map(flows.map(f => [f.code, f]));
       let n = 0;
       for (const s of top) {
         const f = fm.get(s.code); if (!f) continue;
         applyObservedFunds(s, f);
-        n++;
+        if (fundsNumber(f.today) !== null && fundsNumber(f.pct) !== null) n++;
       }
       console.log(`[bigmoney] push2 补齐主力资金 ${n}/${top.length} 只`);
-    } catch (e) { console.error('[bigmoney] push2补齐失败:', e.message); }
+    } catch (e) {
+      fundsSupplement = e.fundsCoverage || null;
+      console.error('[bigmoney] push2补齐失败:', e.message);
+    }
     requireCurrent();
     base = top;
   }
@@ -7705,7 +7713,7 @@ async function scanBigMoneyInner() {
   const coldN = list.filter(x => x.heat && x.heat.cold).length;
   const heavyN = list.filter(isHeavy).length;
   S.bigMoney = {
-    time: new Date().toLocaleTimeString('zh-CN'), source, items: list,
+    time: new Date().toLocaleTimeString('zh-CN'), source, items: list, fundsSupplement,
     stat: { down: downN, cold: coldN, heavy: heavyN, total: list.length }
   };
   staleMark('bigMoney', 'fresh');
@@ -8847,7 +8855,7 @@ async function scanBigMoneyPush() {
     // 学习闭环与历史战绩只在最后一张卡上带（每票都挂一段脚注 = 又变成长消息）
     const _foot = (_i === fresh.length - 1) ? `\n${bmHist()}${govFoot()}` : '';
     const _ok = pushAll(_cardOf(x, _kind) + _foot, false,
-      recommendationSendOptions([x], { undo: x._u, modDay: 'bigmoney', private: true }));  // go 轮 A1：大单流入改私密（用户决策 2026-10-12）
+      recommendationSendOptions([x], { newsCoverageRequired:false, undo: x._u, modDay: 'bigmoney', private: true }));  // go 轮 A1：大单流入改私密（用户决策 2026-10-12）
     if (_ok !== false) {
       if (_kind === 'hot') bigMoneyLastPush.hot = now; else bigMoneyLastPush.normal = now;
     } else {
@@ -9058,7 +9066,7 @@ async function scanSimilarPush() {
       `▪ ${x.name}(${x.code}) 现价${x.price} ${x.pct > 0 ? '+' : ''}${x.pct}%\n` +
       `  ${probDef('ztToday')}概率 ${_fprob(x)}% · 相似度 ${x.sim} · 样板 ${x.ref}（今日${x.refPct > 0 ? '+' : ''}${x.refPct}%）\n` +
       `  选股逻辑: 形态跟随（${x.why}）${fuseLine(x)}`
-    ).join('\n') + hist + `\n（同股60分钟内不重复推送，完整榜单见面板）${govFoot()}`, false, recommendationSendOptions(fresh, { undo: fresh.$undo, modDay: 'similar' }));
+    ).join('\n') + hist + `\n（同股60分钟内不重复推送，完整榜单见面板）${govFoot()}`, false, recommendationSendOptions(fresh, { newsCoverageRequired:false, undo: fresh.$undo, modDay: 'similar' }));
   } catch (e) {
     taskSet('similar', { ok: false, error: String((e && e.message) || e || '未知异常') });
     console.error('[similar]', e && e.message);
@@ -10094,7 +10102,9 @@ function govTake(code, type, strong, prob, row) {
     row.recommendationReviewedAt = reviewedAt;
     trace.reviewedAt = reviewedAt;
   }
-  const newsReview=reviewRecommendationNews(row);
+  // These reservation types select by technical rules; news coverage is optional.
+  // Explicit type policy prevents arbitrary candidate fields from opting out.
+  const newsReview=reviewRecommendationNews({...row,newsCoverageRequired:!['similar','abmove','sector','pool','trend','bigmoney','bigmoney-B','pre','buzhang','ztprob','fastin','trendsig','zt'].includes(type)});
   if(!newsReview.canRecommend) return finish({ok:false,newsReview,why:'新闻避险未通过：'+newsReview.reason},newsReview.status==='blocked'?'NEGATIVE_NEWS_REJECTED':'NEWS_RISK_UNKNOWN');
   govResetIfNewDay();
   // ⛔ go 轮 C3（用户 2026-10-12 决策「不推跟风股」）：当日涨停池里被角色分类判为
@@ -11854,7 +11864,10 @@ function flushIntraday() {
     for(const omitted of list.slice(INTRADAY_MAX_ITEMS))releaseIntradayEntry(omitted,[...chosen,...parts]);
     included.push(...chosen);origins.push(...chosen.map(trace.contextOf));
     opt.recommendationRows = freezeRecommendationRows(top, true);
-    opt.newsRecommendationRows = freezeNewsRecommendationRows(top);
+    // Only the original price/funds/technical alert types may waive coverage.
+    // Unknown and future types retain the default required-news review.
+    opt.newsRecommendationRows = freezeNewsRecommendationRows(top.map(row=>({...row,
+      newsCoverageRequired:!['后排涨停概率','大单快速流入','🔁 持续大单流入','趋势票','涨停'].includes(row.type)})));
     opt.undo=chosen.flatMap(entry=>entry.reservation.undo);opt.modDay=chosen.flatMap(entry=>entry.reservation.modDay);
     // Persist only the exact signals included in this batch, never omitted rows.
     opt.signalRefs = top.map(a => ({ code: a.code, type: a.type, ts: a.ts, ...(/^[a-f0-9]{64}$/.test(a.signalId||'')?{signalId:a.signalId}:{}) }));
@@ -14509,7 +14522,7 @@ function notifyAbnormalMoves(result) {
   const lines = batch.map(row => row.name+'('+row.code+') 近三日上涨 '+row.gain+'%，'+
     (row.status==='top'?'达到':'接近')+row.threshold+'% 观察阈值');
   pushAll('异动预警 · '+today+'\n'+lines.join('\n'), false,
-    recommendationSendOptions(batch,{private:true,undo:batch.$undo||[]}));
+    recommendationSendOptions(batch, { newsCoverageRequired:false,private:true,undo:batch.$undo||[]}));
 }
 function abMoveThreshold(code) {
   const c = String(code || '');
@@ -15525,11 +15538,18 @@ function ztRushScan() {
         _rushMomentumCache.set(s.code, momentumReady);
       }
       if (!momentumReady) continue;
+      const previousCooldown = _rushCool.get(s.code);
       _ztRushPushed.add(s.code);
       _rushCool.set(s.code, now);
       const line = `${s.name}(${s.code}) ${pct}% 净入${Math.round((s.mainInflow || 0) / 1e4)}万 距板${(lp - pct).toFixed(1)}%`;
       sentLogPush('rush', { code: s.code, name: s.name, text: line });
-      pushAll(`═══ ⚡ 冲板预警 ═══\n${line}\n距涨停 ≤2% 且主力在买——封不封看盘口，仅提示不追单。`, false, recommendationSendOptions([s], { private: true }));
+      const queued = pushAll(`═══ ⚡ 冲板预警 ═══\n${line}\n距涨停处于原策略窗口；资金为供应商分类估计。封板仍需观察，仅提示不追单。`, false, recommendationSendOptions([s], { newsCoverageRequired:false, private: true }));
+      if (queued === false) {
+        _ztRushPushed.delete(s.code);
+        if (_rushCool.get(s.code) === now) {
+          if (previousCooldown === undefined) _rushCool.delete(s.code); else _rushCool.set(s.code, previousCooldown);
+        }
+      }
     }
   }
 }
@@ -15630,6 +15650,12 @@ const _surgePushed = new Set();
 // ln：改即时单独推（30min 代码冷却），不等合并窗口。
 function surgeScan() {
   const now = Date.now();
+  const day = new Date(now + 28800000).toISOString().slice(0,10);
+  // This set is process-local. A new trading date must not inherit a prior
+  // day's one-notice marker; a reversed clock must not reopen it either.
+  if (_surgePushed.day && day < _surgePushed.day) return;
+  if (_surgePushed.day && day > _surgePushed.day) _surgePushed.clear();
+  _surgePushed.day = day;
   for (const s of (S.stocks || [])) {
     if (!s || !s.code || s.price <= 0) continue;
     if (!reviewRecommendation(s, 'intraday-recommendation', now).canRecommend) continue;
@@ -15645,11 +15671,20 @@ function surgeScan() {
     if (!_fast && (s.speed || 0) <= 0) continue;
     if (A.isLimitUp(s.code, s.name, pct)) continue;
     if (!_fast && !((s.mainPct || 0) > 0.3 || (s.mainInflow || 0) > 0 || (s.superNet || 0) > 0 || (s.bigNet || 0) > 0)) continue;   // lr：资金条件放宽；ly：加速度档免资金条件（秒封窗口来不及验证资金）
+    const previousCooldown = _rushCool.get(s.code);
     _surgePushed.add(s.code);
     _rushCool.set(s.code, now);
-    const line = `${s.name}(${s.code}) +${pct}% 净占比${s.mainPct || '-'}% 涨速${s.speed || '-'}`;
+    const flowText = Number.isFinite(s.mainPct) ? s.mainPct + '%' : '未取得';
+    const line = `${s.name}(${s.code}) +${pct}% 供应商资金净占比${flowText} 涨速${Number.isFinite(s.speed) ? s.speed : '未取得'}`;
+    const basisText = _fast ? '涨速加速分支触发，未将资金净流入作为入选条件。' : '原量价及资金条件触发；资金为供应商分类估计。';
     sentLogPush('surge', { code: s.code, name: s.name, text: line });
-    pushAll(`═══ \u{1f680} 起涨哨兵 ═══\n${line}\n放量起涨且主力在买、距涨停尚有空间——涨停前发现窗口，仅观察不追单。`, false, recommendationSendOptions([s], { private: true }));
+    const queued = pushAll(`═══ \u{1f680} 起涨哨兵 ═══\n${line}\n${basisText}距涨停尚有空间，仅观察不追单。`, false, recommendationSendOptions([s], { newsCoverageRequired:false, private: true }));
+    if (queued === false) {
+      _surgePushed.delete(s.code);
+      if (_rushCool.get(s.code) === now) {
+        if (previousCooldown === undefined) _rushCool.delete(s.code); else _rushCool.set(s.code, previousCooldown);
+      }
+    }
   }
 }
 
@@ -16080,7 +16115,7 @@ function pushAuctionResonanceTop3(items) {
     return `${i + 1}. ${x.name}(${x.code}) ${gain} · 板块${x.sector || '未知'} · 评分${x.score}\n竞价参考价 ${x.openingEvidence.price} · 原时点 ${new Date(x.openingEvidence.quoteAt).toLocaleTimeString('zh-CN')} · ${x.openingEvidence.source}\n${(x.reasons || []).slice(0,3).join('；')}`;
   }).join('\n');
   const text = `═══ 🔥 竞价共振 · TOP3 ═══\n${new Date().toLocaleTimeString('zh-CN')}\n${lines}\n\n研究观察。开盘后复核价格、板块与可成交条件；策略收益待验证。`;
-  pushAll(text, false, recommendationSendOptions(top3, { private: true }));
+  pushAll(text, false, recommendationSendOptions(top3, { newsCoverageRequired:false, private: true }));
 }
 
 function buildDashboardState(_stEdit = false) {
@@ -17979,7 +18014,7 @@ function reviewRecommendationNews(row,now=Date.now(),retry=0){
     issuerDisclosureReview.status=issuerDisclosureReview.documents.some(d=>d.events.length)?'context-review-required':
       unavailable?'unavailable':issuerDisclosureReview.limited?'limited':docs.length?'no-literal-clue-found':'not-observed';
   }
-  return {schemaVersion:1,code,status:matches.length?'blocked':'available',canRecommend:matches.length===0,
+  return {schemaVersion:1,code,status:matches.length?'blocked':coverageAvailable?'available':'unknown',canRecommend:matches.length===0,
     reason:matches.length?'CURRENT_NEGATIVE_NEWS':coverageAvailable?'NO_CURRENT_NEGATIVE_NEWS':'TECHNICAL_OBSERVATION_NEWS_COVERAGE_UNAVAILABLE',matches,issuerDisclosureReview,checkedAt:now,
     coverageStatus:coverageAvailable?'available':'unknown',coverageRequired:row.newsCoverageRequired!==false,
     snapshotCheckedAt:coverage?.checkedAt??null,sectorAssociation:{status:sectors.size?'available-unverified':'unknown',values:[...sectors],basis:sectorBasis},scope:'direct-security-and-explicit-sector',verified:false};
@@ -20133,7 +20168,7 @@ function pushYiErAuction() {
   if (!items.length) return;
   const msg = buildYiErAuctionMessage(items);
   if (!msg) return;
-  if (pushAll(msg, false, recommendationSendOptions(items, { private: true })) !== false) yierAuctionSentDate = ds;
+  if (pushAll(msg, false, recommendationSendOptions(items, { newsCoverageRequired:false, private: true })) !== false) yierAuctionSentDate = ds;
 }
 
 // ---------------- 板块效应 · 启动前埋伏（直接回答"为什么涨停前没发现"） ----------------
@@ -20462,7 +20497,7 @@ async function scanPrePush() {
       `  依据: ${x.reason}\n  板块:${x.sector}（${x.secZT}只涨停）${fuseLine(x)}`
     ).join('\n') + preFoot + govFoot(),
       // ⛔ 2026-10-08 修：用户要求"涨停分析全部走私密通道" —— 涨停前埋伏改私密机器人
-      false, recommendationSendOptions(fresh, { undo: fresh.$undo, modDay: 'pre', private: true }));   // ⛔ 2026-10-06：发送失败要把这一批占位退回
+      false, recommendationSendOptions(fresh, { newsCoverageRequired:false, undo: fresh.$undo, modDay: 'pre', private: true }));   // ⛔ 2026-10-06：发送失败要把这一批占位退回
   } catch (e) { console.error('[pre]', e && e.message); }
 }
 
@@ -20622,7 +20657,7 @@ async function computeBuZhang() {
         `▪ ${x.name}(${x.code}) ${probDef('ztToday')}概率${_fprob(x)}%\n  推算原因: ${x.reason}\n` +
         `  板块: ${x.sector}(${x.secZT}只涨停) | 龙头: ${x.leaderName}${x.leaderLb}板\n` +
         `  现价${x.price} 涨${x.pct}% 主力净流入${w(x)}${fuseLine(x)}`
-      ).join('\n') + typeHist(['buzhang'], '补涨龙'), false, recommendationSendOptions(kept, { undo: _bzUndo, modDay: 'buzhang', private: true }));  // go 轮 A2：补涨龙改私密
+      ).join('\n') + typeHist(['buzhang'], '补涨龙'), false, recommendationSendOptions(kept, { newsCoverageRequired:false, undo: _bzUndo, modDay: 'buzhang', private: true }));  // go 轮 A2：补涨龙改私密
       if (_bzOk !== false) S.bzLastPush = now;
       else {
         for (const x of kept) S.bzPushed.delete(x.code);   // 被拦下 → 撤回去重，下轮还能推
@@ -22000,7 +22035,7 @@ async function init() {
   //   · 告警去重双保险：本进程 Map + pushedToday 落盘流水（跨重启同一天同类只响一次）。
   //   · 副本整段不跑：推送执行者只有线上主实例。
   const _healthAlerted = {};
-  const _healthAlert = (key, label, text) => {
+  const _healthAlert = (key, label, text, recoveryText) => {
     const k = todayStr() + '|' + key;
     if (_healthAlerted[k]) return;
     if (pushedToday(new RegExp('健康告警 · ' + label))) { _healthAlerted[k] = true; return; }  // 落盘流水：跨重启只响一次
@@ -22008,7 +22043,7 @@ async function init() {
     const boot = new Date(_bootAt);
     const queued=pushAll(`═══ ⚠️ 健康告警 · ${label} ═══\n${text}\n` +
       `本实例启动于 ${boot.getHours()}:${String(boot.getMinutes()).padStart(2, '0')}，现在 ${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2, '0')}。\n` +
-      `系统会继续周期性尝试自动补推；数据源持续未恢复时，也可在面板手动补发。\n（本告警每天每类只发一次）`,
+      `${recoveryText || '系统会继续周期性尝试自动补推；数据源持续未恢复时，也可在面板手动补发。'}\n（本告警每天每类只发一次）`,
       true, { private: true, onReceipt:receipt=>{
         // Confirmed non-send may retry at the existing minute cadence. Unknown
         // transport outcomes retain the reservation to avoid duplicate alerts.
@@ -22080,8 +22115,14 @@ async function init() {
     if (isReplica()) return;                                   // 推送执行者只有线上主实例
     const d = new Date(), t = d.getHours() * 60 + d.getMinutes(), ds = todayStr();
     const faults=require('./src/core/operational-health-failures').operationalHealthFailures({tasks:_taskState,labels:TASK_RULE,
-      news:S.news?.riskSnapshot,lastPush:_pushLast,trace:require('./src/core/runtime-trace').read({recent:128}),now:Date.now()});
+      news:S.news?.riskSnapshot,lastPush:_pushLast,
+      trace:require('./src/core/runtime-trace').read({recent:128}),now:Date.now()});
     if(faults.length)_healthAlert('operational','扫描与供数',faults.join('\n')+'\n报价和选股资格保持原门禁；未执行补股或过期信号重放。');
+    // A prior news/scan warning must not consume today's funds outage notice.
+    const fundsFaults=require('./src/core/operational-health-failures').operationalHealthFailures({
+      fundsSupplement:S.bigMoney?.fundsSupplement,now:Date.now()});
+    if(fundsFaults.length)_healthAlert('funds','资金补采',fundsFaults.join('\n'),
+      '采集按原调度及供应商退避重试；未补造资金、扩大收件人或重放过期信号。');
     for (const R of PUSH_HEALTH_RULE) {
       try {
         if(!originalReportHealthExpected(R.key))continue;

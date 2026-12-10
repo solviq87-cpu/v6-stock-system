@@ -6,7 +6,7 @@ const { fetchReviewLimitPool } = require('../core/public-market-context');
 const { aShareCalendarDate, assessDailyBarFinality } = require('../core/a-share-calendar');
 const { normalizeDay } = require('../core/limit-reason-evidence');
 const { validTradingDate } = require('../strategy/cached-kline-adapter');
-const {canonicalTheme,references,sealTime,groupPool}=require('../../public/nova/shortline/structure-core');
+const {canonicalTheme,references,sealTime,groupPool}=require('../core/shortline-structure');
 const { collectionIssue } = require('./market-collection-issue');
 const { createHash } = require('node:crypto');
 

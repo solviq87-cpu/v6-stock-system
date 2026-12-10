@@ -56,6 +56,7 @@ test('actual auction resonance and morning relay outputs require each candidate 
  const openingEvidence={code:live.code,price:live.price,quoteAt:at-1000,receivedAt:at,source:'tencent',amount:1e8};
  good.c.pushAuctionResonanceTop3([{...live,openingEvidence}]);assert.equal(good.sent.length,1);assert.equal(good.c._arLastPush.n,1);
  good.c.scanYiErAuction=()=>[live];good.c.pushYiErAuction();assert.equal(good.sent.length,2);assert.equal(good.c.yierAuctionSentDate,'20261113');
+ for(const [text,,options] of good.sent){assert.equal(options.newsCoverageRequired,false);Object.defineProperty(good.c.S.news,'riskSnapshot',{configurable:true,value:{status:'unknown',checkedAt:at-300001}});const r=good.c.prepareRecommendationDelivery(text,options,at);assert.equal(r.ok,true);assert.equal(r.canRecommend,true);}
 });
 test('actual sector scan shares its normalized key with message construction and does not consume cooldown for missing evidence',async()=>{
  const at=Date.parse('2026-11-13T10:00:00+08:00');
@@ -72,7 +73,9 @@ test('actual sector scan shares its normalized key with message construction and
   await c.sectorSurgeScan();await new Promise(setImmediate);
   assert.deepEqual(errors,[]);assert.equal(e.sent.length,valid?1:0);assert.equal(e.logged.length,valid?1:0);
   assert.equal(c._sectorAlertMap.has('板块'),valid);
-  if(valid){assert.equal(inputs[0].sectorZT,2);assert.equal(selected[0].quoteAt,at-1000);assert.match(e.sent[0][0],/板块异动/);}
+  if(valid){assert.equal(inputs[0].sectorZT,2);assert.equal(selected[0].quoteAt,at-1000);assert.match(e.sent[0][0],/板块异动/);assert.equal(e.sent[0][2].newsRecommendationRows[0].newsCoverageRequired,false);
+   Object.defineProperty(c.S.news,'riskSnapshot',{configurable:true,value:{status:'unknown',checkedAt:at-300001}});
+   assert.equal(c.prepareRecommendationDelivery(e.sent[0][0],e.sent[0][2],at).ok,true);}
  }
 });
 

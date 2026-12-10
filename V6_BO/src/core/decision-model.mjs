@@ -1,4 +1,4 @@
-import {eligiblePick,pickReasons,systemPickDay} from '../../public/nova/system-picks.mjs';
+import {eligiblePick,pickReasons,systemPickDay} from './system-pick-rules.mjs';
 export {systemPickDay};
 
 // Server-owned decision projection. No scanner, account or quote permission is

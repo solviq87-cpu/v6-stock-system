@@ -1,7 +1,7 @@
 'use strict';
 // Only fixed labels leave the process. Supplier bodies and task error strings
 // may contain private configuration and must never enter an operations notice.
-function operationalHealthFailures({tasks={},labels={},news,lastPush,trace,now}={}) {
+function operationalHealthFailures({tasks={},labels={},news,lastPush,fundsSupplement,trace,now}={}) {
  if(!Number.isSafeInteger(now)||now<=0||now>8e15)return [];
  const recent=at=>Number.isSafeInteger(at)&&at>0&&at<=now&&now-at<=15*60*1000;
  const rows=[];
@@ -27,6 +27,15 @@ function operationalHealthFailures({tasks={},labels={},news,lastPush,trace,now}=
  }
  if(news?.status==='unknown'&&recent(news.checkedAt))rows.push('新闻采集覆盖不完整；新闻驱动策略保持核验，技术观察独立审核已知风险。');
  if(lastPush?.ret===false&&recent(lastPush.t))rows.push('正式发送入口最近一次返回拒绝；请查看对应信号的拒绝原因，尚无受理证明。');
+ const funds=fundsSupplement;
+ if(funds?.schemaVersion===1&&funds.provider==='eastmoney'&&recent(funds.finishedAt)&&
+    Number.isSafeInteger(funds.startedAt)&&funds.startedAt>0&&funds.startedAt<=funds.finishedAt&&
+    Number.isSafeInteger(funds.requested)&&funds.requested>0&&funds.requested<=700&&
+    Number.isSafeInteger(funds.completeTodayRows)&&funds.completeTodayRows>=0&&funds.completeTodayRows<=funds.requested&&
+    ['partial','unavailable'].includes(funds.status)&&funds.completeTodayRows<funds.requested){
+  rows.push('东财资金补采不完整：当日净额及占比有效 '+funds.completeTodayRows+'/'+funds.requested+
+   '；采集结束 '+new Date(funds.finishedAt).toISOString()+'；接收时间不代表原始资金时点，独立技术扫描保持自身门禁。');
+ }
  return rows.slice(0,12);
 }
 module.exports={operationalHealthFailures};

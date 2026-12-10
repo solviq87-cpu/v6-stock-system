@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const { createPublicMarket,safeClock,quoteClock,summarizePublicQuoteFailure } = require('./public-market');
 const { validateSnapshot } = require('./parallel-market');
-const links = require('../../public/assets/stock-provider-links');
+const links = require('./stock-provider-links');
 const IDS = ['tencent', 'eastmoney', 'sina'];
 function options(code, providers) {
   if (typeof code !== 'string' || !/^(?:60|68|00|30)\d{4}$/.test(code) ||

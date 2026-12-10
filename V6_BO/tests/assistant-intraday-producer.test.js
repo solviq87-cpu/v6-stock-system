@@ -280,3 +280,14 @@ test('stage4 K04 enhancement of one original event keeps its selected frozen sna
  assert.match(text,/现价10\.2/);assert.match(text,/原事件增强/);
  assert.doesNotMatch(text,/初次原观察|迟到较弱观察|调用者后续污染|现价999/);
 });
+
+test('actual mixed digest preserves per-row technical coverage policy without opting unknown alert types out',()=>{
+ for(const type of ['后排涨停概率','大单快速流入','🔁 持续大单流入','趋势票','涨停','unknown-news-type']){
+  const h=harness(),r=row('000001',{type});h.enqueueIntraday([r]);h.flushIntraday();
+  assert.equal(h.jobs.length,1,type);
+  assert.equal(h.jobs[0].options.newsRecommendationRows[0].newsCoverageRequired,type==='unknown-news-type',type);
+ }
+ const h=harness(),r=row(),options=h.c.recommendationSendOptions([r],{newsCoverageRequired:false,intradaySourceRows:[r]});
+ h.enqueueIntradayMsg('原精选趋势消息',options);h.flushIntraday();assert.equal(h.jobs.length,1);
+ assert.equal(h.jobs[0].options.newsRecommendationRows[0].newsCoverageRequired,false);
+});
