@@ -3039,7 +3039,7 @@ function pushZtPre() {
       `   涨停前形态: ${x.feat.slice(0, 5).join('、')}\n` +
       (x.why ? `   📚 依据: ${x.why}` : '')
     // ⛔ 2026-10-08 修：用户要求"涨停分析全部走私密通道" —— 涨停前形态改私密机器人
-    ).join('\n') + govFoot(), false, newsRecommendationSendOptions(list,{ private: true }));
+    ).join('\n') + govFoot(), false, newsRecommendationSendOptions(list,{ newsCoverageRequired:false, private: true }));
 }
 
 // 给一只票算「自学 Probability」：它在历史上长得像今天这样的票，后来有多大比例涨/封板。
@@ -3533,7 +3533,7 @@ function pushSteadyUp() {
       `${i + 1}. ${x.name}(${x.code}) 研究收盘价${x.price}（${x.researchEvidence.tradeDate}） ${x.pct >= 0 ? '+' : ''}${x.pct}%\n` +
       `   连涨${x.run}天 · 累计${signTxt(x.cum)}${x.cum}% · 量能${x.volTrend >= 1.2 ? '温和放大' : x.volTrend < 0.8 ? '缩量' : '持平'}${x.volTrend}倍 · 20日线${x.ma20}` +
       (x.ztP != null ? `\n   历史形态封板频率 ${x.ztP}%` : '') + (x.why ? ` · 📚 ${x.why}` : '')
-    ).join('\n') + basisLine(S.steadyUpBasis) + govFoot(), false, newsRecommendationSendOptions(list,{ modDay: 'steadyup', private: true }));  // go 轮 A9：连续收涨改私密
+    ).join('\n') + basisLine(S.steadyUpBasis) + govFoot(), false, newsRecommendationSendOptions(list,{ newsCoverageRequired:false, modDay: 'steadyup', private: true }));  // go 轮 A9：连续收涨改私密
 }
 // 全市场趋势扫描的推送文案：把"机器从全市场学出来的形态里挑了哪些票"讲清楚
 function pushTrendScan() {
@@ -3555,7 +3555,7 @@ function pushTrendScan() {
   // ⛔ 2026-10-08：用户要求趋势扫描推送走私密通道
   pushAll(head + list.map(line).join('\n') +
     basisLine(S.trendScanBasis) +                   // ⛔ 基准日：同上，K线没回填到今天必须说清楚
-    `\n（全市场 ${_tsProg.scanned} 只扫描，有效 ${_tsProg.total} 只；已封板与 4 连板以上已排除）${govFoot()}`, false, newsRecommendationSendOptions(list,{ private: true }));
+    `\n（全市场 ${_tsProg.scanned} 只扫描，有效 ${_tsProg.total} 只；已封板与 4 连板以上已排除）${govFoot()}`, false, newsRecommendationSendOptions(list,{ newsCoverageRequired:false, private: true }));
 }
 // ── 全市场K线补齐：唯一有界入口，盘后/启动/手动共享预算 ───────────────
 let _kbfBusy = false;
@@ -10991,7 +10991,7 @@ function pushAll(text, force, opts) {
       ...(typeof row.type==='string'?{type:row.type}:{}),
       ...(Number.isSafeInteger(row.triggerAt)&&row.triggerAt>0?{ts:row.triggerAt}:{}),
       ...(/^[a-f0-9]{64}$/.test(row.signalId||'')?{signalId:row.signalId}:{})}));
-    if(news)_pushLast={ret:false,sent:false,why:news.status==='blocked'?'当前有效利空命中，股票推荐已暂停':'新闻状态未知，股票推荐已暂停',t:Date.now()};
+    _pushLast={ret:false,sent:false,why:news?(news.status==='blocked'?'当前有效利空命中，股票推荐已暂停':'新闻状态未知，股票推荐已暂停'):'推荐证据未通过：'+delivery.kind,t:Date.now()};
     pushLog('推荐证据未通过·不外发', '[原始行缺失或不可用]', {note:news?'新闻避险：'+news.reason:delivery.kind,
       ...(news?{extra:{codes:news.reviews.map(row=>row.code).filter(code=>/^\d{6}$/.test(code||'')),newsRisk:{status:news.status,reason:news.reason,
         rows:news.reviews.slice(0,30).map(row=>({code:row.code,status:row.status,reason:row.reason,matches:row.matches.slice(0,8)}))},signalRefs:rejectedRefs}}
@@ -22080,7 +22080,7 @@ async function init() {
     if (isReplica()) return;                                   // 推送执行者只有线上主实例
     const d = new Date(), t = d.getHours() * 60 + d.getMinutes(), ds = todayStr();
     const faults=require('./src/core/operational-health-failures').operationalHealthFailures({tasks:_taskState,labels:TASK_RULE,
-      news:S.news?.riskSnapshot,lastPush:_pushLast,now:Date.now()});
+      news:S.news?.riskSnapshot,lastPush:_pushLast,trace:require('./src/core/runtime-trace').read({recent:128}),now:Date.now()});
     if(faults.length)_healthAlert('operational','扫描与供数',faults.join('\n')+'\n报价和选股资格保持原门禁；未执行补股或过期信号重放。');
     for (const R of PUSH_HEALTH_RULE) {
       try {
