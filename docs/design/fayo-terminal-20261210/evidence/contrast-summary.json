@@ -1,0 +1,10 @@
+{
+  "reports": 214,
+  "checked": 39473,
+  "pass": 38534,
+  "fail": 0,
+  "unresolved": 939,
+  "exempt": 62,
+  "reportsWithFailures": [],
+  "note": "repeated observations, not unique defects; gradients/composites/SVG unverified"
+}

@@ -1,0 +1,84 @@
+{
+  "base": "04bfea4b02122c1bac12a1d77909a52b9116ee14",
+  "codeCommit": "91e14c4949c99b418216d3095a3d80f18e64d75a",
+  "runtimeFiles": [
+    {
+      "path": "V6_BO/public/nova/card-system.mjs",
+      "sha256": "0b57a3b42d166c6e618f53ffb870c30adc8b300b794e57fe33248a438597f7a8"
+    },
+    {
+      "path": "V6_BO/public/nova/daily-candle-chart.mjs",
+      "sha256": "798b0e9f1bb8a4bd1327ad72d5d4fbf76f268db39c38c947550549a43ecf413e"
+    },
+    {
+      "path": "V6_BO/public/nova/decision-view.mjs",
+      "sha256": "80cf3fde0c89d519262f86f76dbf3652e1685703cfca1b12a27c58770f78bb2c"
+    },
+    {
+      "path": "V6_BO/public/nova/product-shell.css",
+      "sha256": "21ee7119ae868d908c8f5bad7cbb2b161b4cf3580aca11ef3b7ba644c87ce837"
+    },
+    {
+      "path": "V6_BO/public/sw.js",
+      "sha256": "a7df5cbafb43c91b185b25fbe75129297d6102e6682b1b71423ef9731519c2f7"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-card-system-browser-check.cjs",
+      "sha256": "1c44baeb9f113090159d8623586ce5c434a6c9681d56c8dba60f68575d8fe035"
+    },
+    {
+      "path": "scripts/ci/browser-suites.json",
+      "sha256": "58f729ba500d7d98f5a8b693cd44accadb6ca062eb5d03cc29b8a2f99b51e3aa"
+    }
+  ],
+  "scope": "branch-only, frontend readouts and CI registration; no backend/config/strategy diff",
+  "productionDeployed": false,
+  "fullRegression": {
+    "tests": 15153,
+    "pass": 15148,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 5,
+    "durationMs": 327576.529898,
+    "tapCompletenessPassed": true
+  },
+  "artifact": {
+    "bytes": 2114229,
+    "sha256": "a8c3a8181f32a3a53deba2ba828b47f5e3506bb2bbb6ca9732a8630cae7f16ec",
+    "backendRequired": true
+  },
+  "notes": [
+    "Physical devices, assistive technology, composite backgrounds, all browser suites and performance comparison remain unverified.",
+    "Any subsequent documentation commit must preserve these exact runtime hashes."
+  ],
+  "logs": [
+    {
+      "file": "full-integrated.log",
+      "sha256": "15102ca1761dff1ea814e28640a3ccfcc4e40ee45f83d84d53196891fab44f90"
+    },
+    {
+      "file": "targeted-integrated.log",
+      "sha256": "cfa3d53f4546a38892e5d0db4e8f239d77692a116ae9ca05681fc0b20a6cc677"
+    },
+    {
+      "file": "check-integrated-final.log",
+      "sha256": "8d64618f04fdf86a532891960de0f215346f1ce769efa6af017f5909e0dc4658"
+    },
+    {
+      "file": "cards-verified.log",
+      "sha256": "bc4b0ce36bc2f2108b39a54826770960556c1631547325597f10846bf1609eb5"
+    },
+    {
+      "file": "general-browser.log",
+      "sha256": "c2c58343b2258b963e32a23b52cf060a120f7d5aaca7a316876b89007aaa6a34"
+    },
+    {
+      "file": "decision-final.log",
+      "sha256": "b06ec0d3deb859aeedf03bc37a5e8302d6e29316ea8d70ae5fbbad6fbb027378"
+    },
+    {
+      "file": "build-tests-final.log",
+      "sha256": "fd5a40d4d2089ed196d7a734937a1154af7bbfcbc4048b27962828a0306d8086"
+    }
+  ]
+}

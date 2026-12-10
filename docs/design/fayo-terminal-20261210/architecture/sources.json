@@ -1,0 +1,536 @@
+[
+  {
+    "id": "agents",
+    "repository": "TauricResearch/TradingAgents",
+    "branch": "main",
+    "files": [
+      {
+        "path": "README.md",
+        "url": "https://raw.githubusercontent.com/TauricResearch/TradingAgents/main/README.md",
+        "bytes": 7124,
+        "permalink": "https://github.com/TauricResearch/TradingAgents/blob/647ae8b7dde9571767a466cae08fe4290ef58f22/README.md",
+        "commitBytesMatch": true,
+        "sha256": "1ae11b5eaeae71acf7d6420c9df265daacaeb450a2ebad843adc033e05582554"
+      },
+      {
+        "path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/TauricResearch/TradingAgents/main/LICENSE",
+        "bytes": 11357,
+        "permalink": "https://github.com/TauricResearch/TradingAgents/blob/647ae8b7dde9571767a466cae08fe4290ef58f22/LICENSE",
+        "commitBytesMatch": true,
+        "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      },
+      {
+        "path": "src/engine/engine.ts",
+        "url": "https://raw.githubusercontent.com/TauricResearch/TradingAgents/main/src/engine/engine.ts",
+        "bytes": 26124,
+        "permalink": "https://github.com/TauricResearch/TradingAgents/blob/647ae8b7dde9571767a466cae08fe4290ef58f22/src/engine/engine.ts",
+        "commitBytesMatch": true,
+        "sha256": "95a9e74a0186fa8c1accdf62c74fc61618210e1775d68b77a943b200acf94c73"
+      },
+      {
+        "path": "src/data/router.ts",
+        "url": "https://raw.githubusercontent.com/TauricResearch/TradingAgents/main/src/data/router.ts",
+        "bytes": 10067,
+        "permalink": "https://github.com/TauricResearch/TradingAgents/blob/647ae8b7dde9571767a466cae08fe4290ef58f22/src/data/router.ts",
+        "commitBytesMatch": true,
+        "sha256": "b68b375541aececdc253cac00c2981ff83e598407e710a0a845c818507107d0d"
+      },
+      {
+        "path": "src/contracts/events.ts",
+        "url": "https://raw.githubusercontent.com/TauricResearch/TradingAgents/main/src/contracts/events.ts",
+        "bytes": 12737,
+        "permalink": "https://github.com/TauricResearch/TradingAgents/blob/647ae8b7dde9571767a466cae08fe4290ef58f22/src/contracts/events.ts",
+        "commitBytesMatch": true,
+        "sha256": "3878e6898de80a4a5eae5d0b9c61014be340e95561573973359a5a2212678199"
+      },
+      {
+        "path": "src/data/instrument-key.ts",
+        "url": "https://raw.githubusercontent.com/TauricResearch/TradingAgents/main/src/data/instrument-key.ts",
+        "bytes": 2453,
+        "permalink": "https://github.com/TauricResearch/TradingAgents/blob/647ae8b7dde9571767a466cae08fe4290ef58f22/src/data/instrument-key.ts",
+        "commitBytesMatch": true,
+        "sha256": "2385b91199e691662417b93dfac31b1ad43cc0f1709115d7b8cdbe19cdc4bd7d"
+      }
+    ],
+    "commitTree": "647ae8b7dde9571767a466cae08fe4290ef58f22",
+    "treeTruncated": false,
+    "commitSha": "647ae8b7dde9571767a466cae08fe4290ef58f22",
+    "pinMatchesTree": false
+  },
+  {
+    "id": "backtrader",
+    "repository": "mementum/backtrader",
+    "branch": "master",
+    "files": [
+      {
+        "path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/mementum/backtrader/master/LICENSE",
+        "bytes": 35121,
+        "permalink": "https://github.com/mementum/backtrader/blob/b853d7c90b6721476eb5a5ea3135224e33db1f14/LICENSE",
+        "commitBytesMatch": true,
+        "sha256": "e1c0ad728983d8a57335e52cf1064f1affd1d454173d8cebd3ed8b4a72b48704"
+      },
+      {
+        "path": "README.rst",
+        "url": "https://raw.githubusercontent.com/mementum/backtrader/master/README.rst",
+        "bytes": 5409,
+        "permalink": "https://github.com/mementum/backtrader/blob/b853d7c90b6721476eb5a5ea3135224e33db1f14/README.rst",
+        "commitBytesMatch": true,
+        "sha256": "a8f4230185291ab0c44e569ae334f98f5e2352d93d315b4d75e8acaaaaf50cbe"
+      },
+      {
+        "path": "backtrader/cerebro.py",
+        "url": "https://raw.githubusercontent.com/mementum/backtrader/master/backtrader/cerebro.py",
+        "bytes": 63600,
+        "permalink": "https://github.com/mementum/backtrader/blob/b853d7c90b6721476eb5a5ea3135224e33db1f14/backtrader/cerebro.py",
+        "commitBytesMatch": true,
+        "sha256": "246f4e2d801f3cbfbbb2526e17f5e4493fd99e7fc51eafcc0d773a094283e696"
+      },
+      {
+        "path": "backtrader/feed.py",
+        "url": "https://raw.githubusercontent.com/mementum/backtrader/master/backtrader/feed.py",
+        "bytes": 26027,
+        "permalink": "https://github.com/mementum/backtrader/blob/b853d7c90b6721476eb5a5ea3135224e33db1f14/backtrader/feed.py",
+        "commitBytesMatch": true,
+        "sha256": "f73518460264d3a2accc4f9aadd837a6eed089deb253cf9f4e1bac97a4ad0530"
+      }
+    ],
+    "commitTree": "b853d7c90b6721476eb5a5ea3135224e33db1f14",
+    "treeTruncated": false,
+    "commitSha": "b853d7c90b6721476eb5a5ea3135224e33db1f14",
+    "pinMatchesTree": false
+  },
+  {
+    "id": "daily",
+    "repository": "ZhuLinsen/daily_stock_analysis",
+    "branch": "main",
+    "files": [
+      {
+        "path": "README.md",
+        "url": "https://raw.githubusercontent.com/ZhuLinsen/daily_stock_analysis/main/README.md",
+        "bytes": 18993,
+        "permalink": "https://github.com/ZhuLinsen/daily_stock_analysis/blob/3bf82d42e494e0a52aeadf400747746a4e947c97/README.md",
+        "commitBytesMatch": true,
+        "sha256": "9a8024b57a309803aa86a5a7b52b3226160fbac8d0ff21a22a72511abd4c0c35"
+      },
+      {
+        "path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/ZhuLinsen/daily_stock_analysis/main/LICENSE",
+        "bytes": 1066,
+        "permalink": "https://github.com/ZhuLinsen/daily_stock_analysis/blob/3bf82d42e494e0a52aeadf400747746a4e947c97/LICENSE",
+        "commitBytesMatch": true,
+        "sha256": "87915011a44adbd0b2b085dbf931a21bd082f65c4a0824d61c1dec50dc54f2a4"
+      },
+      {
+        "path": "src/core/pipeline.py",
+        "url": "https://raw.githubusercontent.com/ZhuLinsen/daily_stock_analysis/main/src/core/pipeline.py",
+        "bytes": 259626,
+        "permalink": "https://github.com/ZhuLinsen/daily_stock_analysis/blob/3bf82d42e494e0a52aeadf400747746a4e947c97/src/core/pipeline.py",
+        "commitBytesMatch": true,
+        "sha256": "9569c7773b32c4ef28f0811c6850f5825057a1432cb71e6b07633e7c76f9d143"
+      },
+      {
+        "path": "src/analyzer.py",
+        "url": "https://raw.githubusercontent.com/ZhuLinsen/daily_stock_analysis/main/src/analyzer.py",
+        "bytes": 294047,
+        "permalink": "https://github.com/ZhuLinsen/daily_stock_analysis/blob/3bf82d42e494e0a52aeadf400747746a4e947c97/src/analyzer.py",
+        "commitBytesMatch": true,
+        "sha256": "bf9691f621751226c7594c07c3d91de890f2a20ec8ea833f454f5757ec392796"
+      },
+      {
+        "path": "src/notification.py",
+        "url": "https://raw.githubusercontent.com/ZhuLinsen/daily_stock_analysis/main/src/notification.py",
+        "bytes": 153246,
+        "permalink": "https://github.com/ZhuLinsen/daily_stock_analysis/blob/3bf82d42e494e0a52aeadf400747746a4e947c97/src/notification.py",
+        "commitBytesMatch": true,
+        "sha256": "87354c32540c7586df26d734d387abaa89f5d5f5b66b7ae5aecdce4d11f371bc"
+      }
+    ],
+    "commitTree": "3bf82d42e494e0a52aeadf400747746a4e947c97",
+    "treeTruncated": false,
+    "commitSha": "3bf82d42e494e0a52aeadf400747746a4e947c97",
+    "pinMatchesTree": false
+  },
+  {
+    "id": "fincept",
+    "repository": "Fincept-Corporation/FinceptTerminal",
+    "branch": "main",
+    "files": [
+      {
+        "path": "README.md",
+        "url": "https://raw.githubusercontent.com/Fincept-Corporation/FinceptTerminal/main/README.md",
+        "bytes": 22313,
+        "permalink": "https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/README.md",
+        "commitBytesMatch": true,
+        "sha256": "2bffe0ac844012f59db73d48580e75b9dfca4b39241b1e40e6cb404ac44bcec8"
+      },
+      {
+        "path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/Fincept-Corporation/FinceptTerminal/main/LICENSE",
+        "bytes": 34523,
+        "permalink": "https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/LICENSE",
+        "commitBytesMatch": true,
+        "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+      },
+      {
+        "path": "fincept-qt/src/screens/dashboard/DashboardScreen.cpp",
+        "url": "https://raw.githubusercontent.com/Fincept-Corporation/FinceptTerminal/main/fincept-qt/src/screens/dashboard/DashboardScreen.cpp",
+        "bytes": 52837,
+        "permalink": "https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/src/screens/dashboard/DashboardScreen.cpp",
+        "commitBytesMatch": true,
+        "sha256": "41981901d67e8a69c63b7b2de991bf5fe7042a21b86ad450eda3115b9d4731e0"
+      },
+      {
+        "path": "fincept-qt/src/datahub/DataHub.h",
+        "url": "https://raw.githubusercontent.com/Fincept-Corporation/FinceptTerminal/main/fincept-qt/src/datahub/DataHub.h",
+        "bytes": 25293,
+        "permalink": "https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/src/datahub/DataHub.h",
+        "commitBytesMatch": true,
+        "sha256": "d56e5b705aad92161be295ef33a0a00a2dddaedf14e16c593d5a3759ffd07796"
+      },
+      {
+        "path": "fincept-qt/src/screens/dashboard/canvas/WidgetRegistry.h",
+        "url": "https://raw.githubusercontent.com/Fincept-Corporation/FinceptTerminal/main/fincept-qt/src/screens/dashboard/canvas/WidgetRegistry.h",
+        "bytes": 1806,
+        "permalink": "https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/src/screens/dashboard/canvas/WidgetRegistry.h",
+        "commitBytesMatch": true,
+        "sha256": "27c08214645ee11816031e61ec7d5315296d94b376b61c30b28a6572366eb279"
+      },
+      {
+        "path": "fincept-qt/src/screens/dashboard/canvas/WidgetRegistry.cpp",
+        "url": "https://raw.githubusercontent.com/Fincept-Corporation/FinceptTerminal/main/fincept-qt/src/screens/dashboard/canvas/WidgetRegistry.cpp",
+        "bytes": 36841,
+        "permalink": "https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/src/screens/dashboard/canvas/WidgetRegistry.cpp",
+        "commitBytesMatch": true,
+        "sha256": "bc543a68111d346c73ece9b5477f9fa5769ed668cff5cb81b144a288fd6c4ac3"
+      }
+    ],
+    "commitTree": "2ab7fe8463a52b2e51937cf69c38739901fdd92a",
+    "treeTruncated": false,
+    "commitSha": "2ab7fe8463a52b2e51937cf69c38739901fdd92a",
+    "pinMatchesTree": false
+  },
+  {
+    "id": "freqtrade",
+    "repository": "freqtrade/freqtrade",
+    "branch": "develop",
+    "files": [
+      {
+        "path": "README.md",
+        "url": "https://raw.githubusercontent.com/freqtrade/freqtrade/develop/README.md",
+        "bytes": 12772,
+        "permalink": "https://github.com/freqtrade/freqtrade/blob/d4da5d012d9b8110438ea995671c877f1c848b6e/README.md",
+        "commitBytesMatch": true,
+        "sha256": "2ec6e630833047ad0ac0d9f5133b25f717a9d91210a0993afb2a7e7fd43e1178"
+      },
+      {
+        "path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/freqtrade/freqtrade/develop/LICENSE",
+        "bytes": 35141,
+        "permalink": "https://github.com/freqtrade/freqtrade/blob/d4da5d012d9b8110438ea995671c877f1c848b6e/LICENSE",
+        "commitBytesMatch": true,
+        "sha256": "589ed823e9a84c56feb95ac58e7cf384626b9cbf4fda2a907bc36e103de1bad2"
+      },
+      {
+        "path": "freqtrade/freqtradebot.py",
+        "url": "https://raw.githubusercontent.com/freqtrade/freqtrade/develop/freqtrade/freqtradebot.py",
+        "bytes": 122368,
+        "permalink": "https://github.com/freqtrade/freqtrade/blob/d4da5d012d9b8110438ea995671c877f1c848b6e/freqtrade/freqtradebot.py",
+        "commitBytesMatch": true,
+        "sha256": "f5860ddf2759e7936d8f83b191f6c986173f5cc9be3cbeafa24c7d1874968337"
+      },
+      {
+        "path": "freqtrade/rpc/rpc_manager.py",
+        "url": "https://raw.githubusercontent.com/freqtrade/freqtrade/develop/freqtrade/rpc/rpc_manager.py",
+        "bytes": 9134,
+        "permalink": "https://github.com/freqtrade/freqtrade/blob/d4da5d012d9b8110438ea995671c877f1c848b6e/freqtrade/rpc/rpc_manager.py",
+        "commitBytesMatch": true,
+        "sha256": "4ea7f2e7a9a6f764a69796bbb517904f0a4f2ad3d24eebb56cbcddea35ea100f"
+      },
+      {
+        "path": "freqtrade/data/dataprovider.py",
+        "url": "https://raw.githubusercontent.com/freqtrade/freqtrade/develop/freqtrade/data/dataprovider.py",
+        "bytes": 28887,
+        "permalink": "https://github.com/freqtrade/freqtrade/blob/d4da5d012d9b8110438ea995671c877f1c848b6e/freqtrade/data/dataprovider.py",
+        "commitBytesMatch": true,
+        "sha256": "f75e26dd4d42af5d8dcfb773b7019059dad749f717c382177acf2f6bf2494797"
+      }
+    ],
+    "commitTree": "d4da5d012d9b8110438ea995671c877f1c848b6e",
+    "treeTruncated": false,
+    "commitSha": "d4da5d012d9b8110438ea995671c877f1c848b6e",
+    "pinMatchesTree": false
+  },
+  {
+    "id": "lean",
+    "repository": "QuantConnect/Lean",
+    "branch": "master",
+    "files": [
+      {
+        "path": "ToolBox/README.md",
+        "url": "https://raw.githubusercontent.com/QuantConnect/Lean/master/ToolBox/README.md",
+        "bytes": 2349,
+        "permalink": "https://github.com/QuantConnect/Lean/blob/58c3d0e53eae4e39b51afab36c58bba6a5fdd680/ToolBox/README.md",
+        "commitBytesMatch": true,
+        "sha256": "ccdd3fda417902aff2bc81d95c217192e50cc9fc686ee257677632f648a2625b"
+      },
+      {
+        "path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/QuantConnect/Lean/master/LICENSE",
+        "bytes": 10737,
+        "permalink": "https://github.com/QuantConnect/Lean/blob/58c3d0e53eae4e39b51afab36c58bba6a5fdd680/LICENSE",
+        "commitBytesMatch": true,
+        "sha256": "522cf0a716ce03f67d46f8fceb5bf78c5b84400ec5cd8d14bf9f02cddc1cb6ba"
+      },
+      {
+        "path": "Engine/Engine.cs",
+        "url": "https://raw.githubusercontent.com/QuantConnect/Lean/master/Engine/Engine.cs",
+        "bytes": 32962,
+        "permalink": "https://github.com/QuantConnect/Lean/blob/58c3d0e53eae4e39b51afab36c58bba6a5fdd680/Engine/Engine.cs",
+        "commitBytesMatch": true,
+        "sha256": "2ca0ff22ea849b2108da48a5d6bd8b15d395e0194228dbdaee87bfe445d56109"
+      },
+      {
+        "path": "Engine/AlgorithmManager.cs",
+        "url": "https://raw.githubusercontent.com/QuantConnect/Lean/master/Engine/AlgorithmManager.cs",
+        "bytes": 51724,
+        "permalink": "https://github.com/QuantConnect/Lean/blob/58c3d0e53eae4e39b51afab36c58bba6a5fdd680/Engine/AlgorithmManager.cs",
+        "commitBytesMatch": true,
+        "sha256": "9f86f71227996cada9bf771ed32b2f8fca1722cea0d733e41e2bd3b69cad60ec"
+      },
+      {
+        "path": "Engine/Results/BaseResultsHandler.cs",
+        "url": "https://raw.githubusercontent.com/QuantConnect/Lean/master/Engine/Results/BaseResultsHandler.cs",
+        "bytes": 62535,
+        "permalink": "https://github.com/QuantConnect/Lean/blob/58c3d0e53eae4e39b51afab36c58bba6a5fdd680/Engine/Results/BaseResultsHandler.cs",
+        "commitBytesMatch": true,
+        "sha256": "7c3c6fe1779515b4a8d60c2073057fa2570d296b69c2013fbd2b1dfe7172cb25"
+      },
+      {
+        "path": "Algorithm/QCAlgorithm.cs",
+        "url": "https://raw.githubusercontent.com/QuantConnect/Lean/master/Algorithm/QCAlgorithm.cs",
+        "bytes": 189137,
+        "permalink": "https://github.com/QuantConnect/Lean/blob/58c3d0e53eae4e39b51afab36c58bba6a5fdd680/Algorithm/QCAlgorithm.cs",
+        "commitBytesMatch": true,
+        "sha256": "37969274897ab019ae4a9a92e5eadae9b24af64f9a02809f59390ca2098b431d"
+      }
+    ],
+    "commitTree": "58c3d0e53eae4e39b51afab36c58bba6a5fdd680",
+    "treeTruncated": false,
+    "commitSha": "58c3d0e53eae4e39b51afab36c58bba6a5fdd680",
+    "pinMatchesTree": false
+  },
+  {
+    "id": "nautilus",
+    "repository": "nautechsystems/nautilus_trader",
+    "branch": "develop",
+    "files": [
+      {
+        "path": "README.md",
+        "url": "https://raw.githubusercontent.com/nautechsystems/nautilus_trader/develop/README.md",
+        "bytes": 40772,
+        "permalink": "https://github.com/nautechsystems/nautilus_trader/blob/5fee30b05c2407882806470aa00aed9617c5caab/README.md",
+        "commitBytesMatch": true,
+        "sha256": "749238de36aa1bb170ca7d21d0ba1c96b272b4e024aa44403eeafdc88a7f9574"
+      },
+      {
+        "path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/nautechsystems/nautilus_trader/develop/LICENSE",
+        "bytes": 7651,
+        "permalink": "https://github.com/nautechsystems/nautilus_trader/blob/5fee30b05c2407882806470aa00aed9617c5caab/LICENSE",
+        "commitBytesMatch": true,
+        "sha256": "ee907919ec88c9c017b1f8b608db20960b6598aefcc4fe58820bde955d65ed3c"
+      },
+      {
+        "path": "crates/common/src/msgbus/core.rs",
+        "url": "https://raw.githubusercontent.com/nautechsystems/nautilus_trader/develop/crates/common/src/msgbus/core.rs",
+        "bytes": 64966,
+        "permalink": "https://github.com/nautechsystems/nautilus_trader/blob/5fee30b05c2407882806470aa00aed9617c5caab/crates/common/src/msgbus/core.rs",
+        "commitBytesMatch": true,
+        "sha256": "72ba6e6a44ad69d0d46f27ce310d19bfd31c83ef630fad132be97dd407ecd555"
+      },
+      {
+        "path": "crates/data/src/engine/mod.rs",
+        "url": "https://raw.githubusercontent.com/nautechsystems/nautilus_trader/develop/crates/data/src/engine/mod.rs",
+        "bytes": 96467,
+        "permalink": "https://github.com/nautechsystems/nautilus_trader/blob/5fee30b05c2407882806470aa00aed9617c5caab/crates/data/src/engine/mod.rs",
+        "commitBytesMatch": true,
+        "sha256": "5aff7e6537b88e8626955fb72c28d5cf0c145ed501ec9347b641a059233826ee"
+      },
+      {
+        "path": "crates/data/src/engine/responses.rs",
+        "url": "https://raw.githubusercontent.com/nautechsystems/nautilus_trader/develop/crates/data/src/engine/responses.rs",
+        "bytes": 16167,
+        "permalink": "https://github.com/nautechsystems/nautilus_trader/blob/5fee30b05c2407882806470aa00aed9617c5caab/crates/data/src/engine/responses.rs",
+        "commitBytesMatch": true,
+        "sha256": "f529e49d1f73fe5aee353869e272c3392b6913a93600b2eed30c5b72f990eee7"
+      }
+    ],
+    "commitTree": "5fee30b05c2407882806470aa00aed9617c5caab",
+    "treeTruncated": false,
+    "commitSha": "5fee30b05c2407882806470aa00aed9617c5caab",
+    "pinMatchesTree": false
+  },
+  {
+    "id": "openbb",
+    "repository": "OpenBB-finance/OpenBB",
+    "branch": "develop",
+    "files": [
+      {
+        "path": "README.md",
+        "url": "https://raw.githubusercontent.com/OpenBB-finance/OpenBB/develop/README.md",
+        "bytes": 10591,
+        "permalink": "https://github.com/OpenBB-finance/OpenBB/blob/97d575ea360144bafb71e986040f27f9df5d6cef/README.md",
+        "commitBytesMatch": true,
+        "sha256": "4a7df430d0e8fdbb2cbe896d41f88069456cc326c02cfc200c7b210c8bd241c3"
+      },
+      {
+        "path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/OpenBB-finance/OpenBB/develop/LICENSE",
+        "bytes": 11476,
+        "permalink": "https://github.com/OpenBB-finance/OpenBB/blob/97d575ea360144bafb71e986040f27f9df5d6cef/LICENSE",
+        "commitBytesMatch": true,
+        "sha256": "2c40e795cd5d3179d45c57b534e953e3fa2f1fb499602e2b314f57aeec813885"
+      },
+      {
+        "path": "openbb_platform/extensions/platform_api/openbb_platform_api/utils/widgets.py",
+        "url": "https://raw.githubusercontent.com/OpenBB-finance/OpenBB/develop/openbb_platform/extensions/platform_api/openbb_platform_api/utils/widgets.py",
+        "bytes": 30523,
+        "permalink": "https://github.com/OpenBB-finance/OpenBB/blob/97d575ea360144bafb71e986040f27f9df5d6cef/openbb_platform/extensions/platform_api/openbb_platform_api/utils/widgets.py",
+        "commitBytesMatch": true,
+        "sha256": "3a29e21951e3df720328fd9c4e6b370f2160ddbac6fce82a8d1d27b8cbfedf3f"
+      },
+      {
+        "path": "openbb_platform/extensions/platform_api/tests/utils/test_merge_widgets.py",
+        "url": "https://raw.githubusercontent.com/OpenBB-finance/OpenBB/develop/openbb_platform/extensions/platform_api/tests/utils/test_merge_widgets.py",
+        "bytes": 11679,
+        "permalink": "https://github.com/OpenBB-finance/OpenBB/blob/97d575ea360144bafb71e986040f27f9df5d6cef/openbb_platform/extensions/platform_api/tests/utils/test_merge_widgets.py",
+        "commitBytesMatch": true,
+        "sha256": "c34898c3ad9efb1601441eea4779c8308e2e34019d8ba89075f5c350403ad222"
+      },
+      {
+        "path": "openbb_platform/core/openbb_core/app/router.py",
+        "url": "https://raw.githubusercontent.com/OpenBB-finance/OpenBB/develop/openbb_platform/core/openbb_core/app/router.py",
+        "bytes": 19293,
+        "permalink": "https://github.com/OpenBB-finance/OpenBB/blob/97d575ea360144bafb71e986040f27f9df5d6cef/openbb_platform/core/openbb_core/app/router.py",
+        "commitBytesMatch": true,
+        "sha256": "3a979a48ce4280cfce52fb01d86b5271296fce20972b2751b85e76c7c6063af7"
+      },
+      {
+        "path": "openbb_platform/extensions/platform_api/openbb_platform_api/utils/merge_widgets.py",
+        "url": "https://raw.githubusercontent.com/OpenBB-finance/OpenBB/develop/openbb_platform/extensions/platform_api/openbb_platform_api/utils/merge_widgets.py",
+        "bytes": 3382,
+        "permalink": "https://github.com/OpenBB-finance/OpenBB/blob/97d575ea360144bafb71e986040f27f9df5d6cef/openbb_platform/extensions/platform_api/openbb_platform_api/utils/merge_widgets.py",
+        "commitBytesMatch": true,
+        "sha256": "df790d9f2c6c8521ee28556a5051d2bae1ce4a39e2f7cec19994e27daac31fea"
+      }
+    ],
+    "commitTree": "97d575ea360144bafb71e986040f27f9df5d6cef",
+    "treeTruncated": false,
+    "commitSha": "97d575ea360144bafb71e986040f27f9df5d6cef",
+    "pinMatchesTree": false
+  },
+  {
+    "id": "qlib",
+    "repository": "microsoft/qlib",
+    "branch": "main",
+    "files": [
+      {
+        "path": "README.md",
+        "url": "https://raw.githubusercontent.com/microsoft/qlib/main/README.md",
+        "bytes": 44277,
+        "permalink": "https://github.com/microsoft/qlib/blob/8a165037314818e6d6b93dc165841e5582063a74/README.md",
+        "commitBytesMatch": true,
+        "sha256": "e9f7cc8eeb60e3fe3784ec496e350ecb584157c3240cda0651c20acb26fd9037"
+      },
+      {
+        "path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/microsoft/qlib/main/LICENSE",
+        "bytes": 1141,
+        "permalink": "https://github.com/microsoft/qlib/blob/8a165037314818e6d6b93dc165841e5582063a74/LICENSE",
+        "commitBytesMatch": true,
+        "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+      },
+      {
+        "path": "qlib/data/data.py",
+        "url": "https://raw.githubusercontent.com/microsoft/qlib/main/qlib/data/data.py",
+        "bytes": 49619,
+        "permalink": "https://github.com/microsoft/qlib/blob/8a165037314818e6d6b93dc165841e5582063a74/qlib/data/data.py",
+        "commitBytesMatch": true,
+        "sha256": "e8e15dafbf64adcbdd8bfa222475535d5069731c58bff9c10d9458ed67ba915f"
+      },
+      {
+        "path": "qlib/workflow/__init__.py",
+        "url": "https://raw.githubusercontent.com/microsoft/qlib/main/qlib/workflow/__init__.py",
+        "bytes": 25783,
+        "permalink": "https://github.com/microsoft/qlib/blob/8a165037314818e6d6b93dc165841e5582063a74/qlib/workflow/__init__.py",
+        "commitBytesMatch": true,
+        "sha256": "aaeae09926656524b3a9e4d3f661feaacb3257a71cd85cc85ca67a21b1d1bfef"
+      },
+      {
+        "path": "qlib/contrib/strategy/signal_strategy.py",
+        "url": "https://raw.githubusercontent.com/microsoft/qlib/main/qlib/contrib/strategy/signal_strategy.py",
+        "bytes": 22719,
+        "permalink": "https://github.com/microsoft/qlib/blob/8a165037314818e6d6b93dc165841e5582063a74/qlib/contrib/strategy/signal_strategy.py",
+        "commitBytesMatch": true,
+        "sha256": "7ac8dbbbef2e0286131545ccb3fe60deb0a420748dd7477e18b1ab61cf78c1ca"
+      }
+    ],
+    "commitTree": "8a165037314818e6d6b93dc165841e5582063a74",
+    "treeTruncated": false,
+    "commitSha": "8a165037314818e6d6b93dc165841e5582063a74",
+    "pinMatchesTree": false
+  },
+  {
+    "id": "vnpy",
+    "repository": "vnpy/vnpy",
+    "branch": "master",
+    "files": [
+      {
+        "path": "README.md",
+        "url": "https://raw.githubusercontent.com/vnpy/vnpy/master/README.md",
+        "bytes": 20730,
+        "permalink": "https://github.com/vnpy/vnpy/blob/c6e231caf32b7fc97e6459817fff66458cf7e7c4/README.md",
+        "commitBytesMatch": true,
+        "sha256": "373d5bf6472de16a9b40aa10de5741f38fd88cd6b03d74451796b43e7cd2ad2c"
+      },
+      {
+        "path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/vnpy/vnpy/master/LICENSE",
+        "bytes": 1087,
+        "permalink": "https://github.com/vnpy/vnpy/blob/c6e231caf32b7fc97e6459817fff66458cf7e7c4/LICENSE",
+        "commitBytesMatch": true,
+        "sha256": "81294e5bcba945564df8586f1d789b016001b7b43eb4de97736679dd882cf191"
+      },
+      {
+        "path": "vnpy/event/engine.py",
+        "url": "https://raw.githubusercontent.com/vnpy/vnpy/master/vnpy/event/engine.py",
+        "bytes": 4314,
+        "permalink": "https://github.com/vnpy/vnpy/blob/c6e231caf32b7fc97e6459817fff66458cf7e7c4/vnpy/event/engine.py",
+        "commitBytesMatch": true,
+        "sha256": "570058908186cbe80ba3407a5682bfb6748cea3242ce94f63fe8b15a0ea7cdc2"
+      },
+      {
+        "path": "vnpy/trader/engine.py",
+        "url": "https://raw.githubusercontent.com/vnpy/vnpy/master/vnpy/trader/engine.py",
+        "bytes": 28494,
+        "permalink": "https://github.com/vnpy/vnpy/blob/c6e231caf32b7fc97e6459817fff66458cf7e7c4/vnpy/trader/engine.py",
+        "commitBytesMatch": true,
+        "sha256": "099fcf893d9c829561df48fa8b5662d40798d3f4e8cc236760169553b874deac"
+      },
+      {
+        "path": "vnpy/trader/gateway.py",
+        "url": "https://raw.githubusercontent.com/vnpy/vnpy/master/vnpy/trader/gateway.py",
+        "bytes": 7798,
+        "permalink": "https://github.com/vnpy/vnpy/blob/c6e231caf32b7fc97e6459817fff66458cf7e7c4/vnpy/trader/gateway.py",
+        "commitBytesMatch": true,
+        "sha256": "6b2821d7c9d35f51c0266aeed9314217f207cf026a173c7f8c3458244a24d0d0"
+      }
+    ],
+    "commitTree": "c6e231caf32b7fc97e6459817fff66458cf7e7c4",
+    "treeTruncated": false,
+    "commitSha": "c6e231caf32b7fc97e6459817fff66458cf7e7c4",
+    "pinMatchesTree": false
+  }
+]

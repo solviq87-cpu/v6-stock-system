@@ -1,0 +1,129 @@
+[
+  {
+    "id": "tradingview",
+    "url": "https://www.tradingview.com/features/",
+    "status": 200,
+    "bytes": 468447,
+    "title": [
+      "TradingView Features — Power Up Your Analysis &amp; Trading"
+    ]
+  },
+  {
+    "id": "bloomberg",
+    "url": "https://www.bloomberg.com/professional/products/bloomberg-terminal/",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "id": "openbb",
+    "url": "https://docs.openbb.co/workspace",
+    "status": 200,
+    "bytes": 49452,
+    "title": [
+      "OpenBB Workspace Docs"
+    ]
+  },
+  {
+    "id": "fincept",
+    "url": "https://raw.githubusercontent.com/Fincept-Corporation/FinceptTerminal/main/README.md",
+    "status": 200,
+    "bytes": 22313,
+    "title": []
+  },
+  {
+    "id": "eastmoney",
+    "url": "https://quote.eastmoney.com/center/",
+    "status": 200,
+    "bytes": 23304,
+    "title": [
+      "行情中心：国内快捷全面的股票、基金、期货、美股、港股、外汇、黄金、债券行情系统_东方财富网"
+    ]
+  },
+  {
+    "id": "ths",
+    "url": "https://q.10jqka.com.cn/",
+    "status": 200,
+    "bytes": 54653,
+    "title": [
+      "A���г�_ͬ��˳��������_ͬ��˳�ƾ���"
+    ]
+  },
+  {
+    "id": "apple",
+    "url": "https://developer.apple.com/design/human-interface-guidelines/charts",
+    "status": 200,
+    "bytes": 17894,
+    "title": [
+      "Charts | Apple Developer Documentation"
+    ]
+  },
+  {
+    "id": "stocks",
+    "url": "https://support.apple.com/guide/iphone/check-stocks-iph1ac0b1bc/ios",
+    "status": 200,
+    "bytes": 1024823,
+    "title": [
+      "Check stocks on iPhone - Apple Support"
+    ]
+  },
+  {
+    "id": "futu",
+    "url": "https://www.futunn.com/",
+    "status": 200,
+    "bytes": 465033,
+    "title": [
+      "富途牛牛 - 每兩個成年人，就有一個用富途"
+    ]
+  },
+  {
+    "id": "xueqiu",
+    "url": "https://xueqiu.com/",
+    "status": 200,
+    "bytes": 27946,
+    "title": [
+      "雪球 - 聪明的投资者都在这里"
+    ]
+  },
+  {
+    "id": "tdx",
+    "url": "https://www.tdx.com.cn/",
+    "status": 200,
+    "bytes": 32256,
+    "title": [
+      "通达信软件 - 深圳市财富趋势科技股份有限公司"
+    ]
+  },
+  {
+    "id": "koyfin",
+    "url": "https://www.koyfin.com/features/",
+    "status": 200,
+    "bytes": 127843,
+    "title": [
+      "Product Features. Advanced graphing, financial Analysis - Koyfin"
+    ]
+  },
+  {
+    "id": "lightweight",
+    "url": "https://raw.githubusercontent.com/tradingview/lightweight-charts/master/LICENSE",
+    "status": 200,
+    "bytes": 11347,
+    "title": []
+  },
+  {
+    "id": "echarts",
+    "url": "https://raw.githubusercontent.com/apache/echarts/master/LICENSE",
+    "status": 200,
+    "bytes": 11990,
+    "title": []
+  },
+  {
+    "id": "hig-json",
+    "url": "https://developer.apple.com/tutorials/data/design/human-interface-guidelines/charts.json",
+    "status": 200,
+    "bytes": 53610
+  },
+  {
+    "id": "bloomberg-alt",
+    "url": "https://professional.bloomberg.com/products/bloomberg-terminal/",
+    "error": "HTTP Error 403: Forbidden"
+  }
+]

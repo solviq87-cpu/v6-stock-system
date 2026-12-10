@@ -1,0 +1,336 @@
+{
+  "scope": "isolated-preview-and-inert-ui-modules-no-business-integration",
+  "productionDeployed": false,
+  "backendRulesChanged": false,
+  "inheritedBaseline": "77642bc3452250296192b429c053493fdedf1dda",
+  "latestDevToIntegrate": "621b3a7b",
+  "screenshots": [
+    {
+      "direction": "a",
+      "device": "desktop",
+      "theme": "light",
+      "width": 1440,
+      "height": 1000,
+      "geometry": {
+        "width": 1440,
+        "scroll": 1440
+      },
+      "image": "a-desktop-light.png"
+    },
+    {
+      "direction": "a",
+      "device": "desktop",
+      "theme": "dark",
+      "width": 1440,
+      "height": 1000,
+      "geometry": {
+        "width": 1440,
+        "scroll": 1440
+      },
+      "image": "a-desktop-dark.png"
+    },
+    {
+      "direction": "a",
+      "device": "mobile",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "geometry": {
+        "width": 390,
+        "scroll": 390
+      },
+      "image": "a-mobile-light.png"
+    },
+    {
+      "direction": "a",
+      "device": "mobile",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "geometry": {
+        "width": 390,
+        "scroll": 390
+      },
+      "image": "a-mobile-dark.png"
+    },
+    {
+      "direction": "b",
+      "device": "desktop",
+      "theme": "light",
+      "width": 1440,
+      "height": 1000,
+      "geometry": {
+        "width": 1440,
+        "scroll": 1440
+      },
+      "image": "b-desktop-light.png"
+    },
+    {
+      "direction": "b",
+      "device": "desktop",
+      "theme": "dark",
+      "width": 1440,
+      "height": 1000,
+      "geometry": {
+        "width": 1440,
+        "scroll": 1440
+      },
+      "image": "b-desktop-dark.png"
+    },
+    {
+      "direction": "b",
+      "device": "mobile",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "geometry": {
+        "width": 390,
+        "scroll": 390
+      },
+      "image": "b-mobile-light.png"
+    },
+    {
+      "direction": "b",
+      "device": "mobile",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "geometry": {
+        "width": 390,
+        "scroll": 390
+      },
+      "image": "b-mobile-dark.png"
+    },
+    {
+      "direction": "c",
+      "device": "desktop",
+      "theme": "light",
+      "width": 1440,
+      "height": 1000,
+      "geometry": {
+        "width": 1440,
+        "scroll": 1440
+      },
+      "image": "c-desktop-light.png"
+    },
+    {
+      "direction": "c",
+      "device": "desktop",
+      "theme": "dark",
+      "width": 1440,
+      "height": 1000,
+      "geometry": {
+        "width": 1440,
+        "scroll": 1440
+      },
+      "image": "c-desktop-dark.png"
+    },
+    {
+      "direction": "c",
+      "device": "mobile",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "geometry": {
+        "width": 390,
+        "scroll": 390
+      },
+      "image": "c-mobile-light.png"
+    },
+    {
+      "direction": "c",
+      "device": "mobile",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "geometry": {
+        "width": 390,
+        "scroll": 390
+      },
+      "image": "c-mobile-dark.png"
+    }
+  ],
+  "interactionCategories": [
+    "keyboard reorder",
+    "pointer reorder",
+    "pointer resize",
+    "size menu",
+    "required risk retained",
+    "remove/add/replace",
+    "independent regenerate",
+    "security/range shared across eight cards",
+    "explicit local save/reload",
+    "restore default with confirmation",
+    "no quote or identity persisted",
+    "denied storage remains usable",
+    "touch pointer resize",
+    "reduced viewport keyboard-space simulation",
+    "text enlargement width",
+    "blocked localStorage getter boots safely"
+  ],
+  "nodeTargeted": {
+    "tests": 30,
+    "pass": 30
+  },
+  "sourceFilesVerified": 53,
+  "sourceProjects": 10,
+  "requirements": "V6_BO/docs/V6_唯一统一总任务大纲.md#CHAT-D986",
+  "files": [
+    {
+      "path": "V6_BO/public/nova/workbench-layout.mjs",
+      "sha256": "7f29e4d021b4e0c0297e3db12928b18f939e1522376d923065521936bf4b967f"
+    },
+    {
+      "path": "V6_BO/public/nova/workbench-context.mjs",
+      "sha256": "5fb6f7251d025dcfba6cafa850baa0a3cd80d2360bb177d231894b5c4efa10c9"
+    },
+    {
+      "path": "V6_BO/public/nova/workbench-editor.mjs",
+      "sha256": "58251734c337bcac67dcd70d32a37b0f349fef1c25a67126e0b3876bd997f77b"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-workbench-browser-check.cjs",
+      "sha256": "070ca7210edc47856a7743d362dda55ac58e89492018b3c7c526da12aea16a44"
+    },
+    {
+      "path": "V6_BO/scripts/serve-fayo-design-preview.cjs",
+      "sha256": "512d13c4b72742024b7ef96f69ef73e7d96ab8df9fc837645701b041c2bf6bc9"
+    },
+    {
+      "path": "V6_BO/tests/workbench-layout.test.mjs",
+      "sha256": "c73788ef0dcad44944ececafcc615588c38ba704dd07038d978d11e458f24ae9"
+    },
+    {
+      "path": "scripts/ci/browser-suites.json",
+      "sha256": "b8eb78400a1d4efcd808a8c859ade2518a952f4cadca0e2aac931a59d226591a"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/gallery.html",
+      "sha256": "d77aeff0ad88103a4c13e403b68d1f8551e7ef3bedddf94c0a68ee4bad89ad80"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/app.mjs",
+      "sha256": "82e9359f6d87521a24585dd741c09faa346a50788a0306e6bb31c8e382fcea03"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/preview.css",
+      "sha256": "89a0eeb7309d9a2144a7da89764d632c66a0df066054a3de7a45c9937ab65a9d"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/screenshots.zip",
+      "sha256": "fa75cefa564a81195e00c60395491e598a7db9ece9c04f2adbddaee7b2a1efe5"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/gallery.css",
+      "sha256": "e0adb66c3856b8cc8aa80df042af4e51299b4fcdd6f409133524e5ef496d925c"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/index.html",
+      "sha256": "19656730ac1e37c897540f2dd76e17a610dc323605cc124d9ef0f33a69dc5345"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/screenshots/c-mobile-dark.png",
+      "sha256": "4f49b7594101c0bd6f0d50322cd6566c0dfb090d7b951d91944924306201f7a0"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/screenshots/a-mobile-dark.png",
+      "sha256": "ef59381cfde2095a4fd17f65b0429ed062d5e743ea11cbc73900c5da9d535f7d"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/screenshots/b-mobile-dark.png",
+      "sha256": "42d6725b51372e7ba420e61a46fabae007f0d6749dd7dc4a96dd7a6ff50acb70"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/screenshots/b-desktop-dark.png",
+      "sha256": "ba7628f5de71d4e3a8adf731f2a0312db1ce2df192b5d028a5ad263d2da8fcf7"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/screenshots/a-desktop-light.png",
+      "sha256": "1251d5e5041528a33086bc99ddd649f7fd28a6b288e55cc4901ff56b312fae92"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/screenshots/editor-desktop.png",
+      "sha256": "3192a4ad69b4c16cb8cb8f1e30cbf2e25bbcbef53eb55503033f7f719cbb1a96"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/screenshots/b-desktop-light.png",
+      "sha256": "9537367dd762d3135ffdf14150b8764985bb2c0ce726128eb5e09e0227e831a2"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/screenshots/c-desktop-dark.png",
+      "sha256": "866d35774757e372d73ceda9e0703b77c9cec9ecd9f87d07e8e0f54aa32994cf"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/screenshots/a-mobile-light.png",
+      "sha256": "0fb2bffd2eb473de61b7bfabd9a6bca3463138f40f32cb7034a9e9dbfe755776"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/screenshots/c-desktop-light.png",
+      "sha256": "91361a79d7f0acd2e3193e61deda492bbf73f2f30ed53e49d0aa3d05bb94e620"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/screenshots/b-mobile-light.png",
+      "sha256": "5df31eee0161422161bcf3b0b7c64fa3d9dbe41738155578f8ded25a287a95eb"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/screenshots/a-desktop-dark.png",
+      "sha256": "f60501b0323a861a7b27c6c4578d43a6dc23df497ac784ccec3da47927c47add"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/screenshots/c-mobile-light.png",
+      "sha256": "7a19cc8502d0075ea56d8618cdfe9dcbe7a25a5eb6c19d8e6502ddce5fea2c9e"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/cards/delivery.mjs",
+      "sha256": "5654ba9014d21546e8a0e7e1255f1a389edaa61d885334c04d819a8f86d87992"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/cards/health.mjs",
+      "sha256": "a0bc22bc623e7e6b23ad7fd38aa08de5619a146da65f98cc33daec560f3984c4"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/cards/pattern.mjs",
+      "sha256": "916db353765cc0c9f4e44cec18a7fe48c70ebf062e8f512a5c7a5ff1d58449d4"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/cards/chart.mjs",
+      "sha256": "cd0971e24fc6c63e38d3ffd0051a0efb7680404fc14e1ccb09c82327a0f14160"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/cards/index.mjs",
+      "sha256": "752de2b29a074beabef7b287e55b073370608a82d64446af23603877b431e9e5"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/cards/common.mjs",
+      "sha256": "d33650db0d628d81b5ae155fa51b8f7523a7a4bd998dcffaa1a40cd6975ad9fa"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/cards/resonance.mjs",
+      "sha256": "2f1ea0ca34fbbd87f19616bd8f03e27a850a06c5108412a876e512e747bb60ab"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/cards/strategy.mjs",
+      "sha256": "b23973c1d83d8c9ec1cd34fcca6fac4b4f761aa73145e772377b3a065c387fe2"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/cards/risk.mjs",
+      "sha256": "1c089e62d26f74c4187fa2181697495a8269d3e47061a68840f8a44ee965b08d"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/cards/performance.mjs",
+      "sha256": "0abc3664b3e8477bd2a614951bb38613a5607fcdc0a72e8e737faca92d6da095"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/cards/sector.mjs",
+      "sha256": "9345ba6d08e9f9d51a6f7399289beac9849f5681f05ab233db31e22f9df9dfc8"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/cards/market.mjs",
+      "sha256": "b1887e8f990ca36cfcb8b59e64fad0501f95b37946a73000eb02e253fef19234"
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/preview/cards/opportunity.mjs",
+      "sha256": "97631c9423b8a708652fccc93b7b3b82836a2e2d6e5de22a6d91814577e96263"
+    }
+  ]
+}
