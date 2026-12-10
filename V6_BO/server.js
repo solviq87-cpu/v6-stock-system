@@ -11798,15 +11798,15 @@ function isStrongAlert(a) {
 //   2 分钟内连发 5 条（10:09:41 / 10:10:35 / 10:10:52 / 10:11:17 / 10:11:22），手机被刷屏，
 //   真正重要的那几条反而被淹没。
 // 方案：命中先入缓冲区 → 到点合并成一条发出；每份只推最值得看的几只，其余留在面板实时看。
-const INTRADAY = { buf: new Map(), timer: null, lastSent: 0, firstAt: 0, parts: [] };
+const INTRADAY = { buf: new Map(), timer: null, timerDueAt: 0, timerToken: null, lastSent: 0, firstAt: 0, parts: [] };
 // parts：hg 轮新增 —— 「盘中新增达标标的 / 趋势票」直推段的暂存队列。
 // ⛔⛔ 病根（用户「重复推送的问题要改正」；线上实证 10-13 13:07:09 / 13:07:13 四秒连发两条
 //    同标题「═══ 📊 量化看盘·盘中推送 ═══」）：主循环的涨停/大单/后排概率信号走
 //    enqueueIntraday 缓冲（3 分钟间隔 + 攒批合并），而 scanTrendUniverse 里的
 //    pool/trend 段是**直接 pushAll**，两条路径互不知晓 → 同一点上各发一条。
 //    现在直推段也走这一条统一出口：同一节流、到点合并成一条。
-const INTRADAY_MIN_GAP = 3 * 60 * 1000;   // 两份盘中快报最短间隔 3 分钟
-const INTRADAY_MAX_WAIT = 60 * 1000;      // 命中后最多等 60 秒必发，保证时效
+const INTRADAY_MIN_GAP = 3 * 60 * 1000;   // 常规聚合目标；原报价期限更短时提前审核，原消息额度不变
+const INTRADAY_MAX_WAIT = 60 * 1000;      // 原聚合上限；仍须受原始报价剩余有效期约束
 const INTRADAY_MAX_ITEMS = 4;             // 每份快报最多推 4 只
 const ALERT_RANK = { '涨停': 0, '后排涨停概率': 1, '大单快速流入': 2, '趋势票': 3 };
 let _assistantIntradayProducer = null;
@@ -11844,6 +11844,28 @@ function intradaySendOptions(text, options, entries, configured) {
 function alertScore(a) {
   return (a.prob || 0) * 2 + (a.riseProb || 0) + (a.mainPct || 0) * 3 + (a.strong ? 30 : 0);
 }
+function armIntradayFlush() {
+  const now=Date.now(),since=now-INTRADAY.lastSent;
+  let wait=Math.max(5000,Math.min(INTRADAY_MAX_WAIT,INTRADAY_MIN_GAP-since));
+  const {QUOTE_NOTIFY_MAX_AGE_MS}=require('./src/core/quote-observation-view');
+  // This only tightens batching time. Original evidence and permissions are
+  // still reviewed at actual dispatch, without borrowing a newer quote.
+  for(const entry of [...INTRADAY.buf.values(),...INTRADAY.parts])for(const row of entry.rows||[]){
+    if(!Number.isSafeInteger(row?.quoteAt)||row.quoteAt<=0||row.quoteAt>now)continue;
+    let deadline=row.quoteAt+QUOTE_NOTIFY_MAX_AGE_MS;
+    for(const key of ['expiresAt','validUntil'])if(Number.isSafeInteger(row[key])&&row[key]>0)deadline=Math.min(deadline,row[key]);
+    wait=Math.min(wait,Math.max(0,deadline-now-2000));
+  }
+  const dueAt=now+wait;
+  if(INTRADAY.timer&&Number.isSafeInteger(INTRADAY.timerDueAt)&&INTRADAY.timerDueAt<=dueAt)return;
+  if(INTRADAY.timer)clearTimeout(INTRADAY.timer);
+  const token={};INTRADAY.timerToken=token;INTRADAY.timerDueAt=dueAt;
+  INTRADAY.timer=setTimeout(()=>{
+    if(INTRADAY.timerToken!==token)return;
+    INTRADAY.timer=null;INTRADAY.timerDueAt=0;INTRADAY.timerToken=null;flushIntraday();
+  },wait);
+  console.log('[盘中推送] 原报价期限内聚合，'+Math.round(wait/1000)+' 秒后审核发送');
+}
 function enqueueIntraday(list, reservations) {
   const trace=require('./src/core/runtime-trace'),producer=assistantIntradayProducer();
   for (const a of list) {
@@ -11870,11 +11892,8 @@ function enqueueIntraday(list, reservations) {
       INTRADAY.buf.set(k, trace.associate(captured));
     } else releaseIntradayEntry(captured,[old]);
   }
-  if (INTRADAY.timer || !INTRADAY.buf.size) return;
-  const since = Date.now() - INTRADAY.lastSent;
-  const wait = Math.max(5000, Math.min(INTRADAY_MAX_WAIT, INTRADAY_MIN_GAP - since));
-  INTRADAY.timer = setTimeout(() => { INTRADAY.timer = null; flushIntraday(); }, wait);
-  console.log('[盘中推送] 入队 ' + INTRADAY.buf.size + ' 条，' + Math.round(wait / 1000) + ' 秒后合并发出');
+  if(!INTRADAY.buf.size)return;
+  armIntradayFlush();
 }
 // hg 轮：盘中推送的【统一出口】—— 已拼好正文的消息段（趋势票/新增达标标的）也走同一条节流。
 // 距上一份不足 3 分钟就入队等下一场 flush（与信号缓冲合并成一条），够距就直接发。
@@ -11893,16 +11912,14 @@ function enqueueIntradayMsg(text, opt) {
     return;
   }
   INTRADAY.parts.push(require('./src/core/runtime-trace').associate(captured));
-  if (INTRADAY.timer) return;
-  const wait = Math.max(5000, Math.min(INTRADAY_MAX_WAIT, INTRADAY_MIN_GAP - since));
-  INTRADAY.timer = setTimeout(() => { INTRADAY.timer = null; flushIntraday(); }, wait);
-  console.log('[盘中推送] 直推段入队，' + Math.round(wait / 1000) + ' 秒后与信号快报合并发出');
+  armIntradayFlush();
 }
 function flushIntraday() {
   const buffered = [...INTRADAY.buf.values(),...INTRADAY.parts.splice(0)];
   const since = INTRADAY.firstAt;
   INTRADAY.buf.clear(); INTRADAY.firstAt = 0;
   if(INTRADAY.timer){clearTimeout(INTRADAY.timer);INTRADAY.timer=null;}
+  INTRADAY.timerDueAt=0;INTRADAY.timerToken=null;
   if (!buffered.length) return;
   const producer=assistantIntradayProducer(),selected=producer.select(buffered);
   for(const denied of selected.rejected)releaseIntradayEntry(denied.entry,selected.accepted);

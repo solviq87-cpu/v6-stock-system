@@ -17,7 +17,7 @@ function install(context){
   context.INTRADAY.lastSent ??= 0;context.INTRADAY.timer ??= null;
   context._assistantIntradayProducer=null;
   for(const name of ['assistantIntradayProducer','releaseIntradayEntry','logIntradaySubscriptionBlock',
-    'intradaySendOptions','enqueueIntraday','enqueueIntradayMsg','flushIntraday']){
+    'intradaySendOptions','armIntradayFlush','enqueueIntraday','enqueueIntradayMsg','flushIntraday']){
     const start=source.indexOf('function '+name+'('),end=source.indexOf('\n}\n',start)+2;
     if(start<0||end<=start)throw Error('missing actual intraday function '+name);
     vm.runInContext(source.slice(start,end),context);
