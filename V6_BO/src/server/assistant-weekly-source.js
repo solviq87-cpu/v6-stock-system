@@ -43,7 +43,7 @@ function createAssistantWeeklySource({root,readCalendar,now=Date.now}={}){
     try{
       const before=current(at);
       const [{shortlineJob},{isTestSample,evidenceVisibleAt,sampleEvidenceTime,uniqueEvidenceRows}]=await Promise.all([
-        import('../research/shortline/store.mjs'),import('../../public/nova/shortline/sample-quality.mjs')
+        import('../research/shortline/store.mjs'),import('../core/sample-quality.mjs')
       ]);
       const read=await shortlineJob({root,book:'main',replica:true,includeReadReceipt:true});
       const state=read?.state;

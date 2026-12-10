@@ -27,7 +27,7 @@ const chinaDay = at => new Date(at+28800000).toISOString().slice(0,10);
 const clone = value => S.canonical(value);
 const atTime = x => { if(!instant(x))throw Error('研究需要明确的信息截止时间'); return x; };
 const evidence = (x,at) => !!text(x?.source) && known(x?.knownAt,at);
-const realResearchEvidence=require('../../public/nova/shortline/numeric-factors').realEvidence;
+const realResearchEvidence=require('./numeric-factor-model.js').realEvidence;
 const nonRealTag=/(?:^|[-_: /\s])(?:test|fixture|mock|synthetic|simulated|simulation|demo|teaching)(?:$|[-_: /\s])/i;
 const probabilityTag=/(?:ztToday|ztNext|up3Next|limit[-_ ]?up|probability|ranking[-_ ]?score)/i;
 const declarationScope=x=>!!x&&typeof x==='object'&&!Array.isArray(x)&&realResearchEvidence(x)&&

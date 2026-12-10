@@ -3,7 +3,7 @@
 // paper cohorts and frozen learning candidates. No alternate model service.
 const crypto=require('node:crypto');
 const S=require('./research-workspace-store');
-const numeric=require('../../public/nova/shortline/numeric-factors');
+const numeric=require('./numeric-factor-model.js');
 const {numericDiagnosticInputState}=require('./evolution-model-causality');
 const {fitOutOfDistributionBoundary}=require('./research-group-learning');
 const {interactionGainStudy}=require('./research-interaction-study');

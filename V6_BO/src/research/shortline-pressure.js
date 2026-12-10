@@ -228,7 +228,7 @@ function createShortlinePressureReader({pool=()=>[],now=Date.now,fetchImpl,reque
         const out=project(r.kind,code,p.data,day,p.knownAt);clues.push(...out.clues);facts.push(...out.facts);
       }
     }
-    const {chipHistory}=await import('../../public/nova/shortline/pressure.mjs');
+    const {chipHistory}=await import('../core/shortline-pressure.mjs');
     const chipSeries=chipHistory(bars,code,day,cutoff);
     const unique=rows=>[...new Map(rows.map(r=>[r.id,r])).values()];
     return {code,day,name:name(stock.name)||code,knownAt:cutoff,clues:unique(clues),facts:unique(facts),coverage,chipSeries,goodwillReview,

@@ -1,0 +1,670 @@
+{
+  "baseline": "f2a2821e7f2d728ee05db3467b32c53d75474c12",
+  "method": "TypeScript AST over literal imports/require/new URL in server.js and tracked src JavaScript; variable paths and runtime use unverified",
+  "before": {
+    "count": 64,
+    "byKind": {
+      "cjs": 25,
+      "esm": 24,
+      "dynamic-esm": 13,
+      "url-file-input": 2
+    },
+    "references": [
+      {
+        "file": "V6_BO/src/core/decision-model.mjs",
+        "line": 1,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/system-picks.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/decision-plan-research.js",
+        "line": 5,
+        "kind": "cjs",
+        "target": "V6_BO/public/nova/shortline/catalog.json",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/decision-plan-research.js",
+        "line": 6,
+        "kind": "cjs",
+        "target": "V6_BO/public/nova/shortline/numeric-factors",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/deep-decision-research.js",
+        "line": 30,
+        "kind": "cjs",
+        "target": "V6_BO/public/nova/shortline/numeric-factors",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/evolution-market-evidence.js",
+        "line": 8,
+        "kind": "cjs",
+        "target": "V6_BO/public/nova/shortline/pressure.js",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/evolution-market-evidence.js",
+        "line": 9,
+        "kind": "cjs",
+        "target": "V6_BO/public/nova/shortline/sample-quality.js",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/evolution-model-causality.js",
+        "line": 6,
+        "kind": "cjs",
+        "target": "V6_BO/public/nova/shortline/numeric-factors",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/evolution-model-causality.js",
+        "line": 128,
+        "kind": "dynamic-esm",
+        "target": "V6_BO/public/nova/shortline/learning.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/evolution-model-causality.js",
+        "line": 129,
+        "kind": "dynamic-esm",
+        "target": "V6_BO/public/nova/shortline/factor-dictionary.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/evolution-research-statistics.js",
+        "line": 11,
+        "kind": "cjs",
+        "target": "V6_BO/public/nova/shortline/sample-quality.js",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/factor-model-comparison.js",
+        "line": 192,
+        "kind": "cjs",
+        "target": "V6_BO/public/nova/shortline/numeric-factors",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/fayo-research-governance.js",
+        "line": 3,
+        "kind": "cjs",
+        "target": "V6_BO/public/nova/shortline/numeric-factors",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/intelligence-evolution.js",
+        "line": 62,
+        "kind": "cjs",
+        "target": "V6_BO/public/nova/shortline/sample-quality.js",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/intelligence-evolution.js",
+        "line": 121,
+        "kind": "cjs",
+        "target": "V6_BO/public/nova/shortline/sample-quality.js",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/intelligence-evolution.js",
+        "line": 213,
+        "kind": "dynamic-esm",
+        "target": "V6_BO/public/nova/shortline/backtest.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/intelligence-execution-validation.js",
+        "line": 19,
+        "kind": "cjs",
+        "target": "V6_BO/public/nova/shortline/numeric-factors",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/intelligence-research.js",
+        "line": 9,
+        "kind": "cjs",
+        "target": "V6_BO/public/nova/shortline/catalog.json",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/intelligence-research.js",
+        "line": 19,
+        "kind": "cjs",
+        "target": "V6_BO/public/nova/shortline/numeric-factors",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/intelligence-research.js",
+        "line": 20,
+        "kind": "cjs",
+        "target": "V6_BO/public/nova/shortline/sample-quality.js",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/intelligence-templates.js",
+        "line": 4,
+        "kind": "cjs",
+        "target": "V6_BO/public/nova/shortline/structure-core.js",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/intelligence-templates.js",
+        "line": 5,
+        "kind": "cjs",
+        "target": "V6_BO/public/nova/shortline/numeric-factors.js",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/local-model-learning-proposer.js",
+        "line": 71,
+        "kind": "dynamic-esm",
+        "target": "V6_BO/public/nova/shortline/factor-dictionary.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/local-model-learning-proposer.js",
+        "line": 72,
+        "kind": "cjs",
+        "target": "V6_BO/public/nova/shortline/catalog.json",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/probability-reliability-sources.js",
+        "line": 8,
+        "kind": "cjs",
+        "target": "V6_BO/public/nova/shortline/numeric-factors.js",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/public-quote-probe.js",
+        "line": 6,
+        "kind": "cjs",
+        "target": "V6_BO/public/assets/stock-provider-links",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/research-interaction-workbench.js",
+        "line": 61,
+        "kind": "dynamic-esm",
+        "target": "V6_BO/public/nova/command-selection.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/research-interaction-workbench.js",
+        "line": 372,
+        "kind": "dynamic-esm",
+        "target": "V6_BO/public/nova/research-review.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/research-interaction-workbench.js",
+        "line": 673,
+        "kind": "dynamic-esm",
+        "target": "V6_BO/public/nova/research-review.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/research-stage4-crossasset.js",
+        "line": 7,
+        "kind": "cjs",
+        "target": "V6_BO/public/nova/shortline/sample-quality.js",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/research-stage4-validation-review.js",
+        "line": 6,
+        "kind": "cjs",
+        "target": "V6_BO/public/nova/shortline/numeric-factors",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/research-stage4-validation-review.js",
+        "line": 124,
+        "kind": "dynamic-esm",
+        "target": "V6_BO/public/nova/shortline/learning.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/market-recovery.js",
+        "line": 170,
+        "kind": "dynamic-esm",
+        "target": "V6_BO/public/nova/shortline/market.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/market-recovery.js",
+        "line": 259,
+        "kind": "dynamic-esm",
+        "target": "V6_BO/public/nova/shortline/market.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline-market-backfill.js",
+        "line": 6,
+        "kind": "cjs",
+        "target": "V6_BO/public/nova/shortline/structure-core",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline-pressure.js",
+        "line": 231,
+        "kind": "dynamic-esm",
+        "target": "V6_BO/public/nova/shortline/pressure.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline-v6-data.js",
+        "line": 9,
+        "kind": "cjs",
+        "target": "V6_BO/public/nova/shortline/structure-core",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline-v6-data.js",
+        "line": 569,
+        "kind": "dynamic-esm",
+        "target": "V6_BO/public/nova/shortline/structure-events.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/center-feedback.mjs",
+        "line": 3,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/factor-dictionary.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/center-feedback.mjs",
+        "line": 4,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/learning.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/center-feedback.mjs",
+        "line": 5,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/numeric-factors.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/demo.mjs",
+        "line": 2,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/backtest.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/demo.mjs",
+        "line": 3,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/learning.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/demo.mjs",
+        "line": 4,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/structure.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/demo.mjs",
+        "line": 5,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/market.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/demo.mjs",
+        "line": 6,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/review.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/demo.mjs",
+        "line": 7,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/pressure.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/demo.mjs",
+        "line": 15,
+        "kind": "url-file-input",
+        "target": "V6_BO/public/nova/shortline/sample-kline.csv",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/engine.mjs",
+        "line": 1,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/market.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/engine.mjs",
+        "line": 2,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/learning.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/engine.mjs",
+        "line": 3,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/backtest.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/engine.mjs",
+        "line": 4,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/review.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/engine.mjs",
+        "line": 5,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/settings.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/engine.mjs",
+        "line": 6,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/import-wizard.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/engine.mjs",
+        "line": 7,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/journal-data.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/store.mjs",
+        "line": 16,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/pressure.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/store.mjs",
+        "line": 17,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/derived-factor-observations.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/store.mjs",
+        "line": 18,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/learning.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/store.mjs",
+        "line": 19,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/factor-dictionary.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/store.mjs",
+        "line": 21,
+        "kind": "url-file-input",
+        "target": "V6_BO/public/nova/shortline/catalog.json",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/web-notices.mjs",
+        "line": 9,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/settings.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/web-notices.mjs",
+        "line": 10,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/review.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/web-notices.mjs",
+        "line": 11,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/learning.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/server/assistant-weekly-source.js",
+        "line": 46,
+        "kind": "dynamic-esm",
+        "target": "V6_BO/public/nova/shortline/sample-quality.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/server/stock-workbook-job.js",
+        "line": 4,
+        "kind": "cjs",
+        "target": "V6_BO/public/assets/stock-list-parser",
+        "scope": "static-reference-not-runtime-acceptance"
+      }
+    ]
+  },
+  "candidate": {
+    "count": 28,
+    "byKind": {
+      "cjs": 0,
+      "esm": 18,
+      "dynamic-esm": 9,
+      "url-file-input": 1
+    },
+    "references": [
+      {
+        "file": "V6_BO/src/core/evolution-model-causality.js",
+        "line": 128,
+        "kind": "dynamic-esm",
+        "target": "V6_BO/public/nova/shortline/learning.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/intelligence-evolution.js",
+        "line": 213,
+        "kind": "dynamic-esm",
+        "target": "V6_BO/public/nova/shortline/backtest.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/research-interaction-workbench.js",
+        "line": 61,
+        "kind": "dynamic-esm",
+        "target": "V6_BO/public/nova/command-selection.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/research-interaction-workbench.js",
+        "line": 372,
+        "kind": "dynamic-esm",
+        "target": "V6_BO/public/nova/research-review.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/research-interaction-workbench.js",
+        "line": 673,
+        "kind": "dynamic-esm",
+        "target": "V6_BO/public/nova/research-review.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/core/research-stage4-validation-review.js",
+        "line": 124,
+        "kind": "dynamic-esm",
+        "target": "V6_BO/public/nova/shortline/learning.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/market-recovery.js",
+        "line": 170,
+        "kind": "dynamic-esm",
+        "target": "V6_BO/public/nova/shortline/market.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/market-recovery.js",
+        "line": 259,
+        "kind": "dynamic-esm",
+        "target": "V6_BO/public/nova/shortline/market.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline-v6-data.js",
+        "line": 569,
+        "kind": "dynamic-esm",
+        "target": "V6_BO/public/nova/shortline/structure-events.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/center-feedback.mjs",
+        "line": 4,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/learning.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/demo.mjs",
+        "line": 2,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/backtest.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/demo.mjs",
+        "line": 3,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/learning.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/demo.mjs",
+        "line": 4,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/structure.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/demo.mjs",
+        "line": 5,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/market.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/demo.mjs",
+        "line": 6,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/review.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/demo.mjs",
+        "line": 15,
+        "kind": "url-file-input",
+        "target": "V6_BO/public/nova/shortline/sample-kline.csv",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/engine.mjs",
+        "line": 1,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/market.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/engine.mjs",
+        "line": 2,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/learning.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/engine.mjs",
+        "line": 3,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/backtest.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/engine.mjs",
+        "line": 4,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/review.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/engine.mjs",
+        "line": 5,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/settings.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/engine.mjs",
+        "line": 6,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/import-wizard.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/engine.mjs",
+        "line": 7,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/journal-data.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/store.mjs",
+        "line": 17,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/derived-factor-observations.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/store.mjs",
+        "line": 18,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/learning.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/web-notices.mjs",
+        "line": 9,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/settings.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/web-notices.mjs",
+        "line": 10,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/review.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      },
+      {
+        "file": "V6_BO/src/research/shortline/web-notices.mjs",
+        "line": 11,
+        "kind": "esm",
+        "target": "V6_BO/public/nova/shortline/learning.mjs",
+        "scope": "static-reference-not-runtime-acceptance"
+      }
+    ]
+  }
+}

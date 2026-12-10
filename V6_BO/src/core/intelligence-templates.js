@@ -1,8 +1,8 @@
 'use strict';
 // New centre-only declarative observation. Existing 95 rules, strategy pools,
 // production weights, account permissions and order gates are never changed.
-const {groupPool, canonicalTheme} = require('../../public/nova/shortline/structure-core.js');
-const numeric = require('../../public/nova/shortline/numeric-factors.js');
+const {groupPool, canonicalTheme} = require('./shortline-structure');
+const numeric = require('./numeric-factor-model');
 const {sourceLineage} = require('./data-source-lineage');
 const defaults = require('../../config/intelligence-center.json');
 const finite = value => typeof value === 'number' && Number.isFinite(value);

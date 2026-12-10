@@ -2,8 +2,8 @@
 
 // This projection only links an already recorded research check. It cannot
 // create an observation, train/approve a model or change a paper-buy condition.
-const installedCatalog=require('../../public/nova/shortline/catalog.json');
-const numeric=require('../../public/nova/shortline/numeric-factors');
+const installedCatalog=require('./shortline-factor-catalog.json');
+const numeric=require('./numeric-factor-model.js');
 const {decisionPlanPayload}=require('./paper-decision-plan');
 const SCHEMA='fayo-plan-factor-reference-v1';
 const instant=value=>{const at=numeric.instant(value);return at!==null&&at<8e15?at:null;};

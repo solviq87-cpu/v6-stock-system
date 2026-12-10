@@ -4,7 +4,7 @@
 const {digest,canonical,appendEvent,readEvents,FLAGS}=require('./research-workspace-store');
 const {scorecards}=require('./research-workspace-analytics');
 const {validateEvaluationProtocol}=require('./research-evaluation-protocol');
-const {isLearningTestSample}=require('../../public/nova/shortline/sample-quality.js');
+const {isLearningTestSample}=require('./sample-quality.js');
 const PROTOCOL='stage4-crossasset-evidence-v1';
 const TASKS=['D04','D05','D06','D08','E02','F06','F07'];
 const MAX_ROWS=2000;

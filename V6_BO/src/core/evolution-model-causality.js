@@ -3,7 +3,7 @@
 // Python bridge. No inferred strategy, upload execution, approval or persistence.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {isDeepStrictEqual}=require('node:util');
-const numeric=require('../../public/nova/shortline/numeric-factors');
+const numeric=require('./numeric-factor-model.js');
 const {executePythonNative}=require('./python-native-bridge');
 const {evaluatePythonEvidence}=require('./python-three-round-evidence');
 const {validateDataset}=require('./historical-validation');
@@ -126,7 +126,7 @@ async function numericDiagnosticInputState({archive={},cutoffAt=Date.now()}={}){
  if(['trades','checks','plans'].some(k=>arr(archive[k]).length>2000)||arr(archive.bars).length>10000||Buffer.byteLength(JSON.stringify(archive))>24*1024*1024)
   return unavailable('数值模型交互审计超过2000条成交/检查/计划或24MiB档案边界');
  const {readLearningRows}=await import('../../public/nova/shortline/learning.mjs');
- const {dictionaryVersion}=await import('../../public/nova/shortline/factor-dictionary.mjs');
+ const {dictionaryVersion}=await import('./shortline-factor-dictionary.mjs');
  if(archive.dictionaryVersion&&archive.dictionaryVersion!==dictionaryVersion)return unavailable('档案因子字典与原数值模型定义不一致');
  try{
   const rows=readLearningRows(archive,cutoffAt,{numericOnly:true}).filter(r=>r.numericFactors.settlementKnownAt<cutoffAt);
