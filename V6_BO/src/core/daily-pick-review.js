@@ -244,10 +244,10 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
  // original manual journal separately; never add it to the selected sample,
  // its outcome hash, or the five-window performance denominator.
  const account=includeAccountReview&&!summaryOnly?{accountReview:require('./daily-trade-review').dailyAccountReview({manualRoot,executionRoot,day,now})}:{};
- const events=store.readEvents(dayDir(root,day),{asOf:now}),frozen=events.filter(e=>e.data.type==='daily-pick-freeze').map(e=>
+ const events=store.readEvents(dayDir(root,day),{asOf:now}),producerReview=require('./pick-producer-freeze').reviewProducerPublications({root,day,now,events,save,authorize,summaryOnly}),frozen=events.filter(e=>e.data.type==='daily-pick-freeze').map(e=>
   e.data.status==='screened-empty'&&!completedEmptyScan(e.data.scan,day,e.data.at)?
    {...e,data:{...e.data,status:'unavailable'}}:e);
- if(!frozen.length)return {status:'no-freeze',day,rows:[],counts:null,...account};
+ if(!frozen.length)return {status:'no-freeze',day,rows:[],counts:null,producerReview,...account};
  const first=new Map();
  for(const event of frozen){
   for(const row of [...event.data.selected,...event.data.controls]){
@@ -320,7 +320,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
  const priorDay=calendar.tradeDates.filter(d=>d<day).at(-1);
  const prior=save&&priorDay?store.readEvents(dayDir(root,priorDay),{asOf:now}).filter(e=>e.data.type==='daily-pick-outcomes').at(-1)?.data.health:null;
  const diagnostics=require('./pick-review-diagnostics').dailyDiagnostics(frozen,rows,save?prior:latest?.data.priorHealth,now);
- const result={day,status,counts,rows,diagnostics,freezeCount:frozen.length,lastFreezeHash:last.hash,fullSessionCertified:false,...account};
+ const result={day,status,counts,rows,diagnostics,freezeCount:frozen.length,lastFreezeHash:last.hash,fullSessionCertified:false,producerReview,...account};
  if(save){
   const facts=rows.map(r=>[r.freezeHash,r.code,r.role,r.windows]);
   const scenarios=rows.filter(r=>r.scenario).map(r=>({code:r.code,freezeHash:r.freezeHash,value:r.scenario}));

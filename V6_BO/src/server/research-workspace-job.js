@@ -34,7 +34,7 @@ function runWorkspaceJob(payload,{authorize}={}){
  const boundAuthorize=()=>{try{return sameAuthority()&&typeof authorize==='function'&&authorize()===true&&sameAuthority();}catch{return false;}};
  const revoked=()=>({ok:false,httpStatus:403,error:'原实例角色已撤销，本次研究结果不再用于当前请求，已存档案保留'});
  const readOnly=!payload.input&&['home-account-read','daily-pick-read','radar-next-session-read','radar-strategy-cohort-read','shortline','manual-loop','intelligence-research','intelligence-history-pending','evidence-workbench','view','evolution','deep-research','capital-background'].includes(payload.action);
- const edit=['shortline','manual-loop'].includes(payload.action)&&Boolean(payload.input)||['daily-pick-freeze','daily-pick-update','intelligence-feedback','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||payload.action==='evidence-workbench'&&Boolean(payload.input);
+ const edit=['shortline','manual-loop'].includes(payload.action)&&Boolean(payload.input)||['daily-pick-freeze','daily-pick-producer-freeze','daily-pick-update','intelligence-feedback','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||payload.action==='evidence-workbench'&&Boolean(payload.input);
  const key=readOnly?authority+'/'+epoch+'/'+JSON.stringify(payload):null;
  if(key&&reads.has(key))return reads.get(key);
  const canQueueEdit=edit&&!waitingEdit&&reads.size>0;
@@ -52,7 +52,7 @@ function runWorkspaceJob(payload,{authorize}={}){
 }
 function runWorker(payload,authorize){
  return observation.trace.async('research.worker-dispatch',span=>new Promise(resolve=>{let worker,timer,done=false;
-  const guarded=payload.guardWorkspaceWrite===true||['intelligence-feedback','intelligence-history-collect','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||
+  const guarded=payload.guardWorkspaceWrite===true||['daily-pick-producer-freeze','intelligence-feedback','intelligence-history-collect','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||
     payload.action==='shortline'&&(Boolean(payload.input)||Boolean(payload.decisionPlan))||['manual-loop','evidence-workbench'].includes(payload.action)&&Boolean(payload.input);
   const allowed=()=>{try{return typeof authorize==='function'&&authorize()===true;}catch{return false;}};
   if(guarded&&!allowed()){span.mark('blocked','BUSINESS_REJECTED');return resolve({ok:false,httpStatus:403,error:'编辑授权或主实例角色已变化，未开始研究写入'});}
@@ -81,13 +81,13 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     let manual=null,pickReview=null;
     try{const ledger=require('../core/manual-decision-loop').view(p.manualRoot);
       manual={revision:ledger.revision,positions:ledger.positions};}catch{}
-    try{pickReview=require('../core/daily-pick-review').dailyReview({...p,includeAccountReview:false});
+    try{pickReview=require('../core/daily-pick-review').dailyReview({...p,includeAccountReview:false,summaryOnly:true});
       delete pickReview.rows;delete pickReview.diagnostics;}catch{}
     return {ok:true,result:{manual,pickReview}};
   }
   if(p.action==='radar-next-session-read')return {ok:true,result:require('../core/radar-next-session-review').readRadarNextSessionReview(p)};
   if(p.action==='radar-strategy-cohort-read')return {ok:true,result:require('../core/radar-strategy-cohort').readRadarStrategyCohort(p)};
-  if(['daily-pick-read','daily-pick-freeze','daily-pick-update'].includes(p.action)){
+  if(['daily-pick-read','daily-pick-freeze','daily-pick-producer-freeze','daily-pick-update'].includes(p.action)){
     const api=require('../core/daily-pick-review');
     if(p.action==='daily-pick-read'){
       const result=p.revision?api.frozenRevision(p):p.summaryOnly?api.dailyReview(p):api.readPickReviewResearch(p);
@@ -95,6 +95,11 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
       return {ok:true,result};
     }
     if(!authorizedCheckpoint())return {ok:false,httpStatus:403};
+    if(p.action==='daily-pick-producer-freeze'){
+      const event=require('../core/pick-producer-freeze').freezeProducerPublication(p.root,p.publication,{authorize:authorizedCheckpoint,calendarFile:p.calendarFile});
+      return {ok:true,result:{hash:event.hash,day:event.data.day,producer:event.data.producer,key:event.data.key,
+        recordedAt:event.recordedAt,capturedAt:event.data.capturedAt,reused:event.reused===true,verifiedAt:Date.now(),sourceRowCount:event.data.sourceRowCount,taskIds:event.data.rows.flatMap(row=>row.tasks.map(task=>task.id))}};
+    }
     if(p.action==='daily-pick-freeze'){
       const event=api.freezeBoard(p.root,p.board,{authorize:authorizedCheckpoint,calendarFile:p.calendarFile});
       return {ok:true,result:{hash:event.hash,day:event.data.day}};
@@ -106,7 +111,7 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
       const result=api.dailyReview({...p,day,save:true,authorize:authorizedCheckpoint});
       const needed=result.rows.filter(row=>['tencent','eastmoney'].includes(row.source)&&
         row.windows.some(w=>w.status==='missing-bar'&&w.target<=p.through)).map(row=>({symbol:row.code,provider:row.source}));
-      output={day,backlog,hash:result.reviewHash,needed};
+      output={day,backlog,hash:result.reviewHash,needed,producerReview:result.producerReview?{status:result.producerReview.status,hash:result.producerReview.reviewHash,taskCount:result.producerReview.taskCount}:null};
     }
     // Optional bounded read in this same existing authorized worker. A failed
     // radar archive cannot suppress a valid original daily-pick review.

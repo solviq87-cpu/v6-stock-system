@@ -8,7 +8,7 @@ const dayOfSession=(s,at)=>{
  return isAShareCalendarDate(normalized)&&normalized===day?day:null;
 };
 const activePhase=s=>s?.openDay===true&&(s.minute>=570&&s.minute<690||s.minute>=780&&s.minute<897);
-const {nextReviewSlot}=require('../core/pick-review-horizons');
+const {nextReviewSlot,horizons:nextReviewHorizons}=require('../core/pick-review-horizons');
 const {validRadarDemand}=require('../core/radar-review-demand');
 const {digest}=require('../core/research-workspace-store');
 const {noticeAuthorityVersion}=require('../research/shortline-notice-scheduler');
@@ -24,6 +24,7 @@ function historyReceipt(reply,due){
 }
 function createDailyPickRuntime({enabled,session,decision,job,collect,indices=()=>[],options,now=Date.now}){
  const attempts=new Map();
+ const producerQueue=[],producerFailures=[];let producerBytes=0,producerFailureBytes=0,producerLastClock=0,producerIssue=null,producerDeferred=false;
  let flight=null,lastKey=null,cursor='',lastSweep=0,prioritySlot=0,lastClock=0,radarCursor=null,preferRadar=false;
  async function sweep(){
    const epoch=noticeAuthorityVersion(),at=now();
@@ -90,11 +91,68 @@ function createDailyPickRuntime({enabled,session,decision,job,collect,indices=()
     }
    }
  }
- function tick(){
-  if(!enabled())return Promise.resolve();
-  if(!flight)flight=Promise.resolve().then(sweep).finally(()=>{flight=null;});
+ function producerAuthorized(entry){
+  try{return enabled()&&entry.epoch===noticeAuthorityVersion()&&stamp(now())&&now()>=entry.publication.capturedAt;}catch{return false;}
+ }
+ function discardProducer(entry,error){
+  producerQueue.shift();producerBytes-=entry.bytes;
+  producerFailures.push({producer:entry.publication.producer,day:entry.publication.archiveDay,key:entry.publication.key,capturedAt:entry.publication.capturedAt,sourceRowCount:entry.publication.rows.length,reason:producerIssue,bytes:entry.bytes,snapshot:entry.publication});
+  producerFailureBytes+=entry.bytes;
+  for(const failure of producerFailures)if(producerFailureBytes>4*1024*1024&&failure.snapshot){producerFailureBytes-=failure.bytes;delete failure.snapshot;}
+  if(producerFailures.length>32){const first=producerFailures.shift();if(first.snapshot)producerFailureBytes-=first.bytes;}entry.reject(error);
+ }
+ async function drainProducers(){
+  while(producerQueue.length){
+   const entry=producerQueue[0];
+   if(!producerAuthorized(entry)){producerIssue='AUTHORIZATION_OR_CLOCK_CHANGED';discardProducer(entry,Error('原策略发布冻结授权或时钟已变化'));continue;}
+   const allowed=()=>producerAuthorized(entry);
+   let reply;try{reply=await job({...options(),action:'daily-pick-producer-freeze',publication:entry.publication,guardWorkspaceWrite:true},{authorize:allowed});}
+   catch{producerIssue='FREEZE_WORKER_FAILED';discardProducer(entry,Error('原策略发布冻结失败，原批次未确认'));continue;}
+   if(!allowed()){producerIssue='AUTHORIZATION_OR_CLOCK_CHANGED';discardProducer(entry,Error('原策略发布冻结授权或时钟已变化'));continue;}
+   if(reply?.code==='WORKSPACE_BUSY'){producerIssue='WORKSPACE_BUSY';producerDeferred=true;return false;}
+   const receipt=reply?.result,expectedTasks=entry.publication.rows.filter(row=>typeof row?.code==='string'&&/^\d{6}$/.test(row.code)).length*nextReviewHorizons.length;
+   if(reply?.ok!==true||!receipt||!Array.isArray(receipt.taskIds)||receipt.taskIds.length!==expectedTasks||new Set(receipt.taskIds).size!==expectedTasks||receipt.taskIds.some(id=>typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id))||
+      !/^[a-f0-9]{64}$/.test(receipt.hash||'')||receipt.key!==entry.publication.key||receipt.day!==entry.publication.archiveDay||
+      receipt.producer!==entry.publication.producer||receipt.sourceRowCount!==entry.publication.rows.length||!stamp(receipt.recordedAt)||!stamp(receipt.capturedAt)||
+      receipt.capturedAt>receipt.recordedAt||receipt.recordedAt>now()||!stamp(receipt.verifiedAt)||receipt.verifiedAt<entry.publication.capturedAt||receipt.verifiedAt>now()||
+      (receipt.reused===true?receipt.capturedAt>entry.publication.capturedAt:receipt.reused!==false||receipt.capturedAt!==entry.publication.capturedAt)){
+    producerIssue='FREEZE_RECEIPT_UNCONFIRMED';discardProducer(entry,Error('原策略发布尚未取得冻结及任务回执'));continue;
+   }
+   producerQueue.shift();producerBytes-=entry.bytes;producerIssue=null;
+   entry.resolve(reply);
+  }
+  return true;
+ }
+ function run(withSweep){
+  if(!flight){producerDeferred=false;flight=Promise.resolve().then(async()=>{
+   const drained=await drainProducers();
+   const result=withSweep?await sweep():undefined;
+   if(drained)await drainProducers();
+   return result;
+  }).finally(()=>{flight=null;if(producerQueue.length&&!producerDeferred)void run(false).catch(()=>{producerIssue='FREEZE_RECEIPT_UNCONFIRMED';});});}
   return flight;
  }
- return {tick};
+ function publish(input){
+  let publication;
+  try{
+   const capturedAt=now();if(!enabled()||!stamp(capturedAt)||capturedAt<producerLastClock)throw Error('原策略发布冻结授权或时钟不可用');
+   publication=require('../core/pick-producer-freeze').captureProducerPublication(input,{capturedAt});producerLastClock=capturedAt;
+  }catch(error){producerIssue='PUBLICATION_REJECTED';return Promise.reject(error);}
+  const group=publication.producer+'/'+publication.archiveDay;
+  const pending=producerQueue.findLast(entry=>entry.group===group);
+  if(pending?.publication.key===publication.key)return pending.promise;
+  const bytes=Buffer.byteLength(JSON.stringify(publication));
+  if(producerQueue.length>=32||bytes>4*1024*1024-producerBytes){producerIssue='PUBLICATION_QUEUE_CAPACITY';return Promise.reject(Error('原策略发布冻结队列达到上限，尚未冻结'));}
+  let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});
+  producerQueue.push({group,publication,bytes,promise,resolve,reject,epoch:noticeAuthorityVersion()});producerBytes+=bytes;
+  if(!flight)void run(false).catch(()=>{producerIssue='FREEZE_RECEIPT_UNCONFIRMED';});
+  return promise;
+ }
+ function tick(){
+  if(!enabled()&&!producerQueue.length)return Promise.resolve();
+  return run(true);
+ }
+
+ return {tick,publish,status:()=>({pendingProducerPublications:producerQueue.length,pendingProducerBytes:producerBytes,producerIssue,producerFailures:producerFailures.map(({snapshot,...failure})=>({...failure,snapshotRetained:!!snapshot}))})};
 }
 module.exports={createDailyPickRuntime};

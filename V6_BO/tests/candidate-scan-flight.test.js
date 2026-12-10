@@ -55,7 +55,7 @@ test('real pool refuses superseded market or parameter inputs and the pending sc
  const begin=src.indexOf('async function rebuildPool('),end=src.indexOf('\n}\n',begin)+2;
  const realRequire=require('node:module').createRequire(require.resolve('../server.js'));
  for(const change of ['universe','path-weights','model']){
-  const ready=deferred(),resume=deferred(),archive=[],follow=[],trace=realRequire('./src/core/runtime-trace').createRuntimeTrace();
+  const ready=deferred(),resume=deferred(),archive=[],follow=[],captured=[],publicationOrder=[],trace=realRequire('./src/core/runtime-trace').createRuntimeTrace();
   const prior=[{code:'600010'}],s={stocks:[{code:'600001'}],stocksAt:100,stocksVersion:'a'.repeat(64),candidatePool:prior,klines:new Map(),learn:{paths:{}}};
   let reads=0,model={base:0};
   const context=vm.createContext({S:s,latestCandidateStages:null,console:{log(){},error(){}},
@@ -64,7 +64,8 @@ test('real pool refuses superseded market or parameter inputs and the pending sc
    },exchangeRoster:{forDay:()=>null},A:{isJunkName:()=>false},capTooSmall:()=>false,
    todayStr:()=>'20261203',em:{pool:async()=>{}},fundHistoryCache:()=>({}),
    laDb:()=>model,get LA_DB(){return model;},V6ReferenceStrategyStats:()=>({}),
-   isReplica:()=>false,followSystemPicks:async()=>{follow.push(s.candidateScanReceipt.receivedAt);},
+   freezePublishedPickRows:(producer,rows,sourceDay,options)=>{captured.push({producer,rows,sourceDay,options});publicationOrder.push('capture');},
+   isReplica:()=>false,followSystemPicks:async()=>{follow.push(s.candidateScanReceipt.receivedAt);publicationOrder.push('follow');},
    opportunityStudy:()=>({recordScores:(_picked,stocks)=>archive.push(stocks)}),
    staleMark(){throw Error('stop after verified publication');}});
   vm.runInContext(src.slice(begin,end),context);
@@ -82,6 +83,10 @@ test('real pool refuses superseded market or parameter inputs and the pending sc
   assert.equal(archive.length,1,change);assert.equal(archive[0],s.stocks,change);
   assert.equal(s.candidateScanReceipt.receivedAt,s.stocksAt,change);
   assert.equal(s.candidateScanReceipt.snapshotVersion,s.stocksVersion,change);
+  assert.deepEqual(publicationOrder,['capture','follow'],change);
+  assert.equal(captured.length,1,change);assert.equal(captured[0].producer,'candidate-pool',change);
+  assert.equal(captured[0].rows,s.candidatePool,change);assert.equal(captured[0].sourceDay,'2026-12-03',change);
+  assert.equal(captured[0].options.sourceContext,s.candidateScanReceipt,change);
   assert.equal(trace.read().spans.filter(span=>span.stage==='candidate.publish').length,1,change);
  }
 });
