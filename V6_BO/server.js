@@ -7822,7 +7822,14 @@ async function klineRows(code) {
       disk = k;
       let mt = 0; try { mt = fs.statSync(cf).mtimeMs; } catch {}
       diskAt=mt||null;
-      if (k.rows.length >= minimumBars && klineLastDate(k.rows) === target && _settled(k.rows, k.receivedAt)) { klineSet(code, k); return read(k.rows,k,'disk',mt||null); }
+      if (k.rows.length >= minimumBars && klineLastDate(k.rows) === target && _settled(k.rows, k.receivedAt)) {
+        const age = Date.now() - (k.receivedAt || 0);
+        // An expired memory entry must not be refreshed from the same expired
+        // disk bytes. Cache mtime is never substituted for provider receipt time.
+        if (!sessionStarted || !isMarketOpenNow() || age < KLINE_INTRADAY_TTL) {
+          klineSet(code, k); return read(k.rows,k,'disk',mt||null);
+        }
+      }
     }
   } catch {}
   // ③ 当天已回源但源无更优数据（周末/节假日/源滞后）：直接返回缓存，不空转
