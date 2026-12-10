@@ -143,3 +143,21 @@ test('relay third-board height veto is per security and never vetoes eligible se
  }
  const allowed=engine();allowed.c.S.lianbanList=[dated({level:3,maxLb:7})];allowed.c.pushLianbanRelay();assert.equal(allowed.sent.length,1);
 });
+
+test('all five actual daily technical observation senders keep risk review independent of coverage freshness',()=>{
+ for(const [name,key] of [['pushYiEr','yierList'],['pushLianbanRelay','lianbanList'],['pushZtPre','ztPre'],['pushSteadyUp','steadyUp'],['pushTrendScan','trendScan']]){
+  const e=engine();e.c.S[key]=[dated()];
+  Object.defineProperty(e.c.S.news,'riskSnapshot',{configurable:true,value:{status:'unknown',checkedAt:close-300001}});
+  e.c[name]();assert.equal(e.sent.length,1,name);
+  const [text,,options]=e.sent[0];
+  assert.equal(options.newsCoverageRequired,false,name);
+  assert.equal(options.newsRecommendationRows[0].newsCoverageRequired,false,name);
+  const delivery=e.c.prepareRecommendationDelivery(text,options,close);
+  assert.equal(delivery.ok,true,name);assert.equal(delivery.canRecommend,false,name);
+  assert.equal(delivery.newsReview.reviews[0].coverageStatus,'unknown',name);
+  e.c.S.news.badAll=[{id:'unbound-original-negative',codes:['000001']}];
+  assert.equal(e.c.prepareRecommendationDelivery(text,options,close).ok,false,name+' preserves unknown negative veto');
+  e.c.S.news.badAll=[];e.c.newsEvidenceCurrent=()=>({unknown:true,latest:new Map()});
+  assert.equal(e.c.prepareRecommendationDelivery(text,options,close).ok,false,name+' preserves archive integrity veto');
+ }
+});
