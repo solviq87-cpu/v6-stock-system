@@ -109,8 +109,10 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     let output={day:null};
     if(day){
       const result=api.dailyReview({...p,day,save:true,authorize:authorizedCheckpoint});
-      const needed=result.rows.filter(row=>['tencent','eastmoney'].includes(row.source)&&
-        row.windows.some(w=>w.status==='missing-bar'&&w.target<=p.through)).map(row=>({symbol:row.code,provider:row.source}));
+      const needed=[...new Map([...result.rows.filter(row=>['tencent','eastmoney'].includes(row.source)&&
+        row.windows.some(w=>w.status==='missing-bar'&&w.target<=p.through)).map(row=>({symbol:row.code,provider:row.source})),
+        ...(result.producerReview?.needed||[]).filter(row=>row.target<=p.through).map(({symbol,provider})=>({symbol,provider}))]
+        .map(row=>[row.provider+'/'+row.symbol,row])).values()];
       output={day,backlog,hash:result.reviewHash,needed,producerReview:result.producerReview?{status:result.producerReview.status,hash:result.producerReview.reviewHash,taskCount:result.producerReview.taskCount}:null};
     }
     // Optional bounded read in this same existing authorized worker. A failed
