@@ -17,6 +17,11 @@
 
 > **续接入口**：先运行 `npm run context:resume` 获取有界检查点与实际本地Git状态，再核对远端dev/活动PR。历史交接、源码和测试日志按本轮任务定向读取；每阶段更新 `HANDOFF.md` 当前检查点，不追加整份历史到提示词。该命令不联网，不代表远端CI或生产状态。
 
+> **永久需求继承与唯一认领入口（用户2026-12-10）**：新任务、续接、压缩、中断恢复及模型切换后，必须读取本规范、`V6_BO/AGENTS.md`、最新dev、[唯一共享任务总表 #168](https://github.com/solviq87-cpu/v6-stock-system/issues/168)、下列历史需求索引、本执行线责任/在途PR、有效证据及未完成/阻塞，再继续原任务。不得从零重规划或另建台账；无法联网时明确总表状态未核实，不修改可能已被认领的业务逻辑。
+> 原历史要求附录：[HIS/CTL及八闭环](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7599545601)；核心认领：[CORE](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7599958998)；后续完整索引：[永久继承 PERM17](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7600119093)（同表内链接U44、OPP25、LRN13、N28）。长文按本轮范围读取，不反复复制到上下文。原182/Radar证据和固定分母保留；缺失原文明确标记来源缺失，不凭空补写。
+> 每次新指令先判新增/补充/替换/取消，登记唯一ID、独立验收条件、唯一责任线、代码/分支/PR/状态/证据；合并重复仍保留独有条件。状态固定：未开始、执行中、代码完成、已合并、已部署、实际验收通过、外部阻塞、暂缓。逐子条件登记，部分不代全部，CI/合并/模拟/测试消息不代真实生产验收。
+> 核心数据/策略/机会池/通知/跟踪/复盘/学习与集成归全系统体检线；安全/连续性/恢复/长期稳定及反验归独立审计线；UI/竞品/卡片/图表/消息视觉/工作台/双端归产品设计线。每次编辑和合并前查最新dev、PR、认领及文件，跨线缺陷交唯一owner；生产仅既有统一发布主体，主要成果稳定后由独立总验收线作真实组合验收。先复用、先修真实缺陷，零新增费用，不重复有效测试、不伪造数据收益通知、不降策略或必要风险门禁、不拓权、不擅自真实交易；主动完善不等于无限扩张。
+
 > **云端/双端/休市不可回退规则（2026-11-09）**：手机版和电脑版网页都能独立刷新同一份云端状态；任意一端在线不依赖另一端，本地浏览器不作为账户/历史唯一存储。周末/法定休市日新闻与公告继续更新，盘面保留最后交易日快照与数据日期，禁止旧价伪装实时或触发模拟买卖；不擅自采购付费服务。飞书提醒由唯一云端主实例发送，周末新闻/公告可推、休市旧行情不得触发交易信号；私密/公共通道和重复发送风险见 `V6_BO/docs/CLOUD_DUAL_DEVICE_WEEKEND_POLICY.md`。
 
 > **国内写入/部署目标（2026-11-13 用户明确覆盖旧目标）**：`https://af3c7822e6aafc135.app.workbuddy.host`；官方管理文档 `/console`，官方单文件 HTML 发布 `POST /api/publish`。详见 `V6_BO/docs/CHINA_WORKBUDDY_WRITE_TARGET.md` 与 `V6_BO/docs/AUTO_UPDATE_WORKBUDDY_20261113.md`。每次请求需私有 `sharecode` 查询参数，分享码/token 不得入 Git 或日志。已实际调用发布接口；首次大页面写入出现 Unicode 内容损坏，严格哈希门禁拒绝确认成功，恢复须使用精确当前哈希与原加密快照。仅 CI 绿色或 HTTP 200 不能证明已发布，自动更新改由既有每小时 hosted 任务和当前 managed cloud 环境唯一发布，仍需精确 CI/SHA/owner 与完整读回，GitHub 每 15 分钟只读巡检。禁止回退旧主机或把静态托管当 Node/Python 服务。 角色切换按 `V6_BO/config/repository-auto-update-owner.json` 执行停旧 scheduler→等在途结束且 journal.transaction=null（旧 owner 先恢复）→owner 变更 SHA 通过 CI→启新；owner 不能撤销在途写入，跨环境 flock 不互斥。
