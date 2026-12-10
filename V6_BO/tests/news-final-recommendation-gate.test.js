@@ -412,3 +412,31 @@ for(const fault of ['negative','damaged'])test('optional technical news coverage
  assert.equal(x.c.pushAll('带原日期技术观察',false,opts),false);
  assert.equal(x.sends.length,0);
 });
+
+test('explicit technical current recommendations keep all final review and dispatch checks with stale news coverage',async t=>{
+ const x=fixture(t);await x.refresh([]);x.advance(300001);
+ const original=x.row();
+ assert.equal(x.c.prepareRecommendationDelivery('当前技术信号',x.c.recommendationSendOptions([original],{private:true})).ok,false);
+ const options=x.c.recommendationSendOptions([original],{private:true,newsCoverageRequired:false});
+ const current=x.c.prepareRecommendationDelivery('当前技术信号',options);
+ assert.equal(current.ok,true);assert.equal(current.canRecommend,true);
+ assert.equal(current.newsReview.reviews[0].coverageStatus,'unknown');
+ assert.equal(current.newsReview.status,'unknown');assert.equal(current.newsReview.coverageStatus,'unknown');
+ assert.equal(current.newsReview.reviews[0].status,'unknown');assert.notEqual(current.newsReview.reason,'NO_CURRENT_NEGATIVE_NEWS');
+ assert.equal(x.c.pushAll('当前技术信号',false,options),true);
+ await new Promise(setImmediate);assert.equal(x.sends.length,1);
+});
+for(const fault of ['negative','damaged'])test('current technical recommendation retains necessary '+fault+' veto with optional coverage',async t=>{
+ const x=fixture(t);await x.refresh(fault==='negative'?[x.raw()]:[]);x.advance(300001);
+ if(fault==='damaged')x.c.newsEvidenceCurrent=()=>({unknown:true,latest:new Map()});
+ const options=x.c.recommendationSendOptions([x.row()],{private:true,newsCoverageRequired:false});
+ assert.equal(x.c.pushAll('当前技术信号',false,options),false);assert.equal(x.sends.length,0);
+});
+
+for(const change of ['negative','expired'])test('queued current technical signal rechecks '+change+' despite optional coverage',async t=>{
+ const x=fixture(t,{deferPrivate:true});await x.refresh([]);x.advance(300001);
+ const options=x.c.recommendationSendOptions([x.row()],{private:true,newsCoverageRequired:false});
+ assert.equal(x.c.pushAll('当前技术信号',false,options),true);
+ if(change==='negative')await x.refresh([x.raw()]);else x.advance(16000);
+ x.dispatchPrivate();await new Promise(setImmediate);assert.equal(x.sends.length,0);
+});
