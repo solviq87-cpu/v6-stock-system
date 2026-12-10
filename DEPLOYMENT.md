@@ -1442,6 +1442,8 @@ E1 续作冻结代码 0e22a1f6：12次提交/45文件，原财报补证、严格
 
 > 2026-12-10 · 原L28七个实际选股发布入口冻结补缺（本地候选）：基线78ad0696dfbd3f10529c898fba36237444a9cf90；原中央只冻结准入卡片，不能覆盖全部原candidate/trend及五个独立名单。原七发布点同步冻结完整原行，沿同一runtime/授权worker/私有diagnostic journal登记1/3/5/10/20；主15秒/扫描代次、旧unavailable及中央分母不改，缺quoteAt/basis不补、晚采不倒填、不认证收益。Node22本地组合71/71及原worker相关17/17已过，完整准确HEAD原CI/浏览器/审查/合并和真实生产次日链待验；正式161/182，本项新增0。未生产部署、重启、采集、推送、交易或新增费用；回退成组撤hook/helper/runtime/worker/metadata/投影，保留全部旧及新增合法私有档案。详情见docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/L28_PUBLISHED_PRODUCER_FREEZE_20261210.md。
 
+原182专项工程收口仅文档与Git成果保全，不启动生产发布。历史161及另线既有F02登记保留；独立大体检PR966/967/969不受本收口改动。清单与未解边界见docs/validation/original182-final-closeout-20261210/README.md。
+
 
 ## 2026-12-10 全系统体检独立首批（未部署）
 原pushAll拒绝审计补证券与signalRefs，原发送、策略和权限不变，无迁移。验证及生产基线见[本批记录](docs/validation/fayo-system-health-20261210/README.md)。全量门禁及恢复连续性未通过不得部署；回退仅本批程序增量，保全全部私有历史。
