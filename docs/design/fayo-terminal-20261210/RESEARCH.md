@@ -39,7 +39,7 @@
 
 ## 合法开源调研
 
-- [OpenBB utils/widgets.py](https://github.com/OpenBB-finance/OpenBB/blob/develop/openbb_platform/extensions/platform_api/openbb_platform_api/utils/widgets.py)：读取实际配置合并、参数/供应商筛选；[merge_widgets.py](https://github.com/OpenBB-finance/OpenBB/blob/develop/openbb_platform/extensions/platform_api/openbb_platform_api/utils/merge_widgets.py) 保留相对端点路径。平台 LICENSE 本次为 AGPL 系列文本，商用产品和其他子目录需单独核对；仅吸收架构，不复制实现。
+- [OpenBB utils/widgets.py](https://github.com/OpenBB-finance/OpenBB/blob/develop/openbb_platform/extensions/platform_api/openbb_platform_api/utils/widgets.py)：读取实际配置合并、参数/供应商筛选；[merge_widgets.py](https://github.com/OpenBB-finance/OpenBB/blob/develop/openbb_platform/extensions/platform_api/openbb_platform_api/utils/merge_widgets.py) 保留相对端点路径。平台根 LICENSE 本次原文明确为 Apache License 2.0（2021–2026 OpenBB Inc.）；Workspace 商用产品的服务条款与可用源码需单独核对；仅吸收架构，不复制实现。
 - [Fincept DashboardScreen.cpp](https://github.com/Fincept-Corporation/FinceptTerminal/blob/main/fincept-qt/src/screens/dashboard/DashboardScreen.cpp)：实际可见避免重复 setStyleSheet、数据中心及未知 ticker 提示；AGPL-3.0，不移植到当前原生前端。
 - [Lightweight Charts LICENSE](https://github.com/tradingview/lightweight-charts/blob/master/LICENSE) 与 [ECharts LICENSE](https://github.com/apache/echarts/blob/master/LICENSE)：本次实际读取 Apache-2.0 主许可；NOTICE、归属和各子组件仍须引入前复核。已有原生SVG满足本批微图，不安装新包，不把免费的开源图表等同免费行情授权。
 - OpenBB widgets 独立仓库猜测URL及一条文档深链404，改读真实平台树与文档首页。研究散列保留失败，不把404当产品不支持。
