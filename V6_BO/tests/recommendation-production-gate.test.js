@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{createRequire}=require('node:module');
-const serverPath=require.resolve('../server.js'),source=fs.readFileSync(serverPath,'utf8'),realRequire=createRequire(serverPath);
+const serverPath=require.resolve('../server.js'),source=fs.readFileSync(process.env.V6_TEST_RECOMMENDATION_BASELINE_PATH||serverPath,'utf8'),realRequire=createRequire(serverPath);
 const now=Date.parse('2026-11-13T10:00:00+08:00');
 const live=overrides=>({code:'000001',name:'正常股票',price:10,pct:5,prob:80,quoteAt:now-1000,receivedAt:now,
  quoteSource:'vendor-original',mode:'public-live-unverified',canNotify:true,volume:1e6,amount:2e8,mainInflow:1e7,mainPct:2,speed:1,...overrides});
@@ -19,7 +19,7 @@ function context({quota=10,reserve=.2,cooldown=90,maxPerCode=3}={}){
   A:{limitPctOf:()=>10,isLimitUp:()=>false,hasMomentumConditions:()=>true},sentinelLog:[],outbound:[],
   sentLogPush:(type,record)=>c.sentinelLog.push({type,...record}),pushAll:(...args)=>c.outbound.push(args)});
  require('./helpers/news-known-empty-fixture').install(c);
- for(const name of ['reviewRecommendation','reviewedRows','reviewSnapshotFields','freezeRecommendationRows','recommendationSendOptions','prepareRecommendationDelivery','govTake','govFilter','ztRushScan','surgeScan'])vm.runInContext(fn(name),c,{filename:'actual-server-'+name+'.js'});
+ for(const name of ['reviewRecommendation','reviewedRows','reviewSnapshotFields','freezeRecommendationRows','recommendationSendOptions','prepareRecommendationDelivery','sendResultUnknown','govTake','govFilter','ztRushScan','surgeScan'])vm.runInContext(fn(name),c,{filename:'actual-server-'+name+'.js'});
  return {c,saves:()=>saves,resets:()=>resets,setNow:value=>{clock=value;}};
 }
 const identityState=c=>({total:c.PUSH_GOV.total,codes:[...c.PUSH_GOV.codes].map(([code,row])=>({code,n:row.n,ts:row.ts,types:[...row.types]}))});
@@ -175,4 +175,45 @@ test('every audited technical reservation type survives missing broad news cover
   const invalid=context().c;assert.equal(invalid.govTake('000001',type,true,99,live({quoteAt:now-60000})).ok,false,type+' stale price');
   assert.equal(invalid.PUSH_GOV.total,0);
  }
+});
+
+test('actual sentinel terminal receipts release only confirmed non-send claims and protect newer or uncertain outcomes',()=>{
+ for(const name of ['ztRushScan','surgeScan'])for(const receipt of [{notSent:true},{status:'rejected'},{ok:false,msg:'code=9499'}]){
+  const {c}=context();c.S.stocks=[live({pct:name==='ztRushScan'?8:5})];
+  const prior=now-3600000;c._rushCool.set('000001',prior);c[name]();
+  c.outbound[0][2].onReceipt(receipt);c.outbound[0][2].onReceipt(receipt);
+  assert.equal(c._rushCool.get('000001'),prior);assert.equal((name==='ztRushScan'?c._ztRushPushed:c._surgePushed).has('000001'),false);
+ }
+ for(const name of ['ztRushScan','surgeScan'])for(const receipt of [{ok:true,msg:'ok'},{ok:false,msg:'送达结果未知：timeout'},
+  {status:'unknown',notSent:true},{ok:true,status:'rejected'},{status:'rejected',msg:'timeout'},{status:'rejected',deliveryAudit:{truncated:true,events:[]}},
+  {ok:false,msg:'code=9499',deliveryAudit:{events:[{gatewayStatus:'unknown'}]}},{}]){
+  const {c}=context();c.S.stocks=[live({pct:name==='ztRushScan'?8:5})];c[name]();c.outbound[0][2].onReceipt(receipt);
+  assert.equal(c._rushCool.get('000001'),now);assert.equal((name==='ztRushScan'?c._ztRushPushed:c._surgePushed).has('000001'),true);
+ }
+ for(const name of ['ztRushScan','surgeScan']){
+  const {c}=context();c.S.stocks=[live({pct:name==='ztRushScan'?8:5})];c[name]();c._rushCool.set('000001',now+1);
+  c.outbound[0][2].onReceipt({notSent:true});assert.equal(c._rushCool.get('000001'),now+1);
+  assert.equal((name==='ztRushScan'?c._ztRushPushed:c._surgePushed).has('000001'),true);
+ }
+});
+async function actualSimilarCase(immediateFalse=false){
+ const {c}=context(),row=live({sim:80,ref:'原形态',refPct:3,why:'原条件'});
+ c.S.stocks=[row];c.S.stocksAt=now;c.S.stocksVersion='a'.repeat(64);c.S.simPushed=new Map([['000001',now-7200000]]);
+ Object.assign(c,{taskSet(){},outN:()=>1,outWhy:()=>'',sseSend(){},modDayTake:()=>true,modDayKeepOrDrop:(_k,rows)=>rows,
+  govTrim:rows=>rows,logSignal:()=>null,learningSignalExtra:()=>({}),similarStats:()=>({n:0}),probDef:()=>'',fuseLine:()=>'',govFoot:()=>'',
+  _similarPublished:null,findSimilarStocks:async()=>[row]});
+ if(immediateFalse)c.pushAll=(...args)=>{c.outbound.push(args);return false;};
+ vm.runInContext(fn('similarPublicationCurrent')+'\n'+fn('scanSimilarPush'),c);await c.scanSimilarPush();assert.equal(c.outbound.length,1);return c;
+}
+test('actual similar scanner restores its own one-hour marker on synchronous and confirmed asynchronous non-send',async()=>{
+ const immediate=await actualSimilarCase(true);assert.equal(immediate.S.simPushed.get('000001'),now-7200000);
+ for(const receipt of [{notSent:true},{status:'rejected'},{ok:false,msg:'code=9499'}]){
+  const c=await actualSimilarCase();c.outbound[0][2].onReceipt(receipt);assert.equal(c.S.simPushed.get('000001'),now-7200000);
+ }
+ for(const receipt of [{ok:true,msg:'ok'},{ok:false,msg:'送达结果未知：timeout'},{status:'unknown',notSent:true},{status:'rejected',msg:'timeout'},{status:'rejected',deliveryAudit:{truncated:true,events:[]}},
+  {ok:false,msg:'code=9499',deliveryAudit:{events:[{gatewayStatus:'accepted'}]}},{}]){
+  const c=await actualSimilarCase();c.outbound[0][2].onReceipt(receipt);assert.equal(c.S.simPushed.get('000001'),now);
+ }
+ const c=await actualSimilarCase();c.S.simPushed.set('000001',now+1);c.outbound[0][2].onReceipt({notSent:true});
+ assert.equal(c.S.simPushed.get('000001'),now+1);
 });

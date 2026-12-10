@@ -9071,16 +9071,32 @@ async function scanSimilarPush() {
     // ⛔ slice 后置：让 govFilter 先按融合概率排序，再用 govTrim 截断到 4 只。
     const fresh = modDayKeepOrDrop('similar', govTrim(govFilter('similar', list.filter(x => now - (S.simPushed.get(x.code) || 0) > 60 * 60000)), 4));
     if (!fresh.length) return;
+    const previousMarks = new Map(fresh.map(row=>[row.code,S.simPushed.get(row.code)]));
+    let marksReleased = false;
+    const releaseMarks = () => {
+      if(marksReleased)return;marksReleased=true;
+      for(const row of fresh)if(S.simPushed.get(row.code)===now){
+        const previous=previousMarks.get(row.code);
+        if(previous===undefined)S.simPushed.delete(row.code);else S.simPushed.set(row.code,previous);
+      }
+    };
+    const onReceipt = receipt => {
+      const audit=receipt?.deliveryAudit;
+      if(receipt?.ok===true||receipt?.status==='unknown'||audit?.truncated===true||sendResultUnknown(receipt?.msg)||
+        audit?.events?.some(event=>['accepted','unknown'].includes(event.gatewayStatus)))return;
+      if(receipt?.notSent===true||receipt?.status==='rejected'||receipt?.ok===false&&typeof receipt.msg==='string')releaseMarks();
+    };
     for (const x of fresh) { S.simPushed.set(x.code, now); const fz = logSignal('similar', x.code, x.name, x.price, x.prob, learningSignalExtra(x, { sim: x.sim, ref: x.ref })); if (fz) x._fz = fz; }
     const st = similarStats();
     const hist = st.n ? `\n【学习闭环】相似跟随累计${st.n}个：次日涨≥${HIT_THR}% ${st.hitRate}%、真涨停 ${st.luRate}%；相似度门槛 ${_govCfg('simGate')} 由学习自动校准` : '';
     // ⛔ 主推数字用融合概率（学后胜率）。
     const _fprob = x => (x._fz && x._fz.prob != null ? x._fz.prob : x.prob);
-    pushAll('═══ 🧬 相似走势 · 跟随候选 ═══\n' + fresh.map(x =>
+    const queued = pushAll('═══ 🧬 相似走势 · 跟随候选 ═══\n' + fresh.map(x =>
       `▪ ${x.name}(${x.code}) 现价${x.price} ${x.pct > 0 ? '+' : ''}${x.pct}%\n` +
       `  ${probDef('ztToday')}概率 ${_fprob(x)}% · 相似度 ${x.sim} · 样板 ${x.ref}（今日${x.refPct > 0 ? '+' : ''}${x.refPct}%）\n` +
       `  选股逻辑: 形态跟随（${x.why}）${fuseLine(x)}`
-    ).join('\n') + hist + `\n（同股60分钟内不重复推送，完整榜单见面板）${govFoot()}`, false, recommendationSendOptions(fresh, { newsCoverageRequired:false, undo: fresh.$undo, modDay: 'similar' }));
+    ).join('\n') + hist + `\n（同股60分钟内不重复推送，完整榜单见面板）${govFoot()}`, false, recommendationSendOptions(fresh, { newsCoverageRequired:false, undo: fresh.$undo, modDay: 'similar', onReceipt }));
+    if(queued===false)releaseMarks();
   } catch (e) {
     taskSet('similar', { ok: false, error: String((e && e.message) || e || '未知异常') });
     console.error('[similar]', e && e.message);
@@ -15557,13 +15573,21 @@ function ztRushScan() {
       _rushCool.set(s.code, now);
       const line = `${s.name}(${s.code}) ${pct}% 净入${Math.round((s.mainInflow || 0) / 1e4)}万 距板${(lp - pct).toFixed(1)}%`;
       sentLogPush('rush', { code: s.code, name: s.name, text: line });
-      const queued = pushAll(`═══ ⚡ 冲板预警 ═══\n${line}\n距涨停处于原策略窗口；资金为供应商分类估计。封板仍需观察，仅提示不追单。`, false, recommendationSendOptions([s], { newsCoverageRequired:false, private: true }));
-      if (queued === false) {
+      let marksReleased = false;
+      const releaseMarks = () => {
+        if(marksReleased)return;marksReleased=true;
+        if(_rushCool.get(s.code)!==now)return;
         _ztRushPushed.delete(s.code);
-        if (_rushCool.get(s.code) === now) {
-          if (previousCooldown === undefined) _rushCool.delete(s.code); else _rushCool.set(s.code, previousCooldown);
-        }
-      }
+        if(previousCooldown===undefined)_rushCool.delete(s.code);else _rushCool.set(s.code,previousCooldown);
+      };
+      const onReceipt = receipt => {
+        const audit=receipt?.deliveryAudit;
+        if(receipt?.ok===true||receipt?.status==='unknown'||audit?.truncated===true||sendResultUnknown(receipt?.msg)||
+          audit?.events?.some(event=>['accepted','unknown'].includes(event.gatewayStatus)))return;
+        if(receipt?.notSent===true||receipt?.status==='rejected'||receipt?.ok===false&&typeof receipt.msg==='string')releaseMarks();
+      };
+      const queued = pushAll(`═══ ⚡ 冲板预警 ═══\n${line}\n距涨停处于原策略窗口；资金为供应商分类估计。封板仍需观察，仅提示不追单。`, false, recommendationSendOptions([s], { newsCoverageRequired:false, private: true, onReceipt }));
+      if (queued === false) releaseMarks();
     }
   }
 }
@@ -15692,13 +15716,21 @@ function surgeScan() {
     const line = `${s.name}(${s.code}) +${pct}% 供应商资金净占比${flowText} 涨速${Number.isFinite(s.speed) ? s.speed : '未取得'}`;
     const basisText = _fast ? '涨速加速分支触发，未将资金净流入作为入选条件。' : '原量价及资金条件触发；资金为供应商分类估计。';
     sentLogPush('surge', { code: s.code, name: s.name, text: line });
-    const queued = pushAll(`═══ \u{1f680} 起涨哨兵 ═══\n${line}\n${basisText}距涨停尚有空间，仅观察不追单。`, false, recommendationSendOptions([s], { newsCoverageRequired:false, private: true }));
-    if (queued === false) {
+    let marksReleased = false;
+    const releaseMarks = () => {
+      if(marksReleased)return;marksReleased=true;
+      if(_rushCool.get(s.code)!==now)return;
       _surgePushed.delete(s.code);
-      if (_rushCool.get(s.code) === now) {
-        if (previousCooldown === undefined) _rushCool.delete(s.code); else _rushCool.set(s.code, previousCooldown);
-      }
-    }
+      if(previousCooldown===undefined)_rushCool.delete(s.code);else _rushCool.set(s.code,previousCooldown);
+    };
+    const onReceipt = receipt => {
+      const audit=receipt?.deliveryAudit;
+      if(receipt?.ok===true||receipt?.status==='unknown'||audit?.truncated===true||sendResultUnknown(receipt?.msg)||
+        audit?.events?.some(event=>['accepted','unknown'].includes(event.gatewayStatus)))return;
+      if(receipt?.notSent===true||receipt?.status==='rejected'||receipt?.ok===false&&typeof receipt.msg==='string')releaseMarks();
+    };
+    const queued = pushAll(`═══ \u{1f680} 起涨哨兵 ═══\n${line}\n${basisText}距涨停尚有空间，仅观察不追单。`, false, recommendationSendOptions([s], { newsCoverageRequired:false, private: true, onReceipt }));
+    if (queued === false) releaseMarks();
   }
 }
 
