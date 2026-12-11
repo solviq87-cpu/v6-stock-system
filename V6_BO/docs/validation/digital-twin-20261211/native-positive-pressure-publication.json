@@ -1,0 +1,24 @@
+{
+  "files": {
+    "native-positive-pressure-plan.json": "c7e70686c4a3cf104e0938a1ba7f3744d54f4117748e958b6bea635ed993a24e",
+    "native-positive-pressure-stdout.log.gz": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+    "native-positive-pressure-fixed.cjs": "e3a4f485ee5f06b5f0eb55cfab2d62e2b42e5aca4ae053970f81e015e8e3e5cd",
+    "native-positive-pressure.cjs": "e055bc0cf5bab552f4f1c7b926c6068ffc367a547dfe12bb96e6663d4a0e2f08",
+    "native-positive-pressure-stderr.log.gz": "663c0212cf85da1f7fbc0e7d459b4a4483aaa5c205f247e7279d036d44708418",
+    "native-positive-pressure-fixed-plan.json": "38d40ac0ba5d022785c615de92c14f4f8578958aae94671b7c63c5335861848a",
+    "native-positive-pressure-collector-correction.json": "1f89d5f4e749b5921897730b22e62919124861492ef16f15da498f8dcb0599c3",
+    "native-positive-pressure-fixed-stderr.log.gz": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+    "native-positive-pressure-run-receipt.json": "601adabfd9cfbcfe03d3fdcbdafa64dbf92ab26d0902253c957d1be014ccea5f",
+    "native-positive-pressure-fixed-stdout.log.gz": "e09a1f0b3c1ff848f3025dd4af87d6201828d202129b6253f4968b8f1d42056e",
+    "native-positive-pressure-fixed-run-receipt.json": "70a3362d552ab3b80be1f8f2a6c389306de714d7874014761c8adc8a913acad1",
+    "check-native-positive-pressure.py": "2ee3a01f3a0281637c95a392fe0c1749e023413dec948293f573d775c00685de",
+    "NATIVE_POSITIVE_PRESSURE.md": "624fea8063b0764c0e6805b81959d8ce30e0f3cfa633a4c4a38fcfba6ee4d251"
+  },
+  "originalFailedActualCalls": 1,
+  "collectorFixedActualCalls": 1,
+  "automaticRetries": 0,
+  "sourceThresholdChanges": false,
+  "bothOriginalAndFixedEvidencePreserved": true,
+  "realMarketRows": 0,
+  "wholeOriginal61Accepted": false
+}
