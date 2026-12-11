@@ -1,0 +1,38 @@
+✔ 连续自然分钟不因秒级采样偏移断开 (1.817001ms)
+✔ 五分钟归档允许连续采样并保留午休断点 (0.138013ms)
+✔ 未指定间隔的其他图表保持原行为 (0.16266ms)
+✔ 空记录无虚构图段 (0.153697ms)
+✔ 同日期检视按原记录恢复 (0.232824ms)
+✔ 不存在的日期回到最近实际记录 (0.143021ms)
+✔ 空历史没有可选K线 (0.171974ms)
+✔ 专题池可按中文名称或原用途查找 (0.282186ms)
+✔ 专题池查找不增补权限范围外的池 (0.207446ms)
+✔ 原组数据不被搜索修改 (0.209619ms)
+✔ 资金榜条长仅归一化当前榜绝对值 (0.167126ms)
+✔ 缺失、零基准和异常值不生成伪条长 (0.104484ms)
+✔ chart palette supports light, explicit dark and system dark without rewriting shell tokens (0.689778ms)
+✔ historical chart text and control labels meet source palette 4.5:1 contrast (0.313963ms)
+✔ historical chart strokes meet source palette 3:1 contrast in both themes (0.319882ms)
+✔ original K-line drawing uses scoped theme variables with original color fallbacks (0.60293ms)
+✔ detail strip reveals clipped items without moving an already visible one (0.198333ms)
+✔ detail strip preserves exact boundary and rejects invalid geometry (0.178263ms)
+✔ new stock resets vertical and detail-strip positions without a page scroll (3.289514ms)
+✔ stock evidence colors retain readable text on both source palettes (0.14211ms)
+✔ signed sector bars use one local scale and preserve direction (0.218031ms)
+✔ zero sector flow has no artificial minimum width (0.129ms)
+✔ unknown value or invalid scale never looks like known zero (0.183351ms)
+✔ homepage capital groups keep industry and concept independent, exclude unclassified and preserve input (0.354583ms)
+✔ capital preview caps each class and never invents an empty group result (0.189569ms)
+✔ reference iteration favors useful source data and a compact three-panel/table hierarchy (1.594863ms)
+✔ phone keeps eight real counters and risk labels beneath the decision-first fold (0.293232ms)
+✔ colors carry meaning and readable dates, never blanket pink or hidden unknowns (0.712371ms)
+✔ home groups the trading session before research on desktop and phone (0.400461ms)
+✔ unified risk summary preserves authoritative severity and unknowns beside original home regions (0.439979ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 132.214923
