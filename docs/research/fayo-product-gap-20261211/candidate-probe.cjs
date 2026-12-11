@@ -4,6 +4,7 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 const fs=require('node:fs');
 const os=require('node:os');
+const {pathToFileURL}=require('node:url');
 const root=path.resolve(__dirname,'../../..');
 const core=path.join(root,'V6_BO/src/core');
 const {classifyMarket}=require(path.join(core,'market-regime'));
@@ -35,11 +36,13 @@ const {workspaceView,exportResearch}=require(path.join(core,'research-workspace'
   assert.equal(exported.canNotify,false);
   assert.equal(Object.hasOwn(exported,'accounts'),false);
   const source=fs.readFileSync(path.join(core,'research-interaction-workbench.js'),'utf8');
-  assert.match(source,/similarCases:\{status:'pending-integration'/);
-  const stat=fs.statSync(path.join(root,'V6_BO/public/nova/shortline/backtest.mjs'));
-  assert.ok(stat.isFile());
+  // A future C-owned connection is progress, not a probe failure. Record
+  // this baseline observation separately from executable safety checks.
+  const integrationStatus=/similarCases:\{status:'pending-integration'/.test(source)?'pending-integration':'requires-consumer-validation';
+  const engine=await import(pathToFileURL(path.join(root,'V6_BO/public/nova/shortline/backtest.mjs')).href);
+  assert.equal(typeof engine.similarCases,'function');
   const model=modelStatus();
   // Configuration existence is recorded, never treated as successful inference.
-  console.log(JSON.stringify({mode:'offline-candidate-boundary-check',checks:['missing-market-is-unknown','registry-is-not-feed-authorization','unknown-upstream-rejected','similar-without-archive-is-unknown','missing-screen-is-not-zero-scanned','export-preserves-read-only-scope','similar-integration-gap-present'],passed:7,localModelConfigured:model.configured,inferenceTested:false,productionCertified:false},null,2));
+  console.log(JSON.stringify({mode:'offline-candidate-boundary-check',checks:['missing-market-is-unknown','registry-is-not-feed-authorization','unknown-upstream-rejected','similar-without-archive-is-unknown','missing-screen-is-not-zero-scanned','export-preserves-read-only-scope','existing-similarity-engine-importable'],passed:7,integrationStatus,localModelConfigured:model.configured,inferenceTested:false,productionCertified:false},null,2));
  } finally {fs.rmSync(temp,{recursive:true,force:true});}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -75,7 +75,7 @@
 |C6 研究导出|已授权view与asOf→当前研究范围JSON→报告/用户下载|复用exportResearch；必要原档案授权与内容再利用权，不含账户/token/Webhook|原workspace测试含导出通过；探针确认canTrade=false/canNotify=false、scope与omitted、缺扫描为no-screen-run；全库导出未验证|低：显示分页/范围/数据日，不搭PDF服务，不夸称全量备份|
 |C7 价格预警控制|现有私有watch condition+唯一原始报价→near/confirmed/撤回→唯一sender|复用watchConditionAlert/currentWatchInputs；必要15秒、到期/保存条件一致；策略分析可选不替代风控|原identity四测试在48项内通过；实际server.js:7005–7006调用已定位。未发消息，不签实到；20股容量保留|低：集中展示与控制现有功能；复杂任意表达式暂缓|
 
-[候选探针](candidate-probe.cjs)不启动server、不联网、不发送、不持久修改仓库，仅合成临时空档案，用真实导出与读取函数核验未知、只读和接线边界。七项通过见[candidate-results.json](candidate-results.json)。它含一项静态接线缺口断言，只证明该基线状态，不能当功能效果测试。
+[候选探针](candidate-probe.cjs)不启动server、不联网、不发送、不持久修改仓库，仅合成临时空档案，用真实导出与读取函数核验未知、只读和接线边界。七项通过见[candidate-results.json](candidate-results.json)。工具直接导入既有相似引擎确认可复用；接线缺口仅作为静态观察输出，不以缺口持续存在作为通过条件，避免后续C修复接线反使工具失败。仍不能当真实效果测试。
 
 ## 七类筛选与当前不采纳项
 
@@ -104,3 +104,11 @@
 - `node docs/research/fayo-product-gap-20261211/candidate-probe.cjs`：7项离线边界通过。本地模型configured=false；未执行推理、真实数据回测、商业终端操作、生产负载或真机测试。
 - 逐行source path存在/哈希已存matrix.json；不把链接/静态引用当运行消费率，未测使用率/真实效果/第三方性能。40方向均完成本轮源码锚定与裁决，尚未完成各自完整运行验收；Bloomberg/IBKR资料缺口与商业客户端实测均保留。
 - 新增文件均在本研究目录，另更新HANDOFF当前指针。无业务/配置/接口/数据格式/依赖变化；无需服务发布或重启。回退只撤本研究提交及交接指针，不删历史/私有数据，不回退其他线。报告允许被后续更强证据更新，保留原SHA与失败请求。
+
+## 收口接续（2026-12-11）
+
+PR#998由草稿转正式审查，正常继承dev97bc7861；只保留本线研究目录与HANDOFF指针增量。原商业访问限制/免费源/成熟样本外阻不再反复探测。唯一融合消费者为RES-FUSION-01/#1000：直接读取本目录matrix.json和候选C1–C7，不复制盘点器、不再立同类研究。
+
+G17执行任务归C：沿原GET evidence-workbench mode=similar及evidence-gaps的similarSamples，在原worker读取路径内复用shortline.similarCases；Q负责封存runId/证券/decisionAt/asOf/样本集映射，D复用原similarEvidence展示。接入条件为原授权通过、真实封存特征可对应、截止前样本与标签可核对、资源预算沿现有单槽；缺条件继续unknown，保留已有条件分组且不得改名冒五维结果。验收需同run/asOf/特征在既有shortline与工作台的neighbours/coverage/excursions一致；未来新闻/价格不改旧排名、缺可选维度不抬分、测试样本隔离、撤权/无档案不返回私有结果、不新增取数/发送/正式参数变更。本线已保全3项相似反证与可导入引擎/未知边界，可在C完成后按相同身份独立复核，当前不并发改core。
+
+G32/33沿D的DES-B-LIVE-01.c与C配置合同：后端只校验有界展示元数据，不绑定当前11卡目录；D当前风险卡保护保留，未来组件不兼容不能自动覆写。G08/09/28沿DAT/#999给合法免费与时点证据；G40沿C的U44-07/ARC30-09给修订传播回执；缺外部证据则登记阻塞，不再加源/矩阵/候选。本线可独立修复的是自身永久探针的进度误判：已将“pending必须存在”的断言改为接线状态观察，并直接导入原引擎，防止他线完成业务接线后本工具反报失败。生产/真实效果未认证。

@@ -7,9 +7,10 @@
     "similar-without-archive-is-unknown",
     "missing-screen-is-not-zero-scanned",
     "export-preserves-read-only-scope",
-    "similar-integration-gap-present"
+    "existing-similarity-engine-importable"
   ],
   "passed": 7,
+  "integrationStatus": "pending-integration",
   "localModelConfigured": false,
   "inferenceTested": false,
   "productionCertified": false

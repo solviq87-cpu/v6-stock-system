@@ -25,6 +25,55 @@ function bytesOf(root){
  function walk(dir){for(const name of fs.readdirSync(dir).sort()){const file=path.join(dir,name),st=fs.lstatSync(file);if(st.isDirectory())walk(file);else if(st.isFile())result[path.relative(root,file)]=fs.readFileSync(file).toString('base64');}}
  walk(root);return result;
 }
+// Change only this temporary input at its first actual read; count bytes once
+// even when readFileSync internally calls readSync.
+function duringInputRead(file,change,run){
+ const original={openSync:fs.openSync,readSync:fs.readSync,readFileSync:fs.readFileSync},fds=new Set();
+ let changed=false,bytesRead=0,whole=false;
+ const selected=input=>input===file||fds.has(input);
+ const before=input=>{if(selected(input)&&!changed){changed=true;change();}};
+ fs.openSync=function(input,...args){const fd=original.openSync.call(fs,input,...args);if(input===file)fds.add(fd);return fd;};
+ fs.readSync=function(fd,...args){before(fd);const n=original.readSync.call(fs,fd,...args);if(selected(fd)&&!whole)bytesRead+=n;return n;};
+ fs.readFileSync=function(input,...args){
+  if(!selected(input))return original.readFileSync.call(fs,input,...args);
+  before(input);whole=true;
+  try{const value=original.readFileSync.call(fs,input,...args);bytesRead+=Buffer.byteLength(value);return value;}finally{whole=false;}
+ };
+ try{run();return {changed,bytesRead};}finally{Object.assign(fs,original);}
+}
+test('preflight source growth is rejected within its original read budget',t=>{
+ const x=setup(t),file=x.spec.files[0].file,initial=fs.statSync(file).size;
+ const observed=duringInputRead(file,()=>fs.truncateSync(file,32*1024*1024+1),()=>{
+  assert.throws(()=>preflight(x.spec),/SOURCE_CHANGED/);
+ });
+ assert.equal(observed.changed,true);
+ assert.ok(observed.bytesRead<=initial+1,'read beyond original input: '+observed.bytesRead);
+});
+test('preflight rejects a source replaced while its original descriptor is read',t=>{
+ const x=setup(t),file=x.spec.files[0].file,bytes=fs.readFileSync(file),retained=file+'.retained';
+ const observed=duringInputRead(file,()=>{fs.renameSync(file,retained);fs.writeFileSync(file,'{"version":"replacement"}');},()=>{
+  assert.throws(()=>preflight(x.spec),/SOURCE_CHANGED/);
+ });
+ assert.equal(observed.changed,true);assert.deepEqual(fs.readFileSync(retained),bytes);
+ assert.equal(JSON.parse(fs.readFileSync(file)).version,'replacement');
+});
+test('CLI spec growth cannot allocate beyond the prechecked spec length',t=>{
+ const x=setup(t),file=path.join(x.dir,'operations.json');fs.writeFileSync(file,JSON.stringify(x.spec));
+ const initial=fs.statSync(file).size;
+ const observed=duringInputRead(file,()=>fs.truncateSync(file,1024*1024+1),()=>{
+  assert.throws(()=>execute(['preflight',file]));
+ });
+ assert.equal(observed.changed,true);
+ assert.ok(observed.bytesRead<=initial+1,'read beyond original spec: '+observed.bytesRead);
+});
+test('CLI spec replacement cannot silently select a different recovery input',t=>{
+ const x=setup(t),file=path.join(x.dir,'operations.json');fs.writeFileSync(file,JSON.stringify(x.spec));
+ const replacement=JSON.stringify({...x.spec,files:[]});
+ const observed=duringInputRead(file,()=>{fs.renameSync(file,file+'.retained');fs.writeFileSync(file,replacement);},()=>{
+  assert.throws(()=>execute(['preflight',file]),/SOURCE_CHANGED/);
+ });
+ assert.equal(observed.changed,true);assert.equal(fs.readFileSync(file,'utf8'),replacement);
+});
 test('migration preflight validates original financial and segmented audit evidence and lists explicit coverage',t=>{
  const x=setup(t),before=bytesOf(x.source),result=preflight(x.spec);
  assert.equal(result.readyForIsolatedDrill,true);assert.equal(result.productionReady,false);assert.equal(result.fullSiteBackup,false);

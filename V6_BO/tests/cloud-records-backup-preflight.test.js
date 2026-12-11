@@ -17,6 +17,29 @@ function setup(t,doc=envelope()){
  return {root,file,bytes:fs.readFileSync(file),records:doc.records};
 }
 const expect=(callback,code)=>assert.throws(callback,e=>e&&e.code===code,code);
+// Inject races only after the reader has observed the opened source's stat.
+// Actual temporary files and actual filesystem reads remain in use.
+function duringSourceRead(f,mutate,run){
+ const original={openSync:fs.openSync,fstatSync:fs.fstatSync,readSync:fs.readSync,readFileSync:fs.readFileSync};
+ let sourceFd=null,changed=false,bytesRead=0,inWholeRead=false;
+ fs.openSync=function(file,flags,...args){
+  const fd=original.openSync.call(fs,file,flags,...args);
+  if(file===f.file&&typeof flags==='number'&&!(flags&(fs.constants.O_WRONLY|fs.constants.O_RDWR)))sourceFd=fd;
+  return fd;
+ };
+ fs.fstatSync=function(fd,...args){
+  const stat=original.fstatSync.call(fs,fd,...args);
+  if(fd===sourceFd&&!changed){changed=true;mutate();}
+  return stat;
+ };
+ fs.readSync=function(fd,...args){const n=original.readSync.call(fs,fd,...args);if(fd===sourceFd&&!inWholeRead)bytesRead+=n;return n;};
+ fs.readFileSync=function(fd,...args){
+  if(fd!==sourceFd)return original.readFileSync.call(fs,fd,...args);
+  inWholeRead=true;
+  try{const value=original.readFileSync.call(fs,fd,...args);bytesRead+=Buffer.byteLength(value);return value;}finally{inWholeRead=false;}
+ };
+ try{run();return {changed,bytesRead};}finally{Object.assign(fs,original);}
+}
 test('valid legacy records export is structure-only, unchanged, and prints no private contents',t=>{
  const f=setup(t,envelope([record({...state(),privateNote:'DO_NOT_PRINT_THIS'}),{
   name:'v6.news.pool',content:'{"message":"secret-news-structure"}'
@@ -91,6 +114,8 @@ test('symlink, world-readable, hardlinked or public path cannot be preflighted',
  const f=setup(t);
  const symlink=path.join(f.root,'link.json');fs.symlinkSync(f.file,symlink);
  expect(()=>preview({file:symlink}),'SYMLINK_PATH_FORBIDDEN');
+ fs.chmodSync(f.file,0o400);
+ assert.equal(preview({file:f.file}).status,'structure-only');
  fs.chmodSync(f.file,0o644);
  expect(()=>preview({file:f.file}),'BACKUP_NOT_PRIVATE_REGULAR_FILE');
  fs.chmodSync(f.file,0o600);
@@ -107,6 +132,35 @@ test('oversized or empty backup is rejected before JSON parsing',t=>{
  expect(()=>preview({file:f.file}),'BACKUP_SIZE_UNSUPPORTED');
  fs.truncateSync(f.file,0);
  expect(()=>preview({file:f.file}),'BACKUP_SIZE_UNSUPPORTED');
+});
+test('concurrent source growth is rejected without reading past the original bounded length',t=>{
+ const f=setup(t);
+ const observed=duringSourceRead(f,()=>fs.truncateSync(f.file,32*1024*1024+1),()=>{
+  expect(()=>preview({file:f.file}),'BACKUP_CHANGED_DURING_READ');
+ });
+ assert.equal(observed.changed,true);
+ assert.ok(observed.bytesRead<=f.bytes.length+1,'grew past the prechecked source length: read '+observed.bytesRead+' bytes');
+});
+test('concurrent source pathname replacement cannot qualify the detached original descriptor',t=>{
+ const f=setup(t),retained=f.file+'.retained';
+ const replacement=Buffer.from(JSON.stringify(envelope([record(state(8))])));
+ const observed=duringSourceRead(f,()=>{
+  fs.renameSync(f.file,retained);fs.writeFileSync(f.file,replacement,{mode:0o600});
+ },()=>expect(()=>preview({file:f.file,expectedFileSha256:sha(f.bytes)}),'BACKUP_CHANGED_DURING_READ'));
+ assert.equal(observed.changed,true);
+ assert.deepEqual(fs.readFileSync(retained),f.bytes);
+ assert.deepEqual(fs.readFileSync(f.file),replacement);
+});
+test('named pipe input is rejected without waiting for a writer',t=>{
+ const f=setup(t),fifo=path.join(f.root,'not-a-backup.fifo');
+ require('node:child_process').execFileSync('mkfifo',['-m','600',fifo]);
+ const script=path.resolve(__dirname,'../scripts/cloud-records-backup-preflight.js');
+ const child=spawnSync(process.execPath,[script],{encoding:'utf8',timeout:5000,
+  env:{PATH:process.env.PATH,V6_CLOUD_RECORDS_BACKUP_FILE:fifo}});
+ assert.equal(child.error,undefined,'preflight blocked waiting for a pipe writer');
+ assert.equal(child.status,2);assert.equal(child.signal,null);
+ assert.equal(JSON.parse(child.stdout).code,'BACKUP_NOT_PRIVATE_REGULAR_FILE');
+ assert.ok(!child.stdout.includes(fifo));
 });
 test('CLI prints only sanitized metadata and never invokes network/production writes',t=>{
  const f=setup(t,envelope([record({...state(),personalData:'PRIVATE_CASH_LEDGER'} )]));
