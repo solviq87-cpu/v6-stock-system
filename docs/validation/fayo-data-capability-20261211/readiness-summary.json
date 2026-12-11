@@ -1,0 +1,161 @@
+{
+  "readiness": {
+    "mode": "read-only-registered-source-readiness-evidence",
+    "auditedAt": "2026-12-11T02:58:49.287Z",
+    "status": "registry-only-no-probe",
+    "summary": {
+      "registeredRoutes": 126,
+      "cataloguedPublisherGroups": 73,
+      "unresolvedUpstreamRoutes": 8,
+      "sharedPublisherGroups": 18,
+      "sharedPublisherRoutes": 63,
+      "singleRoutePublisherGroups": 55,
+      "candidateRegistrationOnlyRoutes": 96,
+      "namedAdapterCodeReviewedRoutes": 25,
+      "genericGatewayContractRoutes": 2,
+      "manualImportContractRoutes": 3,
+      "namedAdapterNotReviewedRoutes": 0,
+      "staticBusinessAnalysisPathRoutes": 4,
+      "businessAnalysisExecutionRoutesVerified": 0,
+      "reportedExactRoutes": 0,
+      "attemptedExactRoutes": 0,
+      "observedExactRoutes": 0,
+      "successfulQuoteObservations": 0,
+      "recentQuotesAtAudit": 0,
+      "unreportedRoutes": 126,
+      "unattemptedRoutes": 126,
+      "unobservedRoutes": 126,
+      "observedUpstreamLabels": 0,
+      "independentlyAuthenticatedPublishers": 0,
+      "licensedLiveSources": 0,
+      "licensedLiveSourcesVerified": 0,
+      "sustainedAvailabilitySourcesVerified": 0,
+      "productionActiveSourcesVerified": 0,
+      "guardedResearchRoutes": 2,
+      "byAccess": {
+        "permission-review": 45,
+        "guarded-research": 2,
+        "registered-only": 50,
+        "credentials-required": 27,
+        "client-required": 2
+      },
+      "byMarket": {
+        "CN": 57,
+        "GLOBAL": 50,
+        "US": 11,
+        "HK": 2,
+        "KR": 1,
+        "JP": 5
+      },
+      "byEvidenceState": {
+        "not-probed": 126
+      },
+      "byDeclaredIntegrationKind": {
+        "named-adapter": 25,
+        "candidate": 96,
+        "operator-import": 3,
+        "authorized-gateway": 2
+      }
+    },
+    "probeCoverage": {
+      "scope": "single-symbol-one-shot-public-endpoint-observation",
+      "eligibleExactRoutes": 3,
+      "reportedRoutes": 0,
+      "attemptedRoutes": 0,
+      "notAttemptedRoutes": 3,
+      "attemptCoveragePct": 0,
+      "successfulQuotes": 0,
+      "freshAtReport": 0,
+      "recentAtAudit": 0,
+      "returnedQuoteRateAmongAttemptsPct": null,
+      "freshRateAmongAttemptsPct": null,
+      "missingOrFailedAttempts": null,
+      "clockRejectedAttempts": 0,
+      "elapsedObservationCount": 0,
+      "longitudinalAvailabilityPct": null,
+      "providerRankingVerified": false,
+      "fullMarketCoverageVerified": false
+    },
+    "fullJsonSha256": "2ec014ef127e797d747c7e867c3fce5e99a8184335877b63c20dec217df1b1e4"
+  },
+  "observed-readiness": {
+    "mode": "read-only-registered-source-readiness-evidence",
+    "auditedAt": "2026-12-11T03:04:43.011Z",
+    "status": "observational-evidence-unverified",
+    "summary": {
+      "registeredRoutes": 126,
+      "cataloguedPublisherGroups": 73,
+      "unresolvedUpstreamRoutes": 8,
+      "sharedPublisherGroups": 18,
+      "sharedPublisherRoutes": 63,
+      "singleRoutePublisherGroups": 55,
+      "candidateRegistrationOnlyRoutes": 96,
+      "namedAdapterCodeReviewedRoutes": 25,
+      "genericGatewayContractRoutes": 2,
+      "manualImportContractRoutes": 3,
+      "namedAdapterNotReviewedRoutes": 0,
+      "staticBusinessAnalysisPathRoutes": 4,
+      "businessAnalysisExecutionRoutesVerified": 0,
+      "reportedExactRoutes": 3,
+      "attemptedExactRoutes": 3,
+      "observedExactRoutes": 3,
+      "successfulQuoteObservations": 0,
+      "recentQuotesAtAudit": 0,
+      "unreportedRoutes": 123,
+      "unattemptedRoutes": 123,
+      "unobservedRoutes": 123,
+      "observedUpstreamLabels": 3,
+      "independentlyAuthenticatedPublishers": 0,
+      "licensedLiveSources": 0,
+      "licensedLiveSourcesVerified": 0,
+      "sustainedAvailabilitySourcesVerified": 0,
+      "productionActiveSourcesVerified": 0,
+      "guardedResearchRoutes": 2,
+      "byAccess": {
+        "permission-review": 45,
+        "guarded-research": 2,
+        "registered-only": 50,
+        "credentials-required": 27,
+        "client-required": 2
+      },
+      "byMarket": {
+        "CN": 57,
+        "GLOBAL": 50,
+        "US": 11,
+        "HK": 2,
+        "KR": 1,
+        "JP": 5
+      },
+      "byEvidenceState": {
+        "not-probed": 123,
+        "historical-probe-only": 3
+      },
+      "byDeclaredIntegrationKind": {
+        "named-adapter": 25,
+        "candidate": 96,
+        "operator-import": 3,
+        "authorized-gateway": 2
+      }
+    },
+    "probeCoverage": {
+      "scope": "single-symbol-one-shot-public-endpoint-observation",
+      "eligibleExactRoutes": 3,
+      "reportedRoutes": 3,
+      "attemptedRoutes": 3,
+      "notAttemptedRoutes": 0,
+      "attemptCoveragePct": 100,
+      "successfulQuotes": 0,
+      "freshAtReport": 0,
+      "recentAtAudit": 0,
+      "returnedQuoteRateAmongAttemptsPct": 0,
+      "freshRateAmongAttemptsPct": 0,
+      "missingOrFailedAttempts": 3,
+      "clockRejectedAttempts": 0,
+      "elapsedObservationCount": 3,
+      "longitudinalAvailabilityPct": null,
+      "providerRankingVerified": false,
+      "fullMarketCoverageVerified": false
+    },
+    "fullJsonSha256": "bfe68cb43a5e85bf80cd431a3fca708b99e8661b7c4bb5d082c096d633f782cb"
+  }
+}

@@ -1,0 +1,290 @@
+{
+  "mode": "isolated-fixed-one-shot-research",
+  "results": [
+    {
+      "id": "akshare-docs",
+      "url": "https://akshare.akfamily.xyz/data/stock/stock.html",
+      "observedAt": "2026-12-11T02:59:27.675483+00:00",
+      "authorizationVerified": false,
+      "productionVerified": false,
+      "httpStatus": 200,
+      "bytesRead": 39912,
+      "complete": true,
+      "prefixSha256": "754dfbab528863fea4b943259d80e0944e8f02705c57914f0704d4a95ffee8af",
+      "contentType": "text/html; charset=utf-8",
+      "title": [
+        "股票数据 &#8212; AKShare 1.20.76 文档"
+      ],
+      "keywordCounts": {
+        "积分": 0,
+        "频次": 0,
+        "免费": 0,
+        "授权": 0,
+        "禁止": 0,
+        "许可": 0,
+        "版权": 0,
+        "redistribut": 0,
+        "qfq": 0,
+        "klines": 0
+      },
+      "status": "bounded-response",
+      "elapsedMs": 226
+    },
+    {
+      "id": "tushare-permission",
+      "url": "https://tushare.pro/document/1?doc_id=108",
+      "observedAt": "2026-12-11T02:59:27.901264+00:00",
+      "authorizationVerified": false,
+      "productionVerified": false,
+      "httpStatus": 200,
+      "bytesRead": 29780,
+      "complete": true,
+      "prefixSha256": "cbc0eb61b97adb2cc00c5f28b2fea7535530f2abc2ec67b02117a7a9610f8793",
+      "contentType": "text/html; charset=UTF-8",
+      "title": [
+        "Tushare数据"
+      ],
+      "keywordCounts": {
+        "积分": 13,
+        "频次": 4,
+        "免费": 1,
+        "授权": 0,
+        "禁止": 0,
+        "许可": 1,
+        "版权": 0,
+        "redistribut": 0,
+        "qfq": 0,
+        "klines": 0
+      },
+      "status": "bounded-response",
+      "elapsedMs": 2295
+    },
+    {
+      "id": "eastmoney-terms",
+      "url": "https://about.eastmoney.com/home/terms",
+      "observedAt": "2026-12-11T02:59:30.195801+00:00",
+      "authorizationVerified": false,
+      "productionVerified": false,
+      "httpStatus": 302,
+      "status": "redirect-refused",
+      "elapsedMs": 859
+    },
+    {
+      "id": "tencent-terms",
+      "url": "https://www.qq.com/contract.shtml",
+      "observedAt": "2026-12-11T02:59:31.055143+00:00",
+      "authorizationVerified": false,
+      "productionVerified": false,
+      "httpStatus": 301,
+      "status": "redirect-refused",
+      "elapsedMs": 960
+    },
+    {
+      "id": "sina-terms",
+      "url": "https://finance.sina.com.cn/other/src/sinafinance.shtml",
+      "observedAt": "2026-12-11T02:59:32.015622+00:00",
+      "authorizationVerified": false,
+      "productionVerified": false,
+      "httpStatus": 404,
+      "status": "http-error",
+      "elapsedMs": 1713
+    },
+    {
+      "id": "ths-public",
+      "url": "https://data.10jqka.com.cn/",
+      "observedAt": "2026-12-11T02:59:33.728999+00:00",
+      "authorizationVerified": false,
+      "productionVerified": false,
+      "httpStatus": 200,
+      "bytesRead": 78325,
+      "complete": true,
+      "prefixSha256": "d239e900cbeb9a6135ab3cd43cfe2a589e38bb15a8a33d1f5e57901fcc6a6d13",
+      "contentType": "text/html; charset=gbk",
+      "title": [
+        "ͬ��˳��������_ͬ��˳������"
+      ],
+      "keywordCounts": {
+        "积分": 0,
+        "频次": 0,
+        "免费": 0,
+        "授权": 0,
+        "禁止": 0,
+        "许可": 0,
+        "版权": 0,
+        "redistribut": 0,
+        "qfq": 0,
+        "klines": 0
+      },
+      "status": "bounded-response",
+      "elapsedMs": 2262
+    },
+    {
+      "id": "sse-master",
+      "url": "https://www.sse.com.cn/assortment/stock/list/share/",
+      "observedAt": "2026-12-11T02:59:35.990928+00:00",
+      "authorizationVerified": false,
+      "productionVerified": false,
+      "httpStatus": 200,
+      "bytesRead": 26211,
+      "complete": true,
+      "prefixSha256": "ec69852b375f01def07a31c60477b328c796c7e76a426ca5fbd43e9c40cfe9a6",
+      "contentType": "text/html",
+      "title": [
+        "股票与存托凭证  | 上海证券交易所"
+      ],
+      "keywordCounts": {
+        "积分": 0,
+        "频次": 0,
+        "免费": 0,
+        "授权": 0,
+        "禁止": 1,
+        "许可": 0,
+        "版权": 1,
+        "redistribut": 0,
+        "qfq": 0,
+        "klines": 0
+      },
+      "status": "bounded-response",
+      "elapsedMs": 2062
+    },
+    {
+      "id": "szse-master",
+      "url": "https://www.szse.cn/market/product/stock/list/index.html",
+      "observedAt": "2026-12-11T02:59:38.052882+00:00",
+      "authorizationVerified": false,
+      "productionVerified": false,
+      "httpStatus": 200,
+      "bytesRead": 27632,
+      "complete": true,
+      "prefixSha256": "ce51450c3072976fb40683cc66f48eb7bb62da260b056383f2114065502579fd",
+      "contentType": "text/html",
+      "title": [
+        "深交所主页"
+      ],
+      "keywordCounts": {
+        "积分": 0,
+        "频次": 0,
+        "免费": 0,
+        "授权": 0,
+        "禁止": 0,
+        "许可": 0,
+        "版权": 0,
+        "redistribut": 0,
+        "qfq": 0,
+        "klines": 0
+      },
+      "status": "bounded-response",
+      "elapsedMs": 4218
+    },
+    {
+      "id": "bse-master",
+      "url": "https://www.bse.cn/nq/listedcompany.html",
+      "observedAt": "2026-12-11T02:59:42.270969+00:00",
+      "authorizationVerified": false,
+      "productionVerified": false,
+      "httpStatus": 200,
+      "bytesRead": 9497,
+      "complete": true,
+      "prefixSha256": "94e92857e6c3088d0b99c14701a06549539ce1ca6661dcce8006c404c09790b8",
+      "contentType": "text/html",
+      "title": [
+        "股票列表 - 北京证券交易所"
+      ],
+      "keywordCounts": {
+        "积分": 0,
+        "频次": 0,
+        "免费": 0,
+        "授权": 0,
+        "禁止": 2,
+        "许可": 0,
+        "版权": 0,
+        "redistribut": 0,
+        "qfq": 0,
+        "klines": 0
+      },
+      "status": "bounded-response",
+      "elapsedMs": 2587
+    },
+    {
+      "id": "cninfo-public",
+      "url": "https://www.cninfo.com.cn/",
+      "observedAt": "2026-12-11T02:59:44.857911+00:00",
+      "authorizationVerified": false,
+      "productionVerified": false,
+      "httpStatus": 200,
+      "bytesRead": 108145,
+      "complete": true,
+      "prefixSha256": "9e732fa57c91e17dbf95c62f2a470ebc1fbba913ad32de839eaf3a377029dbbc",
+      "contentType": "text/html;charset=utf-8",
+      "title": [
+        "巨潮资讯网"
+      ],
+      "keywordCounts": {
+        "积分": 0,
+        "频次": 0,
+        "免费": 0,
+        "授权": 1,
+        "禁止": 0,
+        "许可": 0,
+        "版权": 1,
+        "redistribut": 0,
+        "qfq": 0,
+        "klines": 0
+      },
+      "status": "bounded-response",
+      "elapsedMs": 6741
+    },
+    {
+      "id": "baostock-package",
+      "url": "https://pypi.org/pypi/baostock/json",
+      "observedAt": "2026-12-11T02:59:51.598741+00:00",
+      "authorizationVerified": false,
+      "productionVerified": false,
+      "httpStatus": 200,
+      "bytesRead": 26538,
+      "complete": true,
+      "prefixSha256": "bd986084fcfb1f5ef763692878887f1c66ad6cb9bea3450b0c445b5b6bd92293",
+      "contentType": "application/json",
+      "title": [],
+      "keywordCounts": {
+        "积分": 0,
+        "频次": 0,
+        "免费": 0,
+        "授权": 0,
+        "禁止": 0,
+        "许可": 0,
+        "版权": 0,
+        "redistribut": 0,
+        "qfq": 0,
+        "klines": 0
+      },
+      "status": "bounded-response",
+      "elapsedMs": 102
+    },
+    {
+      "id": "tencent-history",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600000,day,,,5,qfq",
+      "observedAt": "2026-12-11T02:59:51.700387+00:00",
+      "authorizationVerified": false,
+      "productionVerified": false,
+      "httpStatus": 501,
+      "status": "http-error",
+      "elapsedMs": 4059
+    },
+    {
+      "id": "eastmoney-history",
+      "url": "https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=1.600000&klt=101&fqt=0&beg=20261201&end=20261210&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56,f57",
+      "observedAt": "2026-12-11T02:59:55.759316+00:00",
+      "authorizationVerified": false,
+      "productionVerified": false,
+      "httpStatus": 503,
+      "status": "http-error",
+      "elapsedMs": 1382
+    }
+  ],
+  "retries": 0,
+  "redirectsFollowed": 0,
+  "credentialsUsed": false,
+  "canTrade": false,
+  "canNotify": false
+}
