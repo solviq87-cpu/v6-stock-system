@@ -1,5 +1,7 @@
 > EXT-7616516675-P1：C沿#168/7616781272修复每日同步诊断失败前误记完成、同timer诊断互相阻断。基线dev1c4fc67c，独立fix/fayo-diagnostic-retry-20261211；新7行为旧5失败/2通过、修后7/7；原准确性23/23、卡片42/42、guard5/5通过。可信度旧夹具未声明decisionEligible，在原基线同样27/28；补真实资格及false/未知反例后30/30，未放宽门禁。只改原同步生命周期，不机械加guard、改策略/发送/存储或UI；准确完整门禁/正常合并及生产另核。证据见V6_BO/docs/validation/fayo-system-health-20261210/external-patch-7616516675/README.md。回退仅本增量，保全部合法业务档案、A/D/C并行成果和原18域/保新回滚条件；零新增费用。
 
+> 2026-12-11 外部补丁原EXT-7616516675-P0：multi-source-price-consensus复用原入口补可选OHLC/量额及投影前逐源否决；原公共probe volume必填合同不变。旧最终59项45过14失败，新关联106/106与check通过，独审97子集保原身份；源/回归/失败/边界及C集成验收见docs/validation/fayo-system-health-20261210/external-patch-p0-20261211/README.md。仅代码完成，准确组合完整门禁/合并/生产另验，不挤入A/D冻结头；P1 C/#1022、P2 D/#1019不抢改。原策略/许可/发送/数据格式保持，回退仅程序增量，保全部合法历史，费用0。
+
 > 2026-12-11 原行情容灾补缺：market-request-governor的私有冷却状态复用原bounded-evidence-json作非阻塞有界读取；16KiB/schema/owner/0600/nlink及供应商冷却保持。原41/41、消费者34/34、现有策略复盘合同54/54与check通过；准确完整门禁及生产另验，非真机/送达/全域恢复验收。无格式迁移、新源或费用；回退仅程序增量，保全部状态/历史。证据沿docs/validation/fayo-system-health-20261210/market-state-read-20261211/README.md，#168/7616095683；不抢A1009收口窗口，生产唯一主体及18域/保新回滚门禁不变。
 
 > D最终组合：#1019/878已准确17绿/15365及全浏览器通过，因dev新入DTL#1016/1c4，正常继承其22原提交/研究与回归，D运行代码不变；两交接保双方。只新准确头必要门禁后合并，未生产操作/新增费用，D结束条件及原外阻仍沿LIVE_TERMINAL最终章。

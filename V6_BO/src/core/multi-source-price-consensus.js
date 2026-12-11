@@ -26,6 +26,20 @@ const badEvidence=value=>value&&(
  value.tradable===false||
  ['retractedAt','revokedAt','supersededAt','invalidatedAt'].some(k=>value[k]!=null));
 const validClock=v=>Number.isSafeInteger(v)&&v>0&&v<8e15;
+// Optional normalized same-quote fields are not required by price-only feeds.
+// Explicit contradictions still veto this publisher before any schema projection.
+function quoteBarConsistent(quote){
+ if(!quote||typeof quote!=='object')return false;
+ const prices=['open','high','low','close'];
+ if(prices.some(k=>quote[k]!=null&&(!Number.isFinite(quote[k])||quote[k]<=0))||
+    ['volume','amount'].some(k=>quote[k]!=null&&(!Number.isFinite(quote[k])||quote[k]<0)))return false;
+ const observations=[quote.price,...['open','close'].map(k=>quote[k])].filter(v=>v!=null);
+ if(quote.high!=null&&observations.some(v=>v>quote.high)||
+    quote.low!=null&&observations.some(v=>v<quote.low)||
+    quote.high!=null&&quote.low!=null&&quote.low>quote.high)return false;
+ // previousClose is a different session; a lawful opening gap may exceed it.
+ return true;
+}
 function receiptEvidence(source,quote,now){
  const claims=[source,quote].filter(x=>x&&Object.hasOwn(x,'receivedAt')).map(x=>x.receivedAt);
  const values=claims.filter(v=>v!=null);
@@ -116,7 +130,7 @@ function fuseMultiSourcePrices({code,now,sources,priceToleranceBps=30,previousCl
    if(!q||q.code!==code||q.exchange!==expectedExchange||q.currency!=='CNY'||
     q.adjustment!=='unadjusted'||!['normal','market-state-unverified'].includes(q.status)||
     !Number.isFinite(q.price)||q.price<=0||!Number.isFinite(q.previousClose)||
-    q.previousClose<=0||!Number.isSafeInteger(q.quoteAt)||q.quoteAt<=0)
+    q.previousClose<=0||!quoteBarConsistent(q)||!Number.isSafeInteger(q.quoteAt)||q.quoteAt<=0)
     reason='invalid-quote';
    else if(badEvidence(s)||badEvidence(q))reason='contradictory-quote-evidence';
    else if(q.quoteAt>now)reason='future-quote';
@@ -231,15 +245,16 @@ async function checkMultiPublicPrices(config={}){
  let projected,originalVetoes=new Set(),originalQuoteReceipts=new Map();
  try{
   const raw=await probe({code,providers:PUBLIC_IDS});
-  projected=projectProbe(raw,currentClock());
   // The projection retains each validated provider receipt, including dated
   // observations; its batch clock never substitutes for missing receipts.
-  // Structural projection intentionally drops non-schema fields; never lose an original veto.
-  for(const row of raw.sources){
+  // Structural projection drops extras; inspect each original quote first.
+  // This does not make absent OHLC mandatory or attach another source's veto.
+  for(const row of Array.isArray(raw?.sources)?raw.sources:[]){
    const original=row.snapshot?.quotes?.[0]??row.lastQuote;
-   if([raw,row,row.snapshot,original].some(badEvidence))originalVetoes.add(row.id);
+   if([raw,row,row.snapshot,original].some(badEvidence)||original&&!quoteBarConsistent(original))originalVetoes.add(row.id);
    if(original&&Object.hasOwn(original,'receivedAt'))originalQuoteReceipts.set(row.id,original.receivedAt);
   }
+  projected=projectProbe(raw,currentClock());
  }catch{projected={sources:[]};originalVetoes=new Set();originalQuoteReceipts=new Map();}
  const sources=PUBLIC_IDS.map(id=>{
   const s=projected.sources.find(item=>item.id===id);
