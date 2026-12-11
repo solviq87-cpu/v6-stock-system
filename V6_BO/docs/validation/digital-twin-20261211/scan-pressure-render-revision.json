@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "scope": "future render and measurement metadata clarification only; no workload or algorithm change; no new scans run",
+  "baselineRunId": "baseline",
+  "baselineSourceCommit": "1a72915445ab84f59efc350c660be91cc7c42543",
+  "preservedDriver": {
+    "archive": "scan-pressure-driver-baseline.cjs.gz",
+    "compressedSha256": "6f1244abcd5003a7adde829d3b5af02a74c8dcdf3eb905f3d537010ce6cdff62",
+    "uncompressedSha256": "6aca8e856817b8a967d8ce7ee5b43433dccc77da944137ac0fc50ca6a61fee43",
+    "matchesArchivedPlanDriverSha256": true
+  },
+  "currentDriver": {
+    "path": "scan-pressure.cjs",
+    "sha256": "c67b8f0d8d8b646b1d83682534fba0a468efb18c210187a0eb81b676c07db444",
+    "runtimeBenchmarkExecuted": false,
+    "syntaxChecked": true
+  },
+  "preservedEvidenceHashes": {
+    "scan-pressure-baseline-summary.json": "72b763a953b9564f3d4c5aadf43a9035338d40c715e4419eac4239111d838f1e",
+    "scan-pressure-baseline.md": "05351d06844bbb10fa7dad7c57a4f9e36c142fb35f898d27eb08dea57c0a6b12",
+    "scan-pressure-baseline-up-100.json": "e776b05154ae9f3a50c9dc84dde560230b89eba44469576a44f5c8bab1dff7fd",
+    "scan-pressure-baseline-up-1000.json": "f8e46a72a96ca8e1a70f7addf693a6c4467cd270ea8815ec085a83e602482c59",
+    "scan-pressure-baseline-up-5000.json": "e8e9fa5908b7b10799696a56b3ca2c05ecfe71ef472bc9a117902e995779db33",
+    "scan-pressure-baseline-down-100.json": "495f5238d6359b3b59123dbe825484b631e42a6d72887f9bc37435329a1410bc",
+    "scan-pressure-baseline-down-1000.json": "593e60ef8eea41202eaa2c98be7fc81e5da60b68d6e8c352abcc3eea2b3ff2d8",
+    "scan-pressure-baseline-down-5000.json": "9d775ea008089167dc97b148dd5119a7cdbafc4a6b84ae23e8c4f623c37b84b6",
+    "scan-pressure-baseline-up-1000-repeat.json": "1a645488a24df2da87f6c818f6b4289c9b32a80780ccb4e3df13f70ab798b454",
+    "scan-pressure-baseline-strict-up-100.json": "10452c79d2f83787642c43359d1b2b3bcec1e4ccedd18dde5b8e924f851495af"
+  },
+  "corrections": [
+    "future eligible label means original scanner, not all formal production strategies",
+    "RSS sampling happens after scan and projection construction, before projection hash/final output; no post-exit lifetime-peak claim",
+    "old case metrics, summary, original Chinese report and source implementation identities remain byte-for-byte unchanged"
+  ],
+  "checkerResolution": "For the archived baseline, verify the gzip-decoded source hash equals summary.plan.driverSha256; separately bind current driver to currentDriver.sha256. Never relabel old measurements as a run of the revised driver.",
+  "noNewPerformanceResult": true,
+  "canTrade": false,
+  "canNotify": false
+}

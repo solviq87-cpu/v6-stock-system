@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "scope": "original DTL80 10/21/25, limited two-index-one-stock retrospective description",
+  "ledgerComment": 7615073455,
+  "sourceRepositoryHeadAtExecution": "1a72915445ab84f59efc350c660be91cc7c42543",
+  "commands": [
+    {
+      "command": [
+        "python3",
+        "V6_BO/tests/helpers/deny-network-connect.py",
+        "node",
+        "--max-old-space-size=512",
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence.cjs"
+      ],
+      "exitCode": 0,
+      "stdout": "{\"status\":\"retrospective-description-only\",\"resultFingerprint\":\"5bfe22ffe8113afdc377e67f7bc0c9ffcc744596ee61df91d424768b04ba6f52\",\"consistency\":{\"shanghai\":{\"maxGap\":0.00497688588179257,\"violations\":0},\"shenzhen\":{\"maxGap\":0.00496601690824372,\"violations\":0}}}",
+      "stderr": "",
+      "outerTimeoutMs": 55000
+    },
+    {
+      "command": [
+        "python3",
+        "V6_BO/tests/helpers/deny-network-connect.py",
+        "python3",
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence-verify.py"
+      ],
+      "exitCode": 0,
+      "stdout": "{\"status\": \"matched\", \"pairs\": 119, \"mismatches\": 0, \"maxNumericDifference\": \"2.51474336283186E-14\"}",
+      "stderr": "",
+      "outerTimeoutMs": 55000
+    },
+    {
+      "command": [
+        "python3",
+        "V6_BO/tests/helpers/deny-network-connect.py",
+        "node",
+        "--max-old-space-size=512",
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence.cjs",
+        "--render"
+      ],
+      "exitCode": 0,
+      "stdout": "{\"rendered\":\"INDEX_DIVERGENCE.md\",\"resultFingerprint\":\"5bfe22ffe8113afdc377e67f7bc0c9ffcc744596ee61df91d424768b04ba6f52\"}",
+      "stderr": "",
+      "outerTimeoutMs": 55000
+    }
+  ],
+  "limits": {
+    "nodeMaxOldSpaceMiB": 512,
+    "pythonAddressSpaceMiB": 512,
+    "outerTimeoutMs": 55000,
+    "network": "existing child-only kernel seccomp deny-network-connect harness"
+  },
+  "files": {
+    "index-divergence.cjs": "5797c6d31726481d33b318001914151caa69170f12d6befab03b9ffdc3bc4d17",
+    "index-divergence-verify.py": "ca3238ec809b28b0fc20465d366571ca58a13c0311614592e196371ecb298bb6",
+    "index-divergence-result.json": "ea5b7195612d645e23f3a8fcc0ec88d9deab0155ade88b4354d96c82cd47a0aa",
+    "index-divergence-independent.json": "3e48aebdf44aa57ddd966ac658020ab18a123ef216b42dd8938ffbb6e348dca8",
+    "INDEX_DIVERGENCE.md": "e8eed30ed8de217fe33fc16378515bbdd4c67270507fd67904b5465e4bfed5ee"
+  },
+  "productionChanged": false,
+  "canTrade": false,
+  "canNotify": false
+}
