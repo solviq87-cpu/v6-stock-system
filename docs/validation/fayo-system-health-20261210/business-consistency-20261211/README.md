@@ -89,3 +89,10 @@ node --test --test-reporter=tap tests/pick-producer-freeze.test.js tests/radar-n
 `node docs/validation/fayo-system-health-20261210/business-consistency-20261211/verify-notice.cjs`隔离执行原server buildYiErMessage/fuseLine，仅检查资金行，不加载server、不启动任何传输。真实000521标量投影mainInflow=0；另两项明确合成控制仅将该字段改null或删除。三者都输出“主力净流入 0万 · 封单 1.2亿”，原结果/准确serverSHA见notice-consumption.json。S/当天日期/空经验表仅隔离格式上下文，不作为真实生产名单、统计或完整消息计数；只认证被检查资金行的原函数行为。
 
 真实行无资金来源/原时钟，不能认证0是合法资金观测；但这也不证明其原上游必然缺失。原scanYiEr/scanLianban还存在snap ? (snap.mainInflow || 0) : 0路径，故修复应由原C资金/通知owner同时处理producer与展示合同，保留合法零/未知/失败、资金原时点及来源。已交#168/7616635720，不在本线重复改模块、策略、通知门禁或生产。未声称真实发送或收件。
+
+
+## #1020真实收口回执
+
+准确dcc79134的CI48756637746全部12作业成功，原生15337/15337、fail/cancel/skip0；完整browser48756637738/149885655296成功。合并前最新dev1c4fc67c，39个最新检查及1状态上下文全部success、源码树ebafc97fbb57baa7930ebe4d620bc3014c89e2af。2026-12-11T10:04:58Z正常合并ead8b820e11cb1a09c10f4cd7dec260d3c756806，实合树与受测/预演完全相同；没有强推/绕门禁/生产操作。原旧459和草稿阶段回执只属其身份，不覆写失败。
+
+本业务附件现正常继承该真实合并dev，原两个交接冲突保双方；10份实际消费源/CSS身份与封存时完全一致，既有有效浏览器/算术证据继承，不重复跑市场实验。运行源、策略、权限、配置、任务、SW无本附件增量。1020-final-gate/merge及CI/browser摘录分别保准确身份和有限范围，摘录不是完整原日志归档，原GitHub作业是原始入口。原C/A/D剩余正式条件已交唯一共享#168，未新增专项分母或发布本附件到生产。
