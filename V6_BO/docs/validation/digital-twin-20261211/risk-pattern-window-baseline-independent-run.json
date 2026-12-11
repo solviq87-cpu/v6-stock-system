@@ -1,0 +1,28 @@
+{
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "elapsedSecondsWholeChild": 0.12288469899976917,
+  "postExitRusage": {
+    "maxRssKiB": 18512,
+    "userSeconds": 0.10362199999999999,
+    "systemSeconds": 0.015749
+  },
+  "stdout": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.stdout.log",
+    "sha256": "8b6012b51b8736c4885bf83d574fa518c0247935c43451c9205c58424a206f98",
+    "bytes": 120
+  },
+  "stderr": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.stderr.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "actual": {
+    "state": "differences-preserved",
+    "differences": 39,
+    "predicateStateComparisons": 720,
+    "newPriceLabelCalculations": 0
+  },
+  "parseError": null
+}

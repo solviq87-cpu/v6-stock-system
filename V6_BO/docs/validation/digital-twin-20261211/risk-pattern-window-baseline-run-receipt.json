@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "executionGitCommit": "d2afd7be7fc3ced8de541139ffb60e73bf49e268",
+  "runId": "baseline",
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-plan.json",
+      "sha256": "0d1ae19697aa1760674caa417aebf5744b3b1b2a2bcd95e71c9d1e1c26b02bf9",
+      "bytes": 5412
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-result.json",
+      "sha256": "6c9bfd77e313928c11cc47544d2e227f9e5e70b244ae5d29b94b1cd7ac951e78",
+      "bytes": 302073
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.py",
+      "sha256": "82c43965ff680f52a73a3a872198f37819c2583d2764b5c2ebba06392f556c4a",
+      "bytes": 20565
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.cjs",
+      "sha256": "c9b44aa114ce915764d8ac0c90277f2c5fd9ee789c44fd3cf295d6165e5b9ade",
+      "bytes": 6658
+    },
+    {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73",
+      "bytes": 1753
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.md",
+      "sha256": "68a1b1386c7ee86357f7e4863d963e784469339e89a49e582aca8dea7d655d86",
+      "bytes": 5228
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+      "sha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+      "bytes": 40538
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-public.json",
+      "sha256": "ea77eb0ef50564d0155415db592f03e91dfacb6769647eed3cb7664527c78986",
+      "bytes": 648462
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-plan.json",
+      "sha256": "12335f764d3f8e97a2cea66c79d7129dde6a6d392b432139950dbe2e904bd984",
+      "bytes": 167912
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.stdout.log",
+      "sha256": "63738ae93b4a6ad3894aab2d8a5ca37608f10478e012a618a4dabd3e20933bc5",
+      "bytes": 188658
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.json",
+      "sha256": "9d2af47d98cee64ba4e8264e9781f53bd3272764b0fa1f9272e2ac106df352be",
+      "bytes": 8564
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent-run.json",
+      "sha256": "0bccb3f02d94b3fecfe5fa80fee6c021b1a9028d31f4f859c6c32255baf788ce",
+      "bytes": 862
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.stdout.log",
+      "sha256": "8b6012b51b8736c4885bf83d574fa518c0247935c43451c9205c58424a206f98",
+      "bytes": 120
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ],
+  "originalFunctionNodeGroups": 1,
+  "independentPythonGroups": 1,
+  "newPriceLabelCalculations": 0,
+  "oldFiveTargetDefinitionsCalled": false,
+  "newMarketAcquisitions": 0,
+  "formalTrainingRuns": 0,
+  "independentMatureFormalEffectSamples": 0,
+  "realMessages": 0,
+  "realTrades": 0,
+  "privateOrRawPricesRepublished": false
+}

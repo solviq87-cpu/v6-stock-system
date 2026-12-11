@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "operation": "read-only-failure-archive-and-boundary-review-verification",
+  "command": "python V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.py --check baseline",
+  "exitCode": 0,
+  "stdout": "{\"verified\": true, \"runId\": \"baseline\", \"nodeExitCode\": 0, \"independentState\": \"differences-preserved\", \"newNodeRunsByCheck\": 0, \"newIndependentCalculationsByCheck\": 0, \"newPriceLabelsByCheck\": 0}\n",
+  "stderr": "",
+  "meaning": "static archive consistency only; independent computational exit1 is retained and not converted to pass",
+  "independentComputationalExitCode": 1,
+  "independentState": "differences-preserved",
+  "rawPredicateStateDifferences": 1,
+  "downstreamDifferenceRecords": 38,
+  "totalDifferenceRecords": 39,
+  "oldPreflightToolGzipDecodedHashMatches": true,
+  "newOriginalFunctionCalls": 0,
+  "newPrimaryGroups": 0,
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-boundary-review.json",
+      "sha256": "2455253376f1c09c0f1ada704384c47bdc5b330d77cc5b0a1af08f1dae505415",
+      "bytes": 2003
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review.md",
+      "sha256": "5732bc189e73b81408167091f8a15a01fdd18f029cb771e524e8a0da71c4868a",
+      "bytes": 2411
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-preflight.json",
+      "sha256": "64dab67b1377a129a61a471064764663e459602bcf27113b3221f73d353ba262",
+      "bytes": 945
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-preflight-v0.py.gz",
+      "sha256": "9dfa44fb3f54a20f9e30ac16dbc8e0fa39b9819daaec4b7425c49ee648f55d86",
+      "bytes": 8814
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-plan.json",
+      "sha256": "0d1ae19697aa1760674caa417aebf5744b3b1b2a2bcd95e71c9d1e1c26b02bf9",
+      "bytes": 5412
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-result.json",
+      "sha256": "6c9bfd77e313928c11cc47544d2e227f9e5e70b244ae5d29b94b1cd7ac951e78",
+      "bytes": 302073
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.json",
+      "sha256": "9d2af47d98cee64ba4e8264e9781f53bd3272764b0fa1f9272e2ac106df352be",
+      "bytes": 8564
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent-run.json",
+      "sha256": "0bccb3f02d94b3fecfe5fa80fee6c021b1a9028d31f4f859c6c32255baf788ce",
+      "bytes": 862
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-run-receipt.json",
+      "sha256": "4c9d6d321a942bbd8283686259de9c1fe5844718b4f7f3fd46732b4cf92b0e4f",
+      "bytes": 3691
+    }
+  ]
+}
