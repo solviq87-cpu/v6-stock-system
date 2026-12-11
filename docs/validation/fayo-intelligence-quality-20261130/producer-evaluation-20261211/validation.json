@@ -1,0 +1,31 @@
+{
+  "baseline": "d700698516c00f33ca6279b31f89775964cb7b11",
+  "tests": {
+    "producer": 23,
+    "related": 51,
+    "existingLearningRuntime": 36
+  },
+  "productionVerified": false,
+  "logs": {
+    "producer-before.tap": {
+      "sha256": "4313507fe5454332a5b26d925390a6f6af45f68412c1b8916437369bb4ca475d",
+      "bytes": 3619
+    },
+    "producer-after.tap": {
+      "sha256": "65adc4629dab765eaee7fef0b51cc4036944864512704a52952da2586f955a6e",
+      "bytes": 2808
+    },
+    "producer-related.tap": {
+      "sha256": "46705dc69df4c4ce84e46d94ff3d093a651153afa0b6ce6bb8a77db33ae1f3ea",
+      "bytes": 5786
+    },
+    "learning-runtime-verification.tap": {
+      "sha256": "80cfa55a2fb7264a47aa781ca44380e002c4a2d83b80f82a0dd95c8c88bfbc97",
+      "bytes": 3593
+    },
+    "producer-check.log": {
+      "sha256": "0e4b246340311c04c175558d01f88b3cc7fbab9b07e0f7174fa462b93dbff776",
+      "bytes": 3188
+    }
+  }
+}
