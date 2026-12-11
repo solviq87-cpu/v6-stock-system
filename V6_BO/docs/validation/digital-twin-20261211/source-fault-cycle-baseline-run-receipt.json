@@ -1,0 +1,55 @@
+{
+  "operation": "original-source-fault-cycle-one-group",
+  "sourceCommit": "1344938b2e37995aa253e7753a52552a081aab59",
+  "runId": "baseline",
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-plan.json",
+      "sha256": "40ea51b3094f9d041bb9715690359df9691085f595345f0a9d00726743ba4e39",
+      "bytes": 395486
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-result.json",
+      "sha256": "d94beee45dbe409c021d82fe0614cff829c749fee434c58536a6f5ca76025405",
+      "bytes": 91510
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline.stdout.log",
+      "sha256": "9a2378745ead576ce659ad8b5c5e8fde1ff15a51eaa7b4de41672e3612d9a35c",
+      "bytes": 52216
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline.md",
+      "sha256": "095e952053959510c87175197f99a4afda00d23ba15b43c4fd1fbfdf5eeb7b08",
+      "bytes": 3904
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle.py",
+      "sha256": "c0cd11ea17bc0afd3b26e9477b997b955127d859becb37fdbbb1f929d34d8de6",
+      "bytes": 15089
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle.cjs",
+      "sha256": "696e45348f78856402f8892817202aab015daecb1b2b1647a563ef7f5ef05eb1",
+      "bytes": 12232
+    },
+    {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73",
+      "bytes": 1753
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-preflight.json",
+      "sha256": "7537d93b34fb60ff3e308efa8aba014df1e6c3e10ad64d8723beeb88a5acadcd",
+      "bytes": 1087
+    }
+  ],
+  "businessGroupsAttempted": 1,
+  "automaticRetries": 0,
+  "newBusinessGroupsDuringVerification": 0
+}
