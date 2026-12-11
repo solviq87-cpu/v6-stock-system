@@ -1,0 +1,29 @@
+{
+  "scope": "exact-synthetic-clock-regression-logs",
+  "items": [
+    {
+      "path": "clock-after.tap.gz",
+      "uncompressedBytes": 8127,
+      "sha256": "de526bca44a9a384db2bccb6436ec11fc04e9abf177b802f23f738479adee689",
+      "compressedSha256": "967b8e7ec7f12a41d338b9e8f91c52186ece0157b8333a6e7a4cdb040621ef04"
+    },
+    {
+      "path": "clock-review-after.tap.gz",
+      "uncompressedBytes": 8645,
+      "sha256": "26f22996bfe3f8daff6775d7c4a4dd212ff37f904dd9427945da45f317de5187",
+      "compressedSha256": "38199d6d1230da1a5c78fdb6d26f7880e6e318236c2d706aa81626a500c1984e"
+    },
+    {
+      "path": "clock-review-before.tap.gz",
+      "uncompressedBytes": 5202,
+      "sha256": "58fa77f977a34011315572394fc850804320180a1255493e36add7bf00e9f316",
+      "compressedSha256": "3b0b25f97f036d9b9483f16aa464e308efa9d9014b8bac09920832994c91abeb"
+    },
+    {
+      "path": "clock-before.tap.gz",
+      "uncompressedBytes": 9637,
+      "sha256": "408820634b80b60cd827a1450cece6406f30b1e290bff5d4d26da015f379ef6f",
+      "compressedSha256": "b357496b64b365607df5dae87b61206a7b4a833238c981d7d5925c4daa292fe3"
+    }
+  ]
+}
