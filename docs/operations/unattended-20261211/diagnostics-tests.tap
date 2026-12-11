@@ -1,0 +1,31 @@
+✔ a declared task that never registers is detected separately from an idle registered timer (2.332225ms)
+✔ a previously returning callback becomes overdue without a new receipt (0.751209ms)
+✔ never-settling callback is detected without releasing original task or auto-retry (0.257904ms)
+✔ throw and promise rejection are not swallowed by the observer (0.872578ms)
+✔ backward wall clock does not report current callback health (0.379362ms)
+✔ duplicate registration or forged projection is not certified (0.837645ms)
+✔ real server registration uses a declared schedule before startup and does not await multi-minute full-market retry (40.929711ms)
+✔ scheduler labels cannot fabricate registration, completion or active counters (1.319369ms)
+✔ old callback receipts cannot masquerade as current scheduler health (1.487799ms)
+✔ persistent grant debits before each attempt and never silently refills (20.638485ms)
+✔ missing, malformed, out-of-month and insecure grants fail closed (2.040673ms)
+✔ two processes sharing one grant cannot both spend its last four cells (95.576116ms)
+✔ recent actual failure is visible, zero results and old failures are not faults (2.280137ms)
+✔ missing news coverage and rejected push are distinct from gateway acceptance (0.312287ms)
+✔ unknown labels, future clocks and invalid clocks cannot produce notices (3.037286ms)
+✔ actual original pool execution failure reaches health collector without TASK_RULE or raw errors (15.402576ms)
+✔ source unknown is visible while normal zero results, superseded and active stages are not faults (0.872033ms)
+✔ trace requires bounded original scope, allowed stage and valid nonfuture interval (0.529181ms)
+✔ the original funds supplement reports incomplete evidence without leaking supplier errors or claiming current time (0.364507ms)
+✔ a prior scan/news warning does not suppress the original private funds warning and repeated warnings stay bounded (25.089982ms)
+✔ actual asynchronous failure and uncertain outcomes reach health with distinct labels, not a fake delivery result (0.63169ms)
+✔ the original health sender consumes real private audit receipts and retains unknown or accepted claims (22.07476ms)
+✔ the actual minute tick captures failures before sending and does not suppress later faults with an early news warning (15.791838ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 235.032656

@@ -1,0 +1,26 @@
+{
+  "sourceHead": "754763bda9086edcfc28dca98d2d8099c29df20d",
+  "results": [
+    {
+      "kind": "public",
+      "simulatedElapsedMs": 30000,
+      "requests": 2,
+      "receipts": 1,
+      "oldRequestBytes": 1966080,
+      "oldRequestDestroyed": 0,
+      "liveRequests": 2,
+      "realNetworkCalls": 0
+    },
+    {
+      "kind": "private",
+      "simulatedElapsedMs": 30000,
+      "requests": 2,
+      "receipts": 1,
+      "oldRequestBytes": 1966080,
+      "oldRequestDestroyed": 0,
+      "liveRequests": 2,
+      "realNetworkCalls": 0
+    }
+  ],
+  "scope": "Previously observed synthetic baseline; not a production incident or current acceptance."
+}

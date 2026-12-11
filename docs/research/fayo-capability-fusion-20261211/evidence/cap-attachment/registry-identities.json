@@ -1,0 +1,2347 @@
+{
+  "revision": "2c9fdbb07a84915b387294cca44d5bb848c5f73e",
+  "registries": [
+    "V6_BO/config/data-source-registry-2026.json",
+    "V6_BO/config/data-source-catalog.json",
+    "V6_BO/config/intelligence-skills.json",
+    "V6_BO/config/deep-research-tasks.json",
+    "V6_BO/config/open-model-library-20261114.json",
+    "V6_BO/config/public-model-comparison-20261114.json",
+    "V6_BO/strategies/extended-factor-pack.json",
+    "V6_BO/strategies/public-research-factors.json",
+    "V6_BO/strategies/a-share-strategy-pack.json",
+    "V6_BO/strategies/research-playbooks.json",
+    "V6_BO/strategies/research36.json",
+    "V6_BO/src/core/shortline-factor-catalog.json"
+  ],
+  "entries": [
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/0",
+      "id": "eastmoney-financials",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/1",
+      "id": "eastmoney-stock-flow",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/2",
+      "id": "eastmoney",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/3",
+      "id": "tencent",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/4",
+      "id": "sina",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/5",
+      "id": "tencent-global",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/6",
+      "id": "sina-global",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/7",
+      "id": "baostock",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/8",
+      "id": "mootdx",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/9",
+      "id": "pytdx",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/10",
+      "id": "ashare",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/11",
+      "id": "efinance",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/12",
+      "id": "akshare-em-daily",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/13",
+      "id": "akshare-em-minute",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/14",
+      "id": "akshare-sina-minute",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/15",
+      "id": "akshare-sina-daily",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/16",
+      "id": "akshare-tencent-daily",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/17",
+      "id": "easyquotation-sina",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/18",
+      "id": "easyquotation-tencent",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/19",
+      "id": "ashare-tencent-route",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/20",
+      "id": "pytdx-quote-route",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/21",
+      "id": "stock-data-hub-efinance",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/22",
+      "id": "stock-data-hub-pytdx",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/23",
+      "id": "cnequity-em",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/24",
+      "id": "cnequity-official",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/25",
+      "id": "eastmoney-public-history",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/26",
+      "id": "cninfo",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/27",
+      "id": "sse-disclosure",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/28",
+      "id": "szse-disclosure",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/29",
+      "id": "bse-disclosure",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/30",
+      "id": "csrc-disclosure",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/31",
+      "id": "sse-calendar",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/32",
+      "id": "szse-calendar",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/33",
+      "id": "bse-calendar",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/34",
+      "id": "sw-industry",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/35",
+      "id": "china-index",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/36",
+      "id": "tushare",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/37",
+      "id": "rqdata",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/38",
+      "id": "joinquant",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/39",
+      "id": "ifind",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/40",
+      "id": "choice",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/41",
+      "id": "wind",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/42",
+      "id": "miniqmt",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/43",
+      "id": "tqsdk",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/44",
+      "id": "ctp",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/45",
+      "id": "shfe",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/46",
+      "id": "ine",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/47",
+      "id": "dce",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/48",
+      "id": "czce",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/49",
+      "id": "cffex",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/50",
+      "id": "gfex",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/51",
+      "id": "sge",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/52",
+      "id": "hkex",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/53",
+      "id": "sec-edgar",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/54",
+      "id": "yfinance",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/55",
+      "id": "yahooquery",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/56",
+      "id": "yfinance-hk",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/57",
+      "id": "stooq",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/58",
+      "id": "finance-datareader",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/59",
+      "id": "alpha-vantage",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/60",
+      "id": "twelve-data",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/61",
+      "id": "tiingo",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/62",
+      "id": "finnhub",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/63",
+      "id": "massive-polygon",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/64",
+      "id": "fmp",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/65",
+      "id": "eodhd",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/66",
+      "id": "nasdaq-datalink",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/67",
+      "id": "databento",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/68",
+      "id": "itick",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/69",
+      "id": "alltick",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/70",
+      "id": "fred",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/71",
+      "id": "alfred",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/72",
+      "id": "worldbank",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/73",
+      "id": "imf",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/74",
+      "id": "oecd",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/75",
+      "id": "bis",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/76",
+      "id": "ecb",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/77",
+      "id": "eurostat",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/78",
+      "id": "nbs",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/79",
+      "id": "pboc",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/80",
+      "id": "safe",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/81",
+      "id": "sse-fund",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/82",
+      "id": "szse-fund",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/83",
+      "id": "efinance-fund",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/84",
+      "id": "stock-data-hub-yfinance",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/85",
+      "id": "openbb",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/86",
+      "id": "qlib",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/87",
+      "id": "vnpy",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/88",
+      "id": "pykrx",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/89",
+      "id": "wbgapi",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/90",
+      "id": "fredapi",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/91",
+      "id": "pandas-datareader-fred",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/92",
+      "id": "pandas-datareader-worldbank",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/93",
+      "id": "boj-statistics",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/94",
+      "id": "boj-timeseries-json",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/95",
+      "id": "japan-estat",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/96",
+      "id": "jpx-equities",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/97",
+      "id": "jpx-calendar",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/98",
+      "id": "us-treasury-fiscal",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/99",
+      "id": "us-treasury-average-rates",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/100",
+      "id": "us-treasury-debt",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/101",
+      "id": "us-census",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/102",
+      "id": "us-bea",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/103",
+      "id": "us-bls",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/104",
+      "id": "us-eia",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/105",
+      "id": "us-cftc-cot",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/106",
+      "id": "us-cboe-vix",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/107",
+      "id": "us-treasury-yield-curve",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/108",
+      "id": "ecb-fx-daily",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/109",
+      "id": "ecb-sdmx-generic",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/110",
+      "id": "eurostat-sdmx21",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/111",
+      "id": "eurostat-jsonstat",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/112",
+      "id": "imf-sdmx",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/113",
+      "id": "oecd-sdmx",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/114",
+      "id": "bis-sdmx",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/115",
+      "id": "un-comtrade",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/116",
+      "id": "fao-faostat",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/117",
+      "id": "ilo-ilostat",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/118",
+      "id": "hkma-opendata",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/119",
+      "id": "mas-statistics",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/120",
+      "id": "rba-statistics",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/121",
+      "id": "boe-database",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/122",
+      "id": "snb-data",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/123",
+      "id": "boc-valet",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/124",
+      "id": "tickflow",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-registry-2026.json",
+      "pointer": "/sources/125",
+      "id": "ashareapi",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-catalog.json",
+      "pointer": "/sources/0",
+      "id": "baostock",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-catalog.json",
+      "pointer": "/sources/1",
+      "id": "ashare",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-catalog.json",
+      "pointer": "/sources/2",
+      "id": "mootdx",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-catalog.json",
+      "pointer": "/sources/3",
+      "id": "efinance",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-catalog.json",
+      "pointer": "/sources/4",
+      "id": "cninfo",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-catalog.json",
+      "pointer": "/sources/5",
+      "id": "tencent",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-catalog.json",
+      "pointer": "/sources/6",
+      "id": "eastmoney",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-catalog.json",
+      "pointer": "/sources/7",
+      "id": "sina",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-catalog.json",
+      "pointer": "/sources/8",
+      "id": "ifind",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-catalog.json",
+      "pointer": "/sources/9",
+      "id": "choice",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-catalog.json",
+      "pointer": "/sources/10",
+      "id": "itick",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-catalog.json",
+      "pointer": "/sources/11",
+      "id": "joinquant",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-catalog.json",
+      "pointer": "/sources/12",
+      "id": "tushare",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/data-source-catalog.json",
+      "pointer": "/sources/13",
+      "id": "openbb",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/0",
+      "id": "openbb",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/1",
+      "id": "daily-stock-analysis",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/2",
+      "id": "ai-hedge-fund",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/3",
+      "id": "qlib",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/4",
+      "id": "vnpy",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/5",
+      "id": "fincept-terminal",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/6",
+      "id": "backtrader",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/7",
+      "id": "lean",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/8",
+      "id": "vibe-trading",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/9",
+      "id": "fingpt",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/10",
+      "id": "nofx",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/11",
+      "id": "ai-berkshire",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/12",
+      "id": "trading-agents",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/13",
+      "id": "finrobot",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/14",
+      "id": "go-stock",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/15",
+      "id": "mars",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/16",
+      "id": "akshare",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/17",
+      "id": "tushare-data",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/18",
+      "id": "china-stock-analysis",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/19",
+      "id": "astock-data-source",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/20",
+      "id": "minesweeper",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/21",
+      "id": "alphaear-news",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/22",
+      "id": "baostock",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/23",
+      "id": "astock-cache",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/24",
+      "id": "astock-utils",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/25",
+      "id": "trade-journal",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/26",
+      "id": "watchlist-monitor",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/27",
+      "id": "alphaear-stock",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/28",
+      "id": "alphaear-sentiment",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/29",
+      "id": "alphaear-signal-tracker",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/30",
+      "id": "alphaear-logic-visualizer",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/31",
+      "id": "alphaear-reporter",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/32",
+      "id": "fayo-design-skill",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/33",
+      "id": "policy-monitor",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/34",
+      "id": "stock-analyst",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/35",
+      "id": "daily-trade-review",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/36",
+      "id": "quant-kb",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/37",
+      "id": "stock-watcher",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/38",
+      "id": "a-shares-data",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/39",
+      "id": "report-extractor",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/40",
+      "id": "risk-alert-system",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/41",
+      "id": "backtest-engine",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/42",
+      "id": "skill-vetter",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/43",
+      "id": "a-stock-data",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/44",
+      "id": "global-stock-data",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/45",
+      "id": "cls-morning-briefing",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/46",
+      "id": "cue-hotspot-tracker",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/47",
+      "id": "cue-after-market-assistant",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/48",
+      "id": "nautilus-trader",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/49",
+      "id": "awesome-quant",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/intelligence-skills.json",
+      "pointer": "/candidates/50",
+      "id": "yfinance",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/0",
+      "id": "S01",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/1",
+      "id": "S02",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/2",
+      "id": "S03",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/3",
+      "id": "S04",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/4",
+      "id": "S05",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/5",
+      "id": "S06",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/6",
+      "id": "S07",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/7",
+      "id": "S08",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/8",
+      "id": "S09",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/9",
+      "id": "S10",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/10",
+      "id": "S11",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/11",
+      "id": "S12",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/12",
+      "id": "S13",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/13",
+      "id": "S14",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/14",
+      "id": "S15",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/15",
+      "id": "S16",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/16",
+      "id": "M01",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/17",
+      "id": "M02",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/18",
+      "id": "M03",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/19",
+      "id": "M04",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/20",
+      "id": "M05",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/21",
+      "id": "M06",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/22",
+      "id": "M07",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/23",
+      "id": "M08",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/24",
+      "id": "I01",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/25",
+      "id": "I02",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/26",
+      "id": "I03",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/27",
+      "id": "I04",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/28",
+      "id": "I05",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/29",
+      "id": "I06",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/30",
+      "id": "I07",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/31",
+      "id": "N01",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/32",
+      "id": "N02",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/33",
+      "id": "N03",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/34",
+      "id": "N04",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/35",
+      "id": "N05",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/36",
+      "id": "N06",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/37",
+      "id": "N07",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/38",
+      "id": "N08",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/39",
+      "id": "N09",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/40",
+      "id": "N10",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/41",
+      "id": "U01",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/42",
+      "id": "U02",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/43",
+      "id": "U03",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/44",
+      "id": "U04",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/45",
+      "id": "U05",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/46",
+      "id": "U06",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/47",
+      "id": "U07",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/48",
+      "id": "U08",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/49",
+      "id": "U09",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/50",
+      "id": "U10",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/51",
+      "id": "U11",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/open-model-library-20261114.json",
+      "pointer": "/entries/52",
+      "id": "U12",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/public-model-comparison-20261114.json",
+      "pointer": "/models/0",
+      "id": "M01",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/public-model-comparison-20261114.json",
+      "pointer": "/models/1",
+      "id": "M02",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/public-model-comparison-20261114.json",
+      "pointer": "/models/2",
+      "id": "M03",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/public-model-comparison-20261114.json",
+      "pointer": "/models/3",
+      "id": "M04",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/public-model-comparison-20261114.json",
+      "pointer": "/models/4",
+      "id": "M05",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/public-model-comparison-20261114.json",
+      "pointer": "/models/5",
+      "id": "M06",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/public-model-comparison-20261114.json",
+      "pointer": "/models/6",
+      "id": "M07",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/config/public-model-comparison-20261114.json",
+      "pointer": "/models/7",
+      "id": "M08",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/extended-factor-pack.json",
+      "pointer": "/factors/0",
+      "id": "sector_heat",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/extended-factor-pack.json",
+      "pointer": "/factors/1",
+      "id": "leader_strength",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/extended-factor-pack.json",
+      "pointer": "/factors/2",
+      "id": "auction_quality",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/extended-factor-pack.json",
+      "pointer": "/factors/3",
+      "id": "seal_quality",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/extended-factor-pack.json",
+      "pointer": "/factors/4",
+      "id": "reopen_reseal",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/extended-factor-pack.json",
+      "pointer": "/factors/5",
+      "id": "limit_promotion",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/extended-factor-pack.json",
+      "pointer": "/factors/6",
+      "id": "money_persistence",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/extended-factor-pack.json",
+      "pointer": "/factors/7",
+      "id": "chip_concentration",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/extended-factor-pack.json",
+      "pointer": "/factors/8",
+      "id": "overhead_supply",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/extended-factor-pack.json",
+      "pointer": "/factors/9",
+      "id": "roe_quality",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/extended-factor-pack.json",
+      "pointer": "/factors/10",
+      "id": "cashflow_quality",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/extended-factor-pack.json",
+      "pointer": "/factors/11",
+      "id": "valuation_safety",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/extended-factor-pack.json",
+      "pointer": "/factors/12",
+      "id": "market_breadth",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/extended-factor-pack.json",
+      "pointer": "/factors/13",
+      "id": "sentiment_cycle",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/extended-factor-pack.json",
+      "pointer": "/factors/14",
+      "id": "low_volatility",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/public-research-factors.json",
+      "pointer": "/factors/0",
+      "id": "qlib_cord20",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/public-research-factors.json",
+      "pointer": "/factors/1",
+      "id": "qlib_vsumd20",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/public-research-factors.json",
+      "pointer": "/factors/2",
+      "id": "qlib_wvma20",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/public-research-factors.json",
+      "pointer": "/factors/3",
+      "id": "amihud_illiq20_rmb",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/public-research-factors.json",
+      "pointer": "/optionalTrendFactor",
+      "id": "qlib_sumd20",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/a-share-strategy-pack.json",
+      "pointer": "/strategies/0/rules/0",
+      "id": "short_trend",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/a-share-strategy-pack.json",
+      "pointer": "/strategies/0/rules/1",
+      "id": "relative_strength",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/a-share-strategy-pack.json",
+      "pointer": "/strategies/0/rules/2",
+      "id": "ma_alignment",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/a-share-strategy-pack.json",
+      "pointer": "/strategies/1/rules/0",
+      "id": "momentum",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/a-share-strategy-pack.json",
+      "pointer": "/strategies/1/rules/1",
+      "id": "close_strength",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/a-share-strategy-pack.json",
+      "pointer": "/strategies/1/rules/2",
+      "id": "turnover_quality",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/a-share-strategy-pack.json",
+      "pointer": "/strategies/2/rules/0",
+      "id": "breakout",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/a-share-strategy-pack.json",
+      "pointer": "/strategies/2/rules/1",
+      "id": "volume_confirm",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/a-share-strategy-pack.json",
+      "pointer": "/strategies/2/rules/2",
+      "id": "position",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/a-share-strategy-pack.json",
+      "pointer": "/strategies/3/rules/0",
+      "id": "fund_flow",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/a-share-strategy-pack.json",
+      "pointer": "/strategies/3/rules/1",
+      "id": "liquidity",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/a-share-strategy-pack.json",
+      "pointer": "/strategies/3/rules/2",
+      "id": "risk",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/a-share-strategy-pack.json",
+      "pointer": "/strategies/4/rules/0",
+      "id": "oversold",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/a-share-strategy-pack.json",
+      "pointer": "/strategies/4/rules/1",
+      "id": "reversal",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research-playbooks.json",
+      "pointer": "/playbooks/0",
+      "id": "platform_breakout",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research-playbooks.json",
+      "pointer": "/playbooks/1",
+      "id": "trend_pullback",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research-playbooks.json",
+      "pointer": "/playbooks/2",
+      "id": "momentum_acceleration",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research-playbooks.json",
+      "pointer": "/playbooks/3",
+      "id": "low_vol_quality",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research-playbooks.json",
+      "pointer": "/playbooks/4",
+      "id": "first_board_quality",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research-playbooks.json",
+      "pointer": "/playbooks/5",
+      "id": "first_to_second",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research-playbooks.json",
+      "pointer": "/playbooks/6",
+      "id": "second_to_third",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research-playbooks.json",
+      "pointer": "/playbooks/7",
+      "id": "reseal_strength",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research-playbooks.json",
+      "pointer": "/playbooks/8",
+      "id": "leader_sector",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research-playbooks.json",
+      "pointer": "/playbooks/9",
+      "id": "money_flow_continuation",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/0",
+      "id": "ma_trend",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/1",
+      "id": "platform",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/2",
+      "id": "pullback",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/3",
+      "id": "new_high",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/4",
+      "id": "macd",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/5",
+      "id": "bollinger",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/6",
+      "id": "restart",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/7",
+      "id": "price_volume",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/8",
+      "id": "sector_resonance",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/9",
+      "id": "relative_strength",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/10",
+      "id": "turnover",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/11",
+      "id": "fund_persistence",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/12",
+      "id": "chip_breakout",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/13",
+      "id": "first_board",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/14",
+      "id": "first_pullback",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/15",
+      "id": "one_to_two",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/16",
+      "id": "weak_to_strong",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/17",
+      "id": "engulfing",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/18",
+      "id": "leader_divergence",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/19",
+      "id": "auction",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/20",
+      "id": "late_confirm",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/21",
+      "id": "roe",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/22",
+      "id": "cashflow",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/23",
+      "id": "value_growth",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/24",
+      "id": "dividend_lowvol",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/25",
+      "id": "earnings_accel",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/26",
+      "id": "industry_leader",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/27",
+      "id": "earnings_event",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/28",
+      "id": "repurchase",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/29",
+      "id": "news",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/30",
+      "id": "dragon_tiger",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/31",
+      "id": "rotation",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/32",
+      "id": "etf",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/33",
+      "id": "oversold",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/34",
+      "id": "multifactor",
+      "runtime": "unknown",
+      "value": "unknown"
+    },
+    {
+      "registry": "V6_BO/strategies/research36.json",
+      "pointer": "/strategies/35",
+      "id": "adaptive",
+      "runtime": "unknown",
+      "value": "unknown"
+    }
+  ],
+  "limitations": [
+    "仅提取明确身份字段；数组位置不是永久业务ID；配置声明不证明运行。",
+    "未枚举源码内匿名指标/算法；全部语义能力仍待原owner核签。"
+  ]
+}

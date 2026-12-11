@@ -58,7 +58,9 @@
     "research:learning:status": "npm --prefix V6_BO run research:learning:status --",
     "data:sources:readiness": "npm --prefix V6_BO run data:sources:readiness --",
     "quality:audit": "node V6_BO/scripts/audit-product-quality.js",
-    "test:critical-mutations": "node V6_BO/scripts/check-critical-mutations.js"
+    "test:critical-mutations": "node V6_BO/scripts/check-critical-mutations.js",
+    "research:fusion:verify": "python3 docs/research/fayo-capability-fusion-20261211/verify.py --artifacts-only",
+    "research:fusion:rebuild-check": "python3 docs/research/fayo-capability-fusion-20261211/verify.py"
   },
   "engines": {
     "node": ">=22.6"
