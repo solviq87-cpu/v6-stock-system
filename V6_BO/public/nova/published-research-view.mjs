@@ -1,6 +1,7 @@
 import {h,format,dateTime} from './ui.js';
 import {PUBLISHED_RESEARCH} from './published-research-data.mjs';
 import {readPublishedResearch,publicationScope,RESEARCH_FIELD_STATES} from './published-research-contract.mjs';
+export {value as publishedResearchValue};
 
 const names={parkinson:'Parkinson 高低价口径',garmanKlass:'Garman–Klass 开收高低价口径',rogersSatchell:'Rogers–Satchell 漂移口径',yangZhang:'Yang–Zhang 隔夜与日内口径',closeToClose:'收盘对收盘口径'};
 const keys={symbol:'证券',provider:'来源',status:'原状态',runId:'原运行身份',receivedAt:'原收件时间',firstKnownAt:'原首次取得时间',sourceTimestamp:'源端时间',supplierTimestamp:'源端时间',supplierFinalityConfirmed:'供应商定稿已确认',

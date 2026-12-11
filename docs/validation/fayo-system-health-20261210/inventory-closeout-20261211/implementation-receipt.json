@@ -1,0 +1,50 @@
+{
+  "baseline": "7cefa44fc4c26a10704523839c483e39c0d892e1",
+  "sourceParents": {
+    "1015": "3411031367014738fc75fb2d3a260bb893068f39",
+    "1017": "b69d00802ce7bd4252337aaf272c0163e774e1da",
+    "1018": "2424f55cbf0e4754af082dc0974595bd111e2c29",
+    "1021": "1344938b2e37995aa253e7753a52552a081aab59"
+  },
+  "unit": {
+    "tests": 16,
+    "pass": 16,
+    "fail": 0,
+    "skip": 0
+  },
+  "nativeBrowser": {
+    "views": 4,
+    "errors": 0,
+    "newSealedStudies": 3
+  },
+  "buildScope": "frontend-only-backend-required",
+  "buildBytes": 2316572,
+  "buildSha256": "4f24e64a5988b5f5c5b7844b415135271b2251af20d0787a59205f2b0e484ea3",
+  "source": {
+    "V6_BO/public/nova/sealed-research-data.mjs": {
+      "bytes": 73254,
+      "sha256": "bac8786f727536d7398a896f99f438ec47f79668573544adc01d9313c85b9035"
+    },
+    "V6_BO/public/nova/sealed-research-catalogue.mjs": {
+      "bytes": 7173,
+      "sha256": "a35dd35405329f0908b78e9b046edbabc9f06ec8fe0c182e62b46853a4ee24d0"
+    },
+    "V6_BO/public/nova/evolution-view.js": {
+      "bytes": 40974,
+      "sha256": "3eb3ae50196893acdb6075ae684c65169d7c76d10a5881919bcbcdda11b95db0"
+    },
+    "V6_BO/public/nova/published-research-view.mjs": {
+      "bytes": 12773,
+      "sha256": "c33d5af90768f582231c8b0a348426971c4ccc95565d0523486ee4264881ff76"
+    },
+    "V6_BO/public/sw.js": {
+      "bytes": 8582,
+      "sha256": "ade9292b475279cc3657b7b1a5ab24abf518c7752027eae561b77acec7de5021"
+    }
+  },
+  "marketStudiesRerun": 0,
+  "productionWrites": 0,
+  "addedFees": 0,
+  "completeExactHeadGates": "pending",
+  "deployed": false
+}
