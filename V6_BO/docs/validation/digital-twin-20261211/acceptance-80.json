@@ -364,6 +364,12 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/RECENT_DATA_DIAGNOSTIC.md",
       "kind": "两轮来源失败的精确区别",
       "summary": "08:27 v1仅登录失败；09:14 v2细化该次连接拒绝，方法调用数非包数，未倒填首轮原因、未扩源/端口/证券或自动重试"
+    },
+    {
+      "id": "E-NOTIFICATION-LAYERS",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/notification-inherited-layers.md",
+      "kind": "原通知各层准确CI及源码复用",
+      "summary": "14份原e10源码/测试、67条原CI通过行；手工摘要、业务queue、共享scheduler、OTP lane分开，未跑新JS/通知。与41控制交叠0行，不当新增实验数"
     }
   ],
   "knownData": [
@@ -5072,20 +5078,24 @@
         "V6_BO/docs/validation/digital-twin-20261211/notification-flood-run-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/notification-flood-publication.json",
         "V6_BO/docs/validation/digital-twin-20261211/NOTIFICATION_FLOOD.md",
-        "V6_BO/docs/validation/digital-twin-20261211/verify-notification-flood.py"
+        "V6_BO/docs/validation/digital-twin-20261211/verify-notification-flood.py",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-inherited-layers.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-inherited-layers.py"
       ],
       "evidence": [
         "E-FLOOD",
         "E-FLOOD-INDEPENDENT",
         "E-FLOOD-RUN",
         "E-FLOOD-PUBLICATION",
-        "E-FLOOD-REPORT"
+        "E-FLOOD-REPORT",
+        "E-NOTIFICATION-LAYERS"
       ],
       "knownLimits": [
         "4800或4819任务排队阶段拒绝/移除未派发；P0先于pending普通任务，常规1200虚拟ms，普通限流重试后5700。",
         "P0不能抢占已执行普通任务；hung由原25s guard标未知1，风险到26200虚拟ms被实验10s TTL hook拦截1，这两个结局分开。",
         "重复载荷仍200次普通sink尝试，queue本身不去重；不据该层断言全系统重复通知。虚拟时延不是真实网络延迟，模拟接受不是真实送达。",
-        "本实验未加载正式Webhook/凭据，内核禁网；正式条件、上游去重、跨通道/实际接收归C/A/D，不签完整62。"
+        "本实验未加载正式Webhook/凭据，内核禁网；正式条件、上游去重、跨通道/实际接收归C/A/D，不签完整62。",
+        "已按原e10接线区分手工摘要CLI、业务私密queue与OTP安全lane；不能用手工15秒或OTP越过悬挂普通回执的控制签全部股票风险通知。"
       ],
       "nextExecutable": "共享具体队列上限、P0 active阻塞与实验TTL边界给C/A；正式准入/上游去重/风险时效须原责任线独立验收，本线不实发或降低通知条件。",
       "acceptanceConditions": [
@@ -5124,9 +5134,10 @@
             "E-FLOOD-INDEPENDENT",
             "E-FLOOD-RUN",
             "E-FLOOD-PUBLICATION",
-            "E-FLOOD-REPORT"
+            "E-FLOOD-REPORT",
+            "E-NOTIFICATION-LAYERS"
           ],
-          "proofLimit": "5000tasks不是正式准入信号；queue不去重不推断上游；实验TTL hook不认证正式时效；active普通任务/重试仍阻塞P0，不能签不被普通消息阻塞。"
+          "proofLimit": "5000tasks不是正式准入信号；queue不去重不推断上游；实验TTL hook不认证正式时效；active普通任务/重试仍阻塞P0，不能签不被普通消息阻塞。；原特定通知层控制已继承，未贯通真实市场风险producer、全部去重/时效/收件或全复合故障。"
         },
         {
           "id": "62.d",
@@ -5150,9 +5161,10 @@
             "E-FLOOD-INDEPENDENT",
             "E-FLOOD-RUN",
             "E-FLOOD-PUBLICATION",
-            "E-FLOOD-REPORT"
+            "E-FLOOD-REPORT",
+            "E-NOTIFICATION-LAYERS"
           ],
-          "proofLimit": "5000tasks不是正式准入信号；queue不去重不推断上游；实验TTL hook不认证正式时效；active普通任务/重试仍阻塞P0，不能签不被普通消息阻塞。"
+          "proofLimit": "5000tasks不是正式准入信号；queue不去重不推断上游；实验TTL hook不认证正式时效；active普通任务/重试仍阻塞P0，不能签不被普通消息阻塞。；原特定通知层控制已继承，未贯通真实市场风险producer、全部去重/时效/收件或全复合故障。"
         },
         {
           "id": "62.f",
@@ -5163,9 +5175,10 @@
             "E-FLOOD-INDEPENDENT",
             "E-FLOOD-RUN",
             "E-FLOOD-PUBLICATION",
-            "E-FLOOD-REPORT"
+            "E-FLOOD-REPORT",
+            "E-NOTIFICATION-LAYERS"
           ],
-          "proofLimit": "5000tasks不是正式准入信号；queue不去重不推断上游；实验TTL hook不认证正式时效；active普通任务/重试仍阻塞P0，不能签不被普通消息阻塞。"
+          "proofLimit": "5000tasks不是正式准入信号；queue不去重不推断上游；实验TTL hook不认证正式时效；active普通任务/重试仍阻塞P0，不能签不被普通消息阻塞。；原特定通知层控制已继承，未贯通真实市场风险producer、全部去重/时效/收件或全复合故障。"
         },
         {
           "id": "62.g",
@@ -5927,18 +5940,22 @@
         "V6_BO/docs/validation/digital-twin-20261211/notification-flood-run-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/notification-flood-publication.json",
         "V6_BO/docs/validation/digital-twin-20261211/NOTIFICATION_FLOOD.md",
-        "V6_BO/docs/validation/digital-twin-20261211/verify-notification-flood.py"
+        "V6_BO/docs/validation/digital-twin-20261211/verify-notification-flood.py",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-inherited-layers.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-inherited-layers.py"
       ],
       "evidence": [
         "E-FLOOD",
         "E-FLOOD-INDEPENDENT",
         "E-FLOOD-RUN",
         "E-FLOOD-PUBLICATION",
-        "E-FLOOD-REPORT"
+        "E-FLOOD-REPORT",
+        "E-NOTIFICATION-LAYERS"
       ],
       "knownLimits": [
         "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。",
-        "只证明这5种固定队列行为和明确失败/未知分类；不签整体生存或全部复合故障，无生产破坏。"
+        "只证明这5种固定队列行为和明确失败/未知分类；不签整体生存或全部复合故障，无生产破坏。",
+        "已按原e10接线区分手工摘要CLI、业务私密queue与OTP安全lane；不能用手工15秒或OTP越过悬挂普通回执的控制签全部股票风险通知。"
       ],
       "nextExecutable": "复用既有41故障控制及5队列情景，在原责任范围仅补未覆盖跨模块组合；不把独立通过行与独立队列样本相加冒整体生存。",
       "acceptanceConditions": [
@@ -5951,9 +5968,10 @@
             "E-FLOOD-INDEPENDENT",
             "E-FLOOD-RUN",
             "E-FLOOD-PUBLICATION",
-            "E-FLOOD-REPORT"
+            "E-FLOOD-REPORT",
+            "E-NOTIFICATION-LAYERS"
           ],
-          "proofLimit": "只在原队列虚拟场景验证洪峰/悬挂/限流及无生产动作，未同时覆盖原70全部市场/网络/积压/存储故障。"
+          "proofLimit": "只在原队列虚拟场景验证洪峰/悬挂/限流及无生产动作，未同时覆盖原70全部市场/网络/积压/存储故障。；原特定通知层控制已继承，未贯通真实市场风险producer、全部去重/时效/收件或全复合故障。"
         },
         {
           "id": "70.b",
@@ -5964,9 +5982,10 @@
             "E-FLOOD-INDEPENDENT",
             "E-FLOOD-RUN",
             "E-FLOOD-PUBLICATION",
-            "E-FLOOD-REPORT"
+            "E-FLOOD-REPORT",
+            "E-NOTIFICATION-LAYERS"
           ],
-          "proofLimit": "只在原队列虚拟场景验证洪峰/悬挂/限流及无生产动作，未同时覆盖原70全部市场/网络/积压/存储故障。"
+          "proofLimit": "只在原队列虚拟场景验证洪峰/悬挂/限流及无生产动作，未同时覆盖原70全部市场/网络/积压/存储故障。；原特定通知层控制已继承，未贯通真实市场风险producer、全部去重/时效/收件或全复合故障。"
         },
         {
           "id": "70.c",
@@ -7431,7 +7450,7 @@
     "receiptPath": "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
     "receiptSha256": "1e13f09d036c5350c8b51842948478f1d672d41e77db19e87dc732f6d5026399",
     "checkPath": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
-    "checkSha256": "ae5722cfa4a6e7db6ddd1d2334d384d42c1822df8dea9932435ca91ec69c345a",
+    "checkSha256": "c0798ef924978b3b22a781a238d6347c247877c85d7940dd1dd0cde27d763a32",
     "interpretation": "本地Git事后重建身份验证，非市场重算、非未记录运行时HEAD、非已远端永久保存；无需AI会员调用仅限本批已核程序，长期主机和合法供数仍DAT/C/OPS。"
   },
   "goldenScenarioRegression": {
@@ -8065,5 +8084,16 @@
       "initialV1CauseStillUnknown": true,
       "blocksAll80": false
     }
+  },
+  "notificationLayersInheritance": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/notification-inherited-layers.json",
+    "sha256": "9b9829e6173b5a9815dc030b8d6fa6a9bb6ac538418e13771d4a419b4de475a7",
+    "verifierPath": "V6_BO/docs/validation/digital-twin-20261211/notification-inherited-layers.py",
+    "verifierSha256": "f829c5ca0db1d1abd55b53dbac37a4a6c3ad8fdf4a55c072841e5a788dc8d869",
+    "frozenCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+    "inheritedPassLines": 67,
+    "overlapWithRecoverySelectedLines": 0,
+    "newJsOrQueueRuns": 0,
+    "realReceiverConfirmed": false
   }
 }

@@ -71,6 +71,7 @@
 - [E-FLOOD-REPORT](NOTIFICATION_FLOOD.md)（通知洪峰中文结果）：队列自身不去重；P0不能抢占已执行普通任务，hung后26200虚拟ms风险TTL拦截，不签正式准入或重大风险永不被阻塞
 - [E-RECENT-DIAGNOSTIC](recent-data-diagnostic-v2.json)（实际单源第二次有界诊断/无行情发布）：09:14原入口connect errno111随后send errno32，SDK10002007为对象返回非已认证服务回复；无日历/股票查询，v1原因仍未知，不全局阻塞
 - [E-RECENT-DIAGNOSTIC-REPORT](RECENT_DATA_DIAGNOSTIC.md)（两轮来源失败的精确区别）：08:27 v1仅登录失败；09:14 v2细化该次连接拒绝，方法调用数非包数，未倒填首轮原因、未扩源/端口/证券或自动重试
+- [E-NOTIFICATION-LAYERS](notification-inherited-layers.md)（原通知各层准确CI及源码复用）：14份原e10源码/测试、67条原CI通过行；手工摘要、业务queue、共享scheduler、OTP lane分开，未跑新JS/通知。与41控制交叠0行，不当新增实验数
 
 ## 原80项当前进度
 
@@ -1851,20 +1852,21 @@
 
 - `62.a` 模拟大量同时满足通知条件。**该队列层边界已实测；整条件未验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT；边界：5000tasks不是正式准入信号；queue不去重不推断上游；实验TTL hook不认证正式时效；active普通任务/重试仍阻塞P0，不能签不被普通消息阻塞。
 - `62.b` 检查优先级。**已验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT；边界：只签本模拟共享队列的优先级/1200ms及有限重试限流检查与未向真实飞书发送：原默认不改、内存sink、内核禁网、无Webhook/凭据；不代表真实送达或P0绝不阻塞。
-- `62.c` 检查去重。**该队列层边界已实测；整条件未验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT；边界：5000tasks不是正式准入信号；queue不去重不推断上游；实验TTL hook不认证正式时效；active普通任务/重试仍阻塞P0，不能签不被普通消息阻塞。
+- `62.c` 检查去重。**该队列层边界已实测；整条件未验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT、E-NOTIFICATION-LAYERS；边界：5000tasks不是正式准入信号；queue不去重不推断上游；实验TTL hook不认证正式时效；active普通任务/重试仍阻塞P0，不能签不被普通消息阻塞。；原特定通知层控制已继承，未贯通真实市场风险producer、全部去重/时效/收件或全复合故障。
 - `62.d` 检查限流。**已验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT；边界：只签本模拟共享队列的优先级/1200ms及有限重试限流检查与未向真实飞书发送：原默认不改、内存sink、内核禁网、无Webhook/凭据；不代表真实送达或P0绝不阻塞。
-- `62.e` 检查有效期。**该队列层边界已实测；整条件未验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT；边界：5000tasks不是正式准入信号；queue不去重不推断上游；实验TTL hook不认证正式时效；active普通任务/重试仍阻塞P0，不能签不被普通消息阻塞。
-- `62.f` 重大风险通知不被普通消息阻塞。**该队列层边界已实测；整条件未验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT；边界：5000tasks不是正式准入信号；queue不去重不推断上游；实验TTL hook不认证正式时效；active普通任务/重试仍阻塞P0，不能签不被普通消息阻塞。
+- `62.e` 检查有效期。**该队列层边界已实测；整条件未验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT、E-NOTIFICATION-LAYERS；边界：5000tasks不是正式准入信号；queue不去重不推断上游；实验TTL hook不认证正式时效；active普通任务/重试仍阻塞P0，不能签不被普通消息阻塞。；原特定通知层控制已继承，未贯通真实市场风险producer、全部去重/时效/收件或全复合故障。
+- `62.f` 重大风险通知不被普通消息阻塞。**该队列层边界已实测；整条件未验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT、E-NOTIFICATION-LAYERS；边界：5000tasks不是正式准入信号；queue不去重不推断上游；实验TTL hook不认证正式时效；active普通任务/重试仍阻塞P0，不能签不被普通消息阻塞。；原特定通知层控制已继承，未贯通真实市场风险producer、全部去重/时效/收件或全复合故障。
 - `62.g` 不向真实飞书发送实验消息。**已验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT；边界：只签本模拟共享队列的优先级/1200ms及有限重试限流检查与未向真实飞书发送：原默认不改、内存sink、内核禁网、无Webhook/凭据；不代表真实送达或P0绝不阻塞。
 
-可复用资产：[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[disaster-recovery.js](../../../scripts/disaster-recovery.js)；[portfolio-stress-evidence.js](../../../src/core/portfolio-stress-evidence.js)；[authority-fault-matrix.test.js](../../../tests/authority-fault-matrix.test.js)；[shortline-notice-faults.test.js](../../../tests/shortline-notice-faults.test.js)；[notification-flood.cjs](notification-flood.cjs)；[notification-flood-baseline.json](notification-flood-baseline.json)；[notification-flood-independent.json](notification-flood-independent.json)；[notification-flood-run-receipt.json](notification-flood-run-receipt.json)；[notification-flood-publication.json](notification-flood-publication.json)；[NOTIFICATION_FLOOD.md](NOTIFICATION_FLOOD.md)；[verify-notification-flood.py](verify-notification-flood.py)。
+可复用资产：[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[disaster-recovery.js](../../../scripts/disaster-recovery.js)；[portfolio-stress-evidence.js](../../../src/core/portfolio-stress-evidence.js)；[authority-fault-matrix.test.js](../../../tests/authority-fault-matrix.test.js)；[shortline-notice-faults.test.js](../../../tests/shortline-notice-faults.test.js)；[notification-flood.cjs](notification-flood.cjs)；[notification-flood-baseline.json](notification-flood-baseline.json)；[notification-flood-independent.json](notification-flood-independent.json)；[notification-flood-run-receipt.json](notification-flood-run-receipt.json)；[notification-flood-publication.json](notification-flood-publication.json)；[NOTIFICATION_FLOOD.md](NOTIFICATION_FLOOD.md)；[verify-notification-flood.py](verify-notification-flood.py)；[notification-inherited-layers.json](notification-inherited-layers.json)；[notification-inherited-layers.py](notification-inherited-layers.py)。
 
-本项证据索引：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT。
+本项证据索引：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT、E-NOTIFICATION-LAYERS。
 
 - 边界：4800或4819任务排队阶段拒绝/移除未派发；P0先于pending普通任务，常规1200虚拟ms，普通限流重试后5700。
 - 边界：P0不能抢占已执行普通任务；hung由原25s guard标未知1，风险到26200虚拟ms被实验10s TTL hook拦截1，这两个结局分开。
 - 边界：重复载荷仍200次普通sink尝试，queue本身不去重；不据该层断言全系统重复通知。虚拟时延不是真实网络延迟，模拟接受不是真实送达。
 - 边界：本实验未加载正式Webhook/凭据，内核禁网；正式条件、上游去重、跨通道/实际接收归C/A/D，不签完整62。
+- 边界：已按原e10接线区分手工摘要CLI、业务私密queue与OTP安全lane；不能用手工15秒或OTP越过悬挂普通回执的控制签全部股票风险通知。
 
 下一可执行：共享具体队列上限、P0 active阻塞与实验TTL边界给C/A；正式准入/上游去重/风险时效须原责任线独立验收，本线不实发或降低通知条件。
 
@@ -2098,16 +2100,17 @@
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
-- `70.a` 复合极端波动、网络、积压、存储、通知失败。**局部隔离复合控制已实测；整条件未验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT；边界：只在原队列虚拟场景验证洪峰/悬挂/限流及无生产动作，未同时覆盖原70全部市场/网络/积压/存储故障。
-- `70.b` 研究整体生存。**局部隔离复合控制已实测；整条件未验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT；边界：只在原队列虚拟场景验证洪峰/悬挂/限流及无生产动作，未同时覆盖原70全部市场/网络/积压/存储故障。
+- `70.a` 复合极端波动、网络、积压、存储、通知失败。**局部隔离复合控制已实测；整条件未验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT、E-NOTIFICATION-LAYERS；边界：只在原队列虚拟场景验证洪峰/悬挂/限流及无生产动作，未同时覆盖原70全部市场/网络/积压/存储故障。；原特定通知层控制已继承，未贯通真实市场风险producer、全部去重/时效/收件或全复合故障。
+- `70.b` 研究整体生存。**局部隔离复合控制已实测；整条件未验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT、E-NOTIFICATION-LAYERS；边界：只在原队列虚拟场景验证洪峰/悬挂/限流及无生产动作，未同时覆盖原70全部市场/网络/积压/存储故障。；原特定通知层控制已继承，未贯通真实市场风险producer、全部去重/时效/收件或全复合故障。
 - `70.c` 不得未经授权在生产破坏性测试。**局部隔离复合控制已实测；整条件未验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT；边界：只在原队列虚拟场景验证洪峰/悬挂/限流及无生产动作，未同时覆盖原70全部市场/网络/积压/存储故障。
 
-可复用资产：[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[disaster-recovery.js](../../../scripts/disaster-recovery.js)；[portfolio-stress-evidence.js](../../../src/core/portfolio-stress-evidence.js)；[authority-fault-matrix.test.js](../../../tests/authority-fault-matrix.test.js)；[shortline-notice-faults.test.js](../../../tests/shortline-notice-faults.test.js)；[notification-flood.cjs](notification-flood.cjs)；[notification-flood-baseline.json](notification-flood-baseline.json)；[notification-flood-independent.json](notification-flood-independent.json)；[notification-flood-run-receipt.json](notification-flood-run-receipt.json)；[notification-flood-publication.json](notification-flood-publication.json)；[NOTIFICATION_FLOOD.md](NOTIFICATION_FLOOD.md)；[verify-notification-flood.py](verify-notification-flood.py)。
+可复用资产：[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[disaster-recovery.js](../../../scripts/disaster-recovery.js)；[portfolio-stress-evidence.js](../../../src/core/portfolio-stress-evidence.js)；[authority-fault-matrix.test.js](../../../tests/authority-fault-matrix.test.js)；[shortline-notice-faults.test.js](../../../tests/shortline-notice-faults.test.js)；[notification-flood.cjs](notification-flood.cjs)；[notification-flood-baseline.json](notification-flood-baseline.json)；[notification-flood-independent.json](notification-flood-independent.json)；[notification-flood-run-receipt.json](notification-flood-run-receipt.json)；[notification-flood-publication.json](notification-flood-publication.json)；[NOTIFICATION_FLOOD.md](NOTIFICATION_FLOOD.md)；[verify-notification-flood.py](verify-notification-flood.py)；[notification-inherited-layers.json](notification-inherited-layers.json)；[notification-inherited-layers.py](notification-inherited-layers.py)。
 
-本项证据索引：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT。
+本项证据索引：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT、E-NOTIFICATION-LAYERS。
 
 - 边界：已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。
 - 边界：只证明这5种固定队列行为和明确失败/未知分类；不签整体生存或全部复合故障，无生产破坏。
+- 边界：已按原e10接线区分手工摘要CLI、业务私密queue与OTP安全lane；不能用手工15秒或OTP越过悬挂普通回执的控制签全部股票风险通知。
 
 下一可执行：复用既有41故障控制及5队列情景，在原责任范围仅补未覆盖跨模块组合；不把独立通过行与独立队列样本相加冒整体生存。
 

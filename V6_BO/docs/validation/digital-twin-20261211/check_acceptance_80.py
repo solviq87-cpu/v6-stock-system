@@ -45,6 +45,15 @@ def validate(data):
         assert proof['backend']['tests'] == proof['backend']['passed'] == 15331
         assert proof['backend']['failed'] == proof['backend']['cancelled'] == proof['backend']['skipped'] == 0
         assert record['productionDeployed'] is False and record['wholeOriginal80Accepted'] is False
+    if data.get('notificationLayersInheritance'):
+        layer = data['notificationLayersInheritance']
+        assert hashlib.sha256((REPO / layer['path']).read_bytes()).hexdigest() == layer['sha256']
+        assert hashlib.sha256((REPO / layer['verifierPath']).read_bytes()).hexdigest() == layer['verifierSha256']
+        parsed = json.loads((REPO / layer['path']).read_text(encoding='utf-8'))
+        assert parsed['frozenCommit'] == layer['frozenCommit']
+        assert parsed['inheritedPassLineCount'] == layer['inheritedPassLines'] == 67
+        assert layer['newJsOrQueueRuns'] == 0 and layer['realReceiverConfirmed'] is False
+        subprocess.run(['python3', str(REPO / layer['verifierPath']), '--check'], cwd=REPO, check=True, capture_output=True, text=True)
     evidence = {row['id']: row for row in data['evidenceCatalog']}
     assert len(evidence) == len(data['evidenceCatalog'])
     paths = set()
