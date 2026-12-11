@@ -435,7 +435,7 @@ AUD-BACKUP-BOUNDED-READ-02：接dev477382d8，仅离线advanced-safety-operation
 独立原41：#837已正常合并67939da5，正式23/41、余18；其14878/14878及69原浏览器属于原837准确组合。原41与Radar历史成果、全部证据和运行新增合法数据保留。生产仍沿用原身份、独立恢复、完整预检及回滚门禁；本次未部署、重启、实发、交易或增加费用。
 
 <!-- CURRENT_CHECKPOINT_START -->
-RES-FUSION-01收口：PR#1000继承dev97bc7861及CAP附件有效增量，修复原MANIFEST未消费的维护缺陷，必要门禁/审查后正常合并。原业务/策略/UI/生产不改；C正式接入，Q实证，D展示，A安全反验。唯一#168认领7610043554；本线docs/research/fayo-capability-fusion-20261211/README.md。完整继承前检查点见本文末RES-FUSION收口历史，不删他线记录。
+RES-FUSION-01最终收口：PR#1000正常继承devd7006985/#1003及审计#1002，运行字节完全继承；本线只修MANIFEST未消费，根npm维护与原Node回归已接。CAP身份/复核有效增量已归并，原成果/历史不删。最终准确必要门禁另核，未生产部署。#168唯一认领7610043554，工具docs/research/fayo-capability-fusion-20261211/README.md；C业务/Q统计/D展示/A安全各原owner。此前双方完整检查点见本文末收口继承历史。
 <!-- CURRENT_CHECKPOINT_END -->
 
 <details><summary>2026-12-11行情独立收口前检查点原文（历史保留）</summary>
@@ -2539,5 +2539,14 @@ A-2301曾正常合入fb0da7cb，因归档故障后无界增长已从b179767b正�
 生产旧server77a483eb/20261205aa；完整备份/18域恢复、无损回滚未过，不借文件绕白名单，不删/跳过未知socket，不用仅9文件preflight通过代全恢复。2301B缺前版正文，具体原因/恢复未知；309/158不同对象不混因。旧stdout的mtime早于当前进程，不能报今日422资金数。
 #993已正常merge2c9fdbb0，15197/15197及PR浏览器有效；dev push浏览器原失败保留，单失败作业重试149667153637成功。#992/#986及永久规则全部继承，D的UI/REV-UI-PRODUCER-01不抢改。原161/182及独立162增量/Radar分母不重置。
 唯一总表#168：CORE7599958998，HIS7599545601，PERM17 7600119093内索引U44/OPP25/LRN13/N28；当前接续7607674958。按需读取全部历史/认领/PR/证据，8状态逐子条件登记。先行情、扫描、正式通知与恢复门禁，不扩功能；未部署/重启/发送/交易，无新增费用。下方历史按原身份保留。
+
+</details>
+
+
+2026-12-11 C / AUD-NOTICE-TRANSPORT-BOUNDS-01：基线dev477382d8，原飞书sender有界响应/完整期限及实际队列反例修复，未部署；唯一认领#168/7609620554。准确范围、失败及继承证据见docs/validation/fayo-system-health-20261210/NOTICE_TRANSPORT_BOUNDS.md；不改现有current历史分母，原恢复门禁保持。
+
+<details><summary>RES-FUSION继承d700前完整检查点</summary>
+
+RES-FUSION-01收口：PR#1000继承dev97bc7861及CAP附件有效增量，修复原MANIFEST未消费的维护缺陷，必要门禁/审查后正常合并。原业务/策略/UI/生产不改；C正式接入，Q实证，D展示，A安全反验。唯一#168认领7610043554；本线docs/research/fayo-capability-fusion-20261211/README.md。完整继承前检查点见本文末RES-FUSION收口历史，不删他线记录。
 
 </details>
