@@ -1,0 +1,197 @@
+TAP version 13
+# Subtest: repair private reader rejects post-stat growth before reading a body at 524288
+not ok 1 - repair private reader rejects post-stat growth before reading a body at 524288
+  ---
+  duration_ms: 26.673231
+  type: 'test'
+  location: '/workspace/fayo-repair-private-read-bounds/V6_BO/tests/repair-pattern-private-read-bounds.test.js:43:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    524289 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 524289
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-repair-private-read-bounds/V6_BO/tests/repair-pattern-private-read-bounds.test.js:46:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: repair private reader bounds growth during a body read at 524288
+not ok 2 - repair private reader bounds growth during a body read at 524288
+  ---
+  duration_ms: 10.944291
+  type: 'test'
+  location: '/workspace/fayo-repair-private-read-bounds/V6_BO/tests/repair-pattern-private-read-bounds.test.js:48:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+
+      assert.ok(r.observed().readFileBytes<=r.original.length+1)
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-repair-private-read-bounds/V6_BO/tests/repair-pattern-private-read-bounds.test.js:51:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: repair private reader rejects a replaced path instead of accepting its old inode at 524288
+not ok 3 - repair private reader rejects a replaced path instead of accepting its old inode at 524288
+  ---
+  duration_ms: 1.512663
+  type: 'test'
+  location: '/workspace/fayo-repair-private-read-bounds/V6_BO/tests/repair-pattern-private-read-bounds.test.js:54:2'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-repair-private-read-bounds/V6_BO/tests/repair-pattern-private-read-bounds.test.js:56:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: repair private reader rejects post-stat growth before reading a body at 2097152
+not ok 4 - repair private reader rejects post-stat growth before reading a body at 2097152
+  ---
+  duration_ms: 18.485562
+  type: 'test'
+  location: '/workspace/fayo-repair-private-read-bounds/V6_BO/tests/repair-pattern-private-read-bounds.test.js:43:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    2097153 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2097153
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-repair-private-read-bounds/V6_BO/tests/repair-pattern-private-read-bounds.test.js:46:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: repair private reader bounds growth during a body read at 2097152
+not ok 5 - repair private reader bounds growth during a body read at 2097152
+  ---
+  duration_ms: 19.356602
+  type: 'test'
+  location: '/workspace/fayo-repair-private-read-bounds/V6_BO/tests/repair-pattern-private-read-bounds.test.js:48:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+
+      assert.ok(r.observed().readFileBytes<=r.original.length+1)
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-repair-private-read-bounds/V6_BO/tests/repair-pattern-private-read-bounds.test.js:51:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: repair private reader rejects a replaced path instead of accepting its old inode at 2097152
+not ok 6 - repair private reader rejects a replaced path instead of accepting its old inode at 2097152
+  ---
+  duration_ms: 2.132069
+  type: 'test'
+  location: '/workspace/fayo-repair-private-read-bounds/V6_BO/tests/repair-pattern-private-read-bounds.test.js:54:2'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-repair-private-read-bounds/V6_BO/tests/repair-pattern-private-read-bounds.test.js:56:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: repair private reader preserves original permission policy 400
+ok 7 - repair private reader preserves original permission policy 400
+  ---
+  duration_ms: 1.154073
+  type: 'test'
+  ...
+# Subtest: repair private reader preserves original permission policy 600
+ok 8 - repair private reader preserves original permission policy 600
+  ---
+  duration_ms: 1.065559
+  type: 'test'
+  ...
+# Subtest: repair private reader preserves original permission policy 644
+ok 9 - repair private reader preserves original permission policy 644
+  ---
+  duration_ms: 1.53284
+  type: 'test'
+  ...
+# Subtest: repair private reader rejects an initial FIFO without waiting for a writer
+not ok 10 - repair private reader rejects an initial FIFO without waiting for a writer
+  ---
+  duration_ms: 5016.040395
+  type: 'test'
+  location: '/workspace/fayo-repair-private-read-bounds/V6_BO/tests/repair-pattern-private-read-bounds.test.js:64:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    the original synchronous open must not block
+    + actual - expected
+
+    + 'ETIMEDOUT'
+    - undefined
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  actual: 'ETIMEDOUT'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-repair-private-read-bounds/V6_BO/tests/repair-pattern-private-read-bounds.test.js:69:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 3
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5206.098005

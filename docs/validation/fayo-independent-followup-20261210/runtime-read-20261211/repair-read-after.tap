@@ -1,0 +1,184 @@
+TAP version 13
+# Subtest: original public unadjusted archive enters the real repair evaluator with exact units and original receipt
+ok 1 - original public unadjusted archive enters the real repair evaluator with exact units and original receipt
+  ---
+  duration_ms: 108.273319
+  type: 'test'
+  ...
+# Subtest: unknown original amount remains null for both missing eastmoney amount and Tencent annotation data
+ok 2 - unknown original amount remains null for both missing eastmoney amount and Tencent annotation data
+  ---
+  duration_ms: 58.612883
+  type: 'test'
+  ...
+# Subtest: archive older than minimumDate and future or malformed query clocks cannot supply a current signal
+ok 3 - archive older than minimumDate and future or malformed query clocks cannot supply a current signal
+  ---
+  duration_ms: 29.06351
+  type: 'test'
+  ...
+# Subtest: fewer than forty original bars cannot become a shape window
+ok 4 - fewer than forty original bars cannot become a shape window
+  ---
+  duration_ms: 12.267257
+  type: 'test'
+  ...
+# Subtest: the original window is bounded to 240 bars without changing the retained archive
+ok 5 - the original window is bounded to 240 bars without changing the retained archive
+  ---
+  duration_ms: 44.986826
+  type: 'test'
+  ...
+# Subtest: missing source proof stays unavailable instead of manufacturing an authenticated source
+ok 6 - missing source proof stays unavailable instead of manufacturing an authenticated source
+  ---
+  duration_ms: 29.23246
+  type: 'test'
+  ...
+# Subtest: missing unit mapping stays unavailable instead of manufacturing an authenticated source
+ok 7 - missing unit mapping stays unavailable instead of manufacturing an authenticated source
+  ---
+  duration_ms: 21.486108
+  type: 'test'
+  ...
+# Subtest: raw hash mismatch stays unavailable instead of manufacturing an authenticated source
+ok 8 - raw hash mismatch stays unavailable instead of manufacturing an authenticated source
+  ---
+  duration_ms: 19.413757
+  type: 'test'
+  ...
+# Subtest: wrong provider identity stays unavailable instead of manufacturing an authenticated source
+ok 9 - wrong provider identity stays unavailable instead of manufacturing an authenticated source
+  ---
+  duration_ms: 19.063667
+  type: 'test'
+  ...
+# Subtest: adjusted request stays unavailable instead of manufacturing an authenticated source
+ok 10 - adjusted request stays unavailable instead of manufacturing an authenticated source
+  ---
+  duration_ms: 15.420636
+  type: 'test'
+  ...
+# Subtest: receipt time mismatch stays unavailable instead of manufacturing an authenticated source
+ok 11 - receipt time mismatch stays unavailable instead of manufacturing an authenticated source
+  ---
+  duration_ms: 14.861533
+  type: 'test'
+  ...
+# Subtest: manual input declaration stays unavailable instead of manufacturing an authenticated source
+ok 12 - manual input declaration stays unavailable instead of manufacturing an authenticated source
+  ---
+  duration_ms: 12.258238
+  type: 'test'
+  ...
+# Subtest: nonstandard sample declaration stays unavailable instead of manufacturing an authenticated source
+ok 13 - nonstandard sample declaration stays unavailable instead of manufacturing an authenticated source
+  ---
+  duration_ms: 13.085257
+  type: 'test'
+  ...
+# Subtest: public provider label over changed manual prices stays unavailable instead of manufacturing an authenticated source
+ok 14 - public provider label over changed manual prices stays unavailable instead of manufacturing an authenticated source
+  ---
+  duration_ms: 11.504733
+  type: 'test'
+  ...
+# Subtest: an adjusted original archive cannot be relabelled to the current quote basis
+ok 15 - an adjusted original archive cannot be relabelled to the current quote basis
+  ---
+  duration_ms: 13.283729
+  type: 'test'
+  ...
+# Subtest: raw file damage, absence or symlink fails closed without using a provider label alone
+ok 16 - raw file damage, absence or symlink fails closed without using a provider label alone
+  ---
+  duration_ms: 26.883166
+  type: 'test'
+  ...
+# Subtest: calendar-closed rows and an unclosed current session are never completed by the reader
+ok 17 - calendar-closed rows and an unclosed current session are never completed by the reader
+  ---
+  duration_ms: 27.051065
+  type: 'test'
+  ...
+# Subtest: bounded TTL rereads later revisions and callers cannot mutate the cached observation
+ok 18 - bounded TTL rereads later revisions and callers cannot mutate the cached observation
+  ---
+  duration_ms: 27.125538
+  type: 'test'
+  ...
+# Subtest: unavailable archive roots are read-only and do not create a new collection location
+ok 19 - unavailable archive roots are read-only and do not create a new collection location
+  ---
+  duration_ms: 1.552463
+  type: 'test'
+  ...
+# Subtest: repair private reader rejects post-stat growth before reading a body at 524288
+ok 20 - repair private reader rejects post-stat growth before reading a body at 524288
+  ---
+  duration_ms: 23.446304
+  type: 'test'
+  ...
+# Subtest: repair private reader bounds growth during a body read at 524288
+ok 21 - repair private reader bounds growth during a body read at 524288
+  ---
+  duration_ms: 3.604038
+  type: 'test'
+  ...
+# Subtest: repair private reader rejects a replaced path instead of accepting its old inode at 524288
+ok 22 - repair private reader rejects a replaced path instead of accepting its old inode at 524288
+  ---
+  duration_ms: 1.280585
+  type: 'test'
+  ...
+# Subtest: repair private reader rejects post-stat growth before reading a body at 2097152
+ok 23 - repair private reader rejects post-stat growth before reading a body at 2097152
+  ---
+  duration_ms: 10.410145
+  type: 'test'
+  ...
+# Subtest: repair private reader bounds growth during a body read at 2097152
+ok 24 - repair private reader bounds growth during a body read at 2097152
+  ---
+  duration_ms: 12.784502
+  type: 'test'
+  ...
+# Subtest: repair private reader rejects a replaced path instead of accepting its old inode at 2097152
+ok 25 - repair private reader rejects a replaced path instead of accepting its old inode at 2097152
+  ---
+  duration_ms: 1.917939
+  type: 'test'
+  ...
+# Subtest: repair private reader preserves original permission policy 400
+ok 26 - repair private reader preserves original permission policy 400
+  ---
+  duration_ms: 1.88956
+  type: 'test'
+  ...
+# Subtest: repair private reader preserves original permission policy 600
+ok 27 - repair private reader preserves original permission policy 600
+  ---
+  duration_ms: 1.387803
+  type: 'test'
+  ...
+# Subtest: repair private reader preserves original permission policy 644
+ok 28 - repair private reader preserves original permission policy 644
+  ---
+  duration_ms: 1.692931
+  type: 'test'
+  ...
+# Subtest: repair private reader rejects an initial FIFO without waiting for a writer
+ok 29 - repair private reader rejects an initial FIFO without waiting for a writer
+  ---
+  duration_ms: 110.99356
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 705.294138

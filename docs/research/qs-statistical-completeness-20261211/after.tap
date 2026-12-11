@@ -1,0 +1,280 @@
+TAP version 13
+# Subtest: four systems use identical mature denominators and cash for actual rejections
+ok 1 - four systems use identical mature denominators and cash for actual rejections
+  ---
+  duration_ms: 21.024079
+  type: 'test'
+  ...
+# Subtest: common cohort excludes unknown without turning it into failure
+ok 2 - common cohort excludes unknown without turning it into failure
+  ---
+  duration_ms: 0.383675
+  type: 'test'
+  ...
+# Subtest: common cohort excludes future without turning it into failure
+ok 3 - common cohort excludes future without turning it into failure
+  ---
+  duration_ms: 0.214866
+  type: 'test'
+  ...
+# Subtest: common cohort excludes cost without turning it into failure
+ok 4 - common cohort excludes cost without turning it into failure
+  ---
+  duration_ms: 0.508671
+  type: 'test'
+  ...
+# Subtest: common cohort excludes regime without turning it into failure
+ok 5 - common cohort excludes regime without turning it into failure
+  ---
+  duration_ms: 0.360892
+  type: 'test'
+  ...
+# Subtest: common cohort excludes window without turning it into failure
+ok 6 - common cohort excludes window without turning it into failure
+  ---
+  duration_ms: 0.444257
+  type: 'test'
+  ...
+# Subtest: common cohort excludes duplicate without turning it into failure
+ok 7 - common cohort excludes duplicate without turning it into failure
+  ---
+  duration_ms: 1.316842
+  type: 'test'
+  ...
+# Subtest: common cohort excludes version without turning it into failure
+ok 8 - common cohort excludes version without turning it into failure
+  ---
+  duration_ms: 0.582599
+  type: 'test'
+  ...
+# Subtest: common cohort excludes late-signal without turning it into failure
+ok 9 - common cohort excludes late-signal without turning it into failure
+  ---
+  duration_ms: 0.451556
+  type: 'test'
+  ...
+# Subtest: common cohort excludes unfillable without turning it into failure
+ok 10 - common cohort excludes unfillable without turning it into failure
+  ---
+  duration_ms: 0.571986
+  type: 'test'
+  ...
+# Subtest: different model versions are separate cohorts and identical duplicates are idempotent
+ok 11 - different model versions are separate cohorts and identical duplicates are idempotent
+  ---
+  duration_ms: 16.116232
+  type: 'test'
+  ...
+# Subtest: real workspace scorecards supply mature counterfactual exposures while preserving native verdicts and first receipts
+ok 12 - real workspace scorecards supply mature counterfactual exposures while preserving native verdicts and first receipts
+  ---
+  duration_ms: 64.647459
+  type: 'test'
+  ...
+# Subtest: test/demo/synthetic observation ancestors and child evidence never enter ordinary returns or native first-receipt slots
+ok 13 - test/demo/synthetic observation ancestors and child evidence never enter ordinary returns or native first-receipt slots
+  ---
+  duration_ms: 37.406272
+  type: 'test'
+  ...
+# Subtest: trial-budget signal days exclude demo ancestry, holiday recalculations, late first receipts and test price evidence
+ok 14 - trial-budget signal days exclude demo ancestry, holiday recalculations, late first receipts and test price evidence
+  ---
+  duration_ms: 63.518334
+  type: 'test'
+  ...
+# Subtest: fusion retains all eight predefined variants and uses common denominators with undefined constant correlation
+ok 15 - fusion retains all eight predefined variants and uses common denominators with undefined constant correlation
+  ---
+  duration_ms: 7.757983
+  type: 'test'
+  ...
+# Subtest: strategy risk and equal-weight fusion use common costs and a date-only nonoverlapping paper path
+ok 16 - strategy risk and equal-weight fusion use common costs and a date-only nonoverlapping paper path
+  ---
+  duration_ms: 10.478505
+  type: 'test'
+  ...
+# Subtest: overlapping labels are never compounded as reusable capital and short paths retain unknown stability
+ok 17 - overlapping labels are never compounded as reusable capital and short paths retain unknown stability
+  ---
+  duration_ms: 6.764795
+  type: 'test'
+  ...
+# Subtest: DSR matches an independent Python statistics.NormalDist oracle and deflates increasing trial search
+ok 18 - DSR matches an independent Python statistics.NormalDist oracle and deflates increasing trial search
+  ---
+  duration_ms: 0.989399
+  type: 'test'
+  ...
+# Subtest: PBO CSCV has exact stable-winner oracle, reversal failure and column-order invariant ties
+ok 19 - PBO CSCV has exact stable-winner oracle, reversal failure and column-order invariant ties
+  ---
+  duration_ms: 1.384034
+  type: 'test'
+  ...
+# Subtest: circular block bootstrap is deterministic, block-sensitive and transparent about insufficient data
+ok 20 - circular block bootstrap is deterministic, block-sensitive and transparent about insufficient data
+  ---
+  duration_ms: 6.675252
+  type: 'test'
+  ...
+# Subtest: DSR/PBO integration requires every sealed trial, a mature common matrix and nonoverlapping intervals
+ok 21 - DSR/PBO integration requires every sealed trial, a mature common matrix and nonoverlapping intervals
+  ---
+  duration_ms: 4.730909
+  type: 'test'
+  ...
+# Subtest: benchmarks use the actual ledger, frozen universe, same window and costs without inventing blocked fills
+ok 22 - benchmarks use the actual ledger, frozen universe, same window and costs without inventing blocked fills
+  ---
+  duration_ms: 564.882635
+  type: 'test'
+  ...
+# Subtest: native sensitivity reruns parameters, costs, delays, liquidity, thresholds and model weights without selecting a winner
+ok 23 - native sensitivity reruns parameters, costs, delays, liquidity, thresholds and model weights without selecting a winner
+  ---
+  duration_ms: 184.587161
+  type: 'test'
+  ...
+# Subtest: equal-weight covers the frozen five-name universe even when strategy topN is three
+ok 24 - equal-weight covers the frozen five-name universe even when strategy topN is three
+  ---
+  duration_ms: 91.419194
+  type: 'test'
+  ...
+# Subtest: declared raw benchmark fixture uses legal ticks; actual ledgers reject fractional opens and prior closes without changing cash
+ok 25 - declared raw benchmark fixture uses legal ticks; actual ledgers reject fractional opens and prior closes without changing cash
+  ---
+  duration_ms: 2.558623
+  type: 'test'
+  ...
+# Subtest: non-synthetic benchmarks and perturbations cannot fabricate executable prices from missing open-status metadata
+ok 26 - non-synthetic benchmarks and perturbations cannot fabricate executable prices from missing open-status metadata
+  ---
+  duration_ms: 1.368157
+  type: 'test'
+  ...
+# Subtest: EMA/MACD batch, incremental and serialized restart are independent paths; cold history actually changes the answer
+ok 27 - EMA/MACD batch, incremental and serialized restart are independent paths; cold history actually changes the answer
+  ---
+  duration_ms: 14.32121
+  type: 'test'
+  ...
+# Subtest: actual native four-strategy pipeline preserves factors, scores and cross-stock ranking under all future attacks
+ok 28 - actual native four-strategy pipeline preserves factors, scores and cross-stock ranking under all future attacks
+  ---
+  duration_ms: 1359.389926
+  type: 'test'
+  ...
+# Subtest: missing Python runtime receipts retain not-evaluated instead of claiming four strategy proof
+ok 29 - missing Python runtime receipts retain not-evaluated instead of claiming four strategy proof
+  ---
+  duration_ms: 311.338678
+  type: 'test'
+  ...
+# Subtest: daily causal cutoff accepts same-evening receipts but does not backdate next-day prices
+ok 30 - daily causal cutoff accepts same-evening receipts but does not backdate next-day prices
+  ---
+  duration_ms: 290.451094
+  type: 'test'
+  ...
+# Subtest: paper expectancy reconciles original actual importer receipts, costs and idempotent settlement identities
+ok 31 - paper expectancy reconciles original actual importer receipts, costs and idempotent settlement identities
+  ---
+  duration_ms: 69.75577
+  type: 'test'
+  ...
+# Subtest: manual expectancy consumes the real canonical-hash journal importer and remains distinct from broker certification
+ok 32 - manual expectancy consumes the real canonical-hash journal importer and remains distinct from broker certification
+  ---
+  duration_ms: 95.503141
+  type: 'test'
+  ...
+# Subtest: async diagnostic orchestration runs actual native/indicator/ledger paths with bounded options
+ok 33 - async diagnostic orchestration runs actual native/indicator/ledger paths with bounded options
+  ---
+  duration_ms: 406.764647
+  type: 'test'
+  ...
+# Subtest: ordinary report is cheap and independent of invalid or oversized heavy-history inputs
+ok 34 - ordinary report is cheap and independent of invalid or oversized heavy-history inputs
+  ---
+  duration_ms: 9.786241
+  type: 'test'
+  ...
+# Subtest: existing global immutable trial archives include rejected candidates and detect byte changes
+ok 35 - existing global immutable trial archives include rejected candidates and detect byte changes
+  ---
+  duration_ms: 9.434131
+  type: 'test'
+  ...
+# Subtest: F31 and F37 mature common modeled labels distinguish cost, missed gains and avoided losses without calling rejections errors
+ok 36 - F31 and F37 mature common modeled labels distinguish cost, missed gains and avoided losses without calling rejections errors
+  ---
+  duration_ms: 3.88008
+  type: 'test'
+  ...
+# Subtest: F35 incomplete or malformed trial return matrix fails closed rather than crashing the research report
+ok 37 - F35 incomplete or malformed trial return matrix fails closed rather than crashing the research report
+  ---
+  duration_ms: 0.178612
+  type: 'test'
+  ...
+# Subtest: 相同报价的 CSV 数值文本与数字产生同一批量、增量和重启诊断
+ok 38 - 相同报价的 CSV 数值文本与数字产生同一批量、增量和重启诊断
+  ---
+  duration_ms: 6.011193
+  type: 'test'
+  ...
+# Subtest: historical native ranking excludes later archive and revision evidence, including the announcement envelope
+ok 39 - historical native ranking excludes later archive and revision evidence, including the announcement envelope
+  ---
+  duration_ms: 367.901412
+  type: 'test'
+  ...
+# Subtest: bootstrap rejects a missing observation instead of counting it as zero
+ok 40 - bootstrap rejects a missing observation instead of counting it as zero
+  ---
+  duration_ms: 1.480061
+  type: 'test'
+  ...
+# Subtest: DSR requires every return and disclosed trial observation
+ok 41 - DSR requires every return and disclosed trial observation
+  ---
+  duration_ms: 0.70828
+  type: 'test'
+  ...
+# Subtest: PBO rejects a missing row before constructing equal-size partitions
+ok 42 - PBO rejects a missing row before constructing equal-size partitions
+  ---
+  duration_ms: 0.565903
+  type: 'test'
+  ...
+# Subtest: PBO rejects a missing candidate in an otherwise rectangular matrix
+ok 43 - PBO rejects a missing candidate in an otherwise rectangular matrix
+  ---
+  duration_ms: 0.227347
+  type: 'test'
+  ...
+# Subtest: inherited array values cannot supply a missing observation
+ok 44 - inherited array values cannot supply a missing observation
+  ---
+  duration_ms: 0.991111
+  type: 'test'
+  ...
+# Subtest: complete zero observations retain their original meaning and denominator
+ok 45 - complete zero observations retain their original meaning and denominator
+  ---
+  duration_ms: 2.354878
+  type: 'test'
+  ...
+1..45
+# tests 45
+# suites 0
+# pass 45
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4154.976738
