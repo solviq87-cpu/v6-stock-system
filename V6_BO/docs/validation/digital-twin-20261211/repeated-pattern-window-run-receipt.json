@@ -1,0 +1,50 @@
+{
+  "classification": "actual-once-readonly-groups-and-independent-check",
+  "commands": [
+    {
+      "tool": "repeated-pattern-window.py",
+      "command": [
+        "/usr/bin/python3",
+        "/workspace/fayo-dtl-repeated-window/V6_BO/tests/helpers/deny-network-connect.py",
+        "/usr/bin/python3",
+        "-I",
+        "-S",
+        "-B",
+        "/workspace/fayo-dtl-repeated-window/V6_BO/docs/validation/digital-twin-20261211/repeated-pattern-window.py"
+      ],
+      "startedAt": "2026-12-11T11:53:15.064592+00:00",
+      "elapsedSeconds": 0.0992095369983872,
+      "exitCode": 0,
+      "stdoutSha256": "ae99df3f1755e58d51e67be25431c17894a590aa4f5115fa25e288f49c42860c",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timeout": false
+    },
+    {
+      "tool": "verify-repeated-pattern-window.py",
+      "command": [
+        "/usr/bin/python3",
+        "/workspace/fayo-dtl-repeated-window/V6_BO/tests/helpers/deny-network-connect.py",
+        "/usr/bin/python3",
+        "-I",
+        "-S",
+        "-B",
+        "/workspace/fayo-dtl-repeated-window/V6_BO/docs/validation/digital-twin-20261211/verify-repeated-pattern-window.py"
+      ],
+      "startedAt": "2026-12-11T11:53:15.164261+00:00",
+      "elapsedSeconds": 0.07708230199932586,
+      "exitCode": 0,
+      "stdoutSha256": "aa0a4090e38d93a30b70b7e70b3d338dd17d870bef1ae65d65387087b99ed9d7",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timeout": false
+    }
+  ],
+  "originalStrategyCalls": 0,
+  "originalPriceLabelRecomputations": 0,
+  "newNetworkConnectionsPermitted": false,
+  "resourceLimits": {
+    "cpuSeconds": 5,
+    "addressSpaceMiB": 256,
+    "outerTimeoutSeconds": 15,
+    "coreBytes": 0
+  }
+}

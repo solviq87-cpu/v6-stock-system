@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 1,
+  "version": "dtl33-fixed-five-pattern-coobservation-v1",
+  "runId": "baseline",
+  "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7618100854",
+  "createdAt": "2026-12-11T10:56:54.424955+00:00",
+  "inputs": [
+    {
+      "commit": "4b720cbb05ad31382294d5c7184acb12a43e3665",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-public.json",
+      "sha256": "ea77eb0ef50564d0155415db592f03e91dfacb6769647eed3cb7664527c78986",
+      "bytes": 648462,
+      "gitBlob": "eeaead9c18739ff1361f2bbc0807b4e6d87ae51d"
+    },
+    {
+      "commit": "e257e79d525850870e95394773878f25aa30858e",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-result.json",
+      "sha256": "6b9f194f7eea6cba7b059417ee8bc7a8464e3f61161a800d4d02942c3bd95443",
+      "bytes": 413775,
+      "gitBlob": "09cbb7c11a7186e6a4e81c42adbb054e376658e6"
+    }
+  ],
+  "patternOrder": [
+    "research/n-reversal",
+    "fourteen/volume-left-peak",
+    "fourteen/ma-glue-break",
+    "research/web-box-break-close",
+    "research/old-duck-head"
+  ],
+  "combinations": [
+    {
+      "indices": [
+        0,
+        1
+      ],
+      "ids": [
+        "research/n-reversal",
+        "fourteen/volume-left-peak"
+      ]
+    },
+    {
+      "indices": [
+        0,
+        2
+      ],
+      "ids": [
+        "research/n-reversal",
+        "fourteen/ma-glue-break"
+      ]
+    },
+    {
+      "indices": [
+        0,
+        3
+      ],
+      "ids": [
+        "research/n-reversal",
+        "research/web-box-break-close"
+      ]
+    },
+    {
+      "indices": [
+        0,
+        4
+      ],
+      "ids": [
+        "research/n-reversal",
+        "research/old-duck-head"
+      ]
+    },
+    {
+      "indices": [
+        1,
+        2
+      ],
+      "ids": [
+        "fourteen/volume-left-peak",
+        "fourteen/ma-glue-break"
+      ]
+    },
+    {
+      "indices": [
+        1,
+        3
+      ],
+      "ids": [
+        "fourteen/volume-left-peak",
+        "research/web-box-break-close"
+      ]
+    },
+    {
+      "indices": [
+        1,
+        4
+      ],
+      "ids": [
+        "fourteen/volume-left-peak",
+        "research/old-duck-head"
+      ]
+    },
+    {
+      "indices": [
+        2,
+        3
+      ],
+      "ids": [
+        "fourteen/ma-glue-break",
+        "research/web-box-break-close"
+      ]
+    },
+    {
+      "indices": [
+        2,
+        4
+      ],
+      "ids": [
+        "fourteen/ma-glue-break",
+        "research/old-duck-head"
+      ]
+    },
+    {
+      "indices": [
+        3,
+        4
+      ],
+      "ids": [
+        "research/web-box-break-close",
+        "research/old-duck-head"
+      ]
+    },
+    {
+      "indices": [
+        0,
+        1,
+        2
+      ],
+      "ids": [
+        "research/n-reversal",
+        "fourteen/volume-left-peak",
+        "fourteen/ma-glue-break"
+      ]
+    },
+    {
+      "indices": [
+        0,
+        1,
+        3
+      ],
+      "ids": [
+        "research/n-reversal",
+        "fourteen/volume-left-peak",
+        "research/web-box-break-close"
+      ]
+    },
+    {
+      "indices": [
+        0,
+        1,
+        4
+      ],
+      "ids": [
+        "research/n-reversal",
+        "fourteen/volume-left-peak",
+        "research/old-duck-head"
+      ]
+    },
+    {
+      "indices": [
+        0,
+        2,
+        3
+      ],
+      "ids": [
+        "research/n-reversal",
+        "fourteen/ma-glue-break",
+        "research/web-box-break-close"
+      ]
+    },
+    {
+      "indices": [
+        0,
+        2,
+        4
+      ],
+      "ids": [
+        "research/n-reversal",
+        "fourteen/ma-glue-break",
+        "research/old-duck-head"
+      ]
+    },
+    {
+      "indices": [
+        0,
+        3,
+        4
+      ],
+      "ids": [
+        "research/n-reversal",
+        "research/web-box-break-close",
+        "research/old-duck-head"
+      ]
+    },
+    {
+      "indices": [
+        1,
+        2,
+        3
+      ],
+      "ids": [
+        "fourteen/volume-left-peak",
+        "fourteen/ma-glue-break",
+        "research/web-box-break-close"
+      ]
+    },
+    {
+      "indices": [
+        1,
+        2,
+        4
+      ],
+      "ids": [
+        "fourteen/volume-left-peak",
+        "fourteen/ma-glue-break",
+        "research/old-duck-head"
+      ]
+    },
+    {
+      "indices": [
+        1,
+        3,
+        4
+      ],
+      "ids": [
+        "fourteen/volume-left-peak",
+        "research/web-box-break-close",
+        "research/old-duck-head"
+      ]
+    },
+    {
+      "indices": [
+        2,
+        3,
+        4
+      ],
+      "ids": [
+        "fourteen/ma-glue-break",
+        "research/web-box-break-close",
+        "research/old-duck-head"
+      ]
+    }
+  ],
+  "horizons": [
+    1,
+    3,
+    5,
+    10,
+    20
+  ],
+  "classification": "any member unknown -> unknown-any, never fail; otherwise every exact pass subset mask retained",
+  "allKnownMasks": "pairs0..3 and triples0..7; bit i corresponds to declared member i, not an independent vote",
+  "baseline": "all other fully-known masks; differing date distribution is not causal control",
+  "numericContract": {
+    "countsDatesStatesLabels": "exact",
+    "floatStatisticsAbsoluteTolerancePctPoints": 1e-10,
+    "oracle": "date-set intersection/difference plus Fraction of saved percentage decimal values; no raw-price/label recomputation"
+  },
+  "sourceFirstKnownAt": 1796043917596,
+  "analysisCutoff": 1796043950783,
+  "distinctSourceFamilies": 1,
+  "independentEvidenceCount": null,
+  "combinedScore": null,
+  "probability": null,
+  "seed": "not-applicable; deterministic complete enumeration, no sampling/fitting",
+  "primaryScriptSha256": "9f76f63fb309dc0dce115035af5c7dbe70c3b0f3d01edad8e4f66a5fa52be283",
+  "canTrade": false,
+  "canNotify": false
+}

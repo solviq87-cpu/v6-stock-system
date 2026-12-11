@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "04dbd481561cb0ea68fd33f5f521d1aeeed95f98",
+  "runId": "baseline",
+  "operation": "one-bounded-original-knowledge-api-control-group",
+  "kernelNetworkIsolation": "original seccomp wrapper negative control before Node exec; descendants inherit",
+  "resources": "exact wait4 returned rusage after main wrapper/Node exit; not host capacity or aggregate simultaneous RSS",
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive.py",
+      "bytes": 19774,
+      "sha256": "9d75c85c787116d7d56c3ba698d59cfae4dc7269f4bad3b12267365ee12116f2"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-child.cjs",
+      "bytes": 9944,
+      "sha256": "5a1be45fe8c77ce915109d080ecbcfb781edefa8daad25490bd37dd626392c70"
+    },
+    {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "bytes": 1753,
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-plan.json",
+      "bytes": 167912,
+      "sha256": "12335f764d3f8e97a2cea66c79d7129dde6a6d392b432139950dbe2e904bd984"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-result.json",
+      "bytes": 36760,
+      "sha256": "f3a0cb8cb21cf4540b3e1d970afb17c95d9a51a245504f01d12d57b17308b93f"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.stdout.log",
+      "bytes": 24727,
+      "sha256": "d77cb74239b6256ef621ab99596d19d6665751a1bd7c86449f354f0f15c15ef5"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.md",
+      "bytes": 5920,
+      "sha256": "f4f8996d07eecfb593fdf0d7e26264d5963d90b8733ad462845d6c476f7394f5"
+    }
+  ],
+  "privateJournalRepublished": false,
+  "sourceFilesUnchanged": true,
+  "sourceArchiveUnchanged": true,
+  "marketCalls": 0,
+  "modelCalls": 0,
+  "trainingRuns": 0,
+  "matureIndependentEffectSamples": 0,
+  "canTrade": false,
+  "canNotify": false
+}

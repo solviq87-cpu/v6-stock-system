@@ -1,0 +1,1 @@
+{"groupsChecked": 50, "mismatchCount": 0, "differences": [], "absoluteTolerancePercentagePoints": "1e-10", "relativeTolerance": null, "sourceCertification": false, "marketCalculationsRepeated": 0, "resultSha256": "16ff2466ce9d10ea287d7a36fc5153e2532140dc237c504dabd127d8fc3016a5"}

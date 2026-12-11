@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "operation": "minimal-tool-revision-after-frozen-pre-service-failure",
+  "originalFailureCommit": "16df4ce334526788b43aaf95c09ec3e85d5c9f19",
+  "originalRunId": "baseline",
+  "newRunId": "fixed",
+  "newToolRevision": "explicit-cjs-resolution-v2",
+  "originalBusinessGroupExecuted": false,
+  "originalEvidenceModified": false,
+  "newClaim": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7620138379",
+  "oldToolArchives": [
+    {
+      "originalPath": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-child.cjs",
+      "originalSha256": "d800897b36b6319b2229a0c7810d20831c377ef6fc699900bd9e441489b0b4f0",
+      "originalBytes": 14892,
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-child-v1.cjs.gz",
+      "compressedSha256": "7fb87181a0f23aa00c5f094316e5be4e2fe486c6879d03f7730f1efb810e995d",
+      "uncompressedSha256": "d800897b36b6319b2229a0c7810d20831c377ef6fc699900bd9e441489b0b4f0"
+    },
+    {
+      "originalPath": "V6_BO/docs/validation/digital-twin-20261211/compound-worker.py",
+      "originalSha256": "dd772882446405733257b818ec0080ce19645619845c1f22e4228a4290219f69",
+      "originalBytes": 17852,
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-v1.py.gz",
+      "compressedSha256": "643176e6ef1d5879b88ee833b07702fd593b8bcdd22bd149b2830ffcee8f44da",
+      "uncompressedSha256": "dd772882446405733257b818ec0080ce19645619845c1f22e4228a4290219f69"
+    },
+    {
+      "originalPath": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-preload.cjs",
+      "originalSha256": "0cebb9c56c25745b650f771c4aae5dcfc27dc2d35553be3564d1c7889d90a2d4",
+      "originalBytes": 5399,
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-preload-v1.cjs.gz",
+      "compressedSha256": "72efde5dc079dfeafa6232d727670667191edfbb85853d194600321467f9392f",
+      "uncompressedSha256": "0cebb9c56c25745b650f771c4aae5dcfc27dc2d35553be3564d1c7889d90a2d4"
+    }
+  ],
+  "fixedTools": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-child-fixed.cjs",
+      "sha256": "99cc5ef7118e6f8fa2d36a587e6affc57cd6f62e5d9eac90b535927cc18492d8",
+      "bytes": 14896
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed.py",
+      "sha256": "eec5d50227a6f26f098a2b979351f4e91310efb8da9ca61843c5e2ec4d81d753",
+      "bytes": 17989
+    }
+  ],
+  "businessCodeChange": {
+    "before": "require('./compound-worker-preload').build",
+    "after": "require('./compound-worker-preload.cjs').build",
+    "occurrences": 1,
+    "allOtherChildBytesUnchanged": true
+  },
+  "wrapperChangesOnly": [
+    "actual executing Git commit metadata",
+    "new child tool filename",
+    "new checker command filename",
+    "tool revision manifest binding and module-resolution preflight description"
+  ],
+  "workloadParametersChanged": false,
+  "originalApiChanged": false,
+  "resourceLimitsChanged": false,
+  "loadExpandedOrSelected": false,
+  "oldGroupRetries": 0,
+  "maxNewActualGroups": 1,
+  "oldB31BenchmarkInvoked": false
+}

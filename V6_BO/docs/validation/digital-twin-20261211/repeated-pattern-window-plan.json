@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "declaredAt": "2026-12-11T11:53:02.121777+00:00",
+  "executionGitCommit": "21be31b5",
+  "scopeOriginalItems": [
+    37,
+    38
+  ],
+  "classification": "post-receipt-unadjusted-price-description-not-return",
+  "inputs": [
+    {
+      "name": "pattern-window-baseline-public.json",
+      "sha256": "ea77eb0ef50564d0155415db592f03e91dfacb6769647eed3cb7664527c78986"
+    },
+    {
+      "name": "native-pattern-window-baseline-result.json",
+      "sha256": "6b9f194f7eea6cba7b059417ee8bc7a8464e3f61161a800d4d02942c3bd95443"
+    }
+  ],
+  "toolSha256": "321cbbb7f9be56822e9295cfc2c5d5c3d257056247377cc12a53cf54ea9e6396",
+  "independentToolSha256": "c2a5e22d901ae561fd2a947193ba2d167f158c6aaf5ea35073ea47a842a15fb8",
+  "groups": 50,
+  "definition": "episode-start: prior supplied session not pass; continuing: prior pass; unknown/beginning boundary separately identified",
+  "limitations": [
+    "Only one stock, same120 supplied sessions and600 original labels; correlated overlapping dates are not independent samples.",
+    "Historical data became known Nov30; post-receipt mathematical grouping does not recreate contemporary trading decisions.",
+    "immature-at-archive-cutoff means absent from original Nov30 archive, not necessarily chronologically immature on Dec11.",
+    "Pattern episode starts are not first formal recommendations; unknown prior state is explicitly separate.",
+    "No signal delivery/minute expiry/cost/fill/total return or causal inference.",
+    "No winner selection, threshold change, formal strategy update, OOS or independent supplier certification."
+  ]
+}

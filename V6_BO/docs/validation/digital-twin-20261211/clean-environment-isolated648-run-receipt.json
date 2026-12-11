@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/clean-environment-isolated648-plan.json",
+      "bytes": 2431,
+      "sha256": "e57b85d4e127c3604d7ffc5c6dd45e221a21e07d6d3406406b83b63997fa9170"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/clean-environment-isolated648-result.json",
+      "bytes": 64820,
+      "sha256": "ead896d4574b169c0688c377caea460f5fa6ac3ac7b8aaa8f9d65ce94ea9636c"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/clean-environment-check.py",
+      "bytes": 8952,
+      "sha256": "add027954d978cb94faa3d20f376c94e264c0d2c08a9c3e5ad532d4e44bd04f4"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py",
+      "bytes": 56052,
+      "sha256": "9e6936a8b6afd4e9ca5f686caddb37f71951839bfd04a69efc7af989e2b20c92"
+    },
+    {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "bytes": 1753,
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/clean-environment-isolated648.stdout.log",
+      "bytes": 50473,
+      "sha256": "56e6cfcd56f351825ab93fd7a8c26de5113daae25b1cc47df75ecd5ba4b3acbc"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/clean-environment-isolated648.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "actualChildExitCode": 0,
+  "newOriginalCheckerRuns": 1,
+  "newMarketOrStrategyRuns": 0,
+  "knowledgeRestoreRuns": 0
+}

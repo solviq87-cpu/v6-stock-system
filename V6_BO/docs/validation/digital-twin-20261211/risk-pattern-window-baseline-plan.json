@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "runId": "baseline",
+  "originalItems": [
+    16,
+    17,
+    22
+  ],
+  "executionGitCommit": "d2afd7be7fc3ced8de541139ffb60e73bf49e268",
+  "runtimeSourcesOriginallyBoundAt": "04dbd481561cb0ea68fd33f5f521d1aeeed95f98",
+  "runtimeSourceManifest": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-plan.json",
+    "sha256": "12335f764d3f8e97a2cea66c79d7129dde6a6d392b432139950dbe2e904bd984",
+    "bytes": 167912
+  },
+  "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7618526629",
+  "createdAt": "2026-12-11T11:15:00.055303+00:00",
+  "sourceArchive": {
+    "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+    "sha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+    "bytes": 40538
+  },
+  "labels": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-public.json",
+    "sha256": "ea77eb0ef50564d0155415db592f03e91dfacb6769647eed3cb7664527c78986",
+    "bytes": 648462
+  },
+  "boundTools": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.py",
+      "sha256": "82c43965ff680f52a73a3a872198f37819c2583d2764b5c2ebba06392f556c4a",
+      "bytes": 20565
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.cjs",
+      "sha256": "c9b44aa114ce915764d8ac0c90277f2c5fd9ee789c44fd3cf295d6165e5b9ade",
+      "bytes": 6658
+    },
+    {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73",
+      "bytes": 1753
+    }
+  ],
+  "specs": [
+    {
+      "id": "candle/dark-cloud",
+      "name": "乌云盖顶",
+      "minimumBars": 5
+    },
+    {
+      "id": "pattern/shooting-star",
+      "name": "上涨后射击之星",
+      "minimumBars": 7
+    },
+    {
+      "id": "volume/upper-shadow",
+      "name": "原试盘标签：上影放量",
+      "minimumBars": 20
+    },
+    {
+      "id": "pattern/breakdown20-volume",
+      "name": "20日低点放量破位",
+      "minimumBars": 21
+    },
+    {
+      "id": "pattern/heavy-distribution",
+      "name": "放量长阴",
+      "minimumBars": 21
+    },
+    {
+      "id": "pattern/support-stabilization",
+      "name": "缩量支撑企稳候选",
+      "minimumBars": 21
+    }
+  ],
+  "numericTolerance": {
+    "absolute": 1e-10,
+    "relative": 1e-12,
+    "scope": "floating numeric summaries only; predicate states independently exact Fraction, mismatches retained"
+  },
+  "thresholds": {
+    "darkCloud": "original candle whole function minimum5; prior up body/range>.5,current open>prior close,current down body/range>.5,current close<prior body midpoint",
+    "shootingStar": "original detectPatterns whole gate min3; rule min7, prior up context; body/range<=.35, upper>=max(2body,.001),lower<=max(body,.001)",
+    "volumeUpperShadow": "original volPricePattern whole min20; current-volume/inclusive20mean>=1.5,upper/high*100>=2,close<high*.995",
+    "breakdown": "original detectPatterns min21,prior20volume>0; close<prior20low,volume>=1.5*prior20mean",
+    "heavy": "original min21/volume>0,close<=prevClose*.97,close<open,volume>=2*prior20mean",
+    "support": "original min21,ATR14>0/prior20volume>0,high20-close>=2ATR14,RSI14 in[30,55],volume<=.7prior20mean,low>=.96low10,close>open"
+  },
+  "definitionPolicy": "actual original whole functions, then select six named outputs; unrelated outputs and limit guesses never consumed; no formal thresholds changed",
+  "classification": "post-receipt-prefix-mathematics-not-historical-asof-decision",
+  "firstKnownAt": 1796043917596,
+  "receiptClockPreserved": true,
+  "preExecutionFailure": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-preflight.json",
+    "sha256": "64dab67b1377a129a61a471064764663e459602bcf27113b3221f73d353ba262",
+    "bytes": 945
+  },
+  "priceLabelPolicy": "reuse exact old public 600 date/horizon labels; no new label calculation",
+  "dedup": {
+    "oldFiveIds": [
+      "research/n-reversal",
+      "research/web-box-break-close",
+      "research/old-duck-head",
+      "fourteen/volume-left-peak",
+      "fourteen/ma-glue-break"
+    ],
+    "oldFiveTargetDefinitionsCalled": false,
+    "oldPressureRisks": "synthetic only; no real-archive matching study located",
+    "qs1017": {
+      "head": "b69d00802ce7bd4252337aaf272c0163e774e1da",
+      "state": "open/draft per root source check, not merged",
+      "existingPaths": [
+        "docs/research/qs-price-volume-20261211/RESULTS.md",
+        "docs/research/qs-price-distribution-20261211/RESULTS.md",
+        "docs/research/qs-price-source-comparison-20261211"
+      ],
+      "reuse": "cite existing research; no price distribution or volume-price correlation recalculated"
+    }
+  },
+  "unavailable": "early gap/failed-breakout whole-entry closed/current-day/fresh gates not met by original archive; no flag/timestamp fills; funds/auction/minute/limits status unverified",
+  "limits": {
+    "nodeOldSpaceMiB": 256,
+    "pythonAddressSpaceMiB": 256,
+    "outerSecondsEach": 15,
+    "cpuSecondsEach": 5,
+    "coreBytes": 0
+  },
+  "computationRunsDeclared": {
+    "originalFunctionNodeGroup": 1,
+    "independentPythonGroup": 1
+  },
+  "failurePolicy": "no automatic retry; original error/differences retained; do not adjust thresholds or numeric tolerance"
+}

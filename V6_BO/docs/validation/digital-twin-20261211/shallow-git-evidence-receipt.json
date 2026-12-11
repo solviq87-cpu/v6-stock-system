@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "kind": "genuine-depth1-offline-evidence-portability-fix-not-market-replay",
+  "createdAt": "2026-12-11T12:35:14.236287+00:00",
+  "sourceBase": "461a287ccc29f5f94a666e8e1b122e948bec365f",
+  "normallyInheritedUnifiedCandidate": "98b5d3db67094051ccfc81977f02ad1e81bd83fe",
+  "originalCi": {
+    "jobId": 149959160248,
+    "tests": 15439,
+    "passed": 15437,
+    "failed": 1,
+    "skipped": 1,
+    "cancelled": 0,
+    "decodedUtf8LogBytes": 6531340,
+    "decodedUtf8LogSha256": "92a25e60a4355d2fd7527bea3ae5d067fef5779dd7741ebefcac874fbf504b93",
+    "rawStoredPrivately": true,
+    "excerptLinesOneBased": [
+      16752,
+      16779
+    ],
+    "failedTool": "notification-inherited-layers.py --check",
+    "childGitStderrCapturedInOriginalCi": false
+  },
+  "oldBundle": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/integration-source.bundle",
+    "sha256": "3e3bf597791b58ec2ccf524d238c6af6a7b096cd52a543e0d8b0895ca0adb67c",
+    "head": "206c411d8b72ef2b638623167e62b3dc1399373b",
+    "hasPrerequisiteCommits": true,
+    "coversRequiredE10": false,
+    "usedByThisFix": false
+  },
+  "before": {
+    "baselineCommit": "461a287ccc29f5f94a666e8e1b122e948bec365f",
+    "kernelDeniedLocalFileHeadFetchOnly": true,
+    "shallowCommitCount": 1,
+    "checkoutAlternatesAbsent": true,
+    "e10Missing": true,
+    "originalTestExitCode": 1,
+    "sameOriginalCiFailureStageReproduced": true
+  },
+  "initialPreparationPreflight": {
+    "exitCode": 1,
+    "cause": "new preparation test source hit old current-path test SHA binding; private pack import had completed",
+    "recording": "actual tool-return traceback transcribed; no separately captured raw file",
+    "resolution": "only old regression test source now read from existing targetStageSourceCommit5a7; original receipt/hash/assertions unchanged"
+  },
+  "after": {
+    "base": "98b5d3db67094051ccfc81977f02ad1e81bd83fe",
+    "genuineDepth1": true,
+    "shallowCommitCount": 1,
+    "noCheckoutAlternates": true,
+    "candidateCopiedExactHashes": {
+      "V6_BO/tests/dtl-evidence-integrity.test.js": "423b0a8b903822d158e9460ba5b0ab37bea534eca653671136e4dc4d8a527333",
+      "V6_BO/tests/dtl-evidence-objects.test.js": "b5147d0e64eb004834b5f1a24d098683e4e69cc3258bf3ebd1f84ccdff879ce7",
+      "V6_BO/tests/helpers/dtl-evidence-objects.py": "4e10cf73205d2388e59e5df511e3b7c69d1d1c11f490c723e0bbdba98b442812",
+      "V6_BO/scripts/build-dtl-evidence-objects.py": "1aec57af17a0781f3ae42c2e7e5dc8fd056a10654e1ce1b610b07e3d3f816ac7",
+      "V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py": "e7279a0c43e6af75e995c66a09de333041ba7000bbda23eba7df9cedd1007ea1",
+      "V6_BO/docs/validation/digital-twin-20261211/ci-evidence-history.json": "dcb8f7653bd5afdef8dca35a487123f30b6f8b91120d7e20955d962393a24681",
+      "V6_BO/docs/validation/digital-twin-20261211/ci-evidence-history.pack": "3d1e9175d7cf5537118a8125c8eb11ff9d7ebf2dde885f84e202e1c3e348e28f"
+    },
+    "originalObjectDatabaseUnchanged": true,
+    "e10AbsentBeforeAndAfter": true,
+    "fixedTestsExitCode": 0,
+    "noNetworkFilterRemoved": true,
+    "noBusinessOrMarketRuns": 0
+  },
+  "pack": {
+    "bytes": 8921514,
+    "sha256": "3d1e9175d7cf5537118a8125c8eb11ff9d7ebf2dde885f84e202e1c3e348e28f",
+    "objects": 2103,
+    "byType": {
+      "commit": 30,
+      "tree": 178,
+      "blob": 1895
+    },
+    "oldRequired939Preserved": true,
+    "parentTraversal": false,
+    "wholeRepositoryIncluded": false,
+    "objectsValidatedInPrivateStoreWithoutCheckoutFallback": true
+  },
+  "tamperControl": {
+    "privatePackByteFlips": 1,
+    "rejectedBeforeOriginalChecker": true,
+    "originalRepositoryPackModified": false,
+    "newBusinessRuns": 0
+  },
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ci-evidence-history.json",
+      "bytes": 1624570,
+      "sha256": "dcb8f7653bd5afdef8dca35a487123f30b6f8b91120d7e20955d962393a24681"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ci-evidence-history.pack",
+      "bytes": 8921514,
+      "sha256": "3d1e9175d7cf5537118a8125c8eb11ff9d7ebf2dde885f84e202e1c3e348e28f"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/shallow-git-evidence-before.stdout.log.gz",
+      "bytes": 892,
+      "sha256": "de5b8313e8e7b0cbcc44749aa71769e69f9af14c1954d6edd33f419686337d5c"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/shallow-git-evidence-before.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/shallow-git-evidence-missing-e10-before.stderr.log.gz",
+      "bytes": 97,
+      "sha256": "f4d3e56c6c0003c0ce0088c001583b689641737910e99a80812764ddeb3e9e33"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/shallow-git-evidence-after.stdout.log.gz",
+      "bytes": 257,
+      "sha256": "ad11c4a89b9c3d830e1a28d5bb63b6cf0b07a35bf3c74c881b481b6746c2d515"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/shallow-git-evidence-after.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/shallow-git-evidence-original-ci-excerpt.txt.gz",
+      "bytes": 828,
+      "sha256": "12487797108ac317db04681838d0f72f77c684c2fd32bda4caa40226b2c1999c"
+    },
+    {
+      "path": "V6_BO/tests/dtl-evidence-integrity.test.js",
+      "bytes": 1226,
+      "sha256": "423b0a8b903822d158e9460ba5b0ab37bea534eca653671136e4dc4d8a527333"
+    },
+    {
+      "path": "V6_BO/tests/dtl-evidence-objects.test.js",
+      "bytes": 2062,
+      "sha256": "b5147d0e64eb004834b5f1a24d098683e4e69cc3258bf3ebd1f84ccdff879ce7"
+    },
+    {
+      "path": "V6_BO/tests/helpers/dtl-evidence-objects.py",
+      "bytes": 5559,
+      "sha256": "4e10cf73205d2388e59e5df511e3b7c69d1d1c11f490c723e0bbdba98b442812"
+    },
+    {
+      "path": "V6_BO/scripts/build-dtl-evidence-objects.py",
+      "bytes": 4079,
+      "sha256": "1aec57af17a0781f3ae42c2e7e5dc8fd056a10654e1ce1b610b07e3d3f816ac7"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py",
+      "bytes": 79491,
+      "sha256": "e7279a0c43e6af75e995c66a09de333041ba7000bbda23eba7df9cedd1007ea1"
+    }
+  ],
+  "noWorkflowOrGateWeakening": true,
+  "originalAssertionsRetained": true,
+  "oldResultsOrReceiptsRewritten": false,
+  "newMarketStrategyPressureOrAccountRuns": 0,
+  "newNetworkAccessAllowed": false,
+  "productionChanged": false,
+  "limits": [
+    "After proof is a genuine98b depth1 checkout plus the seven exact candidate-file overlays whose hashes are recorded, not a claim that this uncommitted candidate already had remote CI.",
+    "Pack is self-contained only for the observed fixed commit/path reads; parent links and unrelated tree entries may intentionally remain absent, not a complete repository.",
+    "Different Git versions need not emit identical compressed pack bytes; shipped bytes and every native object identity/type/size are bound.",
+    "Future new Git consumers must extend the explicit read set and update the checked manifest hash; missing objects fail closed, no fetch.",
+    "Source and CI logs are historical/decoded evidence, not market or production acceptance."
+  ],
+  "rawEvidenceCompression": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/shallow-git-evidence-before.stdout.log.gz",
+      "compression": "gzip-mtime-zero",
+      "decodedPathIdentity": "V6_BO/docs/validation/digital-twin-20261211/shallow-git-evidence-before.stdout.log",
+      "decodedBytes": 2069,
+      "decodedSha256": "d0c010dda76f707237eb3c82e04879c8ad17d0a6334c01ffc30c5981dc6ce049",
+      "bytes": 892,
+      "sha256": "de5b8313e8e7b0cbcc44749aa71769e69f9af14c1954d6edd33f419686337d5c"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/shallow-git-evidence-before.stderr.log.gz",
+      "compression": "gzip-mtime-zero",
+      "decodedPathIdentity": "V6_BO/docs/validation/digital-twin-20261211/shallow-git-evidence-before.stderr.log",
+      "decodedBytes": 0,
+      "decodedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/shallow-git-evidence-missing-e10-before.stderr.log.gz",
+      "compression": "gzip-mtime-zero",
+      "decodedPathIdentity": "V6_BO/docs/validation/digital-twin-20261211/shallow-git-evidence-missing-e10-before.stderr.log",
+      "decodedBytes": 81,
+      "decodedSha256": "95ea802eececad4b55b3b8963997aee78af766c885f3359a393874f66896263b",
+      "bytes": 97,
+      "sha256": "f4d3e56c6c0003c0ce0088c001583b689641737910e99a80812764ddeb3e9e33"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/shallow-git-evidence-after.stdout.log.gz",
+      "compression": "gzip-mtime-zero",
+      "decodedPathIdentity": "V6_BO/docs/validation/digital-twin-20261211/shallow-git-evidence-after.stdout.log",
+      "decodedBytes": 349,
+      "decodedSha256": "523e334882716125c7b6a7b8d51737b642b89e404bab0f577a95e8d0fcbb38d9",
+      "bytes": 257,
+      "sha256": "ad11c4a89b9c3d830e1a28d5bb63b6cf0b07a35bf3c74c881b481b6746c2d515"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/shallow-git-evidence-after.stderr.log.gz",
+      "compression": "gzip-mtime-zero",
+      "decodedPathIdentity": "V6_BO/docs/validation/digital-twin-20261211/shallow-git-evidence-after.stderr.log",
+      "decodedBytes": 0,
+      "decodedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/shallow-git-evidence-original-ci-excerpt.txt.gz",
+      "compression": "gzip-mtime-zero",
+      "decodedPathIdentity": "V6_BO/docs/validation/digital-twin-20261211/shallow-git-evidence-original-ci-excerpt.txt",
+      "decodedBytes": 2310,
+      "decodedSha256": "6e1df3747ed70564a336b6f96b0a0ecdf4bf75cb1e6981753a1f23cbb929c23d",
+      "bytes": 828,
+      "sha256": "12487797108ac317db04681838d0f72f77c684c2fd32bda4caa40226b2c1999c"
+    }
+  ],
+  "packagingNote": "Original raw stdout/stderr/CI excerpt whitespace preserved exactly inside deterministic gzip; no command rerun or source/candidate change."
+}

@@ -170,7 +170,15 @@ def validate(data):
         for path_key, hash_key in [('receiptPath', 'receiptSha256'), ('checkPath', 'checkSha256')]:
             assert hashlib.sha256((REPO / version[path_key]).read_bytes()).hexdigest() == version[hash_key]
         for name, expected in check['files'].items():
-            assert hashlib.sha256((HERE / name).read_bytes()).hexdigest() == expected
+            historical_doc = version.get('historicalMutableDocuments', {}).get(name)
+            if historical_doc:
+                # RUNBOOK is an evolving continuation index, not an immutable
+                # runtime result. Preserve the old receipt's exact Git bytes.
+                assert name == 'RUNBOOK.md' and historical_doc['sha256'] == expected
+                raw = subprocess.check_output(['git', 'show', historical_doc['commit'] + ':' + str((HERE / name).relative_to(REPO))], cwd=REPO)
+            else:
+                raw = (HERE / name).read_bytes()
+            assert hashlib.sha256(raw).hexdigest() == expected
         for key in ['sourceBaseCommit', 'sourceFiles', 'sourceBytes', 'sourceFingerprint']:
             assert version[key] == receipt[key]
         assert check['sourceFingerprint'] == version['sourceFingerprint']
@@ -262,6 +270,294 @@ def validate(data):
             proc = subprocess.run([sys.executable, str(HERE / helper), '--check'], cwd=REPO, text=True, capture_output=True)
             assert proc.returncode == 0, helper + ': ' + proc.stderr
             assert json.loads(proc.stdout)['verified'] is True
+    integrity_regression = data.get('evidenceIntegrityRegression')
+    if integrity_regression:
+        for artifact in integrity_regression['bindings']:
+            # The original regression receipt describes its historical test
+            # source. A later preparation fix must not rewrite that receipt.
+            if artifact['path'] == 'V6_BO/tests/dtl-evidence-integrity.test.js':
+                raw = subprocess.check_output(['git', 'show', integrity_regression['targetStageSourceCommit'] + ':' + artifact['path']], cwd=REPO)
+            else:
+                raw = (REPO / artifact['path']).read_bytes()
+            assert hashlib.sha256(raw).hexdigest() == artifact['sha256']
+        receipt = json.loads((HERE / 'evidence-integrity-regression-receipt.json').read_text())
+        assert receipt['exitCode'] == 0 and receipt['marketOrPressureRuns'] == 0
+        for name, expected in [('check_acceptance_80.py', receipt['validatorSha256']), ('acceptance-80.json', receipt['inputProjectionSha256'])]:
+            raw = subprocess.check_output(['git', 'show', integrity_regression['targetStageSourceCommit'] + ':' + str((HERE / name).relative_to(REPO))], cwd=REPO)
+            assert hashlib.sha256(raw).hexdigest() == expected
+        for field in ['stdout', 'stderr']:
+            assert hashlib.sha256((REPO / receipt[field]['path']).read_bytes()).hexdigest() == receipt[field]['sha256']
+    native_positive = data.get('nativePositiveLoadEvidence')
+    if native_positive:
+        for artifact in native_positive['bindings']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        proc = subprocess.run([sys.executable, str(HERE / 'check-native-positive-pressure.py')], cwd=REPO, capture_output=True, text=True)
+        assert proc.returncode == 0, proc.stderr
+        proof = json.loads(proc.stdout)
+        assert proof['originalExit'] == 1 and proof['fixedExit'] == 0 and proof['fixedSyntheticNativePass'] == 5000
+        assert proof['newNativeScans'] == 0 and proof['productionAdmissionCertified'] is False
+    compound = data.get('compoundWorkerEvidence')
+    if compound:
+        for artifact in compound['bindings']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        for helper, arguments in [('compound-worker-fixed.py', ['--check', 'fixed']), ('compound-worker-fixed-review.py', ['--check'])]:
+            proc = subprocess.run([sys.executable, str(HERE / helper), *arguments], cwd=REPO, capture_output=True, text=True)
+            assert proc.returncode == 0, proc.stderr
+        result = json.loads((HERE / 'compound-worker-fixed-result.json').read_text())
+        review = json.loads((HERE / 'compound-worker-fixed-review.json').read_text())
+        assert result['exitCode'] == 0 and result['timedOut'] is False and result['newBusinessGroupRetries'] == 0
+        assert len(review['criteriaRecomputed']) == 9 and all(review['criteriaRecomputed'].values())
+        assert len(review['intervalsRecomputed']) == 7 and all(review['intervalsRecomputed'].values())
+        assert review['wholeOriginalItemsAccepted'] is False and review['diskBatchOkNotSaveSuccess'] is True
+        assert review['originalActualRiskAdmissionsDelta'] == 1
+    cache_inheritance = data.get('cacheLifecycleInheritance')
+    if cache_inheritance:
+        for artifact in cache_inheritance['bindings']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        proc = subprocess.run([sys.executable, str(HERE / 'cache-lifecycle-inherited.py'), '--check'], cwd=REPO, text=True, capture_output=True)
+        assert proc.returncode == 0, proc.stderr
+        proof = json.loads(proc.stdout)
+        assert proof['status'] == 'fixed-Git-and-saved-CI-literal-integrity'
+        assert proof['oldCiLiteralControls'] == proof['sourceFiles'] == 7 and proof['newBusinessOrTestRuns'] == 0
+        original = json.loads((HERE / 'cache-lifecycle-inherited.json').read_text())
+        assert len(original['controls']) == 7 and len(original['files']) == 7
+        assert original['scriptStyleTest']['individualAssertionPassLinesCaptured'] is False
+        assert original['newMarketStatistics'] == 0 and original['wholeClausesAccepted'] is False
+    metadata_audit = data.get('versionMetadataIdentityAudit')
+    if metadata_audit:
+        for artifact in metadata_audit['bindings']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        audit = json.loads((HERE / 'execution-version-metadata-audit.json').read_text())
+        assert len(audit['gitStages']) == 9 and audit['originalVerifierRunsByThisAudit'] == audit['newMarketStrategyPressureRuns'] == 0
+        for stage in audit['gitStages']:
+            for key in ['checkManifest', 'runbook', 'sourceReconstructionReceipt', 'verifierTool']:
+                obj = stage[key]
+                raw = subprocess.check_output(['git', 'show', obj['commit'] + ':' + obj['path']], cwd=REPO)
+                assert len(raw) == obj['bytes'] and hashlib.sha256(raw).hexdigest() == obj['sha256']
+            assert stage['newOriginalVerifierExecutionAtThisRevision'] is None
+        assert len({stage['sourceReconstructionReceipt']['sha256'] for stage in audit['gitStages']}) == 1
+        assert len({stage['verifierTool']['sha256'] for stage in audit['gitStages']}) == 1
+        assert audit['findings']['sameCommandExitDoesNotProveNewStageExecution'] is True
+        assert audit['findings']['verifierReadsOrHashesRunbook'] is audit['findings']['verifierWritesCheckManifest'] is False
+    clean_environment = data.get('cleanEnvironmentEvidence')
+    if clean_environment:
+        for artifact in clean_environment['bindings']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        plan, result, receipt, review = [json.loads((HERE / name).read_text()) for name in [
+            'clean-environment-isolated648-plan.json', 'clean-environment-isolated648-result.json',
+            'clean-environment-isolated648-run-receipt.json', 'clean-environment-review.json']]
+        historical_tools = {'V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py', 'V6_BO/tests/helpers/deny-network-connect.py'}
+        for artifact in receipt['artifacts']:
+            raw = (subprocess.check_output(['git', 'show', plan['sourceCommit'] + ':' + artifact['path']], cwd=REPO)
+                   if artifact['path'] in historical_tools else (REPO / artifact['path']).read_bytes())
+            assert len(raw) == artifact['bytes'] and hashlib.sha256(raw).hexdigest() == artifact['sha256']
+        assert result['exitCode'] == 0 and result['timedOut'] is False
+        assert [json.loads(line) for line in (REPO / result['stdout']['path']).read_text().splitlines()] == result['parsedLines']
+        observed = result['parsedLines'][-1]
+        assert set(observed['environment']) == {'PATH', 'LANG', 'LC_ALL', 'TZ', 'GIT_NO_LAZY_FETCH', 'GIT_TERMINAL_PROMPT'}
+        assert observed['python']['isolated'] == observed['python']['noSite'] == observed['python']['noUserSite'] == 1
+        assert observed['networkControl']['connectExResult'] == 101
+        assert len(observed['targetSubprocesses']) == 37
+        assert 'No such file or directory' in observed['inventoryOnly'][1]['error']
+        assert review['childAndGrandchildCompleteImportsCertified'] is review['sdkAbsentOrUninstalledCertified'] is False
+        assert review['knowledgeRestoreOrQueryInThisVariant'] is review['newHostOrPostMembershipDaemonCertified'] is False
+        assert result['knowledgeRestorationExecuted'] is result['newHostOrDaemonEstablished'] is result['freeForeverCertified'] is False
+    remaining = data.get('remainingExecutabilityAudit')
+    if remaining:
+        for artifact in remaining['bindings']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        audit = json.loads((HERE / 'remaining-executability-audit.json').read_text())
+        snapshot = audit['registrySnapshot']
+        raw = subprocess.check_output(['git', 'show', snapshot['commit'] + ':' + snapshot['path']], cwd=REPO)
+        assert hashlib.sha256(raw).hexdigest() == snapshot['sha256']
+        original = json.loads(raw)
+        assert audit['genericUnverifiedRowsAtSnapshot'] == remaining['updatedOriginalItems'] and len(remaining['updatedOriginalItems']) == 28
+        assert audit['originalRegistryModified'] is False and audit['notAllIndependentWorkClosed'] is True
+        for row, source, current in zip(audit['rows'], original['items'], data['items']):
+            pairs = [(c['id'], c['requirement']) for c in source['acceptanceConditions']]
+            assert row['sourceConditionIds'] == [x[0] for x in pairs]
+            assert row['sourceConditionsSha256'] == hashlib.sha256(json.dumps(pairs, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
+            assert pairs == [(c['id'], c['requirement']) for c in current['acceptanceConditions']]
+        objects = [obj for group in audit['evidenceGroups'] for obj in group['objects']] + audit['exactCacheCiInheritance']['sourceObjects']
+        assert len(objects) == remaining['historicalObjects'] == 108
+        for obj in objects:
+            raw = subprocess.check_output(['git', 'show', obj['commit'] + ':' + obj['path']], cwd=REPO)
+            assert len(raw) == obj['bytes'] and hashlib.sha256(raw).hexdigest() == obj['sha256']
+            assert subprocess.check_output(['git', 'rev-parse', obj['commit'] + ':' + obj['path']], cwd=REPO, text=True).strip() == obj['gitBlob']
+        assert all(value == 0 for value in audit['auditOperations'].values())
+    repeated = data.get('repeatedPatternWindowStudy')
+    if repeated:
+        for artifact in repeated['bindings']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        proc = subprocess.run([sys.executable, str(HERE / 'check-repeated-pattern-window.py')], cwd=REPO, text=True, capture_output=True)
+        assert proc.returncode == 0, proc.stderr
+        proof = json.loads(proc.stdout)
+        assert proof['status'] == 'saved-archive-integrity-only' and proof['groups'] == 50 and proof['newMarketOrStrategyRuns'] == 0
+        result = json.loads((HERE / 'repeated-pattern-window-result.json').read_text())
+        independent = json.loads((HERE / 'repeated-pattern-window-independent.json').read_text())
+        assert result['sourceFirstKnownAt'] == 1796043917596 and result['labelsReused'] == 600
+        assert result['groups'] == independent['groupsChecked'] == 50 and independent['mismatchCount'] == 0
+        assert result['formalFourClasses'] is result['notificationDelayEffect'] is None
+        assert result['formalRecommendationsEvaluated'] == 0 and result['sourceCertified'] is False
+    inherited_rules = data.get('executionRulesInheritance')
+    if inherited_rules:
+        for artifact in inherited_rules['bindings']:
+            raw = (REPO / artifact['path']).read_bytes()
+            assert hashlib.sha256(raw).hexdigest() == artifact['sha256']
+        proc = subprocess.run([sys.executable, str(HERE / 'execution-rules-inherited.py'), '--check'], cwd=REPO, text=True, capture_output=True)
+        assert proc.returncode == 0, proc.stderr
+        proof = json.loads(proc.stdout)
+        assert proof['status'] == 'fixed-Git-and-saved-CI-bindings-matched'
+        assert proof['newNodeRuns'] == proof['newAccountOrTradingRuns'] == proof['newExperiments'] == 0
+        original = json.loads((HERE / 'execution-rules-inherited.json').read_text())
+        assert original['testedCommit'] == inherited_rules['testedCommit']
+        assert len(original['testBindings']) == inherited_rules['testFiles'] == 18
+        assert len(original['sourceBindings']) == inherited_rules['sourceFiles'] == 18
+        assert original['ci']['selectedLiteralTitles'] == inherited_rules['inheritedPassTitles'] == 122
+        assert original['newNodeRuns'] == original['newMarketCalculations'] == original['newAccountOrTradingRuns'] == 0
+        assert original['realFillCertified'] is original['fullSecuritiesCoverageCertified'] is original['thousandLimitScenarioCertified'] is False
+    ablation = data.get('nativeSubconditionAblation')
+    if ablation:
+        for artifact in ablation['bindings']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        plan, result, receipt, independent, independent_run, verification = [
+            json.loads((HERE / ('native-subcondition-ablation-baseline-' + name + '.json')).read_text())
+            for name in ['plan', 'result', 'run-receipt', 'independent', 'independent-run', 'verification']]
+        # The three implementation files belong to the actual historical run.
+        # A later lawful core edit is not damage to that immutable experiment.
+        historical_core = {'V6_BO/myrules.js', 'V6_BO/analysis.js', 'V6_BO/src/core/native-pattern-receipt.js'}
+        assert plan['executionGitCommit'] == receipt['executionGitCommit'] == ablation['executionGitCommit']
+        for artifact in plan['bindings'] + receipt['artifacts']:
+            raw = (subprocess.check_output(['git', 'show', plan['executionGitCommit'] + ':' + artifact['path']], cwd=REPO)
+                   if artifact['path'] in historical_core else (REPO / artifact['path']).read_bytes())
+            assert len(raw) == artifact['bytes'] and hashlib.sha256(raw).hexdigest() == artifact['sha256'], artifact['path']
+        assert {x['path'] for x in plan['bindings'] if x['path'] in historical_core} == historical_core
+        assert json.loads((REPO / result['stdout']['path']).read_text()) == result['actual']
+        assert json.loads((REPO / independent_run['stdout']['path']).read_text()) == independent_run['actual']
+        assert result['exitCode'] == independent_run['exitCode'] == verification['exitCode'] == 0
+        assert independent['state'] == ablation['independentState'] == 'matched' and independent['differences'] == []
+        for name, hash_key in [('result', 'resultSha256'), ('plan', 'planSha256')]:
+            assert hashlib.sha256((HERE / ('native-subcondition-ablation-baseline-' + name + '.json')).read_bytes()).hexdigest() == independent[hash_key]
+        actual = result['actual']
+        assert [x['counts']['pass'] for x in actual['summaries']] == ablation['variantPassCounts'] == [6, 2, 58, 34]
+        assert [x['transitions']['new-match'] for x in actual['summaries']] == ablation['newMatchCounts'] == [6, 2, 26, 2]
+        assert actual['inherited']['qualification'] == {'volumeKnown': 59, 'volumeUnknown': 61, 'glueKnown': 60, 'glueUnknown': 60, 'maskChanged': False}
+        assert actual['inherited']['labels']['uniqueLabelCount'] == ablation['labelsReused'] == 600
+        assert actual['inherited']['labels']['newLabelsComputed'] == actual['oldFiveTargetDefinitionCalls'] == actual['formalStrategyCalls'] == 0
+        assert actual['source']['firstKnownAt'] == 1796043917596
+        assert plan['counterfactualOnly'] is True and plan['formalFactorChanged'] is False
+        assert receipt['oldBaselineCalls'] == receipt['newPriceLabelCalculations'] == receipt['formalTrainingRuns'] == receipt['independentMatureFormalEffectSamples'] == 0
+        assert independent['variantStateComparisons'] == ablation['variantStateComparisons'] == 480
+        assert independent['eligibleVariantComparisons'] == 238 and independent['unknownMaskComparisons'] == 242
+        assert verification['independentState'] == 'matched' and verification['independentDifferences'] == 0
+    fee_boundary = data.get('feeCashBoundary')
+    if fee_boundary:
+        for artifact in fee_boundary['bindings']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        plan, result, receipt, review, publication = [json.loads((HERE / name).read_text()) for name in [
+            'fee-cash-boundary-baseline-plan.json', 'fee-cash-boundary-baseline-result.json',
+            'fee-cash-boundary-baseline-run-receipt.json', 'fee-cash-boundary-review.json', 'fee-cash-boundary-publication.json']]
+        for artifact in receipt['artifacts'] + publication['artifacts']:
+            raw = (REPO / artifact['path']).read_bytes()
+            assert len(raw) == artifact['bytes'] and hashlib.sha256(raw).hexdigest() == artifact['sha256']
+        assert plan['sourceCommit'] == result['sourceCommit'] == fee_boundary['sourceCommit']
+        for source in result['actual']['loadedSources']:
+            raw = subprocess.check_output(['git', 'show', plan['sourceCommit'] + ':' + source['path']], cwd=REPO)
+            assert len(raw) == source['bytes'] and hashlib.sha256(raw).hexdigest() == source['sha256']
+        assert result['exitCode'] == fee_boundary['collectionExitCode'] == 0 and result['timedOut'] is False
+        actual = result['actual']
+        assert actual['calls'] == fee_boundary['actualApiCalls'] == {'native': 1, 'positionLedger': 1}
+        assert actual['admission']['feeSchedules']['accepted'] is actual['admission']['nativeConfig']['accepted'] is True
+        native, ledger = actual['cases']
+        assert native['id'] == 'native' and native['returned'] is True
+        assert native['finalCash'] == 0 and native['feesPaid'] == 2000 and native['cashConservationMatches'] is True
+        assert native['positions'] == [{'symbol': '600001', 'quantity': 100, 'costBasis': 3000}]
+        assert len([x for x in native['orders'] if x['side'] == 'sell' and x['status'] == 'blocked']) == fee_boundary['nativeBlockedExitSessions'] == 11
+        assert ledger['id'] == 'position-ledger' and ledger['returned'] is False
+        assert ledger['error']['message'] == fee_boundary['ledgerError'] == '前日净值风控输入无效'
+        for field in ['positionLedgerFinalCash', 'positionLedgerFinalPositions', 'positionLedgerFinalFees', 'positionLedgerFinalReturns']:
+            assert review[field] is fee_boundary[field] is None
+        assert review['negativeCashReportObserved'] is review['defaultFeeOrProductionBugCertified'] is review['errorStackCaptured'] is False
+        assert result['sourceFilesUnchanged'] is True and result['newRealAccountWrites'] == 0
+        assert publication['businessDisposition'] == 'native-returned-position-ledger-threw'
+        assert receipt['normalControlRuns'] == publication['newOriginalApiCallsAfterGroup'] == 0
+    risk_patterns = data.get('riskPatternStudy')
+    if risk_patterns:
+        for artifact in risk_patterns['bindings']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        proc = subprocess.run([sys.executable, str(HERE / 'risk-pattern-window.py'), '--check', 'baseline'], cwd=REPO, text=True, capture_output=True)
+        assert proc.returncode == 0, proc.stderr
+        proof = json.loads(proc.stdout)
+        # A successful archive check must preserve the FAILED independent study.
+        assert proof['verified'] is True and proof['independentState'] == 'differences-preserved'
+        boundary = json.loads((HERE / 'risk-pattern-window-boundary-review.json').read_text())
+        independent_run = json.loads((HERE / 'risk-pattern-window-baseline-independent-run.json').read_text())
+        assert boundary['uniquePredicateStateDifferences'] == 1
+        assert boundary['downstreamDifferenceRecords'] == 38 and boundary['differenceRecords'] == 39
+        assert independent_run['exitCode'] == 1
+        assert risk_patterns['nodeExitCode'] == 0 and risk_patterns['independentExitCode'] == 1
+        assert risk_patterns['thresholdsOrToleranceChanged'] is False
+    identity_audit = data.get('sourceIdentityAudit')
+    if identity_audit:
+        for artifact in identity_audit['bindings']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        proc = subprocess.run([sys.executable, str(HERE / 'verify-source-identity-audit.py')], cwd=REPO, text=True, capture_output=True)
+        assert proc.returncode == 0, proc.stderr
+        proof = json.loads(proc.stdout)
+        assert proof['analysisCommentIdentityGap'] is True and proof['coveredMyrulesCommentRejected'] is True
+        assert proof['behaviorRegressionEstablished'] is False and proof['coreFixed'] is False
+        assert proof['newNodeRuns'] == proof['newStrategyRuns'] == 0
+    knowledge = data.get('knowledgeArchiveStudy')
+    if knowledge:
+        for artifact in knowledge['bindings']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        for helper, arguments in [('knowledge-archive.py', ['--check', 'baseline']), ('knowledge-archive-recover.py', ['--check'])]:
+            proc = subprocess.run([sys.executable, str(HERE / helper), *arguments], cwd=REPO, text=True, capture_output=True)
+            assert proc.returncode == 0, helper + ': ' + proc.stderr
+            assert json.loads(proc.stdout)['verified'] is True
+        original = json.loads((HERE / 'knowledge-archive-baseline-result.json').read_text())
+        restored = json.loads((HERE / 'knowledge-archive-restore-baseline-result.json').read_text())
+        actual = original['actual']
+        assert original['exitCode'] == restored['exitCode'] == 0
+        assert original['sourceFilesUnchanged'] is original['sourceArchiveUnchanged'] is True
+        assert len(actual['steps']) == 8 and all(step['state'] == 'observed' for step in actual['steps'])
+        assert actual['original'] == knowledge['originalSourceEvent']
+        assert actual['sourceBytesAfter'] == knowledge['originalSourceBytes']
+        assert actual['editorialDeadline']['ttlMs'] == 3000
+        assert actual['secondProcess']['exitCode'] == 0 and actual['secondProcess']['stderr'] == ''
+        assert actual['marketCalls'] == actual['modelCalls'] == actual['trainingRuns'] == actual['matureIndependentEffectSamples'] == 0
+        history = restored['actual']['snapshots']
+        assert [history[s]['current'] for s in ['sourceCutoff', 'registrationCutoff', 'expiryCutoff', 'current']] == [0, 1, 0, 0]
+        assert history['expiryCutoff']['rows'][0]['status'] == 'expired'
+        assert history['current']['rows'][0]['status'] == 'withdrawn'
+        assert restored['actual']['eventCount'] == 3 and restored['newKnowledgeSaves'] == restored['newMarketComputations'] == 0
+    co_observation = data.get('coObservationStudy')
+    if co_observation:
+        for artifact in co_observation['bindings']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        result_file = HERE / 'pattern-coobservation-baseline-result.json'
+        result = json.loads(result_file.read_text())
+        oracle = json.loads((HERE / 'pattern-coobservation-baseline-independent.json').read_text())
+        publication = json.loads((HERE / 'pattern-coobservation-baseline-publication.json').read_text())
+        plan = json.loads((HERE / 'pattern-coobservation-baseline-plan.json').read_text())
+        for artifact in publication['artifacts']:
+            assert hashlib.sha256((HERE / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        result_sha = hashlib.sha256(result_file.read_bytes()).hexdigest()
+        assert result_sha == oracle['resultSha256'] == publication['resultFileSha256']
+        body = {k: v for k, v in result.items() if k != 'resultBodySha256'}
+        assert hashlib.sha256(json.dumps(body, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest() == result['resultBodySha256']
+        assert oracle['state'] == 'matched' and oracle['mismatchCount'] == 0
+        assert oracle['checkedCombinations'] == len(result['combinations']) == 20
+        assert oracle['checkedClasses'] == sum(len(c['classes']) for c in result['combinations']) == 140
+        assert oracle['existingLabelsChecked'] == 600 and oracle['newLabelSamples'] == 0
+        assert result['sourceFamily'] == co_observation['sourceFamily']
+        assert result['sourceFamily']['distinctFamilies'] == 1
+        assert all(result['sourceFamily'][key] is None for key in ['independentEvidenceCount', 'combinedScore', 'probability'])
+        assert len(oracle['displayContract']['fields']) == 30
+        for source in plan['inputs']:
+            raw = subprocess.check_output(['git', 'show', source['commit'] + ':' + source['path']], cwd=REPO)
+            assert hashlib.sha256(raw).hexdigest() == source['sha256']
+        assert all(c['state'] == 'not-evaluable' and c['sampleCount'] is None for c in result['formalFourSampleClasses'])
     mapping = data.get('capabilityMapping')
     if mapping:
         for artifact in mapping['bindings']:
@@ -514,6 +810,52 @@ def render(data):
                 '一次9控制确认：' + '、'.join(fourth['nativeAudit']['counterexamples']) + '。' + fourth['nativeAudit']['interpretation'], '',
                 'C原研究owner/root接续最低修复审查：保留原23:59:59.999上海截点、合法22/23点收件、legacy/gap与独立GPT/Python通道；不把日线截点改15点，不一刀切抑制独立通道。692文件只认证已列源码范围，未列间接依赖不冒运行时全闭包认证。', '',
                 '本投影只核文件/来源hash、public指纹与已保存stdout/Git；不访问私有runtime、不重跑形态公式、扫描或native入口，不改正式策略。']
+    remaining = data.get('remainingExecutabilityAudit')
+    if remaining:
+        out += ['', '## 原80剩余实核与可执行范围', '',
+                'd135固定648f逐项实核，108个历史Git对象和原452条件身份只读核对；原28个笼统行已按其证据改为已证工程/局部实验、具体缺项、原owner及下一可执行动作。', '',
+                remaining['meaning'], '',
+                '原24/65/66/70仍可做有意义的有限同场组合，不是都被分钟/真实行情阻塞；本投影没有执行这些新组合，也不把原分轮证据相乘成全链。']
+    repeated = data.get('repeatedPatternWindowStudy')
+    if repeated:
+        out += ['', '## 原37/38：段首与连续匹配的五期描述', '',
+                '只复用五形态旧状态及同600标签，原分组与独立Decimal各一次，50组差异0；箱体段首4/连续3，粘合段首7/连续25且1个前态未知边界单列，另外三形态无可比较匹配。', '',
+                repeated['meaning'], '',
+                '没有重算形态、标签或行情；原37完整生成/确认/通知/失效时效仍缺原回执，正式38重复推荐效果与正式41四类样本仍不可评价，不据此调策略或通知。']
+    environment = data.get('cleanEnvironmentEvidence')
+    if environment:
+        out += ['', '## 原77/76：清空继承环境的有限证据', '',
+                '固定648f的原80 checker在6个非凭据变量、主Python -I -S -B及kernel拒网下完成；37个直接子命令按原合同运行。此为旧648f范围的新环境核验，不冒当前本投影已在同变体重新跑过。', '',
+                environment['meaning'], '',
+                'Node标准PATH版本探针ENOENT完整保留，不补PATH/安装或重试；知识恢复/查询未在该环境运行。主flags不自动传到helper，未认证全树imports/SDK不存在，实际仍同一Cloud Linux，不证明会员到期常驻、跨主机或永久免费。']
+    metadata = data.get('versionMetadataIdentityAudit')
+    if metadata:
+        out += ['', '## 原版本回执与维护清单身份分层', '',
+                metadata['meaning'], '',
+                '旧receipt、工具及各stage清单/RUNBOOK Git原字节完整保留；本后批原verify新运行0。维护清单的同command/exit0不能冒各stage独立原stdout，也不能反向认证该verifier核过RUNBOOK；原77/78完整真实性不能因此签收。']
+    cache = data.get('cacheLifecycleInheritance')
+    if cache:
+        out += ['', '## 原64/69等：旧快照与旧观察不复活的局部继承', '',
+                cache['meaning'], '',
+                '治理cache3条及生命周期4条literal原通过行，与缓存适配器1条文件wrapper通过行分别保存；wrapper内断言没有逐pass捕获，不相加冒八次新实验。七个固定Git文件不是全依赖闭包，不签真实正式信号/通知去重、全缓存/旧信号或策略衰减。']
+    rules = data.get('executionRulesInheritance')
+    if rules:
+        out += ['', '## 原36/39及12/13：继承已有成交规则', '',
+                '固定e10的' + str(rules['testFiles']) + '份测试、' + str(rules['sourceFiles']) + '份源码与' + str(rules['inheritedPassTitles']) + '个原CI literal通过标题，只有只读继承、没有新增交易或行情实验。', '',
+                rules['meaning'], '',
+                '原现代权威服务、四策略独立账户与legacy paper-replay必须分开；日线夹限价/滑点参数、前日量参与率、no-limit保守拒绝都不代表真实撮合。原12/13全市场涨跌停及原36全证券类型仍未验收。']
+    ablation = data.get('nativeSubconditionAblation')
+    if ablation:
+        out += ['', '## 原46/48/49：四个固定价量子条件反事实', '',
+                '只沿旧倍量/粘合资格和同600标签，四变体通过数' + '/'.join(str(x) for x in ablation['variantPassCounts']) + '，新增匹配' + '/'.join(str(x) for x in ablation['newMatchCounts']) + '；独立480状态核验matched、差异0，未知门禁不放宽。', '',
+                ablation['meaning'], '',
+                '本canonical只读核验将myrules.js、analysis.js、native-pattern-receipt.js从原plan.executionGitCommit `' + ablation['executionGitCommit'] + '`读取；后续合法core更改不等于旧研究损坏。其余原工具/产物按当前位置不可变哈希核验，不修改旧工具或回执，也不重算形态/标签。']
+    fee = data.get('feeCashBoundary')
+    if fee:
+        out += ['', '## 原36/39：非常规已准入费用边界', '',
+                '采集child退出0；原native与position ledger各调用1次，业务结局不同。native现金0、持仓100/成本3000、费用2000，11次拒绝透支退出；position ledger抛“' + fee['ledgerError'] + '”，最终现金/仓位/费用/收益均unknown/null。', '',
+                fee['meaning'], '',
+                '没有观察到最终负现金，拒绝返回可能是保护，不认定默认费用或生产bug。原stack未采，原完整实际返回报告私有保留；公开仅现金/订单/费用投影，无重试、正常费重复对照或收益发布。风险形态原独立Fraction退出1仍完整保留，不被本次登记/只读校验洗成成功。']
     out += ['', '## 执行与安全约束', '']
     out.extend('- ' + x for x in data['executionRules'])
     out += ['', '全部继承的安全约束：', '']

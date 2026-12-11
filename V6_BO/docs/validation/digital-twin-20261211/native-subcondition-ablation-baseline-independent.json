@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "operation": "one-independent-Fraction-variant-verification-not-baseline-replay",
+  "methodId": "DTL46-48-49-subcondition-ablation-v1",
+  "runId": "baseline",
+  "state": "matched",
+  "resultSha256": "40b50ae407bcd6b9b371528b0587862f132f128a738ad44bc0a7bd32c8d2c22a",
+  "planSha256": "b62dbcabe04f26f97fd60329b89bc00926890da6e5a8f91290a71e755ed4bab1",
+  "variantStateComparisons": 480,
+  "eligibleVariantComparisons": 238,
+  "unknownMaskComparisons": 242,
+  "descriptiveGroupsCompared": 100,
+  "differences": [],
+  "absoluteNumericTolerancePercentagePoints": 1e-10,
+  "relativeToleranceUsed": false,
+  "predicatesAndCountsExact": true,
+  "baselineEvaluationsRerun": 0,
+  "newPriceLabelsComputed": 0,
+  "newIndependentFormalEffectSamples": 0
+}

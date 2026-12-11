@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "operation": "one saved-state join/stat and one date-set/Fraction oracle; no shape/market/label recalculation",
+  "executedAt": "2026-12-11T10:56:54.679351+00:00",
+  "runs": [
+    {
+      "command": [
+        "python3",
+        "V6_BO/tests/helpers/deny-network-connect.py",
+        "python3",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation.py",
+        "--run-id",
+        "baseline"
+      ],
+      "exitCode": 0,
+      "wallSeconds": 0.11313804900055402,
+      "stdout": "{\"state\": \"completed-fixed-combination-description\", \"combinations\": 20, \"pairs\": 10, \"triples\": 10, \"shapeFormulaRuns\": 0, \"newLabelSamples\": 0, \"resultBodySha256\": \"97c177ee56ef2d144c651242f6100b4c3db888ece805452ea219a4848b6457fa\", \"nonzeroIntersections\": [{\"ids\": [\"fourteen/ma-glue-break\", \"research/web-box-break-close\"], \"n\": 6}]}\n",
+      "stderr": "",
+      "outerTimeoutSeconds": 55
+    },
+    {
+      "command": [
+        "python3",
+        "V6_BO/tests/helpers/deny-network-connect.py",
+        "python3",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-pattern-coobservation.py",
+        "--run-id",
+        "baseline"
+      ],
+      "exitCode": 0,
+      "wallSeconds": 0.2104042560004018,
+      "stdout": "{\"state\": \"matched\", \"mismatchCount\": 0, \"maxNumericDifferencePctPoints\": 1.7763568394002505e-15, \"combinations\": 20, \"classes\": 140, \"newLabels\": 0}\n",
+      "stderr": "",
+      "outerTimeoutSeconds": 55
+    }
+  ],
+  "environment": {
+    "python": "3.12.14",
+    "osRelease": "6.18.64"
+  },
+  "network": "original kernel seccomp deny wrapper with negative control before exec for each Python command",
+  "limits": {
+    "addressSpaceMiBEach": 512,
+    "outerSecondsEach": 55,
+    "coreBytes": 0
+  },
+  "newShapeFormulaRuns": 0,
+  "newPriceLabelSamples": 0,
+  "javascriptRuns": 0,
+  "canTrade": false,
+  "canNotify": false,
+  "productionChanged": false
+}

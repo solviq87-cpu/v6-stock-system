@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "operation": "pre-execution-interpreter-parse-failure",
+  "command": "python V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.py --run-id baseline",
+  "exitCode": 1,
+  "observedErrorExcerpt": "SyntaxError: closing parenthesis ']' does not match opening parenthesis '(' (render expression line105)",
+  "recording": "exact error category and line transcribed from tool return; this is not a captured raw stderr file",
+  "oldToolSha256": "5e5512f7b431537061d89a9aa7a2b551db09e3a3c3c8f129a5751e74db673325",
+  "oldToolGzip": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-preflight-v0.py.gz",
+    "sha256": "9dfa44fb3f54a20f9e30ac16dbc8e0fa39b9819daaec4b7425c49ee648f55d86"
+  },
+  "planExisted": false,
+  "nodeBusinessGroupsExecuted": 0,
+  "independentCalculationGroupsExecuted": 0,
+  "repair": "close rendering percent-format tuple; no data, predicate or tolerance changed"
+}

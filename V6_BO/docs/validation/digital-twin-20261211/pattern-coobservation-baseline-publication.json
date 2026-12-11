@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "kind": "read-final-body-before-Chinese-no-statistic-rerun",
+  "resultFileSha256": "031f433061572a378a90b485293059091b6fbeed579e11627c01240af7a375d1",
+  "resultBodySha256": "97c177ee56ef2d144c651242f6100b4c3db888ece805452ea219a4848b6457fa",
+  "oracleResultFileSha256": "031f433061572a378a90b485293059091b6fbeed579e11627c01240af7a375d1",
+  "checks": {
+    "finalFileAndBodyVerifiedBeforeChinese": true,
+    "all20CombinationsKept": true,
+    "all140SubsetsKept": true,
+    "allFiveHorizonsKept": true,
+    "unknownNeverConvertedToFail": true,
+    "countsExact": true,
+    "numericToleranceNotRelaxed": 1e-10,
+    "newMarketSamples": 0,
+    "newPriceLabelSamples": 0,
+    "shapeFormulaRuns": 0,
+    "distinctSourceFamilies": 1,
+    "independentEvidenceCount": null,
+    "formal41CountsNull": true,
+    "displayFields": 30
+  },
+  "artifacts": [
+    {
+      "path": "pattern-coobservation.py",
+      "sha256": "9f76f63fb309dc0dce115035af5c7dbe70c3b0f3d01edad8e4f66a5fa52be283"
+    },
+    {
+      "path": "verify-pattern-coobservation.py",
+      "sha256": "171326701c9a610d4b7f4c5d64b7fed918ddd43bb70d0f772fdb893156576299"
+    },
+    {
+      "path": "pattern-coobservation-report.py",
+      "sha256": "56debc66322297ffba7fc9ddff5ce64b608f240c040f67d7a2e1968770ae3bfc"
+    },
+    {
+      "path": "pattern-coobservation-baseline-plan.json",
+      "sha256": "7bce7008ed68cdda5bf1f9629db1b6fdd9ddf2abf2b3b6cbd3ff8943ca6c30e8"
+    },
+    {
+      "path": "pattern-coobservation-baseline-result.json",
+      "sha256": "031f433061572a378a90b485293059091b6fbeed579e11627c01240af7a375d1"
+    },
+    {
+      "path": "pattern-coobservation-baseline-independent.json",
+      "sha256": "09f9cf30cc82d8e879bfef4bfafe5c3208b81a0bd4001fca75ac64d990e97c01"
+    },
+    {
+      "path": "pattern-coobservation-baseline-run-receipt.json",
+      "sha256": "064938c04dc306080f325a3aaf2576eacdd405b3bd0985ffa57cc7c3a4a4491d"
+    },
+    {
+      "path": "PATTERN_COOBSERVATION.md",
+      "sha256": "f4f1e0c7af797e5bf2999945436ae4909da6b371e97e75e14b2863a2fa7784b1"
+    }
+  ],
+  "canTrade": false,
+  "canNotify": false,
+  "productionChanged": false
+}

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "operation": "read-only-recovery-verification-no-second-restore",
+  "exitCode": 0,
+  "stdout": "{\"verified\": true, \"runId\": \"baseline\", \"publishedDiagnosticOriginalBytes\": 2, \"sourceMarketArchiveRepublished\": false, \"readbackState\": \"observed-all-readback-controls\", \"newApiExecutionsByCheck\": 0, \"newKnowledgeSavesByCheck\": 0, \"newMarketComputationsByCheck\": 0}\n",
+  "stderr": "",
+  "actualRestoredFileRawSha256MatchesSourceAndPublishedDiagnostic": true,
+  "allRestoredFilesMode0600": true,
+  "newRestoreRunsByThisVerification": 0,
+  "newKnowledgeSaves": 0,
+  "newMarketComputations": 0,
+  "guardedEntry": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recover.py",
+    "sha256": "644b5598a9bdd39a7f3f0a9342360152e041081c57db0d3bcc3c8d0aa91dd808"
+  },
+  "publicationSha256": "3ad67210a4bf68ec186e8ce4b359cdb658a2bf21782579169817fc5fa46db89a",
+  "restoreResultSha256": "04b9e8ea7cd90ca231d899c2cf98d9b20f9ee9ac8df5a6252dbcef6e19834776"
+}
