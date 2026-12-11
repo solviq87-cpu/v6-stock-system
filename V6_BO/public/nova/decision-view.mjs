@@ -133,7 +133,7 @@ export function conclusionBar(row,{day,now=Date.now()}={}){
 }
 
 
-export function createDecisionHome(ctx,brief=null){
+export function createDecisionHome(ctx,brief=null,{detachedBrief=false}={}){
  const weather=h('div',{class:'fy-decision-weather',role:'status'}),cards=h('div',{class:'fy-decision-cards','aria-label':'买入决策卡'});
  const count=h('small'),checklist=h('ol',{class:'fy-decision-checklist'}),coverage=h('p',{class:'fy-decision-coverage'});
  const rules=h('details',{class:'fy-details',id:'fy-decision-rules'},h('summary',{},'判断依据与未入选原因'));
@@ -141,10 +141,11 @@ export function createDecisionHome(ctx,brief=null){
  const queries=createCommandSelection(ctx);queries.classList.add('fy-decision-query');queries.id='fy-decision-query';
  const links=linkedDecisionPanel(ctx,{compact:true});
  const executionBar=h('div',{class:'fy-decision-execution'},h('strong',{},'今日执行清单'),checklist);
- const heroSummary=h('summary',{},'市场判断与完整依据'),heroSlot=brief?h('details',{class:'fy-details fy-brief-hero-slot',open:true},heroSummary,brief.hero):null;let heroChosen=false,heroPlans=null;heroSummary.addEventListener('click',()=>{heroChosen=true;});
+ const heroSummary=h('summary',{},'市场判断与完整依据'),heroSlot=brief&&!detachedBrief?h('details',{class:'fy-details fy-brief-hero-slot',open:true},heroSummary,brief.hero):null;let heroChosen=false,heroPlans=null;heroSummary.addEventListener('click',()=>{heroChosen=true;});
  const host=h('section',{class:brief?'fy-decision-board fy-brief-board':'fy-decision-board','aria-label':'今日作战台'},
-  brief ? null : h('header',{},h('div',{},h('span',{class:'fy-decision-kicker'},'FAYO / TODAY'),h('h1',{},'今日作战台')),count),
-  heroSlot || weather,cards,executionBar,brief?.overview,brief?.review,brief?.account,executionProof,coverage,rules,links,queries);
+  brief&&!detachedBrief ? null : h('header',{},h('div',{},h(detachedBrief?'h2':'h1',{},detachedBrief?'后台正式决策与多策略共振':'今日作战台')),
+   h('div',{class:'fy-decision-time-summary'},count,detachedBrief?brief?.overview?.querySelector?.('.fy-brief-times'):null)),
+  heroSlot || (brief?null:weather),cards,executionBar,detachedBrief?null:brief?.overview,detachedBrief?null:brief?.review,detachedBrief?null:brief?.account,executionProof,coverage,rules,links,queries);
  let board=null,lastDay='',readError='',restoredCards=false,execution=null;
  const history=new Map(),pending=new Set();
  const active=()=>!ctx.signal?.aborted;
@@ -227,6 +228,7 @@ export function createDecisionHome(ctx,brief=null){
   board=readDecisionBoard(ctx.decisionPayload,{now:Date.now()});
   if(board.day!==lastDay){history.clear();lastDay=board.day;}
   const w=board.weather;
+  count.textContent=(board.day||'交易日待核验')+' · '+board.cards.length+' / 3 只';
   if(brief) {
    const hasPlans=board.cards.length>0;host.dataset.hasPlans=String(hasPlans);
    if(heroSlot){if(!heroChosen&&heroPlans!==hasPlans)heroSlot.open=!hasPlans;heroSummary.hidden=!hasPlans&&!heroChosen;heroPlans=hasPlans;}

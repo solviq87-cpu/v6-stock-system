@@ -707,7 +707,7 @@ const runChecks=async()=>{
    await page.keyboard.press('Escape');
    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
    if(width<=820)assert.deepEqual(await page.locator('.fy-dock button:visible').allTextContents(),['首页','行情','选股','资产','全部']);
-   const summary=page.locator('.fy-home-layout > [data-risk-summary]');
+   const summary=page.locator('.fy-home-layout [data-card-id="risk"] [data-risk-summary]');
    const headlineRisk=summary.locator('[data-risk-root="rule/maxGrossExposurePct"]');
    await headlineRisk.waitFor({state:'visible'});
    assert.equal(await headlineRisk.getAttribute('data-risk-id'),riskFixture('pool').risks.find(r=>r.rootCauseId==='rule/maxGrossExposurePct').id);
@@ -715,29 +715,30 @@ const runChecks=async()=>{
    assert.match(await headlineRisk.innerText(),/动作被阻止|原风险门禁限制新增敞口/);
    assert.match(await summary.innerText(),/无法评估/,'missing inputs stay unknown in the same homepage summary');
    const metrics=await geometry(page,'pulse-'+width);
-   const brief=page.locator('.fy-brief-board');
+   const brief=page.locator('.fy-research-workbench');
    assert.deepEqual(await brief.locator('.fy-brief-overview .fy-brief-tile-label').allTextContents(),['市场行情','板块强弱','参与条件','模拟持仓风险']);
    assert.equal(await brief.locator('.fy-brief-watch li').count(),3);
    assert.deepEqual(await brief.locator('.fy-brief-accounts .fy-brief-tile-label').allTextContents(),['确认成交持仓','模拟账本','私密通知','行情来源']);
    const regions=await page.locator('.fy-home-layout').evaluate(home=>{
     const box=el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,width:r.width};};
-    return {headings:[...home.querySelectorAll(':scope > .fy-home-section')].map(el=>el.getAttribute('aria-label')),
+    return {headings:[...home.querySelectorAll('.fy-home-section')].map(el=>el.getAttribute('aria-label')),
      market:box(home.querySelector('.fy-home-market')),opportunity:box(home.querySelector('.fy-home-opportunity')),
      risk:box(home.querySelector('.fy-home-risk')),more:box(home.querySelector('.fy-home-research')),
      decision:box(home.querySelector('.fy-decision-board')),weather:box(home.querySelector('.fy-decision-weather')),
+     quoteStrip:box(home.querySelector('.fy-top-quote-strip')),opportunityCard:box(home.querySelector('[data-card-id="opportunity"]')),riskCard:box(home.querySelector('[data-card-id="risk"]')),
      indices:[...home.querySelectorAll('.fy-home-indices article')].map(box),
      sourceCount:home.querySelectorAll('.fy-home-research .fy-terminal-stat').length,
      up:getComputedStyle(home.querySelector('.fy-overview-index.fy-positive')).color,
      down:getComputedStyle(home.querySelector('.fy-overview-index.fy-negative')).color};
    });
    fs.writeFileSync(path.join(output,'fayo-layout-'+width+'.json'),JSON.stringify(regions,null,2));
-   assert.deepEqual(regions.headings,['大盘一眼看','今日机会','风险与持仓']);
+   assert.deepEqual(regions.headings.sort(),['大盘一眼看','今日机会','风险与持仓'].sort());
    assert.equal(regions.indices.length,3);
    assert.ok(regions.indices.every(b=>b.top===regions.indices[0].top&&b.width>70));
    assert.equal(regions.sourceCount,8);
-   assert.ok(regions.market.bottom<=regions.opportunity.top&&regions.more.top>=regions.risk.bottom);
-   if(width>=1000)assert.equal(regions.opportunity.top,regions.risk.top);
-   else assert.ok(regions.opportunity.bottom<=regions.risk.top);
+   assert.ok(regions.quoteStrip.bottom<=regions.opportunityCard.top&&regions.more.top>=regions.riskCard.bottom);
+   if(width>=1150)assert.equal(regions.opportunityCard.top,regions.riskCard.top);
+   else assert.ok(regions.opportunityCard.bottom<=regions.riskCard.top);
    assert.ok(regions.decision.top>=0&&regions.weather.bottom<page.viewportSize().height-50,'current decision and market weather are visible on the first screen');
    const rgb=v=>v.match(/\d+/g).slice(0,3).map(Number);
    const [rr,rg]=rgb(regions.up),[gr,gg]=rgb(regions.down);

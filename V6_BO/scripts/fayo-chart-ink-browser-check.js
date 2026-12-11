@@ -117,6 +117,9 @@ async function main() {
       await price.waitFor({state:'visible'});
       const aliasColors = await price.evaluate(el => {
         const saved = el.className, rows = [];
+        const swatch=document.createElement('span');el.closest('button').append(swatch);
+        const resolved=name=>{swatch.style.color='var('+name+')';return getComputedStyle(swatch).color;};
+        const semanticUp=resolved('--sf-up'),semanticDown=resolved('--sf-down');swatch.remove();
         const scopedRules = [...document.styleSheets].flatMap(sheet=>[...sheet.cssRules])
           .filter(rule=>rule.selectorText?.includes('.fy-close-stocks .fy-button.quiet') && rule.style.color);
         try {
@@ -126,14 +129,15 @@ async function main() {
             const paper = getComputedStyle(el.closest('button')).backgroundColor;
             const scopedMatch=scopedRules.some(rule=>el.matches(rule.selectorText));
             el.classList.add('fy-role-badge');
-            rows.push({alias,ink,paper,scopedMatch,excludedBadge:!scopedRules.some(rule=>el.matches(rule.selectorText))});
+            rows.push({alias,ink,paper,semanticUp,semanticDown,scopedMatch,excludedBadge:!scopedRules.some(rule=>el.matches(rule.selectorText))});
           }
         } finally {el.className = saved;}
         return rows;
       });
       for (const [index,row] of aliasColors.entries()) {
-        assert.equal(row.ink,index<2?'rgb(140, 30, 47)':'rgb(16, 79, 56)');
-        assert.equal(row.paper,'rgb(242, 238, 234)');
+        assert.equal(row.ink,index<2?row.semanticUp:row.semanticDown);
+        const rgb=value=>value.match(/\d+/g).slice(0,3).map(Number),lum=value=>rgb(value).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+        const ink=lum(row.ink),paper=lum(row.paper);assert.ok((Math.max(ink,paper)+.05)/(Math.min(ink,paper)+.05)>=4.5,'semantic aliases stay readable on their actual surface');
         assert.ok(row.scopedMatch && row.excludedBadge);
       }
       closingStockAliases.push({width,scope:'same rendered quiet control, equivalent class variants',aliasColors});

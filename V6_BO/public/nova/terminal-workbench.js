@@ -14,6 +14,8 @@ import {createIntelligenceCenter} from './intelligence-view.mjs';
 import {renderCloseReview} from './close-review.js';
 import {createRiskSummary} from './risk-workbench-view.mjs';
 import {renderEvolutionPriority} from './evolution-view.js';
+import {createResearchWorkbench} from './research-workbench.mjs';
+import {createLinkedStockChart} from './linked-stock-chart.mjs';
 
 const valid = value => typeof value==='number' && Number.isFinite(value);
 const number = value => valid(value)?format(value,0):'—';
@@ -367,11 +369,21 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
   const more=h('details',{class:'fy-home-research'},h('summary',{},h('strong',{},'更多研究'),
    h('span',{},'复盘、策略与同步')),researchBody);
   brief.weather.classList.add('fy-radar-market-weather');
-  view.append(brief.weather,opportunityRadarPanel(ctx,{preview:true}),createDecisionHome(ctx,brief),createRiskSummary(ctx),home.market,home.opportunity,home.risk,createIntelligenceCenter(ctx),...(ctx.canEdit?[renderEvolutionPriority(ctx)]:[]),more);
+  const health=h('div',{class:'fy-workbench-health'},syncPanel);
+  const briefReadout=h('details',{class:'fy-market-brief'},h('summary',{},'市场简报与完整判断依据'),brief.hero,brief.overview);
+  const workbench=createResearchWorkbench(ctx,{
+   market:[home.market,briefReadout],resonance:[createDecisionHome(ctx,brief,{detachedBrief:true})],
+   chart:[createLinkedStockChart(ctx)],risk:[createRiskSummary(ctx),home.risk],
+   opportunity:[opportunityRadarPanel(ctx,{preview:true,compactControls:true}),home.opportunity,moduleButton('统一机会池（正式与研究分层）','opportunities','all',ctx)],sector:[fundsSlot.host],
+   delivery:[h('h2',{},'通知与账户回执'),brief.account,moduleButton('打开通知中心','inbox','push',ctx)],
+   performance:[brief.review,createIntelligenceCenter(ctx),...(ctx.canEdit?[renderEvolutionPriority(ctx)]:[])],
+   health:[health],strategy:[strategiesPanel],pattern:[ladderPanel]
+  });
+  view.append(h('div',{class:'fy-top-quote-strip',role:'region','aria-label':'主要指数与原始行情基准'},home.indices,brief.weather),workbench.node,more);
   if(ctx.canEdit===true){
    const readinessBody=h('div',{'aria-live':'polite'}),readinessPanel=h('details',{class:'fy-details','data-system-readiness':true},
     h('summary',{},'系统运行就绪度'),readinessBody);
-   researchBody.append(readinessPanel);
+   health.append(readinessPanel);
    const readinessLabels={normal:'本项有回执','missing-data':'数据缺项',unconfigured:'未配置／非负责实例',failed:'最近运行失败','historical-snapshot':'历史快照',unverified:'待核验'};
    let readinessStamp='';
    const paintReadiness=()=>{
