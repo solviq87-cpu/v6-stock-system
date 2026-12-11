@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "kind": "post-run-read-only-clock-evidence-verification",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "V6_BO/docs/validation/digital-twin-20261211/ambient-clock.py",
+    "--check",
+    "baseline"
+  ],
+  "exitCode": 0,
+  "stdout": "{\"verified\": true, \"casesRetained\": 4, \"matched\": 4, \"newScanRunsByThisCheck\": 0}\n",
+  "stderr": "",
+  "planSha256": "2a3c7c81523ca243e879d81f6126f525068257a2977ae4b6f3f8eaacfc3f082b",
+  "resultSha256": "713b48ecc4f7497ed26c8f03feee78b5ec0f22da1827a6f9afc01dbe1578eb4c",
+  "runReceiptSha256": "e1cb8f1c9f22b2208f11b6507513f6ce1b9bf2d9428600d4f6c36cc59eafb0d4",
+  "caseChecks": [
+    {
+      "case": "past-utc",
+      "ambientAndTzMatchedPlan": true,
+      "explicitVirtualNowUnchanged": true,
+      "inputProjectionCountsIdentityMatchedGolden": true,
+      "exitCode": 0,
+      "stderrBytes": 0
+    },
+    {
+      "case": "past-shanghai",
+      "ambientAndTzMatchedPlan": true,
+      "explicitVirtualNowUnchanged": true,
+      "inputProjectionCountsIdentityMatchedGolden": true,
+      "exitCode": 0,
+      "stderrBytes": 0
+    },
+    {
+      "case": "future-utc",
+      "ambientAndTzMatchedPlan": true,
+      "explicitVirtualNowUnchanged": true,
+      "inputProjectionCountsIdentityMatchedGolden": true,
+      "exitCode": 0,
+      "stderrBytes": 0
+    },
+    {
+      "case": "future-shanghai",
+      "ambientAndTzMatchedPlan": true,
+      "explicitVirtualNowUnchanged": true,
+      "inputProjectionCountsIdentityMatchedGolden": true,
+      "exitCode": 0,
+      "stderrBytes": 0
+    }
+  ],
+  "newScanRunsByVerification": 0,
+  "clockOrOsChangedByVerification": false,
+  "counterInterpretation": "原stdout字段ambientCallsDuringImportsBuildAndScan在报告对象求值时还包含observedNow/observedNoArgDate各一次诊断读取；原计数保留，不当作纯业务调用次数。这些诊断计数不参与golden业务比较。",
+  "causalScope": "仅4个固定合成小样本和显式scanUniverse入口；无全时区/全系统虚拟时间或市场效应结论。"
+}

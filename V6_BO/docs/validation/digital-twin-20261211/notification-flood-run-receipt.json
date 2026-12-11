@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "originalItems": [
+    62,
+    70,
+    75,
+    76
+  ],
+  "command": [
+    "python3",
+    "V6_BO/tests/helpers/deny-network-connect.py",
+    "node",
+    "--max-old-space-size=256",
+    "V6_BO/docs/validation/digital-twin-20261211/notification-flood.cjs",
+    "--run-id",
+    "baseline"
+  ],
+  "startedAt": "2026-12-11T09:24:06.096880+00:00",
+  "finishedAt": "2026-12-11T09:24:06.583165+00:00",
+  "wallSeconds": 0.48628553000162356,
+  "exitCode": 0,
+  "stdout": "{\"runId\":\"baseline\",\"cases\":5,\"resultFingerprint\":\"c379ab5620d5af1b6b59dc2b3c128fc344bce95fcfca03f2e9d7b6653b516306\",\"summary\":[{\"id\":\"one-risk\",\"submitted\":5001,\"dropped\":4800,\"sinkAttempts\":201,\"riskSinkAttempts\":1,\"riskDelayVirtualMs\":1200,\"guarded\":0,\"retried\":0},{\"id\":\"twenty-risk\",\"submitted\":5020,\"dropped\":4819,\"sinkAttempts\":201,\"riskSinkAttempts\":20,\"riskDelayVirtualMs\":1200,\"guarded\":0,\"retried\":0},{\"id\":\"duplicate-payload\",\"submitted\":5001,\"dropped\":4800,\"sinkAttempts\":201,\"riskSinkAttempts\":1,\"riskDelayVirtualMs\":1200,\"guarded\":0,\"retried\":0},{\"id\":\"hung-active-expired-risk\",\"submitted\":5001,\"dropped\":4800,\"sinkAttempts\":200,\"riskSinkAttempts\":0,\"riskDelayVirtualMs\":null,\"guarded\":1,\"retried\":0},{\"id\":\"rate-limited-active\",\"submitted\":5001,\"dropped\":4800,\"sinkAttempts\":203,\"riskSinkAttempts\":1,\"riskDelayVirtualMs\":5700,\"guarded\":0,\"retried\":2}]}\n",
+  "stderr": "",
+  "network": "original kernel deny-network-connect.py with negative control; synthetic memory sink only",
+  "postExitChildrenMaxRssKiB": 84860,
+  "rusageScope": "only child launched by this fresh parent; Linux maxRSS after child exit, not isolated queue memory",
+  "heapOldSpaceMiB": 256,
+  "outerTimeoutSeconds": 30,
+  "cpuSecondsLimit": 15,
+  "coreDumpBytesLimit": 0,
+  "scriptSha256": "0c5b7be6e7055fbc36f0f1a12990656dd36c9796288184a977ffa21039e138b4",
+  "canNotify": false,
+  "canTrade": false,
+  "productionChanged": false,
+  "resultFileSha256": "7bdaeeae2b3ed80b0a44662aa7963e64562e71ac219cbbc66b691216cf4cc20a"
+}

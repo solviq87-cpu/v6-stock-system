@@ -1,0 +1,38 @@
+{
+  "kind": "read-only-review-and-verifier-correction-no-experiment-rerun",
+  "ambientVerifierRevision": {
+    "originalGzipFile": "ambient-clock-v1.py.gz",
+    "originalGzipSha256": "1158afc9ff45186311e3d745b12ca5cd989d87df2c65f2eddf7e0eae0b8dc984",
+    "originalToolSha256": "f01f73742d140e4d4630954acd7b65582f012064ac7335b4f8d3b056ac55afa3",
+    "currentToolSha256": "a2f6048b78d5d271e80ba89bbc8bed05dd5ca733fbb4b89166d6f9519c1fbd9d",
+    "change": "replace same-path byte self-comparison with JSON(raw stdout)==stored parsed; preserve original tool and all original run artifacts"
+  },
+  "nativeClarification": {
+    "originalReportUnchanged": true,
+    "misleadingOriginalPhrase": "完整真实prefix",
+    "correctReading": "本次合成输入的完整前缀",
+    "originalSourceInventoryFiles": 692,
+    "originalInventoryIncludedAnalysisJs": false,
+    "postHocOnlyAnalysisIdentity": {
+      "path": "V6_BO/analysis.js",
+      "baseCommit": "1c4fc67cb51a6db6768b61515f3dba46c69085e4",
+      "sha256": "31cbd2f7d8d3d8cd95dbe626348270acbf9712fb134daa0de6bba16bebb68e72",
+      "basis": "read after experiment; not retroactively added to original runtime inventory"
+    }
+  },
+  "newScanRuns": 0,
+  "newNativeRuns": 0,
+  "originalResultsOrReceiptsChanged": false,
+  "canTrade": false,
+  "canNotify": false,
+  "actualReadOnlyChecks": {
+    "ambientCasesChecked": 4,
+    "rawParsedAllMatched": true,
+    "deliberateInMemoryParsedDifferencesRejected": 4,
+    "nativeRetainedCasesChecked": 9,
+    "originalNativeReportsResultsReceiptsUnchanged": true,
+    "analysisJsMatchesFixedBaseWhenReadAfterRun": true,
+    "newScanRuns": 0,
+    "newNativeRuns": 0
+  }
+}

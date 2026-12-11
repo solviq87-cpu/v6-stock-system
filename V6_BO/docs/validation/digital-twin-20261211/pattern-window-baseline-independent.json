@@ -1,0 +1,2215 @@
+{
+  "schemaVersion": 1,
+  "state": "matched",
+  "mismatchCount": 0,
+  "mismatches": [],
+  "maximumNumericDifference": 3.0198066269804258e-12,
+  "toleranceAbsolute": 1e-10,
+  "method": "independent standard-library Fraction formulas, calendar/session maturity, price labels, groups and statistics; no JS/queue/strategy rerun",
+  "resultSha256": "dd5f96a1ce1da6d9361ce015690a2d4330b21bc8ecac1285a6f37e9c104562f3",
+  "independentScriptSha256": "a32a9e2809830a1a918de0c80a68acbcb9f64af9c02293c98a5c273e1cfe958c",
+  "verifiedFormationRows": 120,
+  "patternRows": 360,
+  "priceLabels": 600,
+  "crossTabs": [
+    {
+      "id": "research/n-reversal",
+      "crossTabs": [
+        {
+          "horizon": 1,
+          "matchedUp": 0,
+          "matchedDown": 0,
+          "notMatchedUp": 58,
+          "notMatchedDown": 53,
+          "matchedFlat": 0,
+          "notMatchedFlat": 1,
+          "meaning": "same-stock pattern/price directions only, not formal41 selections/rejections"
+        },
+        {
+          "horizon": 3,
+          "matchedUp": 0,
+          "matchedDown": 0,
+          "notMatchedUp": 58,
+          "notMatchedDown": 52,
+          "matchedFlat": 0,
+          "notMatchedFlat": 0,
+          "meaning": "same-stock pattern/price directions only, not formal41 selections/rejections"
+        },
+        {
+          "horizon": 5,
+          "matchedUp": 0,
+          "matchedDown": 0,
+          "notMatchedUp": 57,
+          "notMatchedDown": 51,
+          "matchedFlat": 0,
+          "notMatchedFlat": 0,
+          "meaning": "same-stock pattern/price directions only, not formal41 selections/rejections"
+        },
+        {
+          "horizon": 10,
+          "matchedUp": 0,
+          "matchedDown": 0,
+          "notMatchedUp": 69,
+          "notMatchedDown": 34,
+          "matchedFlat": 0,
+          "notMatchedFlat": 0,
+          "meaning": "same-stock pattern/price directions only, not formal41 selections/rejections"
+        },
+        {
+          "horizon": 20,
+          "matchedUp": 0,
+          "matchedDown": 0,
+          "notMatchedUp": 73,
+          "notMatchedDown": 20,
+          "matchedFlat": 0,
+          "notMatchedFlat": 0,
+          "meaning": "same-stock pattern/price directions only, not formal41 selections/rejections"
+        }
+      ]
+    },
+    {
+      "id": "research/web-box-break-close",
+      "crossTabs": [
+        {
+          "horizon": 1,
+          "matchedUp": 4,
+          "matchedDown": 3,
+          "notMatchedUp": 52,
+          "notMatchedDown": 43,
+          "matchedFlat": 0,
+          "notMatchedFlat": 1,
+          "meaning": "same-stock pattern/price directions only, not formal41 selections/rejections"
+        },
+        {
+          "horizon": 3,
+          "matchedUp": 4,
+          "matchedDown": 3,
+          "notMatchedUp": 53,
+          "notMatchedDown": 41,
+          "matchedFlat": 0,
+          "notMatchedFlat": 0,
+          "meaning": "same-stock pattern/price directions only, not formal41 selections/rejections"
+        },
+        {
+          "horizon": 5,
+          "matchedUp": 3,
+          "matchedDown": 4,
+          "notMatchedUp": 53,
+          "notMatchedDown": 39,
+          "matchedFlat": 0,
+          "notMatchedFlat": 0,
+          "meaning": "same-stock pattern/price directions only, not formal41 selections/rejections"
+        },
+        {
+          "horizon": 10,
+          "matchedUp": 4,
+          "matchedDown": 3,
+          "notMatchedUp": 61,
+          "notMatchedDown": 26,
+          "matchedFlat": 0,
+          "notMatchedFlat": 0,
+          "meaning": "same-stock pattern/price directions only, not formal41 selections/rejections"
+        },
+        {
+          "horizon": 20,
+          "matchedUp": 6,
+          "matchedDown": 1,
+          "notMatchedUp": 63,
+          "notMatchedDown": 14,
+          "matchedFlat": 0,
+          "notMatchedFlat": 0,
+          "meaning": "same-stock pattern/price directions only, not formal41 selections/rejections"
+        }
+      ]
+    },
+    {
+      "id": "research/old-duck-head",
+      "crossTabs": [
+        {
+          "horizon": 1,
+          "matchedUp": 0,
+          "matchedDown": 0,
+          "notMatchedUp": 22,
+          "notMatchedDown": 16,
+          "matchedFlat": 0,
+          "notMatchedFlat": 1,
+          "meaning": "same-stock pattern/price directions only, not formal41 selections/rejections"
+        },
+        {
+          "horizon": 3,
+          "matchedUp": 0,
+          "matchedDown": 0,
+          "notMatchedUp": 23,
+          "notMatchedDown": 14,
+          "matchedFlat": 0,
+          "notMatchedFlat": 0,
+          "meaning": "same-stock pattern/price directions only, not formal41 selections/rejections"
+        },
+        {
+          "horizon": 5,
+          "matchedUp": 0,
+          "matchedDown": 0,
+          "notMatchedUp": 25,
+          "notMatchedDown": 10,
+          "matchedFlat": 0,
+          "notMatchedFlat": 0,
+          "meaning": "same-stock pattern/price directions only, not formal41 selections/rejections"
+        },
+        {
+          "horizon": 10,
+          "matchedUp": 0,
+          "matchedDown": 0,
+          "notMatchedUp": 26,
+          "notMatchedDown": 4,
+          "matchedFlat": 0,
+          "notMatchedFlat": 0,
+          "meaning": "same-stock pattern/price directions only, not formal41 selections/rejections"
+        },
+        {
+          "horizon": 20,
+          "matchedUp": 0,
+          "matchedDown": 0,
+          "notMatchedUp": 20,
+          "notMatchedDown": 0,
+          "matchedFlat": 0,
+          "notMatchedFlat": 0,
+          "meaning": "same-stock pattern/price directions only, not formal41 selections/rejections"
+        }
+      ]
+    }
+  ],
+  "displayContract": {
+    "version": "qs-research-result-contract-v1",
+    "adaptation": "dtl32-three-pattern-window-price-description-v1",
+    "sourceContract": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7613735314",
+    "fields": [
+      {
+        "field": 1,
+        "name": "名称",
+        "state": "observed",
+        "value": "dtl32-three-pattern-window-price-description-v1"
+      },
+      {
+        "field": 2,
+        "name": "目的",
+        "state": "observed",
+        "value": "逐prefix固定形态与后续价格描述，不评价策略胜负"
+      },
+      {
+        "field": 3,
+        "name": "研究对象",
+        "state": "observed",
+        "value": "600000单股三个原研究定义"
+      },
+      {
+        "field": 4,
+        "name": "数据来源",
+        "state": "observed",
+        "value": {
+          "runId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+          "recordedAt": 1796043950980,
+          "asOf": 1796043950783,
+          "originalCodeVersion": {
+            "commit": null,
+            "fingerprint": "8b362cd7a722cba10824d4101525cbf3e4d277237d82674924777c6caf0a899f"
+          },
+          "firstKnownAt": 1796043917596,
+          "provider": "tencent",
+          "sourceStatus": "observed-unverified",
+          "priceBasis": "unadjusted",
+          "units": {
+            "price": "CNY",
+            "volume": "shares",
+            "sourceVolume": "lots-of-100-shares",
+            "volumeMultiplier": 100,
+            "amount": null
+          },
+          "sourceRefs": [
+            {
+              "hash": "09ab85e218d013a5f7cebd7185d825d712d0223ee7b10c795f7790cad8ef6b94",
+              "receivedAt": 1796043925304,
+              "source": "eastmoney:stockFlow",
+              "url": "https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get"
+            },
+            {
+              "hash": "2b1eb0c7e8ac35135b9227a0b0fc0fa4191290d4a39ae887ccb27756ca8efa9f",
+              "receivedAt": 1796043918582,
+              "source": "eastmoney:marketFlow",
+              "url": "https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get"
+            },
+            {
+              "hash": "d29b1d1ecbcfa1742179390b60a6cff7cd59043ed41b326a14e043f78ae1ed07",
+              "receivedAt": 1796043931745,
+              "source": "eastmoney:dividendEvents",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get"
+            },
+            {
+              "hash": "341a64328448cf7f8ed594d15403bddb5195cf514b39b459f10234e1d6f66c50",
+              "receivedAt": 1796043938196,
+              "source": "eastmoney:suspensionAnnouncements",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get"
+            },
+            {
+              "hash": "86cfbacf6453f3c75ae7516700ddb2195458dc1e781951ead0c0f1eb1fe86e3f",
+              "receivedAt": 1796043936775,
+              "source": "tencent:priceLimits",
+              "url": "https://qt.gtimg.cn/q=sh600000"
+            },
+            {
+              "hash": "75b4b616e328f8c0f5a36ddee7f016ac5c2b75b697d21381f38dcaa60484d6b3",
+              "receivedAt": 1796043945083,
+              "source": "eastmoney:sealed",
+              "url": "https://push2ex.eastmoney.com/getTopicZTPool"
+            },
+            {
+              "hash": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b",
+              "receivedAt": 1796043917596,
+              "source": "tencent",
+              "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get"
+            },
+            {
+              "hash": "a9e2d017d1a3a89977a36652710c889ea210ccef61d605e2fa0bee8acc7b658a",
+              "receivedAt": 1796043950782,
+              "source": "eastmoney:broken",
+              "url": "https://push2ex.eastmoney.com/getTopicZBPool"
+            }
+          ],
+          "license": "existing user-authorized local public-source archive reuse; commercial/continuous rights not certified",
+          "supplierFinalityConfirmed": false
+        }
+      },
+      {
+        "field": 5,
+        "name": "统计期间",
+        "state": "observed",
+        "value": {
+          "from": "2026-06-05",
+          "through": "2026-11-30",
+          "bars": 120,
+          "securities": 1,
+          "normalizedInputFingerprint": "371af22dccf62b2fb249aaf49636c9e73eee2bc52bb09efada28a48cc015fe8e",
+          "name": "",
+          "firstPctMissing": true
+        }
+      },
+      {
+        "field": 6,
+        "name": "更新时间",
+        "state": "observed",
+        "value": "source firstKnown保持11/30；本次事后计算"
+      },
+      {
+        "field": 7,
+        "name": "样本范围",
+        "state": "observed",
+        "value": "原120根同窗、显式calendar一致但供应商真实性未认证"
+      },
+      {
+        "field": 8,
+        "name": "应有样本数",
+        "state": "observed",
+        "value": {
+          "providedSessions": 120,
+          "independentExpectedUniverse": null
+        }
+      },
+      {
+        "field": 9,
+        "name": "实际样本数",
+        "state": "observed",
+        "value": {
+          "formations": 120,
+          "patterns": 3,
+          "horizons": 5
+        }
+      },
+      {
+        "field": 10,
+        "name": "有效样本数",
+        "state": "observed",
+        "value": [
+          {
+            "id": "research/n-reversal",
+            "counts": {
+              "pass": 0,
+              "fail": 113,
+              "unknown": 7
+            },
+            "matchedDates": [],
+            "repeatedMatching": {
+              "firstMatchedDate": null,
+              "matchEpisodeStarts": 0,
+              "continuingMatches": 0,
+              "longestConsecutiveRun": 0,
+              "definition": "episode start means prior provided session was not pass; these are pattern states, not new/continued formal recommendations"
+            },
+            "groups": [
+              {
+                "horizon": 1,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 0,
+                    "labelStates": {},
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "formationRows": 113,
+                    "labelStates": {
+                      "available-price-change": 112,
+                      "immature-at-archive-cutoff": 1
+                    },
+                    "n": 112,
+                    "up": 58,
+                    "down": 53,
+                    "flat": 1,
+                    "meanPct": 0.0809602305439625,
+                    "medianPct": 0.11049737248237657,
+                    "minPct": -4.940923737916226,
+                    "maxPct": 4.633620689655182
+                  },
+                  "unknown": {
+                    "formationRows": 7,
+                    "labelStates": {
+                      "available-price-change": 7
+                    },
+                    "n": 7,
+                    "up": 3,
+                    "down": 3,
+                    "flat": 1,
+                    "meanPct": 0.18946602857840317,
+                    "medianPct": 0,
+                    "minPct": -1.4477766287487093,
+                    "maxPct": 2.347918890074707
+                  }
+                }
+              },
+              {
+                "horizon": 3,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 0,
+                    "labelStates": {},
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "formationRows": 113,
+                    "labelStates": {
+                      "available-price-change": 110,
+                      "immature-at-archive-cutoff": 3
+                    },
+                    "n": 110,
+                    "up": 58,
+                    "down": 52,
+                    "flat": 0,
+                    "meanPct": 0.36982994721753953,
+                    "medianPct": 0.19386280571254133,
+                    "minPct": -5.603448275862066,
+                    "maxPct": 7.292817679558006
+                  },
+                  "unknown": {
+                    "formationRows": 7,
+                    "labelStates": {
+                      "available-price-change": 7
+                    },
+                    "n": 7,
+                    "up": 3,
+                    "down": 4,
+                    "flat": 0,
+                    "meanPct": -0.40462998543794804,
+                    "medianPct": -0.6256517205422418,
+                    "minPct": -4.616998950682049,
+                    "maxPct": 3.201707577374613
+                  }
+                }
+              },
+              {
+                "horizon": 5,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 0,
+                    "labelStates": {},
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "formationRows": 113,
+                    "labelStates": {
+                      "available-price-change": 108,
+                      "immature-at-archive-cutoff": 5
+                    },
+                    "n": 108,
+                    "up": 57,
+                    "down": 51,
+                    "flat": 0,
+                    "meanPct": 0.6693523221054696,
+                    "medianPct": 0.2922651009828803,
+                    "minPct": -7.219827586206895,
+                    "maxPct": 8.01781737193763
+                  },
+                  "unknown": {
+                    "formationRows": 7,
+                    "labelStates": {
+                      "available-price-change": 7
+                    },
+                    "n": 7,
+                    "up": 3,
+                    "down": 4,
+                    "flat": 0,
+                    "meanPct": -1.4517781469811737,
+                    "medianPct": -2.6232948583420734,
+                    "minPct": -5.274043433298859,
+                    "maxPct": 3.5331905781584627
+                  }
+                }
+              },
+              {
+                "horizon": 10,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 0,
+                    "labelStates": {},
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "formationRows": 113,
+                    "labelStates": {
+                      "available-price-change": 103,
+                      "immature-at-archive-cutoff": 10
+                    },
+                    "n": 103,
+                    "up": 69,
+                    "down": 34,
+                    "flat": 0,
+                    "meanPct": 1.738997510455332,
+                    "medianPct": 2.072538860103612,
+                    "minPct": -8.562367864693455,
+                    "maxPct": 9.717514124293803
+                  },
+                  "unknown": {
+                    "formationRows": 7,
+                    "labelStates": {
+                      "available-price-change": 7
+                    },
+                    "n": 7,
+                    "up": 0,
+                    "down": 7,
+                    "flat": 0,
+                    "meanPct": -6.180978459345337,
+                    "medianPct": -7.716371220020857,
+                    "minPct": -9.72078593588417,
+                    "maxPct": -0.9605122732123772
+                  }
+                }
+              },
+              {
+                "horizon": 20,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 0,
+                    "labelStates": {},
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "formationRows": 113,
+                    "labelStates": {
+                      "available-price-change": 93,
+                      "immature-at-archive-cutoff": 20
+                    },
+                    "n": 93,
+                    "up": 73,
+                    "down": 20,
+                    "flat": 0,
+                    "meanPct": 3.406109366128768,
+                    "medianPct": 2.8888888888888964,
+                    "minPct": -6.591143151390321,
+                    "maxPct": 14.06086044071353
+                  },
+                  "unknown": {
+                    "formationRows": 7,
+                    "labelStates": {
+                      "available-price-change": 7
+                    },
+                    "n": 7,
+                    "up": 0,
+                    "down": 7,
+                    "flat": 0,
+                    "meanPct": -4.8437510471842256,
+                    "medianPct": -4.963805584281289,
+                    "minPct": -6.360792492179346,
+                    "maxPct": -3.882476390346268
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "research/web-box-break-close",
+            "counts": {
+              "pass": 7,
+              "fail": 97,
+              "unknown": 16
+            },
+            "matchedDates": [
+              "2026-07-30",
+              "2026-09-01",
+              "2026-09-30",
+              "2026-10-08",
+              "2026-10-29",
+              "2026-10-30",
+              "2026-11-02"
+            ],
+            "repeatedMatching": {
+              "firstMatchedDate": "2026-07-30",
+              "matchEpisodeStarts": 4,
+              "continuingMatches": 3,
+              "longestConsecutiveRun": 3,
+              "definition": "episode start means prior provided session was not pass; these are pattern states, not new/continued formal recommendations"
+            },
+            "groups": [
+              {
+                "horizon": 1,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 7,
+                    "labelStates": {
+                      "available-price-change": 7
+                    },
+                    "n": 7,
+                    "up": 4,
+                    "down": 3,
+                    "flat": 0,
+                    "meanPct": -0.16278459061683798,
+                    "medianPct": 0.29821073558646827,
+                    "minPct": -2.059732234809486,
+                    "maxPct": 2.320675105485215
+                  },
+                  "fail": {
+                    "formationRows": 97,
+                    "labelStates": {
+                      "available-price-change": 96,
+                      "immature-at-archive-cutoff": 1
+                    },
+                    "n": 96,
+                    "up": 52,
+                    "down": 43,
+                    "flat": 1,
+                    "meanPct": 0.20277589572773344,
+                    "medianPct": 0.22052888028709638,
+                    "minPct": -4.940923737916226,
+                    "maxPct": 4.633620689655182
+                  },
+                  "unknown": {
+                    "formationRows": 16,
+                    "labelStates": {
+                      "available-price-change": 16
+                    },
+                    "n": 16,
+                    "up": 5,
+                    "down": 10,
+                    "flat": 1,
+                    "meanPct": -0.4958241146607446,
+                    "medianPct": -0.489449449918572,
+                    "minPct": -4.094827586206884,
+                    "maxPct": 2.347918890074707
+                  }
+                }
+              },
+              {
+                "horizon": 3,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 7,
+                    "labelStates": {
+                      "available-price-change": 7
+                    },
+                    "n": 7,
+                    "up": 4,
+                    "down": 3,
+                    "flat": 0,
+                    "meanPct": -0.23654791380031284,
+                    "medianPct": 0.698602794411185,
+                    "minPct": -3.192584963954692,
+                    "maxPct": 2.0042194092827037
+                  },
+                  "fail": {
+                    "formationRows": 97,
+                    "labelStates": {
+                      "available-price-change": 94,
+                      "immature-at-archive-cutoff": 3
+                    },
+                    "n": 94,
+                    "up": 53,
+                    "down": 41,
+                    "flat": 0,
+                    "meanPct": 0.6635610683855617,
+                    "medianPct": 0.5582984526410706,
+                    "minPct": -4.123711340206182,
+                    "maxPct": 7.292817679558006
+                  },
+                  "unknown": {
+                    "formationRows": 16,
+                    "labelStates": {
+                      "available-price-change": 16
+                    },
+                    "n": 16,
+                    "up": 4,
+                    "down": 12,
+                    "flat": 0,
+                    "meanPct": -1.4293762959860583,
+                    "medianPct": -1.582910061053816,
+                    "minPct": -5.603448275862066,
+                    "maxPct": 3.201707577374613
+                  }
+                }
+              },
+              {
+                "horizon": 5,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 7,
+                    "labelStates": {
+                      "available-price-change": 7
+                    },
+                    "n": 7,
+                    "up": 3,
+                    "down": 4,
+                    "flat": 0,
+                    "meanPct": -0.6575992912102518,
+                    "medianPct": -0.6185567010309145,
+                    "minPct": -4.325437693099909,
+                    "maxPct": 1.793248945147674
+                  },
+                  "fail": {
+                    "formationRows": 97,
+                    "labelStates": {
+                      "available-price-change": 92,
+                      "immature-at-archive-cutoff": 5
+                    },
+                    "n": 92,
+                    "up": 53,
+                    "down": 39,
+                    "flat": 0,
+                    "meanPct": 1.1489650882153726,
+                    "medianPct": 0.9276405852122194,
+                    "minPct": -4.837209302325574,
+                    "maxPct": 8.01781737193763
+                  },
+                  "unknown": {
+                    "formationRows": 16,
+                    "labelStates": {
+                      "available-price-change": 16
+                    },
+                    "n": 16,
+                    "up": 4,
+                    "down": 12,
+                    "flat": 0,
+                    "meanPct": -2.4358743324262537,
+                    "medianPct": -3.219675900174285,
+                    "minPct": -7.219827586206895,
+                    "maxPct": 3.5331905781584627
+                  }
+                }
+              },
+              {
+                "horizon": 10,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 7,
+                    "labelStates": {
+                      "available-price-change": 7
+                    },
+                    "n": 7,
+                    "up": 4,
+                    "down": 3,
+                    "flat": 0,
+                    "meanPct": 0.992742099240778,
+                    "medianPct": 1.8987341772151778,
+                    "minPct": -5.458290422245115,
+                    "maxPct": 7.157057654075527
+                  },
+                  "fail": {
+                    "formationRows": 97,
+                    "labelStates": {
+                      "available-price-change": 87,
+                      "immature-at-archive-cutoff": 10
+                    },
+                    "n": 87,
+                    "up": 61,
+                    "down": 26,
+                    "flat": 0,
+                    "meanPct": 2.143802527266505,
+                    "medianPct": 2.3983315954118956,
+                    "minPct": -6.126687435098665,
+                    "maxPct": 9.717514124293803
+                  },
+                  "unknown": {
+                    "formationRows": 16,
+                    "labelStates": {
+                      "available-price-change": 16
+                    },
+                    "n": 16,
+                    "up": 4,
+                    "down": 12,
+                    "flat": 0,
+                    "meanPct": -3.6006325128368495,
+                    "medianPct": -4.301513125450473,
+                    "minPct": -9.72078593588417,
+                    "maxPct": 5.269186712485663
+                  }
+                }
+              },
+              {
+                "horizon": 20,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 7,
+                    "labelStates": {
+                      "available-price-change": 7
+                    },
+                    "n": 7,
+                    "up": 6,
+                    "down": 1,
+                    "flat": 0,
+                    "meanPct": 2.467570993692609,
+                    "medianPct": 1.7525773195876226,
+                    "minPct": -6.591143151390321,
+                    "maxPct": 7.307307307307309
+                  },
+                  "fail": {
+                    "formationRows": 97,
+                    "labelStates": {
+                      "available-price-change": 77,
+                      "immature-at-archive-cutoff": 20
+                    },
+                    "n": 77,
+                    "up": 63,
+                    "down": 14,
+                    "flat": 0,
+                    "meanPct": 3.910889400347803,
+                    "medianPct": 3.7288135593220417,
+                    "minPct": -5.3627760252365935,
+                    "maxPct": 14.06086044071353
+                  },
+                  "unknown": {
+                    "formationRows": 16,
+                    "labelStates": {
+                      "available-price-change": 16
+                    },
+                    "n": 16,
+                    "up": 4,
+                    "down": 12,
+                    "flat": 0,
+                    "meanPct": -2.221847941433947,
+                    "medianPct": -3.7192554365524435,
+                    "minPct": -6.360792492179346,
+                    "maxPct": 3.6655211912943964
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "research/old-duck-head",
+            "counts": {
+              "pass": 0,
+              "fail": 40,
+              "unknown": 80
+            },
+            "matchedDates": [],
+            "repeatedMatching": {
+              "firstMatchedDate": null,
+              "matchEpisodeStarts": 0,
+              "continuingMatches": 0,
+              "longestConsecutiveRun": 0,
+              "definition": "episode start means prior provided session was not pass; these are pattern states, not new/continued formal recommendations"
+            },
+            "groups": [
+              {
+                "horizon": 1,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 0,
+                    "labelStates": {},
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "formationRows": 40,
+                    "labelStates": {
+                      "available-price-change": 39,
+                      "immature-at-archive-cutoff": 1
+                    },
+                    "n": 39,
+                    "up": 22,
+                    "down": 16,
+                    "flat": 1,
+                    "meanPct": 0.2874754441129964,
+                    "medianPct": 0.3054989816700493,
+                    "minPct": -3.033175355450235,
+                    "maxPct": 3.653846153846141
+                  },
+                  "unknown": {
+                    "formationRows": 80,
+                    "labelStates": {
+                      "available-price-change": 80
+                    },
+                    "n": 80,
+                    "up": 39,
+                    "down": 40,
+                    "flat": 1,
+                    "meanPct": -0.010221678742927499,
+                    "medianPct": -0.053879310344828735,
+                    "minPct": -4.940923737916226,
+                    "maxPct": 4.633620689655182
+                  }
+                }
+              },
+              {
+                "horizon": 3,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 0,
+                    "labelStates": {},
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "formationRows": 40,
+                    "labelStates": {
+                      "available-price-change": 37,
+                      "immature-at-archive-cutoff": 3
+                    },
+                    "n": 37,
+                    "up": 23,
+                    "down": 14,
+                    "flat": 0,
+                    "meanPct": 0.8795079515467971,
+                    "medianPct": 1.0010010010010006,
+                    "minPct": -4.123711340206182,
+                    "maxPct": 6.3663075416258375
+                  },
+                  "unknown": {
+                    "formationRows": 80,
+                    "labelStates": {
+                      "available-price-change": 80
+                    },
+                    "n": 80,
+                    "up": 38,
+                    "down": 42,
+                    "flat": 0,
+                    "meanPct": 0.06633862610790285,
+                    "medianPct": -0.21764873057976142,
+                    "minPct": -5.603448275862066,
+                    "maxPct": 7.292817679558006
+                  }
+                }
+              },
+              {
+                "horizon": 5,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 0,
+                    "labelStates": {},
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "formationRows": 40,
+                    "labelStates": {
+                      "available-price-change": 35,
+                      "immature-at-archive-cutoff": 5
+                    },
+                    "n": 35,
+                    "up": 25,
+                    "down": 10,
+                    "flat": 0,
+                    "meanPct": 1.5547198830979878,
+                    "medianPct": 1.1375387797311287,
+                    "minPct": -4.837209302325574,
+                    "maxPct": 6.732673267326739
+                  },
+                  "unknown": {
+                    "formationRows": 80,
+                    "labelStates": {
+                      "available-price-change": 80
+                    },
+                    "n": 80,
+                    "up": 35,
+                    "down": 45,
+                    "flat": 0,
+                    "meanPct": 0.09640509812616126,
+                    "medianPct": -0.550968368647925,
+                    "minPct": -7.219827586206895,
+                    "maxPct": 8.01781737193763
+                  }
+                }
+              },
+              {
+                "horizon": 10,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 0,
+                    "labelStates": {},
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "formationRows": 40,
+                    "labelStates": {
+                      "available-price-change": 30,
+                      "immature-at-archive-cutoff": 10
+                    },
+                    "n": 30,
+                    "up": 26,
+                    "down": 4,
+                    "flat": 0,
+                    "meanPct": 3.6601133533905386,
+                    "medianPct": 3.7115602819257743,
+                    "minPct": -5.102040816326525,
+                    "maxPct": 8.409321175278617
+                  },
+                  "unknown": {
+                    "formationRows": 80,
+                    "labelStates": {
+                      "available-price-change": 80
+                    },
+                    "n": 80,
+                    "up": 43,
+                    "down": 37,
+                    "flat": 0,
+                    "meanPct": 0.325581171997071,
+                    "medianPct": 0.21739156119041647,
+                    "minPct": -9.72078593588417,
+                    "maxPct": 9.717514124293803
+                  }
+                }
+              },
+              {
+                "horizon": 20,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 0,
+                    "labelStates": {},
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "formationRows": 40,
+                    "labelStates": {
+                      "available-price-change": 20,
+                      "immature-at-archive-cutoff": 20
+                    },
+                    "n": 20,
+                    "up": 20,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": 7.660225481518284,
+                    "medianPct": 7.096613571433719,
+                    "minPct": 1.6898608349900535,
+                    "maxPct": 14.06086044071353
+                  },
+                  "unknown": {
+                    "formationRows": 80,
+                    "labelStates": {
+                      "available-price-change": 80
+                    },
+                    "n": 80,
+                    "up": 53,
+                    "down": 27,
+                    "flat": 0,
+                    "meanPct": 1.6207175511165022,
+                    "medianPct": 1.3131646938652874,
+                    "minPct": -6.591143151390321,
+                    "maxPct": 11.609195402298877
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "field": 11,
+        "name": "排除样本",
+        "state": "observed",
+        "value": "窗口不足/首pct缺失/未成熟分别保留"
+      },
+      {
+        "field": 12,
+        "name": "缺失数据",
+        "state": "missing",
+        "value": "公司行为/历史状态/费用/盘口/独立成熟正式标签缺失"
+      },
+      {
+        "field": 13,
+        "name": "研究方法",
+        "state": "observed",
+        "value": [
+          {
+            "id": "research/n-reversal",
+            "label": "通用N字反转候选",
+            "version": "research-bar-patterns-v1",
+            "origin": "experimental-v1",
+            "thresholds": {
+              "impulseBars": 3,
+              "pullbackBars": 3,
+              "advancePctAtLeast": 6,
+              "retracementMin": 0.2,
+              "retracementMax": 0.65,
+              "triggerVolumeRatioAtLeast": 1.2,
+              "breakout": "close>impulseHigh"
+            }
+          },
+          {
+            "id": "research/web-box-break-close",
+            "label": "WEB箱体公式·收盘研究",
+            "version": "research-bar-patterns-v1",
+            "origin": "V6_WEB/box_break-close-replay",
+            "thresholds": {
+              "priorBars": 15,
+              "rangeRatioBelow": 0.08,
+              "breakout": "close>priorHigh"
+            }
+          },
+          {
+            "id": "research/old-duck-head",
+            "label": "老鸭头再金叉候选",
+            "version": "research-bar-patterns-v1",
+            "origin": "experimental-v1",
+            "thresholds": {
+              "ma": [
+                5,
+                10,
+                60
+              ],
+              "downCrossAgeMin": 3,
+              "downCrossAgeMax": 12,
+              "ma60RiseBars": 5,
+              "depthMin": 0.02,
+              "depthMax": 0.15,
+              "pullbackVolumeRatioBelow": 1,
+              "triggerVolumeRatioAtLeast": 1.2
+            }
+          }
+        ]
+      },
+      {
+        "field": 14,
+        "name": "计算口径",
+        "state": "observed",
+        "value": {
+          "version": "dtl32-three-pattern-window-price-description-v1",
+          "baselineCommit": "1c4fc67cb51a6db6768b61515f3dba46c69085e4",
+          "runId": "baseline",
+          "patterns": [
+            [
+              "research/n-reversal",
+              7
+            ],
+            [
+              "research/web-box-break-close",
+              16
+            ],
+            [
+              "research/old-duck-head",
+              80
+            ]
+          ],
+          "horizons": [
+            1,
+            3,
+            5,
+            10,
+            20
+          ],
+          "sources": [
+            {
+              "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+              "sha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+              "bytes": 40538
+            },
+            {
+              "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/history-response.json",
+              "sha256": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b",
+              "bytes": 9018
+            },
+            {
+              "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/receipt.json",
+              "sha256": "d7f00861665ef25bf343cb4f75d5d02ca0e9e96b7537dd16885e417698449574",
+              "bytes": 12031
+            },
+            {
+              "path": "V6_BO/config/research-calendar-2026.json",
+              "sha256": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+              "bytes": 30639
+            },
+            {
+              "path": "V6_BO/src/core/research-pattern-candidates.js",
+              "sha256": "714be6edf92ca4d252be1e2355a9ebd0dca0dec613b910af37af586e4ae007a2",
+              "bytes": 5497
+            },
+            {
+              "path": "V6_BO/src/core/native-technical-pattern-evidence.js",
+              "sha256": "38b949b93335b98edcc1c324a67b35873b1bb25c86e1bfdba3e735eace49d247",
+              "bytes": 5192
+            },
+            {
+              "path": "V6_BO/src/core/trading-calendar.js",
+              "sha256": "c09992f58875ed69fde2f062f5bf2e94ec872dde22549a02361d73e61e0c2162",
+              "bytes": 1875
+            },
+            {
+              "path": "V6_BO/src/core/a-share-calendar.js",
+              "sha256": "10ada82f03f7703f9d152ebaedd7fc05e7da508469d01bdd9e625a1c38135a10",
+              "bytes": 5416
+            },
+            {
+              "path": "V6_BO/analysis.js",
+              "sha256": "31cbd2f7d8d3d8cd95dbe626348270acbf9712fb134daa0de6bba16bebb68e72",
+              "bytes": 128435
+            }
+          ],
+          "driverSha256": "a2f90f64ac385b07400abb588e26521e81e33b69fcb524fd118f8251424572f3",
+          "classification": "post-receipt-supplied-OHLCV-prefix-mathematical-description-not-historical-decision",
+          "analysisCutoff": 1796043950783,
+          "knownAtPolicy": "all source bars retain 1796043917596; never assign historical day as first-known time",
+          "sourcePriceBasis": "unadjusted",
+          "stock": {
+            "code": "600000",
+            "name": ""
+          },
+          "pctPolicy": "only prior original close; first missing, never zero-filled",
+          "futureLabel": "100*(calendar H-session target close/formation close-1), only targets at/before original cutoff with original knownAt<=cutoff",
+          "statistics": "raw arithmetic mean, standard median, min/max; strict up/down/flat separated; compare pass/fail on same symbol, unknown separate",
+          "episodeRule": "pass after non-pass starts an episode; adjacent pass continues it",
+          "seed": {
+            "state": "not-applicable",
+            "reason": "fixed original formulas; no sampling/fitting"
+          },
+          "randomization": false,
+          "training": false,
+          "formalStrategiesExecuted": false,
+          "canTrade": false,
+          "canNotify": false
+        }
+      },
+      {
+        "field": 15,
+        "name": "对照基准",
+        "state": "observed",
+        "value": "同股同窗原定义不匹配日期；非全市或可成交收益基准"
+      },
+      {
+        "field": 16,
+        "name": "公式及版本",
+        "state": "observed",
+        "value": {
+          "version": "dtl32-three-pattern-window-price-description-v1",
+          "sourceBindings": [
+            {
+              "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+              "sha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+              "bytes": 40538
+            },
+            {
+              "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/history-response.json",
+              "sha256": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b",
+              "bytes": 9018
+            },
+            {
+              "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/receipt.json",
+              "sha256": "d7f00861665ef25bf343cb4f75d5d02ca0e9e96b7537dd16885e417698449574",
+              "bytes": 12031
+            },
+            {
+              "path": "V6_BO/config/research-calendar-2026.json",
+              "sha256": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+              "bytes": 30639
+            },
+            {
+              "path": "V6_BO/src/core/research-pattern-candidates.js",
+              "sha256": "714be6edf92ca4d252be1e2355a9ebd0dca0dec613b910af37af586e4ae007a2",
+              "bytes": 5497
+            },
+            {
+              "path": "V6_BO/src/core/native-technical-pattern-evidence.js",
+              "sha256": "38b949b93335b98edcc1c324a67b35873b1bb25c86e1bfdba3e735eace49d247",
+              "bytes": 5192
+            },
+            {
+              "path": "V6_BO/src/core/trading-calendar.js",
+              "sha256": "c09992f58875ed69fde2f062f5bf2e94ec872dde22549a02361d73e61e0c2162",
+              "bytes": 1875
+            },
+            {
+              "path": "V6_BO/src/core/a-share-calendar.js",
+              "sha256": "10ada82f03f7703f9d152ebaedd7fc05e7da508469d01bdd9e625a1c38135a10",
+              "bytes": 5416
+            },
+            {
+              "path": "V6_BO/analysis.js",
+              "sha256": "31cbd2f7d8d3d8cd95dbe626348270acbf9712fb134daa0de6bba16bebb68e72",
+              "bytes": 128435
+            }
+          ]
+        }
+      },
+      {
+        "field": 17,
+        "name": "当前结果",
+        "state": "observed",
+        "value": [
+          {
+            "id": "research/n-reversal",
+            "counts": {
+              "pass": 0,
+              "fail": 113,
+              "unknown": 7
+            },
+            "matchedDates": [],
+            "repeatedMatching": {
+              "firstMatchedDate": null,
+              "matchEpisodeStarts": 0,
+              "continuingMatches": 0,
+              "longestConsecutiveRun": 0,
+              "definition": "episode start means prior provided session was not pass; these are pattern states, not new/continued formal recommendations"
+            },
+            "groups": [
+              {
+                "horizon": 1,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 0,
+                    "labelStates": {},
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "formationRows": 113,
+                    "labelStates": {
+                      "available-price-change": 112,
+                      "immature-at-archive-cutoff": 1
+                    },
+                    "n": 112,
+                    "up": 58,
+                    "down": 53,
+                    "flat": 1,
+                    "meanPct": 0.0809602305439625,
+                    "medianPct": 0.11049737248237657,
+                    "minPct": -4.940923737916226,
+                    "maxPct": 4.633620689655182
+                  },
+                  "unknown": {
+                    "formationRows": 7,
+                    "labelStates": {
+                      "available-price-change": 7
+                    },
+                    "n": 7,
+                    "up": 3,
+                    "down": 3,
+                    "flat": 1,
+                    "meanPct": 0.18946602857840317,
+                    "medianPct": 0,
+                    "minPct": -1.4477766287487093,
+                    "maxPct": 2.347918890074707
+                  }
+                }
+              },
+              {
+                "horizon": 3,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 0,
+                    "labelStates": {},
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "formationRows": 113,
+                    "labelStates": {
+                      "available-price-change": 110,
+                      "immature-at-archive-cutoff": 3
+                    },
+                    "n": 110,
+                    "up": 58,
+                    "down": 52,
+                    "flat": 0,
+                    "meanPct": 0.36982994721753953,
+                    "medianPct": 0.19386280571254133,
+                    "minPct": -5.603448275862066,
+                    "maxPct": 7.292817679558006
+                  },
+                  "unknown": {
+                    "formationRows": 7,
+                    "labelStates": {
+                      "available-price-change": 7
+                    },
+                    "n": 7,
+                    "up": 3,
+                    "down": 4,
+                    "flat": 0,
+                    "meanPct": -0.40462998543794804,
+                    "medianPct": -0.6256517205422418,
+                    "minPct": -4.616998950682049,
+                    "maxPct": 3.201707577374613
+                  }
+                }
+              },
+              {
+                "horizon": 5,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 0,
+                    "labelStates": {},
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "formationRows": 113,
+                    "labelStates": {
+                      "available-price-change": 108,
+                      "immature-at-archive-cutoff": 5
+                    },
+                    "n": 108,
+                    "up": 57,
+                    "down": 51,
+                    "flat": 0,
+                    "meanPct": 0.6693523221054696,
+                    "medianPct": 0.2922651009828803,
+                    "minPct": -7.219827586206895,
+                    "maxPct": 8.01781737193763
+                  },
+                  "unknown": {
+                    "formationRows": 7,
+                    "labelStates": {
+                      "available-price-change": 7
+                    },
+                    "n": 7,
+                    "up": 3,
+                    "down": 4,
+                    "flat": 0,
+                    "meanPct": -1.4517781469811737,
+                    "medianPct": -2.6232948583420734,
+                    "minPct": -5.274043433298859,
+                    "maxPct": 3.5331905781584627
+                  }
+                }
+              },
+              {
+                "horizon": 10,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 0,
+                    "labelStates": {},
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "formationRows": 113,
+                    "labelStates": {
+                      "available-price-change": 103,
+                      "immature-at-archive-cutoff": 10
+                    },
+                    "n": 103,
+                    "up": 69,
+                    "down": 34,
+                    "flat": 0,
+                    "meanPct": 1.738997510455332,
+                    "medianPct": 2.072538860103612,
+                    "minPct": -8.562367864693455,
+                    "maxPct": 9.717514124293803
+                  },
+                  "unknown": {
+                    "formationRows": 7,
+                    "labelStates": {
+                      "available-price-change": 7
+                    },
+                    "n": 7,
+                    "up": 0,
+                    "down": 7,
+                    "flat": 0,
+                    "meanPct": -6.180978459345337,
+                    "medianPct": -7.716371220020857,
+                    "minPct": -9.72078593588417,
+                    "maxPct": -0.9605122732123772
+                  }
+                }
+              },
+              {
+                "horizon": 20,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 0,
+                    "labelStates": {},
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "formationRows": 113,
+                    "labelStates": {
+                      "available-price-change": 93,
+                      "immature-at-archive-cutoff": 20
+                    },
+                    "n": 93,
+                    "up": 73,
+                    "down": 20,
+                    "flat": 0,
+                    "meanPct": 3.406109366128768,
+                    "medianPct": 2.8888888888888964,
+                    "minPct": -6.591143151390321,
+                    "maxPct": 14.06086044071353
+                  },
+                  "unknown": {
+                    "formationRows": 7,
+                    "labelStates": {
+                      "available-price-change": 7
+                    },
+                    "n": 7,
+                    "up": 0,
+                    "down": 7,
+                    "flat": 0,
+                    "meanPct": -4.8437510471842256,
+                    "medianPct": -4.963805584281289,
+                    "minPct": -6.360792492179346,
+                    "maxPct": -3.882476390346268
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "research/web-box-break-close",
+            "counts": {
+              "pass": 7,
+              "fail": 97,
+              "unknown": 16
+            },
+            "matchedDates": [
+              "2026-07-30",
+              "2026-09-01",
+              "2026-09-30",
+              "2026-10-08",
+              "2026-10-29",
+              "2026-10-30",
+              "2026-11-02"
+            ],
+            "repeatedMatching": {
+              "firstMatchedDate": "2026-07-30",
+              "matchEpisodeStarts": 4,
+              "continuingMatches": 3,
+              "longestConsecutiveRun": 3,
+              "definition": "episode start means prior provided session was not pass; these are pattern states, not new/continued formal recommendations"
+            },
+            "groups": [
+              {
+                "horizon": 1,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 7,
+                    "labelStates": {
+                      "available-price-change": 7
+                    },
+                    "n": 7,
+                    "up": 4,
+                    "down": 3,
+                    "flat": 0,
+                    "meanPct": -0.16278459061683798,
+                    "medianPct": 0.29821073558646827,
+                    "minPct": -2.059732234809486,
+                    "maxPct": 2.320675105485215
+                  },
+                  "fail": {
+                    "formationRows": 97,
+                    "labelStates": {
+                      "available-price-change": 96,
+                      "immature-at-archive-cutoff": 1
+                    },
+                    "n": 96,
+                    "up": 52,
+                    "down": 43,
+                    "flat": 1,
+                    "meanPct": 0.20277589572773344,
+                    "medianPct": 0.22052888028709638,
+                    "minPct": -4.940923737916226,
+                    "maxPct": 4.633620689655182
+                  },
+                  "unknown": {
+                    "formationRows": 16,
+                    "labelStates": {
+                      "available-price-change": 16
+                    },
+                    "n": 16,
+                    "up": 5,
+                    "down": 10,
+                    "flat": 1,
+                    "meanPct": -0.4958241146607446,
+                    "medianPct": -0.489449449918572,
+                    "minPct": -4.094827586206884,
+                    "maxPct": 2.347918890074707
+                  }
+                }
+              },
+              {
+                "horizon": 3,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 7,
+                    "labelStates": {
+                      "available-price-change": 7
+                    },
+                    "n": 7,
+                    "up": 4,
+                    "down": 3,
+                    "flat": 0,
+                    "meanPct": -0.23654791380031284,
+                    "medianPct": 0.698602794411185,
+                    "minPct": -3.192584963954692,
+                    "maxPct": 2.0042194092827037
+                  },
+                  "fail": {
+                    "formationRows": 97,
+                    "labelStates": {
+                      "available-price-change": 94,
+                      "immature-at-archive-cutoff": 3
+                    },
+                    "n": 94,
+                    "up": 53,
+                    "down": 41,
+                    "flat": 0,
+                    "meanPct": 0.6635610683855617,
+                    "medianPct": 0.5582984526410706,
+                    "minPct": -4.123711340206182,
+                    "maxPct": 7.292817679558006
+                  },
+                  "unknown": {
+                    "formationRows": 16,
+                    "labelStates": {
+                      "available-price-change": 16
+                    },
+                    "n": 16,
+                    "up": 4,
+                    "down": 12,
+                    "flat": 0,
+                    "meanPct": -1.4293762959860583,
+                    "medianPct": -1.582910061053816,
+                    "minPct": -5.603448275862066,
+                    "maxPct": 3.201707577374613
+                  }
+                }
+              },
+              {
+                "horizon": 5,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 7,
+                    "labelStates": {
+                      "available-price-change": 7
+                    },
+                    "n": 7,
+                    "up": 3,
+                    "down": 4,
+                    "flat": 0,
+                    "meanPct": -0.6575992912102518,
+                    "medianPct": -0.6185567010309145,
+                    "minPct": -4.325437693099909,
+                    "maxPct": 1.793248945147674
+                  },
+                  "fail": {
+                    "formationRows": 97,
+                    "labelStates": {
+                      "available-price-change": 92,
+                      "immature-at-archive-cutoff": 5
+                    },
+                    "n": 92,
+                    "up": 53,
+                    "down": 39,
+                    "flat": 0,
+                    "meanPct": 1.1489650882153726,
+                    "medianPct": 0.9276405852122194,
+                    "minPct": -4.837209302325574,
+                    "maxPct": 8.01781737193763
+                  },
+                  "unknown": {
+                    "formationRows": 16,
+                    "labelStates": {
+                      "available-price-change": 16
+                    },
+                    "n": 16,
+                    "up": 4,
+                    "down": 12,
+                    "flat": 0,
+                    "meanPct": -2.4358743324262537,
+                    "medianPct": -3.219675900174285,
+                    "minPct": -7.219827586206895,
+                    "maxPct": 3.5331905781584627
+                  }
+                }
+              },
+              {
+                "horizon": 10,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 7,
+                    "labelStates": {
+                      "available-price-change": 7
+                    },
+                    "n": 7,
+                    "up": 4,
+                    "down": 3,
+                    "flat": 0,
+                    "meanPct": 0.992742099240778,
+                    "medianPct": 1.8987341772151778,
+                    "minPct": -5.458290422245115,
+                    "maxPct": 7.157057654075527
+                  },
+                  "fail": {
+                    "formationRows": 97,
+                    "labelStates": {
+                      "available-price-change": 87,
+                      "immature-at-archive-cutoff": 10
+                    },
+                    "n": 87,
+                    "up": 61,
+                    "down": 26,
+                    "flat": 0,
+                    "meanPct": 2.143802527266505,
+                    "medianPct": 2.3983315954118956,
+                    "minPct": -6.126687435098665,
+                    "maxPct": 9.717514124293803
+                  },
+                  "unknown": {
+                    "formationRows": 16,
+                    "labelStates": {
+                      "available-price-change": 16
+                    },
+                    "n": 16,
+                    "up": 4,
+                    "down": 12,
+                    "flat": 0,
+                    "meanPct": -3.6006325128368495,
+                    "medianPct": -4.301513125450473,
+                    "minPct": -9.72078593588417,
+                    "maxPct": 5.269186712485663
+                  }
+                }
+              },
+              {
+                "horizon": 20,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 7,
+                    "labelStates": {
+                      "available-price-change": 7
+                    },
+                    "n": 7,
+                    "up": 6,
+                    "down": 1,
+                    "flat": 0,
+                    "meanPct": 2.467570993692609,
+                    "medianPct": 1.7525773195876226,
+                    "minPct": -6.591143151390321,
+                    "maxPct": 7.307307307307309
+                  },
+                  "fail": {
+                    "formationRows": 97,
+                    "labelStates": {
+                      "available-price-change": 77,
+                      "immature-at-archive-cutoff": 20
+                    },
+                    "n": 77,
+                    "up": 63,
+                    "down": 14,
+                    "flat": 0,
+                    "meanPct": 3.910889400347803,
+                    "medianPct": 3.7288135593220417,
+                    "minPct": -5.3627760252365935,
+                    "maxPct": 14.06086044071353
+                  },
+                  "unknown": {
+                    "formationRows": 16,
+                    "labelStates": {
+                      "available-price-change": 16
+                    },
+                    "n": 16,
+                    "up": 4,
+                    "down": 12,
+                    "flat": 0,
+                    "meanPct": -2.221847941433947,
+                    "medianPct": -3.7192554365524435,
+                    "minPct": -6.360792492179346,
+                    "maxPct": 3.6655211912943964
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "research/old-duck-head",
+            "counts": {
+              "pass": 0,
+              "fail": 40,
+              "unknown": 80
+            },
+            "matchedDates": [],
+            "repeatedMatching": {
+              "firstMatchedDate": null,
+              "matchEpisodeStarts": 0,
+              "continuingMatches": 0,
+              "longestConsecutiveRun": 0,
+              "definition": "episode start means prior provided session was not pass; these are pattern states, not new/continued formal recommendations"
+            },
+            "groups": [
+              {
+                "horizon": 1,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 0,
+                    "labelStates": {},
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "formationRows": 40,
+                    "labelStates": {
+                      "available-price-change": 39,
+                      "immature-at-archive-cutoff": 1
+                    },
+                    "n": 39,
+                    "up": 22,
+                    "down": 16,
+                    "flat": 1,
+                    "meanPct": 0.2874754441129964,
+                    "medianPct": 0.3054989816700493,
+                    "minPct": -3.033175355450235,
+                    "maxPct": 3.653846153846141
+                  },
+                  "unknown": {
+                    "formationRows": 80,
+                    "labelStates": {
+                      "available-price-change": 80
+                    },
+                    "n": 80,
+                    "up": 39,
+                    "down": 40,
+                    "flat": 1,
+                    "meanPct": -0.010221678742927499,
+                    "medianPct": -0.053879310344828735,
+                    "minPct": -4.940923737916226,
+                    "maxPct": 4.633620689655182
+                  }
+                }
+              },
+              {
+                "horizon": 3,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 0,
+                    "labelStates": {},
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "formationRows": 40,
+                    "labelStates": {
+                      "available-price-change": 37,
+                      "immature-at-archive-cutoff": 3
+                    },
+                    "n": 37,
+                    "up": 23,
+                    "down": 14,
+                    "flat": 0,
+                    "meanPct": 0.8795079515467971,
+                    "medianPct": 1.0010010010010006,
+                    "minPct": -4.123711340206182,
+                    "maxPct": 6.3663075416258375
+                  },
+                  "unknown": {
+                    "formationRows": 80,
+                    "labelStates": {
+                      "available-price-change": 80
+                    },
+                    "n": 80,
+                    "up": 38,
+                    "down": 42,
+                    "flat": 0,
+                    "meanPct": 0.06633862610790285,
+                    "medianPct": -0.21764873057976142,
+                    "minPct": -5.603448275862066,
+                    "maxPct": 7.292817679558006
+                  }
+                }
+              },
+              {
+                "horizon": 5,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 0,
+                    "labelStates": {},
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "formationRows": 40,
+                    "labelStates": {
+                      "available-price-change": 35,
+                      "immature-at-archive-cutoff": 5
+                    },
+                    "n": 35,
+                    "up": 25,
+                    "down": 10,
+                    "flat": 0,
+                    "meanPct": 1.5547198830979878,
+                    "medianPct": 1.1375387797311287,
+                    "minPct": -4.837209302325574,
+                    "maxPct": 6.732673267326739
+                  },
+                  "unknown": {
+                    "formationRows": 80,
+                    "labelStates": {
+                      "available-price-change": 80
+                    },
+                    "n": 80,
+                    "up": 35,
+                    "down": 45,
+                    "flat": 0,
+                    "meanPct": 0.09640509812616126,
+                    "medianPct": -0.550968368647925,
+                    "minPct": -7.219827586206895,
+                    "maxPct": 8.01781737193763
+                  }
+                }
+              },
+              {
+                "horizon": 10,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 0,
+                    "labelStates": {},
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "formationRows": 40,
+                    "labelStates": {
+                      "available-price-change": 30,
+                      "immature-at-archive-cutoff": 10
+                    },
+                    "n": 30,
+                    "up": 26,
+                    "down": 4,
+                    "flat": 0,
+                    "meanPct": 3.6601133533905386,
+                    "medianPct": 3.7115602819257743,
+                    "minPct": -5.102040816326525,
+                    "maxPct": 8.409321175278617
+                  },
+                  "unknown": {
+                    "formationRows": 80,
+                    "labelStates": {
+                      "available-price-change": 80
+                    },
+                    "n": 80,
+                    "up": 43,
+                    "down": 37,
+                    "flat": 0,
+                    "meanPct": 0.325581171997071,
+                    "medianPct": 0.21739156119041647,
+                    "minPct": -9.72078593588417,
+                    "maxPct": 9.717514124293803
+                  }
+                }
+              },
+              {
+                "horizon": 20,
+                "byPatternState": {
+                  "pass": {
+                    "formationRows": 0,
+                    "labelStates": {},
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "formationRows": 40,
+                    "labelStates": {
+                      "available-price-change": 20,
+                      "immature-at-archive-cutoff": 20
+                    },
+                    "n": 20,
+                    "up": 20,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": 7.660225481518284,
+                    "medianPct": 7.096613571433719,
+                    "minPct": 1.6898608349900535,
+                    "maxPct": 14.06086044071353
+                  },
+                  "unknown": {
+                    "formationRows": 80,
+                    "labelStates": {
+                      "available-price-change": 80
+                    },
+                    "n": 80,
+                    "up": 53,
+                    "down": 27,
+                    "flat": 0,
+                    "meanPct": 1.6207175511165022,
+                    "medianPct": 1.3131646938652874,
+                    "minPct": -6.591143151390321,
+                    "maxPct": 11.609195402298877
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "field": 18,
+        "name": "历史分布",
+        "state": "observed",
+        "value": "均值/中位/范围及方向是重叠描述，不是收益分布认证"
+      },
+      {
+        "field": 19,
+        "name": "统计不确定性",
+        "state": "sample-insufficient",
+        "value": "无独立样本区间、概率/因果/样本外或优化认证"
+      },
+      {
+        "field": 20,
+        "name": "支持证据",
+        "state": "observed",
+        "value": "原archive/raw/receipt/source哈希与独立Fraction复核"
+      },
+      {
+        "field": 21,
+        "name": "反对证据",
+        "state": "observed",
+        "value": [
+          "price-only-unverified supplied windows; missing corporate actions, historic security status and execution evidence",
+          "unadjusted close changes are not total/executable returns; dividends, splits, fees and liquidity not certified",
+          "one symbol, one overlapping window; horizons/patterns are dependent observations, no causal/probability/ranking/optimization claim",
+          "prefix formation date is a mathematical index, not a historical system signal or availability time; original knownAt retained",
+          "three existing research definitions do not cover all six formal shapes or strategies; pattern cross-tabs are not original41 sample classes"
+        ]
+      },
+      {
+        "field": 22,
+        "name": "未知部分",
+        "state": "missing",
+        "value": "历史公司行为、状态、许可持续性和供应商最终性未知"
+      },
+      {
+        "field": 23,
+        "name": "成功案例",
+        "state": "not-applicable",
+        "value": {
+          "state": "not-evaluable",
+          "value": null,
+          "reason": "不是系统成功选股样本"
+        }
+      },
+      {
+        "field": 24,
+        "name": "失败案例",
+        "state": "not-applicable",
+        "value": {
+          "state": "not-evaluable",
+          "value": null,
+          "reason": "不把形态后下跌当系统信号失败"
+        }
+      },
+      {
+        "field": 25,
+        "name": "通俗结论",
+        "state": "observed",
+        "value": "只报告原研究定义是否数学匹配及未复权close变化"
+      },
+      {
+        "field": 26,
+        "name": "适用场景",
+        "state": "observed",
+        "value": "原32/38/52限定研究、QS/D复用"
+      },
+      {
+        "field": 27,
+        "name": "不适用场景",
+        "state": "observed",
+        "value": "正式41样本/市场排名/策略升级/真实收益"
+      },
+      {
+        "field": 28,
+        "name": "已知局限",
+        "state": "observed",
+        "value": [
+          "price-only-unverified supplied windows; missing corporate actions, historic security status and execution evidence",
+          "unadjusted close changes are not total/executable returns; dividends, splits, fees and liquidity not certified",
+          "one symbol, one overlapping window; horizons/patterns are dependent observations, no causal/probability/ranking/optimization claim",
+          "prefix formation date is a mathematical index, not a historical system signal or availability time; original knownAt retained",
+          "three existing research definitions do not cover all six formal shapes or strategies; pattern cross-tabs are not original41 sample classes"
+        ]
+      },
+      {
+        "field": 29,
+        "name": "后续验证",
+        "state": "observed",
+        "value": "新合法历史身份/公司行为/预注册独立自然成熟样本，由原owner接续"
+      },
+      {
+        "field": 30,
+        "name": "修订记录",
+        "state": "observed",
+        "value": "v1固定原定义与五期限；不覆盖旧结果，不拟合或改正式策略"
+      }
+    ]
+  },
+  "formalFourSampleClasses": [
+    {
+      "name": "selected-good",
+      "state": "not-evaluable",
+      "sampleCount": null
+    },
+    {
+      "name": "selected-poor",
+      "state": "not-evaluable",
+      "sampleCount": null
+    },
+    {
+      "name": "unselected-later-strong",
+      "state": "not-evaluable",
+      "sampleCount": null
+    },
+    {
+      "name": "excluded-later-poor",
+      "state": "not-evaluable",
+      "sampleCount": null
+    }
+  ],
+  "independentMatureFormalEffectSamples": 0,
+  "canTrade": false,
+  "canNotify": false
+}

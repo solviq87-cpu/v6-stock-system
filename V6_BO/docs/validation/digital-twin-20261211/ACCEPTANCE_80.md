@@ -12,6 +12,7 @@
 - 所有wholeItemAccepted当前false是尚无逐条完整签认，不是把旧182/Radar/D06有效成果清零；本投影不计算这些历史项目完成率。
 - 继承QS/D/C/A/OPS原责任；正式业务、正式UI、安全、统计研究不由DTL抢改。
 - 实际日线实验不等分钟数据；分钟/盘口不足只阻对应日内结论。
+- #1010准确e10已正常合并、#1016准确ff0已正常合并，分别继承15331/15334完整结果；后批9000/洪峰/继承包属于当前后续分支，不能挤入已合并1016或冒生产部署。
 
 任务状态沿原八状态；工程、实验、数据与外部条件分别记录。来源“未核实”不能改写成“没有数据”。每个原条款的全部条件都须独立签认；当前没有任何条款被本投影宣称整项验收通过。
 
@@ -19,7 +20,7 @@
 
 - [E-DTL-52](receipt.json)（合成控制/工程）：DTL组件52/52；原失败、阶段输出、源码摘要与Git bundle保留；不是市场统计或真实收益
 - [E-DTL-MERGE](https://github.com/solviq87-cpu/v6-stock-system/pull/1008)（已合并工程）：首批历史名册消费修复正常merge c88；不是原04整条历史全市场验收
-- [E-DTL-PR](https://github.com/solviq87-cpu/v6-stock-system/pull/1010)（准确组合门禁）：DTL工程整合已在e10准确28项全部成功、15331/15331与全浏览器通过后正常merge为d1da36e4；仅工程组件合并，不签整80或生产
+- [E-DTL-PR](https://github.com/solviq87-cpu/v6-stock-system/pull/1010)（准确组合门禁）：#1010准确e10完整15331与浏览器等门禁通过，已正常合并d1da；结果仅属该准确组合，原80整项不代签
 - [E-RECENT-PARTIAL](../../../../docs/evidence-acquisition/market-replay.json)（真实公开来源的派生回执/部分）：2026-12-01涨停64、跌停16、炸板率36.63、扩散57.81的原派生回执；原包正文未在本盘点定位，范围/广度/指数不齐，不能分类全市
 - [E-QS-REAL](../../../../docs/research/qs-statistical-completeness-20261211/REAL_OHLC.md)（他线真实归档算术/复用）：QS已研究封存600000单股120根五波动/回撤，不重复计算；不冒策略收益/全市/12月或独立来源认证
 - [E-D06](../../../src/core/native-strategy-experiment.js)（既有实验工程/范围说明）：登记/输入及源码身份/结果/种子/执行前暂停恢复可复用；仅同步回放执行前边界，不能冒任意盘中接续
@@ -54,6 +55,23 @@
 - [E-ARCHIVED-RESULT](archived-decisions-result.json)（精确保留原状态/原因/身份/协议）：134行和24组原reason（含null）原样保留；旧期限1/5/20/60与原五期限1/3/5/10/20分开，数字交集不授权迁移；commit=null不造Git身份
 - [E-ARCHIVED-RUN](archived-decisions-run-receipt.json)（断网实际解释投影回执）：退出0、脚本/结果/中文/压缩源及索引hash绑定，原核验完整134行与原reason；仅同档案解释复用，不新市场计算或策略重放
 - [E-DTL-INTEGRATION](integration-1010-merged.json)（准确最终门禁及正常合并回执）：受测/预演/实际合并树07130fe0一致；28检查全success，原15331含12嵌套；旧失败与日志原字节保留。未生产部署
+- [E-CI-1010](integration-1010-merged.json)（准确CI与正常合并）：e10完整15331/15331、全浏览器及必要检查成功，正常merge d1da；原格式失败保留，不代原80整项验收
+- [E-CI-1016](integration-1016-merged.json)（准确组合42检查/正常合并）：#1016准确ff0完整15334/15334、42检查全success、浏览器通过，正常merge1c4fc67c且三树相同；18祖先coverage初失败由原21 forward smoke后只重试coverage，失败链保留
+- [E-INHERITED-CONTROLS](inherited-controls.json)（41条既有CI控制复用/非新增实验）：准确e10原通过行41条、21源码绑定，原40事实与v1逐字不变；control41/dev/full仅临时内核ENOSPC，非填满真实卷或保护全部信号
+- [E-INHERITED-CONTROLS-REPORT](inherited-controls.md)（既有恢复/存储/时钟边界中文）：原07/08/67/68/69/72/73逐条件引用；SIGKILL/EIO/注入日历不冒生产根因或全环境恢复；新增实验0
+- [E-INHERITED-CRASH](inherited-crash-context.json)（SIGABRT/OOM研究继承/因果边界）：16来源23原文字段、7上下文分开；旧离线合成heap OOM与生产未知退出不混，原stderr未独立取得；67e/f文档源码继承已完成，不认证生产根因
+- [E-INHERITED-CRASH-REPORT](inherited-crash-context.md)（事故上下文中文与阶段区分）：F02早期pending与后续有限accepted按阶段保留，Guardian旧缓存范围推定解除不等于查明OOM；A独审/C恢复owner保留
+- [E-SCAN-LIMIT](scan-limit-baseline-result.json)（单次9000上行合成扫描/实际结果）：唯一9000child成功，scan15705.448ms、wholechild17.219181s、退出后maxRSS400196KiB、eligible0；成功未跑100恢复probe，无OOM或恢复证明
+- [E-SCAN-LIMIT-RUN](scan-limit-baseline-receipt.json)（原结果/完整stdout/stderr/核验失败保留）：原8case未重跑；父Path与JS字符串排序聚合不同的AssertionError保留，独立同字符串排序复核后相同，测量未重跑
+- [E-SCAN-LIMIT-REPORT](scan-limit.md)（有限负载测量中文）：512MiB仅old-space，本9000使用退出后唯一child生命周期RSS，不能与旧5000提前采样RSS直接当同口径峰值或生产最大承载
+- [E-FLOOD](notification-flood-baseline.json)（原共享队列5情景/虚拟调度内存sink）：一次队列批次、每情景5000普通task，原maxQ200/minGap1200/retry2/guard25000不变；拒绝未派发4800或4819，P0常规1200/普通重试后5700虚拟ms
+- [E-FLOOD-INDEPENDENT](notification-flood-independent.json)（独立固定场景算术/只读核结局）：Python从已存队列观察核5情景差异0，不重跑queue；hung未知1与实验TTL拦截1分列，真实收件确认not-applicable/null
+- [E-FLOOD-RUN](notification-flood-run-receipt.json)（原队列断网运行回执）：实际仅一次5情景队列批次、内核禁网及内存发送sink，不加载正式Webhook/账户；虚拟时延不是真实通知延迟
+- [E-FLOOD-PUBLICATION](notification-flood-publication.json)（独立核算与中文发布hash）：只读核算和中文投影，queueSimulationsExecuted=0，绑定独立结果/verify/中文SHA；不冒第二次队列实验
+- [E-FLOOD-REPORT](NOTIFICATION_FLOOD.md)（通知洪峰中文结果）：队列自身不去重；P0不能抢占已执行普通任务，hung后26200虚拟ms风险TTL拦截，不签正式准入或重大风险永不被阻塞
+- [E-RECENT-DIAGNOSTIC](recent-data-diagnostic-v2.json)（实际单源第二次有界诊断/无行情发布）：09:14原入口connect errno111随后send errno32，SDK10002007为对象返回非已认证服务回复；无日历/股票查询，v1原因仍未知，不全局阻塞
+- [E-RECENT-DIAGNOSTIC-REPORT](RECENT_DATA_DIAGNOSTIC.md)（两轮来源失败的精确区别）：08:27 v1仅登录失败；09:14 v2细化该次连接拒绝，方法调用数非包数，未倒填首轮原因、未扩源/端口/证券或自动重试
+- [E-NOTIFICATION-LAYERS](notification-inherited-layers.md)（原通知各层准确CI及源码复用）：14份原e10源码/测试、67条原CI通过行；手工摘要、业务queue、共享scheduler、OTP lane分开，未跑新JS/通知。与41控制交叠0行，不当新增实验数
 
 ## 原80项当前进度
 
@@ -65,9 +83,9 @@
 |04|历史全市场重演|执行中|0/3|DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实|部分合成控制已有实际结果；未代本条完整真实历史实验|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |05|历史数据快照|执行中|0/11|DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实|部分合成控制已有实际结果；未代本条完整真实历史实验|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |06|全业务链路回放|执行中|0/12|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|07|实验状态持久化|执行中|0/5|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|08|实验可复现性|执行中|0/7|原实验身份/参数/数据/环境已有；新增本地Git源码重建与固定身份验证程序可执行，原692文件指纹实际核对成功|事后重建b25原692文件/7726679字节源码身份匹配原压力、容量模型和污染4门禁；原up-1000同输入投影复现matched。其余全实验跨环境结果复现未逐项完成|本批源码/输入/参数/范围/环境身份可追溯|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|09|近期A股真实行情专项|执行中|0/19|已有可复用组件；本原条款工程覆盖待逐条件核实|近期已有12-01局部派生回执；本轮单次BaoStock实际登录失败且未发布，近期全市场及策略研究仍未完成|部分可用；完整近期市场数据不足|原数据责任线/合法来源接入责任方；DTL保留回执并继续可执行研究：2026-12-11T08:27:44Z原BaoStock collector单次调用0.609秒返回登录失败、退出1、未发布；失败根因未判明|
+|07|实验状态持久化|执行中|0/5|已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对|原合成账户保存/追加边界恢复证据可复用|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|08|实验可复现性|执行中|0/7|原实验身份/参数/数据/环境已有；新增本地Git源码重建与固定身份验证程序可执行，原692文件指纹实际核对成功；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎|事后重建b25原692文件/7726679字节源码身份匹配原压力、容量模型和污染4门禁；原up-1000同输入投影复现matched。其余全实验跨环境结果复现未逐项完成；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对|本批源码/输入/参数/范围/环境身份可追溯|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|09|近期A股真实行情专项|执行中|0/19|已有可复用组件；本原条款工程覆盖待逐条件核实|近期已有12-01局部派生回执；本轮单次BaoStock实际登录失败且未发布，近期全市场及策略研究仍未完成；09:14 v2单独有界诊断0.620s捕获connect111后send32、SDK10002007，无新数据；首轮原因不回填|部分可用；完整近期市场数据不足|原数据责任线/合法来源接入责任方；DTL保留回执并继续可执行研究：2026-12-11T08:27:44Z原BaoStock collector单次调用0.609秒返回登录失败、退出1、未发布；失败根因未判明；原DAT/C来源接入责任链，DTL保留诊断不拓权：v2原合法BaoStock入口连接被拒errno111，随后send断管errno32，未登录/未发布；v1底层原因仍未知|
 |10|指数与个股严重背离|执行中|0/2|复用原归档/return-distribution及既有中文展示合同的离线入口已实际运行；不改正式状态判定或策略|已完成同窗事后描述：2026-06-05至11-30的120共同日期/119邻接对，两指数相反18、两涨而600000跌32、两跌而股涨35；独立Fraction/Decimal复核差异0；仅单股与两指数，不完整验收本原条|单股原档及指数派生context可用；本条全范围未齐|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |11|全市场大面积下跌|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |12|千股跌停及流动性枯竭|未开始|0/3|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
@@ -119,24 +137,24 @@
 |58|新旧策略版本竞争|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |59|研究成果转化|执行中|0/6|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|C正式接线/发布，D正式展示，QS统计解释：正式业务/正式UI/推送消费由原责任线实施，本线不替代签收；当前尚无本80全部成果的正式消费证据|
 |60|正式策略升级边界|执行中|0/3|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|61|全市场集中异动压力测试|执行中|4/6|复用原scanUniverse的有限隔离压力工具及8case结果已合并保存；不新建扫描器或改正式条件|合成压力8case实际完成、0失败；100/1000/5000上/下行均保留eligible=0。5000上8715.5ms，下8803.6ms；一次同输入投影复现matched，严格真实门禁100/100拒绝|本批合成输入已明确；不依赖真实分钟行情|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|62|通知洪峰实验|未开始|0/7|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|63|数据源失效实验|未开始|0/7|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|61|全市场集中异动压力测试|执行中|4/6|复用原scanUniverse的有限隔离压力工具及8case结果已合并保存；不新建扫描器或改正式条件|合成压力8case实际完成、0失败；100/1000/5000上/下行均保留eligible=0。5000上8715.5ms，下8803.6ms；一次同输入投影复现matched，严格真实门禁100/100拒绝；新增唯一9000上行child完成，scan15705.448ms、wholechild17.219181s、退出后maxRSS400196KiB、eligible0；原8case未重跑，未加100恢复probe|本批合成输入已明确；不依赖真实分钟行情|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|62|通知洪峰实验|执行中|3/7|原feishuq.createQueue及原时钟注入/内存sink复用；未修改maxQ200/minGap1200/retry2/guard25000，未穿过server正式准入/上游去重|一次真实队列批次完成5个合成虚拟情景，各5000普通tasks；独立只读Python固定场景算术0错，不重跑queue|指定合成队列输入及结果可用|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|63|数据源失效实验|执行中|0/7|复用原受限collector及诊断包装取得真实失败层次；未改变源权限/端口/日历/字段/发布门禁|已有真实BaoStock单源两轮失败观察，v2连接111/send32；不是本条主备失效/限流/格式变化合成实验或恢复成功|单源实际失败诊断可解释；无新行情包|DAT/C原合法供数责任线：原合法源v2连接111后send32，登录未成功且无数据发布|
 |64|数据污染实验|执行中|5/7|复用原结构/证据/价格口径/时点/容量函数；独审后仅预期Error和明确消息计拒绝，意外异常另存；新run-id不可覆盖，旧轮完整保留|合成污染guarded轮15case（1基线+14指定扰动），13/14至少一层拒绝/不可用/零容量，意外异常0；旧轮15case保留，同14扰动重验不增独立场景分母|真实底本可读，污染输入全部人工构造并隔离|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |65|跨模块故障传播实验|未开始|0/5|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |66|后台任务资源竞争实验|未开始|0/7|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|67|进程崩溃及重启实验|执行中|0/7|已有可复用组件；本原条款工程覆盖待逐条件核实|既有隔离恢复/存储控制可复用，需映射本条条件；未新增生产崩溃根因或完整恢复认证|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|68|存储异常实验|执行中|0/7|已有可复用组件；本原条款工程覆盖待逐条件核实|既有隔离恢复/存储控制可复用，需映射本条条件；未新增生产崩溃根因或完整恢复认证|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|69|时间及交易日历异常|执行中|0/9|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|70|多故障同时发生|未开始|0/3|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|67|进程崩溃及重启实验|执行中|2/7|已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎|原e10临时账户三阶段SIGKILL/幂等/历史保护控制已继承；16源23原文的SIGABRT/OOM文档及旧新源码继承完成，未取得旧stderr或生产根因认证|既有隔离故障控制与文档上下文已定位|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|68|存储异常实验|执行中|4/7|已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎|复用真实内核/dev/full ENOSPC拒写、mock EIO、SIGKILL临时半写、内核guard竞争保存及备份/恢复保护原CI断言；本轮无存储故障重跑|原指定合成/临时文件控制可复用|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|69|时间及交易日历异常|执行中|0/9|已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎|复用原注入时钟倒退/跨北京日界、4TZ标签、合成跨年/闭市日历热更与复盘目标修订控制；不改系统时钟或冒真实节日日历|对应既有合成日历/时钟控制已绑定|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|70|多故障同时发生|执行中|0/3|原通知队列可复用的复合模拟情景已落盘；未新建故障平台|已完成合成通知洪峰叠加普通回执悬挂/实验TTL/明确限流场景；未把这些队列局部场景冒市场+网络+积压+存储全复合故障|局部合成队列复合输入已实测；全系统组合未覆盖|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |71|新版本数字预演|执行中|0/5|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|72|关键业务黄金样本|执行中|0/6|原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期|实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能|本批3个已封存合成扫描样本可自动复用|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|73|自动回归场景库|执行中|1/2|原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期|实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能|本批3个已封存合成扫描样本可自动复用|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|72|关键业务黄金样本|执行中|0/6|原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎|实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对|本批3个已封存合成扫描样本可自动复用|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|73|自动回归场景库|执行中|1/2|原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎|实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对|本批3个已封存合成扫描样本可自动复用|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |74|系统能力退化识别|执行中|0/5|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|75|研究结果真实性检查|执行中|0/6|DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实|局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；本批扫描与污染单独标合成：压力8case完成0失败；污染guarded15case/14扰动，旧同场景轮分开保留。|本批容量输入可用；整条所需范围未齐或未逐项核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|76|实验性能与零费用治理|执行中|0/10|DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实|局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；复用原扫描器完成8个有界合成负载及新run-id，污染重验因独审真实缺陷而执行并保留旧轮；非重复额度消耗。；本地身份验证已执行且市场重算0，原692文件指纹匹配，历史驱动gzip保存；未来修订driver未运行新压力。|本批容量输入可用；整条所需范围未齐或未逐项核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|75|研究结果真实性检查|执行中|0/6|DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实|局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；本批扫描与污染单独标合成：压力8case完成0失败；污染guarded15case/14扰动，旧同场景轮分开保留。；9000与通知5场景均合成，41旧控制不是新实验，16源事故上下文不认证生产根因；队列未知/未派发/TTL拦截分开|本批容量输入可用；整条所需范围未齐或未逐项核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|76|实验性能与零费用治理|执行中|0/10|DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实|局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；复用原扫描器完成8个有界合成负载及新run-id，污染重验因独审真实缺陷而执行并保留旧轮；非重复额度消耗。；本地身份验证已执行且市场重算0，原692文件指纹匹配，历史驱动gzip保存；未来修订driver未运行新压力。；9000仅新负载测量一次成功，未加恢复probe；通知一次5场景队列批次、独立核算不重跑队列；41控制/事故上下文只复用|本批容量输入可用；整条所需范围未齐或未逐项核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |77|会员到期后的实验持续性|执行中|0/4|本批原Node/Python标准库/Git离线研究与身份复核入口已固化，不调用AI会员API；未新建常驻或供数系统|实际完成本地Git源码/工具/结果身份核查，确认本批程序无需AI会员调用；尚未在会员到期后长期主机或非Cloud现场验证持续运行|本批本地脚本依赖可查；长期资源条件未核实|OPS/C/A及原平台：会员到期后主机、持久盘、合法私有配置和平台免费额度的持续性现场证据未由本线取得|
-|78|实验结果持久保存|执行中|0/8|本批工具/结果/旧证据及RUNBOOK已在本地Git提交；原压力驱动gzip与10证据不变，版本重建核对已执行|实际容量/指数、合成压力/污染分别保存；本地源码692文件身份和工具历史可恢复已核，尚不把本地提交说成已远端永久归档|已定位本批代码/结果/证据，最终Git保存状态须随本批提交核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|78|实验结果持久保存|执行中|0/8|#1010和#1016已准确门禁正常合并，首批源码/研究证据已远端Git保存；本后批控制/9000/洪峰/诊断待父执行线统一push/新PR|本后批各原结果、stdout/stderr、失败核验及中文解释在独立Git分支保存；不把后批挤入已合并1016或冒已远端永久保存|已定位本批代码/结果/证据，最终Git保存状态须随本批提交核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |79|主动发现其他研究缺口|执行中|0/2|DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实|已主动发现并实证名册、原始时点、持仓未知、三输入读取缺口；不以此宣称所有潜在缺口发现完毕|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |80|全系统最终实验评价|执行中|0/16|已有可复用组件；本原条款工程覆盖待逐条件核实|全系统最终独立评价尚未执行；本投影不是最终报告，也不是80项验收完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 
@@ -335,57 +353,61 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：原合成账户保存/追加边界恢复证据可复用。旧paper-session已保存批次、文件备份及明确恢复；不是任意长实验盘中暂停。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
 - `07.a` 支持实验暂停。**未逐条件验收**。
-- `07.b` 支持实验恢复。**未逐条件验收**。
-- `07.c` 支持断点接续。**未逐条件验收**。
-- `07.d` 支持结果保存。**未逐条件验收**。
+- `07.b` 支持实验恢复。**已有准确CI局部控制已继承；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-01、control-07、control-14、control-25对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
+- `07.c` 支持断点接续。**已有准确CI局部控制已继承；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-01、control-06对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
+- `07.d` 支持结果保存。**已有准确CI局部控制已继承；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-01、control-02、control-07、control-14对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
 - `07.e` 环境中断不丢失全部已完成长实验状态。**未逐条件验收**。
 
-可复用资产：[paper-session.js](../../../src/core/paper-session.js)；[research-workspace-store.js](../../../src/core/research-workspace-store.js)；[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[research-replay-durability.test.js](../../../tests/research-replay-durability.test.js)；[phase4-paper-session-recovery-integrity.test.js](../../../tests/phase4-paper-session-recovery-integrity.test.js)。
+可复用资产：[paper-session.js](../../../src/core/paper-session.js)；[research-workspace-store.js](../../../src/core/research-workspace-store.js)；[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[research-replay-durability.test.js](../../../tests/research-replay-durability.test.js)；[phase4-paper-session-recovery-integrity.test.js](../../../tests/phase4-paper-session-recovery-integrity.test.js)；[inherited-controls.json](inherited-controls.json)；[inherited-controls.md](inherited-controls.md)；[inherited-controls.py](inherited-controls.py)；[inherited-controls-log-subset.json](inherited-controls-log-subset.json)；[inherited-controls-check.json](inherited-controls-check.json)。
 
-本项证据索引：E-D06。
+本项证据索引：E-D06、E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT。
 
 - 边界：原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。
+- 边界：继承包固定e10源码与原CI通过行，证明限原临时合成夹具；不代真实生产恢复/所有信号保护/全环境或复合故障，A/C原owner保留。
+- 边界：现有paper-session是在已保存批次/追加日线的边界恢复，未证明任意长实验盘中暂停/逐任务断点/所有环境中断不丢进度。
 
-下一可执行：复用既有已有效恢复证据，按本原条件映射覆盖；只有新增反例或未覆盖边界才增加隔离演练。
+下一可执行：先复用已验保存/追加/恢复及幂等控制；只补原任意实验暂停、长任务断点和环境中断未覆盖边界，避免重跑旧SIGKILL。
 
 ### 08　实验可复现性
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：原实验身份/参数/数据/环境已有；新增本地Git源码重建与固定身份验证程序可执行，原692文件指纹实际核对成功。
+工程：原实验身份/参数/数据/环境已有；新增本地Git源码重建与固定身份验证程序可执行，原692文件指纹实际核对成功；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎。
 
-实验：事后重建b25原692文件/7726679字节源码身份匹配原压力、容量模型和污染4门禁；原up-1000同输入投影复现matched。其余全实验跨环境结果复现未逐项完成。
+实验：事后重建b25原692文件/7726679字节源码身份匹配原压力、容量模型和污染4门禁；原up-1000同输入投影复现matched。其余全实验跨环境结果复现未逐项完成；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对。
 
 数据：本批源码/输入/参数/范围/环境身份可追溯。源码以本地Git b25事后重建核对，容量脚本38b8及原压力驱动1a729可恢复；不是虚构当时未采集HEAD。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
-- `08.a` 保存实验版本。**局部证据已实证；整条件未验收**。证据：E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-INDEX-REPORT、E-INDEX-RESULT、E-INDEX-INDEPENDENT、E-INDEX-RUN；边界：本批版本、输入hash、参数、无随机抽样、日期、Node/Python环境已记录；本地Git重建和指定同输入复现属局部，未逐一验收原80未来全部实验跨环境复现。
-- `08.b` 保存数据身份。**局部证据已实证；整条件未验收**。证据：E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-INDEX-REPORT、E-INDEX-RESULT、E-INDEX-INDEPENDENT、E-INDEX-RUN；边界：本批版本、输入hash、参数、无随机抽样、日期、Node/Python环境已记录；本地Git重建和指定同输入复现属局部，未逐一验收原80未来全部实验跨环境复现。
-- `08.c` 保存参数。**局部证据已实证；整条件未验收**。证据：E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-INDEX-REPORT、E-INDEX-RESULT、E-INDEX-INDEPENDENT、E-INDEX-RUN；边界：本批版本、输入hash、参数、无随机抽样、日期、Node/Python环境已记录；本地Git重建和指定同输入复现属局部，未逐一验收原80未来全部实验跨环境复现。
+- `08.a` 保存实验版本。**已有准确CI局部控制已继承；整条件未验收**。证据：E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-INDEX-REPORT、E-INDEX-RESULT、E-INDEX-INDEPENDENT、E-INDEX-RUN、E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-01、control-02、control-03、control-04、control-05、control-06、control-07、control-08、control-09、control-10、control-11、control-12、control-13、control-14、control-15、control-16、control-17、control-18、control-19、control-20、control-21、control-22、control-23、control-24、control-25、control-26、control-27、control-28、control-29、control-30、control-31、control-32、control-33、control-34、control-35、control-36、control-37、control-38、control-39、control-40对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
+- `08.b` 保存数据身份。**已有准确CI局部控制已继承；整条件未验收**。证据：E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-INDEX-REPORT、E-INDEX-RESULT、E-INDEX-INDEPENDENT、E-INDEX-RUN、E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-01、control-02、control-03、control-04、control-05、control-06、control-07、control-08、control-09、control-10、control-11、control-12、control-13、control-14、control-15、control-16、control-17、control-18、control-19、control-20、control-21、control-22、control-23、control-24、control-25、control-26、control-27、control-28、control-29、control-30、control-31、control-32、control-33、control-34、control-35、control-36、control-37、control-38、control-39、control-40对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
+- `08.c` 保存参数。**已有准确CI局部控制已继承；整条件未验收**。证据：E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-INDEX-REPORT、E-INDEX-RESULT、E-INDEX-INDEPENDENT、E-INDEX-RUN、E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-04对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
 - `08.d` 保存随机种子或明确无随机抽样。**局部证据已实证；整条件未验收**。证据：E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-INDEX-REPORT、E-INDEX-RESULT、E-INDEX-INDEPENDENT、E-INDEX-RUN；边界：本批版本、输入hash、参数、无随机抽样、日期、Node/Python环境已记录；本地Git重建和指定同输入复现属局部，未逐一验收原80未来全部实验跨环境复现。
-- `08.e` 保存时间范围。**局部证据已实证；整条件未验收**。证据：E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-INDEX-REPORT、E-INDEX-RESULT、E-INDEX-INDEPENDENT、E-INDEX-RUN；边界：本批版本、输入hash、参数、无随机抽样、日期、Node/Python环境已记录；本地Git重建和指定同输入复现属局部，未逐一验收原80未来全部实验跨环境复现。
+- `08.e` 保存时间范围。**已有准确CI局部控制已继承；整条件未验收**。证据：E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-INDEX-REPORT、E-INDEX-RESULT、E-INDEX-INDEPENDENT、E-INDEX-RUN、E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-01、control-02、control-03、control-04、control-05、control-06、control-07、control-08、control-09、control-10、control-11、control-12、control-13、control-14、control-15、control-16、control-17、control-18、control-19、control-20、control-21、control-22、control-23、control-24、control-25、control-26、control-27、control-28、control-29、control-30、control-31、control-32、control-33、control-34、control-35、control-36、control-37、control-38、control-39、control-40对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
 - `08.f` 保存运行环境。**局部证据已实证；整条件未验收**。证据：E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-INDEX-REPORT、E-INDEX-RESULT、E-INDEX-INDEPENDENT、E-INDEX-RUN；边界：本批版本、输入hash、参数、无随机抽样、日期、Node/Python环境已记录；本地Git重建和指定同输入复现属局部，未逐一验收原80未来全部实验跨环境复现。
-- `08.g` 相同输入和相同版本能复现对应结果。**局部证据已实证；整条件未验收**。证据：E-DTL-52、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-INDEX-REPORT、E-INDEX-RESULT、E-INDEX-INDEPENDENT、E-INDEX-RUN；边界：本批版本、输入hash、参数、无随机抽样、日期、Node/Python环境已记录；本地Git重建和指定同输入复现属局部，未逐一验收原80未来全部实验跨环境复现。
+- `08.g` 相同输入和相同版本能复现对应结果。**已有准确CI局部控制已继承；整条件未验收**。证据：E-DTL-52、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-INDEX-REPORT、E-INDEX-RESULT、E-INDEX-INDEPENDENT、E-INDEX-RUN、E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-01、control-40对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
 
-可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-run-audit.js](../../../src/core/unified-run-audit.js)；[paper-replay-clock.test.js](../../../tests/paper-replay-clock.test.js)；[paper-replay-membership.test.js](../../../tests/paper-replay-membership.test.js)；[unified-research-input-bounds.test.js](../../../tests/unified-research-input-bounds.test.js)；[execution-version-receipt.json](execution-version-receipt.json)；[execution-version-check.json](execution-version-check.json)；[RUNBOOK.md](RUNBOOK.md)；[verify-execution-version.py](verify-execution-version.py)；[scan-pressure-render-revision.json](scan-pressure-render-revision.json)；[scan-pressure-driver-baseline.cjs.gz](scan-pressure-driver-baseline.cjs.gz)。
+可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-run-audit.js](../../../src/core/unified-run-audit.js)；[paper-replay-clock.test.js](../../../tests/paper-replay-clock.test.js)；[paper-replay-membership.test.js](../../../tests/paper-replay-membership.test.js)；[unified-research-input-bounds.test.js](../../../tests/unified-research-input-bounds.test.js)；[execution-version-receipt.json](execution-version-receipt.json)；[execution-version-check.json](execution-version-check.json)；[RUNBOOK.md](RUNBOOK.md)；[verify-execution-version.py](verify-execution-version.py)；[scan-pressure-render-revision.json](scan-pressure-render-revision.json)；[scan-pressure-driver-baseline.cjs.gz](scan-pressure-driver-baseline.cjs.gz)；[inherited-controls.json](inherited-controls.json)；[inherited-controls.md](inherited-controls.md)；[inherited-controls.py](inherited-controls.py)；[inherited-controls-log-subset.json](inherited-controls-log-subset.json)；[inherited-controls-check.json](inherited-controls-check.json)。
 
-本项证据索引：E-D06、E-DTL-52、E-DTL-PR、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-DTL-INTEGRATION。
+本项证据索引：E-D06、E-DTL-52、E-DTL-PR、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-DTL-INTEGRATION、E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT。
 
 - 边界：已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。
 - 边界：事后重建b25指纹匹配不等于运行时HEAD原已记录；本地Git可恢复不等于已推送远端或长期主机持久盘保证。
 - 边界：本批无随机抽样/拟合，种子明确不适用；性能耗时/RSS不保证跨环境逐位一致，同输入投影复现仅已有指定case。
+- 边界：继承包固定e10源码与原CI通过行，证明限原临时合成夹具；不代真实生产恢复/所有信号保护/全环境或复合故障，A/C原owner保留。
+- 边界：本次固定准确CI源码与通过行可追溯，并复用指定确定性夹具；未重跑历史市场或跨环境/全部输入复现，未独立记录原runner完整硬件环境。
 
-下一可执行：先运行已有身份checker核对证据而不重跑已解答市场问题；只有新输入/源码/失败边界才使用隔离历史检出及新运行身份，并保留旧输出。
+下一可执行：复用本批源码/参数/输入/结果身份与原确定性断言；跨环境和全部长实验的完整恢复可复现仍按具体缺口补证，不能由保存文件代签。
 
 ### 09　近期A股真实行情专项
 
@@ -393,7 +415,7 @@
 
 工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
 
-实验：近期已有12-01局部派生回执；本轮单次BaoStock实际登录失败且未发布，近期全市场及策略研究仍未完成。
+实验：近期已有12-01局部派生回执；本轮单次BaoStock实际登录失败且未发布，近期全市场及策略研究仍未完成；09:14 v2单独有界诊断0.620s捕获connect111后send32、SDK10002007，无新数据；首轮原因不回填。
 
 数据：部分可用；完整近期市场数据不足。12-01市场局部派生回执、到12-01的600000前复权日线传输元数据，原正文未定位；可复算未复权单股档到11-30。
 
@@ -421,15 +443,17 @@
 - `09.r` 研究行情异常导致漏选。**未逐条件验收**。
 - `09.s` 研究整体市场风险识别。**未逐条件验收**。
 
-可复用资产：[market-replay.json](../../../../docs/evidence-acquisition/market-replay.json)；[history-response.json](../../../../docs/validation/fayo-intelligence-quality-20261130/live-intake/history-response.json)；[REAL_OHLC.md](../../../../docs/research/qs-statistical-completeness-20261211/REAL_OHLC.md)；[RECENT_DATA.md](RECENT_DATA.md)；[recent-data-attempt.json](recent-data-attempt.json)；[efficiency-market.json](../../../../docs/intelligence-reliability/efficiency-market.json)；[INDEX_DIVERGENCE.md](INDEX_DIVERGENCE.md)；[index-divergence-result.json](index-divergence-result.json)；[index-divergence-independent.json](index-divergence-independent.json)；[index-divergence-run-receipt.json](index-divergence-run-receipt.json)；[index-divergence.cjs](index-divergence.cjs)；[index-divergence-verify.py](index-divergence-verify.py)。
+可复用资产：[market-replay.json](../../../../docs/evidence-acquisition/market-replay.json)；[history-response.json](../../../../docs/validation/fayo-intelligence-quality-20261130/live-intake/history-response.json)；[REAL_OHLC.md](../../../../docs/research/qs-statistical-completeness-20261211/REAL_OHLC.md)；[RECENT_DATA.md](RECENT_DATA.md)；[recent-data-attempt.json](recent-data-attempt.json)；[efficiency-market.json](../../../../docs/intelligence-reliability/efficiency-market.json)；[INDEX_DIVERGENCE.md](INDEX_DIVERGENCE.md)；[index-divergence-result.json](index-divergence-result.json)；[index-divergence-independent.json](index-divergence-independent.json)；[index-divergence-run-receipt.json](index-divergence-run-receipt.json)；[index-divergence.cjs](index-divergence.cjs)；[index-divergence-verify.py](index-divergence-verify.py)；[RECENT_DATA_DIAGNOSTIC.md](RECENT_DATA_DIAGNOSTIC.md)；[recent-data-diagnostic-v2.json](recent-data-diagnostic-v2.json)。
 
-本项证据索引：E-RECENT-PARTIAL、E-RECENT-ATTEMPT、E-RECENT-REPORT、E-INDEX-REPORT、E-INDEX-RESULT、E-INDEX-INDEPENDENT、E-INDEX-RUN。
+本项证据索引：E-RECENT-PARTIAL、E-RECENT-ATTEMPT、E-RECENT-REPORT、E-INDEX-REPORT、E-INDEX-RESULT、E-INDEX-INDEPENDENT、E-INDEX-RUN、E-RECENT-DIAGNOSTIC、E-RECENT-DIAGNOSTIC-REPORT。
 
 - 边界：已定位12-01局部派生市场回执；广度、指数、总成交、原27596B包正文尚未在本盘点定位，不足全市场行情分类。旧600000窗口截至11月，不冒12月。
 - 边界：单次程序调用不是单次物理网络请求；无新数据不是市场零值，供应商根因未知，不推断全部来源不可用。
 - 边界：12-01日线HTTP200/140接收120使用及qfq仅元数据；10464字节正文未定位，不能直接复算或当未复权成交输入。
 - 边界：新增同窗指数研究截至11-30、12月观测0，只复用作源检查；绝不计为原09的12月全市场研究完成。
+- 边界：v2方法调用connect1/send1不是物理包数；SDK10002007不是已认证服务业务回复。未到日历/股票查询，不知道拒绝位于本地/中间网络/目标端。
 - 外部条件：2026-12-11T08:27:44Z原BaoStock collector单次调用0.609秒返回登录失败、退出1、未发布；失败根因未判明；责任：原数据责任线/合法来源接入责任方；DTL保留回执并继续可执行研究；解除：原已启用的免费研究源恢复合法登录，随后原采集器完整通过交易日历、数据身份与原子发布门禁；或由数据责任线提供同等合规原始归档。；仅影响：原09通过该具体入口取得600000的2026-10-01至12-11请求数据；不阻塞所有来源或全部80项。
+- 外部条件：v2原合法BaoStock入口连接被拒errno111，随后send断管errno32，未登录/未发布；v1底层原因仍未知；责任：原DAT/C来源接入责任链，DTL保留诊断不拓权；解除：当前环境到原审定public-api.baostock.com:10030的正常连接及原合法登录恢复，随后仍须通过原日历、时点、完整性和原子发布门禁；或原DAT/C提供合法完整归档。；仅影响：仅通过该具体源取得目标近期日线；不阻全部来源或全部80项。
 
 下一可执行：复用RECENT_DATA中文解释与原派生事实；继续核查原包/合法免费入口解除条件，与数据责任线共享单源失败回执；已有11月日线研究继续执行，不等待分钟数据。
 
@@ -1787,7 +1811,7 @@
 
 工程：复用原scanUniverse的有限隔离压力工具及8case结果已合并保存；不新建扫描器或改正式条件。
 
-实验：合成压力8case实际完成、0失败；100/1000/5000上/下行均保留eligible=0。5000上8715.5ms，下8803.6ms；一次同输入投影复现matched，严格真实门禁100/100拒绝。
+实验：合成压力8case实际完成、0失败；100/1000/5000上/下行均保留eligible=0。5000上8715.5ms，下8803.6ms；一次同输入投影复现matched，严格真实门禁100/100拒绝；新增唯一9000上行child完成，scan15705.448ms、wholechild17.219181s、退出后maxRSS400196KiB、eligible0；原8case未重跑，未加100恢复probe。
 
 数据：本批合成输入已明确；不依赖真实分钟行情。每股61根独立对象，固定虚拟时刻/构造自然日，100/1000/5000证券集中±9%涨跌，非实际历史名册或全市场。
 
@@ -1800,53 +1824,63 @@
 - `61.e` 检查计算资源。**已验收**。证据：E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER；边界：本条件限定原61的隔离大量涨/跌扫描场景、实际耗时及CPU/采样RSS检查；有100/1000/5000提供规模，不签全系统最大承载或完整61。
 - `61.f` 检查任务积压。**未逐条件验收**。
 
-可复用资产：[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[disaster-recovery.js](../../../scripts/disaster-recovery.js)；[portfolio-stress-evidence.js](../../../src/core/portfolio-stress-evidence.js)；[authority-fault-matrix.test.js](../../../tests/authority-fault-matrix.test.js)；[shortline-notice-faults.test.js](../../../tests/shortline-notice-faults.test.js)；[scan-pressure-baseline.md](scan-pressure-baseline.md)；[scan-pressure-baseline-summary.json](scan-pressure-baseline-summary.json)；[scan-pressure.cjs](scan-pressure.cjs)；[scan-pressure-baseline-up-100.json](scan-pressure-baseline-up-100.json)；[scan-pressure-baseline-up-1000.json](scan-pressure-baseline-up-1000.json)；[scan-pressure-baseline-up-5000.json](scan-pressure-baseline-up-5000.json)；[scan-pressure-baseline-down-100.json](scan-pressure-baseline-down-100.json)；[scan-pressure-baseline-down-1000.json](scan-pressure-baseline-down-1000.json)；[scan-pressure-baseline-down-5000.json](scan-pressure-baseline-down-5000.json)；[scan-pressure-baseline-up-1000-repeat.json](scan-pressure-baseline-up-1000-repeat.json)；[scan-pressure-baseline-strict-up-100.json](scan-pressure-baseline-strict-up-100.json)。
+可复用资产：[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[disaster-recovery.js](../../../scripts/disaster-recovery.js)；[portfolio-stress-evidence.js](../../../src/core/portfolio-stress-evidence.js)；[authority-fault-matrix.test.js](../../../tests/authority-fault-matrix.test.js)；[shortline-notice-faults.test.js](../../../tests/shortline-notice-faults.test.js)；[scan-pressure-baseline.md](scan-pressure-baseline.md)；[scan-pressure-baseline-summary.json](scan-pressure-baseline-summary.json)；[scan-pressure.cjs](scan-pressure.cjs)；[scan-pressure-baseline-up-100.json](scan-pressure-baseline-up-100.json)；[scan-pressure-baseline-up-1000.json](scan-pressure-baseline-up-1000.json)；[scan-pressure-baseline-up-5000.json](scan-pressure-baseline-up-5000.json)；[scan-pressure-baseline-down-100.json](scan-pressure-baseline-down-100.json)；[scan-pressure-baseline-down-1000.json](scan-pressure-baseline-down-1000.json)；[scan-pressure-baseline-down-5000.json](scan-pressure-baseline-down-5000.json)；[scan-pressure-baseline-up-1000-repeat.json](scan-pressure-baseline-up-1000-repeat.json)；[scan-pressure-baseline-strict-up-100.json](scan-pressure-baseline-strict-up-100.json)；[scan-limit.py](scan-limit.py)；[scan-limit-child.cjs](scan-limit-child.cjs)；[scan-limit-baseline-plan.json](scan-limit-baseline-plan.json)；[scan-limit-baseline-result.json](scan-limit-baseline-result.json)；[scan-limit-baseline-up-9000.stdout.log](scan-limit-baseline-up-9000.stdout.log)；[scan-limit-baseline-up-9000.stderr.log](scan-limit-baseline-up-9000.stderr.log)；[scan-limit.md](scan-limit.md)；[scan-limit-baseline-receipt.json](scan-limit-baseline-receipt.json)。
 
-本项证据索引：E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER。
+本项证据索引：E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-SCAN-LIMIT、E-SCAN-LIMIT-RUN、E-SCAN-LIMIT-REPORT。
 
 - 边界：已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。
 - 边界：只测原扫描器同步负载；五策略族pass/eligible均0，战法候选/形态命中不等于正式策略通过；原61.c大量正式触发尚未实现。
 - 边界：每主case仅一次，不是性能均值。RSS为扫描和投影对象构建后的resourceUsage().maxRSS采样，早于投影hash及输出，非完整生命周期峰值。512MiB仅V8 old-space；未测通知、并发任务积压或生产最大承载。
+- 边界：9000退出后唯一child生命周期RSS与旧5000提前采样RSS不是同口径峰值；本次成功不证明OOM/崩溃恢复或生产最大承载。
+- 边界：父Path/JS字符串排序聚合不同导致的附加核验AssertionError真实保留；同文件集按字符串排序独立复核相同，扫描测量未重跑。
 
 下一可执行：复用本批有限扫描回执，针对原61.c/61.f尚未覆盖的正式触发及任务积压使用原隔离机制设计有效条件，不降低策略门槛或把形态候选当正式命中。
 
 ### 62　通知洪峰实验
 
-责任：DTL（隔离实验）。当前任务状态：未开始；整条未签收。
+责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：原feishuq.createQueue及原时钟注入/内存sink复用；未修改maxQ200/minGap1200/retry2/guard25000，未穿过server正式准入/上游去重。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：一次真实队列批次完成5个合成虚拟情景，各5000普通tasks；独立只读Python固定场景算术0错，不重跑queue。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：指定合成队列输入及结果可用。内存模拟回调、虚拟clock、内核禁网；不是真实策略合格股票/平台受理/用户收件。
+
+已证具体缺项：正式生产通知准入/跨通道/上游去重与真实接收未走。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
-- `62.a` 模拟大量同时满足通知条件。**未逐条件验收**。
-- `62.b` 检查优先级。**未逐条件验收**。
-- `62.c` 检查去重。**未逐条件验收**。
-- `62.d` 检查限流。**未逐条件验收**。
-- `62.e` 检查有效期。**未逐条件验收**。
-- `62.f` 重大风险通知不被普通消息阻塞。**未逐条件验收**。
-- `62.g` 不向真实飞书发送实验消息。**未逐条件验收**。
+- `62.a` 模拟大量同时满足通知条件。**该队列层边界已实测；整条件未验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT；边界：5000tasks不是正式准入信号；queue不去重不推断上游；实验TTL hook不认证正式时效；active普通任务/重试仍阻塞P0，不能签不被普通消息阻塞。
+- `62.b` 检查优先级。**已验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT；边界：只签本模拟共享队列的优先级/1200ms及有限重试限流检查与未向真实飞书发送：原默认不改、内存sink、内核禁网、无Webhook/凭据；不代表真实送达或P0绝不阻塞。
+- `62.c` 检查去重。**该队列层边界已实测；整条件未验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT、E-NOTIFICATION-LAYERS；边界：5000tasks不是正式准入信号；queue不去重不推断上游；实验TTL hook不认证正式时效；active普通任务/重试仍阻塞P0，不能签不被普通消息阻塞。；原特定通知层控制已继承，未贯通真实市场风险producer、全部去重/时效/收件或全复合故障。
+- `62.d` 检查限流。**已验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT；边界：只签本模拟共享队列的优先级/1200ms及有限重试限流检查与未向真实飞书发送：原默认不改、内存sink、内核禁网、无Webhook/凭据；不代表真实送达或P0绝不阻塞。
+- `62.e` 检查有效期。**该队列层边界已实测；整条件未验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT、E-NOTIFICATION-LAYERS；边界：5000tasks不是正式准入信号；queue不去重不推断上游；实验TTL hook不认证正式时效；active普通任务/重试仍阻塞P0，不能签不被普通消息阻塞。；原特定通知层控制已继承，未贯通真实市场风险producer、全部去重/时效/收件或全复合故障。
+- `62.f` 重大风险通知不被普通消息阻塞。**该队列层边界已实测；整条件未验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT、E-NOTIFICATION-LAYERS；边界：5000tasks不是正式准入信号；queue不去重不推断上游；实验TTL hook不认证正式时效；active普通任务/重试仍阻塞P0，不能签不被普通消息阻塞。；原特定通知层控制已继承，未贯通真实市场风险producer、全部去重/时效/收件或全复合故障。
+- `62.g` 不向真实飞书发送实验消息。**已验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT；边界：只签本模拟共享队列的优先级/1200ms及有限重试限流检查与未向真实飞书发送：原默认不改、内存sink、内核禁网、无Webhook/凭据；不代表真实送达或P0绝不阻塞。
 
-可复用资产：[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[disaster-recovery.js](../../../scripts/disaster-recovery.js)；[portfolio-stress-evidence.js](../../../src/core/portfolio-stress-evidence.js)；[authority-fault-matrix.test.js](../../../tests/authority-fault-matrix.test.js)；[shortline-notice-faults.test.js](../../../tests/shortline-notice-faults.test.js)。
+可复用资产：[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[disaster-recovery.js](../../../scripts/disaster-recovery.js)；[portfolio-stress-evidence.js](../../../src/core/portfolio-stress-evidence.js)；[authority-fault-matrix.test.js](../../../tests/authority-fault-matrix.test.js)；[shortline-notice-faults.test.js](../../../tests/shortline-notice-faults.test.js)；[notification-flood.cjs](notification-flood.cjs)；[notification-flood-baseline.json](notification-flood-baseline.json)；[notification-flood-independent.json](notification-flood-independent.json)；[notification-flood-run-receipt.json](notification-flood-run-receipt.json)；[notification-flood-publication.json](notification-flood-publication.json)；[NOTIFICATION_FLOOD.md](NOTIFICATION_FLOOD.md)；[verify-notification-flood.py](verify-notification-flood.py)；[notification-inherited-layers.json](notification-inherited-layers.json)；[notification-inherited-layers.py](notification-inherited-layers.py)。
 
-本项证据索引：尚未绑定逐项实际结果；不把文件存在当验收通过。
+本项证据索引：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT、E-NOTIFICATION-LAYERS。
 
-- 边界：已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。
+- 边界：4800或4819任务排队阶段拒绝/移除未派发；P0先于pending普通任务，常规1200虚拟ms，普通限流重试后5700。
+- 边界：P0不能抢占已执行普通任务；hung由原25s guard标未知1，风险到26200虚拟ms被实验10s TTL hook拦截1，这两个结局分开。
+- 边界：重复载荷仍200次普通sink尝试，queue本身不去重；不据该层断言全系统重复通知。虚拟时延不是真实网络延迟，模拟接受不是真实送达。
+- 边界：本实验未加载正式Webhook/凭据，内核禁网；正式条件、上游去重、跨通道/实际接收归C/A/D，不签完整62。
+- 边界：已按原e10接线区分手工摘要CLI、业务私密queue与OTP安全lane；不能用手工15秒或OTP越过悬挂普通回执的控制签全部股票风险通知。
 
-下一可执行：复用原隔离夹具、mock传输和资源预算，先覆盖本条尚未有有效证据的场景；所有外发权限保持关闭。
+下一可执行：共享具体队列上限、P0 active阻塞与实验TTL边界给C/A；正式准入/上游去重/风险时效须原责任线独立验收，本线不实发或降低通知条件。
 
 ### 63　数据源失效实验
 
-责任：DTL（隔离实验）。当前任务状态：未开始；整条未签收。
+责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：复用原受限collector及诊断包装取得真实失败层次；未改变源权限/端口/日历/字段/发布门禁。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：已有真实BaoStock单源两轮失败观察，v2连接111/send32；不是本条主备失效/限流/格式变化合成实验或恢复成功。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：单源实际失败诊断可解释；无新行情包。仅600000/10-01至12-11原请求范围；connect拒绝后未查询日历/股票，不能判断供应商或全部源状态。
+
+已证具体缺项：该源目标行情未取得；主备降级/格式变化/异常恢复完整验证尚未覆盖。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
@@ -1858,13 +1892,15 @@
 - `63.f` 验证业务降级。**未逐条件验收**。
 - `63.g` 验证异常恢复。**未逐条件验收**。
 
-可复用资产：[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[disaster-recovery.js](../../../scripts/disaster-recovery.js)；[portfolio-stress-evidence.js](../../../src/core/portfolio-stress-evidence.js)；[authority-fault-matrix.test.js](../../../tests/authority-fault-matrix.test.js)；[shortline-notice-faults.test.js](../../../tests/shortline-notice-faults.test.js)。
+可复用资产：[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[disaster-recovery.js](../../../scripts/disaster-recovery.js)；[portfolio-stress-evidence.js](../../../src/core/portfolio-stress-evidence.js)；[authority-fault-matrix.test.js](../../../tests/authority-fault-matrix.test.js)；[shortline-notice-faults.test.js](../../../tests/shortline-notice-faults.test.js)；[RECENT_DATA_DIAGNOSTIC.md](RECENT_DATA_DIAGNOSTIC.md)；[recent-data-diagnostic-v2.json](recent-data-diagnostic-v2.json)。
 
-本项证据索引：尚未绑定逐项实际结果；不把文件存在当验收通过。
+本项证据索引：E-RECENT-DIAGNOSTIC、E-RECENT-DIAGNOSTIC-REPORT。
 
 - 边界：已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。
+- 边界：真实源失败观察不能冒63的全部故障注入/恢复验证；v1原因未知，v2不倒填，方法数不是包数。
+- 外部条件：原合法源v2连接111后send32，登录未成功且无数据发布；责任：DAT/C原合法供数责任线；解除：当前环境到原审定public-api.baostock.com:10030的正常连接及原合法登录恢复，随后仍须通过原日历、时点、完整性和原子发布门禁；或原DAT/C提供合法完整归档。；仅影响：该具体源的目标近期采集，不是全部源或整个80。
 
-下一可执行：复用原隔离夹具、mock传输和资源预算，先覆盖本条尚未有有效证据的场景；所有外发权限保持关闭。
+下一可执行：沿原源门禁等待具体连接/合法归档条件解除，其他数据/合成实验继续；主备故障及恢复仅在原隔离工具与未覆盖边界补证，不反复探源。
 
 ### 64　数据污染实验
 
@@ -1957,111 +1993,126 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎。
 
-实验：既有隔离恢复/存储控制可复用，需映射本条条件；未新增生产崩溃根因或完整恢复认证。
+实验：原e10临时账户三阶段SIGKILL/幂等/历史保护控制已继承；16源23原文的SIGABRT/OOM文档及旧新源码继承完成，未取得旧stderr或生产根因认证。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：既有隔离故障控制与文档上下文已定位。临时合成账户SIGKILL、离线密集日志受限heap OOM与生产启动原因未知分开。
+
+已证具体缺项：旧合成SIGABRT的原stderr/退出原回执未由本包独立取得；生产宿主/实例完整退出因果证据未齐。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
-- `67.a` 隔离验证异常退出。**未逐条件验收**。
-- `67.b` 隔离验证任务恢复。**未逐条件验收**。
-- `67.c` 保护历史记录。**未逐条件验收**。
-- `67.d` 防护重复任务。**未逐条件验收**。
-- `67.e` 继承SIGABRT相关已有研究证据。**未逐条件验收**。
-- `67.f` 继承OOM相关已有研究证据。**未逐条件验收**。
+- `67.a` 隔离验证异常退出。**已有准确CI局部控制已继承；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-10、control-11、control-12对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
+- `67.b` 隔离验证任务恢复。**已有准确CI局部控制已继承；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-10、control-11、control-12对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
+- `67.c` 保护历史记录。**已有准确CI局部控制已继承；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-02、control-10、control-11、control-12、control-13对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
+- `67.d` 防护重复任务。**已有准确CI局部控制已继承；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-10、control-11、control-12对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
+- `67.e` 继承SIGABRT相关已有研究证据。**已验收**。证据：E-INHERITED-CRASH、E-INHERITED-CRASH-REPORT；边界：只签原要求“继承已有研究证据”：16固定来源/23原文字段、旧新源码及既有修复后CI身份已继承；未独立认证缺失旧stderr或生产OOM/SIGABRT根因，不签全部67。
+- `67.f` 继承OOM相关已有研究证据。**已验收**。证据：E-INHERITED-CRASH、E-INHERITED-CRASH-REPORT；边界：只签原要求“继承已有研究证据”：16固定来源/23原文字段、旧新源码及既有修复后CI身份已继承；未独立认证缺失旧stderr或生产OOM/SIGABRT根因，不签全部67。
 - `67.g` 人工崩溃不冒真实生产根因。**未逐条件验收**。
 
-可复用资产：[paper-session.js](../../../src/core/paper-session.js)；[research-workspace-store.js](../../../src/core/research-workspace-store.js)；[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[research-replay-durability.test.js](../../../tests/research-replay-durability.test.js)；[phase4-paper-session-recovery-integrity.test.js](../../../tests/phase4-paper-session-recovery-integrity.test.js)。
+可复用资产：[paper-session.js](../../../src/core/paper-session.js)；[research-workspace-store.js](../../../src/core/research-workspace-store.js)；[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[research-replay-durability.test.js](../../../tests/research-replay-durability.test.js)；[phase4-paper-session-recovery-integrity.test.js](../../../tests/phase4-paper-session-recovery-integrity.test.js)；[inherited-controls.json](inherited-controls.json)；[inherited-controls.md](inherited-controls.md)；[inherited-controls.py](inherited-controls.py)；[inherited-controls-log-subset.json](inherited-controls-log-subset.json)；[inherited-controls-check.json](inherited-controls-check.json)；[inherited-crash-context.json](inherited-crash-context.json)；[inherited-crash-context.md](inherited-crash-context.md)；[inherited-crash-context.py](inherited-crash-context.py)；[scan-limit.py](scan-limit.py)；[scan-limit-child.cjs](scan-limit-child.cjs)；[scan-limit-baseline-plan.json](scan-limit-baseline-plan.json)；[scan-limit-baseline-result.json](scan-limit-baseline-result.json)；[scan-limit-baseline-up-9000.stdout.log](scan-limit-baseline-up-9000.stdout.log)；[scan-limit-baseline-up-9000.stderr.log](scan-limit-baseline-up-9000.stderr.log)；[scan-limit.md](scan-limit.md)；[scan-limit-baseline-receipt.json](scan-limit-baseline-receipt.json)。
 
-本项证据索引：E-DTL-52。
+本项证据索引：E-DTL-52、E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT、E-INHERITED-CRASH、E-INHERITED-CRASH-REPORT、E-SCAN-LIMIT、E-SCAN-LIMIT-RUN、E-SCAN-LIMIT-REPORT。
 
 - 边界：原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。
+- 边界：继承包固定e10源码与原CI通过行，证明限原临时合成夹具；不代真实生产恢复/所有信号保护/全环境或复合故障，A/C原owner保留。
+- 边界：原F02早期pending与后续有限身份accepted均保留；后续accepted没有查明退出原因。9000成功无崩溃，不是SIGABRT/OOM恢复实验。
+- 边界：41原控制包只证明临时SIGKILL等控制；现由独立16源上下文包补齐67.e/f文档源码继承，缺失原stderr/生产退出因果仍未知。
 
-下一可执行：复用既有已有效恢复证据，按本原条件映射覆盖；只有新增反例或未覆盖边界才增加隔离演练。
+下一可执行：复用原67e/f文档源码证据，由A/C保留真实生产因果核验；需要更高原失败证据等级时接收既存脱敏原stderr，不重新制造崩溃补因果。
 
 ### 68　存储异常实验
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎。
 
-实验：既有隔离恢复/存储控制可复用，需映射本条条件；未新增生产崩溃根因或完整恢复认证。
+实验：复用真实内核/dev/full ENOSPC拒写、mock EIO、SIGKILL临时半写、内核guard竞争保存及备份/恢复保护原CI断言；本轮无存储故障重跑。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：原指定合成/临时文件控制可复用。精确e10原测试与server/core源码及通过行已绑定；ENOSPC仅临时tmp设备拒写，不是填满真实卷。
+
+已证具体缺项：原始信号全链保护、所有文件系统及复合存储故障未完整覆盖。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
-- `68.a` 模拟磁盘空间不足。**未逐条件验收**。
-- `68.b` 模拟文件写入失败。**未逐条件验收**。
-- `68.c` 模拟部分写入。**未逐条件验收**。
-- `68.d` 模拟并发保存。**未逐条件验收**。
-- `68.e` 验证历史记录受到保护。**未逐条件验收**。
-- `68.f` 验证任务状态受到保护。**未逐条件验收**。
+- `68.a` 模拟磁盘空间不足。**已验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原ok7992、准确limit-review测试提取server atomicWrite，临时tmp指/dev/full得到真实ENOSPC、原original字节不变且tmp清理；仅签模拟空间不足动作，不冒真实卷写满或全链保护。
+- `68.b` 模拟文件写入失败。**已验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原e10精确CI断言分别覆盖mock写/rename EIO、真实SIGKILL临时半写、持有原内核guard时竞争保存被拒；仅签各模拟动作，不冒全部并发/文件系统或所有信号保护。
+- `68.c` 模拟部分写入。**已验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原e10精确CI断言分别覆盖mock写/rename EIO、真实SIGKILL临时半写、持有原内核guard时竞争保存被拒；仅签各模拟动作，不冒全部并发/文件系统或所有信号保护。
+- `68.d` 模拟并发保存。**已验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原e10精确CI断言分别覆盖mock写/rename EIO、真实SIGKILL临时半写、持有原内核guard时竞争保存被拒；仅签各模拟动作，不冒全部并发/文件系统或所有信号保护。
+- `68.e` 验证历史记录受到保护。**已有准确CI局部控制已继承；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-02、control-03、control-07、control-08、control-09、control-11、control-13、control-14、control-15、control-16、control-17、control-18、control-19、control-20、control-21、control-22、control-23、control-24、control-25、control-26、control-27、control-28、control-29、control-41对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
+- `68.f` 验证任务状态受到保护。**已有准确CI局部控制已继承；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-11、control-15、control-17、control-19、control-20、control-21、control-28对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
 - `68.g` 验证原始信号受到保护。**未逐条件验收**。
 
-可复用资产：[paper-session.js](../../../src/core/paper-session.js)；[research-workspace-store.js](../../../src/core/research-workspace-store.js)；[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[research-replay-durability.test.js](../../../tests/research-replay-durability.test.js)；[phase4-paper-session-recovery-integrity.test.js](../../../tests/phase4-paper-session-recovery-integrity.test.js)。
+可复用资产：[paper-session.js](../../../src/core/paper-session.js)；[research-workspace-store.js](../../../src/core/research-workspace-store.js)；[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[research-replay-durability.test.js](../../../tests/research-replay-durability.test.js)；[phase4-paper-session-recovery-integrity.test.js](../../../tests/phase4-paper-session-recovery-integrity.test.js)；[inherited-controls.json](inherited-controls.json)；[inherited-controls.md](inherited-controls.md)；[inherited-controls.py](inherited-controls.py)；[inherited-controls-log-subset.json](inherited-controls-log-subset.json)；[inherited-controls-check.json](inherited-controls-check.json)。
 
-本项证据索引：E-DTL-52。
+本项证据索引：E-DTL-52、E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT。
 
 - 边界：原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。
+- 边界：继承包固定e10源码与原CI通过行，证明限原临时合成夹具；不代真实生产恢复/所有信号保护/全环境或复合故障，A/C原owner保留。
+- 边界：已有精确/dev/full真实内核ENOSPC、EIO、临时半写、竞争guard、备份变化/恢复失败控制；ENOSPC只证明临时原子写失败保全，未填满真实卷。原始信号全链保护、所有文件系统与多故障组合仍未覆盖。
 
-下一可执行：复用既有已有效恢复证据，按本原条件映射覆盖；只有新增反例或未覆盖边界才增加隔离演练。
+下一可执行：使用原41控制覆盖，原68a-d模拟动作已按夹具验收；只补原信号全链/任务状态其余边界与多故障组合，不重跑既有ENOSPC/EIO。
 
 ### 69　时间及交易日历异常
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：复用原注入时钟倒退/跨北京日界、4TZ标签、合成跨年/闭市日历热更与复盘目标修订控制；不改系统时钟或冒真实节日日历。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：对应既有合成日历/时钟控制已绑定。仅指定夹具及复盘/分页函数，非实际交易所全日历或旧信号完整生命周期。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
-- `69.a` 研究时钟漂移。**未逐条件验收**。
-- `69.b` 研究跨日。**未逐条件验收**。
-- `69.c` 研究跨年。**未逐条件验收**。
-- `69.d` 研究节假日。**未逐条件验收**。
-- `69.e` 研究休市。**未逐条件验收**。
+- `69.a` 研究时钟漂移。**已有准确CI局部控制已继承；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-38对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
+- `69.b` 研究跨日。**已有准确CI局部控制已继承；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-36、control-37、control-39、control-40对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
+- `69.c` 研究跨年。**已有准确CI局部控制已继承；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-31对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
+- `69.d` 研究节假日。**已有准确CI局部控制已继承；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-31对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
+- `69.e` 研究休市。**已有准确CI局部控制已继承；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-31对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
 - `69.f` 研究交易阶段切换错误。**未逐条件验收**。
-- `69.g` 避免错误扫描。**未逐条件验收**。
-- `69.h` 避免错误复盘。**未逐条件验收**。
+- `69.g` 避免错误扫描。**已有准确CI局部控制已继承；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-38、control-39对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
+- `69.h` 避免错误复盘。**已有准确CI局部控制已继承；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-05、control-30、control-31、control-32、control-33、control-34、control-35对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
 - `69.i` 避免旧信号复活。**未逐条件验收**。
 
-可复用资产：[a-share-calendar.js](../../../src/core/a-share-calendar.js)；[trading-calendar.js](../../../src/core/trading-calendar.js)；[research-order-session-rules.js](../../../src/core/research-order-session-rules.js)；[historical-session.js](../../../src/strategy/historical-session.js)。
+可复用资产：[a-share-calendar.js](../../../src/core/a-share-calendar.js)；[trading-calendar.js](../../../src/core/trading-calendar.js)；[research-order-session-rules.js](../../../src/core/research-order-session-rules.js)；[historical-session.js](../../../src/strategy/historical-session.js)；[inherited-controls.json](inherited-controls.json)；[inherited-controls.md](inherited-controls.md)；[inherited-controls.py](inherited-controls.py)；[inherited-controls-log-subset.json](inherited-controls-log-subset.json)；[inherited-controls-check.json](inherited-controls-check.json)。
 
-本项证据索引：尚未绑定逐项实际结果；不把文件存在当验收通过。
+本项证据索引：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT。
 
 - 边界：现有交易日/阶段辅助与历史now参数可复用；D06暂停仅同步回放执行前，不是任意盘中断点、加速或全系统虚拟时钟。
+- 边界：继承包固定e10源码与原CI通过行，证明限原临时合成夹具；不代真实生产恢复/所有信号保护/全环境或复合故障，A/C原owner保留。
+- 边界：已覆盖注入倒退/跨日/跨年/合成闭市日期与复盘目标修订；未覆盖全部交易阶段切换、真实假日日历认证及旧信号全生命周期复活防护。
 
-下一可执行：先用已具备的日线时点执行；逐模块核历史时钟输入，再在既有阶段/日历边界研究推进，不伪造分钟数据。
+下一可执行：沿原日历/时点机制补未覆盖阶段切换与旧信号完整生命周期，不为已证明的日期/修订控制重跑原测试。
 
 ### 70　多故障同时发生
 
-责任：DTL（隔离实验）。当前任务状态：未开始；整条未签收。
+责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：原通知队列可复用的复合模拟情景已落盘；未新建故障平台。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：已完成合成通知洪峰叠加普通回执悬挂/实验TTL/明确限流场景；未把这些队列局部场景冒市场+网络+积压+存储全复合故障。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：局部合成队列复合输入已实测；全系统组合未覆盖。原内存sink/虚拟时间与原queue，非生产/真实市场或真实网络发送。
+
+已证具体缺项：极端市场、真实数据源故障、任务积压、存储异常同时组合的完整系统证据。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
-- `70.a` 复合极端波动、网络、积压、存储、通知失败。**未逐条件验收**。
-- `70.b` 研究整体生存。**未逐条件验收**。
-- `70.c` 不得未经授权在生产破坏性测试。**未逐条件验收**。
+- `70.a` 复合极端波动、网络、积压、存储、通知失败。**局部隔离复合控制已实测；整条件未验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT、E-NOTIFICATION-LAYERS；边界：只在原队列虚拟场景验证洪峰/悬挂/限流及无生产动作，未同时覆盖原70全部市场/网络/积压/存储故障。；原特定通知层控制已继承，未贯通真实市场风险producer、全部去重/时效/收件或全复合故障。
+- `70.b` 研究整体生存。**局部隔离复合控制已实测；整条件未验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT、E-NOTIFICATION-LAYERS；边界：只在原队列虚拟场景验证洪峰/悬挂/限流及无生产动作，未同时覆盖原70全部市场/网络/积压/存储故障。；原特定通知层控制已继承，未贯通真实市场风险producer、全部去重/时效/收件或全复合故障。
+- `70.c` 不得未经授权在生产破坏性测试。**局部隔离复合控制已实测；整条件未验收**。证据：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT；边界：只在原队列虚拟场景验证洪峰/悬挂/限流及无生产动作，未同时覆盖原70全部市场/网络/积压/存储故障。
 
-可复用资产：[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[disaster-recovery.js](../../../scripts/disaster-recovery.js)；[portfolio-stress-evidence.js](../../../src/core/portfolio-stress-evidence.js)；[authority-fault-matrix.test.js](../../../tests/authority-fault-matrix.test.js)；[shortline-notice-faults.test.js](../../../tests/shortline-notice-faults.test.js)。
+可复用资产：[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[disaster-recovery.js](../../../scripts/disaster-recovery.js)；[portfolio-stress-evidence.js](../../../src/core/portfolio-stress-evidence.js)；[authority-fault-matrix.test.js](../../../tests/authority-fault-matrix.test.js)；[shortline-notice-faults.test.js](../../../tests/shortline-notice-faults.test.js)；[notification-flood.cjs](notification-flood.cjs)；[notification-flood-baseline.json](notification-flood-baseline.json)；[notification-flood-independent.json](notification-flood-independent.json)；[notification-flood-run-receipt.json](notification-flood-run-receipt.json)；[notification-flood-publication.json](notification-flood-publication.json)；[NOTIFICATION_FLOOD.md](NOTIFICATION_FLOOD.md)；[verify-notification-flood.py](verify-notification-flood.py)；[notification-inherited-layers.json](notification-inherited-layers.json)；[notification-inherited-layers.py](notification-inherited-layers.py)。
 
-本项证据索引：尚未绑定逐项实际结果；不把文件存在当验收通过。
+本项证据索引：E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT、E-NOTIFICATION-LAYERS。
 
 - 边界：已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。
+- 边界：只证明这5种固定队列行为和明确失败/未知分类；不签整体生存或全部复合故障，无生产破坏。
+- 边界：已按原e10接线区分手工摘要CLI、业务私密queue与OTP安全lane；不能用手工15秒或OTP越过悬挂普通回执的控制签全部股票风险通知。
 
-下一可执行：复用原隔离夹具、mock传输和资源预算，先覆盖本条尚未有有效证据的场景；所有外发权限保持关闭。
+下一可执行：复用既有41故障控制及5队列情景，在原责任范围仅补未覆盖跨模块组合；不把独立通过行与独立队列样本相加冒整体生存。
 
 ### 71　新版本数字预演
 
@@ -2093,9 +2144,9 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期。
+工程：原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎。
 
-实验：实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能。
+实验：实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对。
 
 数据：本批3个已封存合成扫描样本可自动复用。来自原baseline；合成涨/跌/真实准入拒绝三个100股小场景，不是实际历史全市场样本。
 
@@ -2103,18 +2154,20 @@
 
 - `72.a` 黄金样本覆盖正常行情。**未逐条件验收**。
 - `72.b` 黄金样本覆盖极端行情。**合成扫描局部金样本已接入；整条件未验收**。证据：E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST；边界：仅三个封存合成扫描场景复用、逐位业务投影核对，非真实历史全链/合法零机会/全部故障与恢复金样本。
-- `72.c` 黄金样本覆盖失败路径。**合成扫描局部金样本已接入；整条件未验收**。证据：E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST；边界：仅三个封存合成扫描场景复用、逐位业务投影核对，非真实历史全链/合法零机会/全部故障与恢复金样本。
+- `72.c` 黄金样本覆盖失败路径。**已有准确CI局部控制已继承；整条件未验收**。证据：E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST、E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-10、control-11、control-12对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
 - `72.d` 黄金样本覆盖合法零结果。**合成扫描局部金样本已接入；整条件未验收**。证据：E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST；边界：仅三个封存合成扫描场景复用、逐位业务投影核对，非真实历史全链/合法零机会/全部故障与恢复金样本。
-- `72.e` 黄金样本覆盖恢复场景。**未逐条件验收**。
+- `72.e` 黄金样本覆盖恢复场景。**已有准确CI局部控制已继承；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-07、control-10、control-11、control-12、control-14、control-22、control-25、control-28、control-29对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
 - `72.f` 历史业务样本可复用。**合成扫描局部金样本已接入；整条件未验收**。证据：E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST；边界：仅三个封存合成扫描场景复用、逐位业务投影核对，非真实历史全链/合法零机会/全部故障与恢复金样本。
 
-可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-run-audit.js](../../../src/core/unified-run-audit.js)；[paper-replay-clock.test.js](../../../tests/paper-replay-clock.test.js)；[paper-replay-membership.test.js](../../../tests/paper-replay-membership.test.js)；[unified-research-input-bounds.test.js](../../../tests/unified-research-input-bounds.test.js)；[GOLDEN_SCENARIOS.md](GOLDEN_SCENARIOS.md)；[scan-golden-regression-receipt.json](scan-golden-regression-receipt.json)；[scan-golden-regression.txt](scan-golden-regression.txt)；[dtl-scan-golden-replay.test.js](../../../tests/dtl-scan-golden-replay.test.js)；[run-full-regression.sh](../../../scripts/run-full-regression.sh)。
+可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-run-audit.js](../../../src/core/unified-run-audit.js)；[paper-replay-clock.test.js](../../../tests/paper-replay-clock.test.js)；[paper-replay-membership.test.js](../../../tests/paper-replay-membership.test.js)；[unified-research-input-bounds.test.js](../../../tests/unified-research-input-bounds.test.js)；[GOLDEN_SCENARIOS.md](GOLDEN_SCENARIOS.md)；[scan-golden-regression-receipt.json](scan-golden-regression-receipt.json)；[scan-golden-regression.txt](scan-golden-regression.txt)；[dtl-scan-golden-replay.test.js](../../../tests/dtl-scan-golden-replay.test.js)；[run-full-regression.sh](../../../scripts/run-full-regression.sh)；[inherited-controls.json](inherited-controls.json)；[inherited-controls.md](inherited-controls.md)；[inherited-controls.py](inherited-controls.py)；[inherited-controls-log-subset.json](inherited-controls-log-subset.json)；[inherited-controls-check.json](inherited-controls-check.json)。
 
-本项证据索引：E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST。
+本项证据索引：E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST、E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT。
 
 - 边界：已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。
 - 边界：本批已纳入原回归发现机制且定向3/3，不宣称完整新组合回归或全系统黄金样本齐备；3场景不是新增性能基准，不与8case加总为市场样本。
 - 边界：样本源是合成而不是历史市场；up/down不冒正常市场全集或极端行情事实。strict合成来源被真实门禁拒绝不等同生产故障恢复；eligible=0不等于真实市场合法零入选。
+- 边界：继承包固定e10源码与原CI通过行，证明限原临时合成夹具；不代真实生产恢复/所有信号保护/全环境或复合故障，A/C原owner保留。
+- 边界：既有合成失败与恢复路径可复用，不是实际历史正常/极端行情或真实合法零入选全集，不签全业务金样本。
 
 下一可执行：复用已纳入原回归的三个封存场景；后续只对未覆盖的真实历史全链、正常/失败/恢复业务补证，不自动更新旧hash消除失败或重复5000性能测试。
 
@@ -2122,9 +2175,9 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期。
+工程：原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎。
 
-实验：实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能。
+实验：实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对。
 
 数据：本批3个已封存合成扫描样本可自动复用。来自原baseline；合成涨/跌/真实准入拒绝三个100股小场景，不是实际历史全市场样本。
 
@@ -2133,13 +2186,15 @@
 - `73.a` 将长期有价值场景纳入现有回归。**已验收**。证据：E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST；边界：三个有长期保护价值的原封存扫描样本已进入原tests/*.test.js发现机制，实际定向3/3；仅签接入这一子条件，不签全部场景或完整73。
 - `73.b` 避免重复人工设计。**局部复用能力已实证；整条件未验收**。证据：E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST；边界：固定case/旧基线预期已由测试复用，避免本批重新设计；未来全部升级是否无需重复人工设计仍不能提前验收。
 
-可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-run-audit.js](../../../src/core/unified-run-audit.js)；[paper-replay-clock.test.js](../../../tests/paper-replay-clock.test.js)；[paper-replay-membership.test.js](../../../tests/paper-replay-membership.test.js)；[unified-research-input-bounds.test.js](../../../tests/unified-research-input-bounds.test.js)；[scan-pressure-baseline.md](scan-pressure-baseline.md)；[scan-pressure-baseline-summary.json](scan-pressure-baseline-summary.json)；[scan-pressure.cjs](scan-pressure.cjs)；[scan-pressure-baseline-up-100.json](scan-pressure-baseline-up-100.json)；[scan-pressure-baseline-up-1000.json](scan-pressure-baseline-up-1000.json)；[scan-pressure-baseline-up-5000.json](scan-pressure-baseline-up-5000.json)；[scan-pressure-baseline-down-100.json](scan-pressure-baseline-down-100.json)；[scan-pressure-baseline-down-1000.json](scan-pressure-baseline-down-1000.json)；[scan-pressure-baseline-down-5000.json](scan-pressure-baseline-down-5000.json)；[scan-pressure-baseline-up-1000-repeat.json](scan-pressure-baseline-up-1000-repeat.json)；[scan-pressure-baseline-strict-up-100.json](scan-pressure-baseline-strict-up-100.json)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)；[GOLDEN_SCENARIOS.md](GOLDEN_SCENARIOS.md)；[scan-golden-regression-receipt.json](scan-golden-regression-receipt.json)；[scan-golden-regression.txt](scan-golden-regression.txt)；[dtl-scan-golden-replay.test.js](../../../tests/dtl-scan-golden-replay.test.js)；[run-full-regression.sh](../../../scripts/run-full-regression.sh)。
+可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-run-audit.js](../../../src/core/unified-run-audit.js)；[paper-replay-clock.test.js](../../../tests/paper-replay-clock.test.js)；[paper-replay-membership.test.js](../../../tests/paper-replay-membership.test.js)；[unified-research-input-bounds.test.js](../../../tests/unified-research-input-bounds.test.js)；[scan-pressure-baseline.md](scan-pressure-baseline.md)；[scan-pressure-baseline-summary.json](scan-pressure-baseline-summary.json)；[scan-pressure.cjs](scan-pressure.cjs)；[scan-pressure-baseline-up-100.json](scan-pressure-baseline-up-100.json)；[scan-pressure-baseline-up-1000.json](scan-pressure-baseline-up-1000.json)；[scan-pressure-baseline-up-5000.json](scan-pressure-baseline-up-5000.json)；[scan-pressure-baseline-down-100.json](scan-pressure-baseline-down-100.json)；[scan-pressure-baseline-down-1000.json](scan-pressure-baseline-down-1000.json)；[scan-pressure-baseline-down-5000.json](scan-pressure-baseline-down-5000.json)；[scan-pressure-baseline-up-1000-repeat.json](scan-pressure-baseline-up-1000-repeat.json)；[scan-pressure-baseline-strict-up-100.json](scan-pressure-baseline-strict-up-100.json)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)；[GOLDEN_SCENARIOS.md](GOLDEN_SCENARIOS.md)；[scan-golden-regression-receipt.json](scan-golden-regression-receipt.json)；[scan-golden-regression.txt](scan-golden-regression.txt)；[dtl-scan-golden-replay.test.js](../../../tests/dtl-scan-golden-replay.test.js)；[run-full-regression.sh](../../../scripts/run-full-regression.sh)；[inherited-controls.json](inherited-controls.json)；[inherited-controls.md](inherited-controls.md)；[inherited-controls.py](inherited-controls.py)；[inherited-controls-log-subset.json](inherited-controls-log-subset.json)；[inherited-controls-check.json](inherited-controls-check.json)。
 
-本项证据索引：E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST。
+本项证据索引：E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST、E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT。
 
 - 边界：已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。
 - 边界：本批已纳入原回归发现机制且定向3/3，不宣称完整新组合回归或全系统黄金样本齐备；3场景不是新增性能基准，不与8case加总为市场样本。
 - 边界：重压力和污染全部场景不强制并入每次回归；接入3个有界语义金样本，不保证每次升级全部业务无退化。
+- 边界：继承包固定e10源码与原CI通过行，证明限原临时合成夹具；不代真实生产恢复/所有信号保护/全环境或复合故障，A/C原owner保留。
+- 边界：这些测试已存在原tests/*.test.js发现机制，准确CI通过；本轮只映射复用，不新建场景或证明每次升级无需设计新边界。
 
 下一可执行：复用已纳入原回归的三个封存场景；后续只对未覆盖的真实历史全链、正常/失败/恢复业务补证，不自动更新旧hash消除失败或重复5000性能测试。
 
@@ -2175,7 +2230,7 @@
 
 工程：DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实。
 
-实验：局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；本批扫描与污染单独标合成：压力8case完成0失败；污染guarded15case/14扰动，旧同场景轮分开保留。。
+实验：局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；本批扫描与污染单独标合成：压力8case完成0失败；污染guarded15case/14扰动，旧同场景轮分开保留。；9000与通知5场景均合成，41旧控制不是新实验，16源事故上下文不认证生产根因；队列未知/未派发/TTL拦截分开。
 
 数据：本批容量输入可用；整条所需范围未齐或未逐项核实。腾讯600000未复权120根2026-06-05至11-30，119日期邻接对；非完整交易日历认证或12月全市场；新增合成扫描及合成污染不作为真实历史市场观测。
 
@@ -2190,17 +2245,18 @@
 - `75.e` 明确区分真实生产战绩。**未逐条件验收**。
 - `75.f` 不得混合统计。**局部分类与分母隔离已实证；整条件未验收**。证据：E-DTL-52、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION；边界：本批明确合成扫描、合成污染、真实归档+假设容量三类结果，旧污染重验不增独立分母；其他历史成果仍须逐项核对。
 
-可复用资产：[sample-quality.js](../../../src/core/sample-quality.js)；[historical-validation.js](../../../src/core/historical-validation.js)；[paper-replay.js](../../../src/core/paper-replay.js)；[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[unified-strategy-project.js](../../../scripts/unified-strategy-project.js)；[CAPACITY.md](CAPACITY.md)；[capacity-result.json](capacity-result.json)；[capacity-independent.json](capacity-independent.json)；[capacity-run-receipt.json](capacity-run-receipt.json)；[capacity-study.cjs](capacity-study.cjs)；[verify-capacity.py](verify-capacity.py)；[scan-pressure-baseline.md](scan-pressure-baseline.md)；[scan-pressure-baseline-summary.json](scan-pressure-baseline-summary.json)；[scan-pressure.cjs](scan-pressure.cjs)；[scan-pressure-baseline-up-100.json](scan-pressure-baseline-up-100.json)；[scan-pressure-baseline-up-1000.json](scan-pressure-baseline-up-1000.json)；[scan-pressure-baseline-up-5000.json](scan-pressure-baseline-up-5000.json)；[scan-pressure-baseline-down-100.json](scan-pressure-baseline-down-100.json)；[scan-pressure-baseline-down-1000.json](scan-pressure-baseline-down-1000.json)；[scan-pressure-baseline-down-5000.json](scan-pressure-baseline-down-5000.json)；[scan-pressure-baseline-up-1000-repeat.json](scan-pressure-baseline-up-1000-repeat.json)；[scan-pressure-baseline-strict-up-100.json](scan-pressure-baseline-strict-up-100.json)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)。
+可复用资产：[sample-quality.js](../../../src/core/sample-quality.js)；[historical-validation.js](../../../src/core/historical-validation.js)；[paper-replay.js](../../../src/core/paper-replay.js)；[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[unified-strategy-project.js](../../../scripts/unified-strategy-project.js)；[CAPACITY.md](CAPACITY.md)；[capacity-result.json](capacity-result.json)；[capacity-independent.json](capacity-independent.json)；[capacity-run-receipt.json](capacity-run-receipt.json)；[capacity-study.cjs](capacity-study.cjs)；[verify-capacity.py](verify-capacity.py)；[scan-pressure-baseline.md](scan-pressure-baseline.md)；[scan-pressure-baseline-summary.json](scan-pressure-baseline-summary.json)；[scan-pressure.cjs](scan-pressure.cjs)；[scan-pressure-baseline-up-100.json](scan-pressure-baseline-up-100.json)；[scan-pressure-baseline-up-1000.json](scan-pressure-baseline-up-1000.json)；[scan-pressure-baseline-up-5000.json](scan-pressure-baseline-up-5000.json)；[scan-pressure-baseline-down-100.json](scan-pressure-baseline-down-100.json)；[scan-pressure-baseline-down-1000.json](scan-pressure-baseline-down-1000.json)；[scan-pressure-baseline-down-5000.json](scan-pressure-baseline-down-5000.json)；[scan-pressure-baseline-up-1000-repeat.json](scan-pressure-baseline-up-1000-repeat.json)；[scan-pressure-baseline-strict-up-100.json](scan-pressure-baseline-strict-up-100.json)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)；[scan-limit.py](scan-limit.py)；[scan-limit-child.cjs](scan-limit-child.cjs)；[scan-limit-baseline-plan.json](scan-limit-baseline-plan.json)；[scan-limit-baseline-result.json](scan-limit-baseline-result.json)；[scan-limit-baseline-up-9000.stdout.log](scan-limit-baseline-up-9000.stdout.log)；[scan-limit-baseline-up-9000.stderr.log](scan-limit-baseline-up-9000.stderr.log)；[scan-limit.md](scan-limit.md)；[scan-limit-baseline-receipt.json](scan-limit-baseline-receipt.json)；[notification-flood.cjs](notification-flood.cjs)；[notification-flood-baseline.json](notification-flood-baseline.json)；[notification-flood-independent.json](notification-flood-independent.json)；[notification-flood-run-receipt.json](notification-flood-run-receipt.json)；[notification-flood-publication.json](notification-flood-publication.json)；[NOTIFICATION_FLOOD.md](NOTIFICATION_FLOOD.md)；[verify-notification-flood.py](verify-notification-flood.py)。
 
-本项证据索引：E-DTL-52、E-DTL-PR、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-DTL-INTEGRATION。
+本项证据索引：E-DTL-52、E-DTL-PR、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-DTL-INTEGRATION、E-SCAN-LIMIT、E-SCAN-LIMIT-RUN、E-SCAN-LIMIT-REPORT、E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT。
 
 - 边界：DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。
 - 边界：统计结果必须按真实回放/有限重建/合成压力/模拟收益/正式战绩分别存储，不能共用分母。
 - 边界：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。
 - 边界：0.1%及假设10万股，模型受限104/119，中位允许72400股；不能外推实际排队、撮合、冲击成本或不同证券规模。成交额缺失119不是真实零成交或119次风险失败。
 - 边界：合成扫描8case、污染同14扰动两轮与真实归档容量1071条件分别存储和统计，不合并市场样本/收益/生产战绩分母。
+- 边界：9000扫描、5虚拟队列情景、41旧CI控制复用、16源事故文档继承、两轮单源诊断分别统计，不合并成市场/收益/生产故障样本。
 
-下一可执行：维持本批真实归档+假设委托事后条件分类；逐一检查其他原实验是否清楚分离有限重建/合成/模拟收益/正式战绩，并保留各自分母。
+下一可执行：保持所有结果类别/分母/未知与过期分开，QS/D直接复用原中文和合同；只在新证据时更新，不把#1016合并/全CI冒80市场验收。
 
 ### 76　实验性能与零费用治理
 
@@ -2208,7 +2264,7 @@
 
 工程：DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实。
 
-实验：局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；复用原扫描器完成8个有界合成负载及新run-id，污染重验因独审真实缺陷而执行并保留旧轮；非重复额度消耗。；本地身份验证已执行且市场重算0，原692文件指纹匹配，历史驱动gzip保存；未来修订driver未运行新压力。。
+实验：局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；复用原扫描器完成8个有界合成负载及新run-id，污染重验因独审真实缺陷而执行并保留旧轮；非重复额度消耗。；本地身份验证已执行且市场重算0，原692文件指纹匹配，历史驱动gzip保存；未来修订driver未运行新压力。；9000仅新负载测量一次成功，未加恢复probe；通知一次5场景队列批次、独立核算不重跑队列；41控制/事故上下文只复用。
 
 数据：本批容量输入可用；整条所需范围未齐或未逐项核实。腾讯600000未复权120根2026-06-05至11-30，119日期邻接对；非完整交易日历认证或12月全市场。
 
@@ -2227,9 +2283,9 @@
 - `76.i` 避免无意义全市场重复回测。**局部证据已实证；整条件未验收**。证据：E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION；边界：本地Git可重建旧源码/驱动，已执行身份验证不重算市场；未来展示修订driver没有新压力结果，不签全部实验资源治理。
 - `76.j` 不新增付费服务。**局部资源治理已实证；整条件未验收**。证据：E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION；边界：原扫描/污染入口分case、资源预算、禁新网络、旧结果保留，独审缺陷重验单独记录；不代表全部长期实验零费用/缓存/增量/恢复均验收。
 
-可复用资产：[learning-runtime-preflight.js](../../../src/core/learning-runtime-preflight.js)；[learning-runtime-preflight.js](../../../scripts/learning-runtime-preflight.js)；[README.md](../../../../docs/operations/unattended-20261211/README.md)；[README.md](../../../../docs/validation/fayo-data-capability-20261211/README.md)；[CAPACITY.md](CAPACITY.md)；[capacity-result.json](capacity-result.json)；[capacity-independent.json](capacity-independent.json)；[capacity-run-receipt.json](capacity-run-receipt.json)；[capacity-study.cjs](capacity-study.cjs)；[verify-capacity.py](verify-capacity.py)；[scan-pressure-baseline.md](scan-pressure-baseline.md)；[scan-pressure-baseline-summary.json](scan-pressure-baseline-summary.json)；[scan-pressure.cjs](scan-pressure.cjs)；[scan-pressure-baseline-up-100.json](scan-pressure-baseline-up-100.json)；[scan-pressure-baseline-up-1000.json](scan-pressure-baseline-up-1000.json)；[scan-pressure-baseline-up-5000.json](scan-pressure-baseline-up-5000.json)；[scan-pressure-baseline-down-100.json](scan-pressure-baseline-down-100.json)；[scan-pressure-baseline-down-1000.json](scan-pressure-baseline-down-1000.json)；[scan-pressure-baseline-down-5000.json](scan-pressure-baseline-down-5000.json)；[scan-pressure-baseline-up-1000-repeat.json](scan-pressure-baseline-up-1000-repeat.json)；[scan-pressure-baseline-strict-up-100.json](scan-pressure-baseline-strict-up-100.json)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)；[execution-version-receipt.json](execution-version-receipt.json)；[execution-version-check.json](execution-version-check.json)；[RUNBOOK.md](RUNBOOK.md)；[verify-execution-version.py](verify-execution-version.py)；[scan-pressure-render-revision.json](scan-pressure-render-revision.json)；[scan-pressure-driver-baseline.cjs.gz](scan-pressure-driver-baseline.cjs.gz)。
+可复用资产：[learning-runtime-preflight.js](../../../src/core/learning-runtime-preflight.js)；[learning-runtime-preflight.js](../../../scripts/learning-runtime-preflight.js)；[README.md](../../../../docs/operations/unattended-20261211/README.md)；[README.md](../../../../docs/validation/fayo-data-capability-20261211/README.md)；[CAPACITY.md](CAPACITY.md)；[capacity-result.json](capacity-result.json)；[capacity-independent.json](capacity-independent.json)；[capacity-run-receipt.json](capacity-run-receipt.json)；[capacity-study.cjs](capacity-study.cjs)；[verify-capacity.py](verify-capacity.py)；[scan-pressure-baseline.md](scan-pressure-baseline.md)；[scan-pressure-baseline-summary.json](scan-pressure-baseline-summary.json)；[scan-pressure.cjs](scan-pressure.cjs)；[scan-pressure-baseline-up-100.json](scan-pressure-baseline-up-100.json)；[scan-pressure-baseline-up-1000.json](scan-pressure-baseline-up-1000.json)；[scan-pressure-baseline-up-5000.json](scan-pressure-baseline-up-5000.json)；[scan-pressure-baseline-down-100.json](scan-pressure-baseline-down-100.json)；[scan-pressure-baseline-down-1000.json](scan-pressure-baseline-down-1000.json)；[scan-pressure-baseline-down-5000.json](scan-pressure-baseline-down-5000.json)；[scan-pressure-baseline-up-1000-repeat.json](scan-pressure-baseline-up-1000-repeat.json)；[scan-pressure-baseline-strict-up-100.json](scan-pressure-baseline-strict-up-100.json)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)；[execution-version-receipt.json](execution-version-receipt.json)；[execution-version-check.json](execution-version-check.json)；[RUNBOOK.md](RUNBOOK.md)；[verify-execution-version.py](verify-execution-version.py)；[scan-pressure-render-revision.json](scan-pressure-render-revision.json)；[scan-pressure-driver-baseline.cjs.gz](scan-pressure-driver-baseline.cjs.gz)；[scan-limit.py](scan-limit.py)；[scan-limit-child.cjs](scan-limit-child.cjs)；[scan-limit-baseline-plan.json](scan-limit-baseline-plan.json)；[scan-limit-baseline-result.json](scan-limit-baseline-result.json)；[scan-limit-baseline-up-9000.stdout.log](scan-limit-baseline-up-9000.stdout.log)；[scan-limit-baseline-up-9000.stderr.log](scan-limit-baseline-up-9000.stderr.log)；[scan-limit.md](scan-limit.md)；[scan-limit-baseline-receipt.json](scan-limit-baseline-receipt.json)；[notification-flood.cjs](notification-flood.cjs)；[notification-flood-baseline.json](notification-flood-baseline.json)；[notification-flood-independent.json](notification-flood-independent.json)；[notification-flood-run-receipt.json](notification-flood-run-receipt.json)；[notification-flood-publication.json](notification-flood-publication.json)；[NOTIFICATION_FLOOD.md](NOTIFICATION_FLOOD.md)；[verify-notification-flood.py](verify-notification-flood.py)；[RECENT_DATA_DIAGNOSTIC.md](RECENT_DATA_DIAGNOSTIC.md)；[recent-data-diagnostic-v2.json](recent-data-diagnostic-v2.json)。
 
-本项证据索引：E-DTL-52、E-DTL-PR、E-DATA、E-OPS、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-DTL-INTEGRATION。
+本项证据索引：E-DTL-52、E-DTL-PR、E-DATA、E-OPS、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-DTL-INTEGRATION、E-SCAN-LIMIT、E-SCAN-LIMIT-RUN、E-SCAN-LIMIT-REPORT、E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT、E-RECENT-DIAGNOSTIC、E-RECENT-DIAGNOSTIC-REPORT。
 
 - 边界：确定性Node/Python入口不等于会员到期后主机/持久盘/免费额度长期可用；不得承诺未证永久免费。
 - 边界：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。
@@ -2237,8 +2293,9 @@
 - 边界：本批离线复用原数据/代码/环境、未新购服务并不代全部实验长期零费用承诺；旧QS五波动未重复。
 - 边界：合成压力512MiB仅old-space参数、外层55秒/无自动重试；CPU/RSS为本机一次有限采样。场景新run-id避免覆盖，不等于中途断点恢复或全部缓存/增量已验收。
 - 边界：身份核查只读本地Git与已存文件，避免已完成问题重复计算；持续供数和硬件费用/可用性仍需独立现场验证。
+- 边界：9000扫描、5虚拟队列情景、41旧CI控制复用、16源事故文档继承、两轮单源诊断分别统计，不合并成市场/收益/生产故障样本。
 
-下一可执行：复用已存结果与verify-execution-version身份核查，新增运行限新问题/版本/输入；长期资源/持续供数条件由DAT/C/OPS核实，未测未来driver性能。
+下一可执行：优先复用本批结果/原身份检查；只为新负载或未覆盖边界运行，保持无自动重试/真实外发和零新增费用；长期资源仍DAT/C/OPS。
 
 ### 77　会员到期后的实验持续性
 
@@ -2274,9 +2331,9 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：本批工具/结果/旧证据及RUNBOOK已在本地Git提交；原压力驱动gzip与10证据不变，版本重建核对已执行。
+工程：#1010和#1016已准确门禁正常合并，首批源码/研究证据已远端Git保存；本后批控制/9000/洪峰/诊断待父执行线统一push/新PR。
 
-实验：实际容量/指数、合成压力/污染分别保存；本地源码692文件身份和工具历史可恢复已核，尚不把本地提交说成已远端永久归档。
+实验：本后批各原结果、stdout/stderr、失败核验及中文解释在独立Git分支保存；不把后批挤入已合并1016或冒已远端永久保存。
 
 数据：已定位本批代码/结果/证据，最终Git保存状态须随本批提交核实。本地Git已包含本批原工具/结果/来源身份/回执；旧新压力驱动、污染两轮及RUNBOOK分开保存，远端推送状态另核。
 
@@ -2291,15 +2348,16 @@
 - `78.g` 不得仅保存在聊天记录。**未逐条件验收**。
 - `78.h` 不得仅保存在临时环境。**未逐条件验收**。
 
-可复用资产：[paper-session.js](../../../src/core/paper-session.js)；[research-workspace-store.js](../../../src/core/research-workspace-store.js)；[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[research-replay-durability.test.js](../../../tests/research-replay-durability.test.js)；[phase4-paper-session-recovery-integrity.test.js](../../../tests/phase4-paper-session-recovery-integrity.test.js)；[scan-pressure-baseline.md](scan-pressure-baseline.md)；[scan-pressure-baseline-summary.json](scan-pressure-baseline-summary.json)；[scan-pressure.cjs](scan-pressure.cjs)；[scan-pressure-baseline-up-100.json](scan-pressure-baseline-up-100.json)；[scan-pressure-baseline-up-1000.json](scan-pressure-baseline-up-1000.json)；[scan-pressure-baseline-up-5000.json](scan-pressure-baseline-up-5000.json)；[scan-pressure-baseline-down-100.json](scan-pressure-baseline-down-100.json)；[scan-pressure-baseline-down-1000.json](scan-pressure-baseline-down-1000.json)；[scan-pressure-baseline-down-5000.json](scan-pressure-baseline-down-5000.json)；[scan-pressure-baseline-up-1000-repeat.json](scan-pressure-baseline-up-1000-repeat.json)；[scan-pressure-baseline-strict-up-100.json](scan-pressure-baseline-strict-up-100.json)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)；[execution-version-receipt.json](execution-version-receipt.json)；[execution-version-check.json](execution-version-check.json)；[RUNBOOK.md](RUNBOOK.md)；[verify-execution-version.py](verify-execution-version.py)；[scan-pressure-render-revision.json](scan-pressure-render-revision.json)；[scan-pressure-driver-baseline.cjs.gz](scan-pressure-driver-baseline.cjs.gz)。
+可复用资产：[paper-session.js](../../../src/core/paper-session.js)；[research-workspace-store.js](../../../src/core/research-workspace-store.js)；[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[research-replay-durability.test.js](../../../tests/research-replay-durability.test.js)；[phase4-paper-session-recovery-integrity.test.js](../../../tests/phase4-paper-session-recovery-integrity.test.js)；[scan-pressure-baseline.md](scan-pressure-baseline.md)；[scan-pressure-baseline-summary.json](scan-pressure-baseline-summary.json)；[scan-pressure.cjs](scan-pressure.cjs)；[scan-pressure-baseline-up-100.json](scan-pressure-baseline-up-100.json)；[scan-pressure-baseline-up-1000.json](scan-pressure-baseline-up-1000.json)；[scan-pressure-baseline-up-5000.json](scan-pressure-baseline-up-5000.json)；[scan-pressure-baseline-down-100.json](scan-pressure-baseline-down-100.json)；[scan-pressure-baseline-down-1000.json](scan-pressure-baseline-down-1000.json)；[scan-pressure-baseline-down-5000.json](scan-pressure-baseline-down-5000.json)；[scan-pressure-baseline-up-1000-repeat.json](scan-pressure-baseline-up-1000-repeat.json)；[scan-pressure-baseline-strict-up-100.json](scan-pressure-baseline-strict-up-100.json)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)；[execution-version-receipt.json](execution-version-receipt.json)；[execution-version-check.json](execution-version-check.json)；[RUNBOOK.md](RUNBOOK.md)；[verify-execution-version.py](verify-execution-version.py)；[scan-pressure-render-revision.json](scan-pressure-render-revision.json)；[scan-pressure-driver-baseline.cjs.gz](scan-pressure-driver-baseline.cjs.gz)；[RECENT_DATA_DIAGNOSTIC.md](RECENT_DATA_DIAGNOSTIC.md)；[recent-data-diagnostic-v2.json](recent-data-diagnostic-v2.json)。
 
-本项证据索引：E-DTL-52、E-DTL-PR、E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-DTL-INTEGRATION。
+本项证据索引：E-DTL-52、E-DTL-PR、E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-DTL-INTEGRATION、E-RECENT-DIAGNOSTIC、E-RECENT-DIAGNOSTIC-REPORT。
 
 - 边界：原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。
 - 边界：新污染轮不覆盖旧轮，工具修复记录绑定旧脚本gzip/旧结果/旧receipt；文件存在与已推送/长期持久盘可用须分别核对。
 - 边界：源码b25事后重建成功；旧驱动与未来修订分开绑定，旧10证据字节未改。父执行线后续批量push前不宣称远端永久保存。
+- 边界：9000扫描、5虚拟队列情景、41旧CI控制复用、16源事故文档继承、两轮单源诊断分别统计，不合并成市场/收益/生产故障样本。
 
-下一可执行：由父执行线按原门禁完成本批远端保存并登记准确提交状态；继续引用同一RUNBOOK/中文解释/结果合同，避免另建台账或复制计算。
+下一可执行：父执行线按原门禁统一保存本后批并建新PR，保留原失败/旧v1与来源身份；本投影不操作生产或修改原A/C业务。
 
 ### 79　主动发现其他研究缺口
 
@@ -2421,7 +2479,7 @@
 
 guarded结果体指纹：`02cf5c3bb83cac37114ebff8bc0c82a00e8a772680d70fd79733c52889e829fa`；旧结果体指纹：`3cc12d56c79de25ded44c1bf2e6bffe475d7296d6311246b8d215ff15bf7a44d`。旧脚本压缩归档、旧结果/回执与新脚本修复说明均绑定hash；本检查只核对已保存证据，不重跑场景。
 
-当前已签认明确子条件共10个：本批原61的涨/跌模拟、耗时及采样资源检查，以及原64的缺时点/单位/复权/重复证券/价格模拟、原73的既有回归接入；全部452条件保留，整61/64/73及其他整项均未签收。正式策略集中触发、任务积压、旧快照过期和全系统回归场景覆盖仍需补证。
+当前已签认明确子条件共19个；具体条件与精确边界见原80表。全部452条件保留，整项均未签收。正式策略集中触发、任务积压、旧快照过期和全系统回归场景覆盖仍需补证。
 
 ## 两指数与单股的限定日线描述
 
@@ -2460,6 +2518,34 @@ guarded结果体指纹：`02cf5c3bb83cac37114ebff8bc0c82a00e8a772680d70fd79733c5
 旧封存期限[1,5,20,60]完整保留，原五期限要求[1,3,5,10,20]另沿既有入口接续；数字交集1/5/20不表示协议、进出场、分母及基准同身份。原codeVersion.commit=null，只保留原源码指纹，未虚构已知Git提交。
 
 原单次档案解释复用，134条件非独立样本；四family unknown，四类not-evaluable/null；旧新评价期限与身份不得混用，不证明合法零/正确拒绝/全策略或共振增量。实际脚本/结果/原源hash与中文解释见E-ARCHIVED-REPORT/RESULT/RUN；本检查只校验已保存身份和原文，不重新执行投影或市场计算。
+
+## 已合并准确组合与后批独立证据
+
+#1010准确e10完整15331/15331及浏览器门禁已正常合并；#1016准确ff0完整15334/15334、42检查及全浏览器成功，正常merge `1c4fc67cb51a6db6768b61515f3dba46c69085e4`。祖先状态coverage初失败保留；原forward smoke补齐后仅重试coverage成功，不绕门禁。#1016已合并且不含本后批研究。
+
+后批9000扫描、洪峰、控制继承与诊断属于当前后续分支，不挤入已合并1016，不代生产发布或80整项验收。
+
+9000合成上行唯一child成功：扫描15705.448ms，wholechild 17.219181秒，退出后maxRSS 400196KiB，eligible=0；未运行100股恢复probe。单次成功合成扫描；退出后RSS非scanner单独，不等旧5000提前采样；无OOM/恢复证明。两种排序聚合差异导致的附加AssertionError保留，测量没有重跑。
+
+### 通知洪峰：虚拟调度不是实际送达
+
+|固定情景|提交task|排队拒绝/移除未派发|sink尝试|风险sink尝试|首次风险等待虚拟ms|
+|---|---|---|---|---|---|
+|one-risk|5001|4800|201|1|1200|
+|twenty-risk|5020|4819|201|20|1200|
+|duplicate-payload|5001|4800|201|1|1200|
+|hung-active-expired-risk|5001|4800|200|0|未派发/过期拦截|
+|rate-limited-active|5001|4800|203|1|5700|
+
+5固定合成虚拟场景，一次批次；模拟端接受不是真实送达，active普通任务可阻塞P0，过期与未知分开。独立固定场景算术差异0，不重跑queue；maxQ200/minGap1200/retry2/guard25000保持。
+
+hung普通任务在25秒guard后记结果未知1；风险于26200虚拟ms被实验10秒TTL hook拦截1。这两个结局分开，不能填成已发送/真实送达。队列不合并重复载荷，未穿过正式准入或上游去重；62.a/f仍未签。
+
+### 原控制与源失败诊断继续保留边界
+
+41条既有CI控制、21份准确源码已复用；原40事实保留，/dev/full仅临时内核ENOSPC。16来源/23字段事故上下文已继承，67.e/f只签文档源码继承，不认证缺失原stderr或生产根因。本次验收程序只校验保存结果/Git，不重跑故障、JS或压力。
+
+09:14 v2原BaoStock诊断0.620秒：connect errno111后send errno32，SDK10002007，无包发布且未查询日历/股票。08:27 v1原因仍未知；方法数非包数，SDK对象不是已认证服务回复；仅阻该源目标采集，不阻全部80。
 
 ## 执行与安全约束
 

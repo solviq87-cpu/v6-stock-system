@@ -1,0 +1,1684 @@
+{
+  "schemaVersion": 1,
+  "kind": "reuse-existing-controls-not-new-fault-or-market-experiment",
+  "canonicalLedger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168",
+  "claim": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7615590279",
+  "branchBaseline": "df57d53895d0598c969110fa68176d6b7c607a08",
+  "testedCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+  "ci": {
+    "runId": 48746821447,
+    "jobId": 149852928363,
+    "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/48746821447/job/149852928363",
+    "mainTopLevelPassedLines": 15319,
+    "fullReportedPass": 15331,
+    "fullReportedNestedAdditional": 12,
+    "fullReportedFail": 0,
+    "fullReportedCancelled": 0,
+    "fullReportedSkipped": 0,
+    "summaryProvenance": "exact CI success/counts supplied by parent from downloaded job log; this package independently matches selected existing top-level lines and binds Git source, not re-counting full raw job log"
+  },
+  "logSubset": {
+    "path": "inherited-controls-log-subset.json",
+    "sha256": "369e112b17742f806d14618a05991c58ed237efb88631d23acde99b4d8084906",
+    "fullPassedLinesSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13",
+    "selectedCount": 41
+  },
+  "sources": [
+    {
+      "path": "V6_BO/tests/paper-session.test.js",
+      "sha256": "d4f8ca3cec7272d9310fa9eff830f80c36c5058d907c2e57b2fd9861d221bf5b",
+      "gitBlob": "904b357bb7a73df2bc2c25171d6d4c068e7da1ca",
+      "bytes": 2986
+    },
+    {
+      "path": "V6_BO/src/core/paper-session.js",
+      "sha256": "30ca3a33e023af498cb2a1817f872ced0e6b8fb8ebfb5147053b479e04cad39b",
+      "gitBlob": "4a1685489d8b49dc448f47133c3982df49b201dd",
+      "bytes": 13927
+    },
+    {
+      "path": "V6_BO/src/core/historical-validation.js",
+      "sha256": "62736d154c053f8c6c9a7b9d29917b6b7abc702a2121c2e59437f4ca5b71a8de",
+      "gitBlob": "cbe7c23ffc0b13fc3b7253ee4f275733f65fd629",
+      "bytes": 9131
+    },
+    {
+      "path": "V6_BO/src/core/paper-replay.js",
+      "sha256": "3f68596004903839bd1cd0c78d1798e34daca28fbe7ed93ae11e34d11eba0c79",
+      "gitBlob": "d5766e11e8aee53e9d83c46fc959d4463508e487",
+      "bytes": 14600
+    },
+    {
+      "path": "V6_BO/tests/paper-recovery.test.js",
+      "sha256": "187933636637203eaf84ead43ec7733c073b34bec77bfe34af202e0dab2878a9",
+      "gitBlob": "71c2a0e205eda67a6f47ea974a7f071ab52f1b0d",
+      "bytes": 1979
+    },
+    {
+      "path": "V6_BO/src/core/account-process-lock.js",
+      "sha256": "a23e77b6ba8d7152dc64314b4439e69fe1576f670ea6a06f74d2bf3aff96bb29",
+      "gitBlob": "c7fd2763d039925edaeaaf57ffd3aa927269c191",
+      "bytes": 2543
+    },
+    {
+      "path": "V6_BO/tests/paper-crash-recovery.test.js",
+      "sha256": "c8c765b13a240918e3b1c4d717b0701c9f398e4fad40de3ddac8561b15fbc6dd",
+      "gitBlob": "84d779608056127eb32c18fad70dd5b4663a37e7",
+      "bytes": 3898
+    },
+    {
+      "path": "V6_BO/src/core/paper-account-ledger.js",
+      "sha256": "fab806a206f961fcca2820cb9b79024de9b185390a3c80d3154dff072ded06d4",
+      "gitBlob": "bb436fe5183539c988f4e876f6bd260df9dedb09",
+      "bytes": 12054
+    },
+    {
+      "path": "V6_BO/src/core/paper-transaction-coordinator.js",
+      "sha256": "fa36f1ed5e8c6a2a920ecf62abd71bb4689fcde0eb5d1a9f1ca6bb07779a63f2",
+      "gitBlob": "925560e82b62997ef96d208661b61b8e7aaaed33",
+      "bytes": 7338
+    },
+    {
+      "path": "V6_BO/src/core/process-file-lock.js",
+      "sha256": "8481786e450c12abdb3d141a86accbc8cc8c0ef4f3719093cc5c7ce3aaae33fa",
+      "gitBlob": "475b5d81011373ef8df529798081ae503816e05a",
+      "bytes": 3468
+    },
+    {
+      "path": "V6_BO/tests/phase4-paper-session-backup-commit.test.js",
+      "sha256": "e27ab10bdbc1debd3b8dae21c86cf64f93495a57c15fec0659b34f1997524b1b",
+      "gitBlob": "5e974b669e845c60a62c148a85d1d4a234558681",
+      "bytes": 4813
+    },
+    {
+      "path": "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js",
+      "sha256": "7a036c7cf054dcd1e1a14dde295a0e4913f109ce1221617f783aee78235b0e8b",
+      "gitBlob": "0d260f6f877318a43dc1a451a0b694de243e2a4f",
+      "bytes": 6391
+    },
+    {
+      "path": "V6_BO/tests/fayo-calendar-reload.test.js",
+      "sha256": "45ca04c02d43473e6af9981fa9e2d5cd8db14537667965aee22c7fe37256f5ff",
+      "gitBlob": "a0756d79da01e12d31b0ce249b00fa41e7eed41b",
+      "bytes": 4316
+    },
+    {
+      "path": "V6_BO/src/core/learning-outcome-integrity.js",
+      "sha256": "b8273d93393d92a07523e482b233886ce3245dda23c0c23879540de397b4e045",
+      "gitBlob": "ca6b8453dc3dc8a80349a35574b3319082301da9",
+      "bytes": 8740
+    },
+    {
+      "path": "V6_BO/src/core/trading-calendar.js",
+      "sha256": "c09992f58875ed69fde2f062f5bf2e94ec872dde22549a02361d73e61e0c2162",
+      "gitBlob": "840e6f3061ffed3ca80e4e38dab46b92c450dcf5",
+      "bytes": 1875
+    },
+    {
+      "path": "V6_BO/src/core/a-share-calendar.js",
+      "sha256": "10ada82f03f7703f9d152ebaedd7fc05e7da508469d01bdd9e625a1c38135a10",
+      "gitBlob": "b38cfc0c389861411bf139f7e43680bb26007533",
+      "bytes": 5416
+    },
+    {
+      "path": "V6_BO/tests/deterministic-clock-stage4.test.js",
+      "sha256": "8c75a9692b90a51b29a0d66c991b2f8b9c9783054e90276a6ee1722fdb5100b2",
+      "gitBlob": "98dfbc11f609d0c3874e2ba4f179e34ccd6f9f78",
+      "bytes": 3414
+    },
+    {
+      "path": "V6_BO/src/core/eastmoney-market-snapshot.js",
+      "sha256": "b5f086c29a19bbff00b2102d84e12dd6827d8bab7869bd1323fff7074745d4b9",
+      "gitBlob": "3f7b622301a5f9b86ba7a0987ff20372b8037e2d",
+      "bytes": 9333
+    },
+    {
+      "path": "V6_BO/scripts/run-full-regression.sh",
+      "sha256": "f56652fa85a54c8350a8f57a6a635e37cc79191c2f87fa6c5e635d9b96120857",
+      "gitBlob": "7f107e46ea7c38ec2a1e6b45bcde7b160ef2103e",
+      "bytes": 2166
+    },
+    {
+      "path": "V6_BO/tests/limit-review-verification.test.js",
+      "sha256": "ccedf250035205193d519de9c4831000985e95ba45541943e200d6e3173c7cd2",
+      "gitBlob": "9cc412490768f1a7def8225da8dade24fcc1b2a3",
+      "bytes": 9644
+    },
+    {
+      "path": "V6_BO/server.js",
+      "sha256": "6168f675234a946dd3ad8e29e2f53ea80f25f67d2137bfdf8bb6c91d7c58ef52",
+      "gitBlob": "65b3b77b33f9984602eab5c011ac51993a42ebb2",
+      "bytes": 2055785
+    }
+  ],
+  "controls": [
+    {
+      "id": "control-01",
+      "originalOwnerLine": "C",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "离线模拟账户追加与恢复",
+      "testPath": "V6_BO/tests/paper-session.test.js",
+      "testName": "append-only account persists, resumes, and reproduces a complete replay",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/historical-validation.js",
+        "V6_BO/src/core/paper-replay.js"
+      ],
+      "originalConditionRefs": [
+        "07.b",
+        "07.c",
+        "07.d",
+        "08.g"
+      ],
+      "proved": "保存加载并追加65→67根后版本1→2；相同67根再次接续不重复升级",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-02",
+      "originalOwnerLine": "C",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "离线模拟账户追加与恢复",
+      "testPath": "V6_BO/tests/paper-session.test.js",
+      "testName": "old candles cannot be silently rewritten, removed, or reassigned",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/historical-validation.js",
+        "V6_BO/src/core/paper-replay.js"
+      ],
+      "originalConditionRefs": [
+        "07.d",
+        "67.c",
+        "68.e"
+      ],
+      "proved": "拒绝旧K线静默改写、缩短和变更来源",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-03",
+      "originalOwnerLine": "C",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "离线模拟账户追加与恢复",
+      "testPath": "V6_BO/tests/paper-session.test.js",
+      "testName": "tampered snapshot and report fail integrity check",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/historical-validation.js",
+        "V6_BO/src/core/paper-replay.js"
+      ],
+      "originalConditionRefs": [
+        "68.e"
+      ],
+      "proved": "篡改快照报告终值后完整性检查拒绝加载",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-04",
+      "originalOwnerLine": "C",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "离线模拟账户追加与恢复",
+      "testPath": "V6_BO/tests/paper-session.test.js",
+      "testName": "account parameters cannot change during resume",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/historical-validation.js",
+        "V6_BO/src/core/paper-replay.js"
+      ],
+      "originalConditionRefs": [
+        "08.c"
+      ],
+      "proved": "恢复时拒绝将maxPositions从2改为3",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-05",
+      "originalOwnerLine": "C",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "离线模拟账户追加与恢复",
+      "testPath": "V6_BO/tests/paper-session.test.js",
+      "testName": "account rejects undated bars instead of inventing session dates",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/historical-validation.js",
+        "V6_BO/src/core/paper-replay.js"
+      ],
+      "originalConditionRefs": [
+        "69.h"
+      ],
+      "proved": "缺失日期的bar被拒绝，不虚构会话日期",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-06",
+      "originalOwnerLine": "C",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "离线模拟账户追加与恢复",
+      "testPath": "V6_BO/tests/paper-session.test.js",
+      "testName": "append-only update rejects inconsistent multi-stock growth",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/historical-validation.js",
+        "V6_BO/src/core/paper-replay.js"
+      ],
+      "originalConditionRefs": [
+        "07.c"
+      ],
+      "proved": "两股历史追加长度不一致被拒绝",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-07",
+      "originalOwnerLine": "A",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "显式备份恢复入口",
+      "testPath": "V6_BO/tests/paper-recovery.test.js",
+      "testName": "每次版本更新前保留可校验备份，损坏后需要显式恢复",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/account-process-lock.js"
+      ],
+      "originalConditionRefs": [
+        "07.b",
+        "07.d",
+        "68.e",
+        "72.e"
+      ],
+      "proved": "每次更新保留前一版本备份；有效主文件禁止回滚，损坏后仅显式恢复",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-08",
+      "originalOwnerLine": "A",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "显式备份恢复入口",
+      "testPath": "V6_BO/tests/paper-recovery.test.js",
+      "testName": "拒绝用损坏账户覆盖备份、拒绝跳版本及符号链接目标",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/account-process-lock.js"
+      ],
+      "originalConditionRefs": [
+        "68.e"
+      ],
+      "proved": "拒绝跳版本及损坏当前账户继续覆盖备份；测试标题中的符号链接不代替具体断言",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-09",
+      "originalOwnerLine": "A",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "显式备份恢复入口",
+      "testPath": "V6_BO/tests/paper-recovery.test.js",
+      "testName": "账户备份路径不允许符号链接",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/account-process-lock.js"
+      ],
+      "originalConditionRefs": [
+        "68.e"
+      ],
+      "proved": "备份路径为符号链接时拒绝保存",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-10",
+      "originalOwnerLine": "A",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "临时模拟账本三阶段SIGKILL",
+      "testPath": "V6_BO/tests/paper-crash-recovery.test.js",
+      "testName": "SIGKILL 提交前: recovery yields one complete state and retry is idempotent",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-account-ledger.js",
+        "V6_BO/src/core/paper-transaction-coordinator.js",
+        "V6_BO/src/core/process-file-lock.js"
+      ],
+      "originalConditionRefs": [
+        "67.a",
+        "67.b",
+        "67.c",
+        "67.d",
+        "72.c",
+        "72.e"
+      ],
+      "proved": "提交前子进程收到真实SIGKILL；恢复一次完整成交，现金8999、事件1条，第二次恢复0条",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。 三次SIGKILL不解释真实SIGABRT/OOM或生产崩溃根因；未在本轮再次发送信号。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-11",
+      "originalOwnerLine": "A",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "临时模拟账本三阶段SIGKILL",
+      "testPath": "V6_BO/tests/paper-crash-recovery.test.js",
+      "testName": "SIGKILL 写入中: recovery yields one complete state and retry is idempotent",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-account-ledger.js",
+        "V6_BO/src/core/paper-transaction-coordinator.js",
+        "V6_BO/src/core/process-file-lock.js"
+      ],
+      "originalConditionRefs": [
+        "67.a",
+        "67.b",
+        "67.c",
+        "67.d",
+        "68.c",
+        "68.e",
+        "68.f",
+        "72.c",
+        "72.e"
+      ],
+      "proved": "写入中真实SIGKILL；同样恢复一次且幂等，并保留中断tmp供检查",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。 三次SIGKILL不解释真实SIGABRT/OOM或生产崩溃根因；未在本轮再次发送信号。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-12",
+      "originalOwnerLine": "A",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "临时模拟账本三阶段SIGKILL",
+      "testPath": "V6_BO/tests/paper-crash-recovery.test.js",
+      "testName": "SIGKILL 提交后响应前: recovery yields one complete state and retry is idempotent",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-account-ledger.js",
+        "V6_BO/src/core/paper-transaction-coordinator.js",
+        "V6_BO/src/core/process-file-lock.js"
+      ],
+      "originalConditionRefs": [
+        "67.a",
+        "67.b",
+        "67.c",
+        "67.d",
+        "72.c",
+        "72.e"
+      ],
+      "proved": "提交后响应前真实SIGKILL；重启恢复不重复计账或扣款",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。 三次SIGKILL不解释真实SIGABRT/OOM或生产崩溃根因；未在本轮再次发送信号。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-13",
+      "originalOwnerLine": "A",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "临时模拟账本三阶段SIGKILL",
+      "testPath": "V6_BO/tests/paper-crash-recovery.test.js",
+      "testName": "corrupted authoritative ledger is rejected on startup and recovery; it is never reset",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-account-ledger.js",
+        "V6_BO/src/core/paper-transaction-coordinator.js",
+        "V6_BO/src/core/process-file-lock.js"
+      ],
+      "originalConditionRefs": [
+        "67.c",
+        "68.e"
+      ],
+      "proved": "截断权威账本后恢复拒绝，原损坏字节未被重置",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。 三次SIGKILL不解释真实SIGABRT/OOM或生产崩溃根因；未在本轮再次发送信号。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-14",
+      "originalOwnerLine": "A",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "备份发布与最终主文件提交保护",
+      "testPath": "V6_BO/tests/phase4-paper-session-backup-commit.test.js",
+      "testName": "normal save retains exactly the previous primary bytes and supports restart and explicit recovery",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/account-process-lock.js"
+      ],
+      "originalConditionRefs": [
+        "07.b",
+        "07.d",
+        "68.e",
+        "72.e"
+      ],
+      "proved": "正常第三版本保存保留上一主文件精确字节；损坏后显式恢复至版本2",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-15",
+      "originalOwnerLine": "A",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "备份发布与最终主文件提交保护",
+      "testPath": "V6_BO/tests/phase4-paper-session-backup-commit.test.js",
+      "testName": "backup altered at its publish boundary cannot be accepted as the previous primary",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/account-process-lock.js"
+      ],
+      "originalConditionRefs": [
+        "68.e",
+        "68.f"
+      ],
+      "proved": "备份发布边界被改字节时拒绝最终提交，旧主文件版本2不变",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-16",
+      "originalOwnerLine": "A",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "备份发布与最终主文件提交保护",
+      "testPath": "V6_BO/tests/phase4-paper-session-backup-commit.test.js",
+      "testName": "a backup appearing during first initialization requires explicit review and cannot be ignored",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/account-process-lock.js"
+      ],
+      "originalConditionRefs": [
+        "68.e"
+      ],
+      "proved": "首次初始化途中出现备份必须核查，不覆盖既有备份或建立新主文件",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-17",
+      "originalOwnerLine": "A",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "备份发布与最终主文件提交保护",
+      "testPath": "V6_BO/tests/phase4-paper-session-backup-commit.test.js",
+      "testName": "failed primary rename leaves the original account and its newly verified backup intact",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/account-process-lock.js"
+      ],
+      "originalConditionRefs": [
+        "68.b",
+        "68.e",
+        "68.f"
+      ],
+      "proved": "注入主文件rename EIO失败，主文件和已验证备份不变，随后可正常重试",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-18",
+      "originalOwnerLine": "A",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "备份发布与最终主文件提交保护",
+      "testPath": "V6_BO/tests/phase4-paper-session-backup-commit.test.js",
+      "testName": "original kernel guard still blocks a competing save before any backup or primary change",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/account-process-lock.js"
+      ],
+      "originalConditionRefs": [
+        "68.d",
+        "68.e"
+      ],
+      "proved": "已有内核guard阻止竞争保存；主文件与备份字节均不变",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-19",
+      "originalOwnerLine": "A",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "备份发布与最终主文件提交保护",
+      "testPath": "V6_BO/tests/phase4-paper-session-backup-commit.test.js",
+      "testName": "save refuses final primary commit after newly published backup is replaced inode",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/account-process-lock.js"
+      ],
+      "originalConditionRefs": [
+        "68.e",
+        "68.f"
+      ],
+      "proved": "最终提交前备份inode被替换，保存拒绝且主文件版本2不变",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-20",
+      "originalOwnerLine": "A",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "备份发布与最终主文件提交保护",
+      "testPath": "V6_BO/tests/phase4-paper-session-backup-commit.test.js",
+      "testName": "save refuses final primary commit after newly published backup is deleted backup",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/account-process-lock.js"
+      ],
+      "originalConditionRefs": [
+        "68.e",
+        "68.f"
+      ],
+      "proved": "最终提交前备份被删除，保存拒绝且主文件版本2不变",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-21",
+      "originalOwnerLine": "A",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "备份发布与最终主文件提交保护",
+      "testPath": "V6_BO/tests/phase4-paper-session-backup-commit.test.js",
+      "testName": "save refuses final primary commit after newly published backup is changed bytes in the same inode",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/account-process-lock.js"
+      ],
+      "originalConditionRefs": [
+        "68.e",
+        "68.f"
+      ],
+      "proved": "最终提交前同inode备份字节被修改，保存拒绝且主文件版本2不变",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-22",
+      "originalOwnerLine": "A",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "恢复完整性及I/O边界",
+      "testPath": "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js",
+      "testName": "session save and explicit recovery share the original kernel account guard",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/account-process-lock.js"
+      ],
+      "originalConditionRefs": [
+        "68.d",
+        "68.e",
+        "72.e"
+      ],
+      "proved": "保存与显式恢复共用内核guard；持锁拒绝写，解锁后可恢复",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-23",
+      "originalOwnerLine": "A",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "恢复完整性及I/O边界",
+      "testPath": "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js",
+      "testName": "corrupt existing backup is preserved instead of overwritten by a new snapshot",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/account-process-lock.js"
+      ],
+      "originalConditionRefs": [
+        "68.e"
+      ],
+      "proved": "损坏备份保留原字节，既不被新快照覆盖也不用于恢复",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-24",
+      "originalOwnerLine": "A",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "恢复完整性及I/O边界",
+      "testPath": "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js",
+      "testName": "a valid but unrelated backup is never silently replaced",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/account-process-lock.js"
+      ],
+      "originalConditionRefs": [
+        "68.e"
+      ],
+      "proved": "合法但属于另一证券的备份不被静默替换",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-25",
+      "originalOwnerLine": "A",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "恢复完整性及I/O边界",
+      "testPath": "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js",
+      "testName": "missing primary with a preserved backup requires explicit recovery, not initialization",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/account-process-lock.js"
+      ],
+      "originalConditionRefs": [
+        "07.b",
+        "68.e",
+        "72.e"
+      ],
+      "proved": "主文件缺失且备份存在时禁止重新初始化；dry-run不变目录，仅显式恢复",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-26",
+      "originalOwnerLine": "A",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "恢复完整性及I/O边界",
+      "testPath": "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js",
+      "testName": "read-only session loader refuses symlink and oversized sparse file before reading payload",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/account-process-lock.js"
+      ],
+      "originalConditionRefs": [
+        "68.e"
+      ],
+      "proved": "只读加载拒绝符号链接与60MiB+1稀疏文件，超界文件payload读取次数0",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-27",
+      "originalOwnerLine": "A",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "恢复完整性及I/O边界",
+      "testPath": "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js",
+      "testName": "an unreadable current snapshot is an I/O failure, not permission to restore an older account",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/account-process-lock.js"
+      ],
+      "originalConditionRefs": [
+        "68.b",
+        "68.e"
+      ],
+      "proved": "当前快照读取注入EIO时不回退旧账户，不创建corrupt归档",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-28",
+      "originalOwnerLine": "A",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "恢复完整性及I/O边界",
+      "testPath": "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js",
+      "testName": "a failed final recovery rename leaves the damaged primary at its original name and preserves an exact archive",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/account-process-lock.js"
+      ],
+      "originalConditionRefs": [
+        "68.b",
+        "68.e",
+        "68.f",
+        "72.e"
+      ],
+      "proved": "恢复最终rename注入EIO，损坏主文件仍原名并保留精确归档；重试才恢复",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-29",
+      "originalOwnerLine": "A",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "恢复完整性及I/O边界",
+      "testPath": "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js",
+      "testName": "a backup replaced after validation cannot be re-read as unchecked recovery data",
+      "implementationPaths": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/account-process-lock.js"
+      ],
+      "originalConditionRefs": [
+        "68.e",
+        "72.e"
+      ],
+      "proved": "备份校验后被替换，拒绝重读未验证字节；保留损坏主文件，恢复原备份后可重试",
+      "knownLimits": "只证明源码中指定的临时合成账户/文件夹具；不代表生产账户、所有文件系统、断电或复合故障。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-30",
+      "originalOwnerLine": "C",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "合成交易日历热更与复盘日期",
+      "testPath": "V6_BO/tests/fayo-calendar-reload.test.js",
+      "testName": "initial unavailable calendar recovers without restarting",
+      "implementationPaths": [
+        "V6_BO/src/core/learning-outcome-integrity.js",
+        "V6_BO/src/core/trading-calendar.js",
+        "V6_BO/src/core/a-share-calendar.js"
+      ],
+      "originalConditionRefs": [
+        "69.h"
+      ],
+      "proved": "日历开始不可用时nextDay未知，写入合成日历后无需进程重启即可恢复",
+      "knownLimits": "仅合成日历、注入时钟/模拟分页与所断言日期行为；不是实际交易所日历认证、真实采集或全业务扫描/通知生命周期。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-31",
+      "originalOwnerLine": "C",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "合成交易日历热更与复盘日期",
+      "testPath": "V6_BO/tests/fayo-calendar-reload.test.js",
+      "testName": "atomic calendar extension crosses year only with explicit sessions",
+      "implementationPaths": [
+        "V6_BO/src/core/learning-outcome-integrity.js",
+        "V6_BO/src/core/trading-calendar.js",
+        "V6_BO/src/core/a-share-calendar.js"
+      ],
+      "originalConditionRefs": [
+        "69.c",
+        "69.d",
+        "69.e",
+        "69.h"
+      ],
+      "proved": "跨2026/2027年仅在显式合成开市日提供后推进；未覆盖日期保持未知",
+      "knownLimits": "仅合成日历、注入时钟/模拟分页与所断言日期行为；不是实际交易所日历认证、真实采集或全业务扫描/通知生命周期。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-32",
+      "originalOwnerLine": "C",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "合成交易日历热更与复盘日期",
+      "testPath": "V6_BO/tests/fayo-calendar-reload.test.js",
+      "testName": "invalid replacement and deletion invalidate the previous successful snapshot",
+      "implementationPaths": [
+        "V6_BO/src/core/learning-outcome-integrity.js",
+        "V6_BO/src/core/trading-calendar.js",
+        "V6_BO/src/core/a-share-calendar.js"
+      ],
+      "originalConditionRefs": [
+        "69.h"
+      ],
+      "proved": "日历被无效正文替换或删除后旧成功快照失效，不沿用旧结论",
+      "knownLimits": "仅合成日历、注入时钟/模拟分页与所断言日期行为；不是实际交易所日历认证、真实采集或全业务扫描/通知生命周期。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-33",
+      "originalOwnerLine": "C",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "合成交易日历热更与复盘日期",
+      "testPath": "V6_BO/tests/fayo-calendar-reload.test.js",
+      "testName": "a same-size calendar correction with preserved mtime is not hidden by cache",
+      "implementationPaths": [
+        "V6_BO/src/core/learning-outcome-integrity.js",
+        "V6_BO/src/core/trading-calendar.js",
+        "V6_BO/src/core/a-share-calendar.js"
+      ],
+      "originalConditionRefs": [
+        "69.h"
+      ],
+      "proved": "同大小且mtime保留的合成日历修订仍可见，不能被缓存遮蔽",
+      "knownLimits": "仅合成日历、注入时钟/模拟分页与所断言日期行为；不是实际交易所日历认证、真实采集或全业务扫描/通知生命周期。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-34",
+      "originalOwnerLine": "C",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "合成交易日历热更与复盘日期",
+      "testPath": "V6_BO/tests/fayo-calendar-reload.test.js",
+      "testName": "changing the operator-selected file does not retain the former calendar",
+      "implementationPaths": [
+        "V6_BO/src/core/learning-outcome-integrity.js",
+        "V6_BO/src/core/trading-calendar.js",
+        "V6_BO/src/core/a-share-calendar.js"
+      ],
+      "originalConditionRefs": [
+        "69.h"
+      ],
+      "proved": "切换操作者指定日历文件后不沿用旧文件内容",
+      "knownLimits": "仅合成日历、注入时钟/模拟分页与所断言日期行为；不是实际交易所日历认证、真实采集或全业务扫描/通知生命周期。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-35",
+      "originalOwnerLine": "C",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "合成交易日历热更与复盘日期",
+      "testPath": "V6_BO/tests/fayo-calendar-reload.test.js",
+      "testName": "outcome eligibility follows corrected dates, never substitutes a later available bar",
+      "implementationPaths": [
+        "V6_BO/src/core/learning-outcome-integrity.js",
+        "V6_BO/src/core/trading-calendar.js",
+        "V6_BO/src/core/a-share-calendar.js"
+      ],
+      "originalConditionRefs": [
+        "69.h"
+      ],
+      "proved": "复盘目标严格依修订后日历，缺目标日不可拿更晚bar替代；日历坏后既有标签不再有效",
+      "knownLimits": "仅合成日历、注入时钟/模拟分页与所断言日期行为；不是实际交易所日历认证、真实采集或全业务扫描/通知生命周期。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-36",
+      "originalOwnerLine": "C",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "注入时钟与市场跨日",
+      "testPath": "V6_BO/tests/deterministic-clock-stage4.test.js",
+      "testName": "M03 北京时间午夜边界：UTC 同日 16:00 即是北京次日",
+      "implementationPaths": [
+        "V6_BO/src/core/a-share-calendar.js",
+        "V6_BO/src/core/eastmoney-market-snapshot.js"
+      ],
+      "originalConditionRefs": [
+        "69.b"
+      ],
+      "proved": "北京时间日界固定UTC16:00；无效日期拒绝，不依赖UTC日界",
+      "knownLimits": "仅合成日历、注入时钟/模拟分页与所断言日期行为；不是实际交易所日历认证、真实采集或全业务扫描/通知生命周期。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-37",
+      "originalOwnerLine": "C",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "注入时钟与市场跨日",
+      "testPath": "V6_BO/tests/deterministic-clock-stage4.test.js",
+      "testName": "M03 设备时区无关：任意 TZ 下北京日历标签一致（子进程隔离）",
+      "implementationPaths": [
+        "V6_BO/src/core/a-share-calendar.js",
+        "V6_BO/src/core/eastmoney-market-snapshot.js"
+      ],
+      "originalConditionRefs": [
+        "69.b"
+      ],
+      "proved": "4种TZ独立子进程得到同一北京时间日期标签",
+      "knownLimits": "仅合成日历、注入时钟/模拟分页与所断言日期行为；不是实际交易所日历认证、真实采集或全业务扫描/通知生命周期。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-38",
+      "originalOwnerLine": "C",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "注入时钟与市场跨日",
+      "testPath": "V6_BO/tests/deterministic-clock-stage4.test.js",
+      "testName": "M03 注入时钟回拨被分页采样拒绝，不产出混合快照",
+      "implementationPaths": [
+        "V6_BO/src/core/a-share-calendar.js",
+        "V6_BO/src/core/eastmoney-market-snapshot.js"
+      ],
+      "originalConditionRefs": [
+        "69.a",
+        "69.g"
+      ],
+      "proved": "注入分页采样时钟倒退一分钟被拒绝，不产出混合快照",
+      "knownLimits": "仅合成日历、注入时钟/模拟分页与所断言日期行为；不是实际交易所日历认证、真实采集或全业务扫描/通知生命周期。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-39",
+      "originalOwnerLine": "C",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "注入时钟与市场跨日",
+      "testPath": "V6_BO/tests/deterministic-clock-stage4.test.js",
+      "testName": "M03 分页跨越北京午夜（市场日切换）拒绝混合快照",
+      "implementationPaths": [
+        "V6_BO/src/core/a-share-calendar.js",
+        "V6_BO/src/core/eastmoney-market-snapshot.js"
+      ],
+      "originalConditionRefs": [
+        "69.b",
+        "69.g"
+      ],
+      "proved": "注入分页跨北京午夜被拒绝，不拼接跨市场日期快照",
+      "knownLimits": "仅合成日历、注入时钟/模拟分页与所断言日期行为；不是实际交易所日历认证、真实采集或全业务扫描/通知生命周期。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-40",
+      "originalOwnerLine": "C",
+      "ownerBasis": "按AGENTS既有C实现/A安全复核职责保留；DTL只复用，不重新认领生产修复；历史具体PR作者未另行认证",
+      "group": "注入时钟与市场跨日",
+      "testPath": "V6_BO/tests/deterministic-clock-stage4.test.js",
+      "testName": "M03 冻结时钟下正常分页通过；时钟缺省且注入 now 时按冻结语义工作",
+      "implementationPaths": [
+        "V6_BO/src/core/a-share-calendar.js",
+        "V6_BO/src/core/eastmoney-market-snapshot.js"
+      ],
+      "originalConditionRefs": [
+        "08.g",
+        "69.b"
+      ],
+      "proved": "冻结now的101只合成两页快照可组装；无真实采集",
+      "knownLimits": "仅合成日历、注入时钟/模拟分页与所断言日期行为；不是实际交易所日历认证、真实采集或全业务扫描/通知生命周期。",
+      "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    },
+    {
+      "id": "control-41",
+      "originalOwnerLine": "C",
+      "ownerBasis": "原server原子写与公开证据回执控制由C实现；A独立安全复核职责保留；DTL仅复用，不重新认领生产修复或虚构历史PR作者",
+      "group": "原server原子写的真实内核ENOSPC夹具",
+      "testPath": "V6_BO/tests/limit-review-verification.test.js",
+      "testName": "真实内核ENOSPC拒写保留原文件，并通过可选回执返回磁盘原因",
+      "implementationPaths": [
+        "V6_BO/server.js"
+      ],
+      "originalConditionRefs": [
+        "68.a",
+        "68.b",
+        "68.e"
+      ],
+      "proved": "原测试提取准确server atomicWrite，在临时目录将snapshot.json.tmp指向/dev/full；真实内核ENOSPC令写入返回false、可选回执cause.code为ENOSPC，原文件original字节不变且tmp清理",
+      "knownLimits": "已有Linux /dev/full内核拒写夹具，原CI通过行没有SKIP；不是填满真实磁盘卷、生产快照或保护所有原始信号，不覆盖所有文件系统、断电和复合故障。本轮未运行此测试/内核写入。",
+      "evidenceKind": "existing-kernel-ENOSPC-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
+    }
+  ],
+  "originalItems": [
+    {
+      "id": 7,
+      "originalNumber": "07",
+      "title": "实验状态持久化",
+      "conditions": [
+        {
+          "id": "07.a",
+          "requirement": "支持实验暂停",
+          "controlRefs": [],
+          "status": "本组未绑定直接证明；不能由其他小控制代签",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "07.b",
+          "requirement": "支持实验恢复",
+          "controlRefs": [
+            "control-01",
+            "control-07",
+            "control-14",
+            "control-25"
+          ],
+          "status": "既有局部控制有准确通过证据；本包不作整条件签收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "07.c",
+          "requirement": "支持断点接续",
+          "controlRefs": [
+            "control-01",
+            "control-06"
+          ],
+          "status": "既有局部控制有准确通过证据；本包不作整条件签收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "07.d",
+          "requirement": "支持结果保存",
+          "controlRefs": [
+            "control-01",
+            "control-02",
+            "control-07",
+            "control-14"
+          ],
+          "status": "既有局部控制有准确通过证据；本包不作整条件签收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "07.e",
+          "requirement": "环境中断不丢失全部已完成长实验状态",
+          "controlRefs": [],
+          "status": "本组未绑定直接证明；不能由其他小控制代签",
+          "wholeConditionAcceptedByThisProjection": false
+        }
+      ],
+      "specificRemainingGap": "现有paper-session是在已保存批次/追加日线的边界恢复，未证明任意长实验盘中暂停/逐任务断点/所有环境中断不丢进度。",
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 8,
+      "originalNumber": "08",
+      "title": "实验可复现性",
+      "conditions": [
+        {
+          "id": "08.a",
+          "requirement": "保存实验版本",
+          "controlRefs": [
+            "control-01",
+            "control-02",
+            "control-03",
+            "control-04",
+            "control-05",
+            "control-06",
+            "control-07",
+            "control-08",
+            "control-09",
+            "control-10",
+            "control-11",
+            "control-12",
+            "control-13",
+            "control-14",
+            "control-15",
+            "control-16",
+            "control-17",
+            "control-18",
+            "control-19",
+            "control-20",
+            "control-21",
+            "control-22",
+            "control-23",
+            "control-24",
+            "control-25",
+            "control-26",
+            "control-27",
+            "control-28",
+            "control-29",
+            "control-30",
+            "control-31",
+            "control-32",
+            "control-33",
+            "control-34",
+            "control-35",
+            "control-36",
+            "control-37",
+            "control-38",
+            "control-39",
+            "control-40"
+          ],
+          "status": "准确Git源码及固定夹具版本/输入/日期已随本包绑定；不代完整实验版本管理验收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "08.b",
+          "requirement": "保存数据身份",
+          "controlRefs": [
+            "control-01",
+            "control-02",
+            "control-03",
+            "control-04",
+            "control-05",
+            "control-06",
+            "control-07",
+            "control-08",
+            "control-09",
+            "control-10",
+            "control-11",
+            "control-12",
+            "control-13",
+            "control-14",
+            "control-15",
+            "control-16",
+            "control-17",
+            "control-18",
+            "control-19",
+            "control-20",
+            "control-21",
+            "control-22",
+            "control-23",
+            "control-24",
+            "control-25",
+            "control-26",
+            "control-27",
+            "control-28",
+            "control-29",
+            "control-30",
+            "control-31",
+            "control-32",
+            "control-33",
+            "control-34",
+            "control-35",
+            "control-36",
+            "control-37",
+            "control-38",
+            "control-39",
+            "control-40"
+          ],
+          "status": "准确Git源码及固定夹具版本/输入/日期已随本包绑定；不代完整实验版本管理验收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "08.c",
+          "requirement": "保存参数",
+          "controlRefs": [
+            "control-04"
+          ],
+          "status": "既有局部控制有准确通过证据；本包不作整条件签收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "08.d",
+          "requirement": "保存随机种子或明确无随机抽样",
+          "controlRefs": [],
+          "status": "本包无新增随机市场抽样；原测试临时路径含随机名，不据此虚构完整实验随机种子登记",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "08.e",
+          "requirement": "保存时间范围",
+          "controlRefs": [
+            "control-01",
+            "control-02",
+            "control-03",
+            "control-04",
+            "control-05",
+            "control-06",
+            "control-07",
+            "control-08",
+            "control-09",
+            "control-10",
+            "control-11",
+            "control-12",
+            "control-13",
+            "control-14",
+            "control-15",
+            "control-16",
+            "control-17",
+            "control-18",
+            "control-19",
+            "control-20",
+            "control-21",
+            "control-22",
+            "control-23",
+            "control-24",
+            "control-25",
+            "control-26",
+            "control-27",
+            "control-28",
+            "control-29",
+            "control-30",
+            "control-31",
+            "control-32",
+            "control-33",
+            "control-34",
+            "control-35",
+            "control-36",
+            "control-37",
+            "control-38",
+            "control-39",
+            "control-40"
+          ],
+          "status": "准确Git源码及固定夹具版本/输入/日期已随本包绑定；不代完整实验版本管理验收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "08.f",
+          "requirement": "保存运行环境",
+          "controlRefs": [],
+          "status": "准确CI与原runner源码可追溯；本包未独立保存原作业完整硬件/运行环境，仍有缺口",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "08.g",
+          "requirement": "相同输入和相同版本能复现对应结果",
+          "controlRefs": [
+            "control-01",
+            "control-40"
+          ],
+          "status": "既有局部控制有准确通过证据；本包不作整条件签收",
+          "wholeConditionAcceptedByThisProjection": false
+        }
+      ],
+      "specificRemainingGap": "本次固定准确CI源码与通过行可追溯，并复用指定确定性夹具；未重跑历史市场或跨环境/全部输入复现，未独立记录原runner完整硬件环境。",
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 67,
+      "originalNumber": "67",
+      "title": "进程崩溃及重启实验",
+      "conditions": [
+        {
+          "id": "67.a",
+          "requirement": "隔离验证异常退出",
+          "controlRefs": [
+            "control-10",
+            "control-11",
+            "control-12"
+          ],
+          "status": "既有局部控制有准确通过证据；本包不作整条件签收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "67.b",
+          "requirement": "隔离验证任务恢复",
+          "controlRefs": [
+            "control-10",
+            "control-11",
+            "control-12"
+          ],
+          "status": "既有局部控制有准确通过证据；本包不作整条件签收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "67.c",
+          "requirement": "保护历史记录",
+          "controlRefs": [
+            "control-02",
+            "control-10",
+            "control-11",
+            "control-12",
+            "control-13"
+          ],
+          "status": "既有局部控制有准确通过证据；本包不作整条件签收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "67.d",
+          "requirement": "防护重复任务",
+          "controlRefs": [
+            "control-10",
+            "control-11",
+            "control-12"
+          ],
+          "status": "既有局部控制有准确通过证据；本包不作整条件签收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "67.e",
+          "requirement": "继承SIGABRT相关已有研究证据",
+          "controlRefs": [],
+          "status": "本组未绑定直接证明；不能由其他小控制代签",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "67.f",
+          "requirement": "继承OOM相关已有研究证据",
+          "controlRefs": [],
+          "status": "本组未绑定直接证明；不能由其他小控制代签",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "67.g",
+          "requirement": "人工崩溃不冒真实生产根因",
+          "controlRefs": [],
+          "status": "本组未绑定直接证明；不能由其他小控制代签",
+          "wholeConditionAcceptedByThisProjection": false
+        }
+      ],
+      "specificRemainingGap": "仅临时合成账户子进程SIGKILL及重启幂等；SIGABRT/OOM已有研究索引尚未在此包定位，真实生产根因、全系统任务恢复未证。",
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 68,
+      "originalNumber": "68",
+      "title": "存储异常实验",
+      "conditions": [
+        {
+          "id": "68.a",
+          "requirement": "模拟磁盘空间不足",
+          "controlRefs": [
+            "control-41"
+          ],
+          "status": "已绑定真实内核ENOSPC临时原子写拒绝及原字节保全；不是填满生产卷或全系统存储验收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "68.b",
+          "requirement": "模拟文件写入失败",
+          "controlRefs": [
+            "control-17",
+            "control-27",
+            "control-28",
+            "control-41"
+          ],
+          "status": "既有局部控制有准确通过证据；本包不作整条件签收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "68.c",
+          "requirement": "模拟部分写入",
+          "controlRefs": [
+            "control-11"
+          ],
+          "status": "既有局部控制有准确通过证据；本包不作整条件签收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "68.d",
+          "requirement": "模拟并发保存",
+          "controlRefs": [
+            "control-18",
+            "control-22"
+          ],
+          "status": "既有局部控制有准确通过证据；本包不作整条件签收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "68.e",
+          "requirement": "验证历史记录受到保护",
+          "controlRefs": [
+            "control-02",
+            "control-03",
+            "control-07",
+            "control-08",
+            "control-09",
+            "control-11",
+            "control-13",
+            "control-14",
+            "control-15",
+            "control-16",
+            "control-17",
+            "control-18",
+            "control-19",
+            "control-20",
+            "control-21",
+            "control-22",
+            "control-23",
+            "control-24",
+            "control-25",
+            "control-26",
+            "control-27",
+            "control-28",
+            "control-29",
+            "control-41"
+          ],
+          "status": "既有局部控制有准确通过证据；本包不作整条件签收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "68.f",
+          "requirement": "验证任务状态受到保护",
+          "controlRefs": [
+            "control-11",
+            "control-15",
+            "control-17",
+            "control-19",
+            "control-20",
+            "control-21",
+            "control-28"
+          ],
+          "status": "既有局部控制有准确通过证据；本包不作整条件签收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "68.g",
+          "requirement": "验证原始信号受到保护",
+          "controlRefs": [],
+          "status": "本组未绑定直接证明；不能由其他小控制代签",
+          "wholeConditionAcceptedByThisProjection": false
+        }
+      ],
+      "specificRemainingGap": "已有精确/dev/full真实内核ENOSPC、EIO、临时半写、竞争guard、备份变化/恢复失败控制；ENOSPC只证明临时原子写失败保全，未填满真实卷。原始信号全链保护、所有文件系统与多故障组合仍未覆盖。",
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 69,
+      "originalNumber": "69",
+      "title": "时间及交易日历异常",
+      "conditions": [
+        {
+          "id": "69.a",
+          "requirement": "研究时钟漂移",
+          "controlRefs": [
+            "control-38"
+          ],
+          "status": "既有局部控制有准确通过证据；本包不作整条件签收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "69.b",
+          "requirement": "研究跨日",
+          "controlRefs": [
+            "control-36",
+            "control-37",
+            "control-39",
+            "control-40"
+          ],
+          "status": "既有局部控制有准确通过证据；本包不作整条件签收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "69.c",
+          "requirement": "研究跨年",
+          "controlRefs": [
+            "control-31"
+          ],
+          "status": "既有局部控制有准确通过证据；本包不作整条件签收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "69.d",
+          "requirement": "研究节假日",
+          "controlRefs": [
+            "control-31"
+          ],
+          "status": "既有局部控制有准确通过证据；本包不作整条件签收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "69.e",
+          "requirement": "研究休市",
+          "controlRefs": [
+            "control-31"
+          ],
+          "status": "既有局部控制有准确通过证据；本包不作整条件签收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "69.f",
+          "requirement": "研究交易阶段切换错误",
+          "controlRefs": [],
+          "status": "本组未绑定直接证明；不能由其他小控制代签",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "69.g",
+          "requirement": "避免错误扫描",
+          "controlRefs": [
+            "control-38",
+            "control-39"
+          ],
+          "status": "既有局部控制有准确通过证据；本包不作整条件签收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "69.h",
+          "requirement": "避免错误复盘",
+          "controlRefs": [
+            "control-05",
+            "control-30",
+            "control-31",
+            "control-32",
+            "control-33",
+            "control-34",
+            "control-35"
+          ],
+          "status": "既有局部控制有准确通过证据；本包不作整条件签收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "69.i",
+          "requirement": "避免旧信号复活",
+          "controlRefs": [],
+          "status": "本组未绑定直接证明；不能由其他小控制代签",
+          "wholeConditionAcceptedByThisProjection": false
+        }
+      ],
+      "specificRemainingGap": "已覆盖注入倒退/跨日/跨年/合成闭市日期与复盘目标修订；未覆盖全部交易阶段切换、真实假日日历认证及旧信号全生命周期复活防护。",
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 72,
+      "originalNumber": "72",
+      "title": "关键业务黄金样本",
+      "conditions": [
+        {
+          "id": "72.a",
+          "requirement": "黄金样本覆盖正常行情",
+          "controlRefs": [],
+          "status": "本组未绑定直接证明；不能由其他小控制代签",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "72.b",
+          "requirement": "黄金样本覆盖极端行情",
+          "controlRefs": [],
+          "status": "本组未绑定直接证明；不能由其他小控制代签",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "72.c",
+          "requirement": "黄金样本覆盖失败路径",
+          "controlRefs": [
+            "control-10",
+            "control-11",
+            "control-12"
+          ],
+          "status": "既有局部控制有准确通过证据；本包不作整条件签收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "72.d",
+          "requirement": "黄金样本覆盖合法零结果",
+          "controlRefs": [],
+          "status": "本组未绑定直接证明；不能由其他小控制代签",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "72.e",
+          "requirement": "黄金样本覆盖恢复场景",
+          "controlRefs": [
+            "control-07",
+            "control-10",
+            "control-11",
+            "control-12",
+            "control-14",
+            "control-22",
+            "control-25",
+            "control-28",
+            "control-29"
+          ],
+          "status": "既有局部控制有准确通过证据；本包不作整条件签收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "72.f",
+          "requirement": "历史业务样本可复用",
+          "controlRefs": [],
+          "status": "本组未绑定直接证明；不能由其他小控制代签",
+          "wholeConditionAcceptedByThisProjection": false
+        }
+      ],
+      "specificRemainingGap": "既有合成失败与恢复路径可复用，不是实际历史正常/极端行情或真实合法零入选全集，不签全业务金样本。",
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 73,
+      "originalNumber": "73",
+      "title": "自动回归场景库",
+      "conditions": [
+        {
+          "id": "73.a",
+          "requirement": "将长期有价值场景纳入现有回归",
+          "controlRefs": [
+            "control-01",
+            "control-02",
+            "control-03",
+            "control-04",
+            "control-05",
+            "control-06",
+            "control-07",
+            "control-08",
+            "control-09",
+            "control-10",
+            "control-11",
+            "control-12",
+            "control-13",
+            "control-14",
+            "control-15",
+            "control-16",
+            "control-17",
+            "control-18",
+            "control-19",
+            "control-20",
+            "control-21",
+            "control-22",
+            "control-23",
+            "control-24",
+            "control-25",
+            "control-26",
+            "control-27",
+            "control-28",
+            "control-29",
+            "control-30",
+            "control-31",
+            "control-32",
+            "control-33",
+            "control-34",
+            "control-35",
+            "control-36",
+            "control-37",
+            "control-38",
+            "control-39",
+            "control-40"
+          ],
+          "status": "既有局部控制有准确通过证据；本包不作整条件签收",
+          "wholeConditionAcceptedByThisProjection": false
+        },
+        {
+          "id": "73.b",
+          "requirement": "避免重复人工设计",
+          "controlRefs": [],
+          "status": "本组未绑定直接证明；不能由其他小控制代签",
+          "wholeConditionAcceptedByThisProjection": false
+        }
+      ],
+      "specificRemainingGap": "这些测试已存在原tests/*.test.js发现机制，准确CI通过；本轮只映射复用，不新建场景或证明每次升级无需设计新边界。",
+      "wholeItemAccepted": false
+    }
+  ],
+  "safety": {
+    "testsExecutedByThisTask": 0,
+    "faultsInjectedByThisTask": 0,
+    "marketComputationsExecutedByThisTask": 0,
+    "productionChanged": false,
+    "canTrade": false,
+    "canNotify": false,
+    "feesAdded": false
+  },
+  "limits": [
+    "41条是既有CI测试通过行复用，不是新做41个实验、41个市场样本或故障发生预测。",
+    "测试名称不是全部证据，证明以准确e10源码断言为准；含标题与实断言不完全同范围的控制已缩小说明。",
+    "原A/C控制与职责保留，DTL不接管正式账户/生产故障/发布；本包不修改原80投影或原182/Radar分母。",
+    "本地Git必须保留准确e10对象；浅克隆缺对象时校验失败，不能推定原测试失败或补造源码。",
+    "此包保留已选通过行及来源摘要，不能以通过行子集证明整个CI未失败；完整结论仍回准确CI原日志。"
+  ],
+  "verificationScriptSha256": "5169b40a1ab3ecc0929c4ef27096aeed07310f115608fdee775133a0ff3fcccb",
+  "evidenceRevision": {
+    "version": 2,
+    "priorVersionCommit": "26eb912bbc8ca9afdc73d54d93ee7e6616368698",
+    "priorManifestPath": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+    "priorManifestSha256": "10a346ab074bb51bc74216b63506f0d92ae1b290c827b4529f74a05847c447f9",
+    "priorLogSubsetPath": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
+    "priorLogSubsetSha256": "416620cbc6891fc3a8210f59e976049833f184c98257faba6ab3cfdc79cfc37d",
+    "priorControlCount": 40,
+    "addedControlIds": [
+      "control-41"
+    ],
+    "reason": "补原68.a已存在的准确e10真实内核ENOSPC控制，不重跑；原40条事实完全不改，v1保留在已提交Git历史。",
+    "newExecution": false
+  }
+}
