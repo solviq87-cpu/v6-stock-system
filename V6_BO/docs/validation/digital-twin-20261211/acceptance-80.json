@@ -502,6 +502,30 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-twin-map.md",
       "kind": "原01完整13能力/16映射条件/可运行只读核验",
       "summary": "84固定Git源码/证据绑定、12原准确CI引用、7类已实测材料；逐能力明确生产源码接点/隔离入口/真实可复用/有限模拟/缺数/原owner。仅映射验收，不签当前生产或全链历史回放"
+    },
+    {
+      "id": "E-COOBSERVATION",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/PATTERN_COOBSERVATION.md",
+      "kind": "固定5形态全双/三共观察/真实旧结果复用",
+      "summary": "全部20组合/140状态组/五期限独立复核差异0；仅粘合＋箱体6交集，未知不当fail，同窗没有仅箱体已知样本，不称共振提升"
+    },
+    {
+      "id": "E-COOBSERVATION-ORACLE",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-independent.json",
+      "kind": "独立集合/Fraction复核/非新样本",
+      "summary": "原600标签仅复用，形态/行情/新标签运行0；来源族1不等独立证据数1，独立证据数/评分/概率null"
+    },
+    {
+      "id": "E-KNOWLEDGE-ARCHIVE",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.md",
+      "kind": "真实原封存unknown＋隔离知识生命周期",
+      "summary": "原220957字节/seq/rev/recordedAt不变，8控制实际完成；登记幂等/晚登记禁用/身份/跨进程/自然到期/撤回；正式训练/成熟效果0"
+    },
+    {
+      "id": "E-KNOWLEDGE-RECOVERY",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recovery.md",
+      "kind": "两派生diagnostic原字节归档/一次本机恢复",
+      "summary": "原000001仅复用现有档，两诊断原字节gzip保存；原S验3事件链/原K四时点0/1/0/0，当前仍withdrawn，无重新登记/训练或跨主机承诺"
     }
   ],
   "knownData": [
@@ -1637,7 +1661,29 @@
         "V6_BO/docs/validation/digital-twin-20261211/ambient-clock.py",
         "V6_BO/docs/validation/digital-twin-20261211/CLOCK_REVIEW.md",
         "V6_BO/docs/validation/digital-twin-20261211/clock-review-revision.json",
-        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-v1.py.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-v1.py.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-000002.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-000003.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recover.py",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recovery-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recovery.md",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore.py",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive.py"
       ],
       "evidence": [
         "E-D06",
@@ -1654,7 +1700,9 @@
         "E-AMBIENT-RUN",
         "E-AMBIENT-REPORT",
         "E-AMBIENT-VERIFICATION",
-        "E-CLOCK-REVIEW"
+        "E-CLOCK-REVIEW",
+        "E-KNOWLEDGE-ARCHIVE",
+        "E-KNOWLEDGE-RECOVERY"
       ],
       "knownLimits": [
         "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。",
@@ -3391,8 +3439,8 @@
       "title": "多策略共振实验",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "原decisionAssessment的agreementIsIndependent=false与相关条件解释已复用，不新造共振计分",
-      "experimentStatus": "原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验",
+      "engineeringStatus": "原decisionAssessment的agreementIsIndependent=false与相关条件解释已复用，不新造共振计分；只连接原5形态已保存状态/600标签，无新策略或共振评分器",
+      "experimentStatus": "原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验；实际20双/三组合、140状态组及五期统计已完成且独立差异0：仅粘合+箱体6交集，同窗未额外过滤箱体，不能宣称提升",
       "dataStatus": {
         "status": "原相关条件关系可解释；共振增量效果未评价",
         "scope": "同一档案134嵌套相关条件/四family unknown，不能当双/三/多策略独立支持票",
@@ -3410,47 +3458,66 @@
         "V6_BO/docs/validation/digital-twin-20261211/ARCHIVED_DECISIONS.md",
         "V6_BO/docs/validation/digital-twin-20261211/archived-decisions.py",
         "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json",
-        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json"
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation.py",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-pattern-coobservation.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-report.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/PATTERN_COOBSERVATION.md"
       ],
       "evidence": [
         "E-ARCHIVED-REPORT",
         "E-ARCHIVED-RESULT",
-        "E-ARCHIVED-RUN"
+        "E-ARCHIVED-RUN",
+        "E-COOBSERVATION",
+        "E-COOBSERVATION-ORACLE"
       ],
       "knownLimits": [
         "原统一比较覆盖四原生系统且不授权排名/晋级；不能称全部正式/研究策略公平实绩。原未认证/unknown样本不当失败或合法零。",
         "原17 pass/28 fail是条件状态，不是成功选股/失败信号；research36的100子条件不是100策略。134行相关嵌套，不是134独立样本或共振票数。",
         "原codeVersion.commit=null，仅指纹可追溯，不能冒已知Git提交；原knownAt/recordedAt保留，不能回填历史交易日已知。",
-        "agreementIsIndependent=false为原存状态；不证明双/三/更多共振有效或无效，未产生增量收益研究。"
+        "agreementIsIndependent=false为原存状态；不证明双/三/更多共振有效或无效，未产生增量收益研究。",
+        "这是同一Tencent600000窗口逻辑交集，不是正式全策略共振/组合账户；未知不当fail，不能与不同warmup日期的单形态均值直接比优劣"
       ],
-      "nextExecutable": "QS/D直接复用“相关条件不作独立票”原解释；待真实独立证据与冻结信号/成熟标签齐备后再作双/三/多策略对照。",
+      "nextExecutable": "优先复用已核20组合/140状态/同600标签；正式策略独立性、更多策略及可成交组合需原版本/成熟冻结样本，不能为非零结果调门槛。",
       "acceptanceConditions": [
         {
           "id": "33.a",
           "requirement": "研究双策略共振增量",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "有限形态共观察已有实际统计；正式全策略条件未验收",
+          "evidence": [
+            "E-COOBSERVATION"
+          ]
         },
         {
           "id": "33.b",
           "requirement": "研究三策略共振增量",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "有限形态共观察已有实际统计；正式全策略条件未验收",
+          "evidence": [
+            "E-COOBSERVATION"
+          ]
         },
         {
           "id": "33.c",
           "requirement": "研究更多策略共振增量",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "有限形态共观察已有实际统计；正式全策略条件未验收",
+          "evidence": [
+            "E-COOBSERVATION"
+          ]
         },
         {
           "id": "33.d",
           "requirement": "区分独立证据与同源重复计权",
-          "verification": "原封存解释局部已核；整条件未验收",
+          "verification": "有限形态共观察已有实际统计；正式全策略条件未验收",
           "evidence": [
             "E-ARCHIVED-REPORT",
             "E-ARCHIVED-RESULT",
-            "E-ARCHIVED-RUN"
+            "E-ARCHIVED-RUN",
+            "E-COOBSERVATION"
           ],
           "proofLimit": "本档相关/嵌套条件与原agreementIsIndependent=false已明确；未完成所有策略同源识别及共振增量研究。"
         }
@@ -3462,9 +3529,9 @@
       "originalNumber": "34",
       "title": "策略组合实验",
       "owner": "DTL（隔离实验）",
-      "taskState": "未开始",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实；只连接原5形态已保存状态/600标签，无新策略或共振评分器",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；实际20双/三组合、140状态组及五期统计已完成且独立差异0：仅粘合+箱体6交集，同窗未额外过滤箱体，不能宣称提升",
       "dataStatus": {
         "status": "部分已定位；本条目标范围未核实",
         "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
@@ -3475,37 +3542,58 @@
       "sourceAssets": [
         "V6_BO/src/core/strategy-portfolio-lab.js",
         "V6_BO/src/core/portfolio-stress-evidence.js",
-        "V6_BO/src/core/paper-session.js"
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation.py",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-pattern-coobservation.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-report.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/PATTERN_COOBSERVATION.md"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-COOBSERVATION",
+        "E-COOBSERVATION-ORACLE"
+      ],
       "knownLimits": [
-        "原独立研究账户/组合模型可复用；集中/行业/风格/相关性/回撤须有相同口径持仓与可成交输入。"
+        "原独立研究账户/组合模型可复用；集中/行业/风格/相关性/回撤须有相同口径持仓与可成交输入。",
+        "这是同一Tencent600000窗口逻辑交集，不是正式全策略共振/组合账户；未知不当fail，不能与不同warmup日期的单形态均值直接比优劣"
       ],
-      "nextExecutable": "沿原独立模拟账户和组合比较器开展同数据/同成本对子实验，保留模拟标签和风险暴露。",
+      "nextExecutable": "优先复用已核20组合/140状态/同600标签；正式策略独立性、更多策略及可成交组合需原版本/成熟冻结样本，不能为非零结果调门槛。",
       "acceptanceConditions": [
         {
           "id": "34.a",
           "requirement": "多策略同时运行的组合效果",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "有限形态共观察已有实际统计；正式全策略条件未验收",
+          "evidence": [
+            "E-COOBSERVATION"
+          ]
         },
         {
           "id": "34.b",
           "requirement": "分析风险集中",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "有限形态共观察已有实际统计；正式全策略条件未验收",
+          "evidence": [
+            "E-COOBSERVATION"
+          ]
         },
         {
           "id": "34.c",
           "requirement": "分析重复入选",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "有限形态共观察已有实际统计；正式全策略条件未验收",
+          "evidence": [
+            "E-COOBSERVATION"
+          ]
         },
         {
           "id": "34.d",
           "requirement": "分析机会冲突",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "有限形态共观察已有实际统计；正式全策略条件未验收",
+          "evidence": [
+            "E-COOBSERVATION"
+          ]
         }
       ],
       "wholeItemAccepted": false
@@ -3811,7 +3899,16 @@
         "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-independent.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-run-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-publication.json",
-        "V6_BO/docs/validation/digital-twin-20261211/NATIVE_PATTERN_WINDOW.md"
+        "V6_BO/docs/validation/digital-twin-20261211/NATIVE_PATTERN_WINDOW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation.py",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-pattern-coobservation.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-report.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/PATTERN_COOBSERVATION.md"
       ],
       "evidence": [
         "E-PATTERN-PUBLIC",
@@ -3822,7 +3919,9 @@
         "E-NATIVE-PATTERN-REPORT",
         "E-NATIVE-PATTERN-RESULT",
         "E-NATIVE-PATTERN-INDEPENDENT",
-        "E-NATIVE-PATTERN-RUN"
+        "E-NATIVE-PATTERN-RUN",
+        "E-COOBSERVATION",
+        "E-COOBSERVATION-ORACLE"
       ],
       "knownLimits": [
         "原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。",
@@ -4070,7 +4169,16 @@
         "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-independent.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-run-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-publication.json",
-        "V6_BO/docs/validation/digital-twin-20261211/NATIVE_PATTERN_WINDOW.md"
+        "V6_BO/docs/validation/digital-twin-20261211/NATIVE_PATTERN_WINDOW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation.py",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-pattern-coobservation.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-report.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/PATTERN_COOBSERVATION.md"
       ],
       "evidence": [
         "E-EVAL",
@@ -4085,7 +4193,9 @@
         "E-NATIVE-PATTERN-REPORT",
         "E-NATIVE-PATTERN-RESULT",
         "E-NATIVE-PATTERN-INDEPENDENT",
-        "E-NATIVE-PATTERN-RUN"
+        "E-NATIVE-PATTERN-RUN",
+        "E-COOBSERVATION",
+        "E-COOBSERVATION-ORACLE"
       ],
       "knownLimits": [
         "原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。",
@@ -4793,11 +4903,22 @@
         "V6_BO/src/core/native-strategy-daily-runner.js",
         "V6_BO/src/core/independent-strategy-attribution.js",
         "V6_BO/src/core/strategy-evidence-replay.js",
-        "V6_BO/src/core/strategy-portfolio-lab.js"
+        "V6_BO/src/core/strategy-portfolio-lab.js",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation.py",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-pattern-coobservation.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-report.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/PATTERN_COOBSERVATION.md"
       ],
       "evidence": [
         "E-D06",
-        "E-EVAL"
+        "E-EVAL",
+        "E-COOBSERVATION",
+        "E-COOBSERVATION-ORACLE"
       ],
       "knownLimits": [
         "原统一比较覆盖四原生系统且不授权排名/晋级；不能称全部正式/研究策略公平实绩。原未认证/unknown样本不当失败或合法零。"
@@ -4917,7 +5038,16 @@
         "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-independent.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-run-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-publication.json",
-        "V6_BO/docs/validation/digital-twin-20261211/NATIVE_PATTERN_WINDOW.md"
+        "V6_BO/docs/validation/digital-twin-20261211/NATIVE_PATTERN_WINDOW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation.py",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-pattern-coobservation.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-report.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/PATTERN_COOBSERVATION.md"
       ],
       "evidence": [
         "E-EVAL",
@@ -4932,7 +5062,9 @@
         "E-NATIVE-PATTERN-REPORT",
         "E-NATIVE-PATTERN-RESULT",
         "E-NATIVE-PATTERN-INDEPENDENT",
-        "E-NATIVE-PATTERN-RUN"
+        "E-NATIVE-PATTERN-RUN",
+        "E-COOBSERVATION",
+        "E-COOBSERVATION-ORACLE"
       ],
       "knownLimits": [
         "原五期限/健康/可信度评价存在；未成熟、缺价格窗口和unknown须保留，不能补零或冒真实净收益排名。",
@@ -5111,10 +5243,34 @@
         "V6_BO/src/core/intelligence-evolution.js",
         "V6_BO/src/core/research-knowledge-index.js",
         "V6_BO/src/core/factor-shadow-evolution.js",
-        "V6_BO/src/core/factor-shadow-candidate-proposer.js"
+        "V6_BO/src/core/factor-shadow-candidate-proposer.js",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-000002.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-000003.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recover.py",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recovery-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recovery.md",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore.py",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive.py"
       ],
       "evidence": [
-        "E-EVAL"
+        "E-EVAL",
+        "E-KNOWLEDGE-ARCHIVE",
+        "E-KNOWLEDGE-RECOVERY"
       ],
       "knownLimits": [
         "持久知识/候选/影子学习已有原组件；文字总结不是有效学习，单日/单次极端不得自动改正式策略。"
@@ -5142,10 +5298,10 @@
       "title": "学习知识库",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "engineeringStatus": "直接复用原research-knowledge-index与workspace事件链，无新知识库；两派生诊断原字节保存和仅新私有目录恢复入口已实现",
+      "experimentStatus": "一次真实原analysis+合成编辑组8控制完成：保四unknown/幂等/历史晚登记排除/身份/跨进程/自然到期/撤回；一次恢复3事件链，四时点current0/1/0/0、当前withdrawn、源字节不变",
       "dataStatus": {
-        "status": "未核实",
+        "status": "一条真实封存unknown结论可保存/恢复；全部知识种类与成熟效果不足",
         "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
         "missing": [],
         "blocksAll80": false
@@ -5155,57 +5311,103 @@
         "V6_BO/src/core/intelligence-evolution.js",
         "V6_BO/src/core/research-knowledge-index.js",
         "V6_BO/src/core/factor-shadow-evolution.js",
-        "V6_BO/src/core/factor-shadow-candidate-proposer.js"
+        "V6_BO/src/core/factor-shadow-candidate-proposer.js",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-000002.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-000003.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recover.py",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recovery-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recovery.md",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore.py",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive.py"
       ],
       "evidence": [
-        "E-EVAL"
+        "E-EVAL",
+        "E-KNOWLEDGE-ARCHIVE",
+        "E-KNOWLEDGE-RECOVERY"
       ],
       "knownLimits": [
-        "持久知识/候选/影子学习已有原组件；文字总结不是有效学习，单日/单次极端不得自动改正式策略。"
+        "持久知识/候选/影子学习已有原组件；文字总结不是有效学习，单日/单次极端不得自动改正式策略。",
+        "编辑有效期仅合成控制now+3000ms，不是行情时效/生产默认；本机恢复不冒跨主机迁移、学习效果或永久在线。尚非全部成功/失败实验/适配环境知识完整保存"
       ],
-      "nextExecutable": "用已冻结、成熟且质量合格的成败样本生成可检验假设，复用原知识/候选存储与独验生命周期。",
+      "nextExecutable": "复用原byte归档与恢复入口，保留撤回/到期历史；新增真实合格结论或成熟problem沿原API积累，不把五形态聚合伪装analysis，不重复登记同一source/请求。",
       "acceptanceConditions": [
         {
           "id": "55.a",
           "requirement": "保存有效研究结论",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原知识库局部真实来源生命周期/恢复已实证；整条件未验收",
+          "evidence": [
+            "E-KNOWLEDGE-ARCHIVE",
+            "E-KNOWLEDGE-RECOVERY"
+          ]
         },
         {
           "id": "55.b",
           "requirement": "保存失败实验",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原知识库局部真实来源生命周期/恢复已实证；整条件未验收",
+          "evidence": [
+            "E-KNOWLEDGE-ARCHIVE",
+            "E-KNOWLEDGE-RECOVERY"
+          ]
         },
         {
           "id": "55.c",
           "requirement": "保存适用环境",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原知识库局部真实来源生命周期/恢复已实证；整条件未验收",
+          "evidence": [
+            "E-KNOWLEDGE-ARCHIVE",
+            "E-KNOWLEDGE-RECOVERY"
+          ]
         },
         {
           "id": "55.d",
           "requirement": "保存策略版本",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原知识库局部真实来源生命周期/恢复已实证；整条件未验收",
+          "evidence": [
+            "E-KNOWLEDGE-ARCHIVE",
+            "E-KNOWLEDGE-RECOVERY"
+          ]
         },
         {
           "id": "55.e",
           "requirement": "保存证据",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原知识库局部真实来源生命周期/恢复已实证；整条件未验收",
+          "evidence": [
+            "E-KNOWLEDGE-ARCHIVE",
+            "E-KNOWLEDGE-RECOVERY"
+          ]
         },
         {
           "id": "55.f",
           "requirement": "支持后续复用",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原知识库局部真实来源生命周期/恢复已实证；整条件未验收",
+          "evidence": [
+            "E-KNOWLEDGE-ARCHIVE",
+            "E-KNOWLEDGE-RECOVERY"
+          ]
         },
         {
           "id": "55.g",
           "requirement": "不得每天从零开始学习",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原知识库局部真实来源生命周期/恢复已实证；整条件未验收",
+          "evidence": [
+            "E-KNOWLEDGE-ARCHIVE",
+            "E-KNOWLEDGE-RECOVERY"
+          ]
         }
       ],
       "wholeItemAccepted": false
@@ -5422,9 +5624,34 @@
         "docs/research/QS44.md",
         "V6_BO/src/core/research-knowledge-index.js",
         "V6_BO/src/core/research-workspace.js",
-        "V6_BO/src/core/intelligence-evolution.js"
+        "V6_BO/src/core/intelligence-evolution.js",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-000002.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-000003.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recover.py",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recovery-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recovery.md",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore.py",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive.py"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-KNOWLEDGE-ARCHIVE",
+        "E-KNOWLEDGE-RECOVERY"
+      ],
       "knownLimits": [
         "DTL供隔离回放与可读结果，QS统计解释、D正式UI、C正式接线各为唯一owner；代码/JSON不是完整产品消费验收。"
       ],
@@ -7185,7 +7412,16 @@
         "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-independent.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-run-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-publication.json",
-        "V6_BO/docs/validation/digital-twin-20261211/NATIVE_PATTERN_WINDOW.md"
+        "V6_BO/docs/validation/digital-twin-20261211/NATIVE_PATTERN_WINDOW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation.py",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-pattern-coobservation.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-report.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/PATTERN_COOBSERVATION.md"
       ],
       "evidence": [
         "E-DTL-52",
@@ -7227,7 +7463,9 @@
         "E-NATIVE-PATTERN-REPORT",
         "E-NATIVE-PATTERN-RESULT",
         "E-NATIVE-PATTERN-INDEPENDENT",
-        "E-NATIVE-PATTERN-RUN"
+        "E-NATIVE-PATTERN-RUN",
+        "E-COOBSERVATION",
+        "E-COOBSERVATION-ORACLE"
       ],
       "knownLimits": [
         "DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。",
@@ -7418,7 +7656,16 @@
         "V6_BO/docs/validation/digital-twin-20261211/NATIVE_PATTERN_WINDOW.md",
         "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.py",
         "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.json",
-        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.md"
+        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.md",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation.py",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-pattern-coobservation.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-report.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/PATTERN_COOBSERVATION.md"
       ],
       "evidence": [
         "E-DTL-52",
@@ -7468,7 +7715,9 @@
         "E-NATIVE-PATTERN-RESULT",
         "E-NATIVE-PATTERN-INDEPENDENT",
         "E-NATIVE-PATTERN-RUN",
-        "E-RESOURCE-INHERITANCE"
+        "E-RESOURCE-INHERITANCE",
+        "E-COOBSERVATION",
+        "E-COOBSERVATION-ORACLE"
       ],
       "knownLimits": [
         "确定性Node/Python入口不等于会员到期后主机/持久盘/免费额度长期可用；不得承诺未证永久免费。",
@@ -7659,7 +7908,29 @@
         "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
         "V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
         "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-render-revision.json",
-        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-driver-baseline.cjs.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-driver-baseline.cjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-000002.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-000003.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recover.py",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recovery-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recovery.md",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore.py",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive.py"
       ],
       "evidence": [
         "E-DATA",
@@ -7667,7 +7938,9 @@
         "E-VERSION-RECEIPT",
         "E-VERSION-CHECK",
         "E-RUNBOOK",
-        "E-SCAN-REVISION"
+        "E-SCAN-REVISION",
+        "E-KNOWLEDGE-ARCHIVE",
+        "E-KNOWLEDGE-RECOVERY"
       ],
       "knownLimits": [
         "确定性Node/Python入口不等于会员到期后主机/持久盘/免费额度长期可用；不得承诺未证永久免费。",
@@ -7823,7 +8096,38 @@
         "V6_BO/docs/validation/digital-twin-20261211/NATIVE_PATTERN_WINDOW.md",
         "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.py",
         "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.json",
-        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.md"
+        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.md",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation.py",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-pattern-coobservation.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-report.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/PATTERN_COOBSERVATION.md",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-000002.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-000003.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recover.py",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recovery-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recovery.md",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore.py",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive.py"
       ],
       "evidence": [
         "E-DTL-52",
@@ -7860,7 +8164,11 @@
         "E-NATIVE-PATTERN-RESULT",
         "E-NATIVE-PATTERN-INDEPENDENT",
         "E-NATIVE-PATTERN-RUN",
-        "E-RESOURCE-INHERITANCE"
+        "E-RESOURCE-INHERITANCE",
+        "E-COOBSERVATION",
+        "E-COOBSERVATION-ORACLE",
+        "E-KNOWLEDGE-ARCHIVE",
+        "E-KNOWLEDGE-RECOVERY"
       ],
       "knownLimits": [
         "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。",
@@ -8379,7 +8687,7 @@
     "receiptPath": "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
     "receiptSha256": "1e13f09d036c5350c8b51842948478f1d672d41e77db19e87dc732f6d5026399",
     "checkPath": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
-    "checkSha256": "1393e2c44433aacd74fa4522c5fbd3ec6a4db4ad73a8c4a21691d7e049d29b9b",
+    "checkSha256": "625166a4f1550cdbd80fc370497373922722fb4fa73f0fc7310ff4d7a8055fce",
     "interpretation": "本地Git事后重建身份验证，非市场重算、非未记录运行时HEAD、非已远端永久保存；无需AI会员调用仅限本批已核程序，长期主机和合法供数仍DAT/C/OPS。"
   },
   "goldenScenarioRegression": {
@@ -10746,5 +11054,410 @@
     ],
     "acceptanceScope": "原01的能力对应/可复用与有限模拟映射；固定源码/已存证据静态验收，不签生产接线或全链历史回放",
     "newMarketOrBusinessRuns": 0
+  },
+  "coObservationStudy": {
+    "bindings": [
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation.py",
+        "sha256": "9f76f63fb309dc0dce115035af5c7dbe70c3b0f3d01edad8e4f66a5fa52be283"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/verify-pattern-coobservation.py",
+        "sha256": "171326701c9a610d4b7f4c5d64b7fed918ddd43bb70d0f772fdb893156576299"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-report.py",
+        "sha256": "56debc66322297ffba7fc9ddff5ce64b608f240c040f67d7a2e1968770ae3bfc"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-plan.json",
+        "sha256": "7bce7008ed68cdda5bf1f9629db1b6fdd9ddf2abf2b3b6cbd3ff8943ca6c30e8"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-result.json",
+        "sha256": "031f433061572a378a90b485293059091b6fbeed579e11627c01240af7a375d1"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-independent.json",
+        "sha256": "09f9cf30cc82d8e879bfef4bfafe5c3208b81a0bd4001fca75ac64d990e97c01"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-run-receipt.json",
+        "sha256": "064938c04dc306080f325a3aaf2576eacdd405b3bd0985ffa57cc7c3a4a4491d"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-publication.json",
+        "sha256": "6ec7e8d42e9e666983aa18107be9c2fb5c03470b31b8fc4e22d543727110067b"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/PATTERN_COOBSERVATION.md",
+        "sha256": "f4f1e0c7af797e5bf2999945436ae4909da6b371e97e75e14b2863a2fa7784b1"
+      }
+    ],
+    "combinations": 20,
+    "classes": 140,
+    "horizons": [
+      1,
+      3,
+      5,
+      10,
+      20
+    ],
+    "oracleMismatches": 0,
+    "newPriceLabelSamples": 0,
+    "summary": [
+      {
+        "indices": [
+          0,
+          1
+        ],
+        "knownFormations": 59,
+        "unknownFormations": 61,
+        "allMatchedFormations": 0
+      },
+      {
+        "indices": [
+          0,
+          2
+        ],
+        "knownFormations": 60,
+        "unknownFormations": 60,
+        "allMatchedFormations": 0
+      },
+      {
+        "indices": [
+          0,
+          3
+        ],
+        "knownFormations": 104,
+        "unknownFormations": 16,
+        "allMatchedFormations": 0
+      },
+      {
+        "indices": [
+          0,
+          4
+        ],
+        "knownFormations": 40,
+        "unknownFormations": 80,
+        "allMatchedFormations": 0
+      },
+      {
+        "indices": [
+          1,
+          2
+        ],
+        "knownFormations": 59,
+        "unknownFormations": 61,
+        "allMatchedFormations": 0
+      },
+      {
+        "indices": [
+          1,
+          3
+        ],
+        "knownFormations": 59,
+        "unknownFormations": 61,
+        "allMatchedFormations": 0
+      },
+      {
+        "indices": [
+          1,
+          4
+        ],
+        "knownFormations": 40,
+        "unknownFormations": 80,
+        "allMatchedFormations": 0
+      },
+      {
+        "indices": [
+          2,
+          3
+        ],
+        "knownFormations": 60,
+        "unknownFormations": 60,
+        "allMatchedFormations": 6
+      },
+      {
+        "indices": [
+          2,
+          4
+        ],
+        "knownFormations": 40,
+        "unknownFormations": 80,
+        "allMatchedFormations": 0
+      },
+      {
+        "indices": [
+          3,
+          4
+        ],
+        "knownFormations": 40,
+        "unknownFormations": 80,
+        "allMatchedFormations": 0
+      },
+      {
+        "indices": [
+          0,
+          1,
+          2
+        ],
+        "knownFormations": 59,
+        "unknownFormations": 61,
+        "allMatchedFormations": 0
+      },
+      {
+        "indices": [
+          0,
+          1,
+          3
+        ],
+        "knownFormations": 59,
+        "unknownFormations": 61,
+        "allMatchedFormations": 0
+      },
+      {
+        "indices": [
+          0,
+          1,
+          4
+        ],
+        "knownFormations": 40,
+        "unknownFormations": 80,
+        "allMatchedFormations": 0
+      },
+      {
+        "indices": [
+          0,
+          2,
+          3
+        ],
+        "knownFormations": 60,
+        "unknownFormations": 60,
+        "allMatchedFormations": 0
+      },
+      {
+        "indices": [
+          0,
+          2,
+          4
+        ],
+        "knownFormations": 40,
+        "unknownFormations": 80,
+        "allMatchedFormations": 0
+      },
+      {
+        "indices": [
+          0,
+          3,
+          4
+        ],
+        "knownFormations": 40,
+        "unknownFormations": 80,
+        "allMatchedFormations": 0
+      },
+      {
+        "indices": [
+          1,
+          2,
+          3
+        ],
+        "knownFormations": 59,
+        "unknownFormations": 61,
+        "allMatchedFormations": 0
+      },
+      {
+        "indices": [
+          1,
+          2,
+          4
+        ],
+        "knownFormations": 40,
+        "unknownFormations": 80,
+        "allMatchedFormations": 0
+      },
+      {
+        "indices": [
+          1,
+          3,
+          4
+        ],
+        "knownFormations": 40,
+        "unknownFormations": 80,
+        "allMatchedFormations": 0
+      },
+      {
+        "indices": [
+          2,
+          3,
+          4
+        ],
+        "knownFormations": 40,
+        "unknownFormations": 80,
+        "allMatchedFormations": 0
+      }
+    ],
+    "sourceFamily": {
+      "id": "one-tencent-600000-sealed-OHLCV-batch-20261130",
+      "distinctFamilies": 1,
+      "archiveRunId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+      "normalizedInputFingerprint": "371af22dccf62b2fb249aaf49636c9e73eee2bc52bb09efada28a48cc015fe8e",
+      "sourceStatus": "observed-unverified",
+      "license": "existing user-authorized local public-source research; continuous/commercial rights not certified; no acquisition",
+      "independentEvidenceCount": null,
+      "combinedScore": null,
+      "probability": null,
+      "rankingModified": false
+    },
+    "formalFourSampleClasses": [
+      {
+        "name": "selected-good",
+        "state": "not-evaluable",
+        "sampleCount": null
+      },
+      {
+        "name": "selected-poor",
+        "state": "not-evaluable",
+        "sampleCount": null
+      },
+      {
+        "name": "unselected-later-strong",
+        "state": "not-evaluable",
+        "sampleCount": null
+      },
+      {
+        "name": "excluded-later-poor",
+        "state": "not-evaluable",
+        "sampleCount": null
+      }
+    ],
+    "meaning": "原5有限形态的全部10双/10三同日逻辑共观察；不签正式全策略共振或因果/收益提升"
+  },
+  "knowledgeArchiveStudy": {
+    "bindings": [
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-000002.json.gz",
+        "sha256": "acf2e4b42358c2c1ce6ec132e358c48ba25512a184691eeecedd75dd0c3b05f1"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-000003.json.gz",
+        "sha256": "063aecd6031a19da1feaa70165dbc04c4c0d462e9f258c7eb3bcb6208103138a"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-plan.json",
+        "sha256": "12335f764d3f8e97a2cea66c79d7129dde6a6d392b432139950dbe2e904bd984"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-publication.json",
+        "sha256": "3ad67210a4bf68ec186e8ce4b359cdb658a2bf21782579169817fc5fa46db89a"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-result.json",
+        "sha256": "f3a0cb8cb21cf4540b3e1d970afb17c95d9a51a245504f01d12d57b17308b93f"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-run-receipt.json",
+        "sha256": "7581b06a7f3d6be378a97673613bd5cc715074a2fd1dbd8f5cd1c6a7d4683c95"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-verification.json",
+        "sha256": "ba27da6de08b22fe9b4f93e89c30aa70b9f5be449bd2337a40567795b2003a60"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.md",
+        "sha256": "f4f8996d07eecfb593fdf0d7e26264d5963d90b8733ad462845d6c476f7394f5"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.stdout.log",
+        "sha256": "d77cb74239b6256ef621ab99596d19d6665751a1bd7c86449f354f0f15c15ef5"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-child.cjs",
+        "sha256": "5a1be45fe8c77ce915109d080ecbcfb781edefa8daad25490bd37dd626392c70"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recover.py",
+        "sha256": "644b5598a9bdd39a7f3f0a9342360152e041081c57db0d3bcc3c8d0aa91dd808"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recovery-verification.json",
+        "sha256": "368b300955ee3738d43751d3b7de472b734393bd44f803ac20d28e1f4543a352"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recovery.md",
+        "sha256": "fd11696a72fca5764c9382a1009315e756fef37052734745d55b2eddbc8c5fbc"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline-plan.json",
+        "sha256": "8b86f6e75a023097d2f35275ed4455514534837e7a68879c826de030ca6207cb"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline-result.json",
+        "sha256": "04b9e8ea7cd90ca231d899c2cf98d9b20f9ee9ac8df5a6252dbcef6e19834776"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline-run-receipt.json",
+        "sha256": "ecabb91f8e04cd2a35bce76ae5cc0cc838e41b9ee10c40de53a050ee05d61a35"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline.stdout.log",
+        "sha256": "835538b02bd6c06736564a9dcf970fbc5e4ab8a0ad9ed98ac5ca606bbd30478a"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-child.cjs",
+        "sha256": "809d6f9524b26d5eb61910aabd990336fa0c315ff31a77925bf5dadc7075806b"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore.py",
+        "sha256": "86fcc1b657454fc3c3fd5c0d8c5d9d799a18a5190cd78fc2d56a9bf361157534"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive.py",
+        "sha256": "9d75c85c787116d7d56c3ba698d59cfae4dc7269f4bad3b12267365ee12116f2"
+      }
+    ],
+    "actualControlSteps": 8,
+    "observedControlSteps": 8,
+    "originalSourceEvent": {
+      "eventHash": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+      "inputHash": "41f4f1009ddf07d1d4ae76b9a09def57355092038ebf66468f205117507d0800",
+      "sequence": 1,
+      "revision": 1,
+      "recordedAt": 1796043950980,
+      "asOf": 1796043950783,
+      "symbol": "600000",
+      "provider": "tencent",
+      "priceBasis": "unadjusted"
+    },
+    "originalSourceBytes": {
+      "bytes": 220957,
+      "sha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67"
+    },
+    "editorialDeadline": {
+      "registeredAt": 1796986708049,
+      "validUntil": 1796986711049,
+      "ttlMs": 3000,
+      "meaning": "this isolated editorial control only; not market freshness or production default"
+    },
+    "secondProcessExitCode": 0,
+    "restoreState": "observed-all-readback-controls",
+    "restoredEvents": 3,
+    "historicalCurrentCounts": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "newTrainingRuns": 0,
+    "independentMatureFormalEffectSamples": 0,
+    "meaning": "真实封存unknown结论＋合成编辑生命周期；两派生诊断原字节可恢复，本机已验，不代跨主机迁移或学习效果"
   }
 }

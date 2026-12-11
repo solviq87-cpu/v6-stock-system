@@ -1,0 +1,9 @@
+✔ DTL original80 saved evidence remains verifiable through the full regression entry (5890.557235ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5953.511228

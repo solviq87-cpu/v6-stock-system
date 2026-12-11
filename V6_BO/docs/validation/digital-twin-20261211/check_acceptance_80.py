@@ -262,6 +262,57 @@ def validate(data):
             proc = subprocess.run([sys.executable, str(HERE / helper), '--check'], cwd=REPO, text=True, capture_output=True)
             assert proc.returncode == 0, helper + ': ' + proc.stderr
             assert json.loads(proc.stdout)['verified'] is True
+    knowledge = data.get('knowledgeArchiveStudy')
+    if knowledge:
+        for artifact in knowledge['bindings']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        for helper, arguments in [('knowledge-archive.py', ['--check', 'baseline']), ('knowledge-archive-recover.py', ['--check'])]:
+            proc = subprocess.run([sys.executable, str(HERE / helper), *arguments], cwd=REPO, text=True, capture_output=True)
+            assert proc.returncode == 0, helper + ': ' + proc.stderr
+            assert json.loads(proc.stdout)['verified'] is True
+        original = json.loads((HERE / 'knowledge-archive-baseline-result.json').read_text())
+        restored = json.loads((HERE / 'knowledge-archive-restore-baseline-result.json').read_text())
+        actual = original['actual']
+        assert original['exitCode'] == restored['exitCode'] == 0
+        assert original['sourceFilesUnchanged'] is original['sourceArchiveUnchanged'] is True
+        assert len(actual['steps']) == 8 and all(step['state'] == 'observed' for step in actual['steps'])
+        assert actual['original'] == knowledge['originalSourceEvent']
+        assert actual['sourceBytesAfter'] == knowledge['originalSourceBytes']
+        assert actual['editorialDeadline']['ttlMs'] == 3000
+        assert actual['secondProcess']['exitCode'] == 0 and actual['secondProcess']['stderr'] == ''
+        assert actual['marketCalls'] == actual['modelCalls'] == actual['trainingRuns'] == actual['matureIndependentEffectSamples'] == 0
+        history = restored['actual']['snapshots']
+        assert [history[s]['current'] for s in ['sourceCutoff', 'registrationCutoff', 'expiryCutoff', 'current']] == [0, 1, 0, 0]
+        assert history['expiryCutoff']['rows'][0]['status'] == 'expired'
+        assert history['current']['rows'][0]['status'] == 'withdrawn'
+        assert restored['actual']['eventCount'] == 3 and restored['newKnowledgeSaves'] == restored['newMarketComputations'] == 0
+    co_observation = data.get('coObservationStudy')
+    if co_observation:
+        for artifact in co_observation['bindings']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        result_file = HERE / 'pattern-coobservation-baseline-result.json'
+        result = json.loads(result_file.read_text())
+        oracle = json.loads((HERE / 'pattern-coobservation-baseline-independent.json').read_text())
+        publication = json.loads((HERE / 'pattern-coobservation-baseline-publication.json').read_text())
+        plan = json.loads((HERE / 'pattern-coobservation-baseline-plan.json').read_text())
+        for artifact in publication['artifacts']:
+            assert hashlib.sha256((HERE / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        result_sha = hashlib.sha256(result_file.read_bytes()).hexdigest()
+        assert result_sha == oracle['resultSha256'] == publication['resultFileSha256']
+        body = {k: v for k, v in result.items() if k != 'resultBodySha256'}
+        assert hashlib.sha256(json.dumps(body, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest() == result['resultBodySha256']
+        assert oracle['state'] == 'matched' and oracle['mismatchCount'] == 0
+        assert oracle['checkedCombinations'] == len(result['combinations']) == 20
+        assert oracle['checkedClasses'] == sum(len(c['classes']) for c in result['combinations']) == 140
+        assert oracle['existingLabelsChecked'] == 600 and oracle['newLabelSamples'] == 0
+        assert result['sourceFamily'] == co_observation['sourceFamily']
+        assert result['sourceFamily']['distinctFamilies'] == 1
+        assert all(result['sourceFamily'][key] is None for key in ['independentEvidenceCount', 'combinedScore', 'probability'])
+        assert len(oracle['displayContract']['fields']) == 30
+        for source in plan['inputs']:
+            raw = subprocess.check_output(['git', 'show', source['commit'] + ':' + source['path']], cwd=REPO)
+            assert hashlib.sha256(raw).hexdigest() == source['sha256']
+        assert all(c['state'] == 'not-evaluable' and c['sampleCount'] is None for c in result['formalFourSampleClasses'])
     mapping = data.get('capabilityMapping')
     if mapping:
         for artifact in mapping['bindings']:
