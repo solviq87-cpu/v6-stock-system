@@ -1,0 +1,10 @@
+{
+  "baseline": "2c9fdbb07a84915b387294cca44d5bb848c5f73e",
+  "synthetic": true,
+  "marketEffectCertified": false,
+  "comparisons": 125,
+  "passed": 125,
+  "oldSourceSHA256": "06a036d56b92663e61c9e571a2ddb9d8e1ee27c404abf50e1053c0e78a673a61",
+  "newSourceSHA256": "fe96191de3cc55402b25c8f26597850e031dbe1bf640d7346d88218b9def4ee9",
+  "scope": "dense valid calendars: boundaries, seeds, cluster multiplicity and unavailable pseudo dates; exact JSON equivalence"
+}

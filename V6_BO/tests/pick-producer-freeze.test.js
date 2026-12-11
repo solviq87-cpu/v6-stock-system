@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),vm=require('node:vm');
 const {captureProducerPublication,freezeProducerPublication}=require('../src/core/pick-producer-freeze');
-const {dailyReview,freezeBoard}=require('../src/core/daily-pick-review');
+const {dailyReview,freezeBoard,readPickReviewResearch}=require('../src/core/daily-pick-review');
 const store=require('../src/core/research-workspace-store');
 const {createDailyPickRuntime}=require('../src/server/daily-pick-runtime');
 const day='2026-11-20',at=Date.parse(day+'T18:45:00+08:00'),next='2026-11-23';
@@ -16,8 +16,20 @@ function write(root,p,now=p.capturedAt){return freezeProducerPublication(root,p,
 function receipt(event,verifiedAt=event.recordedAt){return {ok:true,result:{hash:event.hash,key:event.data.key,producer:event.data.producer,day:event.data.day,recordedAt:event.recordedAt,capturedAt:event.data.capturedAt,reused:event.reused===true,verifiedAt,
  sourceRowCount:event.data.sourceRowCount,taskIds:event.data.rows.flatMap(r=>r.tasks.map(t=>t.id))}};}
 const turn=()=>new Promise(setImmediate);
+test('same signal under conflicting original rule fingerprints remains unverified for producer evaluation',t=>{
+ const cfg=setup(t),first=publication('yier',rows(1));
+ write(cfg.root,first);
+ write(cfg.root,publication('yier',rows(1),at+1000,{ruleFingerprint:'b'.repeat(64)}));
+ const result=dailyReview({...cfg,day,now:at+2000});
+ assert.equal(result.producerReview.rows.length,1,'preserve original signal identity');
+ assert.equal(result.producerReview.rows[0].ruleFingerprintConflict,true);
+ assert.equal(result.producerReview.rows[0].ruleFingerprint,'a'.repeat(64));
+ const research=readPickReviewResearch({...cfg,day,now:at+2000});
+ assert.equal(research.producerStrategyEvaluation.invalidOriginalRows,1);
+ assert.ok(research.producerStrategyEvaluation.groups.every(g=>g.versionVerified===false&&g.observed===0));
+});
 
-test('every original producer horizon consumes compatible frozen history, retaining negative outcomes and original identity',t=>{
+test('every original producer horizon consumes compatible frozen history, retaining negative outcomes and original identity',async t=>{
  const cfg=setup(t),originDay='2026-10-23',originAt=Date.parse(originDay+'T18:45:00+08:00'),quoteAt=originAt-1000;
  cfg.calendarFile=path.join(path.dirname(cfg.root),'synthetic-calendar.json');
  const sessions=require('../config/research-calendar-2026.json').sessions;
@@ -47,6 +59,20 @@ test('every original producer horizon consumes compatible frozen history, retain
  assert.equal(row.firstFreezeHash,frozen.hash);assert.equal(row.price,10);
  for(const task of row.tasks){assert.equal(task.status,'observed');assert.ok(Math.abs(task.changePct+5)<1e-8);assert.equal(task.netReturn,null);}
  assert.equal(result.producerReview.performanceCertified,false);
+ const research=readPickReviewResearch({...cfg,day:originDay,now:now+1000});
+ assert.equal(research.strategyEvaluation.summary.selected,0,'independent selections do not acquire central admission');
+ const evaluation=research.producerStrategyEvaluation;
+ assert.equal(evaluation.mode,'independent-producer-strategy-evidence-v1');
+ assert.equal(evaluation.summary.selected,1);
+ assert.equal(evaluation.groups.length,5);
+ for(const group of evaluation.groups){
+  assert.equal(group.observed,1);assert.equal(group.down,1);assert.equal(group.originalRuleFingerprint,'a'.repeat(64));
+  assert.equal(group.strategyVersion,'original-native-rule');assert.equal(group.netStrategyReturnPct,null);
+ }
+ assert.equal(evaluation.rankingCertified,false);assert.equal(evaluation.canTrade,false);
+ const worker=await require('../src/server/research-workspace-job').runWorkspaceJob({root:cfg.root,workspaceRoot:cfg.workspaceRoot,calendarFile:cfg.calendarFile,action:'daily-pick-read',day:originDay,now:now+1000},{authorize:allowed});
+ assert.equal(worker.ok,true);assert.equal(worker.result.producerStrategyEvaluation.summary.selected,1);
+ assert.equal(worker.result.producerStrategyEvaluation.groups.filter(g=>g.down===1).length,5);
  assert.deepEqual(store.readEvents(path.join(cfg.root,originDay)).find(e=>e.hash===frozen.hash),before);
  const hash=result.producerReview.reviewHash;
  assert.equal(dailyReview({...cfg,day:originDay,now:now+2000,save:true}).producerReview.reviewHash,hash);

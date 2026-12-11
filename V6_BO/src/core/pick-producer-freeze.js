@@ -140,10 +140,12 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
    let item=cases.get(id);
    if(!item){item={producer:p.producer,sourceDay:row.sourceDay,code:row.code,strategyVersion:p.strategyVersion,
     firstFreezeHash:event.hash,firstCapturedAt:p.capturedAt,firstRecordedAt:event.recordedAt,
+    ruleFingerprint:p.ruleFingerprint??null,ruleFingerprintConflict:false,
     signalId:row.signalId,price:row.raw.price??null,name:row.raw.name??null,
     source:row.researchEvidence?.source??null,sourceReceivedAt:row.researchEvidence?.receivedAt??null,
     quoteAt:row.raw.quoteAt??null,priceBasis:row.raw.priceBasis??null,
     canObserve:row.canObserve,tasks:row.tasks.map(task=>row.registration?{...row.registration,...task}:task),versions:[],status:row.status};cases.set(id,item);}
+   if(item.ruleFingerprint!==(p.ruleFingerprint??null))item.ruleFingerprintConflict=true;
    item.versions.push({freezeHash:event.hash,signalId:row.signalId,inputHash:row.inputHash,capturedAt:p.capturedAt,recordedAt:event.recordedAt,status:row.status});
    item.currentStatus=row.status;
   }

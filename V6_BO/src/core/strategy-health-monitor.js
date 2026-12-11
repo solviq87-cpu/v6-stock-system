@@ -255,4 +255,38 @@ function frozenPickStrategyEvaluation(reviews,{asOf,expectedDays=[],sourceStatus
   manualExecutionBasis:'original user manual settlements counted separately; broker verification unknown',
   researchOnly:true,canTrade:false,canApprove:false,canNotify:false,changesWeights:false,changesProduction:false,independentEffect:null};
 }
-module.exports={strategyHealth,rollingPaperDiagnosis,frozenPickStrategyEvaluation};
+function frozenProducerStrategyEvaluation(reviews,{asOf,expectedDays=[]}={}){
+ const S=require('./research-workspace-store'),producers=new Set(['candidate-pool','trend-pool','ztPre','trendScan','steadyUp','yier','lianban']);
+ const identities=new Map();let invalidRows=0,sourceUnavailableDays=0;
+ const projected=(Array.isArray(reviews)?reviews:[]).map(review=>{
+  const publication=review?.producerReview;
+  if(publication?.historyStatus==='unavailable')sourceUnavailableDays++;
+  const rows=(Array.isArray(publication?.rows)?publication.rows:[]).map(row=>{
+   const valid=producers.has(row.producer)&&validVersion(row.strategyVersion)&&hashOK(row.ruleFingerprint)&&
+    row.ruleFingerprintConflict!==true&&row.canObserve===true&&row.sourceDay===review.day;
+   // A derived cohort key binds BOTH original rule and version. It is not a
+   // replacement for the original rule fingerprint or an approved evaluator.
+   const cohort=valid?S.digest(['producer-rule-version-v1',row.producer,row.strategyVersion,row.ruleFingerprint]):null;
+   if(!valid)invalidRows++;
+   if(cohort)identities.set(cohort,{producer:row.producer,strategyVersion:row.strategyVersion,originalRuleFingerprint:row.ruleFingerprint});
+   return {role:'selected',code:row.code,freezeHash:row.firstFreezeHash,source:row.source,priceBasis:row.priceBasis,
+    ruleFingerprint:cohort,rule:'independent-published-selection',strategies:[{id:producers.has(row.producer)?row.producer:'unknown'}],
+    windows:(Array.isArray(row.tasks)?row.tasks:[]).map(task=>({...task,
+     // Do not upgrade a late/unregistered observation into prospective evidence.
+     status:valid&&task.prospective===true&&hashOK(task.id)&&publication?.historyStatus==='available'&&
+      Number.isSafeInteger(task.dueAt)&&task.dueAt<=asOf&&Number.isSafeInteger(task.receivedAt)&&task.receivedAt<=asOf&&
+      task.receivedAt>=task.dueAt&&hashOK(task.archiveHash)?task.status:
+      task.status==='pending-close'&&Number.isSafeInteger(task.dueAt)&&task.dueAt>asOf?'pending-close':'unverified-original-task'}))};
+  });
+  return {day:review?.day,status:review?.status==='unavailable'?'unavailable':publication?.freezeCount?'recorded':'no-freeze',
+   reviewHash:publication?.reviewHash,rows};
+ });
+ const result=frozenPickStrategyEvaluation(projected,{asOf,expectedDays});
+ return {...result,mode:'independent-producer-strategy-evidence-v1',
+  groups:result.groups.map(group=>({...group,...identities.get(group.ruleFingerprint)})),
+  status:sourceUnavailableDays?'source-unavailable':invalidRows&&result.status==='available'?'partial':result.status,
+  invalidOriginalRows:invalidRows,sourceUnavailableDays,sourceStatus:sourceUnavailableDays?'unavailable':result.sourceStatus,
+  scope:'independent-published-selections-only; not the central pool or full scan denominator',
+  rankingCertified:false,comparisonEffect:null};
+}
+module.exports={strategyHealth,rollingPaperDiagnosis,frozenPickStrategyEvaluation,frozenProducerStrategyEvaluation};

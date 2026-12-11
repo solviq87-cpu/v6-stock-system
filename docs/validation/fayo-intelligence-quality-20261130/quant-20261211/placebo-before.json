@@ -1,0 +1,41 @@
+{
+  "synthetic": true,
+  "cases": [
+    {
+      "hole": 0,
+      "result": {
+        "status": "unknown",
+        "reason": "invalid-input"
+      }
+    },
+    {
+      "hole": 3,
+      "result": {
+        "status": "unknown",
+        "reason": "invalid-input"
+      }
+    },
+    {
+      "hole": 19,
+      "threw": "TypeError",
+      "message": "Iterator value undefined is not an entry object"
+    }
+  ],
+  "valid": {
+    "status": "ok",
+    "pseudo": [
+      {
+        "originalDay": "2026-01-09",
+        "pseudoDay": "2026-01-14",
+        "shiftDays": 5,
+        "causalityNote": "伪事件仅用于零假设分布，不得混入真实事件结果"
+      }
+    ],
+    "skipped": [],
+    "coverage": {
+      "events": 1,
+      "placed": 1,
+      "skipped": 0
+    }
+  }
+}
