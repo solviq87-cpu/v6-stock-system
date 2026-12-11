@@ -1,0 +1,16 @@
+{
+  "base": "2c9fdbb07a84915b387294cca44d5bb848c5f73e",
+  "scope": "local-repository-source-not-production",
+  "files": {
+    "V6_BO/em.js": "52fef1456e89853c09efd08c23775028ce23ce328f0d2002707210595cfb047b",
+    "V6_BO/server.js": "19e528da82770f12952e83e848489c315b3fa1255a19f10844a99a34b3e83d9d",
+    "V6_BO/config/data-source-catalog.json": "9db5b9e7e489e5d7e88832b9685a52d4c7e042cd2ba2ae125d74ecdec9cdb5c9",
+    "V6_BO/config/data-source-registry-2026.json": "641a87ec78a33353cd29b1b01cda7f9e686de89aaa5e53575c0a9a0f0652a9ab",
+    "V6_BO/src/core/data-source-lineage.js": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+    "V6_BO/src/core/data-source-readiness-audit.js": "af25b0e0cbef391b09ff7dfab3c41d2d75998d94a871a61509d063acd06f21ce",
+    "V6_BO/src/core/kline-source-continuity.js": "4143d55d4fea70cebb545942d336d18b079aa5f52ea1c0501c357d68e1cc3ba5",
+    "V6_BO/src/core/historical-universe.js": "741d5f1a484cb58ba494fc75339cfe72b7649c0d784c67e619bf8889ea982006",
+    "V6_BO/src/core/fund-history-cache.js": "2f6d52f237ddba6610cd60a30c8f6a5d60b9769ec63e2e30d53dfbac7d9bfbcf",
+    "V6_BO/src/strategy/history-backfill-budget.js": "142b5c723e8175b755dad72a230b2e79958eb0d96224a030fd06aed3a92fa2ab"
+  }
+}

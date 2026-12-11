@@ -1,0 +1,19 @@
+{
+  "source_commit": "321656deef9d36a21946796fed4cc6961eb16494",
+  "source_branch": "research/fayo-capability-fusion-evidence-20261211",
+  "source_ledger_comment": 7608384596,
+  "reuse": "332 registered identities and 38 test-only consumer review records; lexical evidence only, runtime unknown",
+  "files": [
+    {
+      "path": "V6_BO/research/capability-fusion/registry-identities.json",
+      "git_blob": "14a8eecb0d99d62fb77f0fa92ecdbab37cdc08c4",
+      "sha256": "23955688a5911f30516df2aed8c774aae00ef2327999bed58e71bdd64a127aa2"
+    },
+    {
+      "path": "V6_BO/research/capability-fusion/test-only-review.json",
+      "git_blob": "ac5a84a9dc1b8e575ecd54005dff1ee07de59c9b",
+      "sha256": "a383883dc9e3a3a747746d3352846b8f3f1b02e8768bc578e901e56d3fd1a157"
+    }
+  ],
+  "excluded": "duplicate asset/matrix/reference generator retained in source branch; not copied or rerun"
+}

@@ -1,0 +1,68 @@
+{
+  "observedAt": "2026-12-11T03:03:30.977Z",
+  "tool": "fayo.market_diagnostics",
+  "scope": "read-only persisted snapshot metadata; not live API full-chain or current dev deployment identity",
+  "snapshot": {
+    "readable": true,
+    "day": "20261211",
+    "capturedAt": 1796958056877,
+    "ztPoolCount": 36,
+    "candidatePoolCount": 0,
+    "sectorsCount": 200,
+    "mood": {
+      "mood": "未判定",
+      "externalDecisionEligible": false
+    },
+    "fieldDays": {
+      "stocksAt": null,
+      "idxRt": "20261211",
+      "candidatePool": null,
+      "sectors": "20261211",
+      "sectorsAt": null,
+      "sectorsDay": null,
+      "sectorsInd": "20261211",
+      "ztPool": "20261211",
+      "ztReviewPool": "20261211",
+      "ztReviewPoolMeta": null,
+      "ztDay": null,
+      "ztDayProbed": null,
+      "ztBySector": null,
+      "ztTopics": null,
+      "ztTopicSrc": null,
+      "ztNameClans": null,
+      "ztReasonHit": null,
+      "auction": null,
+      "preselect": null,
+      "mainline": null,
+      "bigMoney": null,
+      "abMove": null,
+      "extLink": null,
+      "global": null,
+      "external": null,
+      "ztPre": null,
+      "ztPreBasis": null,
+      "trendScan": null,
+      "trendScanBasis": null,
+      "steadyUp": null,
+      "steadyUpBasis": null,
+      "myrules": null,
+      "buzhang": null,
+      "pre": null,
+      "nextplan": null,
+      "idxDisc": null,
+      "ztNameClanScans": null,
+      "ztExcluded": null
+    }
+  },
+  "recovery": {
+    "phase": "partial",
+    "referenceDay": "2026-12-10"
+  },
+  "closingCardEntryCount": 8,
+  "pushlogCount": 499,
+  "limits": [
+    "pool count zero does not prove full scan or no opportunities",
+    "pushlog count does not prove delivery or actual receiver",
+    "field day missing is not proof of absent implementation"
+  ]
+}

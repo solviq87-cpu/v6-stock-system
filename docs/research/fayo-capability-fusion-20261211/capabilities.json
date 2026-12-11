@@ -1,0 +1,319 @@
+[
+  {
+    "id": "DATA",
+    "name": "来源与血缘",
+    "files": [
+      "V6_BO/src/core/data-source-lineage.js",
+      "V6_BO/src/core/quote-observation-view.js"
+    ],
+    "input": "源ID/原quoteAt/交易日/质量",
+    "output": "上游族/原始观察投影",
+    "consumer": "所有适用证据消费者",
+    "owner": "C",
+    "gap": "登记非实时认证；包装源非独立"
+  },
+  {
+    "id": "MARKET",
+    "name": "环境与观测",
+    "files": [
+      "V6_BO/src/core/market-regime.js",
+      "V6_BO/src/core/observed-market-regime.js"
+    ],
+    "input": "指数/广度/情绪原快照",
+    "output": "环境描述及未判定",
+    "consumer": "策略适配研究",
+    "owner": "C/Q",
+    "gap": "环境分类不直接改变正式策略"
+  },
+  {
+    "id": "SECTOR",
+    "name": "市场板块个股联动",
+    "files": [
+      "V6_BO/src/core/market-sector-stock-linkage.js",
+      "V6_BO/src/core/decision-sector-context.js"
+    ],
+    "input": "同期市场/成员版本/板块/个股",
+    "output": "联动与板块上下文",
+    "consumer": "原decision/研究解释",
+    "owner": "C",
+    "gap": "同窗及成分完整度需真实证据"
+  },
+  {
+    "id": "ROTATION",
+    "name": "板块轮动",
+    "files": [
+      "V6_BO/src/strategy/sector-rotation-history.js",
+      "V6_BO/src/strategy/daily-sector-strength.js"
+    ],
+    "input": "分日板块强度/成员",
+    "output": "历史轮动观察",
+    "consumer": "热点与迁移研究",
+    "owner": "C/Q",
+    "gap": "强弱轮动不能直接解释为资金迁移"
+  },
+  {
+    "id": "HOT",
+    "name": "热点与龙头梯队",
+    "files": [
+      "V6_BO/src/strategy/limit-ladder-engine.js",
+      "V6_BO/src/strategy/early-opportunity-research.js"
+    ],
+    "input": "涨停梯队/板块阶段/量价",
+    "output": "梯队及早期观察",
+    "consumer": "机会研究",
+    "owner": "C/Q",
+    "gap": "跟风/生命周期标签须历史验证"
+  },
+  {
+    "id": "AUCTION",
+    "name": "竞价证据",
+    "files": [
+      "V6_BO/src/strategy/auction-evidence-rules.js",
+      "V6_BO/src/core/auction-resonance-basis.js"
+    ],
+    "input": "原竞价时点/成交/来源",
+    "output": "竞价规则与共振依据",
+    "consumer": "盘中对照研究",
+    "owner": "C/Q",
+    "gap": "不将09:26已知资料倒填竞价截止前"
+  },
+  {
+    "id": "PATTERN",
+    "name": "技术形态量能",
+    "files": [
+      "V6_BO/src/strategy/a-share-patterns.js",
+      "V6_BO/src/strategy/volume-process-research.js",
+      "V6_BO/src/strategy/volume-profile-research.js"
+    ],
+    "input": "带单位复权时点OHLCV",
+    "output": "形态与量结构观察",
+    "consumer": "原scanner/策略研究",
+    "owner": "C/Q",
+    "gap": "同OHLCV的多规则不是多份独立证据"
+  },
+  {
+    "id": "FUNDS",
+    "name": "资金观察与风险证据",
+    "files": [
+      "V6_BO/src/core/decision-evidence.js",
+      "V6_BO/src/core/decision-quality.js"
+    ],
+    "input": "逐股资金/原报价/质量声明",
+    "output": "描述证据与可信状态",
+    "consumer": "原decision-center",
+    "owner": "C",
+    "gap": "生产资金缺口沿主线；价涨不补造资金流"
+  },
+  {
+    "id": "NEWS",
+    "name": "新闻公告证据",
+    "files": [
+      "V6_BO/src/core/news-signal-evidence.js",
+      "V6_BO/src/core/news-evidence-journal.js",
+      "V6_BO/src/strategy/issuer-event-linkage.js"
+    ],
+    "input": "公告原文引用/首次可知/证券身份",
+    "output": "事件证据与研究联动",
+    "consumer": "风险及事件研究",
+    "owner": "C",
+    "gap": "已知利空保留；可选新闻不阻独立技术"
+  },
+  {
+    "id": "FIN",
+    "name": "基本面",
+    "files": [
+      "V6_BO/src/core/public-stock-financials.js",
+      "V6_BO/src/core/fayo-e3-financial-table.js"
+    ],
+    "input": "原财报版本/披露时间/单位",
+    "output": "财务特征及表格",
+    "consumer": "decision-evidence/长期研究",
+    "owner": "C/Q",
+    "gap": "财务期末不等披露时间；重述不可回填"
+  },
+  {
+    "id": "RESONANCE",
+    "name": "独立共振与重复审查",
+    "files": [
+      "V6_BO/src/strategy/candidate-rationale.js",
+      "V6_BO/src/core/factor-redundancy.js"
+    ],
+    "input": "原条件/同源族/训练因子秩",
+    "output": "解释与冗余诊断",
+    "consumer": "候选解释/影子研究",
+    "owner": "C/Q",
+    "gap": "正式权重不改；因子相关不等于同一因果"
+  },
+  {
+    "id": "RISK",
+    "name": "风险过滤",
+    "files": [
+      "V6_BO/src/strategy/risk-filter.js",
+      "V6_BO/src/core/risk-alert-lifecycle.js"
+    ],
+    "input": "必要风险及原状态",
+    "output": "拒绝/通过/风险变化",
+    "consumer": "原扫描与风险提醒",
+    "owner": "C",
+    "gap": "未知必要风险不得被高机会分覆盖"
+  },
+  {
+    "id": "POOL",
+    "name": "统一扫描与生命周期",
+    "files": [
+      "V6_BO/src/strategy/universe-scanner.js",
+      "V6_BO/src/strategy/signal-pool-lifecycle.js",
+      "V6_BO/src/strategy/scan-with-rationale.js"
+    ],
+    "input": "全名册/规则/原信号/上一状态",
+    "output": "逐股命中解释及池状态",
+    "consumer": "统一池/观察与正式分层",
+    "owner": "C",
+    "gap": "静态接线不证明实际全市场扫描"
+  },
+  {
+    "id": "REVIEW",
+    "name": "冻结与五期限复盘",
+    "files": [
+      "V6_BO/src/server/daily-pick-runtime.js",
+      "V6_BO/src/core/daily-pick-review.js",
+      "V6_BO/src/core/pick-review-horizons.js"
+    ],
+    "input": "冻结原信号/交易日历/后续价",
+    "output": "原身份对应成熟表现",
+    "consumer": "复盘/学习/日报",
+    "owner": "C",
+    "gap": "原#993工程继承；自然五期成熟及连续性待验"
+  },
+  {
+    "id": "NOTICE",
+    "name": "正式变化与飞书",
+    "files": [
+      "V6_BO/src/server/assistant-intraday-producer.js",
+      "V6_BO/src/server/assistant-review-producer.js",
+      "V6_BO/src/core/feishu-receipt.js"
+    ],
+    "input": "合格事件/授权/有效期/发送回执",
+    "output": "队列请求与受理状态",
+    "consumer": "原通知与页面历史",
+    "owner": "C",
+    "gap": "API受理不代表实际收件；本线不发送"
+  },
+  {
+    "id": "LEARN",
+    "name": "经验与研究候选",
+    "files": [
+      "V6_BO/src/server/learning-runtime-job.js",
+      "V6_BO/src/core/factor-daily-research-cycle.js",
+      "V6_BO/src/core/factor-shadow-candidate-proposer.js"
+    ],
+    "input": "冻结四类样本/成熟结果/版本",
+    "output": "知识及影子候选",
+    "consumer": "原研究流程",
+    "owner": "Q/C",
+    "gap": "未证全部四类齐备；候选不能自动晋级"
+  },
+  {
+    "id": "SIMILAR",
+    "name": "历史相似与机制",
+    "files": [
+      "V6_BO/src/core/deep-decision-research.js",
+      "V6_BO/src/core/research-decision-review.js"
+    ],
+    "input": "当前上下文/原历史截止",
+    "output": "深层描述与回顾",
+    "consumer": "原研究工作区",
+    "owner": "Q/C",
+    "gap": "相似并非预测概率，当前生存样本偏差须隔离"
+  },
+  {
+    "id": "PIPELINE",
+    "name": "综合决策研究",
+    "files": [
+      "V6_BO/src/core/decision-research-pipeline.js",
+      "V6_BO/src/core/research-daily-conclusion.js"
+    ],
+    "input": "冻结候选/市场风险/历史/原事件",
+    "output": "原顺序研究投影/日报",
+    "consumer": "research-workspace与导出",
+    "owner": "C",
+    "gap": "report-only不是正式通知消费者证明"
+  },
+  {
+    "id": "RUNNER",
+    "name": "六联动离线归档",
+    "files": [
+      "V6_BO/src/core/six-linkage-research-runner.js"
+    ],
+    "input": "显式快照/日历/上一研究状态",
+    "output": "研究扫描/冻结/观察回执",
+    "consumer": "scripts/run-six-linkages.js",
+    "owner": "Q/C",
+    "gap": "canNotify=false；实际调度另证"
+  },
+  {
+    "id": "HEALTH",
+    "name": "故障与业务降级",
+    "files": [
+      "V6_BO/src/core/operational-health-failures.js",
+      "V6_BO/src/server/assistant-operations-producer.js"
+    ],
+    "input": "真实故障trace/健康状态",
+    "output": "分故障证据及告警输入",
+    "consumer": "原健康巡检",
+    "owner": "C/A",
+    "gap": "HTTP200非业务健康；恢复与告警另证"
+  },
+  {
+    "id": "SKILLS",
+    "name": "技能与费用门禁",
+    "files": [
+      "V6_BO/src/core/skill-zero-cost-gate.js"
+    ],
+    "input": "原技能登记/调用计划/费用声明",
+    "output": "拒绝或只读预演",
+    "consumer": "skills-manager",
+    "owner": "C/A",
+    "gap": "autoEnable=false；登记非安装运行"
+  },
+  {
+    "id": "WATCH",
+    "name": "用户关注与偏好",
+    "files": [
+      "V6_BO/src/core/investment-assistant-preferences.js",
+      "V6_BO/src/core/opportunity-watch.js"
+    ],
+    "input": "原授权关注/订阅/偏好",
+    "output": "关注观察与适用范围",
+    "consumer": "原助手及关注页",
+    "owner": "C/D",
+    "gap": "手动关注不成为系统正式样本"
+  },
+  {
+    "id": "EXPERIMENT",
+    "name": "研究候选试验",
+    "files": [
+      "V6_BO/src/core/native-strategy-experiment.js",
+      "V6_BO/src/core/native-strategy-experiment-view.js"
+    ],
+    "input": "冻结候选/独立协议/档案",
+    "output": "诊断事件与只读视图",
+    "consumer": "原统一研究项目",
+    "owner": "Q/C",
+    "gap": "无显式experiment不应启用试验"
+  },
+  {
+    "id": "TRACE",
+    "name": "信号证据与拒绝",
+    "files": [
+      "V6_BO/src/core/signal-evidence-chain.js",
+      "V6_BO/src/core/rejection-audit.js",
+      "V6_BO/src/core/production-signal-journal.js"
+    ],
+    "input": "signalId/原条件/拒绝事件",
+    "output": "证据链与拒绝档案",
+    "consumer": "任意股反查/业务审计",
+    "owner": "C/A",
+    "gap": "实际逐段消费者回执待补"
+  }
+]

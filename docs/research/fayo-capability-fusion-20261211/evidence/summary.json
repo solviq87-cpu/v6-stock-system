@@ -1,0 +1,19 @@
+{
+  "baseline": "2c9fdbb07a84915b387294cca44d5bb848c5f73e",
+  "scope": "all committed blobs, lexical JS/TS references; semantic groups are reviewed entry points, not exhaustive function certification",
+  "tracked_blobs": 9474,
+  "source_text_files": 3478,
+  "lexical_references": 18206,
+  "resolved": 7535,
+  "relative_unresolved": 539,
+  "no_non_test_literal_consumer": 2589,
+  "reviewed_capability_groups": 24,
+  "runtime_certified": false,
+  "business_value_certified": false,
+  "limitations": [
+    "lexical parser may match comments and misses computed loaders, file I/O, API/SSE/event data flow",
+    "same-byte files may be compatibility copies; zero inbound is not unused proof",
+    "tracked archives are inventoried by hash only; no private or production archive inspected",
+    "historical API/UI matrices retained as historical evidence, not rerun or upgraded to current production proof"
+  ]
+}
