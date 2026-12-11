@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "kind": "final-derived-only-file-and-evidence-binding-not-another-experiment",
+  "resultSha256": "6b9f194f7eea6cba7b059417ee8bc7a8464e3f61161a800d4d02942c3bd95443",
+  "independentProofResultSha256": "6b9f194f7eea6cba7b059417ee8bc7a8464e3f61161a800d4d02942c3bd95443",
+  "checks": {
+    "finalResultReadBeforeChineseRendering": true,
+    "finalSourceAndScriptHashesBound": true,
+    "originalPriceFieldsAbsent": true,
+    "oldLabelsExactlyReusedAndIndependentlyRechecked": 600,
+    "newPriceLabelSamples": 0,
+    "oldThreeResearchDefinitionsExecuted": 0,
+    "formal41AllNull": true,
+    "strongTrendNotEvaluableNotExecuted": true,
+    "displayContractFields": 30
+  },
+  "sourceBindings": [
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+      "sha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+      "bytes": 40538
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/history-response.json",
+      "sha256": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b",
+      "bytes": 9018
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/receipt.json",
+      "sha256": "d7f00861665ef25bf343cb4f75d5d02ca0e9e96b7537dd16885e417698449574",
+      "bytes": 12031
+    },
+    {
+      "path": "V6_BO/config/research-calendar-2026.json",
+      "sha256": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+      "bytes": 30639
+    },
+    {
+      "path": "V6_BO/myrules.js",
+      "sha256": "d5a6516d64821bc258e69800a4fb04ab3a7c410db1f9afb404d91e68720a2528",
+      "bytes": 19627
+    },
+    {
+      "path": "V6_BO/analysis.js",
+      "sha256": "31cbd2f7d8d3d8cd95dbe626348270acbf9712fb134daa0de6bba16bebb68e72",
+      "bytes": 128435
+    },
+    {
+      "path": "V6_BO/src/core/native-pattern-receipt.js",
+      "sha256": "dca5e68f6c156270ac29362b69fbe47b6ab06ac8bd60257297c2018d9df2feff",
+      "bytes": 2580
+    },
+    {
+      "path": "V6_BO/src/core/native-technical-pattern-evidence.js",
+      "sha256": "38b949b93335b98edcc1c324a67b35873b1bb25c86e1bfdba3e735eace49d247",
+      "bytes": 5192
+    },
+    {
+      "path": "V6_BO/src/core/research-pattern-candidates.js",
+      "sha256": "714be6edf92ca4d252be1e2355a9ebd0dca0dec613b910af37af586e4ae007a2",
+      "bytes": 5497
+    },
+    {
+      "path": "V6_BO/src/core/radar-pattern-execution.js",
+      "sha256": "6852399105ba6497edfba910200a0a7bda0be19ed849e5b7e6c72e45c6ea2111",
+      "bytes": 6567
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-public.json",
+      "sha256": "ea77eb0ef50564d0155415db592f03e91dfacb6769647eed3cb7664527c78986",
+      "bytes": 648462
+    }
+  ],
+  "pureStatisticsHelperSha256": "a32a9e2809830a1a918de0c80a68acbcb9f64af9c02293c98a5c273e1cfe958c",
+  "artifacts": [
+    {
+      "path": "native-pattern-window.cjs",
+      "sha256": "359c8c70c673b2c8e1985e0bcb2e6cd6f21c2af5014fbcb7385a3539c10b8900",
+      "bytes": 9055
+    },
+    {
+      "path": "native-pattern-window-verify.py",
+      "sha256": "b4e1d00b172d699d32b7e642d56f8122ac804b4a5bba01665fc4cf4afecd0195",
+      "bytes": 15117
+    },
+    {
+      "path": "native-pattern-window-baseline-plan.json",
+      "sha256": "f78be9e38812747157febbffe53a9e6120ae0562c38e3bdfa25bb9c473e73331",
+      "bytes": 3720
+    },
+    {
+      "path": "native-pattern-window-baseline-result.json",
+      "sha256": "6b9f194f7eea6cba7b059417ee8bc7a8464e3f61161a800d4d02942c3bd95443",
+      "bytes": 413775
+    },
+    {
+      "path": "native-pattern-window-baseline-independent.json",
+      "sha256": "488d34cdbb7616edf3eb3b381dc817c39b6bec8837274ca165df440f786a372b",
+      "bytes": 55881
+    },
+    {
+      "path": "native-pattern-window-baseline-run-receipt.json",
+      "sha256": "22060334cd202b4d2ff3779efff6b102eb7a2344b196ace08f4af6dbddeb3de5",
+      "bytes": 2315
+    },
+    {
+      "path": "NATIVE_PATTERN_WINDOW.md",
+      "sha256": "898a35a22dc017c945a5438eebc437a92574c965c8f45ac4ed61e0e13c5f3f47",
+      "bytes": 4525
+    }
+  ],
+  "canTrade": false,
+  "canNotify": false,
+  "productionChanged": false
+}

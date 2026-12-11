@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "operation": "one original native pattern receipt study plus one Fraction verification; no prior three formulas rerun",
+  "executedAt": "2026-12-11T10:37:36.903240+00:00",
+  "sourceCommit": "1c4fc67cb51a6db6768b61515f3dba46c69085e4",
+  "baseArtifactCommit": "4b720cbb05ad31382294d5c7184acb12a43e3665",
+  "runs": [
+    {
+      "command": [
+        "python3",
+        "V6_BO/tests/helpers/deny-network-connect.py",
+        "node",
+        "--max-old-space-size=512",
+        "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window.cjs",
+        "--run-id",
+        "baseline"
+      ],
+      "exitCode": 0,
+      "wallSeconds": 0.1819579100010742,
+      "stdout": "{\"state\":\"completed-two-native-receipt-descriptions\",\"resultFingerprint\":\"3ae2c6850e92f670dbae73e0810f5b6fa74ccb3749e26dc1756a7077bbd5857b\",\"patterns\":[{\"id\":\"fourteen/volume-left-peak\",\"counts\":{\"pass\":0,\"fail\":59,\"unknown\":61},\"repeated\":{\"firstMatchedDate\":null,\"matchEpisodeStarts\":0,\"continuingMatches\":0,\"longestConsecutiveRun\":0}},{\"id\":\"fourteen/ma-glue-break\",\"counts\":{\"pass\":32,\"fail\":28,\"unknown\":60},\"repeated\":{\"firstMatchedDate\":\"2026-08-31\",\"matchEpisodeStarts\":7,\"continuingMatches\":25,\"longestConsecutiveRun\":9}}],\"oldResearchDefinitionsCalled\":0}\n",
+      "stderr": "",
+      "outerTimeoutSeconds": 55
+    },
+    {
+      "command": [
+        "python3",
+        "V6_BO/tests/helpers/deny-network-connect.py",
+        "python3",
+        "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-verify.py",
+        "--run-id",
+        "baseline"
+      ],
+      "exitCode": 0,
+      "wallSeconds": 0.11009910100074194,
+      "stdout": "{\"state\": \"matched\", \"patternRows\": 240, \"existingLabelsRechecked\": 600, \"newLabels\": 0, \"mismatchCount\": 0, \"maxNumericDifference\": 4.418687638008123e-14}\n",
+      "stderr": "",
+      "outerTimeoutSeconds": 55
+    }
+  ],
+  "network": "original kernel seccomp deny wrapper and negative control before each command",
+  "limits": {
+    "nodeOldSpaceMiB": 512,
+    "independentPythonAddressSpaceMiB": 512,
+    "outerSecondsEach": 55,
+    "coreBytes": 0
+  },
+  "heapNote": "Node old-space is not full RSS cap",
+  "canTrade": false,
+  "canNotify": false,
+  "productionChanged": false
+}
