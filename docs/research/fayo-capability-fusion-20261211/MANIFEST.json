@@ -1,11 +1,11 @@
 {
   "baseline": "2c9fdbb07a84915b387294cca44d5bb848c5f73e",
-  "scope": "research artifacts only; not runtime attestation",
+  "scope": "research artifacts only; integrity anchored by Git commit, not production attestation",
   "files": [
     {
       "path": "README.md",
-      "sha256": "70e16135675985d499eafbde2d6066e318cd384226b26691f088d77009d8c8f2",
-      "bytes": 9291
+      "sha256": "d87e380a7ccdf15374903b43f0fc1dc46c7b2fdd4996db7c9c5f1469460ae34c",
+      "bytes": 11169
     },
     {
       "path": "SYNTHESIS.md",
@@ -14,8 +14,8 @@
     },
     {
       "path": "VALIDATION.md",
-      "sha256": "80428a078ac28568209263700d0f2c5e1aa471dcb7c816c3b4bf60f2fdb5bfaa",
-      "bytes": 2730
+      "sha256": "8046927bd4d81701b2233f53dc5933ca2cb1e1aecf263220b971e8f53c67f66a",
+      "bytes": 3257
     },
     {
       "path": "capabilities.json",
@@ -43,9 +43,29 @@
       "bytes": 51687
     },
     {
+      "path": "evidence/cap-attachment/provenance.json",
+      "sha256": "cf77eafe87c3fd51002370f78039b80e0d4772d0dcfc683c166da36bc70ecdd9",
+      "bytes": 885
+    },
+    {
+      "path": "evidence/cap-attachment/registry-identities.json",
+      "sha256": "23955688a5911f30516df2aed8c774aae00ef2327999bed58e71bdd64a127aa2",
+      "bytes": 63286
+    },
+    {
+      "path": "evidence/cap-attachment/test-only-review.json",
+      "sha256": "a383883dc9e3a3a747746d3352846b8f3f1b02e8768bc578e901e56d3fd1a157",
+      "bytes": 209114
+    },
+    {
       "path": "evidence/capability-relations.tsv",
       "sha256": "a4479b9111f50256921f3d340f2fd833e368ab9a53c540ba4e2c5e1ded7be7f4",
       "bytes": 46975
+    },
+    {
+      "path": "evidence/closeout-before.json",
+      "sha256": "11f07a7f6966901006d926bc9c11e2c895a93f4b9819456dfe85fb2905dd7a33",
+      "bytes": 435
     },
     {
       "path": "evidence/consumer-gaps.tsv.gz",
@@ -103,9 +123,14 @@
       "bytes": 2393
     },
     {
+      "path": "test-maintenance.py",
+      "sha256": "0e11852e6d49372519a11a1717ce2fe3d97942b519420a64109a7bc7e1665e6a",
+      "bytes": 1955
+    },
+    {
       "path": "verify.py",
-      "sha256": "d9545eeb93f58546b2b55449bfefcc88dae4bf1ade53883fcbdde946a12663c1",
-      "bytes": 2774
+      "sha256": "56e0a40493df4fbb31cd01ee5ba693fc5b7fb50ee31f28e008d39ff76a25a6a7",
+      "bytes": 4752
     }
   ]
 }
