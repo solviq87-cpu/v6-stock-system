@@ -70,6 +70,20 @@ function registration(row,publication,now,calendarFile){
  return {context,tasks};
 }
 
+// Review tasks retain the original registration fields in both legacy full
+// tasks and the factored representation. Check that body without replacing its
+// ID or asserting source authenticity; an observation changes only its status.
+function matchesRegisteredProducerTask(row,task,asOf){
+ if(!task||typeof task!=='object'||Array.isArray(task)||!hash(task.id)||task.prospective!==true||
+  task.producer!==row?.producer||task.sourceDay!==row?.sourceDay||task.code!==row?.code||
+  !hash(task.signalId)||task.signalId!==row?.signalId||!hash(task.calendarHash)||
+  !Number.isSafeInteger(task.originalOrdinal)||task.originalOrdinal<0||
+  !clock(task.capturedAt)||task.capturedAt!==row?.firstCapturedAt||
+  !clock(task.registeredAt)||task.registeredAt<task.capturedAt||!clock(asOf)||task.registeredAt>asOf)return false;
+ const {producer,sourceDay,code,originalOrdinal,signalId,calendarHash,registeredAt,capturedAt,prospective,days,target}=task;
+ return task.id===store.digest({producer,sourceDay,code,originalOrdinal,signalId,calendarHash,registeredAt,capturedAt,prospective,days,target,status:'registered'});
+}
+
 function freezeProducerPublication(root,input,{now=Date.now(),authorize,calendarFile}={}){
  if(typeof authorize!=='function'||!authorize())throw Error('主实例授权已失效');
  if(!clock(input?.capturedAt))throw Error('原策略发布冻结时钟或指纹无效');
@@ -233,4 +247,4 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
  }
  return result;
 }
-module.exports={captureProducerPublication,freezeProducerPublication,reviewProducerPublications};
+module.exports={captureProducerPublication,freezeProducerPublication,reviewProducerPublications,matchesRegisteredProducerTask};
