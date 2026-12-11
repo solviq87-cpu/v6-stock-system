@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "runId": "baseline",
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "elapsedSecondsWholeChild": 0.052293920001829974,
+  "postExitRusage": {
+    "maxRssKiB": 27192,
+    "userSeconds": 0.028794,
+    "systemSeconds": 0.015273
+  },
+  "stdout": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-baseline.stdout.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "stderr": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-baseline.stderr.log",
+    "sha256": "f000330a26aea5dc1c7bb47a771902c78f76eb4a360c841a4e76e2e778ac2e43",
+    "bytes": 1167
+  },
+  "actual": null,
+  "parseError": "Expecting value: line 1 column 1 (char 0)",
+  "sourceFilesUnchanged": true,
+  "ownedServiceCleanup": [],
+  "privateArchive": {
+    "localOnly": true,
+    "published": false,
+    "rootToken": "<private-parent>",
+    "files": [
+      {
+        "name": "recovery.json",
+        "bytes": 264,
+        "sha256": "4d8d82afc0e3d8ca8fa549f9c29c5b3c27f1e4f4492ab58885138e2590599d7d",
+        "mode": 384
+      },
+      {
+        "name": "source-code-before.json",
+        "bytes": 432926,
+        "sha256": "2963f95bae17aa37f35563f1b39037724b3fabc8ea20f0a25cc55dee352647c7",
+        "mode": 384
+      }
+    ]
+  },
+  "newBusinessGroupRetries": 0,
+  "oldB31BenchmarkCalls": 0,
+  "marketAcquisitions": 0,
+  "realTrades": 0,
+  "realMessages": 0,
+  "productionOperations": 0,
+  "newFees": 0
+}

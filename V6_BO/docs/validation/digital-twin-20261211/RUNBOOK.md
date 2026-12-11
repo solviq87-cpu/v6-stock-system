@@ -6,6 +6,11 @@
 
 |原任务范围|本轮实际运行成果|结论的适用范围|
 |---|---|---|
+|64/69等：旧缓存/观察不复活|[局部旧证据继承](CACHE_LIFECYCLE_INHERITED.md)|治理3/生命周期4 literal与适配器1文件wrapper分开，不冒8个新实验；7 Git文件非全闭包，不签全系统或真实通知|
+|原80剩余范围|[逐项实核](remaining-executability-audit.md)|d135固定648f的108历史Git对象；28笼统行现分别记录具体已证/缺项/原owner/尚可执行，不将全部剩余改成外阻，不新增35/1签认|
+|37/38：段首与连续|[全部50组](REPEATED_PATTERN_WINDOW.md)|仅旧五状态/旧600标签分组；独立差异0，价变非收益/正式推荐；完整时效和重复推荐效果仍未认证|
+|77/76：清空继承环境|[原648f一次环境变体](CLEAN_ENVIRONMENT.md)|只读checker通过，Node标准PATH ENOENT保留；主flags非全树继承，未新恢复/查询/跨机/常驻，不承诺会员后可跑|
+|08/75/77/78：身份分层|[维护清单审计](EXECUTION_VERSION_METADATA_AUDIT.md)|九stage原Git保全；旧receipt/tool不变，RUNBOOK hash维护不是原verifier自动生成的新运行；stage新stdout证据不足保unknown|
 |36/39及12/13：原成交规则继承|[分层规则材料](execution-rules-inherited.md)|固定e10的18测试/18源码/122原CI标题；现代权威服务、四账户、legacy分别解释，不重跑旧有效测试，不签千股或全证券规则|
 |46/48/49：四子条件反事实|[全部四变体与五期限](native-subcondition-ablation-baseline.md)|通过6/2/58/34、新增6/2/26/2；独立480状态差异0。保旧资格/未知和同600标签，价变非收益，不认因子独立价值或正式优化|
 |36/39：非常规费用边界|[原API实际结局](FEE_CASH_BOUNDARY.md)|采集child0，native保100股/费用2000并11次拒绝透支；ledger抛原错误、最终现金/仓位/费用/收益未知，未观察最终负cash，不签bug|
@@ -55,6 +60,12 @@ python3 V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py --chec
 
 费用采集退出0与ledger业务抛Error分开保留；原完整实际返回报告仍私有，公开只核现金/订单/费用及原错误。没有stack与中间值时不补造最终负现金或具体抛错日，原风险形态Fraction退出1及39差异继续保留，不能被登记或只读检查改写成全部实验成功。
 
+本后批主checker只核上述已保存字节/Git/原只读helper，不重算市场/压力/策略/标签，不运行知识恢复或原verify-execution-version。清空环境记录只绑定原648f的checker/harness Git字节，不要求当前新增checker等于旧运行源；该组Node探针失败没有被复核成功覆盖。
+
+d135是固定旧快照的实核，不是第二任务表。其建议的段首/连续分组已由de730ba8完成有限50组，缓存/生命周期精确旧证据已由97e77d90继承，当前直接复用；未覆盖消费者及真实接口同场组合仍需原范围接续，不把分轮held/no-op拼成全链。已确认的C入口/长期OPS条件和尚未确认的正式消费依赖分别保存，未证问题不伪装外阻。
+
+原execution-version-check清单的RUNBOOK hash曾随文档维护，原verifier不读RUNBOOK/不写该清单；各stage新命令是否执行仍unknown。原重建receipt、各stage清单与后续新核验必须分层。`verify-execution-version.py`若将来显式运行，其storedVerificationAt仍是原回执记录时间，不是本次运行时间；本后批没有运行该命令，也不重写任何旧文件以伪造新证明。
+
 [源码重建回执](execution-version-receipt.json)实际从Git重建`b25a68e0dd2882d09f3578d4953d33763a7d935d`的692个原实现文件（7,726,679字节），完整源码指纹与压力原回执一致，容量模型及污染四个门禁也一致。这里是事后重建验证，不把重建版本虚称为未记录的运行时HEAD。容量脚本与独立Python复核可从`38b8ec13883fd9f8df035f564a47698254d2c050`恢复；原压力驱动可从`1a72915445ab84f59efc350c660be91cc7c42543`恢复。输入身份、运行参数、环境及结果hash沿各自回执保存。
 
 ## 需要重新执行时
@@ -83,3 +94,9 @@ QS复用研究字段、统计边界及中文解释；D负责正式用户界面�
 原01附件创建时不自动修改原验收投影；本批owner随后依据13行/16条件及84绑定实际签认了**能力映射本身**。这不把能力存在、生产接点源码或旧合成CI冒充当前生产/全链回放验收。
 
 [07阶段完整门禁](integration-1021-stage-07b.json)：15401/15401、浏览器与原coverage41提交已通过，51推送被拒及原29/22补证全部保留。其后dev新合A#1024/24152e03，本后批须正常继承并按自己准确组合验门禁；此阶段未合并，不拿旧绿灯代新树。
+
+## 原61及24/65/66/70后续实际验证
+
+[原生集中触发](NATIVE_POSITIVE_PRESSURE.md)保留collector首轮exit1及独立fixed一次成功：5000合成对象、原默认条件11/14命中，5000pass，扫描331.054ms；无生产入池/真实股票或收益认证。
+
+[有限同场复合故障](compound-worker-fixed.md)一次6.981秒，真实CPU任务5620.636ms、风险HTTP561.472ms内发生限定磁盘EIO；独立9控制/7时间关系复核一致，旧缓存保原、风险200且不可交易/账户写入。原缺.cjs前置错误0业务与fixed业务成功分列，全部原工具/失败不覆盖。不是8故障全系统或24/65/66/70整项完成；私有原日志是否另持久保存以后续owner-only归档回执为准。

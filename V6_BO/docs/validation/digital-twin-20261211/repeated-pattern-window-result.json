@@ -1,0 +1,878 @@
+{
+  "schemaVersion": 1,
+  "classification": "post-receipt-unadjusted-price-description-not-return",
+  "planSha256": "3345d929e299b515430e74eced1c1103a7c9c43004ed2b91e81aa2d30c5b6769",
+  "sourceFirstKnownAt": 1796043917596,
+  "bars": 120,
+  "labelsReused": 600,
+  "groups": 50,
+  "patterns": [
+    {
+      "id": "research/n-reversal",
+      "stateCounts": {
+        "pass": 0,
+        "fail": 113,
+        "unknown": 7
+      },
+      "episodeStartDates": [],
+      "continuingDates": [],
+      "startAfterUnknownOrBeginning": [],
+      "groups": [
+        {
+          "kind": "episode-start",
+          "horizon": 1,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "episode-start",
+          "horizon": 3,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "episode-start",
+          "horizon": 5,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "episode-start",
+          "horizon": 10,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "episode-start",
+          "horizon": 20,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "continuing",
+          "horizon": 1,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "continuing",
+          "horizon": 3,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "continuing",
+          "horizon": 5,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "continuing",
+          "horizon": 10,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "continuing",
+          "horizon": 20,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        }
+      ]
+    },
+    {
+      "id": "research/web-box-break-close",
+      "stateCounts": {
+        "pass": 7,
+        "fail": 97,
+        "unknown": 16
+      },
+      "episodeStartDates": [
+        "2026-07-30",
+        "2026-09-01",
+        "2026-09-30",
+        "2026-10-29"
+      ],
+      "continuingDates": [
+        "2026-10-08",
+        "2026-10-30",
+        "2026-11-02"
+      ],
+      "startAfterUnknownOrBeginning": [],
+      "groups": [
+        {
+          "kind": "episode-start",
+          "horizon": 1,
+          "formationRows": 4,
+          "labelStates": {
+            "available-price-change": 4
+          },
+          "n": 4,
+          "up": 2,
+          "down": 2,
+          "flat": 0,
+          "meanPct": -0.046854982657063005,
+          "medianPct": -0.22418140065199044,
+          "minPct": -2.059732234809486,
+          "maxPct": 2.320675105485215
+        },
+        {
+          "kind": "episode-start",
+          "horizon": 3,
+          "formationRows": 4,
+          "labelStates": {
+            "available-price-change": 4
+          },
+          "n": 4,
+          "up": 3,
+          "down": 1,
+          "flat": 0,
+          "meanPct": 0.1670626048977608,
+          "medianPct": 0.9283079871315159,
+          "minPct": -3.192584963954692,
+          "maxPct": 2.0042194092827037
+        },
+        {
+          "kind": "episode-start",
+          "horizon": 5,
+          "formationRows": 4,
+          "labelStates": {
+            "available-price-change": 4
+          },
+          "n": 4,
+          "up": 1,
+          "down": 3,
+          "flat": 0,
+          "meanPct": -1.1205132626894319,
+          "medianPct": -0.9749321514027465,
+          "minPct": -4.325437693099909,
+          "maxPct": 1.793248945147674
+        },
+        {
+          "kind": "episode-start",
+          "horizon": 10,
+          "formationRows": 4,
+          "labelStates": {
+            "available-price-change": 4
+          },
+          "n": 4,
+          "up": 2,
+          "down": 2,
+          "flat": 0,
+          "meanPct": -0.7938839652523842,
+          "medianPct": 0.0402761795166795,
+          "minPct": -5.458290422245115,
+          "maxPct": 2.202202202202219
+        },
+        {
+          "kind": "episode-start",
+          "horizon": 20,
+          "formationRows": 4,
+          "labelStates": {
+            "available-price-change": 4
+          },
+          "n": 4,
+          "up": 3,
+          "down": 1,
+          "flat": 0,
+          "meanPct": 2.135284410896485,
+          "medianPct": 3.9124867438344757,
+          "minPct": -6.591143151390321,
+          "maxPct": 7.307307307307309
+        },
+        {
+          "kind": "continuing",
+          "horizon": 1,
+          "formationRows": 3,
+          "labelStates": {
+            "available-price-change": 3
+          },
+          "n": 3,
+          "up": 2,
+          "down": 1,
+          "flat": 0,
+          "meanPct": -0.31735740122987116,
+          "medianPct": 0.29821073558646827,
+          "minPct": -1.6494845360824795,
+          "maxPct": 0.3992015968063978
+        },
+        {
+          "kind": "continuing",
+          "horizon": 3,
+          "formationRows": 3,
+          "labelStates": {
+            "available-price-change": 3
+          },
+          "n": 3,
+          "up": 1,
+          "down": 2,
+          "flat": 0,
+          "meanPct": -0.774695272064411,
+          "medianPct": -1.134020618556697,
+          "minPct": -1.8886679920477212,
+          "maxPct": 0.698602794411185
+        },
+        {
+          "kind": "continuing",
+          "horizon": 5,
+          "formationRows": 3,
+          "labelStates": {
+            "available-price-change": 3
+          },
+          "n": 3,
+          "up": 2,
+          "down": 1,
+          "flat": 0,
+          "meanPct": -0.04038066257134506,
+          "medianPct": 0.09980039920158834,
+          "minPct": -0.6185567010309145,
+          "maxPct": 0.397614314115291
+        },
+        {
+          "kind": "continuing",
+          "horizon": 10,
+          "formationRows": 3,
+          "labelStates": {
+            "available-price-change": 3
+          },
+          "n": 3,
+          "up": 2,
+          "down": 1,
+          "flat": 0,
+          "meanPct": 3.374910185231661,
+          "medianPct": 3.79241516966069,
+          "minPct": -0.8247422680412342,
+          "maxPct": 7.157057654075527
+        },
+        {
+          "kind": "continuing",
+          "horizon": 20,
+          "formationRows": 3,
+          "labelStates": {
+            "available-price-change": 3
+          },
+          "n": 3,
+          "up": 3,
+          "down": 0,
+          "flat": 0,
+          "meanPct": 2.910619770754108,
+          "medianPct": 1.7525773195876226,
+          "minPct": 1.6898608349900535,
+          "maxPct": 5.289421157684648
+        }
+      ]
+    },
+    {
+      "id": "research/old-duck-head",
+      "stateCounts": {
+        "pass": 0,
+        "fail": 40,
+        "unknown": 80
+      },
+      "episodeStartDates": [],
+      "continuingDates": [],
+      "startAfterUnknownOrBeginning": [],
+      "groups": [
+        {
+          "kind": "episode-start",
+          "horizon": 1,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "episode-start",
+          "horizon": 3,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "episode-start",
+          "horizon": 5,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "episode-start",
+          "horizon": 10,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "episode-start",
+          "horizon": 20,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "continuing",
+          "horizon": 1,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "continuing",
+          "horizon": 3,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "continuing",
+          "horizon": 5,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "continuing",
+          "horizon": 10,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "continuing",
+          "horizon": 20,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        }
+      ]
+    },
+    {
+      "id": "fourteen/volume-left-peak",
+      "stateCounts": {
+        "pass": 0,
+        "fail": 59,
+        "unknown": 61
+      },
+      "episodeStartDates": [],
+      "continuingDates": [],
+      "startAfterUnknownOrBeginning": [],
+      "groups": [
+        {
+          "kind": "episode-start",
+          "horizon": 1,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "episode-start",
+          "horizon": 3,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "episode-start",
+          "horizon": 5,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "episode-start",
+          "horizon": 10,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "episode-start",
+          "horizon": 20,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "continuing",
+          "horizon": 1,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "continuing",
+          "horizon": 3,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "continuing",
+          "horizon": 5,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "continuing",
+          "horizon": 10,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        },
+        {
+          "kind": "continuing",
+          "horizon": 20,
+          "formationRows": 0,
+          "labelStates": {},
+          "n": 0,
+          "up": 0,
+          "down": 0,
+          "flat": 0,
+          "meanPct": null,
+          "medianPct": null,
+          "minPct": null,
+          "maxPct": null
+        }
+      ]
+    },
+    {
+      "id": "fourteen/ma-glue-break",
+      "stateCounts": {
+        "pass": 32,
+        "fail": 28,
+        "unknown": 60
+      },
+      "episodeStartDates": [
+        "2026-08-31",
+        "2026-09-10",
+        "2026-09-14",
+        "2026-09-30",
+        "2026-10-14",
+        "2026-10-27",
+        "2026-11-06"
+      ],
+      "continuingDates": [
+        "2026-09-01",
+        "2026-09-02",
+        "2026-09-03",
+        "2026-09-04",
+        "2026-10-08",
+        "2026-10-09",
+        "2026-10-12",
+        "2026-10-15",
+        "2026-10-16",
+        "2026-10-19",
+        "2026-10-20",
+        "2026-10-28",
+        "2026-10-29",
+        "2026-10-30",
+        "2026-11-02",
+        "2026-11-03",
+        "2026-11-04",
+        "2026-11-09",
+        "2026-11-10",
+        "2026-11-11",
+        "2026-11-12",
+        "2026-11-13",
+        "2026-11-16",
+        "2026-11-17",
+        "2026-11-18"
+      ],
+      "startAfterUnknownOrBeginning": [
+        "2026-08-31"
+      ],
+      "groups": [
+        {
+          "kind": "episode-start",
+          "horizon": 1,
+          "formationRows": 7,
+          "labelStates": {
+            "available-price-change": 7
+          },
+          "n": 7,
+          "up": 4,
+          "down": 3,
+          "flat": 0,
+          "meanPct": 0.2845281223331703,
+          "medianPct": 0.3054989816700493,
+          "minPct": -2.3404255319149025,
+          "maxPct": 2.320675105485215
+        },
+        {
+          "kind": "episode-start",
+          "horizon": 3,
+          "formationRows": 7,
+          "labelStates": {
+            "available-price-change": 7
+          },
+          "n": 7,
+          "up": 5,
+          "down": 2,
+          "flat": 0,
+          "meanPct": 0.36421605373305266,
+          "medianPct": 1.3471502590673534,
+          "minPct": -3.6170212765957444,
+          "maxPct": 2.0366598778003953
+        },
+        {
+          "kind": "episode-start",
+          "horizon": 5,
+          "formationRows": 7,
+          "labelStates": {
+            "available-price-change": 7
+          },
+          "n": 7,
+          "up": 5,
+          "down": 2,
+          "flat": 0,
+          "meanPct": 0.26413594500465576,
+          "medianPct": 0.7641921397379958,
+          "minPct": -4.148936170212769,
+          "maxPct": 3.688933200398803
+        },
+        {
+          "kind": "episode-start",
+          "horizon": 10,
+          "formationRows": 7,
+          "labelStates": {
+            "available-price-change": 7
+          },
+          "n": 7,
+          "up": 5,
+          "down": 2,
+          "flat": 0,
+          "meanPct": 1.8217354964751662,
+          "medianPct": 2.072538860103612,
+          "minPct": -3.743315508021383,
+          "maxPct": 8.374875373878353
+        },
+        {
+          "kind": "episode-start",
+          "horizon": 20,
+          "formationRows": 7,
+          "labelStates": {
+            "available-price-change": 6,
+            "immature-at-archive-cutoff": 1
+          },
+          "n": 6,
+          "up": 6,
+          "down": 0,
+          "flat": 0,
+          "meanPct": 4.799161604868377,
+          "medianPct": 4.72638607963205,
+          "minPct": 0.21834061135370675,
+          "maxPct": 8.859470468431763
+        },
+        {
+          "kind": "continuing",
+          "horizon": 1,
+          "formationRows": 25,
+          "labelStates": {
+            "available-price-change": 25
+          },
+          "n": 25,
+          "up": 13,
+          "down": 11,
+          "flat": 1,
+          "meanPct": 0.15848439375767898,
+          "medianPct": 0.29821073558646827,
+          "minPct": -2.1803766105054523,
+          "maxPct": 3.653846153846141
+        },
+        {
+          "kind": "continuing",
+          "horizon": 3,
+          "formationRows": 25,
+          "labelStates": {
+            "available-price-change": 25
+          },
+          "n": 25,
+          "up": 15,
+          "down": 10,
+          "flat": 0,
+          "meanPct": 0.5645510532264528,
+          "medianPct": 0.10787486515642097,
+          "minPct": -2.3565573770491843,
+          "maxPct": 6.3663075416258375
+        },
+        {
+          "kind": "continuing",
+          "horizon": 5,
+          "formationRows": 25,
+          "labelStates": {
+            "available-price-change": 25
+          },
+          "n": 25,
+          "up": 14,
+          "down": 11,
+          "flat": 0,
+          "meanPct": 1.0493869669614697,
+          "medianPct": 0.397614314115291,
+          "minPct": -2.0554984583761704,
+          "maxPct": 6.732673267326739
+        },
+        {
+          "kind": "continuing",
+          "horizon": 10,
+          "formationRows": 25,
+          "labelStates": {
+            "available-price-change": 23,
+            "immature-at-archive-cutoff": 2
+          },
+          "n": 23,
+          "up": 15,
+          "down": 8,
+          "flat": 0,
+          "meanPct": 2.144989445665034,
+          "medianPct": 2.9804727646454143,
+          "minPct": -5.102040816326525,
+          "maxPct": 7.631318136769072
+        },
+        {
+          "kind": "continuing",
+          "horizon": 20,
+          "formationRows": 25,
+          "labelStates": {
+            "available-price-change": 15,
+            "immature-at-archive-cutoff": 10
+          },
+          "n": 15,
+          "up": 15,
+          "down": 0,
+          "flat": 0,
+          "meanPct": 5.3076800557160535,
+          "medianPct": 5.136268343815509,
+          "minPct": 1.3903743315508033,
+          "maxPct": 11.27049180327868
+        }
+      ]
+    }
+  ],
+  "formalRecommendationsEvaluated": 0,
+  "formalFourClasses": null,
+  "notificationDelayEffect": null,
+  "canTrade": false,
+  "canNotify": false,
+  "sourceCertified": false,
+  "limitations": [
+    "Only one stock, same120 supplied sessions and600 original labels; correlated overlapping dates are not independent samples.",
+    "Historical data became known Nov30; post-receipt mathematical grouping does not recreate contemporary trading decisions.",
+    "immature-at-archive-cutoff means absent from original Nov30 archive, not necessarily chronologically immature on Dec11.",
+    "Pattern episode starts are not first formal recommendations; unknown prior state is explicitly separate.",
+    "No signal delivery/minute expiry/cost/fill/total return or causal inference.",
+    "No winner selection, threshold change, formal strategy update, OOS or independent supplier certification."
+  ]
+}
