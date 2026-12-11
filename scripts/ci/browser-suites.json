@@ -219,5 +219,8 @@
   ],
   [
     "scripts/fayo-workbench-browser-check.cjs"
+  ],
+  [
+    "scripts/fayo-research-terminal-browser.cjs"
   ]
 ]

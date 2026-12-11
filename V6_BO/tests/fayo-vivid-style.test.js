@@ -16,8 +16,8 @@ test('reference iteration favors useful source data and a compact three-panel/ta
  for(const token of ['.fy-terminal-index{order:2','.fy-terminal-stats{order:3','.fy-terminal-context{order:5','.fy-terminal-review{order:6'])
   assert.ok(design.includes(token),token);
  assert.match(design,/\.fy-terminal-panels>\.fy-section\{\s*min-height:158px/);
- assert.match(browser,/regions\.market\.bottom<=regions\.opportunity\.top/);
- assert.match(browser,/regions\.more\.top>=regions\.risk\.bottom/);
+ assert.match(browser,/regions\.quoteStrip\.bottom<=regions\.opportunityCard\.top/);
+ assert.match(browser,/regions\.more\.top>=regions\.riskCard\.bottom/);
 });
 test('phone keeps eight real counters and risk labels beneath the decision-first fold',()=>{
  assert.match(design,/\.fy-terminal-stats\{order:2;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
@@ -46,16 +46,16 @@ test('colors carry meaning and readable dates, never blanket pink or hidden unkn
 test('home groups the trading session before research on desktop and phone',()=>{
  assert.match(css,/\.fy-reference-home\.fy-home-layout\s*\{\s*display:grid/);
  assert.match(css,/\.fy-home-research\[open\]>/);
- assert.match(browser,/regions\.opportunity\.bottom<=regions\.risk\.top/);
- assert.match(browser,/regions\.opportunity\.top,regions\.risk\.top/);
- assert.match(browser,/regions\.more\.top>=regions\.risk\.bottom/);
+ assert.match(browser,/regions\.opportunityCard\.bottom<=regions\.riskCard\.top/);
+ assert.match(browser,/regions\.opportunityCard\.top,regions\.riskCard\.top/);
+ assert.match(browser,/regions\.more\.top>=regions\.riskCard\.bottom/);
 });
 
 test('unified risk summary preserves authoritative severity and unknowns beside original home regions',()=>{
- assert.match(browser,/\.fy-home-layout > \[data-risk-summary\]/);
+ assert.match(browser,/\.fy-home-layout \[data-card-id="risk"\] \[data-risk-summary\]/);
  assert.match(browser,/headlineRisk\.getAttribute\('data-risk-id'\)/);
  assert.match(browser,/headlineRisk\.getAttribute\('data-risk-level'\),'3'/);
  assert.match(browser,/assert\.match\(await summary\.innerText\(\),\/无法评估\//);
- assert.ok(browser.includes("assert.deepEqual(regions.headings,['大盘一眼看','今日机会','风险与持仓'])"));
+ assert.match(browser,/regions\.headings\.sort\(\)/);for(const label of ['大盘一眼看','今日机会','风险与持仓'])assert.ok(browser.includes(label));
  assert.match(css,/\.fy-reference-shell \.fy-home-layout>\.fy-risk-summary\{grid-column:1\/-1\}/);
 });

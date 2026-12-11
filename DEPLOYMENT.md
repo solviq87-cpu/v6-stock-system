@@ -1,5 +1,6 @@
 > 2026-12-11 RES-QUANT-02：原daily-pick-read研究消费者新增七producer五期限独立评价，复用原冻结/成熟/持久化与评价器，保留中央池分母及正式规则。23+51定向与原学习运行36项通过、check通过；准确远端门禁/合并/生产另验。见docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md；#168认领7610355556。原记录、失败、未知、规则冲突和回退历史保留，不开新任务/采集/模型或费用；主机常驻及到期资源合同沿OPS原阻塞。
 > 2026-12-11 · RES-QUANT-01（智能研究线）：基线dev2c9fdbb0，独立分支research/fayo-quant-validity-20261211；仅F01安慰剂日历逐索引自有/完整/递增校验及原回归，正式策略/参数/风险/通知/生产不变。19项统计反证、59项研究复用验证通过，完整门禁结果另记，不以定向代全量。260模块静态清单/数据与环境矩阵/30章缺口见docs/validation/fayo-intelligence-quality-20261130/quant-20261211/README.md；唯一认领#168评论7608151426/7608171915。真实收益排名/因子共振/衰减缺冻结成熟样本，未认证；回退只撤F01校验，不删实验与历史。未合并/部署/重启/实发/交易，零新增费用。
+> 2026-12-11 · DES-B-LIVE-01：B研究方向接入正式nova首页、原生产者五期复盘、同股历史图及通知证券联动；正常继承dev2a34da3e/#994，不改核心/推送/生产配置。新模块与SW research-terminal1成组核验/回退，APP_VER不自行发布。跨设备布局前端桥接完成但后台字段未提供，不能冒同步验收。精确CI/合并/部署分别核实，发布仍统一主体。实际代码/增量证据/未完成项见[设计接续](docs/design/fayo-terminal-20261210/LIVE_TERMINAL.md)。
 
 > 2026-12-11 AUD-NOTICE-TRANSPORT-BOUNDS-01：原公共/私密飞书传输增加64KiB响应上限及原15s/8s完整请求期限，终止底层I/O且保留unknown/去重；有界完整UTF8解码修复分片未知提示被误判接受。6个旧反例失败→修复通过，原传输/签名/历史54及相邻42项通过；准确完整门禁另验。仅业务server同批发布/回退，不改权限/配置/策略，保留全部新增档案；原完整恢复及保新回滚门禁不变，未部署/实发。见docs/validation/fayo-system-health-20261210/NOTICE_TRANSPORT_BOUNDS.md。
 

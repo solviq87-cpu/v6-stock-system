@@ -1,0 +1,42 @@
+{
+  "scope": "isolated original journal/API contracts and real UI; not production, physical devices or delivery",
+  "views": [
+    {
+      "width": 390,
+      "theme": "light",
+      "lateResponse": "ignored",
+      "invalidIdentity": "cleared",
+      "keyboardInspector": true
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "lateResponse": "ignored",
+      "invalidIdentity": "cleared",
+      "keyboardInspector": true
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "lateResponse": "ignored",
+      "invalidIdentity": "cleared",
+      "keyboardInspector": true
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "lateResponse": "ignored",
+      "invalidIdentity": "cleared",
+      "keyboardInspector": true
+    }
+  ],
+  "checks": [
+    "actual independent no-central-freeze source reaches all seven producer summaries and five windows",
+    "zero original price change retained without a net return",
+    "explicit full read from summary, filtering and security detail",
+    "two browser contexts share the isolated CAS contract and explicit readback",
+    "risk remains visible and only presentation metadata is written",
+    "temporary formal-plan DOM priority restores the research order without changing metadata or writing configuration",
+    "notification securities page in bounded groups, open a matching stock and stop after revocation; receipt semantics unchanged"
+  ]
+}

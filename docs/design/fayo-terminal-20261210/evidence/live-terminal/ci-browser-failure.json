@@ -1,0 +1,30 @@
+{
+  "scope": "retained 418 combination browser failure, not final acceptance",
+  "run": 48709277436,
+  "job": 149728189172,
+  "failures": [
+    {
+      "script": "fayo-chart-ink-browser-check.js",
+      "problem": "old hardcoded light palette differs from configured semantic colors",
+      "change": "assert semantic aliases against their inherited SF palette and actual 4.5:1 surface contrast; badge exclusion retained"
+    },
+    {
+      "script": "fayo-decision-browser-check.js",
+      "problem": "formal plan below fold after nesting, execution checklist lost flex order; original time readout in closed brief",
+      "change": "temporary DOM priority preserves saved layout, original checklist first, original time nodes visible; retain first-plan and usable-bottom assertions"
+    },
+    {
+      "script": "fayo-session-paths-browser-check.js",
+      "problem": "old chart placeholder label no longer exists",
+      "change": "read actual inline historical chart title, assert original selected six-digit input, retain actual HTTP history and original drawer assertions"
+    }
+  ],
+  "localResults": {
+    "formalDecisionBothWidths": "passed; original journal/authority, expiry/tamper, race, conditional orders and unchanged ledger",
+    "chartInkBothWidths": "passed",
+    "fullSessionBothWidths": "passed",
+    "adjacentNodeOriginal60": "passed",
+    "homeRadarBothWidths": "passed"
+  },
+  "productionCertified": false
+}

@@ -1,0 +1,32 @@
+{
+  "scope": "synthetic original source publication, native HTTP/SSE/archive; not production or gateway delivery",
+  "outsidePremarket": true,
+  "independentCard": true,
+  "widths": [
+    1366,
+    390
+  ],
+  "firstRowGeometry": [
+    {
+      "viewportWidth": 1366,
+      "x": 261.234375,
+      "y": 647.234375,
+      "width": 686.34375,
+      "height": 449.65625
+    },
+    {
+      "viewportWidth": 390,
+      "x": 25,
+      "y": 716.328125,
+      "width": 340,
+      "height": 474.890625
+    }
+  ],
+  "sameAuthorityReadAndFocus": true,
+  "realBrowserOfflineExpiryAndRecovery": true,
+  "invalidation": true,
+  "elapsedJourneyMs": 6287.430979999999,
+  "sourceAt": 1796265090900,
+  "archiveId": "6fa8ac2766cee636cd1ad928ff9533aa061af3fe80a7f2b5d565a7b2dda8c6fa",
+  "errors": []
+}
