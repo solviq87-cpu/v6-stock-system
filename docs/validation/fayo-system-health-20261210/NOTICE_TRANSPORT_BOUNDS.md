@@ -12,6 +12,7 @@
 
 - 原测试fixture仅补实际请求销毁观察、可控碎片及原函数新增计时器注入，不mock业务结算。公共/私密各覆盖无socket、持续碎片、超大响应：旧代码6/6失败（期限内没有结算）；修复后6/6通过。实际后续独立事件可发送，原unknown不重试，晚到成功/错误只结算一次，成功后的计时器清空。
 - `node --test V6_BO/tests/feishu-server-transport.test.js V6_BO/tests/feishu-signing-runtime.test.js V6_BO/tests/feishu-self-test-history.test.js`：54/54，零失败/取消/跳过；原签名与受保护HTTP历史真实fixture均保留。
+- 额外原公共/私密64KiB精确UTF-8字节边界2/2通过，确认合法边界不被过早拒绝且清理计时器；这是新增边界，不重跑前述有效证据。
 - 原feishuq、共享scheduler、安全lane、recommendation-delivery和private-send-audit五文件：42/42，零失败/取消/跳过；包含unknown配额/去重、明确限流重试、权限制动和独立安全lane。
 - server语法通过；准确最终HEAD的完整CI/浏览器/覆盖按原门禁另验，不借本地定向检查冒签。
 

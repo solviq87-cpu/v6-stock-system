@@ -468,3 +468,17 @@ for(const channel of ['public','private'])for(const failure of ['no-socket','dri
     assert.equal(f.queues[channel==='public'?'public':'ordinary'].running,false);
     assert.equal(f.timers.size,0,'settled transport and watchdog timers are cleared');
   });
+
+for(const channel of ['public','private'])
+  test('actual '+channel+' accepts an exact 64KiB UTF-8 receipt and clears its deadline',async()=>{
+    const f=fixture();f.mode='hang';let result;
+    if(channel==='public')f.c.feishuSend('exact byte boundary',(ok,msg)=>{result={ok,msg};});
+    else f.private('exact byte boundary').then(r=>{result=r;});
+    await f.advance(0);const call=f.calls[0];call.open();
+    const prefix='{"code":0,"detail":"真',suffix='"}';
+    const body=Buffer.from(prefix+'x'.repeat(65536-Buffer.byteLength(prefix+suffix))+suffix);
+    assert.equal(body.length,65536);call.chunk(body);call.responseEnd();await flush();
+    assert.equal(result.ok,true);assert.equal(result.msg,'ok');
+    await f.advance(30000);assert.equal(f.calls.length,1);assert.equal(call.destroyed||0,0);
+    assert.equal(f.timers.size,0);
+  });
