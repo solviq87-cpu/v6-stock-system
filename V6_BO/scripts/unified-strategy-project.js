@@ -1,5 +1,7 @@
 'use strict';
-const fs=require('node:fs');
+const {readBoundedJsonEvidence}=require('../src/core/bounded-evidence-json');
+// Reject oversized or changed evidence before JSON parsing and registration.
+const readPayload=file=>readBoundedJsonEvidence(file,{maxBytes:30*1024*1024,limitName:'30MiB'}).data;
 function parseArgs(argv){
  const positional=[];let script=null,experimentPath=null,readOnly=false;
  for(let i=0;i<argv.length;i++){
@@ -27,15 +29,15 @@ function parseArgs(argv){
 if(require.main===module){
  try{
   const args=parseArgs(process.argv.slice(2));
-  const experiment=args.experimentPath?require('../src/core/bounded-evidence-json').readBoundedJsonEvidence(args.experimentPath,{maxBytes:65536}).data:undefined;
+  const experiment=args.experimentPath?readBoundedJsonEvidence(args.experimentPath,{maxBytes:65536}).data:undefined;
   let result;
   if(args.readOnly){
    result=require('../src/core/native-strategy-experiment-view').readExperimentConfig(experiment);
   }else{
-  const history=JSON.parse(fs.readFileSync(args.historyPath,'utf8'));
-  const snapshots=args.snapshotsPath?JSON.parse(fs.readFileSync(args.snapshotsPath,'utf8')):{};
+  const history=readPayload(args.historyPath);
+  const snapshots=args.snapshotsPath?readPayload(args.snapshotsPath):{};
   const executed=args.script?require('../src/core/python-native-bridge').executePythonNative(history,{script:args.script}):null;
-  const pythonEvidence=executed?executed.evidence:(args.evidencePath?JSON.parse(fs.readFileSync(args.evidencePath,'utf8')):{});
+  const pythonEvidence=executed?executed.evidence:(args.evidencePath?readPayload(args.evidencePath):{});
   result=require('../src/core/unified-strategy-project').runUnifiedStrategyProject(history,{snapshots,pythonEvidence,pythonExecution:executed?.execution,splitDay:history.splitDay,...(args.experimentPath?{experiment}:{})});
   }
   process.stdout.write(JSON.stringify(result,null,2)+'\n');
