@@ -550,6 +550,66 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/EVIDENCE_REGRESSION.md",
       "kind": "原73证据完整性自动回归接入",
       "summary": "新增一条原tests/*.test.js消费者，kernel禁网调用既有80 checker，定向1/1；不再市场/压力计算、不要求所有研究假设成功，原失败必须保留。原target源码/输入在5a7f可恢复"
+    },
+    {
+      "id": "E-EXECUTION-RULES-REPORT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.md",
+      "kind": "原36/39及12/13规则继承/中文",
+      "summary": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
+    },
+    {
+      "id": "E-EXECUTION-RULES-EVIDENCE",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.json",
+      "kind": "原18测试18源码122通过标题身份",
+      "summary": "准确e10原CI引用；只读纯Git核验，不当122次新实验或全运行依赖闭包"
+    },
+    {
+      "id": "E-ABLATION-REPORT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline.md",
+      "kind": "原46/48/49固定四反事实/中文",
+      "summary": "单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。"
+    },
+    {
+      "id": "E-ABLATION-RESULT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-result.json",
+      "kind": "实际一次子条件反事实/480状态",
+      "summary": "通过6/2/58/34、新增6/2/26/2；资格59/60可判与61/60未知保留，共用旧600标签"
+    },
+    {
+      "id": "E-ABLATION-INDEPENDENT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.json",
+      "kind": "原独立Fraction核验",
+      "summary": "480状态、100描述组，差异0；没有重算原baseline或旧5形态/标签，不代独立成熟正式效果"
+    },
+    {
+      "id": "E-ABLATION-RUN",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-run-receipt.json",
+      "kind": "原实际退出/工具与源码身份",
+      "summary": "Node0/独立0，三core以35d289db历史字节复核；其余原工具/产物当前不可变hash"
+    },
+    {
+      "id": "E-FEE-CASH-REPORT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/FEE_CASH_BOUNDARY.md",
+      "kind": "原36/39异常费用处置/中文",
+      "summary": "全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。"
+    },
+    {
+      "id": "E-FEE-CASH-RESULT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-baseline-result.json",
+      "kind": "实际一次两原API现金边界",
+      "summary": "native返回0现金/100股/2000费用/11次拒绝；ledger抛原错误，最终现金/仓位/费用/收益未知"
+    },
+    {
+      "id": "E-FEE-CASH-REVIEW",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-review.json",
+      "kind": "已保存现金投影只读核对",
+      "summary": "没有观察最终负现金；stack未采；只交原C owner审阅，不自动认默认费率/生产bug"
+    },
+    {
+      "id": "E-FEE-CASH-RUN",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-baseline-run-receipt.json",
+      "kind": "采集退出0/业务Error保留",
+      "summary": "仅一次group、两个原API各1，无正常费对照/截断/重试，原完整实际返回报告私有"
     }
   ],
   "knownData": [
@@ -2231,8 +2291,8 @@
       "title": "千股跌停及流动性枯竭",
       "owner": "DTL（隔离实验）",
       "taskState": "未开始",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "engineeringStatus": "已复用原现代ledger/四独立账户/legacy差异与18测试18源码122原通过标题；仅继承局部规则控制",
+      "experimentStatus": "原开盘触限拒绝、停牌续持、容量/费用规则已有准确CI控制；没有新增千股行情或排队实验",
       "dataStatus": {
         "status": "未核实",
         "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
@@ -2245,31 +2305,50 @@
         "V6_BO/src/strategy/research-v2-position-ledger-backtest.js",
         "V6_BO/src/core/execution-risk.js",
         "V6_BO/src/core/strategy-portfolio-lab.js",
-        "V6_BO/src/strategy/historical-session.js"
+        "V6_BO/src/strategy/historical-session.js",
+        "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.py",
+        "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.json",
+        "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.md"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-EXECUTION-RULES-REPORT",
+        "E-EXECUTION-RULES-EVIDENCE"
+      ],
       "knownLimits": [
-        "现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。"
+        "现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。",
+        "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
       ],
-      "nextExecutable": "使用validate-history/现代ledger的原费率结算路径；对未支持制度明确拒绝，复用真实原始成交量做保守条件实验。",
+      "nextExecutable": "优先复用已保存规则/容量/费用证据；C原owner审查异常费参数语义，合法日历/历史证券状态/费用/盘口缺项分别补证，不重跑本批，不将局部控制签整项。",
       "acceptanceConditions": [
         {
           "id": "12.a",
           "requirement": "研究大量跌停、连续跌停、成交不足、无法合理退出",
           "verification": "未逐条件验收",
-          "evidence": []
+          "evidence": [
+            "E-EXECUTION-RULES-REPORT",
+            "E-EXECUTION-RULES-EVIDENCE"
+          ],
+          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
         },
         {
           "id": "12.b",
           "requirement": "模拟收益考虑真实可成交性",
           "verification": "未逐条件验收",
-          "evidence": []
+          "evidence": [
+            "E-EXECUTION-RULES-REPORT",
+            "E-EXECUTION-RULES-EVIDENCE"
+          ],
+          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
         },
         {
           "id": "12.c",
           "requirement": "不得假设跌停价可自由卖出",
           "verification": "未逐条件验收",
-          "evidence": []
+          "evidence": [
+            "E-EXECUTION-RULES-REPORT",
+            "E-EXECUTION-RULES-EVIDENCE"
+          ],
+          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
         }
       ],
       "wholeItemAccepted": false
@@ -2280,8 +2359,8 @@
       "title": "千股涨停及极端普涨",
       "owner": "DTL（隔离实验）",
       "taskState": "未开始",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "engineeringStatus": "已复用原现代ledger/四独立账户/legacy差异与18测试18源码122原通过标题；仅继承局部规则控制",
+      "experimentStatus": "原开盘触限拒绝、停牌续持、容量/费用规则已有准确CI控制；没有新增千股行情或排队实验",
       "dataStatus": {
         "status": "未核实",
         "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
@@ -2294,25 +2373,40 @@
         "V6_BO/src/strategy/research-v2-position-ledger-backtest.js",
         "V6_BO/src/core/execution-risk.js",
         "V6_BO/src/core/strategy-portfolio-lab.js",
-        "V6_BO/src/strategy/historical-session.js"
+        "V6_BO/src/strategy/historical-session.js",
+        "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.py",
+        "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.json",
+        "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.md"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-EXECUTION-RULES-REPORT",
+        "E-EXECUTION-RULES-EVIDENCE"
+      ],
       "knownLimits": [
-        "现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。"
+        "现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。",
+        "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
       ],
-      "nextExecutable": "使用validate-history/现代ledger的原费率结算路径；对未支持制度明确拒绝，复用真实原始成交量做保守条件实验。",
+      "nextExecutable": "优先复用已保存规则/容量/费用证据；C原owner审查异常费参数语义，合法日历/历史证券状态/费用/盘口缺项分别补证，不重跑本批，不将局部控制签整项。",
       "acceptanceConditions": [
         {
           "id": "13.a",
           "requirement": "研究普涨、大量同时命中、涨停排队和买不进",
           "verification": "未逐条件验收",
-          "evidence": []
+          "evidence": [
+            "E-EXECUTION-RULES-REPORT",
+            "E-EXECUTION-RULES-EVIDENCE"
+          ],
+          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
         },
         {
           "id": "13.b",
           "requirement": "不可成交涨停价不得记虚假收益",
           "verification": "未逐条件验收",
-          "evidence": []
+          "evidence": [
+            "E-EXECUTION-RULES-REPORT",
+            "E-EXECUTION-RULES-EVIDENCE"
+          ],
+          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
         }
       ],
       "wholeItemAccepted": false
@@ -3847,8 +3941,8 @@
       "title": "真实交易规则模拟",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "原executionCapacity复用及隔离研究入口已实际运行；现代ledger/费用结算等其余范围待逐条验收",
-      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。",
+      "engineeringStatus": "已复用原现代ledger/四独立账户/legacy差异与18测试18源码122原通过标题；仅继承局部规则控制",
+      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；非常规费用一次两原API：native11次拒绝透支并保持仓；ledger业务Error无最终状态，采集0不冒业务成功",
       "dataStatus": {
         "status": "本批容量输入可用；整条所需范围未齐或未逐项核实",
         "scope": "腾讯600000未复权120根2026-06-05至11-30，119日期邻接对；非完整交易日历认证或12月全市场",
@@ -3870,7 +3964,18 @@
         "V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
         "V6_BO/docs/validation/digital-twin-20261211/capacity-run-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/capacity-study.cjs",
-        "V6_BO/docs/validation/digital-twin-20261211/verify-capacity.py"
+        "V6_BO/docs/validation/digital-twin-20261211/verify-capacity.py",
+        "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.py",
+        "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.json",
+        "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.md",
+        "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary.py",
+        "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-review.json",
+        "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/FEE_CASH_BOUNDARY.md"
       ],
       "evidence": [
         "E-DTL-52",
@@ -3879,50 +3984,86 @@
         "E-CAPACITY-RESULT",
         "E-CAPACITY-INDEPENDENT",
         "E-CAPACITY-RUN",
-        "E-DTL-INTEGRATION"
+        "E-DTL-INTEGRATION",
+        "E-EXECUTION-RULES-REPORT",
+        "E-EXECUTION-RULES-EVIDENCE",
+        "E-FEE-CASH-REPORT",
+        "E-FEE-CASH-RESULT",
+        "E-FEE-CASH-REVIEW",
+        "E-FEE-CASH-RUN"
       ],
       "knownLimits": [
         "现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。",
         "真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。",
-        "0.1%及假设10万股，模型受限104/119，中位允许72400股；不能外推实际排队、撮合、冲击成本或不同证券规模。成交额缺失119不是真实零成交或119次风险失败。"
+        "0.1%及假设10万股，模型受限104/119，中位允许72400股；不能外推实际排队、撮合、冲击成本或不同证券规模。成交额缺失119不是真实零成交或119次风险失败。",
+        "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。",
+        "全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。"
       ],
-      "nextExecutable": "共享容量上界与缺失成交额的真实结果；继续按原现代ledger路径核实T+1、逐日费率、特殊证券、涨跌停与不可成交，不能将本批数量上界当成交证明。",
+      "nextExecutable": "优先复用已保存规则/容量/费用证据；C原owner审查异常费参数语义，合法日历/历史证券状态/费用/盘口缺项分别补证，不重跑本批，不将局部控制签整项。",
       "acceptanceConditions": [
         {
           "id": "36.a",
           "requirement": "考虑A股T+1",
           "verification": "未逐条件验收",
-          "evidence": []
+          "evidence": [
+            "E-EXECUTION-RULES-REPORT",
+            "E-EXECUTION-RULES-EVIDENCE"
+          ],
+          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
         },
         {
           "id": "36.b",
           "requirement": "考虑涨跌停",
           "verification": "未逐条件验收",
-          "evidence": []
+          "evidence": [
+            "E-EXECUTION-RULES-REPORT",
+            "E-EXECUTION-RULES-EVIDENCE"
+          ],
+          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
         },
         {
           "id": "36.c",
           "requirement": "考虑停牌",
           "verification": "未逐条件验收",
-          "evidence": []
+          "evidence": [
+            "E-EXECUTION-RULES-REPORT",
+            "E-EXECUTION-RULES-EVIDENCE"
+          ],
+          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
         },
         {
           "id": "36.d",
           "requirement": "考虑新股特殊规则",
           "verification": "未逐条件验收",
-          "evidence": []
+          "evidence": [
+            "E-EXECUTION-RULES-REPORT",
+            "E-EXECUTION-RULES-EVIDENCE"
+          ],
+          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
         },
         {
           "id": "36.e",
           "requirement": "考虑交易费用",
           "verification": "未逐条件验收",
-          "evidence": []
+          "evidence": [
+            "E-EXECUTION-RULES-REPORT",
+            "E-EXECUTION-RULES-EVIDENCE",
+            "E-FEE-CASH-REPORT",
+            "E-FEE-CASH-RESULT",
+            "E-FEE-CASH-REVIEW",
+            "E-FEE-CASH-RUN"
+          ],
+          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。；全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。"
         },
         {
           "id": "36.f",
           "requirement": "考虑滑点",
           "verification": "未逐条件验收",
-          "evidence": []
+          "evidence": [
+            "E-EXECUTION-RULES-REPORT",
+            "E-EXECUTION-RULES-EVIDENCE"
+          ],
+          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
         },
         {
           "id": "36.g",
@@ -3932,15 +4073,21 @@
             "E-CAPACITY-REPORT",
             "E-CAPACITY-RESULT",
             "E-CAPACITY-INDEPENDENT",
-            "E-CAPACITY-RUN"
+            "E-CAPACITY-RUN",
+            "E-EXECUTION-RULES-REPORT",
+            "E-EXECUTION-RULES-EVIDENCE"
           ],
-          "proofLimit": "原成交量参与率约束已量化，不含盘口撮合、实际成交或全部制度；保留原合成控制边界。"
+          "proofLimit": "原成交量参与率约束已量化，不含盘口撮合、实际成交或全部制度；保留原合成控制边界。；T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
         },
         {
           "id": "36.h",
           "requirement": "按证券类型实际适用规则处理",
           "verification": "未逐条件验收",
-          "evidence": []
+          "evidence": [
+            "E-EXECUTION-RULES-REPORT",
+            "E-EXECUTION-RULES-EVIDENCE"
+          ],
+          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
         },
         {
           "id": "36.i",
@@ -3951,9 +4098,15 @@
             "E-CAPACITY-REPORT",
             "E-CAPACITY-RESULT",
             "E-CAPACITY-INDEPENDENT",
-            "E-CAPACITY-RUN"
+            "E-CAPACITY-RUN",
+            "E-EXECUTION-RULES-REPORT",
+            "E-EXECUTION-RULES-EVIDENCE",
+            "E-FEE-CASH-REPORT",
+            "E-FEE-CASH-RESULT",
+            "E-FEE-CASH-REVIEW",
+            "E-FEE-CASH-RUN"
           ],
-          "proofLimit": "原成交量参与率约束已量化，不含盘口撮合、实际成交或全部制度；保留原合成控制边界。"
+          "proofLimit": "原成交量参与率约束已量化，不含盘口撮合、实际成交或全部制度；保留原合成控制边界。；T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。；全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。"
         }
       ],
       "wholeItemAccepted": false
@@ -4161,8 +4314,8 @@
       "title": "风险退出实验",
       "owner": "DTL（隔离实验）",
       "taskState": "未开始",
-      "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
-      "experimentStatus": "部分合成控制已有实际结果；未代本条完整真实历史实验",
+      "engineeringStatus": "已复用原现代ledger/四独立账户/legacy差异与18测试18源码122原通过标题；仅继承局部规则控制",
+      "experimentStatus": "部分合成控制已有实际结果；未代本条完整真实历史实验；非常规费用一次两原API：native11次拒绝透支并保持仓；ledger业务Error无最终状态，采集0不冒业务成功",
       "dataStatus": {
         "status": "未核实",
         "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
@@ -4175,29 +4328,56 @@
         "V6_BO/src/strategy/research-v2-position-ledger-backtest.js",
         "V6_BO/src/core/execution-risk.js",
         "V6_BO/src/core/strategy-portfolio-lab.js",
-        "V6_BO/src/strategy/historical-session.js"
+        "V6_BO/src/strategy/historical-session.js",
+        "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.py",
+        "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.json",
+        "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.md",
+        "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary.py",
+        "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-review.json",
+        "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/FEE_CASH_BOUNDARY.md"
       ],
       "evidence": [
         "E-DTL-52",
         "E-DTL-PR",
-        "E-DTL-INTEGRATION"
+        "E-DTL-INTEGRATION",
+        "E-EXECUTION-RULES-REPORT",
+        "E-EXECUTION-RULES-EVIDENCE",
+        "E-FEE-CASH-REPORT",
+        "E-FEE-CASH-RESULT",
+        "E-FEE-CASH-REVIEW",
+        "E-FEE-CASH-RUN"
       ],
       "knownLimits": [
-        "现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。"
+        "现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。",
+        "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。",
+        "全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。"
       ],
-      "nextExecutable": "使用validate-history/现代ledger的原费率结算路径；对未支持制度明确拒绝，复用真实原始成交量做保守条件实验。",
+      "nextExecutable": "优先复用已保存规则/容量/费用证据；C原owner审查异常费参数语义，合法日历/历史证券状态/费用/盘口缺项分别补证，不重跑本批，不将局部控制签整项。",
       "acceptanceConditions": [
         {
           "id": "39.a",
           "requirement": "研究信号失效退出条件",
           "verification": "未逐条件验收",
-          "evidence": []
+          "evidence": [
+            "E-EXECUTION-RULES-REPORT",
+            "E-EXECUTION-RULES-EVIDENCE"
+          ],
+          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
         },
         {
           "id": "39.b",
           "requirement": "研究风险上升退出条件",
           "verification": "未逐条件验收",
-          "evidence": []
+          "evidence": [
+            "E-EXECUTION-RULES-REPORT",
+            "E-EXECUTION-RULES-EVIDENCE"
+          ],
+          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
         },
         {
           "id": "39.c",
@@ -4215,13 +4395,29 @@
           "id": "39.e",
           "requirement": "研究其他适用情形退出条件",
           "verification": "未逐条件验收",
-          "evidence": []
+          "evidence": [
+            "E-EXECUTION-RULES-REPORT",
+            "E-EXECUTION-RULES-EVIDENCE",
+            "E-FEE-CASH-REPORT",
+            "E-FEE-CASH-RESULT",
+            "E-FEE-CASH-REVIEW",
+            "E-FEE-CASH-RUN"
+          ],
+          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。；全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。"
         },
         {
           "id": "39.f",
           "requirement": "研究结论不作真实账户交易指令",
           "verification": "未逐条件验收",
-          "evidence": []
+          "evidence": [
+            "E-EXECUTION-RULES-REPORT",
+            "E-EXECUTION-RULES-EVIDENCE",
+            "E-FEE-CASH-REPORT",
+            "E-FEE-CASH-RESULT",
+            "E-FEE-CASH-REVIEW",
+            "E-FEE-CASH-RUN"
+          ],
+          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。；全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。"
         }
       ],
       "wholeItemAccepted": false
@@ -4687,8 +4883,8 @@
       "title": "反事实研究",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "原参与率参数及无上限数学参照已在原模型隔离运行；其他风险规则对照未核实",
-      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。",
+      "engineeringStatus": "已复用原倍量/粘合子条件、旧资格及同600标签完成四个固定反事实；正式因子和门槛未改",
+      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；四变体通过6/2/58/34，新增6/2/26/2；Node0/独立Fraction0、480状态/100描述组差异0，非收益改善或独立数据价值认证",
       "dataStatus": {
         "status": "本批容量输入可用；整条所需范围未齐或未逐项核实",
         "scope": "腾讯600000未复权120根2026-06-05至11-30，119日期邻接对；非完整交易日历认证或12月全市场",
@@ -4708,19 +4904,37 @@
         "V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
         "V6_BO/docs/validation/digital-twin-20261211/capacity-run-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/capacity-study.cjs",
-        "V6_BO/docs/validation/digital-twin-20261211/verify-capacity.py"
+        "V6_BO/docs/validation/digital-twin-20261211/verify-capacity.py",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation.py",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent-run.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.stderr.log"
       ],
       "evidence": [
         "E-CAPACITY-REPORT",
         "E-CAPACITY-RESULT",
         "E-CAPACITY-INDEPENDENT",
-        "E-CAPACITY-RUN"
+        "E-CAPACITY-RUN",
+        "E-ABLATION-REPORT",
+        "E-ABLATION-RESULT",
+        "E-ABLATION-INDEPENDENT",
+        "E-ABLATION-RUN"
       ],
       "knownLimits": [
         "真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。",
-        "0.1%及假设10万股，模型受限104/119，中位允许72400股；不能外推实际排队、撮合、冲击成本或不同证券规模。成交额缺失119不是真实零成交或119次风险失败。"
+        "0.1%及假设10万股，模型受限104/119，中位允许72400股；不能外推实际排队、撮合、冲击成本或不同证券规模。成交额缺失119不是真实零成交或119次风险失败。",
+        "单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。"
       ],
-      "nextExecutable": "复用9组参数与无上限数学参照的差异；对其他原有风险规则建立有证据的独立对照，不将数学参照当可成交基准。",
+      "nextExecutable": "直接复用四变体及全部五期限；保原35d289db源码、未知资格和失败/零值，取得独立时期/股票/成熟正式样本后再评价，不因有限新增匹配删除正式因子。",
       "acceptanceConditions": [
         {
           "id": "46.a",
@@ -4730,9 +4944,13 @@
             "E-CAPACITY-REPORT",
             "E-CAPACITY-RESULT",
             "E-CAPACITY-INDEPENDENT",
-            "E-CAPACITY-RUN"
+            "E-CAPACITY-RUN",
+            "E-ABLATION-REPORT",
+            "E-ABLATION-RESULT",
+            "E-ABLATION-INDEPENDENT",
+            "E-ABLATION-RUN"
           ],
-          "proofLimit": "只完成原参与率/委托量参数与无上限数学参照；不是全部风险规则或真实历史交易，整条不签收。"
+          "proofLimit": "只完成原参与率/委托量参数与无上限数学参照；不是全部风险规则或真实历史交易，整条不签收。；单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。"
         },
         {
           "id": "46.b",
@@ -4760,9 +4978,13 @@
             "E-CAPACITY-REPORT",
             "E-CAPACITY-RESULT",
             "E-CAPACITY-INDEPENDENT",
-            "E-CAPACITY-RUN"
+            "E-CAPACITY-RUN",
+            "E-ABLATION-REPORT",
+            "E-ABLATION-RESULT",
+            "E-ABLATION-INDEPENDENT",
+            "E-ABLATION-RUN"
           ],
-          "proofLimit": "只完成原参与率/委托量参数与无上限数学参照；不是全部风险规则或真实历史交易，整条不签收。"
+          "proofLimit": "只完成原参与率/委托量参数与无上限数学参照；不是全部风险规则或真实历史交易，整条不签收。；单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。"
         },
         {
           "id": "46.e",
@@ -4772,9 +4994,13 @@
             "E-CAPACITY-REPORT",
             "E-CAPACITY-RESULT",
             "E-CAPACITY-INDEPENDENT",
-            "E-CAPACITY-RUN"
+            "E-CAPACITY-RUN",
+            "E-ABLATION-REPORT",
+            "E-ABLATION-RESULT",
+            "E-ABLATION-INDEPENDENT",
+            "E-ABLATION-RUN"
           ],
-          "proofLimit": "只完成原参与率/委托量参数与无上限数学参照；不是全部风险规则或真实历史交易，整条不签收。"
+          "proofLimit": "只完成原参与率/委托量参数与无上限数学参照；不是全部风险规则或真实历史交易，整条不签收。；单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。"
         }
       ],
       "wholeItemAccepted": false
@@ -4870,9 +5096,9 @@
       "originalNumber": "48",
       "title": "因子消融实验",
       "owner": "DTL（隔离实验）",
-      "taskState": "未开始",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "taskState": "执行中",
+      "engineeringStatus": "已复用原倍量/粘合子条件、旧资格及同600标签完成四个固定反事实；正式因子和门槛未改",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；四变体通过6/2/58/34，新增6/2/26/2；Node0/独立Fraction0、480状态/100描述组差异0，非收益改善或独立数据价值认证",
       "dataStatus": {
         "status": "部分已定位；本条目标范围未核实",
         "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
@@ -4901,21 +5127,45 @@
         "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review-verification.json",
         "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review.md",
         "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.cjs",
-        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.py"
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.py",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation.py",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent-run.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.stderr.log"
       ],
       "evidence": [
-        "E-RISK-PATTERN-REVIEW"
+        "E-RISK-PATTERN-REVIEW",
+        "E-ABLATION-REPORT",
+        "E-ABLATION-RESULT",
+        "E-ABLATION-INDEPENDENT",
+        "E-ABLATION-RUN"
       ],
       "knownLimits": [
-        "持久知识/候选/影子学习已有原组件；文字总结不是有效学习，单日/单次极端不得自动改正式策略。"
+        "持久知识/候选/影子学习已有原组件；文字总结不是有效学习，单日/单次极端不得自动改正式策略。",
+        "单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。"
       ],
-      "nextExecutable": "用已冻结、成熟且质量合格的成败样本生成可检验假设，复用原知识/候选存储与独验生命周期。",
+      "nextExecutable": "直接复用四变体及全部五期限；保原35d289db源码、未知资格和失败/零值，取得独立时期/股票/成熟正式样本后再评价，不因有限新增匹配删除正式因子。",
       "acceptanceConditions": [
         {
           "id": "48.a",
           "requirement": "研究移除因子的实质差异",
           "verification": "未逐条件验收",
-          "evidence": []
+          "evidence": [
+            "E-ABLATION-REPORT",
+            "E-ABLATION-RESULT",
+            "E-ABLATION-INDEPENDENT",
+            "E-ABLATION-RUN"
+          ],
+          "proofLimit": "单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。"
         },
         {
           "id": "48.b",
@@ -4945,7 +5195,13 @@
           "id": "48.f",
           "requirement": "未经验证不删除正式因子",
           "verification": "未逐条件验收",
-          "evidence": []
+          "evidence": [
+            "E-ABLATION-REPORT",
+            "E-ABLATION-RESULT",
+            "E-ABLATION-INDEPENDENT",
+            "E-ABLATION-RUN"
+          ],
+          "proofLimit": "单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。"
         }
       ],
       "wholeItemAccepted": false
@@ -4955,9 +5211,9 @@
       "originalNumber": "49",
       "title": "数据增量价值实验",
       "owner": "DTL（隔离实验）",
-      "taskState": "未开始",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "taskState": "执行中",
+      "engineeringStatus": "已复用原倍量/粘合子条件、旧资格及同600标签完成四个固定反事实；正式因子和门槛未改",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；四变体通过6/2/58/34，新增6/2/26/2；Node0/独立Fraction0、480状态/100描述组差异0，非收益改善或独立数据价值认证",
       "dataStatus": {
         "status": "部分已定位；本条目标范围未核实",
         "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
@@ -4969,19 +5225,44 @@
         "V6_BO/src/core/intelligence-evolution.js",
         "V6_BO/src/core/research-knowledge-index.js",
         "V6_BO/src/core/factor-shadow-evolution.js",
-        "V6_BO/src/core/factor-shadow-candidate-proposer.js"
+        "V6_BO/src/core/factor-shadow-candidate-proposer.js",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation.py",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent-run.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.stderr.log"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-ABLATION-REPORT",
+        "E-ABLATION-RESULT",
+        "E-ABLATION-INDEPENDENT",
+        "E-ABLATION-RUN"
+      ],
       "knownLimits": [
-        "持久知识/候选/影子学习已有原组件；文字总结不是有效学习，单日/单次极端不得自动改正式策略。"
+        "持久知识/候选/影子学习已有原组件；文字总结不是有效学习，单日/单次极端不得自动改正式策略。",
+        "单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。"
       ],
-      "nextExecutable": "用已冻结、成熟且质量合格的成败样本生成可检验假设，复用原知识/候选存储与独验生命周期。",
+      "nextExecutable": "直接复用四变体及全部五期限；保原35d289db源码、未知资格和失败/零值，取得独立时期/股票/成熟正式样本后再评价，不因有限新增匹配删除正式因子。",
       "acceptanceConditions": [
         {
           "id": "49.a",
           "requirement": "研究行情独立贡献",
           "verification": "未逐条件验收",
-          "evidence": []
+          "evidence": [
+            "E-ABLATION-REPORT",
+            "E-ABLATION-RESULT",
+            "E-ABLATION-INDEPENDENT",
+            "E-ABLATION-RUN"
+          ],
+          "proofLimit": "单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。"
         },
         {
           "id": "49.b",
@@ -5011,7 +5292,13 @@
           "id": "49.f",
           "requirement": "研究技术形态独立贡献",
           "verification": "未逐条件验收",
-          "evidence": []
+          "evidence": [
+            "E-ABLATION-REPORT",
+            "E-ABLATION-RESULT",
+            "E-ABLATION-INDEPENDENT",
+            "E-ABLATION-RUN"
+          ],
+          "proofLimit": "单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。"
         },
         {
           "id": "49.g",
@@ -5029,7 +5316,13 @@
           "id": "49.i",
           "requirement": "不强制所有策略使用全部数据",
           "verification": "未逐条件验收",
-          "evidence": []
+          "evidence": [
+            "E-ABLATION-REPORT",
+            "E-ABLATION-RESULT",
+            "E-ABLATION-INDEPENDENT",
+            "E-ABLATION-RUN"
+          ],
+          "proofLimit": "单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。"
         }
       ],
       "wholeItemAccepted": false
@@ -9095,7 +9388,14 @@
     "receiptSha256": "1e13f09d036c5350c8b51842948478f1d672d41e77db19e87dc732f6d5026399",
     "checkPath": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
     "checkSha256": "15dad5dbd9b215c80194b2a07289e61691da5905c00dec3b54e20b9fb32fcae6",
-    "interpretation": "本地Git事后重建身份验证，非市场重算、非未记录运行时HEAD、非已远端永久保存；无需AI会员调用仅限本批已核程序，长期主机和合法供数仍DAT/C/OPS。"
+    "interpretation": "本地Git事后重建身份验证，非市场重算、非未记录运行时HEAD、非已远端永久保存；无需AI会员调用仅限本批已核程序，长期主机和合法供数仍DAT/C/OPS。",
+    "historicalMutableDocuments": {
+      "RUNBOOK.md": {
+        "commit": "56661603a21f1e406fc5958ed9ea7804803b6d6a",
+        "sha256": "5defb7ca3202d4da95f68d31f38be73fb7aeb15e18eb886b033a5bcfed786a19",
+        "meaning": "原版本回执的旧接续文档字节；当前RUNBOOK继续维护，不改旧回执"
+      }
+    }
   },
   "goldenScenarioRegression": {
     "originalItems": [
@@ -12052,5 +12352,164 @@
     "failed": 0,
     "newMarketOrPressureRuns": 0,
     "meaning": "沿原full-regression自动发现，定向原Node spec1/1；仅档案一致性，不把独立实验失败改为成功；最新完整组合另验"
+  },
+  "executionRulesInheritance": {
+    "bindings": [
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.py",
+        "sha256": "6d48f7f60e3df3cc6c8928f8dc7bc4623d44416da1483b0e792084248c805c84"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.json",
+        "sha256": "0a14d990dadff7db95746866cf601f0c27ee209f03ab1b359ade103160c46ec2"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.md",
+        "sha256": "41d0fdbcdf70db51167574a42c7e18aa9308e9c872a538eeab2d6dda099a7a23"
+      }
+    ],
+    "testedCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+    "testFiles": 18,
+    "sourceFiles": 18,
+    "inheritedPassTitles": 122,
+    "newJsOrTradingRuns": 0,
+    "meaning": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
+  },
+  "nativeSubconditionAblation": {
+    "bindings": [
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation.cjs",
+        "sha256": "b5b8740a563e3033cd1848fbb20de3366fe069b80fe5212eb80471cec513f9d2"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation.py",
+        "sha256": "4aa9d2f711ae83bcc07fb9f57f17659db77867f6edeec6bf365379cb4afc47c2"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-plan.json",
+        "sha256": "b62dbcabe04f26f97fd60329b89bc00926890da6e5a8f91290a71e755ed4bab1"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-result.json",
+        "sha256": "40b50ae407bcd6b9b371528b0587862f132f128a738ad44bc0a7bd32c8d2c22a"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-run-receipt.json",
+        "sha256": "f19eb642c17947a9eebcbc18afd10349d8e992e86445b4a003047b19c3125bbc"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.json",
+        "sha256": "a2a79602d4500c701f827600e9477e05a691fc3119bc5f089de39aab2e6f8971"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent-run.json",
+        "sha256": "786c150c0e4ac20ac9009400dce4cc7a61e8c8f51eec76fe2158d68024e7116d"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-verification.json",
+        "sha256": "a11bdefc11f742848f3922544a8016bf3b649dfe5dec309aadb145d3863b2c5f"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline.md",
+        "sha256": "2e151bed9fcab170ca7b1e1376aa2dc2cd740a519a1be661ea08102adc566462"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline.stdout.log",
+        "sha256": "cfcc11842e4db051afe6e2d9d8b30613a69e985c96313d6289072114e27f10a0"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.stdout.log",
+        "sha256": "dbab14b414f2a2e0ac9195402abb5ce9cdcf3c18e35c638efa565eb2e9f0cbc3"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "executionGitCommit": "35d289dbe65d01bbe082d6e9d2a1dcce553aa0b9",
+    "independentState": "matched",
+    "variantPassCounts": [
+      6,
+      2,
+      58,
+      34
+    ],
+    "newMatchCounts": [
+      6,
+      2,
+      26,
+      2
+    ],
+    "variantStateComparisons": 480,
+    "labelsReused": 600,
+    "newPriceLabelsComputed": 0,
+    "formalFactorChanged": false,
+    "meaning": "单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。"
+  },
+  "feeCashBoundary": {
+    "bindings": [
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary.cjs",
+        "sha256": "624711b79f29562993f2297558d836c1685bc7a2f2d4ff7901f2faca4f46d029"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary.py",
+        "sha256": "73cf945499221d8a73753b23d58f055995a51bf0b333037651c84612c14fefbf"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-baseline-plan.json",
+        "sha256": "9747c93f1561ef272ccdae1b487d626158bcea2ad22c24182dcf70d189934391"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-baseline-result.json",
+        "sha256": "2090bbf252417e8a4774936b8eeecd9ea86b0d3beac56aa09960720261690ddb"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-baseline-run-receipt.json",
+        "sha256": "77a198722c732e3b14d14eebca405a8a0c352e418ede5c2b05d478081c33326d"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-review.json",
+        "sha256": "13b88b73b8b3613d78b2a825f51662fc15b8b1fe5d80b60a3305a54478a1439d"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-publication.json",
+        "sha256": "7215e67cd9af54894afe96953646d049de46dd64973a3f56b25789b9b019218c"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/FEE_CASH_BOUNDARY.md",
+        "sha256": "7ac56094882c15169e0939bd70ad6e7cccea7a5aa19ca813547cf5436f807d53"
+      }
+    ],
+    "sourceCommit": "fdf0ee3bd6cd9575ab8a0b7f371a976729226d1d",
+    "collectionExitCode": 0,
+    "actualApiCalls": {
+      "native": 1,
+      "positionLedger": 1
+    },
+    "nativeBlockedExitSessions": 11,
+    "ledgerError": "前日净值风控输入无效",
+    "positionLedgerFinalCash": null,
+    "positionLedgerFinalPositions": null,
+    "positionLedgerFinalFees": null,
+    "positionLedgerFinalReturns": null,
+    "negativeCashReportObserved": false,
+    "coreFixed": false,
+    "meaning": "全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。"
+  },
+  "projectionMaintenance": {
+    "scope": "register existing three batches only; original80/452/accepted decisions unchanged",
+    "firstReadOnlyAttempt": {
+      "exitCode": 1,
+      "errorCategory": "AssertionError",
+      "location": "versionReconstruction.check.files RUNBOOK current-path hash",
+      "recording": "transcribed from actual tool return, not captured raw stderr",
+      "newMarketOrStrategyRuns": 0
+    },
+    "resolution": "only evolving RUNBOOK original receipt reference uses explicit56661603 Git bytes; other old evidence stays immutable; no receipt rewrite"
   }
 }

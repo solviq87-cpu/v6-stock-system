@@ -102,6 +102,16 @@
 - [E-RISK-PATTERN-REVIEW](risk-pattern-window-review.md)（实际六日线谓词/独立失败保留/中文）：720状态1原始边界差异＋38传播=39记录，Node0/独立1；射击JS3次与精确4次均保留，其他5谓词未报独立差异。旧600标签复用，价变非收益，不签全体独验通过
 - [E-CI-1021-07](integration-1021-stage-07b.json)（准确07阶段38有效门禁/非最新合并）：原07完整15401/15401、完整浏览器、41PR提交coverage通过；原51推送拒绝由原29/22逐SHA实际smoke补齐，旧失败/跳过保留。dev新241需正常继承，新组合另验，不冒已合并
 - [E-EVIDENCE-REGRESSION](EVIDENCE_REGRESSION.md)（原73证据完整性自动回归接入）：新增一条原tests/*.test.js消费者，kernel禁网调用既有80 checker，定向1/1；不再市场/压力计算、不要求所有研究假设成功，原失败必须保留。原target源码/输入在5a7f可恢复
+- [E-EXECUTION-RULES-REPORT](execution-rules-inherited.md)（原36/39及12/13规则继承/中文）：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
+- [E-EXECUTION-RULES-EVIDENCE](execution-rules-inherited.json)（原18测试18源码122通过标题身份）：准确e10原CI引用；只读纯Git核验，不当122次新实验或全运行依赖闭包
+- [E-ABLATION-REPORT](native-subcondition-ablation-baseline.md)（原46/48/49固定四反事实/中文）：单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。
+- [E-ABLATION-RESULT](native-subcondition-ablation-baseline-result.json)（实际一次子条件反事实/480状态）：通过6/2/58/34、新增6/2/26/2；资格59/60可判与61/60未知保留，共用旧600标签
+- [E-ABLATION-INDEPENDENT](native-subcondition-ablation-baseline-independent.json)（原独立Fraction核验）：480状态、100描述组，差异0；没有重算原baseline或旧5形态/标签，不代独立成熟正式效果
+- [E-ABLATION-RUN](native-subcondition-ablation-baseline-run-receipt.json)（原实际退出/工具与源码身份）：Node0/独立0，三core以35d289db历史字节复核；其余原工具/产物当前不可变hash
+- [E-FEE-CASH-REPORT](FEE_CASH_BOUNDARY.md)（原36/39异常费用处置/中文）：全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。
+- [E-FEE-CASH-RESULT](fee-cash-boundary-baseline-result.json)（实际一次两原API现金边界）：native返回0现金/100股/2000费用/11次拒绝；ledger抛原错误，最终现金/仓位/费用/收益未知
+- [E-FEE-CASH-REVIEW](fee-cash-boundary-review.json)（已保存现金投影只读核对）：没有观察最终负现金；stack未采；只交原C owner审阅，不自动认默认费率/生产bug
+- [E-FEE-CASH-RUN](fee-cash-boundary-baseline-run-receipt.json)（采集退出0/业务Error保留）：仅一次group、两个原API各1，无正常费对照/截断/重试，原完整实际返回报告私有
 
 ## 原80项当前进度
 
@@ -118,8 +128,8 @@
 |09|近期A股真实行情专项|执行中|0/19|已有可复用组件；本原条款工程覆盖待逐条件核实|近期已有12-01局部派生回执；本轮单次BaoStock实际登录失败且未发布，近期全市场及策略研究仍未完成；09:14 v2单独有界诊断0.620s捕获connect111后send32、SDK10002007，无新数据；首轮原因不回填；另复用12月11日11:03原盘中落盘元数据（36涨停池/200板块/0候选/情绪未判定），不新访问生产，不能与12月1日比较或冒收盘统计|部分可用；完整近期市场数据不足|原数据责任线/合法来源接入责任方；DTL保留回执并继续可执行研究：2026-12-11T08:27:44Z原BaoStock collector单次调用0.609秒返回登录失败、退出1、未发布；失败根因未判明；原DAT/C来源接入责任链，DTL保留诊断不拓权：v2原合法BaoStock入口连接被拒errno111，随后send断管errno32，未登录/未发布；v1底层原因仍未知|
 |10|指数与个股严重背离|执行中|0/2|复用原归档/return-distribution及既有中文展示合同的离线入口已实际运行；不改正式状态判定或策略|已完成同窗事后描述：2026-06-05至11-30的120共同日期/119邻接对，两指数相反18、两涨而600000跌32、两跌而股涨35；独立Fraction/Decimal复核差异0；仅单股与两指数，不完整验收本原条|单股原档及指数派生context可用；本条全范围未齐|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |11|全市场大面积下跌|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|12|千股跌停及流动性枯竭|未开始|0/3|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|13|千股涨停及极端普涨|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|12|千股跌停及流动性枯竭|未开始|0/3|已复用原现代ledger/四独立账户/legacy差异与18测试18源码122原通过标题；仅继承局部规则控制|原开盘触限拒绝、停牌续持、容量/费用规则已有准确CI控制；没有新增千股行情或排队实验|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|13|千股涨停及极端普涨|未开始|0/2|已复用原现代ledger/四独立账户/legacy差异与18测试18源码122原通过标题；仅继承局部规则控制|原开盘触限拒绝、停牌续持、容量/费用规则已有准确CI控制；没有新增千股行情或排队实验|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |14|连续阴跌与慢性风险|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |15|盘中突然跳水|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |16|高开低走与竞价失效|执行中|0/2|直接复用六原日线谓词/默认门槛，early fresh/closed入口资格不足保留不可评；未改正式策略或新建检测器|原120归档逐前缀720状态已运行；Node0/独立Fraction1：11/18射击之星1状态＋38传播差异保留，其他5谓词未报差异；已给中文数值边界解释，未调阈值/重跑|单股OHLCV及旧五期标签可用；竞价/分钟/资金/历史限幅身份不足|未登记已证外阻；不得因尚未核实而虚构阻塞|
@@ -142,20 +152,20 @@
 |33|多策略共振实验|执行中|0/4|原decisionAssessment的agreementIsIndependent=false与相关条件解释已复用，不新造共振计分；只连接原5形态已保存状态/600标签，无新策略或共振评分器|原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验；实际20双/三组合、140状态组及五期统计已完成且独立差异0：仅粘合+箱体6交集，同窗未额外过滤箱体，不能宣称提升|原相关条件关系可解释；共振增量效果未评价|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |34|策略组合实验|执行中|0/4|已有可复用组件；本原条款工程覆盖待逐条件核实；只连接原5形态已保存状态/600标签，无新策略或共振评分器|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；实际20双/三组合、140状态组及五期统计已完成且独立差异0：仅粘合+箱体6交集，同窗未额外过滤箱体，不能宣称提升|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |35|虚拟投资组合|执行中|0/7|DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实|部分合成控制已有实际结果；未代本条完整真实历史实验|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|36|真实交易规则模拟|执行中|0/9|原executionCapacity复用及隔离研究入口已实际运行；现代ledger/费用结算等其余范围待逐条验收|局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。|本批容量输入可用；整条所需范围未齐或未逐项核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|36|真实交易规则模拟|执行中|0/9|已复用原现代ledger/四独立账户/legacy差异与18测试18源码122原通过标题；仅继承局部规则控制|局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；非常规费用一次两原API：native11次拒绝透支并保持仓；ledger业务Error无最终状态，采集0不冒业务成功|本批容量输入可用；整条所需范围未齐或未逐项核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |37|信号有效窗口|未开始|0/6|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |38|持续入选与重复推荐|执行中|0/5|原连续匹配分组已复用，无新推荐/去重引擎|WEB箱体7匹配拆为4段起点与3连续，最长3；N/老鸭头无匹配，首次/连续效果无可评价样本；另两原生receipt240行实际完成：倍量0/59/61、粘合32/28/60，7段起点/25持续/最长9；独立复核600旧标签及30状态组差异0，不重算前三定义/新增标签|三研究形态状态可描述；正式推荐序列未评价|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|39|风险退出实验|未开始|0/6|DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实|部分合成控制已有实际结果；未代本条完整真实历史实验|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|39|风险退出实验|未开始|0/6|已复用原现代ledger/四独立账户/legacy差异与18测试18源码122原通过标题；仅继承局部规则控制|部分合成控制已有实际结果；未代本条完整真实历史实验；非常规费用一次两原API：native11次拒绝透支并保持仓；ledger业务Error无最终状态，采集0不冒业务成功|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |40|机会容量与可成交性|执行中|0/2|原executionCapacity已复用，离线研究/独立复核/中文合同已落盘；不新建执行引擎|局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。|本批容量输入可用；整条所需范围未齐或未逐项核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |41|四类样本体系|执行中|0/7|四类样本状态/缺项/重评入口已用原档案与旧评价合同固化解释；未合成标签或新增样本库|四类样本可评价性已实际核查并全部保留not-evaluable/null；未生成四类统计结果或虚构成败标签；新增形态匹配×随后涨跌仅研究四格，正式41四类仍全部not-evaluable/sampleCount=null，独立正式成熟效果0|四类均not-evaluable，sampleCount=null；非真实零样本效果计数|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |42|成功案例研究|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |43|失败案例研究|执行中|0/7|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |44|漏选案例研究|未开始|0/7|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |45|正确拒绝研究|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|46|反事实研究|执行中|0/5|原参与率参数及无上限数学参照已在原模型隔离运行；其他风险规则对照未核实|局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。|本批容量输入可用；整条所需范围未齐或未逐项核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|46|反事实研究|执行中|0/5|已复用原倍量/粘合子条件、旧资格及同600标签完成四个固定反事实；正式因子和门槛未改|局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；四变体通过6/2/58/34，新增6/2/26/2；Node0/独立Fraction0、480状态/100描述组差异0，非收益改善或独立数据价值认证|本批容量输入可用；整条所需范围未齐或未逐项核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |47|历史相似场景引擎|执行中|0/8|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|C/D，QS解释/数据合同：G17正式工作台runId/首知/特征/成熟绑定仍为原C接线、D展示范围，当前本投影未取得完整消费者回执|
-|48|因子消融实验|未开始|0/6|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|49|数据增量价值实验|未开始|0/9|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|48|因子消融实验|执行中|0/6|已复用原倍量/粘合子条件、旧资格及同600标签完成四个固定反事实；正式因子和门槛未改|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；四变体通过6/2/58/34，新增6/2/26/2；Node0/独立Fraction0、480状态/100描述组差异0，非收益改善或独立数据价值认证|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|49|数据增量价值实验|执行中|0/9|已复用原倍量/粘合子条件、旧资格及同600标签完成四个固定反事实；正式因子和门槛未改|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；四变体通过6/2/58/34，新增6/2/26/2；Node0/独立Fraction0、480状态/100描述组差异0，非收益改善或独立数据价值认证|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |50|综合评分可信度实验|未开始|0/6|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |51|公平策略排名|执行中|0/11|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |52|五期限统一评价|执行中|0/6|原五期限freeze/producer评价入口已定位并继承；本轮只解释旧封存协议，未调用五期限入口或迁移样本|旧协议1/5/20/60身份保留；新增三研究形态按原calendar描述1/3/5/10/20价格变化，600标签中561在原11-30截点内、39原窗口外；不代正式五期限生产者复盘；另两原生receipt240行实际完成：倍量0/59/61、粘合32/28/60，7段起点/25持续/最长9；独立复核600旧标签及30状态组差异0，不重算前三定义/新增标签|旧1/5/20/60协议可追溯；本次无新五期限成熟结果|未登记已证外阻；不得因尚未核实而虚构阻塞|
@@ -555,48 +565,50 @@
 
 责任：DTL（隔离实验）。当前任务状态：未开始；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：已复用原现代ledger/四独立账户/legacy差异与18测试18源码122原通过标题；仅继承局部规则控制。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：原开盘触限拒绝、停牌续持、容量/费用规则已有准确CI控制；没有新增千股行情或排队实验。
 
 数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
-- `12.a` 研究大量跌停、连续跌停、成交不足、无法合理退出。**未逐条件验收**。
-- `12.b` 模拟收益考虑真实可成交性。**未逐条件验收**。
-- `12.c` 不得假设跌停价可自由卖出。**未逐条件验收**。
+- `12.a` 研究大量跌停、连续跌停、成交不足、无法合理退出。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
+- `12.b` 模拟收益考虑真实可成交性。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
+- `12.c` 不得假设跌停价可自由卖出。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
 
-可复用资产：[historical-validation.js](../../../src/core/historical-validation.js)；[research-v2-position-ledger-backtest.js](../../../src/strategy/research-v2-position-ledger-backtest.js)；[execution-risk.js](../../../src/core/execution-risk.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[historical-session.js](../../../src/strategy/historical-session.js)。
+可复用资产：[historical-validation.js](../../../src/core/historical-validation.js)；[research-v2-position-ledger-backtest.js](../../../src/strategy/research-v2-position-ledger-backtest.js)；[execution-risk.js](../../../src/core/execution-risk.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[historical-session.js](../../../src/strategy/historical-session.js)；[execution-rules-inherited.py](execution-rules-inherited.py)；[execution-rules-inherited.json](execution-rules-inherited.json)；[execution-rules-inherited.md](execution-rules-inherited.md)。
 
-本项证据索引：尚未绑定逐项实际结果；不把文件存在当验收通过。
+本项证据索引：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE。
 
 - 边界：现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。
+- 边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
 
-下一可执行：使用validate-history/现代ledger的原费率结算路径；对未支持制度明确拒绝，复用真实原始成交量做保守条件实验。
+下一可执行：优先复用已保存规则/容量/费用证据；C原owner审查异常费参数语义，合法日历/历史证券状态/费用/盘口缺项分别补证，不重跑本批，不将局部控制签整项。
 
 ### 13　千股涨停及极端普涨
 
 责任：DTL（隔离实验）。当前任务状态：未开始；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：已复用原现代ledger/四独立账户/legacy差异与18测试18源码122原通过标题；仅继承局部规则控制。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：原开盘触限拒绝、停牌续持、容量/费用规则已有准确CI控制；没有新增千股行情或排队实验。
 
 数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
-- `13.a` 研究普涨、大量同时命中、涨停排队和买不进。**未逐条件验收**。
-- `13.b` 不可成交涨停价不得记虚假收益。**未逐条件验收**。
+- `13.a` 研究普涨、大量同时命中、涨停排队和买不进。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
+- `13.b` 不可成交涨停价不得记虚假收益。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
 
-可复用资产：[historical-validation.js](../../../src/core/historical-validation.js)；[research-v2-position-ledger-backtest.js](../../../src/strategy/research-v2-position-ledger-backtest.js)；[execution-risk.js](../../../src/core/execution-risk.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[historical-session.js](../../../src/strategy/historical-session.js)。
+可复用资产：[historical-validation.js](../../../src/core/historical-validation.js)；[research-v2-position-ledger-backtest.js](../../../src/strategy/research-v2-position-ledger-backtest.js)；[execution-risk.js](../../../src/core/execution-risk.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[historical-session.js](../../../src/strategy/historical-session.js)；[execution-rules-inherited.py](execution-rules-inherited.py)；[execution-rules-inherited.json](execution-rules-inherited.json)；[execution-rules-inherited.md](execution-rules-inherited.md)。
 
-本项证据索引：尚未绑定逐项实际结果；不把文件存在当验收通过。
+本项证据索引：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE。
 
 - 边界：现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。
+- 边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
 
-下一可执行：使用validate-history/现代ledger的原费率结算路径；对未支持制度明确拒绝，复用真实原始成交量做保守条件实验。
+下一可执行：优先复用已保存规则/容量/费用证据；C原owner审查异常费参数语义，合法日历/历史证券状态/费用/盘口缺项分别补证，不重跑本批，不将局部控制签整项。
 
 ### 14　连续阴跌与慢性风险
 
@@ -1182,9 +1194,9 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：原executionCapacity复用及隔离研究入口已实际运行；现代ledger/费用结算等其余范围待逐条验收。
+工程：已复用原现代ledger/四独立账户/legacy差异与18测试18源码122原通过标题；仅继承局部规则控制。
 
-实验：局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。。
+实验：局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；非常规费用一次两原API：native11次拒绝透支并保持仓；ledger业务Error无最终状态，采集0不冒业务成功。
 
 数据：本批容量输入可用；整条所需范围未齐或未逐项核实。腾讯600000未复权120根2026-06-05至11-30，119日期邻接对；非完整交易日历认证或12月全市场。
 
@@ -1192,25 +1204,27 @@
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
-- `36.a` 考虑A股T+1。**未逐条件验收**。
-- `36.b` 考虑涨跌停。**未逐条件验收**。
-- `36.c` 考虑停牌。**未逐条件验收**。
-- `36.d` 考虑新股特殊规则。**未逐条件验收**。
-- `36.e` 考虑交易费用。**未逐条件验收**。
-- `36.f` 考虑滑点。**未逐条件验收**。
-- `36.g` 考虑流动性。**局部条件实验已实证；整条件未验收**。证据：E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN；边界：原成交量参与率约束已量化，不含盘口撮合、实际成交或全部制度；保留原合成控制边界。
-- `36.h` 按证券类型实际适用规则处理。**未逐条件验收**。
-- `36.i` 不得假设所有信号按理想价成交。**局部条件实验已实证；整条件未验收**。证据：E-DTL-52、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN；边界：原成交量参与率约束已量化，不含盘口撮合、实际成交或全部制度；保留原合成控制边界。
+- `36.a` 考虑A股T+1。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
+- `36.b` 考虑涨跌停。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
+- `36.c` 考虑停牌。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
+- `36.d` 考虑新股特殊规则。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
+- `36.e` 考虑交易费用。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE、E-FEE-CASH-REPORT、E-FEE-CASH-RESULT、E-FEE-CASH-REVIEW、E-FEE-CASH-RUN；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。；全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。
+- `36.f` 考虑滑点。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
+- `36.g` 考虑流动性。**局部条件实验已实证；整条件未验收**。证据：E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：原成交量参与率约束已量化，不含盘口撮合、实际成交或全部制度；保留原合成控制边界。；T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
+- `36.h` 按证券类型实际适用规则处理。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
+- `36.i` 不得假设所有信号按理想价成交。**局部条件实验已实证；整条件未验收**。证据：E-DTL-52、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE、E-FEE-CASH-REPORT、E-FEE-CASH-RESULT、E-FEE-CASH-REVIEW、E-FEE-CASH-RUN；边界：原成交量参与率约束已量化，不含盘口撮合、实际成交或全部制度；保留原合成控制边界。；T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。；全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。
 
-可复用资产：[historical-validation.js](../../../src/core/historical-validation.js)；[research-v2-position-ledger-backtest.js](../../../src/strategy/research-v2-position-ledger-backtest.js)；[execution-risk.js](../../../src/core/execution-risk.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[historical-session.js](../../../src/strategy/historical-session.js)；[CAPACITY.md](CAPACITY.md)；[capacity-result.json](capacity-result.json)；[capacity-independent.json](capacity-independent.json)；[capacity-run-receipt.json](capacity-run-receipt.json)；[capacity-study.cjs](capacity-study.cjs)；[verify-capacity.py](verify-capacity.py)。
+可复用资产：[historical-validation.js](../../../src/core/historical-validation.js)；[research-v2-position-ledger-backtest.js](../../../src/strategy/research-v2-position-ledger-backtest.js)；[execution-risk.js](../../../src/core/execution-risk.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[historical-session.js](../../../src/strategy/historical-session.js)；[CAPACITY.md](CAPACITY.md)；[capacity-result.json](capacity-result.json)；[capacity-independent.json](capacity-independent.json)；[capacity-run-receipt.json](capacity-run-receipt.json)；[capacity-study.cjs](capacity-study.cjs)；[verify-capacity.py](verify-capacity.py)；[execution-rules-inherited.py](execution-rules-inherited.py)；[execution-rules-inherited.json](execution-rules-inherited.json)；[execution-rules-inherited.md](execution-rules-inherited.md)；[fee-cash-boundary.cjs](fee-cash-boundary.cjs)；[fee-cash-boundary.py](fee-cash-boundary.py)；[fee-cash-boundary-baseline-plan.json](fee-cash-boundary-baseline-plan.json)；[fee-cash-boundary-baseline-result.json](fee-cash-boundary-baseline-result.json)；[fee-cash-boundary-baseline-run-receipt.json](fee-cash-boundary-baseline-run-receipt.json)；[fee-cash-boundary-review.json](fee-cash-boundary-review.json)；[fee-cash-boundary-publication.json](fee-cash-boundary-publication.json)；[FEE_CASH_BOUNDARY.md](FEE_CASH_BOUNDARY.md)。
 
-本项证据索引：E-DTL-52、E-DTL-PR、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-DTL-INTEGRATION。
+本项证据索引：E-DTL-52、E-DTL-PR、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-DTL-INTEGRATION、E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE、E-FEE-CASH-REPORT、E-FEE-CASH-RESULT、E-FEE-CASH-REVIEW、E-FEE-CASH-RUN。
 
 - 边界：现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。
 - 边界：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。
 - 边界：0.1%及假设10万股，模型受限104/119，中位允许72400股；不能外推实际排队、撮合、冲击成本或不同证券规模。成交额缺失119不是真实零成交或119次风险失败。
+- 边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
+- 边界：全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。
 
-下一可执行：共享容量上界与缺失成交额的真实结果；继续按原现代ledger路径核实T+1、逐日费率、特殊证券、涨跌停与不可成交，不能将本批数量上界当成交证明。
+下一可执行：优先复用已保存规则/容量/费用证据；C原owner审查异常费参数语义，合法日历/历史证券状态/费用/盘口缺项分别补证，不重跑本批，不将局部控制签整项。
 
 ### 37　信号有效窗口
 
@@ -1273,28 +1287,30 @@
 
 责任：DTL（隔离实验）。当前任务状态：未开始；整条未签收。
 
-工程：DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实。
+工程：已复用原现代ledger/四独立账户/legacy差异与18测试18源码122原通过标题；仅继承局部规则控制。
 
-实验：部分合成控制已有实际结果；未代本条完整真实历史实验。
+实验：部分合成控制已有实际结果；未代本条完整真实历史实验；非常规费用一次两原API：native11次拒绝透支并保持仓；ledger业务Error无最终状态，采集0不冒业务成功。
 
 数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
-- `39.a` 研究信号失效退出条件。**未逐条件验收**。
-- `39.b` 研究风险上升退出条件。**未逐条件验收**。
+- `39.a` 研究信号失效退出条件。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
+- `39.b` 研究风险上升退出条件。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
 - `39.c` 研究技术破坏退出条件。**未逐条件验收**。
 - `39.d` 研究板块退潮退出条件。**未逐条件验收**。
-- `39.e` 研究其他适用情形退出条件。**未逐条件验收**。
-- `39.f` 研究结论不作真实账户交易指令。**未逐条件验收**。
+- `39.e` 研究其他适用情形退出条件。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE、E-FEE-CASH-REPORT、E-FEE-CASH-RESULT、E-FEE-CASH-REVIEW、E-FEE-CASH-RUN；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。；全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。
+- `39.f` 研究结论不作真实账户交易指令。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE、E-FEE-CASH-REPORT、E-FEE-CASH-RESULT、E-FEE-CASH-REVIEW、E-FEE-CASH-RUN；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。；全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。
 
-可复用资产：[historical-validation.js](../../../src/core/historical-validation.js)；[research-v2-position-ledger-backtest.js](../../../src/strategy/research-v2-position-ledger-backtest.js)；[execution-risk.js](../../../src/core/execution-risk.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[historical-session.js](../../../src/strategy/historical-session.js)。
+可复用资产：[historical-validation.js](../../../src/core/historical-validation.js)；[research-v2-position-ledger-backtest.js](../../../src/strategy/research-v2-position-ledger-backtest.js)；[execution-risk.js](../../../src/core/execution-risk.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[historical-session.js](../../../src/strategy/historical-session.js)；[execution-rules-inherited.py](execution-rules-inherited.py)；[execution-rules-inherited.json](execution-rules-inherited.json)；[execution-rules-inherited.md](execution-rules-inherited.md)；[fee-cash-boundary.cjs](fee-cash-boundary.cjs)；[fee-cash-boundary.py](fee-cash-boundary.py)；[fee-cash-boundary-baseline-plan.json](fee-cash-boundary-baseline-plan.json)；[fee-cash-boundary-baseline-result.json](fee-cash-boundary-baseline-result.json)；[fee-cash-boundary-baseline-run-receipt.json](fee-cash-boundary-baseline-run-receipt.json)；[fee-cash-boundary-review.json](fee-cash-boundary-review.json)；[fee-cash-boundary-publication.json](fee-cash-boundary-publication.json)；[FEE_CASH_BOUNDARY.md](FEE_CASH_BOUNDARY.md)。
 
-本项证据索引：E-DTL-52、E-DTL-PR、E-DTL-INTEGRATION。
+本项证据索引：E-DTL-52、E-DTL-PR、E-DTL-INTEGRATION、E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE、E-FEE-CASH-REPORT、E-FEE-CASH-RESULT、E-FEE-CASH-REVIEW、E-FEE-CASH-RUN。
 
 - 边界：现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。
+- 边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
+- 边界：全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。
 
-下一可执行：使用validate-history/现代ledger的原费率结算路径；对未支持制度明确拒绝，复用真实原始成交量做保守条件实验。
+下一可执行：优先复用已保存规则/容量/费用证据；C原owner审查异常费参数语义，合法日历/历史证券状态/费用/盘口缺项分别补证，不重跑本批，不将局部控制签整项。
 
 ### 40　机会容量与可成交性
 
@@ -1462,9 +1478,9 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：原参与率参数及无上限数学参照已在原模型隔离运行；其他风险规则对照未核实。
+工程：已复用原倍量/粘合子条件、旧资格及同600标签完成四个固定反事实；正式因子和门槛未改。
 
-实验：局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。。
+实验：局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；四变体通过6/2/58/34，新增6/2/26/2；Node0/独立Fraction0、480状态/100描述组差异0，非收益改善或独立数据价值认证。
 
 数据：本批容量输入可用；整条所需范围未齐或未逐项核实。腾讯600000未复权120根2026-06-05至11-30，119日期邻接对；非完整交易日历认证或12月全市场。
 
@@ -1472,20 +1488,21 @@
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
-- `46.a` 在隔离环境研究不同条件。**局部条件实验已实证；整条件未验收**。证据：E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN；边界：只完成原参与率/委托量参数与无上限数学参照；不是全部风险规则或真实历史交易，整条不签收。
+- `46.a` 在隔离环境研究不同条件。**局部条件实验已实证；整条件未验收**。证据：E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-ABLATION-REPORT、E-ABLATION-RESULT、E-ABLATION-INDEPENDENT、E-ABLATION-RUN；边界：只完成原参与率/委托量参数与无上限数学参照；不是全部风险规则或真实历史交易，整条不签收。；单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。
 - `46.b` 在隔离环境研究不同参数。**局部条件实验已实证；整条件未验收**。证据：E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN；边界：只完成原参与率/委托量参数与无上限数学参照；不是全部风险规则或真实历史交易，整条不签收。
 - `46.c` 在隔离环境研究不同风险规则。**未逐条件验收**。
-- `46.d` 比较结果差异。**局部条件实验已实证；整条件未验收**。证据：E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN；边界：只完成原参与率/委托量参数与无上限数学参照；不是全部风险规则或真实历史交易，整条不签收。
-- `46.e` 反事实明确标研究推演，不冒真实历史交易。**局部条件实验已实证；整条件未验收**。证据：E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN；边界：只完成原参与率/委托量参数与无上限数学参照；不是全部风险规则或真实历史交易，整条不签收。
+- `46.d` 比较结果差异。**局部条件实验已实证；整条件未验收**。证据：E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-ABLATION-REPORT、E-ABLATION-RESULT、E-ABLATION-INDEPENDENT、E-ABLATION-RUN；边界：只完成原参与率/委托量参数与无上限数学参照；不是全部风险规则或真实历史交易，整条不签收。；单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。
+- `46.e` 反事实明确标研究推演，不冒真实历史交易。**局部条件实验已实证；整条件未验收**。证据：E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-ABLATION-REPORT、E-ABLATION-RESULT、E-ABLATION-INDEPENDENT、E-ABLATION-RUN；边界：只完成原参与率/委托量参数与无上限数学参照；不是全部风险规则或真实历史交易，整条不签收。；单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。
 
-可复用资产：[execution-risk.js](../../../src/core/execution-risk.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[000001.json.gz](../../../../docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz)；[CAPACITY.md](CAPACITY.md)；[capacity-result.json](capacity-result.json)；[capacity-independent.json](capacity-independent.json)；[capacity-run-receipt.json](capacity-run-receipt.json)；[capacity-study.cjs](capacity-study.cjs)；[verify-capacity.py](verify-capacity.py)。
+可复用资产：[execution-risk.js](../../../src/core/execution-risk.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[000001.json.gz](../../../../docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz)；[CAPACITY.md](CAPACITY.md)；[capacity-result.json](capacity-result.json)；[capacity-independent.json](capacity-independent.json)；[capacity-run-receipt.json](capacity-run-receipt.json)；[capacity-study.cjs](capacity-study.cjs)；[verify-capacity.py](verify-capacity.py)；[native-subcondition-ablation.cjs](native-subcondition-ablation.cjs)；[native-subcondition-ablation.py](native-subcondition-ablation.py)；[native-subcondition-ablation-baseline-plan.json](native-subcondition-ablation-baseline-plan.json)；[native-subcondition-ablation-baseline-result.json](native-subcondition-ablation-baseline-result.json)；[native-subcondition-ablation-baseline-run-receipt.json](native-subcondition-ablation-baseline-run-receipt.json)；[native-subcondition-ablation-baseline-independent.json](native-subcondition-ablation-baseline-independent.json)；[native-subcondition-ablation-baseline-independent-run.json](native-subcondition-ablation-baseline-independent-run.json)；[native-subcondition-ablation-baseline-verification.json](native-subcondition-ablation-baseline-verification.json)；[native-subcondition-ablation-baseline.md](native-subcondition-ablation-baseline.md)；[native-subcondition-ablation-baseline.stdout.log](native-subcondition-ablation-baseline.stdout.log)；[native-subcondition-ablation-baseline.stderr.log](native-subcondition-ablation-baseline.stderr.log)；[native-subcondition-ablation-baseline-independent.stdout.log](native-subcondition-ablation-baseline-independent.stdout.log)；[native-subcondition-ablation-baseline-independent.stderr.log](native-subcondition-ablation-baseline-independent.stderr.log)。
 
-本项证据索引：E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN。
+本项证据索引：E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-ABLATION-REPORT、E-ABLATION-RESULT、E-ABLATION-INDEPENDENT、E-ABLATION-RUN。
 
 - 边界：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。
 - 边界：0.1%及假设10万股，模型受限104/119，中位允许72400股；不能外推实际排队、撮合、冲击成本或不同证券规模。成交额缺失119不是真实零成交或119次风险失败。
+- 边界：单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。
 
-下一可执行：复用9组参数与无上限数学参照的差异；对其他原有风险规则建立有证据的独立对照，不将数学参照当可成交基准。
+下一可执行：直接复用四变体及全部五期限；保原35d289db源码、未知资格和失败/零值，取得独立时期/股票/成熟正式样本后再评价，不因有限新增匹配删除正式因子。
 
 ### 47　历史相似场景引擎
 
@@ -1519,60 +1536,62 @@
 
 ### 48　因子消融实验
 
-责任：DTL（隔离实验）。当前任务状态：未开始；整条未签收。
+责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：已复用原倍量/粘合子条件、旧资格及同600标签完成四个固定反事实；正式因子和门槛未改。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；四变体通过6/2/58/34，新增6/2/26/2；Node0/独立Fraction0、480状态/100描述组差异0，非收益改善或独立数据价值认证。
 
 数据：部分已定位；本条目标范围未核实。已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
-- `48.a` 研究移除因子的实质差异。**未逐条件验收**。
+- `48.a` 研究移除因子的实质差异。**未逐条件验收**。证据：E-ABLATION-REPORT、E-ABLATION-RESULT、E-ABLATION-INDEPENDENT、E-ABLATION-RUN；边界：单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。
 - `48.b` 研究替换因子的实质差异。**未逐条件验收**。
 - `48.c` 识别有效因子。**未逐条件验收**。
 - `48.d` 识别重复因子。**未逐条件验收**。
 - `48.e` 识别无效因子。**未逐条件验收**。
-- `48.f` 未经验证不删除正式因子。**未逐条件验收**。
+- `48.f` 未经验证不删除正式因子。**未逐条件验收**。证据：E-ABLATION-REPORT、E-ABLATION-RESULT、E-ABLATION-INDEPENDENT、E-ABLATION-RUN；边界：单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。
 
-可复用资产：[intelligence-evolution.js](../../../src/core/intelligence-evolution.js)；[research-knowledge-index.js](../../../src/core/research-knowledge-index.js)；[factor-shadow-evolution.js](../../../src/core/factor-shadow-evolution.js)；[factor-shadow-candidate-proposer.js](../../../src/core/factor-shadow-candidate-proposer.js)；[risk-pattern-window-baseline-independent-run.json](risk-pattern-window-baseline-independent-run.json)；[risk-pattern-window-baseline-independent.json](risk-pattern-window-baseline-independent.json)；[risk-pattern-window-baseline-independent.stderr.log](risk-pattern-window-baseline-independent.stderr.log)；[risk-pattern-window-baseline-independent.stdout.log](risk-pattern-window-baseline-independent.stdout.log)；[risk-pattern-window-baseline-plan.json](risk-pattern-window-baseline-plan.json)；[risk-pattern-window-baseline-result.json](risk-pattern-window-baseline-result.json)；[risk-pattern-window-baseline-run-receipt.json](risk-pattern-window-baseline-run-receipt.json)；[risk-pattern-window-baseline.md](risk-pattern-window-baseline.md)；[risk-pattern-window-baseline.stderr.log](risk-pattern-window-baseline.stderr.log)；[risk-pattern-window-baseline.stdout.log](risk-pattern-window-baseline.stdout.log)；[risk-pattern-window-boundary-review.json](risk-pattern-window-boundary-review.json)；[risk-pattern-window-preflight-v0.py.gz](risk-pattern-window-preflight-v0.py.gz)；[risk-pattern-window-preflight.json](risk-pattern-window-preflight.json)；[risk-pattern-window-review-verification.json](risk-pattern-window-review-verification.json)；[risk-pattern-window-review.md](risk-pattern-window-review.md)；[risk-pattern-window.cjs](risk-pattern-window.cjs)；[risk-pattern-window.py](risk-pattern-window.py)。
+可复用资产：[intelligence-evolution.js](../../../src/core/intelligence-evolution.js)；[research-knowledge-index.js](../../../src/core/research-knowledge-index.js)；[factor-shadow-evolution.js](../../../src/core/factor-shadow-evolution.js)；[factor-shadow-candidate-proposer.js](../../../src/core/factor-shadow-candidate-proposer.js)；[risk-pattern-window-baseline-independent-run.json](risk-pattern-window-baseline-independent-run.json)；[risk-pattern-window-baseline-independent.json](risk-pattern-window-baseline-independent.json)；[risk-pattern-window-baseline-independent.stderr.log](risk-pattern-window-baseline-independent.stderr.log)；[risk-pattern-window-baseline-independent.stdout.log](risk-pattern-window-baseline-independent.stdout.log)；[risk-pattern-window-baseline-plan.json](risk-pattern-window-baseline-plan.json)；[risk-pattern-window-baseline-result.json](risk-pattern-window-baseline-result.json)；[risk-pattern-window-baseline-run-receipt.json](risk-pattern-window-baseline-run-receipt.json)；[risk-pattern-window-baseline.md](risk-pattern-window-baseline.md)；[risk-pattern-window-baseline.stderr.log](risk-pattern-window-baseline.stderr.log)；[risk-pattern-window-baseline.stdout.log](risk-pattern-window-baseline.stdout.log)；[risk-pattern-window-boundary-review.json](risk-pattern-window-boundary-review.json)；[risk-pattern-window-preflight-v0.py.gz](risk-pattern-window-preflight-v0.py.gz)；[risk-pattern-window-preflight.json](risk-pattern-window-preflight.json)；[risk-pattern-window-review-verification.json](risk-pattern-window-review-verification.json)；[risk-pattern-window-review.md](risk-pattern-window-review.md)；[risk-pattern-window.cjs](risk-pattern-window.cjs)；[risk-pattern-window.py](risk-pattern-window.py)；[native-subcondition-ablation.cjs](native-subcondition-ablation.cjs)；[native-subcondition-ablation.py](native-subcondition-ablation.py)；[native-subcondition-ablation-baseline-plan.json](native-subcondition-ablation-baseline-plan.json)；[native-subcondition-ablation-baseline-result.json](native-subcondition-ablation-baseline-result.json)；[native-subcondition-ablation-baseline-run-receipt.json](native-subcondition-ablation-baseline-run-receipt.json)；[native-subcondition-ablation-baseline-independent.json](native-subcondition-ablation-baseline-independent.json)；[native-subcondition-ablation-baseline-independent-run.json](native-subcondition-ablation-baseline-independent-run.json)；[native-subcondition-ablation-baseline-verification.json](native-subcondition-ablation-baseline-verification.json)；[native-subcondition-ablation-baseline.md](native-subcondition-ablation-baseline.md)；[native-subcondition-ablation-baseline.stdout.log](native-subcondition-ablation-baseline.stdout.log)；[native-subcondition-ablation-baseline.stderr.log](native-subcondition-ablation-baseline.stderr.log)；[native-subcondition-ablation-baseline-independent.stdout.log](native-subcondition-ablation-baseline-independent.stdout.log)；[native-subcondition-ablation-baseline-independent.stderr.log](native-subcondition-ablation-baseline-independent.stderr.log)。
 
-本项证据索引：E-RISK-PATTERN-REVIEW。
+本项证据索引：E-RISK-PATTERN-REVIEW、E-ABLATION-REPORT、E-ABLATION-RESULT、E-ABLATION-INDEPENDENT、E-ABLATION-RUN。
 
 - 边界：持久知识/候选/影子学习已有原组件；文字总结不是有效学习，单日/单次极端不得自动改正式策略。
+- 边界：单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。
 
-下一可执行：用已冻结、成熟且质量合格的成败样本生成可检验假设，复用原知识/候选存储与独验生命周期。
+下一可执行：直接复用四变体及全部五期限；保原35d289db源码、未知资格和失败/零值，取得独立时期/股票/成熟正式样本后再评价，不因有限新增匹配删除正式因子。
 
 ### 49　数据增量价值实验
 
-责任：DTL（隔离实验）。当前任务状态：未开始；整条未签收。
+责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：已复用原倍量/粘合子条件、旧资格及同600标签完成四个固定反事实；正式因子和门槛未改。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；四变体通过6/2/58/34，新增6/2/26/2；Node0/独立Fraction0、480状态/100描述组差异0，非收益改善或独立数据价值认证。
 
 数据：部分已定位；本条目标范围未核实。已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
-- `49.a` 研究行情独立贡献。**未逐条件验收**。
+- `49.a` 研究行情独立贡献。**未逐条件验收**。证据：E-ABLATION-REPORT、E-ABLATION-RESULT、E-ABLATION-INDEPENDENT、E-ABLATION-RUN；边界：单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。
 - `49.b` 研究资金独立贡献。**未逐条件验收**。
 - `49.c` 研究板块独立贡献。**未逐条件验收**。
 - `49.d` 研究新闻独立贡献。**未逐条件验收**。
 - `49.e` 研究基本面独立贡献。**未逐条件验收**。
-- `49.f` 研究技术形态独立贡献。**未逐条件验收**。
+- `49.f` 研究技术形态独立贡献。**未逐条件验收**。证据：E-ABLATION-REPORT、E-ABLATION-RESULT、E-ABLATION-INDEPENDENT、E-ABLATION-RUN；边界：单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。
 - `49.g` 研究历史经验独立贡献。**未逐条件验收**。
 - `49.h` 检验新增数据是否改善质量。**未逐条件验收**。
-- `49.i` 不强制所有策略使用全部数据。**未逐条件验收**。
+- `49.i` 不强制所有策略使用全部数据。**未逐条件验收**。证据：E-ABLATION-REPORT、E-ABLATION-RESULT、E-ABLATION-INDEPENDENT、E-ABLATION-RUN；边界：单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。
 
-可复用资产：[intelligence-evolution.js](../../../src/core/intelligence-evolution.js)；[research-knowledge-index.js](../../../src/core/research-knowledge-index.js)；[factor-shadow-evolution.js](../../../src/core/factor-shadow-evolution.js)；[factor-shadow-candidate-proposer.js](../../../src/core/factor-shadow-candidate-proposer.js)。
+可复用资产：[intelligence-evolution.js](../../../src/core/intelligence-evolution.js)；[research-knowledge-index.js](../../../src/core/research-knowledge-index.js)；[factor-shadow-evolution.js](../../../src/core/factor-shadow-evolution.js)；[factor-shadow-candidate-proposer.js](../../../src/core/factor-shadow-candidate-proposer.js)；[native-subcondition-ablation.cjs](native-subcondition-ablation.cjs)；[native-subcondition-ablation.py](native-subcondition-ablation.py)；[native-subcondition-ablation-baseline-plan.json](native-subcondition-ablation-baseline-plan.json)；[native-subcondition-ablation-baseline-result.json](native-subcondition-ablation-baseline-result.json)；[native-subcondition-ablation-baseline-run-receipt.json](native-subcondition-ablation-baseline-run-receipt.json)；[native-subcondition-ablation-baseline-independent.json](native-subcondition-ablation-baseline-independent.json)；[native-subcondition-ablation-baseline-independent-run.json](native-subcondition-ablation-baseline-independent-run.json)；[native-subcondition-ablation-baseline-verification.json](native-subcondition-ablation-baseline-verification.json)；[native-subcondition-ablation-baseline.md](native-subcondition-ablation-baseline.md)；[native-subcondition-ablation-baseline.stdout.log](native-subcondition-ablation-baseline.stdout.log)；[native-subcondition-ablation-baseline.stderr.log](native-subcondition-ablation-baseline.stderr.log)；[native-subcondition-ablation-baseline-independent.stdout.log](native-subcondition-ablation-baseline-independent.stdout.log)；[native-subcondition-ablation-baseline-independent.stderr.log](native-subcondition-ablation-baseline-independent.stderr.log)。
 
-本项证据索引：尚未绑定逐项实际结果；不把文件存在当验收通过。
+本项证据索引：E-ABLATION-REPORT、E-ABLATION-RESULT、E-ABLATION-INDEPENDENT、E-ABLATION-RUN。
 
 - 边界：持久知识/候选/影子学习已有原组件；文字总结不是有效学习，单日/单次极端不得自动改正式策略。
+- 边界：单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。
 
-下一可执行：用已冻结、成熟且质量合格的成败样本生成可检验假设，复用原知识/候选存储与独验生命周期。
+下一可执行：直接复用四变体及全部五期限；保原35d289db源码、未知资格和失败/零值，取得独立时期/股票/成熟正式样本后再评价，不因有限新增匹配删除正式因子。
 
 ### 50　综合评分可信度实验
 
@@ -2658,6 +2677,30 @@ hung普通任务在25秒guard后记结果未知1；风险于26200虚拟ms被实�
 C原研究owner/root接续最低修复审查：保留原23:59:59.999上海截点、合法22/23点收件、legacy/gap与独立GPT/Python通道；不把日线截点改15点，不一刀切抑制独立通道。692文件只认证已列源码范围，未列间接依赖不冒运行时全闭包认证。
 
 本投影只核文件/来源hash、public指纹与已保存stdout/Git；不访问私有runtime、不重跑形态公式、扫描或native入口，不改正式策略。
+
+## 原36/39及12/13：继承已有成交规则
+
+固定e10的18份测试、18份源码与122个原CI literal通过标题，只有只读继承、没有新增交易或行情实验。
+
+T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
+
+原现代权威服务、四策略独立账户与legacy paper-replay必须分开；日线夹限价/滑点参数、前日量参与率、no-limit保守拒绝都不代表真实撮合。原12/13全市场涨跌停及原36全证券类型仍未验收。
+
+## 原46/48/49：四个固定价量子条件反事实
+
+只沿旧倍量/粘合资格和同600标签，四变体通过数6/2/58/34，新增匹配6/2/26/2；独立480状态核验matched、差异0，未知门禁不放宽。
+
+单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。
+
+本canonical只读核验将myrules.js、analysis.js、native-pattern-receipt.js从原plan.executionGitCommit `35d289dbe65d01bbe082d6e9d2a1dcce553aa0b9`读取；后续合法core更改不等于旧研究损坏。其余原工具/产物按当前位置不可变哈希核验，不修改旧工具或回执，也不重算形态/标签。
+
+## 原36/39：非常规已准入费用边界
+
+采集child退出0；原native与position ledger各调用1次，业务结局不同。native现金0、持仓100/成本3000、费用2000，11次拒绝透支退出；position ledger抛“前日净值风控输入无效”，最终现金/仓位/费用/收益均unknown/null。
+
+全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。
+
+没有观察到最终负现金，拒绝返回可能是保护，不认定默认费用或生产bug。原stack未采，原完整实际返回报告私有保留；公开仅现金/订单/费用投影，无重试、正常费重复对照或收益发布。风险形态原独立Fraction退出1仍完整保留，不被本次登记/只读校验洗成成功。
 
 ## 执行与安全约束
 

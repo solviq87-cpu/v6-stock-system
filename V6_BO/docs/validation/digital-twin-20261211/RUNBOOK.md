@@ -6,6 +6,9 @@
 
 |原任务范围|本轮实际运行成果|结论的适用范围|
 |---|---|---|
+|36/39及12/13：原成交规则继承|[分层规则材料](execution-rules-inherited.md)|固定e10的18测试/18源码/122原CI标题；现代权威服务、四账户、legacy分别解释，不重跑旧有效测试，不签千股或全证券规则|
+|46/48/49：四子条件反事实|[全部四变体与五期限](native-subcondition-ablation-baseline.md)|通过6/2/58/34、新增6/2/26/2；独立480状态差异0。保旧资格/未知和同600标签，价变非收益，不认因子独立价值或正式优化|
+|36/39：非常规费用边界|[原API实际结局](FEE_CASH_BOUNDARY.md)|采集child0，native保100股/费用2000并11次拒绝透支；ledger抛原错误、最终现金/仓位/费用/收益未知，未观察最终负cash，不签bug|
 |16/17/22：日线风险形态|[先读独验失败说明](risk-pattern-window-review.md)、[原统计](risk-pattern-window-baseline.md)|720状态1个原始浮点边界差异及38传播完整保留，未调阈值/重跑，不能称全部独验通过|
 |08：实验版本观察|[原API三进程反例](SOURCE_IDENTITY_AUDIT.md)|副本analysis注释SHA变化仍同ID复用；只交C原owner，未改核心、不证明行为退化|
 |33/34：双/三共观察|[全部20组合](PATTERN_COOBSERVATION.md)|只复用5形态状态/同600标签；仅粘合＋箱体6交集，不能据此称共振提升或独立证据|
@@ -47,6 +50,10 @@ python3 V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py --chec
 ```
 
 第一条检查原分母、条件、文件链接、数据绑定与中文投影；其余命令只用Python标准库和本地Git对象校验已经保存的源码/结果身份，不运行市场计算或压力负载。需要完整仓库历史对象；浅克隆缺对象会明确失败，不能据此改写历史验证为成功。
+
+新增三批沿同一canonical检查登记，不新增已签整项/条件或重算市场。消融旧工具的`--check`包含原工作区源码绑定，后续版本统一用首条canonical入口：将myrules.js、analysis.js、native-pattern-receipt.js从plan.executionGitCommit `35d289dbe65d01bbe082d6e9d2a1dcce553aa0b9`读取核历史字节，其余工具/结果/回执/中文/raw日志核当前位置不可变hash；不要求未来current core永远相等，也不重写旧工具或回执。
+
+费用采集退出0与ledger业务抛Error分开保留；原完整实际返回报告仍私有，公开只核现金/订单/费用及原错误。没有stack与中间值时不补造最终负现金或具体抛错日，原风险形态Fraction退出1及39差异继续保留，不能被登记或只读检查改写成全部实验成功。
 
 [源码重建回执](execution-version-receipt.json)实际从Git重建`b25a68e0dd2882d09f3578d4953d33763a7d935d`的692个原实现文件（7,726,679字节），完整源码指纹与压力原回执一致，容量模型及污染四个门禁也一致。这里是事后重建验证，不把重建版本虚称为未记录的运行时HEAD。容量脚本与独立Python复核可从`38b8ec13883fd9f8df035f564a47698254d2c050`恢复；原压力驱动可从`1a72915445ab84f59efc350c660be91cc7c42543`恢复。输入身份、运行参数、环境及结果hash沿各自回执保存。
 
