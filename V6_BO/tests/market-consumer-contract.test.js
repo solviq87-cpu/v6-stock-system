@@ -90,6 +90,30 @@ test('Sina full-A cannot guess the original date from HH:MM or the local clock',
  assert.equal(q.quoteAt,null);assert.equal(q.tradeDate,null);assert.equal(q.canTrade,false);assert.equal(q.canNotify,false);
 });
 
+test('full Sina coverage still reaches original-time quotes and retains every unavailable security',async()=>{
+ const listed=Array.from({length:5582},(_,i)=>quote({code:String(600000+i),name:'isolated',volume:100,
+  quoteSource:'sina',quoteAt:null,receivedAt:now-1000,quoteFreshness:'unknown',
+  quoteMode:'public-observation',canTrade:false,canNotify:false,quoteMissingReason:'source-date-unavailable'}));
+ const original=structuredClone(listed);let batches=0,requested=[];
+ const c=run(em,['fetchAllStocksOnce','fetchAllStocksTx','batchQuoteAtPublication'],{
+  FULL_MIN_OK:4000,FULL_MIN_USE:800,UNIVERSE_CACHE:'isolated-unused',fs:{existsSync:()=>false},
+  saveUniverse(){},loadUniverse:()=>[],fetchAllStocksSina:async()=>listed,fetchAllStocksEM:async()=>[],
+  fetchBatchSnapshotTx:async codes=>{batches++;requested=[...codes];return codes.slice(0,4).map(code=>quote({code,volume:100,priceBasis:'unadjusted',quoteSource:'tencent'}));}
+ });
+ const result=await c.fetchAllStocksOnce();
+ assert.equal(batches,1,'a complete timestamp-free list must not suppress the existing quote fallback');
+ assert.equal(requested.length,5582);assert.equal(result.length,5582,'failed quote rows remain in the observed market scope');
+ const observed=require('../src/core/market-breadth').currentMarketRows(result,now);
+ assert.equal(observed.quality.observed,4);assert.equal(observed.quality.fullMarketCertified,false);
+ assert.equal(result.filter(r=>r.quoteSource==='sina').length,5578);
+ for(const row of result.filter(r=>r.quoteSource==='sina')){assert.equal(row.quoteAt,null);assert.equal(row.canTrade,false);assert.equal(row.canNotify,false);}
+ assert.deepEqual(listed,original,'fallback must not rewrite the original list or lend another source clock');
+ c.fetchBatchSnapshotTx=async()=>{throw Object.assign(Error('restricted'),{code:'MARKET_RESTRICTED'});};
+ const unavailable=await c.fetchAllStocksOnce();
+ assert.equal(unavailable.length,5582);assert.equal(require('../src/core/market-breadth').currentMarketRows(unavailable,now).quality.observed,0);
+ assert.ok(unavailable.every(row=>row.quoteAt===null&&row.canTrade===false&&row.canNotify===false),'provider refusal never fabricates a new clock or permission');
+});
+
 test('index collection retains Tencent original time, including old and unknown observations',async()=>{
  // Tencent's wire identity is sh000001; 1.000001 is our normalized public ID.
  const wire=at=>{const f=Array(40).fill('0');f[3]='3000';f[30]=at;f[32]='1';return `v_sh000001="${f.join('~')}";`;};
