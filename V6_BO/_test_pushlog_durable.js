@@ -11,9 +11,9 @@ function ok(name, cond) {
 }
 function eq(name, a, b) { ok(name + ' (期望 ' + JSON.stringify(b) + ' 实际 ' + JSON.stringify(a) + ')', a === b); }
 
-// 1) pushLogKey 三要素组合
-eq('pushLogKey 基本格式', pushLogKey({ ts: 100, title: '复盘', status: 'sent' }), '100|复盘|sent');
-eq('pushLogKey 缺字段补空', pushLogKey({ ts: 0 }), '0||');
+// 1) pushLogKey 原三要素及未知通道的结构编码
+eq('pushLogKey 基本格式', pushLogKey({ ts: 100, title: '复盘', status: 'sent' }), '[100,"复盘","sent",null]');
+eq('pushLogKey 缺字段补空', pushLogKey({ ts: 0 }), '[0,"","",null]');
 eq('pushLogKey 坏输入不崩', typeof pushLogKey(null), 'string');
 eq('pushLogKey 坏输入不崩(空对象)', typeof pushLogKey({}), 'string');
 

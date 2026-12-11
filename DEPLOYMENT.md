@@ -1,3 +1,5 @@
+> 2026-12-11 A-2301原推送档案候选：server/_pushlog_durable/新pushlog-original-archive须同批核验；旧两份JSON仍是当前投影，完整原版本及重数先追加durable/pushlog-original-audit.json及.segments，归档失败明确暂停本档案裁减/覆盖。恢复与回退保留全部新增原件/分段/guard，原durable域须整体验证，不能仅比较两份缩水镜像。2301B缺前文仍未知；原完整备份/18域恢复门禁未过，未部署/重启/实发/交易。验证、界限和原legacy失败见docs/validation/fayo-independent-audit-20261210/PUSHLOG_CONTINUITY_20261211.md；由C原#994组合一次准确门禁。
+
 > 2026-12-10 #993最终组合接dev abc0a4e1/#986，完整保留设计、#992与永久规则；复盘实现与兼容修复27834571相同。仅交接接续，需最新准确全门禁；未部署，原全域恢复及真实行情/资金/通知门禁保持。
 
 > 2026-12-10 REV-01独立发布五期限接续候选：pick-producer-freeze/daily-pick-review/原workspace需求投影成组核验，复用原算法、来源口径、日历与单槽，不改策略标准或净收益。派生回执追加共享表示，保留旧任务id/status及所有原/新增合法档案；回退程序不删历史。精确门禁/组合合并/生产自然成熟另验，未部署、重启、发送或交易。详见PRODUCER_REVIEW_CONTINUITY.md。
