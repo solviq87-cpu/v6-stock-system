@@ -1,0 +1,95 @@
+{
+  "version": "dtl32-three-pattern-window-price-description-v1",
+  "baselineCommit": "1c4fc67cb51a6db6768b61515f3dba46c69085e4",
+  "runId": "baseline",
+  "patterns": [
+    [
+      "research/n-reversal",
+      7
+    ],
+    [
+      "research/web-box-break-close",
+      16
+    ],
+    [
+      "research/old-duck-head",
+      80
+    ]
+  ],
+  "horizons": [
+    1,
+    3,
+    5,
+    10,
+    20
+  ],
+  "sources": [
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+      "sha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+      "bytes": 40538
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/history-response.json",
+      "sha256": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b",
+      "bytes": 9018
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/receipt.json",
+      "sha256": "d7f00861665ef25bf343cb4f75d5d02ca0e9e96b7537dd16885e417698449574",
+      "bytes": 12031
+    },
+    {
+      "path": "V6_BO/config/research-calendar-2026.json",
+      "sha256": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+      "bytes": 30639
+    },
+    {
+      "path": "V6_BO/src/core/research-pattern-candidates.js",
+      "sha256": "714be6edf92ca4d252be1e2355a9ebd0dca0dec613b910af37af586e4ae007a2",
+      "bytes": 5497
+    },
+    {
+      "path": "V6_BO/src/core/native-technical-pattern-evidence.js",
+      "sha256": "38b949b93335b98edcc1c324a67b35873b1bb25c86e1bfdba3e735eace49d247",
+      "bytes": 5192
+    },
+    {
+      "path": "V6_BO/src/core/trading-calendar.js",
+      "sha256": "c09992f58875ed69fde2f062f5bf2e94ec872dde22549a02361d73e61e0c2162",
+      "bytes": 1875
+    },
+    {
+      "path": "V6_BO/src/core/a-share-calendar.js",
+      "sha256": "10ada82f03f7703f9d152ebaedd7fc05e7da508469d01bdd9e625a1c38135a10",
+      "bytes": 5416
+    },
+    {
+      "path": "V6_BO/analysis.js",
+      "sha256": "31cbd2f7d8d3d8cd95dbe626348270acbf9712fb134daa0de6bba16bebb68e72",
+      "bytes": 128435
+    }
+  ],
+  "driverSha256": "a2f90f64ac385b07400abb588e26521e81e33b69fcb524fd118f8251424572f3",
+  "classification": "post-receipt-supplied-OHLCV-prefix-mathematical-description-not-historical-decision",
+  "analysisCutoff": 1796043950783,
+  "knownAtPolicy": "all source bars retain 1796043917596; never assign historical day as first-known time",
+  "sourcePriceBasis": "unadjusted",
+  "stock": {
+    "code": "600000",
+    "name": ""
+  },
+  "pctPolicy": "only prior original close; first missing, never zero-filled",
+  "futureLabel": "100*(calendar H-session target close/formation close-1), only targets at/before original cutoff with original knownAt<=cutoff",
+  "statistics": "raw arithmetic mean, standard median, min/max; strict up/down/flat separated; compare pass/fail on same symbol, unknown separate",
+  "episodeRule": "pass after non-pass starts an episode; adjacent pass continues it",
+  "seed": {
+    "state": "not-applicable",
+    "reason": "fixed original formulas; no sampling/fitting"
+  },
+  "randomization": false,
+  "training": false,
+  "formalStrategiesExecuted": false,
+  "canTrade": false,
+  "canNotify": false
+}

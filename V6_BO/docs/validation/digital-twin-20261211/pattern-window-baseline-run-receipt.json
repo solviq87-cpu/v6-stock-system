@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "operation": "single post-receipt supplied-prefix price-description plus independent Fraction verification",
+  "executedAt": "2026-12-11T09:54:48.933167+00:00",
+  "baselineCommit": "1c4fc67cb51a6db6768b61515f3dba46c69085e4",
+  "runs": [
+    {
+      "command": [
+        "python3",
+        "V6_BO/tests/helpers/deny-network-connect.py",
+        "node",
+        "--max-old-space-size=512",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window.cjs",
+        "--run-id",
+        "baseline"
+      ],
+      "exitCode": 0,
+      "wallSeconds": 0.1587583660002565,
+      "stdout": "{\"state\":\"completed-descriptive-prefix-price-study\",\"file\":\"pattern-window-baseline-result.json\",\"resultFingerprint\":\"5ba08d12b06e28d5e03d293b6dacc9192310c72df4e0b36a0f5b38dbca5a948b\",\"rows\":120,\"patterns\":[{\"id\":\"research/n-reversal\",\"counts\":{\"pass\":0,\"fail\":113,\"unknown\":7},\"repeated\":{\"firstMatchedDate\":null,\"matchEpisodeStarts\":0,\"continuingMatches\":0,\"longestConsecutiveRun\":0,\"definition\":\"episode start means prior provided session was not pass; these are pattern states, not new/continued formal recommendations\"}},{\"id\":\"research/web-box-break-close\",\"counts\":{\"pass\":7,\"fail\":97,\"unknown\":16},\"repeated\":{\"firstMatchedDate\":\"2026-07-30\",\"matchEpisodeStarts\":4,\"continuingMatches\":3,\"longestConsecutiveRun\":3,\"definition\":\"episode start means prior provided session was not pass; these are pattern states, not new/continued formal recommendations\"}},{\"id\":\"research/old-duck-head\",\"counts\":{\"pass\":0,\"fail\":40,\"unknown\":80},\"repeated\":{\"firstMatchedDate\":null,\"matchEpisodeStarts\":0,\"continuingMatches\":0,\"longestConsecutiveRun\":0,\"definition\":\"episode start means prior provided session was not pass; these are pattern states, not new/continued formal recommendations\"}}]}\n",
+      "stderr": "",
+      "outerTimeoutSeconds": 55
+    },
+    {
+      "command": [
+        "python3",
+        "V6_BO/tests/helpers/deny-network-connect.py",
+        "python3",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-verify.py",
+        "--run-id",
+        "baseline"
+      ],
+      "exitCode": 0,
+      "wallSeconds": 0.0930672680005955,
+      "stdout": "{\"state\": \"matched\", \"mismatchCount\": 0, \"maxNumericDifference\": 3.0198066269804258e-12, \"patternRows\": 360, \"priceLabels\": 600}\n",
+      "stderr": "",
+      "outerTimeoutSeconds": 55
+    }
+  ],
+  "environment": {
+    "python": "3.12.14",
+    "osRelease": "6.18.64"
+  },
+  "network": "original kernel seccomp wrapper with negative control before exec for both commands",
+  "memory": "Node V8 old-space512MiB (not process RSS cap); independent Python address-space512MiB",
+  "coreBytes": 0,
+  "randomSeed": "not-applicable; fixed definitions no random draws/fitting",
+  "formalStrategyOrAccountRun": false,
+  "canNotify": false,
+  "canTrade": false
+}

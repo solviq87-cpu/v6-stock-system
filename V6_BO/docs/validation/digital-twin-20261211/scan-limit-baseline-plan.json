@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "methodVersion": "dtl80-single-load-bound-v1",
+  "baselineCommit": "ff0cf4b33c2ff7279821694e2d90ab623d9d20a6",
+  "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7615855583",
+  "createdAt": "2026-12-11T09:22:13.165508+00:00",
+  "case": {
+    "direction": "up",
+    "n": 9000,
+    "barsPerStock": 61,
+    "symbols": "600000..608999; all synthetic identifiers",
+    "source": "simulated",
+    "now": 1793775600000,
+    "requireReal": false
+  },
+  "limits": {
+    "v8OldSpaceMiB": 512,
+    "outerSeconds": 35,
+    "cpuSecondsSoftAndHard": 30,
+    "coreBytes": 0,
+    "minimumMemAvailableBytes": 2147483648
+  },
+  "MemAvailableBytesBefore": 18032832512,
+  "implementationBefore": {
+    "fingerprint": "e8b20df5c35527d83a6d467c93f8760538611faae569c30a598b4aa0d9c8d53d",
+    "fileCount": 692,
+    "totalBytes": 7727872,
+    "scannerSha256": "bd392e9ef786722edfbe4be3a1cd4b4fe7bfde16576fe8165cfc628304811067",
+    "strategyPackSha256": "f9feecd40bfdc21a647fb2252672eb677887ebf928c4be6178860d0b7a4cf534"
+  },
+  "protectedEvidenceBefore": {
+    "scan-pressure.cjs": "c67b8f0d8d8b646b1d83682534fba0a468efb18c210187a0eb81b676c07db444",
+    "scan-pressure-baseline-summary.json": "72b763a953b9564f3d4c5aadf43a9035338d40c715e4419eac4239111d838f1e",
+    "scan-pressure-baseline-up-100.json": "e776b05154ae9f3a50c9dc84dde560230b89eba44469576a44f5c8bab1dff7fd",
+    "scan-pressure-baseline-up-5000.json": "e8e9fa5908b7b10799696a56b3ca2c05ecfe71ef472bc9a117902e995779db33",
+    "scan-pressure-baseline-down-5000.json": "9d775ea008089167dc97b148dd5119a7cdbafc4a6b84ae23e8c4f623c37b84b6"
+  },
+  "driverHashes": {
+    "scan-limit.py": "c06e0f3388f911c14972926dc54e6bf687b771713c798c9ee519df19e768b822",
+    "scan-limit-child.cjs": "4888098b4e3c9bec814480c19f177663d992dcabc0ff6464bc8b72685219b23f"
+  },
+  "existingKernelWrapperSha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73",
+  "network": "existing seccomp kernel wrapper and its negative control before Node exec; optional research file unset",
+  "recoveryPolicy": "only if 9000 fails, one up100 child; never retry 9000 or rerun the original eight cases",
+  "seed": {
+    "state": "not-applicable",
+    "reason": "original deterministic stocksFor fixture; no fitting/random draws"
+  },
+  "environment": {
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "uname": [
+      "Linux",
+      "91abe18a39cb",
+      "6.18.64",
+      "#1 SMP Fri Nov 20 00:21:14 UTC 2026",
+      "x86_64"
+    ],
+    "nodeExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node"
+  },
+  "canTrade": false,
+  "canNotify": false,
+  "productionChanged": false
+}

@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "operation": "exactly-four-ambient-clock-child-scans",
+  "sourceCommit": "1c4fc67cb51a6db6768b61515f3dba46c69085e4",
+  "network": "each child original kernel seccomp deny-network-connect before Node exec, negative control required",
+  "resourceMeasurement": "exact os.wait4 child rusage after exit, not cumulative RUSAGE_CHILDREN",
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-plan.json",
+      "bytes": 126210,
+      "sha256": "2a3c7c81523ca243e879d81f6126f525068257a2977ae4b6f3f8eaacfc3f082b"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-result.json",
+      "bytes": 552539,
+      "sha256": "713b48ecc4f7497ed26c8f03feee78b5ec0f22da1827a6f9afc01dbe1578eb4c"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline.md",
+      "bytes": 3160,
+      "sha256": "ac3103a99a869da191adc609555a9d60b7d2ebb3236feead7049a5ba0e0b40b6"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock.py",
+      "bytes": 14140,
+      "sha256": "f01f73742d140e4d4630954acd7b65582f012064ac7335b4f8d3b056ac55afa3"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-child.cjs",
+      "bytes": 4106,
+      "sha256": "293db3b62836403fbcdef5cc3ff927899ae9902d3fe20d60637a4d769fe1b6a8"
+    },
+    {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "bytes": 1753,
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/scan-pressure.cjs",
+      "bytes": 15225,
+      "sha256": "c67b8f0d8d8b646b1d83682534fba0a468efb18c210187a0eb81b676c07db444"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-100.json",
+      "bytes": 3054,
+      "sha256": "e776b05154ae9f3a50c9dc84dde560230b89eba44469576a44f5c8bab1dff7fd"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-utc.stdout.log",
+      "bytes": 56803,
+      "sha256": "4cf7e7655ca8fa1dfa6021063963c9559e38325dc142c38c9bc612d9a9e2a1c2"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-utc.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-shanghai.stdout.log",
+      "bytes": 56836,
+      "sha256": "fd7eb948635c783ab1d2c03cc1dd863d7d164361589d56697f2689cd3f7c89db"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-shanghai.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-utc.stdout.log",
+      "bytes": 56805,
+      "sha256": "3e7dab5046915c34d83c9229c8396ed0495dafd83637fc3727d87ae14d3bda65"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-utc.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-shanghai.stdout.log",
+      "bytes": 56830,
+      "sha256": "8ffd4df8fc98089d79d9c2249117325c170453761276846d59df712d6e631152"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-shanghai.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "sourceFilesUnchanged": true,
+  "canTrade": false,
+  "canNotify": false,
+  "productionChanged": false
+}

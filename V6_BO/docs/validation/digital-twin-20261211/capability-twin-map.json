@@ -1,0 +1,2342 @@
+{
+  "schemaVersion": 1,
+  "kind": "原01能力映射投影，复用既有CAP，不新建能力索引/任务系统",
+  "originalItem": 1,
+  "canonicalLedger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168",
+  "claim": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7617679968",
+  "fixedSourceCommit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+  "inheritedCapBaseline": "2c9fdbb07a84915b387294cca44d5bb848c5f73e",
+  "capabilityCount": 13,
+  "originalConditionCount": 16,
+  "rows": [
+    {
+      "id": "01.b",
+      "name": "行情",
+      "inheritedCapRefs": [
+        "DATA",
+        "PIPELINE"
+      ],
+      "inheritedCapOwners": {
+        "DATA": "C",
+        "PIPELINE": "C"
+      },
+      "productionSourceEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/server.js",
+          "symbolOrCall": "buildDecisionResearch({",
+          "anchors": [
+            {
+              "line": 26904,
+              "text": "      const result=await require('./src/core/decision-research-pipeline').buildDecisionResearch({"
+            }
+          ],
+          "meaning": "服务端研究API源码调用；不认证当前生产运行"
+        },
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/live-market-research.js",
+          "symbolOrCall": "fetchEastmoneySnapshot",
+          "anchors": [
+            {
+              "line": 3,
+              "text": "const {fetchEastmoneySnapshot}=require('./eastmoney-market-snapshot');"
+            },
+            {
+              "line": 18,
+              "text": "async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now=Date.now(),scores,scoreSource,scoreDate,minCoverage=0.8,candidates=[],sectorMembership,expansionTracker,crowdingTracker,activityTracker,clock}={}){"
+            },
+            {
+              "line": 21,
+              "text": " const sampleClock=clock??(fetchSnapshot===fetchEastmoneySnapshot?Date.now:()=>now);"
+            }
+          ],
+          "meaning": "现有默认供数入口；本次不调用"
+        }
+      ],
+      "isolatedEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/live-market-research.js",
+          "symbolOrCall": "researchLiveMarket",
+          "anchors": [
+            {
+              "line": 18,
+              "text": "async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now=Date.now(),scores,scoreSource,scoreDate,minCoverage=0.8,candidates=[],sectorMembership,expansionTracker,crowdingTracker,activityTracker,clock}={}){"
+            },
+            {
+              "line": 70,
+              "text": "module.exports={researchLiveMarket};"
+            }
+          ],
+          "meaning": "原函数可注入fetchSnapshot/now"
+        },
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/unified-strategy-project.js",
+          "symbolOrCall": "validateDataset",
+          "anchors": [
+            {
+              "line": 5,
+              "text": "const {validateDataset}=require('./historical-validation');"
+            },
+            {
+              "line": 14,
+              "text": " const validation=validateDataset(history);"
+            }
+          ],
+          "meaning": "原日线输入验证入口"
+        }
+      ],
+      "actualSharedReuse": "复用原来源、质量和时点校验；已有日线容量实验直接消费封存600000原档。",
+      "limitedSimulationOrReconstruction": "归档日线不是全市场历史采集；不触发默认网络供数；native时点接收缺口见独立审计。",
+      "historicalDataNeeded": [
+        "当时证券名册",
+        "逐票历史OHLCV/单位/复权版本/首次可知与修订时间",
+        "原行情包正文及完整范围"
+      ],
+      "currentIsolationActualEvidenceRefs": [
+        "dtl-data",
+        "dtl-native-gap"
+      ],
+      "wiringStatus": "源码可注入；局部日线实际消费，全历史采集到业务链未验",
+      "productionRuntimeVerifiedByThisMap": false,
+      "owner": {
+        "DTL": "仅映射/隔离证据复用，不承担生产接线",
+        "C": "原正式业务接线、策略入口及发布",
+        "A": "原生产安全/连续性/真实故障",
+        "QS": "统计研究/数据解释合同",
+        "D": "正式UI，不另建前端",
+        "OPS": "原长期资源/供数"
+      },
+      "inheritedRelationRowCount": 4
+    },
+    {
+      "id": "01.c",
+      "name": "市场分析",
+      "inheritedCapRefs": [
+        "MARKET",
+        "PIPELINE"
+      ],
+      "inheritedCapOwners": {
+        "MARKET": "C/Q",
+        "PIPELINE": "C"
+      },
+      "productionSourceEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/server.js",
+          "symbolOrCall": "V6ClassifyObservedMarket(snap",
+          "anchors": [
+            {
+              "line": 26973,
+              "text": "      const result=V6ClassifyObservedMarket(snap,{"
+            }
+          ],
+          "meaning": "服务端环境描述源码接点"
+        }
+      ],
+      "isolatedEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/observed-market-regime.js",
+          "symbolOrCall": "module.exports",
+          "anchors": [
+            {
+              "line": 30,
+              "text": "module.exports={classifyObservedMarket,SCORE_KEYS};"
+            }
+          ],
+          "meaning": "原环境分类函数"
+        }
+      ],
+      "actualSharedReuse": "复用原有据广度分类及缺证未判定；旧准确CI检验独立日期约束。",
+      "limitedSimulationOrReconstruction": "119对归档指数/单股只作回顾描述，不代多数股票、全市场分类或当时可知状态。",
+      "historicalDataNeeded": [
+        "同期全市场广度/指数/成交量",
+        "原始快照首次可知时点",
+        "历史成分与范围"
+      ],
+      "currentIsolationActualEvidenceRefs": [
+        "ci-market",
+        "dtl-index"
+      ],
+      "wiringStatus": "原分类函数有旧CI；全市场历史供数未接验",
+      "productionRuntimeVerifiedByThisMap": false,
+      "owner": {
+        "DTL": "仅映射/隔离证据复用，不承担生产接线",
+        "C": "原正式业务接线、策略入口及发布",
+        "A": "原生产安全/连续性/真实故障",
+        "QS": "统计研究/数据解释合同",
+        "D": "正式UI，不另建前端",
+        "OPS": "原长期资源/供数"
+      },
+      "inheritedRelationRowCount": 4
+    },
+    {
+      "id": "01.d",
+      "name": "板块",
+      "inheritedCapRefs": [
+        "SECTOR",
+        "ROTATION"
+      ],
+      "inheritedCapOwners": {
+        "SECTOR": "C",
+        "ROTATION": "C/Q"
+      },
+      "productionSourceEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/server.js",
+          "symbolOrCall": "createDecisionSectorContext({",
+          "anchors": [
+            {
+              "line": 13577,
+              "text": "  return _decisionSectorContext??=require('./src/core/decision-sector-context').createDecisionSectorContext({"
+            }
+          ],
+          "meaning": "原decision板块上下文接点"
+        },
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/research-workspace.js",
+          "symbolOrCall": "buildMarketSectorStockLinkage",
+          "anchors": [
+            {
+              "line": 146,
+              "text": " const linkageView=enrichMarketLinkageHistory(marketLinkage.buildMarketSectorStockLinkage(numericalEvents,{selectedEvent:latestForCalculation,asOf}),numericalEvents,{selectedEvent:latestForCalculation,asOf});"
+            }
+          ],
+          "meaning": "原研究工作台联动消费"
+        }
+      ],
+      "isolatedEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/market-sector-stock-linkage.js",
+          "symbolOrCall": "buildMarketSectorStockLinkage",
+          "anchors": [
+            {
+              "line": 99,
+              "text": "function buildMarketSectorStockLinkage(events, {selectedEvent, asOf} = {}) {"
+            },
+            {
+              "line": 119,
+              "text": "module.exports={normalizeMarketLinkageEvidence,buildMarketSectorStockLinkage};"
+            }
+          ],
+          "meaning": "原冻结事件/asOf联动"
+        },
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/decision-sector-context.js",
+          "symbolOrCall": "projectSectors",
+          "anchors": [
+            {
+              "line": 16,
+              "text": "function projectSectors(snapshot,{day,now=Date.now()}={}){"
+            },
+            {
+              "line": 94,
+              "text": "  const projected=sources.map(snapshot=>projectSectors(snapshot,{day,now}));"
+            },
+            {
+              "line": 109,
+              "text": "  const projected=projectSectors(snapshot,{day,now});if(!projected.rows.length)return {saved:false,reason:'missing-evidence'};"
+            }
+          ],
+          "meaning": "原板块快照投影"
+        }
+      ],
+      "actualSharedReuse": "复用原冻结事件和同窗联动/缺项输出；旧CI证实后续修订不改已选事件。",
+      "limitedSimulationOrReconstruction": "成员与强度可受控构造，不能把板块强弱当资金迁移或真实完整历史。",
+      "historicalDataNeeded": [
+        "分日板块成员/权重版本",
+        "同期板块指数与个股原快照",
+        "首次可知事件"
+      ],
+      "currentIsolationActualEvidenceRefs": [
+        "ci-sector"
+      ],
+      "wiringStatus": "已有研究工作台源码接点/旧合成CI；真实跨时期板块链未验",
+      "productionRuntimeVerifiedByThisMap": false,
+      "owner": {
+        "DTL": "仅映射/隔离证据复用，不承担生产接线",
+        "C": "原正式业务接线、策略入口及发布",
+        "A": "原生产安全/连续性/真实故障",
+        "QS": "统计研究/数据解释合同",
+        "D": "正式UI，不另建前端",
+        "OPS": "原长期资源/供数"
+      },
+      "inheritedRelationRowCount": 4
+    },
+    {
+      "id": "01.e",
+      "name": "资金",
+      "inheritedCapRefs": [
+        "FUNDS"
+      ],
+      "inheritedCapOwners": {
+        "FUNDS": "C"
+      },
+      "productionSourceEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/decision-center.js",
+          "symbolOrCall": "usableFundingEvidence(fund,",
+          "anchors": [
+            {
+              "line": 168,
+              "text": " const fundTime=fund?.sourceTimestamp,usableFund=dated&&usableFundingEvidence(fund,{code:row.code,day,now});"
+            }
+          ],
+          "meaning": "原decision资金可用性判断"
+        },
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/decision-center.js",
+          "symbolOrCall": "enrichDecisionEvidence(row,{",
+          "anchors": [
+            {
+              "line": 211,
+              "text": " const pool=currentCandidates(state,now,engine.decisionDay,engine.systemPickDay,engine.decisionQuoteGate).map(row=>enrichDecisionEvidence(row,{"
+            }
+          ],
+          "meaning": "原decision证据扩充"
+        }
+      ],
+      "isolatedEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/decision-evidence.js",
+          "symbolOrCall": "module.exports",
+          "anchors": [
+            {
+              "line": 333,
+              "text": "module.exports={fundamentalEvidence,liquidityEvidence,riskEvidence,financialSelectionEvidence,enrichDecisionEvidence,createDecisionFinancialReader,usableFundingEvidence,VERSION};"
+            }
+          ],
+          "meaning": "原usableFundingEvidence输出"
+        },
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/native-strategy-daily-runner.js",
+          "symbolOrCall": "fundHistoryVisible",
+          "anchors": [
+            {
+              "line": 107,
+              "text": "function fundHistoryVisible(rows,date,symbol,allowSynthetic){"
+            },
+            {
+              "line": 126,
+              "text": " if(own(out,'fundDays')&&!fundHistoryVisible(out.fundDays,date,symbol,allowSynthetic)){"
+            }
+          ],
+          "meaning": "原runNativeDaily内部资金历史过滤"
+        }
+      ],
+      "actualSharedReuse": "原资金证据与历史过滤直接复用；旧准确CI证明未来资金不改变该构造的八字结果。",
+      "limitedSimulationOrReconstruction": "合成控制不是实际资金回放；价格与指数不能补造资金；native质量/修订缺口未修。",
+      "historicalDataNeeded": [
+        "逐股真实资金来源/单位/覆盖",
+        "首次可知/收件/修订时间",
+        "资金历史原包"
+      ],
+      "currentIsolationActualEvidenceRefs": [
+        "ci-funds",
+        "dtl-archive",
+        "dtl-native-gap"
+      ],
+      "wiringStatus": "原模块/消费者已定位；当前真实资金历史未核全",
+      "productionRuntimeVerifiedByThisMap": false,
+      "owner": {
+        "DTL": "仅映射/隔离证据复用，不承担生产接线",
+        "C": "原正式业务接线、策略入口及发布",
+        "A": "原生产安全/连续性/真实故障",
+        "QS": "统计研究/数据解释合同",
+        "D": "正式UI，不另建前端",
+        "OPS": "原长期资源/供数"
+      },
+      "inheritedRelationRowCount": 2
+    },
+    {
+      "id": "01.f",
+      "name": "技术形态",
+      "inheritedCapRefs": [
+        "PATTERN",
+        "POOL"
+      ],
+      "inheritedCapOwners": {
+        "PATTERN": "C/Q",
+        "POOL": "C"
+      },
+      "productionSourceEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/server.js",
+          "symbolOrCall": "V6ResearchScan({stocks",
+          "anchors": [
+            {
+              "line": 26606,
+              "text": "      const result=p.endsWith('cache-scan')?V6ResearchScan({stocks,now:Date.now(),maxAgeMs:86400000}):"
+            },
+            {
+              "line": 26626,
+              "text": "        ? V6ResearchScan({stocks:b.stocks,market:b.market||{},now:Date.now(),maxAgeMs:86400000})"
+            }
+          ],
+          "meaning": "服务端研究扫描接点"
+        },
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/strategy/universe-scanner.js",
+          "symbolOrCall": "detectPatterns(stock)",
+          "anchors": [
+            {
+              "line": 35,
+              "text": "  const patterns=quality.usable?detectPatterns(stock):null;"
+            }
+          ],
+          "meaning": "原scanner调用原形态识别"
+        }
+      ],
+      "isolatedEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/strategy/a-share-patterns.js",
+          "symbolOrCall": "function detectPatterns",
+          "anchors": [
+            {
+              "line": 8,
+              "text": "function detectPatterns(stock={}){"
+            }
+          ],
+          "meaning": "原形态入口"
+        },
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/research-pattern-candidates.js",
+          "symbolOrCall": "module.exports",
+          "anchors": [
+            {
+              "line": 81,
+              "text": "module.exports={projectResearchPatternCandidates};"
+            }
+          ],
+          "meaning": "原研究形态定义入口"
+        }
+      ],
+      "actualSharedReuse": "原scanUniverse/原形态算法可在显式时间和输入下复用，4个100股时间隔离及旧基准实际执行；另有真实日线研究。",
+      "limitedSimulationOrReconstruction": "真实三种研究定义不是正式六大形态或41条正式规则；public展示由publication映射，oracle绑定private运行输入。",
+      "historicalDataNeeded": [
+        "各定义要求的足够前缀OHLCV/复权单位",
+        "正式形态身份与合法条件",
+        "可成交性/成本资料"
+      ],
+      "currentIsolationActualEvidenceRefs": [
+        "dtl-scan",
+        "dtl-pattern"
+      ],
+      "wiringStatus": "原扫描源码调用已定位；研究定义与正式规则严格分开",
+      "productionRuntimeVerifiedByThisMap": false,
+      "owner": {
+        "DTL": "仅映射/隔离证据复用，不承担生产接线",
+        "C": "原正式业务接线、策略入口及发布",
+        "A": "原生产安全/连续性/真实故障",
+        "QS": "统计研究/数据解释合同",
+        "D": "正式UI，不另建前端",
+        "OPS": "原长期资源/供数"
+      },
+      "inheritedRelationRowCount": 6
+    },
+    {
+      "id": "01.g",
+      "name": "策略",
+      "inheritedCapRefs": [
+        "EXPERIMENT",
+        "PIPELINE"
+      ],
+      "inheritedCapOwners": {
+        "EXPERIMENT": "Q/C",
+        "PIPELINE": "C"
+      },
+      "productionSourceEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/server.js",
+          "symbolOrCall": "MYRULES.scan(list,",
+          "anchors": [
+            {
+              "line": 12533,
+              "text": "  const r = MYRULES.scan(list, {});"
+            }
+          ],
+          "meaning": "原legacy正式规则源码调用"
+        },
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/strategy/strategy-service.js",
+          "symbolOrCall": "legacy=evaluateMultiStrategy({",
+          "anchors": [
+            {
+              "line": 30,
+              "text": "  const legacy=evaluateMultiStrategy({snapshot,market,strategies:list,researchContext,rawSnapshot:stock});"
+            }
+          ],
+          "meaning": "原研究评估策略接点"
+        }
+      ],
+      "isolatedEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/unified-strategy-project.js",
+          "symbolOrCall": "runUnifiedStrategyProject",
+          "anchors": [
+            {
+              "line": 13,
+              "text": "function runUnifiedStrategyProject(history,options={}){"
+            },
+            {
+              "line": 38,
+              "text": "module.exports={runUnifiedStrategyProject};"
+            }
+          ],
+          "meaning": "现有统一日线研究入口"
+        },
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/native-strategy-experiment.js",
+          "symbolOrCall": "module.exports",
+          "anchors": [
+            {
+              "line": 251,
+              "text": "module.exports={experimentOptions,runRegisteredExperiment,projectDiagnostic,experimentLifecycle,archivePermissionSafe,archiveReportReadable,REGISTER,RESULT,FAILED,PAUSED,RESUMED};"
+            }
+          ],
+          "meaning": "原冻结实验注册/执行/暂停/恢复入口"
+        }
+      ],
+      "actualSharedReuse": "沿原统一project与native实验注册/版本/输入/配置/seed；D06旧CI真实运行执行前暂停、显式恢复与不可变参数。",
+      "limitedSimulationOrReconstruction": "源程序存在不代全部策略历史验证；native坏bar接收5反例已移交C，未改策略/阈值。",
+      "historicalDataNeeded": [
+        "各策略原版本/参数/准入条件",
+        "时点合格完整证券历史",
+        "独立成熟评价和样本外区间"
+      ],
+      "currentIsolationActualEvidenceRefs": [
+        "ci-unified",
+        "ci-pause",
+        "ci-resume",
+        "ci-cli",
+        "dtl-archive",
+        "dtl-native-gap"
+      ],
+      "wiringStatus": "旧准确CI证实受控统一项目；各正式策略历史全覆盖未验",
+      "productionRuntimeVerifiedByThisMap": false,
+      "owner": {
+        "DTL": "仅映射/隔离证据复用，不承担生产接线",
+        "C": "原正式业务接线、策略入口及发布",
+        "A": "原生产安全/连续性/真实故障",
+        "QS": "统计研究/数据解释合同",
+        "D": "正式UI，不另建前端",
+        "OPS": "原长期资源/供数"
+      },
+      "inheritedRelationRowCount": 4
+    },
+    {
+      "id": "01.h",
+      "name": "评分",
+      "inheritedCapRefs": [
+        "POOL",
+        "PIPELINE",
+        "RESONANCE"
+      ],
+      "inheritedCapOwners": {
+        "POOL": "C",
+        "PIPELINE": "C",
+        "RESONANCE": "C/Q"
+      },
+      "productionSourceEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/strategy/strategy-service.js",
+          "symbolOrCall": "legacy=evaluateMultiStrategy({",
+          "anchors": [
+            {
+              "line": 30,
+              "text": "  const legacy=evaluateMultiStrategy({snapshot,market,strategies:list,researchContext,rawSnapshot:stock});"
+            }
+          ],
+          "meaning": "原多策略评分评估调用"
+        }
+      ],
+      "isolatedEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/multi-strategy-engine.js",
+          "symbolOrCall": "module.exports",
+          "anchors": [
+            {
+              "line": 53,
+              "text": "module.exports={evaluateMultiStrategy};"
+            }
+          ],
+          "meaning": "原评分输出"
+        },
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/unified-strategy-project.js",
+          "symbolOrCall": "describeStrategyComparison",
+          "anchors": [
+            {
+              "line": 10,
+              "text": "const {replayStrategyPortfolios,describeStrategyComparison}=require('./strategy-portfolio-lab');"
+            },
+            {
+              "line": 30,
+              "text": "  strategyComparison:describeStrategyComparison(history,native,independentPortfolios),"
+            }
+          ],
+          "meaning": "原描述性比较"
+        }
+      ],
+      "actualSharedReuse": "复用原评分、描述比较及风险门禁，不更改正式权重；旧CI验证项目结果与冻结参数。",
+      "limitedSimulationOrReconstruction": "134封存条件解释不等评分层统计优势；四family仍unknown，不把同源因子当独立证据。",
+      "historicalDataNeeded": [
+        "同口径评分与原证据",
+        "各层成熟样本/独立基准",
+        "版本与时点一致的数据"
+      ],
+      "currentIsolationActualEvidenceRefs": [
+        "ci-unified",
+        "ci-params",
+        "dtl-archive"
+      ],
+      "wiringStatus": "原研究评估可复用；评分可信度历史验收未完成",
+      "productionRuntimeVerifiedByThisMap": false,
+      "owner": {
+        "DTL": "仅映射/隔离证据复用，不承担生产接线",
+        "C": "原正式业务接线、策略入口及发布",
+        "A": "原生产安全/连续性/真实故障",
+        "QS": "统计研究/数据解释合同",
+        "D": "正式UI，不另建前端",
+        "OPS": "原长期资源/供数"
+      },
+      "inheritedRelationRowCount": 7
+    },
+    {
+      "id": "01.i",
+      "name": "风险",
+      "inheritedCapRefs": [
+        "RISK",
+        "POOL"
+      ],
+      "inheritedCapOwners": {
+        "RISK": "C",
+        "POOL": "C"
+      },
+      "productionSourceEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/strategy/strategy-service.js",
+          "symbolOrCall": "prepareCandidateRisk(normalizeStock(",
+          "anchors": [
+            {
+              "line": 22,
+              "text": "  const {snapshot,risk}=prepareCandidateRisk(normalizeStock(stock),stock,{requireLiquidityEvidence});"
+            }
+          ],
+          "meaning": "原候选风险预处理"
+        }
+      ],
+      "isolatedEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/strategy/risk-filter.js",
+          "symbolOrCall": "module.exports",
+          "anchors": [
+            {
+              "line": 59,
+              "text": "module.exports={applyRiskFilter,inspectCandidateAmount,prepareCandidateRisk};"
+            }
+          ],
+          "meaning": "原风险过滤"
+        },
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/execution-risk.js",
+          "symbolOrCall": "module.exports",
+          "anchors": [
+            {
+              "line": 22,
+              "text": "module.exports={validateExecutionRisk,executionCapacity};"
+            }
+          ],
+          "meaning": "原前日成交量容量模型"
+        }
+      ],
+      "actualSharedReuse": "复用原风险过滤与executionCapacity；119前日对×9容量条件真实计算及独立Fraction复核。",
+      "limitedSimulationOrReconstruction": "容量上界非实际成交或收益；合成eligible0不能证明正式风险过滤价值/策略生存。",
+      "historicalDataNeeded": [
+        "真实价量/涨跌停/停牌/证券规则",
+        "实际可成交时间与费用",
+        "策略分层风险暴露及成熟损失"
+      ],
+      "currentIsolationActualEvidenceRefs": [
+        "ci-unified",
+        "dtl-data",
+        "dtl-scan"
+      ],
+      "wiringStatus": "原风险调用已定位；仅局部容量研究有实际历史算术",
+      "productionRuntimeVerifiedByThisMap": false,
+      "owner": {
+        "DTL": "仅映射/隔离证据复用，不承担生产接线",
+        "C": "原正式业务接线、策略入口及发布",
+        "A": "原生产安全/连续性/真实故障",
+        "QS": "统计研究/数据解释合同",
+        "D": "正式UI，不另建前端",
+        "OPS": "原长期资源/供数"
+      },
+      "inheritedRelationRowCount": 5
+    },
+    {
+      "id": "01.j",
+      "name": "机会池",
+      "inheritedCapRefs": [
+        "POOL"
+      ],
+      "inheritedCapOwners": {
+        "POOL": "C"
+      },
+      "productionSourceEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/server.js",
+          "symbolOrCall": "V6ResearchScan({stocks",
+          "anchors": [
+            {
+              "line": 26606,
+              "text": "      const result=p.endsWith('cache-scan')?V6ResearchScan({stocks,now:Date.now(),maxAgeMs:86400000}):"
+            },
+            {
+              "line": 26626,
+              "text": "        ? V6ResearchScan({stocks:b.stocks,market:b.market||{},now:Date.now(),maxAgeMs:86400000})"
+            }
+          ],
+          "meaning": "原研究API扫描；不是formal S.pool全链证明"
+        },
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/strategy/universe-scanner.js",
+          "symbolOrCall": "const lifecycle=updateLifecycle({",
+          "anchors": [
+            {
+              "line": 60,
+              "text": " const lifecycle=updateLifecycle({items:opportunityEnabled?earlyTools.opportunityLifecycleItems(items):items,previous:previousStates,now});"
+            }
+          ],
+          "meaning": "原研究信号生命周期"
+        }
+      ],
+      "isolatedEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/strategy/universe-scanner.js",
+          "symbolOrCall": "scanUniverse",
+          "anchors": [
+            {
+              "line": 11,
+              "text": "function scanUniverse({stocks=[],market={},now=Date.now(),maxAgeMs=900000,requireReal=false,previousStates=[],strategyResearch,opportunityResearch}={}){"
+            },
+            {
+              "line": 69,
+              "text": "module.exports={scanUniverse};"
+            }
+          ],
+          "meaning": "原显式输入扫描"
+        },
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/strategy/signal-pool-lifecycle.js",
+          "symbolOrCall": "module.exports",
+          "anchors": [
+            {
+              "line": 171,
+              "text": "module.exports={updateLifecycle,readProducerIdentity:producerIdentity};"
+            }
+          ],
+          "meaning": "原研究生命周期"
+        }
+      ],
+      "actualSharedReuse": "原scanner/lifecycle及冻结journal可复用，扫描基准和旧journal去重CI已运行。",
+      "limitedSimulationOrReconstruction": "研究池不是正式机会池自动接线；合成零eligible不等合法真实零入选或全市场漏扫证明。",
+      "historicalDataNeeded": [
+        "时点证券全名册/全覆盖扫描回执",
+        "原正式条件与排除原因",
+        "重复信号身份与状态历史"
+      ],
+      "currentIsolationActualEvidenceRefs": [
+        "dtl-scan",
+        "ci-journal"
+      ],
+      "wiringStatus": "原研究生命周期已测；正式机会池历史整链未验",
+      "productionRuntimeVerifiedByThisMap": false,
+      "owner": {
+        "DTL": "仅映射/隔离证据复用，不承担生产接线",
+        "C": "原正式业务接线、策略入口及发布",
+        "A": "原生产安全/连续性/真实故障",
+        "QS": "统计研究/数据解释合同",
+        "D": "正式UI，不另建前端",
+        "OPS": "原长期资源/供数"
+      },
+      "inheritedRelationRowCount": 3
+    },
+    {
+      "id": "01.k",
+      "name": "通知",
+      "inheritedCapRefs": [
+        "NOTICE"
+      ],
+      "inheritedCapOwners": {
+        "NOTICE": "C"
+      },
+      "productionSourceEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/server.js",
+          "symbolOrCall": "_fsQueue = FSQ.createQueue(",
+          "anchors": [
+            {
+              "line": 11605,
+              "text": "const _fsQueue = FSQ.createQueue("
+            }
+          ],
+          "meaning": "原公共队列构造"
+        },
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/server.js",
+          "symbolOrCall": "_fsPrivateQueue = FSQ.createQueue(",
+          "anchors": [
+            {
+              "line": 11622,
+              "text": "const _fsPrivateQueue = FSQ.createQueue("
+            }
+          ],
+          "meaning": "原私密队列构造"
+        }
+      ],
+      "isolatedEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/feishuq.js",
+          "symbolOrCall": "function createQueue",
+          "anchors": [
+            {
+              "line": 45,
+              "text": "function createQueue(sendOnce, opt) {"
+            }
+          ],
+          "meaning": "原队列注入内存sendOnce/虚拟clock"
+        }
+      ],
+      "actualSharedReuse": "直接使用原createQueue的5情景洪峰已实际运行；原参数不改，sink内存、内核禁网。",
+      "limitedSimulationOrReconstruction": "不发送真实飞书；该层自身不去重，上游正式准入未走；普通活动重试延迟风险通知，active阻塞未解除。",
+      "historicalDataNeeded": [
+        "历史通知准入/优先级/去重与有效期身份",
+        "原信号首次可知及队列时点",
+        "隔离上游全链数据"
+      ],
+      "currentIsolationActualEvidenceRefs": [
+        "dtl-notice"
+      ],
+      "wiringStatus": "原队列层已合成实测；正式准入/全链去重未验",
+      "productionRuntimeVerifiedByThisMap": false,
+      "owner": {
+        "DTL": "仅映射/隔离证据复用，不承担生产接线",
+        "C": "原正式业务接线、策略入口及发布",
+        "A": "原生产安全/连续性/真实故障",
+        "QS": "统计研究/数据解释合同",
+        "D": "正式UI，不另建前端",
+        "OPS": "原长期资源/供数"
+      },
+      "inheritedRelationRowCount": 3
+    },
+    {
+      "id": "01.l",
+      "name": "跟踪",
+      "inheritedCapRefs": [
+        "TRACE",
+        "WATCH",
+        "RUNNER"
+      ],
+      "inheritedCapOwners": {
+        "TRACE": "C/A",
+        "WATCH": "C/D",
+        "RUNNER": "Q/C"
+      },
+      "productionSourceEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/server.js",
+          "symbolOrCall": "createDecisionEvidenceRuntime({",
+          "anchors": [
+            {
+              "line": 13758,
+              "text": "  return decisionEvidenceRuntime??=require('./src/server/decision-evidence-runtime').createDecisionEvidenceRuntime({"
+            }
+          ],
+          "meaning": "原跟踪runtime构造"
+        },
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/server/decision-evidence-runtime.js",
+          "symbolOrCall": "selectActivePlans",
+          "anchors": [
+            {
+              "line": 7,
+              "text": "function selectActivePlans(plans,book,day){"
+            },
+            {
+              "line": 51,
+              "text": "      const activePlans=selectActivePlans(plans,context.book,current.day);"
+            },
+            {
+              "line": 136,
+              "text": "module.exports={createDecisionEvidenceRuntime,selectActivePlans};"
+            }
+          ],
+          "meaning": "原活跃计划选择"
+        }
+      ],
+      "isolatedEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/six-linkage-research-runner.js",
+          "symbolOrCall": "createSixLinkageRunner",
+          "anchors": [
+            {
+              "line": 40,
+              "text": "function createSixLinkageRunner({outputDir}={}){"
+            },
+            {
+              "line": 76,
+              "text": "module.exports={createSixLinkageRunner,readState};"
+            }
+          ],
+          "meaning": "原显式输入隔离runner"
+        },
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/strategy/signal-outcome-journal.js",
+          "symbolOrCall": "module.exports",
+          "anchors": [
+            {
+              "line": 305,
+              "text": "module.exports={freezeSignals,evaluateForwardOutcomes,horizons,appendOutcomeReceipts,inspectOutcomeReceipts};"
+            }
+          ],
+          "meaning": "原冻结信号远期观察journal"
+        }
+      ],
+      "actualSharedReuse": "旧CI实测冻结信号去重、初始结果保留/后续修订隔离/并发拒绝；原runner可直接复用。",
+      "limitedSimulationOrReconstruction": "构造跟踪不是实际持仓/交易；未运行持续后台；不把后来行情回填原决策。",
+      "historicalDataNeeded": [
+        "实际冻结信号及计划版本",
+        "后续原始价/首次可知/修订身份",
+        "成熟窗口与重复身份"
+      ],
+      "currentIsolationActualEvidenceRefs": [
+        "ci-tracking",
+        "ci-journal"
+      ],
+      "wiringStatus": "原跟踪源码与隔离journal已测；生产跟踪持续运行未核",
+      "productionRuntimeVerifiedByThisMap": false,
+      "owner": {
+        "DTL": "仅映射/隔离证据复用，不承担生产接线",
+        "C": "原正式业务接线、策略入口及发布",
+        "A": "原生产安全/连续性/真实故障",
+        "QS": "统计研究/数据解释合同",
+        "D": "正式UI，不另建前端",
+        "OPS": "原长期资源/供数"
+      },
+      "inheritedRelationRowCount": 6
+    },
+    {
+      "id": "01.m",
+      "name": "复盘",
+      "inheritedCapRefs": [
+        "REVIEW",
+        "RUNNER"
+      ],
+      "inheritedCapOwners": {
+        "REVIEW": "C",
+        "RUNNER": "Q/C"
+      },
+      "productionSourceEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/server.js",
+          "symbolOrCall": "createDailyPickRuntime({",
+          "anchors": [
+            {
+              "line": 16584,
+              "text": "  return _dailyPickRuntime??=require('./src/server/daily-pick-runtime').createDailyPickRuntime({"
+            }
+          ],
+          "meaning": "原daily-pick runtime接点"
+        },
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/server/research-workspace-job.js",
+          "symbolOrCall": "p.action==='daily-pick-read'",
+          "anchors": [
+            {
+              "line": 93,
+              "text": "    if(p.action==='daily-pick-read'){"
+            }
+          ],
+          "meaning": "原工作台日评消费"
+        }
+      ],
+      "isolatedEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/pick-producer-freeze.js",
+          "symbolOrCall": "module.exports",
+          "anchors": [
+            {
+              "line": 250,
+              "text": "module.exports={captureProducerPublication,freezeProducerPublication,reviewProducerPublications,matchesRegisteredProducerTask};"
+            }
+          ],
+          "meaning": "原冻结生产者身份"
+        },
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/daily-pick-review.js",
+          "symbolOrCall": "module.exports",
+          "anchors": [
+            {
+              "line": 382,
+              "text": "module.exports={controlInputs,selectedInputs,freezeBoard,dailyReview,dateList,dueReviewDay,frozenRevision,reviewOriginalPriceWindow:stockWindow,readPickReviewResearch};"
+            }
+          ],
+          "meaning": "原日评入口"
+        },
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/pick-review-horizons.js",
+          "symbolOrCall": "module.exports",
+          "anchors": [
+            {
+              "line": 27,
+              "text": "module.exports={horizons,rotation,nextReviewSlot,dueReviewDay,savedWindow};"
+            }
+          ],
+          "meaning": "原五期限成熟协议"
+        }
+      ],
+      "actualSharedReuse": "旧准确CI检验全部原生产者各期限使用兼容冻结历史、保留负结果及身份；不重跑。",
+      "limitedSimulationOrReconstruction": "真实研究label不代正式复盘；四类样本not-evaluable/null，旧协议和五期限身份分开。",
+      "historicalDataNeeded": [
+        "原生产者冻结信号",
+        "T+1/3/5/10/20完整成熟后续价格",
+        "独立基准/费用/身份"
+      ],
+      "currentIsolationActualEvidenceRefs": [
+        "ci-review",
+        "ci-tracking",
+        "dtl-pattern",
+        "dtl-archive"
+      ],
+      "wiringStatus": "原五期限受控CI可复用；实际成熟全样本未验",
+      "productionRuntimeVerifiedByThisMap": false,
+      "owner": {
+        "DTL": "仅映射/隔离证据复用，不承担生产接线",
+        "C": "原正式业务接线、策略入口及发布",
+        "A": "原生产安全/连续性/真实故障",
+        "QS": "统计研究/数据解释合同",
+        "D": "正式UI，不另建前端",
+        "OPS": "原长期资源/供数"
+      },
+      "inheritedRelationRowCount": 4
+    },
+    {
+      "id": "01.n",
+      "name": "学习",
+      "inheritedCapRefs": [
+        "LEARN",
+        "EXPERIMENT"
+      ],
+      "inheritedCapOwners": {
+        "LEARN": "Q/C",
+        "EXPERIMENT": "Q/C"
+      },
+      "productionSourceEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/server.js",
+          "symbolOrCall": "runLearningRuntimeJob({probeModel}",
+          "anchors": [
+            {
+              "line": 26449,
+              "text": "    return require('./src/server/learning-runtime-job').runLearningRuntimeJob({probeModel})"
+            }
+          ],
+          "meaning": "原学习job入口"
+        },
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/research-workspace.js",
+          "symbolOrCall": "knowledgeIndex:require('./research-knowledge-index')",
+          "anchors": [
+            {
+              "line": 186,
+              "text": "  forecastEvaluation,researchProblems:researchProblems.readResearchProblems(root,{asOf,events}),knowledgeIndex:require('./research-knowledge-index').readKnowledgeIndex(root,{asOf,events,symbol:query.symbol}),marketLinkage:linkageView,researchOverview,dailyConclusion,dailyResearchNotice,"
+            }
+          ],
+          "meaning": "原知识索引消费"
+        }
+      ],
+      "isolatedEntries": [
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/factor-daily-research-cycle.js",
+          "symbolOrCall": "runDailyCycle",
+          "anchors": [
+            {
+              "line": 129,
+              "text": "function runDailyCycle(config,{mode='observe',apply=false,now=Date.now()}={}){"
+            },
+            {
+              "line": 183,
+              "text": "module.exports={validatePaths,checkSource,runDailyCycle,"
+            }
+          ],
+          "meaning": "原显式observe/apply周期"
+        },
+        {
+          "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/research-knowledge-index.js",
+          "symbolOrCall": "module.exports",
+          "anchors": [
+            {
+              "line": 164,
+              "text": "module.exports={saveKnowledge,readKnowledgeIndex,readKnowledgeForDecision};"
+            }
+          ],
+          "meaning": "原持久知识索引"
+        }
+      ],
+      "actualSharedReuse": "旧CI实测封存同日数据→不可变cohort→H5未成熟→成熟→稳定报告；沿原注册参数和知识库。",
+      "limitedSimulationOrReconstruction": "未运行AI/训练或候选晋级；失败归档保留不等已有学习统计优势；持续主机供数属OPS。",
+      "historicalDataNeeded": [
+        "成功/失败/漏选/正确拒绝完整成熟证据",
+        "市场环境与版本/因子身份",
+        "样本外验证和长期保存资源"
+      ],
+      "currentIsolationActualEvidenceRefs": [
+        "ci-learning",
+        "ci-params",
+        "dtl-archive"
+      ],
+      "wiringStatus": "原学习周期受控CI可复用；长期实证学习收益未验",
+      "productionRuntimeVerifiedByThisMap": false,
+      "owner": {
+        "DTL": "仅映射/隔离证据复用，不承担生产接线",
+        "C": "原正式业务接线、策略入口及发布",
+        "A": "原生产安全/连续性/真实故障",
+        "QS": "统计研究/数据解释合同",
+        "D": "正式UI，不另建前端",
+        "OPS": "原长期资源/供数"
+      },
+      "inheritedRelationRowCount": 5
+    }
+  ],
+  "originalConditions": [
+    {
+      "id": "01.a",
+      "requirement": "建立生产与隔离实验能力对应关系",
+      "mappingRowRefs": [
+        "01.b",
+        "01.c",
+        "01.d",
+        "01.e",
+        "01.f",
+        "01.g",
+        "01.h",
+        "01.i",
+        "01.j",
+        "01.k",
+        "01.l",
+        "01.m",
+        "01.n"
+      ],
+      "mappingFieldsComplete": true,
+      "acceptanceScope": "本附件已逐项列清能力对应/复用/有限模拟边界；不等于生产接线或全系统回放验收",
+      "acceptedInOriginalRegistryByThisAttachment": false
+    },
+    {
+      "id": "01.b",
+      "requirement": "映射行情能力",
+      "mappingRowRefs": [
+        "01.b"
+      ],
+      "mappingFieldsComplete": true,
+      "acceptanceScope": "本附件已逐项列清能力对应/复用/有限模拟边界；不等于生产接线或全系统回放验收",
+      "acceptedInOriginalRegistryByThisAttachment": false
+    },
+    {
+      "id": "01.c",
+      "requirement": "映射市场分析能力",
+      "mappingRowRefs": [
+        "01.c"
+      ],
+      "mappingFieldsComplete": true,
+      "acceptanceScope": "本附件已逐项列清能力对应/复用/有限模拟边界；不等于生产接线或全系统回放验收",
+      "acceptedInOriginalRegistryByThisAttachment": false
+    },
+    {
+      "id": "01.d",
+      "requirement": "映射板块能力",
+      "mappingRowRefs": [
+        "01.d"
+      ],
+      "mappingFieldsComplete": true,
+      "acceptanceScope": "本附件已逐项列清能力对应/复用/有限模拟边界；不等于生产接线或全系统回放验收",
+      "acceptedInOriginalRegistryByThisAttachment": false
+    },
+    {
+      "id": "01.e",
+      "requirement": "映射资金能力",
+      "mappingRowRefs": [
+        "01.e"
+      ],
+      "mappingFieldsComplete": true,
+      "acceptanceScope": "本附件已逐项列清能力对应/复用/有限模拟边界；不等于生产接线或全系统回放验收",
+      "acceptedInOriginalRegistryByThisAttachment": false
+    },
+    {
+      "id": "01.f",
+      "requirement": "映射技术形态能力",
+      "mappingRowRefs": [
+        "01.f"
+      ],
+      "mappingFieldsComplete": true,
+      "acceptanceScope": "本附件已逐项列清能力对应/复用/有限模拟边界；不等于生产接线或全系统回放验收",
+      "acceptedInOriginalRegistryByThisAttachment": false
+    },
+    {
+      "id": "01.g",
+      "requirement": "映射策略能力",
+      "mappingRowRefs": [
+        "01.g"
+      ],
+      "mappingFieldsComplete": true,
+      "acceptanceScope": "本附件已逐项列清能力对应/复用/有限模拟边界；不等于生产接线或全系统回放验收",
+      "acceptedInOriginalRegistryByThisAttachment": false
+    },
+    {
+      "id": "01.h",
+      "requirement": "映射评分能力",
+      "mappingRowRefs": [
+        "01.h"
+      ],
+      "mappingFieldsComplete": true,
+      "acceptanceScope": "本附件已逐项列清能力对应/复用/有限模拟边界；不等于生产接线或全系统回放验收",
+      "acceptedInOriginalRegistryByThisAttachment": false
+    },
+    {
+      "id": "01.i",
+      "requirement": "映射风险能力",
+      "mappingRowRefs": [
+        "01.i"
+      ],
+      "mappingFieldsComplete": true,
+      "acceptanceScope": "本附件已逐项列清能力对应/复用/有限模拟边界；不等于生产接线或全系统回放验收",
+      "acceptedInOriginalRegistryByThisAttachment": false
+    },
+    {
+      "id": "01.j",
+      "requirement": "映射机会池能力",
+      "mappingRowRefs": [
+        "01.j"
+      ],
+      "mappingFieldsComplete": true,
+      "acceptanceScope": "本附件已逐项列清能力对应/复用/有限模拟边界；不等于生产接线或全系统回放验收",
+      "acceptedInOriginalRegistryByThisAttachment": false
+    },
+    {
+      "id": "01.k",
+      "requirement": "映射通知能力",
+      "mappingRowRefs": [
+        "01.k"
+      ],
+      "mappingFieldsComplete": true,
+      "acceptanceScope": "本附件已逐项列清能力对应/复用/有限模拟边界；不等于生产接线或全系统回放验收",
+      "acceptedInOriginalRegistryByThisAttachment": false
+    },
+    {
+      "id": "01.l",
+      "requirement": "映射跟踪能力",
+      "mappingRowRefs": [
+        "01.l"
+      ],
+      "mappingFieldsComplete": true,
+      "acceptanceScope": "本附件已逐项列清能力对应/复用/有限模拟边界；不等于生产接线或全系统回放验收",
+      "acceptedInOriginalRegistryByThisAttachment": false
+    },
+    {
+      "id": "01.m",
+      "requirement": "映射复盘能力",
+      "mappingRowRefs": [
+        "01.m"
+      ],
+      "mappingFieldsComplete": true,
+      "acceptanceScope": "本附件已逐项列清能力对应/复用/有限模拟边界；不等于生产接线或全系统回放验收",
+      "acceptedInOriginalRegistryByThisAttachment": false
+    },
+    {
+      "id": "01.n",
+      "requirement": "映射学习能力",
+      "mappingRowRefs": [
+        "01.n"
+      ],
+      "mappingFieldsComplete": true,
+      "acceptanceScope": "本附件已逐项列清能力对应/复用/有限模拟边界；不等于生产接线或全系统回放验收",
+      "acceptedInOriginalRegistryByThisAttachment": false
+    },
+    {
+      "id": "01.o",
+      "requirement": "明确真实可复用能力",
+      "mappingRowRefs": [
+        "01.b",
+        "01.c",
+        "01.d",
+        "01.e",
+        "01.f",
+        "01.g",
+        "01.h",
+        "01.i",
+        "01.j",
+        "01.k",
+        "01.l",
+        "01.m",
+        "01.n"
+      ],
+      "mappingFieldsComplete": true,
+      "acceptanceScope": "本附件已逐项列清能力对应/复用/有限模拟边界；不等于生产接线或全系统回放验收",
+      "acceptedInOriginalRegistryByThisAttachment": false
+    },
+    {
+      "id": "01.p",
+      "requirement": "明确仅有限模拟的能力",
+      "mappingRowRefs": [
+        "01.b",
+        "01.c",
+        "01.d",
+        "01.e",
+        "01.f",
+        "01.g",
+        "01.h",
+        "01.i",
+        "01.j",
+        "01.k",
+        "01.l",
+        "01.m",
+        "01.n"
+      ],
+      "mappingFieldsComplete": true,
+      "acceptanceScope": "本附件已逐项列清能力对应/复用/有限模拟边界；不等于生产接线或全系统回放验收",
+      "acceptedInOriginalRegistryByThisAttachment": false
+    }
+  ],
+  "upstreamReuse": {
+    "capabilities": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:docs/research/fayo-capability-fusion-20261211/capabilities.json",
+    "relations": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:docs/research/fayo-capability-fusion-20261211/evidence/capability-relations.tsv",
+    "manifest": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:docs/research/fayo-capability-fusion-20261211/MANIFEST.json",
+    "provenance": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:docs/research/fayo-capability-fusion-20261211/evidence/cap-attachment/provenance.json",
+    "reuseTests": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:docs/research/fayo-capability-fusion-20261211/evidence/reuse-check.tap"
+  },
+  "sourceBindings": [
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/server.js",
+      "path": "V6_BO/server.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "6168f675234a946dd3ad8e29e2f53ea80f25f67d2137bfdf8bb6c91d7c58ef52",
+      "bytes": 2055785,
+      "gitBlob": "65b3b77b33f9984602eab5c011ac51993a42ebb2"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/live-market-research.js",
+      "path": "V6_BO/src/core/live-market-research.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "0d4c62fca33600998d70ef86f639ea452ac788f931beac4292740fc3513deb28",
+      "bytes": 5509,
+      "gitBlob": "ce5035e65bc0ba1feb9e9aeaa76e234b1d94907c"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/unified-strategy-project.js",
+      "path": "V6_BO/src/core/unified-strategy-project.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "38235f7acc8149a349b2024ac1ea8920d2ec911afa1fc405b43ded2131506512",
+      "bytes": 3037,
+      "gitBlob": "70762f7cd6dada13a3f46dd559495ab64ea7156a"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/observed-market-regime.js",
+      "path": "V6_BO/src/core/observed-market-regime.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "77072eea030c8751a7e21a8c229b7d577aecee981bdd1fa8c7ad16e7beabdcb2",
+      "bytes": 2410,
+      "gitBlob": "cfc3c38b65603e7f1ff8d6d55289519aabb811cc"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/research-workspace.js",
+      "path": "V6_BO/src/core/research-workspace.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "bb92840956e990e7931faca78d4cecf1f27a7425daee44439c971a73896fbec1",
+      "bytes": 23297,
+      "gitBlob": "4c64444a85ef1e491dbd2e72607267bc60e56fc2"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/market-sector-stock-linkage.js",
+      "path": "V6_BO/src/core/market-sector-stock-linkage.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "dd2703afe74a34fe4279458556a58ae4c47184c0ee47dbf116086372d8ca0cbc",
+      "bytes": 16717,
+      "gitBlob": "4f80025d938e602e3af222188e37e2321b8a8e27"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/decision-sector-context.js",
+      "path": "V6_BO/src/core/decision-sector-context.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "bf80012b93440cf9d3d7ffc0fd061f5b564292dcb8eca92bea98c8d288a35576",
+      "bytes": 9526,
+      "gitBlob": "6041ab9d1f25f6f4bd6986bf34ba81d9b67ded2f"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/decision-center.js",
+      "path": "V6_BO/src/core/decision-center.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "b9669daf820cd4f060147a4ec78f680a0a49613bedd5307a0e45ba4e71636c66",
+      "bytes": 23381,
+      "gitBlob": "0a1e5b05e778b5437a1448800e61e623769960d3"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/decision-evidence.js",
+      "path": "V6_BO/src/core/decision-evidence.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "b68bc94c5e7d31fcfc72e9454add7fd00fa7f129d47ffaebb6aefb5a0db1e68c",
+      "bytes": 28662,
+      "gitBlob": "b88658f734c83376c8e3ec2a3d039fb9ebf4b1ce"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/native-strategy-daily-runner.js",
+      "path": "V6_BO/src/core/native-strategy-daily-runner.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "5f4be9557c2d860f92336143fde5c322a9957c8c68be22cf012f90f81374d5b4",
+      "bytes": 17873,
+      "gitBlob": "974287075e5ee86c38caea705dc9d35d9ea22e0d"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/strategy/universe-scanner.js",
+      "path": "V6_BO/src/strategy/universe-scanner.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "bd392e9ef786722edfbe4be3a1cd4b4fe7bfde16576fe8165cfc628304811067",
+      "bytes": 6204,
+      "gitBlob": "a25dc5a855e5a68bef8713199a0defc486ac8923"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/strategy/a-share-patterns.js",
+      "path": "V6_BO/src/strategy/a-share-patterns.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "ec88ccc11f221bbca8df725d2b56ce9311828f82fb688325ef0ddbaa88803398",
+      "bytes": 11318,
+      "gitBlob": "240ac36e31536351ea6e179c1524e83514715152"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/research-pattern-candidates.js",
+      "path": "V6_BO/src/core/research-pattern-candidates.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "714be6edf92ca4d252be1e2355a9ebd0dca0dec613b910af37af586e4ae007a2",
+      "bytes": 5497,
+      "gitBlob": "c4e2bc1f9c657a3970db0dc40259a090d234f8c7"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/strategy/strategy-service.js",
+      "path": "V6_BO/src/strategy/strategy-service.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "9a2141da7823db635440bbab3da24da29f81feafe9d5ae77ffb83336b2a363cf",
+      "bytes": 5605,
+      "gitBlob": "43eccb41a0bc06d675f4851946dbbbea11ec32c6"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/native-strategy-experiment.js",
+      "path": "V6_BO/src/core/native-strategy-experiment.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "912b353304ed1558186b40f73f532b7903f4655673e6145795ec33b4526aa8ec",
+      "bytes": 20508,
+      "gitBlob": "d055aa52059986037a61b387d1357d93faf3fad4"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/multi-strategy-engine.js",
+      "path": "V6_BO/src/core/multi-strategy-engine.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "54d5a85c69c3da72d533552918dc582f3ac828f84b278b42271bdf725407a1fa",
+      "bytes": 3661,
+      "gitBlob": "7d4af87bc87fc2e827cd3af158225ccfdc613943"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/strategy/risk-filter.js",
+      "path": "V6_BO/src/strategy/risk-filter.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "b5a9fdc37efd687beb35ec8f33f127bf552c63335a0f0c359985aa2be80b4f9d",
+      "bytes": 4034,
+      "gitBlob": "cba85fcf1b2e271a6f0076571a118b1a954bc533"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/execution-risk.js",
+      "path": "V6_BO/src/core/execution-risk.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "7b887aa586fcfa71a7688f9a2b46ede541abb19e1ee8a1e1a10843cd1a3adb51",
+      "bytes": 1685,
+      "gitBlob": "a7027f8ae0d1c0b1481dc8e5cfae0c3bcb22aed2"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/strategy/signal-pool-lifecycle.js",
+      "path": "V6_BO/src/strategy/signal-pool-lifecycle.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "bfa0003ebdba39ef6317546398fd9d2af6fdbcc46fe5dd7b6f1657862392f717",
+      "bytes": 12405,
+      "gitBlob": "aff3b92b1ee1d09270fbbd9bbc64a5df337befc0"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/feishuq.js",
+      "path": "V6_BO/feishuq.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "17e8f63f28fcf4fc8a9f8445c1b08f8fd4cbe818ccf760ce4620237c385c3c8d",
+      "bytes": 11984,
+      "gitBlob": "25e3a15222f8db0b41a75ffdda293242c990603a"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/server/decision-evidence-runtime.js",
+      "path": "V6_BO/src/server/decision-evidence-runtime.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "7280504c84c85a7f1516425ce7c1d5b11e4cd1289bbaf6c7ada2325892720b29",
+      "bytes": 9972,
+      "gitBlob": "adcb3f5fd43b7ca610d92e6ca565246b8a826c86"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/six-linkage-research-runner.js",
+      "path": "V6_BO/src/core/six-linkage-research-runner.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "c306c564f68176e80dc67a26d50c8f38335b5e8caf9aaa5a58cfb5f6c97173e9",
+      "bytes": 4932,
+      "gitBlob": "d41afe0b838b935d3a3c8c75b746b041236b0e76"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/strategy/signal-outcome-journal.js",
+      "path": "V6_BO/src/strategy/signal-outcome-journal.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "8cf2ce4b8134ef1594948ce11b65cd3fd1d0a060f3e40baa9ff3bd5961ae436d",
+      "bytes": 23917,
+      "gitBlob": "c732eeaa267dcc902c6ba1fec35974a5042b75f6"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/server/research-workspace-job.js",
+      "path": "V6_BO/src/server/research-workspace-job.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "57e0d1835e32e597e66a375d6fa0209e8d91997cf7ca1e18e115e082aa0253cc",
+      "bytes": 22378,
+      "gitBlob": "1e2c8ba9d6b1d97a02da26009ea8c37caf11b84f"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/pick-producer-freeze.js",
+      "path": "V6_BO/src/core/pick-producer-freeze.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "056b4201100d7a6a8648ad208bf3702d712f29eeedb276e918fd3ac45e5351ca",
+      "bytes": 20804,
+      "gitBlob": "a46bba9adc21452ee7ff464b9f8eb386a8c79d2f"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/daily-pick-review.js",
+      "path": "V6_BO/src/core/daily-pick-review.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "90c4689daaf825b9d6a5d0d39ba1110c2b8831c67aa8b5dfaaa11da7b2f72c17",
+      "bytes": 28591,
+      "gitBlob": "5ce0d81361b3cc66f6d834f73844c2a6d4b5fa9b"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/pick-review-horizons.js",
+      "path": "V6_BO/src/core/pick-review-horizons.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "d0a04f728daf9e2ea496a023450851701b439fc6edd44277aa4cf6cc2d5b1819",
+      "bytes": 1840,
+      "gitBlob": "a2f2f7d2cbbd352439a06ec3d37980b546346b2f"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/factor-daily-research-cycle.js",
+      "path": "V6_BO/src/core/factor-daily-research-cycle.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "24ba48863e922cfd0c371027c7732baf651eb9c44d573fe1f8d32d8a9ef6ecc5",
+      "bytes": 10997,
+      "gitBlob": "749e636e65988861f8085ce3eb1c43ef76215179"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/research-knowledge-index.js",
+      "path": "V6_BO/src/core/research-knowledge-index.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "dbdf22529d12f84a13a858901d74860e78a1f195d02f5de8f21a64fad57ab0cb",
+      "bytes": 16215,
+      "gitBlob": "68fbdcaa5bbb9425d8a09a09a0eda4f418571f8f"
+    },
+    {
+      "id": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/tests/observed-market-regime.test.js",
+      "path": "V6_BO/tests/observed-market-regime.test.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "9a5635fe984e49634c5b2450af4cc8ba9c61d18c5a33bc0667faaa7242631adc",
+      "bytes": 1817,
+      "gitBlob": "f74da6164af68151ab22b55c80a0b56d3c08dc6a"
+    },
+    {
+      "id": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/tests/market-sector-stock-linkage.test.js",
+      "path": "V6_BO/tests/market-sector-stock-linkage.test.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "59b52fc597cedacd1ec9fdd6f14bc13ffe569c750a6208b3b84ad820445dc0e8",
+      "bytes": 8299,
+      "gitBlob": "a39ba1cfdfbd7afe17393b0c7c6eded84536fb93"
+    },
+    {
+      "id": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/tests/phase4-native-daily-evidence.test.js",
+      "path": "V6_BO/tests/phase4-native-daily-evidence.test.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "73f17fe601488d19781c149f15fcbb6694ca70b998f87f59249ceeb8d3cf2d5d",
+      "bytes": 6665,
+      "gitBlob": "776524eab591fa032318e042346a4c6b844ad685"
+    },
+    {
+      "id": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/tests/unified-strategy-project.test.js",
+      "path": "V6_BO/tests/unified-strategy-project.test.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "590c7dc0a8c11bf6c006c3b9cc07c5fe080dcf2b3608904f1cebe35026755a2c",
+      "bytes": 1115,
+      "gitBlob": "df87d2e7a74906042c37f715a293c5b0d8a85f99"
+    },
+    {
+      "id": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/tests/six-linkage-persistence.test.js",
+      "path": "V6_BO/tests/six-linkage-persistence.test.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "b41bf8ece330a90531b7ea9e40eea93d37b57f0347b32e5ba83f88d9560645de",
+      "bytes": 11031,
+      "gitBlob": "0af262abece7166efaa5a2429b510e53848ddc64"
+    },
+    {
+      "id": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/tests/pick-producer-freeze.test.js",
+      "path": "V6_BO/tests/pick-producer-freeze.test.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "f9b7e61ad23efeb02fdc4f60ebb8cf3989f12c43670ca476b229c552d02e77fc",
+      "bytes": 35957,
+      "gitBlob": "75a8837fe02edccc815a58386a477001b7a6e8a5"
+    },
+    {
+      "id": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/tests/factor-daily-research-cycle.test.js",
+      "path": "V6_BO/tests/factor-daily-research-cycle.test.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "9cd33872c20202a5787b77b6301ab7cf5cf366ec7d926e2f401de4ebe00ee23a",
+      "bytes": 19667,
+      "gitBlob": "27f12241ef7a0e69b3ae0a1dac40bbcb498cfd78"
+    },
+    {
+      "id": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/tests/native-strategy-experiment-lifecycle.test.js",
+      "path": "V6_BO/tests/native-strategy-experiment-lifecycle.test.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "48f901b54e7c232be3e825f6bc911175434099c06f4951d1bd474237a9c831a9",
+      "bytes": 13603,
+      "gitBlob": "bdc9621c8a70ecd6d70a2a4eade12a7d13bb3584"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "a19f7c94f5778d84bf744136e4c0d43d0350b14cf4ccda6027fb3dc14eb4e59f",
+      "bytes": 30750,
+      "gitBlob": "f4d116e4780ca44dfc43f832500486202909586c"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/index-divergence-result.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/index-divergence-result.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "ea5b7195612d645e23f3a8fcc0ec88d9deab0155ade88b4354d96c82cd47a0aa",
+      "bytes": 92889,
+      "gitBlob": "81563b0baddb48cc187d72221173ef6d14b5f964"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-public.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-public.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "ea77eb0ef50564d0155415db592f03e91dfacb6769647eed3cb7664527c78986",
+      "bytes": 648462,
+      "gitBlob": "eeaead9c18739ff1361f2bbc0807b4e6d87ae51d"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-result.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-result.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "713b48ecc4f7497ed26c8f03feee78b5ec0f22da1827a6f9afc01dbe1578eb4c",
+      "bytes": 552539,
+      "gitBlob": "ab87445d7f367219941cd2ed5c4874788545065c"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "7bdaeeae2b3ed80b0a44662aa7963e64562e71ac219cbbc66b691216cf4cc20a",
+      "bytes": 129530,
+      "gitBlob": "a55331456c724db0bd6575161f17ff9dd76e1ffc"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "b8fd76a6abe003e96f863dfc8963166f41d83a8062cea382ff9af537baa29e3f",
+      "bytes": 117337,
+      "gitBlob": "8cfc9b86139d3be202388340abcd3dd8b1d7b1da"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-handoff.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-handoff.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "bfa6d877d3a3d567b7ecdfd7dc80e43a3ac69a29383a4e12d44f5a272eb0b0e7",
+      "bytes": 7318,
+      "gitBlob": "c689eb5c56e62937d26dcc488950532b95beeeef"
+    },
+    {
+      "id": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/core/observed-market-regime.js",
+      "path": "V6_BO/src/core/observed-market-regime.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "77072eea030c8751a7e21a8c229b7d577aecee981bdd1fa8c7ad16e7beabdcb2",
+      "bytes": 2410,
+      "gitBlob": "cfc3c38b65603e7f1ff8d6d55289519aabb811cc"
+    },
+    {
+      "id": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/core/market-sector-stock-linkage.js",
+      "path": "V6_BO/src/core/market-sector-stock-linkage.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "dd2703afe74a34fe4279458556a58ae4c47184c0ee47dbf116086372d8ca0cbc",
+      "bytes": 16717,
+      "gitBlob": "4f80025d938e602e3af222188e37e2321b8a8e27"
+    },
+    {
+      "id": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/core/native-strategy-daily-runner.js",
+      "path": "V6_BO/src/core/native-strategy-daily-runner.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "5f4be9557c2d860f92336143fde5c322a9957c8c68be22cf012f90f81374d5b4",
+      "bytes": 17873,
+      "gitBlob": "974287075e5ee86c38caea705dc9d35d9ea22e0d"
+    },
+    {
+      "id": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/core/unified-strategy-project.js",
+      "path": "V6_BO/src/core/unified-strategy-project.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "38235f7acc8149a349b2024ac1ea8920d2ec911afa1fc405b43ded2131506512",
+      "bytes": 3037,
+      "gitBlob": "70762f7cd6dada13a3f46dd559495ab64ea7156a"
+    },
+    {
+      "id": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/strategy/signal-outcome-journal.js",
+      "path": "V6_BO/src/strategy/signal-outcome-journal.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "8cf2ce4b8134ef1594948ce11b65cd3fd1d0a060f3e40baa9ff3bd5961ae436d",
+      "bytes": 23917,
+      "gitBlob": "c732eeaa267dcc902c6ba1fec35974a5042b75f6"
+    },
+    {
+      "id": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/core/six-linkage-research-runner.js",
+      "path": "V6_BO/src/core/six-linkage-research-runner.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "c306c564f68176e80dc67a26d50c8f38335b5e8caf9aaa5a58cfb5f6c97173e9",
+      "bytes": 4932,
+      "gitBlob": "d41afe0b838b935d3a3c8c75b746b041236b0e76"
+    },
+    {
+      "id": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/core/pick-producer-freeze.js",
+      "path": "V6_BO/src/core/pick-producer-freeze.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "056b4201100d7a6a8648ad208bf3702d712f29eeedb276e918fd3ac45e5351ca",
+      "bytes": 20804,
+      "gitBlob": "a46bba9adc21452ee7ff464b9f8eb386a8c79d2f"
+    },
+    {
+      "id": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/core/pick-review-horizons.js",
+      "path": "V6_BO/src/core/pick-review-horizons.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "d0a04f728daf9e2ea496a023450851701b439fc6edd44277aa4cf6cc2d5b1819",
+      "bytes": 1840,
+      "gitBlob": "a2f2f7d2cbbd352439a06ec3d37980b546346b2f"
+    },
+    {
+      "id": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/core/factor-daily-research-cycle.js",
+      "path": "V6_BO/src/core/factor-daily-research-cycle.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "24ba48863e922cfd0c371027c7732baf651eb9c44d573fe1f8d32d8a9ef6ecc5",
+      "bytes": 10997,
+      "gitBlob": "749e636e65988861f8085ce3eb1c43ef76215179"
+    },
+    {
+      "id": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/core/native-strategy-experiment.js",
+      "path": "V6_BO/src/core/native-strategy-experiment.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "912b353304ed1558186b40f73f532b7903f4655673e6145795ec33b4526aa8ec",
+      "bytes": 20508,
+      "gitBlob": "d055aa52059986037a61b387d1357d93faf3fad4"
+    },
+    {
+      "id": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/scripts/unified-strategy-project.js",
+      "path": "V6_BO/scripts/unified-strategy-project.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "aed169b5be92a689ac644679b51592cc176e7da48daa267bf767073b11254aa2",
+      "bytes": 3025,
+      "gitBlob": "f6f3dc4c662bc4429e08394f1fbe22fe794739c6"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/scripts/unified-strategy-project.js",
+      "path": "V6_BO/scripts/unified-strategy-project.js",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "aed169b5be92a689ac644679b51592cc176e7da48daa267bf767073b11254aa2",
+      "bytes": 3025,
+      "gitBlob": "f6f3dc4c662bc4429e08394f1fbe22fe794739c6"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/capacity-study.cjs",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capacity-study.cjs",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "b39dd96baa490d554cf8be997c77213de9e20e7eafc34bd18ba6b802997f6c85",
+      "bytes": 18718,
+      "gitBlob": "33f63dc929ce651c99820c4b4daf75d585556bb4"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/capacity-run-receipt.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capacity-run-receipt.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "58d69cca2e2077e087bb526f59d1ee6989c88b684df96ccb7974115fc586b433",
+      "bytes": 1937,
+      "gitBlob": "3059af92239e01f15131303f5518c3c945c29d12"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "82c8da51271cac62343568fd1129ae2d48ccb6d4f1cc6451856bb777c5a09d3f",
+      "bytes": 737,
+      "gitBlob": "e40daa223d101bac05995794534593447542482b"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/index-divergence-run-receipt.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/index-divergence-run-receipt.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "a3f72caba7ee2fa9708095a786d50c2fd00d6932d507a552fb0a8eb2880340bb",
+      "bytes": 2555,
+      "gitBlob": "2c62a7eec8e90a6e9bfa52df7c04f440679c2b76"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/index-divergence-independent.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/index-divergence-independent.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "3e48aebdf44aa57ddd966ac658020ab18a123ef216b42dd8938ffbb6e348dca8",
+      "bytes": 840,
+      "gitBlob": "0edeef00cab747d3e615478d2ca704dcaebb9876"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/pattern-window.cjs",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window.cjs",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "a2f90f64ac385b07400abb588e26521e81e33b69fcb524fd118f8251424572f3",
+      "bytes": 11487,
+      "gitBlob": "1614e97321f8ae939fa242e390007ddae7e7f4df"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-plan.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-plan.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "20b068c3956fe688b847601bf74bb412db60741d47faa9ed95314bf8978e7004",
+      "bytes": 3220,
+      "gitBlob": "bf98d3fad5df530b548a9bf28fd7ec5c7cf2087c"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-run-receipt.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-run-receipt.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "b8dc387a56b5b2e9c2c8e7807d93020579dd4bd96afed873b030edae05d8e7ef",
+      "bytes": 2948,
+      "gitBlob": "e2118c50b3d5b277bb19c4abe707632ed157e05c"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-independent.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-independent.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "2c48c7e92a746f365d997c0d8397aff4ba2a0c040a159dbfaeac4cc791f5c403",
+      "bytes": 78032,
+      "gitBlob": "86b9323db0176c9737f886cb87c6227fd2603f73"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-publication.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-publication.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "4904ba620efc7d1744fd2f445513123f3f0922527ef86d8d848600ff57b69bd4",
+      "bytes": 3419,
+      "gitBlob": "bb5ec64fc15fd7f0849f07bbc441b9f2c0972d49"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-plan.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-plan.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "2a3c7c81523ca243e879d81f6126f525068257a2977ae4b6f3f8eaacfc3f082b",
+      "bytes": 126210,
+      "gitBlob": "c791116526d27d24e40b4ea124b1293e7aa639d9"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-run-receipt.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-run-receipt.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "e1cb8f1c9f22b2208f11b6507513f6ce1b9bf2d9428600d4f6c36cc59eafb0d4",
+      "bytes": 3891,
+      "gitBlob": "4cab41f22460da21cab037f79786c90174cebd83"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-verification.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-verification.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "2119fa5b1ffdfe6cd73ffa98f95750b798ecfcb3c76a7c8d23d5c9f690bbc2cb",
+      "bytes": 2094,
+      "gitBlob": "e59c5576e5ef24c0454c37ccb4d852a8621f9258"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/notification-flood-run-receipt.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood-run-receipt.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "dbbbf2ad362958658eacdb7518ebdaa3b64c956efc817405e3926b3c51d614b1",
+      "bytes": 2099,
+      "gitBlob": "8ce8b78e19eac7d83416781b95292c9927de7b19"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/notification-flood-independent.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood-independent.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "9d84415528a4daa76ff2cee913296935c000e8cd1cea1316fd7fa6b18bcdd75e",
+      "bytes": 2900,
+      "gitBlob": "58b4eacbc49f95a881dd503d3e73b6955fdf9644"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/notification-flood-publication.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood-publication.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "ed9c3e7956bb814c13e35d30c10969e1d9601399cbdc40b291037af86011c93f",
+      "bytes": 665,
+      "gitBlob": "143b93873a99caa253b4f39a69f131adb3786e11"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/archived-decisions.py",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/archived-decisions.py",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "6914c34e1b3f678c6cf32079fb5286d5c3428912f65ffbe332d5f69c2c6e87fe",
+      "bytes": 15512,
+      "gitBlob": "c39393abdaff159c3fc4aa0769174ec7752583c8"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "8a2aa10b7fe7d915753e5242bd2d4ff1a8d51cd30e1343963a45b5c7767380f3",
+      "bytes": 2770,
+      "gitBlob": "97ed63278a5b73cdd9812642c6d45c34037ca80c"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.cjs",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.cjs",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "f774feef4b033539d8ba38e678f7d30b11c09039983af7c3dc1c1cc4a4732c06",
+      "bytes": 7556,
+      "gitBlob": "f460f05710c3fa8382909864d3687ea5b0a6da41"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-plan.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-plan.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "b0117cd34fd7a172d0c91b90cb7ff77502d7c5e983140414d9b1f7e291231205",
+      "bytes": 124388,
+      "gitBlob": "5211b9d8e964596f8b879d3b55751f188792feee"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-result.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-result.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "9df3b7df808b23184427df82ca99ca24c3f5d3650fae0927fb0011588d1ce9e8",
+      "bytes": 84604,
+      "gitBlob": "12e7e6d44ef08014009703bddfcafe3955bb5e01"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-run-receipt.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-run-receipt.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "52e902f41a075531ce3f4c1cfb6c22226707df2b67419909f5ce9698bad25f40",
+      "bytes": 2243,
+      "gitBlob": "c657de6349549857b37e2c5e5b986da9b8044d3f"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-coordination.json",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-coordination.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "260725d8c1b545ee861b8718a5ef12ee96f528a571ef01e3fcd3180cfa2bed69",
+      "bytes": 6079,
+      "gitBlob": "976d7e160d528448c54b399fce14d9688a8653db"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:docs/research/fayo-capability-fusion-20261211/capabilities.json",
+      "path": "docs/research/fayo-capability-fusion-20261211/capabilities.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "72c2f491be362296467dc934358b24f8170e314c5946fd7bb57e9fd4f12fee31",
+      "bytes": 9892,
+      "gitBlob": "7b7f66acb13f3b1a1e9a970cadc2dcfe2146cda1"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:docs/research/fayo-capability-fusion-20261211/evidence/capability-relations.tsv",
+      "path": "docs/research/fayo-capability-fusion-20261211/evidence/capability-relations.tsv",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "a4479b9111f50256921f3d340f2fd833e368ab9a53c540ba4e2c5e1ded7be7f4",
+      "bytes": 46975,
+      "gitBlob": "f671865734bb1a6320206859f2b1939ea09441a6"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:docs/research/fayo-capability-fusion-20261211/MANIFEST.json",
+      "path": "docs/research/fayo-capability-fusion-20261211/MANIFEST.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "9217beff7f9f8b229a1452fab596c76672f9e190a9f8d99c77c6574f40a012ee",
+      "bytes": 4329,
+      "gitBlob": "4c49f80da3e0f361d825e1cfaa3cce6e55def958"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:docs/research/fayo-capability-fusion-20261211/evidence/cap-attachment/provenance.json",
+      "path": "docs/research/fayo-capability-fusion-20261211/evidence/cap-attachment/provenance.json",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "cf77eafe87c3fd51002370f78039b80e0d4772d0dcfc683c166da36bc70ecdd9",
+      "bytes": 885,
+      "gitBlob": "7aef0e3866c827f593d75909fad5038c12de5eef"
+    },
+    {
+      "id": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:docs/research/fayo-capability-fusion-20261211/evidence/reuse-check.tap",
+      "path": "docs/research/fayo-capability-fusion-20261211/evidence/reuse-check.tap",
+      "commit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+      "sha256": "6b546da141eefb521c58463c9c7dde161905fabe28ff6d8576ebb333cef01a95",
+      "bytes": 447,
+      "gitBlob": "155a3ff667620cea9db3a0b1b2cb7af1c81f2130"
+    }
+  ],
+  "existingCiEvidence": {
+    "testedCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+    "run": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/48746821447/job/149852928363",
+    "originalPassedLinesSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13",
+    "originalPassedLinesBytes": 1436961,
+    "originalTopLevelLines": 15319,
+    "selected": [
+      {
+        "id": "ci-market",
+        "testName": "classifies sourced observed breadth with independently dated scores",
+        "testSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/tests/observed-market-regime.test.js",
+        "sourceLineNumber": 8993,
+        "exactPassedLine": "ok 8993 - classifies sourced observed breadth with independently dated scores",
+        "testFileMatchesFixedSource": true,
+        "evidenceType": "既有准确CI/合成控制；本次未运行",
+        "limit": "仅原测试断言和准确e10身份；不代当前生产或历史市场实际表现；仅绑定列出的相关实现，非全部传递依赖或当前生产运行认证",
+        "implementationBindings": [
+          {
+            "testedSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/core/observed-market-regime.js",
+            "fixedSourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/observed-market-regime.js",
+            "bytesMatch": true
+          }
+        ]
+      },
+      {
+        "id": "ci-sector",
+        "testName": "selected event remains frozen despite later revisions and future data",
+        "testSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/tests/market-sector-stock-linkage.test.js",
+        "sourceLineNumber": 8453,
+        "exactPassedLine": "ok 8453 - selected event remains frozen despite later revisions and future data",
+        "testFileMatchesFixedSource": true,
+        "evidenceType": "既有准确CI/合成控制；本次未运行",
+        "limit": "仅原测试断言和准确e10身份；不代当前生产或历史市场实际表现；仅绑定列出的相关实现，非全部传递依赖或当前生产运行认证",
+        "implementationBindings": [
+          {
+            "testedSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/core/market-sector-stock-linkage.js",
+            "fixedSourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/market-sector-stock-linkage.js",
+            "bytesMatch": true
+          }
+        ]
+      },
+      {
+        "id": "ci-funds",
+        "testName": "future dated fund history cannot change the native eight-word result",
+        "testSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/tests/phase4-native-daily-evidence.test.js",
+        "sourceLineNumber": 10097,
+        "exactPassedLine": "ok 10097 - future dated fund history cannot change the native eight-word result",
+        "testFileMatchesFixedSource": true,
+        "evidenceType": "既有准确CI/合成控制；本次未运行",
+        "limit": "仅原测试断言和准确e10身份；不代当前生产或历史市场实际表现；仅绑定列出的相关实现，非全部传递依赖或当前生产运行认证",
+        "implementationBindings": [
+          {
+            "testedSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/core/native-strategy-daily-runner.js",
+            "fixedSourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/native-strategy-daily-runner.js",
+            "bytesMatch": true
+          }
+        ]
+      },
+      {
+        "id": "ci-unified",
+        "testName": "one project produces native evidence, research ranking, ledger and risk gate",
+        "testSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/tests/unified-strategy-project.test.js",
+        "sourceLineNumber": 14673,
+        "exactPassedLine": "ok 14673 - one project produces native evidence, research ranking, ledger and risk gate",
+        "testFileMatchesFixedSource": true,
+        "evidenceType": "既有准确CI/合成控制；本次未运行",
+        "limit": "仅原测试断言和准确e10身份；不代当前生产或历史市场实际表现；仅绑定列出的相关实现，非全部传递依赖或当前生产运行认证",
+        "implementationBindings": [
+          {
+            "testedSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/core/unified-strategy-project.js",
+            "fixedSourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/unified-strategy-project.js",
+            "bytesMatch": true
+          },
+          {
+            "testedSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/core/native-strategy-daily-runner.js",
+            "fixedSourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/native-strategy-daily-runner.js",
+            "bytesMatch": true
+          }
+        ]
+      },
+      {
+        "id": "ci-journal",
+        "testName": "signal journal freezes actual observed signal and never records duplicate same-date events",
+        "testSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/tests/six-linkage-persistence.test.js",
+        "sourceLineNumber": 13952,
+        "exactPassedLine": "ok 13952 - signal journal freezes actual observed signal and never records duplicate same-date events",
+        "testFileMatchesFixedSource": true,
+        "evidenceType": "既有准确CI/合成控制；本次未运行",
+        "limit": "仅原测试断言和准确e10身份；不代当前生产或历史市场实际表现；仅绑定列出的相关实现，非全部传递依赖或当前生产运行认证",
+        "implementationBindings": [
+          {
+            "testedSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/strategy/signal-outcome-journal.js",
+            "fixedSourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/strategy/signal-outcome-journal.js",
+            "bytesMatch": true
+          },
+          {
+            "testedSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/core/six-linkage-research-runner.js",
+            "fixedSourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/six-linkage-research-runner.js",
+            "bytesMatch": true
+          }
+        ]
+      },
+      {
+        "id": "ci-tracking",
+        "testName": "original runner retains initial outcome, quarantines revision, is idempotent and refuses concurrent writer",
+        "testSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/tests/six-linkage-persistence.test.js",
+        "sourceLineNumber": 13959,
+        "exactPassedLine": "ok 13959 - original runner retains initial outcome, quarantines revision, is idempotent and refuses concurrent writer",
+        "testFileMatchesFixedSource": true,
+        "evidenceType": "既有准确CI/合成控制；本次未运行",
+        "limit": "仅原测试断言和准确e10身份；不代当前生产或历史市场实际表现；仅绑定列出的相关实现，非全部传递依赖或当前生产运行认证",
+        "implementationBindings": [
+          {
+            "testedSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/strategy/signal-outcome-journal.js",
+            "fixedSourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/strategy/signal-outcome-journal.js",
+            "bytesMatch": true
+          },
+          {
+            "testedSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/core/six-linkage-research-runner.js",
+            "fixedSourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/six-linkage-research-runner.js",
+            "bytesMatch": true
+          }
+        ]
+      },
+      {
+        "id": "ci-review",
+        "testName": "every original producer horizon consumes compatible frozen history, retaining negative outcomes and original identity",
+        "testSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/tests/pick-producer-freeze.test.js",
+        "sourceLineNumber": 10361,
+        "exactPassedLine": "ok 10361 - every original producer horizon consumes compatible frozen history, retaining negative outcomes and original identity",
+        "testFileMatchesFixedSource": true,
+        "evidenceType": "既有准确CI/合成控制；本次未运行",
+        "limit": "仅原测试断言和准确e10身份；不代当前生产或历史市场实际表现；仅绑定列出的相关实现，非全部传递依赖或当前生产运行认证",
+        "implementationBindings": [
+          {
+            "testedSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/core/pick-producer-freeze.js",
+            "fixedSourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/pick-producer-freeze.js",
+            "bytesMatch": true
+          },
+          {
+            "testedSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/core/pick-review-horizons.js",
+            "fixedSourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/pick-review-horizons.js",
+            "bytesMatch": true
+          }
+        ]
+      },
+      {
+        "id": "ci-learning",
+        "testName": "operator apply: closed same-day data -> immutable cohort -> H5 pending -> H5 matured -> stable report",
+        "testSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/tests/factor-daily-research-cycle.test.js",
+        "sourceLineNumber": 3160,
+        "exactPassedLine": "ok 3160 - operator apply: closed same-day data -> immutable cohort -> H5 pending -> H5 matured -> stable report",
+        "testFileMatchesFixedSource": true,
+        "evidenceType": "既有准确CI/合成控制；本次未运行",
+        "limit": "仅原测试断言和准确e10身份；不代当前生产或历史市场实际表现；仅绑定列出的相关实现，非全部传递依赖或当前生产运行认证",
+        "implementationBindings": [
+          {
+            "testedSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/core/factor-daily-research-cycle.js",
+            "fixedSourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/factor-daily-research-cycle.js",
+            "bytesMatch": true
+          }
+        ]
+      },
+      {
+        "id": "ci-pause",
+        "testName": "D06 pause freezes the original registration before any replay, and ordinary retries cannot resume it",
+        "testSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/tests/native-strategy-experiment-lifecycle.test.js",
+        "sourceLineNumber": 8727,
+        "exactPassedLine": "ok 8727 - D06 pause freezes the original registration before any replay, and ordinary retries cannot resume it",
+        "testFileMatchesFixedSource": true,
+        "evidenceType": "既有准确CI/合成控制；本次未运行",
+        "limit": "仅原测试断言和准确e10身份；不代当前生产或历史市场实际表现；仅绑定列出的相关实现，非全部传递依赖或当前生产运行认证",
+        "implementationBindings": [
+          {
+            "testedSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/core/native-strategy-experiment.js",
+            "fixedSourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/native-strategy-experiment.js",
+            "bytesMatch": true
+          }
+        ]
+      },
+      {
+        "id": "ci-resume",
+        "testName": "D06 explicit resume executes the original frozen trial once and agrees with an uninterrupted independent replay",
+        "testSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/tests/native-strategy-experiment-lifecycle.test.js",
+        "sourceLineNumber": 8728,
+        "exactPassedLine": "ok 8728 - D06 explicit resume executes the original frozen trial once and agrees with an uninterrupted independent replay",
+        "testFileMatchesFixedSource": true,
+        "evidenceType": "既有准确CI/合成控制；本次未运行",
+        "limit": "仅原测试断言和准确e10身份；不代当前生产或历史市场实际表现；仅绑定列出的相关实现，非全部传递依赖或当前生产运行认证",
+        "implementationBindings": [
+          {
+            "testedSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/core/native-strategy-experiment.js",
+            "fixedSourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/native-strategy-experiment.js",
+            "bytesMatch": true
+          }
+        ]
+      },
+      {
+        "id": "ci-params",
+        "testName": "D06 resume cannot change frozen inputs, costs, random seed or research time",
+        "testSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/tests/native-strategy-experiment-lifecycle.test.js",
+        "sourceLineNumber": 8729,
+        "exactPassedLine": "ok 8729 - D06 resume cannot change frozen inputs, costs, random seed or research time",
+        "testFileMatchesFixedSource": true,
+        "evidenceType": "既有准确CI/合成控制；本次未运行",
+        "limit": "仅原测试断言和准确e10身份；不代当前生产或历史市场实际表现；仅绑定列出的相关实现，非全部传递依赖或当前生产运行认证",
+        "implementationBindings": [
+          {
+            "testedSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/core/native-strategy-experiment.js",
+            "fixedSourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/native-strategy-experiment.js",
+            "bytesMatch": true
+          }
+        ]
+      },
+      {
+        "id": "ci-cli",
+        "testName": "D06 existing CLI pauses, reads and resumes one frozen experiment without a new runner or account",
+        "testSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/tests/native-strategy-experiment-lifecycle.test.js",
+        "sourceLineNumber": 8734,
+        "exactPassedLine": "ok 8734 - D06 existing CLI pauses, reads and resumes one frozen experiment without a new runner or account",
+        "testFileMatchesFixedSource": true,
+        "evidenceType": "既有准确CI/合成控制；本次未运行",
+        "limit": "仅原测试断言和准确e10身份；不代当前生产或历史市场实际表现；仅绑定列出的相关实现，非全部传递依赖或当前生产运行认证",
+        "implementationBindings": [
+          {
+            "testedSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/src/core/native-strategy-experiment.js",
+            "fixedSourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/src/core/native-strategy-experiment.js",
+            "bytesMatch": true
+          },
+          {
+            "testedSourceRef": "e10ffff165ddfa5db4e9c57930ea8613c149f957:V6_BO/scripts/unified-strategy-project.js",
+            "fixedSourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/scripts/unified-strategy-project.js",
+            "bytesMatch": true
+          }
+        ]
+      }
+    ],
+    "newTestRuns": 0,
+    "limit": "12条来自已下载原主CI通过行，不是本次重跑。15319顶层含12嵌套的15331完整结果沿原回执，不用本子集重新认证。"
+  },
+  "existingStudyEvidence": [
+    {
+      "id": "dtl-data",
+      "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+      "evidenceType": "真实归档日线容量算术；非成交/PnL",
+      "relatedArtifactRefs": [
+        "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/capacity-study.cjs",
+        "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/capacity-run-receipt.json",
+        "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json"
+      ]
+    },
+    {
+      "id": "dtl-index",
+      "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/index-divergence-result.json",
+      "evidenceType": "真实归档指数派生上下文/单股回顾；非全市/当时可知",
+      "relatedArtifactRefs": [
+        "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/index-divergence-run-receipt.json",
+        "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/index-divergence-independent.json"
+      ]
+    },
+    {
+      "id": "dtl-pattern",
+      "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-public.json",
+      "evidenceType": "真实日线的研究定义；public由publication映射，oracle另绑定private",
+      "relatedArtifactRefs": [
+        "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/pattern-window.cjs",
+        "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-plan.json",
+        "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-run-receipt.json",
+        "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-independent.json",
+        "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-publication.json"
+      ]
+    },
+    {
+      "id": "dtl-scan",
+      "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-result.json",
+      "evidenceType": "4×100合成扫描/环境时钟隔离；非真实历史",
+      "relatedArtifactRefs": [
+        "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-plan.json",
+        "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-run-receipt.json",
+        "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-verification.json"
+      ]
+    },
+    {
+      "id": "dtl-notice",
+      "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json",
+      "evidenceType": "原队列5情景/合成虚拟clock内存sink；非真实飞书",
+      "relatedArtifactRefs": [
+        "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/notification-flood-run-receipt.json",
+        "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/notification-flood-independent.json",
+        "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/notification-flood-publication.json"
+      ]
+    },
+    {
+      "id": "dtl-archive",
+      "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json",
+      "evidenceType": "既有封存结果解释投影；无新市场计算",
+      "relatedArtifactRefs": [
+        "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/archived-decisions.py",
+        "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json"
+      ]
+    },
+    {
+      "id": "dtl-native-gap",
+      "sourceRef": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-handoff.json",
+      "evidenceType": "合成时点审计5反例/C原owner；未修复",
+      "relatedArtifactRefs": [
+        "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.cjs",
+        "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-plan.json",
+        "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-result.json",
+        "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-run-receipt.json",
+        "4b70a75e49c3e822c9eebff253c9af66fa0e1e19:V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-coordination.json"
+      ]
+    }
+  ],
+  "assessment": {
+    "all16MappingCriteriaDocumented": true,
+    "all13ProductionRuntimeVerified": false,
+    "allSystemReplayVerified": false,
+    "originalRegistryChanged": false,
+    "recommendedDisposition": "原01的16条件已逐项完成映射材料，交原总表负责人结合附件签认；本附件不自动改80项验收。业务接线/全链回放/当前生产状态另验。"
+  },
+  "d06Reuse": {
+    "originalItems": [
+      2,
+      7,
+      8
+    ],
+    "evidenceRefs": [
+      "ci-pause",
+      "ci-resume",
+      "ci-params",
+      "ci-cli"
+    ],
+    "limit": "仅执行前暂停/显式恢复原冻结注册的一次有界同步实验；不等于盘中暂停/任意中断续算/长期后台可用。"
+  },
+  "limitations": [
+    "生产入口列是固定Git源码的实际调用/构造接点，未访问生产，不能据此签当前线上运行。",
+    "CAP关系的runtime/actual_value unknown沿原保留；词法引用不是接线成功。此附件没有重新生成inventory或relations。",
+    "研究scanner/生命周期与legacy正式MYRULES/S.pool身份不同，不能混称已走正式全链。",
+    "各类旧准确CI、合成、有限历史重建、真实归档算术、public映射/private oracle严格分开，不形成混合样本或正式战绩。",
+    "native时点反例仍由原C研究owner接续；D/QS/A/OPS原责任不变。",
+    "仅本地Git保存/静态校验，不宣称已远端持久化、生产部署或永久免费运行。"
+  ],
+  "actionsThisTask": {
+    "marketScansExecuted": 0,
+    "businessCliRuns": 0,
+    "testsExecuted": 0,
+    "providerRequests": 0,
+    "productionOperations": 0,
+    "realMessages": 0,
+    "realTrades": 0,
+    "newFees": 0
+  },
+  "checkerSha256": "761e89f287e471129a85409a236b333d920bd743ff6fc76c74e8ed317325a225"
+}

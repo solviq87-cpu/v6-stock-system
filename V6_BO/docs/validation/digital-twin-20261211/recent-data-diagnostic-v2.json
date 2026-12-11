@@ -1,0 +1,64 @@
+{
+  "exitCode": 1,
+  "timedOut": false,
+  "scope": "one-source-one-security-private-research-current-eod-diagnostic-v2",
+  "symbol": "600000",
+  "start": "2026-10-01",
+  "end": "2026-12-11",
+  "startedAt": "2026-12-11T09:14:10.434748+00:00",
+  "finishedAt": "2026-12-11T09:14:11.054314+00:00",
+  "elapsedSeconds": 0.62,
+  "sdk": "baostock==0.9.4",
+  "collectorSha256": "4bc7962c849acae0e0b22954b00b9106ecdcd37ea6fc175ae909e70070dbf55f",
+  "transportSha256": "cafa0da513e3a06e521dd3e456e424d91e3745a26e0713ba69a2c1e3cd3b36ab",
+  "diagnosticSourceSha256": "45d7f1cc42eb8bbe7e1744774b5bc4907516bd13eca471194fe79e0058ae662e",
+  "outputPublished": false,
+  "canTrade": false,
+  "canNotify": false,
+  "providerLicenseIndependentlyVerified": false,
+  "automaticRetries": 0,
+  "schemaVersion": "dtl-recent-data-diagnostic-v2",
+  "originalItems": [
+    9,
+    63,
+    76,
+    78
+  ],
+  "kind": "actual-bounded-collection-diagnostic-no-market-rows",
+  "privateReceiptSha256": "1431edc782303f364d8ecd415f38b2352b602b542ffe48d385413a83c72fda84",
+  "error": {
+    "type": "ValueError",
+    "message": "BaoStock登录失败"
+  },
+  "observations": {
+    "methods": {
+      "connect": 1,
+      "send": 1
+    },
+    "exceptions": [
+      {
+        "method": "connect",
+        "type": "ConnectionRefusedError",
+        "errno": 111
+      },
+      {
+        "method": "send",
+        "type": "BrokenPipeError",
+        "errno": 32
+      }
+    ],
+    "loginErrorCode": "10002007",
+    "loginErrorTextKnown": "网络接收错误。"
+  },
+  "socketMethodCountsAreNotPacketCounts": true,
+  "loginCodeOrigin": "SDK result object; not certified as a server business response",
+  "calendarQueryReached": false,
+  "stockQueryReached": false,
+  "blocksAll80": false,
+  "providerRootCauseCertified": false,
+  "initialV1CauseStillUnknown": true,
+  "sourceAccessBasis": "existing enabled-private-research BaoStock source and archived free research declaration; same original collector and reviewed peer; no redistribution",
+  "releaseCondition": "当前环境到原审定public-api.baostock.com:10030的正常连接及原合法登录恢复，随后仍须通过原日历、时点、完整性和原子发布门禁；或原DAT/C提供合法完整归档。",
+  "attemptSeparation": "initial v1 at08:27Z and separately instrumented v2 at09:14Z; neither had automatic retries",
+  "publishedScope": "safe exception types/errno and numeric metadata only; no raw response, credentials or private paths"
+}
