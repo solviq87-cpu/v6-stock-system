@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "operation": "post-run-publication-only",
+  "sourceCommit": "648f445038d4770b883b73a93382a66937744123",
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/clean-environment-check.py",
+      "bytes": 8952,
+      "sha256": "add027954d978cb94faa3d20f376c94e264c0d2c08a9c3e5ad532d4e44bd04f4"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/CLEAN_ENVIRONMENT.md",
+      "bytes": 4851,
+      "sha256": "a7fab3c6686271abb49282c402799f6a95702fbcd5333e4db3c3d9c8af8e2f11"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/clean-environment-review.json",
+      "bytes": 5808,
+      "sha256": "a16b3aa071abad82345b3bf502f2234a680fa52b4e54d1b1e9f925ce7c283b1b"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/clean-environment-isolated648-plan.json",
+      "bytes": 2431,
+      "sha256": "e57b85d4e127c3604d7ffc5c6dd45e221a21e07d6d3406406b83b63997fa9170"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/clean-environment-isolated648-result.json",
+      "bytes": 64820,
+      "sha256": "ead896d4574b169c0688c377caea460f5fa6ac3ac7b8aaa8f9d65ce94ea9636c"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/clean-environment-isolated648-run-receipt.json",
+      "bytes": 1626,
+      "sha256": "8214884582b6b2cbf7cff4501cc124333d60542d94d151b8542cce182c0e1fb3"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/clean-environment-isolated648.stdout.log",
+      "bytes": 50473,
+      "sha256": "56e6cfcd56f351825ab93fd7a8c26de5113daae25b1cc47df75ecd5ba4b3acbc"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/clean-environment-isolated648.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "originalCleanEnvGroupExit": 0,
+  "savedArtifactCheckExit": 0,
+  "nodeInventoryFailurePreserved": true,
+  "newOriginalCheckerRunsAfterGroup": 0,
+  "newMarketOrStrategyRuns": 0,
+  "knowledgeRestoreRuns": 0,
+  "productionChanged": false,
+  "coreChanged": false
+}

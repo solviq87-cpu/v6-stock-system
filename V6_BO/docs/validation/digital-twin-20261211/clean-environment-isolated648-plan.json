@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "648f445038d4770b883b73a93382a66937744123",
+  "runId": "isolated648",
+  "originalItems": [
+    77,
+    76
+  ],
+  "createdAt": "2026-12-11T11:41:20.415652+00:00",
+  "environmentVariant": "empty-environment-plus-six-explicit-noncredential-variables; Python-I-S-B launcher",
+  "command": [
+    "/usr/bin/env",
+    "-i",
+    "PATH=/usr/local/bin:/usr/bin:/bin",
+    "LANG=C.UTF-8",
+    "LC_ALL=C.UTF-8",
+    "TZ=UTC",
+    "GIT_NO_LAZY_FETCH=1",
+    "GIT_TERMINAL_PROMPT=0",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-I",
+    "-S",
+    "-B",
+    "V6_BO/tests/helpers/deny-network-connect.py",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-I",
+    "-S",
+    "-B",
+    "V6_BO/docs/validation/digital-twin-20261211/clean-environment-check.py",
+    "--child"
+  ],
+  "tools": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/clean-environment-check.py",
+      "bytes": 8952,
+      "sha256": "add027954d978cb94faa3d20f376c94e264c0d2c08a9c3e5ad532d4e44bd04f4"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py",
+      "bytes": 56052,
+      "sha256": "9e6936a8b6afd4e9ca5f686caddb37f71951839bfd04a69efc7af989e2b20c92"
+    },
+    {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "bytes": 1753,
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73"
+    }
+  ],
+  "targetAssets": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+      "bytes": 567795,
+      "sha256": "f151c36ad1001e48e2c344c8b1805bee9e109b4b78a93da9ddf51fc5b9f5abef"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ACCEPTANCE_80.md",
+      "bytes": 394376,
+      "sha256": "9c517e41c04e49f3d574db76e13f546bd6a457c9baf223a5b88b057ad68fa1e5"
+    }
+  ],
+  "limits": {
+    "pythonAddressSpaceMiB": 512,
+    "cpuSeconds": 10,
+    "outerSeconds": 20,
+    "coreBytes": 0
+  },
+  "singleOriginalCheckerRun": true,
+  "knowledgeRestoreInThisGroup": false,
+  "allChildPythonFlagsInheritedClaimed": false,
+  "network": "original libseccomp.so.2 deny wrapper and its negative control; process-tree filter inherits across exec",
+  "scope": "648f4450 historical projection only, not any later root projection or current condition counts",
+  "noRetry": true,
+  "noInstallOrNetworkFetch": true
+}

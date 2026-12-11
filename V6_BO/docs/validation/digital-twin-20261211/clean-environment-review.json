@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "operation": "read-only-saved-run-review-no-original-checker-rerun",
+  "sourceResultSha256": "ead896d4574b169c0688c377caea460f5fa6ac3ac7b8aaa8f9d65ce94ea9636c",
+  "actualHistoricalProjection": {
+    "originalItems": 80,
+    "explicitConditions": 452,
+    "assetPathsExist": 272,
+    "wholeItemsClaimedAccepted": 1,
+    "conditionsClaimedAccepted": 35,
+    "marketComputationsExecutedByThisValidator": 0,
+    "projectionConsistent": true
+  },
+  "mainProcessIsolatedFlagsVerified": true,
+  "sixNoncredentialEnvironmentVariablesOnly": true,
+  "mainModuleOriginsNoSitePackagesObserved": true,
+  "mainDirectChildCommands": 37,
+  "mainDirectPythonHelpers": 11,
+  "mainDirectGitCommands": 26,
+  "mainAuditedRepositoryReadPaths": 202,
+  "mainAuditedWriteEvents": 0,
+  "childAndGrandchildCompleteImportsCertified": false,
+  "allProcessTreeFilesystemEffectsCertified": false,
+  "sdkAbsentOrUninstalledCertified": false,
+  "nodeStandardPathProbe": "ENOENT-preserved-no-retry",
+  "normalShellNodePathReadOnly": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+  "knowledgeRestoreOrQueryInThisVariant": false,
+  "gitObjectAndSourceArchiveStillRequired": true,
+  "allGitObjectsCompletenessCertified": false,
+  "newHostOrPostMembershipDaemonCertified": false,
+  "sameCloudLinux": true,
+  "newOriginalCheckerRuns": 0,
+  "staticSourceBindings": [
+    {
+      "commit": "648f445038d4770b883b73a93382a66937744123",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py",
+      "sha256": "9e6936a8b6afd4e9ca5f686caddb37f71951839bfd04a69efc7af989e2b20c92",
+      "bytes": 56052
+    },
+    {
+      "commit": "648f445038d4770b883b73a93382a66937744123",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/notification-inherited-layers.py",
+      "sha256": "f829c5ca0db1d1abd55b53dbac37a4a6c3ad8fdf4a55c072841e5a788dc8d869",
+      "bytes": 17880
+    },
+    {
+      "commit": "648f445038d4770b883b73a93382a66937744123",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.py",
+      "sha256": "5169b40a1ab3ecc0929c4ef27096aeed07310f115608fdee775133a0ff3fcccb",
+      "bytes": 11511
+    },
+    {
+      "commit": "648f445038d4770b883b73a93382a66937744123",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-crash-context.py",
+      "sha256": "9597a40f67bd9563a245a70c3fbdf2e7d84ab276e20125cfd7160f2f260d879b",
+      "bytes": 7901
+    },
+    {
+      "commit": "648f445038d4770b883b73a93382a66937744123",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.py",
+      "sha256": "82c43965ff680f52a73a3a872198f37819c2583d2764b5c2ebba06392f556c4a",
+      "bytes": 20565
+    },
+    {
+      "commit": "648f445038d4770b883b73a93382a66937744123",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/verify-source-identity-audit.py",
+      "sha256": "e719f60c7427e0bd844f6b1bdee688d80d1d25fd3636a3712c9940ae2d65d779",
+      "bytes": 5384
+    },
+    {
+      "commit": "648f445038d4770b883b73a93382a66937744123",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive.py",
+      "sha256": "9d75c85c787116d7d56c3ba698d59cfae4dc7269f4bad3b12267365ee12116f2",
+      "bytes": 19774
+    },
+    {
+      "commit": "648f445038d4770b883b73a93382a66937744123",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recover.py",
+      "sha256": "644b5598a9bdd39a7f3f0a9342360152e041081c57db0d3bcc3c8d0aa91dd808",
+      "bytes": 2039
+    },
+    {
+      "commit": "648f445038d4770b883b73a93382a66937744123",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-twin-map.py",
+      "sha256": "761e89f287e471129a85409a236b333d920bd743ff6fc76c74e8ed317325a225",
+      "bytes": 12635
+    },
+    {
+      "commit": "648f445038d4770b883b73a93382a66937744123",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.py",
+      "sha256": "9e9ceb71bdc9da066440ce59eddb0a5e452800690f0a826ed9313973d921cdf0",
+      "bytes": 18894
+    },
+    {
+      "commit": "648f445038d4770b883b73a93382a66937744123",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock.py",
+      "sha256": "a2f6048b78d5d271e80ba89bbc8bed05dd5ca733fbb4b89166d6f9519c1fbd9d",
+      "bytes": 15176
+    },
+    {
+      "commit": "648f445038d4770b883b73a93382a66937744123",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py",
+      "sha256": "ed579be91dba84302923aaf1c51e011beda27c4de545c54dd9fcfb0fc86cd8eb",
+      "bytes": 10851
+    },
+    {
+      "commit": "648f445038d4770b883b73a93382a66937744123",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore.py",
+      "sha256": "86fcc1b657454fc3c3fd5c0d8c5d9d799a18a5190cd78fc2d56a9bf361157534",
+      "bytes": 15238
+    },
+    {
+      "commit": "648f445038d4770b883b73a93382a66937744123",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-child.cjs",
+      "sha256": "809d6f9524b26d5eb61910aabd990336fa0c315ff31a77925bf5dadc7075806b",
+      "bytes": 4000
+    },
+    {
+      "commit": "648f445038d4770b883b73a93382a66937744123",
+      "path": "V6_BO/src/core/research-knowledge-index.js",
+      "sha256": "dbdf22529d12f84a13a858901d74860e78a1f195d02f5de8f21a64fad57ab0cb",
+      "bytes": 16215
+    },
+    {
+      "commit": "648f445038d4770b883b73a93382a66937744123",
+      "path": "V6_BO/src/core/research-workspace-store.js",
+      "sha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63",
+      "bytes": 15996
+    },
+    {
+      "commit": "648f445038d4770b883b73a93382a66937744123",
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73",
+      "bytes": 1753
+    }
+  ]
+}
