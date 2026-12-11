@@ -5,6 +5,7 @@ const {validateHistoricalBars}=require('../strategy/feed-quality');
 const {createHash}=require('node:crypto');
 const {closeSequenceResearch}=require('./close-sequence-research');
 const {highLowSpreadReview,logRatio}=require('./high-low-spread-review');
+const {dailyModelClock,receiptFields}=require('../strategy/model-evidence-clock');
 const formulas={
  parkinson:'mean(log(H/L)^2)/(4*log(2))',
  garmanKlass:'mean(0.5*log(H/L)^2-(2*log(2)-1)*log(C/O)^2)',
@@ -39,7 +40,10 @@ function ohlcVolatilityResearch(bars,{asOf,priceBasis,source='unknown',symbol,sa
  if(bars.some(b=>b.suspended===true||b.volume===0))return unavailable('停牌或零成交窗口不能认证连续价格过程');
  if(bars.some(b=>b.adjustmentEvent===true||b.corporateAction===true||b.priceBasis!==undefined&&b.priceBasis!==priceBasis))return unavailable('公司行为或混合复权窗口须先独立核对');
  const clocks=['availableAt','knownAt','receivedAt','recordedAt'];
- if(bars.some(b=>Date.parse(b.date+'T15:00:00+08:00')>asOf||clocks.some(k=>Object.hasOwn(b,k)&&(!Number.isSafeInteger(b[k])||b[k]<=0||b[k]>asOf))))return unavailable('未到日K收盘或输入可用时点晚于研究截至时点');
+ // Preserve unclocked legacy descriptive history, but consume every declared
+ // clock and version state through the original shared model evidence gate.
+ // A prior version's receipt cannot make a later revision available early.
+ if(bars.some(b=>dailyModelClock(b,Date.parse(b.date+'T15:00:00+08:00'),base.samplePurpose==='synthetic-arithmetic')>asOf||clocks.some(k=>Object.hasOwn(b,k)&&(!Number.isSafeInteger(b[k])||b[k]<=0||b[k]>asOf))))return unavailable('日K未完成、证据版本或时点不可用；须取得截至时点已收到的完整价格版本');
  const n=bars.length-1,overnight=[],intraday=[],close=[],range=[],gk=[],rs=[];
  for(let i=1;i<bars.length;i++){
   const b=bars[i],o=logRatio(b.open,bars[i-1].close),c=logRatio(b.close,b.open),u=logRatio(b.high,b.open),d=logRatio(b.low,b.open),hl=logRatio(b.high,b.low);
@@ -69,7 +73,7 @@ function ohlcVolatilityResearch(bars,{asOf,priceBasis,source='unknown',symbol,sa
   }
  }
  return {...base,status:'descriptive-only',sample:{referenceDate:bars[0].date,from:bars[1].date,to:bars.at(-1).date,returnObservations:n,rangeObservations:n,periodsPerYear,calendarCoverageCertified:false,
-  availabilityClocksProvidedForEveryBar:bars.every(b=>clocks.some(k=>Object.hasOwn(b,k)))},estimates,
+  availabilityClocksProvidedForEveryBar:bars.every(b=>receiptFields.some(k=>Object.hasOwn(b,k)))},estimates,
   estimatedSpread:highLowSpreadReview(bars,priceBasis),
   decomposition:{overnightVariance:ov,intradayVariance:iv,overnightSquared,intradaySquared,crossTerm,realizedClosePath:totalSquared,reconciliationError:totalSquared-overnightSquared-intradaySquared-crossTerm},
   sequenceResearch:closeSequenceResearch(bars,close,{symbol,source,asOf}),

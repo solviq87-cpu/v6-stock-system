@@ -1,0 +1,18 @@
+{
+  "researchId": "QS-REAL-OHLC-01",
+  "status": "arithmetic-reproduced-on-supplied-archive",
+  "implementation": "Python stdlib statistics/math + all ordered close pairs",
+  "inputSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67",
+  "returnObservations": 119,
+  "varianceAbsoluteDeltas": {
+    "parkinson": 8.131516293641283e-20,
+    "garmanKlass": 1.8973538018496328e-19,
+    "rogersSatchell": 1.0842021724855044e-19,
+    "yangZhang": 1.3552527156068805e-19,
+    "closeToClose": 2.981555974335137e-19
+  },
+  "drawdownAbsoluteDeltaPct": 0.0,
+  "sourceIndependentlyAuthenticated": false,
+  "causalEffectVerified": false,
+  "networkCalls": 0
+}
