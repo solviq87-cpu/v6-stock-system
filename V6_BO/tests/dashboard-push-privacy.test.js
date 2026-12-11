@@ -103,12 +103,12 @@ test('real public push callbacks retain QQ outcomes with exact signal identity w
  for(const [feishu,mail] of [['rejected','accepted'],['rejected','rejected'],['rejected','timeout'],['timeout','rejected'],['timeout','timeout'],['accepted','timeout']]){
   const mailSucceeds=mail==='accepted';
   const logs=[];
-  const context={S:{config:{qqMail:{}}},redactSecrets:value=>value,extractStockCodes:()=>['000001'],inManualPush:()=>false,isReplica:()=>false,
+  const context={feishuProbeAuthority:()=>({revision:0,epoch:0}),S:{config:{qqMail:{}}},redactSecrets:value=>value,extractStockCodes:()=>['000001'],inManualPush:()=>false,isReplica:()=>false,
    msgGate:()=>({ok:true}),inQuietHours:()=>false,sseSend(){},mailReady:()=>true,feishuReady:()=>true,
    feishuSend:(_text,callback)=>callback(feishu==='accepted',feishu),sendResultUnknown:value=>value==='timeout',
    sendQQMail:()=>mailSucceeds?Promise.resolve():Promise.reject(Error(mail)),
    pushLog:(status,title,extra)=>logs.push({status,title,...extra}),_pushLast:null,console:{log(){},error(){}}};
-  vm.createContext(context);vm.runInContext(src.slice(deliveryStart,deliveryEnd)+'\n'+src.slice(start,end),context);
+  require('./helpers/notice-archive-fixture').createContext(context);vm.runInContext(src.slice(deliveryStart,deliveryEnd)+'\n'+src.slice(start,end),context);
   context.pushAll('000001 fixture market signal',false,{public:true,signalRefs:[reference]});
   await delay(0);
   const attempts=logs.filter(log=>['邮箱','飞书'].includes(log.channel));

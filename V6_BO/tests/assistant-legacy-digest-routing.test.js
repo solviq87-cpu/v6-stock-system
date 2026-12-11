@@ -18,7 +18,7 @@ function fixture(preferences){
     lastPx:new Map(),stocks:[],sectors:[],ztPool:[],ztDay:'20261130',auction:{}};
   const queue=(send,options={})=>{const q=createQueue(send,{...options,now:()=>f.now,minGap:0,
     sleep:(_ms,callback)=>f.waits.push(callback),setTimer:()=>1,clearTimer(){}});f.queues.push(q);return q;};
-  const c=vm.createContext({Date:Clock,require:realRequire,structuredClone,process:{env:{}},S,
+  const c=require('./helpers/notice-archive-fixture').createContext({Date:Clock,require:realRequire,structuredClone,process:{env:{}},S,
     userConfigStore:{verify(){f.verify++;if(f.verifyHook)f.verifyHook();return 1;}},
     assistantSettings:realRequire('./src/server/investment-assistant-settings'),assistantLegacySettings:()=>({}),
     investmentAssistantRuntime:()=>({tick:async()=>{f.ticks++;}}),

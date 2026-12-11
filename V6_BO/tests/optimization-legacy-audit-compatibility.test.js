@@ -110,3 +110,8 @@ test('legacy atomic journal gate rejects bypass, wrong file, comment decoy and p
   assert.equal(result.code,1);assert.ok(result.failures.some(message=>message.includes('pushlog.json 走原子写')));
  }
 });
+
+test('legacy atomic audit rejects a non-atomic push-log writer after original preservation',()=>{
+ const result=check(changed(server, 'atomicWrite(PUSH_LOG_FILE, JSON.stringify(PUSH_LOG.slice(0, dataCapOf(\'pushLog\'))))', 'fs.writeFileSync(PUSH_LOG_FILE, JSON.stringify(PUSH_LOG.slice(0, dataCapOf(\'pushLog\'))))'));
+ assert.equal(result.code,1);assert.ok(result.failures.some(message=>message.includes('pushlog.json 走原子写')));
+});

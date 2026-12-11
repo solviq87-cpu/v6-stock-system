@@ -17,7 +17,7 @@ function fixture(t,{deferPrivate=false}={}){
  class Clock extends Date{constructor(...args){super(...(args.length?args:[clock]));}static now(){return clock;}}
  const journal={...Journal,captureProviderBatch:(p,raw)=>Journal.captureProviderBatch(p,raw,{now:clock}),
   readJournal:p=>Journal.readJournal(p,{now:clock})};
- const c=vm.createContext({Date:Clock,fs,path,__dirname:baseDir,process:{env:{V6_NEWS_EVIDENCE_DIR:root}},
+ const c=require('./helpers/notice-archive-fixture').createContext({Date:Clock,fs,path,__dirname:baseDir,process:{env:{V6_NEWS_EVIDENCE_DIR:root}},
   userConfigStore:{verify:()=>0},
   require:name=>name==='./src/core/news-evidence-journal'?journal:realRequire(name),console:{log(){},warn(){},error(){}},
   S:{config:{},stocks:[],sectors:[{name:'示例板块'},{name:'其他板块'}],secStocks:new Map(),

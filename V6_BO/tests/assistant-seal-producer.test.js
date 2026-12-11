@@ -24,7 +24,7 @@ function fixture({preferences,reason=''}={}){
     ztPoolFetchOk:true,ztPoolSourceStatus:{status:'ready',requestedTradeDate:'2026-11-30',sourceTradeDate:'2026-11-30',receivedAt:NOW-1000}};
   const queue=(send,options={})=>{const q=createQueue(send,{...options,now:()=>f.now,minGap:0,
     sleep:(_ms,callback)=>f.waits.push(callback),setTimer:()=>1,clearTimer(){}});f.queues.push(q);return q;};
-  const c=vm.createContext({Date:Clock,require:realRequire,structuredClone,Buffer,process:{env:{}},S,
+  const c=require('./helpers/notice-archive-fixture').createContext({Date:Clock,require:realRequire,structuredClone,Buffer,process:{env:{}},S,
     SignalEvidence:realRequire('./src/core/signal-evidence-chain'),
     userConfigStore:{verify(){f.configReads++;if(!f.configAvailable)throw Error('isolated unavailable original config');return 1;}},
     HD:{get raw(){f.privateReads++;return {items:[{code:'000001'}]};}},

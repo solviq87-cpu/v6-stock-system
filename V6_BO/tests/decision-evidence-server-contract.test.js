@@ -89,7 +89,7 @@ async function setup(t) {
     S: {lastPx: new Map([[plan.code, {wireQuote: wire, p: wire.price, t: now, quoteAt: wire.quoteAt}]]),
       stocks: [wire], candidatePool: [wire], trendPool: [], ztCodes: new Set(), klines: new Map()}
   };
-  vm.createContext(context);
+  require('./helpers/notice-archive-fixture').createContext(context);
   vm.runInContext([
     section('const isContinuousTrading = (at = new Date()) => {', '// 收盘后（交易日15:00之后）'),
     section('function marketDisplaySession(now=Date.now()) {', 'function sessionAuctionDisplay('),
@@ -270,7 +270,7 @@ test('production holding-risk classification requires a committed stop or target
     assert.equal(delivery.signalRefs[0].signalId, alert.id);
     assert.equal(fs.readFileSync(x.authorityFile, 'utf8'), before);
     const gate = {todayStr: () => '20261125', envCold: () => false, _govCfg: () => 0};
-    vm.createContext(gate);
+    require('./helpers/notice-archive-fixture').createContext(gate);
     vm.runInContext(section('const MSG_CAP = ', '// ⛔⛔ 返回值语义'), gate, {filename: 'production-message-quota-contract.js'});
     gate.msgGate('═══ 普通信息 ═══', false); // Consume the unchanged one-message bucket.
     assert.equal(gate.msgGate(message, false).kind, holdingRisk ? '日报' : '其它');
@@ -319,7 +319,21 @@ function privatePushHarness({requiresNewsReview = false} = {}) {
         reviews: [{code: '600000', status: newsAllowed ? 'clear' : 'blocked', reason: '核验回执', matches: []}]};
     },
     feishuChannel:()=>({secret:'',revision:0}), feishuSecId: () => 'isolated-private-queue',
-    _fsPrivateQueue: {send(job, callback, options) { queued.push({text: job.text, options, job, callback}); }},
+    _fsPrivateQueue: {send(job, callback, options) {
+      assert.notEqual(options.onQueued(),false,'mock queue must confirm its original archive admission');
+      const item={text:job.text,job,reviewed:false};
+      item.options={...options,beforeSend(){const result=options.beforeSend();item.reviewed=result===true||result?.ok===true;return result;}};
+      item.callback=(ok,msg)=>{
+        if(ok===true&&msg==='ok'){
+          if(!item.reviewed)assert.notEqual(item.options.beforeSend()?.ok,false,'mock transport retains the original final review');
+          assert.equal(job.archiveAdmission.transportStarting(),true);
+          const attempt=job.deliveryAudit.attempt(),saved=job.archiveAdmission.attemptResult(ok,msg);
+          job.deliveryAudit.receipt(attempt,saved.ok?'accepted':'unknown');callback(saved.ok,saved.msg);return;
+        }
+        callback(ok,msg);
+      };
+      queued.push(item);
+    }},
     feishuSend() { assert.fail('private hook must never reach the public bot'); },
     sendQQMail() { assert.fail('private hook must never reach email'); }
   };
@@ -329,7 +343,7 @@ function privatePushHarness({requiresNewsReview = false} = {}) {
     const a = source.indexOf('function ' + name + '('), b = source.indexOf('\n}\n', a) + 2;
     assert.ok(a >= 0 && b > a); return source.slice(a, b);
   };
-  vm.createContext(context);
+  require('./helpers/notice-archive-fixture').createContext(context);
   vm.runInContext([extract('freezeNewsRecommendationRows'), extract('feishuProbeAuthority'), extract('feishuSendPrivate'), source.slice(start, end)].join('\n'),
     context, {filename: 'production-pushAll-contract.js'});
   return {context, queued, checks, logs, releases: () => releases, setNews: value => { newsAllowed = value; }};
@@ -367,12 +381,17 @@ test('actual pushAll preserves original news rejection before the caller hook, b
   assert.equal(push.context.pushAll('600000 计划条件观察', false, {private: true, beforeSend: caller}), true);
   assert.equal(push.queued.length, 1); const queued = push.queued[0].options;
   push.checks.length = 0; assert.equal(queued.beforeSend().ok, true); assert.deepEqual(push.checks, ['news', 'caller']);
+  assert.equal(push.queued[0].job.archiveAdmission.transportStarting(),true);
+  push.queued[0].job.archiveAdmission.attemptResult(false,'HTTP 429 too many requests');
   push.setNews(false); push.checks.length = 0;
   const denied = queued.beforeSend();
   assert.equal(denied.ok, false); assert.match(denied.why, /新闻避险/); assert.deepEqual(push.checks, ['news']);
   assert.equal(callerAllowed, true); // A caller's true result cannot override the news gate.
-  push.setNews(true); callerAllowed = false; push.checks.length = 0;
-  assert.equal(queued.beforeSend().ok, false); assert.deepEqual(push.checks, ['news', 'caller']);
+  const next=privatePushHarness({requiresNewsReview:true});let nextAllowed=true;
+  const nextCaller=()=>{next.checks.push('caller');return {ok:nextAllowed,why:'原计划已过期'};};
+  assert.equal(next.context.pushAll('600000 下一原计划观察',false,{private:true,beforeSend:nextCaller}),true);
+  nextAllowed=false;next.checks.length=0;
+  assert.equal(next.queued[0].options.beforeSend().ok,false);assert.deepEqual(next.checks,['news','caller']);
   const initiallyBlocked = privatePushHarness({requiresNewsReview: true}); initiallyBlocked.setNews(false);
   assert.equal(initiallyBlocked.context.pushAll('600000 计划条件观察', false, {private: true,
     beforeSend: () => assert.fail('caller must not run before an initial news rejection')}), false);

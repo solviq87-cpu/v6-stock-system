@@ -23,7 +23,7 @@ function fixture({preferences,holdings=[],watchlist=[]}={}){
     stocks:[{code:'000001',name:'隔离甲股'},{code:'600000',name:'隔离乙股'}],sectors:[{name:'银行'},{name:'新能源'}]};
   const queue=(send,options={})=>{const q=createQueue(send,{...options,now:()=>f.now,minGap:0,
     sleep:(_ms,callback)=>f.waits.push(callback),setTimer:()=>1,clearTimer(){}});f.queues.push(q);return q;};
-  const c=vm.createContext({Date:Clock,require:realRequire,structuredClone,process:{env:{}},S,
+  const c=require('./helpers/notice-archive-fixture').createContext({Date:Clock,require:realRequire,structuredClone,process:{env:{}},S,
     userConfigStore:{verify(){f.configReads++;return f.revision;}},
     HD:{get raw(){f.privateReads++;return {items:f.holdings};}},fastStockWatch:{read(){f.privateReads++;return f.watch;}},
     FSQ:{createQueue:queue},feishuTransportScheduler:{schedule:slot=>f.slots.push(slot)},

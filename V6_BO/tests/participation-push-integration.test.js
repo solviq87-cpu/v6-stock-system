@@ -53,7 +53,7 @@ function scenario(t,preferences={}){
       if(name.startsWith('./src/'))return require('../'+name.slice(2));
       throw Error('Unexpected integration module or network access: '+name);
     }};
-  const c=vm.createContext(context);
+  const c=require('./helpers/notice-archive-fixture').createContext(context);
   for(const name of ['prepareRecommendationDelivery','extractStockCodes','pushAll','participationNotificationAllowed','bindParticipationRows','sendResultUnknown'])
     vm.runInContext(fn(name),c);
   vm.runInContext(section('const MSG_CAP =','// ⛔⛔ 返回值语义'),c);

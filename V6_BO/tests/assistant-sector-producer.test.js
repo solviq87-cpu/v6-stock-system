@@ -28,7 +28,7 @@ function fixture({preferences,withPicks=false,priorLog=[]}={}){
     receivedAt:NOW,mode:'public-live-unverified',quoteSource:'isolated-original',canNotify:true,amount:1e8,volume:10000,ts:NOW}];
   const queue=(send,options={})=>{const q=createQueue(send,{...options,now:()=>f.now,minGap:0,
     sleep:(_ms,callback)=>f.waits.push(callback),setTimer:()=>1,clearTimer(){}});f.queues.push(q);return q;};
-  const c=vm.createContext({Date:Clock,require:realRequire,structuredClone,process:{env:{}},S,
+  const c=require('./helpers/notice-archive-fixture').createContext({Date:Clock,require:realRequire,structuredClone,process:{env:{}},S,
     userConfigStore:{verify(){f.configReads++;return 1;}},
     HD:{get raw(){f.privateReads++;return {items:[]};}},fastStockWatch:{read(){f.privateReads++;return [];}},
     FSQ:{createQueue:queue},feishuTransportScheduler:{schedule:slot=>f.slots.push(slot)},

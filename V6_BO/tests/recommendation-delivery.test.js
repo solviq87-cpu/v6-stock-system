@@ -8,7 +8,7 @@ function fn(name){const a=source.indexOf('function '+name+'('),b=source.indexOf(
 function engine(){
  let now=at;const sends=[],logs=[],releases=[];
  class Clock extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}}
- const c=vm.createContext({Date:Clock,require:createRequire(serverPath),structuredClone,process:{env:{}},console:{log(){},error(){},warn(){}},S:{config:{}},
+ const c=require('./helpers/notice-archive-fixture').createContext({Date:Clock,require:createRequire(serverPath),structuredClone,process:{env:{}},console:{log(){},error(){},warn(){}},S:{config:{}},
   userConfigStore:{verify:()=>0},
   HD:{raw:{items:[]}},fastStockWatch:{read:()=>[]},setTimeout:()=>({isolated:true}),clearTimeout(){},
   FSQ:{createQueue:(send,options)=>require('../feishuq').createQueue(send,{...options,minGap:0,sleep:(_ms,callback)=>callback()})},
