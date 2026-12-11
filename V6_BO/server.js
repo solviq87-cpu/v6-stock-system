@@ -10470,26 +10470,19 @@ function govFoot() {
 const PUSH_LOG = [];
 const PUSH_LOG_FILE = path.join(__dirname, 'pushlog.json');
 // ④ 本地耐久化（用户「先连本地看看效果再决定」）：pushlog 每次 flush 同时镜像到本地 durable/ 目录，
-//    启动时把 durable 副本合并回内存（按 ts+标题+状态+原通道 去重）。分段原件档案独立于当前投影。
+//    启动时把 durable 副本合并回内存（按 ts+标题+状态 去重），恢复被 500 容量上限裁掉的早期证据。
 //    本地副本在用户机器磁盘上随进程重启/回收存活——先本地验证，再决定是否上云。
 const DURABLE_DIR = path.join(__dirname, 'durable');
-const PUSH_LOG_ARCHIVE = require('./src/server/pushlog-original-archive').createPushLogArchive(path.join(DURABLE_DIR, 'pushlog-original-audit.json'));
-function archivePushLog(records = PUSH_LOG) {
-  try { return PUSH_LOG_ARCHIVE.capture(records); }
-  catch (e) { console.error('[pushlog] 原件归档失败，暂停裁减/覆盖:', e && e.message); return false; }
-}
 function mirrorDurable() {
   try {
-    if (typeof archivePushLog === 'function' && !archivePushLog()) return false;
     if (!fs.existsSync(DURABLE_DIR)) fs.mkdirSync(DURABLE_DIR, { recursive: true });
-    atomicWrite(path.join(DURABLE_DIR, 'pushlog.json'), JSON.stringify(PUSH_LOG)); // 当前投影；完整原记录另存 pushlog-original-audit.json 及其分段
+    atomicWrite(path.join(DURABLE_DIR, 'pushlog.json'), JSON.stringify(PUSH_LOG)); // ⛔ durable 不裁容量，保留全量历史（运行时 pushLogFlush 与入队处已按 cap 裁）
     atomicWrite(path.join(DURABLE_DIR, 'marketBeta.json'), JSON.stringify(S.marketBeta || {}));
   } catch (e) { console.error('[durable] 镜像失败（本地耐久降级，不影响主流程）:', e && e.message); }
 }
-// 当前投影按天清理；清理前必须先将完整原记录写入分段审计档案。
+// ④-bis 防止 durable/ 文件无限增长：按天清理超期流水（保留最近 N 天；durable 已存全量）
 function purgePushLogOlderThan(days) {
   try {
-    if (typeof archivePushLog === 'function' && !archivePushLog()) return;
     const cutoff = Date.now() - (Number(days) || 14) * 86400000;
     const before = PUSH_LOG.length;
     const kept = PUSH_LOG.filter(r => Number(r && r.ts) >= cutoff);
@@ -10505,7 +10498,6 @@ function purgePushLogOlderThan(days) {
 //    现在落盘保留 500 条，跨重启可追溯；写盘做 3 秒节流，避免高频推送把磁盘写爆。
 let _pushLogTimer = null;
 function pushLogFlush() {
-  if (typeof archivePushLog === 'function' && !archivePushLog()) return false;
   const saved=atomicWrite(PUSH_LOG_FILE, JSON.stringify(PUSH_LOG.slice(0, dataCapOf('pushLog'))));
   if(saved===true)try{Object.defineProperty(PUSH_LOG,'readRevision',{value:(PUSH_LOG.readRevision||0)+1,writable:true,configurable:true});}catch{/* A read hint cannot interrupt original persistence. */}
   mirrorDurable(); // ④ 每次落盘同步镜像到本地 durable/（失败静默降级）
@@ -10530,26 +10522,22 @@ try {
   //      · 下一次 flush 用「仅本次进程的新记录」整体覆盖磁盘 → 旧记录被静默销毁。
   //    容量不在这里裁：pushLogFlush（L6881）与入队处（L6917）都在**运行时**按 dataCapOf 裁，
   //    载入阶段全量进内存、由运行时统一收敛，避免同一容量两个口径。
-  if (Array.isArray(_loaded)) {
-    if (typeof archivePushLog === 'function') archivePushLog(_loaded);
-    for (const _r of _loaded) PUSH_LOG.push(_r);
-  }
+  if (Array.isArray(_loaded)) for (const _r of _loaded) PUSH_LOG.push(_r);
   console.log('[pushlog] 已载入历史推送流水 ' + PUSH_LOG.length + ' 条');
 } catch (e) { console.error('[pushlog] ⚠️ 载入推送流水失败（面板流水与 tier-2 判据将降级）:', e && e.message); }
 // ④ 本地耐久化：把 durable/ 镜像副本合并回内存（启动恢复被 500 容量裁掉的早期证据）。
-//    去重键=ts+标题+状态+原通道；原输入先存分段档案，当前投影沿用已有载入优先级。
+//    去重键=ts+标题+状态，durable 与 pushlog.json 重复部分只算一次，绝不整文件覆盖。
 // ⛔⛔ 2026-10-15 hu 轮修（hi 轮同款 TDZ 漏在这条）：原来合并时传 dataCapOf('pushLog') 裁容量，
 //    而这是**模块初始化期**的顶层调用 —— dataCapOf 函数体读后置 const DATA_CAP，撞 TDZ，
 //    ReferenceError 被 catch 吞成「降级」→ 每次启动 durable 合并都静默失败，镜像里的早期证据
 //    一条都没恢复回来（server.log 每次启动都有 [durable] ⚠️，连续潜伏多日没人发现）。
 //    修法与 hi 轮 pushlog 载入同原则：**载入期不裁容量**，全量并进内存，由运行时统一收敛
-//    （运行期只在独立原件归档成功后按 dataCapOf 裁减当前投影）。
+//    （pushLogFlush L6881 与入队处 L6917 都按 dataCapOf 裁，同一容量一个口径）。
 //    注意：内存里全量留存到首次 flush 为止 —— 这正是启动幂等快照（_bootHadTodayLog）需要的窗口。
 try {
   const _dp = path.join(DURABLE_DIR, 'pushlog.json');
   const _dur = readJsonSafe(_dp, 'durable/pushlog.json（本地耐久副本）');
   if (Array.isArray(_dur) && _dur.length) {
-    if (typeof archivePushLog === 'function') archivePushLog(_dur);
     const _before = PUSH_LOG.length;
     // helper 缺省 cap=500；两个已读数组的总长覆盖完整去重并集，不在启动期裁历史。
     // 不读取后置 DATA_CAP；运行期 pushLog/flush 的原容量和压实规则保持不变。
@@ -10564,7 +10552,7 @@ try {
 // ⛔ 延迟 15 秒而不是立刻跑：这里是**模块初始化期**，dataCapOf 此刻还在 TDZ 里
 //   （hi 轮同款坑），立即调用会被吞成"裁剪没生效"。15 秒后模块早已初始化完毕。
 setTimeout(() => { try { compactPushLog(); } catch (e) { console.error('[pushlog] ⚠️ 启动压实失败（降级）:', e && e.message); } }, 15000);
-// 启动后仅清理有独立原件档案的当前投影（保留最近 14 天）。
+// ⛔ ic 轮：durable 已存全量，启动后清理超期流水防止文件无限增长（保留最近 14 天）
 setTimeout(() => { try { purgePushLogOlderThan(14); } catch (e) { console.error('[pushlog] ⚠️ 启动清理超期流水失败:', e && e.message); } }, 20000);
 function pushTitle(text) {
   const s = String(text || '').replace(/<[^>]+>/g, '');
@@ -10618,7 +10606,7 @@ function pushIsOutStatus(st) {
 //      ⛔ ts **保持首次发生时刻**、不随合并改写 —— 数组的物理顺序就是时间倒序，
 //        pushLogCoversToday 靠「最老一条的 ts 属于哪天」判证据是否覆盖今天，
 //        若把 ts 改写成最新时刻，最老那格会凭空变成"今天"，判据当场失真。
-//      仅合并本地无通道的诊断噪音；发送失败、原通道与deliveryAudit逐次保留。
+//      ⛔ 只合并不外发的（拦截/静默/副本/未配置/失败）；✅ 送达每条都是真实发送事件，绝不合并。
 //   ③ 容量裁剪保护送达证据：超容时**先丢非送达类**，真送达记录最后才丢。
 //      旧的 `PUSH_LOG.length = cap` 一刀切，丢谁完全看谁老 —— 而噪音比送达多一个数量级，
 //      结果就是早上那条 ✅ 被 60 秒一轮的拦截记录挤出证据池（重复推送的物理根因）。
@@ -10629,13 +10617,11 @@ function pushIsOutStatus(st) {
 //        噪音最快 30 秒一条，5 分钟一压，最坏也就多留 10 条，远到不了 500 上限。
 function compactPushLog() {
   try {
-    if (typeof archivePushLog === 'function' && !archivePushLog()) return;
-    // ── 第一步：原件已存，当前投影仅合并本地诊断噪音 ──
+    // ── 第一步：合并噪音（同 status + 同 title + 同日 → 只留一条，累加 n）──
     const seen = new Map();
     for (let i = PUSH_LOG.length - 1; i >= 0; i--) {          // 从最老往新走：保留最老那条（ts 最早）
       const r = PUSH_LOG[i];
-      if (!r || pushIsOutStatus(r.status) || r.channel || r.error || r.deliveryAudit ||
-          String(r.status || '').indexOf('失败') >= 0 || String(r.status || '').indexOf('未送达') >= 0) continue;           // ✅ 送达绝不合并
+      if (!r || pushIsOutStatus(r.status)) continue;           // ✅ 送达绝不合并
       const ds = dayKeyOf(Number(r.ts) || 0);
       if (!ds) continue;
       const key = ds + '\u0001' + String(r.status || '') + '\u0001' + String(r.title || '');
@@ -10677,9 +10663,8 @@ function pushLog(status, text, extra) {
     // ⛔ du 轮：上限走登记（这份流水是「今天已发」唯一的落盘证据，容量变了必须一处生效）
     // ⛔ hw 轮：写入路径**保持原样不动**（十几个守门套件把它的函数体抠出来用 new Function
     //    真跑，往里加任何新符号都会让沙箱 ReferenceError、被 catch {} 吞成"一条没记"）。
-    //    超容裁减前额外归档原件；归档失败保留内存和磁盘原件，不能以投影覆盖代成功。
-    if (PUSH_LOG.length > dataCapOf('pushLog') &&
-        (typeof archivePushLog !== 'function' || archivePushLog())) PUSH_LOG.length = dataCapOf('pushLog');
+    //    降噪与证据保护改由 compactPushLog（启动 + 每 5 分钟）承担，效果一样、零侵入。
+    if (PUSH_LOG.length > dataCapOf('pushLog')) PUSH_LOG.length = dataCapOf('pushLog');
     // ⛔⛔ 2026-10-08 彻底修（重复推送链条的最后一环）：
     //    这些 ✅ 记录是「今天已经发过没」的**唯一落盘证据**，而写盘原本一律 3 秒节流 ——
     //    复盘 15:30 刚送达，紧接着就发布/重启（一天发好几个版本是常态），那条 ✅ 还没落盘
@@ -20933,7 +20918,6 @@ async function init() {
   await initStep('云端推送流水恢复', async () => {
     const cloudRows = await CLOUD.loadPushLogFromCloud(14);
     if (cloudRows && cloudRows.length) {
-      if (!archivePushLog(PUSH_LOG) || !archivePushLog(cloudRows)) return;
       const before = PUSH_LOG.length;
       const merged = mergePushLogs(PUSH_LOG, cloudRows, dataCapOf('pushLog'));
       PUSH_LOG.length = 0;
