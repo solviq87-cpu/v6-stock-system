@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "researchId": "QS-REAL-OHLC-01",
+  "purpose": "同一已归档日线窗口的波动估计口径比较，不验证策略或市场规律",
+  "source": {
+    "symbol": "600000",
+    "provider": "tencent",
+    "status": "observed-unverified",
+    "runId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+    "archiveSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67",
+    "archivePath": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+    "receivedAt": 1796043950980,
+    "sourceTimestamp": null,
+    "supplierFinalityConfirmed": false
+  },
+  "clocks": {
+    "originalResearchCutoff": 1796043998199,
+    "calculatedOn": "2026-12-11",
+    "retrospective": true,
+    "historicalSignalTimeCertified": false
+  },
+  "method": {
+    "formulaVersion": "fayo-ohlc-volatility-v1",
+    "formulaFingerprint": "2780dfccfff23229a8270b363a7858bb9aebe44d463d4fca62dbfaf2f5c20103",
+    "implementationSha256": "596b83a8f8e1cb58e201a069f74f7c72b7d3e10110add32739573564786d5434",
+    "diagnosticImplementationFingerprint": "8506522eb06a1cae30ca093238c78809ffb73f48e86cc8a030cc70cb9b36f2f0",
+    "priceBasis": "unadjusted",
+    "unit": "daily log-return variance (decimal squared)",
+    "formulas": {
+      "parkinson": "mean(log(H/L)^2)/(4*log(2))",
+      "garmanKlass": "mean(0.5*log(H/L)^2-(2*log(2)-1)*log(C/O)^2)",
+      "rogersSatchell": "mean(log(H/O)*log(H/C)+log(L/O)*log(L/C))",
+      "yangZhang": "sampleVariance(log(O/Cprev))+k*sampleVariance(log(C/O))+(1-k)*RS; k=0.34/(1.34+(n+1)/(n-1))",
+      "closeToClose": "sampleVariance(log(C/Cprev)), ddof=1",
+      "realizedClosePath": "sum(log(C/Cprev)^2); aggregate squared daily log returns, NOT tick-realized volatility",
+      "highLowSpread": "Corwin-Schultz (2012), raw two-day adjacent ranges; exclude price-limit/flat and prior close outside next range. Bps=20000*tanh(max(alpha,0)/2); split unknown limit coverage.",
+      "decomposition": "r=o+c; sum(r^2)=sum(o^2)+sum(c^2)+2*sum(o*c)",
+      "ulcer": "sqrt(mean((100*(C/runningPeak-1))^2)), includes initial close",
+      "empiricalES5": "negative mean simple return over lowest 5% empirical mass, fractional boundary; >=5 tail-equivalent observations required"
+    }
+  },
+  "coverage": {
+    "providedBars": 120,
+    "admittedBars": 120,
+    "excludedBars": 0,
+    "missingExchangeSessions": null,
+    "calendarCoverageCertified": false,
+    "firstBarIsReference": true,
+    "returnObservations": 119,
+    "independentMatureEffectSamples": 0,
+    "scope": "单股原归档窗口，不是全市场或2026年12月样本"
+  },
+  "sample": {
+    "referenceDate": "2026-06-05",
+    "from": "2026-06-08",
+    "to": "2026-11-30",
+    "returnObservations": 119,
+    "rangeObservations": 119,
+    "periodsPerYear": 252,
+    "calendarCoverageCertified": false,
+    "availabilityClocksProvidedForEveryBar": true
+  },
+  "estimates": {
+    "parkinson": {
+      "id": "fayo.volatility.parkinson.v1",
+      "formula": "mean(log(H/L)^2)/(4*log(2))",
+      "assumptions": "日内连续价格、零漂移近似；不计隔夜跳空",
+      "dailyVariance": 0.00019513322101448937,
+      "annualizedVolatilityPct": 22.175114812701946
+    },
+    "garmanKlass": {
+      "id": "fayo.volatility.garmanKlass.v1",
+      "formula": "mean(0.5*log(H/L)^2-(2*log(2)-1)*log(C/O)^2)",
+      "assumptions": "日内连续价格、零漂移近似；不计隔夜跳空",
+      "dailyVariance": 0.00019263890118785047,
+      "annualizedVolatilityPct": 22.032930603834416
+    },
+    "rogersSatchell": {
+      "id": "fayo.volatility.rogersSatchell.v1",
+      "formula": "mean(log(H/O)*log(H/C)+log(L/O)*log(L/C))",
+      "assumptions": "允许日内漂移；不计隔夜跳空，仍依赖连续价格假设",
+      "dailyVariance": 0.0001898968203425981,
+      "annualizedVolatilityPct": 21.8755568446462
+    },
+    "yangZhang": {
+      "id": "fayo.volatility.yangZhang.v1",
+      "formula": "sampleVariance(log(O/Cprev))+k*sampleVariance(log(C/O))+(1-k)*RS; k=0.34/(1.34+(n+1)/(n-1))",
+      "assumptions": "结合隔夜、开收及RS窗口估计；有限样本、价格限制和微观结构仍有偏差",
+      "dailyVariance": 0.00021935760768013722,
+      "annualizedVolatilityPct": 23.511298801936608
+    },
+    "closeToClose": {
+      "id": "fayo.volatility.closeToClose.v1",
+      "formula": "sampleVariance(log(C/Cprev)), ddof=1",
+      "assumptions": "日收盘对数收益的样本方差，不是逐笔实现波动",
+      "dailyVariance": 0.00021842266373085458,
+      "annualizedVolatilityPct": 23.461140479562232
+    }
+  },
+  "decomposition": {
+    "overnightVariance": 0.00002853287066162497,
+    "intradayVariance": 0.00019632932746885035,
+    "overnightSquared": 0.0037803319351026395,
+    "intradaySquared": 0.02398924157983222,
+    "crossTerm": -0.0019260829259423254,
+    "realizedClosePath": 0.025843490588992532,
+    "reconciliationError": 0
+  },
+  "pathRisk": {
+    "ulcerIndexPct": 5.001683987179968,
+    "maxDrawdownPct": 10.961737331954502,
+    "maxUnderwaterObservedBars": 49,
+    "ongoingUnderwaterObservedBars": 6,
+    "completedUnderwaterObservedBars": [
+      1,
+      32,
+      49,
+      5,
+      2,
+      1,
+      2
+    ],
+    "empiricalES5LossPct": 3.194457851287221,
+    "tailEquivalentObservations": 5.95,
+    "tailStatus": "descriptive-only",
+    "note": "ES为损失符号，所有尾部仍上涨时可以为负；无成交/净费用认证，不是账户净值或交易建议"
+  },
+  "comparisons": {
+    "benchmark": "同一原始窗口的收盘到收盘样本方差；不是市场指数或策略收益基准",
+    "independentEffectVerified": false
+  },
+  "explanation": {
+    "conclusion": "同一组日线可以得到不同波动估计；它们衡量的价格变化范围和假设不同，不能据此挑选最优预测器。",
+    "support": "使用相同119个相邻观测并保留原始取得时点；隔夜与日内平方变化及交叉项按原公式对账。",
+    "opposition": "只有单股单窗，供应商定稿和完整交易日历未独立认证；不能外推全市场或解释机构行为。",
+    "unknown": "无独立成熟前向策略样本、实际成交和成本证据，不评价可获收益、因果或上涨概率。",
+    "followup": "取得合法且同口径的更多证券/独立时期与修订版本、交易日覆盖及外部复核后重新评价。",
+    "applicability": "仅对该已封存窗口作事后描述性口径比较",
+    "notApplicable": "实时行情、近期12月市场分类、订单流、策略升级及交易决策"
+  },
+  "consumer": {
+    "backend": "runEvolutionDiagnostics.volatilityResearch",
+    "frontend": "public/nova/evolution-view.js",
+    "artifact": "REAL_OHLC.md",
+    "formalDeploymentVerified": false,
+    "continuousUpdateVerified": false
+  },
+  "checks": {
+    "archiveHashVerified": true,
+    "prefixDeterministic": true,
+    "networkCalls": 0,
+    "externalMessages": 0
+  },
+  "researchOnly": true,
+  "canTrade": false,
+  "canNotify": false,
+  "autoPromotion": false
+}
