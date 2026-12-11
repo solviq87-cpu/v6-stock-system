@@ -1,0 +1,41 @@
+{
+  "task": "DTL03/05/31/60.C-native-admission",
+  "claim": 7620060233,
+  "originalCounterexampleEvidence": 7617225508,
+  "baseline": "6fa0dc8ae3217b9a6fed0f7d41016e251dd7835d",
+  "originalNineAuditRerun": false,
+  "affectedFirstRun": {
+    "tests": 43,
+    "pass": 43,
+    "fail": 0,
+    "skip": 0,
+    "cancel": 0
+  },
+  "finalChangedAndAddedControls": {
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "skip": 0,
+    "cancel": 0
+  },
+  "status": "code-complete",
+  "deployed": false,
+  "formalStrategyParametersChanged": false,
+  "files": [
+    {
+      "path": "V6_BO/src/core/native-strategy-daily-runner.js",
+      "bytes": 18489,
+      "sha256": "9d01e04455e8dd0888e078474ee1f442ec1efa232a535b99cd010668a7d71cc4"
+    },
+    {
+      "path": "V6_BO/src/strategy/model-evidence-clock.js",
+      "bytes": 3775,
+      "sha256": "f78a06c3baae1cb1edd3614c5e81123ece577b4109ebb98141db6838d8ce0f40"
+    },
+    {
+      "path": "V6_BO/tests/native-history-admission.test.js",
+      "bytes": 3521,
+      "sha256": "6311fd1baa0929eed4cfc4deaf711e74392688e4a14693fa1d8872c9e05f3bdf"
+    }
+  ]
+}
