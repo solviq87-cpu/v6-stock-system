@@ -258,6 +258,7 @@ function frozenPickStrategyEvaluation(reviews,{asOf,expectedDays=[],sourceStatus
 function frozenProducerStrategyEvaluation(reviews,{asOf,expectedDays=[]}={}){
  const S=require('./research-workspace-store'),producers=new Set(['candidate-pool','trend-pool','ztPre','trendScan','steadyUp','yier','lianban']);
  const {originalWindowObserved}=require('./pick-review-diagnostics');
+ const {matchesRegisteredProducerTask}=require('./pick-producer-freeze');
  const {isAShareCalendarDate}=require('./a-share-calendar');
  const identities=new Map();let invalidRows=0,sourceUnavailableDays=0;
  const projected=(Array.isArray(reviews)?reviews:[]).map(review=>{
@@ -275,7 +276,7 @@ function frozenProducerStrategyEvaluation(reviews,{asOf,expectedDays=[]}={}){
     ruleFingerprint:cohort,rule:'independent-published-selection',strategies:[{id:producers.has(row.producer)?row.producer:'unknown'}],
     windows:(Array.isArray(row.tasks)?row.tasks:[]).map(task=>{
      if(!task||typeof task!=='object'||Array.isArray(task))return {days:null,status:'unverified-original-task'};
-     const registered=valid&&task.prospective===true&&hashOK(task.id)&&[1,3,5,10,20].includes(task.days)&&
+     const registered=valid&&matchesRegisteredProducerTask(row,task,asOf)&&[1,3,5,10,20].includes(task.days)&&
       isAShareCalendarDate(task.target)&&task.target>row.sourceDay&&
       task.dueAt===Date.parse(task.target+'T15:10:00+08:00');
      let status=task.status;

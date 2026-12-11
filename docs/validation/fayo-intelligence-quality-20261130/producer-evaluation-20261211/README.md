@@ -21,7 +21,7 @@
 
 ## 永久接续与本执行线结束条件
 
-本线最后窄修复为 RES-QUANT-CLOSE-01：producer评价复用原 `pick-review-diagnostics.originalWindowObserved`，拒绝未来目标日配旧dueAt、错误收益、异源/无hash回执及不完整长窗口；pending也须原注册身份及真实目标收盘时刻。原窗口算法、任务ID、档案、正式策略及权重不变。原反例失败与修复后证据随本次原PR保存；本次合并后本智能研究执行线正式结束，停止扩展新候选/报告/测试循环，原合法后台任务不因此停用。
+本线最后窄修复为 RES-QUANT-CLOSE-01：producer评价复用原 `pick-review-diagnostics.originalWindowObserved`，拒绝未来目标日配旧dueAt、错误收益、异源/无hash回执及不完整长窗口；pending也须原注册身份及真实目标收盘时刻；复用原producer模块核对完整注册任务体hash和原行身份，目标日与dueAt同时篡改仍不能沿用旧ID。原完整task及factored registration兼容，身份一致性不冒来源真实性。原窗口算法、任务ID、档案、正式策略及权重不变。原反例失败与修复后证据随本次原PR保存；本次合并后本智能研究执行线正式结束，停止扩展新候选/报告/测试循环，原合法后台任务不因此停用。
 
 永久恢复顺序：`npm run context:resume` → 最新dev与AGENTS → #168（RES-QUANT-01/02、CLOSE-01，#997吸收#1005）→ 本节及原quant-20261211的30章缺口。不要重开260模块盘点、重复原53文件开源对标或按已过测试数重算旧182/Radar分母。
 

@@ -68,6 +68,28 @@
         "uncompressedSHA256": "271f5321f56af8d59f91700779054063d811cc8845d88e587666d7a8ba64b7e1",
         "bytes": 3230
       }
+    },
+    "registeredTaskIntegrity": {
+      "baseline": "fa20bc85f6ae5dbd061606546eea3e2c1002b4f9",
+      "beforeFailures": 2,
+      "producerAndHealthPass": 41,
+      "checkExit": 0,
+      "changesOriginalTaskIDs": false,
+      "productionVerified": false,
+      "logs": {
+        "registration-before.tap.gz": {
+          "uncompressedSHA256": "16d11bc156162b7e62596e6dda3fd35f303bf0ad27c02f83e4430d1649444aa1",
+          "bytes": 1972
+        },
+        "registration-after.tap.gz": {
+          "uncompressedSHA256": "8313d4e7782c3eb8f1f5745c0d5f7e2d7ce3a1f409b282537a43a6837f5ecc8b",
+          "bytes": 4520
+        },
+        "registration-check.log.gz": {
+          "uncompressedSHA256": "271f5321f56af8d59f91700779054063d811cc8845d88e587666d7a8ba64b7e1",
+          "bytes": 3230
+        }
+      }
     }
   }
 }
