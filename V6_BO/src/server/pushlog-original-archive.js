@@ -7,7 +7,8 @@ const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof v
  Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
 const recordHash=record=>crypto.createHash('sha256').update(JSON.stringify(canonical(record))).digest('hex');
 const CEILINGS=Object.freeze({maxInputRecords:4096,maxInputBytes:8*1024*1024,maxRecordBytes:256*1024,
- maxPendingRecords:4096,maxPendingBytes:8*1024*1024,maxNodes:100000,maxDepth:32,maxScanEvents:4096,maxScanRecords:100000});
+ maxPendingRecords:4096,maxPendingBytes:8*1024*1024,maxNodes:100000,maxDepth:32,maxScanEvents:4096,maxScanRecords:100000,
+ maxScanBytes:136*1024*1024,maxScanMillis:2000});
 function problem(code){return Object.assign(Error(code),{code});}
 // Inspect data properties before JSON cloning: getters/toJSON, sparse arrays,
 // cycles and non-JSON numbers must not silently change the retained identity.
@@ -72,20 +73,9 @@ function createPushLogArchive(file,options={}){
    // segmented store retains its own inner transaction guard. All writers of
    // this dedicated archive must use this adapter, not append to the store.
    return withAccountLock(file+'.capture',()=>{
-    const state=store.storageFiles();
-    if(state.total>limits.maxScanEvents)throw problem('PUSHLOG_ORIGINAL_SCAN_LIMIT');
     const wanted=new Set(pending.keys()),found=new Set();
-    const cacheValid=state.head===verifiedHead&&state.total===verifiedTotal;
-    if(cacheValid){
-     for(const key of wanted)if(verifiedKeys.has(key))found.add(key);
-    }
-    if(!cacheValid||found.size!==wanted.size){
-     found.clear();let sequence=0,recordCount=0;
-     while(sequence<state.total){
-      // One event, not all history, is retained by the adapter at a time.
-      const page=store.read({afterSequence:sequence,limit:1});
-      if(page.total!==state.total||page.events.length!==1)throw problem('PUSHLOG_ORIGINAL_ARCHIVE_CHANGED');
-      const event=page.events[0];
+    let recordCount=0;
+    const state=store.scan({maxReadBytes:limits.maxScanBytes,maxEvents:limits.maxScanEvents,maxElapsedMs:limits.maxScanMillis,visit:event=>{
       if(event.kind!=='pushlog-original-records'||!Array.isArray(event.records)||!event.records.length)throw problem('PUSHLOG_ORIGINAL_ARCHIVE_INVALID');
       for(const item of event.records){
        if(++recordCount>limits.maxScanRecords)throw problem('PUSHLOG_ORIGINAL_SCAN_LIMIT');
@@ -93,32 +83,32 @@ function createPushLogArchive(file,options={}){
        const key=item.recordHash+':'+item.occurrence;
        if(wanted.has(key)){if(found.has(key))throw problem('PUSHLOG_ORIGINAL_IDENTITY_DUPLICATED');found.add(key);}
       }
-      sequence=event.sequence;
-     }
-    }
+    }});
     for(const key of found){const value=pending.get(key);pending.delete(key);pendingBytes-=value.bytes;}
     // Same full-record hash/occurrence means the same observed original, not a
     // newly certified send attempt. Mirror replay does not increase multiplicity.
     const entries=[...pending];let offset=0,total=state.total,head=state.head;
+    if(entries.length>limits.maxScanRecords-recordCount)throw problem('PUSHLOG_ORIGINAL_SCAN_LIMIT');
     while(offset<entries.length){
      if(total+1>limits.maxScanEvents)throw problem('PUSHLOG_ORIGINAL_SCAN_LIMIT');
      const batch=[];let count=0;
-     while(offset+count<entries.length&&count<100){
-      const candidate=[...batch,entries[offset+count]],records=candidate.map(([,value])=>value.item);
-      const bytes=Buffer.byteLength(JSON.stringify([{sequence:total+1,previousHash:head,
-       kind:'pushlog-original-records',records,fingerprint:'f'.repeat(64)}]));
-      if(bytes>(storeOptions.maxBytes??8*1024*1024))break;
-      batch.push(entries[offset+count]);count++;
+     let bytes=Buffer.byteLength(JSON.stringify([{sequence:total+1,previousHash:head,
+      kind:'pushlog-original-records',records:[],fingerprint:'f'.repeat(64)}]));
+     while(offset+count<entries.length){
+      const candidate=entries[offset+count],nextBytes=bytes+candidate[1].bytes+(count?1:0);
+      if(nextBytes>(storeOptions.maxBytes??8*1024*1024))break;
+      batch.push(candidate);count++;bytes=nextBytes;
      }
      if(!batch.length)throw problem('PUSHLOG_ORIGINAL_EVENT_LIMIT');
      const event=store.append({kind:'pushlog-original-records',records:batch.map(([,value])=>value.item)});
      total=event.sequence;head=event.fingerprint;offset+=count;
      for(const [key,value]of batch){found.add(key);pending.delete(key);pendingBytes-=value.bytes;}
     }
-    const after=store.storageFiles();verifiedKeys=found;verifiedHead=after.head;verifiedTotal=after.total;
+    verifiedKeys=found;verifiedHead=head;verifiedTotal=total;
     return true;
    });
   }catch(error){
+   if(error&&error.code==='AUDIT_SCAN_BUDGET')error=Object.assign(problem('PUSHLOG_ORIGINAL_SCAN_LIMIT'),{cause:error});
    verifiedKeys=new Set();verifiedHead=null;verifiedTotal=-1;
    try{error.pushLogInputBuffered=buffered;}catch{}
    throw error;
