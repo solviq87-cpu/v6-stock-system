@@ -243,6 +243,24 @@
       "path": "V6_BO/tests/dtl-scan-golden-replay.test.js",
       "kind": "原Node测试文件/旧基线固定预期",
       "summary": "实际扫描结果与封存baseline输入/投影hash、counts、独立bar身份、禁止交易通知属性比较，性能不作断言；沿原run-full-regression发现规则"
+    },
+    {
+      "id": "E-ARCHIVED-REPORT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ARCHIVED_DECISIONS.md",
+      "kind": "单次原封存判断中文解释/未重算市场",
+      "summary": "原134相关条件17 pass/28 fail/89 unknown，四正式family均unknown；bazi4行coverageOnly不升级正式判定；四类效果not-evaluable/null"
+    },
+    {
+      "id": "E-ARCHIVED-RESULT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json",
+      "kind": "精确保留原状态/原因/身份/协议",
+      "summary": "134行和24组原reason（含null）原样保留；旧期限1/5/20/60与原五期限1/3/5/10/20分开，数字交集不授权迁移；commit=null不造Git身份"
+    },
+    {
+      "id": "E-ARCHIVED-RUN",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json",
+      "kind": "断网实际解释投影回执",
+      "summary": "退出0、脚本/结果/中文/压缩源及索引hash绑定，原核验完整134行与原reason；仅同档案解释复用，不新市场计算或策略重放"
     }
   ],
   "knownData": [
@@ -2454,12 +2472,14 @@
       "title": "合法零入选与观察机制",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
-      "experimentStatus": "部分合成控制已有实际结果；未代本条完整真实历史实验",
+      "engineeringStatus": "原时点/输入保护继承；新增原decisionAssessment/conditions/原因中文投影可直接复用，未改变正式准入",
+      "experimentStatus": "原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验",
       "dataStatus": {
-        "status": "未核实",
-        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
-        "missing": [],
+        "status": "单次原unknown判断可解释；合法零入选尚未证成",
+        "scope": "600000原11-30一份封存分析；insufficient-evidence/defer和四family unknown，不冒当前市场无机会",
+        "missing": [
+          "本档缺足够必要条件证据；无法仅据unknown区分真实零机会、漏扫或策略故障"
+        ],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -2468,25 +2488,38 @@
         "V6_BO/src/core/historical-validation.js",
         "V6_BO/src/core/paper-replay.js",
         "V6_BO/src/core/bounded-evidence-json.js",
-        "V6_BO/scripts/unified-strategy-project.js"
+        "V6_BO/scripts/unified-strategy-project.js",
+        "V6_BO/docs/validation/digital-twin-20261211/ARCHIVED_DECISIONS.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions.py",
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json"
       ],
       "evidence": [
         "E-DTL-52",
-        "E-DTL-PR"
+        "E-DTL-PR",
+        "E-ARCHIVED-REPORT",
+        "E-ARCHIVED-RESULT",
+        "E-ARCHIVED-RUN"
       ],
       "knownLimits": [
-        "DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。"
+        "DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。",
+        "原17 pass/28 fail是条件状态，不是成功选股/失败信号；research36的100子条件不是100策略。134行相关嵌套，不是134独立样本或共振票数。",
+        "原codeVersion.commit=null，仅指纹可追溯，不能冒已知Git提交；原knownAt/recordedAt保留，不能回填历史交易日已知。",
+        "bazi nativeVerdict回避但4行coverageOnly，正式仍unknown；本解释不能认证合法零入选、正确拒绝或漏扫，也未降低门槛。"
       ],
-      "nextExecutable": "把原输入质量/未知原因接入实验结果，先复用已实证边界，再逐条件验证其余污染/分类场景。",
+      "nextExecutable": "共享原unknown和原reason，不把观察/资料不足变推荐或故障结论；接续原冻结身份及数据责任线补齐门禁证据后再判合法零/异常漏扫。",
       "acceptanceConditions": [
         {
           "id": "29.a",
           "requirement": "辨别市场确实无正式合格机会、异常漏扫、数据不足和策略故障",
-          "verification": "部分工程控制已实证；整条件未验收",
+          "verification": "原封存解释局部已核；整条件未验收",
           "evidence": [
-            "E-DTL-52"
+            "E-DTL-52",
+            "E-ARCHIVED-REPORT",
+            "E-ARCHIVED-RESULT",
+            "E-ARCHIVED-RUN"
           ],
-          "proofLimit": "inputQuality与持仓缺证停止可区分部分未知路径；尚无真实全市场合法零/漏扫/故障完整分母"
+          "proofLimit": "只解释本档insufficient-evidence/defer及原reason；尚不能完成市场合法零、数据不足、漏扫与故障的全部区分。"
         },
         {
           "id": "29.b",
@@ -2583,12 +2616,14 @@
       "title": "全策略独立实验",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "engineeringStatus": "原策略版本/准入/参数字段可从单次封存档案精确复用；未重建策略或执行新全策略回放",
+      "experimentStatus": "原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验",
       "dataStatus": {
-        "status": "部分已定位；本条目标范围未核实",
-        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
-        "missing": [],
+        "status": "一份四family版本/条件档案可用；全部策略独立历史覆盖未验收",
+        "scope": "原四family verdict均unknown；4个bazi条件仅coverageOnly，非全部正式/研究策略独立实验",
+        "missing": [
+          "本档无全部策略独立历史信号/可成交结果及足够评价样本"
+        ],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -2596,13 +2631,23 @@
         "V6_BO/src/core/native-strategy-daily-runner.js",
         "V6_BO/src/core/independent-strategy-attribution.js",
         "V6_BO/src/core/strategy-evidence-replay.js",
-        "V6_BO/src/core/strategy-portfolio-lab.js"
+        "V6_BO/src/core/strategy-portfolio-lab.js",
+        "V6_BO/docs/validation/digital-twin-20261211/ARCHIVED_DECISIONS.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions.py",
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-ARCHIVED-REPORT",
+        "E-ARCHIVED-RESULT",
+        "E-ARCHIVED-RUN"
+      ],
       "knownLimits": [
-        "原统一比较覆盖四原生系统且不授权排名/晋级；不能称全部正式/研究策略公平实绩。原未认证/unknown样本不当失败或合法零。"
+        "原统一比较覆盖四原生系统且不授权排名/晋级；不能称全部正式/研究策略公平实绩。原未认证/unknown样本不当失败或合法零。",
+        "原17 pass/28 fail是条件状态，不是成功选股/失败信号；research36的100子条件不是100策略。134行相关嵌套，不是134独立样本或共振票数。",
+        "原codeVersion.commit=null，仅指纹可追溯，不能冒已知Git提交；原knownAt/recordedAt保留，不能回填历史交易日已知。"
       ],
-      "nextExecutable": "从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败。",
+      "nextExecutable": "保留原family版本/必要门禁与协议身份；沿现有策略实验入口逐策略取得完整可用输入，不把134子条件或四family原unknown称全策略完成。",
       "acceptanceConditions": [
         {
           "id": "31.a",
@@ -2619,20 +2664,35 @@
         {
           "id": "31.c",
           "requirement": "保留原策略版本",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原封存解释局部已核；整条件未验收",
+          "evidence": [
+            "E-ARCHIVED-REPORT",
+            "E-ARCHIVED-RESULT",
+            "E-ARCHIVED-RUN"
+          ],
+          "proofLimit": "本档原family版本、原条件与原协议参数已保留；只是一份封存分析，不代全部正式及研究策略独立历史验证。"
         },
         {
           "id": "31.d",
           "requirement": "保留原参数",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原封存解释局部已核；整条件未验收",
+          "evidence": [
+            "E-ARCHIVED-REPORT",
+            "E-ARCHIVED-RESULT",
+            "E-ARCHIVED-RUN"
+          ],
+          "proofLimit": "本档原family版本、原条件与原协议参数已保留；只是一份封存分析，不代全部正式及研究策略独立历史验证。"
         },
         {
           "id": "31.e",
           "requirement": "保留必要准入条件",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原封存解释局部已核；整条件未验收",
+          "evidence": [
+            "E-ARCHIVED-REPORT",
+            "E-ARCHIVED-RESULT",
+            "E-ARCHIVED-RUN"
+          ],
+          "proofLimit": "本档原family版本、原条件与原协议参数已保留；只是一份封存分析，不代全部正式及研究策略独立历史验证。"
         }
       ],
       "wholeItemAccepted": false
@@ -2732,13 +2792,15 @@
       "originalNumber": "33",
       "title": "多策略共振实验",
       "owner": "DTL（隔离实验）",
-      "taskState": "未开始",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "taskState": "执行中",
+      "engineeringStatus": "原decisionAssessment的agreementIsIndependent=false与相关条件解释已复用，不新造共振计分",
+      "experimentStatus": "原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验",
       "dataStatus": {
-        "status": "部分已定位；本条目标范围未核实",
-        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
-        "missing": [],
+        "status": "原相关条件关系可解释；共振增量效果未评价",
+        "scope": "同一档案134嵌套相关条件/四family unknown，不能当双/三/多策略独立支持票",
+        "missing": [
+          "本档无可用于独立对照的共振信号和成熟效果标签"
+        ],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -2746,13 +2808,24 @@
         "V6_BO/src/core/native-strategy-daily-runner.js",
         "V6_BO/src/core/independent-strategy-attribution.js",
         "V6_BO/src/core/strategy-evidence-replay.js",
-        "V6_BO/src/core/strategy-portfolio-lab.js"
+        "V6_BO/src/core/strategy-portfolio-lab.js",
+        "V6_BO/docs/validation/digital-twin-20261211/ARCHIVED_DECISIONS.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions.py",
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-ARCHIVED-REPORT",
+        "E-ARCHIVED-RESULT",
+        "E-ARCHIVED-RUN"
+      ],
       "knownLimits": [
-        "原统一比较覆盖四原生系统且不授权排名/晋级；不能称全部正式/研究策略公平实绩。原未认证/unknown样本不当失败或合法零。"
+        "原统一比较覆盖四原生系统且不授权排名/晋级；不能称全部正式/研究策略公平实绩。原未认证/unknown样本不当失败或合法零。",
+        "原17 pass/28 fail是条件状态，不是成功选股/失败信号；research36的100子条件不是100策略。134行相关嵌套，不是134独立样本或共振票数。",
+        "原codeVersion.commit=null，仅指纹可追溯，不能冒已知Git提交；原knownAt/recordedAt保留，不能回填历史交易日已知。",
+        "agreementIsIndependent=false为原存状态；不证明双/三/更多共振有效或无效，未产生增量收益研究。"
       ],
-      "nextExecutable": "从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败。",
+      "nextExecutable": "QS/D直接复用“相关条件不作独立票”原解释；待真实独立证据与冻结信号/成熟标签齐备后再作双/三/多策略对照。",
       "acceptanceConditions": [
         {
           "id": "33.a",
@@ -2775,8 +2848,13 @@
         {
           "id": "33.d",
           "requirement": "区分独立证据与同源重复计权",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原封存解释局部已核；整条件未验收",
+          "evidence": [
+            "E-ARCHIVED-REPORT",
+            "E-ARCHIVED-RESULT",
+            "E-ARCHIVED-RUN"
+          ],
+          "proofLimit": "本档相关/嵌套条件与原agreementIsIndependent=false已明确；未完成所有策略同源识别及共振增量研究。"
         }
       ],
       "wholeItemAccepted": false
@@ -3295,12 +3373,15 @@
       "title": "四类样本体系",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "engineeringStatus": "四类样本状态/缺项/重评入口已用原档案与旧评价合同固化解释；未合成标签或新增样本库",
+      "experimentStatus": "四类样本可评价性已实际核查并全部保留not-evaluable/null；未生成四类统计结果或虚构成败标签",
       "dataStatus": {
-        "status": "部分已定位；本条目标范围未核实",
-        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
-        "missing": [],
+        "status": "四类均not-evaluable，sampleCount=null；非真实零样本效果计数",
+        "scope": "一份600000原封存分析，可用独立成熟效果样本0，不是0失败/0正确拒绝",
+        "missing": [
+          "本档无完整历史候选/选择/排除证券分母",
+          "本档无绑定原身份的独立成熟标签及预声明基准"
+        ],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -3308,15 +3389,25 @@
         "V6_BO/src/core/sample-quality.js",
         "V6_BO/src/core/pick-producer-freeze.js",
         "V6_BO/src/core/pick-review-diagnostics.js",
-        "V6_BO/src/core/research-workspace-analytics.js"
+        "V6_BO/src/core/research-workspace-analytics.js",
+        "V6_BO/docs/validation/digital-twin-20261211/ARCHIVED_DECISIONS.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions.py",
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json"
       ],
       "evidence": [
-        "E-EVAL"
+        "E-EVAL",
+        "E-ARCHIVED-REPORT",
+        "E-ARCHIVED-RESULT",
+        "E-ARCHIVED-RUN"
       ],
       "knownLimits": [
-        "原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。"
+        "原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。",
+        "原17 pass/28 fail是条件状态，不是成功选股/失败信号；research36的100子条件不是100策略。134行相关嵌套，不是134独立样本或共振票数。",
+        "原codeVersion.commit=null，仅指纹可追溯，不能冒已知Git提交；原knownAt/recordedAt保留，不能回填历史交易日已知。",
+        "旧协议注册身份虽保留，但缺完整选择/排除分母、独立成熟标签与基准，不能用后见走势或unknown补四类。"
       ],
-      "nextExecutable": "沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号。",
+      "nextExecutable": "沿原freeze/producer journal自然积累有完整分母和身份绑定的成熟标签及基准；四类本轮null保持，不把资料不足补为零或自动成功/失败。",
       "acceptanceConditions": [
         {
           "id": "41.a",
@@ -4101,12 +4192,15 @@
       "title": "五期限统一评价",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "engineeringStatus": "原五期限freeze/producer评价入口已定位并继承；本轮只解释旧封存协议，未调用五期限入口或迁移样本",
+      "experimentStatus": "原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验",
       "dataStatus": {
-        "status": "需逐任务核实成熟与观测窗口",
-        "scope": "T+1/T+3/T+5/T+10/T+20应分别判定；已到期但缺观测是缺数，未到期才是未成熟",
-        "missing": [],
+        "status": "旧1/5/20/60协议可追溯；本次无新五期限成熟结果",
+        "scope": "原80要求1/3/5/10/20；与旧协议仅数字交集1/5/20，不代表输入/进出场/基准同口径",
+        "missing": [
+          "旧档不含3/10期限",
+          "本投影缺绑定完整分母/基准的独立成熟效果标签"
+        ],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -4115,15 +4209,25 @@
         "V6_BO/src/core/pick-review-horizons.js",
         "V6_BO/src/core/strategy-health-monitor.js",
         "V6_BO/src/core/research-stats-validity.js",
-        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md"
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/ARCHIVED_DECISIONS.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions.py",
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json"
       ],
       "evidence": [
-        "E-EVAL"
+        "E-EVAL",
+        "E-ARCHIVED-REPORT",
+        "E-ARCHIVED-RESULT",
+        "E-ARCHIVED-RUN"
       ],
       "knownLimits": [
-        "原五期限/健康/可信度评价存在；未成熟、缺价格窗口和unknown须保留，不能补零或冒真实净收益排名。"
+        "原五期限/健康/可信度评价存在；未成熟、缺价格窗口和unknown须保留，不能补零或冒真实净收益排名。",
+        "原17 pass/28 fail是条件状态，不是成功选股/失败信号；research36的100子条件不是100策略。134行相关嵌套，不是134独立样本或共振票数。",
+        "原codeVersion.commit=null，仅指纹可追溯，不能冒已知Git提交；原knownAt/recordedAt保留，不能回填历史交易日已知。",
+        "旧60期限保留不删；3/10不补造，1/5/20仅期限数字交集不能授权迁移。未调用新五期限入口，不声称已经产生成熟结果。"
       ],
-      "nextExecutable": "复用原五期/健康/评分统计路径，逐条保分母、时间窗口、成熟状态与不确定性；不用未成熟值。",
+      "nextExecutable": "直接复用原pick-producer-freeze、daily-pick-review.readPickReviewResearch的producerStrategyEvaluation及pick-review-horizons；保持旧新身份分离，由原自然成熟门禁决定评价，不提前补造3/10或旧60改名。",
       "acceptanceConditions": [
         {
           "id": "52.a",
@@ -4158,8 +4262,13 @@
         {
           "id": "52.f",
           "requirement": "不得提前生成尚未成熟结果",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原封存解释局部已核；整条件未验收",
+          "evidence": [
+            "E-ARCHIVED-REPORT",
+            "E-ARCHIVED-RESULT",
+            "E-ARCHIVED-RUN"
+          ],
+          "proofLimit": "本次不合成未成熟标签或期限，不调用回放评价；仅核旧协议与原五期限身份边界，全部自然成熟流程仍沿原入口独立验收。"
         }
       ],
       "wholeItemAccepted": false
@@ -6816,7 +6925,7 @@
     "receiptPath": "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
     "receiptSha256": "1e13f09d036c5350c8b51842948478f1d672d41e77db19e87dc732f6d5026399",
     "checkPath": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
-    "checkSha256": "206f7dcd83dd8daa9dcbc3223a0f539fcca1252c744d017bb8c11e9b9b9a75b2",
+    "checkSha256": "b5c5dc82a67aab08bffcfb924d2afe7704c67aac4965fd1feaa5d47250d15b5f",
     "interpretation": "本地Git事后重建身份验证，非市场重算、非未记录运行时HEAD、非已远端永久保存；无需AI会员调用仅限本批已核程序，长期主机和合法供数仍DAT/C/OPS。"
   },
   "goldenScenarioRegression": {
@@ -6841,5 +6950,148 @@
     "outputFormat": "original Node spec reporter, preserved verbatim",
     "performanceAssertions": false,
     "interpretation": "实际3/3定向回归沿原自动发现规则接入；固定旧输入/投影为预期，不刷新基线换绿，不是新5000性能或真实市场统计，未签整72/73。"
+  },
+  "archivedDecisionProjection": {
+    "originalItems": [
+      29,
+      31,
+      33,
+      41,
+      52
+    ],
+    "resultPath": "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json",
+    "resultSha256": "b8fd76a6abe003e96f863dfc8963166f41d83a8062cea382ff9af537baa29e3f",
+    "receiptPath": "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json",
+    "receiptSha256": "8a2aa10b7fe7d915753e5242bd2d4ff1a8d51cd30e1343963a45b5c7767380f3",
+    "conditionCounts": {
+      "rows": 134,
+      "pass": 17,
+      "fail": 28,
+      "unknown": 89
+    },
+    "groups": [
+      {
+        "system": "fourteen",
+        "rows": 14,
+        "pass": 1,
+        "fail": 4,
+        "unknown": 9,
+        "coverageOnlyRows": 0,
+        "versions": [
+          "fourteen/5b6e526c31ca055e"
+        ]
+      },
+      {
+        "system": "bazi",
+        "rows": 4,
+        "pass": 3,
+        "fail": 0,
+        "unknown": 1,
+        "coverageOnlyRows": 4,
+        "versions": [
+          "bazi/d330b98eebeef77d"
+        ]
+      },
+      {
+        "system": "gpt",
+        "rows": 15,
+        "pass": 0,
+        "fail": 0,
+        "unknown": 15,
+        "coverageOnlyRows": 0,
+        "versions": [
+          "gpt/381a7a7b20282674"
+        ]
+      },
+      {
+        "system": "python",
+        "rows": 1,
+        "pass": 0,
+        "fail": 0,
+        "unknown": 1,
+        "coverageOnlyRows": 0,
+        "versions": [
+          "python/ca6e7ce2a02b87c4"
+        ]
+      },
+      {
+        "system": "research36",
+        "rows": 100,
+        "pass": 13,
+        "fail": 24,
+        "unknown": 63,
+        "coverageOnlyRows": 0,
+        "versions": [
+          "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+        ]
+      }
+    ],
+    "familyVerdicts": [
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown"
+    ],
+    "fourSampleClasses": [
+      {
+        "class": "选中后表现良好",
+        "state": "not-evaluable",
+        "sampleCount": null,
+        "independentMatureSamplesAvailable": 0,
+        "missing": [
+          "complete historical candidate/selection/exclusion universe",
+          "identity-bound independent mature forward labels and preregistered benchmark"
+        ],
+        "reassessment": "reuse original freeze/producer journal and naturally mature source-bound outcomes; do not synthesize labels"
+      },
+      {
+        "class": "选中后表现不佳",
+        "state": "not-evaluable",
+        "sampleCount": null,
+        "independentMatureSamplesAvailable": 0,
+        "missing": [
+          "complete historical candidate/selection/exclusion universe",
+          "identity-bound independent mature forward labels and preregistered benchmark"
+        ],
+        "reassessment": "reuse original freeze/producer journal and naturally mature source-bound outcomes; do not synthesize labels"
+      },
+      {
+        "class": "未选中后表现突出",
+        "state": "not-evaluable",
+        "sampleCount": null,
+        "independentMatureSamplesAvailable": 0,
+        "missing": [
+          "complete historical candidate/selection/exclusion universe",
+          "identity-bound independent mature forward labels and preregistered benchmark"
+        ],
+        "reassessment": "reuse original freeze/producer journal and naturally mature source-bound outcomes; do not synthesize labels"
+      },
+      {
+        "class": "排除后表现不佳",
+        "state": "not-evaluable",
+        "sampleCount": null,
+        "independentMatureSamplesAvailable": 0,
+        "missing": [
+          "complete historical candidate/selection/exclusion universe",
+          "identity-bound independent mature forward labels and preregistered benchmark"
+        ],
+        "reassessment": "reuse original freeze/producer journal and naturally mature source-bound outcomes; do not synthesize labels"
+      }
+    ],
+    "legacyHorizons": [
+      1,
+      5,
+      20,
+      60
+    ],
+    "requiredHorizons": [
+      1,
+      3,
+      5,
+      10,
+      20
+    ],
+    "strategyOrMarketRecomputed": false,
+    "interpretation": "原单次档案解释复用，134条件非独立样本；四family unknown，四类not-evaluable/null；旧新评价期限与身份不得混用，不证明合法零/正确拒绝/全策略或共振增量。"
   }
 }

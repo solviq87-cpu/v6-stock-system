@@ -162,6 +162,34 @@ def validate(data):
         assert receipt['exitCode'] == 0 and receipt['performanceAssertions'] is False
         assert golden['outputFormat'] == receipt['outputFormat']
         assert 'tests/*.test.js' in (REPO / golden['automaticDiscoveryPath']).read_text(encoding='utf-8')
+    archived = data.get('archivedDecisionProjection')
+    if archived:
+        actual = json.loads((REPO / archived['resultPath']).read_text(encoding='utf-8'))
+        receipt = json.loads((REPO / archived['receiptPath']).read_text(encoding='utf-8'))
+        for path_key, hash_key in [('resultPath', 'resultSha256'), ('receiptPath', 'receiptSha256')]:
+            assert hashlib.sha256((REPO / archived[path_key]).read_bytes()).hexdigest() == archived[hash_key]
+        for artifact in receipt['artifacts']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        assert actual['method']['scriptSha256'] == hashlib.sha256((HERE / 'archived-decisions.py').read_bytes()).hexdigest()
+        source = actual['source']
+        compressed = (REPO / source['archivePath']).read_bytes()
+        assert hashlib.sha256(compressed).hexdigest() == source['compressedSha256'] == receipt['source']['compressedSha256']
+        raw = gzip.decompress(compressed)
+        assert len(raw) == source['originalBytes']
+        assert hashlib.sha256(raw).hexdigest() == source['uncompressedSha256'] == receipt['source']['uncompressedSha256']
+        assert hashlib.sha256((REPO / 'docs/validation/fayo-intelligence-quality-20261130/live-intake/ARCHIVE_INDEX.json').read_bytes()).hexdigest() == source['archiveIndexSha256']
+        original = json.loads(raw)['data']
+        assert actual['originalConditionRows'] == original['conditions']
+        assert source['codeVersion'] == original['codeVersion']
+        assert actual['evaluationContinuation']['legacyProtocol'] == original['evaluationProtocol']
+        assert archived['conditionCounts'] == actual['conditionCounts']
+        assert archived['groups'] == actual['groups']
+        assert archived['familyVerdicts'] == [row['verdict'] for row in actual['familyVerdicts']]
+        assert archived['fourSampleClasses'] == actual['fourSampleClasses']
+        assert archived['legacyHorizons'] == actual['evaluationContinuation']['legacyProtocol']['specification']['horizons']
+        assert archived['requiredHorizons'] == actual['evaluationContinuation']['requiredHorizons']
+        assert archived['strategyOrMarketRecomputed'] is actual['strategyOrMarketRecomputed'] is False
+        assert receipt['exitCode'] == 0
     return len(paths)
 
 
@@ -256,6 +284,14 @@ def render(data):
         out += ['', '## 已进入原自动回归的三个扫描金样本', '',
                 '封存up-100/down-100/strict-up-100三个合成小场景已接入原tests/*.test.js发现规则，实际定向' + str(golden['passed']) + '/3通过，失败/取消/跳过均0。' + golden['interpretation'], '',
                 '原生Node spec输出及测试/driver/output哈希见E-GOLDEN-RECEIPT；不冒TAP、不冒完整组合CI。每子进程原内核禁网、512MiB old-space和20秒预算；只比较旧输入与业务投影，耗时/RSS不作断言。原73.a只签“接入既有回归”，其他覆盖条件仍保留。']
+    archived = data.get('archivedDecisionProjection')
+    if archived:
+        counts = archived['conditionCounts']
+        out += ['', '## 原封存决策解释与不可评价项', '',
+                '单次原封存档案保留' + str(counts['rows']) + '行相关条件：pass ' + str(counts['pass']) + '、fail ' + str(counts['fail']) + '、unknown ' + str(counts['unknown']) + '；不是成功选股、失败信号、独立样本或共振票数。四个正式family均unknown，bazi四行均coverageOnly，不能升级正式判定。', '',
+                '四类样本全部not-evaluable，sampleCount=null，可用独立成熟效果样本0；当前档案缺完整候选/选择/排除分母及身份绑定的成熟标签与基准，不能补成0失败或0正确拒绝。', '',
+                '旧封存期限[1,5,20,60]完整保留，原五期限要求[1,3,5,10,20]另沿既有入口接续；数字交集1/5/20不表示协议、进出场、分母及基准同身份。原codeVersion.commit=null，只保留原源码指纹，未虚构已知Git提交。', '',
+                archived['interpretation'] + '实际脚本/结果/原源hash与中文解释见E-ARCHIVED-REPORT/RESULT/RUN；本检查只校验已保存身份和原文，不重新执行投影或市场计算。']
     out += ['', '## 执行与安全约束', '']
     out.extend('- ' + x for x in data['executionRules'])
     out += ['', '全部继承的安全约束：', '']

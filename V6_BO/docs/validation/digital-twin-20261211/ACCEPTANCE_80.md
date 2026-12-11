@@ -50,6 +50,9 @@
 - [E-GOLDEN-REPORT](GOLDEN_SCENARIOS.md)（原回归黄金场景接入/中文）：原封存up100/down100/strict100输入与业务投影进入原tests/*.test.js自动发现，实际3/3，非重跑5000性能；不完整覆盖72/73
 - [E-GOLDEN-RECEIPT](scan-golden-regression-receipt.json)（实际定向Node spec输出及hash回执）：3通过、失败/取消/跳过0；原内核禁网/512MiB old-space/20秒子进程预算，绑定测试/原driver/原生spec输出；非冒TAP或完整CI
 - [E-GOLDEN-TEST](../../../tests/dtl-scan-golden-replay.test.js)（原Node测试文件/旧基线固定预期）：实际扫描结果与封存baseline输入/投影hash、counts、独立bar身份、禁止交易通知属性比较，性能不作断言；沿原run-full-regression发现规则
+- [E-ARCHIVED-REPORT](ARCHIVED_DECISIONS.md)（单次原封存判断中文解释/未重算市场）：原134相关条件17 pass/28 fail/89 unknown，四正式family均unknown；bazi4行coverageOnly不升级正式判定；四类效果not-evaluable/null
+- [E-ARCHIVED-RESULT](archived-decisions-result.json)（精确保留原状态/原因/身份/协议）：134行和24组原reason（含null）原样保留；旧期限1/5/20/60与原五期限1/3/5/10/20分开，数字交集不授权迁移；commit=null不造Git身份
+- [E-ARCHIVED-RUN](archived-decisions-run-receipt.json)（断网实际解释投影回执）：退出0、脚本/结果/中文/压缩源及索引hash绑定，原核验完整134行与原reason；仅同档案解释复用，不新市场计算或策略重放
 
 ## 原80项当前进度
 
@@ -83,11 +86,11 @@
 |26|市场状态转换|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |27|全策略市场适配矩阵|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |28|策略生存能力|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|29|合法零入选与观察机制|执行中|0/2|DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实|部分合成控制已有实际结果；未代本条完整真实历史实验|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|29|合法零入选与观察机制|执行中|0/2|原时点/输入保护继承；新增原decisionAssessment/conditions/原因中文投影可直接复用，未改变正式准入|原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验|单次原unknown判断可解释；合法零入选尚未证成|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |30|市场风险恢复研究|未开始|0/8|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|31|全策略独立实验|执行中|0/5|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|31|全策略独立实验|执行中|0/5|原策略版本/准入/参数字段可从单次封存档案精确复用；未重建策略或执行新全策略回放|原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验|一份四family版本/条件档案可用；全部策略独立历史覆盖未验收|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |32|六大形态专项验证|未开始|0/10|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|33|多策略共振实验|未开始|0/4|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|33|多策略共振实验|执行中|0/4|原decisionAssessment的agreementIsIndependent=false与相关条件解释已复用，不新造共振计分|原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验|原相关条件关系可解释；共振增量效果未评价|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |34|策略组合实验|未开始|0/4|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |35|虚拟投资组合|执行中|0/7|DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实|部分合成控制已有实际结果；未代本条完整真实历史实验|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |36|真实交易规则模拟|执行中|0/9|原executionCapacity复用及隔离研究入口已实际运行；现代ledger/费用结算等其余范围待逐条验收|局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。|本批容量输入可用；整条所需范围未齐或未逐项核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
@@ -95,7 +98,7 @@
 |38|持续入选与重复推荐|未开始|0/5|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |39|风险退出实验|未开始|0/6|DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实|部分合成控制已有实际结果；未代本条完整真实历史实验|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |40|机会容量与可成交性|执行中|0/2|原executionCapacity已复用，离线研究/独立复核/中文合同已落盘；不新建执行引擎|局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。|本批容量输入可用；整条所需范围未齐或未逐项核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|41|四类样本体系|执行中|0/7|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|41|四类样本体系|执行中|0/7|四类样本状态/缺项/重评入口已用原档案与旧评价合同固化解释；未合成标签或新增样本库|四类样本可评价性已实际核查并全部保留not-evaluable/null；未生成四类统计结果或虚构成败标签|四类均not-evaluable，sampleCount=null；非真实零样本效果计数|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |42|成功案例研究|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |43|失败案例研究|执行中|0/7|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |44|漏选案例研究|未开始|0/7|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
@@ -106,7 +109,7 @@
 |49|数据增量价值实验|未开始|0/9|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |50|综合评分可信度实验|未开始|0/6|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |51|公平策略排名|执行中|0/11|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|52|五期限统一评价|执行中|0/6|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|需逐任务核实成熟与观测窗口|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|52|五期限统一评价|执行中|0/6|原五期限freeze/producer评价入口已定位并继承；本轮只解释旧封存协议，未调用五期限入口或迁移样本|原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验|旧1/5/20/60协议可追溯；本次无新五期限成熟结果|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |53|策略衰减检测|执行中|0/5|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |54|自主学习训练场|执行中|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |55|学习知识库|执行中|0/7|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
@@ -891,24 +894,29 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实。
+工程：原时点/输入保护继承；新增原decisionAssessment/conditions/原因中文投影可直接复用，未改变正式准入。
 
-实验：部分合成控制已有实际结果；未代本条完整真实历史实验。
+实验：原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：单次原unknown判断可解释；合法零入选尚未证成。600000原11-30一份封存分析；insufficient-evidence/defer和四family unknown，不冒当前市场无机会。
+
+已证具体缺项：本档缺足够必要条件证据；无法仅据unknown区分真实零机会、漏扫或策略故障。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
-- `29.a` 辨别市场确实无正式合格机会、异常漏扫、数据不足和策略故障。**部分工程控制已实证；整条件未验收**。证据：E-DTL-52；边界：inputQuality与持仓缺证停止可区分部分未知路径；尚无真实全市场合法零/漏扫/故障完整分母。
+- `29.a` 辨别市场确实无正式合格机会、异常漏扫、数据不足和策略故障。**原封存解释局部已核；整条件未验收**。证据：E-DTL-52、E-ARCHIVED-REPORT、E-ARCHIVED-RESULT、E-ARCHIVED-RUN；边界：只解释本档insufficient-evidence/defer及原reason；尚不能完成市场合法零、数据不足、漏扫与故障的全部区分。
 - `29.b` 不得为每日荐股降低正式标准。**未逐条件验收**。
 
-可复用资产：[sample-quality.js](../../../src/core/sample-quality.js)；[historical-validation.js](../../../src/core/historical-validation.js)；[paper-replay.js](../../../src/core/paper-replay.js)；[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[unified-strategy-project.js](../../../scripts/unified-strategy-project.js)。
+可复用资产：[sample-quality.js](../../../src/core/sample-quality.js)；[historical-validation.js](../../../src/core/historical-validation.js)；[paper-replay.js](../../../src/core/paper-replay.js)；[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[unified-strategy-project.js](../../../scripts/unified-strategy-project.js)；[ARCHIVED_DECISIONS.md](ARCHIVED_DECISIONS.md)；[archived-decisions.py](archived-decisions.py)；[archived-decisions-result.json](archived-decisions-result.json)；[archived-decisions-run-receipt.json](archived-decisions-run-receipt.json)。
 
-本项证据索引：E-DTL-52、E-DTL-PR。
+本项证据索引：E-DTL-52、E-DTL-PR、E-ARCHIVED-REPORT、E-ARCHIVED-RESULT、E-ARCHIVED-RUN。
 
 - 边界：DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。
+- 边界：原17 pass/28 fail是条件状态，不是成功选股/失败信号；research36的100子条件不是100策略。134行相关嵌套，不是134独立样本或共振票数。
+- 边界：原codeVersion.commit=null，仅指纹可追溯，不能冒已知Git提交；原knownAt/recordedAt保留，不能回填历史交易日已知。
+- 边界：bazi nativeVerdict回避但4行coverageOnly，正式仍unknown；本解释不能认证合法零入选、正确拒绝或漏扫，也未降低门槛。
 
-下一可执行：把原输入质量/未知原因接入实验结果，先复用已实证边界，再逐条件验证其余污染/分类场景。
+下一可执行：共享原unknown和原reason，不把观察/资料不足变推荐或故障结论；接续原冻结身份及数据责任线补齐门禁证据后再判合法零/异常漏扫。
 
 ### 30　市场风险恢复研究
 
@@ -943,27 +951,31 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：原策略版本/准入/参数字段可从单次封存档案精确复用；未重建策略或执行新全策略回放。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验。
 
-数据：部分已定位；本条目标范围未核实。已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备。
+数据：一份四family版本/条件档案可用；全部策略独立历史覆盖未验收。原四family verdict均unknown；4个bazi条件仅coverageOnly，非全部正式/研究策略独立实验。
+
+已证具体缺项：本档无全部策略独立历史信号/可成交结果及足够评价样本。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
 - `31.a` 全部现有正式策略独立历史验证。**未逐条件验收**。
 - `31.b` 全部现有研究策略独立历史验证。**未逐条件验收**。
-- `31.c` 保留原策略版本。**未逐条件验收**。
-- `31.d` 保留原参数。**未逐条件验收**。
-- `31.e` 保留必要准入条件。**未逐条件验收**。
+- `31.c` 保留原策略版本。**原封存解释局部已核；整条件未验收**。证据：E-ARCHIVED-REPORT、E-ARCHIVED-RESULT、E-ARCHIVED-RUN；边界：本档原family版本、原条件与原协议参数已保留；只是一份封存分析，不代全部正式及研究策略独立历史验证。
+- `31.d` 保留原参数。**原封存解释局部已核；整条件未验收**。证据：E-ARCHIVED-REPORT、E-ARCHIVED-RESULT、E-ARCHIVED-RUN；边界：本档原family版本、原条件与原协议参数已保留；只是一份封存分析，不代全部正式及研究策略独立历史验证。
+- `31.e` 保留必要准入条件。**原封存解释局部已核；整条件未验收**。证据：E-ARCHIVED-REPORT、E-ARCHIVED-RESULT、E-ARCHIVED-RUN；边界：本档原family版本、原条件与原协议参数已保留；只是一份封存分析，不代全部正式及研究策略独立历史验证。
 
-可复用资产：[native-strategy-daily-runner.js](../../../src/core/native-strategy-daily-runner.js)；[independent-strategy-attribution.js](../../../src/core/independent-strategy-attribution.js)；[strategy-evidence-replay.js](../../../src/core/strategy-evidence-replay.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)。
+可复用资产：[native-strategy-daily-runner.js](../../../src/core/native-strategy-daily-runner.js)；[independent-strategy-attribution.js](../../../src/core/independent-strategy-attribution.js)；[strategy-evidence-replay.js](../../../src/core/strategy-evidence-replay.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[ARCHIVED_DECISIONS.md](ARCHIVED_DECISIONS.md)；[archived-decisions.py](archived-decisions.py)；[archived-decisions-result.json](archived-decisions-result.json)；[archived-decisions-run-receipt.json](archived-decisions-run-receipt.json)。
 
-本项证据索引：尚未绑定逐项实际结果；不把文件存在当验收通过。
+本项证据索引：E-ARCHIVED-REPORT、E-ARCHIVED-RESULT、E-ARCHIVED-RUN。
 
 - 边界：原统一比较覆盖四原生系统且不授权排名/晋级；不能称全部正式/研究策略公平实绩。原未认证/unknown样本不当失败或合法零。
+- 边界：原17 pass/28 fail是条件状态，不是成功选股/失败信号；research36的100子条件不是100策略。134行相关嵌套，不是134独立样本或共振票数。
+- 边界：原codeVersion.commit=null，仅指纹可追溯，不能冒已知Git提交；原knownAt/recordedAt保留，不能回填历史交易日已知。
 
-下一可执行：从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败。
+下一可执行：保留原family版本/必要门禁与协议身份；沿现有策略实验入口逐策略取得完整可用输入，不把134子条件或四family原unknown称全策略完成。
 
 ### 32　六大形态专项验证
 
@@ -998,28 +1010,33 @@
 
 ### 33　多策略共振实验
 
-责任：DTL（隔离实验）。当前任务状态：未开始；整条未签收。
+责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：原decisionAssessment的agreementIsIndependent=false与相关条件解释已复用，不新造共振计分。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验。
 
-数据：部分已定位；本条目标范围未核实。已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备。
+数据：原相关条件关系可解释；共振增量效果未评价。同一档案134嵌套相关条件/四family unknown，不能当双/三/多策略独立支持票。
+
+已证具体缺项：本档无可用于独立对照的共振信号和成熟效果标签。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
 - `33.a` 研究双策略共振增量。**未逐条件验收**。
 - `33.b` 研究三策略共振增量。**未逐条件验收**。
 - `33.c` 研究更多策略共振增量。**未逐条件验收**。
-- `33.d` 区分独立证据与同源重复计权。**未逐条件验收**。
+- `33.d` 区分独立证据与同源重复计权。**原封存解释局部已核；整条件未验收**。证据：E-ARCHIVED-REPORT、E-ARCHIVED-RESULT、E-ARCHIVED-RUN；边界：本档相关/嵌套条件与原agreementIsIndependent=false已明确；未完成所有策略同源识别及共振增量研究。
 
-可复用资产：[native-strategy-daily-runner.js](../../../src/core/native-strategy-daily-runner.js)；[independent-strategy-attribution.js](../../../src/core/independent-strategy-attribution.js)；[strategy-evidence-replay.js](../../../src/core/strategy-evidence-replay.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)。
+可复用资产：[native-strategy-daily-runner.js](../../../src/core/native-strategy-daily-runner.js)；[independent-strategy-attribution.js](../../../src/core/independent-strategy-attribution.js)；[strategy-evidence-replay.js](../../../src/core/strategy-evidence-replay.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[ARCHIVED_DECISIONS.md](ARCHIVED_DECISIONS.md)；[archived-decisions.py](archived-decisions.py)；[archived-decisions-result.json](archived-decisions-result.json)；[archived-decisions-run-receipt.json](archived-decisions-run-receipt.json)。
 
-本项证据索引：尚未绑定逐项实际结果；不把文件存在当验收通过。
+本项证据索引：E-ARCHIVED-REPORT、E-ARCHIVED-RESULT、E-ARCHIVED-RUN。
 
 - 边界：原统一比较覆盖四原生系统且不授权排名/晋级；不能称全部正式/研究策略公平实绩。原未认证/unknown样本不当失败或合法零。
+- 边界：原17 pass/28 fail是条件状态，不是成功选股/失败信号；research36的100子条件不是100策略。134行相关嵌套，不是134独立样本或共振票数。
+- 边界：原codeVersion.commit=null，仅指纹可追溯，不能冒已知Git提交；原knownAt/recordedAt保留，不能回填历史交易日已知。
+- 边界：agreementIsIndependent=false为原存状态；不证明双/三/更多共振有效或无效，未产生增量收益研究。
 
-下一可执行：从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败。
+下一可执行：QS/D直接复用“相关条件不作独立票”原解释；待真实独立证据与冻结信号/成熟标签齐备后再作双/三/多策略对照。
 
 ### 34　策略组合实验
 
@@ -1218,11 +1235,13 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：四类样本状态/缺项/重评入口已用原档案与旧评价合同固化解释；未合成标签或新增样本库。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：四类样本可评价性已实际核查并全部保留not-evaluable/null；未生成四类统计结果或虚构成败标签。
 
-数据：部分已定位；本条目标范围未核实。已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备。
+数据：四类均not-evaluable，sampleCount=null；非真实零样本效果计数。一份600000原封存分析，可用独立成熟效果样本0，不是0失败/0正确拒绝。
+
+已证具体缺项：本档无完整历史候选/选择/排除证券分母；本档无绑定原身份的独立成熟标签及预声明基准。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
@@ -1234,13 +1253,16 @@
 - `41.f` 预先定义样本范围。**未逐条件验收**。
 - `41.g` 预先定义基准。**未逐条件验收**。
 
-可复用资产：[sample-quality.js](../../../src/core/sample-quality.js)；[pick-producer-freeze.js](../../../src/core/pick-producer-freeze.js)；[pick-review-diagnostics.js](../../../src/core/pick-review-diagnostics.js)；[research-workspace-analytics.js](../../../src/core/research-workspace-analytics.js)。
+可复用资产：[sample-quality.js](../../../src/core/sample-quality.js)；[pick-producer-freeze.js](../../../src/core/pick-producer-freeze.js)；[pick-review-diagnostics.js](../../../src/core/pick-review-diagnostics.js)；[research-workspace-analytics.js](../../../src/core/research-workspace-analytics.js)；[ARCHIVED_DECISIONS.md](ARCHIVED_DECISIONS.md)；[archived-decisions.py](archived-decisions.py)；[archived-decisions-result.json](archived-decisions-result.json)；[archived-decisions-run-receipt.json](archived-decisions-run-receipt.json)。
 
-本项证据索引：E-EVAL。
+本项证据索引：E-EVAL、E-ARCHIVED-REPORT、E-ARCHIVED-RESULT、E-ARCHIVED-RUN。
 
 - 边界：原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。
+- 边界：原17 pass/28 fail是条件状态，不是成功选股/失败信号；research36的100子条件不是100策略。134行相关嵌套，不是134独立样本或共振票数。
+- 边界：原codeVersion.commit=null，仅指纹可追溯，不能冒已知Git提交；原knownAt/recordedAt保留，不能回填历史交易日已知。
+- 边界：旧协议注册身份虽保留，但缺完整选择/排除分母、独立成熟标签与基准，不能用后见走势或unknown补四类。
 
-下一可执行：沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号。
+下一可执行：沿原freeze/producer journal自然积累有完整分母和身份绑定的成熟标签及基准；四类本轮null保持，不把资料不足补为零或自动成功/失败。
 
 ### 42　成功案例研究
 
@@ -1523,11 +1545,13 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：原五期限freeze/producer评价入口已定位并继承；本轮只解释旧封存协议，未调用五期限入口或迁移样本。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验。
 
-数据：需逐任务核实成熟与观测窗口。T+1/T+3/T+5/T+10/T+20应分别判定；已到期但缺观测是缺数，未到期才是未成熟。
+数据：旧1/5/20/60协议可追溯；本次无新五期限成熟结果。原80要求1/3/5/10/20；与旧协议仅数字交集1/5/20，不代表输入/进出场/基准同口径。
+
+已证具体缺项：旧档不含3/10期限；本投影缺绑定完整分母/基准的独立成熟效果标签。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
@@ -1536,15 +1560,18 @@
 - `52.c` 接续T+5复盘。**未逐条件验收**。
 - `52.d` 接续T+10复盘。**未逐条件验收**。
 - `52.e` 接续T+20复盘。**未逐条件验收**。
-- `52.f` 不得提前生成尚未成熟结果。**未逐条件验收**。
+- `52.f` 不得提前生成尚未成熟结果。**原封存解释局部已核；整条件未验收**。证据：E-ARCHIVED-REPORT、E-ARCHIVED-RESULT、E-ARCHIVED-RUN；边界：本次不合成未成熟标签或期限，不调用回放评价；仅核旧协议与原五期限身份边界，全部自然成熟流程仍沿原入口独立验收。
 
-可复用资产：[daily-pick-review.js](../../../src/core/daily-pick-review.js)；[pick-review-horizons.js](../../../src/core/pick-review-horizons.js)；[strategy-health-monitor.js](../../../src/core/strategy-health-monitor.js)；[research-stats-validity.js](../../../src/core/research-stats-validity.js)；[README.md](../../../../docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md)。
+可复用资产：[daily-pick-review.js](../../../src/core/daily-pick-review.js)；[pick-review-horizons.js](../../../src/core/pick-review-horizons.js)；[strategy-health-monitor.js](../../../src/core/strategy-health-monitor.js)；[research-stats-validity.js](../../../src/core/research-stats-validity.js)；[README.md](../../../../docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md)；[ARCHIVED_DECISIONS.md](ARCHIVED_DECISIONS.md)；[archived-decisions.py](archived-decisions.py)；[archived-decisions-result.json](archived-decisions-result.json)；[archived-decisions-run-receipt.json](archived-decisions-run-receipt.json)。
 
-本项证据索引：E-EVAL。
+本项证据索引：E-EVAL、E-ARCHIVED-REPORT、E-ARCHIVED-RESULT、E-ARCHIVED-RUN。
 
 - 边界：原五期限/健康/可信度评价存在；未成熟、缺价格窗口和unknown须保留，不能补零或冒真实净收益排名。
+- 边界：原17 pass/28 fail是条件状态，不是成功选股/失败信号；research36的100子条件不是100策略。134行相关嵌套，不是134独立样本或共振票数。
+- 边界：原codeVersion.commit=null，仅指纹可追溯，不能冒已知Git提交；原knownAt/recordedAt保留，不能回填历史交易日已知。
+- 边界：旧60期限保留不删；3/10不补造，1/5/20仅期限数字交集不能授权迁移。未调用新五期限入口，不声称已经产生成熟结果。
 
-下一可执行：复用原五期/健康/评分统计路径，逐条保分母、时间窗口、成熟状态与不确定性；不用未成熟值。
+下一可执行：直接复用原pick-producer-freeze、daily-pick-review.readPickReviewResearch的producerStrategyEvaluation及pick-review-horizons；保持旧新身份分离，由原自然成熟门禁决定评价，不提前补造3/10或旧60改名。
 
 ### 53　策略衰减检测
 
@@ -2422,6 +2449,16 @@ guarded结果体指纹：`02cf5c3bb83cac37114ebff8bc0c82a00e8a772680d70fd79733c5
 封存up-100/down-100/strict-up-100三个合成小场景已接入原tests/*.test.js发现规则，实际定向3/3通过，失败/取消/跳过均0。实际3/3定向回归沿原自动发现规则接入；固定旧输入/投影为预期，不刷新基线换绿，不是新5000性能或真实市场统计，未签整72/73。
 
 原生Node spec输出及测试/driver/output哈希见E-GOLDEN-RECEIPT；不冒TAP、不冒完整组合CI。每子进程原内核禁网、512MiB old-space和20秒预算；只比较旧输入与业务投影，耗时/RSS不作断言。原73.a只签“接入既有回归”，其他覆盖条件仍保留。
+
+## 原封存决策解释与不可评价项
+
+单次原封存档案保留134行相关条件：pass 17、fail 28、unknown 89；不是成功选股、失败信号、独立样本或共振票数。四个正式family均unknown，bazi四行均coverageOnly，不能升级正式判定。
+
+四类样本全部not-evaluable，sampleCount=null，可用独立成熟效果样本0；当前档案缺完整候选/选择/排除分母及身份绑定的成熟标签与基准，不能补成0失败或0正确拒绝。
+
+旧封存期限[1,5,20,60]完整保留，原五期限要求[1,3,5,10,20]另沿既有入口接续；数字交集1/5/20不表示协议、进出场、分母及基准同身份。原codeVersion.commit=null，只保留原源码指纹，未虚构已知Git提交。
+
+原单次档案解释复用，134条件非独立样本；四family unknown，四类not-evaluable/null；旧新评价期限与身份不得混用，不证明合法零/正确拒绝/全策略或共振增量。实际脚本/结果/原源hash与中文解释见E-ARCHIVED-REPORT/RESULT/RUN；本检查只校验已保存身份和原文，不重新执行投影或市场计算。
 
 ## 执行与安全约束
 
