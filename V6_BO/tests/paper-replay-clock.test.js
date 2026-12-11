@@ -35,3 +35,8 @@ test('valid close receipts and legacy omitted clocks preserve deterministic isol
  assert.equal(observed.metrics.finalEquity,legacy.metrics.finalEquity);assert.deepEqual(observed,replay(h));
  assert.equal(observed.provenanceAudit.ok,true);assert.equal(observed.canTrade,false);
 });
+test('unavailable held-price evidence cannot create a synthetic rebalance exit or risk valuation',()=>{
+ for(const index of [32,39]){const h=history();h.stocks[0].bars[index].knownAt=dates[index]+'T15:10:00+08:00';
+  assert.throws(()=>replay(h),/持仓.*不可知/);
+ }
+});

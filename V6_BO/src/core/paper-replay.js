@@ -95,7 +95,12 @@ function replayPaperAccount(history,settings={}){
  };
  for(let day=cfg.startDay;day<dataset.barsPerStock;day++){
   // Only yesterday's close can generate today's orders.
-  const previous=day-1,priorCloseEquity=valuation(day-1),priorClosePeak=peak,priorDayEquity=day>cfg.startDay?equity.at(-2)?.equity??cfg.initialCash:cfg.initialCash,ts=Date.parse((stocks[0].bars[previous].date||history.asOf)+'T15:00:00+08:00');
+  const previous=day-1,ts=Date.parse((stocks[0].bars[previous].date||history.asOf)+'T15:00:00+08:00');
+  // Missing candidate evidence is not a sell signal. Held marks are required
+  // by valuation, risk and sizing; without a known version no equity is valid.
+  if([...positions.keys()].some(symbol=>!rawAvailability.get(symbol).slice(0,previous+1).every(at=>at<=ts)))
+   throw Error('持仓历史报价当时不可知，无法继续估值或风险回放');
+  const priorCloseEquity=valuation(day-1),priorClosePeak=peak,priorDayEquity=day>cfg.startDay?equity.at(-2)?.equity??cfg.initialCash:cfg.initialCash;
   for(const s of stocks){const action=corporateAction(s.bars[day]),p=positions.get(s.symbol);if(!action||!p)continue;
    const value=entitlement(p.qty,action);p.qty=value.shares;p.entry=(p.entry-action.netCashPerShare)/action.shareMultiplier;p.cost-=value.cash;cash+=value.cash;
    cashFlows.push({day:dates[day],symbol:s.symbol,kind:'corporate-action',amount:value.cash,balance:cash});
@@ -122,6 +127,9 @@ function replayPaperAccount(history,settings={}){
    const qty=Math.floor(budget/unit/100)*100;
    if(qty>=100)fill(s,'buy',day,qty,'previous-close-ranking');
   }
+  const markAt=Date.parse((stocks[0].bars[day].date||history.asOf)+'T15:00:00+08:00');
+  if([...positions.keys()].some(symbol=>rawAvailability.get(symbol)[day]>markAt))
+   throw Error('持仓历史报价当时不可知，无法生成收盘权益');
   const value=valuation(day);peak=Math.max(peak,value);
   equity.push({date:dates[day],cash:round(cash),positions:positions.size,equity:round(value),drawdownPct:round((peak-value)/peak*100)});
  }
