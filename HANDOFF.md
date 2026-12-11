@@ -456,6 +456,8 @@ D最终组合：#1013/f310准确17/17、15317/15317及全浏览器已成功但�
 
 D卡片生命周期子项DES-B-LIVE-01.a.card-lifecycle，#168/7613802774，分支design/fayo-card-lifecycle-20261211，继承冻结#1013/f310；原反例重建先dispose/stop后写与生成/替换焦点丢失已修。原实际DOM对照、12视图/16交互、原真实隔离HTTP终端4视图/两上下文CAS与原reader/展开/草稿成功重建，Node11/check、139源单文件双端通过。只editor/SW与回归/原设计规范，SW card-lifecycle1成组；准确完整门禁/合并另验，不冒上线。前批全站83入口/五维/主线/复盘及其冻结#1013原门禁不取消。
 永久状态/证据/11项逐条件与原C外阻见docs/design/fayo-terminal-20261210/LIVE_TERMINAL.md、evidence/card-lifecycle及station-cards；#168父7608059289/前批7612729087。生产与全部恢复门禁、布局后台字段/G17正式来源/核心UI算法迁移/真实正式池推送与自然成熟/真机仍原owner，本D未部署/重启/外发/交易/增费。旧组合检查点全文保留，下续准确头门禁。
+
+QS44接续：#1015/341草稿冻结等C/A稳定窗口，不抢合并；实际研究已独立永久保存#1017/bbc（119分布、固定20对量价及旧学习缺证，见该PR原中文入口），不重算/冒市场效果。新QS-STAT-ATTEST-01（#168/7616054473）独立fix/qs-stat-attestation-20261211，只将原DSR/PBO统计前提与wrapper完整历史限定literal true；原3反例旧失败，修后相关55/55，未证明HTTP/生产绕过。证据与准确接续docs/research/qs-stat-attestation-20261211/README.md；完整新头门禁/合并仍待C稳定窗口。原策略/参数/权重/风险/通知/UI/权限不动，零新增费用，无生产/实发/交易；原44章及全部历史有效要求和其他线责任不变。
 <!-- CURRENT_CHECKPOINT_END -->
 
 <details><summary>卡片生命周期接续前的原组合检查点</summary>

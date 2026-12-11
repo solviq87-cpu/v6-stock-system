@@ -34,3 +34,48 @@ test('complete zero observations retain their original meaning and denominator',
  assert.equal(p.status,'evaluated');assert.equal(p.observations,32);assert.equal(p.totalSplits,6);assert.equal(p.probability,0);
  assert.deepEqual(m,copy);assert.equal(p.canTrade,false);assert.equal(p.autoPromotion,false);
 });
+
+// A textual/structured statement is not affirmative statistical evidence.
+const unconfirmedEvidence=[false,undefined,null,0,'','false','true',1,[],{},new Boolean(true)];
+function noInference(result){
+ assert.equal(result.status,'not-evaluated');
+ assert.equal(result.canTrade,false);assert.equal(result.canNotify,false);
+ assert.equal(Object.hasOwn(result,'probability'),false);
+}
+test('DSR requires literal affirmative evidence for each statistical premise',()=>{
+ const input={returns:returns(),trialSharpes:[-.1,0,.1],independentTrials:3,completeTrialHistory:true,independentObservations:true};
+ const admitted=S.deflatedSharpe(input);assert.equal(admitted.status,'evaluated');
+ for(const key of ['completeTrialHistory','independentObservations'])for(const value of unconfirmedEvidence)
+  noInference(S.deflatedSharpe({...input,[key]:value}));
+ assert.deepEqual(S.deflatedSharpe(input),admitted,'negative controls do not alter valid data or formulas');
+});
+test('PBO requires literal affirmative evidence for each statistical premise',()=>{
+ const input={matrix:matrix(),blocks:4,completeTrialHistory:true,independentObservations:true};
+ const admitted=S.probabilityOfBacktestOverfitting(input);assert.equal(admitted.status,'evaluated');
+ for(const key of ['completeTrialHistory','independentObservations'])for(const value of unconfirmedEvidence)
+  noInference(S.probabilityOfBacktestOverfitting({...input,[key]:value}));
+ assert.deepEqual(S.probabilityOfBacktestOverfitting(input),admitted);
+});
+function sealedStudyInput(){
+ const digest=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
+ const day=i=>new Date(Date.UTC(2025,0,1+i)).toISOString().slice(0,10),at=i=>Date.parse(day(i)+'T16:30:00+08:00');
+ const packFingerprint=digest(require('../strategies/extended-factor-pack.json'));
+ const trialReports=Array.from({length:3},(_,i)=>({mode:'v6-factor-shadow-evolution-v1',status:'shadow-retained',
+  packFingerprint,fingerprint:digest('trial-'+i),lastObservationDay:day(i*6+5),trialAudit:{schemaVersion:1,status:'consumed',
+   firstHoldoutDay:day(i*6),lastHoldoutDay:day(i*6+5),holdoutDays:6,candidateFingerprint:digest('candidate-'+i)}}));
+ const dates=Array.from({length:32},(_,i)=>day(21+2*i));
+ return {trialReports,signalDays:Array.from({length:100},(_,i)=>day(i)),packFingerprint,
+  trialReturns:{matrix:dates.map((_,i)=>[.02+i%4*.001,.005+i%4*.001,-.01+i%4*.001]),dates,
+   intervals:dates.map((exitDate,i)=>({entryDate:day(20+2*i),exitDate})),outcomeKnownAt:dates.map((_,i)=>at(21+2*i)),
+   trialFingerprints:trialReports.map(r=>r.fingerprint),blocks:4},independentTrials:3,completeTrialHistory:true,asOf:at(100)};
+}
+test('overfitting consumer with unconfirmed history withholds every inferential result',()=>{
+ const input=sealedStudyInput(),before=structuredClone(input),admitted=S.overfittingStudy(input);
+ assert.equal(admitted.status,'research-only');assert.equal(admitted.dsr.status,'evaluated');
+ assert.equal(admitted.pbo.status,'evaluated');assert.equal(admitted.bootstrap.status,'evaluated');
+ for(const value of unconfirmedEvidence){
+  const result=S.overfittingStudy({...input,completeTrialHistory:value});noInference(result);
+  for(const key of ['dsr','pbo','bootstrap'])noInference(result[key]);
+ }
+ assert.deepEqual(input,before);assert.deepEqual(S.overfittingStudy(input),admitted);
+});
