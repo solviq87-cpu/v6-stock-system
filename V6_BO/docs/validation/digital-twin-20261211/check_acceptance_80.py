@@ -262,6 +262,60 @@ def validate(data):
             proc = subprocess.run([sys.executable, str(HERE / helper), '--check'], cwd=REPO, text=True, capture_output=True)
             assert proc.returncode == 0, helper + ': ' + proc.stderr
             assert json.loads(proc.stdout)['verified'] is True
+    fourth = data.get('fourthBatchEvidence')
+    if fourth:
+        for artifact in fourth['bindings']:
+            target = (REPO / artifact['path']).resolve()
+            assert target.is_relative_to(REPO.resolve()) and target.is_file()
+            assert hashlib.sha256(target.read_bytes()).hexdigest() == artifact['sha256'], artifact['path']
+        public = json.loads((HERE / 'pattern-window-baseline-public.json').read_text(encoding='utf-8'))
+        oracle = json.loads((HERE / 'pattern-window-baseline-independent.json').read_text(encoding='utf-8'))
+        publication = json.loads((HERE / 'pattern-window-baseline-publication.json').read_text(encoding='utf-8'))
+        plan = json.loads((HERE / 'pattern-window-baseline-plan.json').read_text(encoding='utf-8'))
+        receipt = json.loads((HERE / 'pattern-window-baseline-run-receipt.json').read_text(encoding='utf-8'))
+        for artifact in publication['artifacts']:
+            assert hashlib.sha256((HERE / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        for artifact in plan['sources']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        # The oracle binds PRIVATE original runtime bytes, never public projection bytes.
+        pattern = fourth['pattern']
+        assert oracle['resultSha256'] == public['runtimeResultSha256'] == publication['runtimeIntermediate']['uncompressedSha256'] == pattern['privateRuntimeUncompressedSha256']
+        public_sha = hashlib.sha256((HERE / 'pattern-window-baseline-public.json').read_bytes()).hexdigest()
+        assert public_sha == pattern['publicFileSha256'] == publication['finalPublicBodyCheck']['publicFileSha256']
+        assert public_sha != oracle['resultSha256']
+        assert public['publicProjectionFingerprint'] == publication['publicProjectionFingerprint'] == pattern['publicProjectionFingerprint']
+        body = {key: value for key, value in public.items() if key != 'publicProjectionFingerprint'}
+        assert hashlib.sha256(json.dumps(body, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest() == public['publicProjectionFingerprint']
+        assert oracle['state'] == 'matched' and oracle['mismatchCount'] == pattern['oracleMismatches'] == 0
+        assert oracle['patternRows'] == pattern['patternRows'] == 360
+        assert oracle['priceLabels'] == pattern['priceLabels'] == 600
+        assert public['summaries'] == pattern['summaries']
+        assert public['formalFourSampleClasses'] == pattern['formalFourSampleClasses']
+        assert all(row['state'] == 'not-evaluable' and row['sampleCount'] is None for row in public['formalFourSampleClasses'])
+        assert public['independentMatureFormalEffectSamples'] == pattern['independentMatureFormalEffectSamples'] == 0
+        assert pattern['privateRuntimeReadByThisProjectionCheck'] is False
+        assert len(receipt['runs']) == 2 and all(row['exitCode'] == 0 for row in receipt['runs'])
+        omitted = set(public['publication']['individualOriginalCloseOrExtremePriceFieldsOmitted'])
+        for row in public['rows']:
+            assert all(not (omitted & set(label)) for label in row['labels'])
+            assert all(not (omitted & set(candidate.get('observed') or {})) for candidate in row['candidates'])
+        ambient = json.loads((HERE / 'ambient-clock-baseline-result.json').read_text(encoding='utf-8'))
+        assert len(ambient['cases']) == fourth['ambient']['cases'] == fourth['ambient']['matched'] == 4
+        for projected, actual in zip(fourth['ambient']['results'], ambient['cases']):
+            assert json.loads((REPO / actual['stdout']['path']).read_text(encoding='utf-8')) == actual['parsed']
+            assert projected['case'] == actual['case'] and projected['state'] == actual['state'] == 'matched'
+            assert projected['exitCode'] == actual['exitCode'] == 0
+            assert projected['inputFingerprint'] == actual['parsed']['inputFingerprint']
+            assert projected['projectionFingerprint'] == actual['parsed']['projectionFingerprint']
+        native = json.loads((HERE / 'native-clock-audit-baseline-result.json').read_text(encoding='utf-8'))
+        assert json.loads((REPO / native['stdout']['path']).read_text(encoding='utf-8')) == native['parsed']
+        assert len(native['parsed']['records']) == fourth['nativeAudit']['cases'] == 9
+        assert [row['id'] for row in native['parsed']['records'] if row['counterexample']] == fourth['nativeAudit']['counterexamples']
+        assert fourth['nativeAudit']['coreFixed'] is False
+        for helper in ['ambient-clock.py', 'native-clock-audit.py']:
+            proc = subprocess.run([sys.executable, str(HERE / helper), '--check', 'baseline'], cwd=REPO, text=True, capture_output=True)
+            assert proc.returncode == 0, helper + ': ' + proc.stderr
+            assert json.loads(proc.stdout)['verified'] is True
     return len(paths)
 
 
@@ -381,6 +435,25 @@ def render(data):
                 '### 原控制与源失败诊断继续保留边界', '',
                 '41条既有CI控制、21份准确源码已复用；原40事实保留，/dev/full仅临时内核ENOSPC。16来源/23字段事故上下文已继承，67.e/f只签文档源码继承，不认证缺失原stderr或生产根因。本次验收程序只校验保存结果/Git，不重跑故障、JS或压力。', '',
                 '09:14 v2原BaoStock诊断0.620秒：connect errno111后send errno32，SDK10002007，无包发布且未查询日历/股票。08:27 v1原因仍未知；方法数非包数，SDK对象不是已认证服务回复；仅阻该源目标采集，不阻全部80。']
+    fourth = data.get('fourthBatchEvidence')
+    if fourth:
+        pattern = fourth['pattern']
+        out += ['', '## 第四批：原形态数学重建、时间隔离与未修缺口', '',
+                fourth['candidateStatus'], '',
+                '### 三个固定研究形态的有限真实归档描述', '',
+                '|原研究定义|匹配|不匹配|未知|', '|---|---|---|---|']
+        for summary in pattern['summaries']:
+            out.append('|' + '|'.join(str(value) for value in [summary['id'], summary['counts']['pass'], summary['counts']['fail'], summary['counts']['unknown']]) + '|')
+        box = pattern['summaries'][1]
+        out += ['', '600000单股120根、360形态行；WEB箱体7次匹配=4段起点+3次连续、最长3，不是7次正式推荐或独立效果。T+5匹配均值约-0.658%、T+20约+2.468%，不匹配同窗描述参照为+1.149%/+3.911%；均是未复权close价格变化，不是可成交收益或因果价值。', '',
+                '五期限600标签中561在原11-30资料截点内、39在原窗口外，后者不是对12-11当前成熟性的判定，不能借当前日期补12月行情。103未知形态行单列。正式41四类仍not-evaluable/sampleCount=null，独立正式成熟效果0；不签全部32或正式52。', '',
+                '证据层级：oracle resultSha=`' + pattern['oracleResultSha256'] + '`绑定私有原runtime；public正文SHA=`' + pattern['publicFileSha256'] + '`，public投影指纹=`' + pattern['publicProjectionFingerprint'] + '`。' + pattern['interpretation'], '',
+                '### 四个ambient组合与旧golden一致', '',
+                fourth['ambient']['interpretation'] + '2015/2035 × UTC/上海、显式NOW=2026-11-04 15点、原source=simulated；input/projection/counts/bar身份4/4同旧up100，OS/父时钟不变，不重跑5000/9000或市场。', '',
+                '### 原native数据准入：5反例已交接，核心未修', '',
+                '一次9控制确认：' + '、'.join(fourth['nativeAudit']['counterexamples']) + '。' + fourth['nativeAudit']['interpretation'], '',
+                'C原研究owner/root接续最低修复审查：保留原23:59:59.999上海截点、合法22/23点收件、legacy/gap与独立GPT/Python通道；不把日线截点改15点，不一刀切抑制独立通道。692文件只认证已列源码范围，未列间接依赖不冒运行时全闭包认证。', '',
+                '本投影只核文件/来源hash、public指纹与已保存stdout/Git；不访问私有runtime、不重跑形态公式、扫描或native入口，不改正式策略。']
     out += ['', '## 执行与安全约束', '']
     out.extend('- ' + x for x in data['executionRules'])
     out += ['', '全部继承的安全约束：', '']
