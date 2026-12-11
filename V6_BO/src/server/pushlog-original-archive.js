@@ -1,5 +1,5 @@
 'use strict';
-// WB-TKO-08: bounded adapter candidate only. No production caller is wired here.
+// WB-TKO-08: original-record preservation used by the server projection and sender admission.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {createSegmentedAuditStore}=require('../core/segmented-audit-store');
 const {withAccountLock}=require('../core/account-process-lock');
@@ -114,8 +114,22 @@ function createPushLogArchive(file,options={}){
    throw error;
   }finally{busy=false;}
  }
+ // Read-only consumer pass: provisional callbacks must not publish decisions.
+ // Validate every original, including the unselected tail, before returning.
+ function scanRecords(visit){
+  if(typeof visit!=='function')throw problem('PUSHLOG_ORIGINAL_VISITOR_INVALID');
+  let count=0;
+  return store.scan({maxReadBytes:limits.maxScanBytes,maxEvents:limits.maxScanEvents,maxElapsedMs:limits.maxScanMillis,visit:event=>{
+   if(event.kind!=='pushlog-original-records'||!Array.isArray(event.records)||!event.records.length)throw problem('PUSHLOG_ORIGINAL_ARCHIVE_INVALID');
+   for(const item of event.records){
+    if(++count>limits.maxScanRecords)throw problem('PUSHLOG_ORIGINAL_SCAN_LIMIT');
+    if(!item||!item.record||typeof item.record!=='object'||Array.isArray(item.record)||!Number.isSafeInteger(item.occurrence)||item.occurrence<1||item.recordHash!==recordHash(item.record))throw problem('PUSHLOG_ORIGINAL_RECORD_HASH_MISMATCH');
+    visit(item.record);
+   }
+  }});
+ }
  function status(){return {pendingRecords:pending.size,pendingBytes,verifiedKeys:verifiedKeys.size,
   verifiedTotal,limits:{...limits}};}
- return {capture,status,read:store.read,storageFiles:store.storageFiles,rotate:store.rotate};
+ return {capture,status,scanRecords,read:store.read,storageFiles:store.storageFiles,rotate:store.rotate};
 }
 module.exports={createPushLogArchive,recordHash};

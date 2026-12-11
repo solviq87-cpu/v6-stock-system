@@ -1,0 +1,81 @@
+{
+  "requirement": "WB-TKO-08",
+  "baseline": "7cefa44fc4c26a10704523839c483e39c0d892e1",
+  "scope": "actual caller projection protection, ordinary FSQ/email archival admission and original daily-report recovery",
+  "phaseEvidence": [
+    {
+      "path": "caller-preservation-before.tap.gz",
+      "rawBytes": 6926,
+      "rawSha256": "a8c192ebf1bc4e6f7902633a3e01862c2fb8f977ab245ff21f63de5cdeed7053",
+      "bytes": 1268,
+      "sha256": "eb387d0b524233b603ccb7924fb9fc85846b34e81d0038bd1d61f2f3309f916b"
+    },
+    {
+      "path": "sender-archive-admission-before.tap.gz",
+      "rawBytes": 3000,
+      "rawSha256": "0f3a81806cb6fb0f83771d5fa1b4763a93d25ac58d792ba68ac3313bfc009954",
+      "bytes": 822,
+      "sha256": "b6362b84bd174787ddf56f9f5dbd885576ceca5452788e1989cb79a218ba5563"
+    },
+    {
+      "path": "admission-recovery-boundaries-before.tap.gz",
+      "rawBytes": 5649,
+      "rawSha256": "424025ee77a6804e1293d0d7b3a4e8efc6cdade8f3c6ec7268fb9a7271ba3d5e",
+      "bytes": 1106,
+      "sha256": "f0a32e245bef13c9fb94fad2e50ad1b46b1fb9d0ed8682cee0ada468452ef9c6"
+    },
+    {
+      "path": "admission-recovery-boundaries-after.tap.gz",
+      "rawBytes": 2197,
+      "rawSha256": "98f66fd7412f11788114af2a3df869bdf28d378c28ff9b9f1388e6d3f1baefae",
+      "bytes": 648,
+      "sha256": "1c88ef05a37bebdb7758a129e3dd7db384221f3fc5b047050090f52f3157e78c"
+    },
+    {
+      "path": "caller-sender-hardened-after.tap.gz",
+      "rawBytes": 14525,
+      "rawSha256": "b5b0b23a5cd0b9ca487a1b34554afc70a5dd6f1b0516b2d6d4af2065819f60bd",
+      "bytes": 2758,
+      "sha256": "e6190dee2dedd3f2d4be671ece3e2cf04bbef28d76791f46d8cf33282f4172d6"
+    },
+    {
+      "path": "admission-projection-positive-after.tap.gz",
+      "rawBytes": 4565,
+      "rawSha256": "41276ce328b607f3f40742d003f938bc3fafdbe28249fc1dde1dbb63a915d59e",
+      "bytes": 1171,
+      "sha256": "d88989380bd85aadb07d768a170df5a94036f9712c0f4a2053fe2d3c54d0f818"
+    },
+    {
+      "path": "restart-daily-mail-after.tap.gz",
+      "rawBytes": 15563,
+      "rawSha256": "0f75e059093b0c2e606027ac67a4b9633ca7209cce08cf200f6c8834260548b2",
+      "bytes": 2866,
+      "sha256": "18e8a70023f936b7cb6418e3005e9fe4cec6f0a83cbd61f9760c01e6485f7cbd"
+    },
+    {
+      "path": "version-parity-bumped-after.tap.gz",
+      "rawBytes": 4059,
+      "rawSha256": "e183de739701469817961d57170cc9c33e21fdceaa7617891992fd00b2da5f29",
+      "bytes": 1266,
+      "sha256": "055d6009002c086d0164c8cfae6162062194362600a0c616674268fdd8fcd476"
+    },
+    {
+      "path": "version-parity-bumped-fixed.tap.gz",
+      "rawBytes": 324,
+      "rawSha256": "244cb80995a6cde8ea7a3ace297d35a68a1c7c8a813cf0d1c39c6371811905c8",
+      "bytes": 244,
+      "sha256": "2b90b4b589f19ae730414a9e7cef52825ff4a7eea28b139935f4b9b0d004386a"
+    }
+  ],
+  "fullAccurateCI": "pending",
+  "merged": false,
+  "deployed": false,
+  "releaseReady": false,
+  "newRecipientOrRealMessage": false,
+  "unpassed": [
+    "strict nine-file reconciliation",
+    "effective 18-domain roots/external volumes/actual consumers",
+    "fresh all-writer authority baseline",
+    "preserving later legal records in old-runtime rollback"
+  ]
+}
