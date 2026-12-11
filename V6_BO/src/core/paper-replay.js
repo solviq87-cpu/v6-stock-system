@@ -2,6 +2,7 @@
 /** Deterministic, offline paper-account replay. Research ranking at close t executes no earlier than open t+1. */
 const crypto=require('node:crypto');
 const {validateDataset}=require('./historical-validation');
+const {universeObservation}=require('./historical-universe');
 const {assertUnadjustedExecutionPriceBasis}=require('./historical-execution-price-basis');
 const {scanUniverse}=require('../strategy/universe-scanner');
 const {validateRiskLimits,evaluatePreviousCloseRisk}=require('./portfolio-risk-gate');
@@ -69,6 +70,8 @@ function replayPaperAccount(history,settings={}){
  const fill=(s,side,day,qty,reason)=>{
   const b=s.bars[day],prev=s.bars[day-1],symbol=s.symbol;
   const provenance={kind:"offline-replay-decision",signalId:activeSignal.signalId,signalDate:activeSignal.signalDate,executionDate:dates[day],datasetFingerprint:fingerprint,source:history.source,canTrade:false};
+  // Selection membership gates entries only; it is not a ban on lawful exits.
+  if(side==='buy'&&!universeObservation(history.universeHistory,symbol,b.date,{at:'open'}).eligible){orders.push({day:dates[day],symbol,side,status:'blocked',reason:'NO_POINT_IN_TIME_MEMBERSHIP',provenance});return false;}
   if((b.suspended??s.suspended)||(b.tradable??s.tradable)===false||b.volume===0){orders.push({day:dates[day],symbol,side,status:'blocked',reason:'停牌或无成交量',provenance});return false;}
   // An opening fill cannot use the later high/low to infer that the limit unlocked.
   const lock=atLockedLimit(b,prev,s,side);
@@ -93,7 +96,7 @@ function replayPaperAccount(history,settings={}){
    const value=entitlement(p.qty,action);p.qty=value.shares;p.entry=(p.entry-action.netCashPerShare)/action.shareMultiplier;p.cost-=value.cash;cash+=value.cash;
    cashFlows.push({day:dates[day],symbol:s.symbol,kind:'corporate-action',amount:value.cash,balance:cash});
   }
-  const snapshot=stocks.map(s=>{const b=s.bars[previous],p=s.bars[previous-1];return {...historicalStock(s,previous,history.source,ts),price:b.close,volume:b.volume};});
+  const snapshot=stocks.filter(s=>universeObservation(history.universeHistory,s.symbol,s.bars[previous].date).eligible).map(s=>{const b=s.bars[previous],p=s.bars[previous-1];return {...historicalStock(s,previous,history.source,ts),price:b.close,volume:b.volume};});
   const scan=scanUniverse({stocks:snapshot,now:ts,maxAgeMs:86400000});
   const picks=scan.items.filter(x=>x.tradable).slice(0,cfg.maxPositions).map(x=>x.symbol);
   const signalPayload={signalDate:dates[previous],executionDate:dates[day],picks,eligible:scan.eligible,source:history.source,datasetFingerprint:fingerprint,decisionMode:'offline-next-day-replay'};
