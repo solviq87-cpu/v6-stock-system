@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "researchScope": "DTL original80 40/36/46/75/76; real archived daily volumes plus hypothetical requests, no performance certification",
+  "ledgerComment": 7614441349,
+  "sourceRepositoryHeadAtExecution": "b25a68e0dd2882d09f3578d4953d33763a7d935d",
+  "commands": [
+    {
+      "command": "python3 V6_BO/tests/helpers/deny-network-connect.py node V6_BO/docs/validation/digital-twin-20261211/capacity-study.cjs",
+      "exitCode": 0,
+      "stdout": "{\"resultFingerprint\":\"586bd1c9160a90eb820e2998616aa3d61a4cfc3c71b4ec99824e4e5995196f86\",\"pairs\":119,\"cells\":9}"
+    },
+    {
+      "command": "python3 V6_BO/tests/helpers/deny-network-connect.py python3 V6_BO/docs/validation/digital-twin-20261211/verify-capacity.py",
+      "exitCode": 0,
+      "stdout": "{\"status\": \"matched\", \"checkedModelRows\": 1071, \"checkedSourceComparisonRows\": 1071, \"mismatches\": 0}"
+    },
+    {
+      "command": "python3 V6_BO/tests/helpers/deny-network-connect.py node V6_BO/docs/validation/digital-twin-20261211/capacity-study.cjs --render",
+      "exitCode": 0,
+      "stdout": "{\"rendered\":\"CAPACITY.md\",\"resultFingerprint\":\"586bd1c9160a90eb820e2998616aa3d61a4cfc3c71b4ec99824e4e5995196f86\"}"
+    }
+  ],
+  "network": "existing kernel seccomp harness denied new connections and datagram sends in child processes; all three commands succeeded",
+  "files": {
+    "capacity-study.cjs": "b39dd96baa490d554cf8be997c77213de9e20e7eafc34bd18ba6b802997f6c85",
+    "verify-capacity.py": "86e8eccea256cb30a10ea61a583d141854e0157cbabc62587b55c5caaf7946cf",
+    "capacity-result.json": "a19f7c94f5778d84bf744136e4c0d43d0350b14cf4ccda6027fb3dc14eb4e59f",
+    "capacity-independent.json": "82c8da51271cac62343568fd1129ae2d48ccb6d4f1cc6451856bb777c5a09d3f",
+    "CAPACITY.md": "6de38f71242b4a2bd0d8703b4f3d4700ce6b49ef93e4c3e7d865b5c315244c54"
+  },
+  "productionChanged": false,
+  "canTrade": false,
+  "canNotify": false
+}

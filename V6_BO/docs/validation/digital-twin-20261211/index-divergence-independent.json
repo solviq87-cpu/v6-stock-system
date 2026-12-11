@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "status": "matched",
+  "resultSha256": "ea5b7195612d645e23f3a8fcc0ec88d9deab0155ade88b4354d96c82cd47a0aa",
+  "resultFingerprint": "5bfe22ffe8113afdc377e67f7bc0c9ffcc744596ee61df91d424768b04ba6f52",
+  "independentScriptSha256": "ca3238ec809b28b0fc20465d366571ca58a13c0311614592e196371ecb298bb6",
+  "method": "Python standard-library Fraction close ratios/signs; Decimal population dispersion; original JSON numeric lexemes retained for identity hash",
+  "python": "3.12.14",
+  "checkedAdjacentPairs": 119,
+  "checkedSeries": 357,
+  "arithmeticTolerancePctPoints": "1E-10",
+  "maxNumericAbsoluteDifferencePctPoints": "2.51474336283186E-14",
+  "mismatchCount": 0,
+  "mismatches": [],
+  "originalIndependentIndexPacketAuthenticated": false,
+  "sourceAuthentication": false,
+  "canTrade": false,
+  "canNotify": false
+}

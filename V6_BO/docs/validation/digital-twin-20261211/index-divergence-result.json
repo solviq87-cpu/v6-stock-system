@@ -1,0 +1,2967 @@
+{
+  "schemaVersion": 1,
+  "researchId": "DTL80-10-21-25-limited-index-divergence",
+  "classification": "retrospective-source-observation-not-historical-decision",
+  "resultFingerprint": "5bfe22ffe8113afdc377e67f7bc0c9ffcc744596ee61df91d424768b04ba6f52",
+  "source": {
+    "archiveRunId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+    "sourceFiles": [
+      {
+        "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+        "sha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+        "uncompressedSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/history-response.json",
+        "sha256": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/receipt.json",
+        "sha256": "d7f00861665ef25bf343cb4f75d5d02ca0e9e96b7537dd16885e417698449574"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/consumer-receipt.json",
+        "sha256": "4b17378ffffce82e4a64141fb6719172b9826c0f5a86af22d721a2eb0116decd"
+      }
+    ],
+    "stock": {
+      "provider": "tencent",
+      "symbol": "600000",
+      "priceBasis": "unadjusted",
+      "firstKnownAt": 1796043917596,
+      "rawResponseRevalidated": true
+    },
+    "indices": {
+      "provider": "eastmoney",
+      "sourceRawHash": "2b1eb0c7e8ac35135b9227a0b0fc0fa4191290d4a39ae887ccb27756ca8efa9f",
+      "firstKnownAt": 1796043918582,
+      "dataLayer": "derived-context-not-raw-revalidated",
+      "independentMarketResponseBodyRetained": false,
+      "sourceTimestamp": null,
+      "sourceFinalityCertified": false
+    },
+    "analysisRecordedAt": 1796043950980,
+    "originalResearchCutoff": 1796043950783,
+    "continuousUseLicense": "unknown-not-certified"
+  },
+  "sample": {
+    "stockProvidedBars": 120,
+    "indexProvidedDates": 120,
+    "commonDates": 120,
+    "adjacentProvidedPairs": 119,
+    "from": "2026-06-05",
+    "through": "2026-11-30",
+    "securities": 1,
+    "indices": 2,
+    "expectedExchangeSessions": null,
+    "independentMatureStrategySamples": 0,
+    "decemberObservations": 0
+  },
+  "method": {
+    "protocol": {
+      "version": "dtl80-two-index-one-stock-close-description-v1",
+      "reportedChangeTolerancePctPoints": 0.01,
+      "returnFormula": "100*(close_t/close_previous_provided_date-1)",
+      "signRule": "compare the original adjacent close values; exact equality is flat",
+      "declaredComparisons": [
+        "opposite-index-directions",
+        "both-indices-up-stock-down",
+        "both-indices-down-stock-up",
+        "stock-opposite-each-index",
+        "27-direction-cells",
+        "provided-window-price-change",
+        "sample-minimum-and-maximum-reference-date"
+      ],
+      "rollingWindows": [],
+      "fitting": false,
+      "seed": {
+        "state": "not-applicable",
+        "reason": "no random draws, fitting or parameter search"
+      },
+      "benchmark": "same provided date window; no executable benchmark portfolio"
+    },
+    "driverSha256": "5797c6d31726481d33b318001914151caa69170f12d6befab03b9ffdc3bc4d17",
+    "reusedHelper": "V6_BO/src/core/return-distribution.js",
+    "helperSha256": "3fff45f803eaadb919feb6bd784c9504938375b65c4eae3fb9d2d85d214835ba",
+    "floatComparisonTolerancePctPoints": 1e-10
+  },
+  "computed": {
+    "dataConsistency": {
+      "shanghai": {
+        "state": "consistent-with-declared-rounding-tolerance",
+        "providedReportedPairs": 119,
+        "missingReportedPairs": 0,
+        "signedDifferencePctPointQuantiles": {
+          "min": -0.00489486655131488,
+          "p25": -0.0021314807487851084,
+          "median": 0.0008007425432211834,
+          "p75": 0.0029105010073674498,
+          "max": 0.00497688588179257
+        },
+        "originalDistributionHelper": {
+          "returnIqrPctPoints": 0.004975998794702147,
+          "returnPopulationSdPctPoints": 0.0029831456166960818
+        },
+        "maxAbsoluteDifferencePctPoints": 0.00497688588179257,
+        "maxDifferenceReferenceDate": "2026-09-23",
+        "reportedSignDisagreements": 0,
+        "violations": []
+      },
+      "shenzhen": {
+        "state": "consistent-with-declared-rounding-tolerance",
+        "providedReportedPairs": 119,
+        "missingReportedPairs": 0,
+        "signedDifferencePctPointQuantiles": {
+          "min": -0.00488198471580048,
+          "p25": -0.002545446138224161,
+          "median": 0.00030525546318430075,
+          "p75": 0.002889642305461959,
+          "max": 0.00496601690824372
+        },
+        "originalDistributionHelper": {
+          "returnIqrPctPoints": 0.005330355314843216,
+          "returnPopulationSdPctPoints": 0.00297191763384046
+        },
+        "maxAbsoluteDifferencePctPoints": 0.00496601690824372,
+        "maxDifferenceReferenceDate": "2026-10-22",
+        "reportedSignDisagreements": 0,
+        "violations": []
+      }
+    },
+    "status": "retrospective-description-only",
+    "directionSummary": {
+      "denominator": 119,
+      "oppositeIndexDirections": 18,
+      "bothIndicesUpStockDown": 32,
+      "bothIndicesDownStockUp": 35,
+      "stockOppositeShanghai": 72,
+      "stockOppositeShenzhen": 80,
+      "allThreeSameDirection": 32,
+      "atLeastOneFlat": 2
+    },
+    "directionCells": {
+      "stock:up|shanghai:up|shenzhen:up": 15,
+      "stock:up|shanghai:up|shenzhen:flat": 0,
+      "stock:up|shanghai:up|shenzhen:down": 11,
+      "stock:up|shanghai:flat|shenzhen:up": 0,
+      "stock:up|shanghai:flat|shenzhen:flat": 0,
+      "stock:up|shanghai:flat|shenzhen:down": 0,
+      "stock:up|shanghai:down|shenzhen:up": 0,
+      "stock:up|shanghai:down|shenzhen:flat": 0,
+      "stock:up|shanghai:down|shenzhen:down": 35,
+      "stock:flat|shanghai:up|shenzhen:up": 2,
+      "stock:flat|shanghai:up|shenzhen:flat": 0,
+      "stock:flat|shanghai:up|shenzhen:down": 0,
+      "stock:flat|shanghai:flat|shenzhen:up": 0,
+      "stock:flat|shanghai:flat|shenzhen:flat": 0,
+      "stock:flat|shanghai:flat|shenzhen:down": 0,
+      "stock:flat|shanghai:down|shenzhen:up": 0,
+      "stock:flat|shanghai:down|shenzhen:flat": 0,
+      "stock:flat|shanghai:down|shenzhen:down": 0,
+      "stock:down|shanghai:up|shenzhen:up": 32,
+      "stock:down|shanghai:up|shenzhen:flat": 0,
+      "stock:down|shanghai:up|shenzhen:down": 5,
+      "stock:down|shanghai:flat|shenzhen:up": 0,
+      "stock:down|shanghai:flat|shenzhen:flat": 0,
+      "stock:down|shanghai:flat|shenzhen:down": 0,
+      "stock:down|shanghai:down|shenzhen:up": 2,
+      "stock:down|shanghai:down|shenzhen:flat": 0,
+      "stock:down|shanghai:down|shenzhen:down": 17
+    },
+    "windowPriceChanges": {
+      "stock": {
+        "name": "600000",
+        "from": "2026-06-05",
+        "through": "2026-11-30",
+        "changePct": 9.528907922912211,
+        "executionCertified": false
+      },
+      "shanghai": {
+        "name": "上证指数",
+        "from": "2026-06-05",
+        "through": "2026-11-30",
+        "changePct": -8.770427088143729,
+        "executionCertified": false
+      },
+      "shenzhen": {
+        "name": "深证成指",
+        "from": "2026-06-05",
+        "through": "2026-11-30",
+        "changePct": -27.169712759636166,
+        "executionCertified": false
+      }
+    },
+    "sampleExtremes": {
+      "stock": {
+        "minimum": {
+          "date": "2026-07-16",
+          "changePct": -4.940923737916226
+        },
+        "maximum": {
+          "date": "2026-07-30",
+          "changePct": 4.633620689655182
+        }
+      },
+      "shanghai": {
+        "minimum": {
+          "date": "2026-07-17",
+          "changePct": -3.0460461414430706
+        },
+        "maximum": {
+          "date": "2026-11-27",
+          "changePct": 3.727767423667183
+        }
+      },
+      "shenzhen": {
+        "minimum": {
+          "date": "2026-07-17",
+          "changePct": -5.395740804008653
+        },
+        "maximum": {
+          "date": "2026-11-27",
+          "changePct": 7.238963748656291
+        }
+      }
+    },
+    "derivedPairFingerprint": "5a5f57ce33417113a5f2ad5a5b82c42e7d3aa16fe02b623259b366f6ce774907",
+    "derivedPairs": [
+      {
+        "priorDate": "2026-06-05",
+        "date": "2026-06-08",
+        "stock": {
+          "priceChangePct": 0.3211991434689532,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -1.6982228247106268,
+          "sign": "down",
+          "reportedChangePct": -1.7,
+          "reportedMinusRecomputedPctPoints": -0.0017771752893731563
+        },
+        "shenzhen": {
+          "priceChangePct": -3.222459467048,
+          "sign": "down",
+          "reportedChangePct": -3.22,
+          "reportedMinusRecomputedPctPoints": 0.0024594670479998193
+        }
+      },
+      {
+        "priorDate": "2026-06-08",
+        "date": "2026-06-09",
+        "stock": {
+          "priceChangePct": 0,
+          "sign": "flat"
+        },
+        "shanghai": {
+          "priceChangePct": 1.280263882364241,
+          "sign": "up",
+          "reportedChangePct": 1.28,
+          "reportedMinusRecomputedPctPoints": -0.0002638823642409083
+        },
+        "shenzhen": {
+          "priceChangePct": 3.019460650595529,
+          "sign": "up",
+          "reportedChangePct": 3.02,
+          "reportedMinusRecomputedPctPoints": 0.000539349404470979
+        }
+      },
+      {
+        "priorDate": "2026-06-09",
+        "date": "2026-06-10",
+        "stock": {
+          "priceChangePct": 2.347918890074707,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -0.41894948416845157,
+          "sign": "down",
+          "reportedChangePct": -0.42,
+          "reportedMinusRecomputedPctPoints": -0.0010505158315484153
+        },
+        "shenzhen": {
+          "priceChangePct": -2.0604884106122823,
+          "sign": "down",
+          "reportedChangePct": -2.06,
+          "reportedMinusRecomputedPctPoints": 0.0004884106122822196
+        }
+      },
+      {
+        "priorDate": "2026-06-10",
+        "date": "2026-06-11",
+        "stock": {
+          "priceChangePct": -0.4171011470281427,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": -0.15576362994367265,
+          "sign": "down",
+          "reportedChangePct": -0.16,
+          "reportedMinusRecomputedPctPoints": -0.004236370056327349
+        },
+        "shenzhen": {
+          "priceChangePct": -0.682889642305462,
+          "sign": "down",
+          "reportedChangePct": -0.68,
+          "reportedMinusRecomputedPctPoints": 0.002889642305461959
+        }
+      },
+      {
+        "priorDate": "2026-06-11",
+        "date": "2026-06-12",
+        "stock": {
+          "priceChangePct": 1.2565445026177846,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 1.116124614686198,
+          "sign": "up",
+          "reportedChangePct": 1.12,
+          "reportedMinusRecomputedPctPoints": 0.003875385313802049
+        },
+        "shenzhen": {
+          "priceChangePct": 0.7502703343257977,
+          "sign": "up",
+          "reportedChangePct": 0.75,
+          "reportedMinusRecomputedPctPoints": -0.00027033432579770533
+        }
+      },
+      {
+        "priorDate": "2026-06-12",
+        "date": "2026-06-15",
+        "stock": {
+          "priceChangePct": -1.4477766287487093,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 1.6113069296615823,
+          "sign": "up",
+          "reportedChangePct": 1.61,
+          "reportedMinusRecomputedPctPoints": -0.0013069296615821901
+        },
+        "shenzhen": {
+          "priceChangePct": 3.7939213053709064,
+          "sign": "up",
+          "reportedChangePct": 3.79,
+          "reportedMinusRecomputedPctPoints": -0.003921305370906403
+        }
+      },
+      {
+        "priorDate": "2026-06-15",
+        "date": "2026-06-16",
+        "stock": {
+          "priceChangePct": -0.7345225603357708,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": -0.11180357722625489,
+          "sign": "down",
+          "reportedChangePct": -0.11,
+          "reportedMinusRecomputedPctPoints": 0.0018035772262548905
+        },
+        "shenzhen": {
+          "priceChangePct": 0.9280727520441179,
+          "sign": "up",
+          "reportedChangePct": 0.93,
+          "reportedMinusRecomputedPctPoints": 0.001927247955882172
+        }
+      },
+      {
+        "priorDate": "2026-06-16",
+        "date": "2026-06-17",
+        "stock": {
+          "priceChangePct": -2.3255813953488413,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.3956606849157662,
+          "sign": "up",
+          "reportedChangePct": 0.4,
+          "reportedMinusRecomputedPctPoints": 0.004339315084233797
+        },
+        "shenzhen": {
+          "priceChangePct": 1.3122597725714114,
+          "sign": "up",
+          "reportedChangePct": 1.31,
+          "reportedMinusRecomputedPctPoints": -0.0022597725714113004
+        }
+      },
+      {
+        "priorDate": "2026-06-17",
+        "date": "2026-06-18",
+        "stock": {
+          "priceChangePct": -1.6233766233766267,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": -0.4284239839535742,
+          "sign": "down",
+          "reportedChangePct": -0.43,
+          "reportedMinusRecomputedPctPoints": -0.001576016046425821
+        },
+        "shenzhen": {
+          "priceChangePct": 0.9429536646107461,
+          "sign": "up",
+          "reportedChangePct": 0.94,
+          "reportedMinusRecomputedPctPoints": -0.0029536646107461983
+        }
+      },
+      {
+        "priorDate": "2026-06-18",
+        "date": "2026-06-22",
+        "stock": {
+          "priceChangePct": 0.7700770077007757,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 1.7753417691811268,
+          "sign": "up",
+          "reportedChangePct": 1.78,
+          "reportedMinusRecomputedPctPoints": 0.004658230818873177
+        },
+        "shenzhen": {
+          "priceChangePct": 2.1321589200721025,
+          "sign": "up",
+          "reportedChangePct": 2.13,
+          "reportedMinusRecomputedPctPoints": -0.0021589200721026103
+        }
+      },
+      {
+        "priorDate": "2026-06-22",
+        "date": "2026-06-23",
+        "stock": {
+          "priceChangePct": 1.3100436681222627,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -1.3655689270015259,
+          "sign": "down",
+          "reportedChangePct": -1.37,
+          "reportedMinusRecomputedPctPoints": -0.004431072998474228
+        },
+        "shenzhen": {
+          "priceChangePct": -3.165674148724995,
+          "sign": "down",
+          "reportedChangePct": -3.17,
+          "reportedMinusRecomputedPctPoints": -0.004325851275004844
+        }
+      },
+      {
+        "priorDate": "2026-06-23",
+        "date": "2026-06-24",
+        "stock": {
+          "priceChangePct": -4.094827586206884,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.11105022831050526,
+          "sign": "up",
+          "reportedChangePct": 0.11,
+          "reportedMinusRecomputedPctPoints": -0.0010502283105052607
+        },
+        "shenzhen": {
+          "priceChangePct": 1.2433298431961282,
+          "sign": "up",
+          "reportedChangePct": 1.24,
+          "reportedMinusRecomputedPctPoints": -0.0033298431961281683
+        }
+      },
+      {
+        "priorDate": "2026-06-24",
+        "date": "2026-06-25",
+        "stock": {
+          "priceChangePct": -0.5617977528090012,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.23036822426723003,
+          "sign": "up",
+          "reportedChangePct": 0.23,
+          "reportedMinusRecomputedPctPoints": -0.0003682242672300162
+        },
+        "shenzhen": {
+          "priceChangePct": 1.823899841259169,
+          "sign": "up",
+          "reportedChangePct": 1.82,
+          "reportedMinusRecomputedPctPoints": -0.003899841259168868
+        }
+      },
+      {
+        "priorDate": "2026-06-25",
+        "date": "2026-06-26",
+        "stock": {
+          "priceChangePct": -1.016949152542368,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": -2.2576135602434655,
+          "sign": "down",
+          "reportedChangePct": -2.26,
+          "reportedMinusRecomputedPctPoints": -0.0023864397565342976
+        },
+        "shenzhen": {
+          "priceChangePct": -3.4376973191516447,
+          "sign": "down",
+          "reportedChangePct": -3.44,
+          "reportedMinusRecomputedPctPoints": -0.0023026808483552763
+        }
+      },
+      {
+        "priorDate": "2026-06-26",
+        "date": "2026-06-29",
+        "stock": {
+          "priceChangePct": -0.3424657534246478,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 1.1581074974051697,
+          "sign": "up",
+          "reportedChangePct": 1.16,
+          "reportedMinusRecomputedPctPoints": 0.0018925025948302032
+        },
+        "shenzhen": {
+          "priceChangePct": 0.19420588485017376,
+          "sign": "up",
+          "reportedChangePct": 0.19,
+          "reportedMinusRecomputedPctPoints": -0.004205884850173758
+        }
+      },
+      {
+        "priorDate": "2026-06-29",
+        "date": "2026-06-30",
+        "stock": {
+          "priceChangePct": -1.3745704467354014,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.5032033186872509,
+          "sign": "up",
+          "reportedChangePct": 0.5,
+          "reportedMinusRecomputedPctPoints": -0.003203318687250878
+        },
+        "shenzhen": {
+          "priceChangePct": 2.4833569111742504,
+          "sign": "up",
+          "reportedChangePct": 2.48,
+          "reportedMinusRecomputedPctPoints": -0.00335691117425041
+        }
+      },
+      {
+        "priorDate": "2026-06-30",
+        "date": "2026-07-01",
+        "stock": {
+          "priceChangePct": 0.4645760743321903,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 0.4408460336068787,
+          "sign": "up",
+          "reportedChangePct": 0.44,
+          "reportedMinusRecomputedPctPoints": -0.0008460336068786822
+        },
+        "shenzhen": {
+          "priceChangePct": -0.5330886436506921,
+          "sign": "down",
+          "reportedChangePct": -0.53,
+          "reportedMinusRecomputedPctPoints": 0.003088643650692058
+        }
+      },
+      {
+        "priorDate": "2026-07-01",
+        "date": "2026-07-02",
+        "stock": {
+          "priceChangePct": 0.5780346820809079,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -2.031635642986529,
+          "sign": "down",
+          "reportedChangePct": -2.03,
+          "reportedMinusRecomputedPctPoints": 0.0016356429865291844
+        },
+        "shenzhen": {
+          "priceChangePct": -3.8485852559406064,
+          "sign": "down",
+          "reportedChangePct": -3.85,
+          "reportedMinusRecomputedPctPoints": -0.00141474405939368
+        }
+      },
+      {
+        "priorDate": "2026-07-02",
+        "date": "2026-07-03",
+        "stock": {
+          "priceChangePct": -0.11494252873562871,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.36585668544764083,
+          "sign": "up",
+          "reportedChangePct": 0.37,
+          "reportedMinusRecomputedPctPoints": 0.0041433145523591675
+        },
+        "shenzhen": {
+          "priceChangePct": 0.6368230851271806,
+          "sign": "up",
+          "reportedChangePct": 0.64,
+          "reportedMinusRecomputedPctPoints": 0.0031769148728194585
+        }
+      },
+      {
+        "priorDate": "2026-07-03",
+        "date": "2026-07-06",
+        "stock": {
+          "priceChangePct": 2.6467203682393636,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -0.059352464611095446,
+          "sign": "down",
+          "reportedChangePct": -0.06,
+          "reportedMinusRecomputedPctPoints": -0.0006475353889045521
+        },
+        "shenzhen": {
+          "priceChangePct": -1.1585823634669978,
+          "sign": "down",
+          "reportedChangePct": -1.16,
+          "reportedMinusRecomputedPctPoints": -0.0014176365330020868
+        }
+      },
+      {
+        "priorDate": "2026-07-06",
+        "date": "2026-07-07",
+        "stock": {
+          "priceChangePct": -0.33632286995515237,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": -1.2619888944977231,
+          "sign": "down",
+          "reportedChangePct": -1.26,
+          "reportedMinusRecomputedPctPoints": 0.0019888944977231038
+        },
+        "shenzhen": {
+          "priceChangePct": -1.2433838410046083,
+          "sign": "down",
+          "reportedChangePct": -1.24,
+          "reportedMinusRecomputedPctPoints": 0.0033838410046083123
+        }
+      },
+      {
+        "priorDate": "2026-07-07",
+        "date": "2026-07-08",
+        "stock": {
+          "priceChangePct": 1.237345331833506,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -0.4851838485905535,
+          "sign": "down",
+          "reportedChangePct": -0.49,
+          "reportedMinusRecomputedPctPoints": -0.0048161514094464675
+        },
+        "shenzhen": {
+          "priceChangePct": -1.874403534687108,
+          "sign": "down",
+          "reportedChangePct": -1.87,
+          "reportedMinusRecomputedPctPoints": 0.004403534687107857
+        }
+      },
+      {
+        "priorDate": "2026-07-08",
+        "date": "2026-07-09",
+        "stock": {
+          "priceChangePct": -0.22222222222221255,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 1.6547969215891634,
+          "sign": "up",
+          "reportedChangePct": 1.65,
+          "reportedMinusRecomputedPctPoints": -0.00479692158916345
+        },
+        "shenzhen": {
+          "priceChangePct": 3.072344680927963,
+          "sign": "up",
+          "reportedChangePct": 3.07,
+          "reportedMinusRecomputedPctPoints": -0.0023446809279632497
+        }
+      },
+      {
+        "priorDate": "2026-07-09",
+        "date": "2026-07-10",
+        "stock": {
+          "priceChangePct": 0.8908685968819663,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -1.0015879740077671,
+          "sign": "down",
+          "reportedChangePct": -1,
+          "reportedMinusRecomputedPctPoints": 0.0015879740077671123
+        },
+        "shenzhen": {
+          "priceChangePct": -2.286292441000004,
+          "sign": "down",
+          "reportedChangePct": -2.29,
+          "reportedMinusRecomputedPctPoints": -0.0037075589999959746
+        }
+      },
+      {
+        "priorDate": "2026-07-10",
+        "date": "2026-07-13",
+        "stock": {
+          "priceChangePct": 1.4348785871964642,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -2.0612287796284434,
+          "sign": "down",
+          "reportedChangePct": -2.06,
+          "reportedMinusRecomputedPctPoints": 0.001228779628443366
+        },
+        "shenzhen": {
+          "priceChangePct": -3.4813018428662246,
+          "sign": "down",
+          "reportedChangePct": -3.48,
+          "reportedMinusRecomputedPctPoints": 0.0013018428662245896
+        }
+      },
+      {
+        "priorDate": "2026-07-13",
+        "date": "2026-07-14",
+        "stock": {
+          "priceChangePct": -0.32644178454841466,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 1.3628733273885363,
+          "sign": "up",
+          "reportedChangePct": 1.36,
+          "reportedMinusRecomputedPctPoints": -0.0028733273885361843
+        },
+        "shenzhen": {
+          "priceChangePct": 2.76818943940067,
+          "sign": "up",
+          "reportedChangePct": 2.77,
+          "reportedMinusRecomputedPctPoints": 0.0018105605993299356
+        }
+      },
+      {
+        "priorDate": "2026-07-14",
+        "date": "2026-07-15",
+        "stock": {
+          "priceChangePct": 1.637554585152845,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -0.291142463191274,
+          "sign": "down",
+          "reportedChangePct": -0.29,
+          "reportedMinusRecomputedPctPoints": 0.0011424631912740346
+        },
+        "shenzhen": {
+          "priceChangePct": -0.9746818565253945,
+          "sign": "down",
+          "reportedChangePct": -0.97,
+          "reportedMinusRecomputedPctPoints": 0.0046818565253945454
+        }
+      },
+      {
+        "priorDate": "2026-07-15",
+        "date": "2026-07-16",
+        "stock": {
+          "priceChangePct": -4.940923737916226,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": -1.8497919394880213,
+          "sign": "down",
+          "reportedChangePct": -1.85,
+          "reportedMinusRecomputedPctPoints": -0.0002080605119787471
+        },
+        "shenzhen": {
+          "priceChangePct": -1.9672652475743235,
+          "sign": "down",
+          "reportedChangePct": -1.97,
+          "reportedMinusRecomputedPctPoints": -0.0027347524256764455
+        }
+      },
+      {
+        "priorDate": "2026-07-16",
+        "date": "2026-07-17",
+        "stock": {
+          "priceChangePct": 0.2259887005649608,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -3.0460461414430706,
+          "sign": "down",
+          "reportedChangePct": -3.05,
+          "reportedMinusRecomputedPctPoints": -0.003953858556929202
+        },
+        "shenzhen": {
+          "priceChangePct": -5.395740804008653,
+          "sign": "down",
+          "reportedChangePct": -5.4,
+          "reportedMinusRecomputedPctPoints": -0.004259195991346942
+        }
+      },
+      {
+        "priorDate": "2026-07-17",
+        "date": "2026-07-20",
+        "stock": {
+          "priceChangePct": 3.0439684329199634,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 0.8535791612980459,
+          "sign": "up",
+          "reportedChangePct": 0.85,
+          "reportedMinusRecomputedPctPoints": -0.0035791612980459186
+        },
+        "shenzhen": {
+          "priceChangePct": -0.7051203483214197,
+          "sign": "down",
+          "reportedChangePct": -0.71,
+          "reportedMinusRecomputedPctPoints": -0.004879651678580288
+        }
+      },
+      {
+        "priorDate": "2026-07-20",
+        "date": "2026-07-21",
+        "stock": {
+          "priceChangePct": -2.0787746170678467,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 1.7935979432496918,
+          "sign": "up",
+          "reportedChangePct": 1.79,
+          "reportedMinusRecomputedPctPoints": -0.0035979432496917596
+        },
+        "shenzhen": {
+          "priceChangePct": 4.80564986778329,
+          "sign": "up",
+          "reportedChangePct": 4.81,
+          "reportedMinusRecomputedPctPoints": 0.004350132216709213
+        }
+      },
+      {
+        "priorDate": "2026-07-21",
+        "date": "2026-07-22",
+        "stock": {
+          "priceChangePct": 0.6703910614525244,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 0.06883398846384559,
+          "sign": "up",
+          "reportedChangePct": 0.07,
+          "reportedMinusRecomputedPctPoints": 0.001166011536154421
+        },
+        "shenzhen": {
+          "priceChangePct": -1.422082697421323,
+          "sign": "down",
+          "reportedChangePct": -1.42,
+          "reportedMinusRecomputedPctPoints": 0.0020826974213230542
+        }
+      },
+      {
+        "priorDate": "2026-07-22",
+        "date": "2026-07-23",
+        "stock": {
+          "priceChangePct": 0.4439511653718142,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 0.2521314807487851,
+          "sign": "up",
+          "reportedChangePct": 0.25,
+          "reportedMinusRecomputedPctPoints": -0.0021314807487851084
+        },
+        "shenzhen": {
+          "priceChangePct": 0.4399976104865422,
+          "sign": "up",
+          "reportedChangePct": 0.44,
+          "reportedMinusRecomputedPctPoints": 0.0000023895134578233446
+        }
+      },
+      {
+        "priorDate": "2026-07-23",
+        "date": "2026-07-24",
+        "stock": {
+          "priceChangePct": -0.11049723756907381,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": -1.614226239301697,
+          "sign": "down",
+          "reportedChangePct": -1.61,
+          "reportedMinusRecomputedPctPoints": 0.004226239301696966
+        },
+        "shenzhen": {
+          "priceChangePct": -2.46847233403501,
+          "sign": "down",
+          "reportedChangePct": -2.47,
+          "reportedMinusRecomputedPctPoints": -0.0015276659649900992
+        }
+      },
+      {
+        "priorDate": "2026-07-24",
+        "date": "2026-07-27",
+        "stock": {
+          "priceChangePct": 0.11061946902657382,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 1.1548948665513148,
+          "sign": "up",
+          "reportedChangePct": 1.15,
+          "reportedMinusRecomputedPctPoints": -0.00489486655131488
+        },
+        "shenzhen": {
+          "priceChangePct": 2.7154895794312406,
+          "sign": "up",
+          "reportedChangePct": 2.72,
+          "reportedMinusRecomputedPctPoints": 0.00451042056875961
+        }
+      },
+      {
+        "priorDate": "2026-07-27",
+        "date": "2026-07-28",
+        "stock": {
+          "priceChangePct": 1.5469613259668336,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -1.164776777036225,
+          "sign": "down",
+          "reportedChangePct": -1.16,
+          "reportedMinusRecomputedPctPoints": 0.004776777036225033
+        },
+        "shenzhen": {
+          "priceChangePct": -4.516659799148048,
+          "sign": "down",
+          "reportedChangePct": -4.52,
+          "reportedMinusRecomputedPctPoints": -0.0033402008519516357
+        }
+      },
+      {
+        "priorDate": "2026-07-28",
+        "date": "2026-07-29",
+        "stock": {
+          "priceChangePct": 0.9793253536452662,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 0.3975548801435025,
+          "sign": "up",
+          "reportedChangePct": 0.4,
+          "reportedMinusRecomputedPctPoints": 0.002445119856497535
+        },
+        "shenzhen": {
+          "priceChangePct": 1.101136370365552,
+          "sign": "up",
+          "reportedChangePct": 1.1,
+          "reportedMinusRecomputedPctPoints": -0.0011363703655518087
+        }
+      },
+      {
+        "priorDate": "2026-07-29",
+        "date": "2026-07-30",
+        "stock": {
+          "priceChangePct": 4.633620689655182,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -0.6211358584499727,
+          "sign": "down",
+          "reportedChangePct": -0.62,
+          "reportedMinusRecomputedPctPoints": 0.0011358584499726598
+        },
+        "shenzhen": {
+          "priceChangePct": -2.728276435669086,
+          "sign": "down",
+          "reportedChangePct": -2.73,
+          "reportedMinusRecomputedPctPoints": -0.0017235643309141402
+        }
+      },
+      {
+        "priorDate": "2026-07-30",
+        "date": "2026-07-31",
+        "stock": {
+          "priceChangePct": -2.059732234809486,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.7246319673876123,
+          "sign": "up",
+          "reportedChangePct": 0.72,
+          "reportedMinusRecomputedPctPoints": -0.00463196738761229
+        },
+        "shenzhen": {
+          "priceChangePct": 2.2063406042541756,
+          "sign": "up",
+          "reportedChangePct": 2.21,
+          "reportedMinusRecomputedPctPoints": 0.003659395745824412
+        }
+      },
+      {
+        "priorDate": "2026-07-31",
+        "date": "2026-08-03",
+        "stock": {
+          "priceChangePct": 1.2618296529968598,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -0.5897303418870403,
+          "sign": "down",
+          "reportedChangePct": -0.59,
+          "reportedMinusRecomputedPctPoints": -0.0002696581129596476
+        },
+        "shenzhen": {
+          "priceChangePct": -0.9620787499456829,
+          "sign": "down",
+          "reportedChangePct": -0.96,
+          "reportedMinusRecomputedPctPoints": 0.0020787499456829117
+        }
+      },
+      {
+        "priorDate": "2026-08-03",
+        "date": "2026-08-04",
+        "stock": {
+          "priceChangePct": -2.3883696780893082,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.3312631573421321,
+          "sign": "up",
+          "reportedChangePct": 0.33,
+          "reportedMinusRecomputedPctPoints": -0.0012631573421320597
+        },
+        "shenzhen": {
+          "priceChangePct": 3.252606837003058,
+          "sign": "up",
+          "reportedChangePct": 3.25,
+          "reportedMinusRecomputedPctPoints": -0.0026068370030580823
+        }
+      },
+      {
+        "priorDate": "2026-08-04",
+        "date": "2026-08-05",
+        "stock": {
+          "priceChangePct": -1.4893617021276673,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 1.4690184915809423,
+          "sign": "up",
+          "reportedChangePct": 1.47,
+          "reportedMinusRecomputedPctPoints": 0.0009815084190576417
+        },
+        "shenzhen": {
+          "priceChangePct": 1.86155407249613,
+          "sign": "up",
+          "reportedChangePct": 1.86,
+          "reportedMinusRecomputedPctPoints": -0.0015540724961298213
+        }
+      },
+      {
+        "priorDate": "2026-08-05",
+        "date": "2026-08-06",
+        "stock": {
+          "priceChangePct": 0.3239740820734305,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 0.5651771464226574,
+          "sign": "up",
+          "reportedChangePct": 0.57,
+          "reportedMinusRecomputedPctPoints": 0.0048228535773425785
+        },
+        "shenzhen": {
+          "priceChangePct": -0.24094681919090144,
+          "sign": "down",
+          "reportedChangePct": -0.24,
+          "reportedMinusRecomputedPctPoints": 0.000946819190901449
+        }
+      },
+      {
+        "priorDate": "2026-08-06",
+        "date": "2026-08-07",
+        "stock": {
+          "priceChangePct": -0.8611410118406715,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 1.017600984527034,
+          "sign": "up",
+          "reportedChangePct": 1.02,
+          "reportedMinusRecomputedPctPoints": 0.0023990154729660595
+        },
+        "shenzhen": {
+          "priceChangePct": 1.423729918668304,
+          "sign": "up",
+          "reportedChangePct": 1.42,
+          "reportedMinusRecomputedPctPoints": -0.0037299186683039665
+        }
+      },
+      {
+        "priorDate": "2026-08-07",
+        "date": "2026-08-10",
+        "stock": {
+          "priceChangePct": 0.8686210640607817,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 0.6738510268931241,
+          "sign": "up",
+          "reportedChangePct": 0.67,
+          "reportedMinusRecomputedPctPoints": -0.00385102689312411
+        },
+        "shenzhen": {
+          "priceChangePct": 0.041576380702679216,
+          "sign": "up",
+          "reportedChangePct": 0.04,
+          "reportedMinusRecomputedPctPoints": -0.0015763807026792157
+        }
+      },
+      {
+        "priorDate": "2026-08-10",
+        "date": "2026-08-11",
+        "stock": {
+          "priceChangePct": -0.8611410118406715,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": -0.8193435671445704,
+          "sign": "down",
+          "reportedChangePct": -0.82,
+          "reportedMinusRecomputedPctPoints": -0.0006564328554296006
+        },
+        "shenzhen": {
+          "priceChangePct": -0.40176126775515186,
+          "sign": "down",
+          "reportedChangePct": -0.4,
+          "reportedMinusRecomputedPctPoints": 0.0017612677551518408
+        }
+      },
+      {
+        "priorDate": "2026-08-11",
+        "date": "2026-08-12",
+        "stock": {
+          "priceChangePct": -0.43431053203041303,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.32002318198107726,
+          "sign": "up",
+          "reportedChangePct": 0.32,
+          "reportedMinusRecomputedPctPoints": -0.000023181981077258218
+        },
+        "shenzhen": {
+          "priceChangePct": 1.086929079963861,
+          "sign": "up",
+          "reportedChangePct": 1.09,
+          "reportedMinusRecomputedPctPoints": 0.0030709200361391797
+        }
+      },
+      {
+        "priorDate": "2026-08-12",
+        "date": "2026-08-13",
+        "stock": {
+          "priceChangePct": 0.10905125408942062,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -0.4996604741200117,
+          "sign": "down",
+          "reportedChangePct": -0.5,
+          "reportedMinusRecomputedPctPoints": -0.00033952587998831163
+        },
+        "shenzhen": {
+          "priceChangePct": -0.8671171874295447,
+          "sign": "down",
+          "reportedChangePct": -0.87,
+          "reportedMinusRecomputedPctPoints": -0.0028828125704553065
+        }
+      },
+      {
+        "priorDate": "2026-08-13",
+        "date": "2026-08-14",
+        "stock": {
+          "priceChangePct": -0.8714596949891074,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.005602297960760616,
+          "sign": "up",
+          "reportedChangePct": 0.01,
+          "reportedMinusRecomputedPctPoints": 0.004397702039239384
+        },
+        "shenzhen": {
+          "priceChangePct": 0.45397160420561633,
+          "sign": "up",
+          "reportedChangePct": 0.45,
+          "reportedMinusRecomputedPctPoints": -0.003971604205616319
+        }
+      },
+      {
+        "priorDate": "2026-08-14",
+        "date": "2026-08-17",
+        "stock": {
+          "priceChangePct": -0.6593406593406681,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 1.412463905397776,
+          "sign": "up",
+          "reportedChangePct": 1.41,
+          "reportedMinusRecomputedPctPoints": -0.0024639053977761893
+        },
+        "shenzhen": {
+          "priceChangePct": 2.438013391099969,
+          "sign": "up",
+          "reportedChangePct": 2.44,
+          "reportedMinusRecomputedPctPoints": 0.001986608900030884
+        }
+      },
+      {
+        "priorDate": "2026-08-17",
+        "date": "2026-08-18",
+        "stock": {
+          "priceChangePct": -0.774336283185828,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.19208316070957743,
+          "sign": "up",
+          "reportedChangePct": 0.19,
+          "reportedMinusRecomputedPctPoints": -0.002083160709577425
+        },
+        "shenzhen": {
+          "priceChangePct": -0.5560969704718421,
+          "sign": "down",
+          "reportedChangePct": -0.56,
+          "reportedMinusRecomputedPctPoints": -0.0039030295281579086
+        }
+      },
+      {
+        "priorDate": "2026-08-18",
+        "date": "2026-08-19",
+        "stock": {
+          "priceChangePct": 1.2263099219620877,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -2.402826855123674,
+          "sign": "down",
+          "reportedChangePct": -2.4,
+          "reportedMinusRecomputedPctPoints": 0.00282685512367431
+        },
+        "shenzhen": {
+          "priceChangePct": -5.0083775004274305,
+          "sign": "down",
+          "reportedChangePct": -5.01,
+          "reportedMinusRecomputedPctPoints": -0.0016224995725693248
+        }
+      },
+      {
+        "priorDate": "2026-08-19",
+        "date": "2026-08-20",
+        "stock": {
+          "priceChangePct": 0.330396475770911,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 0.2388032107476734,
+          "sign": "up",
+          "reportedChangePct": 0.24,
+          "reportedMinusRecomputedPctPoints": 0.00119678925232658
+        },
+        "shenzhen": {
+          "priceChangePct": 0.5948819847158004,
+          "sign": "up",
+          "reportedChangePct": 0.59,
+          "reportedMinusRecomputedPctPoints": -0.00488198471580048
+        }
+      },
+      {
+        "priorDate": "2026-08-20",
+        "date": "2026-08-21",
+        "stock": {
+          "priceChangePct": -0.6586169045005308,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.03791255520375625,
+          "sign": "up",
+          "reportedChangePct": 0.04,
+          "reportedMinusRecomputedPctPoints": 0.0020874447962437523
+        },
+        "shenzhen": {
+          "priceChangePct": 0.8687605472926574,
+          "sign": "up",
+          "reportedChangePct": 0.87,
+          "reportedMinusRecomputedPctPoints": 0.0012394527073426032
+        }
+      },
+      {
+        "priorDate": "2026-08-21",
+        "date": "2026-08-24",
+        "stock": {
+          "priceChangePct": 1.8784530386740217,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -0.5938236197889912,
+          "sign": "down",
+          "reportedChangePct": -0.59,
+          "reportedMinusRecomputedPctPoints": 0.0038236197889912615
+        },
+        "shenzhen": {
+          "priceChangePct": -2.1276882569175704,
+          "sign": "down",
+          "reportedChangePct": -2.13,
+          "reportedMinusRecomputedPctPoints": -0.0023117430824295404
+        }
+      },
+      {
+        "priorDate": "2026-08-24",
+        "date": "2026-08-25",
+        "stock": {
+          "priceChangePct": -1.5184381778741929,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.19139569449846405,
+          "sign": "up",
+          "reportedChangePct": 0.19,
+          "reportedMinusRecomputedPctPoints": -0.0013956944984640507
+        },
+        "shenzhen": {
+          "priceChangePct": -0.3510148039514882,
+          "sign": "down",
+          "reportedChangePct": -0.35,
+          "reportedMinusRecomputedPctPoints": 0.00101480395148823
+        }
+      },
+      {
+        "priorDate": "2026-08-25",
+        "date": "2026-08-26",
+        "stock": {
+          "priceChangePct": 1.4317180616740144,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 0.5934016207988835,
+          "sign": "up",
+          "reportedChangePct": 0.59,
+          "reportedMinusRecomputedPctPoints": -0.003401620798883509
+        },
+        "shenzhen": {
+          "priceChangePct": 0.6944631369276699,
+          "sign": "up",
+          "reportedChangePct": 0.69,
+          "reportedMinusRecomputedPctPoints": -0.004463136927669975
+        }
+      },
+      {
+        "priorDate": "2026-08-26",
+        "date": "2026-08-27",
+        "stock": {
+          "priceChangePct": -1.5200868621064068,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 1.125872838988684,
+          "sign": "up",
+          "reportedChangePct": 1.13,
+          "reportedMinusRecomputedPctPoints": 0.0041271610113158275
+        },
+        "shenzhen": {
+          "priceChangePct": 1.4994946294900835,
+          "sign": "up",
+          "reportedChangePct": 1.5,
+          "reportedMinusRecomputedPctPoints": 0.0005053705099165029
+        }
+      },
+      {
+        "priorDate": "2026-08-27",
+        "date": "2026-08-28",
+        "stock": {
+          "priceChangePct": -0.7717750826901959,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": -0.11095469055268925,
+          "sign": "down",
+          "reportedChangePct": -0.11,
+          "reportedMinusRecomputedPctPoints": 0.0009546905526892496
+        },
+        "shenzhen": {
+          "priceChangePct": -0.6819760721139323,
+          "sign": "down",
+          "reportedChangePct": -0.68,
+          "reportedMinusRecomputedPctPoints": 0.001976072113932248
+        }
+      },
+      {
+        "priorDate": "2026-08-28",
+        "date": "2026-08-31",
+        "stock": {
+          "priceChangePct": 1.7777777777777892,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 0.8633210025859261,
+          "sign": "up",
+          "reportedChangePct": 0.86,
+          "reportedMinusRecomputedPctPoints": -0.0033210025859261583
+        },
+        "shenzhen": {
+          "priceChangePct": 0.44384497461849026,
+          "sign": "up",
+          "reportedChangePct": 0.44,
+          "reportedMinusRecomputedPctPoints": -0.00384497461849026
+        }
+      },
+      {
+        "priorDate": "2026-08-31",
+        "date": "2026-09-01",
+        "stock": {
+          "priceChangePct": 2.0742358078602585,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -0.1608007425432212,
+          "sign": "down",
+          "reportedChangePct": -0.16,
+          "reportedMinusRecomputedPctPoints": 0.0008007425432211834
+        },
+        "shenzhen": {
+          "priceChangePct": -1.017623974313242,
+          "sign": "down",
+          "reportedChangePct": -1.02,
+          "reportedMinusRecomputedPctPoints": -0.0023760256867579876
+        }
+      },
+      {
+        "priorDate": "2026-09-01",
+        "date": "2026-09-02",
+        "stock": {
+          "priceChangePct": -0.7486631016042855,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": -0.9673634195919933,
+          "sign": "down",
+          "reportedChangePct": -0.97,
+          "reportedMinusRecomputedPctPoints": -0.002636580408006628
+        },
+        "shenzhen": {
+          "priceChangePct": -1.880210893876899,
+          "sign": "down",
+          "reportedChangePct": -1.88,
+          "reportedMinusRecomputedPctPoints": 0.0002108938768992097
+        }
+      },
+      {
+        "priorDate": "2026-09-02",
+        "date": "2026-09-03",
+        "stock": {
+          "priceChangePct": -0.10775862068965747,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.01776023179640429,
+          "sign": "up",
+          "reportedChangePct": 0.02,
+          "reportedMinusRecomputedPctPoints": 0.0022397682035957094
+        },
+        "shenzhen": {
+          "priceChangePct": 0.0996947445368157,
+          "sign": "up",
+          "reportedChangePct": 0.1,
+          "reportedMinusRecomputedPctPoints": 0.00030525546318430075
+        }
+      },
+      {
+        "priorDate": "2026-09-03",
+        "date": "2026-09-04",
+        "stock": {
+          "priceChangePct": 1.7259978425026912,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -0.3036460354786441,
+          "sign": "down",
+          "reportedChangePct": -0.3,
+          "reportedMinusRecomputedPctPoints": 0.0036460354786441163
+        },
+        "shenzhen": {
+          "priceChangePct": -0.7937544770247995,
+          "sign": "down",
+          "reportedChangePct": -0.79,
+          "reportedMinusRecomputedPctPoints": 0.003754477024799474
+        }
+      },
+      {
+        "priorDate": "2026-09-04",
+        "date": "2026-09-07",
+        "stock": {
+          "priceChangePct": -2.120890774125128,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.06564685047785179,
+          "sign": "up",
+          "reportedChangePct": 0.07,
+          "reportedMinusRecomputedPctPoints": 0.004353149522148214
+        },
+        "shenzhen": {
+          "priceChangePct": 1.9082679032357053,
+          "sign": "up",
+          "reportedChangePct": 1.91,
+          "reportedMinusRecomputedPctPoints": 0.0017320967642946439
+        }
+      },
+      {
+        "priorDate": "2026-09-07",
+        "date": "2026-09-08",
+        "stock": {
+          "priceChangePct": 0.5417118093174356,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 0.1996084115238883,
+          "sign": "up",
+          "reportedChangePct": 0.2,
+          "reportedMinusRecomputedPctPoints": 0.0003915884761117039
+        },
+        "shenzhen": {
+          "priceChangePct": -0.5205115677706873,
+          "sign": "down",
+          "reportedChangePct": -0.52,
+          "reportedMinusRecomputedPctPoints": 0.0005115677706872823
+        }
+      },
+      {
+        "priorDate": "2026-09-08",
+        "date": "2026-09-09",
+        "stock": {
+          "priceChangePct": -0.5387931034482651,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.27813376305338977,
+          "sign": "up",
+          "reportedChangePct": 0.28,
+          "reportedMinusRecomputedPctPoints": 0.0018662369466102557
+        },
+        "shenzhen": {
+          "priceChangePct": 0.14675393575667162,
+          "sign": "up",
+          "reportedChangePct": 0.15,
+          "reportedMinusRecomputedPctPoints": 0.003246064243328378
+        }
+      },
+      {
+        "priorDate": "2026-09-09",
+        "date": "2026-09-10",
+        "stock": {
+          "priceChangePct": 1.3001083423618498,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -0.4329990307502696,
+          "sign": "down",
+          "reportedChangePct": -0.43,
+          "reportedMinusRecomputedPctPoints": 0.0029990307502695823
+        },
+        "shenzhen": {
+          "priceChangePct": -0.7698574397449032,
+          "sign": "down",
+          "reportedChangePct": -0.77,
+          "reportedMinusRecomputedPctPoints": -0.00014256025509684633
+        }
+      },
+      {
+        "priorDate": "2026-09-10",
+        "date": "2026-09-11",
+        "stock": {
+          "priceChangePct": -0.9625668449197877,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": -1.1765453436356266,
+          "sign": "down",
+          "reportedChangePct": -1.18,
+          "reportedMinusRecomputedPctPoints": -0.003454656364373365
+        },
+        "shenzhen": {
+          "priceChangePct": -1.0751472168146203,
+          "sign": "down",
+          "reportedChangePct": -1.08,
+          "reportedMinusRecomputedPctPoints": -0.004852783185379739
+        }
+      },
+      {
+        "priorDate": "2026-09-11",
+        "date": "2026-09-14",
+        "stock": {
+          "priceChangePct": 1.5118790496760237,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -0.07150003472125022,
+          "sign": "down",
+          "reportedChangePct": -0.07,
+          "reportedMinusRecomputedPctPoints": 0.0015000347212502096
+        },
+        "shenzhen": {
+          "priceChangePct": -0.643518126737963,
+          "sign": "down",
+          "reportedChangePct": -0.64,
+          "reportedMinusRecomputedPctPoints": 0.0035181267379630343
+        }
+      },
+      {
+        "priorDate": "2026-09-14",
+        "date": "2026-09-15",
+        "stock": {
+          "priceChangePct": -2.3404255319149025,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": -0.5417815217754973,
+          "sign": "down",
+          "reportedChangePct": -0.54,
+          "reportedMinusRecomputedPctPoints": 0.0017815217754972856
+        },
+        "shenzhen": {
+          "priceChangePct": -0.7217265851648613,
+          "sign": "down",
+          "reportedChangePct": -0.72,
+          "reportedMinusRecomputedPctPoints": 0.0017265851648613495
+        }
+      },
+      {
+        "priorDate": "2026-09-15",
+        "date": "2026-09-16",
+        "stock": {
+          "priceChangePct": -0.8714596949891074,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.7069881064519112,
+          "sign": "up",
+          "reportedChangePct": 0.71,
+          "reportedMinusRecomputedPctPoints": 0.0030118935480887288
+        },
+        "shenzhen": {
+          "priceChangePct": 1.2550449767722238,
+          "sign": "up",
+          "reportedChangePct": 1.26,
+          "reportedMinusRecomputedPctPoints": 0.00495502322777619
+        }
+      },
+      {
+        "priorDate": "2026-09-16",
+        "date": "2026-09-17",
+        "stock": {
+          "priceChangePct": -0.4395604395604269,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": -0.4111419467571209,
+          "sign": "down",
+          "reportedChangePct": -0.41,
+          "reportedMinusRecomputedPctPoints": 0.0011419467571209263
+        },
+        "shenzhen": {
+          "priceChangePct": -0.33319112818233076,
+          "sign": "down",
+          "reportedChangePct": -0.33,
+          "reportedMinusRecomputedPctPoints": 0.003191128182330749
+        }
+      },
+      {
+        "priorDate": "2026-09-17",
+        "date": "2026-09-18",
+        "stock": {
+          "priceChangePct": 0.1103752759381793,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 0.9358550934049026,
+          "sign": "up",
+          "reportedChangePct": 0.94,
+          "reportedMinusRecomputedPctPoints": 0.004144906595097364
+        },
+        "shenzhen": {
+          "priceChangePct": 1.7223083525542027,
+          "sign": "up",
+          "reportedChangePct": 1.72,
+          "reportedMinusRecomputedPctPoints": -0.0023083525542026972
+        }
+      },
+      {
+        "priorDate": "2026-09-18",
+        "date": "2026-09-21",
+        "stock": {
+          "priceChangePct": -0.6615214994487362,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.9724249527719442,
+          "sign": "up",
+          "reportedChangePct": 0.97,
+          "reportedMinusRecomputedPctPoints": -0.002424952771944211
+        },
+        "shenzhen": {
+          "priceChangePct": 0.6535506899486565,
+          "sign": "up",
+          "reportedChangePct": 0.65,
+          "reportedMinusRecomputedPctPoints": -0.0035506899486564825
+        }
+      },
+      {
+        "priorDate": "2026-09-21",
+        "date": "2026-09-22",
+        "stock": {
+          "priceChangePct": 0.33296337402886067,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 0.05620381223876425,
+          "sign": "up",
+          "reportedChangePct": 0.06,
+          "reportedMinusRecomputedPctPoints": 0.0037961877612357475
+        },
+        "shenzhen": {
+          "priceChangePct": -0.04573919047460295,
+          "sign": "down",
+          "reportedChangePct": -0.05,
+          "reportedMinusRecomputedPctPoints": -0.00426080952539705
+        }
+      },
+      {
+        "priorDate": "2026-09-22",
+        "date": "2026-09-23",
+        "stock": {
+          "priceChangePct": -0.6637168141592764,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": -0.3949768858817926,
+          "sign": "down",
+          "reportedChangePct": -0.39,
+          "reportedMinusRecomputedPctPoints": 0.00497688588179257
+        },
+        "shenzhen": {
+          "priceChangePct": -0.6388200301084113,
+          "sign": "down",
+          "reportedChangePct": -0.64,
+          "reportedMinusRecomputedPctPoints": -0.0011799698915887502
+        }
+      },
+      {
+        "priorDate": "2026-09-23",
+        "date": "2026-09-24",
+        "stock": {
+          "priceChangePct": 0.22271714922048602,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -1.2231615741822743,
+          "sign": "down",
+          "reportedChangePct": -1.22,
+          "reportedMinusRecomputedPctPoints": 0.0031615741822743626
+        },
+        "shenzhen": {
+          "priceChangePct": -2.3401170571872965,
+          "sign": "down",
+          "reportedChangePct": -2.34,
+          "reportedMinusRecomputedPctPoints": 0.00011705718729659864
+        }
+      },
+      {
+        "priorDate": "2026-09-24",
+        "date": "2026-09-28",
+        "stock": {
+          "priceChangePct": 1.7777777777777892,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -1.6652221882176854,
+          "sign": "down",
+          "reportedChangePct": -1.67,
+          "reportedMinusRecomputedPctPoints": -0.004777811782314512
+        },
+        "shenzhen": {
+          "priceChangePct": -3.4408728111574916,
+          "sign": "down",
+          "reportedChangePct": -3.44,
+          "reportedMinusRecomputedPctPoints": 0.0008728111574916042
+        }
+      },
+      {
+        "priorDate": "2026-09-28",
+        "date": "2026-09-29",
+        "stock": {
+          "priceChangePct": 0.21834061135370675,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 0.17862653715587928,
+          "sign": "up",
+          "reportedChangePct": 0.18,
+          "reportedMinusRecomputedPctPoints": 0.0013734628441207097
+        },
+        "shenzhen": {
+          "priceChangePct": 0.33595800524934827,
+          "sign": "up",
+          "reportedChangePct": 0.34,
+          "reportedMinusRecomputedPctPoints": 0.004041994750651756
+        }
+      },
+      {
+        "priorDate": "2026-09-29",
+        "date": "2026-09-30",
+        "stock": {
+          "priceChangePct": 3.267973856209161,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 0.30649140440419664,
+          "sign": "up",
+          "reportedChangePct": 0.31,
+          "reportedMinusRecomputedPctPoints": 0.0035085955958033543
+        },
+        "shenzhen": {
+          "priceChangePct": -0.11106848189614826,
+          "sign": "down",
+          "reportedChangePct": -0.11,
+          "reportedMinusRecomputedPctPoints": 0.0010684818961482628
+        }
+      },
+      {
+        "priorDate": "2026-09-30",
+        "date": "2026-10-08",
+        "stock": {
+          "priceChangePct": 2.320675105485215,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -0.7883524760618266,
+          "sign": "down",
+          "reportedChangePct": -0.79,
+          "reportedMinusRecomputedPctPoints": -0.0016475239381734674
+        },
+        "shenzhen": {
+          "priceChangePct": -2.0695830572285745,
+          "sign": "down",
+          "reportedChangePct": -2.07,
+          "reportedMinusRecomputedPctPoints": -0.00041694277142534375
+        }
+      },
+      {
+        "priorDate": "2026-10-08",
+        "date": "2026-10-09",
+        "stock": {
+          "priceChangePct": -1.6494845360824795,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.049581573493528985,
+          "sign": "up",
+          "reportedChangePct": 0.05,
+          "reportedMinusRecomputedPctPoints": 0.0004184265064710174
+        },
+        "shenzhen": {
+          "priceChangePct": 0.1660737348366581,
+          "sign": "up",
+          "reportedChangePct": 0.17,
+          "reportedMinusRecomputedPctPoints": 0.003926265163341908
+        }
+      },
+      {
+        "priorDate": "2026-10-09",
+        "date": "2026-10-12",
+        "stock": {
+          "priceChangePct": 1.3626834381551545,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -0.43395152853199503,
+          "sign": "down",
+          "reportedChangePct": -0.43,
+          "reportedMinusRecomputedPctPoints": 0.003951528531995041
+        },
+        "shenzhen": {
+          "priceChangePct": -2.032849596499242,
+          "sign": "down",
+          "reportedChangePct": -2.03,
+          "reportedMinusRecomputedPctPoints": 0.002849596499242324
+        }
+      },
+      {
+        "priorDate": "2026-10-12",
+        "date": "2026-10-13",
+        "stock": {
+          "priceChangePct": -0.8273009307135482,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.09533239932162374,
+          "sign": "up",
+          "reportedChangePct": 0.1,
+          "reportedMinusRecomputedPctPoints": 0.004667600678376266
+        },
+        "shenzhen": {
+          "priceChangePct": -0.25167805556295386,
+          "sign": "down",
+          "reportedChangePct": -0.25,
+          "reportedMinusRecomputedPctPoints": 0.0016780555629538618
+        }
+      },
+      {
+        "priorDate": "2026-10-13",
+        "date": "2026-10-14",
+        "stock": {
+          "priceChangePct": 0.6256517205422307,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -0.884799755844734,
+          "sign": "down",
+          "reportedChangePct": -0.88,
+          "reportedMinusRecomputedPctPoints": 0.004799755844734022
+        },
+        "shenzhen": {
+          "priceChangePct": -1.9679124472830045,
+          "sign": "down",
+          "reportedChangePct": -1.97,
+          "reportedMinusRecomputedPctPoints": -0.0020875527169954555
+        }
+      },
+      {
+        "priorDate": "2026-10-14",
+        "date": "2026-10-15",
+        "stock": {
+          "priceChangePct": -0.10362694300517505,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": -1.5860459807338523,
+          "sign": "down",
+          "reportedChangePct": -1.59,
+          "reportedMinusRecomputedPctPoints": -0.003954019266147801
+        },
+        "shenzhen": {
+          "priceChangePct": -2.4259759433685635,
+          "sign": "down",
+          "reportedChangePct": -2.43,
+          "reportedMinusRecomputedPctPoints": -0.004024056631436679
+        }
+      },
+      {
+        "priorDate": "2026-10-15",
+        "date": "2026-10-16",
+        "stock": {
+          "priceChangePct": 0.9336099585062207,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 0.23735798979360734,
+          "sign": "up",
+          "reportedChangePct": 0.24,
+          "reportedMinusRecomputedPctPoints": 0.002642010206392653
+        },
+        "shenzhen": {
+          "priceChangePct": -0.12126812780799412,
+          "sign": "down",
+          "reportedChangePct": -0.12,
+          "reportedMinusRecomputedPctPoints": 0.0012681278079941238
+        }
+      },
+      {
+        "priorDate": "2026-10-16",
+        "date": "2026-10-19",
+        "stock": {
+          "priceChangePct": 0.5138746145940232,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 0.3939423294262001,
+          "sign": "up",
+          "reportedChangePct": 0.39,
+          "reportedMinusRecomputedPctPoints": -0.003942329426200097
+        },
+        "shenzhen": {
+          "priceChangePct": 0.1267532361897583,
+          "sign": "up",
+          "reportedChangePct": 0.13,
+          "reportedMinusRecomputedPctPoints": 0.003246763810241693
+        }
+      },
+      {
+        "priorDate": "2026-10-19",
+        "date": "2026-10-20",
+        "stock": {
+          "priceChangePct": -0.2044989775051076,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.11927353038927446,
+          "sign": "up",
+          "reportedChangePct": 0.12,
+          "reportedMinusRecomputedPctPoints": 0.0007264696107255331
+        },
+        "shenzhen": {
+          "priceChangePct": -0.13649341396005932,
+          "sign": "down",
+          "reportedChangePct": -0.14,
+          "reportedMinusRecomputedPctPoints": -0.0035065860399406956
+        }
+      },
+      {
+        "priorDate": "2026-10-20",
+        "date": "2026-10-21",
+        "stock": {
+          "priceChangePct": -1.0245901639344246,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": -0.598066590458235,
+          "sign": "down",
+          "reportedChangePct": -0.6,
+          "reportedMinusRecomputedPctPoints": -0.0019334095417650188
+        },
+        "shenzhen": {
+          "priceChangePct": -0.821435622715827,
+          "sign": "down",
+          "reportedChangePct": -0.82,
+          "reportedMinusRecomputedPctPoints": 0.0014356227158270896
+        }
+      },
+      {
+        "priorDate": "2026-10-21",
+        "date": "2026-10-22",
+        "stock": {
+          "priceChangePct": -0.41407867494824835,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": -1.481270013977798,
+          "sign": "down",
+          "reportedChangePct": -1.48,
+          "reportedMinusRecomputedPctPoints": 0.0012700139777979125
+        },
+        "shenzhen": {
+          "priceChangePct": -2.9649660169082437,
+          "sign": "down",
+          "reportedChangePct": -2.96,
+          "reportedMinusRecomputedPctPoints": 0.00496601690824372
+        }
+      },
+      {
+        "priorDate": "2026-10-22",
+        "date": "2026-10-23",
+        "stock": {
+          "priceChangePct": -0.9355509355509328,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.8870894989926326,
+          "sign": "up",
+          "reportedChangePct": 0.89,
+          "reportedMinusRecomputedPctPoints": 0.0029105010073674498
+        },
+        "shenzhen": {
+          "priceChangePct": 2.7868370354978023,
+          "sign": "up",
+          "reportedChangePct": 2.79,
+          "reportedMinusRecomputedPctPoints": 0.0031629645021977737
+        }
+      },
+      {
+        "priorDate": "2026-10-23",
+        "date": "2026-10-26",
+        "stock": {
+          "priceChangePct": 0.9443861490031402,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 0.19076109340789849,
+          "sign": "up",
+          "reportedChangePct": 0.19,
+          "reportedMinusRecomputedPctPoints": -0.0007610934078984832
+        },
+        "shenzhen": {
+          "priceChangePct": -1.194552259198578,
+          "sign": "down",
+          "reportedChangePct": -1.19,
+          "reportedMinusRecomputedPctPoints": 0.004552259198578046
+        }
+      },
+      {
+        "priorDate": "2026-10-26",
+        "date": "2026-10-27",
+        "stock": {
+          "priceChangePct": 2.07900207900209,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -1.331162508924899,
+          "sign": "down",
+          "reportedChangePct": -1.33,
+          "reportedMinusRecomputedPctPoints": 0.0011625089248989973
+        },
+        "shenzhen": {
+          "priceChangePct": -2.502518557564426,
+          "sign": "down",
+          "reportedChangePct": -2.5,
+          "reportedMinusRecomputedPctPoints": 0.0025185575644259828
+        }
+      },
+      {
+        "priorDate": "2026-10-27",
+        "date": "2026-10-28",
+        "stock": {
+          "priceChangePct": 0.3054989816700493,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 0.9091905819148538,
+          "sign": "up",
+          "reportedChangePct": 0.91,
+          "reportedMinusRecomputedPctPoints": 0.0008094180851462296
+        },
+        "shenzhen": {
+          "priceChangePct": 2.022545446138224,
+          "sign": "up",
+          "reportedChangePct": 2.02,
+          "reportedMinusRecomputedPctPoints": -0.002545446138224161
+        }
+      },
+      {
+        "priorDate": "2026-10-28",
+        "date": "2026-10-29",
+        "stock": {
+          "priceChangePct": 1.4213197969543234,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -0.8159783999326375,
+          "sign": "down",
+          "reportedChangePct": -0.82,
+          "reportedMinusRecomputedPctPoints": -0.0040216000673624075
+        },
+        "shenzhen": {
+          "priceChangePct": -2.9196787638649413,
+          "sign": "down",
+          "reportedChangePct": -2.92,
+          "reportedMinusRecomputedPctPoints": -0.00032123613505863347
+        }
+      },
+      {
+        "priorDate": "2026-10-29",
+        "date": "2026-10-30",
+        "stock": {
+          "priceChangePct": 0.30030030030030463,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -1.435328076945197,
+          "sign": "down",
+          "reportedChangePct": -1.44,
+          "reportedMinusRecomputedPctPoints": -0.004671923054802907
+        },
+        "shenzhen": {
+          "priceChangePct": -2.7331166615790714,
+          "sign": "down",
+          "reportedChangePct": -2.73,
+          "reportedMinusRecomputedPctPoints": 0.0031166615790714225
+        }
+      },
+      {
+        "priorDate": "2026-10-30",
+        "date": "2026-11-02",
+        "stock": {
+          "priceChangePct": 0.3992015968063978,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 1.0839061744586154,
+          "sign": "up",
+          "reportedChangePct": 1.08,
+          "reportedMinusRecomputedPctPoints": -0.003906174458615297
+        },
+        "shenzhen": {
+          "priceChangePct": 1.6328557530243426,
+          "sign": "up",
+          "reportedChangePct": 1.63,
+          "reportedMinusRecomputedPctPoints": -0.002855753024342711
+        }
+      },
+      {
+        "priorDate": "2026-11-02",
+        "date": "2026-11-03",
+        "stock": {
+          "priceChangePct": 0.29821073558646827,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -0.8226979986421301,
+          "sign": "down",
+          "reportedChangePct": -0.82,
+          "reportedMinusRecomputedPctPoints": 0.0026979986421301616
+        },
+        "shenzhen": {
+          "priceChangePct": -1.2141847733291744,
+          "sign": "down",
+          "reportedChangePct": -1.21,
+          "reportedMinusRecomputedPctPoints": 0.0041847733291744404
+        }
+      },
+      {
+        "priorDate": "2026-11-03",
+        "date": "2026-11-04",
+        "stock": {
+          "priceChangePct": 0,
+          "sign": "flat"
+        },
+        "shanghai": {
+          "priceChangePct": 2.163742690058479,
+          "sign": "up",
+          "reportedChangePct": 2.16,
+          "reportedMinusRecomputedPctPoints": -0.003742690058478715
+        },
+        "shenzhen": {
+          "priceChangePct": 4.21715934279614,
+          "sign": "up",
+          "reportedChangePct": 4.22,
+          "reportedMinusRecomputedPctPoints": 0.002840657203860175
+        }
+      },
+      {
+        "priorDate": "2026-11-04",
+        "date": "2026-11-05",
+        "stock": {
+          "priceChangePct": -2.1803766105054523,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.10146032331661559,
+          "sign": "up",
+          "reportedChangePct": 0.1,
+          "reportedMinusRecomputedPctPoints": -0.0014603233166155805
+        },
+        "shenzhen": {
+          "priceChangePct": 1.1944575054540163,
+          "sign": "up",
+          "reportedChangePct": 1.19,
+          "reportedMinusRecomputedPctPoints": -0.004457505454016353
+        }
+      },
+      {
+        "priorDate": "2026-11-05",
+        "date": "2026-11-06",
+        "stock": {
+          "priceChangePct": 1.6210739614994862,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -1.1038209604028237,
+          "sign": "down",
+          "reportedChangePct": -1.1,
+          "reportedMinusRecomputedPctPoints": 0.0038209604028236477
+        },
+        "shenzhen": {
+          "priceChangePct": -2.574384823063891,
+          "sign": "down",
+          "reportedChangePct": -2.57,
+          "reportedMinusRecomputedPctPoints": 0.004384823063891208
+        }
+      },
+      {
+        "priorDate": "2026-11-06",
+        "date": "2026-11-09",
+        "stock": {
+          "priceChangePct": 0.6979062811565351,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 0.3181536673992458,
+          "sign": "up",
+          "reportedChangePct": 0.32,
+          "reportedMinusRecomputedPctPoints": 0.0018463326007542302
+        },
+        "shenzhen": {
+          "priceChangePct": -0.2710325364314703,
+          "sign": "down",
+          "reportedChangePct": -0.27,
+          "reportedMinusRecomputedPctPoints": 0.0010325364314702767
+        }
+      },
+      {
+        "priorDate": "2026-11-09",
+        "date": "2026-11-10",
+        "stock": {
+          "priceChangePct": 0.990099009900991,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 0.08003736898318792,
+          "sign": "up",
+          "reportedChangePct": 0.08,
+          "reportedMinusRecomputedPctPoints": -0.00003736898318791593
+        },
+        "shenzhen": {
+          "priceChangePct": 0.8617835555009279,
+          "sign": "up",
+          "reportedChangePct": 0.86,
+          "reportedMinusRecomputedPctPoints": -0.0017835555009279025
+        }
+      },
+      {
+        "priorDate": "2026-11-10",
+        "date": "2026-11-11",
+        "stock": {
+          "priceChangePct": -0.2941176470588225,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.4618256853689662,
+          "sign": "up",
+          "reportedChangePct": 0.46,
+          "reportedMinusRecomputedPctPoints": -0.0018256853689661567
+        },
+        "shenzhen": {
+          "priceChangePct": 1.3183247135178933,
+          "sign": "up",
+          "reportedChangePct": 1.32,
+          "reportedMinusRecomputedPctPoints": 0.001675286482106797
+        }
+      },
+      {
+        "priorDate": "2026-11-11",
+        "date": "2026-11-12",
+        "stock": {
+          "priceChangePct": 0.3933136676499638,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -0.67406755346896,
+          "sign": "down",
+          "reportedChangePct": -0.67,
+          "reportedMinusRecomputedPctPoints": 0.004067553468959928
+        },
+        "shenzhen": {
+          "priceChangePct": -1.6836205216273603,
+          "sign": "down",
+          "reportedChangePct": -1.68,
+          "reportedMinusRecomputedPctPoints": 0.0036205216273603735
+        }
+      },
+      {
+        "priorDate": "2026-11-12",
+        "date": "2026-11-13",
+        "stock": {
+          "priceChangePct": 1.86092066601371,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -0.5875546729470438,
+          "sign": "down",
+          "reportedChangePct": -0.59,
+          "reportedMinusRecomputedPctPoints": -0.002445327052956192
+        },
+        "shenzhen": {
+          "priceChangePct": -2.0467084241979294,
+          "sign": "down",
+          "reportedChangePct": -2.05,
+          "reportedMinusRecomputedPctPoints": -0.003291575802070401
+        }
+      },
+      {
+        "priorDate": "2026-11-13",
+        "date": "2026-11-16",
+        "stock": {
+          "priceChangePct": 3.653846153846141,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -0.8744342179481834,
+          "sign": "down",
+          "reportedChangePct": -0.87,
+          "reportedMinusRecomputedPctPoints": 0.004434217948183439
+        },
+        "shenzhen": {
+          "priceChangePct": -2.5345548597429657,
+          "sign": "down",
+          "reportedChangePct": -2.53,
+          "reportedMinusRecomputedPctPoints": 0.004554859742965878
+        }
+      },
+      {
+        "priorDate": "2026-11-16",
+        "date": "2026-11-17",
+        "stock": {
+          "priceChangePct": 0.7421150278293043,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -0.4993657305756738,
+          "sign": "down",
+          "reportedChangePct": -0.5,
+          "reportedMinusRecomputedPctPoints": -0.0006342694243262059
+        },
+        "shenzhen": {
+          "priceChangePct": -0.48883243318074143,
+          "sign": "down",
+          "reportedChangePct": -0.49,
+          "reportedMinusRecomputedPctPoints": -0.0011675668192585587
+        }
+      },
+      {
+        "priorDate": "2026-11-17",
+        "date": "2026-11-18",
+        "stock": {
+          "priceChangePct": -1.2891344383056946,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.09066613103905219,
+          "sign": "up",
+          "reportedChangePct": 0.09,
+          "reportedMinusRecomputedPctPoints": -0.0006661310390521924
+        },
+        "shenzhen": {
+          "priceChangePct": 0.19636189996352638,
+          "sign": "up",
+          "reportedChangePct": 0.2,
+          "reportedMinusRecomputedPctPoints": 0.003638100036473635
+        }
+      },
+      {
+        "priorDate": "2026-11-18",
+        "date": "2026-11-19",
+        "stock": {
+          "priceChangePct": -0.1865671641791189,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": -0.2845731263744433,
+          "sign": "down",
+          "reportedChangePct": -0.28,
+          "reportedMinusRecomputedPctPoints": 0.004573126374443293
+        },
+        "shenzhen": {
+          "priceChangePct": -0.7149551429206591,
+          "sign": "down",
+          "reportedChangePct": -0.71,
+          "reportedMinusRecomputedPctPoints": 0.004955142920659128
+        }
+      },
+      {
+        "priorDate": "2026-11-19",
+        "date": "2026-11-20",
+        "stock": {
+          "priceChangePct": 1.5887850467289688,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": -1.225116138662019,
+          "sign": "down",
+          "reportedChangePct": -1.23,
+          "reportedMinusRecomputedPctPoints": -0.00488386133798091
+        },
+        "shenzhen": {
+          "priceChangePct": -3.0880074079673525,
+          "sign": "down",
+          "reportedChangePct": -3.09,
+          "reportedMinusRecomputedPctPoints": -0.0019925920326473445
+        }
+      },
+      {
+        "priorDate": "2026-11-20",
+        "date": "2026-11-23",
+        "stock": {
+          "priceChangePct": -1.1039558417663242,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.14601886359970617,
+          "sign": "up",
+          "reportedChangePct": 0.15,
+          "reportedMinusRecomputedPctPoints": 0.003981136400293822
+        },
+        "shenzhen": {
+          "priceChangePct": 1.9303088123599155,
+          "sign": "up",
+          "reportedChangePct": 1.93,
+          "reportedMinusRecomputedPctPoints": -0.00030881235991553346
+        }
+      },
+      {
+        "priorDate": "2026-11-23",
+        "date": "2026-11-24",
+        "stock": {
+          "priceChangePct": -0.5581395348837281,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 0.2661806468020167,
+          "sign": "up",
+          "reportedChangePct": 0.27,
+          "reportedMinusRecomputedPctPoints": 0.0038193531979833217
+        },
+        "shenzhen": {
+          "priceChangePct": -0.2943266786999188,
+          "sign": "down",
+          "reportedChangePct": -0.29,
+          "reportedMinusRecomputedPctPoints": 0.004326678699918818
+        }
+      },
+      {
+        "priorDate": "2026-11-24",
+        "date": "2026-11-25",
+        "stock": {
+          "priceChangePct": -0.1870907390084109,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": -2.0262824902701815,
+          "sign": "down",
+          "reportedChangePct": -2.03,
+          "reportedMinusRecomputedPctPoints": -0.0037175097298183246
+        },
+        "shenzhen": {
+          "priceChangePct": -3.235350550673466,
+          "sign": "down",
+          "reportedChangePct": -3.24,
+          "reportedMinusRecomputedPctPoints": -0.004649449326534327
+        }
+      },
+      {
+        "priorDate": "2026-11-25",
+        "date": "2026-11-26",
+        "stock": {
+          "priceChangePct": 0.46860356138707093,
+          "sign": "up"
+        },
+        "shanghai": {
+          "priceChangePct": 0.011793572215501591,
+          "sign": "up",
+          "reportedChangePct": 0.01,
+          "reportedMinusRecomputedPctPoints": -0.0017935722155015908
+        },
+        "shenzhen": {
+          "priceChangePct": -0.023001360252850045,
+          "sign": "down",
+          "reportedChangePct": -0.02,
+          "reportedMinusRecomputedPctPoints": 0.0030013602528500445
+        }
+      },
+      {
+        "priorDate": "2026-11-26",
+        "date": "2026-11-27",
+        "stock": {
+          "priceChangePct": -1.585820895522383,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 3.727767423667183,
+          "sign": "up",
+          "reportedChangePct": 3.73,
+          "reportedMinusRecomputedPctPoints": 0.0022325763328168158
+        },
+        "shenzhen": {
+          "priceChangePct": 7.238963748656291,
+          "sign": "up",
+          "reportedChangePct": 7.24,
+          "reportedMinusRecomputedPctPoints": 0.0010362513437094378
+        }
+      },
+      {
+        "priorDate": "2026-11-27",
+        "date": "2026-11-30",
+        "stock": {
+          "priceChangePct": -3.033175355450235,
+          "sign": "down"
+        },
+        "shanghai": {
+          "priceChangePct": 1.8854897698316053,
+          "sign": "up",
+          "reportedChangePct": 1.89,
+          "reportedMinusRecomputedPctPoints": 0.00451023016839458
+        },
+        "shenzhen": {
+          "priceChangePct": 3.14147745241824,
+          "sign": "up",
+          "reportedChangePct": 3.14,
+          "reportedMinusRecomputedPctPoints": -0.0014774524182397109
+        }
+      }
+    ]
+  },
+  "calculatedAt": "2026-12-11T08:52:59.125Z",
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "displayContract": {
+    "version": "qs-research-result-contract-v1",
+    "fields": [
+      {
+        "field": 1,
+        "name": "名称",
+        "state": "observed",
+        "value": "单股与沪深指数的限定日线方向对照"
+      },
+      {
+        "field": 2,
+        "name": "研究目的",
+        "state": "observed",
+        "value": "先验原reported字段与close再算的一致性，再作同窗描述"
+      },
+      {
+        "field": 3,
+        "name": "研究对象",
+        "state": "observed",
+        "value": "两指数＋600000单股，不代表多数股或大小盘组合"
+      },
+      {
+        "field": 4,
+        "name": "数据来源",
+        "state": "observed",
+        "value": {
+          "archiveRunId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+          "sourceFiles": [
+            {
+              "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+              "sha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+              "uncompressedSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67"
+            },
+            {
+              "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/history-response.json",
+              "sha256": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b"
+            },
+            {
+              "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/receipt.json",
+              "sha256": "d7f00861665ef25bf343cb4f75d5d02ca0e9e96b7537dd16885e417698449574"
+            },
+            {
+              "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/consumer-receipt.json",
+              "sha256": "4b17378ffffce82e4a64141fb6719172b9826c0f5a86af22d721a2eb0116decd"
+            }
+          ],
+          "stock": {
+            "provider": "tencent",
+            "symbol": "600000",
+            "priceBasis": "unadjusted",
+            "firstKnownAt": 1796043917596,
+            "rawResponseRevalidated": true
+          },
+          "indices": {
+            "provider": "eastmoney",
+            "sourceRawHash": "2b1eb0c7e8ac35135b9227a0b0fc0fa4191290d4a39ae887ccb27756ca8efa9f",
+            "firstKnownAt": 1796043918582,
+            "dataLayer": "derived-context-not-raw-revalidated",
+            "independentMarketResponseBodyRetained": false,
+            "sourceTimestamp": null,
+            "sourceFinalityCertified": false
+          },
+          "analysisRecordedAt": 1796043950980,
+          "originalResearchCutoff": 1796043950783,
+          "continuousUseLicense": "unknown-not-certified"
+        }
+      },
+      {
+        "field": 5,
+        "name": "统计期间",
+        "state": "observed",
+        "value": {
+          "stockProvidedBars": 120,
+          "indexProvidedDates": 120,
+          "commonDates": 120,
+          "adjacentProvidedPairs": 119,
+          "from": "2026-06-05",
+          "through": "2026-11-30",
+          "securities": 1,
+          "indices": 2,
+          "expectedExchangeSessions": null,
+          "independentMatureStrategySamples": 0,
+          "decemberObservations": 0
+        }
+      },
+      {
+        "field": 6,
+        "name": "更新时间",
+        "state": "observed",
+        "value": {
+          "sourceFirstKnown": 1796043917596,
+          "indexFirstKnown": 1796043918582,
+          "calculatedOn": "2026-12-11"
+        }
+      },
+      {
+        "field": 7,
+        "name": "样本范围",
+        "state": "observed",
+        "value": "同一已给120日期窗口"
+      },
+      {
+        "field": 8,
+        "name": "应有样本数",
+        "state": "missing",
+        "value": "完整日历/成分股范围没有独立认证"
+      },
+      {
+        "field": 9,
+        "name": "实际样本数",
+        "state": "observed",
+        "value": {
+          "stockProvidedBars": 120,
+          "indexProvidedDates": 120,
+          "commonDates": 120,
+          "adjacentProvidedPairs": 119,
+          "from": "2026-06-05",
+          "through": "2026-11-30",
+          "securities": 1,
+          "indices": 2,
+          "expectedExchangeSessions": null,
+          "independentMatureStrategySamples": 0,
+          "decemberObservations": 0
+        }
+      },
+      {
+        "field": 10,
+        "name": "有效样本数",
+        "state": "observed",
+        "value": {
+          "numericPairs": 119,
+          "independentEffectSamples": 0
+        }
+      },
+      {
+        "field": 11,
+        "name": "排除样本",
+        "state": "observed",
+        "value": {
+          "numericExclusions": 0,
+          "scope": "not a full-market rejection denominator"
+        }
+      },
+      {
+        "field": 12,
+        "name": "缺失数据",
+        "state": "missing",
+        "value": "独立指数响应正文/全市场广度/证券名册/盘口/真实持仓与费用"
+      },
+      {
+        "field": 13,
+        "name": "研究方法",
+        "state": "observed",
+        "value": {
+          "protocol": {
+            "version": "dtl80-two-index-one-stock-close-description-v1",
+            "reportedChangeTolerancePctPoints": 0.01,
+            "returnFormula": "100*(close_t/close_previous_provided_date-1)",
+            "signRule": "compare the original adjacent close values; exact equality is flat",
+            "declaredComparisons": [
+              "opposite-index-directions",
+              "both-indices-up-stock-down",
+              "both-indices-down-stock-up",
+              "stock-opposite-each-index",
+              "27-direction-cells",
+              "provided-window-price-change",
+              "sample-minimum-and-maximum-reference-date"
+            ],
+            "rollingWindows": [],
+            "fitting": false,
+            "seed": {
+              "state": "not-applicable",
+              "reason": "no random draws, fitting or parameter search"
+            },
+            "benchmark": "same provided date window; no executable benchmark portfolio"
+          },
+          "driverSha256": "5797c6d31726481d33b318001914151caa69170f12d6befab03b9ffdc3bc4d17",
+          "reusedHelper": "V6_BO/src/core/return-distribution.js",
+          "helperSha256": "3fff45f803eaadb919feb6bd784c9504938375b65c4eae3fb9d2d85d214835ba",
+          "floatComparisonTolerancePctPoints": 1e-10
+        }
+      },
+      {
+        "field": 14,
+        "name": "计算口径",
+        "state": "observed",
+        "value": {
+          "version": "dtl80-two-index-one-stock-close-description-v1",
+          "reportedChangeTolerancePctPoints": 0.01,
+          "returnFormula": "100*(close_t/close_previous_provided_date-1)",
+          "signRule": "compare the original adjacent close values; exact equality is flat",
+          "declaredComparisons": [
+            "opposite-index-directions",
+            "both-indices-up-stock-down",
+            "both-indices-down-stock-up",
+            "stock-opposite-each-index",
+            "27-direction-cells",
+            "provided-window-price-change",
+            "sample-minimum-and-maximum-reference-date"
+          ],
+          "rollingWindows": [],
+          "fitting": false,
+          "seed": {
+            "state": "not-applicable",
+            "reason": "no random draws, fitting or parameter search"
+          },
+          "benchmark": "same provided date window; no executable benchmark portfolio"
+        }
+      },
+      {
+        "field": 15,
+        "name": "对照基准",
+        "state": "observed",
+        "value": "同日两指数原close，未造可成交基准"
+      },
+      {
+        "field": 16,
+        "name": "公式及版本",
+        "state": "observed",
+        "value": {
+          "protocol": {
+            "version": "dtl80-two-index-one-stock-close-description-v1",
+            "reportedChangeTolerancePctPoints": 0.01,
+            "returnFormula": "100*(close_t/close_previous_provided_date-1)",
+            "signRule": "compare the original adjacent close values; exact equality is flat",
+            "declaredComparisons": [
+              "opposite-index-directions",
+              "both-indices-up-stock-down",
+              "both-indices-down-stock-up",
+              "stock-opposite-each-index",
+              "27-direction-cells",
+              "provided-window-price-change",
+              "sample-minimum-and-maximum-reference-date"
+            ],
+            "rollingWindows": [],
+            "fitting": false,
+            "seed": {
+              "state": "not-applicable",
+              "reason": "no random draws, fitting or parameter search"
+            },
+            "benchmark": "same provided date window; no executable benchmark portfolio"
+          },
+          "driverSha256": "5797c6d31726481d33b318001914151caa69170f12d6befab03b9ffdc3bc4d17",
+          "reusedHelper": "V6_BO/src/core/return-distribution.js",
+          "helperSha256": "3fff45f803eaadb919feb6bd784c9504938375b65c4eae3fb9d2d85d214835ba",
+          "floatComparisonTolerancePctPoints": 1e-10
+        }
+      },
+      {
+        "field": 17,
+        "name": "当前结果",
+        "state": "observed",
+        "value": {
+          "denominator": 119,
+          "oppositeIndexDirections": 18,
+          "bothIndicesUpStockDown": 32,
+          "bothIndicesDownStockUp": 35,
+          "stockOppositeShanghai": 72,
+          "stockOppositeShenzhen": 80,
+          "allThreeSameDirection": 32,
+          "atLeastOneFlat": 2
+        }
+      },
+      {
+        "field": 18,
+        "name": "历史分布",
+        "state": "observed",
+        "value": "只报告119邻接对方向计数、reported差异与本窗最大/最小参考日"
+      },
+      {
+        "field": 19,
+        "name": "统计不确定性",
+        "state": "sample-insufficient",
+        "value": "单股、单窗、来源未独立认证；不作概率或因果外推"
+      },
+      {
+        "field": 20,
+        "name": "支持证据",
+        "state": "observed",
+        "value": "源档与回执hash、原reported差异、独立Fraction/Decimal回执须另绑定本正文"
+      },
+      {
+        "field": 21,
+        "name": "反对证据",
+        "state": "observed",
+        "value": "方向分歧不证明指数护盘或大多数股下跌，且资料在11/30才首次取得"
+      },
+      {
+        "field": 22,
+        "name": "未知部分",
+        "state": "missing",
+        "value": "广度、风格成员、历史当时可知版本、真实可成交"
+      },
+      {
+        "field": 23,
+        "name": "成功案例",
+        "state": "not-applicable",
+        "value": "无策略成功标准与成熟标签"
+      },
+      {
+        "field": 24,
+        "name": "失败案例",
+        "state": "not-applicable",
+        "value": "数据一致性失败属于证据问题，不能冒失败交易"
+      },
+      {
+        "field": 25,
+        "name": "通俗结论",
+        "state": "observed",
+        "value": "同日方向可以不同；该单股不能代表全市场"
+      },
+      {
+        "field": 26,
+        "name": "适用场景",
+        "state": "observed",
+        "value": "原档归档后的数据口径和限定方向描述"
+      },
+      {
+        "field": 27,
+        "name": "不适用场景",
+        "state": "not-applicable",
+        "value": "现时行情、牛熊判定、大小盘策略配置、交易或正式收益"
+      },
+      {
+        "field": 28,
+        "name": "已知局限",
+        "state": "observed",
+        "value": "指数仅derived-context，未从独立market原文复验；单股不等于多数股"
+      },
+      {
+        "field": 29,
+        "name": "后续验证",
+        "state": "unrun",
+        "value": "取得合法多证券/独立时期与市场广度后复评，不调整正式阈值"
+      },
+      {
+        "field": 30,
+        "name": "修订记录",
+        "state": "observed",
+        "value": "Git保留原源与失败；结果正文/方法/独立回执hash关联"
+      }
+    ],
+    "independentReceipt": "index-divergence-independent.json",
+    "requireResultBodySha256Match": true
+  },
+  "canTrade": false,
+  "canNotify": false,
+  "canTrain": false,
+  "rankingAuthorized": false,
+  "executionCertified": false,
+  "verifiedLive": false
+}

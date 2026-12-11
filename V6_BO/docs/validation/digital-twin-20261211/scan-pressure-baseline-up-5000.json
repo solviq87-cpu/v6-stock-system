@@ -1,0 +1,125 @@
+{
+  "case": {
+    "id": "up-5000",
+    "direction": "up",
+    "n": 5000,
+    "requireReal": false
+  },
+  "state": "completed-synthetic-scan-only",
+  "classification": "synthetic-data-not-historical-market",
+  "virtualNow": 1793775600000,
+  "barsPerStock": 61,
+  "inputIdentity": {
+    "uniqueSymbols": 5000,
+    "distinctBarArrays": 5000,
+    "distinctBarObjects": 305000,
+    "sharedBarObjects": false
+  },
+  "inputFingerprint": "3acd7c714f0bb37d550ab57eb753e795e47719a369d375e3d76468287d0758fe",
+  "implementation": {
+    "fingerprint": "4f7408f8cc058d55ad303dd6852e70b6cb927be434fe5ec6bb1a6a8c1b0c2e4f",
+    "fileCount": 692,
+    "totalBytes": 7726679,
+    "scannerSha256": "bd392e9ef786722edfbe4be3a1cd4b4fe7bfde16576fe8165cfc628304811067",
+    "strategyPackSha256": "f9feecd40bfdc21a647fb2252672eb677887ebf928c4be6178860d0b7a4cf534"
+  },
+  "projectionFingerprint": "7c6c7952e82411b897d39f5585526b2089aecfc05e8fbac09a21deb24975a531",
+  "counts": {
+    "total": 5000,
+    "usable": 5000,
+    "fresh": 5000,
+    "eligible": 0,
+    "rejected": 0,
+    "simulated": 5000,
+    "strategyPasses": {
+      "breakout": {
+        "evaluated": 5000,
+        "passed": 0
+      },
+      "trend": {
+        "evaluated": 5000,
+        "passed": 0
+      },
+      "momentum": {
+        "evaluated": 5000,
+        "passed": 0
+      },
+      "quality": {
+        "evaluated": 5000,
+        "passed": 0
+      },
+      "reversal": {
+        "evaluated": 5000,
+        "passed": 0
+      }
+    },
+    "playbookCandidates": {
+      "platform_breakout": {
+        "evaluated": 5000,
+        "candidate": 5000
+      },
+      "trend_pullback": {
+        "evaluated": 5000,
+        "candidate": 0
+      },
+      "momentum_acceleration": {
+        "evaluated": 5000,
+        "candidate": 0
+      },
+      "low_vol_quality": {
+        "evaluated": 5000,
+        "candidate": 0
+      },
+      "first_board_quality": {
+        "evaluated": 5000,
+        "candidate": 0
+      },
+      "first_to_second": {
+        "evaluated": 5000,
+        "candidate": 0
+      },
+      "second_to_third": {
+        "evaluated": 5000,
+        "candidate": 0
+      },
+      "reseal_strength": {
+        "evaluated": 5000,
+        "candidate": 0
+      },
+      "leader_sector": {
+        "evaluated": 5000,
+        "candidate": 0
+      },
+      "money_flow_continuation": {
+        "evaluated": 5000,
+        "candidate": 0
+      }
+    },
+    "matchedPatterns": {
+      "momentum20_above_ma50": 5000
+    },
+    "patternPoolCount": 0,
+    "patternPoolSizes": {}
+  },
+  "metrics": {
+    "scanElapsedMs": 8715.496376000001,
+    "inputBuildElapsedMs": 439.66020100000003,
+    "cpuUserMs": 8996.63,
+    "cpuSystemMs": 527.007,
+    "maxRssKiB": 298468,
+    "maxRssScope": "whole child including input/source hashing/projection, not isolated scanner RSS"
+  },
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "arch": "x64",
+    "execArgv": [
+      "--max-old-space-size=512"
+    ]
+  },
+  "optionalResearchFileUnset": true,
+  "canTrade": false,
+  "canNotify": false,
+  "verifiedLive": false,
+  "productionChanged": false
+}

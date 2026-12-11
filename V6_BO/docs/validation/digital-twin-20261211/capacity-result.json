@@ -1,0 +1,913 @@
+{
+  "schemaVersion": 1,
+  "researchId": "DTL80-40-capacity",
+  "classification": "real-archived-volumes-plus-hypothetical-requests-retrospective-constraint-study",
+  "resultFingerprint": "586bd1c9160a90eb820e2998616aa3d61a4cfc3c71b4ec99824e4e5995196f86",
+  "protocol": {
+    "version": "dtl80-capacity-descriptive-v1",
+    "participationPct": [
+      0.1,
+      1,
+      5
+    ],
+    "requestedShares": [
+      10000,
+      100000,
+      1000000
+    ],
+    "lotSize": 100,
+    "quantiles": "nearest-rank: sorted[ceil(p*n)-1], p=0 uses minimum",
+    "baseline": "same requests without a participation cap; mathematical reference, not feasible execution",
+    "pairRule": "each provided bar except last supplies prior volume for the next provided date; exchange-session completeness not certified",
+    "amountDiagnostic": {
+      "requestedShares": 10000,
+      "participationPct": 1,
+      "minPriorTurnoverCny": 1,
+      "purpose": "missing-input handling only, not a production threshold"
+    },
+    "randomSeed": {
+      "status": "not-applicable",
+      "reason": "no random draws or fitting"
+    },
+    "strategyRulesChanged": false
+  },
+  "source": {
+    "symbol": "600000",
+    "provider": "tencent",
+    "status": "observed-unverified",
+    "runId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+    "sourceFiles": [
+      {
+        "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+        "sha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+        "uncompressedSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/history-response.json",
+        "sha256": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/receipt.json",
+        "sha256": "d7f00861665ef25bf343cb4f75d5d02ca0e9e96b7537dd16885e417698449574"
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/consumer-receipt.json",
+        "sha256": "4b17378ffffce82e4a64141fb6719172b9826c0f5a86af22d721a2eb0116decd"
+      },
+      {
+        "path": "docs/validation/fayo-strategy-comparison-20261128/source-receipt.json",
+        "sha256": "042fd41c068be02d11110510239b1e507fc8385e65c13619867fb760dd490e5a",
+        "rawResponseSha256": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3"
+      }
+    ],
+    "firstKnownAt": 1796043917596,
+    "analysisRecordedAt": 1796043950980,
+    "originalResearchCutoff": 1796043950783,
+    "supplierTimestamp": null,
+    "supplierFinalityConfirmed": false,
+    "priceBasis": "unadjusted",
+    "from": "2026-06-05",
+    "through": "2026-11-30",
+    "units": {
+      "price": "CNY",
+      "volume": "shares",
+      "sourceVolume": "lots-of-100-shares",
+      "volumeMultiplier": 100,
+      "amount": null
+    },
+    "license": {
+      "status": "unknown-not-certified",
+      "basis": "existing user-authorized local archived public-source research; this study makes no new acquisition and republishes derived aggregates only",
+      "commercialOrContinuousUseAuthorized": null
+    },
+    "secondary": {
+      "provider": "sina",
+      "firstKnownAt": 1795794481090,
+      "sourceTimestamp": null,
+      "priceBasis": "unadjusted",
+      "providedBars": 120,
+      "from": "2026-06-04",
+      "through": "2026-11-27",
+      "units": {
+        "price": "CNY",
+        "volume": "shares",
+        "sourceVolume": "shares",
+        "volumeMultiplier": 1,
+        "amount": null
+      },
+      "supplierFinalityConfirmed": false
+    }
+  },
+  "sample": {
+    "providedBars": 120,
+    "usedPriorBars": 119,
+    "adjacentProvidedDatePairs": 119,
+    "priorFrom": "2026-06-05",
+    "priorThrough": "2026-11-27",
+    "referenceFrom": "2026-06-08",
+    "referenceThrough": "2026-11-30",
+    "securities": 1,
+    "exchangeSessionsExpected": null,
+    "sessionCoverageCertified": false,
+    "independentMatureEffectSamples": 0,
+    "decemberBars": 0
+  },
+  "method": {
+    "version": "dtl80-capacity-descriptive-v1",
+    "implementationPath": "V6_BO/src/core/execution-risk.js",
+    "implementationSha256": "7b887aa586fcfa71a7688f9a2b46ede541abb19e1ee8a1e1a10843cd1a3adb51",
+    "studySha256": "b39dd96baa490d554cf8be997c77213de9e20e7eafc34bd18ba6b802997f6c85",
+    "formula": "allowed=min(requested,floor(priorVolumeShares * participationPct / 100 / lotSize) * lotSize)",
+    "scope": "original executionCapacity function, one constraint only; no price simulation or return calculation"
+  },
+  "cells": [
+    {
+      "participationPct": 0.1,
+      "requestedShares": 10000,
+      "pairs": 119,
+      "fullModelRequests": 119,
+      "limitedModelRequests": 0,
+      "zeroModelCapacity": 0,
+      "totalAllowedShares": 1190000,
+      "allowedShareQuantiles": {
+        "min": 10000,
+        "p25": 10000,
+        "median": 10000,
+        "p75": 10000,
+        "max": 10000
+      },
+      "seriesFingerprint": "0493b03737e3a646519e19ddd46750045dc7facdc68d5d27a93fa2a5d18039ac"
+    },
+    {
+      "participationPct": 0.1,
+      "requestedShares": 100000,
+      "pairs": 119,
+      "fullModelRequests": 15,
+      "limitedModelRequests": 104,
+      "zeroModelCapacity": 0,
+      "totalAllowedShares": 8667600,
+      "allowedShareQuantiles": {
+        "min": 40300,
+        "p25": 57100,
+        "median": 72400,
+        "p75": 86700,
+        "max": 100000
+      },
+      "seriesFingerprint": "05b34f6e4f13c9fb7da120cbfa856dd80199089502f7b19969d128dbf6411883"
+    },
+    {
+      "participationPct": 0.1,
+      "requestedShares": 1000000,
+      "pairs": 119,
+      "fullModelRequests": 0,
+      "limitedModelRequests": 119,
+      "zeroModelCapacity": 0,
+      "totalAllowedShares": 8926800,
+      "allowedShareQuantiles": {
+        "min": 40300,
+        "p25": 57100,
+        "median": 72400,
+        "p75": 86700,
+        "max": 161700
+      },
+      "seriesFingerprint": "289e1b851f892f67eae2368e771d7996efdc41daa96c2a7b607992be62e7571b"
+    },
+    {
+      "participationPct": 1,
+      "requestedShares": 10000,
+      "pairs": 119,
+      "fullModelRequests": 119,
+      "limitedModelRequests": 0,
+      "zeroModelCapacity": 0,
+      "totalAllowedShares": 1190000,
+      "allowedShareQuantiles": {
+        "min": 10000,
+        "p25": 10000,
+        "median": 10000,
+        "p75": 10000,
+        "max": 10000
+      },
+      "seriesFingerprint": "0493b03737e3a646519e19ddd46750045dc7facdc68d5d27a93fa2a5d18039ac"
+    },
+    {
+      "participationPct": 1,
+      "requestedShares": 100000,
+      "pairs": 119,
+      "fullModelRequests": 119,
+      "limitedModelRequests": 0,
+      "zeroModelCapacity": 0,
+      "totalAllowedShares": 11900000,
+      "allowedShareQuantiles": {
+        "min": 100000,
+        "p25": 100000,
+        "median": 100000,
+        "p75": 100000,
+        "max": 100000
+      },
+      "seriesFingerprint": "9f35adcc5383757cd7d706711e28d0a35e670ad5a75bd50c37d84d98f8fb0731"
+    },
+    {
+      "participationPct": 1,
+      "requestedShares": 1000000,
+      "pairs": 119,
+      "fullModelRequests": 15,
+      "limitedModelRequests": 104,
+      "zeroModelCapacity": 0,
+      "totalAllowedShares": 86722800,
+      "allowedShareQuantiles": {
+        "min": 403700,
+        "p25": 571500,
+        "median": 724500,
+        "p75": 867100,
+        "max": 1000000
+      },
+      "seriesFingerprint": "351780d540bd3d927e6f6292668059248c8cf46bf111f530873cf96635a78651"
+    },
+    {
+      "participationPct": 5,
+      "requestedShares": 10000,
+      "pairs": 119,
+      "fullModelRequests": 119,
+      "limitedModelRequests": 0,
+      "zeroModelCapacity": 0,
+      "totalAllowedShares": 1190000,
+      "allowedShareQuantiles": {
+        "min": 10000,
+        "p25": 10000,
+        "median": 10000,
+        "p75": 10000,
+        "max": 10000
+      },
+      "seriesFingerprint": "0493b03737e3a646519e19ddd46750045dc7facdc68d5d27a93fa2a5d18039ac"
+    },
+    {
+      "participationPct": 5,
+      "requestedShares": 100000,
+      "pairs": 119,
+      "fullModelRequests": 119,
+      "limitedModelRequests": 0,
+      "zeroModelCapacity": 0,
+      "totalAllowedShares": 11900000,
+      "allowedShareQuantiles": {
+        "min": 100000,
+        "p25": 100000,
+        "median": 100000,
+        "p75": 100000,
+        "max": 100000
+      },
+      "seriesFingerprint": "9f35adcc5383757cd7d706711e28d0a35e670ad5a75bd50c37d84d98f8fb0731"
+    },
+    {
+      "participationPct": 5,
+      "requestedShares": 1000000,
+      "pairs": 119,
+      "fullModelRequests": 119,
+      "limitedModelRequests": 0,
+      "zeroModelCapacity": 0,
+      "totalAllowedShares": 119000000,
+      "allowedShareQuantiles": {
+        "min": 1000000,
+        "p25": 1000000,
+        "median": 1000000,
+        "p75": 1000000,
+        "max": 1000000
+      },
+      "seriesFingerprint": "9790f7500466bb0fa44d9e8a94053e2e5c23dd6e2671c8827a46e986ddb4eb75"
+    }
+  ],
+  "baseline": [
+    {
+      "requestedShares": 10000,
+      "pairs": 119,
+      "totalAllowedShares": 1190000,
+      "status": "uncapped-model-reference-not-execution-evidence"
+    },
+    {
+      "requestedShares": 100000,
+      "pairs": 119,
+      "totalAllowedShares": 11900000,
+      "status": "uncapped-model-reference-not-execution-evidence"
+    },
+    {
+      "requestedShares": 1000000,
+      "pairs": 119,
+      "totalAllowedShares": 119000000,
+      "status": "uncapped-model-reference-not-execution-evidence"
+    }
+  ],
+  "sourcePrecisionComparison": [
+    {
+      "participationPct": 0.1,
+      "requestedShares": 10000,
+      "comparedPairs": 119,
+      "differentAllowedShares": 0,
+      "tencentHigher": 0,
+      "tencentLower": 0,
+      "maxAbsoluteDifferenceShares": 0,
+      "sinaSeriesFingerprint": "0493b03737e3a646519e19ddd46750045dc7facdc68d5d27a93fa2a5d18039ac"
+    },
+    {
+      "participationPct": 0.1,
+      "requestedShares": 100000,
+      "comparedPairs": 119,
+      "differentAllowedShares": 0,
+      "tencentHigher": 0,
+      "tencentLower": 0,
+      "maxAbsoluteDifferenceShares": 0,
+      "sinaSeriesFingerprint": "05b34f6e4f13c9fb7da120cbfa856dd80199089502f7b19969d128dbf6411883"
+    },
+    {
+      "participationPct": 0.1,
+      "requestedShares": 1000000,
+      "comparedPairs": 119,
+      "differentAllowedShares": 0,
+      "tencentHigher": 0,
+      "tencentLower": 0,
+      "maxAbsoluteDifferenceShares": 0,
+      "sinaSeriesFingerprint": "289e1b851f892f67eae2368e771d7996efdc41daa96c2a7b607992be62e7571b"
+    },
+    {
+      "participationPct": 1,
+      "requestedShares": 10000,
+      "comparedPairs": 119,
+      "differentAllowedShares": 0,
+      "tencentHigher": 0,
+      "tencentLower": 0,
+      "maxAbsoluteDifferenceShares": 0,
+      "sinaSeriesFingerprint": "0493b03737e3a646519e19ddd46750045dc7facdc68d5d27a93fa2a5d18039ac"
+    },
+    {
+      "participationPct": 1,
+      "requestedShares": 100000,
+      "comparedPairs": 119,
+      "differentAllowedShares": 0,
+      "tencentHigher": 0,
+      "tencentLower": 0,
+      "maxAbsoluteDifferenceShares": 0,
+      "sinaSeriesFingerprint": "9f35adcc5383757cd7d706711e28d0a35e670ad5a75bd50c37d84d98f8fb0731"
+    },
+    {
+      "participationPct": 1,
+      "requestedShares": 1000000,
+      "comparedPairs": 119,
+      "differentAllowedShares": 0,
+      "tencentHigher": 0,
+      "tencentLower": 0,
+      "maxAbsoluteDifferenceShares": 0,
+      "sinaSeriesFingerprint": "351780d540bd3d927e6f6292668059248c8cf46bf111f530873cf96635a78651"
+    },
+    {
+      "participationPct": 5,
+      "requestedShares": 10000,
+      "comparedPairs": 119,
+      "differentAllowedShares": 0,
+      "tencentHigher": 0,
+      "tencentLower": 0,
+      "maxAbsoluteDifferenceShares": 0,
+      "sinaSeriesFingerprint": "0493b03737e3a646519e19ddd46750045dc7facdc68d5d27a93fa2a5d18039ac"
+    },
+    {
+      "participationPct": 5,
+      "requestedShares": 100000,
+      "comparedPairs": 119,
+      "differentAllowedShares": 0,
+      "tencentHigher": 0,
+      "tencentLower": 0,
+      "maxAbsoluteDifferenceShares": 0,
+      "sinaSeriesFingerprint": "9f35adcc5383757cd7d706711e28d0a35e670ad5a75bd50c37d84d98f8fb0731"
+    },
+    {
+      "participationPct": 5,
+      "requestedShares": 1000000,
+      "comparedPairs": 119,
+      "differentAllowedShares": 0,
+      "tencentHigher": 0,
+      "tencentLower": 0,
+      "maxAbsoluteDifferenceShares": 0,
+      "sinaSeriesFingerprint": "9790f7500466bb0fa44d9e8a94053e2e5c23dd6e2671c8827a46e986ddb4eb75"
+    }
+  ],
+  "volumeSourceComparison": {
+    "comparedDates": 119,
+    "unequalVolumes": 118,
+    "absoluteDifferenceShares": {
+      "min": 0,
+      "p25": 11,
+      "median": 28,
+      "p75": 41,
+      "max": 50
+    },
+    "causalAttribution": "unknown; two vendors and quantization differ; not an independence or accuracy certificate"
+  },
+  "amountGate": {
+    "state": "missing",
+    "providedAmountRows": 0,
+    "rowsWithUnknownAmount": 119,
+    "observedTurnoverCny": null,
+    "primitiveZeroShares": 119,
+    "interpretation": "source omits amount; zero primitive allowance is missing evidence, not observed zero turnover or a market-risk failure"
+  },
+  "calculatedAt": "2026-12-11T08:27:16.204Z",
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "displayContract": {
+    "version": "qs-research-result-contract-v1",
+    "adaptation": "dtl80-capacity-descriptive-v1",
+    "sourceContract": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7613735314",
+    "independentVerification": {
+      "state": "external-receipt-required-not-inline-certification",
+      "receipt": "capacity-independent.json",
+      "requireResultBodySha256Match": true
+    },
+    "stateMeanings": {
+      "observed": "已实际计算或观察的描述性结果",
+      "zero": "真实零计数须限定本输入口径",
+      "missing": "缺失",
+      "sample-insufficient": "样本不足",
+      "immature": "未成熟",
+      "unrun": "未运行",
+      "failed": "失败",
+      "not-applicable": "不适用"
+    },
+    "fields": [
+      {
+        "field": 1,
+        "name": "名称",
+        "state": "observed",
+        "value": "原80条容量条件推演：单股真实归档日线与假设委托"
+      },
+      {
+        "field": 2,
+        "name": "目的",
+        "state": "observed",
+        "value": "量化原参与率约束的敏感性，不判断策略胜负"
+      },
+      {
+        "field": 3,
+        "name": "研究对象",
+        "state": "observed",
+        "value": "600000单股、119个已有日期邻接对"
+      },
+      {
+        "field": 4,
+        "name": "数据来源",
+        "state": "observed",
+        "value": {
+          "symbol": "600000",
+          "provider": "tencent",
+          "status": "observed-unverified",
+          "runId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+          "sourceFiles": [
+            {
+              "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+              "sha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+              "uncompressedSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67"
+            },
+            {
+              "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/history-response.json",
+              "sha256": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b"
+            },
+            {
+              "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/receipt.json",
+              "sha256": "d7f00861665ef25bf343cb4f75d5d02ca0e9e96b7537dd16885e417698449574"
+            },
+            {
+              "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/consumer-receipt.json",
+              "sha256": "4b17378ffffce82e4a64141fb6719172b9826c0f5a86af22d721a2eb0116decd"
+            },
+            {
+              "path": "docs/validation/fayo-strategy-comparison-20261128/source-receipt.json",
+              "sha256": "042fd41c068be02d11110510239b1e507fc8385e65c13619867fb760dd490e5a",
+              "rawResponseSha256": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3"
+            }
+          ],
+          "firstKnownAt": 1796043917596,
+          "analysisRecordedAt": 1796043950980,
+          "originalResearchCutoff": 1796043950783,
+          "supplierTimestamp": null,
+          "supplierFinalityConfirmed": false,
+          "priceBasis": "unadjusted",
+          "from": "2026-06-05",
+          "through": "2026-11-30",
+          "units": {
+            "price": "CNY",
+            "volume": "shares",
+            "sourceVolume": "lots-of-100-shares",
+            "volumeMultiplier": 100,
+            "amount": null
+          },
+          "license": {
+            "status": "unknown-not-certified",
+            "basis": "existing user-authorized local archived public-source research; this study makes no new acquisition and republishes derived aggregates only",
+            "commercialOrContinuousUseAuthorized": null
+          },
+          "secondary": {
+            "provider": "sina",
+            "firstKnownAt": 1795794481090,
+            "sourceTimestamp": null,
+            "priceBasis": "unadjusted",
+            "providedBars": 120,
+            "from": "2026-06-04",
+            "through": "2026-11-27",
+            "units": {
+              "price": "CNY",
+              "volume": "shares",
+              "sourceVolume": "shares",
+              "volumeMultiplier": 1,
+              "amount": null
+            },
+            "supplierFinalityConfirmed": false
+          }
+        }
+      },
+      {
+        "field": 5,
+        "name": "统计期间",
+        "state": "observed",
+        "value": {
+          "providedBars": 120,
+          "usedPriorBars": 119,
+          "adjacentProvidedDatePairs": 119,
+          "priorFrom": "2026-06-05",
+          "priorThrough": "2026-11-27",
+          "referenceFrom": "2026-06-08",
+          "referenceThrough": "2026-11-30",
+          "securities": 1,
+          "exchangeSessionsExpected": null,
+          "sessionCoverageCertified": false,
+          "independentMatureEffectSamples": 0,
+          "decemberBars": 0
+        }
+      },
+      {
+        "field": 6,
+        "name": "更新时间",
+        "state": "observed",
+        "value": {
+          "sourceFirstKnownAt": 1796043917596,
+          "calculatedAt": "2026-12-11T08:27:16.203Z"
+        }
+      },
+      {
+        "field": 7,
+        "name": "样本范围",
+        "state": "observed",
+        "value": "只含所给单股窗口，不代表全市场/12月/极端行情全集"
+      },
+      {
+        "field": 8,
+        "name": "应有样本数",
+        "state": "missing",
+        "value": "缺独立完整交易日及停牌/退市覆盖证明；不把120当应有数"
+      },
+      {
+        "field": 9,
+        "name": "实际样本数",
+        "state": "observed",
+        "value": {
+          "bars": 120,
+          "pairs": 119
+        }
+      },
+      {
+        "field": 10,
+        "name": "有效样本数",
+        "state": "observed",
+        "value": "119对通过本次数值/单位核对；不是119个独立成交效果样本"
+      },
+      {
+        "field": 11,
+        "name": "排除样本",
+        "state": "observed",
+        "value": {
+          "numericExcludedPairs": 0,
+          "notProvidedSecurities": null
+        }
+      },
+      {
+        "field": 12,
+        "name": "缺失数据",
+        "state": "missing",
+        "value": {
+          "amount": "原档无amount",
+          "book": "无盘口队列",
+          "historicalMaster": "未认证",
+          "license": "未认证持续用途"
+        }
+      },
+      {
+        "field": 13,
+        "name": "研究方法",
+        "state": "observed",
+        "value": {
+          "version": "dtl80-capacity-descriptive-v1",
+          "implementationPath": "V6_BO/src/core/execution-risk.js",
+          "implementationSha256": "7b887aa586fcfa71a7688f9a2b46ede541abb19e1ee8a1e1a10843cd1a3adb51",
+          "studySha256": "b39dd96baa490d554cf8be997c77213de9e20e7eafc34bd18ba6b802997f6c85",
+          "formula": "allowed=min(requested,floor(priorVolumeShares * participationPct / 100 / lotSize) * lotSize)",
+          "scope": "original executionCapacity function, one constraint only; no price simulation or return calculation"
+        }
+      },
+      {
+        "field": 14,
+        "name": "计算口径",
+        "state": "observed",
+        "value": {
+          "version": "dtl80-capacity-descriptive-v1",
+          "participationPct": [
+            0.1,
+            1,
+            5
+          ],
+          "requestedShares": [
+            10000,
+            100000,
+            1000000
+          ],
+          "lotSize": 100,
+          "quantiles": "nearest-rank: sorted[ceil(p*n)-1], p=0 uses minimum",
+          "baseline": "same requests without a participation cap; mathematical reference, not feasible execution",
+          "pairRule": "each provided bar except last supplies prior volume for the next provided date; exchange-session completeness not certified",
+          "amountDiagnostic": {
+            "requestedShares": 10000,
+            "participationPct": 1,
+            "minPriorTurnoverCny": 1,
+            "purpose": "missing-input handling only, not a production threshold"
+          },
+          "randomSeed": {
+            "status": "not-applicable",
+            "reason": "no random draws or fitting"
+          },
+          "strategyRulesChanged": false
+        }
+      },
+      {
+        "field": 15,
+        "name": "对照基准",
+        "state": "observed",
+        "value": "同一请求的无参与率上限数学参照；另保新浪同日期来源敏感性，不是真实可执行基准"
+      },
+      {
+        "field": 16,
+        "name": "公式及版本",
+        "state": "observed",
+        "value": {
+          "version": "dtl80-capacity-descriptive-v1",
+          "implementationPath": "V6_BO/src/core/execution-risk.js",
+          "implementationSha256": "7b887aa586fcfa71a7688f9a2b46ede541abb19e1ee8a1e1a10843cd1a3adb51",
+          "studySha256": "b39dd96baa490d554cf8be997c77213de9e20e7eafc34bd18ba6b802997f6c85",
+          "formula": "allowed=min(requested,floor(priorVolumeShares * participationPct / 100 / lotSize) * lotSize)",
+          "scope": "original executionCapacity function, one constraint only; no price simulation or return calculation"
+        }
+      },
+      {
+        "field": 17,
+        "name": "当前结果",
+        "state": "observed",
+        "value": [
+          {
+            "participationPct": 0.1,
+            "requestedShares": 10000,
+            "pairs": 119,
+            "fullModelRequests": 119,
+            "limitedModelRequests": 0,
+            "zeroModelCapacity": 0,
+            "totalAllowedShares": 1190000,
+            "allowedShareQuantiles": {
+              "min": 10000,
+              "p25": 10000,
+              "median": 10000,
+              "p75": 10000,
+              "max": 10000
+            },
+            "seriesFingerprint": "0493b03737e3a646519e19ddd46750045dc7facdc68d5d27a93fa2a5d18039ac"
+          },
+          {
+            "participationPct": 0.1,
+            "requestedShares": 100000,
+            "pairs": 119,
+            "fullModelRequests": 15,
+            "limitedModelRequests": 104,
+            "zeroModelCapacity": 0,
+            "totalAllowedShares": 8667600,
+            "allowedShareQuantiles": {
+              "min": 40300,
+              "p25": 57100,
+              "median": 72400,
+              "p75": 86700,
+              "max": 100000
+            },
+            "seriesFingerprint": "05b34f6e4f13c9fb7da120cbfa856dd80199089502f7b19969d128dbf6411883"
+          },
+          {
+            "participationPct": 0.1,
+            "requestedShares": 1000000,
+            "pairs": 119,
+            "fullModelRequests": 0,
+            "limitedModelRequests": 119,
+            "zeroModelCapacity": 0,
+            "totalAllowedShares": 8926800,
+            "allowedShareQuantiles": {
+              "min": 40300,
+              "p25": 57100,
+              "median": 72400,
+              "p75": 86700,
+              "max": 161700
+            },
+            "seriesFingerprint": "289e1b851f892f67eae2368e771d7996efdc41daa96c2a7b607992be62e7571b"
+          },
+          {
+            "participationPct": 1,
+            "requestedShares": 10000,
+            "pairs": 119,
+            "fullModelRequests": 119,
+            "limitedModelRequests": 0,
+            "zeroModelCapacity": 0,
+            "totalAllowedShares": 1190000,
+            "allowedShareQuantiles": {
+              "min": 10000,
+              "p25": 10000,
+              "median": 10000,
+              "p75": 10000,
+              "max": 10000
+            },
+            "seriesFingerprint": "0493b03737e3a646519e19ddd46750045dc7facdc68d5d27a93fa2a5d18039ac"
+          },
+          {
+            "participationPct": 1,
+            "requestedShares": 100000,
+            "pairs": 119,
+            "fullModelRequests": 119,
+            "limitedModelRequests": 0,
+            "zeroModelCapacity": 0,
+            "totalAllowedShares": 11900000,
+            "allowedShareQuantiles": {
+              "min": 100000,
+              "p25": 100000,
+              "median": 100000,
+              "p75": 100000,
+              "max": 100000
+            },
+            "seriesFingerprint": "9f35adcc5383757cd7d706711e28d0a35e670ad5a75bd50c37d84d98f8fb0731"
+          },
+          {
+            "participationPct": 1,
+            "requestedShares": 1000000,
+            "pairs": 119,
+            "fullModelRequests": 15,
+            "limitedModelRequests": 104,
+            "zeroModelCapacity": 0,
+            "totalAllowedShares": 86722800,
+            "allowedShareQuantiles": {
+              "min": 403700,
+              "p25": 571500,
+              "median": 724500,
+              "p75": 867100,
+              "max": 1000000
+            },
+            "seriesFingerprint": "351780d540bd3d927e6f6292668059248c8cf46bf111f530873cf96635a78651"
+          },
+          {
+            "participationPct": 5,
+            "requestedShares": 10000,
+            "pairs": 119,
+            "fullModelRequests": 119,
+            "limitedModelRequests": 0,
+            "zeroModelCapacity": 0,
+            "totalAllowedShares": 1190000,
+            "allowedShareQuantiles": {
+              "min": 10000,
+              "p25": 10000,
+              "median": 10000,
+              "p75": 10000,
+              "max": 10000
+            },
+            "seriesFingerprint": "0493b03737e3a646519e19ddd46750045dc7facdc68d5d27a93fa2a5d18039ac"
+          },
+          {
+            "participationPct": 5,
+            "requestedShares": 100000,
+            "pairs": 119,
+            "fullModelRequests": 119,
+            "limitedModelRequests": 0,
+            "zeroModelCapacity": 0,
+            "totalAllowedShares": 11900000,
+            "allowedShareQuantiles": {
+              "min": 100000,
+              "p25": 100000,
+              "median": 100000,
+              "p75": 100000,
+              "max": 100000
+            },
+            "seriesFingerprint": "9f35adcc5383757cd7d706711e28d0a35e670ad5a75bd50c37d84d98f8fb0731"
+          },
+          {
+            "participationPct": 5,
+            "requestedShares": 1000000,
+            "pairs": 119,
+            "fullModelRequests": 119,
+            "limitedModelRequests": 0,
+            "zeroModelCapacity": 0,
+            "totalAllowedShares": 119000000,
+            "allowedShareQuantiles": {
+              "min": 1000000,
+              "p25": 1000000,
+              "median": 1000000,
+              "p75": 1000000,
+              "max": 1000000
+            },
+            "seriesFingerprint": "9790f7500466bb0fa44d9e8a94053e2e5c23dd6e2671c8827a46e986ddb4eb75"
+          }
+        ]
+      },
+      {
+        "field": 18,
+        "name": "历史分布",
+        "state": "observed",
+        "value": "仅本窗口允许股数的nearest-rank分位；无策略收益分布"
+      },
+      {
+        "field": 19,
+        "name": "统计不确定性",
+        "state": "sample-insufficient",
+        "value": "单股单窗、供应商精度/修订未知；无概率校准或独立效果区间"
+      },
+      {
+        "field": 20,
+        "name": "支持证据",
+        "state": "observed",
+        "value": "原包/档案/收据hash、原函数；独立Python回执须绑定本结果正文摘要后另验"
+      },
+      {
+        "field": 21,
+        "name": "反对证据",
+        "state": "observed",
+        "value": "无当日盘口；前日成交量不能保证次日成交；跨源差异不等于某一源错误"
+      },
+      {
+        "field": 22,
+        "name": "未知部分",
+        "state": "missing",
+        "value": "真实可成交、完整历史状态、真实佣金滑点、授权持续使用"
+      },
+      {
+        "field": 23,
+        "name": "成功案例",
+        "state": "not-applicable",
+        "value": "没有事前策略成功标准或成熟账户效果"
+      },
+      {
+        "field": 24,
+        "name": "失败案例",
+        "state": "not-applicable",
+        "value": "受限模型请求不是失败交易；原数据不足不删除"
+      },
+      {
+        "field": 25,
+        "name": "通俗结论",
+        "state": "observed",
+        "value": "历史成交量的模型参与率约束会随假设委托规模改变允许股数；这不是实际成交率、策略机会或收益。"
+      },
+      {
+        "field": 26,
+        "name": "适用场景",
+        "state": "observed",
+        "value": "归档后复核数量约束、订单规模敏感性与数据单位审查"
+      },
+      {
+        "field": 27,
+        "name": "不适用场景",
+        "state": "not-applicable",
+        "value": "历史实盘战绩、当前市场风险、策略排名/晋级、买卖建议"
+      },
+      {
+        "field": 28,
+        "name": "已知局限",
+        "state": "observed",
+        "value": "真实日线+假设委托的事后条件推演；原knownAt保留，不能回填成历史决策可知"
+      },
+      {
+        "field": 29,
+        "name": "后续验证",
+        "state": "unrun",
+        "value": "获取合法独立多证券/多时期及真实执行状态/金额、明确许可后沿原入口复评"
+      },
+      {
+        "field": 30,
+        "name": "修订记录",
+        "state": "observed",
+        "value": "Git历史与输入/实现/结果/独立回执摘要绑定；不覆盖原始源档案"
+      }
+    ]
+  },
+  "canTrade": false,
+  "canNotify": false,
+  "canTrain": false,
+  "rankingAuthorized": false,
+  "executionCertified": false,
+  "verifiedLive": false,
+  "productionWeightsChanged": false
+}
