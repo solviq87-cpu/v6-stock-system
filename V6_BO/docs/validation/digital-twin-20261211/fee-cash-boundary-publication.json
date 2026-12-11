@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "operation": "post-run-artifact-publication-no-new-API-run",
+  "sourceCommit": "fdf0ee3bd6cd9575ab8a0b7f371a976729226d1d",
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary.py",
+      "bytes": 8960,
+      "sha256": "73cf945499221d8a73753b23d58f055995a51bf0b333037651c84612c14fefbf"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary.cjs",
+      "bytes": 4551,
+      "sha256": "624711b79f29562993f2297558d836c1685bc7a2f2d4ff7901f2faca4f46d029"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/FEE_CASH_BOUNDARY.md",
+      "bytes": 5319,
+      "sha256": "7ac56094882c15169e0939bd70ad6e7cccea7a5aa19ca813547cf5436f807d53"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-review.json",
+      "bytes": 2476,
+      "sha256": "13b88b73b8b3613d78b2a825f51662fc15b8b1fe5d80b60a3305a54478a1439d"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-baseline-plan.json",
+      "bytes": 2421,
+      "sha256": "9747c93f1561ef272ccdae1b487d626158bcea2ad22c24182dcf70d189934391"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-baseline-result.json",
+      "bytes": 18822,
+      "sha256": "2090bbf252417e8a4774936b8eeecd9ea86b0d3beac56aa09960720261690ddb"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-baseline-run-receipt.json",
+      "bytes": 1152,
+      "sha256": "77a198722c732e3b14d14eebca405a8a0c352e418ede5c2b05d478081c33326d"
+    }
+  ],
+  "rawOutputByteIdentities": [
+    {
+      "role": "original.stdout.json",
+      "bytes": 21089,
+      "sha256": "72186da4ac5244347bf04d5fea5f0cf4993f0ded32315d0eff1ad4bab6f25f55",
+      "gzipSha256": "594c54026db343b92e13434c7d25477af86a3268491f0c2aa4e11cc2370b3c7c"
+    },
+    {
+      "role": "original.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzipSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    }
+  ],
+  "originalChildExit": 0,
+  "businessDisposition": "native-returned-position-ledger-threw",
+  "readOnlyCheckExit": 0,
+  "newOriginalApiCallsAfterGroup": 0,
+  "coreFixed": false,
+  "canTrade": false,
+  "canNotify": false
+}

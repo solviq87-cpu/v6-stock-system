@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "fdf0ee3bd6cd9575ab8a0b7f371a976729226d1d",
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-baseline-plan.json",
+      "bytes": 2421,
+      "sha256": "9747c93f1561ef272ccdae1b487d626158bcea2ad22c24182dcf70d189934391"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-baseline-result.json",
+      "bytes": 18822,
+      "sha256": "2090bbf252417e8a4774936b8eeecd9ea86b0d3beac56aa09960720261690ddb"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary.py",
+      "bytes": 8960,
+      "sha256": "73cf945499221d8a73753b23d58f055995a51bf0b333037651c84612c14fefbf"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary.cjs",
+      "bytes": 4551,
+      "sha256": "624711b79f29562993f2297558d836c1685bc7a2f2d4ff7901f2faca4f46d029"
+    }
+  ],
+  "exitCode": 0,
+  "privateOriginalReportsRetained": true,
+  "newNodeChildren": 1,
+  "maximumOriginalApiInvocations": 2,
+  "normalControlRuns": 0,
+  "coreFixed": false,
+  "canTrade": false,
+  "canNotify": false
+}

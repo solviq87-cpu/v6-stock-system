@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "runId": "baseline",
+  "sourceCommit": "fdf0ee3bd6cd9575ab8a0b7f371a976729226d1d",
+  "originalItems": [
+    36,
+    39
+  ],
+  "createdAt": "2026-12-11T11:30:48.130890+00:00",
+  "predeclared": "one group, native replayStrategyPortfolios once + original position-ledger-backtest.ledgerBacktest once; no normal-fee repeat",
+  "hypothesis": "an admitted extraordinary minimum fee may overdraw the old position ledger on exit; native has explicit no-overdraft guard; retain rejection or contrary debt semantics",
+  "fixture": "all simulated 600001 identity/status/OHLCV,44 open-date labels from original research calendar; not that security historical observations",
+  "mapping": "same3000 cash,price10,100share lot,single index31 intent,0commission bps/tax/slippage,feeSchedules.minFee2000; native allocationPct1 is fraction,ledger one equal budget slot",
+  "feeMeaning": "extraordinary admitted synthetic minimum, not real broker/statutory fee; minCommission default5 is not replaced by2000",
+  "limits": {
+    "nodeOldSpaceMiB": 256,
+    "cpuSeconds": 5,
+    "outerSeconds": 15,
+    "coreBytes": 0
+  },
+  "network": "original kernel deny-network-connect wrapper plus negative control; clean environment; optional research file unset",
+  "beforeSourceSnapshot": {
+    "files": 697,
+    "sha256": "9df6efe964d39f3d94587696146b3af5e2346f03e240e6cbe0634503cab2e692"
+  },
+  "tools": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary.py",
+      "bytes": 8960,
+      "sha256": "73cf945499221d8a73753b23d58f055995a51bf0b333037651c84612c14fefbf"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary.cjs",
+      "bytes": 4551,
+      "sha256": "624711b79f29562993f2297558d836c1685bc7a2f2d4ff7901f2faca4f46d029"
+    },
+    {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "bytes": 1753,
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73"
+    }
+  ],
+  "calendar": {
+    "path": "V6_BO/config/research-calendar-2026.json",
+    "bytes": 30639,
+    "sha256": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f"
+  },
+  "privateFullOriginalOutputs": true,
+  "publicProjectionExcludes": [
+    "returnPct",
+    "netPnl",
+    "realizedPnl",
+    "unrealizedPnl",
+    "winRate",
+    "equityMetrics"
+  ],
+  "configRefusalPreserved": true,
+  "noRetry": true,
+  "noCoreEdits": true
+}
