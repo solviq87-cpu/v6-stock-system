@@ -53,4 +53,4 @@
 
 环境及启动验证：npm run check通过；node --check inventory.cjs通过；完整服务隔离启动smoke通过（原鉴权/路由保留、临时副本已清理）。初轮全量发现缺typescript，保留失败；按锁文件npm ci补齐后ci-smart-impact 24/24、ci-smart-runtime 7/7通过，不将定向复验称全量通过。未修改锁文件。
 
-收尾结果：初轮全量退出1，15174 tests / 15131 pass / 38 fail / 5 skip。所有失败文件按环境修复后定向复验：CI两组24/24与7/7；9模型文件使用已有/usr/local/bin/python3，62 pass / 4 skip / 0 fail。没有重新跑全量，不宣称全量绿灯。细项见VALIDATION.md；附件仅代码完成，整体融合/运行/价值与生产验收仍执行中。
+收尾结果：初轮全量退出1，15174 tests / 15131 pass / 38 fail / 5 skip。所有失败文件按环境修复后定向复验：CI两组24/24与7/7；9模型文件使用已有/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3，62 pass / 4 skip / 0 fail。没有重新跑全量，不宣称全量绿灯。细项见VALIDATION.md；附件仅代码完成，整体融合/运行/价值与生产验收仍执行中。
