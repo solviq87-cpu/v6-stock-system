@@ -1,0 +1,119 @@
+TAP version 13
+# Subtest: bootstrap rejects a missing observation instead of counting it as zero
+not ok 1 - bootstrap rejects a missing observation instead of counting it as zero
+  ---
+  duration_ms: 3.791111
+  type: 'test'
+  location: '/workspace/v6-stock-system/V6_BO/tests/qs-statistical-completeness.test.js:9:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (/workspace/v6-stock-system/V6_BO/tests/qs-statistical-completeness.test.js:10:39)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: DSR requires every return and disclosed trial observation
+not ok 2 - DSR requires every return and disclosed trial observation
+  ---
+  duration_ms: 1.01516
+  type: 'test'
+  location: '/workspace/v6-stock-system/V6_BO/tests/qs-statistical-completeness.test.js:12:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (/workspace/v6-stock-system/V6_BO/tests/qs-statistical-completeness.test.js:13:39)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: PBO rejects a missing row before constructing equal-size partitions
+not ok 3 - PBO rejects a missing row before constructing equal-size partitions
+  ---
+  duration_ms: 1.307209
+  type: 'test'
+  location: '/workspace/v6-stock-system/V6_BO/tests/qs-statistical-completeness.test.js:16:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (/workspace/v6-stock-system/V6_BO/tests/qs-statistical-completeness.test.js:17:38)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: PBO rejects a missing candidate in an otherwise rectangular matrix
+not ok 4 - PBO rejects a missing candidate in an otherwise rectangular matrix
+  ---
+  duration_ms: 0.463802
+  type: 'test'
+  location: '/workspace/v6-stock-system/V6_BO/tests/qs-statistical-completeness.test.js:19:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (/workspace/v6-stock-system/V6_BO/tests/qs-statistical-completeness.test.js:20:41)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: inherited array values cannot supply a missing observation
+not ok 5 - inherited array values cannot supply a missing observation
+  ---
+  duration_ms: 1.175536
+  type: 'test'
+  location: '/workspace/v6-stock-system/V6_BO/tests/qs-statistical-completeness.test.js:22:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (/workspace/v6-stock-system/V6_BO/tests/qs-statistical-completeness.test.js:25:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: complete zero observations retain their original meaning and denominator
+ok 6 - complete zero observations retain their original meaning and denominator
+  ---
+  duration_ms: 2.551655
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 1
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 153.586196
