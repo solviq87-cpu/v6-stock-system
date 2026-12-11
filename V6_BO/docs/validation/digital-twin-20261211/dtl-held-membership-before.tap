@@ -1,0 +1,54 @@
+✔ explicit historical exclusion cannot enter scans or simulated buys (20.058017ms)
+✔ late-known membership cannot travel back to the prior close (3.957449ms)
+✔ next-open membership is checked independently of prior-close signal (10.145369ms)
+✔ membership first known after execution open blocks entry until an eligible signal (1.882877ms)
+✔ exit from selection universe does not itself prevent a lawful risk exit (2.135692ms)
+✔ legacy absence remains explicitly unknown and replay remains deterministic (4.539382ms)
+✖ missing held-membership cannot masquerade as a rebalance exit (2.404621ms)
+✖ late held-membership cannot masquerade as a rebalance exit (1.038252ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 6
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 169.572042
+
+✖ failing tests:
+
+test at V6_BO/tests/paper-replay-membership.test.js:45:32
+✖ missing held-membership cannot masquerade as a rebalance exit (2.404621ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (<checkout>/V6_BO/tests/paper-replay-membership.test.js:47:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /持仓.*名册.*不可知/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/paper-replay-membership.test.js:45:32
+✖ late held-membership cannot masquerade as a rebalance exit (1.038252ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (<checkout>/V6_BO/tests/paper-replay-membership.test.js:47:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /持仓.*名册.*不可知/,
+    operator: 'throws',
+    diff: 'simple'
+  }

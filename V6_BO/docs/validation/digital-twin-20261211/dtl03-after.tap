@@ -1,0 +1,29 @@
+✔ legal UTF8 inputs run the original CLI without changing input bytes or parsed identities (256.80657ms)
+✔ exactly 30MiB of valid JSON bytes is admitted without truncating or altering content (706.153945ms)
+✔ history refuses a FIFO without opening or registering an experiment (44.667274ms)
+✔ history refuses bytes beyond 30MiB before parsing or registering (68.650923ms)
+✔ history rejects invalid UTF8 rather than silently freezing replacement characters (44.159045ms)
+✔ history rejects growth between validation and opening (36.945702ms)
+✔ history rejects replacement between validation and opening (39.391221ms)
+✔ snapshots refuses a FIFO without opening or registering an experiment (38.886887ms)
+✔ snapshots refuses bytes beyond 30MiB before parsing or registering (40.195509ms)
+✔ snapshots rejects invalid UTF8 rather than silently freezing replacement characters (43.501692ms)
+✔ snapshots rejects growth between validation and opening (63.377452ms)
+✔ snapshots rejects replacement between validation and opening (42.869666ms)
+✔ python evidence refuses a FIFO without opening or registering an experiment (38.754699ms)
+✔ python evidence refuses bytes beyond 30MiB before parsing or registering (35.235763ms)
+✔ python evidence rejects invalid UTF8 rather than silently freezing replacement characters (34.21752ms)
+✔ python evidence rejects growth between validation and opening (42.75913ms)
+✔ python evidence rejects replacement between validation and opening (39.713233ms)
+✔ unified audit is reproducible and remains explicitly unverified (102.142635ms)
+✔ audit identifies changed snapshots even without new trade signals (37.974542ms)
+✔ audit binds supplied Python script fingerprint (33.406075ms)
+✔ CLI parses flags in either order and refuses mixed evidence (0.773837ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1691.015642

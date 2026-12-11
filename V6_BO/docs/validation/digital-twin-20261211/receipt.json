@@ -1,0 +1,91 @@
+{
+  "classification": "synthetic-control-not-market-results",
+  "baseMembership": "437afa1546a85af6e246bbe8bef475115489d96b",
+  "baseClock": "366ebb9dcf26910d93ddda978900ec1c99182e00",
+  "node": "v24.22.3",
+  "canTrade": false,
+  "canNotify": false,
+  "membership": {
+    "oldPass": 1,
+    "oldFail": 5,
+    "relatedNewPass": 20
+  },
+  "clock": {
+    "oldPass": 1,
+    "oldFail": 3,
+    "relatedNewPass": 28
+  },
+  "intermediateFailure": "Initial clock control incorrectly expected inverted observedAt/sourceTimestamp-before-knownAt evidence to become valid; existing validator correctly keeps it unavailable. Corrected fixture expectations; implementation and validator contract were not relaxed.",
+  "files": {
+    "dtl-after.tap": "14d95030b29c6b6a43cc3feb031c14e0057158aeeac318d67b2840b98f645303",
+    "dtl-before.tap": "fc69b9a7d1a5222e62f3ffbe50ead5b3dd4e15588236224cbc4b238e5770a29e",
+    "dtl-clock-before-v1.tap": "7864c096120ca6fe7a044a86e4b12509b1e106d4458d03be69d922fe65c7fa3a",
+    "dtl-held-membership-before.tap": "a4938358fe5b2a38bc98587c06c73ec66d307c1f4759536fb82dcd7648652b14",
+    "dtl-combined-final.tap": "d9daaa69195495d1d9f227448607de7e6fde4a7c4b647346150f4df9b68fcc02",
+    "dtl03-before-v1.tap": "e26c0298d5b77f14b85d563ae61f18e60328482d71a6575a0146f93c6f113639",
+    "dtl-clock-after.tap": "808cb75654c6afe5f7ba6d91318ebe90d5c660802c5e5288233d3769e169a54c",
+    "dtl-combined.tap": "600f060c6488c8cdbfd2fe69b06701586600bdddf679b4a9579b2f21782ff597",
+    "dtl-held-before.tap": "13606c63ccbc5bd8c4dde028e7b8bee605453aa9cd6159a5c6bae1969d388c61",
+    "dtl03-before.tap": "c0cb9c42dd98594d8201d2018d59037d45f173b4eb53e7d5990f7bbf2acfbf80",
+    "dtl-clock-before.tap": "a2981b4578e3161cad49057ec014f14d14f6606d764b490fcbe22ad8fa03e135",
+    "dtl03-after.tap": "97fc3eb1246fda58a6f454ce1d4c3dd7b3729a11becc53a19444469e25910ebc"
+  },
+  "testHashes": {
+    "paper-replay-membership.test.js": "e229b1d67b267863417e7397923ebea5eb3417c1d97fc6a453993aff91ff24e7",
+    "paper-replay-clock.test.js": "a91c3872943860470ace16ab369e95ac1d58c96a24ca981a9ce0f739b716311a",
+    "unified-research-input-bounds.test.js": "7d05561d7dbb5409afd245290cb3495ae99d5978fc8edce04704837823703026"
+  },
+  "clockFinal": {
+    "oldBase": "366ebb9d",
+    "oldPass": 1,
+    "oldFail": 4,
+    "newRelatedPass": 29,
+    "heldGuardOldBase": "4228dc40",
+    "heldGuardOldPass": 4,
+    "heldGuardOldFail": 1
+  },
+  "inputBounds": {
+    "originalCommit": "c9ee5484d03fe10b3bb9161424354cd7c4164580",
+    "base": "437afa15",
+    "oldTests": 17,
+    "oldPass": 2,
+    "oldFail": 15,
+    "newRelatedPass": 21,
+    "payloadMaxBytes": 31457280,
+    "configMaxBytes": 65536,
+    "network": "CLI child preload rejects HTTP/HTTPS/socket/TLS/fetch; synthetic local pause only"
+  },
+  "sourceArchive": {
+    "path": "integration-source.bundle",
+    "head": "206c411d8b72ef2b638623167e62b3dc1399373b",
+    "purpose": "Preserve original independently reviewed CLI commit and local integration history after Git HTTPS authentication became unavailable; no production or private state in bundle",
+    "sha256": "3e3bf597791b58ec2ccf524d238c6af6a7b096cd52a543e0d8b0895ca0adb67c"
+  },
+  "combined": {
+    "tests": 50,
+    "pass": 50,
+    "fail": 0,
+    "skipped": 0,
+    "classification": "isolated synthetic controls; exact remote CI pending"
+  },
+  "codeHashes": {
+    "src/core/paper-replay.js": "3f68596004903839bd1cd0c78d1798e34daca28fbe7ed93ae11e34d11eba0c79",
+    "scripts/unified-strategy-project.js": "aed169b5be92a689ac644679b51592cc176e7da48daa267bf767073b11254aa2"
+  },
+  "heldMembershipCorrection": {
+    "oldBase": "969f6ec94f11b72b9590cad943725227f6a0f7a4",
+    "oldPass": 6,
+    "oldFail": 2,
+    "newCombinedPass": 52,
+    "behavior": "Known selection exclusion still allows lawful exits. Unknown/late required membership for held securities stops the experiment rather than manufacturing a rebalance exit."
+  },
+  "testHashesAt969": {
+    "paper-replay-membership.test.js": "e92a315b67f658c402aad0d5740ffc22c582558ce642e235928b69a2d9c25724",
+    "paper-replay-clock.test.js": "a91c3872943860470ace16ab369e95ac1d58c96a24ca981a9ce0f739b716311a",
+    "unified-research-input-bounds.test.js": "7d05561d7dbb5409afd245290cb3495ae99d5978fc8edce04704837823703026"
+  },
+  "codeHashesAt969": {
+    "src/core/paper-replay.js": "ed5fc5a134d36d4544a00a624df9cdb991bedc05692c950a1266b2035dc978ba",
+    "scripts/unified-strategy-project.js": "aed169b5be92a689ac644679b51592cc176e7da48daa267bf767073b11254aa2"
+  }
+}

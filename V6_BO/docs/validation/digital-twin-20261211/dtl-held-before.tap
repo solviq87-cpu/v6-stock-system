@@ -1,0 +1,33 @@
+✔ declared future local/source clocks cannot change the old close decision (21.518613ms)
+✔ unknown receipt, incomplete raw evidence and unreceived revisions fail closed (2.396168ms)
+✔ a delayed revision of an older observed bar is not erased by a newer usable bar (0.783157ms)
+✔ valid close receipts and legacy omitted clocks preserve deterministic isolated replay (3.442403ms)
+✖ unavailable held-price evidence cannot create a synthetic rebalance exit or risk valuation (1.55078ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112.630154
+
+✖ failing tests:
+
+test at V6_BO/tests/paper-replay-clock.test.js:38:1
+✖ unavailable held-price evidence cannot create a synthetic rebalance exit or risk valuation (1.55078ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (<checkout>/V6_BO/tests/paper-replay-clock.test.js:40:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /持仓.*不可知/,
+    operator: 'throws',
+    diff: 'simple'
+  }

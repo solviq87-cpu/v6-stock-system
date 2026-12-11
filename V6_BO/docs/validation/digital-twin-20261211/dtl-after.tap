@@ -1,0 +1,28 @@
+✔ merged replay retains provenance, cash-flow statistics and execution participation limits (13.064626ms)
+✔ explicit historical exclusion cannot enter scans or simulated buys (6.95942ms)
+✔ late-known membership cannot travel back to the prior close (2.958054ms)
+✔ next-open membership is checked independently of prior-close signal (7.982382ms)
+✔ membership first known after execution open blocks entry until an eligible signal (1.639934ms)
+✔ exit from selection universe does not itself prevent a lawful risk exit (2.354121ms)
+✔ legacy absence remains explicitly unknown and replay remains deterministic (2.107486ms)
+✔ paper account replays next-day execution and preserves auditable equity and signals (40.377569ms)
+✔ same history yields reproducible paper report (23.292168ms)
+✔ bad history cannot enter simulation (0.529683ms)
+✔ invalid risk settings rejected (0.352672ms)
+✔ insufficient history rejected without synthetic prices (0.260926ms)
+✔ paper account rejects malformed optional risk pause limits (2.19819ms)
+✔ optional risk limits do not invent drawdowns for an uninvested account (21.524034ms)
+✔ append-only account persists, resumes, and reproduces a complete replay (75.837487ms)
+✔ old candles cannot be silently rewritten, removed, or reassigned (16.481554ms)
+✔ tampered snapshot and report fail integrity check (20.800904ms)
+✔ account parameters cannot change during resume (10.309105ms)
+✔ account rejects undated bars instead of inventing session dates (0.449163ms)
+✔ append-only update rejects inconsistent multi-stock growth (24.381514ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 382.852526
