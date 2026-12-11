@@ -84,12 +84,10 @@ function normalize(spec){
 }
 function record(file,id,category){
  sourceFile(file);
- const fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0)|(fs.constants.O_NONBLOCK||0));
- try{
-  const st=fs.fstatSync(fd);if(!st.isFile()||st.size>BUNDLE_LIMIT)fail('SOURCE_FILE_INVALID_OR_OVER_BUDGET');
-  const bytes=fs.readFileSync(fd);if(bytes.length!==st.size||bytes.length>BUNDLE_LIMIT)fail('SOURCE_CHANGED_DURING_READ');
-  return {file,id,category,name:path.basename(file),size:bytes.length,sha256:sha(bytes)};
- }finally{fs.closeSync(fd);}
+ // Use the original recovery reader here too: a size check followed by an
+ // EOF read can allocate past the budget, and an old fd can outlive its path.
+ const bytes=recovery.captureBytes(file,null,BUNDLE_LIMIT,BUNDLE_LIMIT);
+ return {file,id,category,name:path.basename(file),size:bytes.length,sha256:sha(bytes)};
 }
 function inspect(spec){
  const input=normalize(spec),records=[],accounts=[];
@@ -207,7 +205,7 @@ function drill(spec,destination,password){
 function readSpec(file){
  file=path.resolve(file);noLinks(file);const st=fs.lstatSync(file);
  if(!st.isFile()||st.size>1024*1024)fail('INVALID_SPEC_FILE');
- const value=JSON.parse(fs.readFileSync(file,'utf8'));
+ const value=JSON.parse(recovery.captureBytes(file,null,1024*1024,1024*1024).toString('utf8'));
  if(!plain(value)||!Array.isArray(value.accounts)||value.files!==undefined&&!Array.isArray(value.files))fail('INVALID_OPERATIONS_SPEC');
  for(const row of [...value.accounts,...(value.files||[])]){
   if(!plain(row)||typeof row.file!=='string')fail('INVALID_SOURCE_PATH');
