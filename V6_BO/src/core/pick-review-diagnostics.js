@@ -364,4 +364,4 @@ function buildReviewCaseIndex({day,rows,knowledge,asOf,reviewHash=null,offset=0,
  return {...base,status:partial?'partial':'available',matchedCases:matching.length,cases:matching.slice(offset,next),
   pagination:{offset,limit,total:matching.length,hasMore:next<matching.length,nextOffset:next<matching.length?next:null}};
 }
-module.exports={dailyDiagnostics,buildReviewCaseIndex};
+module.exports={dailyDiagnostics,buildReviewCaseIndex,originalWindowObserved};

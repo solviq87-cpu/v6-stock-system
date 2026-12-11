@@ -257,6 +257,8 @@ function frozenPickStrategyEvaluation(reviews,{asOf,expectedDays=[],sourceStatus
 }
 function frozenProducerStrategyEvaluation(reviews,{asOf,expectedDays=[]}={}){
  const S=require('./research-workspace-store'),producers=new Set(['candidate-pool','trend-pool','ztPre','trendScan','steadyUp','yier','lianban']);
+ const {originalWindowObserved}=require('./pick-review-diagnostics');
+ const {isAShareCalendarDate}=require('./a-share-calendar');
  const identities=new Map();let invalidRows=0,sourceUnavailableDays=0;
  const projected=(Array.isArray(reviews)?reviews:[]).map(review=>{
   const publication=review?.producerReview;
@@ -271,12 +273,20 @@ function frozenProducerStrategyEvaluation(reviews,{asOf,expectedDays=[]}={}){
    if(cohort)identities.set(cohort,{producer:row.producer,strategyVersion:row.strategyVersion,originalRuleFingerprint:row.ruleFingerprint});
    return {role:'selected',code:row.code,freezeHash:row.firstFreezeHash,source:row.source,priceBasis:row.priceBasis,
     ruleFingerprint:cohort,rule:'independent-published-selection',strategies:[{id:producers.has(row.producer)?row.producer:'unknown'}],
-    windows:(Array.isArray(row.tasks)?row.tasks:[]).map(task=>({...task,
-     // Do not upgrade a late/unregistered observation into prospective evidence.
-     status:valid&&task.prospective===true&&hashOK(task.id)&&publication?.historyStatus==='available'&&
-      Number.isSafeInteger(task.dueAt)&&task.dueAt<=asOf&&Number.isSafeInteger(task.receivedAt)&&task.receivedAt<=asOf&&
-      task.receivedAt>=task.dueAt&&hashOK(task.archiveHash)?task.status:
-      task.status==='pending-close'&&Number.isSafeInteger(task.dueAt)&&task.dueAt>asOf?'pending-close':'unverified-original-task'}))};
+    windows:(Array.isArray(row.tasks)?row.tasks:[]).map(task=>{
+     if(!task||typeof task!=='object'||Array.isArray(task))return {days:null,status:'unverified-original-task'};
+     const registered=valid&&task.prospective===true&&hashOK(task.id)&&[1,3,5,10,20].includes(task.days)&&
+      isAShareCalendarDate(task.target)&&task.target>row.sourceDay&&
+      task.dueAt===Date.parse(task.target+'T15:10:00+08:00');
+     let status=task.status;
+     // Reuse the original case-review contract for the source, receipt,
+     // complete window and return arithmetic, rather than trust summary clocks.
+     if(status==='observed')status=registered&&publication?.historyStatus==='available'&&
+      Number.isSafeInteger(row.firstCapturedAt)&&row.firstCapturedAt>0&&row.firstCapturedAt<=asOf&&
+      originalWindowObserved({...row,at:row.firstCapturedAt},task,asOf)?'observed':'unverified-original-task';
+     if(status==='pending-close')status=registered&&task.dueAt>asOf?'pending-close':'unverified-original-task';
+     return {...task,status};
+    })};
   });
   return {day:review?.day,status:review?.status==='unavailable'?'unavailable':publication?.freezeCount?'recorded':'no-freeze',
    reviewHash:publication?.reviewHash,rows};
