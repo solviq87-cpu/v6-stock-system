@@ -1,0 +1,5495 @@
+{
+  "schemaVersion": 1,
+  "scope": "绯曜FAYO数字孪生DTL原80项完整任务书的验收投影",
+  "canonicalLedger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168",
+  "source": "本对话最初完整80项原文；用户2026-12-11继续要求为补充，不新增专项、不缩减范围",
+  "sourceSnapshot": "b25a68e0dd2882d09f3578d4953d33763a7d935d",
+  "asOf": "2026-12-11",
+  "originalItemCount": 80,
+  "newProjectCreated": false,
+  "original182AndRadarDenominatorsChanged": false,
+  "taskStates": [
+    "未开始",
+    "执行中",
+    "代码完成",
+    "已合并",
+    "已部署",
+    "实际验收通过",
+    "外部阻塞",
+    "暂缓"
+  ],
+  "readingRules": [
+    "任务状态与工程/实验/数据维度分别记录；未开始表示本原条款整套实验尚未启动，不否认已有组件。",
+    "资产文件存在只证明可定位，不证明原条款完成；未核实不等于已证明缺数据或外部阻塞。",
+    "52项、15274项及浏览器成功只归准确8cb版本；最新PR状态必须实读，不代新组合门禁。",
+    "所有wholeItemAccepted当前false是尚无逐条完整签认，不是把旧182/Radar/D06有效成果清零；本投影不计算这些历史项目完成率。",
+    "继承QS/D/C/A/OPS原责任；正式业务、正式UI、安全、统计研究不由DTL抢改。",
+    "实际日线实验不等分钟数据；分钟/盘口不足只阻对应日内结论。"
+  ],
+  "inheritedControls": [
+    "零新增费用；优先现有合法数据与工具；不重复已有有效实验和计算。",
+    "所有实验独立身份/配置/数据/账户/结果；canTrade=false、canNotify=false，不污染正式信号/战绩/飞书。",
+    "不修改正式策略/评分权重/风险门禁；独验和原授权审核后才由原owner接入。",
+    "不伪造行情、收益、因果、实验结果；不使用未来/修订污染数据；不删除失败样本。",
+    "真实历史、有限重建、合成压力、模拟收益、真实战绩分开；未成熟不提前生成。",
+    "不擅自生产部署/重启/破坏测试/真实交易；不泄私有数据或凭据，不绕门禁。"
+  ],
+  "sharedOwners": {
+    "DTL": "全系统历史回放/极端行情/隔离虚拟实战/系统压力与版本预演",
+    "QS": "深度量化统计/因果/解释合同与真实研究数据，不重复DTL回放",
+    "D": "正式UI/卡片/交互；DTL只供可读研究与接口",
+    "C": "正式核心业务接线、统一集成与发布",
+    "A": "生产安全/连续性/真实故障；DTL只做隔离故障模拟",
+    "OPS": "原常驻/持久化/会员到期资源条件"
+  },
+  "evidenceCatalog": [
+    {
+      "id": "E-DTL-52",
+      "kind": "合成控制/工程",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/receipt.json",
+      "summary": "DTL组件52/52；原失败、阶段输出、源码摘要与Git bundle保留；不是市场统计或真实收益",
+      "testedVersion": "8cb913702a33c55a3843a3b70dbe70c913cecf01"
+    },
+    {
+      "id": "E-DTL-MERGE",
+      "kind": "已合并工程",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/1008",
+      "summary": "首批历史名册消费修复正常merge c88；不是原04整条历史全市场验收",
+      "testedVersion": "366ebb9dcf26910d93ddda978900ec1c99182e00"
+    },
+    {
+      "id": "E-DTL-PR",
+      "kind": "准确组合门禁",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/1010",
+      "summary": "DTL后续组件与QS继承组合；状态须读实时PR，不以本快照推断已合并",
+      "snapshotVersion": "b25a68e0dd2882d09f3578d4953d33763a7d935d"
+    },
+    {
+      "id": "E-RECENT-PARTIAL",
+      "kind": "真实公开来源的派生回执/部分",
+      "path": "docs/evidence-acquisition/market-replay.json",
+      "summary": "2026-12-01涨停64、跌停16、炸板率36.63、扩散57.81的原派生回执；原包正文未在本盘点定位，范围/广度/指数不齐，不能分类全市"
+    },
+    {
+      "id": "E-QS-REAL",
+      "kind": "他线真实归档算术/复用",
+      "path": "docs/research/qs-statistical-completeness-20261211/REAL_OHLC.md",
+      "summary": "QS已研究封存600000单股120根五波动/回撤，不重复计算；不冒策略收益/全市/12月或独立来源认证"
+    },
+    {
+      "id": "E-D06",
+      "kind": "既有实验工程/范围说明",
+      "path": "V6_BO/src/core/native-strategy-experiment.js",
+      "summary": "登记/输入及源码身份/结果/种子/执行前暂停恢复可复用；仅同步回放执行前边界，不能冒任意盘中接续"
+    },
+    {
+      "id": "E-EVAL",
+      "kind": "既有五期/生产者评价/范围说明",
+      "path": "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md",
+      "summary": "继承旧Q已合并评价/成熟/知识入口；全策略可成交排名和真实成熟效果未认证"
+    },
+    {
+      "id": "E-DATA",
+      "kind": "既有数据能力/缺口记录",
+      "path": "docs/validation/fayo-data-capability-20261211/README.md",
+      "summary": "已核的来源/许可/可达证据及缺口，不把旧Cloud失败当全世界无源；不重新循环探源"
+    },
+    {
+      "id": "E-OPS",
+      "kind": "既有长期运行/现场条件",
+      "path": "docs/operations/unattended-20261211/README.md",
+      "summary": "沿原OPS常驻/持久化/到期条件，不新增守护或承诺永久免费"
+    }
+  ],
+  "knownData": [
+    {
+      "id": "SINA-600000-120",
+      "kind": "既有真实公开日线原档",
+      "paths": [
+        "docs/validation/fayo-strategy-comparison-20261128/history.json",
+        "docs/validation/fayo-strategy-comparison-20261128/source-receipt.json"
+      ],
+      "symbol": "600000",
+      "providedBars": 120,
+      "from": "2026-06-04",
+      "through": "2026-11-27",
+      "receiptAt": 1795794481090,
+      "limits": "源未独立认证；事后取得时间不能回填每个历史决策；原四体系unknown研究不重复当新实验"
+    },
+    {
+      "id": "TENCENT-600000-120",
+      "kind": "既有真实公开日线原档",
+      "paths": [
+        "docs/validation/fayo-intelligence-quality-20261130/live-intake/history-response.json",
+        "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz"
+      ],
+      "symbol": "600000",
+      "providedBars": 120,
+      "from": "2026-06-05",
+      "through": "2026-11-30",
+      "receiptAt": 1796043917596,
+      "limits": "手转股须沿原来源证据；供应商定稿/持续用途许可未认证；本轮容量条件推演结果未出，不能填收益"
+    },
+    {
+      "id": "DEC01-PARTIAL",
+      "kind": "真实来源派生回执，原包未定位",
+      "paths": [
+        "docs/evidence-acquisition/market-replay.json"
+      ],
+      "from": "2026-12-01",
+      "through": "2026-12-01",
+      "knownFacts": {
+        "upLimit": 64,
+        "downLimit": 16,
+        "breakRate": 36.63,
+        "diffusion": 57.81
+      },
+      "limits": "仅继承原回执口径；非完整市场数据，不能预判普跌/普涨或冒近期全市分类"
+    }
+  ],
+  "pendingExperiment": {
+    "originalItems": [
+      36,
+      40,
+      46,
+      75,
+      76
+    ],
+    "status": "执行中；等待实际结果回执",
+    "description": "原腾讯600000日线119相邻日期的前日量容量条件推演，复用executionCapacity；假设委托不是策略信号/真实成交/收益",
+    "parametersDeclared": {
+      "maxParticipationPct": [
+        0.1,
+        1,
+        5
+      ],
+      "requestedShares": [
+        10000,
+        100000,
+        1000000
+      ],
+      "lotSize": 100
+    },
+    "results": null
+  },
+  "items": [
+    {
+      "id": 1,
+      "originalNumber": "01",
+      "title": "全系统能力映射",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/native-strategy-experiment.js",
+        "V6_BO/src/core/unified-strategy-project.js",
+        "V6_BO/src/core/research-workspace-store.js",
+        "V6_BO/scripts/unified-strategy-project.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "原统一实验/研究工作台可复用；不等于采集到学习的全生产链已经按历史时钟接通。"
+      ],
+      "nextExecutable": "沿原统一入口绑定一次明确数据、版本、配置的隔离运行，并逐环节保留原接线/未接线状态。",
+      "acceptanceConditions": [
+        {
+          "id": "01.a",
+          "requirement": "建立生产与隔离实验能力对应关系",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "01.b",
+          "requirement": "映射行情能力",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "01.c",
+          "requirement": "映射市场分析能力",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "01.d",
+          "requirement": "映射板块能力",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "01.e",
+          "requirement": "映射资金能力",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "01.f",
+          "requirement": "映射技术形态能力",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "01.g",
+          "requirement": "映射策略能力",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "01.h",
+          "requirement": "映射评分能力",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "01.i",
+          "requirement": "映射风险能力",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "01.j",
+          "requirement": "映射机会池能力",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "01.k",
+          "requirement": "映射通知能力",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "01.l",
+          "requirement": "映射跟踪能力",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "01.m",
+          "requirement": "映射复盘能力",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "01.n",
+          "requirement": "映射学习能力",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "01.o",
+          "requirement": "明确真实可复用能力",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "01.p",
+          "requirement": "明确仅有限模拟的能力",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 2,
+      "originalNumber": "02",
+      "title": "统一实验环境",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/native-strategy-experiment.js",
+        "V6_BO/src/core/unified-strategy-project.js",
+        "V6_BO/src/core/research-workspace-store.js",
+        "V6_BO/scripts/unified-strategy-project.js"
+      ],
+      "evidence": [
+        "E-D06"
+      ],
+      "knownLimits": [
+        "原统一实验/研究工作台可复用；不等于采集到学习的全生产链已经按历史时钟接通。"
+      ],
+      "nextExecutable": "沿原统一入口绑定一次明确数据、版本、配置的隔离运行，并逐环节保留原接线/未接线状态。",
+      "acceptanceConditions": [
+        {
+          "id": "02.a",
+          "requirement": "优先完善现有隔离实验入口",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "02.b",
+          "requirement": "独立实验身份",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "02.c",
+          "requirement": "独立配置",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "02.d",
+          "requirement": "独立数据范围",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "02.e",
+          "requirement": "保留策略版本",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "02.f",
+          "requirement": "独立运行状态",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "02.g",
+          "requirement": "独立结果存储",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "02.h",
+          "requirement": "不污染正式生产数据",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 3,
+      "originalNumber": "03",
+      "title": "虚拟时间系统",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/a-share-calendar.js",
+        "V6_BO/src/core/trading-calendar.js",
+        "V6_BO/src/core/research-order-session-rules.js",
+        "V6_BO/src/strategy/historical-session.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "现有交易日/阶段辅助与历史now参数可复用；D06暂停仅同步回放执行前，不是任意盘中断点、加速或全系统虚拟时钟。"
+      ],
+      "nextExecutable": "先用已具备的日线时点执行；逐模块核历史时钟输入，再在既有阶段/日历边界研究推进，不伪造分钟数据。",
+      "acceptanceConditions": [
+        {
+          "id": "03.a",
+          "requirement": "用历史交易时间驱动盘前",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "03.b",
+          "requirement": "用历史交易时间驱动集合竞价",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "03.c",
+          "requirement": "用历史交易时间驱动盘中",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "03.d",
+          "requirement": "用历史交易时间驱动午休",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "03.e",
+          "requirement": "用历史交易时间驱动尾盘",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "03.f",
+          "requirement": "用历史交易时间驱动收盘",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "03.g",
+          "requirement": "用历史交易时间驱动休市",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "03.h",
+          "requirement": "按适用范围暂停",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "03.i",
+          "requirement": "按适用范围继续",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "03.j",
+          "requirement": "按适用范围加速",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "03.k",
+          "requirement": "按适用范围逐日推进",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "03.l",
+          "requirement": "指定时间回放",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "03.m",
+          "requirement": "禁止当前时间数据进入历史决策",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 4,
+      "originalNumber": "04",
+      "title": "历史全市场重演",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
+      "experimentStatus": "部分合成控制已有实际结果；未代本条完整真实历史实验",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/historical-universe.js",
+        "V6_BO/src/core/historical-validation.js",
+        "V6_BO/src/core/paper-replay.js",
+        "V6_BO/src/strategy/model-evidence-clock.js"
+      ],
+      "evidence": [
+        "E-DTL-52",
+        "E-DTL-PR",
+        "E-DTL-MERGE"
+      ],
+      "knownLimits": [
+        "DTL名册/日线时点控制只补既有离线入口；所给符号日期覆盖完整不证明全历史市场、退市名册或供应商认证。"
+      ],
+      "nextExecutable": "把已封存输入与原历史名册/收据绑定，区分已知排除、未知及有限重建，先运行可验证日线子范围。",
+      "acceptanceConditions": [
+        {
+          "id": "04.a",
+          "requirement": "在合法历史数据范围按历史交易日真实名册扫描全市场",
+          "verification": "部分工程控制已实证；整条件未验收",
+          "evidence": [
+            "E-DTL-52"
+          ],
+          "proofLimit": "显式名册提供时的收盘扫描/开盘买入控制通过；全市场范围和名册真实性未认证"
+        },
+        {
+          "id": "04.b",
+          "requirement": "覆盖当时股票、新股、退市股、停牌股和特殊状态",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "04.c",
+          "requirement": "不得以今天证券名册冒充历史市场",
+          "verification": "部分工程控制已实证；整条件未验收",
+          "evidence": [
+            "E-DTL-MERGE"
+          ],
+          "proofLimit": "已合并入口开始消费原历史名册；旧无名册模式仍unknown，不能签全市场历史完整性"
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 5,
+      "originalNumber": "05",
+      "title": "历史数据快照",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
+      "experimentStatus": "部分合成控制已有实际结果；未代本条完整真实历史实验",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/historical-universe.js",
+        "V6_BO/src/core/historical-validation.js",
+        "V6_BO/src/core/paper-replay.js",
+        "V6_BO/src/strategy/model-evidence-clock.js"
+      ],
+      "evidence": [
+        "E-DTL-52",
+        "E-DTL-PR"
+      ],
+      "knownLimits": [
+        "DTL名册/日线时点控制只补既有离线入口；所给符号日期覆盖完整不证明全历史市场、退市名册或供应商认证。"
+      ],
+      "nextExecutable": "把已封存输入与原历史名册/收据绑定，区分已知排除、未知及有限重建，先运行可验证日线子范围。",
+      "acceptanceConditions": [
+        {
+          "id": "05.a",
+          "requirement": "建立历史行情时点快照",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "05.b",
+          "requirement": "建立板块时点快照",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "05.c",
+          "requirement": "建立资金时点快照",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "05.d",
+          "requirement": "建立事件时点快照",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "05.e",
+          "requirement": "建立财务时点快照",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "05.f",
+          "requirement": "建立适用指标时点快照",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "05.g",
+          "requirement": "记录首次可知时间",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "05.h",
+          "requirement": "记录修订时间",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "05.i",
+          "requirement": "记录来源",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "05.j",
+          "requirement": "记录完整性",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "05.k",
+          "requirement": "禁止未来数据泄漏",
+          "verification": "部分工程控制已实证；整条件未验收",
+          "evidence": [
+            "E-DTL-52"
+          ],
+          "proofLimit": "原始日线可知/修订/持仓必要窗口合成控制通过；未覆盖全部事件/资金/财务快照"
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 6,
+      "originalNumber": "06",
+      "title": "全业务链路回放",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/native-strategy-experiment.js",
+        "V6_BO/src/core/unified-strategy-project.js",
+        "V6_BO/src/core/research-workspace-store.js",
+        "V6_BO/scripts/unified-strategy-project.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "原统一实验/研究工作台可复用；不等于采集到学习的全生产链已经按历史时钟接通。"
+      ],
+      "nextExecutable": "沿原统一入口绑定一次明确数据、版本、配置的隔离运行，并逐环节保留原接线/未接线状态。",
+      "acceptanceConditions": [
+        {
+          "id": "06.a",
+          "requirement": "重演行情采集",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "06.b",
+          "requirement": "重演数据校验",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "06.c",
+          "requirement": "重演市场分析",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "06.d",
+          "requirement": "重演策略扫描",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "06.e",
+          "requirement": "重演正式条件判断",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "06.f",
+          "requirement": "重演统一机会池",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "06.g",
+          "requirement": "重演风险评价",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "06.h",
+          "requirement": "只重演模拟通知，不真实外发",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "06.i",
+          "requirement": "重演持续跟踪",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "06.j",
+          "requirement": "重演自动复盘",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "06.k",
+          "requirement": "重演研究学习",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "06.l",
+          "requirement": "区分真实历史数据、历史重建数据、人工构造数据",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 7,
+      "originalNumber": "07",
+      "title": "实验状态持久化",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/research-workspace-store.js",
+        "V6_BO/src/core/native-strategy-experiment.js",
+        "V6_BO/tests/research-replay-durability.test.js",
+        "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js"
+      ],
+      "evidence": [
+        "E-D06"
+      ],
+      "knownLimits": [
+        "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。"
+      ],
+      "nextExecutable": "复用既有已有效恢复证据，按本原条件映射覆盖；只有新增反例或未覆盖边界才增加隔离演练。",
+      "acceptanceConditions": [
+        {
+          "id": "07.a",
+          "requirement": "支持实验暂停",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "07.b",
+          "requirement": "支持实验恢复",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "07.c",
+          "requirement": "支持断点接续",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "07.d",
+          "requirement": "支持结果保存",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "07.e",
+          "requirement": "环境中断不丢失全部已完成长实验状态",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 8,
+      "originalNumber": "08",
+      "title": "实验可复现性",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
+      "experimentStatus": "部分合成控制已有实际结果；未代本条完整真实历史实验",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/native-strategy-experiment.js",
+        "V6_BO/src/core/unified-run-audit.js",
+        "V6_BO/tests/paper-replay-clock.test.js",
+        "V6_BO/tests/paper-replay-membership.test.js",
+        "V6_BO/tests/unified-research-input-bounds.test.js"
+      ],
+      "evidence": [
+        "E-D06",
+        "E-DTL-52",
+        "E-DTL-PR"
+      ],
+      "knownLimits": [
+        "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。"
+      ],
+      "nextExecutable": "锁真实输入/源码/参数与结果身份，复用原回归；新组合使用自己准确门禁，不借旧绿灯。",
+      "acceptanceConditions": [
+        {
+          "id": "08.a",
+          "requirement": "保存实验版本",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "08.b",
+          "requirement": "保存数据身份",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "08.c",
+          "requirement": "保存参数",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "08.d",
+          "requirement": "保存随机种子或明确无随机抽样",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "08.e",
+          "requirement": "保存时间范围",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "08.f",
+          "requirement": "保存运行环境",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "08.g",
+          "requirement": "相同输入和相同版本能复现对应结果",
+          "verification": "部分工程控制已实证；整条件未验收",
+          "evidence": [
+            "E-DTL-52"
+          ],
+          "proofLimit": "相同合成输入的原回放可复现及hash绑定已验证；不认证全部策略/环境组合"
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 9,
+      "originalNumber": "09",
+      "title": "近期A股真实行情专项",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "有既有局部真实派生回执；本条近期全市及策略表现研究未完成",
+      "dataStatus": {
+        "status": "部分可用；完整近期市场数据不足",
+        "scope": "已定位2026-12-01局部派生回执；单股原日线最晚至2026-11-30",
+        "missing": [
+          "12-01原27596B包正文尚未定位",
+          "同范围上涨/下跌家数、指数和总成交等字段",
+          "2026-12月完整目标日线/全市场证券范围/原版本时点证据"
+        ],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "docs/evidence-acquisition/market-replay.json",
+        "docs/validation/fayo-intelligence-quality-20261130/live-intake/history-response.json",
+        "docs/research/qs-statistical-completeness-20261211/REAL_OHLC.md"
+      ],
+      "evidence": [
+        "E-RECENT-PARTIAL"
+      ],
+      "knownLimits": [
+        "已定位12-01局部派生市场回执；广度、指数、总成交、原27596B包正文尚未在本盘点定位，不足全市场行情分类。旧600000窗口截至11月，不冒12月。"
+      ],
+      "nextExecutable": "先展示12-01已有局部事实与缺项；核查合法既有日线和原包，按可用范围开展近期描述而不等分钟。",
+      "acceptanceConditions": [
+        {
+          "id": "09.a",
+          "requirement": "纳入2026年12月以来已发生且有合法完整数据支持的阶段",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "09.b",
+          "requirement": "核查指数与个股表现",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "09.c",
+          "requirement": "核查市场广度",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "09.d",
+          "requirement": "核查上涨家数",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "09.e",
+          "requirement": "核查下跌家数",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "09.f",
+          "requirement": "核查涨跌停结构",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "09.g",
+          "requirement": "核查成交量",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "09.h",
+          "requirement": "核查资金流向",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "09.i",
+          "requirement": "核查热点变化",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "09.j",
+          "requirement": "核查策略表现",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "09.k",
+          "requirement": "用真实数据分类，不预先假定行情",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "09.l",
+          "requirement": "研究实际识别的机会",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "09.m",
+          "requirement": "研究遗漏的机会",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "09.n",
+          "requirement": "研究失败信号",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "09.o",
+          "requirement": "研究正确拒绝的股票",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "09.p",
+          "requirement": "研究明显退化策略",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "09.q",
+          "requirement": "研究评分与实际表现背离",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "09.r",
+          "requirement": "研究行情异常导致漏选",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "09.s",
+          "requirement": "研究整体市场风险识别",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 10,
+      "originalNumber": "10",
+      "title": "指数与个股严重背离",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/observed-market-regime.js",
+        "V6_BO/src/core/market-regime.js",
+        "V6_BO/src/core/market-mechanism-risk.js",
+        "V6_BO/src/core/sector-h5-market-regime-stress.js"
+      ],
+      "evidence": [
+        "E-DATA"
+      ],
+      "knownLimits": [
+        "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。"
+      ],
+      "nextExecutable": "定位与本原条款相符的合法日线/环境证据，预定范围/基准后用原研究函数计算；日内结论另列。",
+      "acceptanceConditions": [
+        {
+          "id": "10.a",
+          "requirement": "研究指数涨多数股跌、权重护盘、赚钱效应恶化",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "10.b",
+          "requirement": "用广度与结构佐证，不以单一指数判市场健康",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 11,
+      "originalNumber": "11",
+      "title": "全市场大面积下跌",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/observed-market-regime.js",
+        "V6_BO/src/core/market-regime.js",
+        "V6_BO/src/core/market-mechanism-risk.js",
+        "V6_BO/src/core/sector-h5-market-regime-stress.js"
+      ],
+      "evidence": [
+        "E-DATA"
+      ],
+      "knownLimits": [
+        "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。"
+      ],
+      "nextExecutable": "定位与本原条款相符的合法日线/环境证据，预定范围/基准后用原研究函数计算；日内结论另列。",
+      "acceptanceConditions": [
+        {
+          "id": "11.a",
+          "requirement": "研究普跌、恐慌抛售、风险扩散、策略集体退化",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "11.b",
+          "requirement": "分析不同策略风险暴露、错误入选比例、风险过滤价值",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 12,
+      "originalNumber": "12",
+      "title": "千股跌停及流动性枯竭",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/historical-validation.js",
+        "V6_BO/src/strategy/research-v2-position-ledger-backtest.js",
+        "V6_BO/src/core/execution-risk.js",
+        "V6_BO/src/core/strategy-portfolio-lab.js",
+        "V6_BO/src/strategy/historical-session.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。"
+      ],
+      "nextExecutable": "使用validate-history/现代ledger的原费率结算路径；对未支持制度明确拒绝，复用真实原始成交量做保守条件实验。",
+      "acceptanceConditions": [
+        {
+          "id": "12.a",
+          "requirement": "研究大量跌停、连续跌停、成交不足、无法合理退出",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "12.b",
+          "requirement": "模拟收益考虑真实可成交性",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "12.c",
+          "requirement": "不得假设跌停价可自由卖出",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 13,
+      "originalNumber": "13",
+      "title": "千股涨停及极端普涨",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/historical-validation.js",
+        "V6_BO/src/strategy/research-v2-position-ledger-backtest.js",
+        "V6_BO/src/core/execution-risk.js",
+        "V6_BO/src/core/strategy-portfolio-lab.js",
+        "V6_BO/src/strategy/historical-session.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。"
+      ],
+      "nextExecutable": "使用validate-history/现代ledger的原费率结算路径；对未支持制度明确拒绝，复用真实原始成交量做保守条件实验。",
+      "acceptanceConditions": [
+        {
+          "id": "13.a",
+          "requirement": "研究普涨、大量同时命中、涨停排队和买不进",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "13.b",
+          "requirement": "不可成交涨停价不得记虚假收益",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 14,
+      "originalNumber": "14",
+      "title": "连续阴跌与慢性风险",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/observed-market-regime.js",
+        "V6_BO/src/core/market-regime.js",
+        "V6_BO/src/core/market-mechanism-risk.js",
+        "V6_BO/src/core/sector-h5-market-regime-stress.js"
+      ],
+      "evidence": [
+        "E-DATA"
+      ],
+      "knownLimits": [
+        "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。"
+      ],
+      "nextExecutable": "定位与本原条款相符的合法日线/环境证据，预定范围/基准后用原研究函数计算；日内结论另列。",
+      "acceptanceConditions": [
+        {
+          "id": "14.a",
+          "requirement": "研究长期缓跌、反复弱反弹、成交萎缩、赚钱效应持续下降",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "14.b",
+          "requirement": "检查长期重复推荐逐渐失效信号",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 15,
+      "originalNumber": "15",
+      "title": "盘中突然跳水",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/research-order-session-rules.js",
+        "V6_BO/src/core/market-mechanism-risk.js",
+        "V6_BO/src/core/research-workspace-analytics.js"
+      ],
+      "evidence": [
+        "E-DATA"
+      ],
+      "knownLimits": [
+        "日线不能还原盘中路径、竞价先后和通知时延；分钟/逐笔缺口只阻对应日内结论，不阻日线实验。"
+      ],
+      "nextExecutable": "先完成同窗口日线可支持的开收盘/形态条件统计；分钟级路径/延迟只在有对应原始时点后验证。",
+      "acceptanceConditions": [
+        {
+          "id": "15.a",
+          "requirement": "研究指数、板块、个股快速下跌",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "15.b",
+          "requirement": "验证风险识别、数据更新、策略响应和通知延迟",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 16,
+      "originalNumber": "16",
+      "title": "高开低走与竞价失效",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/research-order-session-rules.js",
+        "V6_BO/src/core/market-mechanism-risk.js",
+        "V6_BO/src/core/research-workspace-analytics.js"
+      ],
+      "evidence": [
+        "E-DATA"
+      ],
+      "knownLimits": [
+        "日线不能还原盘中路径、竞价先后和通知时延；分钟/逐笔缺口只阻对应日内结论，不阻日线实验。"
+      ],
+      "nextExecutable": "先完成同窗口日线可支持的开收盘/形态条件统计；分钟级路径/延迟只在有对应原始时点后验证。",
+      "acceptanceConditions": [
+        {
+          "id": "16.a",
+          "requirement": "研究强竞价后开盘快速转弱",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "16.b",
+          "requirement": "分析竞价信号有效窗口和失败特征",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 17,
+      "originalNumber": "17",
+      "title": "冲高回落与突破失败",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/observed-market-regime.js",
+        "V6_BO/src/core/market-regime.js",
+        "V6_BO/src/core/market-mechanism-risk.js",
+        "V6_BO/src/core/sector-h5-market-regime-stress.js"
+      ],
+      "evidence": [
+        "E-DATA"
+      ],
+      "knownLimits": [
+        "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。"
+      ],
+      "nextExecutable": "定位与本原条款相符的合法日线/环境证据，预定范围/基准后用原研究函数计算；日内结论另列。",
+      "acceptanceConditions": [
+        {
+          "id": "17.a",
+          "requirement": "研究放量冲高回落、假突破、诱多、价格资金背离",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 18,
+      "originalNumber": "18",
+      "title": "天地板与地天板",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/research-order-session-rules.js",
+        "V6_BO/src/core/market-mechanism-risk.js",
+        "V6_BO/src/core/research-workspace-analytics.js"
+      ],
+      "evidence": [
+        "E-DATA"
+      ],
+      "knownLimits": [
+        "日线不能还原盘中路径、竞价先后和通知时延；分钟/逐笔缺口只阻对应日内结论，不阻日线实验。"
+      ],
+      "nextExecutable": "先完成同窗口日线可支持的开收盘/形态条件统计；分钟级路径/延迟只在有对应原始时点后验证。",
+      "acceptanceConditions": [
+        {
+          "id": "18.a",
+          "requirement": "研究极端日内反转、信号状态快速变化",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "18.b",
+          "requirement": "验证风险升级和原判断失效",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 19,
+      "originalNumber": "19",
+      "title": "龙头集体退潮",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/observed-market-regime.js",
+        "V6_BO/src/core/market-regime.js",
+        "V6_BO/src/core/market-mechanism-risk.js",
+        "V6_BO/src/core/sector-h5-market-regime-stress.js"
+      ],
+      "evidence": [
+        "E-DATA"
+      ],
+      "knownLimits": [
+        "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。"
+      ],
+      "nextExecutable": "定位与本原条款相符的合法日线/环境证据，预定范围/基准后用原研究函数计算；日内结论另列。",
+      "acceptanceConditions": [
+        {
+          "id": "19.a",
+          "requirement": "研究核心龙头走弱、跟风风险扩散、连板高度下降和热点退潮",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 20,
+      "originalNumber": "20",
+      "title": "热点快速轮动",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/observed-market-regime.js",
+        "V6_BO/src/core/market-regime.js",
+        "V6_BO/src/core/market-mechanism-risk.js",
+        "V6_BO/src/core/sector-h5-market-regime-stress.js"
+      ],
+      "evidence": [
+        "E-DATA"
+      ],
+      "knownLimits": [
+        "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。"
+      ],
+      "nextExecutable": "定位与本原条款相符的合法日线/环境证据，预定范围/基准后用原研究函数计算；日内结论另列。",
+      "acceptanceConditions": [
+        {
+          "id": "20.a",
+          "requirement": "研究板块频繁切换、资金迁移、热点持续缩短和策略滞后",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 21,
+      "originalNumber": "21",
+      "title": "大小盘严重分化",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/observed-market-regime.js",
+        "V6_BO/src/core/market-regime.js",
+        "V6_BO/src/core/market-mechanism-risk.js",
+        "V6_BO/src/core/sector-h5-market-regime-stress.js"
+      ],
+      "evidence": [
+        "E-DATA"
+      ],
+      "knownLimits": [
+        "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。"
+      ],
+      "nextExecutable": "定位与本原条款相符的合法日线/环境证据，预定范围/基准后用原研究函数计算；日内结论另列。",
+      "acceptanceConditions": [
+        {
+          "id": "21.a",
+          "requirement": "研究权重、小盘、成长、价值分化",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "21.b",
+          "requirement": "评价各策略适配范围",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 22,
+      "originalNumber": "22",
+      "title": "缩量反弹与放量暴跌",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/observed-market-regime.js",
+        "V6_BO/src/core/market-regime.js",
+        "V6_BO/src/core/market-mechanism-risk.js",
+        "V6_BO/src/core/sector-h5-market-regime-stress.js"
+      ],
+      "evidence": [
+        "E-DATA"
+      ],
+      "knownLimits": [
+        "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。"
+      ],
+      "nextExecutable": "定位与本原条款相符的合法日线/环境证据，预定范围/基准后用原研究函数计算；日内结论另列。",
+      "acceptanceConditions": [
+        {
+          "id": "22.a",
+          "requirement": "研究量价结构",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "22.b",
+          "requirement": "区分弱反弹、趋势修复、风险释放和真实反转",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 23,
+      "originalNumber": "23",
+      "title": "政策及突发事件冲击",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/research-workspace.js",
+        "V6_BO/src/core/research-workspace-decision.js",
+        "V6_BO/src/core/market-mechanism-journal.js"
+      ],
+      "evidence": [
+        "E-DATA"
+      ],
+      "knownLimits": [
+        "事件首次可知、修订与行情反应须同一证据链；事后叙述不能当历史决策输入。"
+      ],
+      "nextExecutable": "先绑定事件首知/修订版与相应日期窗口，分事实、价格反应、研究假设；缺对应证据时不作因果结论。",
+      "acceptanceConditions": [
+        {
+          "id": "23.a",
+          "requirement": "仅研究合法历史资料支持的政策、重大公告和外围冲击",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "23.b",
+          "requirement": "记录事件首次可知和后续反应",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "23.c",
+          "requirement": "不得用事后信息解释旧决策",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 24,
+      "originalNumber": "24",
+      "title": "极端行情复合故障",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/bounded-evidence-json.js",
+        "V6_BO/scripts/disaster-recovery.js",
+        "V6_BO/src/core/portfolio-stress-evidence.js",
+        "V6_BO/tests/authority-fault-matrix.test.js",
+        "V6_BO/tests/shortline-notice-faults.test.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。"
+      ],
+      "nextExecutable": "复用原隔离夹具、mock传输和资源预算，先覆盖本条尚未有有效证据的场景；所有外发权限保持关闭。",
+      "acceptanceConditions": [
+        {
+          "id": "24.a",
+          "requirement": "剧烈波动同时发生行情数据源失效",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "24.b",
+          "requirement": "剧烈波动同时发生网络限流",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "24.c",
+          "requirement": "剧烈波动同时发生资金数据缺失",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "24.d",
+          "requirement": "剧烈波动同时发生策略任务积压",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "24.e",
+          "requirement": "剧烈波动同时发生通知队列拥堵",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "24.f",
+          "requirement": "剧烈波动同时发生缓存过期",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "24.g",
+          "requirement": "剧烈波动同时发生磁盘写入异常",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "24.h",
+          "requirement": "剧烈波动同时发生后台进程崩溃",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "24.i",
+          "requirement": "组合场景保持必要业务",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "24.j",
+          "requirement": "组合场景主动报警",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "24.k",
+          "requirement": "组合场景保护历史数据",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "24.l",
+          "requirement": "组合场景合理降级",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 25,
+      "originalNumber": "25",
+      "title": "市场状态分类",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/observed-market-regime.js",
+        "V6_BO/src/core/market-regime.js",
+        "V6_BO/src/core/market-mechanism-risk.js",
+        "V6_BO/src/core/sector-h5-market-regime-stress.js"
+      ],
+      "evidence": [
+        "E-RECENT-PARTIAL"
+      ],
+      "knownLimits": [
+        "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。"
+      ],
+      "nextExecutable": "定位与本原条款相符的合法日线/环境证据，预定范围/基准后用原研究函数计算；日内结论另列。",
+      "acceptanceConditions": [
+        {
+          "id": "25.a",
+          "requirement": "研究牛、熊、震荡、弱修复、强加速、退潮、流动收缩及其他适用状态",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "25.b",
+          "requirement": "给可解释分类依据",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 26,
+      "originalNumber": "26",
+      "title": "市场状态转换",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/observed-market-regime.js",
+        "V6_BO/src/core/market-regime.js",
+        "V6_BO/src/core/market-mechanism-risk.js",
+        "V6_BO/src/core/sector-h5-market-regime-stress.js"
+      ],
+      "evidence": [
+        "E-RECENT-PARTIAL"
+      ],
+      "knownLimits": [
+        "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。"
+      ],
+      "nextExecutable": "定位与本原条款相符的合法日线/环境证据，预定范围/基准后用原研究函数计算；日内结论另列。",
+      "acceptanceConditions": [
+        {
+          "id": "26.a",
+          "requirement": "研究强转弱、弱转强及其他状态转换",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "26.b",
+          "requirement": "不得用未来行情预先标记旧状态",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 27,
+      "originalNumber": "27",
+      "title": "全策略市场适配矩阵",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "部分已定位；本条目标范围未核实",
+        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/native-strategy-daily-runner.js",
+        "V6_BO/src/core/independent-strategy-attribution.js",
+        "V6_BO/src/core/strategy-evidence-replay.js",
+        "V6_BO/src/core/strategy-portfolio-lab.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "原统一比较覆盖四原生系统且不授权排名/晋级；不能称全部正式/研究策略公平实绩。原未认证/unknown样本不当失败或合法零。"
+      ],
+      "nextExecutable": "从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败。",
+      "acceptanceConditions": [
+        {
+          "id": "27.a",
+          "requirement": "全部现有策略按环境建立历史表现矩阵",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "27.b",
+          "requirement": "呈现适用范围、失效条件、风险暴露、统计不确定性",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 28,
+      "originalNumber": "28",
+      "title": "策略生存能力",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "部分已定位；本条目标范围未核实",
+        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/native-strategy-daily-runner.js",
+        "V6_BO/src/core/independent-strategy-attribution.js",
+        "V6_BO/src/core/strategy-evidence-replay.js",
+        "V6_BO/src/core/strategy-portfolio-lab.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "原统一比较覆盖四原生系统且不授权排名/晋级；不能称全部正式/研究策略公平实绩。原未认证/unknown样本不当失败或合法零。"
+      ],
+      "nextExecutable": "从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败。",
+      "acceptanceConditions": [
+        {
+          "id": "28.a",
+          "requirement": "研究极端下仍有统计优势和明显退化的策略",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "28.b",
+          "requirement": "不得仅用总体平均收益评价",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 29,
+      "originalNumber": "29",
+      "title": "合法零入选与观察机制",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
+      "experimentStatus": "部分合成控制已有实际结果；未代本条完整真实历史实验",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/sample-quality.js",
+        "V6_BO/src/core/historical-validation.js",
+        "V6_BO/src/core/paper-replay.js",
+        "V6_BO/src/core/bounded-evidence-json.js",
+        "V6_BO/scripts/unified-strategy-project.js"
+      ],
+      "evidence": [
+        "E-DTL-52",
+        "E-DTL-PR"
+      ],
+      "knownLimits": [
+        "DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。"
+      ],
+      "nextExecutable": "把原输入质量/未知原因接入实验结果，先复用已实证边界，再逐条件验证其余污染/分类场景。",
+      "acceptanceConditions": [
+        {
+          "id": "29.a",
+          "requirement": "辨别市场确实无正式合格机会、异常漏扫、数据不足和策略故障",
+          "verification": "部分工程控制已实证；整条件未验收",
+          "evidence": [
+            "E-DTL-52"
+          ],
+          "proofLimit": "inputQuality与持仓缺证停止可区分部分未知路径；尚无真实全市场合法零/漏扫/故障完整分母"
+        },
+        {
+          "id": "29.b",
+          "requirement": "不得为每日荐股降低正式标准",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 30,
+      "originalNumber": "30",
+      "title": "市场风险恢复研究",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/observed-market-regime.js",
+        "V6_BO/src/core/market-regime.js",
+        "V6_BO/src/core/market-mechanism-risk.js",
+        "V6_BO/src/core/sector-h5-market-regime-stress.js"
+      ],
+      "evidence": [
+        "E-DATA"
+      ],
+      "knownLimits": [
+        "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。"
+      ],
+      "nextExecutable": "定位与本原条款相符的合法日线/环境证据，预定范围/基准后用原研究函数计算；日内结论另列。",
+      "acceptanceConditions": [
+        {
+          "id": "30.a",
+          "requirement": "研究极端结束后的修复过程",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "30.b",
+          "requirement": "分析市场广度恢复顺序",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "30.c",
+          "requirement": "分析资金恢复顺序",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "30.d",
+          "requirement": "分析板块恢复顺序",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "30.e",
+          "requirement": "分析成交量恢复顺序",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "30.f",
+          "requirement": "分析核心股票恢复顺序",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "30.g",
+          "requirement": "分析策略信号恢复顺序",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "30.h",
+          "requirement": "产生可验证市场恢复研究候选",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 31,
+      "originalNumber": "31",
+      "title": "全策略独立实验",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "部分已定位；本条目标范围未核实",
+        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/native-strategy-daily-runner.js",
+        "V6_BO/src/core/independent-strategy-attribution.js",
+        "V6_BO/src/core/strategy-evidence-replay.js",
+        "V6_BO/src/core/strategy-portfolio-lab.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "原统一比较覆盖四原生系统且不授权排名/晋级；不能称全部正式/研究策略公平实绩。原未认证/unknown样本不当失败或合法零。"
+      ],
+      "nextExecutable": "从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败。",
+      "acceptanceConditions": [
+        {
+          "id": "31.a",
+          "requirement": "全部现有正式策略独立历史验证",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "31.b",
+          "requirement": "全部现有研究策略独立历史验证",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "31.c",
+          "requirement": "保留原策略版本",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "31.d",
+          "requirement": "保留原参数",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "31.e",
+          "requirement": "保留必要准入条件",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 32,
+      "originalNumber": "32",
+      "title": "六大形态专项验证",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "部分已定位；本条目标范围未核实",
+        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/native-strategy-daily-runner.js",
+        "V6_BO/src/core/independent-strategy-attribution.js",
+        "V6_BO/src/core/strategy-evidence-replay.js",
+        "V6_BO/src/core/strategy-portfolio-lab.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "原统一比较覆盖四原生系统且不授权排名/晋级；不能称全部正式/研究策略公平实绩。原未认证/unknown样本不当失败或合法零。"
+      ],
+      "nextExecutable": "从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败。",
+      "acceptanceConditions": [
+        {
+          "id": "32.a",
+          "requirement": "研究N字反转",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "32.b",
+          "requirement": "研究倍量过左峰",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "32.c",
+          "requirement": "研究均线粘合",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "32.d",
+          "requirement": "研究箱体突破",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "32.e",
+          "requirement": "研究老鸭头",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "32.f",
+          "requirement": "研究强势趋势",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "32.g",
+          "requirement": "研究其他已有形态",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "32.h",
+          "requirement": "按不同环境分析命中质量",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "32.i",
+          "requirement": "分析失败模式",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "32.j",
+          "requirement": "分析实际可成交表现",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 33,
+      "originalNumber": "33",
+      "title": "多策略共振实验",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "部分已定位；本条目标范围未核实",
+        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/native-strategy-daily-runner.js",
+        "V6_BO/src/core/independent-strategy-attribution.js",
+        "V6_BO/src/core/strategy-evidence-replay.js",
+        "V6_BO/src/core/strategy-portfolio-lab.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "原统一比较覆盖四原生系统且不授权排名/晋级；不能称全部正式/研究策略公平实绩。原未认证/unknown样本不当失败或合法零。"
+      ],
+      "nextExecutable": "从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败。",
+      "acceptanceConditions": [
+        {
+          "id": "33.a",
+          "requirement": "研究双策略共振增量",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "33.b",
+          "requirement": "研究三策略共振增量",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "33.c",
+          "requirement": "研究更多策略共振增量",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "33.d",
+          "requirement": "区分独立证据与同源重复计权",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 34,
+      "originalNumber": "34",
+      "title": "策略组合实验",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "部分已定位；本条目标范围未核实",
+        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/strategy-portfolio-lab.js",
+        "V6_BO/src/core/portfolio-stress-evidence.js",
+        "V6_BO/src/core/paper-session.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "原独立研究账户/组合模型可复用；集中/行业/风格/相关性/回撤须有相同口径持仓与可成交输入。"
+      ],
+      "nextExecutable": "沿原独立模拟账户和组合比较器开展同数据/同成本对子实验，保留模拟标签和风险暴露。",
+      "acceptanceConditions": [
+        {
+          "id": "34.a",
+          "requirement": "多策略同时运行的组合效果",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "34.b",
+          "requirement": "分析风险集中",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "34.c",
+          "requirement": "分析重复入选",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "34.d",
+          "requirement": "分析机会冲突",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 35,
+      "originalNumber": "35",
+      "title": "虚拟投资组合",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
+      "experimentStatus": "部分合成控制已有实际结果；未代本条完整真实历史实验",
+      "dataStatus": {
+        "status": "部分已定位；本条目标范围未核实",
+        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/strategy-portfolio-lab.js",
+        "V6_BO/src/core/portfolio-stress-evidence.js",
+        "V6_BO/src/core/paper-session.js"
+      ],
+      "evidence": [
+        "E-D06",
+        "E-DTL-52",
+        "E-DTL-PR"
+      ],
+      "knownLimits": [
+        "原独立研究账户/组合模型可复用；集中/行业/风格/相关性/回撤须有相同口径持仓与可成交输入。"
+      ],
+      "nextExecutable": "沿原独立模拟账户和组合比较器开展同数据/同成本对子实验，保留模拟标签和风险暴露。",
+      "acceptanceConditions": [
+        {
+          "id": "35.a",
+          "requirement": "优先复用原模拟账户与组合研究",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "35.b",
+          "requirement": "研究持仓集中度",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "35.c",
+          "requirement": "研究行业暴露",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "35.d",
+          "requirement": "研究风格暴露",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "35.e",
+          "requirement": "研究相关性",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "35.f",
+          "requirement": "研究组合回撤",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "35.g",
+          "requirement": "全部结果标注模拟",
+          "verification": "部分工程控制已实证；整条件未验收",
+          "evidence": [
+            "E-DTL-52"
+          ],
+          "proofLimit": "当前隔离报告权限和合成标记保留；不是所有未来组合结果的整体认证"
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 36,
+      "originalNumber": "36",
+      "title": "真实交易规则模拟",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
+      "experimentStatus": "部分合成控制已有实际结果；未代本条完整真实历史实验",
+      "dataStatus": {
+        "status": "部分已定位；本条目标范围未核实",
+        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/historical-validation.js",
+        "V6_BO/src/strategy/research-v2-position-ledger-backtest.js",
+        "V6_BO/src/core/execution-risk.js",
+        "V6_BO/src/core/strategy-portfolio-lab.js",
+        "V6_BO/src/strategy/historical-session.js"
+      ],
+      "evidence": [
+        "E-DTL-52",
+        "E-DTL-PR"
+      ],
+      "knownLimits": [
+        "现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。"
+      ],
+      "nextExecutable": "使用validate-history/现代ledger的原费率结算路径；对未支持制度明确拒绝，复用真实原始成交量做保守条件实验。",
+      "acceptanceConditions": [
+        {
+          "id": "36.a",
+          "requirement": "考虑A股T+1",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "36.b",
+          "requirement": "考虑涨跌停",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "36.c",
+          "requirement": "考虑停牌",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "36.d",
+          "requirement": "考虑新股特殊规则",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "36.e",
+          "requirement": "考虑交易费用",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "36.f",
+          "requirement": "考虑滑点",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "36.g",
+          "requirement": "考虑流动性",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "36.h",
+          "requirement": "按证券类型实际适用规则处理",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "36.i",
+          "requirement": "不得假设所有信号按理想价成交",
+          "verification": "部分工程控制已实证；整条件未验收",
+          "evidence": [
+            "E-DTL-52"
+          ],
+          "proofLimit": "原参与率/限价/停牌控制继承且新时点持仓保护通过；实际盘口和特殊证券仍未认证"
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 37,
+      "originalNumber": "37",
+      "title": "信号有效窗口",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/research-order-session-rules.js",
+        "V6_BO/src/core/market-mechanism-risk.js",
+        "V6_BO/src/core/research-workspace-analytics.js"
+      ],
+      "evidence": [
+        "E-DATA"
+      ],
+      "knownLimits": [
+        "日线不能还原盘中路径、竞价先后和通知时延；分钟/逐笔缺口只阻对应日内结论，不阻日线实验。"
+      ],
+      "nextExecutable": "先完成同窗口日线可支持的开收盘/形态条件统计；分钟级路径/延迟只在有对应原始时点后验证。",
+      "acceptanceConditions": [
+        {
+          "id": "37.a",
+          "requirement": "研究信号生成时点",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "37.b",
+          "requirement": "研究信号确认时点",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "37.c",
+          "requirement": "研究信号通知时点",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "37.d",
+          "requirement": "研究信号失效时点",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "37.e",
+          "requirement": "分析延迟对研究结果影响",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "37.f",
+          "requirement": "分析延迟对模拟表现影响",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 38,
+      "originalNumber": "38",
+      "title": "持续入选与重复推荐",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/sample-quality.js",
+        "V6_BO/src/core/pick-producer-freeze.js",
+        "V6_BO/src/core/pick-review-diagnostics.js",
+        "V6_BO/src/core/research-workspace-analytics.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。"
+      ],
+      "nextExecutable": "沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号。",
+      "acceptanceConditions": [
+        {
+          "id": "38.a",
+          "requirement": "研究同股连续多日满足策略的价值",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "38.b",
+          "requirement": "区分首次入选",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "38.c",
+          "requirement": "区分持续观察",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "38.d",
+          "requirement": "区分共振增强",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "38.e",
+          "requirement": "区分真正新信号",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 39,
+      "originalNumber": "39",
+      "title": "风险退出实验",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
+      "experimentStatus": "部分合成控制已有实际结果；未代本条完整真实历史实验",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/historical-validation.js",
+        "V6_BO/src/strategy/research-v2-position-ledger-backtest.js",
+        "V6_BO/src/core/execution-risk.js",
+        "V6_BO/src/core/strategy-portfolio-lab.js",
+        "V6_BO/src/strategy/historical-session.js"
+      ],
+      "evidence": [
+        "E-DTL-52",
+        "E-DTL-PR"
+      ],
+      "knownLimits": [
+        "现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。"
+      ],
+      "nextExecutable": "使用validate-history/现代ledger的原费率结算路径；对未支持制度明确拒绝，复用真实原始成交量做保守条件实验。",
+      "acceptanceConditions": [
+        {
+          "id": "39.a",
+          "requirement": "研究信号失效退出条件",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "39.b",
+          "requirement": "研究风险上升退出条件",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "39.c",
+          "requirement": "研究技术破坏退出条件",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "39.d",
+          "requirement": "研究板块退潮退出条件",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "39.e",
+          "requirement": "研究其他适用情形退出条件",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "39.f",
+          "requirement": "研究结论不作真实账户交易指令",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 40,
+      "originalNumber": "40",
+      "title": "机会容量与可成交性",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "原executionCapacity可直接复用；本轮119邻接日容量研究已认领，未等待分钟数据",
+      "experimentStatus": "预声明真实归档+假设委托条件推演正在执行；结果未回执，不填数",
+      "dataStatus": {
+        "status": "部分已定位；本条目标范围未核实",
+        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/execution-risk.js",
+        "V6_BO/src/core/strategy-portfolio-lab.js",
+        "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz"
+      ],
+      "evidence": [
+        "E-QS-REAL",
+        "E-DATA"
+      ],
+      "knownLimits": [
+        "已认领119日邻接容量条件实验，结果待实际计算回执；只研究前日量参与率+假设委托，不冒策略信号、真实可成交或收益。"
+      ],
+      "nextExecutable": "运行原executionCapacity的预声明0.1%/1%/5%及1万/10万/100万股条件实验，实际回执出来后再更新本条局部进度。",
+      "acceptanceConditions": [
+        {
+          "id": "40.a",
+          "requirement": "研究不同成交量、股票规模和市场流动性下的策略可执行程度",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "40.b",
+          "requirement": "识别理论好但难成交信号",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 41,
+      "originalNumber": "41",
+      "title": "四类样本体系",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "部分已定位；本条目标范围未核实",
+        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/sample-quality.js",
+        "V6_BO/src/core/pick-producer-freeze.js",
+        "V6_BO/src/core/pick-review-diagnostics.js",
+        "V6_BO/src/core/research-workspace-analytics.js"
+      ],
+      "evidence": [
+        "E-EVAL"
+      ],
+      "knownLimits": [
+        "原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。"
+      ],
+      "nextExecutable": "沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号。",
+      "acceptanceConditions": [
+        {
+          "id": "41.a",
+          "requirement": "研究选中后表现良好的股票",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "41.b",
+          "requirement": "研究选中后表现不佳的股票",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "41.c",
+          "requirement": "研究未选中但后来表现突出的股票",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "41.d",
+          "requirement": "研究被排除且后来表现不佳的股票",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "41.e",
+          "requirement": "预先定义评价期限",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "41.f",
+          "requirement": "预先定义样本范围",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "41.g",
+          "requirement": "预先定义基准",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 42,
+      "originalNumber": "42",
+      "title": "成功案例研究",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "部分已定位；本条目标范围未核实",
+        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/sample-quality.js",
+        "V6_BO/src/core/pick-producer-freeze.js",
+        "V6_BO/src/core/pick-review-diagnostics.js",
+        "V6_BO/src/core/research-workspace-analytics.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。"
+      ],
+      "nextExecutable": "沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号。",
+      "acceptanceConditions": [
+        {
+          "id": "42.a",
+          "requirement": "找成功信号共同特征",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "42.b",
+          "requirement": "区分统计优势和偶然市场上涨",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 43,
+      "originalNumber": "43",
+      "title": "失败案例研究",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "部分已定位；本条目标范围未核实",
+        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/sample-quality.js",
+        "V6_BO/src/core/pick-producer-freeze.js",
+        "V6_BO/src/core/pick-review-diagnostics.js",
+        "V6_BO/src/core/research-workspace-analytics.js"
+      ],
+      "evidence": [
+        "E-EVAL"
+      ],
+      "knownLimits": [
+        "原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。"
+      ],
+      "nextExecutable": "沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号。",
+      "acceptanceConditions": [
+        {
+          "id": "43.a",
+          "requirement": "建立失败案例库",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "43.b",
+          "requirement": "保存失败时的市场环境",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "43.c",
+          "requirement": "保存失败时的策略条件",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "43.d",
+          "requirement": "保存失败时的数据质量",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "43.e",
+          "requirement": "保存失败时的风险状态",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "43.f",
+          "requirement": "保存失败时的后续走势",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "43.g",
+          "requirement": "不删除失败记录",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 44,
+      "originalNumber": "44",
+      "title": "漏选案例研究",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "部分已定位；本条目标范围未核实",
+        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/sample-quality.js",
+        "V6_BO/src/core/pick-producer-freeze.js",
+        "V6_BO/src/core/pick-review-diagnostics.js",
+        "V6_BO/src/core/research-workspace-analytics.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。"
+      ],
+      "nextExecutable": "沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号。",
+      "acceptanceConditions": [
+        {
+          "id": "44.a",
+          "requirement": "分析明显上涨股票未选原因",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "44.b",
+          "requirement": "区分正常排除",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "44.c",
+          "requirement": "区分数据缺失",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "44.d",
+          "requirement": "区分异常漏扫",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "44.e",
+          "requirement": "区分信号滞后",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "44.f",
+          "requirement": "区分策略适用范围",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "44.g",
+          "requirement": "区分真实设计缺陷",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 45,
+      "originalNumber": "45",
+      "title": "正确拒绝研究",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "部分已定位；本条目标范围未核实",
+        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/sample-quality.js",
+        "V6_BO/src/core/pick-producer-freeze.js",
+        "V6_BO/src/core/pick-review-diagnostics.js",
+        "V6_BO/src/core/research-workspace-analytics.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。"
+      ],
+      "nextExecutable": "沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号。",
+      "acceptanceConditions": [
+        {
+          "id": "45.a",
+          "requirement": "观察风险条件/策略门禁排除后的后效",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "45.b",
+          "requirement": "验证过滤条件真实价值",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 46,
+      "originalNumber": "46",
+      "title": "反事实研究",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本轮容量条件推演正在执行；未有结果，不冒真实历史交易",
+      "dataStatus": {
+        "status": "部分已定位；本条目标范围未核实",
+        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/execution-risk.js",
+        "V6_BO/src/core/strategy-portfolio-lab.js",
+        "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "已认领119日邻接容量条件实验，结果待实际计算回执；只研究前日量参与率+假设委托，不冒策略信号、真实可成交或收益。"
+      ],
+      "nextExecutable": "运行原executionCapacity的预声明0.1%/1%/5%及1万/10万/100万股条件实验，实际回执出来后再更新本条局部进度。",
+      "acceptanceConditions": [
+        {
+          "id": "46.a",
+          "requirement": "在隔离环境研究不同条件",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "46.b",
+          "requirement": "在隔离环境研究不同参数",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "46.c",
+          "requirement": "在隔离环境研究不同风险规则",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "46.d",
+          "requirement": "比较结果差异",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "46.e",
+          "requirement": "反事实明确标研究推演，不冒真实历史交易",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 47,
+      "originalNumber": "47",
+      "title": "历史相似场景引擎",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [
+        {
+          "reason": "G17正式工作台runId/首知/特征/成熟绑定仍为原C接线、D展示范围，当前本投影未取得完整消费者回执",
+          "owner": "C/D，QS解释/数据合同",
+          "releaseCondition": "原消费者回执完整对应样本身份和时点，并保留失败与不确定性",
+          "blocks": "正式消费子条件；不阻本线复用已有五维输出做隔离研究"
+        }
+      ],
+      "sourceAssets": [
+        "V6_BO/src/core/intelligence-evolution.js",
+        "V6_BO/public/nova/shortline/backtest.mjs",
+        "V6_BO/src/core/research-workspace-analytics.js"
+      ],
+      "evidence": [
+        "E-EVAL"
+      ],
+      "knownLimits": [
+        "复用五维similarCases；工作台G17原runId/首次可知/特征/成熟绑定由C接线、D展示，不能另写引擎或补伪相似样本。"
+      ],
+      "nextExecutable": "优先复用已存在的similarCases输出，核样本身份/首知/五维/成熟；C/D正式接线留原owner。",
+      "acceptanceConditions": [
+        {
+          "id": "47.a",
+          "requirement": "复用已有五维历史相似能力",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "47.b",
+          "requirement": "研究市场相似场景",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "47.c",
+          "requirement": "研究板块相似场景",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "47.d",
+          "requirement": "研究个股相似场景",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "47.e",
+          "requirement": "展示样本数量",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "47.f",
+          "requirement": "展示相似依据",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "47.g",
+          "requirement": "展示失败案例",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "47.h",
+          "requirement": "展示不确定性",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 48,
+      "originalNumber": "48",
+      "title": "因子消融实验",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "部分已定位；本条目标范围未核实",
+        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/intelligence-evolution.js",
+        "V6_BO/src/core/research-knowledge-index.js",
+        "V6_BO/src/core/factor-shadow-evolution.js",
+        "V6_BO/src/core/factor-shadow-candidate-proposer.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "持久知识/候选/影子学习已有原组件；文字总结不是有效学习，单日/单次极端不得自动改正式策略。"
+      ],
+      "nextExecutable": "用已冻结、成熟且质量合格的成败样本生成可检验假设，复用原知识/候选存储与独验生命周期。",
+      "acceptanceConditions": [
+        {
+          "id": "48.a",
+          "requirement": "研究移除因子的实质差异",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "48.b",
+          "requirement": "研究替换因子的实质差异",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "48.c",
+          "requirement": "识别有效因子",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "48.d",
+          "requirement": "识别重复因子",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "48.e",
+          "requirement": "识别无效因子",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "48.f",
+          "requirement": "未经验证不删除正式因子",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 49,
+      "originalNumber": "49",
+      "title": "数据增量价值实验",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "部分已定位；本条目标范围未核实",
+        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/intelligence-evolution.js",
+        "V6_BO/src/core/research-knowledge-index.js",
+        "V6_BO/src/core/factor-shadow-evolution.js",
+        "V6_BO/src/core/factor-shadow-candidate-proposer.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "持久知识/候选/影子学习已有原组件；文字总结不是有效学习，单日/单次极端不得自动改正式策略。"
+      ],
+      "nextExecutable": "用已冻结、成熟且质量合格的成败样本生成可检验假设，复用原知识/候选存储与独验生命周期。",
+      "acceptanceConditions": [
+        {
+          "id": "49.a",
+          "requirement": "研究行情独立贡献",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "49.b",
+          "requirement": "研究资金独立贡献",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "49.c",
+          "requirement": "研究板块独立贡献",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "49.d",
+          "requirement": "研究新闻独立贡献",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "49.e",
+          "requirement": "研究基本面独立贡献",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "49.f",
+          "requirement": "研究技术形态独立贡献",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "49.g",
+          "requirement": "研究历史经验独立贡献",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "49.h",
+          "requirement": "检验新增数据是否改善质量",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "49.i",
+          "requirement": "不强制所有策略使用全部数据",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 50,
+      "originalNumber": "50",
+      "title": "综合评分可信度实验",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "部分已定位；本条目标范围未核实",
+        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/daily-pick-review.js",
+        "V6_BO/src/core/pick-review-horizons.js",
+        "V6_BO/src/core/strategy-health-monitor.js",
+        "V6_BO/src/core/research-stats-validity.js",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md"
+      ],
+      "evidence": [
+        "E-EVAL"
+      ],
+      "knownLimits": [
+        "原五期限/健康/可信度评价存在；未成熟、缺价格窗口和unknown须保留，不能补零或冒真实净收益排名。"
+      ],
+      "nextExecutable": "复用原五期/健康/评分统计路径，逐条保分母、时间窗口、成熟状态与不确定性；不用未成熟值。",
+      "acceptanceConditions": [
+        {
+          "id": "50.a",
+          "requirement": "研究评分分层",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "50.b",
+          "requirement": "研究评分稳定性",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "50.c",
+          "requirement": "研究风险评分",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "50.d",
+          "requirement": "研究证据完整性",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "50.e",
+          "requirement": "检验高分历史统计优势",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "50.f",
+          "requirement": "高分不等于确定上涨",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 51,
+      "originalNumber": "51",
+      "title": "公平策略排名",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "部分已定位；本条目标范围未核实",
+        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/native-strategy-daily-runner.js",
+        "V6_BO/src/core/independent-strategy-attribution.js",
+        "V6_BO/src/core/strategy-evidence-replay.js",
+        "V6_BO/src/core/strategy-portfolio-lab.js"
+      ],
+      "evidence": [
+        "E-D06",
+        "E-EVAL"
+      ],
+      "knownLimits": [
+        "原统一比较覆盖四原生系统且不授权排名/晋级；不能称全部正式/研究策略公平实绩。原未认证/unknown样本不当失败或合法零。"
+      ],
+      "nextExecutable": "从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败。",
+      "acceptanceConditions": [
+        {
+          "id": "51.a",
+          "requirement": "全部策略同数据口径",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "51.b",
+          "requirement": "全部策略同时间范围",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "51.c",
+          "requirement": "全部策略同基准",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "51.d",
+          "requirement": "全部策略同可成交条件",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "51.e",
+          "requirement": "统计样本数量",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "51.f",
+          "requirement": "统计上涨比例",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "51.g",
+          "requirement": "统计平均表现",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "51.h",
+          "requirement": "统计中位数表现",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "51.i",
+          "requirement": "统计收益分布",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "51.j",
+          "requirement": "统计风险",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "51.k",
+          "requirement": "统计回撤",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 52,
+      "originalNumber": "52",
+      "title": "五期限统一评价",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "需逐任务核实成熟与观测窗口",
+        "scope": "T+1/T+3/T+5/T+10/T+20应分别判定；已到期但缺观测是缺数，未到期才是未成熟",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/daily-pick-review.js",
+        "V6_BO/src/core/pick-review-horizons.js",
+        "V6_BO/src/core/strategy-health-monitor.js",
+        "V6_BO/src/core/research-stats-validity.js",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md"
+      ],
+      "evidence": [
+        "E-EVAL"
+      ],
+      "knownLimits": [
+        "原五期限/健康/可信度评价存在；未成熟、缺价格窗口和unknown须保留，不能补零或冒真实净收益排名。"
+      ],
+      "nextExecutable": "复用原五期/健康/评分统计路径，逐条保分母、时间窗口、成熟状态与不确定性；不用未成熟值。",
+      "acceptanceConditions": [
+        {
+          "id": "52.a",
+          "requirement": "接续T+1复盘",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "52.b",
+          "requirement": "接续T+3复盘",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "52.c",
+          "requirement": "接续T+5复盘",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "52.d",
+          "requirement": "接续T+10复盘",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "52.e",
+          "requirement": "接续T+20复盘",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "52.f",
+          "requirement": "不得提前生成尚未成熟结果",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 53,
+      "originalNumber": "53",
+      "title": "策略衰减检测",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "部分已定位；本条目标范围未核实",
+        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/daily-pick-review.js",
+        "V6_BO/src/core/pick-review-horizons.js",
+        "V6_BO/src/core/strategy-health-monitor.js",
+        "V6_BO/src/core/research-stats-validity.js",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md"
+      ],
+      "evidence": [
+        "E-EVAL"
+      ],
+      "knownLimits": [
+        "原五期限/健康/可信度评价存在；未成熟、缺价格窗口和unknown须保留，不能补零或冒真实净收益排名。"
+      ],
+      "nextExecutable": "复用原五期/健康/评分统计路径，逐条保分母、时间窗口、成熟状态与不确定性；不用未成熟值。",
+      "acceptanceConditions": [
+        {
+          "id": "53.a",
+          "requirement": "比较近期与历史水平",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "53.b",
+          "requirement": "区分正常波动",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "53.c",
+          "requirement": "区分环境变化",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "53.d",
+          "requirement": "区分数据异常",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "53.e",
+          "requirement": "区分真实策略退化",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 54,
+      "originalNumber": "54",
+      "title": "自主学习训练场",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/intelligence-evolution.js",
+        "V6_BO/src/core/research-knowledge-index.js",
+        "V6_BO/src/core/factor-shadow-evolution.js",
+        "V6_BO/src/core/factor-shadow-candidate-proposer.js"
+      ],
+      "evidence": [
+        "E-EVAL"
+      ],
+      "knownLimits": [
+        "持久知识/候选/影子学习已有原组件；文字总结不是有效学习，单日/单次极端不得自动改正式策略。"
+      ],
+      "nextExecutable": "用已冻结、成熟且质量合格的成败样本生成可检验假设，复用原知识/候选存储与独验生命周期。",
+      "acceptanceConditions": [
+        {
+          "id": "54.a",
+          "requirement": "用成功/失败/漏选/正确拒绝形成假设",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "54.b",
+          "requirement": "验证实际使用历史证据而非文字总结",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 55,
+      "originalNumber": "55",
+      "title": "学习知识库",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/intelligence-evolution.js",
+        "V6_BO/src/core/research-knowledge-index.js",
+        "V6_BO/src/core/factor-shadow-evolution.js",
+        "V6_BO/src/core/factor-shadow-candidate-proposer.js"
+      ],
+      "evidence": [
+        "E-EVAL"
+      ],
+      "knownLimits": [
+        "持久知识/候选/影子学习已有原组件；文字总结不是有效学习，单日/单次极端不得自动改正式策略。"
+      ],
+      "nextExecutable": "用已冻结、成熟且质量合格的成败样本生成可检验假设，复用原知识/候选存储与独验生命周期。",
+      "acceptanceConditions": [
+        {
+          "id": "55.a",
+          "requirement": "保存有效研究结论",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "55.b",
+          "requirement": "保存失败实验",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "55.c",
+          "requirement": "保存适用环境",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "55.d",
+          "requirement": "保存策略版本",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "55.e",
+          "requirement": "保存证据",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "55.f",
+          "requirement": "支持后续复用",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "55.g",
+          "requirement": "不得每天从零开始学习",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 56,
+      "originalNumber": "56",
+      "title": "优化候选生成",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/intelligence-evolution.js",
+        "V6_BO/src/core/research-knowledge-index.js",
+        "V6_BO/src/core/factor-shadow-evolution.js",
+        "V6_BO/src/core/factor-shadow-candidate-proposer.js"
+      ],
+      "evidence": [
+        "E-EVAL"
+      ],
+      "knownLimits": [
+        "持久知识/候选/影子学习已有原组件；文字总结不是有效学习，单日/单次极端不得自动改正式策略。"
+      ],
+      "nextExecutable": "用已冻结、成熟且质量合格的成败样本生成可检验假设，复用原知识/候选存储与独验生命周期。",
+      "acceptanceConditions": [
+        {
+          "id": "56.a",
+          "requirement": "从真实缺陷生成可解释候选",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "56.b",
+          "requirement": "说明原问题",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "56.c",
+          "requirement": "说明修改内容",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "56.d",
+          "requirement": "说明预期改善",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "56.e",
+          "requirement": "说明风险",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "56.f",
+          "requirement": "说明失败退出条件",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 57,
+      "originalNumber": "57",
+      "title": "样本外与滚动验证",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "部分已定位；本条目标范围未核实",
+        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/strategy/model-experiment.js",
+        "V6_BO/src/core/research-stats-validity.js",
+        "V6_BO/src/core/native-strategy-experiment.js",
+        "V6_BO/src/core/factor-shadow-evolution.js"
+      ],
+      "evidence": [
+        "E-EVAL"
+      ],
+      "knownLimits": [
+        "时间顺序/OOS与消融工具可复用；需冻结版本/数据/搜索空间及有效成熟样本，不能以一次平均收益签统计优势。"
+      ],
+      "nextExecutable": "先冻结假设/参数/时间分割与试验次数，复用原时序/OOS/滚动工具，保留不支持和失败结果。",
+      "acceptanceConditions": [
+        {
+          "id": "57.a",
+          "requirement": "适用时间顺序验证",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "57.b",
+          "requirement": "适用样本外验证",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "57.c",
+          "requirement": "适用滚动验证",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "57.d",
+          "requirement": "防未来数据泄漏",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "57.e",
+          "requirement": "防幸存者偏差",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "57.f",
+          "requirement": "防参数过拟合",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "57.g",
+          "requirement": "防重复试验偏差",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 58,
+      "originalNumber": "58",
+      "title": "新旧策略版本竞争",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "部分已定位；本条目标范围未核实",
+        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/strategy/model-experiment.js",
+        "V6_BO/src/core/research-stats-validity.js",
+        "V6_BO/src/core/native-strategy-experiment.js",
+        "V6_BO/src/core/factor-shadow-evolution.js"
+      ],
+      "evidence": [
+        "E-D06"
+      ],
+      "knownLimits": [
+        "时间顺序/OOS与消融工具可复用；需冻结版本/数据/搜索空间及有效成熟样本，不能以一次平均收益签统计优势。"
+      ],
+      "nextExecutable": "先冻结假设/参数/时间分割与试验次数，复用原时序/OOS/滚动工具，保留不支持和失败结果。",
+      "acceptanceConditions": [
+        {
+          "id": "58.a",
+          "requirement": "正式与候选公平对照",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "58.b",
+          "requirement": "保存失败和不支持假设结果",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 59,
+      "originalNumber": "59",
+      "title": "研究成果转化",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [
+        {
+          "reason": "正式业务/正式UI/推送消费由原责任线实施，本线不替代签收；当前尚无本80全部成果的正式消费证据",
+          "owner": "C正式接线/发布，D正式展示，QS统计解释",
+          "releaseCondition": "对应原消费者产出同版本、同分母、同来源时点的实际回执",
+          "blocks": "正式接入子条件；不阻隔离计算、中文研究及接口产出"
+        }
+      ],
+      "sourceAssets": [
+        "docs/research/QS44.md",
+        "V6_BO/src/core/research-knowledge-index.js",
+        "V6_BO/src/core/research-workspace.js",
+        "V6_BO/src/core/intelligence-evolution.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "DTL供隔离回放与可读结果，QS统计解释、D正式UI、C正式接线各为唯一owner；代码/JSON不是完整产品消费验收。"
+      ],
+      "nextExecutable": "把真实计算/中文结论/证据状态交QS/D/C原合同消费，逐消费者取得同口径回执，不重复做正式UI。",
+      "acceptanceConditions": [
+        {
+          "id": "59.a",
+          "requirement": "明确成果服务市场简报",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "59.b",
+          "requirement": "明确成果服务机会池",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "59.c",
+          "requirement": "明确成果服务风险分析",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "59.d",
+          "requirement": "明确成果服务策略解释",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "59.e",
+          "requirement": "明确成果服务复盘业务",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "59.f",
+          "requirement": "正式接入由对应原责任线实施",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 60,
+      "originalNumber": "60",
+      "title": "正式策略升级边界",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/native-strategy-experiment.js",
+        "V6_BO/src/core/native-strategy-experiment-view.js",
+        "AGENTS.md"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "本线researchOnly/canTrade=false/canNotify=false/rankingAuthorized=false/autoPromotion=false；不直接升级正式策略或拓权。"
+      ],
+      "nextExecutable": "持续复用原隔离授权门禁及候选独验/审核流程；任何研究结论都不直接写正式权重或真实账户。",
+      "acceptanceConditions": [
+        {
+          "id": "60.a",
+          "requirement": "本专项不直接改正式策略/评分权重/风险门禁",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "60.b",
+          "requirement": "候选须独立验证及原授权审核",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "60.c",
+          "requirement": "不按单日或单次极端自动改策略",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 61,
+      "originalNumber": "61",
+      "title": "全市场集中异动压力测试",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/bounded-evidence-json.js",
+        "V6_BO/scripts/disaster-recovery.js",
+        "V6_BO/src/core/portfolio-stress-evidence.js",
+        "V6_BO/tests/authority-fault-matrix.test.js",
+        "V6_BO/tests/shortline-notice-faults.test.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。"
+      ],
+      "nextExecutable": "复用原隔离夹具、mock传输和资源预算，先覆盖本条尚未有有效证据的场景；所有外发权限保持关闭。",
+      "acceptanceConditions": [
+        {
+          "id": "61.a",
+          "requirement": "隔离模拟大量股票同时上涨",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "61.b",
+          "requirement": "隔离模拟大量股票同时下跌",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "61.c",
+          "requirement": "隔离模拟大量股票同时触发策略",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "61.d",
+          "requirement": "检查扫描耗时",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "61.e",
+          "requirement": "检查计算资源",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "61.f",
+          "requirement": "检查任务积压",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 62,
+      "originalNumber": "62",
+      "title": "通知洪峰实验",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/bounded-evidence-json.js",
+        "V6_BO/scripts/disaster-recovery.js",
+        "V6_BO/src/core/portfolio-stress-evidence.js",
+        "V6_BO/tests/authority-fault-matrix.test.js",
+        "V6_BO/tests/shortline-notice-faults.test.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。"
+      ],
+      "nextExecutable": "复用原隔离夹具、mock传输和资源预算，先覆盖本条尚未有有效证据的场景；所有外发权限保持关闭。",
+      "acceptanceConditions": [
+        {
+          "id": "62.a",
+          "requirement": "模拟大量同时满足通知条件",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "62.b",
+          "requirement": "检查优先级",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "62.c",
+          "requirement": "检查去重",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "62.d",
+          "requirement": "检查限流",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "62.e",
+          "requirement": "检查有效期",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "62.f",
+          "requirement": "重大风险通知不被普通消息阻塞",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "62.g",
+          "requirement": "不向真实飞书发送实验消息",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 63,
+      "originalNumber": "63",
+      "title": "数据源失效实验",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/bounded-evidence-json.js",
+        "V6_BO/scripts/disaster-recovery.js",
+        "V6_BO/src/core/portfolio-stress-evidence.js",
+        "V6_BO/tests/authority-fault-matrix.test.js",
+        "V6_BO/tests/shortline-notice-faults.test.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。"
+      ],
+      "nextExecutable": "复用原隔离夹具、mock传输和资源预算，先覆盖本条尚未有有效证据的场景；所有外发权限保持关闭。",
+      "acceptanceConditions": [
+        {
+          "id": "63.a",
+          "requirement": "模拟主源失效",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "63.b",
+          "requirement": "模拟备用源失效",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "63.c",
+          "requirement": "模拟网络超时",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "63.d",
+          "requirement": "模拟限流",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "63.e",
+          "requirement": "模拟格式变化",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "63.f",
+          "requirement": "验证业务降级",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "63.g",
+          "requirement": "验证异常恢复",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 64,
+      "originalNumber": "64",
+      "title": "数据污染实验",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
+      "experimentStatus": "部分合成控制已有实际结果；未代本条完整真实历史实验",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/sample-quality.js",
+        "V6_BO/src/core/historical-validation.js",
+        "V6_BO/src/core/paper-replay.js",
+        "V6_BO/src/core/bounded-evidence-json.js",
+        "V6_BO/scripts/unified-strategy-project.js"
+      ],
+      "evidence": [
+        "E-DTL-52",
+        "E-DTL-PR"
+      ],
+      "knownLimits": [
+        "DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。"
+      ],
+      "nextExecutable": "把原输入质量/未知原因接入实验结果，先复用已实证边界，再逐条件验证其余污染/分类场景。",
+      "acceptanceConditions": [
+        {
+          "id": "64.a",
+          "requirement": "模拟缺失时间戳",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "64.b",
+          "requirement": "模拟错误单位",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "64.c",
+          "requirement": "模拟错误复权",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "64.d",
+          "requirement": "模拟重复证券",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "64.e",
+          "requirement": "模拟旧快照",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "64.f",
+          "requirement": "模拟异常价格",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "64.g",
+          "requirement": "验证系统拒绝不合格数据",
+          "verification": "部分工程控制已实证；整条件未验收",
+          "evidence": [
+            "E-DTL-52"
+          ],
+          "proofLimit": "三输入普通文件/30MiB/增长换名/UTF8和部分原始日线未知拒绝控制已实证；其余污染类型逐项待验"
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 65,
+      "originalNumber": "65",
+      "title": "跨模块故障传播实验",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/bounded-evidence-json.js",
+        "V6_BO/scripts/disaster-recovery.js",
+        "V6_BO/src/core/portfolio-stress-evidence.js",
+        "V6_BO/tests/authority-fault-matrix.test.js",
+        "V6_BO/tests/shortline-notice-faults.test.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。"
+      ],
+      "nextExecutable": "复用原隔离夹具、mock传输和资源预算，先覆盖本条尚未有有效证据的场景；所有外发权限保持关闭。",
+      "acceptanceConditions": [
+        {
+          "id": "65.a",
+          "requirement": "研究数据源故障传播",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "65.b",
+          "requirement": "研究研究任务故障传播",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "65.c",
+          "requirement": "研究存储故障传播",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "65.d",
+          "requirement": "研究前端故障传播",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "65.e",
+          "requirement": "验证必要依赖与可选依赖隔离",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 66,
+      "originalNumber": "66",
+      "title": "后台任务资源竞争实验",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/bounded-evidence-json.js",
+        "V6_BO/scripts/disaster-recovery.js",
+        "V6_BO/src/core/portfolio-stress-evidence.js",
+        "V6_BO/tests/authority-fault-matrix.test.js",
+        "V6_BO/tests/shortline-notice-faults.test.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。"
+      ],
+      "nextExecutable": "复用原隔离夹具、mock传输和资源预算，先覆盖本条尚未有有效证据的场景；所有外发权限保持关闭。",
+      "acceptanceConditions": [
+        {
+          "id": "66.a",
+          "requirement": "研究实时行情之间资源竞争",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "66.b",
+          "requirement": "研究策略扫描之间资源竞争",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "66.c",
+          "requirement": "研究历史回测之间资源竞争",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "66.d",
+          "requirement": "研究学习任务之间资源竞争",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "66.e",
+          "requirement": "研究通知之间资源竞争",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "66.f",
+          "requirement": "研究数据保存之间资源竞争",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "66.g",
+          "requirement": "低优先级研究不得阻核心实时业务",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 67,
+      "originalNumber": "67",
+      "title": "进程崩溃及重启实验",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "既有隔离恢复/存储控制可复用，需映射本条条件；未新增生产崩溃根因或完整恢复认证",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/research-workspace-store.js",
+        "V6_BO/src/core/native-strategy-experiment.js",
+        "V6_BO/tests/research-replay-durability.test.js",
+        "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js"
+      ],
+      "evidence": [
+        "E-DTL-52"
+      ],
+      "knownLimits": [
+        "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。"
+      ],
+      "nextExecutable": "复用既有已有效恢复证据，按本原条件映射覆盖；只有新增反例或未覆盖边界才增加隔离演练。",
+      "acceptanceConditions": [
+        {
+          "id": "67.a",
+          "requirement": "隔离验证异常退出",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "67.b",
+          "requirement": "隔离验证任务恢复",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "67.c",
+          "requirement": "保护历史记录",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "67.d",
+          "requirement": "防护重复任务",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "67.e",
+          "requirement": "继承SIGABRT相关已有研究证据",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "67.f",
+          "requirement": "继承OOM相关已有研究证据",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "67.g",
+          "requirement": "人工崩溃不冒真实生产根因",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 68,
+      "originalNumber": "68",
+      "title": "存储异常实验",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "既有隔离恢复/存储控制可复用，需映射本条条件；未新增生产崩溃根因或完整恢复认证",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/research-workspace-store.js",
+        "V6_BO/src/core/native-strategy-experiment.js",
+        "V6_BO/tests/research-replay-durability.test.js",
+        "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js"
+      ],
+      "evidence": [
+        "E-DTL-52"
+      ],
+      "knownLimits": [
+        "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。"
+      ],
+      "nextExecutable": "复用既有已有效恢复证据，按本原条件映射覆盖；只有新增反例或未覆盖边界才增加隔离演练。",
+      "acceptanceConditions": [
+        {
+          "id": "68.a",
+          "requirement": "模拟磁盘空间不足",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "68.b",
+          "requirement": "模拟文件写入失败",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "68.c",
+          "requirement": "模拟部分写入",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "68.d",
+          "requirement": "模拟并发保存",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "68.e",
+          "requirement": "验证历史记录受到保护",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "68.f",
+          "requirement": "验证任务状态受到保护",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "68.g",
+          "requirement": "验证原始信号受到保护",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 69,
+      "originalNumber": "69",
+      "title": "时间及交易日历异常",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/a-share-calendar.js",
+        "V6_BO/src/core/trading-calendar.js",
+        "V6_BO/src/core/research-order-session-rules.js",
+        "V6_BO/src/strategy/historical-session.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "现有交易日/阶段辅助与历史now参数可复用；D06暂停仅同步回放执行前，不是任意盘中断点、加速或全系统虚拟时钟。"
+      ],
+      "nextExecutable": "先用已具备的日线时点执行；逐模块核历史时钟输入，再在既有阶段/日历边界研究推进，不伪造分钟数据。",
+      "acceptanceConditions": [
+        {
+          "id": "69.a",
+          "requirement": "研究时钟漂移",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "69.b",
+          "requirement": "研究跨日",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "69.c",
+          "requirement": "研究跨年",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "69.d",
+          "requirement": "研究节假日",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "69.e",
+          "requirement": "研究休市",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "69.f",
+          "requirement": "研究交易阶段切换错误",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "69.g",
+          "requirement": "避免错误扫描",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "69.h",
+          "requirement": "避免错误复盘",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "69.i",
+          "requirement": "避免旧信号复活",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 70,
+      "originalNumber": "70",
+      "title": "多故障同时发生",
+      "owner": "DTL（隔离实验）",
+      "taskState": "未开始",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/bounded-evidence-json.js",
+        "V6_BO/scripts/disaster-recovery.js",
+        "V6_BO/src/core/portfolio-stress-evidence.js",
+        "V6_BO/tests/authority-fault-matrix.test.js",
+        "V6_BO/tests/shortline-notice-faults.test.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。"
+      ],
+      "nextExecutable": "复用原隔离夹具、mock传输和资源预算，先覆盖本条尚未有有效证据的场景；所有外发权限保持关闭。",
+      "acceptanceConditions": [
+        {
+          "id": "70.a",
+          "requirement": "复合极端波动、网络、积压、存储、通知失败",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "70.b",
+          "requirement": "研究整体生存",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "70.c",
+          "requirement": "不得未经授权在生产破坏性测试",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 71,
+      "originalNumber": "71",
+      "title": "新版本数字预演",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/native-strategy-experiment.js",
+        "V6_BO/src/core/unified-run-audit.js",
+        "V6_BO/tests/paper-replay-clock.test.js",
+        "V6_BO/tests/paper-replay-membership.test.js",
+        "V6_BO/tests/unified-research-input-bounds.test.js"
+      ],
+      "evidence": [
+        "E-D06"
+      ],
+      "knownLimits": [
+        "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。"
+      ],
+      "nextExecutable": "锁真实输入/源码/参数与结果身份，复用原回归；新组合使用自己准确门禁，不借旧绿灯。",
+      "acceptanceConditions": [
+        {
+          "id": "71.a",
+          "requirement": "同历史场景公平比较新旧版本",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "71.b",
+          "requirement": "验证历史策略不退化",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "71.c",
+          "requirement": "验证数据口径不退化",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "71.d",
+          "requirement": "验证通知不退化",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "71.e",
+          "requirement": "验证复盘不退化",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 72,
+      "originalNumber": "72",
+      "title": "关键业务黄金样本",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/native-strategy-experiment.js",
+        "V6_BO/src/core/unified-run-audit.js",
+        "V6_BO/tests/paper-replay-clock.test.js",
+        "V6_BO/tests/paper-replay-membership.test.js",
+        "V6_BO/tests/unified-research-input-bounds.test.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。"
+      ],
+      "nextExecutable": "锁真实输入/源码/参数与结果身份，复用原回归；新组合使用自己准确门禁，不借旧绿灯。",
+      "acceptanceConditions": [
+        {
+          "id": "72.a",
+          "requirement": "黄金样本覆盖正常行情",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "72.b",
+          "requirement": "黄金样本覆盖极端行情",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "72.c",
+          "requirement": "黄金样本覆盖失败路径",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "72.d",
+          "requirement": "黄金样本覆盖合法零结果",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "72.e",
+          "requirement": "黄金样本覆盖恢复场景",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "72.f",
+          "requirement": "历史业务样本可复用",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 73,
+      "originalNumber": "73",
+      "title": "自动回归场景库",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/native-strategy-experiment.js",
+        "V6_BO/src/core/unified-run-audit.js",
+        "V6_BO/tests/paper-replay-clock.test.js",
+        "V6_BO/tests/paper-replay-membership.test.js",
+        "V6_BO/tests/unified-research-input-bounds.test.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。"
+      ],
+      "nextExecutable": "锁真实输入/源码/参数与结果身份，复用原回归；新组合使用自己准确门禁，不借旧绿灯。",
+      "acceptanceConditions": [
+        {
+          "id": "73.a",
+          "requirement": "将长期有价值场景纳入现有回归",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "73.b",
+          "requirement": "避免重复人工设计",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 74,
+      "originalNumber": "74",
+      "title": "系统能力退化识别",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/native-strategy-experiment.js",
+        "V6_BO/src/core/unified-run-audit.js",
+        "V6_BO/tests/paper-replay-clock.test.js",
+        "V6_BO/tests/paper-replay-membership.test.js",
+        "V6_BO/tests/unified-research-input-bounds.test.js"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。"
+      ],
+      "nextExecutable": "锁真实输入/源码/参数与结果身份，复用原回归；新组合使用自己准确门禁，不借旧绿灯。",
+      "acceptanceConditions": [
+        {
+          "id": "74.a",
+          "requirement": "识别扫描范围缩小",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "74.b",
+          "requirement": "识别策略失效",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "74.c",
+          "requirement": "识别通知遗漏",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "74.d",
+          "requirement": "识别数据不一致",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "74.e",
+          "requirement": "识别历史记录损坏",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 75,
+      "originalNumber": "75",
+      "title": "研究结果真实性检查",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
+      "experimentStatus": "DTL工程证据已标synthetic-control-not-market-results；真实容量条件推演未回执，未混计",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/sample-quality.js",
+        "V6_BO/src/core/historical-validation.js",
+        "V6_BO/src/core/paper-replay.js",
+        "V6_BO/src/core/bounded-evidence-json.js",
+        "V6_BO/scripts/unified-strategy-project.js"
+      ],
+      "evidence": [
+        "E-DTL-52",
+        "E-DTL-PR"
+      ],
+      "knownLimits": [
+        "DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。",
+        "统计结果必须按真实回放/有限重建/合成压力/模拟收益/正式战绩分别存储，不能共用分母。"
+      ],
+      "nextExecutable": "把原输入质量/未知原因接入实验结果，先复用已实证边界，再逐条件验证其余污染/分类场景。",
+      "acceptanceConditions": [
+        {
+          "id": "75.a",
+          "requirement": "明确区分真实历史回放",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "75.b",
+          "requirement": "明确区分有限历史重建",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "75.c",
+          "requirement": "明确区分合成压力测试",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "75.d",
+          "requirement": "明确区分模拟收益",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "75.e",
+          "requirement": "明确区分真实生产战绩",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "75.f",
+          "requirement": "不得混合统计",
+          "verification": "部分工程控制已实证；整条件未验收",
+          "evidence": [
+            "E-DTL-52"
+          ],
+          "proofLimit": "本批工程记录明确标合成控制，未计正式战绩；真实回放/反事实跨全部成果统计仍需逐项核对"
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 76,
+      "originalNumber": "76",
+      "title": "实验性能与零费用治理",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
+      "experimentStatus": "部分合成控制已有实际结果；未代本条完整真实历史实验",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/learning-runtime-preflight.js",
+        "V6_BO/scripts/learning-runtime-preflight.js",
+        "docs/operations/unattended-20261211/README.md",
+        "docs/validation/fayo-data-capability-20261211/README.md"
+      ],
+      "evidence": [
+        "E-DTL-52",
+        "E-DTL-PR",
+        "E-DATA",
+        "E-OPS"
+      ],
+      "knownLimits": [
+        "确定性Node/Python入口不等于会员到期后主机/持久盘/免费额度长期可用；不得承诺未证永久免费。"
+      ],
+      "nextExecutable": "复用原批次/缓存/单槽/增量与Node入口；由OPS/C/A提供实际资源/持久盘/到期条件回执。",
+      "acceptanceConditions": [
+        {
+          "id": "76.a",
+          "requirement": "优先已有数据",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "76.b",
+          "requirement": "优先现有代码",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "76.c",
+          "requirement": "优先现有研究环境",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "76.d",
+          "requirement": "优先合法免费资源",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "76.e",
+          "requirement": "采用分批实验",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "76.f",
+          "requirement": "采用增量计算",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "76.g",
+          "requirement": "采用缓存复用",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "76.h",
+          "requirement": "采用断点接续",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "76.i",
+          "requirement": "避免无意义全市场重复回测",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "76.j",
+          "requirement": "不新增付费服务",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 77,
+      "originalNumber": "77",
+      "title": "会员到期后的实验持续性",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [
+        {
+          "reason": "会员到期后主机、持久盘、合法私有配置和平台免费额度的持续性现场证据未由本线取得",
+          "owner": "OPS/C/A及原平台",
+          "releaseCondition": "提供实际主机/存储持续性与免费资源合同或观测回执；按原Node/Python流程独立运行复核",
+          "blocks": "长期实际持续性；不阻当前离线研究或程序固化"
+        }
+      ],
+      "sourceAssets": [
+        "V6_BO/src/core/learning-runtime-preflight.js",
+        "V6_BO/scripts/learning-runtime-preflight.js",
+        "docs/operations/unattended-20261211/README.md",
+        "docs/validation/fayo-data-capability-20261211/README.md"
+      ],
+      "evidence": [
+        "E-DATA",
+        "E-OPS"
+      ],
+      "knownLimits": [
+        "确定性Node/Python入口不等于会员到期后主机/持久盘/免费额度长期可用；不得承诺未证永久免费。"
+      ],
+      "nextExecutable": "复用原批次/缓存/单槽/增量与Node入口；由OPS/C/A提供实际资源/持久盘/到期条件回执。",
+      "acceptanceConditions": [
+        {
+          "id": "77.a",
+          "requirement": "核查临时AI会员依赖",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "77.b",
+          "requirement": "核查Cloud执行环境依赖",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "77.c",
+          "requirement": "在现有资源内固化必要实验/复盘/学习/知识流程",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "77.d",
+          "requirement": "不得承诺未经验证的永久免费运行",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 78,
+      "originalNumber": "78",
+      "title": "实验结果持久保存",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "当前有效DTL代码/原失败/结果/数据身份/接续已存Git；后续批次继续追加，不只是聊天",
+      "experimentStatus": "当前已保存组件证据；其余原80结果随实际实验持久保存，未预填",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/paper-session.js",
+        "V6_BO/src/core/research-workspace-store.js",
+        "V6_BO/src/core/native-strategy-experiment.js",
+        "V6_BO/tests/research-replay-durability.test.js",
+        "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js"
+      ],
+      "evidence": [
+        "E-DTL-52",
+        "E-DTL-PR"
+      ],
+      "knownLimits": [
+        "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。"
+      ],
+      "nextExecutable": "复用既有已有效恢复证据，按本原条件映射覆盖；只有新增反例或未覆盖边界才增加隔离演练。",
+      "acceptanceConditions": [
+        {
+          "id": "78.a",
+          "requirement": "保存有效代码",
+          "verification": "部分工程控制已实证；整条件未验收",
+          "evidence": [
+            "E-DTL-PR"
+          ],
+          "proofLimit": "本批有效代码在已合并1008及后续1010候选中持久保存；后续批次持续追加"
+        },
+        {
+          "id": "78.b",
+          "requirement": "保存实验工具",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "78.c",
+          "requirement": "保存研究结论",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "78.d",
+          "requirement": "保存数据身份",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "78.e",
+          "requirement": "保存验证证据",
+          "verification": "部分工程控制已实证；整条件未验收",
+          "evidence": [
+            "E-DTL-52"
+          ],
+          "proofLimit": "本批原失败/修后输出与实现/输入身份在Git保存；不是未完成实验的结果"
+        },
+        {
+          "id": "78.f",
+          "requirement": "保存接续入口",
+          "verification": "部分工程控制已实证；整条件未验收",
+          "evidence": [
+            "E-DTL-PR"
+          ],
+          "proofLimit": "本批HANDOFF/DEPLOYMENT和原49/61文档已有接续入口；PR实时合并状态须核查"
+        },
+        {
+          "id": "78.g",
+          "requirement": "不得仅保存在聊天记录",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "78.h",
+          "requirement": "不得仅保存在临时环境",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 79,
+      "originalNumber": "79",
+      "title": "主动发现其他研究缺口",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
+      "experimentStatus": "已主动发现并实证名册、原始时点、持仓未知、三输入读取缺口；不以此宣称所有潜在缺口发现完毕",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/src/core/sample-quality.js",
+        "V6_BO/src/core/historical-validation.js",
+        "V6_BO/src/core/paper-replay.js",
+        "V6_BO/src/core/bounded-evidence-json.js",
+        "V6_BO/scripts/unified-strategy-project.js"
+      ],
+      "evidence": [
+        "E-DTL-52",
+        "E-DTL-PR"
+      ],
+      "knownLimits": [
+        "DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。"
+      ],
+      "nextExecutable": "把原输入质量/未知原因接入实验结果，先复用已实证边界，再逐条件验证其余污染/分类场景。",
+      "acceptanceConditions": [
+        {
+          "id": "79.a",
+          "requirement": "最低80范围之外主动从市场认知、极端风险、统计、策略生存、数据价值、架构、长期运行发现高价值问题",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "79.b",
+          "requirement": "不等逐项提出",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    },
+    {
+      "id": 80,
+      "originalNumber": "80",
+      "title": "全系统最终实验评价",
+      "owner": "DTL（隔离实验）",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "experimentStatus": "全系统最终独立评价尚未执行；本投影不是最终报告，也不是80项验收完成",
+      "dataStatus": {
+        "status": "未核实",
+        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "missing": [],
+        "blocksAll80": false
+      },
+      "externalBlockers": [],
+      "sourceAssets": [
+        "V6_BO/docs/V6_第49批_离线模拟账户与研究闭环.md",
+        "V6_BO/docs/V6_统一工程_第61批_审计与回归.md",
+        "docs/research/fayo-capability-fusion-20261211/README.md",
+        "docs/research/QS44.md"
+      ],
+      "evidence": [],
+      "knownLimits": [
+        "原80全范围和15类最终成果保留；本投影及3项修复不是全系统最终验收，不能只交报告。"
+      ],
+      "nextExecutable": "从本80逐条件证据汇集最终14类成果；每类必须有可运行入口、真实适用结果和追溯身份，未完保持未验收。",
+      "acceptanceConditions": [
+        {
+          "id": "80.a",
+          "requirement": "形成全系统数字孪生能力矩阵",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "80.b",
+          "requirement": "形成历史市场回放能力",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "80.c",
+          "requirement": "形成极端行情场景库",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "80.d",
+          "requirement": "形成市场环境与策略适配矩阵",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "80.e",
+          "requirement": "形成全策略历史评价",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "80.f",
+          "requirement": "形成策略生存能力报告",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "80.g",
+          "requirement": "形成多策略共振研究",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "80.h",
+          "requirement": "形成风险暴露及失败案例库",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "80.i",
+          "requirement": "形成四类样本研究",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "80.j",
+          "requirement": "形成数据及因子增量价值研究",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "80.k",
+          "requirement": "形成自主学习知识库",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "80.l",
+          "requirement": "形成策略优化候选",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "80.m",
+          "requirement": "形成系统故障推演工具",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "80.n",
+          "requirement": "形成版本升级回归场景",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "80.o",
+          "requirement": "形成长期实验运行机制",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "80.p",
+          "requirement": "上述每项均有实际运行能力及可追溯证据，不能只有报告",
+          "verification": "未逐条件验收",
+          "evidence": []
+        }
+      ],
+      "wholeItemAccepted": false
+    }
+  ],
+  "executionRules": [
+    "立即继承最新dev、两级AGENTS、共享168、全部有效历史和在途PR，不从零重规划。",
+    "优先复用原回测、回放、模拟账户、工作台、历史相似、评价及实验管理，不重复建设。",
+    "本专项不负责生产部署，不直接改正式策略，不干扰原核心业务。",
+    "本轮优先1010最新dev统一集成、完整门禁及正式合并；之后继续原80全部可独立事项。",
+    "完成一批继续下一批；可独立任务合理并行；数据不足先做其他具备条件实验。",
+    "日线可做的立即做，不因分钟数据不足停止整个专项。",
+    "未成熟应积累样本/成熟检测；已到期但缺观测与自然未成熟分开。",
+    "外部阻塞登记真实原因、责任和解除条件，不停止其他可执行任务。",
+    "实际研究须有真实输入、实际统计、解释及中文可读展示，成果与QS和D共享避免重复计算/开发。",
+    "通过原必要门禁后及时合并符合条件的独立成果；只有本线独立项收口、剩余全外部阻塞或平台限制才结束本轮。",
+    "原182/Radar/历史任务书全部继承；未取得的原文来源标记缺失，不凭空补写。"
+  ]
+}
