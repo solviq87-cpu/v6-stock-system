@@ -42,3 +42,7 @@ test('legacy absence remains explicitly unknown and replay remains deterministic
  const h=history(),r=replay(h);assert.equal(r.dataset.historicalCoverage.status,'unknown');
  assert.ok(filled(r).length>0);assert.deepEqual(r,replay(h));assert.equal(r.canTrade,false);
 });
+for(const late of [false,true])test((late?'late':'missing')+' held-membership cannot masquerade as a rebalance exit',()=>{
+ const h=history();h.universeHistory=[membership(dates[0],dates[31]),...(late?[membership(dates[32],dates.at(-1),true,dates[34]+'T09:00:00+08:00')]:[])];
+ assert.throws(()=>replay(h),/持仓.*名册.*不可知/);
+});

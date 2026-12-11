@@ -125,7 +125,7 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
           return 'fayoEmbeddedSampleKlineUrl';
         });
         if(contents.includes('/nova/shortline/sample-kline.csv'))throw Error('Unsupported standalone sample CSV reference');
-        contents=contents.replace(/\/nova\/(shortline-sheet\.css|shortline\/overview\.css)(?=['"])/g,(_match,file)=>{
+        contents=contents.replace(/\/nova\/(shortline-sheet\.css|shortline-theme\.css|shortline\/overview\.css)(?=['"])/g,(_match,file)=>{
           const asset=fs.realpathSync(path.join(sourceRoot,file));
           if(!inside(sourceRoot,asset))throw Error('FAYO static asset escapes the native frontend');
           const raw=regular(asset),isCss=file.endsWith('.css');

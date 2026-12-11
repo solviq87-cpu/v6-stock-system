@@ -1,0 +1,37 @@
+✔ merged replay retains provenance, cash-flow statistics and execution participation limits (20.720181ms)
+✔ offline end-to-end creates ranked research and ledger metrics without trading authorization (79.310783ms)
+✔ identical dataset produces identical fingerprint and research rank (100.745341ms)
+✔ bad OHLCV cannot enter the research pipeline (0.632526ms)
+✔ missing source cannot be presented as verified live (0.273094ms)
+✔ declared future local/source clocks cannot change the old close decision (17.654036ms)
+✔ unknown receipt, incomplete raw evidence and unreceived revisions fail closed (2.685973ms)
+✔ a delayed revision of an older observed bar is not erased by a newer usable bar (0.871889ms)
+✔ valid close receipts and legacy omitted clocks preserve deterministic isolated replay (3.945196ms)
+✔ unavailable held-price evidence cannot create a synthetic rebalance exit or risk valuation (1.371479ms)
+✔ explicit historical exclusion cannot enter scans or simulated buys (8.341269ms)
+✔ late-known membership cannot travel back to the prior close (4.146624ms)
+✔ next-open membership is checked independently of prior-close signal (11.959616ms)
+✔ membership first known after execution open blocks entry until an eligible signal (1.691522ms)
+✔ exit from selection universe does not itself prevent a lawful risk exit (2.00093ms)
+✔ legacy absence remains explicitly unknown and replay remains deterministic (4.649508ms)
+✔ paper account replays next-day execution and preserves auditable equity and signals (35.718648ms)
+✔ same history yields reproducible paper report (34.065312ms)
+✔ bad history cannot enter simulation (0.584655ms)
+✔ invalid risk settings rejected (0.38586ms)
+✔ insufficient history rejected without synthetic prices (0.277591ms)
+✔ paper account rejects malformed optional risk pause limits (1.55505ms)
+✔ optional risk limits do not invent drawdowns for an uninvested account (15.050214ms)
+✔ append-only account persists, resumes, and reproduces a complete replay (74.731043ms)
+✔ old candles cannot be silently rewritten, removed, or reassigned (21.407478ms)
+✔ tampered snapshot and report fail integrity check (18.226903ms)
+✔ account parameters cannot change during resume (11.142903ms)
+✔ account rejects undated bars instead of inventing session dates (0.515713ms)
+✔ append-only update rejects inconsistent multi-stock growth (26.743261ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 481.794916

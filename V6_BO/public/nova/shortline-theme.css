@@ -1,0 +1,20 @@
+/* Inherit the same B-terminal tokens across the original shadow boundary.
+   No financial value, chart geometry, form state or research rule is changed. */
+:host{color-scheme:inherit;--text:var(--product-ink,#282438);--ink:var(--product-ink,#282438);--muted:var(--product-muted,#655b65);--border:var(--product-line,#ded8e6);--bg:var(--product-canvas,#f7f4fa);--primary:var(--product-wine,#7557bb);--accent:var(--product-wine,#7557bb);--red:var(--sf-up,#ae3b59);--green:var(--sf-down,#187d67)}
+.panel,.metric,.plan-card{background:var(--product-paper,#fff);color:var(--ink);border-color:var(--border);box-shadow:none}
+.fy-station-card{min-width:0;overflow-wrap:anywhere}
+.stat-title,.sub,.muted,small,.unit,.change,.card-sub,.legend,.chart-foot,.phase-steps span,.evidence,.cellstock small{color:var(--muted)}
+.segments,.phase-steps .active{background:var(--product-raised,#f0e9fa);border-color:var(--border)}
+.segments button,.segments button.active,.phase-steps .active,.linkbtn{color:var(--primary)}
+.segments button.active,.record-row:hover{background:var(--product-paper,#fff)}
+.record-head .card-title small{background:var(--product-raised,#f0e9fa);color:var(--muted)}
+input:not([type=checkbox]):not([type=radio]),select,textarea,button,.btn{background:var(--product-paper,#fff);color:var(--ink);border-color:var(--border)}
+button.primary,a.btn.primary{background:var(--ink);color:var(--product-paper,#fff);border-color:var(--ink)}
+th{background:var(--product-raised,#f0e9fa);color:var(--muted)}th,td{border-color:var(--border)}
+.tag{background:var(--product-raised,#f0e9fa);color:var(--ink)}
+.red,.up,.positive{color:var(--red)}.green,.down,.negative{color:var(--green)}
+.fy-station-card svg text{fill:var(--muted)}
+.fy-station-card :is(h1,h2,h3,h4){color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--product-wine,#7557bb);outline-offset:3px}
+@media(max-width:600px){button,.btn,summary{min-height:44px}.table-wrap{overscroll-behavior-x:contain}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}

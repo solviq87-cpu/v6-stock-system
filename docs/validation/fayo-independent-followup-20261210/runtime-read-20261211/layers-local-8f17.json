@@ -1,0 +1,46 @@
+{
+  "scope": "native PC/mobile routes and original isolated backend; synthetic source inputs, not physical iPhone or market effect",
+  "views": [
+    {
+      "width": 1366,
+      "path": "/#/lab/records",
+      "actualWorkerLineageFromOriginalHTTP": true,
+      "allowlistedParametersZeroAndOutputMatchHTTP": true,
+      "oldRecordWorkerUnknown": true,
+      "noFreeRequestOrPrivatePathInLineage": true,
+      "noFakeReleaseOrSeed": true,
+      "originalHTTPAndWorker": true,
+      "originalResponseHeldWithoutBodyChanges": true,
+      "pendingAndCompletedSurviveSameSourceAutomaticRead": true,
+      "realSourceRetractionInvalidates": true,
+      "explicitRunChangeInvalidates": true,
+      "explicitCutoffChangeInvalidates": true,
+      "revocationClearsPrivateDOM": true,
+      "modelCalls": 0,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "path": "/m#/lab/records",
+      "actualWorkerLineageFromOriginalHTTP": true,
+      "allowlistedParametersZeroAndOutputMatchHTTP": true,
+      "oldRecordWorkerUnknown": true,
+      "noFreeRequestOrPrivatePathInLineage": true,
+      "noFakeReleaseOrSeed": true,
+      "originalHTTPAndWorker": true,
+      "originalResponseHeldWithoutBodyChanges": true,
+      "pendingAndCompletedSurviveSameSourceAutomaticRead": true,
+      "realSourceRetractionInvalidates": true,
+      "explicitRunChangeInvalidates": true,
+      "explicitCutoffChangeInvalidates": true,
+      "revocationClearsPrivateDOM": true,
+      "modelCalls": 0,
+      "overflow": false
+    }
+  ],
+  "originalRecordsUnmodified": true,
+  "explicitFixtureNewRunAppended": true,
+  "originalNewsRetractionAppended": true,
+  "realNotificationsSent": 0,
+  "productionDeployed": false
+}

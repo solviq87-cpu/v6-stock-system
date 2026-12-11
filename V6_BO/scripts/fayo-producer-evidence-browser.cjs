@@ -75,6 +75,10 @@ function heatmap(next=false){
    }
    await evaluation.getByLabel('复盘评价期限').selectOption('1');
    await evaluation.getByLabel('复盘评价策略').selectOption('yier');assert.match(await evaluation.innerText(),/样本 2.*已回验 1.*未知 1/);assert.match(await evaluation.innerText(),/完整日平均原价变动 未知/);
+   const reread=page.waitForResponse(r=>r.url().includes('/api/decision-center/pick-review'));
+   const beforeReload=reads.length;await page.getByRole('button',{name:'重新读取原复盘',exact:true}).click();await reread;
+   await page.getByRole('button',{name:'重新读取原复盘',exact:true}).waitFor();
+   assert.equal(reads.length,beforeReload+1);assert.equal(await evaluation.getByLabel('复盘评价策略').inputValue(),'yier','explicit reread retains the original strategy filter');
    await evaluation.locator('[data-producer-evaluation-group] summary').click();await evaluation.getByRole('button',{name:'600001 · 查看当前证券',exact:true}).waitFor();
    assert.match(await evaluation.innerText(),/等待同源原始行情/,'the original missing-evidence reason is preserved');
    await evaluation.getByRole('button',{name:'600001 · 查看当前证券',exact:true}).click();assert.equal(await page.evaluate(()=>qa.clicks.at(-1).code),'600001');
