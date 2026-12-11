@@ -262,6 +262,18 @@ def validate(data):
             proc = subprocess.run([sys.executable, str(HERE / helper), '--check'], cwd=REPO, text=True, capture_output=True)
             assert proc.returncode == 0, helper + ': ' + proc.stderr
             assert json.loads(proc.stdout)['verified'] is True
+    mapping = data.get('capabilityMapping')
+    if mapping:
+        for artifact in mapping['bindings']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        proc = subprocess.run([sys.executable, str(HERE / 'capability-twin-map.py'), '--check'], cwd=REPO, text=True, capture_output=True)
+        assert proc.returncode == 0, proc.stderr
+        proof = json.loads(proc.stdout)
+        assert proof['capabilities'] == 13 and proof['originalConditions'] == 16
+        assert proof['gitSourceAndArtifactBindings'] == 84 and proof['existingCiReferences'] == 12
+        assert proof['newBusinessRuns'] == proof['newMarketScans'] == 0
+        assert mapping['acceptedOriginalConditions'] == [c['id'] for c in data['items'][0]['acceptanceConditions']]
+        assert data['items'][0]['wholeItemAccepted'] is True
     resources = data.get('resourceInheritance')
     if resources:
         for artifact in resources['bindings']:
@@ -373,7 +385,7 @@ def render(data):
            '当前快照：' + data['asOf'] + '；初始工程基线 `' + data['sourceSnapshot'] + '`，各实验准确源码身份以其独立回执为准。后续分支/PR可能继续推进，本文不是实时GitHub状态。', '',
            '## 如何读状态', '']
     out.extend('- ' + text for text in data['readingRules'])
-    out += ['', '任务状态沿原八状态；工程、实验、数据与外部条件分别记录。来源“未核实”不能改写成“没有数据”。每个原条款的全部条件都须独立签认；当前没有任何条款被本投影宣称整项验收通过。', '',
+    out += ['', '任务状态沿原八状态；工程、实验、数据与外部条件分别记录。来源“未核实”不能改写成“没有数据”。每个原条款的全部条件都须独立签认；仅原01能力映射已按全部原条件签认，其余完整实验仍逐条件待验；映射通过不代全链回放。', '',
             '## 已继承的实际证据', '']
     for e in data['evidenceCatalog']:
         target = link(e['id'], e['path']) if 'path' in e else '[' + e['id'] + '](' + e['url'] + ')'
@@ -385,7 +397,7 @@ def render(data):
     out += ['', '## 逐条件、证据、边界与下一可执行动作', '']
     for row in data['items']:
         out += ['### ' + row['originalNumber'] + '　' + row['title'], '',
-                '责任：' + row['owner'] + '。当前任务状态：' + row['taskState'] + '；整条未签收。', '',
+                '责任：' + row['owner'] + '。当前任务状态：' + row['taskState'] + ('；仅本原项明确范围已签收。' if row['wholeItemAccepted'] else '；整条未签收。'), '',
                 '工程：' + row['engineeringStatus'] + '。', '', '实验：' + row['experimentStatus'] + '。', '',
                 '数据：' + row['dataStatus']['status'] + '。' + row['dataStatus']['scope'] + '。', '']
         if row['dataStatus']['missing']:
@@ -434,7 +446,7 @@ def render(data):
         out += ['', '污染实验：guarded轮' + str(contamination['protocolCases']) + 'case（1基线+14指定扰动），' + str(contamination['challengedPerturbations']) + '/14至少一层拒绝、当时不可用或零容量；意外异常' + str(contamination['unexpectedExceptions']) + '。唯一未识破的合成例为数值乘100仍称“股”，不宣称真实供应商发生污染。', '',
                 contamination['interpretation'], '',
                 'guarded结果体指纹：`' + contamination['resultBodyFingerprint'] + '`；旧结果体指纹：`' + contamination['oldRunRetained']['resultBodyFingerprint'] + '`。旧脚本压缩归档、旧结果/回执与新脚本修复说明均绑定hash；本检查只核对已保存证据，不重跑场景。', '',
-                '当前已签认明确子条件共' + str(sum(c['verification'] == '已验收' for row in data['items'] for c in row['acceptanceConditions'])) + '个；具体条件与精确边界见原80表。全部452条件保留，整项均未签收。正式策略集中触发、任务积压、旧快照过期和全系统回归场景覆盖仍需补证。']
+                '当前已签认明确子条件共' + str(sum(c['verification'] == '已验收' for row in data['items'] for c in row['acceptanceConditions'])) + '个；具体条件与精确边界见原80表。全部452条件保留，只有原01映射已签收，其余整项仍待验。正式策略集中触发、任务积压、旧快照过期和全系统回归场景覆盖仍需补证。']
     descriptive = data.get('completedDescriptiveExperiments')
     if descriptive:
         index = descriptive['indexDivergence']

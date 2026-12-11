@@ -22,7 +22,7 @@
     "任务状态与工程/实验/数据维度分别记录；未开始表示本原条款整套实验尚未启动，不否认已有组件。",
     "资产文件存在只证明可定位，不证明原条款完成；未核实不等于已证明缺数据或外部阻塞。",
     "52项、15274项及浏览器成功只归准确8cb版本；最新PR状态必须实读，不代新组合门禁。",
-    "所有wholeItemAccepted当前false是尚无逐条完整签认，不是把旧182/Radar/D06有效成果清零；本投影不计算这些历史项目完成率。",
+    "wholeItemAccepted仅在本原项全部原条件都有准确证据时签认；原01现仅映射验收完成，不等于全链回放。本投影不重算旧182/Radar/D06完成率。",
     "继承QS/D/C/A/OPS原责任；正式业务、正式UI、安全、统计研究不由DTL抢改。",
     "实际日线实验不等分钟数据；分钟/盘口不足只阻对应日内结论。",
     "#1010准确e10已正常合并、#1016准确ff0已正常合并，分别继承15331/15334完整结果；后批9000/洪峰/继承包属于当前后续分支，不能挤入已合并1016或冒生产部署。"
@@ -496,6 +496,12 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.md",
       "kind": "原准确CI资源隔离/故障证据复用",
       "summary": "12原测试/8源码＋后续单列1测试，80+8原通过行；B31真实CPU/HTTP、B13真实准入、慢盘worker/主loop分别解释，不重跑或拼成全系统同时故障"
+    },
+    {
+      "id": "E-CAPABILITY-MAP",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-twin-map.md",
+      "kind": "原01完整13能力/16映射条件/可运行只读核验",
+      "summary": "84固定Git源码/证据绑定、12原准确CI引用、7类已实测材料；逐能力明确生产源码接点/隔离入口/真实可复用/有限模拟/缺数/原owner。仅映射验收，不签当前生产或全链历史回放"
     }
   ],
   "knownData": [
@@ -781,12 +787,12 @@
       "originalNumber": "01",
       "title": "全系统能力映射",
       "owner": "DTL（隔离实验）",
-      "taskState": "执行中",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "taskState": "实际验收通过",
+      "engineeringStatus": "原13能力/16映射条件完整收口；复用既有CAP，不建新系统；可运行Git/证据校验器核84绑定及原条件",
+      "experimentStatus": "映射材料及源码/原实际证据交叉核验完成：12原准确CI引用与7类既有研究分层复用；新增业务/市场/测试/网络执行0，不代全链历史回放",
       "dataStatus": {
-        "status": "未核实",
-        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "status": "映射所需固定源码与既有证据已核",
+        "scope": "13项能力全部对应；当前生产运行、全市场历史供数与后续实验仍各属原项，不在本映射验收范围",
         "missing": [],
         "blocksAll80": false
       },
@@ -795,112 +801,166 @@
         "V6_BO/src/core/native-strategy-experiment.js",
         "V6_BO/src/core/unified-strategy-project.js",
         "V6_BO/src/core/research-workspace-store.js",
-        "V6_BO/scripts/unified-strategy-project.js"
+        "V6_BO/scripts/unified-strategy-project.js",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-twin-map.py",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-twin-map.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-twin-map.md"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-CAPABILITY-MAP"
+      ],
       "knownLimits": [
-        "原统一实验/研究工作台可复用；不等于采集到学习的全生产链已经按历史时钟接通。"
+        "本项仅签生产源码与隔离能力对应、真实可复用/有限模拟范围；不认证当前线上运行、全链历史回放或其余79项",
+        "CAP原字面量/runtime unknown及各旧CI/合成/真实归档/有限重建的证据类型保持，不合并为同一市场样本"
       ],
-      "nextExecutable": "沿原统一入口绑定一次明确数据、版本、配置的隔离运行，并逐环节保留原接线/未接线状态。",
+      "nextExecutable": "原01映射已收口；后续源码变化按固定版本维护差异，继续原02–80可执行实验，不另建索引或冒已接通生产。",
       "acceptanceConditions": [
         {
           "id": "01.a",
           "requirement": "建立生产与隔离实验能力对应关系",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-CAPABILITY-MAP"
+          ],
+          "proofLimit": "仅原01映射：13能力全部有固定源码接点/隔离入口及可复用、有限模拟、缺数和原owner，84绑定/12原CI引用已核；不签生产接线、真实全市或全链回放"
         },
         {
           "id": "01.b",
           "requirement": "映射行情能力",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-CAPABILITY-MAP"
+          ],
+          "proofLimit": "仅原01映射：13能力全部有固定源码接点/隔离入口及可复用、有限模拟、缺数和原owner，84绑定/12原CI引用已核；不签生产接线、真实全市或全链回放"
         },
         {
           "id": "01.c",
           "requirement": "映射市场分析能力",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-CAPABILITY-MAP"
+          ],
+          "proofLimit": "仅原01映射：13能力全部有固定源码接点/隔离入口及可复用、有限模拟、缺数和原owner，84绑定/12原CI引用已核；不签生产接线、真实全市或全链回放"
         },
         {
           "id": "01.d",
           "requirement": "映射板块能力",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-CAPABILITY-MAP"
+          ],
+          "proofLimit": "仅原01映射：13能力全部有固定源码接点/隔离入口及可复用、有限模拟、缺数和原owner，84绑定/12原CI引用已核；不签生产接线、真实全市或全链回放"
         },
         {
           "id": "01.e",
           "requirement": "映射资金能力",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-CAPABILITY-MAP"
+          ],
+          "proofLimit": "仅原01映射：13能力全部有固定源码接点/隔离入口及可复用、有限模拟、缺数和原owner，84绑定/12原CI引用已核；不签生产接线、真实全市或全链回放"
         },
         {
           "id": "01.f",
           "requirement": "映射技术形态能力",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-CAPABILITY-MAP"
+          ],
+          "proofLimit": "仅原01映射：13能力全部有固定源码接点/隔离入口及可复用、有限模拟、缺数和原owner，84绑定/12原CI引用已核；不签生产接线、真实全市或全链回放"
         },
         {
           "id": "01.g",
           "requirement": "映射策略能力",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-CAPABILITY-MAP"
+          ],
+          "proofLimit": "仅原01映射：13能力全部有固定源码接点/隔离入口及可复用、有限模拟、缺数和原owner，84绑定/12原CI引用已核；不签生产接线、真实全市或全链回放"
         },
         {
           "id": "01.h",
           "requirement": "映射评分能力",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-CAPABILITY-MAP"
+          ],
+          "proofLimit": "仅原01映射：13能力全部有固定源码接点/隔离入口及可复用、有限模拟、缺数和原owner，84绑定/12原CI引用已核；不签生产接线、真实全市或全链回放"
         },
         {
           "id": "01.i",
           "requirement": "映射风险能力",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-CAPABILITY-MAP"
+          ],
+          "proofLimit": "仅原01映射：13能力全部有固定源码接点/隔离入口及可复用、有限模拟、缺数和原owner，84绑定/12原CI引用已核；不签生产接线、真实全市或全链回放"
         },
         {
           "id": "01.j",
           "requirement": "映射机会池能力",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-CAPABILITY-MAP"
+          ],
+          "proofLimit": "仅原01映射：13能力全部有固定源码接点/隔离入口及可复用、有限模拟、缺数和原owner，84绑定/12原CI引用已核；不签生产接线、真实全市或全链回放"
         },
         {
           "id": "01.k",
           "requirement": "映射通知能力",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-CAPABILITY-MAP"
+          ],
+          "proofLimit": "仅原01映射：13能力全部有固定源码接点/隔离入口及可复用、有限模拟、缺数和原owner，84绑定/12原CI引用已核；不签生产接线、真实全市或全链回放"
         },
         {
           "id": "01.l",
           "requirement": "映射跟踪能力",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-CAPABILITY-MAP"
+          ],
+          "proofLimit": "仅原01映射：13能力全部有固定源码接点/隔离入口及可复用、有限模拟、缺数和原owner，84绑定/12原CI引用已核；不签生产接线、真实全市或全链回放"
         },
         {
           "id": "01.m",
           "requirement": "映射复盘能力",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-CAPABILITY-MAP"
+          ],
+          "proofLimit": "仅原01映射：13能力全部有固定源码接点/隔离入口及可复用、有限模拟、缺数和原owner，84绑定/12原CI引用已核；不签生产接线、真实全市或全链回放"
         },
         {
           "id": "01.n",
           "requirement": "映射学习能力",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-CAPABILITY-MAP"
+          ],
+          "proofLimit": "仅原01映射：13能力全部有固定源码接点/隔离入口及可复用、有限模拟、缺数和原owner，84绑定/12原CI引用已核；不签生产接线、真实全市或全链回放"
         },
         {
           "id": "01.o",
           "requirement": "明确真实可复用能力",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-CAPABILITY-MAP"
+          ],
+          "proofLimit": "仅原01映射：13能力全部有固定源码接点/隔离入口及可复用、有限模拟、缺数和原owner，84绑定/12原CI引用已核；不签生产接线、真实全市或全链回放"
         },
         {
           "id": "01.p",
           "requirement": "明确仅有限模拟的能力",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-CAPABILITY-MAP"
+          ],
+          "proofLimit": "仅原01映射：13能力全部有固定源码接点/隔离入口及可复用、有限模拟、缺数和原owner，84绑定/12原CI引用已核；不签生产接线、真实全市或全链回放"
         }
       ],
-      "wholeItemAccepted": false
+      "wholeItemAccepted": true
     },
     {
       "id": 2,
@@ -8319,7 +8379,7 @@
     "receiptPath": "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
     "receiptSha256": "1e13f09d036c5350c8b51842948478f1d672d41e77db19e87dc732f6d5026399",
     "checkPath": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
-    "checkSha256": "7e84759225c4f363da0b9a8eec19445cdaeca86b21800e3fb7d9ccc6d2845b7c",
+    "checkSha256": "1393e2c44433aacd74fa4522c5fbd3ec6a4db4ad73a8c4a21691d7e049d29b9b",
     "interpretation": "本地Git事后重建身份验证，非市场重算、非未记录运行时HEAD、非已远端永久保存；无需AI会员调用仅限本批已核程序，长期主机和合法供数仍DAT/C/OPS。"
   },
   "goldenScenarioRegression": {
@@ -10646,5 +10706,45 @@
     "exactOriginalPassLines": 88,
     "newTestsOrStressRuns": 0,
     "meaning": "原真实CPU/核心HTTP同窗、worker准入/慢盘与有限组合，分别有证据；不能相乘为全链或生产承载"
+  },
+  "capabilityMapping": {
+    "bindings": [
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/capability-twin-map.py",
+        "sha256": "761e89f287e471129a85409a236b333d920bd743ff6fc76c74e8ed317325a225"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/capability-twin-map.json",
+        "sha256": "798726504bf276cd3145340f58f47aafa54f5e1e96aecadda4ae7cd0a46d7a16"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/capability-twin-map.md",
+        "sha256": "12b58e13eb676cf19588ebfa58c804a0ff3f25345e08e5abd42d26f026bdbdcf"
+      }
+    ],
+    "fixedSourceCommit": "4b70a75e49c3e822c9eebff253c9af66fa0e1e19",
+    "capabilities": 13,
+    "sourceAndArtifactBindings": 84,
+    "originalCiReferences": 12,
+    "acceptedOriginalConditions": [
+      "01.a",
+      "01.b",
+      "01.c",
+      "01.d",
+      "01.e",
+      "01.f",
+      "01.g",
+      "01.h",
+      "01.i",
+      "01.j",
+      "01.k",
+      "01.l",
+      "01.m",
+      "01.n",
+      "01.o",
+      "01.p"
+    ],
+    "acceptanceScope": "原01的能力对应/可复用与有限模拟映射；固定源码/已存证据静态验收，不签生产接线或全链历史回放",
+    "newMarketOrBusinessRuns": 0
   }
 }
