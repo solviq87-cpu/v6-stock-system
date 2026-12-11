@@ -14,8 +14,8 @@
     },
     {
       "path": "VALIDATION.md",
-      "sha256": "8046927bd4d81701b2233f53dc5933ca2cb1e1aecf263220b971e8f53c67f66a",
-      "bytes": 3257
+      "sha256": "e51f3a8c9df4d0ec609163874ca6e8834bf9bef27b26e3b1c952dca4757eca54",
+      "bytes": 3744
     },
     {
       "path": "capabilities.json",
@@ -124,12 +124,12 @@
     },
     {
       "path": "test-maintenance.py",
-      "sha256": "0e11852e6d49372519a11a1717ce2fe3d97942b519420a64109a7bc7e1665e6a",
-      "bytes": 1955
+      "sha256": "f00f3317b7a51aafc38d9b2ce6dbe3c2c27cddeb62de12a025b79374886d90a3",
+      "bytes": 2380
     },
     {
       "path": "verify.py",
-      "sha256": "56e0a40493df4fbb31cd01ee5ba693fc5b7fb50ee31f28e008d39ff76a25a6a7",
+      "sha256": "9cdc73390946f3d09c2508305107e6e7901b665dc1b815b31840a329ca5072a9",
       "bytes": 4752
     }
   ]

@@ -19,6 +19,11 @@ class Maintenance(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'集合'): v.verify_manifest(root)
             extra.unlink();original['files'].append(dict(original['files'][0]));manifest.write_text(json.dumps(original))
             with self.assertRaisesRegex(ValueError,'重复'): v.verify_manifest(root)
+    def test_unlisted_nested_manifest_is_evidence_not_root_metadata(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);(root/'MANIFEST.json').write_text(json.dumps({'baseline':v.m.BASE,'files':[]}))
+            nested=root/'extra';nested.mkdir();(nested/'MANIFEST.json').write_text('{"unverified_fact":999}')
+            with self.assertRaisesRegex(ValueError,'集合'): v.verify_manifest(root)
     def test_manifest_does_not_allow_external_paths(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);(root/'MANIFEST.json').write_text(json.dumps({'baseline':v.m.BASE,'files':[{'path':'../outside'}]}))
