@@ -37,6 +37,10 @@
   "remainingBlockers": [
     "caller bounded backpressure and original preservation",
     "pre-send durable evidence / unknown send results",
-    "complete archive-domain restoration and preserving legal later records on rollback"
-  ]
+    "complete archive-domain restoration and preserving legal later records on rollback",
+    "synchronous O(event-count * history-bytes) full-chain rereads; page limit is not an I/O or runtime budget"
+  ],
+  "memoryBoundMeaning": "adapter retained state/input budgets only; not total RSS, shared-store reads, or caller PUSH_LOG",
+  "performanceReady": false,
+  "newCurrent505ConsumerRerun": false
 }
