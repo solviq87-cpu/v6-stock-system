@@ -1,0 +1,901 @@
+{
+  "schemaVersion": 1,
+  "kind": "existing-frozen-source-and-CI-pass-evidence-reuse-not-new-queue-experiment",
+  "createdAt": "2026-12-11T09:46:45.587701+00:00",
+  "frozenCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+  "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7615916847",
+  "projectionScriptSha256": "f829c5ca0db1d1abd55b53dbac37a4a6c3ad8fdf4a55c072841e5a788dc8d869",
+  "sourceBindings": [
+    {
+      "path": "V6_BO/feishuq.js",
+      "sha256": "17e8f63f28fcf4fc8a9f8445c1b08f8fd4cbe818ccf760ce4620237c385c3c8d",
+      "bytes": 11984,
+      "gitBlob": "25e3a15222f8db0b41a75ffdda293242c990603a",
+      "workingTreeEqualsFrozen": true
+    },
+    {
+      "path": "V6_BO/src/core/private-risk-feishu-delivery.js",
+      "sha256": "ab612a1218e9e523af771e0aa8e225862a1a41762bca55e35dda64283f493bd5",
+      "bytes": 13660,
+      "gitBlob": "34bc577e9e25c54b6aa76bd6457dc259f49bf985",
+      "workingTreeEqualsFrozen": true
+    },
+    {
+      "path": "V6_BO/scripts/private-risk-notify.js",
+      "sha256": "e5f0df580e51fcb35564495c458c5b96112e2769c6ae589425a127b4ab7bcae7",
+      "bytes": 1556,
+      "gitBlob": "8ecbfcec9e6f9fda2e4632b2223b8eae711dab9a",
+      "workingTreeEqualsFrozen": true
+    },
+    {
+      "path": "V6_BO/src/core/feishu-receipt.js",
+      "sha256": "d1a46ca1296428ab264063ae303037f04c975391be845301bd3844c09153d3b1",
+      "bytes": 2619,
+      "gitBlob": "e1cd31b06d6e68dd64b4beff34159950f8b78c2e",
+      "workingTreeEqualsFrozen": true
+    },
+    {
+      "path": "V6_BO/src/server/feishu-transport-scheduler.js",
+      "sha256": "4e11415ef25ce99ed9b5fdba6b1e1a9fbbcb690cc16b8b8c3e373f591b79957d",
+      "bytes": 5148,
+      "gitBlob": "4f63ed6995dd642fc15a3393c6cc9100f87c75f9",
+      "workingTreeEqualsFrozen": true
+    },
+    {
+      "path": "V6_BO/src/server/feishu-security-queue.js",
+      "sha256": "409d9af7ba36eaaccb4f422322748d723fae3161cc4b92a06a48dfbeda279f0b",
+      "bytes": 4768,
+      "gitBlob": "5722426fcc35f215f1251af24aabd82cf3e9a450",
+      "workingTreeEqualsFrozen": true
+    },
+    {
+      "path": "V6_BO/src/server/assistant-send-authority.js",
+      "sha256": "f2ba70f1885fd985f8c7bec083eae6acea1a66d44bee1f83f27803ffdcd03734",
+      "bytes": 4859,
+      "gitBlob": "a81205c56b6cedb31ea625f3ce9f13cf5f1dc35e",
+      "workingTreeEqualsFrozen": true
+    },
+    {
+      "path": "V6_BO/server.js",
+      "sha256": "6168f675234a946dd3ad8e29e2f53ea80f25f67d2137bfdf8bb6c91d7c58ef52",
+      "bytes": 2055785,
+      "gitBlob": "65b3b77b33f9984602eab5c011ac51993a42ebb2",
+      "workingTreeEqualsFrozen": true
+    },
+    {
+      "path": "V6_BO/tests/private-risk-feishu-delivery.test.js",
+      "sha256": "6755e6afc4cb61dd5ab19cfcf968ae3dc23f73fe844fcde93acd3988d1ea93ff",
+      "bytes": 7866,
+      "gitBlob": "8ad960c800666ee7e734bef935c853bc5c4797c0",
+      "workingTreeEqualsFrozen": true
+    },
+    {
+      "path": "V6_BO/tests/phase4-private-notification-freshness.test.js",
+      "sha256": "8bf468b9dfa88b2d2df710ca17cbab7284c6902729fe665cf0b3ed2c76cfd46c",
+      "bytes": 3191,
+      "gitBlob": "f67b9d893d772d33f3c75739302025bf3748dcf3",
+      "workingTreeEqualsFrozen": true
+    },
+    {
+      "path": "V6_BO/tests/assistant-priority-queue.test.js",
+      "sha256": "1fba1dd34e33d6bbbd0e136d90cf094ec7811434d81dfbe8ab75d644f95bfb35",
+      "bytes": 11035,
+      "gitBlob": "add9dadd50478dc83a813983fac1aed350f2a4df",
+      "workingTreeEqualsFrozen": true
+    },
+    {
+      "path": "V6_BO/tests/feishu-transport-scheduler.test.js",
+      "sha256": "28ad8bbf3606ef6c647be711ca8f066d6b4b3d26b02e8614e45039f84ce40b2c",
+      "bytes": 16182,
+      "gitBlob": "d3a7a327f5dc634ec05fa665867c4c6782e8970e",
+      "workingTreeEqualsFrozen": true
+    },
+    {
+      "path": "V6_BO/tests/assistant-security-queue.test.js",
+      "sha256": "e652adf9d0391f3e019c636cecf495831071313e94089c55fd4b3961eb8648a8",
+      "bytes": 7579,
+      "gitBlob": "6dd398471f03cc536b6c94cff4750fbb2399f019",
+      "workingTreeEqualsFrozen": true
+    },
+    {
+      "path": "V6_BO/tests/assistant-send-authority.test.js",
+      "sha256": "8a8b7f6286440b4e9d1b6eefb0655bdb1aab46b815fc7171291d83d91f2826ea",
+      "bytes": 8937,
+      "gitBlob": "1e99f40e318b10d51a0aa4febd23966cb5b0bc91",
+      "workingTreeEqualsFrozen": true
+    }
+  ],
+  "ciEvidence": {
+    "jobUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/48746821447/job/149852928363",
+    "receiptPath": "V6_BO/docs/validation/digital-twin-20261211/integration-1010-merged.json",
+    "receiptSha256": "974c761ff5a3943b94306795a7757b801ba3f5084d7918d8106e2f2d4058a296",
+    "originalBackendTotals": {
+      "tests": 15331,
+      "passed": 15331,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "topLevelPlan": 15319,
+      "nestedTests": 12,
+      "jobUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/48746821447/job/149852928363",
+      "verbatimTotals": [
+        "2026-12-11T08:49:50.4638537Z # tests 15331",
+        "2026-12-11T08:49:50.4638862Z # pass 15331",
+        "2026-12-11T08:49:50.4639021Z # fail 0",
+        "2026-12-11T08:49:50.4639172Z # cancelled 0",
+        "2026-12-11T08:49:50.4639339Z # skipped 0"
+      ]
+    },
+    "rawPassExtractPath": "/workspace/scratch/e10-main-passed-lines.txt",
+    "rawPassExtractSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13",
+    "scope": "reuse exact selected pass lines from supplied e10 extract; does not rerun or independently authenticate remote CI; full scratch extract is not newly copied to Git"
+  },
+  "inheritedTests": [
+    {
+      "path": "V6_BO/tests/private-risk-feishu-delivery.test.js",
+      "frozenCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "declaredTests": 8,
+      "exactPassLines": [
+        {
+          "testTitle": "private risk digest never reveals symbol or personal text and rejects stale evidence",
+          "extractLine": 10483,
+          "verbatim": "ok 10483 - private risk digest never reveals symbol or personal text and rejects stale evidence"
+        },
+        {
+          "testTitle": "only explicit opt-in may call an official Feishu gateway, and same digest is never resent",
+          "extractLine": 10484,
+          "verbatim": "ok 10484 - only explicit opt-in may call an official Feishu gateway, and same digest is never resent"
+        },
+        {
+          "testTitle": "unknown network outcome is reserved and does not resend on process restart",
+          "extractLine": 10485,
+          "verbatim": "ok 10485 - unknown network outcome is reserved and does not resend on process restart"
+        },
+        {
+          "testTitle": "invalid webhook, linked state file, corrupt record and stale lock fail closed",
+          "extractLine": 10486,
+          "verbatim": "ok 10486 - invalid webhook, linked state file, corrupt record and stale lock fail closed"
+        },
+        {
+          "testTitle": "stale/unknown-only prices do not trigger network delivery",
+          "extractLine": 10487,
+          "verbatim": "ok 10487 - stale/unknown-only prices do not trigger network delivery"
+        },
+        {
+          "testTitle": "HTTP rejection cannot erase a contradictory or uncertain Feishu business receipt",
+          "extractLine": 10488,
+          "verbatim": "ok 10488 - HTTP rejection cannot erase a contradictory or uncertain Feishu business receipt"
+        },
+        {
+          "testTitle": "explicit 4xx rejection survives a missing or non-JSON body while 2xx malformed and 5xx stay unknown",
+          "extractLine": 10489,
+          "verbatim": "ok 10489 - explicit 4xx rejection survives a missing or non-JSON body while 2xx malformed and 5xx stay unknown"
+        },
+        {
+          "testTitle": "actual local HTTP 403 JSON reaches the original risk sender and remains unknown across a repeated call",
+          "extractLine": 10490,
+          "verbatim": "ok 10490 - actual local HTTP 403 JSON reaches the original risk sender and remains unknown across a repeated call"
+        }
+      ],
+      "executedThisProjection": false,
+      "interpretation": "existing isolated test pass, not production/real-device delivery"
+    },
+    {
+      "path": "V6_BO/tests/phase4-private-notification-freshness.test.js",
+      "frozenCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "declaredTests": 4,
+      "exactPassLines": [
+        {
+          "testTitle": "expiry during reservation fsync prevents transport and retains original dedup reservation",
+          "extractLine": 10226,
+          "verbatim": "ok 10226 - expiry during reservation fsync prevents transport and retains original dedup reservation"
+        },
+        {
+          "testTitle": "wall-clock rollback during the reservation does not allow a new critical push",
+          "extractLine": 10227,
+          "verbatim": "ok 10227 - wall-clock rollback during the reservation does not allow a new critical push"
+        },
+        {
+          "testTitle": "a valid earlier risk report cannot bypass the persisted latest send by changing critical identity",
+          "extractLine": 10228,
+          "verbatim": "ok 10228 - a valid earlier risk report cannot bypass the persisted latest send by changing critical identity"
+        },
+        {
+          "testTitle": "fresh new critical identity still bypasses ordinary cooldown but exact duplicates remain reserved",
+          "extractLine": 10229,
+          "verbatim": "ok 10229 - fresh new critical identity still bypasses ordinary cooldown but exact duplicates remain reserved"
+        }
+      ],
+      "executedThisProjection": false,
+      "interpretation": "existing isolated test pass, not production/real-device delivery"
+    },
+    {
+      "path": "V6_BO/tests/assistant-priority-queue.test.js",
+      "frozenCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "declaredTests": 12,
+      "exactPassLines": [
+        {
+          "testTitle": "all four priorities dispatch in order, preserving FIFO within each priority",
+          "extractLine": 622,
+          "verbatim": "ok 622 - all four priorities dispatch in order, preserving FIFO within each priority"
+        },
+        {
+          "testTitle": "legacy booleans remain urgent/ordinary and unknown priority values never gain urgency",
+          "extractLine": 623,
+          "verbatim": "ok 623 - legacy booleans remain urgent/ordinary and unknown priority values never gain urgency"
+        },
+        {
+          "testTitle": "overflow evicts the oldest message in the lowest eligible priority, not the next higher-priority message",
+          "extractLine": 624,
+          "verbatim": "ok 624 - overflow evicts the oldest message in the lowest eligible priority, not the next higher-priority message"
+        },
+        {
+          "testTitle": "a full queue never evicts a higher-priority message for a lower-priority arrival",
+          "extractLine": 625,
+          "verbatim": "ok 625 - a full queue never evicts a higher-priority message for a lower-priority arrival"
+        },
+        {
+          "testTitle": "pending P0 and legacy urgent messages are never evicted, including by another P0",
+          "extractLine": 626,
+          "verbatim": "ok 626 - pending P0 and legacy urgent messages are never evicted, including by another P0"
+        },
+        {
+          "testTitle": "equal ordinary priorities retain the original explicit oldest-drop behavior when full",
+          "extractLine": 627,
+          "verbatim": "ok 627 - equal ordinary priorities retain the original explicit oldest-drop behavior when full"
+        },
+        {
+          "testTitle": "reentrant eviction callbacks keep the queue bounded and cannot hide a later callback failure",
+          "extractLine": 628,
+          "verbatim": "ok 628 - reentrant eviction callbacks keep the queue bounded and cannot hide a later callback failure"
+        },
+        {
+          "testTitle": "priority never bypasses the original minimum interval after the previous attempt settles",
+          "extractLine": 629,
+          "verbatim": "ok 629 - priority never bypasses the original minimum interval after the previous attempt settles"
+        },
+        {
+          "testTitle": "a confirmed rate-limit retry preserves its active job, rechecks approval, and settles once",
+          "extractLine": 630,
+          "verbatim": "ok 630 - a confirmed rate-limit retry preserves its active job, rechecks approval, and settles once"
+        },
+        {
+          "testTitle": "revocation while waiting for a retry blocks transport even if the review reason contains HTTP 429",
+          "extractLine": 631,
+          "verbatim": "ok 631 - revocation while waiting for a retry blocks transport even if the review reason contains HTTP 429"
+        },
+        {
+          "testTitle": "unknown transport outcomes do not retry despite rate-limit words or a P0 priority",
+          "extractLine": 632,
+          "verbatim": "ok 632 - unknown transport outcomes do not retry despite rate-limit words or a P0 priority"
+        },
+        {
+          "testTitle": "a watchdog releases the queue as unknown and late callbacks cannot resettle or retry the message",
+          "extractLine": 633,
+          "verbatim": "ok 633 - a watchdog releases the queue as unknown and late callbacks cannot resettle or retry the message"
+        }
+      ],
+      "executedThisProjection": false,
+      "interpretation": "existing isolated test pass, not production/real-device delivery"
+    },
+    {
+      "path": "V6_BO/tests/feishu-transport-scheduler.test.js",
+      "frozenCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "declaredTests": 21,
+      "exactPassLines": [
+        {
+          "testTitle": "same-bot ordinary and OTP lanes share the 1200ms start interval without waiting for an ordinary receipt",
+          "extractLine": 6535,
+          "verbatim": "ok 6535 - same-bot ordinary and OTP lanes share the 1200ms start interval without waiting for an ordinary receipt"
+        },
+        {
+          "testTitle": "different bots have independent start capacity and shared stats disclose neither keys nor OTP text",
+          "extractLine": 6536,
+          "verbatim": "ok 6536 - different bots have independent start capacity and shared stats disclose neither keys nor OTP text"
+        },
+        {
+          "testTitle": "waiting P0 takes the next safe slot ahead of ordinary backlog, with FIFO within a priority",
+          "extractLine": 6537,
+          "verbatim": "ok 6537 - waiting P0 takes the next safe slot ahead of ordinary backlog, with FIFO within a priority"
+        },
+        {
+          "testTitle": "security expiry is rechecked after the shared wait, including the exact expiry boundary",
+          "extractLine": 6538,
+          "verbatim": "ok 6538 - security expiry is rechecked after the shared wait, including the exact expiry boundary"
+        },
+        {
+          "testTitle": "role, authority epoch, channel revision, destination, signing key and request changes revoke a waiting OTP",
+          "extractLine": 6539,
+          "verbatim": "ok 6539 - role, authority epoch, channel revision, destination, signing key and request changes revoke a waiting OTP"
+        },
+        {
+          "testTitle": "ordinary authorization and evidence checks run at the platform slot, after the queued wait",
+          "extractLine": 6540,
+          "verbatim": "ok 6540 - ordinary authorization and evidence checks run at the platform slot, after the queued wait"
+        },
+        {
+          "testTitle": "receipt watchdog begins only after the shared slot and cannot cause a ghost send while waiting",
+          "extractLine": 6541,
+          "verbatim": "ok 6541 - receipt watchdog begins only after the shared slot and cannot cause a ghost send while waiting"
+        },
+        {
+          "testTitle": "dispatch hooks reject once and ignore a delayed or duplicated permit after cancellation",
+          "extractLine": 6542,
+          "verbatim": "ok 6542 - dispatch hooks reject once and ignore a delayed or duplicated permit after cancellation"
+        },
+        {
+          "testTitle": "a throwing scheduling hook cannot cause a late send and a throw after permit cannot resettle the receipt",
+          "extractLine": 6543,
+          "verbatim": "ok 6543 - a throwing scheduling hook cannot cause a late send and a throw after permit cannot resettle the receipt"
+        },
+        {
+          "testTitle": "unknown ordinary results are never retried and late successful callbacks do not duplicate a settlement",
+          "extractLine": 6544,
+          "verbatim": "ok 6544 - unknown ordinary results are never retried and late successful callbacks do not duplicate a settlement"
+        },
+        {
+          "testTitle": "a delayed security acceptance cannot overwrite a watchdog unknown after shared admission",
+          "extractLine": 6545,
+          "verbatim": "ok 6545 - a delayed security acceptance cannot overwrite a watchdog unknown after shared admission"
+        },
+        {
+          "testTitle": "definite rate-limit retry reacquires shared capacity and rechecks evidence before another request",
+          "extractLine": 6546,
+          "verbatim": "ok 6546 - definite rate-limit retry reacquires shared capacity and rechecks evidence before another request"
+        },
+        {
+          "testTitle": "full shared queue preserves existing P0 and admits security ahead of the lowest ordinary job",
+          "extractLine": 6547,
+          "verbatim": "ok 6547 - full shared queue preserves existing P0 and admits security ahead of the lowest ordinary job"
+        },
+        {
+          "testTitle": "reentrant overflow callback cannot grow the queue beyond its bound or repeat a rejection",
+          "extractLine": 6548,
+          "verbatim": "ok 6548 - reentrant overflow callback cannot grow the queue beyond its bound or repeat a rejection"
+        },
+        {
+          "testTitle": "idle bot history is retained until the interval and then released instead of growing without bound",
+          "extractLine": 6549,
+          "verbatim": "ok 6549 - idle bot history is retained until the interval and then released instead of growing without bound"
+        },
+        {
+          "testTitle": "invalid or backward clocks fail closed, cancel pending slots and ignore stale timer callbacks",
+          "extractLine": 6550,
+          "verbatim": "ok 6550 - invalid or backward clocks fail closed, cancel pending slots and ignore stale timer callbacks"
+        },
+        {
+          "testTitle": "timer installation failure rejects pending work and cannot release an unsafe later slot",
+          "extractLine": 6551,
+          "verbatim": "ok 6551 - timer installation failure rejects pending work and cannot release an unsafe later slot"
+        },
+        {
+          "testTitle": "unexpected throwing dispatch is unknown, consumes its interval and never auto-retries",
+          "extractLine": 6552,
+          "verbatim": "ok 6552 - unexpected throwing dispatch is unknown, consumes its interval and never auto-retries"
+        },
+        {
+          "testTitle": "synchronous evidence or transport work cannot shorten the next actual request-start interval",
+          "extractLine": 6553,
+          "verbatim": "ok 6553 - synchronous evidence or transport work cannot shorten the next actual request-start interval"
+        },
+        {
+          "testTitle": "a transport that starts then throws a plain error reports unknown to upstream callbacks without leaking error text",
+          "extractLine": 6554,
+          "verbatim": "ok 6554 - a transport that starts then throws a plain error reports unknown to upstream callbacks without leaking error text"
+        },
+        {
+          "testTitle": "invalid scheduler requests and unsafe limits reject without evaluating arbitrary priority objects",
+          "extractLine": 6555,
+          "verbatim": "ok 6555 - invalid scheduler requests and unsafe limits reject without evaluating arbitrary priority objects"
+        }
+      ],
+      "executedThisProjection": false,
+      "interpretation": "existing isolated test pass, not production/real-device delivery"
+    },
+    {
+      "path": "V6_BO/tests/assistant-security-queue.test.js",
+      "frozenCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "declaredTests": 10,
+      "exactPassLines": [
+        {
+          "testTitle": "security traffic has a bounded independent lane while the ordinary queue is blocked",
+          "extractLine": 714,
+          "verbatim": "ok 714 - security traffic has a bounded independent lane while the ordinary queue is blocked"
+        },
+        {
+          "testTitle": "expiry, backwards clock, role epoch, channel replacement and request revocation block before any transport",
+          "extractLine": 715,
+          "verbatim": "ok 715 - expiry, backwards clock, role epoch, channel replacement and request revocation block before any transport"
+        },
+        {
+          "testTitle": "unknown transport results never become accepted and are not automatically retried",
+          "extractLine": 716,
+          "verbatim": "ok 716 - unknown transport results never become accepted and are not automatically retried"
+        },
+        {
+          "testTitle": "a clock rollback after an already observed admission time revokes the queued request",
+          "extractLine": 717,
+          "verbatim": "ok 717 - a clock rollback after an already observed admission time revokes the queued request"
+        },
+        {
+          "testTitle": "a late transport acceptance cannot change a watchdog unknown result into delivery success",
+          "extractLine": 718,
+          "verbatim": "ok 718 - a late transport acceptance cannot change a watchdog unknown result into delivery success"
+        },
+        {
+          "testTitle": "a full security lane rejects excess work without exposing or dropping existing pending codes",
+          "extractLine": 719,
+          "verbatim": "ok 719 - a full security lane rejects excess work without exposing or dropping existing pending codes"
+        },
+        {
+          "testTitle": "the original OTP issuer supplies exact expiry and revokes queued codes on rotation and successful redemption",
+          "extractLine": 720,
+          "verbatim": "ok 720 - the original OTP issuer supplies exact expiry and revokes queued codes on rotation and successful redemption"
+        },
+        {
+          "testTitle": "original OTP lockout and security-state invalidation revoke a still queued challenge",
+          "extractLine": 721,
+          "verbatim": "ok 721 - original OTP lockout and security-state invalidation revoke a still queued challenge"
+        },
+        {
+          "testTitle": "security admission requires a live challenge contract and does not round expiry from the displayed minute count",
+          "extractLine": 722,
+          "verbatim": "ok 722 - security admission requires a live challenge contract and does not round expiry from the displayed minute count"
+        },
+        {
+          "testTitle": "asynchronous challenge guards are rejected without an unhandled rejection or a later send",
+          "extractLine": 723,
+          "verbatim": "ok 723 - asynchronous challenge guards are rejected without an unhandled rejection or a later send"
+        }
+      ],
+      "executedThisProjection": false,
+      "interpretation": "existing isolated test pass, not production/real-device delivery"
+    },
+    {
+      "path": "V6_BO/tests/assistant-send-authority.test.js",
+      "frozenCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "declaredTests": 12,
+      "exactPassLines": [
+        {
+          "testTitle": "an approved P0 reaches the original private sender with ordinary quota exhausted and quiet hours active",
+          "extractLine": 724,
+          "verbatim": "ok 724 - an approved P0 reaches the original private sender with ordinary quota exhausted and quiet hours active"
+        },
+        {
+          "testTitle": "P1 P2 P3 continue to obey ordinary quota even with caller supplied manual force and urgent flags",
+          "extractLine": 725,
+          "verbatim": "ok 725 - P1 P2 P3 continue to obey ordinary quota even with caller supplied manual force and urgent flags"
+        },
+        {
+          "testTitle": "P1 cannot bypass quiet hours through force or manual and releases its unused ordinary reservation",
+          "extractLine": 726,
+          "verbatim": "ok 726 - P1 cannot bypass quiet hours through force or manual and releases its unused ordinary reservation"
+        },
+        {
+          "testTitle": "fabricated, serialized, replayed or other-authority capabilities never acquire quota exemption",
+          "extractLine": 727,
+          "verbatim": "ok 727 - fabricated, serialized, replayed or other-authority capabilities never acquire quota exemption"
+        },
+        {
+          "testTitle": "an issued capability is bound to exact original content and cannot be repurposed",
+          "extractLine": 728,
+          "verbatim": "ok 728 - an issued capability is bound to exact original content and cannot be repurposed"
+        },
+        {
+          "testTitle": "a valid private capability cannot be redirected to a public route or a different event",
+          "extractLine": 729,
+          "verbatim": "ok 729 - a valid private capability cannot be redirected to a public route or a different event"
+        },
+        {
+          "testTitle": "P0 labels without a current approving review or with altered source policy cannot issue a capability",
+          "extractLine": 730,
+          "verbatim": "ok 730 - P0 labels without a current approving review or with altered source policy cannot issue a capability"
+        },
+        {
+          "testTitle": "revocation, changed rule version, changed ownership and expiry while queued block transport recheck",
+          "extractLine": 731,
+          "verbatim": "ok 731 - revocation, changed rule version, changed ownership and expiry while queued block transport recheck"
+        },
+        {
+          "testTitle": "unknown receipt settlement guard and clock rollback cannot authorize another attempt",
+          "extractLine": 732,
+          "verbatim": "ok 732 - unknown receipt settlement guard and clock rollback cannot authorize another attempt"
+        },
+        {
+          "testTitle": "expiry during the existing guard or synchronous policy evaluation is rejected at the later real clock",
+          "extractLine": 733,
+          "verbatim": "ok 733 - expiry during the existing guard or synchronous policy evaluation is rejected at the later real clock"
+        },
+        {
+          "testTitle": "missing identity report private route or asynchronous original guards fail closed",
+          "extractLine": 734,
+          "verbatim": "ok 734 - missing identity report private route or asynchronous original guards fail closed"
+        },
+        {
+          "testTitle": "primary role and private-channel readiness remain effective for approved P0",
+          "extractLine": 735,
+          "verbatim": "ok 735 - primary role and private-channel readiness remain effective for approved P0"
+        }
+      ],
+      "executedThisProjection": false,
+      "interpretation": "existing isolated test pass, not production/real-device delivery"
+    }
+  ],
+  "inheritedPassLineCount": 67,
+  "layers": [
+    {
+      "id": "shared-queue",
+      "name": "共享串行队列",
+      "proved": "原queue按优先级/FIFO/上限/间隔/有限重试/看门狗执行；send不按文本或股票身份去重",
+      "boundary": "重复payload洪峰只说明该组件没有内置合并，不能据此断言系统无上游去重；beforeSend是调用方检查接口，不是通用TTL策略",
+      "tests": [
+        "V6_BO/tests/assistant-priority-queue.test.js"
+      ],
+      "source": [
+        {
+          "path": "V6_BO/feishuq.js",
+          "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+          "startLine": 157,
+          "anchor": "function send(text, cb, opts)",
+          "verbatim": [
+            "  function send(text, cb, opts) {",
+            "    // Do not pass message text, webhook credentials, OTPs or callback payloads",
+            "    // into trace metadata. The existing bounded ring controls diagnostic cost.",
+            "    const job = { text, cb, priority: queuePriority(opts ? opts.priority : undefined),beforeSend:opts&&typeof opts.beforeSend==='function'?opts.beforeSend:null,",
+            "      queueSpan:trace.begin('notification.queue') };",
+            "    if (st.q.length >= maxQ) {",
+            "      // The queue is ordered by priority and then arrival. Evict the oldest",
+            "      // member of the lowest eligible level, never a higher-priority job or P0.",
+            "      const lowest = st.q[st.q.length - 1].priority;",
+            "      const index = lowest > 0 && lowest >= job.priority",
+            "        ? st.q.findIndex(item => item.priority === lowest) : -1;",
+            "      st.dropped++;"
+          ]
+        },
+        {
+          "path": "V6_BO/feishuq.js",
+          "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+          "startLine": 126,
+          "anchor": "if (typeof job.beforeSend === 'function')",
+          "verbatim": [
+            "      if (typeof job.beforeSend === 'function') {",
+            "        try {",
+            "          const reviewed=job.beforeSend();",
+            "          if(reviewed!==true && (!reviewed || reviewed.ok!==true)) { finish(false,reviewed&&reviewed.why||'派发前审核未通过',true,'blocked');return; }",
+            "        } catch (_) { finish(false,'派发前审核不可用',true,'blocked');return; }",
+            "      }",
+            "      try {"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manual-risk-digest",
+      "name": "手工持仓风险摘要独立CLI",
+      "proved": "CLI显式--send与本机同意开关；本地pending-unknown预留、锁/持久历史/摘要身份去重；报告asOf及发送中消耗的原15秒时效；未知不自动重试",
+      "boundary": "sendPrivateRiskSummary经独立CLI调用fetchImpl；e10 server没有调用它。15秒只属于这份手工报告/发送合同，不能套到所有消息或共享队列。gatewayAccepted不是设备收到，deliveredToDevice:false不是设备确认未收到",
+      "tests": [
+        "V6_BO/tests/private-risk-feishu-delivery.test.js",
+        "V6_BO/tests/phase4-private-notification-freshness.test.js"
+      ],
+      "source": [
+        {
+          "path": "V6_BO/src/core/private-risk-feishu-delivery.js",
+          "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+          "startLine": 29,
+          "anchor": "now-observed>15000",
+          "verbatim": [
+            " if(!Number.isFinite(observed)||observed>now||now-observed>15000||",
+            "   chinaDay(now)!==chinaDay(observed))throw Error('风险评估已经过期');",
+            " const alerts=report.alerts;"
+          ]
+        },
+        {
+          "path": "V6_BO/src/core/private-risk-feishu-delivery.js",
+          "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+          "startLine": 201,
+          "anchor": "status:'pending-unknown',at:now",
+          "verbatim": [
+            "   status:'pending-unknown',at:now,critical:summary.counts.critical,",
+            "   eventIdentityVersion:2,criticalEventKeys:summary.criticalEventKeys};",
+            "  // Retain today's complete history. Drop only older days when space is needed.",
+            "  const older=prior.filter(x=>x.day!==summary.day).slice(-(MAX_HISTORY-1-today.length));"
+          ]
+        },
+        {
+          "path": "V6_BO/src/core/private-risk-feishu-delivery.js",
+          "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+          "startLine": 178,
+          "anchor": "const matching=prior.find",
+          "verbatim": [
+            "  const matching=prior.find(x=>x.day===summary.day&&",
+            "   (x.fingerprint===summary.fingerprint||",
+            "    x.eventIdentityVersion===undefined&&x.fingerprint===summary.aggregateFingerprint||",
+            "    x.legacy===true&&x.fingerprint===summary.legacyFingerprint));",
+            "  if(matching)",
+            "   return {status:'deduplicated-'+matching.status,canTrade:false,",
+            "    gatewayAccepted:matching.eventIdentityVersion===2&&matching.status==='gateway-accepted',deliveredToDevice:false,",
+            "    previousGatewayAccepted:matching.status==='gateway-accepted',",
+            "    legacyIdentityUnverified:matching.eventIdentityVersion===undefined,",
+            "    counts:summary.counts};",
+            "  const today=prior.filter(x=>x.day===summary.day);"
+          ]
+        },
+        {
+          "path": "V6_BO/scripts/private-risk-notify.js",
+          "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+          "startLine": 23,
+          "anchor": "return sendPrivateRiskSummary",
+          "verbatim": [
+            " return sendPrivateRiskSummary({report,webhookUrl:env.V6_FEISHU_WEBHOOK,",
+            "  stateFile,fetchImpl,enableDelivery:send});"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shared-start-scheduler",
+      "name": "按机器人共享出站时隙",
+      "proved": "同机器人共享1200ms请求开始间隔；不同机器人独立。scheduler只管开始容量，不等待某lane的网络回执；授权/时效由各调用方检查",
+      "boundary": "原fixture有注入的时钟/队列参数，不是新5000洪峰或真实Feishu承载验证。普通hung回执不占OTP下一时隙的证明只覆盖独立lane结构",
+      "tests": [
+        "V6_BO/tests/feishu-transport-scheduler.test.js"
+      ],
+      "source": [
+        {
+          "path": "V6_BO/src/server/feishu-transport-scheduler.js",
+          "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+          "startLine": 5,
+          "anchor": "shares only request-start capacity",
+          "verbatim": [
+            "// This gate shares only request-start capacity. Each caller keeps its own",
+            "// queue, receipt watchdog and authorization checks; a hung ordinary request",
+            "// must not hold the security lane's next available platform slot."
+          ]
+        },
+        {
+          "path": "V6_BO/src/server/feishu-transport-scheduler.js",
+          "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+          "startLine": 79,
+          "anchor": "function schedule({key",
+          "verbatim": [
+            "  function schedule({key,priority='P2',run,reject:rejected}={}){",
+            "    const job={priority:rank(priority),run,reject:typeof rejected==='function'?rejected:()=>{},settled:false};",
+            "    if(faulted){reject(job,'飞书出站调度不可用，未发送');return false;}"
+          ]
+        },
+        {
+          "path": "V6_BO/server.js",
+          "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+          "startLine": 11604,
+          "anchor": "const feishuTransportScheduler=",
+          "verbatim": [
+            "const feishuTransportScheduler=require('./src/server/feishu-transport-scheduler').createFeishuTransportScheduler({minGap:1200});",
+            "const _fsQueue = FSQ.createQueue("
+          ]
+        }
+      ]
+    },
+    {
+      "id": "security-otp-lane",
+      "name": "OTP独立安全队列",
+      "proved": "安全lane默认maxQ20/retry0/guard10秒；P0、原challenge精确expiresAt及角色/配置/通道/isCurrent在派发前复核；server的pushVerifyCode接入",
+      "boundary": "OTP不是股票/重大市场风险。安全lane与业务私密队列是不同queue实例，只有transportScheduler共享；不能拿OTP优先级与到期测试签市场风险时效/不阻塞",
+      "tests": [
+        "V6_BO/tests/feishu-transport-scheduler.test.js",
+        "V6_BO/tests/assistant-security-queue.test.js"
+      ],
+      "source": [
+        {
+          "path": "V6_BO/src/server/feishu-security-queue.js",
+          "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+          "startLine": 31,
+          "anchor": "minGap:1200,maxQ:20,retry:0,guardMs:10000",
+          "verbatim": [
+            "  },{minGap:1200,maxQ:20,retry:0,guardMs:10000,...queueOptions,now,",
+            "    ...(transportScheduler?{scheduleAttempt:(job,attempt)=>transportScheduler.schedule({key:job.lease.id,...attempt})}:{})});",
+            ""
+          ]
+        },
+        {
+          "path": "V6_BO/src/server/feishu-security-queue.js",
+          "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+          "startLine": 46,
+          "anchor": "at>=expiresAt",
+          "verbatim": [
+            "        if(!stamp(at)||at<lastCheckedAt||at>=expiresAt||!current||",
+            "          Object.keys(captured).some(key=>captured[key]!==current[key]))throw Error('security lease revoked');",
+            "        lastCheckedAt=at;",
+            "        const active=isCurrent();",
+            "        if(active&&typeof active.then==='function')Promise.resolve(active).catch(()=>{});"
+          ]
+        },
+        {
+          "path": "V6_BO/server.js",
+          "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+          "startLine": 23530,
+          "anchor": "function feishuSecurityQueue()",
+          "verbatim": [
+            "function feishuSecurityQueue() {",
+            "  return _feishuSecurityQueue??=require('./src/server/feishu-security-queue').createFeishuSecurityQueue({",
+            "    channel:()=>feishuChannel('private'),",
+            "    authority:()=>{",
+            "      const current=feishuProbeAuthority();",
+            "      return current?{primary:true,epoch:current.epoch,revision:current.revision}:{primary:false};",
+            "    },",
+            "    transportScheduler:feishuTransportScheduler,",
+            "    send:(id,secret,text)=>feishuProbeSend(id,secret,text)",
+            "  });"
+          ]
+        },
+        {
+          "path": "V6_BO/server.js",
+          "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+          "startLine": 23555,
+          "anchor": "return feishuSecurityQueue().send",
+          "verbatim": [
+            "  return feishuSecurityQueue().send({text:secText,expiresAt:dispatchGuard?.expiresAt,isCurrent:dispatchGuard?.isCurrent},state => {",
+            "    const status=['accepted','failed','blocked','unknown'].includes(state)?state:'unknown';",
+            "    if (typeof onDelivery === 'function') onDelivery(status);",
+            "    const note = status === 'accepted' ? '网关已受理，设备送达待确认' :",
+            "      status === 'failed' ? '私密发送失败' : status === 'blocked' ? '请求、时效或私密通道已失效，未发送' : '网关状态未知';",
+            "    pushLog('验证码(私密飞书)', '[验证码已隐藏]', { channel: '飞书·私密', note });",
+            "  });"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "business-private-queue",
+      "name": "原业务/助理P0私密通道",
+      "proved": "获原review一次性批准的助理能力决定priority/beforeSend；pushAll走feishuSendPrivate→_fsPrivateQueue→同一transportScheduler，account_otp被助理准入排除",
+      "boundary": "这是业务queue而非OTP独立lane。原P0发送授权测试的A08 system_alert是受控工程样例，不能借此证明所有市场重大风险producer已获P0、其正式TTL一致或排队后必发。活动普通job/有限重试仍保留该业务queue槽位",
+      "tests": [
+        "V6_BO/tests/assistant-send-authority.test.js"
+      ],
+      "source": [
+        {
+          "path": "V6_BO/src/server/assistant-send-authority.js",
+          "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+          "startLine": 60,
+          "anchor": "policy.sourcePolicy.purpose==='account_otp'",
+          "verbatim": [
+            "        !policy.sourcePolicy||policy.sourcePolicy.purpose==='account_otp'||",
+            "        options.expiresAt>policy.expiresAt||options.expiresAt>options.assistantReport.expiresAt)return null;"
+          ]
+        },
+        {
+          "path": "V6_BO/server.js",
+          "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+          "startLine": 11086,
+          "anchor": "priority:_assistantGrant.priority",
+          "verbatim": [
+            "    opts={...opts,private:true,public:false,manual:false,priority:_assistantGrant.priority,",
+            "      pushPolicy:_assistantGrant.policy.sourcePolicy,beforeSend:_assistantGrant.beforeSend};"
+          ]
+        },
+        {
+          "path": "V6_BO/server.js",
+          "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+          "startLine": 11242,
+          "anchor": "feishuSendPrivate(text, {...opts",
+          "verbatim": [
+            "    feishuSendPrivate(text, {...opts, manual:_manual,",
+            "      // The body has already been rewritten before a historical observation",
+            "      // enters this queue. A current recommendation remains current and must",
+            "      // still pass the upstream queue's 15-second quote recheck.",
+            "      forceHistoricalObservation:opts.forceHistoricalObservation||delivery.kind==='historical-trigger-observation',",
+            "      ...((delivery.newsRows)?{newsRecommendationRows:delivery.newsRows}:{}),",
+            "      beforeSend:_newsBeforeSend||undefined}).then(r => {"
+          ]
+        },
+        {
+          "path": "V6_BO/server.js",
+          "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+          "startLine": 11622,
+          "anchor": "const _fsPrivateQueue = FSQ.createQueue",
+          "verbatim": [
+            "const _fsPrivateQueue = FSQ.createQueue(",
+            "  (job, cb) => {",
+            "    if (isReplica() && !job.options.manual) return cb(false, '本实例已切为副本，排队消息未发送');"
+          ]
+        },
+        {
+          "path": "V6_BO/server.js",
+          "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+          "startLine": 11646,
+          "anchor": "scheduleAttempt:(job,attempt)=>feishuTransportScheduler.schedule",
+          "verbatim": [
+            "    scheduleAttempt:(job,attempt)=>feishuTransportScheduler.schedule({key:job.id,...attempt}),",
+            "    log: { warn: m => console.warn('[feishu-private] ' + m), error: m => console.error('[feishu-private] ' + m) } }"
+          ]
+        }
+      ]
+    }
+  ],
+  "coverage": [
+    {
+      "item": "62.c",
+      "state": "partial-inherited-component-evidence",
+      "proved": "手工摘要本地去重/unknown预留已有测试；共享queue无内置文本去重",
+      "remaining": "正式各producer身份/跨实例/跨通道/洪峰下完整去重，沿C/A原owner"
+    },
+    {
+      "item": "62.e",
+      "state": "partial-inherited-component-evidence",
+      "proved": "手工15秒、OTP原expiresAt、助理当前授权/到期检查分别已有证据",
+      "remaining": "各市场风险真实producer正式时效合同与排队复核不能由任意实验TTL替代"
+    },
+    {
+      "item": "62.f",
+      "state": "partial-inherited-interface-evidence",
+      "proved": "OTP独立lane/共享时隙，业务P0优先级与授权接口分别有证据",
+      "remaining": "重大市场风险实际producer归类、业务queue活动普通job/重试影响、正式TTL及全链交付未完整签收"
+    },
+    {
+      "item": "70.a/70.b",
+      "state": "not-fully-evaluated",
+      "proved": "组件未知/看门狗/到期/撤权路径已有隔离证据",
+      "remaining": "没有本轮极端市场+网络+积压+存储+通知同时故障的新复合实测，不签整体生存"
+    },
+    {
+      "item": "70.c",
+      "state": "this-projection-isolated-read-only",
+      "proved": "本投影仅本地Git/文本/摘要，不运行旧JS/测试或通知，不触生产",
+      "remaining": "不代签所有历史/后续生产故障测试授权"
+    }
+  ],
+  "newFloodInterpretationBoundary": "20条P0的最后一次模拟尝试为24000虚拟ms，该情景没有正式时效hook；模拟接受不能称正式风险全部有效发送/设备收到，也不能把手工15秒硬套该队列。",
+  "owners": {
+    "DTL": "原条款隔离实验/证据复用",
+    "C": "正式producer语义、接线/发布/端到端合同",
+    "A": "安全OTP/授权与真实生产安全",
+    "D": "复用本分层数据展示，不在本线新建UI"
+  },
+  "protectedLoadEvidence": [
+    {
+      "path": "scan-limit-baseline-plan.json",
+      "sha256": "fd44a81a35a1b98d2c0e825d4246e1614e180250fe329598937e73f82d81a72b"
+    },
+    {
+      "path": "scan-limit-baseline-receipt.json",
+      "sha256": "8bd143ff0f549814f89de56d5481c909bd0ddf6c06bbd0face155adeeae567c8"
+    },
+    {
+      "path": "scan-limit-baseline-result.json",
+      "sha256": "2d4fd98cdce03c7d0a136ee7d872d5ad302cd8e211e0aefae1ad91f21e7e41ed"
+    },
+    {
+      "path": "scan-limit-baseline-up-9000.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "scan-limit-baseline-up-9000.stdout.log",
+      "sha256": "ee7665efc678957d13e90eaafb20576dfc3f18d84fa9af1487d0bb94ac2608bf"
+    },
+    {
+      "path": "scan-limit-child.cjs",
+      "sha256": "4888098b4e3c9bec814480c19f177663d992dcabc0ff6464bc8b72685219b23f"
+    },
+    {
+      "path": "scan-limit.md",
+      "sha256": "fbdea94226b0013f729b58eb3bf1686be6af0060cedb6037f215e1fa17fe39a1"
+    },
+    {
+      "path": "scan-limit.py",
+      "sha256": "c06e0f3388f911c14972926dc54e6bf687b771713c798c9ee519df19e768b822"
+    }
+  ],
+  "execution": {
+    "javascriptExecuted": 0,
+    "testsExecuted": 0,
+    "queueRuns": 0,
+    "notificationsSent": 0,
+    "networkRequests": 0,
+    "operations": "Python standard library + local Git read only"
+  },
+  "canTrade": false,
+  "canNotify": false,
+  "productionChanged": false,
+  "markdownSha256": "e7e4cb01618d766765e27eb60eae4cf659b128614d2b2a27259829769ee6a4eb"
+}
