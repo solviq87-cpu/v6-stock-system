@@ -1,3 +1,5 @@
+A独审成果收口：原两份合成反例移入docs/validation/fayo-independent-followup-20261210/tools，去Cloud绝对路径；从无关cwd核对指定754763bd检出与既有baseline逐字段一致，边界未知拒绝，不重跑业务。既有私有原件/本机证据已保存个人私有Library，固定标题「绯曜 FAYO 独立审计私有证据存档」，145成员/本地逐项与服务回执摘要一致，无共享授权；不是生产恢复认证。原995/1002门禁继承，1003由C修复/A只读复核；凭据闸门/持久化C未开始，A-2301/私有日志原owner，完整恢复与生产仍阻塞。准确本PR门禁/正常合并另验，无部署/重启/实发/拓权/增费。
+
 AUD-BACKUP-BOUNDED-READ-02：接dev477382d8，仅离线advanced-safety-operations预检record/readSpec复用原disaster-recovery.captureBytes。旧源/清单增长实际读33554433/1048577B，两种路径替换均未拒绝，4/4反例失败；新4+原11为15/15、零失败/跳过/取消，语法/diff通过。原共享读器、账户锁、加密/恢复合同与预算未改。准确PR门禁/正常合并另验；不代18域恢复、历史缩水归因或生产验收，无生产操作/新增费用。
 
 > 2026-12-10 · 盘中正式技术信号候选：接dev3c79ac15，修复正式行冻结忽略显式新闻依赖选项及govTake上游无条件完整快照阻断；六个原技术入口、similar/abmove中央类型按原规则独立审核，未知覆盖仍记unknown、已知风险/档案门禁不撤。并修冲板/起涨同步未发锁不退、起涨跨日永久去重。113/113定向、server语法/diff通过，准确完整门禁/合并及生产待验。详见docs/validation/fayo-system-health-20261210/INTRADAY_NEWS_DEPENDENCY.md。未发送、交易或新增费用；422资金与完整恢复仍未解决。
