@@ -11,6 +11,13 @@ const { assertUnadjustedExecutionPriceBasis } = require('./historical-execution-
 const { isTestSample, isLearningTestSample, sampleMatches } = require('./sample-quality.js');
 const { isDeepStrictEqual } = require('node:util');
 const finite = x => typeof x === 'number' && Number.isFinite(x);
+// Missing indexed observations must not disappear from sums, sample counts or
+// CSCV block boundaries. Prototype values do not constitute supplied evidence.
+function denseArray(xs, accepts) {
+  if (!Array.isArray(xs)) return false;
+  for (let i = 0; i < xs.length; i++) if (!Object.hasOwn(xs, i) || !accepts(xs[i])) return false;
+  return true;
+}
 const date = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) && Number.isFinite(Date.parse(x)) && new Date(x).toISOString().slice(0, 10) === x;
 const stamp = x => Number.isSafeInteger(x) && x >= 0 && x <= 8640000000000000 - 86400000;
 const hash = x => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -348,8 +355,8 @@ function inverseNormal(p) {
 }
 function sharpe(xs) { const v = variance(xs), m = mean(xs); return finite(v) && v > 0 && finite(m) ? m / Math.sqrt(v) : null; }
 function deflatedSharpe({ returns, trialSharpes, independentTrials, completeTrialHistory = false, independentObservations = false } = {}) {
-  if (!Array.isArray(returns) || returns.length > 10000 || returns.some(x => !finite(x)) ||
-      !Array.isArray(trialSharpes) || trialSharpes.length > 10000 || trialSharpes.some(x => !finite(x)) ||
+  if (!Array.isArray(returns) || returns.length > 10000 || !denseArray(returns, finite) ||
+      !Array.isArray(trialSharpes) || trialSharpes.length > 10000 || !denseArray(trialSharpes, finite) ||
       !Number.isSafeInteger(independentTrials) || independentTrials < 1 || independentTrials > 10000) throw Error('DSR 数值参数无效');
   if (!completeTrialHistory || !independentObservations || trialSharpes.length < independentTrials || returns.length < 30)
     return unavailable('需要完整试验收益、明确有效独立试验数及至少 30 个非重叠独立观测');
@@ -380,7 +387,7 @@ function combinations(n, k, from = 0, prefix = [], out = []) {
  * Exact ties use mid-ranks and average all tied IS winners, avoiding column-order bias. */
 function probabilityOfBacktestOverfitting({ matrix, blocks = 8, completeTrialHistory = false, independentObservations = false } = {}) {
   if (!Array.isArray(matrix) || matrix.length > 10000 || !Number.isInteger(blocks) || blocks < 4 || blocks > 10 || blocks % 2 ||
-      matrix.some(r => !Array.isArray(r) || r.length < 1 || r.length > 100 || r.some(x => !finite(x))) ||
+      !denseArray(matrix, r => Array.isArray(r) && r.length >= 1 && r.length <= 100 && denseArray(r, finite)) ||
       matrix.some(r => r.length !== matrix[0].length)) throw Error('PBO 共同收益矩阵无效');
   if (!completeTrialHistory || !independentObservations || matrix.length < blocks * 4 || matrix.length % blocks || matrix[0]?.length < 2)
     return unavailable('需要完整候选、非重叠同步收益及可等分为偶数区块的至少每块 4 个观测');
@@ -405,7 +412,7 @@ function probabilityOfBacktestOverfitting({ matrix, blocks = 8, completeTrialHis
     limitations: ['条件概率针对所披露的搜索空间；缺少被淘汰试验会低估选择风险', '输入必须是不重叠同期收益，不接受重叠标签冒充独立日收益'] });
 }
 function blockBootstrap(values, { seed = 20261126, blockLength = 5, replications = 500, confidence = .95 } = {}) {
-  if (!Array.isArray(values) || values.length > 10000 || values.some(x => !finite(x)) || !Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff ||
+  if (!Array.isArray(values) || values.length > 10000 || !denseArray(values, finite) || !Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff ||
       !Number.isInteger(blockLength) || blockLength < 1 || !Number.isInteger(replications) || replications < 100 || replications > 5000 || !finite(confidence) || confidence <= .5 || confidence >= 1)
     throw Error('区块 bootstrap 参数无效');
   if (values.length < 30 || blockLength * 2 > values.length) return unavailable('至少需要 30 个同期观测及两个完整区块');
