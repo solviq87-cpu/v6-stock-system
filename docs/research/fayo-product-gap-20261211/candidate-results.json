@@ -1,0 +1,17 @@
+{
+  "mode": "offline-candidate-boundary-check",
+  "checks": [
+    "missing-market-is-unknown",
+    "registry-is-not-feed-authorization",
+    "unknown-upstream-rejected",
+    "similar-without-archive-is-unknown",
+    "missing-screen-is-not-zero-scanned",
+    "export-preserves-read-only-scope",
+    "existing-similarity-engine-importable"
+  ],
+  "passed": 7,
+  "integrationStatus": "pending-integration",
+  "localModelConfigured": false,
+  "inferenceTested": false,
+  "productionCertified": false
+}
