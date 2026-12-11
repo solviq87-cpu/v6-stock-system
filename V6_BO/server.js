@@ -6801,7 +6801,7 @@ function buildAuctionAlertMessage(au, manual) {
   if (L) msg += `板块来源记载领涨（非个股推荐）: ${L.leaderName}(${L.leaderCode}) ${L.leaderPct == null ? '—' : (L.leaderPct > 0 ? '+' : '') + L.leaderPct + '%'}\n  板块【${L.sector}】主力净流入${Number.isFinite(L.sectorInflow)?(L.sectorInflow/1e8).toFixed(1)+'亿':'待核验'} 板内上涨${L.upCount == null ? '—' : L.upCount}/${L.totalCount == null ? '—' : L.totalCount}\n`;
   const strong = reviewedRows(au.strong).slice(0, 8);
   if (strong.length) msg += '【竞价强势】\n' + strong.map(x =>
-    `▪ ${x.name}(${x.code}) 竞价${x.auctionPct > 0 ? '+' : ''}${x.auctionPct}% 主力${x.mainInflow >= 1e8 ? (x.mainInflow / 1e8).toFixed(1) + '亿' : Math.round(x.mainInflow / 1e4) + '万'}\n  ${pickLogic(x)}`).join('\n')
+    `▪ ${x.name}(${x.code}) 竞价${x.auctionPct > 0 ? '+' : ''}${x.auctionPct}% 主力${!Number.isFinite(x.mainInflow)?'未知':Math.abs(x.mainInflow)>=1e8?(x.mainInflow/1e8).toFixed(1)+'亿':Math.abs(x.mainInflow)>=1e4?Math.round(x.mainInflow/1e4)+'万':x.mainInflow+'元'}\n  ${pickLogic(x)}`).join('\n')
     + (isLate ? `\n（以上涨幅为 ${_tm} 快照，非开盘竞价初值）\n` : '\n');
   const secs = (au.sectors || []).slice(0, 5);
   if (secs.length) msg += '\n【板块异动】\n' + secs.map(x =>
@@ -20306,7 +20306,7 @@ function scanYiErAuction() {
       ...reviewSnapshotFields(a),
       code: a.code, name: a.name, price: a.price,
       auctionPct: a.auctionPct || 0, auctionAmount: a.auctionAmount || 0,
-      mainPct: a.mainPct || 0, mainInflow: a.mainInflow || 0,
+      mainPct: a.mainPct || 0, mainInflow: typeof a.mainInflow==='number'&&Number.isFinite(a.mainInflow)?a.mainInflow:null,
       sector: p.sector, role: p.role, prob, strong,
       score: zi ? zi.score : 0, reason: zi ? zi.reason : '',
     });
@@ -20324,8 +20324,8 @@ function buildYiErAuctionMessage(items) {
   items.forEach((x, i) => {
     const amt = !Number.isFinite(x.auctionAmount) ? '待核验' : x.auctionAmount >= 1e8 ? (x.auctionAmount / 1e8).toFixed(2) + '亿'
       : x.auctionAmount >= 1e4 ? Math.round(x.auctionAmount / 1e4) + '万' : (x.auctionAmount || 0) + '元';
-    const mi = x.mainInflow >= 1e8 ? (x.mainInflow / 1e8).toFixed(2) + '亿'
-      : x.mainInflow >= 1e4 ? Math.round(x.mainInflow / 1e4) + '万' : (x.mainInflow || 0) + '元';
+    const mi = !Number.isFinite(x.mainInflow)?'未知':Math.abs(x.mainInflow)>=1e8?(x.mainInflow/1e8).toFixed(2)+'亿'
+      : Math.abs(x.mainInflow)>=1e4?Math.round(x.mainInflow/1e4)+'万':x.mainInflow+'元';
     msg += `\n${i + 1}️⃣ ${x.name}(${x.code}) 竞价${x.auctionPct > 0 ? '+' : ''}${x.auctionPct}% 额${amt} 主力${x.mainInflow > 0 ? '+' : ''}${mi}\n`;
     msg += `   🎯 涨停推断概率 ${x.prob}%${probTag('ztToday', x.prob)} · 竞价分 ${x.score}\n`;
     msg += `   📌 ${x.strong ? '竞价极强·大概率连板' : '竞价积极·关注开盘承接'}\n`;
@@ -21805,12 +21805,12 @@ async function init() {
         if (L) m += `\n板块来源记载领涨（非个股推荐）: ${L.leaderName}(${L.leaderCode}) ${L.leaderPct == null ? '—' : (L.leaderPct > 0 ? '+' : '') + L.leaderPct + '%'}\n  板块【${L.sector}】主力净流入${Number.isFinite(L.sectorInflow)?(L.sectorInflow/1e8).toFixed(1)+'亿':'待核验'} 板内上涨${L.upCount == null ? '—' : L.upCount}/${L.totalCount == null ? '—' : L.totalCount}\n`;
         const strong = reviewedRows(au.strong).slice(0, 5);
         if (strong.length) m += '\n【竞价强势 Top5】\n' + strong.map(x =>
-          `▪ ${x.name}(${x.code}) ${x.auctionPct > 0 ? '+' : ''}${x.auctionPct}% 主力${x.mainInflow >= 1e8 ? (x.mainInflow / 1e8).toFixed(1) + '亿' : Math.round(x.mainInflow / 1e4) + '万'}`).join('\n') + '\n';
+          `▪ ${x.name}(${x.code}) ${x.auctionPct > 0 ? '+' : ''}${x.auctionPct}% 主力${!Number.isFinite(x.mainInflow)?'未知':Math.abs(x.mainInflow)>=1e8?(x.mainInflow/1e8).toFixed(1)+'亿':Math.abs(x.mainInflow)>=1e4?Math.round(x.mainInflow/1e4)+'万':x.mainInflow+'元'}`).join('\n') + '\n';
         const secs = (au.sectors || []).slice(0, 3);
         if (secs.length) m += '\n【板块异动】\n' + secs.map(x =>
           `▪ ${x.name} ${x.pct > 0 ? '+' : ''}${x.pct}% 领涨:${x.leader}`).join('\n');
-        m += `\n有效样本 ${rc} 只 · 快照 ${au.time} · 涨停推断见 9:25 定稿
-        m += auctionFrontRunNote(au.time);`;
+        m += `\n有效样本 ${rc} 只 · 快照 ${au.time} · 涨停推断见 9:25 定稿\n`;
+        m += auctionFrontRunNote(au.time);
         // ⛔ hg 轮：先发后置位（与 9:25 定稿/复盘同一修法，_test_push_flag 钉死的老规矩）——
         //    旧写法先把 auctionPrevDate 打成今天再推：被条数闸门一拦，当天预览就没了，
         //    且 9:25 之后窗口关闭再也不补。pushAll 被拦下时返回 true（不会自行解除的闸门），

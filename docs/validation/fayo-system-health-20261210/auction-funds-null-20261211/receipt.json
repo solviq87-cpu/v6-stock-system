@@ -23,5 +23,21 @@
   "deployed": false,
   "oldArchiveModified": false,
   "strategyThresholdChanged": false,
-  "notificationSent": false
+  "notificationSent": false,
+  "messageBoundary": {
+    "before": {
+      "tests": 3,
+      "pass": 0,
+      "fail": 3
+    },
+    "afterWithOriginalConsumers": {
+      "tests": 35,
+      "pass": 35,
+      "fail": 0,
+      "skip": 0,
+      "cancel": 0
+    },
+    "previewTemplateLiteralCorrected": true,
+    "externalTransportCalled": false
+  }
 }
