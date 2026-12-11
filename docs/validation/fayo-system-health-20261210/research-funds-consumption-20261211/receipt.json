@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "task": "SYS-007/7617547879",
+  "baseline": "47bc3e4e3c0c8d7b315d8cd0f853b9ddd904a983",
+  "status": "code-complete",
+  "appVersionCandidate": "20261211aa",
+  "productionVersionChanged": false,
+  "before": {
+    "tests": 29,
+    "pass": 1,
+    "fail": 28
+  },
+  "after": {
+    "tests": 29,
+    "pass": 29,
+    "fail": 0,
+    "skip": 0,
+    "cancel": 0
+  },
+  "related": {
+    "tests": 70,
+    "pass": 70,
+    "fail": 0
+  },
+  "inheritedFundsContracts": {
+    "tests": 19,
+    "pass": 19,
+    "rerunAfterFormattingOnly": false
+  },
+  "independentReview": "original projection and nested veto blockers fixed; source-clock/date quality reviewed without rerunning valid suites",
+  "knownLimitations": [
+    "not evidence of 422 source coverage or production send",
+    "legacy standalone yier scripts already fail identically on baseline 27/28,17/19,18/19; no assertions removed",
+    "unqualified positive mainPct loses original two-point bonus and may change borderline candidates; coefficient and ranking threshold unchanged",
+    "no production deploy/restart/send/account operation; full original exact-head gates pending"
+  ],
+  "sourceFiles": [
+    {
+      "path": "V6_BO/server.js",
+      "bytes": 2062588,
+      "sha256": "32effe2e5cfad90a8231626cc311244ab69440bb27b437900efcda8e07b874c0"
+    },
+    {
+      "path": "V6_BO/tests/research-funds-consumption.test.js",
+      "bytes": 9702,
+      "sha256": "1ce9e13fde2c834507ad078e8a59e5f8c413896dc9838a9c7db22b4a9ab47c7d"
+    }
+  ]
+}

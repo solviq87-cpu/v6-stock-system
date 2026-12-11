@@ -325,6 +325,68 @@ function fundsNumber(value) { return typeof value === 'number' && Number.isFinit
 function fundsRounded(value, digits = 0) {
   const n = fundsNumber(value); return n === null ? null : Number(n.toFixed(digits));
 }
+// Carry the original funds stream through research picks; never borrow price clocks.
+function researchFundsFields(row, now = Date.now(), researchDay = null) {
+  const out = {mainInflow:fundsNumber(row?.mainInflow),mainPct:fundsNumber(row?.mainPct)};
+  const keys=['fundsSource','fundsMethod','fundsUnit','fundsRetrievedAt','fundsSourceTimestamp','fundsTradeDate',
+    'fundsConflict','fundsSourceConflict','fundsSynthetic','fundsMode','fundsEvidenceStatus','fundsStatus','fundsFreshness'];
+  for (const key of keys) if (row && Object.hasOwn(row,key)) out[key]=row[key];
+  const declarations=row?.fundsEvidence&&typeof row.fundsEvidence==='object'&&!Array.isArray(row.fundsEvidence)?row.fundsEvidence:row;
+  const raw={};
+  for (const key of [...keys,'mainInflow','mainPct','code','symbol','source','quoteSource','upstream','unit',
+    'mainInflowYuan','netInflowYuan','sourceTimestamp','retrievedAt','simulated','mock','fixture','synthetic','imported']) {
+    if (declarations && Object.hasOwn(declarations,key)) raw[key]=declarations[key];
+  }
+  for (const key of ['simulated','mock','fixture','synthetic','imported']) if (row && Object.hasOwn(row,key)) out[key]=row[key];
+  for (const prefix of ['', 'funds']) for (const suffix of ['Retracted','Withdrawn','Revoked','Invalidated','Superseded','Expired']) {
+    const key=prefix?prefix+suffix:suffix[0].toLowerCase()+suffix.slice(1);
+    for (const field of [key,key+'At']) {
+      if (row && Object.hasOwn(row,field)) out[field]=row[field];
+      if (declarations && Object.hasOwn(declarations,field)) raw[field]=declarations[field];
+    }
+  }
+  if (row?.code!=null&&row?.symbol!=null&&row.code!==row.symbol) out.fundsConflict=true;
+  if (declarations!==row&&fundsNumber(raw.mainInflow)!==out.mainInflow) out.fundsConflict=true;
+  const verdict=require('./src/core/quote-observation-view').fundsObservationView(raw,now);
+  if (verdict.missingReason==='conflicting-funds-evidence') out.fundsConflict=true;
+  if (verdict.missingReason==='invalidated-funds-evidence') out.fundsInvalidated=true;
+  if (['future-original-time','invalid-reception-time'].includes(verdict.missingReason)) out.fundsFreshness='invalid';
+  if (verdict.freshness==='stale') out.fundsFreshness='stale';
+  if (!verdict.analysisEligible&&!verdict.reportedEstimateEligible&&!verdict.receiptAnalysisEligible) out.fundsFreshness='unknown';
+  out.fundsEvidence=raw;
+  const canonical=require('./src/core/quote-observation-view').fundsObservationView(out,now);
+  const day=typeof researchDay==='string'&&/^\d{8}$/.test(researchDay)?researchDay.slice(0,4)+'-'+researchDay.slice(4,6)+'-'+researchDay.slice(6):
+    typeof researchDay==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(researchDay)?researchDay:null;
+  // This is the existing dated research use, not the live monitor's weaker
+  // receipt-only permission and not a new fifteen-second historical gate.
+  out.fundsScoreEligible=day!==null&&verdict.reportedEstimateEligible&&canonical.reportedEstimateEligible&&
+    verdict.tradeDate===day&&canonical.tradeDate===day;
+  out.fundsScoreMissingReason=out.fundsScoreEligible?null:day===null?'missing-research-trade-date':
+    verdict.missingReason||canonical.missingReason||'funds-not-qualified-for-research-date';
+  return out;
+}
+function researchFundsMessage(row, now = Date.now()) {
+  const original=researchFundsFields(row,now);
+  const view=require('./src/core/quote-observation-view').fundsObservationView(original,now);
+  // Check original aliases before any projection; positive price clocks never
+  // qualify the independent canonical funds view above.
+  const rawView=require('./src/core/quote-observation-view').fundsObservationView(original.fundsEvidence,now);
+  const time=at=>at===null?'未知':new Date(at+8*60*60*1000).toISOString().slice(0,19).replace('T',' ')+' 北京时间';
+  const provenance=`来源 ${view.source||'未知'} · 资金原时点${view.quoteAt===null?'未知':' '+time(view.quoteAt)} · 采集 ${time(view.receivedAt)}`;
+  if (view.value===null) return '资金净额 未取得（缺少原始资金数值） · '+provenance;
+  const unavailable={'conflicting-funds-evidence':'来源或口径冲突','invalidated-funds-evidence':'原记录失效或撤回',
+    'future-original-time':'资金原时点晚于当前','invalid-reception-time':'资金采集时点无效'};
+  const rejection=unavailable[rawView.missingReason]||unavailable[view.missingReason];
+  if (rejection) return '资金净额 不可用（'+rejection+'） · '+provenance;
+  if (view.unit!=='CNY') return '资金净额 单位未确认（原值 '+view.value+'，不换算金额） · '+provenance;
+  const amount=Math.abs(view.value)>=1e8?(view.value/1e8).toFixed(1)+'亿':
+    Math.abs(view.value)>=1e4?(view.value/1e4).toFixed(2).replace(/\.?0+$/,'')+'万':view.value===0?'0万':view.value+'元';
+  const qualified=(view.reportedEstimateEligible||view.receiptAnalysisEligible)&&(rawView.reportedEstimateEligible||rawView.receiptAnalysisEligible);
+  const label=qualified&&(view.freshness==='stale'||rawView.freshness==='stale')?'历史供应商资金净额':
+    qualified?'供应商资金净额':'资金原值（未核验）';
+  const pct=original.mainPct===null?'':`（${original.mainPct>0?'+':''}${original.mainPct.toFixed(1)}%）`;
+  return `${label} ${amount}${pct}（供应商估算，非投资者身份） · ${provenance}`;
+}
 function fundsWindowSum(rows, count, fields = ['main']) {
   if (!Array.isArray(rows) || rows.length < count) return null;
   const window = rows.slice(-count);
@@ -454,7 +516,7 @@ function _clampInt(v, lo, hi, dflt) {
 const radarScoreVersion=require('node:crypto').createHash('sha256')
  .update(require('node:fs').readFileSync(require.resolve('./bazi.js')))
  .update(require('node:fs').readFileSync(require.resolve('./analysis.js'))).digest('hex');
-const APP_VER = '20261205aa'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
+const APP_VER = '20261211aa'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
 const RUNNING_RELEASE = require('./src/core/release-provenance').captureRunningRelease({appRoot:__dirname,appVersion:APP_VER});
 const SIGNAL_VERSION_CONTEXT = require('./src/core/release-provenance').captureSignalVersionContext({appRoot:__dirname,running:RUNNING_RELEASE,sourceManifest:SIGNAL_RULE_SOURCE_MANIFEST});
 const { userSettingsFile, writePrivateSettings } = require('./src/server/settings-paths');
@@ -19835,9 +19897,9 @@ function scanYiEr() {
     else if (sectorZT >= 3) { prob += 2; why.push('板块热度尚可'); }
     if (_amt >= 5e8) { prob += 2; why.push('个股高活跃'); }
     const snap = (S.stocks || []).find(s => s.code === z.code);
-    const _mainInflow = snap ? (snap.mainInflow || 0) : 0;
-    const _mainPct = snap ? (snap.mainPct || 0) : 0;
-    if (snap && _mainPct > 0) { prob += 2; why.push('主力正向'); }
+    const _funds = researchFundsFields(snap,Date.now(),z.researchEvidence?.tradeDate||S.ztDay||null);
+    const _mainPct = _funds.mainPct;
+    if (snap && _funds.fundsScoreEligible && _mainPct > 0) { prob += 2; why.push('供应商资金占比正向'); }
     // Positive news classification does not change the probability estimate.
     // ⛔ 主线强度接入（2026-10-08 重构）：主线强则票强，主线弱则个体难独活
     //    按主线聚合统计，不再被「电池/电池技术/储能概念/锂电池概念」多个板块名拆散
@@ -19862,7 +19924,7 @@ function scanYiEr() {
       ['ranking-floor','实际研究排序门',useProb,ZT_INFER_PUSH_PROB,'>=']],
       ['NEXT_DAY_LIMIT_REVIEW_FLAGS_MAINLINE_AND_ROLE_INTERNALS_NOT_EXPANDED','NEWS_SUPPORT_AND_HISTORY_POINT_IN_TIME_NOT_FULLY_FROZEN'],
       {rawBoard:{limitUpCount:z.limitUpCount,amount:z.amount,sealAmount:z.sealAmount,floatCap:z.floatCap,turnover:z.turnover,breakCount:z.breakCount,firstSeal:z.firstSeal},
-        evaluationBars:k?.rows||null,sealRatio,sealStrength,flags,beta,marketMood,sectorZT,role:role||null,mainFlowInput:{mainInflow:_mainInflow,mainPct:_mainPct},
+        evaluationBars:k?.rows||null,sealRatio,sealStrength,flags,beta,marketMood,sectorZT,role:role||null,mainFlowInput:_funds,
         secStrength,mainlineDecision:_ml,modelAfterLocalAdjustments:prob,ranking:_fz,
         scoreBranchThresholds:{noBreak:0,seal:[5e7,1e8],turnover:[2,3,15,25],sectorCount:[3,5],amount:5e8,mainPercent:0,themeScore:[40,60],themeInflow:1e8}});
     // CONDITION_EVIDENCE_END
@@ -19875,7 +19937,7 @@ function scanYiEr() {
       sector: z.sector, sectorZT, sealRatio: +sealRatio.toFixed(2), sealStrength,
       breakCount: z.breakCount || 0, sealAmount: _seal,
       turnover: to, floatCap: fc, role: role || 'follow',
-      mainInflow: _mainInflow, mainPct: _mainPct,
+      ..._funds,
       prob, fused: useProb, delta: _fz.delta, src: _fz.src || '',
       probKind: _fz.modelKind, fusedKind: _fz.valueKind, eventTarget: _fz.target, calibrationCertified: false, _fz,
       researchEvidence: z.researchEvidence || null,
@@ -19917,7 +19979,7 @@ function buildYiErMessage(items) {
     msg += `   📌 涨停逻辑（${reasons.length}项）：\n`;
     reasons.forEach(r => { msg += `      ▪ ${r}\n`; });
     msg += `   封板强度${Math.round(Math.min(x.sealRatio, 1.5) * 100)}% · 开板${x.breakCount}次 · 换手${x.turnover.toFixed(1)}% · 流通${x.floatCap >= 1e8 ? (x.floatCap / 1e8).toFixed(1) + '亿' : Math.round(x.floatCap / 1e4) + '万'}\n`;
-    msg += `   💰 主力净流入 ${inf(x.mainInflow)}${x.mainPct > 0 ? '（+' + x.mainPct.toFixed(1) + '%）' : x.mainPct < 0 ? '（' + x.mainPct.toFixed(1) + '%）' : ''} · 封单 ${inf(x.sealAmount)}\n`;
+    msg += `   💰 ${researchFundsMessage(x)} · 封单 ${inf(x.sealAmount)}\n`;
     // ⛔ 主线强度展示（2026-10-08 重构）：展示归并后的主线，而非被拆散的孤立板块名
     const ss = x.sectorStrength;
     if (ss) {
@@ -20030,9 +20092,9 @@ function scanLianbanRelay() {
       if (sectorZT >= 5) { prob += 3; why.push('板块强'); }
       if (_amt >= 5e8) { prob += 2; why.push('高活跃'); }
       const snap = (S.stocks || []).find(s => s.code === z.code);
-      const _mainInflow = snap ? (snap.mainInflow || 0) : 0;
-      const _mainPct = snap ? (snap.mainPct || 0) : 0;
-      if (snap && _mainPct > 0) { prob += 2; why.push('主力正向'); }
+      const _funds = researchFundsFields(snap,Date.now(),z.researchEvidence?.tradeDate||S.ztDay||null);
+      const _mainPct = _funds.mainPct;
+      if (snap && _funds.fundsScoreEligible && _mainPct > 0) { prob += 2; why.push('供应商资金占比正向'); }
       // Positive news classification does not change the probability estimate.
       if (level >= 3 && maxLb < 7) { prob -= 10; why.push('高度不足·谨慎'); }
       // ⛔ 主线强度接入（2026-10-08 重构）：按主线聚合，不再被多个板块名拆散
@@ -20057,7 +20119,7 @@ function scanLianbanRelay() {
         ['ranking-floor','实际研究排序门',useProb,ZT_INFER_PUSH_PROB,'>=']],
         ['NEXT_DAY_LIMIT_REVIEW_FLAGS_MAINLINE_AND_ROLE_INTERNALS_NOT_EXPANDED','NEWS_SUPPORT_AND_HISTORY_POINT_IN_TIME_NOT_FULLY_FROZEN'],
         {level,maxLb,rawBoard:{limitUpCount:z.limitUpCount,amount:z.amount,sealAmount:z.sealAmount,floatCap:z.floatCap,turnover:z.turnover,breakCount:z.breakCount,firstSeal:z.firstSeal},
-          evaluationBars:k?.rows||null,sealRatio,sealStrength,flags,beta,marketMood,sectorZT,role:role||null,mainFlowInput:{mainInflow:_mainInflow,mainPct:_mainPct},
+          evaluationBars:k?.rows||null,sealRatio,sealStrength,flags,beta,marketMood,sectorZT,role:role||null,mainFlowInput:_funds,
           secStrength,mainlineDecision:_ml,modelAfterLocalAdjustments:prob,ranking:_fz,
           scoreBranchThresholds:{noBreak:0,seal:1e8,turnover:[3,15,25],sectorCount:5,amount:5e8,mainPercent:0,marketHeight:7,themeScore:[40,60],themeInflow:1e8}});
       // CONDITION_EVIDENCE_END
@@ -20070,7 +20132,7 @@ function scanLianbanRelay() {
         sector: z.sector, sectorZT, sealRatio: +sealRatio.toFixed(2), sealStrength,
         breakCount: z.breakCount || 0, sealAmount: _seal,
         turnover: to, floatCap: fc, role: role || 'follow',
-        mainInflow: _mainInflow, mainPct: _mainPct,
+        ..._funds,
         prob, fused: useProb, delta: _fz.delta, src: _fz.src || '',
         probKind: _fz.modelKind, fusedKind: _fz.valueKind, eventTarget: _fz.target, calibrationCertified: false, _fz,
       researchEvidence: z.researchEvidence || null,
@@ -20117,7 +20179,7 @@ function buildLianbanRelayMessage(items) {
       msg += fuseLine(x) + '\n';
       msg += `  📌 连板逻辑（${reasons.length}项）：\n`;
       reasons.forEach(r => { msg += `     ▪ ${r}\n`; });
-      msg += `  💰 主力净流入 ${inf(x.mainInflow)}${x.mainPct > 0 ? '（+' + x.mainPct.toFixed(1) + '%）' : x.mainPct < 0 ? '（' + x.mainPct.toFixed(1) + '%）' : ''} · 封单 ${inf(x.sealAmount)} · 换手${x.turnover.toFixed(1)}%\n`;
+      msg += `  💰 ${researchFundsMessage(x)} · 封单 ${inf(x.sealAmount)} · 换手${x.turnover.toFixed(1)}%\n`;
       const ss = x.sectorStrength;
       if (ss) {
         msg += `  🔥 ${ss.theme}主线${ss.score}分·${ss.grade}（涨停${ss.sectorZT}只·最高${ss.maxLb}板·梯队${ss.roleScore >= 20 ? '完整' : ss.roleScore >= 12 ? '有龙二' : '缺龙二'})\n`;
@@ -20133,7 +20195,7 @@ function buildLianbanRelayMessage(items) {
       msg += fuseLine(x) + '\n';
       msg += `  📌 连板逻辑（${reasons.length}项）：\n`;
       reasons.forEach(r => { msg += `     ▪ ${r}\n`; });
-      msg += `  💰 主力净流入 ${inf(x.mainInflow)}${x.mainPct > 0 ? '（+' + x.mainPct.toFixed(1) + '%）' : x.mainPct < 0 ? '（' + x.mainPct.toFixed(1) + '%）' : ''} · 封单 ${inf(x.sealAmount)} · 换手${x.turnover.toFixed(1)}%\n`;
+      msg += `  💰 ${researchFundsMessage(x)} · 封单 ${inf(x.sealAmount)} · 换手${x.turnover.toFixed(1)}%\n`;
       const ss = x.sectorStrength;
       if (ss) {
         msg += `  🔥 ${ss.theme}主线${ss.score}分·${ss.grade}（涨停${ss.sectorZT}只·最高${ss.maxLb}板·梯队${ss.roleScore >= 20 ? '完整' : ss.roleScore >= 12 ? '有龙二' : '缺龙二'})\n`;

@@ -7,7 +7,7 @@ function harness(n,options={}){
  const pool=Array.from({length:n},(_,i)=>({code:String(600000+i),name:'合成样本',limitUpCount:1,price:10,pct:10,amount:1e8,sealAmount:1e8,floatCap:6e9,sector:'板块',breakCount:0,turnover:5}));
  const batches=[],requests=[],saved=[],pushes=[],states=[];
  const S={ztDay:'20261113',ztDayProbed:true,ztPool:pool,ztBySector:{'板块':pool},klines:new Map(),sectors:[],stocks:[],review:{date:'20261112',items:[{code:'old'}]},news:{goodCodes:new Set()}};
- const c=vm.createContext({S,Date,Map,Set,JSON,console:{log(){},warn(){},error(){}},path:{join:(...x)=>x.join('/')},__dirname:'/fixture',KLINE_CACHE:'/fixture/cache',fs:{writeFileSync(){}},
+ const c=vm.createContext({require:require('node:module').createRequire(require.resolve('../server')),S,Date,Map,Set,JSON,console:{log(){},warn(){},error(){}},path:{join:(...x)=>x.join('/')},__dirname:'/fixture',KLINE_CACHE:'/fixture/cache',fs:{writeFileSync(){}},
   poolConfirmedEmpty:()=>false,staleMark:(k,v)=>states.push([k,v]),klineSet:(code,k)=>S.klines.set(code,k),_klineWriteErr(){},
   em:{pool:async(items,work,limit)=>{batches.push({items:[...items],limit});for(const item of items)await work(item);},fetchKline:async code=>{requests.push(code);if(options.fail===code)throw Error('fixture unavailable');return {rows:bars()};},fetchBatchSnapshot:async()=>{options.mutate?.(S);return [];}},
   A:{reviewFlags:r=>r?.length>=25?{aboveMa5:true,brokeHighHold:true,volPriceUp:true}:null,nextDayLimitProb:()=>60,buildZTReason:()=>'',isJunkName:n=>n==='ST样本'},
@@ -15,7 +15,7 @@ function harness(n,options={}){
   atomicWrite:(_p,b)=>saved.push(JSON.parse(b)),pushYiEr:()=>pushes.push('yier'),pushLianbanRelay:()=>pushes.push('relay'),sentToday:()=>true,
   todayBeta:()=>0,themeStrengthOf:()=>({score:60,inflowSum:1e8,theme:'板块'}),isMainlineStock:()=>({ok:true,reason:'fixture'}),krowsOf:()=>bars(),
   fusedProb:()=>({prob:80,delta:0}),ZT_INFER_PUSH_PROB:55,annotateSignalConditions(){},newsSupportsCode:()=>false});
- for(const name of ['mkReviewShell','_computeReviewInner','scanYiEr','scanLianbanRelay'])vm.runInContext(fn(name),c);
+ for(const name of ['fundsNumber','researchFundsFields','mkReviewShell','_computeReviewInner','scanYiEr','scanLianbanRelay'])vm.runInContext(fn(name),c);
  return {c,S,batches,requests,saved,pushes,states};
 }
 test('95-stock review covers the tail and exposes coverage to downstream relay selection',async()=>{
