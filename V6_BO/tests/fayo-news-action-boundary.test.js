@@ -8,12 +8,12 @@ const plain=value=>JSON.parse(JSON.stringify(value));
 function scannerContext(){
  const stock={code:'600000',name:'合成边界夹具',price:10,pct:2,mainPct:2,mainInflow:1e7,amount:4e8,sealAmount:1e8,
    floatCap:5e9,turnover:5,breakCount:0,sector:'合成板块',limitUpCount:1};
- const c=vm.createContext({S:{stocks:[stock],ztPool:[stock],ztBySector:{合成板块:[stock]},klines:new Map(),news:{goodCodes:new Set()}},
+ const c=vm.createContext({require:require('node:module').createRequire(path.join(__dirname,'../server.js')),S:{stocks:[stock],ztPool:[stock],ztBySector:{合成板块:[stock]},klines:new Map(),news:{goodCodes:new Set()}},
   A:{isJunkName:()=>false,nextDayLimitProb:()=>40},todayBeta:()=>0,newsSupportsCode:()=>false,ztDayTag:()=>'',auctionResonanceAdj:()=>-5,
   classifySectorRoles:()=>({map:new Map([['600000','leader']])}),themeStrengthOf:()=>({score:60,inflowSum:1e8,theme:'合成板块'}),
   isMainlineStock:()=>({ok:true,reason:'synthetic-mainline'}),krowsOf:()=>[],ZT_INFER_PUSH_PROB:55,
   annotateSignalConditions:()=>{},fusedProb:(_code,_name,_bars,_kind,prob)=>({prob,model:prob,delta:0,src:'synthetic-fixture'})});
- for(const name of ['auctionScoreOf','riseProbOf','riskNoteOf','scanYiEr','scanLianbanRelay'])vm.runInContext(fn(name),c);
+ for(const name of ['fundsNumber','researchFundsFields','auctionScoreOf','riseProbOf','riskNoteOf','scanYiEr','scanLianbanRelay'])vm.runInContext(fn(name),c);
  return {c,stock};
 }
 test('positive headline classification cannot add auction, rise, yier or relay model points',()=>{
