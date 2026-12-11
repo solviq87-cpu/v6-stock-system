@@ -2,6 +2,7 @@
 """Validate/render the original DTL-80 acceptance projection; no market computation."""
 from pathlib import Path
 import argparse
+import hashlib
 import json
 import os
 from urllib.parse import quote
@@ -24,6 +25,7 @@ def cell(value):
 
 def validate(data):
     assert data['originalItemCount'] == 80
+    assert sum(len(row['acceptanceConditions']) for row in data['items']) == 452
     assert data['canonicalLedger'] == 'https://github.com/solviq87-cpu/v6-stock-system/issues/168'
     assert data['newProjectCreated'] is False
     assert data['original182AndRadarDenominatorsChanged'] is False
@@ -65,7 +67,20 @@ def validate(data):
     assert len(data['items'][5]['acceptanceConditions']) == 12  # 11 business stages + classification
     assert len(data['items'][51]['acceptanceConditions']) == 6  # five horizons + maturity
     assert len(data['items'][79]['acceptanceConditions']) == 16  # 15 outputs + real execution/evidence
-    assert data['pendingExperiment']['results'] is None or isinstance(data['pendingExperiment']['results'], dict)
+    completed = data['pendingExperiment']['results']
+    assert completed is None or isinstance(completed, dict)
+    if completed is not None:
+        # Validate immutable receipt bindings only; never rerun the market study here.
+        actual = json.loads((HERE / 'capacity-result.json').read_text(encoding='utf-8'))
+        assert completed['cells'] == actual['cells']
+        assert completed['classification'] == actual['classification']
+        assert completed['calculatedAt'] == actual['calculatedAt']
+        recorded = json.loads((HERE / 'capacity-independent.json').read_text(encoding='utf-8'))
+        run = json.loads((HERE / 'capacity-run-receipt.json').read_text(encoding='utf-8'))
+        assert completed['independentVerification']['resultSha256'] == recorded['resultSha256']
+        assert hashlib.sha256((HERE / 'capacity-result.json').read_bytes()).hexdigest() == recorded['resultSha256']
+        assert run['files']['capacity-result.json'] == recorded['resultSha256']
+        assert hashlib.sha256((HERE / 'capacity-independent.json').read_bytes()).hexdigest() == run['files']['capacity-independent.json']
     return len(paths)
 
 
@@ -95,7 +110,7 @@ def render(data):
             out.append('')
         out.append('原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：')
         out.append('')
-        out.extend('- `' + c['id'] + '` ' + c['requirement'] + '。**' + c['verification'] + '**。' + (('证据：' + '、'.join(c['evidence']) + '；边界：' + c.get('proofLimit', '') + '。') if c['evidence'] else '') for c in row['acceptanceConditions'])
+        out.extend('- `' + c['id'] + '` ' + c['requirement'] + '。**' + c['verification'] + '**。' + (('证据：' + '、'.join(c['evidence']) + '；边界：' + c.get('proofLimit', '').rstrip('。') + '。') if c['evidence'] else '') for c in row['acceptanceConditions'])
         out += ['', '可复用资产：' + '；'.join(link(Path(p).name, p) for p in row['sourceAssets']) + '。', '',
                 '本项证据索引：' + ('、'.join(row['evidence']) or '尚未绑定逐项实际结果；不把文件存在当验收通过') + '。', '']
         out.extend('- 边界：' + text for text in row['knownLimits'])
@@ -109,8 +124,22 @@ def render(data):
         out.append('  来源：' + '；'.join(link(Path(p).name, p) for p in item['paths']) + '。')
     p = data['pendingExperiment']
     out += ['', '当前容量问题：' + p['description'] + '。状态：' + p['status'] + '。', '',
-            '预声明参与率0.1%/1%/5%，假设委托1万/10万/100万股，100股整手。结果尚未写入本快照；父执行线取得真实计算/独立复核回执后更新原36/40/46/75/76相应局部进度，不能据一个单股窗口签整条完成。', '',
-            '## 执行与安全约束', '']
+            '预声明参与率0.1%/1%/5%，假设委托1万/10万/100万股，100股整手。', '']
+    result = p['results']
+    if result is None:
+        out.append('结果尚未写入本快照；须取得实际计算和独立复核回执后更新局部进度，不能据一个单股窗口签整条完成。')
+    else:
+        out += ['实际结果：' + result['interpretation'], '',
+                '已有120根原档形成119个提供日期邻接对，9组共1071条模型条件。1071不是独立日期或独立策略效果样本；交易日完整性未认证。', '',
+                '|参与率|假设委托股数|日期邻接对|模型全量允许|模型受限|中位允许股数|',
+                '|---|---|---|---|---|---|']
+        for item in result['cells']:
+            out.append('|' + '|'.join(str(x) for x in [str(item['participationPct']) + '%', item['requestedShares'], item['pairs'], item['fullModelRequests'], item['limitedModelRequests'], item['allowedShareQuantiles']['median']]) + '|')
+        verified = result['independentVerification']
+        out += ['', '独立复核：' + verified['implementation'] + '；主条件' + str(verified['checkedModelRows']) + '行、源比较' + str(verified['checkedSourceComparisonRows']) + '行，差异' + str(verified['mismatchCount']) + '。结果SHA256：`' + verified['resultSha256'] + '`。', '',
+                '119个前日样本均缺成交额，标记缺失而非真实零成交。两来源119个对应日期中118个原成交量不同，但本参数条件的数量上界输出差异为0；不能据此认证源独立性、精度或所有差异归因。成熟独立效果样本0，12月日线0。', '',
+                '本批详细中文解释、机器结果、独立回执与运行证据见E-CAPACITY-REPORT / RESULT / INDEPENDENT / RUN；QS/D直接复用同一合同及证据，不重复计算或另建正式工作台。']
+    out += ['', '## 执行与安全约束', '']
     out.extend('- ' + x for x in data['executionRules'])
     out += ['', '全部继承的安全约束：', '']
     out.extend('- ' + x for x in data['inheritedControls'])
@@ -136,7 +165,7 @@ def main():
         DOC.write_text(expected, encoding='utf-8')
     else:
         assert DOC.read_text(encoding='utf-8') == expected, 'Markdown projection drift; update JSON then --write'
-    print(json.dumps({'originalItems':80, 'explicitConditions':sum(len(x['acceptanceConditions']) for x in data['items']), 'assetPathsExist':count, 'wholeItemsClaimedAccepted':sum(x['wholeItemAccepted'] for x in data['items']), 'marketComputationsExecuted':0, 'projectionConsistent':True}, ensure_ascii=False))
+    print(json.dumps({'originalItems':80, 'explicitConditions':sum(len(x['acceptanceConditions']) for x in data['items']), 'assetPathsExist':count, 'wholeItemsClaimedAccepted':sum(x['wholeItemAccepted'] for x in data['items']), 'marketComputationsExecutedByThisValidator':0, 'projectionConsistent':True}, ensure_ascii=False))
 
 
 if __name__ == '__main__':

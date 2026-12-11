@@ -99,6 +99,42 @@
       "kind": "既有长期运行/现场条件",
       "path": "docs/operations/unattended-20261211/README.md",
       "summary": "沿原OPS常驻/持久化/到期条件，不新增守护或承诺永久免费"
+    },
+    {
+      "id": "E-CAPACITY-REPORT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/CAPACITY.md",
+      "kind": "真实归档日线+假设委托/局部实验",
+      "summary": "600000单股120根、119提供日期邻接对、9组1071条容量条件，非成交/PnL；0.1%及10万股模型受限104/119，中文解释与QS/D合同可复用"
+    },
+    {
+      "id": "E-CAPACITY-RESULT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+      "kind": "实际计算结果/局部事后条件推演",
+      "summary": "复用原executionCapacity；前日成交量、0.1%/1%/5%和1万/10万/100万股；119日非1071独立样本；成交额缺失119，不填零"
+    },
+    {
+      "id": "E-CAPACITY-INDEPENDENT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
+      "kind": "独立算术复核/非数据认证",
+      "summary": "Python标准库Fraction独立读原档，复核1071主条件及1071源比较行，差异0；绑定结果SHA256；不认证供应商或成交"
+    },
+    {
+      "id": "E-CAPACITY-RUN",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capacity-run-receipt.json",
+      "kind": "真实离线运行回执",
+      "summary": "原隔离网络禁止新连接/数据报发送下三命令退出0，记录源码与结果hash；生产未改，不交易不通知"
+    },
+    {
+      "id": "E-RECENT-ATTEMPT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/recent-data-attempt.json",
+      "kind": "真实原入口采集失败回执",
+      "summary": "2026-12-11T08:27:44Z单次BaoStock原入口请求600000的10-01至12-11；0.609秒登录失败、退出1、未发布；物理请求数未计，根因未明"
+    },
+    {
+      "id": "E-RECENT-REPORT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/RECENT_DATA.md",
+      "kind": "近期数据事实与具体缺口/中文",
+      "summary": "保留12-01部分派生事实及日线qfq元数据；原正文未定位；单源登录失败不代表全源不可用或全80阻塞"
     }
   ],
   "knownData": [
@@ -128,7 +164,7 @@
       "from": "2026-06-05",
       "through": "2026-11-30",
       "receiptAt": 1796043917596,
-      "limits": "手转股须沿原来源证据；供应商定稿/持续用途许可未认证；本轮容量条件推演结果未出，不能填收益"
+      "limits": "原手转股×100沿来源证据；容量条件推演已实际完成并独立Fraction复核，不是成交/收益；源定稿、持续用途许可、完整交易日历未独立认证，119邻接对不是全市场样本。"
     },
     {
       "id": "DEC01-PARTIAL",
@@ -145,6 +181,30 @@
         "diffusion": 57.81
       },
       "limits": "仅继承原回执口径；非完整市场数据，不能预判普跌/普涨或冒近期全市分类"
+    },
+    {
+      "id": "DEC01-DAILY-METADATA",
+      "kind": "真实日线传输与导入元数据，原正文未定位",
+      "paths": [
+        "docs/intelligence-reliability/efficiency-market.json"
+      ],
+      "symbol": "600000",
+      "from": "2026-06-08",
+      "through": "2026-12-01",
+      "providedBars": 120,
+      "limits": "HTTP200、收140行用120根、声明前复权qfq；10464字节原正文未定位，不能直接重算或当未复权执行输入。"
+    },
+    {
+      "id": "RECENT-BAOSTOCK-ATTEMPT",
+      "kind": "真实执行失败，无行情发布",
+      "paths": [
+        "V6_BO/docs/validation/digital-twin-20261211/RECENT_DATA.md",
+        "V6_BO/docs/validation/digital-twin-20261211/recent-data-attempt.json"
+      ],
+      "symbol": "600000",
+      "from": "2026-10-01",
+      "through": "2026-12-11",
+      "limits": "这是请求范围，不是已取得行情范围；2026-12-11T08:27:44Z原collector单次调用0.609秒登录失败，退出1，无数据发布；根因未知，不外推全部来源不可用。"
     }
   ],
   "pendingExperiment": {
@@ -155,7 +215,7 @@
       75,
       76
     ],
-    "status": "执行中；等待实际结果回执",
+    "status": "本批局部条件实验及独立复核已完成；原36/40/46/75/76整项均未验收",
     "description": "原腾讯600000日线119相邻日期的前日量容量条件推演，复用executionCapacity；假设委托不是策略信号/真实成交/收益",
     "parametersDeclared": {
       "maxParticipationPct": [
@@ -170,7 +230,189 @@
       ],
       "lotSize": 100
     },
-    "results": null
+    "results": {
+      "classification": "real-archived-volumes-plus-hypothetical-requests-retrospective-constraint-study",
+      "calculatedAt": "2026-12-11T08:27:16.204Z",
+      "providedBars": 120,
+      "adjacentProvidedDatePairs": 119,
+      "modelCells": 9,
+      "modelConditions": 1071,
+      "cells": [
+        {
+          "participationPct": 0.1,
+          "requestedShares": 10000,
+          "pairs": 119,
+          "fullModelRequests": 119,
+          "limitedModelRequests": 0,
+          "zeroModelCapacity": 0,
+          "totalAllowedShares": 1190000,
+          "allowedShareQuantiles": {
+            "min": 10000,
+            "p25": 10000,
+            "median": 10000,
+            "p75": 10000,
+            "max": 10000
+          },
+          "seriesFingerprint": "0493b03737e3a646519e19ddd46750045dc7facdc68d5d27a93fa2a5d18039ac"
+        },
+        {
+          "participationPct": 0.1,
+          "requestedShares": 100000,
+          "pairs": 119,
+          "fullModelRequests": 15,
+          "limitedModelRequests": 104,
+          "zeroModelCapacity": 0,
+          "totalAllowedShares": 8667600,
+          "allowedShareQuantiles": {
+            "min": 40300,
+            "p25": 57100,
+            "median": 72400,
+            "p75": 86700,
+            "max": 100000
+          },
+          "seriesFingerprint": "05b34f6e4f13c9fb7da120cbfa856dd80199089502f7b19969d128dbf6411883"
+        },
+        {
+          "participationPct": 0.1,
+          "requestedShares": 1000000,
+          "pairs": 119,
+          "fullModelRequests": 0,
+          "limitedModelRequests": 119,
+          "zeroModelCapacity": 0,
+          "totalAllowedShares": 8926800,
+          "allowedShareQuantiles": {
+            "min": 40300,
+            "p25": 57100,
+            "median": 72400,
+            "p75": 86700,
+            "max": 161700
+          },
+          "seriesFingerprint": "289e1b851f892f67eae2368e771d7996efdc41daa96c2a7b607992be62e7571b"
+        },
+        {
+          "participationPct": 1,
+          "requestedShares": 10000,
+          "pairs": 119,
+          "fullModelRequests": 119,
+          "limitedModelRequests": 0,
+          "zeroModelCapacity": 0,
+          "totalAllowedShares": 1190000,
+          "allowedShareQuantiles": {
+            "min": 10000,
+            "p25": 10000,
+            "median": 10000,
+            "p75": 10000,
+            "max": 10000
+          },
+          "seriesFingerprint": "0493b03737e3a646519e19ddd46750045dc7facdc68d5d27a93fa2a5d18039ac"
+        },
+        {
+          "participationPct": 1,
+          "requestedShares": 100000,
+          "pairs": 119,
+          "fullModelRequests": 119,
+          "limitedModelRequests": 0,
+          "zeroModelCapacity": 0,
+          "totalAllowedShares": 11900000,
+          "allowedShareQuantiles": {
+            "min": 100000,
+            "p25": 100000,
+            "median": 100000,
+            "p75": 100000,
+            "max": 100000
+          },
+          "seriesFingerprint": "9f35adcc5383757cd7d706711e28d0a35e670ad5a75bd50c37d84d98f8fb0731"
+        },
+        {
+          "participationPct": 1,
+          "requestedShares": 1000000,
+          "pairs": 119,
+          "fullModelRequests": 15,
+          "limitedModelRequests": 104,
+          "zeroModelCapacity": 0,
+          "totalAllowedShares": 86722800,
+          "allowedShareQuantiles": {
+            "min": 403700,
+            "p25": 571500,
+            "median": 724500,
+            "p75": 867100,
+            "max": 1000000
+          },
+          "seriesFingerprint": "351780d540bd3d927e6f6292668059248c8cf46bf111f530873cf96635a78651"
+        },
+        {
+          "participationPct": 5,
+          "requestedShares": 10000,
+          "pairs": 119,
+          "fullModelRequests": 119,
+          "limitedModelRequests": 0,
+          "zeroModelCapacity": 0,
+          "totalAllowedShares": 1190000,
+          "allowedShareQuantiles": {
+            "min": 10000,
+            "p25": 10000,
+            "median": 10000,
+            "p75": 10000,
+            "max": 10000
+          },
+          "seriesFingerprint": "0493b03737e3a646519e19ddd46750045dc7facdc68d5d27a93fa2a5d18039ac"
+        },
+        {
+          "participationPct": 5,
+          "requestedShares": 100000,
+          "pairs": 119,
+          "fullModelRequests": 119,
+          "limitedModelRequests": 0,
+          "zeroModelCapacity": 0,
+          "totalAllowedShares": 11900000,
+          "allowedShareQuantiles": {
+            "min": 100000,
+            "p25": 100000,
+            "median": 100000,
+            "p75": 100000,
+            "max": 100000
+          },
+          "seriesFingerprint": "9f35adcc5383757cd7d706711e28d0a35e670ad5a75bd50c37d84d98f8fb0731"
+        },
+        {
+          "participationPct": 5,
+          "requestedShares": 1000000,
+          "pairs": 119,
+          "fullModelRequests": 119,
+          "limitedModelRequests": 0,
+          "zeroModelCapacity": 0,
+          "totalAllowedShares": 119000000,
+          "allowedShareQuantiles": {
+            "min": 1000000,
+            "p25": 1000000,
+            "median": 1000000,
+            "p75": 1000000,
+            "max": 1000000
+          },
+          "seriesFingerprint": "9790f7500466bb0fa44d9e8a94053e2e5c23dd6e2671c8827a46e986ddb4eb75"
+        }
+      ],
+      "independentVerification": {
+        "status": "matched",
+        "checkedModelRows": 1071,
+        "checkedSourceComparisonRows": 1071,
+        "mismatchCount": 0,
+        "implementation": "Python standard-library Fraction; floor integer ratio; nearest-rank quantiles; source rows read independently",
+        "resultSha256": "a19f7c94f5778d84bf744136e4c0d43d0350b14cf4ccda6027fb3dc14eb4e59f"
+      },
+      "amountUnknownRows": 119,
+      "sourceVolumeDifferentDates": 118,
+      "sourceOutputDifferentConditions": 0,
+      "independentMatureEffectSamples": 0,
+      "decemberBars": 0,
+      "evidence": [
+        "E-CAPACITY-REPORT",
+        "E-CAPACITY-RESULT",
+        "E-CAPACITY-INDEPENDENT",
+        "E-CAPACITY-RUN"
+      ],
+      "interpretation": "参与率0.1%及假设10万股时，104/119个日期模型容量受限；中位允许72400股。仅数量上界，不是成交、策略效果、收益、真实生产战绩或1071独立市场样本。"
+    }
   },
   "items": [
     {
@@ -899,30 +1141,45 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "有既有局部真实派生回执；本条近期全市及策略表现研究未完成",
+      "experimentStatus": "近期已有12-01局部派生回执；本轮单次BaoStock实际登录失败且未发布，近期全市场及策略研究仍未完成",
       "dataStatus": {
         "status": "部分可用；完整近期市场数据不足",
-        "scope": "已定位2026-12-01局部派生回执；单股原日线最晚至2026-11-30",
+        "scope": "12-01市场局部派生回执、到12-01的600000前复权日线传输元数据，原正文未定位；可复算未复权单股档到11-30",
         "missing": [
           "12-01原27596B包正文尚未定位",
           "同范围上涨/下跌家数、指数和总成交等字段",
-          "2026-12月完整目标日线/全市场证券范围/原版本时点证据"
+          "2026-12月完整目标日线/全市场证券范围/原版本时点证据",
+          "12-01单股前复权10464字节原正文尚未定位；不能用元数据替代行情"
         ],
         "blocksAll80": false
       },
-      "externalBlockers": [],
+      "externalBlockers": [
+        {
+          "reason": "2026-12-11T08:27:44Z原BaoStock collector单次调用0.609秒返回登录失败、退出1、未发布；失败根因未判明",
+          "owner": "原数据责任线/合法来源接入责任方；DTL保留回执并继续可执行研究",
+          "releaseCondition": "原已启用的免费研究源恢复合法登录，随后原采集器完整通过交易日历、数据身份与原子发布门禁；或由数据责任线提供同等合规原始归档。",
+          "blocks": "原09通过该具体入口取得600000的2026-10-01至12-11请求数据；不阻塞所有来源或全部80项"
+        }
+      ],
       "sourceAssets": [
         "docs/evidence-acquisition/market-replay.json",
         "docs/validation/fayo-intelligence-quality-20261130/live-intake/history-response.json",
-        "docs/research/qs-statistical-completeness-20261211/REAL_OHLC.md"
+        "docs/research/qs-statistical-completeness-20261211/REAL_OHLC.md",
+        "V6_BO/docs/validation/digital-twin-20261211/RECENT_DATA.md",
+        "V6_BO/docs/validation/digital-twin-20261211/recent-data-attempt.json",
+        "docs/intelligence-reliability/efficiency-market.json"
       ],
       "evidence": [
-        "E-RECENT-PARTIAL"
+        "E-RECENT-PARTIAL",
+        "E-RECENT-ATTEMPT",
+        "E-RECENT-REPORT"
       ],
       "knownLimits": [
-        "已定位12-01局部派生市场回执；广度、指数、总成交、原27596B包正文尚未在本盘点定位，不足全市场行情分类。旧600000窗口截至11月，不冒12月。"
+        "已定位12-01局部派生市场回执；广度、指数、总成交、原27596B包正文尚未在本盘点定位，不足全市场行情分类。旧600000窗口截至11月，不冒12月。",
+        "单次程序调用不是单次物理网络请求；无新数据不是市场零值，供应商根因未知，不推断全部来源不可用。",
+        "12-01日线HTTP200/140接收120使用及qfq仅元数据；10464字节正文未定位，不能直接复算或当未复权成交输入。"
       ],
-      "nextExecutable": "先展示12-01已有局部事实与缺项；核查合法既有日线和原包，按可用范围开展近期描述而不等分钟。",
+      "nextExecutable": "复用RECENT_DATA中文解释与原派生事实；继续核查原包/合法免费入口解除条件，与数据责任线共享单源失败回执；已有11月日线研究继续执行，不等待分钟数据。",
       "acceptanceConditions": [
         {
           "id": "09.a",
@@ -2390,12 +2647,15 @@
       "title": "真实交易规则模拟",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
-      "experimentStatus": "部分合成控制已有实际结果；未代本条完整真实历史实验",
+      "engineeringStatus": "原executionCapacity复用及隔离研究入口已实际运行；现代ledger/费用结算等其余范围待逐条验收",
+      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。",
       "dataStatus": {
-        "status": "部分已定位；本条目标范围未核实",
-        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
-        "missing": [],
+        "status": "本批容量输入可用；整条所需范围未齐或未逐项核实",
+        "scope": "腾讯600000未复权120根2026-06-05至11-30，119日期邻接对；非完整交易日历认证或12月全市场",
+        "missing": [
+          "119个前日样本无成交额字段",
+          "供应商终态/合法持续用途与完整交易日历的独立认证未齐"
+        ],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -2404,16 +2664,28 @@
         "V6_BO/src/strategy/research-v2-position-ledger-backtest.js",
         "V6_BO/src/core/execution-risk.js",
         "V6_BO/src/core/strategy-portfolio-lab.js",
-        "V6_BO/src/strategy/historical-session.js"
+        "V6_BO/src/strategy/historical-session.js",
+        "V6_BO/docs/validation/digital-twin-20261211/CAPACITY.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-study.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-capacity.py"
       ],
       "evidence": [
         "E-DTL-52",
-        "E-DTL-PR"
+        "E-DTL-PR",
+        "E-CAPACITY-REPORT",
+        "E-CAPACITY-RESULT",
+        "E-CAPACITY-INDEPENDENT",
+        "E-CAPACITY-RUN"
       ],
       "knownLimits": [
-        "现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。"
+        "现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。",
+        "真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。",
+        "0.1%及假设10万股，模型受限104/119，中位允许72400股；不能外推实际排队、撮合、冲击成本或不同证券规模。成交额缺失119不是真实零成交或119次风险失败。"
       ],
-      "nextExecutable": "使用validate-history/现代ledger的原费率结算路径；对未支持制度明确拒绝，复用真实原始成交量做保守条件实验。",
+      "nextExecutable": "共享容量上界与缺失成交额的真实结果；继续按原现代ledger路径核实T+1、逐日费率、特殊证券、涨跌停与不可成交，不能将本批数量上界当成交证明。",
       "acceptanceConditions": [
         {
           "id": "36.a",
@@ -2454,8 +2726,14 @@
         {
           "id": "36.g",
           "requirement": "考虑流动性",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部条件实验已实证；整条件未验收",
+          "evidence": [
+            "E-CAPACITY-REPORT",
+            "E-CAPACITY-RESULT",
+            "E-CAPACITY-INDEPENDENT",
+            "E-CAPACITY-RUN"
+          ],
+          "proofLimit": "原成交量参与率约束已量化，不含盘口撮合、实际成交或全部制度；保留原合成控制边界。"
         },
         {
           "id": "36.h",
@@ -2466,11 +2744,15 @@
         {
           "id": "36.i",
           "requirement": "不得假设所有信号按理想价成交",
-          "verification": "部分工程控制已实证；整条件未验收",
+          "verification": "局部条件实验已实证；整条件未验收",
           "evidence": [
-            "E-DTL-52"
+            "E-DTL-52",
+            "E-CAPACITY-REPORT",
+            "E-CAPACITY-RESULT",
+            "E-CAPACITY-INDEPENDENT",
+            "E-CAPACITY-RUN"
           ],
-          "proofLimit": "原参与率/限价/停牌控制继承且新时点持仓保护通过；实际盘口和特殊证券仍未认证"
+          "proofLimit": "原成交量参与率约束已量化，不含盘口撮合、实际成交或全部制度；保留原合成控制边界。"
         }
       ],
       "wholeItemAccepted": false
@@ -2678,34 +2960,54 @@
       "title": "机会容量与可成交性",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "原executionCapacity可直接复用；本轮119邻接日容量研究已认领，未等待分钟数据",
-      "experimentStatus": "预声明真实归档+假设委托条件推演正在执行；结果未回执，不填数",
+      "engineeringStatus": "原executionCapacity已复用，离线研究/独立复核/中文合同已落盘；不新建执行引擎",
+      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。",
       "dataStatus": {
-        "status": "部分已定位；本条目标范围未核实",
-        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
-        "missing": [],
+        "status": "本批容量输入可用；整条所需范围未齐或未逐项核实",
+        "scope": "腾讯600000未复权120根2026-06-05至11-30，119日期邻接对；非完整交易日历认证或12月全市场",
+        "missing": [
+          "119个前日样本无成交额字段",
+          "供应商终态/合法持续用途与完整交易日历的独立认证未齐"
+        ],
         "blocksAll80": false
       },
       "externalBlockers": [],
       "sourceAssets": [
         "V6_BO/src/core/execution-risk.js",
         "V6_BO/src/core/strategy-portfolio-lab.js",
-        "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz"
+        "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/CAPACITY.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-study.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-capacity.py"
       ],
       "evidence": [
         "E-QS-REAL",
-        "E-DATA"
+        "E-DATA",
+        "E-CAPACITY-REPORT",
+        "E-CAPACITY-RESULT",
+        "E-CAPACITY-INDEPENDENT",
+        "E-CAPACITY-RUN"
       ],
       "knownLimits": [
-        "已认领119日邻接容量条件实验，结果待实际计算回执；只研究前日量参与率+假设委托，不冒策略信号、真实可成交或收益。"
+        "真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。",
+        "0.1%及假设10万股，模型受限104/119，中位允许72400股；不能外推实际排队、撮合、冲击成本或不同证券规模。成交额缺失119不是真实零成交或119次风险失败。"
       ],
-      "nextExecutable": "运行原executionCapacity的预声明0.1%/1%/5%及1万/10万/100万股条件实验，实际回执出来后再更新本条局部进度。",
+      "nextExecutable": "将现有容量中文结果及合同交QS/D复用；继续定位合法多证券规模/流动性及实际策略信号输入，扩展原40而不重算本批1071条件。",
       "acceptanceConditions": [
         {
           "id": "40.a",
           "requirement": "研究不同成交量、股票规模和市场流动性下的策略可执行程度",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部条件实验已实证；整条件未验收",
+          "evidence": [
+            "E-CAPACITY-REPORT",
+            "E-CAPACITY-RESULT",
+            "E-CAPACITY-INDEPENDENT",
+            "E-CAPACITY-RUN"
+          ],
+          "proofLimit": "仅单股前日量与假设委托敏感性，未覆盖多股票规模、全策略信号及真实可成交。"
         },
         {
           "id": "40.b",
@@ -3026,37 +3328,64 @@
       "title": "反事实研究",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本轮容量条件推演正在执行；未有结果，不冒真实历史交易",
+      "engineeringStatus": "原参与率参数及无上限数学参照已在原模型隔离运行；其他风险规则对照未核实",
+      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。",
       "dataStatus": {
-        "status": "部分已定位；本条目标范围未核实",
-        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
-        "missing": [],
+        "status": "本批容量输入可用；整条所需范围未齐或未逐项核实",
+        "scope": "腾讯600000未复权120根2026-06-05至11-30，119日期邻接对；非完整交易日历认证或12月全市场",
+        "missing": [
+          "119个前日样本无成交额字段",
+          "供应商终态/合法持续用途与完整交易日历的独立认证未齐"
+        ],
         "blocksAll80": false
       },
       "externalBlockers": [],
       "sourceAssets": [
         "V6_BO/src/core/execution-risk.js",
         "V6_BO/src/core/strategy-portfolio-lab.js",
-        "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz"
+        "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/CAPACITY.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-study.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-capacity.py"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-CAPACITY-REPORT",
+        "E-CAPACITY-RESULT",
+        "E-CAPACITY-INDEPENDENT",
+        "E-CAPACITY-RUN"
+      ],
       "knownLimits": [
-        "已认领119日邻接容量条件实验，结果待实际计算回执；只研究前日量参与率+假设委托，不冒策略信号、真实可成交或收益。"
+        "真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。",
+        "0.1%及假设10万股，模型受限104/119，中位允许72400股；不能外推实际排队、撮合、冲击成本或不同证券规模。成交额缺失119不是真实零成交或119次风险失败。"
       ],
-      "nextExecutable": "运行原executionCapacity的预声明0.1%/1%/5%及1万/10万/100万股条件实验，实际回执出来后再更新本条局部进度。",
+      "nextExecutable": "复用9组参数与无上限数学参照的差异；对其他原有风险规则建立有证据的独立对照，不将数学参照当可成交基准。",
       "acceptanceConditions": [
         {
           "id": "46.a",
           "requirement": "在隔离环境研究不同条件",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部条件实验已实证；整条件未验收",
+          "evidence": [
+            "E-CAPACITY-REPORT",
+            "E-CAPACITY-RESULT",
+            "E-CAPACITY-INDEPENDENT",
+            "E-CAPACITY-RUN"
+          ],
+          "proofLimit": "只完成原参与率/委托量参数与无上限数学参照；不是全部风险规则或真实历史交易，整条不签收。"
         },
         {
           "id": "46.b",
           "requirement": "在隔离环境研究不同参数",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部条件实验已实证；整条件未验收",
+          "evidence": [
+            "E-CAPACITY-REPORT",
+            "E-CAPACITY-RESULT",
+            "E-CAPACITY-INDEPENDENT",
+            "E-CAPACITY-RUN"
+          ],
+          "proofLimit": "只完成原参与率/委托量参数与无上限数学参照；不是全部风险规则或真实历史交易，整条不签收。"
         },
         {
           "id": "46.c",
@@ -3067,14 +3396,26 @@
         {
           "id": "46.d",
           "requirement": "比较结果差异",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部条件实验已实证；整条件未验收",
+          "evidence": [
+            "E-CAPACITY-REPORT",
+            "E-CAPACITY-RESULT",
+            "E-CAPACITY-INDEPENDENT",
+            "E-CAPACITY-RUN"
+          ],
+          "proofLimit": "只完成原参与率/委托量参数与无上限数学参照；不是全部风险规则或真实历史交易，整条不签收。"
         },
         {
           "id": "46.e",
           "requirement": "反事实明确标研究推演，不冒真实历史交易",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部条件实验已实证；整条件未验收",
+          "evidence": [
+            "E-CAPACITY-REPORT",
+            "E-CAPACITY-RESULT",
+            "E-CAPACITY-INDEPENDENT",
+            "E-CAPACITY-RUN"
+          ],
+          "proofLimit": "只完成原参与率/委托量参数与无上限数学参照；不是全部风险规则或真实历史交易，整条不签收。"
         }
       ],
       "wholeItemAccepted": false
@@ -4989,11 +5330,14 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
-      "experimentStatus": "DTL工程证据已标synthetic-control-not-market-results；真实容量条件推演未回执，未混计",
+      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。",
       "dataStatus": {
-        "status": "未核实",
-        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
-        "missing": [],
+        "status": "本批容量输入可用；整条所需范围未齐或未逐项核实",
+        "scope": "腾讯600000未复权120根2026-06-05至11-30，119日期邻接对；非完整交易日历认证或12月全市场",
+        "missing": [
+          "119个前日样本无成交额字段",
+          "供应商终态/合法持续用途与完整交易日历的独立认证未齐"
+        ],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -5002,17 +5346,29 @@
         "V6_BO/src/core/historical-validation.js",
         "V6_BO/src/core/paper-replay.js",
         "V6_BO/src/core/bounded-evidence-json.js",
-        "V6_BO/scripts/unified-strategy-project.js"
+        "V6_BO/scripts/unified-strategy-project.js",
+        "V6_BO/docs/validation/digital-twin-20261211/CAPACITY.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-study.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-capacity.py"
       ],
       "evidence": [
         "E-DTL-52",
-        "E-DTL-PR"
+        "E-DTL-PR",
+        "E-CAPACITY-REPORT",
+        "E-CAPACITY-RESULT",
+        "E-CAPACITY-INDEPENDENT",
+        "E-CAPACITY-RUN"
       ],
       "knownLimits": [
         "DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。",
-        "统计结果必须按真实回放/有限重建/合成压力/模拟收益/正式战绩分别存储，不能共用分母。"
+        "统计结果必须按真实回放/有限重建/合成压力/模拟收益/正式战绩分别存储，不能共用分母。",
+        "真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。",
+        "0.1%及假设10万股，模型受限104/119，中位允许72400股；不能外推实际排队、撮合、冲击成本或不同证券规模。成交额缺失119不是真实零成交或119次风险失败。"
       ],
-      "nextExecutable": "把原输入质量/未知原因接入实验结果，先复用已实证边界，再逐条件验证其余污染/分类场景。",
+      "nextExecutable": "维持本批真实归档+假设委托事后条件分类；逐一检查其他原实验是否清楚分离有限重建/合成/模拟收益/正式战绩，并保留各自分母。",
       "acceptanceConditions": [
         {
           "id": "75.a",
@@ -5047,11 +5403,15 @@
         {
           "id": "75.f",
           "requirement": "不得混合统计",
-          "verification": "部分工程控制已实证；整条件未验收",
+          "verification": "局部条件实验已实证；整条件未验收",
           "evidence": [
-            "E-DTL-52"
+            "E-DTL-52",
+            "E-CAPACITY-REPORT",
+            "E-CAPACITY-RESULT",
+            "E-CAPACITY-INDEPENDENT",
+            "E-CAPACITY-RUN"
           ],
-          "proofLimit": "本批工程记录明确标合成控制，未计正式战绩；真实回放/反事实跨全部成果统计仍需逐项核对"
+          "proofLimit": "本批明确为真实归档量+假设委托事后条件推演，原组件仍合成；未遍历所有历史成果分类。"
         }
       ],
       "wholeItemAccepted": false
@@ -5063,11 +5423,14 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
-      "experimentStatus": "部分合成控制已有实际结果；未代本条完整真实历史实验",
+      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。",
       "dataStatus": {
-        "status": "未核实",
-        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
-        "missing": [],
+        "status": "本批容量输入可用；整条所需范围未齐或未逐项核实",
+        "scope": "腾讯600000未复权120根2026-06-05至11-30，119日期邻接对；非完整交易日历认证或12月全市场",
+        "missing": [
+          "119个前日样本无成交额字段",
+          "供应商终态/合法持续用途与完整交易日历的独立认证未齐"
+        ],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -5075,36 +5438,67 @@
         "V6_BO/src/core/learning-runtime-preflight.js",
         "V6_BO/scripts/learning-runtime-preflight.js",
         "docs/operations/unattended-20261211/README.md",
-        "docs/validation/fayo-data-capability-20261211/README.md"
+        "docs/validation/fayo-data-capability-20261211/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/CAPACITY.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-study.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-capacity.py"
       ],
       "evidence": [
         "E-DTL-52",
         "E-DTL-PR",
         "E-DATA",
-        "E-OPS"
+        "E-OPS",
+        "E-CAPACITY-REPORT",
+        "E-CAPACITY-RESULT",
+        "E-CAPACITY-INDEPENDENT",
+        "E-CAPACITY-RUN"
       ],
       "knownLimits": [
-        "确定性Node/Python入口不等于会员到期后主机/持久盘/免费额度长期可用；不得承诺未证永久免费。"
+        "确定性Node/Python入口不等于会员到期后主机/持久盘/免费额度长期可用；不得承诺未证永久免费。",
+        "真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。",
+        "0.1%及假设10万股，模型受限104/119，中位允许72400股；不能外推实际排队、撮合、冲击成本或不同证券规模。成交额缺失119不是真实零成交或119次风险失败。",
+        "本批离线复用原数据/代码/环境、未新购服务并不代全部实验长期零费用承诺；旧QS五波动未重复。"
       ],
-      "nextExecutable": "复用原批次/缓存/单槽/增量与Node入口；由OPS/C/A提供实际资源/持久盘/到期条件回执。",
+      "nextExecutable": "直接复用现有容量结果/源码/中文合同与独立回执，不重复原1071计算；继续核实原批次、增量、缓存、断点及长期现场资源边界。",
       "acceptanceConditions": [
         {
           "id": "76.a",
           "requirement": "优先已有数据",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部条件实验已实证；整条件未验收",
+          "evidence": [
+            "E-CAPACITY-REPORT",
+            "E-CAPACITY-RESULT",
+            "E-CAPACITY-INDEPENDENT",
+            "E-CAPACITY-RUN"
+          ],
+          "proofLimit": "本批复用已有数据/代码/环境、禁止新网络下完成，直接共享既有结果未重复QS五波动；不代表全部长期实验零费用/缓存/增量/断点均验收。"
         },
         {
           "id": "76.b",
           "requirement": "优先现有代码",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部条件实验已实证；整条件未验收",
+          "evidence": [
+            "E-CAPACITY-REPORT",
+            "E-CAPACITY-RESULT",
+            "E-CAPACITY-INDEPENDENT",
+            "E-CAPACITY-RUN"
+          ],
+          "proofLimit": "本批复用已有数据/代码/环境、禁止新网络下完成，直接共享既有结果未重复QS五波动；不代表全部长期实验零费用/缓存/增量/断点均验收。"
         },
         {
           "id": "76.c",
           "requirement": "优先现有研究环境",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部条件实验已实证；整条件未验收",
+          "evidence": [
+            "E-CAPACITY-REPORT",
+            "E-CAPACITY-RESULT",
+            "E-CAPACITY-INDEPENDENT",
+            "E-CAPACITY-RUN"
+          ],
+          "proofLimit": "本批复用已有数据/代码/环境、禁止新网络下完成，直接共享既有结果未重复QS五波动；不代表全部长期实验零费用/缓存/增量/断点均验收。"
         },
         {
           "id": "76.d",
@@ -5139,14 +5533,26 @@
         {
           "id": "76.i",
           "requirement": "避免无意义全市场重复回测",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部条件实验已实证；整条件未验收",
+          "evidence": [
+            "E-CAPACITY-REPORT",
+            "E-CAPACITY-RESULT",
+            "E-CAPACITY-INDEPENDENT",
+            "E-CAPACITY-RUN"
+          ],
+          "proofLimit": "本批复用已有数据/代码/环境、禁止新网络下完成，直接共享既有结果未重复QS五波动；不代表全部长期实验零费用/缓存/增量/断点均验收。"
         },
         {
           "id": "76.j",
           "requirement": "不新增付费服务",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部条件实验已实证；整条件未验收",
+          "evidence": [
+            "E-CAPACITY-REPORT",
+            "E-CAPACITY-RESULT",
+            "E-CAPACITY-INDEPENDENT",
+            "E-CAPACITY-RUN"
+          ],
+          "proofLimit": "本批复用已有数据/代码/环境、禁止新网络下完成，直接共享既有结果未重复QS五波动；不代表全部长期实验零费用/缓存/增量/断点均验收。"
         }
       ],
       "wholeItemAccepted": false
