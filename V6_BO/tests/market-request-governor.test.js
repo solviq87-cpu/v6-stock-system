@@ -539,3 +539,75 @@ test('unrepresentable Retry-After never shortens an upstream restriction to the 
     assert.equal(governor.state(EM).stateUnavailable, true);
   }
 });
+
+// Synthetic filesystem races only: no supplier or production requests.
+test('cooldown state replacement during read fails closed instead of admitting a fresh state', async t => {
+  const fixture = privateFixture(t), clock = fakeClock();
+  storedState(fixture.stateFile, {});
+  const original = fs.openSync;
+  let replaced = false;
+  fs.openSync = function(file, ...args) {
+    if (file === fixture.stateFile && !replaced) {
+      replaced = true;
+      fs.renameSync(file, file + '.original');
+      storedState(file, {});
+    }
+    return original.call(this, file, ...args);
+  };
+  let governor;
+  try { governor = create(clock, {stateFile: fixture.stateFile}); }
+  finally { fs.openSync = original; }
+  assert.equal(replaced, true);
+  await assertStopped(governor);
+});
+
+test('cooldown state growth is bounded before parsing and blocks request dispatch', async t => {
+  const fixture = privateFixture(t), clock = fakeClock();
+  storedState(fixture.stateFile, {});
+  const originalRead = fs.readSync, originalReadFile = fs.readFileSync;
+  let grown = false, bytes = 0;
+  const size = fs.statSync(fixture.stateFile).size;
+  const grow = () => {
+    if (!grown) { grown = true; fs.appendFileSync(fixture.stateFile, ' '.repeat(65536)); }
+  };
+  // The old reader uses readFileSync(fd); the shared reader uses readSync.
+  // Inject at the actual first read in both implementations.
+  fs.readFileSync = function(file, ...args) {
+    if (typeof file === 'number') {
+      grow(); const result = originalReadFile.call(this, file, ...args);
+      bytes += Buffer.byteLength(result); return result;
+    }
+    return originalReadFile.call(this, file, ...args);
+  };
+  fs.readSync = function(...args) {
+    grow();
+    const n = originalRead.apply(this, args); bytes += n; return n;
+  };
+  let governor;
+  try { governor = create(clock, {stateFile: fixture.stateFile}); }
+  finally { fs.readSync = originalRead; fs.readFileSync = originalReadFile; }
+  assert.equal(grown, true);
+  assert.ok(bytes > 0 && bytes <= size + 1, 'must read only the bounded window: ' + bytes);
+  await assertStopped(governor);
+});
+
+test('cooldown state swapped to FIFO cannot block the request event loop', t => {
+  const fixture = privateFixture(t);
+  storedState(fixture.stateFile, {});
+  const {spawnSync} = require('node:child_process');
+  const script = `
+    const fs=require('node:fs'),cp=require('node:child_process');
+    const {createMarketRequestGovernor}=require(${JSON.stringify(require.resolve('../src/core/market-request-governor'))});
+    const file=process.argv[1],open=fs.openSync;let swapped=false;
+    fs.openSync=function(name,...args){
+      if(name===file&&!swapped){swapped=true;fs.unlinkSync(file);
+        const r=cp.spawnSync('mkfifo',['-m','600',file]);if(r.status!==0)throw Error('mkfifo failed');}
+      return open.call(this,name,...args);
+    };
+    const g=createMarketRequestGovernor({stateFile:file});
+    if(!swapped||!g.state('https://qt.gtimg.cn/q=sh600000').stateUnavailable)process.exitCode=3;
+  `;
+  const result = spawnSync(process.execPath, ['-e', script, fixture.stateFile], {timeout:3000, encoding:'utf8'});
+  assert.equal(result.error, undefined, 'reader must return without blocking: ' + result.error?.code);
+  assert.equal(result.status, 0, result.stderr);
+});
