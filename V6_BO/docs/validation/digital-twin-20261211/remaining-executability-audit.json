@@ -1,0 +1,4292 @@
+{
+  "schemaVersion": 1,
+  "kind": "原80只读数据与可执行性附属审计，不是新专项/第二台账/验收投影",
+  "canonicalLedger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168",
+  "claim": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7619187720",
+  "registrySnapshot": {
+    "commit": "648f445038d4770b883b73a93382a66937744123",
+    "path": "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+    "sha256": "f151c36ad1001e48e2c344c8b1805bee9e109b4b78a93da9ddf51fc5b9f5abef",
+    "bytes": 567795,
+    "gitBlob": "ddcc7107382855c73cc57997b8df6d265e6573cd",
+    "presentIn648Snapshot": true
+  },
+  "originalItems": 80,
+  "originalConditions": 452,
+  "allOriginalConditionIdsPreserved": true,
+  "originalRegistryModified": false,
+  "originalRegistryWholeItemAcceptedAtSnapshot": [
+    1
+  ],
+  "genericUnverifiedRowsAtSnapshot": [
+    2,
+    4,
+    5,
+    6,
+    11,
+    12,
+    13,
+    14,
+    15,
+    18,
+    19,
+    20,
+    23,
+    24,
+    26,
+    30,
+    37,
+    39,
+    47,
+    54,
+    56,
+    59,
+    65,
+    66,
+    71,
+    74,
+    79,
+    80
+  ],
+  "notAllIndependentWorkClosed": true,
+  "postSnapshotEvidencePolicy": "784a/fdf0/da8固定Git对象独立引用；存在不等于已纳648原表、最新远端PR合并或生产发布，原执行版本/失败状态不改",
+  "evidenceGroups": [
+    {
+      "id": "REGISTRY",
+      "evidenceType": "固定原验收投影",
+      "summary": "唯一验收表不修改，80/452原文身份",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+          "sha256": "f151c36ad1001e48e2c344c8b1805bee9e109b4b78a93da9ddf51fc5b9f5abef",
+          "bytes": 567795,
+          "gitBlob": "ddcc7107382855c73cc57997b8df6d265e6573cd",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "MAP",
+      "evidenceType": "已完成原01映射/旧实证复用",
+      "summary": "13能力/16条件，非全链生产运行",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/capability-twin-map.json",
+          "sha256": "798726504bf276cd3145340f58f47aafa54f5e1e96aecadda4ae7cd0a46d7a16",
+          "bytes": 107240,
+          "gitBlob": "1d11e4a0d1715b4f1cbcaf068323d58ce8b7c44a",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/capability-twin-map.md",
+          "sha256": "12b58e13eb676cf19588ebfa58c804a0ff3f25345e08e5abd42d26f026bdbdcf",
+          "bytes": 28203,
+          "gitBlob": "f72841fd9e46430b574dbccb2c6a906bff8ad468",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "CLOCK",
+      "evidenceType": "局部合成实测",
+      "summary": "4显式时间扫描控制与9native准入控制；5反例未修",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-result.json",
+          "sha256": "713b48ecc4f7497ed26c8f03feee78b5ec0f22da1827a6f9afc01dbe1578eb4c",
+          "bytes": 552539,
+          "gitBlob": "ab87445d7f367219941cd2ed5c4874788545065c",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-result.json",
+          "sha256": "9df3b7df808b23184427df82ca99ca24c3f5d3650fae0927fb0011588d1ce9e8",
+          "bytes": 84604,
+          "gitBlob": "12e7e6d44ef08014009703bddfcafe3955bb5e01",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-handoff.json",
+          "sha256": "bfa6d877d3a3d567b7ecdfd7dc80e43a3ac69a29383a4e12d44f5a272eb0b0e7",
+          "bytes": 7318,
+          "gitBlob": "c689eb5c56e62937d26dcc488950532b95beeeef",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/CLOCK_REVIEW.md",
+          "sha256": "6b90d5bc63170f744817c2d260c82951bdf8151b3a5418cea8467c362bcf8ad0",
+          "bytes": 2369,
+          "gitBlob": "6ebae92dd9eb710d6559ba2c42106f1b27927d3d",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "IDENTITY",
+      "evidenceType": "实际原API源身份反例",
+      "summary": "analysis注释后仍复用旧结果、myrules控制拒绝；非行为收益退化",
+      "objects": [
+        {
+          "commit": "c8977e3b85c377fec531091846f50c34b6d8d203",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/SOURCE_IDENTITY_AUDIT.md",
+          "sha256": "b0999c09c7953313eca35638cf1e63126a30af2026e8387ab365288a1b0dfd91",
+          "bytes": 5320,
+          "gitBlob": "3c5c4908bf97c992afb0895d2599be91064dfd75",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "c8977e3b85c377fec531091846f50c34b6d8d203",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-result.json",
+          "sha256": "f9c4b385195bc63ca3fe351b125a68cb178aa90ec86b5fa818d0ae5bfe34dfc0",
+          "bytes": 18512,
+          "gitBlob": "bfaa5a90dce0a1be9ed8b9abd336af5627c452fa",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "c8977e3b85c377fec531091846f50c34b6d8d203",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-independent.json",
+          "sha256": "3a9b28df01afa308b95f5a2181cb29c6fbaee357c32d7f316ca737e3a869f78f",
+          "bytes": 1139,
+          "gitBlob": "ffb7bfcd0700c6659e9f169adda7f3b39af008c9",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "DATA120",
+      "evidenceType": "既有真实来源归档/时点身份",
+      "summary": "一股120根/Nov30统一收件，observed-unverified、源定稿未认证",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/ARCHIVE_INDEX.json",
+          "sha256": "2babd25026b6e35f3240862206de2dd06ffab5198beaf9f0a8f4a1310defce3a",
+          "bytes": 785,
+          "gitBlob": "7d810e1a076c4f01a62ca4d3611877d7d02bfa50",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+          "sha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+          "bytes": 40538,
+          "gitBlob": "c2cca1e6cb0d60be0c8bd281fe922002877ee32d",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "RECENT",
+      "evidenceType": "真实部分元数据及实际失败",
+      "summary": "12-01部分派生/12-11盘中元数据；BaoStock两轮无包不外推全源",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/RECENT_OBSERVATIONS.md",
+          "sha256": "e3e56143f32d6f672318a337a1355a74e3eee997335d21c7f509bdfa7a52fd46",
+          "bytes": 1904,
+          "gitBlob": "623e0f72fb419a2bb10a70bb583690522aa884b6",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/recent-data-archive-reuse.json",
+          "sha256": "f6e5a121a212568237e2fafe1babea1ad2444bd6a2d20a7d0c3a47e2454e0f51",
+          "bytes": 2012,
+          "gitBlob": "2086bc57ba60474f0cd8fb0beeb800606c5e22b4",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/recent-data-attempt.json",
+          "sha256": "8d622775371b3987db0072ceea1cead63480bf2d47be2fcbe80792ab119d93d2",
+          "bytes": 2874,
+          "gitBlob": "1d5bf1ee1372729dfa7a693ce29ad10cbcec41da",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/recent-data-diagnostic-v2.json",
+          "sha256": "4789ac50b4fe1fd0166c5edb34cb538c9340983bcd2d628a98a18bcadbe0cb26",
+          "bytes": 2467,
+          "gitBlob": "f1b435b253cfc6774d85b83dbe5cb6fc11e76768",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "docs/evidence-acquisition/market-replay.json",
+          "sha256": "3a881975ffab032e7593d81ec0dfbc915bbf77c96e602b9d8c08d7465ebd5bea",
+          "bytes": 1748,
+          "gitBlob": "1f0cf4d1c7430d2e87099b62277cec86683f8f33",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "DAT",
+      "evidenceType": "原数据责任线实测/未认证边界",
+      "summary": "既有单次公开源失败和许可/覆盖未知；不等世界无合法源",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "docs/validation/fayo-data-capability-20261211/README.md",
+          "sha256": "400456067d951ea5548b69a5808c8fc25c1c5b056bf4d69063e50f14348a429a",
+          "bytes": 5372,
+          "gitBlob": "f089a070a11e9aa268bf2e23176f181d92d2ebaf",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "CAPACITY",
+      "evidenceType": "真实归档条件算术",
+      "summary": "119邻接对×9，容量上界非成交/PnL",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+          "sha256": "a19f7c94f5778d84bf744136e4c0d43d0350b14cf4ccda6027fb3dc14eb4e59f",
+          "bytes": 30750,
+          "gitBlob": "f4d116e4780ca44dfc43f832500486202909586c",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
+          "sha256": "82c8da51271cac62343568fd1129ae2d48ccb6d4f1cc6451856bb777c5a09d3f",
+          "bytes": 737,
+          "gitBlob": "e40daa223d101bac05995794534593447542482b",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/capacity-run-receipt.json",
+          "sha256": "58d69cca2e2077e087bb526f59d1ee6989c88b684df96ccb7974115fc586b433",
+          "bytes": 1937,
+          "gitBlob": "3059af92239e01f15131303f5518c3c945c29d12",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "INDEX",
+      "evidenceType": "真实归档派生上下文",
+      "summary": "119单股/双指数对；不代全市广度、大小盘或当时可知",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/index-divergence-result.json",
+          "sha256": "ea5b7195612d645e23f3a8fcc0ec88d9deab0155ade88b4354d96c82cd47a0aa",
+          "bytes": 92889,
+          "gitBlob": "81563b0baddb48cc187d72221173ef6d14b5f964",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/index-divergence-independent.json",
+          "sha256": "3e48aebdf44aa57ddd966ac658020ab18a123ef216b42dd8938ffbb6e348dca8",
+          "bytes": 840,
+          "gitBlob": "0edeef00cab747d3e615478d2ca704dcaebb9876",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "PATTERNS",
+      "evidenceType": "事后数学重建/原公共映射",
+      "summary": "三研究+两native子条件；旧600标签/561可用39未成熟；非正式样本",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-public.json",
+          "sha256": "ea77eb0ef50564d0155415db592f03e91dfacb6769647eed3cb7664527c78986",
+          "bytes": 648462,
+          "gitBlob": "eeaead9c18739ff1361f2bbc0807b4e6d87ae51d",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-publication.json",
+          "sha256": "4904ba620efc7d1744fd2f445513123f3f0922527ef86d8d848600ff57b69bd4",
+          "bytes": 3419,
+          "gitBlob": "bb5ec64fc15fd7f0849f07bbc441b9f2c0972d49",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-result.json",
+          "sha256": "6b9f194f7eea6cba7b059417ee8bc7a8464e3f61161a800d4d02942c3bd95443",
+          "bytes": 413775,
+          "gitBlob": "09cbb7c11a7186e6a4e81c42adbb054e376658e6",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-independent.json",
+          "sha256": "488d34cdbb7616edf3eb3b381dc817c39b6bec8837274ca165df440f786a372b",
+          "bytes": 55881,
+          "gitBlob": "536f51f257136c9e14c38734e8e5c5d405ac04a3",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "COOBS",
+      "evidenceType": "旧状态共观察/独立复核",
+      "summary": "20双三组合/140组；同价量证据族，无增益证明",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-result.json",
+          "sha256": "031f433061572a378a90b485293059091b6fbeed579e11627c01240af7a375d1",
+          "bytes": 670141,
+          "gitBlob": "fa8809703267104653151eb3258a530d76e699b3",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-independent.json",
+          "sha256": "09f9cf30cc82d8e879bfef4bfafe5c3208b81a0bd4001fca75ac64d990e97c01",
+          "bytes": 544090,
+          "gitBlob": "6e5a0dccdba10a0193e92d452f1fe01886517d05",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "RISK",
+      "evidenceType": "事后原谓词实跑但独立不全通过",
+      "summary": "1原始浮点状态差异+38传播；其他五未报差异，不重跑调值",
+      "objects": [
+        {
+          "commit": "4ca02e3d8062cdb26d5e53e8d99022418bffcdf1",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-result.json",
+          "sha256": "6c9bfd77e313928c11cc47544d2e227f9e5e70b244ae5d29b94b1cd7ac951e78",
+          "bytes": 302073,
+          "gitBlob": "6598f261928d72be1f5dd407466b02c52f0fa6b7",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "4ca02e3d8062cdb26d5e53e8d99022418bffcdf1",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.json",
+          "sha256": "9d2af47d98cee64ba4e8264e9781f53bd3272764b0fa1f9272e2ac106df352be",
+          "bytes": 8564,
+          "gitBlob": "2d1d74376ca874d0aa8f2f4105b8230f5ee85aa4",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "4ca02e3d8062cdb26d5e53e8d99022418bffcdf1",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-boundary-review.json",
+          "sha256": "2455253376f1c09c0f1ada704384c47bdc5b330d77cc5b0a1af08f1dae505415",
+          "bytes": 2003,
+          "gitBlob": "4d4df3100864438b05f9b58ff0fc7b94c73d46a2",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "4ca02e3d8062cdb26d5e53e8d99022418bffcdf1",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review.md",
+          "sha256": "5732bc189e73b81408167091f8a15a01fdd18f029cb771e524e8a0da71c4868a",
+          "bytes": 2411,
+          "gitBlob": "16dcf01069af0b92c05c320b2c4b128d3f8c5efe",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "ABLATION",
+      "evidenceType": "新反事实实际一次/独立通过",
+      "summary": "4变体480状态、238可判/242未知、100描述组差异0；不调用旧baseline/5目标函数",
+      "objects": [
+        {
+          "commit": "784a03c7be0ba1949f47cd2018f3937239b0f9ae",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-plan.json",
+          "sha256": "b62dbcabe04f26f97fd60329b89bc00926890da6e5a8f91290a71e755ed4bab1",
+          "bytes": 5731,
+          "gitBlob": "3be69019c8ae4dcea31805c7a2297925282c5baa",
+          "presentIn648Snapshot": false
+        },
+        {
+          "commit": "784a03c7be0ba1949f47cd2018f3937239b0f9ae",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-result.json",
+          "sha256": "40b50ae407bcd6b9b371528b0587862f132f128a738ad44bc0a7bd32c8d2c22a",
+          "bytes": 249419,
+          "gitBlob": "4632afbee38d1f52de06616d0c7e6bcdc9f55e19",
+          "presentIn648Snapshot": false
+        },
+        {
+          "commit": "784a03c7be0ba1949f47cd2018f3937239b0f9ae",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.json",
+          "sha256": "a2a79602d4500c701f827600e9477e05a691fc3119bc5f089de39aab2e6f8971",
+          "bytes": 768,
+          "gitBlob": "b9e6b02cad335aa9286d66fc5c1892c4afd56b93",
+          "presentIn648Snapshot": false
+        },
+        {
+          "commit": "784a03c7be0ba1949f47cd2018f3937239b0f9ae",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-verification.json",
+          "sha256": "a11bdefc11f742848f3922544a8016bf3b649dfe5dec309aadb145d3863b2c5f",
+          "bytes": 3671,
+          "gitBlob": "8aed96c3d8a2ddb70caae84031caa01377152b8b",
+          "presentIn648Snapshot": false
+        }
+      ]
+    },
+    {
+      "id": "ARCHIVED",
+      "evidenceType": "原封存判断解释投影",
+      "summary": "134相关条件17/28/89、四family unknown；四类正式样本不可评",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json",
+          "sha256": "b8fd76a6abe003e96f863dfc8963166f41d83a8062cea382ff9af537baa29e3f",
+          "bytes": 117337,
+          "gitBlob": "8cfc9b86139d3be202388340abcd3dd8b1d7b1da",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "KNOWLEDGE",
+      "evidenceType": "真实原analysis+合成编辑生命周期",
+      "summary": "登记/幂等/身份/晚登记/跨进程/自然到期/撤回及原字节恢复已实跑，训练0",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-result.json",
+          "sha256": "f3a0cb8cb21cf4540b3e1d970afb17c95d9a51a245504f01d12d57b17308b93f",
+          "bytes": 36760,
+          "gitBlob": "2c20c662b74c15d5dbd35d9546ebb597391818cd",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-verification.json",
+          "sha256": "ba27da6de08b22fe9b4f93e89c30aa70b9f5be449bd2337a40567795b2003a60",
+          "bytes": 2376,
+          "gitBlob": "3e93abc352f1d7071b44b479cb104280ab284a5f",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline-result.json",
+          "sha256": "04b9e8ea7cd90ca231d899c2cf98d9b20f9ee9ac8df5a6252dbcef6e19834776",
+          "bytes": 13046,
+          "gitBlob": "43c2c0b2a3f4c8868e15c928890fdb71af044c4f",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-publication.json",
+          "sha256": "3ad67210a4bf68ec186e8ce4b359cdb658a2bf21782579169817fc5fa46db89a",
+          "bytes": 5797,
+          "gitBlob": "dc6f2d1e3084e93164562aa54ade330153eab243",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "SCANS",
+      "evidenceType": "合成扫描负载实跑",
+      "summary": "8负载+唯一9000，非全市实际/正式全触发/全部队列积压",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-summary.json",
+          "sha256": "72b763a953b9564f3d4c5aadf43a9035338d40c715e4419eac4239111d838f1e",
+          "bytes": 6111,
+          "gitBlob": "25209b9dd3d8ab43b0b34fd61313a151e7f7e7ba",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-result.json",
+          "sha256": "2d4fd98cdce03c7d0a136ee7d872d5ad302cd8e211e0aefae1ad91f21e7e41ed",
+          "bytes": 8753,
+          "gitBlob": "1c2ca3df41ed4d714537935c3b31f2e9a91ba9eb",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "QUEUE",
+      "evidenceType": "原队列合成虚拟实跑",
+      "summary": "五洪峰情景，P0受活动普通任务阻塞，非正式准入/真实飞书",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json",
+          "sha256": "7bdaeeae2b3ed80b0a44662aa7963e64562e71ac219cbbc66b691216cf4cc20a",
+          "bytes": 129530,
+          "gitBlob": "a55331456c724db0bd6575161f17ff9dd76e1ffc",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood-independent.json",
+          "sha256": "9d84415528a4daa76ff2cee913296935c000e8cd1cea1316fd7fa6b18bcdd75e",
+          "bytes": 2900,
+          "gitBlob": "58b4eacbc49f95a881dd503d3e73b6955fdf9644",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/NOTIFICATION_FLOOD.md",
+          "sha256": "3a76502167f29d0319ad1855034459aceda1b347998d0cc9b27f9a6c77823750",
+          "bytes": 4002,
+          "gitBlob": "40d40d937c849b3e61ae00267801d18bb89333c4",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "POLLUTION",
+      "evidenceType": "合成污染/明确拒绝守卫",
+      "summary": "14扰动13至少一层拒绝；单位只合成；旧轮不合并",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/data-contamination-guarded-result.json",
+          "sha256": "02cf15abf62b23c0fbfb484224754b6c11ef6ed5ccf19898cc9d303f204aecaf",
+          "bytes": 24881,
+          "gitBlob": "464b02339f07106d956e8a37cae4cbd26825137c",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/data-contamination-guarded-run-receipt.json",
+          "sha256": "faf94256cb60adf11b7cae6999093fb90776803041a3aa53808c9457124378af",
+          "bytes": 4099,
+          "gitBlob": "0416cdba593fce9f6a2dc6a058a92dadcdebb280",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "CONTROLS",
+      "evidenceType": "原准确CI继承/非新跑",
+      "summary": "41断言/21源码，SIGKILL/ENOSPC/EIO/锁/恢复/时钟限指定夹具",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+          "sha256": "cfe4b82afdf63faf86f0eb1a7699a92f5ef35b06ea6f6caad5c9eb664d3b1649",
+          "bytes": 73419,
+          "gitBlob": "e44d88b43616c47a9a6de5d1769806f91e09c938",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.md",
+          "sha256": "97ddc898c60801bff4fb44262767d872f9871279f44f40bab39052faee8e1a41",
+          "bytes": 20170,
+          "gitBlob": "5a52d51eaef4333b1eba6c815fd8c510a1875d4d",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-crash-context.json",
+          "sha256": "86bd1742c3e12f34a47a1ed448220bbba430c77b08d1c83478985e72f75e36eb",
+          "bytes": 24838,
+          "gitBlob": "939fa094fc6a9f31e0a1b0f82f699479511ff4bc",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "RESOURCE",
+      "evidenceType": "原准确CI资源局部继承",
+      "summary": "CPU+风险HTTP、慢盘+timer、held workers及诊断写失败在各原场景；不是同场全复合",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.json",
+          "sha256": "fa416e33c56e658fbb47cc2f4d1b96895a43bf4f400158a3338925c78a6e479b",
+          "bytes": 60662,
+          "gitBlob": "12c47cb5b4b49f7560dc75228a559295643122b4",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.md",
+          "sha256": "46bc958d4d10a8d1868c97f148e143d9d2316d7bf6c5bc4c9102528a7ba92321",
+          "bytes": 5376,
+          "gitBlob": "571846b2f9ad36b0ac10e8bc03ad3d38417035f0",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "RULES",
+      "evidenceType": "原准确CI规则继承/非新跑",
+      "summary": "10规则分组/18测试与18源；native、modern、legacy路径不同，真实规则来源未认证",
+      "objects": [
+        {
+          "commit": "fdf0ee3bd6cd9575ab8a0b7f371a976729226d1d",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.json",
+          "sha256": "0a14d990dadff7db95746866cf601f0c27ee209f03ab1b359ade103160c46ec2",
+          "bytes": 69759,
+          "gitBlob": "50b924e4cfa195df3f6b2867b7b050b6a6c6beeb",
+          "presentIn648Snapshot": false
+        },
+        {
+          "commit": "fdf0ee3bd6cd9575ab8a0b7f371a976729226d1d",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.md",
+          "sha256": "41d0fdbcdf70db51167574a42c7e18aa9308e9c872a538eeab2d6dda099a7a23",
+          "bytes": 8887,
+          "gitBlob": "b454a1eb47dbd483a76fa25d61d4da59b2b452bd",
+          "presentIn648Snapshot": false
+        }
+      ]
+    },
+    {
+      "id": "FEE",
+      "evidenceType": "一次合成非常规参数边界",
+      "summary": "native拒绝透支保仓；ledger Error未返回最终现金/仓位，因果未认证",
+      "objects": [
+        {
+          "commit": "da8b207d531d09edce7a057b0d70879069b9f26d",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-baseline-result.json",
+          "sha256": "2090bbf252417e8a4774936b8eeecd9ea86b0d3beac56aa09960720261690ddb",
+          "bytes": 18822,
+          "gitBlob": "af600b70d8e673f6c07d711821a58fddd84fd9a8",
+          "presentIn648Snapshot": false
+        },
+        {
+          "commit": "da8b207d531d09edce7a057b0d70879069b9f26d",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-review.json",
+          "sha256": "13b88b73b8b3613d78b2a825f51662fc15b8b1fe5d80b60a3305a54478a1439d",
+          "bytes": 2476,
+          "gitBlob": "d1511e9326e191fab56029669dd4381b794755f8",
+          "presentIn648Snapshot": false
+        },
+        {
+          "commit": "da8b207d531d09edce7a057b0d70879069b9f26d",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/FEE_CASH_BOUNDARY.md",
+          "sha256": "7ac56094882c15169e0939bd70ad6e7cccea7a5aa19ca813547cf5436f807d53",
+          "bytes": 5319,
+          "gitBlob": "f43889cd9564bb9f5e87ebb77ec092bc4e40d5b8",
+          "presentIn648Snapshot": false
+        }
+      ]
+    },
+    {
+      "id": "GOLDEN",
+      "evidenceType": "已有回归实跑/无新市场算术",
+      "summary": "三扫描golden+原证据完整性Node接入full-regression，不能签所有历史场景",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/GOLDEN_SCENARIOS.md",
+          "sha256": "0fbdc33f8adc5f4e17c94c2ca8407e2b752cf02c6222a656564e39ba285e3702",
+          "bytes": 1514,
+          "gitBlob": "af6712a2807cc85e4bee4d7db21548154c08a5a5",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression-receipt.json",
+          "sha256": "66917feef23375d318ef5ba2041680570352ba025d644f54b5e2b2f78c77a180",
+          "bytes": 1079,
+          "gitBlob": "db56d9cf6a2174699535ca9d8122127805b6b966",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/EVIDENCE_REGRESSION.md",
+          "sha256": "8f60d7b68d8a03fe85abf0497535e72c473ec93fcc7b7967b57950ef00f40870",
+          "bytes": 1725,
+          "gitBlob": "ec4253f9de29bec6112b3371ae3eed1225687792",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/evidence-integrity-regression-receipt.json",
+          "sha256": "fe4b06809dd4297884223a5208fd1edd99f2fa0f114c286481944162339e13a7",
+          "bytes": 1323,
+          "gitBlob": "a137ab62cf1fbf7762e0561acf0aad33b475cbab",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/tests/dtl-evidence-integrity.test.js",
+          "sha256": "080d27ce0c8db4921d955c7e9cf8dc32d49cb8467394e6bdba6df1ad9faf42f0",
+          "bytes": 1259,
+          "gitBlob": "0d6338e46ec009b614bcc703bc5bdec478426441",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "EVALUATION",
+      "evidenceType": "原正式研究消费者/旧受控验证",
+      "summary": "七producer五期限冻结/成熟/负结果接入，不认证真实全策略绩效",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md",
+          "sha256": "84af8266547101c12de3fd9921e0d6a45369a384895e0f1b4f976cb65208f774",
+          "bytes": 7940,
+          "gitBlob": "78d754f9b41e638f40314d6c334f1509e3ed3b18",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "evidenceType": "原运行责任线实际观察/外部条件",
+      "summary": "长期主机/持久盘/供数免费资源合同未取得，不等所有后台不存在",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "docs/operations/unattended-20261211/README.md",
+          "sha256": "d74734b9ba20c842ec5e403e54bac01f6fd454c96fe576288a937fc464654c87",
+          "bytes": 6328,
+          "gitBlob": "0253986f56cb4f950479024d641a8eb3ef5811b9",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "EXPERIMENT-API",
+      "evidenceType": "源码入口；不以存在签实跑",
+      "summary": "原注册/同步执行前暂停/恢复、paper增量、版本审计复用",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/src/core/native-strategy-experiment.js",
+          "sha256": "912b353304ed1558186b40f73f532b7903f4655673e6145795ec33b4526aa8ec",
+          "bytes": 20508,
+          "gitBlob": "d055aa52059986037a61b387d1357d93faf3fad4",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/src/core/unified-strategy-project.js",
+          "sha256": "38235f7acc8149a349b2024ac1ea8920d2ec911afa1fc405b43ded2131506512",
+          "bytes": 3037,
+          "gitBlob": "70762f7cd6dada13a3f46dd559495ab64ea7156a",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/src/core/paper-session.js",
+          "sha256": "30ca3a33e023af498cb2a1817f872ced0e6b8fb8ebfb5147053b479e04cad39b",
+          "bytes": 13927,
+          "gitBlob": "4a1685489d8b49dc448f47133c3982df49b201dd",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "REPLAY-API",
+      "evidenceType": "源码入口；不以存在签实跑",
+      "summary": "原PIT名册/快照/交易规则，不补历史身份",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/src/core/historical-universe.js",
+          "sha256": "741d5f1a484cb58ba494fc75339cfe72b7649c0d784c67e619bf8889ea982006",
+          "bytes": 10641,
+          "gitBlob": "3232f55ac998c8a680809a5fead9a882585dd7dd",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/src/core/historical-validation.js",
+          "sha256": "62736d154c053f8c6c9a7b9d29917b6b7abc702a2121c2e59437f4ca5b71a8de",
+          "bytes": 9131,
+          "gitBlob": "cbe7c23ffc0b13fc3b7253ee4f275733f65fd629",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/src/core/paper-replay.js",
+          "sha256": "3f68596004903839bd1cd0c78d1798e34daca28fbe7ed93ae11e34d11eba0c79",
+          "bytes": 14600,
+          "gitBlob": "d5766e11e8aee53e9d83c46fc959d4463508e487",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/src/strategy/model-evidence-clock.js",
+          "sha256": "900ea77d5b8315fe4533de973f54f56847b5bb8ae708c492c244de1d725cc417",
+          "bytes": 3366,
+          "gitBlob": "806ae2d26aee35c7b76b14dfac72947fca281404",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "COMPOUND-API",
+      "evidenceType": "源码可接接口；本审计未新实跑",
+      "summary": "真实worker、私有full-server、磁盘原API、风险HTTP、队列及scan可建有限同场新夹具；并非已接完整实验",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/tests/helpers/worker-admission-fixture.js",
+          "sha256": "c815d31a31ae22a06ad806ce2f4991d26cb126cf807bb520730b63b7addf5194",
+          "bytes": 6573,
+          "gitBlob": "290e42550cc505beeb152cbc66ed0d452b238bd2",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/tests/helpers/worker-admission-fixture-preload.cjs",
+          "sha256": "23c7b3a5cf2b7df32c3d82ff8fc12e562ec6a59852d219d1573d52314ec2eb10",
+          "bytes": 7242,
+          "gitBlob": "927dd63bf1fc900c2936a0664353fff09ebe16c9",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/src/server/research-workspace-job.js",
+          "sha256": "f894b8b855eaac3e59d9acc9ce87281a514b8260308da14e3112b4a5762892b9",
+          "bytes": 22854,
+          "gitBlob": "01d7c706604bcec57974ef22d7a10e09f50a4f2f",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/src/server/research-disk-operations.js",
+          "sha256": "5e8707d53089d423b4f4f57fa6e75ef5fbca20001e70fb45b8e70af2e7996503",
+          "bytes": 4499,
+          "gitBlob": "842069594e51baeced954db4f0bb506516dbbad3",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/src/server/worker-admission-budget.js",
+          "sha256": "d37435c9dc7e9bc7c290edf04133593c0cc810b17c9ceef9a1908abd093d529f",
+          "bytes": 13928,
+          "gitBlob": "4377150bae6d700cea109fde8238210fb12a2627",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/src/strategy/persistent-research-cache.js",
+          "sha256": "beea41ac9a0aa22b810aebf2d00e35f12b16f0aa1f8ed52795206f804a252daf",
+          "bytes": 10609,
+          "gitBlob": "952268092ac0780d127fb77b1b77edb2ab6114ff",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/feishuq.js",
+          "sha256": "17e8f63f28fcf4fc8a9f8445c1b08f8fd4cbe818ccf760ce4620237c385c3c8d",
+          "bytes": 11984,
+          "gitBlob": "25e3a15222f8db0b41a75ffdda293242c990603a",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/src/strategy/universe-scanner.js",
+          "sha256": "bd392e9ef786722edfbe4be3a1cd4b4fe7bfde16576fe8165cfc628304811067",
+          "bytes": 6204,
+          "gitBlob": "a25dc5a855e5a68bef8713199a0defc486ac8923",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "CACHE-API",
+      "evidenceType": "源码与待精确继承控制",
+      "summary": "缓存TTL、source/quote时点和lifecycle已有控制，先继承不再造同样过期case",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/src/core/research-governance-cache.js",
+          "sha256": "9ce1d3c207e34596ff2c913bba458e782e7dbdf58cd11f5a9a6a1b5642a39d71",
+          "bytes": 5956,
+          "gitBlob": "1cfeb75ae1c7e4525a366e917ca781898de02096",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/tests/research-governance-cache.test.js",
+          "sha256": "505579256f357863d2bc56e20b26e15fc90202ede53a4a603af1b762de6d1cf6",
+          "bytes": 5772,
+          "gitBlob": "a468b3ddeef6cf7df57535b627eb40deba8a808e",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/src/strategy/cached-kline-adapter.js",
+          "sha256": "2b3a37bf3bd736c318dae463a0fb763e03331749254e817c18869807f84c7237",
+          "bytes": 3850,
+          "gitBlob": "ff6e153b666292a75729db0c63b0998d39472ef4",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/src/strategy/signal-pool-lifecycle.js",
+          "sha256": "bfa0003ebdba39ef6317546398fd9d2af6fdbcc46fe5dd7b6f1657862392f717",
+          "bytes": 12405,
+          "gitBlob": "aff3b92b1ee1d09270fbbd9bbc64a5df337befc0",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "PORTFOLIO-API",
+      "evidenceType": "源码入口；不以存在签实跑",
+      "summary": "复用原组合/压力/规则/fee，不能把source或假设当真实成交",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/src/core/strategy-portfolio-lab.js",
+          "sha256": "fa1ccc54df71ffe9582d47f10dfe4221e8ea287137a80372dbc23748b65324ea",
+          "bytes": 34872,
+          "gitBlob": "fb47d1ed0ea2c5c1bc5fc585741943b1592e0c6f",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/src/core/portfolio-stress-evidence.js",
+          "sha256": "be89990ec0bdb57a2893e0958bb0d22d60db4158fce6602718ceeb455591d204",
+          "bytes": 15019,
+          "gitBlob": "5dfe78738bb0c60d67826884ee8bf8cd16d3486a",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/src/core/execution-risk.js",
+          "sha256": "7b887aa586fcfa71a7688f9a2b46ede541abb19e1ee8a1e1a10843cd1a3adb51",
+          "bytes": 1685,
+          "gitBlob": "a7027f8ae0d1c0b1481dc8e5cfae0c3bcb22aed2",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/src/core/paper-application-service.js",
+          "sha256": "68affc58b4516615dcddf8785c0a59239a799f072b1cd9be6c1caa4bc990da80",
+          "bytes": 49141,
+          "gitBlob": "b8ae631ba4b9a61fc3eaf4e84c3a5e6b445560ff",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "RESEARCH-API",
+      "evidenceType": "源码入口；不以存在签实跑",
+      "summary": "原评分/四类/相似/衰减/候选/OOS可复用，不新造研究引擎",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/src/core/research-workspace-analytics.js",
+          "sha256": "151df66cc04ca5d1358100d0426f53273fc7b9a59f1cf93e77b83e8499267a1c",
+          "bytes": 29078,
+          "gitBlob": "5e5befe2873ea52a0b8c453f8e64261a8d7a15b3",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/src/core/pick-review-diagnostics.js",
+          "sha256": "54f4188eb596f6095ba9316df71ab045c702118cb5abe4068053e669e916c877",
+          "bytes": 29756,
+          "gitBlob": "040358d48a00eb0ff7507134b99ea94112e15675",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/src/core/intelligence-evolution.js",
+          "sha256": "89b0d0935e4a9ee5387980165a4195a217d073ef7e37d91c86b977e5aad79726",
+          "bytes": 25637,
+          "gitBlob": "8dfc312e92097dcf7df1a190b14bdaa5739add12",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/src/core/factor-shadow-candidate-proposer.js",
+          "sha256": "e08eb736b9292c0965035ba69e8e420b6ba30cc21188a9cfd89dad8bd85ff74e",
+          "bytes": 11171,
+          "gitBlob": "8ed63b9869e7cafd29934b762b46931b80d577a6",
+          "presentIn648Snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "COMPOUND-DUPCHECK",
+      "evidenceType": "13份测试源码只读查重；不是新增或逐份CI实跑",
+      "summary": "10个disk+风险+worker词交集加3个直接基线测试，未定位CPU真实负载+真实文件写失败+风险HTTP三合一原样现成测试；不能将不同test相乘",
+      "objects": [
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/tests/assistant-web-notices.test.js",
+          "sha256": "a9b8077c4d39ae963f0f9b5f82878469ac69a9a7c413022170ccac98c969cb02",
+          "bytes": 19754,
+          "gitBlob": "7c4d05040a102f0710c9ddbc0e532b766f0d3a0a",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/tests/cloud-worker-failure-isolation.test.js",
+          "sha256": "7b539ae28365902e6bab0c347d4ba162c3411904ffac933237a27446e89b44db",
+          "bytes": 6752,
+          "gitBlob": "87cf4290a218e5bb59a1509ccea5af2c6a62d084",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/tests/decision-evidence-server-contract.test.js",
+          "sha256": "1764e44eef1e813390571ad7ebb1f078181f2c3203929dd20096b5b7c6413cfb",
+          "bytes": 35416,
+          "gitBlob": "fce64e17eed567fb9eb42a67d5adc29e043edc28",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/tests/decision-plan-research.test.js",
+          "sha256": "9242034191c8991c264bdb2c64a9dc8b920311dde51630a29d08dca119924c29",
+          "bytes": 18363,
+          "gitBlob": "71541f9a96b1e986be9710c60ae48d78cf3c0429",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/tests/deep-research-http.test.js",
+          "sha256": "c37d14fc9b23e2011c0f3c1bb149db0d773acba17ca267cededfd9fcec2c4364",
+          "bytes": 24512,
+          "gitBlob": "fa07da56608f52bd21f69b140d6194e6ed5be62b",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/tests/fayo-r-adjacent-private-delivery.test.js",
+          "sha256": "3d896d8098c12174f4d15799dce66a0a7cf54e57216c568b8b7d48148caf13f0",
+          "bytes": 6615,
+          "gitBlob": "1f88d82775a37d1a202846f2055275ff70d3fc81",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/tests/fayo-r-research-problem-intake.test.js",
+          "sha256": "944acf41d89782fb66f9fa177cb5d4999ea58c9853f234b78e23e9d0bef8544b",
+          "bytes": 13794,
+          "gitBlob": "1ba4fa7fe0f32c71d78bae3d1de047fe25234cfe",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/tests/fayo-research-governance-integration.test.js",
+          "sha256": "c060e7060a75f0d45a62152f26b1faff89432cc8cdab6587605719ef0ee15f1b",
+          "bytes": 14886,
+          "gitBlob": "5632b935feb89c7896c960b923fdf6121b2c0b82",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/tests/pick-producer-freeze.test.js",
+          "sha256": "f9b7e61ad23efeb02fdc4f60ebb8cf3989f12c43670ca476b229c552d02e77fc",
+          "bytes": 35957,
+          "gitBlob": "75a8837fe02edccc815a58386a477001b7a6e8a5",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/tests/research-disk-worker-isolation.test.js",
+          "sha256": "3c99716486f71207f9499ae030720fd400a09ff55940cda78554e3c24b324274",
+          "bytes": 7406,
+          "gitBlob": "e532a01868c62c365986928827cfd044d3f5f2a2",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/tests/risk-workbench-http.test.js",
+          "sha256": "d2de81aca71bd46f4c4074e4556d142577b76b5b1124983b108148d12380658a",
+          "bytes": 17971,
+          "gitBlob": "9dbff58818f5a187a0ccde6dd7943d30874c3851",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/tests/worker-admission-cpu.test.js",
+          "sha256": "dfe2fe03f214281d947989bf72980dfa8b18ac6fe4a8459cfead71f83f80e3c1",
+          "bytes": 864,
+          "gitBlob": "00d47095b6a287fb88363a2caf4a0786709c50be",
+          "presentIn648Snapshot": true
+        },
+        {
+          "commit": "648f445038d4770b883b73a93382a66937744123",
+          "path": "V6_BO/tests/worker-budget-jobs.test.js",
+          "sha256": "85e4bed2fe038007aacc66b26634590137d7326fd4c7c910b76108a410ff7248",
+          "bytes": 8492,
+          "gitBlob": "830c3901af2efdd56e47ac91f69513df22c501b8",
+          "presentIn648Snapshot": true
+        }
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "originalItem": 1,
+      "title": "全系统能力映射",
+      "sourceConditionIds": [
+        "01.a",
+        "01.b",
+        "01.c",
+        "01.d",
+        "01.e",
+        "01.f",
+        "01.g",
+        "01.h",
+        "01.i",
+        "01.j",
+        "01.k",
+        "01.l",
+        "01.m",
+        "01.n",
+        "01.o",
+        "01.p"
+      ],
+      "sourceConditionsSha256": "98d61d9559a8f2048a817a16aa32082909661a8a7357d0f68b3c54db4c879786",
+      "snapshotTaskState": "实际验收通过",
+      "snapshotDataStatus": "映射所需固定源码与既有证据已核",
+      "engineeringActuallyProven": "13能力16映射条件已有签认；84源码/证据绑定",
+      "experimentActuallyCompleted": "只读映射核验完成，不是全链运行",
+      "availableDataOrControls": [
+        "CAP/13生产源码与隔离入口"
+      ],
+      "missingForFullOriginalScope": [],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "映射项已完成，其余79项不代签",
+        "specificAction": "原01不重复做索引；后续仅版本变化维护对应",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "MAP"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 2,
+      "title": "统一实验环境",
+      "sourceConditionIds": [
+        "02.a",
+        "02.b",
+        "02.c",
+        "02.d",
+        "02.e",
+        "02.f",
+        "02.g",
+        "02.h"
+      ],
+      "sourceConditionsSha256": "181f87d1dca1710324ee190fdb890cee7ee6f9b32811ff64608efdc5b044c9f7",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "D06独立注册、配置、文件锁/结果状态已有旧CI；source身份不完整",
+      "experimentActuallyCompleted": "执行前暂停/显式恢复已证，完整隔离入口全链未逐条实跑",
+      "availableDataOrControls": [
+        "原experiment API/冻结配置与已有私有workspace"
+      ],
+      "missingForFullOriginalScope": [
+        "完整运行依赖身份签认",
+        "各数据范围的真实适用输入"
+      ],
+      "originalOwnerDependencies": [
+        {
+          "owner": "C原实验版本owner",
+          "scope": "sourceObservation漏analysis.js",
+          "releaseCondition": "纳真实依赖且过版本变化拒绝回归；旧登记不改写",
+          "evidenceRef": "IDENTITY",
+          "confirmedSpecificBlocker": true
+        }
+      ],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "复用D06原通过断言绑定02.b-h；避开重复CLI；对新独立实验继续显式记录外部Git/hash，不冒原sourceObservation已修",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "EXPERIMENT-API",
+        "MAP",
+        "IDENTITY"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 3,
+      "title": "虚拟时间系统",
+      "sourceConditionIds": [
+        "03.a",
+        "03.b",
+        "03.c",
+        "03.d",
+        "03.e",
+        "03.f",
+        "03.g",
+        "03.h",
+        "03.i",
+        "03.j",
+        "03.k",
+        "03.l",
+        "03.m"
+      ],
+      "sourceConditionsSha256": "3039d957cd298beb309efd0cf9aedb88945479f653d4f5fabf3aee966bd517e7",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "该固定合成入口时钟隔离可验证；真实全链虚拟时间未覆盖",
+      "engineeringActuallyProven": "显式NOW和交易阶段辅助、D06执行前暂停可复用",
+      "experimentActuallyCompleted": "4×100 ambient隔离通过，非所有交易阶段推进",
+      "availableDataOrControls": [
+        "原calendar/session规则、合成可控时钟"
+      ],
+      "missingForFullOriginalScope": [
+        "真实盘中/竞价时点资料",
+        "各业务consumer历史阶段驱动接线"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "先复用原阶段/时钟CI，核未覆盖阶段入口；日线实验不等分钟；不得新建虚拟时间引擎",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "CLOCK",
+        "CONTROLS",
+        "EXPERIMENT-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 4,
+      "title": "历史全市场重演",
+      "sourceConditionIds": [
+        "04.a",
+        "04.b",
+        "04.c"
+      ],
+      "sourceConditionsSha256": "f347ab36f0444d75e8dd4cd13107bb4df280fbafce61e77670ecfeac8967e27c",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "historical-universe/PIT读取已有合成控制及合并修复",
+      "experimentActuallyCompleted": "完整真实全市场重演未完成",
+      "availableDataOrControls": [
+        "单股120归档、合成名册控制"
+      ],
+      "missingForFullOriginalScope": [
+        "逐日全市场真实证券名册含IPO/退市/停牌/特殊状态",
+        "同范围时点行情/公司行为/法律来源"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "有工程可继承；目标真实实验需新输入",
+        "specificAction": "可以实核原PIT名册控制和可接收范围合同；全市场实跑须新合法名册/对应行情，不能拿今天名册补齐",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "REPLAY-API",
+        "DATA120",
+        "CONTROLS"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 5,
+      "title": "历史数据快照",
+      "sourceConditionIds": [
+        "05.a",
+        "05.b",
+        "05.c",
+        "05.d",
+        "05.e",
+        "05.f",
+        "05.g",
+        "05.h",
+        "05.i",
+        "05.j",
+        "05.k"
+      ],
+      "sourceConditionsSha256": "e167c2f0ebe3745b1f43d11d790270d02d50777608a24dbb06faf4417f82a540",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "paper-replay/QS共用时点及native独立旧入口边界已识别",
+      "experimentActuallyCompleted": "native9控制中5反例；源/修订/质量并未全系统统一",
+      "availableDataOrControls": [
+        "原Nov30 OHLCV/事件refs和原收件时间"
+      ],
+      "missingForFullOriginalScope": [
+        "历史板块/资金/财报/事件时点正文及修订版本",
+        "当时已知与事后收件分离证据"
+      ],
+      "originalOwnerDependencies": [
+        {
+          "owner": "C原native研究owner",
+          "scope": "native坏bar质量/修订准入",
+          "releaseCondition": "保留EOD/独立GPT-Python等原语义完成独验及准确门禁，不由DTL直接改策略",
+          "evidenceRef": "CLOCK",
+          "confirmedSpecificBlocker": true
+        }
+      ],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "继续用原时点函数作新入口资格审计而非造历史快照；native问题交C，其他合法日线继续",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "CLOCK",
+        "REPLAY-API",
+        "DATA120"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 6,
+      "title": "全业务链路回放",
+      "sourceConditionIds": [
+        "06.a",
+        "06.b",
+        "06.c",
+        "06.d",
+        "06.e",
+        "06.f",
+        "06.g",
+        "06.h",
+        "06.i",
+        "06.j",
+        "06.k",
+        "06.l"
+      ],
+      "sourceConditionsSha256": "bab2b8903128840725ae4e18e4ec0739f56a5723f401e815642d1f912e0d614c",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "统一project和六链/工作台部件已存在且有局部CI，不等全部接线",
+      "experimentActuallyCompleted": "原档workspace回放/知识片段已跑；采集至学习全链未证",
+      "availableDataOrControls": [
+        "单股原analysis、隔离source注入/原runner"
+      ],
+      "missingForFullOriginalScope": [
+        "同一实验身份贯通12环节的实际回执",
+        "正式条件/机会池消费与模拟通知完整接线"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "先复用MAP逐环节列原consumer，给一个有输入的限定链保存真实运行/未接线；不把顺序模块调用称全业务链",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "MAP",
+        "EXPERIMENT-API",
+        "KNOWLEDGE",
+        "ARCHIVED"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 7,
+      "title": "实验状态持久化",
+      "sourceConditionIds": [
+        "07.a",
+        "07.b",
+        "07.c",
+        "07.d",
+        "07.e"
+      ],
+      "sourceConditionsSha256": "20321b14ec2c92db4add0d20bb09310ac32a7213f16ff1b20ca4778f3041561e",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "原合成账户保存/追加边界恢复证据可复用",
+      "engineeringActuallyProven": "paper-session批次/增量恢复、锁、备份已有原控制",
+      "experimentActuallyCompleted": "41旧控制继承；知识跨进程+原字节恢复实际完成",
+      "availableDataOrControls": [
+        "已有持久journal、原暂停/恢复/断点边界"
+      ],
+      "missingForFullOriginalScope": [
+        "任意长任务盘中暂停/细粒度checkpoint尚未证"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "先归并D06/增量session/知识恢复各自边界；新长实验仅在原持久批次边界续接，不重跑三阶段SIGKILL",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "CONTROLS",
+        "KNOWLEDGE",
+        "EXPERIMENT-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 8,
+      "title": "实验可复现性",
+      "sourceConditionIds": [
+        "08.a",
+        "08.b",
+        "08.c",
+        "08.d",
+        "08.e",
+        "08.f",
+        "08.g"
+      ],
+      "sourceConditionsSha256": "043b0fd3c522f35e8cfcd5edf94a386cb5077435ca8bbfbbd2b14fb2ec65ebec",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "本批源码/输入/参数/范围/环境身份可追溯",
+      "engineeringActuallyProven": "大部分输入/工具/Git/seed/环境保存已跑；原身份观察漏依赖",
+      "experimentActuallyCompleted": "源身份注释反例实际复现，不能签完整同版本语义",
+      "availableDataOrControls": [
+        "既有固定Git、各源码/工具/输入hash与raw输出"
+      ],
+      "missingForFullOriginalScope": [
+        "sourceObservation完整依赖闭包签认",
+        "跨主机相同环境复现证据"
+      ],
+      "originalOwnerDependencies": [
+        {
+          "owner": "C原实验版本owner",
+          "scope": "sourceObservation漏analysis.js",
+          "releaseCondition": "纳真实依赖且过版本变化拒绝回归；旧登记不改写",
+          "evidenceRef": "IDENTITY",
+          "confirmedSpecificBlocker": true
+        }
+      ],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "原失败留档、只读版本核验可独立继续；原登记修复由C，不用再跑相同注释反例",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "IDENTITY",
+        "CLOCK",
+        "GOLDEN"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 9,
+      "title": "近期A股真实行情专项",
+      "sourceConditionIds": [
+        "09.a",
+        "09.b",
+        "09.c",
+        "09.d",
+        "09.e",
+        "09.f",
+        "09.g",
+        "09.h",
+        "09.i",
+        "09.j",
+        "09.k",
+        "09.l",
+        "09.m",
+        "09.n",
+        "09.o",
+        "09.p",
+        "09.q",
+        "09.r",
+        "09.s"
+      ],
+      "sourceConditionsSha256": "e777a58d1ba496c8a9b85b1cef0f18eabb04041d8d6aa5f9e904304726328053",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "部分可用；完整近期市场数据不足",
+      "engineeringActuallyProven": "原collector与元数据回执可追溯；不认证全市场采集",
+      "experimentActuallyCompleted": "12-01部分事实和12-11盘中落盘元数据纳入；两次BaoStock无包",
+      "availableDataOrControls": [
+        "12-01涨停64/跌停16/炸板36.63等派生；12-11盘中36池条/200板块条/候选0元数据；Nov30前120日线"
+      ],
+      "missingForFullOriginalScope": [
+        "12月完整原始个股/指数/广度/交易名册/量额/资金/热点",
+        "正式策略扫描全分母、冻结信号与成熟后效"
+      ],
+      "originalOwnerDependencies": [
+        {
+          "owner": "DAT/C",
+          "scope": "BaoStock具体源连接与目标包",
+          "releaseCondition": "解除connect111/send32且原门禁通过，或提供其他合法完整归档",
+          "evidenceRef": "RECENT",
+          "confirmedSpecificBlocker": true
+        }
+      ],
+      "dtlIndependentRemaining": {
+        "classification": "目标近期全市场缺输入，部分日线仍可做",
+        "specificAction": "日线已有材料继续有限研究；不盲重试原连接；向DAT/C索取合法新原包并按原日历/时点/发布门禁验，不把元数据差值分类行情",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "RECENT",
+        "DAT",
+        "DATA120"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 10,
+      "title": "指数与个股严重背离",
+      "sourceConditionIds": [
+        "10.a",
+        "10.b"
+      ],
+      "sourceConditionsSha256": "ff9b2bf9d0472f2f4ee3ce474f3e5b94e2dbbb17829836310892ce7d82a50dae",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "单股原档及指数派生context可用；本条全范围未齐",
+      "engineeringActuallyProven": "原指数/单股差异计算和独立核验已实跑",
+      "experimentActuallyCompleted": "119邻接对两指数异向18、同涨股跌32/同跌股涨35",
+      "availableDataOrControls": [
+        "双指数派生context+600000同窗"
+      ],
+      "missingForFullOriginalScope": [
+        "多数股票广度/指数成分权重、同期全市场赚钱效应",
+        "指数原响应正文独立验证"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "局部已完成；完整市场结论需新范围",
+        "specificAction": "不重算119对；接新全市场原快照后按原breadth/classify入口核多数股/权重证据；目前不能从单股推全市",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "INDEX",
+        "DAT"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 11,
+      "title": "全市场大面积下跌",
+      "sourceConditionIds": [
+        "11.a",
+        "11.b"
+      ],
+      "sourceConditionsSha256": "d41f8240558d068f396fc766d2a2aaefa75c385aa01d5c87148f917d08c8cbb7",
+      "snapshotTaskState": "未开始",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "原风险/扫描/规则工程控制可复用",
+      "experimentActuallyCompleted": "下行5000仅合成；非真实普跌策略群体表现",
+      "availableDataOrControls": [
+        "合成下行scan原结果与风险控制"
+      ],
+      "missingForFullOriginalScope": [
+        "全市场同期广度/恐慌/行业扩散",
+        "版本化策略信号/风险排除/成熟后效"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "可继续真实接口合成风险洪峰且标人工；真实普跌评价须同范围全市场及策略分母",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "SCANS",
+        "RULES",
+        "PORTFOLIO-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 12,
+      "title": "千股跌停及流动性枯竭",
+      "sourceConditionIds": [
+        "12.a",
+        "12.b",
+        "12.c"
+      ],
+      "sourceConditionsSha256": "61211b9da328740d01cf0c402ced96160ea4f50bf922009874cfa5007519e82b",
+      "snapshotTaskState": "未开始",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "原T+1/跌停拒卖/停牌保仓/容量已有规则CI",
+      "experimentActuallyCompleted": "未做真实千股连跌停；费用极端假设native保仓已有一例",
+      "availableDataOrControls": [
+        "原规则拒绝及历史状态控制、合成压力"
+      ],
+      "missingForFullOriginalScope": [
+        "千股限价/状态/连续锁板历史与盘口成交条件"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "规则控制可继承；真实流动性结论缺数",
+        "specificAction": "先继承RULES限价与受阻续持断言；新合成连续锁板场景若查重后未覆盖可用原portfolio/API，不能称实际千股收益",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "RULES",
+        "FEE",
+        "SCANS"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 13,
+      "title": "千股涨停及极端普涨",
+      "sourceConditionIds": [
+        "13.a",
+        "13.b"
+      ],
+      "sourceConditionsSha256": "36c0e6a9b123ef42af0e753b02ed419f272563da92a3d3c42efbdcdb445035e9",
+      "snapshotTaskState": "未开始",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "原涨停买不进方向与特殊无涨幅日拒绝已有规则CI",
+      "experimentActuallyCompleted": "未做真实千股排队/正式策略集中命中",
+      "availableDataOrControls": [
+        "原限价拒绝、queue与scan压力分层"
+      ],
+      "missingForFullOriginalScope": [
+        "千股涨停名单、逐日制度及买入排队/份额证据"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "继承上界开盘拒买，避免同规则重跑；可查原多信号准入/去重容量未覆盖的有限合成，不能编造买得进",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "RULES",
+        "SCANS",
+        "QUEUE"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 14,
+      "title": "连续阴跌与慢性风险",
+      "sourceConditionIds": [
+        "14.a",
+        "14.b"
+      ],
+      "sourceConditionsSha256": "53560d9c8a0b9af87d6da3014bc6e3f362734e3608c611fbc9aaec4ad183b5af",
+      "snapshotTaskState": "未开始",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "原策略/生命周期与前缀状态可消费，不需分钟",
+      "experimentActuallyCompleted": "未做长期市场慢跌/反复推荐价值验证",
+      "availableDataOrControls": [
+        "120单股日线、五形态已有状态/episode统计"
+      ],
+      "missingForFullOriginalScope": [
+        "更长跨环境多股窗口、正式连续推荐身份与风险排除"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "优先只用旧状态+600标签按首次/连续分组，看后续价格差异；只称单股研究状态，不冒正式推荐或全市场阴跌",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "PATTERNS",
+        "DATA120",
+        "CACHE-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 15,
+      "title": "盘中突然跳水",
+      "sourceConditionIds": [
+        "15.a",
+        "15.b"
+      ],
+      "sourceConditionsSha256": "25188d7c9fa923764ead7bbceaea6eea55060b53c8986cdd5b749046cd191fe9",
+      "snapshotTaskState": "未开始",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "风险HTTP/worker隔离与queue延迟已有局部控制",
+      "experimentActuallyCompleted": "未实测真实盘中指数/板块/个股跳水响应链",
+      "availableDataOrControls": [
+        "原风险worker/queue虚拟钟接口"
+      ],
+      "missingForFullOriginalScope": [
+        "可信分钟/逐笔原时点、风险识别/发送全过程原回执"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "可用合成突然跌价和原真实接口查处理/排队时序，保持人工标签；真实行情延迟待分钟及系统原回执",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "RESOURCE",
+        "QUEUE",
+        "COMPOUND-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 16,
+      "title": "高开低走与竞价失效",
+      "sourceConditionIds": [
+        "16.a",
+        "16.b"
+      ],
+      "sourceConditionsSha256": "d8936088904d1b562ec07cded9f986a4b02bd9072ff747e68c8a7a058f75f716",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "单股OHLCV及旧五期标签可用；竞价/分钟/资金/历史限幅身份不足",
+      "engineeringActuallyProven": "原日线命名谓词可直接调用；strict early入口闭合/fresh不足",
+      "experimentActuallyCompleted": "720风险状态已实跑，1浮点差异+38传播；乌云仅日线局部",
+      "availableDataOrControls": [
+        "120归档/旧600标签和原谓词结果"
+      ],
+      "missingForFullOriginalScope": [
+        "原集合竞价/开盘后分钟路径及信号时间",
+        "射击之星精确与binary64语义差异未作策略修复"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "已有有限日线研究；目标竞价缺资料",
+        "specificAction": "复用RISK原结果/失败，不再跑；竞价整体资格不足不可补closed/fresh，接真实资料后再研究竞价失效",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "RISK",
+        "DATA120"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 17,
+      "title": "冲高回落与突破失败",
+      "sourceConditionIds": [
+        "17.a"
+      ],
+      "sourceConditionsSha256": "4c3bc7958a26fadca06ff11fbc2337391482761b2f720964144f0dd773dc84a2",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "单股OHLCV及旧五期标签可用；竞价/分钟/资金/历史限幅身份不足",
+      "engineeringActuallyProven": "原上影/长阴等已有命名输出；early failed-breakout整体资格未过",
+      "experimentActuallyCompleted": "上影放量零匹配真实保留；射击之星数值边界失败留存",
+      "availableDataOrControls": [
+        "RISK六谓词结果、600旧标签"
+      ],
+      "missingForFullOriginalScope": [
+        "资金背离原资金资料、真假突破严格入口资格",
+        "分钟先后/交易意图证据"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "日线局部完成；资金/严格突破资格待输入",
+        "specificAction": "不解释主力/诱多意图；保留零命中与数值反例，原严格突破入口资料不足不提取内层绕门禁",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "RISK",
+        "PATTERNS"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 18,
+      "title": "天地板与地天板",
+      "sourceConditionIds": [
+        "18.a",
+        "18.b"
+      ],
+      "sourceConditionsSha256": "5bd1bab593dd51901c5018833a9a71d6812635e9a169e0f15ad59ec327efe975",
+      "snapshotTaskState": "未开始",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "原规则限价/状态更新部件可复用",
+      "experimentActuallyCompleted": "未有真实天地板日内序列实验",
+      "availableDataOrControls": [
+        "合成原交易规则与时点控制"
+      ],
+      "missingForFullOriginalScope": [
+        "逐笔/分钟路径、原涨跌停制度和时点信号/风险升级"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "可以合成极端逆转验证状态机，不把日OHLC断言天地先后；真实研究等待相应资料",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "RULES",
+        "CLOCK"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 19,
+      "title": "龙头集体退潮",
+      "sourceConditionIds": [
+        "19.a"
+      ],
+      "sourceConditionsSha256": "06450aca5ddfa6442f735261cedffa967ecc9eb6cee412d26d54b1e6342d3bf7",
+      "snapshotTaskState": "未开始",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "原梯队/板块联动算法可复用；不是已供完整历史",
+      "experimentActuallyCompleted": "原120单股无龙头群体/跟风分母",
+      "availableDataOrControls": [
+        "原CAP板块/梯队入口"
+      ],
+      "missingForFullOriginalScope": [
+        "同期龙头/跟风名册与板块成员时点、连板高度及广度"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "目标真实实验需新群体输入",
+        "specificAction": "复用原联动与阶段入口，先接同窗真实群体资料；不以单股走弱认证龙头退潮",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "MAP",
+        "DAT"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 20,
+      "title": "热点快速轮动",
+      "sourceConditionIds": [
+        "20.a"
+      ],
+      "sourceConditionsSha256": "b09c01b4831b23bcaf8722792a928df270e2172262a846561216bc6ee37c6fdf",
+      "snapshotTaskState": "未开始",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "原板块轮动/成员版本入口可复用",
+      "experimentActuallyCompleted": "完整热点迁移历史未实跑",
+      "availableDataOrControls": [
+        "原CAP sector/rotation映射"
+      ],
+      "missingForFullOriginalScope": [
+        "分日同口径板块成员、强度/成交/资金窗口",
+        "首次可知热点身份及策略响应回执"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "目标真实实验需板块/资金输入",
+        "specificAction": "先验证原同窗与成员来源控制，再用真实新资料研究轮动；强弱不能冒资金迁移",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "MAP",
+        "DAT"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 21,
+      "title": "大小盘严重分化",
+      "sourceConditionIds": [
+        "21.a",
+        "21.b"
+      ],
+      "sourceConditionsSha256": "919114a6b1cb036ef62f51457a68e68393959a75006769fce50298651c0c581d",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "单股原档及指数派生context可用；本条全范围未齐",
+      "engineeringActuallyProven": "原双指数/单股比较已有真实算术",
+      "experimentActuallyCompleted": "不能由一股/两指数称大小盘或成长价值适配",
+      "availableDataOrControls": [
+        "INDEX119对"
+      ],
+      "missingForFullOriginalScope": [
+        "时点市值/风格分类、各组证券分母与策略版本后效"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "不重算原指数；当分类/群体齐后用同基准分组，当前大小盘适配保持不可评",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "INDEX",
+        "EVALUATION"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 22,
+      "title": "缩量反弹与放量暴跌",
+      "sourceConditionIds": [
+        "22.a",
+        "22.b"
+      ],
+      "sourceConditionsSha256": "678a338d563c149d557f2bed97dafc605f77aafb6cf975098fbc955c3c2adfa6",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "单股OHLCV及旧五期标签可用；竞价/分钟/资金/历史限幅身份不足",
+      "engineeringActuallyProven": "原缩量支撑/放量长阴定义可复用",
+      "experimentActuallyCompleted": "支撑3次、T5两跌一涨；长阴/破位零；非市场反转证明",
+      "availableDataOrControls": [
+        "六原谓词/旧600标签，五个无独立差异"
+      ],
+      "missingForFullOriginalScope": [
+        "多股/跨市场环境与资金/板块恢复轨迹"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "复用日线真实零/负后效；不得把三次价格变化推因果，完整弱反弹/修复/反转需多维环境证据",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "RISK",
+        "DATA120"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 23,
+      "title": "政策及突发事件冲击",
+      "sourceConditionIds": [
+        "23.a",
+        "23.b",
+        "23.c"
+      ],
+      "sourceConditionsSha256": "26a3e324e75fb2a0b63a2bb4e7bdbc37013d6716bff2e5527358af245ff3781c",
+      "snapshotTaskState": "未开始",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "原事件首次可知/撤回/修订和sourceRefs部件已有",
+      "experimentActuallyCompleted": "未完成合法重大事件与市场因果历史研究",
+      "availableDataOrControls": [
+        "Nov30源refs声明，非完整公告正文历史"
+      ],
+      "missingForFullOriginalScope": [
+        "可合法复用事件正文/公告首次发布与实际收件/修订时间",
+        "同窗指数/板块/个股反应及当时策略证据"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "目标事件研究缺正文/时点输入",
+        "specificAction": "优先复用已有事件clock控制；新事件需实际合法时间档，不回填事后解释或造新闻数据",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "DATA120",
+        "DAT",
+        "MAP"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 24,
+      "title": "极端行情复合故障",
+      "sourceConditionIds": [
+        "24.a",
+        "24.b",
+        "24.c",
+        "24.d",
+        "24.e",
+        "24.f",
+        "24.g",
+        "24.h",
+        "24.i",
+        "24.j",
+        "24.k",
+        "24.l"
+      ],
+      "sourceConditionsSha256": "1cfcc60ebb21455c2296dcbf21bb8b6635bd0b6c5be2c5e2901f5baaea8e2c9c",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "实际worker/预算/磁盘/queue接口齐；旧局部故障控制已证",
+      "experimentActuallyCompleted": "旧CPU+HTTP、慢盘+timer、queue洪峰各自实测；未同轮全复合",
+      "availableDataOrControls": [
+        "真实私有fixture/原runWorkspaceJob、磁盘API、riskHTTP、createQueue、synthetic scan"
+      ],
+      "missingForFullOriginalScope": [
+        "一个明确同场重叠时间窗与实际故障/恢复回执",
+        "全部8故障及报警/历史保护全覆盖未做"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立设计有意义合成组合，未完成不属全局缺数",
+        "specificAction": "可独立先做有限同场：真实可选worker有负载时并发原磁盘worker写失败与核心riskHTTP；如加极端scan仅私有adapter实际调用原scan，保存重叠证据。不能hold/no-op或顺序stub冒全链；逐步扩展8故障，不依赖真实市场数据",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "RESOURCE",
+        "COMPOUND-API",
+        "QUEUE",
+        "CONTROLS",
+        "COMPOUND-DUPCHECK"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 25,
+      "title": "市场状态分类",
+      "sourceConditionIds": [
+        "25.a",
+        "25.b"
+      ],
+      "sourceConditionsSha256": "057b75e879b763d1a4b6df017c9b52004eb120c953b96a6e6304fda87fe9b5f2",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "单股原档及指数派生context可用；本条全范围未齐",
+      "engineeringActuallyProven": "原observed-market-regime有独立日期/广度资格控制",
+      "experimentActuallyCompleted": "双指数/一股事后描述不是牛熊状态分类",
+      "availableDataOrControls": [
+        "原环境函数、局部指数事实"
+      ],
+      "missingForFullOriginalScope": [
+        "同日全市场广度/量/资金/评分来源及阈值依据"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "先复用原分类CI，真实资料齐才分类；缺项保持unknown，禁止指数单独定行情",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "INDEX",
+        "MAP",
+        "DAT"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 26,
+      "title": "市场状态转换",
+      "sourceConditionIds": [
+        "26.a",
+        "26.b"
+      ],
+      "sourceConditionsSha256": "e8b4c1b7ec67fe0fb3c63fbb5a39f6927b184425eca023d37c8d3ac653c05635",
+      "snapshotTaskState": "未开始",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "原环境/时点接口可做因果前缀状态",
+      "experimentActuallyCompleted": "真实状态转换历史未实跑",
+      "availableDataOrControls": [
+        "原calendar/clock和环境函数"
+      ],
+      "missingForFullOriginalScope": [
+        "时间序列全市场同口径广度/独立状态标签/第一可知"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "合成机制可继承；真实转换需时间序列",
+        "specificAction": "可先以合法合成序列核旧状态不被未来变更，不代真实强弱转换；真实分类后才研究转换",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "CLOCK",
+        "MAP"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 27,
+      "title": "全策略市场适配矩阵",
+      "sourceConditionIds": [
+        "27.a",
+        "27.b"
+      ],
+      "sourceConditionsSha256": "c49d41b2740b5a51b8c16f7b0c4562e27a8b26411a85593d07399303632bc7a2",
+      "snapshotTaskState": "未开始",
+      "snapshotDataStatus": "部分已定位；本条目标范围未核实",
+      "engineeringActuallyProven": "策略评价/版本分组入口已有消费者与旧CI",
+      "experimentActuallyCompleted": "全策略×市场环境实绩矩阵尚无合格真实分母",
+      "availableDataOrControls": [
+        "四family unknown原档，五形态局部描述，七producer评价入口"
+      ],
+      "missingForFullOriginalScope": [
+        "全部策略原版本/参数/准入清单",
+        "同窗市场状态与真实冻结信号/未入选/成熟可成交基准"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "目标适配统计需真实分母",
+        "specificAction": "先复用原评价输出合同/版本清单，不把134条件/100子条件当策略数；新完整信号与环境资料齐才计算矩阵",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "ARCHIVED",
+        "PATTERNS",
+        "EVALUATION"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 28,
+      "title": "策略生存能力",
+      "sourceConditionIds": [
+        "28.a",
+        "28.b"
+      ],
+      "sourceConditionsSha256": "ba4c3707785844c4b40261468ba2b21993711588ffb5d02e49a1bc147cccb788",
+      "snapshotTaskState": "未开始",
+      "snapshotDataStatus": "部分已定位；本条目标范围未核实",
+      "engineeringActuallyProven": "原风险/费用/组合压力工程可复用",
+      "experimentActuallyCompleted": "没有极端群体/OOS优势证据；价格均值不足",
+      "availableDataOrControls": [
+        "规则拒绝、容量、合成负载、局部形态"
+      ],
+      "missingForFullOriginalScope": [
+        "极端时期多股/多策略冻结样本",
+        "真实可成交约束、基准与风险分布/OOS"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "可补新合成生存场景但不称统计优势；真实生存报告待分母和执行证据",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "RULES",
+        "CAPACITY",
+        "PORTFOLIO-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 29,
+      "title": "合法零入选与观察机制",
+      "sourceConditionIds": [
+        "29.a",
+        "29.b"
+      ],
+      "sourceConditionsSha256": "994698183b4cc7b268a44b8ca0baf22a939b9e2749447178eb1d4e4076b26c7e",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "单次原unknown判断可解释；合法零入选尚未证成",
+      "engineeringActuallyProven": "原质量/完整扫描/正式条件原因有接口",
+      "experimentActuallyCompleted": "原Nov30四family unknown，非合法零；synthetic eligible0也非市场零",
+      "availableDataOrControls": [
+        "ARCHIVED134状态、RECENT候选0元数据"
+      ],
+      "missingForFullOriginalScope": [
+        "同日当时名册、扫描覆盖回执、每层拒绝/缺失/错误身份"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "先将原证据按unknown/漏扫/故障/确实零分层复用；不能拿0池或无数据签合法零；真实分类需完整扫描分母",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "ARCHIVED",
+        "RECENT",
+        "SCANS"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 30,
+      "title": "市场风险恢复研究",
+      "sourceConditionIds": [
+        "30.a",
+        "30.b",
+        "30.c",
+        "30.d",
+        "30.e",
+        "30.f",
+        "30.g",
+        "30.h"
+      ],
+      "sourceConditionsSha256": "ba55cc43920a681b3e64e7dbe1f55761d6fdaf8b753e6cfe2118705be44ebd22",
+      "snapshotTaskState": "未开始",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "市场/板块/资金/策略恢复入口已映射",
+      "experimentActuallyCompleted": "没有多维同窗极端结束后修复序列",
+      "availableDataOrControls": [
+        "原CAP映射与局部120日线"
+      ],
+      "missingForFullOriginalScope": [
+        "广度、资金、板块、量、核心股、策略信号同窗首次可知序列"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "目标恢复研究缺同窗资料",
+        "specificAction": "可定义原候选检验合同并接续已有库；真实恢复顺序待全维序列，不造市场恢复候选通过",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "MAP",
+        "DAT"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 31,
+      "title": "全策略独立实验",
+      "sourceConditionIds": [
+        "31.a",
+        "31.b",
+        "31.c",
+        "31.d",
+        "31.e"
+      ],
+      "sourceConditionsSha256": "33f05f40639b7a134dc3e3723c778021c54bc2535ca6953dc22cf522b1e07afc",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "一份四family版本/条件档案可用；全部策略独立历史覆盖未验收",
+      "engineeringActuallyProven": "原四原生/研究项目/严格准入保留；有D06旧CI",
+      "experimentActuallyCompleted": "单次unknown档案及五子形态非全部策略独立验收；native时点5反例",
+      "availableDataOrControls": [
+        "原版本/参数与有限日线资料"
+      ],
+      "missingForFullOriginalScope": [
+        "全部正式/研究策略身份/足够历史及必要资金/竞价等证据",
+        "native准入修复与独立成熟可成交结果"
+      ],
+      "originalOwnerDependencies": [
+        {
+          "owner": "C原native研究owner",
+          "scope": "native坏bar质量/修订准入",
+          "releaseCondition": "保留EOD/独立GPT-Python等原语义完成独验及准确门禁，不由DTL直接改策略",
+          "evidenceRef": "CLOCK",
+          "confirmedSpecificBlocker": true
+        },
+        {
+          "owner": "C原实验版本owner",
+          "scope": "sourceObservation漏analysis.js",
+          "releaseCondition": "纳真实依赖且过版本变化拒绝回归；旧登记不改写",
+          "evidenceRef": "IDENTITY",
+          "confirmedSpecificBlocker": true
+        }
+      ],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "已做五目标不重算；先复用原策略清单及缺项，不伪补十四/bazi因子凑pass；C问题解除前不签该native入口质量",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "ARCHIVED",
+        "PATTERNS",
+        "CLOCK",
+        "EXPERIMENT-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 32,
+      "title": "六大形态专项验证",
+      "sourceConditionIds": [
+        "32.a",
+        "32.b",
+        "32.c",
+        "32.d",
+        "32.e",
+        "32.f",
+        "32.g",
+        "32.h",
+        "32.i",
+        "32.j"
+      ],
+      "sourceConditionsSha256": "063d4a88ddf7378d595426103360f4e78b576bba1fdd5e6de15ec1311a0f87d5",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "限定单股归档及显式研究日历可用；非全形态/全市场",
+      "engineeringActuallyProven": "三研究定义+两原生子条件保原版本阈值",
+      "experimentActuallyCompleted": "360+240状态与旧600标签完成；强趋势仍not-evaluable",
+      "availableDataOrControls": [
+        "真实归档120/旧窗口/原独立核验"
+      ],
+      "missingForFullOriginalScope": [
+        "正式六形态完整准入；历史名称/ST/限幅身份",
+        "多市场样本及实际可成交条件"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "局部已完成；剩余强趋势/真实执行缺输入",
+        "specificAction": "五目标/标签不重算；新合法强趋势身份资料齐后用原gate，不能拿当前name/ST填过去",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "PATTERNS",
+        "RULES"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 33,
+      "title": "多策略共振实验",
+      "sourceConditionIds": [
+        "33.a",
+        "33.b",
+        "33.c",
+        "33.d"
+      ],
+      "sourceConditionsSha256": "768854e259f246d8a54d8327407e7b1e4ed3495efa142e2e0acc12c320cdeba2",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "原相关条件关系可解释；共振增量效果未评价",
+      "engineeringActuallyProven": "旧状态/组合交集工具已做，不是策略共振新引擎",
+      "experimentActuallyCompleted": "20双三/140组独立0差异，只有粘合+箱体6交集；无增益证明",
+      "availableDataOrControls": [
+        "旧五状态/旧600标签"
+      ],
+      "missingForFullOriginalScope": [
+        "正式策略独立证据/同资格大样本/可成交/OOS"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "不重算旧交集；可把同源/未知分母合同交QS/D；更多策略须新合格来源，不能把4相关试验当多独立证据",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "COOBS",
+        "PATTERNS"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 34,
+      "title": "策略组合实验",
+      "sourceConditionIds": [
+        "34.a",
+        "34.b",
+        "34.c",
+        "34.d"
+      ],
+      "sourceConditionsSha256": "fd0bd2beb62a267190bf0f6e52623025d3e43e82fc57d002ab6626fc83448de6",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "部分已定位；本条目标范围未核实",
+      "engineeringActuallyProven": "原strategy-portfolio-lab/风险压力模型已有控制",
+      "experimentActuallyCompleted": "共观察不等组合账户；完整策略组合未实跑",
+      "availableDataOrControls": [
+        "原纸面账户/规则CI和共观察"
+      ],
+      "missingForFullOriginalScope": [
+        "同口径多策略真实信号/冲突处理、行业分类、可成交约束"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "可用原paper接口查尚未覆盖的有限合成组合冲突，不重复已继承T+1/费用；真实组合效益待信号/分类资料",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "PORTFOLIO-API",
+        "RULES",
+        "COOBS"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 35,
+      "title": "虚拟投资组合",
+      "sourceConditionIds": [
+        "35.a",
+        "35.b",
+        "35.c",
+        "35.d",
+        "35.e",
+        "35.f",
+        "35.g"
+      ],
+      "sourceConditionsSha256": "8ac13783237ff9471567151aab2775a37fb2de06f92c02b577c031f668df49a8",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "部分已定位；本条目标范围未核实",
+      "engineeringActuallyProven": "原虚拟账户/持仓/权益/组合压力接口及CI继承",
+      "experimentActuallyCompleted": "有部分合成账户，不是本条真实集中/风格相关性研究",
+      "availableDataOrControls": [
+        "原隔离paper与portfolio规则"
+      ],
+      "missingForFullOriginalScope": [
+        "多证券同窗持仓和版本、时点行业/风格分类及估值/费用"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "先复用原账户/压力，不建第二账户；可做明确假设的持仓集中合成，但真实行业/风格/相关需输入且标未知",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "PORTFOLIO-API",
+        "RULES"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 36,
+      "title": "真实交易规则模拟",
+      "sourceConditionIds": [
+        "36.a",
+        "36.b",
+        "36.c",
+        "36.d",
+        "36.e",
+        "36.f",
+        "36.g",
+        "36.h",
+        "36.i"
+      ],
+      "sourceConditionsSha256": "95fc3293c00afca7f800d005a713ec6cd677bd1af407bbace09f85234362fce2",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "本批容量输入可用；整条所需范围未齐或未逐项核实",
+      "engineeringActuallyProven": "原10规则分组CI精确继承；native/modern/legacy实现分开",
+      "experimentActuallyCompleted": "容量真实算术完成；非常规fee两API出现不同返回；无负现金报告",
+      "availableDataOrControls": [
+        "RULES各断言、CAPACITY、FEE合成边界"
+      ],
+      "missingForFullOriginalScope": [
+        "实际历史证券类型/制度/停复牌/IPO状态",
+        "合法历史费率/公司行为、滑点/盘口执行校准"
+      ],
+      "originalOwnerDependencies": [
+        {
+          "owner": "C原账本owner",
+          "scope": "非常规准入fee下ledger Error语义",
+          "releaseCondition": "审查具体风险路径/合法参数边界；现无stack/内部cash不能签负现金根因",
+          "evidenceRef": "FEE",
+          "confirmedSpecificBlocker": false
+        }
+      ],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "不要重跑规则或fee组。继承fdf0实际控制并交C审查fee边界语义；真实成交性只在具备状态/费率等证据时研究",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "RULES",
+        "FEE",
+        "CAPACITY",
+        "PORTFOLIO-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 37,
+      "title": "信号有效窗口",
+      "sourceConditionIds": [
+        "37.a",
+        "37.b",
+        "37.c",
+        "37.d",
+        "37.e",
+        "37.f"
+      ],
+      "sourceConditionsSha256": "150a1b65e950776f98e4ee67bcfb72333ae19c50f34a54c62fccebf05ea9dc7b",
+      "snapshotTaskState": "未开始",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "lifecycle的研究时钟first/confirm和原queue TTL已有控制",
+      "experimentActuallyCompleted": "queue虚拟延迟实跑，真实生成→通知→失效完整窗口未证",
+      "availableDataOrControls": [
+        "原signal-pool-lifecycle/discovery、queue与600标签"
+      ],
+      "missingForFullOriginalScope": [
+        "真实信号生成/确认/发送/失效原始时间",
+        "分钟级延迟与成交效果"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "先继承原研究时钟/缓存/通知控制；可对原state/label作预声明日级延迟或首次/连续分组，不能称真实通知时效",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "CACHE-API",
+        "QUEUE",
+        "PATTERNS"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 38,
+      "title": "持续入选与重复推荐",
+      "sourceConditionIds": [
+        "38.a",
+        "38.b",
+        "38.c",
+        "38.d",
+        "38.e"
+      ],
+      "sourceConditionsSha256": "cd497075143106a0b5def281984701730c4f58dd56a2567a8363dcdb891f70b1",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "三研究形态状态可描述；正式推荐序列未评价",
+      "engineeringActuallyProven": "五目标episode/continuing/最长串已计算，可直接复用",
+      "experimentActuallyCompleted": "首次/连续分组的同窗后效尚未定位；原正式重复推荐未研究",
+      "availableDataOrControls": [
+        "旧五状态及episode计数、600旧标签"
+      ],
+      "missingForFullOriginalScope": [
+        "正式producer连续signal身份/共振版本/通知历史"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "下一高价值：不重跑任何形态，只用旧状态按同资格窗口分首次/连续/重新进入，复用600标签做全部五期描述；记录重叠/样本小，不冒正式推荐",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "PATTERNS",
+        "COOBS",
+        "CACHE-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 39,
+      "title": "风险退出实验",
+      "sourceConditionIds": [
+        "39.a",
+        "39.b",
+        "39.c",
+        "39.d",
+        "39.e",
+        "39.f"
+      ],
+      "sourceConditionsSha256": "3493b59b61ecc76b287f9fcb11294b2be76de408e5792e6df80b1382c3d5621a",
+      "snapshotTaskState": "未开始",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "原风险退出/T+1/停牌保仓与限价拒绝有旧CI",
+      "experimentActuallyCompleted": "native仅固定session退出，fee边界保仓/旧ledger Error，非全部技术/板块退出",
+      "availableDataOrControls": [
+        "RULES风险退出控制与FEE局部"
+      ],
+      "missingForFullOriginalScope": [
+        "真实失效/技术/板块退出证据与成熟路径、实际可成交数据"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "继承已做退出约束；如新退出假设须独立研究ID和原模型，不改正式策略；fee原问题交C不重跑补内部值",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "RULES",
+        "FEE",
+        "PORTFOLIO-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 40,
+      "title": "机会容量与可成交性",
+      "sourceConditionIds": [
+        "40.a",
+        "40.b"
+      ],
+      "sourceConditionsSha256": "ef1f83c5308d960dab0ce09e8db7121b4d41eba5545ce839d25ac1efbd6a49b5",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "本批容量输入可用；整条所需范围未齐或未逐项核实",
+      "engineeringActuallyProven": "原executionCapacity/逐账户用量控制已有",
+      "experimentActuallyCompleted": "119×9真实容量算术1071行与独立核验；非成交",
+      "availableDataOrControls": [
+        "120根股数单位、前日量/9假设委托条件"
+      ],
+      "missingForFullOriginalScope": [
+        "其他规模股票/成交额、盘口及实际滑点/冲击/排队"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "原单股容量不重算；新真实股票/金额齐后再扩展，未配置参与率的原数量不当实际成交容量",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "CAPACITY",
+        "RULES"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 41,
+      "title": "四类样本体系",
+      "sourceConditionIds": [
+        "41.a",
+        "41.b",
+        "41.c",
+        "41.d",
+        "41.e",
+        "41.f",
+        "41.g"
+      ],
+      "sourceConditionsSha256": "3f742e303ace9dafc620cab1d8fb8dce81d568b01d731c02d899e40fa25cf95f",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "四类均not-evaluable，sampleCount=null；非真实零样本效果计数",
+      "engineeringActuallyProven": "冻结/评价/四类索引合同已有受控CI",
+      "experimentActuallyCompleted": "原四类均not-evaluable/null，不是0失败样本",
+      "availableDataOrControls": [
+        "原analysis unknown与旧价格标签、七producer消费者"
+      ],
+      "missingForFullOriginalScope": [
+        "事前完整选中/未选/风险排除全分母、期限/基准",
+        "真实成熟cohort与版本、可成交性/首知时点"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "目标四类真实研究需冻结cohort",
+        "specificAction": "可实核原分类准入和成熟等待机制；无合格真实四类数据则接既有积累流程，不能用形态匹配/价格涨跌替代正式四类",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "ARCHIVED",
+        "EVALUATION",
+        "RESEARCH-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 42,
+      "title": "成功案例研究",
+      "sourceConditionIds": [
+        "42.a",
+        "42.b"
+      ],
+      "sourceConditionsSha256": "22207cdfa5bc2883f460899b5b95fca493bdf1da14f9da9db9beb392f5945bdd",
+      "snapshotTaskState": "未开始",
+      "snapshotDataStatus": "部分已定位；本条目标范围未核实",
+      "engineeringActuallyProven": "成功案例/诊断查询可复用",
+      "experimentActuallyCompleted": "形态后上涨有描述，不认证成功信号统计优势",
+      "availableDataOrControls": [
+        "五形态旧标签与原评价接口"
+      ],
+      "missingForFullOriginalScope": [
+        "同版本成功signal及完整基准/风险/执行分母"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "可整理既有研究正后效为有限例子；不能命名真实成功交易或重算原案例作新样本",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "PATTERNS",
+        "EVALUATION",
+        "RESEARCH-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 43,
+      "title": "失败案例研究",
+      "sourceConditionIds": [
+        "43.a",
+        "43.b",
+        "43.c",
+        "43.d",
+        "43.e",
+        "43.f",
+        "43.g"
+      ],
+      "sourceConditionsSha256": "5deb0afaf16cc11d8700b66756808ea718ea5d84a747be705f65a90495f40f52",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "部分已定位；本条目标范围未核实",
+      "engineeringActuallyProven": "原失败/缺失/撤回/负结果存档与知识接口可复用",
+      "experimentActuallyCompleted": "数值反例/源身份反例/fee错误均保；非完整真实失败选股库",
+      "availableDataOrControls": [
+        "RISK/IDENTITY/FEE原失败、原price负后效"
+      ],
+      "missingForFullOriginalScope": [
+        "失败信号时点市场/策略/风险/数据完整联合记录"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "可把原失败元证据沿原知识索引合同复用，若不满足analysis/mature problem就保拒绝；不伪装聚合报告成成熟源",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "RISK",
+        "IDENTITY",
+        "FEE",
+        "KNOWLEDGE",
+        "RESEARCH-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 44,
+      "title": "漏选案例研究",
+      "sourceConditionIds": [
+        "44.a",
+        "44.b",
+        "44.c",
+        "44.d",
+        "44.e",
+        "44.f",
+        "44.g"
+      ],
+      "sourceConditionsSha256": "b1497ccdae80500a52d3f57f6dfb74f57f202a1495a95773ae7e11f13141dd45",
+      "snapshotTaskState": "未开始",
+      "snapshotDataStatus": "部分已定位；本条目标范围未核实",
+      "engineeringActuallyProven": "原未选原因/扫描分母接口有受控合同",
+      "experimentActuallyCompleted": "没有完整真实未选后大涨分母",
+      "availableDataOrControls": [
+        "原unknown分析及旧价格资料"
+      ],
+      "missingForFullOriginalScope": [
+        "全市场事前未选名册、实际每层排除/缺失/故障原因",
+        "同评价期限与基准后效"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "先查原freeze/diagnostics原因合同；真实漏选归因需完整全市场扫描/未选分母，单股未命中不等漏选缺陷",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "ARCHIVED",
+        "EVALUATION",
+        "RESEARCH-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 45,
+      "title": "正确拒绝研究",
+      "sourceConditionIds": [
+        "45.a",
+        "45.b"
+      ],
+      "sourceConditionsSha256": "c80ba53c047e501c2e0aca3c2e8cc07fbb3642d10583eb9ec8214e178af20b37",
+      "snapshotTaskState": "未开始",
+      "snapshotDataStatus": "部分已定位；本条目标范围未核实",
+      "engineeringActuallyProven": "原风险过滤/正确拒绝评价接口存在",
+      "experimentActuallyCompleted": "未有真实全排除分母及后效价值验证",
+      "availableDataOrControls": [
+        "规则拒绝/price-only负例"
+      ],
+      "missingForFullOriginalScope": [
+        "事前正式排除原因及被排除证券全范围",
+        "同窗成熟基准/成交/时点证据"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "可继续继承已有reject门禁真实性；正确拒绝价值待真实排除cohort，不用模拟拒绝证明实盘保护收益",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "RULES",
+        "EVALUATION",
+        "RESEARCH-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 46,
+      "title": "反事实研究",
+      "sourceConditionIds": [
+        "46.a",
+        "46.b",
+        "46.c",
+        "46.d",
+        "46.e"
+      ],
+      "sourceConditionsSha256": "639ade72b1299cedac2dc627fb602eaf5293b3e807eb1a5184e7ee4c2b5ce6f5",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "本批容量输入可用；整条所需范围未齐或未逐项核实",
+      "engineeringActuallyProven": "原参数/规则和新反事实工具复用，无改正式",
+      "experimentActuallyCompleted": "容量9条件及4单条件移除变体已实跑、独立0差异",
+      "availableDataOrControls": [
+        "旧基线/600标签、59/60固定资格"
+      ],
+      "missingForFullOriginalScope": [
+        "多市场新输入/OOS",
+        "其他风险规则实际适用证据"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "原4变体/容量不重算、不挑最好；新参数/风险反事实仅在高价值未覆盖假设且有新资料时预声明，保持原策略不动",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "ABLATION",
+        "CAPACITY"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 47,
+      "title": "历史相似场景引擎",
+      "sourceConditionIds": [
+        "47.a",
+        "47.b",
+        "47.c",
+        "47.d",
+        "47.e",
+        "47.f",
+        "47.g",
+        "47.h"
+      ],
+      "sourceConditionsSha256": "af1aeccd1af398736e3b085bd409afd04a4a4b7cca30caeabd4f95c403c464ee",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "原五维similarCases/演化研究入口存在，工作台G17待原接线",
+      "experimentActuallyCompleted": "未完成真实市场/板块/个股相似后效验证",
+      "availableDataOrControls": [
+        "原相似引擎与历史分析索引"
+      ],
+      "missingForFullOriginalScope": [
+        "合法特征/首次可知/原runId/成熟样本绑定",
+        "同口径历史市场/板块/个股库"
+      ],
+      "originalOwnerDependencies": [
+        {
+          "owner": "C/D",
+          "scope": "原G17相似工作台接线/展示",
+          "releaseCondition": "提供原runId/特征/首知/成熟绑定合同及真实消费回执",
+          "evidenceRef": "EVALUATION",
+          "confirmedSpecificBlocker": true
+        }
+      ],
+      "dtlIndependentRemaining": {
+        "classification": "部分独立合同可核；正式接线由原owner",
+        "specificAction": "先复用原五维，不建引擎；DTL可核输入与失败/不确定性合同，正式G17消费与UI交C/D",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "RESEARCH-API",
+        "MAP",
+        "EVALUATION"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 48,
+      "title": "因子消融实验",
+      "sourceConditionIds": [
+        "48.a",
+        "48.b",
+        "48.c",
+        "48.d",
+        "48.e",
+        "48.f"
+      ],
+      "sourceConditionsSha256": "7292ca4458ece64873b553250139ffa15d43b7d7084437ba209b4b8a376dfb42",
+      "snapshotTaskState": "未开始",
+      "snapshotDataStatus": "部分已定位；本条目标范围未核实",
+      "engineeringActuallyProven": "新4移除子条件方法不改正式因子",
+      "experimentActuallyCompleted": "480状态/100描述组独立0差异；替换因子与有效性未认证",
+      "availableDataOrControls": [
+        "ABLATION固定4变体、同原资格/旧标签"
+      ],
+      "missingForFullOriginalScope": [
+        "替换因子事前假设/足够多股OOS样本",
+        "重复/无效/有效统计识别所需独立证据"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "继承本次4变体和无增益限制；不要以新增匹配数移除正式门槛；因子替换研究须有独立数据与先验方案",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "ABLATION",
+        "RISK",
+        "RESEARCH-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 49,
+      "title": "数据增量价值实验",
+      "sourceConditionIds": [
+        "49.a",
+        "49.b",
+        "49.c",
+        "49.d",
+        "49.e",
+        "49.f",
+        "49.g",
+        "49.h",
+        "49.i"
+      ],
+      "sourceConditionsSha256": "bebeeb2d27209b6e6550d89ea5dc577bda002aa0ebbbf703b3151395b1f4120e",
+      "snapshotTaskState": "未开始",
+      "snapshotDataStatus": "部分已定位；本条目标范围未核实",
+      "engineeringActuallyProven": "本次仅价量子条件有限反事实；非全数据增量平台",
+      "experimentActuallyCompleted": "4移除条件描述完成，不证明独立因果贡献",
+      "availableDataOrControls": [
+        "同一OHLCV证据族与原4变体"
+      ],
+      "missingForFullOriginalScope": [
+        "资金/板块/新闻/基本面/历史经验独立时点及对照",
+        "同scope/evaluator/样本外可解释质量目标"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "价量4变体不重算；其他数据缺证记不可评、不填0、不强制各策略使用全数据；原knowledge只证明可检索不证明预测增益",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "ABLATION",
+        "KNOWLEDGE",
+        "DAT"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 50,
+      "title": "综合评分可信度实验",
+      "sourceConditionIds": [
+        "50.a",
+        "50.b",
+        "50.c",
+        "50.d",
+        "50.e",
+        "50.f"
+      ],
+      "sourceConditionsSha256": "ad97b947aad08330c3f49824c0c3c90f81c207046fafc64ed8e8538de33853b4",
+      "snapshotTaskState": "未开始",
+      "snapshotDataStatus": "部分已定位；本条目标范围未核实",
+      "engineeringActuallyProven": "原评分/证据分层与消费者保留规则版本",
+      "experimentActuallyCompleted": "四family unknown与条件17/28/89不构成评分可信度统计",
+      "availableDataOrControls": [
+        "原评分/规则身份与price-only材料"
+      ],
+      "missingForFullOriginalScope": [
+        "多信号评分冻结/风险/证据完整性随时间历史",
+        "同口径成熟后效/基准及可成交成本"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "可核原unknown/缺证/评分语义；真实分层优势须新完整cohort，不把高分作上涨概率",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "ARCHIVED",
+        "EVALUATION",
+        "RESEARCH-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 51,
+      "title": "公平策略排名",
+      "sourceConditionIds": [
+        "51.a",
+        "51.b",
+        "51.c",
+        "51.d",
+        "51.e",
+        "51.f",
+        "51.g",
+        "51.h",
+        "51.i",
+        "51.j",
+        "51.k"
+      ],
+      "sourceConditionsSha256": "881f39af7c409d5cb9c6b634880819ae4a65a5abd4c54ca621094f5d318ee3e1",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "部分已定位；本条目标范围未核实",
+      "engineeringActuallyProven": "七producer五期限同版本评价消费者有实际受控验证",
+      "experimentActuallyCompleted": "全策略公平排名未完成；原四family不可比unknown",
+      "availableDataOrControls": [
+        "原frozenPickStrategyEvaluation/原source版本分组"
+      ],
+      "missingForFullOriginalScope": [
+        "全部策略同数据/时间/基准/执行条件的合格样本",
+        "独立成熟效果与风险回撤分布"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "先核原统一口径/负结果/版本冲突合同；无公平分母保持不排名，不用研究形态均值冒策略榜",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "EVALUATION",
+        "ARCHIVED",
+        "PORTFOLIO-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 52,
+      "title": "五期限统一评价",
+      "sourceConditionIds": [
+        "52.a",
+        "52.b",
+        "52.c",
+        "52.d",
+        "52.e",
+        "52.f"
+      ],
+      "sourceConditionsSha256": "b6ca5e81ba759720326cb9bd18a3597ab0ddb4d0a6cdd3a9a95f90869b8ae4bd",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "旧1/5/20/60协议可追溯；本次无新五期限成熟结果",
+      "engineeringActuallyProven": "原七producer五期限成熟/追加/冻结机制已有CI",
+      "experimentActuallyCompleted": "旧600标签561可用39未成熟；不是正式五期限cohort",
+      "availableDataOrControls": [
+        "原T+1/3/5/10/20后台/原任务身份、600标签"
+      ],
+      "missingForFullOriginalScope": [
+        "真实source/task/receipt/rule版本冻结且成熟的完整生产者结果"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "接续原积累/成熟，不提前填原窗口外39；不要把旧1/5/20/60协议改名五期限或重复算600",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "PATTERNS",
+        "EVALUATION"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 53,
+      "title": "策略衰减检测",
+      "sourceConditionIds": [
+        "53.a",
+        "53.b",
+        "53.c",
+        "53.d",
+        "53.e"
+      ],
+      "sourceConditionsSha256": "d743614ad9da3d808ab9a80b3fba6c7d8b8d22f63959af70e36e0038e48dc14e",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "部分已定位；本条目标范围未核实",
+      "engineeringActuallyProven": "原策略健康/治理cache可分缺证/过期；不认证衰减",
+      "experimentActuallyCompleted": "没有近期与历史独立同口径真实优势差异研究",
+      "availableDataOrControls": [
+        "原health/governance unknown控制"
+      ],
+      "missingForFullOriginalScope": [
+        "长期/近期同版本cohort、市场环境、数据质量",
+        "足够独立样本及事前衰减检测阈值"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "先继承原unknown与过期投影控制；真实衰减需cohort/环境齐，不能用单窗/单日或数据失败指退化",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "EVALUATION",
+        "CACHE-API",
+        "RESEARCH-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 54,
+      "title": "自主学习训练场",
+      "sourceConditionIds": [
+        "54.a",
+        "54.b"
+      ],
+      "sourceConditionsSha256": "6ebf60c13b9210057f97a95ca85ee5c34a5501a13b3153f3d21653d9b8c3a47c",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "原学习周期/agent/不可变知识与成熟等待已受控验证",
+      "experimentActuallyCompleted": "真实unknown知识生命周期已做；训练/有效成熟效果0",
+      "availableDataOrControls": [
+        "原deterministic agent、真实原unknown结论"
+      ],
+      "missingForFullOriginalScope": [
+        "四类真实成功/失败/漏选/正确拒绝证据",
+        "学习引用对照及后续独立检验"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "可审原学习是否引用原hash/反证而非文字；不能把4ca/784聚合结果塞成analysis或成熟problem；真实训练效果待资料",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "KNOWLEDGE",
+        "EVALUATION",
+        "RESEARCH-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 55,
+      "title": "学习知识库",
+      "sourceConditionIds": [
+        "55.a",
+        "55.b",
+        "55.c",
+        "55.d",
+        "55.e",
+        "55.f",
+        "55.g"
+      ],
+      "sourceConditionsSha256": "585582b580fd21f4cd5a11fd02e06b3ed73a9b523636e1d432a4a3c809e2cf8c",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "一条真实封存unknown结论可保存/恢复；全部知识种类与成熟效果不足",
+      "engineeringActuallyProven": "原知识索引+私有store复用，原字节派生诊断归档/恢复入口完成",
+      "experimentActuallyCompleted": "8编辑控制+一次恢复已证，current仍withdrawn、原unknown保留",
+      "availableDataOrControls": [
+        "一原analysis及2真实派生诊断、原身份/来源refs"
+      ],
+      "missingForFullOriginalScope": [
+        "更多真实失败实验/环境/策略证据类型",
+        "跨主机长期运行与检索增益效果"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "原组/恢复不重跑；后续只纳原API允许的合法源并保拒绝；两diagnostic可随Git存，不改旧时间/复活撤回知识",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "KNOWLEDGE",
+        "OPS"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 56,
+      "title": "优化候选生成",
+      "sourceConditionIds": [
+        "56.a",
+        "56.b",
+        "56.c",
+        "56.d",
+        "56.e",
+        "56.f"
+      ],
+      "sourceConditionsSha256": "6f4aa4022ec905868f447caf74b7e468be3cb43d9010e768687c75ae8052c0f4",
+      "snapshotTaskState": "未开始",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "原sealed candidate proposer/影子候选合同可用",
+      "experimentActuallyCompleted": "未产生独立验证通过的策略优化候选；工程缺口已交C",
+      "availableDataOrControls": [
+        "native准入/版本边界和4消融限制"
+      ],
+      "missingForFullOriginalScope": [
+        "可解释学习假设、独验/OOS/风险和退出标准",
+        "不得由单股事后结果直接定优化"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "可将真实缺陷按原candidate合同记录待证假设；不把移除条件收益高的小样本晋级，C工程修复非正式策略调参",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "CLOCK",
+        "IDENTITY",
+        "ABLATION",
+        "RESEARCH-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 57,
+      "title": "样本外与滚动验证",
+      "sourceConditionIds": [
+        "57.a",
+        "57.b",
+        "57.c",
+        "57.d",
+        "57.e",
+        "57.f",
+        "57.g"
+      ],
+      "sourceConditionsSha256": "169f894acf1ea5b2a82698cdad4c3c9008457fe9505cd535912b5a96e24d4def",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "部分已定位；本条目标范围未核实",
+      "engineeringActuallyProven": "原时间顺序/holdout/滚动与多试验门禁可复用",
+      "experimentActuallyCompleted": "新4反事实明确无OOS；原真实长期滚动验证未做",
+      "availableDataOrControls": [
+        "120小窗口/原程序、旧受控未来数据反例"
+      ],
+      "missingForFullOriginalScope": [
+        "未看过的新日期/证券数据、分层名册避免幸存者偏差",
+        "足够训练/测试/embargo范围及固定试验登记"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "先继承原日期/首知/参数泄漏控制，当前窗口已多次后验不可改称独立OOS；等待真正新资料后固定滚动方案",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "ABLATION",
+        "EVALUATION",
+        "RESEARCH-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 58,
+      "title": "新旧策略版本竞争",
+      "sourceConditionIds": [
+        "58.a",
+        "58.b"
+      ],
+      "sourceConditionsSha256": "f7bb00bd60f00018f1f8f1d91c0f610810c95578185d944a40f4bd52f0312980",
+      "snapshotTaskState": "未开始",
+      "snapshotDataStatus": "部分已定位；本条目标范围未核实",
+      "engineeringActuallyProven": "原candidate/正式版本竞争与账户比较合同存在",
+      "experimentActuallyCompleted": "没有一套原授权候选/正式公平OOS竞争实绩",
+      "availableDataOrControls": [
+        "固定版本基线和失败保留机制"
+      ],
+      "missingForFullOriginalScope": [
+        "原授权候选版本/相同时间输入/执行与基准",
+        "独立样本外成熟结果"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "复用同版本/输入公平对照机制；没有候选不强造版本，不把源码注释复用反例当策略新旧输赢",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "IDENTITY",
+        "EVALUATION",
+        "PORTFOLIO-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 59,
+      "title": "研究成果转化",
+      "sourceConditionIds": [
+        "59.a",
+        "59.b",
+        "59.c",
+        "59.d",
+        "59.e",
+        "59.f"
+      ],
+      "sourceConditionsSha256": "257df77fffd11936ddf663727329f0e50a928069c39f4294a7da6baf537487ba",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "现有中文结果、原发表DTO/读研究接口与CAP对应已有",
+      "experimentActuallyCompleted": "正式UI/业务动态消费未由本线现场验收",
+      "availableDataOrControls": [
+        "原结果/来源/未知/失败合同与中文文件"
+      ],
+      "missingForFullOriginalScope": [
+        "对应brief/pool/risk/explain/review正式consumer回执",
+        "动态producer/D展示所需授权数据合同"
+      ],
+      "originalOwnerDependencies": [
+        {
+          "owner": "C/D/QS",
+          "scope": "正式成果消费/DTO/界面",
+          "releaseCondition": "原consumer同源数据合同和正式组合验证，不能由文件存在签接线",
+          "evidenceRef": "MAP",
+          "confirmedSpecificBlocker": false
+        }
+      ],
+      "dtlIndependentRemaining": {
+        "classification": "交付合同可独立继续；正式接入原owner",
+        "specificAction": "DTL可交精确字段/用途/边界并与QS/D共享现成产物；正式接入由C/D，不新建前端或业务工作台",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "MAP",
+        "EVALUATION",
+        "PATTERNS",
+        "KNOWLEDGE"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 60,
+      "title": "正式策略升级边界",
+      "sourceConditionIds": [
+        "60.a",
+        "60.b",
+        "60.c"
+      ],
+      "sourceConditionsSha256": "c1dc1634a6dda47148a451ed4744f7de9cd1435930dd2685d59dc4c14b0c92fa",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "本批研究与审计身份/边界可追溯",
+      "engineeringActuallyProven": "原升级/审批/权限门禁保留，本线未改正式策略",
+      "experimentActuallyCompleted": "native5反例/源码漏依赖/fee语义线索分原owner，不自动调正式参数",
+      "availableDataOrControls": [
+        "原隔离标记/原授权审核要求"
+      ],
+      "missingForFullOriginalScope": [
+        "独立验证/原授权审核/生产发布回执（本线不执行）"
+      ],
+      "originalOwnerDependencies": [
+        {
+          "owner": "C原native研究owner",
+          "scope": "native坏bar质量/修订准入",
+          "releaseCondition": "保留EOD/独立GPT-Python等原语义完成独验及准确门禁，不由DTL直接改策略",
+          "evidenceRef": "CLOCK",
+          "confirmedSpecificBlocker": true
+        },
+        {
+          "owner": "C原实验版本owner",
+          "scope": "sourceObservation漏analysis.js",
+          "releaseCondition": "纳真实依赖且过版本变化拒绝回归；旧登记不改写",
+          "evidenceRef": "IDENTITY",
+          "confirmedSpecificBlocker": true
+        }
+      ],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "继续保存候选与反证，不以日/单窗/合成故障改正式策略；原C审查门禁/版本缺口",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "CLOCK",
+        "IDENTITY",
+        "FEE"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 61,
+      "title": "全市场集中异动压力测试",
+      "sourceConditionIds": [
+        "61.a",
+        "61.b",
+        "61.c",
+        "61.d",
+        "61.e",
+        "61.f"
+      ],
+      "sourceConditionsSha256": "b7ea79eeee4c3f52d13b660a5697bd368c309567d8300c00d0fc31e63dbb309e",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "本批合成输入已明确；不依赖真实分钟行情",
+      "engineeringActuallyProven": "原scanUniverse与有限压力tool/预算实证",
+      "experimentActuallyCompleted": "8case及9000一次实际跑；eligible0不等正式同时触发",
+      "availableDataOrControls": [
+        "100/1000/5000/9000 synthetic stocks/固定时钟"
+      ],
+      "missingForFullOriginalScope": [
+        "正式合格大量信号/任务积压与调度实际关联回执"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "不重跑5000/9000；可在原准入下设计少量真正有业务负载/积压重叠场景，不降标准造pass",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "SCANS",
+        "COMPOUND-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 62,
+      "title": "通知洪峰实验",
+      "sourceConditionIds": [
+        "62.a",
+        "62.b",
+        "62.c",
+        "62.d",
+        "62.e",
+        "62.f",
+        "62.g"
+      ],
+      "sourceConditionsSha256": "cd12455f7296599afb810286f7c204ce86fab8f2883ea0bd8e9dc36ad88cd6e2",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "指定合成队列输入及结果可用",
+      "engineeringActuallyProven": "原createQueue参数/虚拟clock/memory sink实跑",
+      "experimentActuallyCompleted": "5×5000队列情景/独立算术通过；active任务阻塞P0未解除",
+      "availableDataOrControls": [
+        "原queue、未知/过期/未派发分列"
+      ],
+      "missingForFullOriginalScope": [
+        "正式通知准入/上游去重/跨通道完整链",
+        "真实收件和生产时效属于原owner"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "队列旧轮不重跑；可将queue与实际研究/存储故障同场但不实发，原P0 active阻塞交C审查，不绕准入",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "QUEUE",
+        "RESOURCE",
+        "COMPOUND-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 63,
+      "title": "数据源失效实验",
+      "sourceConditionIds": [
+        "63.a",
+        "63.b",
+        "63.c",
+        "63.d",
+        "63.e",
+        "63.f",
+        "63.g"
+      ],
+      "sourceConditionsSha256": "2246ade9994ad9121b09a4d260307f8e642fcfd9a8e170d6a9057a3b97ab9002",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "单源实际失败诊断可解释；无新行情包",
+      "engineeringActuallyProven": "原collector诊断保真实错误层次；原governor可注入fetch",
+      "experimentActuallyCompleted": "BaoStock两轮登录/连接失败非主备容灾全覆盖",
+      "availableDataOrControls": [
+        "真实单源失败及原合法请求门禁"
+      ],
+      "missingForFullOriginalScope": [
+        "主备故障/限流/格式变化/恢复同场回执",
+        "该源目标合法包"
+      ],
+      "originalOwnerDependencies": [
+        {
+          "owner": "DAT/C",
+          "scope": "原具体BaoStock连接/目标包",
+          "releaseCondition": "正常连接和原登录/发布资格恢复或其他合法完整原档",
+          "evidenceRef": "RECENT",
+          "confirmedSpecificBlocker": true
+        }
+      ],
+      "dtlIndependentRemaining": {
+        "classification": "合成降级仍可做；只该源采集有实阻",
+        "specificAction": "不盲试原外连；可以原governor/fetch注入故障做有意义合成降级，不改源许可或平台限制；真实采集只待解除条件/合法归档",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "RECENT",
+        "DAT",
+        "COMPOUND-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 64,
+      "title": "数据污染实验",
+      "sourceConditionIds": [
+        "64.a",
+        "64.b",
+        "64.c",
+        "64.d",
+        "64.e",
+        "64.f",
+        "64.g"
+      ],
+      "sourceConditionsSha256": "62a6db844921e94137319a9215eaac1c6796dd53b59fec47766c4f1d254cb6dc",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "真实底本可读，污染输入全部人工构造并隔离",
+      "engineeringActuallyProven": "原guarded污染拒绝消息/错误分类与输入身份已证",
+      "experimentActuallyCompleted": "14扰动13至少一层拒绝；旧cache TTL尚未纳此projection签认",
+      "availableDataOrControls": [
+        "真实底本+人工副本、既有cache TTL原CI"
+      ],
+      "missingForFullOriginalScope": [
+        "跨业务旧快照/过期贯通与完整真实单位证明"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立继承既有未挂控制/必要新边界",
+        "specificAction": "优先继承e10 cache治理过期/乱序/失效不复活的精确通过行，若真正缺新跨层case再预声明，别重跑已有14扰动",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "POLLUTION",
+        "CACHE-API",
+        "CONTROLS"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 65,
+      "title": "跨模块故障传播实验",
+      "sourceConditionIds": [
+        "65.a",
+        "65.b",
+        "65.c",
+        "65.d",
+        "65.e"
+      ],
+      "sourceConditionsSha256": "ebb683afb2d47441fd72d34fe9467162d2dd831f98191af3002e0711cd4f9815",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "原worker/可选SDK/磁盘/派生journal故障隔离有真实局部CI",
+      "experimentActuallyCompleted": "RESOURCE分场景已做；没有数据源+存储+任务+前端同轮证明",
+      "availableDataOrControls": [
+        "原private server与真实worker、risk HTTP、原cache/queue"
+      ],
+      "missingForFullOriginalScope": [
+        "同场各真实接口与故障传播时间线、必要/可选依赖实际连线"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立有界同场补证，不是市场数据外阻",
+        "specificAction": "可独立补与66/70同场的磁盘失败+真实负载+risk读取；前端故障也只限私有fixture可检测响应/权限，不能从stub推出全链",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "RESOURCE",
+        "COMPOUND-API",
+        "COMPOUND-DUPCHECK"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 66,
+      "title": "后台任务资源竞争实验",
+      "sourceConditionIds": [
+        "66.a",
+        "66.b",
+        "66.c",
+        "66.d",
+        "66.e",
+        "66.f",
+        "66.g"
+      ],
+      "sourceConditionsSha256": "842989edc2f0d3c78b70328d06a8450894fb653b4a9a975cf4654985b8afdec1",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "预算共享槽/风险独立槽/CPU+HTTP/慢盘worker已有原实证",
+      "experimentActuallyCompleted": "未有行情、scan、历史回测、学习、通知、保存全部实际竞争同场",
+      "availableDataOrControls": [
+        "真实admission、runWorkspaceJob与私有HTTP负载"
+      ],
+      "missingForFullOriginalScope": [
+        "同一运行各业务真实重叠、busy/恢复、资源/输出身份回执"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立有界同场补证，不需分钟",
+        "specificAction": "用原准入预算设计小型2-3业务重叠，保存worker实际开始/结束证明；不重开B31固定/自适应CPU对照，不将held/no-op称CPU洪峰",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "RESOURCE",
+        "COMPOUND-API",
+        "COMPOUND-DUPCHECK"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 67,
+      "title": "进程崩溃及重启实验",
+      "sourceConditionIds": [
+        "67.a",
+        "67.b",
+        "67.c",
+        "67.d",
+        "67.e",
+        "67.f",
+        "67.g"
+      ],
+      "sourceConditionsSha256": "855543ea29d15737156f4587c0fe8bbd3508f8c0296e1f94e57b73c15e80e53b",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "既有隔离故障控制与文档上下文已定位",
+      "engineeringActuallyProven": "原41控制SIGKILL/幂等/历史保护与16源事故上下文已继承",
+      "experimentActuallyCompleted": "原67.e/f文档继承完成；旧SIGABRT stderr/生产因果未取",
+      "availableDataOrControls": [
+        "旧临时账户崩溃控制、公开事故文档/源码"
+      ],
+      "missingForFullOriginalScope": [
+        "缺失旧原stderr与完整生产退出因果",
+        "未覆盖真实全系统恢复不属本线现场验证"
+      ],
+      "originalOwnerDependencies": [
+        {
+          "owner": "A/C",
+          "scope": "真实生产退出因果",
+          "releaseCondition": "原宿主/实例日志及实际故障证据，不由新合成补造",
+          "evidenceRef": "CONTROLS",
+          "confirmedSpecificBlocker": false
+        }
+      ],
+      "dtlIndependentRemaining": {
+        "classification": "旧控制已继承；生产因果须原owner",
+        "specificAction": "不再人工制造SIGABRT/OOM补生产因果；隔离多故障若需进程退出可新预声明，旧真实故障根因交A/C",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "CONTROLS",
+        "RESOURCE"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 68,
+      "title": "存储异常实验",
+      "sourceConditionIds": [
+        "68.a",
+        "68.b",
+        "68.c",
+        "68.d",
+        "68.e",
+        "68.f",
+        "68.g"
+      ],
+      "sourceConditionsSha256": "5364a978615324fa409a58cdd2130302a6394633cd5cfb89c5ab7240db156384",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "原指定合成/临时文件控制可复用",
+      "engineeringActuallyProven": "ENOSPC/EIO/半写/内核guard并发及备份边界已证",
+      "experimentActuallyCompleted": "41旧控制继承；非所有原始信号/任务状态全链保护",
+      "availableDataOrControls": [
+        "原临时/dev/full、备份/append恢复控制"
+      ],
+      "missingForFullOriginalScope": [
+        "多故障同场各原记录/任务状态保护及恢复时间线"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "不重跑已有ENOSPC/EIO；在65/66/70新实际负载同窗观察原磁盘worker失败保护，不填满真实卷",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "CONTROLS",
+        "RESOURCE",
+        "COMPOUND-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 69,
+      "title": "时间及交易日历异常",
+      "sourceConditionIds": [
+        "69.a",
+        "69.b",
+        "69.c",
+        "69.d",
+        "69.e",
+        "69.f",
+        "69.g",
+        "69.h",
+        "69.i"
+      ],
+      "sourceConditionsSha256": "73bb471e81a1f2249961d5245a3bd2ba1040f2f1a8ef83478358b06e9e6a9816",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "对应既有合成日历/时钟控制已绑定",
+      "engineeringActuallyProven": "原跨日/时区/合成节假日/日历修订有控制",
+      "experimentActuallyCompleted": "ambient4通过；全阶段/旧信号生命周期未完整覆盖",
+      "availableDataOrControls": [
+        "原calendar/lifecycle/cache控制及旧CI"
+      ],
+      "missingForFullOriginalScope": [
+        "交易所完整历史日历认证、全业务阶段切换回执"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "先复用阶段/旧证据不复活控制；新缺口只在原显式钟和已存输入上核，不改OS/用weekday猜日历",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "CLOCK",
+        "CONTROLS",
+        "CACHE-API"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 70,
+      "title": "多故障同时发生",
+      "sourceConditionIds": [
+        "70.a",
+        "70.b",
+        "70.c"
+      ],
+      "sourceConditionsSha256": "0f83b67ce5488f86b6edd5bcdb37c096f59cb6310b7191751031752655ce3329",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "局部合成队列复合输入已实测；全系统组合未覆盖",
+      "engineeringActuallyProven": "原queue局部复合、真实worker失败+诊断不可用和资源隔离可复用",
+      "experimentActuallyCompleted": "完整市场+网络+积压+存储+通知同轮尚未做",
+      "availableDataOrControls": [
+        "queue五场景、RESOURCE各原局部组合"
+      ],
+      "missingForFullOriginalScope": [
+        "一个新有意义实际同场窗口、多个真实接口/故障/恢复身份"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立有界同场补证，不能默认外阻",
+        "specificAction": "与24/65/66合并唯一同场实验责任：CPU/真实研究worker+原磁盘失败+risk响应，可加原queue memory sink而不实发；标人工/局部，不拼接旧轮成全系统成功",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "QUEUE",
+        "RESOURCE",
+        "COMPOUND-API",
+        "COMPOUND-DUPCHECK"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 71,
+      "title": "新版本数字预演",
+      "sourceConditionIds": [
+        "71.a",
+        "71.b",
+        "71.c",
+        "71.d",
+        "71.e"
+      ],
+      "sourceConditionsSha256": "cd834a84ff947107ea4ef21f472214deef400c718b0a6fd3a7628aa86b4a95e0",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "原golden及完整CI按准确版本保身份",
+      "experimentActuallyCompleted": "39a/07各stage不同；未公平跑新旧所有业务场景",
+      "availableDataOrControls": [
+        "固定source/Git/输入及3golden/完整CI回执"
+      ],
+      "missingForFullOriginalScope": [
+        "同历史场景新旧差异与语义身份签认",
+        "native源码漏依赖未修"
+      ],
+      "originalOwnerDependencies": [
+        {
+          "owner": "C原实验版本owner",
+          "scope": "sourceObservation漏analysis.js",
+          "releaseCondition": "纳真实依赖且过版本变化拒绝回归；旧登记不改写",
+          "evidenceRef": "IDENTITY",
+          "confirmedSpecificBlocker": true
+        }
+      ],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "只对实际变化模块和必要场景做准确对照；优先复用已有golden/新CI，不重跑所有历史研究或借旧绿灯",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "GOLDEN",
+        "IDENTITY"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 72,
+      "title": "关键业务黄金样本",
+      "sourceConditionIds": [
+        "72.a",
+        "72.b",
+        "72.c",
+        "72.d",
+        "72.e",
+        "72.f"
+      ],
+      "sourceConditionsSha256": "3d65fc6a63ceccdaf16cd2346c7ebce44a8276c056374338d9e11caa308f5263",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "本批3个已封存合成扫描样本可自动复用",
+      "engineeringActuallyProven": "三scan黄金样本、41旧控制及真实原档可复用",
+      "experimentActuallyCompleted": "3golden已实跑/失败路径保留，非全历史业务齐",
+      "availableDataOrControls": [
+        "正常/合成极端/strict拒绝/账户恢复旧控制"
+      ],
+      "missingForFullOriginalScope": [
+        "完整真实全链、合法真实零与恢复样本"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "将已做失败/合法未知按原回归方式归档复用；不能自动改旧expected使失败绿或将合成eligible0标合法零",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "GOLDEN",
+        "CONTROLS",
+        "RISK"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 73,
+      "title": "自动回归场景库",
+      "sourceConditionIds": [
+        "73.a",
+        "73.b"
+      ],
+      "sourceConditionsSha256": "4ef901fb20d28a2b9d18ee5ce3249154d09653b9cb24bec38210271bed9cdd15",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "本批3个已封存合成扫描样本可自动复用",
+      "engineeringActuallyProven": "原full-regression自动发现3golden+原80证据checker已有实跑",
+      "experimentActuallyCompleted": "新check验证档案一致，仍保risk独立exit1不混成功",
+      "availableDataOrControls": [
+        "原Node回归入口/固定证据checker"
+      ],
+      "missingForFullOriginalScope": [
+        "尚未覆盖的真实跨链历史与行为回归",
+        "不能将hash通过代数学或业务实际成功"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "不另建工作流/场景库；既有证据checker可随原root合法新增证据覆盖，必要行为回归由原owner明确触发，不重复压力市场",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "GOLDEN",
+        "RISK"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 74,
+      "title": "系统能力退化识别",
+      "sourceConditionIds": [
+        "74.a",
+        "74.b",
+        "74.c",
+        "74.d",
+        "74.e"
+      ],
+      "sourceConditionsSha256": "13d6bed0e324056a12413afb38aa0e065ca7507531ce193f0efd59c688cc7167",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "原扫描覆盖/producer版本/源时点及golden能识别部分退化",
+      "experimentActuallyCompleted": "源码注释反例仅身份缺口，不证明业务退化",
+      "availableDataOrControls": [
+        "原输入/结果指纹、扫描分母/CI/golden"
+      ],
+      "missingForFullOriginalScope": [
+        "扫描/策略/通知/数据/历史全部新旧行为同窗对照"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "在原71同一差异入口核真实回归；不把未测当退化、源码变化当收益下降或元数据0当漏扫",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "GOLDEN",
+        "IDENTITY",
+        "EVALUATION"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 75,
+      "title": "研究结果真实性检查",
+      "sourceConditionIds": [
+        "75.a",
+        "75.b",
+        "75.c",
+        "75.d",
+        "75.e",
+        "75.f"
+      ],
+      "sourceConditionsSha256": "017d475e64356db1e2b730f13040cb6c93b6c2300f45c4a89aee3c934df5cd39",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "本批容量输入可用；整条所需范围未齐或未逐项核实",
+      "engineeringActuallyProven": "分层source/raw/runtime/public/oracle/失败身份已有工具",
+      "experimentActuallyCompleted": "risk失败、fee未知、native反例、120真实/合成各自保留",
+      "availableDataOrControls": [
+        "所有已绑定原结果/回执、独立/静态验证分开"
+      ],
+      "missingForFullOriginalScope": [
+        "本包外所有业务真实性最终组合仍未逐一认证"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "可独立维护原分层/缺失/未成熟标签和新增证据hash，不以本文或CI代全系统最终实验；原80原文不变",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "RISK",
+        "FEE",
+        "IDENTITY",
+        "PATTERNS",
+        "ABLATION"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 76,
+      "title": "实验性能与零费用治理",
+      "sourceConditionIds": [
+        "76.a",
+        "76.b",
+        "76.c",
+        "76.d",
+        "76.e",
+        "76.f",
+        "76.g",
+        "76.h",
+        "76.i",
+        "76.j"
+      ],
+      "sourceConditionsSha256": "358be18dba795c0e9b3b7ccc98c29124fe5dc33d813e822545f16fb070d10293",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "本批容量输入可用；整条所需范围未齐或未逐项核实",
+      "engineeringActuallyProven": "有限预算/零网络/缓存/旧600复用、源码绑定方法已实际用",
+      "experimentActuallyCompleted": "4ablation主/独立各一次；旧大压力/5定义不重算",
+      "availableDataOrControls": [
+        "原全部工具/原预算/回执与失败"
+      ],
+      "missingForFullOriginalScope": [
+        "长期资源占用/持续增长自然观测"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "复用现成输入/结果与固定hash；下一步只补有信息价值未覆盖边界，避免以更多同股切片代完整统计范围",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "ABLATION",
+        "SCANS",
+        "OPS"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 77,
+      "title": "会员到期后的实验持续性",
+      "sourceConditionIds": [
+        "77.a",
+        "77.b",
+        "77.c",
+        "77.d"
+      ],
+      "sourceConditionsSha256": "78b7f6afb6a58d6bfb954922766c0d4ee7b805b9829b348a234f886149201ed7",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "本批本地脚本依赖可查；长期资源条件未核实",
+      "engineeringActuallyProven": "本地Node/Python/Git/offline路径不调用AI会员",
+      "experimentActuallyCompleted": "没有会员后长期现场持续性证明",
+      "availableDataOrControls": [
+        "可恢复派生知识/原脚本、原OPS观察"
+      ],
+      "missingForFullOriginalScope": [
+        "实际长期主机/私有配置/持久盘/免费期限",
+        "合法持续供数及样本自然成熟"
+      ],
+      "originalOwnerDependencies": [
+        {
+          "owner": "OPS/C/A/原平台",
+          "scope": "会员后长期主机、持久盘与合法供数",
+          "releaseCondition": "提供资源期限及现场自然运行回执；不能由Cloud脚本推定永久免费",
+          "evidenceRef": "OPS",
+          "confirmedSpecificBlocker": true
+        }
+      ],
+      "dtlIndependentRemaining": {
+        "classification": "当前固化可做；长期真实持续性外阻",
+        "specificAction": "DTL可固化读取/恢复/断点命令和依赖合同；长期现场由OPS/C/A验证，不开第二守护进程或无据永久免费承诺",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "OPS",
+        "KNOWLEDGE"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 78,
+      "title": "实验结果持久保存",
+      "sourceConditionIds": [
+        "78.a",
+        "78.b",
+        "78.c",
+        "78.d",
+        "78.e",
+        "78.f",
+        "78.g",
+        "78.h"
+      ],
+      "sourceConditionsSha256": "56b92e1a693077223b93fddfa6485016b7778c2287c2db3cb6a4c31a79d7e105",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "已定位本批代码/结果/证据，最终Git保存状态须随本批提交核实",
+      "engineeringActuallyProven": "原代码/工具/失败/结果已在固定Git对象可读",
+      "experimentActuallyCompleted": "648只反映其准确阶段；784/fdf/da8另Git对象有实际证据未冒648已集成",
+      "availableDataOrControls": [
+        "固定648原表+后续实际提交对象/原派生诊断可恢复"
+      ],
+      "missingForFullOriginalScope": [
+        "最新准确组合门禁/远端保存/PR合并状态须原回执",
+        "私有完整源与跨主机保全另验"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "本审计只补可追溯接续；root按原PR/门禁统一保存，不能以本地对象说远端永久保全或已部署",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "REGISTRY",
+        "KNOWLEDGE",
+        "OPS"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 79,
+      "title": "主动发现其他研究缺口",
+      "sourceConditionIds": [
+        "79.a",
+        "79.b"
+      ],
+      "sourceConditionsSha256": "c63020be797aff28a6458c8f59dd6975676ff6534364b102cdf224e0e48e6120",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "已实证时点/依赖身份/数值边界/费用语义等缺口",
+      "experimentActuallyCompleted": "原反例/未返回未知/0值均保留，未把潜在全部缺口收口",
+      "availableDataOrControls": [
+        "CLOCK/IDENTITY/RISK/FEE/ABLATION"
+      ],
+      "missingForFullOriginalScope": [
+        "跨市场、长期资源、正式实绩仍有高价值问题待证"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "可独立补证或有限研究",
+        "specificAction": "优先24/65/66/70同场与38旧状态分组等原范围可执行项；原工程问题交唯一owner，不以发现本身签全部原79",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "CLOCK",
+        "IDENTITY",
+        "RISK",
+        "FEE",
+        "ABLATION"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    },
+    {
+      "originalItem": 80,
+      "title": "全系统最终实验评价",
+      "sourceConditionIds": [
+        "80.a",
+        "80.b",
+        "80.c",
+        "80.d",
+        "80.e",
+        "80.f",
+        "80.g",
+        "80.h",
+        "80.i",
+        "80.j",
+        "80.k",
+        "80.l",
+        "80.m",
+        "80.n",
+        "80.o",
+        "80.p"
+      ],
+      "sourceConditionsSha256": "303f554c4fff889db5842c7b4ec791848f120a0c509da16b349b653321dbe410",
+      "snapshotTaskState": "执行中",
+      "snapshotDataStatus": "未核实",
+      "engineeringActuallyProven": "原01映射完成；其余15成果族有部分工具/实际证据",
+      "experimentActuallyCompleted": "最终全系统独立评价未执行，本文不是第二验收表",
+      "availableDataOrControls": [
+        "原80/452及全部分层证据"
+      ],
+      "missingForFullOriginalScope": [
+        "全市场/全策略/四类成熟/OOS/长期运行各完整闭环",
+        "最终原责任线独立组合验收"
+      ],
+      "originalOwnerDependencies": [],
+      "dtlIndependentRemaining": {
+        "classification": "未收口；仍有独立动作与外部条件并存",
+        "specificAction": "持续执行本附件明确可做事项；其余据真实数据/owner解除条件接续，不能虚称全部独立工作已收口",
+        "notExecutedByThisAudit": true
+      },
+      "evidenceRefs": [
+        "REGISTRY",
+        "MAP",
+        "EVALUATION",
+        "OPS"
+      ],
+      "originalWholeItemAcceptanceChanged": false,
+      "scopeLimit": "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+    }
+  ],
+  "highValueNextActions": [
+    {
+      "originalItems": [
+        64,
+        69,
+        37
+      ],
+      "action": "先复用3条已通过缓存治理控制及原适配器/lifecycle控制，补原投影尚未挂的具体旧快照/过期/不复活证据；无新业务运行",
+      "interfaces": [
+        "createResearchGovernanceCache.remember/read",
+        "strategyDecayFromProjection",
+        "adaptCachedKline",
+        "signal-pool-lifecycle.updateLifecycle"
+      ],
+      "whyNotDuplicate": "是精确旧CI继承与边界核对，不重跑同样cache/污染/ambient案例",
+      "remainingQualification": "缓存模块局部可签范围由root审定；不代表全链旧信号/完整64或69完成",
+      "evidenceRefs": [
+        "CACHE-API",
+        "CONTROLS"
+      ],
+      "executionState": "本审计仅只读定位，不新跑"
+    },
+    {
+      "originalItems": [
+        38,
+        14,
+        37
+      ],
+      "action": "只从旧五状态/episode与旧600标签按同资格窗口做first/continuing/reentry固定分组的五期后效；不再调用形态/基线，不算新标签",
+      "interfaces": [
+        "native-pattern-window-baseline-result.rows/summaries.repeatedMatching",
+        "pattern-window-baseline-public.rows.labels"
+      ],
+      "whyNotDuplicate": "旧已计算episode/continuing总数与状态总组，当前绑定资料未定位首次/连续分组后的同窗价格描述；先复查新在途PR仍无重复再执行",
+      "remainingQualification": "仅研究形态状态，不是真实正式推荐/通知；小样本与同股重叠完整保留",
+      "evidenceRefs": [
+        "PATTERNS",
+        "COOBS"
+      ],
+      "executionState": "可独立预声明后有限计算；本审计未算"
+    },
+    {
+      "originalItems": [
+        24,
+        65,
+        66,
+        68,
+        70
+      ],
+      "action": "私有full-server/原预算下真实研究worker负载，同一窗口并发原runWorkspaceJob磁盘保存失败和核心riskHTTP；必要时只在私有fixture适配极端scan/queue memory sink",
+      "interfaces": [
+        "createFixtureService.request/command",
+        "workerBudget.tryAcquire/lease.options",
+        "runWorkspaceJob(action=research-disk)",
+        "runDiskOperation",
+        "persistent-research-cache.store",
+        "createQueue",
+        "scanUniverse"
+      ],
+      "whyNotDuplicate": "旧B31 CPU+HTTP与慢盘+timer、队列洪峰分轮；本建议要求同一轮真实接口时段重叠/失败/恢复/原记录保护。不是重做B31对照或顺序stub拼接",
+      "remainingQualification": "当前preloader无通用disk命令，需仅DTL私有fixture适配，不改core；真实任务/故障强制时间线及预算需先固定。即使通过也只签限定合成组合，不能签8故障全系统/生产极限",
+      "evidenceRefs": [
+        "RESOURCE",
+        "COMPOUND-API",
+        "QUEUE",
+        "COMPOUND-DUPCHECK"
+      ],
+      "executionState": "独立可实施有限夹具/实验；全链尚未接线，不是因分钟缺数据外阻"
+    }
+  ],
+  "exactCacheCiInheritance": {
+    "testedCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+    "sourceObjects": [
+      {
+        "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+        "path": "V6_BO/tests/research-governance-cache.test.js",
+        "sha256": "505579256f357863d2bc56e20b26e15fc90202ede53a4a603af1b762de6d1cf6",
+        "bytes": 5772,
+        "gitBlob": "a468b3ddeef6cf7df57535b627eb40deba8a808e",
+        "presentIn648Snapshot": true
+      },
+      {
+        "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+        "path": "V6_BO/src/core/research-governance-cache.js",
+        "sha256": "9ce1d3c207e34596ff2c913bba458e782e7dbdf58cd11f5a9a6a1b5642a39d71",
+        "bytes": 5956,
+        "gitBlob": "1cfeb75ae1c7e4525a366e917ca781898de02096",
+        "presentIn648Snapshot": true
+      }
+    ],
+    "originalExtractSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13",
+    "selectedPassedLines": [
+      {
+        "name": "过期、未来、乱序与修改返回对象不能刷新或篡改原证据",
+        "lineNumber": 12409,
+        "exactPassedLine": "ok 12409 - 过期、未来、乱序与修改返回对象不能刷新或篡改原证据"
+      },
+      {
+        "name": "same-time governance conflicts remain unavailable until a newer receipt",
+        "lineNumber": 12411,
+        "exactPassedLine": "ok 12411 - same-time governance conflicts remain unavailable until a newer receipt"
+      },
+      {
+        "name": "impossible governance dates and invalidation cannot resurrect older evidence",
+        "lineNumber": 12412,
+        "exactPassedLine": "ok 12412 - impossible governance dates and invalidation cannot resurrect older evidence"
+      }
+    ],
+    "newTestsRun": 0,
+    "coverage": "只证明旧测试和原缓存治理条件，不签全系统缓存/旧信号生命周期"
+  },
+  "auditOperations": {
+    "newMarketComputations": 0,
+    "newTests": 0,
+    "newNodeBusinessRuns": 0,
+    "newIndependentExperimentGroups": 0,
+    "newProviderAcquisitions": 0,
+    "productionOperations": 0,
+    "formalStrategyChanges": 0,
+    "realMessages": 0,
+    "realTrades": 0,
+    "newFees": 0
+  },
+  "readingRules": [
+    "源码入口存在不等于实跑；各evidenceType保留。",
+    "数据缺项仅限已绑定的本包范围；其他合法私有资料未核实，不把未定位一律判数据不足/外阻。",
+    "不把单股post-receipt价格标签当正式signal/cohort/收益，市场/策略结论还需名册/版本/firstKnownAt/基准/执行证据。",
+    "24/65/66/70合成可做不依赖真实分钟；必须实际同场真实接口，不把不同轮次相乘。",
+    "风险独立exit1/39差异和fee未返回未知保持；静态哈希通过不把失败变成功。",
+    "本附件不改原8状态、原条件文本或任何整项签认；唯一总表仍#168。"
+  ],
+  "compoundDuplicateReview": {
+    "sourceSnapshot": "648f445038d4770b883b73a93382a66937744123",
+    "searchScope": "V6_BO/tests/*.test.js at fixed648f; literal intersection then targeted source read plus 3 original resource tests",
+    "literalIntersectionFiles": 10,
+    "readSourceFiles": 13,
+    "exactReadyMadeThreeWayScenarioLocated": false,
+    "reusableExistingScenarios": [
+      {
+        "test": "worker-admission-cpu.test.js",
+        "covers": "same-window actual CPU workload plus core risk HTTP",
+        "notCovered": "disk write failure in that same window"
+      },
+      {
+        "test": "research-disk-worker-isolation.test.js",
+        "covers": "actual slow storage worker + main-loop timer + busy rejection; other write failures separately",
+        "notCovered": "same-window CPU workload and risk HTTP"
+      },
+      {
+        "test": "cloud-worker-failure-isolation.test.js",
+        "covers": "actual worker failure plus diagnostic path not-directory and recovery",
+        "notCovered": "same-window CPU load/core risk HTTP/market flood"
+      }
+    ],
+    "otherLiteralIntersections": "deep HTTP/permission revocation, governance publishers, producer freeze/lock, problem intake, mock worker budget, decision plan, notices, server observer, private delivery, risk-workbench HTTP; source read did not establish exact target same-case timing",
+    "noReadyMadeScenarioClaim": "not located in this bounded source review, not a proof no indirect scenario exists anywhere",
+    "testRunsByThisReview": 0,
+    "newCompoundExecution": false,
+    "nextAction": "reuse existing real fixture/APIs; add only private DTL adapter if later predeclared. Require actual overlap and avoid B31 rerun, no-op holds or sequential stub claims."
+  }
+}
