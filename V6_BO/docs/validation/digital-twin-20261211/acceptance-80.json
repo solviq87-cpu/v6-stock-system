@@ -177,6 +177,54 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/data-contamination-tool-revision.json",
       "kind": "工具独审后修复/旧证据保留",
       "summary": "旧脚本gzip、旧结果及旧运行回执hash完整保留；本轮新run-id无覆盖，区分意外程序异常和预期门禁拒绝，不把两轮算28种独立扰动"
+    },
+    {
+      "id": "E-INDEX-REPORT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/INDEX_DIVERGENCE.md",
+      "kind": "两指数与单股限定事后描述/中文",
+      "summary": "120共同提供日期、119邻接对：两指数反向18、两涨而600000跌32、两跌而股涨35；不代多数股/大小盘/当时已知/12月或市场状态分类"
+    },
+    {
+      "id": "E-INDEX-RESULT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/index-divergence-result.json",
+      "kind": "实际同窗描述结果/指数派生上下文",
+      "summary": "600000原档核hash；沪深指数仅eastmoney派生context、独立原market响应未保留，不冒原包重验；27方向格及报告变化/close一致性保留"
+    },
+    {
+      "id": "E-INDEX-INDEPENDENT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/index-divergence-independent.json",
+      "kind": "独立Fraction/Decimal算术复核",
+      "summary": "119邻接对/357序列派生比较差异0；绑定正文SHA及结果指纹，非独立指数原始事实或供应商认证"
+    },
+    {
+      "id": "E-INDEX-RUN",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/index-divergence-run-receipt.json",
+      "kind": "断网限定运行回执",
+      "summary": "原本地标准库/Node入口三命令退出0，源码/结果/独立复核/中文报告hash绑定；不拟合、不开策略/交易/通知"
+    },
+    {
+      "id": "E-VERSION-RECEIPT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
+      "kind": "本地Git事后源码重建验证",
+      "summary": "b25的692源码文件/7726679字节指纹匹配原压力；容量模型、污染4门禁及原驱动Git可恢复。不是当时未记录运行HEAD或市场重算"
+    },
+    {
+      "id": "E-VERSION-CHECK",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
+      "kind": "已执行本地身份核查/结果回执",
+      "summary": "原验证程序退出0、核692源码身份，市场计算0；绑定验证工具/重建回执/RUNBOOK。只证明本地Git对象，不冒已远端永久保存"
+    },
+    {
+      "id": "E-RUNBOOK",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+      "kind": "原实验接续/本地依赖与长期边界",
+      "summary": "原Node/Python标准库/Git脚本复用，无AI会员API调用；长期主机、合法持续供数仍DAT/C/OPS，未验证永久免费或永远在线"
+    },
+    {
+      "id": "E-SCAN-REVISION",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-render-revision.json",
+      "kind": "历史压力驱动保留/未来展示修订",
+      "summary": "旧驱动gzip匹配旧manifest，旧10证据字节不变；当前driver仅未来措辞/测量元数据修订且未运行性能，不冒新测量"
     }
   ],
   "knownData": [
@@ -1102,11 +1150,11 @@
       "title": "实验可复现性",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
-      "experimentStatus": "部分合成控制已有实际结果；未代本条完整真实历史实验",
+      "engineeringStatus": "原实验身份/参数/数据/环境已有；新增本地Git源码重建与固定身份验证程序可执行，原692文件指纹实际核对成功",
+      "experimentStatus": "事后重建b25原692文件/7726679字节源码身份匹配原压力、容量模型和污染4门禁；原up-1000同输入投影复现matched。其余全实验跨环境结果复现未逐项完成",
       "dataStatus": {
-        "status": "未核实",
-        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "status": "本批源码/输入/参数/范围/环境身份可追溯",
+        "scope": "源码以本地Git b25事后重建核对，容量脚本38b8及原压力驱动1a729可恢复；不是虚构当时未采集HEAD",
         "missing": [],
         "blocksAll80": false
       },
@@ -1116,62 +1164,142 @@
         "V6_BO/src/core/unified-run-audit.js",
         "V6_BO/tests/paper-replay-clock.test.js",
         "V6_BO/tests/paper-replay-membership.test.js",
-        "V6_BO/tests/unified-research-input-bounds.test.js"
+        "V6_BO/tests/unified-research-input-bounds.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
+        "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-render-revision.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-driver-baseline.cjs.gz"
       ],
       "evidence": [
         "E-D06",
         "E-DTL-52",
-        "E-DTL-PR"
+        "E-DTL-PR",
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION"
       ],
       "knownLimits": [
-        "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。"
+        "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。",
+        "事后重建b25指纹匹配不等于运行时HEAD原已记录；本地Git可恢复不等于已推送远端或长期主机持久盘保证。",
+        "本批无随机抽样/拟合，种子明确不适用；性能耗时/RSS不保证跨环境逐位一致，同输入投影复现仅已有指定case。"
       ],
-      "nextExecutable": "锁真实输入/源码/参数与结果身份，复用原回归；新组合使用自己准确门禁，不借旧绿灯。",
+      "nextExecutable": "先运行已有身份checker核对证据而不重跑已解答市场问题；只有新输入/源码/失败边界才使用隔离历史检出及新运行身份，并保留旧输出。",
       "acceptanceConditions": [
         {
           "id": "08.a",
           "requirement": "保存实验版本",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部证据已实证；整条件未验收",
+          "evidence": [
+            "E-VERSION-RECEIPT",
+            "E-VERSION-CHECK",
+            "E-RUNBOOK",
+            "E-SCAN-REVISION",
+            "E-INDEX-REPORT",
+            "E-INDEX-RESULT",
+            "E-INDEX-INDEPENDENT",
+            "E-INDEX-RUN"
+          ],
+          "proofLimit": "本批版本、输入hash、参数、无随机抽样、日期、Node/Python环境已记录；本地Git重建和指定同输入复现属局部，未逐一验收原80未来全部实验跨环境复现。"
         },
         {
           "id": "08.b",
           "requirement": "保存数据身份",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部证据已实证；整条件未验收",
+          "evidence": [
+            "E-VERSION-RECEIPT",
+            "E-VERSION-CHECK",
+            "E-RUNBOOK",
+            "E-SCAN-REVISION",
+            "E-INDEX-REPORT",
+            "E-INDEX-RESULT",
+            "E-INDEX-INDEPENDENT",
+            "E-INDEX-RUN"
+          ],
+          "proofLimit": "本批版本、输入hash、参数、无随机抽样、日期、Node/Python环境已记录；本地Git重建和指定同输入复现属局部，未逐一验收原80未来全部实验跨环境复现。"
         },
         {
           "id": "08.c",
           "requirement": "保存参数",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部证据已实证；整条件未验收",
+          "evidence": [
+            "E-VERSION-RECEIPT",
+            "E-VERSION-CHECK",
+            "E-RUNBOOK",
+            "E-SCAN-REVISION",
+            "E-INDEX-REPORT",
+            "E-INDEX-RESULT",
+            "E-INDEX-INDEPENDENT",
+            "E-INDEX-RUN"
+          ],
+          "proofLimit": "本批版本、输入hash、参数、无随机抽样、日期、Node/Python环境已记录；本地Git重建和指定同输入复现属局部，未逐一验收原80未来全部实验跨环境复现。"
         },
         {
           "id": "08.d",
           "requirement": "保存随机种子或明确无随机抽样",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部证据已实证；整条件未验收",
+          "evidence": [
+            "E-VERSION-RECEIPT",
+            "E-VERSION-CHECK",
+            "E-RUNBOOK",
+            "E-SCAN-REVISION",
+            "E-INDEX-REPORT",
+            "E-INDEX-RESULT",
+            "E-INDEX-INDEPENDENT",
+            "E-INDEX-RUN"
+          ],
+          "proofLimit": "本批版本、输入hash、参数、无随机抽样、日期、Node/Python环境已记录；本地Git重建和指定同输入复现属局部，未逐一验收原80未来全部实验跨环境复现。"
         },
         {
           "id": "08.e",
           "requirement": "保存时间范围",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部证据已实证；整条件未验收",
+          "evidence": [
+            "E-VERSION-RECEIPT",
+            "E-VERSION-CHECK",
+            "E-RUNBOOK",
+            "E-SCAN-REVISION",
+            "E-INDEX-REPORT",
+            "E-INDEX-RESULT",
+            "E-INDEX-INDEPENDENT",
+            "E-INDEX-RUN"
+          ],
+          "proofLimit": "本批版本、输入hash、参数、无随机抽样、日期、Node/Python环境已记录；本地Git重建和指定同输入复现属局部，未逐一验收原80未来全部实验跨环境复现。"
         },
         {
           "id": "08.f",
           "requirement": "保存运行环境",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部证据已实证；整条件未验收",
+          "evidence": [
+            "E-VERSION-RECEIPT",
+            "E-VERSION-CHECK",
+            "E-RUNBOOK",
+            "E-SCAN-REVISION",
+            "E-INDEX-REPORT",
+            "E-INDEX-RESULT",
+            "E-INDEX-INDEPENDENT",
+            "E-INDEX-RUN"
+          ],
+          "proofLimit": "本批版本、输入hash、参数、无随机抽样、日期、Node/Python环境已记录；本地Git重建和指定同输入复现属局部，未逐一验收原80未来全部实验跨环境复现。"
         },
         {
           "id": "08.g",
           "requirement": "相同输入和相同版本能复现对应结果",
-          "verification": "部分工程控制已实证；整条件未验收",
+          "verification": "局部证据已实证；整条件未验收",
           "evidence": [
-            "E-DTL-52"
+            "E-DTL-52",
+            "E-VERSION-RECEIPT",
+            "E-VERSION-CHECK",
+            "E-RUNBOOK",
+            "E-SCAN-REVISION",
+            "E-INDEX-REPORT",
+            "E-INDEX-RESULT",
+            "E-INDEX-INDEPENDENT",
+            "E-INDEX-RUN"
           ],
-          "proofLimit": "相同合成输入的原回放可复现及hash绑定已验证；不认证全部策略/环境组合"
+          "proofLimit": "本批版本、输入hash、参数、无随机抽样、日期、Node/Python环境已记录；本地Git重建和指定同输入复现属局部，未逐一验收原80未来全部实验跨环境复现。"
         }
       ],
       "wholeItemAccepted": false
@@ -1209,17 +1337,28 @@
         "docs/research/qs-statistical-completeness-20261211/REAL_OHLC.md",
         "V6_BO/docs/validation/digital-twin-20261211/RECENT_DATA.md",
         "V6_BO/docs/validation/digital-twin-20261211/recent-data-attempt.json",
-        "docs/intelligence-reliability/efficiency-market.json"
+        "docs/intelligence-reliability/efficiency-market.json",
+        "V6_BO/docs/validation/digital-twin-20261211/INDEX_DIVERGENCE.md",
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence-verify.py"
       ],
       "evidence": [
         "E-RECENT-PARTIAL",
         "E-RECENT-ATTEMPT",
-        "E-RECENT-REPORT"
+        "E-RECENT-REPORT",
+        "E-INDEX-REPORT",
+        "E-INDEX-RESULT",
+        "E-INDEX-INDEPENDENT",
+        "E-INDEX-RUN"
       ],
       "knownLimits": [
         "已定位12-01局部派生市场回执；广度、指数、总成交、原27596B包正文尚未在本盘点定位，不足全市场行情分类。旧600000窗口截至11月，不冒12月。",
         "单次程序调用不是单次物理网络请求；无新数据不是市场零值，供应商根因未知，不推断全部来源不可用。",
-        "12-01日线HTTP200/140接收120使用及qfq仅元数据；10464字节正文未定位，不能直接复算或当未复权成交输入。"
+        "12-01日线HTTP200/140接收120使用及qfq仅元数据；10464字节正文未定位，不能直接复算或当未复权成交输入。",
+        "新增同窗指数研究截至11-30、12月观测0，只复用作源检查；绝不计为原09的12月全市场研究完成。"
       ],
       "nextExecutable": "复用RECENT_DATA中文解释与原派生事实；继续核查原包/合法免费入口解除条件，与数据责任线共享单源失败回执；已有11月日线研究继续执行，不等待分钟数据。",
       "acceptanceConditions": [
@@ -1345,13 +1484,17 @@
       "originalNumber": "10",
       "title": "指数与个股严重背离",
       "owner": "DTL（隔离实验）",
-      "taskState": "未开始",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "taskState": "执行中",
+      "engineeringStatus": "复用原归档/return-distribution及既有中文展示合同的离线入口已实际运行；不改正式状态判定或策略",
+      "experimentStatus": "已完成同窗事后描述：2026-06-05至11-30的120共同日期/119邻接对，两指数相反18、两涨而600000跌32、两跌而股涨35；独立Fraction/Decimal复核差异0；仅单股与两指数，不完整验收本原条",
       "dataStatus": {
-        "status": "未核实",
-        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
-        "missing": [],
+        "status": "单股原档及指数派生context可用；本条全范围未齐",
+        "scope": "600000原响应核hash，沪深指数derived-context-not-raw-revalidated；保留11-30真实收件时间，不含12月",
+        "missing": [
+          "独立指数原market响应正文未保留",
+          "全市场涨跌家数、历史指数权重、大小盘/成长/价值成员和多策略表现未齐",
+          "源定稿、持续用途许可及完整交易日历未独立认证"
+        ],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -1359,27 +1502,51 @@
         "V6_BO/src/core/observed-market-regime.js",
         "V6_BO/src/core/market-regime.js",
         "V6_BO/src/core/market-mechanism-risk.js",
-        "V6_BO/src/core/sector-h5-market-regime-stress.js"
+        "V6_BO/src/core/sector-h5-market-regime-stress.js",
+        "V6_BO/docs/validation/digital-twin-20261211/INDEX_DIVERGENCE.md",
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence-verify.py"
       ],
       "evidence": [
-        "E-DATA"
+        "E-DATA",
+        "E-INDEX-REPORT",
+        "E-INDEX-RESULT",
+        "E-INDEX-INDEPENDENT",
+        "E-INDEX-RUN"
       ],
       "knownLimits": [
-        "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。"
+        "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。",
+        "单股方向与指数背离不能外推多数股票下跌、权重护盘、赚钱效应恶化或大小盘风格分化；不是牛熊/退潮等状态标签。",
+        "指数数据仅派生context，独立算术复核不认证原始事实；首次可知时间在11-30，不能回填为每个历史决策当时已知。无12月观测，价格变化不是可成交收益。"
       ],
-      "nextExecutable": "定位与本原条款相符的合法日线/环境证据，预定范围/基准后用原研究函数计算；日内结论另列。",
+      "nextExecutable": "直接复用119对方向格与源边界；继续定位合法市场广度/权重/更多证券及独立时期，才能研究多数股票下跌和权重护盘，不能用单股替代广度。",
       "acceptanceConditions": [
         {
           "id": "10.a",
           "requirement": "研究指数涨多数股跌、权重护盘、赚钱效应恶化",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部证据已实证；整条件未验收",
+          "evidence": [
+            "E-INDEX-REPORT",
+            "E-INDEX-RESULT",
+            "E-INDEX-INDEPENDENT",
+            "E-INDEX-RUN"
+          ],
+          "proofLimit": "仅两指数与600000单股同窗反向计数；无多数股/广度/护盘证据，不完整满足原10。"
         },
         {
           "id": "10.b",
           "requirement": "用广度与结构佐证，不以单一指数判市场健康",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部证据已实证；整条件未验收",
+          "evidence": [
+            "E-INDEX-REPORT",
+            "E-INDEX-RESULT",
+            "E-INDEX-INDEPENDENT",
+            "E-INDEX-RUN"
+          ],
+          "proofLimit": "仅两指数与600000单股同窗反向计数；无多数股/广度/护盘证据，不完整满足原10。"
         }
       ],
       "wholeItemAccepted": false
@@ -1812,13 +1979,17 @@
       "originalNumber": "21",
       "title": "大小盘严重分化",
       "owner": "DTL（隔离实验）",
-      "taskState": "未开始",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "taskState": "执行中",
+      "engineeringStatus": "复用原归档/return-distribution及既有中文展示合同的离线入口已实际运行；不改正式状态判定或策略",
+      "experimentStatus": "已完成同窗事后描述：2026-06-05至11-30的120共同日期/119邻接对，两指数相反18、两涨而600000跌32、两跌而股涨35；独立Fraction/Decimal复核差异0；仅单股与两指数，不完整验收本原条",
       "dataStatus": {
-        "status": "未核实",
-        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
-        "missing": [],
+        "status": "单股原档及指数派生context可用；本条全范围未齐",
+        "scope": "600000原响应核hash，沪深指数derived-context-not-raw-revalidated；保留11-30真实收件时间，不含12月",
+        "missing": [
+          "独立指数原market响应正文未保留",
+          "全市场涨跌家数、历史指数权重、大小盘/成长/价值成员和多策略表现未齐",
+          "源定稿、持续用途许可及完整交易日历未独立认证"
+        ],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -1826,21 +1997,39 @@
         "V6_BO/src/core/observed-market-regime.js",
         "V6_BO/src/core/market-regime.js",
         "V6_BO/src/core/market-mechanism-risk.js",
-        "V6_BO/src/core/sector-h5-market-regime-stress.js"
+        "V6_BO/src/core/sector-h5-market-regime-stress.js",
+        "V6_BO/docs/validation/digital-twin-20261211/INDEX_DIVERGENCE.md",
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence-verify.py"
       ],
       "evidence": [
-        "E-DATA"
+        "E-DATA",
+        "E-INDEX-REPORT",
+        "E-INDEX-RESULT",
+        "E-INDEX-INDEPENDENT",
+        "E-INDEX-RUN"
       ],
       "knownLimits": [
-        "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。"
+        "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。",
+        "单股方向与指数背离不能外推多数股票下跌、权重护盘、赚钱效应恶化或大小盘风格分化；不是牛熊/退潮等状态标签。",
+        "指数数据仅派生context，独立算术复核不认证原始事实；首次可知时间在11-30，不能回填为每个历史决策当时已知。无12月观测，价格变化不是可成交收益。"
       ],
-      "nextExecutable": "定位与本原条款相符的合法日线/环境证据，预定范围/基准后用原研究函数计算；日内结论另列。",
+      "nextExecutable": "以现有单股/两指数描述作来源检查，继续取得合法风格成员、大小盘分组及策略信号后研究实际适配；不将该单股命名为大小盘样本。",
       "acceptanceConditions": [
         {
           "id": "21.a",
           "requirement": "研究权重、小盘、成长、价值分化",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部证据已实证；整条件未验收",
+          "evidence": [
+            "E-INDEX-REPORT",
+            "E-INDEX-RESULT",
+            "E-INDEX-INDEPENDENT",
+            "E-INDEX-RUN"
+          ],
+          "proofLimit": "只完成指数和单股的有限方向对照，不是大小盘/成长/价值分组研究。"
         },
         {
           "id": "21.b",
@@ -2052,13 +2241,17 @@
       "originalNumber": "25",
       "title": "市场状态分类",
       "owner": "DTL（隔离实验）",
-      "taskState": "未开始",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "taskState": "执行中",
+      "engineeringStatus": "复用原归档/return-distribution及既有中文展示合同的离线入口已实际运行；不改正式状态判定或策略",
+      "experimentStatus": "已完成同窗事后描述：2026-06-05至11-30的120共同日期/119邻接对，两指数相反18、两涨而600000跌32、两跌而股涨35；独立Fraction/Decimal复核差异0；仅单股与两指数，不完整验收本原条",
       "dataStatus": {
-        "status": "未核实",
-        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
-        "missing": [],
+        "status": "单股原档及指数派生context可用；本条全范围未齐",
+        "scope": "600000原响应核hash，沪深指数derived-context-not-raw-revalidated；保留11-30真实收件时间，不含12月",
+        "missing": [
+          "独立指数原market响应正文未保留",
+          "全市场涨跌家数、历史指数权重、大小盘/成长/价值成员和多策略表现未齐",
+          "源定稿、持续用途许可及完整交易日历未独立认证"
+        ],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -2066,15 +2259,27 @@
         "V6_BO/src/core/observed-market-regime.js",
         "V6_BO/src/core/market-regime.js",
         "V6_BO/src/core/market-mechanism-risk.js",
-        "V6_BO/src/core/sector-h5-market-regime-stress.js"
+        "V6_BO/src/core/sector-h5-market-regime-stress.js",
+        "V6_BO/docs/validation/digital-twin-20261211/INDEX_DIVERGENCE.md",
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence-verify.py"
       ],
       "evidence": [
-        "E-RECENT-PARTIAL"
+        "E-RECENT-PARTIAL",
+        "E-INDEX-REPORT",
+        "E-INDEX-RESULT",
+        "E-INDEX-INDEPENDENT",
+        "E-INDEX-RUN"
       ],
       "knownLimits": [
-        "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。"
+        "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。",
+        "单股方向与指数背离不能外推多数股票下跌、权重护盘、赚钱效应恶化或大小盘风格分化；不是牛熊/退潮等状态标签。",
+        "指数数据仅派生context，独立算术复核不认证原始事实；首次可知时间在11-30，不能回填为每个历史决策当时已知。无12月观测，价格变化不是可成交收益。"
       ],
-      "nextExecutable": "定位与本原条款相符的合法日线/环境证据，预定范围/基准后用原研究函数计算；日内结论另列。",
+      "nextExecutable": "复用当前未判定与单股对照结论；按原状态分类所需广度/量能/热点和时点证据积累，不用本119对提前标牛熊或状态转换。",
       "acceptanceConditions": [
         {
           "id": "25.a",
@@ -2085,8 +2290,14 @@
         {
           "id": "25.b",
           "requirement": "给可解释分类依据",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部证据已实证；整条件未验收",
+          "evidence": [
+            "E-INDEX-REPORT",
+            "E-INDEX-RESULT",
+            "E-INDEX-INDEPENDENT",
+            "E-INDEX-RUN"
+          ],
+          "proofLimit": "已清楚说明不足分类的证据和源边界，尚未对原市场状态给出完整分类依据。"
         }
       ],
       "wholeItemAccepted": false
@@ -5641,7 +5852,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
-      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；复用原扫描器完成8个有界合成负载及新run-id，污染重验因独审真实缺陷而执行并保留旧轮；非重复额度消耗。",
+      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；复用原扫描器完成8个有界合成负载及新run-id，污染重验因独审真实缺陷而执行并保留旧轮；非重复额度消耗。；本地身份验证已执行且市场重算0，原692文件指纹匹配，历史驱动gzip保存；未来修订driver未运行新压力。",
       "dataStatus": {
         "status": "本批容量输入可用；整条所需范围未齐或未逐项核实",
         "scope": "腾讯600000未复权120根2026-06-05至11-30，119日期邻接对；非完整交易日历认证或12月全市场",
@@ -5682,7 +5893,13 @@
         "V6_BO/docs/validation/digital-twin-20261211/data-contamination-study-v1.cjs.raw.gz",
         "V6_BO/docs/validation/digital-twin-20261211/DATA_CONTAMINATION.md",
         "V6_BO/docs/validation/digital-twin-20261211/data-contamination-result.json",
-        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-run-receipt.json"
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
+        "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-render-revision.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-driver-baseline.cjs.gz"
       ],
       "evidence": [
         "E-DTL-52",
@@ -5699,16 +5916,21 @@
         "E-CONTAMINATION-REPORT",
         "E-CONTAMINATION-RESULT",
         "E-CONTAMINATION-RUN",
-        "E-CONTAMINATION-REVISION"
+        "E-CONTAMINATION-REVISION",
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION"
       ],
       "knownLimits": [
         "确定性Node/Python入口不等于会员到期后主机/持久盘/免费额度长期可用；不得承诺未证永久免费。",
         "真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。",
         "0.1%及假设10万股，模型受限104/119，中位允许72400股；不能外推实际排队、撮合、冲击成本或不同证券规模。成交额缺失119不是真实零成交或119次风险失败。",
         "本批离线复用原数据/代码/环境、未新购服务并不代全部实验长期零费用承诺；旧QS五波动未重复。",
-        "合成压力512MiB仅old-space参数、外层55秒/无自动重试；CPU/RSS为本机一次有限采样。场景新run-id避免覆盖，不等于中途断点恢复或全部缓存/增量已验收。"
+        "合成压力512MiB仅old-space参数、外层55秒/无自动重试；CPU/RSS为本机一次有限采样。场景新run-id避免覆盖，不等于中途断点恢复或全部缓存/增量已验收。",
+        "身份核查只读本地Git与已存文件，避免已完成问题重复计算；持续供数和硬件费用/可用性仍需独立现场验证。"
       ],
-      "nextExecutable": "直接复用容量、8case压力和guarded污染结果/中文解释；继续核实原批次、增量、缓存与断点机制未覆盖部分，新增计算只用于新边界/缺陷或新组合。",
+      "nextExecutable": "复用已存结果与verify-execution-version身份核查，新增运行限新问题/版本/输入；长期资源/持续供数条件由DAT/C/OPS核实，未测未来driver性能。",
       "acceptanceConditions": [
         {
           "id": "76.a",
@@ -5725,7 +5947,7 @@
         {
           "id": "76.b",
           "requirement": "优先现有代码",
-          "verification": "局部资源治理已实证；整条件未验收",
+          "verification": "局部证据已实证；整条件未验收",
           "evidence": [
             "E-CAPACITY-REPORT",
             "E-CAPACITY-RESULT",
@@ -5737,14 +5959,18 @@
             "E-CONTAMINATION-REPORT",
             "E-CONTAMINATION-RESULT",
             "E-CONTAMINATION-RUN",
-            "E-CONTAMINATION-REVISION"
+            "E-CONTAMINATION-REVISION",
+            "E-VERSION-RECEIPT",
+            "E-VERSION-CHECK",
+            "E-RUNBOOK",
+            "E-SCAN-REVISION"
           ],
-          "proofLimit": "原扫描/污染入口分case、资源预算、禁新网络、旧结果保留，独审缺陷重验单独记录；不代表全部长期实验零费用/缓存/增量/恢复均验收。"
+          "proofLimit": "本地Git可重建旧源码/驱动，已执行身份验证不重算市场；未来展示修订driver没有新压力结果，不签全部实验资源治理。"
         },
         {
           "id": "76.c",
           "requirement": "优先现有研究环境",
-          "verification": "局部资源治理已实证；整条件未验收",
+          "verification": "局部证据已实证；整条件未验收",
           "evidence": [
             "E-CAPACITY-REPORT",
             "E-CAPACITY-RESULT",
@@ -5756,9 +5982,13 @@
             "E-CONTAMINATION-REPORT",
             "E-CONTAMINATION-RESULT",
             "E-CONTAMINATION-RUN",
-            "E-CONTAMINATION-REVISION"
+            "E-CONTAMINATION-REVISION",
+            "E-VERSION-RECEIPT",
+            "E-VERSION-CHECK",
+            "E-RUNBOOK",
+            "E-SCAN-REVISION"
           ],
-          "proofLimit": "原扫描/污染入口分case、资源预算、禁新网络、旧结果保留，独审缺陷重验单独记录；不代表全部长期实验零费用/缓存/增量/恢复均验收。"
+          "proofLimit": "本地Git可重建旧源码/驱动，已执行身份验证不重算市场；未来展示修订driver没有新压力结果，不签全部实验资源治理。"
         },
         {
           "id": "76.d",
@@ -5802,7 +6032,7 @@
         {
           "id": "76.i",
           "requirement": "避免无意义全市场重复回测",
-          "verification": "局部资源治理已实证；整条件未验收",
+          "verification": "局部证据已实证；整条件未验收",
           "evidence": [
             "E-CAPACITY-REPORT",
             "E-CAPACITY-RESULT",
@@ -5814,9 +6044,13 @@
             "E-CONTAMINATION-REPORT",
             "E-CONTAMINATION-RESULT",
             "E-CONTAMINATION-RUN",
-            "E-CONTAMINATION-REVISION"
+            "E-CONTAMINATION-REVISION",
+            "E-VERSION-RECEIPT",
+            "E-VERSION-CHECK",
+            "E-RUNBOOK",
+            "E-SCAN-REVISION"
           ],
-          "proofLimit": "原扫描/污染入口分case、资源预算、禁新网络、旧结果保留，独审缺陷重验单独记录；不代表全部长期实验零费用/缓存/增量/恢复均验收。"
+          "proofLimit": "本地Git可重建旧源码/驱动，已执行身份验证不重算市场；未来展示修订driver没有新压力结果，不签全部实验资源治理。"
         },
         {
           "id": "76.j",
@@ -5846,12 +6080,15 @@
       "title": "会员到期后的实验持续性",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "engineeringStatus": "本批原Node/Python标准库/Git离线研究与身份复核入口已固化，不调用AI会员API；未新建常驻或供数系统",
+      "experimentStatus": "实际完成本地Git源码/工具/结果身份核查，确认本批程序无需AI会员调用；尚未在会员到期后长期主机或非Cloud现场验证持续运行",
       "dataStatus": {
-        "status": "未核实",
-        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
-        "missing": [],
+        "status": "本批本地脚本依赖可查；长期资源条件未核实",
+        "scope": "Node/Python标准库、Git对象与Linux/libseccomp隔离入口；这些脚本不调用收费模型，但主机/合法数据/依赖可用性仍由原责任链提供",
+        "missing": [
+          "会员到期后长期主机和持久盘实际可用性",
+          "合法持续供数与成熟样本持续积累条件"
+        ],
         "blocksAll80": false
       },
       "externalBlockers": [
@@ -5866,40 +6103,76 @@
         "V6_BO/src/core/learning-runtime-preflight.js",
         "V6_BO/scripts/learning-runtime-preflight.js",
         "docs/operations/unattended-20261211/README.md",
-        "docs/validation/fayo-data-capability-20261211/README.md"
+        "docs/validation/fayo-data-capability-20261211/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
+        "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-render-revision.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-driver-baseline.cjs.gz"
       ],
       "evidence": [
         "E-DATA",
-        "E-OPS"
+        "E-OPS",
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION"
       ],
       "knownLimits": [
-        "确定性Node/Python入口不等于会员到期后主机/持久盘/免费额度长期可用；不得承诺未证永久免费。"
+        "确定性Node/Python入口不等于会员到期后主机/持久盘/免费额度长期可用；不得承诺未证永久免费。",
+        "无需AI会员调用仅限本目录已核程序，不外推所有学习/复盘业务；当前Cloud运行不代表已实际在用户长期主机跑通。",
+        "不承诺永久免费或永久在线；本地Git归档不冒远端永久保存，DAT/C/OPS继续负责合法数据/主机/现场接续。"
       ],
-      "nextExecutable": "复用原批次/缓存/单槽/增量与Node入口；由OPS/C/A提供实际资源/持久盘/到期条件回执。",
+      "nextExecutable": "共享RUNBOOK及既有程序给DAT/C/OPS，在现有获授权长期主机核对Node/Python/Git/libseccomp和持久盘/供数；不新增付费服务或无证永久免费承诺。",
       "acceptanceConditions": [
         {
           "id": "77.a",
           "requirement": "核查临时AI会员依赖",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部证据已实证；整条件未验收",
+          "evidence": [
+            "E-VERSION-RECEIPT",
+            "E-VERSION-CHECK",
+            "E-RUNBOOK",
+            "E-SCAN-REVISION"
+          ],
+          "proofLimit": "只核本批离线脚本无AI会员API调用、Git可恢复和标准工具依赖；未验证全部学习复盘业务或会员到期后主机/供数长期运行。"
         },
         {
           "id": "77.b",
           "requirement": "核查Cloud执行环境依赖",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部证据已实证；整条件未验收",
+          "evidence": [
+            "E-VERSION-RECEIPT",
+            "E-VERSION-CHECK",
+            "E-RUNBOOK",
+            "E-SCAN-REVISION"
+          ],
+          "proofLimit": "只核本批离线脚本无AI会员API调用、Git可恢复和标准工具依赖；未验证全部学习复盘业务或会员到期后主机/供数长期运行。"
         },
         {
           "id": "77.c",
           "requirement": "在现有资源内固化必要实验/复盘/学习/知识流程",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部证据已实证；整条件未验收",
+          "evidence": [
+            "E-VERSION-RECEIPT",
+            "E-VERSION-CHECK",
+            "E-RUNBOOK",
+            "E-SCAN-REVISION"
+          ],
+          "proofLimit": "只核本批离线脚本无AI会员API调用、Git可恢复和标准工具依赖；未验证全部学习复盘业务或会员到期后主机/供数长期运行。"
         },
         {
           "id": "77.d",
           "requirement": "不得承诺未经验证的永久免费运行",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部证据已实证；整条件未验收",
+          "evidence": [
+            "E-VERSION-RECEIPT",
+            "E-VERSION-CHECK",
+            "E-RUNBOOK",
+            "E-SCAN-REVISION"
+          ],
+          "proofLimit": "只核本批离线脚本无AI会员API调用、Git可恢复和标准工具依赖；未验证全部学习复盘业务或会员到期后主机/供数长期运行。"
         }
       ],
       "wholeItemAccepted": false
@@ -5910,11 +6183,11 @@
       "title": "实验结果持久保存",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "原DTL组件证据继承，压力工具8case已合并；容量及污染/近期回执在独立分支文件持续保存，未把聊天当唯一存档",
-      "experimentStatus": "实际容量、合成压力、污染旧轮与guarded轮的结果/中文解释/输入源码hash/回执已落文件；本批新增污染等文件由父执行线提交后形成永久Git接续",
+      "engineeringStatus": "本批工具/结果/旧证据及RUNBOOK已在本地Git提交；原压力驱动gzip与10证据不变，版本重建核对已执行",
+      "experimentStatus": "实际容量/指数、合成压力/污染分别保存；本地源码692文件身份和工具历史可恢复已核，尚不把本地提交说成已远端永久归档",
       "dataStatus": {
         "status": "已定位本批代码/结果/证据，最终Git保存状态须随本批提交核实",
-        "scope": "压力1a729已合并；污染旧脚本gzip+旧结果/receipt+修复说明+guarded独立结果保留；没有声称未来未完成成果已保存",
+        "scope": "本地Git已包含本批原工具/结果/来源身份/回执；旧新压力驱动、污染两轮及RUNBOOK分开保存，远端推送状态另核",
         "missing": [],
         "blocksAll80": false
       },
@@ -5944,7 +6217,13 @@
         "V6_BO/docs/validation/digital-twin-20261211/data-contamination-study-v1.cjs.raw.gz",
         "V6_BO/docs/validation/digital-twin-20261211/DATA_CONTAMINATION.md",
         "V6_BO/docs/validation/digital-twin-20261211/data-contamination-result.json",
-        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-run-receipt.json"
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
+        "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-render-revision.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-driver-baseline.cjs.gz"
       ],
       "evidence": [
         "E-DTL-52",
@@ -5955,27 +6234,36 @@
         "E-CONTAMINATION-REPORT",
         "E-CONTAMINATION-RESULT",
         "E-CONTAMINATION-RUN",
-        "E-CONTAMINATION-REVISION"
+        "E-CONTAMINATION-REVISION",
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION"
       ],
       "knownLimits": [
         "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。",
-        "新污染轮不覆盖旧轮，工具修复记录绑定旧脚本gzip/旧结果/旧receipt；文件存在与已推送/长期持久盘可用须分别核对。"
+        "新污染轮不覆盖旧轮，工具修复记录绑定旧脚本gzip/旧结果/旧receipt；文件存在与已推送/长期持久盘可用须分别核对。",
+        "源码b25事后重建成功；旧驱动与未来修订分开绑定，旧10证据字节未改。父执行线后续批量push前不宣称远端永久保存。"
       ],
-      "nextExecutable": "父执行线提交本批新实验文件与投影，沿唯一#168及已有证据目录接续；QS/D引用同一中文解释/机器合同，避免复制新实验库。",
+      "nextExecutable": "由父执行线按原门禁完成本批远端保存并登记准确提交状态；继续引用同一RUNBOOK/中文解释/结果合同，避免另建台账或复制计算。",
       "acceptanceConditions": [
         {
           "id": "78.a",
           "requirement": "保存有效代码",
-          "verification": "部分工程控制已实证；整条件未验收",
+          "verification": "局部证据已实证；整条件未验收",
           "evidence": [
-            "E-DTL-PR"
+            "E-DTL-PR",
+            "E-VERSION-RECEIPT",
+            "E-VERSION-CHECK",
+            "E-RUNBOOK",
+            "E-SCAN-REVISION"
           ],
-          "proofLimit": "本批有效代码在已合并1008及后续1010候选中持久保存；后续批次持续追加"
+          "proofLimit": "本批文件已在本地Git保存并可从原提交恢复；尚未据本地Git推断已经远端推送或长期主机持久保存，未来成果仍须逐次续存。"
         },
         {
           "id": "78.b",
           "requirement": "保存实验工具",
-          "verification": "本批文件已保存；永久接续整条件未验收",
+          "verification": "局部证据已实证；整条件未验收",
           "evidence": [
             "E-SCAN-REPORT",
             "E-SCAN-SUMMARY",
@@ -5983,14 +6271,18 @@
             "E-CONTAMINATION-REPORT",
             "E-CONTAMINATION-RESULT",
             "E-CONTAMINATION-RUN",
-            "E-CONTAMINATION-REVISION"
+            "E-CONTAMINATION-REVISION",
+            "E-VERSION-RECEIPT",
+            "E-VERSION-CHECK",
+            "E-RUNBOOK",
+            "E-SCAN-REVISION"
           ],
-          "proofLimit": "压力工具及case已合并；新污染/近期等在当前独立工作树保存，父执行线尚需提交本批新文件；不虚报已推送或长期主机持久性。"
+          "proofLimit": "本批文件已在本地Git保存并可从原提交恢复；尚未据本地Git推断已经远端推送或长期主机持久保存，未来成果仍须逐次续存。"
         },
         {
           "id": "78.c",
           "requirement": "保存研究结论",
-          "verification": "本批文件已保存；永久接续整条件未验收",
+          "verification": "局部证据已实证；整条件未验收",
           "evidence": [
             "E-SCAN-REPORT",
             "E-SCAN-SUMMARY",
@@ -5998,14 +6290,18 @@
             "E-CONTAMINATION-REPORT",
             "E-CONTAMINATION-RESULT",
             "E-CONTAMINATION-RUN",
-            "E-CONTAMINATION-REVISION"
+            "E-CONTAMINATION-REVISION",
+            "E-VERSION-RECEIPT",
+            "E-VERSION-CHECK",
+            "E-RUNBOOK",
+            "E-SCAN-REVISION"
           ],
-          "proofLimit": "压力工具及case已合并；新污染/近期等在当前独立工作树保存，父执行线尚需提交本批新文件；不虚报已推送或长期主机持久性。"
+          "proofLimit": "本批文件已在本地Git保存并可从原提交恢复；尚未据本地Git推断已经远端推送或长期主机持久保存，未来成果仍须逐次续存。"
         },
         {
           "id": "78.d",
           "requirement": "保存数据身份",
-          "verification": "本批文件已保存；永久接续整条件未验收",
+          "verification": "局部证据已实证；整条件未验收",
           "evidence": [
             "E-SCAN-REPORT",
             "E-SCAN-SUMMARY",
@@ -6013,14 +6309,18 @@
             "E-CONTAMINATION-REPORT",
             "E-CONTAMINATION-RESULT",
             "E-CONTAMINATION-RUN",
-            "E-CONTAMINATION-REVISION"
+            "E-CONTAMINATION-REVISION",
+            "E-VERSION-RECEIPT",
+            "E-VERSION-CHECK",
+            "E-RUNBOOK",
+            "E-SCAN-REVISION"
           ],
-          "proofLimit": "压力工具及case已合并；新污染/近期等在当前独立工作树保存，父执行线尚需提交本批新文件；不虚报已推送或长期主机持久性。"
+          "proofLimit": "本批文件已在本地Git保存并可从原提交恢复；尚未据本地Git推断已经远端推送或长期主机持久保存，未来成果仍须逐次续存。"
         },
         {
           "id": "78.e",
           "requirement": "保存验证证据",
-          "verification": "本批文件已保存；永久接续整条件未验收",
+          "verification": "局部证据已实证；整条件未验收",
           "evidence": [
             "E-DTL-52",
             "E-SCAN-REPORT",
@@ -6029,14 +6329,18 @@
             "E-CONTAMINATION-REPORT",
             "E-CONTAMINATION-RESULT",
             "E-CONTAMINATION-RUN",
-            "E-CONTAMINATION-REVISION"
+            "E-CONTAMINATION-REVISION",
+            "E-VERSION-RECEIPT",
+            "E-VERSION-CHECK",
+            "E-RUNBOOK",
+            "E-SCAN-REVISION"
           ],
-          "proofLimit": "压力工具及case已合并；新污染/近期等在当前独立工作树保存，父执行线尚需提交本批新文件；不虚报已推送或长期主机持久性。"
+          "proofLimit": "本批文件已在本地Git保存并可从原提交恢复；尚未据本地Git推断已经远端推送或长期主机持久保存，未来成果仍须逐次续存。"
         },
         {
           "id": "78.f",
           "requirement": "保存接续入口",
-          "verification": "本批文件已保存；永久接续整条件未验收",
+          "verification": "局部证据已实证；整条件未验收",
           "evidence": [
             "E-DTL-PR",
             "E-SCAN-REPORT",
@@ -6045,9 +6349,13 @@
             "E-CONTAMINATION-REPORT",
             "E-CONTAMINATION-RESULT",
             "E-CONTAMINATION-RUN",
-            "E-CONTAMINATION-REVISION"
+            "E-CONTAMINATION-REVISION",
+            "E-VERSION-RECEIPT",
+            "E-VERSION-CHECK",
+            "E-RUNBOOK",
+            "E-SCAN-REVISION"
           ],
-          "proofLimit": "压力工具及case已合并；新污染/近期等在当前独立工作树保存，父执行线尚需提交本批新文件；不虚报已推送或长期主机持久性。"
+          "proofLimit": "本批文件已在本地Git保存并可从原提交恢复；尚未据本地Git推断已经远端推送或长期主机持久保存，未来成果仍须逐次续存。"
         },
         {
           "id": "78.g",
@@ -6402,5 +6710,47 @@
       },
       "interpretation": "旧15case与guarded15case是同一14扰动重验，不合并成28独立场景或市场样本。缺时点、未来修订、未收到截面仅表时点不可用；不证明整个系统拒绝所有污染或预测真实故障。"
     }
+  },
+  "completedDescriptiveExperiments": {
+    "indexDivergence": {
+      "originalItems": [
+        10,
+        21,
+        25
+      ],
+      "classification": "retrospective-source-observation-not-historical-decision",
+      "from": "2026-06-05",
+      "through": "2026-11-30",
+      "adjacentProvidedPairs": 119,
+      "directionSummary": {
+        "denominator": 119,
+        "oppositeIndexDirections": 18,
+        "bothIndicesUpStockDown": 32,
+        "bothIndicesDownStockUp": 35,
+        "stockOppositeShanghai": 72,
+        "stockOppositeShenzhen": 80,
+        "allThreeSameDirection": 32,
+        "atLeastOneFlat": 2
+      },
+      "resultPath": "V6_BO/docs/validation/digital-twin-20261211/index-divergence-result.json",
+      "resultSha256": "ea5b7195612d645e23f3a8fcc0ec88d9deab0155ade88b4354d96c82cd47a0aa",
+      "resultFingerprint": "5bfe22ffe8113afdc377e67f7bc0c9ffcc744596ee61df91d424768b04ba6f52",
+      "independentReceiptPath": "V6_BO/docs/validation/digital-twin-20261211/index-divergence-independent.json",
+      "mismatchCount": 0,
+      "indexDataLayer": "derived-context-not-raw-revalidated",
+      "decemberObservations": 0,
+      "interpretation": "指数仅派生context，单股与两指数方向描述不代多数股、大小盘、市场状态或当时可知决策。"
+    }
+  },
+  "versionReconstruction": {
+    "sourceBaseCommit": "b25a68e0dd2882d09f3578d4953d33763a7d935d",
+    "sourceFiles": 692,
+    "sourceBytes": 7726679,
+    "sourceFingerprint": "4f7408f8cc058d55ad303dd6852e70b6cb927be434fe5ec6bb1a6a8c1b0c2e4f",
+    "receiptPath": "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
+    "receiptSha256": "1e13f09d036c5350c8b51842948478f1d672d41e77db19e87dc732f6d5026399",
+    "checkPath": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
+    "checkSha256": "8acd3bfe1f4d33eccc52bd2eb88e042a5113796b44eb0584778166e8212abb80",
+    "interpretation": "本地Git事后重建身份验证，非市场重算、非未记录运行时HEAD、非已远端永久保存；无需AI会员调用仅限本批已核程序，长期主机和合法供数仍DAT/C/OPS。"
   }
 }

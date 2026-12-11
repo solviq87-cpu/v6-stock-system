@@ -89,7 +89,18 @@ def validate(data):
         scan = synthetic['scanPressure']
         manifest = json.loads((REPO / scan['summaryPath']).read_text(encoding='utf-8'))
         assert hashlib.sha256((REPO / scan['summaryPath']).read_bytes()).hexdigest() == scan['summarySha256']
-        assert hashlib.sha256((HERE / 'scan-pressure.cjs').read_bytes()).hexdigest() == manifest['plan']['driverSha256']
+        driver_hash = hashlib.sha256((HERE / 'scan-pressure.cjs').read_bytes()).hexdigest()
+        if driver_hash != manifest['plan']['driverSha256']:
+            # A later wording-only driver is not the program that produced the old measurements.
+            revision = json.loads((HERE / 'scan-pressure-render-revision.json').read_text(encoding='utf-8'))
+            preserved = revision['preservedDriver']
+            archive = (HERE / preserved['archive']).read_bytes()
+            assert hashlib.sha256(archive).hexdigest() == preserved['compressedSha256']
+            assert hashlib.sha256(gzip.decompress(archive)).hexdigest() == preserved['uncompressedSha256'] == manifest['plan']['driverSha256']
+            assert driver_hash == revision['currentDriver']['sha256']
+            assert revision['currentDriver']['runtimeBenchmarkExecuted'] is False
+            for name, expected in revision['preservedEvidenceHashes'].items():
+                assert hashlib.sha256((HERE / name).read_bytes()).hexdigest() == expected
         assert scan['replication'] == manifest['replication']
         assert len(scan['records']) == len(manifest['records']) == 8
         for projected, recorded in zip(scan['records'], manifest['records']):
@@ -115,13 +126,40 @@ def validate(data):
         assert hashlib.sha256(gzip.decompress(archived)).hexdigest() == revision['originalScriptSha256']
         for key, digest in [('oldResultFile', 'oldResultSha256'), ('oldRunReceiptFile', 'oldReceiptSha256')]:
             assert hashlib.sha256((HERE / revision[key]).read_bytes()).hexdigest() == revision[digest]
+    descriptive = data.get('completedDescriptiveExperiments')
+    if descriptive:
+        index = descriptive['indexDivergence']
+        actual = json.loads((REPO / index['resultPath']).read_text(encoding='utf-8'))
+        independent = json.loads((REPO / index['independentReceiptPath']).read_text(encoding='utf-8'))
+        receipt = json.loads((HERE / 'index-divergence-run-receipt.json').read_text(encoding='utf-8'))
+        for name, expected in receipt['files'].items():
+            assert hashlib.sha256((HERE / name).read_bytes()).hexdigest() == expected
+        assert hashlib.sha256((REPO / index['resultPath']).read_bytes()).hexdigest() == index['resultSha256'] == independent['resultSha256']
+        assert actual['resultFingerprint'] == index['resultFingerprint'] == independent['resultFingerprint']
+        assert index['directionSummary'] == actual['computed']['directionSummary']
+        assert index['mismatchCount'] == independent['mismatchCount'] == 0
+        assert index['indexDataLayer'] == actual['source']['indices']['dataLayer'] == 'derived-context-not-raw-revalidated'
+        assert index['decemberObservations'] == actual['sample']['decemberObservations'] == 0
+        assert hashlib.sha256((REPO / actual['method']['reusedHelper']).read_bytes()).hexdigest() == actual['method']['helperSha256']
+    version = data.get('versionReconstruction')
+    if version:
+        receipt = json.loads((REPO / version['receiptPath']).read_text(encoding='utf-8'))
+        check = json.loads((REPO / version['checkPath']).read_text(encoding='utf-8'))
+        for path_key, hash_key in [('receiptPath', 'receiptSha256'), ('checkPath', 'checkSha256')]:
+            assert hashlib.sha256((REPO / version[path_key]).read_bytes()).hexdigest() == version[hash_key]
+        for name, expected in check['files'].items():
+            assert hashlib.sha256((HERE / name).read_bytes()).hexdigest() == expected
+        for key in ['sourceBaseCommit', 'sourceFiles', 'sourceBytes', 'sourceFingerprint']:
+            assert version[key] == receipt[key]
+        assert check['sourceFingerprint'] == version['sourceFingerprint']
+        assert check['exitCode'] == 0 and check['marketComputationsExecuted'] == 0
     return len(paths)
 
 
 def render(data):
     out = ['# DTL 原80项逐条件验收投影', '',
            '本文件与 [acceptance-80.json](acceptance-80.json) 是原完整任务书的可恢复验收投影，唯一认领、最新状态与合并协调仍在 [共享总表 #168](' + data['canonicalLedger'] + ')。不新增专项，不增减80项，不改原182/Radar分母。', '',
-           '当前快照：' + data['asOf'] + '；来源版本 `' + data['sourceSnapshot'] + '`。后续分支/PR可能继续推进，本文不是实时GitHub状态。', '',
+           '当前快照：' + data['asOf'] + '；初始工程基线 `' + data['sourceSnapshot'] + '`，各实验准确源码身份以其独立回执为准。后续分支/PR可能继续推进，本文不是实时GitHub状态。', '',
            '## 如何读状态', '']
     out.extend('- ' + text for text in data['readingRules'])
     out += ['', '任务状态沿原八状态；工程、实验、数据与外部条件分别记录。来源“未核实”不能改写成“没有数据”。每个原条款的全部条件都须独立签认；当前没有任何条款被本投影宣称整项验收通过。', '',
@@ -186,6 +224,24 @@ def render(data):
                 contamination['interpretation'], '',
                 'guarded结果体指纹：`' + contamination['resultBodyFingerprint'] + '`；旧结果体指纹：`' + contamination['oldRunRetained']['resultBodyFingerprint'] + '`。旧脚本压缩归档、旧结果/回执与新脚本修复说明均绑定hash；本检查只核对已保存证据，不重跑场景。', '',
                 '当前已签认明确子条件共' + str(sum(c['verification'] == '已验收' for row in data['items'] for c in row['acceptanceConditions'])) + '个：本批原61的涨/跌模拟、耗时及采样资源检查，以及原64的缺时点/单位/复权/重复证券/价格模拟；全部452条件保留，整61/64/73及其他整项均未签收。正式策略集中触发、任务积压、旧快照过期和自动回归调度接入仍需补证。']
+    descriptive = data.get('completedDescriptiveExperiments')
+    if descriptive:
+        index = descriptive['indexDivergence']
+        direction = index['directionSummary']
+        out += ['', '## 两指数与单股的限定日线描述', '',
+                index['from'] + '至' + index['through'] + '的119个提供日期邻接对：', '',
+                '|描述性条件|次数/119|', '|---|---|',
+                '|两指数方向相反|' + str(direction['oppositeIndexDirections']) + '|',
+                '|两指数上涨而600000下跌|' + str(direction['bothIndicesUpStockDown']) + '|',
+                '|两指数下跌而600000上涨|' + str(direction['bothIndicesDownStockUp']) + '|', '',
+                '独立Fraction/Decimal算术复核差异' + str(index['mismatchCount']) + '。' + index['interpretation'] + '12月观测为0，不能补签原09。结果体指纹：`' + index['resultFingerprint'] + '`。', '',
+                '逐对变化、27方向格、close与reported一致性以及中文解释见E-INDEX-REPORT/RESULT/INDEPENDENT/RUN；同窗价格变化不是可成交收益。']
+    version = data.get('versionReconstruction')
+    if version:
+        out += ['', '## 本地版本接续与长期边界', '',
+                '实际验证本地Git版本`' + version['sourceBaseCommit'] + '`的' + str(version['sourceFiles']) + '个源码文件、' + str(version['sourceBytes']) + '字节，源码指纹：`' + version['sourceFingerprint'] + '`。', '',
+                version['interpretation'], '',
+                '原压力driver压缩副本与旧manifest匹配，旧8case/summary/报告10份证据保持不变；当前future driver只有说明与测量元数据修订，没有重跑压力，不产生新性能数字。复核入口见E-RUNBOOK和E-VERSION-CHECK。']
     out += ['', '## 执行与安全约束', '']
     out.extend('- ' + x for x in data['executionRules'])
     out += ['', '全部继承的安全约束：', '']
