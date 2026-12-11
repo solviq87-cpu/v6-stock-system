@@ -1,0 +1,461 @@
+{
+  "schemaVersion": 1,
+  "kind": "read-only-Git-metadata-identity-lineage-audit-not-reconstruction-rerun",
+  "createdAt": "2026-12-11T12:01:57.256303+00:00",
+  "auditedFrozenCommit": "461a287ccc29f5f94a666e8e1b122e948bec365f",
+  "originalItems": [
+    8,
+    76,
+    77,
+    78
+  ],
+  "originalVerifierRunsByThisAudit": 0,
+  "newMarketStrategyPressureRuns": 0,
+  "oldFilesModified": false,
+  "gitStages": [
+    {
+      "commit": "4430095239778240dae29018147f1c9da5b46b50",
+      "commitMetadataTimeNotExecutionTime": "2026-12-11T08:51:34Z",
+      "subject": "research(dtl): preserve isolated pollution probes and recent data receipts",
+      "checkManifest": {
+        "commit": "4430095239778240dae29018147f1c9da5b46b50",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
+        "gitBlob": "2cc68fddd0f06aca878fd3333a0e4c904b7516f0",
+        "sha256": "ebb6c6c81eb6f72839b729dd4fb4d75bfd4b49dceb2a1d4b6e3dedbb3b6ca5cc",
+        "bytes": 733
+      },
+      "runbook": {
+        "commit": "4430095239778240dae29018147f1c9da5b46b50",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "gitBlob": "0a2f6b0c0e3463a43facd09697f31221b950b6bd",
+        "sha256": "5f1e7520200593850c054b816e03ccefd92a9639309be5ef0342f95a971295d0",
+        "bytes": 5022
+      },
+      "sourceReconstructionReceipt": {
+        "commit": "4430095239778240dae29018147f1c9da5b46b50",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
+        "gitBlob": "39f3dabe4ce6ef1747822c28a75699aa1c0ca252",
+        "sha256": "1e13f09d036c5350c8b51842948478f1d672d41e77db19e87dc732f6d5026399",
+        "bytes": 109095
+      },
+      "verifierTool": {
+        "commit": "4430095239778240dae29018147f1c9da5b46b50",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
+        "gitBlob": "42184060ec9e1edc69b1491d604471ba625c6b1f",
+        "sha256": "cf89c64227779542b3a190a591082e079b164fa07d6c8db661ab8671f598c723",
+        "bytes": 3862
+      },
+      "recordedCommand": "python3 V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
+      "recordedExitCode": 0,
+      "newOriginalVerifierExecutionAtThisRevision": null,
+      "perStageRawStdoutBindingLocatedInManifest": false
+    },
+    {
+      "commit": "df57d53895d0598c969110fa68176d6b7c607a08",
+      "commitMetadataTimeNotExecutionTime": "2026-12-11T09:05:12Z",
+      "subject": "test(dtl): retain small scan golden scenarios in existing regression",
+      "checkManifest": {
+        "commit": "df57d53895d0598c969110fa68176d6b7c607a08",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
+        "gitBlob": "d10641d37cad43d86efab79020df7db3124ca3ab",
+        "sha256": "b5c5dc82a67aab08bffcfb924d2afe7704c67aac4965fd1feaa5d47250d15b5f",
+        "bytes": 733
+      },
+      "runbook": {
+        "commit": "df57d53895d0598c969110fa68176d6b7c607a08",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "gitBlob": "b459f014a4acf4288d886ce44c399fc1241fc3b9",
+        "sha256": "fa9fc6065372402c9ca6292d4a4babad1254671dd80465cc57b416a7de75f63b",
+        "bytes": 5663
+      },
+      "sourceReconstructionReceipt": {
+        "commit": "df57d53895d0598c969110fa68176d6b7c607a08",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
+        "gitBlob": "39f3dabe4ce6ef1747822c28a75699aa1c0ca252",
+        "sha256": "1e13f09d036c5350c8b51842948478f1d672d41e77db19e87dc732f6d5026399",
+        "bytes": 109095
+      },
+      "verifierTool": {
+        "commit": "df57d53895d0598c969110fa68176d6b7c607a08",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
+        "gitBlob": "42184060ec9e1edc69b1491d604471ba625c6b1f",
+        "sha256": "cf89c64227779542b3a190a591082e079b164fa07d6c8db661ab8671f598c723",
+        "bytes": 3862
+      },
+      "recordedCommand": "python3 V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
+      "recordedExitCode": 0,
+      "newOriginalVerifierExecutionAtThisRevision": null,
+      "perStageRawStdoutBindingLocatedInManifest": false
+    },
+    {
+      "commit": "39a850981fcee0759b242a03533e2ed300eacc3d",
+      "commitMetadataTimeNotExecutionTime": "2026-12-11T09:51:33Z",
+      "subject": "docs(dtl): preserve layered flood evidence and completed 1016 gates",
+      "checkManifest": {
+        "commit": "39a850981fcee0759b242a03533e2ed300eacc3d",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
+        "gitBlob": "de0972bdefe9fc6f5b68c6c6a5511e81e8c9bd5b",
+        "sha256": "c0798ef924978b3b22a781a238d6347c247877c85d7940dd1dd0cde27d763a32",
+        "bytes": 733
+      },
+      "runbook": {
+        "commit": "39a850981fcee0759b242a03533e2ed300eacc3d",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "gitBlob": "4473413339b66c178efb59910345c73a4f9a81d2",
+        "sha256": "a3ad9dad8194305586ab33bf94aef18164ed13557751954fe569d8135a786c7f",
+        "bytes": 6971
+      },
+      "sourceReconstructionReceipt": {
+        "commit": "39a850981fcee0759b242a03533e2ed300eacc3d",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
+        "gitBlob": "39f3dabe4ce6ef1747822c28a75699aa1c0ca252",
+        "sha256": "1e13f09d036c5350c8b51842948478f1d672d41e77db19e87dc732f6d5026399",
+        "bytes": 109095
+      },
+      "verifierTool": {
+        "commit": "39a850981fcee0759b242a03533e2ed300eacc3d",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
+        "gitBlob": "42184060ec9e1edc69b1491d604471ba625c6b1f",
+        "sha256": "cf89c64227779542b3a190a591082e079b164fa07d6c8db661ab8671f598c723",
+        "bytes": 3862
+      },
+      "recordedCommand": "python3 V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
+      "recordedExitCode": 0,
+      "newOriginalVerifierExecutionAtThisRevision": null,
+      "perStageRawStdoutBindingLocatedInManifest": false
+    },
+    {
+      "commit": "13a9ade5cb4564c417fce7a9b464abe817c02f18",
+      "commitMetadataTimeNotExecutionTime": "2026-12-11T10:37:42Z",
+      "subject": "docs(dtl): bind integrated actual results and preserve original80 scope",
+      "checkManifest": {
+        "commit": "13a9ade5cb4564c417fce7a9b464abe817c02f18",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
+        "gitBlob": "7298d1e3aec6ec5c3c2adf169d93d15a737016da",
+        "sha256": "268a4d47c149c1fcbbaf9214a3cc2145b0f5a63a383ff3abcd0c5fe2416f231c",
+        "bytes": 733
+      },
+      "runbook": {
+        "commit": "13a9ade5cb4564c417fce7a9b464abe817c02f18",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "gitBlob": "12d6a67e3bd18baca042aadf291ae5594abe6b91",
+        "sha256": "3894eba5bc11475725baabb4f1ad51f5802443ee38a8b2f0318f21750d933857",
+        "bytes": 8460
+      },
+      "sourceReconstructionReceipt": {
+        "commit": "13a9ade5cb4564c417fce7a9b464abe817c02f18",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
+        "gitBlob": "39f3dabe4ce6ef1747822c28a75699aa1c0ca252",
+        "sha256": "1e13f09d036c5350c8b51842948478f1d672d41e77db19e87dc732f6d5026399",
+        "bytes": 109095
+      },
+      "verifierTool": {
+        "commit": "13a9ade5cb4564c417fce7a9b464abe817c02f18",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
+        "gitBlob": "42184060ec9e1edc69b1491d604471ba625c6b1f",
+        "sha256": "cf89c64227779542b3a190a591082e079b164fa07d6c8db661ab8671f598c723",
+        "bytes": 3862
+      },
+      "recordedCommand": "python3 V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
+      "recordedExitCode": 0,
+      "newOriginalVerifierExecutionAtThisRevision": null,
+      "perStageRawStdoutBindingLocatedInManifest": false
+    },
+    {
+      "commit": "aaf57861755e27e38917d6225440a548a0b5c2d4",
+      "commitMetadataTimeNotExecutionTime": "2026-12-11T10:42:03Z",
+      "subject": "docs(dtl): register two native-shape results without duplicating price samples",
+      "checkManifest": {
+        "commit": "aaf57861755e27e38917d6225440a548a0b5c2d4",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
+        "gitBlob": "bcf351ad382aae4b4a3713c4203714fe09ae2dda",
+        "sha256": "6df8464210bc2d251e51d8dd6206b99907f803d7c7abcc43c5a8f591ea89b4bd",
+        "bytes": 733
+      },
+      "runbook": {
+        "commit": "aaf57861755e27e38917d6225440a548a0b5c2d4",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "gitBlob": "d77d8d6d156d39a89f9d0d9416f709835c69dcba",
+        "sha256": "5927eb7dd1c1a904ad029b0b7961085b5e85a57e2723ca04e27492bb500ecc71",
+        "bytes": 8538
+      },
+      "sourceReconstructionReceipt": {
+        "commit": "aaf57861755e27e38917d6225440a548a0b5c2d4",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
+        "gitBlob": "39f3dabe4ce6ef1747822c28a75699aa1c0ca252",
+        "sha256": "1e13f09d036c5350c8b51842948478f1d672d41e77db19e87dc732f6d5026399",
+        "bytes": 109095
+      },
+      "verifierTool": {
+        "commit": "aaf57861755e27e38917d6225440a548a0b5c2d4",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
+        "gitBlob": "42184060ec9e1edc69b1491d604471ba625c6b1f",
+        "sha256": "cf89c64227779542b3a190a591082e079b164fa07d6c8db661ab8671f598c723",
+        "bytes": 3862
+      },
+      "recordedCommand": "python3 V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
+      "recordedExitCode": 0,
+      "newOriginalVerifierExecutionAtThisRevision": null,
+      "perStageRawStdoutBindingLocatedInManifest": false
+    },
+    {
+      "commit": "b72d8cb4e7e3ca21f071467b64263c2b045440ff",
+      "commitMetadataTimeNotExecutionTime": "2026-12-11T10:51:08Z",
+      "subject": "docs(dtl): inherit real worker isolation evidence without rerunning stress",
+      "checkManifest": {
+        "commit": "b72d8cb4e7e3ca21f071467b64263c2b045440ff",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
+        "gitBlob": "2ad819c76ee44ea731f84d5aae26c1a8c62571d2",
+        "sha256": "7e84759225c4f363da0b9a8eec19445cdaeca86b21800e3fb7d9ccc6d2845b7c",
+        "bytes": 733
+      },
+      "runbook": {
+        "commit": "b72d8cb4e7e3ca21f071467b64263c2b045440ff",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "gitBlob": "f837b12774398cd83eade55730ee2843dc946eb8",
+        "sha256": "eb9a4dd31d283707bb733d7f1a1905358a518f1bee850c1d8e2c5f41ece80f56",
+        "bytes": 8773
+      },
+      "sourceReconstructionReceipt": {
+        "commit": "b72d8cb4e7e3ca21f071467b64263c2b045440ff",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
+        "gitBlob": "39f3dabe4ce6ef1747822c28a75699aa1c0ca252",
+        "sha256": "1e13f09d036c5350c8b51842948478f1d672d41e77db19e87dc732f6d5026399",
+        "bytes": 109095
+      },
+      "verifierTool": {
+        "commit": "b72d8cb4e7e3ca21f071467b64263c2b045440ff",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
+        "gitBlob": "42184060ec9e1edc69b1491d604471ba625c6b1f",
+        "sha256": "cf89c64227779542b3a190a591082e079b164fa07d6c8db661ab8671f598c723",
+        "bytes": 3862
+      },
+      "recordedCommand": "python3 V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
+      "recordedExitCode": 0,
+      "newOriginalVerifierExecutionAtThisRevision": null,
+      "perStageRawStdoutBindingLocatedInManifest": false
+    },
+    {
+      "commit": "37c3633ca24ddfcf16fad3c8a65d847daa528fd2",
+      "commitMetadataTimeNotExecutionTime": "2026-12-11T10:53:20Z",
+      "subject": "docs(dtl): accept original capability mapping with explicit runtime limits",
+      "checkManifest": {
+        "commit": "37c3633ca24ddfcf16fad3c8a65d847daa528fd2",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
+        "gitBlob": "ee5c578e74ba17555421055c248ee3a44632926b",
+        "sha256": "1393e2c44433aacd74fa4522c5fbd3ec6a4db4ad73a8c4a21691d7e049d29b9b",
+        "bytes": 733
+      },
+      "runbook": {
+        "commit": "37c3633ca24ddfcf16fad3c8a65d847daa528fd2",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "gitBlob": "93fabbf152196bbcf5b5e8609271e37bb2589a04",
+        "sha256": "e83cb108d3870b39e01c1d4ed2963a6ce4b8ca76683bf22e55b87bc7d8493986",
+        "bytes": 9195
+      },
+      "sourceReconstructionReceipt": {
+        "commit": "37c3633ca24ddfcf16fad3c8a65d847daa528fd2",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
+        "gitBlob": "39f3dabe4ce6ef1747822c28a75699aa1c0ca252",
+        "sha256": "1e13f09d036c5350c8b51842948478f1d672d41e77db19e87dc732f6d5026399",
+        "bytes": 109095
+      },
+      "verifierTool": {
+        "commit": "37c3633ca24ddfcf16fad3c8a65d847daa528fd2",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
+        "gitBlob": "42184060ec9e1edc69b1491d604471ba625c6b1f",
+        "sha256": "cf89c64227779542b3a190a591082e079b164fa07d6c8db661ab8671f598c723",
+        "bytes": 3862
+      },
+      "recordedCommand": "python3 V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
+      "recordedExitCode": 0,
+      "newOriginalVerifierExecutionAtThisRevision": null,
+      "perStageRawStdoutBindingLocatedInManifest": false
+    },
+    {
+      "commit": "5a7feee172e2f205d17d813981a8208baa1b8acb",
+      "commitMetadataTimeNotExecutionTime": "2026-12-11T11:17:38Z",
+      "subject": "test(dtl): reuse real knowledge and co-observation evidence in full regression",
+      "checkManifest": {
+        "commit": "5a7feee172e2f205d17d813981a8208baa1b8acb",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
+        "gitBlob": "d37dff700c5a7dc25b083e10698dbc69e79f954c",
+        "sha256": "625166a4f1550cdbd80fc370497373922722fb4fa73f0fc7310ff4d7a8055fce",
+        "bytes": 733
+      },
+      "runbook": {
+        "commit": "5a7feee172e2f205d17d813981a8208baa1b8acb",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "gitBlob": "d24786f5e6be547e08435e72c933d910fafa836a",
+        "sha256": "5354fe87a3b2880bea998a0d3e92a9db1170095df2aeb8e1097c443f3d3aa485",
+        "bytes": 9631
+      },
+      "sourceReconstructionReceipt": {
+        "commit": "5a7feee172e2f205d17d813981a8208baa1b8acb",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
+        "gitBlob": "39f3dabe4ce6ef1747822c28a75699aa1c0ca252",
+        "sha256": "1e13f09d036c5350c8b51842948478f1d672d41e77db19e87dc732f6d5026399",
+        "bytes": 109095
+      },
+      "verifierTool": {
+        "commit": "5a7feee172e2f205d17d813981a8208baa1b8acb",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
+        "gitBlob": "42184060ec9e1edc69b1491d604471ba625c6b1f",
+        "sha256": "cf89c64227779542b3a190a591082e079b164fa07d6c8db661ab8671f598c723",
+        "bytes": 3862
+      },
+      "recordedCommand": "python3 V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
+      "recordedExitCode": 0,
+      "newOriginalVerifierExecutionAtThisRevision": null,
+      "perStageRawStdoutBindingLocatedInManifest": false
+    },
+    {
+      "commit": "648f445038d4770b883b73a93382a66937744123",
+      "commitMetadataTimeNotExecutionTime": "2026-12-11T11:33:09Z",
+      "subject": "docs(dtl): retain failed numeric and source-identity studies with exact 07 gate stage",
+      "checkManifest": {
+        "commit": "648f445038d4770b883b73a93382a66937744123",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
+        "gitBlob": "33b2aa009568ee2c10e7df5f1825ddcd021097f9",
+        "sha256": "15dad5dbd9b215c80194b2a07289e61691da5905c00dec3b54e20b9fb32fcae6",
+        "bytes": 733
+      },
+      "runbook": {
+        "commit": "648f445038d4770b883b73a93382a66937744123",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "gitBlob": "1a71baca7190379cadd31a25c06faec6a5dd90f3",
+        "sha256": "5defb7ca3202d4da95f68d31f38be73fb7aeb15e18eb886b033a5bcfed786a19",
+        "bytes": 10534
+      },
+      "sourceReconstructionReceipt": {
+        "commit": "648f445038d4770b883b73a93382a66937744123",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
+        "gitBlob": "39f3dabe4ce6ef1747822c28a75699aa1c0ca252",
+        "sha256": "1e13f09d036c5350c8b51842948478f1d672d41e77db19e87dc732f6d5026399",
+        "bytes": 109095
+      },
+      "verifierTool": {
+        "commit": "648f445038d4770b883b73a93382a66937744123",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
+        "gitBlob": "42184060ec9e1edc69b1491d604471ba625c6b1f",
+        "sha256": "cf89c64227779542b3a190a591082e079b164fa07d6c8db661ab8671f598c723",
+        "bytes": 3862
+      },
+      "recordedCommand": "python3 V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
+      "recordedExitCode": 0,
+      "newOriginalVerifierExecutionAtThisRevision": null,
+      "perStageRawStdoutBindingLocatedInManifest": false
+    }
+  ],
+  "checkpointReferences": [
+    {
+      "label": "07b904d392ca153f90f52dee24c62a79fda45765",
+      "checkManifest": {
+        "commit": "07b904d392ca153f90f52dee24c62a79fda45765",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
+        "gitBlob": "ee5c578e74ba17555421055c248ee3a44632926b",
+        "sha256": "1393e2c44433aacd74fa4522c5fbd3ec6a4db4ad73a8c4a21691d7e049d29b9b",
+        "bytes": 733
+      },
+      "runbook": {
+        "commit": "07b904d392ca153f90f52dee24c62a79fda45765",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "gitBlob": "93fabbf152196bbcf5b5e8609271e37bb2589a04",
+        "sha256": "e83cb108d3870b39e01c1d4ed2963a6ce4b8ca76683bf22e55b87bc7d8493986",
+        "bytes": 9195
+      }
+    },
+    {
+      "label": "56661603",
+      "checkManifest": {
+        "commit": "56661603",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
+        "gitBlob": "33b2aa009568ee2c10e7df5f1825ddcd021097f9",
+        "sha256": "15dad5dbd9b215c80194b2a07289e61691da5905c00dec3b54e20b9fb32fcae6",
+        "bytes": 733
+      },
+      "runbook": {
+        "commit": "56661603",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "gitBlob": "1a71baca7190379cadd31a25c06faec6a5dd90f3",
+        "sha256": "5defb7ca3202d4da95f68d31f38be73fb7aeb15e18eb886b033a5bcfed786a19",
+        "bytes": 10534
+      }
+    },
+    {
+      "label": "48297aeafcd09ddfd347519a8c4ba2fa3dc37462",
+      "checkManifest": {
+        "commit": "48297aeafcd09ddfd347519a8c4ba2fa3dc37462",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
+        "gitBlob": "33b2aa009568ee2c10e7df5f1825ddcd021097f9",
+        "sha256": "15dad5dbd9b215c80194b2a07289e61691da5905c00dec3b54e20b9fb32fcae6",
+        "bytes": 733
+      },
+      "runbook": {
+        "commit": "48297aeafcd09ddfd347519a8c4ba2fa3dc37462",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "gitBlob": "8e88cf19d74d6d32691b51f95f2e8901bc222fe7",
+        "sha256": "9c75482f4508f99528542c003b57bfe17cbf26d54cb1e294fbf7c27de60dbd04",
+        "bytes": 12110
+      }
+    },
+    {
+      "label": "461a287ccc29f5f94a666e8e1b122e948bec365f",
+      "checkManifest": {
+        "commit": "461a287ccc29f5f94a666e8e1b122e948bec365f",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
+        "gitBlob": "33b2aa009568ee2c10e7df5f1825ddcd021097f9",
+        "sha256": "15dad5dbd9b215c80194b2a07289e61691da5905c00dec3b54e20b9fb32fcae6",
+        "bytes": 733
+      },
+      "runbook": {
+        "commit": "461a287ccc29f5f94a666e8e1b122e948bec365f",
+        "path": "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "gitBlob": "8e88cf19d74d6d32691b51f95f2e8901bc222fe7",
+        "sha256": "9c75482f4508f99528542c003b57bfe17cbf26d54cb1e294fbf7c27de60dbd04",
+        "bytes": 12110
+      }
+    }
+  ],
+  "unchangedReconstruction": {
+    "receiptSha256": "1e13f09d036c5350c8b51842948478f1d672d41e77db19e87dc732f6d5026399",
+    "recordedVerifiedAt": "2026-12-11T08:49:32.689634+00:00",
+    "sourceBaseCommit": "b25a68e0dd2882d09f3578d4953d33763a7d935d",
+    "sourceFiles": 692,
+    "sourceFingerprint": "4f7408f8cc058d55ad303dd6852e70b6cb927be434fe5ec6bb1a6a8c1b0c2e4f",
+    "verifierToolSha256": "cf89c64227779542b3a190a591082e079b164fa07d6c8db661ab8671f598c723"
+  },
+  "findings": {
+    "mutableMetadataOnlyField": "files.RUNBOOK.md",
+    "historicalRuntimeReceiptBytesUnchanged": true,
+    "runbookHashMatchesEachCommittedDocument": true,
+    "verifierReadsOrHashesRunbook": false,
+    "verifierWritesCheckManifest": false,
+    "verifierPrintsOriginalStoredVerificationTime": true,
+    "sameCommandExitDoesNotProveNewStageExecution": true,
+    "newStageExecutionClaimsRequireSeparateEvidence": true,
+    "marketOrReturnForgeryEstablished": false,
+    "allHistoricalExperimentTruthCertified": false
+  },
+  "evidenceLimit": {
+    "stage37To5a7To648": [
+      "e83cb108d3870b39e01c1d4ed2963a6ce4b8ca76683bf22e55b87bc7d8493986",
+      "5354fe87a3b2880bea998a0d3e92a9db1170095df2aeb8e1097c443f3d3aa485",
+      "5defb7ca3202d4da95f68d31f38be73fb7aeb15e18eb886b033a5bcfed786a19"
+    ],
+    "targetedScratchRawSearchFoundPerStageProof": false,
+    "rawProofElsewhereMayExist": true,
+    "commitTimesAreNotRunTimes": true,
+    "originalReceiptTimestampIsRecordedMetadataNotIndependentlyAuthenticatedByThisAudit": true
+  },
+  "safeContinuation": [
+    "保留9版check清单、旧RUNBOOK、原receipt及工具Git原字节，不重写冻结461。",
+    "把08:49原源码重建回执、各stage的维护清单、后续新只读核验三个身份分层，不用同command/exit0冒各stage新运行。",
+    "后续接续文档仅新建Git commit/path/hash绑定；原回执中的旧文档按原commit读取，当前文档另绑身份。",
+    "若要新增原verify执行证明，另用新run-id/真实stdout stderr/退出和时间，明确零市场计算；本审计未执行。",
+    "当前历史分层缺口不能签原77/78完整真实性；新CI只证其实际执行范围，不补造丢失的stage原stdout。"
+  ],
+  "canTrade": false,
+  "canNotify": false,
+  "productionChanged": false
+}
