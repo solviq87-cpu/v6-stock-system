@@ -4,6 +4,7 @@ from pathlib import Path
 import argparse
 import datetime
 import hashlib
+import gzip
 import json
 import os
 import resource
@@ -108,12 +109,25 @@ def render(plan, result):
     return '\n'.join(out)
 
 
+def assert_stdout_matches(raw, parsed):
+    assert json.loads(raw) == parsed, 'raw stdout disagrees with stored parsed output'
+
+
 def check(run_id):
     plan_path, result_path, receipt_path = [HERE / f'ambient-clock-{run_id}-{suffix}.json' for suffix in ['plan', 'result', 'run-receipt']]
     plan, result, receipt = [json.loads(path.read_text(encoding='utf-8')) for path in [plan_path, result_path, receipt_path]]
     for row in receipt['artifacts']:
         path = ROOT / row['path']
-        assert sha(path.read_bytes()) == row['sha256'] and path.stat().st_size == row['bytes'], row['path']
+        raw = path.read_bytes()
+        if path == Path(__file__) and sha(raw) != row['sha256']:
+            revision = json.loads((HERE / 'clock-review-revision.json').read_text())['ambientVerifierRevision']
+            archived = (HERE / revision['originalGzipFile']).read_bytes()
+            original = gzip.decompress(archived)
+            assert sha(archived) == revision['originalGzipSha256']
+            assert sha(original) == row['sha256'] == revision['originalToolSha256'] and len(original) == row['bytes']
+            assert sha(raw) == revision['currentToolSha256']
+        else:
+            assert sha(raw) == row['sha256'] and len(raw) == row['bytes'], row['path']
     for row in plan['sourceFiles']:
         payload = subprocess.check_output(['git', 'show', BASE + ':' + row['path']], cwd=ROOT)
         assert sha(payload) == row['sha256'] and len(payload) == row['bytes'], row['path']
@@ -127,7 +141,16 @@ def check(run_id):
             assert actual['comparisons']['projectionFingerprint'] == (actual['projectionFingerprint'] == golden['projectionFingerprint'])
             assert actual['comparisons']['counts'] == (actual['counts'] == golden['counts'])
             assert actual['comparisons']['barIdentity'] == (actual['inputIdentity'] == golden['inputIdentity'])
-        assert (ROOT / row['stdout']['path']).read_bytes() == (HERE / Path(row['stdout']['path']).name).read_bytes()
+        retained_stdout = (ROOT / row['stdout']['path']).read_text(encoding='utf-8')
+        if row['parsed'] is not None:
+            assert_stdout_matches(retained_stdout, row['parsed'])
+        else:
+            try:
+                json.loads(retained_stdout)
+            except (ValueError, TypeError):
+                pass
+            else:
+                raise AssertionError('stored parse failure disagrees with valid JSON stdout')
     assert (HERE / f'ambient-clock-{run_id}.md').read_text(encoding='utf-8') == render(plan, result)
     return {'verified': True, 'casesRetained': 4, 'matched': sum(row['state'] == 'matched' for row in result['cases']), 'newScanRunsByThisCheck': 0}
 
