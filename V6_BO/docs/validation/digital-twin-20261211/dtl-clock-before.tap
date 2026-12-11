@@ -17,9 +17,9 @@
 test at V6_BO/tests/paper-replay-clock.test.js:13:1
 ✖ declared future local/source clocks cannot change the old close decision (8.652125ms)
   AssertionError [ERR_ASSERTION]: availableAt
-  
+
   1 !== 0
-  
+
       at TestContext.<anonymous> (<checkout>/V6_BO/tests/paper-replay-clock.test.js:17:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
@@ -36,9 +36,9 @@ test at V6_BO/tests/paper-replay-clock.test.js:13:1
 test at V6_BO/tests/paper-replay-clock.test.js:21:1
 ✖ unknown receipt, incomplete raw evidence and unreceived revisions fail closed (1.384074ms)
   AssertionError [ERR_ASSERTION]: {"knownAt":null}
-  
+
   1 !== 0
-  
+
       at TestContext.<anonymous> (<checkout>/V6_BO/tests/paper-replay-clock.test.js:25:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
@@ -57,9 +57,9 @@ test at V6_BO/tests/paper-replay-clock.test.js:21:1
 test at V6_BO/tests/paper-replay-clock.test.js:28:1
 ✖ a delayed revision of an older observed bar is not erased by a newer usable bar (1.221784ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  
+
   1 !== 0
-  
+
       at TestContext.<anonymous> (<checkout>/V6_BO/tests/paper-replay-clock.test.js:30:27)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
