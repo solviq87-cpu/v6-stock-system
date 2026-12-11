@@ -1,6 +1,6 @@
 # 原独立反例工具
 
-这两份已执行的合成反例从临时目录转入仓库，继续服务 #168 的 AUD-NOTICE-TRANSPORT-BOUNDS-01 与 AUD-LEGACY-PERSISTENCE-ACK-01，由 C 修复、A 反验。不是新运行服务或测试套件，不修改生产、发送通知或读取真实配置。
+这两份已执行的合成反例从临时目录转入仓库，继续服务 #168 的 AUD-NOTICE-TRANSPORT-BOUNDS-01 与 AUD-LEGACY-PERSISTENCE-ACK-01，由 C 修复、A 反验。不是新运行服务或测试套件，不修改生产、发送通知或读取真实配置。只有显式 CLI 运行才执行反例；模块巡检的 require() 不执行实验。
 
 从任意目录明确指定待核查的独立源码检出目录：
 

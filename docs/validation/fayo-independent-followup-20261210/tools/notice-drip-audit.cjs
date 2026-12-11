@@ -1,4 +1,6 @@
 'use strict';
+// A module inventory must never run an offline experiment.
+if(require.main===module){
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),{createRequire}=require('node:module'),{EventEmitter}=require('node:events');
 const repo=path.resolve(process.argv[2]||path.join(__dirname,'../../../..'));
 const root=path.join(repo,'V6_BO'),file=path.join(root,'tests/feishu-server-transport.test.js');
@@ -24,3 +26,4 @@ async function check(kind){
  return {kind,simulatedElapsedMs:30000,requests:calls.length,receipts,oldRequestBytes:calls[0].bytes,oldRequestDestroyed:calls[0].destroyed,liveRequests:calls.filter(c=>!c.destroyed).length,realNetworkCalls:0};
 }
 (async()=>{const results=[];for(const kind of ['public','private'])results.push(await check(kind));console.log(JSON.stringify({sourceHead:require('node:child_process').execFileSync('git',['-C',repo,'rev-parse','HEAD'],{encoding:'utf8'}).trim(),results},null,2));})();
+}

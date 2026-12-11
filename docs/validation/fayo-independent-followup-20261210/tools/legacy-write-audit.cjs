@@ -1,4 +1,6 @@
 'use strict';
+// A module inventory must never run an offline experiment.
+if(require.main===module){
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),vm=require('node:vm');
 const repo=path.resolve(process.argv[2]||path.join(__dirname,'../../../..'));
 const source=fs.readFileSync(path.join(repo,'V6_BO/server.js'),'utf8');
@@ -13,3 +15,4 @@ try{
  oldMask=process.umask(0o022);const result=fn(file,'{"version":2}');
  console.log(JSON.stringify({sourceHead:require('node:child_process').execFileSync('git',['-C',repo,'rev-parse','HEAD'],{encoding:'utf8'}).trim(),returnedSuccess:result,beforeMode:before.toString(8),afterMode:(fs.statSync(file).mode&0o777).toString(8),trace,fsyncCalls:trace.filter(x=>x==='fsync').length,syntheticBytesMatch:fs.readFileSync(file,'utf8')==='{"version":2}',actualPowerFailureExercised:false,productionLeakObserved:false},null,2));
 }finally{if(oldMask!==undefined)process.umask(oldMask);fs.rmSync(dir,{recursive:true,force:true});}
+}
