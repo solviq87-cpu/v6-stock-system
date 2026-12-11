@@ -1,0 +1,33 @@
+{
+  "run": 48768746499,
+  "job": 149927140727,
+  "head": "ecff939845fe9e5030ef583e8059293c95dc392b",
+  "failedStep": "Audit exact tracked tree and static source references (metadata only)",
+  "inventory": {
+    "matched": 9853,
+    "findings": 0,
+    "hardFailures": 0
+  },
+  "failure": "fayo-release-handoff capture rejected original-version-contract-failed",
+  "cause": "server APP_VER was advanced without frontend application-version and service-worker APP_VER",
+  "before": {
+    "server": "20261211aa",
+    "frontend": "20261205aa",
+    "serviceWorker": "20261205aa",
+    "compatible": false
+  },
+  "corrected": {
+    "server": "20261211aa",
+    "frontend": "20261211aa",
+    "serviceWorker": "20261211aa",
+    "compatible": true
+  },
+  "narrowTests": {
+    "tests": 18,
+    "pass": 18,
+    "fail": 0
+  },
+  "originalFailurePreserved": true,
+  "gatesModified": false,
+  "deployed": false
+}

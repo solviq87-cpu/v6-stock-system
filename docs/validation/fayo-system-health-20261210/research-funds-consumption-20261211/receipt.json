@@ -41,9 +41,20 @@
       "sha256": "32effe2e5cfad90a8231626cc311244ab69440bb27b437900efcda8e07b874c0"
     },
     {
+      "path": "V6_BO/public/nova/index.html",
+      "bytes": 1248,
+      "sha256": "b93e70496072403b78a189de0492293553d9cfad1751bf287b59fcac37b671fe"
+    },
+    {
+      "path": "V6_BO/public/sw.js",
+      "bytes": 8494,
+      "sha256": "96730a588af921855cf3778e45a993581dd1447f56ba5b6874245ef769b4c23a"
+    },
+    {
       "path": "V6_BO/tests/research-funds-consumption.test.js",
       "bytes": 9702,
       "sha256": "1ce9e13fde2c834507ad078e8a59e5f8c413896dc9838a9c7db22b4a9ab47c7d"
     }
-  ]
+  ],
+  "versionContractRepair": "server/frontend/worker labels and cache entry URLs aligned; original failure preserved; full exact-head gates pending"
 }
