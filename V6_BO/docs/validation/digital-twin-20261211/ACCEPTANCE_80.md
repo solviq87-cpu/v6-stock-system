@@ -47,6 +47,9 @@
 - [E-VERSION-CHECK](execution-version-check.json)（已执行本地身份核查/结果回执）：原验证程序退出0、核692源码身份，市场计算0；绑定验证工具/重建回执/RUNBOOK。只证明本地Git对象，不冒已远端永久保存
 - [E-RUNBOOK](RUNBOOK.md)（原实验接续/本地依赖与长期边界）：原Node/Python标准库/Git脚本复用，无AI会员API调用；长期主机、合法持续供数仍DAT/C/OPS，未验证永久免费或永远在线
 - [E-SCAN-REVISION](scan-pressure-render-revision.json)（历史压力驱动保留/未来展示修订）：旧驱动gzip匹配旧manifest，旧10证据字节不变；当前driver仅未来措辞/测量元数据修订且未运行性能，不冒新测量
+- [E-GOLDEN-REPORT](GOLDEN_SCENARIOS.md)（原回归黄金场景接入/中文）：原封存up100/down100/strict100输入与业务投影进入原tests/*.test.js自动发现，实际3/3，非重跑5000性能；不完整覆盖72/73
+- [E-GOLDEN-RECEIPT](scan-golden-regression-receipt.json)（实际定向Node spec输出及hash回执）：3通过、失败/取消/跳过0；原内核禁网/512MiB old-space/20秒子进程预算，绑定测试/原driver/原生spec输出；非冒TAP或完整CI
+- [E-GOLDEN-TEST](../../../tests/dtl-scan-golden-replay.test.js)（原Node测试文件/旧基线固定预期）：实际扫描结果与封存baseline输入/投影hash、counts、独立bar身份、禁止交易通知属性比较，性能不作断言；沿原run-full-regression发现规则
 
 ## 原80项当前进度
 
@@ -123,8 +126,8 @@
 |69|时间及交易日历异常|执行中|0/9|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |70|多故障同时发生|未开始|0/3|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |71|新版本数字预演|执行中|0/5|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|72|关键业务黄金样本|执行中|0/6|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|73|自动回归场景库|执行中|0/2|复用原入口的压力/污染工具和固定case及输入/源码/结果身份已落文件；尚未将这批较重场景纳入既有自动回归调度|压力同输入up-1000复现投影matched；guarded污染保留相同14扰动及独审修复历史，不重复设计或丢失旧轮|本批合成场景可复用；自动回归集成未验收|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|72|关键业务黄金样本|执行中|0/6|原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期|实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能|本批3个已封存合成扫描样本可自动复用|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|73|自动回归场景库|执行中|1/2|原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期|实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能|本批3个已封存合成扫描样本可自动复用|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |74|系统能力退化识别|执行中|0/5|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |75|研究结果真实性检查|执行中|0/6|DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实|局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；本批扫描与污染单独标合成：压力8case完成0失败；污染guarded15case/14扰动，旧同场景轮分开保留。|本批容量输入可用；整条所需范围未齐或未逐项核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |76|实验性能与零费用治理|执行中|0/10|DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实|局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；复用原扫描器完成8个有界合成负载及新run-id，污染重验因独审真实缺陷而执行并保留旧轮；非重复额度消耗。；本地身份验证已执行且市场重算0，原692文件指纹匹配，历史驱动gzip保存；未来修订driver未运行新压力。|本批容量输入可用；整条所需范围未齐或未逐项核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
@@ -2062,52 +2065,55 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：本批3个已封存合成扫描样本可自动复用。来自原baseline；合成涨/跌/真实准入拒绝三个100股小场景，不是实际历史全市场样本。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
 - `72.a` 黄金样本覆盖正常行情。**未逐条件验收**。
-- `72.b` 黄金样本覆盖极端行情。**未逐条件验收**。
-- `72.c` 黄金样本覆盖失败路径。**未逐条件验收**。
-- `72.d` 黄金样本覆盖合法零结果。**未逐条件验收**。
+- `72.b` 黄金样本覆盖极端行情。**合成扫描局部金样本已接入；整条件未验收**。证据：E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST；边界：仅三个封存合成扫描场景复用、逐位业务投影核对，非真实历史全链/合法零机会/全部故障与恢复金样本。
+- `72.c` 黄金样本覆盖失败路径。**合成扫描局部金样本已接入；整条件未验收**。证据：E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST；边界：仅三个封存合成扫描场景复用、逐位业务投影核对，非真实历史全链/合法零机会/全部故障与恢复金样本。
+- `72.d` 黄金样本覆盖合法零结果。**合成扫描局部金样本已接入；整条件未验收**。证据：E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST；边界：仅三个封存合成扫描场景复用、逐位业务投影核对，非真实历史全链/合法零机会/全部故障与恢复金样本。
 - `72.e` 黄金样本覆盖恢复场景。**未逐条件验收**。
-- `72.f` 历史业务样本可复用。**未逐条件验收**。
+- `72.f` 历史业务样本可复用。**合成扫描局部金样本已接入；整条件未验收**。证据：E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST；边界：仅三个封存合成扫描场景复用、逐位业务投影核对，非真实历史全链/合法零机会/全部故障与恢复金样本。
 
-可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-run-audit.js](../../../src/core/unified-run-audit.js)；[paper-replay-clock.test.js](../../../tests/paper-replay-clock.test.js)；[paper-replay-membership.test.js](../../../tests/paper-replay-membership.test.js)；[unified-research-input-bounds.test.js](../../../tests/unified-research-input-bounds.test.js)。
+可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-run-audit.js](../../../src/core/unified-run-audit.js)；[paper-replay-clock.test.js](../../../tests/paper-replay-clock.test.js)；[paper-replay-membership.test.js](../../../tests/paper-replay-membership.test.js)；[unified-research-input-bounds.test.js](../../../tests/unified-research-input-bounds.test.js)；[GOLDEN_SCENARIOS.md](GOLDEN_SCENARIOS.md)；[scan-golden-regression-receipt.json](scan-golden-regression-receipt.json)；[scan-golden-regression.txt](scan-golden-regression.txt)；[dtl-scan-golden-replay.test.js](../../../tests/dtl-scan-golden-replay.test.js)；[run-full-regression.sh](../../../scripts/run-full-regression.sh)。
 
-本项证据索引：尚未绑定逐项实际结果；不把文件存在当验收通过。
+本项证据索引：E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST。
 
 - 边界：已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。
+- 边界：本批已纳入原回归发现机制且定向3/3，不宣称完整新组合回归或全系统黄金样本齐备；3场景不是新增性能基准，不与8case加总为市场样本。
+- 边界：样本源是合成而不是历史市场；up/down不冒正常市场全集或极端行情事实。strict合成来源被真实门禁拒绝不等同生产故障恢复；eligible=0不等于真实市场合法零入选。
 
-下一可执行：锁真实输入/源码/参数与结果身份，复用原回归；新组合使用自己准确门禁，不借旧绿灯。
+下一可执行：复用已纳入原回归的三个封存场景；后续只对未覆盖的真实历史全链、正常/失败/恢复业务补证，不自动更新旧hash消除失败或重复5000性能测试。
 
 ### 73　自动回归场景库
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：复用原入口的压力/污染工具和固定case及输入/源码/结果身份已落文件；尚未将这批较重场景纳入既有自动回归调度。
+工程：原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期。
 
-实验：压力同输入up-1000复现投影matched；guarded污染保留相同14扰动及独审修复历史，不重复设计或丢失旧轮。
+实验：实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能。
 
-数据：本批合成场景可复用；自动回归集成未验收。已有可手动独立运行的固定case/新run-id及结果身份，不是日常CI已实际执行的证明。
+数据：本批3个已封存合成扫描样本可自动复用。来自原baseline；合成涨/跌/真实准入拒绝三个100股小场景，不是实际历史全市场样本。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
-- `73.a` 将长期有价值场景纳入现有回归。**未逐条件验收**。
-- `73.b` 避免重复人工设计。**局部复用能力已实证；整条件未验收**。证据：E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION；边界：固定case和新run-id可复用，已有同输入一次对照；尚未证明后续各次升级均无需重复人工设计。
+- `73.a` 将长期有价值场景纳入现有回归。**已验收**。证据：E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST；边界：三个有长期保护价值的原封存扫描样本已进入原tests/*.test.js发现机制，实际定向3/3；仅签接入这一子条件，不签全部场景或完整73。
+- `73.b` 避免重复人工设计。**局部复用能力已实证；整条件未验收**。证据：E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST；边界：固定case/旧基线预期已由测试复用，避免本批重新设计；未来全部升级是否无需重复人工设计仍不能提前验收。
 
-可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-run-audit.js](../../../src/core/unified-run-audit.js)；[paper-replay-clock.test.js](../../../tests/paper-replay-clock.test.js)；[paper-replay-membership.test.js](../../../tests/paper-replay-membership.test.js)；[unified-research-input-bounds.test.js](../../../tests/unified-research-input-bounds.test.js)；[scan-pressure-baseline.md](scan-pressure-baseline.md)；[scan-pressure-baseline-summary.json](scan-pressure-baseline-summary.json)；[scan-pressure.cjs](scan-pressure.cjs)；[scan-pressure-baseline-up-100.json](scan-pressure-baseline-up-100.json)；[scan-pressure-baseline-up-1000.json](scan-pressure-baseline-up-1000.json)；[scan-pressure-baseline-up-5000.json](scan-pressure-baseline-up-5000.json)；[scan-pressure-baseline-down-100.json](scan-pressure-baseline-down-100.json)；[scan-pressure-baseline-down-1000.json](scan-pressure-baseline-down-1000.json)；[scan-pressure-baseline-down-5000.json](scan-pressure-baseline-down-5000.json)；[scan-pressure-baseline-up-1000-repeat.json](scan-pressure-baseline-up-1000-repeat.json)；[scan-pressure-baseline-strict-up-100.json](scan-pressure-baseline-strict-up-100.json)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)。
+可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-run-audit.js](../../../src/core/unified-run-audit.js)；[paper-replay-clock.test.js](../../../tests/paper-replay-clock.test.js)；[paper-replay-membership.test.js](../../../tests/paper-replay-membership.test.js)；[unified-research-input-bounds.test.js](../../../tests/unified-research-input-bounds.test.js)；[scan-pressure-baseline.md](scan-pressure-baseline.md)；[scan-pressure-baseline-summary.json](scan-pressure-baseline-summary.json)；[scan-pressure.cjs](scan-pressure.cjs)；[scan-pressure-baseline-up-100.json](scan-pressure-baseline-up-100.json)；[scan-pressure-baseline-up-1000.json](scan-pressure-baseline-up-1000.json)；[scan-pressure-baseline-up-5000.json](scan-pressure-baseline-up-5000.json)；[scan-pressure-baseline-down-100.json](scan-pressure-baseline-down-100.json)；[scan-pressure-baseline-down-1000.json](scan-pressure-baseline-down-1000.json)；[scan-pressure-baseline-down-5000.json](scan-pressure-baseline-down-5000.json)；[scan-pressure-baseline-up-1000-repeat.json](scan-pressure-baseline-up-1000-repeat.json)；[scan-pressure-baseline-strict-up-100.json](scan-pressure-baseline-strict-up-100.json)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)；[GOLDEN_SCENARIOS.md](GOLDEN_SCENARIOS.md)；[scan-golden-regression-receipt.json](scan-golden-regression-receipt.json)；[scan-golden-regression.txt](scan-golden-regression.txt)；[dtl-scan-golden-replay.test.js](../../../tests/dtl-scan-golden-replay.test.js)；[run-full-regression.sh](../../../scripts/run-full-regression.sh)。
 
-本项证据索引：E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION。
+本项证据索引：E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST。
 
 - 边界：已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。
-- 边界：入口/场景落盘与一次同输入复现不等于纳入现有自动回归机制；未作新旧版本全业务比较，不签原73.a。
+- 边界：本批已纳入原回归发现机制且定向3/3，不宣称完整新组合回归或全系统黄金样本齐备；3场景不是新增性能基准，不与8case加总为市场样本。
+- 边界：重压力和污染全部场景不强制并入每次回归；接入3个有界语义金样本，不保证每次升级全部业务无退化。
 
-下一可执行：由原回归责任线复用固定case/失败记录，选择适合资源预算的轻量子集接入既有回归；保留重压力按需运行，不重建场景系统。
+下一可执行：复用已纳入原回归的三个封存场景；后续只对未覆盖的真实历史全链、正常/失败/恢复业务补证，不自动更新旧hash消除失败或重复5000性能测试。
 
 ### 74　系统能力退化识别
 
@@ -2387,7 +2393,7 @@
 
 guarded结果体指纹：`02cf5c3bb83cac37114ebff8bc0c82a00e8a772680d70fd79733c52889e829fa`；旧结果体指纹：`3cc12d56c79de25ded44c1bf2e6bffe475d7296d6311246b8d215ff15bf7a44d`。旧脚本压缩归档、旧结果/回执与新脚本修复说明均绑定hash；本检查只核对已保存证据，不重跑场景。
 
-当前已签认明确子条件共9个：本批原61的涨/跌模拟、耗时及采样资源检查，以及原64的缺时点/单位/复权/重复证券/价格模拟；全部452条件保留，整61/64/73及其他整项均未签收。正式策略集中触发、任务积压、旧快照过期和自动回归调度接入仍需补证。
+当前已签认明确子条件共10个：本批原61的涨/跌模拟、耗时及采样资源检查，以及原64的缺时点/单位/复权/重复证券/价格模拟、原73的既有回归接入；全部452条件保留，整61/64/73及其他整项均未签收。正式策略集中触发、任务积压、旧快照过期和全系统回归场景覆盖仍需补证。
 
 ## 两指数与单股的限定日线描述
 
@@ -2410,6 +2416,12 @@ guarded结果体指纹：`02cf5c3bb83cac37114ebff8bc0c82a00e8a772680d70fd79733c5
 本地Git事后重建身份验证，非市场重算、非未记录运行时HEAD、非已远端永久保存；无需AI会员调用仅限本批已核程序，长期主机和合法供数仍DAT/C/OPS。
 
 原压力driver压缩副本与旧manifest匹配，旧8case/summary/报告10份证据保持不变；当前future driver只有说明与测量元数据修订，没有重跑压力，不产生新性能数字。复核入口见E-RUNBOOK和E-VERSION-CHECK。
+
+## 已进入原自动回归的三个扫描金样本
+
+封存up-100/down-100/strict-up-100三个合成小场景已接入原tests/*.test.js发现规则，实际定向3/3通过，失败/取消/跳过均0。实际3/3定向回归沿原自动发现规则接入；固定旧输入/投影为预期，不刷新基线换绿，不是新5000性能或真实市场统计，未签整72/73。
+
+原生Node spec输出及测试/driver/output哈希见E-GOLDEN-RECEIPT；不冒TAP、不冒完整组合CI。每子进程原内核禁网、512MiB old-space和20秒预算；只比较旧输入与业务投影，耗时/RSS不作断言。原73.a只签“接入既有回归”，其他覆盖条件仍保留。
 
 ## 执行与安全约束
 

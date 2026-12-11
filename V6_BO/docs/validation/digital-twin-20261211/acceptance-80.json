@@ -225,6 +225,24 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-render-revision.json",
       "kind": "历史压力驱动保留/未来展示修订",
       "summary": "旧驱动gzip匹配旧manifest，旧10证据字节不变；当前driver仅未来措辞/测量元数据修订且未运行性能，不冒新测量"
+    },
+    {
+      "id": "E-GOLDEN-REPORT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/GOLDEN_SCENARIOS.md",
+      "kind": "原回归黄金场景接入/中文",
+      "summary": "原封存up100/down100/strict100输入与业务投影进入原tests/*.test.js自动发现，实际3/3，非重跑5000性能；不完整覆盖72/73"
+    },
+    {
+      "id": "E-GOLDEN-RECEIPT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression-receipt.json",
+      "kind": "实际定向Node spec输出及hash回执",
+      "summary": "3通过、失败/取消/跳过0；原内核禁网/512MiB old-space/20秒子进程预算，绑定测试/原driver/原生spec输出；非冒TAP或完整CI"
+    },
+    {
+      "id": "E-GOLDEN-TEST",
+      "path": "V6_BO/tests/dtl-scan-golden-replay.test.js",
+      "kind": "原Node测试文件/旧基线固定预期",
+      "summary": "实际扫描结果与封存baseline输入/投影hash、counts、独立bar身份、禁止交易通知属性比较，性能不作断言；沿原run-full-regression发现规则"
     }
   ],
   "knownData": [
@@ -5505,11 +5523,11 @@
       "title": "关键业务黄金样本",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "engineeringStatus": "原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期",
+      "experimentStatus": "实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能",
       "dataStatus": {
-        "status": "未核实",
-        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "status": "本批3个已封存合成扫描样本可自动复用",
+        "scope": "来自原baseline；合成涨/跌/真实准入拒绝三个100股小场景，不是实际历史全市场样本",
         "missing": [],
         "blocksAll80": false
       },
@@ -5519,13 +5537,24 @@
         "V6_BO/src/core/unified-run-audit.js",
         "V6_BO/tests/paper-replay-clock.test.js",
         "V6_BO/tests/paper-replay-membership.test.js",
-        "V6_BO/tests/unified-research-input-bounds.test.js"
+        "V6_BO/tests/unified-research-input-bounds.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/GOLDEN_SCENARIOS.md",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression.txt",
+        "V6_BO/tests/dtl-scan-golden-replay.test.js",
+        "V6_BO/scripts/run-full-regression.sh"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-GOLDEN-REPORT",
+        "E-GOLDEN-RECEIPT",
+        "E-GOLDEN-TEST"
+      ],
       "knownLimits": [
-        "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。"
+        "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。",
+        "本批已纳入原回归发现机制且定向3/3，不宣称完整新组合回归或全系统黄金样本齐备；3场景不是新增性能基准，不与8case加总为市场样本。",
+        "样本源是合成而不是历史市场；up/down不冒正常市场全集或极端行情事实。strict合成来源被真实门禁拒绝不等同生产故障恢复；eligible=0不等于真实市场合法零入选。"
       ],
-      "nextExecutable": "锁真实输入/源码/参数与结果身份，复用原回归；新组合使用自己准确门禁，不借旧绿灯。",
+      "nextExecutable": "复用已纳入原回归的三个封存场景；后续只对未覆盖的真实历史全链、正常/失败/恢复业务补证，不自动更新旧hash消除失败或重复5000性能测试。",
       "acceptanceConditions": [
         {
           "id": "72.a",
@@ -5536,20 +5565,35 @@
         {
           "id": "72.b",
           "requirement": "黄金样本覆盖极端行情",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "合成扫描局部金样本已接入；整条件未验收",
+          "evidence": [
+            "E-GOLDEN-REPORT",
+            "E-GOLDEN-RECEIPT",
+            "E-GOLDEN-TEST"
+          ],
+          "proofLimit": "仅三个封存合成扫描场景复用、逐位业务投影核对，非真实历史全链/合法零机会/全部故障与恢复金样本。"
         },
         {
           "id": "72.c",
           "requirement": "黄金样本覆盖失败路径",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "合成扫描局部金样本已接入；整条件未验收",
+          "evidence": [
+            "E-GOLDEN-REPORT",
+            "E-GOLDEN-RECEIPT",
+            "E-GOLDEN-TEST"
+          ],
+          "proofLimit": "仅三个封存合成扫描场景复用、逐位业务投影核对，非真实历史全链/合法零机会/全部故障与恢复金样本。"
         },
         {
           "id": "72.d",
           "requirement": "黄金样本覆盖合法零结果",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "合成扫描局部金样本已接入；整条件未验收",
+          "evidence": [
+            "E-GOLDEN-REPORT",
+            "E-GOLDEN-RECEIPT",
+            "E-GOLDEN-TEST"
+          ],
+          "proofLimit": "仅三个封存合成扫描场景复用、逐位业务投影核对，非真实历史全链/合法零机会/全部故障与恢复金样本。"
         },
         {
           "id": "72.e",
@@ -5560,8 +5604,13 @@
         {
           "id": "72.f",
           "requirement": "历史业务样本可复用",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "合成扫描局部金样本已接入；整条件未验收",
+          "evidence": [
+            "E-GOLDEN-REPORT",
+            "E-GOLDEN-RECEIPT",
+            "E-GOLDEN-TEST"
+          ],
+          "proofLimit": "仅三个封存合成扫描场景复用、逐位业务投影核对，非真实历史全链/合法零机会/全部故障与恢复金样本。"
         }
       ],
       "wholeItemAccepted": false
@@ -5572,11 +5621,11 @@
       "title": "自动回归场景库",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "复用原入口的压力/污染工具和固定case及输入/源码/结果身份已落文件；尚未将这批较重场景纳入既有自动回归调度",
-      "experimentStatus": "压力同输入up-1000复现投影matched；guarded污染保留相同14扰动及独审修复历史，不重复设计或丢失旧轮",
+      "engineeringStatus": "原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期",
+      "experimentStatus": "实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能",
       "dataStatus": {
-        "status": "本批合成场景可复用；自动回归集成未验收",
-        "scope": "已有可手动独立运行的固定case/新run-id及结果身份，不是日常CI已实际执行的证明",
+        "status": "本批3个已封存合成扫描样本可自动复用",
+        "scope": "来自原baseline；合成涨/跌/真实准入拒绝三个100股小场景，不是实际历史全市场样本",
         "missing": [],
         "blocksAll80": false
       },
@@ -5606,7 +5655,12 @@
         "V6_BO/docs/validation/digital-twin-20261211/data-contamination-study-v1.cjs.raw.gz",
         "V6_BO/docs/validation/digital-twin-20261211/DATA_CONTAMINATION.md",
         "V6_BO/docs/validation/digital-twin-20261211/data-contamination-result.json",
-        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-run-receipt.json"
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/GOLDEN_SCENARIOS.md",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression.txt",
+        "V6_BO/tests/dtl-scan-golden-replay.test.js",
+        "V6_BO/scripts/run-full-regression.sh"
       ],
       "evidence": [
         "E-SCAN-REPORT",
@@ -5615,19 +5669,28 @@
         "E-CONTAMINATION-REPORT",
         "E-CONTAMINATION-RESULT",
         "E-CONTAMINATION-RUN",
-        "E-CONTAMINATION-REVISION"
+        "E-CONTAMINATION-REVISION",
+        "E-GOLDEN-REPORT",
+        "E-GOLDEN-RECEIPT",
+        "E-GOLDEN-TEST"
       ],
       "knownLimits": [
         "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。",
-        "入口/场景落盘与一次同输入复现不等于纳入现有自动回归机制；未作新旧版本全业务比较，不签原73.a。"
+        "本批已纳入原回归发现机制且定向3/3，不宣称完整新组合回归或全系统黄金样本齐备；3场景不是新增性能基准，不与8case加总为市场样本。",
+        "重压力和污染全部场景不强制并入每次回归；接入3个有界语义金样本，不保证每次升级全部业务无退化。"
       ],
-      "nextExecutable": "由原回归责任线复用固定case/失败记录，选择适合资源预算的轻量子集接入既有回归；保留重压力按需运行，不重建场景系统。",
+      "nextExecutable": "复用已纳入原回归的三个封存场景；后续只对未覆盖的真实历史全链、正常/失败/恢复业务补证，不自动更新旧hash消除失败或重复5000性能测试。",
       "acceptanceConditions": [
         {
           "id": "73.a",
           "requirement": "将长期有价值场景纳入现有回归",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-GOLDEN-REPORT",
+            "E-GOLDEN-RECEIPT",
+            "E-GOLDEN-TEST"
+          ],
+          "proofLimit": "三个有长期保护价值的原封存扫描样本已进入原tests/*.test.js发现机制，实际定向3/3；仅签接入这一子条件，不签全部场景或完整73。"
         },
         {
           "id": "73.b",
@@ -5640,9 +5703,12 @@
             "E-CONTAMINATION-REPORT",
             "E-CONTAMINATION-RESULT",
             "E-CONTAMINATION-RUN",
-            "E-CONTAMINATION-REVISION"
+            "E-CONTAMINATION-REVISION",
+            "E-GOLDEN-REPORT",
+            "E-GOLDEN-RECEIPT",
+            "E-GOLDEN-TEST"
           ],
-          "proofLimit": "固定case和新run-id可复用，已有同输入一次对照；尚未证明后续各次升级均无需重复人工设计。"
+          "proofLimit": "固定case/旧基线预期已由测试复用，避免本批重新设计；未来全部升级是否无需重复人工设计仍不能提前验收。"
         }
       ],
       "wholeItemAccepted": false
@@ -6750,7 +6816,30 @@
     "receiptPath": "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
     "receiptSha256": "1e13f09d036c5350c8b51842948478f1d672d41e77db19e87dc732f6d5026399",
     "checkPath": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
-    "checkSha256": "8acd3bfe1f4d33eccc52bd2eb88e042a5113796b44eb0584778166e8212abb80",
+    "checkSha256": "206f7dcd83dd8daa9dcbc3223a0f539fcca1252c744d017bb8c11e9b9b9a75b2",
     "interpretation": "本地Git事后重建身份验证，非市场重算、非未记录运行时HEAD、非已远端永久保存；无需AI会员调用仅限本批已核程序，长期主机和合法供数仍DAT/C/OPS。"
+  },
+  "goldenScenarioRegression": {
+    "originalItems": [
+      72,
+      73
+    ],
+    "cases": [
+      "up-100",
+      "down-100",
+      "strict-up-100"
+    ],
+    "passed": 3,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "receiptPath": "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression-receipt.json",
+    "receiptSha256": "66917feef23375d318ef5ba2041680570352ba025d644f54b5e2b2f78c77a180",
+    "testPath": "V6_BO/tests/dtl-scan-golden-replay.test.js",
+    "outputPath": "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression.txt",
+    "automaticDiscoveryPath": "V6_BO/scripts/run-full-regression.sh",
+    "outputFormat": "original Node spec reporter, preserved verbatim",
+    "performanceAssertions": false,
+    "interpretation": "实际3/3定向回归沿原自动发现规则接入；固定旧输入/投影为预期，不刷新基线换绿，不是新5000性能或真实市场统计，未签整72/73。"
   }
 }

@@ -153,6 +153,15 @@ def validate(data):
             assert version[key] == receipt[key]
         assert check['sourceFingerprint'] == version['sourceFingerprint']
         assert check['exitCode'] == 0 and check['marketComputationsExecuted'] == 0
+    golden = data.get('goldenScenarioRegression')
+    if golden:
+        receipt = json.loads((REPO / golden['receiptPath']).read_text(encoding='utf-8'))
+        assert hashlib.sha256((REPO / golden['receiptPath']).read_bytes()).hexdigest() == golden['receiptSha256']
+        for key, path in [('test', REPO / golden['testPath']), ('driver', HERE / 'scan-pressure.cjs'), ('testOutput', REPO / golden['outputPath'])]:
+            assert hashlib.sha256(path.read_bytes()).hexdigest() == receipt['hashes'][key]
+        assert receipt['exitCode'] == 0 and receipt['performanceAssertions'] is False
+        assert golden['outputFormat'] == receipt['outputFormat']
+        assert 'tests/*.test.js' in (REPO / golden['automaticDiscoveryPath']).read_text(encoding='utf-8')
     return len(paths)
 
 
@@ -223,7 +232,7 @@ def render(data):
         out += ['', '污染实验：guarded轮' + str(contamination['protocolCases']) + 'case（1基线+14指定扰动），' + str(contamination['challengedPerturbations']) + '/14至少一层拒绝、当时不可用或零容量；意外异常' + str(contamination['unexpectedExceptions']) + '。唯一未识破的合成例为数值乘100仍称“股”，不宣称真实供应商发生污染。', '',
                 contamination['interpretation'], '',
                 'guarded结果体指纹：`' + contamination['resultBodyFingerprint'] + '`；旧结果体指纹：`' + contamination['oldRunRetained']['resultBodyFingerprint'] + '`。旧脚本压缩归档、旧结果/回执与新脚本修复说明均绑定hash；本检查只核对已保存证据，不重跑场景。', '',
-                '当前已签认明确子条件共' + str(sum(c['verification'] == '已验收' for row in data['items'] for c in row['acceptanceConditions'])) + '个：本批原61的涨/跌模拟、耗时及采样资源检查，以及原64的缺时点/单位/复权/重复证券/价格模拟；全部452条件保留，整61/64/73及其他整项均未签收。正式策略集中触发、任务积压、旧快照过期和自动回归调度接入仍需补证。']
+                '当前已签认明确子条件共' + str(sum(c['verification'] == '已验收' for row in data['items'] for c in row['acceptanceConditions'])) + '个：本批原61的涨/跌模拟、耗时及采样资源检查，以及原64的缺时点/单位/复权/重复证券/价格模拟、原73的既有回归接入；全部452条件保留，整61/64/73及其他整项均未签收。正式策略集中触发、任务积压、旧快照过期和全系统回归场景覆盖仍需补证。']
     descriptive = data.get('completedDescriptiveExperiments')
     if descriptive:
         index = descriptive['indexDivergence']
@@ -242,6 +251,11 @@ def render(data):
                 '实际验证本地Git版本`' + version['sourceBaseCommit'] + '`的' + str(version['sourceFiles']) + '个源码文件、' + str(version['sourceBytes']) + '字节，源码指纹：`' + version['sourceFingerprint'] + '`。', '',
                 version['interpretation'], '',
                 '原压力driver压缩副本与旧manifest匹配，旧8case/summary/报告10份证据保持不变；当前future driver只有说明与测量元数据修订，没有重跑压力，不产生新性能数字。复核入口见E-RUNBOOK和E-VERSION-CHECK。']
+    golden = data.get('goldenScenarioRegression')
+    if golden:
+        out += ['', '## 已进入原自动回归的三个扫描金样本', '',
+                '封存up-100/down-100/strict-up-100三个合成小场景已接入原tests/*.test.js发现规则，实际定向' + str(golden['passed']) + '/3通过，失败/取消/跳过均0。' + golden['interpretation'], '',
+                '原生Node spec输出及测试/driver/output哈希见E-GOLDEN-RECEIPT；不冒TAP、不冒完整组合CI。每子进程原内核禁网、512MiB old-space和20秒预算；只比较旧输入与业务投影，耗时/RSS不作断言。原73.a只签“接入既有回归”，其他覆盖条件仍保留。']
     out += ['', '## 执行与安全约束', '']
     out.extend('- ' + x for x in data['executionRules'])
     out += ['', '全部继承的安全约束：', '']
