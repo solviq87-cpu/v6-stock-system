@@ -2538,3 +2538,6 @@ PR head `1e52cb9` 的 [V6 CI](https://github.com/solviq87-cpu/v6-stock-system/ac
 > 2026-12-10 SYS-013原盘中聚合期限修复：60秒等待与原15秒冻结报价门冲突，改按原quoteAt/显式期限提前同一聚合器，原审核、消息配额及每批上限不变；不借新报价续命。旧准确e5同组时间3项1过2失败，新相邻90/90通过；取消回调不能消费新批次。准确新头完整门禁待，未生产外发或新增费用。详见INTRADAY_DEADLINE_RECOVERY.md。
 
 > 2026-12-11 AUD-BACKUP-BOUNDED-READ-01：独立线仅离线cloud-records-backup-preflight及原测试，接dev2c9fdbb0。原增长越界读取、换名旧fd误认、FIFO等待三例0/3；复用原bounded-evidence-json，先拒非普通输入并核对原私有文件身份，保持0400兼容及只结构不授权合同，新12/12/语法/diff通过。必要准确PR门禁/正常合并另验，不解除309/2301及完整恢复门禁；不改A-2301、私有日志候选、C行情/IPC或UI，无生产操作/新增费用。证据沿原independent-followup README追加。
+
+
+2026-12-11 C / AUD-NOTICE-TRANSPORT-BOUNDS-01：基线dev477382d8，原飞书sender有界响应/完整期限及实际队列反例修复，未部署；唯一认领#168/7609620554。准确范围、失败及继承证据见docs/validation/fayo-system-health-20261210/NOTICE_TRANSPORT_BOUNDS.md；不改现有current历史分母，原恢复门禁保持。
