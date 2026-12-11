@@ -7,15 +7,26 @@ const sourceFields=Object.freeze(['observedAt','sourceTimestamp','quoteAt']);
 const nullableSourceFields=Object.freeze(['sourceTimestamp','quoteAt']);
 const clockFields=Object.freeze([...receiptFields,...sourceFields,'revisedAt']);
 
+function explicitModelQualityAccepted(record){
+  for(const key of ['complete','closed','isClosed','final']){
+    if(Object.hasOwn(record,key)&&record[key]!==true)return false;
+  }
+  if(Object.hasOwn(record,'quality')&&(record.quality==null||
+      ['usable','fresh'].some(k=>Object.hasOwn(record.quality,k)&&record.quality[k]!==true)))return false;
+  return true;
+}
+function revisionReceiptCovered(clocks){
+  if(clocks.revisedAt===undefined)return true;
+  const receipts=receiptFields.filter(k=>Object.hasOwn(clocks,k)).map(k=>clocks[k]);
+  return receipts.length>0&&Math.max(...receipts)>=clocks.revisedAt&&
+    !['receivedAt','retrievedAt','recordedAt'].some(k=>clocks[k]<clocks.revisedAt);
+}
+
 // A missing clock has a caller-specific historical contract. An explicitly
 // invalid or withdrawn version is never eligible, including in legacy data.
 function modelEvidenceClock(record,earliest,undeclared=Infinity,legacySimulation=false){
   if(!record||researchInstant(earliest)===null)return Infinity;
-  for(const key of ['complete','closed','isClosed','final']){
-    if(Object.hasOwn(record,key)&&record[key]!==true)return Infinity;
-  }
-  if(Object.hasOwn(record,'quality')&&(record.quality==null||
-      ['usable','fresh'].some(k=>Object.hasOwn(record.quality,k)&&record.quality[k]!==true)))return Infinity;
+  if(!explicitModelQualityAccepted(record))return Infinity;
   const clocks={};
   for(const field of clockFields){
     if(!Object.hasOwn(record,field))continue;
@@ -50,12 +61,12 @@ function modelEvidenceClock(record,earliest,undeclared=Infinity,legacySimulation
   if(clocks.revisedAt!==undefined){
     // A prior-version first-known/publication clock can precede a revision.
     // At least one local clock must actually cover the revised payload.
-    if(Math.max(...receipts)<clocks.revisedAt||
-      ['receivedAt','retrievedAt','recordedAt'].some(k=>clocks[k]<clocks.revisedAt))return Infinity;
+    if(!revisionReceiptCovered(clocks))return Infinity;
   }
   return latest;
 }
 function dailyModelClock(bar,undeclared,legacySimulation){
   return modelEvidenceClock(bar,Date.parse(bar.date+'T15:00:00+08:00'),undeclared,legacySimulation);
 }
-module.exports={modelEvidenceClock,dailyModelClock,clockFields,receiptFields,sourceFields,nullableSourceFields};
+module.exports={modelEvidenceClock,dailyModelClock,clockFields,receiptFields,sourceFields,nullableSourceFields,
+ explicitModelQualityAccepted,revisionReceiptCovered};

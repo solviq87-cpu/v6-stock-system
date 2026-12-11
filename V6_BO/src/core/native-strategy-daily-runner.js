@@ -2,6 +2,7 @@
 /** Date-bounded native evaluation. Optional fundamentals/auction/sector snapshots must be
  * supplied for the SAME session. No future observations, synthetic funding or Python scores. */
 const {validateDataset}=require('./historical-validation');
+const {explicitModelQualityAccepted,revisionReceiptCovered,receiptFields}=require('../strategy/model-evidence-clock');
 const fourteen=require('../../myrules');
 const bazi=require('../../bazi');
 const {evaluateMultiStrategy}=require('./multi-strategy-engine');
@@ -47,15 +48,25 @@ function availableWithinSession(row,date,{funds=false}={}){
  }
  return true;
 }
+function barRevisionVisibleAt(bar,decisionDay){
+ if(!own(bar,'revisedAt'))return true;
+ const revisedAt=explicitTime(bar.revisedAt);
+ if(revisedAt===null||revisedAt>Date.parse(decisionDay+'T23:59:59.999+08:00'))return false;
+ const clocks={revisedAt};
+ for(const key of receiptFields)if(own(bar,key)){
+  const at=explicitTime(bar[key]);if(at===null)return false;clocks[key]=at;
+ }
+ return revisionReceiptCovered(clocks);
+}
 // A finalized OHLCV bar can be revised or delivered several sessions later.
 function barVisibleAt(bar,symbol,decisionDay,allowSynthetic){
  const close=Date.parse(bar.date+'T15:00:00+08:00');
- return !contradictory(bar,allowSynthetic)&&bar.closed!==false&&bar.isClosed!==false&&
+ return explicitModelQualityAccepted(bar)&&!contradictory(bar,allowSynthetic)&&bar.closed!==false&&bar.isClosed!==false&&
   bar.suspended!==true&&bar.volume>0&&bar.retractedAt==null&&bar.supersededAt==null&&
   ['symbol','code'].every(k=>!own(bar,k)||bar[k]===symbol)&&
   (!own(bar,'tradeDate')||normalizeDate(bar.tradeDate)===bar.date)&&
   ['knownAt','availableAt','recordedAt','receivedAt','retrievedAt'].every(k=>!own(bar,k)||explicitTime(bar[k])>=close)&&
-  availableWithinSession(bar,decisionDay);
+  availableWithinSession(bar,decisionDay)&&barRevisionVisibleAt(bar,decisionDay);
 }
 function legacyReceiptTimesVisible(row,date){
  if(!row)return true;
