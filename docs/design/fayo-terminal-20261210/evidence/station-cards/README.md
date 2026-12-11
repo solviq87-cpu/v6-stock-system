@@ -13,3 +13,5 @@
 #1007原15244/浏览器、既有布局/真实图表/通知/复盘/研究/117功能映射证据继承其适用范围。准确新头完整CI/组合/生产分别核验；不实发、不部署、不收费，外阻按LIVE_TERMINAL原owner接续。
 
 单文件补漏：旧构建在新增原短线研究入口真实失败（主题link未内嵌），standalone-shadow-before保留。仅沿原CSS内嵌白名单加入shortline-theme；after双端所有三份阴影样式均dataURL/有源哈希，无额外资产请求。准确产物139源、2175539B、SHA256 b821e1ee1ebf2754ab32ecc7fe7b4dbf2544e4d42ab97eebc1fb1c859c0018a8。不是生产发布，原standalone-browser仅其旧138源范围，不能冒新增阴影页成功。
+
+原f310准确17检查全success，CI48739178984完整15317/15317/零失败取消跳过，browser48739179023全套成功，coverage与逐提交均成功，记录ci-f310-stage。随后dev新增QS1012，因此该阶段完整保留，不冒新组合已验；两个UI增量在1014正常继承最新核心后一次最终门禁。route-module-assertions另补332遍历对全局捕获的原工作区打开失败断言，实际0，不重复保存整份出现位报告。

@@ -4,9 +4,9 @@
 
 ## 卡片生成与退出安全接续（2026-12-11）
 
-DES-B-LIVE-01.a.card-lifecycle / D唯一owner / design/fayo-card-lifecycle-20261211，继承#1013冻结f310，原认领[#168/7613802774](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7613802774)。新增实际反例并修复：重建renderer抛错前先dispose原卡、替换后键盘焦点失去目标、stop后仍可保存/重建/开库及重复释放。仅`workbench-editor.mjs`最小顺序/幂等/有效会话守卫与关闭焦点修复，业务源、布局合同、风险保留/正式优先均不变；阴影全站迁移和前批门禁保持冻结。
+DES-B-LIVE-01.a.card-lifecycle / D唯一owner / design/fayo-card-lifecycle-20261211，继承#1013冻结f310并正常合入最新dev7cf/#1012与DTL#1010冻结b25原历史，原认领[#168/7613802774](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7613802774)。新增实际反例并修复：重建renderer抛错前先dispose原卡、替换后键盘焦点失去目标、stop后仍可保存/重建/开库及重复释放。仅`workbench-editor.mjs`最小顺序/幂等/有效会话守卫与关闭焦点修复，业务源、布局合同、风险保留/正式优先均不变；阴影全站迁移和前批门禁保持冻结。
 
-[失败/修后与原原生终端证据](evidence/card-lifecycle/README.md)：实际DOM反例修后通过；原12视图/16交互、原真实隔离HTTP终端四视图/双上下文CAS及新增同一reader/展开/草稿重建通过；Node11/source check及139源单文件双端执行通过。准确最终门禁与安全合并另验，不把本机CAS夹具冒生产同步。SW`card-lifecycle1`成组，APP_VER不动。回退仅本D editor/SW及相应证据回归，不撤前批和其他线，也不删原记录。未部署/重启/通知/交易，零新增费用。
+[失败/修后与原原生终端证据](evidence/card-lifecycle/README.md)：实际DOM反例修后通过；原12视图/16交互、原真实隔离HTTP终端四视图/双上下文CAS及新增同一reader/展开/草稿重建通过；Node11/source check及139源单文件双端执行通过。原f310的17检查/15317及全浏览器已成功，证据保留；因dev新增QS时钟，最终1014组合门禁另验，不将原绿灯或本机CAS夹具冒新组合/生产同步。SW`card-lifecycle1`成组，APP_VER不动。回退仅本D editor/SW及相应证据回归，不撤前批和其他线，也不删原记录。未部署/重启/通知/交易，零新增费用。
 
 ## 全站卡片与五维联动接续（2026-12-11）
 

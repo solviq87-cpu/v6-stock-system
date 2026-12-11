@@ -452,6 +452,8 @@ AUD-BACKUP-BOUNDED-READ-02：接dev477382d8，仅离线advanced-safety-operation
 独立原41：#837已正常合并67939da5，正式23/41、余18；其14878/14878及69原浏览器属于原837准确组合。原41与Radar历史成果、全部证据和运行新增合法数据保留。生产仍沿用原身份、独立恢复、完整预检及回滚门禁；本次未部署、重启、实发、交易或增加费用。
 
 <!-- CURRENT_CHECKPOINT_START -->
+D最终组合：#1013/f310准确17/17、15317/15317及全浏览器已成功但未合并；dev已新进QS#1012/7cf，现#1014正常继承DTL#1010/b25所含最新dev/QS及全部原历史（merge437708d6），两个UI批次一次新准确头必要门禁，不冒旧绿灯。核心源分别与QS69bd/DTLb25/A46299保持；只两交接冲突保双方。阶段回执已进原station-cards/ci-f310-stage.json；附332全局捕获模块错误0的反验，不重复整份出现位报告。
+
 D卡片生命周期子项DES-B-LIVE-01.a.card-lifecycle，#168/7613802774，分支design/fayo-card-lifecycle-20261211，继承冻结#1013/f310；原反例重建先dispose/stop后写与生成/替换焦点丢失已修。原实际DOM对照、12视图/16交互、原真实隔离HTTP终端4视图/两上下文CAS与原reader/展开/草稿成功重建，Node11/check、139源单文件双端通过。只editor/SW与回归/原设计规范，SW card-lifecycle1成组；准确完整门禁/合并另验，不冒上线。前批全站83入口/五维/主线/复盘及其冻结#1013原门禁不取消。
 永久状态/证据/11项逐条件与原C外阻见docs/design/fayo-terminal-20261210/LIVE_TERMINAL.md、evidence/card-lifecycle及station-cards；#168父7608059289/前批7612729087。生产与全部恢复门禁、布局后台字段/G17正式来源/核心UI算法迁移/真实正式池推送与自然成熟/真机仍原owner，本D未部署/重启/外发/交易/增费。旧组合检查点全文保留，下续准确头门禁。
 <!-- CURRENT_CHECKPOINT_END -->
