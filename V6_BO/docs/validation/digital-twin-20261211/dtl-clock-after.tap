@@ -1,0 +1,36 @@
+✔ merged replay retains provenance, cash-flow statistics and execution participation limits (17.380139ms)
+✔ offline end-to-end creates ranked research and ledger metrics without trading authorization (71.893029ms)
+✔ identical dataset produces identical fingerprint and research rank (68.239092ms)
+✔ bad OHLCV cannot enter the research pipeline (0.47432ms)
+✔ missing source cannot be presented as verified live (0.26412ms)
+✔ declared future local/source clocks cannot change the old close decision (24.483436ms)
+✔ unknown receipt, incomplete raw evidence and unreceived revisions fail closed (4.006212ms)
+✔ a delayed revision of an older observed bar is not erased by a newer usable bar (1.213822ms)
+✔ valid close receipts and legacy omitted clocks preserve deterministic isolated replay (5.101078ms)
+✔ explicit historical exclusion cannot enter scans or simulated buys (7.721605ms)
+✔ late-known membership cannot travel back to the prior close (3.474046ms)
+✔ next-open membership is checked independently of prior-close signal (9.612535ms)
+✔ membership first known after execution open blocks entry until an eligible signal (0.998613ms)
+✔ exit from selection universe does not itself prevent a lawful risk exit (1.147573ms)
+✔ legacy absence remains explicitly unknown and replay remains deterministic (2.463586ms)
+✔ paper account replays next-day execution and preserves auditable equity and signals (39.821666ms)
+✔ same history yields reproducible paper report (32.518238ms)
+✔ bad history cannot enter simulation (0.541639ms)
+✔ invalid risk settings rejected (0.408423ms)
+✔ insufficient history rejected without synthetic prices (0.285071ms)
+✔ paper account rejects malformed optional risk pause limits (1.993282ms)
+✔ optional risk limits do not invent drawdowns for an uninvested account (14.223921ms)
+✔ append-only account persists, resumes, and reproduces a complete replay (60.09209ms)
+✔ old candles cannot be silently rewritten, removed, or reassigned (19.951554ms)
+✔ tampered snapshot and report fail integrity check (16.706093ms)
+✔ account parameters cannot change during resume (11.006102ms)
+✔ account rejects undated bars instead of inventing session dates (0.442223ms)
+✔ append-only update rejects inconsistent multi-stock growth (24.778827ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 465.224585

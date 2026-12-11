@@ -3,6 +3,7 @@
 const crypto=require('node:crypto');
 const {validateDataset}=require('./historical-validation');
 const {universeObservation}=require('./historical-universe');
+const {dailyModelClock}=require('../strategy/model-evidence-clock');
 const {assertUnadjustedExecutionPriceBasis}=require('./historical-execution-price-basis');
 const {scanUniverse}=require('../strategy/universe-scanner');
 const {validateRiskLimits,evaluatePreviousCloseRisk}=require('./portfolio-risk-gate');
@@ -64,6 +65,9 @@ function replayPaperAccount(history,settings={}){
  const fingerprint=crypto.createHash('sha256').update(JSON.stringify(history)).digest('hex');
  const stocks=history.stocks.map(s=>({...s,symbol:String(s.symbol||s.code)}));
  const dates=stocks[0].bars.map((b,i)=>b.date||`day-${i}`);
+ // Reuse the model reader's declared receipt/revision contract. Omitted
+ // legacy clocks remain unverified research, never vendor certification.
+ const rawAvailability=new Map(stocks.map(s=>[s.symbol,s.bars.map(b=>dailyModelClock({...b,date:b.date??history.asOf},-Infinity,['fixture','simulated'].includes(history.source)))]));
  const cashFlows=[{day:dates[cfg.startDay],kind:"initial",amount:cfg.initialCash,balance:cfg.initialCash}],closedTrades=[];
  const positions=new Map(),orders=[],equity=[],signals=[];let cash=cfg.initialCash,peak=cash,closed=0,win=0,realized=0;let riskPauseDays=0,activeSignal=null;
  const valuation=day=>cash+[...positions.values()].reduce((sum,p)=>sum+p.qty*stocks.find(s=>s.symbol===p.symbol).bars[day].close,0);
@@ -96,10 +100,11 @@ function replayPaperAccount(history,settings={}){
    const value=entitlement(p.qty,action);p.qty=value.shares;p.entry=(p.entry-action.netCashPerShare)/action.shareMultiplier;p.cost-=value.cash;cash+=value.cash;
    cashFlows.push({day:dates[day],symbol:s.symbol,kind:'corporate-action',amount:value.cash,balance:cash});
   }
-  const snapshot=stocks.filter(s=>universeObservation(history.universeHistory,s.symbol,s.bars[previous].date).eligible).map(s=>{const b=s.bars[previous],p=s.bars[previous-1];return {...historicalStock(s,previous,history.source,ts),price:b.close,volume:b.volume};});
+  const members=stocks.filter(s=>universeObservation(history.universeHistory,s.symbol,s.bars[previous].date).eligible);
+  const snapshot=members.filter(s=>rawAvailability.get(s.symbol).slice(0,previous+1).every(at=>at<=ts)).map(s=>{const b=s.bars[previous],p=s.bars[previous-1];return {...historicalStock(s,previous,history.source,ts),price:b.close,volume:b.volume};});
   const scan=scanUniverse({stocks:snapshot,now:ts,maxAgeMs:86400000});
   const picks=scan.items.filter(x=>x.tradable).slice(0,cfg.maxPositions).map(x=>x.symbol);
-  const signalPayload={signalDate:dates[previous],executionDate:dates[day],picks,eligible:scan.eligible,source:history.source,datasetFingerprint:fingerprint,decisionMode:'offline-next-day-replay'};
+  const signalPayload={signalDate:dates[previous],executionDate:dates[day],picks,eligible:scan.eligible,inputQuality:{providedStocks:stocks.length,pointInTimeEligible:members.length,rawWindowUnavailable:members.length-snapshot.length,scannedStocks:snapshot.length},source:history.source,datasetFingerprint:fingerprint,decisionMode:'offline-next-day-replay'};
   activeSignal={...signalPayload,signalId:sha256(signalPayload)};
   signals.push({...activeSignal,canTrade:false});
   for(const s of stocks){const p=positions.get(s.symbol);if(!p)continue;

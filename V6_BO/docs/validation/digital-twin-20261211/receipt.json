@@ -1,0 +1,29 @@
+{
+  "classification": "synthetic-control-not-market-results",
+  "baseMembership": "437afa1546a85af6e246bbe8bef475115489d96b",
+  "baseClock": "366ebb9dcf26910d93ddda978900ec1c99182e00",
+  "node": "v24.22.3",
+  "canTrade": false,
+  "canNotify": false,
+  "membership": {
+    "oldPass": 1,
+    "oldFail": 5,
+    "relatedNewPass": 20
+  },
+  "clock": {
+    "oldPass": 1,
+    "oldFail": 3,
+    "relatedNewPass": 28
+  },
+  "intermediateFailure": "Initial clock control incorrectly expected inverted observedAt/sourceTimestamp-before-knownAt evidence to become valid; existing validator correctly keeps it unavailable. Corrected fixture expectations; implementation and validator contract were not relaxed.",
+  "files": {
+    "dtl-after.tap": "14d95030b29c6b6a43cc3feb031c14e0057158aeeac318d67b2840b98f645303",
+    "dtl-before.tap": "fc69b9a7d1a5222e62f3ffbe50ead5b3dd4e15588236224cbc4b238e5770a29e",
+    "dtl-clock-after.tap": "b0bd40b7cec05bfd5b2e757579af2cf087927f7b9e522f53d6e6ee375b493b30",
+    "dtl-clock-before.tap": "7864c096120ca6fe7a044a86e4b12509b1e106d4458d03be69d922fe65c7fa3a"
+  },
+  "testHashes": {
+    "paper-replay-membership.test.js": "e92a315b67f658c402aad0d5740ffc22c582558ce642e235928b69a2d9c25724",
+    "paper-replay-clock.test.js": "1419553da132ae6b8183f769fe5dbaf6221e5f8ce8cae056b1d737cf93d10684"
+  }
+}
