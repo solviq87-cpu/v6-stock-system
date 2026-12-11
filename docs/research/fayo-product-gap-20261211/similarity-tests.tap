@@ -1,0 +1,11 @@
+✔ 32 extended snapshot uses amount, relative strength, auction, intraday and same-time news with disclosed denominators (620.274004ms)
+✔ 32 later news revisions and future OHLCV cannot alter earlier similarity order (1051.363665ms)
+✔ 32 unavailable optional inputs cannot increase a candidate rank or erase failure denominators (653.364893ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2451.702205

@@ -1,0 +1,16 @@
+{
+  "mode": "offline-candidate-boundary-check",
+  "checks": [
+    "missing-market-is-unknown",
+    "registry-is-not-feed-authorization",
+    "unknown-upstream-rejected",
+    "similar-without-archive-is-unknown",
+    "missing-screen-is-not-zero-scanned",
+    "export-preserves-read-only-scope",
+    "similar-integration-gap-present"
+  ],
+  "passed": 7,
+  "localModelConfigured": false,
+  "inferenceTested": false,
+  "productionCertified": false
+}
