@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const {randomBytes} = require('node:crypto');
+const {readBoundedEvidenceBytes} = require('./bounded-evidence-json');
 
 // One instance owns physical request starts for a supplier family. Callers must
 // also put every retry and transport fallback through run(), then check the HTTP
@@ -61,7 +62,7 @@ function unavailableError(provider) {
 }
 
 function checkOwner(stat) {
-  if (typeof process.getuid === 'function' && stat.uid !== process.getuid()) throw Error('Invalid state owner');
+  if (typeof process.getuid === 'function' && Number(stat.uid) !== process.getuid()) throw Error('Invalid state owner');
 }
 
 // Validate every existing path component so a symlink cannot move private state
@@ -109,37 +110,37 @@ function readPrivateState(stateFile, {ownLock = false} = {}) {
   if (stat.isSymbolicLink() || !stat.isFile() || stat.nlink !== 1) throw Error('Invalid state file');
   checkOwner(stat);
   if ((stat.mode & 0o777) !== 0o600 || stat.size > MAX_STATE_BYTES) throw Error('Invalid state file permissions or size');
-  let descriptor;
-  try {
-    descriptor = fs.openSync(stateFile, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
-    const opened = fs.fstatSync(descriptor);
-    checkOwner(opened);
-    if (!opened.isFile() || opened.nlink !== 1 || (opened.mode & 0o777) !== 0o600 ||
-        opened.size > MAX_STATE_BYTES || opened.ino !== stat.ino || opened.dev !== stat.dev) throw Error('Invalid opened state file');
-    const input = fs.readFileSync(descriptor, 'utf8');
-    if (Buffer.byteLength(input) > MAX_STATE_BYTES) throw Error('State file too large');
-    const parsed = JSON.parse(input);
-    const version = parsed?.schemaVersion;
-    const keys = version === 2 ? ['schemaVersion', 'providers', 'legacyOther'] : ['schemaVersion', 'providers'];
-    if (!parsed || ![1, 2].includes(version) || Object.keys(parsed).some(key => !keys.includes(key)) ||
-        (version === 2 && !Object.hasOwn(parsed, 'legacyOther')) ||
-        !parsed.providers || typeof parsed.providers !== 'object' || Array.isArray(parsed.providers)) throw Error('Invalid state schema');
-    const restriction = value => {
-      if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some(key => !['blockedUntil', 'status'].includes(key)) ||
-          !Number.isSafeInteger(value.blockedUntil) || value.blockedUntil < 1 || ![403, 429].includes(value.status)) throw Error('Invalid provider state');
-      return {blockedUntil: value.blockedUntil, status: value.status};
-    };
-    const result = {};
-    for (const [family, value] of Object.entries(parsed.providers)) {
-      if (!FAMILIES.has(family)) throw Error('Invalid provider state');
-      result[family] = restriction(value);
-    }
-    // V1 cannot tell whether "other" came from a newly classified supplier.
-    // Keep this uncertainty separately; never invent a provider response.
-    const legacyOther = version === 1 ? result.other ?? null
-      : parsed.legacyOther === null ? null : restriction(parsed.legacyOther);
-    return {providers: result, legacyOther};
-  } finally { if (descriptor !== undefined) fs.closeSync(descriptor); }
+  // Reuse the evidence reader: nonblocking open, size+1 bound and path/fd
+  // identity checks prevent a changing state file from stalling all suppliers.
+  const {raw, stat: opened} = readBoundedEvidenceBytes(stateFile, {
+    maxBytes: MAX_STATE_BYTES, requireMode600: true
+  });
+  checkOwner(opened);
+  if (opened.nlink !== 1n || opened.ino !== BigInt(stat.ino) || opened.dev !== BigInt(stat.dev))
+    throw Error('Invalid opened state file');
+  const input = raw.toString('utf8');
+  if (!Buffer.from(input, 'utf8').equals(raw)) throw Error('Invalid state encoding');
+  const parsed = JSON.parse(input);
+  const version = parsed?.schemaVersion;
+  const keys = version === 2 ? ['schemaVersion', 'providers', 'legacyOther'] : ['schemaVersion', 'providers'];
+  if (!parsed || ![1, 2].includes(version) || Object.keys(parsed).some(key => !keys.includes(key)) ||
+      (version === 2 && !Object.hasOwn(parsed, 'legacyOther')) ||
+      !parsed.providers || typeof parsed.providers !== 'object' || Array.isArray(parsed.providers)) throw Error('Invalid state schema');
+  const restriction = value => {
+    if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some(key => !['blockedUntil', 'status'].includes(key)) ||
+        !Number.isSafeInteger(value.blockedUntil) || value.blockedUntil < 1 || ![403, 429].includes(value.status)) throw Error('Invalid provider state');
+    return {blockedUntil: value.blockedUntil, status: value.status};
+  };
+  const result = {};
+  for (const [family, value] of Object.entries(parsed.providers)) {
+    if (!FAMILIES.has(family)) throw Error('Invalid provider state');
+    result[family] = restriction(value);
+  }
+  // V1 cannot tell whether "other" came from a newly classified supplier.
+  // Keep this uncertainty separately; never invent a provider response.
+  const legacyOther = version === 1 ? result.other ?? null
+    : parsed.legacyOther === null ? null : restriction(parsed.legacyOther);
+  return {providers: result, legacyOther};
 }
 
 function queueError(code) {
