@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "kind": "read-only-coordination-and-dedup-not-experiment",
+  "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7617225508",
+  "checkedTarget": "V6_BO/src/core/native-strategy-daily-runner.js",
+  "checkedPrFilenames": [
+    {
+      "number": 1009,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/1009",
+      "fileCount": 41,
+      "filenames": [
+        "DEPLOYMENT.md",
+        "HANDOFF.md",
+        "V6_BO/public/nova/app.js",
+        "V6_BO/scripts/helpers/command-focus-browser.cjs",
+        "V6_BO/server.js",
+        "V6_BO/src/server/linked-intelligence-job.js",
+        "V6_BO/src/server/repair-pattern-observation-reader.js",
+        "V6_BO/src/server/research-workspace-job.js",
+        "V6_BO/tests/auth-code-boundary.test.js",
+        "V6_BO/tests/auth-code-monotonic.test.js",
+        "V6_BO/tests/feishu-server-transport.test.js",
+        "V6_BO/tests/helpers/private-otp.js",
+        "V6_BO/tests/linked-intelligence-error-boundary.test.js",
+        "V6_BO/tests/repair-pattern-private-read-bounds.test.js",
+        "V6_BO/tests/research-workspace-native-status.test.js",
+        "V6_BO/tests/research-workspace-preference-error.test.js",
+        "V6_BO/tests/view-session-entrypoints.test.js",
+        "docs/validation/fayo-independent-followup-20261210/README.md",
+        "docs/validation/fayo-independent-followup-20261210/private-worker-errors-20261211/workspace-after.txt",
+        "docs/validation/fayo-independent-followup-20261210/private-worker-errors-20261211/workspace-before.txt",
+        "docs/validation/fayo-independent-followup-20261210/runtime-read-20261211/auth-code-after.tap",
+        "docs/validation/fayo-independent-followup-20261210/runtime-read-20261211/auth-code-before.tap",
+        "docs/validation/fayo-independent-followup-20261210/runtime-read-20261211/auth-code-final-boundaries.tap",
+        "docs/validation/fayo-independent-followup-20261210/runtime-read-20261211/auth-code-result.json",
+        "docs/validation/fayo-independent-followup-20261210/runtime-read-20261211/auth-code-transition-result.json",
+        "docs/validation/fayo-independent-followup-20261210/runtime-read-20261211/ci-failure-03b.json",
+        "docs/validation/fayo-independent-followup-20261210/runtime-read-20261211/linked-error-after.tap",
+        "docs/validation/fayo-independent-followup-20261210/runtime-read-20261211/linked-error-before.json",
+        "docs/validation/fayo-independent-followup-20261210/runtime-read-20261211/modal-design-review.json",
+        "docs/validation/fayo-independent-followup-20261210/runtime-read-20261211/modal-return-after.jsonl",
+        "docs/validation/fayo-independent-followup-20261210/runtime-read-20261211/modal-return-before.txt",
+        "docs/validation/fayo-independent-followup-20261210/runtime-read-20261211/modal-ux-acceptance.tap",
+        "docs/validation/fayo-independent-followup-20261210/runtime-read-20261211/repair-public-after.tap",
+        "docs/validation/fayo-independent-followup-20261210/runtime-read-20261211/repair-public-before.tap",
+        "docs/validation/fayo-independent-followup-20261210/runtime-read-20261211/repair-read-after.tap",
+        "docs/validation/fayo-independent-followup-20261210/runtime-read-20261211/repair-read-before.tap",
+        "docs/validation/fayo-independent-followup-20261210/runtime-read-20261211/repair-read-original.json",
+        "docs/validation/fayo-independent-followup-20261210/runtime-read-20261211/view-entry-after.tap",
+        "docs/validation/fayo-independent-followup-20261210/runtime-read-20261211/view-entry-before.tap",
+        "docs/validation/fayo-independent-followup-20261210/runtime-read-20261211/workspace-native-status-after.tap",
+        "docs/validation/fayo-independent-followup-20261210/runtime-read-20261211/workspace-native-status-before.tap"
+      ],
+      "nativeTargetTouched": false
+    },
+    {
+      "number": 1018,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/1018",
+      "fileCount": 9,
+      "filenames": [
+        "DEPLOYMENT.md",
+        "HANDOFF.md",
+        "V6_BO/src/core/evolution-research-statistics.js",
+        "V6_BO/tests/qs-statistical-completeness.test.js",
+        "docs/research/qs-stat-attestation-20261211/README.md",
+        "docs/research/qs-stat-attestation-20261211/after.log.gz",
+        "docs/research/qs-stat-attestation-20261211/before.log.gz",
+        "docs/research/qs-stat-attestation-20261211/receipt.json",
+        "docs/research/qs-stat-attestation-20261211/source-check.log.gz"
+      ],
+      "nativeTargetTouched": false
+    },
+    {
+      "number": 1022,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/1022",
+      "fileCount": 10,
+      "filenames": [
+        "DEPLOYMENT.md",
+        "HANDOFF.md",
+        "V6_BO/_test_credibility_diag.js",
+        "V6_BO/docs/validation/fayo-system-health-20261210/external-patch-7616516675/README.md",
+        "V6_BO/docs/validation/fayo-system-health-20261210/external-patch-7616516675/credibility-after.tap",
+        "V6_BO/docs/validation/fayo-system-health-20261210/external-patch-7616516675/credibility-original-baseline.tap",
+        "V6_BO/docs/validation/fayo-system-health-20261210/external-patch-7616516675/p1-after.tap",
+        "V6_BO/docs/validation/fayo-system-health-20261210/external-patch-7616516675/p1-before.tap",
+        "V6_BO/server.js",
+        "V6_BO/tests/diagnostic-timer-lifecycle.test.js"
+      ],
+      "nativeTargetTouched": false
+    }
+  ],
+  "scope": "只复现/审计；原03/05/31/60，不改core/策略/registry/rootdocs，不混#1021冻结",
+  "existingControlsRead": [
+    "V6_BO/tests/phase4-native-daily-evidence.test.js",
+    "V6_BO/tests/native-strategy-daily.test.js",
+    "V6_BO/tests/fayo-d42-native-input-admission.test.js",
+    "V6_BO/tests/native-adaptive-adapter.test.js"
+  ],
+  "dedupFinding": "旧native控制已测isClosed/晚到receipt/gap与独立通道；未定位complete/final/quality.usable-fresh/revisedAt旧receipt的精确原入口组合，假设待实证。"
+}
