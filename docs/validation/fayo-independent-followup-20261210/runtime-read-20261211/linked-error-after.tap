@@ -1,0 +1,340 @@
+TAP version 13
+# Subtest: actual research calculation failures use the declared failure status and retain the error body
+ok 1 - actual research calculation failures use the declared failure status and retain the error body
+  ---
+  duration_ms: 34.825209
+  type: 'test'
+  ...
+# Subtest: both legacy JSON research routes preserve method and input limits with actual error statuses
+ok 2 - both legacy JSON research routes preserve method and input limits with actual error statuses
+  ---
+  duration_ms: 27.228702
+  type: 'test'
+  ...
+# Subtest: actual import-workbook retains the original authorized research result
+ok 3 - actual import-workbook retains the original authorized research result
+  ---
+  duration_ms: 3.924938
+  type: 'test'
+  ...
+# Subtest: actual import-workbook does not disclose a late result after revoked
+ok 4 - actual import-workbook does not disclose a late result after revoked
+  ---
+  duration_ms: 4.031985
+  type: 'test'
+  ...
+# Subtest: actual import-workbook does not disclose a late result after role-restored
+ok 5 - actual import-workbook does not disclose a late result after role-restored
+  ---
+  duration_ms: 4.837155
+  type: 'test'
+  ...
+# Subtest: actual public-factors retains the original authorized research result
+ok 6 - actual public-factors retains the original authorized research result
+  ---
+  duration_ms: 6.408009
+  type: 'test'
+  ...
+# Subtest: actual public-factors does not disclose a late result after revoked
+ok 7 - actual public-factors does not disclose a late result after revoked
+  ---
+  duration_ms: 3.706756
+  type: 'test'
+  ...
+# Subtest: actual public-factors does not disclose a late result after role-restored
+ok 8 - actual public-factors does not disclose a late result after role-restored
+  ---
+  duration_ms: 3.62569
+  type: 'test'
+  ...
+# Subtest: actual adaptive-latest retains the original authorized research result
+ok 9 - actual adaptive-latest retains the original authorized research result
+  ---
+  duration_ms: 3.806712
+  type: 'test'
+  ...
+# Subtest: actual adaptive-latest does not disclose a late result after revoked
+ok 10 - actual adaptive-latest does not disclose a late result after revoked
+  ---
+  duration_ms: 3.981312
+  type: 'test'
+  ...
+# Subtest: actual adaptive-latest does not disclose a late result after role-restored
+ok 11 - actual adaptive-latest does not disclose a late result after role-restored
+  ---
+  duration_ms: 3.846926
+  type: 'test'
+  ...
+# Subtest: actual adaptive-market retains the original authorized research result
+ok 12 - actual adaptive-market retains the original authorized research result
+  ---
+  duration_ms: 4.024992
+  type: 'test'
+  ...
+# Subtest: actual adaptive-market does not disclose a late result after revoked
+ok 13 - actual adaptive-market does not disclose a late result after revoked
+  ---
+  duration_ms: 4.25612
+  type: 'test'
+  ...
+# Subtest: actual adaptive-market does not disclose a late result after role-restored
+ok 14 - actual adaptive-market does not disclose a late result after role-restored
+  ---
+  duration_ms: 4.883138
+  type: 'test'
+  ...
+# Subtest: actual complete-run retains the original authorized research result
+ok 15 - actual complete-run retains the original authorized research result
+  ---
+  duration_ms: 7.055908
+  type: 'test'
+  ...
+# Subtest: actual complete-run does not disclose a late result after revoked
+ok 16 - actual complete-run does not disclose a late result after revoked
+  ---
+  duration_ms: 4.827429
+  type: 'test'
+  ...
+# Subtest: actual complete-run does not disclose a late result after role-restored
+ok 17 - actual complete-run does not disclose a late result after role-restored
+  ---
+  duration_ms: 5.503024
+  type: 'test'
+  ...
+# Subtest: actual learning-runtime retains the original authorized research result
+ok 18 - actual learning-runtime retains the original authorized research result
+  ---
+  duration_ms: 4.270084
+  type: 'test'
+  ...
+# Subtest: actual learning-runtime does not disclose a late result after revoked
+ok 19 - actual learning-runtime does not disclose a late result after revoked
+  ---
+  duration_ms: 4.209472
+  type: 'test'
+  ...
+# Subtest: actual learning-runtime does not disclose a late result after role-restored
+ok 20 - actual learning-runtime does not disclose a late result after role-restored
+  ---
+  duration_ms: 4.12141
+  type: 'test'
+  ...
+# Subtest: actual stock-observation-status retains the original authorized research result
+ok 21 - actual stock-observation-status retains the original authorized research result
+  ---
+  duration_ms: 4.796673
+  type: 'test'
+  ...
+# Subtest: actual stock-observation-status does not disclose a late result after revoked
+ok 22 - actual stock-observation-status does not disclose a late result after revoked
+  ---
+  duration_ms: 3.504107
+  type: 'test'
+  ...
+# Subtest: actual stock-observation-status does not disclose a late result after role-restored
+ok 23 - actual stock-observation-status does not disclose a late result after role-restored
+  ---
+  duration_ms: 4.535179
+  type: 'test'
+  ...
+# Subtest: actual public-sectors retains the original authorized research result
+ok 24 - actual public-sectors retains the original authorized research result
+  ---
+  duration_ms: 4.630132
+  type: 'test'
+  ...
+# Subtest: actual public-sectors does not disclose a late result after revoked
+ok 25 - actual public-sectors does not disclose a late result after revoked
+  ---
+  duration_ms: 3.903917
+  type: 'test'
+  ...
+# Subtest: actual public-sectors does not disclose a late result after role-restored
+ok 26 - actual public-sectors does not disclose a late result after role-restored
+  ---
+  duration_ms: 3.966261
+  type: 'test'
+  ...
+# Subtest: actual observe-stock retains the original authorized research result
+ok 27 - actual observe-stock retains the original authorized research result
+  ---
+  duration_ms: 4.244466
+  type: 'test'
+  ...
+# Subtest: actual observe-stock does not disclose a late result after revoked
+ok 28 - actual observe-stock does not disclose a late result after revoked
+  ---
+  duration_ms: 4.947542
+  type: 'test'
+  ...
+# Subtest: actual observe-stock does not disclose a late result after role-restored
+ok 29 - actual observe-stock does not disclose a late result after role-restored
+  ---
+  duration_ms: 3.718671
+  type: 'test'
+  ...
+# Subtest: actual stock-observations retains the original authorized research result
+ok 30 - actual stock-observations retains the original authorized research result
+  ---
+  duration_ms: 4.018729
+  type: 'test'
+  ...
+# Subtest: actual stock-observations does not disclose a late result after revoked
+ok 31 - actual stock-observations does not disclose a late result after revoked
+  ---
+  duration_ms: 4.44221
+  type: 'test'
+  ...
+# Subtest: actual stock-observations does not disclose a late result after role-restored
+ok 32 - actual stock-observations does not disclose a late result after role-restored
+  ---
+  duration_ms: 4.586607
+  type: 'test'
+  ...
+# Subtest: actual sector-capture-relations retains the original authorized research result
+ok 33 - actual sector-capture-relations retains the original authorized research result
+  ---
+  duration_ms: 4.120205
+  type: 'test'
+  ...
+# Subtest: actual sector-capture-relations does not disclose a late result after revoked
+ok 34 - actual sector-capture-relations does not disclose a late result after revoked
+  ---
+  duration_ms: 3.917786
+  type: 'test'
+  ...
+# Subtest: actual sector-capture-relations does not disclose a late result after role-restored
+ok 35 - actual sector-capture-relations does not disclose a late result after role-restored
+  ---
+  duration_ms: 3.701549
+  type: 'test'
+  ...
+# Subtest: actual linked-intelligence retains the original authorized research result
+ok 36 - actual linked-intelligence retains the original authorized research result
+  ---
+  duration_ms: 4.336812
+  type: 'test'
+  ...
+# Subtest: actual linked-intelligence does not disclose a late result after revoked
+ok 37 - actual linked-intelligence does not disclose a late result after revoked
+  ---
+  duration_ms: 3.995483
+  type: 'test'
+  ...
+# Subtest: actual linked-intelligence does not disclose a late result after role-restored
+ok 38 - actual linked-intelligence does not disclose a late result after role-restored
+  ---
+  duration_ms: 4.198722
+  type: 'test'
+  ...
+# Subtest: actual stock-memory retains the original authorized research result
+ok 39 - actual stock-memory retains the original authorized research result
+  ---
+  duration_ms: 4.004528
+  type: 'test'
+  ...
+# Subtest: actual stock-memory does not disclose a late result after revoked
+ok 40 - actual stock-memory does not disclose a late result after revoked
+  ---
+  duration_ms: 5.229534
+  type: 'test'
+  ...
+# Subtest: actual stock-memory does not disclose a late result after role-restored
+ok 41 - actual stock-memory does not disclose a late result after role-restored
+  ---
+  duration_ms: 4.322492
+  type: 'test'
+  ...
+# Subtest: actual public-context retains the original authorized research result
+ok 42 - actual public-context retains the original authorized research result
+  ---
+  duration_ms: 5.181513
+  type: 'test'
+  ...
+# Subtest: actual public-context does not disclose a late result after revoked
+ok 43 - actual public-context does not disclose a late result after revoked
+  ---
+  duration_ms: 5.908803
+  type: 'test'
+  ...
+# Subtest: actual public-context does not disclose a late result after role-restored
+ok 44 - actual public-context does not disclose a late result after role-restored
+  ---
+  duration_ms: 4.050378
+  type: 'test'
+  ...
+# Subtest: serialization cannot commit a private result after either permission or role changes
+ok 45 - serialization cannot commit a private result after either permission or role changes
+  ---
+  duration_ms: 2.55956
+  type: 'test'
+  ...
+# Subtest: closed response never serializes a result or performs a second write
+ok 46 - closed response never serializes a result or performs a second write
+  ---
+  duration_ms: 0.420075
+  type: 'test'
+  ...
+# Subtest: unserializable results reveal no private exception and authorization denial takes precedence
+ok 47 - unserializable results reveal no private exception and authorization denial takes precedence
+  ---
+  duration_ms: 2.788412
+  type: 'test'
+  ...
+# Subtest: native worker failures never expose private paths through the original research reply
+ok 48 - native worker failures never expose private paths through the original research reply
+  ---
+  duration_ms: 89.420719
+  type: 'test'
+  ...
+# Subtest: original literal input guidance remains useful at the actual worker boundary
+ok 49 - original literal input guidance remains useful at the actual worker boundary
+  ---
+  duration_ms: 363.182288
+  type: 'test'
+  ...
+# Subtest: successful linked research and empty private memory retain their original results and read-only behavior
+ok 50 - successful linked research and empty private memory retain their original results and read-only behavior
+  ---
+  duration_ms: 242.364983
+  type: 'test'
+  ...
+# Subtest: connector preserves stock order, original unknown domains and empirical forecasts without promoting
+ok 51 - connector preserves stock order, original unknown domains and empirical forecasts without promoting
+  ---
+  duration_ms: 97.003997
+  type: 'test'
+  ...
+# Subtest: zero is known outflow condition false; missing/wrong stock/future source evidence remain unknown
+ok 52 - zero is known outflow condition false; missing/wrong stock/future source evidence remain unknown
+  ---
+  duration_ms: 144.79012
+  type: 'test'
+  ...
+# Subtest: untrusted public metadata is projected and pool ratios require actual disjoint complete rows
+ok 53 - untrusted public metadata is projected and pool ratios require actual disjoint complete rows
+  ---
+  duration_ms: 1.533683
+  type: 'test'
+  ...
+# Subtest: explicit persistence stores full raw history and causal context without changing forecasts
+ok 54 - explicit persistence stores full raw history and causal context without changing forecasts
+  ---
+  duration_ms: 93.666428
+  type: 'test'
+  ...
+# Subtest: invalid duplicate symbols and worker invalid inputs fail without publishing memory
+ok 55 - invalid duplicate symbols and worker invalid inputs fail without publishing memory
+  ---
+  duration_ms: 87.816019
+  type: 'test'
+  ...
+1..55
+# tests 55
+# suites 0
+# pass 55
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 800.25604

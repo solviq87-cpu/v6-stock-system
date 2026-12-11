@@ -22601,7 +22601,8 @@ function _genCode() {
   return '';
 }
 function _sweepCodes() {
-  const now = Date.now();
+  let now;try { now = Date.now(); } catch { AUTH_CODES.clear();return; }
+  if (!Number.isSafeInteger(now) || now < 0 || now > 8e15) { AUTH_CODES.clear();return; }
   for (const [c, v] of AUTH_CODES) if (!v || v.exp <= now) AUTH_CODES.delete(c);
 }
 function authCodeAccountBinding() {
@@ -22613,13 +22614,22 @@ function authCodeAccountBinding() {
 }
 function currentAuthCode(code) {
   if (typeof code !== 'string' || !/^\d{6}$/.test(code)) return null;
-  const grant = AUTH_CODES.get(code), now = Date.now();
-  if (!grant || !Number.isSafeInteger(grant.issuedAt) || now < grant.issuedAt ||
+  const grant = AUTH_CODES.get(code);
+  if (!grant) return null;
+  let now;try { now = Date.now(); } catch { AUTH_CODES.delete(code);return null; }
+  if (!Number.isSafeInteger(now) || !Number.isSafeInteger(grant.issuedAt) || now < grant.issuedAt ||
       !Number.isSafeInteger(grant.exp) || now >= grant.exp || grant.exp - grant.issuedAt !== 300000 ||
-      grant.purpose !== 'new-device' || typeof grant.isCurrent !== 'function') return null;
+      grant.purpose !== 'new-device' || typeof grant.isCurrent !== 'function') {
+    // An observed expiry or clock failure must not revive after wall recovery.
+    AUTH_CODES.delete(code);return null;
+  }
   try {
-    const active = grant.isCurrent(), completedAt = Date.now();
-    return active === true && AUTH_CODES.get(code) === grant && completedAt >= now && completedAt < grant.exp ? grant : null;
+    const active = grant.isCurrent();
+    let completedAt;try { completedAt = Date.now(); } catch { AUTH_CODES.delete(code);return null; }
+    if (!Number.isSafeInteger(completedAt) || completedAt < now || completedAt >= grant.exp) {
+      AUTH_CODES.delete(code);return null;
+    }
+    return active === true && AUTH_CODES.get(code) === grant ? grant : null;
   } catch { return null; }
 }
 // 设备台账按 IP 归类：同一个 IP = 同一台电脑/同一个网络出口，统一折叠成一组，
@@ -25978,13 +25988,27 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     } catch {}
     if (!code || !account || !Number.isSafeInteger(authorityEpoch))
       return json(res, { ok: false, error: '当前无法安全生成授权码，请稍后重试' });
-    const issuedAt = Date.now(), expiresAt = issuedAt + 5 * 60 * 1000;
+    let issuedAt, issuedMonotonic;
+    try { issuedAt = Date.now();issuedMonotonic = require('node:perf_hooks').performance.now(); } catch {}
+    if (!Number.isSafeInteger(issuedAt) || issuedAt < 0 || issuedAt > 8e15 - 300000 ||
+        !Number.isFinite(issuedMonotonic) || issuedMonotonic < 0 || issuedMonotonic > 8e15 - 300000)
+      return json(res, { ok: false, error: '当前无法安全生成授权码，请稍后重试' });
+    const expiresAt = issuedAt + 5 * 60 * 1000, expiresMonotonic = issuedMonotonic + 300000;
+    let clockLive = true, lastWall = issuedAt, lastMonotonic = issuedMonotonic;
+    const clockCurrent = () => {
+      let wall, monotonic;
+      try { wall = Date.now();monotonic = require('node:perf_hooks').performance.now(); } catch {}
+      if (!clockLive || !Number.isSafeInteger(wall) || wall < lastWall || wall >= expiresAt ||
+          !Number.isFinite(monotonic) || monotonic < lastMonotonic || monotonic >= expiresMonotonic)
+        return clockLive = false;
+      lastWall = wall;lastMonotonic = monotonic;return true;
+    };
     const grant = { role, issuedAt, exp: expiresAt, purpose:'new-device', by: clientIp(req), name: '授权码登录' };
-    grant.isCurrent = () => AUTH_CODES.get(code) === grant && grant.issuedAt === issuedAt &&
+    grant.isCurrent = () => clockCurrent() && AUTH_CODES.get(code) === grant && grant.issuedAt === issuedAt &&
       grant.exp === expiresAt && grant.role === role && grant.purpose === 'new-device' &&
-      Date.now() >= issuedAt && Date.now() < expiresAt && S.config?.pushRole !== 'replica' && !isReplica() &&
+      S.config?.pushRole !== 'replica' && !isReplica() &&
       require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion() === authorityEpoch &&
-      authCodeAccountBinding() === account && isEditorReq(req, tok);
+      authCodeAccountBinding() === account && isEditorReq(req, tok) && clockCurrent();
     AUTH_CODES.set(code, grant);
     // 同时推到手机：人在电脑前操作时，手机上也能直接看到这 6 位数
     try {

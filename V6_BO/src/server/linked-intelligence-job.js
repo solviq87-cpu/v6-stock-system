@@ -1,6 +1,19 @@
 'use strict';
 const {Worker,isMainThread,parentPort,workerData}=require('node:worker_threads');
 const workerBudget=require('./worker-admission-budget');
+// Only original literal validation messages may cross the private worker's
+// HTTP boundary. Native parser/filesystem errors can contain archive contents
+// and absolute paths, even when the editor remains authorized.
+const validationMessages=new Set([
+ '需要不晚于当前的明确研究时点','需要1至20只股票','股票代码必须为唯一六位代码',
+ 'persist必须为布尔值','研究记忆尚未配置','需要明确、递增且无重复的交易日历',
+ '股票代码或历史上限无效','历史来源或研究证据存在冲突','历史证券身份不一致',
+ 'K线日期无效、重复或倒序','历史K线来源或完成状态存在冲突','OHLCV无效',
+ '成交额无效','价格口径不一致','历史提供者不一致','决策时间或最少样本数无效',
+ 'K线日期不在显式交易日历','股票代码无效','历史查询上限或时间无效',
+ '研究时点或样本门槛无效','股票代码或历史数量无效','需要明确递增且无重复的交易日历',
+ '历史OHLCV或日期无效','历史价格口径或来源不一致'
+]);
 let active=false;
 function runLinkedIntelligenceJob(payload,{memoryRoot,action='analyze'}={}){
  if(active)return Promise.resolve({ok:false,error:'联动研究任务正在运行'});
@@ -25,6 +38,7 @@ if(!isMainThread&&workerData?.kind==='linked-intelligence'){
    :require('../core/linked-market-intelligence').buildLinkedIntelligence(workerData.payload,{memoryRoot:workerData.memoryRoot});
   parentPort.postMessage({ok:true,result});
  }
- catch(e){parentPort.postMessage({ok:false,error:String(e.message).slice(0,160)});}
+ catch(e){parentPort.postMessage({ok:false,error:validationMessages.has(e?.message)?e.message:
+  '联动研究输入或私有档案校验失败，原记录保留'});}
 }
 module.exports={runLinkedIntelligenceJob};

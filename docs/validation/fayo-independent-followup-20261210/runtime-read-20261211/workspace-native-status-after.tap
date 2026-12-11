@@ -1,0 +1,17 @@
+# Original SHA256 3e80cb1dc832a0c9119404251cfee33d2d9f267e8ea42eaece93e153fac99de3; checkout prefix/trailing whitespace normalized, failure/counts retained
+TAP version 13
+# Subtest: a private path containing conflict never turns a native storage failure into a revision conflict
+ok 1 - a private path containing conflict never turns a native storage failure into a revision conflict
+  ---
+  duration_ms: 191.071
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 276.457588

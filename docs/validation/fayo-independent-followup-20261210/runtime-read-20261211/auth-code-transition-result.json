@@ -1,0 +1,24 @@
+{
+  "sourceSha256": "6168f675234a946dd3ad8e29e2f53ea80f25f67d2137bfdf8bb6c91d7c58ef52",
+  "fixtureSha256": "c5329726230eeea91ddd0ce7474cfaf8f211aaa18e51152f6326838935d4096d",
+  "syntheticOnly": true,
+  "networkCalls": 0,
+  "originalTestsRegistered": 0,
+  "deviceConfirmationBoundary": "original isolated fixture accepts confirmation",
+  "rows": [
+    {
+      "mode": "observed-intermediate-wall-rollback",
+      "beforeGuard": true,
+      "afterGuard": true,
+      "redeemAccepted": true,
+      "isolatedDevicesIssued": 1
+    },
+    {
+      "mode": "observed-wall-expiry-then-rollback",
+      "expiredGuard": false,
+      "revivedGuard": true,
+      "redeemAccepted": true,
+      "isolatedDevicesIssued": 1
+    }
+  ]
+}

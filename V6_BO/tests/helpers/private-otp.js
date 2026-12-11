@@ -34,7 +34,11 @@ function routeFixture(options = {}) {
     isEditorReq: (req,tok) => (tok || req.__tok) === 'editor' && state.role === 'edit',
     feishuSecReady: () => !!state.privateId, isReplica: () => !state.primary,
     userConfigStore:{verify:()=>{if(!state.storeAvailable)throw Error('isolated configuration unavailable');return state.storeRevision;}},
-    require(name){if(name==='./src/research/shortline-notice-scheduler')return {noticeAuthorityVersion:()=>state.epoch};throw Error('unexpected dependency '+name);},
+    require(name){
+      if(name==='./src/research/shortline-notice-scheduler')return {noticeAuthorityVersion:()=>state.epoch};
+      if(name==='node:perf_hooks')return require('node:perf_hooks');
+      throw Error('unexpected dependency '+name);
+    },
     feishuChannel: () => ({ id:state.privateId, secret:'fixture-signing-key', revision:state.revision }),
     pushVerifyCode: (code,minutes,callback,label) => { h.outbox.push({ code, minutes, callback, label }); return true; },
     json: (_, value) => value };

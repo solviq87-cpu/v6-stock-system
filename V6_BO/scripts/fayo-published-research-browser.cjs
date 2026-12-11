@@ -1,0 +1,67 @@
+'use strict';
+// Native authenticated workspace, original local HTTP server and real public
+// derived publications. Never acquire data, calculate studies or send messages.
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),assert=require('node:assert/strict'),{createHash}=require('node:crypto');
+const {chromium}=require('playwright'),{createFixture}=require('../tests/helpers/v6-studio-fixture');
+const out=process.env.FAYO_PUBLICATIONS_QA_DIR||(process.env.V6_UI_QA_DIR?path.join(process.env.V6_UI_QA_DIR,'published-research'):fs.mkdtempSync(path.join(os.tmpdir(),'fayo-publications-')));
+(async()=>{
+ fs.mkdirSync(out,{recursive:true});let browser,fixture;const report={scope:'native isolated HTTP with actual public QS/DTL derived publications; not production or physical devices',views:[],errors:[]};
+ try{
+  fixture=await createFixture({count:0});const origin='http://127.0.0.1:'+fixture.port;
+  const {PUBLISHED_RESEARCH}=await import('../public/nova/published-research-data.mjs');
+  browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
+  for(const width of [390,1440])for(const theme of ['light','dark']){
+   const context=await browser.newContext({viewport:{width,height:1000},serviceWorkers:'block',acceptDownloads:true,colorScheme:theme});
+   await context.addInitScript(({token,theme})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');localStorage.setItem('fayo-ui-theme-v2',theme);},{token:fixture.token,theme});
+   const page=await context.newPage(),requests=[];page.on('pageerror',e=>report.errors.push(e.message));page.on('request',r=>{if(new URL(r.url()).pathname.startsWith('/api/')){let action=null;try{action=r.postDataJSON()?.action||null;}catch{}requests.push({method:r.method(),path:new URL(r.url()).pathname,action});}});
+   await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+   await page.goto(origin+(width===390?'/m':'/')+'#/lab/evolution');await page.locator('.fy-evolution').waitFor();
+   await page.waitForFunction(()=>[...document.querySelectorAll('.fy-evolution button')].some(b=>b.textContent==='保存双端布局'&&!b.disabled));
+   const panel=page.locator('[data-published-research]');await panel.locator(':scope>summary').click();await page.waitForFunction(()=>document.querySelector('[data-published-research]')?.dataset.publicationStatus==='ready');
+   await panel.getByRole('button',{name:'仅在本目录查看全部证券',exact:true}).click();assert.equal(await panel.locator('.fy-publication-card:visible').count(),2);
+   assert.equal(await panel.locator('[data-publication-field]').count(),60);assert.match(await panel.innerText(),/独立共振/);
+   const qs=panel.locator('[data-publication-id="QS-REAL-OHLC-01"]'),dtl=panel.locator('[data-publication-id="DTL80-40-capacity"]');
+   assert.equal(await qs.locator('tbody tr').count(),5);assert.equal(await dtl.locator('tbody tr').count(),9);assert.match(await dtl.locator('tbody tr').nth(1).innerText(),/119\s+15\s+104\s+72,400/);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+   await panel.getByLabel('封存研究执行线').selectOption('QS');assert.equal(await dtl.isVisible(),false);assert.equal(await qs.isVisible(),true);
+   await qs.getByText('完整中文展示合同 · 30 项',{exact:true}).click();await panel.getByLabel('检索原研究字段').fill('缺失样本');
+   assert.equal(await qs.locator('[data-publication-field]:visible').count(),1);assert.match(await qs.locator('[data-publication-field]:visible').innerText(),/未知而非零/);await panel.getByLabel('检索原研究字段').fill('');
+   const pending=page.waitForEvent('download');await qs.getByRole('button',{name:'下载原发布正文（保留原字节）',exact:true}).click();const download=await pending,file=path.join(out,'original-'+width+'-'+theme+'.json');await download.saveAs(file);
+   assert.equal(createHash('sha256').update(fs.readFileSync(file)).digest('hex'),PUBLISHED_RESEARCH[0].sha256);
+   await panel.getByLabel('封存研究执行线').selectOption('all');await qs.getByText('完整中文展示合同 · 30 项',{exact:true}).click();
+   await page.evaluate(()=>{const label=document.createElement('p');label.dataset.publicationQa='true';label.textContent='隔离原生页面 · 封存研究为原公开成果，非当前行情';document.body.prepend(label);document.activeElement?.blur();window.scrollTo(0,0);});
+   await page.screenshot({path:path.join(out,`${width}-${theme}.png`),fullPage:true});
+   await page.locator('[data-publication-qa]').evaluate(e=>e.remove());
+   // A prior cutoff cannot acquire a later retrospective publication. Merely
+   // changing the scope masks it immediately, before another API read finishes.
+   const at=page.getByLabel('历史时点（北京时间）',{exact:true});await at.fill('2026-11-30T23:00');await at.dispatchEvent('change');
+   assert.equal(await panel.locator('.fy-publication-card:visible').count(),0);assert.match(await panel.locator('[role=status]').innerText(),/之后才提交或收录/);
+   await at.fill('');await at.dispatchEvent('change');const symbol=page.getByLabel('研究证券代码',{exact:true});await symbol.fill('600001');await symbol.dispatchEvent('change');assert.equal(await panel.locator('.fy-publication-card:visible').count(),0);
+   await panel.getByRole('button',{name:'仅在本目录查看全部证券',exact:true}).click();assert.equal(await panel.locator('.fy-publication-card:visible').count(),2);
+   assert.equal(requests.filter(r=>r.method!=='GET').length,0,'passive archive reading never writes, scans or sends');
+   await qs.getByRole('button',{name:'查看当前证券 600000',exact:true}).click();await page.getByRole('button',{name:'关闭股票研究面板',exact:true}).click();
+   assert.ok(requests.filter(r=>r.method!=='GET').every(r=>r.path==='/api/research/shortline'&&r.action==='v6:sync'),'explicit current-security detail retains only its original observation action');
+   report.views.push({width,theme,originalContracts:60,originalQSRows:5,originalDTLGroups:9,bodyDownloadHash:true,sourceWindowSeparated:true,olderCutoffBlocked:true,securityScope:true,overflow:false,passiveArchiveWrites:0,explicitSecurityUsesOriginalObservation:true});await context.close();
+  }
+  // Independent replacement/role/abort, using the same real modules and exact
+  // publications, without relying on the surrounding live report.
+  const page=await browser.newPage();await page.goto(origin+'/');
+  await page.evaluate(async()=>{
+   const {createPublishedResearch}=await import('/nova/published-research-view.mjs'),controller=new AbortController();
+   const ctx={role:'edit',canEdit:true,signal:controller.signal},view=createPublishedResearch(ctx);document.body.replaceChildren(view.node);view.node.open=true;window.publicationQA={ctx,view,abort:()=>controller.abort()};
+  });await page.waitForFunction(()=>document.querySelector('[data-published-research]')?.dataset.publicationStatus==='ready');
+  const replacement=await page.evaluate(async()=>{
+   const {PUBLISHED_RESEARCH}=await import('/nova/published-research-data.mjs'),{view}=publicationQA;
+   const before=document.querySelector('.fy-publication-card'),input=view.node.querySelector('input');input.value='缺失';input.focus();
+   const same=await view.replace(structuredClone(PUBLISHED_RESEARCH));
+   const stable=document.querySelector('.fy-publication-card')===before&&input.value==='缺失'&&document.activeElement===input;
+   const bad=structuredClone(PUBLISHED_RESEARCH);bad[0].body+=' ';const rejected=await view.replace(bad)===false;
+   const kept=document.querySelector('.fy-publication-card')===before&&document.querySelectorAll('.fy-publication-card').length===2;
+   const rejectedAgain=await view.replace(bad)===false;
+   const replaced=await view.replace([PUBLISHED_RESEARCH[1]]);
+   return {same,stable,rejected,kept,rejectedAgain,replaced,remaining:document.querySelectorAll('.fy-publication-card').length};
+  });assert.deepEqual(replacement,{same:true,stable:true,rejected:true,kept:true,rejectedAgain:true,replaced:true,remaining:1});report.replacement=replacement;
+  await page.evaluate(()=>{publicationQA.ctx.role='view';publicationQA.view.refresh();});assert.equal(await page.locator('.fy-publication-card').count(),0);assert.equal(await page.locator('[data-published-research]').isVisible(),false);await page.evaluate(()=>publicationQA.abort());await page.close();
+  assert.deepEqual(report.errors,[]);report.independentComponentRevocation=true;fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({views:report.views.length,errors:report.errors,independentComponentRevocation:true,out}));
+ }finally{await browser?.close();await fixture?.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

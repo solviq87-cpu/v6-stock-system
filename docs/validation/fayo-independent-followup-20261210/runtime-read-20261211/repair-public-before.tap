@@ -1,0 +1,36 @@
+TAP version 13
+# Subtest: actual retained raw-source FIFO reaches the public repair reader and stays unavailable
+not ok 1 - actual retained raw-source FIFO reaches the public repair reader and stays unavailable
+  ---
+  duration_ms: 5032.040475
+  type: 'test'
+  location: '/workspace/fayo-repair-source-proof/V6_BO/tests/repair-pattern-private-read-bounds.test.js:105:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    the original validated chain must not hide a blocking raw-source read
+    + actual - expected
+
+    + 'ETIMEDOUT'
+    - undefined
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  actual: 'ETIMEDOUT'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-repair-source-proof/V6_BO/tests/repair-pattern-private-read-bounds.test.js:120:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# {"originalChainVerified":true,"sourceOpenReached":true,"sourcePathExamined":null,"publicResultUnavailable":null,"childTimedOut":true}
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5157.312746

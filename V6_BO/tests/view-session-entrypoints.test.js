@@ -2,7 +2,12 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
 const s=fs.readFileSync(path.join(__dirname,'..','server.js'),'utf8');
 const trust=s.slice(s.indexOf("if (p === '/api/lock/trust'"),s.indexOf("if (p === '/api/lock/devices'"));
-const redeem=s.slice(s.indexOf("_dt = issueDevice("),s.indexOf("AUTH_CODES.delete(code);"));
+const redeemStart=s.indexOf("if (p === '/api/auth/redeem'");
+assert.ok(redeemStart>=0,'original redeem route exists');
+const deviceStart=s.indexOf("_dt = issueDevice(",redeemStart);
+const consumeEnd=s.indexOf("AUTH_CODES.delete(code);",deviceStart);
+assert.ok(deviceStart>redeemStart&&consumeEnd>deviceStart,'original device issue precedes code consumption');
+const redeem=s.slice(deviceStart,consumeEnd);
 assert.match(trust,/token: issueToken\(role, dt\)/);
 assert.match(redeem,/_tk = issueToken\(hit\.role, _dt\)/);
 assert.doesNotMatch(trust,/token: issueToken\(role\)/);

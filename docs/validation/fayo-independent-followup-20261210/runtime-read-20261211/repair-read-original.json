@@ -1,0 +1,70 @@
+{
+  "sourceSha256": "4e81e23e13e93401170124d6221cd379b6a974c8b8c8bfc401ac7fea663e339e",
+  "syntheticOnly": true,
+  "networkCalls": 0,
+  "originalTestsRegistered": 0,
+  "rows": [
+    {
+      "mode": "growth-after-fstat",
+      "maximum": 524288,
+      "initialBytes": 14,
+      "actualReadBytes": 524289,
+      "helperAccepted": false,
+      "returnedOriginalOpenedBytes": false,
+      "pathNowDifferent": false,
+      "finalRejected": true,
+      "rejection": "原观察档案读取不完整",
+      "businessAcceptanceCertified": false
+    },
+    {
+      "mode": "replace-after-fstat",
+      "maximum": 524288,
+      "initialBytes": 14,
+      "actualReadBytes": 14,
+      "helperAccepted": true,
+      "returnedOriginalOpenedBytes": true,
+      "pathNowDifferent": true,
+      "finalRejected": false,
+      "rejection": null,
+      "businessAcceptanceCertified": false
+    },
+    {
+      "mode": "growth-after-fstat",
+      "maximum": 2097152,
+      "initialBytes": 14,
+      "actualReadBytes": 2097153,
+      "helperAccepted": false,
+      "returnedOriginalOpenedBytes": false,
+      "pathNowDifferent": false,
+      "finalRejected": true,
+      "rejection": "原观察档案读取不完整",
+      "businessAcceptanceCertified": false
+    },
+    {
+      "mode": "replace-after-fstat",
+      "maximum": 2097152,
+      "initialBytes": 14,
+      "actualReadBytes": 14,
+      "helperAccepted": true,
+      "returnedOriginalOpenedBytes": true,
+      "pathNowDifferent": true,
+      "finalRejected": false,
+      "rejection": null,
+      "businessAcceptanceCertified": false
+    },
+    {
+      "mode": "original-owner-read-only-mode",
+      "permissions": "0400",
+      "helperAccepted": true
+    },
+    {
+      "mode": "initial-fifo",
+      "timeoutMs": 1000,
+      "errorCode": "ETIMEDOUT",
+      "signal": "SIGTERM",
+      "originalOpenReached": true,
+      "nonblocking": false,
+      "completedOrRejected": false
+    }
+  ]
+}
