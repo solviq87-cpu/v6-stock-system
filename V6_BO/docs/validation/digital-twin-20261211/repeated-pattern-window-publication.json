@@ -1,0 +1,19 @@
+{
+  "files": {
+    "repeated-pattern-window-plan.json": "3345d929e299b515430e74eced1c1103a7c9c43004ed2b91e81aa2d30c5b6769",
+    "check-repeated-pattern-window.py": "c86bb9054b4428e145bcb5c5f022e779e8d35d42d035510e87a47487eae05fbb",
+    "repeated-pattern-window-run-receipt.json": "7e11c8c84a79e85cbb21c6964d0a3e21d1a9699011539fe198d21f44b579707d",
+    "verify-repeated-pattern-window.py.stdout.txt": "aa0a4090e38d93a30b70b7e70b3d338dd17d870bef1ae65d65387087b99ed9d7",
+    "repeated-pattern-window-independent.json": "d3652ea2dfcdeb6aa402d446671029c846305aad5106061ff5cf223d9b7f5214",
+    "verify-repeated-pattern-window.py": "c2a5e22d901ae561fd2a947193ba2d167f158c6aaf5ea35073ea47a842a15fb8",
+    "repeated-pattern-window-result.json": "16ff2466ce9d10ea287d7a36fc5153e2532140dc237c504dabd127d8fc3016a5",
+    "repeated-pattern-window.py.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "repeated-pattern-window.py": "321cbbb7f9be56822e9295cfc2c5d5c3d257056247377cc12a53cf54ea9e6396",
+    "repeated-pattern-window.py.stdout.txt": "ae99df3f1755e58d51e67be25431c17894a590aa4f5115fa25e288f49c42860c",
+    "verify-repeated-pattern-window.py.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "REPEATED_PATTERN_WINDOW.md": "73464589eeee76bd4ec5714f3ca7baec26c415efa81eaa3b4dbd02d128ff2ed5"
+  },
+  "classification": "one-actual-grouping-and-one-independent-check-preserved",
+  "formalAcceptanceClaimed": false,
+  "parentCommit": "21be31b5"
+}

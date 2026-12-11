@@ -1,0 +1,1 @@
+{"patterns": 5, "groups": 50, "labelsReused": 600, "originalStrategyCalls": 0, "originalPriceLabelRecomputations": 0}
