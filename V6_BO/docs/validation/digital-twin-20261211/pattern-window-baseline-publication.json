@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "kind": "derived-only-public-projection-no-computation-rerun",
+  "rawOHLCVRowsRepublished": false,
+  "dataLayer": "price-only-unverified",
+  "runtimeIntermediate": {
+    "file": "pattern-window-baseline-runtime-result.json.gz",
+    "uncompressedSha256": "dd5f96a1ce1da6d9361ce015690a2d4330b21bc8ecac1285a6f37e9c104562f3",
+    "compressedSha256": "a8c590ea98ce19ef658ff058bc111545178da8301603172298244d282af119cc",
+    "publiclyRepublished": false
+  },
+  "originalIndependentCheckState": "matched",
+  "originalMismatchCount": 0,
+  "publicProjectionFingerprint": "0e250d71ba3f490f45c85a15451d3750a53ae563aae62fa054e3c53de20dc31f",
+  "omittedOriginalPriceFieldInstances": 1813,
+  "finalPublicBodyCheck": {
+    "readBackBeforeChineseRendering": true,
+    "mappingEqualsProjectedRuntime": true,
+    "publicFileSha256": "ea77eb0ef50564d0155415db592f03e91dfacb6769647eed3cb7664527c78986",
+    "bodyFingerprintMatched": true,
+    "originalPriceFieldsAbsent": true,
+    "summaryUnchanged": true,
+    "patternRows": 360,
+    "labelCount": 600,
+    "labelStates": {
+      "available-price-change": 561,
+      "immature-at-archive-cutoff": 39
+    },
+    "unknownPatternRows": 103,
+    "meaning": "read-only publication validation, not another experiment or effect sample"
+  },
+  "arithmeticOrStrategyRerun": false,
+  "artifacts": [
+    {
+      "path": "pattern-window.cjs",
+      "sha256": "a2f90f64ac385b07400abb588e26521e81e33b69fcb524fd118f8251424572f3"
+    },
+    {
+      "path": "pattern-window-verify.py",
+      "sha256": "a32a9e2809830a1a918de0c80a68acbcb9f64af9c02293c98a5c273e1cfe958c"
+    },
+    {
+      "path": "pattern-window-publication.py",
+      "sha256": "8e7692372307760a50e8a03dc2d70ee4a96260095602cad33760362250a96ca6"
+    },
+    {
+      "path": "pattern-window-baseline-plan.json",
+      "sha256": "20b068c3956fe688b847601bf74bb412db60741d47faa9ed95314bf8978e7004"
+    },
+    {
+      "path": "pattern-window-baseline-public.json",
+      "sha256": "ea77eb0ef50564d0155415db592f03e91dfacb6769647eed3cb7664527c78986"
+    },
+    {
+      "path": "pattern-window-baseline-independent.json",
+      "sha256": "2c48c7e92a746f365d997c0d8397aff4ba2a0c040a159dbfaeac4cc791f5c403"
+    },
+    {
+      "path": "pattern-window-baseline-run-receipt.json",
+      "sha256": "b8dc387a56b5b2e9c2c8e7807d93020579dd4bd96afed873b030edae05d8e7ef"
+    },
+    {
+      "path": "PATTERN_WINDOW.md",
+      "sha256": "c28a6fe808c18ff9565db91c8b8200216e9d596348c67ae7f6cf3a1bf471fbbc"
+    }
+  ],
+  "canTrade": false,
+  "canNotify": false,
+  "readOnlyFinalPublicOracleCheck": {
+    "publicFileSha256": "ea77eb0ef50564d0155415db592f03e91dfacb6769647eed3cb7664527c78986",
+    "privateOriginalRuntimeSha256": "dd5f96a1ce1da6d9361ce015690a2d4330b21bc8ecac1285a6f37e9c104562f3",
+    "independentReceiptStillBindsOriginalNotPublic": true,
+    "all120SanitizedRowsEqualMapping": true,
+    "allStatisticsUnchanged": true,
+    "publicBodyFingerprintMatched": true,
+    "allArtifactFileHashesMatched": true,
+    "formal41CountsNull": true,
+    "displayContractFields": 30,
+    "additionalMarketOrShapeComputations": 0,
+    "meaning": "read-only final JSON mapping check, not another independent effect sample"
+  },
+  "environmentObservation": {
+    "nodeVersion": "v24.22.3",
+    "basis": "read-only node --version after the completed study on the same selected machine; original commands remain in unchanged run-receipt"
+  }
+}
