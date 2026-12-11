@@ -1,3 +1,5 @@
+> A研究错误边界后续（未部署）：linked-intelligence-job.js与research-workspace-job.js仅更改异常投影，保原HTTP状态/合法校验/存储与授权；无新依赖、配置或格式迁移。须随最新完整dev可信闭包统一发布，不向旧生产单独拷贝两文件；回退仅撤本两处源码，不删任何旧新合法研究、偏好或账户。原18域完整备份/隔离恢复/保新回滚、唯一C发布和真实送达门禁保持。55及15相关验证分别通过，准确新组合门禁/合并与生产分别核验。
+
 > A最终组合（未部署）：在最新完整dev及原依赖闭包上同批核验server.js授权码、src/server/private-otp.js、repair-pattern-observation-reader.js、四个可选证据读器、authority-audit-backup.js和nova/app.js。复用既有bounded-evidence-json与Node内置perf_hooks，不安装依赖/不迁移格式；UI仍原SW在线重验机制，不自行改APP_VER或D缓存。不能向旧生产仅覆盖本PR文件；须由C按完整可信manifest、完整备份/18域隔离恢复/保新回滚及原发布门禁统一发布。回退只撤对应源码，不清任何旧/新增合法档案、账户、配置或设备，不复活临时票据。原策略/评分/数据源/公私通知权限不变，零费用；准确新组合CI/浏览器与生产分别验收。
 > QS第二批（未部署）：原ohlc-volatility-research复用原model-evidence-clock，缺时钟旧描述兼容且合成隔离；同批源码/测试核验回退，不改格式/策略/权限/任务。新37项与失败反验见CLOCK.md，真实归档算术/图表复用原volatilityResearch消费者，独立效果0、供应商定稿未认证，不签正式UI/持续更新或市场规律。离线绘图仅现有matplotlib/中文字体，无新增生产依赖；精确门禁/合并另验，原完整恢复/统一发布门禁不变，保全全部旧新合法档案。
 

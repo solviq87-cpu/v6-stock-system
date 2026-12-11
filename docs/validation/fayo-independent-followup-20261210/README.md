@@ -86,3 +86,11 @@
 repair私有读器复用原bounded-evidence-json，在原512KiB/2MiB与私有0400/0600限制内拒绝FIFO、增长、换inode。原7失败/3权限兼容，修后原19+新10=29通过。另新增原公共factory真实归档消费：旧源FIFO进入同步open并5秒超时，新源正常返回null、未进入open，单独1/1；不重复跑29。证据repair-read-*与repair-public-*保持原失败；不宣称增长输入被原策略接受，也不代普通磁盘停顿或生产资源延迟认证。
 
 代码/纯合成证据已永久保存于设备码后续分支9ddf374e，现保完整父历史归入原#1009一次最终组合门禁。原462的19项/15283通过仅属旧身份；最终准确门禁、正常合并与生产部署分别登记。恢复/2301/309原现场、正式送达及实际交易日条件仍沿原owner，不以本批代码通过关闭专项。
+
+### 原研究worker异常投影：AUD-LINKED-ERROR-01 / AUD-WORKSPACE-ERROR-01
+
+真实隔离准入worker与原research-read-reply证实：损坏的证券记忆目录触发ENOTDIR，损坏为目录的workspace.guard触发EISDIR，原editor422响应均含私有绝对root；不是匿名越权或已发生生产泄漏证明。只改两个worker的失败投影，原研究算法、存储、账户锁、资源准入和权限不动。联动研究保24条原固定输入提示，其余异常固定文案；偏好只遮蔽带负errno/syscall及OS错误代码的原生I/O异常，原业务提示/403/409/422保持。未确证的相邻catch不盲改。
+
+联动worker新真实可达/合法输入/成功对照与原消费者55/55，偏好新3旧2过1失败→新及原授权/诊断消费者15/15，分别继承不相加。公开前后证据：runtime-read-20261211/linked-error-before.json和linked-error-after.tap；private-worker-errors-20261211/workspace-before.txt、workspace-after.txt（原生spec输出，不冒TAP，仅归一化checkout前缀及行尾空白，原SHA保留）。异常正文和临时私有路径未入公开证据，损坏目录inode及合法原档案保持。独立子提交6a593029/2f1078c5原代码字节保留在本组合，无网络/生产操作/费用。
+
+当前前批#1009准确03b266c9仍须完成原门禁；本组在独立分支准备，前批正常收口后以最新完整dev检查、必要门禁及正常PR合并，不循环旧测试或堆草稿。生产统一发布、18域完整恢复/保新回滚、2301/309缺原件及真实业务/自然条件继续原owner，不以此代码验收关闭专项。

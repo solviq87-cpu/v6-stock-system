@@ -28,6 +28,14 @@ function diagnosticFailure(error){
  if(error?.code==='DIAGNOSTIC_IMPLEMENTATION_UNAVAILABLE')return {ok:false,httpStatus:422,error:'诊断实现版本不可核验，不能复用或保存旧诊断'};
  return {ok:false,httpStatus:422,error:diagnosticMessages.has(error?.message)?error.message:'研究诊断输入或私有档案校验失败，原记录保留'};
 }
+function preferenceFailure(error){
+ // Native I/O messages contain operator paths. Keep the original application
+ // validation/authorization/conflict messages, but not OS syscall details.
+ const systemError=Number.isInteger(error?.errno)&&error.errno<0&&typeof error?.syscall==='string'&&
+  Object.hasOwn(require('node:os').constants.errno,error?.code);
+ return {ok:false,httpStatus:['WORKSPACE_AUTH_REVOKED','WORKSPACE_AUTHORIZATION'].includes(error.code)?403:/版本冲突|conflict/i.test(error.message)?409:422,
+  error:systemError?'研究偏好读取或保存失败，原档案保留':error.message};
+}
 function runWorkspaceJob(payload,{authorize}={}){
  const authority=noticeAuthorityVersion();
  const sameAuthority=()=>authority===noticeAuthorityVersion();
@@ -130,7 +138,7 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     try{
       const result=require('../core/evolution-workflow').saveEvolutionPreferences(p.workspaceRoot,p.input,{now:Date.now(),beforeCommit:authorizedCheckpoint});
       return {ok:true,result,researchOnly:true};
-    }catch(error){return {ok:false,httpStatus:['WORKSPACE_AUTH_REVOKED','WORKSPACE_AUTHORIZATION'].includes(error.code)?403:/版本冲突|conflict/i.test(error.message)?409:422,error:error.message};}
+    }catch(error){return preferenceFailure(error);}
   }
   if(p.action==='evolution-diagnostics'){
     if(p.replica||!authorizedCheckpoint())return {ok:false,httpStatus:403,error:'编辑授权或主实例角色已变化，未保存诊断'};
