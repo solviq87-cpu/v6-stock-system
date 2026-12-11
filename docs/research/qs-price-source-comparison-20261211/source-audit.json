@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "researchId": "QS-PRICE-SOURCE-01",
+  "claim": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7616458984",
+  "classification": "source-bytes-and-single-source-normalization-audit-not-cross-source-price-results",
+  "auditDate": "2026-12-11",
+  "plan": {
+    "path": "docs/research/qs-price-source-comparison-20261211/plan.json",
+    "sha256": "a41dc2c6091dbdd9cce15c5ec60d03ea742ecdbbe84216a38fd0aa81981b1115",
+    "basis": "父线已保存计算前声明；本审计不执行两源价格比较"
+  },
+  "sourceFiles": [
+    {
+      "path": "docs/validation/fayo-strategy-comparison-20261128/source-receipt.json",
+      "bytes": 32907,
+      "sha256": "042fd41c068be02d11110510239b1e507fc8385e65c13619867fb760dd490e5a",
+      "format": "UTF-8 JSON，内含原Sina响应base64；未另建gzip档案"
+    },
+    {
+      "path": "docs/validation/fayo-strategy-comparison-20261128/history.json",
+      "bytes": 26155,
+      "sha256": "f63d4657effefad28c0dbd4a864bf93dbde65c31df82b449edea9d464d203ba5",
+      "format": "UTF-8 JSON，原未复权研究归一历史"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/history-response.json",
+      "bytes": 9018,
+      "sha256": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b",
+      "format": "原Tencent UTF-8 JSON响应"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/receipt.json",
+      "bytes": 12031,
+      "sha256": "d7f00861665ef25bf343cb4f75d5d02ca0e9e96b7537dd16885e417698449574",
+      "format": "原Tencent采集回执"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+      "bytes": 40538,
+      "sha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+      "decompressedBytes": 220957,
+      "decompressedSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67",
+      "format": "原analysis事件gzip，解压UTF-8 JSON"
+    }
+  ],
+  "sinaRawEvidence": {
+    "container": "docs/validation/fayo-strategy-comparison-20261128/source-receipt.json",
+    "field": "rawEvidence.data",
+    "encoding": "base64",
+    "decodedFormat": "strict UTF-8 JSON",
+    "decodedRootKeys": [
+      "result"
+    ],
+    "rowsPath": "result.data",
+    "rawRowKeys": [
+      "day",
+      "open",
+      "high",
+      "low",
+      "close",
+      "volume"
+    ],
+    "decodedBytes": 12250,
+    "decodedSha256": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+    "matchesRawHash": true,
+    "matchesRawEvidenceSha256": true,
+    "matchesDeclaredByteLength": true,
+    "rawSourceUrl": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh600000&scale=240&ma=no&datalen=120",
+    "hashBasis": "raw-response-bytes"
+  },
+  "sinaIdentity": {
+    "symbol": "600000",
+    "provider": "sina",
+    "source": "sina",
+    "requestedProvider": "auto",
+    "status": "observed-unverified",
+    "priceBasis": "unadjusted",
+    "units": {
+      "price": "CNY",
+      "volume": "shares",
+      "sourceVolume": "shares",
+      "volumeMultiplier": 1,
+      "amount": null
+    },
+    "observedAt": 1795794481090,
+    "retrievedAt": 1795794481090,
+    "retrievedAtUtc": "2026-11-27T15:48:01.090000+00:00",
+    "firstObservedAt": 1795794481090,
+    "sourceTimestamp": null,
+    "barKnownAtValues": [
+      1795794481090
+    ],
+    "sourceUnitMeaning": "Sina原回执声明volume与sourceVolume均shares、multiplier1；原量不是订单大小净额或机构身份",
+    "supplierFinalityConfirmed": null,
+    "supplierFactIndependentlyAuthenticated": false,
+    "license": "沿既有有限公开研究归档本地复用；持续/商业用途与分发权未独立认证"
+  },
+  "singleSourceMapping": {
+    "rawRows": 120,
+    "rawUniqueDates": 120,
+    "receiptNormalizedBars": 120,
+    "historyNormalizedBars": 120,
+    "fieldMap": {
+      "date": "day",
+      "open": "open",
+      "high": "high",
+      "low": "low",
+      "close": "close",
+      "volume": "volume"
+    },
+    "numericRule": "open/high/low/close/volume按原源字段直接映射；volumeMultiplier=1；用Decimal(str(value))逐字段精确比较，不改价格/数量/单位",
+    "mappingDifferences": {
+      "date": 0,
+      "open": 0,
+      "high": 0,
+      "low": 0,
+      "close": 0,
+      "volume": 0
+    },
+    "missingMappingFields": {
+      "date": 0,
+      "open": 0,
+      "high": 0,
+      "low": 0,
+      "close": 0,
+      "volume": 0
+    },
+    "receiptVsHistoryBarsIdentical": true,
+    "receiptVsHistoryIdentityAligned": true,
+    "firstDate": "2026-06-04",
+    "lastDate": "2026-11-27",
+    "strictlyIncreasingProvidedDates": true,
+    "expectedExchangeSessions": null,
+    "exchangeCalendarCoverageCertified": false,
+    "zeroDifferenceMeaning": "只证明此Sina原响应与其两份已存归一表字段映射一致，不是Sina/Tencent彼此相等或供应商事实正确"
+  },
+  "tencentIdentity": {
+    "symbol": "600000",
+    "provider": "tencent",
+    "status": "observed-unverified",
+    "priceBasis": "unadjusted",
+    "units": {
+      "price": "CNY",
+      "volume": "shares",
+      "sourceVolume": "lots-of-100-shares",
+      "volumeMultiplier": 100,
+      "amount": null
+    },
+    "retrievedAt": 1796043917596,
+    "retrievedAtUtc": "2026-11-30T13:05:17.596000+00:00",
+    "originalResearchCutoff": 1796043950783,
+    "analysisRecordedAt": 1796043950980,
+    "runId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+    "sourceTimestamp": null,
+    "supplierFinalityConfirmed": false,
+    "sourceFactIndependentlyAuthenticated": false,
+    "sourceOnlyMappingAudit": "docs/research/qs-price-volume-20261211/source-audit.json",
+    "mappingAuditReuse": "原120行raw手×100→归档股数0差异已核；本次直接引用，不重算Tencent映射/量价相关/容量"
+  },
+  "fieldComparability": {
+    "prices": [
+      "open",
+      "high",
+      "low",
+      "close"
+    ],
+    "declaredPriceUnit": "CNY",
+    "declaredPriceBasis": "unadjusted",
+    "volume": "两源归档均声明shares，但Tencent原手×100、Sina原股，DTL已做数值差异和容量敏感性，不重算",
+    "amount": "两源amount均缺失，不比较或补造",
+    "clocks": "仅各包实际取得时刻；Sina11-27与Tencent11-30不是同一次供应商快照，无原逐日发布时间/修订/定稿证据",
+    "scope": "600000单股两个封存版本；只对父线计划的共同日期四价作事实核对，不认证全市场/准确性/独立性/当前可交易"
+  },
+  "existingDtlVolumeStudy": {
+    "paths": [
+      "V6_BO/docs/validation/digital-twin-20261211/CAPACITY.md",
+      "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+      "V6_BO/docs/validation/digital-twin-20261211/capacity-study.cjs"
+    ],
+    "existingResultField": "volumeSourceComparison",
+    "existingScope": "119个前序日期volume差异与9组参与率/假设委托容量；原报告118日期量值不同、9组约束差异0",
+    "reuseBoundary": "引用原DTL结果，不执行其脚本或重算量差；本次新问题仅四价比较，QS不接管DTL容量/回放"
+  },
+  "limitations": [
+    "单源raw→normalized无差异只校验归一算式/表格一致，不认证原供应商行情事实",
+    "两源收到时间不同，可能包含不同修订/精度；数值差异不得无证归因或判某源更真",
+    "完整交易日、停复牌、公司行为、源时钟、定稿、独立上游及持续用途许可仍未知",
+    "不能伪造imported/源时钟/日历来通过compareMarketFeeds强门禁；若其合同不适用则明确保留限制",
+    "本审计不计算两源逐行价差、均值分位/相对差异或来源精度结论；不计算市场收益/因果/预测，不联网采集、不调用旧实验"
+  ],
+  "researchOnly": true,
+  "canTrade": false,
+  "canNotify": false,
+  "productionWeightsChanged": false
+}

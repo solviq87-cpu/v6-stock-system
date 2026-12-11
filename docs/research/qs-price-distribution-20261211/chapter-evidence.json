@@ -154,7 +154,19 @@
         ],
         "scope": "Python独立Pearson=-0.09370252287308789，5位舍入差2.5228730878845695e-6；原股数映射0差异；非外部源/效果认证"
       },
-      "currentPriceVolumeConsumer": "当前仅Git离线中文RESULTS/散点；原qualityFactors消费者已有但未自动接入本结果；持续运行/正式页面未验"
+      "currentPriceVolumeConsumer": "当前仅Git离线中文RESULTS/散点；原qualityFactors消费者已有但未自动接入本结果；持续运行/正式页面未验",
+      "currentPriceSourceComparison": {
+        "classification": "two-sealed-version-value-agreement-not-source-authentication",
+        "evidence": [
+          "docs/research/qs-price-source-comparison-20261211/plan.json",
+          "docs/research/qs-price-source-comparison-20261211/result.json",
+          "docs/research/qs-price-source-comparison-20261211/source-audit.json",
+          "docs/research/qs-price-source-comparison-20261211/independent.json",
+          "docs/research/qs-price-source-comparison-20261211/RESULTS.md"
+        ],
+        "scope": "119共同日期×4价=476字段均精确相同；两独有端点各1排除；Python原响应Decimal差额误差0；不是476独立样本/双源独立/定稿/交易认证；DTL成交量/容量只引用不重算",
+        "consumer": "当前离线中文图文；原强compareMarketFeeds不降格，正式消费/持续更新C/D待验"
+      }
     },
     {
       "id": "05",
@@ -794,7 +806,19 @@
         ],
         "scope": "Python独立Pearson=-0.09370252287308789，5位舍入差2.5228730878845695e-6；原股数映射0差异；非外部源/效果认证"
       },
-      "currentPriceVolumeConsumer": "当前仅Git离线中文RESULTS/散点；原qualityFactors消费者已有但未自动接入本结果；持续运行/正式页面未验"
+      "currentPriceVolumeConsumer": "当前仅Git离线中文RESULTS/散点；原qualityFactors消费者已有但未自动接入本结果；持续运行/正式页面未验",
+      "currentPriceSourceComparison": {
+        "classification": "two-sealed-version-value-agreement-not-source-authentication",
+        "evidence": [
+          "docs/research/qs-price-source-comparison-20261211/plan.json",
+          "docs/research/qs-price-source-comparison-20261211/result.json",
+          "docs/research/qs-price-source-comparison-20261211/source-audit.json",
+          "docs/research/qs-price-source-comparison-20261211/independent.json",
+          "docs/research/qs-price-source-comparison-20261211/RESULTS.md"
+        ],
+        "scope": "119共同日期×4价=476字段均精确相同；两独有端点各1排除；Python原响应Decimal差额误差0；不是476独立样本/双源独立/定稿/交易认证；DTL成交量/容量只引用不重算",
+        "consumer": "当前离线中文图文；原强compareMarketFeeds不降格，正式消费/持续更新C/D待验"
+      }
     },
     {
       "id": "27",
@@ -985,7 +1009,19 @@
         ],
         "scope": "Python独立Pearson=-0.09370252287308789，5位舍入差2.5228730878845695e-6；原股数映射0差异；非外部源/效果认证"
       },
-      "currentPriceVolumeConsumer": "当前仅Git离线中文RESULTS/散点；原qualityFactors消费者已有但未自动接入本结果；持续运行/正式页面未验"
+      "currentPriceVolumeConsumer": "当前仅Git离线中文RESULTS/散点；原qualityFactors消费者已有但未自动接入本结果；持续运行/正式页面未验",
+      "currentPriceSourceComparison": {
+        "classification": "two-sealed-version-value-agreement-not-source-authentication",
+        "evidence": [
+          "docs/research/qs-price-source-comparison-20261211/plan.json",
+          "docs/research/qs-price-source-comparison-20261211/result.json",
+          "docs/research/qs-price-source-comparison-20261211/source-audit.json",
+          "docs/research/qs-price-source-comparison-20261211/independent.json",
+          "docs/research/qs-price-source-comparison-20261211/RESULTS.md"
+        ],
+        "scope": "119共同日期×4价=476字段均精确相同；两独有端点各1排除；Python原响应Decimal差额误差0；不是476独立样本/双源独立/定稿/交易认证；DTL成交量/容量只引用不重算",
+        "consumer": "当前离线中文图文；原强compareMarketFeeds不降格，正式消费/持续更新C/D待验"
+      }
     },
     {
       "id": "32",
@@ -1197,6 +1233,18 @@
           "docs/research/qs-price-distribution-20261211/LEARNING.md"
         ],
         "scope": "本包2事件/1旧判断pending/原evaluated0/独立目标日0/无知识事件；12-01已过去，当前运行结果未知，不能冒自然未成熟或零错误"
+      },
+      "currentPriceSourceComparison": {
+        "classification": "two-sealed-version-value-agreement-not-source-authentication",
+        "evidence": [
+          "docs/research/qs-price-source-comparison-20261211/plan.json",
+          "docs/research/qs-price-source-comparison-20261211/result.json",
+          "docs/research/qs-price-source-comparison-20261211/source-audit.json",
+          "docs/research/qs-price-source-comparison-20261211/independent.json",
+          "docs/research/qs-price-source-comparison-20261211/RESULTS.md"
+        ],
+        "scope": "119共同日期×4价=476字段均精确相同；两独有端点各1排除；Python原响应Decimal差额误差0；不是476独立样本/双源独立/定稿/交易认证；DTL成交量/容量只引用不重算",
+        "consumer": "当前离线中文图文；原强compareMarketFeeds不降格，正式消费/持续更新C/D待验"
       }
     },
     {
@@ -1220,7 +1268,19 @@
         "无逐笔盘口机构身份，不造替代或新增费用"
       ],
       "owner": "DAT（来源权利/额度）；QS（用途边界）；C/OPS（运行资源）",
-      "status": "外部阻塞"
+      "status": "外部阻塞",
+      "currentPriceSourceComparison": {
+        "classification": "two-sealed-version-value-agreement-not-source-authentication",
+        "evidence": [
+          "docs/research/qs-price-source-comparison-20261211/plan.json",
+          "docs/research/qs-price-source-comparison-20261211/result.json",
+          "docs/research/qs-price-source-comparison-20261211/source-audit.json",
+          "docs/research/qs-price-source-comparison-20261211/independent.json",
+          "docs/research/qs-price-source-comparison-20261211/RESULTS.md"
+        ],
+        "scope": "119共同日期×4价=476字段均精确相同；两独有端点各1排除；Python原响应Decimal差额误差0；不是476独立样本/双源独立/定稿/交易认证；DTL成交量/容量只引用不重算",
+        "consumer": "当前离线中文图文；原强compareMarketFeeds不降格，正式消费/持续更新C/D待验"
+      }
     },
     {
       "id": "39",
@@ -1365,5 +1425,6 @@
       "owner": "QS（研究红线）；C/A/D/DTL各范围共同遵守",
       "status": "执行中"
     }
-  ]
+  ],
+  "supplementBaselineCommit": "1c4fc67cb51a6db6768b61515f3dba46c69085e4"
 }
