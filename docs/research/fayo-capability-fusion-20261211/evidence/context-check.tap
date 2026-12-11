@@ -1,0 +1,13 @@
+✔ the checked-in handoff has a usable current checkpoint (6.255752ms)
+✔ resume reads only one bounded current checkpoint, excluding historical payloads (0.597382ms)
+✔ resume shows actual local SHA and dirty state without claiming remote verification (52.374741ms)
+✔ resume rejects an unpacked project inside an unrelated Git worktree (19.571765ms)
+✔ resume bounds displayed dirty files without failing for a large ordinary worktree (81.131454ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 278.087296

@@ -1,0 +1,8 @@
+{
+  "baseline": "8146211c67421da69eccbe76b6cd35a5a998283c",
+  "method": "copy original artifact directory to temporary directory, change production-observation snapshot.candidatePoolCount from 0 to 999; run original Contract suite with temporary H and original Git ROOT",
+  "old_tests": 5,
+  "old_pass": 5,
+  "old_verifier_accepted_tampered_production_observation": true,
+  "scope": "synthetic local copy only; no production change"
+}

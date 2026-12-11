@@ -1,0 +1,580 @@
+[
+  {
+    "id": "FUS-01",
+    "title": "市场环境→策略适配",
+    "capabilities": [
+      "MARKET",
+      "POOL",
+      "REVIEW"
+    ],
+    "scenario": "开盘前与环境切换",
+    "output": "版本×环境描述表",
+    "value": "避免强势战法被误解释为全天候有效",
+    "required": "冻结环境与策略版本、成熟分母",
+    "optional": "板块/新闻",
+    "validation": "同策略同成本分环境比较；缺环境留unknown",
+    "owner": "Q研究/C接入",
+    "disposition": "复用后验证",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-02",
+    "title": "热点生命周期→个股机会",
+    "capabilities": [
+      "HOT",
+      "SECTOR",
+      "POOL"
+    ],
+    "scenario": "热点萌芽/扩散/分歧",
+    "output": "阶段及个股所在梯队观察",
+    "value": "区分首发证据和末端追逐",
+    "required": "连续交易日成员与梯队",
+    "optional": "事件催化",
+    "validation": "隐藏未来阶段标签回放，失败及退潮不漏",
+    "owner": "Q/C",
+    "disposition": "复用后验证",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-03",
+    "title": "板块轮动→资金迁移",
+    "capabilities": [
+      "ROTATION",
+      "FUNDS",
+      "SECTOR"
+    ],
+    "scenario": "板块强弱交替",
+    "output": "轮动事实与资金确认/未知分列",
+    "value": "防止涨幅轮动被写成资金迁移",
+    "required": "同窗成员版本/板块强度",
+    "optional": "真实板块资金",
+    "validation": "资金缺失只输出轮动；单位/覆盖不齐不得跨板加总",
+    "owner": "Q/C",
+    "disposition": "资金证据待补",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-04",
+    "title": "龙头识别→跟风风险",
+    "capabilities": [
+      "HOT",
+      "SECTOR",
+      "RISK"
+    ],
+    "scenario": "主线分歧时",
+    "output": "首封/空间/承接证据与跟风风险",
+    "value": "减少只凭概念重叠认定龙头",
+    "required": "梯队/封板原时点/同题材关系",
+    "optional": "资金/事件",
+    "validation": "逐股首次可知回放；缺封板时间不排序补值",
+    "owner": "Q/C",
+    "disposition": "标签需验证",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-05",
+    "title": "集合竞价→盘中趋势",
+    "capabilities": [
+      "AUCTION",
+      "PATTERN",
+      "TRACE"
+    ],
+    "scenario": "竞价后盘中确认",
+    "output": "竞价假设/确认/失效时间线",
+    "value": "保留先验并观察是否兑现",
+    "required": "竞价截止前冻结/盘中独立观察",
+    "optional": "板块/新闻",
+    "validation": "盘中结果不得改写竞价依据；迟到报价未知",
+    "owner": "Q/C",
+    "disposition": "复用后验证",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-06",
+    "title": "技术形态→成交量结构",
+    "capabilities": [
+      "PATTERN",
+      "DATA"
+    ],
+    "scenario": "突破与回踩研究",
+    "output": "形态事实及量能确认/背离",
+    "value": "识别无量突破和异常放量",
+    "required": "同股同窗OHLCV/单位复权",
+    "optional": "盘口",
+    "validation": "同OHLCV重复包装不加票；复权/单位冲突拒绝",
+    "owner": "Q/C",
+    "disposition": "直接复用研究",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-07",
+    "title": "资金变化→价格背离",
+    "capabilities": [
+      "FUNDS",
+      "PATTERN"
+    ],
+    "scenario": "价涨资弱/价跌资强",
+    "output": "支持/反对/未知证据对照",
+    "value": "防止一个分数掩盖矛盾",
+    "required": "同股同窗原价格",
+    "optional": "真实资金时点/覆盖",
+    "validation": "无资金不推断背离；不同资金口径分别保留",
+    "owner": "Q/C",
+    "disposition": "资金证据待补",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-08",
+    "title": "新闻公告→实际反应",
+    "capabilities": [
+      "NEWS",
+      "PATTERN",
+      "SECTOR"
+    ],
+    "scenario": "事件首次公开以后",
+    "output": "事件前后及板块相对反应",
+    "value": "区分已知事实与事后归因",
+    "required": "原公告首次可知/事件后价/证券映射",
+    "optional": "同窗基准/资金",
+    "validation": "晚到公告不倒填；剔普涨贡献；非因果认证",
+    "owner": "Q/C",
+    "disposition": "复用后验证",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-09",
+    "title": "基本面→长期趋势",
+    "capabilities": [
+      "FIN",
+      "PATTERN"
+    ],
+    "scenario": "中长期研究",
+    "output": "披露后趋势与财务证据",
+    "value": "避免短线情绪替代长期基础",
+    "required": "真实披露版本/长期复权价",
+    "optional": "行业基准",
+    "validation": "重述时点隔离；跨频只作适用证据不强加短线",
+    "owner": "Q/C",
+    "disposition": "历史样本待证",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-10",
+    "title": "历史相似→当前机会",
+    "capabilities": [
+      "SIMILAR",
+      "MARKET",
+      "DATA"
+    ],
+    "scenario": "当前场景有可比历史",
+    "output": "相似点/差异/不可比原因",
+    "value": "防止把形似当高概率",
+    "required": "冻结特征/历史截止/失败样本",
+    "optional": "环境/行业匹配",
+    "validation": "时间外检索、无未来/幸存偏差；无样本不报概率",
+    "owner": "Q/C",
+    "disposition": "相似效果待证",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-11",
+    "title": "策略共振→独立证据",
+    "capabilities": [
+      "RESONANCE",
+      "DATA",
+      "POOL"
+    ],
+    "scenario": "同股多规则命中",
+    "output": "原规则全保留及上游证据族",
+    "value": "减少同源重复增强结论",
+    "required": "原规则ID/字段血缘/窗口",
+    "optional": "因子相关审查",
+    "validation": "同OHLCV十规则仍一价格证据族；来源未知不算独立",
+    "owner": "Q/C",
+    "disposition": "已有机制复用",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-12",
+    "title": "风险→机会优先级",
+    "capabilities": [
+      "RISK",
+      "PIPELINE",
+      "POOL"
+    ],
+    "scenario": "候选排序与解释",
+    "output": "原机会顺序+风险/质量分栏",
+    "value": "风险否决不能被高分抵消",
+    "required": "原机会/必要风险状态",
+    "optional": "历史可靠度",
+    "validation": "未知风险不视为低风险；不混加异口径分数",
+    "owner": "C；Q验证",
+    "disposition": "不新增评分",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-13",
+    "title": "预备机会→正式信号",
+    "capabilities": [
+      "POOL",
+      "TRACE",
+      "RISK"
+    ],
+    "scenario": "等待条件满足",
+    "output": "观察→确认状态差及新增证据",
+    "value": "清楚知道从何时开始正式跟踪",
+    "required": "原观察身份/确认条件/正式producer",
+    "optional": "辅助资金/新闻",
+    "validation": "重复刷新不新建信号；研究不能自行升正式",
+    "owner": "C",
+    "disposition": "仅合同研究",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-14",
+    "title": "正式入选→持续跟踪",
+    "capabilities": [
+      "POOL",
+      "REVIEW",
+      "TRACE"
+    ],
+    "scenario": "首次正式以后",
+    "output": "首价/最新/增强/失效轨迹",
+    "value": "不只保留入选瞬间",
+    "required": "原signalId/首时价/后续观察",
+    "optional": "板块/资金",
+    "validation": "重启首身份不变；旧数据不复活当前信号",
+    "owner": "C",
+    "disposition": "继承主线连续性",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-15",
+    "title": "信号变化→飞书",
+    "capabilities": [
+      "TRACE",
+      "NOTICE",
+      "RISK"
+    ],
+    "scenario": "首正式/实质增强/重大风险",
+    "output": "原关联通知事件与回执",
+    "value": "减少重复并保留重大变化",
+    "required": "有效事件/原权限/原quoteAt及期限",
+    "optional": "摘要",
+    "validation": "明确未发/未知/受理分离；未知不盲重；本线不实发",
+    "owner": "C；D文案",
+    "disposition": "继承N28",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-16",
+    "title": "失败案例→风险规则",
+    "capabilities": [
+      "REVIEW",
+      "LEARN",
+      "RISK"
+    ],
+    "scenario": "期限成熟后",
+    "output": "失败归因及待验证风险候选",
+    "value": "避免同类失败反复出现",
+    "required": "原冻结完整失败分母/成熟标签",
+    "optional": "环境/事件归因",
+    "validation": "规则从训练提出，样本外独立验证；不自动改正式",
+    "owner": "Q；C授权接入",
+    "disposition": "继承LRN13",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-17",
+    "title": "漏选案例→优化研究",
+    "capabilities": [
+      "TRACE",
+      "LEARN",
+      "POOL"
+    ],
+    "scenario": "市场突出但未入选",
+    "output": "正常排除/漏扫/缺数据分开",
+    "value": "定位可修复漏选而非降低标准",
+    "required": "当时名册/实扫记录/拒绝原因/后验结果",
+    "optional": "同日市场基准",
+    "validation": "不得以涨后倒造命中；正常拒绝样本也保存",
+    "owner": "Q；C缺陷",
+    "disposition": "分母证据待补",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-18",
+    "title": "历史策略表现→环境适配",
+    "capabilities": [
+      "REVIEW",
+      "MARKET",
+      "EXPERIMENT"
+    ],
+    "scenario": "版本评估",
+    "output": "分环境净表现/覆盖与不确定性",
+    "value": "识别真正适配及衰减",
+    "required": "原版本/环境/成熟窗口/同成本",
+    "optional": "压力成本/可成交",
+    "validation": "同窗口基准与失败全量；不凭单日调参",
+    "owner": "Q/C",
+    "disposition": "继承统计研究",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-19",
+    "title": "数据质量→分析可信度",
+    "capabilities": [
+      "DATA",
+      "PIPELINE",
+      "TRACE"
+    ],
+    "scenario": "每次综合输出",
+    "output": "事实/判断/缺口及受影响结论",
+    "value": "资料不足时可解释未判定",
+    "required": "来源/原时点/覆盖/冲突声明",
+    "optional": "独立备用源",
+    "validation": "旧时间/撤回/来源冲突全传；可选缺失只降相关结论",
+    "owner": "C/A",
+    "disposition": "已有机制复用",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-20",
+    "title": "用户关注→适用风险提醒",
+    "capabilities": [
+      "WATCH",
+      "RISK",
+      "NOTICE"
+    ],
+    "scenario": "用户授权关注变化",
+    "output": "关注股风险观察及原授权提醒候选",
+    "value": "减少用户人工监控",
+    "required": "授权范围/证券身份/真实风险",
+    "optional": "个人成本（仅原授权）",
+    "validation": "关注不造正式选股；不增收件人不跨公共私密",
+    "owner": "C；D展示",
+    "disposition": "仅合同研究",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-21",
+    "title": "市场异常→主动报告",
+    "capabilities": [
+      "HEALTH",
+      "MARKET",
+      "NOTICE"
+    ],
+    "scenario": "覆盖/市场状态突变",
+    "output": "市场事实与系统故障分报",
+    "value": "合法零机会和采集失败不混淆",
+    "required": "真实分母/原trace/故障身份",
+    "optional": "市场独立确认",
+    "validation": "HTTP200但0有效必须未知/故障，不报无机会",
+    "owner": "C/A",
+    "disposition": "继承原健康",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-22",
+    "title": "历史经验→每日智能分析",
+    "capabilities": [
+      "LEARN",
+      "PIPELINE",
+      "REVIEW"
+    ],
+    "scenario": "盘前/收盘/研究结束",
+    "output": "适用经验/相反案例/未知项附件",
+    "value": "让经验成为可追溯支持",
+    "required": "原知识版本/历史截止/当日真实输入",
+    "optional": "环境匹配",
+    "validation": "历史结论不冒今天事实；report-only不当已发送",
+    "owner": "C；Q研究",
+    "disposition": "复用日报附件",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-23",
+    "title": "研究成果→正式业务候选",
+    "capabilities": [
+      "EXPERIMENT",
+      "LEARN",
+      "RISK"
+    ],
+    "scenario": "候选通过验证以后",
+    "output": "版本/验证/授权待办",
+    "value": "研究可以被评估并受控接入",
+    "required": "固定协议/OOS/成本/风险/原批准",
+    "optional": "前向影子对照",
+    "validation": "缺批准永远候选；只C处理正式接入",
+    "owner": "Q→C",
+    "disposition": "不自动晋级",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-24",
+    "title": "数据修订→分析纠错",
+    "capabilities": [
+      "DATA",
+      "TRACE",
+      "REVIEW"
+    ],
+    "scenario": "原源修订/撤回",
+    "output": "受影响信号/报告/回执清单",
+    "value": "避免静默改史与错误继续传播",
+    "required": "原输入hash/派生血缘/修订版本",
+    "optional": "已通知messageId",
+    "validation": "同源修订只影响真实后代；旧记录保留；更正通知仍原授权",
+    "owner": "C/A",
+    "disposition": "先离线影响审查",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-25",
+    "title": "系统故障→业务降级",
+    "capabilities": [
+      "HEALTH",
+      "DATA",
+      "POOL"
+    ],
+    "scenario": "单源/可选模块故障",
+    "output": "仍可运行能力与阻塞原因",
+    "value": "局部故障不拖垮独立业务",
+    "required": "每策略必要依赖/故障范围",
+    "optional": "可选资金/新闻",
+    "validation": "注入可选故障验证技术独立；必要风险失败仍阻断",
+    "owner": "C/A",
+    "disposition": "不改现门禁",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-26",
+    "title": "证据冲突→跨卡片一致解释",
+    "capabilities": [
+      "PIPELINE",
+      "TRACE",
+      "RESONANCE"
+    ],
+    "scenario": "同股同截点出现矛盾",
+    "output": "一份版本化证据索引/不同期限结论",
+    "value": "区分真实冲突与短长周期差异",
+    "required": "证券/窗口/截点/输入hash/原结论",
+    "optional": "UI上下文",
+    "validation": "同证据身份同语义；不同周期不强行统一；D只消费",
+    "owner": "C；D呈现",
+    "disposition": "额外候选优先",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-27",
+    "title": "失效窗口→通知资源保护",
+    "capabilities": [
+      "POOL",
+      "NOTICE",
+      "HEALTH"
+    ],
+    "scenario": "积压/恢复时",
+    "output": "按原期限可尝试/只能历史汇总",
+    "value": "防止过期补推挤占有效机会",
+    "required": "原quoteAt/有效期/队列身份",
+    "optional": "低优先摘要",
+    "validation": "恢复不刷新旧时钟；重大风险走原优先与授权",
+    "owner": "C/A",
+    "disposition": "复用原期限",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-28",
+    "title": "板块共因→关注集中风险",
+    "capabilities": [
+      "SECTOR",
+      "WATCH",
+      "RISK"
+    ],
+    "scenario": "多个关注股来自同一题材",
+    "output": "共因暴露说明",
+    "value": "多只票不误认为风险分散",
+    "required": "授权关注/时点有效成员关系",
+    "optional": "真实持仓仅原授权",
+    "validation": "概念多重归属去重；无持仓不声称资金集中",
+    "owner": "Q/C；D展示",
+    "disposition": "额外候选",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  },
+  {
+    "id": "FUS-29",
+    "title": "每日报告→业务完成证明",
+    "capabilities": [
+      "HEALTH",
+      "TRACE",
+      "REVIEW",
+      "NOTICE"
+    ],
+    "scenario": "收盘与任务失败恢复",
+    "output": "已采/实扫/冻结/成熟/未发可核对摘要",
+    "value": "用户识别缺失服务而非空泛健康灯",
+    "required": "各任务原ID/运行区间/真实计数",
+    "optional": "费用/资源元数据",
+    "validation": "没有回执不算已执行；日志过期不冒当前",
+    "owner": "C/A",
+    "disposition": "额外候选优先",
+    "status": "执行中",
+    "runtime": "unknown",
+    "actual_value": "unknown"
+  }
+]
