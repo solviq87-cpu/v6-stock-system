@@ -11492,16 +11492,16 @@ function feishuProbeSend(id, secret, text, _https) {
       }, res => {
         if(settled){try{res.destroy();}catch{}return;}
         response=res;
-        let b = '', bytes=0;
+        const chunks=[];let bytes=0;
         res.on('data', d => {
           if(settled)return;
           const size=Buffer.isBuffer(d)?d.length:Buffer.byteLength(d);
           if(size>65536-bytes){stop('飞书响应超过64KiB上限');return;}
-          bytes+=size;b+=d;
+          bytes+=size;if(size)chunks.push(Buffer.isBuffer(d)?d:Buffer.from(d));
         });
         res.on('end', () => {
           if(settled)return;
-          let j = null; try { j = JSON.parse(b); } catch (e) {}
+          let j = null; try { j = JSON.parse(Buffer.concat(chunks,bytes).toString('utf8')); } catch (e) {}
           done(classifyFeishuReceipt(res.statusCode, j));
         });
         res.on('aborted', () => stop('响应中断'));
@@ -11733,17 +11733,17 @@ function feishuSendOnce(text, cb) {
     }, r => {
       if(_settled){try{r.destroy();}catch{}return;}
       response=r;
-      let b = '', bytes=0;
+      const chunks=[];let bytes=0;
       r.on('data', d => {
         if(_settled)return;
         const size=Buffer.isBuffer(d)?d.length:Buffer.byteLength(d);
         if(size>65536-bytes){stop('飞书响应超过64KiB上限');return;}
-        bytes+=size;b+=d;
+        bytes+=size;if(size)chunks.push(Buffer.isBuffer(d)?d:Buffer.from(d));
       });
       r.on('end', () => {
         if(_settled)return;
         let j = null;
-        try { j = JSON.parse(b); } catch {}
+        try { j = JSON.parse(Buffer.concat(chunks,bytes).toString('utf8')); } catch {}
         // 飞书成功返回 {"code":0,"msg":"success"}；失败返回非 0 code + msg
         const receipt = classifyFeishuReceipt(r.statusCode, j);
         done(receipt.ok, receipt.msg);

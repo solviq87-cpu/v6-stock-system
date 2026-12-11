@@ -482,3 +482,17 @@ for(const channel of ['public','private'])
     await f.advance(30000);assert.equal(f.calls.length,1);assert.equal(call.destroyed||0,0);
     assert.equal(f.timers.size,0);
   });
+
+for(const channel of ['public','private'])
+  test('actual '+channel+' preserves unknown receipt split within a UTF-8 character',async()=>{
+    const f=fixture();f.mode='hang';let result;
+    if(channel==='public')f.c.feishuSend('split unknown receipt',(ok,msg)=>{result={ok,msg};});
+    else f.private('split unknown receipt').then(r=>{result=r;});
+    await f.advance(0);const call=f.calls[0];call.open();
+    const body=Buffer.from(JSON.stringify({code:0,msg:'送达结果未知'}));
+    assert.equal(body.length,37);call.chunk(body.subarray(0,27));call.chunk(body.subarray(27));
+    call.responseEnd();await flush();
+    assert.equal(result.ok,false,'a contradictory unknown receipt must never become accepted');
+    assert.match(result.msg,/结果未知/);
+    await f.advance(30000);assert.equal(f.calls.length,1);assert.equal(f.timers.size,0);
+  });
