@@ -11462,8 +11462,14 @@ function privReady() { return feishuSecReady(); }
 // (机器人 id, 密钥, 文案)，注入只出现在测试里。
 function feishuProbeSend(id, secret, text, _https) {
   return new Promise(resolve => {
-    let settled = false;
-    const done = r => { if (!settled) { settled = true; resolve(r); } };
+    let settled = false, req, response, deadline;
+    const done = r => { if (!settled) { settled = true; clearTimeout(deadline); resolve(r); } };
+    const stop = msg => {
+      if(settled)return;
+      done({ok:false,status:'unknown',msg:'送达结果未知：'+msg});
+      try{response?.destroy();}catch{}
+      try{req?.destroy();}catch{}
+    };
     let mod;
     try { mod = _https || require('https'); }
     catch (e) { return done({ ok: false, msg: '无法发起网络请求: ' + ((e && e.message) || e) }); }
@@ -11477,25 +11483,34 @@ function feishuProbeSend(id, secret, text, _https) {
       } catch (e) { return done({ ok: false, msg: '签名密钥异常: ' + ((e && e.message) || e) }); }
     }
     const buf = Buffer.from(JSON.stringify(payload), 'utf8');
-    let req;
     try {
+      // Same original 8s budget, now including DNS/connect and a dribbling response.
+      deadline=setTimeout(()=>stop('飞书请求超过8秒完整期限'),8000);
       req = mod.request({
         hostname: 'open.feishu.cn', path: '/open-apis/bot/v2/hook/' + id, method: 'POST', timeout: 8000,
         headers: { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': buf.length }
       }, res => {
-        let b = '';
-        try { res.on('data', d => b += d); } catch (e) {}
+        if(settled){try{res.destroy();}catch{}return;}
+        response=res;
+        let b = '', bytes=0;
+        res.on('data', d => {
+          if(settled)return;
+          const size=Buffer.isBuffer(d)?d.length:Buffer.byteLength(d);
+          if(size>65536-bytes){stop('飞书响应超过64KiB上限');return;}
+          bytes+=size;b+=d;
+        });
         res.on('end', () => {
+          if(settled)return;
           let j = null; try { j = JSON.parse(b); } catch (e) {}
           done(classifyFeishuReceipt(res.statusCode, j));
         });
-        res.on('aborted', () => done({ok:false,msg:'送达结果未知：响应中断'}));
-        res.on('error', () => done({ok:false,msg:'送达结果未知：响应流错误'}));
+        res.on('aborted', () => stop('响应中断'));
+        res.on('error', () => stop('响应流错误'));
       });
     } catch (e) { return done({ ok: false, msg: '请求构造失败: ' + ((e && e.message) || e) }); }
-    req.on('timeout', () => { try { req.destroy(); } catch (e) {} done({ ok: false, msg: '请求超时（8 秒无响应）' }); });
-    req.on('error', e => done({ ok: false, msg: '网络异常: ' + ((e && e.message) || e) }));
-    try { req.end(buf); } catch { done({ ok: false, status:'unknown', msg: '送达结果未知：飞书请求异常' }); }
+    req.on('timeout', () => stop('请求超时（8 秒无响应）'));
+    req.on('error', e => stop('网络异常: ' + ((e && e.message) || e)));
+    try { req.end(buf); } catch { stop('飞书请求异常'); }
   });
 }
 
@@ -11681,8 +11696,16 @@ function feishuSendOnce(text, cb) {
   //    漏一次就永久锁死（详见 feishuq.js 顶部说明）。旧版在"根本没配机器人地址"时直接 return，
   //    连回调都不调；网络请求那边也没设超时，对端接了不回话就永远没有下文。
   //    现在统一走 done：成功、失败、超时、未配置，四条路都有交代，且只结算一次。
-  let _settled = false;
-  const done = (ok, info) => { if (_settled) return; _settled = true; if (cb) cb(ok, info); };
+  let _settled = false, req, response, deadline;
+  const done = (ok, info) => { if (_settled) return; _settled = true; clearTimeout(deadline); if (cb) cb(ok, info); };
+  const stop = msg => {
+    if(_settled)return;
+    // Settle before destroy: synchronous/late stream errors must not win a second receipt.
+    _settled=true;clearTimeout(deadline);
+    try{response?.destroy();}catch{}
+    try{req?.destroy();}catch{}
+    if(cb)cb(false,'送达结果未知：'+msg);
+  };
   if (!id) {
     if (S.config && S.config.feishuWebhook) {
       console.error('[feishu] ❌ 机器人地址无效，应形如 https://open.feishu.cn/open-apis/bot/v2/hook/xxxx');
@@ -11701,31 +11724,39 @@ function feishuSendOnce(text, cb) {
     } catch { return done(false, '签名密钥异常'); }
   }
   const body = Buffer.from(JSON.stringify(payload), 'utf8');
-  const req = require('https').request({
-    hostname: 'open.feishu.cn', path: `/open-apis/bot/v2/hook/${id}`, method: 'POST',
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': body.length }
-  }, r => {
-    let b = '';
-    r.on('data', d => b += d);
-    r.on('end', () => {
-      let j = null;
-      try { j = JSON.parse(b); } catch {}
-      // 飞书成功返回 {"code":0,"msg":"success"}；失败返回非 0 code + msg
-      const receipt = classifyFeishuReceipt(r.statusCode, j);
-      done(receipt.ok, receipt.msg);
+  // The queue watchdog cannot cancel physical I/O; bound the entire original 15s attempt here.
+  deadline=setTimeout(()=>stop('飞书请求超过15秒完整期限'),15000);
+  try {
+    req = require('https').request({
+      hostname: 'open.feishu.cn', path: `/open-apis/bot/v2/hook/${id}`, method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': body.length }
+    }, r => {
+      if(_settled){try{r.destroy();}catch{}return;}
+      response=r;
+      let b = '', bytes=0;
+      r.on('data', d => {
+        if(_settled)return;
+        const size=Buffer.isBuffer(d)?d.length:Buffer.byteLength(d);
+        if(size>65536-bytes){stop('飞书响应超过64KiB上限');return;}
+        bytes+=size;b+=d;
+      });
+      r.on('end', () => {
+        if(_settled)return;
+        let j = null;
+        try { j = JSON.parse(b); } catch {}
+        // 飞书成功返回 {"code":0,"msg":"success"}；失败返回非 0 code + msg
+        const receipt = classifyFeishuReceipt(r.statusCode, j);
+        done(receipt.ok, receipt.msg);
+      });
+      r.on('aborted', () => stop('响应中断'));
+      r.on('error', () => stop('响应流错误'));
     });
-    r.on('aborted', () => done(false, '送达结果未知：响应中断'));
-    r.on('error', () => done(false, '送达结果未知：响应流错误'));
-  });
-  // ⛔ 没有超时的话：对端接受连接却迟迟不响应（代理挂住 / socket 半开），
-  //    这个请求就永远没有下文，回调不来 → 队列永久锁死。15 秒足够飞书应答。
-  req.setTimeout(15000, () => {
-    console.error('[feishu] 请求超时（15s 无响应），按失败结算');
-    try { req.destroy(); } catch {}
-    done(false, '请求超时（15s 无响应）');
-  });
-  req.on('error', e => { console.error('[feishu] 请求失败', e && e.message); done(false, (e && e.message) || String(e)); });
-  req.end(body);
+    // ⛔ 没有超时的话：对端接受连接却迟迟不响应（代理挂住 / socket 半开），
+    //    这个请求就永远没有下文，回调不来 → 队列永久锁死。15 秒足够飞书应答。
+    req.setTimeout(15000, () => stop('请求超时（15s 无响应）'));
+    req.on('error', e => stop((e && e.message) || String(e)));
+    req.end(body);
+  } catch { stop('飞书请求异常'); }
 }
 
 // 将同一轮触发的信号聚合为一条精美的盘中快报（飞书推送格式）

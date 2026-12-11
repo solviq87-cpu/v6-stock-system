@@ -27,16 +27,22 @@ function fixture(){
   const queueClock={now:()=>START+f.time,sleep:(ms,run)=>f.later(run,ms),setTimer:f.later,clearTimer:clear};
   class Clock extends Date{constructor(...args){super(...(args.length?args:[START+f.time]));}static now(){return START+f.time;}}
   const https={request(options,respond){
-    const handlers={};
-    return {on(name,handler){handlers[name]=handler;return this;},setTimeout(){},destroy(){},
+    const handlers={};let call;
+    return {on(name,handler){handlers[name]=handler;return this;},setTimeout(){},destroy(){if(call)call.destroyed=(call.destroyed||0)+1;},
       end(body){
         const payload=JSON.parse(body.toString()),text=payload.content.text;
-        const call={id:options.path.split('/').at(-1),text,payload,at:f.time};f.calls.push(call);
+        call={id:options.path.split('/').at(-1),text,payload,at:f.time};f.calls.push(call);
         const mode=typeof f.mode==='function'?f.mode(call):f.mode;
-        const finish=(status=200,receipt={code:0,msg:'success'})=>{
-          const responses={};respond({statusCode:status,on(name,handler){responses[name]=handler;return this;}});
-          responses.data?.(JSON.stringify(receipt));responses.end?.();
+        const open=(status=200)=>{
+          const responses={};respond({statusCode:status,on(name,handler){responses[name]=handler;return this;},
+            destroy(){call.responseDestroyed=(call.responseDestroyed||0)+1;}});
+          call.chunk=value=>responses.data?.(value);call.responseEnd=()=>responses.end?.();
+          call.responseError=()=>responses.error?.(Error('isolated late response'));
+          return responses;
         };
+        const finish=(status=200,receipt={code:0,msg:'success'})=>{const responses=open(status);
+          responses.data?.(JSON.stringify(receipt));responses.end?.();};
+        call.open=open;
         call.finish=finish;call.error=message=>handlers.error?.(Error(message));
         if(mode==='throw-after-end')throw Error('fixture private transport detail');
         if(mode!=='hang')finish();
@@ -44,7 +50,7 @@ function fixture(){
   }};
   const config={pushRole:'primary',feishuWebhook:BASE+'public-fixture',feishuSecret:'public-signing-fixture',
     feishuSecWebhook:BASE+'private-fixture',feishuSecSecret:'private-signing-fixture',feishuPublicRevision:1,feishuPrivateRevision:1};
-  const context={S:{config},process:{env:{}},Date:Clock,Buffer,crypto,
+  const context={S:{config},process:{env:{}},Date:Clock,Buffer,crypto,setTimeout:f.later,clearTimeout:clear,
     feishuSettings:require('../src/server/feishu-settings'),
     classifyFeishuReceipt:require('../src/core/feishu-receipt').classifyFeishuReceipt,
     userConfigStore:{verify:()=>f.revision},isReplica:()=>f.replica,
@@ -434,4 +440,31 @@ for(const mutation of ['expiry','epoch','replica','channel'])
     assert.equal(checks,2);
     assert.equal(f.calls.length,1,'challenge evaluation must not authorize a stale lease');
     assert.deepEqual(f.otpReceipts,['blocked']);
+  });
+
+for(const channel of ['public','private'])for(const failure of ['no-socket','drip','oversize'])
+  test('actual '+channel+' request bounds '+failure+' before watchdog, retains unknown and releases later work',async()=>{
+    const f=fixture();f.mode='hang';let result,count=0;
+    if(channel==='public')f.c.feishuSend('bounded original', (ok,msg)=>{result={ok,msg};count++;});
+    else f.private('bounded original').then(r=>{result=r;count++;});
+    await f.advance(0);const first=f.calls[0],limit=channel==='public'?15000:8000;
+    if(failure!=='no-socket')first.open();
+    if(failure==='oversize'){first.chunk(Buffer.alloc(65536,32));first.chunk(Buffer.from('x'));await flush();}
+    else {
+      for(let at=1000;at<limit;at+=1000){await f.advance(at);if(failure==='drip')first.chunk(Buffer.from(' '));}
+      await f.advance(limit);
+    }
+    assert.equal(count,1,'raw attempt must settle within its physical deadline');
+    assert.equal(result.ok,false);assert.match(result.msg,/结果未知/);
+    assert.equal(first.destroyed,1,'the old physical request must be terminated');
+    if(failure!=='no-socket')assert.equal(first.responseDestroyed,1);
+    if(first.responseEnd){first.chunk(Buffer.from('{"code":0}'));first.responseEnd();first.responseError();}
+    first.finish();first.error('late isolated request error');await flush();assert.equal(count,1);
+    f.mode='accepted';
+    if(channel==='public')f.public('subsequent distinct event');else void f.private('subsequent distinct event');
+    await f.advance(30000);
+    assert.equal(f.calls.length,2,'unknown original is not retried or allowed to retain physical I/O');
+    assert.equal(f.calls[1].destroyed||0,0,'successful later request is untouched');
+    assert.equal(f.queues[channel==='public'?'public':'ordinary'].running,false);
+    assert.equal(f.timers.size,0,'settled transport and watchdog timers are cleared');
   });
