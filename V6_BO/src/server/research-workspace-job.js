@@ -33,7 +33,7 @@ function preferenceFailure(error){
  // validation/authorization/conflict messages, but not OS syscall details.
  const systemError=Number.isInteger(error?.errno)&&error.errno<0&&typeof error?.syscall==='string'&&
   Object.hasOwn(require('node:os').constants.errno,error?.code);
- return {ok:false,httpStatus:['WORKSPACE_AUTH_REVOKED','WORKSPACE_AUTHORIZATION'].includes(error.code)?403:/版本冲突|conflict/i.test(error.message)?409:422,
+ return {ok:false,httpStatus:systemError?422:['WORKSPACE_AUTH_REVOKED','WORKSPACE_AUTHORIZATION'].includes(error.code)?403:/版本冲突|conflict/i.test(error.message)?409:422,
   error:systemError?'研究偏好读取或保存失败，原档案保留':error.message};
 }
 function runWorkspaceJob(payload,{authorize}={}){

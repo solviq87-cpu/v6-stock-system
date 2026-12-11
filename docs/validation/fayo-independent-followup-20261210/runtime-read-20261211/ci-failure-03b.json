@@ -1,0 +1,18 @@
+{
+  "head": "03b266c99f65c4e0460b2c78a66d5845e2d95530",
+  "run": 48744570677,
+  "job": 149845360754,
+  "conclusion": "failure",
+  "source": "original GitHub Actions job log",
+  "counts": [
+    "# tests 15326",
+    "# pass 15325",
+    "# fail 1",
+    "# cancelled 0",
+    "# skipped 0"
+  ],
+  "failedFile": "V6_BO/tests/view-session-entrypoints.test.js",
+  "actualInput": "",
+  "reason": "original full-file first delete marker now precedes device-issue marker after safe currentAuthCode invalidation; old slice empty",
+  "businessRedeemChanged": false
+}
