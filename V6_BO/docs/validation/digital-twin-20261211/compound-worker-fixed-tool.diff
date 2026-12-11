@@ -1,0 +1,11 @@
+--- frozen-v1-child.cjs
++++ explicit-cjs-v2-child.cjs
+@@ -7,7 +7,7 @@
+ const sha=b=>crypto.createHash('sha256').update(b).digest('hex'),now=()=>process.hrtime.bigint().toString();
+ const save=(name,value)=>fs.writeFileSync(path.join(PRIVATE,name),typeof value==='string'||Buffer.isBuffer(value)?value:JSON.stringify(value,null,2)+'\n',{flag:'wx',mode:0o600});
+ const helperPath=path.join(APP,'tests/helpers/worker-admission-fixture.js'),preloadPath=path.join(APP,'tests/helpers/worker-admission-fixture-preload.cjs');
+-const helperRaw=fs.readFileSync(helperPath),preloadRaw=fs.readFileSync(preloadPath),patch=require('./compound-worker-preload').build(preloadRaw.toString());
++const helperRaw=fs.readFileSync(helperPath),preloadRaw=fs.readFileSync(preloadPath),patch=require('./compound-worker-preload.cjs').build(preloadRaw.toString());
+ const result={schemaVersion:1,classification:'single-synthetic-real-worker-disk-EIO-risk-HTTP-combination-not-production',steps:[],startedAt:Date.now(),helperSourceSha256:sha(helperRaw),preloadOriginalSha256:sha(preloadRaw),preloadInjectedSha256:sha(patch.source),patchEdits:patch.edits.map(({label,before,after})=>({label,beforeSha256:sha(before),afterSha256:sha(after)})),serverSpawns:0,preparationDiskJobs:0,concurrentDiskAttempts:0,factorWorkGroups:0,riskHttpRequests:0,newMarketResearch:0,newAcquisitions:0,newModelTraining:0,realMessages:0,realTrades:0,productionOperations:0,newFees:0};
+ save('preload.original.cjs',preloadRaw);save('preload.injected.cjs',patch.source);save('preload.edits.json',patch.edits);
+ let service=null,server=null,spawnRecord=null,preloadCopies=0,rssTimer=null,rssExceeded=false;const rssSamples=[],logEnds=[];let currentStage='before-private-service';

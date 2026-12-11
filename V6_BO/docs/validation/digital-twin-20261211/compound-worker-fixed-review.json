@@ -1,0 +1,137 @@
+{
+  "operation": "independent-integer-time-and-saved-state-review-not-new-business-experiment",
+  "originalItems": [
+    24,
+    65,
+    66,
+    70
+  ],
+  "sourceCommit": "16df4ce334526788b43aaf95c09ec3e85d5c9f19",
+  "originalFailureFrozenCommit": "16df4ce334526788b43aaf95c09ec3e85d5c9f19",
+  "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7620138379",
+  "status": "limited-combination-evidence-verified",
+  "originalPreServiceFailurePreserved": true,
+  "newRunId": "fixed",
+  "actualBusinessGroups": 1,
+  "automaticRetries": 0,
+  "criteriaRecomputed": {
+    "oneCpuRealFactorJob": true,
+    "oneDiskTargetEio": true,
+    "originalDiskBatchDistinguished": true,
+    "oldCacheBytesAndInode": true,
+    "noCacheTempRemains": true,
+    "riskHttpValidWithoutTrading": true,
+    "oneActualReservedRiskWorker": true,
+    "allLeasesReleased": true,
+    "strictSimultaneousFault": true
+  },
+  "intervalsRecomputed": {
+    "cpuAndDisk": true,
+    "cpuAndRisk": true,
+    "diskAndRisk": true,
+    "threeOperationWindow": true,
+    "faultInsideCpu": true,
+    "faultInsideRiskRequest": true,
+    "strictFaultDuringCpuAndRisk": true
+  },
+  "timingMs": {
+    "cpu": 5620.635755,
+    "diskOperation": 446.514099,
+    "riskRequestResponse": 561.471877,
+    "faultAfterCpuStart": 435.874731,
+    "faultAfterRiskStart": 434.90168,
+    "riskEndAfterFault": 126.570197
+  },
+  "wholeChildSeconds": 6.9808099969995965,
+  "serverSampledMaximumKiB": 221516,
+  "mainChildWait4MaximumKiB": 221492,
+  "sampledNotHardPeak": true,
+  "sourceFilesBound": 1688,
+  "clonedCodeFilesBound": 1684,
+  "allSourceAndPrivateExecutableBytesUnchanged": true,
+  "diskBatchOkNotSaveSuccess": true,
+  "originalActualRiskAdmissionsDelta": 1,
+  "workSamplerMaxRisk": 0,
+  "workSamplerNote": "work.maxRisk是原采样观察0，不能拿它否认另有原准入计数差1；本组不据它推导并行峰值。",
+  "fullServerLogBytes": {
+    "stdout": 340,
+    "stderr": 230
+  },
+  "privateRawLogRetention": "only local0700 archive; not publicly published or guaranteed beyond Cloud",
+  "wholeOriginalItemsAccepted": false,
+  "newMarketComputations": 0,
+  "newServicesDuringReview": 0,
+  "originalOwnersUnchanged": true,
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-tool-revision.json",
+      "sha256": "711a749a214365764a2e3f6ebd90a52383956bff5a750d06eea9bad21f2270d2",
+      "bytes": 3126
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-preflight.json",
+      "sha256": "d4e68d11f53101f1fed48d53d7570c115a9543d5eafeafa28a668379fcab9cb7",
+      "bytes": 1563
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-plan.json",
+      "sha256": "3f2bfea3614886686341de8f72fe01a68dc93a68df0537a97d6bfbd735fd1461",
+      "bytes": 461046
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-result.json",
+      "sha256": "b502fe2ee60844b78dd57b6c86a23ff3774692b2ae74a5c2f97b536664bc5434",
+      "bytes": 22323
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-run-receipt.json",
+      "sha256": "3592a9ad9c408b04357c3df1532a7f12b710fca3e61da465767ecfbedb36bcfd",
+      "bytes": 3048
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed.md",
+      "sha256": "e55ec8835a7870627a1bfd65c8634de78c69fcd5779d23c88672ea4233a8eb2a",
+      "bytes": 4859
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-preload.diff",
+      "sha256": "6b0adf91aad0fe06e5e2b6cb80fb85afb2ec4c7f0c2e19fdfc578201147c0962",
+      "bytes": 7196
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-tool.diff",
+      "sha256": "fb79903849cdc9cc8f557c233759ff6f0747ac5b245ec581b74e5f6cae922960",
+      "bytes": 1725
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-child-v1.cjs.gz",
+      "sha256": "7fb87181a0f23aa00c5f094316e5be4e2fe486c6879d03f7730f1efb810e995d",
+      "bytes": 5537
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-preload-v1.cjs.gz",
+      "sha256": "72efde5dc079dfeafa6232d727670667191edfbb85853d194600321467f9392f",
+      "bytes": 2230
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-v1.py.gz",
+      "sha256": "643176e6ef1d5879b88ee833b07702fd593b8bcdd22bd149b2830ffcee8f44da",
+      "bytes": 8360
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-review-v0.py.gz",
+      "sha256": "bc75de660e9dd9a5468d46f22a70aad8d4c8f62b3ae8fba9b71eee3820886285",
+      "bytes": 5204
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-review-development.json",
+      "sha256": "e5e6177770c9bf469a7602b6b8bdd5dc47c186863774d86b4b6b46440d715d0e",
+      "bytes": 655
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-review.py",
+      "sha256": "df43ee664ce14456cedc395d6035079ee55191e49579f5303905f1b61c7c9488",
+      "bytes": 11661
+    }
+  ]
+}
