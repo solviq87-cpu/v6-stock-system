@@ -1,0 +1,24 @@
+{
+  "scope": "exact 418f63c1 CI; retained failed evidence, not a passing receipt",
+  "head": "418f63c1ce4b334c21ee44f3817f7d817446d86e",
+  "run": 48709277415,
+  "job": 149728565287,
+  "tests": 15211,
+  "pass": 15207,
+  "fail": 4,
+  "skipped": 0,
+  "failures": [
+    "original K-line drawing uses scoped theme variables with original color fallbacks",
+    "reference iteration favors useful source data and a compact three-panel/table hierarchy",
+    "home groups the trading session before research on desktop and phone",
+    "unified risk summary preserves authoritative severity and unknowns beside original home regions"
+  ],
+  "cause": "source probes assumed market.js private chart and old non-editable direct-child geometry; actual source moved and default layout changed by user-approved B migration",
+  "correction": "follow the imported renderer; preserve every palette fallback, risk severity/unknown and actual default breakpoint/first-screen assertion at the new card container",
+  "localCorrectedContracts": {
+    "tests": 30,
+    "pass": 30,
+    "fail": 0
+  },
+  "productionCertified": false
+}

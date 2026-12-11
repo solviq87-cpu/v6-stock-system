@@ -12,6 +12,11 @@
       "bytes": 18340
     },
     {
+      "file": "ci-source-contract-failure.json",
+      "sha256": "76b123e98411880f0f38fbd41d5d8924779883a0dec02b481f19a004416cac5a",
+      "bytes": 1108
+    },
+    {
       "file": "contrast-36.json",
       "sha256": "b5d8e8106304c1f2e895d523f82b9ebd07bc6c2a46fdac0b3dd584b7b5751887",
       "bytes": 5167
@@ -45,6 +50,11 @@
       "file": "research-terminal-390-light.png",
       "sha256": "23322fd560f3bc8cca5eed778897868e6ebf5bb3c9cd5f1b40716aa5c724d1b2",
       "bytes": 736362
+    },
+    {
+      "file": "source-contracts-corrected.log",
+      "sha256": "1208ae7078787371dc4748b907973dcfef8a2d384946d3d0839d3abc250a92f2",
+      "bytes": 2478
     },
     {
       "file": "static-check.log",
