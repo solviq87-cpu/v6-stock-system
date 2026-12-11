@@ -1,0 +1,12 @@
+{
+  "phase": "read-only reviewer initial development",
+  "exception": "AssertionError",
+  "cause": "reviewer used different textual diff header labels; unchanged frozen diff used frozen-v1-child.cjs/explicit-cjs-v2-child.cjs",
+  "businessGroupReexecuted": false,
+  "resultOrReceiptModified": false,
+  "oldReviewerSha256": "b4e2d1cc001d9eee9d90312b2874ae4d0b8def8015578fbcc7a7a964a02b567c",
+  "oldReviewerGzipSha256": "bc75de660e9dd9a5468d46f22a70aad8d4c8f62b3ae8fba9b71eee3820886285",
+  "actualBusinessGroupStillPassed": true,
+  "reviewInitiallyFailed": true,
+  "correction": "use exact frozen diff header labels; no business assertion or data changed"
+}
