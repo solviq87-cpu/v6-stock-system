@@ -1,0 +1,40 @@
+✔ actual completion collector rejects stale scope, skipped full checks and unsafe report archives (191.839771ms)
+✔ L0 docs and actual AST-identical comments do not execute unrelated tests (13.245806ms)
+✔ L1 CSS keeps nine viewport geometry; CSS resource or code injection escalates (0.521057ms)
+✔ L2 changed assertions execute the changed real test instead of every suite (2.749211ms)
+✔ L3 follows direct and transitive imports to actual business tests (2.404252ms)
+✔ removed old import edges remain in dependency closure (2.048077ms)
+✔ L4 cannot be lowered by a one-byte or comment-only change: V6_BO/src/core/paper-account.js (0.246833ms)
+✔ L4 cannot be lowered by a one-byte or comment-only change: V6_BO/src/core/quote-risk-guard.js (0.255716ms)
+✔ L4 cannot be lowered by a one-byte or comment-only change: V6_BO/src/server/auth.js (0.163892ms)
+✔ L4 cannot be lowered by a one-byte or comment-only change: .github/workflows/v6-ci.yml (0.207957ms)
+✔ L4 cannot be lowered by a one-byte or comment-only change: scripts/ci/impact.cjs (0.334783ms)
+✔ L4 cannot be lowered by a one-byte or comment-only change: V6_BO/package-lock.json (0.184112ms)
+✔ L4 cannot be lowered by a one-byte or comment-only change: V6_BO/config/owner.json (0.245571ms)
+✔ an apparently ordinary helper affecting a protected account consumer escalates to L4 (1.983232ms)
+✔ unknown source, missing tests and unresolved dynamic consumer fail closed to full coverage (2.455278ms)
+✔ reuse requires exact SHA, configuration, lock, image and independently completed GitHub run and job (0.987936ms)
+✔ failure categories do not silently retry assertion failures or report accepted HTTP as device evidence (0.335635ms)
+✔ Markdown fixtures are business inputs, not automatically documentation (0.172944ms)
+✔ the immutable first standalone key cannot be replaced by a branch-name substring or later test output (0.325028ms)
+✔ removed test contracts expand to full validation instead of disappearing from the selected set (0.185573ms)
+✔ file fingerprints hash actual bytes, not a JSON Buffer representation (0.165244ms)
+✔ a changed test with transitive native process requirements receives the complete runtime (1.58812ms)
+✔ full acceptance cannot reuse an environment without a complete transitive ML lock (0.283017ms)
+✔ browser parallelism remains opt-in and cannot exceed the proven resource budget (0.160346ms)
+✔ unfrozen clock input forbids result reuse without forcing unrelated full tests (1.340946ms)
+✔ actual L0 CLI validates changed documents without executing an unrelated failing business suite (651.129885ms)
+✔ actual L2 CLI executes the changed test; an assertion failure really blocks it (1295.741064ms)
+✔ actual plan refuses a dirty tracked tree rather than binding different code to a SHA (238.167916ms)
+✔ actual L0 fails on a newly broken internal link (468.614815ms)
+✔ actual bounded browser batch waits for every suite and propagates a child failure (483.334473ms)
+✔ a second shallow checkout consumes the exact source plan and fetches only its missing base object (444.671905ms)
+✔ Git paths with Chinese names are classified and checked without quoted-path ambiguity (497.642965ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4165.340374

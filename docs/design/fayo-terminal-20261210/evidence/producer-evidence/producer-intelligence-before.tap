@@ -1,0 +1,7 @@
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'var(--fy-map-up,#393641)'
+- '#d1658f'
+
+    at run (/workspace/v6-stock-system/V6_BO/scripts/fayo-intelligence-browser-check.js:145:16)

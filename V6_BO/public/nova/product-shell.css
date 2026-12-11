@@ -1631,3 +1631,12 @@ dialog.dialog button{min-height:44px;background:var(--research-raised);color:var
 .fy-live-work-card>.fy-brief-board>.fy-decision-cards{order:2}
 .fy-decision-time-summary{display:flex;flex-wrap:wrap;gap:5px 12px;align-items:baseline;justify-content:end;font-size:11px}
 .fy-live-work-card .fy-decision-time-summary .fy-brief-times{display:flex;gap:5px 10px;justify-content:start;min-width:0}
+
+/* Semantic market colours follow the same up/down convention as price text.
+   Darkened cells keep white labels readable in either application theme. */
+.fayo-app.fy-product-shell .fy-market-map figcaption{color:var(--product-muted)}
+.fy-producer-evaluation-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fy-producer-evaluation-groups .fy-producer-row{margin:0;min-width:0}
+.fy-producer-evaluation .fy-evaluation-reference{padding-block:8px;border-block-start:1px solid var(--product-line)}
+.fy-producer-evaluation .fy-evaluation-reference small{display:block}
+@media(max-width:800px){.fy-producer-evaluation-groups{grid-template-columns:minmax(0,1fr)}}

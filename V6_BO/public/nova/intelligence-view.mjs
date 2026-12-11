@@ -38,33 +38,54 @@ export function marketRectangles(items,{x=0,y=0,width=960,height=420,weight='mar
 export function marketHeatmap(data,ctx){
  const items=list(data?.items);
  if(!items.length)return paragraph(data?.note||'缺少同日的总市值、涨跌幅与行情时点。');
- const svg=svgNode('svg',{viewBox:'0 0 960 420',role:'img','aria-label':'全市场总市值与涨跌热力图'});
- for(const cell of marketRectangles(items)){
-  const color=cell.pct>0?'#d1658f':cell.pct<0?'#348b79':'#73637c';
-  const group=svgNode('g',{'data-code':cell.code,'data-observation':JSON.stringify(cell)});
-  const rect=svgNode('rect',{x:cell.x,y:cell.y,width:cell.width,height:cell.height,fill:color,stroke:'#21162d','stroke-width':.5});
+ const svg=svgNode('svg',{viewBox:'0 0 960 420',role:'group','aria-label':'全市场总市值与涨跌热力图；方向键选择，回车或空格查看证券'});
+ const cells=marketRectangles(items),active=globalThis.document?.activeElement;
+ const focusedCode=active?.closest?.('.fy-market-map')?active.getAttribute('data-code'):null;
+ const firstCode=cells.some(c=>c.code===focusedCode)?focusedCode:cells[0]?.code;
+ const live=()=>!ctx.signal?.aborted;
+ const observationLine=cell=>(cell.source||'来源未知')+' · 原报价 '+dateTime(cell.quoteAt)+' · 接收 '+dateTime(cell.knownAt);
+ const select=(current,trigger)=>{if(live()&&/^\d{6}$/.test(current?.code||''))ctx.selectStock?.(current.code,{...current,poolDay:current.day,quoteSource:current.source,receivedAt:current.knownAt,canTrade:false},trigger);};
+ for(const cell of cells){
+  const direction=!finite(cell.pct)?'unknown':cell.pct>0?'up':cell.pct<0?'down':'flat';
+  const change=!finite(cell.pct)?'涨跌未知':(cell.pct>0?'上涨 +':cell.pct<0?'下跌 ':'持平 ')+format(cell.pct)+'%';
+  const group=svgNode('g',{'data-code':cell.code,'data-direction':direction,'data-observation':JSON.stringify(cell),
+   role:'button',tabindex:cell.code===firstCode?0:-1,'aria-label':cell.name+' '+cell.code+' · '+change+' · 总市值 '+money(cell.marketCapYuan)+'元 · '+observationLine(cell)+' · 查看证券'});
+  const rect=svgNode('rect',{x:cell.x,y:cell.y,width:cell.width,height:cell.height,fill:'var(--fy-map-'+direction+',#393641)',stroke:'var(--product-line,#21162d)','stroke-width':.5});
   const title=svgNode('title');
-  title.textContent=cell.name+' '+cell.code+' · '+format(cell.pct)+'% · 总市值 '+money(cell.marketCapYuan)+'元 · '+sourceLine(cell);
+  title.textContent=cell.name+' '+cell.code+' · '+change+' · 总市值 '+money(cell.marketCapYuan)+'元 · '+observationLine(cell);
   rect.append(title);group.append(rect);
   if(cell.width>65&&cell.height>26){
    const clipId='fy-map-'+cell.code;
    const clip=svgNode('clipPath',{id:clipId});clip.append(svgNode('rect',{x:cell.x+3,y:cell.y,width:cell.width-6,height:cell.height}));
    group.append(clip);
-   label(group,cell.x+cell.width/2,cell.y+cell.height/2-2,cell.name,{'text-anchor':'middle','font-size':12,fill:'#fff','clip-path':'url(#'+clipId+')'});
-   if(cell.height>40)label(group,cell.x+cell.width/2,cell.y+cell.height/2+14,format(cell.pct)+'%',{'text-anchor':'middle','font-size':11,fill:'#fff'});
+   label(group,cell.x+cell.width/2,cell.y+cell.height/2-2,cell.name,{class:'fy-map-name','text-anchor':'middle','font-size':12,fill:'#fff','clip-path':'url(#'+clipId+')'});
+   if(cell.height>40)label(group,cell.x+cell.width/2,cell.y+cell.height/2+14,finite(cell.pct)?(cell.pct>0?'+':'')+format(cell.pct)+'%':'涨跌未知',{class:'fy-map-change','text-anchor':'middle','font-size':11,fill:'#fff','clip-path':'url(#'+clipId+')'});
   }
   group.addEventListener('click',event=>{
+   if(!live())return;
+   for(const n of event.currentTarget.parentNode.children)n.setAttribute('tabindex',n===event.currentTarget?'0':'-1');
+   event.currentTarget.focus({preventScroll:true});
    // updateReadout retains keyed SVG nodes; read the current attributes rather
    // than closing over yesterday's row on a subsequent refresh.
    const current=JSON.parse(event.currentTarget.getAttribute('data-observation'));
-   ctx.selectStock?.(current.code,{...current,poolDay:current.day,quoteSource:current.source,receivedAt:current.knownAt,canTrade:false});
+   select(current,event.currentTarget);
+  });
+  group.addEventListener('keydown',event=>{
+   if(!live())return;
+   if(event.key==='Enter'||event.key===' '){event.preventDefault();select(JSON.parse(event.currentTarget.getAttribute('data-observation')),event.currentTarget);return;}
+   // One tab stop for the map, regardless of market size. Use current siblings
+   // because updateReadout retains keyed nodes across data/rank changes.
+   const siblings=[...event.currentTarget.parentNode.children].filter(n=>n.getAttribute('role')==='button');
+   const index=siblings.indexOf(event.currentTarget),delta={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[event.key];
+   const target=event.key==='Home'?siblings[0]:event.key==='End'?siblings.at(-1):delta?siblings[Math.max(0,Math.min(siblings.length-1,index+delta))]:null;
+   if(target){event.preventDefault();for(const n of siblings)n.setAttribute('tabindex',n===target?'0':'-1');target.focus();}
   });
   svg.append(group);
  }
- return h('figure',{class:'fy-market-map'},svg,h('figcaption',{},data.scope+' · '+items.length+' 只 · 面积＝总市值，红涨绿跌'),
+ return h('figure',{class:'fy-market-map'},svg,h('figcaption',{},data.scope+' · '+cells.length+' 只 · 面积＝总市值；颜色沿当前涨跌配置，正负号表示方向。方向键选择，回车或空格查看；小格可用下方逐股表。'),
   detail('查看逐股数字、来源与时点',table([
-   {label:'股票',value:r=>button(r.name+' '+r.code,()=>ctx.selectStock?.(r.code,{...r,poolDay:r.day,quoteSource:r.source,receivedAt:r.knownAt}),'quiet')},
-   {label:'总市值（元）',value:r=>money(r.marketCapYuan)},{label:'涨跌',value:r=>format(r.pct)+'%'},{label:'原始来源与时点',value:sourceLine}
+   {label:'股票',value:r=>button(r.name+' '+r.code,e=>select(r,e?.currentTarget),'quiet')},
+   {label:'总市值（元）',value:r=>money(r.marketCapYuan)},{label:'涨跌',value:r=>format(r.pct)+'%'},{label:'原始来源、报价与接收时点',value:observationLine}
   ],items)));
 }
 

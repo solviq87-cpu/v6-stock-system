@@ -1,0 +1,13 @@
+locator.evaluate: Error: strict mode violation: locator('.fy-market-map g[role=button]').first().locator('rect') resolved to 2 elements:
+    1) <rect x="0" y="0" width="576" height="420" stroke-width="0.5" fill="var(--fy-map-up,#393641)" stroke="var(--product-line,#21162d)">…</rect> aka getByRole('button', { name: '更新原证券 600000 · 上涨 +2.00' })
+    2) <rect x="3" y="0" width="570" height="420"></rect> aka getByRole('button', { name: '更新原证券 600000 · 上涨 +2.00' })
+
+Call log:
+[2m  - waiting for locator('.fy-market-map g[role=button]').first().locator('rect')[22m
+
+    at fill (/workspace/v6-stock-system/V6_BO/scripts/fayo-producer-evidence-browser.cjs:80:54)
+    at /workspace/v6-stock-system/V6_BO/scripts/fayo-producer-evidence-browser.cjs:81:24 {
+  log: [
+    "  - waiting for locator('.fy-market-map g[role=button]').first().locator('rect')"
+  ]
+}

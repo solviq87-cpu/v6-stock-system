@@ -1,5 +1,6 @@
 import {h,dateTime,format ,createLocalRenderQueue} from './ui.js';
 import {createProducerReviewReadout} from './producer-review-readout.mjs';
+import {createProducerStrategyEvaluation} from './producer-strategy-evaluation.mjs';
 
 const labels={'calendar-unknown':'日历缺失','pending-close':'待收盘','missing-bar':'缺少同口径收盘档案',
  'awaiting-review':'等待后台回验','invalid-bar':'原始日线证据无效',conflict:'多个原始版本冲突','suspended-or-no-volume':'停牌或无成交',
@@ -171,6 +172,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
  }else node=h('section',{class:'fy-section fy-panel fy-pick-review','aria-label':'冻结名单与回验'},title,summary,detail);
  let data=null,fullRead=false,sequence=0,limit=15,accountLimit=15,requested=linked?.day||'',busyRetry=null,caseOffset=0,reviewAsOf='';
  const producers=createProducerReviewReadout(ctx);
+ const producerEvaluation=createProducerStrategyEvaluation(ctx);
  caseHistory.addEventListener('change',()=>{reviewAsOf=caseHistory.value;caseOffset=0;void refresh();});
  if(linked){day.value=requested;filter.value=linked.code;summary.textContent='同股冻结名单 · '+linked.code+' · '+requested+'；正在读取原档案。';}
 
@@ -182,6 +184,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
   body.replaceChildren();
   const account=accountReviewReadout(data?.accountReview,{limit:accountLimit,more:()=>{accountLimit+=15;redraw();}});
   if(account)body.append(account);
+  producerEvaluation.update(data?.producerStrategyEvaluation,{asOf:data?.asOf});body.append(producerEvaluation.node);
   producers.update(data?.producerReview);body.append(producers.node);
   if(!data?.counts||!Array.isArray(data.rows)){filterStatus.textContent='冻结名单尚不可读取，记录数未知';return;}
   const diag=data.diagnostics;

@@ -222,5 +222,8 @@
   ],
   [
     "scripts/fayo-research-terminal-browser.cjs"
+  ],
+  [
+    "scripts/fayo-producer-evidence-browser.cjs"
   ]
 ]

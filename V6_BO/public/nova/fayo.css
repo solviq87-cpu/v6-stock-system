@@ -2436,6 +2436,9 @@ body{background:linear-gradient(165deg,#051026 0%,#08142b 55%,#050e20 100%);colo
 .fy-intelligence-number{font-size:24px;color:#f1b8da;font-variant-numeric:tabular-nums}.fy-intelligence-evidence{max-height:380px;overflow:auto;font-size:10px;padding:10px;background:#121b2b;color:#bdc9db;white-space:pre-wrap;overflow-wrap:anywhere}
 .fy-market-map,.fy-flow-sankey{margin:0}.fy-market-map svg,.fy-flow-sankey svg{display:block;width:100%;height:auto}.fy-market-map g{cursor:pointer}.fy-market-map figcaption,.fy-flow-sankey figcaption{font-size:11px;color:#b4bed0;margin-top:8px}
 .fy-market-map .fy-table-wrap{max-height:340px;overflow:auto}.fy-market-map .fy-table-wrap .fy-button{font-size:11px;min-height:26px}
+.fy-market-map{--fy-map-up:color-mix(in srgb,var(--sf-up,#b34264) 40%,#18131d);--fy-map-down:color-mix(in srgb,var(--sf-down,#287a61) 40%,#18131d);--fy-map-flat:#393641;--fy-map-unknown:#393641}
+.fy-market-map svg g[role=button]:focus{outline:none}
+.fy-market-map svg g[role=button]:focus-visible>rect{stroke:#fff;stroke-width:3;vector-effect:non-scaling-stroke}
 .fy-nine-radar{min-width:0}.fy-nine-radar svg{display:block;width:100%;max-height:272px}.fy-nine-radar dl{display:grid;gap:8px}.fy-nine-radar dd{margin:0;color:#bdc7d8}.fy-nine-radar dt{color:#e9bfdc}
 .fy-emotion-cycle ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .fy-emotion-cycle li{border:1px solid #665170;text-align:center;border-radius:8px;padding:12px 3px;color:#b5a8c4}
@@ -2480,7 +2483,8 @@ body{background:linear-gradient(165deg,#051026 0%,#08142b 55%,#050e20 100%);colo
  .fy-intelligence-panel{padding:11px}.fy-intelligence-center>summary{font-size:13px}
  .fy-decision-evidence{font-size:10px}
  .fy-market-map svg text{font-size:30px}
- .fy-market-map svg g>text+text{display:none}
+ .fy-market-map svg .fy-map-name{transform:translateY(-12px)}
+ .fy-market-map svg .fy-map-change{display:block;transform:translateY(12px)}
  .fy-flow-sankey svg text{font-size:26px}
 }
 
