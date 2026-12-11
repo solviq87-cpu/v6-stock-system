@@ -1,0 +1,21 @@
+{
+  "scope": "isolated actual DOM/source editor; no business calls",
+  "preservation": {
+    "noThrow": true,
+    "originalRetained": true,
+    "originalStillLive": true,
+    "draft": "尚未保存"
+  },
+  "continuation": {
+    "id": "resonance",
+    "action": "replace"
+  },
+  "stopped": {
+    "noStoppedExceptions": true,
+    "noNewRenders": true,
+    "noDuplicateDispose": true,
+    "noStorageWrite": true,
+    "noDialog": true,
+    "noLayoutMutation": true
+  }
+}

@@ -9,6 +9,7 @@ import {renderTerminalOverview,renderReferenceReview} from './terminal-workbench
 import {createChannelStatusReader} from './push-log-readout.mjs';
 import {attachMobileViewport} from './mobile-viewport.mjs';
 import {createLinkedStockChart} from './linked-stock-chart.mjs';
+import {attachStationCards} from './station-cards.mjs';
 
 const root=document.getElementById('fayo-root');
 const quoteTrail=createQuoteTrail();
@@ -497,6 +498,7 @@ async function renderRoute() {
    if(route.view==='lab'){const extra=await import('./research-extensions.js');if(!controller.signal.aborted)extra.appendResearchExtensions(view,route,ctx);}
   }
  }catch(error){if(controller.signal.aborted)return;main.replaceChildren(empty('该工作空间暂时未能打开',error.message),button('重新打开',renderRoute));notify(error.message,'error');}
+ if(!controller.signal.aborted){attachStationCards(main,{route:activeViewKey,signal:controller.signal});if(drawer?.element)attachStationCards(drawer.element,{route:'pulse/stock',scope:'drawer',signal:controller.signal});}
  if(!researchLink)restoreView(controller,activeViewKey);
 }
 function refresh(manual=false,{showSuccess=true,invalidate=false,config=manual,domains}={}) {

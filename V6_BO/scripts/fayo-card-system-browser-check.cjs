@@ -26,7 +26,7 @@ const root=path.resolve(__dirname,'../public'),out=process.env.FAYO_CARD_QA_DIR|
     main.append(h('div',{class:'fy-decision-cards'},card),...Object.keys(CARD_KINDS).map(k=>cardSurface(k,{},cardState({state:'error',reason:'测试失败原因',source:'测试夹具',scope:'组件测试',at:'原时点未提供'}))));
     window.repaintFixture=()=>updateReadout(card,...content());
    },theme);
-   assert.equal(await page.locator('.fy-card-facts dd').first().textContent(),'0');assert.equal(await page.locator('img').count(),0);assert.deepEqual(await page.locator('.fy-decision-card .fy-card-facts dd').allTextContents(),['0','未知','<img src=x onerror=alert(1)>','是','否','未知','未知','未知']);assert.equal(await page.locator('[data-fy-card-kind]').count(),12);
+   assert.equal(await page.locator('.fy-card-facts dd').first().textContent(),'0');assert.equal(await page.locator('img').count(),0);assert.deepEqual(await page.locator('.fy-decision-card .fy-card-facts dd').allTextContents(),['0','未知','<img src=x onerror=alert(1)>','是','否','未知','未知','未知']);assert.equal(await page.locator('[data-fy-card-kind]').count(),1+await page.evaluate(async()=>Object.keys((await import('/nova/card-system.mjs')).CARD_KINDS).length));
    const summary=page.locator('.fy-candle-data summary');await summary.focus();await page.keyboard.press('Enter');assert.ok(await page.locator('.fy-candle-data').evaluate(e=>e.open));
    assert.equal(await page.locator('.fy-candle-scroll tbody tr').count(),2);assert.equal(await page.locator('.fy-candle-scroll tbody tr').first().innerText(),'2026-11-16\t10.00\t12.00\t9.00\t11.00');
    await page.evaluate(()=>window.repaintFixture());assert.ok(await page.locator('.fy-candle-data').evaluate(e=>e.open),'refresh retains disclosure');

@@ -1,0 +1,94 @@
+✖ declared future local/source clocks cannot change the old close decision (8.652125ms)
+✖ unknown receipt, incomplete raw evidence and unreceived revisions fail closed (1.384074ms)
+✖ a delayed revision of an older observed bar is not erased by a newer usable bar (1.221784ms)
+✔ valid close receipts and legacy omitted clocks preserve deterministic isolated replay (4.021017ms)
+✖ unavailable held-price evidence cannot create a synthetic rebalance exit or risk valuation (0.78564ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123.726292
+
+✖ failing tests:
+
+test at V6_BO/tests/paper-replay-clock.test.js:13:1
+✖ declared future local/source clocks cannot change the old close decision (8.652125ms)
+  AssertionError [ERR_ASSERTION]: availableAt
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (<checkout>/V6_BO/tests/paper-replay-clock.test.js:17:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/paper-replay-clock.test.js:21:1
+✖ unknown receipt, incomplete raw evidence and unreceived revisions fail closed (1.384074ms)
+  AssertionError [ERR_ASSERTION]: {"knownAt":null}
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (<checkout>/V6_BO/tests/paper-replay-clock.test.js:25:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/paper-replay-clock.test.js:28:1
+✖ a delayed revision of an older observed bar is not erased by a newer usable bar (1.221784ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (<checkout>/V6_BO/tests/paper-replay-clock.test.js:30:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/paper-replay-clock.test.js:38:1
+✖ unavailable held-price evidence cannot create a synthetic rebalance exit or risk valuation (0.78564ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (<checkout>/V6_BO/tests/paper-replay-clock.test.js:40:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /持仓.*不可知/,
+    operator: 'throws',
+    diff: 'simple'
+  }

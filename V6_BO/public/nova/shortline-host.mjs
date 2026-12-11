@@ -5,6 +5,7 @@ import { thsStockLink,thsBoardLink } from './shortline/quote-links.mjs';
 import { archivedStockQuote } from './market-evidence.js';
 import { onResearchRead } from './automatic-research.js';
 import { rowsFrom,recoveryDisclosure,selectResearchPicks } from './market.js';
+import {attachStationCards} from './station-cards.mjs';
 
 const endpoint='/api/research/shortline';
 const pages={
@@ -194,7 +195,8 @@ export async function renderShortline(route,ctx){
   const wrap=h('section',{class:'fy-stack fy-shortline-space'}),body=h('div',{class:'fy-shortline-sheet'});
   const shadow=body.attachShadow({mode:'open'}),root=h('div',{class:'sheet-body'});
   if(page==='overview'){root.classList.add('shortline-overview');shadow.append(h('link',{rel:'stylesheet',href:'/nova/shortline/overview.css'}));}
-  shadow.append(h('link',{rel:'stylesheet',href:'/nova/shortline-sheet.css'}),root);
+  shadow.append(h('link',{rel:'stylesheet',href:'/nova/shortline-sheet.css'}),h('link',{rel:'stylesheet',href:'/nova/shortline-theme.css'}),root);
+  attachStationCards(root,{route:'lab/shortline-'+page,scope:'shadow',signal:ctx.signal});
   const target=stockCode(route.code)?{code:route.code,date:day(route.date)}:book==='demo'?{code:state.bars?.find(b=>b.role==='stock')?.code||'',date:state.market?.at(-1)?.date||''}:researchTarget(ctx,state);
   if(day(route.date))target.date=day(route.date);
   if(page==='overview'&&!day(route.date)&&day(state.marketRecovery?.referenceDay))target.date=state.marketRecovery.referenceDay;
