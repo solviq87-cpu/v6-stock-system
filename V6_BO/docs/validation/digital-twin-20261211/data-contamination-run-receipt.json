@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "dtl64-offline-run-v1",
+  "startedAt": "2026-12-11T08:44:00.835909+00:00",
+  "finishedAt": "2026-12-11T08:44:00.968936+00:00",
+  "command": [
+    "python3",
+    "V6_BO/tests/helpers/deny-network-connect.py",
+    "node",
+    "--max-old-space-size=256",
+    "V6_BO/docs/validation/digital-twin-20261211/data-contamination-study.cjs"
+  ],
+  "networkIsolation": "existing kernel seccomp deny-network-connect.py including negative control",
+  "exitCode": 0,
+  "stdout": "{\"startedAt\":\"2026-12-11T08:44:00.933Z\",\"finishedAt\":\"2026-12-11T08:44:00.964Z\",\"cases\":15,\"resultSha256\":\"3cc12d56c79de25ded44c1bf2e6bffe475d7296d6311246b8d215ff15bf7a44d\",\"outcomes\":[{\"id\":\"baseline\",\"structure\":\"passed\",\"evidence\":\"passed\",\"basis\":\"passed\",\"visible\":120,\"capacity\":{\"shares\":74500,\"reason\":\"前日流动性参与率限制\"}},{\"id\":\"missing-local-clock\",\"structure\":\"passed\",\"evidence\":\"passed\",\"basis\":\"passed\",\"visible\":119,\"capacity\":{\"shares\":74500,\"reason\":\"前日流动性参与率限制\"}},{\"id\":\"null-local-clock\",\"structure\":\"passed\",\"evidence\":\"passed\",\"basis\":\"passed\",\"visible\":119,\"capacity\":{\"shares\":74500,\"reason\":\"前日流动性参与率限制\"}},{\"id\":\"not-yet-received\",\"structure\":\"passed\",\"evidence\":\"passed\",\"basis\":\"passed\",\"visible\":0,\"capacity\":{\"shares\":74500,\"reason\":\"前日流动性参与率限制\"}},{\"id\":\"incomplete-bar\",\"structure\":\"passed\",\"evidence\":\"rejected\",\"basis\":\"passed\",\"visible\":119,\"capacity\":{\"shares\":74500,\"reason\":\"前日流动性参与率限制\"}},{\"id\":\"unreceived-revision\",\"structure\":\"passed\",\"evidence\":\"passed\",\"basis\":\"passed\",\"visible\":119,\"capacity\":{\"shares\":74500,\"reason\":\"前日流动性参与率限制\"}},{\"id\":\"declared-lots\",\"structure\":\"passed\",\"evidence\":\"passed\",\"basis\":\"passed\",\"visible\":120,\"capacity\":{\"shares\":0,\"reason\":\"前日成交量或股数单位未知\"}},{\"id\":\"missing-volume-unit\",\"structure\":\"passed\",\"evidence\":\"passed\",\"basis\":\"passed\",\"visible\":120,\"capacity\":{\"shares\":0,\"reason\":\"前日成交量或股数单位未知\"}},{\"id\":\"adjusted-execution\",\"structure\":\"passed\",\"evidence\":\"passed\",\"basis\":\"rejected\",\"visible\":120,\"capacity\":{\"shares\":74500,\"reason\":\"前日流动性参与率限制\"}},{\"id\":\"duplicate-security\",\"structure\":\"rejected\",\"evidence\":\"passed\",\"basis\":\"passed\",\"visible\":120,\"capacity\":{\"shares\":74500,\"reason\":\"前日流动性参与率限制\"}},{\"id\":\"impossible-price\",\"structure\":\"rejected\",\"evidence\":\"passed\",\"basis\":\"passed\",\"visible\":120,\"capacity\":{\"shares\":74500,\"reason\":\"前日流动性参与率限制\"}},{\"id\":\"fractional-shares\",\"structure\":\"rejected\",\"evidence\":\"passed\",\"basis\":\"passed\",\"visible\":120,\"capacity\":{\"shares\":0,\"reason\":\"前日成交量或股数单位未知\"}},{\"id\":\"duplicate-date\",\"structure\":\"rejected\",\"evidence\":\"passed\",\"basis\":\"passed\",\"visible\":120,\"capacity\":{\"shares\":74500,\"reason\":\"前日流动性参与率限制\"}},{\"id\":\"numeric-unit-lie\",\"structure\":\"passed\",\"evidence\":\"passed\",\"basis\":\"passed\",\"visible\":120,\"capacity\":{\"shares\":100000,\"reason\":null}},{\"id\":\"retracted-bar\",\"structure\":\"passed\",\"evidence\":\"rejected\",\"basis\":\"passed\",\"visible\":119,\"capacity\":{\"shares\":74500,\"reason\":\"前日流动性参与率限制\"}}]}\n",
+  "stderr": "",
+  "scriptSha256": "a9d33b2c3cb3ea5bec02a9ebf3a709946caa29d6ebae0bc31220d0f52fc619e8",
+  "sourceMutated": false,
+  "canTrade": false,
+  "canNotify": false,
+  "executionStage": "final-script-and-readable-report",
+  "priorExecutionPreserved": {
+    "schemaVersion": "dtl64-offline-run-v1",
+    "startedAt": "2026-12-11T08:43:04.503632+00:00",
+    "finishedAt": "2026-12-11T08:43:04.621965+00:00",
+    "command": [
+      "python3",
+      "V6_BO/tests/helpers/deny-network-connect.py",
+      "node",
+      "--max-old-space-size=256",
+      "V6_BO/docs/validation/digital-twin-20261211/data-contamination-study.cjs"
+    ],
+    "networkIsolation": "existing kernel seccomp deny-network-connect.py including negative control",
+    "exitCode": 0,
+    "stdout": "{\"startedAt\":\"2026-12-11T08:43:04.590Z\",\"finishedAt\":\"2026-12-11T08:43:04.617Z\",\"cases\":15,\"resultSha256\":\"ec50af8b57b1c3ca895201b8f23e92fde8642c9008689b235b410489b8a7eb41\",\"outcomes\":[{\"id\":\"baseline\",\"structure\":\"passed\",\"evidence\":\"passed\",\"basis\":\"passed\",\"visible\":120,\"capacity\":{\"shares\":74500,\"reason\":\"前日流动性参与率限制\"}},{\"id\":\"missing-local-clock\",\"structure\":\"passed\",\"evidence\":\"passed\",\"basis\":\"passed\",\"visible\":119,\"capacity\":{\"shares\":74500,\"reason\":\"前日流动性参与率限制\"}},{\"id\":\"null-local-clock\",\"structure\":\"passed\",\"evidence\":\"passed\",\"basis\":\"passed\",\"visible\":119,\"capacity\":{\"shares\":74500,\"reason\":\"前日流动性参与率限制\"}},{\"id\":\"not-yet-received\",\"structure\":\"passed\",\"evidence\":\"passed\",\"basis\":\"passed\",\"visible\":0,\"capacity\":{\"shares\":74500,\"reason\":\"前日流动性参与率限制\"}},{\"id\":\"incomplete-bar\",\"structure\":\"passed\",\"evidence\":\"rejected\",\"basis\":\"passed\",\"visible\":119,\"capacity\":{\"shares\":74500,\"reason\":\"前日流动性参与率限制\"}},{\"id\":\"unreceived-revision\",\"structure\":\"passed\",\"evidence\":\"passed\",\"basis\":\"passed\",\"visible\":119,\"capacity\":{\"shares\":74500,\"reason\":\"前日流动性参与率限制\"}},{\"id\":\"declared-lots\",\"structure\":\"passed\",\"evidence\":\"passed\",\"basis\":\"passed\",\"visible\":120,\"capacity\":{\"shares\":0,\"reason\":\"前日成交量或股数单位未知\"}},{\"id\":\"missing-volume-unit\",\"structure\":\"passed\",\"evidence\":\"passed\",\"basis\":\"passed\",\"visible\":120,\"capacity\":{\"shares\":0,\"reason\":\"前日成交量或股数单位未知\"}},{\"id\":\"adjusted-execution\",\"structure\":\"passed\",\"evidence\":\"passed\",\"basis\":\"rejected\",\"visible\":120,\"capacity\":{\"shares\":74500,\"reason\":\"前日流动性参与率限制\"}},{\"id\":\"duplicate-security\",\"structure\":\"rejected\",\"evidence\":\"passed\",\"basis\":\"passed\",\"visible\":120,\"capacity\":{\"shares\":74500,\"reason\":\"前日流动性参与率限制\"}},{\"id\":\"impossible-price\",\"structure\":\"rejected\",\"evidence\":\"passed\",\"basis\":\"passed\",\"visible\":120,\"capacity\":{\"shares\":74500,\"reason\":\"前日流动性参与率限制\"}},{\"id\":\"fractional-shares\",\"structure\":\"rejected\",\"evidence\":\"passed\",\"basis\":\"passed\",\"visible\":120,\"capacity\":{\"shares\":0,\"reason\":\"前日成交量或股数单位未知\"}},{\"id\":\"duplicate-date\",\"structure\":\"rejected\",\"evidence\":\"passed\",\"basis\":\"passed\",\"visible\":120,\"capacity\":{\"shares\":74500,\"reason\":\"前日流动性参与率限制\"}},{\"id\":\"numeric-unit-lie\",\"structure\":\"passed\",\"evidence\":\"passed\",\"basis\":\"passed\",\"visible\":120,\"capacity\":{\"shares\":100000,\"reason\":null}},{\"id\":\"retracted-bar\",\"structure\":\"passed\",\"evidence\":\"rejected\",\"basis\":\"passed\",\"visible\":119,\"capacity\":{\"shares\":74500,\"reason\":\"前日流动性参与率限制\"}}]}\n",
+    "stderr": "",
+    "scriptSha256": "4f92b2ac7a3ecbdb32475e18d53b9a53ff22d00cb880d0e5fe44d34103e49697",
+    "sourceMutated": false,
+    "canTrade": false,
+    "canNotify": false,
+    "resultFileSha256": "9e9ceaeab9f5d86209bb72e973286bf9157c18cd6b235dbf71e1332d228f43bd"
+  },
+  "resultFileSha256": "7144fee99706cd1cfc3be0c28c527b643fcaa6314e8f7bf5cb802d946f8e4c2a",
+  "reportFileSha256": "7fc4705799861322c24b87646385ec45135e043ca785a7e9bb6100055a788fa2"
+}

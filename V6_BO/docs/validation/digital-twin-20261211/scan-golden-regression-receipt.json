@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "originalItems": [
+    72,
+    73
+  ],
+  "scope": "three small archived synthetic cases; not rerunning 5000 benchmarks or market research",
+  "startedAt": "2026-12-11T08:58:34.199677+00:00",
+  "finishedAt": "2026-12-11T08:58:35.260606+00:00",
+  "command": [
+    "node",
+    "--test",
+    "V6_BO/tests/dtl-scan-golden-replay.test.js"
+  ],
+  "exitCode": 0,
+  "stderr": "",
+  "network": "each actual scanner child uses original kernel deny-network-connect.py including negative control",
+  "hashes": {
+    "test": "3a118cbf8d6b24480ab9a1eed7698e61e3e275ae3a2c7ed79905fb637fa3ebc7",
+    "driver": "c67b8f0d8d8b646b1d83682534fba0a468efb18c210187a0eb81b676c07db444",
+    "testOutput": "c40360fcfabfc7176c9b0e77807740fe7e8cd8ca1fd716e53b3ff26552174135"
+  },
+  "automaticDiscovery": "existing V6_BO/scripts/run-full-regression.sh tests/*.test.js; workflow unchanged",
+  "performanceAssertions": false,
+  "canTrade": false,
+  "canNotify": false,
+  "outputFile": "scan-golden-regression.txt",
+  "outputFormat": "original Node spec reporter, preserved verbatim"
+}
