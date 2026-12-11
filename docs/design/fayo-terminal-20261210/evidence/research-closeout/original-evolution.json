@@ -1,0 +1,56 @@
+{
+  "fixtureOnly": true,
+  "transport": "native real HTTP + private worker",
+  "views": [
+    {
+      "id": "desktop",
+      "entry": "/",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "overflow": false,
+      "sections": 6,
+      "restoredRevision": 1,
+      "exported": true,
+      "diagnosticStored": true,
+      "staleWriteRejected": true,
+      "navigationDraftRetained": true
+    },
+    {
+      "id": "mobile",
+      "entry": "/m",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "overflow": false,
+      "sections": 6,
+      "restoredRevision": 1,
+      "exported": true,
+      "diagnosticStored": true,
+      "staleWriteRejected": true,
+      "navigationDraftRetained": true
+    }
+  ],
+  "checks": [
+    "explicit evidence refresh preserves unsaved group/template inputs",
+    "XSS text, group/template/column/layout save, real private CAS",
+    "desktop: original indicator dictionary, RSI formula identity and availability visible",
+    "desktop: original worker high-low estimate separates records with unverified price-limit bounds",
+    "desktop: actual private worker descriptive OHLC result, explicit synthetic label and no causal promotion",
+    "desktop: nine original stage-four formulas use private worker, immutable journal, HTTP readback and native expandable evidence; no votes or future labels as inputs",
+    "desktop: seven cross-asset/model/coverage entries preserve missing evidence and original private readback",
+    "desktop-to-mobile preferences restored from server",
+    "mobile: original indicator dictionary, RSI formula identity and availability visible",
+    "mobile: original worker high-low estimate separates records with unverified price-limit bounds",
+    "mobile: actual private worker descriptive OHLC result, explicit synthetic label and no causal promotion",
+    "mobile: nine original stage-four formulas use private worker, immutable journal, HTTP readback and native expandable evidence; no votes or future labels as inputs",
+    "mobile: seven cross-asset/model/coverage entries preserve missing evidence and original private readback",
+    "viewer cannot render or export private report",
+    "real desktop/mobile diagnostic and export",
+    "stale CAS preserves local draft",
+    "private report never put into URL credentials"
+  ],
+  "errors": []
+}

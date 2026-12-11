@@ -396,3 +396,87 @@ test('B43 direct public consensus never dispatches optional iTick for an unverif
  assert.equal(r.referencePrice,null);assert.equal(r.canTrade,false);
  assert.doesNotMatch(JSON.stringify(r),/fixture-only/);
 });
+
+// EXT-7616516675-P0: optional evidence stays optional, but contradictions cannot vote.
+for(const [label,extra] of Object.entries({inverted:{high:9,low:11},aboveHigh:{high:9},belowLow:{low:11},
+ openOutside:{open:12,high:11,low:9},closeOutside:{close:12,high:11},
+ negativeVolume:{volume:-1},negativeAmount:{amount:-1},stringVolume:{volume:'0'},
+ nonfiniteAmount:{amount:Infinity},zeroHigh:{high:0}}))
+ test('optional quote fields reject '+label+' before price consensus',()=>{
+  const bad={...src('tencent',10),quote:{...q(10),...extra}};
+  const r=fuse([bad,src('eastmoney',10)]);
+  assert.equal(r.status,'insufficient-comparable-sources');assert.equal(r.referencePrice,null);
+  assert.equal(r.sourceStatuses[0].status,'invalid-quote');assert.equal(r.sourceStatuses[0].inConsensus,false);
+  assert.equal(r.sourceStatuses[0].observedPrice,10);assert.equal(r.canTrade,false);assert.equal(r.canNotify,false);
+ });
+for(const extra of [{},{open:null,high:null,low:null,close:null,volume:null,amount:null},
+ {open:10,high:10,low:10,close:10,volume:0,amount:0},{open:9,high:11,low:8,close:10,volume:100,amount:1000}])
+ test('optional quote null/omitted/valid bar and real zero retain the original research contract '+JSON.stringify(extra),()=>{
+  const a={...src('tencent',10),quote:{...q(10),...extra}};const before=JSON.stringify(a);
+  const r=fuse([a,src('eastmoney',10)]);assert.equal(r.status,'sources-agree-unverified');
+  assert.equal(r.referencePrice,10);assert.equal(JSON.stringify(a),before);assert.equal(r.canTrade,false);assert.equal(r.canNotify,false);
+ });
+test('halted zero-volume observation still cannot join a live research price vote',()=>{
+ const r=fuse([{...src('tencent',10),quote:{...q(10),status:'halted',volume:0,amount:0}},src('eastmoney',10)]);
+ assert.equal(r.referencePrice,null);assert.equal(r.sourceStatuses[0].status,'invalid-quote');
+});
+for(const extra of [{high:9,low:11},{amount:-1}])
+ test('public original optional contradiction survives schema projection '+JSON.stringify(extra),async()=>{
+  const probe=async({code,providers})=>({schemaVersion:1,mode:'public-quote-probe',code,generatedAt:now,
+   probeOnly:true,canTrade:false,verifiedLive:false,paidServicesUsed:false,
+   sources:providers.map((id,i)=>({id,status:'ok',snapshot:{schemaVersion:1,provider:id,observedAt:now,
+    quotes:[{exchange:'SH',code,currency:'CNY',adjustment:'unadjusted',volumeUnit:'share',status:'normal',timestamp:now-1000,
+     price:10,previousClose:10,volume:100,...(i<2?extra:{})}]}}))});
+  const r=await checkMultiPublicPrices({code:'600519',now,probe,fetchItick:async()=>({id:'itick',status:'unconfigured'})});
+  assert.equal(r.referencePrice,null);assert.equal(r.status,'insufficient-comparable-sources');
+  for(const id of ['tencent','eastmoney'])assert.equal(r.sourceStatuses.find(s=>s.provider===id).inConsensus,false);
+  assert.equal(r.canTrade,false);assert.equal(r.canNotify,false);
+ });
+
+test('a lawful gap never compares previousClose to the current session OHLC',()=>{
+ const a=src('tencent',10);a.quote={...a.quote,previousClose:8,open:9.8,low:9.5,high:10.5,close:10.1};
+ const b=src('eastmoney',10);b.quote.previousClose=8;
+ assert.equal(fuse([a,b]).status,'sources-agree-unverified');
+});
+test('optional bounds are checked independently and absent peers are not invented',()=>{
+ for(const extra of [{high:11,open:10.5},{low:9,close:10.1},{open:12},{close:8},{high:null,low:null}]){
+  const a={...src('tencent',10),quote:{...q(10),...extra}};
+  assert.equal(fuse([a,src('eastmoney',10)]).status,'sources-agree-unverified');
+ }
+});
+test('invalid optional values cannot contaminate two independent healthy price publishers',()=>{
+ for(const extra of [{high:9,low:11},{amount:-1},{volume:NaN},{open:false},{close:Infinity}]){
+  const r=fuse([{...src('tencent',10),quote:{...q(10),...extra}},src('eastmoney',10),src('sina',10)]);
+  assert.equal(r.status,'sources-agree-unverified');assert.equal(r.sourceStatuses[0].inConsensus,false);
+  assert.deepEqual(r.supportingProviders,['eastmoney','sina']);
+ }
+});
+test('public original veto is per publisher and leaves two healthy projections available',async()=>{
+ const probe=async({code,providers})=>({schemaVersion:1,mode:'public-quote-probe',code,generatedAt:now,
+  probeOnly:true,canTrade:false,verifiedLive:false,paidServicesUsed:false,
+  sources:providers.map((id,i)=>({id,status:'ok',snapshot:{schemaVersion:1,provider:id,observedAt:now,
+   quotes:[{exchange:'SH',code,currency:'CNY',adjustment:'unadjusted',volumeUnit:'share',status:'normal',timestamp:now-1000,
+    price:10,previousClose:10,volume:0,amount:0,...(i===0?{high:9,low:11}:{})}]}}))});
+ const r=await checkMultiPublicPrices({code:'600519',now,probe,fetchItick:async()=>({id:'itick',status:'unconfigured'})});
+ assert.equal(r.status,'sources-agree-unverified');assert.deepEqual(r.supportingProviders,['eastmoney','sina']);
+ assert.equal(r.sourceStatuses[0].status,'contradictory-quote-evidence');assert.equal(r.sourceStatuses[0].inConsensus,false);
+});
+
+test('public optional OHLC and amount null remain compatible with its required zero volume',async()=>{
+ const probe=async({code,providers})=>({schemaVersion:1,mode:'public-quote-probe',code,generatedAt:now,
+  probeOnly:true,canTrade:false,verifiedLive:false,paidServicesUsed:false,
+  sources:providers.map(id=>({id,status:'ok',snapshot:{schemaVersion:1,provider:id,observedAt:now,
+   quotes:[{exchange:'SH',code,currency:'CNY',adjustment:'unadjusted',volumeUnit:'share',status:'normal',timestamp:now-1000,
+    price:10,previousClose:10,volume:0,open:null,high:null,low:null,close:null,amount:null}]}}))});
+ const r=await checkMultiPublicPrices({code:'600519',now,probe,fetchItick:async()=>({id:'itick',status:'unconfigured'})});
+ assert.equal(r.status,'sources-agree-unverified');assert.equal(r.canTrade,false);assert.equal(r.canNotify,false);
+});
+test('the existing public probe still requires finite volume; optional extras do not relax that contract',()=>{
+ const {projectProbe}=require('../src/core/public-quote-probe');
+ for(const volume of [null,undefined,-1]){
+  const quote={exchange:'SH',code:'600519',currency:'CNY',adjustment:'unadjusted',volumeUnit:'share',status:'normal',timestamp:now-1000,price:10,previousClose:10,volume};
+  assert.throws(()=>projectProbe({schemaVersion:1,mode:'public-quote-probe',code:'600519',generatedAt:now,
+   probeOnly:true,canTrade:false,verifiedLive:false,paidServicesUsed:false,
+   sources:[{id:'tencent',status:'ok',snapshot:{schemaVersion:1,provider:'tencent',observedAt:now,quotes:[quote]}}]},now));
+ }
+});

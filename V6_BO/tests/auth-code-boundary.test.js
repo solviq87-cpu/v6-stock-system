@@ -9,7 +9,7 @@ const START=Date.parse('2026-11-30T10:00:00+08:00');
 function section(from,to){const a=source.indexOf(from),b=source.indexOf(to,a+from.length);
   assert.ok(a>=0&&b>a,'actual server section '+from);return source.slice(a,b);}
 function fixture(){
-  const f={at:START,editor:true,epoch:1,replica:false,revision:1,outbox:[],failures:0,devices:0,
+  const f={at:START,monotonic:0,editor:true,epoch:1,replica:false,revision:1,outbox:[],failures:0,devices:0,
     failSave:false,afterConfirm:null,privateId:'isolated-private',privateRevision:1};
   class Clock extends Date{constructor(...args){super(...(args.length?args:[f.at]));}static now(){return f.at;}}
   const context={crypto:{...crypto},Date:Clock,Buffer,Map,Set,Number,Object,String,JSON,
@@ -19,7 +19,7 @@ function fixture(){
     phoneStore:()=>({hash:'isolated-phone-hash'}),
     feishuChannel:()=>({id:f.privateId,secret:'isolated-private-secret',revision:f.privateRevision}),
     clientIp:req=>req.ip||'isolated-requester',isReplica:()=>f.replica,
-    requireEditor:()=>f.editor,isEditorReq:()=>f.editor,
+    requireEditor:()=>f.editor,isEditorReq:()=>{f.beforeIssuerCheck?.();return f.editor;},
     authThrottle:()=>f.failures>=5?600:0,authFail:()=>f.failures++,authOk:()=>{f.failures=0;},
     confirmDevice:()=>{f.afterConfirm?.();return true;},
     issueDevice:()=>{if(f.failSave)throw Error('isolated storage unavailable');f.devices++;return 'isolated-device-token';},
@@ -27,6 +27,7 @@ function fixture(){
     pushVerifyCode:(code,minutes,_callback,purpose,guard)=>{f.outbox.push({code,minutes,purpose,guard});return true;},
     console:{error(){}},require(name){
       if(name==='./src/research/shortline-notice-scheduler')return {noticeAuthorityVersion:()=>f.epoch};
+      if(name==='node:perf_hooks')return {performance:{now:()=>f.monotonic}};
       throw Error('unexpected module/network request: '+name);
     }};
   f.context=vm.createContext(context);

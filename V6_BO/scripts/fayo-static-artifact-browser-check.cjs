@@ -99,6 +99,13 @@ async function run(){
     assert.ok(built.sources.some(s=>s.file==='shortline-theme.css'),'theme bytes have a source fingerprint');
     layout.push(await geometry(page,'authenticated-native-shadow'));
     await page.screenshot({path:path.join(out,'static-shadow-'+width+'.png')});
+    await page.evaluate(()=>location.hash='#/lab/evolution');
+    const publications=page.locator('[data-published-research]');await publications.locator(':scope>summary').click();
+    await page.waitForFunction(()=>document.querySelector('[data-published-research]')?.dataset.publicationStatus==='ready');
+    await publications.getByRole('button',{name:'仅在本目录查看全部证券',exact:true}).click();
+    assert.equal(await publications.locator('.fy-publication-card:visible').count(),2,'packed exact original publications and receipts still validate');
+    assert.ok(built.sources.some(s=>s.file==='published-research-data.mjs'),'public research snapshot has a source fingerprint');
+    layout.push(await geometry(page,'authenticated-published-research'));
     const reads=fixture.requests.slice(start);
     for(const pathname of ['/api/lock/unlock','/api/lock/status','/api/state','/api/risk-workbench'])assert.ok(reads.some(row=>row.path===pathname),pathname+' reaches the original HTTP server');
     assert.ok(reads.some(row=>row.path==='/api/risk-workbench'&&!!row.authorization));

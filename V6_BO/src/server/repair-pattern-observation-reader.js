@@ -2,7 +2,7 @@
 
 // Read the original public-stock-history observations. This adapter has no
 // collector, timer, archive writer or authority to promote research to trading.
-const fs = require('node:fs');
+const {readBoundedEvidenceBytes} = require('../core/bounded-evidence-json');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const {readObservedStock} = require('../core/stock-observation-store');
@@ -30,14 +30,10 @@ const numeric = value => finite(value) ? value : typeof value === 'string' && /^
 
 function readPrivateFile(file, maximum) {
   privateRoot(path.dirname(file));
-  const fd = fs.openSync(file, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
-  try {
-    const stat = fs.fstatSync(fd);
-    if (!stat.isFile() || stat.mode & 0o077 || stat.size <= 0 || stat.size > maximum) throw Error('原观察档案权限或容量无效');
-    const raw = fs.readFileSync(fd);
-    if (raw.length !== stat.size) throw Error('原观察档案读取不完整');
-    return raw;
-  } finally { fs.closeSync(fd); }
+  const {raw, stat} = readBoundedEvidenceBytes(file, {maxBytes: maximum, minBytes: 1});
+  // Keep the original private-mode policy, including owner-read-only 0400.
+  if ((stat.mode & 0o077n) !== 0n) throw Error('原观察档案权限或容量无效');
+  return raw;
 }
 
 function declaredManual(value, depth = 0) {

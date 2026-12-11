@@ -1,0 +1,17 @@
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'replaced identity lost original trigger'
++ ]
+- []
+
+    at checkCommandFocus (/workspace/fayo-device-followup/V6_BO/scripts/helpers/command-focus-browser.cjs:39:9)
+    at async /workspace/fayo-device-followup/V6_BO/scripts/helpers/command-focus-browser.cjs:48:244 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [Array],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
