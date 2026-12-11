@@ -6,6 +6,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const crypto=require('node:crypto');
 const {inspectBackupCandidate}=require('../src/core/cloud-records-cas-store');
+const {readBoundedEvidenceBytes}=require('../src/core/bounded-evidence-json');
 const MAX_BYTES=32*1024*1024;
 const HASH=/^[a-f0-9]{64}$/;
 const REPO_ROOT=path.resolve(__dirname,'../..');
@@ -27,20 +28,26 @@ function approvedPath(file) {
 }
 function readPrivate(file) {
   const full=approvedPath(file);
-  let fd;
-  try{fd=fs.openSync(full,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));}
+  const identity=stat=>[stat.dev,stat.ino,stat.mode,stat.nlink,stat.size,stat.mtimeNs,stat.ctimeNs].join(':');
+  let before;
+  // Reject a pipe/device before opening it. The shared reader also uses
+  // O_NONBLOCK/O_NOFOLLOW if a regular path is replaced during acquisition.
+  try{before=fs.lstatSync(full,{bigint:true});}
   catch{throw fault('BACKUP_OPEN_DENIED');}
+  if(!before.isFile()||before.nlink!==1n||(before.mode&0o077n)!==0n)
+    throw fault('BACKUP_NOT_PRIVATE_REGULAR_FILE');
+  if(before.size<=0n||before.size>BigInt(MAX_BYTES))throw fault('BACKUP_SIZE_UNSUPPORTED');
   try{
-    const before=fs.fstatSync(fd);
-    if(!before.isFile()||before.nlink!==1||(before.mode&0o077)!==0)
-      throw fault('BACKUP_NOT_PRIVATE_REGULAR_FILE');
-    if(before.size<=0||before.size>MAX_BYTES)throw fault('BACKUP_SIZE_UNSUPPORTED');
-    const bytes=fs.readFileSync(fd);
-    const after=fs.fstatSync(fd);
-    if(bytes.length!==before.size||after.size!==before.size||
-       before.mtimeMs!==after.mtimeMs)throw fault('BACKUP_CHANGED_DURING_READ');
-    return bytes;
-  }finally{fs.closeSync(fd);}
+    const {raw,stat}=readBoundedEvidenceBytes(full,{maxBytes:MAX_BYTES});
+    if(identity(before)!==identity(stat))throw fault('BACKUP_CHANGED_DURING_READ');
+    return raw;
+  }catch(error){
+    let after;try{after=fs.lstatSync(full,{bigint:true});}
+    catch{throw fault('BACKUP_CHANGED_DURING_READ');}
+    if(identity(before)!==identity(after))throw fault('BACKUP_CHANGED_DURING_READ');
+    if(['EACCES','EPERM'].includes(error.code))throw fault('BACKUP_OPEN_DENIED');
+    throw error;
+  }
 }
 function preview({file,expectedFileSha256}={}) {
   if(expectedFileSha256!==undefined&&(!HASH.test(expectedFileSha256)))
