@@ -49,8 +49,15 @@ def verify(data, original_passed_lines):
     assert subset['testedCommit'] == data['testedCommit']
     assert subset['sourcePassedLinesSha256'] == data['logSubset']['fullPassedLinesSha256']
     assert subset['sourcePassedLineCount'] == data['ci']['mainTopLevelPassedLines'] == 15319
-    assert len(subset['selected']) == len(data['controls']) == data['logSubset']['selectedCount'] == 40
-    assert len({row['id'] for row in data['controls']}) == 40
+    assert len(subset['selected']) == len(data['controls']) == data['logSubset']['selectedCount'] == 41
+    assert len({row['id'] for row in data['controls']}) == len(data['controls'])
+    revision = data['evidenceRevision']
+    old_manifest = git_bytes(revision['priorVersionCommit'], revision['priorManifestPath'])
+    old_subset = git_bytes(revision['priorVersionCommit'], revision['priorLogSubsetPath'])
+    assert sha(old_manifest) == revision['priorManifestSha256']
+    assert sha(old_subset) == revision['priorLogSubsetSha256']
+    assert data['controls'][:revision['priorControlCount']] == json.loads(old_manifest)['controls']
+    assert subset['selected'][:revision['priorControlCount']] == json.loads(old_subset)['selected']
     source_map = {}
     for source in data['sources']:
         payload = git_bytes(data['testedCommit'], source['path'])
@@ -90,9 +97,9 @@ def render(data):
     ci = data['ci']
     out = ['# 原恢复与故障控制：复用已有准确通过证据', '',
            '接续原DTL 07/08/67/68/69/72/73；不是新专项、新故障演练或市场研究。唯一协调仍为[共享#168](' + data['claim'] + ')，未修改原80项投影、原182/Radar分母、核心或生产。', '',
-           '本包复用40条既有CI顶层通过行，绑定19份准确Git源码；**本次执行测试0、注入故障0、市场计算0**。40条不是新实验数量、市场样本或故障发生预测。', '',
+           '本包复用' + str(len(data['controls'])) + '条既有CI顶层通过行，绑定' + str(len(data['sources'])) + '份准确Git源码；**本次执行测试0、注入故障0、市场计算0**。这些通过行不是新实验数量、市场样本或故障发生预测。', '',
            '## 已有结果从哪里来', '',
-           '准确提交：`' + data['testedCommit'] + '`；[原CI运行/作业](' + ci['url'] + ')。原完整日志由父执行线取得并报告15331 pass、fail/cancel/skip均0；其中主全量15319个顶层通过行、另12个嵌套。本包直接核对的是40条选中通过行及其源码，不用通过行子集独立证明整份CI完整成功。', '',
+           '准确提交：`' + data['testedCommit'] + '`；[原CI运行/作业](' + ci['url'] + ')。原完整日志由父执行线取得并报告15331 pass、fail/cancel/skip均0；其中主全量15319个顶层通过行、另12个嵌套。本包直接核对的是' + str(len(data['controls'])) + '条选中通过行及其源码，不用通过行子集独立证明整份CI完整成功。', '',
            '来源是父执行线已去除GitHub时间前缀的通过行文件，原剩余行内容逐字保存在[inherited-controls-log-subset.json](inherited-controls-log-subset.json)；全15319行文件SHA256：`' + data['logSubset']['fullPassedLinesSha256'] + '`。它不是原6MB日志全文。', '',
            '源码身份及条款映射见[inherited-controls.json](inherited-controls.json)。源码一律以`git show ' + data['testedCommit'] + ':<path>`核对SHA256及Git blob，不借当前分支代码冒已测版本。', '',
            '## 既有控制实际证明什么', '',
@@ -101,7 +108,7 @@ def render(data):
     for row in data['controls']:
         out.append('|' + '|'.join([row['id'], row['originalOwnerLine'], '、'.join(row['originalConditionRefs']), row['proved'].replace('|', '\\|')]) + '|')
     out += ['', '三阶段SIGKILL确由原测试子进程对自身发送，账户、事务和文件均在临时合成夹具内；本轮没有发送任何信号。其现金8999、事件1条与重试0条等是原断言，不是交易收益。SIGKILL不能解释SIGABRT/OOM，更不能被写成真实生产崩溃根因。', '',
-            'EIO来自原fs mock注入；半写来自原临时文件/子进程中断。没有在本组模拟磁盘写满；备份/锁保护也不自动证明原始信号、所有文件系统或断电恢复。', '',
+            'EIO来自原fs mock注入；半写来自原临时文件/子进程中断。新增复用的ENOSPC来自既有/dev/full真实内核拒写：原server atomicWrite返回false、可选回执报告ENOSPC，临时原文件original字节不变且tmp清理。不是填满真实磁盘卷，也不自动证明原始信号、所有文件系统或断电恢复。本轮未重跑内核写入。', '',
             '日历跨2026/2027及闭市日期均为synthetic-test-only夹具；时钟倒退/跨午夜来自注入时钟，TZ只在原测试子进程改变。不是未来真实行情、交易所日历认证或生产系统改时。', '',
             '## 原条款逐条件对应与剩余缺口', '']
     for row in data['originalItems']:
@@ -110,10 +117,10 @@ def render(data):
         for condition in row['conditions']:
             out.append('|' + '|'.join([condition['id'], condition['requirement'], '、'.join(condition['controlRefs']) or '本组无直接证明', condition['status']]) + '|')
         out += ['', '本包不签本条任何整条件或整项通过；有效旧成果保留，由原80投影后续按完整证据接续。', '']
-    out += ['## 只核身份，不重复演练', '',
+    out += ['v2仅增加原68.a的control-41；原40条事实和通过行逐字不变，v1完整保留于提交`' + data['evidenceRevision']['priorVersionCommit'] + '`。本校验同时读取原Git版本核对前40条，补证不伪造新执行。', '', '## 只核身份，不重复演练', '',
             '需要本地Git保留准确e10提交。以下仅使用Python标准库及只读Git命令，不加载Node模块、启动账户、恢复进程或重跑市场：', '',
             '```sh', 'python3 V6_BO/docs/validation/digital-twin-20261211/inherited-controls.py --check', '```', '',
-            '如果原15319行文件仍在本机，可用`--source-passed-lines <本机文件>`同时核对其整体SHA及40条原行位置。该参数不是必须依赖的临时存档；永久子集和准确CI链接已随本包保存。浅克隆缺Git对象时明确失败，不补造源码。', '',
+            '如果原15319行文件仍在本机，可用`--source-passed-lines <本机文件>`同时核对其整体SHA及' + str(len(data['controls'])) + '条原行位置。该参数不是必须依赖的临时存档；永久子集和准确CI链接已随本包保存。浅克隆缺Git对象时明确失败，不补造源码。', '',
             '原测试文件已处于原`tests/*.test.js`发现机制且在准确CI通过；本轮没有增加新回归或修改工作流。合成恢复路径可供原72/73复用，不冒真实历史全业务、正常/极端行情或合法零入选全集。', '',
             '## 安全与真实性边界', '']
     out.extend('- ' + value for value in data['limits'])

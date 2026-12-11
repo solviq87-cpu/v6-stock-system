@@ -287,6 +287,13 @@
       "testName": "M03 冻结时钟下正常分页通过；时钟缺省且注入 now 时按冻结语义工作",
       "sourceLineNumber": 2626,
       "exactPassedLine": "ok 2626 - M03 冻结时钟下正常分页通过；时钟缺省且注入 now 时按冻结语义工作"
+    },
+    {
+      "id": "control-41",
+      "testPath": "V6_BO/tests/limit-review-verification.test.js",
+      "testName": "真实内核ENOSPC拒写保留原文件，并通过可选回执返回磁盘原因",
+      "sourceLineNumber": 7992,
+      "exactPassedLine": "ok 7992 - 真实内核ENOSPC拒写保留原文件，并通过可选回执返回磁盘原因"
     }
   ]
 }

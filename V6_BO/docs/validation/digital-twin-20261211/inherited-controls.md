@@ -2,11 +2,11 @@
 
 接续原DTL 07/08/67/68/69/72/73；不是新专项、新故障演练或市场研究。唯一协调仍为[共享#168](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7615590279)，未修改原80项投影、原182/Radar分母、核心或生产。
 
-本包复用40条既有CI顶层通过行，绑定19份准确Git源码；**本次执行测试0、注入故障0、市场计算0**。40条不是新实验数量、市场样本或故障发生预测。
+本包复用41条既有CI顶层通过行，绑定21份准确Git源码；**本次执行测试0、注入故障0、市场计算0**。这些通过行不是新实验数量、市场样本或故障发生预测。
 
 ## 已有结果从哪里来
 
-准确提交：`e10ffff165ddfa5db4e9c57930ea8613c149f957`；[原CI运行/作业](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/48746821447/job/149852928363)。原完整日志由父执行线取得并报告15331 pass、fail/cancel/skip均0；其中主全量15319个顶层通过行、另12个嵌套。本包直接核对的是40条选中通过行及其源码，不用通过行子集独立证明整份CI完整成功。
+准确提交：`e10ffff165ddfa5db4e9c57930ea8613c149f957`；[原CI运行/作业](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/48746821447/job/149852928363)。原完整日志由父执行线取得并报告15331 pass、fail/cancel/skip均0；其中主全量15319个顶层通过行、另12个嵌套。本包直接核对的是41条选中通过行及其源码，不用通过行子集独立证明整份CI完整成功。
 
 来源是父执行线已去除GitHub时间前缀的通过行文件，原剩余行内容逐字保存在[inherited-controls-log-subset.json](inherited-controls-log-subset.json)；全15319行文件SHA256：`912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13`。它不是原6MB日志全文。
 
@@ -58,10 +58,11 @@ C保留既有研究账户/日期实现职责，A保留既有恢复与安全复�
 |control-38|C|69.a、69.g|注入分页采样时钟倒退一分钟被拒绝，不产出混合快照|
 |control-39|C|69.b、69.g|注入分页跨北京午夜被拒绝，不拼接跨市场日期快照|
 |control-40|C|08.g、69.b|冻结now的101只合成两页快照可组装；无真实采集|
+|control-41|C|68.a、68.b、68.e|原测试提取准确server atomicWrite，在临时目录将snapshot.json.tmp指向/dev/full；真实内核ENOSPC令写入返回false、可选回执cause.code为ENOSPC，原文件original字节不变且tmp清理|
 
 三阶段SIGKILL确由原测试子进程对自身发送，账户、事务和文件均在临时合成夹具内；本轮没有发送任何信号。其现金8999、事件1条与重试0条等是原断言，不是交易收益。SIGKILL不能解释SIGABRT/OOM，更不能被写成真实生产崩溃根因。
 
-EIO来自原fs mock注入；半写来自原临时文件/子进程中断。没有在本组模拟磁盘写满；备份/锁保护也不自动证明原始信号、所有文件系统或断电恢复。
+EIO来自原fs mock注入；半写来自原临时文件/子进程中断。新增复用的ENOSPC来自既有/dev/full真实内核拒写：原server atomicWrite返回false、可选回执报告ENOSPC，临时原文件original字节不变且tmp清理。不是填满真实磁盘卷，也不自动证明原始信号、所有文件系统或断电恢复。本轮未重跑内核写入。
 
 日历跨2026/2027及闭市日期均为synthetic-test-only夹具；时钟倒退/跨午夜来自注入时钟，TZ只在原测试子进程改变。不是未来真实行情、交易所日历认证或生产系统改时。
 
@@ -115,15 +116,15 @@ EIO来自原fs mock注入；半写来自原临时文件/子进程中断。没有
 
 ### 68　存储异常实验
 
-已有EIO、临时半写、竞争guard、备份变化/恢复失败控制；ENOSPC磁盘写满未在本组模拟，原始信号全链保护及多故障组合仍未覆盖。
+已有精确/dev/full真实内核ENOSPC、EIO、临时半写、竞争guard、备份变化/恢复失败控制；ENOSPC只证明临时原子写失败保全，未填满真实卷。原始信号全链保护、所有文件系统与多故障组合仍未覆盖。
 
 |原条件|要求|可复用控制|当前边界|
 |---|---|---|---|
-|68.a|模拟磁盘空间不足|本组无直接证明|本组未绑定直接证明；不能由其他小控制代签|
-|68.b|模拟文件写入失败|control-17、control-27、control-28|既有局部控制有准确通过证据；本包不作整条件签收|
+|68.a|模拟磁盘空间不足|control-41|已绑定真实内核ENOSPC临时原子写拒绝及原字节保全；不是填满生产卷或全系统存储验收|
+|68.b|模拟文件写入失败|control-17、control-27、control-28、control-41|既有局部控制有准确通过证据；本包不作整条件签收|
 |68.c|模拟部分写入|control-11|既有局部控制有准确通过证据；本包不作整条件签收|
 |68.d|模拟并发保存|control-18、control-22|既有局部控制有准确通过证据；本包不作整条件签收|
-|68.e|验证历史记录受到保护|control-02、control-03、control-07、control-08、control-09、control-11、control-13、control-14、control-15、control-16、control-17、control-18、control-19、control-20、control-21、control-22、control-23、control-24、control-25、control-26、control-27、control-28、control-29|既有局部控制有准确通过证据；本包不作整条件签收|
+|68.e|验证历史记录受到保护|control-02、control-03、control-07、control-08、control-09、control-11、control-13、control-14、control-15、control-16、control-17、control-18、control-19、control-20、control-21、control-22、control-23、control-24、control-25、control-26、control-27、control-28、control-29、control-41|既有局部控制有准确通过证据；本包不作整条件签收|
 |68.f|验证任务状态受到保护|control-11、control-15、control-17、control-19、control-20、control-21、control-28|既有局部控制有准确通过证据；本包不作整条件签收|
 |68.g|验证原始信号受到保护|本组无直接证明|本组未绑定直接证明；不能由其他小控制代签|
 
@@ -173,6 +174,8 @@ EIO来自原fs mock注入；半写来自原临时文件/子进程中断。没有
 
 本包不签本条任何整条件或整项通过；有效旧成果保留，由原80投影后续按完整证据接续。
 
+v2仅增加原68.a的control-41；原40条事实和通过行逐字不变，v1完整保留于提交`26eb912bbc8ca9afdc73d54d93ee7e6616368698`。本校验同时读取原Git版本核对前40条，补证不伪造新执行。
+
 ## 只核身份，不重复演练
 
 需要本地Git保留准确e10提交。以下仅使用Python标准库及只读Git命令，不加载Node模块、启动账户、恢复进程或重跑市场：
@@ -181,13 +184,13 @@ EIO来自原fs mock注入；半写来自原临时文件/子进程中断。没有
 python3 V6_BO/docs/validation/digital-twin-20261211/inherited-controls.py --check
 ```
 
-如果原15319行文件仍在本机，可用`--source-passed-lines <本机文件>`同时核对其整体SHA及40条原行位置。该参数不是必须依赖的临时存档；永久子集和准确CI链接已随本包保存。浅克隆缺Git对象时明确失败，不补造源码。
+如果原15319行文件仍在本机，可用`--source-passed-lines <本机文件>`同时核对其整体SHA及41条原行位置。该参数不是必须依赖的临时存档；永久子集和准确CI链接已随本包保存。浅克隆缺Git对象时明确失败，不补造源码。
 
 原测试文件已处于原`tests/*.test.js`发现机制且在准确CI通过；本轮没有增加新回归或修改工作流。合成恢复路径可供原72/73复用，不冒真实历史全业务、正常/极端行情或合法零入选全集。
 
 ## 安全与真实性边界
 
-- 40条是既有CI测试通过行复用，不是新做40个实验、40个市场样本或故障发生预测。
+- 41条是既有CI测试通过行复用，不是新做41个实验、41个市场样本或故障发生预测。
 - 测试名称不是全部证据，证明以准确e10源码断言为准；含标题与实断言不完全同范围的控制已缩小说明。
 - 原A/C控制与职责保留，DTL不接管正式账户/生产故障/发布；本包不修改原80投影或原182/Radar分母。
 - 本地Git必须保留准确e10对象；浅克隆缺对象时校验失败，不能推定原测试失败或补造源码。

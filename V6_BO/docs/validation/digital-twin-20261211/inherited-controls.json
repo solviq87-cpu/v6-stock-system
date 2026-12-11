@@ -19,9 +19,9 @@
   },
   "logSubset": {
     "path": "inherited-controls-log-subset.json",
-    "sha256": "416620cbc6891fc3a8210f59e976049833f184c98257faba6ab3cfdc79cfc37d",
+    "sha256": "369e112b17742f806d14618a05991c58ed237efb88631d23acde99b4d8084906",
     "fullPassedLinesSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13",
-    "selectedCount": 40
+    "selectedCount": 41
   },
   "sources": [
     {
@@ -137,6 +137,18 @@
       "sha256": "f56652fa85a54c8350a8f57a6a635e37cc79191c2f87fa6c5e635d9b96120857",
       "gitBlob": "7f107e46ea7c38ec2a1e6b45bcde7b160ef2103e",
       "bytes": 2166
+    },
+    {
+      "path": "V6_BO/tests/limit-review-verification.test.js",
+      "sha256": "ccedf250035205193d519de9c4831000985e95ba45541943e200d6e3173c7cd2",
+      "gitBlob": "9cc412490768f1a7def8225da8dade24fcc1b2a3",
+      "bytes": 9644
+    },
+    {
+      "path": "V6_BO/server.js",
+      "sha256": "6168f675234a946dd3ad8e29e2f53ea80f25f67d2137bfdf8bb6c91d7c58ef52",
+      "gitBlob": "65b3b77b33f9984602eab5c011ac51993a42ebb2",
+      "bytes": 2055785
     }
   ],
   "controls": [
@@ -967,6 +979,26 @@
       "knownLimits": "仅合成日历、注入时钟/模拟分页与所断言日期行为；不是实际交易所日历认证、真实采集或全业务扫描/通知生命周期。",
       "evidenceKind": "existing-synthetic-control-passed-in-exact-CI-not-new-experiment",
       "newExecution": false
+    },
+    {
+      "id": "control-41",
+      "originalOwnerLine": "C",
+      "ownerBasis": "原server原子写与公开证据回执控制由C实现；A独立安全复核职责保留；DTL仅复用，不重新认领生产修复或虚构历史PR作者",
+      "group": "原server原子写的真实内核ENOSPC夹具",
+      "testPath": "V6_BO/tests/limit-review-verification.test.js",
+      "testName": "真实内核ENOSPC拒写保留原文件，并通过可选回执返回磁盘原因",
+      "implementationPaths": [
+        "V6_BO/server.js"
+      ],
+      "originalConditionRefs": [
+        "68.a",
+        "68.b",
+        "68.e"
+      ],
+      "proved": "原测试提取准确server atomicWrite，在临时目录将snapshot.json.tmp指向/dev/full；真实内核ENOSPC令写入返回false、可选回执cause.code为ENOSPC，原文件original字节不变且tmp清理",
+      "knownLimits": "已有Linux /dev/full内核拒写夹具，原CI通过行没有SKIP；不是填满真实磁盘卷、生产快照或保护所有原始信号，不覆盖所有文件系统、断电和复合故障。本轮未运行此测试/内核写入。",
+      "evidenceKind": "existing-kernel-ENOSPC-control-passed-in-exact-CI-not-new-experiment",
+      "newExecution": false
     }
   ],
   "originalItems": [
@@ -1297,8 +1329,10 @@
         {
           "id": "68.a",
           "requirement": "模拟磁盘空间不足",
-          "controlRefs": [],
-          "status": "本组未绑定直接证明；不能由其他小控制代签",
+          "controlRefs": [
+            "control-41"
+          ],
+          "status": "已绑定真实内核ENOSPC临时原子写拒绝及原字节保全；不是填满生产卷或全系统存储验收",
           "wholeConditionAcceptedByThisProjection": false
         },
         {
@@ -1307,7 +1341,8 @@
           "controlRefs": [
             "control-17",
             "control-27",
-            "control-28"
+            "control-28",
+            "control-41"
           ],
           "status": "既有局部控制有准确通过证据；本包不作整条件签收",
           "wholeConditionAcceptedByThisProjection": false
@@ -1357,7 +1392,8 @@
             "control-26",
             "control-27",
             "control-28",
-            "control-29"
+            "control-29",
+            "control-41"
           ],
           "status": "既有局部控制有准确通过证据；本包不作整条件签收",
           "wholeConditionAcceptedByThisProjection": false
@@ -1385,7 +1421,7 @@
           "wholeConditionAcceptedByThisProjection": false
         }
       ],
-      "specificRemainingGap": "已有EIO、临时半写、竞争guard、备份变化/恢复失败控制；ENOSPC磁盘写满未在本组模拟，原始信号全链保护及多故障组合仍未覆盖。",
+      "specificRemainingGap": "已有精确/dev/full真实内核ENOSPC、EIO、临时半写、竞争guard、备份变化/恢复失败控制；ENOSPC只证明临时原子写失败保全，未填满真实卷。原始信号全链保护、所有文件系统与多故障组合仍未覆盖。",
       "wholeItemAccepted": false
     },
     {
@@ -1624,11 +1660,25 @@
     "feesAdded": false
   },
   "limits": [
-    "40条是既有CI测试通过行复用，不是新做40个实验、40个市场样本或故障发生预测。",
+    "41条是既有CI测试通过行复用，不是新做41个实验、41个市场样本或故障发生预测。",
     "测试名称不是全部证据，证明以准确e10源码断言为准；含标题与实断言不完全同范围的控制已缩小说明。",
     "原A/C控制与职责保留，DTL不接管正式账户/生产故障/发布；本包不修改原80投影或原182/Radar分母。",
     "本地Git必须保留准确e10对象；浅克隆缺对象时校验失败，不能推定原测试失败或补造源码。",
     "此包保留已选通过行及来源摘要，不能以通过行子集证明整个CI未失败；完整结论仍回准确CI原日志。"
   ],
-  "verificationScriptSha256": "de27d8607cb725a3da33e0fcf494cfd9f1004a9a6a19a9c38ddc4da6ea32cd7d"
+  "verificationScriptSha256": "5169b40a1ab3ecc0929c4ef27096aeed07310f115608fdee775133a0ff3fcccb",
+  "evidenceRevision": {
+    "version": 2,
+    "priorVersionCommit": "26eb912bbc8ca9afdc73d54d93ee7e6616368698",
+    "priorManifestPath": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+    "priorManifestSha256": "10a346ab074bb51bc74216b63506f0d92ae1b290c827b4529f74a05847c447f9",
+    "priorLogSubsetPath": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
+    "priorLogSubsetSha256": "416620cbc6891fc3a8210f59e976049833f184c98257faba6ab3cfdc79cfc37d",
+    "priorControlCount": 40,
+    "addedControlIds": [
+      "control-41"
+    ],
+    "reason": "补原68.a已存在的准确e10真实内核ENOSPC控制，不重跑；原40条事实完全不改，v1保留在已提交Git历史。",
+    "newExecution": false
+  }
 }
