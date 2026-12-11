@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "scope": "DTL original80 61/73/76, scanner-only finite synthetic workload",
+  "runId": "baseline",
+  "plan": {
+    "version": "dtl80-finite-scanner-pressure-v1",
+    "cases": [
+      {
+        "id": "up-100",
+        "direction": "up",
+        "n": 100,
+        "requireReal": false
+      },
+      {
+        "id": "up-1000",
+        "direction": "up",
+        "n": 1000,
+        "requireReal": false
+      },
+      {
+        "id": "up-5000",
+        "direction": "up",
+        "n": 5000,
+        "requireReal": false
+      },
+      {
+        "id": "down-100",
+        "direction": "down",
+        "n": 100,
+        "requireReal": false
+      },
+      {
+        "id": "down-1000",
+        "direction": "down",
+        "n": 1000,
+        "requireReal": false
+      },
+      {
+        "id": "down-5000",
+        "direction": "down",
+        "n": 5000,
+        "requireReal": false
+      },
+      {
+        "id": "up-1000-repeat",
+        "direction": "up",
+        "n": 1000,
+        "requireReal": false,
+        "replicateOf": "up-1000"
+      },
+      {
+        "id": "strict-up-100",
+        "direction": "up",
+        "n": 100,
+        "requireReal": true,
+        "control": "synthetic-rejected-by-real-feed-gate"
+      }
+    ],
+    "virtualNow": 1793775600000,
+    "barsPerStock": 61,
+    "implementation": {
+      "fingerprint": "4f7408f8cc058d55ad303dd6852e70b6cb927be434fe5ec6bb1a6a8c1b0c2e4f",
+      "fileCount": 692,
+      "totalBytes": 7726679,
+      "scannerSha256": "bd392e9ef786722edfbe4be3a1cd4b4fe7bfde16576fe8165cfc628304811067",
+      "strategyPackSha256": "f9feecd40bfdc21a647fb2252672eb677887ebf928c4be6178860d0b7a4cf534"
+    },
+    "driverSha256": "6aca8e856817b8a967d8ce7ee5b43433dccc77da944137ac0fc50ca6a61fee43",
+    "fixture": "existing feed-scan-backtest shape plus explicit unique synthetic owners and last-bar concentrated +/-9% movement",
+    "seed": {
+      "state": "not-applicable",
+      "reason": "fully deterministic construction; no random draws"
+    }
+  },
+  "records": [
+    {
+      "case": {
+        "id": "up-100",
+        "direction": "up",
+        "n": 100,
+        "requireReal": false
+      },
+      "state": "completed-synthetic-scan-only",
+      "path": "scan-pressure-baseline-up-100.json",
+      "sha256": "e776b05154ae9f3a50c9dc84dde560230b89eba44469576a44f5c8bab1dff7fd"
+    },
+    {
+      "case": {
+        "id": "up-1000",
+        "direction": "up",
+        "n": 1000,
+        "requireReal": false
+      },
+      "state": "completed-synthetic-scan-only",
+      "path": "scan-pressure-baseline-up-1000.json",
+      "sha256": "f8e46a72a96ca8e1a70f7addf693a6c4467cd270ea8815ec085a83e602482c59"
+    },
+    {
+      "case": {
+        "id": "up-5000",
+        "direction": "up",
+        "n": 5000,
+        "requireReal": false
+      },
+      "state": "completed-synthetic-scan-only",
+      "path": "scan-pressure-baseline-up-5000.json",
+      "sha256": "e8e9fa5908b7b10799696a56b3ca2c05ecfe71ef472bc9a117902e995779db33"
+    },
+    {
+      "case": {
+        "id": "down-100",
+        "direction": "down",
+        "n": 100,
+        "requireReal": false
+      },
+      "state": "completed-synthetic-scan-only",
+      "path": "scan-pressure-baseline-down-100.json",
+      "sha256": "495f5238d6359b3b59123dbe825484b631e42a6d72887f9bc37435329a1410bc"
+    },
+    {
+      "case": {
+        "id": "down-1000",
+        "direction": "down",
+        "n": 1000,
+        "requireReal": false
+      },
+      "state": "completed-synthetic-scan-only",
+      "path": "scan-pressure-baseline-down-1000.json",
+      "sha256": "593e60ef8eea41202eaa2c98be7fc81e5da60b68d6e8c352abcc3eea2b3ff2d8"
+    },
+    {
+      "case": {
+        "id": "down-5000",
+        "direction": "down",
+        "n": 5000,
+        "requireReal": false
+      },
+      "state": "completed-synthetic-scan-only",
+      "path": "scan-pressure-baseline-down-5000.json",
+      "sha256": "9d775ea008089167dc97b148dd5119a7cdbafc4a6b84ae23e8c4f623c37b84b6"
+    },
+    {
+      "case": {
+        "id": "up-1000-repeat",
+        "direction": "up",
+        "n": 1000,
+        "requireReal": false,
+        "replicateOf": "up-1000"
+      },
+      "state": "completed-synthetic-scan-only",
+      "path": "scan-pressure-baseline-up-1000-repeat.json",
+      "sha256": "1a645488a24df2da87f6c818f6b4289c9b32a80780ccb4e3df13f70ab798b454"
+    },
+    {
+      "case": {
+        "id": "strict-up-100",
+        "direction": "up",
+        "n": 100,
+        "requireReal": true,
+        "control": "synthetic-rejected-by-real-feed-gate"
+      },
+      "state": "completed-synthetic-scan-only",
+      "path": "scan-pressure-baseline-strict-up-100.json",
+      "sha256": "10452c79d2f83787642c43359d1b2b3bcec1e4ccedd18dde5b8e924f851495af"
+    }
+  ],
+  "replication": {
+    "state": "matched",
+    "inputFingerprint": "e5eacb0dd64cd7ff3cdc04fd1523d88ee24b9d16d45a574e6f62070e6bf8911e",
+    "projectionFingerprint": "ba6a333e39e28cf94800c7b579cde9c8632d9054ef625b057f6806c36b5ace6d",
+    "repeatProjectionFingerprint": "ba6a333e39e28cf94800c7b579cde9c8632d9054ef625b057f6806c36b5ace6d"
+  },
+  "limits": {
+    "maxOldSpaceSizeMiB": 512,
+    "outerTimeoutMs": 55000,
+    "caseRetries": 0
+  },
+  "network": "existing deny-network-connect kernel filter on each child; optional research file unset",
+  "limitations": [
+    "not notification flood, account, queue, production process or historical replay",
+    "only this machine/Node/load sample; no production maximum capacity certified",
+    "61 synthetic calendar-day bars, not actual exchange sessions; RPS120 is not supported by this window",
+    "formal simulated provenance remains; no strategy/filter thresholds changed; zero actual matches retained"
+  ],
+  "canTrade": false,
+  "canNotify": false,
+  "verifiedLive": false,
+  "executionRepositoryHead": "38b8ec13883fd9f8df035f564a47698254d2c050",
+  "measurementClarification": "process.resourceUsage().maxRSS is sampled after scan and projection construction, before projection hashing/final JSON serialization; it is an observed child maximum through that point, not a post-exit lifetime peak or scanner-only RSS."
+}

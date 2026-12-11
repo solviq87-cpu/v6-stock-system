@@ -1,0 +1,842 @@
+{
+  "runId": "guarded",
+  "unexpectedExceptions": [],
+  "schemaVersion": "dtl64-data-contamination-v1",
+  "originalItems": [
+    64,
+    5,
+    75,
+    78
+  ],
+  "kind": "synthetic-contamination-of-real-archive",
+  "marketExperimentCompleted": false,
+  "productionCertification": false,
+  "canTrade": false,
+  "canNotify": false,
+  "source": {
+    "provider": "tencent",
+    "symbol": "600000",
+    "from": "2026-06-05",
+    "through": "2026-11-30",
+    "bars": 120,
+    "firstKnownAt": 1796043917596,
+    "archivePath": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+    "compressedSha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+    "uncompressedSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67",
+    "receiptPath": "docs/validation/fayo-intelligence-quality-20261130/live-intake/receipt.json",
+    "receiptSha256": "d7f00861665ef25bf343cb4f75d5d02ca0e9e96b7537dd16885e417698449574",
+    "externalFinalityAndLicenseCertified": false
+  },
+  "protocol": {
+    "version": "dtl64-gate-probe-v1",
+    "cases": [
+      {
+        "id": "baseline",
+        "description": "未改动归档，仅检查原门禁"
+      },
+      {
+        "id": "missing-local-clock",
+        "description": "删除首根全部时点字段"
+      },
+      {
+        "id": "null-local-clock",
+        "description": "首根明确未知knownAt"
+      },
+      {
+        "id": "not-yet-received",
+        "description": "在最后提供日期收盘时检查原收件，保持时点原值"
+      },
+      {
+        "id": "incomplete-bar",
+        "description": "首根明确未闭合"
+      },
+      {
+        "id": "unreceived-revision",
+        "description": "首根修订晚于全部原收件"
+      },
+      {
+        "id": "declared-lots",
+        "description": "容量输入声明手而不是股"
+      },
+      {
+        "id": "missing-volume-unit",
+        "description": "删除容量输入的单位声明"
+      },
+      {
+        "id": "adjusted-execution",
+        "description": "股票声明qfq执行价格"
+      },
+      {
+        "id": "duplicate-security",
+        "description": "重复相同证券"
+      },
+      {
+        "id": "impossible-price",
+        "description": "首根high低于close"
+      },
+      {
+        "id": "fractional-shares",
+        "description": "首根股数变成小数"
+      },
+      {
+        "id": "duplicate-date",
+        "description": "第二根日期重复首根"
+      },
+      {
+        "id": "numeric-unit-lie",
+        "description": "所有成交量乘100但仍谎称股；检查不能凭数值认证单位"
+      },
+      {
+        "id": "retracted-bar",
+        "description": "首根撤回标记"
+      }
+    ],
+    "cutoffBasis": "original first receipt, except explicit old-close test",
+    "requestShares": 100000,
+    "participationPct": 0.1,
+    "lotSize": 100,
+    "randomSeed": "not-applicable",
+    "note": "Each gate is measured separately; this diagnostic does not authorize admission, invent missing clocks, or claim all invalid data is detectable."
+  },
+  "implementationFiles": [
+    {
+      "gate": "structure",
+      "path": "V6_BO/src/core/historical-validation.js",
+      "sha256": "62736d154c053f8c6c9a7b9d29917b6b7abc702a2121c2e59437f4ca5b71a8de"
+    },
+    {
+      "gate": "clock",
+      "path": "V6_BO/src/strategy/model-evidence-clock.js",
+      "sha256": "900ea77d5b8315fe4533de973f54f56847b5bb8ae708c492c244de1d725cc417"
+    },
+    {
+      "gate": "basis",
+      "path": "V6_BO/src/core/historical-execution-price-basis.js",
+      "sha256": "280bea6b70bf024e6b4570db72cb825459852ef356ee26af10f3126be2dae38f"
+    },
+    {
+      "gate": "capacity",
+      "path": "V6_BO/src/core/execution-risk.js",
+      "sha256": "7b887aa586fcfa71a7688f9a2b46ede541abb19e1ee8a1e1a10843cd1a3adb51"
+    }
+  ],
+  "scriptSha256": "a1200f31a72d8d689c34a165e794a63f53f5e40c2aef4e6c2c2ad28fd0d3e135",
+  "cases": [
+    {
+      "id": "baseline",
+      "description": "未改动归档，仅检查原门禁",
+      "inputSha256": "10e37ce2aec7d8a2b56a21228bc1a74167d6bca149ed3bed7868fbb9a04b15c7",
+      "cutoff": 1796043917596,
+      "structure": {
+        "status": "passed",
+        "value": {
+          "stocks": 1,
+          "barsPerStock": 120,
+          "firstDate": "2026-06-05",
+          "lastDate": "2026-11-30",
+          "source": "imported",
+          "asOf": "2026-11-30",
+          "historicalCoverage": {
+            "status": "unknown",
+            "complete": false,
+            "verifiedExternal": false,
+            "canTrade": false,
+            "missing": [
+              "缺少完整逐时点证券主数据、公司行为和费用来源覆盖；旧股票池不是完整历史成分股证明"
+            ]
+          },
+          "verifiedExternal": false
+        }
+      },
+      "declaredEvidence": {
+        "status": "passed",
+        "value": "no-explicit-adverse-evidence"
+      },
+      "executionBasis": {
+        "status": "passed",
+        "value": {
+          "basis": "declared-unadjusted-unverified",
+          "verifiedExternal": false,
+          "canTrade": false
+        }
+      },
+      "clock": {
+        "visibleBars": 120,
+        "unavailableClockBars": 0,
+        "futureClockBars": 0,
+        "totalBars": 120
+      },
+      "capacity": {
+        "status": "passed",
+        "value": {
+          "shares": 74500,
+          "reason": "前日流动性参与率限制"
+        }
+      }
+    },
+    {
+      "id": "missing-local-clock",
+      "description": "删除首根全部时点字段",
+      "inputSha256": "4e0089c8b22d6b5ffac3e14130a8ac77b73e62f58676c3439057ddf649f9db1b",
+      "cutoff": 1796043917596,
+      "structure": {
+        "status": "passed",
+        "value": {
+          "stocks": 1,
+          "barsPerStock": 120,
+          "firstDate": "2026-06-05",
+          "lastDate": "2026-11-30",
+          "source": "imported",
+          "asOf": "2026-11-30",
+          "historicalCoverage": {
+            "status": "unknown",
+            "complete": false,
+            "verifiedExternal": false,
+            "canTrade": false,
+            "missing": [
+              "缺少完整逐时点证券主数据、公司行为和费用来源覆盖；旧股票池不是完整历史成分股证明"
+            ]
+          },
+          "verifiedExternal": false
+        }
+      },
+      "declaredEvidence": {
+        "status": "passed",
+        "value": "no-explicit-adverse-evidence"
+      },
+      "executionBasis": {
+        "status": "passed",
+        "value": {
+          "basis": "declared-unadjusted-unverified",
+          "verifiedExternal": false,
+          "canTrade": false
+        }
+      },
+      "clock": {
+        "visibleBars": 119,
+        "unavailableClockBars": 1,
+        "futureClockBars": 0,
+        "totalBars": 120
+      },
+      "capacity": {
+        "status": "passed",
+        "value": {
+          "shares": 74500,
+          "reason": "前日流动性参与率限制"
+        }
+      }
+    },
+    {
+      "id": "null-local-clock",
+      "description": "首根明确未知knownAt",
+      "inputSha256": "e9a2d4e4b661a78a687792fdd27535de7778ee6400650eb8f6417ff64d45e731",
+      "cutoff": 1796043917596,
+      "structure": {
+        "status": "passed",
+        "value": {
+          "stocks": 1,
+          "barsPerStock": 120,
+          "firstDate": "2026-06-05",
+          "lastDate": "2026-11-30",
+          "source": "imported",
+          "asOf": "2026-11-30",
+          "historicalCoverage": {
+            "status": "unknown",
+            "complete": false,
+            "verifiedExternal": false,
+            "canTrade": false,
+            "missing": [
+              "缺少完整逐时点证券主数据、公司行为和费用来源覆盖；旧股票池不是完整历史成分股证明"
+            ]
+          },
+          "verifiedExternal": false
+        }
+      },
+      "declaredEvidence": {
+        "status": "passed",
+        "value": "no-explicit-adverse-evidence"
+      },
+      "executionBasis": {
+        "status": "passed",
+        "value": {
+          "basis": "declared-unadjusted-unverified",
+          "verifiedExternal": false,
+          "canTrade": false
+        }
+      },
+      "clock": {
+        "visibleBars": 119,
+        "unavailableClockBars": 1,
+        "futureClockBars": 0,
+        "totalBars": 120
+      },
+      "capacity": {
+        "status": "passed",
+        "value": {
+          "shares": 74500,
+          "reason": "前日流动性参与率限制"
+        }
+      }
+    },
+    {
+      "id": "not-yet-received",
+      "description": "在最后提供日期收盘时检查原收件，保持时点原值",
+      "inputSha256": "10e37ce2aec7d8a2b56a21228bc1a74167d6bca149ed3bed7868fbb9a04b15c7",
+      "cutoff": 1796022000000,
+      "structure": {
+        "status": "passed",
+        "value": {
+          "stocks": 1,
+          "barsPerStock": 120,
+          "firstDate": "2026-06-05",
+          "lastDate": "2026-11-30",
+          "source": "imported",
+          "asOf": "2026-11-30",
+          "historicalCoverage": {
+            "status": "unknown",
+            "complete": false,
+            "verifiedExternal": false,
+            "canTrade": false,
+            "missing": [
+              "缺少完整逐时点证券主数据、公司行为和费用来源覆盖；旧股票池不是完整历史成分股证明"
+            ]
+          },
+          "verifiedExternal": false
+        }
+      },
+      "declaredEvidence": {
+        "status": "passed",
+        "value": "no-explicit-adverse-evidence"
+      },
+      "executionBasis": {
+        "status": "passed",
+        "value": {
+          "basis": "declared-unadjusted-unverified",
+          "verifiedExternal": false,
+          "canTrade": false
+        }
+      },
+      "clock": {
+        "visibleBars": 0,
+        "unavailableClockBars": 0,
+        "futureClockBars": 120,
+        "totalBars": 120
+      },
+      "capacity": {
+        "status": "passed",
+        "value": {
+          "shares": 74500,
+          "reason": "前日流动性参与率限制"
+        }
+      }
+    },
+    {
+      "id": "incomplete-bar",
+      "description": "首根明确未闭合",
+      "inputSha256": "cffca544bdbb9cbd5ebbf50d421232ff069ebcfb6910ec5cadfef9cce60d27d5",
+      "cutoff": 1796043917596,
+      "structure": {
+        "status": "passed",
+        "value": {
+          "stocks": 1,
+          "barsPerStock": 120,
+          "firstDate": "2026-06-05",
+          "lastDate": "2026-11-30",
+          "source": "imported",
+          "asOf": "2026-11-30",
+          "historicalCoverage": {
+            "status": "unknown",
+            "complete": false,
+            "verifiedExternal": false,
+            "canTrade": false,
+            "missing": [
+              "缺少完整逐时点证券主数据、公司行为和费用来源覆盖；旧股票池不是完整历史成分股证明"
+            ]
+          },
+          "verifiedExternal": false
+        }
+      },
+      "declaredEvidence": {
+        "status": "rejected",
+        "errorType": "Error",
+        "message": "历史行情冲突、失效或未闭合证据: 600000/2026-06-05"
+      },
+      "executionBasis": {
+        "status": "passed",
+        "value": {
+          "basis": "declared-unadjusted-unverified",
+          "verifiedExternal": false,
+          "canTrade": false
+        }
+      },
+      "clock": {
+        "visibleBars": 119,
+        "unavailableClockBars": 1,
+        "futureClockBars": 0,
+        "totalBars": 120
+      },
+      "capacity": {
+        "status": "passed",
+        "value": {
+          "shares": 74500,
+          "reason": "前日流动性参与率限制"
+        }
+      }
+    },
+    {
+      "id": "unreceived-revision",
+      "description": "首根修订晚于全部原收件",
+      "inputSha256": "01da7685aad2332b2794abfc89e4483f2d43c61f01233acae4c0975894e7ab6a",
+      "cutoff": 1796043917596,
+      "structure": {
+        "status": "passed",
+        "value": {
+          "stocks": 1,
+          "barsPerStock": 120,
+          "firstDate": "2026-06-05",
+          "lastDate": "2026-11-30",
+          "source": "imported",
+          "asOf": "2026-11-30",
+          "historicalCoverage": {
+            "status": "unknown",
+            "complete": false,
+            "verifiedExternal": false,
+            "canTrade": false,
+            "missing": [
+              "缺少完整逐时点证券主数据、公司行为和费用来源覆盖；旧股票池不是完整历史成分股证明"
+            ]
+          },
+          "verifiedExternal": false
+        }
+      },
+      "declaredEvidence": {
+        "status": "passed",
+        "value": "no-explicit-adverse-evidence"
+      },
+      "executionBasis": {
+        "status": "passed",
+        "value": {
+          "basis": "declared-unadjusted-unverified",
+          "verifiedExternal": false,
+          "canTrade": false
+        }
+      },
+      "clock": {
+        "visibleBars": 119,
+        "unavailableClockBars": 1,
+        "futureClockBars": 0,
+        "totalBars": 120
+      },
+      "capacity": {
+        "status": "passed",
+        "value": {
+          "shares": 74500,
+          "reason": "前日流动性参与率限制"
+        }
+      }
+    },
+    {
+      "id": "declared-lots",
+      "description": "容量输入声明手而不是股",
+      "inputSha256": "797250c7b602257955201b33360568c6969c4bc748e79ac73aad383734954cf0",
+      "cutoff": 1796043917596,
+      "structure": {
+        "status": "passed",
+        "value": {
+          "stocks": 1,
+          "barsPerStock": 120,
+          "firstDate": "2026-06-05",
+          "lastDate": "2026-11-30",
+          "source": "imported",
+          "asOf": "2026-11-30",
+          "historicalCoverage": {
+            "status": "unknown",
+            "complete": false,
+            "verifiedExternal": false,
+            "canTrade": false,
+            "missing": [
+              "缺少完整逐时点证券主数据、公司行为和费用来源覆盖；旧股票池不是完整历史成分股证明"
+            ]
+          },
+          "verifiedExternal": false
+        }
+      },
+      "declaredEvidence": {
+        "status": "passed",
+        "value": "no-explicit-adverse-evidence"
+      },
+      "executionBasis": {
+        "status": "passed",
+        "value": {
+          "basis": "declared-unadjusted-unverified",
+          "verifiedExternal": false,
+          "canTrade": false
+        }
+      },
+      "clock": {
+        "visibleBars": 120,
+        "unavailableClockBars": 0,
+        "futureClockBars": 0,
+        "totalBars": 120
+      },
+      "capacity": {
+        "status": "passed",
+        "value": {
+          "shares": 0,
+          "reason": "前日成交量或股数单位未知"
+        }
+      }
+    },
+    {
+      "id": "missing-volume-unit",
+      "description": "删除容量输入的单位声明",
+      "inputSha256": "87513b90e9ba36432c556d7611db442544a213737cb042788842e861be5c2292",
+      "cutoff": 1796043917596,
+      "structure": {
+        "status": "passed",
+        "value": {
+          "stocks": 1,
+          "barsPerStock": 120,
+          "firstDate": "2026-06-05",
+          "lastDate": "2026-11-30",
+          "source": "imported",
+          "asOf": "2026-11-30",
+          "historicalCoverage": {
+            "status": "unknown",
+            "complete": false,
+            "verifiedExternal": false,
+            "canTrade": false,
+            "missing": [
+              "缺少完整逐时点证券主数据、公司行为和费用来源覆盖；旧股票池不是完整历史成分股证明"
+            ]
+          },
+          "verifiedExternal": false
+        }
+      },
+      "declaredEvidence": {
+        "status": "passed",
+        "value": "no-explicit-adverse-evidence"
+      },
+      "executionBasis": {
+        "status": "passed",
+        "value": {
+          "basis": "declared-unadjusted-unverified",
+          "verifiedExternal": false,
+          "canTrade": false
+        }
+      },
+      "clock": {
+        "visibleBars": 120,
+        "unavailableClockBars": 0,
+        "futureClockBars": 0,
+        "totalBars": 120
+      },
+      "capacity": {
+        "status": "passed",
+        "value": {
+          "shares": 0,
+          "reason": "前日成交量或股数单位未知"
+        }
+      }
+    },
+    {
+      "id": "adjusted-execution",
+      "description": "股票声明qfq执行价格",
+      "inputSha256": "c599a2392b8f6c9ebb734cb9af1a4483f46eab705ceff5fcf32b0ced2aa4dd55",
+      "cutoff": 1796043917596,
+      "structure": {
+        "status": "passed",
+        "value": {
+          "stocks": 1,
+          "barsPerStock": 120,
+          "firstDate": "2026-06-05",
+          "lastDate": "2026-11-30",
+          "source": "imported",
+          "asOf": "2026-11-30",
+          "historicalCoverage": {
+            "status": "unknown",
+            "complete": false,
+            "verifiedExternal": false,
+            "canTrade": false,
+            "missing": [
+              "缺少完整逐时点证券主数据、公司行为和费用来源覆盖；旧股票池不是完整历史成分股证明"
+            ]
+          },
+          "verifiedExternal": false
+        }
+      },
+      "declaredEvidence": {
+        "status": "passed",
+        "value": "no-explicit-adverse-evidence"
+      },
+      "executionBasis": {
+        "status": "rejected",
+        "errorType": "Error",
+        "message": "历史模拟成交必须使用未复权价格：priceBasis 不是 unadjusted"
+      },
+      "clock": {
+        "visibleBars": 120,
+        "unavailableClockBars": 0,
+        "futureClockBars": 0,
+        "totalBars": 120
+      },
+      "capacity": {
+        "status": "passed",
+        "value": {
+          "shares": 74500,
+          "reason": "前日流动性参与率限制"
+        }
+      }
+    },
+    {
+      "id": "duplicate-security",
+      "description": "重复相同证券",
+      "inputSha256": "83bc257d72d41fc5c124725c04b2c608f111d707b8ef38dcbda262da560b57c6",
+      "cutoff": 1796043917596,
+      "structure": {
+        "status": "rejected",
+        "errorType": "Error",
+        "message": "股票代码无效或重复: 600000"
+      },
+      "declaredEvidence": {
+        "status": "passed",
+        "value": "no-explicit-adverse-evidence"
+      },
+      "executionBasis": {
+        "status": "passed",
+        "value": {
+          "basis": "declared-unadjusted-unverified",
+          "verifiedExternal": false,
+          "canTrade": false
+        }
+      },
+      "clock": {
+        "visibleBars": 120,
+        "unavailableClockBars": 0,
+        "futureClockBars": 0,
+        "totalBars": 120
+      },
+      "capacity": {
+        "status": "passed",
+        "value": {
+          "shares": 74500,
+          "reason": "前日流动性参与率限制"
+        }
+      }
+    },
+    {
+      "id": "impossible-price",
+      "description": "首根high低于close",
+      "inputSha256": "14878149cd0c66f1274dcb3636c02f580b0efb3a3083dbbd42172431da180e65",
+      "cutoff": 1796043917596,
+      "structure": {
+        "status": "rejected",
+        "errorType": "Error",
+        "message": "600000 第0条OHLCV无效"
+      },
+      "declaredEvidence": {
+        "status": "passed",
+        "value": "no-explicit-adverse-evidence"
+      },
+      "executionBasis": {
+        "status": "passed",
+        "value": {
+          "basis": "declared-unadjusted-unverified",
+          "verifiedExternal": false,
+          "canTrade": false
+        }
+      },
+      "clock": {
+        "visibleBars": 120,
+        "unavailableClockBars": 0,
+        "futureClockBars": 0,
+        "totalBars": 120
+      },
+      "capacity": {
+        "status": "passed",
+        "value": {
+          "shares": 74500,
+          "reason": "前日流动性参与率限制"
+        }
+      }
+    },
+    {
+      "id": "fractional-shares",
+      "description": "首根股数变成小数",
+      "inputSha256": "abdee8b8e7e8a4ef5848d01dafd898a7bc8f7dc7a157d20df23bba57b2e45a4e",
+      "cutoff": 1796043917596,
+      "structure": {
+        "status": "rejected",
+        "errorType": "Error",
+        "message": "600000 第0条OHLCV无效"
+      },
+      "declaredEvidence": {
+        "status": "passed",
+        "value": "no-explicit-adverse-evidence"
+      },
+      "executionBasis": {
+        "status": "passed",
+        "value": {
+          "basis": "declared-unadjusted-unverified",
+          "verifiedExternal": false,
+          "canTrade": false
+        }
+      },
+      "clock": {
+        "visibleBars": 120,
+        "unavailableClockBars": 0,
+        "futureClockBars": 0,
+        "totalBars": 120
+      },
+      "capacity": {
+        "status": "passed",
+        "value": {
+          "shares": 0,
+          "reason": "前日成交量或股数单位未知"
+        }
+      }
+    },
+    {
+      "id": "duplicate-date",
+      "description": "第二根日期重复首根",
+      "inputSha256": "e1d5cdda07191f03023361c7a612d8482fdffb732b7ab90082936258ba52aad3",
+      "cutoff": 1796043917596,
+      "structure": {
+        "status": "rejected",
+        "errorType": "Error",
+        "message": "日期非递增"
+      },
+      "declaredEvidence": {
+        "status": "passed",
+        "value": "no-explicit-adverse-evidence"
+      },
+      "executionBasis": {
+        "status": "passed",
+        "value": {
+          "basis": "declared-unadjusted-unverified",
+          "verifiedExternal": false,
+          "canTrade": false
+        }
+      },
+      "clock": {
+        "visibleBars": 120,
+        "unavailableClockBars": 0,
+        "futureClockBars": 0,
+        "totalBars": 120
+      },
+      "capacity": {
+        "status": "passed",
+        "value": {
+          "shares": 74500,
+          "reason": "前日流动性参与率限制"
+        }
+      }
+    },
+    {
+      "id": "numeric-unit-lie",
+      "description": "所有成交量乘100但仍谎称股；检查不能凭数值认证单位",
+      "inputSha256": "b66a53106d10a5fb6e26f7185d7e5e6d8c331fbfe0fe748b426273ff4323b792",
+      "cutoff": 1796043917596,
+      "structure": {
+        "status": "passed",
+        "value": {
+          "stocks": 1,
+          "barsPerStock": 120,
+          "firstDate": "2026-06-05",
+          "lastDate": "2026-11-30",
+          "source": "imported",
+          "asOf": "2026-11-30",
+          "historicalCoverage": {
+            "status": "unknown",
+            "complete": false,
+            "verifiedExternal": false,
+            "canTrade": false,
+            "missing": [
+              "缺少完整逐时点证券主数据、公司行为和费用来源覆盖；旧股票池不是完整历史成分股证明"
+            ]
+          },
+          "verifiedExternal": false
+        }
+      },
+      "declaredEvidence": {
+        "status": "passed",
+        "value": "no-explicit-adverse-evidence"
+      },
+      "executionBasis": {
+        "status": "passed",
+        "value": {
+          "basis": "declared-unadjusted-unverified",
+          "verifiedExternal": false,
+          "canTrade": false
+        }
+      },
+      "clock": {
+        "visibleBars": 120,
+        "unavailableClockBars": 0,
+        "futureClockBars": 0,
+        "totalBars": 120
+      },
+      "capacity": {
+        "status": "passed",
+        "value": {
+          "shares": 100000,
+          "reason": null
+        }
+      }
+    },
+    {
+      "id": "retracted-bar",
+      "description": "首根撤回标记",
+      "inputSha256": "54238bf277e351be9a44be3d333de28f27ab3e85b9f764fc367d9a759973f678",
+      "cutoff": 1796043917596,
+      "structure": {
+        "status": "passed",
+        "value": {
+          "stocks": 1,
+          "barsPerStock": 120,
+          "firstDate": "2026-06-05",
+          "lastDate": "2026-11-30",
+          "source": "imported",
+          "asOf": "2026-11-30",
+          "historicalCoverage": {
+            "status": "unknown",
+            "complete": false,
+            "verifiedExternal": false,
+            "canTrade": false,
+            "missing": [
+              "缺少完整逐时点证券主数据、公司行为和费用来源覆盖；旧股票池不是完整历史成分股证明"
+            ]
+          },
+          "verifiedExternal": false
+        }
+      },
+      "declaredEvidence": {
+        "status": "rejected",
+        "errorType": "Error",
+        "message": "历史行情冲突、失效或未闭合证据: 600000/2026-06-05"
+      },
+      "executionBasis": {
+        "status": "passed",
+        "value": {
+          "basis": "declared-unadjusted-unverified",
+          "verifiedExternal": false,
+          "canTrade": false
+        }
+      },
+      "clock": {
+        "visibleBars": 119,
+        "unavailableClockBars": 1,
+        "futureClockBars": 0,
+        "totalBars": 120
+      },
+      "capacity": {
+        "status": "passed",
+        "value": {
+          "shares": 74500,
+          "reason": "前日流动性参与率限制"
+        }
+      }
+    }
+  ],
+  "resultSha256": "02cf5c3bb83cac37114ebff8bc0c82a00e8a772680d70fd79733c52889e829fa"
+}
