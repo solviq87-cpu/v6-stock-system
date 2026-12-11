@@ -12,6 +12,7 @@ import json
 import math
 from pathlib import Path
 import statistics
+import subprocess
 
 FOLDER=Path(__file__).resolve().parent
 ROOT=FOLDER.parents[2]
@@ -77,6 +78,31 @@ def moving_block_interval(values,*,block_length,seed,replications,confidence):
     estimates.sort()
     return [floating_type7(estimates,(1-confidence)/2),
             floating_type7(estimates,(1+confidence)/2)]
+
+
+
+# The result describes this immutable historical calculation, not whatever
+# unrelated changes are later made elsewhere in the same source file.
+HISTORICAL_METHOD_COMMIT='bbc2b02b61b7b5792309981d4889acec6549b351'
+METHOD_NAMES={'return-distribution.js','evolution-research-statistics.js','close-sequence-research.js'}
+HISTORICAL_PATHS={'V6_BO/src/core/'+name for name in METHOD_NAMES}|{'V6_BO/config/research-calendar-2026.json'}
+
+
+def historical_blob(relative):
+    require(relative in HISTORICAL_PATHS,'historical method path outside fixed allowlist')
+    result=subprocess.run(['git','--no-replace-objects','-C',str(ROOT),'show',
+                           HISTORICAL_METHOD_COMMIT+':'+relative],capture_output=True,timeout=10)
+    require(result.returncode==0,'fixed historical Git object unavailable; check out the original research commit, never rebind to current source')
+    return result.stdout
+
+
+def verify_method_identity(sources):
+    require(type(sources) is dict and set(sources)==METHOD_NAMES,'complete historical method identity set')
+    for name,digest in sources.items():
+        require(type(digest) is str and len(digest)==64 and
+                sha(historical_blob('V6_BO/src/core/'+name))==digest,
+                'recorded historical JS implementation identity '+name)
+    return HISTORICAL_METHOD_COMMIT
 
 
 def main():
@@ -174,10 +200,8 @@ def main():
             for index,(row,(value,start,end)) in enumerate(zip(rows,ordered_extremes[:2])):
                 require(row['from']==start and row['to']==end,'original extreme dates')
                 compare(f'extreme/{direction}/{index}',row['value'],value)
-    for name,digest in result['methodSources'].items():
-        require(name in ('return-distribution.js','evolution-research-statistics.js','close-sequence-research.js') and sha((ROOT/'V6_BO/src/core'/name).read_bytes())==digest,'recorded JS implementation identity '+name)
-    require(set(result['methodSources'])=={'return-distribution.js','evolution-research-statistics.js','close-sequence-research.js'},'complete method identity set')
-    calendar_raw=(ROOT/'V6_BO/config/research-calendar-2026.json').read_bytes()
+    verify_method_identity(result['methodSources'])
+    calendar_raw=historical_blob('V6_BO/config/research-calendar-2026.json')
     calendar=strict_json(calendar_raw)
     gate=result['sequenceGate']
     if gate['status']=='descriptive-only':

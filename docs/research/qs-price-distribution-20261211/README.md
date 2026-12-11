@@ -16,3 +16,9 @@
 继续同批[原量价因子实际结果](../qs-price-volume-20261211/RESULTS.md)；该问题不重复分布、容量或指数方向。分支`research/qs-return-distribution-20261211`，基线6eb147ab；#1015/3411031仍等待C稳定窗口，本批不插入其冻结头。集成时按最新dev正常继承并保留全部各线历史，准确头CI/合并/正式消费各自验证；不能用旧门禁代签。
 
 复现仅在新来源/代码身份需重新验证时，仓库根依次执行`node docs/research/qs-price-distribution-20261211/study.cjs`、`python docs/research/qs-price-distribution-20261211/verify.py`、同目录`render.py`。脚本只使用本地原有限离线归档，未实施kernel网络隔离，不声称沙箱认证；无新采集/依赖/付费资源/生产/实发/真实交易。回退仅撤本批离线派生材料，保全部原始与他线成果。
+
+## 后续集成的历史方法身份
+
+#1018只收紧DSR/PBO与上层声明，没有改变blockBootstrap公式或帮助函数；但同文件整体SHA会变化。历史复核现固定从原研究提交`bbc2b02b61b7b5792309981d4889acec6549b351`的Git原blob核三份方法与原日历，不拿当前文件替代原方法。原result、独立回执、计划及图文保持逐字节不动；不是把旧结果绑定到新源码。
+
+`test-method-identity.py`的3控制通过：当前文件不可读仍能核原Git、错误SHA/不全方法/越界路径拒绝、历史Git对象缺失拒绝，独立只读复审无阻断。证明及原日志见`method-identity-proof.json`与`method-identity-tests.log.gz`。没有运行main、重算市场/独立算术或重绘图。若浅克隆缺原对象，明确补取/检出这个固定提交，不能降级核当前代码。要重现原Node计算仍应使用原bbc完整树；核历史算术可用本修复入口，但不会因此认证当前代码或市场效果。#1015/341冻结头始终不变。
