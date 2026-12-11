@@ -1,0 +1,490 @@
+{
+  "schemaVersion": 1,
+  "kind": "inherit-existing-crash-and-resource-context-not-new-incident-research",
+  "canonicalLedger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168",
+  "inheritedClaim": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7615590279",
+  "ledgerHandling": "沿既有原67.e/f认领继续；为遵守本轮不新增网络请求，未再POST评论，不新建project。",
+  "baseCommit": "26eb912bbc8ca9afdc73d54d93ee7e6616368698",
+  "sourceArtifacts": [
+    {
+      "id": "guardian-md",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/closure-161-20261210/F07_GUARDIAN_SCOPE_REVIEW_20261210.md",
+      "commit": "26eb912bbc8ca9afdc73d54d93ee7e6616368698",
+      "sha256": "2b961a98559b851dd9eeb99416b42d9fbd6e6fe34a6ad8c601bd54af43e68f1b",
+      "gitBlob": "64880bad94b3ab70c23749672254744a88021208",
+      "bytes": 7712
+    },
+    {
+      "id": "guardian-json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/failure-repairs-20261208/closure-161-20261210/F07_GUARDIAN_SCOPE_REVIEW_20261210.json",
+      "commit": "26eb912bbc8ca9afdc73d54d93ee7e6616368698",
+      "sha256": "b535880c1ee955c7ec9781865bb63d4e74cd20d55a51a30dbf8f5844a39531dd",
+      "gitBlob": "35805d241fd8ee147bda1afe31bc1d5250408b5e",
+      "bytes": 1425
+    },
+    {
+      "id": "formal-f02",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/f02-formal-162-20261210/FORMAL_F02_162.json",
+      "commit": "26eb912bbc8ca9afdc73d54d93ee7e6616368698",
+      "sha256": "d20618c3d1dd4256dce8b9b9d872ad129cf1b898e512d4fef83c8b3728e010c3",
+      "gitBlob": "e6f6573a7ef229f56e0f475752cb4d658ce192bc",
+      "bytes": 6731
+    },
+    {
+      "id": "f02-runtime",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/f02-formal-162-20261210/RUNTIME_PUBLIC_PROJECTION.json",
+      "commit": "26eb912bbc8ca9afdc73d54d93ee7e6616368698",
+      "sha256": "94f3d9ade6b75a6f77c7ec6ce3d34e6acd4b5b0c5390e879b1b8f2604ce6e9f0",
+      "gitBlob": "11e816d4c14594ee22e82064124e865194dc3527",
+      "bytes": 133104
+    },
+    {
+      "id": "observation-readme",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/README.md",
+      "commit": "26eb912bbc8ca9afdc73d54d93ee7e6616368698",
+      "sha256": "be590149745889d9d828c3e582b557c2f77d4e724f1cc66945673988cce35d2e",
+      "gitBlob": "225ccc10d0e343f05de6579bd165ec05305e880a",
+      "bytes": 8103
+    },
+    {
+      "id": "observation-json",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/observation.json",
+      "commit": "26eb912bbc8ca9afdc73d54d93ee7e6616368698",
+      "sha256": "ca1270f6ce3bf21135fbef31c007787c4ca889fa49ddedbbb50269412e3ffa83",
+      "gitBlob": "249957ce2ae724f43e02ec7a0b2eea3aec0baf59",
+      "bytes": 5703
+    },
+    {
+      "id": "original-review",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/v3/increment-delivery-observation-20261208/original-scope-review.json",
+      "commit": "26eb912bbc8ca9afdc73d54d93ee7e6616368698",
+      "sha256": "d02b636fe0401e12c4430e8a75c23bc1b5ecb00d0a3b4d3e6adb11e1870e7692",
+      "gitBlob": "2f0909ef245d8a927e6eb14df173ed2fca6a8c65",
+      "bytes": 21097
+    },
+    {
+      "id": "independent-audit",
+      "path": "docs/validation/fayo-independent-followup-20261210/README.md",
+      "commit": "26eb912bbc8ca9afdc73d54d93ee7e6616368698",
+      "sha256": "10b51de2d0f8803dc91ade38321207d92df20bc607793c5aedca2f414f592606",
+      "gitBlob": "adbcabee10fea06c52cfe5281ffaece9996dccd6",
+      "bytes": 14040
+    },
+    {
+      "id": "system-health",
+      "path": "docs/validation/fayo-system-health-20261210/RELEASE_CANDIDATE.md",
+      "commit": "26eb912bbc8ca9afdc73d54d93ee7e6616368698",
+      "sha256": "9611987d7cb9ad102aa123b446e40835c2c655604139bd33c0295a1431007124",
+      "gitBlob": "084592d450d51736a73b2ad356f0c5971cc7ad33",
+      "bytes": 4900
+    },
+    {
+      "id": "dtl49",
+      "path": "V6_BO/docs/V6_第49批_离线模拟账户与研究闭环.md",
+      "commit": "26eb912bbc8ca9afdc73d54d93ee7e6616368698",
+      "sha256": "bc56c70047ffa6943017395ebb8811e0526fe1658560222e35528e48874e0a0a",
+      "gitBlob": "3aa9144316cefa8ca69815c96c93805991230cd5",
+      "bytes": 10143
+    },
+    {
+      "id": "task54",
+      "path": "docs/FAYO_TASK54_PAUSED_20261126.md",
+      "commit": "26eb912bbc8ca9afdc73d54d93ee7e6616368698",
+      "sha256": "e31789031f7cba9180348fe8a9092f023f4106777571a89b22775f4bae4c930c",
+      "gitBlob": "9133a042fbab1a60202e1b3eb14b542eb584b15c",
+      "bytes": 4895
+    },
+    {
+      "id": "current-audit-test",
+      "path": "V6_BO/tests/client-log-credential-audit.test.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "a20760c6938ced7e025ef62c3d2b774cb1e4689fea265823ce329a2f04def0df",
+      "gitBlob": "bac9cf26ae781ee7d5376e475cb7a3e44dc6b453",
+      "bytes": 3585
+    },
+    {
+      "id": "current-audit-cli",
+      "path": "V6_BO/scripts/audit-client-log-credentials.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "38523e9e263dcc84201d11c5181ab279f819323b738b9f2cb7724930f171130e",
+      "gitBlob": "dc9e51d992abc96d490df65076e036b26ee07605",
+      "bytes": 1867
+    },
+    {
+      "id": "old-audit-cli",
+      "path": "V6_BO/scripts/audit-client-log-credentials.js",
+      "commit": "492c2250566c9e46c643de3ebc854484d6f829cf",
+      "sha256": "3d8006e260348976bf9dd3a561fb1c630baab0ba91887e4b8b0d0406cf17de50",
+      "gitBlob": "7a36ccd2237e1b1883d39f63fe4fa8fe726287b5",
+      "bytes": 1671
+    },
+    {
+      "id": "pressure-revision",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-render-revision.json",
+      "commit": "26eb912bbc8ca9afdc73d54d93ee7e6616368698",
+      "sha256": "3e454cecfd4013fa1b4c7b2cf5d5717cb32f3b0bbaddfffb4100fa26d4532440",
+      "gitBlob": "e1cbaf19782c75b47254d2bd4204f5379982359f",
+      "bytes": 2616
+    },
+    {
+      "id": "pressure-summary",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-summary.json",
+      "commit": "26eb912bbc8ca9afdc73d54d93ee7e6616368698",
+      "sha256": "72b763a953b9564f3d4c5aadf43a9035338d40c715e4419eac4239111d838f1e",
+      "gitBlob": "25209b9dd3d8ab43b0b34fd61313a151e7f7e7ba",
+      "bytes": 6111
+    }
+  ],
+  "exactFacts": [
+    {
+      "id": "audit-synthetic-abort",
+      "sourceRef": "independent-audit",
+      "line": 49,
+      "exactText": "只修原离线日志CLI的匹配计数内存，不改生产运行或其他线文件。原16MiB输入界内的12,800,000字节合成日志（400000条Bearer模式）在V8旧生代48MiB限制下，准确492c2250原脚本SIGABRT，stderr确认heap out of memory，未超时。原实现把所有matchAll结果存成数组，输入有界仍可随匹配数放大内存。改为逐项计数，不保留匹配数组；同一受限子进程通过并返回400000，原文件SHA和内容不变、不返回凭据/路径。新测试加原审计2项合计3/3通过；语法/diff通过，原隐私、编码、软链接、大小和失败合同保持。限制是V8旧生代而非RSS/整机总内存；不是生产负载或硬件耐久认证。旧源码取自git show，不换生产程序；禁用本地core dump，零外部请求、零生产写入。原必要PR门禁另验，不手工重跑未受影响旧全量。"
+    },
+    {
+      "id": "old-array-count",
+      "sourceRef": "old-audit-cli",
+      "line": 20,
+      "exactText": " const counts=Object.fromEntries(Object.entries(patterns).map(([name,pattern])=>[name,[...text.matchAll(pattern)].length]));"
+    },
+    {
+      "id": "current-stream-count",
+      "sourceRef": "current-audit-cli",
+      "line": 23,
+      "exactText": "  let count=0;while(pattern.exec(text)!==null)count++;"
+    },
+    {
+      "id": "current-limited-subprocess",
+      "sourceRef": "current-audit-test",
+      "line": 24,
+      "exactText": "  const child=spawnSync(process.execPath,['--max-old-space-size=48',require.resolve('../scripts/audit-client-log-credentials'),file],{encoding:'utf8',timeout:15000,maxBuffer:65536,cwd:dir});"
+    },
+    {
+      "id": "guardian-unknown",
+      "sourceRef": "guardian-md",
+      "line": 16,
+      "exactText": "原完整 Guardian 日志来自 `guardian-log-readback.json`，base64 解码 18299 字节、163 条 JSON，SHA256 `161afa2100d82230d30c24ba9c7d25fb37421e456d18845e386a30c96fab33b9`，`more:false`。历史有且仅有一条 `guardian.tx.load.fail`：2026-12-09T12:39:51.236Z，`Cannot access 'audit' before initialization`；它属于旧启动，不能改写成“完整日志从未报错”。本次升级后及当前启动没有该错误。启动变化的具体原因仍未知，不能据 PID 或日志推断人为重启、OOM 或平台退出原因。"
+    },
+    {
+      "id": "guardian-boot",
+      "sourceRef": "guardian-json",
+      "jsonPointer": "/postUpgradeBootAt",
+      "exactValue": "2026-12-10T09:41:38.629Z"
+    },
+    {
+      "id": "guardian-load-error",
+      "sourceRef": "guardian-json",
+      "jsonPointer": "/guardianLog/historicalLoadFailures",
+      "exactValue": [
+        {
+          "ts": "2026-12-09T12:39:51.236Z",
+          "action": "guardian.tx.load.fail",
+          "ok": false,
+          "error": "Cannot access 'audit' before initialization"
+        }
+      ]
+    },
+    {
+      "id": "guardian-scope-cleared",
+      "sourceRef": "guardian-json",
+      "jsonPointer": "/oldCachedScopeBlocker",
+      "exactValue": "cleared-by-post-upgrade-guardian-boot-and-source-load-path"
+    },
+    {
+      "id": "guardian-lifecycle-unknown",
+      "sourceRef": "guardian-json",
+      "jsonPointer": "/unknown/0",
+      "exactValue": "reason-of-guardian-lifecycle-change"
+    },
+    {
+      "id": "observed-first-process",
+      "sourceRef": "observation-json",
+      "jsonPointer": "/runtimeSnapshot/processStartedAt",
+      "exactValue": "2026-12-07T17:20:45.022Z"
+    },
+    {
+      "id": "observed-later-process",
+      "sourceRef": "observation-json",
+      "jsonPointer": "/parentParallelObservations/laterProcessStartedAt",
+      "exactValue": "2026-12-07T17:26:21Z"
+    },
+    {
+      "id": "bounded-tail",
+      "sourceRef": "observation-json",
+      "jsonPointer": "/logRead",
+      "exactValue": {
+        "asOf": "2026-12-07T17:22:53.683Z",
+        "lines": 120,
+        "bytes": 51763,
+        "classification": {
+          "startup": 0,
+          "shutdown": 0,
+          "oom": 0,
+          "uncaughtException": 0,
+          "connectionError": 0,
+          "permissionError": 0
+        },
+        "exitReasonIdentified": false
+      }
+    },
+    {
+      "id": "tail-not-rootcause",
+      "sourceRef": "observation-json",
+      "jsonPointer": "/logMeaning",
+      "exactValue": "A bounded current 120-line log tail produced no classified shutdown/OOM/uncaught/connection/permission entry. This is not a complete lifetime log or a proven exit cause. Process changes are not labelled OOM."
+    },
+    {
+      "id": "original-f02-pending",
+      "sourceRef": "original-review",
+      "jsonPointer": "/F02RootIndependentDisposition",
+      "exactValue": {
+        "status": "pending",
+        "diagnosticWorkThisRoundSubstantiallyComplete": true,
+        "reason": "原退出包含构建树对应，正文要求加载源码身份。17 文件部分清单尚不能绑定唯一完整运行构建，故有限诊断完成不能直接登记整项 accepted。",
+        "remaining": [
+          "唯一完整运行构建与实际加载身份的对应证据",
+          "未明退出/重启对应事件证据；不猜 OOM"
+        ],
+        "noAddedRequirement": "不要求先解决所有异常或先升级线上才能开展并完成本轮诊断；独立恢复缺口不阻断其他原项。",
+        "furtherProductionEnumerationPerformedAfterDecision": false
+      }
+    },
+    {
+      "id": "formal-f02-accepted",
+      "sourceRef": "formal-f02",
+      "jsonPointer": "/status",
+      "exactValue": "accepted"
+    },
+    {
+      "id": "formal-f02-unknown",
+      "sourceRef": "formal-f02",
+      "jsonPointer": "/retainedUnknowns/4",
+      "exactValue": "Unknown restart/exit causes remain unknown; no OOM inference"
+    },
+    {
+      "id": "formal-f02-window",
+      "sourceRef": "f02-runtime",
+      "jsonPointer": "/asOf",
+      "exactValue": "2026-12-10T14:49:25.223Z"
+    },
+    {
+      "id": "boot-pids-not-crashes",
+      "sourceRef": "system-health",
+      "line": 24,
+      "exactText": "新增SYS-009 P1待定因：原只读guardian记录04:27至16:35Z有61个不同PID的boot，不能推断61次业务崩溃；15:20后5条boot没有已留存watchdog或发布事件。固定只读工具缺宿主退出/OOM/实例事件，原档案无损也未证。本线没有部署或重启。"
+    },
+    {
+      "id": "task54-no-oom",
+      "sourceRef": "task54",
+      "line": 13,
+      "exactText": "原 9 处 worker 包装器可同时受理，独立声明的 V8 老生代上限合计 1984 MiB；隔离验证证明没有跨模块共享预算，没有据此声称发生了真实 OOM。"
+    },
+    {
+      "id": "task54-not-rss",
+      "sourceRef": "task54",
+      "line": 19,
+      "exactText": "**768+128 MiB 仅是纳入 worker 的 V8 老生代声明额度，不是进程 RSS、ArrayBuffer、Python 子进程内存或 CPU 硬隔离保证。** 不同服务进程和主机之间的共享预算尚未实现。"
+    },
+    {
+      "id": "sigkill-not-production",
+      "sourceRef": "dtl49",
+      "line": 43,
+      "exactText": "- 原压力、故障与恢复：`portfolio-stress-evidence.js`、`sector-h5-market-regime-stress.js`；`research-replay-durability.test.js`、原进程恢复测试。合成SIGKILL/EIO不能当生产SIGABRT/OOM根因。"
+    },
+    {
+      "id": "pressure-no-new-benchmark",
+      "sourceRef": "pressure-revision",
+      "jsonPointer": "/currentDriver/runtimeBenchmarkExecuted",
+      "exactValue": false
+    },
+    {
+      "id": "pressure-rss-scope",
+      "sourceRef": "pressure-summary",
+      "jsonPointer": "/measurementClarification",
+      "exactValue": "process.resourceUsage().maxRSS is sampled after scan and projection construction, before projection hashing/final JSON serialization; it is an observed child maximum through that point, not a post-exit lifetime peak or scanner-only RSS."
+    }
+  ],
+  "records": [
+    {
+      "id": "synthetic-audit-resource",
+      "kind": "documented-isolated-synthetic-SIGABRT-and-heap-OOM",
+      "time": {
+        "documentSection": "AUD-LOG-RESOURCE-01（续接492c2250）",
+        "exactRunTime": "原段落未记录精确执行时刻，不补造",
+        "sourceDocumentLastCommit": "46299e79188e6e818b7601cf6774f355fd8fee9b"
+      },
+      "observationOwner": "A独立审计执行线原离线日志资源反例；DTL仅继承",
+      "facts": [
+        "audit-synthetic-abort",
+        "old-array-count",
+        "current-stream-count",
+        "current-limited-subprocess"
+      ],
+      "known": "原A文档记录12800000字节/400000合成匹配在48MiB V8旧生代下旧492c脚本SIGABRT且stderr为heap out of memory；旧源码物化matchAll数组、新源码逐项计数可直接从Git核对。",
+      "unknown": "本包未取得该旧失败的原stderr/退出原回执；文档所述SIGABRT/heap OOM不由本次重新认证。没有真实生产OOM/宿主机物理内存耗尽证明。",
+      "causalityBoundary": "源码支持匹配数量引起额外分配风险及修复机制，不把合成受限V8旧生代现象外推为生产Guardian退出原因或RSS硬限制。",
+      "releaseCondition": "如需提高旧失败观测的独立证据等级，由A提供原有脱敏stderr/退出码/原运行身份；不要求重新崩溃，生产归因仍需原宿主/进程生命周期证据。"
+    },
+    {
+      "id": "production-process-observations",
+      "kind": "inherited-documentary-runtime-observations-cause-unknown",
+      "time": {
+        "firstAsOf": "2026-12-07T17:22:53.683Z",
+        "firstProcessStart": "2026-12-07T17:20:45.022Z",
+        "secondAsOf": "2026-12-07T17:28:46Z",
+        "secondProcessStart": "2026-12-07T17:26:21Z"
+      },
+      "observationOwner": "原根执行线/只读现场复核；A独审，C恢复责任保留",
+      "facts": [
+        "observed-first-process",
+        "observed-later-process",
+        "bounded-tail",
+        "tail-not-rootcause",
+        "original-f02-pending"
+      ],
+      "known": "旧公开回执记录两次不同启动时间与120行有限日志窗口，窗口分类OOM/uncaught等为0。早期F02根独审仍pending的决定原样保留。",
+      "unknown": "完整生命周期退出原因、宿主OOM/实例退出事件不齐；120行无命中不能证明历史无OOM，也不等于发生OOM。",
+      "causalityBoundary": "真实观察是文档中已记下的有限现场状态，本包无生产访问、未持有原系统日志，不能独立认证整段现场或推断重启人为/平台原因。",
+      "releaseCondition": "由A/C原授权只读运维链提供既有相同时窗的系统退出/容器或实例事件、完整原日志与准确进程身份；其他研究不被此缺口阻塞。"
+    },
+    {
+      "id": "guardian-scope-review",
+      "kind": "inherited-guardian-audit-and-specific-blocker-resolution",
+      "time": {
+        "oldLoadFailure": "2026-12-09T12:39:51.236Z",
+        "postUpgradeBoot": "2026-12-10T09:41:38.629Z"
+      },
+      "observationOwner": "原F07根只读复核；A独审/C受控恢复",
+      "facts": [
+        "guardian-boot",
+        "guardian-load-error",
+        "guardian-scope-cleared",
+        "guardian-lifecycle-unknown",
+        "guardian-unknown"
+      ],
+      "known": "旧审计有一条Cannot access audit before initialization装载失败；后升级新boot及task_query证据解除的是旧缓存回退范围推定。原文保留日志18299字节/163事件hash。",
+      "unknown": "Guardian生命周期变化原因依然未知；本包只有原公开复核及摘要，未重新读取原guardian原始系统日志。",
+      "causalityBoundary": "装载失败为一条具体历史错误，不能与全部启动变化混为同因；解除旧缓存范围阻塞不等于证明恢复全域或SIGABRT/OOM根因。",
+      "releaseCondition": "该旧缓存范围具体阻塞已由原证据解除，无需为此新重启；未来若缺新boot/范围由原管理主体按既有授权核验，未知根因另需原生命周期证据。"
+    },
+    {
+      "id": "sys009-boot-count",
+      "kind": "documented-unexplained-boot-identities-not-crash-count",
+      "time": {
+        "sourceDocument": "2026-12-10 RELEASE_CANDIDATE历史阶段",
+        "observedWindow": "04:27Z至16:35Z；该段未单独给完整日期，保留原表述"
+      },
+      "observationOwner": "原独立大体检/A线；C恢复与宿主管理权限责任不变",
+      "facts": [
+        "boot-pids-not-crashes"
+      ],
+      "known": "原只读Guardian记录61个不同PID的boot，15:20后5条boot没有已留存watchdog或发布事件。",
+      "unknown": "固定工具缺宿主退出/OOM/实例事件；61个PID不是已证61次业务崩溃，历史档案无损也未证。",
+      "causalityBoundary": "只能继承文档所述boot身份数量和缺项，不升级为事故发生次数、OOM结论或故障预测。",
+      "releaseCondition": "A/C原owner提供已存在宿主退出/实例生命周期与完整审计关联；不由DTL制造崩溃补因果。"
+    },
+    {
+      "id": "f02-later-acceptance",
+      "kind": "later-finite-source-identity-acceptance-cause-still-unknown",
+      "time": {
+        "runtimeProjectionAsOf": "2026-12-10T14:49:25.223Z"
+      },
+      "observationOwner": "原F02根正式验收归档；A/C既有职责",
+      "facts": [
+        "formal-f02-accepted",
+        "formal-f02-window",
+        "formal-f02-unknown"
+      ],
+      "known": "后续F02正式文件status=accepted，有限窗口242源码映射/已解析源码身份完成，不能仍把早期pending当作最新同项结论。",
+      "unknown": "同一正式归档明确Unknown restart/exit causes remain unknown; no OOM inference，deployGitSha仍null等边界保留。",
+      "causalityBoundary": "F02有限身份诊断验收不认证全部67、完整恢复、后续PID或未知退出原因；早期pending与后续accepted是不同阶段。",
+      "releaseCondition": "身份原条已按原范围验收，不人为重开；退出因果仍由原A/C拿原宿主/进程事件，不新增前置门槛。"
+    },
+    {
+      "id": "worker-budget-history",
+      "kind": "historical-engineering-resource-declarations-not-OOM-incident",
+      "time": {
+        "pausedAt": "2026-11-26；历史封存状态，不冒当前部署状态"
+      },
+      "observationOwner": "原任务54 worker实现/接续主线C；A保留独审资源边界",
+      "facts": [
+        "task54-no-oom",
+        "task54-not-rss"
+      ],
+      "known": "旧9包装器声明合计1984MiB，后固定后台最多2个/768MiB及风险1个/128MiB；文档明确这些是V8老生代声明，不是RSS/跨进程或Python硬限制。",
+      "unknown": "该封存文本未证明真实OOM、生产负载/跨主机资源硬隔离；当时专项与最终组合状态分开。",
+      "causalityBoundary": "资源准入代码/声明总和不能作为实际内存峰值或生产OOM根因，不借历史暂停状态否认后续成果。",
+      "releaseCondition": "正式现场负载、跨进程/主机及子进程资源由原C/OPS/A在既有权限核验；不新增费用或重造调度器。"
+    },
+    {
+      "id": "dtl-synthetic-boundary",
+      "kind": "existing-lab-provenance-and-limited-pressure-context",
+      "time": {
+        "dtlScope": "原DTL2026-12-11隔离控制及已有压力样本"
+      },
+      "observationOwner": "原DTL隔离实验；生产根因仍A/C",
+      "facts": [
+        "sigkill-not-production",
+        "pressure-no-new-benchmark",
+        "pressure-rss-scope"
+      ],
+      "known": "原第49批续接已明示SIGKILL/EIO不代生产SIGABRT/OOM；压力old-space参数和采样RSS不同，未来driver说明修订未再跑性能。",
+      "unknown": "本包不新增压力、故障或生产证据，没有全系统所有故障生存能力结论。",
+      "causalityBoundary": "不把人工信号、内核受限测试、堆声明或RSS采样替代真实生产异常因果。",
+      "releaseCondition": "原实验结果按已存样本复用，只有新输入/新反例才由原责任线评估是否需要额外隔离验证。"
+    }
+  ],
+  "currentFixExistingCiSupport": {
+    "testedCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+    "ciRunId": 48746821447,
+    "ciJobId": 149852928363,
+    "sourcePassedLinesSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13",
+    "sourceLineNumber": 1761,
+    "exactPassedLine": "ok 1761 - dense bounded logs can be audited under a 48 MiB heap without retaining every match",
+    "testName": "dense bounded logs can be audited under a 48 MiB heap without retaining every match",
+    "meaning": "仅支持修复后受限合成输入已通过原准确CI；不认证旧SIGABRT原始stderr或生产OOM。"
+  },
+  "originalConditions": [
+    {
+      "id": "67.e",
+      "requirement": "继承SIGABRT相关已有研究证据",
+      "state": "已有研究文档/旧新源码及修复后原CI证据已继承；原失败stderr未由本包独立认证",
+      "evidenceRecords": [
+        "synthetic-audit-resource",
+        "dtl-synthetic-boundary"
+      ],
+      "inheritanceCompletedWithinDocumentaryScope": true,
+      "productionRootCauseAccepted": false
+    },
+    {
+      "id": "67.f",
+      "requirement": "继承OOM相关已有研究证据",
+      "state": "已继承合成受限heap OOM及生产原因未知的既有结论；不认证真实生产OOM",
+      "evidenceRecords": [
+        "synthetic-audit-resource",
+        "production-process-observations",
+        "guardian-scope-review",
+        "sys009-boot-count",
+        "f02-later-acceptance",
+        "worker-budget-history"
+      ],
+      "inheritanceCompletedWithinDocumentaryScope": true,
+      "productionRootCauseAccepted": false
+    }
+  ],
+  "wholeItem67Accepted": false,
+  "actionsThisTask": {
+    "networkRequests": 0,
+    "productionReadsOrWrites": 0,
+    "testsOrCrashProcesses": 0,
+    "signalsSent": 0,
+    "oomOrPressureRuns": 0,
+    "marketComputations": 0,
+    "realNotifications": 0,
+    "realTrades": 0,
+    "newFees": 0
+  },
+  "unknownEvidencePolicy": "源码/文档hash只能证明准确保存的内容，不独立认证未持有的旧系统原日志、生产因果或所有历史事故；未明保留未知，旧局部阻塞按后续确证阶段解除，不让缺口阻断其他原80研究。",
+  "checkerSha256": "9597a40f67bd9563a245a70c3fbdf2e7d84ab276e20125cfd7160f2f260d879b"
+}
