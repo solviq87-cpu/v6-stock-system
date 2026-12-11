@@ -57,7 +57,7 @@
 
 ## 本批明确修复与实验
 
-RES-QUANT-01.a：F01的calendar.every跳过数组空洞，末尾空洞到Map抛TypeError；继承的日期可被视为原日历。首/中空洞已有相邻顺序校验拒绝，不将其误报全部都抛错。见placebo-before.json。新增回归在旧代码失败（before.tap）；改为逐索引own校验，缺项返回原unknown/invalid-input，合法输入输出/种子/事件簇/跳过语义不改。19项原统计及新增回归通过（after.tap）。合成日期用于纯数学单测，不冒真实交易日历/历史市场效果。
+RES-QUANT-01.a：F01的calendar.every跳过数组空洞，末尾空洞到Map抛TypeError；继承的日期可被视为原日历。首/中空洞已有相邻顺序校验拒绝，不将其误报全部都抛错。见placebo-before.json。新增回归在旧代码失败（before.tap.gz）；改为逐索引own校验，缺项返回原unknown/invalid-input，合法输入输出/种子/事件簇/跳过语义不改。19项原统计及新增回归通过（after.tap）。合成日期用于纯数学单测，不冒真实交易日历/历史市场效果。
 
 |候选字段|本批内容|
 |---|---|
