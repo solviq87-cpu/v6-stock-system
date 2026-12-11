@@ -2510,3 +2510,5 @@ PR head `1e52cb9` 的 [V6 CI](https://github.com/solviq87-cpu/v6-stock-system/ac
 > 2026-12-10 SYS-012剩余埋伏/补涨/大单发送状态隔离：明确未发送恢复自身标记，未知与已受理保留；大单单卡撤销仅含本证券，同类共享间隔不连坐其他卡。修复空补涨名额和大单截止占位泄漏，中央撤销不重复计扣。旧准确4c的最终11项反例全失败，修后相邻60/60通过；新准确HEAD完整门禁待，无生产外发、部署或新增费用。详见PRODUCER_CLAIM_RECOVERY.md。
 
 > 2026-12-10 SYS-013原盘中聚合期限修复：60秒等待与原15秒冻结报价门冲突，改按原quoteAt/显式期限提前同一聚合器，原审核、消息配额及每批上限不变；不借新报价续命。旧准确e5同组时间3项1过2失败，新相邻90/90通过；取消回调不能消费新批次。准确新头完整门禁待，未生产外发或新增费用。详见INTRADAY_DEADLINE_RECOVERY.md。
+
+> 2026-12-11 AUD-BACKUP-BOUNDED-READ-01：独立线仅离线cloud-records-backup-preflight及原测试，接dev2c9fdbb0。原增长越界读取、换名旧fd误认、FIFO等待三例0/3；复用原bounded-evidence-json，先拒非普通输入并核对原私有文件身份，保持0400兼容及只结构不授权合同，新12/12/语法/diff通过。必要准确PR门禁/正常合并另验，不解除309/2301及完整恢复门禁；不改A-2301、私有日志候选、C行情/IPC或UI，无生产操作/新增费用。证据沿原independent-followup README追加。
