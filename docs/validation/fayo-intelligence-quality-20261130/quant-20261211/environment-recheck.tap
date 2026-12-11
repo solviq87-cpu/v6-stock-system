@@ -1,0 +1,53 @@
+✔ L0 docs and actual AST-identical comments do not execute unrelated tests (12.217006ms)
+✔ L1 CSS keeps nine viewport geometry; CSS resource or code injection escalates (0.38491ms)
+✔ L2 changed assertions execute the changed real test instead of every suite (2.175296ms)
+✔ L3 follows direct and transitive imports to actual business tests (1.785648ms)
+✔ removed old import edges remain in dependency closure (5.163066ms)
+✔ L4 cannot be lowered by a one-byte or comment-only change: V6_BO/src/core/paper-account.js (0.176291ms)
+✔ L4 cannot be lowered by a one-byte or comment-only change: V6_BO/src/core/quote-risk-guard.js (0.157043ms)
+✔ L4 cannot be lowered by a one-byte or comment-only change: V6_BO/src/server/auth.js (0.088881ms)
+✔ L4 cannot be lowered by a one-byte or comment-only change: .github/workflows/v6-ci.yml (0.096964ms)
+✔ L4 cannot be lowered by a one-byte or comment-only change: scripts/ci/impact.cjs (0.158726ms)
+✔ L4 cannot be lowered by a one-byte or comment-only change: V6_BO/package-lock.json (0.090784ms)
+✔ L4 cannot be lowered by a one-byte or comment-only change: V6_BO/config/owner.json (0.091836ms)
+✔ an apparently ordinary helper affecting a protected account consumer escalates to L4 (0.91727ms)
+✔ unknown source, missing tests and unresolved dynamic consumer fail closed to full coverage (7.753888ms)
+✔ reuse requires exact SHA, configuration, lock, image and independently completed GitHub run and job (1.051539ms)
+✔ failure categories do not silently retry assertion failures or report accepted HTTP as device evidence (0.310189ms)
+✔ Markdown fixtures are business inputs, not automatically documentation (0.188109ms)
+✔ the immutable first standalone key cannot be replaced by a branch-name substring or later test output (0.39804ms)
+✔ removed test contracts expand to full validation instead of disappearing from the selected set (0.169862ms)
+✔ file fingerprints hash actual bytes, not a JSON Buffer representation (0.199606ms)
+✔ a changed test with transitive native process requirements receives the complete runtime (1.972335ms)
+✔ full acceptance cannot reuse an environment without a complete transitive ML lock (0.198785ms)
+✔ browser parallelism remains opt-in and cannot exceed the proven resource budget (0.172216ms)
+✔ unfrozen clock input forbids result reuse without forcing unrelated full tests (2.564203ms)
+✔ actual L0 CLI validates changed documents without executing an unrelated failing business suite (1600.748482ms)
+✔ actual L2 CLI executes the changed test; an assertion failure really blocks it (3418.664883ms)
+✔ actual plan refuses a dirty tracked tree rather than binding different code to a SHA (871.866269ms)
+✔ actual L0 fails on a newly broken internal link (1030.027236ms)
+✔ actual bounded browser batch waits for every suite and propagates a child failure (1633.569495ms)
+✔ a second shallow checkout consumes the exact source plan and fetches only its missing base object (1453.635317ms)
+✔ Git paths with Chinese names are classified and checked without quoted-path ambiguity (843.249105ms)
+✔ explicit unknown historical flags survive projection and refuse opening execution (3.116782ms)
+✔ position-ledger-backtest cannot buy on an explicit unknown signal or execution state (8.964213ms)
+✔ position-ledger-backtest keeps a blocked unknown-state exit in the account until a later known session (2.027837ms)
+✔ research-v2-position-ledger-backtest cannot buy on an explicit unknown signal or execution state (5.187533ms)
+✔ research-v2-position-ledger-backtest keeps a blocked unknown-state exit in the account until a later known session (0.592248ms)
+✔ model training excludes explicit unknown signal and price-label states without borrowing current flags (10004.30715ms)
+✔ Python 默认三模型不依赖可选库，显式模型选择保持原预测 (10051.859141ms)
+✔ Python 拒绝空、未知、重复或非数组模型配置 (14068.373747ms)
+✔ Python 拒绝不对齐、缺失或非有限数值训练输入 (18001.264591ms)
+✔ Python 显式请求 lightgbm 缺依赖时失败且不静默降级 (2196.533498ms)
+﹣ 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 (21.80291ms) # lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行
+✔ Python 显式请求 xgboost 缺依赖时失败且不静默降级 (2172.077599ms)
+﹣ 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 (15.807104ms) # xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行
+﹣ day-grouped ranker requires comparable relevance within a day (41.422839ms) # optional LightGBM absent
+ℹ tests 45
+ℹ suites 0
+ℹ pass 42
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 47870.491821

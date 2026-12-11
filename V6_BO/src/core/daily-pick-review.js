@@ -369,6 +369,9 @@ function readPickReviewResearch(options={}){
  result.strategyEvaluation=require('./strategy-health-monitor').frozenPickStrategyEvaluation(reviews,{asOf:now,expectedDays,
   sourceStatus:sourceStatus==='available'&&checkedRows<=1200?'available':sourceStatus==='unavailable'?'unavailable':'over-budget'});
  result.strategyEvaluation.checkedRows=Math.min(checkedRows,1200);result.strategyEvaluation.rowBudget=1200;
+ // Independent publications already have causal, naturally matured windows.
+ // Consume them separately: they never acquire the central selection scope.
+ result.producerStrategyEvaluation=require('./strategy-health-monitor').frozenProducerStrategyEvaluation(reviews,{asOf:now,expectedDays});
  let knowledge;try{knowledge=sourceStatus==='available'?require('./research-knowledge-index').readKnowledgeIndex(options.workspaceRoot,{asOf:now,events:history}):{status:'unavailable',rows:[]};}
  catch{knowledge={status:'unavailable',rows:[]};}
  const caseBuilder=require('./pick-review-diagnostics').buildReviewCaseIndex;

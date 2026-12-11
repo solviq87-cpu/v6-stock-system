@@ -16,6 +16,20 @@ test('F01 rejects duplicate or out-of-order trading calendars rather than silent
  assert.equal(S.placeboShift(events,[...days].reverse()).status,'unknown');
  assert.equal(S.placeboShift(events,[...days.slice(0,9),days[8],...days.slice(9)]).status,'unknown');
 });
+test('F01 missing or inherited calendar slots cannot interrupt or supply placebo dates',()=>{
+ const events=[{day:days[8]}];
+ for(const at of [0,3,days.length-1]){
+  const calendar=days.slice();delete calendar[at];
+  assert.deepEqual(S.placeboShift(events,calendar),{status:'unknown',reason:'invalid-input'});
+  const prototype=Object.create(Array.prototype);prototype[at]=days[at];
+  Object.setPrototypeOf(calendar,prototype);
+  assert.deepEqual(S.placeboShift(events,calendar),{status:'unknown',reason:'invalid-input'});
+ }
+ const calendar=days.slice(),before=calendar.slice();
+ const expected={status:'ok',pseudo:[{originalDay:days[8],pseudoDay:days[13],shiftDays:5,causalityNote:'伪事件仅用于零假设分布，不得混入真实事件结果'}],skipped:[],coverage:{events:1,placed:1,skipped:0}};
+ assert.deepEqual(S.placeboShift(events,calendar,{shiftDays:5,seed:3}),expected);
+ assert.deepEqual(calendar,before);
+});
 test('F02 preflights the real product of rows and permutation budget before expensive sampling',()=>{
  const file=require.resolve('../src/core/research-stats-validity');
  const source=`const S=require(${JSON.stringify(file)});const rows=Array.from({length:200000},(_,i)=>({stratum:'same-day',value:i%3,group:i%2?'treat':'control'}));const r=S.conditionalPermutation(rows,{perms:100000});if(r.status!=='unknown'||r.reason!=='operation-budget-exceeded')process.exit(2);`;
