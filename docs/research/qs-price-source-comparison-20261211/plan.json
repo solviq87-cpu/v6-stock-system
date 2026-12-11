@@ -1,0 +1,15 @@
+{
+  "researchId": "QS-PRICE-SOURCE-01",
+  "question": "同股同日期的两份封存版本，开高低收是否一致，差异有多大？",
+  "declaredBeforeCalculation": true,
+  "fields": ["open", "high", "low", "close"],
+  "comparisonDates": "固定全部119共同提供日期2026-06-05..2026-11-27；各独有端点排除并单列，不补值",
+  "expectedCommonDates": 119,
+  "difference": "Tencent minus Sina，原声明未复权CNY价格；以较早Sina为相对差参照，不认为其是真值",
+  "statistics": "精确数值是否相同、差额、绝对差中位数/Type-7 95分位/最大值；相对绝对差为100*abs(delta)/SinaPrice",
+  "tolerance": "不设结果后容忍阈值，不由某一供应商差额决定谁正确或可交易",
+  "precision": "JS浮点计算，Python从原数值文本Decimal独立复核精确相同计数及派生分位；差额/分位允许绝对误差1e-12 CNY、相对差1e-10个百分点",
+  "plots": "全部共同日期收盘价差额时间序列、各字段绝对差中位/最大值；零差额为参照，保留真实零",
+  "duplicatesExcluded": "成交量与9组容量已由DTL研究，直接引用其已存结果，不重算；无amount不造额",
+  "limits": "两个不同收件时点的未外部认证封存版本；不能认证源事实/独立性/终态/修订/交易可用/逐日历史可知/策略效果"
+}

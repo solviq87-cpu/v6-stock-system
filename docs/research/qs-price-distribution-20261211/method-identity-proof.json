@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-11",
+  "classification": "historical-code-identity-compatibility-not-market-recalculation",
+  "pinnedHistoricalCommit": "bbc2b02b61b7b5792309981d4889acec6549b351",
+  "originalMethods": {
+    "return-distribution.js": "3fff45f803eaadb919feb6bd784c9504938375b65c4eae3fb9d2d85d214835ba",
+    "evolution-research-statistics.js": "ee140d6d2ac43672837c14858d5a94c0186d43269b90ea85d9320dacb2911e66",
+    "close-sequence-research.js": "6e85bbb30d01f84ea9126c0506ea424008dd72342a5ec4794ce03b6a0e55c3cc"
+  },
+  "laterStatisticalModuleSha256": "079cca8b1d6ba447328fb7b86475acbda37d225c4ba752171ccac60ff7928a42",
+  "bootstrapFunctionBytesUnchanged": true,
+  "currentSourceFallback": false,
+  "pathsRestricted": true,
+  "historicalGitReplacementObjectsDisabled": true,
+  "frozenArtifactsUnchanged": {
+    "result.json": "4b407185a39f5adca72d7b516bdef5ef6db4aea051a62b5cd4c80a9358eac68e",
+    "independent.json": "e6e8e382a63579a6ea07a66e15b6f9a6945821c2a6781b147cd69650bc02443f",
+    "plan.json": "8c010b816f8d7c3a826754f29569757ffecd0fc224a348ce6dd0e07efa00620c",
+    "RESULTS.md": "d322acd069e0d7c52d0d5cd37f97bf00c9376d3184b8fb83b16677dfc6b843a8",
+    "distribution-and-uncertainty.png": "faa753a41aeb1323d9c5c0e92d572ece4bc5f1c953b2ecc3db9c05aafe03624b"
+  },
+  "testCommand": "python docs/research/qs-price-distribution-20261211/test-method-identity.py",
+  "tests": 3,
+  "passed": 3,
+  "exitCode": 0,
+  "testLogSha256": "34ff82c9bce649d67e370e561160edc2f3775cac5ecd696672dbfe5e853e07e8",
+  "testLogCompressedSha256": "05226642f7c7e0e27cffee1828ff1c48fafd986dbe7e450e1b42921ab7c4ac63",
+  "independentReadOnlyReview": "no blocker; fixed Git source identity and no market rerun; no result/receipt/plan/chart/body change",
+  "marketOrIndependentArithmeticRerun": false,
+  "chartsRegenerated": false,
+  "newHeadFullIntegrationAccepted": false,
+  "canTrade": false,
+  "canNotify": false
+}

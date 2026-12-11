@@ -1,0 +1,1430 @@
+{
+  "schemaVersion": 1,
+  "snapshotKind": "QS44-chapter-evidence-snapshot-not-task-ledger",
+  "baselineCommit": "6eb147ab3b60b754deb0f0f5090b44ff0069bc5c",
+  "date": "2026-12-11",
+  "source": "用户QS44原任务及当前公开Git材料；#168仍为唯一任务总表",
+  "method": "只读文件/代码/既有回执，不执行旧实验、不联网、不读取私有运行资料；null表示没有取得该阶段足够证据，不表示世界上不存在能力。各章均为部分/受阻，未签整章或产品完成。",
+  "inFlightParentResult": "QS-PRICE-DISTRIBUTION-01已实际完成：119观察；固定三组区块；Python Decimal独立算术复现；中文MD与PNG。未合并/部署/持续运行，#168为唯一台账。",
+  "latestDtlBoundary": "父线已核#168最新DTL容量/指数分歧/归档条件/污染/扫描压力及BaoStock12月登录失败；当前6eb树仅直接核DTL原receipt，未取得全部新冻结枝原件，未对新枝结果冒独立认证。",
+  "chapters": [
+    {
+      "id": "01",
+      "name": "最高执行目标",
+      "existingEvidence": [
+        "AGENTS.md",
+        "docs/research/QS44.md",
+        "docs/validation/fayo-intelligence-quality-20261130/quant-20261211/README.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "沿既有研究工作台/复盘/因子/知识消费者，按各章另核",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "完整市场认知/决策/受控学习效果未获真实独立验证",
+        "继承资产不等于全章产品完成"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "执行中"
+    },
+    {
+      "id": "02",
+      "name": "所有研究有数据且用户看得懂",
+      "existingEvidence": [
+        "AGENTS.md",
+        "docs/research/QS44.md",
+        "docs/research/qs-statistical-completeness-20261211/REAL_OHLC.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": "docs/research/qs-statistical-completeness-20261211/REAL_OHLC.md",
+      "consumer": "原volatilityResearch消费者存在；本离线实例未证明正式部署或持续显示",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "根规则及单个离线中文实例已有，不代表全研究真实数据→展示→保存→更新→后验闭环",
+        "全域七种数据状态及逐结果中文解释仍待组合验收"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "执行中"
+    },
+    {
+      "id": "03",
+      "name": "统一研究成果数据合同",
+      "existingEvidence": [
+        "V6_BO/src/core/research-output-contract.js",
+        "V6_BO/src/core/research-task-contract.js",
+        "V6_BO/src/core/research-explanation-contract.js",
+        "docs/research/QS44.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "research-interaction-workbench复用research-explanation-contract；统一30字段全业务接通未知",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "research-output-contract/research-task-contract仅自身导出不能据此签业务接线",
+        "30项适用字段逐成果覆盖、原始证据下钻和跨网页/飞书/历史一致性未全验"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "执行中"
+    },
+    {
+      "id": "04",
+      "name": "价格形成机制",
+      "existingEvidence": [
+        "V6_BO/src/core/ohlc-volatility-research.js",
+        "docs/research/qs-statistical-completeness-20261211/REAL_OHLC.md",
+        "docs/validation/fayo-intelligence-quality-20261130/live-intake/README.md",
+        "docs/research/qs-price-distribution-20261211/result.json",
+        "docs/research/qs-price-distribution-20261211/RESULTS.md",
+        "docs/research/qs-price-volume-20261211/result.json",
+        "docs/research/qs-price-volume-20261211/RESULTS.md"
+      ],
+      "actualCalculation": {
+        "classification": "retrospective-descriptive-not-strategy-performance",
+        "evidence": [
+          "docs/research/qs-statistical-completeness-20261211/real-ohlc-result.json",
+          "docs/research/qs-statistical-completeness-20261211/real-ohlc-study.cjs"
+        ],
+        "scope": "同窗五波动估计与未计成本价格回撤，未执行策略回放"
+      },
+      "qualifiedData": {
+        "classification": "observed-unverified-single-security-retrospective",
+        "evidence": [
+          "docs/research/qs-statistical-completeness-20261211/real-ohlc-result.json",
+          "docs/validation/fayo-intelligence-quality-20261130/live-intake/README.md"
+        ],
+        "scope": "600000，腾讯封存120根未复权日线；2026-06-05至2026-11-30；119个相邻窗口；独立成熟策略效果样本0",
+        "limits": "源时钟/供应商定稿/公司行为/完整交易日及再分发许可未独立认证；不是12月全市场数据；仅原有限研究范围派生汇总"
+      },
+      "explainableArtifact": "docs/research/qs-statistical-completeness-20261211/REAL_OHLC.md",
+      "consumer": "runEvolutionDiagnostics.volatilityResearch→原研究作业→nova/evolution-view.js",
+      "ongoingEvidence": null,
+      "independentEvidence": {
+        "classification": "independent-arithmetic-only",
+        "evidence": [
+          "docs/research/qs-statistical-completeness-20261211/real-ohlc-independent.json",
+          "docs/research/qs-statistical-completeness-20261211/verify-real-ohlc.py"
+        ],
+        "scope": "Python标准库独立核对给定原行算式；不认证供应商事实/市场效果/整章"
+      },
+      "missing": [
+        "仅同股同窗波动描述，不证明供需/流动性冲击/机构/价格发现机制",
+        "无逐笔盘口L2，不构造队列或订单流"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "执行中",
+      "currentBatchCalculation": {
+        "classification": "retrospective-price-description-not-strategy-effect",
+        "evidence": [
+          "docs/research/qs-price-distribution-20261211/plan.json",
+          "docs/research/qs-price-distribution-20261211/result.json",
+          "docs/research/qs-price-distribution-20261211/study.cjs"
+        ],
+        "scope": "120提供日线→119邻接变化；61正/56负/2零；三种预声明区块均值区间全跨零，非策略胜率/预测/因果"
+      },
+      "currentBatchIndependentEvidence": {
+        "classification": "independent-arithmetic-and-method-review-only",
+        "evidence": [
+          "docs/research/qs-price-distribution-20261211/independent.json",
+          "docs/research/qs-price-distribution-20261211/verify.py"
+        ],
+        "scope": "Python Decimal原始数值文本、Type-7、LCG32独立复核；最大绝对误差1.5987211554602254e-14个百分点；独立只读统计方法复审，无供应商或市场效果认证"
+      },
+      "currentBatchExplainableArtifact": "docs/research/qs-price-distribution-20261211/RESULTS.md",
+      "currentBatchConsumer": "当前仅Git离线中文报告及PNG；现有原统计消费者未自动接入本结果；正式接线C/D，持续更新未验收",
+      "currentPriceVolumeCalculation": {
+        "classification": "contemporaneous-single-security-description-not-factor-efficacy",
+        "evidence": [
+          "docs/research/qs-price-volume-20261211/plan.json",
+          "docs/research/qs-price-volume-20261211/result.json",
+          "docs/research/qs-price-volume-20261211/source-audit.json"
+        ],
+        "scope": "原price_volume_corr20固定20对=-0.09370，非IC/预测/因果/策略增量；全部点保留，无窗口搜索"
+      },
+      "currentPriceVolumeIndependentEvidence": {
+        "classification": "independent-arithmetic-only",
+        "evidence": [
+          "docs/research/qs-price-volume-20261211/verify.py",
+          "docs/research/qs-price-volume-20261211/independent.json"
+        ],
+        "scope": "Python独立Pearson=-0.09370252287308789，5位舍入差2.5228730878845695e-6；原股数映射0差异；非外部源/效果认证"
+      },
+      "currentPriceVolumeConsumer": "当前仅Git离线中文RESULTS/散点；原qualityFactors消费者已有但未自动接入本结果；持续运行/正式页面未验",
+      "currentPriceSourceComparison": {
+        "classification": "two-sealed-version-value-agreement-not-source-authentication",
+        "evidence": [
+          "docs/research/qs-price-source-comparison-20261211/plan.json",
+          "docs/research/qs-price-source-comparison-20261211/result.json",
+          "docs/research/qs-price-source-comparison-20261211/source-audit.json",
+          "docs/research/qs-price-source-comparison-20261211/independent.json",
+          "docs/research/qs-price-source-comparison-20261211/RESULTS.md"
+        ],
+        "scope": "119共同日期×4价=476字段均精确相同；两独有端点各1排除；Python原响应Decimal差额误差0；不是476独立样本/双源独立/定稿/交易认证；DTL成交量/容量只引用不重算",
+        "consumer": "当前离线中文图文；原强compareMarketFeeds不降格，正式消费/持续更新C/D待验"
+      }
+    },
+    {
+      "id": "05",
+      "name": "资金行为与博弈",
+      "existingEvidence": [
+        "V6_BO/src/core/decision-evidence.js",
+        "V6_BO/src/core/decision-sector-context.js",
+        "docs/validation/fayo-data-capability-20261211/SOURCES.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "decision-sector-context.projectSectors及原decision-evidence；运行与效果未知",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "无同身份/单位/首次可知的连续全市场资金正文及价格配对面板",
+        "供应商订单大小估算不等机构身份；422资金恢复与持续覆盖待原owner",
+        "补齐合法资金定义/源版本/同窗价格/失败与缺数分母后再评"
+      ],
+      "owner": "QS（方法/统计）；DAT（权利/口径）；C（资金供数/正式接线）；D（展示）",
+      "status": "外部阻塞"
+    },
+    {
+      "id": "06",
+      "name": "群体行为与情绪科学",
+      "existingEvidence": [
+        "V6_BO/src/core/market-regime.js",
+        "V6_BO/src/core/news-sentiment.js",
+        "docs/validation/fayo-intelligence-quality-20261130/quant-20261211/README.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "classifyMarket输出observedInputs/缺项；历史有效性未认证",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "缺完整跨日涨跌停/炸板/晋级/广度与参与度面板及明确股票范围",
+        "单一分数/单股日线不可证明情绪心理/转移或未来方向",
+        "须合法同窗情绪指标与成熟策略结果、覆盖分母后再评"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "外部阻塞"
+    },
+    {
+      "id": "07",
+      "name": "信息传播与事件科学",
+      "existingEvidence": [
+        "V6_BO/src/core/news-signal-evidence.js",
+        "V6_BO/src/core/event-prewindow-research.js",
+        "V6_BO/src/core/price-event-research-agent.js",
+        "docs/evidence-acquisition/nbs-macro-receipt.json"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "preEventComparison/原事件结果归档及price-event agent已有；实际研究效应未知",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "已有单个PMI公开观测回执，不是可联结事件收益面板；eligibleForResearchSupport=false",
+        "缺首次公开/首次取得/修订、匹配指数行业价格及事前预期",
+        "版权/来源时钟由DAT/C补齐；QS不能以晚到文本解释旧信号"
+      ],
+      "owner": "QS（识别/统计）；DAT（来源权利/时点）；C（原事件存储/接线）；D（展示）",
+      "status": "外部阻塞"
+    },
+    {
+      "id": "08",
+      "name": "结构与复杂系统",
+      "existingEvidence": [
+        "V6_BO/src/core/decision-sector-context.js",
+        "V6_BO/src/strategy/sector-rotation-history.js",
+        "docs/validation/fayo-intelligence-quality-20261130/quant-20261211/README.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "evaluateSectorRotation按显式交易日及匹配分类/成员比较3/5会话；实数据未认证",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "缺同版本成员史、足够市场覆盖、连续同日同窗板块及个股价格/资金面板",
+        "无网络稳定性/风险传播与因果识别数据；不能把相关当因果",
+        "取得原板块档案/当时成员/覆盖和时点后复用原轮动模块"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "外部阻塞"
+    },
+    {
+      "id": "09",
+      "name": "近期A股及极端市场",
+      "existingEvidence": [
+        "V6_BO/docs/V6_第49批_离线模拟账户与研究闭环.md",
+        "V6_BO/docs/validation/digital-twin-20261211/receipt.json",
+        "docs/validation/fayo-data-capability-20261211/SOURCES.md",
+        "docs/evidence-acquisition/market-live.json"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "原paper-replay/实验CLI已有；不重复回放",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "已合并DTL证据明确为synthetic-control-not-market-results，不能当真实12月极端场景",
+        "12月公开材料仅部分采集回执/摘要，无全市场原始行、当日动态名册及完整成熟信号",
+        "父线最新#168所述DTL容量/指数分歧/归档条件/污染/扫描压力由DTL负责，不重复；当前工作树未包含其全部冻结枝原件，不预填通过",
+        "DTL BaoStock12月登录失败为父线交接事实，未在本只读工作树取得可复用成功数据；需合法成功收据与源行后再评"
+      ],
+      "owner": "DTL（场景回放/压力）；QS（统计解释）；DAT/C（合法全市场数据）；D（表现）",
+      "status": "外部阻塞"
+    },
+    {
+      "id": "10",
+      "name": "市场状态与适配",
+      "existingEvidence": [
+        "V6_BO/src/core/market-regime.js",
+        "V6_BO/src/core/research-state-review.js",
+        "V6_BO/src/core/intelligence-research.js",
+        "docs/validation/fayo-intelligence-quality-20261130/quant-20261211/README.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "buildWalkForward→compareStateAdaptation；classifyMarket缺项保留observedRegime未知",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "原规则权重不是环境适配效果证据",
+        "缺多维真实历史状态面板、完整策略标签、独立时期/成本/匹配基准",
+        "当前市场环境不按单股或单指数外推"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "外部阻塞"
+    },
+    {
+      "id": "11",
+      "name": "技术形态底层科学",
+      "existingEvidence": [
+        "V6_BO/src/strategy/universe-scanner.js",
+        "V6_BO/src/core/native-strategy-daily-runner.js",
+        "docs/validation/fayo-intelligence-quality-20261130/quant-20261211/README.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "原策略扫描及native runner存在，实际命中准确率/经济效果未认证",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "原六形态与研究族定义不等价，不能混同历史分母",
+        "缺全部形态点时特征/交易状态/公司行为/失败样本及市场板块环境配对",
+        "旧新浪120bar回放四体系共同已评估0/89，无成交，不作为有效性证明"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "外部阻塞"
+    },
+    {
+      "id": "12",
+      "name": "因子独立信息价值",
+      "existingEvidence": [
+        "V6_BO/src/core/factor-shadow-evolution.js",
+        "V6_BO/src/core/factor-redundancy.js",
+        "V6_BO/src/core/factor-marginal-contribution.js",
+        "V6_BO/src/core/intelligence-research.js",
+        "docs/validation/fayo-intelligence-quality-20261130/quant-20261211/README.md",
+        "docs/research/qs-price-volume-20261211/result.json",
+        "docs/research/qs-price-volume-20261211/RESULTS.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "factor-daily-research-cycle→factor-shadow-evolution；buildIntelligenceResearch因子报告已有，实际价值未认证",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "已有IC/冗余/正交/消融/影子候选算法不代表真实增益",
+        "缺完整冻结因子、原时点/版本、退市及未选分母、非重叠成熟标签、跨时期/环境样本",
+        "旧Q已结束工程线；QS只在新合法数据到达后做原模块增量实证，不重做260模块盘点"
+      ],
+      "owner": "QS（统计/OOS/增益）；C（原成熟标签/接线）；DAT（源/历史版本）；D（解释展示）",
+      "status": "外部阻塞",
+      "currentPriceVolumeCalculation": {
+        "classification": "contemporaneous-single-security-description-not-factor-efficacy",
+        "evidence": [
+          "docs/research/qs-price-volume-20261211/plan.json",
+          "docs/research/qs-price-volume-20261211/result.json",
+          "docs/research/qs-price-volume-20261211/source-audit.json"
+        ],
+        "scope": "原price_volume_corr20固定20对=-0.09370，非IC/预测/因果/策略增量；全部点保留，无窗口搜索"
+      },
+      "currentPriceVolumeIndependentEvidence": {
+        "classification": "independent-arithmetic-only",
+        "evidence": [
+          "docs/research/qs-price-volume-20261211/verify.py",
+          "docs/research/qs-price-volume-20261211/independent.json"
+        ],
+        "scope": "Python独立Pearson=-0.09370252287308789，5位舍入差2.5228730878845695e-6；原股数映射0差异；非外部源/效果认证"
+      },
+      "currentPriceVolumeConsumer": "当前仅Git离线中文RESULTS/散点；原qualityFactors消费者已有但未自动接入本结果；持续运行/正式页面未验"
+    },
+    {
+      "id": "13",
+      "name": "策略统计科学",
+      "existingEvidence": [
+        "V6_BO/src/core/evolution-research-statistics.js",
+        "docs/research/qs-statistical-completeness-20261211/README.md",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md",
+        "docs/validation/fayo-intelligence-quality-20261130/quant-20261211/README.md",
+        "docs/research/qs-price-distribution-20261211/result.json",
+        "docs/research/qs-price-distribution-20261211/RESULTS.md"
+      ],
+      "actualCalculation": {
+        "classification": "synthetic-admission-controls-only",
+        "evidence": [
+          "docs/research/qs-statistical-completeness-20261211/before.tap",
+          "docs/research/qs-statistical-completeness-20261211/after.tap"
+        ],
+        "scope": "新6项旧5失败1通过；修后与原统计45/45"
+      },
+      "qualifiedData": {
+        "classification": "observed-unverified-single-security-retrospective",
+        "evidence": [
+          "docs/research/qs-statistical-completeness-20261211/real-ohlc-result.json",
+          "docs/validation/fayo-intelligence-quality-20261130/live-intake/README.md"
+        ],
+        "scope": "600000，腾讯封存120根未复权日线；2026-06-05至2026-11-30；119个相邻窗口；独立成熟策略效果样本0",
+        "limits": "源时钟/供应商定稿/公司行为/完整交易日及再分发许可未独立认证；不是12月全市场数据；仅原有限研究范围派生汇总"
+      },
+      "explainableArtifact": null,
+      "consumer": "buildEvolutionStatistics/overfittingStudy与daily-pick-read分层；各自原分母保持",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "DSR/PBO/bootstrap准入修复是合成控制，不是策略有效性计算",
+        "原七producer评价均值为毛价格观察，非可成交净收益/全策略排名",
+        "0独立成熟效果样本；119相邻价格变化不冒119独立策略样本"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "执行中",
+      "currentBatchCalculation": {
+        "classification": "retrospective-price-description-not-strategy-effect",
+        "evidence": [
+          "docs/research/qs-price-distribution-20261211/plan.json",
+          "docs/research/qs-price-distribution-20261211/result.json",
+          "docs/research/qs-price-distribution-20261211/study.cjs"
+        ],
+        "scope": "120提供日线→119邻接变化；61正/56负/2零；三种预声明区块均值区间全跨零，非策略胜率/预测/因果"
+      },
+      "currentBatchIndependentEvidence": {
+        "classification": "independent-arithmetic-and-method-review-only",
+        "evidence": [
+          "docs/research/qs-price-distribution-20261211/independent.json",
+          "docs/research/qs-price-distribution-20261211/verify.py"
+        ],
+        "scope": "Python Decimal原始数值文本、Type-7、LCG32独立复核；最大绝对误差1.5987211554602254e-14个百分点；独立只读统计方法复审，无供应商或市场效果认证"
+      },
+      "currentBatchExplainableArtifact": "docs/research/qs-price-distribution-20261211/RESULTS.md",
+      "currentBatchConsumer": "当前仅Git离线中文报告及PNG；现有原统计消费者未自动接入本结果；正式接线C/D，持续更新未验收"
+    },
+    {
+      "id": "14",
+      "name": "防虚假规律与过拟合",
+      "existingEvidence": [
+        "V6_BO/src/core/research-stats-validity.js",
+        "V6_BO/src/core/evolution-research-statistics.js",
+        "docs/research/qs-statistical-completeness-20261211/CLOCK.md",
+        "V6_BO/docs/validation/digital-twin-20261211/receipt.json",
+        "docs/research/qs-price-distribution-20261211/result.json",
+        "docs/research/qs-price-distribution-20261211/RESULTS.md"
+      ],
+      "actualCalculation": {
+        "classification": "synthetic-method-boundaries",
+        "evidence": [
+          "docs/research/qs-statistical-completeness-20261211/CLOCK.md",
+          "docs/research/qs-statistical-completeness-20261211/clock-review-before.tap.gz",
+          "docs/research/qs-statistical-completeness-20261211/clock-review-after.tap.gz",
+          "V6_BO/docs/validation/digital-twin-20261211/receipt.json"
+        ],
+        "scope": "QS时钟反验保留首候选阻断与最终37/37；DTL原名册/原始日线时点控制为隔离合成"
+      },
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "原OHLC诊断/研究统计/paper-replay分别消费；不修改正式策略",
+      "ongoingEvidence": null,
+      "independentEvidence": {
+        "classification": "independent-method-review-not-market-validation",
+        "evidence": [
+          "docs/research/qs-statistical-completeness-20261211/CLOCK.md"
+        ],
+        "scope": "独立反验首候选legacySimulation边界失败已保留，修复后相关37/37；未认证全章"
+      },
+      "missing": [
+        "已有缺项/时钟/污染/修订合成反例不证明真实市场无所有泄漏",
+        "真实独立OOS、全搜索试验账/失败参数、幸存/重叠标签/基准和可成交验证未齐",
+        "本批单股分布不能升为策略规律或选择后显著性结论"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "执行中",
+      "currentBatchCalculation": {
+        "classification": "retrospective-price-description-not-strategy-effect",
+        "evidence": [
+          "docs/research/qs-price-distribution-20261211/plan.json",
+          "docs/research/qs-price-distribution-20261211/result.json",
+          "docs/research/qs-price-distribution-20261211/study.cjs"
+        ],
+        "scope": "120提供日线→119邻接变化；61正/56负/2零；三种预声明区块均值区间全跨零，非策略胜率/预测/因果"
+      },
+      "currentBatchIndependentEvidence": {
+        "classification": "independent-arithmetic-and-method-review-only",
+        "evidence": [
+          "docs/research/qs-price-distribution-20261211/independent.json",
+          "docs/research/qs-price-distribution-20261211/verify.py"
+        ],
+        "scope": "Python Decimal原始数值文本、Type-7、LCG32独立复核；最大绝对误差1.5987211554602254e-14个百分点；独立只读统计方法复审，无供应商或市场效果认证"
+      },
+      "currentBatchExplainableArtifact": "docs/research/qs-price-distribution-20261211/RESULTS.md",
+      "currentBatchConsumer": "当前仅Git离线中文报告及PNG；现有原统计消费者未自动接入本结果；正式接线C/D，持续更新未验收"
+    },
+    {
+      "id": "15",
+      "name": "因果与反事实",
+      "existingEvidence": [
+        "V6_BO/src/core/research-causal-diagnostics.js",
+        "V6_BO/src/core/evolution-model-causality.js",
+        "V6_BO/src/core/evolution-research-statistics.js",
+        "docs/validation/fayo-intelligence-quality-20261130/quant-20261211/README.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "nativeCausalDiagnostics/modelCausalDiagnostics与fusionStudy已有；实际因果效应未知",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "时点扰动不变性验证不等金融因果识别",
+        "缺识别设计、可核对混杂/处理对照、机制证据与替代解释比较",
+        "消融/预测改善不能单独证明因果"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "外部阻塞"
+    },
+    {
+      "id": "16",
+      "name": "多策略共振",
+      "existingEvidence": [
+        "V6_BO/src/core/strategy-ensemble-research.js",
+        "V6_BO/src/core/evolution-research-statistics.js",
+        "docs/validation/fayo-intelligence-quality-20261130/quant-20261211/README.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "fusionStudy与strategyCompetition原共同样本投影；不新造评分引擎",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "原novelty折扣不能证明独立alpha",
+        "缺同冻结候选/成本/五期或原研究期限/版本与完整拒绝分母的成熟标签",
+        "双三多策略增量/失败尾部/集中风险未认证"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "外部阻塞"
+    },
+    {
+      "id": "17",
+      "name": "评分与概率校准",
+      "existingEvidence": [
+        "V6_BO/src/core/intelligence-research.js",
+        "V6_BO/src/core/research-explanation-contract.js",
+        "docs/validation/fayo-intelligence-quality-20261130/quant-20261211/README.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "qualityScore/原解释合同存在；真实校准消费者未认证",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "评分分组后效、样本外单调性与校准尚未认证",
+        "无可核实概率预测/结果面板不能给Brier或校准曲线",
+        "质量/机会/风险/可信度与概率须分开，不能从综合分换算上涨率"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "外部阻塞"
+    },
+    {
+      "id": "18",
+      "name": "智能决策科学",
+      "existingEvidence": [
+        "V6_BO/src/core/deep-decision-research.js",
+        "V6_BO/src/core/research-opportunity-review.js",
+        "V6_BO/src/core/research-workspace-decision.js",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "原decision-model/freezeBoard及workspace decision读侧已有，实际经济改善未知",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "原同窗纸面反事实/拒因不等真实错误入选或遗漏成本",
+        "缺完整决策、未知/合法零、拒绝、时效及后续表现配对",
+        "等待/观察价值和环境可靠性未认证"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "外部阻塞"
+    },
+    {
+      "id": "19",
+      "name": "生命周期与衰减",
+      "existingEvidence": [
+        "V6_BO/src/core/research-workspace-store.js",
+        "V6_BO/src/core/daily-pick-review.js",
+        "V6_BO/src/core/price-event-research-agent.js",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "workspace.saveScreen/candidate-lifecycle及原daily-pick-runtime；生产持续链未认证",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "candidate-lifecycle与五期任务机制已有；真实全生命周期连续记录/变化通知未读证",
+        "缺首信号到失效episode与同源时价/延迟分布",
+        "不得从单日bar回造盘中提前识别"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "执行中"
+    },
+    {
+      "id": "20",
+      "name": "交易约束与风险科学",
+      "existingEvidence": [
+        "V6_BO/src/core/paper-replay.js",
+        "V6_BO/src/core/portfolio-stress-evidence.js",
+        "V6_BO/docs/V6_第49批_离线模拟账户与研究闭环.md",
+        "V6_BO/docs/validation/digital-twin-20261211/receipt.json"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "原离线paper-replay及portfolio stress已有；实际可实现收益未认证",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "已有T+1/停牌/涨跌停/持仓必要数据门禁为模型与合成验证",
+        "缺真实盘口排队/部分成交/滑点/冲击/容量/退出条件，日线模拟不是实际成交",
+        "DTL压力/容量原owner不重复，真实交易禁用"
+      ],
+      "owner": "DTL（撮合/压力回放）；QS（统计风险解释）；C（正式业务）；A（生产安全）",
+      "status": "执行中"
+    },
+    {
+      "id": "21",
+      "name": "四类样本与失败",
+      "existingEvidence": [
+        "V6_BO/src/core/research-opportunity-review.js",
+        "V6_BO/src/core/research-cohort-coverage.js",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md",
+        "docs/validation/fayo-intelligence-quality-20261130/quant-20261211/README.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "decision-model→freezeBoard→daily-pick-runtime→追加outcomes；原producer评价读侧已有",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "selected/near/blocked/contrast及四类描述机制已有，不代表已取得真实完整样本",
+        "缺应有候选/未选/失败/正确拒绝共同分母与成熟结果",
+        "未知/平盘/不可成交须单列，不能事后挑上涨标漏选"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "外部阻塞"
+    },
+    {
+      "id": "22",
+      "name": "全市场机会遗漏",
+      "existingEvidence": [
+        "V6_BO/src/core/research-cohort-coverage.js",
+        "V6_BO/src/core/research-opportunity-review.js",
+        "docs/validation/fayo-intelligence-quality-20261130/quant-20261211/README.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": null,
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "未取得全市场当时动态名册、逐策略实际扫描/排除/异常原因及未来标签",
+        "单股120bar无法区分正常排除、异常漏扫或错依赖",
+        "C需给完整覆盖回执和原拒因，DAT提供合法名册与版本后QS再评"
+      ],
+      "owner": "C（全市场扫描/拒因）；DAT（名册/时点）；QS（遗漏研究）；D（表现）",
+      "status": "外部阻塞"
+    },
+    {
+      "id": "23",
+      "name": "历史相似与场景记忆",
+      "existingEvidence": [
+        "V6_BO/public/nova/shortline/backtest.mjs",
+        "V6_BO/src/core/intelligence-evolution.js",
+        "docs/research/fayo-product-gap-20261211/REPORT.md",
+        "docs/design/fayo-terminal-20261210/LIVE_TERMINAL.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "intelligence-evolution→observations/similarCases已存在；G17完整合同与生产未验",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "原五维算法存在并已被intelligence-evolution消费；不另造引擎",
+        "正式工作台G17的runId/decisionAt/asOf/封存特征/成熟标签映射仍由C接线",
+        "无合格多维历史样本不编相似案例分布/未来重复承诺"
+      ],
+      "owner": "QS（映射/因果有效性复核）；C（G17正式接线）；D（相似展示）",
+      "status": "执行中"
+    },
+    {
+      "id": "24",
+      "name": "结构变化与策略衰减",
+      "existingEvidence": [
+        "V6_BO/src/core/factor-health.js",
+        "V6_BO/src/core/research-group-learning.js",
+        "V6_BO/src/core/factor-shadow-runtime-health.js",
+        "docs/validation/fayo-intelligence-quality-20261130/quant-20261211/README.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "原health/group learning/adaptive monitor已有；实际退化预警有效性未认证",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "均值漂移不等收益优势衰减；短期亏损不自动认失效",
+        "缺同身份版本连续成熟标签、历史参考/滚动OOS、环境分层与数据质量对照",
+        "取得跨期序列后复用Q-DECAY-01假设，不自动调权"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "外部阻塞"
+    },
+    {
+      "id": "25",
+      "name": "模型与算法",
+      "existingEvidence": [
+        "V6_BO/src/core/evolution-model-causality.js",
+        "V6_BO/src/core/intelligence-research.js",
+        "docs/validation/fayo-intelligence-quality-20261130/quant-20261211/README.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "原模型诊断/研究工作台存在；无新模型晋级",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "原模型/因子与因果工具已有，名称或测试通过不代表增益",
+        "缺简单可解释基准与复杂模型同窗独立OOS/成本/风险真实比较",
+        "不引入付费模型/算力或新基础设施"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "执行中"
+    },
+    {
+      "id": "26",
+      "name": "科学方法与知识可信度",
+      "existingEvidence": [
+        "docs/research/QS44.md",
+        "V6_BO/src/core/research-evaluation-protocol.js",
+        "V6_BO/src/core/research-knowledge-index.js",
+        "docs/research/qs-statistical-completeness-20261211/REAL_OHLC.md",
+        "docs/research/qs-price-distribution-20261211/result.json",
+        "docs/research/qs-price-distribution-20261211/RESULTS.md",
+        "docs/research/qs-price-volume-20261211/result.json",
+        "docs/research/qs-price-volume-20261211/RESULTS.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": {
+        "classification": "observed-unverified-single-security-retrospective",
+        "evidence": [
+          "docs/research/qs-statistical-completeness-20261211/real-ohlc-result.json",
+          "docs/validation/fayo-intelligence-quality-20261130/live-intake/README.md"
+        ],
+        "scope": "600000，腾讯封存120根未复权日线；2026-06-05至2026-11-30；119个相邻窗口；独立成熟策略效果样本0",
+        "limits": "源时钟/供应商定稿/公司行为/完整交易日及再分发许可未独立认证；不是12月全市场数据；仅原有限研究范围派生汇总"
+      },
+      "explainableArtifact": "docs/research/qs-statistical-completeness-20261211/REAL_OHLC.md",
+      "consumer": "原evaluationProtocol与knowledge index消费者已有；全主题研究成熟度需逐项核",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "原冻结评价协议/版本知识及单实例局限可读，不等全研究预注册与证据等级全验",
+        "观察、统计支持、OOS、持续、独立市场验证不能混同"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "执行中",
+      "currentBatchCalculation": {
+        "classification": "retrospective-price-description-not-strategy-effect",
+        "evidence": [
+          "docs/research/qs-price-distribution-20261211/plan.json",
+          "docs/research/qs-price-distribution-20261211/result.json",
+          "docs/research/qs-price-distribution-20261211/study.cjs"
+        ],
+        "scope": "120提供日线→119邻接变化；61正/56负/2零；三种预声明区块均值区间全跨零，非策略胜率/预测/因果"
+      },
+      "currentBatchIndependentEvidence": {
+        "classification": "independent-arithmetic-and-method-review-only",
+        "evidence": [
+          "docs/research/qs-price-distribution-20261211/independent.json",
+          "docs/research/qs-price-distribution-20261211/verify.py"
+        ],
+        "scope": "Python Decimal原始数值文本、Type-7、LCG32独立复核；最大绝对误差1.5987211554602254e-14个百分点；独立只读统计方法复审，无供应商或市场效果认证"
+      },
+      "currentBatchExplainableArtifact": "docs/research/qs-price-distribution-20261211/RESULTS.md",
+      "currentBatchConsumer": "当前仅Git离线中文报告及PNG；现有原统计消费者未自动接入本结果；正式接线C/D，持续更新未验收",
+      "currentPriceVolumeCalculation": {
+        "classification": "contemporaneous-single-security-description-not-factor-efficacy",
+        "evidence": [
+          "docs/research/qs-price-volume-20261211/plan.json",
+          "docs/research/qs-price-volume-20261211/result.json",
+          "docs/research/qs-price-volume-20261211/source-audit.json"
+        ],
+        "scope": "原price_volume_corr20固定20对=-0.09370，非IC/预测/因果/策略增量；全部点保留，无窗口搜索"
+      },
+      "currentPriceVolumeIndependentEvidence": {
+        "classification": "independent-arithmetic-only",
+        "evidence": [
+          "docs/research/qs-price-volume-20261211/verify.py",
+          "docs/research/qs-price-volume-20261211/independent.json"
+        ],
+        "scope": "Python独立Pearson=-0.09370252287308789，5位舍入差2.5228730878845695e-6；原股数映射0差异；非外部源/效果认证"
+      },
+      "currentPriceVolumeConsumer": "当前仅Git离线中文RESULTS/散点；原qualityFactors消费者已有但未自动接入本结果；持续运行/正式页面未验",
+      "currentPriceSourceComparison": {
+        "classification": "two-sealed-version-value-agreement-not-source-authentication",
+        "evidence": [
+          "docs/research/qs-price-source-comparison-20261211/plan.json",
+          "docs/research/qs-price-source-comparison-20261211/result.json",
+          "docs/research/qs-price-source-comparison-20261211/source-audit.json",
+          "docs/research/qs-price-source-comparison-20261211/independent.json",
+          "docs/research/qs-price-source-comparison-20261211/RESULTS.md"
+        ],
+        "scope": "119共同日期×4价=476字段均精确相同；两独有端点各1排除；Python原响应Decimal差额误差0；不是476独立样本/双源独立/定稿/交易认证；DTL成交量/容量只引用不重算",
+        "consumer": "当前离线中文图文；原强compareMarketFeeds不降格，正式消费/持续更新C/D待验"
+      }
+    },
+    {
+      "id": "27",
+      "name": "自主学习与元学习",
+      "existingEvidence": [
+        "V6_BO/src/core/factor-daily-research-cycle.js",
+        "V6_BO/src/core/factor-research-agent.js",
+        "V6_BO/src/core/research-group-learning.js",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "factor agent/原learn周期/知识读取已有；实际效果及长期运行未知",
+      "ongoingEvidence": {
+        "classification": "scheduled-code-and-isolated-controls-only",
+        "evidence": [
+          "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md"
+        ],
+        "scope": "原15秒review与10分钟learn、research:agent watch机制存在；未观察真实长期持续运行"
+      },
+      "independentEvidence": null,
+      "missing": [
+        "原capture→maturity-pinned-history→预注册影子候选、不可变记忆/重启幂等/未成熟等待已有隔离证据",
+        "原learning-runtime36项是确定性机制验证，不是持续真实学习效果",
+        "缺真实长期任务/知识消费/被推翻结论/过期方向/优化OOS回执；文本总结不代学习",
+        "需C/原合法节点后续journal/outcomes、知识版本/撤回/source绑定/实际引用及agent连续回执；旧11-30档无12-01之后标签，不能用继续等自然日期代替"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "外部阻塞",
+      "currentLearningSourceAudit": {
+        "classification": "actual-archive-content-audit-not-learning-effect",
+        "evidence": [
+          "docs/research/qs-price-distribution-20261211/learning-source-audit.json",
+          "docs/research/qs-price-distribution-20261211/LEARNING.md"
+        ],
+        "scope": "本包2事件/1旧判断pending/原evaluated0/独立目标日0/无知识事件；12-01已过去，当前运行结果未知，不能冒自然未成熟或零错误"
+      }
+    },
+    {
+      "id": "28",
+      "name": "永久知识库",
+      "existingEvidence": [
+        "V6_BO/src/core/research-knowledge-index.js",
+        "V6_BO/src/core/research-workspace-store.js",
+        "V6_BO/public/nova/research-records.js",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "workspaceView→readKnowledgeIndex→research-records；原版本/撤回/有效期读侧已有",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "已有source hash/版本/撤回/到期/源变更机制和消费者，不再造向量库",
+        "缺真实跨日知识积累/失败实验完整性/查询使用与后续决策价值回执",
+        "不得把测试事件或已失效知识混成有效规律",
+        "需C/原合法节点后续journal/outcomes、知识版本/撤回/source绑定/实际引用及agent连续回执；旧11-30档无12-01之后标签，不能用继续等自然日期代替"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "执行中",
+      "currentLearningSourceAudit": {
+        "classification": "actual-archive-content-audit-not-learning-effect",
+        "evidence": [
+          "docs/research/qs-price-distribution-20261211/learning-source-audit.json",
+          "docs/research/qs-price-distribution-20261211/LEARNING.md"
+        ],
+        "scope": "本包2事件/1旧判断pending/原evaluated0/独立目标日0/无知识事件；12-01已过去，当前运行结果未知，不能冒自然未成熟或零错误"
+      }
+    },
+    {
+      "id": "29",
+      "name": "研究实际消费",
+      "existingEvidence": [
+        "docs/research/fayo-product-gap-20261211/matrix.json",
+        "docs/validation/fayo-intelligence-quality-20261130/quant-20261211/README.md",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "evolution统计、daily-pick-read producer评价、workspace知识与volatilityResearch链均有代码/隔离证据；生产效果未知",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "静态矩阵/代码引用不等真实消费率或用户价值",
+        "统计/producer/知识/波动存在具体消费者；统一30字段与G17等接线未齐",
+        "须给真实任务→结果→读取→后续验证回执，未知不编消费率"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "执行中"
+    },
+    {
+      "id": "30",
+      "name": "研究工作台",
+      "existingEvidence": [
+        "docs/design/fayo-terminal-20261210/LIVE_TERMINAL.md",
+        "V6_BO/src/core/research-interaction-workbench.js",
+        "V6_BO/src/core/research-explanation-contract.js"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": "docs/design/fayo-terminal-20261210/LIVE_TERMINAL.md",
+      "consumer": "原nova研究工作台/producer-strategy-evaluation已有；实际数据完整性未知",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "D已有原页面组件/producer五期证据及研究联动，截图为合成隔离输入",
+        "26方向可整合而非新建26空卡；真实成熟研究/全路由用户价值/真机生产未验",
+        "QS供真实数据合同和中文，D负责UI；跨端布局API仍C依赖"
+      ],
+      "owner": "QS（研究数据/解释/验收）；D（正式页面组件交互）；C（合同/API接线）",
+      "status": "执行中"
+    },
+    {
+      "id": "31",
+      "name": "图表可解释展示",
+      "existingEvidence": [
+        "docs/research/qs-statistical-completeness-20261211/REAL_OHLC.md",
+        "docs/research/qs-statistical-completeness-20261211/real-ohlc-estimators.png",
+        "docs/design/fayo-terminal-20261210/LIVE_TERMINAL.md",
+        "docs/research/qs-price-distribution-20261211/result.json",
+        "docs/research/qs-price-distribution-20261211/RESULTS.md",
+        "docs/research/qs-price-volume-20261211/result.json",
+        "docs/research/qs-price-volume-20261211/RESULTS.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": {
+        "classification": "observed-unverified-single-security-retrospective",
+        "evidence": [
+          "docs/research/qs-statistical-completeness-20261211/real-ohlc-result.json",
+          "docs/validation/fayo-intelligence-quality-20261130/live-intake/README.md"
+        ],
+        "scope": "600000，腾讯封存120根未复权日线；2026-06-05至2026-11-30；119个相邻窗口；独立成熟策略效果样本0",
+        "limits": "源时钟/供应商定稿/公司行为/完整交易日及再分发许可未独立认证；不是12月全市场数据；仅原有限研究范围派生汇总"
+      },
+      "explainableArtifact": "docs/research/qs-statistical-completeness-20261211/REAL_OHLC.md",
+      "consumer": "原evolution-view OHLC研究读侧已有；本离线图表非生产持续展示",
+      "ongoingEvidence": null,
+      "independentEvidence": {
+        "classification": "independent-arithmetic-only",
+        "evidence": [
+          "docs/research/qs-statistical-completeness-20261211/real-ohlc-independent.json",
+          "docs/research/qs-statistical-completeness-20261211/verify-real-ohlc.py"
+        ],
+        "scope": "Python标准库独立核对给定原行算式；不认证供应商事实/市场效果/整章"
+      },
+      "missing": [
+        "已有单股五波动及本批经验分布/条件均值区间离线中文图；不代全域图表、正式页面或持续运行",
+        "时间/单位/样本/来源/基准/更新/缺失与通俗解释须逐图核对"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "执行中",
+      "currentBatchCalculation": {
+        "classification": "retrospective-price-description-not-strategy-effect",
+        "evidence": [
+          "docs/research/qs-price-distribution-20261211/plan.json",
+          "docs/research/qs-price-distribution-20261211/result.json",
+          "docs/research/qs-price-distribution-20261211/study.cjs"
+        ],
+        "scope": "120提供日线→119邻接变化；61正/56负/2零；三种预声明区块均值区间全跨零，非策略胜率/预测/因果"
+      },
+      "currentBatchIndependentEvidence": {
+        "classification": "independent-arithmetic-and-method-review-only",
+        "evidence": [
+          "docs/research/qs-price-distribution-20261211/independent.json",
+          "docs/research/qs-price-distribution-20261211/verify.py"
+        ],
+        "scope": "Python Decimal原始数值文本、Type-7、LCG32独立复核；最大绝对误差1.5987211554602254e-14个百分点；独立只读统计方法复审，无供应商或市场效果认证"
+      },
+      "currentBatchExplainableArtifact": "docs/research/qs-price-distribution-20261211/RESULTS.md",
+      "currentBatchConsumer": "当前仅Git离线中文报告及PNG；现有原统计消费者未自动接入本结果；正式接线C/D，持续更新未验收",
+      "currentPriceVolumeCalculation": {
+        "classification": "contemporaneous-single-security-description-not-factor-efficacy",
+        "evidence": [
+          "docs/research/qs-price-volume-20261211/plan.json",
+          "docs/research/qs-price-volume-20261211/result.json",
+          "docs/research/qs-price-volume-20261211/source-audit.json"
+        ],
+        "scope": "原price_volume_corr20固定20对=-0.09370，非IC/预测/因果/策略增量；全部点保留，无窗口搜索"
+      },
+      "currentPriceVolumeIndependentEvidence": {
+        "classification": "independent-arithmetic-only",
+        "evidence": [
+          "docs/research/qs-price-volume-20261211/verify.py",
+          "docs/research/qs-price-volume-20261211/independent.json"
+        ],
+        "scope": "Python独立Pearson=-0.09370252287308789，5位舍入差2.5228730878845695e-6；原股数映射0差异；非外部源/效果认证"
+      },
+      "currentPriceVolumeConsumer": "当前仅Git离线中文RESULTS/散点；原qualityFactors消费者已有但未自动接入本结果；持续运行/正式页面未验",
+      "currentPriceSourceComparison": {
+        "classification": "two-sealed-version-value-agreement-not-source-authentication",
+        "evidence": [
+          "docs/research/qs-price-source-comparison-20261211/plan.json",
+          "docs/research/qs-price-source-comparison-20261211/result.json",
+          "docs/research/qs-price-source-comparison-20261211/source-audit.json",
+          "docs/research/qs-price-source-comparison-20261211/independent.json",
+          "docs/research/qs-price-source-comparison-20261211/RESULTS.md"
+        ],
+        "scope": "119共同日期×4价=476字段均精确相同；两独有端点各1排除；Python原响应Decimal差额误差0；不是476独立样本/双源独立/定稿/交易认证；DTL成交量/容量只引用不重算",
+        "consumer": "当前离线中文图文；原强compareMarketFeeds不降格，正式消费/持续更新C/D待验"
+      }
+    },
+    {
+      "id": "32",
+      "name": "普通用户阅读",
+      "existingEvidence": [
+        "docs/research/qs-statistical-completeness-20261211/REAL_OHLC.md",
+        "V6_BO/src/core/research-explanation-contract.js",
+        "docs/design/fayo-terminal-20261210/LIVE_TERMINAL.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": "docs/research/qs-statistical-completeness-20261211/REAL_OHLC.md",
+      "consumer": "原解释workbench与D展示存在；逐研究真实结论可读性未全验",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "单实例一句结论/数字表/证据限制已有，不代全系统三层解释",
+        "全研究是什么/重要性/来源/历史/变化/风险/把握/未知可读性及真用户验收未完成"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "执行中"
+    },
+    {
+      "id": "33",
+      "name": "每日研究学习成绩单",
+      "existingEvidence": [
+        "V6_BO/src/core/research-daily-conclusion.js",
+        "V6_BO/src/core/research-daily-notice.js",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "原日结/learning-daily授权producer；真实送达与每日研究内容未知",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "workspaceView/dailyConclusion→research-daily-notice→server learning-daily原链已有",
+        "缺真实每日市场/入选/成熟/学习/发现否定实验候选的持续组合回执",
+        "原发送授权/去重/研究正式隔离保留；QS不向真实飞书发实验"
+      ],
+      "owner": "QS（真实研究内容）；C（原日报/发送消费者）；D（网页）；OPS（常驻）",
+      "status": "外部阻塞",
+      "currentLearningSourceAudit": {
+        "classification": "actual-archive-content-audit-not-learning-effect",
+        "evidence": [
+          "docs/research/qs-price-distribution-20261211/learning-source-audit.json",
+          "docs/research/qs-price-distribution-20261211/LEARNING.md"
+        ],
+        "scope": "本包2事件/1旧判断pending/原evaluated0/独立目标日0/无知识事件；12-01已过去，当前运行结果未知，不能冒自然未成熟或零错误"
+      }
+    },
+    {
+      "id": "34",
+      "name": "周月长期评价",
+      "existingEvidence": [
+        "V6_BO/src/core/research-group-learning.js",
+        "V6_BO/src/core/factor-health.js",
+        "V6_BO/src/core/research-knowledge-index.js",
+        "docs/validation/fayo-intelligence-quality-20261130/quant-20261211/README.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "原group-learning/health/knowledge可复用；周月真实成果查询未知",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "缺跨周月同版本真实成熟标签、环境与质量共同序列",
+        "原分组/健康/知识历史机制不等周月研究产品已运行",
+        "自然周期及长期比较数据到齐后按原口径重评，不拼异期限排名"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "外部阻塞",
+      "currentLearningSourceAudit": {
+        "classification": "actual-archive-content-audit-not-learning-effect",
+        "evidence": [
+          "docs/research/qs-price-distribution-20261211/learning-source-audit.json",
+          "docs/research/qs-price-distribution-20261211/LEARNING.md"
+        ],
+        "scope": "本包2事件/1旧判断pending/原evaluated0/独立目标日0/无知识事件；12-01已过去，当前运行结果未知，不能冒自然未成熟或零错误"
+      }
+    },
+    {
+      "id": "35",
+      "name": "研究自主运行",
+      "existingEvidence": [
+        "V6_BO/src/core/factor-research-agent.js",
+        "V6_BO/src/core/factor-daily-research-cycle.js",
+        "V6_BO/src/core/learning-runtime-preflight.js",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "research:agent watch和原learn/review周期",
+      "ongoingEvidence": {
+        "classification": "code-and-synthetic-recovery-evidence",
+        "evidence": [
+          "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md"
+        ],
+        "scope": "相关36项验证属于已有隔离机制，不是生产长期观测"
+      },
+      "independentEvidence": null,
+      "missing": [
+        "已有单飞/不可变记忆/恢复幂等/成熟等待及既有定时任务，不新建守护进程",
+        "主机常驻/私有配置/合法数据/持久盘/到期资源保留合同未认证",
+        "ChatGPT会员或代码通过不等后台永久免费持续运行"
+      ],
+      "owner": "C/OPS（主实例/资源合同）；A（安全恢复）；QS（研究正确性）；DTL（实验暂停恢复）",
+      "status": "外部阻塞"
+    },
+    {
+      "id": "36",
+      "name": "候选与正式升级边界",
+      "existingEvidence": [
+        "V6_BO/src/core/factor-shadow-candidate-proposer.js",
+        "V6_BO/src/core/factor-shadow-evolution.js",
+        "V6_BO/src/core/research-evaluation-protocol.js",
+        "docs/research/QS44.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "原shadow candidate仅研究，autoPromotion保持false",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "已有影子候选/冻结协议，不代表任何候选满足真实OOS/独验/成本/风险/回退全条件",
+        "本线未调整正式规则/权重/风险/通知准入或请求晋级",
+        "需同身份完整实验/失败/OOS/独验与原授权后才由C发布"
+      ],
+      "owner": "QS（证据/独立方法）；C（正式策略/授权发布）；A（安全门禁）",
+      "status": "执行中"
+    },
+    {
+      "id": "37",
+      "name": "独立反验",
+      "existingEvidence": [
+        "docs/research/qs-statistical-completeness-20261211/CLOCK.md",
+        "docs/research/qs-statistical-completeness-20261211/real-ohlc-independent.json",
+        "docs/research/qs-statistical-completeness-20261211/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/receipt.json",
+        "docs/research/qs-price-distribution-20261211/result.json",
+        "docs/research/qs-price-distribution-20261211/RESULTS.md",
+        "docs/research/qs-price-volume-20261211/result.json",
+        "docs/research/qs-price-volume-20261211/RESULTS.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "原研究诊断保留失败；不绕独立总验收",
+      "ongoingEvidence": null,
+      "independentEvidence": {
+        "classification": "independent-arithmetic-only",
+        "evidence": [
+          "docs/research/qs-statistical-completeness-20261211/real-ohlc-independent.json",
+          "docs/research/qs-statistical-completeness-20261211/verify-real-ohlc.py"
+        ],
+        "scope": "Python标准库独立核对给定原行算式；不认证供应商事实/市场效果/整章"
+      },
+      "missing": [
+        "已有独立算术及方法反例不认证供应商真实、完整全市场或长期效果",
+        "QS自产报告/CI不能自签全章，真实样本/因果/OOS/展示须外部独立验证"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "执行中",
+      "currentBatchCalculation": {
+        "classification": "retrospective-price-description-not-strategy-effect",
+        "evidence": [
+          "docs/research/qs-price-distribution-20261211/plan.json",
+          "docs/research/qs-price-distribution-20261211/result.json",
+          "docs/research/qs-price-distribution-20261211/study.cjs"
+        ],
+        "scope": "120提供日线→119邻接变化；61正/56负/2零；三种预声明区块均值区间全跨零，非策略胜率/预测/因果"
+      },
+      "currentBatchIndependentEvidence": {
+        "classification": "independent-arithmetic-and-method-review-only",
+        "evidence": [
+          "docs/research/qs-price-distribution-20261211/independent.json",
+          "docs/research/qs-price-distribution-20261211/verify.py"
+        ],
+        "scope": "Python Decimal原始数值文本、Type-7、LCG32独立复核；最大绝对误差1.5987211554602254e-14个百分点；独立只读统计方法复审，无供应商或市场效果认证"
+      },
+      "currentBatchExplainableArtifact": "docs/research/qs-price-distribution-20261211/RESULTS.md",
+      "currentBatchConsumer": "当前仅Git离线中文报告及PNG；现有原统计消费者未自动接入本结果；正式接线C/D，持续更新未验收",
+      "currentPriceVolumeCalculation": {
+        "classification": "contemporaneous-single-security-description-not-factor-efficacy",
+        "evidence": [
+          "docs/research/qs-price-volume-20261211/plan.json",
+          "docs/research/qs-price-volume-20261211/result.json",
+          "docs/research/qs-price-volume-20261211/source-audit.json"
+        ],
+        "scope": "原price_volume_corr20固定20对=-0.09370，非IC/预测/因果/策略增量；全部点保留，无窗口搜索"
+      },
+      "currentPriceVolumeIndependentEvidence": {
+        "classification": "independent-arithmetic-only",
+        "evidence": [
+          "docs/research/qs-price-volume-20261211/verify.py",
+          "docs/research/qs-price-volume-20261211/independent.json"
+        ],
+        "scope": "Python独立Pearson=-0.09370252287308789，5位舍入差2.5228730878845695e-6；原股数映射0差异；非外部源/效果认证"
+      },
+      "currentPriceVolumeConsumer": "当前仅Git离线中文RESULTS/散点；原qualityFactors消费者已有但未自动接入本结果；持续运行/正式页面未验",
+      "currentLearningSourceAudit": {
+        "classification": "actual-archive-content-audit-not-learning-effect",
+        "evidence": [
+          "docs/research/qs-price-distribution-20261211/learning-source-audit.json",
+          "docs/research/qs-price-distribution-20261211/LEARNING.md"
+        ],
+        "scope": "本包2事件/1旧判断pending/原evaluated0/独立目标日0/无知识事件；12-01已过去，当前运行结果未知，不能冒自然未成熟或零错误"
+      },
+      "currentPriceSourceComparison": {
+        "classification": "two-sealed-version-value-agreement-not-source-authentication",
+        "evidence": [
+          "docs/research/qs-price-source-comparison-20261211/plan.json",
+          "docs/research/qs-price-source-comparison-20261211/result.json",
+          "docs/research/qs-price-source-comparison-20261211/source-audit.json",
+          "docs/research/qs-price-source-comparison-20261211/independent.json",
+          "docs/research/qs-price-source-comparison-20261211/RESULTS.md"
+        ],
+        "scope": "119共同日期×4价=476字段均精确相同；两独有端点各1排除；Python原响应Decimal差额误差0；不是476独立样本/双源独立/定稿/交易认证；DTL成交量/容量只引用不重算",
+        "consumer": "当前离线中文图文；原强compareMarketFeeds不降格，正式消费/持续更新C/D待验"
+      }
+    },
+    {
+      "id": "38",
+      "name": "费用与合法性",
+      "existingEvidence": [
+        "docs/validation/fayo-data-capability-20261211/SOURCES.md",
+        "docs/validation/fayo-data-capability-20261211/README.md",
+        "docs/validation/fayo-intelligence-quality-20261130/live-intake/README.md",
+        "docs/research/QS44.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": null,
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "公开可读/SDK许可不授予批量/商用/行情再分发权；已有单股仅有限研究范围",
+        "Tushare账户token/有效积分、BaoStock成功数据/持续许可未取得；不绕访问限制",
+        "无逐笔盘口机构身份，不造替代或新增费用"
+      ],
+      "owner": "DAT（来源权利/额度）；QS（用途边界）；C/OPS（运行资源）",
+      "status": "外部阻塞",
+      "currentPriceSourceComparison": {
+        "classification": "two-sealed-version-value-agreement-not-source-authentication",
+        "evidence": [
+          "docs/research/qs-price-source-comparison-20261211/plan.json",
+          "docs/research/qs-price-source-comparison-20261211/result.json",
+          "docs/research/qs-price-source-comparison-20261211/source-audit.json",
+          "docs/research/qs-price-source-comparison-20261211/independent.json",
+          "docs/research/qs-price-source-comparison-20261211/RESULTS.md"
+        ],
+        "scope": "119共同日期×4价=476字段均精确相同；两独有端点各1排除；Python原响应Decimal差额误差0；不是476独立样本/双源独立/定稿/交易认证；DTL成交量/容量只引用不重算",
+        "consumer": "当前离线中文图文；原强compareMarketFeeds不降格，正式消费/持续更新C/D待验"
+      }
+    },
+    {
+      "id": "39",
+      "name": "验收分级",
+      "existingEvidence": [
+        "docs/research/QS44.md",
+        "AGENTS.md",
+        "docs/research/qs-statistical-completeness-20261211/REAL_OHLC.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "根永久规则和本证据快照用于接续；非新的任务系统",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "十阶段需逐研究分开；目前源码/有限真实计算/离线中文/算术反验不代产品全链",
+        "真实OOS、持续运行、独立市场验收未知；未成熟与外部缺失单列"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "执行中"
+    },
+    {
+      "id": "40",
+      "name": "协作",
+      "existingEvidence": [
+        "AGENTS.md",
+        "docs/research/QS44.md",
+        "HANDOFF.md",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/receipt.json"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "#168唯一总表及仓库续接入口",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "QS/旧Q与C/A/D/DTL界限已登记；新编辑仍须核最新#168和同文件认领",
+        "最新DTL未合并冻结枝证据不在当前树，引用时需由原owner给准确身份；不代签"
+      ],
+      "owner": "QS/C/D/A/DTL各原owner",
+      "status": "执行中"
+    },
+    {
+      "id": "41",
+      "name": "主动深层问题",
+      "existingEvidence": [
+        "docs/research/qs-statistical-completeness-20261211/README.md",
+        "docs/research/qs-statistical-completeness-20261211/CLOCK.md",
+        "docs/validation/fayo-intelligence-quality-20261130/quant-20261211/README.md"
+      ],
+      "actualCalculation": {
+        "classification": "isolated-correctness-not-market-discovery",
+        "evidence": [
+          "docs/research/qs-statistical-completeness-20261211/before.tap",
+          "docs/research/qs-statistical-completeness-20261211/after.tap",
+          "docs/research/qs-statistical-completeness-20261211/CLOCK.md"
+        ],
+        "scope": "保留旧失败与修复后45/45、时钟37/37证据；不重复已有实验"
+      },
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": null,
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "已修统计缺项和研究证据时钟真实工程缺陷，不代表已找到所有量化缺陷",
+        "继续按价值/已有能力/合法数据/方法/唯一owner裁定；不扩出无数据新模型或报告"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "执行中"
+    },
+    {
+      "id": "42",
+      "name": "最终交付",
+      "existingEvidence": [
+        "docs/research/QS44.md",
+        "docs/research/qs-statistical-completeness-20261211/README.md",
+        "docs/research/qs-statistical-completeness-20261211/REAL_OHLC.md",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md",
+        "docs/validation/fayo-intelligence-quality-20261130/quant-20261211/README.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": "docs/research/qs-statistical-completeness-20261211/REAL_OHLC.md",
+      "consumer": "原读侧可复用，正式用户每日看到完整研究尚未认证",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "首批代码工具/派生结果/中文图表/独立算术/固定入口已入Git，不代所有体系交付",
+        "缺全市场/因子/因果/共振/校准/衰减/元学习真实完整链、持续产品与独立验收",
+        "私有源行/凭据及无授权资料不入公共Git"
+      ],
+      "owner": "QS（研究）；C（接线）；D（展示）",
+      "status": "执行中"
+    },
+    {
+      "id": "43",
+      "name": "持续执行与收口",
+      "existingEvidence": [
+        "AGENTS.md",
+        "HANDOFF.md",
+        "docs/research/QS44.md",
+        "docs/research/qs-statistical-completeness-20261211/README.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": null,
+      "consumer": "context:resume→AGENTS→#168→QS44/本证据快照",
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "本快照为基线6eb147ab公开树逐章证据，不宣称全章完成或自动结束",
+        "当前QS-PRICE-DISTRIBUTION已实算/独立复核/中文展示；准确门禁/合并仍待稳定窗口，其他执行线PR不抢",
+        "真实外阻记录责任与重评条件后继续可独立工程，不重复有效实验"
+      ],
+      "owner": "QS（本线）；其他线原owner保持",
+      "status": "执行中"
+    },
+    {
+      "id": "44",
+      "name": "永久红线",
+      "existingEvidence": [
+        "AGENTS.md",
+        "docs/research/QS44.md",
+        "docs/research/qs-statistical-completeness-20261211/REAL_OHLC.md",
+        "docs/research/qs-statistical-completeness-20261211/CLOCK.md"
+      ],
+      "actualCalculation": null,
+      "qualifiedData": null,
+      "explainableArtifact": "docs/research/qs-statistical-completeness-20261211/REAL_OHLC.md",
+      "consumer": null,
+      "ongoingEvidence": null,
+      "independentEvidence": null,
+      "missing": [
+        "已保存规则与当前有限结果边界，不等所有红线在全系统长期已验证",
+        "不伪造数据收益因果、不未来不藏失败不调正式不实盘不实验实发不生产不拓权不增费",
+        "全最终标准需各章真实数据/查询/可读图表/历史/失败/知识/业务/持续/独验共同证据"
+      ],
+      "owner": "QS（研究红线）；C/A/D/DTL各范围共同遵守",
+      "status": "执行中"
+    }
+  ],
+  "supplementBaselineCommit": "1c4fc67cb51a6db6768b61515f3dba46c69085e4"
+}

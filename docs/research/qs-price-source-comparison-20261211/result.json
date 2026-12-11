@@ -1,0 +1,1959 @@
+{
+  "schemaVersion": 1,
+  "researchId": "QS-PRICE-SOURCE-01",
+  "name": "同股历史OHLC封存版本比较",
+  "plan": {
+    "researchId": "QS-PRICE-SOURCE-01",
+    "question": "同股同日期的两份封存版本，开高低收是否一致，差异有多大？",
+    "declaredBeforeCalculation": true,
+    "fields": [
+      "open",
+      "high",
+      "low",
+      "close"
+    ],
+    "comparisonDates": "固定全部119共同提供日期2026-06-05..2026-11-27；各独有端点排除并单列，不补值",
+    "expectedCommonDates": 119,
+    "difference": "Tencent minus Sina，原声明未复权CNY价格；以较早Sina为相对差参照，不认为其是真值",
+    "statistics": "精确数值是否相同、差额、绝对差中位数/Type-7 95分位/最大值；相对绝对差为100*abs(delta)/SinaPrice",
+    "tolerance": "不设结果后容忍阈值，不由某一供应商差额决定谁正确或可交易",
+    "precision": "JS浮点计算，Python从原数值文本Decimal独立复核精确相同计数及派生分位；差额/分位允许绝对误差1e-12 CNY、相对差1e-10个百分点",
+    "plots": "全部共同日期收盘价差额时间序列、各字段绝对差中位/最大值；零差额为参照，保留真实零",
+    "duplicatesExcluded": "成交量与9组容量已由DTL研究，直接引用其已存结果，不重算；无amount不造额",
+    "limits": "两个不同收件时点的未外部认证封存版本；不能认证源事实/独立性/终态/修订/交易可用/逐日历史可知/策略效果"
+  },
+  "planSha256": "a41dc2c6091dbdd9cce15c5ec60d03ea742ecdbbe84216a38fd0aa81981b1115",
+  "sourceAuditSha256": "a7cdc6ddf4148677b9811496ccb66a20023b5219af5ca64d130cf29898f7407d",
+  "sources": {
+    "sina": {
+      "path": "docs/validation/fayo-strategy-comparison-20261128/history.json",
+      "sha256": "f63d4657effefad28c0dbd4a864bf93dbde65c31df82b449edea9d464d203ba5",
+      "receiptPath": "docs/validation/fayo-strategy-comparison-20261128/source-receipt.json",
+      "receiptSha256": "042fd41c068be02d11110510239b1e507fc8385e65c13619867fb760dd490e5a",
+      "rawSha256": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+      "receivedAt": 1795794481090,
+      "from": "2026-06-04",
+      "to": "2026-11-27"
+    },
+    "tencent": {
+      "archiveSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67",
+      "runId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+      "receivedAt": 1796043917596,
+      "analysisRecordedAt": 1796043950980,
+      "from": "2026-06-05",
+      "to": "2026-11-30"
+    },
+    "symbol": "600000",
+    "priceUnit": "CNY",
+    "priceBasis": "unadjusted",
+    "sourceTimestamp": null,
+    "supplierFinalityConfirmed": false,
+    "simultaneousSnapshots": false
+  },
+  "clocks": {
+    "calculatedOn": "2026-12-11",
+    "retrospective": true,
+    "historicallyDailyAvailable": false
+  },
+  "coverage": {
+    "sinaProvided": 120,
+    "tencentProvided": 120,
+    "expectedCommonDates": 119,
+    "actualCommonDates": 119,
+    "effectiveCommonDates": 119,
+    "fieldComparisons": 476,
+    "sinaOnlyDates": [
+      "2026-06-04"
+    ],
+    "tencentOnlyDates": [
+      "2026-11-30"
+    ],
+    "excludedMalformedRows": 0,
+    "missingComparedValues": 0,
+    "missingExchangeSessions": null,
+    "independentMatureEffectSamples": 0
+  },
+  "summary": [
+    {
+      "field": "open",
+      "comparedDates": 119,
+      "equalDates": 119,
+      "differentDates": 0,
+      "tencentHigher": 0,
+      "tencentLower": 0,
+      "absoluteDifferenceCny": {
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "absoluteRelativePct": {
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "largestDifferenceReference": "2026-06-05"
+    },
+    {
+      "field": "high",
+      "comparedDates": 119,
+      "equalDates": 119,
+      "differentDates": 0,
+      "tencentHigher": 0,
+      "tencentLower": 0,
+      "absoluteDifferenceCny": {
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "absoluteRelativePct": {
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "largestDifferenceReference": "2026-06-05"
+    },
+    {
+      "field": "low",
+      "comparedDates": 119,
+      "equalDates": 119,
+      "differentDates": 0,
+      "tencentHigher": 0,
+      "tencentLower": 0,
+      "absoluteDifferenceCny": {
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "absoluteRelativePct": {
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "largestDifferenceReference": "2026-06-05"
+    },
+    {
+      "field": "close",
+      "comparedDates": 119,
+      "equalDates": 119,
+      "differentDates": 0,
+      "tencentHigher": 0,
+      "tencentLower": 0,
+      "absoluteDifferenceCny": {
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "absoluteRelativePct": {
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "largestDifferenceReference": "2026-06-05"
+    }
+  ],
+  "rows": [
+    {
+      "date": "2026-06-05",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-06-08",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-06-09",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-06-10",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-06-11",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-06-12",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-06-15",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-06-16",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-06-17",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-06-18",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-06-22",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-06-23",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-06-24",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-06-25",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-06-26",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-06-29",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-06-30",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-07-01",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-07-02",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-07-03",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-07-06",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-07-07",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-07-08",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-07-09",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-07-10",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-07-13",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-07-14",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-07-15",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-07-16",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-07-17",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-07-20",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-07-21",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-07-22",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-07-23",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-07-24",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-07-27",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-07-28",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-07-29",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-07-30",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-07-31",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-08-03",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-08-04",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-08-05",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-08-06",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-08-07",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-08-10",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-08-11",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-08-12",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-08-13",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-08-14",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-08-17",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-08-18",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-08-19",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-08-20",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-08-21",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-08-24",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-08-25",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-08-26",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-08-27",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-08-28",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-08-31",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-09-01",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-09-02",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-09-03",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-09-04",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-09-07",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-09-08",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-09-09",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-09-10",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-09-11",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-09-14",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-09-15",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-09-16",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-09-17",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-09-18",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-09-21",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-09-22",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-09-23",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-09-24",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-09-28",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-09-29",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-09-30",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-10-08",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-10-09",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-10-12",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-10-13",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-10-14",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-10-15",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-10-16",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-10-19",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-10-20",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-10-21",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-10-22",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-10-23",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-10-26",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-10-27",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-10-28",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-10-29",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-10-30",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-11-02",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-11-03",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-11-04",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-11-05",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-11-06",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-11-09",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-11-10",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-11-11",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-11-12",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-11-13",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-11-16",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-11-17",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-11-18",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-11-19",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-11-20",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-11-23",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-11-24",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-11-25",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-11-26",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    },
+    {
+      "date": "2026-11-27",
+      "deltaCny": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "absoluteRelativePct": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      }
+    }
+  ],
+  "uncertainty": {
+    "confidenceInterval": null,
+    "reason": "固定两个封存版本的完整交集描述，未抽样推断供应商正确性；独立性/定稿/修订/公司行为/时点未知"
+  },
+  "existingConsumer": "market-feed-consensus comparison exists but these snapshots are not qualified imported feeds; no gate downgrade or certification",
+  "currentConsumer": "offline Chinese RESULTS.md/charts only, not production or continuous updates",
+  "duplicateAvoidance": {
+    "volume": "reuse DTL CAPACITY.md/capacity-result.json.volumeSourceComparison; not recalculated",
+    "amount": "missing in both; not fabricated"
+  },
+  "researchOnly": true,
+  "sourceIndependentlyAuthenticated": false,
+  "feedIndependenceCertified": false,
+  "canTrade": false,
+  "canNotify": false,
+  "weightsChanged": false,
+  "autoPromotion": false,
+  "networkCalls": 0
+}

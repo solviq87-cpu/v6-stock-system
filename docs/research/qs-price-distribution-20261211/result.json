@@ -1,0 +1,235 @@
+{
+  "schemaVersion": 1,
+  "researchId": "QS-PRICE-DISTRIBUTION-01",
+  "name": "封存单股价格变化分布与均值不确定性",
+  "source": {
+    "symbol": "600000",
+    "provider": "tencent",
+    "priceBasis": "unadjusted",
+    "runId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+    "archiveSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67",
+    "receivedAt": 1796043950980,
+    "from": "2026-06-05",
+    "to": "2026-11-30",
+    "status": "source-observation-unverified",
+    "supplierFinalityConfirmed": false
+  },
+  "clocks": {
+    "originalResearchCutoff": 1796043998199,
+    "calculatedOn": "2026-12-11",
+    "retrospective": true
+  },
+  "coverage": {
+    "providedBars": 120,
+    "admittedBars": 120,
+    "excludedBars": 0,
+    "firstBarIsReference": true,
+    "providedDateAdjacencies": 119,
+    "missingExchangeSessions": null,
+    "exchangeCoverageCertified": false,
+    "independentMatureEffectSamples": 0,
+    "independenceEstablished": false
+  },
+  "plan": {
+    "researchId": "QS-PRICE-DISTRIBUTION-01",
+    "registeredClaim": "#168/7615531991",
+    "question": "原单股封存窗口的提供日期邻接变化如何分布，均值对区块长度假设是否敏感？",
+    "source": "Tencent 600000 original archived analysis, 2026-06-05..2026-11-30",
+    "sourceArchiveSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67",
+    "priceBasis": "unadjusted",
+    "measure": "100*(laterClose-earlierClose)/earlierClose",
+    "unit": "percentage points per provided-date adjacency",
+    "quantiles": [
+      0,
+      0.05,
+      0.25,
+      0.5,
+      0.75,
+      0.95,
+      1
+    ],
+    "blockLengths": [
+      1,
+      5,
+      10
+    ],
+    "seed": 20261211,
+    "replications": 1000,
+    "confidence": 0.95,
+    "sourceAuthentication": false,
+    "stationarityAssumedNotVerified": true,
+    "multipleScenariosAreNotIndependentEvidence": true,
+    "classificationThreshold": 0,
+    "hypothesisTest": "none; no p-values or certified interval coverage",
+    "predictionOrStrategyCertification": false,
+    "selectionRule": "retain every predeclared block length; no winner selection",
+    "sequenceGate": "preserve original closeSequenceResearch gate and rejection reason",
+    "failureRule": "invalid source/hash/clock/price/order stops calculation; sequence-only gate failure stays local and cannot certify contiguous sessions",
+    "histogramIntervals": [
+      "<-5",
+      "[-5,-2)",
+      "[-2,-1)",
+      "[-1,0)",
+      "=0",
+      "(0,1]",
+      "(1,2]",
+      "(2,5]",
+      ">5"
+    ]
+  },
+  "planSha256": "8c010b816f8d7c3a826754f29569757ffecd0fc224a348ce6dd0e07efa00620c",
+  "statistics": {
+    "unit": "percentage points per provided-date adjacency",
+    "meanPctPoints": 0.08734292454598876,
+    "quantiles": {
+      "0": -4.940923737916228,
+      "1": 4.633620689655189,
+      "0.05": -2.1948970889897956,
+      "0.25": -0.7730556829380074,
+      "0.5": 0.11037527593818748,
+      "0.75": 0.9847121817731259,
+      "0.95": 2.3233994839441694
+    },
+    "positive": 61,
+    "negative": 56,
+    "unchanged": 2,
+    "returnIqrPctPoints": 1.757767864711133,
+    "returnPopulationSdPctPoints": 1.470964645586614,
+    "histogram": [
+      {
+        "interval": "<-5",
+        "count": 0
+      },
+      {
+        "interval": "[-5,-2)",
+        "count": 10
+      },
+      {
+        "interval": "[-2,-1)",
+        "count": 12
+      },
+      {
+        "interval": "[-1,0)",
+        "count": 34
+      },
+      {
+        "interval": "=0",
+        "count": 2
+      },
+      {
+        "interval": "(0,1]",
+        "count": 32
+      },
+      {
+        "interval": "(1,2]",
+        "count": 20
+      },
+      {
+        "interval": "(2,5]",
+        "count": 9
+      },
+      {
+        "interval": ">5",
+        "count": 0
+      }
+    ]
+  },
+  "conditionalMeanIntervals": [
+    {
+      "interval": [
+        -0.17921980901041795,
+        0.32953057100857314
+      ],
+      "estimate": 0.08734292454598876,
+      "confidence": 0.95,
+      "seed": 20261211,
+      "blockLength": 1,
+      "replications": 1000,
+      "observations": 119,
+      "method": "circular-moving-block-percentile"
+    },
+    {
+      "interval": [
+        -0.16144717048882987,
+        0.35204499916934334
+      ],
+      "estimate": 0.08734292454598876,
+      "confidence": 0.95,
+      "seed": 20261211,
+      "blockLength": 5,
+      "replications": 1000,
+      "observations": 119,
+      "method": "circular-moving-block-percentile"
+    },
+    {
+      "interval": [
+        -0.15886616347630633,
+        0.32183024005658245
+      ],
+      "estimate": 0.08734292454598876,
+      "confidence": 0.95,
+      "seed": 20261211,
+      "blockLength": 10,
+      "replications": 1000,
+      "observations": 119,
+      "method": "circular-moving-block-percentile"
+    }
+  ],
+  "sequenceGate": {
+    "status": "descriptive-only",
+    "firstAvailableAt": 1796043917596,
+    "calendarSha256": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f"
+  },
+  "extremes": {
+    "lowest": [
+      {
+        "from": "2026-07-15",
+        "to": "2026-07-16",
+        "value": -4.940923737916228
+      },
+      {
+        "from": "2026-06-23",
+        "to": "2026-06-24",
+        "value": -4.094827586206886
+      }
+    ],
+    "highest": [
+      {
+        "from": "2026-07-29",
+        "to": "2026-07-30",
+        "value": 4.633620689655189
+      },
+      {
+        "from": "2026-11-13",
+        "to": "2026-11-16",
+        "value": 3.653846153846144
+      }
+    ],
+    "classification": "observed-price-changes-not-strategy-outcomes"
+  },
+  "methodSources": {
+    "return-distribution.js": "3fff45f803eaadb919feb6bd784c9504938375b65c4eae3fb9d2d85d214835ba",
+    "evolution-research-statistics.js": "ee140d6d2ac43672837c14858d5a94c0186d43269b90ea85d9320dacb2911e66",
+    "close-sequence-research.js": "6e85bbb30d01f84ea9126c0506ea424008dd72342a5ec4794ce03b6a0e55c3cc"
+  },
+  "consumer": {
+    "existing": "runEvolutionDiagnostics.volatilityResearch.sequenceResearch and evolution-view price-path section",
+    "artifact": "RESULTS.md",
+    "formalPageContainsThisStudy": false,
+    "continuousUpdateVerified": false
+  },
+  "limits": [
+    "单股、单来源、单窗口，供应商定稿/公司行为/完整日历未独立认证。",
+    "119提供日期邻接不是119个独立策略样本；正负变化不等于选股胜负。",
+    "区块以提供记录位置计，循环抽样人为连接末尾与开头；近似稳定性和区块长度是假设。",
+    "95%是预设条件重采样分位，不是已验证覆盖率、未来价格区间或预测概率。",
+    "未复权价格变化不是含分红总收益，不计成本/可成交，不推断因果、机构行为或全市场。",
+    "所有预声明区块结果保留，不以最窄或最正面的区间挑选结论。"
+  ],
+  "researchOnly": true,
+  "canTrade": false,
+  "canNotify": false,
+  "autoPromotion": false,
+  "sourceIndependentlyAuthenticated": false,
+  "networkCalls": 0
+}

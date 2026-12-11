@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "researchId": "QS-PRICE-VOLUME-01",
+  "name": "封存单股量价同期关联",
+  "plan": {
+    "researchId": "QS-PRICE-VOLUME-01",
+    "question": "这段封存单股窗口里，涨跌幅与同日成交量是否同向变化？",
+    "declaredBeforeCalculation": true,
+    "sourceArchiveSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67",
+    "factorId": "price_volume_corr20",
+    "calculator": "V6_BO/src/strategy/quality-volume-reversal-research.js:evaluateQualityMomentumResearch",
+    "declaredWindow": "固定最后21根提供日线，计算最后20对；不搜索其他窗口",
+    "expectedReferenceDate": "2026-11-02",
+    "expectedLastDate": "2026-11-30",
+    "expectedPairs": 20,
+    "returnDefinition": "unadjustedClose[t] / unadjustedClose[t-1] - 1；同期描述，非前向标签",
+    "volumeDefinition": "原归档归一后的shares，Math.log1p(volume)；不改换单位",
+    "method": "Pearson correlation；原函数输出保留5位小数",
+    "benchmark": "0仅为无同期线性关联参照，不是市场收益基准",
+    "scatter": "横轴为log1p(shares)减本窗均值，纵轴为相邻价格变化×100；全部20对保留",
+    "independentCheck": "Python Decimal原始close数值文本+标准库log1p，独立中心化协方差；原5位小数允许5e-6舍入误差",
+    "inference": "不算p值、IC、预测区间、因果、策略收益、资金流或机构身份；20对非独立成熟效果样本",
+    "missing": "供应商定稿、全部交易日覆盖、公司行为、历史每日可知、独立来源、样本外标签未认证"
+  },
+  "planSha256": "5dafa275f2ce2a39fbdf9e7e3cace8792fbfb979109c69467f44ee4cd0a227a5",
+  "source": {
+    "archive": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+    "archiveSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67",
+    "compressedSha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+    "runId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+    "symbol": "600000",
+    "provider": "tencent",
+    "priceBasis": "unadjusted",
+    "receivedAt": 1796043950980,
+    "sourceTimestamp": null,
+    "supplierFinalityConfirmed": false,
+    "volumeUnit": "shares",
+    "volumeMappingSource": "source-audit.json",
+    "sourceAuditSha256": "84c81003444b6d0b8d572b8935dc911662c8d0d646880dd59cf9aa40ea0b024b"
+  },
+  "clocks": {
+    "originalResearchCutoff": 1796043998199,
+    "calculatedOn": "2026-12-11",
+    "retrospective": true,
+    "historicallyDailyAvailable": false
+  },
+  "coverage": {
+    "providedBars": 120,
+    "calculatorAdmissionBars": 120,
+    "windowBars": 21,
+    "providedDatePairs": 20,
+    "referenceDate": "2026-11-02",
+    "from": "2026-11-03",
+    "to": "2026-11-30",
+    "expectedPairs": 20,
+    "excludedPairs": 0,
+    "missingExchangeSessions": null,
+    "exchangeCoverageCertified": false,
+    "independentMatureEffectSamples": 0
+  },
+  "metric": {
+    "id": "price_volume_corr20",
+    "label": "日收益与对数成交量相关系数",
+    "family": "volume-correlation",
+    "value": -0.0937,
+    "unit": "dimensionless",
+    "status": "derived-historical",
+    "decimalPlaces": 5,
+    "comparison": 0,
+    "meaning": "相邻价格变化与同日对数成交股数的同期线性关联，不是前向因子IC"
+  },
+  "points": [
+    {
+      "referenceDate": "2026-11-02",
+      "date": "2026-11-03",
+      "returnPctPoints": 0.29821073558646827,
+      "centeredLogVolume": 0.30597594695234065
+    },
+    {
+      "referenceDate": "2026-11-03",
+      "date": "2026-11-04",
+      "returnPctPoints": 0,
+      "centeredLogVolume": 0.13520037784125094
+    },
+    {
+      "referenceDate": "2026-11-04",
+      "date": "2026-11-05",
+      "returnPctPoints": -2.1803766105054523,
+      "centeredLogVolume": -0.13481925642098957
+    },
+    {
+      "referenceDate": "2026-11-05",
+      "date": "2026-11-06",
+      "returnPctPoints": 1.6210739614994862,
+      "centeredLogVolume": -0.11338556826047252
+    },
+    {
+      "referenceDate": "2026-11-06",
+      "date": "2026-11-09",
+      "returnPctPoints": 0.6979062811565351,
+      "centeredLogVolume": -0.3219070456812325
+    },
+    {
+      "referenceDate": "2026-11-09",
+      "date": "2026-11-10",
+      "returnPctPoints": 0.990099009900991,
+      "centeredLogVolume": -0.40982576446606345
+    },
+    {
+      "referenceDate": "2026-11-10",
+      "date": "2026-11-11",
+      "returnPctPoints": -0.2941176470588225,
+      "centeredLogVolume": -0.3948307752714868
+    },
+    {
+      "referenceDate": "2026-11-11",
+      "date": "2026-11-12",
+      "returnPctPoints": 0.3933136676499638,
+      "centeredLogVolume": -0.3628337428248365
+    },
+    {
+      "referenceDate": "2026-11-12",
+      "date": "2026-11-13",
+      "returnPctPoints": 1.86092066601371,
+      "centeredLogVolume": 0.05631151660991662
+    },
+    {
+      "referenceDate": "2026-11-13",
+      "date": "2026-11-16",
+      "returnPctPoints": 3.653846153846141,
+      "centeredLogVolume": 0.29217962710323064
+    },
+    {
+      "referenceDate": "2026-11-16",
+      "date": "2026-11-17",
+      "returnPctPoints": 0.7421150278293043,
+      "centeredLogVolume": 0.25098621201314586
+    },
+    {
+      "referenceDate": "2026-11-17",
+      "date": "2026-11-18",
+      "returnPctPoints": -1.2891344383056946,
+      "centeredLogVolume": -0.09402562190171082
+    },
+    {
+      "referenceDate": "2026-11-18",
+      "date": "2026-11-19",
+      "returnPctPoints": -0.1865671641791189,
+      "centeredLogVolume": -0.060467193756981175
+    },
+    {
+      "referenceDate": "2026-11-19",
+      "date": "2026-11-20",
+      "returnPctPoints": 1.5887850467289688,
+      "centeredLogVolume": 0.3373104183746207
+    },
+    {
+      "referenceDate": "2026-11-20",
+      "date": "2026-11-23",
+      "returnPctPoints": -1.1039558417663242,
+      "centeredLogVolume": 0.08694417856463232
+    },
+    {
+      "referenceDate": "2026-11-23",
+      "date": "2026-11-24",
+      "returnPctPoints": -0.5581395348837281,
+      "centeredLogVolume": 0.006412768908184319
+    },
+    {
+      "referenceDate": "2026-11-24",
+      "date": "2026-11-25",
+      "returnPctPoints": -0.1870907390084109,
+      "centeredLogVolume": -0.0031886805051328793
+    },
+    {
+      "referenceDate": "2026-11-25",
+      "date": "2026-11-26",
+      "returnPctPoints": 0.46860356138707093,
+      "centeredLogVolume": -0.31369535221085343
+    },
+    {
+      "referenceDate": "2026-11-26",
+      "date": "2026-11-27",
+      "returnPctPoints": -1.585820895522383,
+      "centeredLogVolume": 0.1039484510856461
+    },
+    {
+      "referenceDate": "2026-11-27",
+      "date": "2026-11-30",
+      "returnPctPoints": -3.033175355450235,
+      "centeredLogVolume": 0.6337095038467986
+    }
+  ],
+  "method": {
+    "module": "V6_BO/src/strategy/quality-volume-reversal-research.js",
+    "moduleSha256": "76d187b9662190ac1f2dda2c754f6f1e8366e4639288bd00ccf8d5609da57297",
+    "factorVersion": "existing-module-sha256",
+    "existingConsumer": "research-explanation-projection.js qualityFactors",
+    "currentConsumer": "offline RESULTS.md/scatter, not formal deployed view",
+    "diagnosticCallCount": 1,
+    "strategyReplayCount": 0,
+    "strategyVerdictsRetained": false,
+    "otherInternalDiagnosticsNotEvaluatedForPerformance": true
+  },
+  "uncertainty": {
+    "confidenceInterval": null,
+    "pValue": null,
+    "sampleIndependenceEstablished": false,
+    "reason": "20对单股同期观察；未验证时间依赖/稳定性与样本外效果，不机械套独立样本推断"
+  },
+  "limits": [
+    "股份单位来自原适配器/收据映射，未独立认证交易所事实。",
+    "仅同股单源最后20个提供日期对，非全市场或12月现状。",
+    "整包11月30日取得，不代表每天历史可知；未复权收盘不是含分红总收益。",
+    "成交量不表示主动买卖方向、净流入、机构身份或因果机制。",
+    "相关系数不等于预测能力、策略胜率或独立信息增量。"
+  ],
+  "researchOnly": true,
+  "canTrade": false,
+  "canNotify": false,
+  "weightsChanged": false,
+  "autoPromotion": false,
+  "sourceIndependentlyAuthenticated": false,
+  "networkCalls": 0
+}
