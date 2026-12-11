@@ -30,7 +30,7 @@ test at V6_BO/tests/unified-research-input-bounds.test.js:60:2
 ✖ history refuses a FIFO without opening or registering an experiment (2017.356423ms)
   AssertionError [ERR_ASSERTION]: CLI must reject instead of blocking until killed
   + actual - expected
-  
+
   + Error: spawnSync /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node ETIMEDOUT
   +     at Object.spawnSync (node:internal/child_process:1191:20)
   +     at spawnSync (node:child_process:929:24)
@@ -58,7 +58,7 @@ test at V6_BO/tests/unified-research-input-bounds.test.js:60:2
   +   syscall: 'spawnSync /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node'
   + }
   - undefined
-  
+
       at rejected (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:24:9)
       at TestContext.<anonymous> (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:62:3)
       at Test.runInAsyncScope (node:async_hooks:227:14)
@@ -88,7 +88,7 @@ test at V6_BO/tests/unified-research-input-bounds.test.js:60:2
 test at V6_BO/tests/unified-research-input-bounds.test.js:64:2
 ✖ history refuses bytes beyond 30MiB before parsing or registering (149.361805ms)
   AssertionError [ERR_ASSERTION]: The input did not match the regular expression /30MiB/. Input:
-  
+
   `SyntaxError: Unexpected token '\x00', "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"... is not valid JSON\n` +
     '    at JSON.parse (<anonymous>)\n' +
     '    at Object.<anonymous> (<checkout>/V6_BO/scripts/unified-strategy-project.js:35:22)\n' +
@@ -99,7 +99,7 @@ test at V6_BO/tests/unified-research-input-bounds.test.js:64:2
     '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n' +
     '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n' +
     '    at node:internal/main/run_main_module:33:47\n'
-  
+
       at rejected (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:26:9)
       at TestContext.<anonymous> (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:66:3)
       at Test.runInAsyncScope (node:async_hooks:227:14)
@@ -119,9 +119,9 @@ test at V6_BO/tests/unified-research-input-bounds.test.js:64:2
 test at V6_BO/tests/unified-research-input-bounds.test.js:68:2
 ✖ history rejects invalid UTF8 rather than silently freezing replacement characters (151.488419ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  
+
   0 !== 1
-  
+
       at rejected (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:25:9)
       at TestContext.<anonymous> (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:71:3)
       at Test.runInAsyncScope (node:async_hooks:227:14)
@@ -141,9 +141,9 @@ test at V6_BO/tests/unified-research-input-bounds.test.js:68:2
 test at V6_BO/tests/unified-research-input-bounds.test.js:73:45
 ✖ history rejects growth between validation and opening (198.050843ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  
+
   0 !== 1
-  
+
       at rejected (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:25:9)
       at TestContext.<anonymous> (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:74:22)
       at Test.runInAsyncScope (node:async_hooks:227:14)
@@ -163,9 +163,9 @@ test at V6_BO/tests/unified-research-input-bounds.test.js:73:45
 test at V6_BO/tests/unified-research-input-bounds.test.js:73:45
 ✖ history rejects replacement between validation and opening (149.489329ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  
+
   0 !== 1
-  
+
       at rejected (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:25:9)
       at TestContext.<anonymous> (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:74:22)
       at Test.runInAsyncScope (node:async_hooks:227:14)
@@ -186,7 +186,7 @@ test at V6_BO/tests/unified-research-input-bounds.test.js:60:2
 ✖ snapshots refuses a FIFO without opening or registering an experiment (2021.558413ms)
   AssertionError [ERR_ASSERTION]: CLI must reject instead of blocking until killed
   + actual - expected
-  
+
   + Error: spawnSync /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node ETIMEDOUT
   +     at Object.spawnSync (node:internal/child_process:1191:20)
   +     at spawnSync (node:child_process:929:24)
@@ -214,7 +214,7 @@ test at V6_BO/tests/unified-research-input-bounds.test.js:60:2
   +   syscall: 'spawnSync /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node'
   + }
   - undefined
-  
+
       at rejected (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:24:9)
       at TestContext.<anonymous> (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:62:3)
       at Test.runInAsyncScope (node:async_hooks:227:14)
@@ -244,7 +244,7 @@ test at V6_BO/tests/unified-research-input-bounds.test.js:60:2
 test at V6_BO/tests/unified-research-input-bounds.test.js:64:2
 ✖ snapshots refuses bytes beyond 30MiB before parsing or registering (89.751929ms)
   AssertionError [ERR_ASSERTION]: The input did not match the regular expression /30MiB/. Input:
-  
+
   `SyntaxError: Unexpected token '\x00', "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"... is not valid JSON\n` +
     '    at JSON.parse (<anonymous>)\n' +
     '    at Object.<anonymous> (<checkout>/V6_BO/scripts/unified-strategy-project.js:36:43)\n' +
@@ -255,7 +255,7 @@ test at V6_BO/tests/unified-research-input-bounds.test.js:64:2
     '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n' +
     '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n' +
     '    at node:internal/main/run_main_module:33:47\n'
-  
+
       at rejected (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:26:9)
       at TestContext.<anonymous> (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:66:3)
       at Test.runInAsyncScope (node:async_hooks:227:14)
@@ -275,9 +275,9 @@ test at V6_BO/tests/unified-research-input-bounds.test.js:64:2
 test at V6_BO/tests/unified-research-input-bounds.test.js:68:2
 ✖ snapshots rejects invalid UTF8 rather than silently freezing replacement characters (148.186801ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  
+
   0 !== 1
-  
+
       at rejected (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:25:9)
       at TestContext.<anonymous> (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:71:3)
       at Test.runInAsyncScope (node:async_hooks:227:14)
@@ -297,9 +297,9 @@ test at V6_BO/tests/unified-research-input-bounds.test.js:68:2
 test at V6_BO/tests/unified-research-input-bounds.test.js:73:45
 ✖ snapshots rejects growth between validation and opening (153.26517ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  
+
   0 !== 1
-  
+
       at rejected (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:25:9)
       at TestContext.<anonymous> (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:74:22)
       at Test.runInAsyncScope (node:async_hooks:227:14)
@@ -319,9 +319,9 @@ test at V6_BO/tests/unified-research-input-bounds.test.js:73:45
 test at V6_BO/tests/unified-research-input-bounds.test.js:73:45
 ✖ snapshots rejects replacement between validation and opening (166.422534ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  
+
   0 !== 1
-  
+
       at rejected (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:25:9)
       at TestContext.<anonymous> (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:74:22)
       at Test.runInAsyncScope (node:async_hooks:227:14)
@@ -342,7 +342,7 @@ test at V6_BO/tests/unified-research-input-bounds.test.js:60:2
 ✖ python evidence refuses a FIFO without opening or registering an experiment (2023.152674ms)
   AssertionError [ERR_ASSERTION]: CLI must reject instead of blocking until killed
   + actual - expected
-  
+
   + Error: spawnSync /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node ETIMEDOUT
   +     at Object.spawnSync (node:internal/child_process:1191:20)
   +     at spawnSync (node:child_process:929:24)
@@ -370,7 +370,7 @@ test at V6_BO/tests/unified-research-input-bounds.test.js:60:2
   +   syscall: 'spawnSync /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node'
   + }
   - undefined
-  
+
       at rejected (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:24:9)
       at TestContext.<anonymous> (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:62:3)
       at Test.runInAsyncScope (node:async_hooks:227:14)
@@ -400,7 +400,7 @@ test at V6_BO/tests/unified-research-input-bounds.test.js:60:2
 test at V6_BO/tests/unified-research-input-bounds.test.js:64:2
 ✖ python evidence refuses bytes beyond 30MiB before parsing or registering (99.561575ms)
   AssertionError [ERR_ASSERTION]: The input did not match the regular expression /30MiB/. Input:
-  
+
   `SyntaxError: Unexpected token '\x00', "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"... is not valid JSON\n` +
     '    at JSON.parse (<anonymous>)\n' +
     '    at Object.<anonymous> (<checkout>/V6_BO/scripts/unified-strategy-project.js:38:75)\n' +
@@ -411,7 +411,7 @@ test at V6_BO/tests/unified-research-input-bounds.test.js:64:2
     '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n' +
     '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n' +
     '    at node:internal/main/run_main_module:33:47\n'
-  
+
       at rejected (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:26:9)
       at TestContext.<anonymous> (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:66:3)
       at Test.runInAsyncScope (node:async_hooks:227:14)
@@ -431,9 +431,9 @@ test at V6_BO/tests/unified-research-input-bounds.test.js:64:2
 test at V6_BO/tests/unified-research-input-bounds.test.js:68:2
 ✖ python evidence rejects invalid UTF8 rather than silently freezing replacement characters (150.612409ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  
+
   0 !== 1
-  
+
       at rejected (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:25:9)
       at TestContext.<anonymous> (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:71:3)
       at Test.runInAsyncScope (node:async_hooks:227:14)
@@ -453,9 +453,9 @@ test at V6_BO/tests/unified-research-input-bounds.test.js:68:2
 test at V6_BO/tests/unified-research-input-bounds.test.js:73:45
 ✖ python evidence rejects growth between validation and opening (142.938446ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  
+
   0 !== 1
-  
+
       at rejected (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:25:9)
       at TestContext.<anonymous> (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:74:22)
       at Test.runInAsyncScope (node:async_hooks:227:14)
@@ -475,9 +475,9 @@ test at V6_BO/tests/unified-research-input-bounds.test.js:73:45
 test at V6_BO/tests/unified-research-input-bounds.test.js:73:45
 ✖ python evidence rejects replacement between validation and opening (145.337306ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  
+
   0 !== 1
-  
+
       at rejected (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:25:9)
       at TestContext.<anonymous> (<checkout>/V6_BO/tests/unified-research-input-bounds.test.js:74:22)
       at Test.runInAsyncScope (node:async_hooks:227:14)
