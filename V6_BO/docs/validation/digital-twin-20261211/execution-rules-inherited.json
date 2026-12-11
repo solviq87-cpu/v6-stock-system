@@ -1,0 +1,1712 @@
+{
+  "schemaVersion": 1,
+  "kind": "inherited-execution-rules-source-and-original-CI-no-new-experiment",
+  "createdAt": "2026-12-11T11:25:14.031774+00:00",
+  "originalItems": [
+    36,
+    39,
+    12,
+    13
+  ],
+  "testedCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+  "canonicalLedger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168",
+  "testBindings": [
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/strategy-portfolio-lab.test.js",
+      "bytes": 5334,
+      "sha256": "dcb18ca502a0b4d95b6a1fc4a70ab12d284d0caf6c82e902b660c1d8b2791c68",
+      "gitBlob": "e71d748bfb8cd40d933629775ecfe5a8b751cb70",
+      "literalTestBindings": [
+        {
+          "title": "四套策略信号独立计账，t 日收盘信号只能在 t+1 开盘成交，并执行 T+1",
+          "exactPassLines": [
+            {
+              "extractLine": 14452,
+              "verbatim": "ok 14452 - 四套策略信号独立计账，t 日收盘信号只能在 t+1 开盘成交，并执行 T+1"
+            }
+          ]
+        },
+        {
+          "title": "停牌、零成交、一字涨停、ST 全部阻止新仓且保留可审核拒绝记录",
+          "exactPassLines": [
+            {
+              "extractLine": 14453,
+              "verbatim": "ok 14453 - 停牌、零成交、一字涨停、ST 全部阻止新仓且保留可审核拒绝记录"
+            }
+          ]
+        },
+        {
+          "title": "无法卖出的停牌股票保留持仓，现金与持仓账本不造假",
+          "exactPassLines": [
+            {
+              "extractLine": 14454,
+              "verbatim": "ok 14454 - 无法卖出的停牌股票保留持仓，现金与持仓账本不造假"
+            }
+          ]
+        },
+        {
+          "title": "重复、未来观察、未知策略、非法成本及越界配置全部拒绝",
+          "exactPassLines": [
+            {
+              "extractLine": 14455,
+              "verbatim": "ok 14455 - 重复、未来观察、未知策略、非法成本及越界配置全部拒绝"
+            }
+          ]
+        },
+        {
+          "title": "真实行情审核不把模拟行情或没有复权来源的历史标记成外部已验证",
+          "exactPassLines": [
+            {
+              "extractLine": 14456,
+              "verbatim": "ok 14456 - 真实行情审核不把模拟行情或没有复权来源的历史标记成外部已验证"
+            }
+          ]
+        },
+        {
+          "title": "行情质量报告指出零成交和潜在公司行为大跳空，不自动修改历史价格",
+          "exactPassLines": [
+            {
+              "extractLine": 14457,
+              "verbatim": "ok 14457 - 行情质量报告指出零成交和潜在公司行为大跳空，不自动修改历史价格"
+            }
+          ]
+        },
+        {
+          "title": "统一工程使用原生真实信号证据驱动四个隔离账户，而非伪造 pass",
+          "exactPassLines": [
+            {
+              "extractLine": 14458,
+              "verbatim": "ok 14458 - 统一工程使用原生真实信号证据驱动四个隔离账户，而非伪造 pass"
+            }
+          ]
+        },
+        {
+          "title": "修改未来K线不能改变更早交易日生成的原生策略信号",
+          "exactPassLines": [
+            {
+              "extractLine": 14459,
+              "verbatim": "ok 14459 - 修改未来K线不能改变更早交易日生成的原生策略信号"
+            }
+          ]
+        },
+        {
+          "title": "最低佣金计入可买数量，独立账户不产生负现金或无效订单",
+          "exactPassLines": [
+            {
+              "extractLine": 14460,
+              "verbatim": "ok 14460 - 最低佣金计入可买数量，独立账户不产生负现金或无效订单"
+            }
+          ]
+        }
+      ],
+      "limits": "literal declarations only; no new test execution or dynamic/nested exhaustive claim"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/strategy-portfolio-daily-state.test.js",
+      "bytes": 1970,
+      "sha256": "3a3c544d28b8fed92562ca33801e358dc52a9a3c810147f3040975f35beef2de",
+      "gitBlob": "25cb0f338feb5dfc6f467162599f456f0ebb826e",
+      "literalTestBindings": [
+        {
+          "title": "later current ST and suspension flags cannot replace explicit historical states",
+          "exactPassLines": [
+            {
+              "extractLine": 14448,
+              "verbatim": "ok 14448 - later current ST and suspension flags cannot replace explicit historical states"
+            }
+          ]
+        },
+        {
+          "title": "a historical ST flag blocks a new position even when the current flag is false",
+          "exactPassLines": [
+            {
+              "extractLine": 14449,
+              "verbatim": "ok 14449 - a historical ST flag blocks a new position even when the current flag is false"
+            }
+          ]
+        },
+        {
+          "title": "explicit unknown daily trading states cannot fall back to a current permissive flag",
+          "exactPassLines": [
+            {
+              "extractLine": 14450,
+              "verbatim": "ok 14450 - explicit unknown daily trading states cannot fall back to a current permissive flag"
+            }
+          ]
+        },
+        {
+          "title": "a historical suspension blocks the exit and preserves the original position until a later session",
+          "exactPassLines": [
+            {
+              "extractLine": 14451,
+              "verbatim": "ok 14451 - a historical suspension blocks the exit and preserves the original position until a later session"
+            }
+          ]
+        }
+      ],
+      "limits": "literal declarations only; no new test execution or dynamic/nested exhaustive claim"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/strategy-portfolio-opening-limits.test.js",
+      "bytes": 2570,
+      "sha256": "fcf8032c55d649689a8177dbf1f172ac01480670f2a8d08263a685e3c4cc82af",
+      "gitBlob": "a3950c45f4d83ac0972772c6fcc134fd8ab10da5",
+      "literalTestBindings": [
+        {
+          "title": "a later intraday unlock does not prove an opening buy at the upper limit",
+          "exactPassLines": [
+            {
+              "extractLine": 14472,
+              "verbatim": "ok 14472 - a later intraday unlock does not prove an opening buy at the upper limit"
+            }
+          ]
+        },
+        {
+          "title": "an opening lower-limit sell stays held despite a later rebound",
+          "exactPassLines": [
+            {
+              "extractLine": 14473,
+              "verbatim": "ok 14473 - an opening lower-limit sell stays held despite a later rebound"
+            }
+          ]
+        },
+        {
+          "title": "explicit unknown daily limits cannot borrow a current stock limit",
+          "exactPassLines": [
+            {
+              "extractLine": 14474,
+              "verbatim": "ok 14474 - explicit unknown daily limits cannot borrow a current stock limit"
+            }
+          ]
+        },
+        {
+          "title": "declared no-limit sessions do not silently use the limited-price model",
+          "exactPassLines": [
+            {
+              "extractLine": 14475,
+              "verbatim": "ok 14475 - declared no-limit sessions do not silently use the limited-price model"
+            }
+          ]
+        },
+        {
+          "title": "slippage respects supplied upper and lower price boundaries",
+          "exactPassLines": [
+            {
+              "extractLine": 14476,
+              "verbatim": "ok 14476 - slippage respects supplied upper and lower price boundaries"
+            }
+          ]
+        },
+        {
+          "title": "replays from an older execution model cannot be relabeled by a new comparison",
+          "exactPassLines": [
+            {
+              "extractLine": 14477,
+              "verbatim": "ok 14477 - replays from an older execution model cannot be relabeled by a new comparison"
+            }
+          ]
+        }
+      ],
+      "limits": "literal declarations only; no new test execution or dynamic/nested exhaustive claim"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/strategy-portfolio-liquidity.test.js",
+      "bytes": 4667,
+      "sha256": "e6aa15e1ef50b096215f780f186f38bf178e8461638d0690f12e4ea1d59d62cc",
+      "gitBlob": "f82528fd6ffb71afc340a121de006792550404f3",
+      "literalTestBindings": [
+        {
+          "title": "participation caps purchases using previous-day shares rather than today volume",
+          "exactPassLines": [
+            {
+              "extractLine": 14461,
+              "verbatim": "ok 14461 - participation caps purchases using previous-day shares rather than today volume"
+            }
+          ]
+        },
+        {
+          "title": "explicit unknown volume units cannot inherit a stock unit or fabricate fills",
+          "exactPassLines": [
+            {
+              "extractLine": 14462,
+              "verbatim": "ok 14462 - explicit unknown volume units cannot inherit a stock unit or fabricate fills"
+            }
+          ]
+        },
+        {
+          "title": "sub-lot participation rejects the order and retains a reason",
+          "exactPassLines": [
+            {
+              "extractLine": 14463,
+              "verbatim": "ok 14463 - sub-lot participation rejects the order and retains a reason"
+            }
+          ]
+        },
+        {
+          "title": "turnover threshold rejects explicit unknown amount units",
+          "exactPassLines": [
+            {
+              "extractLine": 14464,
+              "verbatim": "ok 14464 - turnover threshold rejects explicit unknown amount units"
+            }
+          ]
+        },
+        {
+          "title": "partial exits preserve remaining cost and quantity, fees and cash conservation",
+          "exactPassLines": [
+            {
+              "extractLine": 14465,
+              "verbatim": "ok 14465 - partial exits preserve remaining cost and quantity, fees and cash conservation"
+            }
+          ]
+        },
+        {
+          "title": "blocked exit preserves holdings until previous-day liquidity recovers",
+          "exactPassLines": [
+            {
+              "extractLine": 14466,
+              "verbatim": "ok 14466 - blocked exit preserves holdings until previous-day liquidity recovers"
+            }
+          ]
+        },
+        {
+          "title": "liquidity parameters are validated and accepted by the common comparison config",
+          "exactPassLines": [
+            {
+              "extractLine": 14467,
+              "verbatim": "ok 14467 - liquidity parameters are validated and accepted by the common comparison config"
+            }
+          ]
+        },
+        {
+          "title": "no explicit participation setting preserves original quantities",
+          "exactPassLines": [
+            {
+              "extractLine": 14468,
+              "verbatim": "ok 14468 - no explicit participation setting preserves original quantities"
+            }
+          ]
+        },
+        {
+          "title": "each partial exit pays its own minimum commission and realizes only its cost slice",
+          "exactPassLines": [
+            {
+              "extractLine": 14469,
+              "verbatim": "ok 14469 - each partial exit pays its own minimum commission and realizes only its cost slice"
+            }
+          ]
+        },
+        {
+          "title": "lot-valued volume is never silently interpreted as shares",
+          "exactPassLines": [
+            {
+              "extractLine": 14470,
+              "verbatim": "ok 14470 - lot-valued volume is never silently interpreted as shares"
+            }
+          ]
+        },
+        {
+          "title": "an exit whose fees exceed proceeds and cash cannot overdraw an account",
+          "exactPassLines": [
+            {
+              "extractLine": 14471,
+              "verbatim": "ok 14471 - an exit whose fees exceed proceeds and cash cannot overdraw an account"
+            }
+          ]
+        }
+      ],
+      "limits": "literal declarations only; no new test execution or dynamic/nested exhaustive claim"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/paper-application-service.test.js",
+      "bytes": 4386,
+      "sha256": "63f8afcd5e1e2a7c8955160e68157fc944c3fb8fa528e1f50bb47f21eae1083b",
+      "gitBlob": "c1989a93a66e3091fd9173635a47442fac12f641",
+      "literalTestBindings": [
+        {
+          "title": "atomic service commits partial order and ledger together; duplicate fills survive restart",
+          "exactPassLines": [
+            {
+              "extractLine": 9244,
+              "verbatim": "ok 9244 - atomic service commits partial order and ledger together; duplicate fills survive restart"
+            }
+          ]
+        },
+        {
+          "title": "cancel releases pending cash reservation and does not change filled cash",
+          "exactPassLines": [
+            {
+              "extractLine": 9245,
+              "verbatim": "ok 9245 - cancel releases pending cash reservation and does not change filled cash"
+            }
+          ]
+        },
+        {
+          "title": "T+1 rejection leaves the combined snapshot unchanged; next day sale reconciles",
+          "exactPassLines": [
+            {
+              "extractLine": 9246,
+              "verbatim": "ok 9246 - T+1 rejection leaves the combined snapshot unchanged; next day sale reconciles"
+            }
+          ]
+        },
+        {
+          "title": "unknown calendar, stale data and writer lock fail without writing",
+          "exactPassLines": [
+            {
+              "extractLine": 9247,
+              "verbatim": "ok 9247 - unknown calendar, stale data and writer lock fail without writing"
+            }
+          ]
+        },
+        {
+          "title": "kernel writer lock rejects another process and releases after abnormal exit",
+          "exactPassLines": [
+            {
+              "extractLine": 9248,
+              "verbatim": "ok 9248 - kernel writer lock rejects another process and releases after abnormal exit"
+            }
+          ]
+        }
+      ],
+      "limits": "literal declarations only; no new test execution or dynamic/nested exhaustive claim"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/paper-account-ledger.test.js",
+      "bytes": 5821,
+      "sha256": "f6bcb5522d8966582f6f74187450bf2d5751c7e2f8ec0640523b7a739fa83970",
+      "gitBlob": "fe37ebd24b7606663a7001a7fd1acbe50d6a7df7",
+      "literalTestBindings": [
+        {
+          "title": "buy fill atomically updates cash, lot and journal",
+          "exactPassLines": [
+            {
+              "extractLine": 9217,
+              "verbatim": "ok 9217 - buy fill atomically updates cash, lot and journal"
+            }
+          ]
+        },
+        {
+          "title": "same-day sell is rejected by T+1",
+          "exactPassLines": [
+            {
+              "extractLine": 9218,
+              "verbatim": "ok 9218 - same-day sell is rejected by T+1"
+            }
+          ]
+        },
+        {
+          "title": "next-day sell consumes lots and credits net proceeds",
+          "exactPassLines": [
+            {
+              "extractLine": 9219,
+              "verbatim": "ok 9219 - next-day sell consumes lots and credits net proceeds"
+            }
+          ]
+        },
+        {
+          "title": "duplicate event is idempotent and conflicting duplicate rejected",
+          "exactPassLines": [
+            {
+              "extractLine": 9220,
+              "verbatim": "ok 9220 - duplicate event is idempotent and conflicting duplicate rejected"
+            }
+          ]
+        },
+        {
+          "title": "concurrent lock rejects writer and tampering is detected",
+          "exactPassLines": [
+            {
+              "extractLine": 9221,
+              "verbatim": "ok 9221 - concurrent lock rejects writer and tampering is detected"
+            }
+          ]
+        },
+        {
+          "title": "lost or detached retry index fails closed after restart without replaying a debit",
+          "exactPassLines": [
+            {
+              "extractLine": 9222,
+              "verbatim": "ok 9222 - lost or detached retry index fails closed after restart without replaying a debit"
+            }
+          ]
+        },
+        {
+          "title": "missing fingerprint cannot disable verification and missing ledger is never recreated",
+          "exactPassLines": [
+            {
+              "extractLine": 9223,
+              "verbatim": "ok 9223 - missing fingerprint cannot disable verification and missing ledger is never recreated"
+            }
+          ]
+        },
+        {
+          "title": "成交后保存的可卖数量与当日未冻结批次一致",
+          "exactPassLines": [
+            {
+              "extractLine": 9224,
+              "verbatim": "ok 9224 - 成交后保存的可卖数量与当日未冻结批次一致"
+            }
+          ]
+        }
+      ],
+      "limits": "literal declarations only; no new test execution or dynamic/nested exhaustive claim"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/dated-fees-common-risk.test.js",
+      "bytes": 5941,
+      "sha256": "30845390d7d7a254362d862d67caaec7b25c85ec0c99168a8db340d5815facf7",
+      "gitBlob": "bc9b687e40a032e46377986ebbe800ac4a0af050",
+      "literalTestBindings": [
+        {
+          "title": "dated fee selection handles exact boundaries, minimum commission and transfer costs",
+          "exactPassLines": [
+            {
+              "extractLine": 2337,
+              "verbatim": "ok 2337 - dated fee selection handles exact boundaries, minimum commission and transfer costs"
+            }
+          ]
+        },
+        {
+          "title": "common risk includes pending exposure and fails closed on missing marks",
+          "exactPassLines": [
+            {
+              "extractLine": 2338,
+              "verbatim": "ok 2338 - common risk includes pending exposure and fails closed on missing marks"
+            }
+          ]
+        },
+        {
+          "title": "policy updates require account revision and immutable versions even after disabling",
+          "exactPassLines": [
+            {
+              "extractLine": 2339,
+              "verbatim": "ok 2339 - policy updates require account revision and immutable versions even after disabling"
+            }
+          ]
+        },
+        {
+          "title": "new order fees and evidence use configured schedule without changing historical events",
+          "exactPassLines": [
+            {
+              "extractLine": 2340,
+              "verbatim": "ok 2340 - new order fees and evidence use configured schedule without changing historical events"
+            }
+          ]
+        },
+        {
+          "title": "fill rechecks current risk policy; rejection leaves cash and order events unchanged",
+          "exactPassLines": [
+            {
+              "extractLine": 2341,
+              "verbatim": "ok 2341 - fill rechecks current risk policy; rejection leaves cash and order events unchanged"
+            }
+          ]
+        },
+        {
+          "title": "prior-close risk requires dated prior evidence rather than future or missing metrics",
+          "exactPassLines": [
+            {
+              "extractLine": 2342,
+              "verbatim": "ok 2342 - prior-close risk requires dated prior evidence rather than future or missing metrics"
+            }
+          ]
+        },
+        {
+          "title": "research ledger uses the same dated fee engine and entry risk reasons",
+          "exactPassLines": [
+            {
+              "extractLine": 2343,
+              "verbatim": "ok 2343 - research ledger uses the same dated fee engine and entry risk reasons"
+            }
+          ]
+        }
+      ],
+      "limits": "literal declarations only; no new test execution or dynamic/nested exhaustive claim"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/ledger-opening-limit-causality.test.js",
+      "bytes": 1969,
+      "sha256": "3727aa922eca26f2b64f695e091a708b58b39baef42ee13852e3d2de966243b5",
+      "gitBlob": "e00e57847131686206e5d8e5cda1c814f529bd86",
+      "literalTestBindings": [
+        {
+          "title": "opening limit-down remains nonfillable even if the price recovers intraday",
+          "exactPassLines": [
+            {
+              "extractLine": 7888,
+              "verbatim": "ok 7888 - opening limit-down remains nonfillable even if the price recovers intraday"
+            }
+          ]
+        },
+        {
+          "title": "opening limit-up cannot be bought merely because it reopens later",
+          "exactPassLines": [
+            {
+              "extractLine": 7889,
+              "verbatim": "ok 7889 - opening limit-up cannot be bought merely because it reopens later"
+            }
+          ]
+        },
+        {
+          "title": "opening below limit still accepts an otherwise valid simulated order",
+          "exactPassLines": [
+            {
+              "extractLine": 7890,
+              "verbatim": "ok 7890 - opening below limit still accepts an otherwise valid simulated order"
+            }
+          ]
+        }
+      ],
+      "limits": "literal declarations only; no new test execution or dynamic/nested exhaustive claim"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/phase4-execution-limit-integrity.test.js",
+      "bytes": 12983,
+      "sha256": "64a34d9aa02bd1b50edaba42f4631913528eab9020bd4bc3e21d38297fb76b52",
+      "gitBlob": "1456a4298e4fa9e5cd52316ab288abfcc43d5318",
+      "literalTestBindings": [
+        {
+          "title": "invalid requested shares and lot size cannot create a historical fill",
+          "exactPassLines": [
+            {
+              "extractLine": 9871,
+              "verbatim": "ok 9871 - invalid requested shares and lot size cannot create a historical fill"
+            }
+          ]
+        },
+        {
+          "title": "an explicit unknown prior-bar share unit cannot borrow the stock default",
+          "exactPassLines": [
+            {
+              "extractLine": 9872,
+              "verbatim": "ok 9872 - an explicit unknown prior-bar share unit cannot borrow the stock default"
+            }
+          ]
+        },
+        {
+          "title": "fractional and unsafe share volumes are not executable liquidity evidence",
+          "exactPassLines": [
+            {
+              "extractLine": 9873,
+              "verbatim": "ok 9873 - fractional and unsafe share volumes are not executable liquidity evidence"
+            }
+          ]
+        },
+        {
+          "title": "explicit incompatible turnover units and estimated amount cannot satisfy a CNY threshold",
+          "exactPassLines": [
+            {
+              "extractLine": 9874,
+              "verbatim": "ok 9874 - explicit incompatible turnover units and estimated amount cannot satisfy a CNY threshold"
+            }
+          ]
+        },
+        {
+          "title": "valid capacity stays bounded and retains odd-lot exit and optional-gate semantics",
+          "exactPassLines": [
+            {
+              "extractLine": 9875,
+              "verbatim": "ok 9875 - valid capacity stays bounded and retains odd-lot exit and optional-gate semantics"
+            }
+          ]
+        },
+        {
+          "title": "unknown or invalid opposite-side limit and contradictory pairs fail closed in both engines",
+          "exactPassLines": [
+            {
+              "extractLine": 9876,
+              "verbatim": "ok 9876 - unknown or invalid opposite-side limit and contradictory pairs fail closed in both engines"
+            }
+          ]
+        },
+        {
+          "title": "opening prices outside the explicitly observed opposite limit cannot be filled",
+          "exactPassLines": [
+            {
+              "extractLine": 9877,
+              "verbatim": "ok 9877 - opening prices outside the explicitly observed opposite limit cannot be filled"
+            }
+          ]
+        },
+        {
+          "title": "invalid order direction cannot be interpreted as a sell",
+          "exactPassLines": [
+            {
+              "extractLine": 9878,
+              "verbatim": "ok 9878 - invalid order direction cannot be interpreted as a sell"
+            }
+          ]
+        },
+        {
+          "title": "original one-sided limits, inferred board rules, ex-rights reference and opening causality remain",
+          "exactPassLines": [
+            {
+              "extractLine": 9879,
+              "verbatim": "ok 9879 - original one-sided limits, inferred board rules, ex-rights reference and opening causality remain"
+            }
+          ]
+        },
+        {
+          "title": "stage4 B02 known 2026 SSE/SZSE opening gates use the certified minimum tick instead of locking a flat two-cent stock",
+          "exactPassLines": [
+            {
+              "extractLine": 9880,
+              "verbatim": "ok 9880 - stage4 B02 known 2026 SSE/SZSE opening gates use the certified minimum tick instead of locking a flat two-cent stock"
+            }
+          ]
+        },
+        {
+          "title": "stage4 B02 original ledger backtest actually fills the flat dated opening after the corrected bound",
+          "exactPassLines": [
+            {
+              "extractLine": 9881,
+              "verbatim": "ok 9881 - stage4 B02 original ledger backtest actually fills the flat dated opening after the corrected bound"
+            }
+          ]
+        },
+        {
+          "title": "stage4 B02 exact rounding preserves supplied percentages and does not certify old, unknown or BSE minimum displacement",
+          "exactPassLines": [
+            {
+              "extractLine": 9882,
+              "verbatim": "ok 9882 - stage4 B02 exact rounding preserves supplied percentages and does not certify old, unknown or BSE minimum displacement"
+            }
+          ]
+        },
+        {
+          "title": "browser retains the exact existing shared historical-session implementation",
+          "exactPassLines": [
+            {
+              "extractLine": 9883,
+              "verbatim": "ok 9883 - browser retains the exact existing shared historical-session implementation"
+            }
+          ]
+        },
+        {
+          "title": "historical snapshots use the signal-day limit and exemption flags with future rows isolated",
+          "exactPassLines": [
+            {
+              "extractLine": 9884,
+              "verbatim": "ok 9884 - historical snapshots use the signal-day limit and exemption flags with future rows isolated"
+            }
+          ]
+        },
+        {
+          "title": "explicit unknown daily limits cannot borrow a current board default",
+          "exactPassLines": [
+            {
+              "extractLine": 9885,
+              "verbatim": "ok 9885 - explicit unknown daily limits cannot borrow a current board default"
+            }
+          ]
+        },
+        {
+          "title": "explicit no-limit sessions return an unsupported execution state without inventing a board cap",
+          "exactPassLines": [
+            {
+              "extractLine": 9886,
+              "verbatim": "ok 9886 - explicit no-limit sessions return an unsupported execution state without inventing a board cap"
+            }
+          ]
+        },
+        {
+          "title": "the original historical explanation uses dated security state in its actual rule evidence",
+          "exactPassLines": [
+            {
+              "extractLine": 9887,
+              "verbatim": "ok 9887 - the original historical explanation uses dated security state in its actual rule evidence"
+            }
+          ]
+        }
+      ],
+      "limits": "literal declarations only; no new test execution or dynamic/nested exhaustive claim"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/a-share-price-limit-b.test.js",
+      "bytes": 3931,
+      "sha256": "d0578b38d8fadf3c3776eb8fdd19d6a275616481d480208eb13436d63aa7d22b",
+      "gitBlob": "7b5fa5b24c63ce8773ae7aba23ad6cc0b08f85a3",
+      "literalTestBindings": [
+        {
+          "title": "B02 浮点近似反例：整数分口径给出十进制四舍五入正确答案",
+          "exactPassLines": [
+            {
+              "extractLine": 17,
+              "verbatim": "ok 17 - B02 浮点近似反例：整数分口径给出十进制四舍五入正确答案"
+            }
+          ]
+        },
+        {
+          "title": "B02 板块与制度日期版本：创业板改革日、北交所开市日边界",
+          "exactPassLines": [
+            {
+              "extractLine": 18,
+              "verbatim": "ok 18 - B02 板块与制度日期版本：创业板改革日、北交所开市日边界"
+            }
+          ]
+        },
+        {
+          "title": "B02 边界恰好相等视为触及；证据状态不冒充2026认证；非法输入拒绝",
+          "exactPassLines": [
+            {
+              "extractLine": 19,
+              "verbatim": "ok 19 - B02 边界恰好相等视为触及；证据状态不冒充2026认证；非法输入拒绝"
+            }
+          ]
+        },
+        {
+          "title": "B02 2026 minimum tick delta, minimum one-cent price and safe integer arithmetic",
+          "exactPassLines": [
+            {
+              "extractLine": 20,
+              "verbatim": "ok 20 - B02 2026 minimum tick delta, minimum one-cent price and safe integer arithmetic"
+            }
+          ]
+        }
+      ],
+      "limits": "literal declarations only; no new test execution or dynamic/nested exhaustive claim"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/daily-execution-bounds.test.js",
+      "bytes": 2531,
+      "sha256": "6b1d9fe3f9182a0345c4fd816db97101ae4ad23dd0176ccdae50317ea4d2ae56",
+      "gitBlob": "369930a164084d509a97534012be75620c0fd14f",
+      "literalTestBindings": [
+        {
+          "title": "滑点后的买卖成交价都在逐日限价范围内",
+          "exactPassLines": [
+            {
+              "extractLine": 2171,
+              "verbatim": "ok 2171 - 滑点后的买卖成交价都在逐日限价范围内"
+            }
+          ]
+        },
+        {
+          "title": "卖出日不可交易时继续持仓并于恢复后卖出",
+          "exactPassLines": [
+            {
+              "extractLine": 2172,
+              "verbatim": "ok 2172 - 卖出日不可交易时继续持仓并于恢复后卖出"
+            }
+          ]
+        },
+        {
+          "title": "执行日缺省的标的级限制仍生效；逐日状态优先",
+          "exactPassLines": [
+            {
+              "extractLine": 2173,
+              "verbatim": "ok 2173 - 执行日缺省的标的级限制仍生效；逐日状态优先"
+            }
+          ]
+        },
+        {
+          "title": "候选重复时仍可填满两个不同标的的名额",
+          "exactPassLines": [
+            {
+              "extractLine": 2174,
+              "verbatim": "ok 2174 - 候选重复时仍可填满两个不同标的的名额"
+            }
+          ]
+        },
+        {
+          "title": "缓存保留逐日限价和风险标志，扫描使用最后一日风险状态",
+          "exactPassLines": [
+            {
+              "extractLine": 2175,
+              "verbatim": "ok 2175 - 缓存保留逐日限价和风险标志，扫描使用最后一日风险状态"
+            }
+          ]
+        }
+      ],
+      "limits": "literal declarations only; no new test execution or dynamic/nested exhaustive claim"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/corporate-settlements.test.js",
+      "bytes": 7096,
+      "sha256": "b4b238f75bf3f807a904afdf6367bb947e6d4b99281cabe1278fea31e809aece",
+      "gitBlob": "0db06e446e28d5a86e92a288cfd5ba86948a4d32",
+      "literalTestBindings": [
+        {
+          "title": "separate cash and shares availability dates are independent idempotent authority commits",
+          "exactPassLines": [
+            {
+              "extractLine": 2094,
+              "verbatim": "ok 2094 - separate cash and shares availability dates are independent idempotent authority commits"
+            }
+          ]
+        },
+        {
+          "title": "rights debit cost, fractional net cash and delisting preserve cash and cost invariants",
+          "exactPassLines": [
+            {
+              "extractLine": 2095,
+              "verbatim": "ok 2095 - rights debit cost, fractional net cash and delisting preserve cash and cost invariants"
+            }
+          ]
+        },
+        {
+          "title": "future or mismatched settlement, insufficient cash and outstanding order never modify authority",
+          "exactPassLines": [
+            {
+              "extractLine": 2096,
+              "verbatim": "ok 2096 - future or mismatched settlement, insufficient cash and outstanding order never modify authority"
+            }
+          ]
+        },
+        {
+          "title": "provider-authorized distributed shares are sellable in their explicit available session",
+          "exactPassLines": [
+            {
+              "extractLine": 2097,
+              "verbatim": "ok 2097 - provider-authorized distributed shares are sellable in their explicit available session"
+            }
+          ]
+        },
+        {
+          "title": "explicit odd-lot liquidation can exit all distributed remaining shares but cannot bypass whole-position or T+1 checks",
+          "exactPassLines": [
+            {
+              "extractLine": 2100,
+              "verbatim": "ok 2100 - explicit odd-lot liquidation can exit all distributed remaining shares but cannot bypass whole-position or T+1 checks"
+            }
+          ]
+        },
+        {
+          "title": "delisting realized losses participate in the main account consecutive-loss gate",
+          "exactPassLines": [
+            {
+              "extractLine": 2101,
+              "verbatim": "ok 2101 - delisting realized losses participate in the main account consecutive-loss gate"
+            }
+          ]
+        }
+      ],
+      "limits": "literal declarations only; no new test execution or dynamic/nested exhaustive claim"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/portfolio-risk-linkage.test.js",
+      "bytes": 1892,
+      "sha256": "f5baa8f4f9e72fe2ec29286c41ee1181e0b4bd60351241f7313c7c54bd34dfcc",
+      "gitBlob": "bae5a5debfc087d5c545b0151c20892a0923e9fb",
+      "literalTestBindings": [
+        {
+          "title": "shared gate reads previous close and independently reports drawdown and daily loss",
+          "exactPassLines": [
+            {
+              "extractLine": 10420,
+              "verbatim": "ok 10420 - shared gate reads previous close and independently reports drawdown and daily loss"
+            }
+          ]
+        },
+        {
+          "title": "ledger and paper share invalid-limit rejection",
+          "exactPassLines": [
+            {
+              "extractLine": 10421,
+              "verbatim": "ok 10421 - ledger and paper share invalid-limit rejection"
+            }
+          ]
+        },
+        {
+          "title": "ledger risk pause uses prior close, never same-day price",
+          "exactPassLines": [
+            {
+              "extractLine": 10422,
+              "verbatim": "ok 10422 - ledger risk pause uses prior close, never same-day price"
+            }
+          ]
+        },
+        {
+          "title": "disabled gate preserves original ledger trading and equity",
+          "exactPassLines": [
+            {
+              "extractLine": 10423,
+              "verbatim": "ok 10423 - disabled gate preserves original ledger trading and equity"
+            }
+          ]
+        }
+      ],
+      "limits": "literal declarations only; no new test execution or dynamic/nested exhaustive claim"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/calendar-contract-reuse.test.js",
+      "bytes": 3649,
+      "sha256": "b79a8327cd2c5fd76ba140ab48ab8a9e9c830e895be611a23613a798dba29bcd",
+      "gitBlob": "5ce19572b9b3a266d2edd7d6e18c992b206d7459",
+      "literalTestBindings": [
+        {
+          "title": "shared calendar does not turn absent or coerced values into a market date",
+          "exactPassLines": [
+            {
+              "extractLine": 1647,
+              "verbatim": "ok 1647 - shared calendar does not turn absent or coerced values into a market date"
+            }
+          ]
+        },
+        {
+          "title": "calendar date conversion and daily finality reject unrepresentable clocks",
+          "exactPassLines": [
+            {
+              "extractLine": 1648,
+              "verbatim": "ok 1648 - calendar date conversion and daily finality reject unrepresentable clocks"
+            }
+          ]
+        },
+        {
+          "title": "all calendar entry points reject impossible dates while retaining leap day",
+          "exactPassLines": [
+            {
+              "extractLine": 1649,
+              "verbatim": "ok 1649 - all calendar entry points reject impossible dates while retaining leap day"
+            }
+          ]
+        },
+        {
+          "title": "cross-midnight, cutoff and quote age remain separate research-only gates",
+          "exactPassLines": [
+            {
+              "extractLine": 1650,
+              "verbatim": "ok 1650 - cross-midnight, cutoff and quote age remain separate research-only gates"
+            }
+          ]
+        }
+      ],
+      "limits": "literal declarations only; no new test execution or dynamic/nested exhaustive claim"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/historical-execution-price-basis.test.js",
+      "bytes": 5394,
+      "sha256": "1a89bdff91e6ef7c2f5fb3777944c596f82a3311ccf718e03c29beb76834c9dd",
+      "gitBlob": "b1529e8fb4d12ad2ce69d400a2828d32a4f61111",
+      "literalTestBindings": [
+        {
+          "title": "qfq/hfq are fine for shape-only research but never for simulated fills, P&L or paper sessions",
+          "exactPassLines": [
+            {
+              "extractLine": 6798,
+              "verbatim": "ok 6798 - qfq/hfq are fine for shape-only research but never for simulated fills, P&L or paper sessions"
+            }
+          ]
+        },
+        {
+          "title": "explicit top-level priceBasis and malformed adjustment cannot be ignored",
+          "exactPassLines": [
+            {
+              "extractLine": 6799,
+              "verbatim": "ok 6799 - explicit top-level priceBasis and malformed adjustment cannot be ignored"
+            }
+          ]
+        },
+        {
+          "title": "vendor fqt/adjustflag contradicting an unadjusted mode is refused before paper execution",
+          "exactPassLines": [
+            {
+              "extractLine": 6800,
+              "verbatim": "ok 6800 - vendor fqt/adjustflag contradicting an unadjusted mode is refused before paper execution"
+            }
+          ]
+        },
+        {
+          "title": "explicit unadjusted source remains usable only for offline, non-trading research",
+          "exactPassLines": [
+            {
+              "extractLine": 6801,
+              "verbatim": "ok 6801 - explicit unadjusted source remains usable only for offline, non-trading research"
+            }
+          ]
+        },
+        {
+          "title": "legacy omitted basis remains backward-readable, but never becomes externally verified",
+          "exactPassLines": [
+            {
+              "extractLine": 6802,
+              "verbatim": "ok 6802 - legacy omitted basis remains backward-readable, but never becomes externally verified"
+            }
+          ]
+        },
+        {
+          "title": "B05 adjusted aliases cannot cross the original execution boundary at dataset, security or bar level",
+          "exactPassLines": [
+            {
+              "extractLine": 6803,
+              "verbatim": "ok 6803 - B05 adjusted aliases cannot cross the original execution boundary at dataset, security or bar level"
+            }
+          ]
+        },
+        {
+          "title": "B05 conflicting raw and adjusted aliases are rejected by every original fill and replay consumer",
+          "exactPassLines": [
+            {
+              "extractLine": 6804,
+              "verbatim": "ok 6804 - B05 conflicting raw and adjusted aliases are rejected by every original fill and replay consumer"
+            }
+          ]
+        },
+        {
+          "title": "re-sealing a stored replay with newly declared adjusted history cannot bypass restore checks",
+          "exactPassLines": [
+            {
+              "extractLine": 6805,
+              "verbatim": "ok 6805 - re-sealing a stored replay with newly declared adjusted history cannot bypass restore checks"
+            }
+          ]
+        }
+      ],
+      "limits": "literal declarations only; no new test execution or dynamic/nested exhaustive claim"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/stage4-paper-account-http.test.js",
+      "bytes": 12708,
+      "sha256": "e90cf9dd71e85f25f7a2c8dd8d234abd500b7e12960aae91e99bb4037c133b92",
+      "gitBlob": "3d9afbd68874f31dc336ef3eedf398438895966a",
+      "literalTestBindings": [
+        {
+          "title": "G01/G02 actual HTTP order-to-ledger consumer preserves partial-fill evidence and exact weighted price across legacy reads",
+          "exactPassLines": [
+            {
+              "extractLine": 14079,
+              "verbatim": "ok 14079 - G01/G02 actual HTTP order-to-ledger consumer preserves partial-fill evidence and exact weighted price across legacy reads"
+            }
+          ]
+        },
+        {
+          "title": "B01/B08 original HTTP reconciliation carries dated public-rule references without private/account writes or rule approval",
+          "exactPassLines": [
+            {
+              "extractLine": 14080,
+              "verbatim": "ok 14080 - B01/B08 original HTTP reconciliation carries dated public-rule references without private/account writes or rule approval"
+            }
+          ]
+        },
+        {
+          "title": "B07/G01/G02/G03/G04/G08 actual HTTP multiday partial fills conserve fees, FIFO basis, reservations, rights and odd-lot exits",
+          "exactPassLines": [
+            {
+              "extractLine": 14081,
+              "verbatim": "ok 14081 - B07/G01/G02/G03/G04/G08 actual HTTP multiday partial fills conserve fees, FIFO basis, reservations, rights and odd-lot exits"
+            }
+          ]
+        }
+      ],
+      "limits": "literal declarations only; no new test execution or dynamic/nested exhaustive claim"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/stage4-account-g08-recovery-http.test.js",
+      "bytes": 17211,
+      "sha256": "7edd9cfaeb6741c2aa7520e326a78e55ae1fbd19e049e1d1d413bb1050e8c2cf",
+      "gitBlob": "ca1df436f080118782eb98700a7670630b69ffa5",
+      "literalTestBindings": [
+        {
+          "title": "G08 original HTTP restart retains partial fills, dated fee versions and only settled cash/share rights",
+          "exactPassLines": [
+            {
+              "extractLine": 14027,
+              "verbatim": "ok 14027 - G08 original HTTP restart retains partial fills, dated fee versions and only settled cash/share rights"
+            }
+          ]
+        },
+        {
+          "title": "G08 original HTTP rejects one-cent settlement contradictions before posting and conserves realized cash after restart",
+          "exactPassLines": [
+            {
+              "extractLine": 14028,
+              "verbatim": "ok 14028 - G08 original HTTP rejects one-cent settlement contradictions before posting and conserves realized cash after restart"
+            }
+          ]
+        },
+        {
+          "title": "new authority initialization rejects half-cent capital without creating a file and preserves exact cent boundaries",
+          "exactPassLines": [
+            {
+              "extractLine": 14031,
+              "verbatim": "ok 14031 - new authority initialization rejects half-cent capital without creating a file and preserves exact cent boundaries"
+            }
+          ]
+        },
+        {
+          "title": "original HTTP preserves a proved old half-cent opening and blocks subsequent writes without guessing its adjustment",
+          "exactPassLines": [
+            {
+              "extractLine": 14032,
+              "verbatim": "ok 14032 - original HTTP preserves a proved old half-cent opening and blocks subsequent writes without guessing its adjustment"
+            }
+          ]
+        }
+      ],
+      "limits": "literal declarations only; no new test execution or dynamic/nested exhaustive claim"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/fayo-a-trading-fee-integrity.test.js",
+      "bytes": 5106,
+      "sha256": "27e55afbc10ce814c34b188f241e9576110ad72b2bf13ebc10090558f384a70b",
+      "gitBlob": "504d3a97bd000c3aeeefd87f0a764e91544761ce",
+      "literalTestBindings": [
+        {
+          "title": "original fill policy preserves total-once rounding and affordability",
+          "exactPassLines": [
+            {
+              "extractLine": 4049,
+              "verbatim": "ok 4049 - original fill policy preserves total-once rounding and affordability"
+            }
+          ]
+        },
+        {
+          "title": "valid order-day fills retain minimum once and sum to the one-fill target",
+          "exactPassLines": [
+            {
+              "extractLine": 4050,
+              "verbatim": "ok 4050 - valid order-day fills retain minimum once and sum to the one-fill target"
+            }
+          ]
+        },
+        {
+          "title": "other day or explicitly different version does not consume current minimum; non-fill events ignored",
+          "exactPassLines": [
+            {
+              "extractLine": 4051,
+              "verbatim": "ok 4051 - other day or explicitly different version does not consume current minimum; non-fill events ignored"
+            }
+          ]
+        },
+        {
+          "title": "compatibility: calculator accepts dated minimal fee rows without optional event fields",
+          "exactPassLines": [
+            {
+              "extractLine": 4052,
+              "verbatim": "ok 4052 - compatibility: calculator accepts dated minimal fee rows without optional event fields"
+            }
+          ]
+        },
+        {
+          "title": "inflated prior total cannot become a negative incremental fee",
+          "exactPassLines": [
+            {
+              "extractLine": 4053,
+              "verbatim": "ok 4053 - inflated prior total cannot become a negative incremental fee"
+            }
+          ]
+        },
+        {
+          "title": "understated total and components are rejected rather than silently charged in a later fill",
+          "exactPassLines": [
+            {
+              "extractLine": 4054,
+              "verbatim": "ok 4054 - understated total and components are rejected rather than silently charged in a later fill"
+            }
+          ]
+        },
+        {
+          "title": "same-day fill missing fee evidence or version is unknown, not a fresh minimum",
+          "exactPassLines": [
+            {
+              "extractLine": 4055,
+              "verbatim": "ok 4055 - same-day fill missing fee evidence or version is unknown, not a fresh minimum"
+            }
+          ]
+        },
+        {
+          "title": "fill with unknown or future trade date cannot be treated as unrelated history",
+          "exactPassLines": [
+            {
+              "extractLine": 4056,
+              "verbatim": "ok 4056 - fill with unknown or future trade date cannot be treated as unrelated history"
+            }
+          ]
+        },
+        {
+          "title": "duplicate same-day event identity is rejected even at zero fee rates",
+          "exactPassLines": [
+            {
+              "extractLine": 4057,
+              "verbatim": "ok 4057 - duplicate same-day event identity is rejected even at zero fee rates"
+            }
+          ]
+        },
+        {
+          "title": "fee gross is bound to provided fill quantity and price, and fee to total",
+          "exactPassLines": [
+            {
+              "extractLine": 4058,
+              "verbatim": "ok 4058 - fee gross is bound to provided fill quantity and price, and fee to total"
+            }
+          ]
+        },
+        {
+          "title": "fractional-cent prior components and false rounding adjustment fail closed",
+          "exactPassLines": [
+            {
+              "extractLine": 4059,
+              "verbatim": "ok 4059 - fractional-cent prior components and false rounding adjustment fail closed"
+            }
+          ]
+        },
+        {
+          "title": "unsafe monetary range is rejected before any non-finite or unsafe-cent result escapes",
+          "exactPassLines": [
+            {
+              "extractLine": 4060,
+              "verbatim": "ok 4060 - unsafe monetary range is rejected before any non-finite or unsafe-cent result escapes"
+            }
+          ]
+        },
+        {
+          "title": "non-fill events cannot be credited as fills and same-version fee metadata must agree",
+          "exactPassLines": [
+            {
+              "extractLine": 4061,
+              "verbatim": "ok 4061 - non-fill events cannot be credited as fills and same-version fee metadata must agree"
+            }
+          ]
+        },
+        {
+          "title": "dated schedule and its known-at boundary retain original behavior",
+          "exactPassLines": [
+            {
+              "extractLine": 4062,
+              "verbatim": "ok 4062 - dated schedule and its known-at boundary retain original behavior"
+            }
+          ]
+        }
+      ],
+      "limits": "literal declarations only; no new test execution or dynamic/nested exhaustive claim"
+    }
+  ],
+  "sourceBindings": [
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/core/strategy-portfolio-lab.js",
+      "bytes": 34872,
+      "sha256": "fa1ccc54df71ffe9582d47f10dfe4221e8ea287137a80372dbc23748b65324ea",
+      "gitBlob": "fb47d1ed0ea2c5c1bc5fc585741943b1592e0c6f"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/core/unified-strategy-project.js",
+      "bytes": 3037,
+      "sha256": "38235f7acc8149a349b2024ac1ea8920d2ec911afa1fc405b43ded2131506512",
+      "gitBlob": "70762f7cd6dada13a3f46dd559495ab64ea7156a"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/core/paper-replay.js",
+      "bytes": 14600,
+      "sha256": "3f68596004903839bd1cd0c78d1798e34daca28fbe7ed93ae11e34d11eba0c79",
+      "gitBlob": "d5766e11e8aee53e9d83c46fc959d4463508e487"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/core/paper-session.js",
+      "bytes": 13927,
+      "sha256": "30ca3a33e023af498cb2a1817f872ced0e6b8fb8ebfb5147053b479e04cad39b",
+      "gitBlob": "4a1685489d8b49dc448f47133c3982df49b201dd"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/core/execution-risk.js",
+      "bytes": 1685,
+      "sha256": "7b887aa586fcfa71a7688f9a2b46ede541abb19e1ee8a1e1a10843cd1a3adb51",
+      "gitBlob": "a7027f8ae0d1c0b1481dc8e5cfae0c3bcb22aed2"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/core/trading-calendar.js",
+      "bytes": 1875,
+      "sha256": "c09992f58875ed69fde2f062f5bf2e94ec872dde22549a02361d73e61e0c2162",
+      "gitBlob": "840e6f3061ffed3ca80e4e38dab46b92c450dcf5"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/core/paper-application-service.js",
+      "bytes": 49141,
+      "sha256": "68affc58b4516615dcddf8785c0a59239a799f072b1cd9be6c1caa4bc990da80",
+      "gitBlob": "b8ae631ba4b9a61fc3eaf4e84c3a5e6b445560ff"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/core/paper-account-ledger.js",
+      "bytes": 12054,
+      "sha256": "fab806a206f961fcca2820cb9b79024de9b185390a3c80d3154dff072ded06d4",
+      "gitBlob": "bb436fe5183539c988f4e876f6bd260df9dedb09"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/core/trading-fees.js",
+      "bytes": 7559,
+      "sha256": "c7b73f8c91aef8f68eaa9b268f085d71d0b1f9acde844d9648149cb7f594b94c",
+      "gitBlob": "c71b94d9afeb06476d1ac03ccc7def512902e624"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/strategy/historical-session.js",
+      "bytes": 9049,
+      "sha256": "eb841fc765fa98b7834d69b36c62c242d1bee8a57825be21829d0564ced37bd9",
+      "gitBlob": "8c50a12bbed1e4d88a0b446f0ddfa6303f0bc58e"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/strategy/position-ledger-backtest.js",
+      "bytes": 14307,
+      "sha256": "71a4e83248a1779e0d6d0aceb86624c2e67dab3b4274d0866ee38e35c24cab13",
+      "gitBlob": "c6b4e53e3e817d55f6c31a5b3bc469bef6ab2af7"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/strategy/research-v2-position-ledger-backtest.js",
+      "bytes": 18284,
+      "sha256": "d58d5bb29fb456971bec7852e95601532f7211f43d18e623782628fb3a08c254",
+      "gitBlob": "e9c197fb8ed3bc192b584c4a5d20792906f3dbe6"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/core/a-share-price-limit.js",
+      "bytes": 5134,
+      "sha256": "b278889dd40abfa1d5988bbb343c50466668c2ddc27b4c71079df24df6af1dfc",
+      "gitBlob": "078c97faf0fe0e3750044b91c4d66a863496b66c"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/core/corporate-settlements.js",
+      "bytes": 9847,
+      "sha256": "63206b52ff2b8d9e2b310c0cc3399f9ebad11391685f05479f36ed798ca4ada1",
+      "gitBlob": "3b1992173780d6d260fac94f5705a7aa4987f07e"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/core/common-entry-risk.js",
+      "bytes": 5745,
+      "sha256": "a253e77ecf96ea2fb1fafa3548630108741040fb9d617fea8e323c2a85094036",
+      "gitBlob": "23a6108d6d60c556a808d4001f19dfbf1385bc84"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/core/portfolio-risk-gate.js",
+      "bytes": 2020,
+      "sha256": "f7f2404c3da8ee740204b86626568be3723028ef2c87a8f1872f86d079cbfd04",
+      "gitBlob": "1c295345557800fd1cbd282473ff1c3f92b55924"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/core/paper-order-state-machine.js",
+      "bytes": 6514,
+      "sha256": "c076484a8f6ed28fa6e00ada21d3891e235320f1e33923087b439d1e1e108442",
+      "gitBlob": "05b87c4fbc84c2aabd09c8510d654f67b3dc8d61"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/core/paper-fill-evidence.js",
+      "bytes": 7412,
+      "sha256": "d430d2e53daff8967fda7367e155cf8d83d7ac83aa3b47d0a80a3672a6c7361f",
+      "gitBlob": "30b439b0f4dda5ef9d1badd05426b12b34f8de87"
+    }
+  ],
+  "referenceBindings": [
+    {
+      "commit": "ff0cf4b33c2ff7279821694e2d90ab623d9d20a6",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/integration-1010-merged.json",
+      "bytes": 11689,
+      "sha256": "974c761ff5a3943b94306795a7757b801ba3f5084d7918d8106e2f2d4058a296",
+      "gitBlob": "b7b6eadb89df4d02f4070c3d806ba933c84a6dab"
+    },
+    {
+      "commit": "38b8ec13883fd9f8df035f564a47698254d2c050",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/CAPACITY.md",
+      "bytes": 3467,
+      "sha256": "6de38f71242b4a2bd0d8703b4f3d4700ce6b49ef93e4c3e7d865b5c315244c54",
+      "gitBlob": "5d6feecc95fa54df24b3cff25d6ecd154cbdbb67"
+    },
+    {
+      "commit": "38b8ec13883fd9f8df035f564a47698254d2c050",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+      "bytes": 30750,
+      "sha256": "a19f7c94f5778d84bf744136e4c0d43d0350b14cf4ccda6027fb3dc14eb4e59f",
+      "gitBlob": "f4d116e4780ca44dfc43f832500486202909586c"
+    },
+    {
+      "commit": "38b8ec13883fd9f8df035f564a47698254d2c050",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
+      "bytes": 737,
+      "sha256": "82c8da51271cac62343568fd1129ae2d48ccb6d4f1cc6451856bb777c5a09d3f",
+      "gitBlob": "e40daa223d101bac05995794534593447542482b"
+    }
+  ],
+  "ci": {
+    "jobUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/48746821447/job/149852928363",
+    "originalTests": 15331,
+    "originalPassed": 15331,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "originalBackendTotals": {
+      "tests": 15331,
+      "passed": 15331,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "topLevelPlan": 15319,
+      "nestedTests": 12,
+      "jobUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/48746821447/job/149852928363",
+      "verbatimTotals": [
+        "2026-12-11T08:49:50.4638537Z # tests 15331",
+        "2026-12-11T08:49:50.4638862Z # pass 15331",
+        "2026-12-11T08:49:50.4639021Z # fail 0",
+        "2026-12-11T08:49:50.4639172Z # cancelled 0",
+        "2026-12-11T08:49:50.4639339Z # skipped 0"
+      ]
+    },
+    "passedExtractPath": "/workspace/scratch/e10-main-passed-lines.txt",
+    "passedExtractSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13",
+    "selectedLiteralTitles": 122,
+    "limitations": "selected original literal pass lines plus fixed ff0 receipt; not fresh CI or independent authentication of full remote log"
+  },
+  "controls": [
+    {
+      "id": "t-plus-one",
+      "items": [
+        "36.a",
+        "39"
+      ],
+      "sources": [
+        "core/strategy-portfolio-lab",
+        "core/paper-account-ledger",
+        "core/paper-application-service"
+      ],
+      "tests": [
+        "strategy-portfolio-lab",
+        "paper-account-ledger",
+        "paper-application-service",
+        "stage4-paper-account-http"
+      ],
+      "verifiedAssertion": "原14452：31日收盘pass→32日开盘买→33日卖，unknown不交易；9218/9246：同日卖拒绝且文件不变，次日卖账实守恒；14081：原HTTP多日批次/冻结可卖数量。",
+      "reusable": "t收盘→下一所给session开盘、普通购买批次T+1与卖出预留为已有控制。",
+      "notCovered": "fixture自然日期不是认证交易日历；不是全证券T+0/T+1制度表；没有真实券商撮合。"
+    },
+    {
+      "id": "limit-nonfill",
+      "items": [
+        "36.b",
+        "12",
+        "13"
+      ],
+      "sources": [
+        "strategy/historical-session",
+        "core/strategy-portfolio-lab",
+        "core/paper-application-service"
+      ],
+      "tests": [
+        "strategy-portfolio-opening-limits",
+        "ledger-opening-limit-causality",
+        "phase4-execution-limit-integrity",
+        "stage4-paper-account-http"
+      ],
+      "verifiedAssertion": "14472/14473及原ledger opening测试：买入开盘触上限、卖出开盘触下限即阻止，盘中后来解锁不补造开盘成交；9876–79：无效相反侧/矛盾限价和越界开盘拒绝；14081真实HTTP拒绝上界quote且文件不变。",
+      "reusable": "已有严格的不可成交拒绝路径，低于/高于相应界内的纸面委托仍走原模型。",
+      "notCovered": "现代手工fill对两个边界均拒绝，是保守限制；日线模型只限对应买/卖方向。都没有盘口队列、排队份额/撤单和千股涨跌停真实覆盖。"
+    },
+    {
+      "id": "historical-status",
+      "items": [
+        "36.c",
+        "39"
+      ],
+      "sources": [
+        "strategy/historical-session",
+        "core/strategy-portfolio-lab"
+      ],
+      "tests": [
+        "strategy-portfolio-daily-state",
+        "strategy-portfolio-lab",
+        "daily-execution-bounds"
+      ],
+      "verifiedAssertion": "14448–51：逐日ST/停牌状态优先，显式null不借当前宽松值；历史停牌阻止退出，原持仓保留至下一可交易session；2172/14454保留受阻头寸。",
+      "reusable": "历史状态拒绝/受阻续持，不把无法卖出变成已退出。",
+      "notCovered": "缺省旧状态仍有未认证stock级fallback；不能拿今天ST、停牌或名称认证过去，也不能凭零量自行认定真实停牌。"
+    },
+    {
+      "id": "security-and-special-session",
+      "items": [
+        "36.d",
+        "36.h"
+      ],
+      "sources": [
+        "strategy/historical-session",
+        "core/a-share-price-limit",
+        "core/trading-fees",
+        "core/paper-application-service"
+      ],
+      "tests": [
+        "strategy-portfolio-opening-limits",
+        "phase4-execution-limit-integrity",
+        "a-share-price-limit-b"
+      ],
+      "verifiedAssertion": "14475/9886：noPriceLimit或ipoNoLimit明确unsupported；17–20：B02整数分/制度日期/板块边界测试；historical-session只导入roundToTickCents/minimumChangeApplies，并保留caller百分比。",
+      "reusable": "明确特殊无涨跌幅日不能进入有限限价模型；实际给定日期/证券制度和分价可复用原边界函数。",
+      "notCovered": "B02率表测试不是回放完整消费证明；历史默认main10/chinext20/star20/bse30与ST5并非完整逐时期规则。现代服务仅原100/科创最小200股范围，native全局lotSize默认100；不认证基金、ETF、转债、所有证券或IPO特殊撮合。"
+    },
+    {
+      "id": "fees",
+      "items": [
+        "36.e"
+      ],
+      "sources": [
+        "core/trading-fees",
+        "core/paper-application-service",
+        "core/strategy-portfolio-lab"
+      ],
+      "tests": [
+        "dated-fees-common-risk",
+        "fayo-a-trading-fee-integrity",
+        "strategy-portfolio-lab",
+        "stage4-account-g08-recovery-http"
+      ],
+      "verifiedAssertion": "2337/2340/2343：生效边界、最低佣金、转让费、版本证据与原研究ledger实际接线；14460：佣金进入可买数量；14027：重启/跨日按原费率版本累计，旧事件不改；原fee完整性测试拒绝虚假先前费用抵扣。",
+      "reusable": "tradingFees/maxAffordableQuantity、现代权威服务配置和历史版本冻结可直接复用，费率knownAt晚于当日开盘会拒绝。",
+      "notCovered": "测试费率为fixture，不是已认证券商/历史法定完整费率；无schedule仍用明确默认。参数存在不等于合法费率已取得。"
+    },
+    {
+      "id": "slippage",
+      "items": [
+        "36.f"
+      ],
+      "sources": [
+        "core/strategy-portfolio-lab",
+        "strategy/position-ledger-backtest",
+        "core/paper-replay"
+      ],
+      "tests": [
+        "strategy-portfolio-opening-limits",
+        "daily-execution-bounds"
+      ],
+      "verifiedAssertion": "14476/2171：原开盘价±slippageBps后夹到已给涨跌停边界，保存executionCertified=false；非观测到的逐单滑点。",
+      "reusable": "可做预声明费用/滑点参数敏感性，保原不可成交开盘拒绝。",
+      "notCovered": "夹到边界价格不证明可排队成交；没有盘口冲击/实际成交校准；现代手工服务按核验quote成交而不是另估一套slippage模型。"
+    },
+    {
+      "id": "capacity",
+      "items": [
+        "36.g",
+        "12",
+        "13"
+      ],
+      "sources": [
+        "core/execution-risk",
+        "core/strategy-portfolio-lab",
+        "core/paper-application-service"
+      ],
+      "tests": [
+        "strategy-portfolio-liquidity",
+        "phase4-execution-limit-integrity",
+        "paper-application-service"
+      ],
+      "verifiedAssertion": "14461–71：前日股数参与率、显式unknown单位拒绝、小于一手拒绝、部分退出成本/现金守恒、按成交片段收最低佣金及费用不得透支；9244：同日容量已用量不能再次fill。",
+      "reusable": "日线executionCapacity为逐委托前日近似；现代服务按当前quote股数量及本账户同日同证券已成交累计量限制部分fill。原CAPACITY研究1071行已完成，只引用不重算。",
+      "notCovered": "未配置参与率时日线原数量保持，不代表实际足量；无amount的成交额门禁是未知/不足。前日量不保证次日成交，现代quote也非订单簿或全市场容量。"
+    },
+    {
+      "id": "risk-exit",
+      "items": [
+        "39",
+        "36.a",
+        "36.b",
+        "36.c"
+      ],
+      "sources": [
+        "core/strategy-portfolio-lab",
+        "core/paper-replay",
+        "core/portfolio-risk-gate",
+        "core/common-entry-risk"
+      ],
+      "tests": [
+        "portfolio-risk-linkage",
+        "strategy-portfolio-daily-state",
+        "strategy-portfolio-liquidity",
+        "dated-fees-common-risk"
+      ],
+      "verifiedAssertion": "原风险链接测试修改同日未来价格不改先前订单，回撤/日亏暂停仅读前收；2338/2341/2342包含pending、缺估值拒绝、fill重核和前日风险时点；原停牌/限价/容量受阻不删除持仓。",
+      "reusable": "native固定一session持有，前收触止损只改变退出reason，仍须下一开盘通过成交约束；legacy另有前收止损或不在picks的再平衡；现代卖出保T+1且不被新增买入门禁阻断。",
+      "notCovered": "native不是可配置全套持有期/技术/板块退出策略；停止新买不等于已清仓；分钟突然跳水/通知延迟、真实强平、实际退出效果未证明。"
+    },
+    {
+      "id": "calendar-and-basis",
+      "items": [
+        "36",
+        "39"
+      ],
+      "sources": [
+        "core/trading-calendar",
+        "strategy/position-ledger-backtest",
+        "core/paper-application-service"
+      ],
+      "tests": [
+        "calendar-contract-reuse",
+        "historical-execution-price-basis",
+        "paper-application-service"
+      ],
+      "verifiedAssertion": "createTradingCalendar严格覆盖每个自然日并assertDates校验连续open sessions；calendar-contract-reuse测试拒绝非法日期；9247原服务缺日历或过期quote无写入；原price-basis测试禁止复权价进入成交/权益。",
+      "reusable": "明确日历+未复权执行价+状态占位可准备日线规则输入；现代服务必须calendar.isOpen，日线ledger可声明tradingDates。",
+      "notCovered": "calendar元数据verifiedExternal=false；assertDates逻辑存在并非本包已额外实跑所有日历条件。native仅validateDataset日期同形，不自动接入完整交易所日历；fixture自然日期不可认证交易日。"
+    },
+    {
+      "id": "settlements-and-http",
+      "items": [
+        "36",
+        "39"
+      ],
+      "sources": [
+        "core/corporate-settlements",
+        "core/paper-application-service",
+        "core/paper-account-ledger",
+        "core/strategy-portfolio-lab"
+      ],
+      "tests": [
+        "corporate-settlements",
+        "stage4-paper-account-http",
+        "stage4-account-g08-recovery-http"
+      ],
+      "verifiedAssertion": "2094–97/2100：现金/送股不同到期、FIFO成本、配股/退市、已授权送股可卖日、零股必须清全仓且不绕T+1；14081真实原HTTP跨日多批费用/预留/权益/零股守恒；14027原full server重启保旧事件与仅到账权益。",
+      "reusable": "现代createPaperApplicationService与applyResearchSettlements可直接接原证据；native要求四体系分别结算数组，不能把共享结算借给独立账户。",
+      "notCovered": "imported/fixture是测试输入标签，不等于外部已认证公司行为；有接线不代表已有合法完整历史事件及实际到账凭据。"
+    }
+  ],
+  "binderPreflight": {
+    "exitCode": 1,
+    "evidenceFilesCreated": false,
+    "newNodeOrMarketRuns": 0,
+    "cause": "literal title extractor also consumed a dynamic test title prefix; exact pass lookup rejected G08 original HTTP reads before writing evidence",
+    "errorRecording": "transcribed tool-return AssertionError, not captured raw stderr",
+    "oldToolSha256": "b7f7d7cbbd8ecbf49931aa13fe7c83052cfc64853776483ee5d98d385aa3f979",
+    "oldToolPrivateGzipSha256": "54a95ae9b5f4db797a46a5af55b1f3cb0df1a65d6d6024dee88f2278f1cf2f35",
+    "repair": "only bind a literal followed by comma; dynamic cases remain uncounted, not fabricated pass lines"
+  },
+  "coreRulesChanged": false,
+  "parametersChanged": false,
+  "newNodeRuns": 0,
+  "newMarketCalculations": 0,
+  "newAccountOrTradingRuns": 0,
+  "realFillCertified": false,
+  "fullSecuritiesCoverageCertified": false,
+  "thousandLimitScenarioCertified": false,
+  "newMatureEffectSamples": 0,
+  "canTrade": false,
+  "canNotify": false,
+  "checkerSha256": "6d48f7f60e3df3cc6c8928f8dc7bc4623d44416da1483b0e792084248c805c84",
+  "markdownSha256": "41d0fdbcdf70db51167574a42c7e18aa9308e9c872a538eeab2d6dda099a7a23"
+}
