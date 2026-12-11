@@ -50,28 +50,35 @@ function nodeGetBytes(url, timeout = 10000, headers = {}) {
   }
   return marketRequests.run(url, attempt => new Promise((resolve, reject) => {
     attempt?.start('node-https');
-    const req = https.get(url, {
+    let req,timer,settled=false;
+    const finish=(error,bytes)=>{if(settled)return;settled=true;clearTimeout(timer);error?reject(error):resolve(bytes);};
+    const abort=error=>{finish(error);req?.destroy(error);};
+    // Socket idle timeouts do not bound a lookup or connection that never
+    // obtains a socket. Keep the original budget for the complete attempt.
+    timer=setTimeout(()=>abort(new Error('market timeout')),timeout);
+    try{req = https.get(url, {
       family: 4, agent: EM_AGENT, headers, timeout
     }, res => {
       attempt?.response(res.statusCode);
       try { checkMarketResponse(url, res.statusCode, res.headers); }
-      catch (e) { res.resume(); req.destroy(); reject(e); return; }
+      catch (e) { res.resume(); abort(e); return; }
       if (res.statusCode < 200 || res.statusCode >= 300) {
-        res.resume(); req.destroy(); reject(new Error('market HTTP ' + res.statusCode)); return;
+        res.resume(); abort(new Error('market HTTP ' + res.statusCode)); return;
       }
       const chunks = [];
       let size = 0;
       res.on('data', d => {
+        if(settled)return;
         size += d.length;
-        if (size > 8e6) { const error = new Error('market response too large'); reject(error); req.destroy(error); return; }
+        if (size > 8e6) { abort(new Error('market response too large')); return; }
         chunks.push(d);
       });
-      res.on('error', reject);
-      res.on('aborted', () => reject(new Error('market response aborted')));
-      res.on('end', () => resolve(Buffer.concat(chunks)));
-    });
-    req.on('timeout', () => { req.destroy(new Error('market timeout')); });
-    req.on('error', reject);
+      res.on('error', error=>finish(error));
+      res.on('aborted', () => finish(new Error('market response aborted')));
+      res.on('end', () => {if(!settled)finish(null,Buffer.concat(chunks));});
+    });}catch(error){finish(error);return;}
+    req.on('timeout', () => abort(new Error('market timeout')));
+    req.on('error', error=>finish(error));
   }));
 }
 async function doGet(url, timeout = 10000) {
@@ -175,10 +182,13 @@ async function fetchAllStocksOnce() {
   // ① 首选：新浪全A（含北交所，全量、稳定）
   try {
     const s = await fetchAllStocksSina();
-    if (s && s.length >= FULL_MIN_OK) { saveUniverse(s.map(x => x.code)); return s; }
+    // This endpoint supplies a security list and undated price observations.
+    // Complete coverage does not supply an original quote clock. Keep the
+    // list for scope and let the existing independent quote fallback run.
+    if (s && s.length >= FULL_MIN_OK) saveUniverse(s.map(x => x.code));
     if (s && s.length) {
       best = s;
-      console.error('[em] 新浪全A仅 ' + s.length + ' 只（不足' + FULL_MIN_OK + '），转东财兜底');
+      if(s.length<FULL_MIN_OK)console.error('[em] 新浪全A仅 ' + s.length + ' 只（不足' + FULL_MIN_OK + '），转东财兜底');
     }
   } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') restriction ||= e; console.error('[em] 新浪全A异常，转东财:', e && e.message); }
 
@@ -301,6 +311,8 @@ async function fetchAllStocksTx(base, universeRows = base) {
   // Reuse only native, current quote rows. Unknown-date list prices still need a quote.
   const emMap = new Map();
   for (const x of (base || [])) emMap.set(x.code, x);
+  const originalMap = new Map();
+  for(const row of [...(universeRows||[]),...(base||[])])if(validCode(row?.code))originalMap.set(row.code,row);
   const now = Date.now();
   const quotes = new Map();
   for (const code of codes) {
@@ -313,8 +325,10 @@ async function fetchAllStocksTx(base, universeRows = base) {
   for (const row of rows || []) if (!quotes.has(row.code)) quotes.set(row.code, row);
   // Retained row stamps never change. Reassess freshness after all batches finish.
   const completedAt = Date.now();
-  return codes.filter(code => quotes.has(code)).map(code => {
-    const r = quotes.get(code);
+  return codes.filter(code => quotes.has(code)||originalMap.has(code)).map(code => {
+    // Missing quotes remain original observations, with their own unknown or
+    // stale clock. Never shrink the scanned scope or borrow a sibling's time.
+    const r = quotes.get(code)||originalMap.get(code);
     const current = batchQuoteAtPublication(r, completedAt);
     // The full-A display keeps the dated contradictory observation, without
     // renewing its quality or use permissions at a later publication time.
