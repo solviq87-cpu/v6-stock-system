@@ -26,3 +26,5 @@
 - 准确候选的原完整CI/browser/逐提交/覆盖/审查仍须真实通过后才正常合并；本地16项不代全量组合门禁。C仍唯一核心集成协调与生产发布者。18域/严格前置/保新无损回滚、正式送达/盘中时效/自然成熟及真机仍依原32章条件，不因收尾签通过。
 
 回退只撤本次原研究修复/静态展示及对应SW，保留所有原件、失败、旧新合法数据与各线历史，不删除分支，不动账户、配置、凭据或生产档案。零新增费用。
+
+Shallow-checkout correction: the new source-identity test reads the six original tracked result/receipt files directly and compares exact bytes to the sealed public catalogue. It no longer requires a historical Git object in a depth-one Actions checkout. The developer packaging verifier still validates the fixed original commit; no result, receipt, trust decision or source hash changed. Both changed tests passed locally.

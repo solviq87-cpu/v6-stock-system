@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
 import {SEALED_RESEARCH} from '../public/nova/sealed-research-data.mjs';
 import {readSealedResearch} from '../public/nova/sealed-research-catalogue.mjs';
 import {researchDigest,publicationScope} from '../public/nova/published-research-contract.mjs';
 
-test('three actual sealed studies retain complete original Git bytes, numbers and independent receipts without recomputation',async()=>{
+test('three actual sealed studies retain complete original source bytes, numbers and independent receipts without recomputation',async()=>{
  assert.deepEqual(SEALED_RESEARCH.map(x=>x.id),['QS-PRICE-DISTRIBUTION-01','QS-PRICE-VOLUME-01','QS-PRICE-SOURCE-01']);
  for(const entry of SEALED_RESEARCH){
-  assert.equal(entry.body,execFileSync('git',['show',entry.sourceCommit+':'+entry.sourcePath],{encoding:'utf8'}));
-  assert.equal(entry.receipt,execFileSync('git',['show',entry.sourceCommit+':'+entry.receiptPath],{encoding:'utf8'}));
+  assert.equal(entry.body,readFileSync(new URL('../../'+entry.sourcePath,import.meta.url),'utf8'));
+  assert.equal(entry.receipt,readFileSync(new URL('../../'+entry.receiptPath,import.meta.url),'utf8'));
   const original=structuredClone(entry),r=await readSealedResearch(entry);assert.deepEqual(entry,original);
   assert.equal(r.result.coverage.independentMatureEffectSamples,0);assert.equal(r.result.canTrade,false);assert.equal(r.result.canNotify,false);
   assert.equal(publicationScope(r,{symbol:'600001',asOf:r.knownAt}),'different-security');
