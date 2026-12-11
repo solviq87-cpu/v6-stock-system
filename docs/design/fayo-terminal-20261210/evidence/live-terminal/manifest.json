@@ -1,0 +1,60 @@
+{
+  "scope": "isolated synthetic QA, no production/account/delivery/device certification",
+  "files": [
+    {
+      "file": "browser-contracts.json",
+      "sha256": "63df2dff854cebc9c677c0ad7e31c59872061863e5930939bd2365c912749a62",
+      "bytes": 1305
+    },
+    {
+      "file": "build.json",
+      "sha256": "ed6442a7ce284c04a969e6eac8dd7fd70c004fd2463e12be685c9546cf9638ed",
+      "bytes": 18340
+    },
+    {
+      "file": "contrast-36.json",
+      "sha256": "b5d8e8106304c1f2e895d523f82b9ebd07bc6c2a46fdac0b3dd584b7b5751887",
+      "bytes": 5167
+    },
+    {
+      "file": "prior-native-failures.json",
+      "sha256": "6cc3d6ea7e3803411390bc1ac76ab7fb1577ea5b2129e8a29656925007ce2a4b",
+      "bytes": 7367
+    },
+    {
+      "file": "radar-native.json",
+      "sha256": "72dead0d5712127e18ec681a4e1e4a92ba0e6b0f1683d11b1f7a2dc99d6ed34f",
+      "bytes": 773
+    },
+    {
+      "file": "research-terminal-1440-dark.png",
+      "sha256": "5fba4ecc6ed5c2d65c7dfec3c963d318b64f3232d600b077bdd22e6a2964374f",
+      "bytes": 884188
+    },
+    {
+      "file": "research-terminal-1440-light.png",
+      "sha256": "7bd9624679373868d220877a924bada4b8c86efc3b49ac18c68e06469166f285",
+      "bytes": 870589
+    },
+    {
+      "file": "research-terminal-390-dark.png",
+      "sha256": "0d9c61af2968a0f88971b4de0b06f6bbfd179880a6170cc2e7c62815f4bbc3d6",
+      "bytes": 756217
+    },
+    {
+      "file": "research-terminal-390-light.png",
+      "sha256": "23322fd560f3bc8cca5eed778897868e6ebf5bb3c9cd5f1b40716aa5c724d1b2",
+      "bytes": 736362
+    },
+    {
+      "file": "static-check.log",
+      "sha256": "271f5321f56af8d59f91700779054063d811cc8845d88e587666d7a8ba64b7e1",
+      "bytes": 3230
+    },
+    {
+      "file": "unit.log",
+      "sha256": "394e6bf68a09bc4d5317863678105c9dd172766013d9dfdccee8a8c805535383",
+      "bytes": 6057
+    }
+  ]
+}

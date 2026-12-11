@@ -17,20 +17,25 @@ class El{
    contains:token=>this.className.split(/\s+/).includes(token)
   };
  }
- append(...items){this.children.push(...items);}
- replaceChildren(...items){this.children=items;}
+ append(...items){for(const item of items){item?.remove?.();if(item&&typeof item==='object')item.parentNode=this;this.children.push(item);}}
+ remove(){if(this.parentNode){const p=this.parentNode;p.children=p.children.filter(item=>item!==this);this.parentNode=null;}}
+ insertBefore(item,before){if(item===before)return;item.remove?.();const i=this.children.indexOf(before);this.children.splice(i<0?this.children.length:i,0,item);item.parentNode=this;}
+ replaceChildren(...items){for(const item of this.children)if(item&&typeof item==='object')item.parentNode=null;this.children=[];this.append(...items);}
  addEventListener(name,handler){this.listeners[name]=handler;}
+ dispatchEvent(event){this.listeners[event.type]?.(event);return true;}
  setAttribute(key,value){this[key]=value;}
  get childElementCount(){return this.children.filter(x=>x.tag!=='text').length;}
  get firstElementChild(){return this.children.find(x=>x.tag!=='text');}
  querySelectorAll(selector){
   const all=this.children.flatMap(child=>[child,...(child.querySelectorAll?.('*')||[])]);
-  return selector==='*'?all:all.filter(child=>selector==='details'?child.tag==='details':selector==='details[open]'&&child.tag==='details'&&child.open);
+  return selector==='*'?all:all.filter(child=>selector.startsWith('.')?child.classList?.contains(selector.slice(1)):selector==='details'?child.tag==='details':selector==='details[open]'&&child.tag==='details'&&child.open);
  }
+ querySelector(selector){return this.querySelectorAll(selector)[0]||null;}
  contains(){return false;}
 }
 function dom({visibility}={}){
  global.Node=El;
+ global.window=new EventTarget();
  const doc=visibility===undefined?{}:new EventTarget();
  global.document=Object.assign(doc,{createElement:tag=>new El(tag),createElementNS:(_ns,tag)=>new El(tag),
   createTextNode:content=>Object.assign(new El('text'),{textContent:content})});
@@ -217,11 +222,11 @@ test('home previews three candidates from the same system picks list and links t
  }))];
  s.pool=[{code:'600110',name:'另一个交易日的备选池'}];
  const ctx=context(s),view=renderTerminalOverview(ctx);
- const summary=view.children.find(el=>el?.classList?.contains('fy-risk-summary'));
+ const summary=locate(view,el=>el?.classList?.contains('fy-risk-summary'));
  const research=locate(view,el=>el?.tag==='details'&&el?.className==='fy-home-research');
  assert.ok(summary,'the shared backend risk summary remains visible on the homepage');
- const regions=view.children.filter(el=>el?.classList?.contains('fy-home-section'));
- assert.deepEqual(regions.map(el=>el['aria-label']),['大盘一眼看','今日机会','风险与持仓'],'original three-region contract remains intact on the homepage');
+ const regions=view.querySelectorAll('*').filter(el=>el?.classList?.contains('fy-home-section'));
+ assert.deepEqual(regions.map(el=>el['aria-label']).sort(),['大盘一眼看','今日机会','风险与持仓'].sort(),'B workbench retains all three original business regions; order is user configurable');
  const holding=regions.find(el=>el?.classList?.contains('fy-home-risk'));
  assert.ok(holding,'original risk and holding evidence remain directly reachable');
  assert.ok(!locate(research,el=>el?.classList?.contains('fy-home-risk')),'do not duplicate original holdings under additional research');
@@ -238,7 +243,7 @@ test('home previews three candidates from the same system picks list and links t
  assert.ok(full,'full candidate workspace remains reachable');
  full.listeners.click();assert.deepEqual(ctx.navigations.at(-1),['opportunities','ranked']);
  await tick();
- assert.deepEqual(ctx.calls.map(call=>call.path).sort(),['/api/decision-center/account-summary','/api/risk-workbench?account=pool'],
+ assert.deepEqual(ctx.calls.map(call=>call.path).sort(),['/api/config','/api/decision-center/account-summary','/api/risk-workbench?account=pool'],
   'landing reads the shared account risk result and does not automatically load remote strategy pools');
  assert.ok(ctx.calls.every(call=>!call.options?.method||call.options.method==='GET'),'homepage risk read never mutates reminders or orders');
  ctx.controller.abort();
@@ -253,11 +258,11 @@ test('home risk summary waits for known visible document and does not revive a d
    assert.deepEqual(ctx.calls.map(call=>call.path),[],'unknown or backgrounded visibility must not read private risk');
    if(visibility!==undefined){
     doc.visibilityState='visible';doc.dispatchEvent(new Event('visibilitychange'));await tick();
-    assert.deepEqual(ctx.calls.map(call=>call.path),['/api/risk-workbench?account=pool']);
+    assert.deepEqual(ctx.calls.map(call=>call.path).sort(),['/api/config','/api/risk-workbench?account=pool']);
     doc.visibilityState='hidden';doc.dispatchEvent(new Event('visibilitychange'));
     ctx.controller.abort();
     doc.visibilityState='visible';doc.dispatchEvent(new Event('visibilitychange'));await tick();
-    assert.equal(ctx.calls.length,1,'disposed page must not resume the private request');
+    assert.equal(ctx.calls.length,2,'disposed page must not resume the private requests');
    }
   }finally{ctx.controller.abort();}
  }

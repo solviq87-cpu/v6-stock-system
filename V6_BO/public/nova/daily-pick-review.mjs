@@ -1,4 +1,5 @@
 import {h,dateTime,format ,createLocalRenderQueue} from './ui.js';
+import {createProducerReviewReadout} from './producer-review-readout.mjs';
 
 const labels={'calendar-unknown':'日历缺失','pending-close':'待收盘','missing-bar':'缺少同口径收盘档案',
  'awaiting-review':'等待后台回验','invalid-bar':'原始日线证据无效',conflict:'多个原始版本冲突','suspended-or-no-volume':'停牌或无成交',
@@ -168,7 +169,8 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
   detail.insertBefore(summary,filterBar);
   summary.textContent='展开读取冻结名单与后续走势';node=detail;
  }else node=h('section',{class:'fy-section fy-panel fy-pick-review','aria-label':'冻结名单与回验'},title,summary,detail);
- let data=null,sequence=0,limit=15,accountLimit=15,requested=linked?.day||'',busyRetry=null,caseOffset=0,reviewAsOf='';
+ let data=null,fullRead=false,sequence=0,limit=15,accountLimit=15,requested=linked?.day||'',busyRetry=null,caseOffset=0,reviewAsOf='';
+ const producers=createProducerReviewReadout(ctx);
  caseHistory.addEventListener('change',()=>{reviewAsOf=caseHistory.value;caseOffset=0;void refresh();});
  if(linked){day.value=requested;filter.value=linked.code;summary.textContent='同股冻结名单 · '+linked.code+' · '+requested+'；正在读取原档案。';}
 
@@ -180,6 +182,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
   body.replaceChildren();
   const account=accountReviewReadout(data?.accountReview,{limit:accountLimit,more:()=>{accountLimit+=15;redraw();}});
   if(account)body.append(account);
+  producers.update(data?.producerReview);body.append(producers.node);
   if(!data?.counts||!Array.isArray(data.rows)){filterStatus.textContent='冻结名单尚不可读取，记录数未知';return;}
   const diag=data.diagnostics;
   const evaluation=data.strategyEvaluation;
@@ -291,7 +294,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
     const entries=[['已冻结入选',c.selected,'selected'],['T+1 已回验',c.observed,'observed'],['上涨',c.up,'up'],['下跌',c.down,'down'],['持平',c.flat,'flat'],['未知',c.unknown,'unknown'],['待收盘',c.pending,'pending']];
     summary.replaceChildren(h('span',{class:'fy-review-count-scope'},(c.selected===null?'扫描覆盖不完整，入选总数未知；':'')+'T+1 统计仅限原冻结入选名单及留存时段，不代表交易收益。'),
      ...entries.map(([label,value,kind])=>h('span',{class:'fy-review-count','data-review-count':kind},h('span',{},label+' '),h('strong',{},value===null?'未知':String(value)))));
-   }else summary.textContent=data.counts?'冻结统计口径待核验，数量未知':data.status==='calendar-unknown'?'所属交易日历缺失':'当日没有冻结名单，入选数未知';
+   }else summary.textContent=data.counts?'冻结统计口径待核验，数量未知':data.status==='calendar-unknown'?'所属交易日历缺失':'后台正式决策当日没有冻结名单，入选数未知；独立策略发布在下方分别回验。';
    redraw();
  }
  async function refresh(attempt=0){
@@ -305,26 +308,28 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
    const query=params.toString(),response=await ctx.api('/api/decision-center/pick-review'+(query?'?'+query:''),{signal:ctx.signal});
    if(id!==sequence||ctx.signal?.aborted||ctx.role!=='edit')return;
    if(response?.ok!==true||!response.result||requested&&response.result.day!==requested)throw Error();
-   data=response.result;
+   data=response.result;fullRead=true;
    paint();
   }catch(error){
    if(id!==sequence||ctx.signal?.aborted)return;
-   data=null;redraw();const busy=error.body?.code==='WORKSPACE_BUSY';
+   data=null;fullRead=false;redraw();const busy=error.body?.code==='WORKSPACE_BUSY';
    summary.textContent=busy?'研究档案正在处理其他请求':'冻结名单读取失败';
    if(busy&&attempt<2&&detail.open){
     busyRetry=setTimeout(()=>{if(id===sequence&&detail.open&&!ctx.signal?.aborted)void refresh(attempt+1);},(attempt+1)*600);
    }else retry.hidden=false;
   }
  }
- day.addEventListener('change',()=>{requested=day.value;data=null;limit=15;accountLimit=15;caseOffset=0;reviewAsOf='';summary.textContent='正在读取所选日期';redraw();void refresh();});
+ day.addEventListener('change',()=>{requested=day.value;data=null;fullRead=false;limit=15;accountLimit=15;caseOffset=0;reviewAsOf='';summary.textContent='正在读取所选日期';redraw();void refresh();});
  filter.addEventListener('input',()=>{limit=15;redrawQueue.schedule();});
  for(const control of [roleFilter,stateFilter])control.addEventListener('change',()=>{limit=15;redraw();});
- detail.addEventListener('toggle',()=>{if(detail.open&&!Array.isArray(data?.rows))void refresh();else if(!detail.open)cancelRetry();});
+ // A state/account summary deliberately omits producer rows even when the
+ // central rows is []. Expanding it must read the original full API contract.
+ detail.addEventListener('toggle',()=>{if(detail.open&&!fullRead)void refresh();else if(!detail.open)cancelRetry();});
  detail.hidden=ctx.role!=='edit';
  if(linked&&!detail.hidden)detail.open=true;
  return {node,snapshot(value){
   if(ctx.role!=='edit'||ctx.signal?.aborted||requested||detail.open)return;
-  data=value||null;
+  data=value||null;fullRead=false;
   if(data)paint();else{summary.textContent='复盘读取失败，展开可重试';redraw();}
  }};
 }
