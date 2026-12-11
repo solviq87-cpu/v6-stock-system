@@ -1,0 +1,56 @@
+{
+  "researchId": "QS-STAT-ATTEST-01",
+  "date": "2026-12-11",
+  "baselineCommit": "d1da36e48016b074edcbaaef7200c6ce104169e4",
+  "classification": "synthetic-research-premise-admission-controls-not-market-evidence",
+  "beforeCommand": "node --test V6_BO/tests/qs-statistical-completeness.test.js",
+  "beforeExitCode": 1,
+  "afterCommand": "node --test V6_BO/tests/qs-statistical-completeness.test.js V6_BO/tests/evolution-statistics.test.js V6_BO/tests/research-stage4-statistical-boundaries.test.js V6_BO/tests/research-original41-d03-statistical-boundaries.test.js",
+  "afterExitCode": 0,
+  "logs": [
+    {
+      "stage": "before",
+      "sha256": "891e42c08f8be033b9bde109b85a4dde547d43d69d4790dfec45f357754b58bb",
+      "compressedSha256": "0becc126863233f720b7eb691124267c11bf01f94e5c94eb7b0ffd89de26f5c5",
+      "bytes": 4147,
+      "counts": {
+        "tests": 9,
+        "pass": 6,
+        "fail": 3,
+        "cancelled": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "stage": "after",
+      "sha256": "d6d700773426c83051e956bc44f8d50da804799535a7e76296a69cc1305b8ea4",
+      "compressedSha256": "e72b5d4c64cebe7e276ce999bc85857ff905a6e6abeabda3c0201c7e1c623566",
+      "bytes": 6032,
+      "counts": {
+        "tests": 55,
+        "pass": 55,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      }
+    }
+  ],
+  "runtimeChange": "three strict literal-true premises; no formulas/thresholds altered",
+  "demonstratedEntry": "exported statistical functions and programmatic overfitting consumer",
+  "httpExploitDemonstrated": false,
+  "productionMisclassificationDemonstrated": false,
+  "marketStudiesRerun": false,
+  "remoteFullCiPassed": false,
+  "merged": false,
+  "deployed": false,
+  "canTrade": false,
+  "canNotify": false,
+  "sourceCheckCommand": "npm run check",
+  "sourceCheckExitCode": 0,
+  "sourceCheckLogSha256": "025ef95b00cb0a3928ca25e3bf481fe488ef32e8ed4973f49c96ab702fd6ebad",
+  "sourceCheckCompressedSha256": "cd6a7c7e9aa8247b4d3d015942f36f555fd165cc9008ad6224472b07f3eadac8",
+  "originalModuleSha256": "ee140d6d2ac43672837c14858d5a94c0186d43269b90ea85d9320dacb2911e66",
+  "moduleSha256": "079cca8b1d6ba447328fb7b86475acbda37d225c4ba752171ccac60ff7928a42",
+  "testSha256": "0fe1e1e3d939060610807db533c081a9935ebe05af65b4afd2422963f1cca25f",
+  "independentReview": "read-only diff and original receipts plus small literal true/string false controls; no blocker, no formula/strategy/risk change; wrapper bootstrap withheld without explicit confirmation"
+}

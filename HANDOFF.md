@@ -593,6 +593,9 @@ D卡片生命周期子项DES-B-LIVE-01.a.card-lifecycle，#168/7613802774，分�
 
 </details>
 
+QS44接续：#1015/341草稿冻结等C/A稳定窗口，不抢合并；实际研究已独立永久保存#1017/bbc（119分布、固定20对量价及旧学习缺证，见该PR原中文入口），不重算/冒市场效果。新QS-STAT-ATTEST-01（#168/7616054473）独立fix/qs-stat-attestation-20261211，只将原DSR/PBO统计前提与wrapper完整历史限定literal true；原3反例旧失败，修后相关55/55，未证明HTTP/生产绕过。证据与准确接续docs/research/qs-stat-attestation-20261211/README.md；完整新头门禁/合并仍待C稳定窗口。原策略/参数/权重/风险/通知/UI/权限不动，零新增费用，无生产/实发/交易；原44章及全部历史有效要求和其他线责任不变。
+<!-- CURRENT_CHECKPOINT_END -->
+
 <details><summary>卡片生命周期接续前的原组合检查点</summary>
 
 产品设计DES-B-LIVE-01.a.station/.b.research-links/.b.review-refresh/.b.mainline/.d.station，D唯一owner，分支design/fayo-station-cards-20261211。基线devc88/#1008，正常继承A1009/46299、DTL1010/8cb9、QS1011/0db4冻结原历史，业务源保持各owner字节；D只改nova/CSS/SW与回归证据。原83入口卡片规范/阴影主题，五维原案例同股同截点、精确毫秒与错身份拒绝、切股保护草稿、原复盘主动重读、原主线聚合和关联证券、移动搜索文字修复。证据/11项对账及回退见docs/design/fayo-terminal-20261210/LIVE_TERMINAL.md及evidence/station-cards；当前本地332遍历0脚本错误/横溢、8定向真HTTP、原演进双端/五期复盘8视图/单文件双端/10卡片视图/Node4/check已通过。准确最终必要门禁/合并另核，不冒生产；#168原父7608059289、子7612729087、组合7613656502。
