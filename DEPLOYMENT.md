@@ -1,3 +1,5 @@
+> QS-STAT-DENSE-01（未部署）：仅原evolution-research-statistics的DSR/PBO/bootstrap输入完整性校验与回归，不改算法、策略、配置、数据格式或权限，不增依赖。沿原研究消费者成组核验/回退，保全部实验及私有档案。根QS44永久索引/强制产品验收是用户补充；定向45/45及check通过，准确必要门禁另验。无生产/发送/费用，原完整恢复及统一发布门禁不变。
+
 > 2026-12-11 DES-B-LIVE-01.b.producer-eval / .b.map-access：独立成熟证据/共用展示合同与热图联动，继承#1000/dev9871f4ec和Q#1006/3ef0cc4a原历史，不编辑核心。原GET/原分母/版本来源/负零未知/缺证原因保持，SF配色/键盘/原时点分别展示；定向/八明暗视图/五期限及继承证据见docs/design/fayo-terminal-20261210/LIVE_TERMINAL.md。新UI+CSS+SW producer-evidence1成组核验/回退，APP_VER不自行发布；准确门禁/合并以#168/PR回执为准，未部署/实发/交易。撤本UI增量不撤Q修复、不删任何原档案/他线成果。
 
 > RES-QUANT-CLOSE-01：本智能研究线最后收口，仅复用原窗口校验器补齐producer证据时点/完整窗口/收益算式边界。本最终PR通过原门禁合并后正式结束本执行线，原Node积累/成熟/学习任务保持原授权机制；剩余实际样本、G17/联动、UI、会员到期主机与生产验收已交C/D/OPS/A。永久入口：docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md#永久接续与本执行线结束条件；#168认领7611527472。#997/#1005全部成果/失败/历史继承，不新开盘点/研究平台/收费服务。
