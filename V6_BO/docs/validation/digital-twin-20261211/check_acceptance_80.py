@@ -32,6 +32,17 @@ def validate(data):
     assert data['original182AndRadarDenominatorsChanged'] is False
     assert data['taskStates'] == STATES
     assert [row['id'] for row in data['items']] == list(range(1, 81))
+    if data.get('integration1010'):
+        record = data['integration1010']
+        raw = (REPO / record['receiptPath']).read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == record['receiptSha256']
+        proof = json.loads(raw)
+        assert proof['headTree'] == proof['localMergePreviewTree'] == proof['actualMergedTree']
+        assert len(proof['checks']) == 28
+        assert all(c['headSha'] == proof['headSha'] and c['status'] == 'completed' and c['conclusion'] == 'success' for c in proof['checks'])
+        assert proof['backend']['tests'] == proof['backend']['passed'] == 15331
+        assert proof['backend']['failed'] == proof['backend']['cancelled'] == proof['backend']['skipped'] == 0
+        assert record['productionDeployed'] is False and record['wholeOriginal80Accepted'] is False
     evidence = {row['id']: row for row in data['evidenceCatalog']}
     assert len(evidence) == len(data['evidenceCatalog'])
     paths = set()

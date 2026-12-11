@@ -2,7 +2,7 @@
 
 本文件与 [acceptance-80.json](acceptance-80.json) 是原完整任务书的可恢复验收投影，唯一认领、最新状态与合并协调仍在 [共享总表 #168](https://github.com/solviq87-cpu/v6-stock-system/issues/168)。不新增专项，不增减80项，不改原182/Radar分母。
 
-当前快照：2026-12-11；初始工程基线 `b25a68e0dd2882d09f3578d4953d33763a7d935d`，各实验准确源码身份以其独立回执为准。后续分支/PR可能继续推进，本文不是实时GitHub状态。
+当前快照：2026-12-11；#1010已合并，原80后批研究提交待准确门禁，不代表80整体验收；初始工程基线 `dev/d1da36e48016b074edcbaaef7200c6ce104169e4（#1010准确合并；各实验仍沿独立原版本/时点，不换身份）`，各实验准确源码身份以其独立回执为准。后续分支/PR可能继续推进，本文不是实时GitHub状态。
 
 ## 如何读状态
 
@@ -19,7 +19,7 @@
 
 - [E-DTL-52](receipt.json)（合成控制/工程）：DTL组件52/52；原失败、阶段输出、源码摘要与Git bundle保留；不是市场统计或真实收益
 - [E-DTL-MERGE](https://github.com/solviq87-cpu/v6-stock-system/pull/1008)（已合并工程）：首批历史名册消费修复正常merge c88；不是原04整条历史全市场验收
-- [E-DTL-PR](https://github.com/solviq87-cpu/v6-stock-system/pull/1010)（准确组合门禁）：DTL后续组件与QS继承组合；状态须读实时PR，不以本快照推断已合并
+- [E-DTL-PR](https://github.com/solviq87-cpu/v6-stock-system/pull/1010)（准确组合门禁）：DTL工程整合已在e10准确28项全部成功、15331/15331与全浏览器通过后正常merge为d1da36e4；仅工程组件合并，不签整80或生产
 - [E-RECENT-PARTIAL](../../../../docs/evidence-acquisition/market-replay.json)（真实公开来源的派生回执/部分）：2026-12-01涨停64、跌停16、炸板率36.63、扩散57.81的原派生回执；原包正文未在本盘点定位，范围/广度/指数不齐，不能分类全市
 - [E-QS-REAL](../../../../docs/research/qs-statistical-completeness-20261211/REAL_OHLC.md)（他线真实归档算术/复用）：QS已研究封存600000单股120根五波动/回撤，不重复计算；不冒策略收益/全市/12月或独立来源认证
 - [E-D06](../../../src/core/native-strategy-experiment.js)（既有实验工程/范围说明）：登记/输入及源码身份/结果/种子/执行前暂停恢复可复用；仅同步回放执行前边界，不能冒任意盘中接续
@@ -53,6 +53,7 @@
 - [E-ARCHIVED-REPORT](ARCHIVED_DECISIONS.md)（单次原封存判断中文解释/未重算市场）：原134相关条件17 pass/28 fail/89 unknown，四正式family均unknown；bazi4行coverageOnly不升级正式判定；四类效果not-evaluable/null
 - [E-ARCHIVED-RESULT](archived-decisions-result.json)（精确保留原状态/原因/身份/协议）：134行和24组原reason（含null）原样保留；旧期限1/5/20/60与原五期限1/3/5/10/20分开，数字交集不授权迁移；commit=null不造Git身份
 - [E-ARCHIVED-RUN](archived-decisions-run-receipt.json)（断网实际解释投影回执）：退出0、脚本/结果/中文/压缩源及索引hash绑定，原核验完整134行与原reason；仅同档案解释复用，不新市场计算或策略重放
+- [E-DTL-INTEGRATION](integration-1010-merged.json)（准确最终门禁及正常合并回执）：受测/预演/实际合并树07130fe0一致；28检查全success，原15331含12嵌套；旧失败与日志原字节保留。未生产部署
 
 ## 原80项当前进度
 
@@ -259,7 +260,7 @@
 
 可复用资产：[historical-universe.js](../../../src/core/historical-universe.js)；[historical-validation.js](../../../src/core/historical-validation.js)；[paper-replay.js](../../../src/core/paper-replay.js)；[model-evidence-clock.js](../../../src/strategy/model-evidence-clock.js)。
 
-本项证据索引：E-DTL-52、E-DTL-PR、E-DTL-MERGE。
+本项证据索引：E-DTL-52、E-DTL-PR、E-DTL-MERGE、E-DTL-INTEGRATION。
 
 - 边界：DTL名册/日线时点控制只补既有离线入口；所给符号日期覆盖完整不证明全历史市场、退市名册或供应商认证。
 
@@ -291,7 +292,7 @@
 
 可复用资产：[historical-universe.js](../../../src/core/historical-universe.js)；[historical-validation.js](../../../src/core/historical-validation.js)；[paper-replay.js](../../../src/core/paper-replay.js)；[model-evidence-clock.js](../../../src/strategy/model-evidence-clock.js)。
 
-本项证据索引：E-DTL-52、E-DTL-PR。
+本项证据索引：E-DTL-52、E-DTL-PR、E-DTL-INTEGRATION。
 
 - 边界：DTL名册/日线时点控制只补既有离线入口；所给符号日期覆盖完整不证明全历史市场、退市名册或供应商认证。
 
@@ -378,7 +379,7 @@
 
 可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-run-audit.js](../../../src/core/unified-run-audit.js)；[paper-replay-clock.test.js](../../../tests/paper-replay-clock.test.js)；[paper-replay-membership.test.js](../../../tests/paper-replay-membership.test.js)；[unified-research-input-bounds.test.js](../../../tests/unified-research-input-bounds.test.js)；[execution-version-receipt.json](execution-version-receipt.json)；[execution-version-check.json](execution-version-check.json)；[RUNBOOK.md](RUNBOOK.md)；[verify-execution-version.py](verify-execution-version.py)；[scan-pressure-render-revision.json](scan-pressure-render-revision.json)；[scan-pressure-driver-baseline.cjs.gz](scan-pressure-driver-baseline.cjs.gz)。
 
-本项证据索引：E-D06、E-DTL-52、E-DTL-PR、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION。
+本项证据索引：E-D06、E-DTL-52、E-DTL-PR、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-DTL-INTEGRATION。
 
 - 边界：已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。
 - 边界：事后重建b25指纹匹配不等于运行时HEAD原已记录；本地Git可恢复不等于已推送远端或长期主机持久盘保证。
@@ -909,7 +910,7 @@
 
 可复用资产：[sample-quality.js](../../../src/core/sample-quality.js)；[historical-validation.js](../../../src/core/historical-validation.js)；[paper-replay.js](../../../src/core/paper-replay.js)；[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[unified-strategy-project.js](../../../scripts/unified-strategy-project.js)；[ARCHIVED_DECISIONS.md](ARCHIVED_DECISIONS.md)；[archived-decisions.py](archived-decisions.py)；[archived-decisions-result.json](archived-decisions-result.json)；[archived-decisions-run-receipt.json](archived-decisions-run-receipt.json)。
 
-本项证据索引：E-DTL-52、E-DTL-PR、E-ARCHIVED-REPORT、E-ARCHIVED-RESULT、E-ARCHIVED-RUN。
+本项证据索引：E-DTL-52、E-DTL-PR、E-ARCHIVED-REPORT、E-ARCHIVED-RESULT、E-ARCHIVED-RUN、E-DTL-INTEGRATION。
 
 - 边界：DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。
 - 边界：原17 pass/28 fail是条件状态，不是成功选股/失败信号；research36的100子条件不是100策略。134行相关嵌套，不是134独立样本或共振票数。
@@ -1085,7 +1086,7 @@
 
 可复用资产：[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[portfolio-stress-evidence.js](../../../src/core/portfolio-stress-evidence.js)；[paper-session.js](../../../src/core/paper-session.js)。
 
-本项证据索引：E-D06、E-DTL-52、E-DTL-PR。
+本项证据索引：E-D06、E-DTL-52、E-DTL-PR、E-DTL-INTEGRATION。
 
 - 边界：原独立研究账户/组合模型可复用；集中/行业/风格/相关性/回撤须有相同口径持仓与可成交输入。
 
@@ -1117,7 +1118,7 @@
 
 可复用资产：[historical-validation.js](../../../src/core/historical-validation.js)；[research-v2-position-ledger-backtest.js](../../../src/strategy/research-v2-position-ledger-backtest.js)；[execution-risk.js](../../../src/core/execution-risk.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[historical-session.js](../../../src/strategy/historical-session.js)；[CAPACITY.md](CAPACITY.md)；[capacity-result.json](capacity-result.json)；[capacity-independent.json](capacity-independent.json)；[capacity-run-receipt.json](capacity-run-receipt.json)；[capacity-study.cjs](capacity-study.cjs)；[verify-capacity.py](verify-capacity.py)。
 
-本项证据索引：E-DTL-52、E-DTL-PR、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN。
+本项证据索引：E-DTL-52、E-DTL-PR、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-DTL-INTEGRATION。
 
 - 边界：现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。
 - 边界：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。
@@ -1199,7 +1200,7 @@
 
 可复用资产：[historical-validation.js](../../../src/core/historical-validation.js)；[research-v2-position-ledger-backtest.js](../../../src/strategy/research-v2-position-ledger-backtest.js)；[execution-risk.js](../../../src/core/execution-risk.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[historical-session.js](../../../src/strategy/historical-session.js)。
 
-本项证据索引：E-DTL-52、E-DTL-PR。
+本项证据索引：E-DTL-52、E-DTL-PR、E-DTL-INTEGRATION。
 
 - 边界：现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。
 
@@ -1889,7 +1890,7 @@
 
 可复用资产：[sample-quality.js](../../../src/core/sample-quality.js)；[historical-validation.js](../../../src/core/historical-validation.js)；[paper-replay.js](../../../src/core/paper-replay.js)；[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[unified-strategy-project.js](../../../scripts/unified-strategy-project.js)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)。
 
-本项证据索引：E-DTL-52、E-DTL-PR、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION。
+本项证据索引：E-DTL-52、E-DTL-PR、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-DTL-INTEGRATION。
 
 - 边界：DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。
 - 边界：13/14仅本组指定扰动观察，不是检测率；数字乘100仍称股的合成例未识破，容量上界74500变100000，不证明实际供应商污染。
@@ -2191,7 +2192,7 @@
 
 可复用资产：[sample-quality.js](../../../src/core/sample-quality.js)；[historical-validation.js](../../../src/core/historical-validation.js)；[paper-replay.js](../../../src/core/paper-replay.js)；[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[unified-strategy-project.js](../../../scripts/unified-strategy-project.js)；[CAPACITY.md](CAPACITY.md)；[capacity-result.json](capacity-result.json)；[capacity-independent.json](capacity-independent.json)；[capacity-run-receipt.json](capacity-run-receipt.json)；[capacity-study.cjs](capacity-study.cjs)；[verify-capacity.py](verify-capacity.py)；[scan-pressure-baseline.md](scan-pressure-baseline.md)；[scan-pressure-baseline-summary.json](scan-pressure-baseline-summary.json)；[scan-pressure.cjs](scan-pressure.cjs)；[scan-pressure-baseline-up-100.json](scan-pressure-baseline-up-100.json)；[scan-pressure-baseline-up-1000.json](scan-pressure-baseline-up-1000.json)；[scan-pressure-baseline-up-5000.json](scan-pressure-baseline-up-5000.json)；[scan-pressure-baseline-down-100.json](scan-pressure-baseline-down-100.json)；[scan-pressure-baseline-down-1000.json](scan-pressure-baseline-down-1000.json)；[scan-pressure-baseline-down-5000.json](scan-pressure-baseline-down-5000.json)；[scan-pressure-baseline-up-1000-repeat.json](scan-pressure-baseline-up-1000-repeat.json)；[scan-pressure-baseline-strict-up-100.json](scan-pressure-baseline-strict-up-100.json)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)。
 
-本项证据索引：E-DTL-52、E-DTL-PR、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION。
+本项证据索引：E-DTL-52、E-DTL-PR、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-DTL-INTEGRATION。
 
 - 边界：DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。
 - 边界：统计结果必须按真实回放/有限重建/合成压力/模拟收益/正式战绩分别存储，不能共用分母。
@@ -2228,7 +2229,7 @@
 
 可复用资产：[learning-runtime-preflight.js](../../../src/core/learning-runtime-preflight.js)；[learning-runtime-preflight.js](../../../scripts/learning-runtime-preflight.js)；[README.md](../../../../docs/operations/unattended-20261211/README.md)；[README.md](../../../../docs/validation/fayo-data-capability-20261211/README.md)；[CAPACITY.md](CAPACITY.md)；[capacity-result.json](capacity-result.json)；[capacity-independent.json](capacity-independent.json)；[capacity-run-receipt.json](capacity-run-receipt.json)；[capacity-study.cjs](capacity-study.cjs)；[verify-capacity.py](verify-capacity.py)；[scan-pressure-baseline.md](scan-pressure-baseline.md)；[scan-pressure-baseline-summary.json](scan-pressure-baseline-summary.json)；[scan-pressure.cjs](scan-pressure.cjs)；[scan-pressure-baseline-up-100.json](scan-pressure-baseline-up-100.json)；[scan-pressure-baseline-up-1000.json](scan-pressure-baseline-up-1000.json)；[scan-pressure-baseline-up-5000.json](scan-pressure-baseline-up-5000.json)；[scan-pressure-baseline-down-100.json](scan-pressure-baseline-down-100.json)；[scan-pressure-baseline-down-1000.json](scan-pressure-baseline-down-1000.json)；[scan-pressure-baseline-down-5000.json](scan-pressure-baseline-down-5000.json)；[scan-pressure-baseline-up-1000-repeat.json](scan-pressure-baseline-up-1000-repeat.json)；[scan-pressure-baseline-strict-up-100.json](scan-pressure-baseline-strict-up-100.json)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)；[execution-version-receipt.json](execution-version-receipt.json)；[execution-version-check.json](execution-version-check.json)；[RUNBOOK.md](RUNBOOK.md)；[verify-execution-version.py](verify-execution-version.py)；[scan-pressure-render-revision.json](scan-pressure-render-revision.json)；[scan-pressure-driver-baseline.cjs.gz](scan-pressure-driver-baseline.cjs.gz)。
 
-本项证据索引：E-DTL-52、E-DTL-PR、E-DATA、E-OPS、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION。
+本项证据索引：E-DTL-52、E-DTL-PR、E-DATA、E-OPS、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-DTL-INTEGRATION。
 
 - 边界：确定性Node/Python入口不等于会员到期后主机/持久盘/免费额度长期可用；不得承诺未证永久免费。
 - 边界：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。
@@ -2292,7 +2293,7 @@
 
 可复用资产：[paper-session.js](../../../src/core/paper-session.js)；[research-workspace-store.js](../../../src/core/research-workspace-store.js)；[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[research-replay-durability.test.js](../../../tests/research-replay-durability.test.js)；[phase4-paper-session-recovery-integrity.test.js](../../../tests/phase4-paper-session-recovery-integrity.test.js)；[scan-pressure-baseline.md](scan-pressure-baseline.md)；[scan-pressure-baseline-summary.json](scan-pressure-baseline-summary.json)；[scan-pressure.cjs](scan-pressure.cjs)；[scan-pressure-baseline-up-100.json](scan-pressure-baseline-up-100.json)；[scan-pressure-baseline-up-1000.json](scan-pressure-baseline-up-1000.json)；[scan-pressure-baseline-up-5000.json](scan-pressure-baseline-up-5000.json)；[scan-pressure-baseline-down-100.json](scan-pressure-baseline-down-100.json)；[scan-pressure-baseline-down-1000.json](scan-pressure-baseline-down-1000.json)；[scan-pressure-baseline-down-5000.json](scan-pressure-baseline-down-5000.json)；[scan-pressure-baseline-up-1000-repeat.json](scan-pressure-baseline-up-1000-repeat.json)；[scan-pressure-baseline-strict-up-100.json](scan-pressure-baseline-strict-up-100.json)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)；[execution-version-receipt.json](execution-version-receipt.json)；[execution-version-check.json](execution-version-check.json)；[RUNBOOK.md](RUNBOOK.md)；[verify-execution-version.py](verify-execution-version.py)；[scan-pressure-render-revision.json](scan-pressure-render-revision.json)；[scan-pressure-driver-baseline.cjs.gz](scan-pressure-driver-baseline.cjs.gz)。
 
-本项证据索引：E-DTL-52、E-DTL-PR、E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION。
+本项证据索引：E-DTL-52、E-DTL-PR、E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-DTL-INTEGRATION。
 
 - 边界：原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。
 - 边界：新污染轮不覆盖旧轮，工具修复记录绑定旧脚本gzip/旧结果/旧receipt；文件存在与已推送/长期持久盘可用须分别核对。
@@ -2317,7 +2318,7 @@
 
 可复用资产：[sample-quality.js](../../../src/core/sample-quality.js)；[historical-validation.js](../../../src/core/historical-validation.js)；[paper-replay.js](../../../src/core/paper-replay.js)；[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[unified-strategy-project.js](../../../scripts/unified-strategy-project.js)。
 
-本项证据索引：E-DTL-52、E-DTL-PR。
+本项证据索引：E-DTL-52、E-DTL-PR、E-DTL-INTEGRATION。
 
 - 边界：DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。
 
