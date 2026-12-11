@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "operation": "post-run-read-only-verification-no-new-business-execution",
+  "commandPublicForm": "python V6_BO/docs/validation/digital-twin-20261211/knowledge-archive.py --check baseline --private-parent <retained-private-parent>",
+  "exitCode": 0,
+  "stdout": "{\"verified\": true, \"runId\": \"baseline\", \"declaredControlSteps\": 8, \"observedSteps\": 8, \"actualState\": \"observed-all-declared-controls\", \"privateByteIdentitiesChecked\": true, \"sourceBindings\": 693, \"newBusinessRunsByThisCheck\": 0, \"newMarketComputationsByThisCheck\": 0}\n",
+  "stderr": "",
+  "parsed": {
+    "verified": true,
+    "runId": "baseline",
+    "declaredControlSteps": 8,
+    "observedSteps": 8,
+    "actualState": "observed-all-declared-controls",
+    "privateByteIdentitiesChecked": true,
+    "sourceBindings": 693,
+    "newBusinessRunsByThisCheck": 0,
+    "newMarketComputationsByThisCheck": 0
+  },
+  "sourceArchiveGitBlob": "c2cca1e6cb0d60be0c8bd281fe922002877ee32d",
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive.py",
+      "sha256": "9d75c85c787116d7d56c3ba698d59cfae4dc7269f4bad3b12267365ee12116f2",
+      "bytes": 19774
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-child.cjs",
+      "sha256": "5a1be45fe8c77ce915109d080ecbcfb781edefa8daad25490bd37dd626392c70",
+      "bytes": 9944
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-plan.json",
+      "sha256": "12335f764d3f8e97a2cea66c79d7129dde6a6d392b432139950dbe2e904bd984",
+      "bytes": 167912
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-result.json",
+      "sha256": "f3a0cb8cb21cf4540b3e1d970afb17c95d9a51a245504f01d12d57b17308b93f",
+      "bytes": 36760
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-run-receipt.json",
+      "sha256": "7581b06a7f3d6be378a97673613bd5cc715074a2fd1dbd8f5cd1c6a7d4683c95",
+      "bytes": 2336
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline.md",
+      "sha256": "f4f8996d07eecfb593fdf0d7e26264d5963d90b8733ad462845d6c476f7394f5",
+      "bytes": 5920
+    }
+  ],
+  "newBusinessRuns": 0,
+  "newMarketComputations": 0,
+  "privateJournalRepublished": false
+}
