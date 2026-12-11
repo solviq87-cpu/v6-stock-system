@@ -1,0 +1,27 @@
+{
+  "classification": "observed-private-library-file-backup-metadata-not-production-restore",
+  "recordedAt": "2026-12-11T12:31:30.076827+00:00",
+  "canonicalLedger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168",
+  "archiveBytes": 1636058,
+  "archiveSha256": "b0d0b13de9a59b0efafd19e4e1e2e9fbdfd9c6270d8be6233fb5914420f57a9f",
+  "memberCount": 28,
+  "scope": [
+    "Original failed #1021/461 CI tool-decoded UTF-8 body",
+    "Original synthetic compound-run baseline pre-service failure",
+    "Original synthetic compound fixed CPU/disk EIO/risk HTTP/cache/budget/complete private server traces"
+  ],
+  "localMemberRoundtripVerified": true,
+  "serviceReceiptSizeAndDigestMatched": true,
+  "fileAccessConfirmed": true,
+  "personalOwnerOnlySharingSnapshotObserved": true,
+  "inheritedAccessSnapshotComplete": true,
+  "additionalSharesCreated": false,
+  "attachmentLinkSavedAndReadBack": true,
+  "serviceDownloadUnpackVerified": false,
+  "crossHostExecutionVerified": false,
+  "productionRestorationVerified": false,
+  "perpetualFreeHostingPromised": false,
+  "privatePageAndFileIdentifiersPublishedInGit": false,
+  "privatePageTitle": "绯曜DTL私有原始实验归档",
+  "retainedPrivateUploadResponse": "original structured tool response saved in owner-only archive folder; not publicly republished"
+}
