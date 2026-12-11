@@ -225,5 +225,8 @@
   ],
   [
     "scripts/fayo-producer-evidence-browser.cjs"
+  ],
+  [
+    "scripts/fayo-station-cards-browser.cjs"
   ]
 ]

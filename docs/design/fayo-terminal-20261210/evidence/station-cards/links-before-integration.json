@@ -1,0 +1,286 @@
+{
+  "scope": "isolated real HTTP/native routes; not production, physical devices or whole business certification",
+  "routes": [
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/evolution",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "lab/evolution:view:1",
+        "lab/evolution:view:2",
+        "lab/evolution:view:3"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "pulse/sectors",
+      "cards": 11,
+      "unmigrated": [],
+      "ids": [
+        "pulse/sectors:view:1",
+        "pulse/sectors:view:2",
+        "pulse/sectors:view:3",
+        "pulse/sectors:view:4",
+        "pulse/sectors:view:5",
+        "pulse/sectors:view:6",
+        "pulse/sectors:view:7",
+        "pulse/sectors:view:8",
+        "pulse/sectors:view:9",
+        "pulse/sectors:view:10",
+        "pulse/sectors:view:11"
+      ],
+      "kinds": [
+        "sector"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/evolution",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "lab/evolution:view:1",
+        "lab/evolution:view:2",
+        "lab/evolution:view:3"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "pulse/sectors",
+      "cards": 11,
+      "unmigrated": [],
+      "ids": [
+        "pulse/sectors:view:1",
+        "pulse/sectors:view:2",
+        "pulse/sectors:view:3",
+        "pulse/sectors:view:4",
+        "pulse/sectors:view:5",
+        "pulse/sectors:view:6",
+        "pulse/sectors:view:7",
+        "pulse/sectors:view:8",
+        "pulse/sectors:view:9",
+        "pulse/sectors:view:10",
+        "pulse/sectors:view:11"
+      ],
+      "kinds": [
+        "sector"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/evolution",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "lab/evolution:view:1",
+        "lab/evolution:view:2",
+        "lab/evolution:view:3"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "pulse/sectors",
+      "cards": 11,
+      "unmigrated": [],
+      "ids": [
+        "pulse/sectors:view:1",
+        "pulse/sectors:view:2",
+        "pulse/sectors:view:3",
+        "pulse/sectors:view:4",
+        "pulse/sectors:view:5",
+        "pulse/sectors:view:6",
+        "pulse/sectors:view:7",
+        "pulse/sectors:view:8",
+        "pulse/sectors:view:9",
+        "pulse/sectors:view:10",
+        "pulse/sectors:view:11"
+      ],
+      "kinds": [
+        "sector"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/evolution",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "lab/evolution:view:1",
+        "lab/evolution:view:2",
+        "lab/evolution:view:3"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "pulse/sectors",
+      "cards": 11,
+      "unmigrated": [],
+      "ids": [
+        "pulse/sectors:view:1",
+        "pulse/sectors:view:2",
+        "pulse/sectors:view:3",
+        "pulse/sectors:view:4",
+        "pulse/sectors:view:5",
+        "pulse/sectors:view:6",
+        "pulse/sectors:view:7",
+        "pulse/sectors:view:8",
+        "pulse/sectors:view:9",
+        "pulse/sectors:view:10",
+        "pulse/sectors:view:11"
+      ],
+      "kinds": [
+        "sector"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    }
+  ],
+  "checks": [
+    {
+      "width": 390,
+      "theme": "light",
+      "shadowColors": {
+        "paper": "rgb(255, 255, 255)",
+        "ink": "rgb(40, 33, 49)"
+      }
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "nativeRecordCaptionContrast": 5.324531868676175
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "shadowColors": {
+        "paper": "rgb(29, 25, 38)",
+        "ink": "rgb(242, 237, 248)"
+      }
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "nativeRecordCaptionContrast": 7.101296691119228
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "shadowColors": {
+        "paper": "rgb(255, 255, 255)",
+        "ink": "rgb(40, 33, 49)"
+      }
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "nativeRecordCaptionContrast": 5.324531868676175
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "shadowColors": {
+        "paper": "rgb(29, 25, 38)",
+        "ink": "rgb(242, 237, 248)"
+      }
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "nativeRecordCaptionContrast": 7.101296691119228
+    },
+    {
+      "preserved": true,
+      "retained": true,
+      "aborted": true,
+      "inspected": 2
+    },
+    {
+      "mainline": {
+        "first": "600000",
+        "afterAbort": null,
+        "zeros": [
+          "0",
+          "0",
+          "0"
+        ],
+        "missingDay": true,
+        "singleSnapshot": true
+      }
+    },
+    {
+      "originalFiveDimensionalEngine": true,
+      "matchingCaseDetail": true,
+      "researchCutoffRetained": true,
+      "viewerDenied": true,
+      "revocation": true
+    },
+    {
+      "originalEvolutionHTTP": true,
+      "globalSecurityFollows": true,
+      "unsavedInputProtected": true,
+      "exactCutoff": true,
+      "wrongSecurityRejected": true,
+      "wrongCutoffRejected": true
+    }
+  ],
+  "errors": []
+}

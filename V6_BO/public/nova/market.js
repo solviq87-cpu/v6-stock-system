@@ -1,4 +1,5 @@
 import {historicalCandleChart as chart} from './historical-candle-chart.mjs';
+import {mainlineReadout} from './mainline-readout.mjs';
 import {opportunityRadarPanel} from './opportunity-radar.js';
 import {createResearchReplay} from './evidence-workbench.mjs';
 import {indexContinuityRows,indexHistoryDisclosure,indexHypothesisDisclosure} from './index-continuity-view.mjs';
@@ -598,7 +599,7 @@ export function renderMarket(route,ctx) {
   if(!linked&&datasets.contains(document.activeElement)){pendingPaint=true;return;}
   pendingPaint=false;
   const descriptions={sectors:'同日已核对样本，行业与概念分开。',global:'不同市场交易时段与日期可能不同，不自动推断A股方向。',external:'外汇、商品及其他市场原观测；方向关联仍需证据。',preselect:'外部市场研究候选，不是A股正式入选。',bigMoney:'原资金异常观测，需核对来源和统计口径。'};
-  const all=datasetKeys.map(([title,key])=>section(title,descriptions[key]||'同一份服务端市场状态',key==='sectors'&&boardLink?boardPicker(ctx.state||{},boardLink,boardPick):null,key==='sectors'?sectorFlowSummary(ctx.state||{},ctx):renderEvidence(ctx.state?.[key],ctx)));
+  const all=datasetKeys.map(([title,key])=>section(title,descriptions[key]||'同一份服务端市场状态',key==='sectors'&&boardLink?boardPicker(ctx.state||{},boardLink,boardPick):null,key==='sectors'?sectorFlowSummary(ctx.state||{},ctx):key==='mainline'?h('div',{},mainlineReadout(ctx.state?.mainline,ctx),h('details',{class:'fy-details'},h('summary',{},'全部原始主线聚合字段'),renderEvidence(ctx.state?.mainline,ctx))):renderEvidence(ctx.state?.[key],ctx)));
   if(linked){
    const day=sectorDay(ctx.state?.sectorsDay||ctx.state?.snapshotFieldDays?.sectors);
    updateReadout(datasets,linkedSectorDataset(ctx,sectorReader,boardLink,selectedPick,paintDatasets),
@@ -1563,7 +1564,8 @@ export function createStockDrawer(ctx) {
  for(const[key,label]of [['chart','走势'],['visual','图层与归因'],['evidence','依据'],['leadership','带动性'],['company','公告'],['sources','核对'],['tracking','跟踪'],['analysis','诊断'],['marks','当日标记'],['replay','联动回放']])tabNav.append(h('button',{type:'button','data-detail-tab':key,onClick:event=>{tab=key;paint();revealDetailTab(event.currentTarget);}},label));
  const researchActions=h('div',{class:'fy-stock-research-actions'},
   button('在实验室继续研究',()=>ctx.navigateResearch?.('lab/records',{code,day:chartDay}),'quiet'),
-  button('查看同股冻结复盘',()=>ctx.navigateResearch?.('assets/daily-review',{code,day:chartDay}),'quiet'));
+  button('查看同股冻结复盘',()=>ctx.navigateResearch?.('assets/daily-review',{code,day:chartDay}),'quiet'),
+  button('五维历史相似研究',()=>ctx.navigateResearch?.('lab/evolution',{code,day:chartDay}),'quiet'));
  const researchScope=h('small',{class:'fy-muted'});
  drawer.append(h('header',{class:'fy-drawer-header'},h('div',{},h('span',{class:'fy-eyebrow'},'FAYO / STOCK LENS'),title,sectorChip),closeButton),quote,meta,overview,decisionLinks,stockRisk,decisionRadar,tabNav,body,shortline,h('footer',{class:'fy-drawer-footer fy-stock-research-footer'},researchScope,researchActions));
  overlay.addEventListener('click',close);

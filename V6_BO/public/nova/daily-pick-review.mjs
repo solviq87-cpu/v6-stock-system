@@ -163,7 +163,8 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
  const filterBar=h('div',{class:'fy-review-filter-bar'},h('label',{class:'fy-field'},h('span',{},'冻结名单日期'),day),
   h('label',{class:'fy-field'},h('span',{},'股票或策略'),filter),h('label',{class:'fy-field'},h('span',{},'冻结角色'),roleFilter),
   h('label',{class:'fy-field'},h('span',{},'次日回验状态'),stateFilter),reset);
- const detail=h('details',{class:'fy-details fy-pick-review-detail'},h('summary',{},'逐股依据和后续走势'),filterBar,filterStatus,body);
+ const reload=h('button',{type:'button',class:'fy-button quiet',onClick:()=>{if(!reload.disabled)void refresh();}},'重新读取原复盘');
+ const detail=h('details',{class:'fy-details fy-pick-review-detail'},h('summary',{},'逐股依据和后续走势'),h('div',{class:'fy-toolbar'},reload),filterBar,filterStatus,body);
  let node;
  if(embedded){
   detail.firstElementChild.replaceChildren(title);
@@ -178,7 +179,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
 
  const retry=h('button',{type:'button',onClick:()=>{void refresh();}},'重新读取冻结名单');retry.hidden=true;detail.append(retry);
  function cancelRetry(){clearTimeout(busyRetry);busyRetry=null;}
- ctx.signal?.addEventListener('abort',cancelRetry,{once:true});
+ ctx.signal?.addEventListener('abort',()=>{cancelRetry();reload.disabled=true;},{once:true});
  const redraw=()=>{
   redrawQueue.cancel();
   body.replaceChildren();
@@ -301,7 +302,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
    redraw();
  }
  async function refresh(attempt=0){
-  cancelRetry();retry.hidden=true;const id=++sequence;
+  cancelRetry();retry.hidden=true;reload.disabled=true;const id=++sequence;
   if(ctx.role!=='edit'||ctx.signal?.aborted||typeof ctx.api!=='function'){data=null;detail.hidden=true;summary.textContent=ctx.role!=='edit'?'仅编辑可见':'复盘读取通道不可用';redraw();return;}
   detail.hidden=false;
   try{
@@ -320,7 +321,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
    if(busy&&attempt<2&&detail.open){
     busyRetry=setTimeout(()=>{if(id===sequence&&detail.open&&!ctx.signal?.aborted)void refresh(attempt+1);},(attempt+1)*600);
    }else retry.hidden=false;
-  }
+  }finally{if(id===sequence&&!ctx.signal?.aborted&&ctx.role==='edit')reload.disabled=false;}
  }
  day.addEventListener('change',()=>{requested=day.value;data=null;fullRead=false;limit=15;accountLimit=15;caseOffset=0;reviewAsOf='';summary.textContent='正在读取所选日期';redraw();void refresh();});
  filter.addEventListener('input',()=>{limit=15;redrawQueue.schedule();});

@@ -1,0 +1,35 @@
+{
+  "message": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.sheet-body .metric').first() to be visible\u001b[22m\n",
+  "errors": [],
+  "attempted": {
+    "width": 390,
+    "theme": "light",
+    "route": "settings/release"
+  },
+  "last": {
+    "width": 390,
+    "theme": "light",
+    "route": "settings/release",
+    "cards": 8,
+    "unmigrated": [],
+    "ids": [
+      "settings/release:view:1",
+      "settings/release:view:2",
+      "settings/release:view:3",
+      "settings/release:view:4",
+      "settings/release:view:5",
+      "settings/release:view:6",
+      "settings/release:view:7",
+      "settings/release:view:8"
+    ],
+    "kinds": [
+      "health"
+    ],
+    "shadow": 0,
+    "buttons": 3,
+    "links": 0,
+    "dangerousLinks": [],
+    "overflow": false
+  },
+  "html": "<section class=\"fy-stack fy-shortline-space fy-station-card\" data-fy-card-kind=\"research\" data-fy-card-id=\"lab/shortline-overview:view:1\" data-fy-card-contract=\"original-consumer-v1\" data-fy-card-evidence-owner=\"original-reader\"><header class=\"fy-card fy-shortline-head fy-station-card\" data-fy-card-kind=\"research\" data-fy-card-id=\"lab/shortline-overview:view:2\" data-fy-card-contract=\"original-consumer-v1\" data-fy-card-evidence-owner=\"original-reader\"><div><h1>短线研究总览</h1><p class=\"fy-note \" role=\"status\">2026-12-11 · V6 自动同步</p></div><details class=\"fy-details\"><summary>切换标的或账户</summary><div class=\"fy-inline\"><select aria-label=\"当前研究账户\"><option value=\"main\">主研究账户</option><option value=\"demo\">演示库</option></select><input type=\"text\" inputmode=\"numeric\" maxlength=\"6\" pattern=\"[0-9]{6}\" placeholder=\"六位股票代码\" aria-label=\"同步行情代码\"><button type=\"button\" class=\"fy-button quiet\">重新同步行情</button><button type=\"button\" class=\"fy-button quiet\">刷新研究档案</button><button type=\"button\" class=\"fy-button quiet\">账户与初始化</button></div></details></header><div><details class=\"fy-details fy-recovery-status\"><summary>行情来源与补采状态</summary><p class=\"fy-muted\">目标交易日 2026-12-11 · 等待调度</p></details></div><div class=\"fy-shortline-sheet\"></div></section>"
+}

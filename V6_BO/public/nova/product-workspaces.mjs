@@ -62,7 +62,7 @@ export function workspaceSubLabel(rows,role,view,sub){
 // Session-only, one-use navigation intent. It carries no quote, plan, account,
 // source credential, private archive payload or execution permission.
 export function researchNavigationIntent(target,input,{role,now=Date.now()}={}){
- if(role!=='edit'||!['lab/records','assets/daily-review'].includes(target)||
+ if(role!=='edit'||!['lab/records','assets/daily-review','lab/evolution'].includes(target)||
   typeof input?.code!=='string'||!/^\d{6}$/.test(input.code)||typeof input.day!=='string'||
   !/^\d{4}-\d{2}-\d{2}$/.test(input.day)||!Number.isSafeInteger(now)||now<=0||now>=8e15)return null;
  const start=Date.parse(input.day+'T00:00:00+08:00');
