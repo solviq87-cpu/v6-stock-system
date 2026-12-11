@@ -490,6 +490,12 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-run-receipt.json",
       "kind": "实际一次Node/一次独立回执",
       "summary": "原kernel禁网、512MiB/55s，两次均exit0；没有重跑旧三研究定义、采集或真实交易/通知"
+    },
+    {
+      "id": "E-RESOURCE-INHERITANCE",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.md",
+      "kind": "原准确CI资源隔离/故障证据复用",
+      "summary": "12原测试/8源码＋后续单列1测试，80+8原通过行；B31真实CPU/HTTP、B13真实准入、慢盘worker/主loop分别解释，不重跑或拼成全系统同时故障"
     }
   ],
   "knownData": [
@@ -2581,8 +2587,8 @@
       "title": "极端行情复合故障",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实；原worker准入/磁盘worker/风险独立槽/依赖隔离已有真实局部控制，准确e10源码与CI已复用",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；复用12原测试/8源码及补充1测试的88原literal通过行：CPU与风险HTTP同窗、真实held worker、慢盘/主loop、实际失败与诊断存储有限组合分别有据；新增执行0，不混不同场景为同轮全链",
       "dataStatus": {
         "status": "未核实",
         "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
@@ -2595,85 +2601,115 @@
         "V6_BO/scripts/disaster-recovery.js",
         "V6_BO/src/core/portfolio-stress-evidence.js",
         "V6_BO/tests/authority-fault-matrix.test.js",
-        "V6_BO/tests/shortline-notice-faults.test.js"
+        "V6_BO/tests/shortline-notice-faults.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.py",
+        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.json",
+        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.md"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-RESOURCE-INHERITANCE"
+      ],
       "knownLimits": [
-        "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。"
+        "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。",
+        "原B31两种历史协议身份分开；held worker非CPU洪峰、声明old-generation预算非RSS预留；未证生产SLA或所有行情/扫描/回测/学习/通知/存储同场竞争"
       ],
-      "nextExecutable": "复用原隔离夹具、mock传输和资源预算，先覆盖本条尚未有有效证据的场景；所有外发权限保持关闭。",
+      "nextExecutable": "复用resource-inherited-evidence已核原断言与准确CI，不重跑已结项B31；仅补尚未覆盖的同场真实任务/接口与故障边界，预声明实际重叠和独立隔离，不用串行stub冒完整实验。",
       "acceptanceConditions": [
         {
           "id": "24.a",
           "requirement": "剧烈波动同时发生行情数据源失效",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "evidence": [
+            "E-RESOURCE-INHERITANCE"
+          ]
         },
         {
           "id": "24.b",
           "requirement": "剧烈波动同时发生网络限流",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "evidence": [
+            "E-RESOURCE-INHERITANCE"
+          ]
         },
         {
           "id": "24.c",
           "requirement": "剧烈波动同时发生资金数据缺失",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "evidence": [
+            "E-RESOURCE-INHERITANCE"
+          ]
         },
         {
           "id": "24.d",
           "requirement": "剧烈波动同时发生策略任务积压",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "evidence": [
+            "E-RESOURCE-INHERITANCE"
+          ]
         },
         {
           "id": "24.e",
           "requirement": "剧烈波动同时发生通知队列拥堵",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "evidence": [
+            "E-RESOURCE-INHERITANCE"
+          ]
         },
         {
           "id": "24.f",
           "requirement": "剧烈波动同时发生缓存过期",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "evidence": [
+            "E-RESOURCE-INHERITANCE"
+          ]
         },
         {
           "id": "24.g",
           "requirement": "剧烈波动同时发生磁盘写入异常",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "evidence": [
+            "E-RESOURCE-INHERITANCE"
+          ]
         },
         {
           "id": "24.h",
           "requirement": "剧烈波动同时发生后台进程崩溃",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "evidence": [
+            "E-RESOURCE-INHERITANCE"
+          ]
         },
         {
           "id": "24.i",
           "requirement": "组合场景保持必要业务",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "evidence": [
+            "E-RESOURCE-INHERITANCE"
+          ]
         },
         {
           "id": "24.j",
           "requirement": "组合场景主动报警",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "evidence": [
+            "E-RESOURCE-INHERITANCE"
+          ]
         },
         {
           "id": "24.k",
           "requirement": "组合场景保护历史数据",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "evidence": [
+            "E-RESOURCE-INHERITANCE"
+          ]
         },
         {
           "id": "24.l",
           "requirement": "组合场景合理降级",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "evidence": [
+            "E-RESOURCE-INHERITANCE"
+          ]
         }
       ],
       "wholeItemAccepted": false
@@ -5975,9 +6011,9 @@
       "originalNumber": "65",
       "title": "跨模块故障传播实验",
       "owner": "DTL（隔离实验）",
-      "taskState": "未开始",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实；原worker准入/磁盘worker/风险独立槽/依赖隔离已有真实局部控制，准确e10源码与CI已复用",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；复用12原测试/8源码及补充1测试的88原literal通过行：CPU与风险HTTP同窗、真实held worker、慢盘/主loop、实际失败与诊断存储有限组合分别有据；新增执行0，不混不同场景为同轮全链",
       "dataStatus": {
         "status": "未核实",
         "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
@@ -5990,43 +6026,59 @@
         "V6_BO/scripts/disaster-recovery.js",
         "V6_BO/src/core/portfolio-stress-evidence.js",
         "V6_BO/tests/authority-fault-matrix.test.js",
-        "V6_BO/tests/shortline-notice-faults.test.js"
+        "V6_BO/tests/shortline-notice-faults.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.py",
+        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.json",
+        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.md"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-RESOURCE-INHERITANCE"
+      ],
       "knownLimits": [
-        "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。"
+        "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。",
+        "原B31两种历史协议身份分开；held worker非CPU洪峰、声明old-generation预算非RSS预留；未证生产SLA或所有行情/扫描/回测/学习/通知/存储同场竞争"
       ],
-      "nextExecutable": "复用原隔离夹具、mock传输和资源预算，先覆盖本条尚未有有效证据的场景；所有外发权限保持关闭。",
+      "nextExecutable": "复用resource-inherited-evidence已核原断言与准确CI，不重跑已结项B31；仅补尚未覆盖的同场真实任务/接口与故障边界，预声明实际重叠和独立隔离，不用串行stub冒完整实验。",
       "acceptanceConditions": [
         {
           "id": "65.a",
           "requirement": "研究数据源故障传播",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "evidence": [
+            "E-RESOURCE-INHERITANCE"
+          ]
         },
         {
           "id": "65.b",
           "requirement": "研究研究任务故障传播",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "evidence": [
+            "E-RESOURCE-INHERITANCE"
+          ]
         },
         {
           "id": "65.c",
           "requirement": "研究存储故障传播",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "evidence": [
+            "E-RESOURCE-INHERITANCE"
+          ]
         },
         {
           "id": "65.d",
           "requirement": "研究前端故障传播",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "evidence": [
+            "E-RESOURCE-INHERITANCE"
+          ]
         },
         {
           "id": "65.e",
           "requirement": "验证必要依赖与可选依赖隔离",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "evidence": [
+            "E-RESOURCE-INHERITANCE"
+          ]
         }
       ],
       "wholeItemAccepted": false
@@ -6036,9 +6088,9 @@
       "originalNumber": "66",
       "title": "后台任务资源竞争实验",
       "owner": "DTL（隔离实验）",
-      "taskState": "未开始",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "taskState": "执行中",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实；原worker准入/磁盘worker/风险独立槽/依赖隔离已有真实局部控制，准确e10源码与CI已复用",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；复用12原测试/8源码及补充1测试的88原literal通过行：CPU与风险HTTP同窗、真实held worker、慢盘/主loop、实际失败与诊断存储有限组合分别有据；新增执行0，不混不同场景为同轮全链",
       "dataStatus": {
         "status": "未核实",
         "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
@@ -6051,55 +6103,75 @@
         "V6_BO/scripts/disaster-recovery.js",
         "V6_BO/src/core/portfolio-stress-evidence.js",
         "V6_BO/tests/authority-fault-matrix.test.js",
-        "V6_BO/tests/shortline-notice-faults.test.js"
+        "V6_BO/tests/shortline-notice-faults.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.py",
+        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.json",
+        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.md"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-RESOURCE-INHERITANCE"
+      ],
       "knownLimits": [
-        "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。"
+        "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。",
+        "原B31两种历史协议身份分开；held worker非CPU洪峰、声明old-generation预算非RSS预留；未证生产SLA或所有行情/扫描/回测/学习/通知/存储同场竞争"
       ],
-      "nextExecutable": "复用原隔离夹具、mock传输和资源预算，先覆盖本条尚未有有效证据的场景；所有外发权限保持关闭。",
+      "nextExecutable": "复用resource-inherited-evidence已核原断言与准确CI，不重跑已结项B31；仅补尚未覆盖的同场真实任务/接口与故障边界，预声明实际重叠和独立隔离，不用串行stub冒完整实验。",
       "acceptanceConditions": [
         {
           "id": "66.a",
           "requirement": "研究实时行情之间资源竞争",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "evidence": [
+            "E-RESOURCE-INHERITANCE"
+          ]
         },
         {
           "id": "66.b",
           "requirement": "研究策略扫描之间资源竞争",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "evidence": [
+            "E-RESOURCE-INHERITANCE"
+          ]
         },
         {
           "id": "66.c",
           "requirement": "研究历史回测之间资源竞争",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "evidence": [
+            "E-RESOURCE-INHERITANCE"
+          ]
         },
         {
           "id": "66.d",
           "requirement": "研究学习任务之间资源竞争",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "evidence": [
+            "E-RESOURCE-INHERITANCE"
+          ]
         },
         {
           "id": "66.e",
           "requirement": "研究通知之间资源竞争",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "evidence": [
+            "E-RESOURCE-INHERITANCE"
+          ]
         },
         {
           "id": "66.f",
           "requirement": "研究数据保存之间资源竞争",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "evidence": [
+            "E-RESOURCE-INHERITANCE"
+          ]
         },
         {
           "id": "66.g",
           "requirement": "低优先级研究不得阻核心实时业务",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "evidence": [
+            "E-RESOURCE-INHERITANCE"
+          ]
         }
       ],
       "wholeItemAccepted": false
@@ -6506,8 +6578,8 @@
       "title": "多故障同时发生",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "原通知队列可复用的复合模拟情景已落盘；未新建故障平台",
-      "experimentStatus": "已完成合成通知洪峰叠加普通回执悬挂/实验TTL/明确限流场景；未把这些队列局部场景冒市场+网络+积压+存储全复合故障",
+      "engineeringStatus": "原通知队列可复用的复合模拟情景已落盘；未新建故障平台；原worker准入/磁盘worker/风险独立槽/依赖隔离已有真实局部控制，准确e10源码与CI已复用",
+      "experimentStatus": "已完成合成通知洪峰叠加普通回执悬挂/实验TTL/明确限流场景；未把这些队列局部场景冒市场+网络+积压+存储全复合故障；复用12原测试/8源码及补充1测试的88原literal通过行：CPU与风险HTTP同窗、真实held worker、慢盘/主loop、实际失败与诊断存储有限组合分别有据；新增执行0，不混不同场景为同轮全链",
       "dataStatus": {
         "status": "局部合成队列复合输入已实测；全系统组合未覆盖",
         "scope": "原内存sink/虚拟时间与原queue，非生产/真实市场或真实网络发送",
@@ -6531,7 +6603,10 @@
         "V6_BO/docs/validation/digital-twin-20261211/NOTIFICATION_FLOOD.md",
         "V6_BO/docs/validation/digital-twin-20261211/verify-notification-flood.py",
         "V6_BO/docs/validation/digital-twin-20261211/notification-inherited-layers.json",
-        "V6_BO/docs/validation/digital-twin-20261211/notification-inherited-layers.py"
+        "V6_BO/docs/validation/digital-twin-20261211/notification-inherited-layers.py",
+        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.py",
+        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.json",
+        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.md"
       ],
       "evidence": [
         "E-FLOOD",
@@ -6539,53 +6614,58 @@
         "E-FLOOD-RUN",
         "E-FLOOD-PUBLICATION",
         "E-FLOOD-REPORT",
-        "E-NOTIFICATION-LAYERS"
+        "E-NOTIFICATION-LAYERS",
+        "E-RESOURCE-INHERITANCE"
       ],
       "knownLimits": [
         "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。",
         "只证明这5种固定队列行为和明确失败/未知分类；不签整体生存或全部复合故障，无生产破坏。",
-        "已按原e10接线区分手工摘要CLI、业务私密queue与OTP安全lane；不能用手工15秒或OTP越过悬挂普通回执的控制签全部股票风险通知。"
+        "已按原e10接线区分手工摘要CLI、业务私密queue与OTP安全lane；不能用手工15秒或OTP越过悬挂普通回执的控制签全部股票风险通知。",
+        "原B31两种历史协议身份分开；held worker非CPU洪峰、声明old-generation预算非RSS预留；未证生产SLA或所有行情/扫描/回测/学习/通知/存储同场竞争"
       ],
-      "nextExecutable": "复用既有41故障控制及5队列情景，在原责任范围仅补未覆盖跨模块组合；不把独立通过行与独立队列样本相加冒整体生存。",
+      "nextExecutable": "复用resource-inherited-evidence已核原断言与准确CI，不重跑已结项B31；仅补尚未覆盖的同场真实任务/接口与故障边界，预声明实际重叠和独立隔离，不用串行stub冒完整实验。",
       "acceptanceConditions": [
         {
           "id": "70.a",
           "requirement": "复合极端波动、网络、积压、存储、通知失败",
-          "verification": "局部隔离复合控制已实测；整条件未验收",
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
           "evidence": [
             "E-FLOOD",
             "E-FLOOD-INDEPENDENT",
             "E-FLOOD-RUN",
             "E-FLOOD-PUBLICATION",
             "E-FLOOD-REPORT",
-            "E-NOTIFICATION-LAYERS"
+            "E-NOTIFICATION-LAYERS",
+            "E-RESOURCE-INHERITANCE"
           ],
           "proofLimit": "只在原队列虚拟场景验证洪峰/悬挂/限流及无生产动作，未同时覆盖原70全部市场/网络/积压/存储故障。；原特定通知层控制已继承，未贯通真实市场风险producer、全部去重/时效/收件或全复合故障。"
         },
         {
           "id": "70.b",
           "requirement": "研究整体生存",
-          "verification": "局部隔离复合控制已实测；整条件未验收",
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
           "evidence": [
             "E-FLOOD",
             "E-FLOOD-INDEPENDENT",
             "E-FLOOD-RUN",
             "E-FLOOD-PUBLICATION",
             "E-FLOOD-REPORT",
-            "E-NOTIFICATION-LAYERS"
+            "E-NOTIFICATION-LAYERS",
+            "E-RESOURCE-INHERITANCE"
           ],
           "proofLimit": "只在原队列虚拟场景验证洪峰/悬挂/限流及无生产动作，未同时覆盖原70全部市场/网络/积压/存储故障。；原特定通知层控制已继承，未贯通真实市场风险producer、全部去重/时效/收件或全复合故障。"
         },
         {
           "id": "70.c",
           "requirement": "不得未经授权在生产破坏性测试",
-          "verification": "局部隔离复合控制已实测；整条件未验收",
+          "verification": "原准确CI有局部隔离证据；整体场景未验收",
           "evidence": [
             "E-FLOOD",
             "E-FLOOD-INDEPENDENT",
             "E-FLOOD-RUN",
             "E-FLOOD-PUBLICATION",
-            "E-FLOOD-REPORT"
+            "E-FLOOD-REPORT",
+            "E-RESOURCE-INHERITANCE"
           ],
           "proofLimit": "只在原队列虚拟场景验证洪峰/悬挂/限流及无生产动作，未同时覆盖原70全部市场/网络/积压/存储故障。"
         }
@@ -7275,7 +7355,10 @@
         "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-independent.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-run-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-publication.json",
-        "V6_BO/docs/validation/digital-twin-20261211/NATIVE_PATTERN_WINDOW.md"
+        "V6_BO/docs/validation/digital-twin-20261211/NATIVE_PATTERN_WINDOW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.py",
+        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.json",
+        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.md"
       ],
       "evidence": [
         "E-DTL-52",
@@ -7324,7 +7407,8 @@
         "E-NATIVE-PATTERN-REPORT",
         "E-NATIVE-PATTERN-RESULT",
         "E-NATIVE-PATTERN-INDEPENDENT",
-        "E-NATIVE-PATTERN-RUN"
+        "E-NATIVE-PATTERN-RUN",
+        "E-RESOURCE-INHERITANCE"
       ],
       "knownLimits": [
         "确定性Node/Python入口不等于会员到期后主机/持久盘/免费额度长期可用；不得承诺未证永久免费。",
@@ -7676,7 +7760,10 @@
         "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-independent.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-run-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-publication.json",
-        "V6_BO/docs/validation/digital-twin-20261211/NATIVE_PATTERN_WINDOW.md"
+        "V6_BO/docs/validation/digital-twin-20261211/NATIVE_PATTERN_WINDOW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.py",
+        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.json",
+        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.md"
       ],
       "evidence": [
         "E-DTL-52",
@@ -7712,7 +7799,8 @@
         "E-NATIVE-PATTERN-REPORT",
         "E-NATIVE-PATTERN-RESULT",
         "E-NATIVE-PATTERN-INDEPENDENT",
-        "E-NATIVE-PATTERN-RUN"
+        "E-NATIVE-PATTERN-RUN",
+        "E-RESOURCE-INHERITANCE"
       ],
       "knownLimits": [
         "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。",
@@ -8231,7 +8319,7 @@
     "receiptPath": "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
     "receiptSha256": "1e13f09d036c5350c8b51842948478f1d672d41e77db19e87dc732f6d5026399",
     "checkPath": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
-    "checkSha256": "6df8464210bc2d251e51d8dd6206b99907f803d7c7abcc43c5a8f591ea89b4bd",
+    "checkSha256": "7e84759225c4f363da0b9a8eec19445cdaeca86b21800e3fb7d9ccc6d2845b7c",
     "interpretation": "本地Git事后重建身份验证，非市场重算、非未记录运行时HEAD、非已远端永久保存；无需AI会员调用仅限本批已核程序，长期主机和合法供数仍DAT/C/OPS。"
   },
   "goldenScenarioRegression": {
@@ -10535,5 +10623,28 @@
     "oracleMismatches": 0,
     "resultSha256": "6b9f194f7eea6cba7b059417ee8bc7a8464e3f61161a800d4d02942c3bd95443",
     "meaning": "五种有限数学形态共用同一单股窗口；未签全六形态/正式策略/可成交收益或完整52"
+  },
+  "resourceInheritance": {
+    "bindings": [
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.py",
+        "sha256": "9e9ceb71bdc9da066440ce59eddb0a5e452800690f0a826ed9313973d921cdf0"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.json",
+        "sha256": "fa416e33c56e658fbb47cc2f4d1b96895a43bf4f400158a3338925c78a6e479b"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.md",
+        "sha256": "46bc958d4d10a8d1868c97f148e143d9d2316d7bf6c5bc4c9102528a7ba92321"
+      }
+    ],
+    "testedCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+    "initialTestFiles": 12,
+    "initialSourceFiles": 8,
+    "supplementalTestFiles": 1,
+    "exactOriginalPassLines": 88,
+    "newTestsOrStressRuns": 0,
+    "meaning": "原真实CPU/核心HTTP同窗、worker准入/慢盘与有限组合，分别有证据；不能相乘为全链或生产承载"
   }
 }

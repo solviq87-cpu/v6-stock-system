@@ -262,6 +262,15 @@ def validate(data):
             proc = subprocess.run([sys.executable, str(HERE / helper), '--check'], cwd=REPO, text=True, capture_output=True)
             assert proc.returncode == 0, helper + ': ' + proc.stderr
             assert json.loads(proc.stdout)['verified'] is True
+    resources = data.get('resourceInheritance')
+    if resources:
+        for artifact in resources['bindings']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        proc = subprocess.run([sys.executable, str(HERE / 'resource-inherited-evidence.py'), '--check'], cwd=REPO, text=True, capture_output=True)
+        assert proc.returncode == 0, proc.stderr
+        proof = json.loads(proc.stdout)
+        assert proof['state'] == 'old-Git-and-artifact-bindings-matched'
+        assert proof['testsExecuted'] == proof['javascriptExecuted'] == proof['faultsInjected'] == proof['networkRequests'] == 0
     native_patterns = data.get('nativePatternStudy')
     if native_patterns:
         for artifact in native_patterns['bindings']:
