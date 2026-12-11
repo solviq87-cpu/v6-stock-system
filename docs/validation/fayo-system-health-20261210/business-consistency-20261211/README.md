@@ -82,3 +82,10 @@ node --test --test-reporter=tap tests/pick-producer-freeze.test.js tests/radar-n
 `node docs/validation/fayo-system-health-20261210/business-consistency-20261211/verify-capture.cjs /tmp/fayo-business-20261211`实际验证3份原文件SHA/字节数、21条原完整行指纹及411项投影字段全部相同，capture-verify.log.gz。脚本保留原提取规则，需显式提供操作者私有原副本；不自动读取生产或凭据。它验证的是同一原副本的字节与投影关系，不认证供应商真实性、当前状态或同时伪造输入。没有私有原件时不能拿投影行重算原完整行哈希。
 
 独立审查已核同一范围，并指出最初“报价来源缺失”措辞过宽，现已修为“规范报价来源未提供（不代表原研究来源缺失）”。原15条适用价格/6条证券引用、无dashboard不推断整个生产无数据、异步时点、原量单位未知、实际设备未认证均复核保持。没有改变产品CSS/原展示或任何业务数据来通过验收。
+
+
+## 正式通知模板的实际业务消费缺口（交原C）
+
+`node docs/validation/fayo-system-health-20261210/business-consistency-20261211/verify-notice.cjs`隔离执行原server buildYiErMessage/fuseLine，仅检查资金行，不加载server、不启动任何传输。真实000521标量投影mainInflow=0；另两项明确合成控制仅将该字段改null或删除。三者都输出“主力净流入 0万 · 封单 1.2亿”，原结果/准确serverSHA见notice-consumption.json。S/当天日期/空经验表仅隔离格式上下文，不作为真实生产名单、统计或完整消息计数；只认证被检查资金行的原函数行为。
+
+真实行无资金来源/原时钟，不能认证0是合法资金观测；但这也不证明其原上游必然缺失。原scanYiEr/scanLianban还存在snap ? (snap.mainInflow || 0) : 0路径，故修复应由原C资金/通知owner同时处理producer与展示合同，保留合法零/未知/失败、资金原时点及来源。已交#168/7616635720，不在本线重复改模块、策略、通知门禁或生产。未声称真实发送或收件。

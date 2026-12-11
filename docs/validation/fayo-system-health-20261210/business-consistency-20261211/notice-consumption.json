@@ -1,0 +1,29 @@
+{
+  "scope": "original-formatter-isolated-funds-line-only",
+  "serverSha256": "6168f675234a946dd3ad8e29e2f53ea80f25f67d2137bfdf8bb6c91d7c58ef52",
+  "originalCode": "000521",
+  "originalRowSha256": "4a2bdbddc0c74764a88e25fe12c0e890a557d0714b290abb5f1d69892f1703f3",
+  "results": [
+    {
+      "kind": "captured-real-scalar-projection",
+      "mainInflow": 0,
+      "explicitlyPresent": true,
+      "fundsLine": "   💰 主力净流入 0万 · 封单 1.2亿"
+    },
+    {
+      "kind": "synthetic-control-null-only",
+      "mainInflow": null,
+      "explicitlyPresent": true,
+      "fundsLine": "   💰 主力净流入 0万 · 封单 1.2亿"
+    },
+    {
+      "kind": "synthetic-control-absent-only",
+      "mainInflow": null,
+      "explicitlyPresent": false,
+      "fundsLine": "   💰 主力净流入 0万 · 封单 1.2亿"
+    }
+  ],
+  "notificationSent": false,
+  "productionMessageOrDeliveryCertified": false,
+  "conclusion": "原formatter将缺失/null同实际零都显示0万；真实捕获行没有资金来源/时间，不能认证其0为合法资金观测。只证明格式层行为和原producer缺失补0路径，不证明该消息实际发送或原上游资金必然缺失。修复交原C通知/资金owner，不在本验证改策略或生产。"
+}
