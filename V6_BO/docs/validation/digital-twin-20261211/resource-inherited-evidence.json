@@ -1,0 +1,1321 @@
+{
+  "schemaVersion": 1,
+  "kind": "inherited-resource-contention-and-fault-evidence-no-new-experiment",
+  "createdAt": "2026-12-11T10:49:17.393988+00:00",
+  "originalItems": [
+    66,
+    65,
+    24,
+    70
+  ],
+  "canonicalLedger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168",
+  "testedCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+  "checkerSha256": "9e9ceb71bdc9da066440ce59eddb0a5e452800690f0a826ed9313973d921cdf0",
+  "initialTwelveTestBindings": [
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/worker-admission-cpu.test.js",
+      "bytes": 864,
+      "sha256": "dfe2fe03f214281d947989bf72980dfa8b18ac6fe4a8459cfead71f83f80e3c1",
+      "gitBlob": "00d47095b6a287fb88363a2caf4a0786709c50be",
+      "exactPassLines": [
+        {
+          "title": "B31 same original core HTTP and background workload retains native CPU receipts under fixed and adaptive admission",
+          "extractLine": 15288,
+          "verbatim": "ok 15288 - B31 same original core HTTP and background workload retains native CPU receipts under fixed and adaptive admission"
+        }
+      ],
+      "scope": "literal top-level test declarations only; dynamic/nested tests not exhaustively enumerated",
+      "newExecution": false
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/worker-admission-native.test.js",
+      "bytes": 8028,
+      "sha256": "6c04c6c64a718fe3b83f113beefb5f72ca312bfe8f536b778fa0d14ddd068004",
+      "gitBlob": "d3fd74719f5d120c690e9820aa45c3da1183b84e",
+      "exactPassLines": [
+        {
+          "title": "B13 actual full-service core reads and native risk remain available while every optional wrapper defers and the original scheduler retries",
+          "extractLine": 15289,
+          "verbatim": "ok 15289 - B13 actual full-service core reads and native risk remain available while every optional wrapper defers and the original scheduler retries"
+        },
+        {
+          "title": "B15 original authenticated config HTTP persists pause drain and restart recovery without changing startup or risk gates",
+          "extractLine": 15290,
+          "verbatim": "ok 15290 - B15 original authenticated config HTTP persists pause drain and restart recovery without changing startup or risk gates"
+        }
+      ],
+      "scope": "literal top-level test declarations only; dynamic/nested tests not exhaustively enumerated",
+      "newExecution": false
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/worker-admission-budget.test.js",
+      "bytes": 12137,
+      "sha256": "f5495280958daf4d44ee18495bc1f6ae1078b51fa4b94eb0efc48fd441bea9e8",
+      "gitBlob": "f7cdf7b22f2d6fb4f8140faa442119aabac02196",
+      "exactPassLines": [
+        {
+          "title": "two background declarations cannot consume the independent risk reservation",
+          "extractLine": 15275,
+          "verbatim": "ok 15275 - two background declarations cannot consume the independent risk reservation"
+        },
+        {
+          "title": "uncertain termination retains admission until exit and a late stop cannot clear a reused slot",
+          "extractLine": 15276,
+          "verbatim": "ok 15276 - uncertain termination retains admission until exit and a late stop cannot clear a reused slot"
+        },
+        {
+          "title": "real nested workers share the same admission and parent termination reclaims orphaned child leases",
+          "extractLine": 15277,
+          "verbatim": "ok 15277 - real nested workers share the same admission and parent termination reclaims orphaned child leases"
+        },
+        {
+          "title": "simultaneous child admissions use atomic shared slots, not a budget per worker",
+          "extractLine": 15278,
+          "verbatim": "ok 15278 - simultaneous child admissions use atomic shared slots, not a budget per worker"
+        },
+        {
+          "title": "an unbound child cannot manufacture a new independent budget",
+          "extractLine": 15279,
+          "verbatim": "ok 15279 - an unbound child cannot manufacture a new independent budget"
+        },
+        {
+          "title": "release provenance shares the original bounded background slots and cannot borrow the risk slot",
+          "extractLine": 15280,
+          "verbatim": "ok 15280 - release provenance shares the original bounded background slots and cannot borrow the risk slot"
+        },
+        {
+          "title": "H06 adaptive admission applies pressure threshold and sixty-second recovery cooldown",
+          "extractLine": 15281,
+          "verbatim": "ok 15281 - H06 adaptive admission applies pressure threshold and sixty-second recovery cooldown"
+        },
+        {
+          "title": "H06 resource unknown and regressed clock do not clear the limited mode",
+          "extractLine": 15282,
+          "verbatim": "ok 15282 - H06 resource unknown and regressed clock do not clear the limited mode"
+        },
+        {
+          "title": "H06 local resource probe uses only actual bounded OS/process readings",
+          "extractLine": 15283,
+          "verbatim": "ok 15283 - H06 local resource probe uses only actual bounded OS/process readings"
+        },
+        {
+          "title": "H06 opt-in adaptive budget limits new background work without borrowing risk slot",
+          "extractLine": 15284,
+          "verbatim": "ok 15284 - H06 opt-in adaptive budget limits new background work without borrowing risk slot"
+        },
+        {
+          "title": "adaptive admission limits background workers when a previously normal resource probe becomes unknown",
+          "extractLine": 15285,
+          "verbatim": "ok 15285 - adaptive admission limits background workers when a previously normal resource probe becomes unknown"
+        },
+        {
+          "title": "adaptive admission clock regression cannot leave two background slots available",
+          "extractLine": 15286,
+          "verbatim": "ok 15286 - adaptive admission clock regression cannot leave two background slots available"
+        },
+        {
+          "title": "adaptive admission resets recovery window on intermediate memory and missing observations",
+          "extractLine": 15287,
+          "verbatim": "ok 15287 - adaptive admission resets recovery window on intermediate memory and missing observations"
+        }
+      ],
+      "scope": "literal top-level test declarations only; dynamic/nested tests not exhaustively enumerated",
+      "newExecution": false
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/worker-budget-jobs.test.js",
+      "bytes": 8492,
+      "sha256": "85e4bed2fe038007aacc66b26634590137d7326fd4c7c910b76108a410ff7248",
+      "gitBlob": "830c3901af2efdd56e47ac91f69513df22c501b8",
+      "exactPassLines": [
+        {
+          "title": "different existing job wrappers share two background slots and keep risk independently available",
+          "extractLine": 15291,
+          "verbatim": "ok 15291 - different existing job wrappers share two background slots and keep risk independently available"
+        },
+        {
+          "title": "constructor failure, worker error, exit and original timeout release every existing wrapper",
+          "extractLine": 15292,
+          "verbatim": "ok 15292 - constructor failure, worker error, exit and original timeout release every existing wrapper"
+        },
+        {
+          "title": "a successful result cannot return its slot before the worker has stopped",
+          "extractLine": 15293,
+          "verbatim": "ok 15293 - a successful result cannot return its slot before the worker has stopped"
+        },
+        {
+          "title": "workspace keeps its bounded local queue and authorization without reserving waiting workers",
+          "extractLine": 15294,
+          "verbatim": "ok 15294 - workspace keeps its bounded local queue and authorization without reserving waiting workers"
+        },
+        {
+          "title": "busy admission preserves original private account bytes and creates no research artifacts",
+          "extractLine": 15295,
+          "verbatim": "ok 15295 - busy admission preserves original private account bytes and creates no research artifacts"
+        }
+      ],
+      "scope": "literal top-level test declarations only; dynamic/nested tests not exhaustively enumerated",
+      "newExecution": false
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/research-disk-worker-isolation.test.js",
+      "bytes": 7406,
+      "sha256": "3c99716486f71207f9499ae030720fd400a09ff55940cda78554e3c24b324274",
+      "gitBlob": "e532a01868c62c365986928827cfd044d3f5f2a2",
+      "exactPassLines": [
+        {
+          "title": "original admitted disk worker rechecks authority before publication and retains prior bytes",
+          "extractLine": 12309,
+          "verbatim": "ok 12309 - original admitted disk worker rechecks authority before publication and retains prior bytes"
+        },
+        {
+          "title": "cache receipt requires file and directory sync, with no publication on a failed file flush",
+          "extractLine": 12310,
+          "verbatim": "ok 12310 - cache receipt requires file and directory sync, with no publication on a failed file flush"
+        },
+        {
+          "title": "100 slow saves stay in the existing worker while main-loop timer and busy rejection progress",
+          "extractLine": 12311,
+          "verbatim": "ok 12311 - 100 slow saves stay in the existing worker while main-loop timer and busy rejection progress"
+        }
+      ],
+      "scope": "literal top-level test declarations only; dynamic/nested tests not exhaustively enumerated",
+      "newExecution": false
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/cloud-worker-failure-isolation.test.js",
+      "bytes": 6752,
+      "sha256": "7b539ae28365902e6bab0c347d4ba162c3411904ffac933237a27446e89b44db",
+      "gitBlob": "87cf4290a218e5bb59a1509ccea5af2c6a62d084",
+      "exactPassLines": [
+        {
+          "title": "cloud stock worker unexpected diagnostic writer exception preserves its original failure and permits the next job",
+          "extractLine": 1958,
+          "verbatim": "ok 1958 - cloud stock worker unexpected diagnostic writer exception preserves its original failure and permits the next job"
+        },
+        {
+          "title": "cloud stock worker waits for actual worker stop before releasing the active group after diagnostic exception",
+          "extractLine": 1959,
+          "verbatim": "ok 1959 - cloud stock worker waits for actual worker stop before releasing the active group after diagnostic exception"
+        },
+        {
+          "title": "cloud stock worker retains a successfully persisted diagnostic id on its original failure",
+          "extractLine": 1960,
+          "verbatim": "ok 1960 - cloud stock worker retains a successfully persisted diagnostic id on its original failure"
+        },
+        {
+          "title": "cloud real Worker reports unavailable diagnostic storage and continues with a fresh read-only job",
+          "extractLine": 1961,
+          "verbatim": "ok 1961 - cloud real Worker reports unavailable diagnostic storage and continues with a fresh read-only job"
+        }
+      ],
+      "scope": "literal top-level test declarations only; dynamic/nested tests not exhaustively enumerated",
+      "newExecution": false
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/optional-startup-isolation.test.js",
+      "bytes": 10223,
+      "sha256": "75b0f6e8bc95b409927ba988549c677cea3bac779c2468b225ae546b698c2e28",
+      "gitBlob": "c8295655526bef1920405089852a8894856c8040",
+      "exactPassLines": [
+        {
+          "title": "B35 original normal boot remains usable across optional SDK absence, failure and pending response",
+          "extractLine": 9165,
+          "verbatim": "ok 9165 - B35 original normal boot remains usable across optional SDK absence, failure and pending response"
+        }
+      ],
+      "scope": "literal top-level test declarations only; dynamic/nested tests not exhaustively enumerated",
+      "newExecution": false
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/risk-workbench-runtime-isolation.test.js",
+      "bytes": 11039,
+      "sha256": "487ea49890163d67d4528663f740a3e2622d199d4075db6426c9fc59e69ba134",
+      "gitBlob": "45b236b4c86e199e53c11cc759ccf7ded0bc85e4",
+      "exactPassLines": [
+        {
+          "title": "a corrupt pool derived journal does not block pre observations and remains visible without read-side writes",
+          "extractLine": 13095,
+          "verbatim": "ok 13095 - a corrupt pool derived journal does not block pre observations and remains visible without read-side writes"
+        },
+        {
+          "title": "independent pool/pre failures clear only after their own successful tick and retain observed recovery gaps",
+          "extractLine": 13096,
+          "verbatim": "ok 13096 - independent pool/pre failures clear only after their own successful tick and retain observed recovery gaps"
+        },
+        {
+          "title": "restart revalidates a corrupt account journal, preserves the sibling history, and never rewrites authority",
+          "extractLine": 13097,
+          "verbatim": "ok 13097 - restart revalidates a corrupt account journal, preserves the sibling history, and never rewrites authority"
+        },
+        {
+          "title": "a current risk pass has its own two-account completion receipt; in-flight or revoked observations cannot reuse history",
+          "extractLine": 13098,
+          "verbatim": "ok 13098 - a current risk pass has its own two-account completion receipt; in-flight or revoked observations cannot reuse history"
+        }
+      ],
+      "scope": "literal top-level test declarations only; dynamic/nested tests not exhaustively enumerated",
+      "newExecution": false
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/decision-center-background.test.js",
+      "bytes": 31619,
+      "sha256": "83daaf4193cd4933fedd799052b19878dccd14a3e1b94dce8399416883b8fe89",
+      "gitBlob": "733b42ae88e7d5fd990c88878f4edefd31aeba0e",
+      "exactPassLines": [
+        {
+          "title": "only the primary collects, one research task per minute and no history before close",
+          "extractLine": 2344,
+          "verbatim": "ok 2344 - only the primary collects, one research task per minute and no history before close"
+        },
+        {
+          "title": "failed evidence stays missing and retries are bounded; a busy collector never overlaps",
+          "extractLine": 2345,
+          "verbatim": "ok 2345 - failed evidence stays missing and retries are bounded; a busy collector never overlaps"
+        },
+        {
+          "title": "holidays and lunch never start collection and next day has its own close evidence",
+          "extractLine": 2346,
+          "verbatim": "ok 2346 - holidays and lunch never start collection and next day has its own close evidence"
+        },
+        {
+          "title": "a prior frozen signal keeps its outcome collection after it leaves every current pool",
+          "extractLine": 2347,
+          "verbatim": "ok 2347 - a prior frozen signal keeps its outcome collection after it leaves every current pool"
+        },
+        {
+          "title": "pending history is paged and retains unresolved codes without confusing per-code retries",
+          "extractLine": 2348,
+          "verbatim": "ok 2348 - pending history is paged and retains unresolved codes without confusing per-code retries"
+        },
+        {
+          "title": "an archive lookup cannot overlap and a role change during the lookup cannot dispatch collectors",
+          "extractLine": 2349,
+          "verbatim": "ok 2349 - an archive lookup cannot overlap and a role change during the lookup cannot dispatch collectors"
+        },
+        {
+          "title": "a partial financial capture remains incomplete and retries instead of entering the six-hour success cache",
+          "extractLine": 2350,
+          "verbatim": "ok 2350 - a partial financial capture remains incomplete and retries instead of entering the six-hour success cache"
+        },
+        {
+          "title": "a new trading day clears retries but continues the bounded archive scan cursor",
+          "extractLine": 2351,
+          "verbatim": "ok 2351 - a new trading day clears retries but continues the bounded archive scan cursor"
+        },
+        {
+          "title": "actual background collection and incomplete receipts use one bounded parent trace without extra dispatch",
+          "extractLine": 2352,
+          "verbatim": "ok 2352 - actual background collection and incomplete receipts use one bounded parent trace without extra dispatch"
+        },
+        {
+          "title": "late history lookup cannot dispatch or advance its cursor across the trading-day boundary",
+          "extractLine": 2353,
+          "verbatim": "ok 2353 - late history lookup cannot dispatch or advance its cursor across the trading-day boundary"
+        },
+        {
+          "title": "disabled collector while awaiting archive does not consume its real attempt budget",
+          "extractLine": 2354,
+          "verbatim": "ok 2354 - disabled collector while awaiting archive does not consume its real attempt budget"
+        },
+        {
+          "title": "F25 delayed collector receipt cannot report current success across day, role, permission, phase or clock change",
+          "extractLine": 2355,
+          "verbatim": "ok 2355 - F25 delayed collector receipt cannot report current success across day, role, permission, phase or clock change"
+        },
+        {
+          "title": "F25 superseded history does not enter success cache and next trading day remains independent",
+          "extractLine": 2356,
+          "verbatim": "ok 2356 - F25 superseded history does not enter success cache and next trading day remains independent"
+        },
+        {
+          "title": "F25 a rejected late callback is historical, not a current failure or success",
+          "extractLine": 2357,
+          "verbatim": "ok 2357 - F25 a rejected late callback is historical, not a current failure or success"
+        },
+        {
+          "title": "background requires an original history receipt bound to this identity, day and collection clock",
+          "extractLine": 2358,
+          "verbatim": "ok 2358 - background requires an original history receipt bound to this identity, day and collection clock"
+        },
+        {
+          "title": "reused history carries the original freeze time and fingerprint across a later scheduler check",
+          "extractLine": 2359,
+          "verbatim": "ok 2359 - reused history carries the original freeze time and fingerprint across a later scheduler check"
+        },
+        {
+          "title": "background worker contention does not exhaust an unspent upstream attempt budget",
+          "extractLine": 2360,
+          "verbatim": "ok 2360 - background worker contention does not exhaust an unspent upstream attempt budget"
+        },
+        {
+          "title": "after a restart, the persisted supplier deadline takes precedence and its final cap prevents extra admissions",
+          "extractLine": 2361,
+          "verbatim": "ok 2361 - after a restart, the persisted supplier deadline takes precedence and its final cap prevents extra admissions"
+        },
+        {
+          "title": "a current financial score cannot certify a new refresh using an old report receipt",
+          "extractLine": 2362,
+          "verbatim": "ok 2362 - a current financial score cannot certify a new refresh using an old report receipt"
+        },
+        {
+          "title": "committed financial capture and later withdrawal notify once without making observers authoritative",
+          "extractLine": 2363,
+          "verbatim": "ok 2363 - committed financial capture and later withdrawal notify once without making observers authoritative"
+        },
+        {
+          "title": "L24 needs-based financial collection skips removed candidates after the original async archive lookup",
+          "extractLine": 2364,
+          "verbatim": "ok 2364 - L24 needs-based financial collection skips removed candidates after the original async archive lookup"
+        },
+        {
+          "title": "L24 disappearing candidates do not consume a financial retry or start an unreviewed new code",
+          "extractLine": 2365,
+          "verbatim": "ok 2365 - L24 disappearing candidates do not consume a financial retry or start an unreviewed new code"
+        },
+        {
+          "title": "L24 original server candidate publishers start only needs-based automatic local research and read back the same identity",
+          "extractLine": 2366,
+          "verbatim": "ok 2366 - L24 original server candidate publishers start only needs-based automatic local research and read back the same identity"
+        },
+        {
+          "title": "L24 original server route reuses complete archives and leaves pending and corrupt inputs without supplier calls",
+          "extractLine": 2367,
+          "verbatim": "ok 2367 - L24 original server route reuses complete archives and leaves pending and corrupt inputs without supplier calls"
+        },
+        {
+          "title": "L24 original server automatic worker permission is revoked before a supplier worker is admitted",
+          "extractLine": 2368,
+          "verbatim": "ok 2368 - L24 original server automatic worker permission is revoked before a supplier worker is admitted"
+        },
+        {
+          "title": "L24 removed live candidate cannot revive the in-flight original automatic worker even after reappearance",
+          "extractLine": 2369,
+          "verbatim": "ok 2369 - L24 removed live candidate cannot revive the in-flight original automatic worker even after reappearance"
+        },
+        {
+          "title": "L24 financial receipt already archived is not published as current success after candidate removal during readback",
+          "extractLine": 2370,
+          "verbatim": "ok 2370 - L24 financial receipt already archived is not published as current success after candidate removal during readback"
+        }
+      ],
+      "scope": "literal top-level test declarations only; dynamic/nested tests not exhaustively enumerated",
+      "newExecution": false
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/shortline-notice-faults.test.js",
+      "bytes": 5637,
+      "sha256": "30bfa6167aa7cda59a12d929f98b1d37d7f879abd4f729dbfdc088694f87ff0b",
+      "gitBlob": "574fbe541ce6b798dd623576215e6aa020aa9efe",
+      "exactPassLines": [
+        {
+          "title": "failed workspace retry starts its cooldown when the asynchronous failure is observed",
+          "extractLine": 13789,
+          "verbatim": "ok 13789 - failed workspace retry starts its cooldown when the asynchronous failure is observed"
+        },
+        {
+          "title": "a slow due-file read yields the scan and lets the next book lead the next turn",
+          "extractLine": 13790,
+          "verbatim": "ok 13790 - a slow due-file read yields the scan and lets the next book lead the next turn"
+        },
+        {
+          "title": "regression of the wall clock during a due-file read ends this scan",
+          "extractLine": 13791,
+          "verbatim": "ok 13791 - regression of the wall clock during a due-file read ends this scan"
+        },
+        {
+          "title": "seeded recovery schedules obey per-book backoff, real dispatch time and single flight",
+          "extractLine": 13792,
+          "verbatim": "ok 13792 - seeded recovery schedules obey per-book backoff, real dispatch time and single flight"
+        }
+      ],
+      "scope": "literal top-level test declarations only; dynamic/nested tests not exhaustively enumerated",
+      "newExecution": false
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/fayo-scheduler-liveness.test.js",
+      "bytes": 5052,
+      "sha256": "3bf9e3271eb1453f8f6e06b91d99bcb4b736c154dc8527d2345ef818928cdab8",
+      "gitBlob": "7305f76c47beb234537a74122e7036f17fd9c94d",
+      "exactPassLines": [
+        {
+          "title": "a declared task that never registers is detected separately from an idle registered timer",
+          "extractLine": 6013,
+          "verbatim": "ok 6013 - a declared task that never registers is detected separately from an idle registered timer"
+        },
+        {
+          "title": "a previously returning callback becomes overdue without a new receipt",
+          "extractLine": 6014,
+          "verbatim": "ok 6014 - a previously returning callback becomes overdue without a new receipt"
+        },
+        {
+          "title": "never-settling callback is detected without releasing original task or auto-retry",
+          "extractLine": 6015,
+          "verbatim": "ok 6015 - never-settling callback is detected without releasing original task or auto-retry"
+        },
+        {
+          "title": "throw and promise rejection are not swallowed by the observer",
+          "extractLine": 6016,
+          "verbatim": "ok 6016 - throw and promise rejection are not swallowed by the observer"
+        },
+        {
+          "title": "backward wall clock does not report current callback health",
+          "extractLine": 6017,
+          "verbatim": "ok 6017 - backward wall clock does not report current callback health"
+        },
+        {
+          "title": "duplicate registration or forged projection is not certified",
+          "extractLine": 6018,
+          "verbatim": "ok 6018 - duplicate registration or forged projection is not certified"
+        },
+        {
+          "title": "real server registration uses a declared schedule before startup and does not await multi-minute full-market retry",
+          "extractLine": 6019,
+          "verbatim": "ok 6019 - real server registration uses a declared schedule before startup and does not await multi-minute full-market retry"
+        },
+        {
+          "title": "scheduler labels cannot fabricate registration, completion or active counters",
+          "extractLine": 6020,
+          "verbatim": "ok 6020 - scheduler labels cannot fabricate registration, completion or active counters"
+        },
+        {
+          "title": "old callback receipts cannot masquerade as current scheduler health",
+          "extractLine": 6021,
+          "verbatim": "ok 6021 - old callback receipts cannot masquerade as current scheduler health"
+        }
+      ],
+      "scope": "literal top-level test declarations only; dynamic/nested tests not exhaustively enumerated",
+      "newExecution": false
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/fayo-h01-host-resources.test.js",
+      "bytes": 5036,
+      "sha256": "2b06d5519692343bdd3c64e16dfecef4a2d3074ebe4548cf5f9e2f641d65f098",
+      "gitBlob": "09e72ca031a5e11aeb314654d44e57063357d770",
+      "exactPassLines": [
+        {
+          "title": "H01.9 host CPU utilization uses actual counter deltas and sample window, not number of threads",
+          "extractLine": 5104,
+          "verbatim": "ok 5104 - H01.9 host CPU utilization uses actual counter deltas and sample window, not number of threads"
+        },
+        {
+          "title": "H01.9 short, zero-progress, rolled-back or changed CPU counters stay unknown",
+          "extractLine": 5105,
+          "verbatim": "ok 5105 - H01.9 short, zero-progress, rolled-back or changed CPU counters stay unknown"
+        },
+        {
+          "title": "H01.8/9 memory and disk expose separately scoped observed bytes and never invent GPU evidence",
+          "extractLine": 5106,
+          "verbatim": "ok 5106 - H01.8/9 memory and disk expose separately scoped observed bytes and never invent GPU evidence"
+        },
+        {
+          "title": "H01.8/9 actual zero free resources differ from invalid or missing measurement",
+          "extractLine": 5107,
+          "verbatim": "ok 5107 - H01.8/9 actual zero free resources differ from invalid or missing measurement"
+        },
+        {
+          "title": "H01.9 unavailable OS sources fail independently and do not leak raw error details",
+          "extractLine": 5108,
+          "verbatim": "ok 5108 - H01.9 unavailable OS sources fail independently and do not leak raw error details"
+        },
+        {
+          "title": "H01.9 real local Node OS and filesystem sample is read-only and bounded",
+          "extractLine": 5109,
+          "verbatim": "ok 5109 - H01.9 real local Node OS and filesystem sample is read-only and bounded"
+        },
+        {
+          "title": "runtime diagnostic separates checked installation and running identity without exporting private fields",
+          "extractLine": 5110,
+          "verbatim": "ok 5110 - runtime diagnostic separates checked installation and running identity without exporting private fields"
+        }
+      ],
+      "scope": "literal top-level test declarations only; dynamic/nested tests not exhaustively enumerated",
+      "newExecution": false
+    }
+  ],
+  "initialEightSourceBindings": [
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/server/worker-admission-budget.js",
+      "bytes": 13928,
+      "sha256": "d37435c9dc7e9bc7c290edf04133593c0cc810b17c9ceef9a1908abd093d529f",
+      "gitBlob": "4377150bae6d700cea109fde8238210fb12a2627"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/scripts/benchmark-worker-admission.js",
+      "bytes": 6727,
+      "sha256": "3c400457fb6661f154e676ae32fd1bfd26d1e90346383f6d29d2fc72b54505a1",
+      "gitBlob": "aab032a4f0e91b369add705f1e5556adeb78f4c1"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/helpers/worker-admission-fixture.js",
+      "bytes": 6573,
+      "sha256": "c815d31a31ae22a06ad806ce2f4991d26cb126cf807bb520730b63b7addf5194",
+      "gitBlob": "290e42550cc505beeb152cbc66ed0d452b238bd2"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/helpers/worker-admission-fixture-preload.cjs",
+      "bytes": 7242,
+      "sha256": "23c7b3a5cf2b7df32c3d82ff8fc12e562ec6a59852d219d1573d52314ec2eb10",
+      "gitBlob": "927dd63bf1fc900c2936a0664353fff09ebe16c9"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/server/optional-research-control.js",
+      "bytes": 12680,
+      "sha256": "1364a5c9c117e0874a495dccefe52b2aa6c54a699e3df29d66015ddc2890be6f",
+      "gitBlob": "dcb575e8ed50ab8d7d8a7b4a040a2a489d493da9"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/server/research-workspace-job.js",
+      "bytes": 22378,
+      "sha256": "57e0d1835e32e597e66a375d6fa0209e8d91997cf7ca1e18e115e082aa0253cc",
+      "gitBlob": "1e2c8ba9d6b1d97a02da26009ea8c37caf11b84f"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/server/stock-observation-job.js",
+      "bytes": 6216,
+      "sha256": "6d35af78873b1b0f1bd0e24b287578ef238f6613d1452dee8bd4fae641174586",
+      "gitBlob": "b3166d1dadc7840807665b9b474e40eb9c2a5684"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/server/research-disk-operations.js",
+      "bytes": 4499,
+      "sha256": "5e8707d53089d423b4f4f57fa6e75ef5fbca20001e70fb45b8e70af2e7996503",
+      "gitBlob": "842069594e51baeced954db4f0bb506516dbbad3"
+    }
+  ],
+  "supplementalTestBindings": [
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/optional-research-control.test.js",
+      "bytes": 10962,
+      "sha256": "76b02313d924aef200343a7ed11caccb44328a969ec9e889932d2190b81902b6",
+      "gitBlob": "636ef0ac5a64c14704db5636acb764fd9253803f",
+      "exactPassLines": [
+        {
+          "title": "B15 durable pause drains real admitted workers and recovery only reopens optional admission",
+          "extractLine": 9145,
+          "verbatim": "ok 9145 - B15 durable pause drains real admitted workers and recovery only reopens optional admission"
+        },
+        {
+          "title": "B15 stale revisions, protected workers, unobserved failures and revoked editors cannot change stored admission",
+          "extractLine": 9146,
+          "verbatim": "ok 9146 - B15 stale revisions, protected workers, unobserved failures and revoked editors cannot change stored admission"
+        },
+        {
+          "title": "B15 failed prepare leaves a visible conservative pause and a fresh durable recovery restores admission",
+          "extractLine": 9147,
+          "verbatim": "ok 9147 - B15 failed prepare leaves a visible conservative pause and a fresh durable recovery restores admission"
+        },
+        {
+          "title": "B15 failed completion survives a restart as paused and retains the interrupted transaction on recovery",
+          "extractLine": 9148,
+          "verbatim": "ok 9148 - B15 failed completion survives a restart as paused and retains the interrupted transaction on recovery"
+        },
+        {
+          "title": "B15 real worker faults and original job deadlines retain bounded evidence for isolated stop and recovery",
+          "extractLine": 9149,
+          "verbatim": "ok 9149 - B15 real worker faults and original job deadlines retain bounded evidence for isolated stop and recovery"
+        },
+        {
+          "title": "B15 malformed durable control isolates optional work without stopping core risk",
+          "extractLine": 9150,
+          "verbatim": "ok 9150 - B15 malformed durable control isolates optional work without stopping core risk"
+        },
+        {
+          "title": "B15 durable recovery rejects disconnected completed and prepared transaction states",
+          "extractLine": 9151,
+          "verbatim": "ok 9151 - B15 durable recovery rejects disconnected completed and prepared transaction states"
+        },
+        {
+          "title": "B15 a revoked resume remains durably prepared and needs a new authorized recovery",
+          "extractLine": 9152,
+          "verbatim": "ok 9152 - B15 a revoked resume remains durably prepared and needs a new authorized recovery"
+        }
+      ],
+      "scope": "literal top-level test declarations only; dynamic/nested tests not exhaustively enumerated",
+      "newExecution": false,
+      "auditPhase": "supplemental source/pass-line binding after the initial12/8 read; not silently counted as initial audit"
+    }
+  ],
+  "referenceBindings": [
+    {
+      "commit": "ff0cf4b33c2ff7279821694e2d90ab623d9d20a6",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/integration-1010-merged.json",
+      "bytes": 11689,
+      "sha256": "974c761ff5a3943b94306795a7757b801ba3f5084d7918d8106e2f2d4058a296",
+      "gitBlob": "b7b6eadb89df4d02f4070c3d806ba933c84a6dab"
+    },
+    {
+      "commit": "39a850981fcee0759b242a03533e2ed300eacc3d",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+      "bytes": 73419,
+      "sha256": "cfe4b82afdf63faf86f0eb1a7699a92f5ef35b06ea6f6caad5c9eb664d3b1649",
+      "gitBlob": "e44d88b43616c47a9a6de5d1769806f91e09c938"
+    },
+    {
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "docs/validation/fayo-intelligence-skills-1.2/B13-B15-B31-native-acceptance.json",
+      "bytes": 23400,
+      "sha256": "5c8a20e8811ce3c63502ec826754c66719e1ccb82f443ec3115f3be50ab97da2",
+      "gitBlob": "d69380de5c4f15523890c62fcc0826bd2e2e668e"
+    }
+  ],
+  "controls": [
+    {
+      "name": "B31实际同负载CPU与核心HTTP",
+      "testPath": "V6_BO/tests/worker-admission-cpu.test.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "evidenceKind": "native-full-service-finite-concurrent-CPU-and-HTTP",
+      "originalItems": [
+        "66.g",
+        "65"
+      ],
+      "actualAssertions": [
+        {
+          "needle": "benchmark({rounds:1,jobs:4,repetitions:8,coreReads:16,advancedReads:3})",
+          "matches": [
+            {
+              "line": 7,
+              "verbatim": " const result=await benchmark({rounds:1,jobs:4,repetitions:8,coreReads:16,advancedReads:3});"
+            }
+          ]
+        },
+        {
+          "needle": "sample.completedJobs,4",
+          "matches": [
+            {
+              "line": 10,
+              "verbatim": "  assert.equal(sample.completedJobs,4);assert.equal(sample.requestFailures,0);assert.equal(sample.riskWorkersAdmitted,3);"
+            }
+          ]
+        },
+        {
+          "needle": "sample.requestFailures,0",
+          "matches": [
+            {
+              "line": 10,
+              "verbatim": "  assert.equal(sample.completedJobs,4);assert.equal(sample.requestFailures,0);assert.equal(sample.riskWorkersAdmitted,3);"
+            }
+          ]
+        },
+        {
+          "needle": "sample.riskWorkersAdmitted,3",
+          "matches": [
+            {
+              "line": 10,
+              "verbatim": "  assert.equal(sample.completedJobs,4);assert.equal(sample.requestFailures,0);assert.equal(sample.riskWorkersAdmitted,3);"
+            }
+          ]
+        }
+      ],
+      "proved": "真实单CPU亲和性私有full-server中，原factor计算worker与实际风险HTTP同窗，固定/自适应两种准入完成相同输入输出；有真实CPU与请求观测",
+      "notProved": "合成因子/空私有账户；不是行情源、全市场策略、历史回测、学习、通知全部并发；无OS优先级、生产延迟SLA或持续极限承载证明",
+      "newExecution": false
+    },
+    {
+      "name": "B13/B15原full-service准入/恢复",
+      "testPath": "V6_BO/tests/worker-admission-native.test.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "evidenceKind": "native-held-workers-and-full-service-admission",
+      "originalItems": [
+        "66.g",
+        "65"
+      ],
+      "actualAssertions": [
+        {
+          "needle": "service.command('hold'",
+          "matches": [
+            {
+              "line": 18,
+              "verbatim": " for(const [handle,kind]of [['one','research'],['two','public-factor']])assert.equal((await service.command('hold',{handle,kind})).accepted,true);"
+            },
+            {
+              "line": 57,
+              "verbatim": " assert.equal((await service.command('hold',{kind:'public-factor',handle:'drain'})).accepted,true);"
+            }
+          ]
+        },
+        {
+          "needle": "refused.every(row=>row.ok===false)",
+          "matches": [
+            {
+              "line": 20,
+              "verbatim": " const refused=await service.command('optional-jobs');assert.equal(refused.length,6);assert.ok(refused.every(row=>row.ok===false));"
+            }
+          ]
+        },
+        {
+          "needle": "nativeRisk.admitted,1",
+          "matches": [
+            {
+              "line": 29,
+              "verbatim": " const nativeRisk=await service.command('risk');assert.equal(nativeRisk.admitted,1);"
+            }
+          ]
+        },
+        {
+          "needle": "unchanged original demand creates no additional job",
+          "matches": [
+            {
+              "line": 35,
+              "verbatim": " assert.deepEqual(await service.command('demand'),recovered,'unchanged original demand creates no additional job');"
+            }
+          ]
+        }
+      ],
+      "proved": "两个真实held后台worker占槽时六optional wrapper拒绝；原页面/认证风险读取/风险worker仍可用；释放后原demand恢复且不重复分发",
+      "notProved": "held worker不是CPU洪峰；只验证原HTTP/worker准入，不代表全部实时行情链或任何研究工作负载都无阻塞",
+      "newExecution": false
+    },
+    {
+      "name": "实际慢盘worker与主loop推进",
+      "testPath": "V6_BO/tests/research-disk-worker-isolation.test.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "evidenceKind": "native-disk-worker-with-explicit-synthetic-delay",
+      "originalItems": [
+        "66.f",
+        "66.g",
+        "65"
+      ],
+      "actualAssertions": [
+        {
+          "needle": "Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,5)",
+          "matches": [
+            {
+              "line": 51,
+              "verbatim": "  c.store=(...args)=>{Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,5);return store(...args);};"
+            }
+          ]
+        },
+        {
+          "needle": "a.saved?.length!==100",
+          "matches": [
+            {
+              "line": 59,
+              "verbatim": "  if(a.saved?.length!==100||b.code!=='WORKSPACE_BUSY'||!timer)throw Error(JSON.stringify({a,b,timer}));"
+            }
+          ]
+        },
+        {
+          "needle": "b.code!=='WORKSPACE_BUSY'",
+          "matches": [
+            {
+              "line": 59,
+              "verbatim": "  if(a.saved?.length!==100||b.code!=='WORKSPACE_BUSY'||!timer)throw Error(JSON.stringify({a,b,timer}));"
+            }
+          ]
+        },
+        {
+          "needle": "mainTimerProgressed:true",
+          "matches": [
+            {
+              "line": 67,
+              "verbatim": " assert.deepEqual(JSON.parse(stdout),{saved:100,mainTimerProgressed:true,busy:'WORKSPACE_BUSY'});"
+            }
+          ]
+        }
+      ],
+      "proved": "100次原cache保存仅worker注入5ms慢盘，主线程timer在完成前推进、第二请求忙拒、最终100文件；另有同步失败保护",
+      "notProved": "无行情/风险HTTP同一轮并发，不把它与B31不同试验相乘成全链；模拟慢盘不是生产磁盘根因",
+      "newExecution": false
+    },
+    {
+      "name": "嵌套worker共享原子槽",
+      "testPath": "V6_BO/tests/worker-admission-budget.test.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "evidenceKind": "native-worker-admission-primitive",
+      "originalItems": [
+        "66.g",
+        "65"
+      ],
+      "actualAssertions": [
+        {
+          "needle": "nested worker actually stopped",
+          "matches": [
+            {
+              "line": 58,
+              "verbatim": " const last=Atomics.load(ticks,0);await delay(20);assert.equal(Atomics.load(ticks,0),last,'nested worker actually stopped');"
+            }
+          ]
+        },
+        {
+          "needle": "replies.filter(x=>x.accepted).length,1",
+          "matches": [
+            {
+              "line": 76,
+              "verbatim": " assert.equal(replies.filter(x=>x.accepted).length,1);assert.ok(replies.every(x=>x.active===2));"
+            }
+          ]
+        },
+        {
+          "needle": "another root lease survives parent cleanup",
+          "matches": [
+            {
+              "line": 59,
+              "verbatim": " assert.equal(budget.stats().risk.active,1,'another root lease survives parent cleanup');"
+            }
+          ]
+        }
+      ],
+      "proved": "真实线程同时争抢共享槽仅一个获准；停父后nested heartbeat停止，独立risk根lease保留",
+      "notProved": "不是OS CPU预留或真实业务吞吐；768/128MiB是声明old-generation预算，不是RSS上限",
+      "newExecution": false
+    },
+    {
+      "name": "wrapper多故障清理控制",
+      "testPath": "V6_BO/tests/worker-budget-jobs.test.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "evidenceKind": "injected-worker-control-not-CPU-load",
+      "originalItems": [
+        "66.g",
+        "65"
+      ],
+      "actualAssertions": [
+        {
+          "needle": "class Worker extends EventEmitter",
+          "matches": [
+            {
+              "line": 12,
+              "verbatim": " class Worker extends EventEmitter{"
+            }
+          ]
+        },
+        {
+          "needle": "different existing job wrappers share two background slots",
+          "matches": [
+            {
+              "line": 46,
+              "verbatim": "test('different existing job wrappers share two background slots and keep risk independently available',async t=>{"
+            }
+          ]
+        },
+        {
+          "needle": "['start-failure','error','exit','timeout']",
+          "matches": [
+            {
+              "line": 60,
+              "verbatim": " for(const mode of ['start-failure','error','exit','timeout']){"
+            }
+          ]
+        }
+      ],
+      "proved": "原wrapper共享预算、风险独立、构造/异常/退出/超时清理与授权排队合同有控制",
+      "notProved": "Worker为EventEmitter替身，不能当实际CPU/全服务并发；各故障模式分开运行",
+      "newExecution": false
+    },
+    {
+      "name": "真实worker失败并且诊断存储不可用",
+      "testPath": "V6_BO/tests/cloud-worker-failure-isolation.test.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "evidenceKind": "native-two-failure-local-wrapper-path",
+      "originalItems": [
+        "65",
+        "24-partial",
+        "70-partial"
+      ],
+      "actualAssertions": [
+        {
+          "needle": "{symbol:'invalid'}",
+          "matches": [
+            {
+              "line": 86,
+              "verbatim": " const denied=await runStockObservationJob({symbol:'invalid'},{workspaceRoot:blocked,jobGroup:'automatic'});"
+            },
+            {
+              "line": 88,
+              "verbatim": "  const failed=await runStockObservationJob({symbol:'invalid'},{workspaceRoot:blocked,jobGroup:'automatic'},{authorize:()=>true});"
+            }
+          ]
+        },
+        {
+          "needle": "failed.diagnosticStatus,'unavailable'",
+          "matches": [
+            {
+              "line": 90,
+              "verbatim": " assert.equal(failed.diagnosticStatus,'unavailable');"
+            }
+          ]
+        },
+        {
+          "needle": "the failed actual Worker has exited",
+          "matches": [
+            {
+              "line": 91,
+              "verbatim": " assert.equal(budget.stats().background.active,0,'the failed actual Worker has exited');"
+            }
+          ]
+        },
+        {
+          "needle": "next.result.canTrade,false",
+          "matches": [
+            {
+              "line": 93,
+              "verbatim": " assert.equal(next.ok,true);assert.equal(next.result.canTrade,false);"
+            }
+          ]
+        }
+      ],
+      "proved": "原真实Worker的非法输入在发源请求前失败，诊断路径非目录；保原文件、释放lease、随后新只读job成功；另三项为替身控制",
+      "notProved": "不是真实主源网络故障，更不是极端行情+全系统存储/通知故障；不借假Worker三例冒实际线程组合",
+      "newExecution": false
+    },
+    {
+      "name": "可选SDK正常启动隔离",
+      "testPath": "V6_BO/tests/optional-startup-isolation.test.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "evidenceKind": "native-service-controlled-optional-dependency",
+      "originalItems": [
+        "65"
+      ],
+      "actualAssertions": [
+        {
+          "needle": "['unconfigured', 'available', 'missing', 'throws', 'pending']",
+          "matches": [
+            {
+              "line": 199,
+              "verbatim": "    for (const mode of ['unconfigured', 'available', 'missing', 'throws', 'pending'])"
+            }
+          ]
+        },
+        {
+          "needle": "original server did not become available",
+          "matches": [
+            {
+              "line": 131,
+              "verbatim": "    assert.ok(ready, 'original server did not become available: ' + logs.slice(-1000));"
+            }
+          ]
+        },
+        {
+          "needle": "normalInitialization: true",
+          "matches": [
+            {
+              "line": 179,
+              "verbatim": "      normalInitialization: true, optionalOperations: operations, desktopAndMobile: true,"
+            }
+          ]
+        }
+      ],
+      "proved": "原full-server正常init确实触SDK；缺包/抛错/悬挂等五模式两轮，页面/权限/风险unknown保持可用",
+      "notProved": "五模式分别执行、没有同时发生；不是所有模块或前端资源失效传播测试",
+      "newExecution": false
+    },
+    {
+      "name": "派生账户journal独立失败恢复",
+      "testPath": "V6_BO/tests/risk-workbench-runtime-isolation.test.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "evidenceKind": "real-files-and-original-runtime-local-faults",
+      "originalItems": [
+        "65",
+        "70-partial"
+      ],
+      "actualAssertions": [
+        {
+          "needle": "brokenPool=h.damage(pool),brokenPre=h.damage(pre)",
+          "matches": [
+            {
+              "line": 78,
+              "verbatim": "  const brokenPool=h.damage(pool),brokenPre=h.damage(pre);h.f.setNow(BASE+60000);"
+            }
+          ]
+        },
+        {
+          "needle": "a partial tick cannot claim both accounts completed observation",
+          "matches": [
+            {
+              "line": 89,
+              "verbatim": "  assert.equal(partiallyRecovered.lastObservedAt,lastComplete,'a partial tick cannot claim both accounts completed observation');"
+            }
+          ]
+        },
+        {
+          "needle": "group.notification.receiverConfirmed,false",
+          "matches": [
+            {
+              "line": 124,
+              "verbatim": "    assert.equal(group.notification.receiverConfirmed,false);"
+            }
+          ]
+        }
+      ],
+      "proved": "两个派生journal可同时损坏；分开恢复只清自身错误，保缺口/兄弟历史/authority且send0",
+      "notProved": "不是行情、任务、存储、前端、通知同时故障；runtime实现本次未算入初始8源码闭包",
+      "newExecution": false
+    },
+    {
+      "name": "原optional持久暂停及写失败",
+      "testPath": "V6_BO/tests/optional-research-control.test.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "evidenceKind": "supplemental-native-worker-and-storage-control",
+      "originalItems": [
+        "65",
+        "66.g",
+        "70-partial"
+      ],
+      "actualAssertions": [
+        {
+          "needle": "completion-not-confirmed",
+          "matches": [
+            {
+              "line": 95,
+              "verbatim": " assert.equal(failed.problem,'completion-not-confirmed');assert.equal(budget.tryAcquire('public-factor'),null);"
+            },
+            {
+              "line": 155,
+              "verbatim": " assert.equal(denied.problem,'completion-not-confirmed');assert.equal(budget.tryAcquire('research'),null);"
+            }
+          ]
+        },
+        {
+          "needle": "storage-unavailable",
+          "matches": [
+            {
+              "line": 121,
+              "verbatim": " f.restart();assert.equal(f.control.view().status,'storage-unavailable');"
+            },
+            {
+              "line": 147,
+              "verbatim": "  f.restart();assert.equal(f.control.view().status,'storage-unavailable',variant);"
+            }
+          ]
+        },
+        {
+          "needle": "riskReservationChanged,false",
+          "matches": [
+            {
+              "line": 60,
+              "verbatim": " assert.equal(resumed.history[1].status,'resumed');assert.equal(resumed.riskReservationChanged,false);"
+            }
+          ]
+        }
+      ],
+      "proved": "真实worker drain中完成保存失败，重启仍paused/需授权恢复；坏控制档保守停optional并保risk原槽",
+      "notProved": "有限的控制档/worker组合；不是核心行情/通知全链容灾",
+      "newExecution": false
+    },
+    {
+      "name": "忙与hung等原调度控制",
+      "testPath": "V6_BO/tests/decision-center-background.test.js",
+      "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "evidenceKind": "component-injected-cadence-and-observation",
+      "originalItems": [
+        "66-partial",
+        "65"
+      ],
+      "actualAssertions": [
+        {
+          "needle": "background worker contention does not exhaust an unspent upstream attempt budget",
+          "matches": [
+            {
+              "line": 231,
+              "verbatim": "test('background worker contention does not exhaust an unspent upstream attempt budget',async()=>{"
+            }
+          ]
+        },
+        {
+          "needle": "{ok:false,httpStatus:503,code:'WORKSPACE_BUSY'}",
+          "matches": [
+            {
+              "line": 234,
+              "verbatim": "    {ok:false,httpStatus:503,code:'WORKSPACE_BUSY'}:historyReceipt(payload));"
+            }
+          ]
+        }
+      ],
+      "proved": "注入WORKSPACE_BUSY不耗供应商未执行尝试；scheduler-liveness另有never-settling检测而不自动释放重试",
+      "notProved": "注入/观测合同不是活跃CPU或真实源洪峰；检测hung不证明任务已完成",
+      "newExecution": false
+    }
+  ],
+  "ci": {
+    "jobUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/48746821447/job/149852928363",
+    "originalBackendTotals": {
+      "tests": 15331,
+      "passed": 15331,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "topLevelPlan": 15319,
+      "nestedTests": 12,
+      "jobUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/48746821447/job/149852928363",
+      "verbatimTotals": [
+        "2026-12-11T08:49:50.4638537Z # tests 15331",
+        "2026-12-11T08:49:50.4638862Z # pass 15331",
+        "2026-12-11T08:49:50.4639021Z # fail 0",
+        "2026-12-11T08:49:50.4639172Z # cancelled 0",
+        "2026-12-11T08:49:50.4639339Z # skipped 0"
+      ]
+    },
+    "passedExtractPath": "/workspace/scratch/e10-main-passed-lines.txt",
+    "passedExtractSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13",
+    "selectedInitialLiteralPassLines": 80,
+    "selectedSupplementalLiteralPassLines": 8,
+    "limits": "selected exact extracted pass lines + original full-CI receipt; not an independent authentication of the remote whole log"
+  },
+  "oldB13B15B31Measurement": {
+    "path": "docs/validation/fayo-intelligence-skills-1.2/B13-B15-B31-native-acceptance.json",
+    "baselineCommit": "35250126ac4704e3b1d13bda5e23d81c20365a1b",
+    "sampleCount": 4,
+    "protocol": {
+      "stocks": 100,
+      "sessions": 26,
+      "jobs": 4,
+      "repetitions": 16,
+      "coreReads": 24,
+      "advancedReads": 4
+    },
+    "interpretation": "All four samples have identical input/output/source hashes and complete all four background jobs and four advanced-risk worker requests. Adaptive admission uses one background slot and preserves the risk slot. Sampled RSS and advanced-risk P95 were lower in both pairs. Total CPU and core-read P95 did not improve consistently; these results do not establish a production speedup or SLA.",
+    "identity": "original141 prior stage; original rep16/core24/advanced4 is not e10 CI rep8/core16/advanced3; no fresh measurement"
+  },
+  "alreadyInheritedCrashAndStorageControls": [
+    {
+      "id": "control-10",
+      "testPath": "V6_BO/tests/paper-crash-recovery.test.js",
+      "testName": "SIGKILL 提交前: recovery yields one complete state and retry is idempotent",
+      "proved": "提交前子进程收到真实SIGKILL；恢复一次完整成交，现金8999、事件1条，第二次恢复0条",
+      "originalConditionRefs": [
+        "67.a",
+        "67.b",
+        "67.c",
+        "67.d",
+        "72.c",
+        "72.e"
+      ]
+    },
+    {
+      "id": "control-11",
+      "testPath": "V6_BO/tests/paper-crash-recovery.test.js",
+      "testName": "SIGKILL 写入中: recovery yields one complete state and retry is idempotent",
+      "proved": "写入中真实SIGKILL；同样恢复一次且幂等，并保留中断tmp供检查",
+      "originalConditionRefs": [
+        "67.a",
+        "67.b",
+        "67.c",
+        "67.d",
+        "68.c",
+        "68.e",
+        "68.f",
+        "72.c",
+        "72.e"
+      ]
+    },
+    {
+      "id": "control-12",
+      "testPath": "V6_BO/tests/paper-crash-recovery.test.js",
+      "testName": "SIGKILL 提交后响应前: recovery yields one complete state and retry is idempotent",
+      "proved": "提交后响应前真实SIGKILL；重启恢复不重复计账或扣款",
+      "originalConditionRefs": [
+        "67.a",
+        "67.b",
+        "67.c",
+        "67.d",
+        "72.c",
+        "72.e"
+      ]
+    },
+    {
+      "id": "control-17",
+      "testPath": "V6_BO/tests/phase4-paper-session-backup-commit.test.js",
+      "testName": "failed primary rename leaves the original account and its newly verified backup intact",
+      "proved": "注入主文件rename EIO失败，主文件和已验证备份不变，随后可正常重试",
+      "originalConditionRefs": [
+        "68.b",
+        "68.e",
+        "68.f"
+      ]
+    },
+    {
+      "id": "control-18",
+      "testPath": "V6_BO/tests/phase4-paper-session-backup-commit.test.js",
+      "testName": "original kernel guard still blocks a competing save before any backup or primary change",
+      "proved": "已有内核guard阻止竞争保存；主文件与备份字节均不变",
+      "originalConditionRefs": [
+        "68.d",
+        "68.e"
+      ]
+    },
+    {
+      "id": "control-22",
+      "testPath": "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js",
+      "testName": "session save and explicit recovery share the original kernel account guard",
+      "proved": "保存与显式恢复共用内核guard；持锁拒绝写，解锁后可恢复",
+      "originalConditionRefs": [
+        "68.d",
+        "68.e",
+        "72.e"
+      ]
+    },
+    {
+      "id": "control-27",
+      "testPath": "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js",
+      "testName": "an unreadable current snapshot is an I/O failure, not permission to restore an older account",
+      "proved": "当前快照读取注入EIO时不回退旧账户，不创建corrupt归档",
+      "originalConditionRefs": [
+        "68.b",
+        "68.e"
+      ]
+    },
+    {
+      "id": "control-28",
+      "testPath": "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js",
+      "testName": "a failed final recovery rename leaves the damaged primary at its original name and preserves an exact archive",
+      "proved": "恢复最终rename注入EIO，损坏主文件仍原名并保留精确归档；重试才恢复",
+      "originalConditionRefs": [
+        "68.b",
+        "68.e",
+        "68.f",
+        "72.e"
+      ]
+    }
+  ],
+  "testPathIntersectionWithOld41Controls": [],
+  "coverage": {
+    "66.a/b/c/d/e": "not-fully-evaluated: no same-round source/scanner/backtest/learning/notification workload competition proof",
+    "66.f/g": "partial existing actual worker/main-loop/full-service observations; no global realtime or SLA guarantee",
+    "65": "partial actual optional-dependency/worker/sibling-journal isolation; not every module/front-end",
+    "24/70": "partial local two-fault controls; extreme market+main/backup source+backlog+storage+notification simultaneous survival not proved",
+    "40/67": "prior capacity only volume constraint; crash/SIGKILL/storage references reused, not new counts"
+  },
+  "remainingNecessaryEvidence": "only if continuing these full clauses: same real service and actual tasks with observed overlap and scoped failure propagation; never multiply separate component passes into one combined run",
+  "newFunctionalCounterexampleLocated": false,
+  "newStressProposedOrExecuted": false,
+  "sourceBoundary": "8 initial implementation/helper files are bound, not a full dependency closure; initial guessed core/risk-workbench-runtime path was incorrect, actual server path was read from test require and not counted as hash-verified here",
+  "owners": {
+    "C": "original scheduler/worker/business wiring",
+    "A": "production safety/recovery",
+    "DTL": "isolated verification/evidence reuse",
+    "D": "formal display"
+  },
+  "execution": {
+    "javascript": 0,
+    "tests": 0,
+    "fullServers": 0,
+    "faultInjections": 0,
+    "marketComputations": 0,
+    "networkRequests": 0
+  },
+  "canTrade": false,
+  "canNotify": false,
+  "productionChanged": false,
+  "markdownSha256": "46bc958d4d10a8d1868c97f148e143d9d2316d7bf6c5bc4c9102528a7ba92321"
+}
