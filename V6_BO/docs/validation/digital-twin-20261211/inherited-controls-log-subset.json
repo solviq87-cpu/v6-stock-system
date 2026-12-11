@@ -1,0 +1,292 @@
+{
+  "schemaVersion": 1,
+  "kind": "selected-existing-top-level-passed-lines",
+  "ciRunId": 48746821447,
+  "ciJobId": 149852928363,
+  "testedCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+  "sourcePassedLinesSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13",
+  "sourcePassedLineCount": 15319,
+  "timestampHandling": "parent already removed GitHub timestamps; exact remaining line contents preserved below; not the full raw job log",
+  "selected": [
+    {
+      "id": "control-01",
+      "testPath": "V6_BO/tests/paper-session.test.js",
+      "testName": "append-only account persists, resumes, and reproduces a complete replay",
+      "sourceLineNumber": 9498,
+      "exactPassedLine": "ok 9498 - append-only account persists, resumes, and reproduces a complete replay"
+    },
+    {
+      "id": "control-02",
+      "testPath": "V6_BO/tests/paper-session.test.js",
+      "testName": "old candles cannot be silently rewritten, removed, or reassigned",
+      "sourceLineNumber": 9499,
+      "exactPassedLine": "ok 9499 - old candles cannot be silently rewritten, removed, or reassigned"
+    },
+    {
+      "id": "control-03",
+      "testPath": "V6_BO/tests/paper-session.test.js",
+      "testName": "tampered snapshot and report fail integrity check",
+      "sourceLineNumber": 9500,
+      "exactPassedLine": "ok 9500 - tampered snapshot and report fail integrity check"
+    },
+    {
+      "id": "control-04",
+      "testPath": "V6_BO/tests/paper-session.test.js",
+      "testName": "account parameters cannot change during resume",
+      "sourceLineNumber": 9501,
+      "exactPassedLine": "ok 9501 - account parameters cannot change during resume"
+    },
+    {
+      "id": "control-05",
+      "testPath": "V6_BO/tests/paper-session.test.js",
+      "testName": "account rejects undated bars instead of inventing session dates",
+      "sourceLineNumber": 9502,
+      "exactPassedLine": "ok 9502 - account rejects undated bars instead of inventing session dates"
+    },
+    {
+      "id": "control-06",
+      "testPath": "V6_BO/tests/paper-session.test.js",
+      "testName": "append-only update rejects inconsistent multi-stock growth",
+      "sourceLineNumber": 9503,
+      "exactPassedLine": "ok 9503 - append-only update rejects inconsistent multi-stock growth"
+    },
+    {
+      "id": "control-07",
+      "testPath": "V6_BO/tests/paper-recovery.test.js",
+      "testName": "每次版本更新前保留可校验备份，损坏后需要显式恢复",
+      "sourceLineNumber": 9466,
+      "exactPassedLine": "ok 9466 - 每次版本更新前保留可校验备份，损坏后需要显式恢复"
+    },
+    {
+      "id": "control-08",
+      "testPath": "V6_BO/tests/paper-recovery.test.js",
+      "testName": "拒绝用损坏账户覆盖备份、拒绝跳版本及符号链接目标",
+      "sourceLineNumber": 9467,
+      "exactPassedLine": "ok 9467 - 拒绝用损坏账户覆盖备份、拒绝跳版本及符号链接目标"
+    },
+    {
+      "id": "control-09",
+      "testPath": "V6_BO/tests/paper-recovery.test.js",
+      "testName": "账户备份路径不允许符号链接",
+      "sourceLineNumber": 9468,
+      "exactPassedLine": "ok 9468 - 账户备份路径不允许符号链接"
+    },
+    {
+      "id": "control-10",
+      "testPath": "V6_BO/tests/paper-crash-recovery.test.js",
+      "testName": "SIGKILL 提交前: recovery yields one complete state and retry is idempotent",
+      "sourceLineNumber": 9307,
+      "exactPassedLine": "ok 9307 - SIGKILL 提交前: recovery yields one complete state and retry is idempotent"
+    },
+    {
+      "id": "control-11",
+      "testPath": "V6_BO/tests/paper-crash-recovery.test.js",
+      "testName": "SIGKILL 写入中: recovery yields one complete state and retry is idempotent",
+      "sourceLineNumber": 9308,
+      "exactPassedLine": "ok 9308 - SIGKILL 写入中: recovery yields one complete state and retry is idempotent"
+    },
+    {
+      "id": "control-12",
+      "testPath": "V6_BO/tests/paper-crash-recovery.test.js",
+      "testName": "SIGKILL 提交后响应前: recovery yields one complete state and retry is idempotent",
+      "sourceLineNumber": 9309,
+      "exactPassedLine": "ok 9309 - SIGKILL 提交后响应前: recovery yields one complete state and retry is idempotent"
+    },
+    {
+      "id": "control-13",
+      "testPath": "V6_BO/tests/paper-crash-recovery.test.js",
+      "testName": "corrupted authoritative ledger is rejected on startup and recovery; it is never reset",
+      "sourceLineNumber": 9310,
+      "exactPassedLine": "ok 9310 - corrupted authoritative ledger is rejected on startup and recovery; it is never reset"
+    },
+    {
+      "id": "control-14",
+      "testPath": "V6_BO/tests/phase4-paper-session-backup-commit.test.js",
+      "testName": "normal save retains exactly the previous primary bytes and supports restart and explicit recovery",
+      "sourceLineNumber": 10199,
+      "exactPassedLine": "ok 10199 - normal save retains exactly the previous primary bytes and supports restart and explicit recovery"
+    },
+    {
+      "id": "control-15",
+      "testPath": "V6_BO/tests/phase4-paper-session-backup-commit.test.js",
+      "testName": "backup altered at its publish boundary cannot be accepted as the previous primary",
+      "sourceLineNumber": 10203,
+      "exactPassedLine": "ok 10203 - backup altered at its publish boundary cannot be accepted as the previous primary"
+    },
+    {
+      "id": "control-16",
+      "testPath": "V6_BO/tests/phase4-paper-session-backup-commit.test.js",
+      "testName": "a backup appearing during first initialization requires explicit review and cannot be ignored",
+      "sourceLineNumber": 10204,
+      "exactPassedLine": "ok 10204 - a backup appearing during first initialization requires explicit review and cannot be ignored"
+    },
+    {
+      "id": "control-17",
+      "testPath": "V6_BO/tests/phase4-paper-session-backup-commit.test.js",
+      "testName": "failed primary rename leaves the original account and its newly verified backup intact",
+      "sourceLineNumber": 10205,
+      "exactPassedLine": "ok 10205 - failed primary rename leaves the original account and its newly verified backup intact"
+    },
+    {
+      "id": "control-18",
+      "testPath": "V6_BO/tests/phase4-paper-session-backup-commit.test.js",
+      "testName": "original kernel guard still blocks a competing save before any backup or primary change",
+      "sourceLineNumber": 10206,
+      "exactPassedLine": "ok 10206 - original kernel guard still blocks a competing save before any backup or primary change"
+    },
+    {
+      "id": "control-19",
+      "testPath": "V6_BO/tests/phase4-paper-session-backup-commit.test.js",
+      "testName": "save refuses final primary commit after newly published backup is replaced inode",
+      "sourceLineNumber": 10200,
+      "exactPassedLine": "ok 10200 - save refuses final primary commit after newly published backup is replaced inode"
+    },
+    {
+      "id": "control-20",
+      "testPath": "V6_BO/tests/phase4-paper-session-backup-commit.test.js",
+      "testName": "save refuses final primary commit after newly published backup is deleted backup",
+      "sourceLineNumber": 10201,
+      "exactPassedLine": "ok 10201 - save refuses final primary commit after newly published backup is deleted backup"
+    },
+    {
+      "id": "control-21",
+      "testPath": "V6_BO/tests/phase4-paper-session-backup-commit.test.js",
+      "testName": "save refuses final primary commit after newly published backup is changed bytes in the same inode",
+      "sourceLineNumber": 10202,
+      "exactPassedLine": "ok 10202 - save refuses final primary commit after newly published backup is changed bytes in the same inode"
+    },
+    {
+      "id": "control-22",
+      "testPath": "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js",
+      "testName": "session save and explicit recovery share the original kernel account guard",
+      "sourceLineNumber": 10207,
+      "exactPassedLine": "ok 10207 - session save and explicit recovery share the original kernel account guard"
+    },
+    {
+      "id": "control-23",
+      "testPath": "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js",
+      "testName": "corrupt existing backup is preserved instead of overwritten by a new snapshot",
+      "sourceLineNumber": 10208,
+      "exactPassedLine": "ok 10208 - corrupt existing backup is preserved instead of overwritten by a new snapshot"
+    },
+    {
+      "id": "control-24",
+      "testPath": "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js",
+      "testName": "a valid but unrelated backup is never silently replaced",
+      "sourceLineNumber": 10209,
+      "exactPassedLine": "ok 10209 - a valid but unrelated backup is never silently replaced"
+    },
+    {
+      "id": "control-25",
+      "testPath": "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js",
+      "testName": "missing primary with a preserved backup requires explicit recovery, not initialization",
+      "sourceLineNumber": 10210,
+      "exactPassedLine": "ok 10210 - missing primary with a preserved backup requires explicit recovery, not initialization"
+    },
+    {
+      "id": "control-26",
+      "testPath": "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js",
+      "testName": "read-only session loader refuses symlink and oversized sparse file before reading payload",
+      "sourceLineNumber": 10211,
+      "exactPassedLine": "ok 10211 - read-only session loader refuses symlink and oversized sparse file before reading payload"
+    },
+    {
+      "id": "control-27",
+      "testPath": "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js",
+      "testName": "an unreadable current snapshot is an I/O failure, not permission to restore an older account",
+      "sourceLineNumber": 10212,
+      "exactPassedLine": "ok 10212 - an unreadable current snapshot is an I/O failure, not permission to restore an older account"
+    },
+    {
+      "id": "control-28",
+      "testPath": "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js",
+      "testName": "a failed final recovery rename leaves the damaged primary at its original name and preserves an exact archive",
+      "sourceLineNumber": 10213,
+      "exactPassedLine": "ok 10213 - a failed final recovery rename leaves the damaged primary at its original name and preserves an exact archive"
+    },
+    {
+      "id": "control-29",
+      "testPath": "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js",
+      "testName": "a backup replaced after validation cannot be re-read as unchecked recovery data",
+      "sourceLineNumber": 10214,
+      "exactPassedLine": "ok 10214 - a backup replaced after validation cannot be re-read as unchecked recovery data"
+    },
+    {
+      "id": "control-30",
+      "testPath": "V6_BO/tests/fayo-calendar-reload.test.js",
+      "testName": "initial unavailable calendar recovers without restarting",
+      "sourceLineNumber": 4161,
+      "exactPassedLine": "ok 4161 - initial unavailable calendar recovers without restarting"
+    },
+    {
+      "id": "control-31",
+      "testPath": "V6_BO/tests/fayo-calendar-reload.test.js",
+      "testName": "atomic calendar extension crosses year only with explicit sessions",
+      "sourceLineNumber": 4162,
+      "exactPassedLine": "ok 4162 - atomic calendar extension crosses year only with explicit sessions"
+    },
+    {
+      "id": "control-32",
+      "testPath": "V6_BO/tests/fayo-calendar-reload.test.js",
+      "testName": "invalid replacement and deletion invalidate the previous successful snapshot",
+      "sourceLineNumber": 4163,
+      "exactPassedLine": "ok 4163 - invalid replacement and deletion invalidate the previous successful snapshot"
+    },
+    {
+      "id": "control-33",
+      "testPath": "V6_BO/tests/fayo-calendar-reload.test.js",
+      "testName": "a same-size calendar correction with preserved mtime is not hidden by cache",
+      "sourceLineNumber": 4164,
+      "exactPassedLine": "ok 4164 - a same-size calendar correction with preserved mtime is not hidden by cache"
+    },
+    {
+      "id": "control-34",
+      "testPath": "V6_BO/tests/fayo-calendar-reload.test.js",
+      "testName": "changing the operator-selected file does not retain the former calendar",
+      "sourceLineNumber": 4165,
+      "exactPassedLine": "ok 4165 - changing the operator-selected file does not retain the former calendar"
+    },
+    {
+      "id": "control-35",
+      "testPath": "V6_BO/tests/fayo-calendar-reload.test.js",
+      "testName": "outcome eligibility follows corrected dates, never substitutes a later available bar",
+      "sourceLineNumber": 4166,
+      "exactPassedLine": "ok 4166 - outcome eligibility follows corrected dates, never substitutes a later available bar"
+    },
+    {
+      "id": "control-36",
+      "testPath": "V6_BO/tests/deterministic-clock-stage4.test.js",
+      "testName": "M03 北京时间午夜边界：UTC 同日 16:00 即是北京次日",
+      "sourceLineNumber": 2622,
+      "exactPassedLine": "ok 2622 - M03 北京时间午夜边界：UTC 同日 16:00 即是北京次日"
+    },
+    {
+      "id": "control-37",
+      "testPath": "V6_BO/tests/deterministic-clock-stage4.test.js",
+      "testName": "M03 设备时区无关：任意 TZ 下北京日历标签一致（子进程隔离）",
+      "sourceLineNumber": 2623,
+      "exactPassedLine": "ok 2623 - M03 设备时区无关：任意 TZ 下北京日历标签一致（子进程隔离）"
+    },
+    {
+      "id": "control-38",
+      "testPath": "V6_BO/tests/deterministic-clock-stage4.test.js",
+      "testName": "M03 注入时钟回拨被分页采样拒绝，不产出混合快照",
+      "sourceLineNumber": 2624,
+      "exactPassedLine": "ok 2624 - M03 注入时钟回拨被分页采样拒绝，不产出混合快照"
+    },
+    {
+      "id": "control-39",
+      "testPath": "V6_BO/tests/deterministic-clock-stage4.test.js",
+      "testName": "M03 分页跨越北京午夜（市场日切换）拒绝混合快照",
+      "sourceLineNumber": 2625,
+      "exactPassedLine": "ok 2625 - M03 分页跨越北京午夜（市场日切换）拒绝混合快照"
+    },
+    {
+      "id": "control-40",
+      "testPath": "V6_BO/tests/deterministic-clock-stage4.test.js",
+      "testName": "M03 冻结时钟下正常分页通过；时钟缺省且注入 now 时按冻结语义工作",
+      "sourceLineNumber": 2626,
+      "exactPassedLine": "ok 2626 - M03 冻结时钟下正常分页通过；时钟缺省且注入 now 时按冻结语义工作"
+    }
+  ]
+}
