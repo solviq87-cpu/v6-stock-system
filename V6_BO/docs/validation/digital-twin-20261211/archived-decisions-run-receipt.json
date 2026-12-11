@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "operation": "exact archived decision projection, no strategy/market recomputation",
+  "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7615278655",
+  "baselineCommit": "c470abf6b519b7371e4a3d9fef1af7c7ff97681b",
+  "command": [
+    "python3",
+    "V6_BO/tests/helpers/deny-network-connect.py",
+    "python3",
+    "V6_BO/docs/validation/digital-twin-20261211/archived-decisions.py"
+  ],
+  "executedAt": "2026-12-11T09:00:03.427197+00:00",
+  "exitCode": 0,
+  "elapsedMs": 56.19969700001093,
+  "stdout": "{\"operation\": \"dtl80-archived-decisions-projection-v1\", \"rows\": 134, \"counts\": {\"pass\": 17, \"fail\": 28, \"unknown\": 89}, \"familyVerdicts\": [\"unknown\", \"unknown\", \"unknown\", \"unknown\"], \"resultSha256\": \"b8fd76a6abe003e96f863dfc8963166f41d83a8062cea382ff9af537baa29e3f\"}\n",
+  "stderr": "",
+  "network": "existing kernel seccomp wrapper denies connect/sendto/sendmsg/sendmmsg/io_uring_setup in child tree; negative control passed before exec",
+  "timeoutSeconds": 55,
+  "addressSpaceLimitBytes": 536870912,
+  "source": {
+    "archivePath": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+    "compressedSha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+    "uncompressedSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67",
+    "archiveIndexSha256": "2babd25026b6e35f3240862206de2dd06ffab5198beaf9f0a8f4a1310defce3a",
+    "codeVersion": {
+      "commit": null,
+      "fingerprint": "8b362cd7a722cba10824d4101525cbf3e4d277237d82674924777c6caf0a899f"
+    },
+    "runId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+    "recordedAt": 1796043950980,
+    "analysisAsOf": 1796043950783
+  },
+  "checks": {
+    "all134RowsExactlyPreserved": true,
+    "allReasonGroupsExactlyReconciled": true,
+    "originalProtocolAndCodeVersionExactlyPreserved": true,
+    "allFourEffectCountsNullNotEvaluable": true,
+    "displayFields": 30,
+    "permanentContinuationLinkResolves": true
+  },
+  "environment": {
+    "python": "3.12.14",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "node": "not invoked"
+  },
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/archived-decisions.py",
+      "sha256": "6914c34e1b3f678c6cf32079fb5286d5c3428912f65ffbe332d5f69c2c6e87fe"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json",
+      "sha256": "b8fd76a6abe003e96f863dfc8963166f41d83a8062cea382ff9af537baa29e3f"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ARCHIVED_DECISIONS.md",
+      "sha256": "dcf5efac6346265a569346ebc2739a71c8d56b732c43c93d8ddde930c59e13cd"
+    }
+  ]
+}
