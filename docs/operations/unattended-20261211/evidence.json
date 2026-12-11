@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "scope": "read-only-point-observations-not-long-term-acceptance",
+  "baseline": "2c9fdbb07a84915b387294cca44d5bb848c5f73e",
+  "identity": {
+    "ok": true,
+    "asOf": "2026-12-11T03:00:06.763Z",
+    "version": "20261205aa",
+    "serverSha256": "77a483eb401f82fc811df5efd7528c2c7830452f7921f9331c25a400f70d348b",
+    "git": {
+      "available": false,
+      "localRepoHead": "92cc224ca0eceece2bc3514bcea35bcb5d158f56",
+      "localRepoHeadSubject": "2026-11-22|在交接文档记录 V6 合并版本、使用入口与生产状态",
+      "deployGitSha": null,
+      "deployGitShaNote": "本生产沙箱 gh 未登录、远端不可达，无法取得 20261205aa 对应的真实部署 Git 提交；不伪造。"
+    },
+    "serverBytes": 2035397
+  },
+  "api": {
+    "ok": true,
+    "asOf": "2026-12-11T03:00:05.040Z",
+    "base": "http://127.0.0.1:3000",
+    "method": "GET",
+    "note": "仅本机 GET 只读白名单端点；不注入口令/访问码、不 POST、不触发交易/推送/通知/账户写入。锁页(locked/needPassword)即端点存活证据。",
+    "protection": "访问码门禁保持开启，本工具不绕过；业务数据正文仍受访问码保护。",
+    "whitelist": [
+      "/api/health",
+      "/api/heartbeat",
+      "/api/diag",
+      "/api/config",
+      "/api/learn-status",
+      "/api/learnall-status",
+      "/api/lock/status",
+      "/api/auction-digest",
+      "/api/fast-stock-moves",
+      "/api/intraday-strong",
+      "/api/abnormal-move",
+      "/api/decision-center/research",
+      "/api/kline-marks",
+      "/api/backtest/result",
+      "/api/close-review-evidence",
+      "/api/auction-review"
+    ],
+    "results": {
+      "/api/health": {
+        "status": 200,
+        "ms": 6,
+        "contentType": "application/json",
+        "bytes": 75,
+        "locked": true,
+        "needPassword": true,
+        "appVer": null,
+        "bodySkeleton": {
+          "locked": "true",
+          "needPassword": "true",
+          "reason": "none",
+          "msg": "该设备需验证口令后才能查看数据"
+        }
+      },
+      "/api/diag": {
+        "status": 200,
+        "ms": 3,
+        "contentType": "application/json",
+        "bytes": 75,
+        "locked": true,
+        "needPassword": true,
+        "appVer": null,
+        "bodySkeleton": {
+          "locked": "true",
+          "needPassword": "true",
+          "reason": "none",
+          "msg": "该设备需验证口令后才能查看数据"
+        }
+      }
+    },
+    "summary": {
+      "probed": 2,
+      "http200": 2,
+      "unreachable": 0,
+      "allProtected": true
+    }
+  },
+  "consistency": {
+    "asOf": "2026-12-11T02:59:05.976Z",
+    "tool": "business_acceptance",
+    "view": "consistency",
+    "readableSources": 9,
+    "strategyVsRecoveryDay": false,
+    "consistent": false,
+    "privateAccountFingerprintsOmitted": true
+  },
+  "disk": {
+    "asOf": "2026-12-11T02:58:57.157Z",
+    "tool": "ops_exec",
+    "action": "disk_usage",
+    "filesystem": "overlay",
+    "size": "256G",
+    "used": "9.1G",
+    "available": "246G",
+    "usePercent": 4,
+    "data": "490M",
+    "durable": "532K"
+  },
+  "tasks": {
+    "asOf": "2026-12-11T02:59:07.748Z",
+    "tool": "ops_exec",
+    "action": "lock_and_task_state",
+    "deploySessions": 1,
+    "incrementalRollbackCount": 21,
+    "hostedPrivateJournalIncluded": false
+  },
+  "productionMutations": false
+}
