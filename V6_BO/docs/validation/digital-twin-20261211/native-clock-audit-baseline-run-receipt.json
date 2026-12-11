@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "kind": "actual-single-bounded-native-audit-group-not-repair",
+  "sourceCommit": "1c4fc67cb51a6db6768b61515f3dba46c69085e4",
+  "network": "original kernel deny-network-connect before Node exec; negative control required",
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-plan.json",
+      "bytes": 124388,
+      "sha256": "b0117cd34fd7a172d0c91b90cb7ff77502d7c5e983140414d9b1f7e291231205"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-result.json",
+      "bytes": 84604,
+      "sha256": "9df3b7df808b23184427df82ca99ca24c3f5d3650fae0927fb0011588d1ce9e8"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.md",
+      "bytes": 3824,
+      "sha256": "3ede4da2d50db5e86bf131f2d6326234b4c6a780ec0e6fd50ef743f26fa758c9"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.stdout.log",
+      "bytes": 46114,
+      "sha256": "6dc5989024b7e42c6584498c175c90c8c1cd918ab89af4af2c14b838131a0be9"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py",
+      "bytes": 10851,
+      "sha256": "ed579be91dba84302923aaf1c51e011beda27c4de545c54dd9fcfb0fc86cd8eb"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.cjs",
+      "bytes": 7556,
+      "sha256": "f774feef4b033539d8ba38e678f7d30b11c09039983af7c3dc1c1cc4a4732c06"
+    },
+    {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "bytes": 1753,
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-coordination.json",
+      "bytes": 6079,
+      "sha256": "260725d8c1b545ee861b8718a5ef12ee96f528a571ef01e3fcd3180cfa2bed69"
+    }
+  ],
+  "sourceFilesUnchanged": true,
+  "coreModified": false,
+  "canTrade": false,
+  "canNotify": false
+}
