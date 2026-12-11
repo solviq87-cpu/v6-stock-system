@@ -1,16 +1,11 @@
 import {h,dateTime,format} from './ui.js';
+import {PRODUCER_LABELS,PRODUCER_WINDOW_STATES as states} from './producer-review-contract.mjs';
+export {PRODUCER_LABELS} from './producer-review-contract.mjs';
 
-export const PRODUCER_LABELS=Object.freeze({'candidate-pool':'精选池','trend-pool':'趋势池',ztPre:'涨停前形态',trendScan:'全市场趋势',steadyUp:'连续收涨',yier:'一进二',lianban:'连板接力'});
 const count=n=>Number.isSafeInteger(n)&&n>=0;
 const digest=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
 const day=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
 const windows=new Set([1,3,5,10,20]);
-const states={'pending-close':'等待对应交易日收盘',registered:'已登记',observed:'原价窗口已回验',
- 'awaiting-original-evidence':'等待同源原始行情', 'calendar-unknown':'交易日历未核实',
- 'original-evidence-incomplete':'原入选依据不完整','late-observation':'事后登记，非前瞻样本',
- conflict:'原始版本冲突','missing-bar':'缺少原始日线','invalid-bar':'原价证据无效',
- 'basis-unknown':'复权口径未核实','volume-unknown':'成交量未知',
- 'suspended-or-no-volume':'停牌或无成交','corporate-action-unknown':'公司行为待核验'};
 const currentStates={selected:'原发布可观察',withdrawn:'原发布已撤回',superseded:'已有后续版本',
  incomplete:'原依据缺失',contra:'原风险反对','unconfirmed-in-later-publication':'后续名单未确认，不能推断已退出'};
 

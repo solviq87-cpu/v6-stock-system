@@ -49,7 +49,7 @@ function heatmap(next=false){
   fs.writeFileSync(path.join(out,'original-worker-evaluation.json'),JSON.stringify(full.producerStrategyEvaluation,null,2));
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;
   browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox']});
-  for(const width of [390,1440])for(const theme of ['light','dark']){
+  for(const width of [320,390,768,1440])for(const theme of ['light','dark']){
    const page=await browser.newPage({viewport:{width,height:900},colorScheme:theme});page.on('pageerror',e=>errors.push(e.message));
    await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());await page.goto(origin+'/test');
    await page.evaluate(async({summary,theme,heat})=>{
@@ -68,8 +68,15 @@ function heatmap(next=false){
    assert.equal(await evaluation.locator('[data-producer-evaluation-group]').count(),30);await evaluation.getByLabel('复盘评价期限').selectOption('1');
    assert.equal(await evaluation.locator('[data-producer-evaluation-group]').count(),7);
    assert.match(await evaluation.innerText(),/不作策略排名/);assert.match(await evaluation.innerText(),/-5.00%/);assert.match(await evaluation.innerText(),/0.00%/);
+   for(const horizon of [3,5,10,20]){
+    await evaluation.getByLabel('复盘评价期限').selectOption(String(horizon));
+    assert.equal(await evaluation.locator('[data-producer-evaluation-group]').count(),7);
+    assert.ok((await evaluation.locator('[data-evaluation-gross]').allTextContents()).every(text=>text.includes('未知')),'not-yet-mature windows never acquire a return');
+   }
+   await evaluation.getByLabel('复盘评价期限').selectOption('1');
    await evaluation.getByLabel('复盘评价策略').selectOption('yier');assert.match(await evaluation.innerText(),/样本 2.*已回验 1.*未知 1/);assert.match(await evaluation.innerText(),/完整日平均原价变动 未知/);
    await evaluation.locator('[data-producer-evaluation-group] summary').click();await evaluation.getByRole('button',{name:'600001 · 查看当前证券',exact:true}).waitFor();
+   assert.match(await evaluation.innerText(),/等待同源原始行情/,'the original missing-evidence reason is preserved');
    await evaluation.getByRole('button',{name:'600001 · 查看当前证券',exact:true}).click();assert.equal(await page.evaluate(()=>qa.clicks.at(-1).code),'600001');
    const stale=await evaluation.getByRole('button',{name:'600001 · 查看当前证券',exact:true}).elementHandle();
    await evaluation.getByLabel('复盘评价策略').selectOption('all');
@@ -92,11 +99,13 @@ function heatmap(next=false){
    });
    assert.ok(contrasts.every(c=>c.ratio>=4.5),'map white labels meet 4.5:1 against actual cell fill');
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
-   await page.screenshot({path:path.join(out,'producer-evidence-'+width+'-'+theme+'.png'),fullPage:true});
-   await evaluation.screenshot({path:path.join(out,'mature-evidence-'+width+'-'+theme+'.png')});
+   if([390,1440].includes(width)){
+    await page.screenshot({path:path.join(out,'producer-evidence-'+width+'-'+theme+'.png'),fullPage:true});
+    await evaluation.screenshot({path:path.join(out,'mature-evidence-'+width+'-'+theme+'.png')});
+   }
    const previous=await page.evaluate(()=>qa.clicks.length);await page.evaluate(()=>qa.revoke());await retained.evaluate(e=>e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true})));await retained.evaluate(e=>e.dispatchEvent(new MouseEvent('click',{bubbles:true})));
    if(stale)await stale.evaluate(e=>e.click());assert.equal(await page.evaluate(()=>qa.clicks.length),previous);assert.equal(await evaluation.isVisible(),false);
-   report.views.push({width,theme,originalWorker:true,noCentralFreeze:true,negativeAndZero:true,unknownInDenominator:true,semanticPalette:true,contrasts,keyboard:true,keyedRefresh:true,revocation:true});await page.close();
+   report.views.push({width,theme,originalWorker:true,noCentralFreeze:true,negativeAndZero:true,unknownInDenominator:true,allFiveHorizons:true,semanticPalette:true,contrasts,keyboard:true,keyedRefresh:true,revocation:true});await page.close();
   }
   phase='unsupported';const page=await browser.newPage();await page.goto(origin+'/test');
   await page.evaluate(async()=>{const {createDailyPickReview}=await import('/nova/daily-pick-review.mjs');const ctx={role:'edit',api:async url=>(await fetch(url)).json()};document.getElementById('root').append(createDailyPickReview(ctx).node);});

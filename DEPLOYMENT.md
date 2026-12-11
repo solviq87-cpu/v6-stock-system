@@ -1,3 +1,5 @@
+> 2026-12-11 DES-B-LIVE-01.b.producer-eval / .b.map-access：独立成熟证据/共用展示合同与热图联动，继承#1000/dev9871f4ec和Q#1006/3ef0cc4a原历史，不编辑核心。原GET/原分母/版本来源/负零未知/缺证原因保持，SF配色/键盘/原时点分别展示；定向/八明暗视图/五期限及继承证据见docs/design/fayo-terminal-20261210/LIVE_TERMINAL.md。新UI+CSS+SW producer-evidence1成组核验/回退，APP_VER不自行发布；准确门禁/合并以#168/PR回执为准，未部署/实发/交易。撤本UI增量不撤Q修复、不删任何原档案/他线成果。
+
 > RES-QUANT-CLOSE-01：本智能研究线最后收口，仅复用原窗口校验器补齐producer证据时点/完整窗口/收益算式边界。本最终PR通过原门禁合并后正式结束本执行线，原Node积累/成熟/学习任务保持原授权机制；剩余实际样本、G17/联动、UI、会员到期主机与生产验收已交C/D/OPS/A。永久入口：docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md#永久接续与本执行线结束条件；#168认领7611527472。#997/#1005全部成果/失败/历史继承，不新开盘点/研究平台/收费服务。
 
 > 2026-12-11 RES-QUANT-02：原daily-pick-read研究消费者新增七producer五期限独立评价，复用原冻结/成熟/持久化与评价器，保留中央池分母及正式规则。23+51定向与原学习运行36项通过、check通过；准确远端门禁/合并/生产另验。见docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md；#168认领7610355556。原记录、失败、未知、规则冲突和回退历史保留，不开新任务/采集/模型或费用；主机常驻及到期资源合同沿OPS原阻塞。

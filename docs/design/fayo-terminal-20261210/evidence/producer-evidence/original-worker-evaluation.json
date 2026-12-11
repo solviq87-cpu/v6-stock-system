@@ -1059,7 +1059,7 @@
           "reviewHash": null,
           "horizon": 1,
           "target": "2026-11-23",
-          "status": "unverified-original-task",
+          "status": "awaiting-original-evidence",
           "archiveHash": null,
           "receivedAt": null,
           "changePct": null
@@ -1769,7 +1769,7 @@
   "totalGroups": 35,
   "truncatedGroups": 0,
   "groupBudget": 200,
-  "evidenceFingerprint": "b39782bc14ddfbd5409293f0364452998f70e7533f3598d41f240cf71a173634",
+  "evidenceFingerprint": "2e1e3270774dabfd9d1642bfddb7189a525d1e8d48e82af1b9e5c0f4548a3c8a",
   "fingerprintVersion": "frozen-review-members-v1",
   "referenceCount": 40,
   "sourceStatus": "available",

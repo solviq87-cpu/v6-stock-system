@@ -1,5 +1,5 @@
 import {h,dateTime,format} from './ui.js';
-import {PRODUCER_LABELS} from './producer-review-readout.mjs';
+import {PRODUCER_LABELS,producerWindowStatusLabel} from './producer-review-contract.mjs';
 
 const count=n=>Number.isSafeInteger(n)&&n>=0;
 const hash=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
@@ -73,7 +73,7 @@ export function createProducerStrategyEvaluation(ctx){
     open.disabled=!/^\d{6}$/.test(r?.code||'');
     const observed=entry.identity&&r?.status==='observed'&&Number.isFinite(r.changePct)&&Number.isSafeInteger(r.receivedAt)&&r.receivedAt<=data.raw.asOf&&hash(r.archiveHash);
     detail.append(h('div',{class:'fy-evaluation-reference'},open,
-     h('p',{},(day(r?.day)?r.day:'原日期未知')+' → '+(day(r?.target)?r.target:'目标日期未知')+' · '+(observed?'原窗口已回验':r?.status==='pending-close'?'待收盘':'原窗口待核验')+' · 原接收 '+dateTime(r?.receivedAt)),
+     h('p',{},(day(r?.day)?r.day:'原日期未知')+' → '+(day(r?.target)?r.target:'目标日期未知')+' · '+(observed?'原窗口已回验':r?.status==='observed'?'原窗口依据待核验':producerWindowStatusLabel(r?.status))+' · 原接收 '+dateTime(r?.receivedAt)),
      h('small',{},'冻结 '+(hash(r?.freezeHash)?r.freezeHash:'未知')+' · 行情归档 '+(hash(r?.archiveHash)?r.archiveHash:'未知'))));
    }
   });

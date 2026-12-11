@@ -1,12 +1,23 @@
 {
   "scope": "isolated original journals/worker and real UI; no production or physical device acceptance",
-  "base": "d481efda7cdb3dcafb85803e15af7d048952794d",
+  "base": "9871f4ecc0b14535d210d4d82adf7d9acb525d89",
+  "inheritedQ": "3ef0cc4a7172e34e120ee688fe7b606c000764ee",
   "task": "DES-B-LIVE-01.b.producer-eval / .b.map-access",
   "sources": [
     {
+      "file": "V6_BO/public/nova/producer-review-contract.mjs",
+      "sizeBytes": 1197,
+      "sha256": "3d49f55a42c10dc6b04097da7dcdd784cee174fb8717d0feb776465dd1994807"
+    },
+    {
+      "file": "V6_BO/public/nova/producer-review-readout.mjs",
+      "sizeBytes": 9427,
+      "sha256": "0a6919c5dbc627cd8fb9a7d9e5253897348219324a56a516d2a34c6520b2281c"
+    },
+    {
       "file": "V6_BO/public/nova/producer-strategy-evaluation.mjs",
-      "sizeBytes": 10036,
-      "sha256": "17bcacb25cefc3c902e8247d9f08cd84584dbad31773856f2549bc9cd8ee7d56"
+      "sizeBytes": 10089,
+      "sha256": "46e1dfe186b5145ab1bc40cf9bbece0b8e9aa39ce101a3d8395eb62ad21e19c0"
     },
     {
       "file": "V6_BO/public/nova/daily-pick-review.mjs",
@@ -30,13 +41,13 @@
     },
     {
       "file": "V6_BO/public/sw.js",
-      "sizeBytes": 8206,
-      "sha256": "967285ed8a71fee504c10c2e55b1786982bb2a4d0cea1bd75cf2d98443c391b6"
+      "sizeBytes": 8243,
+      "sha256": "7efff6742b464b8b7ee6944a8675de442679a051ece111b84255342554993a09"
     },
     {
       "file": "V6_BO/scripts/fayo-producer-evidence-browser.cjs",
-      "sizeBytes": 13046,
-      "sha256": "0d559ef40462a43b6bf60fe53c361c1ae9ff4ae788bd35ab91598953e8c65a3f"
+      "sizeBytes": 13706,
+      "sha256": "84f1037396d6507fd74895601a9c4da18a30e6006695e994e9bed6108e8045ad"
     },
     {
       "file": "V6_BO/scripts/fayo-intelligence-browser-check.js",
@@ -45,8 +56,8 @@
     },
     {
       "file": "V6_BO/tests/producer-strategy-readout.test.mjs",
-      "sizeBytes": 4491,
-      "sha256": "086477de1ca4909cb61aa1f30011cab18a2b29a55182b9a2cf2d1151a2506cc0"
+      "sizeBytes": 4067,
+      "sha256": "0525ef9400ff4f0073f1d9cfd5d2ee5453eb5196cba75330c81392fd1c56bdad"
     },
     {
       "file": "scripts/ci/browser-suites.json",
@@ -56,9 +67,14 @@
   ],
   "evidence": [
     {
-      "file": "docs/design/fayo-terminal-20261210/evidence/producer-evidence/original-worker-evaluation.json",
+      "file": "docs/design/fayo-terminal-20261210/evidence/producer-evidence/original-worker-evaluation-before-q.json",
       "sizeBytes": 57938,
       "sha256": "1d144ec42ea54e962cf2d3399880bd374d91382407f8027944da86e07db78448"
+    },
+    {
+      "file": "docs/design/fayo-terminal-20261210/evidence/producer-evidence/original-worker-evaluation.json",
+      "sizeBytes": 57940,
+      "sha256": "3f71bc3e8c6cba15ed7b95d491ce962a10611b40c17e54dc3b0e7182f6314d05"
     },
     {
       "file": "docs/design/fayo-terminal-20261210/evidence/producer-evidence/producer-ci-registration.tap",
@@ -91,6 +107,11 @@
       "sha256": "db0308bfb7f7b7309a5f6069258e0207a8518eb0e2125b20a8cc3eca4d642f3c"
     },
     {
+      "file": "docs/design/fayo-terminal-20261210/evidence/producer-evidence/producer-evidence-browser-final.tap",
+      "sizeBytes": 3451,
+      "sha256": "8c0b7685e9623502bfe7941767ca361eef0d1d65d2f498da11999f94d3a504f0"
+    },
+    {
       "file": "docs/design/fayo-terminal-20261210/evidence/producer-evidence/producer-evidence-browser.tap",
       "sizeBytes": 1861,
       "sha256": "f8a81fe101dd51eab833ee91a49896d38f039860e3ebd8baf23387003674f6df"
@@ -116,14 +137,34 @@
       "sha256": "5e1a8a7d3f6aa39ab2c11bdd951e68af56c3eefd1601ec179171483dac9706bd"
     },
     {
+      "file": "docs/design/fayo-terminal-20261210/evidence/producer-evidence/producer-static-final.tap",
+      "sizeBytes": 218,
+      "sha256": "f6774faf78406647606e036ee3126e0f57eea38239c00aa16c5e4a5521a41c29"
+    },
+    {
+      "file": "docs/design/fayo-terminal-20261210/evidence/producer-evidence/producer-ui-build-final.json",
+      "sizeBytes": 15090,
+      "sha256": "d2d9d328186887730f320f91bd1b8b5182ed754d6ac6f66b3c52e7dca16bc41b"
+    },
+    {
       "file": "docs/design/fayo-terminal-20261210/evidence/producer-evidence/producer-ui-build.json",
       "sizeBytes": 14974,
       "sha256": "44a26f9f867c91b24aabd536cf6f200a5cfc3d9d8bb1b9926d5e0acd8808af97"
     },
     {
+      "file": "docs/design/fayo-terminal-20261210/evidence/producer-evidence/producer-ui-check-final.tap",
+      "sizeBytes": 3206,
+      "sha256": "c71634146b54784f8b132218f241910420ca299b25294a747949eb08d5226a6a"
+    },
+    {
       "file": "docs/design/fayo-terminal-20261210/evidence/producer-evidence/producer-ui-check.tap",
       "sizeBytes": 3206,
       "sha256": "f2e16b34f8f67773db1c08e5955f1ad054266429698a96132b3e5cb76a358bad"
+    },
+    {
+      "file": "docs/design/fayo-terminal-20261210/evidence/producer-evidence/producer-ui-final-unit.tap",
+      "sizeBytes": 4968,
+      "sha256": "e1f818e575d8f556df388c595602a8dd2fde5484c0ca02ba9d53ea27f5b55bd5"
     },
     {
       "file": "docs/design/fayo-terminal-20261210/evidence/producer-evidence/producer-ui-unit.tap",
@@ -132,8 +173,13 @@
     },
     {
       "file": "docs/design/fayo-terminal-20261210/evidence/producer-evidence/report.json",
-      "sizeBytes": 2783,
-      "sha256": "2aa1a004200f5b5e213a1ca0cea2ab972630b3a08eed5ff5b445fe0e8a55625e"
+      "sizeBytes": 5355,
+      "sha256": "fc45a76b2ba7313b2e52cde0e9cfeef49659ded82d070e0b8f793f0d627f0154"
+    },
+    {
+      "file": "docs/design/fayo-terminal-20261210/evidence/producer-evidence/worker-result-comparison.json",
+      "sizeBytes": 572,
+      "sha256": "b51e82c078965f86591ac725455b84d1294eeea4a6b19f40ce76b4f7c1e8a76d"
     }
   ]
 }

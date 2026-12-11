@@ -2,12 +2,67 @@
   "scope": "isolated original worker/GET contract/real modules; not production or physical devices",
   "views": [
     {
+      "width": 320,
+      "theme": "light",
+      "originalWorker": true,
+      "noCentralFreeze": true,
+      "negativeAndZero": true,
+      "unknownInDenominator": true,
+      "allFiveHorizons": true,
+      "semanticPalette": true,
+      "contrasts": [
+        {
+          "code": "600000",
+          "ratio": 13.63194057126344
+        },
+        {
+          "code": "600002",
+          "ratio": 13.226915440922749
+        },
+        {
+          "code": "600003",
+          "ratio": 11.811230284786037
+        }
+      ],
+      "keyboard": true,
+      "keyedRefresh": true,
+      "revocation": true
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "originalWorker": true,
+      "noCentralFreeze": true,
+      "negativeAndZero": true,
+      "unknownInDenominator": true,
+      "allFiveHorizons": true,
+      "semanticPalette": true,
+      "contrasts": [
+        {
+          "code": "600000",
+          "ratio": 7.679907906313193
+        },
+        {
+          "code": "600002",
+          "ratio": 6.877086066082886
+        },
+        {
+          "code": "600003",
+          "ratio": 11.811230284786037
+        }
+      ],
+      "keyboard": true,
+      "keyedRefresh": true,
+      "revocation": true
+    },
+    {
       "width": 390,
       "theme": "light",
       "originalWorker": true,
       "noCentralFreeze": true,
       "negativeAndZero": true,
       "unknownInDenominator": true,
+      "allFiveHorizons": true,
       "semanticPalette": true,
       "contrasts": [
         {
@@ -34,6 +89,61 @@
       "noCentralFreeze": true,
       "negativeAndZero": true,
       "unknownInDenominator": true,
+      "allFiveHorizons": true,
+      "semanticPalette": true,
+      "contrasts": [
+        {
+          "code": "600000",
+          "ratio": 7.679907906313193
+        },
+        {
+          "code": "600002",
+          "ratio": 6.877086066082886
+        },
+        {
+          "code": "600003",
+          "ratio": 11.811230284786037
+        }
+      ],
+      "keyboard": true,
+      "keyedRefresh": true,
+      "revocation": true
+    },
+    {
+      "width": 768,
+      "theme": "light",
+      "originalWorker": true,
+      "noCentralFreeze": true,
+      "negativeAndZero": true,
+      "unknownInDenominator": true,
+      "allFiveHorizons": true,
+      "semanticPalette": true,
+      "contrasts": [
+        {
+          "code": "600000",
+          "ratio": 13.63194057126344
+        },
+        {
+          "code": "600002",
+          "ratio": 13.226915440922749
+        },
+        {
+          "code": "600003",
+          "ratio": 11.811230284786037
+        }
+      ],
+      "keyboard": true,
+      "keyedRefresh": true,
+      "revocation": true
+    },
+    {
+      "width": 768,
+      "theme": "dark",
+      "originalWorker": true,
+      "noCentralFreeze": true,
+      "negativeAndZero": true,
+      "unknownInDenominator": true,
+      "allFiveHorizons": true,
       "semanticPalette": true,
       "contrasts": [
         {
@@ -60,6 +170,7 @@
       "noCentralFreeze": true,
       "negativeAndZero": true,
       "unknownInDenominator": true,
+      "allFiveHorizons": true,
       "semanticPalette": true,
       "contrasts": [
         {
@@ -86,6 +197,7 @@
       "noCentralFreeze": true,
       "negativeAndZero": true,
       "unknownInDenominator": true,
+      "allFiveHorizons": true,
       "semanticPalette": true,
       "contrasts": [
         {
