@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "kind": "confirmed-local-admission-counterexamples-not-core-repair",
+  "originalItems": [
+    3,
+    5,
+    31,
+    60
+  ],
+  "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7617225508",
+  "uniqueFollowupOwner": "C原研究/native入口数据准入责任线；root协调DTL离线门禁范围，A保留生产安全",
+  "coreChanged": false,
+  "officialStrategiesOrThresholdsChanged": false,
+  "targetSource": {
+    "path": "V6_BO/src/core/native-strategy-daily-runner.js",
+    "commit": "1c4fc67cb51a6db6768b61515f3dba46c69085e4",
+    "sha256": "5f4be9557c2d860f92336143fde5c322a9957c8c68be22cf012f90f81374d5b4",
+    "gitBlob": "974287075e5ee86c38caea705dc9d35d9ea22e0d",
+    "anchors": [
+      {
+        "needle": "const commonTimes=['knownAt'",
+        "matches": [
+          {
+            "line": 30,
+            "exactText": "const commonTimes=['knownAt','firstKnownAt','availableAt','receivedAt','recordedAt',"
+          }
+        ]
+      },
+      {
+        "needle": "function availableWithinSession(",
+        "matches": [
+          {
+            "line": 33,
+            "exactText": "function availableWithinSession(row,date,{funds=false}={}){"
+          }
+        ]
+      },
+      {
+        "needle": "function barVisibleAt(",
+        "matches": [
+          {
+            "line": 51,
+            "exactText": "function barVisibleAt(bar,symbol,decisionDay,allowSynthetic){"
+          }
+        ]
+      },
+      {
+        "needle": "bar.closed!==false&&bar.isClosed!==false",
+        "matches": [
+          {
+            "line": 53,
+            "exactText": " return !contradictory(bar,allowSynthetic)&&bar.closed!==false&&bar.isClosed!==false&&"
+          }
+        ]
+      },
+      {
+        "needle": "while(gaps.length&&barVisibleAt",
+        "matches": [
+          {
+            "line": 171,
+            "exactText": "   while(gaps.length&&barVisibleAt(stock.bars[gaps.at(-1)],symbol,date,allowSynthetic))gaps.pop();"
+          }
+        ]
+      },
+      {
+        "needle": "T23:59:59.999+08:00",
+        "matches": [
+          {
+            "line": 35,
+            "exactText": " const cutoff=Date.parse(date+'T23:59:59.999+08:00'),times={};"
+          },
+          {
+            "line": 62,
+            "exactText": " const cutoff=Date.parse(date+'T23:59:59.999+08:00');"
+          },
+          {
+            "line": 186,
+            "exactText": "   const four=projectFourteenEvidence(fourContext,{symbol,date,cutoff:Date.parse(date+'T23:59:59.999+08:00'),allowSynthetic});"
+          }
+        ]
+      }
+    ]
+  },
+  "existingFixtureAndControlSources": [
+    {
+      "path": "V6_BO/tests/phase4-native-daily-evidence.test.js",
+      "commit": "1c4fc67cb51a6db6768b61515f3dba46c69085e4",
+      "sha256": "73f17fe601488d19781c149f15fcbb6694ca70b998f87f59249ceeb8d3cf2d5d",
+      "gitBlob": "776524eab591fa032318e042346a4c6b844ad685"
+    },
+    {
+      "path": "V6_BO/tests/native-strategy-daily.test.js",
+      "commit": "1c4fc67cb51a6db6768b61515f3dba46c69085e4",
+      "sha256": "f8d4096b1f3a31dbd219f8bed90b491bd5279661486aa0d4880f4402f6ca6c29",
+      "gitBlob": "a9233f0023d22f79782a69584991a584faf63161"
+    },
+    {
+      "path": "V6_BO/tests/fayo-d42-native-input-admission.test.js",
+      "commit": "1c4fc67cb51a6db6768b61515f3dba46c69085e4",
+      "sha256": "978735f8d726478335608ded33240bd3995d8d1ec693cecb07f8d5be538b39c3",
+      "gitBlob": "98ada48a20adb9e385f2885168573656d8e53589"
+    },
+    {
+      "path": "V6_BO/tests/native-adaptive-adapter.test.js",
+      "commit": "1c4fc67cb51a6db6768b61515f3dba46c69085e4",
+      "sha256": "3662a7d0a6c05a190def46946e8f22a80958c3d5dcec477686ee327f4f09058f",
+      "gitBlob": "69669fd89d00f55f81ca0e25e8a79d370893a0e6"
+    }
+  ],
+  "observedCounterexamples": [
+    "complete-false",
+    "final-false",
+    "quality-usable-false",
+    "quality-fresh-false",
+    "unreceived-revision-old-receipts"
+  ],
+  "positiveAndRejectionControls": [
+    "baseline",
+    "closed-false-existing-rejection-control",
+    "received-revision-legal-evening",
+    "legal-late-same-day-receipt"
+  ],
+  "provenScope": "本次9种固定合成原native入口输入；不认证真实市场漏选、策略胜负、真实交易/收益或全系统故障。",
+  "semanticConstraints": [
+    "保留当日23:59:59.999上海日线研究截点，不替换为15:00",
+    "合法20/22/23点同日receipt仍可用",
+    "完整/质量/修订约束仅施于OHLC价格依赖路径，保留已有GPT/Python独立证据通道",
+    "保持原gap suffix恢复和所有旧日期prefix不变",
+    "保留legacy省略时点兼容及原published/generated等alias已有检查，不用新默认补数据身份"
+  ],
+  "minimumNecessarySuggestion": "在barVisibleAt的既有证券/停牌/时间alias检查上，复用共享质量与修订可用时钟或等价检查，按原EOD cutoff判断；不要整段替换为15点，也不把坏OHLC扩成四策略全部unknown。本阶段不实现修复，需原C/root独立审查与必要回归。",
+  "truePrefixExplanation": "这里fullPrefix指本次所给合成bar实际进入原runner的完整前缀，不是“真实历史市场”数据。",
+  "referenceLimit": "共享dailyModelClock是已存在的一致性参照，不是本次新准入引擎；没有给native改expected或打补丁。",
+  "actualRun": {
+    "childCount": 1,
+    "nativeCalls": 9,
+    "exitCode": 0,
+    "stderrBytes": 0,
+    "elapsedSecondsWholeChild": 0.24627031499949226,
+    "postExitRusage": {
+      "maxRssKiB": 48184,
+      "userSeconds": 0.199229,
+      "systemSeconds": 0.091137
+    },
+    "sourceFilesUnchanged": true
+  },
+  "readOnlyVerification": {
+    "command": [
+      "python3",
+      "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py",
+      "--check",
+      "baseline"
+    ],
+    "exitCode": 0,
+    "stdout": "{\"verified\": true, \"retainedCases\": 9, \"newNativeRunsByThisCheck\": 0}\n",
+    "newNativeRuns": 0
+  },
+  "artifactBindings": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-plan.json",
+      "sha256": "b0117cd34fd7a172d0c91b90cb7ff77502d7c5e983140414d9b1f7e291231205"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-result.json",
+      "sha256": "9df3b7df808b23184427df82ca99ca24c3f5d3650fae0927fb0011588d1ce9e8"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-run-receipt.json",
+      "sha256": "52e902f41a075531ce3f4c1cfb6c22226707df2b67419909f5ce9698bad25f40"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.md",
+      "sha256": "3ede4da2d50db5e86bf131f2d6326234b4c6a780ec0e6fd50ef743f26fa758c9"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.cjs",
+      "sha256": "f774feef4b033539d8ba38e678f7d30b11c09039983af7c3dc1c1cc4a4732c06"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py",
+      "sha256": "ed579be91dba84302923aaf1c51e011beda27c4de545c54dd9fcfb0fc86cd8eb"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-coordination.json",
+      "sha256": "260725d8c1b545ee861b8718a5ef12ee96f528a571ef01e3fcd3180cfa2bed69"
+    }
+  ]
+}
