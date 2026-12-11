@@ -1,0 +1,17 @@
+{
+  "classification": "collector-correction-not-strategy-change",
+  "originalFailurePreserved": true,
+  "originalToolSha256": "e055bc0cf5bab552f4f1c7b926c6068ffc367a547dfe12bb96e6663d4a0e2f08",
+  "correctedToolSha256": "e3a4f485ee5f06b5f0eb55cfab2d62e2b42e5aca4ae053970f81e015e8e3e5cd",
+  "originalActualRuns": 1,
+  "correctedVersionActualRuns": 0,
+  "cause": "M.scan returns {count,all}; old collector incorrectly asserted result.length instead of batch.all.length after the call; native result was not persisted.",
+  "actualPassFailUnknown": null,
+  "dataOrThresholdChanges": false,
+  "changes": [
+    "read batch.all instead of treating wrapper object as array",
+    "cross-check original batch.count against actual pass rows",
+    "use a distinct versioned fixed plan filename"
+  ],
+  "retryPolicy": "No automatic retries; corrected actual validation requires separate predeclared plan and does not overwrite original failure."
+}

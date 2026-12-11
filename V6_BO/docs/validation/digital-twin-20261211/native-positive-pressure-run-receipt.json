@@ -1,0 +1,24 @@
+{
+  "startedAt": "2026-12-11T12:03:57.445239+00:00",
+  "command": [
+    "/usr/bin/python3",
+    "/workspace/fayo-dtl-positive-native/V6_BO/tests/helpers/deny-network-connect.py",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=256",
+    "/workspace/fayo-dtl-positive-native/V6_BO/docs/validation/digital-twin-20261211/native-positive-pressure.cjs"
+  ],
+  "elapsedSeconds": 1.046093524000753,
+  "exitCode": 1,
+  "timeout": false,
+  "postExitChildMaximumRssKiB": 199628,
+  "maxRssScope": "waited children in fresh orchestrator, includes earlier tiny git/which; native workload is one child, not per-component RSS",
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "31a4208f4f5a80ea097823b1dbaef2e92fa736f7bedb48b40935d944f2083018",
+  "sourceFilesUnchanged": true,
+  "originalScanCalls": 1,
+  "formalStrategyDefaultsChanged": false,
+  "originalScanErrorsCaughtInternallyUnknown": true,
+  "realMarketRows": 0,
+  "realNotifications": 0,
+  "accountWrites": 0
+}
