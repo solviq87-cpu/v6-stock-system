@@ -1,4 +1,5 @@
 > A最终组合（未部署）：在最新完整dev及原依赖闭包上同批核验server.js授权码、src/server/private-otp.js、repair-pattern-observation-reader.js、四个可选证据读器、authority-audit-backup.js和nova/app.js。复用既有bounded-evidence-json与Node内置perf_hooks，不安装依赖/不迁移格式；UI仍原SW在线重验机制，不自行改APP_VER或D缓存。不能向旧生产仅覆盖本PR文件；须由C按完整可信manifest、完整备份/18域隔离恢复/保新回滚及原发布门禁统一发布。回退只撤对应源码，不清任何旧/新增合法档案、账户、配置或设备，不复活临时票据。原策略/评分/数据源/公私通知权限不变，零费用；准确新组合CI/浏览器与生产分别验收。
+> QS第二批（未部署）：原ohlc-volatility-research复用原model-evidence-clock，缺时钟旧描述兼容且合成隔离；同批源码/测试核验回退，不改格式/策略/权限/任务。新37项与失败反验见CLOCK.md，真实归档算术/图表复用原volatilityResearch消费者，独立效果0、供应商定稿未认证，不签正式UI/持续更新或市场规律。离线绘图仅现有matplotlib/中文字体，无新增生产依赖；精确门禁/合并另验，原完整恢复/统一发布门禁不变，保全全部旧新合法档案。
 
 > QS-STAT-DENSE-01（未部署）：仅原evolution-research-statistics的DSR/PBO/bootstrap输入完整性校验与回归，不改算法、策略、配置、数据格式或权限，不增依赖。沿原研究消费者成组核验/回退，保全部实验及私有档案。根QS44永久索引/强制产品验收是用户补充；定向45/45及check通过，准确必要门禁另验。无生产/发送/费用，原完整恢复及统一发布门禁不变。
 > DTL-01：离线paper-replay复用原时点名册，在信号收盘/执行开盘限制选股与买入，退出名册不禁合法卖出。基线437afa15；新合成反例旧5失败/1通过，修复后关联20/20及check通过，完整准确门禁另记。永久入口：V6_BO/docs/V6_第49批_离线模拟账户与研究闭环.md#dtl-012026-12-11-时点名册消费修复数字孪生执行线；#168/7612595865。仅离线研究，不部署/外发/交易/增费；回退仅撤本增量，不删历史。
