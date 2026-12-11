@@ -54,7 +54,7 @@ export function createSealedResearchCatalogue(ctx,{getScope=()=>({})}={}){
     const {entry,result}=r;
     const source=result.source||result.sources;
     const sourceAt=source.receivedAt||source.tencent?.analysisRecordedAt;
-    const download=()=>{if(!live())return;const url=URL.createObjectURL(new Blob([entry.body],{type:'application/json;charset=utf-8'}));
+    const download=()=>{if(!live()||publicationScope(r,getScope())!=='visible')return;const url=URL.createObjectURL(new Blob([entry.body],{type:'application/json;charset=utf-8'}));
      const a=h('a',{href:url,download:entry.id+'.json'});a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
     return h('article',{class:'fy-publication-card','data-sealed-id':entry.id},h('h3',{},result.name),
      h('p',{},'证券 '+r.symbol+' · 原资料取得 '+dateTime(sourceAt)+' · 本目录收录 '+dateTime(Date.parse(entry.observedAt))),

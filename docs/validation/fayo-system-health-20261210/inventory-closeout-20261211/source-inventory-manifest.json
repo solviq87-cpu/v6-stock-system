@@ -1,0 +1,51 @@
+{
+  "baseline": "7cefa44fc4c26a10704523839c483e39c0d892e1",
+  "files": [
+    {
+      "file": "remote-head-whole-tree-inheritance.json.gz",
+      "uncompressedBytes": 266447,
+      "uncompressedSha256": "642b0e983bece5d6e617787cc8c845085cbfd309c9cbf4b5b88d60004391960c"
+    },
+    {
+      "file": "remote-source-graph-inheritance.json.gz",
+      "uncompressedBytes": 336859,
+      "uncompressedSha256": "281a378f91c100714dfcd924cf9615648570ab750335ae69db334335289643d1"
+    },
+    {
+      "file": "source-graph-anchors.json.gz",
+      "uncompressedBytes": 17072,
+      "uncompressedSha256": "de4d795c3341b38379ac6d490fc34b87d874734113f96faea6ed9c63ad7bf62f"
+    },
+    {
+      "file": "closed-pr-source-graph-inheritance.json.gz",
+      "uncompressedBytes": 106855,
+      "uncompressedSha256": "4e2eb272cd2639edb971b6ad50798579b54f380538971734c78494219c8a23f0"
+    },
+    {
+      "file": "runtime-increment-inheritance.json.gz",
+      "uncompressedBytes": 870821,
+      "uncompressedSha256": "293adb8f266d31d5a5d083838b772758b023b8d35a4ea2eb22deead365ae68a4"
+    },
+    {
+      "file": "runtime-token-inheritance.json.gz",
+      "uncompressedBytes": 77595,
+      "uncompressedSha256": "399a750bdf9ca46e8387f928698891438fb9208c17da7bd1c53c7d85760f4ef1"
+    },
+    {
+      "file": "other-engineering-inventory.json.gz",
+      "uncompressedBytes": 219954,
+      "uncompressedSha256": "0d5350313379d3a8674fd665ac41191da3917a1c5ada17f82dd62ae3cc14eb58"
+    },
+    {
+      "file": "modified-runtime-missing-functions.json.gz",
+      "uncompressedBytes": 7179,
+      "uncompressedSha256": "f5743fa3afa186d8c2d077eef9dd2e12a91722ddba81263574501c737fc4e074"
+    },
+    {
+      "file": "missing-current-module-symbols.json.gz",
+      "uncompressedBytes": 14194,
+      "uncompressedSha256": "f967615fefd0901cb61cc2f05b73f07d09f5c8a17f85096885b41ac4a962bc9f"
+    }
+  ],
+  "scope": "Read-only Git/source inventory. Neither ancestry, token equality nor retained historical review constitutes full business or production acceptance."
+}

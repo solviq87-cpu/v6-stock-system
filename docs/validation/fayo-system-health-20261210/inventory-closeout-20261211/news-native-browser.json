@@ -1,0 +1,284 @@
+{
+  "completed": true,
+  "scope": "original native/local HTTP with synthetic provider bytes; not a real supplier connection, production or forward evaluation",
+  "cases": [
+    {
+      "id": "capture",
+      "width": 1366,
+      "symbol": "600000",
+      "bars": 60,
+      "canTrade": false,
+      "nativeStockVisible": true,
+      "syntheticTransportOnly": true
+    },
+    {
+      "id": "captureRead",
+      "width": 1366,
+      "symbol": "600000",
+      "bars": 60,
+      "readOriginalArchive": true
+    },
+    {
+      "id": "captureStatus",
+      "width": 1366,
+      "nativeQueueRead": true,
+      "noMaturedClaim": true
+    },
+    {
+      "id": "sectorCapture",
+      "width": 1366,
+      "catalogue": 2,
+      "syntheticBytesOnly": true
+    },
+    {
+      "id": "sectorSaved",
+      "width": 1366,
+      "selected": "BK0001",
+      "member": "600000",
+      "originalArchiveReadback": true
+    },
+    {
+      "id": "sectorRelations",
+      "width": 1366,
+      "status": "unconfigured",
+      "nativeResult": true,
+      "noCausalClaim": true
+    },
+    {
+      "id": "stockMemory",
+      "width": 1366,
+      "symbol": "600000",
+      "revisions": 1,
+      "originalCaptureConsumed": true
+    },
+    {
+      "id": "publicContext",
+      "width": 1366,
+      "nativeResult": true,
+      "missingExternalInputsRemainUnknown": true
+    },
+    {
+      "id": "linkedIntelligence",
+      "width": 1366,
+      "symbol": "600000",
+      "memorySaved": true,
+      "canTrade": false
+    },
+    {
+      "id": "workspaceRead",
+      "width": 1366,
+      "runs": 1,
+      "nativeArchive": true
+    },
+    {
+      "id": "workspaceWrite",
+      "width": 1366,
+      "objectivePersisted": true,
+      "notProductionPolicy": true
+    },
+    {
+      "id": "newsEvidence",
+      "width": 1366,
+      "originalJournalRead": true,
+      "titleEscaped": true,
+      "syntheticAnnouncementOnly": true,
+      "actualLogicalAttempts": 2,
+      "failedPages": 1,
+      "returnedRows": 0,
+      "nativeCoverageConsumer": true
+    },
+    {
+      "id": "strategy36Evaluate",
+      "width": 1366,
+      "matched": 0,
+      "missingEvidenceNotPromoted": true
+    },
+    {
+      "id": "strategy36Observe",
+      "width": 1366,
+      "nativeRead": true,
+      "syntheticTransportOnly": true
+    },
+    {
+      "id": "agentStatus",
+      "width": 1366,
+      "status": "unconfigured",
+      "catalog": 4,
+      "noInferenceClaim": true
+    },
+    {
+      "id": "publicFactors",
+      "width": 1366,
+      "missingValuesStayNull": true,
+      "nativeResult": true
+    },
+    {
+      "id": "adaptiveRun",
+      "width": 1366,
+      "insufficientSampleProbability": null,
+      "canTrade": false,
+      "explicitSimulatedCalendar": true
+    },
+    {
+      "id": "adaptiveLatest",
+      "width": 1366,
+      "status": "unconfigured",
+      "manualExperimentNotPublishedToMonitor": true,
+      "noArchiveFabricated": true
+    },
+    {
+      "id": "riskCenter",
+      "width": 1366,
+      "readOnly": true,
+      "canTrade": false,
+      "nativeSupportAndOpposition": true
+    },
+    {
+      "id": "learnRun",
+      "width": 1366,
+      "maturedResults": 0,
+      "total": 0,
+      "noNewTrainingClaim": true
+    },
+    {
+      "id": "capture",
+      "width": 390,
+      "symbol": "600000",
+      "bars": 60,
+      "canTrade": false,
+      "nativeStockVisible": true,
+      "syntheticTransportOnly": true
+    },
+    {
+      "id": "captureRead",
+      "width": 390,
+      "symbol": "600000",
+      "bars": 60,
+      "readOriginalArchive": true
+    },
+    {
+      "id": "captureStatus",
+      "width": 390,
+      "nativeQueueRead": true,
+      "noMaturedClaim": true
+    },
+    {
+      "id": "sectorCapture",
+      "width": 390,
+      "catalogue": 2,
+      "syntheticBytesOnly": true
+    },
+    {
+      "id": "sectorSaved",
+      "width": 390,
+      "selected": "BK0001",
+      "member": "600000",
+      "originalArchiveReadback": true
+    },
+    {
+      "id": "sectorRelations",
+      "width": 390,
+      "status": "unconfigured",
+      "nativeResult": true,
+      "noCausalClaim": true
+    },
+    {
+      "id": "stockMemory",
+      "width": 390,
+      "symbol": "600000",
+      "revisions": 2,
+      "originalCaptureConsumed": true
+    },
+    {
+      "id": "publicContext",
+      "width": 390,
+      "nativeResult": true,
+      "missingExternalInputsRemainUnknown": true
+    },
+    {
+      "id": "linkedIntelligence",
+      "width": 390,
+      "symbol": "600000",
+      "memorySaved": true,
+      "canTrade": false
+    },
+    {
+      "id": "workspaceRead",
+      "width": 390,
+      "runs": 3,
+      "nativeArchive": true
+    },
+    {
+      "id": "workspaceWrite",
+      "width": 390,
+      "objectivePersisted": true,
+      "notProductionPolicy": true
+    },
+    {
+      "id": "newsEvidence",
+      "width": 390,
+      "originalJournalRead": true,
+      "titleEscaped": true,
+      "syntheticAnnouncementOnly": true,
+      "actualLogicalAttempts": 2,
+      "failedPages": 1,
+      "returnedRows": 0,
+      "nativeCoverageConsumer": true
+    },
+    {
+      "id": "strategy36Evaluate",
+      "width": 390,
+      "matched": 0,
+      "missingEvidenceNotPromoted": true
+    },
+    {
+      "id": "strategy36Observe",
+      "width": 390,
+      "nativeRead": true,
+      "syntheticTransportOnly": true
+    },
+    {
+      "id": "agentStatus",
+      "width": 390,
+      "status": "unconfigured",
+      "catalog": 4,
+      "noInferenceClaim": true
+    },
+    {
+      "id": "publicFactors",
+      "width": 390,
+      "missingValuesStayNull": true,
+      "nativeResult": true
+    },
+    {
+      "id": "adaptiveRun",
+      "width": 390,
+      "insufficientSampleProbability": null,
+      "canTrade": false,
+      "explicitSimulatedCalendar": true
+    },
+    {
+      "id": "adaptiveLatest",
+      "width": 390,
+      "status": "unconfigured",
+      "manualExperimentNotPublishedToMonitor": true,
+      "noArchiveFabricated": true
+    },
+    {
+      "id": "riskCenter",
+      "width": 390,
+      "readOnly": true,
+      "canTrade": false,
+      "nativeSupportAndOpposition": true
+    },
+    {
+      "id": "learnRun",
+      "width": 390,
+      "maturedResults": 0,
+      "total": 0,
+      "noNewTrainingClaim": true
+    }
+  ],
+  "pageErrors": [],
+  "externalRequests": []
+}
