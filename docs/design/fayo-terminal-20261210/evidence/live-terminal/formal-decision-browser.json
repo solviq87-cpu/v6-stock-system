@@ -1,0 +1,246 @@
+{
+  "fixtureOnly": true,
+  "backend": "native decisionCenterInput / buildDecisionCenter",
+  "day": "2026-11-16",
+  "environment": {
+    "node": "v24.22.3",
+    "timeZone": "UTC",
+    "tz": null
+  },
+  "views": [
+    {
+      "width": 1366,
+      "height": 900,
+      "path": "/",
+      "firstPlanMs": 808,
+      "firstPlanRequests": 15,
+      "shape": {
+        "titleTop": 532.921875,
+        "planBottom": 702.65625,
+        "checklistTop": 445.625,
+        "checklistBottom": 463.625,
+        "boardDisplay": "flex",
+        "children": [
+          {
+            "class": "",
+            "order": "0"
+          },
+          {
+            "class": "fy-decision-cards",
+            "order": "2"
+          },
+          {
+            "class": "fy-decision-execution",
+            "order": "1"
+          },
+          {
+            "class": "fy-details",
+            "order": "4"
+          },
+          {
+            "class": "fy-decision-coverage",
+            "order": "4"
+          },
+          {
+            "class": "fy-details",
+            "order": "4"
+          },
+          {
+            "class": "fy-decision-linked",
+            "order": "4"
+          },
+          {
+            "class": "fy-details fy-command-selection fy-decision-query",
+            "order": "4"
+          }
+        ],
+        "usableBottom": 900,
+        "height": 900,
+        "overflow": 0
+      },
+      "linkedCode": "600001",
+      "linkedDay": "2026-11-16",
+      "scrollRestored": true,
+      "horizontalScrollRestored": true,
+      "savedHorizontal": 0,
+      "reasoningRestored": true,
+      "sectorBeyondBrief": true,
+      "sectorPickerAligned": true,
+      "sectorDisclosurePreserved": true,
+      "fundsOriginalTimeUnknown": true,
+      "executionStates": [
+        "not-planned",
+        "waiting-condition",
+        "frozen"
+      ],
+      "linkingPaperMutations": 0,
+      "paperMutations": 3,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "path": "/m",
+      "firstPlanMs": 461,
+      "firstPlanRequests": 14,
+      "shape": {
+        "titleTop": 658.59375,
+        "planBottom": 811.671875,
+        "checklistTop": 564.09375,
+        "checklistBottom": 582.09375,
+        "boardDisplay": "flex",
+        "children": [
+          {
+            "class": "",
+            "order": "0"
+          },
+          {
+            "class": "fy-decision-cards",
+            "order": "2"
+          },
+          {
+            "class": "fy-decision-execution",
+            "order": "1"
+          },
+          {
+            "class": "fy-details",
+            "order": "4"
+          },
+          {
+            "class": "fy-decision-coverage",
+            "order": "4"
+          },
+          {
+            "class": "fy-details",
+            "order": "4"
+          },
+          {
+            "class": "fy-decision-linked",
+            "order": "4"
+          },
+          {
+            "class": "fy-details fy-command-selection fy-decision-query",
+            "order": "4"
+          }
+        ],
+        "usableBottom": 788,
+        "height": 844,
+        "overflow": 0
+      },
+      "linkedCode": "600001",
+      "linkedDay": "2026-11-16",
+      "scrollRestored": true,
+      "horizontalScrollRestored": true,
+      "savedHorizontal": 323,
+      "reasoningRestored": true,
+      "sectorBeyondBrief": true,
+      "sectorPickerAligned": true,
+      "sectorDisclosurePreserved": true,
+      "fundsOriginalTimeUnknown": true,
+      "executionStates": [
+        "not-planned",
+        "waiting-condition",
+        "frozen"
+      ],
+      "linkingPaperMutations": 0,
+      "paperMutations": 3,
+      "errors": []
+    }
+  ],
+  "rejections": [
+    {
+      "path": "/",
+      "case": "tampered-plan",
+      "text": "等待有效决策数据\n\n后台候选的原始报价或完整计划未通过复核，等待更新。"
+    },
+    {
+      "path": "/",
+      "case": "stale-package",
+      "text": "等待有效决策数据\n\n后台决策日期或时点已失效，等待重新核验。"
+    },
+    {
+      "path": "/m",
+      "case": "tampered-plan",
+      "text": "等待有效决策数据\n\n后台候选的原始报价或完整计划未通过复核，等待更新。"
+    },
+    {
+      "path": "/m",
+      "case": "stale-package",
+      "text": "等待有效决策数据\n\n后台决策日期或时点已失效，等待重新核验。"
+    }
+  ],
+  "races": [
+    {
+      "path": "/",
+      "status": "old stock reply rejected; selected code and day retained"
+    },
+    {
+      "path": "/m",
+      "status": "old stock reply rejected; selected code and day retained"
+    }
+  ],
+  "conditionalOrders": [
+    {
+      "path": "/",
+      "code": "600001",
+      "day": "2026-11-16",
+      "status": "cancelled",
+      "createdAt": 1794808800000,
+      "explicitCreate": true,
+      "explicitCancel": true,
+      "originalAccountLedgerUnchanged": true,
+      "actions": [
+        "preparePlan",
+        "queuePlan",
+        "cancelConditionalOrder"
+      ]
+    },
+    {
+      "path": "/m",
+      "code": "600001",
+      "day": "2026-11-16",
+      "status": "cancelled",
+      "createdAt": 1794808807000,
+      "explicitCreate": true,
+      "explicitCancel": true,
+      "originalAccountLedgerUnchanged": true,
+      "actions": [
+        "preparePlan",
+        "queuePlan",
+        "cancelConditionalOrder"
+      ]
+    }
+  ],
+  "privateViews": [
+    {
+      "path": "/",
+      "width": 1366,
+      "privateReads": 0,
+      "privateExecutionRows": 0
+    },
+    {
+      "path": "/m",
+      "width": 390,
+      "privateReads": 0,
+      "privateExecutionRows": 0
+    }
+  ],
+  "emptySnapshots": [
+    {
+      "path": "/",
+      "count": 0,
+      "title": "扫描完成情况未知",
+      "reason": "扫描完成情况未知当前没有源端策略候选。",
+      "metric": "待核验"
+    },
+    {
+      "path": "/m",
+      "count": 0,
+      "title": "扫描完成情况未知",
+      "reason": "扫描完成情况未知当前没有源端策略候选。",
+      "metric": "待核验"
+    }
+  ],
+  "ledgerUnchanged": true,
+  "passed": true
+}

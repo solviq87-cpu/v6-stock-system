@@ -1,0 +1,284 @@
+[
+  {
+    "run": "native-final",
+    "scope": "real new FAYO modules and CSS; synthetic isolated HTTP only; no actual account/market/physical-device certification",
+    "finalStatus": "failed-on-text-contrast",
+    "completedScenarioGroups": 8,
+    "geometryFailures": [
+      {
+        "label": "close-review-320",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "pulse-320",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "close-review-390",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "pulse-390",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "workspace-pulse/events-390",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "workspace-复盘-390",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "workspace-pulse/review-390",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "workspace-pulse/review-390",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "workspace-pulse/events-390",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "close-review-402",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "pulse-402",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "close-review-768",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "pulse-768",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "close-review-1366",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "pulse-1366",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "workspace-大盘-1366",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "workspace-pulse/overview-1366",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "workspace-pulse/events-1366",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "workspace-复盘-1366",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "workspace-pulse/review-1366",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "workspace-pulse/review-1366",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "workspace-pulse/events-1366",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "close-review-1920",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "pulse-1920",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      }
+    ],
+    "note": "all original interaction paths reached; CSS changed afterward, not a final green receipt"
+  },
+  {
+    "run": "native-verified",
+    "scope": "real new FAYO modules and CSS; synthetic isolated HTTP only; no actual account/market/physical-device certification",
+    "finalStatus": "failed-on-text-contrast",
+    "completedScenarioGroups": 8,
+    "geometryFailures": [
+      {
+        "label": "close-review-320",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "close-review-390",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "workspace-pulse/events-390",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "workspace-复盘-390",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "workspace-pulse/review-390",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "workspace-pulse/review-390",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "workspace-pulse/events-390",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "pulse-402",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "iphone17pro-safari-compact-402x714",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "iphone17pro-landscape-874x402",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "pulse-402",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "pulse-768",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "pulse-768",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "pulse-1366",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "pulse-1366",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "workspace-大盘-1366",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "workspace-pulse/overview-1366",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "workspace-pulse/overview-1366",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "pulse-1920",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      },
+      {
+        "label": "pulse-1920",
+        "reason": "text-contrast",
+        "solidFailures": 1,
+        "surfaceFailures": []
+      }
+    ],
+    "note": "all original interaction paths reached; CSS changed afterward, not a final green receipt"
+  }
+]
