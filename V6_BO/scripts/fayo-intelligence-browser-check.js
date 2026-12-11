@@ -139,10 +139,12 @@ async function run(){
         await page.locator('.fy-intelligence-research').getByRole('heading',{name:'L5 · 复盘反馈',exact:true}).waitFor();
         assert.equal(await page.evaluate(()=>intelligenceHarness.reads.length),2,'one visuals read and one research read on expansion');
         const areas=await page.locator('.fy-market-map svg > g[data-code]').evaluateAll(groups=>groups.map(group=>{
-          const rect=group.querySelector(':scope > rect');return {code:group.dataset.code,area:Number(rect.getAttribute('width'))*Number(rect.getAttribute('height')),fill:rect.getAttribute('fill')};}));
+          const rect=group.querySelector(':scope > rect');return {code:group.dataset.code,direction:group.dataset.direction,area:Number(rect.getAttribute('width'))*Number(rect.getAttribute('height')),fill:rect.getAttribute('fill'),resolvedFill:getComputedStyle(rect).fill};}));
         assert.equal(areas.length,2);assert.ok(Math.abs(areas[0].area/areas[1].area-3)<1e-9,'heatmap area follows the actual 3:1 market caps');
         assert.ok(Math.abs(areas.reduce((sum,row)=>sum+row.area,0)-960*420)<1e-6,'heatmap conserves total area');
-        assert.equal(areas.find(row=>row.code==='600000').fill,'#d1658f');assert.equal(areas.find(row=>row.code==='600001').fill,'#348b79');
+        assert.equal(areas.find(row=>row.code==='600000').direction,'up');assert.equal(areas.find(row=>row.code==='600001').direction,'down');
+        assert.equal(areas.find(row=>row.code==='600000').fill,'var(--fy-map-up,#393641)');assert.equal(areas.find(row=>row.code==='600001').fill,'var(--fy-map-down,#393641)');
+        assert.notEqual(areas[0].resolvedFill,areas[1].resolvedFill,'actual cells preserve distinct semantic up/down colours');
         const radar=page.locator('#fy-intelligence-center .fy-nine-radar');
         assert.equal(await radar.locator('svg circle').count(),3,'only three observed values produce marks, including the real zero');
         assert.equal(await radar.locator('svg polygon:not([fill="none"])').count(),0,'six unknown axes do not close a polygon');

@@ -1,0 +1,93 @@
+{
+  "passed": true,
+  "output": "/workspace/qa/producer-intelligence",
+  "views": [
+    {
+      "width": 1366,
+      "height": 1000,
+      "path": "/",
+      "lazyReads": 2,
+      "heatmapAreas": [
+        {
+          "code": "600000",
+          "direction": "up",
+          "area": 302400,
+          "fill": "var(--fy-map-up,#393641)",
+          "resolvedFill": "color(srgb 0.337255 0.148235 0.225098)"
+        },
+        {
+          "code": "600001",
+          "direction": "down",
+          "area": 100800,
+          "fill": "var(--fy-map-down,#393641)",
+          "resolvedFill": "color(srgb 0.119216 0.236078 0.220392)"
+        }
+      ],
+      "knownRadarAxes": 3,
+      "missingRadarAxes": 6,
+      "missingFlowsLeftBlank": true,
+      "observedFlowCount": 2,
+      "updatedClickDay": "2026-11-26",
+      "apiReads": 16,
+      "netObservationsSeparate": true,
+      "historyIntakePreserved": true,
+      "ledgerCostPressurePreserved": true,
+      "governanceEvidenceReadOnly": true,
+      "missingProbabilityJournalKeptUnknown": true,
+      "modelUpgradeEvidenceRequired": true,
+      "observationUnknownPreserved": true,
+      "observationZeroPreserved": true,
+      "delegatedAlertNotDelivered": true,
+      "feedbackReferenceOnly": true,
+      "feedbackApprovalRoute": "shortline-versions",
+      "overflow": 0,
+      "errors": [],
+      "forecastCoverageDenominatorsPreserved": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "path": "/m",
+      "lazyReads": 2,
+      "heatmapAreas": [
+        {
+          "code": "600000",
+          "direction": "up",
+          "area": 302400,
+          "fill": "var(--fy-map-up,#393641)",
+          "resolvedFill": "color(srgb 0.337255 0.148235 0.225098)"
+        },
+        {
+          "code": "600001",
+          "direction": "down",
+          "area": 100800,
+          "fill": "var(--fy-map-down,#393641)",
+          "resolvedFill": "color(srgb 0.119216 0.236078 0.220392)"
+        }
+      ],
+      "knownRadarAxes": 3,
+      "missingRadarAxes": 6,
+      "missingFlowsLeftBlank": true,
+      "observedFlowCount": 2,
+      "updatedClickDay": "2026-11-26",
+      "apiReads": 16,
+      "netObservationsSeparate": true,
+      "historyIntakePreserved": true,
+      "ledgerCostPressurePreserved": true,
+      "governanceEvidenceReadOnly": true,
+      "missingProbabilityJournalKeptUnknown": true,
+      "modelUpgradeEvidenceRequired": true,
+      "observationUnknownPreserved": true,
+      "observationZeroPreserved": true,
+      "delegatedAlertNotDelivered": true,
+      "feedbackReferenceOnly": true,
+      "feedbackApprovalRoute": "shortline-versions",
+      "overflow": 0,
+      "errors": [],
+      "forecastCoverageDenominatorsPreserved": true
+    }
+  ],
+  "viewerPrivateReads": 0,
+  "unexpectedWrites": 0,
+  "fixtureFeedbackSubmissions": 2
+}

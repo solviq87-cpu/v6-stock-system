@@ -1,0 +1,24 @@
+▶ collapsible business modules preserve mobile/desktop interactions and local view preferences
+  ✔ 390px actual browser layout and controls (10513.049531ms)
+  ✔ 1440px actual browser layout and controls (9195.074515ms)
+✔ collapsible business modules preserve mobile/desktop interactions and local view preferences (20569.91302ms)
+▶ collapse inspection uses the current module across an actual background render
+  ✔ 390px detached-handle negative control and current-node collapse (1948.898307ms)
+  ✔ 1440px detached-handle negative control and current-node collapse (2018.870963ms)
+✔ collapse inspection uses the current module across an actual background render (4163.528243ms)
+✔ four dedicated focus modules have separate accessible collapse controls (3023.788941ms)
+✔ automatic collection waits after close and uses the same bounded budget during a trading session (5112.100264ms)
+▶ news pool controls, real candidate caches and source failures are safe in mobile and desktop Chromium
+  ✔ 390px source-to-pool-to-candidate flow (8684.449138ms)
+  ✔ 1440px source-to-pool-to-candidate flow (7945.088319ms)
+✔ news pool controls, real candidate caches and source failures are safe in mobile and desktop Chromium (17346.370535ms)
+✔ missing runtime share parameter starts neither news nor account transport (1452.190178ms)
+✔ current site preserves desktop/mobile navigation and query records authentication (9101.284293ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32974.61008

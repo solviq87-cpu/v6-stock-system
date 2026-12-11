@@ -1,0 +1,18 @@
+{
+  "base": "d481efda",
+  "finalQ": "3ef0cc4a7172e34e120ee688fe7b606c000764ee",
+  "sameCountsAndMeans": true,
+  "changes": [
+    {
+      "path": "/groups/20/references/1/status",
+      "before": "unverified-original-task",
+      "after": "awaiting-original-evidence"
+    },
+    {
+      "path": "/evidenceFingerprint",
+      "before": "b39782bc14ddfbd5409293f0364452998f70e7533f3598d41f240cf71a173634",
+      "after": "2e1e3270774dabfd9d1642bfddb7189a525d1e8d48e82af1b9e5c0f4548a3c8a"
+    }
+  ],
+  "scope": "isolated valid original worker input; not production evidence"
+}
