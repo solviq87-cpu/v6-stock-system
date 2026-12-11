@@ -8,7 +8,7 @@ function setup(flow={},snapshot=true){
  class Clock extends Date{static now(){return NOW;}}
  const pool=[1,2,3,7].map((level,i)=>({code:'60000'+i,name:'隔离资金样本'+i,sector:'合成板块',limitUpCount:level,
   price:10,pct:10,amount:1e9,sealAmount:2e8,floatCap:1e10,turnover:5,breakCount:0}));
- const stocks=snapshot?pool.map(z=>({...z,...flow})):[];
+ const stocks=snapshot?pool.map(z=>({...z,...(typeof flow==='function'?flow(z):flow)})):[];
  const c=vm.createContext({Date:Clock,Buffer,require:realRequire,S:{ztDay:'20261211',ztPool:pool,ztBySector:{合成板块:pool},stocks,klines:new Map(),news:{}},
   A:realRequire('./analysis'),SignalEvidence:realRequire('./src/core/signal-evidence-chain'),
   todayBeta:()=>0,classifySectorRoles:()=>({map:new Map(pool.map(z=>[z.code,'leader']))}),
@@ -25,6 +25,20 @@ function setup(flow={},snapshot=true){
 }
 const evidence={fundsSource:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',
  fundsRetrievedAt:NOW-1000,fundsSourceTimestamp:null};
+for(const [label,extra]of [['percentage',{mainPct:-3}],['security',{code:'600999'}]]){
+ test(`nested ${label} conflict cannot earn funds points or appear as a normal amount`,()=>{
+  const valid={...evidence,fundsSourceTimestamp:NOW-2000,mainInflow:1e8,mainPct:3};
+  const h=setup({...valid,fundsEvidence:{...valid,...extra}});
+  for(const row of h.rows){assert.equal(row.fundsScoreEligible,false);assert.equal(row.fundsConflict,true);
+   assert.doesNotMatch(row.why,/资金占比正向/);assert.equal(row.fundsEvidence[Object.keys(extra)[0]],Object.values(extra)[0]);}
+  for(const message of h.messages())assert.match(message,/资金净额 不可用/);
+ });
+}
+test('matching nested stock identities and percentages retain the original qualified bonus',()=>{
+ const valid={...evidence,fundsSourceTimestamp:NOW-2000,mainInflow:1e8,mainPct:3};
+ const h=setup(z=>({...valid,fundsEvidence:{...valid,code:z.code,symbol:z.code}}));
+ for(const row of h.rows){assert.equal(row.fundsScoreEligible,true);assert.match(row.why,/资金占比正向/);}
+});
 for(const [label,flow,snapshot] of [['missing',{},true],['null',{mainInflow:null,mainPct:null},true],['no snapshot',{},false]]){
  test(`both producers and messages preserve unknown funds: ${label}`,()=>{
   const h=setup(flow,snapshot);

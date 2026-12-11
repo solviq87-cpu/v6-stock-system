@@ -1,0 +1,34 @@
+{
+  "workerSourceSha256": "f894b8b855eaac3e59d9acc9ce87281a514b8260308da14e3112b4a5762892b9",
+  "syntheticOnly": true,
+  "networkCalls": 0,
+  "actualWorkers": true,
+  "actualHttpAdapters": true,
+  "rows": [
+    {
+      "name": "deep-import-original-events",
+      "httpStatus": 422,
+      "failed": true,
+      "nativeErrorClassVisible": true,
+      "serializedReplyContainsPrivateRoot": true,
+      "archiveUnchanged": true
+    },
+    {
+      "name": "deep-freeze-original-frozen-retry",
+      "httpStatus": 422,
+      "failed": true,
+      "nativeErrorClassVisible": true,
+      "serializedReplyContainsPrivateRoot": true,
+      "archiveUnchanged": true
+    },
+    {
+      "name": "intelligence-feedback-original-proposal",
+      "httpStatus": 422,
+      "failed": true,
+      "nativeErrorClassVisible": true,
+      "serializedReplyContainsPrivateRoot": true,
+      "archiveUnchanged": true,
+      "legalProposalReady": true
+    }
+  ]
+}

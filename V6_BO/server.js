@@ -346,7 +346,13 @@ function researchFundsFields(row, now = Date.now(), researchDay = null) {
     }
   }
   if (row?.code!=null&&row?.symbol!=null&&row.code!==row.symbol) out.fundsConflict=true;
-  if (declarations!==row&&fundsNumber(raw.mainInflow)!==out.mainInflow) out.fundsConflict=true;
+  if (declarations!==row) {
+    for (const field of ['mainInflow','mainPct']) {
+      if (Object.hasOwn(raw,field)&&fundsNumber(raw[field])!==out[field]) out.fundsConflict=true;
+    }
+    const identities=[row?.code,row?.symbol,raw.code,raw.symbol].filter(value=>value!=null);
+    if (identities.some(value=>value!==identities[0])) out.fundsConflict=true;
+  }
   const verdict=require('./src/core/quote-observation-view').fundsObservationView(raw,now);
   if (verdict.missingReason==='conflicting-funds-evidence') out.fundsConflict=true;
   if (verdict.missingReason==='invalidated-funds-evidence') out.fundsInvalidated=true;

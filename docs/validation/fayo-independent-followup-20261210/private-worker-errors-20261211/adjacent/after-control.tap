@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: deep success, original validation, revision conflicts and authorization keep their original contract
+ok 1 - deep success, original validation, revision conflicts and authorization keep their original contract
+  ---
+  duration_ms: 491.624513
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 602.336575

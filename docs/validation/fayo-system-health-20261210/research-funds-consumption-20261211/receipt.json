@@ -37,8 +37,8 @@
   "sourceFiles": [
     {
       "path": "V6_BO/server.js",
-      "bytes": 2062588,
-      "sha256": "32effe2e5cfad90a8231626cc311244ab69440bb27b437900efcda8e07b874c0"
+      "bytes": 2062852,
+      "sha256": "5a4d17d1415bb32ecc27151c4e97bf3fc8a2de28f0abd7f506dcf0705fddcf26"
     },
     {
       "path": "V6_BO/public/nova/index.html",
@@ -52,9 +52,33 @@
     },
     {
       "path": "V6_BO/tests/research-funds-consumption.test.js",
-      "bytes": 9702,
-      "sha256": "1ce9e13fde2c834507ad078e8a59e5f8c413896dc9838a9c7db22b4a9ab47c7d"
+      "bytes": 10779,
+      "sha256": "416d8ab025a0d40ab1206f68b317a383a2329adb4be00b3988c110d79c66223e"
     }
   ],
-  "versionContractRepair": "server/frontend/worker labels and cache entry URLs aligned; original failure preserved; full exact-head gates pending"
+  "versionContractRepair": "server/frontend/worker labels and cache entry URLs aligned; original failure preserved; full exact-head gates pending",
+  "combinationBase": "24152e03ddd6620d63039bbd9178d70abe7d8350",
+  "nestedConsistency": {
+    "before": {
+      "tests": 32,
+      "pass": 30,
+      "fail": 2
+    },
+    "afterWithVersionContracts": {
+      "tests": 43,
+      "pass": 43,
+      "fail": 0,
+      "skip": 0,
+      "cancel": 0
+    },
+    "scope": "32 actual funds producer tests plus 11 original offline/cache-version controls; original 29/70 inherited"
+  },
+  "ciFailureBc5d": {
+    "run": 48770621177,
+    "job": 149934086768,
+    "tests": 15430,
+    "pass": 15428,
+    "fail": 2,
+    "cause": "two original tests still pinned old release date; expected date only updated, privacy/legacy/exact-cache assertions retained"
+  }
 }
