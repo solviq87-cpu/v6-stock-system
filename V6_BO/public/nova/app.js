@@ -83,6 +83,7 @@ const ALIASES={
 const LEGACY_ANCHORS={holdSec1:['assets','holdings'],holdSec2:['assets','holdings'],'v6-paper':['assets','paper'],'v6-market':['pulse','sectors'],'v6-stock':['opportunities','quant'],'v6-news':['inbox','all'],'v6-plan':['pulse','plans'],'v6-review':['pulse','review'],'v6-strategy':['lab','strategies'],'v6-release':['settings','release'],'workspace-settings':['settings','preferences'],researchWorkspace:['lab','records'],decisionWorkspace:['lab','desk'],newsEvidence:['lab','evidence'],stockCapture:['lab','sources'],linkedIntelligence:['lab','memory'],completeHeading:['lab','backtest'],learningWorkbench:['lab','learning']};
 let authInfo=null,state=null,role=null,route={view:'pulse',sub:'overview'},selectedStock=(/^\d{6}$/.test(new URLSearchParams(location.search).get('symbol')||'')?new URLSearchParams(location.search).get('symbol'):''),frame=null,main=null,workspaceNav=null,connection=null,snapshot=null,toast=null,drawer=null,routeController=null,sessionController=null,refreshQueue=null,online=true,lastRead=0,poll=null,searchController=null,gateGeneration=0,gateController=null;
 const poolReadGuard=createLatestReadGuard(),listeners=new Set(),configListeners=new Set(),stockListeners=new Set();
+const commandReturnTargets=new WeakMap();
 let stockSelectionRevision=0;
 let lastReadMonotonic=-Infinity;
 let restoreController=null,gateActionBusy=false;
@@ -760,12 +761,17 @@ async function waitApproval(request,active,status,signal,onApproved) {
  }
  if(active())status.textContent='等待已结束，可重新提交设备申请。';
 }
+function replaceCommandLayer(){
+ const previousLayer=document.querySelector('.fy-command-layer');
+ const previous=commandReturnTargets.get(previousLayer)||document.activeElement;
+ previousLayer?.remove();searchController?.abort();
+ return previous?.isConnected?previous:null;
+}
 function openIdentity(){
- document.querySelector('.fy-command-layer')?.remove();searchController?.abort();
- const previous=document.activeElement;
+ const previous=replaceCommandLayer();
  const close=()=>{layer.remove();previous?.focus?.();};
  const dialog=h('section',{class:'fy-command',role:'dialog','aria-modal':'true','aria-label':'身份与访问'},h('header',{class:'fy-inline'},h('h2',{},'身份与访问'),button('关闭',close,'quiet')),note(role==='edit'?'当前身份：管理者':'当前身份：只读观察者'),h('div',{class:'fy-stack'},button('访问安全与设备',()=>{close();navigate('settings','security');}),button('切换登录身份',()=>{if(leaveSettings()){close();logout('请输入要切换的访问口令。');}},'primary'),button('退出当前会话',()=>{if(leaveSettings()){close();logout('已退出此浏览器会话。');}},'quiet')));
- const layer=h('div',{class:'fy-command-layer'},dialog);layer.addEventListener('click',event=>{if(event.target===layer)close();});
+ const layer=h('div',{class:'fy-command-layer'},dialog);commandReturnTargets.set(layer,previous);layer.addEventListener('click',event=>{if(event.target===layer)close();});
  dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();}if(event.key==='Tab'){const nodes=[...dialog.querySelectorAll('button')].filter(n=>!n.disabled),first=nodes[0],last=nodes.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
  document.body.append(layer);dialog.querySelector('button').focus();
 }
@@ -774,13 +780,13 @@ function openSearch() {
  const existing=document.querySelector('.fy-command-layer [role="dialog"][aria-label="全局搜索"]');
  // Repeated shortcuts return to the same draft and original return target.
  if(existing){existing.querySelector('input[type="search"]')?.focus();return;}
- document.querySelector('.fy-command-layer')?.remove();searchController?.abort();
+ const previous=replaceCommandLayer();
  const controller=new AbortController();searchController=controller;
- const previous=document.activeElement,results=h('div',{class:'fy-command-results'}),input=h('input',{type:'search',placeholder:'搜索股票、观察池或工作空间','aria-label':'搜索股票与工作空间'}),status=note('输入名称或六位代码；也可以直接打开一个工作空间。');
+ const results=h('div',{class:'fy-command-results'}),input=h('input',{type:'search',placeholder:'搜索股票、观察池或工作空间','aria-label':'搜索股票与工作空间'}),status=note('输入名称或六位代码；也可以直接打开一个工作空间。');
   const close=()=>{controller.abort();input.blur();layer.remove();previous?.focus?.({preventScroll:true});};
  const closeButton=button(icon('close'),close,'quiet');closeButton.setAttribute('aria-label','关闭搜索');
  const dialog=h('section',{class:'fy-command',role:'dialog','aria-modal':'true','aria-label':'全局搜索'},h('header',{class:'fy-inline'},icon('search'),input,closeButton),status,results);
- const layer=h('div',{class:'fy-command-layer'},dialog);layer.addEventListener('click',event=>{if(event.target===layer)close();});dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();}if(event.key==='Tab'){const nodes=[...dialog.querySelectorAll('button,input,a[href],select')].filter(n=>!n.disabled&&n.getClientRects().length),first=nodes[0],last=nodes.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}});
+ const layer=h('div',{class:'fy-command-layer'},dialog);commandReturnTargets.set(layer,previous);layer.addEventListener('click',event=>{if(event.target===layer)close();});dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();}if(event.key==='Tab'){const nodes=[...dialog.querySelectorAll('button,input,a[href],select')].filter(n=>!n.disabled&&n.getClientRects().length),first=nodes[0],last=nodes.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}});
  const products=visibleProductRows(role);
  let destinationsPending=false;
  function showDestinations(query=''){
