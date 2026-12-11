@@ -100,6 +100,11 @@ function replayPaperAccount(history,settings={}){
   // by valuation, risk and sizing; without a known version no equity is valid.
   if([...positions.keys()].some(symbol=>!rawAvailability.get(symbol).slice(0,previous+1).every(at=>at<=ts)))
    throw Error('持仓历史报价当时不可知，无法继续估值或风险回放');
+  for(const symbol of positions.keys()){
+   const membership=universeObservation(history.universeHistory,symbol,stocks[0].bars[previous].date);
+   if(['NO_POINT_IN_TIME_MEMBERSHIP','SECURITY_MASTER_NOT_AVAILABLE','MISSING_POINT_IN_TIME_SECURITY_MASTER','AMBIGUOUS_POINT_IN_TIME_MEMBERSHIP'].includes(membership.reason))
+    throw Error('持仓历史名册当时不可知，不能据缺失证据生成再平衡退出');
+  }
   const priorCloseEquity=valuation(day-1),priorClosePeak=peak,priorDayEquity=day>cfg.startDay?equity.at(-2)?.equity??cfg.initialCash:cfg.initialCash;
   for(const s of stocks){const action=corporateAction(s.bars[day]),p=positions.get(s.symbol);if(!action||!p)continue;
    const value=entitlement(p.qty,action);p.qty=value.shares;p.entry=(p.entry-action.netCashPerShare)/action.shareMultiplier;p.cost-=value.cash;cash+=value.cash;
