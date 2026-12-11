@@ -676,6 +676,30 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/cache-lifecycle-inherited.json",
       "kind": "固定7Git文件/原精确通过行",
       "summary": "7个literal标题与1文件wrapper分开；wrapper内部assert未逐pass捕获；旧CI不是新组合门禁/新实验"
+    },
+    {
+      "id": "E-NATIVE-POSITIVE-LOAD",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/NATIVE_POSITIVE_PRESSURE.md",
+      "kind": "合成原生正触发有限负载/保首轮采集失败",
+      "summary": "5000唯一合成对象325000bar、默认minHits6，修后一次原scan5000pass/0fail/0unknown，331.054ms；非scanUniverse/生产入池或收益"
+    },
+    {
+      "id": "E-NATIVE-POSITIVE-RECEIPT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-positive-pressure-fixed-run-receipt.json",
+      "kind": "修复采集器后实际一次/原exit1保留",
+      "summary": "原工具错读{count,all}已保留；fixed1.106秒/退出后201004KiB、四源不变，无门槛/数据挑选"
+    },
+    {
+      "id": "E-COMPOUND-WORKER",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed.md",
+      "kind": "限定真实工作负载+磁盘EIO+风险HTTP同场",
+      "summary": "一次6.981秒、CPU实算5620.636ms、风险561.472ms，EIO同时位于二者内，原服务/预算/缓存保护真实运行；不是全系统八故障"
+    },
+    {
+      "id": "E-COMPOUND-WORKER-REVIEW",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-review.json",
+      "kind": "保存结果独立整数时间/状态复核",
+      "summary": "9控制/7时间关系重算一致，saved0/skipped1非保存成功，旧缓存哈希/inode/权限不变，风险准入差1/租约归零；旧前置错误0业务保留"
     }
   ],
   "knownData": [
@@ -3159,10 +3183,10 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "实际worker/预算/磁盘/queue接口齐；旧局部故障控制已证",
-      "experimentStatus": "旧CPU+HTTP、慢盘+timer、queue洪峰各自实测；未同轮全复合",
+      "experimentStatus": "旧CPU+HTTP、慢盘+timer、queue洪峰各自实测；未同轮全复合；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。",
       "dataStatus": {
-        "status": "限定同场组合尚可独立执行；缺少一个明确同场重叠时间窗与实际故障/恢复回执",
-        "scope": "d135固定648f只读实核：可独立设计有意义合成组合，未完成不属全局缺数；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
+        "status": "限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围",
+        "scope": "d135固定648f只读实核：可独立设计有意义合成组合，未完成不属全局缺数；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据；原1688源/1684私有副本绑定，非最新生产版本或真实行情。",
         "missing": [
           "一个明确同场重叠时间窗与实际故障/恢复回执",
           "全部8故障及报警/历史保护全覆盖未做"
@@ -3180,19 +3204,23 @@
         "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.json",
         "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.md",
         "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.json",
-        "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md"
+        "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md",
+        "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed.md",
+        "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-review.json"
       ],
       "evidence": [
         "E-RESOURCE-INHERITANCE",
         "E-REMAINING-AUDIT",
-        "E-REMAINING-AUDIT-DATA"
+        "E-REMAINING-AUDIT-DATA",
+        "E-COMPOUND-WORKER",
+        "E-COMPOUND-WORKER-REVIEW"
       ],
       "knownLimits": [
         "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。",
         "原B31两种历史协议身份分开；held worker非CPU洪峰、声明old-generation预算非RSS预留；未证生产SLA或所有行情/扫描/回测/学习/通知/存储同场竞争",
         "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
       ],
-      "nextExecutable": "可独立先做有限同场：真实可选worker有负载时并发原磁盘worker写失败与核心riskHTTP；如加极端scan仅私有adapter实际调用原scan，保存重叠证据。不能hold/no-op或顺序stub冒全链；逐步扩展8故障，不依赖真实市场数据",
+      "nextExecutable": "复用本次真实重叠与旧失败，不重跑同组；对本原条款尚未覆盖的行情/扫描/学习/通知/源失效等实际接口明确范围后补证，不把本三路径扩签全系统。",
       "acceptanceConditions": [
         {
           "id": "24.a",
@@ -6740,11 +6768,11 @@
       "title": "全市场集中异动压力测试",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "复用原scanUniverse的有限隔离压力工具及8case结果已合并保存；不新建扫描器或改正式条件",
-      "experimentStatus": "合成压力8case实际完成、0失败；100/1000/5000上/下行均保留eligible=0。5000上8715.5ms，下8803.6ms；一次同输入投影复现matched，严格真实门禁100/100拒绝；新增唯一9000上行child完成，scan15705.448ms、wholechild17.219181s、退出后maxRSS400196KiB、eligible0；原8case未重跑，未加100恢复probe",
+      "engineeringStatus": "复用原scanUniverse的有限隔离压力工具及8case结果已合并保存；不新建扫描器或改正式条件；新增collector按原{count,all}协议修复，原错误/工具不覆盖。",
+      "experimentStatus": "合成压力8case实际完成、0失败；100/1000/5000上/下行均保留eligible=0。5000上8715.5ms，下8803.6ms；一次同输入投影复现matched，严格真实门禁100/100拒绝；新增唯一9000上行child完成，scan15705.448ms、wholechild17.219181s、退出后maxRSS400196KiB、eligible0；原8case未重跑，未加100恢复probe；后批原myrules.scan默认条件5000唯一合成对象实际5000pass、0fail/unknown，扫描331.054ms，原采集失败1次与fixed统计成功1次分列；不冒生产准入。",
       "dataStatus": {
         "status": "本批合成输入已明确；不依赖真实分钟行情",
-        "scope": "每股61根独立对象，固定虚拟时刻/构造自然日，100/1000/5000证券集中±9%涨跌，非实际历史名册或全市场",
+        "scope": "每股61根独立对象，固定虚拟时刻/构造自然日，100/1000/5000证券集中±9%涨跌，非实际历史名册或全市场；新native组65个提供研究日标签、完整显式合成价量/板块/竞价/筹码/席位，非真实历史证据。",
         "missing": [],
         "blocksAll80": false
       },
@@ -6773,7 +6801,9 @@
         "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-up-9000.stdout.log",
         "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-up-9000.stderr.log",
         "V6_BO/docs/validation/digital-twin-20261211/scan-limit.md",
-        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-receipt.json"
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/NATIVE_POSITIVE_PRESSURE.md",
+        "V6_BO/docs/validation/digital-twin-20261211/native-positive-pressure-fixed-run-receipt.json"
       ],
       "evidence": [
         "E-SCAN-REPORT",
@@ -6781,7 +6811,9 @@
         "E-SCAN-DRIVER",
         "E-SCAN-LIMIT",
         "E-SCAN-LIMIT-RUN",
-        "E-SCAN-LIMIT-REPORT"
+        "E-SCAN-LIMIT-REPORT",
+        "E-NATIVE-POSITIVE-LOAD",
+        "E-NATIVE-POSITIVE-RECEIPT"
       ],
       "knownLimits": [
         "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。",
@@ -6790,7 +6822,7 @@
         "9000退出后唯一child生命周期RSS与旧5000提前采样RSS不是同口径峰值；本次成功不证明OOM/崩溃恢复或生产最大承载。",
         "父Path/JS字符串排序聚合不同导致的附加核验AssertionError真实保留；同文件集按字符串排序独立复核相同，扫描测量未重跑。"
       ],
-      "nextExecutable": "复用本批有限扫描回执，针对原61.c/61.f尚未覆盖的正式触发及任务积压使用原隔离机制设计有效条件，不降低策略门槛或把形态候选当正式命中。",
+      "nextExecutable": "本组有限原生正触发统计复用；全链正式质量准入/原池与任务积压尚未覆盖，仅按原入口/真实身份补有效负载，不调正式条件或重跑旧量级。",
       "acceptanceConditions": [
         {
           "id": "61.a",
@@ -7237,10 +7269,10 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "原worker/可选SDK/磁盘/派生journal故障隔离有真实局部CI",
-      "experimentStatus": "RESOURCE分场景已做；没有数据源+存储+任务+前端同轮证明",
+      "experimentStatus": "RESOURCE分场景已做；没有数据源+存储+任务+前端同轮证明；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。",
       "dataStatus": {
-        "status": "限定同场组合尚可独立执行；缺少同场各真实接口与故障传播时间线、必要/可选依赖实际连线",
-        "scope": "d135固定648f只读实核：可独立有界同场补证，不是市场数据外阻；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
+        "status": "限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围",
+        "scope": "d135固定648f只读实核：可独立有界同场补证，不是市场数据外阻；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据；原1688源/1684私有副本绑定，非最新生产版本或真实行情。",
         "missing": [
           "同场各真实接口与故障传播时间线、必要/可选依赖实际连线"
         ],
@@ -7257,19 +7289,23 @@
         "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.json",
         "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.md",
         "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.json",
-        "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md"
+        "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md",
+        "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed.md",
+        "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-review.json"
       ],
       "evidence": [
         "E-RESOURCE-INHERITANCE",
         "E-REMAINING-AUDIT",
-        "E-REMAINING-AUDIT-DATA"
+        "E-REMAINING-AUDIT-DATA",
+        "E-COMPOUND-WORKER",
+        "E-COMPOUND-WORKER-REVIEW"
       ],
       "knownLimits": [
         "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。",
         "原B31两种历史协议身份分开；held worker非CPU洪峰、声明old-generation预算非RSS预留；未证生产SLA或所有行情/扫描/回测/学习/通知/存储同场竞争",
         "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
       ],
-      "nextExecutable": "可独立补与66/70同场的磁盘失败+真实负载+risk读取；前端故障也只限私有fixture可检测响应/权限，不能从stub推出全链",
+      "nextExecutable": "复用本次真实重叠与旧失败，不重跑同组；对本原条款尚未覆盖的行情/扫描/学习/通知/源失效等实际接口明确范围后补证，不把本三路径扩签全系统。",
       "acceptanceConditions": [
         {
           "id": "65.a",
@@ -7322,10 +7358,10 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "预算共享槽/风险独立槽/CPU+HTTP/慢盘worker已有原实证",
-      "experimentStatus": "未有行情、scan、历史回测、学习、通知、保存全部实际竞争同场",
+      "experimentStatus": "未有行情、scan、历史回测、学习、通知、保存全部实际竞争同场；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。",
       "dataStatus": {
-        "status": "限定同场组合尚可独立执行；缺少同一运行各业务真实重叠、busy/恢复、资源/输出身份回执",
-        "scope": "d135固定648f只读实核：可独立有界同场补证，不需分钟；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
+        "status": "限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围",
+        "scope": "d135固定648f只读实核：可独立有界同场补证，不需分钟；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据；原1688源/1684私有副本绑定，非最新生产版本或真实行情。",
         "missing": [
           "同一运行各业务真实重叠、busy/恢复、资源/输出身份回执"
         ],
@@ -7342,19 +7378,23 @@
         "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.json",
         "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.md",
         "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.json",
-        "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md"
+        "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md",
+        "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed.md",
+        "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-review.json"
       ],
       "evidence": [
         "E-RESOURCE-INHERITANCE",
         "E-REMAINING-AUDIT",
-        "E-REMAINING-AUDIT-DATA"
+        "E-REMAINING-AUDIT-DATA",
+        "E-COMPOUND-WORKER",
+        "E-COMPOUND-WORKER-REVIEW"
       ],
       "knownLimits": [
         "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。",
         "原B31两种历史协议身份分开；held worker非CPU洪峰、声明old-generation预算非RSS预留；未证生产SLA或所有行情/扫描/回测/学习/通知/存储同场竞争",
         "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
       ],
-      "nextExecutable": "用原准入预算设计小型2-3业务重叠，保存worker实际开始/结束证明；不重开B31固定/自适应CPU对照，不将held/no-op称CPU洪峰",
+      "nextExecutable": "复用本次真实重叠与旧失败，不重跑同组；对本原条款尚未覆盖的行情/扫描/学习/通知/源失效等实际接口明确范围后补证，不把本三路径扩签全系统。",
       "acceptanceConditions": [
         {
           "id": "66.a",
@@ -7551,10 +7591,10 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎",
-      "experimentStatus": "复用真实内核/dev/full ENOSPC拒写、mock EIO、SIGKILL临时半写、内核guard竞争保存及备份/恢复保护原CI断言；本轮无存储故障重跑",
+      "experimentStatus": "复用真实内核/dev/full ENOSPC拒写、mock EIO、SIGKILL临时半写、内核guard竞争保存及备份/恢复保护原CI断言；本轮无存储故障重跑；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。",
       "dataStatus": {
-        "status": "原指定合成/临时文件控制可复用",
-        "scope": "精确e10原测试与server/core源码及通过行已绑定；ENOSPC仅临时tmp设备拒写，不是填满真实卷",
+        "status": "限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围",
+        "scope": "精确e10原测试与server/core源码及通过行已绑定；ENOSPC仅临时tmp设备拒写，不是填满真实卷；原1688源/1684私有副本绑定，非最新生产版本或真实行情。",
         "missing": [
           "原始信号全链保护、所有文件系统及复合存储故障未完整覆盖"
         ],
@@ -7571,19 +7611,23 @@
         "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.md",
         "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.py",
         "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
-        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-check.json"
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-check.json",
+        "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed.md",
+        "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-review.json"
       ],
       "evidence": [
         "E-DTL-52",
         "E-INHERITED-CONTROLS",
-        "E-INHERITED-CONTROLS-REPORT"
+        "E-INHERITED-CONTROLS-REPORT",
+        "E-COMPOUND-WORKER",
+        "E-COMPOUND-WORKER-REVIEW"
       ],
       "knownLimits": [
         "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。",
         "继承包固定e10源码与原CI通过行，证明限原临时合成夹具；不代真实生产恢复/所有信号保护/全环境或复合故障，A/C原owner保留。",
         "已有精确/dev/full真实内核ENOSPC、EIO、临时半写、竞争guard、备份变化/恢复失败控制；ENOSPC只证明临时原子写失败保全，未填满真实卷。原始信号全链保护、所有文件系统与多故障组合仍未覆盖。"
       ],
-      "nextExecutable": "使用原41控制覆盖，原68a-d模拟动作已按夹具验收；只补原信号全链/任务状态其余边界与多故障组合，不重跑既有ENOSPC/EIO。",
+      "nextExecutable": "复用本次真实重叠与旧失败，不重跑同组；对本原条款尚未覆盖的行情/扫描/学习/通知/源失效等实际接口明确范围后补证，不把本三路径扩签全系统。",
       "acceptanceConditions": [
         {
           "id": "68.a",
@@ -7825,10 +7869,10 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "原通知队列可复用的复合模拟情景已落盘；未新建故障平台；原worker准入/磁盘worker/风险独立槽/依赖隔离已有真实局部控制，准确e10源码与CI已复用",
-      "experimentStatus": "已完成合成通知洪峰叠加普通回执悬挂/实验TTL/明确限流场景；未把这些队列局部场景冒市场+网络+积压+存储全复合故障；复用12原测试/8源码及补充1测试的88原literal通过行：CPU与风险HTTP同窗、真实held worker、慢盘/主loop、实际失败与诊断存储有限组合分别有据；新增执行0，不混不同场景为同轮全链",
+      "experimentStatus": "已完成合成通知洪峰叠加普通回执悬挂/实验TTL/明确限流场景；未把这些队列局部场景冒市场+网络+积压+存储全复合故障；复用12原测试/8源码及补充1测试的88原literal通过行：CPU与风险HTTP同窗、真实held worker、慢盘/主loop、实际失败与诊断存储有限组合分别有据；新增执行0，不混不同场景为同轮全链；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。",
       "dataStatus": {
-        "status": "局部合成队列复合输入已实测；全系统组合未覆盖",
-        "scope": "原内存sink/虚拟时间与原queue，非生产/真实市场或真实网络发送",
+        "status": "限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围",
+        "scope": "原内存sink/虚拟时间与原queue，非生产/真实市场或真实网络发送；原1688源/1684私有副本绑定，非最新生产版本或真实行情。",
         "missing": [
           "极端市场、真实数据源故障、任务积压、存储异常同时组合的完整系统证据"
         ],
@@ -7852,7 +7896,9 @@
         "V6_BO/docs/validation/digital-twin-20261211/notification-inherited-layers.py",
         "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.py",
         "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.json",
-        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.md"
+        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.md",
+        "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed.md",
+        "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-review.json"
       ],
       "evidence": [
         "E-FLOOD",
@@ -7861,7 +7907,9 @@
         "E-FLOOD-PUBLICATION",
         "E-FLOOD-REPORT",
         "E-NOTIFICATION-LAYERS",
-        "E-RESOURCE-INHERITANCE"
+        "E-RESOURCE-INHERITANCE",
+        "E-COMPOUND-WORKER",
+        "E-COMPOUND-WORKER-REVIEW"
       ],
       "knownLimits": [
         "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。",
@@ -7869,7 +7917,7 @@
         "已按原e10接线区分手工摘要CLI、业务私密queue与OTP安全lane；不能用手工15秒或OTP越过悬挂普通回执的控制签全部股票风险通知。",
         "原B31两种历史协议身份分开；held worker非CPU洪峰、声明old-generation预算非RSS预留；未证生产SLA或所有行情/扫描/回测/学习/通知/存储同场竞争"
       ],
-      "nextExecutable": "复用resource-inherited-evidence已核原断言与准确CI，不重跑已结项B31；仅补尚未覆盖的同场真实任务/接口与故障边界，预声明实际重叠和独立隔离，不用串行stub冒完整实验。",
+      "nextExecutable": "复用本次真实重叠与旧失败，不重跑同组；对本原条款尚未覆盖的行情/扫描/学习/通知/源失效等实际接口明确范围后补证，不把本三路径扩签全系统。",
       "acceptanceConditions": [
         {
           "id": "70.a",
@@ -13214,5 +13262,82 @@
     "scriptWrapperControls": 1,
     "newBusinessOrTestRuns": 0,
     "meaning": "固定e10治理cache3条/生命周期4条literal及适配器1文件wrapper原通过行，只读继承不新跑；7个Git文件非全闭包，未签全系统旧快照/信号不复活或真实通知。"
+  },
+  "nativePositiveLoadEvidence": {
+    "bindings": [
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/NATIVE_POSITIVE_PRESSURE.md",
+        "sha256": "624fea8063b0764c0e6805b81959d8ce30e0f3cfa633a4c4a38fcfba6ee4d251"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-positive-pressure-fixed-run-receipt.json",
+        "sha256": "70a3362d552ab3b80be1f8f2a6c389306de714d7874014761c8adc8a913acad1"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-positive-pressure-publication.json",
+        "sha256": "c980f58f44d10d106e94d2880ada31ee3e9b3c494c5e388a58cba8a08f83de7e"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/check-native-positive-pressure.py",
+        "sha256": "2ee3a01f3a0281637c95a392fe0c1749e023413dec948293f573d775c00685de"
+      }
+    ],
+    "sourceFrozenStages": [
+      "7e4f9f0dc01c103dc7c94dad6360018395117f49",
+      "c7adc244"
+    ],
+    "originalFailureExitCode": 1,
+    "fixedExitCode": 0,
+    "actualNativeScanCallsAcrossTwoStages": 2,
+    "successfulStatisticRuns": 1,
+    "automaticRetries": 0,
+    "syntheticNativePass": 5000,
+    "scanMilliseconds": 331.05371,
+    "productionAdmissionCertified": false,
+    "wholeOriginal61Accepted": false
+  },
+  "compoundWorkerEvidence": {
+    "bindings": [
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed.md",
+        "sha256": "e55ec8835a7870627a1bfd65c8634de78c69fcd5779d23c88672ea4233a8eb2a"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-review.json",
+        "sha256": "b631dcf7b13966b3841e14dffde279667f19f6182f58020b259b1aa37027d22b"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-run-receipt.json",
+        "sha256": "3592a9ad9c408b04357c3df1532a7f12b710fca3e61da465767ecfbedb36bcfd"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-result.json",
+        "sha256": "b502fe2ee60844b78dd57b6c86a23ff3774692b2ae74a5c2f97b536664bc5434"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed.py",
+        "sha256": "eec5d50227a6f26f098a2b979351f4e91310efb8da9ca61843c5e2ec4d81d753"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-review.py",
+        "sha256": "df43ee664ce14456cedc395d6035079ee55191e49579f5303905f1b61c7c9488"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-failure-review.json",
+        "sha256": "4ed5ec8e3cd99016bd6149f17ab50339c2cf86cfe2c92e8fa5e6224348b782a4"
+      }
+    ],
+    "successfulBusinessGroups": 1,
+    "originalPreServiceFailureBusinessGroups": 0,
+    "wholeChildSeconds": 6.9808099969995965,
+    "independentControls": 9,
+    "independentTimeRelations": 7,
+    "sourceFiles": 1688,
+    "clonedCodeFiles": 1684,
+    "diskSaved": 0,
+    "diskSkipped": 1,
+    "actualRiskAdmissionsDelta": 1,
+    "wholeOriginalItemsAccepted": false,
+    "privateRawServerLogsInPublicGit": false
   }
 }

@@ -281,6 +281,29 @@ def validate(data):
             assert hashlib.sha256(raw).hexdigest() == expected
         for field in ['stdout', 'stderr']:
             assert hashlib.sha256((REPO / receipt[field]['path']).read_bytes()).hexdigest() == receipt[field]['sha256']
+    native_positive = data.get('nativePositiveLoadEvidence')
+    if native_positive:
+        for artifact in native_positive['bindings']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        proc = subprocess.run([sys.executable, str(HERE / 'check-native-positive-pressure.py')], cwd=REPO, capture_output=True, text=True)
+        assert proc.returncode == 0, proc.stderr
+        proof = json.loads(proc.stdout)
+        assert proof['originalExit'] == 1 and proof['fixedExit'] == 0 and proof['fixedSyntheticNativePass'] == 5000
+        assert proof['newNativeScans'] == 0 and proof['productionAdmissionCertified'] is False
+    compound = data.get('compoundWorkerEvidence')
+    if compound:
+        for artifact in compound['bindings']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        for helper, arguments in [('compound-worker-fixed.py', ['--check', 'fixed']), ('compound-worker-fixed-review.py', ['--check'])]:
+            proc = subprocess.run([sys.executable, str(HERE / helper), *arguments], cwd=REPO, capture_output=True, text=True)
+            assert proc.returncode == 0, proc.stderr
+        result = json.loads((HERE / 'compound-worker-fixed-result.json').read_text())
+        review = json.loads((HERE / 'compound-worker-fixed-review.json').read_text())
+        assert result['exitCode'] == 0 and result['timedOut'] is False and result['newBusinessGroupRetries'] == 0
+        assert len(review['criteriaRecomputed']) == 9 and all(review['criteriaRecomputed'].values())
+        assert len(review['intervalsRecomputed']) == 7 and all(review['intervalsRecomputed'].values())
+        assert review['wholeOriginalItemsAccepted'] is False and review['diskBatchOkNotSaveSuccess'] is True
+        assert review['originalActualRiskAdmissionsDelta'] == 1
     cache_inheritance = data.get('cacheLifecycleInheritance')
     if cache_inheritance:
         for artifact in cache_inheritance['bindings']:
