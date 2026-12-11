@@ -1,0 +1,27 @@
+{
+  "task": "SYS-007.auction-values",
+  "owner": "C",
+  "parent": "68c0e29122d7368f1a744bafbc1a819c1cba68d8",
+  "before": {
+    "tests": 9,
+    "pass": 3,
+    "fail": 6
+  },
+  "after": {
+    "tests": 9,
+    "pass": 9,
+    "fail": 0,
+    "skip": 0,
+    "cancel": 0
+  },
+  "originalAuctionBoundaries": {
+    "tests": 6,
+    "pass": 6,
+    "rerunAfterAssertionOnlyChange": false
+  },
+  "status": "code-complete",
+  "deployed": false,
+  "oldArchiveModified": false,
+  "strategyThresholdChanged": false,
+  "notificationSent": false
+}

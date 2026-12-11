@@ -6656,7 +6656,7 @@ function inferZTProb() {
       if (_th.grade === '弱' && !x.factors.includes('题材梯队弱')) x.factors.push('题材梯队弱');
     }
     out.push({ ...reviewSnapshotFields(x), code: x.code, name: x.name, price: x.price, auctionPct: x.auctionPct,
-      score: x.score, mainInflow: x.mainInflow || 0,
+      score: x.score, mainInflow: typeof x.mainInflow==='number'&&Number.isFinite(x.mainInflow)?x.mainInflow:null,
       // ⛔ h2 轮：单层标定 —— prob 已由 hy 映射+上游修正给出，这里只做实测上限封顶（不再二次切档）
       prob: aucztProbClamp(prob), probKind: 'model-estimate', eventTarget: 'ztToday', calibrationCertified: false,
       reason: (x.why || []).join(' + ') || '竞价放量高开',
@@ -12749,7 +12749,7 @@ function logAuctionSignals(tickMap) {
     for (const x of _subList) {
       if (seen.has(ds + '|' + x.code)) continue;
       log.push({ date: ds, code: x.code, name: x.name, auctionPct: x.auctionPct, floatCap: x.floatCap || 0,
-        mainInflow: x.mainInflow || 0, score: null, tier: 'sub', why: ['次强档：竞价温和高开留档（漏网学习）'], ticks: null,
+        mainInflow: typeof x.mainInflow==='number'&&Number.isFinite(x.mainInflow)?x.mainInflow:null, score: null, tier: 'sub', why: ['次强档：竞价温和高开留档（漏网学习）'], ticks: null,
         auctionSignalEvidence:auctionLogSignalEvidence(x,au,recordedAt) });
       seen.add(ds + '|' + x.code); added++;
     }
@@ -12758,7 +12758,7 @@ function logAuctionSignals(tickMap) {
       const tk = (tickMap && tickMap.get(x.code)) || null;
       const rec = {
         date: ds, code: x.code, name: x.name,
-        auctionPct: x.auctionPct, floatCap: x.floatCap || 0, mainInflow: x.mainInflow || 0,
+        auctionPct: x.auctionPct, floatCap: x.floatCap || 0, mainInflow: typeof x.mainInflow==='number'&&Number.isFinite(x.mainInflow)?x.mainInflow:null,
         score: x.score, trap: !!x.trap, trapWhy: x.trapWhy || '',
         why: x.why || [], risk: x.risk || [], factors: x.factors || [],
         prob: (ztMap[x.code] && ztMap[x.code].prob) || null,
