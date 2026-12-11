@@ -30,7 +30,7 @@ python -m py_compile docs/validation/fayo-data-capability-20261211/probe.py
 node --test V6_BO/tests/data-source-lineage.test.js V6_BO/tests/data-source-readiness-audit.test.js V6_BO/tests/kline-source-continuity.test.js V6_BO/tests/fund-history-cache.test.js
 ```
 
-readiness-summary.json为有界摘要，两个完整审计JSON以可无损解压的gzip保存（未改内容），不再重复展开126路由静态详情。现有底座4文件55项通过，0失败/跳过；这些是复用基线的隔离验证，非新生产数据认证。quote-health.json、public-probes.json、document-extracts.json、tushare-frequency.json为实际网络回执/有限声明摘录；readiness.json.gz没有输入私有运行目录，其runtime与许可未知不能伪填。observed-readiness.json.gz.gz通过原私有有界读器读入本轮实际quote-health，确认3次尝试/0条成功/长期可用率null；100%尝试率仅指这3个单股探针，不是126路由或全市场覆盖。reuse-checks.tap保留原结果。无运行代码改动，未重跑完整npm test、启动/浏览器和长时间压力；这些未完成，不用55项代全量。候选脚本真实执行退出0并经语法检查，但异常网络的所有组合未穷尽。
+readiness-summary.json为有界摘要，两个完整审计JSON以可无损解压的gzip保存（未改内容），不再重复展开126路由静态详情。现有底座4文件55项通过，0失败/跳过；这些是复用基线的隔离验证，非新生产数据认证。quote-health.json、public-probes.json、document-extracts.json、tushare-frequency.json为实际网络回执/有限声明摘录；readiness.json.gz没有输入私有运行目录，其runtime与许可未知不能伪填。observed-readiness.json.gz通过原私有有界读器读入本轮实际quote-health，确认3次尝试/0条成功/长期可用率null；100%尝试率仅指这3个单股探针，不是126路由或全市场覆盖。reuse-checks.tap保留原结果。无运行代码改动，未重跑完整npm test、启动/浏览器和长时间压力；这些未完成，不用55项代全量。候选脚本真实执行退出0并经语法检查，但异常网络的所有组合未穷尽。
 
 实际运行下列已有命令可复用**新取得的合法私有**证据；无该输入不运行，不用仓库旧样例冒当前：
 
