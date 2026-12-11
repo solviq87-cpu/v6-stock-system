@@ -44,7 +44,11 @@ function backupAccountWithAudit(accountFile,destination,{maxTotalBytes=256*1024*
   }
  }));
 }
-function validateBundle(directory){const manifest=recovery.verify(directory),meta=JSON.parse(fs.readFileSync(path.join(directory,META),'utf8'));
+function validateBundle(directory){const manifest=recovery.verify(directory),metadata=manifest.files.find(item=>item.name===META);
+ if(!metadata)throw Error('账户审计备份缺少索引');
+ // Bind the parsed metadata to the manifest that was just verified. A later
+ // path read must not consume a growing or replaced, unverified index.
+ const meta=JSON.parse(recovery.captureBytes(path.join(directory,META),metadata,metadata.size).toString('utf8'));
  if(meta.schemaVersion!==1||meta.kind!=='v6-authority-audit'||!safe(meta.accountName)||meta.auditName!==meta.accountName+'.audit.json'||typeof meta.auditPresent!=='boolean'||!Array.isArray(meta.archiveNames)||meta.archiveNames.length>4096||new Set(meta.archiveNames).size!==meta.archiveNames.length||meta.archiveNames.some(n=>!safe(n)||!/^\d+-\d+-[a-f0-9]{64}\.json$/.test(n))||!Number.isSafeInteger(meta.total)||meta.total<0||meta.head!==null&&!/^[a-f0-9]{64}$/.test(meta.head)||!meta.auditPresent&&meta.archiveNames.length)throw Error('账户审计备份索引无效');
  const expected=[META,meta.accountName,...(meta.auditPresent?[meta.auditName]:[]),...meta.archiveNames].sort();if(JSON.stringify(manifest.files.map(f=>f.name).sort())!==JSON.stringify(expected))throw Error('账户审计备份清单不完整或含额外文件');return meta;
 }

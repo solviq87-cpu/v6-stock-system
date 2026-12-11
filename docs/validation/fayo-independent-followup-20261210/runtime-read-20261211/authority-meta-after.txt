@@ -1,0 +1,18 @@
+✔ authority metadata growth after verification is rejected before rereading or starting restoration (43.491608ms)
+ℹ {"initialBytes":176,"changedBytes":1048577,"metadataBytesRead":0,"restoreCalls":0}
+✔ authority metadata pathname replacement during its reread cannot enter restoration (21.651227ms)
+ℹ {"replaced":true,"restoreCalls":0}
+✔ unchanged authority metadata preserves the original archive format and manifest byte budget (107.146175ms)
+✔ AUD-P1-002 authority restore cannot delete a foreign directory replacing its completed inner stage (69.883769ms)
+✔ AUD-P1-002 authority backup cannot delete a foreign metadata directory after lower-layer failure (23.987894ms)
+✔ AUD-P1-002 late authority publication cannot follow a replaced parent into a foreign directory (49.826961ms)
+✔ authority restoration fails closed when an inner restore has no verified publication identity (50.799184ms)
+✔ ordinary authority backup/preview/restore remains compatible when directory descriptors are unavailable (44.680867ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 379.471128

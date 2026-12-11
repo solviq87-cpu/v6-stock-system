@@ -1,0 +1,27 @@
+{
+  "head": "8f17c69e2ca3b4ba6b06212fe03a25b653540bb7",
+  "runId": 48731855745,
+  "jobId": 149802837097,
+  "message": "controlled original response not reached",
+  "observedAt": "2026-12-11T07:08:59.1620908Z",
+  "stack": "V6_BO/tests/helpers/stage4-research-layers-browser-check.cjs:8:107",
+  "boundedWaitMs": 20000,
+  "ambiguousSites": [
+    "held-post",
+    "latest-request-start"
+  ],
+  "rootCause": "unconfirmed",
+  "localOriginalHelperDiagnostic": {
+    "viewports": [
+      1366,
+      390
+    ],
+    "allOriginalAssertionsPassed": true
+  },
+  "onlineConcurrencyControl": {
+    "viewport": 1366,
+    "allOriginalAssertionsPassed": true,
+    "hypothesizedDeadlockReproduced": false
+  },
+  "productionOrRealMarketVerified": false
+}

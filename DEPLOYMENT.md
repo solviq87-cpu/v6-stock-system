@@ -1,5 +1,9 @@
 > DTL-01：离线paper-replay复用原时点名册，在信号收盘/执行开盘限制选股与买入，退出名册不禁合法卖出。基线437afa15；新合成反例旧5失败/1通过，修复后关联20/20及check通过，完整准确门禁另记。永久入口：V6_BO/docs/V6_第49批_离线模拟账户与研究闭环.md#dtl-012026-12-11-时点名册消费修复数字孪生执行线；#168/7612595865。仅离线研究，不部署/外发/交易/增费；回退仅撤本增量，不删历史。
 
+> 同批原private-otp.js新增进程内单调截止（WeakMap不改外部记录格式），challenge/queued-code/grant继承原五分钟最早期限；原scope/三次/60秒/8次10分钟/公私通道与权限保持。真实300216ms旧反例及新9/原消费者75通过，回退仅模块/原测试，不恢复旧票据或修改账户。node:perf_hooks为内置依赖，无安装/费用；原绝对expiresAt仍供队列使用。
+
+> 2026-12-11 A安全续作：接dev437afa15，只读证据入口复用bounded-evidence-json（原8/1/4/4MiB与schema/时效/只读权限保持），six-photo instrument白名单，authority-audit-backup META复用原captureBytes绑定已验manifest；原恢复格式/容量/账户锁不改。对应5模块须同批核验/回退，已有共享reader在原源码内不另安装依赖。定向118与META22通过，准确组合必要门禁另验；未部署，不解除18域/保新回滚/统一发布门禁，回退仅源码不删新增合法档案。
+
 > 2026-12-11 DES-B-LIVE-01.b.producer-eval / .b.map-access：独立成熟证据/共用展示合同与热图联动，继承#1000/dev9871f4ec和Q#1006/3ef0cc4a原历史，不编辑核心。原GET/原分母/版本来源/负零未知/缺证原因保持，SF配色/键盘/原时点分别展示；定向/八明暗视图/五期限及继承证据见docs/design/fayo-terminal-20261210/LIVE_TERMINAL.md。新UI+CSS+SW producer-evidence1成组核验/回退，APP_VER不自行发布；准确门禁/合并以#168/PR回执为准，未部署/实发/交易。撤本UI增量不撤Q修复、不删任何原档案/他线成果。
 
 > RES-QUANT-CLOSE-01：本智能研究线最后收口，仅复用原窗口校验器补齐producer证据时点/完整窗口/收益算式边界。本最终PR通过原门禁合并后正式结束本执行线，原Node积累/成熟/学习任务保持原授权机制；剩余实际样本、G17/联动、UI、会员到期主机与生产验收已交C/D/OPS/A。永久入口：docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md#永久接续与本执行线结束条件；#168认领7611527472。#997/#1005全部成果/失败/历史继承，不新开盘点/研究平台/收费服务。

@@ -1,5 +1,6 @@
 'use strict';
 const crypto = require('node:crypto');
+const { performance } = require('node:perf_hooks');
 
 const PURPOSES = Object.freeze({
   'new-device': '授权新设备',
@@ -10,25 +11,37 @@ const PURPOSES = Object.freeze({
   'sensitive-settings': '变更敏感安全设置'
 });
 
-function createPrivateOtp({ records = new Map(), hits = new Map(), now = Date.now } = {}) {
+function createPrivateOtp({ records = new Map(), hits = new Map(), now = Date.now,
+  monotonicNow = () => performance.now() } = {}) {
   const key = crypto.randomBytes(32);
   const lifetime = 5 * 60 * 1000;
-  let lastClock = null;
+  let lastClock = null, lastMonotonic = null;
+  // Process-local deadlines never change the public wall-clock expiry or the
+  // caller-owned record format. Grants inherit the original challenge deadline.
+  const elapsed = new WeakMap();
   function readClock() {
-    let time;try { time = now(); } catch { time = NaN; }
+    let time, monotonic;
+    try { time = now();monotonic = monotonicNow(); } catch { time = NaN; }
     if (!Number.isSafeInteger(time) || time < 0 || time > 8e15 - lifetime ||
-        lastClock !== null && time < lastClock) {
+        lastClock !== null && time < lastClock ||
+        !Number.isFinite(monotonic) || monotonic < 0 || monotonic > 8e15 - lifetime ||
+        lastMonotonic !== null && monotonic < lastMonotonic) {
       // A backwards/unknown clock must not extend temporary authority. Keep
       // rate budgets intact and never revive old tickets after time recovers.
       records.clear();return null;
     }
-    lastClock = time;return time;
+    lastClock = time;lastMonotonic = monotonic;return time;
   }
   const error = message => ({ ok: false, error: message });
   const hash = (...values) => crypto.createHmac('sha256', key).update(JSON.stringify(values)).digest('hex');
   const validToken = value => typeof value === 'string' && /^[a-f0-9]{48}$/.test(value);
   const scopeKey = scope => hash(scope.account, scope.purpose, scope.client, scope.ip, scope.binding);
-  const remaining = (exp,time) => Math.max(0, Math.ceil((exp - time) / 1000));
+  const expires = (record,time) => !elapsed.has(record) || record.exp <= time ||
+    elapsed.get(record).deadline <= lastMonotonic;
+  const remaining = (record,time) => Math.max(0, Math.ceil(Math.min(record.exp - time,
+    (elapsed.get(record)?.deadline ?? lastMonotonic) - lastMonotonic) / 1000));
+  const resendRemaining = (record,time) => Math.max(0, Math.ceil(Math.min(record.lastSend + 60000 - time,
+    (elapsed.get(record)?.lastSend ?? lastMonotonic) + 60000 - lastMonotonic) / 1000));
 
   function takeBudget(kind, id, max) {
     const limitKey = hash(kind, id);
@@ -57,14 +70,15 @@ function createPrivateOtp({ records = new Map(), hits = new Map(), now = Date.no
     const previous = records.get(slot)?.ticket;
     let ticket = previous;
     let record = ticket && records.get(ticket);
-    if (!record || record.exp <= time) {
+    if (!record || expires(record,time)) {
       if (record) removeTicket(ticket, record);
       if (records.size >= 5000) return error('当前请求较多，请稍后重试');
       ticket = crypto.randomBytes(24).toString('hex');
       record = { origin, purpose: scope.purpose, slot, exp: time + lifetime, tries: 0,
         lastSend: null, digest: '', deliveryStatus: 'not_sent' };
+      elapsed.set(record,{deadline:lastMonotonic + lifetime,lastSend:null});
     }
-    const resend = record.lastSend === null || time - record.lastSend >= 60000;
+    const resend = record.lastSend === null || resendRemaining(record,time) === 0;
     if (resend) {
       if (!takeBudget('account-send', scope.account, 8)) return error('该账户请求频繁，请稍后重试');
       // Resending rotates the code. Keep the original deadline and failed-attempt counter.
@@ -75,15 +89,16 @@ function createPrivateOtp({ records = new Map(), hits = new Map(), now = Date.no
       } while (digest === record.digest);
       record.digest = digest;
       record.lastSend = time;
+      elapsed.get(record).lastSend = lastMonotonic;
       record.deliveryStatus = 'pending';
       records.set(ticket, record);
       records.set(slot, { ticket, exp: record.exp });
       const isCurrent = () => {
         const at = readClock();
-        return at !== null && records.get(ticket) === record && record.digest === digest && record.exp > at;
+        return at !== null && records.get(ticket) === record && record.digest === digest && !expires(record,at);
       };
       try {
-        const sent = send(code, Math.max(1, Math.ceil(remaining(record.exp,time) / 60)), state => {
+        const sent = send(code, Math.max(1, Math.ceil(remaining(record,time) / 60)), state => {
           if (isCurrent()) record.deliveryStatus = state;
         }, PURPOSES[scope.purpose], Object.freeze({
           expiresAt:record.exp,
@@ -98,11 +113,11 @@ function createPrivateOtp({ records = new Map(), hits = new Map(), now = Date.no
     }
     const responseAt = readClock();
     if (responseAt === null || records.get(ticket) !== record) return error('验证码票据无效，请重新获取');
-    if (record.exp <= responseAt) { removeTicket(ticket,record);return error('验证码已过期，请重新获取'); }
+    if (expires(record,responseAt)) { removeTicket(ticket,record);return error('验证码已过期，请重新获取'); }
     if (['blocked','unavailable','failed','not_sent'].includes(record.deliveryStatus)) {
       return { ok: false, code: 'OTP_DELIVERY_FAILED', error: '私密飞书发送失败，请稍后重试或联系部署管理员。' };
     }
-    return { ok: true, ticket, expiresIn: remaining(record.exp,responseAt), resendAfter: Math.max(0, Math.ceil((record.lastSend + 60000 - responseAt) / 1000)),
+    return { ok: true, ticket, expiresIn: remaining(record,responseAt), resendAfter: resendRemaining(record,responseAt),
       deliveryStatus: record.deliveryStatus, deliveryChannel: 'private-feishu',
       note: resend ? '已提交私密飞书，尚未确认送达，以最新验证码为准' : '请使用最近一次发送的验证码' };
   }
@@ -111,13 +126,13 @@ function createPrivateOtp({ records = new Map(), hits = new Map(), now = Date.no
     if (time === null) return null;
     if (!scope || !validToken(ticket)) return null;
     const record = records.get(ticket);
-    if (!record || record.origin !== scopeKey(scope) || record.exp <= time) return null;
+    if (!record || record.origin !== scopeKey(scope) || expires(record,time)) return null;
     return {record,time};
   }
   function status(scope, ticket) {
     const found = lookup(scope, ticket);
     if (!found) return error('验证码票据无效或已过期');
-    return { ok: true, deliveryStatus: found.record.deliveryStatus, expiresIn: remaining(found.record.exp,found.time) };
+    return { ok: true, deliveryStatus: found.record.deliveryStatus, expiresIn: remaining(found.record,found.time) };
   }
   function verify(scope, ticket, code) {
     const found = lookup(scope, ticket);
@@ -135,8 +150,10 @@ function createPrivateOtp({ records = new Map(), hits = new Map(), now = Date.no
     }
     removeTicket(ticket, record);
     const otpToken = crypto.randomBytes(24).toString('hex');
-    records.set('R' + hash('grant', otpToken), { origin: record.origin, ticket, exp: record.exp });
-    const result = { ok: true, otpToken, expiresIn: remaining(record.exp,time) };
+    const permission = { origin: record.origin, ticket, exp: record.exp };
+    elapsed.set(permission,{deadline:elapsed.get(record).deadline,lastSend:null});
+    records.set('R' + hash('grant', otpToken), permission);
+    const result = { ok: true, otpToken, expiresIn: remaining(record,time) };
     if (scope.purpose === 'reset-password') result.resetToken = otpToken;
     return result;
   }
@@ -146,7 +163,7 @@ function createPrivateOtp({ records = new Map(), hits = new Map(), now = Date.no
     if (!scope || !validToken(token)) return false;
     const id = 'R' + hash('grant', token);
     const record = records.get(id);
-    if (!record || record.origin !== scopeKey(scope) || record.exp <= time) return false;
+    if (!record || record.origin !== scopeKey(scope) || expires(record,time)) return false;
     if (consume) records.delete(id);
     return true;
   }

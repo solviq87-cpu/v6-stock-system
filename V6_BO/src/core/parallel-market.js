@@ -1,6 +1,6 @@
 'use strict';
 // Operator-authorized gateways normalize vendor payloads; no guessed private APIs.
-const fs=require('node:fs'),{validateSourceUrl}=require('./market-data-center');
+const {readBoundedJson}=require('./bounded-evidence-json'),{validateSourceUrl}=require('./market-data-center');
 const {hasQuoteRedirect}=require('./public-quote-redirect-policy');
 const validClock=x=>Number.isSafeInteger(x)&&x>0&&x<=8e15;
 const IDS=['ifind','choice','sina'],finite=x=>typeof x==='number'&&Number.isFinite(x);
@@ -40,6 +40,6 @@ function createParallelMarket({sources,fetchImpl=globalThis.fetch,clock=Date.now
 }
 function readParallelMarket(file,now=Date.now()){
  const empty={status:'unconfigured',canTrade:false,verifiedLive:false};if(!file)return empty;
- try{const st=fs.lstatSync(file);if(!st.isFile()||st.isSymbolicLink()||st.size>4*1024*1024)throw Error('file');const x=JSON.parse(fs.readFileSync(file));if(x.schemaVersion!==1||!['parallel-authorized-gateways','parallel-public-quotes'].includes(x.mode)||!validClock(now)||!validClock(x.generatedAt)||x.generatedAt>now||now-x.generatedAt>15000||x.canTrade!==false||x.verifiedLive!==false||!Array.isArray(x.sources)||x.sources.length!==3||new Set(x.sources.map(s=>s.id)).size!==3||x.sources.some(s=>!(x.mode==='parallel-public-quotes'?['tencent','eastmoney','sina']:IDS).includes(s.id)))throw Error('invalid');const sources=x.sources.map(s=>s.status==='ok'?{id:s.id,status:'ok',snapshot:validateSnapshot(validateSnapshot(s.snapshot,s.id,x.generatedAt),s.id,now)}:{id:s.id,status:'unavailable'});return {status:'observed-unverified',generatedAt:x.generatedAt,canTrade:false,verifiedLive:false,sources:sources.map(s=>({id:s.id,status:s.status})),analysis:analyze(sources,now)};}catch{return {...empty,status:'invalid-or-stale'};}
+ try{const x=readBoundedJson(file,{maxBytes:4*1024*1024});if(x.schemaVersion!==1||!['parallel-authorized-gateways','parallel-public-quotes'].includes(x.mode)||!validClock(now)||!validClock(x.generatedAt)||x.generatedAt>now||now-x.generatedAt>15000||x.canTrade!==false||x.verifiedLive!==false||!Array.isArray(x.sources)||x.sources.length!==3||new Set(x.sources.map(s=>s.id)).size!==3||x.sources.some(s=>!(x.mode==='parallel-public-quotes'?['tencent','eastmoney','sina']:IDS).includes(s.id)))throw Error('invalid');const sources=x.sources.map(s=>s.status==='ok'?{id:s.id,status:'ok',snapshot:validateSnapshot(validateSnapshot(s.snapshot,s.id,x.generatedAt),s.id,now)}:{id:s.id,status:'unavailable'});return {status:'observed-unverified',generatedAt:x.generatedAt,canTrade:false,verifiedLive:false,sources:sources.map(s=>({id:s.id,status:s.status})),analysis:analyze(sources,now)};}catch{return {...empty,status:'invalid-or-stale'};}
 }
 module.exports={createParallelMarket,validateSnapshot,readParallelMarket,analyze};
