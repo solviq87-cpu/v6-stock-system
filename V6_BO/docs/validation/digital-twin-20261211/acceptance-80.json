@@ -135,6 +135,48 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/RECENT_DATA.md",
       "kind": "近期数据事实与具体缺口/中文",
       "summary": "保留12-01部分派生事实及日线qfq元数据；原正文未定位；单源登录失败不代表全源不可用或全80阻塞"
+    },
+    {
+      "id": "E-SCAN-REPORT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline.md",
+      "kind": "合成集中涨跌/有限扫描压力/中文",
+      "summary": "8个指定case实际完成、0失败；5000上行8715.5ms/下行8803.6ms，原eligible均0；同输入复现matched。RSS仅采样时点以前最大值，非完整生命周期峰值，不含通知/积压或生产最大承载"
+    },
+    {
+      "id": "E-SCAN-SUMMARY",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-summary.json",
+      "kind": "合成扫描原始case索引/摘要",
+      "summary": "绑定8份case文件SHA、原扫描实现和输入/结果投影身份；固定61根自然日合成bar，requireReal反证100/100拒绝，不冒历史证券/市场样本"
+    },
+    {
+      "id": "E-SCAN-DRIVER",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/scan-pressure.cjs",
+      "kind": "复用原扫描器/不可覆盖实验入口",
+      "summary": "实际调用原scanUniverse，无策略改动；有限8case、512MiB old-space参数、55秒子进程上限，使用新run-id避免覆盖原结果"
+    },
+    {
+      "id": "E-CONTAMINATION-REPORT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/DATA_CONTAMINATION-guarded.md",
+      "kind": "合成污染/guarded轮中文",
+      "summary": "原120根日线内存副本的14种合成扰动加基线，13/14至少一层拒绝/时点不可用/零容量；非市场检测率、事故或成交；旧轮与本轮不合并分母"
+    },
+    {
+      "id": "E-CONTAMINATION-RESULT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/data-contamination-guarded-result.json",
+      "kind": "实际guarded逐层结果",
+      "summary": "15case、预期Error及明确门禁消息才记拒绝，意外异常0；乘100仍声称股的合成例不能仅凭数值识破。历史收盘120根尚未收到，未回填时点"
+    },
+    {
+      "id": "E-CONTAMINATION-RUN",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/data-contamination-guarded-run-receipt.json",
+      "kind": "隔离实际运行回执",
+      "summary": "原断网包装退出0，脚本/结果/中文报告hash及stdout体指纹绑定，不交易不通知；没有故障预测真实发生结论"
+    },
+    {
+      "id": "E-CONTAMINATION-REVISION",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/data-contamination-tool-revision.json",
+      "kind": "工具独审后修复/旧证据保留",
+      "summary": "旧脚本gzip、旧结果及旧运行回执hash完整保留；本轮新run-id无覆盖，区分意外程序异常和预期门禁拒绝，不把两轮算28种独立扰动"
     }
   ],
   "knownData": [
@@ -4385,12 +4427,12 @@
       "originalNumber": "61",
       "title": "全市场集中异动压力测试",
       "owner": "DTL（隔离实验）",
-      "taskState": "未开始",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "taskState": "执行中",
+      "engineeringStatus": "复用原scanUniverse的有限隔离压力工具及8case结果已合并保存；不新建扫描器或改正式条件",
+      "experimentStatus": "合成压力8case实际完成、0失败；100/1000/5000上/下行均保留eligible=0。5000上8715.5ms，下8803.6ms；一次同输入投影复现matched，严格真实门禁100/100拒绝",
       "dataStatus": {
-        "status": "未核实",
-        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "status": "本批合成输入已明确；不依赖真实分钟行情",
+        "scope": "每股61根独立对象，固定虚拟时刻/构造自然日，100/1000/5000证券集中±9%涨跌，非实际历史名册或全市场",
         "missing": [],
         "blocksAll80": false
       },
@@ -4400,43 +4442,85 @@
         "V6_BO/scripts/disaster-recovery.js",
         "V6_BO/src/core/portfolio-stress-evidence.js",
         "V6_BO/tests/authority-fault-matrix.test.js",
-        "V6_BO/tests/shortline-notice-faults.test.js"
+        "V6_BO/tests/shortline-notice-faults.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-summary.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-100.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-1000.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-5000.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-down-100.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-down-1000.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-down-5000.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-1000-repeat.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-strict-up-100.json"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER"
+      ],
       "knownLimits": [
-        "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。"
+        "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。",
+        "只测原扫描器同步负载；五策略族pass/eligible均0，战法候选/形态命中不等于正式策略通过；原61.c大量正式触发尚未实现。",
+        "每主case仅一次，不是性能均值。RSS为扫描和投影对象构建后的resourceUsage().maxRSS采样，早于投影hash及输出，非完整生命周期峰值。512MiB仅V8 old-space；未测通知、并发任务积压或生产最大承载。"
       ],
-      "nextExecutable": "复用原隔离夹具、mock传输和资源预算，先覆盖本条尚未有有效证据的场景；所有外发权限保持关闭。",
+      "nextExecutable": "复用本批有限扫描回执，针对原61.c/61.f尚未覆盖的正式触发及任务积压使用原隔离机制设计有效条件，不降低策略门槛或把形态候选当正式命中。",
       "acceptanceConditions": [
         {
           "id": "61.a",
           "requirement": "隔离模拟大量股票同时上涨",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-SCAN-REPORT",
+            "E-SCAN-SUMMARY",
+            "E-SCAN-DRIVER"
+          ],
+          "proofLimit": "本条件限定原61的隔离大量涨/跌扫描场景、实际耗时及CPU/采样RSS检查；有100/1000/5000提供规模，不签全系统最大承载或完整61。"
         },
         {
           "id": "61.b",
           "requirement": "隔离模拟大量股票同时下跌",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-SCAN-REPORT",
+            "E-SCAN-SUMMARY",
+            "E-SCAN-DRIVER"
+          ],
+          "proofLimit": "本条件限定原61的隔离大量涨/跌扫描场景、实际耗时及CPU/采样RSS检查；有100/1000/5000提供规模，不签全系统最大承载或完整61。"
         },
         {
           "id": "61.c",
           "requirement": "隔离模拟大量股票同时触发策略",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部场景已实测；整条件未验收",
+          "evidence": [
+            "E-SCAN-REPORT",
+            "E-SCAN-SUMMARY",
+            "E-SCAN-DRIVER"
+          ],
+          "proofLimit": "集中涨跌可扫描且有战法/形态候选，但正式eligible均0；不能宣称大量正式策略同时触发。"
         },
         {
           "id": "61.d",
           "requirement": "检查扫描耗时",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-SCAN-REPORT",
+            "E-SCAN-SUMMARY",
+            "E-SCAN-DRIVER"
+          ],
+          "proofLimit": "本条件限定原61的隔离大量涨/跌扫描场景、实际耗时及CPU/采样RSS检查；有100/1000/5000提供规模，不签全系统最大承载或完整61。"
         },
         {
           "id": "61.e",
           "requirement": "检查计算资源",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-SCAN-REPORT",
+            "E-SCAN-SUMMARY",
+            "E-SCAN-DRIVER"
+          ],
+          "proofLimit": "本条件限定原61的隔离大量涨/跌扫描场景、实际耗时及CPU/采样RSS检查；有100/1000/5000提供规模，不签全系统最大承载或完整61。"
         },
         {
           "id": "61.f",
@@ -4599,12 +4683,14 @@
       "title": "数据污染实验",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
-      "experimentStatus": "部分合成控制已有实际结果；未代本条完整真实历史实验",
+      "engineeringStatus": "复用原结构/证据/价格口径/时点/容量函数；独审后仅预期Error和明确消息计拒绝，意外异常另存；新run-id不可覆盖，旧轮完整保留",
+      "experimentStatus": "合成污染guarded轮15case（1基线+14指定扰动），13/14至少一层拒绝/不可用/零容量，意外异常0；旧轮15case保留，同14扰动重验不增独立场景分母",
       "dataStatus": {
-        "status": "未核实",
-        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
-        "missing": [],
+        "status": "真实底本可读，污染输入全部人工构造并隔离",
+        "scope": "腾讯600000未复权120根2026-06-05至11-30；原首次收件2026-11-30T13:05:17.596Z不回填历史；只改内存副本",
+        "missing": [
+          "旧快照有效期/缓存过时的专门场景尚未覆盖；未收到截面不是已验证旧快照过期"
+        ],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -4613,40 +4699,80 @@
         "V6_BO/src/core/historical-validation.js",
         "V6_BO/src/core/paper-replay.js",
         "V6_BO/src/core/bounded-evidence-json.js",
-        "V6_BO/scripts/unified-strategy-project.js"
+        "V6_BO/scripts/unified-strategy-project.js",
+        "V6_BO/docs/validation/digital-twin-20261211/DATA_CONTAMINATION-guarded.md",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-guarded-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-guarded-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-tool-revision.json",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-study.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-study-v1.cjs.raw.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/DATA_CONTAMINATION.md",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-run-receipt.json"
       ],
       "evidence": [
         "E-DTL-52",
-        "E-DTL-PR"
+        "E-DTL-PR",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION"
       ],
       "knownLimits": [
-        "DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。"
+        "DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。",
+        "13/14仅本组指定扰动观察，不是检测率；数字乘100仍称股的合成例未识破，容量上界74500变100000，不证明实际供应商污染。",
+        "原历史收盘截面120根全尚未收到，时点可用0不等于市场零信号。分层函数检查不是统一全系统准入，旧快照过期及全部污染拒绝仍未验收。",
+        "两轮各15case是同14合成扰动，不能汇总为28独立故障或市场样本；不预测故障真实发生。"
       ],
-      "nextExecutable": "把原输入质量/未知原因接入实验结果，先复用已实证边界，再逐条件验证其余污染/分类场景。",
+      "nextExecutable": "直接复用guarded层级结果及旧证据；对原64.e旧快照/缓存过期与未覆盖输入边界做必要隔离补证，数字单位可信性沿原响应/单位溯源检查，不凭数值放行。",
       "acceptanceConditions": [
         {
           "id": "64.a",
           "requirement": "模拟缺失时间戳",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-CONTAMINATION-REPORT",
+            "E-CONTAMINATION-RESULT",
+            "E-CONTAMINATION-RUN",
+            "E-CONTAMINATION-REVISION"
+          ],
+          "proofLimit": "已实际构造并测量对应缺时点/错误单位/qfq/重复证券/异常OHLC扰动；仅签本条明确的模拟子条件，不签所有污染皆被系统拒绝。"
         },
         {
           "id": "64.b",
           "requirement": "模拟错误单位",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-CONTAMINATION-REPORT",
+            "E-CONTAMINATION-RESULT",
+            "E-CONTAMINATION-RUN",
+            "E-CONTAMINATION-REVISION"
+          ],
+          "proofLimit": "已实际构造并测量对应缺时点/错误单位/qfq/重复证券/异常OHLC扰动；仅签本条明确的模拟子条件，不签所有污染皆被系统拒绝。"
         },
         {
           "id": "64.c",
           "requirement": "模拟错误复权",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-CONTAMINATION-REPORT",
+            "E-CONTAMINATION-RESULT",
+            "E-CONTAMINATION-RUN",
+            "E-CONTAMINATION-REVISION"
+          ],
+          "proofLimit": "已实际构造并测量对应缺时点/错误单位/qfq/重复证券/异常OHLC扰动；仅签本条明确的模拟子条件，不签所有污染皆被系统拒绝。"
         },
         {
           "id": "64.d",
           "requirement": "模拟重复证券",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-CONTAMINATION-REPORT",
+            "E-CONTAMINATION-RESULT",
+            "E-CONTAMINATION-RUN",
+            "E-CONTAMINATION-REVISION"
+          ],
+          "proofLimit": "已实际构造并测量对应缺时点/错误单位/qfq/重复证券/异常OHLC扰动；仅签本条明确的模拟子条件，不签所有污染皆被系统拒绝。"
         },
         {
           "id": "64.e",
@@ -4657,17 +4783,27 @@
         {
           "id": "64.f",
           "requirement": "模拟异常价格",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-CONTAMINATION-REPORT",
+            "E-CONTAMINATION-RESULT",
+            "E-CONTAMINATION-RUN",
+            "E-CONTAMINATION-REVISION"
+          ],
+          "proofLimit": "已实际构造并测量对应缺时点/错误单位/qfq/重复证券/异常OHLC扰动；仅签本条明确的模拟子条件，不签所有污染皆被系统拒绝。"
         },
         {
           "id": "64.g",
           "requirement": "验证系统拒绝不合格数据",
-          "verification": "部分工程控制已实证；整条件未验收",
+          "verification": "局部工程和合成控制已实证；整条件未验收",
           "evidence": [
-            "E-DTL-52"
+            "E-DTL-52",
+            "E-CONTAMINATION-REPORT",
+            "E-CONTAMINATION-RESULT",
+            "E-CONTAMINATION-RUN",
+            "E-CONTAMINATION-REVISION"
           ],
-          "proofLimit": "三输入普通文件/30MiB/增长换名/UTF8和部分原始日线未知拒绝控制已实证；其余污染类型逐项待验"
+          "proofLimit": "本14扰动13个至少一层拒绝/不可用/零容量，数值单位谎称例未识破；逐层检查不代表统一全系统拒绝，原有有界输入证据仍保留。"
         }
       ],
       "wholeItemAccepted": false
@@ -5225,11 +5361,11 @@
       "title": "自动回归场景库",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "engineeringStatus": "复用原入口的压力/污染工具和固定case及输入/源码/结果身份已落文件；尚未将这批较重场景纳入既有自动回归调度",
+      "experimentStatus": "压力同输入up-1000复现投影matched；guarded污染保留相同14扰动及独审修复历史，不重复设计或丢失旧轮",
       "dataStatus": {
-        "status": "未核实",
-        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "status": "本批合成场景可复用；自动回归集成未验收",
+        "scope": "已有可手动独立运行的固定case/新run-id及结果身份，不是日常CI已实际执行的证明",
         "missing": [],
         "blocksAll80": false
       },
@@ -5239,13 +5375,42 @@
         "V6_BO/src/core/unified-run-audit.js",
         "V6_BO/tests/paper-replay-clock.test.js",
         "V6_BO/tests/paper-replay-membership.test.js",
-        "V6_BO/tests/unified-research-input-bounds.test.js"
+        "V6_BO/tests/unified-research-input-bounds.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-summary.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-100.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-1000.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-5000.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-down-100.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-down-1000.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-down-5000.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-1000-repeat.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-strict-up-100.json",
+        "V6_BO/docs/validation/digital-twin-20261211/DATA_CONTAMINATION-guarded.md",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-guarded-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-guarded-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-tool-revision.json",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-study.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-study-v1.cjs.raw.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/DATA_CONTAMINATION.md",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-run-receipt.json"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION"
+      ],
       "knownLimits": [
-        "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。"
+        "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。",
+        "入口/场景落盘与一次同输入复现不等于纳入现有自动回归机制；未作新旧版本全业务比较，不签原73.a。"
       ],
-      "nextExecutable": "锁真实输入/源码/参数与结果身份，复用原回归；新组合使用自己准确门禁，不借旧绿灯。",
+      "nextExecutable": "由原回归责任线复用固定case/失败记录，选择适合资源预算的轻量子集接入既有回归；保留重压力按需运行，不重建场景系统。",
       "acceptanceConditions": [
         {
           "id": "73.a",
@@ -5256,8 +5421,17 @@
         {
           "id": "73.b",
           "requirement": "避免重复人工设计",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部复用能力已实证；整条件未验收",
+          "evidence": [
+            "E-SCAN-REPORT",
+            "E-SCAN-SUMMARY",
+            "E-SCAN-DRIVER",
+            "E-CONTAMINATION-REPORT",
+            "E-CONTAMINATION-RESULT",
+            "E-CONTAMINATION-RUN",
+            "E-CONTAMINATION-REVISION"
+          ],
+          "proofLimit": "固定case和新run-id可复用，已有同输入一次对照；尚未证明后续各次升级均无需重复人工设计。"
         }
       ],
       "wholeItemAccepted": false
@@ -5330,10 +5504,10 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
-      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。",
+      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；本批扫描与污染单独标合成：压力8case完成0失败；污染guarded15case/14扰动，旧同场景轮分开保留。",
       "dataStatus": {
         "status": "本批容量输入可用；整条所需范围未齐或未逐项核实",
-        "scope": "腾讯600000未复权120根2026-06-05至11-30，119日期邻接对；非完整交易日历认证或12月全市场",
+        "scope": "腾讯600000未复权120根2026-06-05至11-30，119日期邻接对；非完整交易日历认证或12月全市场；新增合成扫描及合成污染不作为真实历史市场观测",
         "missing": [
           "119个前日样本无成交额字段",
           "供应商终态/合法持续用途与完整交易日历的独立认证未齐"
@@ -5352,7 +5526,27 @@
         "V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
         "V6_BO/docs/validation/digital-twin-20261211/capacity-run-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/capacity-study.cjs",
-        "V6_BO/docs/validation/digital-twin-20261211/verify-capacity.py"
+        "V6_BO/docs/validation/digital-twin-20261211/verify-capacity.py",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-summary.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-100.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-1000.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-5000.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-down-100.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-down-1000.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-down-5000.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-1000-repeat.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-strict-up-100.json",
+        "V6_BO/docs/validation/digital-twin-20261211/DATA_CONTAMINATION-guarded.md",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-guarded-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-guarded-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-tool-revision.json",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-study.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-study-v1.cjs.raw.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/DATA_CONTAMINATION.md",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-run-receipt.json"
       ],
       "evidence": [
         "E-DTL-52",
@@ -5360,13 +5554,21 @@
         "E-CAPACITY-REPORT",
         "E-CAPACITY-RESULT",
         "E-CAPACITY-INDEPENDENT",
-        "E-CAPACITY-RUN"
+        "E-CAPACITY-RUN",
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION"
       ],
       "knownLimits": [
         "DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。",
         "统计结果必须按真实回放/有限重建/合成压力/模拟收益/正式战绩分别存储，不能共用分母。",
         "真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。",
-        "0.1%及假设10万股，模型受限104/119，中位允许72400股；不能外推实际排队、撮合、冲击成本或不同证券规模。成交额缺失119不是真实零成交或119次风险失败。"
+        "0.1%及假设10万股，模型受限104/119，中位允许72400股；不能外推实际排队、撮合、冲击成本或不同证券规模。成交额缺失119不是真实零成交或119次风险失败。",
+        "合成扫描8case、污染同14扰动两轮与真实归档容量1071条件分别存储和统计，不合并市场样本/收益/生产战绩分母。"
       ],
       "nextExecutable": "维持本批真实归档+假设委托事后条件分类；逐一检查其他原实验是否清楚分离有限重建/合成/模拟收益/正式战绩，并保留各自分母。",
       "acceptanceConditions": [
@@ -5385,8 +5587,17 @@
         {
           "id": "75.c",
           "requirement": "明确区分合成压力测试",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部分类与分母隔离已实证；整条件未验收",
+          "evidence": [
+            "E-SCAN-REPORT",
+            "E-SCAN-SUMMARY",
+            "E-SCAN-DRIVER",
+            "E-CONTAMINATION-REPORT",
+            "E-CONTAMINATION-RESULT",
+            "E-CONTAMINATION-RUN",
+            "E-CONTAMINATION-REVISION"
+          ],
+          "proofLimit": "本批明确合成扫描、合成污染、真实归档+假设容量三类结果，旧污染重验不增独立分母；其他历史成果仍须逐项核对。"
         },
         {
           "id": "75.d",
@@ -5403,15 +5614,22 @@
         {
           "id": "75.f",
           "requirement": "不得混合统计",
-          "verification": "局部条件实验已实证；整条件未验收",
+          "verification": "局部分类与分母隔离已实证；整条件未验收",
           "evidence": [
             "E-DTL-52",
             "E-CAPACITY-REPORT",
             "E-CAPACITY-RESULT",
             "E-CAPACITY-INDEPENDENT",
-            "E-CAPACITY-RUN"
+            "E-CAPACITY-RUN",
+            "E-SCAN-REPORT",
+            "E-SCAN-SUMMARY",
+            "E-SCAN-DRIVER",
+            "E-CONTAMINATION-REPORT",
+            "E-CONTAMINATION-RESULT",
+            "E-CONTAMINATION-RUN",
+            "E-CONTAMINATION-REVISION"
           ],
-          "proofLimit": "本批明确为真实归档量+假设委托事后条件推演，原组件仍合成；未遍历所有历史成果分类。"
+          "proofLimit": "本批明确合成扫描、合成污染、真实归档+假设容量三类结果，旧污染重验不增独立分母；其他历史成果仍须逐项核对。"
         }
       ],
       "wholeItemAccepted": false
@@ -5423,7 +5641,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
-      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。",
+      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；复用原扫描器完成8个有界合成负载及新run-id，污染重验因独审真实缺陷而执行并保留旧轮；非重复额度消耗。",
       "dataStatus": {
         "status": "本批容量输入可用；整条所需范围未齐或未逐项核实",
         "scope": "腾讯600000未复权120根2026-06-05至11-30，119日期邻接对；非完整交易日历认证或12月全市场",
@@ -5444,7 +5662,27 @@
         "V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
         "V6_BO/docs/validation/digital-twin-20261211/capacity-run-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/capacity-study.cjs",
-        "V6_BO/docs/validation/digital-twin-20261211/verify-capacity.py"
+        "V6_BO/docs/validation/digital-twin-20261211/verify-capacity.py",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-summary.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-100.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-1000.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-5000.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-down-100.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-down-1000.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-down-5000.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-1000-repeat.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-strict-up-100.json",
+        "V6_BO/docs/validation/digital-twin-20261211/DATA_CONTAMINATION-guarded.md",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-guarded-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-guarded-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-tool-revision.json",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-study.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-study-v1.cjs.raw.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/DATA_CONTAMINATION.md",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-run-receipt.json"
       ],
       "evidence": [
         "E-DTL-52",
@@ -5454,15 +5692,23 @@
         "E-CAPACITY-REPORT",
         "E-CAPACITY-RESULT",
         "E-CAPACITY-INDEPENDENT",
-        "E-CAPACITY-RUN"
+        "E-CAPACITY-RUN",
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION"
       ],
       "knownLimits": [
         "确定性Node/Python入口不等于会员到期后主机/持久盘/免费额度长期可用；不得承诺未证永久免费。",
         "真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。",
         "0.1%及假设10万股，模型受限104/119，中位允许72400股；不能外推实际排队、撮合、冲击成本或不同证券规模。成交额缺失119不是真实零成交或119次风险失败。",
-        "本批离线复用原数据/代码/环境、未新购服务并不代全部实验长期零费用承诺；旧QS五波动未重复。"
+        "本批离线复用原数据/代码/环境、未新购服务并不代全部实验长期零费用承诺；旧QS五波动未重复。",
+        "合成压力512MiB仅old-space参数、外层55秒/无自动重试；CPU/RSS为本机一次有限采样。场景新run-id避免覆盖，不等于中途断点恢复或全部缓存/增量已验收。"
       ],
-      "nextExecutable": "直接复用现有容量结果/源码/中文合同与独立回执，不重复原1071计算；继续核实原批次、增量、缓存、断点及长期现场资源边界。",
+      "nextExecutable": "直接复用容量、8case压力和guarded污染结果/中文解释；继续核实原批次、增量、缓存与断点机制未覆盖部分，新增计算只用于新边界/缺陷或新组合。",
       "acceptanceConditions": [
         {
           "id": "76.a",
@@ -5479,26 +5725,40 @@
         {
           "id": "76.b",
           "requirement": "优先现有代码",
-          "verification": "局部条件实验已实证；整条件未验收",
+          "verification": "局部资源治理已实证；整条件未验收",
           "evidence": [
             "E-CAPACITY-REPORT",
             "E-CAPACITY-RESULT",
             "E-CAPACITY-INDEPENDENT",
-            "E-CAPACITY-RUN"
+            "E-CAPACITY-RUN",
+            "E-SCAN-REPORT",
+            "E-SCAN-SUMMARY",
+            "E-SCAN-DRIVER",
+            "E-CONTAMINATION-REPORT",
+            "E-CONTAMINATION-RESULT",
+            "E-CONTAMINATION-RUN",
+            "E-CONTAMINATION-REVISION"
           ],
-          "proofLimit": "本批复用已有数据/代码/环境、禁止新网络下完成，直接共享既有结果未重复QS五波动；不代表全部长期实验零费用/缓存/增量/断点均验收。"
+          "proofLimit": "原扫描/污染入口分case、资源预算、禁新网络、旧结果保留，独审缺陷重验单独记录；不代表全部长期实验零费用/缓存/增量/恢复均验收。"
         },
         {
           "id": "76.c",
           "requirement": "优先现有研究环境",
-          "verification": "局部条件实验已实证；整条件未验收",
+          "verification": "局部资源治理已实证；整条件未验收",
           "evidence": [
             "E-CAPACITY-REPORT",
             "E-CAPACITY-RESULT",
             "E-CAPACITY-INDEPENDENT",
-            "E-CAPACITY-RUN"
+            "E-CAPACITY-RUN",
+            "E-SCAN-REPORT",
+            "E-SCAN-SUMMARY",
+            "E-SCAN-DRIVER",
+            "E-CONTAMINATION-REPORT",
+            "E-CONTAMINATION-RESULT",
+            "E-CONTAMINATION-RUN",
+            "E-CONTAMINATION-REVISION"
           ],
-          "proofLimit": "本批复用已有数据/代码/环境、禁止新网络下完成，直接共享既有结果未重复QS五波动；不代表全部长期实验零费用/缓存/增量/断点均验收。"
+          "proofLimit": "原扫描/污染入口分case、资源预算、禁新网络、旧结果保留，独审缺陷重验单独记录；不代表全部长期实验零费用/缓存/增量/恢复均验收。"
         },
         {
           "id": "76.d",
@@ -5509,8 +5769,17 @@
         {
           "id": "76.e",
           "requirement": "采用分批实验",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部资源治理已实证；整条件未验收",
+          "evidence": [
+            "E-SCAN-REPORT",
+            "E-SCAN-SUMMARY",
+            "E-SCAN-DRIVER",
+            "E-CONTAMINATION-REPORT",
+            "E-CONTAMINATION-RESULT",
+            "E-CONTAMINATION-RUN",
+            "E-CONTAMINATION-REVISION"
+          ],
+          "proofLimit": "原扫描/污染入口分case、资源预算、禁新网络、旧结果保留，独审缺陷重验单独记录；不代表全部长期实验零费用/缓存/增量/恢复均验收。"
         },
         {
           "id": "76.f",
@@ -5533,26 +5802,40 @@
         {
           "id": "76.i",
           "requirement": "避免无意义全市场重复回测",
-          "verification": "局部条件实验已实证；整条件未验收",
+          "verification": "局部资源治理已实证；整条件未验收",
           "evidence": [
             "E-CAPACITY-REPORT",
             "E-CAPACITY-RESULT",
             "E-CAPACITY-INDEPENDENT",
-            "E-CAPACITY-RUN"
+            "E-CAPACITY-RUN",
+            "E-SCAN-REPORT",
+            "E-SCAN-SUMMARY",
+            "E-SCAN-DRIVER",
+            "E-CONTAMINATION-REPORT",
+            "E-CONTAMINATION-RESULT",
+            "E-CONTAMINATION-RUN",
+            "E-CONTAMINATION-REVISION"
           ],
-          "proofLimit": "本批复用已有数据/代码/环境、禁止新网络下完成，直接共享既有结果未重复QS五波动；不代表全部长期实验零费用/缓存/增量/断点均验收。"
+          "proofLimit": "原扫描/污染入口分case、资源预算、禁新网络、旧结果保留，独审缺陷重验单独记录；不代表全部长期实验零费用/缓存/增量/恢复均验收。"
         },
         {
           "id": "76.j",
           "requirement": "不新增付费服务",
-          "verification": "局部条件实验已实证；整条件未验收",
+          "verification": "局部资源治理已实证；整条件未验收",
           "evidence": [
             "E-CAPACITY-REPORT",
             "E-CAPACITY-RESULT",
             "E-CAPACITY-INDEPENDENT",
-            "E-CAPACITY-RUN"
+            "E-CAPACITY-RUN",
+            "E-SCAN-REPORT",
+            "E-SCAN-SUMMARY",
+            "E-SCAN-DRIVER",
+            "E-CONTAMINATION-REPORT",
+            "E-CONTAMINATION-RESULT",
+            "E-CONTAMINATION-RUN",
+            "E-CONTAMINATION-REVISION"
           ],
-          "proofLimit": "本批复用已有数据/代码/环境、禁止新网络下完成，直接共享既有结果未重复QS五波动；不代表全部长期实验零费用/缓存/增量/断点均验收。"
+          "proofLimit": "原扫描/污染入口分case、资源预算、禁新网络、旧结果保留，独审缺陷重验单独记录；不代表全部长期实验零费用/缓存/增量/恢复均验收。"
         }
       ],
       "wholeItemAccepted": false
@@ -5627,11 +5910,11 @@
       "title": "实验结果持久保存",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "当前有效DTL代码/原失败/结果/数据身份/接续已存Git；后续批次继续追加，不只是聊天",
-      "experimentStatus": "当前已保存组件证据；其余原80结果随实际实验持久保存，未预填",
+      "engineeringStatus": "原DTL组件证据继承，压力工具8case已合并；容量及污染/近期回执在独立分支文件持续保存，未把聊天当唯一存档",
+      "experimentStatus": "实际容量、合成压力、污染旧轮与guarded轮的结果/中文解释/输入源码hash/回执已落文件；本批新增污染等文件由父执行线提交后形成永久Git接续",
       "dataStatus": {
-        "status": "未核实",
-        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "status": "已定位本批代码/结果/证据，最终Git保存状态须随本批提交核实",
+        "scope": "压力1a729已合并；污染旧脚本gzip+旧结果/receipt+修复说明+guarded独立结果保留；没有声称未来未完成成果已保存",
         "missing": [],
         "blocksAll80": false
       },
@@ -5641,16 +5924,44 @@
         "V6_BO/src/core/research-workspace-store.js",
         "V6_BO/src/core/native-strategy-experiment.js",
         "V6_BO/tests/research-replay-durability.test.js",
-        "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js"
+        "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-summary.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-100.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-1000.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-5000.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-down-100.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-down-1000.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-down-5000.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-1000-repeat.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-strict-up-100.json",
+        "V6_BO/docs/validation/digital-twin-20261211/DATA_CONTAMINATION-guarded.md",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-guarded-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-guarded-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-tool-revision.json",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-study.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-study-v1.cjs.raw.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/DATA_CONTAMINATION.md",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-run-receipt.json"
       ],
       "evidence": [
         "E-DTL-52",
-        "E-DTL-PR"
+        "E-DTL-PR",
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION"
       ],
       "knownLimits": [
-        "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。"
+        "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。",
+        "新污染轮不覆盖旧轮，工具修复记录绑定旧脚本gzip/旧结果/旧receipt；文件存在与已推送/长期持久盘可用须分别核对。"
       ],
-      "nextExecutable": "复用既有已有效恢复证据，按本原条件映射覆盖；只有新增反例或未覆盖边界才增加隔离演练。",
+      "nextExecutable": "父执行线提交本批新实验文件与投影，沿唯一#168及已有证据目录接续；QS/D引用同一中文解释/机器合同，避免复制新实验库。",
       "acceptanceConditions": [
         {
           "id": "78.a",
@@ -5664,38 +5975,79 @@
         {
           "id": "78.b",
           "requirement": "保存实验工具",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "本批文件已保存；永久接续整条件未验收",
+          "evidence": [
+            "E-SCAN-REPORT",
+            "E-SCAN-SUMMARY",
+            "E-SCAN-DRIVER",
+            "E-CONTAMINATION-REPORT",
+            "E-CONTAMINATION-RESULT",
+            "E-CONTAMINATION-RUN",
+            "E-CONTAMINATION-REVISION"
+          ],
+          "proofLimit": "压力工具及case已合并；新污染/近期等在当前独立工作树保存，父执行线尚需提交本批新文件；不虚报已推送或长期主机持久性。"
         },
         {
           "id": "78.c",
           "requirement": "保存研究结论",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "本批文件已保存；永久接续整条件未验收",
+          "evidence": [
+            "E-SCAN-REPORT",
+            "E-SCAN-SUMMARY",
+            "E-SCAN-DRIVER",
+            "E-CONTAMINATION-REPORT",
+            "E-CONTAMINATION-RESULT",
+            "E-CONTAMINATION-RUN",
+            "E-CONTAMINATION-REVISION"
+          ],
+          "proofLimit": "压力工具及case已合并；新污染/近期等在当前独立工作树保存，父执行线尚需提交本批新文件；不虚报已推送或长期主机持久性。"
         },
         {
           "id": "78.d",
           "requirement": "保存数据身份",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "本批文件已保存；永久接续整条件未验收",
+          "evidence": [
+            "E-SCAN-REPORT",
+            "E-SCAN-SUMMARY",
+            "E-SCAN-DRIVER",
+            "E-CONTAMINATION-REPORT",
+            "E-CONTAMINATION-RESULT",
+            "E-CONTAMINATION-RUN",
+            "E-CONTAMINATION-REVISION"
+          ],
+          "proofLimit": "压力工具及case已合并；新污染/近期等在当前独立工作树保存，父执行线尚需提交本批新文件；不虚报已推送或长期主机持久性。"
         },
         {
           "id": "78.e",
           "requirement": "保存验证证据",
-          "verification": "部分工程控制已实证；整条件未验收",
+          "verification": "本批文件已保存；永久接续整条件未验收",
           "evidence": [
-            "E-DTL-52"
+            "E-DTL-52",
+            "E-SCAN-REPORT",
+            "E-SCAN-SUMMARY",
+            "E-SCAN-DRIVER",
+            "E-CONTAMINATION-REPORT",
+            "E-CONTAMINATION-RESULT",
+            "E-CONTAMINATION-RUN",
+            "E-CONTAMINATION-REVISION"
           ],
-          "proofLimit": "本批原失败/修后输出与实现/输入身份在Git保存；不是未完成实验的结果"
+          "proofLimit": "压力工具及case已合并；新污染/近期等在当前独立工作树保存，父执行线尚需提交本批新文件；不虚报已推送或长期主机持久性。"
         },
         {
           "id": "78.f",
           "requirement": "保存接续入口",
-          "verification": "部分工程控制已实证；整条件未验收",
+          "verification": "本批文件已保存；永久接续整条件未验收",
           "evidence": [
-            "E-DTL-PR"
+            "E-DTL-PR",
+            "E-SCAN-REPORT",
+            "E-SCAN-SUMMARY",
+            "E-SCAN-DRIVER",
+            "E-CONTAMINATION-REPORT",
+            "E-CONTAMINATION-RESULT",
+            "E-CONTAMINATION-RUN",
+            "E-CONTAMINATION-REVISION"
           ],
-          "proofLimit": "本批HANDOFF/DEPLOYMENT和原49/61文档已有接续入口；PR实时合并状态须核查"
+          "proofLimit": "压力工具及case已合并；新污染/近期等在当前独立工作树保存，父执行线尚需提交本批新文件；不虚报已推送或长期主机持久性。"
         },
         {
           "id": "78.g",
@@ -5897,5 +6249,158 @@
     "实际研究须有真实输入、实际统计、解释及中文可读展示，成果与QS和D共享避免重复计算/开发。",
     "通过原必要门禁后及时合并符合条件的独立成果；只有本线独立项收口、剩余全外部阻塞或平台限制才结束本轮。",
     "原182/Radar/历史任务书全部继承；未取得的原文来源标记缺失，不凭空补写。"
-  ]
+  ],
+  "completedSyntheticExperiments": {
+    "scanPressure": {
+      "originalItems": [
+        61,
+        73,
+        75,
+        76,
+        78
+      ],
+      "classification": "synthetic-data-not-historical-market",
+      "summaryPath": "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-summary.json",
+      "summarySha256": "72b763a953b9564f3d4c5aadf43a9035338d40c715e4419eac4239111d838f1e",
+      "completed": 8,
+      "failed": 0,
+      "records": [
+        {
+          "case": "up-100",
+          "n": 100,
+          "state": "completed-synthetic-scan-only",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-100.json",
+          "sha256": "e776b05154ae9f3a50c9dc84dde560230b89eba44469576a44f5c8bab1dff7fd",
+          "usable": 100,
+          "eligible": 0,
+          "rejected": 0,
+          "scanElapsedMs": 234.914959,
+          "sampledMaxRssKiB": 57208
+        },
+        {
+          "case": "up-1000",
+          "n": 1000,
+          "state": "completed-synthetic-scan-only",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-1000.json",
+          "sha256": "f8e46a72a96ca8e1a70f7addf693a6c4467cd270ea8815ec085a83e602482c59",
+          "usable": 1000,
+          "eligible": 0,
+          "rejected": 0,
+          "scanElapsedMs": 1878.9113750000001,
+          "sampledMaxRssKiB": 140256
+        },
+        {
+          "case": "up-5000",
+          "n": 5000,
+          "state": "completed-synthetic-scan-only",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-5000.json",
+          "sha256": "e8e9fa5908b7b10799696a56b3ca2c05ecfe71ef472bc9a117902e995779db33",
+          "usable": 5000,
+          "eligible": 0,
+          "rejected": 0,
+          "scanElapsedMs": 8715.496376000001,
+          "sampledMaxRssKiB": 298468
+        },
+        {
+          "case": "down-100",
+          "n": 100,
+          "state": "completed-synthetic-scan-only",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-down-100.json",
+          "sha256": "495f5238d6359b3b59123dbe825484b631e42a6d72887f9bc37435329a1410bc",
+          "usable": 100,
+          "eligible": 0,
+          "rejected": 0,
+          "scanElapsedMs": 230.020533,
+          "sampledMaxRssKiB": 60204
+        },
+        {
+          "case": "down-1000",
+          "n": 1000,
+          "state": "completed-synthetic-scan-only",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-down-1000.json",
+          "sha256": "593e60ef8eea41202eaa2c98be7fc81e5da60b68d6e8c352abcc3eea2b3ff2d8",
+          "usable": 1000,
+          "eligible": 0,
+          "rejected": 0,
+          "scanElapsedMs": 1844.463306,
+          "sampledMaxRssKiB": 140672
+        },
+        {
+          "case": "down-5000",
+          "n": 5000,
+          "state": "completed-synthetic-scan-only",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-down-5000.json",
+          "sha256": "9d775ea008089167dc97b148dd5119a7cdbafc4a6b84ae23e8c4f623c37b84b6",
+          "usable": 5000,
+          "eligible": 0,
+          "rejected": 0,
+          "scanElapsedMs": 8803.594138999999,
+          "sampledMaxRssKiB": 297428
+        },
+        {
+          "case": "up-1000-repeat",
+          "n": 1000,
+          "state": "completed-synthetic-scan-only",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-1000-repeat.json",
+          "sha256": "1a645488a24df2da87f6c818f6b4289c9b32a80780ccb4e3df13f70ab798b454",
+          "usable": 1000,
+          "eligible": 0,
+          "rejected": 0,
+          "scanElapsedMs": 1859.449442,
+          "sampledMaxRssKiB": 142684
+        },
+        {
+          "case": "strict-up-100",
+          "n": 100,
+          "state": "completed-synthetic-scan-only",
+          "path": "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-strict-up-100.json",
+          "sha256": "10452c79d2f83787642c43359d1b2b3bcec1e4ccedd18dde5b8e924f851495af",
+          "usable": 0,
+          "eligible": 0,
+          "rejected": 100,
+          "scanElapsedMs": 52.69813899999998,
+          "sampledMaxRssKiB": 55736
+        }
+      ],
+      "replication": {
+        "state": "matched",
+        "inputFingerprint": "e5eacb0dd64cd7ff3cdc04fd1523d88ee24b9d16d45a574e6f62070e6bf8911e",
+        "projectionFingerprint": "ba6a333e39e28cf94800c7b579cde9c8632d9054ef625b057f6806c36b5ace6d",
+        "repeatProjectionFingerprint": "ba6a333e39e28cf94800c7b579cde9c8632d9054ef625b057f6806c36b5ace6d"
+      },
+      "limits": {
+        "maxOldSpaceSizeMiB": 512,
+        "outerTimeoutMs": 55000,
+        "caseRetries": 0
+      },
+      "interpretation": "每个主情景一次，复现case只核对同输入投影；5000不是实际历史市场范围，eligible=0不能冒大量正式策略命中。RSS为扫描及投影构建后采样，早于投影hash和输出，不是完整退出峰值；未测试通知/并发队列积压。"
+    },
+    "contamination": {
+      "originalItems": [
+        64,
+        75,
+        76,
+        78
+      ],
+      "classification": "synthetic-contamination-of-real-archive",
+      "resultPath": "V6_BO/docs/validation/digital-twin-20261211/data-contamination-guarded-result.json",
+      "resultFileSha256": "02cf15abf62b23c0fbfb484224754b6c11ef6ed5ccf19898cc9d303f204aecaf",
+      "resultBodyFingerprint": "02cf5c3bb83cac37114ebff8bc0c82a00e8a772680d70fd79733c52889e829fa",
+      "runReceiptPath": "V6_BO/docs/validation/digital-twin-20261211/data-contamination-guarded-run-receipt.json",
+      "runReceiptSha256": "faf94256cb60adf11b7cae6999093fb90776803041a3aa53808c9457124378af",
+      "protocolCases": 15,
+      "baselineCases": 1,
+      "distinctSyntheticPerturbations": 14,
+      "challengedPerturbations": 13,
+      "unexpectedExceptions": 0,
+      "unflaggedSyntheticCase": "numeric-unit-lie",
+      "firstKnownAt": 1796043917596,
+      "oldRunRetained": {
+        "resultPath": "V6_BO/docs/validation/digital-twin-20261211/data-contamination-result.json",
+        "resultBodyFingerprint": "3cc12d56c79de25ded44c1bf2e6bffe475d7296d6311246b8d215ff15bf7a44d",
+        "revisionPath": "V6_BO/docs/validation/digital-twin-20261211/data-contamination-tool-revision.json"
+      },
+      "interpretation": "旧15case与guarded15case是同一14扰动重验，不合并成28独立场景或市场样本。缺时点、未来修订、未收到截面仅表时点不可用；不证明整个系统拒绝所有污染或预测真实故障。"
+    }
+  }
 }

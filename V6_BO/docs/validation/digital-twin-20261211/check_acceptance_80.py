@@ -3,6 +3,7 @@
 from pathlib import Path
 import argparse
 import hashlib
+import gzip
 import json
 import os
 from urllib.parse import quote
@@ -47,6 +48,8 @@ def validate(data):
         assert len({c['requirement'] for c in conditions}) == len(conditions)
         for condition in conditions:
             assert condition['requirement'] and condition['verification']
+            if condition['verification'] == '已验收':
+                assert condition['evidence'] and condition.get('proofLimit')
             assert all(ref in evidence for ref in condition['evidence'])
         if row['wholeItemAccepted']:
             assert all(c['verification'] == '已验收' and c['evidence'] for c in conditions)
@@ -81,6 +84,37 @@ def validate(data):
         assert hashlib.sha256((HERE / 'capacity-result.json').read_bytes()).hexdigest() == recorded['resultSha256']
         assert run['files']['capacity-result.json'] == recorded['resultSha256']
         assert hashlib.sha256((HERE / 'capacity-independent.json').read_bytes()).hexdigest() == run['files']['capacity-independent.json']
+    synthetic = data.get('completedSyntheticExperiments')
+    if synthetic:
+        scan = synthetic['scanPressure']
+        manifest = json.loads((REPO / scan['summaryPath']).read_text(encoding='utf-8'))
+        assert hashlib.sha256((REPO / scan['summaryPath']).read_bytes()).hexdigest() == scan['summarySha256']
+        assert hashlib.sha256((HERE / 'scan-pressure.cjs').read_bytes()).hexdigest() == manifest['plan']['driverSha256']
+        assert scan['replication'] == manifest['replication']
+        assert len(scan['records']) == len(manifest['records']) == 8
+        for projected, recorded in zip(scan['records'], manifest['records']):
+            actual = json.loads((REPO / projected['path']).read_text(encoding='utf-8'))
+            assert hashlib.sha256((REPO / projected['path']).read_bytes()).hexdigest() == recorded['sha256'] == projected['sha256']
+            assert projected['state'] == actual['state'] == recorded['state']
+            assert projected['scanElapsedMs'] == actual['metrics']['scanElapsedMs']
+            assert projected['sampledMaxRssKiB'] == actual['metrics']['maxRssKiB']
+            assert projected['eligible'] == actual['counts']['eligible']
+        contamination = synthetic['contamination']
+        actual = json.loads((REPO / contamination['resultPath']).read_text(encoding='utf-8'))
+        receipt = json.loads((REPO / contamination['runReceiptPath']).read_text(encoding='utf-8'))
+        assert hashlib.sha256((REPO / contamination['resultPath']).read_bytes()).hexdigest() == contamination['resultFileSha256'] == receipt['resultFileSha256']
+        assert hashlib.sha256((REPO / contamination['runReceiptPath']).read_bytes()).hexdigest() == contamination['runReceiptSha256']
+        assert actual['resultSha256'] == contamination['resultBodyFingerprint'] == json.loads(receipt['stdout'])['resultSha256']
+        assert len(actual['cases']) == contamination['protocolCases'] == 15
+        assert len(actual['unexpectedExceptions']) == contamination['unexpectedExceptions'] == 0
+        assert hashlib.sha256((HERE / 'DATA_CONTAMINATION-guarded.md').read_bytes()).hexdigest() == receipt['reportFileSha256']
+        revision = json.loads((HERE / 'data-contamination-tool-revision.json').read_text(encoding='utf-8'))
+        assert hashlib.sha256((HERE / 'data-contamination-study.cjs').read_bytes()).hexdigest() == revision['currentScriptSha256'] == actual['scriptSha256'] == receipt['scriptSha256']
+        archived = (HERE / revision['originalScriptArchive']).read_bytes()
+        assert hashlib.sha256(archived).hexdigest() == revision['originalScriptArchiveSha256']
+        assert hashlib.sha256(gzip.decompress(archived)).hexdigest() == revision['originalScriptSha256']
+        for key, digest in [('oldResultFile', 'oldResultSha256'), ('oldRunReceiptFile', 'oldReceiptSha256')]:
+            assert hashlib.sha256((HERE / revision[key]).read_bytes()).hexdigest() == revision[digest]
     return len(paths)
 
 
@@ -95,10 +129,10 @@ def render(data):
     for e in data['evidenceCatalog']:
         target = link(e['id'], e['path']) if 'path' in e else '[' + e['id'] + '](' + e['url'] + ')'
         out.append('- ' + target + '（' + e['kind'] + '）：' + e['summary'])
-    out += ['', '## 原80项当前进度', '', '|原项|名称|任务状态|工程|实验|数据|真实外部条件|', '|---|---|---|---|---|---|---|']
+    out += ['', '## 原80项当前进度', '', '|原项|名称|任务状态|已验收条件/原条件|工程|实验|数据|真实外部条件|', '|---|---|---|---|---|---|---|---|']
     for row in data['items']:
         blocks = '；'.join(b['owner'] + '：' + b['reason'] for b in row['externalBlockers']) or '未登记已证外阻；不得因尚未核实而虚构阻塞'
-        out.append('|' + '|'.join(cell(x) for x in [row['originalNumber'], row['title'], row['taskState'], row['engineeringStatus'], row['experimentStatus'], row['dataStatus']['status'], blocks]) + '|')
+        out.append('|' + '|'.join(cell(x) for x in [row['originalNumber'], row['title'], row['taskState'], str(sum(c['verification'] == '已验收' for c in row['acceptanceConditions'])) + '/' + str(len(row['acceptanceConditions'])), row['engineeringStatus'], row['experimentStatus'], row['dataStatus']['status'], blocks]) + '|')
     out += ['', '## 逐条件、证据、边界与下一可执行动作', '']
     for row in data['items']:
         out += ['### ' + row['originalNumber'] + '　' + row['title'], '',
@@ -139,6 +173,19 @@ def render(data):
         out += ['', '独立复核：' + verified['implementation'] + '；主条件' + str(verified['checkedModelRows']) + '行、源比较' + str(verified['checkedSourceComparisonRows']) + '行，差异' + str(verified['mismatchCount']) + '。结果SHA256：`' + verified['resultSha256'] + '`。', '',
                 '119个前日样本均缺成交额，标记缺失而非真实零成交。两来源119个对应日期中118个原成交量不同，但本参数条件的数量上界输出差异为0；不能据此认证源独立性、精度或所有差异归因。成熟独立效果样本0，12月日线0。', '',
                 '本批详细中文解释、机器结果、独立回执与运行证据见E-CAPACITY-REPORT / RESULT / INDEPENDENT / RUN；QS/D直接复用同一合同及证据，不重复计算或另建正式工作台。']
+    synthetic = data.get('completedSyntheticExperiments')
+    if synthetic:
+        scan = synthetic['scanPressure']
+        out += ['', '## 已实际运行的合成场景（与真实市场样本分开）', '',
+                '扫描压力：' + str(scan['completed']) + '个指定case完成，' + str(scan['failed']) + '失败。' + scan['interpretation'], '',
+                '|扫描case|证券数|原eligible|扫描毫秒|采样时点以前最大RSS MiB|', '|---|---|---|---|---|']
+        for case in scan['records']:
+            out.append('|' + '|'.join(str(x) for x in [case['case'], case['n'], case['eligible'], f"{case['scanElapsedMs']:.1f}", f"{case['sampledMaxRssKiB'] / 1024:.1f}"]) + '|')
+        contamination = synthetic['contamination']
+        out += ['', '污染实验：guarded轮' + str(contamination['protocolCases']) + 'case（1基线+14指定扰动），' + str(contamination['challengedPerturbations']) + '/14至少一层拒绝、当时不可用或零容量；意外异常' + str(contamination['unexpectedExceptions']) + '。唯一未识破的合成例为数值乘100仍称“股”，不宣称真实供应商发生污染。', '',
+                contamination['interpretation'], '',
+                'guarded结果体指纹：`' + contamination['resultBodyFingerprint'] + '`；旧结果体指纹：`' + contamination['oldRunRetained']['resultBodyFingerprint'] + '`。旧脚本压缩归档、旧结果/回执与新脚本修复说明均绑定hash；本检查只核对已保存证据，不重跑场景。', '',
+                '当前已签认明确子条件共' + str(sum(c['verification'] == '已验收' for row in data['items'] for c in row['acceptanceConditions'])) + '个：本批原61的涨/跌模拟、耗时及采样资源检查，以及原64的缺时点/单位/复权/重复证券/价格模拟；全部452条件保留，整61/64/73及其他整项均未签收。正式策略集中触发、任务积压、旧快照过期和自动回归调度接入仍需补证。']
     out += ['', '## 执行与安全约束', '']
     out.extend('- ' + x for x in data['executionRules'])
     out += ['', '全部继承的安全约束：', '']
@@ -165,7 +212,7 @@ def main():
         DOC.write_text(expected, encoding='utf-8')
     else:
         assert DOC.read_text(encoding='utf-8') == expected, 'Markdown projection drift; update JSON then --write'
-    print(json.dumps({'originalItems':80, 'explicitConditions':sum(len(x['acceptanceConditions']) for x in data['items']), 'assetPathsExist':count, 'wholeItemsClaimedAccepted':sum(x['wholeItemAccepted'] for x in data['items']), 'marketComputationsExecutedByThisValidator':0, 'projectionConsistent':True}, ensure_ascii=False))
+    print(json.dumps({'originalItems':80, 'explicitConditions':sum(len(x['acceptanceConditions']) for x in data['items']), 'assetPathsExist':count, 'wholeItemsClaimedAccepted':sum(x['wholeItemAccepted'] for x in data['items']), 'conditionsClaimedAccepted':sum(c['verification'] == '已验收' for x in data['items'] for c in x['acceptanceConditions']), 'marketComputationsExecutedByThisValidator':0, 'projectionConsistent':True}, ensure_ascii=False))
 
 
 if __name__ == '__main__':
