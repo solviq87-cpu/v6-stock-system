@@ -1,6 +1,6 @@
 'use strict';
 // Explicit, bounded, account-free diagnostic. Never starts a poller or activates a production feed.
-const fs = require('node:fs');
+const {readBoundedJson}=require('./bounded-evidence-json');
 const { createPublicMarket,safeClock,quoteClock,summarizePublicQuoteFailure } = require('./public-market');
 const { validateSnapshot } = require('./parallel-market');
 const links = require('./stock-provider-links');
@@ -90,9 +90,7 @@ function readPublicQuoteProbe(file, now = Date.now()) {
   const empty = { status: 'unconfigured', canTrade: false, verifiedLive: false, sources: [], pageLinks: [] };
   if (!file) return empty;
   try {
-    const stat = fs.lstatSync(file);
-    if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 1024 * 1024) throw Error('file');
-    return projectProbe(JSON.parse(fs.readFileSync(file, 'utf8')), now);
+    return projectProbe(readBoundedJson(file,{maxBytes:1024*1024}), now);
   } catch { return { ...empty, status: 'invalid' }; }
 }
 module.exports = { probePublicQuotes, projectProbe, readPublicQuoteProbe };

@@ -1,6 +1,6 @@
 'use strict';
 // Separate research backup bank: no accounts, orders, credentials or arbitrary URLs.
-const fs = require('node:fs');
+const {readBoundedJson}=require('./bounded-evidence-json');
 const catalog = require('../../config/six-photo-sources.json');
 const entries = new Map(catalog.entries.map(e => [e.id, e]));
 const finite = x => typeof x === 'number' && Number.isFinite(x);
@@ -149,14 +149,14 @@ function buildBank(report, now=Date.now()) {
         if(e.provider!=='akshare'||!c||c.schemaVersion!==1||c.purpose!=='research-only'||c.upstream!==e.upstream||c.frequencyRequested!==frequency||c.adjustmentRequested!=='none'||c.sourceTimeKind!==kind||c.canTrade!==false||!['adjustmentVerified','volumeUnit','amountUnit','delayed','delayMs','sourceTimeVerified','originalQuoteAt'].every(k=>c[k]===null)||c.sourceTimeField!==null&&(!['日期','时间','date','day'].includes(c.sourceTimeField)||!s.data.columns?.includes(c.sourceTimeField)))throw Error('unverified-contract');
         dataContract={schemaVersion:1,purpose:'research-only',upstream:e.upstream,frequencyRequested:frequency,adjustmentRequested:'none',adjustmentVerified:null,volumeUnit:null,amountUnit:null,delayed:null,delayMs:null,sourceTimeField:c.sourceTimeField,sourceTimeKind:kind,sourceTimeVerified:null,originalQuoteAt:null,canTrade:false};
       }
-      return {...basic,status:'research-backup',instrument,records,dataContract,adjustment:['daily','minute'].includes(e.kind)?'unadjusted-requested':null,unitStatus:'provider-native-unverified',frequency:e.kind==='minute'?'5min':e.kind==='daily'?'1d':null,retainedRows:records.length,truncated:s.data.truncated===true};
+      return {...basic,status:'research-backup',instrument:{kind:instrument.kind,code:instrument.code},records,dataContract,adjustment:['daily','minute'].includes(e.kind)?'unadjusted-requested':null,unitStatus:'provider-native-unverified',frequency:e.kind==='minute'?'5min':e.kind==='daily'?'1d':null,retainedRows:records.length,truncated:s.data.truncated===true};
     }catch{return {...basic,status:'data-invalid'};}
   });
   return {status:now-report.generatedAt>86400000?'expired':'research-bank',code:report.code,generatedAt:report.generatedAt,canTrade:false,verifiedLive:false,paidServicesUsed:false,sources,availableCount:sources.filter(s=>s.status==='research-backup').length};
 }
 function readSixPhotoBank(file,now=Date.now()) {
   const empty={status:'unconfigured',canTrade:false,verifiedLive:false,sources:[],availableCount:0};if(!file)return empty;
-  try{const stat=fs.lstatSync(file);if(!stat.isFile()||stat.isSymbolicLink()||stat.size>8*1024*1024)throw Error('file');return buildBank(JSON.parse(fs.readFileSync(file,'utf8')),now);}catch{return {...empty,status:'invalid'};}
+  try{return buildBank(readBoundedJson(file,{maxBytes:8*1024*1024}),now);}catch{return {...empty,status:'invalid'};}
 }
 function selectBackup(bank,{kind,code,adjustment='unadjusted-requested',frequency,excludeUpstreams=[],now=Date.now()}={}) {
   if(!['research-bank','expired'].includes(bank?.status)||!Array.isArray(bank.sources)||!Array.isArray(excludeUpstreams)||

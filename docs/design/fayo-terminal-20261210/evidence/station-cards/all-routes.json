@@ -1,0 +1,7823 @@
+{
+  "scope": "isolated real HTTP/native routes; not production, physical devices or whole business certification",
+  "routes": [
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "pulse/overview",
+      "cards": 44,
+      "unmigrated": [],
+      "ids": [
+        "pulse/overview:view:1",
+        "pulse/overview:view:2",
+        "pulse/overview:view:3",
+        "pulse/overview:view:4",
+        "pulse/overview:view:5",
+        "pulse/overview:view:42",
+        "pulse/overview:view:43",
+        "pulse/overview:view:44",
+        "pulse/overview:view:6",
+        "pulse/overview:view:7",
+        "pulse/overview:view:8",
+        "pulse/overview:view:9",
+        "pulse/overview:view:10",
+        "pulse/overview:view:11",
+        "pulse/overview:view:12",
+        "pulse/overview:view:13",
+        "pulse/overview:view:14",
+        "pulse/overview:view:15",
+        "pulse/overview:view:16",
+        "pulse/overview:view:17",
+        "pulse/overview:view:18",
+        "pulse/overview:view:19",
+        "pulse/overview:view:20",
+        "pulse/overview:view:21",
+        "pulse/overview:view:22",
+        "pulse/overview:view:23",
+        "pulse/overview:view:24",
+        "pulse/overview:view:25",
+        "pulse/overview:view:26",
+        "pulse/overview:view:27",
+        "pulse/overview:view:28",
+        "pulse/overview:view:29",
+        "pulse/overview:view:30",
+        "pulse/overview:view:31",
+        "pulse/overview:view:32",
+        "pulse/overview:view:33",
+        "pulse/overview:view:34",
+        "pulse/overview:view:35",
+        "pulse/overview:view:36",
+        "pulse/overview:view:37",
+        "pulse/overview:view:38",
+        "pulse/overview:view:39",
+        "pulse/overview:view:40",
+        "pulse/overview:view:41"
+      ],
+      "kinds": [
+        "market",
+        "opportunity",
+        "risk",
+        "sector",
+        "funds",
+        "resonance",
+        "stock",
+        "delivery",
+        "performance",
+        "health"
+      ],
+      "shadow": 0,
+      "buttons": 108,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "pulse/market-overview",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "pulse/market-overview:view:1",
+        "pulse/market-overview:view:2",
+        "pulse/market-overview:view:3"
+      ],
+      "kinds": [
+        "market"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "pulse/sectors",
+      "cards": 11,
+      "unmigrated": [],
+      "ids": [
+        "pulse/sectors:view:1",
+        "pulse/sectors:view:2",
+        "pulse/sectors:view:3",
+        "pulse/sectors:view:4",
+        "pulse/sectors:view:5",
+        "pulse/sectors:view:6",
+        "pulse/sectors:view:7",
+        "pulse/sectors:view:8",
+        "pulse/sectors:view:9",
+        "pulse/sectors:view:10",
+        "pulse/sectors:view:11"
+      ],
+      "kinds": [
+        "sector"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "pulse/etf",
+      "cards": 5,
+      "unmigrated": [],
+      "ids": [
+        "pulse/etf:view:1",
+        "pulse/etf:view:2",
+        "pulse/etf:view:3",
+        "pulse/etf:view:4",
+        "pulse/etf:view:5"
+      ],
+      "kinds": [
+        "market"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "pulse/events",
+      "cards": 5,
+      "unmigrated": [],
+      "ids": [
+        "pulse/events:view:1",
+        "pulse/events:view:2",
+        "pulse/events:view:3",
+        "pulse/events:view:4",
+        "pulse/events:view:5"
+      ],
+      "kinds": [
+        "news"
+      ],
+      "shadow": 0,
+      "buttons": 2,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "opportunities/ranked",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/ranked:view:1",
+        "opportunities/ranked:view:2",
+        "opportunities/ranked:view:3"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 30,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "pulse/stock",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "pulse/stock:view:1"
+      ],
+      "kinds": [
+        "stock"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/strategies",
+      "cards": 12,
+      "unmigrated": [],
+      "ids": [
+        "lab/strategies:view:1",
+        "lab/strategies:view:2",
+        "lab/strategies:view:3",
+        "lab/strategies:view:4",
+        "lab/strategies:view:5",
+        "lab/strategies:view:6",
+        "lab/strategies:view:7",
+        "lab/strategies:view:9",
+        "lab/strategies:view:10",
+        "lab/strategies:view:11",
+        "lab/strategies:view:12",
+        "lab/strategies:view:8"
+      ],
+      "kinds": [
+        "strategy"
+      ],
+      "shadow": 0,
+      "buttons": 14,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/models",
+      "cards": 56,
+      "unmigrated": [],
+      "ids": [
+        "lab/models:view:1",
+        "lab/models:view:2",
+        "lab/models:view:4",
+        "lab/models:view:5",
+        "lab/models:view:6",
+        "lab/models:view:7",
+        "lab/models:view:8",
+        "lab/models:view:9",
+        "lab/models:view:10",
+        "lab/models:view:11",
+        "lab/models:view:12",
+        "lab/models:view:13",
+        "lab/models:view:14",
+        "lab/models:view:15",
+        "lab/models:view:16",
+        "lab/models:view:17",
+        "lab/models:view:18",
+        "lab/models:view:19",
+        "lab/models:view:20",
+        "lab/models:view:21",
+        "lab/models:view:22",
+        "lab/models:view:23",
+        "lab/models:view:24",
+        "lab/models:view:25",
+        "lab/models:view:26",
+        "lab/models:view:27",
+        "lab/models:view:28",
+        "lab/models:view:29",
+        "lab/models:view:30",
+        "lab/models:view:31",
+        "lab/models:view:32",
+        "lab/models:view:33",
+        "lab/models:view:34",
+        "lab/models:view:35",
+        "lab/models:view:36",
+        "lab/models:view:37",
+        "lab/models:view:38",
+        "lab/models:view:39",
+        "lab/models:view:40",
+        "lab/models:view:41",
+        "lab/models:view:42",
+        "lab/models:view:43",
+        "lab/models:view:44",
+        "lab/models:view:45",
+        "lab/models:view:46",
+        "lab/models:view:47",
+        "lab/models:view:48",
+        "lab/models:view:49",
+        "lab/models:view:50",
+        "lab/models:view:51",
+        "lab/models:view:52",
+        "lab/models:view:53",
+        "lab/models:view:54",
+        "lab/models:view:55",
+        "lab/models:view:56",
+        "lab/models:view:3"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 9,
+      "links": 195,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/backtest",
+      "cards": 7,
+      "unmigrated": [],
+      "ids": [
+        "lab/backtest:view:1",
+        "lab/backtest:view:2",
+        "lab/backtest:view:3",
+        "lab/backtest:view:4",
+        "lab/backtest:view:7",
+        "lab/backtest:view:5",
+        "lab/backtest:view:6"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 21,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "pulse/review",
+      "cards": 12,
+      "unmigrated": [],
+      "ids": [
+        "pulse/review:view:1",
+        "pulse/review:view:2",
+        "pulse/review:view:3",
+        "pulse/review:view:4",
+        "pulse/review:view:5",
+        "pulse/review:view:6",
+        "pulse/review:view:7",
+        "pulse/review:view:8",
+        "pulse/review:view:9",
+        "pulse/review:view:10",
+        "pulse/review:view:11",
+        "pulse/review:view:12"
+      ],
+      "kinds": [
+        "performance"
+      ],
+      "shadow": 0,
+      "buttons": 10,
+      "links": 6,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "assets/holdings",
+      "cards": 7,
+      "unmigrated": [],
+      "ids": [
+        "assets/holdings:view:1",
+        "assets/holdings:view:2",
+        "assets/holdings:view:3",
+        "assets/holdings:view:4",
+        "assets/holdings:view:5",
+        "assets/holdings:view:6",
+        "assets/holdings:view:7"
+      ],
+      "kinds": [
+        "account"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "assets/risk",
+      "cards": 8,
+      "unmigrated": [],
+      "ids": [
+        "assets/risk:view:1",
+        "assets/risk:view:2",
+        "assets/risk:view:3",
+        "assets/risk:view:4",
+        "assets/risk:view:5",
+        "assets/risk:view:6",
+        "assets/risk:view:7",
+        "assets/risk:view:8"
+      ],
+      "kinds": [
+        "risk"
+      ],
+      "shadow": 0,
+      "buttons": 12,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "assets/paper",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "assets/paper:view:1",
+        "assets/paper:view:2",
+        "assets/paper:view:3",
+        "assets/paper:view:4"
+      ],
+      "kinds": [
+        "account"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "inbox/all",
+      "cards": 5,
+      "unmigrated": [],
+      "ids": [
+        "inbox/all:view:1",
+        "inbox/all:view:2",
+        "inbox/all:view:3",
+        "inbox/all:view:4",
+        "inbox/all:view:5"
+      ],
+      "kinds": [
+        "news"
+      ],
+      "shadow": 0,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/sources",
+      "cards": 8,
+      "unmigrated": [],
+      "ids": [
+        "lab/sources:view:1",
+        "lab/sources:view:2",
+        "lab/sources:view:3",
+        "lab/sources:view:4",
+        "lab/sources:view:5",
+        "lab/sources:view:6",
+        "lab/sources:view:7",
+        "lab/sources:view:8"
+      ],
+      "kinds": [
+        "health"
+      ],
+      "shadow": 0,
+      "buttons": 13,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "settings/diagnostics",
+      "cards": 21,
+      "unmigrated": [],
+      "ids": [
+        "settings/diagnostics:view:1",
+        "settings/diagnostics:view:2",
+        "settings/diagnostics:view:3",
+        "settings/diagnostics:view:4",
+        "settings/diagnostics:view:5",
+        "settings/diagnostics:view:6",
+        "settings/diagnostics:view:7",
+        "settings/diagnostics:view:8",
+        "settings/diagnostics:view:9",
+        "settings/diagnostics:view:10",
+        "settings/diagnostics:view:11",
+        "settings/diagnostics:view:12",
+        "settings/diagnostics:view:13",
+        "settings/diagnostics:view:14",
+        "settings/diagnostics:view:15",
+        "settings/diagnostics:view:16",
+        "settings/diagnostics:view:17",
+        "settings/diagnostics:view:18",
+        "settings/diagnostics:view:19",
+        "settings/diagnostics:view:20",
+        "settings/diagnostics:view:21"
+      ],
+      "kinds": [
+        "health"
+      ],
+      "shadow": 0,
+      "buttons": 2,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "pulse/global",
+      "cards": 9,
+      "unmigrated": [],
+      "ids": [
+        "pulse/global:view:1",
+        "pulse/global:view:2",
+        "pulse/global:view:3",
+        "pulse/global:view:4",
+        "pulse/global:view:5",
+        "pulse/global:view:6",
+        "pulse/global:view:7",
+        "pulse/global:view:8",
+        "pulse/global:view:9"
+      ],
+      "kinds": [
+        "market"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "pulse/chart",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "pulse/chart:view:1"
+      ],
+      "kinds": [
+        "stock"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "opportunities/all",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/all:view:1",
+        "opportunities/all:view:3"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 39,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "opportunities/quant",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/quant:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "opportunities/auction",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/auction:view:1",
+        "opportunities/auction:view:2",
+        "opportunities/auction:view:3",
+        "opportunities/auction:view:4"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 33,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "opportunities/intraday",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/intraday:view:1",
+        "opportunities/intraday:view:2"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 47,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "opportunities/relay-first",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/relay-first:view:1",
+        "opportunities/relay-first:view:2"
+      ],
+      "kinds": [
+        "pattern"
+      ],
+      "shadow": 0,
+      "buttons": 8,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "opportunities/relay-second",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/relay-second:view:1",
+        "opportunities/relay-second:view:2"
+      ],
+      "kinds": [
+        "pattern"
+      ],
+      "shadow": 0,
+      "buttons": 8,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "opportunities/relay-next",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/relay-next:view:1"
+      ],
+      "kinds": [
+        "pattern"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "opportunities/movement",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/movement:view:1",
+        "opportunities/movement:view:2",
+        "opportunities/movement:view:3"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 33,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "opportunities/conditions",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/conditions:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "opportunities/focused",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/focused:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "opportunities/matches",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/matches:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "opportunities/trend",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/trend:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "opportunities/ztpre",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/ztpre:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "opportunities/scan",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/scan:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "opportunities/steady",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/steady:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "opportunities/smallyang",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/smallyang:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "opportunities/pre",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/pre:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "opportunities/buzhang",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/buzhang:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "opportunities/limits",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/limits:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "opportunities/wash",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/wash:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "opportunities/preseal",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/preseal:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "opportunities/shortline",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/shortline:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/desk",
+      "cards": 9,
+      "unmigrated": [],
+      "ids": [
+        "lab/desk:view:1",
+        "lab/desk:view:2",
+        "lab/desk:view:3",
+        "lab/desk:view:4",
+        "lab/desk:view:5",
+        "lab/desk:view:6",
+        "lab/desk:view:7",
+        "lab/desk:view:8",
+        "lab/desk:view:9"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 11,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/records",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "lab/records:view:1",
+        "lab/records:view:2",
+        "lab/records:view:3"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 29,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/memory",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "lab/memory:view:1",
+        "lab/memory:view:2",
+        "lab/memory:view:3"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 4,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "pulse/plans",
+      "cards": 10,
+      "unmigrated": [],
+      "ids": [
+        "pulse/plans:view:1",
+        "pulse/plans:view:2",
+        "pulse/plans:view:3",
+        "pulse/plans:view:4",
+        "pulse/plans:view:5",
+        "pulse/plans:view:6",
+        "pulse/plans:view:7",
+        "pulse/plans:view:8",
+        "pulse/plans:view:9",
+        "pulse/plans:view:10"
+      ],
+      "kinds": [
+        "market"
+      ],
+      "shadow": 0,
+      "buttons": 8,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/shortline-overview",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-overview:view:1",
+        "lab/shortline-overview:view:2",
+        "lab/shortline-overview:shadow:1"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 4,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/shortline-new",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-new:view:1",
+        "lab/shortline-new:view:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/shortline-checks",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-checks:view:1",
+        "lab/shortline-checks:view:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/shortline-library",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-library:view:1",
+        "lab/shortline-library:view:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 8,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/shortline-versions",
+      "cards": 10,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-versions:view:1",
+        "lab/shortline-versions:view:2",
+        "lab/shortline-versions:shadow:1",
+        "lab/shortline-versions:shadow:2",
+        "lab/shortline-versions:shadow:3",
+        "lab/shortline-versions:shadow:4",
+        "lab/shortline-versions:shadow:5",
+        "lab/shortline-versions:shadow:6",
+        "lab/shortline-versions:shadow:7",
+        "lab/shortline-versions:shadow:8"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 4,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/shortline-settings",
+      "cards": 6,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-settings:view:1",
+        "lab/shortline-settings:view:2",
+        "lab/shortline-settings:shadow:1",
+        "lab/shortline-settings:shadow:2",
+        "lab/shortline-settings:shadow:3",
+        "lab/shortline-settings:shadow:4"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 10,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/shortline-dictionary",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-dictionary:view:1",
+        "lab/shortline-dictionary:view:2",
+        "lab/shortline-dictionary:shadow:1"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/shortline-structure",
+      "cards": 8,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-structure:view:1",
+        "lab/shortline-structure:view:2",
+        "lab/shortline-structure:shadow:1",
+        "lab/shortline-structure:shadow:2",
+        "lab/shortline-structure:shadow:3",
+        "lab/shortline-structure:shadow:4",
+        "lab/shortline-structure:shadow:5",
+        "lab/shortline-structure:shadow:6"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/shortline-pressure",
+      "cards": 5,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-pressure:view:1",
+        "lab/shortline-pressure:view:2",
+        "lab/shortline-pressure:shadow:1",
+        "lab/shortline-pressure:shadow:2",
+        "lab/shortline-pressure:shadow:3"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/evolution",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "lab/evolution:view:1",
+        "lab/evolution:view:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/shortline-backtest",
+      "cards": 6,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-backtest:view:1",
+        "lab/shortline-backtest:view:2",
+        "lab/shortline-backtest:shadow:1",
+        "lab/shortline-backtest:shadow:2",
+        "lab/shortline-backtest:shadow:3",
+        "lab/shortline-backtest:shadow:4"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 13,
+      "links": 1,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/shortline-import",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-import:view:1",
+        "lab/shortline-import:view:2",
+        "lab/shortline-import:shadow:1",
+        "lab/shortline-import:shadow:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 4,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "pulse/review-details",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "pulse/review-details:view:1",
+        "pulse/review-details:view:2",
+        "pulse/review-details:view:3",
+        "pulse/review-details:view:4"
+      ],
+      "kinds": [
+        "performance"
+      ],
+      "shadow": 0,
+      "buttons": 9,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "pulse/auction-review",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "pulse/auction-review:view:1",
+        "pulse/auction-review:view:2",
+        "pulse/auction-review:view:3"
+      ],
+      "kinds": [
+        "performance"
+      ],
+      "shadow": 0,
+      "buttons": 2,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "assets/daily-review",
+      "cards": 5,
+      "unmigrated": [],
+      "ids": [
+        "assets/daily-review:view:1",
+        "assets/daily-review:view:2",
+        "assets/daily-review:view:3",
+        "assets/daily-review:view:4",
+        "assets/daily-review:view:5"
+      ],
+      "kinds": [
+        "performance"
+      ],
+      "shadow": 0,
+      "buttons": 12,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/learning",
+      "cards": 7,
+      "unmigrated": [],
+      "ids": [
+        "lab/learning:view:1",
+        "lab/learning:view:2",
+        "lab/learning:view:3",
+        "lab/learning:view:4",
+        "lab/learning:view:5",
+        "lab/learning:view:6",
+        "lab/learning:view:7"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 10,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "assets/closure",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "assets/closure:view:1",
+        "assets/closure:view:2"
+      ],
+      "kinds": [
+        "account"
+      ],
+      "shadow": 0,
+      "buttons": 2,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/shortline-trades",
+      "cards": 7,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-trades:view:1",
+        "lab/shortline-trades:view:2",
+        "lab/shortline-trades:shadow:1",
+        "lab/shortline-trades:shadow:2",
+        "lab/shortline-trades:shadow:3",
+        "lab/shortline-trades:shadow:4",
+        "lab/shortline-trades:shadow:5"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 10,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/shortline-review",
+      "cards": 6,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-review:view:1",
+        "lab/shortline-review:view:2",
+        "lab/shortline-review:shadow:1",
+        "lab/shortline-review:shadow:2",
+        "lab/shortline-review:shadow:3",
+        "lab/shortline-review:shadow:4"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 14,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/shortline-mistakes",
+      "cards": 7,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-mistakes:view:1",
+        "lab/shortline-mistakes:view:2",
+        "lab/shortline-mistakes:shadow:1",
+        "lab/shortline-mistakes:shadow:2",
+        "lab/shortline-mistakes:shadow:3",
+        "lab/shortline-mistakes:shadow:4",
+        "lab/shortline-mistakes:shadow:5"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 8,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/shortline-journal",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-journal:view:1",
+        "lab/shortline-journal:view:2",
+        "lab/shortline-journal:shadow:1",
+        "lab/shortline-journal:shadow:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 6,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/shortline-setup",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-setup:view:1",
+        "lab/shortline-setup:view:2",
+        "lab/shortline-setup:shadow:1",
+        "lab/shortline-setup:shadow:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 13,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "inbox/assistant",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "inbox/assistant:view:1",
+        "inbox/assistant:view:2",
+        "inbox/assistant:view:3",
+        "inbox/assistant:view:4"
+      ],
+      "kinds": [
+        "news"
+      ],
+      "shadow": 0,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "inbox/alerts",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "inbox/alerts:view:1",
+        "inbox/alerts:view:2",
+        "inbox/alerts:view:3",
+        "inbox/alerts:view:4"
+      ],
+      "kinds": [
+        "news"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "inbox/signals",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "inbox/signals:view:1",
+        "inbox/signals:view:2",
+        "inbox/signals:view:3",
+        "inbox/signals:view:4"
+      ],
+      "kinds": [
+        "news"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "lab/evidence",
+      "cards": 6,
+      "unmigrated": [],
+      "ids": [
+        "lab/evidence:view:1",
+        "lab/evidence:view:2",
+        "lab/evidence:view:3",
+        "lab/evidence:view:4",
+        "lab/evidence:view:5",
+        "lab/evidence:view:6"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 6,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "inbox/push",
+      "cards": 8,
+      "unmigrated": [],
+      "ids": [
+        "inbox/push:view:1",
+        "inbox/push:view:2",
+        "inbox/push:view:3",
+        "inbox/push:view:4",
+        "inbox/push:view:5",
+        "inbox/push:view:6",
+        "inbox/push:view:7",
+        "inbox/push:view:8"
+      ],
+      "kinds": [
+        "delivery"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "inbox/compose",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "inbox/compose:view:1",
+        "inbox/compose:view:2"
+      ],
+      "kinds": [
+        "delivery"
+      ],
+      "shadow": 0,
+      "buttons": 2,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "assets/authority",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "assets/authority:view:1",
+        "assets/authority:view:2",
+        "assets/authority:view:3"
+      ],
+      "kinds": [
+        "risk"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "assets/ledger",
+      "cards": 17,
+      "unmigrated": [],
+      "ids": [
+        "assets/ledger:view:1",
+        "assets/ledger:view:2",
+        "assets/ledger:view:3",
+        "assets/ledger:view:4",
+        "assets/ledger:view:5",
+        "assets/ledger:view:6",
+        "assets/ledger:view:7",
+        "assets/ledger:view:8",
+        "assets/ledger:view:9",
+        "assets/ledger:view:10",
+        "assets/ledger:view:11",
+        "assets/ledger:view:12",
+        "assets/ledger:view:13",
+        "assets/ledger:view:14",
+        "assets/ledger:view:15",
+        "assets/ledger:view:16",
+        "assets/ledger:view:17"
+      ],
+      "kinds": [
+        "account"
+      ],
+      "shadow": 0,
+      "buttons": 0,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "assets/overview",
+      "cards": 21,
+      "unmigrated": [],
+      "ids": [
+        "assets/overview:view:1",
+        "assets/overview:view:2",
+        "assets/overview:view:3",
+        "assets/overview:view:4",
+        "assets/overview:view:5",
+        "assets/overview:view:6",
+        "assets/overview:view:7",
+        "assets/overview:view:8",
+        "assets/overview:view:9",
+        "assets/overview:view:10",
+        "assets/overview:view:11",
+        "assets/overview:view:12",
+        "assets/overview:view:13",
+        "assets/overview:view:14",
+        "assets/overview:view:15",
+        "assets/overview:view:16",
+        "assets/overview:view:17",
+        "assets/overview:view:19",
+        "assets/overview:view:20",
+        "assets/overview:view:21",
+        "assets/overview:view:18"
+      ],
+      "kinds": [
+        "account",
+        "risk"
+      ],
+      "shadow": 0,
+      "buttons": 12,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "assets/history",
+      "cards": 5,
+      "unmigrated": [],
+      "ids": [
+        "assets/history:view:1",
+        "assets/history:view:2",
+        "assets/history:view:3",
+        "assets/history:view:4",
+        "assets/history:view:5"
+      ],
+      "kinds": [
+        "account"
+      ],
+      "shadow": 0,
+      "buttons": 0,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "settings/preferences",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "settings/preferences:view:1"
+      ],
+      "kinds": [
+        "settings"
+      ],
+      "shadow": 0,
+      "buttons": 6,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "settings/channels",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "settings/channels:view:1",
+        "settings/channels:view:2"
+      ],
+      "kinds": [
+        "settings"
+      ],
+      "shadow": 0,
+      "buttons": 23,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "settings/devices",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "settings/devices:view:1",
+        "settings/devices:view:2",
+        "settings/devices:view:3",
+        "settings/devices:view:4"
+      ],
+      "kinds": [
+        "settings"
+      ],
+      "shadow": 0,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "settings/security",
+      "cards": 6,
+      "unmigrated": [],
+      "ids": [
+        "settings/security:view:1",
+        "settings/security:view:2",
+        "settings/security:view:3",
+        "settings/security:view:4",
+        "settings/security:view:5",
+        "settings/security:view:6"
+      ],
+      "kinds": [
+        "settings"
+      ],
+      "shadow": 0,
+      "buttons": 23,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "settings/source",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "settings/source:view:1",
+        "settings/source:view:2"
+      ],
+      "kinds": [
+        "settings"
+      ],
+      "shadow": 0,
+      "buttons": 4,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "route": "settings/release",
+      "cards": 8,
+      "unmigrated": [],
+      "ids": [
+        "settings/release:view:1",
+        "settings/release:view:2",
+        "settings/release:view:3",
+        "settings/release:view:4",
+        "settings/release:view:5",
+        "settings/release:view:6",
+        "settings/release:view:7",
+        "settings/release:view:8"
+      ],
+      "kinds": [
+        "health"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "pulse/overview",
+      "cards": 44,
+      "unmigrated": [],
+      "ids": [
+        "pulse/overview:view:1",
+        "pulse/overview:view:2",
+        "pulse/overview:view:3",
+        "pulse/overview:view:4",
+        "pulse/overview:view:5",
+        "pulse/overview:view:42",
+        "pulse/overview:view:43",
+        "pulse/overview:view:44",
+        "pulse/overview:view:6",
+        "pulse/overview:view:7",
+        "pulse/overview:view:8",
+        "pulse/overview:view:9",
+        "pulse/overview:view:10",
+        "pulse/overview:view:11",
+        "pulse/overview:view:12",
+        "pulse/overview:view:13",
+        "pulse/overview:view:14",
+        "pulse/overview:view:15",
+        "pulse/overview:view:16",
+        "pulse/overview:view:17",
+        "pulse/overview:view:18",
+        "pulse/overview:view:19",
+        "pulse/overview:view:20",
+        "pulse/overview:view:21",
+        "pulse/overview:view:22",
+        "pulse/overview:view:23",
+        "pulse/overview:view:24",
+        "pulse/overview:view:25",
+        "pulse/overview:view:26",
+        "pulse/overview:view:27",
+        "pulse/overview:view:28",
+        "pulse/overview:view:29",
+        "pulse/overview:view:30",
+        "pulse/overview:view:31",
+        "pulse/overview:view:32",
+        "pulse/overview:view:33",
+        "pulse/overview:view:34",
+        "pulse/overview:view:35",
+        "pulse/overview:view:36",
+        "pulse/overview:view:37",
+        "pulse/overview:view:38",
+        "pulse/overview:view:39",
+        "pulse/overview:view:40",
+        "pulse/overview:view:41"
+      ],
+      "kinds": [
+        "market",
+        "opportunity",
+        "risk",
+        "sector",
+        "funds",
+        "resonance",
+        "stock",
+        "delivery",
+        "performance",
+        "health"
+      ],
+      "shadow": 0,
+      "buttons": 108,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "pulse/market-overview",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "pulse/market-overview:view:1",
+        "pulse/market-overview:view:2",
+        "pulse/market-overview:view:3"
+      ],
+      "kinds": [
+        "market"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "pulse/sectors",
+      "cards": 11,
+      "unmigrated": [],
+      "ids": [
+        "pulse/sectors:view:1",
+        "pulse/sectors:view:2",
+        "pulse/sectors:view:3",
+        "pulse/sectors:view:4",
+        "pulse/sectors:view:5",
+        "pulse/sectors:view:6",
+        "pulse/sectors:view:7",
+        "pulse/sectors:view:8",
+        "pulse/sectors:view:9",
+        "pulse/sectors:view:10",
+        "pulse/sectors:view:11"
+      ],
+      "kinds": [
+        "sector"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "pulse/etf",
+      "cards": 5,
+      "unmigrated": [],
+      "ids": [
+        "pulse/etf:view:1",
+        "pulse/etf:view:2",
+        "pulse/etf:view:3",
+        "pulse/etf:view:4",
+        "pulse/etf:view:5"
+      ],
+      "kinds": [
+        "market"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "pulse/events",
+      "cards": 5,
+      "unmigrated": [],
+      "ids": [
+        "pulse/events:view:1",
+        "pulse/events:view:2",
+        "pulse/events:view:3",
+        "pulse/events:view:4",
+        "pulse/events:view:5"
+      ],
+      "kinds": [
+        "news"
+      ],
+      "shadow": 0,
+      "buttons": 2,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "opportunities/ranked",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/ranked:view:1",
+        "opportunities/ranked:view:2",
+        "opportunities/ranked:view:3"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 30,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "pulse/stock",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "pulse/stock:view:1"
+      ],
+      "kinds": [
+        "stock"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/strategies",
+      "cards": 12,
+      "unmigrated": [],
+      "ids": [
+        "lab/strategies:view:1",
+        "lab/strategies:view:2",
+        "lab/strategies:view:3",
+        "lab/strategies:view:4",
+        "lab/strategies:view:5",
+        "lab/strategies:view:6",
+        "lab/strategies:view:7",
+        "lab/strategies:view:9",
+        "lab/strategies:view:10",
+        "lab/strategies:view:11",
+        "lab/strategies:view:12",
+        "lab/strategies:view:8"
+      ],
+      "kinds": [
+        "strategy"
+      ],
+      "shadow": 0,
+      "buttons": 14,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/models",
+      "cards": 56,
+      "unmigrated": [],
+      "ids": [
+        "lab/models:view:1",
+        "lab/models:view:2",
+        "lab/models:view:4",
+        "lab/models:view:5",
+        "lab/models:view:6",
+        "lab/models:view:7",
+        "lab/models:view:8",
+        "lab/models:view:9",
+        "lab/models:view:10",
+        "lab/models:view:11",
+        "lab/models:view:12",
+        "lab/models:view:13",
+        "lab/models:view:14",
+        "lab/models:view:15",
+        "lab/models:view:16",
+        "lab/models:view:17",
+        "lab/models:view:18",
+        "lab/models:view:19",
+        "lab/models:view:20",
+        "lab/models:view:21",
+        "lab/models:view:22",
+        "lab/models:view:23",
+        "lab/models:view:24",
+        "lab/models:view:25",
+        "lab/models:view:26",
+        "lab/models:view:27",
+        "lab/models:view:28",
+        "lab/models:view:29",
+        "lab/models:view:30",
+        "lab/models:view:31",
+        "lab/models:view:32",
+        "lab/models:view:33",
+        "lab/models:view:34",
+        "lab/models:view:35",
+        "lab/models:view:36",
+        "lab/models:view:37",
+        "lab/models:view:38",
+        "lab/models:view:39",
+        "lab/models:view:40",
+        "lab/models:view:41",
+        "lab/models:view:42",
+        "lab/models:view:43",
+        "lab/models:view:44",
+        "lab/models:view:45",
+        "lab/models:view:46",
+        "lab/models:view:47",
+        "lab/models:view:48",
+        "lab/models:view:49",
+        "lab/models:view:50",
+        "lab/models:view:51",
+        "lab/models:view:52",
+        "lab/models:view:53",
+        "lab/models:view:54",
+        "lab/models:view:55",
+        "lab/models:view:56",
+        "lab/models:view:3"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 9,
+      "links": 195,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/backtest",
+      "cards": 7,
+      "unmigrated": [],
+      "ids": [
+        "lab/backtest:view:1",
+        "lab/backtest:view:2",
+        "lab/backtest:view:3",
+        "lab/backtest:view:4",
+        "lab/backtest:view:7",
+        "lab/backtest:view:5",
+        "lab/backtest:view:6"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 21,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "pulse/review",
+      "cards": 10,
+      "unmigrated": [],
+      "ids": [
+        "pulse/review:view:1",
+        "pulse/review:view:13",
+        "pulse/review:view:14",
+        "pulse/review:view:15",
+        "pulse/review:view:16",
+        "pulse/review:view:17",
+        "pulse/review:view:18",
+        "pulse/review:view:19",
+        "pulse/review:view:11",
+        "pulse/review:view:12"
+      ],
+      "kinds": [
+        "performance"
+      ],
+      "shadow": 0,
+      "buttons": 212,
+      "links": 9,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "assets/holdings",
+      "cards": 7,
+      "unmigrated": [],
+      "ids": [
+        "assets/holdings:view:1",
+        "assets/holdings:view:8",
+        "assets/holdings:view:9",
+        "assets/holdings:view:10",
+        "assets/holdings:view:11",
+        "assets/holdings:view:12",
+        "assets/holdings:view:13"
+      ],
+      "kinds": [
+        "account"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "assets/risk",
+      "cards": 51,
+      "unmigrated": [],
+      "ids": [
+        "assets/risk:view:1",
+        "assets/risk:view:2",
+        "assets/risk:view:3",
+        "assets/risk:view:4",
+        "assets/risk:view:5",
+        "assets/risk:view:6",
+        "assets/risk:view:7",
+        "assets/risk:view:8",
+        "assets/risk:view:9",
+        "assets/risk:view:10",
+        "assets/risk:view:11",
+        "assets/risk:view:12",
+        "assets/risk:view:13",
+        "assets/risk:view:14",
+        "assets/risk:view:15",
+        "assets/risk:view:16",
+        "assets/risk:view:17",
+        "assets/risk:view:18",
+        "assets/risk:view:19",
+        "assets/risk:view:20",
+        "assets/risk:view:21",
+        "assets/risk:view:22",
+        "assets/risk:view:23",
+        "assets/risk:view:24",
+        "assets/risk:view:25",
+        "assets/risk:view:26",
+        "assets/risk:view:27",
+        "assets/risk:view:28",
+        "assets/risk:view:29",
+        "assets/risk:view:30",
+        "assets/risk:view:31",
+        "assets/risk:view:32",
+        "assets/risk:view:33",
+        "assets/risk:view:34",
+        "assets/risk:view:35",
+        "assets/risk:view:36",
+        "assets/risk:view:37",
+        "assets/risk:view:38",
+        "assets/risk:view:39",
+        "assets/risk:view:40",
+        "assets/risk:view:41",
+        "assets/risk:view:42",
+        "assets/risk:view:43",
+        "assets/risk:view:44",
+        "assets/risk:view:45",
+        "assets/risk:view:46",
+        "assets/risk:view:47",
+        "assets/risk:view:48",
+        "assets/risk:view:49",
+        "assets/risk:view:50",
+        "assets/risk:view:51"
+      ],
+      "kinds": [
+        "risk"
+      ],
+      "shadow": 0,
+      "buttons": 15,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "assets/paper",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "assets/paper:view:1",
+        "assets/paper:view:2",
+        "assets/paper:view:3",
+        "assets/paper:view:4"
+      ],
+      "kinds": [
+        "account"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "inbox/all",
+      "cards": 5,
+      "unmigrated": [],
+      "ids": [
+        "inbox/all:view:1",
+        "inbox/all:view:2",
+        "inbox/all:view:3",
+        "inbox/all:view:4",
+        "inbox/all:view:5"
+      ],
+      "kinds": [
+        "news"
+      ],
+      "shadow": 0,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/sources",
+      "cards": 8,
+      "unmigrated": [],
+      "ids": [
+        "lab/sources:view:1",
+        "lab/sources:view:2",
+        "lab/sources:view:3",
+        "lab/sources:view:4",
+        "lab/sources:view:5",
+        "lab/sources:view:6",
+        "lab/sources:view:7",
+        "lab/sources:view:8"
+      ],
+      "kinds": [
+        "health"
+      ],
+      "shadow": 0,
+      "buttons": 13,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "settings/diagnostics",
+      "cards": 21,
+      "unmigrated": [],
+      "ids": [
+        "settings/diagnostics:view:1",
+        "settings/diagnostics:view:2",
+        "settings/diagnostics:view:3",
+        "settings/diagnostics:view:4",
+        "settings/diagnostics:view:5",
+        "settings/diagnostics:view:6",
+        "settings/diagnostics:view:7",
+        "settings/diagnostics:view:8",
+        "settings/diagnostics:view:9",
+        "settings/diagnostics:view:10",
+        "settings/diagnostics:view:11",
+        "settings/diagnostics:view:12",
+        "settings/diagnostics:view:13",
+        "settings/diagnostics:view:14",
+        "settings/diagnostics:view:15",
+        "settings/diagnostics:view:16",
+        "settings/diagnostics:view:17",
+        "settings/diagnostics:view:18",
+        "settings/diagnostics:view:19",
+        "settings/diagnostics:view:20",
+        "settings/diagnostics:view:21"
+      ],
+      "kinds": [
+        "health"
+      ],
+      "shadow": 0,
+      "buttons": 2,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "pulse/global",
+      "cards": 9,
+      "unmigrated": [],
+      "ids": [
+        "pulse/global:view:1",
+        "pulse/global:view:2",
+        "pulse/global:view:3",
+        "pulse/global:view:4",
+        "pulse/global:view:5",
+        "pulse/global:view:6",
+        "pulse/global:view:7",
+        "pulse/global:view:8",
+        "pulse/global:view:9"
+      ],
+      "kinds": [
+        "market"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "pulse/chart",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "pulse/chart:view:1"
+      ],
+      "kinds": [
+        "stock"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "opportunities/all",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/all:view:1",
+        "opportunities/all:view:3"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 39,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "opportunities/quant",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/quant:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "opportunities/auction",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/auction:view:1",
+        "opportunities/auction:view:2",
+        "opportunities/auction:view:3",
+        "opportunities/auction:view:4"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 33,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "opportunities/intraday",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/intraday:view:1",
+        "opportunities/intraday:view:2"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 47,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "opportunities/relay-first",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/relay-first:view:1",
+        "opportunities/relay-first:view:2"
+      ],
+      "kinds": [
+        "pattern"
+      ],
+      "shadow": 0,
+      "buttons": 8,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "opportunities/relay-second",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/relay-second:view:1",
+        "opportunities/relay-second:view:2"
+      ],
+      "kinds": [
+        "pattern"
+      ],
+      "shadow": 0,
+      "buttons": 8,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "opportunities/relay-next",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/relay-next:view:1"
+      ],
+      "kinds": [
+        "pattern"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "opportunities/movement",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/movement:view:1",
+        "opportunities/movement:view:2",
+        "opportunities/movement:view:3"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 33,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "opportunities/conditions",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/conditions:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "opportunities/focused",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/focused:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "opportunities/matches",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/matches:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "opportunities/trend",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/trend:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "opportunities/ztpre",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/ztpre:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "opportunities/scan",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/scan:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "opportunities/steady",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/steady:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "opportunities/smallyang",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/smallyang:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "opportunities/pre",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/pre:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "opportunities/buzhang",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/buzhang:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "opportunities/limits",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/limits:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "opportunities/wash",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/wash:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "opportunities/preseal",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/preseal:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "opportunities/shortline",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/shortline:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/desk",
+      "cards": 9,
+      "unmigrated": [],
+      "ids": [
+        "lab/desk:view:1",
+        "lab/desk:view:2",
+        "lab/desk:view:3",
+        "lab/desk:view:4",
+        "lab/desk:view:5",
+        "lab/desk:view:6",
+        "lab/desk:view:7",
+        "lab/desk:view:8",
+        "lab/desk:view:9"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 11,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/records",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "lab/records:view:1",
+        "lab/records:view:2",
+        "lab/records:view:3"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 29,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/memory",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "lab/memory:view:1",
+        "lab/memory:view:2",
+        "lab/memory:view:3"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 4,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "pulse/plans",
+      "cards": 10,
+      "unmigrated": [],
+      "ids": [
+        "pulse/plans:view:1",
+        "pulse/plans:view:2",
+        "pulse/plans:view:3",
+        "pulse/plans:view:4",
+        "pulse/plans:view:5",
+        "pulse/plans:view:6",
+        "pulse/plans:view:7",
+        "pulse/plans:view:8",
+        "pulse/plans:view:9",
+        "pulse/plans:view:10"
+      ],
+      "kinds": [
+        "market"
+      ],
+      "shadow": 0,
+      "buttons": 8,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/shortline-overview",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-overview:view:1",
+        "lab/shortline-overview:view:2",
+        "lab/shortline-overview:shadow:1"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 4,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/shortline-new",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-new:view:1",
+        "lab/shortline-new:view:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/shortline-checks",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-checks:view:1",
+        "lab/shortline-checks:view:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/shortline-library",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-library:view:1",
+        "lab/shortline-library:view:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 8,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/shortline-versions",
+      "cards": 10,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-versions:view:1",
+        "lab/shortline-versions:view:2",
+        "lab/shortline-versions:shadow:1",
+        "lab/shortline-versions:shadow:2",
+        "lab/shortline-versions:shadow:3",
+        "lab/shortline-versions:shadow:4",
+        "lab/shortline-versions:shadow:5",
+        "lab/shortline-versions:shadow:6",
+        "lab/shortline-versions:shadow:7",
+        "lab/shortline-versions:shadow:8"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 4,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/shortline-settings",
+      "cards": 6,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-settings:view:1",
+        "lab/shortline-settings:view:2",
+        "lab/shortline-settings:shadow:1",
+        "lab/shortline-settings:shadow:2",
+        "lab/shortline-settings:shadow:3",
+        "lab/shortline-settings:shadow:4"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 10,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/shortline-dictionary",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-dictionary:view:1",
+        "lab/shortline-dictionary:view:2",
+        "lab/shortline-dictionary:shadow:1"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/shortline-structure",
+      "cards": 8,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-structure:view:1",
+        "lab/shortline-structure:view:2",
+        "lab/shortline-structure:shadow:1",
+        "lab/shortline-structure:shadow:2",
+        "lab/shortline-structure:shadow:3",
+        "lab/shortline-structure:shadow:4",
+        "lab/shortline-structure:shadow:5",
+        "lab/shortline-structure:shadow:6"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/shortline-pressure",
+      "cards": 5,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-pressure:view:1",
+        "lab/shortline-pressure:view:2",
+        "lab/shortline-pressure:shadow:1",
+        "lab/shortline-pressure:shadow:2",
+        "lab/shortline-pressure:shadow:3"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/evolution",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "lab/evolution:view:1",
+        "lab/evolution:view:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/shortline-backtest",
+      "cards": 6,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-backtest:view:1",
+        "lab/shortline-backtest:view:2",
+        "lab/shortline-backtest:shadow:1",
+        "lab/shortline-backtest:shadow:2",
+        "lab/shortline-backtest:shadow:3",
+        "lab/shortline-backtest:shadow:4"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 13,
+      "links": 1,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/shortline-import",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-import:view:1",
+        "lab/shortline-import:view:2",
+        "lab/shortline-import:shadow:1",
+        "lab/shortline-import:shadow:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 4,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "pulse/review-details",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "pulse/review-details:view:1",
+        "pulse/review-details:view:2",
+        "pulse/review-details:view:3",
+        "pulse/review-details:view:4"
+      ],
+      "kinds": [
+        "performance"
+      ],
+      "shadow": 0,
+      "buttons": 9,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "pulse/auction-review",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "pulse/auction-review:view:1",
+        "pulse/auction-review:view:2",
+        "pulse/auction-review:view:3"
+      ],
+      "kinds": [
+        "performance"
+      ],
+      "shadow": 0,
+      "buttons": 2,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "assets/daily-review",
+      "cards": 5,
+      "unmigrated": [],
+      "ids": [
+        "assets/daily-review:view:1",
+        "assets/daily-review:view:2",
+        "assets/daily-review:view:3",
+        "assets/daily-review:view:4",
+        "assets/daily-review:view:5"
+      ],
+      "kinds": [
+        "performance"
+      ],
+      "shadow": 0,
+      "buttons": 12,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/learning",
+      "cards": 7,
+      "unmigrated": [],
+      "ids": [
+        "lab/learning:view:1",
+        "lab/learning:view:2",
+        "lab/learning:view:3",
+        "lab/learning:view:4",
+        "lab/learning:view:5",
+        "lab/learning:view:6",
+        "lab/learning:view:7"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 10,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "assets/closure",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "assets/closure:view:1",
+        "assets/closure:view:2"
+      ],
+      "kinds": [
+        "account"
+      ],
+      "shadow": 0,
+      "buttons": 2,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/shortline-trades",
+      "cards": 7,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-trades:view:1",
+        "lab/shortline-trades:view:2",
+        "lab/shortline-trades:shadow:1",
+        "lab/shortline-trades:shadow:2",
+        "lab/shortline-trades:shadow:3",
+        "lab/shortline-trades:shadow:4",
+        "lab/shortline-trades:shadow:5"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 10,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/shortline-review",
+      "cards": 6,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-review:view:1",
+        "lab/shortline-review:view:2",
+        "lab/shortline-review:shadow:1",
+        "lab/shortline-review:shadow:2",
+        "lab/shortline-review:shadow:3",
+        "lab/shortline-review:shadow:4"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 14,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/shortline-mistakes",
+      "cards": 7,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-mistakes:view:1",
+        "lab/shortline-mistakes:view:2",
+        "lab/shortline-mistakes:shadow:1",
+        "lab/shortline-mistakes:shadow:2",
+        "lab/shortline-mistakes:shadow:3",
+        "lab/shortline-mistakes:shadow:4",
+        "lab/shortline-mistakes:shadow:5"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 8,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/shortline-journal",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-journal:view:1",
+        "lab/shortline-journal:view:2",
+        "lab/shortline-journal:shadow:1",
+        "lab/shortline-journal:shadow:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 6,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/shortline-setup",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-setup:view:1",
+        "lab/shortline-setup:view:2",
+        "lab/shortline-setup:shadow:1",
+        "lab/shortline-setup:shadow:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 13,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "inbox/assistant",
+      "cards": 15,
+      "unmigrated": [],
+      "ids": [
+        "inbox/assistant:view:1",
+        "inbox/assistant:view:2",
+        "inbox/assistant:view:3",
+        "inbox/assistant:view:4",
+        "inbox/assistant:view:5",
+        "inbox/assistant:view:6",
+        "inbox/assistant:view:7",
+        "inbox/assistant:view:8",
+        "inbox/assistant:view:9",
+        "inbox/assistant:view:10",
+        "inbox/assistant:view:11",
+        "inbox/assistant:view:12",
+        "inbox/assistant:view:13",
+        "inbox/assistant:view:14",
+        "inbox/assistant:view:15"
+      ],
+      "kinds": [
+        "news"
+      ],
+      "shadow": 0,
+      "buttons": 16,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "inbox/alerts",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "inbox/alerts:view:1",
+        "inbox/alerts:view:2",
+        "inbox/alerts:view:3",
+        "inbox/alerts:view:4"
+      ],
+      "kinds": [
+        "news"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "inbox/signals",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "inbox/signals:view:1",
+        "inbox/signals:view:2",
+        "inbox/signals:view:3",
+        "inbox/signals:view:4"
+      ],
+      "kinds": [
+        "news"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "lab/evidence",
+      "cards": 6,
+      "unmigrated": [],
+      "ids": [
+        "lab/evidence:view:1",
+        "lab/evidence:view:2",
+        "lab/evidence:view:3",
+        "lab/evidence:view:4",
+        "lab/evidence:view:5",
+        "lab/evidence:view:6"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 6,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "inbox/push",
+      "cards": 8,
+      "unmigrated": [],
+      "ids": [
+        "inbox/push:view:1",
+        "inbox/push:view:2",
+        "inbox/push:view:3",
+        "inbox/push:view:4",
+        "inbox/push:view:5",
+        "inbox/push:view:6",
+        "inbox/push:view:7",
+        "inbox/push:view:8"
+      ],
+      "kinds": [
+        "delivery"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "inbox/compose",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "inbox/compose:view:1",
+        "inbox/compose:view:2"
+      ],
+      "kinds": [
+        "delivery"
+      ],
+      "shadow": 0,
+      "buttons": 2,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "assets/authority",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "assets/authority:view:1",
+        "assets/authority:view:2",
+        "assets/authority:view:3"
+      ],
+      "kinds": [
+        "risk"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "assets/ledger",
+      "cards": 17,
+      "unmigrated": [],
+      "ids": [
+        "assets/ledger:view:1",
+        "assets/ledger:view:2",
+        "assets/ledger:view:3",
+        "assets/ledger:view:4",
+        "assets/ledger:view:5",
+        "assets/ledger:view:6",
+        "assets/ledger:view:7",
+        "assets/ledger:view:8",
+        "assets/ledger:view:9",
+        "assets/ledger:view:10",
+        "assets/ledger:view:11",
+        "assets/ledger:view:12",
+        "assets/ledger:view:13",
+        "assets/ledger:view:14",
+        "assets/ledger:view:15",
+        "assets/ledger:view:16",
+        "assets/ledger:view:17"
+      ],
+      "kinds": [
+        "account"
+      ],
+      "shadow": 0,
+      "buttons": 0,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "assets/overview",
+      "cards": 21,
+      "unmigrated": [],
+      "ids": [
+        "assets/overview:view:1",
+        "assets/overview:view:2",
+        "assets/overview:view:3",
+        "assets/overview:view:4",
+        "assets/overview:view:5",
+        "assets/overview:view:6",
+        "assets/overview:view:7",
+        "assets/overview:view:8",
+        "assets/overview:view:9",
+        "assets/overview:view:10",
+        "assets/overview:view:11",
+        "assets/overview:view:12",
+        "assets/overview:view:13",
+        "assets/overview:view:14",
+        "assets/overview:view:15",
+        "assets/overview:view:16",
+        "assets/overview:view:17",
+        "assets/overview:view:19",
+        "assets/overview:view:20",
+        "assets/overview:view:21",
+        "assets/overview:view:18"
+      ],
+      "kinds": [
+        "account",
+        "risk"
+      ],
+      "shadow": 0,
+      "buttons": 12,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "assets/history",
+      "cards": 5,
+      "unmigrated": [],
+      "ids": [
+        "assets/history:view:1",
+        "assets/history:view:2",
+        "assets/history:view:3",
+        "assets/history:view:4",
+        "assets/history:view:5"
+      ],
+      "kinds": [
+        "account"
+      ],
+      "shadow": 0,
+      "buttons": 0,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "settings/preferences",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "settings/preferences:view:1"
+      ],
+      "kinds": [
+        "settings"
+      ],
+      "shadow": 0,
+      "buttons": 6,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "settings/channels",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "settings/channels:view:1",
+        "settings/channels:view:2"
+      ],
+      "kinds": [
+        "settings"
+      ],
+      "shadow": 0,
+      "buttons": 23,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "settings/devices",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "settings/devices:view:1",
+        "settings/devices:view:2",
+        "settings/devices:view:3",
+        "settings/devices:view:4"
+      ],
+      "kinds": [
+        "settings"
+      ],
+      "shadow": 0,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "settings/security",
+      "cards": 6,
+      "unmigrated": [],
+      "ids": [
+        "settings/security:view:1",
+        "settings/security:view:2",
+        "settings/security:view:3",
+        "settings/security:view:4",
+        "settings/security:view:5",
+        "settings/security:view:6"
+      ],
+      "kinds": [
+        "settings"
+      ],
+      "shadow": 0,
+      "buttons": 23,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "settings/source",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "settings/source:view:1",
+        "settings/source:view:2"
+      ],
+      "kinds": [
+        "settings"
+      ],
+      "shadow": 0,
+      "buttons": 4,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "route": "settings/release",
+      "cards": 8,
+      "unmigrated": [],
+      "ids": [
+        "settings/release:view:1",
+        "settings/release:view:2",
+        "settings/release:view:3",
+        "settings/release:view:4",
+        "settings/release:view:5",
+        "settings/release:view:6",
+        "settings/release:view:7",
+        "settings/release:view:8"
+      ],
+      "kinds": [
+        "health"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "pulse/overview",
+      "cards": 44,
+      "unmigrated": [],
+      "ids": [
+        "pulse/overview:view:1",
+        "pulse/overview:view:2",
+        "pulse/overview:view:3",
+        "pulse/overview:view:4",
+        "pulse/overview:view:5",
+        "pulse/overview:view:42",
+        "pulse/overview:view:43",
+        "pulse/overview:view:44",
+        "pulse/overview:view:6",
+        "pulse/overview:view:7",
+        "pulse/overview:view:8",
+        "pulse/overview:view:9",
+        "pulse/overview:view:10",
+        "pulse/overview:view:11",
+        "pulse/overview:view:12",
+        "pulse/overview:view:13",
+        "pulse/overview:view:14",
+        "pulse/overview:view:15",
+        "pulse/overview:view:16",
+        "pulse/overview:view:17",
+        "pulse/overview:view:18",
+        "pulse/overview:view:19",
+        "pulse/overview:view:20",
+        "pulse/overview:view:21",
+        "pulse/overview:view:22",
+        "pulse/overview:view:23",
+        "pulse/overview:view:24",
+        "pulse/overview:view:25",
+        "pulse/overview:view:26",
+        "pulse/overview:view:27",
+        "pulse/overview:view:28",
+        "pulse/overview:view:29",
+        "pulse/overview:view:30",
+        "pulse/overview:view:31",
+        "pulse/overview:view:32",
+        "pulse/overview:view:33",
+        "pulse/overview:view:34",
+        "pulse/overview:view:35",
+        "pulse/overview:view:36",
+        "pulse/overview:view:37",
+        "pulse/overview:view:38",
+        "pulse/overview:view:39",
+        "pulse/overview:view:40",
+        "pulse/overview:view:41"
+      ],
+      "kinds": [
+        "market",
+        "opportunity",
+        "risk",
+        "sector",
+        "funds",
+        "resonance",
+        "stock",
+        "delivery",
+        "performance",
+        "health"
+      ],
+      "shadow": 0,
+      "buttons": 108,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "pulse/market-overview",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "pulse/market-overview:view:1",
+        "pulse/market-overview:view:2",
+        "pulse/market-overview:view:3"
+      ],
+      "kinds": [
+        "market"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "pulse/sectors",
+      "cards": 11,
+      "unmigrated": [],
+      "ids": [
+        "pulse/sectors:view:1",
+        "pulse/sectors:view:2",
+        "pulse/sectors:view:3",
+        "pulse/sectors:view:4",
+        "pulse/sectors:view:5",
+        "pulse/sectors:view:6",
+        "pulse/sectors:view:7",
+        "pulse/sectors:view:8",
+        "pulse/sectors:view:9",
+        "pulse/sectors:view:10",
+        "pulse/sectors:view:11"
+      ],
+      "kinds": [
+        "sector"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "pulse/etf",
+      "cards": 5,
+      "unmigrated": [],
+      "ids": [
+        "pulse/etf:view:1",
+        "pulse/etf:view:2",
+        "pulse/etf:view:3",
+        "pulse/etf:view:4",
+        "pulse/etf:view:5"
+      ],
+      "kinds": [
+        "market"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "pulse/events",
+      "cards": 5,
+      "unmigrated": [],
+      "ids": [
+        "pulse/events:view:1",
+        "pulse/events:view:2",
+        "pulse/events:view:3",
+        "pulse/events:view:4",
+        "pulse/events:view:5"
+      ],
+      "kinds": [
+        "news"
+      ],
+      "shadow": 0,
+      "buttons": 2,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "opportunities/ranked",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/ranked:view:1",
+        "opportunities/ranked:view:2",
+        "opportunities/ranked:view:3"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 30,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "pulse/stock",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "pulse/stock:view:1"
+      ],
+      "kinds": [
+        "stock"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/strategies",
+      "cards": 12,
+      "unmigrated": [],
+      "ids": [
+        "lab/strategies:view:1",
+        "lab/strategies:view:2",
+        "lab/strategies:view:3",
+        "lab/strategies:view:4",
+        "lab/strategies:view:5",
+        "lab/strategies:view:6",
+        "lab/strategies:view:7",
+        "lab/strategies:view:9",
+        "lab/strategies:view:10",
+        "lab/strategies:view:11",
+        "lab/strategies:view:12",
+        "lab/strategies:view:8"
+      ],
+      "kinds": [
+        "strategy"
+      ],
+      "shadow": 0,
+      "buttons": 14,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/models",
+      "cards": 56,
+      "unmigrated": [],
+      "ids": [
+        "lab/models:view:1",
+        "lab/models:view:2",
+        "lab/models:view:4",
+        "lab/models:view:5",
+        "lab/models:view:6",
+        "lab/models:view:7",
+        "lab/models:view:8",
+        "lab/models:view:9",
+        "lab/models:view:10",
+        "lab/models:view:11",
+        "lab/models:view:12",
+        "lab/models:view:13",
+        "lab/models:view:14",
+        "lab/models:view:15",
+        "lab/models:view:16",
+        "lab/models:view:17",
+        "lab/models:view:18",
+        "lab/models:view:19",
+        "lab/models:view:20",
+        "lab/models:view:21",
+        "lab/models:view:22",
+        "lab/models:view:23",
+        "lab/models:view:24",
+        "lab/models:view:25",
+        "lab/models:view:26",
+        "lab/models:view:27",
+        "lab/models:view:28",
+        "lab/models:view:29",
+        "lab/models:view:30",
+        "lab/models:view:31",
+        "lab/models:view:32",
+        "lab/models:view:33",
+        "lab/models:view:34",
+        "lab/models:view:35",
+        "lab/models:view:36",
+        "lab/models:view:37",
+        "lab/models:view:38",
+        "lab/models:view:39",
+        "lab/models:view:40",
+        "lab/models:view:41",
+        "lab/models:view:42",
+        "lab/models:view:43",
+        "lab/models:view:44",
+        "lab/models:view:45",
+        "lab/models:view:46",
+        "lab/models:view:47",
+        "lab/models:view:48",
+        "lab/models:view:49",
+        "lab/models:view:50",
+        "lab/models:view:51",
+        "lab/models:view:52",
+        "lab/models:view:53",
+        "lab/models:view:54",
+        "lab/models:view:55",
+        "lab/models:view:56",
+        "lab/models:view:3"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 9,
+      "links": 195,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/backtest",
+      "cards": 7,
+      "unmigrated": [],
+      "ids": [
+        "lab/backtest:view:1",
+        "lab/backtest:view:2",
+        "lab/backtest:view:3",
+        "lab/backtest:view:4",
+        "lab/backtest:view:7",
+        "lab/backtest:view:5",
+        "lab/backtest:view:6"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 21,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "pulse/review",
+      "cards": 10,
+      "unmigrated": [],
+      "ids": [
+        "pulse/review:view:1",
+        "pulse/review:view:13",
+        "pulse/review:view:14",
+        "pulse/review:view:15",
+        "pulse/review:view:16",
+        "pulse/review:view:17",
+        "pulse/review:view:18",
+        "pulse/review:view:19",
+        "pulse/review:view:11",
+        "pulse/review:view:12"
+      ],
+      "kinds": [
+        "performance"
+      ],
+      "shadow": 0,
+      "buttons": 212,
+      "links": 9,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "assets/holdings",
+      "cards": 7,
+      "unmigrated": [],
+      "ids": [
+        "assets/holdings:view:1",
+        "assets/holdings:view:2",
+        "assets/holdings:view:3",
+        "assets/holdings:view:4",
+        "assets/holdings:view:5",
+        "assets/holdings:view:6",
+        "assets/holdings:view:7"
+      ],
+      "kinds": [
+        "account"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "assets/risk",
+      "cards": 51,
+      "unmigrated": [],
+      "ids": [
+        "assets/risk:view:1",
+        "assets/risk:view:2",
+        "assets/risk:view:3",
+        "assets/risk:view:4",
+        "assets/risk:view:5",
+        "assets/risk:view:6",
+        "assets/risk:view:7",
+        "assets/risk:view:8",
+        "assets/risk:view:9",
+        "assets/risk:view:10",
+        "assets/risk:view:11",
+        "assets/risk:view:12",
+        "assets/risk:view:13",
+        "assets/risk:view:14",
+        "assets/risk:view:15",
+        "assets/risk:view:16",
+        "assets/risk:view:17",
+        "assets/risk:view:18",
+        "assets/risk:view:19",
+        "assets/risk:view:20",
+        "assets/risk:view:21",
+        "assets/risk:view:22",
+        "assets/risk:view:23",
+        "assets/risk:view:24",
+        "assets/risk:view:25",
+        "assets/risk:view:26",
+        "assets/risk:view:27",
+        "assets/risk:view:28",
+        "assets/risk:view:29",
+        "assets/risk:view:30",
+        "assets/risk:view:31",
+        "assets/risk:view:32",
+        "assets/risk:view:33",
+        "assets/risk:view:34",
+        "assets/risk:view:35",
+        "assets/risk:view:36",
+        "assets/risk:view:37",
+        "assets/risk:view:38",
+        "assets/risk:view:39",
+        "assets/risk:view:40",
+        "assets/risk:view:41",
+        "assets/risk:view:42",
+        "assets/risk:view:43",
+        "assets/risk:view:44",
+        "assets/risk:view:45",
+        "assets/risk:view:46",
+        "assets/risk:view:47",
+        "assets/risk:view:48",
+        "assets/risk:view:49",
+        "assets/risk:view:50",
+        "assets/risk:view:51"
+      ],
+      "kinds": [
+        "risk"
+      ],
+      "shadow": 0,
+      "buttons": 15,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "assets/paper",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "assets/paper:view:1",
+        "assets/paper:view:2",
+        "assets/paper:view:3",
+        "assets/paper:view:4"
+      ],
+      "kinds": [
+        "account"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "inbox/all",
+      "cards": 5,
+      "unmigrated": [],
+      "ids": [
+        "inbox/all:view:1",
+        "inbox/all:view:2",
+        "inbox/all:view:3",
+        "inbox/all:view:4",
+        "inbox/all:view:5"
+      ],
+      "kinds": [
+        "news"
+      ],
+      "shadow": 0,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/sources",
+      "cards": 8,
+      "unmigrated": [],
+      "ids": [
+        "lab/sources:view:1",
+        "lab/sources:view:2",
+        "lab/sources:view:3",
+        "lab/sources:view:4",
+        "lab/sources:view:5",
+        "lab/sources:view:6",
+        "lab/sources:view:7",
+        "lab/sources:view:8"
+      ],
+      "kinds": [
+        "health"
+      ],
+      "shadow": 0,
+      "buttons": 13,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "settings/diagnostics",
+      "cards": 21,
+      "unmigrated": [],
+      "ids": [
+        "settings/diagnostics:view:1",
+        "settings/diagnostics:view:2",
+        "settings/diagnostics:view:3",
+        "settings/diagnostics:view:4",
+        "settings/diagnostics:view:5",
+        "settings/diagnostics:view:6",
+        "settings/diagnostics:view:7",
+        "settings/diagnostics:view:8",
+        "settings/diagnostics:view:9",
+        "settings/diagnostics:view:10",
+        "settings/diagnostics:view:11",
+        "settings/diagnostics:view:12",
+        "settings/diagnostics:view:13",
+        "settings/diagnostics:view:14",
+        "settings/diagnostics:view:15",
+        "settings/diagnostics:view:16",
+        "settings/diagnostics:view:17",
+        "settings/diagnostics:view:18",
+        "settings/diagnostics:view:19",
+        "settings/diagnostics:view:20",
+        "settings/diagnostics:view:21"
+      ],
+      "kinds": [
+        "health"
+      ],
+      "shadow": 0,
+      "buttons": 2,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "pulse/global",
+      "cards": 9,
+      "unmigrated": [],
+      "ids": [
+        "pulse/global:view:1",
+        "pulse/global:view:2",
+        "pulse/global:view:3",
+        "pulse/global:view:4",
+        "pulse/global:view:5",
+        "pulse/global:view:6",
+        "pulse/global:view:7",
+        "pulse/global:view:8",
+        "pulse/global:view:9"
+      ],
+      "kinds": [
+        "market"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "pulse/chart",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "pulse/chart:view:1"
+      ],
+      "kinds": [
+        "stock"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "opportunities/all",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/all:view:1",
+        "opportunities/all:view:3"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 39,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "opportunities/quant",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/quant:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "opportunities/auction",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/auction:view:1",
+        "opportunities/auction:view:2",
+        "opportunities/auction:view:3",
+        "opportunities/auction:view:4"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 33,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "opportunities/intraday",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/intraday:view:1",
+        "opportunities/intraday:view:2"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 47,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "opportunities/relay-first",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/relay-first:view:1",
+        "opportunities/relay-first:view:2"
+      ],
+      "kinds": [
+        "pattern"
+      ],
+      "shadow": 0,
+      "buttons": 8,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "opportunities/relay-second",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/relay-second:view:1",
+        "opportunities/relay-second:view:2"
+      ],
+      "kinds": [
+        "pattern"
+      ],
+      "shadow": 0,
+      "buttons": 8,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "opportunities/relay-next",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/relay-next:view:1"
+      ],
+      "kinds": [
+        "pattern"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "opportunities/movement",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/movement:view:1",
+        "opportunities/movement:view:2",
+        "opportunities/movement:view:3"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 33,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "opportunities/conditions",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/conditions:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "opportunities/focused",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/focused:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "opportunities/matches",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/matches:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "opportunities/trend",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/trend:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "opportunities/ztpre",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/ztpre:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "opportunities/scan",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/scan:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "opportunities/steady",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/steady:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "opportunities/smallyang",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/smallyang:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "opportunities/pre",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/pre:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "opportunities/buzhang",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/buzhang:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "opportunities/limits",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/limits:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "opportunities/wash",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/wash:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "opportunities/preseal",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/preseal:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "opportunities/shortline",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/shortline:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/desk",
+      "cards": 9,
+      "unmigrated": [],
+      "ids": [
+        "lab/desk:view:1",
+        "lab/desk:view:2",
+        "lab/desk:view:3",
+        "lab/desk:view:4",
+        "lab/desk:view:5",
+        "lab/desk:view:6",
+        "lab/desk:view:7",
+        "lab/desk:view:8",
+        "lab/desk:view:9"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 11,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/records",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "lab/records:view:1",
+        "lab/records:view:2",
+        "lab/records:view:3"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 29,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/memory",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "lab/memory:view:1",
+        "lab/memory:view:2",
+        "lab/memory:view:3"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 4,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "pulse/plans",
+      "cards": 10,
+      "unmigrated": [],
+      "ids": [
+        "pulse/plans:view:1",
+        "pulse/plans:view:2",
+        "pulse/plans:view:3",
+        "pulse/plans:view:4",
+        "pulse/plans:view:5",
+        "pulse/plans:view:6",
+        "pulse/plans:view:7",
+        "pulse/plans:view:8",
+        "pulse/plans:view:9",
+        "pulse/plans:view:10"
+      ],
+      "kinds": [
+        "market"
+      ],
+      "shadow": 0,
+      "buttons": 8,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/shortline-overview",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-overview:view:1",
+        "lab/shortline-overview:view:2",
+        "lab/shortline-overview:shadow:1"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 4,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/shortline-new",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-new:view:1",
+        "lab/shortline-new:view:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/shortline-checks",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-checks:view:1",
+        "lab/shortline-checks:view:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/shortline-library",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-library:view:1",
+        "lab/shortline-library:view:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 8,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/shortline-versions",
+      "cards": 10,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-versions:view:1",
+        "lab/shortline-versions:view:2",
+        "lab/shortline-versions:shadow:1",
+        "lab/shortline-versions:shadow:2",
+        "lab/shortline-versions:shadow:3",
+        "lab/shortline-versions:shadow:4",
+        "lab/shortline-versions:shadow:5",
+        "lab/shortline-versions:shadow:6",
+        "lab/shortline-versions:shadow:7",
+        "lab/shortline-versions:shadow:8"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 4,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/shortline-settings",
+      "cards": 6,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-settings:view:1",
+        "lab/shortline-settings:view:2",
+        "lab/shortline-settings:shadow:1",
+        "lab/shortline-settings:shadow:2",
+        "lab/shortline-settings:shadow:3",
+        "lab/shortline-settings:shadow:4"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 10,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/shortline-dictionary",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-dictionary:view:1",
+        "lab/shortline-dictionary:view:2",
+        "lab/shortline-dictionary:shadow:1"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/shortline-structure",
+      "cards": 8,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-structure:view:1",
+        "lab/shortline-structure:view:2",
+        "lab/shortline-structure:shadow:1",
+        "lab/shortline-structure:shadow:2",
+        "lab/shortline-structure:shadow:3",
+        "lab/shortline-structure:shadow:4",
+        "lab/shortline-structure:shadow:5",
+        "lab/shortline-structure:shadow:6"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/shortline-pressure",
+      "cards": 5,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-pressure:view:1",
+        "lab/shortline-pressure:view:2",
+        "lab/shortline-pressure:shadow:1",
+        "lab/shortline-pressure:shadow:2",
+        "lab/shortline-pressure:shadow:3"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/evolution",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "lab/evolution:view:1",
+        "lab/evolution:view:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/shortline-backtest",
+      "cards": 6,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-backtest:view:1",
+        "lab/shortline-backtest:view:2",
+        "lab/shortline-backtest:shadow:1",
+        "lab/shortline-backtest:shadow:2",
+        "lab/shortline-backtest:shadow:3",
+        "lab/shortline-backtest:shadow:4"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 13,
+      "links": 1,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/shortline-import",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-import:view:1",
+        "lab/shortline-import:view:2",
+        "lab/shortline-import:shadow:1",
+        "lab/shortline-import:shadow:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 4,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "pulse/review-details",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "pulse/review-details:view:1",
+        "pulse/review-details:view:2",
+        "pulse/review-details:view:3",
+        "pulse/review-details:view:4"
+      ],
+      "kinds": [
+        "performance"
+      ],
+      "shadow": 0,
+      "buttons": 9,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "pulse/auction-review",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "pulse/auction-review:view:1",
+        "pulse/auction-review:view:2",
+        "pulse/auction-review:view:3"
+      ],
+      "kinds": [
+        "performance"
+      ],
+      "shadow": 0,
+      "buttons": 2,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "assets/daily-review",
+      "cards": 5,
+      "unmigrated": [],
+      "ids": [
+        "assets/daily-review:view:1",
+        "assets/daily-review:view:2",
+        "assets/daily-review:view:3",
+        "assets/daily-review:view:4",
+        "assets/daily-review:view:5"
+      ],
+      "kinds": [
+        "performance"
+      ],
+      "shadow": 0,
+      "buttons": 12,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/learning",
+      "cards": 7,
+      "unmigrated": [],
+      "ids": [
+        "lab/learning:view:1",
+        "lab/learning:view:2",
+        "lab/learning:view:3",
+        "lab/learning:view:4",
+        "lab/learning:view:5",
+        "lab/learning:view:6",
+        "lab/learning:view:7"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 10,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "assets/closure",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "assets/closure:view:1",
+        "assets/closure:view:2"
+      ],
+      "kinds": [
+        "account"
+      ],
+      "shadow": 0,
+      "buttons": 2,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/shortline-trades",
+      "cards": 7,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-trades:view:1",
+        "lab/shortline-trades:view:2",
+        "lab/shortline-trades:shadow:1",
+        "lab/shortline-trades:shadow:2",
+        "lab/shortline-trades:shadow:3",
+        "lab/shortline-trades:shadow:4",
+        "lab/shortline-trades:shadow:5"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 10,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/shortline-review",
+      "cards": 6,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-review:view:1",
+        "lab/shortline-review:view:2",
+        "lab/shortline-review:shadow:1",
+        "lab/shortline-review:shadow:2",
+        "lab/shortline-review:shadow:3",
+        "lab/shortline-review:shadow:4"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 14,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/shortline-mistakes",
+      "cards": 7,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-mistakes:view:1",
+        "lab/shortline-mistakes:view:2",
+        "lab/shortline-mistakes:shadow:1",
+        "lab/shortline-mistakes:shadow:2",
+        "lab/shortline-mistakes:shadow:3",
+        "lab/shortline-mistakes:shadow:4",
+        "lab/shortline-mistakes:shadow:5"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 8,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/shortline-journal",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-journal:view:1",
+        "lab/shortline-journal:view:2",
+        "lab/shortline-journal:shadow:1",
+        "lab/shortline-journal:shadow:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 6,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/shortline-setup",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-setup:view:1",
+        "lab/shortline-setup:view:2",
+        "lab/shortline-setup:shadow:1",
+        "lab/shortline-setup:shadow:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 13,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "inbox/assistant",
+      "cards": 15,
+      "unmigrated": [],
+      "ids": [
+        "inbox/assistant:view:1",
+        "inbox/assistant:view:2",
+        "inbox/assistant:view:3",
+        "inbox/assistant:view:4",
+        "inbox/assistant:view:5",
+        "inbox/assistant:view:6",
+        "inbox/assistant:view:7",
+        "inbox/assistant:view:8",
+        "inbox/assistant:view:9",
+        "inbox/assistant:view:10",
+        "inbox/assistant:view:11",
+        "inbox/assistant:view:12",
+        "inbox/assistant:view:13",
+        "inbox/assistant:view:14",
+        "inbox/assistant:view:15"
+      ],
+      "kinds": [
+        "news"
+      ],
+      "shadow": 0,
+      "buttons": 16,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "inbox/alerts",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "inbox/alerts:view:1",
+        "inbox/alerts:view:2",
+        "inbox/alerts:view:3",
+        "inbox/alerts:view:4"
+      ],
+      "kinds": [
+        "news"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "inbox/signals",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "inbox/signals:view:1",
+        "inbox/signals:view:2",
+        "inbox/signals:view:3",
+        "inbox/signals:view:4"
+      ],
+      "kinds": [
+        "news"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "lab/evidence",
+      "cards": 6,
+      "unmigrated": [],
+      "ids": [
+        "lab/evidence:view:1",
+        "lab/evidence:view:2",
+        "lab/evidence:view:3",
+        "lab/evidence:view:4",
+        "lab/evidence:view:5",
+        "lab/evidence:view:6"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 6,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "inbox/push",
+      "cards": 8,
+      "unmigrated": [],
+      "ids": [
+        "inbox/push:view:1",
+        "inbox/push:view:2",
+        "inbox/push:view:3",
+        "inbox/push:view:4",
+        "inbox/push:view:5",
+        "inbox/push:view:6",
+        "inbox/push:view:7",
+        "inbox/push:view:8"
+      ],
+      "kinds": [
+        "delivery"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "inbox/compose",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "inbox/compose:view:1",
+        "inbox/compose:view:2"
+      ],
+      "kinds": [
+        "delivery"
+      ],
+      "shadow": 0,
+      "buttons": 2,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "assets/authority",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "assets/authority:view:1",
+        "assets/authority:view:2",
+        "assets/authority:view:3"
+      ],
+      "kinds": [
+        "risk"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "assets/ledger",
+      "cards": 17,
+      "unmigrated": [],
+      "ids": [
+        "assets/ledger:view:1",
+        "assets/ledger:view:2",
+        "assets/ledger:view:3",
+        "assets/ledger:view:4",
+        "assets/ledger:view:5",
+        "assets/ledger:view:6",
+        "assets/ledger:view:7",
+        "assets/ledger:view:8",
+        "assets/ledger:view:9",
+        "assets/ledger:view:10",
+        "assets/ledger:view:11",
+        "assets/ledger:view:12",
+        "assets/ledger:view:13",
+        "assets/ledger:view:14",
+        "assets/ledger:view:15",
+        "assets/ledger:view:16",
+        "assets/ledger:view:17"
+      ],
+      "kinds": [
+        "account"
+      ],
+      "shadow": 0,
+      "buttons": 0,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "assets/overview",
+      "cards": 21,
+      "unmigrated": [],
+      "ids": [
+        "assets/overview:view:1",
+        "assets/overview:view:2",
+        "assets/overview:view:3",
+        "assets/overview:view:4",
+        "assets/overview:view:5",
+        "assets/overview:view:6",
+        "assets/overview:view:7",
+        "assets/overview:view:8",
+        "assets/overview:view:9",
+        "assets/overview:view:10",
+        "assets/overview:view:11",
+        "assets/overview:view:12",
+        "assets/overview:view:13",
+        "assets/overview:view:14",
+        "assets/overview:view:15",
+        "assets/overview:view:16",
+        "assets/overview:view:17",
+        "assets/overview:view:19",
+        "assets/overview:view:20",
+        "assets/overview:view:21",
+        "assets/overview:view:18"
+      ],
+      "kinds": [
+        "account",
+        "risk"
+      ],
+      "shadow": 0,
+      "buttons": 12,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "assets/history",
+      "cards": 5,
+      "unmigrated": [],
+      "ids": [
+        "assets/history:view:1",
+        "assets/history:view:2",
+        "assets/history:view:3",
+        "assets/history:view:4",
+        "assets/history:view:5"
+      ],
+      "kinds": [
+        "account"
+      ],
+      "shadow": 0,
+      "buttons": 0,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "settings/preferences",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "settings/preferences:view:1"
+      ],
+      "kinds": [
+        "settings"
+      ],
+      "shadow": 0,
+      "buttons": 6,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "settings/channels",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "settings/channels:view:1",
+        "settings/channels:view:2"
+      ],
+      "kinds": [
+        "settings"
+      ],
+      "shadow": 0,
+      "buttons": 23,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "settings/devices",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "settings/devices:view:1",
+        "settings/devices:view:2",
+        "settings/devices:view:3",
+        "settings/devices:view:4"
+      ],
+      "kinds": [
+        "settings"
+      ],
+      "shadow": 0,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "settings/security",
+      "cards": 6,
+      "unmigrated": [],
+      "ids": [
+        "settings/security:view:1",
+        "settings/security:view:2",
+        "settings/security:view:3",
+        "settings/security:view:4",
+        "settings/security:view:5",
+        "settings/security:view:6"
+      ],
+      "kinds": [
+        "settings"
+      ],
+      "shadow": 0,
+      "buttons": 23,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "settings/source",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "settings/source:view:1",
+        "settings/source:view:2"
+      ],
+      "kinds": [
+        "settings"
+      ],
+      "shadow": 0,
+      "buttons": 4,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "route": "settings/release",
+      "cards": 8,
+      "unmigrated": [],
+      "ids": [
+        "settings/release:view:1",
+        "settings/release:view:2",
+        "settings/release:view:3",
+        "settings/release:view:4",
+        "settings/release:view:5",
+        "settings/release:view:6",
+        "settings/release:view:7",
+        "settings/release:view:8"
+      ],
+      "kinds": [
+        "health"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "pulse/overview",
+      "cards": 44,
+      "unmigrated": [],
+      "ids": [
+        "pulse/overview:view:1",
+        "pulse/overview:view:2",
+        "pulse/overview:view:3",
+        "pulse/overview:view:4",
+        "pulse/overview:view:5",
+        "pulse/overview:view:42",
+        "pulse/overview:view:43",
+        "pulse/overview:view:44",
+        "pulse/overview:view:6",
+        "pulse/overview:view:7",
+        "pulse/overview:view:8",
+        "pulse/overview:view:9",
+        "pulse/overview:view:10",
+        "pulse/overview:view:11",
+        "pulse/overview:view:12",
+        "pulse/overview:view:13",
+        "pulse/overview:view:14",
+        "pulse/overview:view:15",
+        "pulse/overview:view:16",
+        "pulse/overview:view:17",
+        "pulse/overview:view:18",
+        "pulse/overview:view:19",
+        "pulse/overview:view:20",
+        "pulse/overview:view:21",
+        "pulse/overview:view:22",
+        "pulse/overview:view:23",
+        "pulse/overview:view:24",
+        "pulse/overview:view:25",
+        "pulse/overview:view:26",
+        "pulse/overview:view:27",
+        "pulse/overview:view:28",
+        "pulse/overview:view:29",
+        "pulse/overview:view:30",
+        "pulse/overview:view:31",
+        "pulse/overview:view:32",
+        "pulse/overview:view:33",
+        "pulse/overview:view:34",
+        "pulse/overview:view:35",
+        "pulse/overview:view:36",
+        "pulse/overview:view:37",
+        "pulse/overview:view:38",
+        "pulse/overview:view:39",
+        "pulse/overview:view:40",
+        "pulse/overview:view:41"
+      ],
+      "kinds": [
+        "market",
+        "opportunity",
+        "risk",
+        "sector",
+        "funds",
+        "resonance",
+        "stock",
+        "delivery",
+        "performance",
+        "health"
+      ],
+      "shadow": 0,
+      "buttons": 108,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "pulse/market-overview",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "pulse/market-overview:view:1",
+        "pulse/market-overview:view:2",
+        "pulse/market-overview:view:3"
+      ],
+      "kinds": [
+        "market"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "pulse/sectors",
+      "cards": 11,
+      "unmigrated": [],
+      "ids": [
+        "pulse/sectors:view:1",
+        "pulse/sectors:view:2",
+        "pulse/sectors:view:3",
+        "pulse/sectors:view:4",
+        "pulse/sectors:view:5",
+        "pulse/sectors:view:6",
+        "pulse/sectors:view:7",
+        "pulse/sectors:view:8",
+        "pulse/sectors:view:9",
+        "pulse/sectors:view:10",
+        "pulse/sectors:view:11"
+      ],
+      "kinds": [
+        "sector"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "pulse/etf",
+      "cards": 5,
+      "unmigrated": [],
+      "ids": [
+        "pulse/etf:view:1",
+        "pulse/etf:view:2",
+        "pulse/etf:view:3",
+        "pulse/etf:view:4",
+        "pulse/etf:view:5"
+      ],
+      "kinds": [
+        "market"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "pulse/events",
+      "cards": 5,
+      "unmigrated": [],
+      "ids": [
+        "pulse/events:view:1",
+        "pulse/events:view:2",
+        "pulse/events:view:3",
+        "pulse/events:view:4",
+        "pulse/events:view:5"
+      ],
+      "kinds": [
+        "news"
+      ],
+      "shadow": 0,
+      "buttons": 2,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "opportunities/ranked",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/ranked:view:1",
+        "opportunities/ranked:view:2",
+        "opportunities/ranked:view:3"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 30,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "pulse/stock",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "pulse/stock:view:1"
+      ],
+      "kinds": [
+        "stock"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/strategies",
+      "cards": 12,
+      "unmigrated": [],
+      "ids": [
+        "lab/strategies:view:1",
+        "lab/strategies:view:2",
+        "lab/strategies:view:3",
+        "lab/strategies:view:4",
+        "lab/strategies:view:5",
+        "lab/strategies:view:6",
+        "lab/strategies:view:7",
+        "lab/strategies:view:9",
+        "lab/strategies:view:10",
+        "lab/strategies:view:11",
+        "lab/strategies:view:12",
+        "lab/strategies:view:8"
+      ],
+      "kinds": [
+        "strategy"
+      ],
+      "shadow": 0,
+      "buttons": 14,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/models",
+      "cards": 56,
+      "unmigrated": [],
+      "ids": [
+        "lab/models:view:1",
+        "lab/models:view:2",
+        "lab/models:view:4",
+        "lab/models:view:5",
+        "lab/models:view:6",
+        "lab/models:view:7",
+        "lab/models:view:8",
+        "lab/models:view:9",
+        "lab/models:view:10",
+        "lab/models:view:11",
+        "lab/models:view:12",
+        "lab/models:view:13",
+        "lab/models:view:14",
+        "lab/models:view:15",
+        "lab/models:view:16",
+        "lab/models:view:17",
+        "lab/models:view:18",
+        "lab/models:view:19",
+        "lab/models:view:20",
+        "lab/models:view:21",
+        "lab/models:view:22",
+        "lab/models:view:23",
+        "lab/models:view:24",
+        "lab/models:view:25",
+        "lab/models:view:26",
+        "lab/models:view:27",
+        "lab/models:view:28",
+        "lab/models:view:29",
+        "lab/models:view:30",
+        "lab/models:view:31",
+        "lab/models:view:32",
+        "lab/models:view:33",
+        "lab/models:view:34",
+        "lab/models:view:35",
+        "lab/models:view:36",
+        "lab/models:view:37",
+        "lab/models:view:38",
+        "lab/models:view:39",
+        "lab/models:view:40",
+        "lab/models:view:41",
+        "lab/models:view:42",
+        "lab/models:view:43",
+        "lab/models:view:44",
+        "lab/models:view:45",
+        "lab/models:view:46",
+        "lab/models:view:47",
+        "lab/models:view:48",
+        "lab/models:view:49",
+        "lab/models:view:50",
+        "lab/models:view:51",
+        "lab/models:view:52",
+        "lab/models:view:53",
+        "lab/models:view:54",
+        "lab/models:view:55",
+        "lab/models:view:56",
+        "lab/models:view:3"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 9,
+      "links": 195,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/backtest",
+      "cards": 7,
+      "unmigrated": [],
+      "ids": [
+        "lab/backtest:view:1",
+        "lab/backtest:view:2",
+        "lab/backtest:view:3",
+        "lab/backtest:view:4",
+        "lab/backtest:view:7",
+        "lab/backtest:view:5",
+        "lab/backtest:view:6"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 21,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "pulse/review",
+      "cards": 10,
+      "unmigrated": [],
+      "ids": [
+        "pulse/review:view:1",
+        "pulse/review:view:13",
+        "pulse/review:view:14",
+        "pulse/review:view:15",
+        "pulse/review:view:16",
+        "pulse/review:view:17",
+        "pulse/review:view:18",
+        "pulse/review:view:19",
+        "pulse/review:view:11",
+        "pulse/review:view:12"
+      ],
+      "kinds": [
+        "performance"
+      ],
+      "shadow": 0,
+      "buttons": 212,
+      "links": 9,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "assets/holdings",
+      "cards": 7,
+      "unmigrated": [],
+      "ids": [
+        "assets/holdings:view:1",
+        "assets/holdings:view:2",
+        "assets/holdings:view:3",
+        "assets/holdings:view:4",
+        "assets/holdings:view:5",
+        "assets/holdings:view:6",
+        "assets/holdings:view:7"
+      ],
+      "kinds": [
+        "account"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "assets/risk",
+      "cards": 51,
+      "unmigrated": [],
+      "ids": [
+        "assets/risk:view:1",
+        "assets/risk:view:2",
+        "assets/risk:view:3",
+        "assets/risk:view:4",
+        "assets/risk:view:5",
+        "assets/risk:view:6",
+        "assets/risk:view:7",
+        "assets/risk:view:8",
+        "assets/risk:view:9",
+        "assets/risk:view:10",
+        "assets/risk:view:11",
+        "assets/risk:view:12",
+        "assets/risk:view:13",
+        "assets/risk:view:14",
+        "assets/risk:view:15",
+        "assets/risk:view:16",
+        "assets/risk:view:17",
+        "assets/risk:view:18",
+        "assets/risk:view:19",
+        "assets/risk:view:20",
+        "assets/risk:view:21",
+        "assets/risk:view:22",
+        "assets/risk:view:23",
+        "assets/risk:view:24",
+        "assets/risk:view:25",
+        "assets/risk:view:26",
+        "assets/risk:view:27",
+        "assets/risk:view:28",
+        "assets/risk:view:29",
+        "assets/risk:view:30",
+        "assets/risk:view:31",
+        "assets/risk:view:32",
+        "assets/risk:view:33",
+        "assets/risk:view:34",
+        "assets/risk:view:35",
+        "assets/risk:view:36",
+        "assets/risk:view:37",
+        "assets/risk:view:38",
+        "assets/risk:view:39",
+        "assets/risk:view:40",
+        "assets/risk:view:41",
+        "assets/risk:view:42",
+        "assets/risk:view:43",
+        "assets/risk:view:44",
+        "assets/risk:view:45",
+        "assets/risk:view:46",
+        "assets/risk:view:47",
+        "assets/risk:view:48",
+        "assets/risk:view:49",
+        "assets/risk:view:50",
+        "assets/risk:view:51"
+      ],
+      "kinds": [
+        "risk"
+      ],
+      "shadow": 0,
+      "buttons": 15,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "assets/paper",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "assets/paper:view:1",
+        "assets/paper:view:2",
+        "assets/paper:view:3",
+        "assets/paper:view:4"
+      ],
+      "kinds": [
+        "account"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "inbox/all",
+      "cards": 5,
+      "unmigrated": [],
+      "ids": [
+        "inbox/all:view:1",
+        "inbox/all:view:2",
+        "inbox/all:view:3",
+        "inbox/all:view:4",
+        "inbox/all:view:5"
+      ],
+      "kinds": [
+        "news"
+      ],
+      "shadow": 0,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/sources",
+      "cards": 8,
+      "unmigrated": [],
+      "ids": [
+        "lab/sources:view:1",
+        "lab/sources:view:2",
+        "lab/sources:view:3",
+        "lab/sources:view:4",
+        "lab/sources:view:5",
+        "lab/sources:view:6",
+        "lab/sources:view:7",
+        "lab/sources:view:8"
+      ],
+      "kinds": [
+        "health"
+      ],
+      "shadow": 0,
+      "buttons": 13,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "settings/diagnostics",
+      "cards": 21,
+      "unmigrated": [],
+      "ids": [
+        "settings/diagnostics:view:1",
+        "settings/diagnostics:view:2",
+        "settings/diagnostics:view:3",
+        "settings/diagnostics:view:4",
+        "settings/diagnostics:view:5",
+        "settings/diagnostics:view:6",
+        "settings/diagnostics:view:7",
+        "settings/diagnostics:view:8",
+        "settings/diagnostics:view:9",
+        "settings/diagnostics:view:10",
+        "settings/diagnostics:view:11",
+        "settings/diagnostics:view:12",
+        "settings/diagnostics:view:13",
+        "settings/diagnostics:view:14",
+        "settings/diagnostics:view:15",
+        "settings/diagnostics:view:16",
+        "settings/diagnostics:view:17",
+        "settings/diagnostics:view:18",
+        "settings/diagnostics:view:19",
+        "settings/diagnostics:view:20",
+        "settings/diagnostics:view:21"
+      ],
+      "kinds": [
+        "health"
+      ],
+      "shadow": 0,
+      "buttons": 2,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "pulse/global",
+      "cards": 9,
+      "unmigrated": [],
+      "ids": [
+        "pulse/global:view:1",
+        "pulse/global:view:2",
+        "pulse/global:view:3",
+        "pulse/global:view:4",
+        "pulse/global:view:5",
+        "pulse/global:view:6",
+        "pulse/global:view:7",
+        "pulse/global:view:8",
+        "pulse/global:view:9"
+      ],
+      "kinds": [
+        "market"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "pulse/chart",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "pulse/chart:view:1"
+      ],
+      "kinds": [
+        "stock"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "opportunities/all",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/all:view:1",
+        "opportunities/all:view:3"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 39,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "opportunities/quant",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/quant:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "opportunities/auction",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/auction:view:1",
+        "opportunities/auction:view:2",
+        "opportunities/auction:view:3",
+        "opportunities/auction:view:4"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 33,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "opportunities/intraday",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/intraday:view:1",
+        "opportunities/intraday:view:2"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 47,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "opportunities/relay-first",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/relay-first:view:1",
+        "opportunities/relay-first:view:2"
+      ],
+      "kinds": [
+        "pattern"
+      ],
+      "shadow": 0,
+      "buttons": 8,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "opportunities/relay-second",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/relay-second:view:1",
+        "opportunities/relay-second:view:2"
+      ],
+      "kinds": [
+        "pattern"
+      ],
+      "shadow": 0,
+      "buttons": 8,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "opportunities/relay-next",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/relay-next:view:1"
+      ],
+      "kinds": [
+        "pattern"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "opportunities/movement",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/movement:view:1",
+        "opportunities/movement:view:2",
+        "opportunities/movement:view:3"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 33,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "opportunities/conditions",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/conditions:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "opportunities/focused",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/focused:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "opportunities/matches",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/matches:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "opportunities/trend",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/trend:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "opportunities/ztpre",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/ztpre:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "opportunities/scan",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/scan:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "opportunities/steady",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/steady:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "opportunities/smallyang",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/smallyang:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "opportunities/pre",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/pre:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "opportunities/buzhang",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/buzhang:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "opportunities/limits",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/limits:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "opportunities/wash",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/wash:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "opportunities/preseal",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/preseal:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "opportunities/shortline",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "opportunities/shortline:view:1"
+      ],
+      "kinds": [
+        "opportunity"
+      ],
+      "shadow": 0,
+      "buttons": 32,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/desk",
+      "cards": 9,
+      "unmigrated": [],
+      "ids": [
+        "lab/desk:view:1",
+        "lab/desk:view:2",
+        "lab/desk:view:3",
+        "lab/desk:view:4",
+        "lab/desk:view:5",
+        "lab/desk:view:6",
+        "lab/desk:view:7",
+        "lab/desk:view:8",
+        "lab/desk:view:9"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 11,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/records",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "lab/records:view:1",
+        "lab/records:view:2",
+        "lab/records:view:3"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 29,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/memory",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "lab/memory:view:1",
+        "lab/memory:view:2",
+        "lab/memory:view:3"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 4,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "pulse/plans",
+      "cards": 10,
+      "unmigrated": [],
+      "ids": [
+        "pulse/plans:view:1",
+        "pulse/plans:view:2",
+        "pulse/plans:view:3",
+        "pulse/plans:view:4",
+        "pulse/plans:view:5",
+        "pulse/plans:view:6",
+        "pulse/plans:view:7",
+        "pulse/plans:view:8",
+        "pulse/plans:view:9",
+        "pulse/plans:view:10"
+      ],
+      "kinds": [
+        "market"
+      ],
+      "shadow": 0,
+      "buttons": 8,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/shortline-overview",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-overview:view:1",
+        "lab/shortline-overview:view:2",
+        "lab/shortline-overview:shadow:1"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 4,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/shortline-new",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-new:view:1",
+        "lab/shortline-new:view:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/shortline-checks",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-checks:view:1",
+        "lab/shortline-checks:view:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/shortline-library",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-library:view:1",
+        "lab/shortline-library:view:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 8,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/shortline-versions",
+      "cards": 10,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-versions:view:1",
+        "lab/shortline-versions:view:2",
+        "lab/shortline-versions:shadow:1",
+        "lab/shortline-versions:shadow:2",
+        "lab/shortline-versions:shadow:3",
+        "lab/shortline-versions:shadow:4",
+        "lab/shortline-versions:shadow:5",
+        "lab/shortline-versions:shadow:6",
+        "lab/shortline-versions:shadow:7",
+        "lab/shortline-versions:shadow:8"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 4,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/shortline-settings",
+      "cards": 6,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-settings:view:1",
+        "lab/shortline-settings:view:2",
+        "lab/shortline-settings:shadow:1",
+        "lab/shortline-settings:shadow:2",
+        "lab/shortline-settings:shadow:3",
+        "lab/shortline-settings:shadow:4"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 10,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/shortline-dictionary",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-dictionary:view:1",
+        "lab/shortline-dictionary:view:2",
+        "lab/shortline-dictionary:shadow:1"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/shortline-structure",
+      "cards": 8,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-structure:view:1",
+        "lab/shortline-structure:view:2",
+        "lab/shortline-structure:shadow:1",
+        "lab/shortline-structure:shadow:2",
+        "lab/shortline-structure:shadow:3",
+        "lab/shortline-structure:shadow:4",
+        "lab/shortline-structure:shadow:5",
+        "lab/shortline-structure:shadow:6"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/shortline-pressure",
+      "cards": 5,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-pressure:view:1",
+        "lab/shortline-pressure:view:2",
+        "lab/shortline-pressure:shadow:1",
+        "lab/shortline-pressure:shadow:2",
+        "lab/shortline-pressure:shadow:3"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/evolution",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "lab/evolution:view:1",
+        "lab/evolution:view:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/shortline-backtest",
+      "cards": 6,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-backtest:view:1",
+        "lab/shortline-backtest:view:2",
+        "lab/shortline-backtest:shadow:1",
+        "lab/shortline-backtest:shadow:2",
+        "lab/shortline-backtest:shadow:3",
+        "lab/shortline-backtest:shadow:4"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 13,
+      "links": 1,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/shortline-import",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-import:view:1",
+        "lab/shortline-import:view:2",
+        "lab/shortline-import:shadow:1",
+        "lab/shortline-import:shadow:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 4,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "pulse/review-details",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "pulse/review-details:view:1",
+        "pulse/review-details:view:2",
+        "pulse/review-details:view:3",
+        "pulse/review-details:view:4"
+      ],
+      "kinds": [
+        "performance"
+      ],
+      "shadow": 0,
+      "buttons": 9,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "pulse/auction-review",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "pulse/auction-review:view:1",
+        "pulse/auction-review:view:2",
+        "pulse/auction-review:view:3"
+      ],
+      "kinds": [
+        "performance"
+      ],
+      "shadow": 0,
+      "buttons": 2,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "assets/daily-review",
+      "cards": 5,
+      "unmigrated": [],
+      "ids": [
+        "assets/daily-review:view:1",
+        "assets/daily-review:view:2",
+        "assets/daily-review:view:3",
+        "assets/daily-review:view:4",
+        "assets/daily-review:view:5"
+      ],
+      "kinds": [
+        "performance"
+      ],
+      "shadow": 0,
+      "buttons": 12,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/learning",
+      "cards": 7,
+      "unmigrated": [],
+      "ids": [
+        "lab/learning:view:1",
+        "lab/learning:view:2",
+        "lab/learning:view:3",
+        "lab/learning:view:4",
+        "lab/learning:view:5",
+        "lab/learning:view:6",
+        "lab/learning:view:7"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 10,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "assets/closure",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "assets/closure:view:1",
+        "assets/closure:view:2"
+      ],
+      "kinds": [
+        "account"
+      ],
+      "shadow": 0,
+      "buttons": 2,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/shortline-trades",
+      "cards": 7,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-trades:view:1",
+        "lab/shortline-trades:view:2",
+        "lab/shortline-trades:shadow:1",
+        "lab/shortline-trades:shadow:2",
+        "lab/shortline-trades:shadow:3",
+        "lab/shortline-trades:shadow:4",
+        "lab/shortline-trades:shadow:5"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 10,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/shortline-review",
+      "cards": 6,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-review:view:1",
+        "lab/shortline-review:view:2",
+        "lab/shortline-review:shadow:1",
+        "lab/shortline-review:shadow:2",
+        "lab/shortline-review:shadow:3",
+        "lab/shortline-review:shadow:4"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 14,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/shortline-mistakes",
+      "cards": 7,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-mistakes:view:1",
+        "lab/shortline-mistakes:view:2",
+        "lab/shortline-mistakes:shadow:1",
+        "lab/shortline-mistakes:shadow:2",
+        "lab/shortline-mistakes:shadow:3",
+        "lab/shortline-mistakes:shadow:4",
+        "lab/shortline-mistakes:shadow:5"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 8,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/shortline-journal",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-journal:view:1",
+        "lab/shortline-journal:view:2",
+        "lab/shortline-journal:shadow:1",
+        "lab/shortline-journal:shadow:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 6,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/shortline-setup",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "lab/shortline-setup:view:1",
+        "lab/shortline-setup:view:2",
+        "lab/shortline-setup:shadow:1",
+        "lab/shortline-setup:shadow:2"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 1,
+      "buttons": 13,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "inbox/assistant",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "inbox/assistant:view:1",
+        "inbox/assistant:view:2",
+        "inbox/assistant:view:3",
+        "inbox/assistant:view:4"
+      ],
+      "kinds": [
+        "news"
+      ],
+      "shadow": 0,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "inbox/alerts",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "inbox/alerts:view:1",
+        "inbox/alerts:view:2",
+        "inbox/alerts:view:3",
+        "inbox/alerts:view:4"
+      ],
+      "kinds": [
+        "news"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "inbox/signals",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "inbox/signals:view:1",
+        "inbox/signals:view:2",
+        "inbox/signals:view:3",
+        "inbox/signals:view:4"
+      ],
+      "kinds": [
+        "news"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "lab/evidence",
+      "cards": 6,
+      "unmigrated": [],
+      "ids": [
+        "lab/evidence:view:1",
+        "lab/evidence:view:2",
+        "lab/evidence:view:3",
+        "lab/evidence:view:4",
+        "lab/evidence:view:5",
+        "lab/evidence:view:6"
+      ],
+      "kinds": [
+        "research"
+      ],
+      "shadow": 0,
+      "buttons": 6,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "inbox/push",
+      "cards": 8,
+      "unmigrated": [],
+      "ids": [
+        "inbox/push:view:1",
+        "inbox/push:view:2",
+        "inbox/push:view:3",
+        "inbox/push:view:4",
+        "inbox/push:view:5",
+        "inbox/push:view:6",
+        "inbox/push:view:7",
+        "inbox/push:view:8"
+      ],
+      "kinds": [
+        "delivery"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "inbox/compose",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "inbox/compose:view:1",
+        "inbox/compose:view:2"
+      ],
+      "kinds": [
+        "delivery"
+      ],
+      "shadow": 0,
+      "buttons": 2,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "assets/authority",
+      "cards": 3,
+      "unmigrated": [],
+      "ids": [
+        "assets/authority:view:1",
+        "assets/authority:view:2",
+        "assets/authority:view:3"
+      ],
+      "kinds": [
+        "risk"
+      ],
+      "shadow": 0,
+      "buttons": 7,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "assets/ledger",
+      "cards": 17,
+      "unmigrated": [],
+      "ids": [
+        "assets/ledger:view:1",
+        "assets/ledger:view:2",
+        "assets/ledger:view:3",
+        "assets/ledger:view:4",
+        "assets/ledger:view:5",
+        "assets/ledger:view:6",
+        "assets/ledger:view:7",
+        "assets/ledger:view:8",
+        "assets/ledger:view:9",
+        "assets/ledger:view:10",
+        "assets/ledger:view:11",
+        "assets/ledger:view:12",
+        "assets/ledger:view:13",
+        "assets/ledger:view:14",
+        "assets/ledger:view:15",
+        "assets/ledger:view:16",
+        "assets/ledger:view:17"
+      ],
+      "kinds": [
+        "account"
+      ],
+      "shadow": 0,
+      "buttons": 0,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "assets/overview",
+      "cards": 21,
+      "unmigrated": [],
+      "ids": [
+        "assets/overview:view:1",
+        "assets/overview:view:2",
+        "assets/overview:view:3",
+        "assets/overview:view:4",
+        "assets/overview:view:5",
+        "assets/overview:view:6",
+        "assets/overview:view:7",
+        "assets/overview:view:8",
+        "assets/overview:view:9",
+        "assets/overview:view:10",
+        "assets/overview:view:11",
+        "assets/overview:view:12",
+        "assets/overview:view:13",
+        "assets/overview:view:14",
+        "assets/overview:view:15",
+        "assets/overview:view:16",
+        "assets/overview:view:17",
+        "assets/overview:view:19",
+        "assets/overview:view:20",
+        "assets/overview:view:21",
+        "assets/overview:view:18"
+      ],
+      "kinds": [
+        "account",
+        "risk"
+      ],
+      "shadow": 0,
+      "buttons": 12,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "assets/history",
+      "cards": 5,
+      "unmigrated": [],
+      "ids": [
+        "assets/history:view:1",
+        "assets/history:view:2",
+        "assets/history:view:3",
+        "assets/history:view:4",
+        "assets/history:view:5"
+      ],
+      "kinds": [
+        "account"
+      ],
+      "shadow": 0,
+      "buttons": 0,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "settings/preferences",
+      "cards": 1,
+      "unmigrated": [],
+      "ids": [
+        "settings/preferences:view:1"
+      ],
+      "kinds": [
+        "settings"
+      ],
+      "shadow": 0,
+      "buttons": 6,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "settings/channels",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "settings/channels:view:1",
+        "settings/channels:view:2"
+      ],
+      "kinds": [
+        "settings"
+      ],
+      "shadow": 0,
+      "buttons": 23,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "settings/devices",
+      "cards": 4,
+      "unmigrated": [],
+      "ids": [
+        "settings/devices:view:1",
+        "settings/devices:view:2",
+        "settings/devices:view:3",
+        "settings/devices:view:4"
+      ],
+      "kinds": [
+        "settings"
+      ],
+      "shadow": 0,
+      "buttons": 5,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "settings/security",
+      "cards": 6,
+      "unmigrated": [],
+      "ids": [
+        "settings/security:view:1",
+        "settings/security:view:2",
+        "settings/security:view:3",
+        "settings/security:view:4",
+        "settings/security:view:5",
+        "settings/security:view:6"
+      ],
+      "kinds": [
+        "settings"
+      ],
+      "shadow": 0,
+      "buttons": 23,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "settings/source",
+      "cards": 2,
+      "unmigrated": [],
+      "ids": [
+        "settings/source:view:1",
+        "settings/source:view:2"
+      ],
+      "kinds": [
+        "settings"
+      ],
+      "shadow": 0,
+      "buttons": 4,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "route": "settings/release",
+      "cards": 8,
+      "unmigrated": [],
+      "ids": [
+        "settings/release:view:1",
+        "settings/release:view:2",
+        "settings/release:view:3",
+        "settings/release:view:4",
+        "settings/release:view:5",
+        "settings/release:view:6",
+        "settings/release:view:7",
+        "settings/release:view:8"
+      ],
+      "kinds": [
+        "health"
+      ],
+      "shadow": 0,
+      "buttons": 3,
+      "links": 0,
+      "dangerousLinks": [],
+      "overflow": false
+    }
+  ],
+  "checks": [
+    {
+      "width": 390,
+      "theme": "light",
+      "shadowColors": {
+        "paper": "rgb(255, 255, 255)",
+        "ink": "rgb(40, 33, 49)"
+      }
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "nativeRecordCaptionContrast": 5.324531868676175
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "shadowColors": {
+        "paper": "rgb(29, 25, 38)",
+        "ink": "rgb(242, 237, 248)"
+      }
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "nativeRecordCaptionContrast": 7.101296691119228
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "shadowColors": {
+        "paper": "rgb(255, 255, 255)",
+        "ink": "rgb(40, 33, 49)"
+      }
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "nativeRecordCaptionContrast": 5.324531868676175
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "shadowColors": {
+        "paper": "rgb(29, 25, 38)",
+        "ink": "rgb(242, 237, 248)"
+      }
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "nativeRecordCaptionContrast": 7.101296691119228
+    },
+    {
+      "preserved": true,
+      "retained": true,
+      "aborted": true,
+      "inspected": 2
+    },
+    {
+      "mainline": {
+        "first": "600000",
+        "afterAbort": null,
+        "zeros": [
+          "0",
+          "0",
+          "0"
+        ],
+        "missingDay": true,
+        "singleSnapshot": true
+      }
+    },
+    {
+      "originalFiveDimensionalEngine": true,
+      "matchingCaseDetail": true,
+      "researchCutoffRetained": true,
+      "viewerDenied": true,
+      "revocation": true
+    }
+  ],
+  "errors": []
+}

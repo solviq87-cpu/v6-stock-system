@@ -5,7 +5,8 @@ import {h} from './ui.js';
 export const CARD_KINDS=Object.freeze({
  stock:'个股',strategy:'策略',opportunity:'实时机会',resonance:'多策略共振',
  funds:'资金异动',sector:'板块强度',pattern:'技术形态',risk:'风险提示',
- delivery:'推送状态',performance:'历史表现',health:'系统健康'
+ delivery:'推送状态',performance:'历史表现',health:'系统健康',
+ market:'市场概览',research:'研究证据',account:'资产账务',settings:'设置配置',news:'新闻事件',workspace:'工作区'
 });
 export function cardSurface(kind,attrs,...content){
  if(!Object.hasOwn(CARD_KINDS,kind))throw new TypeError('Unknown card kind');

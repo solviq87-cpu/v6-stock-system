@@ -1,0 +1,478 @@
+TAP version 13
+# Subtest: six-photo preserves a stable valid report and its read-only flags
+ok 1 - six-photo preserves a stable valid report and its read-only flags
+  ---
+  duration_ms: 4.326186
+  type: 'test'
+  ...
+# Subtest: six-photo rejects growth after the initial size check without reading beyond the old budget
+not ok 2 - six-photo rejects growth after the initial size check without reading beyond the old budget
+  ---
+  duration_ms: 129.18403
+  type: 'test'
+  location: '/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:30:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'research-bank'
+    - 'invalid'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'invalid'
+  actual: 'research-bank'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:45:38)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# {"injected":true,"sourceBytes":8388609,"readBytes":8388609}
+# Subtest: six-photo rejects a same-length inode replacement after the initial check
+not ok 3 - six-photo rejects a same-length inode replacement after the initial check
+  ---
+  duration_ms: 1.274192
+  type: 'test'
+  location: '/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:47:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'research-bank'
+    - 'invalid'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'invalid'
+  actual: 'research-bank'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:54:38)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: six-photo rejects invalid UTF-8 rather than silently replacing evidence bytes
+not ok 4 - six-photo rejects invalid UTF-8 rather than silently replacing evidence bytes
+  ---
+  duration_ms: 1.339593
+  type: 'test'
+  location: '/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:57:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'research-bank'
+    - 'invalid'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'invalid'
+  actual: 'research-bank'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:60:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: six-photo rejects a FIFO swapped after checking a regular report without blocking
+not ok 5 - six-photo rejects a FIFO swapped after checking a regular report without blocking
+  ---
+  duration_ms: 1505.101965
+  type: 'test'
+  location: '/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:62:32'
+  failureType: 'testCodeFailure'
+  error: |-
+    special-file input must not block the consumer: ETIMEDOUT
+
+    null !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:69:50)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: public-probe preserves a stable valid report and its read-only flags
+ok 6 - public-probe preserves a stable valid report and its read-only flags
+  ---
+  duration_ms: 1.704413
+  type: 'test'
+  ...
+# Subtest: public-probe rejects growth after the initial size check without reading beyond the old budget
+not ok 7 - public-probe rejects growth after the initial size check without reading beyond the old budget
+  ---
+  duration_ms: 6.428374
+  type: 'test'
+  location: '/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:30:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'unavailable'
+    - 'invalid'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'invalid'
+  actual: 'unavailable'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:45:38)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# {"injected":true,"sourceBytes":1048577,"readBytes":1048577}
+# Subtest: public-probe rejects a same-length inode replacement after the initial check
+not ok 8 - public-probe rejects a same-length inode replacement after the initial check
+  ---
+  duration_ms: 1.100705
+  type: 'test'
+  location: '/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:47:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'unavailable'
+    - 'invalid'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'invalid'
+  actual: 'unavailable'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:54:38)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: public-probe rejects invalid UTF-8 rather than silently replacing evidence bytes
+not ok 9 - public-probe rejects invalid UTF-8 rather than silently replacing evidence bytes
+  ---
+  duration_ms: 1.043855
+  type: 'test'
+  location: '/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:57:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'unavailable'
+    - 'invalid'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'invalid'
+  actual: 'unavailable'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:60:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: public-probe rejects a FIFO swapped after checking a regular report without blocking
+not ok 10 - public-probe rejects a FIFO swapped after checking a regular report without blocking
+  ---
+  duration_ms: 1506.274376
+  type: 'test'
+  location: '/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:62:32'
+  failureType: 'testCodeFailure'
+  error: |-
+    special-file input must not block the consumer: ETIMEDOUT
+
+    null !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:69:50)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: parallel-market preserves a stable valid report and its read-only flags
+ok 11 - parallel-market preserves a stable valid report and its read-only flags
+  ---
+  duration_ms: 1.258779
+  type: 'test'
+  ...
+# Subtest: parallel-market rejects growth after the initial size check without reading beyond the old budget
+not ok 12 - parallel-market rejects growth after the initial size check without reading beyond the old budget
+  ---
+  duration_ms: 15.153304
+  type: 'test'
+  location: '/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:30:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'observed-unverified'
+    - 'invalid-or-stale'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'invalid-or-stale'
+  actual: 'observed-unverified'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:45:38)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# {"injected":true,"sourceBytes":4194305,"readBytes":4194305}
+# Subtest: parallel-market rejects a same-length inode replacement after the initial check
+not ok 13 - parallel-market rejects a same-length inode replacement after the initial check
+  ---
+  duration_ms: 1.022294
+  type: 'test'
+  location: '/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:47:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'observed-unverified'
+    - 'invalid-or-stale'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'invalid-or-stale'
+  actual: 'observed-unverified'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:54:38)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: parallel-market rejects invalid UTF-8 rather than silently replacing evidence bytes
+not ok 14 - parallel-market rejects invalid UTF-8 rather than silently replacing evidence bytes
+  ---
+  duration_ms: 0.762666
+  type: 'test'
+  location: '/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:57:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'observed-unverified'
+    - 'invalid-or-stale'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'invalid-or-stale'
+  actual: 'observed-unverified'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:60:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: parallel-market rejects a FIFO swapped after checking a regular report without blocking
+not ok 15 - parallel-market rejects a FIFO swapped after checking a regular report without blocking
+  ---
+  duration_ms: 1504.580497
+  type: 'test'
+  location: '/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:62:32'
+  failureType: 'testCodeFailure'
+  error: |-
+    special-file input must not block the consumer: ETIMEDOUT
+
+    null !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:69:50)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: optional-research preserves a stable valid report and its read-only flags
+ok 16 - optional-research preserves a stable valid report and its read-only flags
+  ---
+  duration_ms: 1.849214
+  type: 'test'
+  ...
+# Subtest: optional-research rejects growth after the initial size check without reading beyond the old budget
+not ok 17 - optional-research rejects growth after the initial size check without reading beyond the old budget
+  ---
+  duration_ms: 12.692842
+  type: 'test'
+  location: '/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:30:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'research-only'
+    - 'invalid-or-stale'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'invalid-or-stale'
+  actual: 'research-only'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:45:38)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# {"injected":true,"sourceBytes":4194305,"readBytes":4194305}
+# Subtest: optional-research rejects a same-length inode replacement after the initial check
+not ok 18 - optional-research rejects a same-length inode replacement after the initial check
+  ---
+  duration_ms: 0.575227
+  type: 'test'
+  location: '/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:47:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'research-only'
+    - 'invalid-or-stale'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'invalid-or-stale'
+  actual: 'research-only'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:54:38)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: optional-research rejects invalid UTF-8 rather than silently replacing evidence bytes
+not ok 19 - optional-research rejects invalid UTF-8 rather than silently replacing evidence bytes
+  ---
+  duration_ms: 1.058256
+  type: 'test'
+  location: '/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:57:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'research-only'
+    - 'invalid-or-stale'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'invalid-or-stale'
+  actual: 'research-only'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:60:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: optional-research rejects a FIFO swapped after checking a regular report without blocking
+not ok 20 - optional-research rejects a FIFO swapped after checking a regular report without blocking
+  ---
+  duration_ms: 1504.22095
+  type: 'test'
+  location: '/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:62:32'
+  failureType: 'testCodeFailure'
+  error: |-
+    special-file input must not block the consumer: ETIMEDOUT
+
+    null !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-runtime-followup/V6_BO/tests/optional-evidence-read-boundaries.test.js:69:50)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 4
+# fail 16
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6341.758407

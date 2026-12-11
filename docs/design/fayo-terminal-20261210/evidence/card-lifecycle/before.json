@@ -1,0 +1,17 @@
+{
+  "scope": "isolated actual DOM/source editor; no business calls",
+  "preservation": {
+    "noThrow": false,
+    "originalRetained": true,
+    "originalStillLive": false,
+    "draft": "尚未保存"
+  },
+  "continuation": {},
+  "stopped": {
+    "noNewRenders": false,
+    "noDuplicateDispose": false,
+    "noStorageWrite": false,
+    "noDialog": false,
+    "noLayoutMutation": true
+  }
+}

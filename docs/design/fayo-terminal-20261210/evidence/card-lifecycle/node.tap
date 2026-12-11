@@ -1,0 +1,19 @@
+✔ layout persists only allowlisted presentation fields, rejecting missing risk and malformed dimensions (2.67332ms)
+✔ resize, reorder, remove, add, replacement and reset are immutable and bounded (5.206054ms)
+✔ independent profiles and storage failures preserve the current browser-only layout (0.666072ms)
+✔ context carries full identity/range, coalesces duplicates and rejects impossible dates without mutating (1.154802ms)
+✔ aborted context cannot emit or retain subscribers (0.469632ms)
+✔ two mounted devices use the same CAS field and explicit readback; only layout metadata is sent (9.229945ms)
+✔ a remote edit never overwrites a dirty draft and a CAS conflict is not retried (0.920647ms)
+✔ unsupported, malformed or readonly configuration never causes a write or a false synced status (0.450294ms)
+✔ readback mismatch cannot mark a write synced or consume edits made while saving (0.628907ms)
+✔ stale reads and revoked sessions cannot publish a layout after the current read (0.516401ms)
+✔ a renderer error cannot turn confirmed server persistence into a failed save (0.535389ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 305.730988

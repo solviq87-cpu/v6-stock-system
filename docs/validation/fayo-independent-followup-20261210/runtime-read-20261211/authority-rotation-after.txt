@@ -1,0 +1,22 @@
+✔ legacy audit rotation keeps exact event hashes, pagination and global sequence after restart (43.802102ms)
+✔ automatic threshold rotation retains all records and immutable archive contents (74.455257ms)
+✔ SIGKILL during-archive-write recovers old-or-new index without audit loss or duplicate events (136.637439ms)
+✔ SIGKILL after-archive-publish recovers old-or-new index without audit loss or duplicate events (125.194945ms)
+✔ SIGKILL before-index-switch recovers old-or-new index without audit loss or duplicate events (122.610563ms)
+✔ SIGKILL after-index-switch recovers old-or-new index without audit loss or duplicate events (151.136133ms)
+✔ missing index, changed or missing archives refuse financial mutation instead of resetting history (20.058828ms)
+✔ account and all referenced audit segments backup and restore as one verified snapshot (52.816233ms)
+✔ tampered audit backup is not published and symlinked archive directories are rejected (29.36817ms)
+✔ concurrent append and rotation serialize with no lost or renumbered rejection records (375.877085ms)
+✔ backup refuses an active audit writer lock without publishing a partial bundle (61.129013ms)
+✔ dangling audit symlink and dangling archive directory never become a blank history (4.34914ms)
+✔ operational CLI verifies a real account, rotates and previews restore without pretending missing accounts exist (39.256654ms)
+✔ F37 original audit review groups multi-label rejection evidence without calling losses mistakes (28.36613ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1384.778315

@@ -1639,4 +1639,21 @@ dialog.dialog button{min-height:44px;background:var(--research-raised);color:var
 .fy-producer-evaluation-groups .fy-producer-row{margin:0;min-width:0}
 .fy-producer-evaluation .fy-evaluation-reference{padding-block:8px;border-block-start:1px solid var(--product-line)}
 .fy-producer-evaluation .fy-evaluation-reference small{display:block}
+.fayo-app.fy-product-shell .fy-main .fy-station-card{--fy-card-paper:var(--product-paper);--fy-card-line:var(--product-line);min-width:0;scroll-margin-block-start:80px}
+.fayo-app.fy-product-shell .fy-main :is(section,article,details).fy-station-card:not(.fy-metric):not(.fy-news-item){border-color:var(--fy-card-line);border-radius:10px}
+.fayo-app.fy-product-shell .fy-main .fy-station-card :is(h2,h3,h4){text-wrap:balance}
+.fayo-app.fy-product-shell .fy-main .fy-station-card :is(input,select,textarea){max-width:100%}
+@media(prefers-reduced-motion:reduce){.fy-station-card{scroll-behavior:auto}}
+.fy-similar-case-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px}
+.fy-similar-case{min-width:0;border:1px solid var(--product-line);border-radius:8px;padding:12px;overflow-wrap:anywhere}
+.fy-similar-case>header{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fy-similar-case .fy-toolbar>.fy-button{min-height:44px;white-space:normal}
+.fy-mainline-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px}
+.fy-mainline-sector{min-width:0;border:1px solid var(--product-line);border-radius:8px;padding:12px}
+.fy-mainline-sector .fy-toolbar>.fy-button{min-height:44px;white-space:normal}
 @media(max-width:800px){.fy-producer-evaluation-groups{grid-template-columns:minmax(0,1fr)}}
+
+/* Keep the explicit search label on one line within the 44px touch control. */
+.fayo-app.fy-product-shell .fy-header .fy-actions>.fy-stock-search-entry{padding:3px 4px;gap:1px}
+.fayo-app.fy-product-shell .fy-actions>.fy-stock-search-entry>span{white-space:nowrap;flex-shrink:0}
+.fy-stock-search-entry>svg{flex-shrink:0}
