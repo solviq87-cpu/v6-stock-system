@@ -25,7 +25,7 @@ function fixture({preferences,now=NOW,reviewDay=day(now),dry=false,editor=true}=
     ztPoolFetchOk:true,ztPoolFetchedAt:now-1000,ztDay:day(now),ztDayProbed:true};
   const queue=(send,options={})=>{const q=createQueue(send,{...options,now:()=>f.now,minGap:0,
     sleep:(_ms,callback)=>f.waits.push(callback),setTimer:()=>1,clearTimer(){}});f.queues.push(q);return q;};
-  const c=vm.createContext({Date:Clock,require:realRequire,structuredClone,Buffer,process:{env:{}},S,
+  const c=require('./helpers/notice-archive-fixture').createContext({Date:Clock,require:realRequire,structuredClone,Buffer,process:{env:{}},S,
     userConfigStore:{verify:()=>1},HD:{raw:{items:[]}},fastStockWatch:{read:()=>[]},_taskBusy:new Map(),
     FSQ:{createQueue:queue},feishuTransportScheduler:{schedule:slot=>f.slots.push(slot)},
     redactSecrets:text=>text,inManualPush:()=>false,isReplica:()=>!f.primary,inQuietHours:()=>false,

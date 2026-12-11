@@ -22,6 +22,8 @@ function section(start,end){const a=source.indexOf(start),b=source.indexOf(end,a
 function fixture(){
   const f={time:0,sequence:0,timers:new Map(),calls:[],logs:[],epoch:1,revision:1,replica:false,
     mode:'accepted',schedulers:[],publicReceipts:[],otpReceipts:[]};
+  f.archiveRows=[];f.archiveCapture=rows=>{f.archiveRows.push(...structuredClone(rows));return true;};
+  const logRows=()=>Object.defineProperty([],'archiveOriginal',{value:rows=>f.archiveCapture(rows)});
   f.later=(run,ms)=>{const id=++f.sequence;f.timers.set(id,{at:f.time+ms,run});return id;};
   const clear=id=>f.timers.delete(id);
   const queueClock={now:()=>START+f.time,sleep:(ms,run)=>f.later(run,ms),setTimer:f.later,clearTimer:clear};
@@ -50,7 +52,7 @@ function fixture(){
   }};
   const config={pushRole:'primary',feishuWebhook:BASE+'public-fixture',feishuSecret:'public-signing-fixture',
     feishuSecWebhook:BASE+'private-fixture',feishuSecSecret:'private-signing-fixture',feishuPublicRevision:1,feishuPrivateRevision:1};
-  const context={S:{config},process:{env:{}},Date:Clock,Buffer,crypto,setTimeout:f.later,clearTimeout:clear,
+  const context={S:{config},PUSH_LOG:logRows(),process:{env:{}},Date:Clock,Buffer,crypto,setTimeout:f.later,clearTimeout:clear,
     feishuSettings:require('../src/server/feishu-settings'),
     classifyFeishuReceipt:require('../src/core/feishu-receipt').classifyFeishuReceipt,
     userConfigStore:{verify:()=>f.revision},isReplica:()=>f.replica,
@@ -69,6 +71,7 @@ function fixture(){
       if(name==='./src/research/shortline-notice-scheduler')return {noticeAuthorityVersion:()=>f.epoch};
       if(name==='node:perf_hooks')return {performance:{now:()=>f.time}};
       if(name==='./src/server/feishu-delivery-audit')return require('../src/server/feishu-delivery-audit');
+      if(name==='./src/server/feishu-archive-admission')return require('../src/server/feishu-archive-admission');
       if(name==='./src/core/notification-delivery-view')return require('../src/core/notification-delivery-view');
       throw Error('unexpected module/network request: '+name);
     }};
@@ -102,7 +105,7 @@ async function persistedFixture(t){
   const f=fixture(),dir=fs.mkdtempSync(path.join(os.tmpdir(),'feishu-generation-receipt-'));
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
   const file=path.join(dir,'pushlog.json'),releases=[],sse=[];
-  Object.assign(f.c,{fs,PUSH_LOG_FILE:file,PUSH_LOG:[],_pushLogTimer:null,MSG_STAT:{blocked:0},_pushLast:{},
+  Object.assign(f.c,{fs,PUSH_LOG_FILE:file,PUSH_LOG:Object.defineProperty([],'archiveOriginal',{value:rows=>f.archiveCapture(rows)}),_pushLogTimer:null,MSG_STAT:{blocked:0},_pushLast:{},
     dataCapOf:()=>500,mirrorDurable(){},readJsonSafe:file=>JSON.parse(fs.readFileSync(file,'utf8')),
     prepareRecommendationDelivery:text=>({ok:true,text,kind:'other-purpose'}),
     redactSecrets:value=>value,extractStockCodes:()=>['600000'],inManualPush:()=>false,
@@ -235,6 +238,36 @@ test('stage4 K02 original retry records only actual attempts and changed configu
     assert.equal(result.deliveryAudit.events.at(-1).queueOutcome,changed?'rejected':'accepted');
     if(!changed)assert.deepEqual(result.deliveryAudit.events.filter(event=>event.phase==='attempt').map(event=>event.at),[START,START+1500]);
   }
+});
+
+test('ordinary private and public queue admission refuses I/O when its original archive cannot accept the job',async()=>{
+  for(const channel of ['private','public']){
+    const f=fixture();f.archiveCapture=()=>false;
+    const pending=channel==='private'?f.private('isolated archive refusal'):f.public('isolated archive refusal');
+    await f.advance(0);assert.equal(f.calls.length,0);
+    const receipt=channel==='private'?await pending:f.publicReceipts[0];
+    assert.equal(receipt.ok,false);assert.match(receipt.msg,/未发送/);
+  }
+});
+
+test('archive refusal applies bounded queue backpressure instead of retaining an ever-growing live backlog',async()=>{
+  const f=fixture();f.archiveCapture=()=>{throw Error('isolated storage unavailable');};
+  const pending=Array.from({length:50},()=>f.private('isolated bounded refusal'));
+  assert.equal(f.queues.ordinary.size,0);await f.advance(0);
+  assert.equal(f.calls.length,0);assert.equal((await Promise.all(pending)).every(r=>r.ok===false),true);
+});
+
+test('dispatch reservation precedes the network and an unsaved actual receipt becomes unknown without retry',async()=>{
+  const f=fixture();let reserved=false;
+  f.archiveCapture=rows=>{for(const row of rows){
+    const phase=row.extra?.deliveryReservation?.phase;
+    if(phase==='receipt')throw Error('isolated receipt persistence failed');
+    f.archiveRows.push(structuredClone(row));
+  }return true;};
+  f.mode=()=>{reserved=f.archiveRows.some(row=>row.extra?.deliveryReservation?.phase==='reserved');return 'accepted';};
+  const pending=f.private('isolated receipt refusal');await f.advance(0);const result=await pending;
+  assert.equal(reserved,true);assert.equal(result.ok,false);assert.match(result.msg,/送达结果未知/);
+  await f.advance(10000);assert.equal(f.calls.length,1);assert.equal(f.queues.ordinary.stats().retried,0);
 });
 
 test('stage4 K02 bounded audit retains only actual safe metadata, immutable zero revisions and explicit unknown values',()=>{
@@ -497,3 +530,40 @@ for(const channel of ['public','private'])
     assert.match(result.msg,/结果未知/);
     await f.advance(30000);assert.equal(f.calls.length,1);assert.equal(f.timers.size,0);
   });
+
+test('the existing public email lane refuses actual I/O when archive admission is unavailable',async t=>{
+ const f=await persistedFixture(t);let mailCalls=0;f.c.mailReady=()=>true;f.config.qqMail={user:'isolated',authCode:'isolated',to:'isolated'};
+ f.c.sendQQMail=()=>{mailCalls++;return Promise.resolve();};f.archiveCapture=()=>false;
+ f.send('isolated public email archival refusal',{public:true});await f.advance(0);
+ assert.equal(mailCalls,0);assert.equal(f.calls.length,0);
+});
+test('the existing email transport reserves before I/O and a lost receipt remains unknown without releasing original holds',async t=>{
+ const f=await persistedFixture(t);let reserved=false;f.c.mailReady=()=>true;f.config.qqMail={user:'isolated',authCode:'isolated',to:'isolated'};
+ f.c.sendQQMail=()=>{reserved=f.archiveRows.some(row=>row.extra?.deliveryReservation?.recipientClass==='email'&&row.extra.deliveryReservation.phase==='reserved');return Promise.resolve();};
+ f.archiveCapture=rows=>{
+  if(rows.some(row=>row.extra?.deliveryReservation?.recipientClass==='email'&&row.extra.deliveryReservation.phase==='receipt'))return false;
+  f.archiveRows.push(...structuredClone(rows));return true;
+ };
+ f.send('isolated public email actual receipt loss',{public:true});await f.advance(0);
+ assert.equal(reserved,true);assert.ok(f.c.PUSH_LOG.some(row=>row.channel==='邮箱'&&/送达结果未知/.test(row.status)));
+ assert.equal(f.releases.length,0);
+});
+
+test('email checks original authority, primary identity and frozen profile after reservation persistence',async t=>{
+ for(const changed of ['profile','authority','replica']){
+  const f=await persistedFixture(t);let mailCalls=0;f.c.mailReady=()=>true;f.config.qqMail={user:'isolated',authCode:'isolated',to:'approved-isolated-target'};
+  f.c.sendQQMail=()=>{mailCalls++;return Promise.resolve();};
+  f.archiveCapture=rows=>{
+   f.archiveRows.push(...structuredClone(rows));
+   if(rows.some(row=>row.extra?.deliveryReservation?.recipientClass==='email'&&row.extra.deliveryReservation.phase==='reserved')){
+    if(changed==='profile')f.config.qqMail.to='unapproved-isolated-target';
+    if(changed==='authority')f.epoch++;
+    if(changed==='replica')f.replica=true;
+   }
+   return true;
+  };
+  f.send('isolated email current permission recheck',{public:true});await f.advance(0);assert.equal(mailCalls,0,changed);
+  assert.ok(f.c.PUSH_LOG.some(row=>row.channel==='邮箱'&&/未发送/.test(row.status)));
+  assert.equal(JSON.stringify(f.archiveRows).includes('unapproved-isolated-target'),false);
+ }
+});

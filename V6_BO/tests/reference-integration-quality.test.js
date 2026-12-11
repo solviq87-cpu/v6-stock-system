@@ -52,7 +52,7 @@ test('missing candidate evidence survives buffering and blocks fresh-quote recom
  const missing={...row,selectionEvidenceStatus:'incomplete'};
  assert.equal(copy(missing).selectionEvidenceStatus,'incomplete');
  assert.equal(review(missing,{purpose:'intraday-recommendation',now}).canRecommend,false);
- const c=vm.createContext({Date,reviewSnapshotFields:copy});vm.runInContext(fn('freezeRecommendationRows'),c);
+ const c=require('./helpers/notice-archive-fixture').createContext({Date,reviewSnapshotFields:copy});vm.runInContext(fn('freezeRecommendationRows'),c);
  assert.equal(c.freezeRecommendationRows([missing])[0].selectionEvidenceStatus,'incomplete');
 });
 test('overflow retains urgent FIFO jobs and never logs private content',()=>{
@@ -95,7 +95,7 @@ test('default private queue serializes actual probes and rechecks queued evidenc
  const c=clock(),sent=[],pending=[];
  const scheduler=require('../src/server/feishu-transport-scheduler').createFeishuTransportScheduler({
   now:c.now,setTimer:(fn,ms)=>c.setTimer(ms,fn),clearTimer:c.clearTimer});
- const context=vm.createContext({FSQ:{createQueue:(send,options)=>Q.createQueue(send,{...options,minGap:1200,now:c.now,sleep:c.setTimer,setTimer:(fn,ms)=>c.setTimer(ms,fn),clearTimer:c.clearTimer})},
+ const context=require('./helpers/notice-archive-fixture').createContext({FSQ:{createQueue:(send,options)=>Q.createQueue(send,{...options,minGap:1200,now:c.now,sleep:c.setTimer,setTimer:(fn,ms)=>c.setTimer(ms,fn),clearTimer:c.clearTimer})},
   feishuTransportScheduler:scheduler,
   userConfigStore:{verify:()=>0},require:name=>{
    if(name==='./src/research/shortline-notice-scheduler')return require('../src/research/shortline-notice-scheduler');
@@ -119,13 +119,13 @@ test('default private queue serializes actual probes and rechecks queued evidenc
  const unresolved=await uncertain;assert.equal(unresolved.ok,false);assert.equal(unresolved.deliveryAudit.events.at(-1).queueOutcome,'unknown');assert.equal(unresolved.deliveryAudit.attemptCount,1);assert.equal(unresolved.deliveryAudit.receiverConfirmed,false);c.run();assert.equal(sent.length,3,'adding metadata cannot resubmit an unknown receipt');
 });
 test('unknown receipt preserves the existing send-result-unknown contract',()=>{
- const c=vm.createContext({});vm.runInContext(fn('sendResultUnknown'),c);
+ const c=require('./helpers/notice-archive-fixture').createContext({});vm.runInContext(fn('sendResultUnknown'),c);
  assert.equal(c.sendResultUnknown(receipt(502,null).msg),true);
  assert.equal(c.sendResultUnknown(receipt(200,{code:19021}).msg),false);
 });
 test('essential flag cannot bypass replica exclusion and historical observation keeps its purpose',()=>{
  const logs=[],sends=[];
- const c=vm.createContext({require:require('node:module').createRequire(require.resolve('../server')),
+ const c=require('./helpers/notice-archive-fixture').createContext({require:require('node:module').createRequire(require.resolve('../server')),
   S:{config:{},stocks:[],sectors:[]},userConfigStore:{verify(){}},
   prepareRecommendationDelivery:text=>({ok:true,text,kind:'historical-trigger-observation'}),
   redactSecrets:x=>x,extractStockCodes:()=>[],inManualPush:()=>false,isReplica:()=>true,

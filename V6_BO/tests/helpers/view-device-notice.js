@@ -39,7 +39,7 @@ function fixture(){
       const queue=createQueue(send,{...options,now:()=>f.at,sleep:(_ms,fn)=>f.sleeps.push(fn),setTimer:()=>1,clearTimer(){}});
       const original=queue.send;queue.send=(job,callback,opts)=>{f.jobs.push({job,opts});return original(job,callback,opts);};return queue;
     }}};
-  f.c=vm.createContext(c);vm.runInContext(tokens+'\n'+rollback+'\n'+idle+'\n'+privateQueue+'\n'+push,f.c);
+  f.c=require('./notice-archive-fixture').createContext(c);vm.runInContext(tokens+'\n'+rollback+'\n'+idle+'\n'+privateQueue+'\n'+push,f.c);
   const handler=vm.runInContext('(function(p,req,res,body,u){'+pending+'\n'+revoke+
     '\nif(p==="audit-request")return _viewGate(req,res,body);})',f.c);
   f.call=(p,body={},method='POST')=>handler(p,{method,__tok:'isolated-editor'},{},JSON.stringify(body),new URL('http://localhost'+p));

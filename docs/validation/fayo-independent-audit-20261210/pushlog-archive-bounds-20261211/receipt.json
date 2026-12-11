@@ -1,0 +1,46 @@
+{
+  "requirement": "WB-TKO-08 / original A-2301",
+  "baseline": "7cefa44fc4c26a10704523839c483e39c0d892e1",
+  "candidateScope": "local adapter only; server and shared store unchanged",
+  "authorVerification": true,
+  "independentReview": "pending C",
+  "command": "node --test --test-reporter=tap V6_BO/tests/pushlog-archive-bounds.test.js",
+  "exitCode": 0,
+  "registered": 7,
+  "pass": 7,
+  "fail": 0,
+  "cancel": 0,
+  "skip": 0,
+  "rawOutput": "tool response; no raw stdout file saved",
+  "sourceSha256": {
+    "V6_BO/src/server/pushlog-original-archive.js": "ce805780d76c82f55bf2630ae887895f1c5ff77f6a34059c4a09529c80d2c008",
+    "V6_BO/tests/pushlog-archive-bounds.test.js": "ebc60c3e0a2ef481cad88bbbcff412b6d94549f364e348f39fe29a41b3776cdc"
+  },
+  "originalBoundCounterexample": {
+    "sourceCommit": "8e4da2dab2da3622735f4537d130cb2857232afe",
+    "synthetic": true,
+    "inspectionOnlyChange": "expose existing pending/seen sizes; no algorithm changes",
+    "requestedPendingLimit": 2,
+    "failures": 29,
+    "pendingRecords": 29,
+    "boundRespected": false,
+    "productionWrites": false,
+    "networkUsed": false
+  },
+  "old36And12TestsRerun": false,
+  "newQueueOrFramework": false,
+  "pushed": false,
+  "productionChanged": false,
+  "messagesSent": 0,
+  "fullCI": false,
+  "deploymentReady": false,
+  "remainingBlockers": [
+    "caller bounded backpressure and original preservation",
+    "pre-send durable evidence / unknown send results",
+    "complete archive-domain restoration and preserving legal later records on rollback",
+    "synchronous O(event-count * history-bytes) full-chain rereads; page limit is not an I/O or runtime budget"
+  ],
+  "memoryBoundMeaning": "adapter retained state/input budgets only; not total RSS, shared-store reads, or caller PUSH_LOG",
+  "performanceReady": false,
+  "newCurrent505ConsumerRerun": false
+}
