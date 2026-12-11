@@ -60,3 +60,17 @@
 相邻离线advanced-safety-operations的record/readSpec仍先检查大小后readFileSync到EOF。仅合成临时文件实证旧四例全部失败：源/清单并发增长实际读33554433/1048577B，两种路径换名仍继续预检。旧日志保存在本机/tmp/fayo-drill-read-before.tap，不含真实生产输入。
 
 两入口复用未修改的disaster-recovery.captureBytes，沿原定长读取、尾部一字节探测、路径/描述符/祖先检查，不另造读器；32MiB源、1MiB清单、原账户/审计锁及加密隔离演练合同保持。原11+新4共15/15，失败/跳过/取消0，语法/diff过；原共享读器证据继承，未手工重跑无关全套。准确组合门禁/合并记录在同PR和#168原认领；未生产操作或增费，不代完整备份、309/2301归因或生产恢复验收。
+
+## AUD-OPTIONAL-READ-01（2026-12-11，原RES连续性/资源条件）
+
+四个现有可选证据入口（six-photo、public-probe、parallel-market、optional-research）在lstat后无界按路径读取。真实临时文件增长至原8/1/4/4MiB上限+1仍完整读取；同长换inode、无writer FIFO及无效UTF-8均未拒绝。原20项4过16失败，修复复用未修改的bounded-evidence-json与各自原上限，增长后正文读取0B。另six-photo只投影原instrument.kind/code，避免额外字段与原始对象引用进入dashboard。新21与原相关消费者共118/118；原FIFO反例在1500ms子进程期限阻塞，当前回归期限5000ms留CI调度余量，不作为性能指标。原unconfigured/invalid、schema、报价时效与只读/禁通知门禁保持；祖先符号链接按共享读器原安全合同拒绝，不增加公开目录或0600限制。
+
+账户审计备份validateBundle原verify后按路径重读META；隔离增长176→1048577B仍完整读取并进入下一恢复阶段，最终原restore会再次verify并拒绝，不能宣称整个恢复错误成功。改为从刚验证的manifest取META的size/SHA，再用原captureBytes读取；不新增容量上限。新3+原ownership5与rotation14共22/22，原合法超过1MiB元数据保持兼容。子单元原提交fdfbfb36与本候选文件逐字节一致。所有输入均合成，无网络、生产读取或恢复应用；原始前后输出见[runtime-read-20261211](runtime-read-20261211/)。早期meta测试夹具错误未计为源码缺陷；源码未改后纠正夹具取得的旧2失败/1兼容通过才为因果证据。
+
+准确组合PR/必要门禁/合并与生产分别验收，状态以共享#168原认领为准；不代2301/309归因、18域完整恢复、保新回滚或真实交易日/实际收件。
+
+### 原AUD-OTP-CLOCK-01：冻结/慢走剩余条件
+
+一次真实单调等待300216.864ms后，原模块在墙钟冻结/四分之一速度下仍允许challenge、排队isCurrent与先兑换grant；返回剩余300/225秒。原源SHA及纯合成统计在同目录otp-real-elapsed-before.json，无网络/真实发送/验证码或token输出。候选按票用WeakMap保存单调deadline，grant继承，剩余取原wall与单调最早截止；原绝对expiresAt与外部记录格式保持。原60秒冷却同时计经过时间但重发不重置5分钟或tries，8次/10分钟hits窗口原样且时钟异常不清预算。单调无效/回退继续撤销临时授权。新9项旧8失败/1通过→9/9，新及原OTP/队列/实际HTTP消费者75/75，原回拨7项不修改不重复单跑。otp-before/after/related.txt及authority-*.txt是Node原生spec输出，非TAP。此修复不是对同时停止的全部时间源、跨进程或生产NTP现场的全面认证。
+
+保存的原始TAP/spec输出副本仅去除行尾空白以满足原diff门禁，测试内容/失败与计数未改；原始输出仍按原采证位置保留。

@@ -1,0 +1,17 @@
+✔ a frozen wall clock cannot keep challenges or queued codes valid beyond five elapsed minutes (2.79413ms)
+✔ a slowly advancing wall clock cannot extend an already exchanged one-time grant (0.823312ms)
+✔ status uses the earlier remaining lifetime and accumulates fractional elapsed observations (21.937227ms)
+✔ elapsed resend cooldown preserves the original deadline and failed attempt count (0.668556ms)
+✔ resending a frozen-clock challenge does not extend its original elapsed deadline (0.393463ms)
+✔ monotonic failures revoke challenges and grants without resetting rate budgets (1.045609ms)
+✔ an observed monotonic reversal cannot revive authority after recovery (0.391683ms)
+✔ a wall-clock forward jump followed by freezing does not extend a newly issued challenge (0.281036ms)
+✔ wall-clock expiration remains earlier than a valid monotonic deadline (0.376059ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 161.474009
