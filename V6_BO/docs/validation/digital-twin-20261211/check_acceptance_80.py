@@ -262,6 +262,41 @@ def validate(data):
             proc = subprocess.run([sys.executable, str(HERE / helper), '--check'], cwd=REPO, text=True, capture_output=True)
             assert proc.returncode == 0, helper + ': ' + proc.stderr
             assert json.loads(proc.stdout)['verified'] is True
+    native_patterns = data.get('nativePatternStudy')
+    if native_patterns:
+        for artifact in native_patterns['bindings']:
+            target = (REPO / artifact['path']).resolve()
+            assert target.is_relative_to(REPO.resolve()) and target.is_file()
+            assert hashlib.sha256(target.read_bytes()).hexdigest() == artifact['sha256']
+        plan = json.loads((HERE / 'native-pattern-window-baseline-plan.json').read_text())
+        result = json.loads((HERE / 'native-pattern-window-baseline-result.json').read_text())
+        oracle = json.loads((HERE / 'native-pattern-window-baseline-independent.json').read_text())
+        publication = json.loads((HERE / 'native-pattern-window-baseline-publication.json').read_text())
+        receipt = json.loads((HERE / 'native-pattern-window-baseline-run-receipt.json').read_text())
+        for artifact in publication['artifacts']:
+            assert hashlib.sha256((HERE / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        for artifact in plan['sources']:
+            # The saved label projection was first committed after the core baseline.
+            ref = plan['priorArtifactCommit'] if artifact['path'].endswith('/pattern-window-baseline-public.json') else plan['sourceCommit']
+            raw = subprocess.check_output(['git', 'show', ref + ':' + artifact['path']], cwd=REPO)
+            assert len(raw) == artifact['bytes'] and hashlib.sha256(raw).hexdigest() == artifact['sha256']
+        result_sha = hashlib.sha256((HERE / 'native-pattern-window-baseline-result.json').read_bytes()).hexdigest()
+        assert result_sha == oracle['resultSha256'] == publication['resultSha256'] == native_patterns['resultSha256']
+        assert oracle['state'] == 'matched' and oracle['mismatchCount'] == 0
+        assert oracle['patternRowsChecked'] == 240 and oracle['existingPriceLabelsRechecked'] == 600
+        assert oracle['newPriceLabelSamples'] == 0 and oracle['oldThreeResearchFormulasExecuted'] is False
+        assert len(oracle['displayContract']['fields']) == 30
+        assert len(receipt['runs']) == 2 and all(run['exitCode'] == 0 for run in receipt['runs'])
+        assert result['summaries'] == native_patterns['summaries']
+        assert result['remainingPattern'] == native_patterns['remainingPattern'] == oracle['remainingStrongTrend']
+        assert result['remainingPattern']['state'] == 'not-evaluable' and result['remainingPattern']['sampleCount'] is None
+        prior = json.loads((HERE / 'pattern-window-baseline-public.json').read_text())
+        assert len(result['rows']) == len(prior['rows']) == 120
+        for row, old in zip(result['rows'], prior['rows']):
+            assert row['date'] == old['date'] and row['labels'] == old['labels']
+            assert len(row['patterns']) == 2
+            assert all(not ({'close', 'priorHigh60'} & set(pattern['observed'])) for pattern in row['patterns'])
+        assert all(row['state'] == 'not-evaluable' and row['sampleCount'] is None for row in result['formalFourSampleClasses'])
     fourth = data.get('fourthBatchEvidence')
     if fourth:
         for artifact in fourth['bindings']:
