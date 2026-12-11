@@ -13,7 +13,7 @@ function harness(env={},config={}){
   callback({statusCode:200,on(event,handler){handlers[event]=handler;}});
   handlers.data?.(JSON.stringify({code:0,msg:'success'}));handlers.end?.();
  } };}};
- const context={feishuSettings:require('../src/server/feishu-settings'),process:{env},S:{config},crypto,Buffer,Date:{now:()=>1599360473000},
+ const context={setTimeout,clearTimeout,feishuSettings:require('../src/server/feishu-settings'),process:{env},S:{config},crypto,Buffer,Date:{now:()=>1599360473000},
   userConfigStore:{verify:()=>0},isReplica:()=>false,
   feishuTransportScheduler:createFeishuTransportScheduler({setTimer:(run,ms)=>{const timer=setTimeout(run,ms);timer.unref();return timer;}}),
   FSQ:{createQueue:(send,options)=>require('../feishuq').createQueue(send,{...options,
