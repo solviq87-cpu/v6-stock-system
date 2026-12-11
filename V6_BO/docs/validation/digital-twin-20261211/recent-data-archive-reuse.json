@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "kind": "reuse-existing-public-derived-snapshot-metadata-not-new-market-acquisition",
+  "originalItems": [
+    9,
+    29,
+    75,
+    76
+  ],
+  "source": {
+    "path": "docs/research/fayo-capability-fusion-20261211/evidence/production-observation.json",
+    "sha256": "19779d576e0b45871546caeaa17f6b424e4926a8c352306b368f15e6b8dfb22a",
+    "observedAt": "2026-12-11T03:03:30.977Z",
+    "toolRecordedInOriginal": "fayo.market_diagnostics",
+    "layer": "derived-persisted-metadata-no-raw-quote-body",
+    "newProductionRead": false
+  },
+  "snapshot": {
+    "day": "20261211",
+    "capturedAt": 1796958056877,
+    "ztPoolCount": 36,
+    "candidatePoolCount": 0,
+    "sectorsCount": 200,
+    "mood": {
+      "mood": "未判定",
+      "externalDecisionEligible": false
+    },
+    "recovery": {
+      "phase": "partial",
+      "referenceDay": "2026-12-10"
+    }
+  },
+  "fieldDateMetadata": {
+    "listedFields": 38,
+    "withExplicitFieldDay": 5,
+    "withoutExplicitFieldDay": 33,
+    "meaning": "count of explicit field-day metadata only; not percentage of fresh data, missing implementations, market breadth or scanning coverage"
+  },
+  "asOfScope": "2026-12-11 original point observation only; not close or current-live",
+  "inferences": {
+    "bullBearRegime": "not-evaluable",
+    "marketBreadth": "not-evaluable",
+    "formalZeroSelection": "not-evaluable",
+    "comparisonWithDecember1": "not-comparable; dates/times/scopes and evidence layers differ",
+    "strategySuccessOrFailure": "not-evaluable"
+  },
+  "limits": [
+    "one derived intraday snapshot is not full-market original EOD data",
+    "zero candidates do not prove full scan or no opportunities",
+    "36 pool entries do not certify all-market final limit-up count",
+    "200 sector entries do not prove full sector coverage",
+    "original timestamps remain unchanged; no new receipt time invented"
+  ],
+  "newRequests": 0,
+  "newScanRuns": 0,
+  "newMarketCalculations": 0,
+  "canTrade": false,
+  "canNotify": false
+}
