@@ -100,6 +100,12 @@ const server=http.createServer((req,res)=>{
   const left=await browser.newPage(),right=await browser.newPage({viewport:{width:390,height:900}});await mount(left,'layout');await mount(right,'layout');
   for(const page of [left,right]){await page.getByText('调整工作台布局',{exact:true}).click();await page.getByText(/云端尚未配置工作台布局/).waitFor();}
   await left.getByRole('button',{name:'编辑布局',exact:true}).click();await left.getByRole('button',{name:'市场脉搏 · 下移',exact:true}).click();const saved=await left.evaluate(()=>window.workbench.editor.layout);
+  await left.locator('[data-card-id=market] details').evaluate(el=>{el.open=true;const input=document.createElement('input');input.setAttribute('aria-label','隔离原读出草稿');input.value='重建前未保存';el.append(input);window.originalReadout=el;});
+  await left.getByRole('button',{name:'市场脉搏 · 重建卡片',exact:true}).click();
+  assert.equal(await left.locator('[data-card-id=market] details').evaluate(el=>el===window.originalReadout&&el.open),true);
+  assert.equal(await left.getByLabel('隔离原读出草稿',{exact:true}).inputValue(),'重建前未保存');
+  assert.deepEqual(await left.evaluate(()=>window.workbench.editor.layout),saved,'successful wrapper rebuild does not change layout or original reader');
+  report.checks.push('successful native card rebuild retains the original reader, disclosure, draft and layout');
   await left.getByRole('button',{name:'同步布局到其他设备',exact:true}).click();await left.getByText(/云端布局已读回核对/).waitFor();
   await right.getByRole('button',{name:'读取云端布局',exact:true}).click();await right.getByText(/云端布局已读回核对/).waitFor();assert.deepEqual(await right.evaluate(()=>window.workbench.editor.layout),saved);assert.equal(writes.length,1);
   assert.equal(await left.getByRole('button',{name:'风险哨兵 · 移除',exact:true}).count(),0);

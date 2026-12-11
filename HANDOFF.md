@@ -452,9 +452,17 @@ AUD-BACKUP-BOUNDED-READ-02：接dev477382d8，仅离线advanced-safety-operation
 独立原41：#837已正常合并67939da5，正式23/41、余18；其14878/14878及69原浏览器属于原837准确组合。原41与Radar历史成果、全部证据和运行新增合法数据保留。生产仍沿用原身份、独立恢复、完整预检及回滚门禁；本次未部署、重启、实发、交易或增加费用。
 
 <!-- CURRENT_CHECKPOINT_START -->
+D卡片生命周期子项DES-B-LIVE-01.a.card-lifecycle，#168/7613802774，分支design/fayo-card-lifecycle-20261211，继承冻结#1013/f310；原反例重建先dispose/stop后写与生成/替换焦点丢失已修。原实际DOM对照、12视图/16交互、原真实隔离HTTP终端4视图/两上下文CAS与原reader/展开/草稿成功重建，Node11/check、139源单文件双端通过。只editor/SW与回归/原设计规范，SW card-lifecycle1成组；准确完整门禁/合并另验，不冒上线。前批全站83入口/五维/主线/复盘及其冻结#1013原门禁不取消。
+永久状态/证据/11项逐条件与原C外阻见docs/design/fayo-terminal-20261210/LIVE_TERMINAL.md、evidence/card-lifecycle及station-cards；#168父7608059289/前批7612729087。生产与全部恢复门禁、布局后台字段/G17正式来源/核心UI算法迁移/真实正式池推送与自然成熟/真机仍原owner，本D未部署/重启/外发/交易/增费。旧组合检查点全文保留，下续准确头门禁。
+<!-- CURRENT_CHECKPOINT_END -->
+
+<details><summary>卡片生命周期接续前的原组合检查点</summary>
+
 产品设计DES-B-LIVE-01.a.station/.b.research-links/.b.review-refresh/.b.mainline/.d.station，D唯一owner，分支design/fayo-station-cards-20261211。基线devc88/#1008，正常继承A1009/46299、DTL1010/8cb9、QS1011/0db4冻结原历史，业务源保持各owner字节；D只改nova/CSS/SW与回归证据。原83入口卡片规范/阴影主题，五维原案例同股同截点、精确毫秒与错身份拒绝、切股保护草稿、原复盘主动重读、原主线聚合和关联证券、移动搜索文字修复。证据/11项对账及回退见docs/design/fayo-terminal-20261210/LIVE_TERMINAL.md及evidence/station-cards；当前本地332遍历0脚本错误/横溢、8定向真HTTP、原演进双端/五期复盘8视图/单文件双端/10卡片视图/Node4/check已通过。准确最终必要门禁/合并另核，不冒生产；#168原父7608059289、子7612729087、组合7613656502。
 首页workbenchLayout后端、G17正式runId/首次可知/来源、原后台导入旧UI算法共享迁移仍C；飞书新payload/实际送达、全策略正式覆盖/五期限自然成熟、真机与生产由原owner接续，禁止UI假造。原#1007/437a及其15244/浏览器和所有历史设计条件继承适用范围，不将部分代码登记为全专项。原A安全/18域恢复/保新回滚/免费常驻与QS44/DTL仍原职责，旧检查点全文在下方保留。生产部署/重启/回滚仍统一发布者；未实发/交易/新增费用。
-<!-- CURRENT_CHECKPOINT_END -->
+
+</details>
+
 
 <details><summary>全站卡片接续前的组合检查点（原时点全文保留）</summary>
 

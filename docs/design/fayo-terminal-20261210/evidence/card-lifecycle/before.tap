@@ -1,0 +1,20 @@
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    draft: '尚未保存',
++   noThrow: false,
+-   noThrow: true,
+    originalRetained: true,
++   originalStillLive: false
+-   originalStillLive: true
+  }
+
+    at /workspace/fayo-ui-next/V6_BO/scripts/fayo-card-lifecycle-browser.cjs:37:10 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [Object],
+  expected: [Object],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}

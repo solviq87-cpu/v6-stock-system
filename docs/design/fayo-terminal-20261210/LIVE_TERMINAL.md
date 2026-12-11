@@ -2,6 +2,12 @@
 
 用户确认 B 为主、吸收 A 市场简报/C 紧凑工作台。本批延续 #986，不另立专项。唯一任务状态为 [#168 / DES-B-LIVE-01](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7608059289)，跨线生产者消费为 REV-UI-PRODUCER-01。正常继承 dev `2a34da3e`（#994）；不改 server/em/src、策略、评分、推送规则或生产配置。无新依赖/费用。
 
+## 卡片生成与退出安全接续（2026-12-11）
+
+DES-B-LIVE-01.a.card-lifecycle / D唯一owner / design/fayo-card-lifecycle-20261211，继承#1013冻结f310，原认领[#168/7613802774](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7613802774)。新增实际反例并修复：重建renderer抛错前先dispose原卡、替换后键盘焦点失去目标、stop后仍可保存/重建/开库及重复释放。仅`workbench-editor.mjs`最小顺序/幂等/有效会话守卫与关闭焦点修复，业务源、布局合同、风险保留/正式优先均不变；阴影全站迁移和前批门禁保持冻结。
+
+[失败/修后与原原生终端证据](evidence/card-lifecycle/README.md)：实际DOM反例修后通过；原12视图/16交互、原真实隔离HTTP终端四视图/双上下文CAS及新增同一reader/展开/草稿重建通过；Node11/source check及139源单文件双端执行通过。准确最终门禁与安全合并另验，不把本机CAS夹具冒生产同步。SW`card-lifecycle1`成组，APP_VER不动。回退仅本D editor/SW及相应证据回归，不撤前批和其他线，也不删原记录。未部署/重启/通知/交易，零新增费用。
+
 ## 全站卡片与五维联动接续（2026-12-11）
 
 沿DES-B-LIVE-01.a.station / .b.research-links / .b.review-refresh / .b.mainline / .d.station，D唯一owner，分支`design/fayo-station-cards-20261211`，认领[#168/7612729087](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7612729087)。基线devc88，正常继承A1009/46299、DTL1010/8cb9、QS1011/0db4原冻结历史以单次最终组合验收；D不改其业务。
