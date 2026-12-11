@@ -2,6 +2,8 @@ AUD-BACKUP-BOUNDED-READ-02：接dev477382d8，仅离线advanced-safety-operation
 
 > 2026-12-10 · 盘中正式技术信号候选：接dev3c79ac15，修复正式行冻结忽略显式新闻依赖选项及govTake上游无条件完整快照阻断；六个原技术入口、similar/abmove中央类型按原规则独立审核，未知覆盖仍记unknown、已知风险/档案门禁不撤。并修冲板/起涨同步未发锁不退、起涨跨日永久去重。113/113定向、server语法/diff通过，准确完整门禁/合并及生产待验。详见docs/validation/fayo-system-health-20261210/INTRADAY_NEWS_DEPENDENCY.md。未发送、交易或新增费用；422资金与完整恢复仍未解决。
 
+> 2026-12-11 · DAT-01/02独立数据研究：基线dev2c9fdbb0，30方向矩阵/来源核查/长期保障及隔离候选见[本轮交付](docs/validation/fayo-data-capability-20261211/README.md)，认领#168评论7608198934。只增加研究附件，不部署；C的#994行情、A恢复、D界面及量化研究保持原owner。55项底座复用验证通过；Cloud报价3次超时，历史2次HTTP错误，未认证生产全市场/许可/资金覆盖。回退仅撤研究/本文档增量，保留所有原运行数据。
+
 > 本候选冻结源c0c9bebc：23文件312/312，零失败/取消/跳过；npm run check通过。初轮8个夹具环境失败单独保留，不重计通过数。代码仅改导入边界和原模型保存位置；准确最终远端门禁另验。
 
 > 2026-12-10 · 独立后台共享模型候选：接已合并#972的dev3c79ac15；仅迁出原public共享纯模型/因子目录到src/core并调整消费者，原UI/算法/版本/权限保持。AST字面量依赖64→28，其中CJS25→0，其他ESM/动态/文件依赖仍需审，不宣称全系统已完成解耦。新增core及消费者须同批发布/回退，保留所有运行新增档案；完整恢复门禁未齐，未部署。验证失败与接续说明见docs/validation/fayo-system-health-20261210/shared-core/README.md。

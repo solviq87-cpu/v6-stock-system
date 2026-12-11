@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "mode": "one-shot-public-quote-endpoint-health",
+  "code": "600000",
+  "startedAt": "2026-12-11T02:58:49.365Z",
+  "providerLicensed": false,
+  "verifiedLive": false,
+  "exchangeCalendarVerified": false,
+  "canTrade": false,
+  "canNotify": false,
+  "note": "仅限低频只读接口健康诊断：3xx拒绝跟随、不绕过401/403/429；带供应商时间的最近报价不代表授权实时行情。",
+  "status": "completed-unverified",
+  "finishedAt": "2026-12-11T02:58:54.415Z",
+  "providers": [
+    {
+      "provider": "tencent",
+      "status": "timeout",
+      "httpStatus": null,
+      "quoteAt": null,
+      "quoteAgeMs": null,
+      "price": null,
+      "previousClose": null,
+      "failureKind": "timeout",
+      "elapsedMs": 5047
+    },
+    {
+      "provider": "eastmoney",
+      "status": "timeout",
+      "httpStatus": null,
+      "quoteAt": null,
+      "quoteAgeMs": null,
+      "price": null,
+      "previousClose": null,
+      "failureKind": "timeout",
+      "elapsedMs": 5001
+    },
+    {
+      "provider": "sina",
+      "status": "timeout",
+      "httpStatus": null,
+      "quoteAt": null,
+      "quoteAgeMs": null,
+      "price": null,
+      "previousClose": null,
+      "failureKind": "timeout",
+      "elapsedMs": 5001
+    }
+  ],
+  "observationPattern": "no-fresh-observation",
+  "commonCauseVerified": false
+}
