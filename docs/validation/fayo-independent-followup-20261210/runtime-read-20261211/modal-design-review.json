@@ -1,0 +1,20 @@
+{
+  "task": "AUD-987.modal-return",
+  "reviewer": "independent FAYO design-skill review agent",
+  "mode": "read-only source and confirmed interaction review",
+  "reviewedAppBlob": "843dd75788adf230edc1652180d3a888102f0069",
+  "finding": "identity dialog replaced by search lost original focus return target",
+  "result": "narrow fix approved",
+  "basis": [
+    "return target inherited before removing previous layer",
+    "connected target validation",
+    "WeakMap does not keep removed layers alive",
+    "original repeat shortcut/abort/logout and data/role behavior retained"
+  ],
+  "browserEvidence": "modal-return-after.jsonl",
+  "physicalDeviceVerified": false,
+  "screenReaderVerified": false,
+  "backgroundInertCertified": false,
+  "wholeSiteAccessibilityCertified": false,
+  "productionDeployed": false
+}

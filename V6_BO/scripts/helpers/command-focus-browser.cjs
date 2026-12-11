@@ -29,6 +29,13 @@ async function checkCommandFocus(page){
   await input.focus();assert.equal(await input.inputValue(),'');
   await page.keyboard.press('Escape');
  }finally{release();await page.unroute('**/api/config',handler);await page.evaluate(()=>{delete window.__focusBefore;});}
+ const identity=page.getByRole('button',{name:'账户与授权',exact:true});
+ await identity.focus();await identity.click();
+ await page.getByRole('dialog',{name:'身份与访问',exact:true}).waitFor();
+ await page.keyboard.press('Control+k');
+ await page.getByRole('dialog',{name:'全局搜索',exact:true}).waitFor();
+ await page.keyboard.press('Escape');
+ if(!await identity.evaluate(node=>node===document.activeElement))failures.push('replaced identity lost original trigger');
  assert.deepEqual(failures,[]);
 }
 module.exports={checkCommandFocus};
@@ -38,6 +45,6 @@ if(require.main===module)(async()=>{
  try{for(const width of [1440,390]){const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});const origin='http://127.0.0.1:'+server.port,errors=[],external=[];
  await context.route('**/*',route=>{if(new URL(route.request().url()).origin===origin)return route.continue();external.push(route.request().url());return route.abort();});
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(8000);
- try{await page.goto(origin+(width===390?'/m':'/'));await page.locator('.fy-gate input[name=password]').fill(server.password);await page.getByRole('button',{name:'进入绯曜',exact:true}).click();await page.locator('.fy-product-title h1').waitFor();await checkCommandFocus(page);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log(JSON.stringify({width,checks:3,passed:true,externalRequests:0,pageErrors:0,physicalDevice:false}));}finally{await context.close();}
+ try{await page.goto(origin+(width===390?'/m':'/'));await page.locator('.fy-gate input[name=password]').fill(server.password);await page.getByRole('button',{name:'进入绯曜',exact:true}).click();await page.locator('.fy-product-title h1').waitFor();await checkCommandFocus(page);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log(JSON.stringify({width,checks:4,passed:true,externalRequests:0,pageErrors:0,physicalDevice:false}));}finally{await context.close();}
  }}finally{await browser.close();await server.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

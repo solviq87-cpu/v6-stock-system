@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: a clock failure during the final reply boundary cannot revive a device code
+ok 1 - a clock failure during the final reply boundary cannot revive a device code
+  ---
+  duration_ms: 13.829461
+  type: 'test'
+  ...
+# Subtest: a throwing monotonic reading revokes the code even after clock recovery
+ok 2 - a throwing monotonic reading revokes the code even after clock recovery
+  ---
+  duration_ms: 2.822426
+  type: 'test'
+  ...
+# Subtest: temporary configuration verification failure preserves an otherwise current grant
+ok 3 - temporary configuration verification failure preserves an otherwise current grant
+  ---
+  duration_ms: 2.519223
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 154.685253

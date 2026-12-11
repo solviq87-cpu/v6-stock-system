@@ -1,0 +1,242 @@
+TAP version 13
+# Subtest: frozen and slow wall clocks cannot extend device authorization beyond elapsed five minutes
+not ok 1 - frozen and slow wall clocks cannot extend device authorization beyond elapsed five minutes
+  ---
+  duration_ms: 7.201546
+  type: 'test'
+  location: '/workspace/fayo-device-code-monotonic/V6_BO/tests/auth-code-monotonic.test.js:11:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    true !== false
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-device-code-monotonic/V6_BO/tests/auth-code-monotonic.test.js:14:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: an observed intermediate wall rollback permanently invalidates the device code
+not ok 2 - an observed intermediate wall rollback permanently invalidates the device code
+  ---
+  duration_ms: 3.639251
+  type: 'test'
+  location: '/workspace/fayo-device-code-monotonic/V6_BO/tests/auth-code-monotonic.test.js:18:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    true !== false
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-device-code-monotonic/V6_BO/tests/auth-code-monotonic.test.js:21:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: observed expiry cannot revive after the wall clock returns below the deadline
+not ok 3 - observed expiry cannot revive after the wall clock returns below the deadline
+  ---
+  duration_ms: 2.282818
+  type: 'test'
+  location: '/workspace/fayo-device-code-monotonic/V6_BO/tests/auth-code-monotonic.test.js:24:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    true !== false
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-device-code-monotonic/V6_BO/tests/auth-code-monotonic.test.js:27:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: invalid or regressed monotonic readings irreversibly invalidate an issued code
+not ok 4 - invalid or regressed monotonic readings irreversibly invalidate an issued code
+  ---
+  duration_ms: 2.915135
+  type: 'test'
+  location: '/workspace/fayo-device-code-monotonic/V6_BO/tests/auth-code-monotonic.test.js:30:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    true !== false
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-device-code-monotonic/V6_BO/tests/auth-code-monotonic.test.js:33:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: invalid clocks never issue or dispatch device authorization
+not ok 5 - invalid clocks never issue or dispatch device authorization
+  ---
+  duration_ms: 1.949667
+  type: 'test'
+  location: '/workspace/fayo-device-code-monotonic/V6_BO/tests/auth-code-monotonic.test.js:37:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    true !== false
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-device-code-monotonic/V6_BO/tests/auth-code-monotonic.test.js:40:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a wall-clock forward jump followed by freezing cannot extend a fresh device code
+not ok 6 - a wall-clock forward jump followed by freezing cannot extend a fresh device code
+  ---
+  duration_ms: 1.953824
+  type: 'test'
+  location: '/workspace/fayo-device-code-monotonic/V6_BO/tests/auth-code-monotonic.test.js:43:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    true !== false
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-device-code-monotonic/V6_BO/tests/auth-code-monotonic.test.js:45:28)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: authorization checks cannot finish past the original elapsed deadline
+not ok 7 - authorization checks cannot finish past the original elapsed deadline
+  ---
+  duration_ms: 2.158164
+  type: 'test'
+  location: '/workspace/fayo-device-code-monotonic/V6_BO/tests/auth-code-monotonic.test.js:48:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    true !== false
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-device-code-monotonic/V6_BO/tests/auth-code-monotonic.test.js:50:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a failed device save preserves only the original unexpired deadline
+not ok 8 - a failed device save preserves only the original unexpired deadline
+  ---
+  duration_ms: 3.141759
+  type: 'test'
+  location: '/workspace/fayo-device-code-monotonic/V6_BO/tests/auth-code-monotonic.test.js:53:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    true !== false
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-device-code-monotonic/V6_BO/tests/auth-code-monotonic.test.js:57:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: fractional monotonic intervals are not discarded before the deadline
+not ok 9 - fractional monotonic intervals are not discarded before the deadline
+  ---
+  duration_ms: 32.029647
+  type: 'test'
+  location: '/workspace/fayo-device-code-monotonic/V6_BO/tests/auth-code-monotonic.test.js:59:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    true !== false
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-device-code-monotonic/V6_BO/tests/auth-code-monotonic.test.js:62:28)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 0
+# fail 9
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 233.356269
