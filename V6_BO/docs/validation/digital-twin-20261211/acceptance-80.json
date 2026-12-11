@@ -3,8 +3,8 @@
   "scope": "绯曜FAYO数字孪生DTL原80项完整任务书的验收投影",
   "canonicalLedger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168",
   "source": "本对话最初完整80项原文；用户2026-12-11继续要求为补充，不新增专项、不缩减范围",
-  "sourceSnapshot": "b25a68e0dd2882d09f3578d4953d33763a7d935d",
-  "asOf": "2026-12-11",
+  "sourceSnapshot": "dev/d1da36e48016b074edcbaaef7200c6ce104169e4（#1010准确合并；各实验仍沿独立原版本/时点，不换身份）",
+  "asOf": "2026-12-11；#1010已合并，原80后批研究提交待准确门禁，不代表80整体验收",
   "originalItemCount": 80,
   "newProjectCreated": false,
   "original182AndRadarDenominatorsChanged": false,
@@ -61,7 +61,7 @@
       "id": "E-DTL-PR",
       "kind": "准确组合门禁",
       "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/1010",
-      "summary": "DTL后续组件与QS继承组合；状态须读实时PR，不以本快照推断已合并",
+      "summary": "DTL工程整合已在e10准确28项全部成功、15331/15331与全浏览器通过后正常merge为d1da36e4；仅工程组件合并，不签整80或生产",
       "snapshotVersion": "b25a68e0dd2882d09f3578d4953d33763a7d935d"
     },
     {
@@ -261,6 +261,12 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json",
       "kind": "断网实际解释投影回执",
       "summary": "退出0、脚本/结果/中文/压缩源及索引hash绑定，原核验完整134行与原reason；仅同档案解释复用，不新市场计算或策略重放"
+    },
+    {
+      "id": "E-DTL-INTEGRATION",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/integration-1010-merged.json",
+      "kind": "准确最终门禁及正常合并回执",
+      "summary": "受测/预演/实际合并树07130fe0一致；28检查全success，原15331含12嵌套；旧失败与日志原字节保留。未生产部署"
     }
   ],
   "knownData": [
@@ -879,7 +885,8 @@
       "evidence": [
         "E-DTL-52",
         "E-DTL-PR",
-        "E-DTL-MERGE"
+        "E-DTL-MERGE",
+        "E-DTL-INTEGRATION"
       ],
       "knownLimits": [
         "DTL名册/日线时点控制只补既有离线入口；所给符号日期覆盖完整不证明全历史市场、退市名册或供应商认证。"
@@ -936,7 +943,8 @@
       ],
       "evidence": [
         "E-DTL-52",
-        "E-DTL-PR"
+        "E-DTL-PR",
+        "E-DTL-INTEGRATION"
       ],
       "knownLimits": [
         "DTL名册/日线时点控制只补既有离线入口；所给符号日期覆盖完整不证明全历史市场、退市名册或供应商认证。"
@@ -1215,7 +1223,8 @@
         "E-VERSION-RECEIPT",
         "E-VERSION-CHECK",
         "E-RUNBOOK",
-        "E-SCAN-REVISION"
+        "E-SCAN-REVISION",
+        "E-DTL-INTEGRATION"
       ],
       "knownLimits": [
         "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。",
@@ -2499,7 +2508,8 @@
         "E-DTL-PR",
         "E-ARCHIVED-REPORT",
         "E-ARCHIVED-RESULT",
-        "E-ARCHIVED-RUN"
+        "E-ARCHIVED-RUN",
+        "E-DTL-INTEGRATION"
       ],
       "knownLimits": [
         "DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。",
@@ -2935,7 +2945,8 @@
       "evidence": [
         "E-D06",
         "E-DTL-52",
-        "E-DTL-PR"
+        "E-DTL-PR",
+        "E-DTL-INTEGRATION"
       ],
       "knownLimits": [
         "原独立研究账户/组合模型可复用；集中/行业/风格/相关性/回撤须有相同口径持仓与可成交输入。"
@@ -3027,7 +3038,8 @@
         "E-CAPACITY-REPORT",
         "E-CAPACITY-RESULT",
         "E-CAPACITY-INDEPENDENT",
-        "E-CAPACITY-RUN"
+        "E-CAPACITY-RUN",
+        "E-DTL-INTEGRATION"
       ],
       "knownLimits": [
         "现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。",
@@ -3257,7 +3269,8 @@
       ],
       "evidence": [
         "E-DTL-52",
-        "E-DTL-PR"
+        "E-DTL-PR",
+        "E-DTL-INTEGRATION"
       ],
       "knownLimits": [
         "现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。"
@@ -5054,7 +5067,8 @@
         "E-CONTAMINATION-REPORT",
         "E-CONTAMINATION-RESULT",
         "E-CONTAMINATION-RUN",
-        "E-CONTAMINATION-REVISION"
+        "E-CONTAMINATION-REVISION",
+        "E-DTL-INTEGRATION"
       ],
       "knownLimits": [
         "DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。",
@@ -5947,7 +5961,8 @@
         "E-CONTAMINATION-REPORT",
         "E-CONTAMINATION-RESULT",
         "E-CONTAMINATION-RUN",
-        "E-CONTAMINATION-REVISION"
+        "E-CONTAMINATION-REVISION",
+        "E-DTL-INTEGRATION"
       ],
       "knownLimits": [
         "DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。",
@@ -6095,7 +6110,8 @@
         "E-VERSION-RECEIPT",
         "E-VERSION-CHECK",
         "E-RUNBOOK",
-        "E-SCAN-REVISION"
+        "E-SCAN-REVISION",
+        "E-DTL-INTEGRATION"
       ],
       "knownLimits": [
         "确定性Node/Python入口不等于会员到期后主机/持久盘/免费额度长期可用；不得承诺未证永久免费。",
@@ -6413,7 +6429,8 @@
         "E-VERSION-RECEIPT",
         "E-VERSION-CHECK",
         "E-RUNBOOK",
-        "E-SCAN-REVISION"
+        "E-SCAN-REVISION",
+        "E-DTL-INTEGRATION"
       ],
       "knownLimits": [
         "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。",
@@ -6571,7 +6588,8 @@
       ],
       "evidence": [
         "E-DTL-52",
-        "E-DTL-PR"
+        "E-DTL-PR",
+        "E-DTL-INTEGRATION"
       ],
       "knownLimits": [
         "DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。"
@@ -7093,5 +7111,12 @@
     ],
     "strategyOrMarketRecomputed": false,
     "interpretation": "原单次档案解释复用，134条件非独立样本；四family unknown，四类not-evaluable/null；旧新评价期限与身份不得混用，不证明合法零/正确拒绝/全策略或共振增量。"
+  },
+  "integration1010": {
+    "receiptPath": "V6_BO/docs/validation/digital-twin-20261211/integration-1010-merged.json",
+    "receiptSha256": "974c761ff5a3943b94306795a7757b801ba3f5084d7918d8106e2f2d4058a296",
+    "state": "已合并",
+    "productionDeployed": false,
+    "wholeOriginal80Accepted": false
   }
 }
