@@ -32,7 +32,7 @@ function fixture({preferences,distribute=false,withoutFlow=false}={}){
  const S={config:preferences===undefined?{}:{investmentAssistant:readAssistantPreferences(preferences)},
   stocks:[{code:'000001',name:'原持仓证券'}],sectors:[],ztPool:[],lastPx:new Map(),klines:new Map([['000001',snapshot]])};
  const PAPER={pool:{positions:{'000001':{code:'000001',name:'原持仓证券',shares:100}}},pre:{positions:{}}};
- const c=vm.createContext({Date:Clock,require:realRequire,structuredClone,Buffer,process:{env:{}},S,PAPER,
+ const c=require('./helpers/notice-archive-fixture').createContext({Date:Clock,require:realRequire,structuredClone,Buffer,process:{env:{}},S,PAPER,
   PAPER_CFG:{pool:{name:'A'},pre:{name:'B'}},A:require('../analysis'),
   userConfigStore:{verify(){if(f.configFailure)throw Error('isolated configuration unavailable');return 1;}},
   FSQ:{createQueue:(send,options)=>(f.queue=createQueue(send,{...options,now:()=>f.now,minGap:0,

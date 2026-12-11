@@ -33,7 +33,7 @@ function fixture(t,{preferences,kind='daily'}={}){
   const book=accounts[key].adoptLegacy({initial,cash:initial,realized:0,enabled:true,positions:{},trades:[]});
   PAPER[key]=projectLegacy(book);delete PAPER[key].initial;revisions[key]=book.revision;
  }
- const c=vm.createContext({Date:Clock,fs,path,__dirname:baseDir,process:{env:{V6_NEWS_EVIDENCE_DIR:root}},S,PAPER,PAPER_CFG,
+ const c=require('./helpers/notice-archive-fixture').createContext({Date:Clock,fs,path,__dirname:baseDir,process:{env:{V6_NEWS_EVIDENCE_DIR:root}},S,PAPER,PAPER_CFG,
   _paperAuthority:Object.fromEntries(Object.entries(accounts).map(([key,app])=>[key,{read(){f.accountReads++;return app.read();}}])),_paperAuthorityRevision:revisions,
   require:name=>{
    if(name==='./src/core/news-evidence-journal')return {...Journal,

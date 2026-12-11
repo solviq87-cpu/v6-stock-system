@@ -522,7 +522,7 @@ function _clampInt(v, lo, hi, dflt) {
 const radarScoreVersion=require('node:crypto').createHash('sha256')
  .update(require('node:fs').readFileSync(require.resolve('./bazi.js')))
  .update(require('node:fs').readFileSync(require.resolve('./analysis.js'))).digest('hex');
-const APP_VER = '20261211aa'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
+const APP_VER = '20261211ab'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
 const RUNNING_RELEASE = require('./src/core/release-provenance').captureRunningRelease({appRoot:__dirname,appVersion:APP_VER});
 const SIGNAL_VERSION_CONTEXT = require('./src/core/release-provenance').captureSignalVersionContext({appRoot:__dirname,running:RUNNING_RELEASE,sourceManifest:SIGNAL_RULE_SOURCE_MANIFEST});
 const { userSettingsFile, writePrivateSettings } = require('./src/server/settings-paths');
@@ -10542,16 +10542,47 @@ const PUSH_LOG_FILE = path.join(__dirname, 'pushlog.json');
 //    启动时把 durable 副本合并回内存（按 ts+标题+状态 去重），恢复被 500 容量上限裁掉的早期证据。
 //    本地副本在用户机器磁盘上随进程重启/回收存活——先本地验证，再决定是否上云。
 const DURABLE_DIR = path.join(__dirname, 'durable');
+const _pushLogOriginalArchive=require('./src/server/pushlog-original-archive').createPushLogArchive(path.join(DURABLE_DIR,'pushlog-original-audit.json'));
+const _pushLogArchiveHealth={ready:null,lastSuccessAt:null,lastFailureAt:null,reason:null,rejectedCalls:0,retryAfter:0};
+function preservePushLogOriginals(records) {
+  const now=Date.now();
+  if(!Number.isSafeInteger(now)||now<=0||now>8640000000000000){Object.assign(_pushLogArchiveHealth,{ready:false,reason:'ARCHIVE_CLOCK_INVALID'});return false;}
+  if(now<_pushLogArchiveHealth.retryAfter){_pushLogArchiveHealth.rejectedCalls=Math.min(Number.MAX_SAFE_INTEGER,_pushLogArchiveHealth.rejectedCalls+1);return false;}
+  try{
+    if(_pushLogOriginalArchive.capture(records)!==true)throw Error('archive not confirmed');
+    Object.assign(_pushLogArchiveHealth,{ready:true,lastSuccessAt:now,reason:null,retryAfter:0});return true;
+  }catch(error){
+    Object.assign(_pushLogArchiveHealth,{ready:false,lastFailureAt:now,retryAfter:now+1000,
+      reason:/^[A-Z0-9_]{1,64}$/.test(error?.code||'')?error.code:'ARCHIVE_UNAVAILABLE',
+      rejectedCalls:Math.min(Number.MAX_SAFE_INTEGER,_pushLogArchiveHealth.rejectedCalls+1)});
+    // Never report this failure through pushLog/the same broken notification path.
+    try{console.error('[pushlog] 原件档案不可用，已拒绝投影改写及新派发；核对站内自检');}catch{}
+    try{require('./src/core/runtime-trace').begin('notification.dispatch').end('blocked','SOURCE_UNAVAILABLE');}catch{}
+    return false;
+  }
+}
+Object.defineProperty(PUSH_LOG,'archiveOriginal',{value:preservePushLogOriginals});
+Object.defineProperty(PUSH_LOG,'archivedToday',{value:(titleRe,day)=>{
+  try{return require('./src/server/feishu-archive-admission').archivedDailyReportHold(_pushLogOriginalArchive,{
+    day,dayOf:dayKeyOf,matches:title=>{titleRe.lastIndex=0;return titleRe.test(title);},isOutRecord:row=>pushIsOutStatus(row?.status)});
+  }catch{
+    Object.assign(_pushLogArchiveHealth,{ready:false,reason:'ARCHIVE_DAILY_RECOVERY_UNVERIFIED',lastFailureAt:Date.now()});
+    // An unverifiable old dispatch is a hold, never permission to replay it.
+    return true;
+  }
+}});
 function mirrorDurable() {
   try {
     if (!fs.existsSync(DURABLE_DIR)) fs.mkdirSync(DURABLE_DIR, { recursive: true });
-    atomicWrite(path.join(DURABLE_DIR, 'pushlog.json'), JSON.stringify(PUSH_LOG)); // ⛔ durable 不裁容量，保留全量历史（运行时 pushLogFlush 与入队处已按 cap 裁）
+    if(typeof PUSH_LOG.archiveOriginal!=='function'||PUSH_LOG.archiveOriginal(PUSH_LOG)===true)
+      atomicWrite(path.join(DURABLE_DIR, 'pushlog.json'), JSON.stringify(PUSH_LOG));
     atomicWrite(path.join(DURABLE_DIR, 'marketBeta.json'), JSON.stringify(S.marketBeta || {}));
   } catch (e) { console.error('[durable] 镜像失败（本地耐久降级，不影响主流程）:', e && e.message); }
 }
 // ④-bis 防止 durable/ 文件无限增长：按天清理超期流水（保留最近 N 天；durable 已存全量）
 function purgePushLogOlderThan(days) {
   try {
+    if(typeof PUSH_LOG.archiveOriginal==='function'&&PUSH_LOG.archiveOriginal(PUSH_LOG)!==true)return false;
     const cutoff = Date.now() - (Number(days) || 14) * 86400000;
     const before = PUSH_LOG.length;
     const kept = PUSH_LOG.filter(r => Number(r && r.ts) >= cutoff);
@@ -10567,6 +10598,7 @@ function purgePushLogOlderThan(days) {
 //    现在落盘保留 500 条，跨重启可追溯；写盘做 3 秒节流，避免高频推送把磁盘写爆。
 let _pushLogTimer = null;
 function pushLogFlush() {
+  if(typeof PUSH_LOG.archiveOriginal==='function'&&PUSH_LOG.archiveOriginal(PUSH_LOG)!==true){mirrorDurable();return false;}
   const saved=atomicWrite(PUSH_LOG_FILE, JSON.stringify(PUSH_LOG.slice(0, dataCapOf('pushLog'))));
   if(saved===true)try{Object.defineProperty(PUSH_LOG,'readRevision',{value:(PUSH_LOG.readRevision||0)+1,writable:true,configurable:true});}catch{/* A read hint cannot interrupt original persistence. */}
   mirrorDurable(); // ④ 每次落盘同步镜像到本地 durable/（失败静默降级）
@@ -10591,7 +10623,10 @@ try {
   //      · 下一次 flush 用「仅本次进程的新记录」整体覆盖磁盘 → 旧记录被静默销毁。
   //    容量不在这里裁：pushLogFlush（L6881）与入队处（L6917）都在**运行时**按 dataCapOf 裁，
   //    载入阶段全量进内存、由运行时统一收敛，避免同一容量两个口径。
-  if (Array.isArray(_loaded)) for (const _r of _loaded) PUSH_LOG.push(_r);
+  if (Array.isArray(_loaded)) {
+    PUSH_LOG.archiveOriginal(_loaded);
+    for (const _r of _loaded) PUSH_LOG.push(_r);
+  }
   console.log('[pushlog] 已载入历史推送流水 ' + PUSH_LOG.length + ' 条');
 } catch (e) { console.error('[pushlog] ⚠️ 载入推送流水失败（面板流水与 tier-2 判据将降级）:', e && e.message); }
 // ④ 本地耐久化：把 durable/ 镜像副本合并回内存（启动恢复被 500 容量裁掉的早期证据）。
@@ -10607,6 +10642,8 @@ try {
   const _dp = path.join(DURABLE_DIR, 'pushlog.json');
   const _dur = readJsonSafe(_dp, 'durable/pushlog.json（本地耐久副本）');
   if (Array.isArray(_dur) && _dur.length) {
+    if(typeof PUSH_LOG.archiveOriginal==='function'&&
+      (PUSH_LOG.archiveOriginal(PUSH_LOG)!==true||PUSH_LOG.archiveOriginal(_dur)!==true))throw Error('原件档案不可用，未执行启动合并');
     const _before = PUSH_LOG.length;
     // helper 缺省 cap=500；两个已读数组的总长覆盖完整去重并集，不在启动期裁历史。
     // 不读取后置 DATA_CAP；运行期 pushLog/flush 的原容量和压实规则保持不变。
@@ -10686,6 +10723,7 @@ function pushIsOutStatus(st) {
 //        噪音最快 30 秒一条，5 分钟一压，最坏也就多留 10 条，远到不了 500 上限。
 function compactPushLog() {
   try {
+    if(typeof PUSH_LOG.archiveOriginal==='function'&&PUSH_LOG.archiveOriginal(PUSH_LOG)!==true)return false;
     // ── 第一步：合并噪音（同 status + 同 title + 同日 → 只留一条，累加 n）──
     const seen = new Map();
     for (let i = PUSH_LOG.length - 1; i >= 0; i--) {          // 从最老往新走：保留最老那条（ts 最早）
@@ -10728,6 +10766,7 @@ function pushLog(status, text, extra) {
     const title = pushTitle(text);
     const rec = { time: new Date().toLocaleString('zh-CN'), ts: Date.now(), status, title };
     if (extra) Object.assign(rec, extra);
+    if(typeof PUSH_LOG.archiveOriginal==='function'&&PUSH_LOG.archiveOriginal([...PUSH_LOG,rec])!==true)return false;
     PUSH_LOG.unshift(rec);
     // ⛔ du 轮：上限走登记（这份流水是「今天已发」唯一的落盘证据，容量变了必须一处生效）
     // ⛔ hw 轮：写入路径**保持原样不动**（十几个守门套件把它的函数体抠出来用 new Function
@@ -10793,6 +10832,7 @@ let _pushLogCapWarnDate = '';
 function pushedToday(titleRe) {
   try {
     const ds = todayStr();
+    if(typeof PUSH_LOG.archivedToday==='function'&&PUSH_LOG.archivedToday(titleRe,ds))return true;
     // ⛔ 告警不许阻断判据（du 轮）：这一段只是把「证据可能不全」说出来，
     //    它自己失败（或依赖缺失）时必须静默，判据本身照常工作 ——
     //    否则一个日志语句就能让「今天已发」永远返回 false，进而重复推送。
@@ -10832,7 +10872,7 @@ function pushedToday(titleRe) {
 // 启动时用流水重建「今天已发」闭锁：命中就返回今天日期（等价于已闭锁），否则返回空串可重发。
 function sentLockFromPushLog(re, name) {
   const hit = pushedToday(re);
-  if (hit) console.log(`[幂等] ${name}：流水里今天已有送达记录，沿用「今天已发」闭锁（重启不重放）`);
+  if (hit) console.log(`[幂等] ${name}：今日存在已受理、未知或尚无法核验的派发记录，保留原闭锁（重启不重放）`);
   return hit ? todayStr() : '';
 }
 
@@ -11411,15 +11451,36 @@ function pushAll(text, force, opts) {
     else pushLog(sendResultUnknown(info) ? '⚠️ 送达结果未知' : '❌ 发送失败', text, _extra({ channel: '飞书', error: info },deliveryAudit));
     _fsOk = !!ok; _fsInfo = String(info || ''); _settle();
   }, _newsBeforeSend ? {beforeSend:_newsBeforeSend} : undefined);
-  const _mailReview=_mailOn&&_newsBeforeSend?_newsBeforeSend():{ok:true};
-  if (_mailOn && !_mailReview.ok) {
-    pushLog('派发前核验未通过·未发送', text, _extra({channel:'邮箱',note:_mailReview.why}));
-    _mailOk=false;_mailInfo=_mailReview.why;_settle();
-  }
-  if (_mailOn && _mailReview.ok) {
-    sendQQMail({ user: m.user, authCode: m.authCode, to: m.to, subject: '【量化看盘】实时信号', text })
-      .then(() => { pushLog('✅ 网关已受理', text, _extra({ channel: '邮箱', detail: 'accepted' })); _mailOk = true; _settle(); })
-      .catch(e => { console.error('[mail]', e && e.message); pushLog(sendResultUnknown(e && e.message) ? '⚠️ 送达结果未知' : '❌ 发送失败', text, _extra({ channel: '邮箱', error: String((e && e.message) || e) })); _mailOk = false; _mailInfo = String((e && e.message) || e); _settle(); });
+  // The existing email lane receives the same pre-transport preservation.
+  // It remains subject to its original configuration, permission and review.
+  const _mailAuthority=_mailOn?feishuProbeAuthority():null;
+  const _mailProfile=_mailOn?Object.freeze({user:m?.user,authCode:m?.authCode,to:m?.to}):null;
+  const _mailAdmission=_mailOn?notificationArchiveAdmission(text,{recipientClass:'email',capturedAt:Date.now(),
+    authorityRevision:_mailAuthority?.revision,authorityEpoch:_mailAuthority?.epoch}):null;
+  const _mailHooks=_mailAdmission?.wrapOptions({beforeSend:()=>{
+    const checked=_newsBeforeSend?_newsBeforeSend():{ok:true};
+    if(checked!==true&&checked?.ok!==true)return checked;
+    const currentAuthority=feishuProbeAuthority(),current=S.config.qqMail;
+    if(!_mailAuthority||!currentAuthority||currentAuthority.epoch!==_mailAuthority.epoch||currentAuthority.revision!==_mailAuthority.revision||
+      isReplica()&&!_manual||!mailReady()||!current||['user','authCode','to'].some(key=>current[key]!==_mailProfile[key]))
+      return {ok:false,why:'邮箱权限或配置已变更，该条未发送'};
+    return checked;
+  }});
+  const _mailReview=_mailOn&&_mailHooks&&_mailHooks.onQueued()!==false?_mailHooks.beforeSend():{ok:false,why:'通知档案不可用，邮箱未发送'};
+  if (_mailOn && (_mailReview!==true&&!_mailReview?.ok||!_mailAdmission?.transportStarting())) {
+    const stopped=_mailAdmission?.settle(false,_mailReview?.why||'通知档案不可用，邮箱未发送');
+    pushLog('派发前核验未通过·未发送', text, _extra({channel:'邮箱',note:stopped?.msg||_mailReview?.why}));
+    _mailOk=false;_mailInfo=stopped?.msg||_mailReview?.why;_settle();
+  } else if (_mailOn) {
+    const _mailReceipt=(ok,info)=>{
+      const persisted=_mailAdmission.attemptResult(ok,info),result=_mailAdmission.settle(persisted.ok,persisted.msg);
+      pushLog(result.ok?'✅ 网关已受理':sendResultUnknown(result.msg)?'⚠️ 送达结果未知':'❌ 发送失败',text,
+        _extra({channel:'邮箱',...(result.ok?{detail:'accepted'}:{error:result.msg})}));
+      _mailOk=result.ok===true;_mailInfo=result.msg;_settle();
+    };
+    try{Promise.resolve(sendQQMail({..._mailProfile,subject:'【量化看盘】实时信号',text}))
+      .then(()=>_mailReceipt(true,'ok'),error=>_mailReceipt(false,String(error?.message||'送达结果未知：邮箱请求失败')));}
+    catch{_mailReceipt(false,'送达结果未知：邮箱请求异常');}
   }
   // ⛔ 判据必须与 mailReady() 同一把尺子（2026-10-07）：原来这里只查 user+authCode、漏了收件人 to，
   //    于是"邮箱填了一半"时既不算已配、也不记这条「未配置通道」—— 面板流水里只剩一句
@@ -11676,10 +11737,12 @@ const _fsQueue = FSQ.createQueue(
     // Preserve legacy direct string callers. New jobs carry only their own
     // in-memory frozen audit; no current config is substituted on receipt.
     if(typeof job==='string')return feishuSendOnce(job,cb);
+    if(!job.archiveAdmission?.transportStarting())return cb(false,'通知档案不可用，该条未发送');
     const attempt=job.deliveryAudit.attempt();
     try{return feishuSendOnce(job.text,(ok,msg)=>{
-      job.deliveryAudit.receipt(attempt,ok===true?(msg==='ok'?'accepted':'unknown'):sendResultUnknown(msg)?'unknown':'rejected');
-      cb(ok,msg);
+      const saved=job.archiveAdmission.attemptResult(ok,msg);
+      job.deliveryAudit.receipt(attempt,saved.ok===true?(saved.msg==='ok'?'accepted':'unknown'):sendResultUnknown(saved.msg)?'unknown':'rejected');
+      cb(saved.ok,saved.msg);
     });}catch(error){job.deliveryAudit.receipt(attempt,'unknown');throw error;}
   },
   { minGap: 1200, maxQ: 200, retry: 2,
@@ -11702,19 +11765,28 @@ const _fsPrivateQueue = FSQ.createQueue(
     if(!job.authority||!currentAuthority||currentAuthority.epoch!==job.authority.epoch||
       currentAuthority.revision!==job.authority.revision)
       return cb(false,'发送权限或配置版本已变化，排队消息未发送');
+    if(!job.archiveAdmission?.transportStarting())return cb(false,'通知档案不可用，该条未发送');
     const attempt=job.deliveryAudit?.attempt();
     let pending;
     try{pending=feishuProbeSend(job.id,job.secret,job.text);}
     catch(error){job.deliveryAudit?.receipt(attempt,'unknown');throw error;}
     return pending.then(r=>{
-      job.deliveryAudit?.receipt(attempt,r.ok===true?(r.msg==='ok'?'accepted':'unknown'):sendResultUnknown(r.msg)?'unknown':'rejected');
-      cb(r.ok,r.msg);
+      const saved=job.archiveAdmission.attemptResult(r.ok,r.msg);
+      job.deliveryAudit?.receipt(attempt,saved.ok===true?(saved.msg==='ok'?'accepted':'unknown'):sendResultUnknown(saved.msg)?'unknown':'rejected');
+      cb(saved.ok,saved.msg);
     },()=>{job.deliveryAudit?.receipt(attempt,'unknown');cb(false,'送达结果未知：私密请求异常');});
   },
   { minGap: 1200, maxQ: 200, retry: 2,
     scheduleAttempt:(job,attempt)=>feishuTransportScheduler.schedule({key:job.id,...attempt}),
     log: { warn: m => console.warn('[feishu-private] ' + m), error: m => console.error('[feishu-private] ' + m) } }
 );
+function notificationArchiveAdmission(text,binding) {
+  try{
+    if(typeof PUSH_LOG==='undefined'||typeof PUSH_LOG.archiveOriginal!=='function')return null;
+    return require('./src/server/feishu-archive-admission').createFeishuArchiveAdmission({
+      capture:records=>PUSH_LOG.archiveOriginal(records),text:stripHtmlTags(text),binding,clock:()=>Date.now()});
+  }catch{try{console.error('[feishu] 通知档案准入不可用，该条未发送');}catch{}return null;}
+}
 function feishuSendPrivate(text, opts) {
   const options={...opts};
   if(Array.isArray(options.recommendationRows))options.recommendationRows=Object.freeze(options.recommendationRows.map(row=>Object.freeze({...row,
@@ -11725,15 +11797,19 @@ function feishuSendPrivate(text, opts) {
   job.deliveryAudit=require('./src/server/feishu-delivery-audit').createFeishuDeliveryAudit({recipientClass:'private',
     channelRevision:job.channelRevision,authority:job.authority,capturedAt:Date.now(),clock:()=>Date.now()});
   if (!job.id) return Promise.resolve({ok:false,msg:'私密通道未配置',deliveryAudit:job.deliveryAudit.settle('rejected')});
+  job.archiveAdmission=notificationArchiveAdmission(text,job.deliveryAudit.snapshot());
+  if(!job.archiveAdmission)return Promise.resolve({ok:false,msg:'通知档案不可用，该条未发送',deliveryAudit:job.deliveryAudit.settle('rejected')});
   let localReview=null;
   const queueOptions={...options};
   if(typeof options.beforeSend==='function')queueOptions.beforeSend=()=>{
     try{const checked=options.beforeSend();if(checked!==true&&(!checked||checked.ok!==true))localReview=checked||{ok:false,why:'新闻审核未通过'};return checked;}
     catch(_){localReview={ok:false,why:'新闻审核不可用'};return localReview;}
   };
-  return new Promise(resolve => _fsPrivateQueue.send(job, (ok, msg) => resolve({ok,msg,
-    deliveryAudit:job.deliveryAudit.settle(ok===true?(msg==='ok'?'accepted':'unknown'):sendResultUnknown(msg)?'unknown':'rejected'),
-    ...(localReview?{localReview}:{})}), queueOptions));
+  return new Promise(resolve => _fsPrivateQueue.send(job, (ok, msg) => {
+    const saved=job.archiveAdmission.settle(ok,msg);
+    resolve({...saved,deliveryAudit:job.deliveryAudit.settle(saved.ok===true?(saved.msg==='ok'?'accepted':'unknown'):sendResultUnknown(saved.msg)?'unknown':'rejected'),
+      ...(localReview?{localReview}:{})});
+  }, job.archiveAdmission.wrapOptions(queueOptions)));
 }
 
 // opts.priority = true 的消息插到队首：验证码 / 凭证卡这类有时效的东西不能排在一堆行情快报后面。
@@ -11742,10 +11818,13 @@ function feishuSend(text, cb, opts) {
   const authority=feishuProbeAuthority();
   const deliveryAudit=require('./src/server/feishu-delivery-audit').createFeishuDeliveryAudit({recipientClass:'public',
     channelRevision:channel.revision,authority,capturedAt:Date.now(),clock:()=>Date.now()});
-  _fsQueue.send({text,deliveryAudit},(ok,msg)=>{
-    const receipt=deliveryAudit.settle(ok===true?(msg==='ok'?'accepted':'unknown'):sendResultUnknown(msg)?'unknown':'rejected');
-    if(typeof cb==='function')cb(ok,msg,receipt);
-  }, {...opts, beforeSend() {
+  const archiveAdmission=notificationArchiveAdmission(text,deliveryAudit.snapshot());
+  if(!archiveAdmission){if(typeof cb==='function')cb(false,'通知档案不可用，该条未发送',deliveryAudit.settle('rejected'));return;}
+  _fsQueue.send({text,deliveryAudit,archiveAdmission},(ok,msg)=>{
+    const saved=archiveAdmission.settle(ok,msg);
+    const receipt=deliveryAudit.settle(saved.ok===true?(saved.msg==='ok'?'accepted':'unknown'):sendResultUnknown(saved.msg)?'unknown':'rejected');
+    if(typeof cb==='function')cb(saved.ok,saved.msg,receipt);
+  }, archiveAdmission.wrapOptions({...opts, beforeSend() {
     const checked=opts?.beforeSend ? opts.beforeSend() : true;
     if(checked!==true&&checked?.ok!==true)return checked;
     const currentAuthority=feishuProbeAuthority();
@@ -11755,7 +11834,7 @@ function feishuSend(text, cb, opts) {
     if (current.id !== channel.id || current.revision !== channel.revision || current.secret !== channel.secret)
       return {ok:false, why:'公共通道配置已变更，排队消息未发送'};
     return checked;
-  }});
+  }}));
 }
 
 function feishuSendOnce(text, cb) {
@@ -13328,6 +13407,9 @@ function appendInvestmentAssistantLog(record) {
   const entry={time:new Date(record.at).toLocaleString('zh-CN'),ts:record.at,
     status:'投资助理·'+record.status,title:'助理 '+record.reportKey+' '+record.eventId.slice(0,12)+' #'+record.sequence,
     extra:{investmentAssistant:record}};
+  // The original assistant index has already durably committed. A declined
+  // optional projection must not announce its reservation as an uncommitted one.
+  if(typeof PUSH_LOG.archiveOriginal==='function'&&PUSH_LOG.archiveOriginal([...PUSH_LOG,entry])!==true)return true;
   PUSH_LOG.unshift(entry);
   if(PUSH_LOG.length>dataCapOf('pushLog'))PUSH_LOG.length=dataCapOf('pushLog');
   try{
@@ -21028,6 +21110,8 @@ async function init() {
   await initStep('云端推送流水恢复', async () => {
     const cloudRows = await CLOUD.loadPushLogFromCloud(14);
     if (cloudRows && cloudRows.length) {
+      if(typeof PUSH_LOG.archiveOriginal==='function'&&
+        (PUSH_LOG.archiveOriginal(PUSH_LOG)!==true||PUSH_LOG.archiveOriginal(cloudRows)!==true))throw Error('原件档案不可用，未执行云端流水合并');
       const before = PUSH_LOG.length;
       const merged = mergePushLogs(PUSH_LOG, cloudRows, dataCapOf('pushLog'));
       PUSH_LOG.length = 0;
@@ -23998,7 +24082,8 @@ function handle(req, res, u, body) {
   }
   // 数据源自检快照（只读，经 /api/diag 暴露；本机 & 已登录设备可见，未登录外网被门禁挡回）
   if (p === '/api/diag') {
-    return json(res, buildSelfCheck(em));
+    return json(res, {...buildSelfCheck(em),notificationArchive:{..._pushLogArchiveHealth,
+      scope:'original-log-and-dispatch-evidence',receiverDeliveryCertified:false}});
   }
   if (p === '/api/test-push' && req.method === 'POST') {
     // 手动自检：飞书/邮箱通道 + SSE 实时刷新通道是否都通（force=true 跳过夜间静默）

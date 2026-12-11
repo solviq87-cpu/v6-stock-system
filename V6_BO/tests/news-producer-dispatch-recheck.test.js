@@ -32,7 +32,7 @@ function fixture(t,{preferences,holdings=[]}={}){
     news:{good:[],bad:[],goodAll:[],badAll:[],neutralAll:[],goodCodes:new Set(),badCodes:new Set(),
       badSectors:new Set(),goodPushed:new Set(),holidayBuf:[]}};
   const rawHoldings={items:holdings.map(code=>({code}))};
-  const c=vm.createContext({Date:Clock,fs,path,__dirname:baseDir,process:{env:{V6_NEWS_EVIDENCE_DIR:root}},S,
+  const c=require('./helpers/notice-archive-fixture').createContext({Date:Clock,fs,path,__dirname:baseDir,process:{env:{V6_NEWS_EVIDENCE_DIR:root}},S,
     require:name=>{
       if(name==='./src/core/news-evidence-journal')return {...Journal,
         captureProviderBatch:(p,raw)=>Journal.captureProviderBatch(p,raw,{now:f.now}),

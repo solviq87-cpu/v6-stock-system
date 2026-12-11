@@ -42,7 +42,7 @@ function fixture(){
       const queue=createQueue(send,{...options,now:()=>f.at,sleep:(_ms,fn)=>f.sleeps.push(fn),setTimer:()=>1,clearTimer(){}});
       const originalSend=queue.send;queue.send=(job,callback,opts)=>{f.jobs.push({job,opts});return originalSend(job,callback,opts);};return queue;
     }}};
-  f.c=vm.createContext(c);
+  f.c=require('./notice-archive-fixture').createContext(c);
   const editorLine=source.split('\n').find(line=>line.startsWith('function isEditorReq('));assert.ok(editorLine);
   vm.runInContext(original('roleOf')+'\n'+editorLine+'\n'+original('requireEditor')+'\n'+privateQueue+'\n'+push,f.c);
   const handler=vm.runInContext('(function(p,req,res,body,u){'+route+'\n})',f.c);

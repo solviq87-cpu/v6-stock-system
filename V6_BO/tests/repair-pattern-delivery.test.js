@@ -246,7 +246,7 @@ test('the actual pushAll/private sender/original queue preserve an isolated appr
     privReady: () => true, pushLog: (...args) => logs.push(args), sendResultUnknown: () => false,
     feishuSecMask: () => 'isolated-private', feishuSecId: () => 'isolated-private',
     feishuChannel: () => ({id: 'isolated-private', secret: '', revision: 1}), _fsPrivateQueue: queue};
-  vm.createContext(context);
+  require('./helpers/notice-archive-fixture').createContext(context);
   vm.runInContext(originalFunction('feishuProbeAuthority') + '\n' + originalFunction('feishuSendPrivate') + '\n' + originalFunction('pushAll'), context);
   const authority = context.feishuProbeAuthority();
   assert.equal(authority.revision, 1);
