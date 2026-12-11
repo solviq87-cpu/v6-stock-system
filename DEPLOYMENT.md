@@ -1,3 +1,5 @@
+> A相邻异常补验（未部署）：AUD-WORKSPACE-ERROR-01.adjacent仅research-workspace-job.js原生I/O投影及真实HTTP回归，deep-import/deep-freeze/feedback三路固定安全422，原业务状态/权限/锁/档案不变。证据沿docs/validation/fayo-independent-followup-20261210/private-worker-errors-20261211/adjacent；原26中25过/1新夹具状态预期纠正后仅该1/1，保原失败。准确组合门禁/合并另核，随C完整可信闭包发布，不单拷旧生产；回退只撤本投影增量，不删数据或前批保护，原18域/保新回滚保持。
+
 > A研究错误边界后续（未部署）：linked-intelligence-job.js与research-workspace-job.js仅更改异常投影，保原HTTP状态/合法校验/存储与授权；无新依赖、配置或格式迁移。须随最新完整dev可信闭包统一发布，不向旧生产单独拷贝两文件；回退仅撤本两处源码，不删任何旧新合法研究、偏好或账户。原18域完整备份/隔离恢复/保新回滚、唯一C发布和真实送达门禁保持。55及15相关验证分别通过，新增原生故障状态边界1/1、原设备绑定测试提取1/1；业务兑换/原五断言保持。与1009同一最新组合门禁/合并，生产另验。
 
 > A最终组合（未部署）：在最新完整dev及原依赖闭包上同批核验server.js授权码、src/server/private-otp.js、repair-pattern-observation-reader.js、四个可选证据读器、authority-audit-backup.js和nova/app.js。复用既有bounded-evidence-json与Node内置perf_hooks，不安装依赖/不迁移格式；UI仍原SW在线重验机制，不自行改APP_VER或D缓存。不能向旧生产仅覆盖本PR文件；须由C按完整可信manifest、完整备份/18域隔离恢复/保新回滚及原发布门禁统一发布。回退只撤对应源码，不清任何旧/新增合法档案、账户、配置或设备，不复活临时票据。原策略/评分/数据源/公私通知权限不变，零费用；准确新组合CI/浏览器与生产分别验收。

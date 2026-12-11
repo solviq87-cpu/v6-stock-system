@@ -1,0 +1,25 @@
+{
+  "baseline": "38ce5a9b82623fda204cc056cbe6b3bcb4b97552",
+  "localSourceCommit": "4de07eabae1c383d47a3266d854396e551ba7bc1",
+  "normalization": "Only the local checkout prefix in TAP locations is replaced with <checkout>, and trailing whitespace is removed; before.json bytes unchanged.",
+  "files": {
+    "before.json": {
+      "originalBytes": 939,
+      "originalSha256": "86cddce88aab49f0f72729e9339bdc44f091382d4c1234c7ebfe4653642237a0",
+      "archivedBytes": 939,
+      "archivedSha256": "86cddce88aab49f0f72729e9339bdc44f091382d4c1234c7ebfe4653642237a0"
+    },
+    "after-initial.tap": {
+      "originalBytes": 7395,
+      "originalSha256": "5d7c7c1aac748f06fc2a5da3b340b681f3c117f1c7a2c2d4bff2124f7b512d74",
+      "archivedBytes": 7325,
+      "archivedSha256": "c696ca96d0a505535078ea6d3d51ec0b4be7126e0d23f8a04669b4191165d116"
+    },
+    "after-control.tap": {
+      "originalBytes": 392,
+      "originalSha256": "f1bbac69e1a46639c9e876c633421b393b109579f1f19ab0980960bed40a37ad",
+      "archivedBytes": 392,
+      "archivedSha256": "f1bbac69e1a46639c9e876c633421b393b109579f1f19ab0980960bed40a37ad"
+    }
+  }
+}

@@ -28,11 +28,14 @@ function diagnosticFailure(error){
  if(error?.code==='DIAGNOSTIC_IMPLEMENTATION_UNAVAILABLE')return {ok:false,httpStatus:422,error:'诊断实现版本不可核验，不能复用或保存旧诊断'};
  return {ok:false,httpStatus:422,error:diagnosticMessages.has(error?.message)?error.message:'研究诊断输入或私有档案校验失败，原记录保留'};
 }
+function nativeIoError(error){
+ return Number.isInteger(error?.errno)&&error.errno<0&&typeof error?.syscall==='string'&&
+  Object.hasOwn(require('node:os').constants.errno,error?.code);
+}
 function preferenceFailure(error){
  // Native I/O messages contain operator paths. Keep the original application
  // validation/authorization/conflict messages, but not OS syscall details.
- const systemError=Number.isInteger(error?.errno)&&error.errno<0&&typeof error?.syscall==='string'&&
-  Object.hasOwn(require('node:os').constants.errno,error?.code);
+ const systemError=nativeIoError(error);
  return {ok:false,httpStatus:systemError?422:['WORKSPACE_AUTH_REVOKED','WORKSPACE_AUTHORIZATION'].includes(error.code)?403:/版本冲突|conflict/i.test(error.message)?409:422,
   error:systemError?'研究偏好读取或保存失败，原档案保留':error.message};
 }
@@ -170,7 +173,9 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
         }
       }
       return {ok:true,result,revision:result.revision};
-    }catch(error){return {ok:false,httpStatus:error.httpStatus||(/版本|冲突/.test(error.message)?409:422),error:error.message};}
+    }catch(error){const systemError=nativeIoError(error);return {ok:false,
+      httpStatus:systemError?422:error.httpStatus||(/版本|冲突/.test(error.message)?409:422),
+      error:systemError?'深度研究资料读取或保存失败，原档案保留':error.message};}
   }
   if(p.action==='intelligence-research'){
     const archive=await (await import('../research/shortline/store.mjs')).shortlineJob({root:p.root,book:'main',replica:p.replica});
@@ -215,7 +220,8 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
         input:{revision:p.revision,action:'learn:center-feedback',payload:{}},
         centerFeedback:{day:p.day,now:p.now,proposalFingerprint:p.proposalFingerprint,...input.research},beforeCenterCommit:authorizedCheckpoint});
       return {ok:true,result:saved.result,revision:saved.state.revision};
-    }catch(error){return {ok:false,httpStatus:error.httpStatus||422,error:error.message||'中心提案证据未通过原验证'};}
+    }catch(error){const systemError=nativeIoError(error);return {ok:false,httpStatus:systemError?422:error.httpStatus||422,
+      error:systemError?'中心提案证据读取或保存失败，原档案保留':error.message||'中心提案证据未通过原验证'};}
   }
   if(p.action==='shortline-web-notices'){
     const {runBookNotices}=await import('../research/shortline/store.mjs');

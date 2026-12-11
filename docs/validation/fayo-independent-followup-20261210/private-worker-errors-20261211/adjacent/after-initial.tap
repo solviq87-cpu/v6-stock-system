@@ -1,0 +1,183 @@
+TAP version 13
+# Subtest: HTTP只转发日期版本和指纹，并把实时授权函数留在主线程
+ok 1 - HTTP只转发日期版本和指纹，并把实时授权函数留在主线程
+  ---
+  duration_ms: 3.813749
+  type: 'test'
+  ...
+# Subtest: HTTP拒绝任意weights、路径/时钟注入、错账户、错误日期和缺失交易日历
+ok 2 - HTTP拒绝任意weights、路径/时钟注入、错账户、错误日期和缺失交易日历
+  ---
+  duration_ms: 2.050122
+  type: 'test'
+  ...
+# Subtest: HTTP身份和主副角色在调度前复查；作业期间失权不泄露成功回执
+ok 3 - HTTP身份和主副角色在调度前复查；作业期间失权不泄露成功回执
+  ---
+  duration_ms: 0.93728
+  type: 'test'
+  ...
+# Subtest: 真实worker GET→POST交付同一提案的五项原验证回执，原成交和批准版本不变
+ok 4 - 真实worker GET→POST交付同一提案的五项原验证回执，原成交和批准版本不变
+  ---
+  duration_ms: 1520.728072
+  type: 'test'
+  ...
+# Subtest: 真实worker提交点授权握手被拒绝时，研究档案逐字节保留
+ok 5 - 真实worker提交点授权握手被拒绝时，研究档案逐字节保留
+  ---
+  duration_ms: 1123.451996
+  type: 'test'
+  ...
+# Subtest: 真实worker拒绝过期revision、错误历史价格指纹和变更的日历证据，均不保存候选
+ok 6 - 真实worker拒绝过期revision、错误历史价格指纹和变更的日历证据，均不保存候选
+  ---
+  duration_ms: 1455.630443
+  type: 'test'
+  ...
+# Subtest: 反馈排在只读任务之后时，另一设备先提交的revision仍在锁内拒绝覆盖
+ok 7 - 反馈排在只读任务之后时，另一设备先提交的revision仍在锁内拒绝覆盖
+  ---
+  duration_ms: 1056.69256
+  type: 'test'
+  ...
+# Subtest: 真实worker发现独立历史链损坏时拒绝提交，不将回退读取当作历史认证
+ok 8 - 真实worker发现独立历史链损坏时拒绝提交，不将回退读取当作历史认证
+  ---
+  duration_ms: 562.19672
+  type: 'test'
+  ...
+# Subtest: same declaration keeps its original receipt on network retry and duplicate revision
+ok 9 - same declaration keeps its original receipt on network retry and duplicate revision
+  ---
+  duration_ms: 32.316295
+  type: 'test'
+  ...
+# Subtest: same request with different source material is rejected without writing a revision
+ok 10 - same request with different source material is rejected without writing a revision
+  ---
+  duration_ms: 12.468855
+  type: 'test'
+  ...
+# Subtest: retry and first write recheck current authorization under the original research lock
+ok 11 - retry and first write recheck current authorization under the original research lock
+  ---
+  duration_ms: 10.979354
+  type: 'test'
+  ...
+# Subtest: a concurrent same-content winner is reused with its original server time
+ok 12 - a concurrent same-content winner is reused with its original server time
+  ---
+  duration_ms: 19.119831
+  type: 'test'
+  ...
+# Subtest: authority quote projection may value holdings without granting an execution permission
+ok 13 - authority quote projection may value holdings without granting an execution permission
+  ---
+  duration_ms: 4.696706
+  type: 'test'
+  ...
+# Subtest: authority projection subtracts open sell remainders and preserves T+1 and lot reservations
+ok 14 - authority projection subtracts open sell remainders and preserves T+1 and lot reservations
+  ---
+  duration_ms: 1.230566
+  type: 'test'
+  ...
+# Subtest: open buy orders keep total cash but leave free cash unknown without duplicating authority fee calculations
+ok 15 - open buy orders keep total cash but leave free cash unknown without duplicating authority fee calculations
+  ---
+  duration_ms: 0.307977
+  type: 'test'
+  ...
+# Subtest: secret-shaped fields, Basic headers and private webhook URLs cannot enter research evidence
+ok 16 - secret-shaped fields, Basic headers and private webhook URLs cannot enter research evidence
+  ---
+  duration_ms: 1.973498
+  type: 'test'
+  ...
+# Subtest: research participation never widens the original service configuration or equates it with execution capacity
+ok 17 - research participation never widens the original service configuration or equates it with execution capacity
+  ---
+  duration_ms: 53.283945
+  type: 'test'
+  ...
+# Subtest: F39/F43 declarations use original immutable authorized workspace import; client cannot forge actual receipt
+ok 18 - F39/F43 declarations use original immutable authorized workspace import; client cannot forge actual receipt
+  ---
+  duration_ms: 20.603566
+  type: 'test'
+  ...
+# Subtest: read-only research account rejects overflow and does not invent known free cash for malformed orders
+ok 19 - read-only research account rejects overflow and does not invent known free cash for malformed orders
+  ---
+  duration_ms: 0.553171
+  type: 'test'
+  ...
+# Subtest: nonfinite research equity cannot freeze a same-capital comparison
+ok 20 - nonfinite research equity cannot freeze a same-capital comparison
+  ---
+  duration_ms: 0.395296
+  type: 'test'
+  ...
+# Subtest: normal open sell retains known available cash and remaining quantity after authority validation
+ok 21 - normal open sell retains known available cash and remaining quantity after authority validation
+  ---
+  duration_ms: 0.359316
+  type: 'test'
+  ...
+# Subtest: actual deep import native guard failure remains private and preserves the damaged boundary
+ok 22 - actual deep import native guard failure remains private and preserves the damaged boundary
+  ---
+  duration_ms: 207.450759
+  type: 'test'
+  ...
+# Subtest: actual frozen original-intent retry does not expose a native guard error or rewrite its event
+ok 23 - actual frozen original-intent retry does not expose a native guard error or rewrite its event
+  ---
+  duration_ms: 133.468844
+  type: 'test'
+  ...
+# Subtest: an actual ready feedback proposal never exposes the refused private archive path
+ok 24 - an actual ready feedback proposal never exposes the refused private archive path
+  ---
+  duration_ms: 972.227383
+  type: 'test'
+  ...
+# Subtest: deep success, original validation, revision conflicts and authorization keep their original contract
+not ok 25 - deep success, original validation, revision conflicts and authorization keep their original contract
+  ---
+  duration_ms: 280.081292
+  type: 'test'
+  location: '<checkout>/V6_BO/tests/research-workspace-adjacent-errors.test.js:73:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    409 !== 422
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 422
+  actual: 409
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<checkout>/V6_BO/tests/research-workspace-adjacent-errors.test.js:79:9)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: feedback application conflict, denied editor and successful original proposal remain unchanged
+ok 26 - feedback application conflict, denied editor and successful original proposal remain unchanged
+  ---
+  duration_ms: 1267.911969
+  type: 'test'
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 25
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5864.92952
