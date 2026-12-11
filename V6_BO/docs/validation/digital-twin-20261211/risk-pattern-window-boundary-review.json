@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "operation": "read-only-one-existing-row-arithmetic-boundary-review-no-function-or-primary-group-rerun",
+  "sourceResultSha256": "6c9bfd77e313928c11cc47544d2e227f9e5e70b244ae5d29b94b1cd7ac951e78",
+  "sourceIndependentSha256": "9d2af47d98cee64ba4e8264e9781f53bd3272764b0fa1f9272e2ac106df352be",
+  "date": "2026-11-18",
+  "id": "pattern/shooting-star",
+  "originalNodeState": "not_matched",
+  "exactRationalState": "matched",
+  "pythonIEEE754SimpleArithmeticState": "not_matched",
+  "numericComparisonDimensionsOnly": {
+    "exact": {
+      "checks": {
+        "rangePositive": true,
+        "bodyFractionAtMost035": true,
+        "upperAtLeastMaxTwoBodyTick": true,
+        "lowerAtMostMaxBodyTick": true
+      },
+      "ratios": {
+        "bodyFraction": "4/21",
+        "upperToBody": "13/4",
+        "lowerToBody": "1"
+      },
+      "allCandleParts": true
+    },
+    "binary64": {
+      "checks": {
+        "rangePositive": true,
+        "bodyFractionAtMost035": true,
+        "upperAtLeastMaxTwoBodyTick": true,
+        "lowerAtMostMaxBodyTick": false
+      },
+      "ratios": {
+        "bodyFraction": "0.19047619047618564",
+        "upperToBody": "3.250000000000089",
+        "lowerToBody": "1.0000000000000444"
+      },
+      "allCandleParts": false
+    },
+    "priorUp": true
+  },
+  "differenceRecords": 39,
+  "uniquePredicateStateDifferences": 1,
+  "downstreamDifferenceRecords": 38,
+  "differencesByType": {
+    "predicate-state": 1,
+    "state-count": 2,
+    "label-counts": 10,
+    "descriptive-statistic": 26
+  },
+  "conclusion": "Exact lower-shadow/body ratio is 1; binary64 subtraction yields ratio slightly >1, rejecting the original <= boundary. No formal defect or threshold repair certified; preserve original JavaScript behavior and exact-arithmetic disagreement.",
+  "sourcePricesRepublished": false,
+  "newOriginalFunctionCalls": 0,
+  "newPrimaryNodeGroups": 0,
+  "newFullIndependentGroups": 0,
+  "thresholdsChanged": false,
+  "toleranceChanged": false
+}
