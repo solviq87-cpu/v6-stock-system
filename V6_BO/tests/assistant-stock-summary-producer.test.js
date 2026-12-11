@@ -30,7 +30,7 @@ function harness(preferences={enabled:true,mode:'custom'}){
   c.marketMood=()=>null;c.pickLogic=()=>'';c.AUCZT_PUSH_PROB=18;
   c.NP={formatPlan:p=>p.picked.map(row=>`${row.name}(${row.code}) 原研究条件`).join('\n')};
   c.setInterval=(fn,ms)=>{timers.push({fn,ms});return timers.length;};
-  for(const name of ['extractStockCodes','auctionSendOptions','nextPlanNewsOptions','buildNextPlanMessage','relaySection','buildAuctionAlertMessage','auctionFrontRunNote'])vm.runInContext(actual(name),c);
+  for(const name of ['extractStockCodes','auctionSendOptions','nextPlanNewsOptions','buildNextPlanMessage','relaySection','buildAuctionAlertMessage','auctionFrontRunNote','scanYiErAuction','buildYiErAuctionMessage'])vm.runInContext(actual(name),c);
   vm.runInContext(source.slice(previewStart,previewEnd),c,{filename:serverFile});
   const sendPrivate=c.feishuSendPrivate;c.feishuSendPrivate=(text,options)=>{jobs.push({text,options});return sendPrivate(text,options);};
   const build=kind=>kind==='nextplan'?c.buildNextPlanMessage():c.buildAuctionAlertMessage(c.S.auction,false);
@@ -47,6 +47,20 @@ async function queued(h,kind,change){
   const first=h.c.feishuSendPrivate('占用原私密队列',{});h.send(kind);assert.equal(h.jobs.length,2);
   change();release({ok:true});await first;await settle();
 }
+
+for(const value of [null,0,1])test(`actual auction summary, preview and confirmation preserve funds ${value}`,async()=>{
+ const h=harness(),row=original.row({quoteAt:at-1000,receivedAt:at,ts:at,auctionPct:3,mainPct:3,mainInflow:value,auctionAmount:1e8,score:50});
+ h.c.S.auction.globalLeader=null;h.c.S.auction.strong=[row];h.c.S.yierYesterday={items:[row]};h.c.probTag=()=>'';
+ assert.equal(h.c.reviewedRows(h.c.S.auction.strong).length,1,'original quote review still applies');
+ const texts=[h.build('auction'),h.c.buildYiErAuctionMessage(h.c.scanYiErAuction())];
+ h.c.pushAll=text=>{texts.push(text);return false;}; // Capture before queue; no transport or eligibility assertion.
+ h.send('preview');await settle();assert.equal(texts.length,3);
+ for(const text of texts){assert.match(text,/正常股票\(000001\)/);assert.doesNotMatch(text,/m \+=|auctionFrontRunNote/);
+  if(value===null){assert.match(text,/主力未知/);assert.doesNotMatch(text,/主力\+?0(?:万|元)/);}
+  else if(value===1){assert.match(text,/主力\+?1元/);assert.doesNotMatch(text,/主力\+?0(?:万|元)/);}
+  else assert.match(text,/主力0(?:万|元)/);
+ }
+});
 
 for(const kind of ['nextplan','auction','preview']){
   test(`actual ${kind} empty-summary fallback cannot reach private transport after saved master off`,async()=>{
