@@ -17,7 +17,8 @@ function availableTime(value){
 
 // A mini chart is still data: its receipt must identify the security, basis and
 // actual retrieval time. It cannot borrow a decision's current quote clock.
-export function readDecisionMiniKline(result,{code,day,now=Date.now()}={}){
+export function readDecisionMiniKline(result,{code,day,now=Date.now(),limit=24}={}){
+ if(!Number.isInteger(limit)||limit<1||limit>240)throw Error('日 K 展示范围无效');
  if(!time(now)||!validDay(day)||day>new Date(now+28800000).toISOString().slice(0,10)||
   typeof code!=='string'||!/^\d{6}$/.test(code)||result?.ok!==true||result.code!==code)throw Error('日 K 返回的股票、日期或请求状态不一致');
  const evidence=result.dataQuality||{},source=evidence.source||result.source,receivedAt=evidence.receivedAt;
@@ -46,7 +47,7 @@ export function readDecisionMiniKline(result,{code,day,now=Date.now()}={}){
   if(prior&&identityFields.some(key=>(prior[key]??null)!==(row[key]??null)))throw Error('同一交易日的日 K 存在冲突');
   if(!prior)byDay.set(row.date,row);
  }
- const rows=[...byDay.values()].sort((a,b)=>a.date.localeCompare(b.date)).slice(-24);
+ const rows=[...byDay.values()].sort((a,b)=>a.date.localeCompare(b.date)).slice(-limit);
  if(!rows.length)throw Error('本股在所选日期之前没有可核实日 K');
  return {rows,source,receivedAt,priceBasis:'qfq',sourceTimeKind:'dated-daily-bars'};
 }

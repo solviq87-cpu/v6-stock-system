@@ -83,9 +83,9 @@ async function exercise(browser, server, width, expectedPreference) {
       assert.equal(await main.getByPlaceholder('搜索名称、代码或板块').inputValue(),'600000');
     });
     await step('个股K线',async()=>{
-      await route('/pulse/chart','当前证券 · 600000');
+      await route('/pulse/chart','证券研究 · 历史日 K');assert.equal(await main.getByLabel('图表证券代码',{exact:true}).inputValue(),'600000');
       const historyRead=page.waitForResponse(r=>{const u=new URL(r.url());return u.pathname==='/api/kline'&&u.searchParams.get('code')==='600000'&&u.searchParams.get('period')!=='minute';});
-      await button('打开当前证券图表').click();
+      await button('打开个股详情').click();
       const dialog=page.getByRole('dialog').filter({hasText:'600000'}).first();
       await dialog.waitFor();
       const response=await historyRead,data=await response.json();

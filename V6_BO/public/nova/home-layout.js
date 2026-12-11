@@ -175,5 +175,5 @@ export function createTradingHome(ctx,accountPanel,brief){
   paintSelection();
  }
  paintSelection();
- return {market,opportunity,risk,paint};
+ return {market,indices:indexHost,opportunity,risk,paint};
 }

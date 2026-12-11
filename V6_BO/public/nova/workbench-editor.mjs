@@ -1,17 +1,18 @@
 import {h} from './ui.js';
-import {CARD_DEFINITIONS,defaultLayout,changeLayout,readLayout,saveLayout,LAYOUT_KEY} from './workbench-layout.mjs';
+import {CARD_DEFINITIONS,defaultLayout,changeLayout,readLayout,saveLayout,validateLayout,LAYOUT_KEY} from './workbench-layout.mjs';
 
 // Renderers are injected, never loaded from layout URLs or user scripts.
 // DOM moves preserve open disclosures, focus and each card's local state.
-export function createWorkbenchEditor({host,renderCard,signal,notify=()=>{},layoutProfile='b',storage}){
- const profile=['a','b','c'].includes(layoutProfile)?layoutProfile:'b',key=LAYOUT_KEY+':'+profile;
- let layout=defaultLayout(profile),editing=false,dirty=false,gesture=null;
+export function createWorkbenchEditor({host,renderCard,signal,notify=()=>{},layoutProfile='b',storage,storageKey,defaultLayoutFactory}){
+ const profile=['a','b','c'].includes(layoutProfile)?layoutProfile:'b',key=storageKey||LAYOUT_KEY+':'+profile;
+ const defaults=()=>validateLayout(defaultLayoutFactory?.())||defaultLayout(profile);
+ let layout=defaults(),editing=false,dirty=false,gesture=null,localDraft=false,priorityId=null;
  const nodes=new Map(),definitions=new Map(CARD_DEFINITIONS.map(d=>[d.id,d]));
  const live=()=>!signal?.aborted;
- try{storage=storage??globalThis.localStorage;const saved=readLayout(storage.getItem(key));if(saved)layout=saved;}catch{notify('浏览器未允许读取布局；使用默认布局。');}
+ try{storage=storage??globalThis.localStorage;const saved=readLayout(storage.getItem(key));if(saved){layout=saved;localDraft=true;}}catch{notify('浏览器未允许读取布局；使用默认布局。');}
  function restoreFocus(id,action){queueMicrotask(()=>nodes.get(id)?.querySelector(`[data-action="${action}"]`)?.focus());}
  function apply(action){
-  if(!live())return false;const next=changeLayout(layout,action);if(!next)return false;
+  if(!live())return false;const next=action?.type==='reset'?defaults():changeLayout(layout,action);if(!next)return false;
   layout=next;dirty=true;paint();return true;
  }
  function tools(id){
@@ -38,15 +39,16 @@ export function createWorkbenchEditor({host,renderCard,signal,notify=()=>{},layo
   const slot=h('div',{class:'editor-slot'});node.append(slot);nodes.set(id,node);return node;
  }
  function paint(){
+  const ordered=priorityId?[...layout.cards.filter(c=>c.id===priorityId),...layout.cards.filter(c=>c.id!==priorityId)]:layout.cards;
   const visible=new Set(layout.cards.map(c=>c.id));
   for(const [id,node] of nodes)if(!visible.has(id))node.remove();
-  for(const c of layout.cards){
+  for(const c of ordered){
    const node=nodes.get(c.id)||build(c.id);node.dataset.w=c.w;node.dataset.h=c.h;
    if(!node.isConnected)host.append(node);
    const slot=node.querySelector('.editor-slot');slot.replaceChildren(...(editing?[tools(c.id)]:[]));slot.hidden=!editing;
   }
   // Reorder only the nodes whose position changed. No full renderer reset.
-  for(const [i,c]of layout.cards.entries()){const node=nodes.get(c.id),before=host.children[i];if(before!==node){if(host.moveBefore&&node.isConnected)host.moveBefore(node,before||null);else host.insertBefore(node,before||null);}}
+  for(const [i,c]of ordered.entries()){const node=nodes.get(c.id),before=host.children[i];if(before!==node){if(host.moveBefore&&node.isConnected)host.moveBefore(node,before||null);else host.insertBefore(node,before||null);}}
   host.dispatchEvent(new CustomEvent('layoutchange',{detail:{dirty,editing}}));
  }
  function rebuild(id){
@@ -97,7 +99,10 @@ export function createWorkbenchEditor({host,renderCard,signal,notify=()=>{},layo
  window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',cancel);window.addEventListener('keydown',escape);
  const stop=()=>{cancel();for(const node of nodes.values())node.dispose?.();catalog?.remove();window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',cancel);window.removeEventListener('keydown',escape);};signal?.addEventListener('abort',stop,{once:true});
  paint();
- return {get layout(){return structuredClone(layout);},get dirty(){return dirty;},get editing(){return editing;},setEditing(v){cancel();editing=!!v;paint();},add:()=>openCatalog(),apply,rebuild,
- save(){const r=saveLayout(storage,layout,key);if(r.ok){dirty=false;paint();notify('布局已保存到此浏览器；不改变账户或其他设备。');}else notify(r.reason);return r;},
- restore(){if(!live())return;layout=defaultLayout(profile);dirty=true;paint();notify('已恢复默认布局，点击保存后覆盖本机旧布局。');},stop};
+ return {get layout(){return structuredClone(layout);},get dirty(){return dirty;},get editing(){return editing;},get localDraft(){return localDraft;},setEditing(v){cancel();editing=!!v;paint();},add:()=>openCatalog(),apply,rebuild,
+ setPriority(id){const next=definitions.has(id)?id:null;if(!live()||next===priorityId)return;priorityId=next;paint();},
+ acceptLayout(value){const next=validateLayout(value);if(!live()||!next)return false;cancel();layout=next;dirty=false;localDraft=false;saveLayout(storage,layout,key);paint();return true;},
+ markSaved(value){const safe=validateLayout(value);if(!safe||JSON.stringify(safe)!==JSON.stringify(layout))return false;dirty=false;localDraft=false;saveLayout(storage,layout,key);host.dispatchEvent(new CustomEvent('layoutchange',{detail:{dirty,editing}}));return true;},
+ save(){const r=saveLayout(storage,layout,key);if(r.ok){dirty=false;localDraft=true;paint();notify('布局已保存到此浏览器；不改变账户或其他设备。');}else notify(r.reason);return r;},
+ restore(){if(!live())return;layout=defaults();dirty=true;paint();notify('已恢复默认布局，点击保存后覆盖本机旧布局。');},stop};
 }

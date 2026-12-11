@@ -8,6 +8,7 @@ import {renderPulse,renderOpportunities,createStockDrawer,rowsFrom,POOLS,renderD
 import {renderTerminalOverview,renderReferenceReview} from './terminal-workbench.js';
 import {createChannelStatusReader} from './push-log-readout.mjs';
 import {attachMobileViewport} from './mobile-viewport.mjs';
+import {createLinkedStockChart} from './linked-stock-chart.mjs';
 
 const root=document.getElementById('fayo-root');
 const quoteTrail=createQuoteTrail();
@@ -81,7 +82,8 @@ const ALIASES={
 };
 const LEGACY_ANCHORS={holdSec1:['assets','holdings'],holdSec2:['assets','holdings'],'v6-paper':['assets','paper'],'v6-market':['pulse','sectors'],'v6-stock':['opportunities','quant'],'v6-news':['inbox','all'],'v6-plan':['pulse','plans'],'v6-review':['pulse','review'],'v6-strategy':['lab','strategies'],'v6-release':['settings','release'],'workspace-settings':['settings','preferences'],researchWorkspace:['lab','records'],decisionWorkspace:['lab','desk'],newsEvidence:['lab','evidence'],stockCapture:['lab','sources'],linkedIntelligence:['lab','memory'],completeHeading:['lab','backtest'],learningWorkbench:['lab','learning']};
 let authInfo=null,state=null,role=null,route={view:'pulse',sub:'overview'},selectedStock=(/^\d{6}$/.test(new URLSearchParams(location.search).get('symbol')||'')?new URLSearchParams(location.search).get('symbol'):''),frame=null,main=null,workspaceNav=null,connection=null,snapshot=null,toast=null,drawer=null,routeController=null,sessionController=null,refreshQueue=null,online=true,lastRead=0,poll=null,searchController=null,gateGeneration=0,gateController=null;
-const poolReadGuard=createLatestReadGuard(),listeners=new Set(),configListeners=new Set();
+const poolReadGuard=createLatestReadGuard(),listeners=new Set(),configListeners=new Set(),stockListeners=new Set();
+let stockSelectionRevision=0;
 let lastReadMonotonic=-Infinity;
 let restoreController=null,gateActionBusy=false;
 function cancelRestore(){const c=restoreController;restoreController=null;c?.abort();}
@@ -156,7 +158,15 @@ function findStock(code) {
  const candidates=[...rowsFrom(state?.dashboard?.rows),...rowsFrom(state?.pool),...rowsFrom(state?.trendPool),...rowsFrom(state?.ztPool),...rowsFrom(state?.ztReviewPool)];
  return candidates.find(row=>row.code===code)||null;
 }
-function selectStock(code,row,trigger){if(!role)return;selectedStock=code;drawer.open(code,row,trigger);}
+function setReadingStock(code){
+ if(!role||!/^\d{6}$/.test(code||''))return false;
+ if(selectedStock===code)return true;
+ selectedStock=code;stockSelectionRevision++;
+ const controller=sessionController;
+ publishReadListeners(stockListeners,[{code,revision:stockSelectionRevision}],{active:()=>!!role&&controller===sessionController&&!controller?.signal.aborted,report:reportReadFailure('stock context')});
+ return true;
+}
+function selectStock(code,row,trigger){if(!setReadingStock(code))return;drawer.open(code,row,trigger);}
 function rememberView(){
  if(!main||!activeViewKey)return;
  const memory=viewMemories.get(activeViewKey)||{};
@@ -181,7 +191,7 @@ function setDecision(value){
  const row={...source,poolDay:value.day,decisionDay:value.day,decisionPlan:plan};
  if(activeViewKey==='pulse/overview'){rememberView();decisionOrigin=activeViewKey;}
  decisionSelection={code:value.code,day:value.day,row,plan,authority:value.authority||plan.authority,
-  decisionId:value.decisionId||plan.decisionId};selectedStock=value.code;
+  decisionId:value.decisionId||plan.decisionId};setReadingStock(value.code);
  const controller=sessionController;
  publishReadListeners(decisionListeners,[decisionSelection],{active:()=>!!role&&controller===sessionController&&!controller?.signal.aborted,report:reportReadFailure('selection')});
  return decisionSelection;
@@ -249,10 +259,11 @@ function context(signal,researchLink=null) {
   get decisionSelection(){return decisionSelection;},get decisionPools(){return decisionPools;},
   get decisionPayload(){return decisionPayload;},get decisionResonance(){return decisionPayload?.resonanceByCode||null;},loadDecisionCenter,
   get viewMemory(){const key=signal?memoryKey:activeViewKey;if(!viewMemories.has(key))viewMemories.set(key,{});return viewMemories.get(key);},
-  signal,api,workspaceNavigation:true,refresh:options=>refresh(true,options),navigate,selectStock,findStock,notify,logout,passwordCreated:()=>{authInfo={...authInfo,hasPassword:true};},
+  signal,api,workspaceNavigation:true,refresh:options=>refresh(true,options),navigate,selectStock,setReadingStock,findStock,notify,logout,passwordCreated:()=>{authInfo={...authInfo,hasPassword:true};},
   navigateResearch:(target,input)=>!signal?.aborted&&navigateResearch(target,input),
   chooseDecision,prefillPaper,returnToDecision,closeStock:()=>drawer?.close(),setDecisionPool(key,value){decisionPools[key]=value;},
   onDecisionSelection(fn){return subscribeReadListener(decisionListeners,fn,signal);},
+  onStockSelection(fn){return subscribeReadListener(stockListeners,fn,signal);},
   onDecisionCenter(fn){return subscribeReadListener(decisionDataListeners,fn,signal);},
   quoteTrail,readPool:(key,loader,options)=>readPool(key,loader,{...options,signal}),onState(fn){return subscribeReadListener(listeners,(value,options)=>{if(stateEventAffectsRoute(viewRoute,options?.domains))return fn(value,options);},signal);},
   onConfigChange(fn){return subscribeReadListener(configListeners,fn,signal);},
@@ -393,6 +404,7 @@ function createFrame() {
  const meta=h('div',{class:deploymentGuide?'fy-connection-bar fy-has-deployment-guide':'fy-connection-bar'},
   h('span',{class:'fy-connection-caption'},'你的投资研究空间'),deploymentGuide,connection);
   frame=h('div',{class:'fayo-app fy-reference-shell fy-product-shell'},h('a',{class:'fy-skip',href:'#fayo-content'},'跳转到主要内容'),sidebar,header,businessNav,meta,snapshot,workspaceTitle,workspaceNav,main,dock);
+ frame.dataset.design='research';
  root.replaceChildren(frame);
  frame.dataset.readingMode='plain';reading=createReadingMode(root,{signal:sessionController.signal});
  if(role==='edit')void readFavoriteWorkspaces(sessionController.signal).catch(()=>{});
@@ -468,10 +480,8 @@ async function renderRoute() {
    if(!controller.signal.aborted)main.replaceChildren(content);
   }
   else if(route.view==='pulse'&&['stock','chart'].includes(sub)){
-   const choices=h('section',{class:'fy-panel fy-product-stock'},h('h2',{},selectedStock?'当前证券 · '+selectedStock:'选择要研究的证券'),
-    note(selectedStock?'打开证券详情可核对报价时点、图表、策略依据与风险。':'按名称或代码查找，或从候选、持仓和事件直接进入证券详情。'),
-    button('查找证券',openSearch,'primary'));
-   if(selectedStock)choices.append(button('打开当前证券图表',event=>selectStock(selectedStock,decisionSelection?.code===selectedStock?decisionSelection.row:findStock(selectedStock),event.currentTarget)));
+   const choices=h('section',{class:'fy-panel fy-product-stock'},
+    button('查找证券',openSearch,'primary'),createLinkedStockChart(ctx));
    main.replaceChildren(choices);
   }
   else if(route.view==='pulse')main.replaceChildren(renderPulse(route,ctx));
@@ -607,7 +617,7 @@ async function refreshAutomatically() {
 function logout(message='') {
  cancelRestore();gateActionBusy=false;
  configReads?.stop();configReads=null;revisionHints.reset();
- favorites=[];favoritesRevision=null;favoritesReadTurn++;configListeners.clear();recentWorkspaces.length=0;
+ favorites=[];favoritesRevision=null;favoritesReadTurn++;configListeners.clear();stockListeners.clear();stockSelectionRevision=0;recentWorkspaces.length=0;
  decisionSelection=null;decisionPayload=null;decisionPending=null;decisionReadAt=0;decisionDataListeners.clear();decisionListeners.clear();researchNavigation.clear();viewMemories.clear();activeViewKey='';for(const key of Object.keys(decisionPools))delete decisionPools[key];
  gateGeneration++;role=null;state=null;
  channelReader?.invalidate('会话已结束');channelReader=null;

@@ -24,6 +24,17 @@ const pct = value => number(value) === null ? '—' : (value > 0 ? '+' : '') + f
 const arr = value => Array.isArray(value) ? value.filter(Boolean) : [];
 const date = value => { if (!value) return '时间未知'; const d = new Date(value); return Number.isFinite(d.getTime()) ? d.toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}) : String(value); };
 const editor = ctx => ctx.role === 'edit';
+function pushSecurityLinks(ctx,codes,active){
+ const host=el('div',{class:'fy-push-related','aria-label':'通知关联证券'});let offset=0;
+ function paint(){
+  const controls=codes.slice(offset,offset+8).map(code=>el('button',{type:'button',class:'fy-button quiet','data-push-security':code,
+   onClick:event=>{if(active())ctx.selectStock?.(code,ctx.findStock?.(code),event.currentTarget);}},'查看 '+code));
+  const page=(next,label)=>el('button',{type:'button',class:'fy-button quiet',onClick:()=>{if(!active())return;offset=next;paint();host.querySelector('[data-push-security]')?.focus();}},label);
+  host.replaceChildren(el('small',{},'相关证券 '+(offset+1)+'–'+Math.min(offset+8,codes.length)+' / '+codes.length),...controls,
+   ...(offset>0?[page(Math.max(0,offset-8),'上一组关联证券')]:[]),...(offset+8<codes.length?[page(offset+8,'下一组关联证券')]:[]));
+ }
+ paint();return host;
+}
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(attrs || {})) {
@@ -553,7 +564,7 @@ function pushLog(ctx) {
        el('div',{class:'fy-push-record-head'},el('h3',{},row.title||'通知记录'),el('span',{class:'fy-push-status'},view.label)),
        el('small',{},'流水时间 '+date(view.recordedAt)+(row.channel?' · '+row.channel:'')),
        el('small',{},PUSH_READING_GROUPS.find(([key])=>key===content.group)?.[1]||'后台运行记录'),
-       content.codes.length?el('small',{},'相关证券 '+content.codes.join('、')):null,
+       content.codes.length?pushSecurityLinks(ctx,content.codes,active):null,
        el('div',{class:'fy-signal-push-outline','aria-label':'消息阅读摘要'},
         el('div',{class:'fy-signal-push-part','data-push-part':'summary'},el('strong',{},'摘要'),el('p',{},content.summary)),
         content.basis?el('div',{class:'fy-signal-push-part'},el('strong',{},'依据'),el('p',{},content.basis)):null,
