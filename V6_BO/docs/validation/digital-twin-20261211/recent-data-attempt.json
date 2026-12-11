@@ -1,0 +1,87 @@
+{
+  "exitCode": 1,
+  "timedOut": false,
+  "scope": "one-source-one-security-private-research-current-eod",
+  "symbol": "600000",
+  "start": "2026-10-01",
+  "end": "2026-12-11",
+  "startedAt": "2026-12-11T08:27:44.268074+00:00",
+  "finishedAt": "2026-12-11T08:27:44.876575+00:00",
+  "elapsedSeconds": 0.609,
+  "sdk": "baostock==0.9.4",
+  "collectorSha256": "4bc7962c849acae0e0b22954b00b9106ecdcd37ea6fc175ae909e70070dbf55f",
+  "outputPublished": false,
+  "canTrade": false,
+  "canNotify": false,
+  "providerLicenseIndependentlyVerified": false,
+  "sourceAccessBasis": "existing enabled-private-research catalog and archived publisher free quant-research declaration; no redistribution",
+  "schemaVersion": "dtl-recent-data-attempt-v1",
+  "originalItems": [
+    9,
+    76,
+    78
+  ],
+  "error": {
+    "type": "ValueError",
+    "message": "BaoStock登录失败",
+    "causeKnown": false
+  },
+  "privateReceiptSha256": "6b83f04e8309efc8fd32d479b42d122452a0de69917aceda3a9f29b2ab82ed35",
+  "invocations": 1,
+  "physicalNetworkRequestCount": "not-instrumented",
+  "marketStatisticsProduced": false,
+  "blocksAll80": false,
+  "retryPerformed": false,
+  "claims": {
+    "providerRootCauseKnown": false,
+    "allSourcesUnavailable": false,
+    "noDecemberEvidenceExists": false
+  },
+  "releaseCondition": "原已启用的免费研究源恢复合法登录，随后原采集器完整通过交易日历、数据身份与原子发布门禁；或由数据责任线提供同等合规原始归档。",
+  "existingDecemberEvidence": [
+    {
+      "path": "docs/evidence-acquisition/market-replay.json",
+      "kind": "partial-derived-receipt",
+      "day": "2026-12-01",
+      "firstKnownAt": 1796128853912,
+      "reported": {
+        "upLimit": 64,
+        "downLimit": 16,
+        "breakRate": 36.63,
+        "diffusion": 57.81
+      },
+      "independentObservations": 1,
+      "rawBodyLocated": false,
+      "missing": [
+        "adv",
+        "dec",
+        "amount",
+        "height",
+        "leader",
+        "premium",
+        "trend",
+        "sh",
+        "cy",
+        "continuous-three-session-cohort",
+        "market-scope-rules"
+      ],
+      "marketRegimeCertified": false,
+      "receiptFileSha256": "3a881975ffab032e7593d81ec0dfbc915bbf77c96e602b9d8c08d7465ebd5bea"
+    },
+    {
+      "path": "docs/intelligence-reliability/efficiency-market.json",
+      "kind": "transport-and-import-metadata",
+      "symbol": "600000",
+      "receivedAt": 1796132880066,
+      "receivedRows": 140,
+      "providedBars": 120,
+      "from": "2026-06-08",
+      "through": "2026-12-01",
+      "declaredBasis": "qfq",
+      "rawSha256": "c154a15971871c695df388f30b18f949d722375dba0ee3e80f96ebbe333c5366",
+      "rawBodyLocated": false,
+      "usableExecutionBarsAvailable": false,
+      "receiptFileSha256": "f3300897491a93416cc3e88fb46e9447a561d1faceaad8457d4385530db5457b"
+    }
+  ]
+}

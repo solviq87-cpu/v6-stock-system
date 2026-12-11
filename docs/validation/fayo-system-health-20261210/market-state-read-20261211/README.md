@@ -15,7 +15,7 @@
 - 从原Git取旧governor，临时副本运行新增三控制：旧1通过/2失败（增长65570B、FIFO超时），before.tap.gz。未覆盖旧失败或原保护。
 - `node --test --test-reporter=tap V6_BO/tests/bounded-evidence-json.test.js V6_BO/tests/em-request-budget.test.js V6_BO/tests/phase4-market-failover-recovery.test.js`：34/34，零失败/取消/跳过，consumers.tap.gz。
 - `node --test tests/radar-pattern-execution.integration.test.js tests/daily-pick-review.test.js tests/quote-contract-integrity.test.js`（V6_BO）：54/54，零失败/取消/跳过，existing-chains.tap.gz。
-- `npm run check`成功，check.log.gz；`git diff --check`成功。完整`npm test`运行中，不能把上述计数相加冒全量或正式完成率。
+- `npm run check`成功，check.log.gz；`git diff --check`成功。完整`npm test`首次结束：15334注册/15298通过/31失败/5环境跳过，退出1，full-first.tap.gz。31失败位于9份ML文件（默认轻Python缺项目固定sklearn）；临时venv继承现成主Python的sklearn1.8.0，按原requirements-models-optional安装固定lightgbm4.6.0/xgboost3.1.3，`V6_MODEL_PYTHON=/tmp/fayo-ml-venv/bin/python OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 node --test --test-reporter=tap --test-concurrency=2 --test-timeout=120000 <9原失败文件>`重验66/66、零失败/取消/跳过（ml-recheck.tap.gz）。不是一次完整全绿；原完整CI/浏览器另验，不把分段结果相加冒正式完成率。
 - 独立只读代码审查已执行；按建议将增长注入实际第一次读取、同时兼容旧readFileSync与新readSync，并要求0<读取量<=原size+1。初次实现uid number/bigint比较导致原5回归失败，已修正，完整原41项通过；不删失败断言。
 
 ## 复用与避免重复开发
@@ -43,3 +43,10 @@ iOS已有mobile-viewport.mjs、16px输入、安全区、44px目标及恢复逻�
 解除条件：按既有唯一集成窗口完成准确HEAD完整CI/浏览器/覆盖和正常合并；统一生产owner取得完整可信源码闭包、全域一致备份/隔离原reader恢复/保新回滚证据后受控发布；真实正式六策略/跨卡片/次日自然成熟结果及手机收件、物理iPhone分别取证。供应商缺数继续原合法免费恢复链，不补造行情或收益。
 
 回滚：只撤本governor源码与对应回归增量；共享reader仍为原依赖，同组核验。禁止删除/重写cooldown状态、合法新历史、配置、账户或飞书回执。生产本批未写入，不伪报生产回滚成功。新增费用0，无付费API/服务器/订阅或新依赖。
+
+
+## 实际基线变化与当前交付
+
+代码459494527cd4700378eed422f8e8e970c96d8762已推，原PR #1020。ready事件实际启动准确完整CI48755628675/browser48755628727，不取消它们，结果仅属该旧基线；期间dev又正常合入#1016变1c4fc67c，因此恢复草稿并正常继承最新dev，两交接冲突保双方、全部DTL文件原blob保留。本增量governor/回归原字节保持，未强推、未推进dev；新准确最终组合门禁/正常合并仍未完成。原A#1009浏览器及D#1019最终组合各保原责任，不抢合。
+
+生产复盘只读新证据：2026-12-11 review.json有57项涨停、historyCoverage.available=7/missing=50；原close-review-reports目录16份交易日报告。只能证明这些真实落盘记录，不代表用户要求的每个昨日原始信号均已完成次日评价。没有倒填名单、原始报价时间、真实成交或手机收件。

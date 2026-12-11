@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "status": "matched",
+  "resultSha256": "a19f7c94f5778d84bf744136e4c0d43d0350b14cf4ccda6027fb3dc14eb4e59f",
+  "resultFingerprint": "586bd1c9160a90eb820e2998616aa3d61a4cfc3c71b4ec99824e4e5995196f86",
+  "independentImplementation": "Python standard-library Fraction; floor integer ratio; nearest-rank quantiles; source rows read independently",
+  "independentScriptSha256": "86e8eccea256cb30a10ea61a583d141854e0157cbabc62587b55c5caaf7946cf",
+  "python": "3.12.14",
+  "checkedModelRows": 1071,
+  "checkedSourceComparisonRows": 1071,
+  "amountGateUnknownRows": 119,
+  "mismatchCount": 0,
+  "mismatches": [],
+  "sourceAuthentication": false,
+  "executionCertified": false,
+  "canTrade": false,
+  "canNotify": false
+}
