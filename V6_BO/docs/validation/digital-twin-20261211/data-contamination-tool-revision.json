@@ -1,0 +1,12 @@
+{
+  "reason": "independent review: distinguish expected gate errors from unexpected program exceptions; preserve previous script and results; immutable future run IDs",
+  "originalScriptSha256": "a9d33b2c3cb3ea5bec02a9ebf3a709946caa29d6ebae0bc31220d0f52fc619e8",
+  "originalScriptArchive": "data-contamination-study-v1.cjs.raw.gz",
+  "originalScriptArchiveSha256": "be12b77b2e2c2fafcf3d0ccc5f383344d23ad3a3d6419e3cab90761d14673c5e",
+  "currentScriptSha256": "a1200f31a72d8d689c34a165e794a63f53f5e40c2aef4e6c2c2ad28fd0d3e135",
+  "oldResultFile": "data-contamination-result.json",
+  "oldResultSha256": "7144fee99706cd1cfc3be0c28c527b643fcaa6314e8f7bf5cb802d946f8e4c2a",
+  "oldRunReceiptFile": "data-contamination-run-receipt.json",
+  "oldReceiptSha256": "b1fda4eb6a319ee3364a8b73b551beb4081604f56b5a9432f1b9c7c357f18fbb",
+  "interpretation": "original 15 current observations remain valid; new guarded run is separately retained; no core or strategy change"
+}
