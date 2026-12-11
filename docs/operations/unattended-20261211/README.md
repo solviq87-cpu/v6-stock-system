@@ -43,3 +43,5 @@
 - Node 原有诊断测试：`node --test V6_BO/tests/fayo-scheduler-liveness.test.js V6_BO/tests/operational-health-failures.test.js V6_BO/tests/ifind-free-budget.test.js`：23/23通过、0失败/跳过；原始输出 [diagnostics-tests.tap](diagnostics-tests.tap)。这是原诊断边界的定向核验，没有新增测试或业务修复，也不代表生产/恢复通过。
 - 文档相对链接存在、126条来源投影数量/顺序/ID与原注册表一致、费用及运行unknown标记检查通过；JSON解析通过；`git diff --check`、`npm run context:resume`通过。无运行代码变更，未重复全量业务/浏览器测试；远端准确HEAD必要门禁待PR，不提前宣称通过。
 - 编辑后再次读取#168最新认领，保持C/A/D/数据及融合研究线范围；源码注册清单只作本专项依赖引用，来源合法性深入核查复用DAT-01/02独立数据研究成果，不另做外部采集器。
+
+统一续接：准确bc340676的草稿预检发现sources.csv的CRLF被原diff门禁拒绝；仅规范为LF，逐项CSV解析126行与修改前完全一致。已正常继承devd700，双方交接保留；准确新SHA必要门禁另验，不以旧工作区diff结果代PR差异检查。
