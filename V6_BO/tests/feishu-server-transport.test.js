@@ -67,6 +67,7 @@ function fixture(){
       if(name==='./src/server/feishu-security-queue')return {createFeishuSecurityQueue:options=>Security.createFeishuSecurityQueue({
         ...options,now:()=>START+f.time,queueOptions:{...options.queueOptions,...queueClock}})};
       if(name==='./src/research/shortline-notice-scheduler')return {noticeAuthorityVersion:()=>f.epoch};
+      if(name==='node:perf_hooks')return {performance:{now:()=>f.time}};
       if(name==='./src/server/feishu-delivery-audit')return require('../src/server/feishu-delivery-audit');
       if(name==='./src/core/notification-delivery-view')return require('../src/core/notification-delivery-view');
       throw Error('unexpected module/network request: '+name);
