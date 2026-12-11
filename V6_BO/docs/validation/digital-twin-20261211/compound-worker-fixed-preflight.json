@@ -1,0 +1,39 @@
+{
+  "operation": "static-preflight-no-service-no-business",
+  "recordedAt": "2026-12-11T12:19:18.481740+00:00",
+  "sourceCommit": "16df4ce334526788b43aaf95c09ec3e85d5c9f19",
+  "checks": {
+    "pythonAstParse": true,
+    "nodeChildCheckSyntax": true,
+    "explicitCjsModuleResolution": true,
+    "generatedPreloadVmScriptSyntax": true,
+    "threeV1GzipArchivesEqualOriginalBytes": true,
+    "childOnlyExplicitCjsExtensionChanged": true
+  },
+  "resolvedModule": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-preload.cjs",
+  "boundFiles": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed.py",
+      "sha256": "eec5d50227a6f26f098a2b979351f4e91310efb8da9ca61843c5e2ec4d81d753",
+      "bytes": 17989
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-child-fixed.cjs",
+      "sha256": "99cc5ef7118e6f8fa2d36a587e6affc57cd6f62e5d9eac90b535927cc18492d8",
+      "bytes": 14896
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-preload.cjs",
+      "sha256": "0cebb9c56c25745b650f771c4aae5dcfc27dc2d35553be3564d1c7889d90a2d4",
+      "bytes": 5399
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-tool-revision.json",
+      "sha256": "711a749a214365764a2e3f6ebd90a52383956bff5a750d06eea9bad21f2270d2",
+      "bytes": 3126
+    }
+  ],
+  "newServiceStarts": 0,
+  "newBusinessGroups": 0,
+  "note": "原缺省扩展名导入未通过；此处显式.cjs解析通过仅为静态前置，不签业务实验。"
+}

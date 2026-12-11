@@ -1,0 +1,233 @@
+[
+  {
+    "number": 998,
+    "state": "closed",
+    "merged": true,
+    "head": "70d9ba83a9d134ce77d7228ae09d50ab16ba10e1",
+    "merge": "b34b79e5a552e96b0182152b45715340d3325c74",
+    "title": "研究：FAYO全球金融产品40方向差距、复用清单与候选验证",
+    "body": "针对已有竞品研究缺少全产品能力裁决的问题，增量交付40方向源码锚定矩阵、七类筛选、7个复用候选、优先级/数据条件/维护边界与原owner接续条件。继承PR986十项目53文件与20维研究，不重复开发现有能力；相似工作台pending-integration作为明确接线缺口，复用现有五维引擎。\n\n范围仅docs/research/fayo-product-gap-20261211/与HANDOFF指针，无核心业务/UI/配置/依赖变化。基线dev2c9fdbb07a84；共享台账#168 PROD-GAP-40认领7608226145。\n\n验证：5个既有文件48/48、相似研究3/3、真实模块离线边界7项通过；源码路径/hash与Markdown链接检查、node --check及git diff --check通过。日志随报告保存。未重复全量回归，未认证远端CI、生产效果或商业终端操作；Bloomberg403与IBKR帮助深链404如实保留。未合并部署、实发通知或新增费用。\n\n主报告：docs/research/fayo-product-gap-20261211/REPORT.md；结构化矩阵matrix.json；来源SOURCES.md/public-sources.json。跨线业务继续原C/D/A/量化/数据/融合owner，不抢改。回退仅撤本研究提交及交接指针，生产门禁不变。",
+    "files": 9,
+    "headAncestorOfDev": true
+  },
+  {
+    "number": 1000,
+    "state": "closed",
+    "merged": true,
+    "head": "a4755e0d032583cac0b8ef2bb70eff98db26037e",
+    "merge": "9871f4ecc0b14535d210d4d82adf7d9acb525d89",
+    "title": "统一收口数据基础设施、能力融合与无人值守成果，修复附件校验漏验",
+    "body": "原融合附件验证未消费MANIFEST，事实篡改仍可通过。本PR接入逐文件SHA256、大小和完整集合校验，并修复未登记嵌套MANIFEST.json被忽略；根npm research:fusion:verify可在无Git历史附件中只读使用，原Node回归提供维护消费者。\n\n正常归并#996/#999和经A原owner协调的#1004全部原父历史及有效证据，继承最新devd481efda（#997/#998/#1001）。统一保存运维及普通用户手册、126路由投影、30方向来源研究、资产/能力/组合合同、CAP321656de的332身份和38复核原字节、A可移植反例工具。交接冲突双方完整保留，旧检查点移历史，保持原4000预算；无研究/采集重复开发。CSV规范LF前后126行字段相同，readiness附件名笔误修正。运行/UI/策略/配置/CI与最新dev保持一致。\n\n最终a4755e0d全部25检查success：CI48723260475完整15234/15234、失败/取消/跳过均0；browser48723260457、coverage48723260461、smoke48723252669成功。3项Python维护、原Node维护/续接7项、26份附件完整性与相对dev diff通过；原有效专项/网络回执按原身份沿用。原失败记录及被新基线替代的成功组合保留，不以旧绿灯代签。\n\n已正常merge 9871f4ecc0b14535d210d4d82adf7d9acb525d89，合并与受测tree同为a0cb71acac243f54edbdc0cc8cb3403b1b91f61b；#996/#999/#1004均自动标为merged并closed，原分支历史保留。唯一台账#168沿OPS-UNATTENDED-01..11/DAT-01..02/RES-FUSION-01记录。\n\n生产业务及接线C、安全恢复A、展示D、正式量化Q责任保持；完整恢复/保新回滚、免费常驻持久盘及会员影响、合法免费资金备源、真实覆盖/消费率/增量价值与自然周期仍未签。不把工程合并当生产验收。零新增费用，无生产部署/重启/发送/交易/权限变更；回退仅撤本线维护/附件/命令与测试交接，保留全部合法历史及其他线成果。",
+    "files": 58,
+    "headAncestorOfDev": true
+  },
+  {
+    "number": 996,
+    "state": "closed",
+    "merged": true,
+    "head": "f7c2b8351afa760642311941d7e46780018df896",
+    "merge": "9dcaf5556b0d0d4b8435bf6dd072e8c24fddb42c",
+    "title": "无人值守专项：维护手册、免费资源边界与生产健康缺口",
+    "body": "当前已有后台定时器和Guardian，但尚不能证明离开AI工具后可永久稳定运行：生产仍20261205aa，九份业务文件可读而日期一致性失败，health/diag的HTTP200实际为锁页，完整恢复及平台免费生命周期未验。\n\n本PR仅新增普通用户故障手册、七时段及夜间调度/业务健康/维护周期/十一管理状态验收、免费依赖影响矩阵、126源静态投影与脱敏只读证据，并更新DEPLOYMENT/HANDOFF入口。不改运行代码、配置、策略、依赖、通知或恢复机制。跨线缺口交#168原C/A/WB/D owner，继承DAT-FRESH、A-2301和完整恢复门禁。\n\n验证：原scheduler-liveness/operational-health-failures/ifind-free-budget 23/23；相对链接、126项源投影及unknown标记、JSON、diff、context:resume通过。无业务代码变化，未重复全量或浏览器测试；准确远端门禁待，不自动合并。未部署、重启、恢复、发送、采购或拓权；长周期自然样本仍待。回退只撤文档，不动历史数据。\n\n共享台账：#168 OPS-UNATTENDED-01..11，认领7608208323。\n\n统一续接bc340676：正常继承devd700，双方交接完整保留；对dev全部运行源码无差异，diff/context:resume通过。已ready；用户最新任务明确授权必要检查与安全合并，替代原只草稿阶段；准确新SHA门禁通过后正常合并，不部署。",
+    "files": 9,
+    "headAncestorOfDev": true
+  },
+  {
+    "number": 999,
+    "state": "closed",
+    "merged": true,
+    "head": "cbb1380699681ea5aeb6a1e206589bb12abcc2f6",
+    "merge": "e70cb83f50765d8e75985a58da15486a21d502a4",
+    "title": "数据深化研究：30方向能力矩阵、免费来源实证与长期保障候选",
+    "body": "现有免费来源的接口可达性、授权、全市场覆盖与数据时点不能相互替代。本PR交付30方向数据能力矩阵、逐来源核查清单、422资金/原始报价时点/K线缺口和长期过期保障方案，以及固定目标、无重试/跳转/认证的隔离探针。\n\n实际验证：现有3源单股报价均超时；13个文档/历史探测中8个页面或元数据200，历史腾讯501/东财503，无成功bar；Tushare官方表声明120积分零费仅不复权日线50次/分8000次/日，其余分钟/实时/竞价/新闻公告等独立付费不纳入零费方案。页面200不当名册完整/数据授权认证。原lineage/readiness明确126路由不是126独立可用源。\n\n验证：4个原底座测试文件55/55，原审计及实际探针退出0，Python语法、30方向枚举、JSON、完整审计gzip无损校验、diff和resume通过；完整npm test、浏览器和长期生产未跑，不用定向测试替代。生产只读切片仅在报告中给非私有结论，不上传正文/个股/账户数据。\n\n范围仅研究目录与HANDOFF/DEPLOYMENT最小交接；V6_BO运行代码/配置/策略/行情/通知/依赖零改动，不与#994及A/D/Q在途工作重叠。正式接入仍C，原恢复门禁保持。未合并/部署/重启/发送/交易，零新增费用。继承#168 DAT-01/02认领7608198934；所有30方向持续生产认证仍未完成。\n\n统一续接cbb13806：正常继承devd700、修正文档observed-readiness.json.gz文件名笔误；运行源码与dev逐字节一致，diff/context:resume通过，沿用原有效55项及网络证据不重采。已ready，用户授权必要门禁与安全合并，准确新SHA通过后正常合并；不部署。",
+    "files": 17,
+    "headAncestorOfDev": true
+  },
+  {
+    "number": 1004,
+    "state": "closed",
+    "merged": true,
+    "head": "794cf750429c254789fd0fdc6d7d6bc11ae04e7f",
+    "merge": "4b9772027087530c31c76cee365c00f0d8b36ba0",
+    "title": "收口独立审计反例工具与持久保存入口",
+    "body": "把已执行的两份合成反例工具从临时Cloud保存到原验证目录，移除绝对路径，输出实际检出HEAD，fixture边界未知即拒绝执行；保留原754763bd观察，供原通知/持久化owner接续复验。没有新盘点、矩阵、候选或业务功能。\n\n基线已正常继承#1003/dev d7006985；仅原验证目录工具/基线及HANDOFF、DEPLOYMENT，共7文件。DEPLOYMENT前缀冲突保留双方增量和原正文，合并时工具相对2ee73e78逐字节未变；后续仅补require.main入口防护，当前准确794cf750429c254789fd0fdc6d7d6bc11ae04e7f；不覆盖任何运行代码、UI、策略或其他研究成果。\n\n实际保存：既有私有原件和本机证据共145成员，已在用户个人私有Library持久保存；本地逐项大小/SHA与整包校验通过，上传回执整包摘要/大小相同，页面读回可见，上传前后无共享/继承访问。具体私有内容与引用不入Git，按HANDOFF固定标题可由后续有权任务检索。远端压缩包全文下载接口未提供，不冒称独立远端解压验证。\n\n验证：两个工具从无关cwd指定原754源码检出运行，与既有baseline逐字段一致；新增入口隔离实证：从无关cwd裸require两工具，在业务源读取/fixture执行/临时写/umask均设置拒绝哨兵的情况下零触发。语法/diff通过。原业务与#995/#1002/#1003有效测试继承，不重复跑业务套件；本PR准确原门禁另验。此前文档前缀冲突及首次补丁匹配失败已按实际处理，未抹去原记录。唯一任务沿#168 AUD-REV-01成果持久化子验收/7609979161，不新增任务分母。\n\n未部署、重启、实发、修改正式策略或扩大权限，零新增费用。保存成果不等于309/2301历史归因、完整18域恢复或生产验收。回退只撤本工具/接续增量，不删除任何合法档案或私有存档。\n\n收口补点：现有历史日志验收纠正23份format=gzip+base64包装此前只审外层JSON的范围错误；已按声明大小/SHA补解。本地可达历史路径1461个原件对象中951继承、510新增，正文新增525种，命中31授权测试标题、49已掩码/4布尔/6合成query，未确认实际凭据；未知编码、不可达Git及外部生产备份仍不覆盖。新增证据包542成员与离线只读校验工具也已保存同一私有Library，全部附件可见、无共享/继承，未新增报告/矩阵。私有校验工具服务端读回大小/SHA相同，本地已分别核验145/542成员，不把证据包检查代生产恢复。",
+    "files": 7,
+    "headAncestorOfDev": true
+  },
+  {
+    "number": 1006,
+    "state": "closed",
+    "merged": true,
+    "head": "3ef0cc4a7172e34e120ee688fe7b606c000764ee",
+    "merge": "ea10bd96dbe30dc976707949af9842c8910bcbff",
+    "title": "fix(research): close producer evidence validation and preserve final handoff",
+    "body": "独立生产者评价原先可能把未来目标日配旧到期时刻、与OHLC不符的收益摘要或不完整窗口计入observed；同时改过去目标日与dueAt也能沿用原task.id。本PR复用原窗口校验器和原producer注册任务体hash校验，将不符证据保留为未核实，原分母与失败样本不丢失。\n\n- 沿原daily-pick-read消费者、七producer独立研究口径；绑定原行、首次捕获、注册日历及任务上下文，兼容完整task与factored registration，不改任务ID/档案生成/窗口算法。\n- 不改正式策略、参数、权重、风险门禁、通知准入或调度，不认证来源真实性、净收益、全策略排名或生产验收。\n- 继承#997/#1005及#1000/dev9871f4ec。在既有producer-evaluation README保存永久接续与原30章剩余owner/验收条件；不新增盘点报告或研究平台。本PR已正常合并，Q执行线正式结束，原合法后台积累/成熟/学习任务保留。\n- G17/正式业务联动C、评价展示D、会员到期主机/免费资源/恢复C/OPS/A继续原认领，零新增费用，无生产操作。\n\n验证：原新2窗口反例在d481失败；追加2注册身份反例在fa20失败，原失败gzip与摘要均保留。最终受影响producer/真实worker/健康41/41、原复盘/期限30/30、原窗口消费者18/18；check/diff通过。39/41为同组修复阶段计数，不叠加冒独立样本。准确3ef0cc4a组合完整CI、浏览器、逐提交及覆盖门禁均已成功。\n\n回退只正常撤本窄校验及入口增量，保留#997/#1000、原任务ID与合法历史档案；不删除原始失败实验。共享台账#168：RES-QUANT-CLOSE-01（7611527472、7611799308）。\n\n最终验收与合并：\n- 准确HEAD：3ef0cc4a7172e34e120ee688fe7b606c000764ee；40/40检查全success，无pending/失败。\n- CI [48726592953](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/48726592953) 全部12作业success；verify149785809940完整15239/15239，fail/cancelled/skipped均0，原启动/离线初始化门禁成功。\n- browser [48726592914](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/48726592914)/job149785469139全部步骤success；逐提交smoke48726553871、coverage48726592911成功。\n- 正常merge ea10bd96dbe30dc976707949af9842c8910bcbff，父9871f4ec+3ef0cc4a；实际fetch核受测/合并tree均4ac7732c209c045c12cf7bd2d3421a7e891f7ac7，原历史完整保留。本地dev已快进、工作树干净。\n- 永久接续：[原README的结束条件](https://github.com/solviq87-cpu/v6-stock-system/blob/dev/docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md#永久接续与本执行线结束条件)，根HANDOFF/DEPLOYMENT已指向。正式结束本执行线；不宣称成熟样本效果、会员到期资源或生产已实际验收，不关闭其他owner原任务。新dev push自动检查按其自身身份另验，未冒已完成。",
+    "files": 16,
+    "headAncestorOfDev": true
+  },
+  {
+    "number": 1007,
+    "state": "closed",
+    "merged": true,
+    "head": "20844768171e3bc21788ecabc006100f13f3683e",
+    "merge": "437afa1546a85af6e246bbe8bef475115489d96b",
+    "title": "接通独立策略成熟证据并完善市场热图交互",
+    "body": "中央池没有冻结名单时，独立策略的成熟评价缺少实际展示；热图固定配色忽略用户涨跌约定且不能直接用键盘选择。本PR在原每日复盘GET中展示七策略/五期限的原版本、规则、分母、缺证原因及成员凭据，点击打开当前证券；不计算或认证排名、净收益。热图保留原市值面积/证券数据，沿SF配色，支持单Tab、方向键、回车/空格与刷新保焦点，原报价和接收时点分别可查。共用纯展示合同使两类卡片可分别替换。\n\n已正常合并至dev437afa1546a85af6e246bbe8bef475115489d96b；Q#1006先合，D未编辑其3个核心文件。实际fetch核合并/预演/受测树均39ac2c74f559b74205690b57f984ff116cc64669，文件差异0；#1000及原全部成果保留。\n\n准确20844768171e3bc21788ecabc006100f13f3683e全部17检查success：CI48727412654完整15244/15244零失败/跳过；browser48727412793全部目录/research36/原单文件13成功，verify-web/逐提交证据/覆盖成功。初次coverage缺三个中间SHA的smoke状态失败保留#168评论7612180577，原工作流逐SHA实测补齐后仅重试失败覆盖作业149793165743通过，未改门禁/头或重跑全量。\n\n验证：原生46/46、CI登记32/32；真实原workspace worker生成8发布/35组，320/390/768/1440×明暗八视图及五期限/负零未知/缺合同/分页/当前行/撤权通过；原真实HTTP每日复盘双端、intelligence双端、单文件13项适用证据继承，新增共享合同后单文件启动/双端导航1/1复核通过。旧配色断言和选择器失败原件保留，原面积/权限/未知断言不降。npm check及135源构建通过，证据/四张完整截图/来源哈希沿原docs/design/fayo-terminal-20261210/LIVE_TERMINAL.md和evidence/producer-evidence。\n\n唯一台账#168 DES-B-LIVE-01.b.producer-eval / .b.map-access。无新依赖/费用；未部署、重启、实发或交易。全站逐卡/时域联动、布局后端字段C、飞书新payload、自然成熟/真机/生产仍未签。回退仅撤D新UI/CSS/SW，不撤Q身份修复、不删档案或他线成果。",
+    "files": 53,
+    "headAncestorOfDev": true
+  },
+  {
+    "number": 1019,
+    "state": "closed",
+    "merged": true,
+    "head": "66cc594c041456c9c4a06eaf0b959c8fd8eded33",
+    "merge": "fd5c68b123657ba7d6ac3aeb6b966a626d313a31",
+    "title": "feat(ui): 原研究台展示QS/DTL真实发布，收口D独立工程",
+    "body": "现有研究台尚不能直接阅读已封存的QS/DTL真实研究发布。此变更复用原两份公开派生正文及独立回执，增加独立可替换读出：60项原合同字段、QS五原波动估计/DTL九容量假设分组、中文结论和限制、检索/来源/历史身份、原字节下载及当前证券联动。数据/合同解析/renderer分离，不重算研究、不复制行情行或新增采集。\n\n原数据窗口、事后计算、Git提交与本次实际收录分别保留；旧截点屏蔽后发布研究，同源不当独立共振，单版不造变化曲线。坏正文/回执拒绝并保原有效版，同版替换保节点和输入，角色撤销清理。沿原evolution响应消费可选publishedResearch（兼容提案已登#168），缺字段仍明确为固定收录，不宣称自动更新；无新路由/轮询/业务写入。\n\n验证：原生真实隔离HTTP双端明暗4视图、60字段、原下载SHA/筛选/证券/截点/撤权及独立替换通过，原演进双端六区/真实偏好CAS/导出诊断仍通过；新合同4项+原布局同步11项、check通过。142源2245963B单文件双端真实执行并打开新发布卡片，正文/回执内嵌后仍核验，无额外资产请求。初次观测POST断言范围错误保留，现分别核被动读档0写入和手动详情的原v6:sync，不改变原机制。四完整截图/原值/哈希/原始回执及未验范围保存原design/evidence/research-closeout。完整准确门禁以最终头为准。\n\n唯一#168/7615570932，继承#1013/#1014及83入口成果、已合DTL d1da和A#1009冻结bae6完整原历史，D后台源差异0，不抢改其他线。未新增设计范围/依赖/费用，不部署/重启/实发/交易或改正式策略。\n\n后台仍导入UI算法闭包、首页workbenchLayout持久CAS、G17正式身份及动态发布由C原认领接续，不重复开发；原飞书/自然成熟/真机/生产和第四线验收条件按owner保存LIVE_TERMINAL最终章节。完整必要门禁正常合并后，D全部当前可独立工程正式收口并结束本执行线；不等于整系统或生产验收通过。",
+    "files": 67,
+    "headAncestorOfDev": true
+  },
+  {
+    "number": 1020,
+    "state": "closed",
+    "merged": true,
+    "head": "dcc79134d483850f64b54da311aae3a609cb962b",
+    "merge": "ead8b820e11cb1a09c10f4cd7dec260d3c756806",
+    "title": "fix(market): 冷却状态非阻塞有界读取，避免行情主循环卡死",
+    "body": "原行情限流器读取持久冷却状态时，路径换成FIFO会阻塞主循环；文件增长后会先无界读取再检查16KiB。本变更复用既有bounded-evidence-json修复，保留原owner/0600/单硬链/schema、持久冷却与旧other继承规则；不新增API、源、缓存或依赖。\n\n真实临时控制旧1通过/2失败（换inode已有保护；增长实读65570B、FIFO超时），修后原41/41通过；共享reader/请求预算/故障恢复34/34、原策略/冻结复盘/报价合同54/54通过，npm run check与diff通过。独立只读审查已执行；失败/修后原TAP、源身份和回滚保存在docs/validation/fayo-system-health-20261210/market-state-read-20261211。\n\n当前准确HEAD dcc79134d483850f64b54da311aae3a609cb962b，真实两父45949452+最新dev1c4fc67c（含#1016全部原历史），仅两交接冲突保双方，本修复源/原回归与459逐字节相同。准确正式CI48756637746全部12作业success；verify149886069150原生15337/15337、fail/cancel/skip0。准确browser48756637738仍在途，必须取得该完整门禁成功、核对最新dev/合并树及所有必要状态后才正常合并；旧草稿预检/旧459绿灯不代签，不取消旧作业、不抢A/D/QS源码。\n\n本地首次完整npm test的15334中15298过/31 ML环境失败/5跳过已完整保留；原固定依赖临时venv补齐后9失败文件66/66通过。与上面准确远端15337全绿分开记录，不把分段重验冒一次全绿。\n\n本轮生产只读：partial/archive-failed仍真实存在；现存完整备份包校验及仅本次两程序文件隔离恢复通过，不代18域原消费者恢复。线上20261205aa的真实部署Git SHA未知；本批未部署/重启/通知/交易。用户最新指令要求本轮生产只读，发布仍原唯一C/A责任。\n\n原141/41/Radar24编号及完成数保持。随后真实5股/21记录的跨模块对照、原价格/单位/五期/通知消费实证已在独立verify/fayo-real-business-consistency-20261211保全，不塞入本冻结头；具体供数/正式三研究形态接线/资金未知显示0等缺口已交#168原C/D/A负责人。零新增费用。\n\n回退仅本governor程序与对应回归增量，保留所有冷却、配置、账户与合法历史；不回退数据来匹配旧代码。唯一共享认领#168/7616095683、续接7616376799。",
+    "files": 12,
+    "headAncestorOfDev": true
+  },
+  {
+    "number": 1023,
+    "state": "closed",
+    "merged": true,
+    "head": "155f61b47eedf9eee751ee8e40653cc888bf5179",
+    "merge": "b75ef999b9390cd5d073d1a826aaa71a043fe449",
+    "title": "fix(quotes): 原外部P0可选行情字段一致性及投影前否决",
+    "body": "原多源价格研究共识只校验现价/昨收，显式高低价矛盾、负成交量或成交额仍可能投票；公共报价规范投影还会丢弃可选OHLC/amount原始异常。本补丁只在原共识模块补齐可选字段一致性，并在公共投影前保留逐源否决，不新增模块、接口、来源、缓存或依赖。\n\n沿原EXT-7616516675-P0及#168/7616765472、7617076301。本线工程修复；原C统一集成/A独立反验，P1 C/#1022、P2 D/#1019不抢改。原ZIP当前不可取得，此为从现有源独立复现的最小修复，不冒应用外部原文或已运行其测试。\n\n验证：同一最终共识测试在原ead8实现59项45通过/14失败；修后6关联文件106/106，fail/cancel/skip0；check、语法及diff通过。独立复核97子集原回执保留，不累加计数。原失败/修后TAP、准确源/测试SHA及边界在docs/validation/fayo-system-health-20261210/external-patch-p0-20261211。\n\n兼容：直接fuse允许可选字段缺省/null、量额0、单侧边界、一字价和合法跳空；previousClose不纳当日包络，close不强等现价。公共probe的volume原本必填，缺省/null/负值仍可能使整包投影失败，本补丁不放宽；不能宣称所有公共异常都逐源隔离。新增OHLC/amount异常只否决该源，两家正常源仍可比较。停牌、原时点、来源/许可、canTrade/canNotify=false保持。\n\n基线dev ead8b820。保持草稿保存准确成果，等待原C/A/D稳定组合窗口后，由C正常继承最终dev、执行准确完整CI/浏览器/覆盖及正常合并。当前定向通过不代完整门禁，不借#1020旧绿灯签本候选；不取消/挤入原在途作业、不推进dev抢合。回滚仅程序/原回归增量，保全部合法行情/来源状态/账户/历史；无格式迁移、生产操作、实发、交易或新增费用。\n",
+    "files": 10,
+    "headAncestorOfDev": true
+  },
+  {
+    "number": 1009,
+    "state": "closed",
+    "merged": true,
+    "head": "38ce5a9b82623fda204cc056cbe6b3bcb4b97552",
+    "merge": "66cc594c041456c9c4a06eaf0b959c8fd8eded33",
+    "title": "修复临时授权时钟、异常归档阻塞与研究错误隐私边界",
+    "body": "设备授权码在墙钟冻结/慢走或观察到期后回拨时可延长/复活；repair私有归档可被FIFO、增长及换inode阻塞或混用；账户弹层切换搜索再退出后丢失原入口焦点；两处真实研究worker把原生异常中的私有路径带进editor响应，含conflict路径还被误判为版本冲突。\n\n复用原bounded-evidence-json与Node单调时钟，保原期限、容量、私有0400兼容、账号/设备确认及权限。WeakMap继承原返回目标。linked只投影原固定验证提示，偏好遮蔽原生I/O并正确返回422；原应用403/409保持。原设备绑定测试仅限定实际redeem提取范围，原5条断言保留并新增索引检查。没有算法、策略、数据源、存储格式、配额、依赖或工作流变更。\n\n当前准确头 38ce5a9b82623fda204cc056cbe6b3bcb4b97552，树695d9def431214bafc6a0f4ca85e30c3b90394a0；正常两父bae6c7c5+最新dev1c4fc67c/#1016。54份DTL研究/黄金测试文件按原成果继承，A运行源码与已验bae/662完全相同；两交接保双方原记录。首次四可选读器/六图投影/META/私密OTP已由#1014原样合入dev，此PR不重复开发。\n\n验证分别继承：设备码相关79及最终新增3；repair29及公共消费1；模态1440/390各4/UX10；linked55；偏好15及新增原生状态1；设备绑定提取1。源码、原失败/修后与真实约300秒合成时钟证据在docs/validation/fayo-independent-followup-20261210。所有测试为隔离/合成，不是实际生产或真实发送。\n\n旧bae20/20及66257/57实际全success，均完整15361/15361、fail/cancel/skip0和完整浏览器通过；最新dev先后增加DTL日志及黄金回归，所以当前38自身原门禁仍待。源码未变的本地检查不重复跑，旧通过不冒最新组合通过。旧03b完整15325/15326唯一失败为原全文件首delete提取空串，实际绑定业务未改，原失败和修复保留；更早8f浏览器20秒失败实因未确证，仅增加阶段诊断，未改时限/请求/断言。\n\n零新增费用、未部署/重启/回滚/实发/交易/拓权。生产仍由C唯一发布，须完整可信源码闭包、18域一致备份/隔离恢复/保新回滚；2301/309缺前原件、SIGABRT现场、实际送达/全市15秒/自然成熟/真机/长期资源按原owner继续，专项未整体验收。",
+    "files": 41,
+    "headAncestorOfDev": true
+  },
+  {
+    "number": 1024,
+    "state": "closed",
+    "merged": true,
+    "head": "421308d45d5433b45f55eaf201d7f9dbea3e0797",
+    "merge": "24152e03ddd6620d63039bbd9178d70abe7d8350",
+    "title": "fix(security): 深度研究与反馈异常保留私有路径边界",
+    "body": "深度证据导入、原冻结意图重试和中心反馈在真实档案损坏时，会把 EISDIR/ELOOP 的私有路径放进已授权编辑者的 HTTP 错误响应。复用原偏好入口的精确原生 I/O 判定，只给这两处 catch 返回固定安全提示和 422；保留应用错误文案、403/409、成功与重试、锁及档案内容。\n\n新增 5 项真实 worker→原 HTTP 行为回归。初轮含原 21 项共 26 项：25 通过，1 项新控制误期待 422；保留原应用的 409 后只重验该控制，1/1 通过，失败原件未删。独立只读复审通过；代码/回归对原 b532 不变，正常继承已合并 dev47bc。准确本头原必要完整 CI、浏览器和覆盖门禁另验，不借 #1022 或旧 #1009 绿灯代签。\n\n唯一认领 #168/7616950270，证据在 docs/validation/fayo-independent-followup-20261210/private-worker-errors-20261211/adjacent。没有新依赖、配置或格式迁移；不改变核心策略、发送和授权，不部署生产。回退只撤本投影增量，保留旧新档案及前批偏好保护。完整恢复、18 域实际消费者、保新回滚和实际送达条件保持。零新增费用。",
+    "files": 9,
+    "headAncestorOfDev": true
+  },
+  {
+    "number": 1026,
+    "state": "closed",
+    "merged": true,
+    "head": "6fa0dc8ae3217b9a6fed0f7d41016e251dd7835d",
+    "merge": "84dcbcf072c36c25faac2936d5c082c5dd6b6819",
+    "title": "fix: 竞价资金未知值贯通消息并保留已验证DTL成果",
+    "body": "原SYS-007竞价资金消费修复及既有#1021工程成果统一组合，不新增策略/数据源/研究系统。最新dev9915（#1025准确15438、21检查及完整browser成功）已正常继承，原#1021/07完整Git历史也保留；153份原DTL目录文件逐blob相同，C server与独审8b逐blob相同，仅共享交接冲突并集。原DTL80/452验收分母和35局部子条件保持，不把研究合并写成生产接线。\n\n当前准确HEAD6fa0dc8ae3217b9a6fed0f7d41016e251dd7835d，tree3eb13d6673b552a4dd2ac9875eeaa08e4f0477bd。41个原DTL新增提交按原32上限分两次正常push（26/19新提交），未强推、改门禁、取消或伪造状态。最终ready后原准确CI/browser/coverage需全部通过才正常合并。\n\nC修复：推断与强/次强新归档、确认producer保资金未知/合法零；原竞价摘要/预览/确认保1元、不把null补0。原预览模板将调用代码误纳正文，现恢复原时点说明实际调用。策略/概率/资格/去重/1500容量/旧档案不改。9实际贯通旧6失败新9过，新3审核后原builder/timer控制旧全失败，合原23权限/queue/window与9归档35/35，L19原6边界继承；新增范围独立只读复审无阻断。原失败/合成证据保留，不重复原有效业务检查。\n\n原DTL准确07完整CI48768340187/browser48768340149已成功；原51提交push超量失败、合法29/22补证及全部失败均保留，不取消、不借39a旧头签最终组合。源码/中文/真实范围沿V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md。\n\n生产未部署/重启/外发/交易；不证明422实际资金覆盖、全市场/15秒/正式收件或18域/外卷/保新回滚通过。原成功备份/全根恢复不重做，剩余安全门禁及自然周期保留。原182/Radar、AGENTS/#168所有有效要求继续，费用0。",
+    "files": 100,
+    "headAncestorOfDev": true
+  },
+  {
+    "number": 1028,
+    "state": "closed",
+    "merged": true,
+    "head": "ac78ec1312b409597ad870bed56a2a707a38c770",
+    "merge": "7cefa44fc4c26a10704523839c483e39c0d892e1",
+    "title": "fix: 历史研究拒绝无效质量及未收件修订",
+    "body": "接续原DTL03/05/31/60交C的真实P1准入缺陷，唯一认领#168/7620060233，不新增研究专项。研究HTTP/CLI可直接让complete/final/quality否决及未收件修订进入native价格因子，原数值校验不阻断。没有证据称其已造成正式盘中选股/Feishu P0。\n\n仅原样提取共享质量/修订覆盖谓词并复用，native只在bar层加入质量和修订闸。保23:59截点、legacy省略、published/generated、合法晚间收件、旧firstKnown、gap/suffix和独立GPT/Python，不改策略参数。显式完整性须true，错误类型也拒；修订null/undefined不当作省略。\n\n原DTL九组/五旧失败证据继承不重跑。受影响原native/phase4/qs-ohlc及新控制首轮43通过，最终把alias改成真实跨日1ms并加错误类型后只补末2项通过，证据分开不虚加；独立只读实现审查无阻断。原始输出及范围见docs/validation/fayo-system-health-20261210/native-history-admission-20261211/README.md。\n\n同步固化用户最新现网事实到AGENTS和原本机文档：只确认WorkBuddy/网关，不假定Windows/WSL主机存在，不迁移，会员/当前Cloud/生产实例停止分别核。#168/7620239621是唯一记录。\n\n当前准确HEAD ac78ec1312b409597ad870bed56a2a707a38c770，tree 9af0c7ca84728d3450816a1f3296f7eac0a1cd70；已正常继承正式dev84dcbcf0（#1026准确15450及整套browser成功），原native模块仍与独审11d逐blob相同。此头ready后原准确门禁必须另验，通过后再正常合并。未生产部署/重启/外发/交易，不代422供数、18域/外卷/保新回滚、实际送达或会员后资源持续性。零新增费用。\n",
+    "files": 12,
+    "headAncestorOfDev": true
+  },
+  {
+    "number": 704,
+    "state": "closed",
+    "merged": true,
+    "head": "3b7c7864864f3260836336f2835f92b754e48ace",
+    "merge": "3f7fb754c103585cf4fd2e5d30271dae7047a416",
+    "title": "FAYO 正式收口 A：原成果与隔离验收修复（64 提交）",
+    "body": "正式冻结 A：`3b7c7864864f3260836336f2835f92b754e48ace`，tree `76b77ca32348597a96abc0433cbd417cf2532bd2`，相对dev `0dfb8d43` **64提交**，原上限不变。保留原51cea、独立审计前缀、原历史导入15:10修复、三个既有原提交及原paper来源夹具修正，原历史全部保留。\n\n本轮最后一项是原市场浏览器脚本夹具边界修正，**没有生产运行时变更**：原EM无观测后意外进入未隔离THS备用和fixture外429状态，受控真实供应商槽争用复现原15秒超时；新脚本用专属临时state和THS无观测，同时仍从原原生按钮进入真实同源同证券HTTP GET。原全部40案例字段和15秒门禁不改，新增GET恰1次、HTTP200、flow未知且有原因的断言。普通/争用工况各40/40，0页面异常/外域请求；远端Chrome158须以此A原CI结果为准，本地Chromium156不冒作远端。\n\nA此前原paper8/8、新增原生1440/390、历史11/11、学习28/28分别按其准确源/配置保留，不嫁接跨SHA全量。当前A的完整检查、64个SHA覆盖、原双端117/五图由原GitHub CI执行，不本地重复全套。所有必要门禁真实通过才能正式入dev。\n\nB64、C59与本A的正常三方合并均无冲突，差异仅此市场浏览器脚本。为不追加B第65项，先安全合本A到dev，再由B对真实dev重新走原PR合并上下文验证而继承修补；最终C收齐实际dev并一次冻结全套验收。禁止force或跳过覆盖。52个缺失历史smoke正在专用分支补齐，每个只测一次，原成功结果复用，不给专用历史分支跑无关fullCI/UI。当前未合dev、未部署、未真实外发或交易；内部bd不单独对用户发布。\n\n<details><summary>历史 PR 说明（旧 SHA，仅归档）</summary>\n\n继承dev `0dfb8d43`、原第四阶段bff09ce9全部21提交，组合任务一 [#702](https://github.com/solviq87-cpu/v6-stock-system/pull/702)@1d2818bc 与独立审计 #701/[#703](https://github.com/solviq87-cpu/v6-stock-system/pull/703)@7cb4d44a。原分支未改写，第二/三阶段已合并成果不重复合入；两线分别记账。\n\n候选20261203bd，准确源码 `51cea27f0ec77ebd28239fee3d8d07f5b7982c5c`。原财报解析/商誉消费、2026沪深影子规则/完整交易日、单位主体与可比期、累计触达/终点目标、修订隔离/内容引用、因果预热/缺失前缀都有旧反例及修复。审计另闭环AUD-P1-001（成功推送标签进不了收盘复盘）、AUD-P2-001（持仓断言混路由/漏1000ms重读）、AUD-P2-002（私密4xx业务回执丢失）。无新生产依赖、无策略权重或交易授权晋级；原15秒/四板及正式ST排除保留。\n\n本SHA：原完整回归12,921项（12,920通过、0失败/取消/TODO、1项Linux真实PowerShell条件跳过），TAP完整性通过；最低Node22.6组合178/178、原网页43/43、原语法/工作流检查通过。完整CI [47094240687](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47094240687)及冒烟 [47094240901](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47094240901)成功；全站浏览器 [47094240675](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/47094240675)仍运行，未借旧绿灯。\n\n六轮三版同输入原后台联测，四策略日线、盘中tick/新闻风险门禁、journal、双角色HTTP、池外发现、雷达及P03队列无意外业务差异。120条归档日线480个四策略判断均因字段不足返回未知，0意图/0成交，不能当作有效选股或收益；独立合成盘中输入则真实产生贯通档案/雷达/队列的发现。短负载中位候选tick47.96ms、相对dev+1.55ms，CPU+0.759ms、峰值RSS+1242KiB、队列/归档增长差0，不宣称全面提速或长期稳定。\n\n原operations19视图/38窄屏布局、五图1440/390及原研究HTTP-worker-journal浏览器通过；同一完整隔离后台11阶段会话/市场时钟/公开雷达及私密权限读回通过，使用原显式登录/签发查看者授权，账户摘要未变。它不代替竞价采集→成交约束→次日成熟的完整日回放，O03仍有缺口。源/锁/目录选定保护哈希相对dev一致。实际运行包隔离Linux两次启停/重启及配置/账本读回通过，不冒充Windows/真机。\n\n静态发布文件含元数据1,942,668字节，低于2,097,152；SHA-256 `653028945ec255046bb564b4085501270e67a9a6a1b5f2b911ae802e4a1f4d17`。完整Git工程包逐文件校验（166,064,980字节，SHA-256 `cb7181b211a846fd093dd3227f9ee387c0e62248b3869f1c1aab2e3bb6de6188`）；Windows/WSL包SHA-256 `8aed530021ced7e96bd7c5012e17b4777786baadc7b94958990d3d6ead1e7389`。\n\n120行台账完整保留；恢复及新增状态不能当整项完成率，原30/46自报不套用。仍有62项原资产待逐任务核验、11项本次未定位、研究增量/必要消费者、完整交易日和全仓审计范围未完成。任务二以真实P1=1/P2=2及已审范围计量，不虚设分母。原始反例、mutation、交叉复核与所有命令/日志保留，新增外部会话驱动的错误尝试也单列，没有放宽产品鉴权。见docs/validation/fayo-dual-resume-20261203/README.md、两个独立矩阵及外部精确SHA交付manifest。\n\n全部仍为开发候选，未合并、生产部署、真实外发或交易；不申请主机、购买服务、改生产凭据/配置或引入企业微信。物理iPhone/实际送达、独立常开主机/失联监测、自然市场/样本外、长时故障及异机恢复分别待验。回滚只回程序，保留全部最新合法私有记录。\n\n</details>",
+    "files": 209,
+    "headAncestorOfDev": true
+  },
+  {
+    "number": 705,
+    "state": "closed",
+    "merged": true,
+    "head": "7286834e46e118fb35b772991ee6660f73cda7af",
+    "merge": "0d640a1a4d094d67f79508f3b8ee5ac68e08fab6",
+    "title": "FAYO前三阶段续验：研究时点、原业务接线、授权与性能",
+    "body": "本批已完成实际修复及准确组合的隔离整机验收，未宣称65/136/144全部签收。保留#698/#699/#700，开发与后续证据在本PR，统一集成归#704。\n\n实际修复：模型原始/复权日线和财报时点与撤回状态、原复盘补采退避、对照价格/评分冻结、私密通知尝试的正式双端消费、观察采集中途撤权的原子提交保护、不可变证据重复摘要。整机还发现并修复目录同步EIO被吞、旧诊断测试伪造不完整回执、日线原15:10原因被新校验遮盖；原断言和安全门禁均保留。\n\n已验证运行源码：d624203cf4c278e9110ed9785fcd5cd7ab08aaa7（tree797b51c154efebe36fa4032055919e88dce35dae），分支work/fayo-704-705-repaired-candidate-20261203。它纳入704@51cea27、702@4d331824（含703@0fe133db）、705全部运行源码/CI及三修复。后续本PR文档头7286834与运行SHA分开，不以文档头冒充测试源码。\n\n- 51个正式命令全部通过，源码工作树校验清洁。\n- Node22.16及最低22.6原npm test各13082/13082，零失败/取消/跳过/TODO，原TAP完整性门禁通过。\n- 原117矩阵齐全：101 ID有桌面/手机实际Chromium操作、共204案例；16 ID保持原API/适配器证据。五图、三线、真实HTTP撤权、通知滚动、完整后台故障重启和配置/模拟账本恢复通过。\n- 静态1960577B，2MiB上限不变。完整源码及Windows/WSL包按同SHA重新构建、逐文件校验。\n- 6对原同输入最终复测12次通过，确认tick实际完整性哈希6→3且语义和磁盘验证保留；未证实稳定整体HTTP提速。初始12.6%/38.7%指标含轮询/后台/归档，未稳定复现。CPU/RSS与许可开销按各实际SHA披露。\n\n最终报告、全部原始命令/TAP、双端图、产物SHA、旧失败与复跑、345行/11类未验范围：https://github.com/solviq87-cpu/v6-stock-system/blob/work/fayo-prior-gaps-performance-20261203/docs/validation/fayo-prior-gaps-20261203/FINAL.md\n\nGitHub该SHA的14项检查仍排队，未当作远端CI通过；未合并、未部署、未真实推送或交易。冻结后702@9eba09db、703@8e1860ec有新的研究/账户/存储消费者、CI及信号读取保护，未纳入本次d624，必须由#704保留双方修复、冻结新SHA并重新运行，不能继承d624绿灯。真实手机、真实送达、独立常开资源、生产恢复及独立样本外效果仍按原台账待验。",
+    "files": 103,
+    "headAncestorOfDev": true
+  },
+  {
+    "number": 706,
+    "state": "closed",
+    "merged": false,
+    "head": "e7667e22d6c9649754d310687e72e5370ef11dab",
+    "merge": "dd4f713fc0aef873d494578f7464a50a40ac383c",
+    "title": "FAYO 正式收口 B：全部原增量与CI兼容修复（64 提交）",
+    "body": "正式冻结 B：`e7667e22d6c9649754d310687e72e5370ef11dab`，tree `d36ea073a2851d900ed8efef65cf842ac62b7d3b`；基线为真实#704分支A `e2a4dae`，恰64提交，原上限不变。原9c8、A、原702@21bd的12提交全部保留。\n\n原de381全量13302项中6失败已留证，分为原raw分币合成夹具3项与CI Node22.23.5复制私有目录3项。本B接入原64aba分币夹具及原fbda权限夹具补丁：明确raw仍拒绝半分价，未声明历史仍为未认证研究；三个私有复制目标先由原privateRoot创建700，原600文件原样复制。生产store、交易、权限门禁及原断言均未放宽。原账本EIO、导入时点、真实诊断producer三修继续保留。\n\n本准确B在CI相同Node22.23.5/umask022的原evolution统计39/39；模式修复在B对应树32/32（含拒绝755/644原反例），C的022/077同组各32/32。完整回归/原UI/所有SHA覆盖只由原CI执行，本地不再重复全套。API限额只重试失败冒烟选择器，覆盖待真实回执齐全再运行原job，全部必须实际成功。\n\n正式顺序704→706→707。A入dev后以真实dev重定本PR基线，不重复合并旧成果。当前未合并dev，最终C包含705全27原提交；内部bd不独立发布、不部署、不真实外发或交易。\n\n<details><summary>历史 PR 说明（旧 SHA / 旧失败轮次，仅归档）</summary>\n\n本草稿将 #702 第四阶段续接与 #703 独立审计的已保存源码组合在 #704 的准确基线 51cea27f0ec77ebd28239fee3d8d07f5b7982c5c 上。保留三个原 PR、全部提交和原 120 行台账；未改 dev，未部署、未外发、未交易。\n\n本 PR 精确 HEAD 为 9c8ac06595fe96729ee953591c255270bada5d73，原单 PR 覆盖上限 64 提交保持不变。后续验收修复将另建以本检查点为基线的堆叠草稿，避免改写历史或放宽 CI。其 base 为同 #704 SHA 的只读基线别名 integration/fayo-bd-baseline-20261203。\n\n包含原诊断/财报/跨资产研究的有界接线、双端证据展示、精确历史限价、账户及恢复修复、合法数据时点/身份/未知状态校验和原浏览器工作流补接。各域定向结果均单列源码及合成/真实来源边界；并非最终同 SHA 整机或 120 项签收。新 UI 浏览器两项输出标记的断言缺口正在下一检查点补回，当前不按其声明采信。完整全量、原程序运行、双端及故障/资源验收将绑定最终堆叠候选重新执行。手机实机、自然交易日、实际送达和独立在线节点仍分别待现场条件。\n\n</details>",
+    "files": 204,
+    "headAncestorOfDev": false
+  },
+  {
+    "number": 707,
+    "state": "closed",
+    "merged": false,
+    "head": "9ebe0528ff82eb3aec1966d36e2ec275c47fdbe5",
+    "merge": "6046d54ef72434e92e65397da2c029634b4d48e7",
+    "title": "FAYO 正式交付 C：全部705成果及最终CI修复（59 提交）",
+    "body": "最终统一冻结 C：`9ebe0528ff82eb3aec1966d36e2ec275c47fdbe5`，tree `cf41b1f81260061cc1da9fd3e9ab27d97b38de4f`；相对B `e7667e22` 为59提交，A/B/C分别63/64/59，原提交门禁不变。包含705全27原提交、103净路径全部有效成果、702/703冻结修复、三项旧整机修复及本轮真实CI修复。原全部历史保留。\n\nC相对此前3c1只改变两份测试的三个私有复制目标。CI使用的Node22.23.5会在空复制目标产生755目录，原privateRoot正确拒绝；22.16保留700，已准确反证。修复使用现有生产privateRoot创建700后原样复制600档案。原B/C真实红轮各18过3败；修后C在022与077、B对应树022三组各32/32，含原拒绝755/644反例。生产运行时、配置、依赖、构建器、工作流及全部原断言没有放宽。原37失败与raw夹具3失败均保留版本绑定日志。\n\n原生public/nova、117能力、四策略、95/363、机会雷达五图、账户/权限/15秒/四连板与2MiB限制保留。705模型时点/身份、五处撤权、信号冻结、补采退避、私密通知显示与原CI消费者全部核对接收。真实手机、送达、自然交易日、独立常开后台、生产及样本外收益仍分别待实证，不能以本次代码交付签收。\n\n**当前门禁未完成，禁止合并或部署：** 精确C完整回归、完整后台正常/离线启动、原117双端/五图与全部SHA覆盖由原CI执行，不另开本地重复完整套。先完成全部真实per-SHA冒烟，覆盖原job随后只跑一次，避免并发轮询耗尽安装令牌5000/h；该门禁必须真正通过。仅因配额失败的选择器已单独重试，没有重跑已通过全量。\n\n3c1旧SHA的实际主机包/完整包/2MiB静态与Node22.6原SIGKILL恢复已留证，属于原SHA，不冒用到本C；最终准确交付产物待正式源码/CI冻结后统一生成。所有源码变更先定向再必要原门禁。正式按704→706→本PR安全合入dev后，读回实际源码/版本/测试，确认705全有效成果进入主线才结束。本次不生产部署、真实外发或交易。\n\n<details><summary>历史 PR 说明（旧 SHA / 旧失败轮次，仅归档）</summary>\n\n冻结代码 HEAD：6dab1b937e63b245afefffdcab403c49fb71a463，版本20261203be，本PR相对#706固定基线9c8ac065恰好64提交。保留#701/#702/#703/#704/#705/#706的全部有效历史；dev仍为0dfb8d43，尚未合并或部署。\n\n组合内容：第四阶段原120项逐行保留并校准真实消费者；原指标/财报/公告/跨资产/研究治理接入原工作器、档案、私有HTTP和正式nova双端。新增原数值模型缺失/OOD、冻结交互和同成本同候选配对研究；没有实际概率producer、交换性或事前登记前提的E06/F01/F02保留候选。所有新研究不扩大训练、通知或交易权限。独立审计修复来源时钟/证券身份/用途状态/发送回执/恢复目录和有界读档；吸收#705的撤权原子提交、补采退避、实质信号冻结及私密通知展示。\n\n真实集成失败闭环：7bbc607a最低Node22.6原全量13318项中37失败、1原PowerShell条件跳过，已明确拒绝并完整归档。B02误将完全未声明口径的旧数学研究按真实整数分拒绝，修复原consumer并将旧近似明确标为executionCertified=false；已声明raw/qfq/hfq/unknown/冲突的严格边界不放宽。8项通知旧测试适配恢复并保留变异反例；非法布尔用途声明改为真拒绝+账本不变后再验证合法成交。原11个失败文件在56ee同组合157/157；该定向通过不代替本冻结SHA全量。新未审批候选治理读取缺时间的崩溃另有原consumer反例及修复。\n\n当前同6dab双Node22.6/22.16完整npm test、静态/工作流检查正执行；随后完整后台/交易时段回放、所有原PC/手机宽页面与五图、故障恢复、原完整/Windows-WSL/静态构建及安静同负载资源比较。全部证据将绑定本准确SHA；若再发现程序错误会修复并另冻结，不拼旧绿灯。本代码分支保持冻结，最终报告在独立证据分支绑定此版本。\n\n原被取消#704提交覆盖作业已补齐全部历史准确SHA实跑回执并重跑成功（run47094383251 attempt3）；仅针对旧51cea检查点，不冒充6dab通过。此前手机实机、自然交易日、实际飞书送达、独立常开节点及正式现场恢复仍分别缺条件；实际外发0、交易0、生产配置/凭据未改。原15秒、四连板、117能力、四策略、95/363登记和2MiB门禁保留。\n\n</details>",
+    "files": 141,
+    "headAncestorOfDev": false
+  },
+  {
+    "number": 710,
+    "state": "closed",
+    "merged": false,
+    "head": "e7667e22d6c9649754d310687e72e5370ef11dab",
+    "merge": "6af7bbf5fe14c9555cca50221f2a08da2dfcf9d3",
+    "title": "FAYO 正式收口 B：真实 dev 组合验证（替代 #706，64 提交）",
+    "body": "替代 #706 的正式收口 B，**源码头完全不变**：`e7667e22d6c9649754d310687e72e5370ef11dab`，相对已正式入dev的A/MA `3f7fb754c103585cf4fd2e5d30271dae7047a416` 共64提交。保留 #706 原9c8、全部原增量、A和#702@21bd十二原提交，未重写历史、未增加业务功能/依赖、未放宽原64上限。\n\n原#706改基线并reopen后，真实checkout仍使用旧preview dd4f713（父e2a4+e766），不是当前dev组合。旧轮已拒绝并停止无意义fullCI/UI，旧PR关闭归档；本PR必须生成父为MA+e766的准确test-merge，预期完整tree **eca4dc1ba05891ce3e77063a5f85e2d52d3fa474**。仅继承A已经验收的市场浏览器夹具隔离修补，生产运行时/账户/行情源不改变。\n\n所有原修复保留：导入15:10归因、目录同步EIO拒绝发布、真实诊断producer凭证、未声明历史研究口径与显式raw严格整数分门禁、Node22.23.5私有复制目标700/600夹具、原64aba分币基准反例。原B/C red各18过3败后32/32、B统计39/39、A原生1366/390的40/40与旧失败均按准确源保留，不冒用成当前组合全量。\n\n完整Node回归、真实完整后台正常/离线启动、原双端117/五图、全部SHA覆盖与构建由本PR原CI在**实际组合SHA**执行，不另开本地重复full。52个历史缺SM已各自只验一次并产生真实成功上下文，原覆盖仍必须核验仓库/作者/工作流/具体SHA job。全部原必要门禁与当前组合工程验收真正通过才可普通merge到dev，禁止force/跳过CI。\n\n之后#707接入真正dev完成全部#705 27原提交/103有效路径，冻结唯一最终版本并完成最终原CI及准确制品/恢复交付。代码合并不等于全部研究/生产效果完成，真实手机/送达、自然交易日、常开资源、独立备份与样本外收益继续分别留证。本PR非草稿，无生产部署、真实外发或交易。",
+    "files": 204,
+    "headAncestorOfDev": false
+  },
+  {
+    "number": 712,
+    "state": "closed",
+    "merged": false,
+    "head": "e7667e22d6c9649754d310687e72e5370ef11dab",
+    "merge": null,
+    "title": "Integrate verified FAYO B on the repaired PDF sandbox baseline",
+    "body": "Retain the original 64 B commits at e7667e22d6c9649754d310687e72e5370ef11dab. #704 is already merged; #711 now supplies the necessary restricted Ubuntu PDF sandbox setup. This fresh PR must use actual dev bb95a3bb2bf5e7a65bd4fd2788ea0d539698414d and pass the original V6 CI, browser and 64-commit coverage checks. It replaces #710's pre-repair combination; no code history is rewritten, no gate bypass or production deployment. C retains all 27 original #705 commits and will follow after this original B history is formally received.",
+    "files": 204,
+    "headAncestorOfDev": false
+  },
+  {
+    "number": 713,
+    "state": "closed",
+    "merged": true,
+    "head": "0d640a1a4d094d67f79508f3b8ee5ac68e08fab6",
+    "merge": "e543577f3f76eca5dcfe7985626616078dd9fbd2",
+    "title": "Finish FAYO safe delivery: preserve #705 provenance and close account blockers",
+    "body": "Current dev ffa5bfa already formally received B/C through #709, including #704 and #711. Reintegrating the older B/C branches would conflict with accepted source. The #705 net103 paths were checked against current dev:101 identical to the reviewed C; the two differences retain original authorization/time checks while adding current CI and execution metadata.\n\nThis real two-parent merge preserves all27 original #705 commits as ancestors. Its only changes from current dev are five original account/runtime-test paths plus HANDOFF/DEPLOYMENT: reject final cents that cannot round-trip through the existing Number ledger; validate explicit reset/setInitial capital before archiving; preserve an actual reconciliation mismatch while showing denied new exposure. A valid two-cent distribution retains exact readback through recorded integer-cent components. Original account formats, private history, risk gates and valid zero amounts remain.\n\nThree real original service counterexamples failed0/3 and passed3/3 after the complete fix; the mismatch counterexample also failed then passed. Exact targeted receipts are preserved in the existing integration handoff. No local full regression repeated. Original CI, all native browser checks, and the authentic28-commit coverage gate must pass on this candidate before normal merge. After merge, verify the actual source and generate the original complete source/Windows-WSL/static packages plus minimum-runtime recovery evidence. No production deployment, real messaging or trades. This is the final safe-closeout scope; no new features or research.",
+    "files": 7,
+    "headAncestorOfDev": true
+  }
+]

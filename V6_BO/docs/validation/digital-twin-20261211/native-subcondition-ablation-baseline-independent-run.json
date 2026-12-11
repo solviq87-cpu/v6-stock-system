@@ -1,0 +1,29 @@
+{
+  "exitCode": 0,
+  "signal": null,
+  "timedOut": false,
+  "elapsedSecondsWholeChild": 0.10271559499960858,
+  "postExitRusage": {
+    "maxRssKiB": 17824,
+    "userSeconds": 0.088959,
+    "systemSeconds": 0.012225
+  },
+  "stdout": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.stdout.log",
+    "sha256": "dbab14b414f2a2e0ac9195402abb5ce9cdcf3c18e35c638efa565eb2e9f0cbc3",
+    "bytes": 131
+  },
+  "stderr": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.stderr.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "actual": {
+    "state": "matched",
+    "differences": 0,
+    "variantStateComparisons": 480,
+    "baselineEvaluationsRerun": 0,
+    "newPriceLabelsComputed": 0
+  },
+  "parseError": null
+}

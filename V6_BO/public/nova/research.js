@@ -399,6 +399,24 @@ function memory(ctx){
   linkedStudy.action('分析联动证据',async()=>{const x=imported.chosen()?null:await readAutomatic(ctx,symbolValue(code,true)||researchCode(ctx));const payload=x?{schemaVersion:1,asOf:x.asOf,tradeDates:x.tradeDates,stocks:[x.stock],...(x.publicContext?{publicContext:x.publicContext}:{})}:await imported.read();if(payload.schemaVersion!==1||!Number.isSafeInteger(payload.asOf)||!Array.isArray(payload.tradeDates)||!Array.isArray(payload.stocks))throw Error('需要schemaVersion:1、asOf、tradeDates和stocks原始字段。');payload.persist=persist.checked;if(!Object.hasOwn(payload,'publicContext')&&publicContext)payload.publicContext=publicContext;return request(ctx,'/api/research/linked-intelligence',payload);},{kind:'primary'});
   linkedStudy.action('查看当前联动观察',async()=>{const x=await readAutomatic(ctx);const r=await request(ctx,'/api/research/linked-intelligence',{schemaVersion:1,asOf:x.asOf,tradeDates:x.tradeDates,stocks:[x.stock],publicContext:x.publicContext,persist:false});return {result:{...automaticSummary(x),linkage:r.result}};},{archive:'linkage'});root.append(linkedStudy.body);return root;
 }
+// Consume the existing bounded source attempts separately from event evidence.
+function newsRetrievalView(c,asOf,now){
+ const unknown=()=>n('p','原快讯抓取范围未知；没有诊断不能解释为没有新闻或风险。','fy-note');
+ if(c?.schemaVersion!==1||c.sourceId!=='eastmoney-fast-news'||c.scope!=='two-configured-fast-news-columns-only'||c.asOf!==asOf||
+  !Number.isSafeInteger(c.observedAt)||c.observedAt>now||c.completeWebsiteCoverage!==false||c.completeMarketCoverage!==false||
+  c.historicalCoverageCertified!==false||c.absenceClaim!==null||c.researchOnly!==true||c.canTrade!==false||c.canNotify!==false||
+  !Array.isArray(c.attempts)||c.attempts.length>32||c.attempts.some(a=>!a||![101,104].includes(a.column)||!Number.isSafeInteger(a.requestedAt)||!Number.isSafeInteger(a.finishedAt)||a.requestedAt<=0||a.finishedAt<a.requestedAt||a.finishedAt>asOf))return unknown();
+ const count=v=>Number.isSafeInteger(v)&&v>=0?v:'未知';
+ const states={'recent-attempts':'已有保留尝试',unknown:'历史诊断未知','invalid-snapshot':'旧诊断快照未通过核验'};
+ const statuses={'returned-rows':'返回原行','returned-empty-array':'本次返回空数组','schema-unavailable':'结构不可用','transport-failed':'传输失败','provider-restricted':'供应商受限','budget-rejected':'预算拒绝'};
+ const output=detail('原快讯抓取范围及失败',n('p','仅原101/104两个快讯栏目；逻辑页尝试不是物理HTTP次数、受理凭据、全站或全市场覆盖。','fy-note'),
+  facts([['诊断状态',states[c.status]||'未知'],['截点内逻辑尝试',count(c.counts?.visible)],['返回原行（含重复）',count(c.counts?.returnedRows)],['失败逻辑页',count(c.counts?.failedPages)],
+   ['持久化状态',c.persistence?.status==='snapshot-confirmed'?'有界快照写入确认，非不可变历史证明':c.persistence?.status==='memory-not-confirmed'?'内存观察，落盘未确认':'未知'],['原最大保留条数',32],['完整历史认证','否；旧缺失及裁剪范围未知']]));
+ output.dataset.newsRetrieval='true';
+ for(const a of c.attempts)output.append(facts([['原栏目 / 页序',String(a.column)+' / '+String(a.pageOrdinal)],['原开始',clock(a.requestedAt)],['原结束',clock(a.finishedAt)],
+  ['本次结果',statuses[a.status]||'未知'],['本次返回原行',count(a.returnedRows)],['原错误分类',a.errorCode||'无分类，不等于独立成功证明']]));
+ return output;
+}
 function evidence(ctx){
   const code=symbolInput(ctx),cutoff=input('datetime-local',''),w=workbench(ctx,'原文证据室','发布、接收、修订与撤稿分别留痕；来源摘要与完整原文不混淆。',[field('证券代码（留空查看全部）',code),field('历史截点（北京时间，留空查看当前）',cutoff)]);
   cutoff.step='0.001';let offset=0,anchor=null,requestedAsOf=null,replayController=null;
@@ -417,6 +435,7 @@ function evidence(ctx){
     const projection=projectNewsEvents(arr(r.rows),asOf,now,{currentView:!cutoff.value});
     if(cutoff.value)root.append(n('p','历史研究截点 '+clock(asOf)+'；仅显示当时已归档的返回范围内版本。不是完整历史，不能用于下单。','fy-note'));
     else root.append(metrics([['最新归档版本',s.currentEvents??'未知'],['已撤稿',s.retractedEvents??'未知'],['来源完整（未独立核实）',s.eligibleForResearchSupport??'未知'],['未知证据',s.unknownEvents??'未知']]));
+    root.append(newsRetrievalView(r.retrievalCoverage,asOf,now));
     root.append(n('p',projection.missing.join('；'),'fy-muted'));
     if(projection.status==='unknown')return root;
     for(const event of projection.rows){

@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "methodId": "DTL46-48-49-subcondition-ablation-v1",
+  "runId": "baseline",
+  "originalItems": [
+    46,
+    48,
+    49
+  ],
+  "executionGitCommit": "35d289dbe65d01bbe082d6e9d2a1dcce553aa0b9",
+  "baselineArtifactCommit": "e257e79d525850870e95394773878f25aa30858e",
+  "labelArtifactCommit": "4b720cbb05ad31382294d5c7184acb12a43e3665",
+  "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7618864177",
+  "createdAt": "2026-12-11T11:28:44.782657+00:00",
+  "bindings": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-result.json",
+      "sha256": "6b9f194f7eea6cba7b059417ee8bc7a8464e3f61161a800d4d02942c3bd95443",
+      "bytes": 413775
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-plan.json",
+      "sha256": "f78be9e38812747157febbffe53a9e6120ae0562c38e3bdfa25bb9c473e73331",
+      "bytes": 3720
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-independent.json",
+      "sha256": "488d34cdbb7616edf3eb3b381dc817c39b6bec8837274ca165df440f786a372b",
+      "bytes": 55881
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-run-receipt.json",
+      "sha256": "22060334cd202b4d2ff3779efff6b102eb7a2344b196ace08f4af6dbddeb3de5",
+      "bytes": 2315
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-public.json",
+      "sha256": "ea77eb0ef50564d0155415db592f03e91dfacb6769647eed3cb7664527c78986",
+      "bytes": 648462
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+      "sha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+      "bytes": 40538
+    },
+    {
+      "path": "V6_BO/myrules.js",
+      "sha256": "d5a6516d64821bc258e69800a4fb04ab3a7c410db1f9afb404d91e68720a2528",
+      "bytes": 19627
+    },
+    {
+      "path": "V6_BO/analysis.js",
+      "sha256": "31cbd2f7d8d3d8cd95dbe626348270acbf9712fb134daa0de6bba16bebb68e72",
+      "bytes": 128435
+    },
+    {
+      "path": "V6_BO/src/core/native-pattern-receipt.js",
+      "sha256": "dca5e68f6c156270ac29362b69fbe47b6ab06ac8bd60257297c2018d9df2feff",
+      "bytes": 2580
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.py",
+      "sha256": "82c43965ff680f52a73a3a872198f37819c2583d2764b5c2ebba06392f556c4a",
+      "bytes": 20565
+    },
+    {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73",
+      "bytes": 1753
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation.cjs",
+      "sha256": "b5b8740a563e3033cd1848fbb20de3366fe069b80fe5212eb80471cec513f9d2",
+      "bytes": 5836
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation.py",
+      "sha256": "4aa9d2f711ae83bcc07fb9f57f17659db77867f6edeec6bf365379cb4afc47c2",
+      "bytes": 18932
+    }
+  ],
+  "variants": [
+    {
+      "id": "research/drop-volume-gate",
+      "parent": "fourteen/volume-left-peak",
+      "name": "移除量比门槛，只保留过峰"
+    },
+    {
+      "id": "research/drop-peak-gate",
+      "parent": "fourteen/volume-left-peak",
+      "name": "移除过峰条件，只保留量比"
+    },
+    {
+      "id": "research/glue-drop-close-gate",
+      "parent": "fourteen/ma-glue-break",
+      "name": "移除均线上方条件，只保留粘合"
+    },
+    {
+      "id": "research/glue-drop-spread-gate",
+      "parent": "fourteen/ma-glue-break",
+      "name": "移除粘合门槛，只保留均线上方"
+    }
+  ],
+  "originalQualification": {
+    "volumeKnown": 59,
+    "volumeUnknown": 61,
+    "glueKnown": 60,
+    "glueUnknown": 60,
+    "masksNotRecomputedOrRelaxed": true
+  },
+  "retainedThresholds": {
+    "volumeRatioToPreviousDayAtLeast": 1.8,
+    "priorHighWindowExcludingCurrent": 60,
+    "glueMeans": [
+      5,
+      10,
+      20
+    ],
+    "glueSpreadPctStrictBelow": 5,
+    "closeAboveMeans": "strict > max; not >="
+  },
+  "numericTolerance": {
+    "absolutePercentagePoints": 1e-10,
+    "relativeToleranceUsed": false,
+    "predicatesAndCounts": "exact; original mismatch retained"
+  },
+  "counterfactualOnly": true,
+  "formalFactorChanged": false,
+  "baselineAndOldFiveFunctionCalls": 0,
+  "newPriceLabelsComputed": 0,
+  "labelsReused": 600,
+  "fourVariantsFullyReported": true,
+  "noVariantSelectionOrParameterSearch": true,
+  "sourceClock": {
+    "firstKnownAt": 1796043917596,
+    "policy": "preserved; post-receipt reconstruction, never backfill original historical decision"
+  },
+  "multipleTesting": "4 related variants, same single retrospective OHLCV/security and overlapping horizons; no inferential/OOS/causal certification",
+  "scope49": "price/volume subconditions only; other data contributions not-evaluable, never zero-filled",
+  "qs1017": {
+    "head": "b69d00802ce7bd4252337aaf272c0163e774e1da",
+    "state": "open/draft per original check",
+    "reviewedSource": "docs/research/qs-price-volume-20261211/plan.json",
+    "method": "last21 bars/20pairs price_volume_corr20; different question, not recomputed or used as independent factor evidence"
+  },
+  "resources": {
+    "nodeOldSpaceMiB": 256,
+    "pythonAddressSpaceMiB": 256,
+    "outerSecondsEach": 15,
+    "cpuSecondsEach": 5,
+    "coreBytes": 0
+  },
+  "declaredRuns": {
+    "mainNode": 1,
+    "independentPython": 1
+  },
+  "failurePolicy": "preserve all unexpected errors/mismatches and stop dependent stages; no auto-retry, tolerance/threshold changes or best-picking"
+}

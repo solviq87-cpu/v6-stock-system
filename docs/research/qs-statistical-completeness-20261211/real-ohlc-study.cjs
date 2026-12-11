@@ -24,7 +24,7 @@ const output={schemaVersion:1,researchId:'QS-REAL-OHLC-01',purpose:'同一已归
  source:{symbol:view.symbol,provider:view.provider,status:view.sourceStatus,runId:event.hash,archiveSha256:sha(raw),
   archivePath:'docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz',
   receivedAt:event.recordedAt,sourceTimestamp:null,supplierFinalityConfirmed:false},
- clocks:{originalResearchCutoff:asOf,calculatedOn:'2026-12-11',retrospective:true,historicalSignalTimeCertified:false},
+ clocks:{originalResearchCutoff:asOf,calculatedOn:new Date().toISOString().slice(0,10),retrospective:true,historicalSignalTimeCertified:false},
  method:{formulaVersion:result.formulaVersion,formulaFingerprint:result.formulaFingerprint,implementationSha256:sha(fs.readFileSync(moduleFile)),
   diagnosticImplementationFingerprint:implementation,priceBasis:result.priceBasis,unit:result.unit,formulas:result.formulas},
  coverage:{providedBars:120,admittedBars:120,excludedBars:0,missingExchangeSessions:null,calendarCoverageCertified:false,
@@ -41,6 +41,7 @@ const output={schemaVersion:1,researchId:'QS-REAL-OHLC-01',purpose:'同一已归
   artifact:'REAL_OHLC.md',formalDeploymentVerified:false,continuousUpdateVerified:false},
  checks:{archiveHashVerified:true,prefixDeterministic:true,networkCalls:0,externalMessages:0},
  researchOnly:true,canTrade:false,canNotify:false,autoPromotion:false};
+output.resultContract=require('./result-contract.cjs').buildResultContract(output);
 // Publish aggregate derived statistics only; do not duplicate the original rows.
 fs.writeFileSync(path.join(__dirname,'real-ohlc-result.json'),JSON.stringify(output,null,2)+'\n');
 console.log(JSON.stringify({researchId:output.researchId,status:result.status,observations:119,

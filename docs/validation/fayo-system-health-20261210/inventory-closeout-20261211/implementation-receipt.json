@@ -1,0 +1,119 @@
+{
+  "baseline": "7cefa44fc4c26a10704523839c483e39c0d892e1",
+  "sourceParents": {
+    "1015": "3411031367014738fc75fb2d3a260bb893068f39",
+    "1017": "b69d00802ce7bd4252337aaf272c0163e774e1da",
+    "1018": "2424f55cbf0e4754af082dc0974595bd111e2c29",
+    "1021": "1344938b2e37995aa253e7753a52552a081aab59"
+  },
+  "unit": {
+    "tests": 16,
+    "pass": 16,
+    "fail": 0,
+    "skip": 0
+  },
+  "nativeBrowser": {
+    "views": 4,
+    "errors": 0,
+    "newSealedStudies": 3
+  },
+  "buildScope": "frontend-only-backend-required",
+  "buildBytes": 2316572,
+  "buildSha256": "4f24e64a5988b5f5c5b7844b415135271b2251af20d0787a59205f2b0e484ea3",
+  "source": {
+    "V6_BO/public/nova/sealed-research-data.mjs": {
+      "bytes": 73254,
+      "sha256": "bac8786f727536d7398a896f99f438ec47f79668573544adc01d9313c85b9035"
+    },
+    "V6_BO/public/nova/sealed-research-catalogue.mjs": {
+      "bytes": 7217,
+      "sha256": "37e740851d3a81b1b76c1314d1b3b8dcc1fb11b4c614ff562cfba6dd1c35aac7"
+    },
+    "V6_BO/public/nova/evolution-view.js": {
+      "bytes": 40974,
+      "sha256": "3eb3ae50196893acdb6075ae684c65169d7c76d10a5881919bcbcdda11b95db0"
+    },
+    "V6_BO/public/nova/published-research-view.mjs": {
+      "bytes": 12773,
+      "sha256": "c33d5af90768f582231c8b0a348426971c4ccc95565d0523486ee4264881ff76"
+    },
+    "V6_BO/public/sw.js": {
+      "bytes": 8620,
+      "sha256": "cdab3e71d93f8398ec40691dfddce7afed111a8229332ebb75e0628304c68d84"
+    },
+    "V6_BO/public/nova/research.js": {
+      "bytes": 89282,
+      "sha256": "12c2ec5b41ccb406a9a7055229bd98c9102356eec7fe53b0753af4aa3875c08f"
+    },
+    "V6_BO/public/nova/dividend-evidence-view.mjs": {
+      "bytes": 9973,
+      "sha256": "1003dea533444d58147f15aa2b70a5316ae042f2efc1628720a4f3c4d8ae0391"
+    },
+    "V6_BO/server.js": {
+      "bytes": 2064209,
+      "sha256": "7bdf4f1415d639584342c5ee0e74441b4b890c4bd8accc4395e3c6a577d7bb41"
+    },
+    "V6_BO/src/core/news-retrieval-coverage.js": {
+      "bytes": 10868,
+      "sha256": "01d076b76bd05dfcabb293c44458fe2c1447cfbb4100d0f16f93b23e198c5029"
+    }
+  },
+  "marketStudiesRerun": 0,
+  "productionWrites": 0,
+  "addedFees": 0,
+  "completeExactHeadGates": "pending",
+  "deployed": false,
+  "additionalOriginalSources": {
+    "dividend": [
+      "81a97787c9aafbe684c4e746c1f15d34b5163ccf",
+      "5214b17bb1"
+    ],
+    "news": [
+      "d53d24a8",
+      "19cea551"
+    ]
+  },
+  "scopedVerification": {
+    "researchContracts": 16,
+    "dividendOriginalTests": 6,
+    "newsOriginalTests": 11,
+    "resumeOriginalTests": 5,
+    "publicationViews": 4,
+    "marketCases": 40,
+    "dividendWidths": [
+      1366,
+      390
+    ],
+    "researchCases": 40,
+    "newsWidths": [
+      1366,
+      390
+    ],
+    "claims": "Separate scoped receipts, not one cumulative full suite or production proof"
+  },
+  "finalBuild": {
+    "scope": "frontend-only-backend-required",
+    "artifactSha256": "2450f473999109b5464c273f9ce3673dc940f0f4b0d74101cfb23f174273d02c",
+    "sizeBytes": 2326737,
+    "esbuildVersion": "0.25.12",
+    "embeddedCatalogCount": 53
+  },
+  "closedDuplicatePRs": [
+    668,
+    669,
+    670,
+    671,
+    672,
+    673,
+    674,
+    675,
+    676,
+    677,
+    678,
+    702,
+    726,
+    731,
+    733,
+    736
+  ]
+}

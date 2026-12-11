@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-11",
+  "baselineCommit": "6eb147ab3b60b754deb0f0f5090b44ff0069bc5c",
+  "scope": "offline-artifact-static-and-receipt-check-not-integration-acceptance",
+  "sourceCheckCommand": "npm run check",
+  "sourceCheckExitCode": 0,
+  "sourceCheckLogSha256": "025ef95b00cb0a3928ca25e3bf481fe488ef32e8ed4973f49c96ab702fd6ebad",
+  "sourceCheckCompressedSha256": "cd6a7c7e9aa8247b4d3d015942f36f555fd165cc9008ad6224472b07f3eadac8",
+  "independentResearchCalculations": 2,
+  "studiesRerunDuringPackaging": false,
+  "resultBytesAndShaBindings": "matched both independent receipts",
+  "learningAuditOriginalFieldMatches": 20,
+  "chapterIds": "01..44 complete; no whole-chapter acceptance",
+  "statisticalReview": "independent read-only method/value/time/units review; no blocking issue; corrected plot legend and level-vs-change phrasing without recomputing studies",
+  "artifactsVisuallyInspected": [
+    "distribution-and-uncertainty.png",
+    "../qs-price-volume-20261211/price-volume-scatter.png"
+  ],
+  "formalConsumerAccepted": false,
+  "continuousOperationAccepted": false,
+  "sourceExternallyAuthenticated": false,
+  "remoteFullCiAccepted": false,
+  "merged": false,
+  "deployed": false,
+  "canTrade": false,
+  "canNotify": false
+}

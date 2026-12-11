@@ -1,0 +1,112 @@
+[
+  {
+    "pr": 668,
+    "head": "0bc05afb9dab78cf36f5db2d32d439f7202af641",
+    "originalGraphAncestor": true,
+    "preservedCombinedCommit": "56213d4f2b22a7a82440eb1de69109db46149d44",
+    "combinedTree": "9efb1f2ad21739a32b98634a80d8e2ab9d09b556",
+    "integratedCommit": "de800fc5493ac12b2d2ba1ba8d19ac91ef16eb13",
+    "integratedTree": "9efb1f2ad21739a32b98634a80d8e2ab9d09b556",
+    "integratedInDev": true
+  },
+  {
+    "pr": 669,
+    "head": "da57f7d208c1dd5554b98c5995aa9291e0dab70c",
+    "originalGraphAncestor": true,
+    "preservedCombinedCommit": "56213d4f2b22a7a82440eb1de69109db46149d44",
+    "combinedTree": "9efb1f2ad21739a32b98634a80d8e2ab9d09b556",
+    "integratedCommit": "de800fc5493ac12b2d2ba1ba8d19ac91ef16eb13",
+    "integratedTree": "9efb1f2ad21739a32b98634a80d8e2ab9d09b556",
+    "integratedInDev": true
+  },
+  {
+    "pr": 670,
+    "head": "d9af17626a5b0c3a3ac5acdbd92edf1c1262e2d7",
+    "originalGraphAncestor": true,
+    "preservedCombinedCommit": "56213d4f2b22a7a82440eb1de69109db46149d44",
+    "combinedTree": "9efb1f2ad21739a32b98634a80d8e2ab9d09b556",
+    "integratedCommit": "de800fc5493ac12b2d2ba1ba8d19ac91ef16eb13",
+    "integratedTree": "9efb1f2ad21739a32b98634a80d8e2ab9d09b556",
+    "integratedInDev": true
+  },
+  {
+    "pr": 671,
+    "head": "76194aeab214137531666104074325916d8f62ef",
+    "originalGraphAncestor": true,
+    "preservedCombinedCommit": "56213d4f2b22a7a82440eb1de69109db46149d44",
+    "combinedTree": "9efb1f2ad21739a32b98634a80d8e2ab9d09b556",
+    "integratedCommit": "de800fc5493ac12b2d2ba1ba8d19ac91ef16eb13",
+    "integratedTree": "9efb1f2ad21739a32b98634a80d8e2ab9d09b556",
+    "integratedInDev": true
+  },
+  {
+    "pr": 672,
+    "head": "419ef08b1a512337e5ef28c05ddde91821b663bb",
+    "originalGraphAncestor": true,
+    "preservedCombinedCommit": "56213d4f2b22a7a82440eb1de69109db46149d44",
+    "combinedTree": "9efb1f2ad21739a32b98634a80d8e2ab9d09b556",
+    "integratedCommit": "de800fc5493ac12b2d2ba1ba8d19ac91ef16eb13",
+    "integratedTree": "9efb1f2ad21739a32b98634a80d8e2ab9d09b556",
+    "integratedInDev": true
+  },
+  {
+    "pr": 673,
+    "head": "b0832a9b67259f5903e29598d0f67ad3ddac2f8f",
+    "originalGraphAncestor": true,
+    "preservedCombinedCommit": "56213d4f2b22a7a82440eb1de69109db46149d44",
+    "combinedTree": "9efb1f2ad21739a32b98634a80d8e2ab9d09b556",
+    "integratedCommit": "de800fc5493ac12b2d2ba1ba8d19ac91ef16eb13",
+    "integratedTree": "9efb1f2ad21739a32b98634a80d8e2ab9d09b556",
+    "integratedInDev": true
+  },
+  {
+    "pr": 674,
+    "head": "2ee95832efafa935d91683444b0f1d8e63d22e13",
+    "originalGraphAncestor": true,
+    "preservedCombinedCommit": "56213d4f2b22a7a82440eb1de69109db46149d44",
+    "combinedTree": "9efb1f2ad21739a32b98634a80d8e2ab9d09b556",
+    "integratedCommit": "de800fc5493ac12b2d2ba1ba8d19ac91ef16eb13",
+    "integratedTree": "9efb1f2ad21739a32b98634a80d8e2ab9d09b556",
+    "integratedInDev": true
+  },
+  {
+    "pr": 675,
+    "head": "3d5d35fea237dd749055107d92c94c416c57c4f8",
+    "originalGraphAncestor": true,
+    "preservedCombinedCommit": "56213d4f2b22a7a82440eb1de69109db46149d44",
+    "combinedTree": "9efb1f2ad21739a32b98634a80d8e2ab9d09b556",
+    "integratedCommit": "de800fc5493ac12b2d2ba1ba8d19ac91ef16eb13",
+    "integratedTree": "9efb1f2ad21739a32b98634a80d8e2ab9d09b556",
+    "integratedInDev": true
+  },
+  {
+    "pr": 676,
+    "head": "5534b19862bea901f4637543fce550b8d36c0c82",
+    "originalGraphAncestor": true,
+    "preservedCombinedCommit": "56213d4f2b22a7a82440eb1de69109db46149d44",
+    "combinedTree": "9efb1f2ad21739a32b98634a80d8e2ab9d09b556",
+    "integratedCommit": "de800fc5493ac12b2d2ba1ba8d19ac91ef16eb13",
+    "integratedTree": "9efb1f2ad21739a32b98634a80d8e2ab9d09b556",
+    "integratedInDev": true
+  },
+  {
+    "pr": 677,
+    "head": "63e496ffa5106338a5083f2cf9ee9a4f90aa5bb0",
+    "originalGraphAncestor": true,
+    "preservedCombinedCommit": "56213d4f2b22a7a82440eb1de69109db46149d44",
+    "combinedTree": "9efb1f2ad21739a32b98634a80d8e2ab9d09b556",
+    "integratedCommit": "de800fc5493ac12b2d2ba1ba8d19ac91ef16eb13",
+    "integratedTree": "9efb1f2ad21739a32b98634a80d8e2ab9d09b556",
+    "integratedInDev": true
+  },
+  {
+    "pr": 678,
+    "head": "97d2ec0fd8fd0925c3e43ffdb02236ec0fb2c1be",
+    "originalGraphAncestor": false,
+    "preservedCombinedCommit": "56213d4f2b22a7a82440eb1de69109db46149d44",
+    "combinedTree": "9efb1f2ad21739a32b98634a80d8e2ab9d09b556",
+    "integratedCommit": "de800fc5493ac12b2d2ba1ba8d19ac91ef16eb13",
+    "integratedTree": "9efb1f2ad21739a32b98634a80d8e2ab9d09b556",
+    "integratedInDev": true
+  }
+]

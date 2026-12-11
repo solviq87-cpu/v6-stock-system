@@ -354,11 +354,12 @@ function inverseNormal(p) {
   return (lo + hi) / 2;
 }
 function sharpe(xs) { const v = variance(xs), m = mean(xs); return finite(v) && v > 0 && finite(m) ? m / Math.sqrt(v) : null; }
+// Only literal true affirms these research premises; truthy JSON is not evidence.
 function deflatedSharpe({ returns, trialSharpes, independentTrials, completeTrialHistory = false, independentObservations = false } = {}) {
   if (!Array.isArray(returns) || returns.length > 10000 || !denseArray(returns, finite) ||
       !Array.isArray(trialSharpes) || trialSharpes.length > 10000 || !denseArray(trialSharpes, finite) ||
       !Number.isSafeInteger(independentTrials) || independentTrials < 1 || independentTrials > 10000) throw Error('DSR 数值参数无效');
-  if (!completeTrialHistory || !independentObservations || trialSharpes.length < independentTrials || returns.length < 30)
+  if (completeTrialHistory !== true || independentObservations !== true || trialSharpes.length < independentTrials || returns.length < 30)
     return unavailable('需要完整试验收益、明确有效独立试验数及至少 30 个非重叠独立观测');
   const sr = sharpe(returns), m = mean(returns), m2 = mean(returns.map(x => (x - m) ** 2));
   if (sr === null || !(m2 > 0)) return unavailable('收益方差为零，Sharpe 与 DSR 未定义');
@@ -389,7 +390,7 @@ function probabilityOfBacktestOverfitting({ matrix, blocks = 8, completeTrialHis
   if (!Array.isArray(matrix) || matrix.length > 10000 || !Number.isInteger(blocks) || blocks < 4 || blocks > 10 || blocks % 2 ||
       !denseArray(matrix, r => Array.isArray(r) && r.length >= 1 && r.length <= 100 && denseArray(r, finite)) ||
       matrix.some(r => r.length !== matrix[0].length)) throw Error('PBO 共同收益矩阵无效');
-  if (!completeTrialHistory || !independentObservations || matrix.length < blocks * 4 || matrix.length % blocks || matrix[0]?.length < 2)
+  if (completeTrialHistory !== true || independentObservations !== true || matrix.length < blocks * 4 || matrix.length % blocks || matrix[0]?.length < 2)
     return unavailable('需要完整候选、非重叠同步收益及可等分为偶数区块的至少每块 4 个观测');
   const size = matrix.length / blocks, n = matrix[0].length, splits = combinations(blocks, blocks / 2), results = [];
   for (const split of splits) {
@@ -732,7 +733,7 @@ function overfittingStudy({ trialReports = [], signalDays = [], packFingerprint,
     return report({ status: 'not-evaluated', budget, dsr: missing, pbo: missing, bootstrap: missing, reason: '共同收益列必须逐个对应所有已消费试验，不能遗漏失败候选或混入未披露变体' });
   const pbo = probabilityOfBacktestOverfitting({ matrix, blocks, completeTrialHistory, independentObservations: true });
   const sharpes = matrix[0].map((_, c) => sharpe(matrix.map(r => r[c])));
-  if (sharpes.some(x => x === null) || !Number.isInteger(independentTrials) || budget.status === 'not-evaluated' || !completeTrialHistory || matrix[0].length < (budget.allTimeTrialCount || 0))
+  if (sharpes.some(x => x === null) || !Number.isInteger(independentTrials) || budget.status === 'not-evaluated' || completeTrialHistory !== true || matrix[0].length < (budget.allTimeTrialCount || 0))
     return report({ status: 'not-evaluated', budget, dsr: missing, pbo: unavailable('全局试验记录或完整候选披露无法核对'), bootstrap: missing });
   const values = matrix.map(r => r[selectedColumn]);
   return report({ status: 'research-only', budget, dsr: deflatedSharpe({ returns: values, trialSharpes: sharpes, independentTrials, completeTrialHistory, independentObservations: true }),

@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "operation": "read-only-saved-state-cash-arithmetic-and-code-review-no-original-API-rerun",
+  "sourceResultSha256": "2090bbf252417e8a4774936b8eeecd9ea86b0d3beac56aa09960720261690ddb",
+  "actualApiCalls": {
+    "native": 1,
+    "positionLedger": 1
+  },
+  "nativeCashConservationMatched": true,
+  "nativeBlockedExitSessions": 11,
+  "positionLedgerReturned": false,
+  "positionLedgerFinalCash": null,
+  "positionLedgerFinalPositions": null,
+  "positionLedgerFinalFees": null,
+  "positionLedgerFinalReturns": null,
+  "negativeCashReportObserved": false,
+  "errorStackCaptured": false,
+  "specificErrorDayOrInternalBalanceObserved": false,
+  "businessErrorMustNotBeRelabeledAsSuccess": true,
+  "unusualFeeHypothesisOnly": true,
+  "defaultFeeOrProductionBugCertified": false,
+  "newOriginalApiCalls": 0,
+  "newNormalFeeControls": 0,
+  "sourceContext": [
+    {
+      "commit": "fdf0ee3bd6cd9575ab8a0b7f371a976729226d1d",
+      "path": "V6_BO/src/core/portfolio-risk-gate.js",
+      "sha256": "f7f2404c3da8ee740204b86626568be3723028ef2c87a8f1872f86d079cbfd04",
+      "bytes": 2020
+    },
+    {
+      "commit": "fdf0ee3bd6cd9575ab8a0b7f371a976729226d1d",
+      "path": "V6_BO/src/strategy/position-ledger-backtest.js",
+      "sha256": "71a4e83248a1779e0d6d0aceb86624c2e67dab3b4274d0866ee38e35c24cab13",
+      "bytes": 14307
+    },
+    {
+      "commit": "fdf0ee3bd6cd9575ab8a0b7f371a976729226d1d",
+      "path": "V6_BO/src/core/strategy-portfolio-lab.js",
+      "sha256": "fa1ccc54df71ffe9582d47f10dfe4221e8ea287137a80372dbc23748b65324ea",
+      "bytes": 34872
+    },
+    {
+      "commit": "fdf0ee3bd6cd9575ab8a0b7f371a976729226d1d",
+      "path": "V6_BO/docs/V6_第二十八批_修改清单.md",
+      "sha256": "61ce6f5518b650607a993c5461fdce3741804dab6a8b3fad35a648c064932f35",
+      "bytes": 138
+    },
+    {
+      "commit": "fdf0ee3bd6cd9575ab8a0b7f371a976729226d1d",
+      "path": "V6_BO/docs/BACKTEST_CLI_LEDGER_DEFAULT_20261110.md",
+      "sha256": "d67d3fa3b4d37db250d689914e6f12510ec7a13e115abd4c6cbdfb68a61512d8",
+      "bytes": 4042
+    },
+    {
+      "commit": "fdf0ee3bd6cd9575ab8a0b7f371a976729226d1d",
+      "path": "V6_BO/tests/position-ledger-backtest.test.js",
+      "sha256": "7fc38d77bd3942044a6f125be7465e4365d41d7846c32e2e2a029667d5dafc3a",
+      "bytes": 1754
+    }
+  ],
+  "postRunEnvironmentReadOnly": {
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  }
+}

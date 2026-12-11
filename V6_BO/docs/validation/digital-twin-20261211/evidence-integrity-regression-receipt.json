@@ -1,0 +1,33 @@
+{
+  "kind": "existing-full-regression-consumer-integration-not-market-rerun",
+  "originalItems": [
+    72,
+    73,
+    74,
+    78
+  ],
+  "executedAt": "2026-12-11T11:12:46.391066+00:00",
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=spec",
+    "V6_BO/tests/dtl-evidence-integrity.test.js"
+  ],
+  "exitCode": 0,
+  "testSource": "V6_BO/tests/dtl-evidence-integrity.test.js",
+  "testSourceSha256": "080d27ce0c8db4921d955c7e9cf8dc32d49cb8467394e6bdba6df1ad9faf42f0",
+  "validatorSha256": "1309f2fb0a1a0f6df732f45e81aaafb5fc9bd77f56a22b0f4de0350a17e75e8a",
+  "stdout": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/evidence-integrity-regression.txt",
+    "sha256": "58fcfabff9ebf731f80e4f68635fb9f8526e4ae4ea17ce21e26c1333da8c626a"
+  },
+  "stderr": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/evidence-integrity-regression.stderr.txt",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "marketOrPressureRuns": 0,
+  "format": "native Node spec output, not relabeled TAP",
+  "newFullSuiteExecutedLocally": false,
+  "inputProjectionSha256": "ab4e3c6a5da85ab1ce76afd6f5bdddab2b55d4dd0fb7cddd65e592434950d678",
+  "identityCaptureBasis": "post-run identity read of the unchanged local validator/projection; not a runtime HEAD or release attestation"
+}

@@ -29,19 +29,32 @@ const out=process.env.FAYO_PUBLICATIONS_QA_DIR||(process.env.V6_UI_QA_DIR?path.j
    const pending=page.waitForEvent('download');await qs.getByRole('button',{name:'下载原发布正文（保留原字节）',exact:true}).click();const download=await pending,file=path.join(out,'original-'+width+'-'+theme+'.json');await download.saveAs(file);
    assert.equal(createHash('sha256').update(fs.readFileSync(file)).digest('hex'),PUBLISHED_RESEARCH[0].sha256);
    await panel.getByLabel('封存研究执行线').selectOption('all');await qs.getByText('完整中文展示合同 · 30 项',{exact:true}).click();
+   const sealed=page.locator('[data-sealed-research]');await sealed.locator(':scope>summary').click();
+   await page.waitForFunction(()=>document.querySelector('[data-sealed-research]')?.dataset.sealedStatus==='ready');
+   assert.equal(await sealed.locator('[data-sealed-id]:visible').count(),3);
+   assert.match(await sealed.innerText(),/不是选股胜负/);assert.match(await sealed.innerText(),/-0\.0937/);assert.match(await sealed.innerText(),/476/);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+   const sealedPending=page.waitForEvent('download');await sealed.locator('[data-sealed-id="QS-PRICE-DISTRIBUTION-01"]').getByRole('button',{name:'下载原研究正文（原字节）',exact:true}).click();
+   const sealedDownload=await sealedPending,sealedFile=path.join(out,'sealed-original-'+width+'-'+theme+'.json');await sealedDownload.saveAs(sealedFile);
+   const {SEALED_RESEARCH}=await import('../public/nova/sealed-research-data.mjs');assert.equal(createHash('sha256').update(fs.readFileSync(sealedFile)).digest('hex'),SEALED_RESEARCH[0].sha256);
    await page.evaluate(()=>{const label=document.createElement('p');label.dataset.publicationQa='true';label.textContent='隔离原生页面 · 封存研究为原公开成果，非当前行情';document.body.prepend(label);document.activeElement?.blur();window.scrollTo(0,0);});
    await page.screenshot({path:path.join(out,`${width}-${theme}.png`),fullPage:true});
    await page.locator('[data-publication-qa]').evaluate(e=>e.remove());
    // A prior cutoff cannot acquire a later retrospective publication. Merely
    // changing the scope masks it immediately, before another API read finishes.
+   const retainedSealedDownload=await sealed.locator('[data-sealed-id="QS-PRICE-DISTRIBUTION-01"] button').elementHandle();
    const at=page.getByLabel('历史时点（北京时间）',{exact:true});await at.fill('2026-11-30T23:00');await at.dispatchEvent('change');
    assert.equal(await panel.locator('.fy-publication-card:visible').count(),0);assert.match(await panel.locator('[role=status]').innerText(),/之后才提交或收录/);
+   assert.equal(await sealed.locator('[data-sealed-id]:visible').count(),0);
+   assert.equal(await retainedSealedDownload.evaluate(button=>{let created=0;const original=URL.createObjectURL;URL.createObjectURL=(...args)=>{created++;return original(...args);};try{button.click();return created;}finally{URL.createObjectURL=original;}}),0,'a retained hidden study action must recheck current security and cutoff');
    await at.fill('');await at.dispatchEvent('change');const symbol=page.getByLabel('研究证券代码',{exact:true});await symbol.fill('600001');await symbol.dispatchEvent('change');assert.equal(await panel.locator('.fy-publication-card:visible').count(),0);
+   assert.equal(await sealed.locator('[data-sealed-id]:visible').count(),0);
+   assert.equal(await retainedSealedDownload.evaluate(button=>{let created=0;const original=URL.createObjectURL;URL.createObjectURL=(...args)=>{created++;return original(...args);};try{button.click();return created;}finally{URL.createObjectURL=original;}}),0,'a retained hidden study action must recheck current security and cutoff');
    await panel.getByRole('button',{name:'仅在本目录查看全部证券',exact:true}).click();assert.equal(await panel.locator('.fy-publication-card:visible').count(),2);
    assert.equal(requests.filter(r=>r.method!=='GET').length,0,'passive archive reading never writes, scans or sends');
    await qs.getByRole('button',{name:'查看当前证券 600000',exact:true}).click();await page.getByRole('button',{name:'关闭股票研究面板',exact:true}).click();
    assert.ok(requests.filter(r=>r.method!=='GET').every(r=>r.path==='/api/research/shortline'&&r.action==='v6:sync'),'explicit current-security detail retains only its original observation action');
-   report.views.push({width,theme,originalContracts:60,originalQSRows:5,originalDTLGroups:9,bodyDownloadHash:true,sourceWindowSeparated:true,olderCutoffBlocked:true,securityScope:true,overflow:false,passiveArchiveWrites:0,explicitSecurityUsesOriginalObservation:true});await context.close();
+   report.views.push({width,theme,originalContracts:60,originalQSRows:5,originalDTLGroups:9,bodyDownloadHash:true,sealedStudies:3,sealedOriginalDownloadHash:true,staleScopedActionsBlocked:true,sourceWindowSeparated:true,olderCutoffBlocked:true,securityScope:true,overflow:false,passiveArchiveWrites:0,explicitSecurityUsesOriginalObservation:true});await context.close();
   }
   // Independent replacement/role/abort, using the same real modules and exact
   // publications, without relying on the surrounding live report.

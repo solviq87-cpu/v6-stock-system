@@ -1,0 +1,336 @@
+{
+  "schemaVersion": 1,
+  "operation": "one-independent-Fraction-verification-of-six-existing-predicates-and-reused-label-descriptions",
+  "runId": "baseline",
+  "resultSha256": "6c9bfd77e313928c11cc47544d2e227f9e5e70b244ae5d29b94b1cd7ac951e78",
+  "planSha256": "0d1ae19697aa1760674caa417aebf5744b3b1b2a2bcd95e71c9d1e1c26b02bf9",
+  "labelSourceSha256": "ea77eb0ef50564d0155415db592f03e91dfacb6769647eed3cb7664527c78986",
+  "state": "differences-preserved",
+  "predicateStateComparisons": 720,
+  "groupComparisons": 90,
+  "differences": [
+    {
+      "type": "predicate-state",
+      "date": "2026-11-18",
+      "id": "pattern/shooting-star",
+      "expected": "matched",
+      "actual": "not_matched"
+    },
+    {
+      "type": "state-count",
+      "id": "pattern/shooting-star",
+      "state": "matched",
+      "expected": 4,
+      "actual": 3
+    },
+    {
+      "type": "state-count",
+      "id": "pattern/shooting-star",
+      "state": "not_matched",
+      "expected": 110,
+      "actual": 111
+    },
+    {
+      "type": "label-counts",
+      "id": "pattern/shooting-star",
+      "horizon": 1,
+      "state": "matched"
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 1,
+      "state": "matched",
+      "field": "n",
+      "expected": "4",
+      "actual": 3
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 1,
+      "state": "matched",
+      "field": "down",
+      "expected": "2",
+      "actual": 1
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 1,
+      "state": "matched",
+      "field": "meanPct",
+      "expected": "-34273519659541173/400000000000000000",
+      "actual": -0.05205601080543095
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 1,
+      "state": "matched",
+      "field": "medianPct",
+      "expected": "11164357140734937/200000000000000000",
+      "actual": 0.29821073558646827
+    },
+    {
+      "type": "label-counts",
+      "id": "pattern/shooting-star",
+      "horizon": 1,
+      "state": "not_matched"
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 1,
+      "state": "not_matched",
+      "field": "n",
+      "expected": "109",
+      "actual": 110
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 1,
+      "state": "not_matched",
+      "field": "down",
+      "expected": "52",
+      "actual": 53
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 1,
+      "state": "not_matched",
+      "field": "meanPct",
+      "expected": "1989852857152169/25000000000000000",
+      "actual": 0.07717446630003934
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 1,
+      "state": "not_matched",
+      "field": "medianPct",
+      "expected": "1103752759381793/10000000000000000",
+      "actual": 0.10971326501379997
+    },
+    {
+      "type": "label-counts",
+      "id": "pattern/shooting-star",
+      "horizon": 3,
+      "state": "matched"
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 3,
+      "state": "matched",
+      "field": "n",
+      "expected": "4",
+      "actual": 3
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 3,
+      "state": "matched",
+      "field": "up",
+      "expected": "3",
+      "actual": 2
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 3,
+      "state": "matched",
+      "field": "meanPct",
+      "expected": "-70091717643619989/200000000000000000",
+      "actual": -0.5605616997136872
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 3,
+      "state": "matched",
+      "field": "medianPct",
+      "expected": "5174572322666493/50000000000000000",
+      "actual": 0.09910802775023875
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 3,
+      "state": "matched",
+      "field": "maxPct",
+      "expected": "2798507462686617/10000000000000000",
+      "actual": 0.10787486515642097
+    },
+    {
+      "type": "label-counts",
+      "id": "pattern/shooting-star",
+      "horizon": 3,
+      "state": "not_matched"
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 3,
+      "state": "not_matched",
+      "field": "n",
+      "expected": "107",
+      "actual": 108
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 3,
+      "state": "not_matched",
+      "field": "up",
+      "expected": "55",
+      "actual": 56
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 3,
+      "state": "not_matched",
+      "field": "meanPct",
+      "expected": "374661295961196799/1070000000000000000",
+      "actual": 0.3494998179850772
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 3,
+      "state": "not_matched",
+      "field": "medianPct",
+      "expected": "647948164146861/2000000000000000",
+      "actual": 0.3019124141710461
+    },
+    {
+      "type": "label-counts",
+      "id": "pattern/shooting-star",
+      "horizon": 5,
+      "state": "matched"
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 5,
+      "state": "matched",
+      "field": "n",
+      "expected": "4",
+      "actual": 3
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 5,
+      "state": "matched",
+      "field": "down",
+      "expected": "1",
+      "actual": 0
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 5,
+      "state": "matched",
+      "field": "meanPct",
+      "expected": "15870595469208437/40000000000000000",
+      "actual": 0.6844924857895377
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 5,
+      "state": "matched",
+      "field": "medianPct",
+      "expected": "2976196340293169/5000000000000000",
+      "actual": 0.7928642220019766
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 5,
+      "state": "matched",
+      "field": "minPct",
+      "expected": "-932835820895539/2000000000000000",
+      "actual": 0.397614314115291
+    },
+    {
+      "type": "label-counts",
+      "id": "pattern/shooting-star",
+      "horizon": 5,
+      "state": "not_matched"
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 5,
+      "state": "not_matched",
+      "field": "n",
+      "expected": "105",
+      "actual": 106
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 5,
+      "state": "not_matched",
+      "field": "down",
+      "expected": "51",
+      "actual": 52
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 5,
+      "state": "not_matched",
+      "field": "meanPct",
+      "expected": "2269323212737593241/3500000000000000000",
+      "actual": 0.6378611176573588
+    },
+    {
+      "type": "descriptive-statistic",
+      "id": "pattern/shooting-star",
+      "horizon": 5,
+      "state": "not_matched",
+      "field": "medianPct",
+      "expected": "1295336787564827/12500000000000000",
+      "actual": 0.10171367110338725
+    },
+    {
+      "type": "label-counts",
+      "id": "pattern/shooting-star",
+      "horizon": 10,
+      "state": "matched"
+    },
+    {
+      "type": "label-counts",
+      "id": "pattern/shooting-star",
+      "horizon": 10,
+      "state": "not_matched"
+    },
+    {
+      "type": "label-counts",
+      "id": "pattern/shooting-star",
+      "horizon": 20,
+      "state": "matched"
+    },
+    {
+      "type": "label-counts",
+      "id": "pattern/shooting-star",
+      "horizon": 20,
+      "state": "not_matched"
+    }
+  ],
+  "newPriceLabelCalculations": 0,
+  "oldFiveDefinitionsExecuted": 0,
+  "newMarketAcquisitions": 0,
+  "numericTolerance": {
+    "absolute": 1e-10,
+    "relative": 1e-12,
+    "scope": "floating numeric summaries only; predicate states independently exact Fraction, mismatches retained"
+  }
+}

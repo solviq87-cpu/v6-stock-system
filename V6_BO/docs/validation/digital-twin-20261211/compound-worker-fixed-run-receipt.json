@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "operation": "single-private-real-CPU-disk-EIO-risk-HTTP-group",
+  "sourceCommit": "16df4ce334526788b43aaf95c09ec3e85d5c9f19",
+  "runId": "fixed",
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-plan.json",
+      "sha256": "3f2bfea3614886686341de8f72fe01a68dc93a68df0537a97d6bfbd735fd1461",
+      "bytes": 461046
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-result.json",
+      "sha256": "b502fe2ee60844b78dd57b6c86a23ff3774692b2ae74a5c2f97b536664bc5434",
+      "bytes": 22323
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed.stdout.log",
+      "sha256": "c7905a28eab0c6d0165e04308fdbd0b1bf9384a66736d8300e9dc541ac0619b6",
+      "bytes": 11018
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed.md",
+      "sha256": "e55ec8835a7870627a1bfd65c8634de78c69fcd5779d23c88672ea4233a8eb2a",
+      "bytes": 4859
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed.py",
+      "sha256": "eec5d50227a6f26f098a2b979351f4e91310efb8da9ca61843c5e2ec4d81d753",
+      "bytes": 17989
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-child-fixed.cjs",
+      "sha256": "99cc5ef7118e6f8fa2d36a587e6affc57cd6f62e5d9eac90b535927cc18492d8",
+      "bytes": 14896
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-preload.cjs",
+      "sha256": "0cebb9c56c25745b650f771c4aae5dcfc27dc2d35553be3564d1c7889d90a2d4",
+      "bytes": 5399
+    },
+    {
+      "path": "V6_BO/tests/helpers/worker-admission-fixture.js",
+      "sha256": "c815d31a31ae22a06ad806ce2f4991d26cb126cf807bb520730b63b7addf5194",
+      "bytes": 6573
+    },
+    {
+      "path": "V6_BO/tests/helpers/worker-admission-fixture-preload.cjs",
+      "sha256": "23c7b3a5cf2b7df32c3d82ff8fc12e562ec6a59852d219d1573d52314ec2eb10",
+      "bytes": 7242
+    },
+    {
+      "path": "V6_BO/tests/full-server-isolated-smoke.js",
+      "sha256": "1796a457eabbc6f0928e827d32e28c20c6005819f8dfcd4c869aeb42d1834596",
+      "bytes": 18090
+    },
+    {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73",
+      "bytes": 1753
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-preload.diff",
+      "sha256": "6b0adf91aad0fe06e5e2b6cb80fb85afb2ec4c7f0c2e19fdfc578201147c0962",
+      "bytes": 7196
+    }
+  ],
+  "privateRawLogsRepublished": false,
+  "sourceFilesUnchanged": true,
+  "newBusinessGroupRetries": 0,
+  "oldB31BenchmarkCalls": 0,
+  "marketAcquisitions": 0,
+  "realTrades": 0,
+  "realMessages": 0,
+  "productionOperations": 0,
+  "newFees": 0
+}

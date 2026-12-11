@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "operation": "read-only-preservation-of-actual-pre-service-runner-failure",
+  "runId": "baseline",
+  "sourceResultSha256": "4f25c8d4660d8f16e9fa161bdfa001ab937305272fd55c5c3bf85e25831ed580",
+  "sourceReceiptSha256": "67cb89c8e2a1fc77d7fe07506f75034ade4bbc9ecca21839ce00fabe20a1c475",
+  "actualRunnerExitCode": 1,
+  "timedOut": false,
+  "actualErrorCode": "MODULE_NOT_FOUND",
+  "actualErrorFirstLine": "Error: Cannot find module './compound-worker-preload'",
+  "cause": "tool omitted explicit .cjs extension; Node default extension resolution does not resolve this filename. Syntax-only parsing did not test module resolution. Not a server, strategy, source, storage or production fault.",
+  "sourceOrderEvidence": {
+    "requireOccurrence": "require('./compound-worker-preload').build(preloadRaw.toString())",
+    "beforeAnyFixtureServiceCall": true,
+    "privateChildrenRecordAbsent": true,
+    "privateInjectedPreloadAbsent": true
+  },
+  "actualExecution": {
+    "orchestratorAttempts": 1,
+    "privateServerStarts": 0,
+    "cpuWorkloadGroups": 0,
+    "preparedCacheWrites": 0,
+    "diskFaultAttempts": 0,
+    "riskHttpRequests": 0,
+    "oldB31BenchmarkCalls": 0,
+    "retries": 0
+  },
+  "noPrivateServerLogCreated": true,
+  "orchestratorStdoutBytes": 0,
+  "orchestratorStderrBytes": 1167,
+  "publicRawStderrReview": {
+    "containsOnlyModuleErrorAndProjectSourceStack": true,
+    "privateFixtureOrParentPathPresent": false,
+    "credentialOrAccountPayloadPresent": false,
+    "originalRawBytesPreservedWithoutPretendingSanitizedTextIsRaw": true
+  },
+  "fullRawPrivateCopies": [
+    {
+      "name": "orchestrator.stdout.raw",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "name": "orchestrator.stderr.raw",
+      "sha256": "f000330a26aea5dc1c7bb47a771902c78f76eb4a360c841a4e76e2e778ac2e43",
+      "bytes": 1167
+    }
+  ],
+  "minimumFutureToolRepairSuggestion": "explicit require(\"./compound-worker-preload.cjs\"); do not change frozen baseline code/result/plan. Any future run requires separately declared version/identity; none executed here.",
+  "currentFrozenToolChanged": false,
+  "compoundScenarioAccepted": false,
+  "original80RegistryChanged": false,
+  "newOriginalApiOrBusinessRunsByReview": 0
+}

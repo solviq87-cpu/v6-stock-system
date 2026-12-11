@@ -1,5 +1,6 @@
 import {h,button,field,section,empty,table,format,dateTime,downloadJSON,professionalDetails} from './ui.js';
 import {createPublishedResearch} from './published-research-view.mjs';
+import {createSealedResearchCatalogue} from './sealed-research-catalogue.mjs';
 import {similarCaseReadout} from './similar-case-readout.mjs';
 import {researchCutoffInput} from './product-workspaces.mjs';
 
@@ -67,6 +68,7 @@ export function renderEvolution(ctx){
  const at=h('input',{type:'datetime-local','aria-label':'历史时点（北京时间）'}),horizon=select([['1','1 个交易日'],['5','5 个交易日'],['20','20 个交易日'],['60','60 个交易日']],'5');
  at.step='.001';
  const published=createPublishedResearch(ctx,{getScope:()=>({symbol:symbol.value.trim(),asOf:at.value?Date.parse(at.value+'+08:00'):Date.now(),explicitCutoff:!!at.value})});
+ const sealed=createSealedResearchCatalogue(ctx,{getScope:()=>({symbol:symbol.value.trim(),asOf:at.value?Date.parse(at.value+'+08:00'):Date.now()})});
  const search=h('input',{type:'search',maxlength:120,placeholder:'代码、名称或风险原因','aria-label':'候选搜索'}),state=select(Object.entries(label).filter(([k])=>['all','selected','observe','upgraded','downgraded','rejected','reentered','invalidated','unknown'].includes(k)),'all'),group=select([['all','全部分组']],'all');
  state.setAttribute('aria-label','生命周期状态');group.setAttribute('aria-label','自选分组');horizon.setAttribute('aria-label','观察窗口');
  let data=null,draft=defaults(),revision=0,epoch=0,dirty=false,loaded=false,saving=false,pending=null,diagnostics=null;
@@ -92,7 +94,7 @@ export function renderEvolution(ctx){
   root.dataset.density=draft.density;
  }
  async function load({saved=false}={}){
-  published.refresh();
+  published.refresh();sealed.refresh();
   const turn=++epoch;status.textContent='读取截至所选时点的研究证据…';reload.disabled=true;
   try{
    const requested=query(),r=await ctx.api('/api/research/evolution?'+requested,{signal:ctx.signal});if(!current(turn))return;
@@ -142,7 +144,7 @@ export function renderEvolution(ctx){
   h('div',{class:'fy-toolbar'},button('个股 K 线与原证据',()=>{const code=symbol.value.trim();if(/^\d{6}$/.test(code))ctx.selectStock?.(code);else status.textContent='请选择六位证券代码。';},'quiet'),
    button('在原回测继续',()=>{const code=symbol.value.trim();ctx.navigate('lab','shortline-backtest'+(/^\d{6}$/.test(code)?'/'+code:''));},'quiet'),
    button('查看原结构化复盘',()=>{const code=symbol.value.trim();ctx.navigate('lab','shortline-review'+(/^\d{6}$/.test(code)?'/'+code:''));},'quiet')));
- root.append(controls,summary,details('我的布局与筛选模板',settings),published.node,panels);
+ root.append(controls,summary,details('我的布局与筛选模板',settings),published.node,sealed.node,panels);
  ctx.onStockSelection?.(({code})=>{
   if(ctx.signal?.aborted||!ctx.canEdit||!/^\d{6}$/.test(code||'')||code===symbol.value.trim())return;
   const follow=()=>{if(ctx.signal?.aborted||!ctx.canEdit)return;selectionNotice.replaceChildren();symbol.value=code;draft.selectedCode=code;void load();};
@@ -152,7 +154,7 @@ export function renderEvolution(ctx){
   else selectionNotice.replaceChildren(h('p',{},'联动证券已改变；当前输入与布局仍保留。'),button('切换研究到 '+code,follow,'quiet'));
  });
  for(const el of [symbol,at,horizon])el.addEventListener('change',()=>{
-  published.refresh();
+  published.refresh();sealed.refresh();
   epoch++;reload.disabled=false;diagnosticButton.disabled=exportButton.disabled=true;changed();
   status.textContent='查询条件已改变，请点击“刷新证据”。'+(data?'当前报告仍属于 '+(data.code||'未选择证券')+' · '+dateTime(data.asOf):'');
  });

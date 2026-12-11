@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "runId": "baseline",
+  "executionGitCommit": "35d289dbe65d01bbe082d6e9d2a1dcce553aa0b9",
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-plan.json",
+      "sha256": "b62dbcabe04f26f97fd60329b89bc00926890da6e5a8f91290a71e755ed4bab1",
+      "bytes": 5731
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-result.json",
+      "sha256": "40b50ae407bcd6b9b371528b0587862f132f128a738ad44bc0a7bd32c8d2c22a",
+      "bytes": 249419
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline.md",
+      "sha256": "2e151bed9fcab170ca7b1e1376aa2dc2cd740a519a1be661ea08102adc566462",
+      "bytes": 6435
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-result.json",
+      "sha256": "6b9f194f7eea6cba7b059417ee8bc7a8464e3f61161a800d4d02942c3bd95443",
+      "bytes": 413775
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-plan.json",
+      "sha256": "f78be9e38812747157febbffe53a9e6120ae0562c38e3bdfa25bb9c473e73331",
+      "bytes": 3720
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-independent.json",
+      "sha256": "488d34cdbb7616edf3eb3b381dc817c39b6bec8837274ca165df440f786a372b",
+      "bytes": 55881
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-run-receipt.json",
+      "sha256": "22060334cd202b4d2ff3779efff6b102eb7a2344b196ace08f4af6dbddeb3de5",
+      "bytes": 2315
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-public.json",
+      "sha256": "ea77eb0ef50564d0155415db592f03e91dfacb6769647eed3cb7664527c78986",
+      "bytes": 648462
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+      "sha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+      "bytes": 40538
+    },
+    {
+      "path": "V6_BO/myrules.js",
+      "sha256": "d5a6516d64821bc258e69800a4fb04ab3a7c410db1f9afb404d91e68720a2528",
+      "bytes": 19627
+    },
+    {
+      "path": "V6_BO/analysis.js",
+      "sha256": "31cbd2f7d8d3d8cd95dbe626348270acbf9712fb134daa0de6bba16bebb68e72",
+      "bytes": 128435
+    },
+    {
+      "path": "V6_BO/src/core/native-pattern-receipt.js",
+      "sha256": "dca5e68f6c156270ac29362b69fbe47b6ab06ac8bd60257297c2018d9df2feff",
+      "bytes": 2580
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.py",
+      "sha256": "82c43965ff680f52a73a3a872198f37819c2583d2764b5c2ebba06392f556c4a",
+      "bytes": 20565
+    },
+    {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73",
+      "bytes": 1753
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation.cjs",
+      "sha256": "b5b8740a563e3033cd1848fbb20de3366fe069b80fe5212eb80471cec513f9d2",
+      "bytes": 5836
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation.py",
+      "sha256": "4aa9d2f711ae83bcc07fb9f57f17659db77867f6edeec6bf365379cb4afc47c2",
+      "bytes": 18932
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline.stdout.log",
+      "sha256": "cfcc11842e4db051afe6e2d9d8b30613a69e985c96313d6289072114e27f10a0",
+      "bytes": 152271
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.json",
+      "sha256": "a2a79602d4500c701f827600e9477e05a691fc3119bc5f089de39aab2e6f8971",
+      "bytes": 768
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent-run.json",
+      "sha256": "786c150c0e4ac20ac9009400dce4cc7a61e8c8f51eec76fe2158d68024e7116d",
+      "bytes": 884
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.stdout.log",
+      "sha256": "dbab14b414f2a2e0ac9195402abb5ce9cdcf3c18e35c638efa565eb2e9f0cbc3",
+      "bytes": 131
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ],
+  "mainNodeRuns": 1,
+  "independentPythonRuns": 1,
+  "oldBaselineCalls": 0,
+  "oldFiveTargetFunctionCalls": 0,
+  "newPriceLabelCalculations": 0,
+  "marketAcquisitions": 0,
+  "formalTrainingRuns": 0,
+  "independentMatureFormalEffectSamples": 0,
+  "canTrade": false,
+  "canNotify": false,
+  "rawPricesOrPrivateDataRepublished": false
+}

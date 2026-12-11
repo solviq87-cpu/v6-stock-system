@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "kind": "actual-three-fresh-child-source-identity-audit-not-core-fix",
+  "sourceCommit": "47bc3e4e3c0c8d7b315d8cd0f853b9ddd904a983",
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-plan.json",
+      "bytes": 187994,
+      "sha256": "a0ebd158df17297772e9d0d9551f68b630e2b2d042fcf13511585e574cd11ab0"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-result.json",
+      "bytes": 18512,
+      "sha256": "f9c4b385195bc63ca3fe351b125a68cb178aa90ec86b5fa818d0ae5bfe34dfc0"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-child.cjs",
+      "bytes": 4976,
+      "sha256": "7489db87b1a3e6e0559eb9f8e682f253d92891caec411577cb08129f1aa78982"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit.py",
+      "bytes": 13139,
+      "sha256": "4d8e8a8b9d080d102cfc321a7bb0d6f0e3534f5a33496b999c3b0cc0b59fab18"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-baseline.stdout.log",
+      "bytes": 3119,
+      "sha256": "696080d55bf3a5307f295463c7dec485a7838e94936417e73ef7e9f994ac3862"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-baseline.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-analysis-comment.stdout.log",
+      "bytes": 3463,
+      "sha256": "f0d707a7e10e00541ed712782c76ee739b92b9ad2a9b78479236277991ab9647"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-analysis-comment.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-myrules-comment-control.stdout.log",
+      "bytes": 3090,
+      "sha256": "67537c39bd28d53bb21efee730c9d53067e277fdcbbfb0764aa98980206f6027"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-myrules-comment-control.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "repositorySourcesUnchanged": true,
+  "privateOriginalAndMarkerSourceBytesRetained": true,
+  "canTrade": false,
+  "canNotify": false
+}

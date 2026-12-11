@@ -1,0 +1,578 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "fdf0ee3bd6cd9575ab8a0b7f371a976729226d1d",
+  "exitCode": 0,
+  "timedOut": false,
+  "elapsedSecondsWholeChild": 0.10458458900029655,
+  "postExitRusage": {
+    "maxRssKiB": 38452,
+    "userSeconds": 0.064311,
+    "systemSeconds": 0.042793
+  },
+  "parseError": null,
+  "privateOriginalOutputs": [
+    {
+      "role": "original.stdout.json",
+      "bytes": 21089,
+      "sha256": "72186da4ac5244347bf04d5fea5f0cf4993f0ded32315d0eff1ad4bab6f25f55",
+      "gzipSha256": "594c54026db343b92e13434c7d25477af86a3268491f0c2aa4e11cc2370b3c7c"
+    },
+    {
+      "role": "original.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzipSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    }
+  ],
+  "actual": {
+    "schemaVersion": 1,
+    "classification": "pure-simulated-extraordinary-admitted-fee-cash-boundary-not-market-return",
+    "calls": {
+      "native": 1,
+      "positionLedger": 1
+    },
+    "admission": {
+      "feeSchedules": {
+        "accepted": true
+      },
+      "nativeConfig": {
+        "accepted": true,
+        "allocationPct": 1,
+        "minCommission": 5,
+        "feeScheduleMinimum": 2000
+      }
+    },
+    "input": {
+      "symbol": "600001",
+      "bars": 44,
+      "dates": [
+        "2026-01-05",
+        "2026-01-06",
+        "2026-01-07",
+        "2026-01-08",
+        "2026-01-09",
+        "2026-01-12",
+        "2026-01-13",
+        "2026-01-14",
+        "2026-01-15",
+        "2026-01-16",
+        "2026-01-19",
+        "2026-01-20",
+        "2026-01-21",
+        "2026-01-22",
+        "2026-01-23",
+        "2026-01-26",
+        "2026-01-27",
+        "2026-01-28",
+        "2026-01-29",
+        "2026-01-30",
+        "2026-02-02",
+        "2026-02-03",
+        "2026-02-04",
+        "2026-02-05",
+        "2026-02-06",
+        "2026-02-09",
+        "2026-02-10",
+        "2026-02-11",
+        "2026-02-12",
+        "2026-02-13",
+        "2026-02-24",
+        "2026-02-25",
+        "2026-02-26",
+        "2026-02-27",
+        "2026-03-02",
+        "2026-03-03",
+        "2026-03-04",
+        "2026-03-05",
+        "2026-03-06",
+        "2026-03-09",
+        "2026-03-10",
+        "2026-03-11",
+        "2026-03-12",
+        "2026-03-13"
+      ],
+      "source": "simulated",
+      "allStatusAndOHLCVConstructed": true,
+      "calendarSha256": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+      "calendarFirstObservedAt": "2026-11-12T20:05:22.551912Z",
+      "calendarAuthenticated": false,
+      "historySha256": "6af3ff1f06b5a0fefded62dab3d1d9877169c45477f06b299f833276b3d318fd",
+      "signalsSha256": "e5aa00e98562b04a1f6a97ae0b9b9cfc1ce60ed6d6e39a750e91ba1a5195745a",
+      "configSha256": "bf1917456c7d284656048bc0ae74dbfff037505cd6906b9aecc40ebbfeb11667",
+      "feeSchedules": [
+        {
+          "version": "synthetic-extraordinary-minimum-v1",
+          "effectiveFrom": "2026-01-05",
+          "feeBps": 0,
+          "minFee": 2000,
+          "sellTaxBps": 0,
+          "transferBps": 0
+        }
+      ]
+    },
+    "mapping": {
+      "commonInitialCash": 3000,
+      "commonPrice": 10,
+      "commonLotSize": 100,
+      "commonIntentDay": "2026-02-25",
+      "expectedBuyDay": "2026-02-26",
+      "firstExitDay": "2026-02-27",
+      "native": "fourteen synthetic pass at index31; allocationPct=1 is fraction of prior equity; all other families no signal",
+      "positionLedger": "selector only index31; one slot divides all cash, holdDays1; explicit end43",
+      "differentModelDefaults": "native maxDrawdownPct20/stopLossPct.08 retained; ledger risk defaults null; no later buy intent, neither can make a sell bypass fee check"
+    },
+    "cases": [
+      {
+        "id": "native",
+        "returned": true,
+        "orders": [
+          {
+            "side": "buy",
+            "status": "filled",
+            "reason": "previous-session-native-pass",
+            "price": 10,
+            "date": "2026-02-26",
+            "quantity": 100,
+            "fee": 2000,
+            "gross": 1000
+          },
+          {
+            "side": "sell",
+            "status": "blocked",
+            "reason": "成交费用超过所得及可用现金，拒绝透支",
+            "date": "2026-02-27"
+          },
+          {
+            "side": "sell",
+            "status": "blocked",
+            "reason": "成交费用超过所得及可用现金，拒绝透支",
+            "date": "2026-03-02"
+          },
+          {
+            "side": "sell",
+            "status": "blocked",
+            "reason": "成交费用超过所得及可用现金，拒绝透支",
+            "date": "2026-03-03"
+          },
+          {
+            "side": "sell",
+            "status": "blocked",
+            "reason": "成交费用超过所得及可用现金，拒绝透支",
+            "date": "2026-03-04"
+          },
+          {
+            "side": "sell",
+            "status": "blocked",
+            "reason": "成交费用超过所得及可用现金，拒绝透支",
+            "date": "2026-03-05"
+          },
+          {
+            "side": "sell",
+            "status": "blocked",
+            "reason": "成交费用超过所得及可用现金，拒绝透支",
+            "date": "2026-03-06"
+          },
+          {
+            "side": "sell",
+            "status": "blocked",
+            "reason": "成交费用超过所得及可用现金，拒绝透支",
+            "date": "2026-03-09"
+          },
+          {
+            "side": "sell",
+            "status": "blocked",
+            "reason": "成交费用超过所得及可用现金，拒绝透支",
+            "date": "2026-03-10"
+          },
+          {
+            "side": "sell",
+            "status": "blocked",
+            "reason": "成交费用超过所得及可用现金，拒绝透支",
+            "date": "2026-03-11"
+          },
+          {
+            "side": "sell",
+            "status": "blocked",
+            "reason": "成交费用超过所得及可用现金，拒绝透支",
+            "date": "2026-03-12"
+          },
+          {
+            "side": "sell",
+            "status": "blocked",
+            "reason": "成交费用超过所得及可用现金，拒绝透支",
+            "date": "2026-03-13"
+          }
+        ],
+        "filledOrders": 1,
+        "feesPaid": 2000,
+        "finalCash": 0,
+        "negativeCashObserved": false,
+        "positions": [
+          {
+            "symbol": "600001",
+            "quantity": 100,
+            "costBasis": 3000
+          }
+        ],
+        "cashRows": [
+          {
+            "date": "2026-02-25",
+            "cash": 3000
+          },
+          {
+            "date": "2026-02-26",
+            "cash": 0
+          },
+          {
+            "date": "2026-02-27",
+            "cash": 0
+          },
+          {
+            "date": "2026-03-02",
+            "cash": 0
+          },
+          {
+            "date": "2026-03-03",
+            "cash": 0
+          },
+          {
+            "date": "2026-03-04",
+            "cash": 0
+          },
+          {
+            "date": "2026-03-05",
+            "cash": 0
+          },
+          {
+            "date": "2026-03-06",
+            "cash": 0
+          },
+          {
+            "date": "2026-03-09",
+            "cash": 0
+          },
+          {
+            "date": "2026-03-10",
+            "cash": 0
+          },
+          {
+            "date": "2026-03-11",
+            "cash": 0
+          },
+          {
+            "date": "2026-03-12",
+            "cash": 0
+          },
+          {
+            "date": "2026-03-13",
+            "cash": 0
+          }
+        ],
+        "cashReconstructedFromFilledGrossAndFees": 0,
+        "cashConservationMatches": true,
+        "fullReportSha256": "e28dde6b12c7d0b0c89004d24daba38d1fadfbc2374114a2fbe65acaf07b5fc2",
+        "fullReportStoredPrivately": true,
+        "returnsAndPnlPublished": false
+      },
+      {
+        "id": "position-ledger",
+        "returned": false,
+        "error": {
+          "name": "Error",
+          "message": "前日净值风控输入无效"
+        }
+      }
+    ],
+    "loadedSources": [
+      {
+        "path": "V6_BO/src/core/a-share-calendar.js",
+        "sha256": "10ada82f03f7703f9d152ebaedd7fc05e7da508469d01bdd9e625a1c38135a10",
+        "bytes": 5416
+      },
+      {
+        "path": "V6_BO/src/core/a-share-price-limit.js",
+        "sha256": "b278889dd40abfa1d5988bbb343c50466668c2ddc27b4c71079df24df6af1dfc",
+        "bytes": 5134
+      },
+      {
+        "path": "V6_BO/src/core/account-process-lock.js",
+        "sha256": "a23e77b6ba8d7152dc64314b4439e69fe1576f670ea6a06f74d2bf3aff96bb29",
+        "bytes": 2543
+      },
+      {
+        "path": "V6_BO/src/core/bounded-evidence-json.js",
+        "sha256": "fc54054ee5034b4c909f448b6c5bd8c0b35f6c8366626a4e302f3b9364d69a30",
+        "bytes": 3544
+      },
+      {
+        "path": "V6_BO/src/core/common-entry-risk.js",
+        "sha256": "a253e77ecf96ea2fb1fafa3548630108741040fb9d617fea8e323c2a85094036",
+        "bytes": 5745
+      },
+      {
+        "path": "V6_BO/src/core/corporate-actions.js",
+        "sha256": "18665555895f07518726cfbeb72ca7c5bab547275062690c26881c72907a0c25",
+        "bytes": 2236
+      },
+      {
+        "path": "V6_BO/src/core/corporate-settlements.js",
+        "sha256": "63206b52ff2b8d9e2b310c0cc3399f9ebad11391685f05479f36ed798ca4ada1",
+        "bytes": 9847
+      },
+      {
+        "path": "V6_BO/src/core/execution-risk.js",
+        "sha256": "7b887aa586fcfa71a7688f9a2b46ede541abb19e1ee8a1e1a10843cd1a3adb51",
+        "bytes": 1685
+      },
+      {
+        "path": "V6_BO/src/core/fayo-institutional-review.js",
+        "sha256": "583ab3e3b530b6ab4336392b749e612d1fbcc7cd877a77a2c25641f989b69343",
+        "bytes": 8534
+      },
+      {
+        "path": "V6_BO/src/core/historical-execution-price-basis.js",
+        "sha256": "280bea6b70bf024e6b4570db72cb825459852ef356ee26af10f3126be2dae38f",
+        "bytes": 2524
+      },
+      {
+        "path": "V6_BO/src/core/historical-universe.js",
+        "sha256": "741d5f1a484cb58ba494fc75339cfe72b7649c0d784c67e619bf8889ea982006",
+        "bytes": 10641
+      },
+      {
+        "path": "V6_BO/src/core/historical-validation.js",
+        "sha256": "62736d154c053f8c6c9a7b9d29917b6b7abc702a2121c2e59437f4ca5b71a8de",
+        "bytes": 9131
+      },
+      {
+        "path": "V6_BO/src/core/independent-strategy-attribution.js",
+        "sha256": "1b04cbc23c112e6247bb4f1f2167f270408f2fa187b202ad3cc3da7a32c01101",
+        "bytes": 15807
+      },
+      {
+        "path": "V6_BO/src/core/market-evidence-quality.js",
+        "sha256": "1cca78660fc28a6d9e7a99c565619fc66cb07712f105286ab80b815df81cbf73",
+        "bytes": 3819
+      },
+      {
+        "path": "V6_BO/src/core/market-regime.js",
+        "sha256": "772489e65153b817a28b7b6b8b51058bd76fb78e7a63b2384df61d65dfe33f87",
+        "bytes": 3328
+      },
+      {
+        "path": "V6_BO/src/core/multi-strategy-engine.js",
+        "sha256": "54d5a85c69c3da72d533552918dc582f3ac828f84b278b42271bdf725407a1fa",
+        "bytes": 3661
+      },
+      {
+        "path": "V6_BO/src/core/observed-market-timing.js",
+        "sha256": "64f2fd4dd5246f4d4e505cede2e6149fb484f99fc0f66bc0e4245bd9efddc42e",
+        "bytes": 5854
+      },
+      {
+        "path": "V6_BO/src/core/optional-research-view.js",
+        "sha256": "72daf964cbba21567759d554e70bf05df651f6666aba66f2b7c87d86ff2d0eed",
+        "bytes": 4463
+      },
+      {
+        "path": "V6_BO/src/core/paper-account-ledger.js",
+        "sha256": "fab806a206f961fcca2820cb9b79024de9b185390a3c80d3154dff072ded06d4",
+        "bytes": 12054
+      },
+      {
+        "path": "V6_BO/src/core/paper-fill-evidence.js",
+        "sha256": "d430d2e53daff8967fda7367e155cf8d83d7ac83aa3b47d0a80a3672a6c7361f",
+        "bytes": 7412
+      },
+      {
+        "path": "V6_BO/src/core/paper-input-provenance.js",
+        "sha256": "fcf8c2b761834d86cbfb15b00b9b2af6846571907cb0f2a58d487e4f0ef0484f",
+        "bytes": 7902
+      },
+      {
+        "path": "V6_BO/src/core/performance-statistics.js",
+        "sha256": "1912ebeb95265f44f6c67bd312126a04d21ba006279f72fac52965d7244a484a",
+        "bytes": 3214
+      },
+      {
+        "path": "V6_BO/src/core/portfolio-risk-gate.js",
+        "sha256": "f7f2404c3da8ee740204b86626568be3723028ef2c87a8f1872f86d079cbfd04",
+        "bytes": 2020
+      },
+      {
+        "path": "V6_BO/src/core/process-file-lock.js",
+        "sha256": "8481786e450c12abdb3d141a86accbc8cc8c0ef4f3719093cc5c7ce3aaae33fa",
+        "bytes": 3468
+      },
+      {
+        "path": "V6_BO/src/core/strategy-engine.js",
+        "sha256": "ea4fd27d8ac5044088da462a782060328eca7bfc99e229303b7f41acef6243b9",
+        "bytes": 4554
+      },
+      {
+        "path": "V6_BO/src/core/strategy-portfolio-lab.js",
+        "sha256": "fa1ccc54df71ffe9582d47f10dfe4221e8ea287137a80372dbc23748b65324ea",
+        "bytes": 34872
+      },
+      {
+        "path": "V6_BO/src/core/trading-fees.js",
+        "sha256": "c7b73f8c91aef8f68eaa9b268f085d71d0b1f9acde844d9648149cb7f594b94c",
+        "bytes": 7559
+      },
+      {
+        "path": "V6_BO/src/strategy/a-share-patterns.js",
+        "sha256": "ec88ccc11f221bbca8df725d2b56ce9311828f82fb688325ef0ddbaa88803398",
+        "bytes": 11318
+      },
+      {
+        "path": "V6_BO/src/strategy/extended-factor-engine.js",
+        "sha256": "e9e62b44af814708905f585bf19aafa727119db42fb4571c5de352aa0afae22d",
+        "bytes": 6972
+      },
+      {
+        "path": "V6_BO/src/strategy/feed-quality.js",
+        "sha256": "763b3568ab1ded56a570745bb5582a6c4fdb5546a8404261b25ac94bb253a4df",
+        "bytes": 8062
+      },
+      {
+        "path": "V6_BO/src/strategy/historical-indicators.js",
+        "sha256": "5c868e860ab3bdc771e1010a0675468af3730c04b37ca840e7c0262d54e8ffe7",
+        "bytes": 6402
+      },
+      {
+        "path": "V6_BO/src/strategy/historical-session.js",
+        "sha256": "eb841fc765fa98b7834d69b36c62c242d1bee8a57825be21829d0564ced37bd9",
+        "bytes": 9049
+      },
+      {
+        "path": "V6_BO/src/strategy/holdout-backtest.js",
+        "sha256": "1b088076c715342ad91c80b638715220acff657824686f6e3f8491615383b218",
+        "bytes": 808
+      },
+      {
+        "path": "V6_BO/src/strategy/issuer-event-linkage.js",
+        "sha256": "49b8cad0f3018f3b444a0206294e10078f4bddf5d398023697fe419c9a7d312e",
+        "bytes": 17334
+      },
+      {
+        "path": "V6_BO/src/strategy/kline-bar-validation.js",
+        "sha256": "5ada64143203ce9d66483034f0110398c2f9d301c0e4de9c9bd092a3596c1b17",
+        "bytes": 3536
+      },
+      {
+        "path": "V6_BO/src/strategy/limit-ladder-engine.js",
+        "sha256": "ed957cca63c6f96ab60e43d6b874895377ae3819d67ffc2ed474d99fd907eb9f",
+        "bytes": 220
+      },
+      {
+        "path": "V6_BO/src/strategy/market-sector-pattern-linkage.js",
+        "sha256": "85261051bc9fd4edb31b25317c0efb47567548e2d5965432f73332ec8bfcf1d0",
+        "bytes": 7556
+      },
+      {
+        "path": "V6_BO/src/strategy/market-sector-resilience.js",
+        "sha256": "b6846af39d4b8b1bb52ff50167d14dd7c96c14486c185b5b0bdeff08cb6133cf",
+        "bytes": 5363
+      },
+      {
+        "path": "V6_BO/src/strategy/model-features.js",
+        "sha256": "0ae39307b545963521176aac79ba6f4d676d14ab022793ed2159406af4aa372c",
+        "bytes": 1277
+      },
+      {
+        "path": "V6_BO/src/strategy/position-ledger-backtest.js",
+        "sha256": "71a4e83248a1779e0d6d0aceb86624c2e67dab3b4274d0866ee38e35c24cab13",
+        "bytes": 14307
+      },
+      {
+        "path": "V6_BO/src/strategy/research-context-evidence.js",
+        "sha256": "d139c0029aa2733e20cfdd2c3543736a46861fe92e467ef83c2a7e51c54bb210",
+        "bytes": 9490
+      },
+      {
+        "path": "V6_BO/src/strategy/research-playbook-engine.js",
+        "sha256": "3f93a0eba2fc9ae93487296e33fe78af66e12cf064318b4df7006d58a3c057d9",
+        "bytes": 3544
+      },
+      {
+        "path": "V6_BO/src/strategy/research-v2-limit-ladder-engine.js",
+        "sha256": "617e6daf3d7911b66365978c9fe9775711d305fcd46f29cad8019eb47896d589",
+        "bytes": 7584
+      },
+      {
+        "path": "V6_BO/src/strategy/research-v2-position-ledger-backtest.js",
+        "sha256": "d58d5bb29fb456971bec7852e95601532f7211f43d18e623782628fb3a08c254",
+        "bytes": 18284
+      },
+      {
+        "path": "V6_BO/src/strategy/research-v2-research-playbook-engine.js",
+        "sha256": "6fdcf82d682be835ccb816ea024c2d26d7f677dcd5c81acdafead421fc3d6814",
+        "bytes": 3962
+      },
+      {
+        "path": "V6_BO/src/strategy/research-v2-strategy-service.js",
+        "sha256": "b1a93a703ba56a7d5151f0c36bd7fcc47378fea0994caae1688289908c69d38d",
+        "bytes": 2460
+      },
+      {
+        "path": "V6_BO/src/strategy/research-v2-universe-scanner.js",
+        "sha256": "e63f6f15397b4adfc0ed76f4e74fecc7294f0e3f167639f36421a9108f896f0b",
+        "bytes": 6363
+      },
+      {
+        "path": "V6_BO/src/strategy/risk-filter.js",
+        "sha256": "b5a9fdc37efd687beb35ec8f33f127bf552c63335a0f0c359985aa2be80b4f9d",
+        "bytes": 4034
+      },
+      {
+        "path": "V6_BO/src/strategy/signal-pool-lifecycle.js",
+        "sha256": "bfa0003ebdba39ef6317546398fd9d2af6fdbcc46fe5dd7b6f1657862392f717",
+        "bytes": 12405
+      },
+      {
+        "path": "V6_BO/src/strategy/snapshot-normalizer.js",
+        "sha256": "ed1b688a2bff36e2ca5868ef0522dd41115cfff92a189ffbbf0dff5173cbe83f",
+        "bytes": 3167
+      },
+      {
+        "path": "V6_BO/src/strategy/strategy-input-provenance.js",
+        "sha256": "2fec3a17246447865b8783c926c32524fda62e7638bb75e0dc290dcdc6e6c7af",
+        "bytes": 2893
+      },
+      {
+        "path": "V6_BO/src/strategy/strategy-service.js",
+        "sha256": "9a2141da7823db635440bbab3da24da29f81feafe9d5ae77ffb83336b2a363cf",
+        "bytes": 5605
+      },
+      {
+        "path": "V6_BO/src/strategy/universe-scanner.js",
+        "sha256": "bd392e9ef786722edfbe4be3a1cd4b4fe7bfde16576fe8165cfc628304811067",
+        "bytes": 6204
+      },
+      {
+        "path": "V6_BO/strategies/extended-factor-pack.json",
+        "sha256": "2b0859d98244678dbef202be1f0badbd8cec17c100c22a57bd52d823ec27703e",
+        "bytes": 2583
+      },
+      {
+        "path": "V6_BO/strategies/research-playbooks.json",
+        "sha256": "7e86fdcd7dd0c4aadb8bcb0b2ccbebb225d721b370759ddc423ea201d9a1b751",
+        "bytes": 3664
+      }
+    ],
+    "inputUnchanged": true,
+    "canTrade": false,
+    "canNotify": false,
+    "realMarketOrRateCertified": false,
+    "coreFixed": false,
+    "noAutomaticRetry": true
+  },
+  "afterSourceSnapshot": {
+    "files": 697,
+    "sha256": "9df6efe964d39f3d94587696146b3af5e2346f03e240e6cbe0634503cab2e692"
+  },
+  "sourceFilesUnchanged": true,
+  "newRealAccountWrites": 0,
+  "productionChanged": false,
+  "coreFixed": false
+}

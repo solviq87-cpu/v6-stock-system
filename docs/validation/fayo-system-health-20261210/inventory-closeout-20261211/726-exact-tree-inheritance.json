@@ -1,0 +1,10 @@
+{
+  "pr": 726,
+  "head": "4d2acf0c7f0bbee5c6494a9a892692ac2604735d",
+  "sourceTree": "2ed1af202c65bab813721e42e6eec7bd522ff464",
+  "successor": "c801988e25dc5d3052a1321cf3ae8d46aab276f9",
+  "successorTree": "2ed1af202c65bab813721e42e6eec7bd522ff464",
+  "wholeTreeEqual": true,
+  "successorInDev": true,
+  "verdict": "already-integrated-entire-tracked-tree; later security changes retained"
+}

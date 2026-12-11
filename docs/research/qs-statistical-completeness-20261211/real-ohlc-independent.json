@@ -4,6 +4,8 @@
   "implementation": "Python stdlib statistics/math + all ordered close pairs",
   "inputSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67",
   "returnObservations": 119,
+  "resultSha256": "0a5700e97c49a2931c25540afcfb0721f12a1e292ffbff4c517a9ffa048eaded",
+  "resultBytes": 22355,
   "varianceAbsoluteDeltas": {
     "parkinson": 8.131516293641283e-20,
     "garmanKlass": 1.8973538018496328e-19,

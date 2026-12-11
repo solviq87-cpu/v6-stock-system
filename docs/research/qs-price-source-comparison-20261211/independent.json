@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "researchId": "QS-PRICE-SOURCE-01",
+  "status": "arithmetic-reproduced-on-supplied-archive",
+  "resultSha256": "7f2d27eb74445ca098c27d1ea30e252a71abc170c5fd496d4e1b7ced41bcce29",
+  "resultBytes": 36720,
+  "planSha256": "a41dc2c6091dbdd9cce15c5ec60d03ea742ecdbbe84216a38fd0aa81981b1115",
+  "sourceAuditSha256": "a7cdc6ddf4148677b9811496ccb66a20023b5219af5ca64d130cf29898f7407d",
+  "method": "Python Decimal original source text (precision 50); exact equality/sign classification; independent Type-7 absolute/relative summaries",
+  "sourceSha256": {
+    "docs/validation/fayo-strategy-comparison-20261128/history.json": "f63d4657effefad28c0dbd4a864bf93dbde65c31df82b449edea9d464d203ba5",
+    "docs/validation/fayo-strategy-comparison-20261128/source-receipt.json": "042fd41c068be02d11110510239b1e507fc8385e65c13619867fb760dd490e5a",
+    "docs/validation/fayo-intelligence-quality-20261130/live-intake/history-response.json": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b",
+    "docs/validation/fayo-intelligence-quality-20261130/live-intake/receipt.json": "d7f00861665ef25bf343cb4f75d5d02ca0e9e96b7537dd16885e417698449574",
+    "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+    "SinaDecodedResponse": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+    "TencentDecompressedAnalysis": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67"
+  },
+  "normalizationOhlcDifferences": {
+    "sina": {
+      "open": 0,
+      "high": 0,
+      "low": 0,
+      "close": 0
+    },
+    "tencent": {
+      "open": 0,
+      "high": 0,
+      "low": 0,
+      "close": 0
+    }
+  },
+  "commonDates": 119,
+  "fieldComparisons": 476,
+  "exactCounts": {
+    "open": {
+      "equalDates": 119,
+      "differentDates": 0,
+      "tencentHigher": 0,
+      "tencentLower": 0
+    },
+    "high": {
+      "equalDates": 119,
+      "differentDates": 0,
+      "tencentHigher": 0,
+      "tencentLower": 0
+    },
+    "low": {
+      "equalDates": 119,
+      "differentDates": 0,
+      "tencentHigher": 0,
+      "tencentLower": 0
+    },
+    "close": {
+      "equalDates": 119,
+      "differentDates": 0,
+      "tencentHigher": 0,
+      "tencentLower": 0
+    }
+  },
+  "unmatchedEndpoints": {
+    "sina": [
+      "2026-06-04"
+    ],
+    "tencent": [
+      "2026-11-30"
+    ]
+  },
+  "absoluteCnyTolerance": 1e-12,
+  "absoluteRelativePctTolerance": 1e-10,
+  "maximumAbsoluteCnyError": 0.0,
+  "maximumAbsoluteRelativePctError": 0.0,
+  "derivedNumericValuesChecked": 976,
+  "largestDifferenceReferenceMeaning": "first chronological date among maximum ties; with all-zero differences this is not a uniquely worst or erroneous day",
+  "volumeSourceComparisonRecomputed": false,
+  "capacityStudyRecomputed": false,
+  "sourceIndependentlyAuthenticated": false,
+  "feedIndependenceCertified": false,
+  "supplierFinalityCertified": false,
+  "revisionHistoryCertified": false,
+  "historicalDailyAvailabilityCertified": false,
+  "exchangeCalendarCertified": false,
+  "independentEffectSamples": 0,
+  "causalEffectVerified": false,
+  "strategyReturnCertified": false,
+  "networkCalls": 0,
+  "canTrade": false,
+  "canNotify": false
+}

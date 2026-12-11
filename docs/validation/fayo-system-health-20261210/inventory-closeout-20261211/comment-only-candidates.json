@@ -1,0 +1,77 @@
+[
+  {
+    "pr": 731,
+    "head": "e04f70d656027a51a379dd0261c9a732882621fd",
+    "base": "83cf5863fc38321de7790a8946da91c72a3d73bb",
+    "paths": [
+      "V6_BO/src/core/market-data-quality.js",
+      "V6_BO/src/core/market-failover.js",
+      "V6_BO/src/core/market-feed-consensus.js",
+      "V6_BO/src/core/public-market.js",
+      "docs/fayo-ai-v2/checkpoint.json"
+    ],
+    "checks": [
+      {
+        "path": "V6_BO/src/core/market-data-quality.js",
+        "rawChanged": true,
+        "executableTokensUnchanged": true
+      },
+      {
+        "path": "V6_BO/src/core/market-failover.js",
+        "rawChanged": true,
+        "executableTokensUnchanged": true
+      },
+      {
+        "path": "V6_BO/src/core/market-feed-consensus.js",
+        "rawChanged": true,
+        "executableTokensUnchanged": true
+      },
+      {
+        "path": "V6_BO/src/core/public-market.js",
+        "rawChanged": true,
+        "executableTokensUnchanged": true
+      }
+    ],
+    "allExecutableChangesAreComments": true
+  },
+  {
+    "pr": 733,
+    "head": "c7365f173738911fc15c569266c2723ccf5540fb",
+    "base": "653eccaa51b28a3b85a48b3b9e50e51b38e1ef18",
+    "paths": [
+      "V6_BO/src/core/market-data-evidence.js",
+      "docs/fayo-ai-v2/checkpoint.json"
+    ],
+    "checks": [
+      {
+        "path": "V6_BO/src/core/market-data-evidence.js",
+        "rawChanged": true,
+        "executableTokensUnchanged": true
+      }
+    ],
+    "allExecutableChangesAreComments": true
+  },
+  {
+    "pr": 736,
+    "head": "f23ecd01a4eca9abbde0e16d130c0b2f50191fb1",
+    "base": "20c80c920a43c932cf6eb4f7b2848e4e9784a2b4",
+    "paths": [
+      "V6_BO/src/core/market-snapshot-quote-time.js",
+      "V6_BO/src/core/public-quote-redirect-policy.js",
+      "docs/fayo-ai-v2/checkpoint.json"
+    ],
+    "checks": [
+      {
+        "path": "V6_BO/src/core/market-snapshot-quote-time.js",
+        "rawChanged": true,
+        "executableTokensUnchanged": true
+      },
+      {
+        "path": "V6_BO/src/core/public-quote-redirect-policy.js",
+        "rawChanged": true,
+        "executableTokensUnchanged": true
+      }
+    ],
+    "allExecutableChangesAreComments": true
+  }
+]
