@@ -143,7 +143,8 @@ export function createDecisionHome(ctx,brief=null,{detachedBrief=false}={}){
  const executionBar=h('div',{class:'fy-decision-execution'},h('strong',{},'今日执行清单'),checklist);
  const heroSummary=h('summary',{},'市场判断与完整依据'),heroSlot=brief&&!detachedBrief?h('details',{class:'fy-details fy-brief-hero-slot',open:true},heroSummary,brief.hero):null;let heroChosen=false,heroPlans=null;heroSummary.addEventListener('click',()=>{heroChosen=true;});
  const host=h('section',{class:brief?'fy-decision-board fy-brief-board':'fy-decision-board','aria-label':'今日作战台'},
-  brief&&!detachedBrief ? null : h('header',{},h('div',{},h(detachedBrief?'h2':'h1',{},detachedBrief?'后台正式决策与多策略共振':'今日作战台')),count),
+  brief&&!detachedBrief ? null : h('header',{},h('div',{},h(detachedBrief?'h2':'h1',{},detachedBrief?'后台正式决策与多策略共振':'今日作战台')),
+   h('div',{class:'fy-decision-time-summary'},count,detachedBrief?brief?.overview?.querySelector?.('.fy-brief-times'):null)),
   heroSlot || (brief?null:weather),cards,executionBar,detachedBrief?null:brief?.overview,detachedBrief?null:brief?.review,detachedBrief?null:brief?.account,executionProof,coverage,rules,links,queries);
  let board=null,lastDay='',readError='',restoredCards=false,execution=null;
  const history=new Map(),pending=new Set();

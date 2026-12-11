@@ -105,6 +105,14 @@ const server=http.createServer((req,res)=>{
   assert.equal(await left.getByRole('button',{name:'风险哨兵 · 移除',exact:true}).count(),0);
   assert.ok(Object.keys(writes[0]).every(k=>['expectedRevision','workbenchLayout'].includes(k)));
   report.checks.push('two browser contexts share the isolated CAS contract and explicit readback','risk remains visible and only presentation metadata is written');
+  const researchOrder=await right.evaluate(()=>({layout:window.workbench.editor.layout,first:document.querySelector('[data-live-workbench]').firstElementChild.dataset.cardId}));
+  await right.locator('[data-card-id="resonance"] h2').evaluate(el=>el.dataset.hasPlans='true');
+  await right.waitForFunction(()=>document.querySelector('[data-live-workbench]').firstElementChild.dataset.cardId==='resonance');
+  assert.deepEqual(await right.evaluate(()=>window.workbench.editor.layout),researchOrder.layout,'formal priority never rewrites the saved research layout');
+  await right.locator('[data-card-id="resonance"] h2').evaluate(el=>el.dataset.hasPlans='false');
+  await right.waitForFunction(id=>document.querySelector('[data-live-workbench]').firstElementChild.dataset.cardId===id,researchOrder.first);
+  assert.deepEqual(await right.evaluate(()=>window.workbench.editor.layout),researchOrder.layout);assert.equal(writes.length,1);
+  report.checks.push('temporary formal-plan DOM priority restores the research order without changing metadata or writing configuration');
   await left.close();await right.close();
   const notice=await browser.newPage();await mount(notice,'notice');const record=notice.locator('.fy-push-record');await record.waitFor();
   assert.match(await record.innerText(),/服务商已接收.*设备未确认/);assert.equal(await record.locator('[data-push-security]').count(),8);

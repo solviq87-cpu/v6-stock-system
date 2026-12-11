@@ -6,7 +6,7 @@ import {CARD_DEFINITIONS,defaultLayout,changeLayout,readLayout,saveLayout,valida
 export function createWorkbenchEditor({host,renderCard,signal,notify=()=>{},layoutProfile='b',storage,storageKey,defaultLayoutFactory}){
  const profile=['a','b','c'].includes(layoutProfile)?layoutProfile:'b',key=storageKey||LAYOUT_KEY+':'+profile;
  const defaults=()=>validateLayout(defaultLayoutFactory?.())||defaultLayout(profile);
- let layout=defaults(),editing=false,dirty=false,gesture=null,localDraft=false;
+ let layout=defaults(),editing=false,dirty=false,gesture=null,localDraft=false,priorityId=null;
  const nodes=new Map(),definitions=new Map(CARD_DEFINITIONS.map(d=>[d.id,d]));
  const live=()=>!signal?.aborted;
  try{storage=storage??globalThis.localStorage;const saved=readLayout(storage.getItem(key));if(saved){layout=saved;localDraft=true;}}catch{notify('浏览器未允许读取布局；使用默认布局。');}
@@ -39,15 +39,16 @@ export function createWorkbenchEditor({host,renderCard,signal,notify=()=>{},layo
   const slot=h('div',{class:'editor-slot'});node.append(slot);nodes.set(id,node);return node;
  }
  function paint(){
+  const ordered=priorityId?[...layout.cards.filter(c=>c.id===priorityId),...layout.cards.filter(c=>c.id!==priorityId)]:layout.cards;
   const visible=new Set(layout.cards.map(c=>c.id));
   for(const [id,node] of nodes)if(!visible.has(id))node.remove();
-  for(const c of layout.cards){
+  for(const c of ordered){
    const node=nodes.get(c.id)||build(c.id);node.dataset.w=c.w;node.dataset.h=c.h;
    if(!node.isConnected)host.append(node);
    const slot=node.querySelector('.editor-slot');slot.replaceChildren(...(editing?[tools(c.id)]:[]));slot.hidden=!editing;
   }
   // Reorder only the nodes whose position changed. No full renderer reset.
-  for(const [i,c]of layout.cards.entries()){const node=nodes.get(c.id),before=host.children[i];if(before!==node){if(host.moveBefore&&node.isConnected)host.moveBefore(node,before||null);else host.insertBefore(node,before||null);}}
+  for(const [i,c]of ordered.entries()){const node=nodes.get(c.id),before=host.children[i];if(before!==node){if(host.moveBefore&&node.isConnected)host.moveBefore(node,before||null);else host.insertBefore(node,before||null);}}
   host.dispatchEvent(new CustomEvent('layoutchange',{detail:{dirty,editing}}));
  }
  function rebuild(id){
@@ -99,6 +100,7 @@ export function createWorkbenchEditor({host,renderCard,signal,notify=()=>{},layo
  const stop=()=>{cancel();for(const node of nodes.values())node.dispose?.();catalog?.remove();window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',cancel);window.removeEventListener('keydown',escape);};signal?.addEventListener('abort',stop,{once:true});
  paint();
  return {get layout(){return structuredClone(layout);},get dirty(){return dirty;},get editing(){return editing;},get localDraft(){return localDraft;},setEditing(v){cancel();editing=!!v;paint();},add:()=>openCatalog(),apply,rebuild,
+ setPriority(id){const next=definitions.has(id)?id:null;if(!live()||next===priorityId)return;priorityId=next;paint();},
  acceptLayout(value){const next=validateLayout(value);if(!live()||!next)return false;cancel();layout=next;dirty=false;localDraft=false;saveLayout(storage,layout,key);paint();return true;},
  markSaved(value){const safe=validateLayout(value);if(!safe||JSON.stringify(safe)!==JSON.stringify(layout))return false;dirty=false;localDraft=false;saveLayout(storage,layout,key);host.dispatchEvent(new CustomEvent('layoutchange',{detail:{dirty,editing}}));return true;},
  save(){const r=saveLayout(storage,layout,key);if(r.ok){dirty=false;localDraft=true;paint();notify('布局已保存到此浏览器；不改变账户或其他设备。');}else notify(r.reason);return r;},

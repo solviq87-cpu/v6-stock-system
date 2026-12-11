@@ -1619,3 +1619,15 @@ dialog.dialog button{min-height:44px;background:var(--research-raised);color:var
 .fayo-app.fy-product-shell[data-design=research] .fy-main .fy-market-workspace .fy-overview-six :is(.fy-negative,.fy-down){color:var(--sf-down)}
 .fayo-app.fy-product-shell[data-design=research] .fy-close-stocks .fy-button.quiet :is(.fy-positive,.fy-up):not(.fy-role-badge){color:var(--sf-up)}
 .fayo-app.fy-product-shell[data-design=research] .fy-close-stocks .fy-button.quiet :is(.fy-negative,.fy-down):not(.fy-role-badge){color:var(--sf-down)}
+/* Accepted backend plans precede research cards; preserve mobile horizontal
+   browsing and put the original execution checklist before the cards. */
+.fy-live-work-card:has(.fy-decision-board[data-has-plans=true]){grid-column:1/-1}
+.fy-live-work-card>.fy-brief-board{display:flex;flex-direction:column;gap:10px}
+.fy-live-work-card>.fy-brief-board>header{order:0}
+.fy-live-work-card>.fy-brief-board>header h2{margin:0;font-size:18px}
+.fy-live-work-card .fy-decision-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:820px){.fy-live-work-card .fy-decision-cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.fy-live-work-card .fy-decision-card{flex:0 0 92%;scroll-snap-align:start}}
+.fy-live-work-card>.fy-brief-board>.fy-decision-execution{order:1;margin:0}
+.fy-live-work-card>.fy-brief-board>.fy-decision-cards{order:2}
+.fy-decision-time-summary{display:flex;flex-wrap:wrap;gap:5px 12px;align-items:baseline;justify-content:end;font-size:11px}
+.fy-live-work-card .fy-decision-time-summary .fy-brief-times{display:flex;gap:5px 10px;justify-content:start;min-width:0}

@@ -174,7 +174,9 @@ async function run(){
      const plan=node.querySelector('.fy-decision-plan').getBoundingClientRect(),title=node.querySelector('.fy-decision-stock').getBoundingClientRect();
      const checklist=node.closest('.fy-decision-board').querySelector('.fy-decision-checklist li').getBoundingClientRect();
      const dock=document.querySelector('.fy-dock')?.getBoundingClientRect();
+     const board=node.closest('.fy-decision-board');
      return {titleTop:title.top,planBottom:plan.bottom,checklistTop:checklist.top,checklistBottom:checklist.bottom,
+      boardDisplay:getComputedStyle(board).display,children:[...board.children].map(el=>({class:el.className,order:getComputedStyle(el).order})),
       usableBottom:dock?.height>0?Math.min(innerHeight,dock.top):innerHeight,height:innerHeight,overflow:document.documentElement.scrollWidth-innerWidth};
     });
     assert.ok(shape.titleTop>=0&&shape.planBottom<=shape.height,viewport.path+' first plan is visible without scrolling: '+JSON.stringify(shape));
@@ -317,6 +319,7 @@ async function run(){
      assert.equal(await page.locator('.fy-decision-card').count(),0,rejected+' never produces cards');
      assert.match(await page.locator('.fy-decision-empty').innerText(),/等待有效决策数据/);
      assert.match(await page.locator('.fy-brief-times').innerText(),/决策时点待核验/);
+     await page.getByText('市场简报与完整判断依据',{exact:true}).click();
      assert.equal(await page.locator('.fy-brief-hero h2').innerText(),'等待决策数据');
      report.rejections.push({path:viewport.path,case:rejected,text:await page.locator('.fy-decision-empty').innerText()});
     }

@@ -13,7 +13,7 @@ export const terminalDefaultLayout=()=>({version:1,cards:[
 // disclosure alive exactly once. A layout cannot load executable URLs.
 export function createResearchWorkbench(ctx,slots){
  const host=h('div',{class:'fy-live-workbench-grid','data-live-workbench':true}),message=h('p',{role:'status',class:'fy-layout-status'});
- const help=h('p',{id:'layout-help',class:'fy-muted',hidden:true},'使用拖动手柄或上移/下移排序，用尺寸菜单或手柄调整。手机保持单列。布局不改变数据、策略或后台运行。');
+ const help=h('p',{id:'layout-help',class:'fy-muted',hidden:true},'使用拖动手柄或上移/下移排序，用尺寸菜单或手柄调整。手机保持单列。有效正式计划优先显示，保存的研究顺序仍保留；不改变数据、策略或后台运行。');
  const editing=button('编辑布局',()=>{editor.setEditing(!editor.editing);editing.textContent=editor.editing?'完成布局':'编辑布局';editing.setAttribute('aria-pressed',String(editor.editing));help.hidden=!editor.editing;},'quiet');
  editing.setAttribute('aria-pressed','false');
  const add=button('卡片库',()=>editor.add(),'quiet');
@@ -30,6 +30,13 @@ export function createResearchWorkbench(ctx,slots){
  const editor=createWorkbenchEditor({host,signal:ctx.signal,notify:ctx.notify,layoutProfile:'b',storageKey:'fayo-live-research-workbench-v1',defaultLayoutFactory:terminalDefaultLayout,
   renderCard:def=>h('article',{class:'fy-live-work-card','data-fy-card-kind':def.kind,'aria-label':def.label},...(slots[def.id]||[
    h('h2',{},def.label),h('p',{},'本模块原始读出尚未提供。'),button('查看原工作区',()=>ctx.navigate('lab','strategies'),'quiet')]))});
+ // Original accepted plans temporarily lead the reading order. This never
+ // rewrites the saved research layout or recomputes a business decision.
+ const decision=slots.resonance?.[0];
+ const prioritize=()=>{if(ctx.signal?.aborted)return;const plans=decision?.dataset.hasPlans==='true';editor.setPriority(plans?'resonance':null);host.dataset.formalPriority=String(plans);};
+ const priorityObserver=decision&&typeof globalThis.MutationObserver==='function'?new MutationObserver(prioritize):null;
+ priorityObserver?.observe(decision,{attributes:true,attributeFilter:['data-has-plans']});
+ ctx.signal?.addEventListener('abort',()=>priorityObserver?.disconnect(),{once:true});prioritize();
  const labels={loading:'正在核对云端布局…',unsupported:'当前服务尚不支持云端布局；本机草稿可用，未宣称跨端同步。',
   readonly:'当前身份可调整本机布局；云端保存需要原编辑权限。',unconfigured:'云端尚未配置工作台布局；可显式同步当前布局。',
   synced:'云端布局已读回核对。',draft:'本机布局尚有未同步修改。',saving:'正在保存并读回核对云端布局…',

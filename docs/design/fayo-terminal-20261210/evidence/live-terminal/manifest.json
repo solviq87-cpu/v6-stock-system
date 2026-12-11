@@ -3,13 +3,18 @@
   "files": [
     {
       "file": "browser-contracts.json",
-      "sha256": "63df2dff854cebc9c677c0ad7e31c59872061863e5930939bd2365c912749a62",
-      "bytes": 1305
+      "sha256": "dd2c30d01c4ae378f64c826af83d9ab1d30cc8bb89bb2f6d8c097e296cc1df9e",
+      "bytes": 1426
     },
     {
       "file": "build.json",
-      "sha256": "ed6442a7ce284c04a969e6eac8dd7fd70c004fd2463e12be685c9546cf9638ed",
+      "sha256": "1da153744ff5e3d2c3ca07fe15da36c88e80c50f6ac879f57d6822a4842ce39d",
       "bytes": 18340
+    },
+    {
+      "file": "ci-browser-failure.json",
+      "sha256": "e5346df7bae58a24c0a827bdadc88829df1e7de22ef1cba20c991e4b1008264f",
+      "bytes": 1431
     },
     {
       "file": "ci-source-contract-failure.json",
@@ -18,8 +23,13 @@
     },
     {
       "file": "contrast-36.json",
-      "sha256": "b5d8e8106304c1f2e895d523f82b9ebd07bc6c2a46fdac0b3dd584b7b5751887",
+      "sha256": "51a5e395c9a1f80c438f674ea87fa046de7f6632b7ca2a5a8c918e3f815b53ca",
       "bytes": 5167
+    },
+    {
+      "file": "formal-decision-browser.json",
+      "sha256": "e2a8ac645e505c8d213d3882e5227b20f495b37c68284c123ed61c191fd3faf7",
+      "bytes": 6039
     },
     {
       "file": "prior-native-failures.json",
@@ -27,29 +37,39 @@
       "bytes": 7367
     },
     {
+      "file": "priority-static.log",
+      "sha256": "271f5321f56af8d59f91700779054063d811cc8845d88e587666d7a8ba64b7e1",
+      "bytes": 3230
+    },
+    {
+      "file": "priority-unit.log",
+      "sha256": "ca64b8e5253fe94f0f441bcff1dd16c9a4169a9efd72a078fb3a4becd05dc285",
+      "bytes": 5625
+    },
+    {
       "file": "radar-native.json",
-      "sha256": "72dead0d5712127e18ec681a4e1e4a92ba0e6b0f1683d11b1f7a2dc99d6ed34f",
-      "bytes": 773
+      "sha256": "c641f8d9118ea9bdb6f0bae15e43b8b1ee9489d7a1969e35ca9edcf0c53dbb99",
+      "bytes": 779
     },
     {
       "file": "research-terminal-1440-dark.png",
-      "sha256": "5fba4ecc6ed5c2d65c7dfec3c963d318b64f3232d600b077bdd22e6a2964374f",
-      "bytes": 884188
+      "sha256": "f05ff8d27253ec17b6289903130232298ef744246a95e5ebe85471e63d0539e3",
+      "bytes": 882499
     },
     {
       "file": "research-terminal-1440-light.png",
-      "sha256": "7bd9624679373868d220877a924bada4b8c86efc3b49ac18c68e06469166f285",
-      "bytes": 870589
+      "sha256": "a49dd6d0287d4752c20c5fc8956daac43f30a61ee46d81c84c137944536a5379",
+      "bytes": 869107
     },
     {
       "file": "research-terminal-390-dark.png",
-      "sha256": "0d9c61af2968a0f88971b4de0b06f6bbfd179880a6170cc2e7c62815f4bbc3d6",
-      "bytes": 756217
+      "sha256": "0736770869224ea576d3c764320cc98d95e50f1e076bd0fe609aec6bca9143c2",
+      "bytes": 754934
     },
     {
       "file": "research-terminal-390-light.png",
-      "sha256": "23322fd560f3bc8cca5eed778897868e6ebf5bb3c9cd5f1b40716aa5c724d1b2",
-      "bytes": 736362
+      "sha256": "e62e74bbe0c8be0237cfcef4314796234b63332433fe5ccb19ed97f650af71b6",
+      "bytes": 735229
     },
     {
       "file": "source-contracts-corrected.log",

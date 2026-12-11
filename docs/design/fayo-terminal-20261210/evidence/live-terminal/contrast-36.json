@@ -37,7 +37,7 @@
     "width": 320,
     "theme": "dark",
     "route": "pulse/review",
-    "checked": 299,
+    "checked": 280,
     "fail": 0,
     "unresolved": 11,
     "examples": []
@@ -63,7 +63,7 @@
     "width": 390,
     "theme": "light",
     "route": "pulse/review",
-    "checked": 300,
+    "checked": 281,
     "fail": 0,
     "unresolved": 11,
     "examples": []
@@ -141,7 +141,7 @@
     "width": 768,
     "theme": "dark",
     "route": "pulse/review",
-    "checked": 299,
+    "checked": 280,
     "fail": 0,
     "unresolved": 6,
     "examples": []
@@ -167,7 +167,7 @@
     "width": 1024,
     "theme": "light",
     "route": "pulse/review",
-    "checked": 323,
+    "checked": 304,
     "fail": 0,
     "unresolved": 6,
     "examples": []
@@ -192,86 +192,86 @@
   {
     "width": 1024,
     "theme": "dark",
-    "route": "pulse/review",
-    "checked": 323,
-    "fail": 0,
-    "unresolved": 6,
-    "examples": []
-  },
-  {
-    "width": 1024,
-    "theme": "dark",
-    "route": "pulse/events",
-    "checked": 65,
-    "fail": 0,
-    "unresolved": 0,
-    "examples": []
-  },
-  {
-    "width": 1440,
-    "theme": "light",
-    "checked": 779,
-    "fail": 0,
-    "unresolved": 24,
-    "examples": []
-  },
-  {
-    "width": 1440,
-    "theme": "light",
-    "route": "pulse/review",
-    "checked": 324,
-    "fail": 0,
-    "unresolved": 6,
-    "examples": []
-  },
-  {
-    "width": 1440,
-    "theme": "light",
-    "route": "pulse/events",
-    "checked": 66,
-    "fail": 0,
-    "unresolved": 0,
-    "examples": []
-  },
-  {
-    "width": 1440,
-    "theme": "dark",
-    "checked": 779,
-    "fail": 0,
-    "unresolved": 24,
-    "examples": []
-  },
-  {
-    "width": 1440,
-    "theme": "dark",
-    "route": "pulse/review",
-    "checked": 324,
-    "fail": 0,
-    "unresolved": 6,
-    "examples": []
-  },
-  {
-    "width": 1440,
-    "theme": "dark",
-    "route": "pulse/events",
-    "checked": 66,
-    "fail": 0,
-    "unresolved": 0,
-    "examples": []
-  },
-  {
-    "width": 1920,
-    "theme": "light",
-    "checked": 779,
-    "fail": 0,
-    "unresolved": 24,
-    "examples": []
-  },
-  {
-    "width": 1920,
-    "theme": "light",
     "route": "pulse/review",
     "checked": 304,
+    "fail": 0,
+    "unresolved": 6,
+    "examples": []
+  },
+  {
+    "width": 1024,
+    "theme": "dark",
+    "route": "pulse/events",
+    "checked": 65,
+    "fail": 0,
+    "unresolved": 0,
+    "examples": []
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "checked": 779,
+    "fail": 0,
+    "unresolved": 24,
+    "examples": []
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "route": "pulse/review",
+    "checked": 305,
+    "fail": 0,
+    "unresolved": 6,
+    "examples": []
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "route": "pulse/events",
+    "checked": 66,
+    "fail": 0,
+    "unresolved": 0,
+    "examples": []
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "checked": 779,
+    "fail": 0,
+    "unresolved": 24,
+    "examples": []
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "route": "pulse/review",
+    "checked": 305,
+    "fail": 0,
+    "unresolved": 6,
+    "examples": []
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "route": "pulse/events",
+    "checked": 66,
+    "fail": 0,
+    "unresolved": 0,
+    "examples": []
+  },
+  {
+    "width": 1920,
+    "theme": "light",
+    "checked": 779,
+    "fail": 0,
+    "unresolved": 24,
+    "examples": []
+  },
+  {
+    "width": 1920,
+    "theme": "light",
+    "route": "pulse/review",
+    "checked": 323,
     "fail": 0,
     "unresolved": 6,
     "examples": []

@@ -1,7 +1,7 @@
 {
   "scope": "frontend-only-backend-required",
-  "artifactSha256": "925e0adc7f77ba925f20be623bac9f21ea48822cdb5896021497e1aa93aeddf5",
-  "sizeBytes": 2148870,
+  "artifactSha256": "bdf67497dc0e5715c94439a25ec4020390c2a4be4505791b28752e49cbe2911a",
+  "sizeBytes": 2149742,
   "esbuildVersion": "0.25.12",
   "embeddedCatalogCount": 53,
   "sources": [
@@ -79,7 +79,7 @@
     },
     {
       "file": "decision-view.mjs",
-      "sha256": "ac7816435fd9a743325c1739b6288a414e4b5bc15dcb22fc1334e43cb6bdf0d7"
+      "sha256": "d80cb5d5b3571ba725d7cbbb4ec49e6a80853471b5dde08330b66d1eb8bf1b62"
     },
     {
       "file": "deep-research.js",
@@ -231,7 +231,7 @@
     },
     {
       "file": "product-shell.css",
-      "sha256": "71101d1b9bd796abd762672cdd0ac02c4759ef8df1cdfb8538a8546b74cf2451"
+      "sha256": "e65e280e645b7a8b76088f916769d8bfa518aea4ab3ea83eccd697a33d68eeeb"
     },
     {
       "file": "product-workspaces.mjs",
@@ -275,7 +275,7 @@
     },
     {
       "file": "research-workbench.mjs",
-      "sha256": "b7ccb78cb36d947478f1415c8bf468035db01bee85a8fd4890d6620bb54760af"
+      "sha256": "d8a7196be32e1547206c1359a75c606e73c5f79feec04f1bbeb0fe2601fea483"
     },
     {
       "file": "research.js",
@@ -519,7 +519,7 @@
     },
     {
       "file": "workbench-editor.mjs",
-      "sha256": "0d7dda2f5f5cf74e46e6182fe2bd9f7df696ec6c68078a9dadbc106426356cde"
+      "sha256": "b3f40e463357faffa382163dd4f0452c63a643bcc5f7e4ccc6325904365adb59"
     },
     {
       "file": "workbench-layout.mjs",
