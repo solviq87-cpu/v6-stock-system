@@ -6,6 +6,9 @@
 
 |原任务范围|本轮实际运行成果|结论的适用范围|
 |---|---|---|
+|32/38/52：已有形态与五期限|[三定义真实日线研究](PATTERN_WINDOW.md)|600000的120根前缀；箱体7匹配=4段起点，T+5均值−0.658%、T+20+2.468%，仅原始收盘价描述，非收益/正式推荐|
+|03/08/69：显式时间隔离|[四个小样本](ambient-clock-baseline.md)、[审阅修订](CLOCK_REVIEW.md)|原显式NOW不变，2015/2035×UTC/上海4/4与旧golden一致；不是全系统时间能力|
+|05/31：native准入缺口|[九控制原审计](native-clock-audit-baseline.md)、[准确边界](CLOCK_REVIEW.md)|五类坏bar仍入价格因子路径，总体策略仍未知；只交原C责任线，未改核心|
 |36/40/46：成交容量条件|[真实归档容量研究](CAPACITY.md)|600000单股119个提供日期对；参与率0.1%、假设10万股时104/119受限。模型数量上界，不是实际买入或收益|
 |10/21/25：指数与单股对照|[封存日线方向研究](INDEX_DIVERGENCE.md)|119日期对中两指数方向相反18次、两指数涨而该股跌32次；指数来自派生context，不代全市场广度|
 |61：更大有限负载|[9000股单次合成样本](scan-limit.md)|扫描15.705秒、正常退出；退出后390.816MiB为整个子进程峰值，不当作生产上限或与旧提前采样RSS拟合|
@@ -15,7 +18,7 @@
 |64：数据污染|[原始实测](DATA_CONTAMINATION.md)、[防异常误计修订实测](DATA_CONTAMINATION-guarded.md)|15例=1参考+14扰动，13类在所测门禁出现限制；数值乘100仍谎称股不能仅凭结构识破。两轮是同一组情景，不累计为28个独立样本|
 |29/31/41/52：原决策解释|[封存判断中文投影](ARCHIVED_DECISIONS.md)|复用134原条件：17满足/28不符/89未知；四体系正式结论均未知，不冒胜负、漏选或正确拒绝样本|
 |07/08/67/68/69/72/73：已有控制|[41条原控制复用](inherited-controls.md)、[SIGABRT/OOM历史继承](inherited-crash-context.md)|准确e10既有CI/源码与原历史材料分层引用；没有重跑40实验，也不据此认证生产根因|
-|09：近期行情数据|[已知事实与实际采集](RECENT_DATA.md)|12月1日有局部回执，本轮BaoStock单次登录失败；具体不足与解除条件独立列明，不阻已有日线研究|
+|09：近期行情数据|[已有事实与采集](RECENT_DATA.md)、[12月11日原观察复用](RECENT_OBSERVATIONS.md)|12月1日派生回执与11日盘中落盘元数据均不齐全，不能比较或分类全市；两次BaoStock失败分别保留，不阻已有日线|
 
 [后续有界采集诊断](RECENT_DATA_DIAGNOSTIC.md)另存第二次观测：原入口在当前环境连接被拒绝，仍无行情包发布；不倒填第一次底层原因。
 
@@ -32,9 +35,11 @@ python3 V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py --che
 python3 V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py
 python3 V6_BO/docs/validation/digital-twin-20261211/inherited-controls.py --check
 python3 V6_BO/docs/validation/digital-twin-20261211/inherited-crash-context.py --check
+python3 V6_BO/docs/validation/digital-twin-20261211/ambient-clock.py --check baseline
+python3 V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py --check baseline
 ```
 
-第一条检查原分母、条件、文件链接、数据绑定与中文投影；第二条及后两条只用Python标准库和本地Git对象校验已经保存的源码/结果身份，不运行市场计算或压力负载。需要完整仓库历史对象；浅克隆缺对象会明确失败，不能据此改写历史验证为成功。
+第一条检查原分母、条件、文件链接、数据绑定与中文投影；其余命令只用Python标准库和本地Git对象校验已经保存的源码/结果身份，不运行市场计算或压力负载。需要完整仓库历史对象；浅克隆缺对象会明确失败，不能据此改写历史验证为成功。
 
 [源码重建回执](execution-version-receipt.json)实际从Git重建`b25a68e0dd2882d09f3578d4953d33763a7d935d`的692个原实现文件（7,726,679字节），完整源码指纹与压力原回执一致，容量模型及污染四个门禁也一致。这里是事后重建验证，不把重建版本虚称为未记录的运行时HEAD。容量脚本与独立Python复核可从`38b8ec13883fd9f8df035f564a47698254d2c050`恢复；原压力驱动可从`1a72915445ab84f59efc350c660be91cc7c42543`恢复。输入身份、运行参数、环境及结果hash沿各自回执保存。
 
@@ -56,3 +61,7 @@ env -u V6_OPTIONAL_RESEARCH_FILE python3 V6_BO/tests/helpers/deny-network-connec
 上述本地脚本、Python标准库算术和既有Node模块不调用AI会员、收费模型或新增付费服务，代码和证据随Git保存。持续获得合法原始数据、原始修订、自然成熟结果及长期运行主机，仍由原DAT/C/OPS责任链提供并逐项复验；本轮没有验证永久在线或永久免费供数。新采集继续沿原数据源权限和采集器，数据缺口保留具体来源、日期、用途和解除条件。
 
 QS复用研究字段、统计边界及中文解释；D负责正式用户界面与跨渠道展示；C负责正式接线/发布；A负责真实生产安全。本目录提供可运行离线入口和可读中文结果，避免另建回测、模拟账户、前端工作台或任务台账。
+
+形态的独立回执绑定原私有运行中间体，公开投影另存指纹，二者不能混当同一正文。原firstKnownAt保持11月30日，不把前缀日期冒作历史当天已经收到数据；561个可描述标签与39个超原资料截点标签分列。正式四类样本仍not-evaluable/null。D可复用公开投影及独立回执中的30字段合同，QS复用原统计，无需重复计算或新建工作台。
+
+[39a阶段门禁](integration-1021-stage-39a.json)保存#1021旧头30项成功和15334完整结果；正常继承后新组合必须独立过原门禁，旧绿灯不代新结果。

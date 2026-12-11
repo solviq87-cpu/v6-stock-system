@@ -448,6 +448,24 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.md",
       "kind": "native价格准入局部缺口中文",
       "summary": "价因子已接收坏bar与策略整体unknown分开；未复制纸面交易/收益指标，不改正式策略/评分/风险。此原native缺口尚未修复"
+    },
+    {
+      "id": "E-CLOCK-REVIEW",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/CLOCK_REVIEW.md",
+      "kind": "独立只读审阅/工具修订",
+      "summary": "原native“完整真实prefix”仅合成完整前缀；692清单不含间接analysis.js，事后读取不补运行时认证。ambient旧自比较已修，4原输出及4内存反例只读验证，未重跑实验"
+    },
+    {
+      "id": "E-RECENT-REUSE",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/RECENT_OBSERVATIONS.md",
+      "kind": "12月11日已有落盘元数据/非新取数",
+      "summary": "11:03北京时间盘中原观察：涨停池36/板块200/候选0、情绪未判定；38日期字段5有/33空，不代新鲜率、市场广度、合法零或收盘"
+    },
+    {
+      "id": "E-CI-1021-STAGE",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/integration-1021-stage-39a.json",
+      "kind": "准确旧候选门禁/非最终合并",
+      "summary": "39a原30项全success、15334完整及浏览器成功；dev继承后须新准确门禁，未合并/部署"
     }
   ],
   "knownData": [
@@ -980,7 +998,10 @@
         "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-coordination.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-handoff.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.cjs",
-        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py"
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/CLOCK_REVIEW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/clock-review-revision.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-v1.py.gz"
       ],
       "evidence": [
         "E-AMBIENT-RESULT",
@@ -990,7 +1011,8 @@
         "E-NATIVE-CLOCK-AUDIT",
         "E-NATIVE-CLOCK-RUN",
         "E-NATIVE-CLOCK-HANDOFF",
-        "E-NATIVE-CLOCK-REPORT"
+        "E-NATIVE-CLOCK-REPORT",
+        "E-CLOCK-REVIEW"
       ],
       "knownLimits": [
         "现有交易日/阶段辅助与历史now参数可复用；D06暂停仅同步回放执行前，不是任意盘中断点、加速或全系统虚拟时钟。",
@@ -1159,7 +1181,14 @@
         "missing": [],
         "blocksAll80": false
       },
-      "externalBlockers": [],
+      "externalBlockers": [
+        {
+          "reason": "9合成控制确认原native质量/修订5反例；DTL只交证据，未修核心；不冒已修或真实错买",
+          "owner": "C原研究/native入口数据准入责任线；#168/7617497900",
+          "releaseCondition": "原owner修复质量/修订门禁，保留EOD、legacy、gap和独立通道并通过准确必要门禁",
+          "blocks": "该native入口质量准入签认；不阻其他日线数学研究或原paper-replay已修边界"
+        }
+      ],
       "sourceAssets": [
         "V6_BO/src/core/historical-universe.js",
         "V6_BO/src/core/historical-validation.js",
@@ -1174,7 +1203,10 @@
         "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-coordination.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-handoff.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.cjs",
-        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py"
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/CLOCK_REVIEW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/clock-review-revision.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-v1.py.gz"
       ],
       "evidence": [
         "E-DTL-52",
@@ -1183,7 +1215,8 @@
         "E-NATIVE-CLOCK-AUDIT",
         "E-NATIVE-CLOCK-RUN",
         "E-NATIVE-CLOCK-HANDOFF",
-        "E-NATIVE-CLOCK-REPORT"
+        "E-NATIVE-CLOCK-REPORT",
+        "E-CLOCK-REVIEW"
       ],
       "knownLimits": [
         "DTL名册/日线时点控制只补既有离线入口；所给符号日期覆盖完整不证明全历史市场、退市名册或供应商认证。",
@@ -1511,7 +1544,10 @@
         "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-verification.json",
         "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline.md",
         "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-child.cjs",
-        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock.py"
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock.py",
+        "V6_BO/docs/validation/digital-twin-20261211/CLOCK_REVIEW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/clock-review-revision.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-v1.py.gz"
       ],
       "evidence": [
         "E-D06",
@@ -1527,7 +1563,8 @@
         "E-AMBIENT-RESULT",
         "E-AMBIENT-RUN",
         "E-AMBIENT-REPORT",
-        "E-AMBIENT-VERIFICATION"
+        "E-AMBIENT-VERIFICATION",
+        "E-CLOCK-REVIEW"
       ],
       "knownLimits": [
         "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。",
@@ -1677,7 +1714,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "近期已有12-01局部派生回执；本轮单次BaoStock实际登录失败且未发布，近期全市场及策略研究仍未完成；09:14 v2单独有界诊断0.620s捕获connect111后send32、SDK10002007，无新数据；首轮原因不回填",
+      "experimentStatus": "近期已有12-01局部派生回执；本轮单次BaoStock实际登录失败且未发布，近期全市场及策略研究仍未完成；09:14 v2单独有界诊断0.620s捕获connect111后send32、SDK10002007，无新数据；首轮原因不回填；另复用12月11日11:03原盘中落盘元数据（36涨停池/200板块/0候选/情绪未判定），不新访问生产，不能与12月1日比较或冒收盘统计",
       "dataStatus": {
         "status": "部分可用；完整近期市场数据不足",
         "scope": "12-01市场局部派生回执、到12-01的600000前复权日线传输元数据，原正文未定位；可复算未复权单股档到11-30",
@@ -1717,7 +1754,9 @@
         "V6_BO/docs/validation/digital-twin-20261211/index-divergence.cjs",
         "V6_BO/docs/validation/digital-twin-20261211/index-divergence-verify.py",
         "V6_BO/docs/validation/digital-twin-20261211/RECENT_DATA_DIAGNOSTIC.md",
-        "V6_BO/docs/validation/digital-twin-20261211/recent-data-diagnostic-v2.json"
+        "V6_BO/docs/validation/digital-twin-20261211/recent-data-diagnostic-v2.json",
+        "V6_BO/docs/validation/digital-twin-20261211/RECENT_OBSERVATIONS.md",
+        "V6_BO/docs/validation/digital-twin-20261211/recent-data-archive-reuse.json"
       ],
       "evidence": [
         "E-RECENT-PARTIAL",
@@ -1728,14 +1767,16 @@
         "E-INDEX-INDEPENDENT",
         "E-INDEX-RUN",
         "E-RECENT-DIAGNOSTIC",
-        "E-RECENT-DIAGNOSTIC-REPORT"
+        "E-RECENT-DIAGNOSTIC-REPORT",
+        "E-RECENT-REUSE"
       ],
       "knownLimits": [
         "已定位12-01局部派生市场回执；广度、指数、总成交、原27596B包正文尚未在本盘点定位，不足全市场行情分类。旧600000窗口截至11月，不冒12月。",
         "单次程序调用不是单次物理网络请求；无新数据不是市场零值，供应商根因未知，不推断全部来源不可用。",
         "12-01日线HTTP200/140接收120使用及qfq仅元数据；10464字节正文未定位，不能直接复算或当未复权成交输入。",
         "新增同窗指数研究截至11-30、12月观测0，只复用作源检查；绝不计为原09的12月全市场研究完成。",
-        "v2方法调用connect1/send1不是物理包数；SDK10002007不是已认证服务业务回复。未到日历/股票查询，不知道拒绝位于本地/中间网络/目标端。"
+        "v2方法调用connect1/send1不是物理包数；SDK10002007不是已认证服务业务回复。未到日历/股票查询，不知道拒绝位于本地/中间网络/目标端。",
+        "原12月11日38个日期字段5有/33空只属元数据计数；不代表新鲜率/覆盖率或实现缺失"
       ],
       "nextExecutable": "复用RECENT_DATA中文解释与原派生事实；继续核查原包/合法免费入口解除条件，与数据责任线共享单源失败回执；已有11月日线研究继续执行，不等待分钟数据。",
       "acceptanceConditions": [
@@ -2968,7 +3009,14 @@
         ],
         "blocksAll80": false
       },
-      "externalBlockers": [],
+      "externalBlockers": [
+        {
+          "reason": "9合成控制确认原native质量/修订5反例；DTL只交证据，未修核心；不冒已修或真实错买",
+          "owner": "C原研究/native入口数据准入责任线；#168/7617497900",
+          "releaseCondition": "原owner修复质量/修订门禁，保留EOD、legacy、gap和独立通道并通过准确必要门禁",
+          "blocks": "该native入口质量准入签认；不阻其他日线数学研究或原paper-replay已修边界"
+        }
+      ],
       "sourceAssets": [
         "V6_BO/src/core/native-strategy-daily-runner.js",
         "V6_BO/src/core/independent-strategy-attribution.js",
@@ -2987,7 +3035,10 @@
         "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-coordination.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-handoff.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.cjs",
-        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py"
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/CLOCK_REVIEW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/clock-review-revision.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-v1.py.gz"
       ],
       "evidence": [
         "E-ARCHIVED-REPORT",
@@ -2996,7 +3047,8 @@
         "E-NATIVE-CLOCK-AUDIT",
         "E-NATIVE-CLOCK-RUN",
         "E-NATIVE-CLOCK-HANDOFF",
-        "E-NATIVE-CLOCK-REPORT"
+        "E-NATIVE-CLOCK-REPORT",
+        "E-CLOCK-REVIEW"
       ],
       "knownLimits": [
         "原统一比较覆盖四原生系统且不授权排名/晋级；不能称全部正式/研究策略公平实绩。原未认证/unknown样本不当失败或合法零。",
@@ -5253,7 +5305,14 @@
         "missing": [],
         "blocksAll80": false
       },
-      "externalBlockers": [],
+      "externalBlockers": [
+        {
+          "reason": "9合成控制确认原native质量/修订5反例；DTL只交证据，未修核心；不冒已修或真实错买",
+          "owner": "C原研究/native入口数据准入责任线；#168/7617497900",
+          "releaseCondition": "原owner修复质量/修订门禁，保留EOD、legacy、gap和独立通道并通过准确必要门禁",
+          "blocks": "该native入口质量准入签认；不阻其他日线数学研究或原paper-replay已修边界"
+        }
+      ],
       "sourceAssets": [
         "V6_BO/src/core/native-strategy-experiment.js",
         "V6_BO/src/core/native-strategy-experiment-view.js",
@@ -5267,13 +5326,17 @@
         "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-coordination.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-handoff.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.cjs",
-        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py"
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/CLOCK_REVIEW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/clock-review-revision.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-v1.py.gz"
       ],
       "evidence": [
         "E-NATIVE-CLOCK-AUDIT",
         "E-NATIVE-CLOCK-RUN",
         "E-NATIVE-CLOCK-HANDOFF",
-        "E-NATIVE-CLOCK-REPORT"
+        "E-NATIVE-CLOCK-REPORT",
+        "E-CLOCK-REVIEW"
       ],
       "knownLimits": [
         "本线researchOnly/canTrade=false/canNotify=false/rankingAuthorized=false/autoPromotion=false；不直接升级正式策略或拓权。",
@@ -6236,7 +6299,10 @@
         "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-verification.json",
         "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline.md",
         "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-child.cjs",
-        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock.py"
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock.py",
+        "V6_BO/docs/validation/digital-twin-20261211/CLOCK_REVIEW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/clock-review-revision.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-v1.py.gz"
       ],
       "evidence": [
         "E-INHERITED-CONTROLS",
@@ -6244,7 +6310,8 @@
         "E-AMBIENT-RESULT",
         "E-AMBIENT-RUN",
         "E-AMBIENT-REPORT",
-        "E-AMBIENT-VERIFICATION"
+        "E-AMBIENT-VERIFICATION",
+        "E-CLOCK-REVIEW"
       ],
       "knownLimits": [
         "现有交易日/阶段辅助与历史now参数可复用；D06暂停仅同步回放执行前，不是任意盘中断点、加速或全系统虚拟时钟。",
@@ -6885,7 +6952,10 @@
         "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-coordination.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-handoff.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.cjs",
-        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py"
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/CLOCK_REVIEW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/clock-review-revision.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-v1.py.gz"
       ],
       "evidence": [
         "E-DTL-52",
@@ -6922,7 +6992,8 @@
         "E-NATIVE-CLOCK-AUDIT",
         "E-NATIVE-CLOCK-RUN",
         "E-NATIVE-CLOCK-HANDOFF",
-        "E-NATIVE-CLOCK-REPORT"
+        "E-NATIVE-CLOCK-REPORT",
+        "E-CLOCK-REVIEW"
       ],
       "knownLimits": [
         "DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。",
@@ -7488,7 +7559,10 @@
         "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-coordination.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-handoff.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.cjs",
-        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py"
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/CLOCK_REVIEW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/clock-review-revision.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-v1.py.gz"
       ],
       "evidence": [
         "E-DTL-52",
@@ -7519,7 +7593,8 @@
         "E-NATIVE-CLOCK-AUDIT",
         "E-NATIVE-CLOCK-RUN",
         "E-NATIVE-CLOCK-HANDOFF",
-        "E-NATIVE-CLOCK-REPORT"
+        "E-NATIVE-CLOCK-REPORT",
+        "E-CLOCK-REVIEW"
       ],
       "knownLimits": [
         "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。",
@@ -7675,12 +7750,16 @@
         "V6_BO/src/core/historical-validation.js",
         "V6_BO/src/core/paper-replay.js",
         "V6_BO/src/core/bounded-evidence-json.js",
-        "V6_BO/scripts/unified-strategy-project.js"
+        "V6_BO/scripts/unified-strategy-project.js",
+        "V6_BO/docs/validation/digital-twin-20261211/CLOCK_REVIEW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/clock-review-revision.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-v1.py.gz"
       ],
       "evidence": [
         "E-DTL-52",
         "E-DTL-PR",
-        "E-DTL-INTEGRATION"
+        "E-DTL-INTEGRATION",
+        "E-CLOCK-REVIEW"
       ],
       "knownLimits": [
         "DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。"
@@ -8034,7 +8113,7 @@
     "receiptPath": "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
     "receiptSha256": "1e13f09d036c5350c8b51842948478f1d672d41e77db19e87dc732f6d5026399",
     "checkPath": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
-    "checkSha256": "c0798ef924978b3b22a781a238d6347c247877c85d7940dd1dd0cde27d763a32",
+    "checkSha256": "268a4d47c149c1fcbbaf9214a3cc2145b0f5a63a383ff3abcd0c5fe2416f231c",
     "interpretation": "本地Git事后重建身份验证，非市场重算、非未记录运行时HEAD、非已远端永久保存；无需AI会员调用仅限本批已核程序，长期主机和合法供数仍DAT/C/OPS。"
   },
   "goldenScenarioRegression": {
@@ -8751,7 +8830,9 @@
       },
       {
         "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock.py",
-        "sha256": "f01f73742d140e4d4630954acd7b65582f012064ac7335b4f8d3b056ac55afa3"
+        "sha256": "a2f6048b78d5d271e80ba89bbc8bed05dd5ca733fbb4b89166d6f9519c1fbd9d",
+        "originalRuntimeToolSha256": "f01f73742d140e4d4630954acd7b65582f012064ac7335b4f8d3b056ac55afa3",
+        "meaning": "current corrected read-only verifier; original runtime tool and receipts unchanged, see clock-review-revision.json"
       },
       {
         "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-plan.json",
@@ -8824,6 +8905,30 @@
       {
         "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window.cjs",
         "sha256": "a2f90f64ac385b07400abb588e26521e81e33b69fcb524fd118f8251424572f3"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/CLOCK_REVIEW.md",
+        "sha256": "6b90d5bc63170f744817c2d260c82951bdf8151b3a5418cea8467c362bcf8ad0"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/clock-review-revision.json",
+        "sha256": "3d3b9fa40613296ce529f563d1e4aae7e3c2a77f57d688182b3657098830afcc"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-v1.py.gz",
+        "sha256": "1158afc9ff45186311e3d745b12ca5cd989d87df2c65f2eddf7e0eae0b8dc984"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/RECENT_OBSERVATIONS.md",
+        "sha256": "e3e56143f32d6f672318a337a1355a74e3eee997335d21c7f509bdfa7a52fd46"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/recent-data-archive-reuse.json",
+        "sha256": "f6e5a121a212568237e2fafe1babea1ad2444bd6a2d20a7d0c3a47e2454e0f51"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/integration-1021-stage-39a.json",
+        "sha256": "5546fb078f23223215aa8ae72c43c6d7e94848e5d1abcb8b70b09b7154451e2e"
       }
     ],
     "pattern": {
