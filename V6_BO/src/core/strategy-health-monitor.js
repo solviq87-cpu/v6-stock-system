@@ -285,7 +285,7 @@ function frozenProducerStrategyEvaluation(reviews,{asOf,expectedDays=[]}={}){
  return {...result,mode:'independent-producer-strategy-evidence-v1',
   groups:result.groups.map(group=>({...group,...identities.get(group.ruleFingerprint)})),
   status:sourceUnavailableDays?'source-unavailable':invalidRows&&result.status==='available'?'partial':result.status,
-  invalidOriginalRows:invalidRows,sourceUnavailableDays,
+  invalidOriginalRows:invalidRows,sourceUnavailableDays,sourceStatus:sourceUnavailableDays?'unavailable':result.sourceStatus,
   scope:'independent-published-selections-only; not the central pool or full scan denominator',
   rankingCertified:false,comparisonEffect:null};
 }

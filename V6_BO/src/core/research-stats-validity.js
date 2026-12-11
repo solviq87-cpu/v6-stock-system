@@ -62,7 +62,11 @@ function pairedClusterInterval(rows,{confidence=0.95}={}){
 // 个交易日，仍落在合法交易日且不与其他真实事件重合；同日事件共用一次位移，
 // 不同原日期不共用伪日期。按输入中首次出现顺序选择；整簇无法安置则记入 skipped。
 function placeboShift(events,calendar,{shiftDays=5,seed=1}={}){
- if(!Array.isArray(events)||!events.length||events.length>100000||!Array.isArray(calendar)||calendar.length<10||calendar.length>500000||!calendar.every((d,i)=>day(d)&&(!i||d>calendar[i-1])))return {status:'unknown',reason:'invalid-input'};
+ if(!Array.isArray(events)||!events.length||events.length>100000||!Array.isArray(calendar)||calendar.length<10||calendar.length>500000)return {status:'unknown',reason:'invalid-input'};
+ // Every shift is a count of declared sessions. Array.every skips holes;
+ // a trailing hole could reach Map construction, and inherited dates could
+ // silently supply sessions absent from the original calendar evidence.
+ for(let i=0;i<calendar.length;i++)if(!Object.hasOwn(calendar,i)||!day(calendar[i])||i>0&&calendar[i]<=calendar[i-1])return {status:'unknown',reason:'invalid-input'};
  if(!Number.isSafeInteger(shiftDays)||shiftDays<1||shiftDays>=calendar.length||!Number.isSafeInteger(seed))return {status:'unknown',reason:'invalid-params'};
  const idx=new Map(calendar.map((d,i)=>[d,i])),realDays=new Set(events.map(e=>e?.day));
  const rand=mulberry32(seed),pseudo=[],skipped=[],byDay=new Map(),usedPseudoDays=new Set();

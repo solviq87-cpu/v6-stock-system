@@ -1,4 +1,5 @@
 > 2026-12-11 RES-QUANT-02：原daily-pick-read研究消费者新增七producer五期限独立评价，复用原冻结/成熟/持久化与评价器，保留中央池分母及正式规则。23+51定向与原学习运行36项通过、check通过；准确远端门禁/合并/生产另验。见docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md；#168认领7610355556。原记录、失败、未知、规则冲突和回退历史保留，不开新任务/采集/模型或费用；主机常驻及到期资源合同沿OPS原阻塞。
+> 2026-12-11 · RES-QUANT-01（智能研究线）：基线dev2c9fdbb0，独立分支research/fayo-quant-validity-20261211；仅F01安慰剂日历逐索引自有/完整/递增校验及原回归，正式策略/参数/风险/通知/生产不变。19项统计反证、59项研究复用验证通过，完整门禁结果另记，不以定向代全量。260模块静态清单/数据与环境矩阵/30章缺口见docs/validation/fayo-intelligence-quality-20261130/quant-20261211/README.md；唯一认领#168评论7608151426/7608171915。真实收益排名/因子共振/衰减缺冻结成熟样本，未认证；回退只撤F01校验，不删实验与历史。未合并/部署/重启/实发/交易，零新增费用。
 
 AUD-BACKUP-BOUNDED-READ-02：接dev477382d8，仅离线advanced-safety-operations预检record/readSpec复用原disaster-recovery.captureBytes。旧源/清单增长实际读33554433/1048577B，两种路径替换均未拒绝，4/4反例失败；新4+原11为15/15、零失败/跳过/取消，语法/diff通过。原共享读器、账户锁、加密/恢复合同与预算未改。准确PR门禁/正常合并另验；不代18域恢复、历史缩水归因或生产验收，无生产操作/新增费用。
 

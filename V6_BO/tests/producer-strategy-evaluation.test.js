@@ -29,6 +29,7 @@ test('future, late and unbound task evidence cannot enter the as-of evaluation',
   assert.ok(run([original]).groups.every(g=>g.observed===0));
  }
  assert.equal(run([row()],'unavailable').status,'source-unavailable');
+ assert.equal(run([row()],'unavailable').sourceStatus,'unavailable');
 });
 test('all seven existing producers share the evaluator without sharing their cohorts or central scope',()=>{
  const names=['candidate-pool','trend-pool','ztPre','trendScan','steadyUp','yier','lianban'];

@@ -26,6 +26,14 @@
     "producer-check.log": {
       "sha256": "0e4b246340311c04c175558d01f88b3cc7fbab9b07e0f7174fa462b93dbff776",
       "bytes": 3188
+    },
+    "producer-source-status.tap": {
+      "sha256": "c3d4c81fdd156a53744622afbf9a3231e58b298c9dd28afebb9f35639e1db35d",
+      "bytes": 638
     }
+  },
+  "sourceStatusRecheck": {
+    "pass": 5,
+    "overlapsOriginalProducerTests": true
   }
 }
