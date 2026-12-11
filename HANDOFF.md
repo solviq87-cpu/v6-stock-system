@@ -456,6 +456,8 @@ D最终组合：#1013/f310准确17/17、15317/15317及全浏览器已成功但�
 
 D卡片生命周期子项DES-B-LIVE-01.a.card-lifecycle，#168/7613802774，分支design/fayo-card-lifecycle-20261211，继承冻结#1013/f310；原反例重建先dispose/stop后写与生成/替换焦点丢失已修。原实际DOM对照、12视图/16交互、原真实隔离HTTP终端4视图/两上下文CAS与原reader/展开/草稿成功重建，Node11/check、139源单文件双端通过。只editor/SW与回归/原设计规范，SW card-lifecycle1成组；准确完整门禁/合并另验，不冒上线。前批全站83入口/五维/主线/复盘及其冻结#1013原门禁不取消。
 永久状态/证据/11项逐条件与原C外阻见docs/design/fayo-terminal-20261210/LIVE_TERMINAL.md、evidence/card-lifecycle及station-cards；#168父7608059289/前批7612729087。生产与全部恢复门禁、布局后台字段/G17正式来源/核心UI算法迁移/真实正式池推送与自然成熟/真机仍原owner，本D未部署/重启/外发/交易/增费。旧组合检查点全文保留，下续准确头门禁。
+
+QS独立44章接续（非旧Q线）：#1011/6d6519c4、#1012/7cf已合并；#1015/3411031草稿冻结等待C/A最终窗口，不抢合并。新研究分支research/qs-return-distribution-20261211以6eb为基线，原600000封存120根→119邻接变化分布，61正/56负/2零；三组固定区块均值区间全跨零。Decimal/LCG32独立复核误差1.60e-14pp，中文RESULTS/PNG与44章证据在docs/research/qs-price-distribution-20261211。单股事后描述，非策略胜率/全市场/预测/因果；未部署/持续运行。原price_volume_corr20固定20对=-0.09370，独立Python=-0.093702522873，中文散点/全部配对亦在qs-price-volume-20261211；并核旧学习档是否实际有结果，不能以旧pending冒今天自然未成熟；#168唯一认领7615531991，后续接续以该目录README及最新#168为准，所有原外阻/历史条件保持。
 <!-- CURRENT_CHECKPOINT_END -->
 
 <details><summary>卡片生命周期接续前的原组合检查点</summary>

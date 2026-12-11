@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "researchId": "QS-PRICE-DISTRIBUTION-01",
+  "status": "arithmetic-reproduced-on-supplied-archive",
+  "resultSha256": "4b407185a39f5adca72d7b516bdef5ef6db4aea051a62b5cd4c80a9358eac68e",
+  "resultBytes": 6996,
+  "planSha256": "8c010b816f8d7c3a826754f29569757ffecd0fc224a348ce6dd0e07efa00620c",
+  "sourceArchiveSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67",
+  "compressedSourceSha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+  "sourceRunId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+  "returnObservations": 119,
+  "inputPriceParse": "Python json numeric tokens to Decimal, precision 50",
+  "independentMethods": [
+    "Decimal sign/zero and half-open histogram mass",
+    "Decimal Type-7 quantiles and IQR",
+    "Python statistics.mean/pstdev population standard deviation",
+    "Python LCG32 original-order circular moving-block percentile",
+    "all declared lengths 1/5/10 retained; no winner selection"
+  ],
+  "absoluteTolerancePctPoints": 1e-12,
+  "maximumAbsoluteErrorPctPoints": 1.5987211554602254e-14,
+  "absoluteErrorsPctPoints": {
+    "meanPctPoints": 9.71445146547012e-17,
+    "quantile/0": 8.881784197001252e-15,
+    "quantile/0.05": 6.217248937900877e-15,
+    "quantile/0.25": 6.661338147750939e-15,
+    "quantile/0.5": 2.3592239273284576e-15,
+    "quantile/0.75": 2.4424906541753444e-15,
+    "quantile/0.95": 1.021405182655144e-14,
+    "quantile/1": 1.5987211554602254e-14,
+    "returnIqrPctPoints": 9.325873406851315e-15,
+    "returnPopulationSdPctPoints": 6.661338147750939e-16,
+    "bootstrap/1/0": 4.163336342344337e-16,
+    "bootstrap/1/1": 1.0547118733938987e-15,
+    "bootstrap/1/estimate": 9.71445146547012e-17,
+    "bootstrap/5/0": 3.0531133177191805e-16,
+    "bootstrap/5/1": 6.106226635438361e-16,
+    "bootstrap/5/estimate": 9.71445146547012e-17,
+    "bootstrap/10/0": 2.7755575615628914e-17,
+    "bootstrap/10/1": 5.551115123125783e-17,
+    "bootstrap/10/estimate": 9.71445146547012e-17,
+    "extreme/lowest/0": 8.881784197001252e-15,
+    "extreme/lowest/1": 1.0658141036401503e-14,
+    "extreme/highest/0": 1.5987211554602254e-14,
+    "extreme/highest/1": 9.769962616701378e-15
+  },
+  "counts": {
+    "positive": 61,
+    "negative": 56,
+    "unchanged": 2
+  },
+  "histogram": [
+    {
+      "interval": "<-5",
+      "count": 0
+    },
+    {
+      "interval": "[-5,-2)",
+      "count": 10
+    },
+    {
+      "interval": "[-2,-1)",
+      "count": 12
+    },
+    {
+      "interval": "[-1,0)",
+      "count": 34
+    },
+    {
+      "interval": "=0",
+      "count": 2
+    },
+    {
+      "interval": "(0,1]",
+      "count": 32
+    },
+    {
+      "interval": "(1,2]",
+      "count": 20
+    },
+    {
+      "interval": "(2,5]",
+      "count": 9
+    },
+    {
+      "interval": ">5",
+      "count": 0
+    }
+  ],
+  "independentlyCalculatedIntervals": [
+    {
+      "blockLength": 1,
+      "interval": [
+        -0.17921980901041754,
+        0.3295305710085721
+      ]
+    },
+    {
+      "blockLength": 5,
+      "interval": [
+        -0.16144717048882956,
+        0.35204499916934395
+      ]
+    },
+    {
+      "blockLength": 10,
+      "interval": [
+        -0.15886616347630636,
+        0.3218302400565824
+      ]
+    }
+  ],
+  "calendarCheck": {
+    "scope": "bundled-research-calendar-consistency-only",
+    "status": "descriptive-only",
+    "externalExchangeCalendarCertified": false
+  },
+  "sourceIndependentlyAuthenticated": false,
+  "stationarityVerified": false,
+  "sampleIndependenceCertified": false,
+  "intervalCoverageCertified": false,
+  "predictionOrStrategyCertification": false,
+  "causalEffectVerified": false,
+  "networkCalls": 0,
+  "canTrade": false,
+  "canNotify": false
+}

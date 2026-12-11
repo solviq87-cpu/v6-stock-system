@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "classification": "source-byte-and-unit-mapping-audit-not-market-statistics",
+  "sourceAuditDate": "2026-12-11",
+  "baselineCommit": "6eb147ab3b60b754deb0f0f5090b44ff0069bc5c",
+  "files": [
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/history-response.json",
+      "bytes": 9018,
+      "sha256": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b",
+      "meaning": "原腾讯未复权历史响应；与原receipt.history.rawHash一致"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/receipt.json",
+      "bytes": 12031,
+      "sha256": "d7f00861665ef25bf343cb4f75d5d02ca0e9e96b7537dd16885e417698449574",
+      "meaning": "原采集回执与来源/单位声明；不是独立供应商认证"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+      "bytes": 40538,
+      "sha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+      "decompressedBytes": 220957,
+      "decompressedSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67",
+      "meaning": "原analysis事件正文及原hash链身份；不重写/不重新采集"
+    }
+  ],
+  "source": {
+    "symbol": "600000",
+    "provider": "tencent",
+    "sourceStatus": "observed-unverified",
+    "priceBasis": "unadjusted",
+    "sourceEndpoint": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+    "supplierFinalityConfirmed": false,
+    "sourceTimestamp": null,
+    "sourceIndependentlyAuthenticated": false
+  },
+  "units": {
+    "price": "CNY",
+    "volume": "shares",
+    "sourceVolume": "lots-of-100-shares",
+    "volumeMultiplier": 100,
+    "amount": null
+  },
+  "unitMapping": {
+    "rawRowLayout": [
+      "date",
+      "open",
+      "close",
+      "high",
+      "low",
+      "volume"
+    ],
+    "rawVolumeColumnZeroBased": 5,
+    "archiveVolumeField": "data.bars[].volume",
+    "rule": "归档股数=原响应成交手数×100；只在原600000普通A股及原适配器声明范围核对",
+    "implementation": "V6_BO/src/core/public-stock-history.js",
+    "fieldMappingSource": "https://github.com/akfamily/akshare/blob/main/akshare/stock/quote/stock_hist_tx.py",
+    "unitMappingSource": "https://github.com/akfamily/akshare/blob/main/akshare/index/index_stock_zh.py#L335-L345",
+    "provenance": "沿原采集回执及现有适配器/第三方映射引用；本次未访问引用、未独立向交易所核实",
+    "interpretation": "供应商报告的历史成交量，按原声明换算；不是订单大小资金净额、主动买卖方向、机构持仓或真实队列",
+    "logTransformBoundary": "后续若使用log1p必须固定归档shares口径；log1p不具有严格单位缩放不变性，不在股/手之间改换"
+  },
+  "checks": {
+    "rawRows": 120,
+    "archiveBars": 120,
+    "rawUniqueDates": 120,
+    "missingDateMatches": 0,
+    "volumeMappingDifferences": 0,
+    "comparisonArithmetic": "Python decimal.Decimal逐行精确比较原字符串量×100与归档量",
+    "positiveSafeIntegerVolumeRows": 120,
+    "missingVolumeRows": 0,
+    "missingAmountRows": 120,
+    "strictlyIncreasingProvidedDates": true
+  },
+  "window": {
+    "providedFirstDate": "2026-06-05",
+    "providedLastDate": "2026-11-30",
+    "proposedFixedFinal21BarsFrom": "2026-11-02",
+    "proposedFixedFinal21BarsThrough": "2026-11-30",
+    "proposedAdjacentPairs": 20,
+    "expectedExchangeSessions": null,
+    "contiguousExchangeCalendarCertified": false,
+    "windowMeaning": "最后21个已提供日期可形成20个相邻价格变化/当日量配对；不认证完整连续交易日，也不评价相关系数"
+  },
+  "clocks": {
+    "archiveKnownAtValues": [
+      1796043917596
+    ],
+    "packageRetrievedAt": 1796043917596,
+    "originalResearchAsOf": 1796043950783,
+    "originalTradeDate": "2026-11-30",
+    "archiveRecordedAt": 1796043950980,
+    "missingPerBarSourceTimestampRows": 120,
+    "missingPerBarReceivedAtRows": 120,
+    "meaning": "原knownAt是11-30收到整包的时刻，不能回填为过去每个交易日已知；后续计算只能作事后封存窗描述"
+  },
+  "limits": [
+    "单股单来源单窗口，源事实、单位映射、定稿、完整交易日、公司行为、历史修订及持续用途许可未独立认证",
+    "当前成交量数值完整不代表全市场或机构行为证据；amount缺失不补造成交额或VWAP",
+    "20个相邻变化不代表20个独立样本；自相关/共同趋势/波动混杂可能影响描述",
+    "本文件未计算相关系数、显著性、置信区间、收益或预测；未调用策略诊断/回放、联网或新增采集",
+    "沿已有公开有限研究归档用途，只保存派生审计，不重新分发原行情行"
+  ],
+  "researchOnly": true,
+  "canTrade": false,
+  "canNotify": false,
+  "productionWeightsChanged": false
+}

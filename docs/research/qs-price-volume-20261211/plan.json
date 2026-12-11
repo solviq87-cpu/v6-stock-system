@@ -1,0 +1,20 @@
+{
+  "researchId": "QS-PRICE-VOLUME-01",
+  "question": "这段封存单股窗口里，涨跌幅与同日成交量是否同向变化？",
+  "declaredBeforeCalculation": true,
+  "sourceArchiveSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67",
+  "factorId": "price_volume_corr20",
+  "calculator": "V6_BO/src/strategy/quality-volume-reversal-research.js:evaluateQualityMomentumResearch",
+  "declaredWindow": "固定最后21根提供日线，计算最后20对；不搜索其他窗口",
+  "expectedReferenceDate": "2026-11-02",
+  "expectedLastDate": "2026-11-30",
+  "expectedPairs": 20,
+  "returnDefinition": "unadjustedClose[t] / unadjustedClose[t-1] - 1；同期描述，非前向标签",
+  "volumeDefinition": "原归档归一后的shares，Math.log1p(volume)；不改换单位",
+  "method": "Pearson correlation；原函数输出保留5位小数",
+  "benchmark": "0仅为无同期线性关联参照，不是市场收益基准",
+  "scatter": "横轴为log1p(shares)减本窗均值，纵轴为相邻价格变化×100；全部20对保留",
+  "independentCheck": "Python Decimal原始close数值文本+标准库log1p，独立中心化协方差；原5位小数允许5e-6舍入误差",
+  "inference": "不算p值、IC、预测区间、因果、策略收益、资金流或机构身份；20对非独立成熟效果样本",
+  "missing": "供应商定稿、全部交易日覆盖、公司行为、历史每日可知、独立来源、样本外标签未认证"
+}

@@ -1,0 +1,263 @@
+{
+  "schemaVersion": 1,
+  "classification": "read-only-original-archive-content-audit-not-learning-effect-experiment",
+  "auditDate": "2026-12-11",
+  "baselineCommit": "6eb147ab3b60b754deb0f0f5090b44ff0069bc5c",
+  "scope": "只核原11/30公开单股live-intake两事件与原consumer-receipt；不调用workspaceView/evaluator/学习器，不联网、不读取生产私有节点，不断言全系统无知识或学习记录",
+  "files": [
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+      "bytes": 40538,
+      "sha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+      "decompressedBytes": 220957,
+      "decompressedSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67",
+      "kind": "analysis",
+      "sequence": 1,
+      "eventHash": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+      "previousHash": null,
+      "recordedAt": 1796043950980,
+      "dataAsOf": 1796043950783,
+      "dataMode": null
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000002.json.gz",
+      "bytes": 741,
+      "sha256": "636f0b488d43f449a13fd63be00e73db5155b1c191afe38ee3a0c2a5d14ce174",
+      "decompressedBytes": 1375,
+      "decompressedSha256": "e9a45038b11ecef9ebd21fc85590af9e3c752d2476588c53cffbc16c30977363",
+      "kind": "diagnostic",
+      "sequence": 2,
+      "eventHash": "316a8364a3f260355d89d1d93dda6e3bd736e74053622d5f5a2d7c2e7c7f96d5",
+      "previousHash": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+      "recordedAt": 1796043951005,
+      "dataAsOf": 1796043951005,
+      "dataMode": null
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/receipt.json",
+      "bytes": 12031,
+      "sha256": "d7f00861665ef25bf343cb4f75d5d02ca0e9e96b7537dd16885e417698449574"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/consumer-receipt.json",
+      "bytes": 10580,
+      "sha256": "4b17378ffffce82e4a64141fb6719172b9826c0f5a86af22d721a2eb0116decd"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/ARCHIVE_INDEX.json",
+      "bytes": 785,
+      "sha256": "2babd25026b6e35f3240862206de2dd06ffab5198beaf9f0a8f4a1310defce3a"
+    }
+  ],
+  "identity": {
+    "symbol": "600000",
+    "provider": "tencent",
+    "sourceStatus": "observed-unverified",
+    "priceBasis": "unadjusted",
+    "runId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+    "originalResearchCutoff": 1796043950783,
+    "analysisRecordedAt": 1796043950980,
+    "originalObservationHash": "8aa63aaa03597cf5c162b965de8fffbb6fe4fbbe56ffe74122eb309df55ff533",
+    "originalEvidenceBundleHash": "5864d0420b69c0a1a812bd00df70fc877e9e66e47ffb54eb9b36aa3f559be3e4",
+    "originalTradeDate": "2026-11-30"
+  },
+  "fixedDenominators": {
+    "archiveEvents": 2,
+    "analysisEvents": 1,
+    "diagnosticEvents": 1,
+    "frozenJudgmentTimelineRows": 1,
+    "declaredTimelineTotal": 1,
+    "timelineTruncated": false,
+    "providedBars": 120,
+    "preregisteredResearchAttempts": 16,
+    "attemptMeaning": "单股四体系×四期限，共16尝试；不是16独立成熟标签；120bar不是120学习样本",
+    "knowledgeIndexModeEvents": 0,
+    "factorAgentModeEvents": 0,
+    "researchProblemIntakeModeEvents": 0,
+    "zeroCountScope": "以上0只指这两条公开事件；不证明当前私有运行节点或全历史为0"
+  },
+  "observedFields": [
+    {
+      "path": "archive/000001.json.gz:data.originalResearch.current.id",
+      "value": "16b53f9b8c3192008c9604b7d19e31376b43090e722201225396c9849ef2b338"
+    },
+    {
+      "path": "archive/000001.json.gz:data.originalResearch.current.previousId",
+      "value": null
+    },
+    {
+      "path": "archive/000001.json.gz:data.originalResearch.current.status",
+      "value": "pending"
+    },
+    {
+      "path": "archive/000001.json.gz:data.originalResearch.current.state",
+      "value": "balanced"
+    },
+    {
+      "path": "archive/000001.json.gz:data.originalResearch.current.prediction",
+      "value": "down",
+      "meaning": "原固定规则的待验方向，不是已验证预测或知识"
+    },
+    {
+      "path": "archive/000001.json.gz:data.originalResearch.current.targetDate",
+      "value": "2026-12-01"
+    },
+    {
+      "path": "archive/000001.json.gz:data.originalResearch.current.dueAt",
+      "value": 1796112600000
+    },
+    {
+      "path": "archive/000001.json.gz:data.originalResearch.current.recordedAt",
+      "value": 1796043950894
+    },
+    {
+      "path": "archive/000001.json.gz:data.originalResearch.current.outcome",
+      "value": null
+    },
+    {
+      "path": "archive/000001.json.gz:data.originalResearch.current.corrections",
+      "value": 0
+    },
+    {
+      "path": "archive/000001.json.gz:data.originalResearch.current.changes",
+      "value": []
+    },
+    {
+      "path": "archive/000001.json.gz:data.originalResearch.timeline.total",
+      "value": 1
+    },
+    {
+      "path": "archive/000001.json.gz:data.originalResearch.timeline.rows.length",
+      "value": 1
+    },
+    {
+      "path": "archive/000001.json.gz:data.originalResearch.timeline.truncated",
+      "value": false
+    },
+    {
+      "path": "archive/000001.json.gz:data.originalResearch.scorecard.evaluated",
+      "value": 0
+    },
+    {
+      "path": "archive/000001.json.gz:data.originalResearch.scorecard.independentTargetDays",
+      "value": 0
+    },
+    {
+      "path": "archive/000001.json.gz:data.originalResearch.scorecard.brier",
+      "value": null
+    },
+    {
+      "path": "archive/000001.json.gz:data.originalResearch.scorecard.matchFrequency",
+      "value": null
+    },
+    {
+      "path": "archive/000001.json.gz:data.originalResearch.scorecard.objective",
+      "value": "next-session-reported-candle-direction-v1"
+    },
+    {
+      "path": "archive/000001.json.gz:data.originalResearch.scorecard.minIndependentDays",
+      "value": 20
+    }
+  ],
+  "consumerReceipt": {
+    "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/consumer-receipt.json",
+    "asOf": 1796043998199,
+    "runId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+    "topLevelFields": [
+      "schemaVersion",
+      "scope",
+      "asOf",
+      "runId",
+      "symbol",
+      "provider",
+      "tradeDate",
+      "barCount",
+      "inputCoverage",
+      "sourceStatus",
+      "sourceRefs",
+      "evaluation",
+      "dailyConclusion",
+      "canTrade",
+      "canNotify"
+    ],
+    "namedKnowledgeLearningProblemMemoryFields": [],
+    "protocolPresent": true,
+    "preregistered": true,
+    "effectVerified": false,
+    "trainingEligible": false,
+    "autoPromotion": false,
+    "meaning": "已有原workspace读回摘要，非知识写入/引用消费回执；旧回放已验证，不重跑"
+  },
+  "actualResearchBoundary": {
+    "available": "原真实公开行情形成的一个冻结待验判断，附规则覆盖/缺项/原证据引用，可作历史内容描述",
+    "unavailable": "无连续学习记忆、知识record/withdraw版本、成熟标签后续、引用后再预测/消费配对或被推翻结果；不能计算元学习改善、知识使用率、撤回率或长期学习价值",
+    "notImmatureToday": "目标2026-12-01早于审计日2026-12-11。pending/outcome=null/evaluated0只是11/30原快照的状态，不表示今天仍自然未成熟；当前实际运行结果未知，不能以继续等待自然日期替代取得后续档案"
+  },
+  "existingEvidenceNotReclassified": [
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md",
+      "meaning": "原36项agent/日周期/预检证明确定性执行、持久记忆/幂等/未成熟等待合同；合成隔离机制，不是真实长期学习效果"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-skills-1.2/continuation-20261207/knowledge-final-evidence.json",
+      "meaning": "knowledge消费/撤回/源变更工程验证；productionOrRealModelInferenceVerified=false，不变成真实知识使用历史"
+    },
+    {
+      "path": "docs/validation/fayo-a-prior-learning-evidence-20261127.md",
+      "meaning": "明确合成历史摘要，非真实训练；不重复A38实验"
+    },
+    {
+      "path": "docs/validation/fayo-a-learning-registry-history-20261127.md",
+      "meaning": "晋级/回滚状态机与合成回测隔离验证，不是实际策略学习成果"
+    }
+  ],
+  "unblockConditions": [
+    {
+      "owner": "C（原工作台/成熟结果节点）",
+      "needed": "合法私有workspace完整追加journal，包含原analysis与成熟后outcome/forecast/problem事件、源修订及全部失败；保hash链/sequence/recordedAt/asOf/signalId/版本，不只最新汇总"
+    },
+    {
+      "owner": "C（原知识消费者）",
+      "needed": "原diagnostic链中research-knowledge-v1的record/withdraw事件及sourceId/sourceFingerprint/knowledgeKey/version/previousId/validUntil，连原analysis或成熟反例源；对应实际read/citation/decision消费回执，保撤回/过期/源变更"
+    },
+    {
+      "owner": "C/OPS（原agent运行与存储）；A（私有完整性/恢复）",
+      "needed": "原factor-research-agent私有outputDir中的连续v6-factor-research-agent-event记忆/父指纹/输入指纹/行动/完成失败/新输出身份及capture/tracking/neutral/models原产物，不启第二writer、不公开私有原件"
+    },
+    {
+      "owner": "QS（方法）；C（原预测/问题消费者）",
+      "needed": "reviewProblemConsumers可对应的problemId与绑定后未来forecast/outcome、同输入naive基准、源有效期/撤回与独立验证窗；齐备后才描述实际消费和后续误差，不能假定知识导致改善"
+    }
+  ],
+  "reuseEntrypoints": [
+    {
+      "path": "V6_BO/src/core/research-workspace.js",
+      "entry": "record-knowledge/withdraw-knowledge→saveKnowledge；workspaceView→readKnowledgeIndex"
+    },
+    {
+      "path": "V6_BO/src/core/research-knowledge-index.js",
+      "entry": "saveKnowledge/readKnowledgeIndex/readKnowledgeForDecision；knowledge是原私有workspace索引，不是新库"
+    },
+    {
+      "path": "V6_BO/src/core/research-interaction-workbench.js",
+      "entry": "原解释消费者在decisionAt/asOf读取知识，不调用重跑"
+    },
+    {
+      "path": "V6_BO/src/core/research-problem-intake.js",
+      "entry": "registerResearchProblem/reviewProblemEvidence/reviewProblemConsumers，实际引用/成熟/源有效配对"
+    },
+    {
+      "path": "V6_BO/src/core/factor-daily-research-cycle.js",
+      "entry": "capture→maturity-pinned-history→原预注册影子候选；history/picks/factors/market/capture/tracking/manifest/neutral/models均用原私有配置"
+    },
+    {
+      "path": "V6_BO/src/core/factor-research-agent.js",
+      "entry": "原research:agent watch/单飞/持久记忆与失败停审；不新增后台或改变权限"
+    }
+  ],
+  "followup": "只在上述原节点给合法完整后续证据后，QS按固定分母、版本/截止、原消费者做增量内容与消费追溯；未取得前登记外部输入阻塞，不伪造学习记录或重跑旧workspace/学习/DTL实验。",
+  "canTrade": false,
+  "canNotify": false,
+  "productionWeightsChanged": false,
+  "researchOnly": true
+}
