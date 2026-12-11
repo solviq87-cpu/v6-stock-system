@@ -275,8 +275,12 @@ def validate(data):
         receipt = json.loads((HERE / 'pattern-window-baseline-run-receipt.json').read_text(encoding='utf-8'))
         for artifact in publication['artifacts']:
             assert hashlib.sha256((HERE / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        # Preserve the actual study's historical implementation identity even
+        # when a later dev legitimately changes production modules. This is not
+        # evidence that the latest version has been replayed.
         for artifact in plan['sources']:
-            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+            source = subprocess.check_output(['git', 'show', plan['baselineCommit'] + ':' + artifact['path']], cwd=REPO)
+            assert hashlib.sha256(source).hexdigest() == artifact['sha256']
         # The oracle binds PRIVATE original runtime bytes, never public projection bytes.
         pattern = fourth['pattern']
         assert oracle['resultSha256'] == public['runtimeResultSha256'] == publication['runtimeIntermediate']['uncompressedSha256'] == pattern['privateRuntimeUncompressedSha256']
