@@ -112,50 +112,61 @@
 - [E-FEE-CASH-RESULT](fee-cash-boundary-baseline-result.json)（实际一次两原API现金边界）：native返回0现金/100股/2000费用/11次拒绝；ledger抛原错误，最终现金/仓位/费用/收益未知
 - [E-FEE-CASH-REVIEW](fee-cash-boundary-review.json)（已保存现金投影只读核对）：没有观察最终负现金；stack未采；只交原C owner审阅，不自动认默认费率/生产bug
 - [E-FEE-CASH-RUN](fee-cash-boundary-baseline-run-receipt.json)（采集退出0/业务Error保留）：仅一次group、两个原API各1，无正常费对照/截断/重试，原完整实际返回报告私有
+- [E-REMAINING-AUDIT](remaining-executability-audit.md)（原80实际范围/具体缺项/尚可执行）：本附件只读实核已有范围，不是第二验收表；具体缺项只指绑定资料不足，不认定世界无数据或全部外部阻塞，DTL尚有可独立事项。
+- [E-REMAINING-AUDIT-DATA](remaining-executability-audit.json)（固定648f原文/108Git对象只读实核）：28笼统行逐项具体化；原80/452/验收签认不改，仍有独立动作，不把全部剩余伪装外阻
+- [E-CLEAN-ENV](CLEAN_ENVIRONMENT.md)（原77/76环境变体实际一次）：原648f只读checker清空环境一次退出0；主Python flags/6变量/内核拒网有证，helper flags/imports未完整采；Node标准PATH ENOENT，未做新恢复查询/跨机/常驻，不能承诺会员后或永久免费。
+- [E-CLEAN-ENV-RUN](clean-environment-isolated648-result.json)（原真实退出/环境/flags/命令/失败）：child0、8.336秒；Node探针ENOENT不是业务通过；主audit不跨exec，不签全树依赖
+- [E-REPEATED-WINDOW](REPEATED_PATTERN_WINDOW.md)（原37/38段首连续全50组/中文）：原单股120日期/600五期标签仅复用；段首/连续50组为收件后未复权价变描述，非收益、独立样本、正式推荐或真实通知延迟。0/负值/窗口外标签保留，不认连续更有效。
+- [E-REPEATED-WINDOW-RESULT](repeated-pattern-window-result.json)（旧状态/旧标签一次实际分组）：两有匹配形态段首4/7、连续3/25，其余三形态无匹配；前态未知边界单列，非正式推荐样本
+- [E-REPEATED-WINDOW-INDEPENDENT](repeated-pattern-window-independent.json)（原独立Decimal全部50组）：差异0，不重算市场/形态/标签；价变非收益，不作因果、优势或排名
+- [E-VERSION-METADATA-AUDIT](EXECUTION_VERSION_METADATA_AUDIT.md)（原身份清单与历史运行分层审计）：9stage清单随RUNBOOK改hash，原源码重建receipt1e13与verifier工具cf89不变；该verifier不读RUNBOOK、不写清单。stage新命令运行unknown，缺raw绑定不补造；维护metadata与历史运行须分层，未发现本差异改写市场/收益。
+- [E-VERSION-METADATA-DATA](execution-version-metadata-audit.json)（9stage固定Git历史绑定/不重写旧回执）：原verify0newrun；旧stage实跑未得独立raw证明，unknown不冒未执行或已执行
+- [E-CACHE-LIFECYCLE](CACHE_LIFECYCLE_INHERITED.md)（原64/69等局部缓存与生命周期继承）：固定e10治理cache3条/生命周期4条literal及适配器1文件wrapper原通过行，只读继承不新跑；7个Git文件非全闭包，未签全系统旧快照/信号不复活或真实通知。
+- [E-CACHE-LIFECYCLE-DATA](cache-lifecycle-inherited.json)（固定7Git文件/原精确通过行）：7个literal标题与1文件wrapper分开；wrapper内部assert未逐pass捕获；旧CI不是新组合门禁/新实验
 
 ## 原80项当前进度
 
 |原项|名称|任务状态|已验收条件/原条件|工程|实验|数据|真实外部条件|
 |---|---|---|---|---|---|---|---|
 |01|全系统能力映射|实际验收通过|16/16|原13能力/16映射条件完整收口；复用既有CAP，不建新系统；可运行Git/证据校验器核84绑定及原条件|映射材料及源码/原实际证据交叉核验完成：12原准确CI引用与7类既有研究分层复用；新增业务/市场/测试/网络执行0，不代全链历史回放|映射所需固定源码与既有证据已核|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|02|统一实验环境|执行中|0/8|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|C原研究实验版本责任线；原DTL08证据交接：已实际复现原native实验版本观察漏analysis.js；未改核心/旧登记|
+|02|统一实验环境|执行中|0/8|D06独立注册、配置、文件锁/结果状态已有旧CI；source身份不完整|执行前暂停/显式恢复已证，完整隔离入口全链未逐条实跑|已有局部证据；完整目标缺少完整运行依赖身份签认|C原研究实验版本责任线；原DTL08证据交接：已实际复现原native实验版本观察漏analysis.js；未改核心/旧登记；C原实验版本owner：按d135固定648f实核：sourceObservation漏analysis.js；本批未取得后续解除回执|
 |03|虚拟时间系统|执行中|0/13|复用原stocksFor/project/scanUniverse显式NOW入口；只在四child重载global Date/TZ，未新建虚拟时间引擎|原03/08/69新增4×100合成方法验证：2015/2035×UTC/Shanghai与旧up100 input/projection/counts/bar身份4/4一致，OS/父时钟未改；非盘中/全系统回放|该固定合成入口时钟隔离可验证；真实全链虚拟时间未覆盖|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|04|历史全市场重演|执行中|0/3|DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实|部分合成控制已有实际结果；未代本条完整真实历史实验|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|05|历史数据快照|执行中|0/11|DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实|部分合成控制已有实际结果；未代本条完整真实历史实验；native只审计9控制确认5质量/修订反例，已交原C研究owner，未修核心；paper-replay原已修边界不回退|未核实|C原研究/native入口数据准入责任线；#168/7617497900：9合成控制确认原native质量/修订5反例；DTL只交证据，未修核心；不冒已修或真实错买|
-|06|全业务链路回放|执行中|0/12|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|04|历史全市场重演|执行中|0/3|historical-universe/PIT读取已有合成控制及合并修复|完整真实全市场重演未完成|已有局部证据；完整目标缺少逐日全市场真实证券名册含IPO/退市/停牌/特殊状态|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|05|历史数据快照|执行中|0/11|paper-replay/QS共用时点及native独立旧入口边界已识别|native9控制中5反例；源/修订/质量并未全系统统一|已有局部证据；完整目标缺少历史板块/资金/财报/事件时点正文及修订版本|C原研究/native入口数据准入责任线；#168/7617497900：9合成控制确认原native质量/修订5反例；DTL只交证据，未修核心；不冒已修或真实错买；C原native研究owner：按d135固定648f实核：native坏bar质量/修订准入；本批未取得后续解除回执|
+|06|全业务链路回放|执行中|0/12|统一project和六链/工作台部件已存在且有局部CI，不等全部接线|原档workspace回放/知识片段已跑；采集至学习全链未证|已有局部证据；完整目标缺少同一实验身份贯通12环节的实际回执|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |07|实验状态持久化|执行中|0/5|已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对|原合成账户保存/追加边界恢复证据可复用|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |08|实验可复现性|执行中|0/7|原实验身份/参数/数据/环境已有；新增本地Git源码重建与固定身份验证程序可执行，原692文件指纹实际核对成功；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎|事后重建b25原692文件/7726679字节源码身份匹配原压力、容量模型和污染4门禁；原up-1000同输入投影复现matched。其余全实验跨环境结果复现未逐项完成；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对；四ambient组合保持同输入/同原投影，工具/源码692/环境/退出后资源已保存；形态public与私有oracle身份分层；另三fresh进程原API实际复现analysis注释身份漏观测/已覆盖myrules拒绝控制；只交原C，不签完整版本闭包|本批源码/输入/参数/范围/环境身份可追溯|C原研究实验版本责任线；原DTL08证据交接：已实际复现原native实验版本观察漏analysis.js；未改核心/旧登记|
 |09|近期A股真实行情专项|执行中|0/19|已有可复用组件；本原条款工程覆盖待逐条件核实|近期已有12-01局部派生回执；本轮单次BaoStock实际登录失败且未发布，近期全市场及策略研究仍未完成；09:14 v2单独有界诊断0.620s捕获connect111后send32、SDK10002007，无新数据；首轮原因不回填；另复用12月11日11:03原盘中落盘元数据（36涨停池/200板块/0候选/情绪未判定），不新访问生产，不能与12月1日比较或冒收盘统计|部分可用；完整近期市场数据不足|原数据责任线/合法来源接入责任方；DTL保留回执并继续可执行研究：2026-12-11T08:27:44Z原BaoStock collector单次调用0.609秒返回登录失败、退出1、未发布；失败根因未判明；原DAT/C来源接入责任链，DTL保留诊断不拓权：v2原合法BaoStock入口连接被拒errno111，随后send断管errno32，未登录/未发布；v1底层原因仍未知|
 |10|指数与个股严重背离|执行中|0/2|复用原归档/return-distribution及既有中文展示合同的离线入口已实际运行；不改正式状态判定或策略|已完成同窗事后描述：2026-06-05至11-30的120共同日期/119邻接对，两指数相反18、两涨而600000跌32、两跌而股涨35；独立Fraction/Decimal复核差异0；仅单股与两指数，不完整验收本原条|单股原档及指数派生context可用；本条全范围未齐|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|11|全市场大面积下跌|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|12|千股跌停及流动性枯竭|未开始|0/3|已复用原现代ledger/四独立账户/legacy差异与18测试18源码122原通过标题；仅继承局部规则控制|原开盘触限拒绝、停牌续持、容量/费用规则已有准确CI控制；没有新增千股行情或排队实验|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|13|千股涨停及极端普涨|未开始|0/2|已复用原现代ledger/四独立账户/legacy差异与18测试18源码122原通过标题；仅继承局部规则控制|原开盘触限拒绝、停牌续持、容量/费用规则已有准确CI控制；没有新增千股行情或排队实验|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|14|连续阴跌与慢性风险|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|15|盘中突然跳水|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|11|全市场大面积下跌|执行中|0/2|原风险/扫描/规则工程控制可复用|下行5000仅合成；非真实普跌策略群体表现|已有局部证据；完整目标缺少全市场同期广度/恐慌/行业扩散|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|12|千股跌停及流动性枯竭|执行中|0/3|原T+1/跌停拒卖/停牌保仓/容量已有规则CI|未做真实千股连跌停；费用极端假设native保仓已有一例|已有局部证据；完整目标缺少千股限价/状态/连续锁板历史与盘口成交条件|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|13|千股涨停及极端普涨|执行中|0/2|原涨停买不进方向与特殊无涨幅日拒绝已有规则CI|未做真实千股排队/正式策略集中命中|已有局部证据；完整目标缺少千股涨停名单、逐日制度及买入排队/份额证据|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|14|连续阴跌与慢性风险|执行中|0/2|原策略/生命周期与前缀状态可消费，不需分钟|未做长期市场慢跌/反复推荐价值验证；37/38后批只从旧状态/旧600标签完成段首与连续50组，独立差异0，不是正式推荐/时效/长期阴跌实战|已有局部证据；完整目标缺少更长跨环境多股窗口、正式连续推荐身份与风险排除|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|15|盘中突然跳水|执行中|0/2|风险HTTP/worker隔离与queue延迟已有局部控制|未实测真实盘中指数/板块/个股跳水响应链|已有局部证据；完整目标缺少可信分钟/逐笔原时点、风险识别/发送全过程原回执|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |16|高开低走与竞价失效|执行中|0/2|直接复用六原日线谓词/默认门槛，early fresh/closed入口资格不足保留不可评；未改正式策略或新建检测器|原120归档逐前缀720状态已运行；Node0/独立Fraction1：11/18射击之星1状态＋38传播差异保留，其他5谓词未报差异；已给中文数值边界解释，未调阈值/重跑|单股OHLCV及旧五期标签可用；竞价/分钟/资金/历史限幅身份不足|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |17|冲高回落与突破失败|执行中|0/1|直接复用六原日线谓词/默认门槛，early fresh/closed入口资格不足保留不可评；未改正式策略或新建检测器|原120归档逐前缀720状态已运行；Node0/独立Fraction1：11/18射击之星1状态＋38传播差异保留，其他5谓词未报差异；已给中文数值边界解释，未调阈值/重跑|单股OHLCV及旧五期标签可用；竞价/分钟/资金/历史限幅身份不足|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|18|天地板与地天板|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|19|龙头集体退潮|未开始|0/1|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|20|热点快速轮动|未开始|0/1|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|18|天地板与地天板|执行中|0/2|原规则限价/状态更新部件可复用|未有真实天地板日内序列实验|已有局部证据；完整目标缺少逐笔/分钟路径、原涨跌停制度和时点信号/风险升级|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|19|龙头集体退潮|执行中|0/1|原梯队/板块联动算法可复用；不是已供完整历史|原120单股无龙头群体/跟风分母|已有局部证据；完整目标缺少同期龙头/跟风名册与板块成员时点、连板高度及广度|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|20|热点快速轮动|执行中|0/1|原板块轮动/成员版本入口可复用|完整热点迁移历史未实跑|已有局部证据；完整目标缺少分日同口径板块成员、强度/成交/资金窗口|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |21|大小盘严重分化|执行中|0/2|复用原归档/return-distribution及既有中文展示合同的离线入口已实际运行；不改正式状态判定或策略|已完成同窗事后描述：2026-06-05至11-30的120共同日期/119邻接对，两指数相反18、两涨而600000跌32、两跌而股涨35；独立Fraction/Decimal复核差异0；仅单股与两指数，不完整验收本原条|单股原档及指数派生context可用；本条全范围未齐|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |22|缩量反弹与放量暴跌|执行中|0/2|直接复用六原日线谓词/默认门槛，early fresh/closed入口资格不足保留不可评；未改正式策略或新建检测器|原120归档逐前缀720状态已运行；Node0/独立Fraction1：11/18射击之星1状态＋38传播差异保留，其他5谓词未报差异；已给中文数值边界解释，未调阈值/重跑|单股OHLCV及旧五期标签可用；竞价/分钟/资金/历史限幅身份不足|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|23|政策及突发事件冲击|未开始|0/3|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|24|极端行情复合故障|执行中|0/12|已有可复用组件；本原条款工程覆盖待逐条件核实；原worker准入/磁盘worker/风险独立槽/依赖隔离已有真实局部控制，准确e10源码与CI已复用|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；复用12原测试/8源码及补充1测试的88原literal通过行：CPU与风险HTTP同窗、真实held worker、慢盘/主loop、实际失败与诊断存储有限组合分别有据；新增执行0，不混不同场景为同轮全链|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|23|政策及突发事件冲击|执行中|0/3|原事件首次可知/撤回/修订和sourceRefs部件已有|未完成合法重大事件与市场因果历史研究|已有局部证据；完整目标缺少可合法复用事件正文/公告首次发布与实际收件/修订时间|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|24|极端行情复合故障|执行中|0/12|实际worker/预算/磁盘/queue接口齐；旧局部故障控制已证|旧CPU+HTTP、慢盘+timer、queue洪峰各自实测；未同轮全复合|限定同场组合尚可独立执行；缺少一个明确同场重叠时间窗与实际故障/恢复回执|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |25|市场状态分类|执行中|0/2|复用原归档/return-distribution及既有中文展示合同的离线入口已实际运行；不改正式状态判定或策略|已完成同窗事后描述：2026-06-05至11-30的120共同日期/119邻接对，两指数相反18、两涨而600000跌32、两跌而股涨35；独立Fraction/Decimal复核差异0；仅单股与两指数，不完整验收本原条|单股原档及指数派生context可用；本条全范围未齐|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|26|市场状态转换|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|26|市场状态转换|执行中|0/2|原环境/时点接口可做因果前缀状态|真实状态转换历史未实跑|已有局部证据；完整目标缺少时间序列全市场同口径广度/独立状态标签/第一可知|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |27|全策略市场适配矩阵|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |28|策略生存能力|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |29|合法零入选与观察机制|执行中|0/2|原时点/输入保护继承；新增原decisionAssessment/conditions/原因中文投影可直接复用，未改变正式准入|原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验|单次原unknown判断可解释；合法零入选尚未证成|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|30|市场风险恢复研究|未开始|0/8|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|30|市场风险恢复研究|执行中|0/8|市场/板块/资金/策略恢复入口已映射|没有多维同窗极端结束后修复序列|已有局部证据；完整目标缺少广度、资金、板块、量、核心股、策略信号同窗首次可知序列|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |31|全策略独立实验|执行中|0/5|原策略版本/准入/参数字段可从单次封存档案精确复用；未重建策略或执行新全策略回放|原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验；原native合成9控制仅审计价格准入：5坏bar仍进入fourteen/bazi因子路径、总体unknown；不代正式/研究全策略历史验证|一份四family版本/条件档案可用；全部策略独立历史覆盖未验收|C原研究/native入口数据准入责任线；#168/7617497900：9合成控制确认原native质量/修订5反例；DTL只交证据，未修核心；不冒已修或真实错买；C原研究实验版本责任线；原DTL08证据交接：已实际复现原native实验版本观察漏analysis.js；未改核心/旧登记|
 |32|六大形态专项验证|执行中|0/10|复用原research-bar-patterns-v1三个固定研究定义及原窗口/日历，不新增形态或改门槛；公开投影沿QS合同|真实归档单股120根收件后前缀数学重建：N0/113/7、箱体7/97/16、老鸭头0/40/80（匹配/不匹配/未知）；独立Fraction核360行/600标签/45组差异0；另两原生receipt240行实际完成：倍量0/59/61、粘合32/28/60，7段起点/25持续/最长9；独立复核600旧标签及30状态组差异0，不重算前三定义/新增标签|限定单股归档及显式研究日历可用；非全形态/全市场|DAT/C原历史证券身份与来源责任线：original gate requires historical name/limit identity; supplied archive has no per-date historical name/status, no current name backfill|
 |33|多策略共振实验|执行中|0/4|原decisionAssessment的agreementIsIndependent=false与相关条件解释已复用，不新造共振计分；只连接原5形态已保存状态/600标签，无新策略或共振评分器|原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验；实际20双/三组合、140状态组及五期统计已完成且独立差异0：仅粘合+箱体6交集，同窗未额外过滤箱体，不能宣称提升|原相关条件关系可解释；共振增量效果未评价|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |34|策略组合实验|执行中|0/4|已有可复用组件；本原条款工程覆盖待逐条件核实；只连接原5形态已保存状态/600标签，无新策略或共振评分器|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；实际20双/三组合、140状态组及五期统计已完成且独立差异0：仅粘合+箱体6交集，同窗未额外过滤箱体，不能宣称提升|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |35|虚拟投资组合|执行中|0/7|DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实|部分合成控制已有实际结果；未代本条完整真实历史实验|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |36|真实交易规则模拟|执行中|0/9|已复用原现代ledger/四独立账户/legacy差异与18测试18源码122原通过标题；仅继承局部规则控制|局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；非常规费用一次两原API：native11次拒绝透支并保持仓；ledger业务Error无最终状态，采集0不冒业务成功|本批容量输入可用；整条所需范围未齐或未逐项核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|37|信号有效窗口|未开始|0/6|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|38|持续入选与重复推荐|执行中|0/5|原连续匹配分组已复用，无新推荐/去重引擎|WEB箱体7匹配拆为4段起点与3连续，最长3；N/老鸭头无匹配，首次/连续效果无可评价样本；另两原生receipt240行实际完成：倍量0/59/61、粘合32/28/60，7段起点/25持续/最长9；独立复核600旧标签及30状态组差异0，不重算前三定义/新增标签|三研究形态状态可描述；正式推荐序列未评价|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|39|风险退出实验|未开始|0/6|已复用原现代ledger/四独立账户/legacy差异与18测试18源码122原通过标题；仅继承局部规则控制|部分合成控制已有实际结果；未代本条完整真实历史实验；非常规费用一次两原API：native11次拒绝透支并保持仓；ledger业务Error无最终状态，采集0不冒业务成功|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|37|信号有效窗口|执行中|0/6|lifecycle的研究时钟first/confirm和原queue TTL已有控制|queue虚拟延迟实跑，真实生成→通知→失效完整窗口未证；37/38后批只从旧状态/旧600标签完成段首与连续50组，独立差异0，不是正式推荐/时效/长期阴跌实战；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果|已有局部证据；完整目标缺少真实信号生成/确认/发送/失效原始时间|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|38|持续入选与重复推荐|执行中|0/5|原连续匹配分组已复用，无新推荐/去重引擎|WEB箱体7匹配拆为4段起点与3连续，最长3；N/老鸭头无匹配，首次/连续效果无可评价样本；另两原生receipt240行实际完成：倍量0/59/61、粘合32/28/60，7段起点/25持续/最长9；独立复核600旧标签及30状态组差异0，不重算前三定义/新增标签；37/38后批只从旧状态/旧600标签完成段首与连续50组，独立差异0，不是正式推荐/时效/长期阴跌实战；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果|三研究形态状态可描述；正式推荐序列未评价|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|39|风险退出实验|执行中|0/6|原风险退出/T+1/停牌保仓与限价拒绝有旧CI|native仅固定session退出，fee边界保仓/旧ledger Error，非全部技术/板块退出|已有局部证据；完整目标缺少真实失效/技术/板块退出证据与成熟路径、实际可成交数据|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |40|机会容量与可成交性|执行中|0/2|原executionCapacity已复用，离线研究/独立复核/中文合同已落盘；不新建执行引擎|局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。|本批容量输入可用；整条所需范围未齐或未逐项核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |41|四类样本体系|执行中|0/7|四类样本状态/缺项/重评入口已用原档案与旧评价合同固化解释；未合成标签或新增样本库|四类样本可评价性已实际核查并全部保留not-evaluable/null；未生成四类统计结果或虚构成败标签；新增形态匹配×随后涨跌仅研究四格，正式41四类仍全部not-evaluable/sampleCount=null，独立正式成熟效果0|四类均not-evaluable，sampleCount=null；非真实零样本效果计数|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |42|成功案例研究|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
@@ -163,40 +174,40 @@
 |44|漏选案例研究|未开始|0/7|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |45|正确拒绝研究|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |46|反事实研究|执行中|0/5|已复用原倍量/粘合子条件、旧资格及同600标签完成四个固定反事实；正式因子和门槛未改|局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；四变体通过6/2/58/34，新增6/2/26/2；Node0/独立Fraction0、480状态/100描述组差异0，非收益改善或独立数据价值认证|本批容量输入可用；整条所需范围未齐或未逐项核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|47|历史相似场景引擎|执行中|0/8|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|C/D，QS解释/数据合同：G17正式工作台runId/首知/特征/成熟绑定仍为原C接线、D展示范围，当前本投影未取得完整消费者回执|
+|47|历史相似场景引擎|执行中|0/8|原五维similarCases/演化研究入口存在，工作台G17待原接线|未完成真实市场/板块/个股相似后效验证|已有局部证据；完整目标缺少合法特征/首次可知/原runId/成熟样本绑定|C/D，QS解释/数据合同：G17正式工作台runId/首知/特征/成熟绑定仍为原C接线、D展示范围，当前本投影未取得完整消费者回执；C/D：按d135固定648f实核：原G17相似工作台接线/展示；本批未取得后续解除回执|
 |48|因子消融实验|执行中|0/6|已复用原倍量/粘合子条件、旧资格及同600标签完成四个固定反事实；正式因子和门槛未改|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；四变体通过6/2/58/34，新增6/2/26/2；Node0/独立Fraction0、480状态/100描述组差异0，非收益改善或独立数据价值认证|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |49|数据增量价值实验|执行中|0/9|已复用原倍量/粘合子条件、旧资格及同600标签完成四个固定反事实；正式因子和门槛未改|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；四变体通过6/2/58/34，新增6/2/26/2；Node0/独立Fraction0、480状态/100描述组差异0，非收益改善或独立数据价值认证|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |50|综合评分可信度实验|未开始|0/6|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |51|公平策略排名|执行中|0/11|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |52|五期限统一评价|执行中|0/6|原五期限freeze/producer评价入口已定位并继承；本轮只解释旧封存协议，未调用五期限入口或迁移样本|旧协议1/5/20/60身份保留；新增三研究形态按原calendar描述1/3/5/10/20价格变化，600标签中561在原11-30截点内、39原窗口外；不代正式五期限生产者复盘；另两原生receipt240行实际完成：倍量0/59/61、粘合32/28/60，7段起点/25持续/最长9；独立复核600旧标签及30状态组差异0，不重算前三定义/新增标签|旧1/5/20/60协议可追溯；本次无新五期限成熟结果|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|53|策略衰减检测|执行中|0/5|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|54|自主学习训练场|执行中|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|53|策略衰减检测|执行中|0/5|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|54|自主学习训练场|执行中|0/2|原学习周期/agent/不可变知识与成熟等待已受控验证|真实unknown知识生命周期已做；训练/有效成熟效果0|已有局部证据；完整目标缺少四类真实成功/失败/漏选/正确拒绝证据|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |55|学习知识库|执行中|0/7|直接复用原research-knowledge-index与workspace事件链，无新知识库；两派生诊断原字节保存和仅新私有目录恢复入口已实现|一次真实原analysis+合成编辑组8控制完成：保四unknown/幂等/历史晚登记排除/身份/跨进程/自然到期/撤回；一次恢复3事件链，四时点current0/1/0/0、当前withdrawn、源字节不变|一条真实封存unknown结论可保存/恢复；全部知识种类与成熟效果不足|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|56|优化候选生成|未开始|0/6|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|56|优化候选生成|执行中|0/6|原sealed candidate proposer/影子候选合同可用|未产生独立验证通过的策略优化候选；工程缺口已交C|已有局部证据；完整目标缺少可解释学习假设、独验/OOS/风险和退出标准|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |57|样本外与滚动验证|执行中|0/7|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |58|新旧策略版本竞争|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|59|研究成果转化|执行中|0/6|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|C正式接线/发布，D正式展示，QS统计解释：正式业务/正式UI/推送消费由原责任线实施，本线不替代签收；当前尚无本80全部成果的正式消费证据|
+|59|研究成果转化|执行中|0/6|现有中文结果、原发表DTO/读研究接口与CAP对应已有|正式UI/业务动态消费未由本线现场验收|已有局部证据；完整目标缺少对应brief/pool/risk/explain/review正式consumer回执|C正式接线/发布，D正式展示，QS统计解释：正式业务/正式UI/推送消费由原责任线实施，本线不替代签收；当前尚无本80全部成果的正式消费证据|
 |60|正式策略升级边界|执行中|0/3|本批仅保存三个原研究定义数学描述、ambient方法证据及native审计；无core/正式策略/评分/风险门禁修改|native反例已确认并交原C研究owner，最低必要修复建议已登记但未实施；形态描述不产生自动晋级候选或策略调整|本批研究与审计身份/边界可追溯|C原研究/native入口数据准入责任线；#168/7617497900：9合成控制确认原native质量/修订5反例；DTL只交证据，未修核心；不冒已修或真实错买；C原研究实验版本责任线；原DTL08证据交接：已实际复现原native实验版本观察漏analysis.js；未改核心/旧登记|
 |61|全市场集中异动压力测试|执行中|4/6|复用原scanUniverse的有限隔离压力工具及8case结果已合并保存；不新建扫描器或改正式条件|合成压力8case实际完成、0失败；100/1000/5000上/下行均保留eligible=0。5000上8715.5ms，下8803.6ms；一次同输入投影复现matched，严格真实门禁100/100拒绝；新增唯一9000上行child完成，scan15705.448ms、wholechild17.219181s、退出后maxRSS400196KiB、eligible0；原8case未重跑，未加100恢复probe|本批合成输入已明确；不依赖真实分钟行情|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |62|通知洪峰实验|执行中|3/7|原feishuq.createQueue及原时钟注入/内存sink复用；未修改maxQ200/minGap1200/retry2/guard25000，未穿过server正式准入/上游去重|一次真实队列批次完成5个合成虚拟情景，各5000普通tasks；独立只读Python固定场景算术0错，不重跑queue|指定合成队列输入及结果可用|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |63|数据源失效实验|执行中|0/7|复用原受限collector及诊断包装取得真实失败层次；未改变源权限/端口/日历/字段/发布门禁|已有真实BaoStock单源两轮失败观察，v2连接111/send32；不是本条主备失效/限流/格式变化合成实验或恢复成功|单源实际失败诊断可解释；无新行情包|DAT/C原合法供数责任线：原合法源v2连接111后send32，登录未成功且无数据发布|
-|64|数据污染实验|执行中|5/7|复用原结构/证据/价格口径/时点/容量函数；独审后仅预期Error和明确消息计拒绝，意外异常另存；新run-id不可覆盖，旧轮完整保留|合成污染guarded轮15case（1基线+14指定扰动），13/14至少一层拒绝/不可用/零容量，意外异常0；旧轮15case保留，同14扰动重验不增独立场景分母|真实底本可读，污染输入全部人工构造并隔离|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|65|跨模块故障传播实验|执行中|0/5|已有可复用组件；本原条款工程覆盖待逐条件核实；原worker准入/磁盘worker/风险独立槽/依赖隔离已有真实局部控制，准确e10源码与CI已复用|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；复用12原测试/8源码及补充1测试的88原literal通过行：CPU与风险HTTP同窗、真实held worker、慢盘/主loop、实际失败与诊断存储有限组合分别有据；新增执行0，不混不同场景为同轮全链|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|66|后台任务资源竞争实验|执行中|0/7|已有可复用组件；本原条款工程覆盖待逐条件核实；原worker准入/磁盘worker/风险独立槽/依赖隔离已有真实局部控制，准确e10源码与CI已复用|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；复用12原测试/8源码及补充1测试的88原literal通过行：CPU与风险HTTP同窗、真实held worker、慢盘/主loop、实际失败与诊断存储有限组合分别有据；新增执行0，不混不同场景为同轮全链|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|64|数据污染实验|执行中|5/7|复用原结构/证据/价格口径/时点/容量函数；独审后仅预期Error和明确消息计拒绝，意外异常另存；新run-id不可覆盖，旧轮完整保留|合成污染guarded轮15case（1基线+14指定扰动），13/14至少一层拒绝/不可用/零容量，意外异常0；旧轮15case保留，同14扰动重验不增独立场景分母；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果|真实底本可读，污染输入全部人工构造并隔离|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|65|跨模块故障传播实验|执行中|0/5|原worker/可选SDK/磁盘/派生journal故障隔离有真实局部CI|RESOURCE分场景已做；没有数据源+存储+任务+前端同轮证明|限定同场组合尚可独立执行；缺少同场各真实接口与故障传播时间线、必要/可选依赖实际连线|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|66|后台任务资源竞争实验|执行中|0/7|预算共享槽/风险独立槽/CPU+HTTP/慢盘worker已有原实证|未有行情、scan、历史回测、学习、通知、保存全部实际竞争同场|限定同场组合尚可独立执行；缺少同一运行各业务真实重叠、busy/恢复、资源/输出身份回执|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |67|进程崩溃及重启实验|执行中|2/7|已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎|原e10临时账户三阶段SIGKILL/幂等/历史保护控制已继承；16源23原文的SIGABRT/OOM文档及旧新源码继承完成，未取得旧stderr或生产根因认证|既有隔离故障控制与文档上下文已定位|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |68|存储异常实验|执行中|4/7|已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎|复用真实内核/dev/full ENOSPC拒写、mock EIO、SIGKILL临时半写、内核guard竞争保存及备份/恢复保护原CI断言；本轮无存储故障重跑|原指定合成/临时文件控制可复用|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|69|时间及交易日历异常|执行中|0/9|已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎|复用原注入时钟倒退/跨北京日界、4TZ标签、合成跨年/闭市日历热更与复盘目标修订控制；不改系统时钟或冒真实节日日历；另4固定ambient Date/TZ合成组合4/4同显式NOW golden，不更改OS或父时钟|对应既有合成日历/时钟控制已绑定|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|69|时间及交易日历异常|执行中|0/9|已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎|复用原注入时钟倒退/跨北京日界、4TZ标签、合成跨年/闭市日历热更与复盘目标修订控制；不改系统时钟或冒真实节日日历；另4固定ambient Date/TZ合成组合4/4同显式NOW golden，不更改OS或父时钟；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果|对应既有合成日历/时钟控制已绑定|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |70|多故障同时发生|执行中|0/3|原通知队列可复用的复合模拟情景已落盘；未新建故障平台；原worker准入/磁盘worker/风险独立槽/依赖隔离已有真实局部控制，准确e10源码与CI已复用|已完成合成通知洪峰叠加普通回执悬挂/实验TTL/明确限流场景；未把这些队列局部场景冒市场+网络+积压+存储全复合故障；复用12原测试/8源码及补充1测试的88原literal通过行：CPU与风险HTTP同窗、真实held worker、慢盘/主loop、实际失败与诊断存储有限组合分别有据；新增执行0，不混不同场景为同轮全链|局部合成队列复合输入已实测；全系统组合未覆盖|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|71|新版本数字预演|执行中|0/5|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|72|关键业务黄金样本|执行中|0/6|原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎|实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对|本批3个已封存合成扫描样本可自动复用|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|73|自动回归场景库|执行中|1/2|原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎；新增证据完整性回归沿原full-regression自动发现，无新workflow|实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对；原Node spec定向1/1、零市场/压力重跑；准确新完整CI另取，不把档案通过冒独立实验全绿|本批3个已封存合成扫描样本可自动复用|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|74|系统能力退化识别|执行中|0/5|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|71|新版本数字预演|执行中|0/5|原golden及完整CI按准确版本保身份|39a/07各stage不同；未公平跑新旧所有业务场景|已有局部证据；完整目标缺少同历史场景新旧差异与语义身份签认|C原实验版本owner：按d135固定648f实核：sourceObservation漏analysis.js；本批未取得后续解除回执|
+|72|关键业务黄金样本|执行中|0/6|原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎|实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果|本批3个已封存合成扫描样本可自动复用|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|73|自动回归场景库|执行中|1/2|原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎；新增证据完整性回归沿原full-regression自动发现，无新workflow|实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对；原Node spec定向1/1、零市场/压力重跑；准确新完整CI另取，不把档案通过冒独立实验全绿；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果|本批3个已封存合成扫描样本可自动复用|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|74|系统能力退化识别|执行中|0/5|原扫描覆盖/producer版本/源时点及golden能识别部分退化|源码注释反例仅身份缺口，不证明业务退化|已有局部证据；完整目标缺少扫描/策略/通知/数据/历史全部新旧行为同窗对照|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |75|研究结果真实性检查|执行中|0/6|DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实|局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；本批扫描与污染单独标合成：压力8case完成0失败；污染guarded15case/14扰动，旧同场景轮分开保留。；9000与通知5场景均合成，41旧控制不是新实验，16源事故上下文不认证生产根因；队列未知/未派发/TTL拦截分开；第四批模式数学重建、ambient方法、native反例分别存储；oracle只绑定私有runtime而公开映射另hash|本批容量输入可用；整条所需范围未齐或未逐项核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |76|实验性能与零费用治理|执行中|0/10|DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实|局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；复用原扫描器完成8个有界合成负载及新run-id，污染重验因独审真实缺陷而执行并保留旧轮；非重复额度消耗。；本地身份验证已执行且市场重算0，原692文件指纹匹配，历史驱动gzip保存；未来修订driver未运行新压力。；9000仅新负载测量一次成功，未加恢复probe；通知一次5场景队列批次、独立核算不重跑队列；41控制/事故上下文只复用；pattern Node/Python各一次，公开映射不重算；ambient仅4×100、native仅一次9控制组，其余本次验收只读核hash|本批容量输入可用；整条所需范围未齐或未逐项核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|77|会员到期后的实验持续性|执行中|0/4|本批原Node/Python标准库/Git离线研究与身份复核入口已固化，不调用AI会员API；未新建常驻或供数系统|实际完成本地Git源码/工具/结果身份核查，确认本批程序无需AI会员调用；尚未在会员到期后长期主机或非Cloud现场验证持续运行|本批本地脚本依赖可查；长期资源条件未核实|OPS/C/A及原平台：会员到期后主机、持久盘、合法私有配置和平台免费额度的持续性现场证据未由本线取得|
-|78|实验结果持久保存|执行中|0/8|第四批4b720cbb/ba9ade5a/9864d852已在独立39a树正常merge，原34文件与三个研究历史保留；本投影只改3文件|原#1016已合并事实保留；#1021当前仍候选，39a旧30检查/15334只属旧头，root正常继承新dev后组合门禁/合并另核；无假merge receipt|已定位本批代码/结果/证据，最终Git保存状态须随本批提交核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|79|主动发现其他研究缺口|执行中|0/2|DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实|已主动发现并实证名册、原始时点、持仓未知、三输入读取缺口；不以此宣称所有潜在缺口发现完毕|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|80|全系统最终实验评价|执行中|0/16|已有可复用组件；本原条款工程覆盖待逐条件核实|全系统最终独立评价尚未执行；本投影不是最终报告，也不是80项验收完成|未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|77|会员到期后的实验持续性|执行中|0/4|固定648f只读入口已在清空环境/主Python隔离下运行，保原Node路径失败；实际仍同一Cloud Linux|一次原80 checker及原11只读helper/Git成功，主flags不外推子树；标准PATH找不到Node，未新恢复/查询，未验证会员后现场持续性|限定读取环境有回执；长期主机与Node业务依赖仍有具体条件|OPS/C/A及原平台：会员到期后主机、持久盘、合法私有配置和平台免费额度的持续性现场证据未由本线取得|
+|78|实验结果持久保存|执行中|0/8|原工具/结果/失败/新附件在后批7e4历史与本地新metadata审计可追溯；旧stage按固定Git身份保存|本后批只登记清空环境、剩余实核、50组旧标签分组及metadata审计；原461准确组合门禁/合并状态另核，不拿旧绿灯签新树|本地后批Git资产与具体身份可读；远端/完整恢复状态另核|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|79|主动发现其他研究缺口|执行中|0/2|已实证时点/依赖身份/数值边界/费用语义等缺口|原反例/未返回未知/0值均保留，未把潜在全部缺口收口|已有局部证据；完整目标缺少跨市场、长期资源、正式实绩仍有高价值问题待证|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|80|全系统最终实验评价|执行中|0/16|原01映射完成；其余15成果族有部分工具/实际证据|最终全系统独立评价未执行，本文不是第二验收表|部分成果已保存；最终全系统评价尚未执行|未登记已证外阻；不得因尚未核实而虚构阻塞|
 
 ## 逐条件、证据、边界与下一可执行动作
 
@@ -242,11 +253,13 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：D06独立注册、配置、文件锁/结果状态已有旧CI；source身份不完整。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：执行前暂停/显式恢复已证，完整隔离入口全链未逐条实跑。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：已有局部证据；完整目标缺少完整运行依赖身份签认。d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：完整运行依赖身份签认；各数据范围的真实适用输入。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
@@ -259,15 +272,17 @@
 - `02.g` 独立结果存储。**未逐条件验收**。
 - `02.h` 不污染正式生产数据。**未逐条件验收**。
 
-可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-strategy-project.js](../../../src/core/unified-strategy-project.js)；[research-workspace-store.js](../../../src/core/research-workspace-store.js)；[unified-strategy-project.js](../../../scripts/unified-strategy-project.js)；[source-identity-audit-baseline-analysis-comment.stderr.log](source-identity-audit-baseline-analysis-comment.stderr.log)；[source-identity-audit-baseline-analysis-comment.stdout.log](source-identity-audit-baseline-analysis-comment.stdout.log)；[source-identity-audit-baseline-baseline.stderr.log](source-identity-audit-baseline-baseline.stderr.log)；[source-identity-audit-baseline-baseline.stdout.log](source-identity-audit-baseline-baseline.stdout.log)；[source-identity-audit-baseline-myrules-comment-control.stderr.log](source-identity-audit-baseline-myrules-comment-control.stderr.log)；[source-identity-audit-baseline-myrules-comment-control.stdout.log](source-identity-audit-baseline-myrules-comment-control.stdout.log)；[source-identity-audit-baseline-plan.json](source-identity-audit-baseline-plan.json)；[source-identity-audit-baseline-result.json](source-identity-audit-baseline-result.json)；[source-identity-audit-baseline-run-receipt.json](source-identity-audit-baseline-run-receipt.json)；[source-identity-audit-child.cjs](source-identity-audit-child.cjs)；[source-identity-audit-independent.json](source-identity-audit-independent.json)；[source-identity-audit-publication.json](source-identity-audit-publication.json)；[source-identity-audit.py](source-identity-audit.py)；[verify-source-identity-audit.py](verify-source-identity-audit.py)；[SOURCE_IDENTITY_AUDIT.md](SOURCE_IDENTITY_AUDIT.md)。
+可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-strategy-project.js](../../../src/core/unified-strategy-project.js)；[research-workspace-store.js](../../../src/core/research-workspace-store.js)；[unified-strategy-project.js](../../../scripts/unified-strategy-project.js)；[source-identity-audit-baseline-analysis-comment.stderr.log](source-identity-audit-baseline-analysis-comment.stderr.log)；[source-identity-audit-baseline-analysis-comment.stdout.log](source-identity-audit-baseline-analysis-comment.stdout.log)；[source-identity-audit-baseline-baseline.stderr.log](source-identity-audit-baseline-baseline.stderr.log)；[source-identity-audit-baseline-baseline.stdout.log](source-identity-audit-baseline-baseline.stdout.log)；[source-identity-audit-baseline-myrules-comment-control.stderr.log](source-identity-audit-baseline-myrules-comment-control.stderr.log)；[source-identity-audit-baseline-myrules-comment-control.stdout.log](source-identity-audit-baseline-myrules-comment-control.stdout.log)；[source-identity-audit-baseline-plan.json](source-identity-audit-baseline-plan.json)；[source-identity-audit-baseline-result.json](source-identity-audit-baseline-result.json)；[source-identity-audit-baseline-run-receipt.json](source-identity-audit-baseline-run-receipt.json)；[source-identity-audit-child.cjs](source-identity-audit-child.cjs)；[source-identity-audit-independent.json](source-identity-audit-independent.json)；[source-identity-audit-publication.json](source-identity-audit-publication.json)；[source-identity-audit.py](source-identity-audit.py)；[verify-source-identity-audit.py](verify-source-identity-audit.py)；[SOURCE_IDENTITY_AUDIT.md](SOURCE_IDENTITY_AUDIT.md)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：E-D06、E-SOURCE-IDENTITY-AUDIT。
+本项证据索引：E-D06、E-SOURCE-IDENTITY-AUDIT、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：原统一实验/研究工作台可复用；不等于采集到学习的全生产链已经按历史时钟接通。
 - 边界：原native实验sourceObservation漏analysis.js，副本注释变化新进程仍同ID复用；原C版本owner未修，不能签完整依赖身份或伪称行为退化
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 - 外部条件：已实际复现原native实验版本观察漏analysis.js；未改核心/旧登记；责任：C原研究实验版本责任线；原DTL08证据交接；解除：原owner在预算/路径门禁内纳真实依赖、独立拒绝回归并过准确必要门禁；旧报告仍只读保留，不改写旧登记冒新版本；仅影响：该入口完整源码版本身份签认；不阻其他固定Git结果复用/日线数学研究。
+- 外部条件：按d135固定648f实核：sourceObservation漏analysis.js；本批未取得后续解除回执；责任：C原实验版本owner；解除：纳真实依赖且过版本变化拒绝回归；旧登记不改写；仅影响：仅该具体消费者/证据范围，不阻其他限定研究或原DTL可独立补证。
 
-下一可执行：沿原统一入口绑定一次明确数据、版本、配置的隔离运行，并逐环节保留原接线/未接线状态。
+下一可执行：复用D06原通过断言绑定02.b-h；避开重复CLI；对新独立实验继续显式记录外部Git/hash，不冒原sourceObservation已修
 
 ### 03　虚拟时间系统
 
@@ -311,11 +326,13 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实。
+工程：historical-universe/PIT读取已有合成控制及合并修复。
 
-实验：部分合成控制已有实际结果；未代本条完整真实历史实验。
+实验：完整真实全市场重演未完成。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：已有局部证据；完整目标缺少逐日全市场真实证券名册含IPO/退市/停牌/特殊状态。d135固定648f只读实核：有工程可继承；目标真实实验需新输入；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：逐日全市场真实证券名册含IPO/退市/停牌/特殊状态；同范围时点行情/公司行为/法律来源。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
@@ -323,23 +340,26 @@
 - `04.b` 覆盖当时股票、新股、退市股、停牌股和特殊状态。**未逐条件验收**。
 - `04.c` 不得以今天证券名册冒充历史市场。**部分工程控制已实证；整条件未验收**。证据：E-DTL-MERGE；边界：已合并入口开始消费原历史名册；旧无名册模式仍unknown，不能签全市场历史完整性。
 
-可复用资产：[historical-universe.js](../../../src/core/historical-universe.js)；[historical-validation.js](../../../src/core/historical-validation.js)；[paper-replay.js](../../../src/core/paper-replay.js)；[model-evidence-clock.js](../../../src/strategy/model-evidence-clock.js)。
+可复用资产：[historical-universe.js](../../../src/core/historical-universe.js)；[historical-validation.js](../../../src/core/historical-validation.js)；[paper-replay.js](../../../src/core/paper-replay.js)；[model-evidence-clock.js](../../../src/strategy/model-evidence-clock.js)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：E-DTL-52、E-DTL-PR、E-DTL-MERGE、E-DTL-INTEGRATION。
+本项证据索引：E-DTL-52、E-DTL-PR、E-DTL-MERGE、E-DTL-INTEGRATION、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：DTL名册/日线时点控制只补既有离线入口；所给符号日期覆盖完整不证明全历史市场、退市名册或供应商认证。
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 
-下一可执行：把已封存输入与原历史名册/收据绑定，区分已知排除、未知及有限重建，先运行可验证日线子范围。
+下一可执行：可以实核原PIT名册控制和可接收范围合同；全市场实跑须新合法名册/对应行情，不能拿今天名册补齐
 
 ### 05　历史数据快照
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实。
+工程：paper-replay/QS共用时点及native独立旧入口边界已识别。
 
-实验：部分合成控制已有实际结果；未代本条完整真实历史实验；native只审计9控制确认5质量/修订反例，已交原C研究owner，未修核心；paper-replay原已修边界不回退。
+实验：native9控制中5反例；源/修订/质量并未全系统统一。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：已有局部证据；完整目标缺少历史板块/资金/财报/事件时点正文及修订版本。d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：历史板块/资金/财报/事件时点正文及修订版本；当时已知与事后收件分离证据。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
@@ -355,25 +375,29 @@
 - `05.j` 记录完整性。**本批局部实验/边界已实证；整条件未验收**。证据：E-NATIVE-CLOCK-AUDIT、E-NATIVE-CLOCK-RUN、E-NATIVE-CLOCK-HANDOFF、E-NATIVE-CLOCK-REPORT；边界：native9控制中5反例仍进完整prefix/次日缺应有gap，原代码尚未修复；只有显式closed控制和合法夜间收件正对照通过，不签完整时点防漏。
 - `05.k` 禁止未来数据泄漏。**本批局部实验/边界已实证；整条件未验收**。证据：E-DTL-52、E-NATIVE-CLOCK-AUDIT、E-NATIVE-CLOCK-RUN、E-NATIVE-CLOCK-HANDOFF、E-NATIVE-CLOCK-REPORT；边界：native9控制中5反例仍进完整prefix/次日缺应有gap，原代码尚未修复；只有显式closed控制和合法夜间收件正对照通过，不签完整时点防漏。
 
-可复用资产：[historical-universe.js](../../../src/core/historical-universe.js)；[historical-validation.js](../../../src/core/historical-validation.js)；[paper-replay.js](../../../src/core/paper-replay.js)；[model-evidence-clock.js](../../../src/strategy/model-evidence-clock.js)；[native-clock-audit-baseline-plan.json](native-clock-audit-baseline-plan.json)；[native-clock-audit-baseline-result.json](native-clock-audit-baseline-result.json)；[native-clock-audit-baseline-run-receipt.json](native-clock-audit-baseline-run-receipt.json)；[native-clock-audit-baseline.md](native-clock-audit-baseline.md)；[native-clock-audit-baseline.stderr.log](native-clock-audit-baseline.stderr.log)；[native-clock-audit-baseline.stdout.log](native-clock-audit-baseline.stdout.log)；[native-clock-audit-coordination.json](native-clock-audit-coordination.json)；[native-clock-audit-handoff.json](native-clock-audit-handoff.json)；[native-clock-audit.cjs](native-clock-audit.cjs)；[native-clock-audit.py](native-clock-audit.py)；[CLOCK_REVIEW.md](CLOCK_REVIEW.md)；[clock-review-revision.json](clock-review-revision.json)；[ambient-clock-v1.py.gz](ambient-clock-v1.py.gz)。
+可复用资产：[historical-universe.js](../../../src/core/historical-universe.js)；[historical-validation.js](../../../src/core/historical-validation.js)；[paper-replay.js](../../../src/core/paper-replay.js)；[model-evidence-clock.js](../../../src/strategy/model-evidence-clock.js)；[native-clock-audit-baseline-plan.json](native-clock-audit-baseline-plan.json)；[native-clock-audit-baseline-result.json](native-clock-audit-baseline-result.json)；[native-clock-audit-baseline-run-receipt.json](native-clock-audit-baseline-run-receipt.json)；[native-clock-audit-baseline.md](native-clock-audit-baseline.md)；[native-clock-audit-baseline.stderr.log](native-clock-audit-baseline.stderr.log)；[native-clock-audit-baseline.stdout.log](native-clock-audit-baseline.stdout.log)；[native-clock-audit-coordination.json](native-clock-audit-coordination.json)；[native-clock-audit-handoff.json](native-clock-audit-handoff.json)；[native-clock-audit.cjs](native-clock-audit.cjs)；[native-clock-audit.py](native-clock-audit.py)；[CLOCK_REVIEW.md](CLOCK_REVIEW.md)；[clock-review-revision.json](clock-review-revision.json)；[ambient-clock-v1.py.gz](ambient-clock-v1.py.gz)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：E-DTL-52、E-DTL-PR、E-DTL-INTEGRATION、E-NATIVE-CLOCK-AUDIT、E-NATIVE-CLOCK-RUN、E-NATIVE-CLOCK-HANDOFF、E-NATIVE-CLOCK-REPORT、E-CLOCK-REVIEW。
+本项证据索引：E-DTL-52、E-DTL-PR、E-DTL-INTEGRATION、E-NATIVE-CLOCK-AUDIT、E-NATIVE-CLOCK-RUN、E-NATIVE-CLOCK-HANDOFF、E-NATIVE-CLOCK-REPORT、E-CLOCK-REVIEW、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：DTL名册/日线时点控制只补既有离线入口；所给符号日期覆盖完整不证明全历史市场、退市名册或供应商认证。
 - 边界：native commonTimes未消费revisedAt，barVisibleAt未拒complete/final及quality.usable/fresh false：坏bar可进价格路径，总体unknown不代表正确拒绝。
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 - 外部条件：9合成控制确认原native质量/修订5反例；DTL只交证据，未修核心；不冒已修或真实错买；责任：C原研究/native入口数据准入责任线；#168/7617497900；解除：原owner修复质量/修订门禁，保留EOD、legacy、gap和独立通道并通过准确必要门禁；仅影响：该native入口质量准入签认；不阻其他日线数学研究或原paper-replay已修边界。
+- 外部条件：按d135固定648f实核：native坏bar质量/修订准入；本批未取得后续解除回执；责任：C原native研究owner；解除：保留EOD/独立GPT-Python等原语义完成独验及准确门禁，不由DTL直接改策略；仅影响：仅该具体消费者/证据范围，不阻其他限定研究或原DTL可独立补证。
 
-下一可执行：C原native研究owner/root协调最小OHLC门禁修复，保留23:59上海日线截点、legacy/gap与独立GPT/Python通道；本批仅证据，不core修复。
+下一可执行：继续用原时点函数作新入口资格审计而非造历史快照；native问题交C，其他合法日线继续
 
 ### 06　全业务链路回放
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：统一project和六链/工作台部件已存在且有局部CI，不等全部接线。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：原档workspace回放/知识片段已跑；采集至学习全链未证。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：已有局部证据；完整目标缺少同一实验身份贯通12环节的实际回执。d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：同一实验身份贯通12环节的实际回执；正式条件/机会池消费与模拟通知完整接线。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
@@ -390,13 +414,14 @@
 - `06.k` 重演研究学习。**未逐条件验收**。
 - `06.l` 区分真实历史数据、历史重建数据、人工构造数据。**未逐条件验收**。
 
-可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-strategy-project.js](../../../src/core/unified-strategy-project.js)；[research-workspace-store.js](../../../src/core/research-workspace-store.js)；[unified-strategy-project.js](../../../scripts/unified-strategy-project.js)。
+可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-strategy-project.js](../../../src/core/unified-strategy-project.js)；[research-workspace-store.js](../../../src/core/research-workspace-store.js)；[unified-strategy-project.js](../../../scripts/unified-strategy-project.js)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：尚未绑定逐项实际结果；不把文件存在当验收通过。
+本项证据索引：E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：原统一实验/研究工作台可复用；不等于采集到学习的全生产链已经按历史时钟接通。
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 
-下一可执行：沿原统一入口绑定一次明确数据、版本、配置的隔离运行，并逐环节保留原接线/未接线状态。
+下一可执行：先复用MAP逐环节列原consumer，给一个有输入的限定链保存真实运行/未接线；不把顺序模块调用称全业务链
 
 ### 07　实验状态持久化
 
@@ -446,9 +471,9 @@
 - `08.f` 保存运行环境。**局部证据已实证；整条件未验收**。证据：E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-INDEX-REPORT、E-INDEX-RESULT、E-INDEX-INDEPENDENT、E-INDEX-RUN；边界：本批版本、输入hash、参数、无随机抽样、日期、Node/Python环境已记录；本地Git重建和指定同输入复现属局部，未逐一验收原80未来全部实验跨环境复现。
 - `08.g` 相同输入和相同版本能复现对应结果。**本批局部实验/边界已实证；整条件未验收**。证据：E-DTL-52、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-INDEX-REPORT、E-INDEX-RESULT、E-INDEX-INDEPENDENT、E-INDEX-RUN、E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT、E-AMBIENT-RESULT、E-AMBIENT-RUN、E-AMBIENT-REPORT、E-AMBIENT-VERIFICATION；边界：4个固定ambient/TZ组合的业务投影与原golden一致，诊断时间/耗时/RSS不作业务预期；仅该小样本，不代全部输入跨环境复现。
 
-可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-run-audit.js](../../../src/core/unified-run-audit.js)；[paper-replay-clock.test.js](../../../tests/paper-replay-clock.test.js)；[paper-replay-membership.test.js](../../../tests/paper-replay-membership.test.js)；[unified-research-input-bounds.test.js](../../../tests/unified-research-input-bounds.test.js)；[execution-version-receipt.json](execution-version-receipt.json)；[execution-version-check.json](execution-version-check.json)；[RUNBOOK.md](RUNBOOK.md)；[verify-execution-version.py](verify-execution-version.py)；[scan-pressure-render-revision.json](scan-pressure-render-revision.json)；[scan-pressure-driver-baseline.cjs.gz](scan-pressure-driver-baseline.cjs.gz)；[inherited-controls.json](inherited-controls.json)；[inherited-controls.md](inherited-controls.md)；[inherited-controls.py](inherited-controls.py)；[inherited-controls-log-subset.json](inherited-controls-log-subset.json)；[inherited-controls-check.json](inherited-controls-check.json)；[ambient-clock-baseline-future-shanghai.stderr.log](ambient-clock-baseline-future-shanghai.stderr.log)；[ambient-clock-baseline-future-shanghai.stdout.log](ambient-clock-baseline-future-shanghai.stdout.log)；[ambient-clock-baseline-future-utc.stderr.log](ambient-clock-baseline-future-utc.stderr.log)；[ambient-clock-baseline-future-utc.stdout.log](ambient-clock-baseline-future-utc.stdout.log)；[ambient-clock-baseline-past-shanghai.stderr.log](ambient-clock-baseline-past-shanghai.stderr.log)；[ambient-clock-baseline-past-shanghai.stdout.log](ambient-clock-baseline-past-shanghai.stdout.log)；[ambient-clock-baseline-past-utc.stderr.log](ambient-clock-baseline-past-utc.stderr.log)；[ambient-clock-baseline-past-utc.stdout.log](ambient-clock-baseline-past-utc.stdout.log)；[ambient-clock-baseline-plan.json](ambient-clock-baseline-plan.json)；[ambient-clock-baseline-result.json](ambient-clock-baseline-result.json)；[ambient-clock-baseline-run-receipt.json](ambient-clock-baseline-run-receipt.json)；[ambient-clock-baseline-verification.json](ambient-clock-baseline-verification.json)；[ambient-clock-baseline.md](ambient-clock-baseline.md)；[ambient-clock-child.cjs](ambient-clock-child.cjs)；[ambient-clock.py](ambient-clock.py)；[CLOCK_REVIEW.md](CLOCK_REVIEW.md)；[clock-review-revision.json](clock-review-revision.json)；[ambient-clock-v1.py.gz](ambient-clock-v1.py.gz)；[knowledge-archive-baseline-000002.json.gz](knowledge-archive-baseline-000002.json.gz)；[knowledge-archive-baseline-000003.json.gz](knowledge-archive-baseline-000003.json.gz)；[knowledge-archive-baseline-plan.json](knowledge-archive-baseline-plan.json)；[knowledge-archive-baseline-publication.json](knowledge-archive-baseline-publication.json)；[knowledge-archive-baseline-result.json](knowledge-archive-baseline-result.json)；[knowledge-archive-baseline-run-receipt.json](knowledge-archive-baseline-run-receipt.json)；[knowledge-archive-baseline-verification.json](knowledge-archive-baseline-verification.json)；[knowledge-archive-baseline.md](knowledge-archive-baseline.md)；[knowledge-archive-baseline.stderr.log](knowledge-archive-baseline.stderr.log)；[knowledge-archive-baseline.stdout.log](knowledge-archive-baseline.stdout.log)；[knowledge-archive-child.cjs](knowledge-archive-child.cjs)；[knowledge-archive-recover.py](knowledge-archive-recover.py)；[knowledge-archive-recovery-verification.json](knowledge-archive-recovery-verification.json)；[knowledge-archive-recovery.md](knowledge-archive-recovery.md)；[knowledge-archive-restore-baseline-plan.json](knowledge-archive-restore-baseline-plan.json)；[knowledge-archive-restore-baseline-result.json](knowledge-archive-restore-baseline-result.json)；[knowledge-archive-restore-baseline-run-receipt.json](knowledge-archive-restore-baseline-run-receipt.json)；[knowledge-archive-restore-baseline.stderr.log](knowledge-archive-restore-baseline.stderr.log)；[knowledge-archive-restore-baseline.stdout.log](knowledge-archive-restore-baseline.stdout.log)；[knowledge-archive-restore-child.cjs](knowledge-archive-restore-child.cjs)；[knowledge-archive-restore.py](knowledge-archive-restore.py)；[knowledge-archive.py](knowledge-archive.py)；[source-identity-audit-baseline-analysis-comment.stderr.log](source-identity-audit-baseline-analysis-comment.stderr.log)；[source-identity-audit-baseline-analysis-comment.stdout.log](source-identity-audit-baseline-analysis-comment.stdout.log)；[source-identity-audit-baseline-baseline.stderr.log](source-identity-audit-baseline-baseline.stderr.log)；[source-identity-audit-baseline-baseline.stdout.log](source-identity-audit-baseline-baseline.stdout.log)；[source-identity-audit-baseline-myrules-comment-control.stderr.log](source-identity-audit-baseline-myrules-comment-control.stderr.log)；[source-identity-audit-baseline-myrules-comment-control.stdout.log](source-identity-audit-baseline-myrules-comment-control.stdout.log)；[source-identity-audit-baseline-plan.json](source-identity-audit-baseline-plan.json)；[source-identity-audit-baseline-result.json](source-identity-audit-baseline-result.json)；[source-identity-audit-baseline-run-receipt.json](source-identity-audit-baseline-run-receipt.json)；[source-identity-audit-child.cjs](source-identity-audit-child.cjs)；[source-identity-audit-independent.json](source-identity-audit-independent.json)；[source-identity-audit-publication.json](source-identity-audit-publication.json)；[source-identity-audit.py](source-identity-audit.py)；[verify-source-identity-audit.py](verify-source-identity-audit.py)；[SOURCE_IDENTITY_AUDIT.md](SOURCE_IDENTITY_AUDIT.md)；[integration-1021-stage-07b.json](integration-1021-stage-07b.json)。
+可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-run-audit.js](../../../src/core/unified-run-audit.js)；[paper-replay-clock.test.js](../../../tests/paper-replay-clock.test.js)；[paper-replay-membership.test.js](../../../tests/paper-replay-membership.test.js)；[unified-research-input-bounds.test.js](../../../tests/unified-research-input-bounds.test.js)；[execution-version-receipt.json](execution-version-receipt.json)；[execution-version-check.json](execution-version-check.json)；[RUNBOOK.md](RUNBOOK.md)；[verify-execution-version.py](verify-execution-version.py)；[scan-pressure-render-revision.json](scan-pressure-render-revision.json)；[scan-pressure-driver-baseline.cjs.gz](scan-pressure-driver-baseline.cjs.gz)；[inherited-controls.json](inherited-controls.json)；[inherited-controls.md](inherited-controls.md)；[inherited-controls.py](inherited-controls.py)；[inherited-controls-log-subset.json](inherited-controls-log-subset.json)；[inherited-controls-check.json](inherited-controls-check.json)；[ambient-clock-baseline-future-shanghai.stderr.log](ambient-clock-baseline-future-shanghai.stderr.log)；[ambient-clock-baseline-future-shanghai.stdout.log](ambient-clock-baseline-future-shanghai.stdout.log)；[ambient-clock-baseline-future-utc.stderr.log](ambient-clock-baseline-future-utc.stderr.log)；[ambient-clock-baseline-future-utc.stdout.log](ambient-clock-baseline-future-utc.stdout.log)；[ambient-clock-baseline-past-shanghai.stderr.log](ambient-clock-baseline-past-shanghai.stderr.log)；[ambient-clock-baseline-past-shanghai.stdout.log](ambient-clock-baseline-past-shanghai.stdout.log)；[ambient-clock-baseline-past-utc.stderr.log](ambient-clock-baseline-past-utc.stderr.log)；[ambient-clock-baseline-past-utc.stdout.log](ambient-clock-baseline-past-utc.stdout.log)；[ambient-clock-baseline-plan.json](ambient-clock-baseline-plan.json)；[ambient-clock-baseline-result.json](ambient-clock-baseline-result.json)；[ambient-clock-baseline-run-receipt.json](ambient-clock-baseline-run-receipt.json)；[ambient-clock-baseline-verification.json](ambient-clock-baseline-verification.json)；[ambient-clock-baseline.md](ambient-clock-baseline.md)；[ambient-clock-child.cjs](ambient-clock-child.cjs)；[ambient-clock.py](ambient-clock.py)；[CLOCK_REVIEW.md](CLOCK_REVIEW.md)；[clock-review-revision.json](clock-review-revision.json)；[ambient-clock-v1.py.gz](ambient-clock-v1.py.gz)；[knowledge-archive-baseline-000002.json.gz](knowledge-archive-baseline-000002.json.gz)；[knowledge-archive-baseline-000003.json.gz](knowledge-archive-baseline-000003.json.gz)；[knowledge-archive-baseline-plan.json](knowledge-archive-baseline-plan.json)；[knowledge-archive-baseline-publication.json](knowledge-archive-baseline-publication.json)；[knowledge-archive-baseline-result.json](knowledge-archive-baseline-result.json)；[knowledge-archive-baseline-run-receipt.json](knowledge-archive-baseline-run-receipt.json)；[knowledge-archive-baseline-verification.json](knowledge-archive-baseline-verification.json)；[knowledge-archive-baseline.md](knowledge-archive-baseline.md)；[knowledge-archive-baseline.stderr.log](knowledge-archive-baseline.stderr.log)；[knowledge-archive-baseline.stdout.log](knowledge-archive-baseline.stdout.log)；[knowledge-archive-child.cjs](knowledge-archive-child.cjs)；[knowledge-archive-recover.py](knowledge-archive-recover.py)；[knowledge-archive-recovery-verification.json](knowledge-archive-recovery-verification.json)；[knowledge-archive-recovery.md](knowledge-archive-recovery.md)；[knowledge-archive-restore-baseline-plan.json](knowledge-archive-restore-baseline-plan.json)；[knowledge-archive-restore-baseline-result.json](knowledge-archive-restore-baseline-result.json)；[knowledge-archive-restore-baseline-run-receipt.json](knowledge-archive-restore-baseline-run-receipt.json)；[knowledge-archive-restore-baseline.stderr.log](knowledge-archive-restore-baseline.stderr.log)；[knowledge-archive-restore-baseline.stdout.log](knowledge-archive-restore-baseline.stdout.log)；[knowledge-archive-restore-child.cjs](knowledge-archive-restore-child.cjs)；[knowledge-archive-restore.py](knowledge-archive-restore.py)；[knowledge-archive.py](knowledge-archive.py)；[source-identity-audit-baseline-analysis-comment.stderr.log](source-identity-audit-baseline-analysis-comment.stderr.log)；[source-identity-audit-baseline-analysis-comment.stdout.log](source-identity-audit-baseline-analysis-comment.stdout.log)；[source-identity-audit-baseline-baseline.stderr.log](source-identity-audit-baseline-baseline.stderr.log)；[source-identity-audit-baseline-baseline.stdout.log](source-identity-audit-baseline-baseline.stdout.log)；[source-identity-audit-baseline-myrules-comment-control.stderr.log](source-identity-audit-baseline-myrules-comment-control.stderr.log)；[source-identity-audit-baseline-myrules-comment-control.stdout.log](source-identity-audit-baseline-myrules-comment-control.stdout.log)；[source-identity-audit-baseline-plan.json](source-identity-audit-baseline-plan.json)；[source-identity-audit-baseline-result.json](source-identity-audit-baseline-result.json)；[source-identity-audit-baseline-run-receipt.json](source-identity-audit-baseline-run-receipt.json)；[source-identity-audit-child.cjs](source-identity-audit-child.cjs)；[source-identity-audit-independent.json](source-identity-audit-independent.json)；[source-identity-audit-publication.json](source-identity-audit-publication.json)；[source-identity-audit.py](source-identity-audit.py)；[verify-source-identity-audit.py](verify-source-identity-audit.py)；[SOURCE_IDENTITY_AUDIT.md](SOURCE_IDENTITY_AUDIT.md)；[integration-1021-stage-07b.json](integration-1021-stage-07b.json)；[execution-version-metadata-audit.json](execution-version-metadata-audit.json)；[EXECUTION_VERSION_METADATA_AUDIT.md](EXECUTION_VERSION_METADATA_AUDIT.md)。
 
-本项证据索引：E-D06、E-DTL-52、E-DTL-PR、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-DTL-INTEGRATION、E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT、E-AMBIENT-RESULT、E-AMBIENT-RUN、E-AMBIENT-REPORT、E-AMBIENT-VERIFICATION、E-CLOCK-REVIEW、E-KNOWLEDGE-ARCHIVE、E-KNOWLEDGE-RECOVERY、E-SOURCE-IDENTITY-AUDIT、E-CI-1021-07。
+本项证据索引：E-D06、E-DTL-52、E-DTL-PR、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-DTL-INTEGRATION、E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT、E-AMBIENT-RESULT、E-AMBIENT-RUN、E-AMBIENT-REPORT、E-AMBIENT-VERIFICATION、E-CLOCK-REVIEW、E-KNOWLEDGE-ARCHIVE、E-KNOWLEDGE-RECOVERY、E-SOURCE-IDENTITY-AUDIT、E-CI-1021-07、E-VERSION-METADATA-AUDIT、E-VERSION-METADATA-DATA。
 
 - 边界：已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。
 - 边界：事后重建b25指纹匹配不等于运行时HEAD原已记录；本地Git可恢复不等于已推送远端或长期主机持久盘保证。
@@ -458,6 +483,7 @@
 - 边界：ambient原始计数字段包含报告自读各1，不能当纯业务调用次数；源码/环境可追溯不等于全部实验跨机性能一致。
 - 边界：692文件身份仅覆盖声明的实现清单，不等于所有间接依赖完整运行时闭包；不得据此认证未列入的间接模块。
 - 边界：原native实验sourceObservation漏analysis.js，副本注释变化新进程仍同ID复用；原C版本owner未修，不能签完整依赖身份或伪称行为退化
+- 边界：9stage清单随RUNBOOK改hash，原源码重建receipt1e13与verifier工具cf89不变；该verifier不读RUNBOOK、不写清单。stage新命令运行unknown，缺raw绑定不补造；维护metadata与历史运行须分层，未发现本差异改写市场/收益。
 - 外部条件：已实际复现原native实验版本观察漏analysis.js；未改核心/旧登记；责任：C原研究实验版本责任线；原DTL08证据交接；解除：原owner在预算/路径门禁内纳真实依赖、独立拒绝回归并过准确必要门禁；旧报告仍只读保留，不改写旧登记冒新版本；仅影响：该入口完整源码版本身份签认；不阻其他固定Git结果复用/日线数学研究。
 
 下一可执行：复用本批源码/参数/输入/结果身份与原确定性断言；跨环境和全部长实验的完整恢复可复现仍按具体缺口补证，不能由保存文件代签。
@@ -540,36 +566,41 @@
 
 ### 11　全市场大面积下跌
 
-责任：DTL（隔离实验）。当前任务状态：未开始；整条未签收。
+责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：原风险/扫描/规则工程控制可复用。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：下行5000仅合成；非真实普跌策略群体表现。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：已有局部证据；完整目标缺少全市场同期广度/恐慌/行业扩散。d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：全市场同期广度/恐慌/行业扩散；版本化策略信号/风险排除/成熟后效。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
 - `11.a` 研究普跌、恐慌抛售、风险扩散、策略集体退化。**未逐条件验收**。
 - `11.b` 分析不同策略风险暴露、错误入选比例、风险过滤价值。**未逐条件验收**。
 
-可复用资产：[observed-market-regime.js](../../../src/core/observed-market-regime.js)；[market-regime.js](../../../src/core/market-regime.js)；[market-mechanism-risk.js](../../../src/core/market-mechanism-risk.js)；[sector-h5-market-regime-stress.js](../../../src/core/sector-h5-market-regime-stress.js)。
+可复用资产：[observed-market-regime.js](../../../src/core/observed-market-regime.js)；[market-regime.js](../../../src/core/market-regime.js)；[market-mechanism-risk.js](../../../src/core/market-mechanism-risk.js)；[sector-h5-market-regime-stress.js](../../../src/core/sector-h5-market-regime-stress.js)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：E-DATA。
+本项证据索引：E-DATA、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 
-下一可执行：定位与本原条款相符的合法日线/环境证据，预定范围/基准后用原研究函数计算；日内结论另列。
+下一可执行：可继续真实接口合成风险洪峰且标人工；真实普跌评价须同范围全市场及策略分母
 
 ### 12　千股跌停及流动性枯竭
 
-责任：DTL（隔离实验）。当前任务状态：未开始；整条未签收。
+责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已复用原现代ledger/四独立账户/legacy差异与18测试18源码122原通过标题；仅继承局部规则控制。
+工程：原T+1/跌停拒卖/停牌保仓/容量已有规则CI。
 
-实验：原开盘触限拒绝、停牌续持、容量/费用规则已有准确CI控制；没有新增千股行情或排队实验。
+实验：未做真实千股连跌停；费用极端假设native保仓已有一例。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：已有局部证据；完整目标缺少千股限价/状态/连续锁板历史与盘口成交条件。d135固定648f只读实核：规则控制可继承；真实流动性结论缺数；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：千股限价/状态/连续锁板历史与盘口成交条件。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
@@ -577,84 +608,95 @@
 - `12.b` 模拟收益考虑真实可成交性。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
 - `12.c` 不得假设跌停价可自由卖出。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
 
-可复用资产：[historical-validation.js](../../../src/core/historical-validation.js)；[research-v2-position-ledger-backtest.js](../../../src/strategy/research-v2-position-ledger-backtest.js)；[execution-risk.js](../../../src/core/execution-risk.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[historical-session.js](../../../src/strategy/historical-session.js)；[execution-rules-inherited.py](execution-rules-inherited.py)；[execution-rules-inherited.json](execution-rules-inherited.json)；[execution-rules-inherited.md](execution-rules-inherited.md)。
+可复用资产：[historical-validation.js](../../../src/core/historical-validation.js)；[research-v2-position-ledger-backtest.js](../../../src/strategy/research-v2-position-ledger-backtest.js)；[execution-risk.js](../../../src/core/execution-risk.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[historical-session.js](../../../src/strategy/historical-session.js)；[execution-rules-inherited.py](execution-rules-inherited.py)；[execution-rules-inherited.json](execution-rules-inherited.json)；[execution-rules-inherited.md](execution-rules-inherited.md)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE。
+本项证据索引：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。
 - 边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 
-下一可执行：优先复用已保存规则/容量/费用证据；C原owner审查异常费参数语义，合法日历/历史证券状态/费用/盘口缺项分别补证，不重跑本批，不将局部控制签整项。
+下一可执行：先继承RULES限价与受阻续持断言；新合成连续锁板场景若查重后未覆盖可用原portfolio/API，不能称实际千股收益
 
 ### 13　千股涨停及极端普涨
 
-责任：DTL（隔离实验）。当前任务状态：未开始；整条未签收。
+责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已复用原现代ledger/四独立账户/legacy差异与18测试18源码122原通过标题；仅继承局部规则控制。
+工程：原涨停买不进方向与特殊无涨幅日拒绝已有规则CI。
 
-实验：原开盘触限拒绝、停牌续持、容量/费用规则已有准确CI控制；没有新增千股行情或排队实验。
+实验：未做真实千股排队/正式策略集中命中。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：已有局部证据；完整目标缺少千股涨停名单、逐日制度及买入排队/份额证据。d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：千股涨停名单、逐日制度及买入排队/份额证据。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
 - `13.a` 研究普涨、大量同时命中、涨停排队和买不进。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
 - `13.b` 不可成交涨停价不得记虚假收益。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
 
-可复用资产：[historical-validation.js](../../../src/core/historical-validation.js)；[research-v2-position-ledger-backtest.js](../../../src/strategy/research-v2-position-ledger-backtest.js)；[execution-risk.js](../../../src/core/execution-risk.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[historical-session.js](../../../src/strategy/historical-session.js)；[execution-rules-inherited.py](execution-rules-inherited.py)；[execution-rules-inherited.json](execution-rules-inherited.json)；[execution-rules-inherited.md](execution-rules-inherited.md)。
+可复用资产：[historical-validation.js](../../../src/core/historical-validation.js)；[research-v2-position-ledger-backtest.js](../../../src/strategy/research-v2-position-ledger-backtest.js)；[execution-risk.js](../../../src/core/execution-risk.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[historical-session.js](../../../src/strategy/historical-session.js)；[execution-rules-inherited.py](execution-rules-inherited.py)；[execution-rules-inherited.json](execution-rules-inherited.json)；[execution-rules-inherited.md](execution-rules-inherited.md)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE。
+本项证据索引：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。
 - 边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 
-下一可执行：优先复用已保存规则/容量/费用证据；C原owner审查异常费参数语义，合法日历/历史证券状态/费用/盘口缺项分别补证，不重跑本批，不将局部控制签整项。
+下一可执行：继承上界开盘拒买，避免同规则重跑；可查原多信号准入/去重容量未覆盖的有限合成，不能编造买得进
 
 ### 14　连续阴跌与慢性风险
 
-责任：DTL（隔离实验）。当前任务状态：未开始；整条未签收。
+责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：原策略/生命周期与前缀状态可消费，不需分钟。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：未做长期市场慢跌/反复推荐价值验证；37/38后批只从旧状态/旧600标签完成段首与连续50组，独立差异0，不是正式推荐/时效/长期阴跌实战。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：已有局部证据；完整目标缺少更长跨环境多股窗口、正式连续推荐身份与风险排除。d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：更长跨环境多股窗口、正式连续推荐身份与风险排除。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
 - `14.a` 研究长期缓跌、反复弱反弹、成交萎缩、赚钱效应持续下降。**未逐条件验收**。
 - `14.b` 检查长期重复推荐逐渐失效信号。**未逐条件验收**。
 
-可复用资产：[observed-market-regime.js](../../../src/core/observed-market-regime.js)；[market-regime.js](../../../src/core/market-regime.js)；[market-mechanism-risk.js](../../../src/core/market-mechanism-risk.js)；[sector-h5-market-regime-stress.js](../../../src/core/sector-h5-market-regime-stress.js)。
+可复用资产：[observed-market-regime.js](../../../src/core/observed-market-regime.js)；[market-regime.js](../../../src/core/market-regime.js)；[market-mechanism-risk.js](../../../src/core/market-mechanism-risk.js)；[sector-h5-market-regime-stress.js](../../../src/core/sector-h5-market-regime-stress.js)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)；[check-repeated-pattern-window.py](check-repeated-pattern-window.py)；[repeated-pattern-window.py](repeated-pattern-window.py)；[verify-repeated-pattern-window.py](verify-repeated-pattern-window.py)；[repeated-pattern-window-plan.json](repeated-pattern-window-plan.json)；[repeated-pattern-window-result.json](repeated-pattern-window-result.json)；[repeated-pattern-window-independent.json](repeated-pattern-window-independent.json)；[repeated-pattern-window-run-receipt.json](repeated-pattern-window-run-receipt.json)；[repeated-pattern-window-publication.json](repeated-pattern-window-publication.json)；[repeated-pattern-window.py.stdout.txt](repeated-pattern-window.py.stdout.txt)；[repeated-pattern-window.py.stderr.txt](repeated-pattern-window.py.stderr.txt)；[verify-repeated-pattern-window.py.stdout.txt](verify-repeated-pattern-window.py.stdout.txt)；[verify-repeated-pattern-window.py.stderr.txt](verify-repeated-pattern-window.py.stderr.txt)；[REPEATED_PATTERN_WINDOW.md](REPEATED_PATTERN_WINDOW.md)。
 
-本项证据索引：E-DATA。
+本项证据索引：E-DATA、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA、E-REPEATED-WINDOW、E-REPEATED-WINDOW-RESULT、E-REPEATED-WINDOW-INDEPENDENT。
 
 - 边界：已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
+- 边界：原单股120日期/600五期标签仅复用；段首/连续50组为收件后未复权价变描述，非收益、独立样本、正式推荐或真实通知延迟。0/负值/窗口外标签保留，不认连续更有效。
 
-下一可执行：定位与本原条款相符的合法日线/环境证据，预定范围/基准后用原研究函数计算；日内结论另列。
+下一可执行：直接复用已完成50组描述，其他3零匹配形态不可比较连续价值；新正式时效/重复推荐评价须原冻结信号、通知时点及独立成熟路径，不重算旧分组。
 
 ### 15　盘中突然跳水
 
-责任：DTL（隔离实验）。当前任务状态：未开始；整条未签收。
+责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：风险HTTP/worker隔离与queue延迟已有局部控制。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：未实测真实盘中指数/板块/个股跳水响应链。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：已有局部证据；完整目标缺少可信分钟/逐笔原时点、风险识别/发送全过程原回执。d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：可信分钟/逐笔原时点、风险识别/发送全过程原回执。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
 - `15.a` 研究指数、板块、个股快速下跌。**未逐条件验收**。
 - `15.b` 验证风险识别、数据更新、策略响应和通知延迟。**未逐条件验收**。
 
-可复用资产：[research-order-session-rules.js](../../../src/core/research-order-session-rules.js)；[market-mechanism-risk.js](../../../src/core/market-mechanism-risk.js)；[research-workspace-analytics.js](../../../src/core/research-workspace-analytics.js)。
+可复用资产：[research-order-session-rules.js](../../../src/core/research-order-session-rules.js)；[market-mechanism-risk.js](../../../src/core/market-mechanism-risk.js)；[research-workspace-analytics.js](../../../src/core/research-workspace-analytics.js)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：E-DATA。
+本项证据索引：E-DATA、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：日线不能还原盘中路径、竞价先后和通知时延；分钟/逐笔缺口只阻对应日内结论，不阻日线实验。
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 
-下一可执行：先完成同窗口日线可支持的开收盘/形态条件统计；分钟级路径/延迟只在有对应原始时点后验证。
+下一可执行：可用合成突然跌价和原真实接口查处理/排队时序，保持人工标签；真实行情延迟待分钟及系统原回执
 
 ### 16　高开低走与竞价失效
 
@@ -705,70 +747,79 @@
 
 ### 18　天地板与地天板
 
-责任：DTL（隔离实验）。当前任务状态：未开始；整条未签收。
+责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：原规则限价/状态更新部件可复用。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：未有真实天地板日内序列实验。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：已有局部证据；完整目标缺少逐笔/分钟路径、原涨跌停制度和时点信号/风险升级。d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：逐笔/分钟路径、原涨跌停制度和时点信号/风险升级。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
 - `18.a` 研究极端日内反转、信号状态快速变化。**未逐条件验收**。
 - `18.b` 验证风险升级和原判断失效。**未逐条件验收**。
 
-可复用资产：[research-order-session-rules.js](../../../src/core/research-order-session-rules.js)；[market-mechanism-risk.js](../../../src/core/market-mechanism-risk.js)；[research-workspace-analytics.js](../../../src/core/research-workspace-analytics.js)。
+可复用资产：[research-order-session-rules.js](../../../src/core/research-order-session-rules.js)；[market-mechanism-risk.js](../../../src/core/market-mechanism-risk.js)；[research-workspace-analytics.js](../../../src/core/research-workspace-analytics.js)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：E-DATA。
+本项证据索引：E-DATA、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：日线不能还原盘中路径、竞价先后和通知时延；分钟/逐笔缺口只阻对应日内结论，不阻日线实验。
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 
-下一可执行：先完成同窗口日线可支持的开收盘/形态条件统计；分钟级路径/延迟只在有对应原始时点后验证。
+下一可执行：可以合成极端逆转验证状态机，不把日OHLC断言天地先后；真实研究等待相应资料
 
 ### 19　龙头集体退潮
 
-责任：DTL（隔离实验）。当前任务状态：未开始；整条未签收。
+责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：原梯队/板块联动算法可复用；不是已供完整历史。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：原120单股无龙头群体/跟风分母。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：已有局部证据；完整目标缺少同期龙头/跟风名册与板块成员时点、连板高度及广度。d135固定648f只读实核：目标真实实验需新群体输入；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：同期龙头/跟风名册与板块成员时点、连板高度及广度。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
 - `19.a` 研究核心龙头走弱、跟风风险扩散、连板高度下降和热点退潮。**未逐条件验收**。
 
-可复用资产：[observed-market-regime.js](../../../src/core/observed-market-regime.js)；[market-regime.js](../../../src/core/market-regime.js)；[market-mechanism-risk.js](../../../src/core/market-mechanism-risk.js)；[sector-h5-market-regime-stress.js](../../../src/core/sector-h5-market-regime-stress.js)。
+可复用资产：[observed-market-regime.js](../../../src/core/observed-market-regime.js)；[market-regime.js](../../../src/core/market-regime.js)；[market-mechanism-risk.js](../../../src/core/market-mechanism-risk.js)；[sector-h5-market-regime-stress.js](../../../src/core/sector-h5-market-regime-stress.js)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：E-DATA。
+本项证据索引：E-DATA、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 
-下一可执行：定位与本原条款相符的合法日线/环境证据，预定范围/基准后用原研究函数计算；日内结论另列。
+下一可执行：复用原联动与阶段入口，先接同窗真实群体资料；不以单股走弱认证龙头退潮
 
 ### 20　热点快速轮动
 
-责任：DTL（隔离实验）。当前任务状态：未开始；整条未签收。
+责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：原板块轮动/成员版本入口可复用。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：完整热点迁移历史未实跑。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：已有局部证据；完整目标缺少分日同口径板块成员、强度/成交/资金窗口。d135固定648f只读实核：目标真实实验需板块/资金输入；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：分日同口径板块成员、强度/成交/资金窗口；首次可知热点身份及策略响应回执。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
 - `20.a` 研究板块频繁切换、资金迁移、热点持续缩短和策略滞后。**未逐条件验收**。
 
-可复用资产：[observed-market-regime.js](../../../src/core/observed-market-regime.js)；[market-regime.js](../../../src/core/market-regime.js)；[market-mechanism-risk.js](../../../src/core/market-mechanism-risk.js)；[sector-h5-market-regime-stress.js](../../../src/core/sector-h5-market-regime-stress.js)。
+可复用资产：[observed-market-regime.js](../../../src/core/observed-market-regime.js)；[market-regime.js](../../../src/core/market-regime.js)；[market-mechanism-risk.js](../../../src/core/market-mechanism-risk.js)；[sector-h5-market-regime-stress.js](../../../src/core/sector-h5-market-regime-stress.js)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：E-DATA。
+本项证据索引：E-DATA、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 
-下一可执行：定位与本原条款相符的合法日线/环境证据，预定范围/基准后用原研究函数计算；日内结论另列。
+下一可执行：先验证原同窗与成员来源控制，再用真实新资料研究轮动；强弱不能冒资金迁移
 
 ### 21　大小盘严重分化
 
@@ -823,13 +874,15 @@
 
 ### 23　政策及突发事件冲击
 
-责任：DTL（隔离实验）。当前任务状态：未开始；整条未签收。
+责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：原事件首次可知/撤回/修订和sourceRefs部件已有。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：未完成合法重大事件与市场因果历史研究。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：已有局部证据；完整目标缺少可合法复用事件正文/公告首次发布与实际收件/修订时间。d135固定648f只读实核：目标事件研究缺正文/时点输入；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：可合法复用事件正文/公告首次发布与实际收件/修订时间；同窗指数/板块/个股反应及当时策略证据。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
@@ -837,23 +890,26 @@
 - `23.b` 记录事件首次可知和后续反应。**未逐条件验收**。
 - `23.c` 不得用事后信息解释旧决策。**未逐条件验收**。
 
-可复用资产：[research-workspace.js](../../../src/core/research-workspace.js)；[research-workspace-decision.js](../../../src/core/research-workspace-decision.js)；[market-mechanism-journal.js](../../../src/core/market-mechanism-journal.js)。
+可复用资产：[research-workspace.js](../../../src/core/research-workspace.js)；[research-workspace-decision.js](../../../src/core/research-workspace-decision.js)；[market-mechanism-journal.js](../../../src/core/market-mechanism-journal.js)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：E-DATA。
+本项证据索引：E-DATA、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：事件首次可知、修订与行情反应须同一证据链；事后叙述不能当历史决策输入。
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 
-下一可执行：先绑定事件首知/修订版与相应日期窗口，分事实、价格反应、研究假设；缺对应证据时不作因果结论。
+下一可执行：优先复用已有事件clock控制；新事件需实际合法时间档，不回填事后解释或造新闻数据
 
 ### 24　极端行情复合故障
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实；原worker准入/磁盘worker/风险独立槽/依赖隔离已有真实局部控制，准确e10源码与CI已复用。
+工程：实际worker/预算/磁盘/queue接口齐；旧局部故障控制已证。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；复用12原测试/8源码及补充1测试的88原literal通过行：CPU与风险HTTP同窗、真实held worker、慢盘/主loop、实际失败与诊断存储有限组合分别有据；新增执行0，不混不同场景为同轮全链。
+实验：旧CPU+HTTP、慢盘+timer、queue洪峰各自实测；未同轮全复合。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：限定同场组合尚可独立执行；缺少一个明确同场重叠时间窗与实际故障/恢复回执。d135固定648f只读实核：可独立设计有意义合成组合，未完成不属全局缺数；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：一个明确同场重叠时间窗与实际故障/恢复回执；全部8故障及报警/历史保护全覆盖未做。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
@@ -870,14 +926,15 @@
 - `24.k` 组合场景保护历史数据。**原准确CI有局部隔离证据；整体场景未验收**。证据：E-RESOURCE-INHERITANCE；边界：。
 - `24.l` 组合场景合理降级。**原准确CI有局部隔离证据；整体场景未验收**。证据：E-RESOURCE-INHERITANCE；边界：。
 
-可复用资产：[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[disaster-recovery.js](../../../scripts/disaster-recovery.js)；[portfolio-stress-evidence.js](../../../src/core/portfolio-stress-evidence.js)；[authority-fault-matrix.test.js](../../../tests/authority-fault-matrix.test.js)；[shortline-notice-faults.test.js](../../../tests/shortline-notice-faults.test.js)；[resource-inherited-evidence.py](resource-inherited-evidence.py)；[resource-inherited-evidence.json](resource-inherited-evidence.json)；[resource-inherited-evidence.md](resource-inherited-evidence.md)。
+可复用资产：[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[disaster-recovery.js](../../../scripts/disaster-recovery.js)；[portfolio-stress-evidence.js](../../../src/core/portfolio-stress-evidence.js)；[authority-fault-matrix.test.js](../../../tests/authority-fault-matrix.test.js)；[shortline-notice-faults.test.js](../../../tests/shortline-notice-faults.test.js)；[resource-inherited-evidence.py](resource-inherited-evidence.py)；[resource-inherited-evidence.json](resource-inherited-evidence.json)；[resource-inherited-evidence.md](resource-inherited-evidence.md)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：E-RESOURCE-INHERITANCE。
+本项证据索引：E-RESOURCE-INHERITANCE、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。
 - 边界：原B31两种历史协议身份分开；held worker非CPU洪峰、声明old-generation预算非RSS预留；未证生产SLA或所有行情/扫描/回测/学习/通知/存储同场竞争
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 
-下一可执行：复用resource-inherited-evidence已核原断言与准确CI，不重跑已结项B31；仅补尚未覆盖的同场真实任务/接口与故障边界，预声明实际重叠和独立隔离，不用串行stub冒完整实验。
+下一可执行：可独立先做有限同场：真实可选worker有负载时并发原磁盘worker写失败与核心riskHTTP；如加极端scan仅私有adapter实际调用原scan，保存重叠证据。不能hold/no-op或顺序stub冒全链；逐步扩展8故障，不依赖真实市场数据
 
 ### 25　市场状态分类
 
@@ -908,26 +965,29 @@
 
 ### 26　市场状态转换
 
-责任：DTL（隔离实验）。当前任务状态：未开始；整条未签收。
+责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：原环境/时点接口可做因果前缀状态。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：真实状态转换历史未实跑。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：已有局部证据；完整目标缺少时间序列全市场同口径广度/独立状态标签/第一可知。d135固定648f只读实核：合成机制可继承；真实转换需时间序列；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：时间序列全市场同口径广度/独立状态标签/第一可知。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
 - `26.a` 研究强转弱、弱转强及其他状态转换。**未逐条件验收**。
 - `26.b` 不得用未来行情预先标记旧状态。**未逐条件验收**。
 
-可复用资产：[observed-market-regime.js](../../../src/core/observed-market-regime.js)；[market-regime.js](../../../src/core/market-regime.js)；[market-mechanism-risk.js](../../../src/core/market-mechanism-risk.js)；[sector-h5-market-regime-stress.js](../../../src/core/sector-h5-market-regime-stress.js)。
+可复用资产：[observed-market-regime.js](../../../src/core/observed-market-regime.js)；[market-regime.js](../../../src/core/market-regime.js)；[market-mechanism-risk.js](../../../src/core/market-mechanism-risk.js)；[sector-h5-market-regime-stress.js](../../../src/core/sector-h5-market-regime-stress.js)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：E-RECENT-PARTIAL。
+本项证据索引：E-RECENT-PARTIAL、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 
-下一可执行：定位与本原条款相符的合法日线/环境证据，预定范围/基准后用原研究函数计算；日内结论另列。
+下一可执行：可先以合法合成序列核旧状态不被未来变更，不代真实强弱转换；真实分类后才研究转换
 
 ### 27　全策略市场适配矩阵
 
@@ -1005,13 +1065,15 @@
 
 ### 30　市场风险恢复研究
 
-责任：DTL（隔离实验）。当前任务状态：未开始；整条未签收。
+责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：市场/板块/资金/策略恢复入口已映射。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：没有多维同窗极端结束后修复序列。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：已有局部证据；完整目标缺少广度、资金、板块、量、核心股、策略信号同窗首次可知序列。d135固定648f只读实核：目标恢复研究缺同窗资料；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：广度、资金、板块、量、核心股、策略信号同窗首次可知序列。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
@@ -1024,13 +1086,14 @@
 - `30.g` 分析策略信号恢复顺序。**未逐条件验收**。
 - `30.h` 产生可验证市场恢复研究候选。**未逐条件验收**。
 
-可复用资产：[observed-market-regime.js](../../../src/core/observed-market-regime.js)；[market-regime.js](../../../src/core/market-regime.js)；[market-mechanism-risk.js](../../../src/core/market-mechanism-risk.js)；[sector-h5-market-regime-stress.js](../../../src/core/sector-h5-market-regime-stress.js)。
+可复用资产：[observed-market-regime.js](../../../src/core/observed-market-regime.js)；[market-regime.js](../../../src/core/market-regime.js)；[market-mechanism-risk.js](../../../src/core/market-mechanism-risk.js)；[sector-h5-market-regime-stress.js](../../../src/core/sector-h5-market-regime-stress.js)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：E-DATA。
+本项证据索引：E-DATA、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 
-下一可执行：定位与本原条款相符的合法日线/环境证据，预定范围/基准后用原研究函数计算；日内结论另列。
+下一可执行：可定义原候选检验合同并接续已有库；真实恢复顺序待全维序列，不造市场恢复候选通过
 
 ### 31　全策略独立实验
 
@@ -1228,13 +1291,15 @@
 
 ### 37　信号有效窗口
 
-责任：DTL（隔离实验）。当前任务状态：未开始；整条未签收。
+责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：lifecycle的研究时钟first/confirm和原queue TTL已有控制。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：queue虚拟延迟实跑，真实生成→通知→失效完整窗口未证；37/38后批只从旧状态/旧600标签完成段首与连续50组，独立差异0，不是正式推荐/时效/长期阴跌实战；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：已有局部证据；完整目标缺少真实信号生成/确认/发送/失效原始时间。d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：真实信号生成/确认/发送/失效原始时间；分钟级延迟与成交效果。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
@@ -1245,13 +1310,16 @@
 - `37.e` 分析延迟对研究结果影响。**未逐条件验收**。
 - `37.f` 分析延迟对模拟表现影响。**未逐条件验收**。
 
-可复用资产：[research-order-session-rules.js](../../../src/core/research-order-session-rules.js)；[market-mechanism-risk.js](../../../src/core/market-mechanism-risk.js)；[research-workspace-analytics.js](../../../src/core/research-workspace-analytics.js)。
+可复用资产：[research-order-session-rules.js](../../../src/core/research-order-session-rules.js)；[market-mechanism-risk.js](../../../src/core/market-mechanism-risk.js)；[research-workspace-analytics.js](../../../src/core/research-workspace-analytics.js)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)；[check-repeated-pattern-window.py](check-repeated-pattern-window.py)；[repeated-pattern-window.py](repeated-pattern-window.py)；[verify-repeated-pattern-window.py](verify-repeated-pattern-window.py)；[repeated-pattern-window-plan.json](repeated-pattern-window-plan.json)；[repeated-pattern-window-result.json](repeated-pattern-window-result.json)；[repeated-pattern-window-independent.json](repeated-pattern-window-independent.json)；[repeated-pattern-window-run-receipt.json](repeated-pattern-window-run-receipt.json)；[repeated-pattern-window-publication.json](repeated-pattern-window-publication.json)；[repeated-pattern-window.py.stdout.txt](repeated-pattern-window.py.stdout.txt)；[repeated-pattern-window.py.stderr.txt](repeated-pattern-window.py.stderr.txt)；[verify-repeated-pattern-window.py.stdout.txt](verify-repeated-pattern-window.py.stdout.txt)；[verify-repeated-pattern-window.py.stderr.txt](verify-repeated-pattern-window.py.stderr.txt)；[REPEATED_PATTERN_WINDOW.md](REPEATED_PATTERN_WINDOW.md)；[CACHE_LIFECYCLE_INHERITED.md](CACHE_LIFECYCLE_INHERITED.md)；[cache-lifecycle-inherited.json](cache-lifecycle-inherited.json)；[cache-lifecycle-inherited.py](cache-lifecycle-inherited.py)。
 
-本项证据索引：E-DATA。
+本项证据索引：E-DATA、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA、E-REPEATED-WINDOW、E-REPEATED-WINDOW-RESULT、E-REPEATED-WINDOW-INDEPENDENT、E-CACHE-LIFECYCLE、E-CACHE-LIFECYCLE-DATA。
 
 - 边界：日线不能还原盘中路径、竞价先后和通知时延；分钟/逐笔缺口只阻对应日内结论，不阻日线实验。
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
+- 边界：原单股120日期/600五期标签仅复用；段首/连续50组为收件后未复权价变描述，非收益、独立样本、正式推荐或真实通知延迟。0/负值/窗口外标签保留，不认连续更有效。
+- 边界：固定e10治理cache3条/生命周期4条literal及适配器1文件wrapper原通过行，只读继承不新跑；7个Git文件非全闭包，未签全系统旧快照/信号不复活或真实通知。
 
-下一可执行：先完成同窗口日线可支持的开收盘/形态条件统计；分钟级路径/延迟只在有对应原始时点后验证。
+下一可执行：直接复用已完成50组描述，其他3零匹配形态不可比较连续价值；新正式时效/重复推荐评价须原冻结信号、通知时点及独立成熟路径，不重算旧分组。
 
 ### 38　持续入选与重复推荐
 
@@ -1259,7 +1327,7 @@
 
 工程：原连续匹配分组已复用，无新推荐/去重引擎。
 
-实验：WEB箱体7匹配拆为4段起点与3连续，最长3；N/老鸭头无匹配，首次/连续效果无可评价样本；另两原生receipt240行实际完成：倍量0/59/61、粘合32/28/60，7段起点/25持续/最长9；独立复核600旧标签及30状态组差异0，不重算前三定义/新增标签。
+实验：WEB箱体7匹配拆为4段起点与3连续，最长3；N/老鸭头无匹配，首次/连续效果无可评价样本；另两原生receipt240行实际完成：倍量0/59/61、粘合32/28/60，7段起点/25持续/最长9；独立复核600旧标签及30状态组差异0，不重算前三定义/新增标签；37/38后批只从旧状态/旧600标签完成段首与连续50组，独立差异0，不是正式推荐/时效/长期阴跌实战；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果。
 
 数据：三研究形态状态可描述；正式推荐序列未评价。同股同窗形态匹配，不是正式入选/推荐或共振增强。
 
@@ -1273,25 +1341,29 @@
 - `38.d` 区分共振增强。**未逐条件验收**。
 - `38.e` 区分真正新信号。**本批局部实验/边界已实证；整条件未验收**。证据：E-PATTERN-PUBLIC、E-PATTERN-ORACLE、E-PATTERN-PUBLICATION、E-PATTERN-RUN、E-PATTERN-REPORT；边界：只描述同股形态状态起点/连续，未评价正式推荐或真正新信号价值；7次匹配高度重叠。
 
-可复用资产：[sample-quality.js](../../../src/core/sample-quality.js)；[pick-producer-freeze.js](../../../src/core/pick-producer-freeze.js)；[pick-review-diagnostics.js](../../../src/core/pick-review-diagnostics.js)；[research-workspace-analytics.js](../../../src/core/research-workspace-analytics.js)；[PATTERN_WINDOW.md](PATTERN_WINDOW.md)；[pattern-window-baseline-plan.json](pattern-window-baseline-plan.json)；[pattern-window-baseline-public.json](pattern-window-baseline-public.json)；[pattern-window-baseline-independent.json](pattern-window-baseline-independent.json)；[pattern-window-baseline-publication.json](pattern-window-baseline-publication.json)；[pattern-window-baseline-run-receipt.json](pattern-window-baseline-run-receipt.json)；[pattern-window.cjs](pattern-window.cjs)；[pattern-window-verify.py](pattern-window-verify.py)；[pattern-window-publication.py](pattern-window-publication.py)；[native-pattern-window.cjs](native-pattern-window.cjs)；[native-pattern-window-verify.py](native-pattern-window-verify.py)；[native-pattern-window-baseline-plan.json](native-pattern-window-baseline-plan.json)；[native-pattern-window-baseline-result.json](native-pattern-window-baseline-result.json)；[native-pattern-window-baseline-independent.json](native-pattern-window-baseline-independent.json)；[native-pattern-window-baseline-run-receipt.json](native-pattern-window-baseline-run-receipt.json)；[native-pattern-window-baseline-publication.json](native-pattern-window-baseline-publication.json)；[NATIVE_PATTERN_WINDOW.md](NATIVE_PATTERN_WINDOW.md)；[pattern-coobservation.py](pattern-coobservation.py)；[verify-pattern-coobservation.py](verify-pattern-coobservation.py)；[pattern-coobservation-report.py](pattern-coobservation-report.py)；[pattern-coobservation-baseline-plan.json](pattern-coobservation-baseline-plan.json)；[pattern-coobservation-baseline-result.json](pattern-coobservation-baseline-result.json)；[pattern-coobservation-baseline-independent.json](pattern-coobservation-baseline-independent.json)；[pattern-coobservation-baseline-run-receipt.json](pattern-coobservation-baseline-run-receipt.json)；[pattern-coobservation-baseline-publication.json](pattern-coobservation-baseline-publication.json)；[PATTERN_COOBSERVATION.md](PATTERN_COOBSERVATION.md)。
+可复用资产：[sample-quality.js](../../../src/core/sample-quality.js)；[pick-producer-freeze.js](../../../src/core/pick-producer-freeze.js)；[pick-review-diagnostics.js](../../../src/core/pick-review-diagnostics.js)；[research-workspace-analytics.js](../../../src/core/research-workspace-analytics.js)；[PATTERN_WINDOW.md](PATTERN_WINDOW.md)；[pattern-window-baseline-plan.json](pattern-window-baseline-plan.json)；[pattern-window-baseline-public.json](pattern-window-baseline-public.json)；[pattern-window-baseline-independent.json](pattern-window-baseline-independent.json)；[pattern-window-baseline-publication.json](pattern-window-baseline-publication.json)；[pattern-window-baseline-run-receipt.json](pattern-window-baseline-run-receipt.json)；[pattern-window.cjs](pattern-window.cjs)；[pattern-window-verify.py](pattern-window-verify.py)；[pattern-window-publication.py](pattern-window-publication.py)；[native-pattern-window.cjs](native-pattern-window.cjs)；[native-pattern-window-verify.py](native-pattern-window-verify.py)；[native-pattern-window-baseline-plan.json](native-pattern-window-baseline-plan.json)；[native-pattern-window-baseline-result.json](native-pattern-window-baseline-result.json)；[native-pattern-window-baseline-independent.json](native-pattern-window-baseline-independent.json)；[native-pattern-window-baseline-run-receipt.json](native-pattern-window-baseline-run-receipt.json)；[native-pattern-window-baseline-publication.json](native-pattern-window-baseline-publication.json)；[NATIVE_PATTERN_WINDOW.md](NATIVE_PATTERN_WINDOW.md)；[pattern-coobservation.py](pattern-coobservation.py)；[verify-pattern-coobservation.py](verify-pattern-coobservation.py)；[pattern-coobservation-report.py](pattern-coobservation-report.py)；[pattern-coobservation-baseline-plan.json](pattern-coobservation-baseline-plan.json)；[pattern-coobservation-baseline-result.json](pattern-coobservation-baseline-result.json)；[pattern-coobservation-baseline-independent.json](pattern-coobservation-baseline-independent.json)；[pattern-coobservation-baseline-run-receipt.json](pattern-coobservation-baseline-run-receipt.json)；[pattern-coobservation-baseline-publication.json](pattern-coobservation-baseline-publication.json)；[PATTERN_COOBSERVATION.md](PATTERN_COOBSERVATION.md)；[check-repeated-pattern-window.py](check-repeated-pattern-window.py)；[repeated-pattern-window.py](repeated-pattern-window.py)；[verify-repeated-pattern-window.py](verify-repeated-pattern-window.py)；[repeated-pattern-window-plan.json](repeated-pattern-window-plan.json)；[repeated-pattern-window-result.json](repeated-pattern-window-result.json)；[repeated-pattern-window-independent.json](repeated-pattern-window-independent.json)；[repeated-pattern-window-run-receipt.json](repeated-pattern-window-run-receipt.json)；[repeated-pattern-window-publication.json](repeated-pattern-window-publication.json)；[repeated-pattern-window.py.stdout.txt](repeated-pattern-window.py.stdout.txt)；[repeated-pattern-window.py.stderr.txt](repeated-pattern-window.py.stderr.txt)；[verify-repeated-pattern-window.py.stdout.txt](verify-repeated-pattern-window.py.stdout.txt)；[verify-repeated-pattern-window.py.stderr.txt](verify-repeated-pattern-window.py.stderr.txt)；[REPEATED_PATTERN_WINDOW.md](REPEATED_PATTERN_WINDOW.md)；[CACHE_LIFECYCLE_INHERITED.md](CACHE_LIFECYCLE_INHERITED.md)；[cache-lifecycle-inherited.json](cache-lifecycle-inherited.json)；[cache-lifecycle-inherited.py](cache-lifecycle-inherited.py)。
 
-本项证据索引：E-PATTERN-PUBLIC、E-PATTERN-ORACLE、E-PATTERN-PUBLICATION、E-PATTERN-RUN、E-PATTERN-REPORT、E-NATIVE-PATTERN-REPORT、E-NATIVE-PATTERN-RESULT、E-NATIVE-PATTERN-INDEPENDENT、E-NATIVE-PATTERN-RUN、E-COOBSERVATION、E-COOBSERVATION-ORACLE。
+本项证据索引：E-PATTERN-PUBLIC、E-PATTERN-ORACLE、E-PATTERN-PUBLICATION、E-PATTERN-RUN、E-PATTERN-REPORT、E-NATIVE-PATTERN-REPORT、E-NATIVE-PATTERN-RESULT、E-NATIVE-PATTERN-INDEPENDENT、E-NATIVE-PATTERN-RUN、E-COOBSERVATION、E-COOBSERVATION-ORACLE、E-REPEATED-WINDOW、E-REPEATED-WINDOW-RESULT、E-REPEATED-WINDOW-INDEPENDENT、E-CACHE-LIFECYCLE、E-CACHE-LIFECYCLE-DATA。
 
 - 边界：原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。
 - 边界：4段起点/3连续不是7独立前向样本或7次推荐；没有正式推荐去重、信号价值或共振增量结论。
 - 边界：两原生形态只取原receipt子条件；不消费整体策略verdict。强势趋势缺逐日历史名称/限幅身份，单项not-evaluable/null，其他可算研究继续
+- 边界：原单股120日期/600五期标签仅复用；段首/连续50组为收件后未复权价变描述，非收益、独立样本、正式推荐或真实通知延迟。0/负值/窗口外标签保留，不认连续更有效。
+- 边界：固定e10治理cache3条/生命周期4条literal及适配器1文件wrapper原通过行，只读继承不新跑；7个Git文件非全闭包，未签全系统旧快照/信号不复活或真实通知。
 
-下一可执行：复用已完成五种有限形态的中文/公开结果与同一600标签；原强势趋势需DAT/C提供逐日历史身份后沿原gate补验，其余全策略/跨市场/正式成熟样本按原条件接续，不重复本窗口计算。
+下一可执行：直接复用已完成50组描述，其他3零匹配形态不可比较连续价值；新正式时效/重复推荐评价须原冻结信号、通知时点及独立成熟路径，不重算旧分组。
 
 ### 39　风险退出实验
 
-责任：DTL（隔离实验）。当前任务状态：未开始；整条未签收。
+责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已复用原现代ledger/四独立账户/legacy差异与18测试18源码122原通过标题；仅继承局部规则控制。
+工程：原风险退出/T+1/停牌保仓与限价拒绝有旧CI。
 
-实验：部分合成控制已有实际结果；未代本条完整真实历史实验；非常规费用一次两原API：native11次拒绝透支并保持仓；ledger业务Error无最终状态，采集0不冒业务成功。
+实验：native仅固定session退出，fee边界保仓/旧ledger Error，非全部技术/板块退出。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：已有局部证据；完整目标缺少真实失效/技术/板块退出证据与成熟路径、实际可成交数据。d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：真实失效/技术/板块退出证据与成熟路径、实际可成交数据。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
@@ -1302,15 +1374,16 @@
 - `39.e` 研究其他适用情形退出条件。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE、E-FEE-CASH-REPORT、E-FEE-CASH-RESULT、E-FEE-CASH-REVIEW、E-FEE-CASH-RUN；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。；全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。
 - `39.f` 研究结论不作真实账户交易指令。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE、E-FEE-CASH-REPORT、E-FEE-CASH-RESULT、E-FEE-CASH-REVIEW、E-FEE-CASH-RUN；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。；全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。
 
-可复用资产：[historical-validation.js](../../../src/core/historical-validation.js)；[research-v2-position-ledger-backtest.js](../../../src/strategy/research-v2-position-ledger-backtest.js)；[execution-risk.js](../../../src/core/execution-risk.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[historical-session.js](../../../src/strategy/historical-session.js)；[execution-rules-inherited.py](execution-rules-inherited.py)；[execution-rules-inherited.json](execution-rules-inherited.json)；[execution-rules-inherited.md](execution-rules-inherited.md)；[fee-cash-boundary.cjs](fee-cash-boundary.cjs)；[fee-cash-boundary.py](fee-cash-boundary.py)；[fee-cash-boundary-baseline-plan.json](fee-cash-boundary-baseline-plan.json)；[fee-cash-boundary-baseline-result.json](fee-cash-boundary-baseline-result.json)；[fee-cash-boundary-baseline-run-receipt.json](fee-cash-boundary-baseline-run-receipt.json)；[fee-cash-boundary-review.json](fee-cash-boundary-review.json)；[fee-cash-boundary-publication.json](fee-cash-boundary-publication.json)；[FEE_CASH_BOUNDARY.md](FEE_CASH_BOUNDARY.md)。
+可复用资产：[historical-validation.js](../../../src/core/historical-validation.js)；[research-v2-position-ledger-backtest.js](../../../src/strategy/research-v2-position-ledger-backtest.js)；[execution-risk.js](../../../src/core/execution-risk.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[historical-session.js](../../../src/strategy/historical-session.js)；[execution-rules-inherited.py](execution-rules-inherited.py)；[execution-rules-inherited.json](execution-rules-inherited.json)；[execution-rules-inherited.md](execution-rules-inherited.md)；[fee-cash-boundary.cjs](fee-cash-boundary.cjs)；[fee-cash-boundary.py](fee-cash-boundary.py)；[fee-cash-boundary-baseline-plan.json](fee-cash-boundary-baseline-plan.json)；[fee-cash-boundary-baseline-result.json](fee-cash-boundary-baseline-result.json)；[fee-cash-boundary-baseline-run-receipt.json](fee-cash-boundary-baseline-run-receipt.json)；[fee-cash-boundary-review.json](fee-cash-boundary-review.json)；[fee-cash-boundary-publication.json](fee-cash-boundary-publication.json)；[FEE_CASH_BOUNDARY.md](FEE_CASH_BOUNDARY.md)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：E-DTL-52、E-DTL-PR、E-DTL-INTEGRATION、E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE、E-FEE-CASH-REPORT、E-FEE-CASH-RESULT、E-FEE-CASH-REVIEW、E-FEE-CASH-RUN。
+本项证据索引：E-DTL-52、E-DTL-PR、E-DTL-INTEGRATION、E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE、E-FEE-CASH-REPORT、E-FEE-CASH-RESULT、E-FEE-CASH-REVIEW、E-FEE-CASH-RUN、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。
 - 边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
 - 边界：全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 
-下一可执行：优先复用已保存规则/容量/费用证据；C原owner审查异常费参数语义，合法日历/历史证券状态/费用/盘口缺项分别补证，不重跑本批，不将局部控制签整项。
+下一可执行：继承已做退出约束；如新退出假设须独立研究ID和原模型，不改正式策略；fee原问题交C不重跑补内部值
 
 ### 40　机会容量与可成交性
 
@@ -1508,11 +1581,13 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：原五维similarCases/演化研究入口存在，工作台G17待原接线。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：未完成真实市场/板块/个股相似后效验证。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：已有局部证据；完整目标缺少合法特征/首次可知/原runId/成熟样本绑定。d135固定648f只读实核：部分独立合同可核；正式接线由原owner；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：合法特征/首次可知/原runId/成熟样本绑定；同口径历史市场/板块/个股库。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
@@ -1525,14 +1600,16 @@
 - `47.g` 展示失败案例。**未逐条件验收**。
 - `47.h` 展示不确定性。**未逐条件验收**。
 
-可复用资产：[intelligence-evolution.js](../../../src/core/intelligence-evolution.js)；[backtest.mjs](../../../public/nova/shortline/backtest.mjs)；[research-workspace-analytics.js](../../../src/core/research-workspace-analytics.js)。
+可复用资产：[intelligence-evolution.js](../../../src/core/intelligence-evolution.js)；[backtest.mjs](../../../public/nova/shortline/backtest.mjs)；[research-workspace-analytics.js](../../../src/core/research-workspace-analytics.js)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：E-EVAL。
+本项证据索引：E-EVAL、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：复用五维similarCases；工作台G17原runId/首次可知/特征/成熟绑定由C接线、D展示，不能另写引擎或补伪相似样本。
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 - 外部条件：G17正式工作台runId/首知/特征/成熟绑定仍为原C接线、D展示范围，当前本投影未取得完整消费者回执；责任：C/D，QS解释/数据合同；解除：原消费者回执完整对应样本身份和时点，并保留失败与不确定性；仅影响：正式消费子条件；不阻本线复用已有五维输出做隔离研究。
+- 外部条件：按d135固定648f实核：原G17相似工作台接线/展示；本批未取得后续解除回执；责任：C/D；解除：提供原runId/特征/首知/成熟绑定合同及真实消费回执；仅影响：仅该具体消费者/证据范围，不阻其他限定研究或原DTL可独立补证。
 
-下一可执行：优先复用已存在的similarCases输出，核样本身份/首知/五维/成熟；C/D正式接线留原owner。
+下一可执行：先复用原五维，不建引擎；DTL可核输入与失败/不确定性合同，正式G17消费与UI交C/D
 
 ### 48　因子消融实验
 
@@ -1693,7 +1770,7 @@
 
 工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果。
 
 数据：部分已定位；本条目标范围未核实。已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备。
 
@@ -1705,11 +1782,12 @@
 - `53.d` 区分数据异常。**未逐条件验收**。
 - `53.e` 区分真实策略退化。**未逐条件验收**。
 
-可复用资产：[daily-pick-review.js](../../../src/core/daily-pick-review.js)；[pick-review-horizons.js](../../../src/core/pick-review-horizons.js)；[strategy-health-monitor.js](../../../src/core/strategy-health-monitor.js)；[research-stats-validity.js](../../../src/core/research-stats-validity.js)；[README.md](../../../../docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md)。
+可复用资产：[daily-pick-review.js](../../../src/core/daily-pick-review.js)；[pick-review-horizons.js](../../../src/core/pick-review-horizons.js)；[strategy-health-monitor.js](../../../src/core/strategy-health-monitor.js)；[research-stats-validity.js](../../../src/core/research-stats-validity.js)；[README.md](../../../../docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md)；[CACHE_LIFECYCLE_INHERITED.md](CACHE_LIFECYCLE_INHERITED.md)；[cache-lifecycle-inherited.json](cache-lifecycle-inherited.json)；[cache-lifecycle-inherited.py](cache-lifecycle-inherited.py)。
 
-本项证据索引：E-EVAL。
+本项证据索引：E-EVAL、E-CACHE-LIFECYCLE、E-CACHE-LIFECYCLE-DATA。
 
 - 边界：原五期限/健康/可信度评价存在；未成熟、缺价格窗口和unknown须保留，不能补零或冒真实净收益排名。
+- 边界：固定e10治理cache3条/生命周期4条literal及适配器1文件wrapper原通过行，只读继承不新跑；7个Git文件非全闭包，未签全系统旧快照/信号不复活或真实通知。
 
 下一可执行：复用原五期/健康/评分统计路径，逐条保分母、时间窗口、成熟状态与不确定性；不用未成熟值。
 
@@ -1717,24 +1795,27 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：原学习周期/agent/不可变知识与成熟等待已受控验证。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：真实unknown知识生命周期已做；训练/有效成熟效果0。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：已有局部证据；完整目标缺少四类真实成功/失败/漏选/正确拒绝证据。d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：四类真实成功/失败/漏选/正确拒绝证据；学习引用对照及后续独立检验。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
 - `54.a` 用成功/失败/漏选/正确拒绝形成假设。**未逐条件验收**。
 - `54.b` 验证实际使用历史证据而非文字总结。**未逐条件验收**。
 
-可复用资产：[intelligence-evolution.js](../../../src/core/intelligence-evolution.js)；[research-knowledge-index.js](../../../src/core/research-knowledge-index.js)；[factor-shadow-evolution.js](../../../src/core/factor-shadow-evolution.js)；[factor-shadow-candidate-proposer.js](../../../src/core/factor-shadow-candidate-proposer.js)；[knowledge-archive-baseline-000002.json.gz](knowledge-archive-baseline-000002.json.gz)；[knowledge-archive-baseline-000003.json.gz](knowledge-archive-baseline-000003.json.gz)；[knowledge-archive-baseline-plan.json](knowledge-archive-baseline-plan.json)；[knowledge-archive-baseline-publication.json](knowledge-archive-baseline-publication.json)；[knowledge-archive-baseline-result.json](knowledge-archive-baseline-result.json)；[knowledge-archive-baseline-run-receipt.json](knowledge-archive-baseline-run-receipt.json)；[knowledge-archive-baseline-verification.json](knowledge-archive-baseline-verification.json)；[knowledge-archive-baseline.md](knowledge-archive-baseline.md)；[knowledge-archive-baseline.stderr.log](knowledge-archive-baseline.stderr.log)；[knowledge-archive-baseline.stdout.log](knowledge-archive-baseline.stdout.log)；[knowledge-archive-child.cjs](knowledge-archive-child.cjs)；[knowledge-archive-recover.py](knowledge-archive-recover.py)；[knowledge-archive-recovery-verification.json](knowledge-archive-recovery-verification.json)；[knowledge-archive-recovery.md](knowledge-archive-recovery.md)；[knowledge-archive-restore-baseline-plan.json](knowledge-archive-restore-baseline-plan.json)；[knowledge-archive-restore-baseline-result.json](knowledge-archive-restore-baseline-result.json)；[knowledge-archive-restore-baseline-run-receipt.json](knowledge-archive-restore-baseline-run-receipt.json)；[knowledge-archive-restore-baseline.stderr.log](knowledge-archive-restore-baseline.stderr.log)；[knowledge-archive-restore-baseline.stdout.log](knowledge-archive-restore-baseline.stdout.log)；[knowledge-archive-restore-child.cjs](knowledge-archive-restore-child.cjs)；[knowledge-archive-restore.py](knowledge-archive-restore.py)；[knowledge-archive.py](knowledge-archive.py)。
+可复用资产：[intelligence-evolution.js](../../../src/core/intelligence-evolution.js)；[research-knowledge-index.js](../../../src/core/research-knowledge-index.js)；[factor-shadow-evolution.js](../../../src/core/factor-shadow-evolution.js)；[factor-shadow-candidate-proposer.js](../../../src/core/factor-shadow-candidate-proposer.js)；[knowledge-archive-baseline-000002.json.gz](knowledge-archive-baseline-000002.json.gz)；[knowledge-archive-baseline-000003.json.gz](knowledge-archive-baseline-000003.json.gz)；[knowledge-archive-baseline-plan.json](knowledge-archive-baseline-plan.json)；[knowledge-archive-baseline-publication.json](knowledge-archive-baseline-publication.json)；[knowledge-archive-baseline-result.json](knowledge-archive-baseline-result.json)；[knowledge-archive-baseline-run-receipt.json](knowledge-archive-baseline-run-receipt.json)；[knowledge-archive-baseline-verification.json](knowledge-archive-baseline-verification.json)；[knowledge-archive-baseline.md](knowledge-archive-baseline.md)；[knowledge-archive-baseline.stderr.log](knowledge-archive-baseline.stderr.log)；[knowledge-archive-baseline.stdout.log](knowledge-archive-baseline.stdout.log)；[knowledge-archive-child.cjs](knowledge-archive-child.cjs)；[knowledge-archive-recover.py](knowledge-archive-recover.py)；[knowledge-archive-recovery-verification.json](knowledge-archive-recovery-verification.json)；[knowledge-archive-recovery.md](knowledge-archive-recovery.md)；[knowledge-archive-restore-baseline-plan.json](knowledge-archive-restore-baseline-plan.json)；[knowledge-archive-restore-baseline-result.json](knowledge-archive-restore-baseline-result.json)；[knowledge-archive-restore-baseline-run-receipt.json](knowledge-archive-restore-baseline-run-receipt.json)；[knowledge-archive-restore-baseline.stderr.log](knowledge-archive-restore-baseline.stderr.log)；[knowledge-archive-restore-baseline.stdout.log](knowledge-archive-restore-baseline.stdout.log)；[knowledge-archive-restore-child.cjs](knowledge-archive-restore-child.cjs)；[knowledge-archive-restore.py](knowledge-archive-restore.py)；[knowledge-archive.py](knowledge-archive.py)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：E-EVAL、E-KNOWLEDGE-ARCHIVE、E-KNOWLEDGE-RECOVERY。
+本项证据索引：E-EVAL、E-KNOWLEDGE-ARCHIVE、E-KNOWLEDGE-RECOVERY、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：持久知识/候选/影子学习已有原组件；文字总结不是有效学习，单日/单次极端不得自动改正式策略。
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 
-下一可执行：用已冻结、成熟且质量合格的成败样本生成可检验假设，复用原知识/候选存储与独验生命周期。
+下一可执行：可审原学习是否引用原hash/反证而非文字；不能把4ca/784聚合结果塞成analysis或成熟problem；真实训练效果待资料
 
 ### 55　学习知识库
 
@@ -1767,13 +1848,15 @@
 
 ### 56　优化候选生成
 
-责任：DTL（隔离实验）。当前任务状态：未开始；整条未签收。
+责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：原sealed candidate proposer/影子候选合同可用。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：未产生独立验证通过的策略优化候选；工程缺口已交C。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：已有局部证据；完整目标缺少可解释学习假设、独验/OOS/风险和退出标准。d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：可解释学习假设、独验/OOS/风险和退出标准；不得由单股事后结果直接定优化。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
@@ -1784,13 +1867,14 @@
 - `56.e` 说明风险。**未逐条件验收**。
 - `56.f` 说明失败退出条件。**未逐条件验收**。
 
-可复用资产：[intelligence-evolution.js](../../../src/core/intelligence-evolution.js)；[research-knowledge-index.js](../../../src/core/research-knowledge-index.js)；[factor-shadow-evolution.js](../../../src/core/factor-shadow-evolution.js)；[factor-shadow-candidate-proposer.js](../../../src/core/factor-shadow-candidate-proposer.js)；[source-identity-audit-baseline-analysis-comment.stderr.log](source-identity-audit-baseline-analysis-comment.stderr.log)；[source-identity-audit-baseline-analysis-comment.stdout.log](source-identity-audit-baseline-analysis-comment.stdout.log)；[source-identity-audit-baseline-baseline.stderr.log](source-identity-audit-baseline-baseline.stderr.log)；[source-identity-audit-baseline-baseline.stdout.log](source-identity-audit-baseline-baseline.stdout.log)；[source-identity-audit-baseline-myrules-comment-control.stderr.log](source-identity-audit-baseline-myrules-comment-control.stderr.log)；[source-identity-audit-baseline-myrules-comment-control.stdout.log](source-identity-audit-baseline-myrules-comment-control.stdout.log)；[source-identity-audit-baseline-plan.json](source-identity-audit-baseline-plan.json)；[source-identity-audit-baseline-result.json](source-identity-audit-baseline-result.json)；[source-identity-audit-baseline-run-receipt.json](source-identity-audit-baseline-run-receipt.json)；[source-identity-audit-child.cjs](source-identity-audit-child.cjs)；[source-identity-audit-independent.json](source-identity-audit-independent.json)；[source-identity-audit-publication.json](source-identity-audit-publication.json)；[source-identity-audit.py](source-identity-audit.py)；[verify-source-identity-audit.py](verify-source-identity-audit.py)；[SOURCE_IDENTITY_AUDIT.md](SOURCE_IDENTITY_AUDIT.md)。
+可复用资产：[intelligence-evolution.js](../../../src/core/intelligence-evolution.js)；[research-knowledge-index.js](../../../src/core/research-knowledge-index.js)；[factor-shadow-evolution.js](../../../src/core/factor-shadow-evolution.js)；[factor-shadow-candidate-proposer.js](../../../src/core/factor-shadow-candidate-proposer.js)；[source-identity-audit-baseline-analysis-comment.stderr.log](source-identity-audit-baseline-analysis-comment.stderr.log)；[source-identity-audit-baseline-analysis-comment.stdout.log](source-identity-audit-baseline-analysis-comment.stdout.log)；[source-identity-audit-baseline-baseline.stderr.log](source-identity-audit-baseline-baseline.stderr.log)；[source-identity-audit-baseline-baseline.stdout.log](source-identity-audit-baseline-baseline.stdout.log)；[source-identity-audit-baseline-myrules-comment-control.stderr.log](source-identity-audit-baseline-myrules-comment-control.stderr.log)；[source-identity-audit-baseline-myrules-comment-control.stdout.log](source-identity-audit-baseline-myrules-comment-control.stdout.log)；[source-identity-audit-baseline-plan.json](source-identity-audit-baseline-plan.json)；[source-identity-audit-baseline-result.json](source-identity-audit-baseline-result.json)；[source-identity-audit-baseline-run-receipt.json](source-identity-audit-baseline-run-receipt.json)；[source-identity-audit-child.cjs](source-identity-audit-child.cjs)；[source-identity-audit-independent.json](source-identity-audit-independent.json)；[source-identity-audit-publication.json](source-identity-audit-publication.json)；[source-identity-audit.py](source-identity-audit.py)；[verify-source-identity-audit.py](verify-source-identity-audit.py)；[SOURCE_IDENTITY_AUDIT.md](SOURCE_IDENTITY_AUDIT.md)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：E-EVAL、E-SOURCE-IDENTITY-AUDIT。
+本项证据索引：E-EVAL、E-SOURCE-IDENTITY-AUDIT、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：持久知识/候选/影子学习已有原组件；文字总结不是有效学习，单日/单次极端不得自动改正式策略。
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 
-下一可执行：用已冻结、成熟且质量合格的成败样本生成可检验假设，复用原知识/候选存储与独验生命周期。
+下一可执行：可将真实缺陷按原candidate合同记录待证假设；不把移除条件收益高的小样本晋级，C工程修复非正式策略调参
 
 ### 57　样本外与滚动验证
 
@@ -1847,11 +1931,13 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：现有中文结果、原发表DTO/读研究接口与CAP对应已有。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：正式UI/业务动态消费未由本线现场验收。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：已有局部证据；完整目标缺少对应brief/pool/risk/explain/review正式consumer回执。d135固定648f只读实核：交付合同可独立继续；正式接入原owner；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：对应brief/pool/risk/explain/review正式consumer回执；动态producer/D展示所需授权数据合同。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
@@ -1862,14 +1948,15 @@
 - `59.e` 明确成果服务复盘业务。**未逐条件验收**。
 - `59.f` 正式接入由对应原责任线实施。**未逐条件验收**。
 
-可复用资产：[QS44.md](../../../../docs/research/QS44.md)；[research-knowledge-index.js](../../../src/core/research-knowledge-index.js)；[research-workspace.js](../../../src/core/research-workspace.js)；[intelligence-evolution.js](../../../src/core/intelligence-evolution.js)；[knowledge-archive-baseline-000002.json.gz](knowledge-archive-baseline-000002.json.gz)；[knowledge-archive-baseline-000003.json.gz](knowledge-archive-baseline-000003.json.gz)；[knowledge-archive-baseline-plan.json](knowledge-archive-baseline-plan.json)；[knowledge-archive-baseline-publication.json](knowledge-archive-baseline-publication.json)；[knowledge-archive-baseline-result.json](knowledge-archive-baseline-result.json)；[knowledge-archive-baseline-run-receipt.json](knowledge-archive-baseline-run-receipt.json)；[knowledge-archive-baseline-verification.json](knowledge-archive-baseline-verification.json)；[knowledge-archive-baseline.md](knowledge-archive-baseline.md)；[knowledge-archive-baseline.stderr.log](knowledge-archive-baseline.stderr.log)；[knowledge-archive-baseline.stdout.log](knowledge-archive-baseline.stdout.log)；[knowledge-archive-child.cjs](knowledge-archive-child.cjs)；[knowledge-archive-recover.py](knowledge-archive-recover.py)；[knowledge-archive-recovery-verification.json](knowledge-archive-recovery-verification.json)；[knowledge-archive-recovery.md](knowledge-archive-recovery.md)；[knowledge-archive-restore-baseline-plan.json](knowledge-archive-restore-baseline-plan.json)；[knowledge-archive-restore-baseline-result.json](knowledge-archive-restore-baseline-result.json)；[knowledge-archive-restore-baseline-run-receipt.json](knowledge-archive-restore-baseline-run-receipt.json)；[knowledge-archive-restore-baseline.stderr.log](knowledge-archive-restore-baseline.stderr.log)；[knowledge-archive-restore-baseline.stdout.log](knowledge-archive-restore-baseline.stdout.log)；[knowledge-archive-restore-child.cjs](knowledge-archive-restore-child.cjs)；[knowledge-archive-restore.py](knowledge-archive-restore.py)；[knowledge-archive.py](knowledge-archive.py)。
+可复用资产：[QS44.md](../../../../docs/research/QS44.md)；[research-knowledge-index.js](../../../src/core/research-knowledge-index.js)；[research-workspace.js](../../../src/core/research-workspace.js)；[intelligence-evolution.js](../../../src/core/intelligence-evolution.js)；[knowledge-archive-baseline-000002.json.gz](knowledge-archive-baseline-000002.json.gz)；[knowledge-archive-baseline-000003.json.gz](knowledge-archive-baseline-000003.json.gz)；[knowledge-archive-baseline-plan.json](knowledge-archive-baseline-plan.json)；[knowledge-archive-baseline-publication.json](knowledge-archive-baseline-publication.json)；[knowledge-archive-baseline-result.json](knowledge-archive-baseline-result.json)；[knowledge-archive-baseline-run-receipt.json](knowledge-archive-baseline-run-receipt.json)；[knowledge-archive-baseline-verification.json](knowledge-archive-baseline-verification.json)；[knowledge-archive-baseline.md](knowledge-archive-baseline.md)；[knowledge-archive-baseline.stderr.log](knowledge-archive-baseline.stderr.log)；[knowledge-archive-baseline.stdout.log](knowledge-archive-baseline.stdout.log)；[knowledge-archive-child.cjs](knowledge-archive-child.cjs)；[knowledge-archive-recover.py](knowledge-archive-recover.py)；[knowledge-archive-recovery-verification.json](knowledge-archive-recovery-verification.json)；[knowledge-archive-recovery.md](knowledge-archive-recovery.md)；[knowledge-archive-restore-baseline-plan.json](knowledge-archive-restore-baseline-plan.json)；[knowledge-archive-restore-baseline-result.json](knowledge-archive-restore-baseline-result.json)；[knowledge-archive-restore-baseline-run-receipt.json](knowledge-archive-restore-baseline-run-receipt.json)；[knowledge-archive-restore-baseline.stderr.log](knowledge-archive-restore-baseline.stderr.log)；[knowledge-archive-restore-baseline.stdout.log](knowledge-archive-restore-baseline.stdout.log)；[knowledge-archive-restore-child.cjs](knowledge-archive-restore-child.cjs)；[knowledge-archive-restore.py](knowledge-archive-restore.py)；[knowledge-archive.py](knowledge-archive.py)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：E-KNOWLEDGE-ARCHIVE、E-KNOWLEDGE-RECOVERY。
+本项证据索引：E-KNOWLEDGE-ARCHIVE、E-KNOWLEDGE-RECOVERY、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：DTL供隔离回放与可读结果，QS统计解释、D正式UI、C正式接线各为唯一owner；代码/JSON不是完整产品消费验收。
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 - 外部条件：正式业务/正式UI/推送消费由原责任线实施，本线不替代签收；当前尚无本80全部成果的正式消费证据；责任：C正式接线/发布，D正式展示，QS统计解释；解除：对应原消费者产出同版本、同分母、同来源时点的实际回执；仅影响：正式接入子条件；不阻隔离计算、中文研究及接口产出。
 
-下一可执行：把真实计算/中文结论/证据状态交QS/D/C原合同消费，逐消费者取得同口径回执，不重复做正式UI。
+下一可执行：DTL可交精确字段/用途/边界并与QS/D共享现成产物；正式接入由C/D，不新建前端或业务工作台
 
 ### 60　正式策略升级边界
 
@@ -2002,7 +2089,7 @@
 
 工程：复用原结构/证据/价格口径/时点/容量函数；独审后仅预期Error和明确消息计拒绝，意外异常另存；新run-id不可覆盖，旧轮完整保留。
 
-实验：合成污染guarded轮15case（1基线+14指定扰动），13/14至少一层拒绝/不可用/零容量，意外异常0；旧轮15case保留，同14扰动重验不增独立场景分母。
+实验：合成污染guarded轮15case（1基线+14指定扰动），13/14至少一层拒绝/不可用/零容量，意外异常0；旧轮15case保留，同14扰动重验不增独立场景分母；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果。
 
 数据：真实底本可读，污染输入全部人工构造并隔离。腾讯600000未复权120根2026-06-05至11-30；原首次收件2026-11-30T13:05:17.596Z不回填历史；只改内存副本。
 
@@ -2018,26 +2105,29 @@
 - `64.f` 模拟异常价格。**已验收**。证据：E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION；边界：已实际构造并测量对应缺时点/错误单位/qfq/重复证券/异常OHLC扰动；仅签本条明确的模拟子条件，不签所有污染皆被系统拒绝。
 - `64.g` 验证系统拒绝不合格数据。**局部工程和合成控制已实证；整条件未验收**。证据：E-DTL-52、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION；边界：本14扰动13个至少一层拒绝/不可用/零容量，数值单位谎称例未识破；逐层检查不代表统一全系统拒绝，原有有界输入证据仍保留。
 
-可复用资产：[sample-quality.js](../../../src/core/sample-quality.js)；[historical-validation.js](../../../src/core/historical-validation.js)；[paper-replay.js](../../../src/core/paper-replay.js)；[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[unified-strategy-project.js](../../../scripts/unified-strategy-project.js)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)。
+可复用资产：[sample-quality.js](../../../src/core/sample-quality.js)；[historical-validation.js](../../../src/core/historical-validation.js)；[paper-replay.js](../../../src/core/paper-replay.js)；[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[unified-strategy-project.js](../../../scripts/unified-strategy-project.js)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)；[CACHE_LIFECYCLE_INHERITED.md](CACHE_LIFECYCLE_INHERITED.md)；[cache-lifecycle-inherited.json](cache-lifecycle-inherited.json)；[cache-lifecycle-inherited.py](cache-lifecycle-inherited.py)。
 
-本项证据索引：E-DTL-52、E-DTL-PR、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-DTL-INTEGRATION。
+本项证据索引：E-DTL-52、E-DTL-PR、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-DTL-INTEGRATION、E-CACHE-LIFECYCLE、E-CACHE-LIFECYCLE-DATA。
 
 - 边界：DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。
 - 边界：13/14仅本组指定扰动观察，不是检测率；数字乘100仍称股的合成例未识破，容量上界74500变100000，不证明实际供应商污染。
 - 边界：原历史收盘截面120根全尚未收到，时点可用0不等于市场零信号。分层函数检查不是统一全系统准入，旧快照过期及全部污染拒绝仍未验收。
 - 边界：两轮各15case是同14合成扰动，不能汇总为28独立故障或市场样本；不预测故障真实发生。
+- 边界：固定e10治理cache3条/生命周期4条literal及适配器1文件wrapper原通过行，只读继承不新跑；7个Git文件非全闭包，未签全系统旧快照/信号不复活或真实通知。
 
-下一可执行：直接复用guarded层级结果及旧证据；对原64.e旧快照/缓存过期与未覆盖输入边界做必要隔离补证，数字单位可信性沿原响应/单位溯源检查，不凭数值放行。
+下一可执行：直接复用已继承治理缓存/生命周期局部控制；只对未覆盖的真实消费者或时段设计有意义边界，不重跑原cache/污染/ambient，不签整条完成。
 
 ### 65　跨模块故障传播实验
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实；原worker准入/磁盘worker/风险独立槽/依赖隔离已有真实局部控制，准确e10源码与CI已复用。
+工程：原worker/可选SDK/磁盘/派生journal故障隔离有真实局部CI。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；复用12原测试/8源码及补充1测试的88原literal通过行：CPU与风险HTTP同窗、真实held worker、慢盘/主loop、实际失败与诊断存储有限组合分别有据；新增执行0，不混不同场景为同轮全链。
+实验：RESOURCE分场景已做；没有数据源+存储+任务+前端同轮证明。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：限定同场组合尚可独立执行；缺少同场各真实接口与故障传播时间线、必要/可选依赖实际连线。d135固定648f只读实核：可独立有界同场补证，不是市场数据外阻；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：同场各真实接口与故障传播时间线、必要/可选依赖实际连线。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
@@ -2047,24 +2137,27 @@
 - `65.d` 研究前端故障传播。**原准确CI有局部隔离证据；整体场景未验收**。证据：E-RESOURCE-INHERITANCE；边界：。
 - `65.e` 验证必要依赖与可选依赖隔离。**原准确CI有局部隔离证据；整体场景未验收**。证据：E-RESOURCE-INHERITANCE；边界：。
 
-可复用资产：[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[disaster-recovery.js](../../../scripts/disaster-recovery.js)；[portfolio-stress-evidence.js](../../../src/core/portfolio-stress-evidence.js)；[authority-fault-matrix.test.js](../../../tests/authority-fault-matrix.test.js)；[shortline-notice-faults.test.js](../../../tests/shortline-notice-faults.test.js)；[resource-inherited-evidence.py](resource-inherited-evidence.py)；[resource-inherited-evidence.json](resource-inherited-evidence.json)；[resource-inherited-evidence.md](resource-inherited-evidence.md)。
+可复用资产：[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[disaster-recovery.js](../../../scripts/disaster-recovery.js)；[portfolio-stress-evidence.js](../../../src/core/portfolio-stress-evidence.js)；[authority-fault-matrix.test.js](../../../tests/authority-fault-matrix.test.js)；[shortline-notice-faults.test.js](../../../tests/shortline-notice-faults.test.js)；[resource-inherited-evidence.py](resource-inherited-evidence.py)；[resource-inherited-evidence.json](resource-inherited-evidence.json)；[resource-inherited-evidence.md](resource-inherited-evidence.md)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：E-RESOURCE-INHERITANCE。
+本项证据索引：E-RESOURCE-INHERITANCE、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。
 - 边界：原B31两种历史协议身份分开；held worker非CPU洪峰、声明old-generation预算非RSS预留；未证生产SLA或所有行情/扫描/回测/学习/通知/存储同场竞争
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 
-下一可执行：复用resource-inherited-evidence已核原断言与准确CI，不重跑已结项B31；仅补尚未覆盖的同场真实任务/接口与故障边界，预声明实际重叠和独立隔离，不用串行stub冒完整实验。
+下一可执行：可独立补与66/70同场的磁盘失败+真实负载+risk读取；前端故障也只限私有fixture可检测响应/权限，不能从stub推出全链
 
 ### 66　后台任务资源竞争实验
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实；原worker准入/磁盘worker/风险独立槽/依赖隔离已有真实局部控制，准确e10源码与CI已复用。
+工程：预算共享槽/风险独立槽/CPU+HTTP/慢盘worker已有原实证。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；复用12原测试/8源码及补充1测试的88原literal通过行：CPU与风险HTTP同窗、真实held worker、慢盘/主loop、实际失败与诊断存储有限组合分别有据；新增执行0，不混不同场景为同轮全链。
+实验：未有行情、scan、历史回测、学习、通知、保存全部实际竞争同场。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：限定同场组合尚可独立执行；缺少同一运行各业务真实重叠、busy/恢复、资源/输出身份回执。d135固定648f只读实核：可独立有界同场补证，不需分钟；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：同一运行各业务真实重叠、busy/恢复、资源/输出身份回执。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
@@ -2076,14 +2169,15 @@
 - `66.f` 研究数据保存之间资源竞争。**原准确CI有局部隔离证据；整体场景未验收**。证据：E-RESOURCE-INHERITANCE；边界：。
 - `66.g` 低优先级研究不得阻核心实时业务。**原准确CI有局部隔离证据；整体场景未验收**。证据：E-RESOURCE-INHERITANCE；边界：。
 
-可复用资产：[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[disaster-recovery.js](../../../scripts/disaster-recovery.js)；[portfolio-stress-evidence.js](../../../src/core/portfolio-stress-evidence.js)；[authority-fault-matrix.test.js](../../../tests/authority-fault-matrix.test.js)；[shortline-notice-faults.test.js](../../../tests/shortline-notice-faults.test.js)；[resource-inherited-evidence.py](resource-inherited-evidence.py)；[resource-inherited-evidence.json](resource-inherited-evidence.json)；[resource-inherited-evidence.md](resource-inherited-evidence.md)。
+可复用资产：[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[disaster-recovery.js](../../../scripts/disaster-recovery.js)；[portfolio-stress-evidence.js](../../../src/core/portfolio-stress-evidence.js)；[authority-fault-matrix.test.js](../../../tests/authority-fault-matrix.test.js)；[shortline-notice-faults.test.js](../../../tests/shortline-notice-faults.test.js)；[resource-inherited-evidence.py](resource-inherited-evidence.py)；[resource-inherited-evidence.json](resource-inherited-evidence.json)；[resource-inherited-evidence.md](resource-inherited-evidence.md)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：E-RESOURCE-INHERITANCE。
+本项证据索引：E-RESOURCE-INHERITANCE、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。
 - 边界：原B31两种历史协议身份分开；held worker非CPU洪峰、声明old-generation预算非RSS预留；未证生产SLA或所有行情/扫描/回测/学习/通知/存储同场竞争
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 
-下一可执行：复用resource-inherited-evidence已核原断言与准确CI，不重跑已结项B31；仅补尚未覆盖的同场真实任务/接口与故障边界，预声明实际重叠和独立隔离，不用串行stub冒完整实验。
+下一可执行：用原准入预算设计小型2-3业务重叠，保存worker实际开始/结束证明；不重开B31固定/自适应CPU对照，不将held/no-op称CPU洪峰
 
 ### 67　进程崩溃及重启实验
 
@@ -2156,7 +2250,7 @@
 
 工程：已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎。
 
-实验：复用原注入时钟倒退/跨北京日界、4TZ标签、合成跨年/闭市日历热更与复盘目标修订控制；不改系统时钟或冒真实节日日历；另4固定ambient Date/TZ合成组合4/4同显式NOW golden，不更改OS或父时钟。
+实验：复用原注入时钟倒退/跨北京日界、4TZ标签、合成跨年/闭市日历热更与复盘目标修订控制；不改系统时钟或冒真实节日日历；另4固定ambient Date/TZ合成组合4/4同显式NOW golden，不更改OS或父时钟；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果。
 
 数据：对应既有合成日历/时钟控制已绑定。仅指定夹具及复盘/分页函数，非实际交易所全日历或旧信号完整生命周期。
 
@@ -2172,16 +2266,17 @@
 - `69.h` 避免错误复盘。**已有准确CI局部控制已继承；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-05、control-30、control-31、control-32、control-33、control-34、control-35对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
 - `69.i` 避免旧信号复活。**未逐条件验收**。
 
-可复用资产：[a-share-calendar.js](../../../src/core/a-share-calendar.js)；[trading-calendar.js](../../../src/core/trading-calendar.js)；[research-order-session-rules.js](../../../src/core/research-order-session-rules.js)；[historical-session.js](../../../src/strategy/historical-session.js)；[inherited-controls.json](inherited-controls.json)；[inherited-controls.md](inherited-controls.md)；[inherited-controls.py](inherited-controls.py)；[inherited-controls-log-subset.json](inherited-controls-log-subset.json)；[inherited-controls-check.json](inherited-controls-check.json)；[ambient-clock-baseline-future-shanghai.stderr.log](ambient-clock-baseline-future-shanghai.stderr.log)；[ambient-clock-baseline-future-shanghai.stdout.log](ambient-clock-baseline-future-shanghai.stdout.log)；[ambient-clock-baseline-future-utc.stderr.log](ambient-clock-baseline-future-utc.stderr.log)；[ambient-clock-baseline-future-utc.stdout.log](ambient-clock-baseline-future-utc.stdout.log)；[ambient-clock-baseline-past-shanghai.stderr.log](ambient-clock-baseline-past-shanghai.stderr.log)；[ambient-clock-baseline-past-shanghai.stdout.log](ambient-clock-baseline-past-shanghai.stdout.log)；[ambient-clock-baseline-past-utc.stderr.log](ambient-clock-baseline-past-utc.stderr.log)；[ambient-clock-baseline-past-utc.stdout.log](ambient-clock-baseline-past-utc.stdout.log)；[ambient-clock-baseline-plan.json](ambient-clock-baseline-plan.json)；[ambient-clock-baseline-result.json](ambient-clock-baseline-result.json)；[ambient-clock-baseline-run-receipt.json](ambient-clock-baseline-run-receipt.json)；[ambient-clock-baseline-verification.json](ambient-clock-baseline-verification.json)；[ambient-clock-baseline.md](ambient-clock-baseline.md)；[ambient-clock-child.cjs](ambient-clock-child.cjs)；[ambient-clock.py](ambient-clock.py)；[CLOCK_REVIEW.md](CLOCK_REVIEW.md)；[clock-review-revision.json](clock-review-revision.json)；[ambient-clock-v1.py.gz](ambient-clock-v1.py.gz)。
+可复用资产：[a-share-calendar.js](../../../src/core/a-share-calendar.js)；[trading-calendar.js](../../../src/core/trading-calendar.js)；[research-order-session-rules.js](../../../src/core/research-order-session-rules.js)；[historical-session.js](../../../src/strategy/historical-session.js)；[inherited-controls.json](inherited-controls.json)；[inherited-controls.md](inherited-controls.md)；[inherited-controls.py](inherited-controls.py)；[inherited-controls-log-subset.json](inherited-controls-log-subset.json)；[inherited-controls-check.json](inherited-controls-check.json)；[ambient-clock-baseline-future-shanghai.stderr.log](ambient-clock-baseline-future-shanghai.stderr.log)；[ambient-clock-baseline-future-shanghai.stdout.log](ambient-clock-baseline-future-shanghai.stdout.log)；[ambient-clock-baseline-future-utc.stderr.log](ambient-clock-baseline-future-utc.stderr.log)；[ambient-clock-baseline-future-utc.stdout.log](ambient-clock-baseline-future-utc.stdout.log)；[ambient-clock-baseline-past-shanghai.stderr.log](ambient-clock-baseline-past-shanghai.stderr.log)；[ambient-clock-baseline-past-shanghai.stdout.log](ambient-clock-baseline-past-shanghai.stdout.log)；[ambient-clock-baseline-past-utc.stderr.log](ambient-clock-baseline-past-utc.stderr.log)；[ambient-clock-baseline-past-utc.stdout.log](ambient-clock-baseline-past-utc.stdout.log)；[ambient-clock-baseline-plan.json](ambient-clock-baseline-plan.json)；[ambient-clock-baseline-result.json](ambient-clock-baseline-result.json)；[ambient-clock-baseline-run-receipt.json](ambient-clock-baseline-run-receipt.json)；[ambient-clock-baseline-verification.json](ambient-clock-baseline-verification.json)；[ambient-clock-baseline.md](ambient-clock-baseline.md)；[ambient-clock-child.cjs](ambient-clock-child.cjs)；[ambient-clock.py](ambient-clock.py)；[CLOCK_REVIEW.md](CLOCK_REVIEW.md)；[clock-review-revision.json](clock-review-revision.json)；[ambient-clock-v1.py.gz](ambient-clock-v1.py.gz)；[CACHE_LIFECYCLE_INHERITED.md](CACHE_LIFECYCLE_INHERITED.md)；[cache-lifecycle-inherited.json](cache-lifecycle-inherited.json)；[cache-lifecycle-inherited.py](cache-lifecycle-inherited.py)。
 
-本项证据索引：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT、E-AMBIENT-RESULT、E-AMBIENT-RUN、E-AMBIENT-REPORT、E-AMBIENT-VERIFICATION、E-CLOCK-REVIEW。
+本项证据索引：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT、E-AMBIENT-RESULT、E-AMBIENT-RUN、E-AMBIENT-REPORT、E-AMBIENT-VERIFICATION、E-CLOCK-REVIEW、E-CACHE-LIFECYCLE、E-CACHE-LIFECYCLE-DATA。
 
 - 边界：现有交易日/阶段辅助与历史now参数可复用；D06暂停仅同步回放执行前，不是任意盘中断点、加速或全系统虚拟时钟。
 - 边界：继承包固定e10源码与原CI通过行，证明限原临时合成夹具；不代真实生产恢复/所有信号保护/全环境或复合故障，A/C原owner保留。
 - 边界：已覆盖注入倒退/跨日/跨年/合成闭市日期与复盘目标修订；未覆盖全部交易阶段切换、真实假日日历认证及旧信号全生命周期复活防护。
 - 边界：ambient2015/2035不是过去或未来真实行情；仅两个时区，不能当交易阶段/节假日全时区验证。
+- 边界：固定e10治理cache3条/生命周期4条literal及适配器1文件wrapper原通过行，只读继承不新跑；7个Git文件非全闭包，未签全系统旧快照/信号不复活或真实通知。
 
-下一可执行：沿原日历/时点机制补未覆盖阶段切换与旧信号完整生命周期，不为已证明的日期/修订控制重跑原测试。
+下一可执行：直接复用已继承治理缓存/生命周期局部控制；只对未覆盖的真实消费者或时段设计有意义边界，不重跑原cache/污染/ambient，不签整条完成。
 
 ### 70　多故障同时发生
 
@@ -2216,11 +2311,13 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：原golden及完整CI按准确版本保身份。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：39a/07各stage不同；未公平跑新旧所有业务场景。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：已有局部证据；完整目标缺少同历史场景新旧差异与语义身份签认。d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：同历史场景新旧差异与语义身份签认；native源码漏依赖未修。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
@@ -2230,13 +2327,15 @@
 - `71.d` 验证通知不退化。**未逐条件验收**。
 - `71.e` 验证复盘不退化。**未逐条件验收**。
 
-可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-run-audit.js](../../../src/core/unified-run-audit.js)；[paper-replay-clock.test.js](../../../tests/paper-replay-clock.test.js)；[paper-replay-membership.test.js](../../../tests/paper-replay-membership.test.js)；[unified-research-input-bounds.test.js](../../../tests/unified-research-input-bounds.test.js)；[source-identity-audit-baseline-analysis-comment.stderr.log](source-identity-audit-baseline-analysis-comment.stderr.log)；[source-identity-audit-baseline-analysis-comment.stdout.log](source-identity-audit-baseline-analysis-comment.stdout.log)；[source-identity-audit-baseline-baseline.stderr.log](source-identity-audit-baseline-baseline.stderr.log)；[source-identity-audit-baseline-baseline.stdout.log](source-identity-audit-baseline-baseline.stdout.log)；[source-identity-audit-baseline-myrules-comment-control.stderr.log](source-identity-audit-baseline-myrules-comment-control.stderr.log)；[source-identity-audit-baseline-myrules-comment-control.stdout.log](source-identity-audit-baseline-myrules-comment-control.stdout.log)；[source-identity-audit-baseline-plan.json](source-identity-audit-baseline-plan.json)；[source-identity-audit-baseline-result.json](source-identity-audit-baseline-result.json)；[source-identity-audit-baseline-run-receipt.json](source-identity-audit-baseline-run-receipt.json)；[source-identity-audit-child.cjs](source-identity-audit-child.cjs)；[source-identity-audit-independent.json](source-identity-audit-independent.json)；[source-identity-audit-publication.json](source-identity-audit-publication.json)；[source-identity-audit.py](source-identity-audit.py)；[verify-source-identity-audit.py](verify-source-identity-audit.py)；[SOURCE_IDENTITY_AUDIT.md](SOURCE_IDENTITY_AUDIT.md)；[integration-1021-stage-07b.json](integration-1021-stage-07b.json)。
+可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-run-audit.js](../../../src/core/unified-run-audit.js)；[paper-replay-clock.test.js](../../../tests/paper-replay-clock.test.js)；[paper-replay-membership.test.js](../../../tests/paper-replay-membership.test.js)；[unified-research-input-bounds.test.js](../../../tests/unified-research-input-bounds.test.js)；[source-identity-audit-baseline-analysis-comment.stderr.log](source-identity-audit-baseline-analysis-comment.stderr.log)；[source-identity-audit-baseline-analysis-comment.stdout.log](source-identity-audit-baseline-analysis-comment.stdout.log)；[source-identity-audit-baseline-baseline.stderr.log](source-identity-audit-baseline-baseline.stderr.log)；[source-identity-audit-baseline-baseline.stdout.log](source-identity-audit-baseline-baseline.stdout.log)；[source-identity-audit-baseline-myrules-comment-control.stderr.log](source-identity-audit-baseline-myrules-comment-control.stderr.log)；[source-identity-audit-baseline-myrules-comment-control.stdout.log](source-identity-audit-baseline-myrules-comment-control.stdout.log)；[source-identity-audit-baseline-plan.json](source-identity-audit-baseline-plan.json)；[source-identity-audit-baseline-result.json](source-identity-audit-baseline-result.json)；[source-identity-audit-baseline-run-receipt.json](source-identity-audit-baseline-run-receipt.json)；[source-identity-audit-child.cjs](source-identity-audit-child.cjs)；[source-identity-audit-independent.json](source-identity-audit-independent.json)；[source-identity-audit-publication.json](source-identity-audit-publication.json)；[source-identity-audit.py](source-identity-audit.py)；[verify-source-identity-audit.py](verify-source-identity-audit.py)；[SOURCE_IDENTITY_AUDIT.md](SOURCE_IDENTITY_AUDIT.md)；[integration-1021-stage-07b.json](integration-1021-stage-07b.json)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：E-D06、E-SOURCE-IDENTITY-AUDIT、E-CI-1021-07。
+本项证据索引：E-D06、E-SOURCE-IDENTITY-AUDIT、E-CI-1021-07、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
+- 外部条件：按d135固定648f实核：sourceObservation漏analysis.js；本批未取得后续解除回执；责任：C原实验版本owner；解除：纳真实依赖且过版本变化拒绝回归；旧登记不改写；仅影响：仅该具体消费者/证据范围，不阻其他限定研究或原DTL可独立补证。
 
-下一可执行：锁真实输入/源码/参数与结果身份，复用原回归；新组合使用自己准确门禁，不借旧绿灯。
+下一可执行：只对实际变化模块和必要场景做准确对照；优先复用已有golden/新CI，不重跑所有历史研究或借旧绿灯
 
 ### 72　关键业务黄金样本
 
@@ -2244,7 +2343,7 @@
 
 工程：原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎。
 
-实验：实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对。
+实验：实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果。
 
 数据：本批3个已封存合成扫描样本可自动复用。来自原baseline；合成涨/跌/真实准入拒绝三个100股小场景，不是实际历史全市场样本。
 
@@ -2257,15 +2356,16 @@
 - `72.e` 黄金样本覆盖恢复场景。**已有准确CI局部控制已继承；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-07、control-10、control-11、control-12、control-14、control-22、control-25、control-28、control-29对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
 - `72.f` 历史业务样本可复用。**合成扫描局部金样本已接入；整条件未验收**。证据：E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST；边界：仅三个封存合成扫描场景复用、逐位业务投影核对，非真实历史全链/合法零机会/全部故障与恢复金样本。
 
-可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-run-audit.js](../../../src/core/unified-run-audit.js)；[paper-replay-clock.test.js](../../../tests/paper-replay-clock.test.js)；[paper-replay-membership.test.js](../../../tests/paper-replay-membership.test.js)；[unified-research-input-bounds.test.js](../../../tests/unified-research-input-bounds.test.js)；[GOLDEN_SCENARIOS.md](GOLDEN_SCENARIOS.md)；[scan-golden-regression-receipt.json](scan-golden-regression-receipt.json)；[scan-golden-regression.txt](scan-golden-regression.txt)；[dtl-scan-golden-replay.test.js](../../../tests/dtl-scan-golden-replay.test.js)；[run-full-regression.sh](../../../scripts/run-full-regression.sh)；[inherited-controls.json](inherited-controls.json)；[inherited-controls.md](inherited-controls.md)；[inherited-controls.py](inherited-controls.py)；[inherited-controls-log-subset.json](inherited-controls-log-subset.json)；[inherited-controls-check.json](inherited-controls-check.json)；[dtl-evidence-integrity.test.js](../../../tests/dtl-evidence-integrity.test.js)；[EVIDENCE_REGRESSION.md](EVIDENCE_REGRESSION.md)；[evidence-integrity-regression-receipt.json](evidence-integrity-regression-receipt.json)；[evidence-integrity-regression.txt](evidence-integrity-regression.txt)；[evidence-integrity-regression.stderr.txt](evidence-integrity-regression.stderr.txt)。
+可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-run-audit.js](../../../src/core/unified-run-audit.js)；[paper-replay-clock.test.js](../../../tests/paper-replay-clock.test.js)；[paper-replay-membership.test.js](../../../tests/paper-replay-membership.test.js)；[unified-research-input-bounds.test.js](../../../tests/unified-research-input-bounds.test.js)；[GOLDEN_SCENARIOS.md](GOLDEN_SCENARIOS.md)；[scan-golden-regression-receipt.json](scan-golden-regression-receipt.json)；[scan-golden-regression.txt](scan-golden-regression.txt)；[dtl-scan-golden-replay.test.js](../../../tests/dtl-scan-golden-replay.test.js)；[run-full-regression.sh](../../../scripts/run-full-regression.sh)；[inherited-controls.json](inherited-controls.json)；[inherited-controls.md](inherited-controls.md)；[inherited-controls.py](inherited-controls.py)；[inherited-controls-log-subset.json](inherited-controls-log-subset.json)；[inherited-controls-check.json](inherited-controls-check.json)；[dtl-evidence-integrity.test.js](../../../tests/dtl-evidence-integrity.test.js)；[EVIDENCE_REGRESSION.md](EVIDENCE_REGRESSION.md)；[evidence-integrity-regression-receipt.json](evidence-integrity-regression-receipt.json)；[evidence-integrity-regression.txt](evidence-integrity-regression.txt)；[evidence-integrity-regression.stderr.txt](evidence-integrity-regression.stderr.txt)；[CACHE_LIFECYCLE_INHERITED.md](CACHE_LIFECYCLE_INHERITED.md)；[cache-lifecycle-inherited.json](cache-lifecycle-inherited.json)；[cache-lifecycle-inherited.py](cache-lifecycle-inherited.py)。
 
-本项证据索引：E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST、E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT、E-EVIDENCE-REGRESSION。
+本项证据索引：E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST、E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT、E-EVIDENCE-REGRESSION、E-CACHE-LIFECYCLE、E-CACHE-LIFECYCLE-DATA。
 
 - 边界：已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。
 - 边界：本批已纳入原回归发现机制且定向3/3，不宣称完整新组合回归或全系统黄金样本齐备；3场景不是新增性能基准，不与8case加总为市场样本。
 - 边界：样本源是合成而不是历史市场；up/down不冒正常市场全集或极端行情事实。strict合成来源被真实门禁拒绝不等同生产故障恢复；eligible=0不等于真实市场合法零入选。
 - 边界：继承包固定e10源码与原CI通过行，证明限原临时合成夹具；不代真实生产恢复/所有信号保护/全环境或复合故障，A/C原owner保留。
 - 边界：既有合成失败与恢复路径可复用，不是实际历史正常/极端行情或真实合法零入选全集，不签全业务金样本。
+- 边界：固定e10治理cache3条/生命周期4条literal及适配器1文件wrapper原通过行，只读继承不新跑；7个Git文件非全闭包，未签全系统旧快照/信号不复活或真实通知。
 
 下一可执行：复用已纳入原回归的三个封存场景；后续只对未覆盖的真实历史全链、正常/失败/恢复业务补证，不自动更新旧hash消除失败或重复5000性能测试。
 
@@ -2275,7 +2375,7 @@
 
 工程：原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎；新增证据完整性回归沿原full-regression自动发现，无新workflow。
 
-实验：实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对；原Node spec定向1/1、零市场/压力重跑；准确新完整CI另取，不把档案通过冒独立实验全绿。
+实验：实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对；原Node spec定向1/1、零市场/压力重跑；准确新完整CI另取，不把档案通过冒独立实验全绿；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果。
 
 数据：本批3个已封存合成扫描样本可自动复用。来自原baseline；合成涨/跌/真实准入拒绝三个100股小场景，不是实际历史全市场样本。
 
@@ -2284,15 +2384,16 @@
 - `73.a` 将长期有价值场景纳入现有回归。**已验收**。证据：E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST；边界：三个有长期保护价值的原封存扫描样本已进入原tests/*.test.js发现机制，实际定向3/3；仅签接入这一子条件，不签全部场景或完整73。
 - `73.b` 避免重复人工设计。**局部复用能力已实证；整条件未验收**。证据：E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST；边界：固定case/旧基线预期已由测试复用，避免本批重新设计；未来全部升级是否无需重复人工设计仍不能提前验收。
 
-可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-run-audit.js](../../../src/core/unified-run-audit.js)；[paper-replay-clock.test.js](../../../tests/paper-replay-clock.test.js)；[paper-replay-membership.test.js](../../../tests/paper-replay-membership.test.js)；[unified-research-input-bounds.test.js](../../../tests/unified-research-input-bounds.test.js)；[scan-pressure-baseline.md](scan-pressure-baseline.md)；[scan-pressure-baseline-summary.json](scan-pressure-baseline-summary.json)；[scan-pressure.cjs](scan-pressure.cjs)；[scan-pressure-baseline-up-100.json](scan-pressure-baseline-up-100.json)；[scan-pressure-baseline-up-1000.json](scan-pressure-baseline-up-1000.json)；[scan-pressure-baseline-up-5000.json](scan-pressure-baseline-up-5000.json)；[scan-pressure-baseline-down-100.json](scan-pressure-baseline-down-100.json)；[scan-pressure-baseline-down-1000.json](scan-pressure-baseline-down-1000.json)；[scan-pressure-baseline-down-5000.json](scan-pressure-baseline-down-5000.json)；[scan-pressure-baseline-up-1000-repeat.json](scan-pressure-baseline-up-1000-repeat.json)；[scan-pressure-baseline-strict-up-100.json](scan-pressure-baseline-strict-up-100.json)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)；[GOLDEN_SCENARIOS.md](GOLDEN_SCENARIOS.md)；[scan-golden-regression-receipt.json](scan-golden-regression-receipt.json)；[scan-golden-regression.txt](scan-golden-regression.txt)；[dtl-scan-golden-replay.test.js](../../../tests/dtl-scan-golden-replay.test.js)；[run-full-regression.sh](../../../scripts/run-full-regression.sh)；[inherited-controls.json](inherited-controls.json)；[inherited-controls.md](inherited-controls.md)；[inherited-controls.py](inherited-controls.py)；[inherited-controls-log-subset.json](inherited-controls-log-subset.json)；[inherited-controls-check.json](inherited-controls-check.json)；[dtl-evidence-integrity.test.js](../../../tests/dtl-evidence-integrity.test.js)；[EVIDENCE_REGRESSION.md](EVIDENCE_REGRESSION.md)；[evidence-integrity-regression-receipt.json](evidence-integrity-regression-receipt.json)；[evidence-integrity-regression.txt](evidence-integrity-regression.txt)；[evidence-integrity-regression.stderr.txt](evidence-integrity-regression.stderr.txt)。
+可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-run-audit.js](../../../src/core/unified-run-audit.js)；[paper-replay-clock.test.js](../../../tests/paper-replay-clock.test.js)；[paper-replay-membership.test.js](../../../tests/paper-replay-membership.test.js)；[unified-research-input-bounds.test.js](../../../tests/unified-research-input-bounds.test.js)；[scan-pressure-baseline.md](scan-pressure-baseline.md)；[scan-pressure-baseline-summary.json](scan-pressure-baseline-summary.json)；[scan-pressure.cjs](scan-pressure.cjs)；[scan-pressure-baseline-up-100.json](scan-pressure-baseline-up-100.json)；[scan-pressure-baseline-up-1000.json](scan-pressure-baseline-up-1000.json)；[scan-pressure-baseline-up-5000.json](scan-pressure-baseline-up-5000.json)；[scan-pressure-baseline-down-100.json](scan-pressure-baseline-down-100.json)；[scan-pressure-baseline-down-1000.json](scan-pressure-baseline-down-1000.json)；[scan-pressure-baseline-down-5000.json](scan-pressure-baseline-down-5000.json)；[scan-pressure-baseline-up-1000-repeat.json](scan-pressure-baseline-up-1000-repeat.json)；[scan-pressure-baseline-strict-up-100.json](scan-pressure-baseline-strict-up-100.json)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)；[GOLDEN_SCENARIOS.md](GOLDEN_SCENARIOS.md)；[scan-golden-regression-receipt.json](scan-golden-regression-receipt.json)；[scan-golden-regression.txt](scan-golden-regression.txt)；[dtl-scan-golden-replay.test.js](../../../tests/dtl-scan-golden-replay.test.js)；[run-full-regression.sh](../../../scripts/run-full-regression.sh)；[inherited-controls.json](inherited-controls.json)；[inherited-controls.md](inherited-controls.md)；[inherited-controls.py](inherited-controls.py)；[inherited-controls-log-subset.json](inherited-controls-log-subset.json)；[inherited-controls-check.json](inherited-controls-check.json)；[dtl-evidence-integrity.test.js](../../../tests/dtl-evidence-integrity.test.js)；[EVIDENCE_REGRESSION.md](EVIDENCE_REGRESSION.md)；[evidence-integrity-regression-receipt.json](evidence-integrity-regression-receipt.json)；[evidence-integrity-regression.txt](evidence-integrity-regression.txt)；[evidence-integrity-regression.stderr.txt](evidence-integrity-regression.stderr.txt)；[CACHE_LIFECYCLE_INHERITED.md](CACHE_LIFECYCLE_INHERITED.md)；[cache-lifecycle-inherited.json](cache-lifecycle-inherited.json)；[cache-lifecycle-inherited.py](cache-lifecycle-inherited.py)。
 
-本项证据索引：E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST、E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT、E-EVIDENCE-REGRESSION。
+本项证据索引：E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-GOLDEN-REPORT、E-GOLDEN-RECEIPT、E-GOLDEN-TEST、E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT、E-EVIDENCE-REGRESSION、E-CACHE-LIFECYCLE、E-CACHE-LIFECYCLE-DATA。
 
 - 边界：已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。
 - 边界：本批已纳入原回归发现机制且定向3/3，不宣称完整新组合回归或全系统黄金样本齐备；3场景不是新增性能基准，不与8case加总为市场样本。
 - 边界：重压力和污染全部场景不强制并入每次回归；接入3个有界语义金样本，不保证每次升级全部业务无退化。
 - 边界：继承包固定e10源码与原CI通过行，证明限原临时合成夹具；不代真实生产恢复/所有信号保护/全环境或复合故障，A/C原owner保留。
 - 边界：这些测试已存在原tests/*.test.js发现机制，准确CI通过；本轮只映射复用，不新建场景或证明每次升级无需设计新边界。
+- 边界：固定e10治理cache3条/生命周期4条literal及适配器1文件wrapper原通过行，只读继承不新跑；7个Git文件非全闭包，未签全系统旧快照/信号不复活或真实通知。
 
 下一可执行：复用已纳入原回归的三个封存场景；后续只对未覆盖的真实历史全链、正常/失败/恢复业务补证，不自动更新旧hash消除失败或重复5000性能测试。
 
@@ -2300,11 +2401,13 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：原扫描覆盖/producer版本/源时点及golden能识别部分退化。
 
-实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成。
+实验：源码注释反例仅身份缺口，不证明业务退化。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：已有局部证据；完整目标缺少扫描/策略/通知/数据/历史全部新旧行为同窗对照。d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：扫描/策略/通知/数据/历史全部新旧行为同窗对照。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
@@ -2314,13 +2417,14 @@
 - `74.d` 识别数据不一致。**未逐条件验收**。
 - `74.e` 识别历史记录损坏。**未逐条件验收**。
 
-可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-run-audit.js](../../../src/core/unified-run-audit.js)；[paper-replay-clock.test.js](../../../tests/paper-replay-clock.test.js)；[paper-replay-membership.test.js](../../../tests/paper-replay-membership.test.js)；[unified-research-input-bounds.test.js](../../../tests/unified-research-input-bounds.test.js)；[source-identity-audit-baseline-analysis-comment.stderr.log](source-identity-audit-baseline-analysis-comment.stderr.log)；[source-identity-audit-baseline-analysis-comment.stdout.log](source-identity-audit-baseline-analysis-comment.stdout.log)；[source-identity-audit-baseline-baseline.stderr.log](source-identity-audit-baseline-baseline.stderr.log)；[source-identity-audit-baseline-baseline.stdout.log](source-identity-audit-baseline-baseline.stdout.log)；[source-identity-audit-baseline-myrules-comment-control.stderr.log](source-identity-audit-baseline-myrules-comment-control.stderr.log)；[source-identity-audit-baseline-myrules-comment-control.stdout.log](source-identity-audit-baseline-myrules-comment-control.stdout.log)；[source-identity-audit-baseline-plan.json](source-identity-audit-baseline-plan.json)；[source-identity-audit-baseline-result.json](source-identity-audit-baseline-result.json)；[source-identity-audit-baseline-run-receipt.json](source-identity-audit-baseline-run-receipt.json)；[source-identity-audit-child.cjs](source-identity-audit-child.cjs)；[source-identity-audit-independent.json](source-identity-audit-independent.json)；[source-identity-audit-publication.json](source-identity-audit-publication.json)；[source-identity-audit.py](source-identity-audit.py)；[verify-source-identity-audit.py](verify-source-identity-audit.py)；[SOURCE_IDENTITY_AUDIT.md](SOURCE_IDENTITY_AUDIT.md)；[integration-1021-stage-07b.json](integration-1021-stage-07b.json)；[dtl-evidence-integrity.test.js](../../../tests/dtl-evidence-integrity.test.js)；[EVIDENCE_REGRESSION.md](EVIDENCE_REGRESSION.md)；[evidence-integrity-regression-receipt.json](evidence-integrity-regression-receipt.json)；[evidence-integrity-regression.txt](evidence-integrity-regression.txt)；[evidence-integrity-regression.stderr.txt](evidence-integrity-regression.stderr.txt)。
+可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-run-audit.js](../../../src/core/unified-run-audit.js)；[paper-replay-clock.test.js](../../../tests/paper-replay-clock.test.js)；[paper-replay-membership.test.js](../../../tests/paper-replay-membership.test.js)；[unified-research-input-bounds.test.js](../../../tests/unified-research-input-bounds.test.js)；[source-identity-audit-baseline-analysis-comment.stderr.log](source-identity-audit-baseline-analysis-comment.stderr.log)；[source-identity-audit-baseline-analysis-comment.stdout.log](source-identity-audit-baseline-analysis-comment.stdout.log)；[source-identity-audit-baseline-baseline.stderr.log](source-identity-audit-baseline-baseline.stderr.log)；[source-identity-audit-baseline-baseline.stdout.log](source-identity-audit-baseline-baseline.stdout.log)；[source-identity-audit-baseline-myrules-comment-control.stderr.log](source-identity-audit-baseline-myrules-comment-control.stderr.log)；[source-identity-audit-baseline-myrules-comment-control.stdout.log](source-identity-audit-baseline-myrules-comment-control.stdout.log)；[source-identity-audit-baseline-plan.json](source-identity-audit-baseline-plan.json)；[source-identity-audit-baseline-result.json](source-identity-audit-baseline-result.json)；[source-identity-audit-baseline-run-receipt.json](source-identity-audit-baseline-run-receipt.json)；[source-identity-audit-child.cjs](source-identity-audit-child.cjs)；[source-identity-audit-independent.json](source-identity-audit-independent.json)；[source-identity-audit-publication.json](source-identity-audit-publication.json)；[source-identity-audit.py](source-identity-audit.py)；[verify-source-identity-audit.py](verify-source-identity-audit.py)；[SOURCE_IDENTITY_AUDIT.md](SOURCE_IDENTITY_AUDIT.md)；[integration-1021-stage-07b.json](integration-1021-stage-07b.json)；[dtl-evidence-integrity.test.js](../../../tests/dtl-evidence-integrity.test.js)；[EVIDENCE_REGRESSION.md](EVIDENCE_REGRESSION.md)；[evidence-integrity-regression-receipt.json](evidence-integrity-regression-receipt.json)；[evidence-integrity-regression.txt](evidence-integrity-regression.txt)；[evidence-integrity-regression.stderr.txt](evidence-integrity-regression.stderr.txt)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：E-SOURCE-IDENTITY-AUDIT、E-CI-1021-07、E-EVIDENCE-REGRESSION。
+本项证据索引：E-SOURCE-IDENTITY-AUDIT、E-CI-1021-07、E-EVIDENCE-REGRESSION、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 
-下一可执行：锁真实输入/源码/参数与结果身份，复用原回归；新组合使用自己准确门禁，不借旧绿灯。
+下一可执行：在原71同一差异入口核真实回归；不把未测当退化、源码变化当收益下降或元数据0当漏扫
 
 ### 75　研究结果真实性检查
 
@@ -2343,9 +2447,9 @@
 - `75.e` 明确区分真实生产战绩。**未逐条件验收**。
 - `75.f` 不得混合统计。**局部分类与分母隔离已实证；整条件未验收**。证据：E-DTL-52、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION；边界：本批明确合成扫描、合成污染、真实归档+假设容量三类结果，旧污染重验不增独立分母；其他历史成果仍须逐项核对。
 
-可复用资产：[sample-quality.js](../../../src/core/sample-quality.js)；[historical-validation.js](../../../src/core/historical-validation.js)；[paper-replay.js](../../../src/core/paper-replay.js)；[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[unified-strategy-project.js](../../../scripts/unified-strategy-project.js)；[CAPACITY.md](CAPACITY.md)；[capacity-result.json](capacity-result.json)；[capacity-independent.json](capacity-independent.json)；[capacity-run-receipt.json](capacity-run-receipt.json)；[capacity-study.cjs](capacity-study.cjs)；[verify-capacity.py](verify-capacity.py)；[scan-pressure-baseline.md](scan-pressure-baseline.md)；[scan-pressure-baseline-summary.json](scan-pressure-baseline-summary.json)；[scan-pressure.cjs](scan-pressure.cjs)；[scan-pressure-baseline-up-100.json](scan-pressure-baseline-up-100.json)；[scan-pressure-baseline-up-1000.json](scan-pressure-baseline-up-1000.json)；[scan-pressure-baseline-up-5000.json](scan-pressure-baseline-up-5000.json)；[scan-pressure-baseline-down-100.json](scan-pressure-baseline-down-100.json)；[scan-pressure-baseline-down-1000.json](scan-pressure-baseline-down-1000.json)；[scan-pressure-baseline-down-5000.json](scan-pressure-baseline-down-5000.json)；[scan-pressure-baseline-up-1000-repeat.json](scan-pressure-baseline-up-1000-repeat.json)；[scan-pressure-baseline-strict-up-100.json](scan-pressure-baseline-strict-up-100.json)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)；[scan-limit.py](scan-limit.py)；[scan-limit-child.cjs](scan-limit-child.cjs)；[scan-limit-baseline-plan.json](scan-limit-baseline-plan.json)；[scan-limit-baseline-result.json](scan-limit-baseline-result.json)；[scan-limit-baseline-up-9000.stdout.log](scan-limit-baseline-up-9000.stdout.log)；[scan-limit-baseline-up-9000.stderr.log](scan-limit-baseline-up-9000.stderr.log)；[scan-limit.md](scan-limit.md)；[scan-limit-baseline-receipt.json](scan-limit-baseline-receipt.json)；[notification-flood.cjs](notification-flood.cjs)；[notification-flood-baseline.json](notification-flood-baseline.json)；[notification-flood-independent.json](notification-flood-independent.json)；[notification-flood-run-receipt.json](notification-flood-run-receipt.json)；[notification-flood-publication.json](notification-flood-publication.json)；[NOTIFICATION_FLOOD.md](NOTIFICATION_FLOOD.md)；[verify-notification-flood.py](verify-notification-flood.py)；[PATTERN_WINDOW.md](PATTERN_WINDOW.md)；[pattern-window-baseline-plan.json](pattern-window-baseline-plan.json)；[pattern-window-baseline-public.json](pattern-window-baseline-public.json)；[pattern-window-baseline-independent.json](pattern-window-baseline-independent.json)；[pattern-window-baseline-publication.json](pattern-window-baseline-publication.json)；[pattern-window-baseline-run-receipt.json](pattern-window-baseline-run-receipt.json)；[pattern-window.cjs](pattern-window.cjs)；[pattern-window-verify.py](pattern-window-verify.py)；[pattern-window-publication.py](pattern-window-publication.py)；[ambient-clock-baseline-future-shanghai.stderr.log](ambient-clock-baseline-future-shanghai.stderr.log)；[ambient-clock-baseline-future-shanghai.stdout.log](ambient-clock-baseline-future-shanghai.stdout.log)；[ambient-clock-baseline-future-utc.stderr.log](ambient-clock-baseline-future-utc.stderr.log)；[ambient-clock-baseline-future-utc.stdout.log](ambient-clock-baseline-future-utc.stdout.log)；[ambient-clock-baseline-past-shanghai.stderr.log](ambient-clock-baseline-past-shanghai.stderr.log)；[ambient-clock-baseline-past-shanghai.stdout.log](ambient-clock-baseline-past-shanghai.stdout.log)；[ambient-clock-baseline-past-utc.stderr.log](ambient-clock-baseline-past-utc.stderr.log)；[ambient-clock-baseline-past-utc.stdout.log](ambient-clock-baseline-past-utc.stdout.log)；[ambient-clock-baseline-plan.json](ambient-clock-baseline-plan.json)；[ambient-clock-baseline-result.json](ambient-clock-baseline-result.json)；[ambient-clock-baseline-run-receipt.json](ambient-clock-baseline-run-receipt.json)；[ambient-clock-baseline-verification.json](ambient-clock-baseline-verification.json)；[ambient-clock-baseline.md](ambient-clock-baseline.md)；[ambient-clock-child.cjs](ambient-clock-child.cjs)；[ambient-clock.py](ambient-clock.py)；[native-clock-audit-baseline-plan.json](native-clock-audit-baseline-plan.json)；[native-clock-audit-baseline-result.json](native-clock-audit-baseline-result.json)；[native-clock-audit-baseline-run-receipt.json](native-clock-audit-baseline-run-receipt.json)；[native-clock-audit-baseline.md](native-clock-audit-baseline.md)；[native-clock-audit-baseline.stderr.log](native-clock-audit-baseline.stderr.log)；[native-clock-audit-baseline.stdout.log](native-clock-audit-baseline.stdout.log)；[native-clock-audit-coordination.json](native-clock-audit-coordination.json)；[native-clock-audit-handoff.json](native-clock-audit-handoff.json)；[native-clock-audit.cjs](native-clock-audit.cjs)；[native-clock-audit.py](native-clock-audit.py)；[CLOCK_REVIEW.md](CLOCK_REVIEW.md)；[clock-review-revision.json](clock-review-revision.json)；[ambient-clock-v1.py.gz](ambient-clock-v1.py.gz)；[native-pattern-window.cjs](native-pattern-window.cjs)；[native-pattern-window-verify.py](native-pattern-window-verify.py)；[native-pattern-window-baseline-plan.json](native-pattern-window-baseline-plan.json)；[native-pattern-window-baseline-result.json](native-pattern-window-baseline-result.json)；[native-pattern-window-baseline-independent.json](native-pattern-window-baseline-independent.json)；[native-pattern-window-baseline-run-receipt.json](native-pattern-window-baseline-run-receipt.json)；[native-pattern-window-baseline-publication.json](native-pattern-window-baseline-publication.json)；[NATIVE_PATTERN_WINDOW.md](NATIVE_PATTERN_WINDOW.md)；[pattern-coobservation.py](pattern-coobservation.py)；[verify-pattern-coobservation.py](verify-pattern-coobservation.py)；[pattern-coobservation-report.py](pattern-coobservation-report.py)；[pattern-coobservation-baseline-plan.json](pattern-coobservation-baseline-plan.json)；[pattern-coobservation-baseline-result.json](pattern-coobservation-baseline-result.json)；[pattern-coobservation-baseline-independent.json](pattern-coobservation-baseline-independent.json)；[pattern-coobservation-baseline-run-receipt.json](pattern-coobservation-baseline-run-receipt.json)；[pattern-coobservation-baseline-publication.json](pattern-coobservation-baseline-publication.json)；[PATTERN_COOBSERVATION.md](PATTERN_COOBSERVATION.md)；[risk-pattern-window-baseline-independent-run.json](risk-pattern-window-baseline-independent-run.json)；[risk-pattern-window-baseline-independent.json](risk-pattern-window-baseline-independent.json)；[risk-pattern-window-baseline-independent.stderr.log](risk-pattern-window-baseline-independent.stderr.log)；[risk-pattern-window-baseline-independent.stdout.log](risk-pattern-window-baseline-independent.stdout.log)；[risk-pattern-window-baseline-plan.json](risk-pattern-window-baseline-plan.json)；[risk-pattern-window-baseline-result.json](risk-pattern-window-baseline-result.json)；[risk-pattern-window-baseline-run-receipt.json](risk-pattern-window-baseline-run-receipt.json)；[risk-pattern-window-baseline.md](risk-pattern-window-baseline.md)；[risk-pattern-window-baseline.stderr.log](risk-pattern-window-baseline.stderr.log)；[risk-pattern-window-baseline.stdout.log](risk-pattern-window-baseline.stdout.log)；[risk-pattern-window-boundary-review.json](risk-pattern-window-boundary-review.json)；[risk-pattern-window-preflight-v0.py.gz](risk-pattern-window-preflight-v0.py.gz)；[risk-pattern-window-preflight.json](risk-pattern-window-preflight.json)；[risk-pattern-window-review-verification.json](risk-pattern-window-review-verification.json)；[risk-pattern-window-review.md](risk-pattern-window-review.md)；[risk-pattern-window.cjs](risk-pattern-window.cjs)；[risk-pattern-window.py](risk-pattern-window.py)。
+可复用资产：[sample-quality.js](../../../src/core/sample-quality.js)；[historical-validation.js](../../../src/core/historical-validation.js)；[paper-replay.js](../../../src/core/paper-replay.js)；[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[unified-strategy-project.js](../../../scripts/unified-strategy-project.js)；[CAPACITY.md](CAPACITY.md)；[capacity-result.json](capacity-result.json)；[capacity-independent.json](capacity-independent.json)；[capacity-run-receipt.json](capacity-run-receipt.json)；[capacity-study.cjs](capacity-study.cjs)；[verify-capacity.py](verify-capacity.py)；[scan-pressure-baseline.md](scan-pressure-baseline.md)；[scan-pressure-baseline-summary.json](scan-pressure-baseline-summary.json)；[scan-pressure.cjs](scan-pressure.cjs)；[scan-pressure-baseline-up-100.json](scan-pressure-baseline-up-100.json)；[scan-pressure-baseline-up-1000.json](scan-pressure-baseline-up-1000.json)；[scan-pressure-baseline-up-5000.json](scan-pressure-baseline-up-5000.json)；[scan-pressure-baseline-down-100.json](scan-pressure-baseline-down-100.json)；[scan-pressure-baseline-down-1000.json](scan-pressure-baseline-down-1000.json)；[scan-pressure-baseline-down-5000.json](scan-pressure-baseline-down-5000.json)；[scan-pressure-baseline-up-1000-repeat.json](scan-pressure-baseline-up-1000-repeat.json)；[scan-pressure-baseline-strict-up-100.json](scan-pressure-baseline-strict-up-100.json)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)；[scan-limit.py](scan-limit.py)；[scan-limit-child.cjs](scan-limit-child.cjs)；[scan-limit-baseline-plan.json](scan-limit-baseline-plan.json)；[scan-limit-baseline-result.json](scan-limit-baseline-result.json)；[scan-limit-baseline-up-9000.stdout.log](scan-limit-baseline-up-9000.stdout.log)；[scan-limit-baseline-up-9000.stderr.log](scan-limit-baseline-up-9000.stderr.log)；[scan-limit.md](scan-limit.md)；[scan-limit-baseline-receipt.json](scan-limit-baseline-receipt.json)；[notification-flood.cjs](notification-flood.cjs)；[notification-flood-baseline.json](notification-flood-baseline.json)；[notification-flood-independent.json](notification-flood-independent.json)；[notification-flood-run-receipt.json](notification-flood-run-receipt.json)；[notification-flood-publication.json](notification-flood-publication.json)；[NOTIFICATION_FLOOD.md](NOTIFICATION_FLOOD.md)；[verify-notification-flood.py](verify-notification-flood.py)；[PATTERN_WINDOW.md](PATTERN_WINDOW.md)；[pattern-window-baseline-plan.json](pattern-window-baseline-plan.json)；[pattern-window-baseline-public.json](pattern-window-baseline-public.json)；[pattern-window-baseline-independent.json](pattern-window-baseline-independent.json)；[pattern-window-baseline-publication.json](pattern-window-baseline-publication.json)；[pattern-window-baseline-run-receipt.json](pattern-window-baseline-run-receipt.json)；[pattern-window.cjs](pattern-window.cjs)；[pattern-window-verify.py](pattern-window-verify.py)；[pattern-window-publication.py](pattern-window-publication.py)；[ambient-clock-baseline-future-shanghai.stderr.log](ambient-clock-baseline-future-shanghai.stderr.log)；[ambient-clock-baseline-future-shanghai.stdout.log](ambient-clock-baseline-future-shanghai.stdout.log)；[ambient-clock-baseline-future-utc.stderr.log](ambient-clock-baseline-future-utc.stderr.log)；[ambient-clock-baseline-future-utc.stdout.log](ambient-clock-baseline-future-utc.stdout.log)；[ambient-clock-baseline-past-shanghai.stderr.log](ambient-clock-baseline-past-shanghai.stderr.log)；[ambient-clock-baseline-past-shanghai.stdout.log](ambient-clock-baseline-past-shanghai.stdout.log)；[ambient-clock-baseline-past-utc.stderr.log](ambient-clock-baseline-past-utc.stderr.log)；[ambient-clock-baseline-past-utc.stdout.log](ambient-clock-baseline-past-utc.stdout.log)；[ambient-clock-baseline-plan.json](ambient-clock-baseline-plan.json)；[ambient-clock-baseline-result.json](ambient-clock-baseline-result.json)；[ambient-clock-baseline-run-receipt.json](ambient-clock-baseline-run-receipt.json)；[ambient-clock-baseline-verification.json](ambient-clock-baseline-verification.json)；[ambient-clock-baseline.md](ambient-clock-baseline.md)；[ambient-clock-child.cjs](ambient-clock-child.cjs)；[ambient-clock.py](ambient-clock.py)；[native-clock-audit-baseline-plan.json](native-clock-audit-baseline-plan.json)；[native-clock-audit-baseline-result.json](native-clock-audit-baseline-result.json)；[native-clock-audit-baseline-run-receipt.json](native-clock-audit-baseline-run-receipt.json)；[native-clock-audit-baseline.md](native-clock-audit-baseline.md)；[native-clock-audit-baseline.stderr.log](native-clock-audit-baseline.stderr.log)；[native-clock-audit-baseline.stdout.log](native-clock-audit-baseline.stdout.log)；[native-clock-audit-coordination.json](native-clock-audit-coordination.json)；[native-clock-audit-handoff.json](native-clock-audit-handoff.json)；[native-clock-audit.cjs](native-clock-audit.cjs)；[native-clock-audit.py](native-clock-audit.py)；[CLOCK_REVIEW.md](CLOCK_REVIEW.md)；[clock-review-revision.json](clock-review-revision.json)；[ambient-clock-v1.py.gz](ambient-clock-v1.py.gz)；[native-pattern-window.cjs](native-pattern-window.cjs)；[native-pattern-window-verify.py](native-pattern-window-verify.py)；[native-pattern-window-baseline-plan.json](native-pattern-window-baseline-plan.json)；[native-pattern-window-baseline-result.json](native-pattern-window-baseline-result.json)；[native-pattern-window-baseline-independent.json](native-pattern-window-baseline-independent.json)；[native-pattern-window-baseline-run-receipt.json](native-pattern-window-baseline-run-receipt.json)；[native-pattern-window-baseline-publication.json](native-pattern-window-baseline-publication.json)；[NATIVE_PATTERN_WINDOW.md](NATIVE_PATTERN_WINDOW.md)；[pattern-coobservation.py](pattern-coobservation.py)；[verify-pattern-coobservation.py](verify-pattern-coobservation.py)；[pattern-coobservation-report.py](pattern-coobservation-report.py)；[pattern-coobservation-baseline-plan.json](pattern-coobservation-baseline-plan.json)；[pattern-coobservation-baseline-result.json](pattern-coobservation-baseline-result.json)；[pattern-coobservation-baseline-independent.json](pattern-coobservation-baseline-independent.json)；[pattern-coobservation-baseline-run-receipt.json](pattern-coobservation-baseline-run-receipt.json)；[pattern-coobservation-baseline-publication.json](pattern-coobservation-baseline-publication.json)；[PATTERN_COOBSERVATION.md](PATTERN_COOBSERVATION.md)；[risk-pattern-window-baseline-independent-run.json](risk-pattern-window-baseline-independent-run.json)；[risk-pattern-window-baseline-independent.json](risk-pattern-window-baseline-independent.json)；[risk-pattern-window-baseline-independent.stderr.log](risk-pattern-window-baseline-independent.stderr.log)；[risk-pattern-window-baseline-independent.stdout.log](risk-pattern-window-baseline-independent.stdout.log)；[risk-pattern-window-baseline-plan.json](risk-pattern-window-baseline-plan.json)；[risk-pattern-window-baseline-result.json](risk-pattern-window-baseline-result.json)；[risk-pattern-window-baseline-run-receipt.json](risk-pattern-window-baseline-run-receipt.json)；[risk-pattern-window-baseline.md](risk-pattern-window-baseline.md)；[risk-pattern-window-baseline.stderr.log](risk-pattern-window-baseline.stderr.log)；[risk-pattern-window-baseline.stdout.log](risk-pattern-window-baseline.stdout.log)；[risk-pattern-window-boundary-review.json](risk-pattern-window-boundary-review.json)；[risk-pattern-window-preflight-v0.py.gz](risk-pattern-window-preflight-v0.py.gz)；[risk-pattern-window-preflight.json](risk-pattern-window-preflight.json)；[risk-pattern-window-review-verification.json](risk-pattern-window-review-verification.json)；[risk-pattern-window-review.md](risk-pattern-window-review.md)；[risk-pattern-window.cjs](risk-pattern-window.cjs)；[risk-pattern-window.py](risk-pattern-window.py)；[execution-version-metadata-audit.json](execution-version-metadata-audit.json)；[EXECUTION_VERSION_METADATA_AUDIT.md](EXECUTION_VERSION_METADATA_AUDIT.md)。
 
-本项证据索引：E-DTL-52、E-DTL-PR、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-DTL-INTEGRATION、E-SCAN-LIMIT、E-SCAN-LIMIT-RUN、E-SCAN-LIMIT-REPORT、E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT、E-PATTERN-PUBLIC、E-PATTERN-ORACLE、E-PATTERN-PUBLICATION、E-PATTERN-RUN、E-PATTERN-REPORT、E-AMBIENT-RESULT、E-AMBIENT-RUN、E-AMBIENT-REPORT、E-AMBIENT-VERIFICATION、E-NATIVE-CLOCK-AUDIT、E-NATIVE-CLOCK-RUN、E-NATIVE-CLOCK-HANDOFF、E-NATIVE-CLOCK-REPORT、E-CLOCK-REVIEW、E-NATIVE-PATTERN-REPORT、E-NATIVE-PATTERN-RESULT、E-NATIVE-PATTERN-INDEPENDENT、E-NATIVE-PATTERN-RUN、E-COOBSERVATION、E-COOBSERVATION-ORACLE、E-RISK-PATTERN-REVIEW。
+本项证据索引：E-DTL-52、E-DTL-PR、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-DTL-INTEGRATION、E-SCAN-LIMIT、E-SCAN-LIMIT-RUN、E-SCAN-LIMIT-REPORT、E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT、E-PATTERN-PUBLIC、E-PATTERN-ORACLE、E-PATTERN-PUBLICATION、E-PATTERN-RUN、E-PATTERN-REPORT、E-AMBIENT-RESULT、E-AMBIENT-RUN、E-AMBIENT-REPORT、E-AMBIENT-VERIFICATION、E-NATIVE-CLOCK-AUDIT、E-NATIVE-CLOCK-RUN、E-NATIVE-CLOCK-HANDOFF、E-NATIVE-CLOCK-REPORT、E-CLOCK-REVIEW、E-NATIVE-PATTERN-REPORT、E-NATIVE-PATTERN-RESULT、E-NATIVE-PATTERN-INDEPENDENT、E-NATIVE-PATTERN-RUN、E-COOBSERVATION、E-COOBSERVATION-ORACLE、E-RISK-PATTERN-REVIEW、E-VERSION-METADATA-AUDIT、E-VERSION-METADATA-DATA。
 
 - 边界：DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。
 - 边界：统计结果必须按真实回放/有限重建/合成压力/模拟收益/正式战绩分别存储，不能共用分母。
@@ -2354,6 +2458,7 @@
 - 边界：合成扫描8case、污染同14扰动两轮与真实归档容量1071条件分别存储和统计，不合并市场样本/收益/生产战绩分母。
 - 边界：9000扫描、5虚拟队列情景、41旧CI控制复用、16源事故文档继承、两轮单源诊断分别统计，不合并成市场/收益/生产故障样本。
 - 边界：第四批三定义日线描述、四ambient合成case及native9控制审计分开；private runtime oracle/public映射两层不混，正式41/null与独立效果0不变。
+- 边界：9stage清单随RUNBOOK改hash，原源码重建receipt1e13与verifier工具cf89不变；该verifier不读RUNBOOK、不写清单。stage新命令运行unknown，缺raw绑定不补造；维护metadata与历史运行须分层，未发现本差异改写市场/收益。
 
 下一可执行：复用分层证据与中文解释，保持未成熟/缺失/未评价与反例不同状态，不把新审计或price-only标签计正式战绩。
 
@@ -2382,9 +2487,9 @@
 - `76.i` 避免无意义全市场重复回测。**局部证据已实证；整条件未验收**。证据：E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION；边界：本地Git可重建旧源码/驱动，已执行身份验证不重算市场；未来展示修订driver没有新压力结果，不签全部实验资源治理。
 - `76.j` 不新增付费服务。**局部资源治理已实证；整条件未验收**。证据：E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION；边界：原扫描/污染入口分case、资源预算、禁新网络、旧结果保留，独审缺陷重验单独记录；不代表全部长期实验零费用/缓存/增量/恢复均验收。
 
-可复用资产：[learning-runtime-preflight.js](../../../src/core/learning-runtime-preflight.js)；[learning-runtime-preflight.js](../../../scripts/learning-runtime-preflight.js)；[README.md](../../../../docs/operations/unattended-20261211/README.md)；[README.md](../../../../docs/validation/fayo-data-capability-20261211/README.md)；[CAPACITY.md](CAPACITY.md)；[capacity-result.json](capacity-result.json)；[capacity-independent.json](capacity-independent.json)；[capacity-run-receipt.json](capacity-run-receipt.json)；[capacity-study.cjs](capacity-study.cjs)；[verify-capacity.py](verify-capacity.py)；[scan-pressure-baseline.md](scan-pressure-baseline.md)；[scan-pressure-baseline-summary.json](scan-pressure-baseline-summary.json)；[scan-pressure.cjs](scan-pressure.cjs)；[scan-pressure-baseline-up-100.json](scan-pressure-baseline-up-100.json)；[scan-pressure-baseline-up-1000.json](scan-pressure-baseline-up-1000.json)；[scan-pressure-baseline-up-5000.json](scan-pressure-baseline-up-5000.json)；[scan-pressure-baseline-down-100.json](scan-pressure-baseline-down-100.json)；[scan-pressure-baseline-down-1000.json](scan-pressure-baseline-down-1000.json)；[scan-pressure-baseline-down-5000.json](scan-pressure-baseline-down-5000.json)；[scan-pressure-baseline-up-1000-repeat.json](scan-pressure-baseline-up-1000-repeat.json)；[scan-pressure-baseline-strict-up-100.json](scan-pressure-baseline-strict-up-100.json)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)；[execution-version-receipt.json](execution-version-receipt.json)；[execution-version-check.json](execution-version-check.json)；[RUNBOOK.md](RUNBOOK.md)；[verify-execution-version.py](verify-execution-version.py)；[scan-pressure-render-revision.json](scan-pressure-render-revision.json)；[scan-pressure-driver-baseline.cjs.gz](scan-pressure-driver-baseline.cjs.gz)；[scan-limit.py](scan-limit.py)；[scan-limit-child.cjs](scan-limit-child.cjs)；[scan-limit-baseline-plan.json](scan-limit-baseline-plan.json)；[scan-limit-baseline-result.json](scan-limit-baseline-result.json)；[scan-limit-baseline-up-9000.stdout.log](scan-limit-baseline-up-9000.stdout.log)；[scan-limit-baseline-up-9000.stderr.log](scan-limit-baseline-up-9000.stderr.log)；[scan-limit.md](scan-limit.md)；[scan-limit-baseline-receipt.json](scan-limit-baseline-receipt.json)；[notification-flood.cjs](notification-flood.cjs)；[notification-flood-baseline.json](notification-flood-baseline.json)；[notification-flood-independent.json](notification-flood-independent.json)；[notification-flood-run-receipt.json](notification-flood-run-receipt.json)；[notification-flood-publication.json](notification-flood-publication.json)；[NOTIFICATION_FLOOD.md](NOTIFICATION_FLOOD.md)；[verify-notification-flood.py](verify-notification-flood.py)；[RECENT_DATA_DIAGNOSTIC.md](RECENT_DATA_DIAGNOSTIC.md)；[recent-data-diagnostic-v2.json](recent-data-diagnostic-v2.json)；[PATTERN_WINDOW.md](PATTERN_WINDOW.md)；[pattern-window-baseline-plan.json](pattern-window-baseline-plan.json)；[pattern-window-baseline-public.json](pattern-window-baseline-public.json)；[pattern-window-baseline-independent.json](pattern-window-baseline-independent.json)；[pattern-window-baseline-publication.json](pattern-window-baseline-publication.json)；[pattern-window-baseline-run-receipt.json](pattern-window-baseline-run-receipt.json)；[pattern-window.cjs](pattern-window.cjs)；[pattern-window-verify.py](pattern-window-verify.py)；[pattern-window-publication.py](pattern-window-publication.py)；[ambient-clock-baseline-future-shanghai.stderr.log](ambient-clock-baseline-future-shanghai.stderr.log)；[ambient-clock-baseline-future-shanghai.stdout.log](ambient-clock-baseline-future-shanghai.stdout.log)；[ambient-clock-baseline-future-utc.stderr.log](ambient-clock-baseline-future-utc.stderr.log)；[ambient-clock-baseline-future-utc.stdout.log](ambient-clock-baseline-future-utc.stdout.log)；[ambient-clock-baseline-past-shanghai.stderr.log](ambient-clock-baseline-past-shanghai.stderr.log)；[ambient-clock-baseline-past-shanghai.stdout.log](ambient-clock-baseline-past-shanghai.stdout.log)；[ambient-clock-baseline-past-utc.stderr.log](ambient-clock-baseline-past-utc.stderr.log)；[ambient-clock-baseline-past-utc.stdout.log](ambient-clock-baseline-past-utc.stdout.log)；[ambient-clock-baseline-plan.json](ambient-clock-baseline-plan.json)；[ambient-clock-baseline-result.json](ambient-clock-baseline-result.json)；[ambient-clock-baseline-run-receipt.json](ambient-clock-baseline-run-receipt.json)；[ambient-clock-baseline-verification.json](ambient-clock-baseline-verification.json)；[ambient-clock-baseline.md](ambient-clock-baseline.md)；[ambient-clock-child.cjs](ambient-clock-child.cjs)；[ambient-clock.py](ambient-clock.py)；[native-clock-audit-baseline-plan.json](native-clock-audit-baseline-plan.json)；[native-clock-audit-baseline-result.json](native-clock-audit-baseline-result.json)；[native-clock-audit-baseline-run-receipt.json](native-clock-audit-baseline-run-receipt.json)；[native-clock-audit-baseline.md](native-clock-audit-baseline.md)；[native-clock-audit-baseline.stderr.log](native-clock-audit-baseline.stderr.log)；[native-clock-audit-baseline.stdout.log](native-clock-audit-baseline.stdout.log)；[native-clock-audit-coordination.json](native-clock-audit-coordination.json)；[native-clock-audit-handoff.json](native-clock-audit-handoff.json)；[native-clock-audit.cjs](native-clock-audit.cjs)；[native-clock-audit.py](native-clock-audit.py)；[native-pattern-window.cjs](native-pattern-window.cjs)；[native-pattern-window-verify.py](native-pattern-window-verify.py)；[native-pattern-window-baseline-plan.json](native-pattern-window-baseline-plan.json)；[native-pattern-window-baseline-result.json](native-pattern-window-baseline-result.json)；[native-pattern-window-baseline-independent.json](native-pattern-window-baseline-independent.json)；[native-pattern-window-baseline-run-receipt.json](native-pattern-window-baseline-run-receipt.json)；[native-pattern-window-baseline-publication.json](native-pattern-window-baseline-publication.json)；[NATIVE_PATTERN_WINDOW.md](NATIVE_PATTERN_WINDOW.md)；[resource-inherited-evidence.py](resource-inherited-evidence.py)；[resource-inherited-evidence.json](resource-inherited-evidence.json)；[resource-inherited-evidence.md](resource-inherited-evidence.md)；[pattern-coobservation.py](pattern-coobservation.py)；[verify-pattern-coobservation.py](verify-pattern-coobservation.py)；[pattern-coobservation-report.py](pattern-coobservation-report.py)；[pattern-coobservation-baseline-plan.json](pattern-coobservation-baseline-plan.json)；[pattern-coobservation-baseline-result.json](pattern-coobservation-baseline-result.json)；[pattern-coobservation-baseline-independent.json](pattern-coobservation-baseline-independent.json)；[pattern-coobservation-baseline-run-receipt.json](pattern-coobservation-baseline-run-receipt.json)；[pattern-coobservation-baseline-publication.json](pattern-coobservation-baseline-publication.json)；[PATTERN_COOBSERVATION.md](PATTERN_COOBSERVATION.md)。
+可复用资产：[learning-runtime-preflight.js](../../../src/core/learning-runtime-preflight.js)；[learning-runtime-preflight.js](../../../scripts/learning-runtime-preflight.js)；[README.md](../../../../docs/operations/unattended-20261211/README.md)；[README.md](../../../../docs/validation/fayo-data-capability-20261211/README.md)；[CAPACITY.md](CAPACITY.md)；[capacity-result.json](capacity-result.json)；[capacity-independent.json](capacity-independent.json)；[capacity-run-receipt.json](capacity-run-receipt.json)；[capacity-study.cjs](capacity-study.cjs)；[verify-capacity.py](verify-capacity.py)；[scan-pressure-baseline.md](scan-pressure-baseline.md)；[scan-pressure-baseline-summary.json](scan-pressure-baseline-summary.json)；[scan-pressure.cjs](scan-pressure.cjs)；[scan-pressure-baseline-up-100.json](scan-pressure-baseline-up-100.json)；[scan-pressure-baseline-up-1000.json](scan-pressure-baseline-up-1000.json)；[scan-pressure-baseline-up-5000.json](scan-pressure-baseline-up-5000.json)；[scan-pressure-baseline-down-100.json](scan-pressure-baseline-down-100.json)；[scan-pressure-baseline-down-1000.json](scan-pressure-baseline-down-1000.json)；[scan-pressure-baseline-down-5000.json](scan-pressure-baseline-down-5000.json)；[scan-pressure-baseline-up-1000-repeat.json](scan-pressure-baseline-up-1000-repeat.json)；[scan-pressure-baseline-strict-up-100.json](scan-pressure-baseline-strict-up-100.json)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)；[execution-version-receipt.json](execution-version-receipt.json)；[execution-version-check.json](execution-version-check.json)；[RUNBOOK.md](RUNBOOK.md)；[verify-execution-version.py](verify-execution-version.py)；[scan-pressure-render-revision.json](scan-pressure-render-revision.json)；[scan-pressure-driver-baseline.cjs.gz](scan-pressure-driver-baseline.cjs.gz)；[scan-limit.py](scan-limit.py)；[scan-limit-child.cjs](scan-limit-child.cjs)；[scan-limit-baseline-plan.json](scan-limit-baseline-plan.json)；[scan-limit-baseline-result.json](scan-limit-baseline-result.json)；[scan-limit-baseline-up-9000.stdout.log](scan-limit-baseline-up-9000.stdout.log)；[scan-limit-baseline-up-9000.stderr.log](scan-limit-baseline-up-9000.stderr.log)；[scan-limit.md](scan-limit.md)；[scan-limit-baseline-receipt.json](scan-limit-baseline-receipt.json)；[notification-flood.cjs](notification-flood.cjs)；[notification-flood-baseline.json](notification-flood-baseline.json)；[notification-flood-independent.json](notification-flood-independent.json)；[notification-flood-run-receipt.json](notification-flood-run-receipt.json)；[notification-flood-publication.json](notification-flood-publication.json)；[NOTIFICATION_FLOOD.md](NOTIFICATION_FLOOD.md)；[verify-notification-flood.py](verify-notification-flood.py)；[RECENT_DATA_DIAGNOSTIC.md](RECENT_DATA_DIAGNOSTIC.md)；[recent-data-diagnostic-v2.json](recent-data-diagnostic-v2.json)；[PATTERN_WINDOW.md](PATTERN_WINDOW.md)；[pattern-window-baseline-plan.json](pattern-window-baseline-plan.json)；[pattern-window-baseline-public.json](pattern-window-baseline-public.json)；[pattern-window-baseline-independent.json](pattern-window-baseline-independent.json)；[pattern-window-baseline-publication.json](pattern-window-baseline-publication.json)；[pattern-window-baseline-run-receipt.json](pattern-window-baseline-run-receipt.json)；[pattern-window.cjs](pattern-window.cjs)；[pattern-window-verify.py](pattern-window-verify.py)；[pattern-window-publication.py](pattern-window-publication.py)；[ambient-clock-baseline-future-shanghai.stderr.log](ambient-clock-baseline-future-shanghai.stderr.log)；[ambient-clock-baseline-future-shanghai.stdout.log](ambient-clock-baseline-future-shanghai.stdout.log)；[ambient-clock-baseline-future-utc.stderr.log](ambient-clock-baseline-future-utc.stderr.log)；[ambient-clock-baseline-future-utc.stdout.log](ambient-clock-baseline-future-utc.stdout.log)；[ambient-clock-baseline-past-shanghai.stderr.log](ambient-clock-baseline-past-shanghai.stderr.log)；[ambient-clock-baseline-past-shanghai.stdout.log](ambient-clock-baseline-past-shanghai.stdout.log)；[ambient-clock-baseline-past-utc.stderr.log](ambient-clock-baseline-past-utc.stderr.log)；[ambient-clock-baseline-past-utc.stdout.log](ambient-clock-baseline-past-utc.stdout.log)；[ambient-clock-baseline-plan.json](ambient-clock-baseline-plan.json)；[ambient-clock-baseline-result.json](ambient-clock-baseline-result.json)；[ambient-clock-baseline-run-receipt.json](ambient-clock-baseline-run-receipt.json)；[ambient-clock-baseline-verification.json](ambient-clock-baseline-verification.json)；[ambient-clock-baseline.md](ambient-clock-baseline.md)；[ambient-clock-child.cjs](ambient-clock-child.cjs)；[ambient-clock.py](ambient-clock.py)；[native-clock-audit-baseline-plan.json](native-clock-audit-baseline-plan.json)；[native-clock-audit-baseline-result.json](native-clock-audit-baseline-result.json)；[native-clock-audit-baseline-run-receipt.json](native-clock-audit-baseline-run-receipt.json)；[native-clock-audit-baseline.md](native-clock-audit-baseline.md)；[native-clock-audit-baseline.stderr.log](native-clock-audit-baseline.stderr.log)；[native-clock-audit-baseline.stdout.log](native-clock-audit-baseline.stdout.log)；[native-clock-audit-coordination.json](native-clock-audit-coordination.json)；[native-clock-audit-handoff.json](native-clock-audit-handoff.json)；[native-clock-audit.cjs](native-clock-audit.cjs)；[native-clock-audit.py](native-clock-audit.py)；[native-pattern-window.cjs](native-pattern-window.cjs)；[native-pattern-window-verify.py](native-pattern-window-verify.py)；[native-pattern-window-baseline-plan.json](native-pattern-window-baseline-plan.json)；[native-pattern-window-baseline-result.json](native-pattern-window-baseline-result.json)；[native-pattern-window-baseline-independent.json](native-pattern-window-baseline-independent.json)；[native-pattern-window-baseline-run-receipt.json](native-pattern-window-baseline-run-receipt.json)；[native-pattern-window-baseline-publication.json](native-pattern-window-baseline-publication.json)；[NATIVE_PATTERN_WINDOW.md](NATIVE_PATTERN_WINDOW.md)；[resource-inherited-evidence.py](resource-inherited-evidence.py)；[resource-inherited-evidence.json](resource-inherited-evidence.json)；[resource-inherited-evidence.md](resource-inherited-evidence.md)；[pattern-coobservation.py](pattern-coobservation.py)；[verify-pattern-coobservation.py](verify-pattern-coobservation.py)；[pattern-coobservation-report.py](pattern-coobservation-report.py)；[pattern-coobservation-baseline-plan.json](pattern-coobservation-baseline-plan.json)；[pattern-coobservation-baseline-result.json](pattern-coobservation-baseline-result.json)；[pattern-coobservation-baseline-independent.json](pattern-coobservation-baseline-independent.json)；[pattern-coobservation-baseline-run-receipt.json](pattern-coobservation-baseline-run-receipt.json)；[pattern-coobservation-baseline-publication.json](pattern-coobservation-baseline-publication.json)；[PATTERN_COOBSERVATION.md](PATTERN_COOBSERVATION.md)；[clean-environment-check.py](clean-environment-check.py)；[clean-environment-isolated648-plan.json](clean-environment-isolated648-plan.json)；[clean-environment-isolated648-result.json](clean-environment-isolated648-result.json)；[clean-environment-isolated648-run-receipt.json](clean-environment-isolated648-run-receipt.json)；[clean-environment-isolated648.stdout.log](clean-environment-isolated648.stdout.log)；[clean-environment-isolated648.stderr.log](clean-environment-isolated648.stderr.log)；[clean-environment-review.json](clean-environment-review.json)；[clean-environment-publication.json](clean-environment-publication.json)；[CLEAN_ENVIRONMENT.md](CLEAN_ENVIRONMENT.md)。
 
-本项证据索引：E-DTL-52、E-DTL-PR、E-DATA、E-OPS、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-DTL-INTEGRATION、E-SCAN-LIMIT、E-SCAN-LIMIT-RUN、E-SCAN-LIMIT-REPORT、E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT、E-RECENT-DIAGNOSTIC、E-RECENT-DIAGNOSTIC-REPORT、E-PATTERN-PUBLIC、E-PATTERN-ORACLE、E-PATTERN-PUBLICATION、E-PATTERN-RUN、E-PATTERN-REPORT、E-AMBIENT-RESULT、E-AMBIENT-RUN、E-AMBIENT-REPORT、E-AMBIENT-VERIFICATION、E-NATIVE-CLOCK-AUDIT、E-NATIVE-CLOCK-RUN、E-NATIVE-CLOCK-HANDOFF、E-NATIVE-CLOCK-REPORT、E-NATIVE-PATTERN-REPORT、E-NATIVE-PATTERN-RESULT、E-NATIVE-PATTERN-INDEPENDENT、E-NATIVE-PATTERN-RUN、E-RESOURCE-INHERITANCE、E-COOBSERVATION、E-COOBSERVATION-ORACLE。
+本项证据索引：E-DTL-52、E-DTL-PR、E-DATA、E-OPS、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-DTL-INTEGRATION、E-SCAN-LIMIT、E-SCAN-LIMIT-RUN、E-SCAN-LIMIT-REPORT、E-FLOOD、E-FLOOD-INDEPENDENT、E-FLOOD-RUN、E-FLOOD-PUBLICATION、E-FLOOD-REPORT、E-RECENT-DIAGNOSTIC、E-RECENT-DIAGNOSTIC-REPORT、E-PATTERN-PUBLIC、E-PATTERN-ORACLE、E-PATTERN-PUBLICATION、E-PATTERN-RUN、E-PATTERN-REPORT、E-AMBIENT-RESULT、E-AMBIENT-RUN、E-AMBIENT-REPORT、E-AMBIENT-VERIFICATION、E-NATIVE-CLOCK-AUDIT、E-NATIVE-CLOCK-RUN、E-NATIVE-CLOCK-HANDOFF、E-NATIVE-CLOCK-REPORT、E-NATIVE-PATTERN-REPORT、E-NATIVE-PATTERN-RESULT、E-NATIVE-PATTERN-INDEPENDENT、E-NATIVE-PATTERN-RUN、E-RESOURCE-INHERITANCE、E-COOBSERVATION、E-COOBSERVATION-ORACLE、E-CLEAN-ENV、E-CLEAN-ENV-RUN。
 
 - 边界：确定性Node/Python入口不等于会员到期后主机/持久盘/免费额度长期可用；不得承诺未证永久免费。
 - 边界：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。
@@ -2394,6 +2499,7 @@
 - 边界：身份核查只读本地Git与已存文件，避免已完成问题重复计算；持续供数和硬件费用/可用性仍需独立现场验证。
 - 边界：9000扫描、5虚拟队列情景、41旧CI控制复用、16源事故文档继承、两轮单源诊断分别统计，不合并成市场/收益/生产故障样本。
 - 边界：第四批三定义日线描述、四ambient合成case及native9控制审计分开；private runtime oracle/public映射两层不混，正式41/null与独立效果0不变。
+- 边界：原648f只读checker清空环境一次退出0；主Python flags/6变量/内核拒网有证，helper flags/imports未完整采；Node标准PATH ENOENT，未做新恢复查询/跨机/常驻，不能承诺会员后或永久免费。
 
 下一可执行：复用全部已完成结果，不重跑5000/9000/形态；新工作仅针对native已交接缺口或原80其他未覆盖边界。
 
@@ -2401,13 +2507,13 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：本批原Node/Python标准库/Git离线研究与身份复核入口已固化，不调用AI会员API；未新建常驻或供数系统。
+工程：固定648f只读入口已在清空环境/主Python隔离下运行，保原Node路径失败；实际仍同一Cloud Linux。
 
-实验：实际完成本地Git源码/工具/结果身份核查，确认本批程序无需AI会员调用；尚未在会员到期后长期主机或非Cloud现场验证持续运行。
+实验：一次原80 checker及原11只读helper/Git成功，主flags不外推子树；标准PATH找不到Node，未新恢复/查询，未验证会员后现场持续性。
 
-数据：本批本地脚本依赖可查；长期资源条件未核实。Node/Python标准库、Git对象与Linux/libseccomp隔离入口；这些脚本不调用收费模型，但主机/合法数据/依赖可用性仍由原责任链提供。
+数据：限定读取环境有回执；长期主机与Node业务依赖仍有具体条件。只证648f读取能力，原档/完整历史Git/Python/Linux libseccomp仍必需；不代最新生产环境或长期常驻。
 
-已证具体缺项：会员到期后长期主机和持久盘实际可用性；合法持续供数与成熟样本持续积累条件。
+已证具体缺项：会员到期后长期主机和持久盘实际可用性；合法持续供数与成熟样本持续积累条件；标准PATH下可用Node业务运行时与原恢复入口的新环境实测；helper/孙进程完整site及SDK加载审计。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
@@ -2416,26 +2522,28 @@
 - `77.c` 在现有资源内固化必要实验/复盘/学习/知识流程。**局部证据已实证；整条件未验收**。证据：E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION；边界：只核本批离线脚本无AI会员API调用、Git可恢复和标准工具依赖；未验证全部学习复盘业务或会员到期后主机/供数长期运行。
 - `77.d` 不得承诺未经验证的永久免费运行。**局部证据已实证；整条件未验收**。证据：E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION；边界：只核本批离线脚本无AI会员API调用、Git可恢复和标准工具依赖；未验证全部学习复盘业务或会员到期后主机/供数长期运行。
 
-可复用资产：[learning-runtime-preflight.js](../../../src/core/learning-runtime-preflight.js)；[learning-runtime-preflight.js](../../../scripts/learning-runtime-preflight.js)；[README.md](../../../../docs/operations/unattended-20261211/README.md)；[README.md](../../../../docs/validation/fayo-data-capability-20261211/README.md)；[execution-version-receipt.json](execution-version-receipt.json)；[execution-version-check.json](execution-version-check.json)；[RUNBOOK.md](RUNBOOK.md)；[verify-execution-version.py](verify-execution-version.py)；[scan-pressure-render-revision.json](scan-pressure-render-revision.json)；[scan-pressure-driver-baseline.cjs.gz](scan-pressure-driver-baseline.cjs.gz)；[knowledge-archive-baseline-000002.json.gz](knowledge-archive-baseline-000002.json.gz)；[knowledge-archive-baseline-000003.json.gz](knowledge-archive-baseline-000003.json.gz)；[knowledge-archive-baseline-plan.json](knowledge-archive-baseline-plan.json)；[knowledge-archive-baseline-publication.json](knowledge-archive-baseline-publication.json)；[knowledge-archive-baseline-result.json](knowledge-archive-baseline-result.json)；[knowledge-archive-baseline-run-receipt.json](knowledge-archive-baseline-run-receipt.json)；[knowledge-archive-baseline-verification.json](knowledge-archive-baseline-verification.json)；[knowledge-archive-baseline.md](knowledge-archive-baseline.md)；[knowledge-archive-baseline.stderr.log](knowledge-archive-baseline.stderr.log)；[knowledge-archive-baseline.stdout.log](knowledge-archive-baseline.stdout.log)；[knowledge-archive-child.cjs](knowledge-archive-child.cjs)；[knowledge-archive-recover.py](knowledge-archive-recover.py)；[knowledge-archive-recovery-verification.json](knowledge-archive-recovery-verification.json)；[knowledge-archive-recovery.md](knowledge-archive-recovery.md)；[knowledge-archive-restore-baseline-plan.json](knowledge-archive-restore-baseline-plan.json)；[knowledge-archive-restore-baseline-result.json](knowledge-archive-restore-baseline-result.json)；[knowledge-archive-restore-baseline-run-receipt.json](knowledge-archive-restore-baseline-run-receipt.json)；[knowledge-archive-restore-baseline.stderr.log](knowledge-archive-restore-baseline.stderr.log)；[knowledge-archive-restore-baseline.stdout.log](knowledge-archive-restore-baseline.stdout.log)；[knowledge-archive-restore-child.cjs](knowledge-archive-restore-child.cjs)；[knowledge-archive-restore.py](knowledge-archive-restore.py)；[knowledge-archive.py](knowledge-archive.py)。
+可复用资产：[learning-runtime-preflight.js](../../../src/core/learning-runtime-preflight.js)；[learning-runtime-preflight.js](../../../scripts/learning-runtime-preflight.js)；[README.md](../../../../docs/operations/unattended-20261211/README.md)；[README.md](../../../../docs/validation/fayo-data-capability-20261211/README.md)；[execution-version-receipt.json](execution-version-receipt.json)；[execution-version-check.json](execution-version-check.json)；[RUNBOOK.md](RUNBOOK.md)；[verify-execution-version.py](verify-execution-version.py)；[scan-pressure-render-revision.json](scan-pressure-render-revision.json)；[scan-pressure-driver-baseline.cjs.gz](scan-pressure-driver-baseline.cjs.gz)；[knowledge-archive-baseline-000002.json.gz](knowledge-archive-baseline-000002.json.gz)；[knowledge-archive-baseline-000003.json.gz](knowledge-archive-baseline-000003.json.gz)；[knowledge-archive-baseline-plan.json](knowledge-archive-baseline-plan.json)；[knowledge-archive-baseline-publication.json](knowledge-archive-baseline-publication.json)；[knowledge-archive-baseline-result.json](knowledge-archive-baseline-result.json)；[knowledge-archive-baseline-run-receipt.json](knowledge-archive-baseline-run-receipt.json)；[knowledge-archive-baseline-verification.json](knowledge-archive-baseline-verification.json)；[knowledge-archive-baseline.md](knowledge-archive-baseline.md)；[knowledge-archive-baseline.stderr.log](knowledge-archive-baseline.stderr.log)；[knowledge-archive-baseline.stdout.log](knowledge-archive-baseline.stdout.log)；[knowledge-archive-child.cjs](knowledge-archive-child.cjs)；[knowledge-archive-recover.py](knowledge-archive-recover.py)；[knowledge-archive-recovery-verification.json](knowledge-archive-recovery-verification.json)；[knowledge-archive-recovery.md](knowledge-archive-recovery.md)；[knowledge-archive-restore-baseline-plan.json](knowledge-archive-restore-baseline-plan.json)；[knowledge-archive-restore-baseline-result.json](knowledge-archive-restore-baseline-result.json)；[knowledge-archive-restore-baseline-run-receipt.json](knowledge-archive-restore-baseline-run-receipt.json)；[knowledge-archive-restore-baseline.stderr.log](knowledge-archive-restore-baseline.stderr.log)；[knowledge-archive-restore-baseline.stdout.log](knowledge-archive-restore-baseline.stdout.log)；[knowledge-archive-restore-child.cjs](knowledge-archive-restore-child.cjs)；[knowledge-archive-restore.py](knowledge-archive-restore.py)；[knowledge-archive.py](knowledge-archive.py)；[clean-environment-check.py](clean-environment-check.py)；[clean-environment-isolated648-plan.json](clean-environment-isolated648-plan.json)；[clean-environment-isolated648-result.json](clean-environment-isolated648-result.json)；[clean-environment-isolated648-run-receipt.json](clean-environment-isolated648-run-receipt.json)；[clean-environment-isolated648.stdout.log](clean-environment-isolated648.stdout.log)；[clean-environment-isolated648.stderr.log](clean-environment-isolated648.stderr.log)；[clean-environment-review.json](clean-environment-review.json)；[clean-environment-publication.json](clean-environment-publication.json)；[CLEAN_ENVIRONMENT.md](CLEAN_ENVIRONMENT.md)；[execution-version-metadata-audit.json](execution-version-metadata-audit.json)；[EXECUTION_VERSION_METADATA_AUDIT.md](EXECUTION_VERSION_METADATA_AUDIT.md)。
 
-本项证据索引：E-DATA、E-OPS、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-KNOWLEDGE-ARCHIVE、E-KNOWLEDGE-RECOVERY。
+本项证据索引：E-DATA、E-OPS、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-KNOWLEDGE-ARCHIVE、E-KNOWLEDGE-RECOVERY、E-CLEAN-ENV、E-CLEAN-ENV-RUN、E-VERSION-METADATA-AUDIT、E-VERSION-METADATA-DATA。
 
 - 边界：确定性Node/Python入口不等于会员到期后主机/持久盘/免费额度长期可用；不得承诺未证永久免费。
 - 边界：无需AI会员调用仅限本目录已核程序，不外推所有学习/复盘业务；当前Cloud运行不代表已实际在用户长期主机跑通。
 - 边界：不承诺永久免费或永久在线；本地Git归档不冒远端永久保存，DAT/C/OPS继续负责合法数据/主机/现场接续。
+- 边界：原648f只读checker清空环境一次退出0；主Python flags/6变量/内核拒网有证，helper flags/imports未完整采；Node标准PATH ENOENT，未做新恢复查询/跨机/常驻，不能承诺会员后或永久免费。
+- 边界：9stage清单随RUNBOOK改hash，原源码重建receipt1e13与verifier工具cf89不变；该verifier不读RUNBOOK、不写清单。stage新命令运行unknown，缺raw绑定不补造；维护metadata与历史运行须分层，未发现本差异改写市场/收益。
 - 外部条件：会员到期后主机、持久盘、合法私有配置和平台免费额度的持续性现场证据未由本线取得；责任：OPS/C/A及原平台；解除：提供实际主机/存储持续性与免费资源合同或观测回执；按原Node/Python流程独立运行复核；仅影响：长期实际持续性；不阻当前离线研究或程序固化。
 
-下一可执行：共享RUNBOOK及既有程序给DAT/C/OPS，在现有获授权长期主机核对Node/Python/Git/libseccomp和持久盘/供数；不新增付费服务或无证永久免费承诺。
+下一可执行：保留Node ENOENT，不盲重试；由OPS/C/A在实际长期资源和明确Node/Python/Git/原档条件下以新身份核恢复与持续性，不另建守护进程或承诺免费永久。
 
 ### 78　实验结果持久保存
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：第四批4b720cbb/ba9ade5a/9864d852已在独立39a树正常merge，原34文件与三个研究历史保留；本投影只改3文件。
+工程：原工具/结果/失败/新附件在后批7e4历史与本地新metadata审计可追溯；旧stage按固定Git身份保存。
 
-实验：原#1016已合并事实保留；#1021当前仍候选，39a旧30检查/15334只属旧头，root正常继承新dev后组合门禁/合并另核；无假merge receipt。
+实验：本后批只登记清空环境、剩余实核、50组旧标签分组及metadata审计；原461准确组合门禁/合并状态另核，不拿旧绿灯签新树。
 
-数据：已定位本批代码/结果/证据，最终Git保存状态须随本批提交核实。本地Git已包含本批原工具/结果/来源身份/回执；旧新压力驱动、污染两轮及RUNBOOK分开保存，远端推送状态另核。
+数据：本地后批Git资产与具体身份可读；远端/完整恢复状态另核。本地Git已包含本批原工具/结果/来源身份/回执；旧新压力驱动、污染两轮及RUNBOOK分开保存，远端推送状态另核。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
@@ -2448,50 +2556,56 @@
 - `78.g` 不得仅保存在聊天记录。**未逐条件验收**。
 - `78.h` 不得仅保存在临时环境。**未逐条件验收**。
 
-可复用资产：[paper-session.js](../../../src/core/paper-session.js)；[research-workspace-store.js](../../../src/core/research-workspace-store.js)；[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[research-replay-durability.test.js](../../../tests/research-replay-durability.test.js)；[phase4-paper-session-recovery-integrity.test.js](../../../tests/phase4-paper-session-recovery-integrity.test.js)；[scan-pressure-baseline.md](scan-pressure-baseline.md)；[scan-pressure-baseline-summary.json](scan-pressure-baseline-summary.json)；[scan-pressure.cjs](scan-pressure.cjs)；[scan-pressure-baseline-up-100.json](scan-pressure-baseline-up-100.json)；[scan-pressure-baseline-up-1000.json](scan-pressure-baseline-up-1000.json)；[scan-pressure-baseline-up-5000.json](scan-pressure-baseline-up-5000.json)；[scan-pressure-baseline-down-100.json](scan-pressure-baseline-down-100.json)；[scan-pressure-baseline-down-1000.json](scan-pressure-baseline-down-1000.json)；[scan-pressure-baseline-down-5000.json](scan-pressure-baseline-down-5000.json)；[scan-pressure-baseline-up-1000-repeat.json](scan-pressure-baseline-up-1000-repeat.json)；[scan-pressure-baseline-strict-up-100.json](scan-pressure-baseline-strict-up-100.json)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)；[execution-version-receipt.json](execution-version-receipt.json)；[execution-version-check.json](execution-version-check.json)；[RUNBOOK.md](RUNBOOK.md)；[verify-execution-version.py](verify-execution-version.py)；[scan-pressure-render-revision.json](scan-pressure-render-revision.json)；[scan-pressure-driver-baseline.cjs.gz](scan-pressure-driver-baseline.cjs.gz)；[RECENT_DATA_DIAGNOSTIC.md](RECENT_DATA_DIAGNOSTIC.md)；[recent-data-diagnostic-v2.json](recent-data-diagnostic-v2.json)；[PATTERN_WINDOW.md](PATTERN_WINDOW.md)；[pattern-window-baseline-plan.json](pattern-window-baseline-plan.json)；[pattern-window-baseline-public.json](pattern-window-baseline-public.json)；[pattern-window-baseline-independent.json](pattern-window-baseline-independent.json)；[pattern-window-baseline-publication.json](pattern-window-baseline-publication.json)；[pattern-window-baseline-run-receipt.json](pattern-window-baseline-run-receipt.json)；[pattern-window.cjs](pattern-window.cjs)；[pattern-window-verify.py](pattern-window-verify.py)；[pattern-window-publication.py](pattern-window-publication.py)；[ambient-clock-baseline-future-shanghai.stderr.log](ambient-clock-baseline-future-shanghai.stderr.log)；[ambient-clock-baseline-future-shanghai.stdout.log](ambient-clock-baseline-future-shanghai.stdout.log)；[ambient-clock-baseline-future-utc.stderr.log](ambient-clock-baseline-future-utc.stderr.log)；[ambient-clock-baseline-future-utc.stdout.log](ambient-clock-baseline-future-utc.stdout.log)；[ambient-clock-baseline-past-shanghai.stderr.log](ambient-clock-baseline-past-shanghai.stderr.log)；[ambient-clock-baseline-past-shanghai.stdout.log](ambient-clock-baseline-past-shanghai.stdout.log)；[ambient-clock-baseline-past-utc.stderr.log](ambient-clock-baseline-past-utc.stderr.log)；[ambient-clock-baseline-past-utc.stdout.log](ambient-clock-baseline-past-utc.stdout.log)；[ambient-clock-baseline-plan.json](ambient-clock-baseline-plan.json)；[ambient-clock-baseline-result.json](ambient-clock-baseline-result.json)；[ambient-clock-baseline-run-receipt.json](ambient-clock-baseline-run-receipt.json)；[ambient-clock-baseline-verification.json](ambient-clock-baseline-verification.json)；[ambient-clock-baseline.md](ambient-clock-baseline.md)；[ambient-clock-child.cjs](ambient-clock-child.cjs)；[ambient-clock.py](ambient-clock.py)；[native-clock-audit-baseline-plan.json](native-clock-audit-baseline-plan.json)；[native-clock-audit-baseline-result.json](native-clock-audit-baseline-result.json)；[native-clock-audit-baseline-run-receipt.json](native-clock-audit-baseline-run-receipt.json)；[native-clock-audit-baseline.md](native-clock-audit-baseline.md)；[native-clock-audit-baseline.stderr.log](native-clock-audit-baseline.stderr.log)；[native-clock-audit-baseline.stdout.log](native-clock-audit-baseline.stdout.log)；[native-clock-audit-coordination.json](native-clock-audit-coordination.json)；[native-clock-audit-handoff.json](native-clock-audit-handoff.json)；[native-clock-audit.cjs](native-clock-audit.cjs)；[native-clock-audit.py](native-clock-audit.py)；[CLOCK_REVIEW.md](CLOCK_REVIEW.md)；[clock-review-revision.json](clock-review-revision.json)；[ambient-clock-v1.py.gz](ambient-clock-v1.py.gz)；[native-pattern-window.cjs](native-pattern-window.cjs)；[native-pattern-window-verify.py](native-pattern-window-verify.py)；[native-pattern-window-baseline-plan.json](native-pattern-window-baseline-plan.json)；[native-pattern-window-baseline-result.json](native-pattern-window-baseline-result.json)；[native-pattern-window-baseline-independent.json](native-pattern-window-baseline-independent.json)；[native-pattern-window-baseline-run-receipt.json](native-pattern-window-baseline-run-receipt.json)；[native-pattern-window-baseline-publication.json](native-pattern-window-baseline-publication.json)；[NATIVE_PATTERN_WINDOW.md](NATIVE_PATTERN_WINDOW.md)；[resource-inherited-evidence.py](resource-inherited-evidence.py)；[resource-inherited-evidence.json](resource-inherited-evidence.json)；[resource-inherited-evidence.md](resource-inherited-evidence.md)；[pattern-coobservation.py](pattern-coobservation.py)；[verify-pattern-coobservation.py](verify-pattern-coobservation.py)；[pattern-coobservation-report.py](pattern-coobservation-report.py)；[pattern-coobservation-baseline-plan.json](pattern-coobservation-baseline-plan.json)；[pattern-coobservation-baseline-result.json](pattern-coobservation-baseline-result.json)；[pattern-coobservation-baseline-independent.json](pattern-coobservation-baseline-independent.json)；[pattern-coobservation-baseline-run-receipt.json](pattern-coobservation-baseline-run-receipt.json)；[pattern-coobservation-baseline-publication.json](pattern-coobservation-baseline-publication.json)；[PATTERN_COOBSERVATION.md](PATTERN_COOBSERVATION.md)；[knowledge-archive-baseline-000002.json.gz](knowledge-archive-baseline-000002.json.gz)；[knowledge-archive-baseline-000003.json.gz](knowledge-archive-baseline-000003.json.gz)；[knowledge-archive-baseline-plan.json](knowledge-archive-baseline-plan.json)；[knowledge-archive-baseline-publication.json](knowledge-archive-baseline-publication.json)；[knowledge-archive-baseline-result.json](knowledge-archive-baseline-result.json)；[knowledge-archive-baseline-run-receipt.json](knowledge-archive-baseline-run-receipt.json)；[knowledge-archive-baseline-verification.json](knowledge-archive-baseline-verification.json)；[knowledge-archive-baseline.md](knowledge-archive-baseline.md)；[knowledge-archive-baseline.stderr.log](knowledge-archive-baseline.stderr.log)；[knowledge-archive-baseline.stdout.log](knowledge-archive-baseline.stdout.log)；[knowledge-archive-child.cjs](knowledge-archive-child.cjs)；[knowledge-archive-recover.py](knowledge-archive-recover.py)；[knowledge-archive-recovery-verification.json](knowledge-archive-recovery-verification.json)；[knowledge-archive-recovery.md](knowledge-archive-recovery.md)；[knowledge-archive-restore-baseline-plan.json](knowledge-archive-restore-baseline-plan.json)；[knowledge-archive-restore-baseline-result.json](knowledge-archive-restore-baseline-result.json)；[knowledge-archive-restore-baseline-run-receipt.json](knowledge-archive-restore-baseline-run-receipt.json)；[knowledge-archive-restore-baseline.stderr.log](knowledge-archive-restore-baseline.stderr.log)；[knowledge-archive-restore-baseline.stdout.log](knowledge-archive-restore-baseline.stdout.log)；[knowledge-archive-restore-child.cjs](knowledge-archive-restore-child.cjs)；[knowledge-archive-restore.py](knowledge-archive-restore.py)；[knowledge-archive.py](knowledge-archive.py)；[source-identity-audit-baseline-analysis-comment.stderr.log](source-identity-audit-baseline-analysis-comment.stderr.log)；[source-identity-audit-baseline-analysis-comment.stdout.log](source-identity-audit-baseline-analysis-comment.stdout.log)；[source-identity-audit-baseline-baseline.stderr.log](source-identity-audit-baseline-baseline.stderr.log)；[source-identity-audit-baseline-baseline.stdout.log](source-identity-audit-baseline-baseline.stdout.log)；[source-identity-audit-baseline-myrules-comment-control.stderr.log](source-identity-audit-baseline-myrules-comment-control.stderr.log)；[source-identity-audit-baseline-myrules-comment-control.stdout.log](source-identity-audit-baseline-myrules-comment-control.stdout.log)；[source-identity-audit-baseline-plan.json](source-identity-audit-baseline-plan.json)；[source-identity-audit-baseline-result.json](source-identity-audit-baseline-result.json)；[source-identity-audit-baseline-run-receipt.json](source-identity-audit-baseline-run-receipt.json)；[source-identity-audit-child.cjs](source-identity-audit-child.cjs)；[source-identity-audit-independent.json](source-identity-audit-independent.json)；[source-identity-audit-publication.json](source-identity-audit-publication.json)；[source-identity-audit.py](source-identity-audit.py)；[verify-source-identity-audit.py](verify-source-identity-audit.py)；[SOURCE_IDENTITY_AUDIT.md](SOURCE_IDENTITY_AUDIT.md)；[risk-pattern-window-baseline-independent-run.json](risk-pattern-window-baseline-independent-run.json)；[risk-pattern-window-baseline-independent.json](risk-pattern-window-baseline-independent.json)；[risk-pattern-window-baseline-independent.stderr.log](risk-pattern-window-baseline-independent.stderr.log)；[risk-pattern-window-baseline-independent.stdout.log](risk-pattern-window-baseline-independent.stdout.log)；[risk-pattern-window-baseline-plan.json](risk-pattern-window-baseline-plan.json)；[risk-pattern-window-baseline-result.json](risk-pattern-window-baseline-result.json)；[risk-pattern-window-baseline-run-receipt.json](risk-pattern-window-baseline-run-receipt.json)；[risk-pattern-window-baseline.md](risk-pattern-window-baseline.md)；[risk-pattern-window-baseline.stderr.log](risk-pattern-window-baseline.stderr.log)；[risk-pattern-window-baseline.stdout.log](risk-pattern-window-baseline.stdout.log)；[risk-pattern-window-boundary-review.json](risk-pattern-window-boundary-review.json)；[risk-pattern-window-preflight-v0.py.gz](risk-pattern-window-preflight-v0.py.gz)；[risk-pattern-window-preflight.json](risk-pattern-window-preflight.json)；[risk-pattern-window-review-verification.json](risk-pattern-window-review-verification.json)；[risk-pattern-window-review.md](risk-pattern-window-review.md)；[risk-pattern-window.cjs](risk-pattern-window.cjs)；[risk-pattern-window.py](risk-pattern-window.py)；[integration-1021-stage-07b.json](integration-1021-stage-07b.json)；[dtl-evidence-integrity.test.js](../../../tests/dtl-evidence-integrity.test.js)；[EVIDENCE_REGRESSION.md](EVIDENCE_REGRESSION.md)；[evidence-integrity-regression-receipt.json](evidence-integrity-regression-receipt.json)；[evidence-integrity-regression.txt](evidence-integrity-regression.txt)；[evidence-integrity-regression.stderr.txt](evidence-integrity-regression.stderr.txt)。
+可复用资产：[paper-session.js](../../../src/core/paper-session.js)；[research-workspace-store.js](../../../src/core/research-workspace-store.js)；[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[research-replay-durability.test.js](../../../tests/research-replay-durability.test.js)；[phase4-paper-session-recovery-integrity.test.js](../../../tests/phase4-paper-session-recovery-integrity.test.js)；[scan-pressure-baseline.md](scan-pressure-baseline.md)；[scan-pressure-baseline-summary.json](scan-pressure-baseline-summary.json)；[scan-pressure.cjs](scan-pressure.cjs)；[scan-pressure-baseline-up-100.json](scan-pressure-baseline-up-100.json)；[scan-pressure-baseline-up-1000.json](scan-pressure-baseline-up-1000.json)；[scan-pressure-baseline-up-5000.json](scan-pressure-baseline-up-5000.json)；[scan-pressure-baseline-down-100.json](scan-pressure-baseline-down-100.json)；[scan-pressure-baseline-down-1000.json](scan-pressure-baseline-down-1000.json)；[scan-pressure-baseline-down-5000.json](scan-pressure-baseline-down-5000.json)；[scan-pressure-baseline-up-1000-repeat.json](scan-pressure-baseline-up-1000-repeat.json)；[scan-pressure-baseline-strict-up-100.json](scan-pressure-baseline-strict-up-100.json)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)；[execution-version-receipt.json](execution-version-receipt.json)；[execution-version-check.json](execution-version-check.json)；[RUNBOOK.md](RUNBOOK.md)；[verify-execution-version.py](verify-execution-version.py)；[scan-pressure-render-revision.json](scan-pressure-render-revision.json)；[scan-pressure-driver-baseline.cjs.gz](scan-pressure-driver-baseline.cjs.gz)；[RECENT_DATA_DIAGNOSTIC.md](RECENT_DATA_DIAGNOSTIC.md)；[recent-data-diagnostic-v2.json](recent-data-diagnostic-v2.json)；[PATTERN_WINDOW.md](PATTERN_WINDOW.md)；[pattern-window-baseline-plan.json](pattern-window-baseline-plan.json)；[pattern-window-baseline-public.json](pattern-window-baseline-public.json)；[pattern-window-baseline-independent.json](pattern-window-baseline-independent.json)；[pattern-window-baseline-publication.json](pattern-window-baseline-publication.json)；[pattern-window-baseline-run-receipt.json](pattern-window-baseline-run-receipt.json)；[pattern-window.cjs](pattern-window.cjs)；[pattern-window-verify.py](pattern-window-verify.py)；[pattern-window-publication.py](pattern-window-publication.py)；[ambient-clock-baseline-future-shanghai.stderr.log](ambient-clock-baseline-future-shanghai.stderr.log)；[ambient-clock-baseline-future-shanghai.stdout.log](ambient-clock-baseline-future-shanghai.stdout.log)；[ambient-clock-baseline-future-utc.stderr.log](ambient-clock-baseline-future-utc.stderr.log)；[ambient-clock-baseline-future-utc.stdout.log](ambient-clock-baseline-future-utc.stdout.log)；[ambient-clock-baseline-past-shanghai.stderr.log](ambient-clock-baseline-past-shanghai.stderr.log)；[ambient-clock-baseline-past-shanghai.stdout.log](ambient-clock-baseline-past-shanghai.stdout.log)；[ambient-clock-baseline-past-utc.stderr.log](ambient-clock-baseline-past-utc.stderr.log)；[ambient-clock-baseline-past-utc.stdout.log](ambient-clock-baseline-past-utc.stdout.log)；[ambient-clock-baseline-plan.json](ambient-clock-baseline-plan.json)；[ambient-clock-baseline-result.json](ambient-clock-baseline-result.json)；[ambient-clock-baseline-run-receipt.json](ambient-clock-baseline-run-receipt.json)；[ambient-clock-baseline-verification.json](ambient-clock-baseline-verification.json)；[ambient-clock-baseline.md](ambient-clock-baseline.md)；[ambient-clock-child.cjs](ambient-clock-child.cjs)；[ambient-clock.py](ambient-clock.py)；[native-clock-audit-baseline-plan.json](native-clock-audit-baseline-plan.json)；[native-clock-audit-baseline-result.json](native-clock-audit-baseline-result.json)；[native-clock-audit-baseline-run-receipt.json](native-clock-audit-baseline-run-receipt.json)；[native-clock-audit-baseline.md](native-clock-audit-baseline.md)；[native-clock-audit-baseline.stderr.log](native-clock-audit-baseline.stderr.log)；[native-clock-audit-baseline.stdout.log](native-clock-audit-baseline.stdout.log)；[native-clock-audit-coordination.json](native-clock-audit-coordination.json)；[native-clock-audit-handoff.json](native-clock-audit-handoff.json)；[native-clock-audit.cjs](native-clock-audit.cjs)；[native-clock-audit.py](native-clock-audit.py)；[CLOCK_REVIEW.md](CLOCK_REVIEW.md)；[clock-review-revision.json](clock-review-revision.json)；[ambient-clock-v1.py.gz](ambient-clock-v1.py.gz)；[native-pattern-window.cjs](native-pattern-window.cjs)；[native-pattern-window-verify.py](native-pattern-window-verify.py)；[native-pattern-window-baseline-plan.json](native-pattern-window-baseline-plan.json)；[native-pattern-window-baseline-result.json](native-pattern-window-baseline-result.json)；[native-pattern-window-baseline-independent.json](native-pattern-window-baseline-independent.json)；[native-pattern-window-baseline-run-receipt.json](native-pattern-window-baseline-run-receipt.json)；[native-pattern-window-baseline-publication.json](native-pattern-window-baseline-publication.json)；[NATIVE_PATTERN_WINDOW.md](NATIVE_PATTERN_WINDOW.md)；[resource-inherited-evidence.py](resource-inherited-evidence.py)；[resource-inherited-evidence.json](resource-inherited-evidence.json)；[resource-inherited-evidence.md](resource-inherited-evidence.md)；[pattern-coobservation.py](pattern-coobservation.py)；[verify-pattern-coobservation.py](verify-pattern-coobservation.py)；[pattern-coobservation-report.py](pattern-coobservation-report.py)；[pattern-coobservation-baseline-plan.json](pattern-coobservation-baseline-plan.json)；[pattern-coobservation-baseline-result.json](pattern-coobservation-baseline-result.json)；[pattern-coobservation-baseline-independent.json](pattern-coobservation-baseline-independent.json)；[pattern-coobservation-baseline-run-receipt.json](pattern-coobservation-baseline-run-receipt.json)；[pattern-coobservation-baseline-publication.json](pattern-coobservation-baseline-publication.json)；[PATTERN_COOBSERVATION.md](PATTERN_COOBSERVATION.md)；[knowledge-archive-baseline-000002.json.gz](knowledge-archive-baseline-000002.json.gz)；[knowledge-archive-baseline-000003.json.gz](knowledge-archive-baseline-000003.json.gz)；[knowledge-archive-baseline-plan.json](knowledge-archive-baseline-plan.json)；[knowledge-archive-baseline-publication.json](knowledge-archive-baseline-publication.json)；[knowledge-archive-baseline-result.json](knowledge-archive-baseline-result.json)；[knowledge-archive-baseline-run-receipt.json](knowledge-archive-baseline-run-receipt.json)；[knowledge-archive-baseline-verification.json](knowledge-archive-baseline-verification.json)；[knowledge-archive-baseline.md](knowledge-archive-baseline.md)；[knowledge-archive-baseline.stderr.log](knowledge-archive-baseline.stderr.log)；[knowledge-archive-baseline.stdout.log](knowledge-archive-baseline.stdout.log)；[knowledge-archive-child.cjs](knowledge-archive-child.cjs)；[knowledge-archive-recover.py](knowledge-archive-recover.py)；[knowledge-archive-recovery-verification.json](knowledge-archive-recovery-verification.json)；[knowledge-archive-recovery.md](knowledge-archive-recovery.md)；[knowledge-archive-restore-baseline-plan.json](knowledge-archive-restore-baseline-plan.json)；[knowledge-archive-restore-baseline-result.json](knowledge-archive-restore-baseline-result.json)；[knowledge-archive-restore-baseline-run-receipt.json](knowledge-archive-restore-baseline-run-receipt.json)；[knowledge-archive-restore-baseline.stderr.log](knowledge-archive-restore-baseline.stderr.log)；[knowledge-archive-restore-baseline.stdout.log](knowledge-archive-restore-baseline.stdout.log)；[knowledge-archive-restore-child.cjs](knowledge-archive-restore-child.cjs)；[knowledge-archive-restore.py](knowledge-archive-restore.py)；[knowledge-archive.py](knowledge-archive.py)；[source-identity-audit-baseline-analysis-comment.stderr.log](source-identity-audit-baseline-analysis-comment.stderr.log)；[source-identity-audit-baseline-analysis-comment.stdout.log](source-identity-audit-baseline-analysis-comment.stdout.log)；[source-identity-audit-baseline-baseline.stderr.log](source-identity-audit-baseline-baseline.stderr.log)；[source-identity-audit-baseline-baseline.stdout.log](source-identity-audit-baseline-baseline.stdout.log)；[source-identity-audit-baseline-myrules-comment-control.stderr.log](source-identity-audit-baseline-myrules-comment-control.stderr.log)；[source-identity-audit-baseline-myrules-comment-control.stdout.log](source-identity-audit-baseline-myrules-comment-control.stdout.log)；[source-identity-audit-baseline-plan.json](source-identity-audit-baseline-plan.json)；[source-identity-audit-baseline-result.json](source-identity-audit-baseline-result.json)；[source-identity-audit-baseline-run-receipt.json](source-identity-audit-baseline-run-receipt.json)；[source-identity-audit-child.cjs](source-identity-audit-child.cjs)；[source-identity-audit-independent.json](source-identity-audit-independent.json)；[source-identity-audit-publication.json](source-identity-audit-publication.json)；[source-identity-audit.py](source-identity-audit.py)；[verify-source-identity-audit.py](verify-source-identity-audit.py)；[SOURCE_IDENTITY_AUDIT.md](SOURCE_IDENTITY_AUDIT.md)；[risk-pattern-window-baseline-independent-run.json](risk-pattern-window-baseline-independent-run.json)；[risk-pattern-window-baseline-independent.json](risk-pattern-window-baseline-independent.json)；[risk-pattern-window-baseline-independent.stderr.log](risk-pattern-window-baseline-independent.stderr.log)；[risk-pattern-window-baseline-independent.stdout.log](risk-pattern-window-baseline-independent.stdout.log)；[risk-pattern-window-baseline-plan.json](risk-pattern-window-baseline-plan.json)；[risk-pattern-window-baseline-result.json](risk-pattern-window-baseline-result.json)；[risk-pattern-window-baseline-run-receipt.json](risk-pattern-window-baseline-run-receipt.json)；[risk-pattern-window-baseline.md](risk-pattern-window-baseline.md)；[risk-pattern-window-baseline.stderr.log](risk-pattern-window-baseline.stderr.log)；[risk-pattern-window-baseline.stdout.log](risk-pattern-window-baseline.stdout.log)；[risk-pattern-window-boundary-review.json](risk-pattern-window-boundary-review.json)；[risk-pattern-window-preflight-v0.py.gz](risk-pattern-window-preflight-v0.py.gz)；[risk-pattern-window-preflight.json](risk-pattern-window-preflight.json)；[risk-pattern-window-review-verification.json](risk-pattern-window-review-verification.json)；[risk-pattern-window-review.md](risk-pattern-window-review.md)；[risk-pattern-window.cjs](risk-pattern-window.cjs)；[risk-pattern-window.py](risk-pattern-window.py)；[integration-1021-stage-07b.json](integration-1021-stage-07b.json)；[dtl-evidence-integrity.test.js](../../../tests/dtl-evidence-integrity.test.js)；[EVIDENCE_REGRESSION.md](EVIDENCE_REGRESSION.md)；[evidence-integrity-regression-receipt.json](evidence-integrity-regression-receipt.json)；[evidence-integrity-regression.txt](evidence-integrity-regression.txt)；[evidence-integrity-regression.stderr.txt](evidence-integrity-regression.stderr.txt)；[execution-version-metadata-audit.json](execution-version-metadata-audit.json)；[EXECUTION_VERSION_METADATA_AUDIT.md](EXECUTION_VERSION_METADATA_AUDIT.md)。
 
-本项证据索引：E-DTL-52、E-DTL-PR、E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-DTL-INTEGRATION、E-RECENT-DIAGNOSTIC、E-RECENT-DIAGNOSTIC-REPORT、E-PATTERN-PUBLIC、E-PATTERN-ORACLE、E-PATTERN-PUBLICATION、E-PATTERN-RUN、E-PATTERN-REPORT、E-AMBIENT-RESULT、E-AMBIENT-RUN、E-AMBIENT-REPORT、E-AMBIENT-VERIFICATION、E-NATIVE-CLOCK-AUDIT、E-NATIVE-CLOCK-RUN、E-NATIVE-CLOCK-HANDOFF、E-NATIVE-CLOCK-REPORT、E-CLOCK-REVIEW、E-NATIVE-PATTERN-REPORT、E-NATIVE-PATTERN-RESULT、E-NATIVE-PATTERN-INDEPENDENT、E-NATIVE-PATTERN-RUN、E-RESOURCE-INHERITANCE、E-COOBSERVATION、E-COOBSERVATION-ORACLE、E-KNOWLEDGE-ARCHIVE、E-KNOWLEDGE-RECOVERY、E-SOURCE-IDENTITY-AUDIT、E-RISK-PATTERN-REVIEW、E-CI-1021-07、E-EVIDENCE-REGRESSION。
+本项证据索引：E-DTL-52、E-DTL-PR、E-SCAN-REPORT、E-SCAN-SUMMARY、E-SCAN-DRIVER、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-VERSION-RECEIPT、E-VERSION-CHECK、E-RUNBOOK、E-SCAN-REVISION、E-DTL-INTEGRATION、E-RECENT-DIAGNOSTIC、E-RECENT-DIAGNOSTIC-REPORT、E-PATTERN-PUBLIC、E-PATTERN-ORACLE、E-PATTERN-PUBLICATION、E-PATTERN-RUN、E-PATTERN-REPORT、E-AMBIENT-RESULT、E-AMBIENT-RUN、E-AMBIENT-REPORT、E-AMBIENT-VERIFICATION、E-NATIVE-CLOCK-AUDIT、E-NATIVE-CLOCK-RUN、E-NATIVE-CLOCK-HANDOFF、E-NATIVE-CLOCK-REPORT、E-CLOCK-REVIEW、E-NATIVE-PATTERN-REPORT、E-NATIVE-PATTERN-RESULT、E-NATIVE-PATTERN-INDEPENDENT、E-NATIVE-PATTERN-RUN、E-RESOURCE-INHERITANCE、E-COOBSERVATION、E-COOBSERVATION-ORACLE、E-KNOWLEDGE-ARCHIVE、E-KNOWLEDGE-RECOVERY、E-SOURCE-IDENTITY-AUDIT、E-RISK-PATTERN-REVIEW、E-CI-1021-07、E-EVIDENCE-REGRESSION、E-VERSION-METADATA-AUDIT、E-VERSION-METADATA-DATA。
 
 - 边界：原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。
 - 边界：新污染轮不覆盖旧轮，工具修复记录绑定旧脚本gzip/旧结果/旧receipt；文件存在与已推送/长期持久盘可用须分别核对。
 - 边界：源码b25事后重建成功；旧驱动与未来修订分开绑定，旧10证据字节未改。父执行线后续批量push前不宣称远端永久保存。
 - 边界：9000扫描、5虚拟队列情景、41旧CI控制复用、16源事故文档继承、两轮单源诊断分别统计，不合并成市场/收益/生产故障样本。
 - 边界：第四批三定义日线描述、四ambient合成case及native9控制审计分开；private runtime oracle/public映射两层不混，正式41/null与独立效果0不变。
+- 边界：9stage清单随RUNBOOK改hash，原源码重建receipt1e13与verifier工具cf89不变；该verifier不读RUNBOOK、不写清单。stage新命令运行unknown，缺raw绑定不补造；维护metadata与历史运行须分层，未发现本差异改写市场/收益。
 
-下一可执行：root正常集成第四批并沿原#1021一次新准确组合门禁，不挤入已合并1016或伪写已合并/永久线上。
+下一可执行：root沿原PR/准确门禁统一保存本后批；旧回执不改，接续清单新建身份，私有原档保全和跨主机恢复由原owner验证。
 
 ### 79　主动发现其他研究缺口
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实。
+工程：已实证时点/依赖身份/数值边界/费用语义等缺口。
 
-实验：已主动发现并实证名册、原始时点、持仓未知、三输入读取缺口；不以此宣称所有潜在缺口发现完毕。
+实验：原反例/未返回未知/0值均保留，未把潜在全部缺口收口。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：已有局部证据；完整目标缺少跨市场、长期资源、正式实绩仍有高价值问题待证。d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：跨市场、长期资源、正式实绩仍有高价值问题待证。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
 - `79.a` 最低80范围之外主动从市场认知、极端风险、统计、策略生存、数据价值、架构、长期运行发现高价值问题。**未逐条件验收**。
 - `79.b` 不等逐项提出。**未逐条件验收**。
 
-可复用资产：[sample-quality.js](../../../src/core/sample-quality.js)；[historical-validation.js](../../../src/core/historical-validation.js)；[paper-replay.js](../../../src/core/paper-replay.js)；[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[unified-strategy-project.js](../../../scripts/unified-strategy-project.js)；[CLOCK_REVIEW.md](CLOCK_REVIEW.md)；[clock-review-revision.json](clock-review-revision.json)；[ambient-clock-v1.py.gz](ambient-clock-v1.py.gz)；[source-identity-audit-baseline-analysis-comment.stderr.log](source-identity-audit-baseline-analysis-comment.stderr.log)；[source-identity-audit-baseline-analysis-comment.stdout.log](source-identity-audit-baseline-analysis-comment.stdout.log)；[source-identity-audit-baseline-baseline.stderr.log](source-identity-audit-baseline-baseline.stderr.log)；[source-identity-audit-baseline-baseline.stdout.log](source-identity-audit-baseline-baseline.stdout.log)；[source-identity-audit-baseline-myrules-comment-control.stderr.log](source-identity-audit-baseline-myrules-comment-control.stderr.log)；[source-identity-audit-baseline-myrules-comment-control.stdout.log](source-identity-audit-baseline-myrules-comment-control.stdout.log)；[source-identity-audit-baseline-plan.json](source-identity-audit-baseline-plan.json)；[source-identity-audit-baseline-result.json](source-identity-audit-baseline-result.json)；[source-identity-audit-baseline-run-receipt.json](source-identity-audit-baseline-run-receipt.json)；[source-identity-audit-child.cjs](source-identity-audit-child.cjs)；[source-identity-audit-independent.json](source-identity-audit-independent.json)；[source-identity-audit-publication.json](source-identity-audit-publication.json)；[source-identity-audit.py](source-identity-audit.py)；[verify-source-identity-audit.py](verify-source-identity-audit.py)；[SOURCE_IDENTITY_AUDIT.md](SOURCE_IDENTITY_AUDIT.md)；[risk-pattern-window-baseline-independent-run.json](risk-pattern-window-baseline-independent-run.json)；[risk-pattern-window-baseline-independent.json](risk-pattern-window-baseline-independent.json)；[risk-pattern-window-baseline-independent.stderr.log](risk-pattern-window-baseline-independent.stderr.log)；[risk-pattern-window-baseline-independent.stdout.log](risk-pattern-window-baseline-independent.stdout.log)；[risk-pattern-window-baseline-plan.json](risk-pattern-window-baseline-plan.json)；[risk-pattern-window-baseline-result.json](risk-pattern-window-baseline-result.json)；[risk-pattern-window-baseline-run-receipt.json](risk-pattern-window-baseline-run-receipt.json)；[risk-pattern-window-baseline.md](risk-pattern-window-baseline.md)；[risk-pattern-window-baseline.stderr.log](risk-pattern-window-baseline.stderr.log)；[risk-pattern-window-baseline.stdout.log](risk-pattern-window-baseline.stdout.log)；[risk-pattern-window-boundary-review.json](risk-pattern-window-boundary-review.json)；[risk-pattern-window-preflight-v0.py.gz](risk-pattern-window-preflight-v0.py.gz)；[risk-pattern-window-preflight.json](risk-pattern-window-preflight.json)；[risk-pattern-window-review-verification.json](risk-pattern-window-review-verification.json)；[risk-pattern-window-review.md](risk-pattern-window-review.md)；[risk-pattern-window.cjs](risk-pattern-window.cjs)；[risk-pattern-window.py](risk-pattern-window.py)。
+可复用资产：[sample-quality.js](../../../src/core/sample-quality.js)；[historical-validation.js](../../../src/core/historical-validation.js)；[paper-replay.js](../../../src/core/paper-replay.js)；[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[unified-strategy-project.js](../../../scripts/unified-strategy-project.js)；[CLOCK_REVIEW.md](CLOCK_REVIEW.md)；[clock-review-revision.json](clock-review-revision.json)；[ambient-clock-v1.py.gz](ambient-clock-v1.py.gz)；[source-identity-audit-baseline-analysis-comment.stderr.log](source-identity-audit-baseline-analysis-comment.stderr.log)；[source-identity-audit-baseline-analysis-comment.stdout.log](source-identity-audit-baseline-analysis-comment.stdout.log)；[source-identity-audit-baseline-baseline.stderr.log](source-identity-audit-baseline-baseline.stderr.log)；[source-identity-audit-baseline-baseline.stdout.log](source-identity-audit-baseline-baseline.stdout.log)；[source-identity-audit-baseline-myrules-comment-control.stderr.log](source-identity-audit-baseline-myrules-comment-control.stderr.log)；[source-identity-audit-baseline-myrules-comment-control.stdout.log](source-identity-audit-baseline-myrules-comment-control.stdout.log)；[source-identity-audit-baseline-plan.json](source-identity-audit-baseline-plan.json)；[source-identity-audit-baseline-result.json](source-identity-audit-baseline-result.json)；[source-identity-audit-baseline-run-receipt.json](source-identity-audit-baseline-run-receipt.json)；[source-identity-audit-child.cjs](source-identity-audit-child.cjs)；[source-identity-audit-independent.json](source-identity-audit-independent.json)；[source-identity-audit-publication.json](source-identity-audit-publication.json)；[source-identity-audit.py](source-identity-audit.py)；[verify-source-identity-audit.py](verify-source-identity-audit.py)；[SOURCE_IDENTITY_AUDIT.md](SOURCE_IDENTITY_AUDIT.md)；[risk-pattern-window-baseline-independent-run.json](risk-pattern-window-baseline-independent-run.json)；[risk-pattern-window-baseline-independent.json](risk-pattern-window-baseline-independent.json)；[risk-pattern-window-baseline-independent.stderr.log](risk-pattern-window-baseline-independent.stderr.log)；[risk-pattern-window-baseline-independent.stdout.log](risk-pattern-window-baseline-independent.stdout.log)；[risk-pattern-window-baseline-plan.json](risk-pattern-window-baseline-plan.json)；[risk-pattern-window-baseline-result.json](risk-pattern-window-baseline-result.json)；[risk-pattern-window-baseline-run-receipt.json](risk-pattern-window-baseline-run-receipt.json)；[risk-pattern-window-baseline.md](risk-pattern-window-baseline.md)；[risk-pattern-window-baseline.stderr.log](risk-pattern-window-baseline.stderr.log)；[risk-pattern-window-baseline.stdout.log](risk-pattern-window-baseline.stdout.log)；[risk-pattern-window-boundary-review.json](risk-pattern-window-boundary-review.json)；[risk-pattern-window-preflight-v0.py.gz](risk-pattern-window-preflight-v0.py.gz)；[risk-pattern-window-preflight.json](risk-pattern-window-preflight.json)；[risk-pattern-window-review-verification.json](risk-pattern-window-review-verification.json)；[risk-pattern-window-review.md](risk-pattern-window-review.md)；[risk-pattern-window.cjs](risk-pattern-window.cjs)；[risk-pattern-window.py](risk-pattern-window.py)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：E-DTL-52、E-DTL-PR、E-DTL-INTEGRATION、E-CLOCK-REVIEW、E-SOURCE-IDENTITY-AUDIT、E-RISK-PATTERN-REVIEW。
+本项证据索引：E-DTL-52、E-DTL-PR、E-DTL-INTEGRATION、E-CLOCK-REVIEW、E-SOURCE-IDENTITY-AUDIT、E-RISK-PATTERN-REVIEW、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 
-下一可执行：把原输入质量/未知原因接入实验结果，先复用已实证边界，再逐条件验证其余污染/分类场景。
+下一可执行：优先24/65/66/70同场与38旧状态分组等原范围可执行项；原工程问题交唯一owner，不以发现本身签全部原79
 
 ### 80　全系统最终实验评价
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：原01映射完成；其余15成果族有部分工具/实际证据。
 
-实验：全系统最终独立评价尚未执行；本投影不是最终报告，也不是80项验收完成。
+实验：最终全系统独立评价未执行，本文不是第二验收表。
 
-数据：未核实。需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据。
+数据：部分成果已保存；最终全系统评价尚未执行。d135固定648f只读实核：未收口；仍有独立动作与外部条件并存；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据。
+
+已证具体缺项：全市场/全策略/四类成熟/OOS/长期运行各完整闭环；最终原责任线独立组合验收。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
@@ -2512,13 +2626,14 @@
 - `80.o` 形成长期实验运行机制。**未逐条件验收**。
 - `80.p` 上述每项均有实际运行能力及可追溯证据，不能只有报告。**未逐条件验收**。
 
-可复用资产：[V6_第49批_离线模拟账户与研究闭环.md](../../V6_%E7%AC%AC49%E6%89%B9_%E7%A6%BB%E7%BA%BF%E6%A8%A1%E6%8B%9F%E8%B4%A6%E6%88%B7%E4%B8%8E%E7%A0%94%E7%A9%B6%E9%97%AD%E7%8E%AF.md)；[V6_统一工程_第61批_审计与回归.md](../../V6_%E7%BB%9F%E4%B8%80%E5%B7%A5%E7%A8%8B_%E7%AC%AC61%E6%89%B9_%E5%AE%A1%E8%AE%A1%E4%B8%8E%E5%9B%9E%E5%BD%92.md)；[README.md](../../../../docs/research/fayo-capability-fusion-20261211/README.md)；[QS44.md](../../../../docs/research/QS44.md)。
+可复用资产：[V6_第49批_离线模拟账户与研究闭环.md](../../V6_%E7%AC%AC49%E6%89%B9_%E7%A6%BB%E7%BA%BF%E6%A8%A1%E6%8B%9F%E8%B4%A6%E6%88%B7%E4%B8%8E%E7%A0%94%E7%A9%B6%E9%97%AD%E7%8E%AF.md)；[V6_统一工程_第61批_审计与回归.md](../../V6_%E7%BB%9F%E4%B8%80%E5%B7%A5%E7%A8%8B_%E7%AC%AC61%E6%89%B9_%E5%AE%A1%E8%AE%A1%E4%B8%8E%E5%9B%9E%E5%BD%92.md)；[README.md](../../../../docs/research/fayo-capability-fusion-20261211/README.md)；[QS44.md](../../../../docs/research/QS44.md)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
-本项证据索引：尚未绑定逐项实际结果；不把文件存在当验收通过。
+本项证据索引：E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
 - 边界：原80全范围和15类最终成果保留；本投影及3项修复不是全系统最终验收，不能只交报告。
+- 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 
-下一可执行：从本80逐条件证据汇集最终14类成果；每类必须有可运行入口、真实适用结果和追溯身份，未完保持未验收。
+下一可执行：持续执行本附件明确可做事项；其余据真实数据/owner解除条件接续，不能虚称全部独立工作已收口
 
 ## 已定位数据与正在执行的真实日线问题
 
@@ -2600,7 +2715,7 @@ guarded结果体指纹：`02cf5c3bb83cac37114ebff8bc0c82a00e8a772680d70fd79733c5
 
 实际验证本地Git版本`b25a68e0dd2882d09f3578d4953d33763a7d935d`的692个源码文件、7726679字节，源码指纹：`4f7408f8cc058d55ad303dd6852e70b6cb927be434fe5ec6bb1a6a8c1b0c2e4f`。
 
-本地Git事后重建身份验证，非市场重算、非未记录运行时HEAD、非已远端永久保存；无需AI会员调用仅限本批已核程序，长期主机和合法供数仍DAT/C/OPS。
+本地Git事后重建身份验证，非市场重算、非未记录运行时HEAD、非已远端永久保存；无需AI会员调用仅限本批已核程序，长期主机和合法供数仍DAT/C/OPS。；原check是随接续文档维护的metadata，stage新verify实跑unknown；后批身份审计明确旧运行/清单/新核验分层，不借同command/exit0冒新增运行。
 
 原压力driver压缩副本与旧manifest匹配，旧8case/summary/报告10份证据保持不变；当前future driver只有说明与测量元数据修订，没有重跑压力，不产生新性能数字。复核入口见E-RUNBOOK和E-VERSION-CHECK。
 
@@ -2677,6 +2792,42 @@ hung普通任务在25秒guard后记结果未知1；风险于26200虚拟ms被实�
 C原研究owner/root接续最低修复审查：保留原23:59:59.999上海截点、合法22/23点收件、legacy/gap与独立GPT/Python通道；不把日线截点改15点，不一刀切抑制独立通道。692文件只认证已列源码范围，未列间接依赖不冒运行时全闭包认证。
 
 本投影只核文件/来源hash、public指纹与已保存stdout/Git；不访问私有runtime、不重跑形态公式、扫描或native入口，不改正式策略。
+
+## 原80剩余实核与可执行范围
+
+d135固定648f逐项实核，108个历史Git对象和原452条件身份只读核对；原28个笼统行已按其证据改为已证工程/局部实验、具体缺项、原owner及下一可执行动作。
+
+本附件只读实核已有范围，不是第二验收表；具体缺项只指绑定资料不足，不认定世界无数据或全部外部阻塞，DTL尚有可独立事项。
+
+原24/65/66/70仍可做有意义的有限同场组合，不是都被分钟/真实行情阻塞；本投影没有执行这些新组合，也不把原分轮证据相乘成全链。
+
+## 原37/38：段首与连续匹配的五期描述
+
+只复用五形态旧状态及同600标签，原分组与独立Decimal各一次，50组差异0；箱体段首4/连续3，粘合段首7/连续25且1个前态未知边界单列，另外三形态无可比较匹配。
+
+原单股120日期/600五期标签仅复用；段首/连续50组为收件后未复权价变描述，非收益、独立样本、正式推荐或真实通知延迟。0/负值/窗口外标签保留，不认连续更有效。
+
+没有重算形态、标签或行情；原37完整生成/确认/通知/失效时效仍缺原回执，正式38重复推荐效果与正式41四类样本仍不可评价，不据此调策略或通知。
+
+## 原77/76：清空继承环境的有限证据
+
+固定648f的原80 checker在6个非凭据变量、主Python -I -S -B及kernel拒网下完成；37个直接子命令按原合同运行。此为旧648f范围的新环境核验，不冒当前本投影已在同变体重新跑过。
+
+原648f只读checker清空环境一次退出0；主Python flags/6变量/内核拒网有证，helper flags/imports未完整采；Node标准PATH ENOENT，未做新恢复查询/跨机/常驻，不能承诺会员后或永久免费。
+
+Node标准PATH版本探针ENOENT完整保留，不补PATH/安装或重试；知识恢复/查询未在该环境运行。主flags不自动传到helper，未认证全树imports/SDK不存在，实际仍同一Cloud Linux，不证明会员到期常驻、跨主机或永久免费。
+
+## 原版本回执与维护清单身份分层
+
+9stage清单随RUNBOOK改hash，原源码重建receipt1e13与verifier工具cf89不变；该verifier不读RUNBOOK、不写清单。stage新命令运行unknown，缺raw绑定不补造；维护metadata与历史运行须分层，未发现本差异改写市场/收益。
+
+旧receipt、工具及各stage清单/RUNBOOK Git原字节完整保留；本后批原verify新运行0。维护清单的同command/exit0不能冒各stage独立原stdout，也不能反向认证该verifier核过RUNBOOK；原77/78完整真实性不能因此签收。
+
+## 原64/69等：旧快照与旧观察不复活的局部继承
+
+固定e10治理cache3条/生命周期4条literal及适配器1文件wrapper原通过行，只读继承不新跑；7个Git文件非全闭包，未签全系统旧快照/信号不复活或真实通知。
+
+治理cache3条及生命周期4条literal原通过行，与缓存适配器1条文件wrapper通过行分别保存；wrapper内断言没有逐pass捕获，不相加冒八次新实验。七个固定Git文件不是全依赖闭包，不签真实正式信号/通知去重、全缓存/旧信号或策略衰减。
 
 ## 原36/39及12/13：继承已有成交规则
 
