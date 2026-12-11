@@ -1,0 +1,1057 @@
+{
+  "schemaVersion": 1,
+  "scope": "captured-real-records-through-original-UI-offline",
+  "inputSha256": "8c20315b05d09de329ee3af5e1896732f46d2ce9f9518e894970ad95faa572bb",
+  "sourceFiles": [
+    {
+      "path": "data/market-display-snapshot.json",
+      "sha256": "b5813b2d3719f1886f962323955057aba3a0073179939c8b76df5936eced4941",
+      "bytes": 785627
+    },
+    {
+      "path": "strategy_cards.json",
+      "sha256": "156d26c61f52b812d49de92328270c504a6863dfc017a7deda01475280712981",
+      "bytes": 64860
+    },
+    {
+      "path": "data/market-response-snapshots.json",
+      "sha256": "ec7f9d520544d09921b5765528b813de0f610b9caa0d8e531c155762c6597ff7",
+      "bytes": 31258
+    }
+  ],
+  "projection": [
+    {
+      "code": "600127",
+      "path": "$.fields.ztPool[17]",
+      "source": "data/market-display-snapshot.json",
+      "originalRowSha256": "8065598cd1c0358028486e3ab4fe6721aa330e586baaa7576239f17273646722",
+      "rawPrice": 9.57,
+      "rawPct": 10,
+      "volume": null,
+      "volumeUnit": null,
+      "record": {
+        "price": 9.57,
+        "pct": null,
+        "quoteAt": null,
+        "receivedAt": 1796970923078,
+        "day": "2026-12-11",
+        "source": null,
+        "priceBasis": null,
+        "status": "原记录待核验"
+      },
+      "current": null,
+      "reason": "尚无独立当前源端报价"
+    },
+    {
+      "code": "000521",
+      "path": "$.fields.ztPool[43]",
+      "source": "data/market-display-snapshot.json",
+      "originalRowSha256": "0ceb76097c641cc143ee3feedb3e6c69d193c956e0f8566088eda554440609cb",
+      "rawPrice": 7,
+      "rawPct": 10.06289291381836,
+      "volume": null,
+      "volumeUnit": null,
+      "record": {
+        "price": 7,
+        "pct": null,
+        "quoteAt": null,
+        "receivedAt": 1796970923078,
+        "day": "2026-12-11",
+        "source": null,
+        "priceBasis": null,
+        "status": "原记录待核验"
+      },
+      "current": null,
+      "reason": "尚无独立当前源端报价"
+    },
+    {
+      "code": "600127",
+      "path": "$.fields.ztReviewPool[17]",
+      "source": "data/market-display-snapshot.json",
+      "originalRowSha256": "c3be98ebc89c59808fcae0157ab467dfb136c4c1e0e6381f102dfbaa1b4ae08a",
+      "rawPrice": 9.57,
+      "rawPct": 10,
+      "volume": null,
+      "volumeUnit": null,
+      "record": {
+        "price": 9.57,
+        "pct": null,
+        "quoteAt": null,
+        "receivedAt": 1796970923078,
+        "day": "2026-12-11",
+        "source": null,
+        "priceBasis": null,
+        "status": "原记录待核验"
+      },
+      "current": null,
+      "reason": "尚无独立当前源端报价"
+    },
+    {
+      "code": "000521",
+      "path": "$.fields.ztReviewPool[43]",
+      "source": "data/market-display-snapshot.json",
+      "originalRowSha256": "58337d53bdc96a0eeee8d797a7667af6d65a88d73d49982ef0ff677991005262",
+      "rawPrice": 7,
+      "rawPct": 10.06289291381836,
+      "volume": null,
+      "volumeUnit": null,
+      "record": {
+        "price": 7,
+        "pct": null,
+        "quoteAt": null,
+        "receivedAt": 1796970923078,
+        "day": "2026-12-11",
+        "source": null,
+        "priceBasis": null,
+        "status": "原记录待核验"
+      },
+      "current": null,
+      "reason": "尚无独立当前源端报价"
+    },
+    {
+      "code": "000521",
+      "path": "$.fields.ztBySector.人工智能[4]",
+      "source": "data/market-display-snapshot.json",
+      "originalRowSha256": "0ceb76097c641cc143ee3feedb3e6c69d193c956e0f8566088eda554440609cb",
+      "rawPrice": 7,
+      "rawPct": 10.06289291381836,
+      "volume": null,
+      "volumeUnit": null,
+      "record": {
+        "price": 7,
+        "pct": null,
+        "quoteAt": null,
+        "receivedAt": 1796970923078,
+        "day": "2026-12-11",
+        "source": null,
+        "priceBasis": null,
+        "status": "原记录待核验"
+      },
+      "current": null,
+      "reason": "尚无独立当前源端报价"
+    },
+    {
+      "code": "600127",
+      "path": "$.fields.ztBySector.乳业[1]",
+      "source": "data/market-display-snapshot.json",
+      "originalRowSha256": "8065598cd1c0358028486e3ab4fe6721aa330e586baaa7576239f17273646722",
+      "rawPrice": 9.57,
+      "rawPct": 10,
+      "volume": null,
+      "volumeUnit": null,
+      "record": {
+        "price": 9.57,
+        "pct": null,
+        "quoteAt": null,
+        "receivedAt": 1796970923078,
+        "day": "2026-12-11",
+        "source": null,
+        "priceBasis": null,
+        "status": "原记录待核验"
+      },
+      "current": null,
+      "reason": "尚无独立当前源端报价"
+    },
+    {
+      "code": "000521",
+      "path": "$.fields.mainline.items[2].stocks[4]",
+      "source": "data/market-display-snapshot.json",
+      "originalRowSha256": "5b834cfd3cdd1c9ca5ea977720a3640b017442ee46c84876d7d7c6eeadac0161",
+      "rawPrice": null,
+      "rawPct": null,
+      "volume": null,
+      "volumeUnit": null,
+      "record": {
+        "price": null,
+        "pct": null,
+        "quoteAt": null,
+        "receivedAt": null,
+        "day": null,
+        "source": null,
+        "priceBasis": null,
+        "status": "原记录待核验"
+      },
+      "current": null,
+      "reason": "尚无独立当前源端报价"
+    },
+    {
+      "code": "600127",
+      "path": "$.fields.mainline.items[4].stocks[1]",
+      "source": "data/market-display-snapshot.json",
+      "originalRowSha256": "d628e08f79f54084b5e3e606fd17c6cb5881b9b34b14a16ea1bce30b5ef9a744",
+      "rawPrice": null,
+      "rawPct": null,
+      "volume": null,
+      "volumeUnit": null,
+      "record": {
+        "price": null,
+        "pct": null,
+        "quoteAt": null,
+        "receivedAt": null,
+        "day": null,
+        "source": null,
+        "priceBasis": null,
+        "status": "原记录待核验"
+      },
+      "current": null,
+      "reason": "尚无独立当前源端报价"
+    },
+    {
+      "code": "600127",
+      "path": "$.fields.myrules.items[1]",
+      "source": "data/market-display-snapshot.json",
+      "originalRowSha256": "bc531b56b99a7bcc9b7719476a5ac5506c08b87e897e62c8f419c8eb9af30db0",
+      "rawPrice": 9.57,
+      "rawPct": null,
+      "volume": null,
+      "volumeUnit": null,
+      "record": {
+        "price": 9.57,
+        "pct": null,
+        "quoteAt": null,
+        "receivedAt": null,
+        "day": null,
+        "source": null,
+        "priceBasis": null,
+        "status": "原记录待核验"
+      },
+      "current": null,
+      "reason": "尚无独立当前源端报价"
+    },
+    {
+      "code": "000521",
+      "path": "$.fields.myrules.items[4]",
+      "source": "data/market-display-snapshot.json",
+      "originalRowSha256": "c5b2b3a85ed398ee8c1a886fb20793b08698b25a0033ba20a17852c08389e18f",
+      "rawPrice": 7,
+      "rawPct": null,
+      "volume": null,
+      "volumeUnit": null,
+      "record": {
+        "price": 7,
+        "pct": null,
+        "quoteAt": null,
+        "receivedAt": null,
+        "day": null,
+        "source": null,
+        "priceBasis": null,
+        "status": "原记录待核验"
+      },
+      "current": null,
+      "reason": "尚无独立当前源端报价"
+    },
+    {
+      "code": "600127",
+      "path": "$.fields.myrules.all[1]",
+      "source": "data/market-display-snapshot.json",
+      "originalRowSha256": "bc531b56b99a7bcc9b7719476a5ac5506c08b87e897e62c8f419c8eb9af30db0",
+      "rawPrice": 9.57,
+      "rawPct": null,
+      "volume": null,
+      "volumeUnit": null,
+      "record": {
+        "price": 9.57,
+        "pct": null,
+        "quoteAt": null,
+        "receivedAt": null,
+        "day": null,
+        "source": null,
+        "priceBasis": null,
+        "status": "原记录待核验"
+      },
+      "current": null,
+      "reason": "尚无独立当前源端报价"
+    },
+    {
+      "code": "000521",
+      "path": "$.fields.myrules.all[4]",
+      "source": "data/market-display-snapshot.json",
+      "originalRowSha256": "c5b2b3a85ed398ee8c1a886fb20793b08698b25a0033ba20a17852c08389e18f",
+      "rawPrice": 7,
+      "rawPct": null,
+      "volume": null,
+      "volumeUnit": null,
+      "record": {
+        "price": 7,
+        "pct": null,
+        "quoteAt": null,
+        "receivedAt": null,
+        "day": null,
+        "source": null,
+        "priceBasis": null,
+        "status": "原记录待核验"
+      },
+      "current": null,
+      "reason": "尚无独立当前源端报价"
+    },
+    {
+      "code": "000521",
+      "path": "$.yierList[0]",
+      "source": "strategy_cards.json",
+      "originalRowSha256": "4a2bdbddc0c74764a88e25fe12c0e890a557d0714b290abb5f1d69892f1703f3",
+      "rawPrice": 7,
+      "rawPct": 10.1,
+      "volume": null,
+      "volumeUnit": null,
+      "record": {
+        "price": 7,
+        "pct": null,
+        "quoteAt": null,
+        "receivedAt": null,
+        "day": null,
+        "source": null,
+        "priceBasis": null,
+        "status": "原记录待核验"
+      },
+      "current": null,
+      "reason": "尚无独立当前源端报价"
+    },
+    {
+      "code": "000521",
+      "path": "$.yierYesterday.items[0]",
+      "source": "strategy_cards.json",
+      "originalRowSha256": "9dea25a6a47e422946b99cb8968d9215d456b089e1fddc59f5692a17395f6a7a",
+      "rawPrice": null,
+      "rawPct": null,
+      "volume": null,
+      "volumeUnit": null,
+      "record": {
+        "price": null,
+        "pct": null,
+        "quoteAt": null,
+        "receivedAt": null,
+        "day": null,
+        "source": null,
+        "priceBasis": null,
+        "status": "原记录待核验"
+      },
+      "current": null,
+      "reason": "尚无独立当前源端报价"
+    },
+    {
+      "code": "600127",
+      "path": "$.entries.auction:all.response.items[0]",
+      "source": "data/market-response-snapshots.json",
+      "originalRowSha256": "9228470a78fd4175c4c5aed91b2407cf54d32190368d24c5f780ead97826b671",
+      "rawPrice": 9.57,
+      "rawPct": 10,
+      "volume": 133486036,
+      "volumeUnit": null,
+      "record": {
+        "price": 9.57,
+        "pct": null,
+        "quoteAt": null,
+        "receivedAt": 1796967351966,
+        "day": null,
+        "source": "sina",
+        "priceBasis": null,
+        "status": "原记录待核验"
+      },
+      "current": null,
+      "reason": "尚无独立当前源端报价"
+    },
+    {
+      "code": "003033",
+      "path": "$.entries.quant:all.response.items[0]",
+      "source": "data/market-response-snapshots.json",
+      "originalRowSha256": "6e2958e03fe8be0c42bd0c4e8d3df54409ba581723f19b48becdc82220b3a66e",
+      "rawPrice": 88.04,
+      "rawPct": 6.264,
+      "volume": 4285213,
+      "volumeUnit": null,
+      "record": {
+        "price": 88.04,
+        "pct": null,
+        "quoteAt": null,
+        "receivedAt": 1796967402299,
+        "day": null,
+        "source": "sina",
+        "priceBasis": null,
+        "status": "原记录待核验"
+      },
+      "current": null,
+      "reason": "尚无独立当前源端报价"
+    },
+    {
+      "code": "600000",
+      "path": "$.entries.quant:all.response.items[2]",
+      "source": "data/market-response-snapshots.json",
+      "originalRowSha256": "540f4d40bebcba1d751a4aa8f5395d2f0a0d706f0d40aea421c406816bc290b2",
+      "rawPrice": 10.41,
+      "rawPct": 1.363,
+      "volume": 40445314,
+      "volumeUnit": null,
+      "record": {
+        "price": 10.41,
+        "pct": null,
+        "quoteAt": null,
+        "receivedAt": 1796967350970,
+        "day": null,
+        "source": "sina",
+        "priceBasis": null,
+        "status": "原记录待核验"
+      },
+      "current": null,
+      "reason": "尚无独立当前源端报价"
+    },
+    {
+      "code": "920116",
+      "path": "$.entries.quant:all.response.items[6]",
+      "source": "data/market-response-snapshots.json",
+      "originalRowSha256": "6ec7a863ff07cb9a3946a13be9d7752a920813dfb9259cbc5bba6e45d995f603",
+      "rawPrice": 35.03,
+      "rawPct": 0.719,
+      "volume": 1433332,
+      "volumeUnit": null,
+      "record": {
+        "price": 35.03,
+        "pct": null,
+        "quoteAt": null,
+        "receivedAt": 1796967348768,
+        "day": null,
+        "source": "sina",
+        "priceBasis": null,
+        "status": "原记录待核验"
+      },
+      "current": null,
+      "reason": "尚无独立当前源端报价"
+    },
+    {
+      "code": "003033",
+      "path": "$.entries.quant:all.response.sectorView[0].picks[0]",
+      "source": "data/market-response-snapshots.json",
+      "originalRowSha256": "d836c7659cfdcdc7fe276199b0ac820ceed291936a42f0bde8e6d7813eead903",
+      "rawPrice": null,
+      "rawPct": 6.264,
+      "volume": null,
+      "volumeUnit": null,
+      "record": {
+        "price": null,
+        "pct": null,
+        "quoteAt": null,
+        "receivedAt": null,
+        "day": null,
+        "source": null,
+        "priceBasis": null,
+        "status": "原记录待核验"
+      },
+      "current": null,
+      "reason": "尚无独立当前源端报价"
+    },
+    {
+      "code": "600000",
+      "path": "$.entries.quant:all.response.sectorView[2].picks[0]",
+      "source": "data/market-response-snapshots.json",
+      "originalRowSha256": "5c5ee9d09f2d81550bf3ecbf1af9663d5932e3eae82495775ed486c30ea7af6b",
+      "rawPrice": null,
+      "rawPct": 1.363,
+      "volume": null,
+      "volumeUnit": null,
+      "record": {
+        "price": null,
+        "pct": null,
+        "quoteAt": null,
+        "receivedAt": null,
+        "day": null,
+        "source": null,
+        "priceBasis": null,
+        "status": "原记录待核验"
+      },
+      "current": null,
+      "reason": "尚无独立当前源端报价"
+    },
+    {
+      "code": "920116",
+      "path": "$.entries.quant:all.response.sectorView[3].picks[0]",
+      "source": "data/market-response-snapshots.json",
+      "originalRowSha256": "ef70a7eaf290c67e3a3e7e3eb01dd100ac29ada4c4a8d9022b2d0ce2ab83e5e9",
+      "rawPrice": null,
+      "rawPct": 0.719,
+      "volume": null,
+      "volumeUnit": null,
+      "record": {
+        "price": null,
+        "pct": null,
+        "quoteAt": null,
+        "receivedAt": null,
+        "day": null,
+        "source": null,
+        "priceBasis": null,
+        "status": "原记录待核验"
+      },
+      "current": null,
+      "reason": "尚无独立当前源端报价"
+    }
+  ],
+  "views": [
+    {
+      "width": 390,
+      "theme": "light",
+      "readout": [
+        {
+          "code": "600127",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）9.57",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "2026-12-11 · 源端报价时间未知 · 来源未知 · 取得 2026/12/11 14:35:23 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "000521",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）7.00",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "2026-12-11 · 源端报价时间未知 · 来源未知 · 取得 2026/12/11 14:35:23 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "600127",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）9.57",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "2026-12-11 · 源端报价时间未知 · 来源未知 · 取得 2026/12/11 14:35:23 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "000521",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）7.00",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "2026-12-11 · 源端报价时间未知 · 来源未知 · 取得 2026/12/11 14:35:23 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "000521",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）7.00",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "2026-12-11 · 源端报价时间未知 · 来源未知 · 取得 2026/12/11 14:35:23 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "600127",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）9.57",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "2026-12-11 · 源端报价时间未知 · 来源未知 · 取得 2026/12/11 14:35:23 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "600127",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）9.57",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · 来源未知 · 采集时间未知 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "000521",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）7.00",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · 来源未知 · 采集时间未知 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "600127",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）9.57",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · 来源未知 · 采集时间未知 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "000521",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）7.00",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · 来源未知 · 采集时间未知 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "000521",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）7.00",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · 来源未知 · 采集时间未知 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "600127",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）9.57",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · sina · 取得 2026/12/11 13:35:51 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "003033",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）88.04",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · sina · 取得 2026/12/11 13:36:42 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "600000",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）10.41",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · sina · 取得 2026/12/11 13:35:50 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "920116",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）35.03",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · sina · 取得 2026/12/11 13:35:48 · 原记录待核验"
+          ]
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "readout": [
+        {
+          "code": "600127",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）9.57",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "2026-12-11 · 源端报价时间未知 · 来源未知 · 取得 2026/12/11 14:35:23 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "000521",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）7.00",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "2026-12-11 · 源端报价时间未知 · 来源未知 · 取得 2026/12/11 14:35:23 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "600127",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）9.57",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "2026-12-11 · 源端报价时间未知 · 来源未知 · 取得 2026/12/11 14:35:23 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "000521",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）7.00",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "2026-12-11 · 源端报价时间未知 · 来源未知 · 取得 2026/12/11 14:35:23 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "000521",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）7.00",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "2026-12-11 · 源端报价时间未知 · 来源未知 · 取得 2026/12/11 14:35:23 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "600127",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）9.57",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "2026-12-11 · 源端报价时间未知 · 来源未知 · 取得 2026/12/11 14:35:23 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "600127",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）9.57",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · 来源未知 · 采集时间未知 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "000521",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）7.00",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · 来源未知 · 采集时间未知 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "600127",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）9.57",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · 来源未知 · 采集时间未知 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "000521",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）7.00",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · 来源未知 · 采集时间未知 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "000521",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）7.00",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · 来源未知 · 采集时间未知 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "600127",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）9.57",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · sina · 取得 2026/12/11 13:35:51 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "003033",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）88.04",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · sina · 取得 2026/12/11 13:36:42 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "600000",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）10.41",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · sina · 取得 2026/12/11 13:35:50 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "920116",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）35.03",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · sina · 取得 2026/12/11 13:35:48 · 原记录待核验"
+          ]
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "readout": [
+        {
+          "code": "600127",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）9.57",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "2026-12-11 · 源端报价时间未知 · 来源未知 · 取得 2026/12/11 14:35:23 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "000521",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）7.00",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "2026-12-11 · 源端报价时间未知 · 来源未知 · 取得 2026/12/11 14:35:23 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "600127",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）9.57",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "2026-12-11 · 源端报价时间未知 · 来源未知 · 取得 2026/12/11 14:35:23 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "000521",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）7.00",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "2026-12-11 · 源端报价时间未知 · 来源未知 · 取得 2026/12/11 14:35:23 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "000521",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）7.00",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "2026-12-11 · 源端报价时间未知 · 来源未知 · 取得 2026/12/11 14:35:23 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "600127",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）9.57",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "2026-12-11 · 源端报价时间未知 · 来源未知 · 取得 2026/12/11 14:35:23 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "600127",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）9.57",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · 来源未知 · 采集时间未知 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "000521",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）7.00",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · 来源未知 · 采集时间未知 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "600127",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）9.57",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · 来源未知 · 采集时间未知 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "000521",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）7.00",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · 来源未知 · 采集时间未知 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "000521",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）7.00",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · 来源未知 · 采集时间未知 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "600127",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）9.57",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · sina · 取得 2026/12/11 13:35:51 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "003033",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）88.04",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · sina · 取得 2026/12/11 13:36:42 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "600000",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）10.41",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · sina · 取得 2026/12/11 13:35:50 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "920116",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）35.03",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · sina · 取得 2026/12/11 13:35:48 · 原记录待核验"
+          ]
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "readout": [
+        {
+          "code": "600127",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）9.57",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "2026-12-11 · 源端报价时间未知 · 来源未知 · 取得 2026/12/11 14:35:23 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "000521",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）7.00",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "2026-12-11 · 源端报价时间未知 · 来源未知 · 取得 2026/12/11 14:35:23 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "600127",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）9.57",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "2026-12-11 · 源端报价时间未知 · 来源未知 · 取得 2026/12/11 14:35:23 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "000521",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）7.00",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "2026-12-11 · 源端报价时间未知 · 来源未知 · 取得 2026/12/11 14:35:23 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "000521",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）7.00",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "2026-12-11 · 源端报价时间未知 · 来源未知 · 取得 2026/12/11 14:35:23 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "600127",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）9.57",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "2026-12-11 · 源端报价时间未知 · 来源未知 · 取得 2026/12/11 14:35:23 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "600127",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）9.57",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · 来源未知 · 采集时间未知 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "000521",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）7.00",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · 来源未知 · 采集时间未知 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "600127",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）9.57",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · 来源未知 · 采集时间未知 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "000521",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）7.00",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · 来源未知 · 采集时间未知 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "000521",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）7.00",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · 来源未知 · 采集时间未知 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "600127",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）9.57",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · sina · 取得 2026/12/11 13:35:51 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "003033",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）88.04",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · sina · 取得 2026/12/11 13:36:42 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "600000",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）10.41",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · sina · 取得 2026/12/11 13:35:50 · 原记录待核验"
+          ]
+        },
+        {
+          "code": "920116",
+          "current": "当前行情待核验",
+          "record": "原记录价（非当前行情）35.03",
+          "quoteNotes": [
+            "尚无独立当前源端报价",
+            "交易日未知 · 源端报价时间未知 · sina · 取得 2026/12/11 13:35:48 · 原记录待核验"
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "actualDevicesVerified": false,
+  "productionPagesVerified": false,
+  "liveQuoteConsistencyCertified": false,
+  "note": "独立浏览器上下文使用相同封存输入，证明这些原消费者输出一致及诚实缺证；不是跨真实设备云端同步或全市实时供数。"
+}

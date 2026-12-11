@@ -1,0 +1,18 @@
+{
+  "gitCommit": "1c4fc67cb51a6db6768b61515f3dba46c69085e4",
+  "node": "v24.22.3",
+  "chromium": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)",
+  "files": {
+    "V6_BO/public/nova/market.js": "29f6825535ddd93e47c7c02473f574db9940280938ef7c2768c4f2f086077691",
+    "V6_BO/public/nova/market-evidence.js": "5458858299798218acf248e240bd54c35cfcb662f8bc823db0f61defe5f0d747",
+    "V6_BO/public/nova/client.js": "47fa67f5f6b6c56258a9f34093c138b21c48f905659fe644b3426b0fb64b2215",
+    "V6_BO/public/nova/ui.js": "22fec8560ee0101e73bbc126abfdbf23e71012dc4f131cc6597bf7fb5d5c6fe5",
+    "V6_BO/public/nova/fayo.css": "af29fa43794e42041196f35ab2512f320aa304ed14440ae9c48cf640eca084bb",
+    "V6_BO/public/nova/product-shell.css": "eea4959ccf89250475ed81044353a60f2266afc88e6a67126d46ee64971cc3e1",
+    "V6_BO/src/core/radar-pattern-execution.js": "6852399105ba6497edfba910200a0a7bda0be19ed849e5b7e6c72e45c6ea2111",
+    "V6_BO/src/core/pick-producer-freeze.js": "056b4201100d7a6a8648ad208bf3702d712f29eeedb276e918fd3ac45e5351ca",
+    "V6_BO/src/core/daily-pick-review.js": "90c4689daaf825b9d6a5d0d39ba1110c2b8831c67aa8b5dfaaa11da7b2f72c17",
+    "V6_BO/src/server/daily-pick-runtime.js": "b845174fc57d61f9e1ab07d21039210dc46ad7627c5e0c7eee0ab823a79856b0"
+  },
+  "scope": "original implementation identity, not deployed/loading identity"
+}
