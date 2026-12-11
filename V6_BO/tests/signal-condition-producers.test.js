@@ -37,7 +37,7 @@ function sandbox(src=source){
   loadSectorHistory:()=>({}),buildZTRoleMap:()=>new Map(),maxDrawdown:()=>0,scoreSmoothOf:(_code,score)=>({score,rawScore:score}),empNdProb:()=>null,
   rememberMarketScan:()=>{},
   _auctionResonanceCache:new Map(),AUCTION_RESONANCE_CACHE_MS:30000});
- for(const name of ['annotateSignalConditions','learningSignalExtra','fundsNumber','fundsRounded','fundsWindowSum'])vm.runInContext(fn(name,name==='annotateSignalConditions'?source:src),c);
+ for(const name of ['annotateSignalConditions','learningSignalExtra','fundsNumber','fundsRounded','researchFundsFields','fundsWindowSum'])vm.runInContext(fn(name,name==='annotateSignalConditions'?source:src),c);
  // Keep the actual purpose gates active in both sides of the metadata comparison.
  // createRequire(serverPath) resolves their real module instead of a permissive VM stub.
  require('./helpers/news-known-empty-fixture').install(c);
