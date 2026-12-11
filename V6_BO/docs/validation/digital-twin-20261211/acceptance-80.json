@@ -526,6 +526,30 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recovery.md",
       "kind": "两派生diagnostic原字节归档/一次本机恢复",
       "summary": "原000001仅复用现有档，两诊断原字节gzip保存；原S验3事件链/原K四时点0/1/0/0，当前仍withdrawn，无重新登记/训练或跨主机承诺"
+    },
+    {
+      "id": "E-SOURCE-IDENTITY-AUDIT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/SOURCE_IDENTITY_AUDIT.md",
+      "kind": "原08版本身份隔离反例/未修核心",
+      "summary": "三fresh进程实际组：analysis仅注释SHA变化仍复用旧ID/报告、myrules同类变化被拒，callback0/journal不变；原repo699源码前后不变，仅证明观察遗漏"
+    },
+    {
+      "id": "E-RISK-PATTERN-REVIEW",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review.md",
+      "kind": "实际六日线谓词/独立失败保留/中文",
+      "summary": "720状态1原始边界差异＋38传播=39记录，Node0/独立1；射击JS3次与精确4次均保留，其他5谓词未报独立差异。旧600标签复用，价变非收益，不签全体独验通过"
+    },
+    {
+      "id": "E-CI-1021-07",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/integration-1021-stage-07b.json",
+      "kind": "准确07阶段38有效门禁/非最新合并",
+      "summary": "原07完整15401/15401、完整浏览器、41PR提交coverage通过；原51推送拒绝由原29/22逐SHA实际smoke补齐，旧失败/跳过保留。dev新241需正常继承，新组合另验，不冒已合并"
+    },
+    {
+      "id": "E-EVIDENCE-REGRESSION",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/EVIDENCE_REGRESSION.md",
+      "kind": "原73证据完整性自动回归接入",
+      "summary": "新增一条原tests/*.test.js消费者，kernel禁网调用既有80 checker，定向1/1；不再市场/压力计算、不要求所有研究假设成功，原失败必须保留。原target源码/输入在5a7f可恢复"
     }
   ],
   "knownData": [
@@ -1000,18 +1024,42 @@
         "missing": [],
         "blocksAll80": false
       },
-      "externalBlockers": [],
+      "externalBlockers": [
+        {
+          "reason": "已实际复现原native实验版本观察漏analysis.js；未改核心/旧登记",
+          "owner": "C原研究实验版本责任线；原DTL08证据交接",
+          "releaseCondition": "原owner在预算/路径门禁内纳真实依赖、独立拒绝回归并过准确必要门禁；旧报告仍只读保留，不改写旧登记冒新版本",
+          "blocks": "该入口完整源码版本身份签认；不阻其他固定Git结果复用/日线数学研究"
+        }
+      ],
       "sourceAssets": [
         "V6_BO/src/core/native-strategy-experiment.js",
         "V6_BO/src/core/unified-strategy-project.js",
         "V6_BO/src/core/research-workspace-store.js",
-        "V6_BO/scripts/unified-strategy-project.js"
+        "V6_BO/scripts/unified-strategy-project.js",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-analysis-comment.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-analysis-comment.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-myrules-comment-control.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-myrules-comment-control.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-source-identity-audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/SOURCE_IDENTITY_AUDIT.md"
       ],
       "evidence": [
-        "E-D06"
+        "E-D06",
+        "E-SOURCE-IDENTITY-AUDIT"
       ],
       "knownLimits": [
-        "原统一实验/研究工作台可复用；不等于采集到学习的全生产链已经按历史时钟接通。"
+        "原统一实验/研究工作台可复用；不等于采集到学习的全生产链已经按历史时钟接通。",
+        "原native实验sourceObservation漏analysis.js，副本注释变化新进程仍同ID复用；原C版本owner未修，不能签完整依赖身份或伪称行为退化"
       ],
       "nextExecutable": "沿原统一入口绑定一次明确数据、版本、配置的隔离运行，并逐环节保留原接线/未接线状态。",
       "acceptanceConditions": [
@@ -1619,14 +1667,21 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "原实验身份/参数/数据/环境已有；新增本地Git源码重建与固定身份验证程序可执行，原692文件指纹实际核对成功；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎",
-      "experimentStatus": "事后重建b25原692文件/7726679字节源码身份匹配原压力、容量模型和污染4门禁；原up-1000同输入投影复现matched。其余全实验跨环境结果复现未逐项完成；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对；四ambient组合保持同输入/同原投影，工具/源码692/环境/退出后资源已保存；形态public与私有oracle身份分层",
+      "experimentStatus": "事后重建b25原692文件/7726679字节源码身份匹配原压力、容量模型和污染4门禁；原up-1000同输入投影复现matched。其余全实验跨环境结果复现未逐项完成；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对；四ambient组合保持同输入/同原投影，工具/源码692/环境/退出后资源已保存；形态public与私有oracle身份分层；另三fresh进程原API实际复现analysis注释身份漏观测/已覆盖myrules拒绝控制；只交原C，不签完整版本闭包",
       "dataStatus": {
         "status": "本批源码/输入/参数/范围/环境身份可追溯",
         "scope": "源码以本地Git b25事后重建核对，容量脚本38b8及原压力驱动1a729可恢复；不是虚构当时未采集HEAD",
         "missing": [],
         "blocksAll80": false
       },
-      "externalBlockers": [],
+      "externalBlockers": [
+        {
+          "reason": "已实际复现原native实验版本观察漏analysis.js；未改核心/旧登记",
+          "owner": "C原研究实验版本责任线；原DTL08证据交接",
+          "releaseCondition": "原owner在预算/路径门禁内纳真实依赖、独立拒绝回归并过准确必要门禁；旧报告仍只读保留，不改写旧登记冒新版本",
+          "blocks": "该入口完整源码版本身份签认；不阻其他固定Git结果复用/日线数学研究"
+        }
+      ],
       "sourceAssets": [
         "V6_BO/src/core/native-strategy-experiment.js",
         "V6_BO/src/core/unified-run-audit.js",
@@ -1683,7 +1738,23 @@
         "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline.stdout.log",
         "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-child.cjs",
         "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore.py",
-        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive.py"
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive.py",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-analysis-comment.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-analysis-comment.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-myrules-comment-control.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-myrules-comment-control.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-source-identity-audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/SOURCE_IDENTITY_AUDIT.md",
+        "V6_BO/docs/validation/digital-twin-20261211/integration-1021-stage-07b.json"
       ],
       "evidence": [
         "E-D06",
@@ -1702,7 +1773,9 @@
         "E-AMBIENT-VERIFICATION",
         "E-CLOCK-REVIEW",
         "E-KNOWLEDGE-ARCHIVE",
-        "E-KNOWLEDGE-RECOVERY"
+        "E-KNOWLEDGE-RECOVERY",
+        "E-SOURCE-IDENTITY-AUDIT",
+        "E-CI-1021-07"
       ],
       "knownLimits": [
         "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。",
@@ -1711,7 +1784,8 @@
         "继承包固定e10源码与原CI通过行，证明限原临时合成夹具；不代真实生产恢复/所有信号保护/全环境或复合故障，A/C原owner保留。",
         "本次固定准确CI源码与通过行可追溯，并复用指定确定性夹具；未重跑历史市场或跨环境/全部输入复现，未独立记录原runner完整硬件环境。",
         "ambient原始计数字段包含报告自读各1，不能当纯业务调用次数；源码/环境可追溯不等于全部实验跨机性能一致。",
-        "692文件身份仅覆盖声明的实现清单，不等于所有间接依赖完整运行时闭包；不得据此认证未列入的间接模块。"
+        "692文件身份仅覆盖声明的实现清单，不等于所有间接依赖完整运行时闭包；不得据此认证未列入的间接模块。",
+        "原native实验sourceObservation漏analysis.js，副本注释变化新进程仍同ID复用；原C版本owner未修，不能签完整依赖身份或伪称行为退化"
       ],
       "nextExecutable": "复用本批源码/参数/输入/结果身份与原确定性断言；跨环境和全部长实验的完整恢复可复现仍按具体缺口补证，不能由保存文件代签。",
       "acceptanceConditions": [
@@ -2335,11 +2409,11 @@
       "originalNumber": "16",
       "title": "高开低走与竞价失效",
       "owner": "DTL（隔离实验）",
-      "taskState": "未开始",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "taskState": "执行中",
+      "engineeringStatus": "直接复用六原日线谓词/默认门槛，early fresh/closed入口资格不足保留不可评；未改正式策略或新建检测器",
+      "experimentStatus": "原120归档逐前缀720状态已运行；Node0/独立Fraction1：11/18射击之星1状态＋38传播差异保留，其他5谓词未报差异；已给中文数值边界解释，未调阈值/重跑",
       "dataStatus": {
-        "status": "未核实",
+        "status": "单股OHLCV及旧五期标签可用；竞价/分钟/资金/历史限幅身份不足",
         "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
         "missing": [],
         "blocksAll80": false
@@ -2348,27 +2422,50 @@
       "sourceAssets": [
         "V6_BO/src/core/research-order-session-rules.js",
         "V6_BO/src/core/market-mechanism-risk.js",
-        "V6_BO/src/core/research-workspace-analytics.js"
+        "V6_BO/src/core/research-workspace-analytics.js",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent-run.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-boundary-review.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-preflight-v0.py.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-preflight.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review.md",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.py"
       ],
       "evidence": [
-        "E-DATA"
+        "E-DATA",
+        "E-RISK-PATTERN-REVIEW"
       ],
       "knownLimits": [
-        "日线不能还原盘中路径、竞价先后和通知时延；分钟/逐笔缺口只阻对应日内结论，不阻日线实验。"
+        "日线不能还原盘中路径、竞价先后和通知时延；分钟/逐笔缺口只阻对应日内结论，不阻日线实验。",
+        "原JS射击匹配3 vs精确4，独验非全绿；未知/零命中/原失败保持。不认证竞价失效、分钟路径、主力意图、真实交易或市场全景"
       ],
-      "nextExecutable": "先完成同窗口日线可支持的开收盘/形态条件统计；分钟级路径/延迟只在有对应原始时点后验证。",
+      "nextExecutable": "复用本批实际结果/39差异和边界说明；独立验证数值语义后才能讨论候选，正式策略不动。资金/竞价/分钟及历史证券资格不足只阻对应结论。",
       "acceptanceConditions": [
         {
           "id": "16.a",
           "requirement": "研究强竞价后开盘快速转弱",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "有限日线研究已运行但保独立边界失败；整条件未验收",
+          "evidence": [
+            "E-RISK-PATTERN-REVIEW"
+          ]
         },
         {
           "id": "16.b",
           "requirement": "分析竞价信号有效窗口和失败特征",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "有限日线研究已运行但保独立边界失败；整条件未验收",
+          "evidence": [
+            "E-RISK-PATTERN-REVIEW"
+          ]
         }
       ],
       "wholeItemAccepted": false
@@ -2378,11 +2475,11 @@
       "originalNumber": "17",
       "title": "冲高回落与突破失败",
       "owner": "DTL（隔离实验）",
-      "taskState": "未开始",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "taskState": "执行中",
+      "engineeringStatus": "直接复用六原日线谓词/默认门槛，early fresh/closed入口资格不足保留不可评；未改正式策略或新建检测器",
+      "experimentStatus": "原120归档逐前缀720状态已运行；Node0/独立Fraction1：11/18射击之星1状态＋38传播差异保留，其他5谓词未报差异；已给中文数值边界解释，未调阈值/重跑",
       "dataStatus": {
-        "status": "未核实",
+        "status": "单股OHLCV及旧五期标签可用；竞价/分钟/资金/历史限幅身份不足",
         "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
         "missing": [],
         "blocksAll80": false
@@ -2392,21 +2489,42 @@
         "V6_BO/src/core/observed-market-regime.js",
         "V6_BO/src/core/market-regime.js",
         "V6_BO/src/core/market-mechanism-risk.js",
-        "V6_BO/src/core/sector-h5-market-regime-stress.js"
+        "V6_BO/src/core/sector-h5-market-regime-stress.js",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent-run.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-boundary-review.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-preflight-v0.py.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-preflight.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review.md",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.py"
       ],
       "evidence": [
-        "E-DATA"
+        "E-DATA",
+        "E-RISK-PATTERN-REVIEW"
       ],
       "knownLimits": [
-        "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。"
+        "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。",
+        "原JS射击匹配3 vs精确4，独验非全绿；未知/零命中/原失败保持。不认证竞价失效、分钟路径、主力意图、真实交易或市场全景"
       ],
-      "nextExecutable": "定位与本原条款相符的合法日线/环境证据，预定范围/基准后用原研究函数计算；日内结论另列。",
+      "nextExecutable": "复用本批实际结果/39差异和边界说明；独立验证数值语义后才能讨论候选，正式策略不动。资金/竞价/分钟及历史证券资格不足只阻对应结论。",
       "acceptanceConditions": [
         {
           "id": "17.a",
           "requirement": "研究放量冲高回落、假突破、诱多、价格资金背离",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "有限日线研究已运行但保独立边界失败；整条件未验收",
+          "evidence": [
+            "E-RISK-PATTERN-REVIEW"
+          ]
         }
       ],
       "wholeItemAccepted": false
@@ -2601,11 +2719,11 @@
       "originalNumber": "22",
       "title": "缩量反弹与放量暴跌",
       "owner": "DTL（隔离实验）",
-      "taskState": "未开始",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "taskState": "执行中",
+      "engineeringStatus": "直接复用六原日线谓词/默认门槛，early fresh/closed入口资格不足保留不可评；未改正式策略或新建检测器",
+      "experimentStatus": "原120归档逐前缀720状态已运行；Node0/独立Fraction1：11/18射击之星1状态＋38传播差异保留，其他5谓词未报差异；已给中文数值边界解释，未调阈值/重跑",
       "dataStatus": {
-        "status": "未核实",
+        "status": "单股OHLCV及旧五期标签可用；竞价/分钟/资金/历史限幅身份不足",
         "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
         "missing": [],
         "blocksAll80": false
@@ -2615,27 +2733,50 @@
         "V6_BO/src/core/observed-market-regime.js",
         "V6_BO/src/core/market-regime.js",
         "V6_BO/src/core/market-mechanism-risk.js",
-        "V6_BO/src/core/sector-h5-market-regime-stress.js"
+        "V6_BO/src/core/sector-h5-market-regime-stress.js",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent-run.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-boundary-review.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-preflight-v0.py.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-preflight.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review.md",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.py"
       ],
       "evidence": [
-        "E-DATA"
+        "E-DATA",
+        "E-RISK-PATTERN-REVIEW"
       ],
       "knownLimits": [
-        "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。"
+        "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。",
+        "原JS射击匹配3 vs精确4，独验非全绿；未知/零命中/原失败保持。不认证竞价失效、分钟路径、主力意图、真实交易或市场全景"
       ],
-      "nextExecutable": "定位与本原条款相符的合法日线/环境证据，预定范围/基准后用原研究函数计算；日内结论另列。",
+      "nextExecutable": "复用本批实际结果/39差异和边界说明；独立验证数值语义后才能讨论候选，正式策略不动。资金/竞价/分钟及历史证券资格不足只阻对应结论。",
       "acceptanceConditions": [
         {
           "id": "22.a",
           "requirement": "研究量价结构",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "有限日线研究已运行但保独立边界失败；整条件未验收",
+          "evidence": [
+            "E-RISK-PATTERN-REVIEW"
+          ]
         },
         {
           "id": "22.b",
           "requirement": "区分弱反弹、趋势修复、风险释放和真实反转",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "有限日线研究已运行但保独立边界失败；整条件未验收",
+          "evidence": [
+            "E-RISK-PATTERN-REVIEW"
+          ]
         }
       ],
       "wholeItemAccepted": false
@@ -3183,6 +3324,12 @@
           "owner": "C原研究/native入口数据准入责任线；#168/7617497900",
           "releaseCondition": "原owner修复质量/修订门禁，保留EOD、legacy、gap和独立通道并通过准确必要门禁",
           "blocks": "该native入口质量准入签认；不阻其他日线数学研究或原paper-replay已修边界"
+        },
+        {
+          "reason": "已实际复现原native实验版本观察漏analysis.js；未改核心/旧登记",
+          "owner": "C原研究实验版本责任线；原DTL08证据交接",
+          "releaseCondition": "原owner在预算/路径门禁内纳真实依赖、独立拒绝回归并过准确必要门禁；旧报告仍只读保留，不改写旧登记冒新版本",
+          "blocks": "该入口完整源码版本身份签认；不阻其他固定Git结果复用/日线数学研究"
         }
       ],
       "sourceAssets": [
@@ -3206,7 +3353,22 @@
         "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py",
         "V6_BO/docs/validation/digital-twin-20261211/CLOCK_REVIEW.md",
         "V6_BO/docs/validation/digital-twin-20261211/clock-review-revision.json",
-        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-v1.py.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-v1.py.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-analysis-comment.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-analysis-comment.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-myrules-comment-control.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-myrules-comment-control.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-source-identity-audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/SOURCE_IDENTITY_AUDIT.md"
       ],
       "evidence": [
         "E-ARCHIVED-REPORT",
@@ -3216,14 +3378,16 @@
         "E-NATIVE-CLOCK-RUN",
         "E-NATIVE-CLOCK-HANDOFF",
         "E-NATIVE-CLOCK-REPORT",
-        "E-CLOCK-REVIEW"
+        "E-CLOCK-REVIEW",
+        "E-SOURCE-IDENTITY-AUDIT"
       ],
       "knownLimits": [
         "原统一比较覆盖四原生系统且不授权排名/晋级；不能称全部正式/研究策略公平实绩。原未认证/unknown样本不当失败或合法零。",
         "原17 pass/28 fail是条件状态，不是成功选股/失败信号；research36的100子条件不是100策略。134行相关嵌套，不是134独立样本或共振票数。",
         "原codeVersion.commit=null，仅指纹可追溯，不能冒已知Git提交；原knownAt/recordedAt保留，不能回填历史交易日已知。",
         "GPT/Python是原测试式明确合成独立上下文，不是模型真实运行/市场因子；坏OHLC不一刀切抑制它们，原native内部纸面replay指标未复制或评价。",
-        "692文件身份仅覆盖声明的实现清单，不等于所有间接依赖完整运行时闭包；不得据此认证未列入的间接模块。"
+        "692文件身份仅覆盖声明的实现清单，不等于所有间接依赖完整运行时闭包；不得据此认证未列入的间接模块。",
+        "原native实验sourceObservation漏analysis.js，副本注释变化新进程仍同ID复用；原C版本owner未修，不能签完整依赖身份或伪称行为退化"
       ],
       "nextExecutable": "原C/root处理已交接的数据准入缺口，DTL保留反例与旧正控制；全策略研究按原版本/条件继续，不把总体unknown写成坏bar已拒。",
       "acceptanceConditions": [
@@ -4178,7 +4342,24 @@
         "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-independent.json",
         "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-run-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-publication.json",
-        "V6_BO/docs/validation/digital-twin-20261211/PATTERN_COOBSERVATION.md"
+        "V6_BO/docs/validation/digital-twin-20261211/PATTERN_COOBSERVATION.md",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent-run.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-boundary-review.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-preflight-v0.py.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-preflight.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review.md",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.py"
       ],
       "evidence": [
         "E-EVAL",
@@ -4195,7 +4376,8 @@
         "E-NATIVE-PATTERN-INDEPENDENT",
         "E-NATIVE-PATTERN-RUN",
         "E-COOBSERVATION",
-        "E-COOBSERVATION-ORACLE"
+        "E-COOBSERVATION-ORACLE",
+        "E-RISK-PATTERN-REVIEW"
       ],
       "knownLimits": [
         "原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。",
@@ -4312,10 +4494,28 @@
         "V6_BO/src/core/sample-quality.js",
         "V6_BO/src/core/pick-producer-freeze.js",
         "V6_BO/src/core/pick-review-diagnostics.js",
-        "V6_BO/src/core/research-workspace-analytics.js"
+        "V6_BO/src/core/research-workspace-analytics.js",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent-run.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-boundary-review.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-preflight-v0.py.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-preflight.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review.md",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.py"
       ],
       "evidence": [
-        "E-EVAL"
+        "E-EVAL",
+        "E-RISK-PATTERN-REVIEW"
       ],
       "knownLimits": [
         "原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。"
@@ -4684,9 +4884,28 @@
         "V6_BO/src/core/intelligence-evolution.js",
         "V6_BO/src/core/research-knowledge-index.js",
         "V6_BO/src/core/factor-shadow-evolution.js",
-        "V6_BO/src/core/factor-shadow-candidate-proposer.js"
+        "V6_BO/src/core/factor-shadow-candidate-proposer.js",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent-run.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-boundary-review.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-preflight-v0.py.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-preflight.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review.md",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.py"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-RISK-PATTERN-REVIEW"
+      ],
       "knownLimits": [
         "持久知识/候选/影子学习已有原组件；文字总结不是有效学习，单日/单次极端不得自动改正式策略。"
       ],
@@ -5431,10 +5650,26 @@
         "V6_BO/src/core/intelligence-evolution.js",
         "V6_BO/src/core/research-knowledge-index.js",
         "V6_BO/src/core/factor-shadow-evolution.js",
-        "V6_BO/src/core/factor-shadow-candidate-proposer.js"
+        "V6_BO/src/core/factor-shadow-candidate-proposer.js",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-analysis-comment.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-analysis-comment.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-myrules-comment-control.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-myrules-comment-control.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-source-identity-audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/SOURCE_IDENTITY_AUDIT.md"
       ],
       "evidence": [
-        "E-EVAL"
+        "E-EVAL",
+        "E-SOURCE-IDENTITY-AUDIT"
       ],
       "knownLimits": [
         "持久知识/候选/影子学习已有原组件；文字总结不是有效学习，单日/单次极端不得自动改正式策略。"
@@ -5716,6 +5951,12 @@
           "owner": "C原研究/native入口数据准入责任线；#168/7617497900",
           "releaseCondition": "原owner修复质量/修订门禁，保留EOD、legacy、gap和独立通道并通过准确必要门禁",
           "blocks": "该native入口质量准入签认；不阻其他日线数学研究或原paper-replay已修边界"
+        },
+        {
+          "reason": "已实际复现原native实验版本观察漏analysis.js；未改核心/旧登记",
+          "owner": "C原研究实验版本责任线；原DTL08证据交接",
+          "releaseCondition": "原owner在预算/路径门禁内纳真实依赖、独立拒绝回归并过准确必要门禁；旧报告仍只读保留，不改写旧登记冒新版本",
+          "blocks": "该入口完整源码版本身份签认；不阻其他固定Git结果复用/日线数学研究"
         }
       ],
       "sourceAssets": [
@@ -5734,18 +5975,35 @@
         "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py",
         "V6_BO/docs/validation/digital-twin-20261211/CLOCK_REVIEW.md",
         "V6_BO/docs/validation/digital-twin-20261211/clock-review-revision.json",
-        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-v1.py.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-v1.py.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-analysis-comment.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-analysis-comment.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-myrules-comment-control.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-myrules-comment-control.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-source-identity-audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/SOURCE_IDENTITY_AUDIT.md"
       ],
       "evidence": [
         "E-NATIVE-CLOCK-AUDIT",
         "E-NATIVE-CLOCK-RUN",
         "E-NATIVE-CLOCK-HANDOFF",
         "E-NATIVE-CLOCK-REPORT",
-        "E-CLOCK-REVIEW"
+        "E-CLOCK-REVIEW",
+        "E-SOURCE-IDENTITY-AUDIT"
       ],
       "knownLimits": [
         "本线researchOnly/canTrade=false/canNotify=false/rankingAuthorized=false/autoPromotion=false；不直接升级正式策略或拓权。",
-        "39a/#1021旧准确绿灯只属于原候选，第四批正常merge后需新准确组合门禁；未合并/未发布，不借旧绿改正式策略。"
+        "39a/#1021旧准确绿灯只属于原候选，第四批正常merge后需新准确组合门禁；未合并/未发布，不借旧绿改正式策略。",
+        "原native实验sourceObservation漏analysis.js，副本注释变化新进程仍同ID复用；原C版本owner未修，不能签完整依赖身份或伪称行为退化"
       ],
       "nextExecutable": "原C/root按既有授权独立审查数据门禁缺口；研究结论/候选另经原验证，不因单窗描述或一组反例自动改策略。",
       "acceptanceConditions": [
@@ -6979,10 +7237,28 @@
         "V6_BO/src/core/unified-run-audit.js",
         "V6_BO/tests/paper-replay-clock.test.js",
         "V6_BO/tests/paper-replay-membership.test.js",
-        "V6_BO/tests/unified-research-input-bounds.test.js"
+        "V6_BO/tests/unified-research-input-bounds.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-analysis-comment.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-analysis-comment.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-myrules-comment-control.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-myrules-comment-control.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-source-identity-audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/SOURCE_IDENTITY_AUDIT.md",
+        "V6_BO/docs/validation/digital-twin-20261211/integration-1021-stage-07b.json"
       ],
       "evidence": [
-        "E-D06"
+        "E-D06",
+        "E-SOURCE-IDENTITY-AUDIT",
+        "E-CI-1021-07"
       ],
       "knownLimits": [
         "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。"
@@ -7052,14 +7328,20 @@
         "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.md",
         "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.py",
         "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
-        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-check.json"
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-check.json",
+        "V6_BO/tests/dtl-evidence-integrity.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/EVIDENCE_REGRESSION.md",
+        "V6_BO/docs/validation/digital-twin-20261211/evidence-integrity-regression-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/evidence-integrity-regression.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/evidence-integrity-regression.stderr.txt"
       ],
       "evidence": [
         "E-GOLDEN-REPORT",
         "E-GOLDEN-RECEIPT",
         "E-GOLDEN-TEST",
         "E-INHERITED-CONTROLS",
-        "E-INHERITED-CONTROLS-REPORT"
+        "E-INHERITED-CONTROLS-REPORT",
+        "E-EVIDENCE-REGRESSION"
       ],
       "knownLimits": [
         "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。",
@@ -7141,8 +7423,8 @@
       "title": "自动回归场景库",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎",
-      "experimentStatus": "实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对",
+      "engineeringStatus": "原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎；新增证据完整性回归沿原full-regression自动发现，无新workflow",
+      "experimentStatus": "实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对；原Node spec定向1/1、零市场/压力重跑；准确新完整CI另取，不把档案通过冒独立实验全绿",
       "dataStatus": {
         "status": "本批3个已封存合成扫描样本可自动复用",
         "scope": "来自原baseline；合成涨/跌/真实准入拒绝三个100股小场景，不是实际历史全市场样本",
@@ -7185,7 +7467,12 @@
         "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.md",
         "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.py",
         "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
-        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-check.json"
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-check.json",
+        "V6_BO/tests/dtl-evidence-integrity.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/EVIDENCE_REGRESSION.md",
+        "V6_BO/docs/validation/digital-twin-20261211/evidence-integrity-regression-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/evidence-integrity-regression.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/evidence-integrity-regression.stderr.txt"
       ],
       "evidence": [
         "E-SCAN-REPORT",
@@ -7199,7 +7486,8 @@
         "E-GOLDEN-RECEIPT",
         "E-GOLDEN-TEST",
         "E-INHERITED-CONTROLS",
-        "E-INHERITED-CONTROLS-REPORT"
+        "E-INHERITED-CONTROLS-REPORT",
+        "E-EVIDENCE-REGRESSION"
       ],
       "knownLimits": [
         "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。",
@@ -7262,9 +7550,34 @@
         "V6_BO/src/core/unified-run-audit.js",
         "V6_BO/tests/paper-replay-clock.test.js",
         "V6_BO/tests/paper-replay-membership.test.js",
-        "V6_BO/tests/unified-research-input-bounds.test.js"
+        "V6_BO/tests/unified-research-input-bounds.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-analysis-comment.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-analysis-comment.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-myrules-comment-control.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-myrules-comment-control.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-source-identity-audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/SOURCE_IDENTITY_AUDIT.md",
+        "V6_BO/docs/validation/digital-twin-20261211/integration-1021-stage-07b.json",
+        "V6_BO/tests/dtl-evidence-integrity.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/EVIDENCE_REGRESSION.md",
+        "V6_BO/docs/validation/digital-twin-20261211/evidence-integrity-regression-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/evidence-integrity-regression.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/evidence-integrity-regression.stderr.txt"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-SOURCE-IDENTITY-AUDIT",
+        "E-CI-1021-07",
+        "E-EVIDENCE-REGRESSION"
+      ],
       "knownLimits": [
         "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。"
       ],
@@ -7421,7 +7734,24 @@
         "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-independent.json",
         "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-run-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-publication.json",
-        "V6_BO/docs/validation/digital-twin-20261211/PATTERN_COOBSERVATION.md"
+        "V6_BO/docs/validation/digital-twin-20261211/PATTERN_COOBSERVATION.md",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent-run.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-boundary-review.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-preflight-v0.py.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-preflight.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review.md",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.py"
       ],
       "evidence": [
         "E-DTL-52",
@@ -7465,7 +7795,8 @@
         "E-NATIVE-PATTERN-INDEPENDENT",
         "E-NATIVE-PATTERN-RUN",
         "E-COOBSERVATION",
-        "E-COOBSERVATION-ORACLE"
+        "E-COOBSERVATION-ORACLE",
+        "E-RISK-PATTERN-REVIEW"
       ],
       "knownLimits": [
         "DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。",
@@ -8127,7 +8458,45 @@
         "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-baseline.stdout.log",
         "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore-child.cjs",
         "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore.py",
-        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive.py"
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive.py",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-analysis-comment.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-analysis-comment.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-myrules-comment-control.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-myrules-comment-control.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-source-identity-audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/SOURCE_IDENTITY_AUDIT.md",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent-run.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-boundary-review.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-preflight-v0.py.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-preflight.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review.md",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.py",
+        "V6_BO/docs/validation/digital-twin-20261211/integration-1021-stage-07b.json",
+        "V6_BO/tests/dtl-evidence-integrity.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/EVIDENCE_REGRESSION.md",
+        "V6_BO/docs/validation/digital-twin-20261211/evidence-integrity-regression-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/evidence-integrity-regression.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/evidence-integrity-regression.stderr.txt"
       ],
       "evidence": [
         "E-DTL-52",
@@ -8168,7 +8537,11 @@
         "E-COOBSERVATION",
         "E-COOBSERVATION-ORACLE",
         "E-KNOWLEDGE-ARCHIVE",
-        "E-KNOWLEDGE-RECOVERY"
+        "E-KNOWLEDGE-RECOVERY",
+        "E-SOURCE-IDENTITY-AUDIT",
+        "E-RISK-PATTERN-REVIEW",
+        "E-CI-1021-07",
+        "E-EVIDENCE-REGRESSION"
       ],
       "knownLimits": [
         "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。",
@@ -8327,13 +8700,47 @@
         "V6_BO/scripts/unified-strategy-project.js",
         "V6_BO/docs/validation/digital-twin-20261211/CLOCK_REVIEW.md",
         "V6_BO/docs/validation/digital-twin-20261211/clock-review-revision.json",
-        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-v1.py.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-v1.py.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-analysis-comment.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-analysis-comment.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-myrules-comment-control.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-myrules-comment-control.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-source-identity-audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/SOURCE_IDENTITY_AUDIT.md",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent-run.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-boundary-review.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-preflight-v0.py.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-preflight.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review.md",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.py"
       ],
       "evidence": [
         "E-DTL-52",
         "E-DTL-PR",
         "E-DTL-INTEGRATION",
-        "E-CLOCK-REVIEW"
+        "E-CLOCK-REVIEW",
+        "E-SOURCE-IDENTITY-AUDIT",
+        "E-RISK-PATTERN-REVIEW"
       ],
       "knownLimits": [
         "DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。"
@@ -8687,7 +9094,7 @@
     "receiptPath": "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
     "receiptSha256": "1e13f09d036c5350c8b51842948478f1d672d41e77db19e87dc732f6d5026399",
     "checkPath": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
-    "checkSha256": "625166a4f1550cdbd80fc370497373922722fb4fa73f0fc7310ff4d7a8055fce",
+    "checkSha256": "15dad5dbd9b215c80194b2a07289e61691da5905c00dec3b54e20b9fb32fcae6",
     "interpretation": "本地Git事后重建身份验证，非市场重算、非未记录运行时HEAD、非已远端永久保存；无需AI会员调用仅限本批已核程序，长期主机和合法供数仍DAT/C/OPS。"
   },
   "goldenScenarioRegression": {
@@ -8980,6 +9387,10 @@
       {
         "path": "V6_BO/docs/validation/digital-twin-20261211/verify-notification-flood.py",
         "sha256": "47120a668039a7d959e15683a8f14960aa0392cf05f4350341b561dd03d7a559"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/integration-1021-stage-07b.json",
+        "sha256": "8dc5d8b7e784fdbf4672c1829e9a13fbed74a4f1531c6e2eb1109fe2a2ee278b"
       }
     ],
     "integration": {
@@ -11459,5 +11870,187 @@
     "newTrainingRuns": 0,
     "independentMatureFormalEffectSamples": 0,
     "meaning": "真实封存unknown结论＋合成编辑生命周期；两派生诊断原字节可恢复，本机已验，不代跨主机迁移或学习效果"
+  },
+  "sourceIdentityAudit": {
+    "bindings": [
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-analysis-comment.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-analysis-comment.stdout.log",
+        "sha256": "f0d707a7e10e00541ed712782c76ee739b92b9ad2a9b78479236277991ab9647"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-baseline.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-baseline.stdout.log",
+        "sha256": "696080d55bf3a5307f295463c7dec485a7838e94936417e73ef7e9f994ac3862"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-myrules-comment-control.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-myrules-comment-control.stdout.log",
+        "sha256": "67537c39bd28d53bb21efee730c9d53067e277fdcbbfb0764aa98980206f6027"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-plan.json",
+        "sha256": "a0ebd158df17297772e9d0d9551f68b630e2b2d042fcf13511585e574cd11ab0"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-result.json",
+        "sha256": "f9c4b385195bc63ca3fe351b125a68cb178aa90ec86b5fa818d0ae5bfe34dfc0"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-baseline-run-receipt.json",
+        "sha256": "e6b15fe6bb860c2359706abcac5443bf91396319bd82ee21f15c2db934dfd12f"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-child.cjs",
+        "sha256": "7489db87b1a3e6e0559eb9f8e682f253d92891caec411577cb08129f1aa78982"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-independent.json",
+        "sha256": "3a9b28df01afa308b95f5a2181cb29c6fbaee357c32d7f316ca737e3a869f78f"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit-publication.json",
+        "sha256": "f45dced5a4fcc71e03f1c01059bc671b442ef7c6c335220e22c1493082c0a851"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/source-identity-audit.py",
+        "sha256": "4d8e8a8b9d080d102cfc321a7bb0d6f0e3534f5a33496b999c3b0cc0b59fab18"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/verify-source-identity-audit.py",
+        "sha256": "e719f60c7427e0bd844f6b1bdee688d80d1d25fd3636a3712c9940ae2d65d779"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/SOURCE_IDENTITY_AUDIT.md",
+        "sha256": "b0999c09c7953313eca35638cf1e63126a30af2026e8387ab365288a1b0dfd91"
+      }
+    ],
+    "sourceCommit": "47bc3e4e3c0c8d7b315d8cd0f853b9ddd904a983",
+    "cases": 3,
+    "analysisObservationGapReproduced": true,
+    "coveredMyrulesChangeRejected": true,
+    "coreFixed": false,
+    "owner": "C原研究实验版本责任线",
+    "meaning": "副本仅注释变化仍复用旧身份；不证明行为/输出/收益退化，原repo未改"
+  },
+  "riskPatternStudy": {
+    "bindings": [
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent-run.json",
+        "sha256": "0bccb3f02d94b3fecfe5fa80fee6c021b1a9028d31f4f859c6c32255baf788ce"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.json",
+        "sha256": "9d2af47d98cee64ba4e8264e9781f53bd3272764b0fa1f9272e2ac106df352be"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.stdout.log",
+        "sha256": "8b6012b51b8736c4885bf83d574fa518c0247935c43451c9205c58424a206f98"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-plan.json",
+        "sha256": "0d1ae19697aa1760674caa417aebf5744b3b1b2a2bcd95e71c9d1e1c26b02bf9"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-result.json",
+        "sha256": "6c9bfd77e313928c11cc47544d2e227f9e5e70b244ae5d29b94b1cd7ac951e78"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-run-receipt.json",
+        "sha256": "4c9d6d321a942bbd8283686259de9c1fe5844718b4f7f3fd46732b4cf92b0e4f"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.md",
+        "sha256": "68a1b1386c7ee86357f7e4863d963e784469339e89a49e582aca8dea7d655d86"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline.stdout.log",
+        "sha256": "63738ae93b4a6ad3894aab2d8a5ca37608f10478e012a618a4dabd3e20933bc5"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-boundary-review.json",
+        "sha256": "2455253376f1c09c0f1ada704384c47bdc5b330d77cc5b0a1af08f1dae505415"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-preflight-v0.py.gz",
+        "sha256": "9dfa44fb3f54a20f9e30ac16dbc8e0fa39b9819daaec4b7425c49ee648f55d86"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-preflight.json",
+        "sha256": "64dab67b1377a129a61a471064764663e459602bcf27113b3221f73d353ba262"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review-verification.json",
+        "sha256": "52ebf2f2fef874e9a0194f414dc8bfee4049fc6434dd9da3acd2c542309a0d64"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review.md",
+        "sha256": "5732bc189e73b81408167091f8a15a01fdd18f029cb771e524e8a0da71c4868a"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.cjs",
+        "sha256": "c9b44aa114ce915764d8ac0c90277f2c5fd9ee789c44fd3cf295d6165e5b9ade"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.py",
+        "sha256": "82c43965ff680f52a73a3a872198f37819c2583d2764b5c2ebba06392f556c4a"
+      }
+    ],
+    "nodeExitCode": 0,
+    "independentExitCode": 1,
+    "independentState": "differences-preserved",
+    "predicateStateDifferences": 1,
+    "downstreamDifferences": 38,
+    "differenceRecords": 39,
+    "newPriceLabels": 0,
+    "thresholdsOrToleranceChanged": false,
+    "meaning": "六原日线谓词；独立未全通过；保留11/18射击之星binary64与精确分数边界差异，不冒生产策略bug"
+  },
+  "evidenceIntegrityRegression": {
+    "bindings": [
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/EVIDENCE_REGRESSION.md",
+        "sha256": "8f60d7b68d8a03fe85abf0497535e72c473ec93fcc7b7967b57950ef00f40870"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/evidence-integrity-regression-receipt.json",
+        "sha256": "fe4b06809dd4297884223a5208fd1edd99f2fa0f114c286481944162339e13a7"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/evidence-integrity-regression.txt",
+        "sha256": "58fcfabff9ebf731f80e4f68635fb9f8526e4ae4ea17ce21e26c1333da8c626a"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/evidence-integrity-regression.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "V6_BO/tests/dtl-evidence-integrity.test.js",
+        "sha256": "080d27ce0c8db4921d955c7e9cf8dc32d49cb8467394e6bdba6df1ad9faf42f0"
+      }
+    ],
+    "targetStageSourceCommit": "5a7feee172e2f205d17d813981a8208baa1b8acb",
+    "tests": 1,
+    "passed": 1,
+    "failed": 0,
+    "newMarketOrPressureRuns": 0,
+    "meaning": "沿原full-regression自动发现，定向原Node spec1/1；仅档案一致性，不把独立实验失败改为成功；最新完整组合另验"
   }
 }

@@ -262,6 +262,43 @@ def validate(data):
             proc = subprocess.run([sys.executable, str(HERE / helper), '--check'], cwd=REPO, text=True, capture_output=True)
             assert proc.returncode == 0, helper + ': ' + proc.stderr
             assert json.loads(proc.stdout)['verified'] is True
+    integrity_regression = data.get('evidenceIntegrityRegression')
+    if integrity_regression:
+        for artifact in integrity_regression['bindings']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        receipt = json.loads((HERE / 'evidence-integrity-regression-receipt.json').read_text())
+        assert receipt['exitCode'] == 0 and receipt['marketOrPressureRuns'] == 0
+        for name, expected in [('check_acceptance_80.py', receipt['validatorSha256']), ('acceptance-80.json', receipt['inputProjectionSha256'])]:
+            raw = subprocess.check_output(['git', 'show', integrity_regression['targetStageSourceCommit'] + ':' + str((HERE / name).relative_to(REPO))], cwd=REPO)
+            assert hashlib.sha256(raw).hexdigest() == expected
+        for field in ['stdout', 'stderr']:
+            assert hashlib.sha256((REPO / receipt[field]['path']).read_bytes()).hexdigest() == receipt[field]['sha256']
+    risk_patterns = data.get('riskPatternStudy')
+    if risk_patterns:
+        for artifact in risk_patterns['bindings']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        proc = subprocess.run([sys.executable, str(HERE / 'risk-pattern-window.py'), '--check', 'baseline'], cwd=REPO, text=True, capture_output=True)
+        assert proc.returncode == 0, proc.stderr
+        proof = json.loads(proc.stdout)
+        # A successful archive check must preserve the FAILED independent study.
+        assert proof['verified'] is True and proof['independentState'] == 'differences-preserved'
+        boundary = json.loads((HERE / 'risk-pattern-window-boundary-review.json').read_text())
+        independent_run = json.loads((HERE / 'risk-pattern-window-baseline-independent-run.json').read_text())
+        assert boundary['uniquePredicateStateDifferences'] == 1
+        assert boundary['downstreamDifferenceRecords'] == 38 and boundary['differenceRecords'] == 39
+        assert independent_run['exitCode'] == 1
+        assert risk_patterns['nodeExitCode'] == 0 and risk_patterns['independentExitCode'] == 1
+        assert risk_patterns['thresholdsOrToleranceChanged'] is False
+    identity_audit = data.get('sourceIdentityAudit')
+    if identity_audit:
+        for artifact in identity_audit['bindings']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        proc = subprocess.run([sys.executable, str(HERE / 'verify-source-identity-audit.py')], cwd=REPO, text=True, capture_output=True)
+        assert proc.returncode == 0, proc.stderr
+        proof = json.loads(proc.stdout)
+        assert proof['analysisCommentIdentityGap'] is True and proof['coveredMyrulesCommentRejected'] is True
+        assert proof['behaviorRegressionEstablished'] is False and proof['coreFixed'] is False
+        assert proof['newNodeRuns'] == proof['newStrategyRuns'] == 0
     knowledge = data.get('knowledgeArchiveStudy')
     if knowledge:
         for artifact in knowledge['bindings']:
