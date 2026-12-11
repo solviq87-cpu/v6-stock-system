@@ -700,6 +700,18 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-review.json",
       "kind": "保存结果独立整数时间/状态复核",
       "summary": "9控制/7时间关系重算一致，saved0/skipped1非保存成功，旧缓存哈希/inode/权限不变，风险准入差1/租约归零；旧前置错误0业务保留"
+    },
+    {
+      "id": "E-SHALLOW-GIT-FIX",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/SHALLOW_GIT_EVIDENCE.md",
+      "kind": "实际浅克隆离线修复/非市场重算",
+      "summary": "461 depth1原回归失败保留；98b真实depth1加7候选字节、私有Git对象库下原证据与篡改反例2/2，0失败/跳过/取消。自包含2103对象包不借本机ODB，不改workflow/原断言或旧回执。"
+    },
+    {
+      "id": "E-PRIVATE-PERSISTENCE-FOLLOWUP",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/private-evidence-followup-persistence.json",
+      "kind": "已观察个人私有Library附件元数据",
+      "summary": "28成员/1636058B/SHA b0d0b13d…；本地逐成员往返与服务大小/摘要相符、fileAccess确认/无共享/附件读回。未下载解包或跨机/生产恢复验证，不发布私有Page/文件ID。"
     }
   ],
   "knownData": [
@@ -1971,7 +1983,8 @@
         "V6_BO/docs/validation/digital-twin-20261211/SOURCE_IDENTITY_AUDIT.md",
         "V6_BO/docs/validation/digital-twin-20261211/integration-1021-stage-07b.json",
         "V6_BO/docs/validation/digital-twin-20261211/execution-version-metadata-audit.json",
-        "V6_BO/docs/validation/digital-twin-20261211/EXECUTION_VERSION_METADATA_AUDIT.md"
+        "V6_BO/docs/validation/digital-twin-20261211/EXECUTION_VERSION_METADATA_AUDIT.md",
+        "V6_BO/docs/validation/digital-twin-20261211/SHALLOW_GIT_EVIDENCE.md"
       ],
       "evidence": [
         "E-D06",
@@ -1994,7 +2007,8 @@
         "E-SOURCE-IDENTITY-AUDIT",
         "E-CI-1021-07",
         "E-VERSION-METADATA-AUDIT",
-        "E-VERSION-METADATA-DATA"
+        "E-VERSION-METADATA-DATA",
+        "E-SHALLOW-GIT-FIX"
       ],
       "knownLimits": [
         "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。",
@@ -8202,8 +8216,8 @@
       "title": "自动回归场景库",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎；新增证据完整性回归沿原full-regression自动发现，无新workflow",
-      "experimentStatus": "实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对；原Node spec定向1/1、零市场/压力重跑；准确新完整CI另取，不把档案通过冒独立实验全绿；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果",
+      "engineeringStatus": "原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎；新增证据完整性回归沿原full-regression自动发现，无新workflow；CI浅clone缺历史Git已独立离线修复，原断言不减，自包含2103对象/8.51MiB包及私有库准备器；新实际depth1两个回归通过，最终远端新组合另验。",
+      "experimentStatus": "实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对；原Node spec定向1/1、零市场/压力重跑；准确新完整CI另取，不把档案通过冒独立实验全绿；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果；原461全量新增证据回归失败、1原PowerShell环境skip保留，不冒新成功；真实depth1源缺对象原失败与修后2/2分列，无市场/压力重算。",
       "dataStatus": {
         "status": "本批3个已封存合成扫描样本可自动复用",
         "scope": "来自原baseline；合成涨/跌/真实准入拒绝三个100股小场景，不是实际历史全市场样本",
@@ -8254,7 +8268,8 @@
         "V6_BO/docs/validation/digital-twin-20261211/evidence-integrity-regression.stderr.txt",
         "V6_BO/docs/validation/digital-twin-20261211/CACHE_LIFECYCLE_INHERITED.md",
         "V6_BO/docs/validation/digital-twin-20261211/cache-lifecycle-inherited.json",
-        "V6_BO/docs/validation/digital-twin-20261211/cache-lifecycle-inherited.py"
+        "V6_BO/docs/validation/digital-twin-20261211/cache-lifecycle-inherited.py",
+        "V6_BO/docs/validation/digital-twin-20261211/SHALLOW_GIT_EVIDENCE.md"
       ],
       "evidence": [
         "E-SCAN-REPORT",
@@ -8271,7 +8286,8 @@
         "E-INHERITED-CONTROLS-REPORT",
         "E-EVIDENCE-REGRESSION",
         "E-CACHE-LIFECYCLE",
-        "E-CACHE-LIFECYCLE-DATA"
+        "E-CACHE-LIFECYCLE-DATA",
+        "E-SHALLOW-GIT-FIX"
       ],
       "knownLimits": [
         "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。",
@@ -9084,7 +9100,9 @@
         "V6_BO/docs/validation/digital-twin-20261211/clean-environment-publication.json",
         "V6_BO/docs/validation/digital-twin-20261211/CLEAN_ENVIRONMENT.md",
         "V6_BO/docs/validation/digital-twin-20261211/execution-version-metadata-audit.json",
-        "V6_BO/docs/validation/digital-twin-20261211/EXECUTION_VERSION_METADATA_AUDIT.md"
+        "V6_BO/docs/validation/digital-twin-20261211/EXECUTION_VERSION_METADATA_AUDIT.md",
+        "V6_BO/docs/validation/digital-twin-20261211/SHALLOW_GIT_EVIDENCE.md",
+        "V6_BO/docs/validation/digital-twin-20261211/private-evidence-followup-persistence.json"
       ],
       "evidence": [
         "E-DATA",
@@ -9098,7 +9116,9 @@
         "E-CLEAN-ENV",
         "E-CLEAN-ENV-RUN",
         "E-VERSION-METADATA-AUDIT",
-        "E-VERSION-METADATA-DATA"
+        "E-VERSION-METADATA-DATA",
+        "E-SHALLOW-GIT-FIX",
+        "E-PRIVATE-PERSISTENCE-FOLLOWUP"
       ],
       "knownLimits": [
         "确定性Node/Python入口不等于会员到期后主机/持久盘/免费额度长期可用；不得承诺未证永久免费。",
@@ -9167,7 +9187,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "原工具/结果/失败/新附件在后批7e4历史与本地新metadata审计可追溯；旧stage按固定Git身份保存",
-      "experimentStatus": "本后批只登记清空环境、剩余实核、50组旧标签分组及metadata审计；原461准确组合门禁/合并状态另核，不拿旧绿灯签新树",
+      "experimentStatus": "本后批只登记清空环境、剩余实核、50组旧标签分组及metadata审计；原461准确组合门禁/合并状态另核，不拿旧绿灯签新树；新私有CI/复合故障28成员已个人owner-only远端保存；服务包大小/SHA匹配、附件读回，不签跨机恢复/常驻。",
       "dataStatus": {
         "status": "本地后批Git资产与具体身份可读；远端/完整恢复状态另核",
         "scope": "本地Git已包含本批原工具/结果/来源身份/回执；旧新压力驱动、污染两轮及RUNBOOK分开保存，远端推送状态另核",
@@ -9327,7 +9347,9 @@
         "V6_BO/docs/validation/digital-twin-20261211/evidence-integrity-regression.txt",
         "V6_BO/docs/validation/digital-twin-20261211/evidence-integrity-regression.stderr.txt",
         "V6_BO/docs/validation/digital-twin-20261211/execution-version-metadata-audit.json",
-        "V6_BO/docs/validation/digital-twin-20261211/EXECUTION_VERSION_METADATA_AUDIT.md"
+        "V6_BO/docs/validation/digital-twin-20261211/EXECUTION_VERSION_METADATA_AUDIT.md",
+        "V6_BO/docs/validation/digital-twin-20261211/SHALLOW_GIT_EVIDENCE.md",
+        "V6_BO/docs/validation/digital-twin-20261211/private-evidence-followup-persistence.json"
       ],
       "evidence": [
         "E-DTL-52",
@@ -9374,7 +9396,9 @@
         "E-CI-1021-07",
         "E-EVIDENCE-REGRESSION",
         "E-VERSION-METADATA-AUDIT",
-        "E-VERSION-METADATA-DATA"
+        "E-VERSION-METADATA-DATA",
+        "E-SHALLOW-GIT-FIX",
+        "E-PRIVATE-PERSISTENCE-FOLLOWUP"
       ],
       "knownLimits": [
         "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。",

@@ -273,7 +273,13 @@ def validate(data):
     integrity_regression = data.get('evidenceIntegrityRegression')
     if integrity_regression:
         for artifact in integrity_regression['bindings']:
-            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+            # The original regression receipt describes its historical test
+            # source. A later preparation fix must not rewrite that receipt.
+            if artifact['path'] == 'V6_BO/tests/dtl-evidence-integrity.test.js':
+                raw = subprocess.check_output(['git', 'show', integrity_regression['targetStageSourceCommit'] + ':' + artifact['path']], cwd=REPO)
+            else:
+                raw = (REPO / artifact['path']).read_bytes()
+            assert hashlib.sha256(raw).hexdigest() == artifact['sha256']
         receipt = json.loads((HERE / 'evidence-integrity-regression-receipt.json').read_text())
         assert receipt['exitCode'] == 0 and receipt['marketOrPressureRuns'] == 0
         for name, expected in [('check_acceptance_80.py', receipt['validatorSha256']), ('acceptance-80.json', receipt['inputProjectionSha256'])]:
