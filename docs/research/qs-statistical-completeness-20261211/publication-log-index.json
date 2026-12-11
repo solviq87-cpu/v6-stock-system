@@ -1,0 +1,41 @@
+{
+  "scope": "QS-CONTRACT-01-synthetic-publication-controls",
+  "items": [
+    {
+      "path": "publication-before-8.txt.gz",
+      "originalBytes": 10463,
+      "sha256": "42c010ce101649edfc0e9ddb39a4a823f09e0ca0780c4a6029f1840420186225",
+      "compressedSha256": "d7fe620b132f0f98b5ea4f77cba649a34730a114471044a13fb731f17458c53f"
+    },
+    {
+      "path": "publication-before-missing-text.txt.gz",
+      "originalBytes": 1121,
+      "sha256": "ed49879c3b163885099e18cce4b215bc1acc8cc044218fd2071e5f7c88e26524",
+      "compressedSha256": "ac56399b71361327dfe544cfd46ebf9fbbd19d320890e9f784c30d2ce8ff27df"
+    },
+    {
+      "path": "contract-after.txt.gz",
+      "originalBytes": 1889,
+      "sha256": "b4d93b73b7b438fafed6e33b1127456fac21b244232722b3ddb60be276a51bd1",
+      "compressedSha256": "8d12279397e83ed0572706ec935f6d49e945a71c7062fc4643d11921bb2528db"
+    },
+    {
+      "path": "publication-after.txt.gz",
+      "originalBytes": 1333,
+      "sha256": "54ef7989569c8089755bca7ce63e95cdcf5485063423f6883be681cd13940b6d",
+      "compressedSha256": "649cd95fc0c8dde6087d332922bfb46894463b02d3f1fb39d7bb345ebd6a4897"
+    },
+    {
+      "path": "contract-node.tap.gz",
+      "originalBytes": 1467,
+      "sha256": "cfaa148e18fa969e163819bc84408d954a92822708392e63efa45ce99a775672",
+      "compressedSha256": "3a862e39b0865719a9f209830501bc31cef428838ece2d41ac41407ce1dfc013"
+    },
+    {
+      "path": "contract-source-check.txt.gz",
+      "originalBytes": 3272,
+      "sha256": "c4cb00b926579e6bf9a4234d5caf2510904a7694e222d5667614db685a9536ba",
+      "compressedSha256": "f1acf164be5d10ff5d83b81bdda197bce3606f61fd5d73e224a97ed42743f7b0"
+    }
+  ]
+}

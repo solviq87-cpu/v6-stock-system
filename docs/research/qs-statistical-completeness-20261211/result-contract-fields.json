@@ -1,0 +1,179 @@
+[
+ {
+  "id": "name",
+  "label": "研究名称",
+  "literal": "同一组日线的波动估计口径比较"
+ },
+ {
+  "id": "purpose",
+  "label": "研究目的",
+  "path": "purpose"
+ },
+ {
+  "id": "object",
+  "label": "研究对象",
+  "path": "source.symbol"
+ },
+ {
+  "id": "source",
+  "label": "数据来源与认证边界",
+  "path": "source"
+ },
+ {
+  "id": "period",
+  "label": "数据统计时间与观察窗口",
+  "path": "sample"
+ },
+ {
+  "id": "updated",
+  "label": "原取得时点与事后计算日期",
+  "path": "clocks"
+ },
+ {
+  "id": "scope",
+  "label": "数据覆盖范围",
+  "path": "coverage.scope"
+ },
+ {
+  "id": "expected",
+  "label": "应有样本数量",
+  "literal": null,
+  "state": "missing",
+  "unit": "根",
+  "reason": "缺完整交易日历，不能把已提供根数当应有根数。"
+ },
+ {
+  "id": "actual",
+  "label": "实际输入样本数量",
+  "path": "coverage.providedBars",
+  "unit": "根"
+ },
+ {
+  "id": "valid",
+  "label": "数值准入样本数量",
+  "path": "coverage.admittedBars",
+  "unit": "根",
+  "reason": "仅数值准入；不等于独立来源认证或前向效果样本。"
+ },
+ {
+  "id": "excluded",
+  "label": "排除样本数量与原因",
+  "path": "coverage.excludedBars",
+  "unit": "根",
+  "reason": "仅本封存输入的数值准入排除，不是全市场排除率。"
+ },
+ {
+  "id": "missing",
+  "label": "缺失样本数量与原因",
+  "path": "coverage.missingExchangeSessions",
+  "state": "missing",
+  "unit": "个交易日",
+  "reason": "完整交易日覆盖未认证，缺失数未知而非零。"
+ },
+ {
+  "id": "method",
+  "label": "研究方法",
+  "path": "method.formulas"
+ },
+ {
+  "id": "basis",
+  "label": "计算口径与单位",
+  "path": "method"
+ },
+ {
+  "id": "benchmark",
+  "label": "比较基准",
+  "path": "comparisons.benchmark"
+ },
+ {
+  "id": "version",
+  "label": "研究版本",
+  "path": "method.formulaVersion"
+ },
+ {
+  "id": "results",
+  "label": "实际统计结果",
+  "path": "estimates",
+  "unit": "日对数收益方差及年化百分比"
+ },
+ {
+  "id": "distribution",
+  "label": "结果分布",
+  "literal": null,
+  "state": "not-run",
+  "reason": "本次未运行日收益分布或策略收益分布统计；五估计对照不冒充该分布。"
+ },
+ {
+  "id": "uncertainty",
+  "label": "不确定性",
+  "path": "explanation.unknown",
+  "reason": "没有校准置信区间；单股单窗与模型假设不支持预测外推。",
+  "state": "insufficient-samples"
+ },
+ {
+  "id": "support",
+  "label": "支持证据",
+  "path": "explanation.support"
+ },
+ {
+  "id": "opposition",
+  "label": "反对证据",
+  "path": "explanation.opposition"
+ },
+ {
+  "id": "unknown",
+  "label": "未知证据",
+  "literal": null,
+  "state": "missing",
+  "reason": "无独立成熟前向策略样本、实际成交和成本证据，不评价可获收益、因果或上涨概率。"
+ },
+ {
+  "id": "successCase",
+  "label": "典型成功案例",
+  "literal": null,
+  "state": "not-applicable",
+  "reason": "本描述实验未定义前向成功标准，独立成熟效果样本为零。"
+ },
+ {
+  "id": "failureCase",
+  "label": "典型失败案例",
+  "literal": null,
+  "state": "not-applicable",
+  "reason": "不以历史价格波动构造策略成功或失败案例。"
+ },
+ {
+  "id": "conclusion",
+  "label": "通俗结论",
+  "path": "explanation.conclusion"
+ },
+ {
+  "id": "applicable",
+  "label": "适用条件",
+  "path": "explanation.applicability"
+ },
+ {
+  "id": "notApplicable",
+  "label": "不适用条件",
+  "path": "explanation.notApplicable"
+ },
+ {
+  "id": "limitations",
+  "label": "研究局限性",
+  "path": "explanation.opposition",
+  "reason": "OHLC不能恢复逐笔、盘口或机构身份，源与日历未独立认证。"
+ },
+ {
+  "id": "followup",
+  "label": "后续验证条件",
+  "path": "explanation.followup"
+ },
+ {
+  "id": "revision",
+  "label": "历史变化及修订记录",
+  "literal": {
+   "version": "qs-research-result-contract-v1",
+   "operation": "首次合同绑定；原档案与已完成数值实验不改写",
+   "history": "Git版本、原档案摘要及实现摘要共同追踪"
+  }
+ }
+]
