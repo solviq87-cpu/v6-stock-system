@@ -6,6 +6,8 @@ import hashlib
 import gzip
 import json
 import os
+import subprocess
+import sys
 from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent
@@ -201,6 +203,56 @@ def validate(data):
         assert archived['requiredHorizons'] == actual['evaluationContinuation']['requiredHorizons']
         assert archived['strategyOrMarketRecomputed'] is actual['strategyOrMarketRecomputed'] is False
         assert receipt['exitCode'] == 0
+    later = data.get('postIntegrationEvidence')
+    if later:
+        for artifact in later['bindings']:
+            absolute = (REPO / artifact['path']).resolve()
+            assert absolute.is_relative_to(REPO.resolve()) and absolute.is_file()
+            assert hashlib.sha256(absolute.read_bytes()).hexdigest() == artifact['sha256'], artifact['path']
+        ci = json.loads((HERE / 'integration-1016-merged.json').read_text(encoding='utf-8'))
+        assert len(ci['checks']) == later['integration']['checks'] == 42
+        assert all(check['status'] == 'completed' and check['conclusion'] == 'success' for check in ci['checks'])
+        assert ci['headTree'] == ci['mergePreviewTree'] == ci['mergedTree']
+        assert ci['backend']['passed'] == later['integration']['backendPassed'] == 15334
+        assert ci['backend']['failed'] == ci['backend']['cancelled'] == ci['backend']['skipped'] == 0
+        for ref in [ci['headSha'], ci['mergedCommit']]:
+            tree = subprocess.check_output(['git', 'rev-parse', ref + '^{tree}'], cwd=REPO, text=True).strip()
+            assert tree == ci['mergedTree']
+        limit_receipt = json.loads((HERE / 'scan-limit-baseline-receipt.json').read_text(encoding='utf-8'))
+        for artifact in limit_receipt['artifacts']:
+            payload = (HERE / artifact['path']).read_bytes()
+            assert len(payload) == artifact['bytes'] and hashlib.sha256(payload).hexdigest() == artifact['sha256']
+        limit = json.loads((HERE / 'scan-limit-baseline-result.json').read_text(encoding='utf-8'))
+        assert len(limit['cases']) == limit_receipt['measurementChildCount'] == 1
+        assert limit_receipt['recoveryProbeRun'] is later['scan9000']['recoveryProbeRun'] is False
+        complete = next(event for event in limit['cases'][0]['events'] if event['stage'] == 'completed')
+        assert complete['scanElapsedMs'] == later['scan9000']['scanElapsedMs']
+        assert complete['counts']['eligible'] == later['scan9000']['eligible'] == 0
+        assert limit['cases'][0]['maxRssKiBWholeChildAtExit'] == later['scan9000']['postExitMaxRssKiB']
+        assert limit_receipt['preservedVerificationFailure']['error'] == 'AssertionError'
+        flood = json.loads((HERE / 'notification-flood-baseline.json').read_text(encoding='utf-8'))
+        independent = json.loads((HERE / 'notification-flood-independent.json').read_text(encoding='utf-8'))
+        receipt = json.loads((HERE / 'notification-flood-run-receipt.json').read_text(encoding='utf-8'))
+        publication = json.loads((HERE / 'notification-flood-publication.json').read_text(encoding='utf-8'))
+        for name, expected in publication['files'].items():
+            assert hashlib.sha256((HERE / name).read_bytes()).hexdigest() == expected
+        result_sha = hashlib.sha256((HERE / 'notification-flood-baseline.json').read_bytes()).hexdigest()
+        assert result_sha == independent['resultSha256'] == receipt['resultFileSha256']
+        assert flood['resultFingerprint'] == independent['resultFingerprint'] == later['notificationFlood']['resultFingerprint']
+        assert receipt['scriptSha256'] == flood['driverSha256'] == hashlib.sha256((HERE / 'notification-flood.cjs').read_bytes()).hexdigest()
+        assert independent['mismatchCount'] == later['notificationFlood']['independentMismatches'] == 0
+        assert independent['caseChecks'] == later['notificationFlood']['dispositions']
+        assert publication['queueSimulationsExecuted'] == 0 and receipt['exitCode'] == 0
+        assert later['notificationFlood']['protocol'] == flood['protocol']
+        assert len(later['notificationFlood']['records']) == len(flood['records']) == independent['checkedCases'] == 5
+        for projected, actual in zip(later['notificationFlood']['records'], flood['records']):
+            assert projected == {key: actual[key] for key in projected}
+        # These two existing helpers only verify hashes and read local Git source.
+        # No Node, pressure workloads, fault injection or network are invoked.
+        for helper in ['inherited-controls.py', 'inherited-crash-context.py']:
+            proc = subprocess.run([sys.executable, str(HERE / helper), '--check'], cwd=REPO, text=True, capture_output=True)
+            assert proc.returncode == 0, helper + ': ' + proc.stderr
+            assert json.loads(proc.stdout)['verified'] is True
     return len(paths)
 
 
@@ -271,7 +323,7 @@ def render(data):
         out += ['', '污染实验：guarded轮' + str(contamination['protocolCases']) + 'case（1基线+14指定扰动），' + str(contamination['challengedPerturbations']) + '/14至少一层拒绝、当时不可用或零容量；意外异常' + str(contamination['unexpectedExceptions']) + '。唯一未识破的合成例为数值乘100仍称“股”，不宣称真实供应商发生污染。', '',
                 contamination['interpretation'], '',
                 'guarded结果体指纹：`' + contamination['resultBodyFingerprint'] + '`；旧结果体指纹：`' + contamination['oldRunRetained']['resultBodyFingerprint'] + '`。旧脚本压缩归档、旧结果/回执与新脚本修复说明均绑定hash；本检查只核对已保存证据，不重跑场景。', '',
-                '当前已签认明确子条件共' + str(sum(c['verification'] == '已验收' for row in data['items'] for c in row['acceptanceConditions'])) + '个：本批原61的涨/跌模拟、耗时及采样资源检查，以及原64的缺时点/单位/复权/重复证券/价格模拟、原73的既有回归接入；全部452条件保留，整61/64/73及其他整项均未签收。正式策略集中触发、任务积压、旧快照过期和全系统回归场景覆盖仍需补证。']
+                '当前已签认明确子条件共' + str(sum(c['verification'] == '已验收' for row in data['items'] for c in row['acceptanceConditions'])) + '个；具体条件与精确边界见原80表。全部452条件保留，整项均未签收。正式策略集中触发、任务积压、旧快照过期和全系统回归场景覆盖仍需补证。']
     descriptive = data.get('completedDescriptiveExperiments')
     if descriptive:
         index = descriptive['indexDivergence']
@@ -303,6 +355,23 @@ def render(data):
                 '四类样本全部not-evaluable，sampleCount=null，可用独立成熟效果样本0；当前档案缺完整候选/选择/排除分母及身份绑定的成熟标签与基准，不能补成0失败或0正确拒绝。', '',
                 '旧封存期限[1,5,20,60]完整保留，原五期限要求[1,3,5,10,20]另沿既有入口接续；数字交集1/5/20不表示协议、进出场、分母及基准同身份。原codeVersion.commit=null，只保留原源码指纹，未虚构已知Git提交。', '',
                 archived['interpretation'] + '实际脚本/结果/原源hash与中文解释见E-ARCHIVED-REPORT/RESULT/RUN；本检查只校验已保存身份和原文，不重新执行投影或市场计算。']
+    later = data.get('postIntegrationEvidence')
+    if later:
+        integration = later['integration']
+        out += ['', '## 已合并准确组合与后批独立证据', '',
+                '#1010准确e10完整15331/15331及浏览器门禁已正常合并；#1016准确ff0完整' + str(integration['backendPassed']) + '/15334、42检查及全浏览器成功，正常merge `' + integration['mergedCommit'] + '`。' + integration['interpretation'], '',
+                '后批9000扫描、洪峰、控制继承与诊断属于当前后续分支，不挤入已合并1016，不代生产发布或80整项验收。', '',
+                '9000合成上行唯一child成功：扫描' + f"{later['scan9000']['scanElapsedMs']:.3f}" + 'ms，wholechild ' + f"{later['scan9000']['wholeChildSeconds']:.6f}" + '秒，退出后maxRSS ' + str(later['scan9000']['postExitMaxRssKiB']) + 'KiB，eligible=0；未运行100股恢复probe。' + later['scan9000']['interpretation'] + '两种排序聚合差异导致的附加AssertionError保留，测量没有重跑。', '',
+                '### 通知洪峰：虚拟调度不是实际送达', '',
+                '|固定情景|提交task|排队拒绝/移除未派发|sink尝试|风险sink尝试|首次风险等待虚拟ms|', '|---|---|---|---|---|---|']
+        for record in later['notificationFlood']['records']:
+            delay = record['firstRiskAttemptDelayVirtualMs']
+            out.append('|' + '|'.join(str(value) for value in [record['case']['id'], record['submitted'], record['final']['dropped'], record['sinkAttempts'], record['riskSinkAttempts'], delay if delay is not None else '未派发/过期拦截']) + '|')
+        out += ['', later['notificationFlood']['interpretation'] + '独立固定场景算术差异0，不重跑queue；maxQ200/minGap1200/retry2/guard25000保持。', '',
+                'hung普通任务在25秒guard后记结果未知1；风险于26200虚拟ms被实验10秒TTL hook拦截1。这两个结局分开，不能填成已发送/真实送达。队列不合并重复载荷，未穿过正式准入或上游去重；62.a/f仍未签。', '',
+                '### 原控制与源失败诊断继续保留边界', '',
+                '41条既有CI控制、21份准确源码已复用；原40事实保留，/dev/full仅临时内核ENOSPC。16来源/23字段事故上下文已继承，67.e/f只签文档源码继承，不认证缺失原stderr或生产根因。本次验收程序只校验保存结果/Git，不重跑故障、JS或压力。', '',
+                '09:14 v2原BaoStock诊断0.620秒：connect errno111后send errno32，SDK10002007，无包发布且未查询日历/股票。08:27 v1原因仍未知；方法数非包数，SDK对象不是已认证服务回复；仅阻该源目标采集，不阻全部80。']
     out += ['', '## 执行与安全约束', '']
     out.extend('- ' + x for x in data['executionRules'])
     out += ['', '全部继承的安全约束：', '']

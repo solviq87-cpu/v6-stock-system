@@ -24,7 +24,8 @@
     "52项、15274项及浏览器成功只归准确8cb版本；最新PR状态必须实读，不代新组合门禁。",
     "所有wholeItemAccepted当前false是尚无逐条完整签认，不是把旧182/Radar/D06有效成果清零；本投影不计算这些历史项目完成率。",
     "继承QS/D/C/A/OPS原责任；正式业务、正式UI、安全、统计研究不由DTL抢改。",
-    "实际日线实验不等分钟数据；分钟/盘口不足只阻对应日内结论。"
+    "实际日线实验不等分钟数据；分钟/盘口不足只阻对应日内结论。",
+    "#1010准确e10已正常合并、#1016准确ff0已正常合并，分别继承15331/15334完整结果；后批9000/洪峰/继承包属于当前后续分支，不能挤入已合并1016或冒生产部署。"
   ],
   "inheritedControls": [
     "零新增费用；优先现有合法数据与工具；不重复已有有效实验和计算。",
@@ -61,8 +62,8 @@
       "id": "E-DTL-PR",
       "kind": "准确组合门禁",
       "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/1010",
-      "summary": "DTL工程整合已在e10准确28项全部成功、15331/15331与全浏览器通过后正常merge为d1da36e4；仅工程组件合并，不签整80或生产",
-      "snapshotVersion": "b25a68e0dd2882d09f3578d4953d33763a7d935d"
+      "summary": "#1010准确e10完整15331与浏览器等门禁通过，已正常合并d1da；结果仅属该准确组合，原80整项不代签",
+      "snapshotVersion": "e10ffff165ddfa5db4e9c57930ea8613c149f957"
     },
     {
       "id": "E-RECENT-PARTIAL",
@@ -267,6 +268,102 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/integration-1010-merged.json",
       "kind": "准确最终门禁及正常合并回执",
       "summary": "受测/预演/实际合并树07130fe0一致；28检查全success，原15331含12嵌套；旧失败与日志原字节保留。未生产部署"
+    },
+    {
+      "id": "E-CI-1010",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/integration-1010-merged.json",
+      "kind": "准确CI与正常合并",
+      "summary": "e10完整15331/15331、全浏览器及必要检查成功，正常merge d1da；原格式失败保留，不代原80整项验收"
+    },
+    {
+      "id": "E-CI-1016",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/integration-1016-merged.json",
+      "kind": "准确组合42检查/正常合并",
+      "summary": "#1016准确ff0完整15334/15334、42检查全success、浏览器通过，正常merge1c4fc67c且三树相同；18祖先coverage初失败由原21 forward smoke后只重试coverage，失败链保留"
+    },
+    {
+      "id": "E-INHERITED-CONTROLS",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+      "kind": "41条既有CI控制复用/非新增实验",
+      "summary": "准确e10原通过行41条、21源码绑定，原40事实与v1逐字不变；control41/dev/full仅临时内核ENOSPC，非填满真实卷或保护全部信号"
+    },
+    {
+      "id": "E-INHERITED-CONTROLS-REPORT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.md",
+      "kind": "既有恢复/存储/时钟边界中文",
+      "summary": "原07/08/67/68/69/72/73逐条件引用；SIGKILL/EIO/注入日历不冒生产根因或全环境恢复；新增实验0"
+    },
+    {
+      "id": "E-INHERITED-CRASH",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-crash-context.json",
+      "kind": "SIGABRT/OOM研究继承/因果边界",
+      "summary": "16来源23原文字段、7上下文分开；旧离线合成heap OOM与生产未知退出不混，原stderr未独立取得；67e/f文档源码继承已完成，不认证生产根因"
+    },
+    {
+      "id": "E-INHERITED-CRASH-REPORT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-crash-context.md",
+      "kind": "事故上下文中文与阶段区分",
+      "summary": "F02早期pending与后续有限accepted按阶段保留，Guardian旧缓存范围推定解除不等于查明OOM；A独审/C恢复owner保留"
+    },
+    {
+      "id": "E-SCAN-LIMIT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-result.json",
+      "kind": "单次9000上行合成扫描/实际结果",
+      "summary": "唯一9000child成功，scan15705.448ms、wholechild17.219181s、退出后maxRSS400196KiB、eligible0；成功未跑100恢复probe，无OOM或恢复证明"
+    },
+    {
+      "id": "E-SCAN-LIMIT-RUN",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-receipt.json",
+      "kind": "原结果/完整stdout/stderr/核验失败保留",
+      "summary": "原8case未重跑；父Path与JS字符串排序聚合不同的AssertionError保留，独立同字符串排序复核后相同，测量未重跑"
+    },
+    {
+      "id": "E-SCAN-LIMIT-REPORT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/scan-limit.md",
+      "kind": "有限负载测量中文",
+      "summary": "512MiB仅old-space，本9000使用退出后唯一child生命周期RSS，不能与旧5000提前采样RSS直接当同口径峰值或生产最大承载"
+    },
+    {
+      "id": "E-FLOOD",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json",
+      "kind": "原共享队列5情景/虚拟调度内存sink",
+      "summary": "一次队列批次、每情景5000普通task，原maxQ200/minGap1200/retry2/guard25000不变；拒绝未派发4800或4819，P0常规1200/普通重试后5700虚拟ms"
+    },
+    {
+      "id": "E-FLOOD-INDEPENDENT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood-independent.json",
+      "kind": "独立固定场景算术/只读核结局",
+      "summary": "Python从已存队列观察核5情景差异0，不重跑queue；hung未知1与实验TTL拦截1分列，真实收件确认not-applicable/null"
+    },
+    {
+      "id": "E-FLOOD-RUN",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood-run-receipt.json",
+      "kind": "原队列断网运行回执",
+      "summary": "实际仅一次5情景队列批次、内核禁网及内存发送sink，不加载正式Webhook/账户；虚拟时延不是真实通知延迟"
+    },
+    {
+      "id": "E-FLOOD-PUBLICATION",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood-publication.json",
+      "kind": "独立核算与中文发布hash",
+      "summary": "只读核算和中文投影，queueSimulationsExecuted=0，绑定独立结果/verify/中文SHA；不冒第二次队列实验"
+    },
+    {
+      "id": "E-FLOOD-REPORT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/NOTIFICATION_FLOOD.md",
+      "kind": "通知洪峰中文结果",
+      "summary": "队列自身不去重；P0不能抢占已执行普通任务，hung后26200虚拟ms风险TTL拦截，不签正式准入或重大风险永不被阻塞"
+    },
+    {
+      "id": "E-RECENT-DIAGNOSTIC",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/recent-data-diagnostic-v2.json",
+      "kind": "实际单源第二次有界诊断/无行情发布",
+      "summary": "09:14原入口connect errno111随后send errno32，SDK10002007为对象返回非已认证服务回复；无日历/股票查询，v1原因仍未知，不全局阻塞"
+    },
+    {
+      "id": "E-RECENT-DIAGNOSTIC-REPORT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/RECENT_DATA_DIAGNOSTIC.md",
+      "kind": "两轮来源失败的精确区别",
+      "summary": "08:27 v1仅登录失败；09:14 v2细化该次连接拒绝，方法调用数非包数，未倒填首轮原因、未扩源/端口/证券或自动重试"
     }
   ],
   "knownData": [
@@ -1131,11 +1228,11 @@
       "title": "实验状态持久化",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对",
       "dataStatus": {
-        "status": "未核实",
-        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "status": "原合成账户保存/追加边界恢复证据可复用",
+        "scope": "旧paper-session已保存批次、文件备份及明确恢复；不是任意长实验盘中暂停",
         "missing": [],
         "blocksAll80": false
       },
@@ -1145,15 +1242,24 @@
         "V6_BO/src/core/research-workspace-store.js",
         "V6_BO/src/core/native-strategy-experiment.js",
         "V6_BO/tests/research-replay-durability.test.js",
-        "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js"
+        "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.md",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.py",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-check.json"
       ],
       "evidence": [
-        "E-D06"
+        "E-D06",
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT"
       ],
       "knownLimits": [
-        "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。"
+        "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。",
+        "继承包固定e10源码与原CI通过行，证明限原临时合成夹具；不代真实生产恢复/所有信号保护/全环境或复合故障，A/C原owner保留。",
+        "现有paper-session是在已保存批次/追加日线的边界恢复，未证明任意长实验盘中暂停/逐任务断点/所有环境中断不丢进度。"
       ],
-      "nextExecutable": "复用既有已有效恢复证据，按本原条件映射覆盖；只有新增反例或未覆盖边界才增加隔离演练。",
+      "nextExecutable": "先复用已验保存/追加/恢复及幂等控制；只补原任意实验暂停、长任务断点和环境中断未覆盖边界，避免重跑旧SIGKILL。",
       "acceptanceConditions": [
         {
           "id": "07.a",
@@ -1164,20 +1270,32 @@
         {
           "id": "07.b",
           "requirement": "支持实验恢复",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "evidence": [
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
+          ],
+          "proofLimit": "原继承包control-01、control-07、control-14、control-25对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
         },
         {
           "id": "07.c",
           "requirement": "支持断点接续",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "evidence": [
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
+          ],
+          "proofLimit": "原继承包control-01、control-06对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
         },
         {
           "id": "07.d",
           "requirement": "支持结果保存",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "evidence": [
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
+          ],
+          "proofLimit": "原继承包control-01、control-02、control-07、control-14对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
         },
         {
           "id": "07.e",
@@ -1194,8 +1312,8 @@
       "title": "实验可复现性",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "原实验身份/参数/数据/环境已有；新增本地Git源码重建与固定身份验证程序可执行，原692文件指纹实际核对成功",
-      "experimentStatus": "事后重建b25原692文件/7726679字节源码身份匹配原压力、容量模型和污染4门禁；原up-1000同输入投影复现matched。其余全实验跨环境结果复现未逐项完成",
+      "engineeringStatus": "原实验身份/参数/数据/环境已有；新增本地Git源码重建与固定身份验证程序可执行，原692文件指纹实际核对成功；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎",
+      "experimentStatus": "事后重建b25原692文件/7726679字节源码身份匹配原压力、容量模型和污染4门禁；原up-1000同输入投影复现matched。其余全实验跨环境结果复现未逐项完成；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对",
       "dataStatus": {
         "status": "本批源码/输入/参数/范围/环境身份可追溯",
         "scope": "源码以本地Git b25事后重建核对，容量脚本38b8及原压力驱动1a729可恢复；不是虚构当时未采集HEAD",
@@ -1214,7 +1332,12 @@
         "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
         "V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
         "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-render-revision.json",
-        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-driver-baseline.cjs.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-driver-baseline.cjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.md",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.py",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-check.json"
       ],
       "evidence": [
         "E-D06",
@@ -1224,19 +1347,23 @@
         "E-VERSION-CHECK",
         "E-RUNBOOK",
         "E-SCAN-REVISION",
-        "E-DTL-INTEGRATION"
+        "E-DTL-INTEGRATION",
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT"
       ],
       "knownLimits": [
         "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。",
         "事后重建b25指纹匹配不等于运行时HEAD原已记录；本地Git可恢复不等于已推送远端或长期主机持久盘保证。",
-        "本批无随机抽样/拟合，种子明确不适用；性能耗时/RSS不保证跨环境逐位一致，同输入投影复现仅已有指定case。"
+        "本批无随机抽样/拟合，种子明确不适用；性能耗时/RSS不保证跨环境逐位一致，同输入投影复现仅已有指定case。",
+        "继承包固定e10源码与原CI通过行，证明限原临时合成夹具；不代真实生产恢复/所有信号保护/全环境或复合故障，A/C原owner保留。",
+        "本次固定准确CI源码与通过行可追溯，并复用指定确定性夹具；未重跑历史市场或跨环境/全部输入复现，未独立记录原runner完整硬件环境。"
       ],
-      "nextExecutable": "先运行已有身份checker核对证据而不重跑已解答市场问题；只有新输入/源码/失败边界才使用隔离历史检出及新运行身份，并保留旧输出。",
+      "nextExecutable": "复用本批源码/参数/输入/结果身份与原确定性断言；跨环境和全部长实验的完整恢复可复现仍按具体缺口补证，不能由保存文件代签。",
       "acceptanceConditions": [
         {
           "id": "08.a",
           "requirement": "保存实验版本",
-          "verification": "局部证据已实证；整条件未验收",
+          "verification": "已有准确CI局部控制已继承；整条件未验收",
           "evidence": [
             "E-VERSION-RECEIPT",
             "E-VERSION-CHECK",
@@ -1245,14 +1372,16 @@
             "E-INDEX-REPORT",
             "E-INDEX-RESULT",
             "E-INDEX-INDEPENDENT",
-            "E-INDEX-RUN"
+            "E-INDEX-RUN",
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
           ],
-          "proofLimit": "本批版本、输入hash、参数、无随机抽样、日期、Node/Python环境已记录；本地Git重建和指定同输入复现属局部，未逐一验收原80未来全部实验跨环境复现。"
+          "proofLimit": "原继承包control-01、control-02、control-03、control-04、control-05、control-06、control-07、control-08、control-09、control-10、control-11、control-12、control-13、control-14、control-15、control-16、control-17、control-18、control-19、control-20、control-21、control-22、control-23、control-24、control-25、control-26、control-27、control-28、control-29、control-30、control-31、control-32、control-33、control-34、control-35、control-36、control-37、control-38、control-39、control-40对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
         },
         {
           "id": "08.b",
           "requirement": "保存数据身份",
-          "verification": "局部证据已实证；整条件未验收",
+          "verification": "已有准确CI局部控制已继承；整条件未验收",
           "evidence": [
             "E-VERSION-RECEIPT",
             "E-VERSION-CHECK",
@@ -1261,14 +1390,16 @@
             "E-INDEX-REPORT",
             "E-INDEX-RESULT",
             "E-INDEX-INDEPENDENT",
-            "E-INDEX-RUN"
+            "E-INDEX-RUN",
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
           ],
-          "proofLimit": "本批版本、输入hash、参数、无随机抽样、日期、Node/Python环境已记录；本地Git重建和指定同输入复现属局部，未逐一验收原80未来全部实验跨环境复现。"
+          "proofLimit": "原继承包control-01、control-02、control-03、control-04、control-05、control-06、control-07、control-08、control-09、control-10、control-11、control-12、control-13、control-14、control-15、control-16、control-17、control-18、control-19、control-20、control-21、control-22、control-23、control-24、control-25、control-26、control-27、control-28、control-29、control-30、control-31、control-32、control-33、control-34、control-35、control-36、control-37、control-38、control-39、control-40对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
         },
         {
           "id": "08.c",
           "requirement": "保存参数",
-          "verification": "局部证据已实证；整条件未验收",
+          "verification": "已有准确CI局部控制已继承；整条件未验收",
           "evidence": [
             "E-VERSION-RECEIPT",
             "E-VERSION-CHECK",
@@ -1277,9 +1408,11 @@
             "E-INDEX-REPORT",
             "E-INDEX-RESULT",
             "E-INDEX-INDEPENDENT",
-            "E-INDEX-RUN"
+            "E-INDEX-RUN",
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
           ],
-          "proofLimit": "本批版本、输入hash、参数、无随机抽样、日期、Node/Python环境已记录；本地Git重建和指定同输入复现属局部，未逐一验收原80未来全部实验跨环境复现。"
+          "proofLimit": "原继承包control-04对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
         },
         {
           "id": "08.d",
@@ -1300,7 +1433,7 @@
         {
           "id": "08.e",
           "requirement": "保存时间范围",
-          "verification": "局部证据已实证；整条件未验收",
+          "verification": "已有准确CI局部控制已继承；整条件未验收",
           "evidence": [
             "E-VERSION-RECEIPT",
             "E-VERSION-CHECK",
@@ -1309,9 +1442,11 @@
             "E-INDEX-REPORT",
             "E-INDEX-RESULT",
             "E-INDEX-INDEPENDENT",
-            "E-INDEX-RUN"
+            "E-INDEX-RUN",
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
           ],
-          "proofLimit": "本批版本、输入hash、参数、无随机抽样、日期、Node/Python环境已记录；本地Git重建和指定同输入复现属局部，未逐一验收原80未来全部实验跨环境复现。"
+          "proofLimit": "原继承包control-01、control-02、control-03、control-04、control-05、control-06、control-07、control-08、control-09、control-10、control-11、control-12、control-13、control-14、control-15、control-16、control-17、control-18、control-19、control-20、control-21、control-22、control-23、control-24、control-25、control-26、control-27、control-28、control-29、control-30、control-31、control-32、control-33、control-34、control-35、control-36、control-37、control-38、control-39、control-40对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
         },
         {
           "id": "08.f",
@@ -1332,7 +1467,7 @@
         {
           "id": "08.g",
           "requirement": "相同输入和相同版本能复现对应结果",
-          "verification": "局部证据已实证；整条件未验收",
+          "verification": "已有准确CI局部控制已继承；整条件未验收",
           "evidence": [
             "E-DTL-52",
             "E-VERSION-RECEIPT",
@@ -1342,9 +1477,11 @@
             "E-INDEX-REPORT",
             "E-INDEX-RESULT",
             "E-INDEX-INDEPENDENT",
-            "E-INDEX-RUN"
+            "E-INDEX-RUN",
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
           ],
-          "proofLimit": "本批版本、输入hash、参数、无随机抽样、日期、Node/Python环境已记录；本地Git重建和指定同输入复现属局部，未逐一验收原80未来全部实验跨环境复现。"
+          "proofLimit": "原继承包control-01、control-40对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
         }
       ],
       "wholeItemAccepted": false
@@ -1356,7 +1493,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "近期已有12-01局部派生回执；本轮单次BaoStock实际登录失败且未发布，近期全市场及策略研究仍未完成",
+      "experimentStatus": "近期已有12-01局部派生回执；本轮单次BaoStock实际登录失败且未发布，近期全市场及策略研究仍未完成；09:14 v2单独有界诊断0.620s捕获connect111后send32、SDK10002007，无新数据；首轮原因不回填",
       "dataStatus": {
         "status": "部分可用；完整近期市场数据不足",
         "scope": "12-01市场局部派生回执、到12-01的600000前复权日线传输元数据，原正文未定位；可复算未复权单股档到11-30",
@@ -1374,6 +1511,12 @@
           "owner": "原数据责任线/合法来源接入责任方；DTL保留回执并继续可执行研究",
           "releaseCondition": "原已启用的免费研究源恢复合法登录，随后原采集器完整通过交易日历、数据身份与原子发布门禁；或由数据责任线提供同等合规原始归档。",
           "blocks": "原09通过该具体入口取得600000的2026-10-01至12-11请求数据；不阻塞所有来源或全部80项"
+        },
+        {
+          "reason": "v2原合法BaoStock入口连接被拒errno111，随后send断管errno32，未登录/未发布；v1底层原因仍未知",
+          "owner": "原DAT/C来源接入责任链，DTL保留诊断不拓权",
+          "releaseCondition": "当前环境到原审定public-api.baostock.com:10030的正常连接及原合法登录恢复，随后仍须通过原日历、时点、完整性和原子发布门禁；或原DAT/C提供合法完整归档。",
+          "blocks": "仅通过该具体源取得目标近期日线；不阻全部来源或全部80项"
         }
       ],
       "sourceAssets": [
@@ -1388,7 +1531,9 @@
         "V6_BO/docs/validation/digital-twin-20261211/index-divergence-independent.json",
         "V6_BO/docs/validation/digital-twin-20261211/index-divergence-run-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/index-divergence.cjs",
-        "V6_BO/docs/validation/digital-twin-20261211/index-divergence-verify.py"
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence-verify.py",
+        "V6_BO/docs/validation/digital-twin-20261211/RECENT_DATA_DIAGNOSTIC.md",
+        "V6_BO/docs/validation/digital-twin-20261211/recent-data-diagnostic-v2.json"
       ],
       "evidence": [
         "E-RECENT-PARTIAL",
@@ -1397,13 +1542,16 @@
         "E-INDEX-REPORT",
         "E-INDEX-RESULT",
         "E-INDEX-INDEPENDENT",
-        "E-INDEX-RUN"
+        "E-INDEX-RUN",
+        "E-RECENT-DIAGNOSTIC",
+        "E-RECENT-DIAGNOSTIC-REPORT"
       ],
       "knownLimits": [
         "已定位12-01局部派生市场回执；广度、指数、总成交、原27596B包正文尚未在本盘点定位，不足全市场行情分类。旧600000窗口截至11月，不冒12月。",
         "单次程序调用不是单次物理网络请求；无新数据不是市场零值，供应商根因未知，不推断全部来源不可用。",
         "12-01日线HTTP200/140接收120使用及qfq仅元数据；10464字节正文未定位，不能直接复算或当未复权成交输入。",
-        "新增同窗指数研究截至11-30、12月观测0，只复用作源检查；绝不计为原09的12月全市场研究完成。"
+        "新增同窗指数研究截至11-30、12月观测0，只复用作源检查；绝不计为原09的12月全市场研究完成。",
+        "v2方法调用connect1/send1不是物理包数；SDK10002007不是已认证服务业务回复。未到日历/股票查询，不知道拒绝位于本地/中间网络/目标端。"
       ],
       "nextExecutable": "复用RECENT_DATA中文解释与原派生事实；继续核查原包/合法免费入口解除条件，与数据责任线共享单源失败回执；已有11月日线研究继续执行，不等待分钟数据。",
       "acceptanceConditions": [
@@ -4780,7 +4928,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "复用原scanUniverse的有限隔离压力工具及8case结果已合并保存；不新建扫描器或改正式条件",
-      "experimentStatus": "合成压力8case实际完成、0失败；100/1000/5000上/下行均保留eligible=0。5000上8715.5ms，下8803.6ms；一次同输入投影复现matched，严格真实门禁100/100拒绝",
+      "experimentStatus": "合成压力8case实际完成、0失败；100/1000/5000上/下行均保留eligible=0。5000上8715.5ms，下8803.6ms；一次同输入投影复现matched，严格真实门禁100/100拒绝；新增唯一9000上行child完成，scan15705.448ms、wholechild17.219181s、退出后maxRSS400196KiB、eligible0；原8case未重跑，未加100恢复probe",
       "dataStatus": {
         "status": "本批合成输入已明确；不依赖真实分钟行情",
         "scope": "每股61根独立对象，固定虚拟时刻/构造自然日，100/1000/5000证券集中±9%涨跌，非实际历史名册或全市场",
@@ -4804,17 +4952,30 @@
         "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-down-1000.json",
         "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-down-5000.json",
         "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-1000-repeat.json",
-        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-strict-up-100.json"
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-strict-up-100.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-up-9000.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-up-9000.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit.md",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-receipt.json"
       ],
       "evidence": [
         "E-SCAN-REPORT",
         "E-SCAN-SUMMARY",
-        "E-SCAN-DRIVER"
+        "E-SCAN-DRIVER",
+        "E-SCAN-LIMIT",
+        "E-SCAN-LIMIT-RUN",
+        "E-SCAN-LIMIT-REPORT"
       ],
       "knownLimits": [
         "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。",
         "只测原扫描器同步负载；五策略族pass/eligible均0，战法候选/形态命中不等于正式策略通过；原61.c大量正式触发尚未实现。",
-        "每主case仅一次，不是性能均值。RSS为扫描和投影对象构建后的resourceUsage().maxRSS采样，早于投影hash及输出，非完整生命周期峰值。512MiB仅V8 old-space；未测通知、并发任务积压或生产最大承载。"
+        "每主case仅一次，不是性能均值。RSS为扫描和投影对象构建后的resourceUsage().maxRSS采样，早于投影hash及输出，非完整生命周期峰值。512MiB仅V8 old-space；未测通知、并发任务积压或生产最大承载。",
+        "9000退出后唯一child生命周期RSS与旧5000提前采样RSS不是同口径峰值；本次成功不证明OOM/崩溃恢复或生产最大承载。",
+        "父Path/JS字符串排序聚合不同导致的附加核验AssertionError真实保留；同文件集按字符串排序独立复核相同，扫描测量未重跑。"
       ],
       "nextExecutable": "复用本批有限扫描回执，针对原61.c/61.f尚未覆盖的正式触发及任务积压使用原隔离机制设计有效条件，不降低策略门槛或把形态候选当正式命中。",
       "acceptanceConditions": [
@@ -4887,13 +5048,15 @@
       "originalNumber": "62",
       "title": "通知洪峰实验",
       "owner": "DTL（隔离实验）",
-      "taskState": "未开始",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "taskState": "执行中",
+      "engineeringStatus": "原feishuq.createQueue及原时钟注入/内存sink复用；未修改maxQ200/minGap1200/retry2/guard25000，未穿过server正式准入/上游去重",
+      "experimentStatus": "一次真实队列批次完成5个合成虚拟情景，各5000普通tasks；独立只读Python固定场景算术0错，不重跑queue",
       "dataStatus": {
-        "status": "未核实",
-        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
-        "missing": [],
+        "status": "指定合成队列输入及结果可用",
+        "scope": "内存模拟回调、虚拟clock、内核禁网；不是真实策略合格股票/平台受理/用户收件",
+        "missing": [
+          "正式生产通知准入/跨通道/上游去重与真实接收未走"
+        ],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -4902,55 +5065,120 @@
         "V6_BO/scripts/disaster-recovery.js",
         "V6_BO/src/core/portfolio-stress-evidence.js",
         "V6_BO/tests/authority-fault-matrix.test.js",
-        "V6_BO/tests/shortline-notice-faults.test.js"
+        "V6_BO/tests/shortline-notice-faults.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/NOTIFICATION_FLOOD.md",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-notification-flood.py"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-FLOOD",
+        "E-FLOOD-INDEPENDENT",
+        "E-FLOOD-RUN",
+        "E-FLOOD-PUBLICATION",
+        "E-FLOOD-REPORT"
+      ],
       "knownLimits": [
-        "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。"
+        "4800或4819任务排队阶段拒绝/移除未派发；P0先于pending普通任务，常规1200虚拟ms，普通限流重试后5700。",
+        "P0不能抢占已执行普通任务；hung由原25s guard标未知1，风险到26200虚拟ms被实验10s TTL hook拦截1，这两个结局分开。",
+        "重复载荷仍200次普通sink尝试，queue本身不去重；不据该层断言全系统重复通知。虚拟时延不是真实网络延迟，模拟接受不是真实送达。",
+        "本实验未加载正式Webhook/凭据，内核禁网；正式条件、上游去重、跨通道/实际接收归C/A/D，不签完整62。"
       ],
-      "nextExecutable": "复用原隔离夹具、mock传输和资源预算，先覆盖本条尚未有有效证据的场景；所有外发权限保持关闭。",
+      "nextExecutable": "共享具体队列上限、P0 active阻塞与实验TTL边界给C/A；正式准入/上游去重/风险时效须原责任线独立验收，本线不实发或降低通知条件。",
       "acceptanceConditions": [
         {
           "id": "62.a",
           "requirement": "模拟大量同时满足通知条件",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "该队列层边界已实测；整条件未验收",
+          "evidence": [
+            "E-FLOOD",
+            "E-FLOOD-INDEPENDENT",
+            "E-FLOOD-RUN",
+            "E-FLOOD-PUBLICATION",
+            "E-FLOOD-REPORT"
+          ],
+          "proofLimit": "5000tasks不是正式准入信号；queue不去重不推断上游；实验TTL hook不认证正式时效；active普通任务/重试仍阻塞P0，不能签不被普通消息阻塞。"
         },
         {
           "id": "62.b",
           "requirement": "检查优先级",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-FLOOD",
+            "E-FLOOD-INDEPENDENT",
+            "E-FLOOD-RUN",
+            "E-FLOOD-PUBLICATION",
+            "E-FLOOD-REPORT"
+          ],
+          "proofLimit": "只签本模拟共享队列的优先级/1200ms及有限重试限流检查与未向真实飞书发送：原默认不改、内存sink、内核禁网、无Webhook/凭据；不代表真实送达或P0绝不阻塞。"
         },
         {
           "id": "62.c",
           "requirement": "检查去重",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "该队列层边界已实测；整条件未验收",
+          "evidence": [
+            "E-FLOOD",
+            "E-FLOOD-INDEPENDENT",
+            "E-FLOOD-RUN",
+            "E-FLOOD-PUBLICATION",
+            "E-FLOOD-REPORT"
+          ],
+          "proofLimit": "5000tasks不是正式准入信号；queue不去重不推断上游；实验TTL hook不认证正式时效；active普通任务/重试仍阻塞P0，不能签不被普通消息阻塞。"
         },
         {
           "id": "62.d",
           "requirement": "检查限流",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-FLOOD",
+            "E-FLOOD-INDEPENDENT",
+            "E-FLOOD-RUN",
+            "E-FLOOD-PUBLICATION",
+            "E-FLOOD-REPORT"
+          ],
+          "proofLimit": "只签本模拟共享队列的优先级/1200ms及有限重试限流检查与未向真实飞书发送：原默认不改、内存sink、内核禁网、无Webhook/凭据；不代表真实送达或P0绝不阻塞。"
         },
         {
           "id": "62.e",
           "requirement": "检查有效期",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "该队列层边界已实测；整条件未验收",
+          "evidence": [
+            "E-FLOOD",
+            "E-FLOOD-INDEPENDENT",
+            "E-FLOOD-RUN",
+            "E-FLOOD-PUBLICATION",
+            "E-FLOOD-REPORT"
+          ],
+          "proofLimit": "5000tasks不是正式准入信号；queue不去重不推断上游；实验TTL hook不认证正式时效；active普通任务/重试仍阻塞P0，不能签不被普通消息阻塞。"
         },
         {
           "id": "62.f",
           "requirement": "重大风险通知不被普通消息阻塞",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "该队列层边界已实测；整条件未验收",
+          "evidence": [
+            "E-FLOOD",
+            "E-FLOOD-INDEPENDENT",
+            "E-FLOOD-RUN",
+            "E-FLOOD-PUBLICATION",
+            "E-FLOOD-REPORT"
+          ],
+          "proofLimit": "5000tasks不是正式准入信号；queue不去重不推断上游；实验TTL hook不认证正式时效；active普通任务/重试仍阻塞P0，不能签不被普通消息阻塞。"
         },
         {
           "id": "62.g",
           "requirement": "不向真实飞书发送实验消息",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-FLOOD",
+            "E-FLOOD-INDEPENDENT",
+            "E-FLOOD-RUN",
+            "E-FLOOD-PUBLICATION",
+            "E-FLOOD-REPORT"
+          ],
+          "proofLimit": "只签本模拟共享队列的优先级/1200ms及有限重试限流检查与未向真实飞书发送：原默认不改、内存sink、内核禁网、无Webhook/凭据；不代表真实送达或P0绝不阻塞。"
         }
       ],
       "wholeItemAccepted": false
@@ -4960,28 +5188,44 @@
       "originalNumber": "63",
       "title": "数据源失效实验",
       "owner": "DTL（隔离实验）",
-      "taskState": "未开始",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "taskState": "执行中",
+      "engineeringStatus": "复用原受限collector及诊断包装取得真实失败层次；未改变源权限/端口/日历/字段/发布门禁",
+      "experimentStatus": "已有真实BaoStock单源两轮失败观察，v2连接111/send32；不是本条主备失效/限流/格式变化合成实验或恢复成功",
       "dataStatus": {
-        "status": "未核实",
-        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
-        "missing": [],
+        "status": "单源实际失败诊断可解释；无新行情包",
+        "scope": "仅600000/10-01至12-11原请求范围；connect拒绝后未查询日历/股票，不能判断供应商或全部源状态",
+        "missing": [
+          "该源目标行情未取得",
+          "主备降级/格式变化/异常恢复完整验证尚未覆盖"
+        ],
         "blocksAll80": false
       },
-      "externalBlockers": [],
+      "externalBlockers": [
+        {
+          "reason": "原合法源v2连接111后send32，登录未成功且无数据发布",
+          "owner": "DAT/C原合法供数责任线",
+          "releaseCondition": "当前环境到原审定public-api.baostock.com:10030的正常连接及原合法登录恢复，随后仍须通过原日历、时点、完整性和原子发布门禁；或原DAT/C提供合法完整归档。",
+          "blocks": "该具体源的目标近期采集，不是全部源或整个80"
+        }
+      ],
       "sourceAssets": [
         "V6_BO/src/core/bounded-evidence-json.js",
         "V6_BO/scripts/disaster-recovery.js",
         "V6_BO/src/core/portfolio-stress-evidence.js",
         "V6_BO/tests/authority-fault-matrix.test.js",
-        "V6_BO/tests/shortline-notice-faults.test.js"
+        "V6_BO/tests/shortline-notice-faults.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/RECENT_DATA_DIAGNOSTIC.md",
+        "V6_BO/docs/validation/digital-twin-20261211/recent-data-diagnostic-v2.json"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-RECENT-DIAGNOSTIC",
+        "E-RECENT-DIAGNOSTIC-REPORT"
+      ],
       "knownLimits": [
-        "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。"
+        "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。",
+        "真实源失败观察不能冒63的全部故障注入/恢复验证；v1原因未知，v2不倒填，方法数不是包数。"
       ],
-      "nextExecutable": "复用原隔离夹具、mock传输和资源预算，先覆盖本条尚未有有效证据的场景；所有外发权限保持关闭。",
+      "nextExecutable": "沿原源门禁等待具体连接/合法归档条件解除，其他数据/合成实验继续；主备故障及恢复仅在原隔离工具与未覆盖边界补证，不反复探源。",
       "acceptanceConditions": [
         {
           "id": "63.a",
@@ -5300,12 +5544,15 @@
       "title": "进程崩溃及重启实验",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "既有隔离恢复/存储控制可复用，需映射本条条件；未新增生产崩溃根因或完整恢复认证",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎",
+      "experimentStatus": "原e10临时账户三阶段SIGKILL/幂等/历史保护控制已继承；16源23原文的SIGABRT/OOM文档及旧新源码继承完成，未取得旧stderr或生产根因认证",
       "dataStatus": {
-        "status": "未核实",
-        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
-        "missing": [],
+        "status": "既有隔离故障控制与文档上下文已定位",
+        "scope": "临时合成账户SIGKILL、离线密集日志受限heap OOM与生产启动原因未知分开",
+        "missing": [
+          "旧合成SIGABRT的原stderr/退出原回执未由本包独立取得",
+          "生产宿主/实例完整退出因果证据未齐"
+        ],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -5314,51 +5561,101 @@
         "V6_BO/src/core/research-workspace-store.js",
         "V6_BO/src/core/native-strategy-experiment.js",
         "V6_BO/tests/research-replay-durability.test.js",
-        "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js"
+        "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.md",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.py",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-check.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-crash-context.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-crash-context.md",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-crash-context.py",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-up-9000.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-up-9000.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit.md",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-receipt.json"
       ],
       "evidence": [
-        "E-DTL-52"
+        "E-DTL-52",
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT",
+        "E-INHERITED-CRASH",
+        "E-INHERITED-CRASH-REPORT",
+        "E-SCAN-LIMIT",
+        "E-SCAN-LIMIT-RUN",
+        "E-SCAN-LIMIT-REPORT"
       ],
       "knownLimits": [
-        "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。"
+        "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。",
+        "继承包固定e10源码与原CI通过行，证明限原临时合成夹具；不代真实生产恢复/所有信号保护/全环境或复合故障，A/C原owner保留。",
+        "原F02早期pending与后续有限身份accepted均保留；后续accepted没有查明退出原因。9000成功无崩溃，不是SIGABRT/OOM恢复实验。",
+        "41原控制包只证明临时SIGKILL等控制；现由独立16源上下文包补齐67.e/f文档源码继承，缺失原stderr/生产退出因果仍未知。"
       ],
-      "nextExecutable": "复用既有已有效恢复证据，按本原条件映射覆盖；只有新增反例或未覆盖边界才增加隔离演练。",
+      "nextExecutable": "复用原67e/f文档源码证据，由A/C保留真实生产因果核验；需要更高原失败证据等级时接收既存脱敏原stderr，不重新制造崩溃补因果。",
       "acceptanceConditions": [
         {
           "id": "67.a",
           "requirement": "隔离验证异常退出",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "evidence": [
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
+          ],
+          "proofLimit": "原继承包control-10、control-11、control-12对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
         },
         {
           "id": "67.b",
           "requirement": "隔离验证任务恢复",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "evidence": [
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
+          ],
+          "proofLimit": "原继承包control-10、control-11、control-12对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
         },
         {
           "id": "67.c",
           "requirement": "保护历史记录",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "evidence": [
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
+          ],
+          "proofLimit": "原继承包control-02、control-10、control-11、control-12、control-13对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
         },
         {
           "id": "67.d",
           "requirement": "防护重复任务",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "evidence": [
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
+          ],
+          "proofLimit": "原继承包control-10、control-11、control-12对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
         },
         {
           "id": "67.e",
           "requirement": "继承SIGABRT相关已有研究证据",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-INHERITED-CRASH",
+            "E-INHERITED-CRASH-REPORT"
+          ],
+          "proofLimit": "只签原要求“继承已有研究证据”：16固定来源/23原文字段、旧新源码及既有修复后CI身份已继承；未独立认证缺失旧stderr或生产OOM/SIGABRT根因，不签全部67。"
         },
         {
           "id": "67.f",
           "requirement": "继承OOM相关已有研究证据",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-INHERITED-CRASH",
+            "E-INHERITED-CRASH-REPORT"
+          ],
+          "proofLimit": "只签原要求“继承已有研究证据”：16固定来源/23原文字段、旧新源码及既有修复后CI身份已继承；未独立认证缺失旧stderr或生产OOM/SIGABRT根因，不签全部67。"
         },
         {
           "id": "67.g",
@@ -5375,12 +5672,14 @@
       "title": "存储异常实验",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "既有隔离恢复/存储控制可复用，需映射本条条件；未新增生产崩溃根因或完整恢复认证",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎",
+      "experimentStatus": "复用真实内核/dev/full ENOSPC拒写、mock EIO、SIGKILL临时半写、内核guard竞争保存及备份/恢复保护原CI断言；本轮无存储故障重跑",
       "dataStatus": {
-        "status": "未核实",
-        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
-        "missing": [],
+        "status": "原指定合成/临时文件控制可复用",
+        "scope": "精确e10原测试与server/core源码及通过行已绑定；ENOSPC仅临时tmp设备拒写，不是填满真实卷",
+        "missing": [
+          "原始信号全链保护、所有文件系统及复合存储故障未完整覆盖"
+        ],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -5389,51 +5688,84 @@
         "V6_BO/src/core/research-workspace-store.js",
         "V6_BO/src/core/native-strategy-experiment.js",
         "V6_BO/tests/research-replay-durability.test.js",
-        "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js"
+        "V6_BO/tests/phase4-paper-session-recovery-integrity.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.md",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.py",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-check.json"
       ],
       "evidence": [
-        "E-DTL-52"
+        "E-DTL-52",
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT"
       ],
       "knownLimits": [
-        "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。"
+        "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。",
+        "继承包固定e10源码与原CI通过行，证明限原临时合成夹具；不代真实生产恢复/所有信号保护/全环境或复合故障，A/C原owner保留。",
+        "已有精确/dev/full真实内核ENOSPC、EIO、临时半写、竞争guard、备份变化/恢复失败控制；ENOSPC只证明临时原子写失败保全，未填满真实卷。原始信号全链保护、所有文件系统与多故障组合仍未覆盖。"
       ],
-      "nextExecutable": "复用既有已有效恢复证据，按本原条件映射覆盖；只有新增反例或未覆盖边界才增加隔离演练。",
+      "nextExecutable": "使用原41控制覆盖，原68a-d模拟动作已按夹具验收；只补原信号全链/任务状态其余边界与多故障组合，不重跑既有ENOSPC/EIO。",
       "acceptanceConditions": [
         {
           "id": "68.a",
           "requirement": "模拟磁盘空间不足",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
+          ],
+          "proofLimit": "原ok7992、准确limit-review测试提取server atomicWrite，临时tmp指/dev/full得到真实ENOSPC、原original字节不变且tmp清理；仅签模拟空间不足动作，不冒真实卷写满或全链保护。"
         },
         {
           "id": "68.b",
           "requirement": "模拟文件写入失败",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
+          ],
+          "proofLimit": "原e10精确CI断言分别覆盖mock写/rename EIO、真实SIGKILL临时半写、持有原内核guard时竞争保存被拒；仅签各模拟动作，不冒全部并发/文件系统或所有信号保护。"
         },
         {
           "id": "68.c",
           "requirement": "模拟部分写入",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
+          ],
+          "proofLimit": "原e10精确CI断言分别覆盖mock写/rename EIO、真实SIGKILL临时半写、持有原内核guard时竞争保存被拒；仅签各模拟动作，不冒全部并发/文件系统或所有信号保护。"
         },
         {
           "id": "68.d",
           "requirement": "模拟并发保存",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
+          ],
+          "proofLimit": "原e10精确CI断言分别覆盖mock写/rename EIO、真实SIGKILL临时半写、持有原内核guard时竞争保存被拒；仅签各模拟动作，不冒全部并发/文件系统或所有信号保护。"
         },
         {
           "id": "68.e",
           "requirement": "验证历史记录受到保护",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "evidence": [
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
+          ],
+          "proofLimit": "原继承包control-02、control-03、control-07、control-08、control-09、control-11、control-13、control-14、control-15、control-16、control-17、control-18、control-19、control-20、control-21、control-22、control-23、control-24、control-25、control-26、control-27、control-28、control-29、control-41对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
         },
         {
           "id": "68.f",
           "requirement": "验证任务状态受到保护",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "evidence": [
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
+          ],
+          "proofLimit": "原继承包control-11、control-15、control-17、control-19、control-20、control-21、control-28对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
         },
         {
           "id": "68.g",
@@ -5450,11 +5782,11 @@
       "title": "时间及交易日历异常",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎",
+      "experimentStatus": "复用原注入时钟倒退/跨北京日界、4TZ标签、合成跨年/闭市日历热更与复盘目标修订控制；不改系统时钟或冒真实节日日历",
       "dataStatus": {
-        "status": "未核实",
-        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "status": "对应既有合成日历/时钟控制已绑定",
+        "scope": "仅指定夹具及复盘/分页函数，非实际交易所全日历或旧信号完整生命周期",
         "missing": [],
         "blocksAll80": false
       },
@@ -5463,43 +5795,73 @@
         "V6_BO/src/core/a-share-calendar.js",
         "V6_BO/src/core/trading-calendar.js",
         "V6_BO/src/core/research-order-session-rules.js",
-        "V6_BO/src/strategy/historical-session.js"
+        "V6_BO/src/strategy/historical-session.js",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.md",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.py",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-check.json"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT"
+      ],
       "knownLimits": [
-        "现有交易日/阶段辅助与历史now参数可复用；D06暂停仅同步回放执行前，不是任意盘中断点、加速或全系统虚拟时钟。"
+        "现有交易日/阶段辅助与历史now参数可复用；D06暂停仅同步回放执行前，不是任意盘中断点、加速或全系统虚拟时钟。",
+        "继承包固定e10源码与原CI通过行，证明限原临时合成夹具；不代真实生产恢复/所有信号保护/全环境或复合故障，A/C原owner保留。",
+        "已覆盖注入倒退/跨日/跨年/合成闭市日期与复盘目标修订；未覆盖全部交易阶段切换、真实假日日历认证及旧信号全生命周期复活防护。"
       ],
-      "nextExecutable": "先用已具备的日线时点执行；逐模块核历史时钟输入，再在既有阶段/日历边界研究推进，不伪造分钟数据。",
+      "nextExecutable": "沿原日历/时点机制补未覆盖阶段切换与旧信号完整生命周期，不为已证明的日期/修订控制重跑原测试。",
       "acceptanceConditions": [
         {
           "id": "69.a",
           "requirement": "研究时钟漂移",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "evidence": [
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
+          ],
+          "proofLimit": "原继承包control-38对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
         },
         {
           "id": "69.b",
           "requirement": "研究跨日",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "evidence": [
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
+          ],
+          "proofLimit": "原继承包control-36、control-37、control-39、control-40对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
         },
         {
           "id": "69.c",
           "requirement": "研究跨年",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "evidence": [
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
+          ],
+          "proofLimit": "原继承包control-31对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
         },
         {
           "id": "69.d",
           "requirement": "研究节假日",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "evidence": [
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
+          ],
+          "proofLimit": "原继承包control-31对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
         },
         {
           "id": "69.e",
           "requirement": "研究休市",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "evidence": [
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
+          ],
+          "proofLimit": "原继承包control-31对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
         },
         {
           "id": "69.f",
@@ -5510,14 +5872,22 @@
         {
           "id": "69.g",
           "requirement": "避免错误扫描",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "evidence": [
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
+          ],
+          "proofLimit": "原继承包control-38、control-39对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
         },
         {
           "id": "69.h",
           "requirement": "避免错误复盘",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "evidence": [
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
+          ],
+          "proofLimit": "原继承包control-05、control-30、control-31、control-32、control-33、control-34、control-35对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
         },
         {
           "id": "69.i",
@@ -5533,13 +5903,15 @@
       "originalNumber": "70",
       "title": "多故障同时发生",
       "owner": "DTL（隔离实验）",
-      "taskState": "未开始",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "taskState": "执行中",
+      "engineeringStatus": "原通知队列可复用的复合模拟情景已落盘；未新建故障平台",
+      "experimentStatus": "已完成合成通知洪峰叠加普通回执悬挂/实验TTL/明确限流场景；未把这些队列局部场景冒市场+网络+积压+存储全复合故障",
       "dataStatus": {
-        "status": "未核实",
-        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
-        "missing": [],
+        "status": "局部合成队列复合输入已实测；全系统组合未覆盖",
+        "scope": "原内存sink/虚拟时间与原queue，非生产/真实市场或真实网络发送",
+        "missing": [
+          "极端市场、真实数据源故障、任务积压、存储异常同时组合的完整系统证据"
+        ],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -5548,31 +5920,66 @@
         "V6_BO/scripts/disaster-recovery.js",
         "V6_BO/src/core/portfolio-stress-evidence.js",
         "V6_BO/tests/authority-fault-matrix.test.js",
-        "V6_BO/tests/shortline-notice-faults.test.js"
+        "V6_BO/tests/shortline-notice-faults.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/NOTIFICATION_FLOOD.md",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-notification-flood.py"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-FLOOD",
+        "E-FLOOD-INDEPENDENT",
+        "E-FLOOD-RUN",
+        "E-FLOOD-PUBLICATION",
+        "E-FLOOD-REPORT"
+      ],
       "knownLimits": [
-        "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。"
+        "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。",
+        "只证明这5种固定队列行为和明确失败/未知分类；不签整体生存或全部复合故障，无生产破坏。"
       ],
-      "nextExecutable": "复用原隔离夹具、mock传输和资源预算，先覆盖本条尚未有有效证据的场景；所有外发权限保持关闭。",
+      "nextExecutable": "复用既有41故障控制及5队列情景，在原责任范围仅补未覆盖跨模块组合；不把独立通过行与独立队列样本相加冒整体生存。",
       "acceptanceConditions": [
         {
           "id": "70.a",
           "requirement": "复合极端波动、网络、积压、存储、通知失败",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部隔离复合控制已实测；整条件未验收",
+          "evidence": [
+            "E-FLOOD",
+            "E-FLOOD-INDEPENDENT",
+            "E-FLOOD-RUN",
+            "E-FLOOD-PUBLICATION",
+            "E-FLOOD-REPORT"
+          ],
+          "proofLimit": "只在原队列虚拟场景验证洪峰/悬挂/限流及无生产动作，未同时覆盖原70全部市场/网络/积压/存储故障。"
         },
         {
           "id": "70.b",
           "requirement": "研究整体生存",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部隔离复合控制已实测；整条件未验收",
+          "evidence": [
+            "E-FLOOD",
+            "E-FLOOD-INDEPENDENT",
+            "E-FLOOD-RUN",
+            "E-FLOOD-PUBLICATION",
+            "E-FLOOD-REPORT"
+          ],
+          "proofLimit": "只在原队列虚拟场景验证洪峰/悬挂/限流及无生产动作，未同时覆盖原70全部市场/网络/积压/存储故障。"
         },
         {
           "id": "70.c",
           "requirement": "不得未经授权在生产破坏性测试",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "局部隔离复合控制已实测；整条件未验收",
+          "evidence": [
+            "E-FLOOD",
+            "E-FLOOD-INDEPENDENT",
+            "E-FLOOD-RUN",
+            "E-FLOOD-PUBLICATION",
+            "E-FLOOD-REPORT"
+          ],
+          "proofLimit": "只在原队列虚拟场景验证洪峰/悬挂/限流及无生产动作，未同时覆盖原70全部市场/网络/积压/存储故障。"
         }
       ],
       "wholeItemAccepted": false
@@ -5646,8 +6053,8 @@
       "title": "关键业务黄金样本",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期",
-      "experimentStatus": "实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能",
+      "engineeringStatus": "原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎",
+      "experimentStatus": "实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对",
       "dataStatus": {
         "status": "本批3个已封存合成扫描样本可自动复用",
         "scope": "来自原baseline；合成涨/跌/真实准入拒绝三个100股小场景，不是实际历史全市场样本",
@@ -5665,17 +6072,26 @@
         "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression.txt",
         "V6_BO/tests/dtl-scan-golden-replay.test.js",
-        "V6_BO/scripts/run-full-regression.sh"
+        "V6_BO/scripts/run-full-regression.sh",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.md",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.py",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-check.json"
       ],
       "evidence": [
         "E-GOLDEN-REPORT",
         "E-GOLDEN-RECEIPT",
-        "E-GOLDEN-TEST"
+        "E-GOLDEN-TEST",
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT"
       ],
       "knownLimits": [
         "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。",
         "本批已纳入原回归发现机制且定向3/3，不宣称完整新组合回归或全系统黄金样本齐备；3场景不是新增性能基准，不与8case加总为市场样本。",
-        "样本源是合成而不是历史市场；up/down不冒正常市场全集或极端行情事实。strict合成来源被真实门禁拒绝不等同生产故障恢复；eligible=0不等于真实市场合法零入选。"
+        "样本源是合成而不是历史市场；up/down不冒正常市场全集或极端行情事实。strict合成来源被真实门禁拒绝不等同生产故障恢复；eligible=0不等于真实市场合法零入选。",
+        "继承包固定e10源码与原CI通过行，证明限原临时合成夹具；不代真实生产恢复/所有信号保护/全环境或复合故障，A/C原owner保留。",
+        "既有合成失败与恢复路径可复用，不是实际历史正常/极端行情或真实合法零入选全集，不签全业务金样本。"
       ],
       "nextExecutable": "复用已纳入原回归的三个封存场景；后续只对未覆盖的真实历史全链、正常/失败/恢复业务补证，不自动更新旧hash消除失败或重复5000性能测试。",
       "acceptanceConditions": [
@@ -5699,13 +6115,15 @@
         {
           "id": "72.c",
           "requirement": "黄金样本覆盖失败路径",
-          "verification": "合成扫描局部金样本已接入；整条件未验收",
+          "verification": "已有准确CI局部控制已继承；整条件未验收",
           "evidence": [
             "E-GOLDEN-REPORT",
             "E-GOLDEN-RECEIPT",
-            "E-GOLDEN-TEST"
+            "E-GOLDEN-TEST",
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
           ],
-          "proofLimit": "仅三个封存合成扫描场景复用、逐位业务投影核对，非真实历史全链/合法零机会/全部故障与恢复金样本。"
+          "proofLimit": "原继承包control-10、control-11、control-12对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
         },
         {
           "id": "72.d",
@@ -5721,8 +6139,12 @@
         {
           "id": "72.e",
           "requirement": "黄金样本覆盖恢复场景",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "evidence": [
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT"
+          ],
+          "proofLimit": "原继承包control-07、control-10、control-11、control-12、control-14、control-22、control-25、control-28、control-29对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
         },
         {
           "id": "72.f",
@@ -5744,8 +6166,8 @@
       "title": "自动回归场景库",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期",
-      "experimentStatus": "实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能",
+      "engineeringStatus": "原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎",
+      "experimentStatus": "实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对",
       "dataStatus": {
         "status": "本批3个已封存合成扫描样本可自动复用",
         "scope": "来自原baseline；合成涨/跌/真实准入拒绝三个100股小场景，不是实际历史全市场样本",
@@ -5783,7 +6205,12 @@
         "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression.txt",
         "V6_BO/tests/dtl-scan-golden-replay.test.js",
-        "V6_BO/scripts/run-full-regression.sh"
+        "V6_BO/scripts/run-full-regression.sh",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.md",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.py",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-check.json"
       ],
       "evidence": [
         "E-SCAN-REPORT",
@@ -5795,12 +6222,16 @@
         "E-CONTAMINATION-REVISION",
         "E-GOLDEN-REPORT",
         "E-GOLDEN-RECEIPT",
-        "E-GOLDEN-TEST"
+        "E-GOLDEN-TEST",
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT"
       ],
       "knownLimits": [
         "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。",
         "本批已纳入原回归发现机制且定向3/3，不宣称完整新组合回归或全系统黄金样本齐备；3场景不是新增性能基准，不与8case加总为市场样本。",
-        "重压力和污染全部场景不强制并入每次回归；接入3个有界语义金样本，不保证每次升级全部业务无退化。"
+        "重压力和污染全部场景不强制并入每次回归；接入3个有界语义金样本，不保证每次升级全部业务无退化。",
+        "继承包固定e10源码与原CI通过行，证明限原临时合成夹具；不代真实生产恢复/所有信号保护/全环境或复合故障，A/C原owner保留。",
+        "这些测试已存在原tests/*.test.js发现机制，准确CI通过；本轮只映射复用，不新建场景或证明每次升级无需设计新边界。"
       ],
       "nextExecutable": "复用已纳入原回归的三个封存场景；后续只对未覆盖的真实历史全链、正常/失败/恢复业务补证，不自动更新旧hash消除失败或重复5000性能测试。",
       "acceptanceConditions": [
@@ -5904,7 +6335,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
-      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；本批扫描与污染单独标合成：压力8case完成0失败；污染guarded15case/14扰动，旧同场景轮分开保留。",
+      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；本批扫描与污染单独标合成：压力8case完成0失败；污染guarded15case/14扰动，旧同场景轮分开保留。；9000与通知5场景均合成，41旧控制不是新实验，16源事故上下文不认证生产根因；队列未知/未派发/TTL拦截分开",
       "dataStatus": {
         "status": "本批容量输入可用；整条所需范围未齐或未逐项核实",
         "scope": "腾讯600000未复权120根2026-06-05至11-30，119日期邻接对；非完整交易日历认证或12月全市场；新增合成扫描及合成污染不作为真实历史市场观测",
@@ -5946,7 +6377,22 @@
         "V6_BO/docs/validation/digital-twin-20261211/data-contamination-study-v1.cjs.raw.gz",
         "V6_BO/docs/validation/digital-twin-20261211/DATA_CONTAMINATION.md",
         "V6_BO/docs/validation/digital-twin-20261211/data-contamination-result.json",
-        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-run-receipt.json"
+        "V6_BO/docs/validation/digital-twin-20261211/data-contamination-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-up-9000.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-up-9000.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit.md",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/NOTIFICATION_FLOOD.md",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-notification-flood.py"
       ],
       "evidence": [
         "E-DTL-52",
@@ -5962,16 +6408,25 @@
         "E-CONTAMINATION-RESULT",
         "E-CONTAMINATION-RUN",
         "E-CONTAMINATION-REVISION",
-        "E-DTL-INTEGRATION"
+        "E-DTL-INTEGRATION",
+        "E-SCAN-LIMIT",
+        "E-SCAN-LIMIT-RUN",
+        "E-SCAN-LIMIT-REPORT",
+        "E-FLOOD",
+        "E-FLOOD-INDEPENDENT",
+        "E-FLOOD-RUN",
+        "E-FLOOD-PUBLICATION",
+        "E-FLOOD-REPORT"
       ],
       "knownLimits": [
         "DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。",
         "统计结果必须按真实回放/有限重建/合成压力/模拟收益/正式战绩分别存储，不能共用分母。",
         "真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。",
         "0.1%及假设10万股，模型受限104/119，中位允许72400股；不能外推实际排队、撮合、冲击成本或不同证券规模。成交额缺失119不是真实零成交或119次风险失败。",
-        "合成扫描8case、污染同14扰动两轮与真实归档容量1071条件分别存储和统计，不合并市场样本/收益/生产战绩分母。"
+        "合成扫描8case、污染同14扰动两轮与真实归档容量1071条件分别存储和统计，不合并市场样本/收益/生产战绩分母。",
+        "9000扫描、5虚拟队列情景、41旧CI控制复用、16源事故文档继承、两轮单源诊断分别统计，不合并成市场/收益/生产故障样本。"
       ],
-      "nextExecutable": "维持本批真实归档+假设委托事后条件分类；逐一检查其他原实验是否清楚分离有限重建/合成/模拟收益/正式战绩，并保留各自分母。",
+      "nextExecutable": "保持所有结果类别/分母/未知与过期分开，QS/D直接复用原中文和合同；只在新证据时更新，不把#1016合并/全CI冒80市场验收。",
       "acceptanceConditions": [
         {
           "id": "75.a",
@@ -6042,7 +6497,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
-      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；复用原扫描器完成8个有界合成负载及新run-id，污染重验因独审真实缺陷而执行并保留旧轮；非重复额度消耗。；本地身份验证已执行且市场重算0，原692文件指纹匹配，历史驱动gzip保存；未来修订driver未运行新压力。",
+      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；复用原扫描器完成8个有界合成负载及新run-id，污染重验因独审真实缺陷而执行并保留旧轮；非重复额度消耗。；本地身份验证已执行且市场重算0，原692文件指纹匹配，历史驱动gzip保存；未来修订driver未运行新压力。；9000仅新负载测量一次成功，未加恢复probe；通知一次5场景队列批次、独立核算不重跑队列；41控制/事故上下文只复用",
       "dataStatus": {
         "status": "本批容量输入可用；整条所需范围未齐或未逐项核实",
         "scope": "腾讯600000未复权120根2026-06-05至11-30，119日期邻接对；非完整交易日历认证或12月全市场",
@@ -6089,7 +6544,24 @@
         "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
         "V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
         "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-render-revision.json",
-        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-driver-baseline.cjs.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-driver-baseline.cjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-up-9000.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-up-9000.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit.md",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/NOTIFICATION_FLOOD.md",
+        "V6_BO/docs/validation/digital-twin-20261211/verify-notification-flood.py",
+        "V6_BO/docs/validation/digital-twin-20261211/RECENT_DATA_DIAGNOSTIC.md",
+        "V6_BO/docs/validation/digital-twin-20261211/recent-data-diagnostic-v2.json"
       ],
       "evidence": [
         "E-DTL-52",
@@ -6111,7 +6583,17 @@
         "E-VERSION-CHECK",
         "E-RUNBOOK",
         "E-SCAN-REVISION",
-        "E-DTL-INTEGRATION"
+        "E-DTL-INTEGRATION",
+        "E-SCAN-LIMIT",
+        "E-SCAN-LIMIT-RUN",
+        "E-SCAN-LIMIT-REPORT",
+        "E-FLOOD",
+        "E-FLOOD-INDEPENDENT",
+        "E-FLOOD-RUN",
+        "E-FLOOD-PUBLICATION",
+        "E-FLOOD-REPORT",
+        "E-RECENT-DIAGNOSTIC",
+        "E-RECENT-DIAGNOSTIC-REPORT"
       ],
       "knownLimits": [
         "确定性Node/Python入口不等于会员到期后主机/持久盘/免费额度长期可用；不得承诺未证永久免费。",
@@ -6119,9 +6601,10 @@
         "0.1%及假设10万股，模型受限104/119，中位允许72400股；不能外推实际排队、撮合、冲击成本或不同证券规模。成交额缺失119不是真实零成交或119次风险失败。",
         "本批离线复用原数据/代码/环境、未新购服务并不代全部实验长期零费用承诺；旧QS五波动未重复。",
         "合成压力512MiB仅old-space参数、外层55秒/无自动重试；CPU/RSS为本机一次有限采样。场景新run-id避免覆盖，不等于中途断点恢复或全部缓存/增量已验收。",
-        "身份核查只读本地Git与已存文件，避免已完成问题重复计算；持续供数和硬件费用/可用性仍需独立现场验证。"
+        "身份核查只读本地Git与已存文件，避免已完成问题重复计算；持续供数和硬件费用/可用性仍需独立现场验证。",
+        "9000扫描、5虚拟队列情景、41旧CI控制复用、16源事故文档继承、两轮单源诊断分别统计，不合并成市场/收益/生产故障样本。"
       ],
-      "nextExecutable": "复用已存结果与verify-execution-version身份核查，新增运行限新问题/版本/输入；长期资源/持续供数条件由DAT/C/OPS核实，未测未来driver性能。",
+      "nextExecutable": "优先复用本批结果/原身份检查；只为新负载或未覆盖边界运行，保持无自动重试/真实外发和零新增费用；长期资源仍DAT/C/OPS。",
       "acceptanceConditions": [
         {
           "id": "76.a",
@@ -6374,8 +6857,8 @@
       "title": "实验结果持久保存",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "本批工具/结果/旧证据及RUNBOOK已在本地Git提交；原压力驱动gzip与10证据不变，版本重建核对已执行",
-      "experimentStatus": "实际容量/指数、合成压力/污染分别保存；本地源码692文件身份和工具历史可恢复已核，尚不把本地提交说成已远端永久归档",
+      "engineeringStatus": "#1010和#1016已准确门禁正常合并，首批源码/研究证据已远端Git保存；本后批控制/9000/洪峰/诊断待父执行线统一push/新PR",
+      "experimentStatus": "本后批各原结果、stdout/stderr、失败核验及中文解释在独立Git分支保存；不把后批挤入已合并1016或冒已远端永久保存",
       "dataStatus": {
         "status": "已定位本批代码/结果/证据，最终Git保存状态须随本批提交核实",
         "scope": "本地Git已包含本批原工具/结果/来源身份/回执；旧新压力驱动、污染两轮及RUNBOOK分开保存，远端推送状态另核",
@@ -6414,7 +6897,9 @@
         "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
         "V6_BO/docs/validation/digital-twin-20261211/verify-execution-version.py",
         "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-render-revision.json",
-        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-driver-baseline.cjs.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-driver-baseline.cjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/RECENT_DATA_DIAGNOSTIC.md",
+        "V6_BO/docs/validation/digital-twin-20261211/recent-data-diagnostic-v2.json"
       ],
       "evidence": [
         "E-DTL-52",
@@ -6430,14 +6915,17 @@
         "E-VERSION-CHECK",
         "E-RUNBOOK",
         "E-SCAN-REVISION",
-        "E-DTL-INTEGRATION"
+        "E-DTL-INTEGRATION",
+        "E-RECENT-DIAGNOSTIC",
+        "E-RECENT-DIAGNOSTIC-REPORT"
       ],
       "knownLimits": [
         "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。",
         "新污染轮不覆盖旧轮，工具修复记录绑定旧脚本gzip/旧结果/旧receipt；文件存在与已推送/长期持久盘可用须分别核对。",
-        "源码b25事后重建成功；旧驱动与未来修订分开绑定，旧10证据字节未改。父执行线后续批量push前不宣称远端永久保存。"
+        "源码b25事后重建成功；旧驱动与未来修订分开绑定，旧10证据字节未改。父执行线后续批量push前不宣称远端永久保存。",
+        "9000扫描、5虚拟队列情景、41旧CI控制复用、16源事故文档继承、两轮单源诊断分别统计，不合并成市场/收益/生产故障样本。"
       ],
-      "nextExecutable": "由父执行线按原门禁完成本批远端保存并登记准确提交状态；继续引用同一RUNBOOK/中文解释/结果合同，避免另建台账或复制计算。",
+      "nextExecutable": "父执行线按原门禁统一保存本后批并建新PR，保留原失败/旧v1与来源身份；本投影不操作生产或修改原A/C业务。",
       "acceptanceConditions": [
         {
           "id": "78.a",
@@ -6943,7 +7431,7 @@
     "receiptPath": "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
     "receiptSha256": "1e13f09d036c5350c8b51842948478f1d672d41e77db19e87dc732f6d5026399",
     "checkPath": "V6_BO/docs/validation/digital-twin-20261211/execution-version-check.json",
-    "checkSha256": "b5c5dc82a67aab08bffcfb924d2afe7704c67aac4965fd1feaa5d47250d15b5f",
+    "checkSha256": "ae5722cfa4a6e7db6ddd1d2334d384d42c1822df8dea9932435ca91ec69c345a",
     "interpretation": "本地Git事后重建身份验证，非市场重算、非未记录运行时HEAD、非已远端永久保存；无需AI会员调用仅限本批已核程序，长期主机和合法供数仍DAT/C/OPS。"
   },
   "goldenScenarioRegression": {
@@ -7118,5 +7606,464 @@
     "state": "已合并",
     "productionDeployed": false,
     "wholeOriginal80Accepted": false
+  },
+  "postIntegrationEvidence": {
+    "bindings": [
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/NOTIFICATION_FLOOD.md",
+        "sha256": "3a76502167f29d0319ad1855034459aceda1b347998d0cc9b27f9a6c77823750"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/RECENT_DATA_DIAGNOSTIC.md",
+        "sha256": "b36087e1ca9779bec32f39ab2aa61b745ed49c54ae41a8a3e8349d1c28cdd6e6"
+      },
+      {
+        "path": "V6_BO/feishuq.js",
+        "sha256": "17e8f63f28fcf4fc8a9f8445c1b08f8fd4cbe818ccf760ce4620237c385c3c8d"
+      },
+      {
+        "path": "V6_BO/src/core/runtime-trace.js",
+        "sha256": "f1561ed3cecfa39ee48fbde62ad6d7afb0620e8a0b9e092be103dce7850c8ded"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-check.json",
+        "sha256": "73630c0e72578757e9c2f0000dccb95e8cb8c70afa9b1cab014133e8fcbf9a2c"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
+        "sha256": "369e112b17742f806d14618a05991c58ed237efb88631d23acde99b4d8084906"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "sha256": "cfe4b82afdf63faf86f0eb1a7699a92f5ef35b06ea6f6caad5c9eb664d3b1649"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.md",
+        "sha256": "97ddc898c60801bff4fb44262767d872f9871279f44f40bab39052faee8e1a41"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.py",
+        "sha256": "5169b40a1ab3ecc0929c4ef27096aeed07310f115608fdee775133a0ff3fcccb"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-crash-context.json",
+        "sha256": "86bd1742c3e12f34a47a1ed448220bbba430c77b08d1c83478985e72f75e36eb"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-crash-context.md",
+        "sha256": "0bfde6d3ec15feb7a6e045db63c32c1f86973b61217a4e35b97345ad879ca33e"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-crash-context.py",
+        "sha256": "9597a40f67bd9563a245a70c3fbdf2e7d84ab276e20125cfd7160f2f260d879b"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/integration-1010-merged.json",
+        "sha256": "974c761ff5a3943b94306795a7757b801ba3f5084d7918d8106e2f2d4058a296"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/integration-1016-merged.json",
+        "sha256": "527c987db76889a27a536f36a2a1aa986662ae6c992fefbfc650a863a9b62030"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json",
+        "sha256": "7bdaeeae2b3ed80b0a44662aa7963e64562e71ac219cbbc66b691216cf4cc20a"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood-independent.json",
+        "sha256": "9d84415528a4daa76ff2cee913296935c000e8cd1cea1316fd7fa6b18bcdd75e"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood-publication.json",
+        "sha256": "ed9c3e7956bb814c13e35d30c10969e1d9601399cbdc40b291037af86011c93f"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood-run-receipt.json",
+        "sha256": "dbbbf2ad362958658eacdb7518ebdaa3b64c956efc817405e3926b3c51d614b1"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood.cjs",
+        "sha256": "0c5b7be6e7055fbc36f0f1a12990656dd36c9796288184a977ffa21039e138b4"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/recent-data-diagnostic-v2.json",
+        "sha256": "4789ac50b4fe1fd0166c5edb34cb538c9340983bcd2d628a98a18bcadbe0cb26"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-plan.json",
+        "sha256": "fd44a81a35a1b98d2c0e825d4246e1614e180250fe329598937e73f82d81a72b"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-receipt.json",
+        "sha256": "8bd143ff0f549814f89de56d5481c909bd0ddf6c06bbd0face155adeeae567c8"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-result.json",
+        "sha256": "2d4fd98cdce03c7d0a136ee7d872d5ad302cd8e211e0aefae1ad91f21e7e41ed"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-up-9000.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-up-9000.stdout.log",
+        "sha256": "ee7665efc678957d13e90eaafb20576dfc3f18d84fa9af1487d0bb94ac2608bf"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/scan-limit-child.cjs",
+        "sha256": "4888098b4e3c9bec814480c19f177663d992dcabc0ff6464bc8b72685219b23f"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/scan-limit.md",
+        "sha256": "fbdea94226b0013f729b58eb3bf1686be6af0060cedb6037f215e1fa17fe39a1"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/scan-limit.py",
+        "sha256": "c06e0f3388f911c14972926dc54e6bf687b771713c798c9ee519df19e768b822"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/verify-notification-flood.py",
+        "sha256": "47120a668039a7d959e15683a8f14960aa0392cf05f4350341b561dd03d7a559"
+      }
+    ],
+    "integration": {
+      "headSha": "ff0cf4b33c2ff7279821694e2d90ab623d9d20a6",
+      "mergedCommit": "1c4fc67cb51a6db6768b61515f3dba46c69085e4",
+      "checks": 42,
+      "backendPassed": 15334,
+      "coverageInitialMissingAncestors": 18,
+      "coverageForwardSmokeCommits": 21,
+      "interpretation": "祖先状态coverage初失败保留；原forward smoke补齐后仅重试coverage成功，不绕门禁。#1016已合并且不含本后批研究。"
+    },
+    "scan9000": {
+      "n": 9000,
+      "scanElapsedMs": 15705.447793000001,
+      "wholeChildSeconds": 17.219181262000347,
+      "postExitMaxRssKiB": 400196,
+      "eligible": 0,
+      "measurementChildCount": 1,
+      "recoveryProbeRun": false,
+      "verificationAssertionErrorPreserved": true,
+      "interpretation": "单次成功合成扫描；退出后RSS非scanner单独，不等旧5000提前采样；无OOM/恢复证明。"
+    },
+    "notificationFlood": {
+      "classification": "synthetic-queue-only-virtual-time-not-real-delivery",
+      "protocol": {
+        "version": "dtl62-shared-queue-flood-v1",
+        "ordinaryMessages": 5000,
+        "virtualStart": 1796004000000,
+        "unchangedOriginalDefaults": {
+          "maxQ": 200,
+          "minGap": 1200,
+          "retry": 2,
+          "guardMs": 25000
+        },
+        "transport": "in-memory synthetic callback sink; never an HTTP client or recipient",
+        "expiry": "explicit experimental beforeSend hook in hung case only; not a certification of production expiry policy",
+        "cases": [
+          {
+            "id": "one-risk",
+            "riskMessages": 1
+          },
+          {
+            "id": "twenty-risk",
+            "riskMessages": 20
+          },
+          {
+            "id": "duplicate-payload",
+            "riskMessages": 1,
+            "duplicatePayload": true
+          },
+          {
+            "id": "hung-active-expired-risk",
+            "riskMessages": 1,
+            "hungActive": true,
+            "riskTtlMs": 10000
+          },
+          {
+            "id": "rate-limited-active",
+            "riskMessages": 1,
+            "rejectActiveAttempts": 2
+          }
+        ],
+        "randomSeed": "not-applicable; fixed deterministic inputs",
+        "maxVirtualTimerSteps": 20000
+      },
+      "resultFingerprint": "c379ab5620d5af1b6b59dc2b3c128fc344bce95fcfca03f2e9d7b6653b516306",
+      "independentMismatches": 0,
+      "records": [
+        {
+          "case": {
+            "id": "one-risk",
+            "riskMessages": 1
+          },
+          "submitted": 5001,
+          "maxQueued": 200,
+          "final": {
+            "queued": 0,
+            "dropped": 4800,
+            "retried": 0,
+            "guarded": 0,
+            "callbackErrors": 0,
+            "running": false
+          },
+          "sinkAttempts": 201,
+          "riskSinkAttempts": 1,
+          "firstRiskAttemptDelayVirtualMs": 1200,
+          "riskCallbackDelayVirtualMs": [
+            1200
+          ],
+          "callbacksExactlyOnce": true,
+          "minimumAttemptGapVirtualMs": 1200
+        },
+        {
+          "case": {
+            "id": "twenty-risk",
+            "riskMessages": 20
+          },
+          "submitted": 5020,
+          "maxQueued": 200,
+          "final": {
+            "queued": 0,
+            "dropped": 4819,
+            "retried": 0,
+            "guarded": 0,
+            "callbackErrors": 0,
+            "running": false
+          },
+          "sinkAttempts": 201,
+          "riskSinkAttempts": 20,
+          "firstRiskAttemptDelayVirtualMs": 1200,
+          "riskCallbackDelayVirtualMs": [
+            1200,
+            2400,
+            3600,
+            4800,
+            6000,
+            7200,
+            8400,
+            9600,
+            10800,
+            12000,
+            13200,
+            14400,
+            15600,
+            16800,
+            18000,
+            19200,
+            20400,
+            21600,
+            22800,
+            24000
+          ],
+          "callbacksExactlyOnce": true,
+          "minimumAttemptGapVirtualMs": 1200
+        },
+        {
+          "case": {
+            "id": "duplicate-payload",
+            "riskMessages": 1,
+            "duplicatePayload": true
+          },
+          "submitted": 5001,
+          "maxQueued": 200,
+          "final": {
+            "queued": 0,
+            "dropped": 4800,
+            "retried": 0,
+            "guarded": 0,
+            "callbackErrors": 0,
+            "running": false
+          },
+          "sinkAttempts": 201,
+          "riskSinkAttempts": 1,
+          "firstRiskAttemptDelayVirtualMs": 1200,
+          "riskCallbackDelayVirtualMs": [
+            1200
+          ],
+          "callbacksExactlyOnce": true,
+          "minimumAttemptGapVirtualMs": 1200
+        },
+        {
+          "case": {
+            "id": "hung-active-expired-risk",
+            "riskMessages": 1,
+            "hungActive": true,
+            "riskTtlMs": 10000
+          },
+          "submitted": 5001,
+          "maxQueued": 200,
+          "final": {
+            "queued": 0,
+            "dropped": 4800,
+            "retried": 0,
+            "guarded": 1,
+            "callbackErrors": 0,
+            "running": false
+          },
+          "sinkAttempts": 200,
+          "riskSinkAttempts": 0,
+          "firstRiskAttemptDelayVirtualMs": null,
+          "riskCallbackDelayVirtualMs": [
+            26200
+          ],
+          "callbacksExactlyOnce": true,
+          "minimumAttemptGapVirtualMs": 1200
+        },
+        {
+          "case": {
+            "id": "rate-limited-active",
+            "riskMessages": 1,
+            "rejectActiveAttempts": 2
+          },
+          "submitted": 5001,
+          "maxQueued": 200,
+          "final": {
+            "queued": 0,
+            "dropped": 4800,
+            "retried": 2,
+            "guarded": 0,
+            "callbackErrors": 0,
+            "running": false
+          },
+          "sinkAttempts": 203,
+          "riskSinkAttempts": 1,
+          "firstRiskAttemptDelayVirtualMs": 5700,
+          "riskCallbackDelayVirtualMs": [
+            5700
+          ],
+          "callbacksExactlyOnce": true,
+          "minimumAttemptGapVirtualMs": 1200
+        }
+      ],
+      "dispositions": [
+        {
+          "case": "one-risk",
+          "submitted": 5001,
+          "terminalQueueSlots": 201,
+          "dispositions": {
+            "syntheticSinkAccepted": 201,
+            "queueNotDispatched": 4800,
+            "unknownTransportOutcome": 0,
+            "expiryBlockedBeforeTransport": 0,
+            "unclassified": 0
+          },
+          "realReceiverConfirmation": {
+            "state": "not-applicable",
+            "count": null
+          },
+          "matched": true
+        },
+        {
+          "case": "twenty-risk",
+          "submitted": 5020,
+          "terminalQueueSlots": 201,
+          "dispositions": {
+            "syntheticSinkAccepted": 201,
+            "queueNotDispatched": 4819,
+            "unknownTransportOutcome": 0,
+            "expiryBlockedBeforeTransport": 0,
+            "unclassified": 0
+          },
+          "realReceiverConfirmation": {
+            "state": "not-applicable",
+            "count": null
+          },
+          "matched": true
+        },
+        {
+          "case": "duplicate-payload",
+          "submitted": 5001,
+          "terminalQueueSlots": 201,
+          "dispositions": {
+            "syntheticSinkAccepted": 201,
+            "queueNotDispatched": 4800,
+            "unknownTransportOutcome": 0,
+            "expiryBlockedBeforeTransport": 0,
+            "unclassified": 0
+          },
+          "realReceiverConfirmation": {
+            "state": "not-applicable",
+            "count": null
+          },
+          "matched": true
+        },
+        {
+          "case": "hung-active-expired-risk",
+          "submitted": 5001,
+          "terminalQueueSlots": 201,
+          "dispositions": {
+            "syntheticSinkAccepted": 199,
+            "queueNotDispatched": 4800,
+            "unknownTransportOutcome": 1,
+            "expiryBlockedBeforeTransport": 1,
+            "unclassified": 0
+          },
+          "realReceiverConfirmation": {
+            "state": "not-applicable",
+            "count": null
+          },
+          "matched": true
+        },
+        {
+          "case": "rate-limited-active",
+          "submitted": 5001,
+          "terminalQueueSlots": 201,
+          "dispositions": {
+            "syntheticSinkAccepted": 201,
+            "queueNotDispatched": 4800,
+            "unknownTransportOutcome": 0,
+            "expiryBlockedBeforeTransport": 0,
+            "unclassified": 0
+          },
+          "realReceiverConfirmation": {
+            "state": "not-applicable",
+            "count": null
+          },
+          "matched": true
+        }
+      ],
+      "queueBatchesExecuted": 1,
+      "interpretation": "5固定合成虚拟场景，一次批次；模拟端接受不是真实送达，active普通任务可阻塞P0，过期与未知分开。"
+    },
+    "inheritedControls": {
+      "existingPassedLines": 41,
+      "boundSourceFiles": 21,
+      "newFaultRuns": 0,
+      "interpretation": "原CI控制复用，v1原40事实不变，ENOSPC仅临时/dev/full；不是新41实验。"
+    },
+    "crashContext": {
+      "sourceArtifacts": 16,
+      "exactFacts": 23,
+      "newCrashRuns": 0,
+      "productionRootCauseCertified": false
+    },
+    "sourceDiagnosticV2": {
+      "startedAt": "2026-12-11T09:14:10.434748+00:00",
+      "elapsedSeconds": 0.62,
+      "observations": {
+        "methods": {
+          "connect": 1,
+          "send": 1
+        },
+        "exceptions": [
+          {
+            "method": "connect",
+            "type": "ConnectionRefusedError",
+            "errno": 111
+          },
+          {
+            "method": "send",
+            "type": "BrokenPipeError",
+            "errno": 32
+          }
+        ],
+        "loginErrorCode": "10002007",
+        "loginErrorTextKnown": "网络接收错误。"
+      },
+      "outputPublished": false,
+      "initialV1CauseStillUnknown": true,
+      "blocksAll80": false
+    }
   }
 }
