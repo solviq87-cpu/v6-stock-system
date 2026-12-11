@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "operation": "read-only-failed-run-artifact-verification-not-a-retry",
+  "exitCode": 0,
+  "stdout": "{\"verified\": true, \"runId\": \"baseline\", \"actualState\": null, \"privateBytesChecked\": true, \"fixedSourceFiles\": 1688, \"newServiceOrExperimentRuns\": 0, \"notAllCompoundScenariosAccepted\": true}\n",
+  "stderr": "",
+  "commandPublicForm": "python V6_BO/docs/validation/digital-twin-20261211/compound-worker.py --check baseline --private-parent <original-private-parent>",
+  "staticArchiveVerified": true,
+  "originalRunnerExitCodeRemains": 1,
+  "businessServiceGroupExecuted": false,
+  "compoundScenarioAccepted": false,
+  "newNodeOrServiceRuns": 0,
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-failure-review.json",
+      "bytes": 2307,
+      "sha256": "4ed5ec8e3cd99016bd6149f17ab50339c2cf86cfe2c92e8fa5e6224348b782a4"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-failure-review.md",
+      "bytes": 1896,
+      "sha256": "27bd55e1ea95318f829161ba3ad4b6159f5625ff381718b42bfcf04afb242893"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-baseline-plan.json",
+      "bytes": 460759,
+      "sha256": "7e43c8bf495499acfeb84fcb4cd9653b09d8ee8ebd5c2bc2a1252e3a5c2cc5e5"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-baseline-result.json",
+      "bytes": 1504,
+      "sha256": "4f25c8d4660d8f16e9fa161bdfa001ab937305272fd55c5c3bf85e25831ed580"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-baseline-run-receipt.json",
+      "bytes": 2839,
+      "sha256": "67cb89c8e2a1fc77d7fe07506f75034ade4bbc9ecca21839ce00fabe20a1c475"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-child.cjs",
+      "bytes": 14892,
+      "sha256": "d800897b36b6319b2229a0c7810d20831c377ef6fc699900bd9e441489b0b4f0"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-preload.cjs",
+      "bytes": 5399,
+      "sha256": "0cebb9c56c25745b650f771c4aae5dcfc27dc2d35553be3564d1c7889d90a2d4"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker.py",
+      "bytes": 17852,
+      "sha256": "dd772882446405733257b818ec0080ce19645619845c1f22e4228a4290219f69"
+    }
+  ]
+}
