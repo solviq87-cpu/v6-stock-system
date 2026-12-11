@@ -1,0 +1,3603 @@
+{
+  "schemaVersion": 1,
+  "methodVersion": "dtl80-archived-decisions-projection-v1",
+  "calculatedAt": "2026-12-11T09:00:03.415084+00:00",
+  "researchOnly": true,
+  "canTrade": false,
+  "canNotify": false,
+  "strategyOrMarketRecomputed": false,
+  "source": {
+    "archivePath": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+    "compressedSha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+    "uncompressedSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67",
+    "originalBytes": 220957,
+    "archiveIndexSha256": "2babd25026b6e35f3240862206de2dd06ffab5198beaf9f0a8f4a1310defce3a",
+    "runId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+    "inputHash": "41f4f1009ddf07d1d4ae76b9a09def57355092038ebf66468f205117507d0800",
+    "codeVersion": {
+      "commit": null,
+      "fingerprint": "8b362cd7a722cba10824d4101525cbf3e4d277237d82674924777c6caf0a899f"
+    },
+    "recordedAt": 1796043950980,
+    "analysisAsOf": 1796043950783,
+    "firstKnownBarTimes": [
+      1796043917596
+    ],
+    "originalSourceReceipts": [
+      {
+        "hash": "09ab85e218d013a5f7cebd7185d825d712d0223ee7b10c795f7790cad8ef6b94",
+        "receivedAt": 1796043925304,
+        "source": "eastmoney:stockFlow",
+        "url": "https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get"
+      },
+      {
+        "hash": "2b1eb0c7e8ac35135b9227a0b0fc0fa4191290d4a39ae887ccb27756ca8efa9f",
+        "receivedAt": 1796043918582,
+        "source": "eastmoney:marketFlow",
+        "url": "https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get"
+      },
+      {
+        "hash": "d29b1d1ecbcfa1742179390b60a6cff7cd59043ed41b326a14e043f78ae1ed07",
+        "receivedAt": 1796043931745,
+        "source": "eastmoney:dividendEvents",
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get"
+      },
+      {
+        "hash": "341a64328448cf7f8ed594d15403bddb5195cf514b39b459f10234e1d6f66c50",
+        "receivedAt": 1796043938196,
+        "source": "eastmoney:suspensionAnnouncements",
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get"
+      },
+      {
+        "hash": "86cfbacf6453f3c75ae7516700ddb2195458dc1e781951ead0c0f1eb1fe86e3f",
+        "receivedAt": 1796043936775,
+        "source": "tencent:priceLimits",
+        "url": "https://qt.gtimg.cn/q=sh600000"
+      },
+      {
+        "hash": "75b4b616e328f8c0f5a36ddee7f016ac5c2b75b697d21381f38dcaa60484d6b3",
+        "receivedAt": 1796043945083,
+        "source": "eastmoney:sealed",
+        "url": "https://push2ex.eastmoney.com/getTopicZTPool"
+      },
+      {
+        "hash": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b",
+        "receivedAt": 1796043917596,
+        "source": "tencent",
+        "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get"
+      },
+      {
+        "hash": "a9e2d017d1a3a89977a36652710c889ea210ccef61d605e2fa0bee8acc7b658a",
+        "receivedAt": 1796043950782,
+        "source": "eastmoney:broken",
+        "url": "https://push2ex.eastmoney.com/getTopicZBPool"
+      }
+    ],
+    "sourceStatus": "observed-unverified",
+    "symbol": "600000",
+    "provider": "tencent",
+    "tradeDate": "2026-11-30",
+    "scope": "one original frozen analysis, not a historical universe or new market experiment",
+    "license": "existing user-authorized local archived public-source research only; continuous/commercial rights not certified",
+    "rawResponseCoverage": "mixed preserved archive/context; all independent supplier response bodies not revalidated",
+    "firstKnownPolicy": "retain original receipt/bar knownAt and decision recordedAt; never backfill historical decision knowledge"
+  },
+  "method": {
+    "operation": "exact archived-row grouping and copying only",
+    "unit": "condition row, not security/sample/vote",
+    "parameters": "fixed archived identity and original statuses; no fitted thresholds",
+    "randomSeed": {
+      "state": "not-applicable",
+      "reason": "no random sampling, training or fitting"
+    },
+    "scriptSha256": "6914c34e1b3f678c6cf32079fb5286d5c3428912f65ffbe332d5f69c2c6e87fe"
+  },
+  "conditionCounts": {
+    "rows": 134,
+    "pass": 17,
+    "fail": 28,
+    "unknown": 89
+  },
+  "groups": [
+    {
+      "system": "fourteen",
+      "rows": 14,
+      "pass": 1,
+      "fail": 4,
+      "unknown": 9,
+      "coverageOnlyRows": 0,
+      "versions": [
+        "fourteen/5b6e526c31ca055e"
+      ]
+    },
+    {
+      "system": "bazi",
+      "rows": 4,
+      "pass": 3,
+      "fail": 0,
+      "unknown": 1,
+      "coverageOnlyRows": 4,
+      "versions": [
+        "bazi/d330b98eebeef77d"
+      ]
+    },
+    {
+      "system": "gpt",
+      "rows": 15,
+      "pass": 0,
+      "fail": 0,
+      "unknown": 15,
+      "coverageOnlyRows": 0,
+      "versions": [
+        "gpt/381a7a7b20282674"
+      ]
+    },
+    {
+      "system": "python",
+      "rows": 1,
+      "pass": 0,
+      "fail": 0,
+      "unknown": 1,
+      "coverageOnlyRows": 0,
+      "versions": [
+        "python/ca6e7ce2a02b87c4"
+      ]
+    },
+    {
+      "system": "research36",
+      "rows": 100,
+      "pass": 13,
+      "fail": 24,
+      "unknown": 63,
+      "coverageOnlyRows": 0,
+      "versions": [
+        "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+      ]
+    }
+  ],
+  "familyVerdicts": [
+    {
+      "id": "fourteen",
+      "label": "十四条",
+      "total": 14,
+      "known": 5,
+      "verdict": "unknown",
+      "nativeVerdict": null,
+      "coverageOnly": false,
+      "version": "fourteen/5b6e526c31ca055e"
+    },
+    {
+      "id": "bazi",
+      "label": "八字口诀",
+      "total": 4,
+      "known": 3,
+      "verdict": "unknown",
+      "nativeVerdict": "回避",
+      "coverageOnly": true,
+      "version": "bazi/d330b98eebeef77d"
+    },
+    {
+      "id": "gpt",
+      "label": "GPT五策略",
+      "total": 15,
+      "known": 0,
+      "verdict": "unknown",
+      "nativeVerdict": null,
+      "coverageOnly": false,
+      "version": "gpt/381a7a7b20282674"
+    },
+    {
+      "id": "python",
+      "label": "Python三轮",
+      "total": 1,
+      "known": 0,
+      "verdict": "unknown",
+      "nativeVerdict": null,
+      "coverageOnly": false,
+      "version": "python/ca6e7ce2a02b87c4"
+    }
+  ],
+  "originalDecisionAssessment": {
+    "action": "defer",
+    "agreementIsIndependent": false,
+    "blockers": [
+      "原归档证据未绑定",
+      "四体系存在未完成证据或观察结论"
+    ],
+    "canNotify": false,
+    "canTrade": false,
+    "combinedScore": null,
+    "marketRegime": "index-up",
+    "note": "仅比较原生体系结论，不将相关条件相加为独立票数；分歧、反对、未知均需复核，不授予交易资格",
+    "opposition": [],
+    "probability": null,
+    "productionWeightsChanged": false,
+    "researchOnly": true,
+    "schemaVersion": 1,
+    "status": "insufficient-evidence",
+    "support": [],
+    "systems": [
+      {
+        "evidenceComplete": false,
+        "reason": "原条件或必要证据未充分核对",
+        "system": "fourteen",
+        "verdict": "unknown"
+      },
+      {
+        "evidenceComplete": false,
+        "reason": "原条件或必要证据未充分核对",
+        "system": "bazi",
+        "verdict": "unknown"
+      },
+      {
+        "evidenceComplete": false,
+        "reason": "原条件或必要证据未充分核对",
+        "system": "gpt",
+        "verdict": "unknown"
+      },
+      {
+        "evidenceComplete": false,
+        "reason": "原条件或必要证据未充分核对",
+        "system": "python",
+        "verdict": "unknown"
+      }
+    ],
+    "unresolved": [
+      "fourteen",
+      "bazi",
+      "gpt",
+      "python"
+    ]
+  },
+  "exactReasonGroups": [
+    {
+      "system": "bazi",
+      "status": "pass",
+      "coverageOnly": true,
+      "reasonExact": "东财三日主力净额 -7038万（该口径净流出，注意承接风险）；近20日无涨停无大阳（缺乏炒作记忆）",
+      "rows": 1
+    },
+    {
+      "system": "bazi",
+      "status": "pass",
+      "coverageOnly": true,
+      "reasonExact": "乖离20日线-1.9%",
+      "rows": 1
+    },
+    {
+      "system": "bazi",
+      "status": "pass",
+      "coverageOnly": true,
+      "reasonExact": "涨跌量能相当，抛压中性；近10日最低价贴近20日线（勉强守住）；收在当日振幅29%位置（收在低位，承接弱）",
+      "rows": 1
+    },
+    {
+      "system": "bazi",
+      "status": "unknown",
+      "coverageOnly": true,
+      "reasonExact": "均线交织，方向未明；20日线走平或向上（稳步抬升）；站上60日线；近10日曾下探20日线附近",
+      "rows": 1
+    },
+    {
+      "system": "fourteen",
+      "status": "fail",
+      "coverageOnly": false,
+      "reasonExact": "三者都不满足",
+      "rows": 1
+    },
+    {
+      "system": "fourteen",
+      "status": "fail",
+      "coverageOnly": false,
+      "reasonExact": "突破20日高点 否 · 获利盘 缺筹码数据（按突破单判）",
+      "rows": 1
+    },
+    {
+      "system": "fourteen",
+      "status": "fail",
+      "coverageOnly": false,
+      "reasonExact": "近40日原规则涨停近似 0 次 · 5日均量/20日均量（均不含最后一根）= 0.96",
+      "rows": 1
+    },
+    {
+      "system": "fourteen",
+      "status": "fail",
+      "coverageOnly": false,
+      "reasonExact": "量比昨日 1.7倍（需≥1.8） · 突破60日高点 否",
+      "rows": 1
+    },
+    {
+      "system": "fourteen",
+      "status": "pass",
+      "coverageOnly": false,
+      "reasonExact": "现价 10.23元",
+      "rows": 1
+    },
+    {
+      "system": "fourteen",
+      "status": "unknown",
+      "coverageOnly": false,
+      "reasonExact": "原始金额或连板/封板证据不足；不采用缺失比率、默认零或成交量替代金额",
+      "rows": 1
+    },
+    {
+      "system": "fourteen",
+      "status": "unknown",
+      "coverageOnly": false,
+      "reasonExact": "封板、连板及证券状态原始证据不足；不采用默认零值",
+      "rows": 2
+    },
+    {
+      "system": "fourteen",
+      "status": "unknown",
+      "coverageOnly": false,
+      "reasonExact": "板块涨停数或涨幅证据不足",
+      "rows": 1
+    },
+    {
+      "system": "fourteen",
+      "status": "unknown",
+      "coverageOnly": false,
+      "reasonExact": "竞价成交额、涨幅或流通市值证据不足",
+      "rows": 1
+    },
+    {
+      "system": "fourteen",
+      "status": "unknown",
+      "coverageOnly": false,
+      "reasonExact": "缺前后竞价价格/量或前段量为零，不能计算尾量倍数",
+      "rows": 1
+    },
+    {
+      "system": "fourteen",
+      "status": "unknown",
+      "coverageOnly": false,
+      "reasonExact": "缺有效流通市值数据",
+      "rows": 1
+    },
+    {
+      "system": "fourteen",
+      "status": "unknown",
+      "coverageOnly": false,
+      "reasonExact": "缺有效竞价分时或同口径昨收",
+      "rows": 1
+    },
+    {
+      "system": "fourteen",
+      "status": "unknown",
+      "coverageOnly": false,
+      "reasonExact": "缺有效龙虎榜席位判断或净买金额",
+      "rows": 1
+    },
+    {
+      "system": "gpt",
+      "status": "unknown",
+      "coverageOnly": false,
+      "reasonExact": "缺少同一时点六项市场评分，不采用默认中性值",
+      "rows": 1
+    },
+    {
+      "system": "gpt",
+      "status": "unknown",
+      "coverageOnly": false,
+      "reasonExact": "缺少有效0-100原始评分",
+      "rows": 14
+    },
+    {
+      "system": "python",
+      "status": "unknown",
+      "coverageOnly": false,
+      "reasonExact": "独立Python评分未提供有效日期、可追溯来源及按序三轮结果",
+      "rows": 1
+    },
+    {
+      "system": "research36",
+      "status": "fail",
+      "coverageOnly": false,
+      "reasonExact": null,
+      "rows": 24
+    },
+    {
+      "system": "research36",
+      "status": "pass",
+      "coverageOnly": false,
+      "reasonExact": null,
+      "rows": 13
+    },
+    {
+      "system": "research36",
+      "status": "unknown",
+      "coverageOnly": false,
+      "reasonExact": "缺少字段证据",
+      "rows": 60
+    },
+    {
+      "system": "research36",
+      "status": "unknown",
+      "coverageOnly": false,
+      "reasonExact": "证据超过研究时效",
+      "rows": 3
+    }
+  ],
+  "exampleRows": [
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "5141a71f2aa9b196b2681177b11b2bc258e33df7a7ebb913285d5b295f3a35fd"
+      ],
+      "field": "1",
+      "id": "fourteen:1",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "流通市值50-100亿",
+      "op": "native-rule",
+      "reason": "缺有效流通市值数据",
+      "status": "unknown",
+      "system": "fourteen",
+      "threshold": {
+        "capHi": 100,
+        "capLo": 50
+      },
+      "value": null,
+      "version": "fourteen/5b6e526c31ca055e"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "a0f91b3906f092b68f1b3d8d217440f988b2be817435a258091dfb2e8f601e2e"
+      ],
+      "field": "2",
+      "id": "fourteen:2",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "股价<40元",
+      "op": "<",
+      "reason": "现价 10.23元",
+      "status": "pass",
+      "system": "fourteen",
+      "threshold": 40,
+      "value": 10.23,
+      "version": "fourteen/5b6e526c31ca055e"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "1a9a0e89d4c86b111f0d4f870a2d67b2e5785b6047fcbb5734f42d3ea45a7f93"
+      ],
+      "field": "3",
+      "id": "fourteen:3",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "均线多头/粘合突破/上升通道",
+      "op": "native-rule",
+      "reason": "三者都不满足",
+      "status": "fail",
+      "system": "fourteen",
+      "threshold": {
+        "channelR2": 0.6,
+        "glueSpread": 5
+      },
+      "value": "离散2.3%·R²0.49",
+      "version": "fourteen/5b6e526c31ca055e"
+    },
+    {
+      "coverageOnly": true,
+      "evidenceIds": [
+        "123178f9dcacc074a5e3888846dccc099a1a19cadb51d45206826db955cf70a8"
+      ],
+      "field": "trend",
+      "id": "bazi:trend",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "trend",
+      "op": null,
+      "reason": "均线交织，方向未明；20日线走平或向上（稳步抬升）；站上60日线；近10日曾下探20日线附近",
+      "status": "unknown",
+      "system": "bazi",
+      "threshold": null,
+      "value": null,
+      "version": "bazi/d330b98eebeef77d"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "5977b5b650ddf957a49dfbb74450001d2cdd423d3ebbbb3c3845894406b6af9b"
+      ],
+      "field": "market-context",
+      "id": "gpt:market-context",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "原生市场环境输入",
+      "op": null,
+      "reason": "缺少同一时点六项市场评分，不采用默认中性值",
+      "status": "unknown",
+      "system": "gpt",
+      "threshold": null,
+      "value": null,
+      "version": "gpt/381a7a7b20282674"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "3cdf56a3d6e18d1836c4e3cfdd54621869ddb24a133b104a6782316590ec2ddc"
+      ],
+      "field": "ma5Over10",
+      "id": "ma_trend:ma5Over10",
+      "invalidation": "均线跌破或趋势反转",
+      "name": "均线多头",
+      "op": "gt",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": 1,
+      "value": 0.9902585237916822,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    }
+  ],
+  "originalConditionRows": [
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "5141a71f2aa9b196b2681177b11b2bc258e33df7a7ebb913285d5b295f3a35fd"
+      ],
+      "field": "1",
+      "id": "fourteen:1",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "流通市值50-100亿",
+      "op": "native-rule",
+      "reason": "缺有效流通市值数据",
+      "status": "unknown",
+      "system": "fourteen",
+      "threshold": {
+        "capHi": 100,
+        "capLo": 50
+      },
+      "value": null,
+      "version": "fourteen/5b6e526c31ca055e"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "a0f91b3906f092b68f1b3d8d217440f988b2be817435a258091dfb2e8f601e2e"
+      ],
+      "field": "2",
+      "id": "fourteen:2",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "股价<40元",
+      "op": "<",
+      "reason": "现价 10.23元",
+      "status": "pass",
+      "system": "fourteen",
+      "threshold": 40,
+      "value": 10.23,
+      "version": "fourteen/5b6e526c31ca055e"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "1a9a0e89d4c86b111f0d4f870a2d67b2e5785b6047fcbb5734f42d3ea45a7f93"
+      ],
+      "field": "3",
+      "id": "fourteen:3",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "均线多头/粘合突破/上升通道",
+      "op": "native-rule",
+      "reason": "三者都不满足",
+      "status": "fail",
+      "system": "fourteen",
+      "threshold": {
+        "channelR2": 0.6,
+        "glueSpread": 5
+      },
+      "value": "离散2.3%·R²0.49",
+      "version": "fourteen/5b6e526c31ca055e"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "59fd90a1e6373d9e80795302c51090f283e2150a3fea50311522d56d81ef5ea4"
+      ],
+      "field": "4",
+      "id": "fourteen:4",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "涨停基因+堆量",
+      "op": "native-rule",
+      "reason": "近40日原规则涨停近似 0 次 · 5日均量/20日均量（均不含最后一根）= 0.96",
+      "status": "fail",
+      "system": "fourteen",
+      "threshold": {
+        "geneDays": 40,
+        "pileRatio": 1.5
+      },
+      "value": {
+        "pile": 0.96,
+        "ztN": 0
+      },
+      "version": "fourteen/5b6e526c31ca055e"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "bab4c2812465a43ed83bd8788e51ab6013d25341bf5347e8a1f4a975b61c5315"
+      ],
+      "field": "5",
+      "id": "fourteen:5",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "热点题材板块效应",
+      "op": "native-rule",
+      "reason": "板块涨停数或涨幅证据不足",
+      "status": "unknown",
+      "system": "fourteen",
+      "threshold": {
+        "secPctMin": 1.5,
+        "secZtMin": 2
+      },
+      "value": null,
+      "version": "fourteen/5b6e526c31ca055e"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "e3994f6b77e6e76def72ea83a68311b96526aa0d8c1cb41295ce0285204aae1c"
+      ],
+      "field": "6",
+      "id": "fourteen:6",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "竞价换手0.6-1.5%·涨幅3-6%",
+      "op": "native-rule",
+      "reason": "竞价成交额、涨幅或流通市值证据不足",
+      "status": "unknown",
+      "system": "fourteen",
+      "threshold": {
+        "aucPctHi": 6,
+        "aucPctLo": 3,
+        "aucTurnHi": 1.5,
+        "aucTurnLo": 0.6
+      },
+      "value": null,
+      "version": "fourteen/5b6e526c31ca055e"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "a69c5e7e243aece35692f2ba35c9676664e6b7584a10c43fe079c943d7c94654"
+      ],
+      "field": "7",
+      "id": "fourteen:7",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "竞价红柱多绿柱少",
+      "op": "native-rule",
+      "reason": "缺有效竞价分时或同口径昨收",
+      "status": "unknown",
+      "system": "fourteen",
+      "threshold": null,
+      "value": null,
+      "version": "fourteen/5b6e526c31ca055e"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "55212b03ba6bfe964eb0034421e2b8d4b7b56aa226d90709cb8da810f0f6f18a"
+      ],
+      "field": "8",
+      "id": "fourteen:8",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "竞流比/封流比/封成比/竞昨比",
+      "op": "native-rule",
+      "reason": "原始金额或连板/封板证据不足；不采用缺失比率、默认零或成交量替代金额",
+      "status": "unknown",
+      "system": "fourteen",
+      "threshold": {
+        "fengcheng": 1,
+        "fengliu": 3,
+        "jingliu": 200,
+        "jingzuo": 8
+      },
+      "value": null,
+      "version": "fourteen/5b6e526c31ca055e"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "68aee808b5398453000fe0a8f49f24d0a2293ab74494d73ea32b25ceb743130c"
+      ],
+      "field": "9",
+      "id": "fourteen:9",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "首板·硬板·封单大",
+      "op": "native-rule",
+      "reason": "封板、连板及证券状态原始证据不足；不采用默认零值",
+      "status": "unknown",
+      "system": "fourteen",
+      "threshold": 0.3,
+      "value": null,
+      "version": "fourteen/5b6e526c31ca055e"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "60660ac4b094b249edbbbbba29f538027a2920152459a71c9c84de6ee20e2b01"
+      ],
+      "field": "10",
+      "id": "fourteen:10",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "筹码密集突破/锁仓",
+      "op": "native-rule",
+      "reason": "突破20日高点 否 · 获利盘 缺筹码数据（按突破单判）",
+      "status": "fail",
+      "system": "fourteen",
+      "threshold": 80,
+      "value": {
+        "breakout": false,
+        "pr": "-"
+      },
+      "version": "fourteen/5b6e526c31ca055e"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "9a3951f88cdc7a2d3c1381ed245df4315b2875cacb94be082982cfd0379388fb"
+      ],
+      "field": "11",
+      "id": "fourteen:11",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "排除4连板以上",
+      "op": "<",
+      "reason": "封板、连板及证券状态原始证据不足；不采用默认零值",
+      "status": "unknown",
+      "system": "fourteen",
+      "threshold": 4,
+      "value": null,
+      "version": "fourteen/5b6e526c31ca055e"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "2d12b856f3f99887213e0560eb1dff7a972b65efff6f91da7b585b0731c948d4"
+      ],
+      "field": "12",
+      "id": "fourteen:12",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "大游资介入",
+      "op": "native-rule",
+      "reason": "缺有效龙虎榜席位判断或净买金额",
+      "status": "unknown",
+      "system": "fourteen",
+      "threshold": null,
+      "value": null,
+      "version": "fourteen/5b6e526c31ca055e"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "a5a911cc0d1b895b5d1bd5e7479a46056a635fba22325889f27e1b054674367c"
+      ],
+      "field": "13",
+      "id": "fourteen:13",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "倍量过左峰",
+      "op": "native-rule",
+      "reason": "量比昨日 1.7倍（需≥1.8） · 突破60日高点 否",
+      "status": "fail",
+      "system": "fourteen",
+      "threshold": 1.8,
+      "value": 1.7,
+      "version": "fourteen/5b6e526c31ca055e"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "0db4c3a7aaea8dcc470e173f0d3b487beea2f0a511af24da0559b45957186571"
+      ],
+      "field": "14",
+      "id": "fourteen:14",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "竞价尾盘抢筹上翘",
+      "op": "native-rule",
+      "reason": "缺前后竞价价格/量或前段量为零，不能计算尾量倍数",
+      "status": "unknown",
+      "system": "fourteen",
+      "threshold": null,
+      "value": null,
+      "version": "fourteen/5b6e526c31ca055e"
+    },
+    {
+      "coverageOnly": true,
+      "evidenceIds": [
+        "123178f9dcacc074a5e3888846dccc099a1a19cadb51d45206826db955cf70a8"
+      ],
+      "field": "trend",
+      "id": "bazi:trend",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "trend",
+      "op": null,
+      "reason": "均线交织，方向未明；20日线走平或向上（稳步抬升）；站上60日线；近10日曾下探20日线附近",
+      "status": "unknown",
+      "system": "bazi",
+      "threshold": null,
+      "value": null,
+      "version": "bazi/d330b98eebeef77d"
+    },
+    {
+      "coverageOnly": true,
+      "evidenceIds": [
+        "d9d14c2e1be9964f6de97726c7bddaef0de38bd7880d4876afcf550db418853b"
+      ],
+      "field": "fund",
+      "id": "bazi:fund",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "fund",
+      "op": null,
+      "reason": "东财三日主力净额 -7038万（该口径净流出，注意承接风险）；近20日无涨停无大阳（缺乏炒作记忆）",
+      "status": "pass",
+      "system": "bazi",
+      "threshold": null,
+      "value": 32,
+      "version": "bazi/d330b98eebeef77d"
+    },
+    {
+      "coverageOnly": true,
+      "evidenceIds": [
+        "1dbeb0ad35a0caf4d9ae2381619c13681f95ca0bc350c65e419c6fa2c8c6fc9b"
+      ],
+      "field": "position",
+      "id": "bazi:position",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "position",
+      "op": null,
+      "reason": "乖离20日线-1.9%",
+      "status": "pass",
+      "system": "bazi",
+      "threshold": null,
+      "value": 50,
+      "version": "bazi/d330b98eebeef77d"
+    },
+    {
+      "coverageOnly": true,
+      "evidenceIds": [
+        "b60f028758e95335657f3c23de5a04e7e1ebed834ba13ebf5c967efcff9d078c"
+      ],
+      "field": "support",
+      "id": "bazi:support",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "support",
+      "op": null,
+      "reason": "涨跌量能相当，抛压中性；近10日最低价贴近20日线（勉强守住）；收在当日振幅29%位置（收在低位，承接弱）",
+      "status": "pass",
+      "system": "bazi",
+      "threshold": null,
+      "value": 38,
+      "version": "bazi/d330b98eebeef77d"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "d430ffa374d774904046437bd5c230685b934b7fea9312f5fdfbc0c66f0fbf89"
+      ],
+      "field": "trendScore",
+      "id": "gpt:0:short_trend",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "trend · 短中期趋势",
+      "op": ">=",
+      "reason": "缺少有效0-100原始评分",
+      "status": "unknown",
+      "system": "gpt",
+      "threshold": 60,
+      "value": null,
+      "version": "gpt/381a7a7b20282674"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "c94da53d9d4d7b057e027d2a20f38bf068a1ddba452a7de7aba303efc5eebe3f"
+      ],
+      "field": "relativeStrengthScore",
+      "id": "gpt:0:relative_strength",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "trend · 相对强度",
+      "op": ">=",
+      "reason": "缺少有效0-100原始评分",
+      "status": "unknown",
+      "system": "gpt",
+      "threshold": 60,
+      "value": null,
+      "version": "gpt/381a7a7b20282674"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "dce3011ceafda699958f3afae0c9626d08407d57c1c6a7f3adac979a055aaff8"
+      ],
+      "field": "maAlignmentScore",
+      "id": "gpt:0:ma_alignment",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "trend · 均线结构",
+      "op": ">=",
+      "reason": "缺少有效0-100原始评分",
+      "status": "unknown",
+      "system": "gpt",
+      "threshold": 55,
+      "value": null,
+      "version": "gpt/381a7a7b20282674"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "9ad47903f13fd9991455e89d8b9109f7843da89f7fd97a745528c778df70a72b"
+      ],
+      "field": "momentumScore",
+      "id": "gpt:1:momentum",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "momentum · 动量强度",
+      "op": ">=",
+      "reason": "缺少有效0-100原始评分",
+      "status": "unknown",
+      "system": "gpt",
+      "threshold": 60,
+      "value": null,
+      "version": "gpt/381a7a7b20282674"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "fddadaf1c6632e6afb4dad5a7538eb793225f9f913534af59cd2c4b5478821e7"
+      ],
+      "field": "closeStrengthScore",
+      "id": "gpt:1:close_strength",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "momentum · 收盘强度",
+      "op": ">=",
+      "reason": "缺少有效0-100原始评分",
+      "status": "unknown",
+      "system": "gpt",
+      "threshold": 55,
+      "value": null,
+      "version": "gpt/381a7a7b20282674"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "07350e664df3e710fe045995aaae9bf935b6e2b14ba7b0448104f85b4c88a21b"
+      ],
+      "field": "turnoverQualityScore",
+      "id": "gpt:1:turnover_quality",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "momentum · 换手质量",
+      "op": ">=",
+      "reason": "缺少有效0-100原始评分",
+      "status": "unknown",
+      "system": "gpt",
+      "threshold": 50,
+      "value": null,
+      "version": "gpt/381a7a7b20282674"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "29635f963e8c17086e7c801b75b4b834bc38f7e8e6c9d418af6e7080ae56c6e2"
+      ],
+      "field": "breakoutScore",
+      "id": "gpt:2:breakout",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "breakout · 有效突破",
+      "op": ">=",
+      "reason": "缺少有效0-100原始评分",
+      "status": "unknown",
+      "system": "gpt",
+      "threshold": 65,
+      "value": null,
+      "version": "gpt/381a7a7b20282674"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "c9ea0d2698d21629da9d69aebcc3dfa23bead7b98ce6c7165464f5381b103b12"
+      ],
+      "field": "volumeScore",
+      "id": "gpt:2:volume_confirm",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "breakout · 量能确认",
+      "op": ">=",
+      "reason": "缺少有效0-100原始评分",
+      "status": "unknown",
+      "system": "gpt",
+      "threshold": 55,
+      "value": null,
+      "version": "gpt/381a7a7b20282674"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "ff1056ec62497f9d2c45cd6becd5269687d2e86453e3f735cd99b22b7945e551"
+      ],
+      "field": "positionScore",
+      "id": "gpt:2:position",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "breakout · 位置安全",
+      "op": ">=",
+      "reason": "缺少有效0-100原始评分",
+      "status": "unknown",
+      "system": "gpt",
+      "threshold": 50,
+      "value": null,
+      "version": "gpt/381a7a7b20282674"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "93fcdeaf0387e062d159aa8a7eb86cd4251ad414a0e6a3a9c44bf3f165eaebb4"
+      ],
+      "field": "fundFlowScore",
+      "id": "gpt:3:fund_flow",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "quality · 资金强度",
+      "op": ">=",
+      "reason": "缺少有效0-100原始评分",
+      "status": "unknown",
+      "system": "gpt",
+      "threshold": 55,
+      "value": null,
+      "version": "gpt/381a7a7b20282674"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "8548ff241aedf9b1be77af8d214b162a7f4d906a8d7df81281d780780013d4d3"
+      ],
+      "field": "liquidityScore",
+      "id": "gpt:3:liquidity",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "quality · 流动性",
+      "op": ">=",
+      "reason": "缺少有效0-100原始评分",
+      "status": "unknown",
+      "system": "gpt",
+      "threshold": 50,
+      "value": null,
+      "version": "gpt/381a7a7b20282674"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "3a0d5c9e9bd81cdd4db9508cf1ae0230baadd949dbbea76edd2cbfc296e5f40d"
+      ],
+      "field": "riskScore",
+      "id": "gpt:3:risk",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "quality · 风险可控",
+      "op": "<=",
+      "reason": "缺少有效0-100原始评分",
+      "status": "unknown",
+      "system": "gpt",
+      "threshold": 45,
+      "value": null,
+      "version": "gpt/381a7a7b20282674"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "f7644c8d070a12047629077a51973c4b4f820f928f520c562896e1273164c9c4"
+      ],
+      "field": "oversoldScore",
+      "id": "gpt:4:oversold",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "reversal · 超跌修复",
+      "op": ">=",
+      "reason": "缺少有效0-100原始评分",
+      "status": "unknown",
+      "system": "gpt",
+      "threshold": 60,
+      "value": null,
+      "version": "gpt/381a7a7b20282674"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "1923c8241173eb2cd1794ff34748d22deef692033ccaa90475221b9e336cfcf7"
+      ],
+      "field": "reversalScore",
+      "id": "gpt:4:reversal",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "reversal · 反转确认",
+      "op": ">=",
+      "reason": "缺少有效0-100原始评分",
+      "status": "unknown",
+      "system": "gpt",
+      "threshold": 55,
+      "value": null,
+      "version": "gpt/381a7a7b20282674"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "5977b5b650ddf957a49dfbb74450001d2cdd423d3ebbbb3c3845894406b6af9b"
+      ],
+      "field": "market-context",
+      "id": "gpt:market-context",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "原生市场环境输入",
+      "op": null,
+      "reason": "缺少同一时点六项市场评分，不采用默认中性值",
+      "status": "unknown",
+      "system": "gpt",
+      "threshold": null,
+      "value": null,
+      "version": "gpt/381a7a7b20282674"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "8e9fcd2ad8c7bb43ea4245e2b6266b6bc5450521f841c3bb7aadde662021e193"
+      ],
+      "field": "native-three-rounds",
+      "id": "python:native-three-rounds",
+      "invalidation": "原条件或其来源证据不再成立时复查",
+      "name": "原生三轮结果",
+      "op": null,
+      "reason": "独立Python评分未提供有效日期、可追溯来源及按序三轮结果",
+      "status": "unknown",
+      "system": "python",
+      "threshold": null,
+      "value": null,
+      "version": "python/ca6e7ce2a02b87c4"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "3cdf56a3d6e18d1836c4e3cfdd54621869ddb24a133b104a6782316590ec2ddc"
+      ],
+      "field": "ma5Over10",
+      "id": "ma_trend:ma5Over10",
+      "invalidation": "均线跌破或趋势反转",
+      "name": "均线多头",
+      "op": "gt",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": 1,
+      "value": 0.9902585237916822,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "3473f2dc4bf6c706344ffa7cc5eba72642039336548afd7b430406854906f1df"
+      ],
+      "field": "ma10Over20",
+      "id": "ma_trend:ma10Over20",
+      "invalidation": "均线跌破或趋势反转",
+      "name": "均线多头",
+      "op": "gt",
+      "reason": null,
+      "status": "pass",
+      "system": "research36",
+      "threshold": 1,
+      "value": 1.023095352180163,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "956708a1e5dd2505618519cc7319d440f713897379cbf3f537b5ba8a24d0420a"
+      ],
+      "field": "closeOver20",
+      "id": "ma_trend:closeOver20",
+      "invalidation": "均线跌破或趋势反转",
+      "name": "均线多头",
+      "op": "gte",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": 1,
+      "value": 0.9803545759463345,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "b3b1eee12d428d272d30cf3e3af77d99e15258d70ad56d0c2a36c4cb15653b2f"
+      ],
+      "field": "closeOverPrior20High",
+      "id": "platform:closeOverPrior20High",
+      "invalidation": "回落至突破平台内",
+      "name": "平台突破",
+      "op": "gt",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": 1,
+      "value": 0.9393939393939393,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "6affbcef26974c55d7b3924d75a1c007f991afcf7253d703d4edae1e60f3cd4b"
+      ],
+      "field": "volumeRatio",
+      "id": "platform:volumeRatio",
+      "invalidation": "回落至突破平台内",
+      "name": "平台突破",
+      "op": "gte",
+      "reason": null,
+      "status": "pass",
+      "system": "research36",
+      "threshold": 1.5,
+      "value": 1.9097,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "3cdf56a3d6e18d1836c4e3cfdd54621869ddb24a133b104a6782316590ec2ddc"
+      ],
+      "field": "ma5Over10",
+      "id": "pullback:ma5Over10",
+      "invalidation": "跌破中期均线",
+      "name": "趋势回踩",
+      "op": "gt",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": 1,
+      "value": 0.9902585237916822,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "3473f2dc4bf6c706344ffa7cc5eba72642039336548afd7b430406854906f1df"
+      ],
+      "field": "ma10Over20",
+      "id": "pullback:ma10Over20",
+      "invalidation": "跌破中期均线",
+      "name": "趋势回踩",
+      "op": "gt",
+      "reason": null,
+      "status": "pass",
+      "system": "research36",
+      "threshold": 1,
+      "value": 1.023095352180163,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "38bf7cda5e293c3892c1ee054fb8c22d852932bf6d3c9fd59122ed14ebff3554"
+      ],
+      "field": "closeOver10",
+      "id": "pullback:closeOver10",
+      "invalidation": "跌破中期均线",
+      "name": "趋势回踩",
+      "op": "between",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": [
+        1,
+        1.03
+      ],
+      "value": 0.9582240539527913,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "6affbcef26974c55d7b3924d75a1c007f991afcf7253d703d4edae1e60f3cd4b"
+      ],
+      "field": "volumeRatio",
+      "id": "pullback:volumeRatio",
+      "invalidation": "跌破中期均线",
+      "name": "趋势回踩",
+      "op": "lte",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": 1,
+      "value": 1.9097,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "5a3f7c63928843f2175d895527f50e737d2df2dbfdbdc4829ba873c0dfd233aa"
+      ],
+      "field": "closeOverPrior60High",
+      "id": "new_high:closeOverPrior60High",
+      "invalidation": "突破失败或量能衰减",
+      "name": "阶段新高",
+      "op": "gt",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": 1,
+      "value": 0.9393939393939393,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "6affbcef26974c55d7b3924d75a1c007f991afcf7253d703d4edae1e60f3cd4b"
+      ],
+      "field": "volumeRatio",
+      "id": "new_high:volumeRatio",
+      "invalidation": "突破失败或量能衰减",
+      "name": "阶段新高",
+      "op": "gte",
+      "reason": null,
+      "status": "pass",
+      "system": "research36",
+      "threshold": 1.2,
+      "value": 1.9097,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "00601441f6311071e3efdcd827edaaffd05a2e01b35a91c2c049ad55acb93a1e"
+      ],
+      "field": "macdHist",
+      "id": "macd:macdHist",
+      "invalidation": "MACD重新转负",
+      "name": "MACD转强",
+      "op": "gt",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": 0,
+      "value": -0.1044,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "b2eed21fa6d531642c595522fdeff9557b7bedc4ac5280901221acd32b5b55b4"
+      ],
+      "field": "priorMacdHist",
+      "id": "macd:priorMacdHist",
+      "invalidation": "MACD重新转负",
+      "name": "MACD转强",
+      "op": "lte",
+      "reason": null,
+      "status": "pass",
+      "system": "research36",
+      "threshold": 0,
+      "value": -0.0361,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "956708a1e5dd2505618519cc7319d440f713897379cbf3f537b5ba8a24d0420a"
+      ],
+      "field": "closeOver20",
+      "id": "macd:closeOver20",
+      "invalidation": "MACD重新转负",
+      "name": "MACD转强",
+      "op": "gte",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": 1,
+      "value": 0.9803545759463345,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "b16e44d9c340769af0f732cc500b512a2fa939b2ae879d219fbea0c46aa95f7c"
+      ],
+      "field": "closeOverUpperBand",
+      "id": "bollinger:closeOverUpperBand",
+      "invalidation": "回落带内且波动收缩",
+      "name": "布林带突破",
+      "op": "gt",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": 1,
+      "value": 0.9242380357486557,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "0c9a34cc6a323f4e8af8601f6d6a479cd7394ca4a8ae0734eb5ffd1688ef250a"
+      ],
+      "field": "bandWidthRatio",
+      "id": "bollinger:bandWidthRatio",
+      "invalidation": "回落带内且波动收缩",
+      "name": "布林带突破",
+      "op": "gte",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": 1.1,
+      "value": 0.9758462908683458,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "d4de154af11889b2d2805ceb500322c48d09937af1f37d9ded63dd4a5d61fdc9"
+      ],
+      "field": "priorBreakoutRetestHeld",
+      "id": "restart:priorBreakoutRetestHeld",
+      "invalidation": "回踩支撑失效",
+      "name": "二次启动",
+      "op": "eq",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": true,
+      "value": false,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "3bef4177e8fe30c5af418b17a70bd93846212603dc010de2da2dc3d09980e33e"
+      ],
+      "field": "closeOverPrior5High",
+      "id": "restart:closeOverPrior5High",
+      "invalidation": "回踩支撑失效",
+      "name": "二次启动",
+      "op": "gt",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": 1,
+      "value": 0.9419889502762432,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "6affbcef26974c55d7b3924d75a1c007f991afcf7253d703d4edae1e60f3cd4b"
+      ],
+      "field": "volumeRatio",
+      "id": "restart:volumeRatio",
+      "invalidation": "回踩支撑失效",
+      "name": "二次启动",
+      "op": "gte",
+      "reason": null,
+      "status": "pass",
+      "system": "research36",
+      "threshold": 1.2,
+      "value": 1.9097,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "da047d41e8e2b9d9a58125b32700bf8cd979e866572e565592ba6072a314ad2b"
+      ],
+      "field": "dailyReturnPct",
+      "id": "price_volume:dailyReturnPct",
+      "invalidation": "放量滞涨或回落",
+      "name": "量价齐升",
+      "op": "gt",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": 0,
+      "value": -3.033175355450235,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "6affbcef26974c55d7b3924d75a1c007f991afcf7253d703d4edae1e60f3cd4b"
+      ],
+      "field": "volumeRatio",
+      "id": "price_volume:volumeRatio",
+      "invalidation": "放量滞涨或回落",
+      "name": "量价齐升",
+      "op": "gte",
+      "reason": null,
+      "status": "pass",
+      "system": "research36",
+      "threshold": 1.5,
+      "value": 1.9097,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "f847a9088a03e276ec345c05d7365dadc13b2711da139e1456ac6cf569896a56"
+      ],
+      "field": "relativeReturn20Pct",
+      "id": "sector_resonance:relativeReturn20Pct",
+      "invalidation": "板块强度或广度下降",
+      "name": "板块共振",
+      "op": "gt",
+      "reason": null,
+      "status": "pass",
+      "system": "research36",
+      "threshold": 0,
+      "value": 0.6876700888994502,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "d0337fd5caf4d616dc4223a4f9085698e3d2ede8574bf294fb2b0dcfbd2aa0da"
+      ],
+      "field": "sectorRelativeReturn20Pct",
+      "id": "sector_resonance:sectorRelativeReturn20Pct",
+      "invalidation": "板块强度或广度下降",
+      "name": "板块共振",
+      "op": "gt",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 0,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "81e0624bfc5817ba564320e053c2dbb79dadc5b6064891a658446174be10b033"
+      ],
+      "field": "sectorBreadthPct",
+      "id": "sector_resonance:sectorBreadthPct",
+      "invalidation": "板块强度或广度下降",
+      "name": "板块共振",
+      "op": "gte",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 60,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "f847a9088a03e276ec345c05d7365dadc13b2711da139e1456ac6cf569896a56"
+      ],
+      "field": "relativeReturn20Pct",
+      "id": "relative_strength:relativeReturn20Pct",
+      "invalidation": "相对基准转弱",
+      "name": "相对强弱RS",
+      "op": "gt",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": 5,
+      "value": 0.6876700888994502,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "a867369320909f89a62c40b77245119d3fa7d0e443ccdb8a307468797c7fa074"
+      ],
+      "field": "relativeReturn60Pct",
+      "id": "relative_strength:relativeReturn60Pct",
+      "invalidation": "相对基准转弱",
+      "name": "相对强弱RS",
+      "op": "gt",
+      "reason": null,
+      "status": "pass",
+      "system": "research36",
+      "threshold": 0,
+      "value": 20.692915471123964,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "896c1e8db3a859a9a1f7fcef177bdd496be8e021c942c37b713dc921b234bc67"
+      ],
+      "field": "turnoverPct",
+      "id": "turnover:turnoverPct",
+      "invalidation": "承接衰减或过度换手",
+      "name": "换手承接",
+      "op": "between",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": [
+        3,
+        15
+      ],
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "02aa3174b6906f9c135690d80808f03b32acb514fc8d1fef08eda39e5383b39f"
+      ],
+      "field": "closeLocation",
+      "id": "turnover:closeLocation",
+      "invalidation": "承接衰减或过度换手",
+      "name": "换手承接",
+      "op": "gte",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": 0.7,
+      "value": 0.2888888888888899,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "da047d41e8e2b9d9a58125b32700bf8cd979e866572e565592ba6072a314ad2b"
+      ],
+      "field": "dailyReturnPct",
+      "id": "turnover:dailyReturnPct",
+      "invalidation": "承接衰减或过度换手",
+      "name": "换手承接",
+      "op": "gt",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": 0,
+      "value": -3.033175355450235,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "7b95b3cb61336472f87b988782f4ac4d51d369731617d378ef42abccb7265996"
+      ],
+      "field": "positiveFlowDays",
+      "id": "fund_persistence:positiveFlowDays",
+      "invalidation": "采样不连续或资金转负",
+      "name": "资金持续性",
+      "op": "gte",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": 3,
+      "value": 0,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "d21096be0a2eea549d653f8d8336d641a727478e328ac3a7c161c8343534abf8"
+      ],
+      "field": "flowCoverageDays",
+      "id": "fund_persistence:flowCoverageDays",
+      "invalidation": "采样不连续或资金转负",
+      "name": "资金持续性",
+      "op": "gte",
+      "reason": null,
+      "status": "pass",
+      "system": "research36",
+      "threshold": 5,
+      "value": 5,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "940828cb0fbe21e9e105ace5745066727d74616792b7bf1fabbf53724f85d5f6"
+      ],
+      "field": "netFlow5",
+      "id": "fund_persistence:netFlow5",
+      "invalidation": "采样不连续或资金转负",
+      "name": "资金持续性",
+      "op": "gt",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": 0,
+      "value": -86335972,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "268e44516c36dcb175c29583e2847a15531747ad5a8af5b75524ae3c8abedb82"
+      ],
+      "field": "chipResistanceBroken",
+      "id": "chip_breakout:chipResistanceBroken",
+      "invalidation": "筹码模型口径失效或突破失败",
+      "name": "筹码突破",
+      "op": "eq",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": true,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "6affbcef26974c55d7b3924d75a1c007f991afcf7253d703d4edae1e60f3cd4b"
+      ],
+      "field": "volumeRatio",
+      "id": "chip_breakout:volumeRatio",
+      "invalidation": "筹码模型口径失效或突破失败",
+      "name": "筹码突破",
+      "op": "gte",
+      "reason": null,
+      "status": "pass",
+      "system": "research36",
+      "threshold": 1.5,
+      "value": 1.9097,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "2d4659c1466de8ef36a9cfbaebb500353d4c73c128c8dccd62c702e6a8f53b3b"
+      ],
+      "field": "limitStreak",
+      "id": "first_board:limitStreak",
+      "invalidation": "封板打开或流动性不足",
+      "name": "首板",
+      "op": "eq",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 1,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "234e5bb571a6cae25e1af2496ded72f7de9feea11aa912a142674c4278ee478f"
+      ],
+      "field": "sealedAtClose",
+      "id": "first_board:sealedAtClose",
+      "invalidation": "封板打开或流动性不足",
+      "name": "首板",
+      "op": "eq",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": true,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "62b67886fbc1750e2d4decd115417f1bdd92fed97312f77ca4c30fce1ab83e52"
+      ],
+      "field": "sealTurnoverRatio",
+      "id": "first_board:sealTurnoverRatio",
+      "invalidation": "封板打开或流动性不足",
+      "name": "首板",
+      "op": "gte",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 0.05,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "9c7836d85617bbe734e7e5358e385a7208981f553e15335e059882b75be6dab5"
+      ],
+      "field": "daysSinceFirstBoard",
+      "id": "first_pullback:daysSinceFirstBoard",
+      "invalidation": "首板低点失守",
+      "name": "首板回踩",
+      "op": "between",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": [
+        1,
+        3
+      ],
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "3245ea08d21bbf669609f86400aa0328597946701cd605df4fcab95a9a8da917"
+      ],
+      "field": "firstBoardLowHeld",
+      "id": "first_pullback:firstBoardLowHeld",
+      "invalidation": "首板低点失守",
+      "name": "首板回踩",
+      "op": "eq",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": true,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "6affbcef26974c55d7b3924d75a1c007f991afcf7253d703d4edae1e60f3cd4b"
+      ],
+      "field": "volumeRatio",
+      "id": "first_pullback:volumeRatio",
+      "invalidation": "首板低点失守",
+      "name": "首板回踩",
+      "op": "lte",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": 1,
+      "value": 1.9097,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "cbe810a4e3504426e447c4b4a847fcedce60afe08034ff99c6e73fd8f34c98e8"
+      ],
+      "field": "priorLimitStreak",
+      "id": "one_to_two:priorLimitStreak",
+      "invalidation": "竞价承接不足或开盘失效",
+      "name": "一进二",
+      "op": "eq",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 1,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "6d2e02dc2ab5f95d778c2206fece105a6a1dfe2cad85855950eb21a36ddfc871"
+      ],
+      "field": "auctionReturnPct",
+      "id": "one_to_two:auctionReturnPct",
+      "invalidation": "竞价承接不足或开盘失效",
+      "name": "一进二",
+      "op": "between",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": [
+        1,
+        6
+      ],
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "392368db63ee10d2a5f564860dc84f4e7ee2cc33689c88ef77eec23dc2cd3ec0"
+      ],
+      "field": "auctionTurnoverRatio",
+      "id": "one_to_two:auctionTurnoverRatio",
+      "invalidation": "竞价承接不足或开盘失效",
+      "name": "一进二",
+      "op": "gte",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 0.05,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "567bc5ab7990479958dce97e70b82ef3366b39269d3bc5ca1cc59103d346fc88"
+      ],
+      "field": "priorWeakClose",
+      "id": "weak_to_strong:priorWeakClose",
+      "invalidation": "开盘确认被跌破",
+      "name": "弱转强",
+      "op": "eq",
+      "reason": "证据超过研究时效",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": true,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "6d2e02dc2ab5f95d778c2206fece105a6a1dfe2cad85855950eb21a36ddfc871"
+      ],
+      "field": "auctionReturnPct",
+      "id": "weak_to_strong:auctionReturnPct",
+      "invalidation": "开盘确认被跌破",
+      "name": "弱转强",
+      "op": "between",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": [
+        1,
+        6
+      ],
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "17eb58fc4108fd1dd82df561b9092e8c3303003a79a376a76ca51f6d3609e9ff"
+      ],
+      "field": "openSupportConfirmed",
+      "id": "weak_to_strong:openSupportConfirmed",
+      "invalidation": "开盘确认被跌破",
+      "name": "弱转强",
+      "op": "eq",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": true,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "d598a12257f1fe9f1f3c8c683ad2cc10fd7424e5e40a8f61775c5c09dc001144"
+      ],
+      "field": "priorDailyReturnPct",
+      "id": "engulfing:priorDailyReturnPct",
+      "invalidation": "回落前日高点之下",
+      "name": "反包",
+      "op": "lt",
+      "reason": null,
+      "status": "pass",
+      "system": "research36",
+      "threshold": 0,
+      "value": -1.585820895522383,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "3b13cb096ba716c710008c1d762644f53c83fe1595da3d99121358d452b1a0b9"
+      ],
+      "field": "closeOverPriorHigh",
+      "id": "engulfing:closeOverPriorHigh",
+      "invalidation": "回落前日高点之下",
+      "name": "反包",
+      "op": "gt",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": 1,
+      "value": 0.9542910447761194,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "6affbcef26974c55d7b3924d75a1c007f991afcf7253d703d4edae1e60f3cd4b"
+      ],
+      "field": "volumeRatio",
+      "id": "engulfing:volumeRatio",
+      "invalidation": "回落前日高点之下",
+      "name": "反包",
+      "op": "gte",
+      "reason": null,
+      "status": "pass",
+      "system": "research36",
+      "threshold": 1.2,
+      "value": 1.9097,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "a3d8f5f8e7ed884a10c466bfbf2d081d7ffb8afe4daefdb14561f946364bb0a8"
+      ],
+      "field": "leaderRank",
+      "id": "leader_divergence:leaderRank",
+      "invalidation": "龙头身份或板块共识失效",
+      "name": "龙头分歧承接",
+      "op": "eq",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 1,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "d0337fd5caf4d616dc4223a4f9085698e3d2ede8574bf294fb2b0dcfbd2aa0da"
+      ],
+      "field": "sectorRelativeReturn20Pct",
+      "id": "leader_divergence:sectorRelativeReturn20Pct",
+      "invalidation": "龙头身份或板块共识失效",
+      "name": "龙头分歧承接",
+      "op": "gt",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 0,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "8aaaae2034cd205da8f0da9da20748d0561061ef339e3ee1cc95b442d1b679ac"
+      ],
+      "field": "divergenceSupportHeld",
+      "id": "leader_divergence:divergenceSupportHeld",
+      "invalidation": "龙头身份或板块共识失效",
+      "name": "龙头分歧承接",
+      "op": "eq",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": true,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "6d2e02dc2ab5f95d778c2206fece105a6a1dfe2cad85855950eb21a36ddfc871"
+      ],
+      "field": "auctionReturnPct",
+      "id": "auction:auctionReturnPct",
+      "invalidation": "竞价未终结或来源时点失效",
+      "name": "竞价确认",
+      "op": "between",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": [
+        1,
+        5
+      ],
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "392368db63ee10d2a5f564860dc84f4e7ee2cc33689c88ef77eec23dc2cd3ec0"
+      ],
+      "field": "auctionTurnoverRatio",
+      "id": "auction:auctionTurnoverRatio",
+      "invalidation": "竞价未终结或来源时点失效",
+      "name": "竞价确认",
+      "op": "gte",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 0.05,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "8eda0d8925c1b634c947b2a2dc221eeb140420e4dd9ac61e116d83666884ceeb"
+      ],
+      "field": "auctionFinal",
+      "id": "auction:auctionFinal",
+      "invalidation": "竞价未终结或来源时点失效",
+      "name": "竞价确认",
+      "op": "eq",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": true,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "5f06867d4bc44f8eafed19c31b2a8178d3fcbe2ec3ccc2985d61b80029af516e"
+      ],
+      "field": "minutesToClose",
+      "id": "late_confirm:minutesToClose",
+      "invalidation": "尾盘回落或数据延迟",
+      "name": "尾盘确认",
+      "op": "between",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": [
+        1,
+        15
+      ],
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "e4d2345b44f7ef720d2ec02f3529ed1d3be31e91797b92d8c0d211f3d3d51643"
+      ],
+      "field": "closeLocation",
+      "id": "late_confirm:closeLocation",
+      "invalidation": "尾盘回落或数据延迟",
+      "name": "尾盘确认",
+      "op": "gte",
+      "reason": "证据超过研究时效",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 0.8,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "08c5700235b3996121729c7b06306148be001bc950d09e87b5d440858edecf9d"
+      ],
+      "field": "dailyReturnPct",
+      "id": "late_confirm:dailyReturnPct",
+      "invalidation": "尾盘回落或数据延迟",
+      "name": "尾盘确认",
+      "op": "gt",
+      "reason": "证据超过研究时效",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 0,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "f4c27c0a127eca0b177aea89c18ce7a11218346c7f7c8a2ccc79d4b9c8ad86c3"
+      ],
+      "field": "roePct",
+      "id": "roe:roePct",
+      "invalidation": "盈利质量下滑",
+      "name": "ROE质量",
+      "op": "gte",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 12,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "d42626113344d908fc950ebc173be7ecf382da9aba695ecc02069064c562a75d"
+      ],
+      "field": "roePriorYearPct",
+      "id": "roe:roePriorYearPct",
+      "invalidation": "盈利质量下滑",
+      "name": "ROE质量",
+      "op": "gte",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 10,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "344697b4c9119193c1be997c9c46293c8b01cffd6f447f1361cfe13e8345b397"
+      ],
+      "field": "debtAssetsPct",
+      "id": "roe:debtAssetsPct",
+      "invalidation": "盈利质量下滑",
+      "name": "ROE质量",
+      "op": "lte",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 60,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "66373ed67caac46addf012a24d79248797eb4b08446df85c075f60096a7477de"
+      ],
+      "field": "operatingCashToProfit",
+      "id": "cashflow:operatingCashToProfit",
+      "invalidation": "现金与利润背离",
+      "name": "现金流质量",
+      "op": "gte",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 1,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "bc0a3dcffb63f7a3ec1f0b51c3f620715188ca57be3d1036ccfeb1e8cc1ee796"
+      ],
+      "field": "freeCashflow",
+      "id": "cashflow:freeCashflow",
+      "invalidation": "现金与利润背离",
+      "name": "现金流质量",
+      "op": "gt",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 0,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "0513a60dcfe5807e55ce5bbb0a846c5f514336679909f23b1d71183e3a3f8195"
+      ],
+      "field": "earningsGrowthPct",
+      "id": "value_growth:earningsGrowthPct",
+      "invalidation": "增长兑现不足或估值口径变化",
+      "name": "估值成长",
+      "op": "gte",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 15,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "554f14403833403e0120ef1ab77d6fbf5d1fe9bc82801974d3cec463a87eeee5"
+      ],
+      "field": "pe",
+      "id": "value_growth:pe",
+      "invalidation": "增长兑现不足或估值口径变化",
+      "name": "估值成长",
+      "op": "between",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": [
+        0.01,
+        40
+      ],
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "07ebed33321d7d06fab7758319fbc0403722c1d0eaaf4ea3c2c6dca130043528"
+      ],
+      "field": "peg",
+      "id": "value_growth:peg",
+      "invalidation": "增长兑现不足或估值口径变化",
+      "name": "估值成长",
+      "op": "between",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": [
+        0.01,
+        1.5
+      ],
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "bea70d4603b7a43d25efe852ff2414ebf1495e9954eb8ac0d1790e0f8a5de06b"
+      ],
+      "field": "dividendYieldPct",
+      "id": "dividend_lowvol:dividendYieldPct",
+      "invalidation": "分红不可持续或波动上升",
+      "name": "红利低波",
+      "op": "gte",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 3,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "caf49dafa1eacda0ec84f83a28ea61bc3810c7ac126940d14068cada90dfab24"
+      ],
+      "field": "volatilityPercentile",
+      "id": "dividend_lowvol:volatilityPercentile",
+      "invalidation": "分红不可持续或波动上升",
+      "name": "红利低波",
+      "op": "lte",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 30,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "bac46445d8345bc9e86e5a86f27b2a5f6e41654d7bec23686e6f7ae18dfc5b55"
+      ],
+      "field": "payoutPct",
+      "id": "dividend_lowvol:payoutPct",
+      "invalidation": "分红不可持续或波动上升",
+      "name": "红利低波",
+      "op": "between",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": [
+        0,
+        80
+      ],
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "0513a60dcfe5807e55ce5bbb0a846c5f514336679909f23b1d71183e3a3f8195"
+      ],
+      "field": "earningsGrowthPct",
+      "id": "earnings_accel:earningsGrowthPct",
+      "invalidation": "盈利或收入趋势回落",
+      "name": "盈利加速",
+      "op": "gte",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 15,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "8567747cb3568c32d754e3f6753f66ee89b39b339430a61ce822b46f59ad4280"
+      ],
+      "field": "earningsGrowthAccelerationPct",
+      "id": "earnings_accel:earningsGrowthAccelerationPct",
+      "invalidation": "盈利或收入趋势回落",
+      "name": "盈利加速",
+      "op": "gt",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 0,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "0e69e238484bef934aebf1225be6fcca445cbdeafda3b27af4c14881efdec5f4"
+      ],
+      "field": "revenueGrowthPct",
+      "id": "earnings_accel:revenueGrowthPct",
+      "invalidation": "盈利或收入趋势回落",
+      "name": "盈利加速",
+      "op": "gt",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 0,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "8b15c0945ee8532c3d2244585af3186cd2feaa3c6926922a62a63d9ac7ea3801"
+      ],
+      "field": "industryGrowthPct",
+      "id": "industry_leader:industryGrowthPct",
+      "invalidation": "行业景气或龙头地位变化",
+      "name": "景气龙头",
+      "op": "gt",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 0,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "583db73d05edaa41bf9239168d83d6a0afd7efaede49ecb18d6b688511665d56"
+      ],
+      "field": "industryRevenueRank",
+      "id": "industry_leader:industryRevenueRank",
+      "invalidation": "行业景气或龙头地位变化",
+      "name": "景气龙头",
+      "op": "between",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": [
+        1,
+        3
+      ],
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "f4c27c0a127eca0b177aea89c18ce7a11218346c7f7c8a2ccc79d4b9c8ad86c3"
+      ],
+      "field": "roePct",
+      "id": "industry_leader:roePct",
+      "invalidation": "行业景气或龙头地位变化",
+      "name": "景气龙头",
+      "op": "gte",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 10,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "43f9c05606e68ecf8ae22d710c42cd8a178275cecba231043cc7e69b4ed9e786"
+      ],
+      "field": "earningsSurprisePct",
+      "id": "earnings_event:earningsSurprisePct",
+      "invalidation": "公告更正或预期反转",
+      "name": "业绩公告",
+      "op": "gt",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 0,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "0513a60dcfe5807e55ce5bbb0a846c5f514336679909f23b1d71183e3a3f8195"
+      ],
+      "field": "earningsGrowthPct",
+      "id": "earnings_event:earningsGrowthPct",
+      "invalidation": "公告更正或预期反转",
+      "name": "业绩公告",
+      "op": "gt",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 0,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "85c040b8a92fee02051ca8b9293d9ce89a4ac51e016643596ec1feeba58aa44d"
+      ],
+      "field": "announcementVerified",
+      "id": "earnings_event:announcementVerified",
+      "invalidation": "公告更正或预期反转",
+      "name": "业绩公告",
+      "op": "eq",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": true,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "d20efe0b647018d6dec5cb64cb8fd91631a6add98a8bd6e541946539c5299c8a"
+      ],
+      "field": "repurchaseExecutedPct",
+      "id": "repurchase:repurchaseExecutedPct",
+      "invalidation": "回购暂停或进度证据过期",
+      "name": "回购进展",
+      "op": "gt",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 0,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "a4178b86e0c368894316be6650a1b999f220da0571b32a49cf3f36179293969e"
+      ],
+      "field": "repurchasePlanActive",
+      "id": "repurchase:repurchasePlanActive",
+      "invalidation": "回购暂停或进度证据过期",
+      "name": "回购进展",
+      "op": "eq",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": true,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "ba09826c4dc05932379da531a33645588931c0451da0e9dead5df4971dc28333"
+      ],
+      "field": "newsPolarity",
+      "id": "news:newsPolarity",
+      "invalidation": "新闻修订撤稿或事实未证实",
+      "name": "新闻事件",
+      "op": "gt",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 0,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "b96651649270a751082fd6137456ee0b52609f3ffe979c89053882d4b0070ac2"
+      ],
+      "field": "newsOriginalVerified",
+      "id": "news:newsOriginalVerified",
+      "invalidation": "新闻修订撤稿或事实未证实",
+      "name": "新闻事件",
+      "op": "eq",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": true,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "e6abb9f63f9a34f429643f9650d941ec9b61b932505314144234033c7a53c448"
+      ],
+      "field": "newsRetracted",
+      "id": "news:newsRetracted",
+      "invalidation": "新闻修订撤稿或事实未证实",
+      "name": "新闻事件",
+      "op": "eq",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": false,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "58e0a1e7ea4f5ba480b067a46952cdb3210c7ef83a825afb427bb5fffd871521"
+      ],
+      "field": "lhbNetBuy",
+      "id": "dragon_tiger:lhbNetBuy",
+      "invalidation": "席位结构变化或事件数据失效",
+      "name": "龙虎榜观察",
+      "op": "gt",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 0,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "0ec2380d3c41ce9ffc2158c7fba84faa8bfe60c8fcbaf22852523dd349e4307a"
+      ],
+      "field": "lhbInstitutionNetBuy",
+      "id": "dragon_tiger:lhbInstitutionNetBuy",
+      "invalidation": "席位结构变化或事件数据失效",
+      "name": "龙虎榜观察",
+      "op": "gt",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 0,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "d0337fd5caf4d616dc4223a4f9085698e3d2ede8574bf294fb2b0dcfbd2aa0da"
+      ],
+      "field": "sectorRelativeReturn20Pct",
+      "id": "rotation:sectorRelativeReturn20Pct",
+      "invalidation": "轮动扩散不足",
+      "name": "行业轮动",
+      "op": "gt",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 0,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "8aa513264c0a51f3e3b6b83bfbb33771b2aebbd4e9fca39d999b71991095188f"
+      ],
+      "field": "sectorStrengthChange",
+      "id": "rotation:sectorStrengthChange",
+      "invalidation": "轮动扩散不足",
+      "name": "行业轮动",
+      "op": "gt",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 0,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "81e0624bfc5817ba564320e053c2dbb79dadc5b6064891a658446174be10b033"
+      ],
+      "field": "sectorBreadthPct",
+      "id": "rotation:sectorBreadthPct",
+      "invalidation": "轮动扩散不足",
+      "name": "行业轮动",
+      "op": "gte",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 60,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "88e51b650e7ee6bef4205872be673f1f3645004f32b956b60f6b94d37ee7d42d"
+      ],
+      "field": "etfFlow5",
+      "id": "etf:etfFlow5",
+      "invalidation": "ETF资金转向或成员变更",
+      "name": "ETF联动",
+      "op": "gt",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 0,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "51c91c99a1bd2e5a732324a5bcd4337c97be694f26143aabe9149396b9ba547d"
+      ],
+      "field": "etfRelativeReturn20Pct",
+      "id": "etf:etfRelativeReturn20Pct",
+      "invalidation": "ETF资金转向或成员变更",
+      "name": "ETF联动",
+      "op": "gt",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 0,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "7b356f6e8fd6fdf190480d3fefe87072e1f6a9fae815d5e6175a5b5fc9ae29f8"
+      ],
+      "field": "membershipVerified",
+      "id": "etf:membershipVerified",
+      "invalidation": "ETF资金转向或成员变更",
+      "name": "ETF联动",
+      "op": "eq",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": true,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "11aa684e5b9b84570647781aed0be5dc7c00da2310cbeacf32ac3b8913463c18"
+      ],
+      "field": "drawdown20Pct",
+      "id": "oversold:drawdown20Pct",
+      "invalidation": "继续下跌或基本面恶化",
+      "name": "超跌修复",
+      "op": "lte",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": -15,
+      "value": -5.887764489420411,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "783909b61a83c85b4f249c2e9819c569fc52fe1b13831d05a978723d8924ef52"
+      ],
+      "field": "rsi14",
+      "id": "oversold:rsi14",
+      "invalidation": "继续下跌或基本面恶化",
+      "name": "超跌修复",
+      "op": "between",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": [
+        20,
+        40
+      ],
+      "value": 50.838,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "da047d41e8e2b9d9a58125b32700bf8cd979e866572e565592ba6072a314ad2b"
+      ],
+      "field": "dailyReturnPct",
+      "id": "oversold:dailyReturnPct",
+      "invalidation": "继续下跌或基本面恶化",
+      "name": "超跌修复",
+      "op": "gt",
+      "reason": null,
+      "status": "fail",
+      "system": "research36",
+      "threshold": 0,
+      "value": -3.033175355450235,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "ff653bf82d93fe4df8d5ae4cf4936e0da8daeb3307e883ef6ad503ffee1f3bad"
+      ],
+      "field": "qualityPercentile",
+      "id": "multifactor:qualityPercentile",
+      "invalidation": "因子退化或高度相关",
+      "name": "多因子共振",
+      "op": "gte",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 70,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "57924e352bf4dbd622c1e8fc40e8411ea06e0a727a4eef7df7ac2f146c4c517d"
+      ],
+      "field": "momentumPercentile",
+      "id": "multifactor:momentumPercentile",
+      "invalidation": "因子退化或高度相关",
+      "name": "多因子共振",
+      "op": "gte",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 70,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "8b33213ef23bb84916f40780a5584806c0760b346ea37ed308ac9393d8da1d8e"
+      ],
+      "field": "valuationPercentile",
+      "id": "multifactor:valuationPercentile",
+      "invalidation": "因子退化或高度相关",
+      "name": "多因子共振",
+      "op": "gte",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 50,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "1f789c6f447535555850af2dff78ce22fec1a1c5598bf5365da9b651df40916a"
+      ],
+      "field": "regimeAgreement",
+      "id": "adaptive:regimeAgreement",
+      "invalidation": "环境证据缺失或状态切换",
+      "name": "环境自适应",
+      "op": "eq",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": true,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "545124baaa717c77cc1ab63e0f29c7c13c96fc654d723e94b4e7f187374b9431"
+      ],
+      "field": "regimeEvidenceComplete",
+      "id": "adaptive:regimeEvidenceComplete",
+      "invalidation": "环境证据缺失或状态切换",
+      "name": "环境自适应",
+      "op": "eq",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": true,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    },
+    {
+      "coverageOnly": false,
+      "evidenceIds": [
+        "7853d44bb06cc659bffab64f86813f61958022da62bc12cd5f87d932b4f50719"
+      ],
+      "field": "ensembleScore",
+      "id": "adaptive:ensembleScore",
+      "invalidation": "环境证据缺失或状态切换",
+      "name": "环境自适应",
+      "op": "gte",
+      "reason": "缺少字段证据",
+      "status": "unknown",
+      "system": "research36",
+      "threshold": 70,
+      "value": null,
+      "version": "5bbed488de3833be01cf208c5f8f80e71c7f386fa7e1333414f58bb0aa2526ac"
+    }
+  ],
+  "fourSampleClasses": [
+    {
+      "class": "选中后表现良好",
+      "state": "not-evaluable",
+      "sampleCount": null,
+      "independentMatureSamplesAvailable": 0,
+      "missing": [
+        "complete historical candidate/selection/exclusion universe",
+        "identity-bound independent mature forward labels and preregistered benchmark"
+      ],
+      "reassessment": "reuse original freeze/producer journal and naturally mature source-bound outcomes; do not synthesize labels"
+    },
+    {
+      "class": "选中后表现不佳",
+      "state": "not-evaluable",
+      "sampleCount": null,
+      "independentMatureSamplesAvailable": 0,
+      "missing": [
+        "complete historical candidate/selection/exclusion universe",
+        "identity-bound independent mature forward labels and preregistered benchmark"
+      ],
+      "reassessment": "reuse original freeze/producer journal and naturally mature source-bound outcomes; do not synthesize labels"
+    },
+    {
+      "class": "未选中后表现突出",
+      "state": "not-evaluable",
+      "sampleCount": null,
+      "independentMatureSamplesAvailable": 0,
+      "missing": [
+        "complete historical candidate/selection/exclusion universe",
+        "identity-bound independent mature forward labels and preregistered benchmark"
+      ],
+      "reassessment": "reuse original freeze/producer journal and naturally mature source-bound outcomes; do not synthesize labels"
+    },
+    {
+      "class": "排除后表现不佳",
+      "state": "not-evaluable",
+      "sampleCount": null,
+      "independentMatureSamplesAvailable": 0,
+      "missing": [
+        "complete historical candidate/selection/exclusion universe",
+        "identity-bound independent mature forward labels and preregistered benchmark"
+      ],
+      "reassessment": "reuse original freeze/producer journal and naturally mature source-bound outcomes; do not synthesize labels"
+    }
+  ],
+  "evaluationContinuation": {
+    "legacyProtocol": {
+      "calendarHash": "95e5ef866af3b5cd9f6f01a3fd9a95f5bec4d88f9aa7457a1dc16a63d238536c",
+      "canNotify": false,
+      "canTrade": false,
+      "executionVerified": false,
+      "fingerprint": "5e3ad54649801ba63f35da6cc7a5097191a5907b4a23d46b65b5a06722de7811",
+      "freezeDeadline": 1796088600000,
+      "independentEffectVerified": false,
+      "mode": "frozen-research-evaluation-protocol",
+      "preregistered": true,
+      "productionWeightsChanged": false,
+      "registeredAt": 1796043950980,
+      "registrationStatus": "before-entry",
+      "researchOnly": true,
+      "schemaVersion": 1,
+      "scope": {
+        "benchmark": null,
+        "currency": "CNY",
+        "priceBasis": "unadjusted",
+        "provider": "tencent",
+        "symbol": "600000",
+        "systems": [
+          {
+            "id": "bazi",
+            "version": "bazi/d330b98eebeef77d"
+          },
+          {
+            "id": "fourteen",
+            "version": "fourteen/5b6e526c31ca055e"
+          },
+          {
+            "id": "gpt",
+            "version": "gpt/381a7a7b20282674"
+          },
+          {
+            "id": "python",
+            "version": "python/ca6e7ce2a02b87c4"
+          }
+        ],
+        "universe": "original-frozen-single-security-analysis"
+      },
+      "signalAt": 1796043950783,
+      "signalDate": "2026-11-30",
+      "specification": {
+        "autoPromotion": false,
+        "costBasis": "proportional-fees-slippage-sell-tax; no-minimum-commission-or-capacity-certification",
+        "costs": {
+          "feeBps": 8,
+          "sellTaxBps": 5,
+          "slippageBps": 10
+        },
+        "entry": "next-session-open",
+        "executionPolicy": "original-T+1-limits-suspension-liquidity-and-action-gates",
+        "exit": "entry-plus-horizon-session-open",
+        "horizons": [
+          1,
+          5,
+          20,
+          60
+        ],
+        "missingPolicy": "retain-all-attempts; unknown-is-not-zero",
+        "objective": "costed-next-open-holding-window",
+        "outcomeAvailability": "closed-session-evidence-at-or-after-15:10-Asia-Shanghai",
+        "probabilityOutput": "none",
+        "relativeEligibility": "original-protocol-benchmark-identity-required",
+        "successCriteria": {
+          "absolute": "netReturnPct>0",
+          "relative": "matchedCostExcessReturnPct>0"
+        },
+        "trainingEligible": false,
+        "version": "frozen-paper-evaluation-v1"
+      },
+      "specificationHash": "58176b8f0b46823981fbcec2955d4484c002de7a7423793330299b2ae19d91e9"
+    },
+    "requiredHorizons": [
+      1,
+      3,
+      5,
+      10,
+      20
+    ],
+    "sharedHorizonIdentityOnly": [
+      1,
+      5,
+      20
+    ],
+    "legacyExtra": [
+      60
+    ],
+    "targetAbsentFromLegacy": [
+      3,
+      10
+    ],
+    "migrationOrNewOutcomesPerformed": false,
+    "existingEntryPoints": [
+      {
+        "path": "V6_BO/src/core/pick-producer-freeze.js",
+        "exports": [
+          "captureProducerPublication",
+          "freezeProducerPublication",
+          "reviewProducerPublications"
+        ],
+        "purpose": "original publication identity/registration and natural maturity"
+      },
+      {
+        "path": "V6_BO/src/core/daily-pick-review.js",
+        "exports": [
+          "readPickReviewResearch"
+        ],
+        "field": "producerStrategyEvaluation",
+        "purpose": "existing five-horizon consumer; no call in this projection"
+      },
+      {
+        "path": "V6_BO/src/core/pick-review-horizons.js",
+        "horizons": [
+          1,
+          3,
+          5,
+          10,
+          20
+        ]
+      },
+      {
+        "path": "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md",
+        "purpose": "permanent continuation; old valid evidence reused without re-running"
+      }
+    ],
+    "blockers": [
+      "complete historical candidate/selection/exclusion universe",
+      "identity-bound independent mature forward labels and preregistered benchmark"
+    ],
+    "warning": "matching horizon numbers alone does not match entry/exit/identity/benchmark or authorize relabeling"
+  },
+  "limitations": [
+    "17 pass and 28 fail are original condition states, not successful selections or failed signals",
+    "134 correlated/nested condition rows are not independent samples or resonance votes",
+    "bazi coverageOnly and nativeVerdict 回避 do not override formal verdict unknown",
+    "unknown family verdict does not prove legitimate zero selection, scanner failure or correct rejection",
+    "exact null reason remains null; no root-cause inference from status/value",
+    "no current-system performance, market regime, causal or predictive conclusion"
+  ],
+  "displayContract": {
+    "version": "qs-research-result-contract-v1",
+    "adaptation": "dtl80-archived-decisions-projection-v1",
+    "sourceContract": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7613735314",
+    "fields": [
+      {
+        "field": 1,
+        "name": "名称",
+        "state": "observed",
+        "value": "dtl80-archived-decisions-projection-v1"
+      },
+      {
+        "field": 2,
+        "name": "目的",
+        "state": "observed",
+        "value": "解释原封存判断，避免状态误读"
+      },
+      {
+        "field": 3,
+        "name": "研究对象",
+        "state": "observed",
+        "value": "600000原11/30单次封存分析"
+      },
+      {
+        "field": 4,
+        "name": "数据来源",
+        "state": "observed",
+        "value": {
+          "archivePath": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+          "compressedSha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+          "uncompressedSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67",
+          "originalBytes": 220957,
+          "archiveIndexSha256": "2babd25026b6e35f3240862206de2dd06ffab5198beaf9f0a8f4a1310defce3a",
+          "runId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+          "inputHash": "41f4f1009ddf07d1d4ae76b9a09def57355092038ebf66468f205117507d0800",
+          "codeVersion": {
+            "commit": null,
+            "fingerprint": "8b362cd7a722cba10824d4101525cbf3e4d277237d82674924777c6caf0a899f"
+          },
+          "recordedAt": 1796043950980,
+          "analysisAsOf": 1796043950783,
+          "firstKnownBarTimes": [
+            1796043917596
+          ],
+          "originalSourceReceipts": [
+            {
+              "hash": "09ab85e218d013a5f7cebd7185d825d712d0223ee7b10c795f7790cad8ef6b94",
+              "receivedAt": 1796043925304,
+              "source": "eastmoney:stockFlow",
+              "url": "https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get"
+            },
+            {
+              "hash": "2b1eb0c7e8ac35135b9227a0b0fc0fa4191290d4a39ae887ccb27756ca8efa9f",
+              "receivedAt": 1796043918582,
+              "source": "eastmoney:marketFlow",
+              "url": "https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get"
+            },
+            {
+              "hash": "d29b1d1ecbcfa1742179390b60a6cff7cd59043ed41b326a14e043f78ae1ed07",
+              "receivedAt": 1796043931745,
+              "source": "eastmoney:dividendEvents",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get"
+            },
+            {
+              "hash": "341a64328448cf7f8ed594d15403bddb5195cf514b39b459f10234e1d6f66c50",
+              "receivedAt": 1796043938196,
+              "source": "eastmoney:suspensionAnnouncements",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get"
+            },
+            {
+              "hash": "86cfbacf6453f3c75ae7516700ddb2195458dc1e781951ead0c0f1eb1fe86e3f",
+              "receivedAt": 1796043936775,
+              "source": "tencent:priceLimits",
+              "url": "https://qt.gtimg.cn/q=sh600000"
+            },
+            {
+              "hash": "75b4b616e328f8c0f5a36ddee7f016ac5c2b75b697d21381f38dcaa60484d6b3",
+              "receivedAt": 1796043945083,
+              "source": "eastmoney:sealed",
+              "url": "https://push2ex.eastmoney.com/getTopicZTPool"
+            },
+            {
+              "hash": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b",
+              "receivedAt": 1796043917596,
+              "source": "tencent",
+              "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get"
+            },
+            {
+              "hash": "a9e2d017d1a3a89977a36652710c889ea210ccef61d605e2fa0bee8acc7b658a",
+              "receivedAt": 1796043950782,
+              "source": "eastmoney:broken",
+              "url": "https://push2ex.eastmoney.com/getTopicZBPool"
+            }
+          ],
+          "sourceStatus": "observed-unverified",
+          "symbol": "600000",
+          "provider": "tencent",
+          "tradeDate": "2026-11-30",
+          "scope": "one original frozen analysis, not a historical universe or new market experiment",
+          "license": "existing user-authorized local archived public-source research only; continuous/commercial rights not certified",
+          "rawResponseCoverage": "mixed preserved archive/context; all independent supplier response bodies not revalidated",
+          "firstKnownPolicy": "retain original receipt/bar knownAt and decision recordedAt; never backfill historical decision knowledge"
+        }
+      },
+      {
+        "field": 5,
+        "name": "统计期间",
+        "state": "observed",
+        "value": "原判断2026-11-30；基础日线2026-06-05至11-30，未重算"
+      },
+      {
+        "field": 6,
+        "name": "更新时间",
+        "state": "observed",
+        "value": "2026-12-11T09:00:03.415084+00:00"
+      },
+      {
+        "field": 7,
+        "name": "样本范围",
+        "state": "observed",
+        "value": "一份判断；非历史全集"
+      },
+      {
+        "field": 8,
+        "name": "应有样本数",
+        "state": "missing",
+        "value": null
+      },
+      {
+        "field": 9,
+        "name": "实际样本数",
+        "state": "observed",
+        "value": {
+          "decisions": 1,
+          "conditionRows": 134
+        }
+      },
+      {
+        "field": 10,
+        "name": "有效样本数",
+        "state": "observed",
+        "value": "134行精确复用；独立成熟效果样本可用0"
+      },
+      {
+        "field": 11,
+        "name": "排除样本",
+        "state": "observed",
+        "value": "未删除原条件/失败/未知"
+      },
+      {
+        "field": 12,
+        "name": "缺失数据",
+        "state": "missing",
+        "value": [
+          "complete historical candidate/selection/exclusion universe",
+          "identity-bound independent mature forward labels and preregistered benchmark"
+        ]
+      },
+      {
+        "field": 13,
+        "name": "研究方法",
+        "state": "observed",
+        "value": {
+          "operation": "exact archived-row grouping and copying only",
+          "unit": "condition row, not security/sample/vote",
+          "parameters": "fixed archived identity and original statuses; no fitted thresholds",
+          "randomSeed": {
+            "state": "not-applicable",
+            "reason": "no random sampling, training or fitting"
+          },
+          "scriptSha256": "6914c34e1b3f678c6cf32079fb5286d5c3428912f65ffbe332d5f69c2c6e87fe"
+        }
+      },
+      {
+        "field": 14,
+        "name": "计算口径",
+        "state": "observed",
+        "value": "按system/status/coverageOnly/reason原文计数"
+      },
+      {
+        "field": 15,
+        "name": "对照基准",
+        "state": "observed",
+        "value": "原字节/原状态，不评价超额表现"
+      },
+      {
+        "field": 16,
+        "name": "公式及版本",
+        "state": "observed",
+        "value": {
+          "commit": null,
+          "fingerprint": "8b362cd7a722cba10824d4101525cbf3e4d277237d82674924777c6caf0a899f"
+        }
+      },
+      {
+        "field": 17,
+        "name": "当前结果",
+        "state": "observed",
+        "value": {
+          "rows": 134,
+          "pass": 17,
+          "fail": 28,
+          "unknown": 89
+        }
+      },
+      {
+        "field": 18,
+        "name": "历史分布",
+        "state": "not-applicable",
+        "value": "无新收益或独立样本分布"
+      },
+      {
+        "field": 19,
+        "name": "统计不确定性",
+        "state": "sample-insufficient",
+        "value": "单次档案；不能估计胜率/不确定性区间"
+      },
+      {
+        "field": 20,
+        "name": "支持证据",
+        "state": "observed",
+        "value": "原hash/版本/状态/原reason"
+      },
+      {
+        "field": 21,
+        "name": "反对证据",
+        "state": "observed",
+        "value": [
+          "17 pass and 28 fail are original condition states, not successful selections or failed signals",
+          "134 correlated/nested condition rows are not independent samples or resonance votes",
+          "bazi coverageOnly and nativeVerdict 回避 do not override formal verdict unknown",
+          "unknown family verdict does not prove legitimate zero selection, scanner failure or correct rejection",
+          "exact null reason remains null; no root-cause inference from status/value",
+          "no current-system performance, market regime, causal or predictive conclusion"
+        ]
+      },
+      {
+        "field": 22,
+        "name": "适用场景",
+        "state": "observed",
+        "value": "原29/31/41/52的档案解释与接续"
+      },
+      {
+        "field": 23,
+        "name": "不适用场景",
+        "state": "observed",
+        "value": "全市排名/当前诊断/真实交易"
+      },
+      {
+        "field": 24,
+        "name": "风险与限制",
+        "state": "observed",
+        "value": [
+          "17 pass and 28 fail are original condition states, not successful selections or failed signals",
+          "134 correlated/nested condition rows are not independent samples or resonance votes",
+          "bazi coverageOnly and nativeVerdict 回避 do not override formal verdict unknown",
+          "unknown family verdict does not prove legitimate zero selection, scanner failure or correct rejection",
+          "exact null reason remains null; no root-cause inference from status/value",
+          "no current-system performance, market regime, causal or predictive conclusion"
+        ]
+      },
+      {
+        "field": 25,
+        "name": "结论",
+        "state": "observed",
+        "value": "四正式family均unknown；四类效果不可评价"
+      },
+      {
+        "field": 26,
+        "name": "置信边界",
+        "state": "observed",
+        "value": "原档身份核对不等于供应商真实性或交易认证"
+      },
+      {
+        "field": 27,
+        "name": "后续验证",
+        "state": "observed",
+        "value": {
+          "legacyProtocol": {
+            "calendarHash": "95e5ef866af3b5cd9f6f01a3fd9a95f5bec4d88f9aa7457a1dc16a63d238536c",
+            "canNotify": false,
+            "canTrade": false,
+            "executionVerified": false,
+            "fingerprint": "5e3ad54649801ba63f35da6cc7a5097191a5907b4a23d46b65b5a06722de7811",
+            "freezeDeadline": 1796088600000,
+            "independentEffectVerified": false,
+            "mode": "frozen-research-evaluation-protocol",
+            "preregistered": true,
+            "productionWeightsChanged": false,
+            "registeredAt": 1796043950980,
+            "registrationStatus": "before-entry",
+            "researchOnly": true,
+            "schemaVersion": 1,
+            "scope": {
+              "benchmark": null,
+              "currency": "CNY",
+              "priceBasis": "unadjusted",
+              "provider": "tencent",
+              "symbol": "600000",
+              "systems": [
+                {
+                  "id": "bazi",
+                  "version": "bazi/d330b98eebeef77d"
+                },
+                {
+                  "id": "fourteen",
+                  "version": "fourteen/5b6e526c31ca055e"
+                },
+                {
+                  "id": "gpt",
+                  "version": "gpt/381a7a7b20282674"
+                },
+                {
+                  "id": "python",
+                  "version": "python/ca6e7ce2a02b87c4"
+                }
+              ],
+              "universe": "original-frozen-single-security-analysis"
+            },
+            "signalAt": 1796043950783,
+            "signalDate": "2026-11-30",
+            "specification": {
+              "autoPromotion": false,
+              "costBasis": "proportional-fees-slippage-sell-tax; no-minimum-commission-or-capacity-certification",
+              "costs": {
+                "feeBps": 8,
+                "sellTaxBps": 5,
+                "slippageBps": 10
+              },
+              "entry": "next-session-open",
+              "executionPolicy": "original-T+1-limits-suspension-liquidity-and-action-gates",
+              "exit": "entry-plus-horizon-session-open",
+              "horizons": [
+                1,
+                5,
+                20,
+                60
+              ],
+              "missingPolicy": "retain-all-attempts; unknown-is-not-zero",
+              "objective": "costed-next-open-holding-window",
+              "outcomeAvailability": "closed-session-evidence-at-or-after-15:10-Asia-Shanghai",
+              "probabilityOutput": "none",
+              "relativeEligibility": "original-protocol-benchmark-identity-required",
+              "successCriteria": {
+                "absolute": "netReturnPct>0",
+                "relative": "matchedCostExcessReturnPct>0"
+              },
+              "trainingEligible": false,
+              "version": "frozen-paper-evaluation-v1"
+            },
+            "specificationHash": "58176b8f0b46823981fbcec2955d4484c002de7a7423793330299b2ae19d91e9"
+          },
+          "requiredHorizons": [
+            1,
+            3,
+            5,
+            10,
+            20
+          ],
+          "sharedHorizonIdentityOnly": [
+            1,
+            5,
+            20
+          ],
+          "legacyExtra": [
+            60
+          ],
+          "targetAbsentFromLegacy": [
+            3,
+            10
+          ],
+          "migrationOrNewOutcomesPerformed": false,
+          "existingEntryPoints": [
+            {
+              "path": "V6_BO/src/core/pick-producer-freeze.js",
+              "exports": [
+                "captureProducerPublication",
+                "freezeProducerPublication",
+                "reviewProducerPublications"
+              ],
+              "purpose": "original publication identity/registration and natural maturity"
+            },
+            {
+              "path": "V6_BO/src/core/daily-pick-review.js",
+              "exports": [
+                "readPickReviewResearch"
+              ],
+              "field": "producerStrategyEvaluation",
+              "purpose": "existing five-horizon consumer; no call in this projection"
+            },
+            {
+              "path": "V6_BO/src/core/pick-review-horizons.js",
+              "horizons": [
+                1,
+                3,
+                5,
+                10,
+                20
+              ]
+            },
+            {
+              "path": "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md",
+              "purpose": "permanent continuation; old valid evidence reused without re-running"
+            }
+          ],
+          "blockers": [
+            "complete historical candidate/selection/exclusion universe",
+            "identity-bound independent mature forward labels and preregistered benchmark"
+          ],
+          "warning": "matching horizon numbers alone does not match entry/exit/identity/benchmark or authorize relabeling"
+        }
+      },
+      {
+        "field": 28,
+        "name": "复用入口",
+        "state": "observed",
+        "value": [
+          {
+            "path": "V6_BO/src/core/pick-producer-freeze.js",
+            "exports": [
+              "captureProducerPublication",
+              "freezeProducerPublication",
+              "reviewProducerPublications"
+            ],
+            "purpose": "original publication identity/registration and natural maturity"
+          },
+          {
+            "path": "V6_BO/src/core/daily-pick-review.js",
+            "exports": [
+              "readPickReviewResearch"
+            ],
+            "field": "producerStrategyEvaluation",
+            "purpose": "existing five-horizon consumer; no call in this projection"
+          },
+          {
+            "path": "V6_BO/src/core/pick-review-horizons.js",
+            "horizons": [
+              1,
+              3,
+              5,
+              10,
+              20
+            ]
+          },
+          {
+            "path": "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/README.md",
+            "purpose": "permanent continuation; old valid evidence reused without re-running"
+          }
+        ]
+      },
+      {
+        "field": 29,
+        "name": "原始证据",
+        "state": "observed",
+        "value": {
+          "archivePath": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+          "compressedSha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+          "uncompressedSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67",
+          "originalBytes": 220957,
+          "archiveIndexSha256": "2babd25026b6e35f3240862206de2dd06ffab5198beaf9f0a8f4a1310defce3a",
+          "runId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+          "inputHash": "41f4f1009ddf07d1d4ae76b9a09def57355092038ebf66468f205117507d0800",
+          "codeVersion": {
+            "commit": null,
+            "fingerprint": "8b362cd7a722cba10824d4101525cbf3e4d277237d82674924777c6caf0a899f"
+          },
+          "recordedAt": 1796043950980,
+          "analysisAsOf": 1796043950783,
+          "firstKnownBarTimes": [
+            1796043917596
+          ],
+          "originalSourceReceipts": [
+            {
+              "hash": "09ab85e218d013a5f7cebd7185d825d712d0223ee7b10c795f7790cad8ef6b94",
+              "receivedAt": 1796043925304,
+              "source": "eastmoney:stockFlow",
+              "url": "https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get"
+            },
+            {
+              "hash": "2b1eb0c7e8ac35135b9227a0b0fc0fa4191290d4a39ae887ccb27756ca8efa9f",
+              "receivedAt": 1796043918582,
+              "source": "eastmoney:marketFlow",
+              "url": "https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get"
+            },
+            {
+              "hash": "d29b1d1ecbcfa1742179390b60a6cff7cd59043ed41b326a14e043f78ae1ed07",
+              "receivedAt": 1796043931745,
+              "source": "eastmoney:dividendEvents",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get"
+            },
+            {
+              "hash": "341a64328448cf7f8ed594d15403bddb5195cf514b39b459f10234e1d6f66c50",
+              "receivedAt": 1796043938196,
+              "source": "eastmoney:suspensionAnnouncements",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get"
+            },
+            {
+              "hash": "86cfbacf6453f3c75ae7516700ddb2195458dc1e781951ead0c0f1eb1fe86e3f",
+              "receivedAt": 1796043936775,
+              "source": "tencent:priceLimits",
+              "url": "https://qt.gtimg.cn/q=sh600000"
+            },
+            {
+              "hash": "75b4b616e328f8c0f5a36ddee7f016ac5c2b75b697d21381f38dcaa60484d6b3",
+              "receivedAt": 1796043945083,
+              "source": "eastmoney:sealed",
+              "url": "https://push2ex.eastmoney.com/getTopicZTPool"
+            },
+            {
+              "hash": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b",
+              "receivedAt": 1796043917596,
+              "source": "tencent",
+              "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get"
+            },
+            {
+              "hash": "a9e2d017d1a3a89977a36652710c889ea210ccef61d605e2fa0bee8acc7b658a",
+              "receivedAt": 1796043950782,
+              "source": "eastmoney:broken",
+              "url": "https://push2ex.eastmoney.com/getTopicZBPool"
+            }
+          ],
+          "sourceStatus": "observed-unverified",
+          "symbol": "600000",
+          "provider": "tencent",
+          "tradeDate": "2026-11-30",
+          "scope": "one original frozen analysis, not a historical universe or new market experiment",
+          "license": "existing user-authorized local archived public-source research only; continuous/commercial rights not certified",
+          "rawResponseCoverage": "mixed preserved archive/context; all independent supplier response bodies not revalidated",
+          "firstKnownPolicy": "retain original receipt/bar knownAt and decision recordedAt; never backfill historical decision knowledge"
+        }
+      },
+      {
+        "field": 30,
+        "name": "状态",
+        "state": "observed",
+        "value": "原封存解释投影完成；效果评价not-evaluable"
+      }
+    ]
+  }
+}
