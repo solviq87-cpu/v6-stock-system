@@ -370,6 +370,84 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/notification-inherited-layers.md",
       "kind": "原通知各层准确CI及源码复用",
       "summary": "14份原e10源码/测试、67条原CI通过行；手工摘要、业务queue、共享scheduler、OTP lane分开，未跑新JS/通知。与41控制交叠0行，不当新增实验数"
+    },
+    {
+      "id": "E-PATTERN-PUBLIC",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-public.json",
+      "kind": "收件后限定日线数学重建/公开派生投影",
+      "summary": "600000单股120根、三原研究定义360形态行、600五期限价格标签；N0/箱体7/老鸭头0，561可描述/39原截点外。非正式策略/收益/当时已知判断"
+    },
+    {
+      "id": "E-PATTERN-ORACLE",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-independent.json",
+      "kind": "原私有runtime的独立Fraction复核",
+      "summary": "360形态行/600标签/45状态组差异0；resultSha绑定私有原runtime，不绑定public bytes。最大差3.02e-12，不能冒独立正式效果样本"
+    },
+    {
+      "id": "E-PATTERN-PUBLICATION",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-publication.json",
+      "kind": "公开投影映射与原runtime两层hash",
+      "summary": "私有runtime gzip不公开，oracle仍绑定其未压缩SHA；public有自己的正文SHA和投影指纹，出版回执只读映射已核，不重算形态/市场"
+    },
+    {
+      "id": "E-PATTERN-RUN",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-run-receipt.json",
+      "kind": "一次Node研究+一次独立Python原运行",
+      "summary": "原kernel禁网，固定三个公式/阈值/五期限，二命令退出0；未执行正式策略/账户，当前投影不重跑"
+    },
+    {
+      "id": "E-PATTERN-REPORT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/PATTERN_WINDOW.md",
+      "kind": "有限价格描述中文/正式四类null",
+      "summary": "箱体7匹配=4段起点+3连续、最长3；T5均-0.658%/T20+2.468%均为价格变化非收益。正式41四类不可评价/null，独立正式效果0"
+    },
+    {
+      "id": "E-AMBIENT-RESULT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-result.json",
+      "kind": "显式虚拟NOW/子进程ambient合成方法验证",
+      "summary": "仅4×100：2015/2035×UTC/Shanghai均与旧up100 input/projection/counts/bar身份一致，原eligible0；不签全系统/盘中/全时区"
+    },
+    {
+      "id": "E-AMBIENT-RUN",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-run-receipt.json",
+      "kind": "四个实际child原始输出与独立wait4资源",
+      "summary": "原kernel禁网、256MiB/10s/CPU5/core0，只有child globalDate改变，OS/父时钟未改；692源码前后不变，4child0退出/stderr0"
+    },
+    {
+      "id": "E-AMBIENT-REPORT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline.md",
+      "kind": "时间参数隔离中文边界",
+      "summary": "固定2026-11-04 15点显式NOW，不重跑5000/9000/市场；环境诊断时间不作golden业务比较"
+    },
+    {
+      "id": "E-AMBIENT-VERIFICATION",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-verification.json",
+      "kind": "只读实际ambient/TZ及原golden核验",
+      "summary": "独立读四份原stdout，actual ambient/显式NOW/业务投影皆一致，新扫描0；原计数字段含报告诊断自读各1，不能当纯业务调用次数"
+    },
+    {
+      "id": "E-NATIVE-CLOCK-AUDIT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-result.json",
+      "kind": "单次9控制原native入口审计/未修核心",
+      "summary": "5反例：complete/final false、quality usable/fresh false、修订21点而旧receipt20点。native价格路径仍完整prefix、次日缺应有gap suffix，总体unknown不冒已拒或交易"
+    },
+    {
+      "id": "E-NATIVE-CLOCK-RUN",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-run-receipt.json",
+      "kind": "一次有界原native合成审计回执",
+      "summary": "9次原入口调用、单child0.246秒/退出0/stderr0，512MiB/55s/禁网，692源码不变；反例留存不是9控制全部保护成功"
+    },
+    {
+      "id": "E-NATIVE-CLOCK-HANDOFF",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-handoff.json",
+      "kind": "准确源码/原C研究责任与最低建议",
+      "summary": "原23:59:59.999上海日线研究截点保留；closed:false正确拒绝、22点修订已收/23点合法收件正常、独立GPT/Python合成通道不抑制。只交C/root协调，不core修复"
+    },
+    {
+      "id": "E-NATIVE-CLOCK-REPORT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.md",
+      "kind": "native价格准入局部缺口中文",
+      "summary": "价因子已接收坏bar与策略整体unknown分开；未复制纸面交易/收益指标，不改正式策略/评分/风险。此原native缺口尚未修复"
     }
   ],
   "knownData": [
@@ -862,12 +940,14 @@
       "title": "虚拟时间系统",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "engineeringStatus": "复用原stocksFor/project/scanUniverse显式NOW入口；只在四child重载global Date/TZ，未新建虚拟时间引擎",
+      "experimentStatus": "原03/08/69新增4×100合成方法验证：2015/2035×UTC/Shanghai与旧up100 input/projection/counts/bar身份4/4一致，OS/父时钟未改；非盘中/全系统回放",
       "dataStatus": {
-        "status": "未核实",
-        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
-        "missing": [],
+        "status": "该固定合成入口时钟隔离可验证；真实全链虚拟时间未覆盖",
+        "scope": "NOW固定2026-11-04 15:00+08、100×61合成自然日bar；两个ambient时刻/两个时区",
+        "missing": [
+          "六交易阶段/暂停继续加速/分钟回放等整条能力未完整实证"
+        ],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -875,13 +955,49 @@
         "V6_BO/src/core/a-share-calendar.js",
         "V6_BO/src/core/trading-calendar.js",
         "V6_BO/src/core/research-order-session-rules.js",
-        "V6_BO/src/strategy/historical-session.js"
+        "V6_BO/src/strategy/historical-session.js",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-shanghai.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-shanghai.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-utc.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-utc.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-shanghai.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-shanghai.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-utc.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-utc.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock.py",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-coordination.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-handoff.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-AMBIENT-RESULT",
+        "E-AMBIENT-RUN",
+        "E-AMBIENT-REPORT",
+        "E-AMBIENT-VERIFICATION",
+        "E-NATIVE-CLOCK-AUDIT",
+        "E-NATIVE-CLOCK-RUN",
+        "E-NATIVE-CLOCK-HANDOFF",
+        "E-NATIVE-CLOCK-REPORT"
+      ],
       "knownLimits": [
-        "现有交易日/阶段辅助与历史now参数可复用；D06暂停仅同步回放执行前，不是任意盘中断点、加速或全系统虚拟时钟。"
+        "现有交易日/阶段辅助与历史now参数可复用；D06暂停仅同步回放执行前，不是任意盘中断点、加速或全系统虚拟时钟。",
+        "4/4只证明此显式NOW扫描小样本，不能签所有时区、盘中推进或全部模块避免ambient时间；eligible0非真实市场零机会。",
+        "独立native日线入口另发现5个质量/修订准入反例，不能由ambient投影一致宣称全系统历史数据隔离已完成。"
       ],
-      "nextExecutable": "先用已具备的日线时点执行；逐模块核历史时钟输入，再在既有阶段/日历边界研究推进，不伪造分钟数据。",
+      "nextExecutable": "复用此时钟隔离证据；继续原03未覆盖的阶段推进/暂停/指定回放，避免重复已完成四case。",
       "acceptanceConditions": [
         {
           "id": "03.a",
@@ -958,8 +1074,14 @@
         {
           "id": "03.m",
           "requirement": "禁止当前时间数据进入历史决策",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "evidence": [
+            "E-AMBIENT-RESULT",
+            "E-AMBIENT-RUN",
+            "E-AMBIENT-REPORT",
+            "E-AMBIENT-VERIFICATION"
+          ],
+          "proofLimit": "只在显式NOW扫描小样本下，改变child ambient Date/TZ仍同旧golden；并不保证所有模块数据时点正确。"
         }
       ],
       "wholeItemAccepted": false
@@ -1030,7 +1152,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
-      "experimentStatus": "部分合成控制已有实际结果；未代本条完整真实历史实验",
+      "experimentStatus": "部分合成控制已有实际结果；未代本条完整真实历史实验；native只审计9控制确认5质量/修订反例，已交原C研究owner，未修核心；paper-replay原已修边界不回退",
       "dataStatus": {
         "status": "未核实",
         "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
@@ -1042,17 +1164,32 @@
         "V6_BO/src/core/historical-universe.js",
         "V6_BO/src/core/historical-validation.js",
         "V6_BO/src/core/paper-replay.js",
-        "V6_BO/src/strategy/model-evidence-clock.js"
+        "V6_BO/src/strategy/model-evidence-clock.js",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-coordination.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-handoff.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py"
       ],
       "evidence": [
         "E-DTL-52",
         "E-DTL-PR",
-        "E-DTL-INTEGRATION"
+        "E-DTL-INTEGRATION",
+        "E-NATIVE-CLOCK-AUDIT",
+        "E-NATIVE-CLOCK-RUN",
+        "E-NATIVE-CLOCK-HANDOFF",
+        "E-NATIVE-CLOCK-REPORT"
       ],
       "knownLimits": [
-        "DTL名册/日线时点控制只补既有离线入口；所给符号日期覆盖完整不证明全历史市场、退市名册或供应商认证。"
+        "DTL名册/日线时点控制只补既有离线入口；所给符号日期覆盖完整不证明全历史市场、退市名册或供应商认证。",
+        "native commonTimes未消费revisedAt，barVisibleAt未拒complete/final及quality.usable/fresh false：坏bar可进价格路径，总体unknown不代表正确拒绝。"
       ],
-      "nextExecutable": "把已封存输入与原历史名册/收据绑定，区分已知排除、未知及有限重建，先运行可验证日线子范围。",
+      "nextExecutable": "C原native研究owner/root协调最小OHLC门禁修复，保留23:59上海日线截点、legacy/gap与独立GPT/Python通道；本批仅证据，不core修复。",
       "acceptanceConditions": [
         {
           "id": "05.a",
@@ -1099,8 +1236,14 @@
         {
           "id": "05.h",
           "requirement": "记录修订时间",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "evidence": [
+            "E-NATIVE-CLOCK-AUDIT",
+            "E-NATIVE-CLOCK-RUN",
+            "E-NATIVE-CLOCK-HANDOFF",
+            "E-NATIVE-CLOCK-REPORT"
+          ],
+          "proofLimit": "native9控制中5反例仍进完整prefix/次日缺应有gap，原代码尚未修复；只有显式closed控制和合法夜间收件正对照通过，不签完整时点防漏。"
         },
         {
           "id": "05.i",
@@ -1111,17 +1254,27 @@
         {
           "id": "05.j",
           "requirement": "记录完整性",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "evidence": [
+            "E-NATIVE-CLOCK-AUDIT",
+            "E-NATIVE-CLOCK-RUN",
+            "E-NATIVE-CLOCK-HANDOFF",
+            "E-NATIVE-CLOCK-REPORT"
+          ],
+          "proofLimit": "native9控制中5反例仍进完整prefix/次日缺应有gap，原代码尚未修复；只有显式closed控制和合法夜间收件正对照通过，不签完整时点防漏。"
         },
         {
           "id": "05.k",
           "requirement": "禁止未来数据泄漏",
-          "verification": "部分工程控制已实证；整条件未验收",
+          "verification": "本批局部实验/边界已实证；整条件未验收",
           "evidence": [
-            "E-DTL-52"
+            "E-DTL-52",
+            "E-NATIVE-CLOCK-AUDIT",
+            "E-NATIVE-CLOCK-RUN",
+            "E-NATIVE-CLOCK-HANDOFF",
+            "E-NATIVE-CLOCK-REPORT"
           ],
-          "proofLimit": "原始日线可知/修订/持仓必要窗口合成控制通过；未覆盖全部事件/资金/财务快照"
+          "proofLimit": "native9控制中5反例仍进完整prefix/次日缺应有gap，原代码尚未修复；只有显式closed控制和合法夜间收件正对照通过，不签完整时点防漏。"
         }
       ],
       "wholeItemAccepted": false
@@ -1319,7 +1472,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "原实验身份/参数/数据/环境已有；新增本地Git源码重建与固定身份验证程序可执行，原692文件指纹实际核对成功；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎",
-      "experimentStatus": "事后重建b25原692文件/7726679字节源码身份匹配原压力、容量模型和污染4门禁；原up-1000同输入投影复现matched。其余全实验跨环境结果复现未逐项完成；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对",
+      "experimentStatus": "事后重建b25原692文件/7726679字节源码身份匹配原压力、容量模型和污染4门禁；原up-1000同输入投影复现matched。其余全实验跨环境结果复现未逐项完成；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对；四ambient组合保持同输入/同原投影，工具/源码692/环境/退出后资源已保存；形态public与私有oracle身份分层",
       "dataStatus": {
         "status": "本批源码/输入/参数/范围/环境身份可追溯",
         "scope": "源码以本地Git b25事后重建核对，容量脚本38b8及原压力驱动1a729可恢复；不是虚构当时未采集HEAD",
@@ -1343,7 +1496,22 @@
         "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.md",
         "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.py",
         "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
-        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-check.json"
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-check.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-shanghai.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-shanghai.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-utc.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-utc.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-shanghai.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-shanghai.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-utc.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-utc.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock.py"
       ],
       "evidence": [
         "E-D06",
@@ -1355,14 +1523,20 @@
         "E-SCAN-REVISION",
         "E-DTL-INTEGRATION",
         "E-INHERITED-CONTROLS",
-        "E-INHERITED-CONTROLS-REPORT"
+        "E-INHERITED-CONTROLS-REPORT",
+        "E-AMBIENT-RESULT",
+        "E-AMBIENT-RUN",
+        "E-AMBIENT-REPORT",
+        "E-AMBIENT-VERIFICATION"
       ],
       "knownLimits": [
         "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。",
         "事后重建b25指纹匹配不等于运行时HEAD原已记录；本地Git可恢复不等于已推送远端或长期主机持久盘保证。",
         "本批无随机抽样/拟合，种子明确不适用；性能耗时/RSS不保证跨环境逐位一致，同输入投影复现仅已有指定case。",
         "继承包固定e10源码与原CI通过行，证明限原临时合成夹具；不代真实生产恢复/所有信号保护/全环境或复合故障，A/C原owner保留。",
-        "本次固定准确CI源码与通过行可追溯，并复用指定确定性夹具；未重跑历史市场或跨环境/全部输入复现，未独立记录原runner完整硬件环境。"
+        "本次固定准确CI源码与通过行可追溯，并复用指定确定性夹具；未重跑历史市场或跨环境/全部输入复现，未独立记录原runner完整硬件环境。",
+        "ambient原始计数字段包含报告自读各1，不能当纯业务调用次数；源码/环境可追溯不等于全部实验跨机性能一致。",
+        "692文件身份仅覆盖声明的实现清单，不等于所有间接依赖完整运行时闭包；不得据此认证未列入的间接模块。"
       ],
       "nextExecutable": "复用本批源码/参数/输入/结果身份与原确定性断言；跨环境和全部长实验的完整恢复可复现仍按具体缺口补证，不能由保存文件代签。",
       "acceptanceConditions": [
@@ -1473,7 +1647,7 @@
         {
           "id": "08.g",
           "requirement": "相同输入和相同版本能复现对应结果",
-          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "verification": "本批局部实验/边界已实证；整条件未验收",
           "evidence": [
             "E-DTL-52",
             "E-VERSION-RECEIPT",
@@ -1485,9 +1659,13 @@
             "E-INDEX-INDEPENDENT",
             "E-INDEX-RUN",
             "E-INHERITED-CONTROLS",
-            "E-INHERITED-CONTROLS-REPORT"
+            "E-INHERITED-CONTROLS-REPORT",
+            "E-AMBIENT-RESULT",
+            "E-AMBIENT-RUN",
+            "E-AMBIENT-REPORT",
+            "E-AMBIENT-VERIFICATION"
           ],
-          "proofLimit": "原继承包control-01、control-40对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
+          "proofLimit": "4个固定ambient/TZ组合的业务投影与原golden一致，诊断时间/耗时/RSS不作业务预期；仅该小样本，不代全部输入跨环境复现。"
         }
       ],
       "wholeItemAccepted": false
@@ -2781,7 +2959,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "原策略版本/准入/参数字段可从单次封存档案精确复用；未重建策略或执行新全策略回放",
-      "experimentStatus": "原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验",
+      "experimentStatus": "原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验；原native合成9控制仅审计价格准入：5坏bar仍进入fourteen/bazi因子路径、总体unknown；不代正式/研究全策略历史验证",
       "dataStatus": {
         "status": "一份四family版本/条件档案可用；全部策略独立历史覆盖未验收",
         "scope": "原四family verdict均unknown；4个bazi条件仅coverageOnly，非全部正式/研究策略独立实验",
@@ -2799,19 +2977,35 @@
         "V6_BO/docs/validation/digital-twin-20261211/ARCHIVED_DECISIONS.md",
         "V6_BO/docs/validation/digital-twin-20261211/archived-decisions.py",
         "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json",
-        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json"
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-coordination.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-handoff.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py"
       ],
       "evidence": [
         "E-ARCHIVED-REPORT",
         "E-ARCHIVED-RESULT",
-        "E-ARCHIVED-RUN"
+        "E-ARCHIVED-RUN",
+        "E-NATIVE-CLOCK-AUDIT",
+        "E-NATIVE-CLOCK-RUN",
+        "E-NATIVE-CLOCK-HANDOFF",
+        "E-NATIVE-CLOCK-REPORT"
       ],
       "knownLimits": [
         "原统一比较覆盖四原生系统且不授权排名/晋级；不能称全部正式/研究策略公平实绩。原未认证/unknown样本不当失败或合法零。",
         "原17 pass/28 fail是条件状态，不是成功选股/失败信号；research36的100子条件不是100策略。134行相关嵌套，不是134独立样本或共振票数。",
-        "原codeVersion.commit=null，仅指纹可追溯，不能冒已知Git提交；原knownAt/recordedAt保留，不能回填历史交易日已知。"
+        "原codeVersion.commit=null，仅指纹可追溯，不能冒已知Git提交；原knownAt/recordedAt保留，不能回填历史交易日已知。",
+        "GPT/Python是原测试式明确合成独立上下文，不是模型真实运行/市场因子；坏OHLC不一刀切抑制它们，原native内部纸面replay指标未复制或评价。",
+        "692文件身份仅覆盖声明的实现清单，不等于所有间接依赖完整运行时闭包；不得据此认证未列入的间接模块。"
       ],
-      "nextExecutable": "保留原family版本/必要门禁与协议身份；沿现有策略实验入口逐策略取得完整可用输入，不把134子条件或四family原unknown称全策略完成。",
+      "nextExecutable": "原C/root处理已交接的数据准入缺口，DTL保留反例与旧正控制；全策略研究按原版本/条件继续，不把总体unknown写成坏bar已拒。",
       "acceptanceConditions": [
         {
           "id": "31.a",
@@ -2859,20 +3053,29 @@
           "proofLimit": "本档原family版本、原条件与原协议参数已保留；只是一份封存分析，不代全部正式及研究策略独立历史验证。"
         }
       ],
-      "wholeItemAccepted": false
+      "wholeItemAccepted": false,
+      "handoffToOwner": {
+        "owner": "C原native研究数据准入责任线；root协调DTL离线门禁范围",
+        "evidence": "E-NATIVE-CLOCK-HANDOFF",
+        "state": "隔离反例已交接；未core修复、不改正式策略",
+        "constraints": "保留23:59.999截点/合法夜间receipt/legacy/gap suffix/独立GPT-Python"
+      }
     },
     {
       "id": 32,
       "originalNumber": "32",
       "title": "六大形态专项验证",
       "owner": "DTL（隔离实验）",
-      "taskState": "未开始",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "taskState": "执行中",
+      "engineeringStatus": "复用原research-bar-patterns-v1三个固定研究定义及原窗口/日历，不新增形态或改门槛；公开投影沿QS合同",
+      "experimentStatus": "真实归档单股120根收件后前缀数学重建：N0/113/7、箱体7/97/16、老鸭头0/40/80（匹配/不匹配/未知）；独立Fraction核360行/600标签/45组差异0",
       "dataStatus": {
-        "status": "部分已定位；本条目标范围未核实",
-        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
-        "missing": [],
+        "status": "限定单股归档及显式研究日历可用；非全形态/全市场",
+        "scope": "600000未复权2026-06-05至11-30，源knownAt仍11-30；研究日历应供120/实供120，仅相对该calendar齐全，源未独立认证",
+        "missing": [
+          "其余六大/其他已有形态及不同市场环境适配未完整覆盖",
+          "公司行为/历史证券状态/费用/流动性/实际可成交性未认证"
+        ],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -2880,19 +3083,44 @@
         "V6_BO/src/core/native-strategy-daily-runner.js",
         "V6_BO/src/core/independent-strategy-attribution.js",
         "V6_BO/src/core/strategy-evidence-replay.js",
-        "V6_BO/src/core/strategy-portfolio-lab.js"
+        "V6_BO/src/core/strategy-portfolio-lab.js",
+        "V6_BO/docs/validation/digital-twin-20261211/PATTERN_WINDOW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-public.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-verify.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-publication.py"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT"
+      ],
       "knownLimits": [
-        "原统一比较覆盖四原生系统且不授权排名/晋级；不能称全部正式/研究策略公平实绩。原未认证/unknown样本不当失败或合法零。"
+        "原统一比较覆盖四原生系统且不授权排名/晋级；不能称全部正式/研究策略公平实绩。原未认证/unknown样本不当失败或合法零。",
+        "三个定义仅通用N反转/WEB收盘箱体/老鸭头再金叉研究公式，不冒全部正式六形态或正式策略。零匹配不代表策略无效，未知103行不混进不匹配组。",
+        "全部首次收件仍为11-30，逐历史日期前缀是事后数学重建，不是当时系统判断；源/许可/公司行为与独立市场事实未认证。",
+        "oracle绑定私有原runtime未压缩SHA；public仅派生字段/日期/统计，另有SHA与指纹。只读映射回执不冒又一次实验或public独立原始核验。"
       ],
-      "nextExecutable": "从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败。",
+      "nextExecutable": "QS/D复用三定义实际分布与中文边界；继续原32其余定义/多环境/失败模式和实际可成交输入，不能用此单股描述签完整32。",
       "acceptanceConditions": [
         {
           "id": "32.a",
           "requirement": "研究N字反转",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "evidence": [
+            "E-PATTERN-PUBLIC",
+            "E-PATTERN-ORACLE",
+            "E-PATTERN-PUBLICATION",
+            "E-PATTERN-RUN",
+            "E-PATTERN-REPORT"
+          ],
+          "proofLimit": "仅对应三个既有研究定义的单股收件后窗口描述；N/老鸭头0匹配、箱体7匹配，不代完整六形态/不同环境/真实可成交表现。"
         },
         {
           "id": "32.b",
@@ -2909,14 +3137,28 @@
         {
           "id": "32.d",
           "requirement": "研究箱体突破",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "evidence": [
+            "E-PATTERN-PUBLIC",
+            "E-PATTERN-ORACLE",
+            "E-PATTERN-PUBLICATION",
+            "E-PATTERN-RUN",
+            "E-PATTERN-REPORT"
+          ],
+          "proofLimit": "仅对应三个既有研究定义的单股收件后窗口描述；N/老鸭头0匹配、箱体7匹配，不代完整六形态/不同环境/真实可成交表现。"
         },
         {
           "id": "32.e",
           "requirement": "研究老鸭头",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "evidence": [
+            "E-PATTERN-PUBLIC",
+            "E-PATTERN-ORACLE",
+            "E-PATTERN-PUBLICATION",
+            "E-PATTERN-RUN",
+            "E-PATTERN-REPORT"
+          ],
+          "proofLimit": "仅对应三个既有研究定义的单股收件后窗口描述；N/老鸭头0匹配、箱体7匹配，不代完整六形态/不同环境/真实可成交表现。"
         },
         {
           "id": "32.f",
@@ -3344,13 +3586,15 @@
       "originalNumber": "38",
       "title": "持续入选与重复推荐",
       "owner": "DTL（隔离实验）",
-      "taskState": "未开始",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "taskState": "执行中",
+      "engineeringStatus": "原连续匹配分组已复用，无新推荐/去重引擎",
+      "experimentStatus": "WEB箱体7匹配拆为4段起点与3连续，最长3；N/老鸭头无匹配，首次/连续效果无可评价样本",
       "dataStatus": {
-        "status": "未核实",
-        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
-        "missing": [],
+        "status": "三研究形态状态可描述；正式推荐序列未评价",
+        "scope": "同股同窗形态匹配，不是正式入选/推荐或共振增强",
+        "missing": [
+          "正式首次入选、持续观察、共振及真正新信号完整身份/分母未齐"
+        ],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -3358,31 +3602,68 @@
         "V6_BO/src/core/sample-quality.js",
         "V6_BO/src/core/pick-producer-freeze.js",
         "V6_BO/src/core/pick-review-diagnostics.js",
-        "V6_BO/src/core/research-workspace-analytics.js"
+        "V6_BO/src/core/research-workspace-analytics.js",
+        "V6_BO/docs/validation/digital-twin-20261211/PATTERN_WINDOW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-public.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-verify.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-publication.py"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT"
+      ],
       "knownLimits": [
-        "原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。"
+        "原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。",
+        "4段起点/3连续不是7独立前向样本或7次推荐；没有正式推荐去重、信号价值或共振增量结论。"
       ],
-      "nextExecutable": "沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号。",
+      "nextExecutable": "复用原连续形态状态描述；待正式冻结信号/推荐身份与成熟结果再验证首次/持续/共振，不能将研究形态改名推荐。",
       "acceptanceConditions": [
         {
           "id": "38.a",
           "requirement": "研究同股连续多日满足策略的价值",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "evidence": [
+            "E-PATTERN-PUBLIC",
+            "E-PATTERN-ORACLE",
+            "E-PATTERN-PUBLICATION",
+            "E-PATTERN-RUN",
+            "E-PATTERN-REPORT"
+          ],
+          "proofLimit": "只描述同股形态状态起点/连续，未评价正式推荐或真正新信号价值；7次匹配高度重叠。"
         },
         {
           "id": "38.b",
           "requirement": "区分首次入选",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "evidence": [
+            "E-PATTERN-PUBLIC",
+            "E-PATTERN-ORACLE",
+            "E-PATTERN-PUBLICATION",
+            "E-PATTERN-RUN",
+            "E-PATTERN-REPORT"
+          ],
+          "proofLimit": "只描述同股形态状态起点/连续，未评价正式推荐或真正新信号价值；7次匹配高度重叠。"
         },
         {
           "id": "38.c",
           "requirement": "区分持续观察",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "evidence": [
+            "E-PATTERN-PUBLIC",
+            "E-PATTERN-ORACLE",
+            "E-PATTERN-PUBLICATION",
+            "E-PATTERN-RUN",
+            "E-PATTERN-REPORT"
+          ],
+          "proofLimit": "只描述同股形态状态起点/连续，未评价正式推荐或真正新信号价值；7次匹配高度重叠。"
         },
         {
           "id": "38.d",
@@ -3393,8 +3674,15 @@
         {
           "id": "38.e",
           "requirement": "区分真正新信号",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "evidence": [
+            "E-PATTERN-PUBLIC",
+            "E-PATTERN-ORACLE",
+            "E-PATTERN-PUBLICATION",
+            "E-PATTERN-RUN",
+            "E-PATTERN-REPORT"
+          ],
+          "proofLimit": "只描述同股形态状态起点/连续，未评价正式推荐或真正新信号价值；7次匹配高度重叠。"
         }
       ],
       "wholeItemAccepted": false
@@ -3541,10 +3829,10 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "四类样本状态/缺项/重评入口已用原档案与旧评价合同固化解释；未合成标签或新增样本库",
-      "experimentStatus": "四类样本可评价性已实际核查并全部保留not-evaluable/null；未生成四类统计结果或虚构成败标签",
+      "experimentStatus": "四类样本可评价性已实际核查并全部保留not-evaluable/null；未生成四类统计结果或虚构成败标签；新增形态匹配×随后涨跌仅研究四格，正式41四类仍全部not-evaluable/sampleCount=null，独立正式成熟效果0",
       "dataStatus": {
         "status": "四类均not-evaluable，sampleCount=null；非真实零样本效果计数",
-        "scope": "一份600000原封存分析，可用独立成熟效果样本0，不是0失败/0正确拒绝",
+        "scope": "一份600000原封存分析，可用独立成熟效果样本0，不是0失败/0正确拒绝；新增单股形态四格只为价格描述，正式四类null保持",
         "missing": [
           "本档无完整历史候选/选择/排除证券分母",
           "本档无绑定原身份的独立成熟标签及预声明基准"
@@ -3560,19 +3848,34 @@
         "V6_BO/docs/validation/digital-twin-20261211/ARCHIVED_DECISIONS.md",
         "V6_BO/docs/validation/digital-twin-20261211/archived-decisions.py",
         "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json",
-        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json"
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/PATTERN_WINDOW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-public.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-verify.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-publication.py"
       ],
       "evidence": [
         "E-EVAL",
         "E-ARCHIVED-REPORT",
         "E-ARCHIVED-RESULT",
-        "E-ARCHIVED-RUN"
+        "E-ARCHIVED-RUN",
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT"
       ],
       "knownLimits": [
         "原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。",
         "原17 pass/28 fail是条件状态，不是成功选股/失败信号；research36的100子条件不是100策略。134行相关嵌套，不是134独立样本或共振票数。",
         "原codeVersion.commit=null，仅指纹可追溯，不能冒已知Git提交；原knownAt/recordedAt保留，不能回填历史交易日已知。",
-        "旧协议注册身份虽保留，但缺完整选择/排除分母、独立成熟标签与基准，不能用后见走势或unknown补四类。"
+        "旧协议注册身份虽保留，但缺完整选择/排除分母、独立成熟标签与基准，不能用后见走势或unknown补四类。",
+        "360形态行/600价格标签/561可描述标签不是正式41的选中/漏选/排除分母；不能把形态四格代正式四类样本。"
       ],
       "nextExecutable": "沿原freeze/producer journal自然积累有完整分母和身份绑定的成熟标签及基准；四类本轮null保持，不把资料不足补为零或自动成功/失败。",
       "acceptanceConditions": [
@@ -4360,10 +4663,10 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "原五期限freeze/producer评价入口已定位并继承；本轮只解释旧封存协议，未调用五期限入口或迁移样本",
-      "experimentStatus": "原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验",
+      "experimentStatus": "旧协议1/5/20/60身份保留；新增三研究形态按原calendar描述1/3/5/10/20价格变化，600标签中561在原11-30截点内、39原窗口外；不代正式五期限生产者复盘",
       "dataStatus": {
         "status": "旧1/5/20/60协议可追溯；本次无新五期限成熟结果",
-        "scope": "原80要求1/3/5/10/20；与旧协议仅数字交集1/5/20，不代表输入/进出场/基准同口径",
+        "scope": "原80要求1/3/5/10/20；与旧协议仅数字交集1/5/20，不代表输入/进出场/基准同口径；新增五期标签是原资料截点价格描述，不是已自然成熟正式效果",
         "missing": [
           "旧档不含3/10期限",
           "本投影缺绑定完整分母/基准的独立成熟效果标签"
@@ -4380,62 +4683,118 @@
         "V6_BO/docs/validation/digital-twin-20261211/ARCHIVED_DECISIONS.md",
         "V6_BO/docs/validation/digital-twin-20261211/archived-decisions.py",
         "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json",
-        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json"
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/PATTERN_WINDOW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-public.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-verify.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-publication.py"
       ],
       "evidence": [
         "E-EVAL",
         "E-ARCHIVED-REPORT",
         "E-ARCHIVED-RESULT",
-        "E-ARCHIVED-RUN"
+        "E-ARCHIVED-RUN",
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT"
       ],
       "knownLimits": [
         "原五期限/健康/可信度评价存在；未成熟、缺价格窗口和unknown须保留，不能补零或冒真实净收益排名。",
         "原17 pass/28 fail是条件状态，不是成功选股/失败信号；research36的100子条件不是100策略。134行相关嵌套，不是134独立样本或共振票数。",
         "原codeVersion.commit=null，仅指纹可追溯，不能冒已知Git提交；原knownAt/recordedAt保留，不能回填历史交易日已知。",
-        "旧60期限保留不删；3/10不补造，1/5/20仅期限数字交集不能授权迁移。未调用新五期限入口，不声称已经产生成熟结果。"
+        "旧60期限保留不删；3/10不补造，1/5/20仅期限数字交集不能授权迁移。未调用新五期限入口，不声称已经产生成熟结果。",
+        "39个immature-at-archive-cutoff仅相对原11-30资料截点，按期限1/3/5/10/20分别1/3/5/10/20；不以12-11当前日期补12月行情或宣称今天仍未成熟。",
+        "单股多期限/连续事件高度相关，561描述标签不能当561独立正式效果；close价格变化不是收益/总回报或可成交结果。"
       ],
-      "nextExecutable": "直接复用原pick-producer-freeze、daily-pick-review.readPickReviewResearch的producerStrategyEvaluation及pick-review-horizons；保持旧新身份分离，由原自然成熟门禁决定评价，不提前补造3/10或旧60改名。",
+      "nextExecutable": "共享完整五期价格描述与负值/空统计；正式五期仍沿原freeze/producer自然成熟和身份/基准门禁，不迁移旧60或将研究标签代生产复盘。",
       "acceptanceConditions": [
         {
           "id": "52.a",
           "requirement": "接续T+1复盘",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "evidence": [
+            "E-PATTERN-PUBLIC",
+            "E-PATTERN-ORACLE",
+            "E-PATTERN-PUBLICATION",
+            "E-PATTERN-RUN",
+            "E-PATTERN-REPORT"
+          ],
+          "proofLimit": "仅三研究定义五期收件后价格标签，561原截点内/39原窗口外，正式producer五期限成熟、选股分母与协议身份仍独立接续。"
         },
         {
           "id": "52.b",
           "requirement": "接续T+3复盘",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "evidence": [
+            "E-PATTERN-PUBLIC",
+            "E-PATTERN-ORACLE",
+            "E-PATTERN-PUBLICATION",
+            "E-PATTERN-RUN",
+            "E-PATTERN-REPORT"
+          ],
+          "proofLimit": "仅三研究定义五期收件后价格标签，561原截点内/39原窗口外，正式producer五期限成熟、选股分母与协议身份仍独立接续。"
         },
         {
           "id": "52.c",
           "requirement": "接续T+5复盘",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "evidence": [
+            "E-PATTERN-PUBLIC",
+            "E-PATTERN-ORACLE",
+            "E-PATTERN-PUBLICATION",
+            "E-PATTERN-RUN",
+            "E-PATTERN-REPORT"
+          ],
+          "proofLimit": "仅三研究定义五期收件后价格标签，561原截点内/39原窗口外，正式producer五期限成熟、选股分母与协议身份仍独立接续。"
         },
         {
           "id": "52.d",
           "requirement": "接续T+10复盘",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "evidence": [
+            "E-PATTERN-PUBLIC",
+            "E-PATTERN-ORACLE",
+            "E-PATTERN-PUBLICATION",
+            "E-PATTERN-RUN",
+            "E-PATTERN-REPORT"
+          ],
+          "proofLimit": "仅三研究定义五期收件后价格标签，561原截点内/39原窗口外，正式producer五期限成熟、选股分母与协议身份仍独立接续。"
         },
         {
           "id": "52.e",
           "requirement": "接续T+20复盘",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "evidence": [
+            "E-PATTERN-PUBLIC",
+            "E-PATTERN-ORACLE",
+            "E-PATTERN-PUBLICATION",
+            "E-PATTERN-RUN",
+            "E-PATTERN-REPORT"
+          ],
+          "proofLimit": "仅三研究定义五期收件后价格标签，561原截点内/39原窗口外，正式producer五期限成熟、选股分母与协议身份仍独立接续。"
         },
         {
           "id": "52.f",
           "requirement": "不得提前生成尚未成熟结果",
-          "verification": "原封存解释局部已核；整条件未验收",
+          "verification": "本批局部实验/边界已实证；整条件未验收",
           "evidence": [
             "E-ARCHIVED-REPORT",
             "E-ARCHIVED-RESULT",
-            "E-ARCHIVED-RUN"
+            "E-ARCHIVED-RUN",
+            "E-PATTERN-PUBLIC",
+            "E-PATTERN-ORACLE",
+            "E-PATTERN-PUBLICATION",
+            "E-PATTERN-RUN",
+            "E-PATTERN-REPORT"
           ],
-          "proofLimit": "本次不合成未成熟标签或期限，不调用回放评价；仅核旧协议与原五期限身份边界，全部自然成熟流程仍沿原入口独立验收。"
+          "proofLimit": "仅三研究定义五期收件后价格标签，561原截点内/39原窗口外，正式producer五期限成熟、选股分母与协议身份仍独立接续。"
         }
       ],
       "wholeItemAccepted": false
@@ -4886,11 +5245,11 @@
       "title": "正式策略升级边界",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "engineeringStatus": "本批仅保存三个原研究定义数学描述、ambient方法证据及native审计；无core/正式策略/评分/风险门禁修改",
+      "experimentStatus": "native反例已确认并交原C研究owner，最低必要修复建议已登记但未实施；形态描述不产生自动晋级候选或策略调整",
       "dataStatus": {
-        "status": "未核实",
-        "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
+        "status": "本批研究与审计身份/边界可追溯",
+        "scope": "只审计合成准入与真实归档有限描述，不构成正式策略升级证据",
         "missing": [],
         "blocksAll80": false
       },
@@ -4898,31 +5257,80 @@
       "sourceAssets": [
         "V6_BO/src/core/native-strategy-experiment.js",
         "V6_BO/src/core/native-strategy-experiment-view.js",
-        "AGENTS.md"
+        "AGENTS.md",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-coordination.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-handoff.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-NATIVE-CLOCK-AUDIT",
+        "E-NATIVE-CLOCK-RUN",
+        "E-NATIVE-CLOCK-HANDOFF",
+        "E-NATIVE-CLOCK-REPORT"
+      ],
       "knownLimits": [
-        "本线researchOnly/canTrade=false/canNotify=false/rankingAuthorized=false/autoPromotion=false；不直接升级正式策略或拓权。"
+        "本线researchOnly/canTrade=false/canNotify=false/rankingAuthorized=false/autoPromotion=false；不直接升级正式策略或拓权。",
+        "39a/#1021旧准确绿灯只属于原候选，第四批正常merge后需新准确组合门禁；未合并/未发布，不借旧绿改正式策略。"
       ],
-      "nextExecutable": "持续复用原隔离授权门禁及候选独验/审核流程；任何研究结论都不直接写正式权重或真实账户。",
+      "nextExecutable": "原C/root按既有授权独立审查数据门禁缺口；研究结论/候选另经原验证，不因单窗描述或一组反例自动改策略。",
       "acceptanceConditions": [
         {
           "id": "60.a",
           "requirement": "本专项不直接改正式策略/评分权重/风险门禁",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "evidence": [
+            "E-NATIVE-CLOCK-AUDIT",
+            "E-NATIVE-CLOCK-RUN",
+            "E-NATIVE-CLOCK-HANDOFF",
+            "E-NATIVE-CLOCK-REPORT",
+            "E-PATTERN-PUBLIC",
+            "E-PATTERN-ORACLE",
+            "E-PATTERN-PUBLICATION",
+            "E-PATTERN-RUN",
+            "E-PATTERN-REPORT"
+          ],
+          "proofLimit": "本批未改core/正式策略/权重/风险，仅保存证据和原owner交接；这不代表未来候选已获独立验证/授权升级。"
         },
         {
           "id": "60.b",
           "requirement": "候选须独立验证及原授权审核",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "evidence": [
+            "E-NATIVE-CLOCK-AUDIT",
+            "E-NATIVE-CLOCK-RUN",
+            "E-NATIVE-CLOCK-HANDOFF",
+            "E-NATIVE-CLOCK-REPORT",
+            "E-PATTERN-PUBLIC",
+            "E-PATTERN-ORACLE",
+            "E-PATTERN-PUBLICATION",
+            "E-PATTERN-RUN",
+            "E-PATTERN-REPORT"
+          ],
+          "proofLimit": "本批未改core/正式策略/权重/风险，仅保存证据和原owner交接；这不代表未来候选已获独立验证/授权升级。"
         },
         {
           "id": "60.c",
           "requirement": "不按单日或单次极端自动改策略",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "evidence": [
+            "E-NATIVE-CLOCK-AUDIT",
+            "E-NATIVE-CLOCK-RUN",
+            "E-NATIVE-CLOCK-HANDOFF",
+            "E-NATIVE-CLOCK-REPORT",
+            "E-PATTERN-PUBLIC",
+            "E-PATTERN-ORACLE",
+            "E-PATTERN-PUBLICATION",
+            "E-PATTERN-RUN",
+            "E-PATTERN-REPORT"
+          ],
+          "proofLimit": "本批未改core/正式策略/权重/风险，仅保存证据和原owner交接；这不代表未来候选已获独立验证/授权升级。"
         }
       ],
       "wholeItemAccepted": false
@@ -5796,7 +6204,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎",
-      "experimentStatus": "复用原注入时钟倒退/跨北京日界、4TZ标签、合成跨年/闭市日历热更与复盘目标修订控制；不改系统时钟或冒真实节日日历",
+      "experimentStatus": "复用原注入时钟倒退/跨北京日界、4TZ标签、合成跨年/闭市日历热更与复盘目标修订控制；不改系统时钟或冒真实节日日历；另4固定ambient Date/TZ合成组合4/4同显式NOW golden，不更改OS或父时钟",
       "dataStatus": {
         "status": "对应既有合成日历/时钟控制已绑定",
         "scope": "仅指定夹具及复盘/分页函数，非实际交易所全日历或旧信号完整生命周期",
@@ -5813,38 +6221,66 @@
         "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.md",
         "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.py",
         "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
-        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-check.json"
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-check.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-shanghai.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-shanghai.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-utc.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-utc.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-shanghai.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-shanghai.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-utc.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-utc.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock.py"
       ],
       "evidence": [
         "E-INHERITED-CONTROLS",
-        "E-INHERITED-CONTROLS-REPORT"
+        "E-INHERITED-CONTROLS-REPORT",
+        "E-AMBIENT-RESULT",
+        "E-AMBIENT-RUN",
+        "E-AMBIENT-REPORT",
+        "E-AMBIENT-VERIFICATION"
       ],
       "knownLimits": [
         "现有交易日/阶段辅助与历史now参数可复用；D06暂停仅同步回放执行前，不是任意盘中断点、加速或全系统虚拟时钟。",
         "继承包固定e10源码与原CI通过行，证明限原临时合成夹具；不代真实生产恢复/所有信号保护/全环境或复合故障，A/C原owner保留。",
-        "已覆盖注入倒退/跨日/跨年/合成闭市日期与复盘目标修订；未覆盖全部交易阶段切换、真实假日日历认证及旧信号全生命周期复活防护。"
+        "已覆盖注入倒退/跨日/跨年/合成闭市日期与复盘目标修订；未覆盖全部交易阶段切换、真实假日日历认证及旧信号全生命周期复活防护。",
+        "ambient2015/2035不是过去或未来真实行情；仅两个时区，不能当交易阶段/节假日全时区验证。"
       ],
       "nextExecutable": "沿原日历/时点机制补未覆盖阶段切换与旧信号完整生命周期，不为已证明的日期/修订控制重跑原测试。",
       "acceptanceConditions": [
         {
           "id": "69.a",
           "requirement": "研究时钟漂移",
-          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "verification": "本批局部实验/边界已实证；整条件未验收",
           "evidence": [
             "E-INHERITED-CONTROLS",
-            "E-INHERITED-CONTROLS-REPORT"
+            "E-INHERITED-CONTROLS-REPORT",
+            "E-AMBIENT-RESULT",
+            "E-AMBIENT-RUN",
+            "E-AMBIENT-REPORT",
+            "E-AMBIENT-VERIFICATION"
           ],
-          "proofLimit": "原继承包control-38对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
+          "proofLimit": "复用4×100显式NOW下ambient Date/TZ变化方法验证；没有改OS时钟，也不是所有扫描/时区或真实日期阶段覆盖。"
         },
         {
           "id": "69.b",
           "requirement": "研究跨日",
-          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "verification": "本批局部实验/边界已实证；整条件未验收",
           "evidence": [
             "E-INHERITED-CONTROLS",
-            "E-INHERITED-CONTROLS-REPORT"
+            "E-INHERITED-CONTROLS-REPORT",
+            "E-AMBIENT-RESULT",
+            "E-AMBIENT-RUN",
+            "E-AMBIENT-REPORT",
+            "E-AMBIENT-VERIFICATION"
           ],
-          "proofLimit": "原继承包control-36、control-37、control-39、control-40对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
+          "proofLimit": "复用4×100显式NOW下ambient Date/TZ变化方法验证；没有改OS时钟，也不是所有扫描/时区或真实日期阶段覆盖。"
         },
         {
           "id": "69.c",
@@ -5885,12 +6321,16 @@
         {
           "id": "69.g",
           "requirement": "避免错误扫描",
-          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "verification": "本批局部实验/边界已实证；整条件未验收",
           "evidence": [
             "E-INHERITED-CONTROLS",
-            "E-INHERITED-CONTROLS-REPORT"
+            "E-INHERITED-CONTROLS-REPORT",
+            "E-AMBIENT-RESULT",
+            "E-AMBIENT-RUN",
+            "E-AMBIENT-REPORT",
+            "E-AMBIENT-VERIFICATION"
           ],
-          "proofLimit": "原继承包control-38、control-39对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
+          "proofLimit": "复用4×100显式NOW下ambient Date/TZ变化方法验证；没有改OS时钟，也不是所有扫描/时区或真实日期阶段覆盖。"
         },
         {
           "id": "69.h",
@@ -6354,7 +6794,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
-      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；本批扫描与污染单独标合成：压力8case完成0失败；污染guarded15case/14扰动，旧同场景轮分开保留。；9000与通知5场景均合成，41旧控制不是新实验，16源事故上下文不认证生产根因；队列未知/未派发/TTL拦截分开",
+      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；本批扫描与污染单独标合成：压力8case完成0失败；污染guarded15case/14扰动，旧同场景轮分开保留。；9000与通知5场景均合成，41旧控制不是新实验，16源事故上下文不认证生产根因；队列未知/未派发/TTL拦截分开；第四批模式数学重建、ambient方法、native反例分别存储；oracle只绑定私有runtime而公开映射另hash",
       "dataStatus": {
         "status": "本批容量输入可用；整条所需范围未齐或未逐项核实",
         "scope": "腾讯600000未复权120根2026-06-05至11-30，119日期邻接对；非完整交易日历认证或12月全市场；新增合成扫描及合成污染不作为真实历史市场观测",
@@ -6411,7 +6851,41 @@
         "V6_BO/docs/validation/digital-twin-20261211/notification-flood-run-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/notification-flood-publication.json",
         "V6_BO/docs/validation/digital-twin-20261211/NOTIFICATION_FLOOD.md",
-        "V6_BO/docs/validation/digital-twin-20261211/verify-notification-flood.py"
+        "V6_BO/docs/validation/digital-twin-20261211/verify-notification-flood.py",
+        "V6_BO/docs/validation/digital-twin-20261211/PATTERN_WINDOW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-public.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-verify.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-publication.py",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-shanghai.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-shanghai.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-utc.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-utc.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-shanghai.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-shanghai.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-utc.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-utc.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock.py",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-coordination.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-handoff.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py"
       ],
       "evidence": [
         "E-DTL-52",
@@ -6435,7 +6909,20 @@
         "E-FLOOD-INDEPENDENT",
         "E-FLOOD-RUN",
         "E-FLOOD-PUBLICATION",
-        "E-FLOOD-REPORT"
+        "E-FLOOD-REPORT",
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT",
+        "E-AMBIENT-RESULT",
+        "E-AMBIENT-RUN",
+        "E-AMBIENT-REPORT",
+        "E-AMBIENT-VERIFICATION",
+        "E-NATIVE-CLOCK-AUDIT",
+        "E-NATIVE-CLOCK-RUN",
+        "E-NATIVE-CLOCK-HANDOFF",
+        "E-NATIVE-CLOCK-REPORT"
       ],
       "knownLimits": [
         "DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。",
@@ -6443,9 +6930,10 @@
         "真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。",
         "0.1%及假设10万股，模型受限104/119，中位允许72400股；不能外推实际排队、撮合、冲击成本或不同证券规模。成交额缺失119不是真实零成交或119次风险失败。",
         "合成扫描8case、污染同14扰动两轮与真实归档容量1071条件分别存储和统计，不合并市场样本/收益/生产战绩分母。",
-        "9000扫描、5虚拟队列情景、41旧CI控制复用、16源事故文档继承、两轮单源诊断分别统计，不合并成市场/收益/生产故障样本。"
+        "9000扫描、5虚拟队列情景、41旧CI控制复用、16源事故文档继承、两轮单源诊断分别统计，不合并成市场/收益/生产故障样本。",
+        "第四批三定义日线描述、四ambient合成case及native9控制审计分开；private runtime oracle/public映射两层不混，正式41/null与独立效果0不变。"
       ],
-      "nextExecutable": "保持所有结果类别/分母/未知与过期分开，QS/D直接复用原中文和合同；只在新证据时更新，不把#1016合并/全CI冒80市场验收。",
+      "nextExecutable": "复用分层证据与中文解释，保持未成熟/缺失/未评价与反例不同状态，不把新审计或price-only标签计正式战绩。",
       "acceptanceConditions": [
         {
           "id": "75.a",
@@ -6516,7 +7004,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
-      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；复用原扫描器完成8个有界合成负载及新run-id，污染重验因独审真实缺陷而执行并保留旧轮；非重复额度消耗。；本地身份验证已执行且市场重算0，原692文件指纹匹配，历史驱动gzip保存；未来修订driver未运行新压力。；9000仅新负载测量一次成功，未加恢复probe；通知一次5场景队列批次、独立核算不重跑队列；41控制/事故上下文只复用",
+      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；复用原扫描器完成8个有界合成负载及新run-id，污染重验因独审真实缺陷而执行并保留旧轮；非重复额度消耗。；本地身份验证已执行且市场重算0，原692文件指纹匹配，历史驱动gzip保存；未来修订driver未运行新压力。；9000仅新负载测量一次成功，未加恢复probe；通知一次5场景队列批次、独立核算不重跑队列；41控制/事故上下文只复用；pattern Node/Python各一次，公开映射不重算；ambient仅4×100、native仅一次9控制组，其余本次验收只读核hash",
       "dataStatus": {
         "status": "本批容量输入可用；整条所需范围未齐或未逐项核实",
         "scope": "腾讯600000未复权120根2026-06-05至11-30，119日期邻接对；非完整交易日历认证或12月全市场",
@@ -6580,7 +7068,41 @@
         "V6_BO/docs/validation/digital-twin-20261211/NOTIFICATION_FLOOD.md",
         "V6_BO/docs/validation/digital-twin-20261211/verify-notification-flood.py",
         "V6_BO/docs/validation/digital-twin-20261211/RECENT_DATA_DIAGNOSTIC.md",
-        "V6_BO/docs/validation/digital-twin-20261211/recent-data-diagnostic-v2.json"
+        "V6_BO/docs/validation/digital-twin-20261211/recent-data-diagnostic-v2.json",
+        "V6_BO/docs/validation/digital-twin-20261211/PATTERN_WINDOW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-public.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-verify.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-publication.py",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-shanghai.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-shanghai.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-utc.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-utc.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-shanghai.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-shanghai.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-utc.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-utc.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock.py",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-coordination.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-handoff.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py"
       ],
       "evidence": [
         "E-DTL-52",
@@ -6612,7 +7134,20 @@
         "E-FLOOD-PUBLICATION",
         "E-FLOOD-REPORT",
         "E-RECENT-DIAGNOSTIC",
-        "E-RECENT-DIAGNOSTIC-REPORT"
+        "E-RECENT-DIAGNOSTIC-REPORT",
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT",
+        "E-AMBIENT-RESULT",
+        "E-AMBIENT-RUN",
+        "E-AMBIENT-REPORT",
+        "E-AMBIENT-VERIFICATION",
+        "E-NATIVE-CLOCK-AUDIT",
+        "E-NATIVE-CLOCK-RUN",
+        "E-NATIVE-CLOCK-HANDOFF",
+        "E-NATIVE-CLOCK-REPORT"
       ],
       "knownLimits": [
         "确定性Node/Python入口不等于会员到期后主机/持久盘/免费额度长期可用；不得承诺未证永久免费。",
@@ -6621,9 +7156,10 @@
         "本批离线复用原数据/代码/环境、未新购服务并不代全部实验长期零费用承诺；旧QS五波动未重复。",
         "合成压力512MiB仅old-space参数、外层55秒/无自动重试；CPU/RSS为本机一次有限采样。场景新run-id避免覆盖，不等于中途断点恢复或全部缓存/增量已验收。",
         "身份核查只读本地Git与已存文件，避免已完成问题重复计算；持续供数和硬件费用/可用性仍需独立现场验证。",
-        "9000扫描、5虚拟队列情景、41旧CI控制复用、16源事故文档继承、两轮单源诊断分别统计，不合并成市场/收益/生产故障样本。"
+        "9000扫描、5虚拟队列情景、41旧CI控制复用、16源事故文档继承、两轮单源诊断分别统计，不合并成市场/收益/生产故障样本。",
+        "第四批三定义日线描述、四ambient合成case及native9控制审计分开；private runtime oracle/public映射两层不混，正式41/null与独立效果0不变。"
       ],
-      "nextExecutable": "优先复用本批结果/原身份检查；只为新负载或未覆盖边界运行，保持无自动重试/真实外发和零新增费用；长期资源仍DAT/C/OPS。",
+      "nextExecutable": "复用全部已完成结果，不重跑5000/9000/形态；新工作仅针对native已交接缺口或原80其他未覆盖边界。",
       "acceptanceConditions": [
         {
           "id": "76.a",
@@ -6876,8 +7412,8 @@
       "title": "实验结果持久保存",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "#1010和#1016已准确门禁正常合并，首批源码/研究证据已远端Git保存；本后批控制/9000/洪峰/诊断待父执行线统一push/新PR",
-      "experimentStatus": "本后批各原结果、stdout/stderr、失败核验及中文解释在独立Git分支保存；不把后批挤入已合并1016或冒已远端永久保存",
+      "engineeringStatus": "第四批4b720cbb/ba9ade5a/9864d852已在独立39a树正常merge，原34文件与三个研究历史保留；本投影只改3文件",
+      "experimentStatus": "原#1016已合并事实保留；#1021当前仍候选，39a旧30检查/15334只属旧头，root正常继承新dev后组合门禁/合并另核；无假merge receipt",
       "dataStatus": {
         "status": "已定位本批代码/结果/证据，最终Git保存状态须随本批提交核实",
         "scope": "本地Git已包含本批原工具/结果/来源身份/回执；旧新压力驱动、污染两轮及RUNBOOK分开保存，远端推送状态另核",
@@ -6918,7 +7454,41 @@
         "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-render-revision.json",
         "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-driver-baseline.cjs.gz",
         "V6_BO/docs/validation/digital-twin-20261211/RECENT_DATA_DIAGNOSTIC.md",
-        "V6_BO/docs/validation/digital-twin-20261211/recent-data-diagnostic-v2.json"
+        "V6_BO/docs/validation/digital-twin-20261211/recent-data-diagnostic-v2.json",
+        "V6_BO/docs/validation/digital-twin-20261211/PATTERN_WINDOW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-public.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-verify.py",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-publication.py",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-shanghai.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-shanghai.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-utc.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-utc.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-shanghai.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-shanghai.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-utc.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-utc.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock.py",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.stderr.log",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-coordination.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-handoff.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py"
       ],
       "evidence": [
         "E-DTL-52",
@@ -6936,15 +7506,29 @@
         "E-SCAN-REVISION",
         "E-DTL-INTEGRATION",
         "E-RECENT-DIAGNOSTIC",
-        "E-RECENT-DIAGNOSTIC-REPORT"
+        "E-RECENT-DIAGNOSTIC-REPORT",
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT",
+        "E-AMBIENT-RESULT",
+        "E-AMBIENT-RUN",
+        "E-AMBIENT-REPORT",
+        "E-AMBIENT-VERIFICATION",
+        "E-NATIVE-CLOCK-AUDIT",
+        "E-NATIVE-CLOCK-RUN",
+        "E-NATIVE-CLOCK-HANDOFF",
+        "E-NATIVE-CLOCK-REPORT"
       ],
       "knownLimits": [
         "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。",
         "新污染轮不覆盖旧轮，工具修复记录绑定旧脚本gzip/旧结果/旧receipt；文件存在与已推送/长期持久盘可用须分别核对。",
         "源码b25事后重建成功；旧驱动与未来修订分开绑定，旧10证据字节未改。父执行线后续批量push前不宣称远端永久保存。",
-        "9000扫描、5虚拟队列情景、41旧CI控制复用、16源事故文档继承、两轮单源诊断分别统计，不合并成市场/收益/生产故障样本。"
+        "9000扫描、5虚拟队列情景、41旧CI控制复用、16源事故文档继承、两轮单源诊断分别统计，不合并成市场/收益/生产故障样本。",
+        "第四批三定义日线描述、四ambient合成case及native9控制审计分开；private runtime oracle/public映射两层不混，正式41/null与独立效果0不变。"
       ],
-      "nextExecutable": "父执行线按原门禁统一保存本后批并建新PR，保留原失败/旧v1与来源身份；本投影不操作生产或修改原A/C业务。",
+      "nextExecutable": "root正常集成第四批并沿原#1021一次新准确组合门禁，不挤入已合并1016或伪写已合并/永久线上。",
       "acceptanceConditions": [
         {
           "id": "78.a",
@@ -8095,5 +8679,1022 @@
     "overlapWithRecoverySelectedLines": 0,
     "newJsOrQueueRuns": 0,
     "realReceiverConfirmed": false
+  },
+  "fourthBatchEvidence": {
+    "sourceCandidate": "39a85098",
+    "candidateStatus": "#1021仍未合并；39a原30绿/15334只属旧准确候选，root继承ead8后第四批组合须新准确门禁，不生成假merge receipt",
+    "normalInheritedCommits": [
+      "4b720cbb",
+      "ba9ade5a062faa63f1417b6c6684dce6712428c4",
+      "9864d852cd4d4fb1236e50e0a08718216578ab97"
+    ],
+    "bindings": [
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/PATTERN_WINDOW.md",
+        "sha256": "c28a6fe808c18ff9565db91c8b8200216e9d596348c67ae7f6cf3a1bf471fbbc"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-shanghai.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-shanghai.stdout.log",
+        "sha256": "8ffd4df8fc98089d79d9c2249117325c170453761276846d59df712d6e631152"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-utc.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-future-utc.stdout.log",
+        "sha256": "3e7dab5046915c34d83c9229c8396ed0495dafd83637fc3727d87ae14d3bda65"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-shanghai.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-shanghai.stdout.log",
+        "sha256": "fd7eb948635c783ab1d2c03cc1dd863d7d164361589d56697f2689cd3f7c89db"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-utc.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-past-utc.stdout.log",
+        "sha256": "4cf7e7655ca8fa1dfa6021063963c9559e38325dc142c38c9bc612d9a9e2a1c2"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-plan.json",
+        "sha256": "2a3c7c81523ca243e879d81f6126f525068257a2977ae4b6f3f8eaacfc3f082b"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-result.json",
+        "sha256": "713b48ecc4f7497ed26c8f03feee78b5ec0f22da1827a6f9afc01dbe1578eb4c"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-run-receipt.json",
+        "sha256": "e1cb8f1c9f22b2208f11b6507513f6ce1b9bf2d9428600d4f6c36cc59eafb0d4"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-verification.json",
+        "sha256": "2119fa5b1ffdfe6cd73ffa98f95750b798ecfcb3c76a7c8d23d5c9f690bbc2cb"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline.md",
+        "sha256": "ac3103a99a869da191adc609555a9d60b7d2ebb3236feead7049a5ba0e0b40b6"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-child.cjs",
+        "sha256": "293db3b62836403fbcdef5cc3ff927899ae9902d3fe20d60637a4d769fe1b6a8"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock.py",
+        "sha256": "f01f73742d140e4d4630954acd7b65582f012064ac7335b4f8d3b056ac55afa3"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-plan.json",
+        "sha256": "b0117cd34fd7a172d0c91b90cb7ff77502d7c5e983140414d9b1f7e291231205"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-result.json",
+        "sha256": "9df3b7df808b23184427df82ca99ca24c3f5d3650fae0927fb0011588d1ce9e8"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-run-receipt.json",
+        "sha256": "52e902f41a075531ce3f4c1cfb6c22226707df2b67419909f5ce9698bad25f40"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.md",
+        "sha256": "3ede4da2d50db5e86bf131f2d6326234b4c6a780ec0e6fd50ef743f26fa758c9"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline.stdout.log",
+        "sha256": "6dc5989024b7e42c6584498c175c90c8c1cd918ab89af4af2c14b838131a0be9"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-coordination.json",
+        "sha256": "260725d8c1b545ee861b8718a5ef12ee96f528a571ef01e3fcd3180cfa2bed69"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-handoff.json",
+        "sha256": "bfa6d877d3a3d567b7ecdfd7dc80e43a3ac69a29383a4e12d44f5a272eb0b0e7"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.cjs",
+        "sha256": "f774feef4b033539d8ba38e678f7d30b11c09039983af7c3dc1c1cc4a4732c06"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit.py",
+        "sha256": "ed579be91dba84302923aaf1c51e011beda27c4de545c54dd9fcfb0fc86cd8eb"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-independent.json",
+        "sha256": "2c48c7e92a746f365d997c0d8397aff4ba2a0c040a159dbfaeac4cc791f5c403"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-plan.json",
+        "sha256": "20b068c3956fe688b847601bf74bb412db60741d47faa9ed95314bf8978e7004"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-public.json",
+        "sha256": "ea77eb0ef50564d0155415db592f03e91dfacb6769647eed3cb7664527c78986"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-publication.json",
+        "sha256": "4904ba620efc7d1744fd2f445513123f3f0922527ef86d8d848600ff57b69bd4"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-run-receipt.json",
+        "sha256": "b8dc387a56b5b2e9c2c8e7807d93020579dd4bd96afed873b030edae05d8e7ef"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-publication.py",
+        "sha256": "8e7692372307760a50e8a03dc2d70ee4a96260095602cad33760362250a96ca6"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-verify.py",
+        "sha256": "a32a9e2809830a1a918de0c80a68acbcb9f64af9c02293c98a5c273e1cfe958c"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window.cjs",
+        "sha256": "a2f90f64ac385b07400abb588e26521e81e33b69fcb524fd118f8251424572f3"
+      }
+    ],
+    "pattern": {
+      "publicPath": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-public.json",
+      "publicFileSha256": "ea77eb0ef50564d0155415db592f03e91dfacb6769647eed3cb7664527c78986",
+      "publicProjectionFingerprint": "0e250d71ba3f490f45c85a15451d3750a53ae563aae62fa054e3c53de20dc31f",
+      "privateRuntimeUncompressedSha256": "dd5f96a1ce1da6d9361ce015690a2d4330b21bc8ecac1285a6f37e9c104562f3",
+      "privateRuntimeCompressedSha256": "a8c590ea98ce19ef658ff058bc111545178da8301603172298244d282af119cc",
+      "oracleResultSha256": "dd5f96a1ce1da6d9361ce015690a2d4330b21bc8ecac1285a6f37e9c104562f3",
+      "privateRuntimeReadByThisProjectionCheck": false,
+      "oracleMismatches": 0,
+      "patternRows": 360,
+      "priceLabels": 600,
+      "availableAtArchiveCutoff": 561,
+      "outsideArchiveCutoff": 39,
+      "unknownPatternRows": 103,
+      "summaries": [
+        {
+          "id": "research/n-reversal",
+          "counts": {
+            "pass": 0,
+            "fail": 113,
+            "unknown": 7
+          },
+          "matchedDates": [],
+          "repeatedMatching": {
+            "firstMatchedDate": null,
+            "matchEpisodeStarts": 0,
+            "continuingMatches": 0,
+            "longestConsecutiveRun": 0,
+            "definition": "episode start means prior provided session was not pass; these are pattern states, not new/continued formal recommendations"
+          },
+          "groups": [
+            {
+              "horizon": 1,
+              "byPatternState": {
+                "pass": {
+                  "formationRows": 0,
+                  "labelStates": {},
+                  "n": 0,
+                  "up": 0,
+                  "down": 0,
+                  "flat": 0,
+                  "meanPct": null,
+                  "medianPct": null,
+                  "minPct": null,
+                  "maxPct": null
+                },
+                "fail": {
+                  "formationRows": 113,
+                  "labelStates": {
+                    "available-price-change": 112,
+                    "immature-at-archive-cutoff": 1
+                  },
+                  "n": 112,
+                  "up": 58,
+                  "down": 53,
+                  "flat": 1,
+                  "meanPct": 0.0809602305439625,
+                  "medianPct": 0.11049737248237657,
+                  "minPct": -4.940923737916226,
+                  "maxPct": 4.633620689655182
+                },
+                "unknown": {
+                  "formationRows": 7,
+                  "labelStates": {
+                    "available-price-change": 7
+                  },
+                  "n": 7,
+                  "up": 3,
+                  "down": 3,
+                  "flat": 1,
+                  "meanPct": 0.18946602857840317,
+                  "medianPct": 0,
+                  "minPct": -1.4477766287487093,
+                  "maxPct": 2.347918890074707
+                }
+              }
+            },
+            {
+              "horizon": 3,
+              "byPatternState": {
+                "pass": {
+                  "formationRows": 0,
+                  "labelStates": {},
+                  "n": 0,
+                  "up": 0,
+                  "down": 0,
+                  "flat": 0,
+                  "meanPct": null,
+                  "medianPct": null,
+                  "minPct": null,
+                  "maxPct": null
+                },
+                "fail": {
+                  "formationRows": 113,
+                  "labelStates": {
+                    "available-price-change": 110,
+                    "immature-at-archive-cutoff": 3
+                  },
+                  "n": 110,
+                  "up": 58,
+                  "down": 52,
+                  "flat": 0,
+                  "meanPct": 0.36982994721753953,
+                  "medianPct": 0.19386280571254133,
+                  "minPct": -5.603448275862066,
+                  "maxPct": 7.292817679558006
+                },
+                "unknown": {
+                  "formationRows": 7,
+                  "labelStates": {
+                    "available-price-change": 7
+                  },
+                  "n": 7,
+                  "up": 3,
+                  "down": 4,
+                  "flat": 0,
+                  "meanPct": -0.40462998543794804,
+                  "medianPct": -0.6256517205422418,
+                  "minPct": -4.616998950682049,
+                  "maxPct": 3.201707577374613
+                }
+              }
+            },
+            {
+              "horizon": 5,
+              "byPatternState": {
+                "pass": {
+                  "formationRows": 0,
+                  "labelStates": {},
+                  "n": 0,
+                  "up": 0,
+                  "down": 0,
+                  "flat": 0,
+                  "meanPct": null,
+                  "medianPct": null,
+                  "minPct": null,
+                  "maxPct": null
+                },
+                "fail": {
+                  "formationRows": 113,
+                  "labelStates": {
+                    "available-price-change": 108,
+                    "immature-at-archive-cutoff": 5
+                  },
+                  "n": 108,
+                  "up": 57,
+                  "down": 51,
+                  "flat": 0,
+                  "meanPct": 0.6693523221054696,
+                  "medianPct": 0.2922651009828803,
+                  "minPct": -7.219827586206895,
+                  "maxPct": 8.01781737193763
+                },
+                "unknown": {
+                  "formationRows": 7,
+                  "labelStates": {
+                    "available-price-change": 7
+                  },
+                  "n": 7,
+                  "up": 3,
+                  "down": 4,
+                  "flat": 0,
+                  "meanPct": -1.4517781469811737,
+                  "medianPct": -2.6232948583420734,
+                  "minPct": -5.274043433298859,
+                  "maxPct": 3.5331905781584627
+                }
+              }
+            },
+            {
+              "horizon": 10,
+              "byPatternState": {
+                "pass": {
+                  "formationRows": 0,
+                  "labelStates": {},
+                  "n": 0,
+                  "up": 0,
+                  "down": 0,
+                  "flat": 0,
+                  "meanPct": null,
+                  "medianPct": null,
+                  "minPct": null,
+                  "maxPct": null
+                },
+                "fail": {
+                  "formationRows": 113,
+                  "labelStates": {
+                    "available-price-change": 103,
+                    "immature-at-archive-cutoff": 10
+                  },
+                  "n": 103,
+                  "up": 69,
+                  "down": 34,
+                  "flat": 0,
+                  "meanPct": 1.738997510455332,
+                  "medianPct": 2.072538860103612,
+                  "minPct": -8.562367864693455,
+                  "maxPct": 9.717514124293803
+                },
+                "unknown": {
+                  "formationRows": 7,
+                  "labelStates": {
+                    "available-price-change": 7
+                  },
+                  "n": 7,
+                  "up": 0,
+                  "down": 7,
+                  "flat": 0,
+                  "meanPct": -6.180978459345337,
+                  "medianPct": -7.716371220020857,
+                  "minPct": -9.72078593588417,
+                  "maxPct": -0.9605122732123772
+                }
+              }
+            },
+            {
+              "horizon": 20,
+              "byPatternState": {
+                "pass": {
+                  "formationRows": 0,
+                  "labelStates": {},
+                  "n": 0,
+                  "up": 0,
+                  "down": 0,
+                  "flat": 0,
+                  "meanPct": null,
+                  "medianPct": null,
+                  "minPct": null,
+                  "maxPct": null
+                },
+                "fail": {
+                  "formationRows": 113,
+                  "labelStates": {
+                    "available-price-change": 93,
+                    "immature-at-archive-cutoff": 20
+                  },
+                  "n": 93,
+                  "up": 73,
+                  "down": 20,
+                  "flat": 0,
+                  "meanPct": 3.406109366128768,
+                  "medianPct": 2.8888888888888964,
+                  "minPct": -6.591143151390321,
+                  "maxPct": 14.06086044071353
+                },
+                "unknown": {
+                  "formationRows": 7,
+                  "labelStates": {
+                    "available-price-change": 7
+                  },
+                  "n": 7,
+                  "up": 0,
+                  "down": 7,
+                  "flat": 0,
+                  "meanPct": -4.8437510471842256,
+                  "medianPct": -4.963805584281289,
+                  "minPct": -6.360792492179346,
+                  "maxPct": -3.882476390346268
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "research/web-box-break-close",
+          "counts": {
+            "pass": 7,
+            "fail": 97,
+            "unknown": 16
+          },
+          "matchedDates": [
+            "2026-07-30",
+            "2026-09-01",
+            "2026-09-30",
+            "2026-10-08",
+            "2026-10-29",
+            "2026-10-30",
+            "2026-11-02"
+          ],
+          "repeatedMatching": {
+            "firstMatchedDate": "2026-07-30",
+            "matchEpisodeStarts": 4,
+            "continuingMatches": 3,
+            "longestConsecutiveRun": 3,
+            "definition": "episode start means prior provided session was not pass; these are pattern states, not new/continued formal recommendations"
+          },
+          "groups": [
+            {
+              "horizon": 1,
+              "byPatternState": {
+                "pass": {
+                  "formationRows": 7,
+                  "labelStates": {
+                    "available-price-change": 7
+                  },
+                  "n": 7,
+                  "up": 4,
+                  "down": 3,
+                  "flat": 0,
+                  "meanPct": -0.16278459061683798,
+                  "medianPct": 0.29821073558646827,
+                  "minPct": -2.059732234809486,
+                  "maxPct": 2.320675105485215
+                },
+                "fail": {
+                  "formationRows": 97,
+                  "labelStates": {
+                    "available-price-change": 96,
+                    "immature-at-archive-cutoff": 1
+                  },
+                  "n": 96,
+                  "up": 52,
+                  "down": 43,
+                  "flat": 1,
+                  "meanPct": 0.20277589572773344,
+                  "medianPct": 0.22052888028709638,
+                  "minPct": -4.940923737916226,
+                  "maxPct": 4.633620689655182
+                },
+                "unknown": {
+                  "formationRows": 16,
+                  "labelStates": {
+                    "available-price-change": 16
+                  },
+                  "n": 16,
+                  "up": 5,
+                  "down": 10,
+                  "flat": 1,
+                  "meanPct": -0.4958241146607446,
+                  "medianPct": -0.489449449918572,
+                  "minPct": -4.094827586206884,
+                  "maxPct": 2.347918890074707
+                }
+              }
+            },
+            {
+              "horizon": 3,
+              "byPatternState": {
+                "pass": {
+                  "formationRows": 7,
+                  "labelStates": {
+                    "available-price-change": 7
+                  },
+                  "n": 7,
+                  "up": 4,
+                  "down": 3,
+                  "flat": 0,
+                  "meanPct": -0.23654791380031284,
+                  "medianPct": 0.698602794411185,
+                  "minPct": -3.192584963954692,
+                  "maxPct": 2.0042194092827037
+                },
+                "fail": {
+                  "formationRows": 97,
+                  "labelStates": {
+                    "available-price-change": 94,
+                    "immature-at-archive-cutoff": 3
+                  },
+                  "n": 94,
+                  "up": 53,
+                  "down": 41,
+                  "flat": 0,
+                  "meanPct": 0.6635610683855617,
+                  "medianPct": 0.5582984526410706,
+                  "minPct": -4.123711340206182,
+                  "maxPct": 7.292817679558006
+                },
+                "unknown": {
+                  "formationRows": 16,
+                  "labelStates": {
+                    "available-price-change": 16
+                  },
+                  "n": 16,
+                  "up": 4,
+                  "down": 12,
+                  "flat": 0,
+                  "meanPct": -1.4293762959860583,
+                  "medianPct": -1.582910061053816,
+                  "minPct": -5.603448275862066,
+                  "maxPct": 3.201707577374613
+                }
+              }
+            },
+            {
+              "horizon": 5,
+              "byPatternState": {
+                "pass": {
+                  "formationRows": 7,
+                  "labelStates": {
+                    "available-price-change": 7
+                  },
+                  "n": 7,
+                  "up": 3,
+                  "down": 4,
+                  "flat": 0,
+                  "meanPct": -0.6575992912102518,
+                  "medianPct": -0.6185567010309145,
+                  "minPct": -4.325437693099909,
+                  "maxPct": 1.793248945147674
+                },
+                "fail": {
+                  "formationRows": 97,
+                  "labelStates": {
+                    "available-price-change": 92,
+                    "immature-at-archive-cutoff": 5
+                  },
+                  "n": 92,
+                  "up": 53,
+                  "down": 39,
+                  "flat": 0,
+                  "meanPct": 1.1489650882153726,
+                  "medianPct": 0.9276405852122194,
+                  "minPct": -4.837209302325574,
+                  "maxPct": 8.01781737193763
+                },
+                "unknown": {
+                  "formationRows": 16,
+                  "labelStates": {
+                    "available-price-change": 16
+                  },
+                  "n": 16,
+                  "up": 4,
+                  "down": 12,
+                  "flat": 0,
+                  "meanPct": -2.4358743324262537,
+                  "medianPct": -3.219675900174285,
+                  "minPct": -7.219827586206895,
+                  "maxPct": 3.5331905781584627
+                }
+              }
+            },
+            {
+              "horizon": 10,
+              "byPatternState": {
+                "pass": {
+                  "formationRows": 7,
+                  "labelStates": {
+                    "available-price-change": 7
+                  },
+                  "n": 7,
+                  "up": 4,
+                  "down": 3,
+                  "flat": 0,
+                  "meanPct": 0.992742099240778,
+                  "medianPct": 1.8987341772151778,
+                  "minPct": -5.458290422245115,
+                  "maxPct": 7.157057654075527
+                },
+                "fail": {
+                  "formationRows": 97,
+                  "labelStates": {
+                    "available-price-change": 87,
+                    "immature-at-archive-cutoff": 10
+                  },
+                  "n": 87,
+                  "up": 61,
+                  "down": 26,
+                  "flat": 0,
+                  "meanPct": 2.143802527266505,
+                  "medianPct": 2.3983315954118956,
+                  "minPct": -6.126687435098665,
+                  "maxPct": 9.717514124293803
+                },
+                "unknown": {
+                  "formationRows": 16,
+                  "labelStates": {
+                    "available-price-change": 16
+                  },
+                  "n": 16,
+                  "up": 4,
+                  "down": 12,
+                  "flat": 0,
+                  "meanPct": -3.6006325128368495,
+                  "medianPct": -4.301513125450473,
+                  "minPct": -9.72078593588417,
+                  "maxPct": 5.269186712485663
+                }
+              }
+            },
+            {
+              "horizon": 20,
+              "byPatternState": {
+                "pass": {
+                  "formationRows": 7,
+                  "labelStates": {
+                    "available-price-change": 7
+                  },
+                  "n": 7,
+                  "up": 6,
+                  "down": 1,
+                  "flat": 0,
+                  "meanPct": 2.467570993692609,
+                  "medianPct": 1.7525773195876226,
+                  "minPct": -6.591143151390321,
+                  "maxPct": 7.307307307307309
+                },
+                "fail": {
+                  "formationRows": 97,
+                  "labelStates": {
+                    "available-price-change": 77,
+                    "immature-at-archive-cutoff": 20
+                  },
+                  "n": 77,
+                  "up": 63,
+                  "down": 14,
+                  "flat": 0,
+                  "meanPct": 3.910889400347803,
+                  "medianPct": 3.7288135593220417,
+                  "minPct": -5.3627760252365935,
+                  "maxPct": 14.06086044071353
+                },
+                "unknown": {
+                  "formationRows": 16,
+                  "labelStates": {
+                    "available-price-change": 16
+                  },
+                  "n": 16,
+                  "up": 4,
+                  "down": 12,
+                  "flat": 0,
+                  "meanPct": -2.221847941433947,
+                  "medianPct": -3.7192554365524435,
+                  "minPct": -6.360792492179346,
+                  "maxPct": 3.6655211912943964
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "research/old-duck-head",
+          "counts": {
+            "pass": 0,
+            "fail": 40,
+            "unknown": 80
+          },
+          "matchedDates": [],
+          "repeatedMatching": {
+            "firstMatchedDate": null,
+            "matchEpisodeStarts": 0,
+            "continuingMatches": 0,
+            "longestConsecutiveRun": 0,
+            "definition": "episode start means prior provided session was not pass; these are pattern states, not new/continued formal recommendations"
+          },
+          "groups": [
+            {
+              "horizon": 1,
+              "byPatternState": {
+                "pass": {
+                  "formationRows": 0,
+                  "labelStates": {},
+                  "n": 0,
+                  "up": 0,
+                  "down": 0,
+                  "flat": 0,
+                  "meanPct": null,
+                  "medianPct": null,
+                  "minPct": null,
+                  "maxPct": null
+                },
+                "fail": {
+                  "formationRows": 40,
+                  "labelStates": {
+                    "available-price-change": 39,
+                    "immature-at-archive-cutoff": 1
+                  },
+                  "n": 39,
+                  "up": 22,
+                  "down": 16,
+                  "flat": 1,
+                  "meanPct": 0.2874754441129964,
+                  "medianPct": 0.3054989816700493,
+                  "minPct": -3.033175355450235,
+                  "maxPct": 3.653846153846141
+                },
+                "unknown": {
+                  "formationRows": 80,
+                  "labelStates": {
+                    "available-price-change": 80
+                  },
+                  "n": 80,
+                  "up": 39,
+                  "down": 40,
+                  "flat": 1,
+                  "meanPct": -0.010221678742927499,
+                  "medianPct": -0.053879310344828735,
+                  "minPct": -4.940923737916226,
+                  "maxPct": 4.633620689655182
+                }
+              }
+            },
+            {
+              "horizon": 3,
+              "byPatternState": {
+                "pass": {
+                  "formationRows": 0,
+                  "labelStates": {},
+                  "n": 0,
+                  "up": 0,
+                  "down": 0,
+                  "flat": 0,
+                  "meanPct": null,
+                  "medianPct": null,
+                  "minPct": null,
+                  "maxPct": null
+                },
+                "fail": {
+                  "formationRows": 40,
+                  "labelStates": {
+                    "available-price-change": 37,
+                    "immature-at-archive-cutoff": 3
+                  },
+                  "n": 37,
+                  "up": 23,
+                  "down": 14,
+                  "flat": 0,
+                  "meanPct": 0.8795079515467971,
+                  "medianPct": 1.0010010010010006,
+                  "minPct": -4.123711340206182,
+                  "maxPct": 6.3663075416258375
+                },
+                "unknown": {
+                  "formationRows": 80,
+                  "labelStates": {
+                    "available-price-change": 80
+                  },
+                  "n": 80,
+                  "up": 38,
+                  "down": 42,
+                  "flat": 0,
+                  "meanPct": 0.06633862610790285,
+                  "medianPct": -0.21764873057976142,
+                  "minPct": -5.603448275862066,
+                  "maxPct": 7.292817679558006
+                }
+              }
+            },
+            {
+              "horizon": 5,
+              "byPatternState": {
+                "pass": {
+                  "formationRows": 0,
+                  "labelStates": {},
+                  "n": 0,
+                  "up": 0,
+                  "down": 0,
+                  "flat": 0,
+                  "meanPct": null,
+                  "medianPct": null,
+                  "minPct": null,
+                  "maxPct": null
+                },
+                "fail": {
+                  "formationRows": 40,
+                  "labelStates": {
+                    "available-price-change": 35,
+                    "immature-at-archive-cutoff": 5
+                  },
+                  "n": 35,
+                  "up": 25,
+                  "down": 10,
+                  "flat": 0,
+                  "meanPct": 1.5547198830979878,
+                  "medianPct": 1.1375387797311287,
+                  "minPct": -4.837209302325574,
+                  "maxPct": 6.732673267326739
+                },
+                "unknown": {
+                  "formationRows": 80,
+                  "labelStates": {
+                    "available-price-change": 80
+                  },
+                  "n": 80,
+                  "up": 35,
+                  "down": 45,
+                  "flat": 0,
+                  "meanPct": 0.09640509812616126,
+                  "medianPct": -0.550968368647925,
+                  "minPct": -7.219827586206895,
+                  "maxPct": 8.01781737193763
+                }
+              }
+            },
+            {
+              "horizon": 10,
+              "byPatternState": {
+                "pass": {
+                  "formationRows": 0,
+                  "labelStates": {},
+                  "n": 0,
+                  "up": 0,
+                  "down": 0,
+                  "flat": 0,
+                  "meanPct": null,
+                  "medianPct": null,
+                  "minPct": null,
+                  "maxPct": null
+                },
+                "fail": {
+                  "formationRows": 40,
+                  "labelStates": {
+                    "available-price-change": 30,
+                    "immature-at-archive-cutoff": 10
+                  },
+                  "n": 30,
+                  "up": 26,
+                  "down": 4,
+                  "flat": 0,
+                  "meanPct": 3.6601133533905386,
+                  "medianPct": 3.7115602819257743,
+                  "minPct": -5.102040816326525,
+                  "maxPct": 8.409321175278617
+                },
+                "unknown": {
+                  "formationRows": 80,
+                  "labelStates": {
+                    "available-price-change": 80
+                  },
+                  "n": 80,
+                  "up": 43,
+                  "down": 37,
+                  "flat": 0,
+                  "meanPct": 0.325581171997071,
+                  "medianPct": 0.21739156119041647,
+                  "minPct": -9.72078593588417,
+                  "maxPct": 9.717514124293803
+                }
+              }
+            },
+            {
+              "horizon": 20,
+              "byPatternState": {
+                "pass": {
+                  "formationRows": 0,
+                  "labelStates": {},
+                  "n": 0,
+                  "up": 0,
+                  "down": 0,
+                  "flat": 0,
+                  "meanPct": null,
+                  "medianPct": null,
+                  "minPct": null,
+                  "maxPct": null
+                },
+                "fail": {
+                  "formationRows": 40,
+                  "labelStates": {
+                    "available-price-change": 20,
+                    "immature-at-archive-cutoff": 20
+                  },
+                  "n": 20,
+                  "up": 20,
+                  "down": 0,
+                  "flat": 0,
+                  "meanPct": 7.660225481518284,
+                  "medianPct": 7.096613571433719,
+                  "minPct": 1.6898608349900535,
+                  "maxPct": 14.06086044071353
+                },
+                "unknown": {
+                  "formationRows": 80,
+                  "labelStates": {
+                    "available-price-change": 80
+                  },
+                  "n": 80,
+                  "up": 53,
+                  "down": 27,
+                  "flat": 0,
+                  "meanPct": 1.6207175511165022,
+                  "medianPct": 1.3131646938652874,
+                  "minPct": -6.591143151390321,
+                  "maxPct": 11.609195402298877
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "formalFourSampleClasses": [
+        {
+          "name": "selected-good",
+          "state": "not-evaluable",
+          "sampleCount": null
+        },
+        {
+          "name": "selected-poor",
+          "state": "not-evaluable",
+          "sampleCount": null
+        },
+        {
+          "name": "unselected-later-strong",
+          "state": "not-evaluable",
+          "sampleCount": null
+        },
+        {
+          "name": "excluded-later-poor",
+          "state": "not-evaluable",
+          "sampleCount": null
+        }
+      ],
+      "independentMatureFormalEffectSamples": 0,
+      "interpretation": "oracle与私有原runtime绑定，public按出版回执映射并另有SHA/指纹；本checker不访问私有runtime、不重跑Fraction/形态，不把映射验证当第二次独立效果。"
+    },
+    "ambient": {
+      "cases": 4,
+      "matched": 4,
+      "sourceFiles": 692,
+      "results": [
+        {
+          "case": "past-utc",
+          "state": "matched",
+          "exitCode": 0,
+          "wholeChildSeconds": 0.47875801399823104,
+          "postExitMaxRssKiB": 61480,
+          "inputFingerprint": "2cf7f52a1a8dd3b07875dc2dbc69c8d9573a5578bb37884735182f5f110df90d",
+          "projectionFingerprint": "b2e6aae345018780f40f9282ab10fb13a016b4a8a149ab64901c95a44c31d412"
+        },
+        {
+          "case": "past-shanghai",
+          "state": "matched",
+          "exitCode": 0,
+          "wholeChildSeconds": 0.40228806499908387,
+          "postExitMaxRssKiB": 60936,
+          "inputFingerprint": "2cf7f52a1a8dd3b07875dc2dbc69c8d9573a5578bb37884735182f5f110df90d",
+          "projectionFingerprint": "b2e6aae345018780f40f9282ab10fb13a016b4a8a149ab64901c95a44c31d412"
+        },
+        {
+          "case": "future-utc",
+          "state": "matched",
+          "exitCode": 0,
+          "wholeChildSeconds": 0.37514211400048225,
+          "postExitMaxRssKiB": 64052,
+          "inputFingerprint": "2cf7f52a1a8dd3b07875dc2dbc69c8d9573a5578bb37884735182f5f110df90d",
+          "projectionFingerprint": "b2e6aae345018780f40f9282ab10fb13a016b4a8a149ab64901c95a44c31d412"
+        },
+        {
+          "case": "future-shanghai",
+          "state": "matched",
+          "exitCode": 0,
+          "wholeChildSeconds": 0.39767157599999337,
+          "postExitMaxRssKiB": 63856,
+          "inputFingerprint": "2cf7f52a1a8dd3b07875dc2dbc69c8d9573a5578bb37884735182f5f110df90d",
+          "projectionFingerprint": "b2e6aae345018780f40f9282ab10fb13a016b4a8a149ab64901c95a44c31d412"
+        }
+      ],
+      "interpretation": "仅4×100合成显式NOW方法验证；不签全时区/盘中/全系统。"
+    },
+    "nativeAudit": {
+      "cases": 9,
+      "counterexamples": [
+        "complete-false",
+        "final-false",
+        "quality-usable-false",
+        "quality-fresh-false",
+        "unreceived-revision-old-receipts"
+      ],
+      "exitCode": 0,
+      "stderrBytes": 0,
+      "wholeChildSeconds": 0.24627031499949226,
+      "coreFixed": false,
+      "owner": "C原native研究数据准入责任线/root协调",
+      "semantics": [
+        "保留当日23:59:59.999上海日线研究截点，不替换为15:00",
+        "合法20/22/23点同日receipt仍可用",
+        "完整/质量/修订约束仅施于OHLC价格依赖路径，保留已有GPT/Python独立证据通道",
+        "保持原gap suffix恢复和所有旧日期prefix不变",
+        "保留legacy省略时点兼容及原published/generated等alias已有检查，不用新默认补数据身份"
+      ],
+      "interpretation": "5坏bar仍进价因子完整prefix、次日缺应有suffix，总体unknown不等已拒；closed正控/合法夜间/独立通道保留。只是反例与交接，未core修复。"
+    }
   }
 }
