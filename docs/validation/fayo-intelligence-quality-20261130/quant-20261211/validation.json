@@ -1,0 +1,66 @@
+{
+  "before.tap": {
+    "sha256": "4b5e387d227444412236efd85e5032f8c2fe2e2198452c9b8b6cb0fafcff157a",
+    "bytes": 1599
+  },
+  "after.tap": {
+    "sha256": "19ab93a01d013ad2070438a71be2b07d242144aa5d439d2562e86caed9ef5cc0",
+    "bytes": 2177
+  },
+  "reuse.tap": {
+    "sha256": "cf5ccb7c2056b115cfc01f09c9eff26490b8b8c4ec6c81fe1985e553f3898ec7",
+    "bytes": 5855
+  },
+  "full.log": {
+    "sha256": "ee51782b5d75e99f6149bb39849fa0e98d72fa94850574ae12dc080aadbf420a",
+    "bytes": 3718868
+  },
+  "environment-recheck.tap": {
+    "sha256": "18e5708dfd8166599b726e85f783e918319c513aa81329588ead57e7ff7b74d1",
+    "bytes": 4813
+  },
+  "model-recheck.tap": {
+    "sha256": "db1f0be94315f2dd6c19f735d5bebaa2e296df288d93a9a07f551ad5deaf1dcb",
+    "bytes": 5556
+  },
+  "check.log": {
+    "sha256": "0e4b246340311c04c175558d01f88b3cc7fbab9b07e0f7174fa462b93dbff776",
+    "bytes": 3188
+  },
+  "results": {
+    "statisticalTests": {
+      "pass": 19,
+      "fail": 0
+    },
+    "researchReuseTests": {
+      "pass": 59,
+      "fail": 0
+    },
+    "compatibilityExperiments": {
+      "pass": 125,
+      "fail": 0
+    },
+    "firstFullRegression": {
+      "tests": 15175,
+      "pass": 15132,
+      "fail": 38,
+      "skip": 5,
+      "exit": 1
+    },
+    "environmentRecheck": {
+      "tests": 45,
+      "pass": 42,
+      "fail": 0,
+      "skip": 3
+    },
+    "modelRecheck": {
+      "tests": 52,
+      "pass": 51,
+      "fail": 0,
+      "skip": 1
+    },
+    "fullSingleRunGreen": false,
+    "checkExit": 0,
+    "productionVerified": false
+  }
+}

@@ -1,0 +1,27 @@
+✔ D03/F01 preserves a complete same-day cluster under the fixed seed (2.208364ms)
+✔ D03/F01 distinct date clusters cannot collapse onto one placebo day; unplaced cluster is reported whole (0.464799ms)
+✔ D03/F02 equal ordered records give equal seeded statistics regardless of object aliasing (6.295644ms)
+✔ E03 all failures or all successes retain finite empirical group estimates without a 0/0 shrinkage weight (2.114274ms)
+✔ F05 stated confidence must match the tabulated Student-t interval and valid civil-date clusters (1.188622ms)
+✔ F08 one omitted original identity agrees with a separate brute-force mean and ambiguous identities are rejected (0.673339ms)
+✔ E07 receipt-date decay rejects normalized non-dates, and explicit weight scale cannot change a finite mean (250.861659ms)
+✔ F04 HAC：自相关序列的标准误显著大于独立假设，白噪声两者接近 (6.580575ms)
+✔ F05 同日聚类区间以交易日为有效样本量，宽于错误的逐股独立口径 (1.661904ms)
+✔ F01 安慰剂位移：伪事件落在合法交易日、不撞真实事件、缺口如实报告 (1.784095ms)
+✔ F02 条件内排列：强效应小 p 值；层结构保留；同种子可复现 (54.541319ms)
+✔ F08 极端样本影响：单个极端值被识别为结论依赖，正常分布不报集中 (0.558828ms)
+✔ F04 HAC never certifies nonfinite moments from finite observations (1.274369ms)
+✔ F04 mean-only Bartlett HAC matches an independent intercept-OLS dense-kernel sandwich reference (2.366799ms)
+✔ F01 rejects duplicate or out-of-order trading calendars rather than silently changing shift identity (0.581703ms)
+✔ F01 missing or inherited calendar slots cannot interrupt or supply placebo dates (1.638699ms)
+✔ F02 preflights the real product of rows and permutation budget before expensive sampling (137.921698ms)
+✔ F02 invalid seed and nonfinite observed contrast cannot manufacture a small p-value (0.873124ms)
+✔ F02 D03 cluster permutation preserves intact assignments and refuses unexchangeable blocks (14.350635ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 350.725374

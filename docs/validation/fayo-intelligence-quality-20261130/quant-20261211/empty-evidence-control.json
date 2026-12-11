@@ -1,0 +1,438 @@
+{
+  "schemaVersion": 1,
+  "status": "research-only",
+  "asOf": 1796957700000,
+  "indicatorDictionary": {
+    "schemaVersion": 1,
+    "mode": "existing-calculator-contract",
+    "strategyReadyBars": 26,
+    "indicators": [
+      {
+        "input": "oldest-to-newest daily OHLCV",
+        "unit": "price",
+        "adjustment": "caller-declared; never mix adjusted and unadjusted bars",
+        "availability": "after the input bar closes and all source inputs become available; no intrabar certification",
+        "missing": "invalid OHLCV or explicit incomplete bar rejects the series; absent warmup returns null",
+        "datePolicy": "all dates absent: legacy positional research only; otherwise valid strictly increasing YYYY-MM-DD",
+        "rounding": "public values rounded to 4 decimals; recurrences use unrounded values",
+        "source": "src/strategy/historical-indicators.js",
+        "formulaVersion": "fayo-historical-v1",
+        "license": "repository-local implementation; no third-party code copied",
+        "tradingAuthority": false,
+        "id": "fayo.sma.close.5.v1",
+        "field": "ma5",
+        "label": "收盘均线 5",
+        "aliases": [
+          "MA5",
+          "SMA5"
+        ],
+        "parameters": {
+          "period": 5
+        },
+        "warmupBars": 5,
+        "formula": "sum(C[t-4:t])/5",
+        "seed": "first full window",
+        "family": "trend"
+      },
+      {
+        "input": "oldest-to-newest daily OHLCV",
+        "unit": "price",
+        "adjustment": "caller-declared; never mix adjusted and unadjusted bars",
+        "availability": "after the input bar closes and all source inputs become available; no intrabar certification",
+        "missing": "invalid OHLCV or explicit incomplete bar rejects the series; absent warmup returns null",
+        "datePolicy": "all dates absent: legacy positional research only; otherwise valid strictly increasing YYYY-MM-DD",
+        "rounding": "public values rounded to 4 decimals; recurrences use unrounded values",
+        "source": "src/strategy/historical-indicators.js",
+        "formulaVersion": "fayo-historical-v1",
+        "license": "repository-local implementation; no third-party code copied",
+        "tradingAuthority": false,
+        "id": "fayo.sma.close.10.v1",
+        "field": "ma10",
+        "label": "收盘均线 10",
+        "aliases": [
+          "MA10",
+          "SMA10"
+        ],
+        "parameters": {
+          "period": 10
+        },
+        "warmupBars": 10,
+        "formula": "sum(C[t-9:t])/10",
+        "seed": "first full window",
+        "family": "trend"
+      },
+      {
+        "input": "oldest-to-newest daily OHLCV",
+        "unit": "price",
+        "adjustment": "caller-declared; never mix adjusted and unadjusted bars",
+        "availability": "after the input bar closes and all source inputs become available; no intrabar certification",
+        "missing": "invalid OHLCV or explicit incomplete bar rejects the series; absent warmup returns null",
+        "datePolicy": "all dates absent: legacy positional research only; otherwise valid strictly increasing YYYY-MM-DD",
+        "rounding": "public values rounded to 4 decimals; recurrences use unrounded values",
+        "source": "src/strategy/historical-indicators.js",
+        "formulaVersion": "fayo-historical-v1",
+        "license": "repository-local implementation; no third-party code copied",
+        "tradingAuthority": false,
+        "id": "fayo.sma.close.20.v1",
+        "field": "ma20",
+        "label": "收盘均线 20",
+        "aliases": [
+          "MA20",
+          "SMA20"
+        ],
+        "parameters": {
+          "period": 20
+        },
+        "warmupBars": 20,
+        "formula": "sum(C[t-19:t])/20",
+        "seed": "first full window",
+        "family": "trend"
+      },
+      {
+        "input": "oldest-to-newest daily OHLCV",
+        "unit": "price",
+        "adjustment": "caller-declared; never mix adjusted and unadjusted bars",
+        "availability": "after the input bar closes and all source inputs become available; no intrabar certification",
+        "missing": "invalid OHLCV or explicit incomplete bar rejects the series; absent warmup returns null",
+        "datePolicy": "all dates absent: legacy positional research only; otherwise valid strictly increasing YYYY-MM-DD",
+        "rounding": "public values rounded to 4 decimals; recurrences use unrounded values",
+        "source": "src/strategy/historical-indicators.js",
+        "formulaVersion": "fayo-historical-v1",
+        "license": "repository-local implementation; no third-party code copied",
+        "tradingAuthority": false,
+        "id": "fayo.macd.first-close.12-26-9.v1",
+        "field": "macd",
+        "label": "MACD（首收盘种子）",
+        "aliases": [
+          "MACD"
+        ],
+        "parameters": {
+          "fast": 12,
+          "slow": 26,
+          "signal": 9,
+          "histogramMultiplier": 2
+        },
+        "warmupBars": 1,
+        "strategyReadyBars": 26,
+        "family": "momentum",
+        "formula": "EMA_p[0]=C[0]; EMA_p[t]=2*C[t]/(p+1)+(1-2/(p+1))*EMA_p[t-1]; DIF=EMA12-EMA26; DEA=EMA9(DIF), seeded DIF[0]; HIST=2*(DIF-DEA)",
+        "seed": "first close, DEA starts at first DIF=0",
+        "caveat": "early numeric output is not convergence; differs from SMA-seeded EMA and single-height histograms"
+      },
+      {
+        "input": "oldest-to-newest daily OHLCV",
+        "unit": "percent",
+        "adjustment": "caller-declared; never mix adjusted and unadjusted bars",
+        "availability": "after the input bar closes and all source inputs become available; no intrabar certification",
+        "missing": "invalid OHLCV or explicit incomplete bar rejects the series; absent warmup returns null",
+        "datePolicy": "all dates absent: legacy positional research only; otherwise valid strictly increasing YYYY-MM-DD",
+        "rounding": "public values rounded to 4 decimals; recurrences use unrounded values",
+        "source": "src/strategy/historical-indicators.js",
+        "formulaVersion": "fayo-historical-v1",
+        "license": "repository-local implementation; no third-party code copied",
+        "tradingAuthority": false,
+        "id": "fayo.rsi.rolling-sums.14.v1",
+        "field": "rsi14",
+        "label": "RSI14（窗口涨跌和）",
+        "aliases": [
+          "RSI14"
+        ],
+        "parameters": {
+          "period": 14
+        },
+        "warmupBars": 15,
+        "family": "momentum",
+        "seed": "14 price changes",
+        "formula": "G=sum(max(C[i]-C[i-1],0), i=t-13..t); L=sum(max(C[i-1]-C[i],0)); RSI=100-100/(1+G/L); L=0,G>0:100; G=L=0:50",
+        "caveat": "rolling sums, NOT Wilder smoothing; overbought/oversold alone confers no trading action"
+      },
+      {
+        "input": "oldest-to-newest daily OHLCV",
+        "unit": "index-points",
+        "adjustment": "caller-declared; never mix adjusted and unadjusted bars",
+        "availability": "after the input bar closes and all source inputs become available; no intrabar certification",
+        "missing": "invalid OHLCV or explicit incomplete bar rejects the series; absent warmup returns null",
+        "datePolicy": "all dates absent: legacy positional research only; otherwise valid strictly increasing YYYY-MM-DD",
+        "rounding": "public values rounded to 4 decimals; recurrences use unrounded values",
+        "source": "src/strategy/historical-indicators.js",
+        "formulaVersion": "fayo-historical-v1",
+        "license": "repository-local implementation; no third-party code copied",
+        "tradingAuthority": false,
+        "id": "fayo.kdj.expanding9.seed50.v1",
+        "field": "kdj",
+        "label": "KDJ（前段扩展窗口）",
+        "aliases": [
+          "KDJ"
+        ],
+        "parameters": {
+          "lookback": 9,
+          "kSmoothing": 3,
+          "dSmoothing": 3
+        },
+        "warmupBars": 1,
+        "family": "momentum",
+        "formula": "H=max(high[max(0,t-8):t]); L=min(low[max(0,t-8):t]); RSV=100*(C-L)/(H-L), H=L:50; K=(2*Kprev+RSV)/3; D=(2*Dprev+K)/3; J=3*K-2*D",
+        "seed": "Kprev=Dprev=50 before first bar",
+        "caveat": "J is unbounded; first 8 bars use expanding windows"
+      },
+      {
+        "input": "oldest-to-newest daily OHLCV",
+        "unit": "ratio",
+        "adjustment": "caller-declared; never mix adjusted and unadjusted bars",
+        "availability": "after the input bar closes and all source inputs become available; no intrabar certification",
+        "missing": "invalid OHLCV or explicit incomplete bar rejects the series; absent warmup returns null",
+        "datePolicy": "all dates absent: legacy positional research only; otherwise valid strictly increasing YYYY-MM-DD",
+        "rounding": "public values rounded to 4 decimals; recurrences use unrounded values",
+        "source": "src/strategy/historical-indicators.js",
+        "formulaVersion": "fayo-historical-v1",
+        "license": "repository-local implementation; no third-party code copied",
+        "tradingAuthority": false,
+        "id": "fayo.volume-ratio.prior5.v1",
+        "field": "volumeRatio",
+        "label": "量比（此前五根日线）",
+        "aliases": [
+          "volumeRatio"
+        ],
+        "parameters": {
+          "period": 5
+        },
+        "warmupBars": 6,
+        "family": "volume",
+        "seed": "five preceding bars",
+        "formula": "V[t] / mean(V[t-5:t-1]); previous mean=0: null",
+        "caveat": "daily volume statistic, not precise same-time intraday volume ratio or institutional flow"
+      },
+      {
+        "input": "oldest-to-newest daily OHLCV",
+        "unit": "boolean",
+        "adjustment": "caller-declared; never mix adjusted and unadjusted bars",
+        "availability": "after the input bar closes and all source inputs become available; no intrabar certification",
+        "missing": "invalid OHLCV or explicit incomplete bar rejects the series; absent warmup returns null",
+        "datePolicy": "all dates absent: legacy positional research only; otherwise valid strictly increasing YYYY-MM-DD",
+        "rounding": "public values rounded to 4 decimals; recurrences use unrounded values",
+        "source": "src/strategy/historical-indicators.js",
+        "formulaVersion": "fayo-historical-v1",
+        "license": "repository-local implementation; no third-party code copied",
+        "tradingAuthority": false,
+        "id": "fayo.breakout.close-prior20.v1",
+        "field": "breakout20",
+        "label": "此前20根收盘突破",
+        "aliases": [
+          "breakout20"
+        ],
+        "parameters": {
+          "period": 20
+        },
+        "warmupBars": 21,
+        "family": "structure",
+        "seed": "20 preceding closes",
+        "formula": "C[t]>max(C[t-20:t-1]); before 21 bars: false (legacy output)",
+        "caveat": "strictly prior CLOSE maximum, not Donchian HIGH; false before warmup does not prove a failed condition"
+      }
+    ],
+    "limitations": [
+      "no provider-formula equivalence certified",
+      "legacy undated bars have no point-in-time certification",
+      "source SHA belongs to the release manifest; formula fingerprint is not a source SHA"
+    ],
+    "fingerprint": "a71233bfc30d85ba5b4cadc2bd5e06e3ffbf979b25f733df44bb767028ec650c"
+  },
+  "competition": {
+    "schemaVersion": 1,
+    "status": "not-evaluated",
+    "groups": [],
+    "exclusions": {},
+    "commonSamples": 0,
+    "source": "first-server-receipt-workspace-evidence",
+    "asOf": 1796957700000,
+    "reason": "四策略缺少同版本、时点、成本、环境及已成熟可核验的共同样本",
+    "limitations": [
+      "所有数值是共同候选的纸面暴露估计，不是账户净值",
+      "未知不按失败或零收益填入；不同版本与环境分别比较",
+      "重叠持有区间不构成独立收益观测，排名不触发生产调权"
+    ],
+    "researchOnly": true,
+    "canTrade": false,
+    "canNotify": false,
+    "productionWeightsChanged": false,
+    "autoPromotion": false
+  },
+  "fusion": {
+    "schemaVersion": 1,
+    "status": "not-evaluated",
+    "groups": [],
+    "exclusions": {},
+    "reason": "缺少四策略共同成熟样本",
+    "promotion": "never",
+    "limitations": [
+      "融合及消融使用相同候选与现金分母；不选择最优变体",
+      "常数信号或收益的相关系数未知；重叠样本不用于显著性声明",
+      "八种门槛/消融变体及一种等权融合均须计入后续试验披露，不变更生产四策略",
+      "等权融合沿用单位暴露成本按权重分配，不冒充真实组合撮合或最小手续费优化"
+    ],
+    "researchOnly": true,
+    "canTrade": false,
+    "canNotify": false,
+    "productionWeightsChanged": false,
+    "autoPromotion": false
+  },
+  "expectation": {
+    "researchOnly": true,
+    "canTrade": false,
+    "canNotify": false,
+    "productionWeightsChanged": false,
+    "autoPromotion": false,
+    "settlements": {
+      "schemaVersion": 1,
+      "status": "not-evaluated",
+      "source": "separate-settlement-sources",
+      "reason": "尚无可核对费用、成本基数及结算回执的模拟成交",
+      "n": 0,
+      "mean": null,
+      "winRatePct": null,
+      "averageWin": null,
+      "averageLoss": null,
+      "payoff": null,
+      "lossCount": 0,
+      "flatCount": 0,
+      "minimum": null,
+      "maximum": null,
+      "tailMean5Pct": null,
+      "tailCount": 0,
+      "units": "percentage-points-per-observation",
+      "realizedAmount": 0,
+      "costBasisAmount": 0,
+      "weightedNetReturnPct": null,
+      "aggregationStatus": "homogeneous",
+      "totalVerifiedSettlements": 0,
+      "groups": [],
+      "distinctSymbols": 0,
+      "excluded": {},
+      "brokerVerified": false,
+      "limitations": [
+        "模拟结算、本人申报对账与信号纸面标签分源，不能合并为券商认证实盘业绩",
+        "按结算事件去重；未平仓收益不填零",
+        "聚合成交存在同股、同期及仓位依赖，不把逐笔数量当作独立样本"
+      ],
+      "researchOnly": true,
+      "canTrade": false,
+      "canNotify": false,
+      "productionWeightsChanged": false,
+      "autoPromotion": false
+    },
+    "paperSignals": {
+      "schemaVersion": 1,
+      "status": "not-evaluated",
+      "source": "mature-common-candidate-labels",
+      "groups": [],
+      "meaning": "候选纸面净成本收益，包含被拒绝机会；不与结算收益相加",
+      "researchOnly": true,
+      "canTrade": false,
+      "canNotify": false,
+      "productionWeightsChanged": false,
+      "autoPromotion": false
+    }
+  },
+  "benchmarks": {
+    "schemaVersion": 1,
+    "status": "not-evaluated",
+    "reason": "运行诊断以复用原账本比较同窗现金、指数代理、冻结等权和买入持有",
+    "researchOnly": true,
+    "canTrade": false,
+    "canNotify": false,
+    "productionWeightsChanged": false,
+    "autoPromotion": false
+  },
+  "robustness": {
+    "schemaVersion": 1,
+    "status": "not-evaluated",
+    "reason": "运行诊断以执行有界参数、权重、时延、成本及流动性扰动",
+    "researchOnly": true,
+    "canTrade": false,
+    "canNotify": false,
+    "productionWeightsChanged": false,
+    "autoPromotion": false
+  },
+  "overfitting": {
+    "schemaVersion": 1,
+    "status": "not-evaluated",
+    "budget": {
+      "schemaVersion": 1,
+      "status": "not-evaluated",
+      "reason": "全局研究试验预算协议无效",
+      "researchOnly": true,
+      "canTrade": false,
+      "canNotify": false,
+      "productionWeightsChanged": false,
+      "autoPromotion": false
+    },
+    "dsr": {
+      "schemaVersion": 1,
+      "status": "not-evaluated",
+      "reason": "需要全部历史尝试的同期非重叠收益矩阵、有效独立试验数及已消费试验披露",
+      "researchOnly": true,
+      "canTrade": false,
+      "canNotify": false,
+      "productionWeightsChanged": false,
+      "autoPromotion": false
+    },
+    "pbo": {
+      "schemaVersion": 1,
+      "status": "not-evaluated",
+      "reason": "需要全部历史尝试的同期非重叠收益矩阵、有效独立试验数及已消费试验披露",
+      "researchOnly": true,
+      "canTrade": false,
+      "canNotify": false,
+      "productionWeightsChanged": false,
+      "autoPromotion": false
+    },
+    "bootstrap": {
+      "schemaVersion": 1,
+      "status": "not-evaluated",
+      "reason": "需要全部历史尝试的同期非重叠收益矩阵、有效独立试验数及已消费试验披露",
+      "researchOnly": true,
+      "canTrade": false,
+      "canNotify": false,
+      "productionWeightsChanged": false,
+      "autoPromotion": false
+    },
+    "researchOnly": true,
+    "canTrade": false,
+    "canNotify": false,
+    "productionWeightsChanged": false,
+    "autoPromotion": false
+  },
+  "diagnostics": {
+    "schemaVersion": 1,
+    "status": "not-evaluated",
+    "reason": "尚未运行或持久化因果及指标路径诊断",
+    "researchOnly": true,
+    "canTrade": false,
+    "canNotify": false,
+    "productionWeightsChanged": false,
+    "autoPromotion": false
+  },
+  "inputSummary": {
+    "source": "workspace-first-server-receipt",
+    "events": 0,
+    "rows": 0,
+    "commonCandidates": 0,
+    "sourceExclusions": {
+      "testEvents": 0,
+      "testBars": 0,
+      "testSystems": 0,
+      "testBenchmarks": 0
+    },
+    "historyAvailable": false,
+    "costModel": {
+      "feeBps": 8,
+      "slippageBps": 10,
+      "sellTaxBps": 5
+    }
+  },
+  "researchOnly": true,
+  "canTrade": false,
+  "canNotify": false,
+  "productionWeightsChanged": false,
+  "autoPromotion": false
+}

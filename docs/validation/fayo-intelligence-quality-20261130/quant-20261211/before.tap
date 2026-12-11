@@ -1,0 +1,49 @@
+✖ F01 missing or inherited calendar slots cannot interrupt or supply placebo dates (3.899392ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 70.03726
+
+✖ failing tests:
+
+test at V6_BO/tests/research-stage4-validation-boundaries.test.js:19:1
+✖ F01 missing or inherited calendar slots cannot interrupt or supply placebo dates (3.899392ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   coverage: {
+  +     events: 1,
+  +     placed: 1,
+  +     skipped: 0
+  +   },
+  +   pseudo: [
+  +     {
+  +       causalityNote: '伪事件仅用于零假设分布，不得混入真实事件结果',
+  +       originalDay: '2026-01-09',
+  +       pseudoDay: '2026-01-14',
+  +       shiftDays: 5
+  +     }
+  +   ],
+  +   skipped: [],
+  +   status: 'ok'
+  -   reason: 'invalid-input',
+  -   status: 'unknown'
+    }
+  
+      at TestContext.<anonymous> (/workspace/v6-stock-system/V6_BO/tests/research-stage4-validation-boundaries.test.js:26:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { status: 'ok', pseudo: [ [Object] ], skipped: [], coverage: { events: 1, placed: 1, skipped: 0 } },
+    expected: { status: 'unknown', reason: 'invalid-input' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
