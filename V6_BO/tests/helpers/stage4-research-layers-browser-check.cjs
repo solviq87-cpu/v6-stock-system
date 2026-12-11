@@ -76,15 +76,23 @@ function bounded(p){let timer;return Promise.race([p,new Promise((_,reject)=>{ti
    const oldRequested=page.waitForRequest(r=>new URL(r.url()).pathname==='/api/research/workspace'&&r.method()==='GET'&&new URL(r.url()).searchParams.get('runId')===event.hash);
    const oldRead=page.evaluate(async runId=>{const r=await fetch('/api/research/workspace?runId='+runId,{headers:{Authorization:'Bearer '+localStorage.getItem('qd_device')}});if(!r.ok)throw Error('isolated concurrent read failed');return r.json();},event.hash);
    oldRead.catch(()=>{}); // Observed below; avoid an unhandled rejection during failed-page cleanup.
+   // Arm the unchanged HTTP response deadline at actual request dispatch.
+   // Playwright's click retains its own unchanged action deadline. A transparent
+   // route arms the listener before the request continues, without holding,
+   // fetching, replacing or manufacturing the latest response body.
+   let latest,markLatest;const latestStarted=new Promise(resolve=>{markLatest=resolve;}),latestPattern=/\/api\/research\/workspace(?:\?.*)?$/;
+   await page.route(latestPattern,route=>{
+    if(route.request().method()!=='GET'||new URL(route.request().url()).searchParams.has('runId'))return route.fallback();
+    latest=pending('/api/research/workspace','GET',r=>!new URL(r.url()).searchParams.has('runId'));
+    latest.catch(()=>{});markLatest();return route.fallback();
+   });
    try{
     await oldRequested;
-    const latest=pending('/api/research/workspace','GET',r=>!new URL(r.url()).searchParams.has('runId'));
-    const latestRequested=page.waitForRequest(r=>new URL(r.url()).pathname==='/api/research/workspace'&&r.method()==='GET'&&!new URL(r.url()).searchParams.has('runId'));
-    await Promise.all([latestRequested,page.getByRole('button',{name:'返回最新版本',exact:true}).click()]);releaseOldRead();
+    await Promise.all([bounded(latestStarted).then(()=>releaseOldRead()),page.getByRole('button',{name:'返回最新版本',exact:true}).click()]);
     const latestBody=await(await latest).json();await settled();assert.equal(latestBody.result.selectedRun.id,second.hash);
     assert.equal((await oldRead).result.selectedRun.id,event.hash,'the concurrent original response retains its old run identity');
     await page.getByRole('heading',{name:'合成后续版本 600000',exact:true}).waitFor();assert.equal(await page.getByText('事实、计算与研究推断',{exact:true}).count(),0);
-   }finally{releaseOldRead();await page.unroute(oldReadPattern);}
+   }finally{releaseOldRead();await page.unroute(latestPattern);await page.unroute(oldReadPattern);}
    await page.getByRole('button',{name:'为什么入选？',exact:true}).click();const last=pending('/api/research/evidence-workbench','POST');await page.getByRole('button',{name:'明确调用已授权模型',exact:true}).click();await last;await page.getByText('事实、计算与研究推断',{exact:true}).waitFor();
    const cutoff=new Date(d.asOf+28800000).toISOString().slice(0,16),cutoffValue=Date.parse(cutoff+':00+08:00'),cutoffRead=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/research/workspace'&&new URL(r.url()).searchParams.get('asOf')===String(cutoffValue));
    await page.getByLabel('历史时点 · 北京时间',{exact:true}).fill(cutoff);const cutoffBody=await(await cutoffRead).json();await settled();assert.equal(cutoffBody.result.asOf,cutoffValue);assert.equal(await page.getByText('事实、计算与研究推断',{exact:true}).count(),0,'explicit cutoff change cannot retain the prior result');
