@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "kind": "independent-fixed-scenario-arithmetic-and-disposition-projection",
+  "resultSha256": "7bdaeeae2b3ed80b0a44662aa7963e64562e71ac219cbbc66b691216cf4cc20a",
+  "resultFingerprint": "c379ab5620d5af1b6b59dc2b3c128fc344bce95fcfca03f2e9d7b6653b516306",
+  "independentScriptSha256": "47120a668039a7d959e15683a8f14960aa0392cf05f4350341b561dd03d7a559",
+  "status": "matched",
+  "mismatchCount": 0,
+  "checkedCases": 5,
+  "caseChecks": [
+    {
+      "case": "one-risk",
+      "submitted": 5001,
+      "terminalQueueSlots": 201,
+      "dispositions": {
+        "syntheticSinkAccepted": 201,
+        "queueNotDispatched": 4800,
+        "unknownTransportOutcome": 0,
+        "expiryBlockedBeforeTransport": 0,
+        "unclassified": 0
+      },
+      "realReceiverConfirmation": {
+        "state": "not-applicable",
+        "count": null
+      },
+      "matched": true
+    },
+    {
+      "case": "twenty-risk",
+      "submitted": 5020,
+      "terminalQueueSlots": 201,
+      "dispositions": {
+        "syntheticSinkAccepted": 201,
+        "queueNotDispatched": 4819,
+        "unknownTransportOutcome": 0,
+        "expiryBlockedBeforeTransport": 0,
+        "unclassified": 0
+      },
+      "realReceiverConfirmation": {
+        "state": "not-applicable",
+        "count": null
+      },
+      "matched": true
+    },
+    {
+      "case": "duplicate-payload",
+      "submitted": 5001,
+      "terminalQueueSlots": 201,
+      "dispositions": {
+        "syntheticSinkAccepted": 201,
+        "queueNotDispatched": 4800,
+        "unknownTransportOutcome": 0,
+        "expiryBlockedBeforeTransport": 0,
+        "unclassified": 0
+      },
+      "realReceiverConfirmation": {
+        "state": "not-applicable",
+        "count": null
+      },
+      "matched": true
+    },
+    {
+      "case": "hung-active-expired-risk",
+      "submitted": 5001,
+      "terminalQueueSlots": 201,
+      "dispositions": {
+        "syntheticSinkAccepted": 199,
+        "queueNotDispatched": 4800,
+        "unknownTransportOutcome": 1,
+        "expiryBlockedBeforeTransport": 1,
+        "unclassified": 0
+      },
+      "realReceiverConfirmation": {
+        "state": "not-applicable",
+        "count": null
+      },
+      "matched": true
+    },
+    {
+      "case": "rate-limited-active",
+      "submitted": 5001,
+      "terminalQueueSlots": 201,
+      "dispositions": {
+        "syntheticSinkAccepted": 201,
+        "queueNotDispatched": 4800,
+        "unknownTransportOutcome": 0,
+        "expiryBlockedBeforeTransport": 0,
+        "unclassified": 0
+      },
+      "realReceiverConfirmation": {
+        "state": "not-applicable",
+        "count": null
+      },
+      "matched": true
+    }
+  ],
+  "interpretation": "All times are virtual; synthetic sink success is not external delivery. State counts derive from stored callback/queue/guard observations, no queue rerun.",
+  "canNotify": false,
+  "canTrade": false
+}
