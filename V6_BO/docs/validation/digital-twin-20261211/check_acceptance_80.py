@@ -170,7 +170,15 @@ def validate(data):
         for path_key, hash_key in [('receiptPath', 'receiptSha256'), ('checkPath', 'checkSha256')]:
             assert hashlib.sha256((REPO / version[path_key]).read_bytes()).hexdigest() == version[hash_key]
         for name, expected in check['files'].items():
-            assert hashlib.sha256((HERE / name).read_bytes()).hexdigest() == expected
+            historical_doc = version.get('historicalMutableDocuments', {}).get(name)
+            if historical_doc:
+                # RUNBOOK is an evolving continuation index, not an immutable
+                # runtime result. Preserve the old receipt's exact Git bytes.
+                assert name == 'RUNBOOK.md' and historical_doc['sha256'] == expected
+                raw = subprocess.check_output(['git', 'show', historical_doc['commit'] + ':' + str((HERE / name).relative_to(REPO))], cwd=REPO)
+            else:
+                raw = (HERE / name).read_bytes()
+            assert hashlib.sha256(raw).hexdigest() == expected
         for key in ['sourceBaseCommit', 'sourceFiles', 'sourceBytes', 'sourceFingerprint']:
             assert version[key] == receipt[key]
         assert check['sourceFingerprint'] == version['sourceFingerprint']
@@ -273,6 +281,88 @@ def validate(data):
             assert hashlib.sha256(raw).hexdigest() == expected
         for field in ['stdout', 'stderr']:
             assert hashlib.sha256((REPO / receipt[field]['path']).read_bytes()).hexdigest() == receipt[field]['sha256']
+    inherited_rules = data.get('executionRulesInheritance')
+    if inherited_rules:
+        for artifact in inherited_rules['bindings']:
+            raw = (REPO / artifact['path']).read_bytes()
+            assert hashlib.sha256(raw).hexdigest() == artifact['sha256']
+        proc = subprocess.run([sys.executable, str(HERE / 'execution-rules-inherited.py'), '--check'], cwd=REPO, text=True, capture_output=True)
+        assert proc.returncode == 0, proc.stderr
+        proof = json.loads(proc.stdout)
+        assert proof['status'] == 'fixed-Git-and-saved-CI-bindings-matched'
+        assert proof['newNodeRuns'] == proof['newAccountOrTradingRuns'] == proof['newExperiments'] == 0
+        original = json.loads((HERE / 'execution-rules-inherited.json').read_text())
+        assert original['testedCommit'] == inherited_rules['testedCommit']
+        assert len(original['testBindings']) == inherited_rules['testFiles'] == 18
+        assert len(original['sourceBindings']) == inherited_rules['sourceFiles'] == 18
+        assert original['ci']['selectedLiteralTitles'] == inherited_rules['inheritedPassTitles'] == 122
+        assert original['newNodeRuns'] == original['newMarketCalculations'] == original['newAccountOrTradingRuns'] == 0
+        assert original['realFillCertified'] is original['fullSecuritiesCoverageCertified'] is original['thousandLimitScenarioCertified'] is False
+    ablation = data.get('nativeSubconditionAblation')
+    if ablation:
+        for artifact in ablation['bindings']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        plan, result, receipt, independent, independent_run, verification = [
+            json.loads((HERE / ('native-subcondition-ablation-baseline-' + name + '.json')).read_text())
+            for name in ['plan', 'result', 'run-receipt', 'independent', 'independent-run', 'verification']]
+        # The three implementation files belong to the actual historical run.
+        # A later lawful core edit is not damage to that immutable experiment.
+        historical_core = {'V6_BO/myrules.js', 'V6_BO/analysis.js', 'V6_BO/src/core/native-pattern-receipt.js'}
+        assert plan['executionGitCommit'] == receipt['executionGitCommit'] == ablation['executionGitCommit']
+        for artifact in plan['bindings'] + receipt['artifacts']:
+            raw = (subprocess.check_output(['git', 'show', plan['executionGitCommit'] + ':' + artifact['path']], cwd=REPO)
+                   if artifact['path'] in historical_core else (REPO / artifact['path']).read_bytes())
+            assert len(raw) == artifact['bytes'] and hashlib.sha256(raw).hexdigest() == artifact['sha256'], artifact['path']
+        assert {x['path'] for x in plan['bindings'] if x['path'] in historical_core} == historical_core
+        assert json.loads((REPO / result['stdout']['path']).read_text()) == result['actual']
+        assert json.loads((REPO / independent_run['stdout']['path']).read_text()) == independent_run['actual']
+        assert result['exitCode'] == independent_run['exitCode'] == verification['exitCode'] == 0
+        assert independent['state'] == ablation['independentState'] == 'matched' and independent['differences'] == []
+        for name, hash_key in [('result', 'resultSha256'), ('plan', 'planSha256')]:
+            assert hashlib.sha256((HERE / ('native-subcondition-ablation-baseline-' + name + '.json')).read_bytes()).hexdigest() == independent[hash_key]
+        actual = result['actual']
+        assert [x['counts']['pass'] for x in actual['summaries']] == ablation['variantPassCounts'] == [6, 2, 58, 34]
+        assert [x['transitions']['new-match'] for x in actual['summaries']] == ablation['newMatchCounts'] == [6, 2, 26, 2]
+        assert actual['inherited']['qualification'] == {'volumeKnown': 59, 'volumeUnknown': 61, 'glueKnown': 60, 'glueUnknown': 60, 'maskChanged': False}
+        assert actual['inherited']['labels']['uniqueLabelCount'] == ablation['labelsReused'] == 600
+        assert actual['inherited']['labels']['newLabelsComputed'] == actual['oldFiveTargetDefinitionCalls'] == actual['formalStrategyCalls'] == 0
+        assert actual['source']['firstKnownAt'] == 1796043917596
+        assert plan['counterfactualOnly'] is True and plan['formalFactorChanged'] is False
+        assert receipt['oldBaselineCalls'] == receipt['newPriceLabelCalculations'] == receipt['formalTrainingRuns'] == receipt['independentMatureFormalEffectSamples'] == 0
+        assert independent['variantStateComparisons'] == ablation['variantStateComparisons'] == 480
+        assert independent['eligibleVariantComparisons'] == 238 and independent['unknownMaskComparisons'] == 242
+        assert verification['independentState'] == 'matched' and verification['independentDifferences'] == 0
+    fee_boundary = data.get('feeCashBoundary')
+    if fee_boundary:
+        for artifact in fee_boundary['bindings']:
+            assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+        plan, result, receipt, review, publication = [json.loads((HERE / name).read_text()) for name in [
+            'fee-cash-boundary-baseline-plan.json', 'fee-cash-boundary-baseline-result.json',
+            'fee-cash-boundary-baseline-run-receipt.json', 'fee-cash-boundary-review.json', 'fee-cash-boundary-publication.json']]
+        for artifact in receipt['artifacts'] + publication['artifacts']:
+            raw = (REPO / artifact['path']).read_bytes()
+            assert len(raw) == artifact['bytes'] and hashlib.sha256(raw).hexdigest() == artifact['sha256']
+        assert plan['sourceCommit'] == result['sourceCommit'] == fee_boundary['sourceCommit']
+        for source in result['actual']['loadedSources']:
+            raw = subprocess.check_output(['git', 'show', plan['sourceCommit'] + ':' + source['path']], cwd=REPO)
+            assert len(raw) == source['bytes'] and hashlib.sha256(raw).hexdigest() == source['sha256']
+        assert result['exitCode'] == fee_boundary['collectionExitCode'] == 0 and result['timedOut'] is False
+        actual = result['actual']
+        assert actual['calls'] == fee_boundary['actualApiCalls'] == {'native': 1, 'positionLedger': 1}
+        assert actual['admission']['feeSchedules']['accepted'] is actual['admission']['nativeConfig']['accepted'] is True
+        native, ledger = actual['cases']
+        assert native['id'] == 'native' and native['returned'] is True
+        assert native['finalCash'] == 0 and native['feesPaid'] == 2000 and native['cashConservationMatches'] is True
+        assert native['positions'] == [{'symbol': '600001', 'quantity': 100, 'costBasis': 3000}]
+        assert len([x for x in native['orders'] if x['side'] == 'sell' and x['status'] == 'blocked']) == fee_boundary['nativeBlockedExitSessions'] == 11
+        assert ledger['id'] == 'position-ledger' and ledger['returned'] is False
+        assert ledger['error']['message'] == fee_boundary['ledgerError'] == '前日净值风控输入无效'
+        for field in ['positionLedgerFinalCash', 'positionLedgerFinalPositions', 'positionLedgerFinalFees', 'positionLedgerFinalReturns']:
+            assert review[field] is fee_boundary[field] is None
+        assert review['negativeCashReportObserved'] is review['defaultFeeOrProductionBugCertified'] is review['errorStackCaptured'] is False
+        assert result['sourceFilesUnchanged'] is True and result['newRealAccountWrites'] == 0
+        assert publication['businessDisposition'] == 'native-returned-position-ledger-threw'
+        assert receipt['normalControlRuns'] == publication['newOriginalApiCallsAfterGroup'] == 0
     risk_patterns = data.get('riskPatternStudy')
     if risk_patterns:
         for artifact in risk_patterns['bindings']:
@@ -602,6 +692,24 @@ def render(data):
                 '一次9控制确认：' + '、'.join(fourth['nativeAudit']['counterexamples']) + '。' + fourth['nativeAudit']['interpretation'], '',
                 'C原研究owner/root接续最低修复审查：保留原23:59:59.999上海截点、合法22/23点收件、legacy/gap与独立GPT/Python通道；不把日线截点改15点，不一刀切抑制独立通道。692文件只认证已列源码范围，未列间接依赖不冒运行时全闭包认证。', '',
                 '本投影只核文件/来源hash、public指纹与已保存stdout/Git；不访问私有runtime、不重跑形态公式、扫描或native入口，不改正式策略。']
+    rules = data.get('executionRulesInheritance')
+    if rules:
+        out += ['', '## 原36/39及12/13：继承已有成交规则', '',
+                '固定e10的' + str(rules['testFiles']) + '份测试、' + str(rules['sourceFiles']) + '份源码与' + str(rules['inheritedPassTitles']) + '个原CI literal通过标题，只有只读继承、没有新增交易或行情实验。', '',
+                rules['meaning'], '',
+                '原现代权威服务、四策略独立账户与legacy paper-replay必须分开；日线夹限价/滑点参数、前日量参与率、no-limit保守拒绝都不代表真实撮合。原12/13全市场涨跌停及原36全证券类型仍未验收。']
+    ablation = data.get('nativeSubconditionAblation')
+    if ablation:
+        out += ['', '## 原46/48/49：四个固定价量子条件反事实', '',
+                '只沿旧倍量/粘合资格和同600标签，四变体通过数' + '/'.join(str(x) for x in ablation['variantPassCounts']) + '，新增匹配' + '/'.join(str(x) for x in ablation['newMatchCounts']) + '；独立480状态核验matched、差异0，未知门禁不放宽。', '',
+                ablation['meaning'], '',
+                '本canonical只读核验将myrules.js、analysis.js、native-pattern-receipt.js从原plan.executionGitCommit `' + ablation['executionGitCommit'] + '`读取；后续合法core更改不等于旧研究损坏。其余原工具/产物按当前位置不可变哈希核验，不修改旧工具或回执，也不重算形态/标签。']
+    fee = data.get('feeCashBoundary')
+    if fee:
+        out += ['', '## 原36/39：非常规已准入费用边界', '',
+                '采集child退出0；原native与position ledger各调用1次，业务结局不同。native现金0、持仓100/成本3000、费用2000，11次拒绝透支退出；position ledger抛“' + fee['ledgerError'] + '”，最终现金/仓位/费用/收益均unknown/null。', '',
+                fee['meaning'], '',
+                '没有观察到最终负现金，拒绝返回可能是保护，不认定默认费用或生产bug。原stack未采，原完整实际返回报告私有保留；公开仅现金/订单/费用投影，无重试、正常费重复对照或收益发布。风险形态原独立Fraction退出1仍完整保留，不被本次登记/只读校验洗成成功。']
     out += ['', '## 执行与安全约束', '']
     out.extend('- ' + x for x in data['executionRules'])
     out += ['', '全部继承的安全约束：', '']
