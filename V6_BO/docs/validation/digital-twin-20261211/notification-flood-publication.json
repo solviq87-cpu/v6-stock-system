@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "kind": "read-only-independent-arithmetic-and-Chinese-projection",
+  "command": "python3 V6_BO/tests/helpers/deny-network-connect.py python3 V6_BO/docs/validation/digital-twin-20261211/verify-notification-flood.py",
+  "exitCode": 0,
+  "queueSimulationsExecuted": 0,
+  "files": {
+    "notification-flood-independent.json": "9d84415528a4daa76ff2cee913296935c000e8cd1cea1316fd7fa6b18bcdd75e",
+    "verify-notification-flood.py": "47120a668039a7d959e15683a8f14960aa0392cf05f4350341b561dd03d7a559",
+    "NOTIFICATION_FLOOD.md": "3a76502167f29d0319ad1855034459aceda1b347998d0cc9b27f9a6c77823750"
+  },
+  "canNotify": false,
+  "canTrade": false
+}
