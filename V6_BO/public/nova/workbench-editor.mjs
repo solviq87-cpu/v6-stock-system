@@ -6,11 +6,11 @@ import {CARD_DEFINITIONS,defaultLayout,changeLayout,readLayout,saveLayout,valida
 export function createWorkbenchEditor({host,renderCard,signal,notify=()=>{},layoutProfile='b',storage,storageKey,defaultLayoutFactory}){
  const profile=['a','b','c'].includes(layoutProfile)?layoutProfile:'b',key=storageKey||LAYOUT_KEY+':'+profile;
  const defaults=()=>validateLayout(defaultLayoutFactory?.())||defaultLayout(profile);
- let layout=defaults(),editing=false,dirty=false,gesture=null,localDraft=false,priorityId=null;
+ let layout=defaults(),editing=false,dirty=false,gesture=null,localDraft=false,priorityId=null,stopped=false;
  const nodes=new Map(),definitions=new Map(CARD_DEFINITIONS.map(d=>[d.id,d]));
- const live=()=>!signal?.aborted;
+ const live=()=>!stopped&&!signal?.aborted;
  try{storage=storage??globalThis.localStorage;const saved=readLayout(storage.getItem(key));if(saved){layout=saved;localDraft=true;}}catch{notify('浏览器未允许读取布局；使用默认布局。');}
- function restoreFocus(id,action){queueMicrotask(()=>nodes.get(id)?.querySelector(`[data-action="${action}"]`)?.focus());}
+ function restoreFocus(id,action){queueMicrotask(()=>{if(live())nodes.get(id)?.querySelector(`[data-action="${action}"]`)?.focus();});}
  function apply(action){
   if(!live())return false;const next=action?.type==='reset'?defaults():changeLayout(layout,action);if(!next)return false;
   layout=next;dirty=true;paint();return true;
@@ -30,7 +30,7 @@ export function createWorkbenchEditor({host,renderCard,signal,notify=()=>{},layo
   return h('div',{class:'editor-tools'},drag,
    act('上移','up',()=>{if(apply({type:'move',id,to:index-1}))restoreFocus(id,'up');},{disabled:index===0}),
    act('下移','down',()=>{if(apply({type:'move',id,to:index+1}))restoreFocus(id,'down');},{disabled:index===layout.cards.length-1}),size,resize,
-   act('重建卡片','regenerate',()=>{rebuild(id);notify('已从原组件定义重建 '+def.label+'；业务数据与其他卡片未改动。');restoreFocus(id,'regenerate');}),
+   act('重建卡片','regenerate',()=>{if(rebuild(id)){notify('已从原组件定义重建 '+def.label+'；业务数据与其他卡片未改动。');restoreFocus(id,'regenerate');}}),
    !def.required?act('替换','replace',()=>openCatalog(id)):null,
    !def.required?act('移除','remove',()=>{apply({type:'remove',id});notify(def.label+'已移除，可从卡片库恢复。');host.querySelector('[data-action=drag]')?.focus();}):h('span',{class:'help-text'},'风险卡固定保留'));
  }
@@ -39,6 +39,7 @@ export function createWorkbenchEditor({host,renderCard,signal,notify=()=>{},layo
   const slot=h('div',{class:'editor-slot'});node.append(slot);nodes.set(id,node);return node;
  }
  function paint(){
+  if(!live())return;
   const ordered=priorityId?[...layout.cards.filter(c=>c.id===priorityId),...layout.cards.filter(c=>c.id!==priorityId)]:layout.cards;
   const visible=new Set(layout.cards.map(c=>c.id));
   for(const [id,node] of nodes)if(!visible.has(id))node.remove();
@@ -51,20 +52,26 @@ export function createWorkbenchEditor({host,renderCard,signal,notify=()=>{},layo
   for(const [i,c]of ordered.entries()){const node=nodes.get(c.id),before=host.children[i];if(before!==node){if(host.moveBefore&&node.isConnected)host.moveBefore(node,before||null);else host.insertBefore(node,before||null);}}
   host.dispatchEvent(new CustomEvent('layoutchange',{detail:{dirty,editing}}));
  }
+ function dispose(node){try{node.dispose?.();}catch{notify('卡片清理未完成；其他展示组件继续清理。');}}
  function rebuild(id){
-  const old=nodes.get(id);if(!old)return;old.dispose?.();
-  const next=renderCard(definitions.get(id));next.dataset.cardId=id;next.dataset.w=old.dataset.w;next.dataset.h=old.dataset.h;
-  next.append(h('div',{class:'editor-slot'}));old.replaceWith(next);nodes.set(id,next);paint();
+  const old=nodes.get(id);if(!live()||!old||!layout.cards.some(c=>c.id===id))return false;
+  let next;
+  try{next=renderCard(definitions.get(id));if(!next||next.nodeType!==1||next===host||next.contains(host)||next!==old&&next.isConnected)throw Error('Invalid card renderer');}
+  catch{notify('卡片重建失败，保留原组件及输入；请稍后重试。');return false;}
+  if(next===old)return true;
+  next.dataset.cardId=id;next.dataset.w=old.dataset.w;next.dataset.h=old.dataset.h;
+  next.append(h('div',{class:'editor-slot'}));old.replaceWith(next);nodes.set(id,next);dispose(old);paint();return true;
  }
  let catalog=null;
  function openCatalog(replaceId=null){
+  if(!live())return;const previous=document.activeElement;let selected=null;
   catalog?.remove();const title=replaceId?'替换卡片':'卡片库';
   const close=()=>{const current=catalog;if(current){current.close();current.remove();if(catalog===current)catalog=null;}};
   const items=CARD_DEFINITIONS.filter(d=>!layout.cards.some(c=>c.id===d.id));
   catalog=h('dialog',{class:'dialog','aria-label':title},h('header',{},h('h2',{},title),h('button',{type:'button',onClick:close,'aria-label':'关闭卡片库'},'关闭')),
    h('p',{class:'help-text'},'每类卡片独立维护，布局只保存组件身份与尺寸。'),
-   items.length?items.map(def=>h('div',{class:'catalog-row'},h('div',{},h('strong',{},def.label),h('p',{},def.kind)),h('button',{type:'button',onClick:()=>{apply(replaceId?{type:'replace',id:replaceId,with:def.id}:{type:'add',id:def.id});close();notify('已'+(replaceId?'替换':'添加')+def.label);}},replaceId?'替换为此卡片':'添加卡片'))):h('p',{},'全部卡片已在工作台。可先移除非风险卡，再添加或替换。'));
-  const current=catalog;document.body.append(current);current.addEventListener('close',()=>{current.remove();if(catalog===current)catalog=null;},{once:true});current.showModal();
+   items.length?items.map(def=>h('div',{class:'catalog-row'},h('div',{},h('strong',{},def.label),h('p',{},def.kind)),h('button',{type:'button',onClick:()=>{if(apply(replaceId?{type:'replace',id:replaceId,with:def.id}:{type:'add',id:def.id})){selected=def.id;close();notify('已'+(replaceId?'替换':'添加')+def.label);}}},replaceId?'替换为此卡片':'添加卡片'))):h('p',{},'全部卡片已在工作台。可先移除非风险卡，再添加或替换。'));
+  const current=catalog;document.body.append(current);current.addEventListener('close',()=>{current.remove();if(catalog===current)catalog=null;queueMicrotask(()=>{if(!live())return;const card=nodes.get(selected),target=card?.querySelector('[data-action=replace]')||card?.querySelector('button,input,select,a[href],summary')||card||previous;if(target?.isConnected){if(target===card&&!target.hasAttribute('tabindex'))target.tabIndex=-1;target.focus();}});},{once:true});current.showModal();
  }
  function begin(e,id,type){
   if(!editing||!live()||e.button!==0)return;e.preventDefault();finish(false);
@@ -97,12 +104,12 @@ export function createWorkbenchEditor({host,renderCard,signal,notify=()=>{},layo
  }
  const up=()=>finish(true),cancel=()=>finish(false),escape=e=>{if(e.key==='Escape')cancel();};
  window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',cancel);window.addEventListener('keydown',escape);
- const stop=()=>{cancel();for(const node of nodes.values())node.dispose?.();catalog?.remove();window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',cancel);window.removeEventListener('keydown',escape);};signal?.addEventListener('abort',stop,{once:true});
- paint();
- return {get layout(){return structuredClone(layout);},get dirty(){return dirty;},get editing(){return editing;},get localDraft(){return localDraft;},setEditing(v){cancel();editing=!!v;paint();},add:()=>openCatalog(),apply,rebuild,
+ const stop=()=>{if(stopped)return;stopped=true;cancel();for(const node of nodes.values())dispose(node);catalog?.remove();window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',cancel);window.removeEventListener('keydown',escape);};signal?.addEventListener('abort',stop,{once:true});
+ if(signal?.aborted)stop();else paint();
+ return {get layout(){return structuredClone(layout);},get dirty(){return dirty;},get editing(){return editing;},get localDraft(){return localDraft;},setEditing(v){if(!live())return false;cancel();editing=!!v;paint();return true;},add:()=>openCatalog(),apply,rebuild,
  setPriority(id){const next=definitions.has(id)?id:null;if(!live()||next===priorityId)return;priorityId=next;paint();},
  acceptLayout(value){const next=validateLayout(value);if(!live()||!next)return false;cancel();layout=next;dirty=false;localDraft=false;saveLayout(storage,layout,key);paint();return true;},
- markSaved(value){const safe=validateLayout(value);if(!safe||JSON.stringify(safe)!==JSON.stringify(layout))return false;dirty=false;localDraft=false;saveLayout(storage,layout,key);host.dispatchEvent(new CustomEvent('layoutchange',{detail:{dirty,editing}}));return true;},
- save(){const r=saveLayout(storage,layout,key);if(r.ok){dirty=false;localDraft=true;paint();notify('布局已保存到此浏览器；不改变账户或其他设备。');}else notify(r.reason);return r;},
+ markSaved(value){const safe=validateLayout(value);if(!live()||!safe||JSON.stringify(safe)!==JSON.stringify(layout))return false;dirty=false;localDraft=false;saveLayout(storage,layout,key);host.dispatchEvent(new CustomEvent('layoutchange',{detail:{dirty,editing}}));return true;},
+ save(){if(!live())return {ok:false,reason:'工作台已停止，未保存布局。'};const r=saveLayout(storage,layout,key);if(r.ok){dirty=false;localDraft=true;paint();notify('布局已保存到此浏览器；不改变账户或其他设备。');}else notify(r.reason);return r;},
  restore(){if(!live())return;layout=defaults();dirty=true;paint();notify('已恢复默认布局，点击保存后覆盖本机旧布局。');},stop};
 }

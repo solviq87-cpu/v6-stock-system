@@ -55,6 +55,15 @@ async function main(){
     await root.getByRole('button',{name:'刷新证据',exact:true}).click();
     await page.waitForFunction(()=>document.querySelector('.fy-evolution output')?.textContent.includes('证据时点'));
     await root.getByText('我的布局与筛选模板',{exact:true}).click();
+    await root.getByLabel('新分组名称',{exact:true}).fill('尚未保存的分组草稿');
+    await root.getByLabel('分组证券代码',{exact:true}).fill('600001');
+    await root.getByLabel('筛选模板名称',{exact:true}).fill('尚未保存的模板');
+    await root.getByRole('button',{name:'刷新证据',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('.fy-evolution output')?.textContent.includes('证据时点'));
+    assert.equal(await root.getByLabel('新分组名称',{exact:true}).inputValue(),'尚未保存的分组草稿');
+    assert.equal(await root.getByLabel('分组证券代码',{exact:true}).inputValue(),'600001');
+    assert.equal(await root.getByLabel('筛选模板名称',{exact:true}).inputValue(),'尚未保存的模板');
+    report.checks.push('explicit evidence refresh preserves unsaved group/template inputs');
     await root.getByLabel('新分组名称',{exact:true}).fill('核心自选');await root.getByLabel('分组证券代码',{exact:true}).fill('600001,600002');
     await root.getByRole('button',{name:'添加自选分组',exact:true}).click();
     await root.getByLabel('自选分组',{exact:true}).selectOption({label:'核心自选'});

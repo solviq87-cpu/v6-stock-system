@@ -1,0 +1,29 @@
+{
+  "sourceSha256": "e1c4aafdc5fb7585e31eb775b7c12d6ee7cc2716e4ef7f1b7b24d712d5f4824c",
+  "actualMonotonicElapsedMs": 300216.86442500004,
+  "expectedLifetimeMs": 300000,
+  "networkCalls": 0,
+  "syntheticOnly": true,
+  "rows": [
+    {
+      "mode": "frozen",
+      "elapsedWallUnderTestMs": 0,
+      "challengeStatusAccepted": true,
+      "expiresIn": 300,
+      "queuedChallengeStillCurrent": true,
+      "challengeVerificationAccepted": true,
+      "preissuedGrantStillAccepted": true,
+      "sendCalls": 2
+    },
+    {
+      "mode": "slow-quarter-speed",
+      "elapsedWallUnderTestMs": 75053,
+      "challengeStatusAccepted": true,
+      "expiresIn": 225,
+      "queuedChallengeStillCurrent": true,
+      "challengeVerificationAccepted": true,
+      "preissuedGrantStillAccepted": true,
+      "sendCalls": 2
+    }
+  ]
+}

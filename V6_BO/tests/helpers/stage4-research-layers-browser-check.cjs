@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {chromium}=require('playwright'),{createFixture}=require('./v6-studio-fixture');
 const S=require('../../src/core/research-workspace-store'),D=require('../../src/core/research-workspace-decision'),J=require('../../src/core/news-evidence-journal');
 const {fixture}=require('./research-workspace-fixtures');
-function bounded(p){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('controlled original response not reached')),20000);})]).finally(()=>clearTimeout(timer));}
+function bounded(p,stage){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('controlled original response not reached: '+stage)),20000);})]).finally(()=>clearTimeout(timer));}
 (async()=>{
  const output=process.env.FAYO_LAYERS_QA_DIR||path.join(require('node:os').tmpdir(),'fayo-research-layer-browser');fs.mkdirSync(output,{recursive:true});
  const before=process.env.V6_RESEARCH_EXPLAIN_ENABLE_LOCAL,views=[];let app,browser;
@@ -55,7 +55,7 @@ function bounded(p){let timer;return Promise.race([p,new Promise((_,reject)=>{ti
    const routePattern='**/api/research/evidence-workbench';
    await page.route(routePattern,async route=>{if(route.request().method()!=='POST')return route.continue();const response=await route.fetch();markHeld({status:response.status(),body:await response.json()});await gate;await route.fulfill({response});});
    const responsePromise=pending('/api/research/evidence-workbench','POST');await page.getByRole('button',{name:'明确调用已授权模型',exact:true}).click();
-   const originalReply=await bounded(held);assert.equal(originalReply.status,200);assert.equal(originalReply.body.result.modelCalled,false);
+   const originalReply=await bounded(held,'held-post/'+width);assert.equal(originalReply.status,200);assert.equal(originalReply.body.result.modelCalled,false);
    await automaticRead();assert.equal(await page.getByRole('button',{name:'明确调用已授权模型',exact:true}).isDisabled(),true,'unchanged original source must retain the pending controls');
    release();const result=(await(await responsePromise).json()).result;await page.unroute(routePattern);
    assert.equal(result.comparison.modelCalls,0);assert.equal(result.researchLayers.runId,event.hash);assert.equal(result.counterEvidence.expectedDirections,4);
@@ -88,7 +88,7 @@ function bounded(p){let timer;return Promise.race([p,new Promise((_,reject)=>{ti
    });
    try{
     await oldRequested;
-    await Promise.all([bounded(latestStarted).then(()=>releaseOldRead()),page.getByRole('button',{name:'返回最新版本',exact:true}).click()]);
+    await Promise.all([bounded(latestStarted,'latest-request-start/'+width).then(()=>releaseOldRead()),page.getByRole('button',{name:'返回最新版本',exact:true}).click()]);
     const latestBody=await(await latest).json();await settled();assert.equal(latestBody.result.selectedRun.id,second.hash);
     assert.equal((await oldRead).result.selectedRun.id,event.hash,'the concurrent original response retains its old run identity');
     await page.getByRole('heading',{name:'合成后续版本 600000',exact:true}).waitFor();assert.equal(await page.getByText('事实、计算与研究推断',{exact:true}).count(),0);

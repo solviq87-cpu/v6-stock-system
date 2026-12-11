@@ -1,0 +1,9 @@
+{
+  "width": 390,
+  "error": "every shadow stylesheet is carried inside the artifact",
+  "errors": [],
+  "external": [],
+  "assetRequests": [
+    "/nova/shortline-theme.css"
+  ]
+}

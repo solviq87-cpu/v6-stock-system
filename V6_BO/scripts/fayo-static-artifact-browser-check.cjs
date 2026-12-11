@@ -91,6 +91,14 @@ async function run(){
     await page.waitForFunction(()=>document.querySelector('.fy-main')?.textContent.includes('合成总仓位'));
     layout.push(await geometry(page,'authenticated-risk'));
     await page.screenshot({path:path.join(out,'static-risk-'+width+'.png')});
+    await page.evaluate(()=>location.hash='#/lab/shortline-overview');
+    await page.locator('.sheet-body .record-head small').first().waitFor();
+    const shadowStyles=await page.locator('.fy-shortline-sheet').evaluate(e=>[...e.shadowRoot.querySelectorAll('link[rel=stylesheet]')].map(n=>n.href));
+    assert.equal(shadowStyles.length,3,'original sheet, overview and product theme all present');
+    assert.ok(shadowStyles.every(href=>href.startsWith('data:text/css;')),'every shadow stylesheet is carried inside the artifact');
+    assert.ok(built.sources.some(s=>s.file==='shortline-theme.css'),'theme bytes have a source fingerprint');
+    layout.push(await geometry(page,'authenticated-native-shadow'));
+    await page.screenshot({path:path.join(out,'static-shadow-'+width+'.png')});
     const reads=fixture.requests.slice(start);
     for(const pathname of ['/api/lock/unlock','/api/lock/status','/api/state','/api/risk-workbench'])assert.ok(reads.some(row=>row.path===pathname),pathname+' reaches the original HTTP server');
     assert.ok(reads.some(row=>row.path==='/api/risk-workbench'&&!!row.authorization));

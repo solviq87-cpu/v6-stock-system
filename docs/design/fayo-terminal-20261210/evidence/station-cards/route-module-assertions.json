@@ -1,0 +1,11 @@
+{
+  "scope": "original isolated HTTP/native routes; no production or physical device certification",
+  "uiHead": "f3105016d2ebb56773df46af39bd0fc0e012abca",
+  "visits": 332,
+  "caughtModuleFailures": 0,
+  "scriptErrors": [],
+  "rawReceiptSha256": "08ed90181fe05d457e879b4830e86a3a0bb2182b46c4e0f621fe3ec63462b4db",
+  "additionalAssertion": "original main.textContent must not contain 该工作空间暂时未能打开; checked on every original route/theme/width after mount",
+  "source": "V6_BO/scripts/fayo-station-cards-browser.cjs with in-memory extra assertion; original committed source unchanged",
+  "production": false
+}

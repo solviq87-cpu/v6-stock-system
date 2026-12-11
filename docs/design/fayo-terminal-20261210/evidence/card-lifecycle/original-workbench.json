@@ -1,0 +1,168 @@
+{
+  "views": [
+    {
+      "direction": "a",
+      "device": "desktop",
+      "theme": "light",
+      "width": 1440,
+      "height": 1000,
+      "geometry": {
+        "width": 1440,
+        "scroll": 1440
+      },
+      "image": "a-desktop-light.png"
+    },
+    {
+      "direction": "a",
+      "device": "desktop",
+      "theme": "dark",
+      "width": 1440,
+      "height": 1000,
+      "geometry": {
+        "width": 1440,
+        "scroll": 1440
+      },
+      "image": "a-desktop-dark.png"
+    },
+    {
+      "direction": "a",
+      "device": "mobile",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "geometry": {
+        "width": 390,
+        "scroll": 390
+      },
+      "image": "a-mobile-light.png"
+    },
+    {
+      "direction": "a",
+      "device": "mobile",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "geometry": {
+        "width": 390,
+        "scroll": 390
+      },
+      "image": "a-mobile-dark.png"
+    },
+    {
+      "direction": "b",
+      "device": "desktop",
+      "theme": "light",
+      "width": 1440,
+      "height": 1000,
+      "geometry": {
+        "width": 1440,
+        "scroll": 1440
+      },
+      "image": "b-desktop-light.png"
+    },
+    {
+      "direction": "b",
+      "device": "desktop",
+      "theme": "dark",
+      "width": 1440,
+      "height": 1000,
+      "geometry": {
+        "width": 1440,
+        "scroll": 1440
+      },
+      "image": "b-desktop-dark.png"
+    },
+    {
+      "direction": "b",
+      "device": "mobile",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "geometry": {
+        "width": 390,
+        "scroll": 390
+      },
+      "image": "b-mobile-light.png"
+    },
+    {
+      "direction": "b",
+      "device": "mobile",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "geometry": {
+        "width": 390,
+        "scroll": 390
+      },
+      "image": "b-mobile-dark.png"
+    },
+    {
+      "direction": "c",
+      "device": "desktop",
+      "theme": "light",
+      "width": 1440,
+      "height": 1000,
+      "geometry": {
+        "width": 1440,
+        "scroll": 1440
+      },
+      "image": "c-desktop-light.png"
+    },
+    {
+      "direction": "c",
+      "device": "desktop",
+      "theme": "dark",
+      "width": 1440,
+      "height": 1000,
+      "geometry": {
+        "width": 1440,
+        "scroll": 1440
+      },
+      "image": "c-desktop-dark.png"
+    },
+    {
+      "direction": "c",
+      "device": "mobile",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "geometry": {
+        "width": 390,
+        "scroll": 390
+      },
+      "image": "c-mobile-light.png"
+    },
+    {
+      "direction": "c",
+      "device": "mobile",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "geometry": {
+        "width": 390,
+        "scroll": 390
+      },
+      "image": "c-mobile-dark.png"
+    }
+  ],
+  "interactions": [
+    "keyboard reorder",
+    "pointer reorder",
+    "pointer resize",
+    "size menu",
+    "required risk retained",
+    "remove/add/replace",
+    "independent regenerate",
+    "security/range shared across eight cards",
+    "explicit local save/reload",
+    "restore default with confirmation",
+    "no quote or identity persisted",
+    "denied storage remains usable",
+    "touch pointer resize",
+    "reduced viewport keyboard-space simulation",
+    "text enlargement width",
+    "blocked localStorage getter boots safely"
+  ],
+  "fixtureOnly": true,
+  "realDataConnected": false
+}

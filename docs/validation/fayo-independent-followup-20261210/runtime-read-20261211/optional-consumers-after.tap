@@ -1,0 +1,722 @@
+TAP version 13
+# Subtest: BaoStock native date+time preserves multiple same-day five-minute bars and source identity
+ok 1 - BaoStock native date+time preserves multiple same-day five-minute bars and source identity
+  ---
+  duration_ms: 11.463507
+  type: 'test'
+  ...
+# Subtest: missing, forged, adjusted, off-grid, lunch and malformed times never become five-minute bars
+ok 2 - missing, forged, adjusted, off-grid, lunch and malformed times never become five-minute bars
+  ---
+  duration_ms: 6.149605
+  type: 'test'
+  ...
+# Subtest: future, duplicate and out-of-order original end times cannot be used
+ok 3 - future, duplicate and out-of-order original end times cannot be used
+  ---
+  duration_ms: 2.747214
+  type: 'test'
+  ...
+# Subtest: six-photo preserves a stable valid report and its read-only flags
+ok 4 - six-photo preserves a stable valid report and its read-only flags
+  ---
+  duration_ms: 6.755417
+  type: 'test'
+  ...
+# Subtest: six-photo rejects growth after the initial size check without reading beyond the old budget
+ok 5 - six-photo rejects growth after the initial size check without reading beyond the old budget
+  ---
+  duration_ms: 73.295438
+  type: 'test'
+  ...
+# {"injected":true,"sourceBytes":8388609,"readBytes":0}
+# Subtest: six-photo rejects a same-length inode replacement after the initial check
+ok 6 - six-photo rejects a same-length inode replacement after the initial check
+  ---
+  duration_ms: 2.754923
+  type: 'test'
+  ...
+# Subtest: six-photo rejects invalid UTF-8 rather than silently replacing evidence bytes
+ok 7 - six-photo rejects invalid UTF-8 rather than silently replacing evidence bytes
+  ---
+  duration_ms: 2.704427
+  type: 'test'
+  ...
+# Subtest: six-photo rejects a FIFO swapped after checking a regular report without blocking
+ok 8 - six-photo rejects a FIFO swapped after checking a regular report without blocking
+  ---
+  duration_ms: 63.83517
+  type: 'test'
+  ...
+# Subtest: public-probe preserves a stable valid report and its read-only flags
+ok 9 - public-probe preserves a stable valid report and its read-only flags
+  ---
+  duration_ms: 2.43829
+  type: 'test'
+  ...
+# Subtest: public-probe rejects growth after the initial size check without reading beyond the old budget
+ok 10 - public-probe rejects growth after the initial size check without reading beyond the old budget
+  ---
+  duration_ms: 3.468495
+  type: 'test'
+  ...
+# {"injected":true,"sourceBytes":1048577,"readBytes":0}
+# Subtest: public-probe rejects a same-length inode replacement after the initial check
+ok 11 - public-probe rejects a same-length inode replacement after the initial check
+  ---
+  duration_ms: 1.089418
+  type: 'test'
+  ...
+# Subtest: public-probe rejects invalid UTF-8 rather than silently replacing evidence bytes
+ok 12 - public-probe rejects invalid UTF-8 rather than silently replacing evidence bytes
+  ---
+  duration_ms: 4.216039
+  type: 'test'
+  ...
+# Subtest: public-probe rejects a FIFO swapped after checking a regular report without blocking
+ok 13 - public-probe rejects a FIFO swapped after checking a regular report without blocking
+  ---
+  duration_ms: 81.74686
+  type: 'test'
+  ...
+# Subtest: parallel-market preserves a stable valid report and its read-only flags
+ok 14 - parallel-market preserves a stable valid report and its read-only flags
+  ---
+  duration_ms: 1.615544
+  type: 'test'
+  ...
+# Subtest: parallel-market rejects growth after the initial size check without reading beyond the old budget
+ok 15 - parallel-market rejects growth after the initial size check without reading beyond the old budget
+  ---
+  duration_ms: 6.367794
+  type: 'test'
+  ...
+# {"injected":true,"sourceBytes":4194305,"readBytes":0}
+# Subtest: parallel-market rejects a same-length inode replacement after the initial check
+ok 16 - parallel-market rejects a same-length inode replacement after the initial check
+  ---
+  duration_ms: 1.182129
+  type: 'test'
+  ...
+# Subtest: parallel-market rejects invalid UTF-8 rather than silently replacing evidence bytes
+ok 17 - parallel-market rejects invalid UTF-8 rather than silently replacing evidence bytes
+  ---
+  duration_ms: 1.185253
+  type: 'test'
+  ...
+# Subtest: parallel-market rejects a FIFO swapped after checking a regular report without blocking
+ok 18 - parallel-market rejects a FIFO swapped after checking a regular report without blocking
+  ---
+  duration_ms: 101.853089
+  type: 'test'
+  ...
+# Subtest: optional-research preserves a stable valid report and its read-only flags
+ok 19 - optional-research preserves a stable valid report and its read-only flags
+  ---
+  duration_ms: 1.867728
+  type: 'test'
+  ...
+# Subtest: optional-research rejects growth after the initial size check without reading beyond the old budget
+ok 20 - optional-research rejects growth after the initial size check without reading beyond the old budget
+  ---
+  duration_ms: 6.516799
+  type: 'test'
+  ...
+# {"injected":true,"sourceBytes":4194305,"readBytes":0}
+# Subtest: optional-research rejects a same-length inode replacement after the initial check
+ok 21 - optional-research rejects a same-length inode replacement after the initial check
+  ---
+  duration_ms: 0.986028
+  type: 'test'
+  ...
+# Subtest: optional-research rejects invalid UTF-8 rather than silently replacing evidence bytes
+ok 22 - optional-research rejects invalid UTF-8 rather than silently replacing evidence bytes
+  ---
+  duration_ms: 0.812568
+  type: 'test'
+  ...
+# Subtest: optional-research rejects a FIFO swapped after checking a regular report without blocking
+ok 23 - optional-research rejects a FIFO swapped after checking a regular report without blocking
+  ---
+  duration_ms: 58.278262
+  type: 'test'
+  ...
+# Subtest: six-photo projects only supported instrument fields without aliasing raw evidence
+ok 24 - six-photo projects only supported instrument fields without aliasing raw evidence
+  ---
+  duration_ms: 3.396966
+  type: 'test'
+  ...
+# Subtest: B15 durable pause drains real admitted workers and recovery only reopens optional admission
+ok 25 - B15 durable pause drains real admitted workers and recovery only reopens optional admission
+  ---
+  duration_ms: 158.875816
+  type: 'test'
+  ...
+# Subtest: B15 stale revisions, protected workers, unobserved failures and revoked editors cannot change stored admission
+ok 26 - B15 stale revisions, protected workers, unobserved failures and revoked editors cannot change stored admission
+  ---
+  duration_ms: 18.414079
+  type: 'test'
+  ...
+# Subtest: B15 failed prepare leaves a visible conservative pause and a fresh durable recovery restores admission
+ok 27 - B15 failed prepare leaves a visible conservative pause and a fresh durable recovery restores admission
+  ---
+  duration_ms: 22.611643
+  type: 'test'
+  ...
+# Subtest: B15 failed completion survives a restart as paused and retains the interrupted transaction on recovery
+ok 28 - B15 failed completion survives a restart as paused and retains the interrupted transaction on recovery
+  ---
+  duration_ms: 75.742874
+  type: 'test'
+  ...
+# Subtest: B15 real worker faults and original job deadlines retain bounded evidence for isolated stop and recovery
+ok 29 - B15 real worker faults and original job deadlines retain bounded evidence for isolated stop and recovery
+  ---
+  duration_ms: 106.735573
+  type: 'test'
+  ...
+# Subtest: B15 malformed durable control isolates optional work without stopping core risk
+ok 30 - B15 malformed durable control isolates optional work without stopping core risk
+  ---
+  duration_ms: 4.096153
+  type: 'test'
+  ...
+# Subtest: B15 durable recovery rejects disconnected completed and prepared transaction states
+ok 31 - B15 durable recovery rejects disconnected completed and prepared transaction states
+  ---
+  duration_ms: 124.866301
+  type: 'test'
+  ...
+# Subtest: B15 a revoked resume remains durably prepared and needs a new authorized recovery
+ok 32 - B15 a revoked resume remains durably prepared and needs a new authorized recovery
+  ---
+  duration_ms: 30.626758
+  type: 'test'
+  ...
+# Subtest: optional research projection retains upstream and forces neutral announcements without leaking SDK raw records
+ok 33 - optional research projection retains upstream and forces neutral announcements without leaking SDK raw records
+  ---
+  duration_ms: 5.776593
+  type: 'test'
+  ...
+# Subtest: unknown duplicate providers, stale and future snapshots reject
+ok 34 - unknown duplicate providers, stale and future snapshots reject
+  ---
+  duration_ms: 2.19882
+  type: 'test'
+  ...
+# Subtest: future announcements, unsafe document links and mismatched stock codes reject
+ok 35 - future announcements, unsafe document links and mismatched stock codes reject
+  ---
+  duration_ms: 2.699869
+  type: 'test'
+  ...
+# Subtest: Python CNINFO normalizer drops other securities, preserves original document and rejects future/path injection
+ok 36 - Python CNINFO normalizer drops other securities, preserves original document and rejects future/path injection
+  ---
+  duration_ms: 125.961532
+  type: 'test'
+  ...
+# Subtest: Python publication refuses existing evidence without changing original bytes
+ok 37 - Python publication refuses existing evidence without changing original bytes
+  ---
+  duration_ms: 117.356179
+  type: 'test'
+  ...
+# Subtest: collector rejects unsupported stock and future query before importing optional dependencies
+ok 38 - collector rejects unsupported stock and future query before importing optional dependencies
+  ---
+  duration_ms: 114.413389
+  type: 'test'
+  ...
+# Subtest: CNINFO keeps the publication clock separate from conservative local availability for old and new reports
+ok 39 - CNINFO keeps the publication clock separate from conservative local availability for old and new reports
+  ---
+  duration_ms: 6.459165
+  type: 'test'
+  ...
+# Subtest: CNINFO rejects future or inconsistent clocks and competing identities before projecting headlines
+ok 40 - CNINFO rejects future or inconsistent clocks and competing identities before projecting headlines
+  ---
+  duration_ms: 10.661169
+  type: 'test'
+  ...
+# Subtest: simulated source and row declarations cannot become original announcement observations
+ok 41 - simulated source and row declarations cannot become original announcement observations
+  ---
+  duration_ms: 4.999033
+  type: 'test'
+  ...
+# Subtest: a raw CNINFO withdrawal survives the Python worker and the optional view
+ok 42 - a raw CNINFO withdrawal survives the Python worker and the optional view
+  ---
+  duration_ms: 90.727271
+  type: 'test'
+  ...
+# Subtest: midnight catalogue dates stay searchable without certifying an intraday publication time
+ok 43 - midnight catalogue dates stay searchable without certifying an intraday publication time
+  ---
+  duration_ms: 6.016957
+  type: 'test'
+  ...
+# Subtest: CNINFO worker preserves adverse declarations on the original directory response
+ok 44 - CNINFO worker preserves adverse declarations on the original directory response
+  ---
+  duration_ms: 189.228945
+  type: 'test'
+  ...
+# Subtest: 历史信号只读取信号日及以前的数据
+ok 45 - 历史信号只读取信号日及以前的数据
+  ---
+  duration_ms: 5.111969
+  type: 'test'
+  ...
+# Subtest: 当日开板不能倒推开盘成交，精确到分
+ok 46 - 当日开板不能倒推开盘成交，精确到分
+  ---
+  duration_ms: 1.394499
+  type: 'test'
+  ...
+# Subtest: 旧回测保留卖出受阻头寸，收盘盯市
+ok 47 - 旧回测保留卖出受阻头寸，收盘盯市
+  ---
+  duration_ms: 18.843908
+  type: 'test'
+  ...
+# Subtest: 限仓、收盘止损、T+1及回撤预警
+ok 48 - 限仓、收盘止损、T+1及回撤预警
+  ---
+  duration_ms: 0.901976
+  type: 'test'
+  ...
+# Subtest: 独立样本外区间默认空仓，训练结果不随样本外变化
+ok 49 - 独立样本外区间默认空仓，训练结果不随样本外变化
+  ---
+  duration_ms: 2.317209
+  type: 'test'
+  ...
+# Subtest: 不同日期不能作为同一次横截面扫描
+ok 50 - 不同日期不能作为同一次横截面扫描
+  ---
+  duration_ms: 2.54227
+  type: 'test'
+  ...
+# Subtest: 缓存拒绝空成交量、非法日期
+ok 51 - 缓存拒绝空成交量、非法日期
+  ---
+  duration_ms: 2.910867
+  type: 'test'
+  ...
+# Subtest: 行情提供者失败后重试，保持未核验来源标记
+ok 52 - 行情提供者失败后重试，保持未核验来源标记
+  ---
+  duration_ms: 0.871121
+  type: 'test'
+  ...
+# Subtest: first_board_quality 自身条件及风险否决
+ok 53 - first_board_quality 自身条件及风险否决
+  ---
+  duration_ms: 2.767366
+  type: 'test'
+  ...
+# Subtest: first_to_second 自身条件及风险否决
+ok 54 - first_to_second 自身条件及风险否决
+  ---
+  duration_ms: 2.482597
+  type: 'test'
+  ...
+# Subtest: second_to_third 自身条件及风险否决
+ok 55 - second_to_third 自身条件及风险否决
+  ---
+  duration_ms: 3.67935
+  type: 'test'
+  ...
+# Subtest: leader_sector 自身条件及风险否决
+ok 56 - leader_sector 自身条件及风险否决
+  ---
+  duration_ms: 3.110841
+  type: 'test'
+  ...
+# Subtest: trend_pullback 自身条件及风险否决
+ok 57 - trend_pullback 自身条件及风险否决
+  ---
+  duration_ms: 3.859406
+  type: 'test'
+  ...
+# Subtest: platform_breakout 自身条件及风险否决
+ok 58 - platform_breakout 自身条件及风险否决
+  ---
+  duration_ms: 2.793952
+  type: 'test'
+  ...
+# Subtest: 回退源需显式授权，主源成功时无需回退
+ok 59 - 回退源需显式授权，主源成功时无需回退
+  ---
+  duration_ms: 1.722951
+  type: 'test'
+  ...
+# Subtest: 输入交易日历要求覆盖并逐日匹配
+ok 60 - 输入交易日历要求覆盖并逐日匹配
+  ---
+  duration_ms: 2.807978
+  type: 'test'
+  ...
+# Subtest: 接近涨停但相差一档不计首板
+ok 61 - 接近涨停但相差一档不计首板
+  ---
+  duration_ms: 1.106022
+  type: 'test'
+  ...
+# Subtest: all three requests begin before any reply and agree without combining provider prices
+ok 62 - all three requests begin before any reply and agree without combining provider prices
+  ---
+  duration_ms: 48.387737
+  type: 'test'
+  ...
+# Subtest: one never-resolving vendor times out without blocking other feeds or using old cache
+ok 63 - one never-resolving vendor times out without blocking other feeds or using old cache
+  ---
+  duration_ms: 102.360024
+  type: 'test'
+  ...
+# Subtest: conflicting prices are retained and never voted into a trade signal
+ok 64 - conflicting prices are retained and never voted into a trade signal
+  ---
+  duration_ms: 1.168119
+  type: 'test'
+  ...
+# Subtest: source identity, duplicate quotes, future, stale, unit and adjustment mismatch reject
+ok 65 - source identity, duplicate quotes, future, stale, unit and adjustment mismatch reject
+  ---
+  duration_ms: 0.807168
+  type: 'test'
+  ...
+# Subtest: time skew and suspension prevent normal consensus
+ok 66 - time skew and suspension prevent normal consensus
+  ---
+  duration_ms: 5.70718
+  type: 'test'
+  ...
+# Subtest: dashboard reader recomputes analysis and expires output rather than trusting persisted conclusions
+ok 67 - dashboard reader recomputes analysis and expires output rather than trusting persisted conclusions
+  ---
+  duration_ms: 3.315186
+  type: 'test'
+  ...
+# Subtest: credentials never appear in output and duplicate source identities are rejected
+ok 68 - credentials never appear in output and duplicate source identities are rejected
+  ---
+  duration_ms: 1.035452
+  type: 'test'
+  ...
+# Subtest: actual CLI refuses unverified native polling and still writes normalized injected three-source output
+ok 69 - actual CLI refuses unverified native polling and still writes normalized injected three-source output
+  ---
+  duration_ms: 315.121431
+  type: 'test'
+  ...
+# Subtest: one or two selected public sources run without constructing any paid API or requiring a third peer
+ok 70 - one or two selected public sources run without constructing any paid API or requiring a third peer
+  ---
+  duration_ms: 34.062884
+  type: 'test'
+  ...
+# Subtest: stale close data retains its original date and is never promoted by recent reception or persisted status
+ok 71 - stale close data retains its original date and is never promoted by recent reception or persisted status
+  ---
+  duration_ms: 1.716308
+  type: 'test'
+  ...
+# Subtest: a slow peer demotes the earlier quote without replacing its original receipt
+ok 72 - a slow peer demotes the earlier quote without replacing its original receipt
+  ---
+  duration_ms: 7.584463
+  type: 'test'
+  ...
+# Subtest: one transport retry is bounded and an unavailable peer never replaces the healthy source
+ok 73 - one transport retry is bounded and an unavailable peer never replaces the healthy source
+  ---
+  duration_ms: 1.899142
+  type: 'test'
+  ...
+# Subtest: HTTP403 and rate limits never trigger retries or fallback to paid/login endpoints
+ok 74 - HTTP403 and rate limits never trigger retries or fallback to paid/login endpoints
+  ---
+  duration_ms: 1.410547
+  type: 'test'
+  ...
+# Subtest: unknown, duplicate, injection and paid sources reject before the first request
+ok 75 - unknown, duplicate, injection and paid sources reject before the first request
+  ---
+  duration_ms: 0.54509
+  type: 'test'
+  ...
+# Subtest: quote freshness is recomputed at read time and a failed new check does not show a cached successful price
+ok 76 - quote freshness is recomputed at read time and a failed new check does not show a cached successful price
+  ---
+  duration_ms: 1.97504
+  type: 'test'
+  ...
+# Subtest: corrupt provider identity, quote dates, duplicated symbols and future clocks fail closed
+ok 77 - corrupt provider identity, quote dates, duplicated symbols and future clocks fail closed
+  ---
+  duration_ms: 2.998563
+  type: 'test'
+  ...
+# Subtest: fixed-file dashboard reader projects only display fields and rejects links, corruption and oversized files
+ok 78 - fixed-file dashboard reader projects only display fields and rejects links, corruption and oversized files
+  ---
+  duration_ms: 6.389635
+  type: 'test'
+  ...
+# Subtest: actual CLI publishes a complete new file and refuses overwrite before making further requests
+ok 79 - actual CLI publishes a complete new file and refuses overwrite before making further requests
+  ---
+  duration_ms: 423.585997
+  type: 'test'
+  ...
+# Subtest: a future or malformed quote fails only that peer while another source remains observable
+ok 80 - a future or malformed quote fails only that peer while another source remains observable
+  ---
+  duration_ms: 2.374069
+  type: 'test'
+  ...
+# Subtest: current AKShare names win over legacy aliases and keep exact original request/return contract
+ok 81 - current AKShare names win over legacy aliases and keep exact original request/return contract
+  ---
+  duration_ms: 199.634669
+  type: 'test'
+  ...
+# Subtest: pinned older AKShare entry points remain compatible and record actual interface used
+ok 82 - pinned older AKShare entry points remain compatible and record actual interface used
+  ---
+  duration_ms: 154.420659
+  type: 'test'
+  ...
+# Subtest: request failure including internal AttributeError never triggers legacy retries or alternate sources
+ok 83 - request failure including internal AttributeError never triggers legacy retries or alternate sources
+  ---
+  duration_ms: 260.913036
+  type: 'test'
+  ...
+# Subtest: unchanged Eastmoney minute API retains five-minute unadjusted request and original range
+ok 84 - unchanged Eastmoney minute API retains five-minute unadjusted request and original range
+  ---
+  duration_ms: 108.014921
+  type: 'test'
+  ...
+# Subtest: absent source time stays absent and cannot become a valid bar or execution quote
+ok 85 - absent source time stays absent and cannot become a valid bar or execution quote
+  ---
+  duration_ms: 91.11357
+  type: 'test'
+  ...
+# Subtest: historical report names remain readable without retroactively claiming an actual SDK version or call
+ok 86 - historical report names remain readable without retroactively claiming an actual SDK version or call
+  ---
+  duration_ms: 74.211276
+  type: 'test'
+  ...
+# Subtest: forged interface or verified data-contract claims are rejected and arbitrary fields are not projected
+ok 87 - forged interface or verified data-contract claims are rejected and arbitrary fields are not projected
+  ---
+  duration_ms: 85.668441
+  type: 'test'
+  ...
+# Subtest: Sina minute windows keep older requested bars even behind 201 newer rows
+ok 88 - Sina minute windows keep older requested bars even behind 201 newer rows
+  ---
+  duration_ms: 155.190483
+  type: 'test'
+  ...
+# Subtest: Sina minute history outside the requested window has a specific failure reason
+ok 89 - Sina minute history outside the requested window has a specific failure reason
+  ---
+  duration_ms: 88.234377
+  type: 'test'
+  ...
+# Subtest: an invalid calendar date in the Sina response never receives the requested date
+ok 90 - an invalid calendar date in the Sina response never receives the requested date
+  ---
+  duration_ms: 82.244765
+  type: 'test'
+  ...
+# Subtest: Eastmoney AKShare daily and minute responses keep requested bars before the 200-record cap
+ok 91 - Eastmoney AKShare daily and minute responses keep requested bars before the 200-record cap
+  ---
+  duration_ms: 512.805705
+  type: 'test'
+  ...
+# Subtest: exact six photos define thirty row identities and six photo08 checks without unrelated feeds
+ok 92 - exact six photos define thirty row identities and six photo08 checks without unrelated feeds
+  ---
+  duration_ms: 1.131905
+  type: 'test'
+  ...
+# Subtest: daily backups preserve adjustment and upstream; incompatible qfq and shared upstream exclusion never silently substitute
+ok 93 - daily backups preserve adjustment and upstream; incompatible qfq and shared upstream exclusion never silently substitute
+  ---
+  duration_ms: 1.748121
+  type: 'test'
+  ...
+# Subtest: daily, minute, fund NAV and announcements keep separate instruments and never fill realtime prices
+ok 94 - daily, minute, fund NAV and announcements keep separate instruments and never fill realtime prices
+  ---
+  duration_ms: 0.361235
+  type: 'test'
+  ...
+# Subtest: quote snapshots with unknown or stale original times stay visible but cannot become active price backups
+ok 95 - quote snapshots with unknown or stale original times stay visible but cannot become active price backups
+  ---
+  duration_ms: 0.920877
+  type: 'test'
+  ...
+# Subtest: future, wrong-symbol, negative or malformed rows fail only their own source without inventing zero
+ok 96 - future, wrong-symbol, negative or malformed rows fail only their own source without inventing zero
+  ---
+  duration_ms: 1.841629
+  type: 'test'
+  ...
+# Subtest: minute bars require original Shanghai timestamps and never accept future bars
+ok 97 - minute bars require original Shanghai timestamps and never accept future bars
+  ---
+  duration_ms: 0.419465
+  type: 'test'
+  ...
+# Subtest: cninfo uppercase PDF files work, text strips markup and future or mismatched disclosures reject
+ok 98 - cninfo uppercase PDF files work, text strips markup and future or mismatched disclosures reject
+  ---
+  duration_ms: 0.447527
+  type: 'test'
+  ...
+# Subtest: catalog identity, duplicate IDs, future clock and paid/trading claims reject the whole bank
+ok 99 - catalog identity, duplicate IDs, future clock and paid/trading claims reject the whole bank
+  ---
+  duration_ms: 0.359268
+  type: 'test'
+  ...
+# Subtest: bank expiry cannot reactivate frozen quotes
+ok 100 - bank expiry cannot reactivate frozen quotes
+  ---
+  duration_ms: 0.589671
+  type: 'test'
+  ...
+# Subtest: retained original fund NAV archive stays readable for historical research after bank expiry
+ok 101 - retained original fund NAV archive stays readable for historical research after bank expiry
+  ---
+  duration_ms: 7.894831
+  type: 'test'
+  ...
+# Subtest: expired historical banks retain separate dated instruments while quote clocks still expire
+ok 102 - expired historical banks retain separate dated instruments while quote clocks still expire
+  ---
+  duration_ms: 1.174045
+  type: 'test'
+  ...
+# Subtest: expired historical reuse never admits negative evidence or missing source identity
+ok 103 - expired historical reuse never admits negative evidence or missing source identity
+  ---
+  duration_ms: 2.565141
+  type: 'test'
+  ...
+# Subtest: fixed-file fallback validates symbols/time and does not expose raw fields or synthesize missing cashflow
+ok 104 - fixed-file fallback validates symbols/time and does not expose raw fields or synthesize missing cashflow
+  ---
+  duration_ms: 4.868477
+  type: 'test'
+  ...
+# Subtest: existing batch quote chain uses photo backup only after original sources fail
+ok 105 - existing batch quote chain uses photo backup only after original sources fail
+  ---
+  duration_ms: 14.098439
+  type: 'test'
+  ...
+# Subtest: display-only photo backup rows do not enter lastPx used by simulated account execution
+ok 106 - display-only photo backup rows do not enter lastPx used by simulated account execution
+  ---
+  duration_ms: 15.962924
+  type: 'test'
+  ...
+# Subtest: Python runner preflights every credential/client row without importing SDKs or spawning paid requests
+ok 107 - Python runner preflights every credential/client row without importing SDKs or spawning paid requests
+  ---
+  duration_ms: 84.762556
+  type: 'test'
+  ...
+# Subtest: Python input and no-overwrite/symlink protection reject before any network operation
+ok 108 - Python input and no-overwrite/symlink protection reject before any network operation
+  ---
+  duration_ms: 97.741917
+  type: 'test'
+  ...
+# Subtest: explicit quote symbol mismatch and Sina bars outside the requested interval cannot enter backups
+ok 109 - explicit quote symbol mismatch and Sina bars outside the requested interval cannot enter backups
+  ---
+  duration_ms: 0.503953
+  type: 'test'
+  ...
+# Subtest: quote refresh atomically updates a separate active file, removes old successful quote on failure and keeps history/base unchanged
+ok 110 - quote refresh atomically updates a separate active file, removes old successful quote on failure and keeps history/base unchanged
+  ---
+  duration_ms: 108.209835
+  type: 'test'
+  ...
+# Subtest: cached bank is revalidated at selection, exact 15-second boundary and clock rollback are fail-closed
+ok 111 - cached bank is revalidated at selection, exact 15-second boundary and clock rollback are fail-closed
+  ---
+  duration_ms: 0.421724
+  type: 'test'
+  ...
+# Subtest: freshness string is not proof and prior China date cannot enter fallback
+ok 112 - freshness string is not proof and prior China date cannot enter fallback
+  ---
+  duration_ms: 0.35844
+  type: 'test'
+  ...
+# Subtest: equal-time conflicting quote records quarantine only that source and allow an independent backup
+ok 113 - equal-time conflicting quote records quarantine only that source and allow an independent backup
+  ---
+  duration_ms: 0.417183
+  type: 'test'
+  ...
+# Subtest: latest original quote is selected once, exact duplicates do not multiply price rows
+ok 114 - latest original quote is selected once, exact duplicates do not multiply price rows
+  ---
+  duration_ms: 0.40059
+  type: 'test'
+  ...
+# Subtest: contradictory quote aliases, source, security, explicit clocks and simulated markers cannot enter bank
+ok 115 - contradictory quote aliases, source, security, explicit clocks and simulated markers cannot enter bank
+  ---
+  duration_ms: 0.960055
+  type: 'test'
+  ...
+# Subtest: missing or invalid previous close is unknown, not a made-up zero or negative return
+ok 116 - missing or invalid previous close is unknown, not a made-up zero or negative return
+  ---
+  duration_ms: 0.369026
+  type: 'test'
+  ...
+# Subtest: future source receipt and fractional or out-of-range bank clocks cannot authorize quotes
+ok 117 - future source receipt and fractional or out-of-range bank clocks cannot authorize quotes
+  ---
+  duration_ms: 0.749754
+  type: 'test'
+  ...
+# Subtest: file refresh invalidates prior active quotes and a later valid refresh preserves read-only flags
+ok 118 - file refresh invalidates prior active quotes and a later valid refresh preserves read-only flags
+  ---
+  duration_ms: 3.569218
+  type: 'test'
+  ...
+1..118
+# tests 118
+# suites 0
+# pass 118
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2799.403544
