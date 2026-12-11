@@ -2,6 +2,30 @@
 
 用户确认 B 为主、吸收 A 市场简报/C 紧凑工作台。本批延续 #986，不另立专项。唯一任务状态为 [#168 / DES-B-LIVE-01](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7608059289)，跨线生产者消费为 REV-UI-PRODUCER-01。正常继承 dev `2a34da3e`（#994）；不改 server/em/src、策略、评分、推送规则或生产配置。无新依赖/费用。
 
+## D最后收口：真实研究发布与永久接续（2026-12-11）
+
+用户本轮要求不新增范围，独立工程完成并通过完整门禁后正式结束D线。唯一子认领[#168/7615570932](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7615570932)，分支`design/fayo-research-closeout-20261211`；继承#1013/#1014/dev6eb、已合DTL d1da与A#1009冻结bae6完整历史，不编辑A/DTL/QS后台代码。此前23绿/15331与83入口原始证据直接继承适用部分。
+
+原lab/evolution增加独立`published-research-view`，从原QS/DTL公开派生发布而非占位值读取：两份原30字段、原五波动估计/九容量模型分组、中文结论/支持反对/缺项/不适用、可检索合同、原正文下载/来源/提交与实际收录时钟、当前证券联动、历史发布身份。正文与原独立回执逐字节SHA匹配；不重算研究、不复制原行情行。数据窗口/原收到/事后计算/提交/展示收录分开，取更晚提交或实际收录为本展示的可用界限；早于此界限的历史截点不采纳后来研究。单版时明确没有可比历史，不造变化曲线；同源记录不加成独立共振。
+
+注册表只存只读发布数据，渲染/合同/原数据三模块分开。replace数据入口保留相同版本原节点/输入；坏批次保旧有效版且不冒更新成功；会话撤销清理。沿原GET响应可选`publishedResearch`字段消费，缺字段用明确的封存目录；没有新路由/轮询/任务/存储写入。该可选兼容提案已登记7615928736，C尚未供动态列表，不冒自动持续更新。原6区/布局/策略/风险/研究worker/API口径保持。
+
+### 后续owner与可执行验收条件（D线结束不取消任何原条件）
+
+| 原事项 | 当前实际状态 | 唯一后续owner及验收 |
+|---|---|---|
+| 独立卡片替换/重建/双端布局前端 | #1014已合并；本批增加独立发布数据替换/拒错/撤权，原登记11卡与六区保留 | D代码门禁后收口，后续集成者复用原组件/原回归，不重造后台或算法。 |
+| 后台算法与整个UI目录彻底解耦 | 外部阻塞：intelligence-evolution.js:213仍从public/nova/shortline/backtest.mjs导入observations/similarCases；该模块还有settings/signal-window/analytics/recognize/数字因子/风险等传递依赖 | C沿7612862177原共享迁移认领迁移原算法闭包并保兼容出口；隔离副本移除UI目录后后台/worker仍能工作，固定原输入结果/时点/风险门禁相同，原消费者回归。D不复制算法或只改路径冒解耦完成。 |
+| 首页通用跨设备布局后端 | 外部阻塞：原/api/config没有workbenchLayout，UI如实unsupported；研究偏好原CAS确已可用，不混为一项 | C沿7608092832/7608769927原字段/持久化/CAS认领；只存version/id/w/h，不绑策略或硬编码11组件，旧客户端兼容；编辑POST expectedRevision、独立GET、另一设备/重启回读、冲突/撤权/离线保草稿。原workbench-sync和浏览器可直接复用。 |
+| G17正式相似/正式机会及命中引用 | 外部阻塞：原正式runId/首次可知/逐条来源合同仍缺；D已消费现有五维检索及原正式池/依据，不构造缺字段 | C负责原正式生产者和统一证券/时域/机会/通知身份；QS验证研究边界，集成者按原D读出接线，不把研究案例当正式选股。 |
+| QS/DTL研究的持续发布与历史更新 | 本批原公开封存成果已可见；实时发布列表/持久多版本尚未接通 | QS/DTL继续原研究、原回执/30字段与合法源；C负责原鉴权API可选发布DTO、可信时钟和历史存储。兼容`publishedResearch`最多20项，字段为id/producer/sourceCommit/sourcePath/receiptPath/publishedAt/observedAt/bytes/sha256/body/receiptSha256/receipt，body原resultContract/displayContract，不从UI导入生产者。组件自动核验和按证券/截点读出，集成者可直接replace，无需重启D设计线。未来版本须原研究owner重新发布，不能改旧ID或重签旧结果。 |
+| 飞书新payload/即时通知/每日成绩/五期限/学习效果 | 原UI消费者/复盘重读/七producer评价已合并；实际业务覆盖/送达与自然成熟未代签 | C负责原N28及业务闭环，QS/DTL负责研究和合法样本，A/第四线反验；UI可用不证明正式发送、实际收到或净收益。 |
+| 真机及生产验收 | 未完成，未部署 | 统一发布主体/C+A+第四线：原完整18域备份/停写/恢复/保新回滚、真实交易日真实源/15秒/全策略/通知/成熟复盘，iOS/Android实体机横竖屏/触摸/软键盘/安全区/字体、深浅/慢网/断网/真实跨端与重启回读。不得用截图、隔离HTTP或CI代签。 |
+
+[本批代码/原始输出/四图/来源指纹](evidence/research-closeout/README.md)。原全部设计方向/竞品许可/83入口/117映射与HIS/PERM17/Radar等索引沿AGENTS/#168，不重建任务系统。当前准确必要门禁/合并状态查唯一总表；成功正常合并后D本独立执行线正式结束，以上原条件由原owner接续，并非整系统/生产交付认证。任何未来UI重建不应要求重新开发业务，但仍须C先解除已登记后台依赖。
+
+回退只撤本D三模块/原evolution被动插槽/作用域CSS与SW research-publications1、相应回归；保全部原UI/研究快照/来源/回执/失败及A/DTL/QS成果。没有APP_VER/正式策略/权限/生产配置变更，未部署/重启/实发/交易，无新增依赖或费用。
+
 ## 卡片生成与退出安全接续（2026-12-11）
 
 DES-B-LIVE-01.a.card-lifecycle / D唯一owner / design/fayo-card-lifecycle-20261211，继承#1013冻结f310并正常合入最新dev7cf/#1012与DTL#1010冻结b25原历史，原认领[#168/7613802774](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7613802774)。新增实际反例并修复：重建renderer抛错前先dispose原卡、替换后键盘焦点失去目标、stop后仍可保存/重建/开库及重复释放。仅`workbench-editor.mjs`最小顺序/幂等/有效会话守卫与关闭焦点修复，业务源、布局合同、风险保留/正式优先均不变；阴影全站迁移和前批门禁保持冻结。

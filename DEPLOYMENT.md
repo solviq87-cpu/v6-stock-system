@@ -1,3 +1,5 @@
+> 2026-12-11 · D最后原专项收口候选：继承#1013/#1014/已合DTL d1da及A#1009冻结bae6，业务源保持原owner。只nova被动封存研究展示、原公开QS/DTL正文/回执及作用域CSS，SW research-publications1成组；原evolution可选发布DTO未供时用封存版本，不造数据/新源/新API/任务/权限。原后台UI依赖、布局持久字段/G17与生产门禁仍C；真机/生产/动态发布条件保LIVE_TERMINAL最终章节。准确门禁/合并另核，正常合并后D独立工程结束，未部署/重启/通知/交易或增费。回退仅本D UI/SW增量，保全部研究/失败及其他线历史，APP_VER不擅自发布。
+
 > A研究错误边界后续（未部署）：linked-intelligence-job.js与research-workspace-job.js仅更改异常投影，保原HTTP状态/合法校验/存储与授权；无新依赖、配置或格式迁移。须随最新完整dev可信闭包统一发布，不向旧生产单独拷贝两文件；回退仅撤本两处源码，不删任何旧新合法研究、偏好或账户。原18域完整备份/隔离恢复/保新回滚、唯一C发布和真实送达门禁保持。55及15相关验证分别通过，新增原生故障状态边界1/1、原设备绑定测试提取1/1；业务兑换/原五断言保持。与1009同一最新组合门禁/合并，生产另验。
 
 > A最终组合（未部署）：在最新完整dev及原依赖闭包上同批核验server.js授权码、src/server/private-otp.js、repair-pattern-observation-reader.js、四个可选证据读器、authority-audit-backup.js和nova/app.js。复用既有bounded-evidence-json与Node内置perf_hooks，不安装依赖/不迁移格式；UI仍原SW在线重验机制，不自行改APP_VER或D缓存。不能向旧生产仅覆盖本PR文件；须由C按完整可信manifest、完整备份/18域隔离恢复/保新回滚及原发布门禁统一发布。回退只撤对应源码，不清任何旧/新增合法档案、账户、配置或设备，不复活临时票据。原策略/评分/数据源/公私通知权限不变，零费用；准确新组合CI/浏览器与生产分别验收。
