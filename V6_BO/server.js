@@ -8335,7 +8335,6 @@ function modSilenceDiag() {
   const ds = todayStr();
   if (_modSilenceDiagDay === ds) return;
   if (!isTradeDay(new Date())) return;          // 非交易日模块本就不该推，诊断无意义
-  _modSilenceDiagDay = ds;
   const bm = S.bmScanStat || {};
   const au = S.auction || {};
   const _auStat = `快照有效样本 ${au.validCount != null ? au.validCount : '无'} 只` +
@@ -8369,6 +8368,8 @@ function modSilenceDiag() {
     const line = `🩺 ${ds} ${r.name}：今日推送 ${n} 条｜${r.stat}` + (n === 0 ? `｜未推原因：${r.why}` : '');
     pushLog('🩺 每日沉默诊断', line, { note: 'D5 每模块每日诊断（只记录不外发）' });
   }
+  // A failed synchronous diagnostic must remain eligible for the next minute.
+  _modSilenceDiagDay = ds;
   console.log(`[D5] 每日沉默诊断已写入 push-log（${rows.length} 个模块）`);
 }
 // ─── #266 每日可信度自检（ig 轮 · 2026-10-16，用户「每个数字可信」的落地）─────────
@@ -8385,7 +8386,6 @@ function credibilityDiag() {
   const ds = todayStr();
   if (_credDiagDay === ds) return;
   if (!isTradeDay(new Date())) return;          // 非交易日无当日数据，诊断无意义
-  _credDiagDay = ds;
   const lines = [];
   // ① 盖戳可信度
   // ⛔ is 轮续：探测「成功」≠探测「正确」——2026-10-19 事故里 ztDayProbed=true 但 ztDay=10-16
@@ -8449,6 +8449,7 @@ function credibilityDiag() {
     }
   }
   for (const line of lines) pushLog('🩺 每日可信度自检', line, { note: '#266 可信度自检（只记录不外发）' });
+  _credDiagDay = ds;
   console.log(`[#266] 每日可信度自检已写入 push-log（${lines.length} 行）`);
 }
 // ─── is 轮续：数据新鲜度（2026-10-19 事故复盘，用户「要数据及时性准确性，避免此类事件」）───
@@ -8494,7 +8495,6 @@ function runDataAccuracyMonitor() {
   const ds = todayStr();
   if (_dataAccDay === ds) return;
   if (!isTradeDay(new Date())) return;
-  _dataAccDay = ds;
   const lines = [];
   const warn = m => lines.push('⚠️ ' + m);
   const ok = m => lines.push('✅ ' + m);
@@ -8634,6 +8634,7 @@ function runDataAccuracyMonitor() {
     }
   } catch (e) { warn('财报季检查失败：' + ((e && e.message) || e)); }
   for (const line of lines) pushLog('🔍 数据准确性巡检', line, { note: '#327 常态化监控（只记录不外发）' });
+  _dataAccDay = ds;
   console.log(`[#327] 数据准确性巡检已写入 push-log（${lines.length} 行）`);
 }
 async function scanBigMoneyPush() {
@@ -21068,8 +21069,11 @@ async function init() {
     try {
       const d = new Date(), t = d.getHours() * 60 + d.getMinutes();
       if (isTradeDay(d) && t >= 16 * 60 + 30 && t < 24 * 60) {
-        credibilityDiag();
-        runDataAccuracyMonitor();
+        // Independent synchronous diagnostics must not suppress one another.
+        try { credibilityDiag(); }
+        catch (e) { console.error('[#266] 自检失败:', e && e.message); }
+        try { runDataAccuracyMonitor(); }
+        catch (e) { console.error('[#327] 巡检失败:', e && e.message); }
       }
     } catch (e) { console.error('[#266/#327] 自检/巡检失败:', e && e.message); }
   }, 60 * 1000);
@@ -22597,7 +22601,8 @@ function _genCode() {
   return '';
 }
 function _sweepCodes() {
-  const now = Date.now();
+  let now;try { now = Date.now(); } catch { AUTH_CODES.clear();return; }
+  if (!Number.isSafeInteger(now) || now < 0 || now > 8e15) { AUTH_CODES.clear();return; }
   for (const [c, v] of AUTH_CODES) if (!v || v.exp <= now) AUTH_CODES.delete(c);
 }
 function authCodeAccountBinding() {
@@ -22609,13 +22614,22 @@ function authCodeAccountBinding() {
 }
 function currentAuthCode(code) {
   if (typeof code !== 'string' || !/^\d{6}$/.test(code)) return null;
-  const grant = AUTH_CODES.get(code), now = Date.now();
-  if (!grant || !Number.isSafeInteger(grant.issuedAt) || now < grant.issuedAt ||
+  const grant = AUTH_CODES.get(code);
+  if (!grant) return null;
+  let now;try { now = Date.now(); } catch { AUTH_CODES.delete(code);return null; }
+  if (!Number.isSafeInteger(now) || !Number.isSafeInteger(grant.issuedAt) || now < grant.issuedAt ||
       !Number.isSafeInteger(grant.exp) || now >= grant.exp || grant.exp - grant.issuedAt !== 300000 ||
-      grant.purpose !== 'new-device' || typeof grant.isCurrent !== 'function') return null;
+      grant.purpose !== 'new-device' || typeof grant.isCurrent !== 'function') {
+    // An observed expiry or clock failure must not revive after wall recovery.
+    AUTH_CODES.delete(code);return null;
+  }
   try {
-    const active = grant.isCurrent(), completedAt = Date.now();
-    return active === true && AUTH_CODES.get(code) === grant && completedAt >= now && completedAt < grant.exp ? grant : null;
+    const active = grant.isCurrent();
+    let completedAt;try { completedAt = Date.now(); } catch { AUTH_CODES.delete(code);return null; }
+    if (!Number.isSafeInteger(completedAt) || completedAt < now || completedAt >= grant.exp) {
+      AUTH_CODES.delete(code);return null;
+    }
+    return active === true && AUTH_CODES.get(code) === grant ? grant : null;
   } catch { return null; }
 }
 // 设备台账按 IP 归类：同一个 IP = 同一台电脑/同一个网络出口，统一折叠成一组，
@@ -25974,13 +25988,27 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     } catch {}
     if (!code || !account || !Number.isSafeInteger(authorityEpoch))
       return json(res, { ok: false, error: '当前无法安全生成授权码，请稍后重试' });
-    const issuedAt = Date.now(), expiresAt = issuedAt + 5 * 60 * 1000;
+    let issuedAt, issuedMonotonic;
+    try { issuedAt = Date.now();issuedMonotonic = require('node:perf_hooks').performance.now(); } catch {}
+    if (!Number.isSafeInteger(issuedAt) || issuedAt < 0 || issuedAt > 8e15 - 300000 ||
+        !Number.isFinite(issuedMonotonic) || issuedMonotonic < 0 || issuedMonotonic > 8e15 - 300000)
+      return json(res, { ok: false, error: '当前无法安全生成授权码，请稍后重试' });
+    const expiresAt = issuedAt + 5 * 60 * 1000, expiresMonotonic = issuedMonotonic + 300000;
+    let clockLive = true, lastWall = issuedAt, lastMonotonic = issuedMonotonic;
+    const clockCurrent = () => {
+      let wall, monotonic;
+      try { wall = Date.now();monotonic = require('node:perf_hooks').performance.now(); } catch {}
+      if (!clockLive || !Number.isSafeInteger(wall) || wall < lastWall || wall >= expiresAt ||
+          !Number.isFinite(monotonic) || monotonic < lastMonotonic || monotonic >= expiresMonotonic)
+        return clockLive = false;
+      lastWall = wall;lastMonotonic = monotonic;return true;
+    };
     const grant = { role, issuedAt, exp: expiresAt, purpose:'new-device', by: clientIp(req), name: '授权码登录' };
-    grant.isCurrent = () => AUTH_CODES.get(code) === grant && grant.issuedAt === issuedAt &&
+    grant.isCurrent = () => clockCurrent() && AUTH_CODES.get(code) === grant && grant.issuedAt === issuedAt &&
       grant.exp === expiresAt && grant.role === role && grant.purpose === 'new-device' &&
-      Date.now() >= issuedAt && Date.now() < expiresAt && S.config?.pushRole !== 'replica' && !isReplica() &&
+      S.config?.pushRole !== 'replica' && !isReplica() &&
       require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion() === authorityEpoch &&
-      authCodeAccountBinding() === account && isEditorReq(req, tok);
+      authCodeAccountBinding() === account && isEditorReq(req, tok) && clockCurrent();
     AUTH_CODES.set(code, grant);
     // 同时推到手机：人在电脑前操作时，手机上也能直接看到这 6 位数
     try {

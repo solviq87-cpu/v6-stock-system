@@ -1,0 +1,14 @@
+{
+  "sourceSha256": "269be1f22c787b75bd0938180fdfdbd8d27cb582d022ea518f080e5c0e7c905b",
+  "syntheticOnly": true,
+  "networkCalls": 0,
+  "actualAdmittedWorker": true,
+  "actualResearchReplyAdapter": true,
+  "status": 422,
+  "workerFailed": true,
+  "nativeErrorClassVisible": true,
+  "workerErrorContainsPrivateRoot": true,
+  "serializedEditorReplyContainsPrivateRoot": true,
+  "backgroundActiveBefore": 0,
+  "backgroundActiveAfter": 0
+}

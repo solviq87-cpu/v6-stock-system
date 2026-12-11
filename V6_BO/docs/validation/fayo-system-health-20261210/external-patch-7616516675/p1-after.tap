@@ -1,0 +1,15 @@
+✔ modSilenceDiag: a failed computation retries later that day; completion remains once per day (5.726598ms)
+✔ credibilityDiag: a failed computation retries later that day; completion remains once per day (8.016537ms)
+✔ runDataAccuracyMonitor: a failed computation retries later that day; completion remains once per day (3.270094ms)
+✔ the actual combined timer isolates credibility failure from accuracy monitoring (2.542781ms)
+✔ actual diagnostic timers retry a transient failure without leaving an uncaught exception (4.470375ms)
+✔ original diagnostic trade-day and 16:30 windows remain enforced (3.577098ms)
+✔ strategy-card timer retains synchronous results and handles optional observation rejection (3.615714ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 147.192693

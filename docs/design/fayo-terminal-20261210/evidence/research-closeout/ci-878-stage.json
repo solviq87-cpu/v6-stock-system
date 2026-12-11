@@ -1,0 +1,21 @@
+{
+  "head": "87807e29bfa192624f5e18a3930e99b1f049921d",
+  "tree": "a1d2ff6bd270447b8d48dd908d696cdb70d41a09",
+  "checks": {
+    "total": 17,
+    "allSuccess": true
+  },
+  "native": {
+    "tests": 15365,
+    "pass": 15365,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "ciRun": 48755091589,
+  "verifyJob": 149880936052,
+  "browserRun": 48755091075,
+  "browserJob": 149880366579,
+  "coverageRun": 48755091214,
+  "scope": "original stage; latest dev adds DTL1016 evidence and regression; new exact combined gates required; no deployment"
+}

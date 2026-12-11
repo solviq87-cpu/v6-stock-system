@@ -1,0 +1,35 @@
+{
+  "baseline": "ead8b820e11cb1a09c10f4cd7dec260d3c756806",
+  "requirement": "EXT-7616516675-P0",
+  "originalSourceSha256": "4a3bc78da79c674050786dd117a501b726fd1935c5ddc29209dae574811197af",
+  "sourceSha256": {
+    "V6_BO/src/core/multi-source-price-consensus.js": "abf3774ed0a2dc2d56080a848f7ea6c759b077b36bfb69263fa70a16f98b6042",
+    "V6_BO/tests/multi-source-price-consensus.test.js": "3e65b2499480432629e86ab4c6b43dab142ec875fee7c494b77d6cf3e2d425e0"
+  },
+  "before": {
+    "registered": 59,
+    "pass": 45,
+    "fail": 14,
+    "skip": 0,
+    "scope": "same final consensus test file on original implementation; only require paths adapted in disposable copies"
+  },
+  "after": {
+    "registered": 106,
+    "pass": 106,
+    "fail": 0,
+    "cancel": 0,
+    "skip": 0,
+    "scope": "six related original test files; synthetic controls and inherited frozen real sample parser regression"
+  },
+  "independent": {
+    "pass": 97,
+    "fail": 0,
+    "skip": 0,
+    "scope": "independent subset before two final public-volume boundary tests; not summed with 106"
+  },
+  "check": "npm run check exit 0",
+  "zipAvailable": false,
+  "productionChanged": false,
+  "paidServicesUsed": false,
+  "fullCI": "not-run-on-this-candidate; original stable integration window, exact combined gates still required"
+}

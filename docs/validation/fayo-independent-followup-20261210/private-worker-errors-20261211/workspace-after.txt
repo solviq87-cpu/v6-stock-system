@@ -1,0 +1,26 @@
+# Actual isolated worker output; checkout prefix and trailing whitespace normalized; failures and counts retained.
+# Original SHA256: b465c3097ec9c9258a52bad02a3d1a9654c957565c43eb53e1fa8e7e32589d85
+✔ real queued preference worker rechecks revoked authority before starting (315.188879ms)
+✔ real worker refuses revocation before creating the archive, under its original lock, and after fsync (608.973312ms)
+✔ real diagnosis worker hides private filesystem paths when the original archive is a symlink (171.584943ms)
+✔ real diagnosis worker hides malformed private JSON while retaining safe corruption guidance (308.980086ms)
+✔ real diagnosis worker preserves request conflicts and final authorization revocation without rewriting receipts (232.146534ms)
+✔ real diagnosis worker refuses an old implementation receipt on same-request replay and preserves valid idempotency (558.136819ms)
+✔ deep request cannot start a write after the original snapshot crossed a restored role (3.558519ms)
+✔ deep worker callback stays revoked and its late report cannot become current (0.595766ms)
+✔ queued original settings cannot start under a new authority after immediate revocation (4.462388ms)
+✔ actual worker commit handshake cannot revive an authorize callback that returns true after revocation (118.311527ms)
+✔ identical readonly requests share within an authority but cannot join an older authority promise (165.424462ms)
+✔ fresh authorized requests preserve normal HTTP reports, settings and original request idempotence (195.737285ms)
+✔ actual preference worker and private HTTP reply do not expose native guard errors or private paths (162.086465ms)
+ℹ {"status":422,"leakedRoot":false,"nativeErrorReturned":false}
+✔ preference validation keeps original actionable messages and HTTP status (156.167744ms)
+✔ preference success, original revision conflict and revoked authorization preserve the archive contract (241.869116ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2313.858791

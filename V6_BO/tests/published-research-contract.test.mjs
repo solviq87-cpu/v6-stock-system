@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {PUBLISHED_RESEARCH} from '../public/nova/published-research-data.mjs';
+import {readPublishedResearch,publicationScope,researchDigest} from '../public/nova/published-research-contract.mjs';
+
+test('exact QS and DTL publications bind original UTF-8 results and independent receipts; no calculation or certification is added',async()=>{
+ assert.equal(PUBLISHED_RESEARCH.length,2);
+ for(const entry of PUBLISHED_RESEARCH){
+  const before=structuredClone(entry),r=await readPublishedResearch(entry);
+  assert.equal(r.fields.length,30);assert.equal(r.symbol,'600000');assert.equal(r.result.source.supplierFinalityConfirmed,false);
+  assert.equal(r.receipt.resultSha256,entry.sha256);assert.deepEqual(entry,before);
+  const states=r.fields.map(f=>f.state);assert.ok(states.includes('missing'));assert.ok(states.includes('not-applicable'));
+  if(entry.producer==='QS'){
+   assert.equal(r.result.coverage.independentMatureEffectSamples,0);
+   assert.equal(r.fields.find(f=>f.id==='excluded').value,0);assert.equal(r.fields.find(f=>f.id==='excluded').state,'zero');
+   assert.equal(r.result.estimates.parkinson.annualizedVolatilityPct,22.175114812701946);
+  }else{assert.equal(r.result.cells[1].limitedModelRequests,104);assert.equal(r.result.cells[1].pairs,119);assert.equal(r.result.canTrade,false);}
+ }
+});
+test('modified body, swapped/missing receipt and altered display declarations are not silently accepted',async()=>{
+ const entry=PUBLISHED_RESEARCH[0];
+ await assert.rejects(readPublishedResearch({...entry,body:entry.body+' '}));
+ await assert.rejects(readPublishedResearch({...entry,receipt:PUBLISHED_RESEARCH[1].receipt}));
+ await assert.rejects(readPublishedResearch({...entry,receipt:''}));
+ const body=JSON.stringify({...JSON.parse(entry.body),canTrade:true});
+ await assert.rejects(readPublishedResearch({...entry,body,bytes:new TextEncoder().encode(body).length,sha256:await researchDigest(body)}));
+ await assert.rejects(readPublishedResearch({...entry,sourcePath:'../private/data.json'}));
+});
+test('source-data cutoff never substitutes for the later Git publication and actual UI intake clocks',async()=>{
+ const r=await readPublishedResearch(PUBLISHED_RESEARCH[0]);
+ assert.equal(publicationScope(r,{symbol:'600000',asOf:r.result.clocks.originalResearchCutoff}),'later-publication');
+ assert.equal(publicationScope(r,{symbol:'600000',asOf:r.knownAt-1}),'later-publication');
+ assert.equal(publicationScope(r,{symbol:'600000',asOf:r.knownAt}),'visible');
+ assert.equal(publicationScope(r,{symbol:'600001',asOf:r.knownAt}),'different-security');
+ assert.equal(publicationScope(r,{symbol:'600001',asOf:r.knownAt,allSymbols:true}),'visible');
+ assert.equal(publicationScope(r,{asOf:NaN}),'invalid-cutoff');assert.equal(publicationScope(r,{asOf:Date.now()+100000}),'invalid-cutoff');
+});
+test('even internally consistent hashes cannot promote a descriptive publication into authority or an unknown display state',async()=>{
+ const forged=async(change)=>{
+  const e=structuredClone(PUBLISHED_RESEARCH[0]),r=JSON.parse(e.body),receipt=JSON.parse(e.receipt);change(r);
+  e.body=JSON.stringify(r);e.bytes=new TextEncoder().encode(e.body).length;e.sha256=await researchDigest(e.body);
+  receipt.resultSha256=e.sha256;receipt.resultBytes=e.bytes;e.receipt=JSON.stringify(receipt);e.receiptSha256=await researchDigest(e.receipt);return e;
+ };
+ await assert.rejects(readPublishedResearch(await forged(r=>r.canTrade=true)));
+ await assert.rejects(readPublishedResearch(await forged(r=>r.source.supplierFinalityConfirmed=true)));
+ await assert.rejects(readPublishedResearch(await forged(r=>r.resultContract.fields[0].state='certified')));
+ await assert.rejects(readPublishedResearch(await forged(r=>r.resultContract.fields[1].id=r.resultContract.fields[0].id)));
+});

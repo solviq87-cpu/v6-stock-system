@@ -1,0 +1,17 @@
+TAP version 13
+# Subtest: actual retained raw-source FIFO reaches the public repair reader and stays unavailable
+ok 1 - actual retained raw-source FIFO reaches the public repair reader and stays unavailable
+  ---
+  duration_ms: 147.603873
+  type: 'test'
+  ...
+# {"originalChainVerified":true,"sourceOpenReached":false,"sourcePathExamined":1,"publicResultUnavailable":true,"childTimedOut":false}
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 232.073574

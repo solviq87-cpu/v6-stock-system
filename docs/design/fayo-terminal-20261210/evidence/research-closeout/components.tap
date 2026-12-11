@@ -1,0 +1,23 @@
+✔ exact QS and DTL publications bind original UTF-8 results and independent receipts; no calculation or certification is added (17.24725ms)
+✔ modified body, swapped/missing receipt and altered display declarations are not silently accepted (4.844539ms)
+✔ source-data cutoff never substitutes for the later Git publication and actual UI intake clocks (2.543008ms)
+✔ even internally consistent hashes cannot promote a descriptive publication into authority or an unknown display state (10.112441ms)
+✔ layout persists only allowlisted presentation fields, rejecting missing risk and malformed dimensions (2.487455ms)
+✔ resize, reorder, remove, add, replacement and reset are immutable and bounded (1.79101ms)
+✔ independent profiles and storage failures preserve the current browser-only layout (0.528278ms)
+✔ context carries full identity/range, coalesces duplicates and rejects impossible dates without mutating (1.16718ms)
+✔ aborted context cannot emit or retain subscribers (0.399669ms)
+✔ two mounted devices use the same CAS field and explicit readback; only layout metadata is sent (10.109978ms)
+✔ a remote edit never overwrites a dirty draft and a CAS conflict is not retried (4.461435ms)
+✔ unsupported, malformed or readonly configuration never causes a write or a false synced status (0.764617ms)
+✔ readback mismatch cannot mark a write synced or consume edits made while saving (1.080403ms)
+✔ stale reads and revoked sessions cannot publish a layout after the current read (0.766019ms)
+✔ a renderer error cannot turn confirmed server persistence into a failed save (2.12388ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 114.832107
