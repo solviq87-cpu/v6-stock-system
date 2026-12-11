@@ -1,3 +1,5 @@
+> 2026-12-11 CAP-FUSION-01证据附件：已发现同范围RES-FUSION-01，收敛归并，不另建融合项目/平行PR。独立evidence分支的V6_BO/research/capability-fusion/保存dev2c9基线9474路径、684模块消费、332注册身份、28候选及验证。运行与价值unknown，正式接入交C，矩阵供融合owner复用；不碰其docs/research目录。恢复先按AGENTS核#168最新认领与本目录README；不将静态关系或隔离测试当全域验收。原主线检查点继续保留。
+
 > 2026-12-10 · 盘中正式技术信号候选：接dev3c79ac15，修复正式行冻结忽略显式新闻依赖选项及govTake上游无条件完整快照阻断；六个原技术入口、similar/abmove中央类型按原规则独立审核，未知覆盖仍记unknown、已知风险/档案门禁不撤。并修冲板/起涨同步未发锁不退、起涨跨日永久去重。113/113定向、server语法/diff通过，准确完整门禁/合并及生产待验。详见docs/validation/fayo-system-health-20261210/INTRADAY_NEWS_DEPENDENCY.md。未发送、交易或新增费用；422资金与完整恢复仍未解决。
 
 > 本候选冻结源c0c9bebc：23文件312/312，零失败/取消/跳过；npm run check通过。初轮8个夹具环境失败单独保留，不重计通过数。代码仅改导入边界和原模型保存位置；准确最终远端门禁另验。

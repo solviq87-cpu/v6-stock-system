@@ -1,0 +1,169 @@
+{
+  "revision": "2c9fdbb07a84915b387294cca44d5bb848c5f73e",
+  "scope": "exact git blob equality across selected code/config/UI/tool files",
+  "groups": [
+    {
+      "blob": "ac5efca74b2bb1700d1ee455db9e48eeb79187d5",
+      "paths": [
+        "V6_BO/public/assets/stock-list-parser.js",
+        "V6_BO/src/core/stock-list-parser.js"
+      ],
+      "semanticRedundancy": "unknown",
+      "action": "preserve-and-review-consumers"
+    },
+    {
+      "blob": "993e5ca19c015fb7ab4ec5e06f7a6bca51db3ff3",
+      "paths": [
+        "V6_BO/public/assets/v6-extended-factors.json",
+        "V6_BO/strategies/extended-factor-pack.json"
+      ],
+      "semanticRedundancy": "unknown",
+      "action": "preserve-and-review-consumers"
+    },
+    {
+      "blob": "3ab3c64a40fc0d5a89f4426b76647aafd4d27b59",
+      "paths": [
+        "V6_BO/public/nova/shortline/catalog.json",
+        "V6_BO/src/core/shortline-factor-catalog.json"
+      ],
+      "semanticRedundancy": "unknown",
+      "action": "preserve-and-review-consumers"
+    },
+    {
+      "blob": "672860884918abcad9dee6f1653d624277571f52",
+      "paths": [
+        "V6_BO/public/nova/shortline/factor-dictionary.mjs",
+        "V6_BO/src/core/shortline-factor-dictionary.mjs"
+      ],
+      "semanticRedundancy": "unknown",
+      "action": "preserve-and-review-consumers"
+    },
+    {
+      "blob": "79c3a91420a87c958d45cd613a2ec1d439446c09",
+      "paths": [
+        "V6_BO/public/nova/shortline/numeric-factors.js",
+        "V6_BO/src/core/numeric-factor-model.js"
+      ],
+      "semanticRedundancy": "unknown",
+      "action": "preserve-and-review-consumers"
+    },
+    {
+      "blob": "32101b742df8b65b2243193c28baae2b6448cc51",
+      "paths": [
+        "V6_BO/public/nova/shortline/pressure.js",
+        "V6_BO/src/core/shortline-pressure.js"
+      ],
+      "semanticRedundancy": "unknown",
+      "action": "preserve-and-review-consumers"
+    },
+    {
+      "blob": "c4934bff4f2d6f14d0d7519b7f2cd686e3d3154a",
+      "paths": [
+        "V6_BO/public/nova/shortline/sample-quality.js",
+        "V6_BO/src/core/sample-quality.js"
+      ],
+      "semanticRedundancy": "unknown",
+      "action": "preserve-and-review-consumers"
+    },
+    {
+      "blob": "cfd1b10ff710f89861b68ce99326f3db3d90eae3",
+      "paths": [
+        "V6_BO/public/nova/shortline/sample-quality.mjs",
+        "V6_BO/src/core/sample-quality.mjs"
+      ],
+      "semanticRedundancy": "unknown",
+      "action": "preserve-and-review-consumers"
+    },
+    {
+      "blob": "30766de40728c6ce21bd3766a604d9dbddd09b47",
+      "paths": [
+        "V6_BO/public/nova/shortline/structure-core.js",
+        "V6_BO/src/core/shortline-structure.js"
+      ],
+      "semanticRedundancy": "unknown",
+      "action": "preserve-and-review-consumers"
+    },
+    {
+      "blob": "078c97faf0fe0e3750044b91c4d66a863496b66c",
+      "paths": [
+        "V6_BO/src/core/a-share-price-limit.js",
+        "V6_WEB/src/core/a-share-price-limit.js"
+      ],
+      "semanticRedundancy": "unknown",
+      "action": "preserve-and-review-consumers"
+    },
+    {
+      "blob": "37e31794de90be8ed91f8e0754142eca56f8660f",
+      "paths": [
+        "V6_BO/src/core/historical-execution-price-basis.js",
+        "V6_WEB/src/core/historical-execution-price-basis.js"
+      ],
+      "semanticRedundancy": "unknown",
+      "action": "preserve-and-review-consumers"
+    },
+    {
+      "blob": "240ac36e31536351ea6e179c1524e83514715152",
+      "paths": [
+        "V6_BO/src/strategy/a-share-patterns.js",
+        "V6_WEB/src/vendor/a-share-patterns.js"
+      ],
+      "semanticRedundancy": "unknown",
+      "action": "preserve-and-review-consumers"
+    },
+    {
+      "blob": "652f37be3fc35a0936df51b92ac75c18e43ea6d3",
+      "paths": [
+        "V6_BO/src/strategy/feed-quality.js",
+        "V6_WEB/src/vendor/feed-quality.js"
+      ],
+      "semanticRedundancy": "unknown",
+      "action": "preserve-and-review-consumers"
+    },
+    {
+      "blob": "3917c2f9eddcbdc98e9b8330e81cf789a9ca9acd",
+      "paths": [
+        "V6_BO/src/strategy/historical-indicators.js",
+        "V6_WEB/src/vendor/historical-indicators.js"
+      ],
+      "semanticRedundancy": "unknown",
+      "action": "preserve-and-review-consumers"
+    },
+    {
+      "blob": "8c50a12bbed1e4d88a0b446f0ddfa6303f0bc58e",
+      "paths": [
+        "V6_BO/src/strategy/historical-session.js",
+        "V6_WEB/src/vendor/historical-session.js"
+      ],
+      "semanticRedundancy": "unknown",
+      "action": "preserve-and-review-consumers"
+    },
+    {
+      "blob": "e7fc292c62874a7bb388b9699e252326ec70eda5",
+      "paths": [
+        "V6_BO/src/strategy/kline-bar-validation.js",
+        "V6_WEB/src/vendor/kline-bar-validation.js"
+      ],
+      "semanticRedundancy": "unknown",
+      "action": "preserve-and-review-consumers"
+    },
+    {
+      "blob": "e4a349a752eba82b055e83339803e1d4740e5ab0",
+      "paths": [
+        "V6_BO/src/strategy/model-features.js",
+        "V6_WEB/src/vendor/model-features.js"
+      ],
+      "semanticRedundancy": "unknown",
+      "action": "preserve-and-review-consumers"
+    },
+    {
+      "blob": "9929bac8f675762f2b963ddf07db01e3ec3a0175",
+      "paths": [
+        "V6_BO/src/strategy/model-selection-conditions.js",
+        "V6_WEB/src/vendor/model-selection-conditions.js"
+      ],
+      "semanticRedundancy": "unknown",
+      "action": "preserve-and-review-consumers"
+    }
+  ],
+  "limitation": "同字节副本不等于可删除；发布资产/恢复资产可能有独立消费者。"
+}

@@ -1,0 +1,1815 @@
+{
+  "revision": "2c9fdbb07a84915b387294cca44d5bb848c5f73e",
+  "candidates": [
+    {
+      "id": "CAP-FUSION-01.C01",
+      "title": "市场环境与策略适用性",
+      "input": "同截点环境标签、冻结策略结果",
+      "output": "分环境适配描述与未知样本数",
+      "scenario": "盘前与历史复盘",
+      "consumer": "研究线、每日分析",
+      "value": "避免把震荡期表现外推趋势期",
+      "required": "环境首次可知时点及完整失败分母",
+      "optional": "板块状态",
+      "validation": "时间外按环境分层比较，不改参数",
+      "producers": [
+        {
+          "file": "V6_BO/src/core/observed-market-regime.js",
+          "blob": "cfc3c38b65603e7f1ff8d6d55289519aabb811cc",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/server.js",
+              "V6_BO/src/core/live-market-research.js",
+              "V6_BO/src/core/strategy-ensemble-research.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/fayo-d69-qualified-market-coverage.test.js",
+              "V6_BO/tests/fayo-r-market-research-clock.test.js",
+              "V6_BO/tests/observed-market-regime.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/research-state-review.js",
+          "blob": "958aac0d1d3d681c6fd00b4fb8ac02cdd770cfae",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/intelligence-research.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/fayo-state-phase-integrity.test.js",
+              "V6_BO/tests/intelligent-research-projection-boundaries.test.js",
+              "V6_BO/tests/research-state-review.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C02",
+      "title": "热点生命周期与个股机会",
+      "input": "连续题材成员、宽度、个股原信号",
+      "output": "发酵/分歧/退潮证据与个股暴露",
+      "scenario": "热点观察",
+      "consumer": "机会池解释",
+      "value": "识别热点尾段风险",
+      "required": "连续同口径题材样本与成员版本",
+      "optional": "新闻催化",
+      "validation": "缺日保留未知；与仅涨幅排序比较",
+      "producers": [
+        {
+          "file": "V6_BO/src/strategy/sector-relations.js",
+          "blob": "f3605d560bf58a2fd586fce6590b0f32e810643d",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/linked-market-intelligence.js",
+              "V6_BO/src/core/public-sector-research.js",
+              "V6_BO/src/core/stock-observation-research.js",
+              "V6_BO/src/strategy/sector-rotation-history.js"
+            ],
+            "tool": [
+              "V6_BO/scripts/sector-relations-capture-report.js"
+            ],
+            "test": [
+              "V6_BO/tests/phase4-sector-position-integrity.test.js",
+              "V6_BO/tests/sector-relations-capture-bridge.test.js",
+              "V6_BO/tests/sector-relations.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/linked-market-intelligence.js",
+          "blob": "cb451d60cef651c161411c585d36bde7d4be89cf",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/stock-observation-research.js",
+              "V6_BO/src/research/automatic-research.js",
+              "V6_BO/src/server/linked-intelligence-job.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/intelligent-linkage-pool-memory-revision.test.js",
+              "V6_BO/tests/intelligent-linkage-theme-scope-receipts.test.js",
+              "V6_BO/tests/linked-market-intelligence.test.js",
+              "V6_BO/tests/phase4-public-funds-integrity.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C03",
+      "title": "板块轮动与资金迁移",
+      "input": "冻结板块收益、成员和资金估算",
+      "output": "轮动共现及资金背离描述",
+      "scenario": "板块复盘",
+      "consumer": "市场分析",
+      "value": "区分价格轮动与真实资金流",
+      "required": "同日成员、单位、资金原始时点",
+      "optional": "去市场相关",
+      "validation": "不以相关性证明迁移；异日/单位冲突拒绝",
+      "producers": [
+        {
+          "file": "V6_BO/src/strategy/sector-rotation-history.js",
+          "blob": "c273dc4de66089adff92a161a8268e0b81263bbd",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/sector-shadow-forward-observer.js",
+              "V6_BO/src/strategy/research-v2-universe-scanner.js",
+              "V6_BO/src/strategy/universe-scanner.js"
+            ],
+            "tool": [
+              "V6_BO/scripts/sector-rotation-history.js"
+            ],
+            "test": [
+              "V6_BO/tests/early-opportunity-sector-phase.test.js",
+              "V6_BO/tests/fayo-h04-sector-transition.test.js",
+              "V6_BO/tests/intelligent-linkage-batch-constituent-pool-candidate.test.js",
+              "V6_BO/tests/intelligent-linkage-sector-attention-tracking.test.js",
+              "V6_BO/tests/sector-rotation-history.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/linked-market-intelligence.js",
+          "blob": "cb451d60cef651c161411c585d36bde7d4be89cf",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/stock-observation-research.js",
+              "V6_BO/src/research/automatic-research.js",
+              "V6_BO/src/server/linked-intelligence-job.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/intelligent-linkage-pool-memory-revision.test.js",
+              "V6_BO/tests/intelligent-linkage-theme-scope-receipts.test.js",
+              "V6_BO/tests/linked-market-intelligence.test.js",
+              "V6_BO/tests/phase4-public-funds-integrity.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C04",
+      "title": "龙头识别与跟风风险",
+      "input": "同题材封板次序、高度、流动性及回落",
+      "output": "龙头待确认与跟风暴露证据",
+      "scenario": "题材分歧",
+      "consumer": "风险解释",
+      "value": "揭示多股同一题材集中风险",
+      "required": "完整题材梯队、原始封板时点",
+      "optional": "成交集中度",
+      "validation": "缺梯队不认定龙头；冻结后观察分歧",
+      "producers": [
+        {
+          "file": "V6_BO/src/strategy/sector-relations.js",
+          "blob": "f3605d560bf58a2fd586fce6590b0f32e810643d",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/linked-market-intelligence.js",
+              "V6_BO/src/core/public-sector-research.js",
+              "V6_BO/src/core/stock-observation-research.js",
+              "V6_BO/src/strategy/sector-rotation-history.js"
+            ],
+            "tool": [
+              "V6_BO/scripts/sector-relations-capture-report.js"
+            ],
+            "test": [
+              "V6_BO/tests/phase4-sector-position-integrity.test.js",
+              "V6_BO/tests/sector-relations-capture-bridge.test.js",
+              "V6_BO/tests/sector-relations.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/market-sector-stock-linkage.js",
+          "blob": "4f80025d938e602e3af222188e37e2321b8a8e27",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/catalyst-window-review.js",
+              "V6_BO/src/core/market-linkage-history.js",
+              "V6_BO/src/core/research-daily-notice.js",
+              "V6_BO/src/core/research-explanation-contract.js",
+              "V6_BO/src/core/research-interaction-workbench.js",
+              "V6_BO/src/core/research-workspace-decision.js",
+              "V6_BO/src/core/research-workspace.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/market-linkage-history.test.js",
+              "V6_BO/tests/market-linkage-structure-view.test.js",
+              "V6_BO/tests/market-sector-stock-linkage.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C05",
+      "title": "集合竞价与盘中趋势",
+      "input": "原竞价快照、正式开盘及盘中原价",
+      "output": "竞价假设确认/失效的序列",
+      "scenario": "09:25后跟踪",
+      "consumer": "跟踪、复盘",
+      "value": "避免竞价强势长期标签化",
+      "required": "竞价最终阶段及不晚于判断的时点",
+      "optional": "板块承接",
+      "validation": "盘中不得回填竞价；缺最终快照保持未知",
+      "producers": [
+        {
+          "file": "V6_BO/src/core/auction-resonance-basis.js",
+          "blob": "751a620f5009204b379e858f2f0ec83056ded463",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/server.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/auction-resonance-basis.test.js",
+              "V6_BO/tests/auction-resonance-read-isolation.test.js",
+              "V6_BO/tests/fayo-d-market-context-input.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/strategy/auction-evidence-rules.js",
+          "blob": "74abc0e543e4712582a1db0f40041b7808c5d753",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/deep-research-evidence.js"
+            ],
+            "tool": [
+              "V6_BO/scripts/auction-evidence-report.js"
+            ],
+            "test": [
+              "V6_BO/tests/auction-evidence-rules.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C06",
+      "title": "技术形态与成交量结构",
+      "input": "闭合K线、真实量额、形态原条件",
+      "output": "形态和量结构支持/冲突",
+      "scenario": "技术研究",
+      "consumer": "个股解释",
+      "value": "防止只按形态名称解释机会",
+      "required": "同复权单位的已闭合K线",
+      "optional": "板块宽度",
+      "validation": "量额缺失不置零；同源K线指标不作独立证据",
+      "producers": [
+        {
+          "file": "V6_BO/src/strategy/a-share-patterns.js",
+          "blob": "240ac36e31536351ea6e179c1524e83514715152",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/price-event-research-agent.js",
+              "V6_BO/src/core/stock-intelligence-memory.js",
+              "V6_BO/src/core/stock-observation-research.js",
+              "V6_BO/src/strategy/holding-signal-evidence.js",
+              "V6_BO/src/strategy/pattern-outcome-study.js",
+              "V6_BO/src/strategy/repair-pattern-research.js",
+              "V6_BO/src/strategy/research-v2-universe-scanner.js",
+              "V6_BO/src/strategy/universe-scanner.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/a-share-patterns.test.js",
+              "V6_BO/tests/stock-pattern-preview.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/strategy/pattern-outcome-study.js",
+          "blob": "11c22169b3e3b2c5b7853e2b68caa5fd79c7ab70",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/linked-market-intelligence.js",
+              "V6_BO/src/core/stock-observation-research.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/fayo-evidence-archived-market.test.js",
+              "V6_BO/tests/intelligent-linkage-archive-conflict-regression.test.js",
+              "V6_BO/tests/pattern-outcome-study.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C07",
+      "title": "资金变化与价格背离",
+      "input": "原报价、资金估算及各自时点",
+      "output": "价资同向/背离/未知",
+      "scenario": "盘中观察",
+      "consumer": "风险跟踪",
+      "value": "暴露价涨资弱的证据差异",
+      "required": "同股同交易日、资金单位与估算口径",
+      "optional": "历史资金分位",
+      "validation": "真零与缺失分开；资金估算不称机构净流入",
+      "producers": [
+        {
+          "file": "V6_BO/src/core/linked-market-intelligence.js",
+          "blob": "cb451d60cef651c161411c585d36bde7d4be89cf",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/stock-observation-research.js",
+              "V6_BO/src/research/automatic-research.js",
+              "V6_BO/src/server/linked-intelligence-job.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/intelligent-linkage-pool-memory-revision.test.js",
+              "V6_BO/tests/intelligent-linkage-theme-scope-receipts.test.js",
+              "V6_BO/tests/linked-market-intelligence.test.js",
+              "V6_BO/tests/phase4-public-funds-integrity.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/decision-evidence.js",
+          "blob": "b88658f734c83376c8e3ec2a3d039fb9ebf4b1ce",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/command-selection-view.js",
+              "V6_BO/src/core/decision-center.js",
+              "V6_BO/src/core/intelligence-evolution.js",
+              "V6_BO/src/server/decision-center-background.js",
+              "V6_BO/src/server/decision-financial-cache.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/decision-evidence.test.js",
+              "V6_BO/tests/e1-existing-consumer-evidence.test.js",
+              "V6_BO/tests/e1-financial-raw-binding.test.js",
+              "V6_BO/tests/fayo-financial-revision-continuation.test.js",
+              "V6_BO/tests/fayo-financial-selection-repair.test.js",
+              "V6_BO/tests/fayo-l17-financial-linkage.test.js",
+              "V6_BO/tests/intelligent-linkage-financial-watch-execution.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C08",
+      "title": "新闻公告与实际市场反应",
+      "input": "可知公告版本、事件前后价格和基准",
+      "output": "事件反应及归因边界",
+      "scenario": "公告后观察",
+      "consumer": "新闻分析、复盘",
+      "value": "区别标题利好与实际反应",
+      "required": "事件首次可知时点与同窗市场基准",
+      "optional": "成交变化",
+      "validation": "事件前后冻结；不把后价泄漏给当时判断",
+      "producers": [
+        {
+          "file": "V6_BO/src/core/news-evidence-journal.js",
+          "blob": "64e52b288c1327129a1c9fed284d30fda3044cd5",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/server.js",
+              "V6_BO/src/core/cninfo-document-import.js",
+              "V6_BO/src/core/deep-research-workspace.js",
+              "V6_BO/src/core/event-candidate-tracking.js",
+              "V6_BO/src/core/event-path-review.js",
+              "V6_BO/src/core/fayo-e3-event-clues.js",
+              "V6_BO/src/core/news-signal-evidence.js",
+              "V6_BO/src/core/research-interaction-workbench.js",
+              "V6_BO/src/core/research-risk-center.js",
+              "V6_BO/src/core/security-lifecycle-evidence.js"
+            ],
+            "tool": [
+              "V6_BO/scripts/fayo-capability-research-browser-check.js",
+              "V6_BO/scripts/fayo-opportunity-visual-browser.cjs",
+              "V6_BO/scripts/fayo-replay-boundaries-browser-check.js",
+              "V6_BO/scripts/news-evidence.js"
+            ],
+            "test": [
+              "V6_BO/tests/assistant-news-digest-producer.test.js",
+              "V6_BO/tests/cninfo-document-import.test.js",
+              "V6_BO/tests/deep-research-evidence.test.js",
+              "V6_BO/tests/deep-research-http.test.js",
+              "V6_BO/tests/e1-reference-workbench-integration.test.js",
+              "V6_BO/tests/event-candidate-tracking.test.js",
+              "V6_BO/tests/event-path-review.test.js",
+              "V6_BO/tests/evidence-acquisition-history.test.js",
+              "V6_BO/tests/fayo-a-news-integrity.test.js",
+              "V6_BO/tests/fayo-d-market-disclosure-integrity.test.js",
+              "V6_BO/tests/fayo-d-restored-batch2-boundaries.test.js",
+              "V6_BO/tests/fayo-d-security-lifecycle-evidence.test.js",
+              "V6_BO/tests/fayo-evidence-continuation-authority.test.js",
+              "V6_BO/tests/fayo-evidence-continuation-backend.test.js",
+              "V6_BO/tests/fayo-evidence-workbench.test.js",
+              "V6_BO/tests/fayo-f493-private-news-context.test.js",
+              "V6_BO/tests/fayo-news-attention.test.js",
+              "V6_BO/tests/fayo-news-rule-workflow.test.js",
+              "V6_BO/tests/fayo-r-holding-news-relevance.test.js",
+              "V6_BO/tests/fayo-replay-boundaries.test.js",
+              "V6_BO/tests/financial-forecast-chain.test.js",
+              "V6_BO/tests/function-integration-financial-report.test.js",
+              "V6_BO/tests/governance-signal-evidence.test.js",
+              "V6_BO/tests/helpers/fayo-replay-boundaries-fixture.js",
+              "V6_BO/tests/helpers/stage4-ai-browser-check.cjs",
+              "V6_BO/tests/helpers/stage4-research-layers-browser-check.cjs",
+              "V6_BO/tests/hotspot-workflow-http.test.mjs",
+              "V6_BO/tests/integration-observer-news.test.js",
+              "V6_BO/tests/investment-assistant-news-recheck.test.js",
+              "V6_BO/tests/monetary-policy-chronology.test.js",
+              "V6_BO/tests/news-current-projection.test.js",
+              "V6_BO/tests/news-evidence-association-replay.test.js",
+              "V6_BO/tests/news-evidence-content-coverage.test.js",
+              "V6_BO/tests/news-evidence-journal.test.js",
+              "V6_BO/tests/news-evidence-read-budget.test.js",
+              "V6_BO/tests/news-final-recommendation-gate.test.js",
+              "V6_BO/tests/news-producer-dispatch-recheck.test.js",
+              "V6_BO/tests/news-signal-evidence.test.js",
+              "V6_BO/tests/production-signal-evidence.test.js",
+              "V6_BO/tests/stage4-ai-explanation-close.test.js",
+              "V6_BO/tests/stage4-research-layers-runtime.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/market-response-snapshot.js",
+          "blob": "c5a0debd68cefd7326f33a048169adb583b04899",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/server.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/fayo-d-dual-snapshot-integrity.test.js",
+              "V6_BO/tests/fayo-d-market-causality-quality.test.js",
+              "V6_BO/tests/fayo-third-batch-market-snapshot.test.js",
+              "V6_BO/tests/market-response-snapshot.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C09",
+      "title": "基本面与长期趋势",
+      "input": "原始财报回执与同复权长期行情",
+      "output": "基本事实与长期价格支持/冲突",
+      "scenario": "长期观察",
+      "consumer": "每日分析",
+      "value": "揭示盈利与估值走势背离",
+      "required": "披露时点、原始财报哈希、单位",
+      "optional": "同行估值",
+      "validation": "修订值不得覆盖首次可知版本；同行缺失未知",
+      "producers": [
+        {
+          "file": "V6_BO/src/core/decision-evidence.js",
+          "blob": "b88658f734c83376c8e3ec2a3d039fb9ebf4b1ce",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/command-selection-view.js",
+              "V6_BO/src/core/decision-center.js",
+              "V6_BO/src/core/intelligence-evolution.js",
+              "V6_BO/src/server/decision-center-background.js",
+              "V6_BO/src/server/decision-financial-cache.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/decision-evidence.test.js",
+              "V6_BO/tests/e1-existing-consumer-evidence.test.js",
+              "V6_BO/tests/e1-financial-raw-binding.test.js",
+              "V6_BO/tests/fayo-financial-revision-continuation.test.js",
+              "V6_BO/tests/fayo-financial-selection-repair.test.js",
+              "V6_BO/tests/fayo-l17-financial-linkage.test.js",
+              "V6_BO/tests/intelligent-linkage-financial-watch-execution.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/public-stock-financials.js",
+          "blob": "669125f66225d605c0eeb4c72cccfe61fa6cc5e7",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/command-selection-view.js",
+              "V6_BO/src/core/decision-evidence.js",
+              "V6_BO/src/core/evolution-market-evidence.js",
+              "V6_BO/src/core/stock-observation-research.js",
+              "V6_BO/src/strategy/research36-observation.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/decision-center-background.test.js",
+              "V6_BO/tests/decision-evidence.test.js",
+              "V6_BO/tests/decision-financial-cache.test.js",
+              "V6_BO/tests/e1-background-replenishment.test.js",
+              "V6_BO/tests/e1-financial-raw-binding.test.js",
+              "V6_BO/tests/evolution-market-evidence.test.js",
+              "V6_BO/tests/fayo-d-market-disclosure-integrity.test.js",
+              "V6_BO/tests/fayo-financial-revision-continuation.test.js",
+              "V6_BO/tests/financial-cash-ratio.test.js",
+              "V6_BO/tests/function-integration-closed-loop.test.js",
+              "V6_BO/tests/helpers/financial-linkage-fixture.js",
+              "V6_BO/tests/intelligent-linkage-financial-watch-execution.test.js",
+              "V6_BO/tests/intelligent-skills-local-workflows.test.js",
+              "V6_BO/tests/opportunity-visual-research.test.mjs",
+              "V6_BO/tests/public-stock-financials.test.js",
+              "V6_BO/tests/stock-research-closed-loop.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C10",
+      "title": "历史相似场景与当前机会",
+      "input": "冻结当前形态和截点前历史",
+      "output": "相似样本分布、局限和失败案例",
+      "scenario": "研究观察",
+      "consumer": "每日分析、量化线",
+      "value": "提供可追溯历史参照",
+      "required": "截点前历史、成熟窗口与去重",
+      "optional": "环境标签",
+      "validation": "仅描述；样本外和成本另验，不将频率称胜率",
+      "producers": [
+        {
+          "file": "V6_BO/src/core/stock-intelligence-memory.js",
+          "blob": "69ee7f8988233889615b75bf6093d002b8a92c31",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/linked-market-intelligence.js",
+              "V6_BO/src/core/stock-observation-research.js",
+              "V6_BO/src/server/linked-intelligence-job.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/intelligent-linkage-pool-memory-revision.test.js",
+              "V6_BO/tests/linked-market-intelligence.test.js",
+              "V6_BO/tests/stock-intelligence-memory.test.js",
+              "V6_BO/tests/stock-observation-research.test.js",
+              "V6_BO/tests/stock-observation-store.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/linked-market-intelligence.js",
+          "blob": "cb451d60cef651c161411c585d36bde7d4be89cf",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/stock-observation-research.js",
+              "V6_BO/src/research/automatic-research.js",
+              "V6_BO/src/server/linked-intelligence-job.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/intelligent-linkage-pool-memory-revision.test.js",
+              "V6_BO/tests/intelligent-linkage-theme-scope-receipts.test.js",
+              "V6_BO/tests/linked-market-intelligence.test.js",
+              "V6_BO/tests/phase4-public-funds-integrity.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C11",
+      "title": "策略共振与独立证据",
+      "input": "各策略原条件、事实键、源血缘",
+      "output": "独立组、重复组、冲突与未知",
+      "scenario": "共振解释",
+      "consumer": "统一机会池",
+      "value": "避免同源指标堆高分",
+      "required": "可验证回执与上游身份",
+      "optional": "因子相关研究",
+      "validation": "同哈希跨接口不得增独立组；缺回执不计票",
+      "producers": [
+        {
+          "file": "V6_BO/src/core/evidence-contract.js",
+          "blob": "820e7cf6f47ccf965c1eca15f79a236f86ea1178",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": false,
+          "references": {
+            "source": [
+              "V6_BO/src/core/data-source-readiness-audit.js",
+              "V6_BO/src/core/e2-market-evidence-coverage.js",
+              "V6_BO/src/core/evidence-followup-executor.js",
+              "V6_BO/src/core/fayo-e3-evidence-bridge.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/e1-evidence-contract.test.js",
+              "V6_BO/tests/e1-evidence-lifecycle.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/data-source-lineage.js",
+          "blob": "00140268194bbb909fddb87a87f691cbaedbd50e",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/center-history.js",
+              "V6_BO/src/core/data-source-readiness-audit.js",
+              "V6_BO/src/core/decision-quality.js",
+              "V6_BO/src/core/deep-research-evidence.js",
+              "V6_BO/src/core/evidence-contract.js",
+              "V6_BO/src/core/intelligence-history.js",
+              "V6_BO/src/core/intelligence-research.js",
+              "V6_BO/src/core/intelligence-templates.js",
+              "V6_BO/src/core/market-data-evidence.js",
+              "V6_BO/src/core/market-data-quality.js",
+              "V6_BO/src/core/market-feed-consensus.js",
+              "V6_BO/src/core/multi-source-price-consensus.js",
+              "V6_BO/src/core/sector-dual-adjusted-source-audit.js"
+            ],
+            "tool": [
+              "V6_BO/scripts/audit-data-source-lineage.js",
+              "V6_BO/scripts/skills-manager.js"
+            ],
+            "test": [
+              "V6_BO/tests/data-source-lineage.test.js",
+              "V6_BO/tests/data-source-readiness-audit.test.js",
+              "V6_BO/tests/e1-evidence-contract.test.js",
+              "V6_BO/tests/fayo-141-independent-consumer-boundaries.test.js",
+              "V6_BO/tests/fayo-d-route-commercial-ledger.test.js",
+              "V6_BO/tests/fayo-d-source-catalog-integrity.test.js",
+              "V6_BO/tests/fayo-original-a18-paid-route-exclusion.test.js",
+              "V6_BO/tests/intelligence-batch17-reference-governance.test.js",
+              "V6_BO/tests/intelligence-batch18-source-and-evidence-boundaries.test.js",
+              "V6_BO/tests/intelligence-batch19-final-governance-boundaries.test.js",
+              "V6_BO/tests/intelligence-local-workflow-receipts.test.js",
+              "V6_BO/tests/intelligence-reference-review-receipts.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C12",
+      "title": "风险评分与机会优先级",
+      "input": "原机会分、风险、质量与门禁结果",
+      "output": "四轴并列解释与研究排序提案",
+      "scenario": "机会筛查",
+      "consumer": "机会池、风险线",
+      "value": "避免高机会分掩盖风险",
+      "required": "原评分版本、风险否决与适用范围",
+      "optional": "可成交性",
+      "validation": "只研究优先级；不混量纲平均、不覆盖风险否决",
+      "producers": [
+        {
+          "file": "V6_BO/src/core/effective-risk-evidence.js",
+          "blob": "0c861826746b881f52a8513f88afc29087d0c24f",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/server/risk-workbench-runtime.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/c-closeout-account-stress.test.js",
+              "V6_BO/tests/effective-risk-evidence.test.js",
+              "V6_BO/tests/phase4-risk-projection-numeric-boundaries.test.js",
+              "V6_BO/tests/risk-workbench.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/decision-quality.js",
+          "blob": "6ed2ebf3f40ce53ba5755d0bc9e4ee8d5d9456d2",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/decision-center.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/decision-quality.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C13",
+      "title": "预备机会与正式信号转化",
+      "input": "观察条件、正式生产者审核与身份",
+      "output": "观察到正式的转化链及拒绝原因",
+      "scenario": "盘前至盘中",
+      "consumer": "机会池、复盘",
+      "value": "区分未成熟观察和正式入选",
+      "required": "原生产者正式资格及冻结身份",
+      "optional": "环境背景",
+      "validation": "观察不能直接晋级；同股原记录保留",
+      "producers": [
+        {
+          "file": "V6_BO/src/strategy/early-opportunity-research.js",
+          "blob": "4562145816534c3524c40ba0c2ef0def67202389",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/eight-core-opportunity-review.js",
+              "V6_BO/src/strategy/research-v2-universe-scanner.js",
+              "V6_BO/src/strategy/universe-scanner.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/early-opportunity-sector-phase.test.js",
+              "V6_BO/tests/eight-core-close-clock-and-failure-class.test.js",
+              "V6_BO/tests/eight-core-second-batch.test.js",
+              "V6_BO/tests/eight-core-yellow-closure.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/pick-producer-freeze.js",
+          "blob": "ab0328f24335631331bad8adda2b5008d319dfa0",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/daily-pick-review.js",
+              "V6_BO/src/server/daily-pick-runtime.js",
+              "V6_BO/src/server/research-workspace-job.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/pick-producer-freeze.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C14",
+      "title": "正式入选与持续跟踪",
+      "input": "首次身份时价、后续合格原价",
+      "output": "增强/减弱/失效与原信号关联",
+      "scenario": "入选后",
+      "consumer": "跟踪和复盘",
+      "value": "避免只发一次不跟踪",
+      "required": "首身份保护及原时点价格",
+      "optional": "新闻变更",
+      "validation": "重启保持首价；旧报价不得复活信号",
+      "producers": [
+        {
+          "file": "V6_BO/src/core/pick-producer-freeze.js",
+          "blob": "ab0328f24335631331bad8adda2b5008d319dfa0",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/daily-pick-review.js",
+              "V6_BO/src/server/daily-pick-runtime.js",
+              "V6_BO/src/server/research-workspace-job.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/pick-producer-freeze.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/opportunity-watch.js",
+          "blob": "413450d53059eadf4d074da624811246804e7c3f",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/server/opportunity-study.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/opportunity-visual-research.test.mjs",
+              "V6_BO/tests/quant-quote-use-flag-types.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C15",
+      "title": "信号变化与飞书通知",
+      "input": "真实信号变化、资格与发送回执",
+      "output": "变化事件到队列/尝试/受理链",
+      "scenario": "盘中",
+      "consumer": "既有通知owner C",
+      "value": "减少重复并保留重要变化",
+      "required": "原授权、有效期、幂等、通道",
+      "optional": "摘要",
+      "validation": "隔离既有测试；API受理不代实际收件",
+      "producers": [
+        {
+          "file": "V6_BO/src/server/assistant-intraday-producer.js",
+          "blob": "df854b5c8ce9f57174ece1a02907280d9cdd7e34",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/server.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/investment-assistant-horizon-consumption.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/production-signal-journal.js",
+          "blob": "aa1ad06baf569ffbc6499f261b51f39641b11974",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/server.js",
+              "V6_BO/src/core/probability-reliability-sources.js",
+              "V6_BO/src/core/radar-next-session-review.js",
+              "V6_BO/src/core/research-interaction-workbench.js",
+              "V6_BO/src/server/opportunity-radar.js",
+              "V6_BO/src/server/opportunity-study.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/fayo-b48-version-binding.test.js",
+              "V6_BO/tests/fayo-evidence-original-integrity.test.js",
+              "V6_BO/tests/governance-signal-evidence.test.js",
+              "V6_BO/tests/probability-reliability-store.test.js",
+              "V6_BO/tests/product-observation-identity.test.mjs",
+              "V6_BO/tests/production-signal-evidence.test.js",
+              "V6_BO/tests/production-signal-read-budget.test.js",
+              "V6_BO/tests/production-signal-replay-http.test.js",
+              "V6_BO/tests/radar-strategy-cohort.integration.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C16",
+      "title": "失败案例与风险规则研究",
+      "input": "完整失败样本、冻结条件与成熟表现",
+      "output": "风险假设及反例集",
+      "scenario": "收盘后研究",
+      "consumer": "量化线",
+      "value": "从失败中识别可验证假设",
+      "required": "失败分母完整与结果自然成熟",
+      "optional": "成交限制",
+      "validation": "对照正确拒绝；单次失败不升正式风控",
+      "producers": [
+        {
+          "file": "V6_BO/src/core/pick-producer-freeze.js",
+          "blob": "ab0328f24335631331bad8adda2b5008d319dfa0",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/daily-pick-review.js",
+              "V6_BO/src/server/daily-pick-runtime.js",
+              "V6_BO/src/server/research-workspace-job.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/pick-producer-freeze.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/research-problem-intake.js",
+          "blob": "71a8c53f3a656aaf1da41aa2547cf89a0859f9a6",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/model-forward-evaluation.js",
+              "V6_BO/src/core/research-knowledge-index.js",
+              "V6_BO/src/core/research-workspace.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/fayo-r-research-problem-intake.test.js",
+              "V6_BO/tests/increment-d08-research-problem-archive.test.js",
+              "V6_BO/tests/research-knowledge-consumption.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C17",
+      "title": "漏选案例与策略优化研究",
+      "input": "当时全市场扫描与排除原因、后验结果",
+      "output": "正常排除/漏扫/研究假设分组",
+      "scenario": "每日研究",
+      "consumer": "量化线、主线缺陷owner",
+      "value": "区分系统漏扫与策略取舍",
+      "required": "全市场原分母及首次可知标签",
+      "optional": "基准",
+      "validation": "保留失败反事实；不以后验赢家降低门槛",
+      "producers": [
+        {
+          "file": "V6_BO/src/core/research-problem-intake.js",
+          "blob": "71a8c53f3a656aaf1da41aa2547cf89a0859f9a6",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/model-forward-evaluation.js",
+              "V6_BO/src/core/research-knowledge-index.js",
+              "V6_BO/src/core/research-workspace.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/fayo-r-research-problem-intake.test.js",
+              "V6_BO/tests/increment-d08-research-problem-archive.test.js",
+              "V6_BO/tests/research-knowledge-consumption.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/recommendation-evidence-review.js",
+          "blob": "98a1b60ea12d8e2046c020fa3a7052d9244cf965",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/server.js",
+              "V6_BO/src/core/investment-assistant-message.js",
+              "V6_BO/src/core/pick-producer-freeze.js",
+              "V6_BO/src/core/push-rules/index.js",
+              "V6_BO/src/server/assistant-seal-producer.js",
+              "V6_BO/src/server/assistant-sector-observation-producer.js",
+              "V6_BO/src/server/assistant-wash-producer.js",
+              "V6_BO/src/strategy/repair-pattern-plan.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/assistant-intraday-producer.test.js",
+              "V6_BO/tests/auction-resonance-read-isolation.test.js",
+              "V6_BO/tests/backend-pool-source-evidence.test.js",
+              "V6_BO/tests/fayo-decision-model.test.js",
+              "V6_BO/tests/intraday-strong-funds-integrity.test.js",
+              "V6_BO/tests/phase4-decision-current-quote-lineage.test.js",
+              "V6_BO/tests/phase4-live-fourteen-evidence.test.js",
+              "V6_BO/tests/pool-quote-provenance.test.js",
+              "V6_BO/tests/probability-target-integrity.test.js",
+              "V6_BO/tests/real-world-recommendation-integrity.test.js",
+              "V6_BO/tests/recommendation-board-risk.test.js",
+              "V6_BO/tests/recommendation-evidence-review.test.js",
+              "V6_BO/tests/reference-integration-quality.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C18",
+      "title": "历史策略表现与市场适配",
+      "input": "冻结策略与同截点环境及五期限表现",
+      "output": "分环境优势/失效与样本不足",
+      "scenario": "周期研究",
+      "consumer": "量化线",
+      "value": "识别适配边界",
+      "required": "同范围窗口成本与成熟分母",
+      "optional": "波动分层",
+      "validation": "留出时间外；不自动改正式权重",
+      "producers": [
+        {
+          "file": "V6_BO/src/core/research-state-review.js",
+          "blob": "958aac0d1d3d681c6fd00b4fb8ac02cdd770cfae",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/intelligence-research.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/fayo-state-phase-integrity.test.js",
+              "V6_BO/tests/intelligent-research-projection-boundaries.test.js",
+              "V6_BO/tests/research-state-review.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/factor-learning-reliability.js",
+          "blob": "623a53300c3e96596a8661f5c023864457e58264",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/factor-shadow-evolution.js",
+              "V6_BO/src/core/intelligence-research.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/factor-learning-reliability.test.js",
+              "V6_BO/tests/fayo-a-factor-learning-evidence.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C19",
+      "title": "数据质量与分析可信度",
+      "input": "原始时点、覆盖、冲突和分析依赖",
+      "output": "按结论列质量与受影响范围",
+      "scenario": "全时段",
+      "consumer": "所有适用分析消费者",
+      "value": "避免一项可选数据缺失拖垮全系统",
+      "required": "结论必要依赖表及原质量回执",
+      "optional": "独立旁证",
+      "validation": "单可选失效仍保独立结论；必要失效明确未知",
+      "producers": [
+        {
+          "file": "V6_BO/src/core/market-data-quality.js",
+          "blob": "09535e27438b26b6197c89032dd68fbc886feeed",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/eight-point-research-pipeline.js",
+              "V6_BO/src/core/unified-strategy-project.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/fayo-d-daily-close-reconciliation.test.js",
+              "V6_BO/tests/strategy-portfolio-lab.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/decision-quality.js",
+          "blob": "6ed2ebf3f40ce53ba5755d0bc9e4ee8d5d9456d2",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/decision-center.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/decision-quality.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C20",
+      "title": "用户关注与适用风险提醒",
+      "input": "授权关注列表、原风险条件与事件",
+      "output": "适用对象风险候选",
+      "scenario": "持续观察",
+      "consumer": "既有私密提醒owner C",
+      "value": "降低无关噪声",
+      "required": "原关注授权、私密通道、风险有效期",
+      "optional": "用户免扰设置",
+      "validation": "手动关注不计正式战绩；不自动扩大收件人",
+      "producers": [
+        {
+          "file": "V6_BO/src/core/watch-condition-alert.js",
+          "blob": "1cf5877537508a9b881044a3f5822be4f208a02e",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/server.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/fast-stock-watch-identity.test.js",
+              "V6_BO/tests/intelligent-research-integrity.test.js",
+              "V6_BO/tests/opportunity-radar.test.js",
+              "V6_BO/tests/quant-quote-use-flag-types.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/manual-holding-risk-watch.js",
+          "blob": "322dea78ba53d170f90ccdb199ac2881a8c511d6",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/paper-monitor.js",
+              "V6_BO/src/core/research-risk-center.js"
+            ],
+            "tool": [
+              "V6_BO/scripts/eight-point-closure.js",
+              "V6_BO/scripts/private-risk-notify.js"
+            ],
+            "test": [
+              "V6_BO/tests/manual-holding-cross-source.test.js",
+              "V6_BO/tests/manual-holding-risk-watch.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C21",
+      "title": "市场异常与系统主动报告",
+      "input": "市场变化、供数健康及覆盖分母",
+      "output": "市场异常/供数故障分流报告",
+      "scenario": "异常发生时",
+      "consumer": "既有运维通知",
+      "value": "防止故障零结果误判无机会",
+      "required": "原时点和健康状态",
+      "optional": "历史异常基线",
+      "validation": "冻结真实样本对账；故障和市场零独立",
+      "producers": [
+        {
+          "file": "V6_BO/src/core/operational-health-failures.js",
+          "blob": "04d1718649d8cb029ab62940cfe02bb7c87f0f99",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/server.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/operational-health-failures.test.js",
+              "V6_BO/tests/recommendation-delivery.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/server/assistant-operations-producer.js",
+          "blob": "519c5b5bdc6bdfe776f494044a7b0d0d5689ab95",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/server.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/assistant-operations-producer.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C22",
+      "title": "历史经验与每日智能分析",
+      "input": "截至当时的知识及今日真实输出",
+      "output": "事实、历史关联、假设分层摘要",
+      "scenario": "盘前/收盘",
+      "consumer": "既有每日分析",
+      "value": "跨日积累可解释经验",
+      "required": "知识版本、引用与截点",
+      "optional": "环境检索",
+      "validation": "无匹配知识不编故事；过时经验明标",
+      "producers": [
+        {
+          "file": "V6_BO/src/core/stock-intelligence-memory.js",
+          "blob": "69ee7f8988233889615b75bf6093d002b8a92c31",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/linked-market-intelligence.js",
+              "V6_BO/src/core/stock-observation-research.js",
+              "V6_BO/src/server/linked-intelligence-job.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/intelligent-linkage-pool-memory-revision.test.js",
+              "V6_BO/tests/linked-market-intelligence.test.js",
+              "V6_BO/tests/stock-intelligence-memory.test.js",
+              "V6_BO/tests/stock-observation-research.test.js",
+              "V6_BO/tests/stock-observation-store.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/research-daily-conclusion.js",
+          "blob": "65f29f3fd4e326a3d8a7200bf0a097dd34f53948",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/research-daily-notice.js",
+              "V6_BO/src/core/research-workspace.js"
+            ],
+            "tool": [
+              "V6_BO/scripts/fayo-research-discipline-browser-check.js"
+            ],
+            "test": [
+              "V6_BO/tests/intelligent-research-projection-boundaries.test.js",
+              "V6_BO/tests/research-daily-conclusion.test.js",
+              "V6_BO/tests/research-daily-notice.test.js",
+              "V6_BO/tests/screening-research-context.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C23",
+      "title": "策略研究成果与正式业务候选",
+      "input": "冻结研究版本、验证证据与风险",
+      "output": "可复核候选包及未通过项",
+      "scenario": "研究交接",
+      "consumer": "量化线交C",
+      "value": "避免研究结果直接污染正式策略",
+      "required": "训练/时间外/样本外/成本/风险与原批准",
+      "optional": "模拟跟踪",
+      "validation": "缺任一必需证据不可晋级；正式接入由C",
+      "producers": [
+        {
+          "file": "V6_BO/src/core/research-validation-suite.js",
+          "blob": "b37c0a5d30e25d8e2c731ccde8cf555033eb0388",
+          "status": "test-reference-only",
+          "staticallyReachableFromServer": false,
+          "references": {
+            "source": [],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/historical-execution-price-basis.test.js",
+              "V6_BO/tests/research-validation-suite.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/research-risk-gate.js",
+          "blob": "f68909aad7e3cbf4e339e656a842734e6b11b2f1",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/live-market-research.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/fayo-141-risk-intent-disclosure-boundaries.test.js",
+              "V6_BO/tests/fayo-a-candidate-gate-integrity.test.js",
+              "V6_BO/tests/fayo-d-candidate-quote-causality.test.js",
+              "V6_BO/tests/fayo-d69-qualified-market-coverage.test.js",
+              "V6_BO/tests/market-snapshot-quote-time.test.js",
+              "V6_BO/tests/research-risk-gate.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C24",
+      "title": "数据修订与受影响分析纠错",
+      "input": "原eventHash引用、修订/撤回链",
+      "output": "精确受影响条件清单与复核要求",
+      "scenario": "源资料修订",
+      "consumer": "主线纠错消费者",
+      "value": "避免过时结论静默存续",
+      "required": "原精确引用和截至时点完整链",
+      "optional": "其他资料类型",
+      "validation": "匹配哈希才传播；当前仅局部新闻链不冒全域",
+      "producers": [
+        {
+          "file": "V6_BO/src/core/evidence-reference-review.js",
+          "blob": "7273e8beeb72be5ce837c89a816bbd75e70e0724",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/research-interaction-workbench.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/e1-existing-consumer-evidence.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/news-evidence-journal.js",
+          "blob": "64e52b288c1327129a1c9fed284d30fda3044cd5",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/server.js",
+              "V6_BO/src/core/cninfo-document-import.js",
+              "V6_BO/src/core/deep-research-workspace.js",
+              "V6_BO/src/core/event-candidate-tracking.js",
+              "V6_BO/src/core/event-path-review.js",
+              "V6_BO/src/core/fayo-e3-event-clues.js",
+              "V6_BO/src/core/news-signal-evidence.js",
+              "V6_BO/src/core/research-interaction-workbench.js",
+              "V6_BO/src/core/research-risk-center.js",
+              "V6_BO/src/core/security-lifecycle-evidence.js"
+            ],
+            "tool": [
+              "V6_BO/scripts/fayo-capability-research-browser-check.js",
+              "V6_BO/scripts/fayo-opportunity-visual-browser.cjs",
+              "V6_BO/scripts/fayo-replay-boundaries-browser-check.js",
+              "V6_BO/scripts/news-evidence.js"
+            ],
+            "test": [
+              "V6_BO/tests/assistant-news-digest-producer.test.js",
+              "V6_BO/tests/cninfo-document-import.test.js",
+              "V6_BO/tests/deep-research-evidence.test.js",
+              "V6_BO/tests/deep-research-http.test.js",
+              "V6_BO/tests/e1-reference-workbench-integration.test.js",
+              "V6_BO/tests/event-candidate-tracking.test.js",
+              "V6_BO/tests/event-path-review.test.js",
+              "V6_BO/tests/evidence-acquisition-history.test.js",
+              "V6_BO/tests/fayo-a-news-integrity.test.js",
+              "V6_BO/tests/fayo-d-market-disclosure-integrity.test.js",
+              "V6_BO/tests/fayo-d-restored-batch2-boundaries.test.js",
+              "V6_BO/tests/fayo-d-security-lifecycle-evidence.test.js",
+              "V6_BO/tests/fayo-evidence-continuation-authority.test.js",
+              "V6_BO/tests/fayo-evidence-continuation-backend.test.js",
+              "V6_BO/tests/fayo-evidence-workbench.test.js",
+              "V6_BO/tests/fayo-f493-private-news-context.test.js",
+              "V6_BO/tests/fayo-news-attention.test.js",
+              "V6_BO/tests/fayo-news-rule-workflow.test.js",
+              "V6_BO/tests/fayo-r-holding-news-relevance.test.js",
+              "V6_BO/tests/fayo-replay-boundaries.test.js",
+              "V6_BO/tests/financial-forecast-chain.test.js",
+              "V6_BO/tests/function-integration-financial-report.test.js",
+              "V6_BO/tests/governance-signal-evidence.test.js",
+              "V6_BO/tests/helpers/fayo-replay-boundaries-fixture.js",
+              "V6_BO/tests/helpers/stage4-ai-browser-check.cjs",
+              "V6_BO/tests/helpers/stage4-research-layers-browser-check.cjs",
+              "V6_BO/tests/hotspot-workflow-http.test.mjs",
+              "V6_BO/tests/integration-observer-news.test.js",
+              "V6_BO/tests/investment-assistant-news-recheck.test.js",
+              "V6_BO/tests/monetary-policy-chronology.test.js",
+              "V6_BO/tests/news-current-projection.test.js",
+              "V6_BO/tests/news-evidence-association-replay.test.js",
+              "V6_BO/tests/news-evidence-content-coverage.test.js",
+              "V6_BO/tests/news-evidence-journal.test.js",
+              "V6_BO/tests/news-evidence-read-budget.test.js",
+              "V6_BO/tests/news-final-recommendation-gate.test.js",
+              "V6_BO/tests/news-producer-dispatch-recheck.test.js",
+              "V6_BO/tests/news-signal-evidence.test.js",
+              "V6_BO/tests/production-signal-evidence.test.js",
+              "V6_BO/tests/stage4-ai-explanation-close.test.js",
+              "V6_BO/tests/stage4-research-layers-runtime.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C25",
+      "title": "系统故障与业务降级",
+      "input": "必要可选依赖、运行健康与恢复事件",
+      "output": "仍可用能力及暂停范围",
+      "scenario": "供数/存储/通知故障",
+      "consumer": "主线、审计线",
+      "value": "保持可用部分并披露受影响范围",
+      "required": "原必要风险门禁与有界恢复",
+      "optional": "备用合法来源",
+      "validation": "隔离故障、恢复无重推；不以200认证健康",
+      "producers": [
+        {
+          "file": "V6_BO/src/core/system-readiness.js",
+          "blob": "922d95847e3cd39e83e035cdf1788b2819b6cf42",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/server.js"
+            ],
+            "tool": [
+              "V6_BO/scripts/fayo-operations-browser-check.js"
+            ],
+            "test": [
+              "V6_BO/tests/cloud-market-publication.test.js",
+              "V6_BO/tests/decision-evidence-runtime.test.js",
+              "V6_BO/tests/e1-background-replenishment.test.js",
+              "V6_BO/tests/e1-system-readiness-gap-integration.test.js",
+              "V6_BO/tests/fayo-d-restored-batch2-boundaries.test.js",
+              "V6_BO/tests/fayo-h01-diagnostic-evidence.test.js",
+              "V6_BO/tests/fayo-readiness-diagnostics.test.mjs",
+              "V6_BO/tests/function-integration-closed-loop.test.js",
+              "V6_BO/tests/governance-local-receipts-readout.test.mjs",
+              "V6_BO/tests/intelligence-batch19-final-governance-boundaries.test.js",
+              "V6_BO/tests/optional-research-control.test.js",
+              "V6_BO/tests/risk-workbench-runtime-isolation.test.js",
+              "V6_BO/tests/runtime-trace-integration.test.js",
+              "V6_BO/tests/runtime-trace-worker.test.js",
+              "V6_BO/tests/system-readiness.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/operational-health-failures.js",
+          "blob": "04d1718649d8cb029ab62940cfe02bb7c87f0f99",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/server.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/operational-health-failures.test.js",
+              "V6_BO/tests/recommendation-delivery.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C26",
+      "title": "同题材多股与共同风险预算解释",
+      "input": "正式候选、同版本题材成员和风险",
+      "output": "共同因子暴露说明",
+      "scenario": "多信号同时出现",
+      "consumer": "风险分析",
+      "value": "避免多只票误作多份分散机会",
+      "required": "冻结题材成员与证券身份",
+      "optional": "行业层级",
+      "validation": "多概念按股去重；无持仓授权仅候选暴露",
+      "producers": [
+        {
+          "file": "V6_BO/src/core/market-sector-stock-linkage.js",
+          "blob": "4f80025d938e602e3af222188e37e2321b8a8e27",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/catalyst-window-review.js",
+              "V6_BO/src/core/market-linkage-history.js",
+              "V6_BO/src/core/research-daily-notice.js",
+              "V6_BO/src/core/research-explanation-contract.js",
+              "V6_BO/src/core/research-interaction-workbench.js",
+              "V6_BO/src/core/research-workspace-decision.js",
+              "V6_BO/src/core/research-workspace.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/market-linkage-history.test.js",
+              "V6_BO/tests/market-linkage-structure-view.test.js",
+              "V6_BO/tests/market-sector-stock-linkage.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/effective-risk-evidence.js",
+          "blob": "0c861826746b881f52a8513f88afc29087d0c24f",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/server/risk-workbench-runtime.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/c-closeout-account-stress.test.js",
+              "V6_BO/tests/effective-risk-evidence.test.js",
+              "V6_BO/tests/phase4-risk-projection-numeric-boundaries.test.js",
+              "V6_BO/tests/risk-workbench.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C27",
+      "title": "数据补采价值与研究资源调度",
+      "input": "结论缺口、现有消费者和原任务队列",
+      "output": "高价值补采顺序提案",
+      "scenario": "收盘后台",
+      "consumer": "C既有调度owner",
+      "value": "优先补会改变结论的证据",
+      "required": "原任务预算、合法免费来源和必要依赖",
+      "optional": "影响结论数量",
+      "validation": "只离线提案；不得为研究挤占行情通知",
+      "producers": [
+        {
+          "file": "V6_BO/src/core/evidence-followup-executor.js",
+          "blob": "9b61dc932b0045b2d257ea92e52fca86f55730a4",
+          "status": "test-reference-only",
+          "staticallyReachableFromServer": false,
+          "references": {
+            "source": [],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/evidence-followup-executor.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/research-problem-intake.js",
+          "blob": "71a8c53f3a656aaf1da41aa2547cf89a0859f9a6",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/model-forward-evaluation.js",
+              "V6_BO/src/core/research-knowledge-index.js",
+              "V6_BO/src/core/research-workspace.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/fayo-r-research-problem-intake.test.js",
+              "V6_BO/tests/increment-d08-research-problem-archive.test.js",
+              "V6_BO/tests/research-knowledge-consumption.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    },
+    {
+      "id": "CAP-FUSION-01.C28",
+      "title": "判断分歧与最小新增证据需求",
+      "input": "同截点支持反对证据及血缘",
+      "output": "冲突原因与可解决它的最小证据",
+      "scenario": "卡片结论冲突时",
+      "consumer": "分析owner C、展示owner D",
+      "value": "避免机械平均制造确定结论",
+      "required": "统一证券/时点/单位/范围和回执",
+      "optional": "历史相似案例",
+      "validation": "同源重复先合并；仍冲突保持未判定",
+      "producers": [
+        {
+          "file": "V6_BO/src/core/evidence-contract.js",
+          "blob": "820e7cf6f47ccf965c1eca15f79a236f86ea1178",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": false,
+          "references": {
+            "source": [
+              "V6_BO/src/core/data-source-readiness-audit.js",
+              "V6_BO/src/core/e2-market-evidence-coverage.js",
+              "V6_BO/src/core/evidence-followup-executor.js",
+              "V6_BO/src/core/fayo-e3-evidence-bridge.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/e1-evidence-contract.test.js",
+              "V6_BO/tests/e1-evidence-lifecycle.test.js"
+            ]
+          }
+        },
+        {
+          "file": "V6_BO/src/core/linked-market-intelligence.js",
+          "blob": "cb451d60cef651c161411c585d36bde7d4be89cf",
+          "status": "literal-source-or-tool-reference",
+          "staticallyReachableFromServer": true,
+          "references": {
+            "source": [
+              "V6_BO/src/core/stock-observation-research.js",
+              "V6_BO/src/research/automatic-research.js",
+              "V6_BO/src/server/linked-intelligence-job.js"
+            ],
+            "tool": [],
+            "test": [
+              "V6_BO/tests/intelligent-linkage-pool-memory-revision.test.js",
+              "V6_BO/tests/intelligent-linkage-theme-scope-receipts.test.js",
+              "V6_BO/tests/linked-market-intelligence.test.js",
+              "V6_BO/tests/phase4-public-funds-integrity.test.js"
+            ]
+          }
+        }
+      ],
+      "disposition": "复用原能力，候选组合待逐项验证",
+      "status": "执行中",
+      "runtime": "unknown",
+      "realizedValue": "unknown",
+      "formalIntegrationOwner": "C",
+      "canNotify": false,
+      "canTrade": false
+    }
+  ]
+}

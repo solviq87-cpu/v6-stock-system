@@ -1,0 +1,51 @@
+{
+  "revision": "2c9fdbb07a84915b387294cca44d5bb848c5f73e",
+  "trackedAssets": 9474,
+  "sourceModules": 684,
+  "categories": {
+    "knowledge-or-skill": 2391,
+    "other": 4121,
+    "automation": 13,
+    "registry-or-config": 26,
+    "tracked-data-or-history": 32,
+    "verification": 1693,
+    "ui-or-card": 229,
+    "tool-or-task": 270,
+    "source-capability": 699
+  },
+  "auditor": {
+    "schemaVersion": 1,
+    "mode": "static-evidence-call-site-audit",
+    "revision": "2c9fdbb07a84915b387294cca44d5bb848c5f73e",
+    "trackedCodeFiles": 3102,
+    "scannedCodeFiles": 3102,
+    "skippedCodeFiles": 0,
+    "skips": [],
+    "bytesScanned": 28499640,
+    "unresolvedLiteralRefs": 563,
+    "serverReachableFiles": 619,
+    "staticCoverageComplete": true,
+    "actualRuntimeCoverage": null,
+    "unusedModulesCertified": false,
+    "independentStrategyEffectVerified": false,
+    "canTrade": false,
+    "canNotify": false,
+    "limitations": [
+      "仅统计源码中的相对路径字面引用，可能匹配注释、示例或不可达分支；不解释动态加载、条件执行、别名、浏览器资源或Python调用。",
+      "无字面引用不等于未使用，存在路径不等于已运行；真实服务调用回执另验。"
+    ]
+  },
+  "staticStatusCounts": {
+    "literal-source-or-tool-reference": 646,
+    "test-reference-only": 38
+  },
+  "candidateCount": 28,
+  "runtimeCertified": 0,
+  "valueCertified": 0,
+  "limitations": [
+    "文件级资产清单并非语义能力数量；未清点私有生产档案正文。",
+    "引用可能来自注释或条件分支；零字面消费者只作为复核候选，不证明闲置。",
+    "动态加载、HTTP、SSE、Python、DOM及跨文件数据消费不能从字面引用判全。",
+    "每项因子/指标/策略/模型的运行与实际价值仍需其原注册表及真实回执核签。"
+  ]
+}
