@@ -18,9 +18,9 @@
 test at V6_BO/tests/paper-replay-membership.test.js:14:1
 ✖ explicit historical exclusion cannot enter scans or simulated buys (8.516351ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  
+
   false !== true
-  
+
       at TestContext.<anonymous> (<checkout>/V6_BO/tests/paper-replay-membership.test.js:16:9)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
@@ -37,9 +37,9 @@ test at V6_BO/tests/paper-replay-membership.test.js:14:1
 test at V6_BO/tests/paper-replay-membership.test.js:19:1
 ✖ late-known membership cannot travel back to the prior close (1.410846ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  
+
   1 !== 0
-  
+
       at TestContext.<anonymous> (<checkout>/V6_BO/tests/paper-replay-membership.test.js:21:9)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
@@ -58,9 +58,9 @@ test at V6_BO/tests/paper-replay-membership.test.js:19:1
 test at V6_BO/tests/paper-replay-membership.test.js:24:1
 ✖ next-open membership is checked independently of prior-close signal (10.046464ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  
+
   1 !== 0
-  
+
       at TestContext.<anonymous> (<checkout>/V6_BO/tests/paper-replay-membership.test.js:26:51)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
@@ -79,9 +79,9 @@ test at V6_BO/tests/paper-replay-membership.test.js:24:1
 test at V6_BO/tests/paper-replay-membership.test.js:30:1
 ✖ membership first known after execution open blocks entry until an eligible signal (1.294323ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  
+
   false !== true
-  
+
       at TestContext.<anonymous> (<checkout>/V6_BO/tests/paper-replay-membership.test.js:32:9)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
@@ -101,10 +101,10 @@ test at V6_BO/tests/paper-replay-membership.test.js:35:1
 ✖ exit from selection universe does not itself prevent a lawful risk exit (1.793933ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   + actual - expected
-  
+
   + undefined
   - '2026-02-03'
-  
+
       at TestContext.<anonymous> (<checkout>/V6_BO/tests/paper-replay-membership.test.js:37:47)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)

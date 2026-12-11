@@ -18,16 +18,16 @@
   "intermediateFailure": "Initial clock control incorrectly expected inverted observedAt/sourceTimestamp-before-knownAt evidence to become valid; existing validator correctly keeps it unavailable. Corrected fixture expectations; implementation and validator contract were not relaxed.",
   "files": {
     "dtl-after.tap": "14d95030b29c6b6a43cc3feb031c14e0057158aeeac318d67b2840b98f645303",
-    "dtl-before.tap": "fc69b9a7d1a5222e62f3ffbe50ead5b3dd4e15588236224cbc4b238e5770a29e",
-    "dtl-clock-before-v1.tap": "7864c096120ca6fe7a044a86e4b12509b1e106d4458d03be69d922fe65c7fa3a",
+    "dtl-before.tap": "2300614aaa8e7c37a7bb373825899dea2fa15d53810600b6ebec49ab891d4e6b",
+    "dtl-clock-before-v1.tap": "ddb93b0fcb60b4cb4ca295f10108371ae73f8f4ebc9b9bf611a8aacc4dc9ac24",
     "dtl-held-membership-before.tap": "a4938358fe5b2a38bc98587c06c73ec66d307c1f4759536fb82dcd7648652b14",
     "dtl-combined-final.tap": "d9daaa69195495d1d9f227448607de7e6fde4a7c4b647346150f4df9b68fcc02",
-    "dtl03-before-v1.tap": "e26c0298d5b77f14b85d563ae61f18e60328482d71a6575a0146f93c6f113639",
+    "dtl03-before-v1.tap": "7688e864a55fa91f5221a4bc7d1129816c69dd1bbb2cc20f62b5beda91aeec5e",
     "dtl-clock-after.tap": "808cb75654c6afe5f7ba6d91318ebe90d5c660802c5e5288233d3769e169a54c",
     "dtl-combined.tap": "600f060c6488c8cdbfd2fe69b06701586600bdddf679b4a9579b2f21782ff597",
     "dtl-held-before.tap": "13606c63ccbc5bd8c4dde028e7b8bee605453aa9cd6159a5c6bae1969d388c61",
-    "dtl03-before.tap": "c0cb9c42dd98594d8201d2018d59037d45f173b4eb53e7d5990f7bbf2acfbf80",
-    "dtl-clock-before.tap": "a2981b4578e3161cad49057ec014f14d14f6606d764b490fcbe22ad8fa03e135",
+    "dtl03-before.tap": "64aa3c37a79a48b929a6f90cdf52964bb4c5ccfb1a339f304c8dea64517c152b",
+    "dtl-clock-before.tap": "00692fa3c554969e2f83534f03a0e42e96b780438b121b4df046a2b76a973bfd",
     "dtl03-after.tap": "97fc3eb1246fda58a6f454ce1d4c3dd7b3729a11becc53a19444469e25910ebc"
   },
   "testHashes": {
@@ -87,5 +87,47 @@
   "codeHashesAt969": {
     "src/core/paper-replay.js": "ed5fc5a134d36d4544a00a624df9cdb991bedc05692c950a1266b2035dc978ba",
     "scripts/unified-strategy-project.js": "aed169b5be92a689ac644679b51592cc176e7da48daa267bf767073b11254aa2"
+  },
+  "whitespaceGatePreservation": {
+    "failedRun": 48741952970,
+    "failedJob": 149836244069,
+    "kind": "formatting-only gate failure; no test or market result changed",
+    "rawLogs": [
+      {
+        "readablePath": "dtl-before.tap",
+        "rawPath": "dtl-before.tap.raw.gz",
+        "rawSha256": "fc69b9a7d1a5222e62f3ffbe50ead5b3dd4e15588236224cbc4b238e5770a29e",
+        "compressedSha256": "fe541c1aa3ba1dcbf7c4d2d6256a6c878fc0158722a8b27409359829a303e470",
+        "transformation": "readable view removes trailing spaces/tabs only; original tracked transcript retained losslessly"
+      },
+      {
+        "readablePath": "dtl-clock-before-v1.tap",
+        "rawPath": "dtl-clock-before-v1.tap.raw.gz",
+        "rawSha256": "7864c096120ca6fe7a044a86e4b12509b1e106d4458d03be69d922fe65c7fa3a",
+        "compressedSha256": "e498c45733cd12336d768e4b91d036592c628b9ae63e423adf409f785492d5f2",
+        "transformation": "readable view removes trailing spaces/tabs only; original tracked transcript retained losslessly"
+      },
+      {
+        "readablePath": "dtl-clock-before.tap",
+        "rawPath": "dtl-clock-before.tap.raw.gz",
+        "rawSha256": "a2981b4578e3161cad49057ec014f14d14f6606d764b490fcbe22ad8fa03e135",
+        "compressedSha256": "1bbe1d8a9709749541b22c564e7d9bd2c1bc64fb82984874fe9554235b6c536a",
+        "transformation": "readable view removes trailing spaces/tabs only; original tracked transcript retained losslessly"
+      },
+      {
+        "readablePath": "dtl03-before-v1.tap",
+        "rawPath": "dtl03-before-v1.tap.raw.gz",
+        "rawSha256": "e26c0298d5b77f14b85d563ae61f18e60328482d71a6575a0146f93c6f113639",
+        "compressedSha256": "c237310d57b4b713711acfbf0d17a768294787d44d0ab6c987ee16c810ba81f5",
+        "transformation": "readable view removes trailing spaces/tabs only; original tracked transcript retained losslessly"
+      },
+      {
+        "readablePath": "dtl03-before.tap",
+        "rawPath": "dtl03-before.tap.raw.gz",
+        "rawSha256": "c0cb9c42dd98594d8201d2018d59037d45f173b4eb53e7d5990f7bbf2acfbf80",
+        "compressedSha256": "3aba0ef48766ef21c169c300d3e0aab1ee68b4d17596529fa34a8e8a1a0b0eaf",
+        "transformation": "readable view removes trailing spaces/tabs only; original tracked transcript retained losslessly"
+      }
+    ]
   }
 }
