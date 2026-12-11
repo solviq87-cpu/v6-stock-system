@@ -1657,3 +1657,16 @@ dialog.dialog button{min-height:44px;background:var(--research-raised);color:var
 .fayo-app.fy-product-shell .fy-header .fy-actions>.fy-stock-search-entry{padding:3px 4px;gap:1px}
 .fayo-app.fy-product-shell .fy-actions>.fy-stock-search-entry>span{white-space:nowrap;flex-shrink:0}
 .fy-stock-search-entry>svg{flex-shrink:0}
+
+/* Passive published research: original metrics and evidence, scoped scrolling. */
+.fy-published-research{min-width:0}
+.fy-publication-card{min-width:0;padding:14px;border:1px solid var(--product-line);border-radius:10px;background:var(--product-paper);overflow-wrap:anywhere}
+.fy-publication-card h3{font-size:18px}.fy-publication-card h4{font-size:14px}
+.fy-publication-table{max-width:100%;overflow:auto;overscroll-behavior:contain}.fy-publication-table table{width:100%;font-variant-numeric:tabular-nums}.fy-publication-table th,.fy-publication-table td{padding:9px;text-align:start;border-bottom:1px solid var(--product-line);white-space:nowrap}
+.fy-publication-chart{margin:12px 0}.fy-publication-bar{display:block;min-width:90px;width:130px;background:var(--product-raised);height:10px}.fy-publication-bar i{display:block;height:100%;background:var(--product-wine)}
+.fy-publication-values{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,2fr);gap:4px 10px}.fy-publication-values dd{margin:0;min-width:0}.fy-publication-values dt{color:var(--product-muted)}
+.fy-publication-fields>section{padding:10px 0;border-top:1px solid var(--product-line)}
+.fy-published-research [hidden]{display:none!important}.fy-published-research .fy-button{min-height:44px}
+@media(max-width:600px){.fy-publication-card{padding:10px}.fy-publication-values{grid-template-columns:1fr}.fy-published-research .fy-toolbar{align-items:stretch}.fy-published-research input{min-width:0;max-width:100%}}
+
+.fy-publication-chart th[scope=row]{white-space:normal;min-width:130px;max-width:180px}.fy-publication-table thead th{white-space:normal}

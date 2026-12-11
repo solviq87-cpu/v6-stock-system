@@ -231,5 +231,8 @@
   ],
   [
     "scripts/fayo-card-lifecycle-browser.cjs"
+  ],
+  [
+    "scripts/fayo-published-research-browser.cjs"
   ]
 ]

@@ -43,7 +43,7 @@ const mk = (S, stubs) => new Function('S', 'todayStr', 'isTradeDay', 'ztDayTag',
     stubs.ztDayTag || (d => d === '20261015' ? '昨日' : '今日'),
     // ⛔ dayKeyOf 真实口径是 YYYYMMDD（无横线，与 todayStr/S.sectorsDay 同格式），桩必须对齐
     stubs.dayKeyOf || (() => '20261016'),
-    stubs.todayBreadth || (() => ({ upRatio: 10, isToday: true, basisDay: '20261016' })),
+    stubs.todayBreadth || (() => ({ upRatio: 10, isToday: true, decisionEligible: true, basisDay: '20261016' })),
     stubs.evStatsCached || (() => null), stubs.evEnvNow || (() => '普跌'),
     EV, stubs.pushLog || (() => { }), { log() { }, error() { } },
     stubs._envLayerOf || (ur => (ur == null || Number.isNaN(ur)) ? '未知' : (ur < 40 ? '普跌' : (ur > 52 ? '普涨' : '退潮'))));
@@ -140,6 +140,18 @@ const mkStats = (over) => Object.assign({
     { evStatsCached: () => mkStats(), pushLog: (st, tx) => lines.push(tx) });
   G.credibilityDiag();
   assert(lines[1].includes('无快照') && lines[1].includes('别把那列当实时'), '② 无资金流快照 → 明说没数据来源（⛔ 不留空让人以为有）');
+}
+
+// J) 日期正确但缺少决策资格，仍不能宣称实时可用。
+for (const decisionEligible of [false, undefined]) {
+  const lines = [];
+  const G = mk({ ztDay: '20261016', ztDayProbed: true, sectorsAt: 0 }, {
+    todayBreadth: () => ({ upRatio: 10, isToday: true, decisionEligible }),
+    pushLog: (st, tx) => lines.push(tx),
+  });
+  G.credibilityDiag();
+  assert(lines.some(line => line.includes('未满足门禁')) && !lines.some(line => line.includes('市场宽度为今日实时')),
+    `decisionEligible=${decisionEligible} 保持未知，不降低实时门禁`);
 }
 
 console.log(`_test_credibility_diag: ${pass} 通过 / ${fail} 失败`);
