@@ -548,3 +548,22 @@ test('the existing email transport reserves before I/O and a lost receipt remain
  assert.equal(reserved,true);assert.ok(f.c.PUSH_LOG.some(row=>row.channel==='邮箱'&&/送达结果未知/.test(row.status)));
  assert.equal(f.releases.length,0);
 });
+
+test('email checks original authority, primary identity and frozen profile after reservation persistence',async t=>{
+ for(const changed of ['profile','authority','replica']){
+  const f=await persistedFixture(t);let mailCalls=0;f.c.mailReady=()=>true;f.config.qqMail={user:'isolated',authCode:'isolated',to:'approved-isolated-target'};
+  f.c.sendQQMail=()=>{mailCalls++;return Promise.resolve();};
+  f.archiveCapture=rows=>{
+   f.archiveRows.push(...structuredClone(rows));
+   if(rows.some(row=>row.extra?.deliveryReservation?.recipientClass==='email'&&row.extra.deliveryReservation.phase==='reserved')){
+    if(changed==='profile')f.config.qqMail.to='unapproved-isolated-target';
+    if(changed==='authority')f.epoch++;
+    if(changed==='replica')f.replica=true;
+   }
+   return true;
+  };
+  f.send('isolated email current permission recheck',{public:true});await f.advance(0);assert.equal(mailCalls,0,changed);
+  assert.ok(f.c.PUSH_LOG.some(row=>row.channel==='邮箱'&&/未发送/.test(row.status)));
+  assert.equal(JSON.stringify(f.archiveRows).includes('unapproved-isolated-target'),false);
+ }
+});

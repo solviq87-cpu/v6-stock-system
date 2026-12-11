@@ -77,5 +77,21 @@
     "effective 18-domain roots/external volumes/actual consumers",
     "fresh all-writer authority baseline",
     "preserving later legal records in old-runtime rollback"
-  ]
+  ],
+  "finalAffectedRegression": {
+    "registered": 97,
+    "pass": 97,
+    "fail": 0,
+    "cancel": 0,
+    "skip": 0,
+    "rawGzip": "final-affected-archive-sender.tap.gz",
+    "sourceCommitBeforeMailAuthorityFix": "9329a546a503fb27d6c70122a28bbf3561043c73",
+    "includesMailAuthorityFix": true
+  },
+  "finalSourceSha256": {
+    "V6_BO/server.js": "5f7994fe44e7b055c99fdcb131ab193b4ad299cbfe5e2d223bea857606ed1203",
+    "V6_BO/src/server/pushlog-original-archive.js": "9bc6de664e8cb83bc0595dcc08bca6c7921cb9906cc8b573628032459b14a952",
+    "V6_BO/src/core/segmented-audit-store.js": "28f47ae48dc2da7b296067cb3c2822d999f60c7a7ed05405c8e03f350d7eeb66",
+    "V6_BO/src/server/feishu-archive-admission.js": "9e737a91814ac802598bce4de11ebaa0869f91351a33f94b990b3089e5cbac48"
+  }
 }

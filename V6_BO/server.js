@@ -11453,8 +11453,19 @@ function pushAll(text, force, opts) {
   }, _newsBeforeSend ? {beforeSend:_newsBeforeSend} : undefined);
   // The existing email lane receives the same pre-transport preservation.
   // It remains subject to its original configuration, permission and review.
-  const _mailAdmission=_mailOn?notificationArchiveAdmission(text,{recipientClass:'email',capturedAt:Date.now()}):null;
-  const _mailHooks=_mailAdmission?.wrapOptions({beforeSend:_newsBeforeSend||undefined});
+  const _mailAuthority=_mailOn?feishuProbeAuthority():null;
+  const _mailProfile=_mailOn?Object.freeze({user:m?.user,authCode:m?.authCode,to:m?.to}):null;
+  const _mailAdmission=_mailOn?notificationArchiveAdmission(text,{recipientClass:'email',capturedAt:Date.now(),
+    authorityRevision:_mailAuthority?.revision,authorityEpoch:_mailAuthority?.epoch}):null;
+  const _mailHooks=_mailAdmission?.wrapOptions({beforeSend:()=>{
+    const checked=_newsBeforeSend?_newsBeforeSend():{ok:true};
+    if(checked!==true&&checked?.ok!==true)return checked;
+    const currentAuthority=feishuProbeAuthority(),current=S.config.qqMail;
+    if(!_mailAuthority||!currentAuthority||currentAuthority.epoch!==_mailAuthority.epoch||currentAuthority.revision!==_mailAuthority.revision||
+      isReplica()&&!_manual||!mailReady()||!current||['user','authCode','to'].some(key=>current[key]!==_mailProfile[key]))
+      return {ok:false,why:'邮箱权限或配置已变更，该条未发送'};
+    return checked;
+  }});
   const _mailReview=_mailOn&&_mailHooks&&_mailHooks.onQueued()!==false?_mailHooks.beforeSend():{ok:false,why:'通知档案不可用，邮箱未发送'};
   if (_mailOn && (_mailReview!==true&&!_mailReview?.ok||!_mailAdmission?.transportStarting())) {
     const stopped=_mailAdmission?.settle(false,_mailReview?.why||'通知档案不可用，邮箱未发送');
@@ -11467,7 +11478,7 @@ function pushAll(text, force, opts) {
         _extra({channel:'邮箱',...(result.ok?{detail:'accepted'}:{error:result.msg})}));
       _mailOk=result.ok===true;_mailInfo=result.msg;_settle();
     };
-    try{Promise.resolve(sendQQMail({user:m.user,authCode:m.authCode,to:m.to,subject:'【量化看盘】实时信号',text}))
+    try{Promise.resolve(sendQQMail({..._mailProfile,subject:'【量化看盘】实时信号',text}))
       .then(()=>_mailReceipt(true,'ok'),error=>_mailReceipt(false,String(error?.message||'送达结果未知：邮箱请求失败')));}
     catch{_mailReceipt(false,'送达结果未知：邮箱请求异常');}
   }
