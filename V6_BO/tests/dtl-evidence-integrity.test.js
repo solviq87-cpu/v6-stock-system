@@ -8,7 +8,7 @@ test('DTL original80 saved evidence remains verifiable through the full regressi
  const env={...process.env};delete env.V6_OPTIONAL_RESEARCH_FILE;
  const child=spawnSync(process.env.V6_NATIVE_PYTHON||'python3',[
   path.join(__dirname,'helpers/deny-network-connect.py'),process.env.V6_NATIVE_PYTHON||'python3',
-  'V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py','--check'
+  'V6_BO/tests/helpers/dtl-evidence-objects.py'
  ],{cwd:root,env,encoding:'utf8',timeout:60000,killSignal:'SIGKILL',maxBuffer:128*1024});
  assert.equal(child.error,undefined,child.error?.message);assert.equal(child.signal,null);
  assert.equal(child.status,0,child.stderr);
