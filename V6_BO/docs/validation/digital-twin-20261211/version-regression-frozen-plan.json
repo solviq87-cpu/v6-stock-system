@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "operation": "frozen-before-business-run",
+  "baseCommit": "ddee8a96d582b187c9d0739389e9cd9e95cbcf5c",
+  "classification": "synthetic-not-market",
+  "fixturesRawBytes": 1895610,
+  "fixturesRawSha256": "d6dd0aef80c731843db93bdd11723dd9daed531e418c9bede32eedc648d4533e",
+  "inputFingerprintsFromPreparation": {
+    "normal": "fb941fb3bf5a9f7799f4c600c8dcdd3c6547875aafc371cb57de93a6b8a18809",
+    "strategy": "81f13c68d9cb2f6a17840e6ebe1e7d89f6921ac094207b4c4fa76d8560da6aab",
+    "notification": "b39ee5f84695c489098c5f347e09084892165ba686508ce54b2dbd1af7be1d06"
+  },
+  "expectations": {
+    "normal": {
+      "stocks": 100,
+      "usable": 100,
+      "dailyPctAbsLt": 0.2,
+      "fullGolden": "captured once by first normal control after declared expectations, not pre-existing evidence"
+    },
+    "strategy": {
+      "stocks": 100,
+      "originalMinHits": 6,
+      "expectedPasses": 100,
+      "hitsEach": 11,
+      "knownEach": 14
+    },
+    "notification": {
+      "submissions": 100,
+      "attempts": 100,
+      "callbacks": 100,
+      "minimumGapVirtualMs": 1200
+    }
+  },
+  "prior5000WorkloadRerun": false,
+  "fixturePreparationBusinessCalls": 0,
+  "sourceFiles": {
+    "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe.cjs": "0d854602e9e3a9e939e149600780d204e718ad58f4f4bfe724fad512cac7bdb4",
+    "V6_BO/docs/validation/digital-twin-20261211/run-version-regression-probe.py": "30812b1683517051478000f5b0806186fac7743cce50155f0d7969d900166274",
+    "V6_BO/docs/validation/digital-twin-20261211/version-regression-inputs.json.gz": "3d479a85b8e9e90a182b5a6ef053af4d6e9978abd8737f8c5e660e772373c813",
+    "V6_BO/docs/validation/digital-twin-20261211/scan-pressure.cjs": "c67b8f0d8d8b646b1d83682534fba0a468efb18c210187a0eb81b676c07db444",
+    "V6_BO/docs/validation/digital-twin-20261211/native-positive-pressure-fixed.cjs": "e3a4f485ee5f06b5f0eb55cfab2d62e2b42e5aca4ae053970f81e015e8e3e5cd",
+    "V6_BO/docs/validation/digital-twin-20261211/native-positive-pressure-fixed-plan.json": "38d40ac0ba5d022785c615de92c14f4f8578958aae94671b7c63c5335861848a",
+    "V6_BO/tests/dtl-version-regression-probe.test.js": "d1a1cb7616639a85637685dc886b8a7df77faba20e4f30a6d58ab2cdc1543d41"
+  }
+}

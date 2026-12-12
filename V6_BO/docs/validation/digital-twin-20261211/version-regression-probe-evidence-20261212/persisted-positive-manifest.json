@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "testedSourceCommit": "61c45b573882daf9504600211a9ad0ebfe316781",
+  "testSha256": "4da0cf4d37af413008f60a7636498aabfb10b59866b429e57da08fa60a72b0dc",
+  "priorTestSha256": "d1a1cb7616639a85637685dc886b8a7df77faba20e4f30a6d58ab2cdc1543d41",
+  "change": "JSON.parse(JSON.stringify(actual business projection)) only, matching persisted JSON golden; no fields, numbers, thresholds or original project changed",
+  "ordinaryTestsPassed": 3,
+  "ordinaryTestsFailed": 0,
+  "skipped": 0,
+  "capture": false,
+  "syntheticFaultsRerun": false,
+  "goldenUnchanged": true,
+  "negativeBusinessAssertionBodies": {
+    "scannerFailureAssertions": {
+      "beforeSha256": "eec8bd16950437572edd556f4cfc95c8cd708d0b58fb999957f0801184e8ef23",
+      "afterSha256": "eec8bd16950437572edd556f4cfc95c8cd708d0b58fb999957f0801184e8ef23",
+      "identical": true
+    },
+    "strategyFullTest": {
+      "beforeSha256": "1b2097f724609fd7606e2becddf27b8308966abc61f5854da55fa56347a5bd42",
+      "afterSha256": "1b2097f724609fd7606e2becddf27b8308966abc61f5854da55fa56347a5bd42",
+      "identical": true
+    },
+    "notificationFullTest": {
+      "beforeSha256": "c36c4ede861862ce5ae303034efd045fc78fe2846f9add2be02e6be8194cd53a",
+      "afterSha256": "c36c4ede861862ce5ae303034efd045fc78fe2846f9add2be02e6be8194cd53a",
+      "identical": true
+    }
+  },
+  "files": [
+    {
+      "originalName": "normal-none.json",
+      "rawBytes": 101244,
+      "rawSha256": "027dbee8faf3835db2f6acf1d208717b7473787bc1e4d4d74276884f71c39e4c",
+      "storedName": "persisted-positive-normal-none.json.gz",
+      "storedBytes": 1760,
+      "storedSha256": "90ff21de3870dfb9d7838a28e89730d8c6047b8d65f64bbd74c41a9676cc7ba9"
+    },
+    {
+      "originalName": "notification-none.json",
+      "rawBytes": 24090,
+      "rawSha256": "7c3f927b6cf87014966a111b1af2af7fba3f3336861766e82ed770dd260864dd",
+      "storedName": "persisted-positive-notification-none.json.gz",
+      "storedBytes": 1692,
+      "storedSha256": "714c3ec7ff640905a953cef90ab14e593d21359547314c96d6eae46c8371832c"
+    },
+    {
+      "originalName": "plan.json",
+      "rawBytes": 119713,
+      "rawSha256": "e12fb1017e6581c1da0ebee712c83756bc0c9001f6f7d7bd5c32fb761adbddb7",
+      "storedName": "persisted-positive-plan.json.gz",
+      "storedBytes": 39640,
+      "storedSha256": "c07ec94c5a4318f7745418a582dd5d1b231d4f8cb0cf549b6e1201d74f862ce9"
+    },
+    {
+      "originalName": "positive.stderr.log",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "storedName": "persisted-positive-positive.stderr.log.gz",
+      "storedBytes": 20,
+      "storedSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "originalName": "positive.tap",
+      "rawBytes": 1984,
+      "rawSha256": "8fd590d58befbc55e15701a3a615a2935b54d3d704fdea7184165879971811a9",
+      "storedName": "persisted-positive-positive.tap.gz",
+      "storedBytes": 803,
+      "storedSha256": "29723ca15e88c22c8831b718702e244914b6872da86bf80eed2bd4547f090b36"
+    },
+    {
+      "originalName": "receipt.json",
+      "rawBytes": 802,
+      "rawSha256": "bae12b31568b9cd010f393c43009d5513793ef80ec429f287219d4003612f331",
+      "storedName": "persisted-positive-receipt.json.gz",
+      "storedBytes": 495,
+      "storedSha256": "1ca68f12df73143c767cfaae703a555bd60683a2ba173b890df773716e423ed2"
+    },
+    {
+      "originalName": "strategy-none.json",
+      "rawBytes": 41098,
+      "rawSha256": "e9361386142d737989651a4b3c3ba669dd8715c5189c5c4d0aba4a20d253089d",
+      "storedName": "persisted-positive-strategy-none.json.gz",
+      "storedBytes": 944,
+      "storedSha256": "0039b54214084771a96992f304db88b3fb846961069a3ecce00e3d863585a31a"
+    }
+  ]
+}
