@@ -51,6 +51,20 @@ async function setup(t,{projected=true,realOps=false,recent=false,sourceAt,knowl
  t.after(async()=>{await monitor?.close();fs.rmSync(root,{recursive:true,force:true});});
  return {root,archiveRoot,monitorRoot,incoming,bytes,plan,create,calls:()=>calls,advance:ms=>now+=ms};
 }
+// Node 22's recursive cp may create destination directories using the process
+// umask instead of the source private mode. Model a valid private restore
+// explicitly; the production readers must continue to reject public trees.
+function copyPrivateObservationTree(source,destination){
+ const stat=fs.lstatSync(source);assert.equal(stat.isSymbolicLink(),false);
+ if(stat.isDirectory()){
+  assert.equal(stat.mode&0o777,0o700);fs.mkdirSync(destination,{mode:0o700});
+  for(const name of fs.readdirSync(source))copyPrivateObservationTree(path.join(source,name),path.join(destination,name));
+  assert.equal(fs.statSync(destination).mode&0o777,0o700);
+ }else{
+  assert.equal(stat.isFile(),true);assert.equal(stat.mode&0o777,0o600);
+  fs.copyFileSync(source,destination);assert.equal(fs.statSync(destination).mode&0o777,0o600);
+ }
+}
 async function once(monitor){assert.equal(monitor.runOnce().reason,'started');return monitor.drain();}
 async function addSyntheticSecurity(x,{symbol='600519',differentDates=false,deliver=true,sourceAt}={}){
  const first=JSON.parse(x.bytes),originalDates=first.stock.bars.map(b=>b.date);
@@ -457,7 +471,7 @@ test('an analysis-only verified prefix resumes only knowledge, preserving origin
   dependencies:{sourceObservation:()=>({fingerprint:'c'.repeat(64)}),makeOperations:()=>({status:()=>({}),runOnce:()=>({updated:true})}),
    saveObservation:()=>{throw Error('analysis must not run again');},retainStockObservation:()=>{throw Error('observation must not run again');}}});
  try{
-  fs.cpSync(monitor.paths.observationRoot,recovery.paths.observationRoot,{recursive:true});
+  copyPrivateObservationTree(monitor.paths.observationRoot,recovery.paths.observationRoot);
   fs.mkdirSync(recovery.paths.workspaceRoot,{mode:0o700});
   for(const e of events.filter(e=>e.sequence<=analysis.sequence)){
    const name=String(e.sequence).padStart(6,'0')+'.json';
@@ -517,7 +531,7 @@ test('verified uncommitted start, analysis and knowledge reservations automatica
     retainStockObservation:()=>{throw Error('existing original observation must be reused');},
     saveObservation:(...args)=>{analyses++;return require('../src/core/research-workspace').saveObservation(...args);}}});
   try{
-   fs.cpSync(monitor.paths.observationRoot,recovery.paths.observationRoot,{recursive:true});
+   copyPrivateObservationTree(monitor.paths.observationRoot,recovery.paths.observationRoot);
    fs.mkdirSync(recovery.paths.workspaceRoot,{mode:0o700});
    for(const event of original.filter(e=>e.sequence<=end)){
     const name=String(event.sequence).padStart(6,'0')+'.json';
