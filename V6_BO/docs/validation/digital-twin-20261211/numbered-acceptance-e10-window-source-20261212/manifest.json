@@ -1,0 +1,22 @@
+{
+  "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+  "passedLinesRawSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13",
+  "tests": [
+    {
+      "path": "V6_BO/tests/strategy-portfolio-opening-limits.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "fcf8032c55d649689a8177dbf1f172ac01480670f2a8d08263a685e3c4cc82af",
+      "bytes": 2570,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-window-source-20261212/strategy-portfolio-opening-limits.test.js.gz",
+      "currentBytesMatch": true
+    },
+    {
+      "path": "V6_BO/tests/research-evaluation-protocol.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "db5365324f6f0450639c784c7a25fc0ac170ef619febd2a096121aa942f61d1d",
+      "bytes": 9237,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-window-source-20261212/research-evaluation-protocol.test.js.gz",
+      "currentBytesMatch": true
+    }
+  ]
+}

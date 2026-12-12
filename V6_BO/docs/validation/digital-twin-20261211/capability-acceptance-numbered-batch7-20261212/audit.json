@@ -1,0 +1,572 @@
+{
+  "schemaVersion": 1,
+  "originalItems": 80,
+  "originalConditions": 452,
+  "reviewedAt": "2026-12-12T13:08:28.346956+00:00",
+  "requirementsFingerprint": "3d0c6dea7ca50f5d4fa55247e8ea9694821eef5d4e430fce6cc3155ba4dc93d9",
+  "parentAuditSha256": "e0060d34f598d165306f29741f54b1f5a7a79209b950979fbb26a86a29505e23",
+  "preservedAcceptedConditionIds": [
+    "01.a",
+    "01.b",
+    "01.c",
+    "01.d",
+    "01.e",
+    "01.f",
+    "01.g",
+    "01.h",
+    "01.i",
+    "01.j",
+    "01.k",
+    "01.l",
+    "01.m",
+    "01.n",
+    "01.o",
+    "01.p",
+    "02.a",
+    "02.b",
+    "02.c",
+    "02.d",
+    "02.e",
+    "02.f",
+    "02.g",
+    "02.h",
+    "03.f",
+    "03.k",
+    "03.l",
+    "04.c",
+    "05.a",
+    "05.g",
+    "05.i",
+    "05.j",
+    "06.b",
+    "06.c",
+    "06.d",
+    "06.e",
+    "06.g",
+    "06.h",
+    "06.i",
+    "06.j",
+    "06.k",
+    "06.l",
+    "07.a",
+    "07.b",
+    "07.c",
+    "07.d",
+    "08.a",
+    "08.b",
+    "08.c",
+    "08.d",
+    "08.e",
+    "08.f",
+    "08.g",
+    "12.c",
+    "13.b",
+    "22.a",
+    "23.c",
+    "26.b",
+    "28.b",
+    "29.b",
+    "31.c",
+    "31.d",
+    "31.e",
+    "33.d",
+    "35.a",
+    "36.a",
+    "36.b",
+    "36.c",
+    "36.e",
+    "36.f",
+    "39.f",
+    "41.e",
+    "41.f",
+    "43.g",
+    "46.a",
+    "46.b",
+    "46.c",
+    "46.d",
+    "46.e",
+    "47.a",
+    "48.a",
+    "48.f",
+    "49.i",
+    "50.f",
+    "51.e",
+    "51.g",
+    "51.h",
+    "51.j",
+    "51.k",
+    "52.a",
+    "52.b",
+    "52.c",
+    "52.d",
+    "52.e",
+    "52.f",
+    "55.a",
+    "55.b",
+    "55.c",
+    "55.d",
+    "55.e",
+    "55.f",
+    "55.g",
+    "57.a",
+    "57.b",
+    "57.d",
+    "57.f",
+    "57.g",
+    "58.b",
+    "59.f",
+    "60.a",
+    "60.c",
+    "61.a",
+    "61.b",
+    "61.d",
+    "61.e",
+    "62.a",
+    "62.b",
+    "62.c",
+    "62.d",
+    "62.e",
+    "62.g",
+    "63.a",
+    "63.b",
+    "63.c",
+    "63.d",
+    "63.e",
+    "63.f",
+    "63.g",
+    "64.a",
+    "64.b",
+    "64.c",
+    "64.d",
+    "64.e",
+    "64.f",
+    "65.a",
+    "65.b",
+    "65.c",
+    "65.e",
+    "67.a",
+    "67.b",
+    "67.c",
+    "67.d",
+    "67.e",
+    "67.f",
+    "67.g",
+    "68.a",
+    "68.b",
+    "68.c",
+    "68.d",
+    "68.e",
+    "68.f",
+    "69.a",
+    "69.b",
+    "69.c",
+    "69.d",
+    "69.e",
+    "70.c",
+    "71.a",
+    "71.b",
+    "71.c",
+    "72.b",
+    "72.c",
+    "72.e",
+    "72.f",
+    "73.a",
+    "73.b",
+    "74.d",
+    "74.e",
+    "75.a",
+    "75.b",
+    "75.c",
+    "75.d",
+    "75.e",
+    "75.f",
+    "76.a",
+    "76.b",
+    "76.c",
+    "76.d",
+    "76.e",
+    "76.f",
+    "76.g",
+    "76.h",
+    "76.i",
+    "76.j",
+    "77.a",
+    "77.b",
+    "77.c",
+    "77.d",
+    "78.a",
+    "78.b",
+    "78.c",
+    "78.d",
+    "78.e",
+    "78.f",
+    "78.g",
+    "78.h",
+    "79.a",
+    "79.b"
+  ],
+  "preservedWholeItemIds": [
+    1,
+    2,
+    8,
+    46,
+    52,
+    55,
+    63,
+    67,
+    73,
+    75,
+    76,
+    77,
+    78,
+    79
+  ],
+  "newConditions": [
+    {
+      "id": "05.c",
+      "requirement": "建立资金时点快照",
+      "evidence": [
+        "E-DTL-52",
+        "E-DTL-PR",
+        "E-DTL-INTEGRATION",
+        "E-NATIVE-CLOCK-AUDIT",
+        "E-NATIVE-CLOCK-RUN",
+        "E-NATIVE-CLOCK-HANDOFF",
+        "E-NATIVE-CLOCK-REPORT",
+        "E-CLOCK-REVIEW",
+        "E-REMAINING-AUDIT",
+        "E-REMAINING-AUDIT-DATA",
+        "E-C-NATIVE-ADMISSION-FIX",
+        "E-C-NATIVE-ADMISSION-BOUNDARY"
+      ],
+      "proofLimit": "原2026-11-30真实封存件非空资金：netFlow5=-86335972、flowCoverageDays5、positiveFlowDays0，均保eastmoney-order-size-estimate及availableAt/receivedAt=1796043925304、原响应/bundle hash。签已收件供应商订单大小估算快照，不认证真实资金流向或更早可知。",
+      "artifactPaths": [
+        "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json"
+      ]
+    },
+    {
+      "id": "05.f",
+      "requirement": "建立适用指标时点快照",
+      "evidence": [
+        "E-DTL-52",
+        "E-DTL-PR",
+        "E-DTL-INTEGRATION",
+        "E-NATIVE-CLOCK-AUDIT",
+        "E-NATIVE-CLOCK-RUN",
+        "E-NATIVE-CLOCK-HANDOFF",
+        "E-NATIVE-CLOCK-REPORT",
+        "E-CLOCK-REVIEW",
+        "E-REMAINING-AUDIT",
+        "E-REMAINING-AUDIT-DATA",
+        "E-C-NATIVE-ADMISSION-FIX",
+        "E-C-NATIVE-ADMISSION-BOUNDARY"
+      ],
+      "proofLimit": "同原真实封存件保存ma5Over10=0.9902585237916822、macdHist=-0.1044、rsi14=50.838及日线prefix hash、availableAt=1796043917596、期末/记录时点。签这个已收件窗口的实际派生指标快照，不追认PIT市场资格。",
+      "artifactPaths": [
+        "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json"
+      ]
+    },
+    {
+      "id": "05.h",
+      "requirement": "记录修订时间",
+      "evidence": [
+        "E-NATIVE-CLOCK-AUDIT",
+        "E-NATIVE-CLOCK-RUN",
+        "E-NATIVE-CLOCK-HANDOFF",
+        "E-NATIVE-CLOCK-REPORT"
+      ],
+      "proofLimit": "原1c4fc67c实际执行记录parsed.records[6/7].mutatedBar保留revisedAt=1738501200000及旧收据/晚收到修订三种接收时钟。签已运行的修订时间记录能力；这是预声明合成控制，不冒供应商实际修订历史，也不签05.k未来泄漏全条件。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-run-receipt.json"
+      ]
+    },
+    {
+      "id": "32.a",
+      "requirement": "研究N字反转",
+      "evidence": [
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT"
+      ],
+      "proofLimit": "原120根真实档案按固定N字定义实际研究并独验，匹配0保留。签该有限研究动作，不因32.h环境/32.j成交或31全策略未齐而冻结；零匹配不等策略无效。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-public.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-publication.json"
+      ]
+    },
+    {
+      "id": "32.b",
+      "requirement": "研究倍量过左峰",
+      "evidence": [
+        "E-NATIVE-PATTERN-RESULT"
+      ],
+      "proofLimit": "原120根真实档案的原生receipt逐前缀倍量过左峰研究：匹配0/不符59/未知61，原独验通过。签该限定定义研究，不冒整体策略或成交效果。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-run-receipt.json"
+      ]
+    },
+    {
+      "id": "32.c",
+      "requirement": "研究均线粘合",
+      "evidence": [
+        "E-NATIVE-PATTERN-RESULT"
+      ],
+      "proofLimit": "原120根均线粘合逐前缀真实研究匹配32/不符28/未知60，原独验通过。只签该固定窗口研究；随后500根65差异仍保留失败，不倒改旧结果。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-run-receipt.json"
+      ]
+    },
+    {
+      "id": "32.d",
+      "requirement": "研究箱体突破",
+      "evidence": [
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT"
+      ],
+      "proofLimit": "原120根固定WEB收盘箱体定义真实研究匹配7，保存正负后续价格变化及独验。签研究动作，不等成交净收益或跨环境优势。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-public.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-publication.json"
+      ]
+    },
+    {
+      "id": "32.e",
+      "requirement": "研究老鸭头",
+      "evidence": [
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT"
+      ],
+      "proofLimit": "原120根固定老鸭头再金叉定义真实研究匹配0/不符40/未知80，保存实际结果及独验。缺匹配样本继续注明，不把0当无效或补收益。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-public.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-publication.json"
+      ]
+    },
+    {
+      "id": "38.a",
+      "requirement": "研究同股连续多日满足策略的价值",
+      "evidence": [
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT"
+      ],
+      "proofLimit": "原真实同股连续窗口已比较段首与连续全50组，箱体4/3、粘合7/25；原结果/独验/回执保存。签有限事后连续价值研究，不认连续更有效，不冒正式推荐、独立样本或38.b/c/e正式信号身份。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/repeated-pattern-window-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/repeated-pattern-window-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/repeated-pattern-window-run-receipt.json"
+      ]
+    },
+    {
+      "id": "40.b",
+      "requirement": "识别理论好但难成交信号",
+      "evidence": [
+        "E-QS-REAL",
+        "E-DATA",
+        "E-CAPACITY-REPORT",
+        "E-CAPACITY-RESULT",
+        "E-CAPACITY-INDEPENDENT",
+        "E-CAPACITY-RUN"
+      ],
+      "proofLimit": "原CI14472真实执行pass信号在开盘涨停、后续解锁仍fills0并保存blocked原因。签难成交信号识别控制，输入明确合成，不当真实交易效果或理论收益兑现。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-window-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-window-source-20261212/strategy-portfolio-opening-limits.test.js.gz"
+      ]
+    },
+    {
+      "id": "41.g",
+      "requirement": "预先定义基准",
+      "evidence": [
+        "E-EVAL",
+        "E-ARCHIVED-REPORT",
+        "E-ARCHIVED-RESULT",
+        "E-ARCHIVED-RUN",
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT",
+        "E-NATIVE-PATTERN-REPORT",
+        "E-NATIVE-PATTERN-RESULT",
+        "E-NATIVE-PATTERN-INDEPENDENT",
+        "E-NATIVE-PATTERN-RUN",
+        "E-COOBSERVATION",
+        "E-COOBSERVATION-ORACLE",
+        "E-RISK-PATTERN-REVIEW",
+        "E-DAILY-500-PUBLIC",
+        "E-DAILY-500-INDEPENDENT",
+        "E-RESUME-INTAKE"
+      ],
+      "proofLimit": "原CI12333–12336前置冻结benchmark身份并以未来匹配观察，拒后选、换标及混组。签预定义基准能力；旧600000实际archive benchmark=null原样保留，未补称该样本已有基准。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-window-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-window-source-20261212/research-evaluation-protocol.test.js.gz"
+      ]
+    }
+  ],
+  "acceptedConditionsAfter": 209,
+  "wholeItemsAfter": [
+    1,
+    2,
+    8,
+    46,
+    52,
+    55,
+    63,
+    67,
+    73,
+    75,
+    76,
+    77,
+    78,
+    79
+  ],
+  "retainedIncomplete": [
+    {
+      "id": "06.a",
+      "remainingCondition": "本批未核得独立行情采集重演完整回执，四股实际新采不偷换重演。"
+    },
+    {
+      "id": "31.b",
+      "remainingCondition": "全部研究策略独立结果对应表未核齐。"
+    },
+    {
+      "id": "62.f",
+      "remainingCondition": "普通通知阻塞风险消息的真实合成故障反例仍保留。"
+    },
+    {
+      "id": "72.d",
+      "remainingCondition": "合成eligible0不等真实合法零结果，原条件未签。"
+    }
+  ],
+  "taskClosures": [],
+  "basis": "原条件独立核证，继承真实产物/准确原CI，不追加其他编号前提；不将合成控制冒市场结果。",
+  "newTestsOrExperiments": 0,
+  "newMarketComputations": 0,
+  "previousAuditsRewritten": false,
+  "bindings": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json",
+      "bytes": 2770,
+      "sha256": "8a2aa10b7fe7d915753e5242bd2d4ff1a8d51cd30e1343963a45b5c7767380f3"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-result.json",
+      "bytes": 84604,
+      "sha256": "9df3b7df808b23184427df82ca99ca24c3f5d3650fae0927fb0011588d1ce9e8"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-clock-audit-baseline-run-receipt.json",
+      "bytes": 2243,
+      "sha256": "52e902f41a075531ce3f4c1cfb6c22226707df2b67419909f5ce9698bad25f40"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-independent.json",
+      "bytes": 55881,
+      "sha256": "488d34cdbb7616edf3eb3b381dc817c39b6bec8837274ca165df440f786a372b"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-result.json",
+      "bytes": 413775,
+      "sha256": "6b9f194f7eea6cba7b059417ee8bc7a8464e3f61161a800d4d02942c3bd95443"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-pattern-window-baseline-run-receipt.json",
+      "bytes": 2315,
+      "sha256": "22060334cd202b4d2ff3779efff6b102eb7a2344b196ace08f4af6dbddeb3de5"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/manifest.json",
+      "bytes": 4721,
+      "sha256": "95fbf84ad988d1f2a8da24decd5c7dc1642f5ff31ff60b7536263e6755d5a83f"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+      "bytes": 467377,
+      "sha256": "4b12b70a4e1c35205d7153e7b27c6e0ca61a8923834b53a283fe51cb904023a2"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-window-source-20261212/manifest.json",
+      "bytes": 1062,
+      "sha256": "5eb081beb0a69585f03eead30ed084a79c5b1dded8c6767c0c981ce6e5abb795"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-window-source-20261212/research-evaluation-protocol.test.js.gz",
+      "bytes": 2723,
+      "sha256": "cce578f1109d80fd5109109027b57ef26590ec8722fd6a4bc3b0a14ca248d5d1"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-window-source-20261212/strategy-portfolio-opening-limits.test.js.gz",
+      "bytes": 1190,
+      "sha256": "c38b03a78d61d6fd09b534758ece2890313c43d8ae812a003878a9f471be662e"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-independent.json",
+      "bytes": 78032,
+      "sha256": "2c48c7e92a746f365d997c0d8397aff4ba2a0c040a159dbfaeac4cc791f5c403"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-public.json",
+      "bytes": 648462,
+      "sha256": "ea77eb0ef50564d0155415db592f03e91dfacb6769647eed3cb7664527c78986"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-publication.json",
+      "bytes": 3419,
+      "sha256": "4904ba620efc7d1744fd2f445513123f3f0922527ef86d8d848600ff57b69bd4"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/pattern-window-baseline-run-receipt.json",
+      "bytes": 2948,
+      "sha256": "b8dc387a56b5b2e9c2c8e7807d93020579dd4bd96afed873b030edae05d8e7ef"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/repeated-pattern-window-independent.json",
+      "bytes": 299,
+      "sha256": "d3652ea2dfcdeb6aa402d446671029c846305aad5106061ff5cf223d9b7f5214"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/repeated-pattern-window-result.json",
+      "bytes": 21957,
+      "sha256": "16ff2466ce9d10ea287d7a36fc5153e2532140dc237c504dabd127d8fc3016a5"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/repeated-pattern-window-run-receipt.json",
+      "bytes": 1779,
+      "sha256": "7e11c8c84a79e85cbb21c6964d0a3e21d1a9699011539fe198d21f44b579707d"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+      "bytes": 40538,
+      "sha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8"
+    }
+  ]
+}

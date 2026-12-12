@@ -1,0 +1,25 @@
+{
+  "scope": "原78私有成果增量保存，原台账仍#168",
+  "members": 120,
+  "bytes": 5772436,
+  "sha256": "21aacfd9a45c88bb67f74bf106de86535197ab79505e051b698d7424b5ccd44c",
+  "localMembersRoundtripMatched": true,
+  "serviceHashSizeAndFileAccessMatched": true,
+  "existingOwnerOnlyPageReadbackVerified": true,
+  "original13FileReferencesPreserved": true,
+  "newFileReferenceCount": 1,
+  "noCredentialsIncluded": true,
+  "raw18abMainDecoded": {
+    "bytes": 6758667,
+    "sha256": "3e8bdb6b5397d269e9d10608cc7e0bd4fcacbe52e8af89fa8105bba840d76eb8"
+  },
+  "fixedPublicHead": "18abdd2b",
+  "fixedLocalNextHead": "5924a670",
+  "laterAcceptance241Included": false,
+  "rawWorkspaceEvents": 74,
+  "newMarketSamplesFromVersionReplay": 0,
+  "serviceDownloadUntarVerified": false,
+  "crossHostRestoreVerified": false,
+  "permanentHostingClaim": false,
+  "originalFailuresPreserved": true
+}

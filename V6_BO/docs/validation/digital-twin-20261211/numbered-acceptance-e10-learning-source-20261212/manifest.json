@@ -1,0 +1,39 @@
+{
+  "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+  "testsAndSource": [
+    {
+      "path": "V6_BO/tests/fayo-research-diagnosis.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "f201a71ad9408d7b8e0ee7862195c08c85dafcd0a1179a8e771db40ef72d56a9",
+      "bytes": 3468,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-learning-source-20261212/fayo-research-diagnosis.test.js.gz",
+      "currentBytesMatch": true
+    },
+    {
+      "path": "V6_BO/tests/fayo-r-research-problem-intake.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "944acf41d89782fb66f9fa177cb5d4999ea58c9853f234b78e23e9d0bef8544b",
+      "bytes": 13794,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-learning-source-20261212/fayo-r-research-problem-intake.test.js.gz",
+      "currentBytesMatch": true
+    },
+    {
+      "path": "V6_BO/tests/factor-shadow-candidate-proposer.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "782593577fabfb3b0e5987c7708054a4ed7a977740f890ef7afeca78737eed9e",
+      "bytes": 8031,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-learning-source-20261212/factor-shadow-candidate-proposer.test.js.gz",
+      "currentBytesMatch": true
+    },
+    {
+      "path": "V6_BO/src/core/strategy-health-monitor.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "b1ae18eab961cda091c64d0d8458ae9b99aab0a2830c119e51f9d7e6e4f3c3be",
+      "bytes": 28191,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-learning-source-20261212/strategy-health-monitor.js.gz",
+      "currentBytesMatch": false
+    }
+  ],
+  "diagnosisFunctionPrefixBytes": 7355,
+  "diagnosisFunctionPrefixSha256": "e0a8593eb1e0ba0494aa7ef6a69ac25c1681f7f67943ac66e507c0bca8c12921"
+}
