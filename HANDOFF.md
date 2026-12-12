@@ -3,8 +3,13 @@
 > 2026-12-12 DTL原80/452：#1053准确18ab全部25检查、主15807/15807及完整browser通过，正常merge9e25c463、树586cb699一致，正式14项175条件。后续独立验收批次5–10共66条至17项241条件；不改运行/策略/权限/正式UI，无生产部署，准确新头另走必要门禁。续接V6_BO/docs/validation/digital-twin-20261211/NUMBERED_ACCEPTANCE_20261212.md。
 
 <!-- CURRENT_CHECKPOINT_START -->
-2026-12-12 DTL原80/452：dev已合#1059/9445正式40/336，准确7517全32检查+smoke/主15819/browser成功，实际双parent及f228树一致。后续26批12b/50a/47g/h已核候选40/340，无新整项，准确后续门禁/合并另核。47实际HTTP展示4机制及中文截图已核，旧两file失败/24partial保留；市场板块原export够用，缺原entity消费合同交C/QS。40a原feature薄consumer与同monitor静态opt-in接线独立审查中，负面控制不签真实容量，f55不升级。接续V6_BO/docs/validation/digital-twin-20261211/NUMBERED_ACCEPTANCE_20261212.md、AGENTS/#168。原452/失败保留，零费用/API零依赖，无正式策略/权限/生产/实发/交易。
+2026-12-12 DTL原80/452：dev已合#1059/9445正式40/336；#1060准确70479候选40/340主15819已过、browser自然继续。接续第27原64g按已有真实consumer拒入方法结案到候选41/341，全部452与旧340对象不变，unit100未识破失败保留。原40薄consumer及同archive-monitor显式opt-in已接，四版独审无阻断；真实PIT市值/量额联合输入未到、capacity0，不签40a或称部署。原完整Git源码guard仅身份一次已过，不启动monitor；f55不升级。62f真普通active队列阻风险交C/A，48b缺实际因子替换不混移除/调权。接续V6_BO/docs/validation/digital-twin-20261211/NUMBERED_ACCEPTANCE_20261212.md、AGENTS/#168。准确新组合完整门禁另核，原失败/旧入口保留，零费用/API零依赖，无正式策略权限/生产/实发/交易。
 <!-- CURRENT_CHECKPOINT_END -->
+
+### 第27批和原40接线前当前入口原文（历史保留）
+
+2026-12-12 DTL原80/452：dev已合#1059/9445正式40/336，准确7517全32检查+smoke/主15819/browser成功，实际双parent及f228树一致。后续26批12b/50a/47g/h已核候选40/340，无新整项，准确后续门禁/合并另核。47实际HTTP展示4机制及中文截图已核，旧两file失败/24partial保留；市场板块原export够用，缺原entity消费合同交C/QS。40a原feature薄consumer与同monitor静态opt-in接线独立审查中，负面控制不签真实容量，f55不升级。接续V6_BO/docs/validation/digital-twin-20261211/NUMBERED_ACCEPTANCE_20261212.md、AGENTS/#168。原452/失败保留，零费用/API零依赖，无正式策略/权限/生产/实发/交易。
+
 
 ### 正式合1059前当前入口原文（历史保留）
 

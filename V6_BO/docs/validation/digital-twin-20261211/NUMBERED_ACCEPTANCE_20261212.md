@@ -1,8 +1,12 @@
 # 原编号真实验收进度
 
-原80项、452细分文字不改。dev已正常合[#1059](https://github.com/solviq87-cpu/v6-stock-system/pull/1059)：**40/80、336/452**；准确7517全部32检查+smoke、主15819/15819及browser成功，实际双parent与f228树读回一致，见[完整合并回执](resume-20261212/stage-7517-merged-gates.json)。后续第26批4条已核至**40/80、340/452**（无新增整项），准确后续组合门禁/合并另核。候选剩余40整项/112条件不取消；工程未证、未实验、资料不足及原owner/环境/自然周期分别保留。见[逐条件表](ACCEPTANCE_80.md)。下文未签/在途均为对应历史截点，旧审核和失败全部保留。
+原80项、452细分文字不改。dev已合[#1059](https://github.com/solviq87-cpu/v6-stock-system/pull/1059)：**40/80、336/452**。[#1060](https://github.com/solviq87-cpu/v6-stock-system/pull/1060)准确70479候选40/340，主15819已过、browser自然继续；接续第27新增64.g按自身原句结案至**41/80、341/452**，新整64，准确后续组合完整门禁/正常合并另核。剩余39整项/111条件保留，工程未证、未实验、资料不足及owner/环境/自然周期分别登记。见[逐条件表](ACCEPTANCE_80.md)。历史截点与全部失败不改。
 
-[市场/板块相似原合同盘点](similar-market-sector-contract-gap-20261212/README.md)：已有workspace/export直接复用，不新建导出器；真正缺原引擎entity候选与标签消费及合法历史资料，分别交C/QS/DAT，47.b/c保持未验收。
+[原64拒入及62通知缺口](DATA_REJECTION_AND_PRIORITY_INHERITED_20261212.md)：8源/测试未变、reader已变化边界单列，原unit100未识破保留；62f仍因真实普通active阻风险而未签，交C/A。原48b未见真实A→B替换差异，不借移除/调权结案。
+
+[原40消费者](cap-size-consumer-20261212/README.md)、[同一tick接线](cap-size-consumer-20261212/HOOK.md)、[最终独审](cap-size-consumer-independent-20261212/README.md)具备源码及人工工程控制；缺数自动积累/补跑复用原归档/journal/monitor，未启动后台/f55，正向真实容量与40a仍未签。新组合[源码身份guard](capacity-combination-source-guard-20261212/receipt.json)实际通过，仅Git/源码身份，不冒CLI启动、模型执行或部署。
+
+[原市场/板块合同缺口](similar-market-sector-contract-gap-20261212/README.md)：已有export够用，原entity消费/合法资料交C/QS/DAT，不重建导出器。
 
 |验收批次|新增条件|累计条件|新增整项|
 |---|---:|---:|---|
@@ -34,6 +38,7 @@
 |[编号第二十四批](capability-acceptance-numbered-batch24-20261212/README.md)|1|330|29|
 |[编号第二十五批](capability-acceptance-numbered-batch25-20261212/README.md)|6|336|24|
 |[编号第二十六批](capability-acceptance-numbered-batch26-20261212/README.md)|4|340|—|
+|[编号第二十七批](capability-acceptance-numbered-batch27-20261213/README.md)|1|341|64|
 
 当前分支整项：01、02、03、05、06、07、08、24、29、33、34、35、37、38、39、46、52、55、56、57、58、59、60、61、63、65、66、67、68、69、70、71、72、73、74、75、76、77、78、79。每条原文字、直接证据hash及限制见[逐条件表](ACCEPTANCE_80.md)。各批只继承已有实际结果/准确原CI并保留失败，不重跑旧实验，不把低样本/未知补成成功。
 

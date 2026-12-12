@@ -25,7 +25,7 @@
 
 **历史6e固定投影：当时原80项、452条件原文、35已签条件与仅01整项保持；该批新增签认0。** 当时候选 `6e132233cdb176fc5436a4a0ab0f090166fad030`，不冒当前合并或生产状态。
 
-证据引用从117增至173，定位文件从335增至914；原335是旧快照，新增路径含既有结果、原日志/回执与说明，不是新增实验或样本数。本投影新市场/策略/压力计算0。
+证据引用从117增至174，定位文件从335增至986；原335是旧快照，新增路径含既有结果、原日志/回执与说明，不是新增实验或样本数。本投影新市场/策略/压力计算0。
 
 - **真实数据**：Tencent单股600000一次500根（2024-11-21—2026-12-11），12月9根6涨2跌1平；相对12月前最后已提供收盘变化+1.466276%。实际首次可知1797048553144，observed-unverified、供应商定稿未认证。全500根最大收盘路径回撤41.027397%只描述该股价格，不是账户回撤或全市分类。
 - **有限日线研究**：原五定义满足0/20/0/123/2；2461个后续已提供日线价格标签、39超窗、75组。Decimal独验3090次差异0，但未独立重写形态谓词；H是已提供根偏移，不冒正式T+H成熟。旧120/600不改，与新窗口重叠不能相加当独立样本；没有统计优势/OOS/因果验证。
@@ -48,7 +48,7 @@
 
 用户明确解除DTL暂停，仅继续原80/452；不自动重启QS全部研究，不新建任务/前端/工作台。已接受dev：`fb8fd3793fcb0890c6c719c7cb3c9a794d626c6d`；原#1029库存消费者与#1031通知安全正常继承，合并不代表生产部署或80全部验收。
 
-**历史恢复快照：原80项、452条件原文保持；当时已签35条件、仅原01整项，该批新增签认0。** 证据目录由111增至173个引用（新增62个，含后续已存原件/引用）；定位文件路径331至914，不是新增研究数量。该投影没有新增取数/市场计算/工作台。
+**历史恢复快照：原80项、452条件原文保持；当时已签35条件、仅原01整项，该批新增签认0。** 证据目录由111增至174个引用（新增63个，含后续已存原件/引用）；定位文件路径331至986，不是新增研究数量。该投影没有新增取数/市场计算/工作台。
 
 - 原C#1028/`11d1108ae6ef801526eb3ab40775141e14804fe8`已修native bar显式质量/未收到修订准入并进入dev；原43/43与末2/2是分开的既有回执，不相加冒新实验，不重跑DTL旧9组。原05/31/60相应具体工程阻塞已解除，原反例原字节保留；其余快照、全策略与全系统时点不签。
 - 原fb8曾漏analysis.js；该历史反例保留。本轮组合候选已补analysis和两公开JSON，具体局部通过与待准确组合门禁分开，见上；不冒已接受dev全版本闭包认证。
@@ -247,6 +247,7 @@
 - [E-NUMBERED26-50-A](capability-acceptance-numbered-batch26-20261212/source-manifest.json)（原综合评分四档研究继承）：9/8/unknown1与逐桶频率断言，不补造各桶n或高分优势
 - [E-NUMBERED26-47-HTTP](similar-render-http-independent-20261212/review.json)（原renderer人工实际HTTP显示组与独审）：4机制真实DOM/PNG，人工夹具非真实失败股票；两旧file失败仍保
 - [E-NUMBERED27-64-G](data-rejection-and-priority-inherited-20261212.json)（原精确CI consumer拒入/拒写方法及独立只读复核）：实际存档/中心/sourceAudit拒不合格数据；旧unit100未识破失败保留，不签62f或统一万能识假
+- [E-CAPACITY-CONSUMER-CONTINUATION](cap-size-consumer-independent-20261212/review.json)（原factor归档薄消费者及同一隔离tick显式接线/分版本人工工程控制）：只缺数接续/幂等/耐久/时点及预算控制，容量和真实样本0；旧12/6/12/2按原版本保留，真实正向与40a仍未验收
 
 ## 原80项当前进度
 
@@ -291,7 +292,7 @@
 |37|信号有效窗口|实际验收通过|6/6|本批16按原文独立核证37.a,37.b,37.c,37.d,37.e,37.f；原已验收条件继承，不附加其他编号成熟前提。|仅继承准确e10原CI中的实际原consumer执行及封存字节；本批业务/实验/测试/checker全0，合成输入/时钟/纸面表现与真实市场/交易/通知严格区分。|本编号自身原条件证据已齐|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |38|持续入选与重复推荐|实际验收通过|5/5|本批16按原文独立核证38.b,38.d,38.e；原已验收条件继承，不附加其他编号成熟前提。|仅继承准确e10原CI中的实际原consumer执行及封存字节；本批业务/实验/测试/checker全0，合成输入/时钟/纸面表现与真实市场/交易/通知严格区分。|本编号自身原条件证据已齐|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |39|风险退出实验|实际验收通过|6/6|39.a已以唯一冻结人工失效观察反事实组完成限定研究；39.b–f继承各自原有限证据，原39自身条件齐备，不将新单组冒全部39或生产退出能力。|原b2基线/7f522运行头的唯一组16控制达预期，0重试；源15静态文件与11已加载源的限定前后身份保持。仅私进程内派生版新增失效观察入口，正式C源码/策略/权限/门禁/账户0改；本批只登记，不重跑。|39.a–f自身限定研究条件已齐|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|40|机会容量与可成交性|执行中|1/2|按各自原文字及已有实际证据核证；本批7独立验收条件40.b，不附加其他编号的独立前提。|局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。|本批容量输入可用；整条所需范围未齐或未逐项核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|40|机会容量与可成交性|执行中|1/2|复用原factor-eod-capture三件档、verifyEpisode/PIT市值和前日量额门禁、原capacityScenarios与原研究journal/进程锁；原archive-monitor同一cycle新增显式opt-in固定消费者，缺数持久/重启复用/错误隔离，未启动新后台或改f55。|局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。 新工程12/6/12/2各组按v1/v2/v3原件独立保留，容量/native重算/真实样本均0；预算部分是纯估算而非真实满盘/成功容量，原40a未验收。|本批容量输入可用；整条所需范围未齐或未逐项核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |41|四类样本体系|执行中|3/7|按各自原文字及已有实际证据核证；本批7独立验收条件41.g，不附加其他编号的独立前提。|四类样本可评价性已实际核查并全部保留not-evaluable/null；未生成四类统计结果或虚构成败标签；新增形态匹配×随后涨跌仅研究四格，正式41四类仍全部not-evaluable/sampleCount=null，独立正式成熟效果0；本轮接续：一次新Tencent500根事后单股描述，12月9根6涨2跌1平，五形态满足0/20/0/123/2；2461已提供日线价格标签/39超窗/75组，Decimal3090数值比较差异0，未第二实现形态谓词；非正式策略/四类成熟样本/成交收益。|四类均not-evaluable，sampleCount=null；非真实零样本效果计数|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |42|成功案例研究|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |43|失败案例研究|执行中|1/7|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；本轮接续：一次新Tencent500根事后单股描述，12月9根6涨2跌1平，五形态满足0/20/0/123/2；2461已提供日线价格标签/39超窗/75组，Decimal3090数值比较差异0，未第二实现形态谓词；非正式策略/四类成熟样本/成交收益。|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
@@ -1525,27 +1526,30 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：按各自原文字及已有实际证据核证；本批7独立验收条件40.b，不附加其他编号的独立前提。。
+工程：复用原factor-eod-capture三件档、verifyEpisode/PIT市值和前日量额门禁、原capacityScenarios与原研究journal/进程锁；原archive-monitor同一cycle新增显式opt-in固定消费者，缺数持久/重启复用/错误隔离，未启动新后台或改f55。。
 
-实验：局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。。
+实验：局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。 新工程12/6/12/2各组按v1/v2/v3原件独立保留，容量/native重算/真实样本均0；预算部分是纯估算而非真实满盘/成功容量，原40a未验收。。
 
 数据：本批容量输入可用；整条所需范围未齐或未逐项核实。腾讯600000未复权120根2026-06-05至11-30，119日期邻接对；非完整交易日历认证或12月全市场。
 
-已证具体缺项：119个前日样本无成交额字段；供应商终态/合法持续用途与完整交易日历的独立认证未齐。
+已证具体缺项：119个前日样本无成交额字段；供应商终态/合法持续用途与完整交易日历的独立认证未齐；合格同源/同signalDay/PIT总市值与前日量额联合cohort未给到；完整合格真实输入→容量计算→结果归档正向路径尚未实跑。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
-- `40.a` 研究不同成交量、股票规模和市场流动性下的策略可执行程度。**局部条件实验已实证；整条件未验收**。证据：E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN；边界：仅单股前日量与假设委托敏感性，未覆盖多股票规模、全策略信号及真实可成交。
+- `40.a` 研究不同成交量、股票规模和市场流动性下的策略可执行程度。**局部条件实验已实证；整条件未验收**。证据：E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-CAPACITY-CONSUMER-CONTINUATION；边界：仅单股前日量与假设委托敏感性，未覆盖多股票规模、全策略信号及真实可成交。 原归档→消费者→同monitor显式接线及负面/预算工程已实际验证，capacity调用0，合格真实正向未跑；模型不消费size，仅原完整PIT分组为外层观察，不当真实规模研究或已部署。
 - `40.b` 识别理论好但难成交信号。**已验收**。证据：E-QS-REAL、E-DATA、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN；边界：原CI14472真实执行pass信号在开盘涨停、后续解锁仍fills0并保存blocked原因。签难成交信号识别控制，输入明确合成，不当真实交易效果或理论收益兑现。
 
-可复用资产：[execution-risk.js](../../../src/core/execution-risk.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[000001.json.gz](../../../../docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz)；[CAPACITY.md](CAPACITY.md)；[capacity-result.json](capacity-result.json)；[capacity-independent.json](capacity-independent.json)；[capacity-run-receipt.json](capacity-run-receipt.json)；[capacity-study.cjs](capacity-study.cjs)；[verify-capacity.py](verify-capacity.py)；[audit.json](capability-acceptance-numbered-batch7-20261212/audit.json)；[README.md](capability-acceptance-numbered-batch7-20261212/README.md)；[manifest.json](numbered-acceptance-e10-chain-source-20261212/manifest.json)；[passed-lines.txt.gz](numbered-acceptance-e10-source-20261212/passed-lines.txt.gz)；[manifest.json](numbered-acceptance-e10-window-source-20261212/manifest.json)；[strategy-portfolio-opening-limits.test.js.gz](numbered-acceptance-e10-window-source-20261212/strategy-portfolio-opening-limits.test.js.gz)。
+可复用资产：[execution-risk.js](../../../src/core/execution-risk.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[000001.json.gz](../../../../docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz)；[CAPACITY.md](CAPACITY.md)；[capacity-result.json](capacity-result.json)；[capacity-independent.json](capacity-independent.json)；[capacity-run-receipt.json](capacity-run-receipt.json)；[capacity-study.cjs](capacity-study.cjs)；[verify-capacity.py](verify-capacity.py)；[audit.json](capability-acceptance-numbered-batch7-20261212/audit.json)；[README.md](capability-acceptance-numbered-batch7-20261212/README.md)；[manifest.json](numbered-acceptance-e10-chain-source-20261212/manifest.json)；[passed-lines.txt.gz](numbered-acceptance-e10-source-20261212/passed-lines.txt.gz)；[manifest.json](numbered-acceptance-e10-window-source-20261212/manifest.json)；[strategy-portfolio-opening-limits.test.js.gz](numbered-acceptance-e10-window-source-20261212/strategy-portfolio-opening-limits.test.js.gz)；[README.md](cap-size-mechanism-20261212/README.md)；[fixture.json](cap-size-mechanism-20261212/fixture.json)；[future-input-contract.json](cap-size-mechanism-20261212/future-input-contract.json)；[plan-draft.json](cap-size-mechanism-20261212/plan-draft.json)；[plan-draft.json.gz](cap-size-mechanism-20261212/preparation-v1/plan-draft.json.gz)；[revision.json](cap-size-mechanism-20261212/preparation-v1/revision.json)；[study.py.gz](cap-size-mechanism-20261212/preparation-v1/study.py.gz)；[static-preparation-receipt.json](cap-size-mechanism-20261212/static-preparation-receipt.json)；[study.cjs](cap-size-mechanism-20261212/study.cjs)；[study.py](cap-size-mechanism-20261212/study.py)；[BOUNDARY_REVIEW.md](cap-size-consumer-20261212/BOUNDARY_REVIEW.md)；[HOOK.md](cap-size-consumer-20261212/HOOK.md)；[METADATA_RESERVE.md](cap-size-consumer-20261212/METADATA_RESERVE.md)；[README.md](cap-size-consumer-20261212/README.md)；[boundary-boundary-result.json.gz](cap-size-consumer-20261212/boundary-boundary-result.json.gz)；[boundary-controls.cjs](cap-size-consumer-20261212/boundary-controls.cjs)；[boundary-plan.json](cap-size-consumer-20261212/boundary-plan.json)；[boundary-publication.json](cap-size-consumer-20261212/boundary-publication.json)；[boundary-receipt.json.gz](cap-size-consumer-20261212/boundary-receipt.json.gz)；[boundary-stderr.raw.gz](cap-size-consumer-20261212/boundary-stderr.raw.gz)；[boundary-stdout.raw.gz](cap-size-consumer-20261212/boundary-stdout.raw.gz)；[boundary-summary.json](cap-size-consumer-20261212/boundary-summary.json)；[check_boundary.py](cap-size-consumer-20261212/check_boundary.py)；[check_controls.py](cap-size-consumer-20261212/check_controls.py)；[check_hook.py](cap-size-consumer-20261212/check_hook.py)；[check_metadata.py](cap-size-consumer-20261212/check_metadata.py)；[consumer-revision-3.json](cap-size-consumer-20261212/consumer-revision-3.json)；[consumer-revision.json](cap-size-consumer-20261212/consumer-revision.json)；[consumer-v1.cjs.gz](cap-size-consumer-20261212/consumer-v1.cjs.gz)；[consumer-v2.cjs.gz](cap-size-consumer-20261212/consumer-v2.cjs.gz)；[consumer.cjs](cap-size-consumer-20261212/consumer.cjs)；[control-result.json.gz](cap-size-consumer-20261212/control-result.json.gz)；[controls.cjs](cap-size-consumer-20261212/controls.cjs)；[hook-controls.cjs](cap-size-consumer-20261212/hook-controls.cjs)；[hook-hook-result.json.gz](cap-size-consumer-20261212/hook-hook-result.json.gz)；[hook-plan.json](cap-size-consumer-20261212/hook-plan.json)；[hook-publication.json](cap-size-consumer-20261212/hook-publication.json)；[hook-receipt.json.gz](cap-size-consumer-20261212/hook-receipt.json.gz)；[hook-stderr.raw.gz](cap-size-consumer-20261212/hook-stderr.raw.gz)；[hook-stdout.raw.gz](cap-size-consumer-20261212/hook-stdout.raw.gz)；[hook-summary.json](cap-size-consumer-20261212/hook-summary.json)；[metadata-controls.cjs](cap-size-consumer-20261212/metadata-controls.cjs)；[metadata-metadata-result.json.gz](cap-size-consumer-20261212/metadata-metadata-result.json.gz)；[metadata-plan.json](cap-size-consumer-20261212/metadata-plan.json)；[metadata-publication.json](cap-size-consumer-20261212/metadata-publication.json)；[metadata-receipt.json.gz](cap-size-consumer-20261212/metadata-receipt.json.gz)；[metadata-stderr.raw.gz](cap-size-consumer-20261212/metadata-stderr.raw.gz)；[metadata-stdout.raw.gz](cap-size-consumer-20261212/metadata-stdout.raw.gz)；[metadata-summary.json](cap-size-consumer-20261212/metadata-summary.json)；[preservation-boundary-receipt.json](cap-size-consumer-20261212/preservation-boundary-receipt.json)；[preservation-hook-receipt.json](cap-size-consumer-20261212/preservation-hook-receipt.json)；[preservation-receipt.json](cap-size-consumer-20261212/preservation-receipt.json)；[preservation-v3-receipt.json](cap-size-consumer-20261212/preservation-v3-receipt.json)；[publication.json](cap-size-consumer-20261212/publication.json)；[receipt.json.gz](cap-size-consumer-20261212/receipt.json.gz)；[restart.stderr.raw.gz](cap-size-consumer-20261212/restart.stderr.raw.gz)；[restart.stdout.raw.gz](cap-size-consumer-20261212/restart.stdout.raw.gz)；[stderr.raw.gz](cap-size-consumer-20261212/stderr.raw.gz)；[stdout.raw.gz](cap-size-consumer-20261212/stdout.raw.gz)；[summary.json](cap-size-consumer-20261212/summary.json)；[verify_boundary.py](cap-size-consumer-20261212/verify_boundary.py)；[verify_hook.py](cap-size-consumer-20261212/verify_hook.py)；[verify_metadata.py](cap-size-consumer-20261212/verify_metadata.py)；[verify_public.py](cap-size-consumer-20261212/verify_public.py)；[wiring-plan.json](cap-size-consumer-20261212/wiring-plan.json)；[README.md](cap-size-consumer-independent-20261212/README.md)；[manifest.json](cap-size-consumer-independent-20261212/manifest.json)；[review.json](cap-size-consumer-independent-20261212/review.json)；[receipt.json](capacity-combination-source-guard-20261212/receipt.json)；[stderr.raw](capacity-combination-source-guard-20261212/stderr.raw)；[stdout.raw](capacity-combination-source-guard-20261212/stdout.raw)；[archive-monitor.cjs](archive-monitor.cjs)；[private-evidence-capacity-consumer-v3.json](resume-20261212/private-evidence-capacity-consumer-v3.json)。
 
-本项证据索引：E-QS-REAL、E-DATA、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN。
+本项证据索引：E-QS-REAL、E-DATA、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-CAPACITY-CONSUMER-CONTINUATION。
 
 - 边界：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。
 - 边界：0.1%及假设10万股，模型受限104/119，中位允许72400股；不能外推实际排队、撮合、冲击成本或不同证券规模。成交额缺失119不是真实零成交或119次风险失败。
+- 边界：原模型不消费股票规模；原size partition仅外层观察分组，不能由同输入不变推断规模因果效应。
+- 边界：新消费者专用journal+原外层进程锁适用域；非任意外部writer的事务预留，数据缺数或中断不自动重算已登记失败身份。
+- 边界：原528d人工九标签组仅准备、未授权/未执行；长期自动调用是源码opt-in能力，未在f55/长期主机/生产启用。
 
-下一可执行：将现有容量中文结果及合同交QS/D复用；继续定位合法多证券规模/流动性及实际策略信号输入，扩展原40而不重算本批1071条件。
+下一可执行：具备合法同源PIT市值/量额联合cohort时，复用原factor-eod-capture并显式给原monitor --capacity-input-manifest私有0600清单；按新输入身份补跑/旧身份确认复用。真实正向/规模与市场流动性结果成熟后再验40a；不重算旧1071或未执行528d标签组，不改正式策略。
 
 ### 41　四类样本体系
 

@@ -1,0 +1,1 @@
+本次索引维护初稿在计算证据路径集合时误假定每个catalog条目都有path，真实工具返回KeyError:path，尚未写canonical。随后仅以存在path的条目计数，保持原checker和全部原验收对象。此为工具返回的规范化观察，不冒另存原stderr。投影维护不运行旧helper、市场或消费者；源码guard原结果不改。
