@@ -1175,8 +1175,8 @@
     },
     {
       "path": "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/study.py",
-      "bytes": 11213,
-      "sha256": "6c868fdb4dc2bcca4887adc5812475ff5a05035d2e71510725f9d6fb0a6d6cae"
+      "bytes": 11639,
+      "sha256": "4b00e31038e372c50f31929432cfd6683a4bbfea78cb74ad4703d153cd6dc7b7"
     }
   ],
   "serverSnippets": [
@@ -1251,7 +1251,7 @@
     "productionWrites": 0,
     "newFees": 0,
     "modelApiOrTraining": 0,
-    "env": "fresh allowlist, no inherited credentials"
+    "env": "fresh allowlist PATH TMPDIR LANG TZ DTL24_REVIEWED DTL24_SOURCE_HEAD; HOME neither inherited nor overwritten; no inherited credentials"
   },
   "originalDefaultsPreserved": {
     "maxCacheAgeMs": 86400000,
@@ -1311,5 +1311,6 @@
     "rawSha256": "8c5e679865864cb0a97e17947dfa054a61ebd343182c1340b6e2297e02cc1b7b",
     "generation": "deterministic artificial input construction only; no business/market/test invocation"
   },
-  "preflightRevision": "preflight-revision.json preserves v0 syntax error/draft; v1 formats wrapper and freezes explicit artificial fixture file, no business attempts"
+  "preflightRevision": "preflight-revision.json preserves v0 syntax error/draft; v1 formats wrapper and freezes explicit artificial fixture file, no business attempts",
+  "executionContractRevision": "v2: preserve actual business exit; changed bound source forces effective nonzero with explicit rejection reason; private write umask077; omit HOME override. Original 7b/v1 launcher and plan preserved."
 }
