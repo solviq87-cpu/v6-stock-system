@@ -27,6 +27,17 @@ function timestamp(x){
  const n=Date.parse(x);return time(n)?n:null;
 }
 const known=(x,at)=>{const n=timestamp(x);return n!==null&&n<=at;};
+const priceSource=row=>row?.provider??row?.source??null;
+const priceDeclarationVisible=(row,asOf)=>['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt'].every(key=>
+ row?.[key]==null||timestamp(row[key])!==null&&timestamp(row[key])<=asOf);
+function declaredPriceProblem(row,asOf){
+ const normalized={...row};
+ for(const key of ['sourceTimestamp','observedAt','knownAt','firstKnownAt','availableAt','receivedAt','retrievedAt','recordedAt'])
+  if(row?.[key]!=null)normalized[key]=dateOk(row[key])?cn(row[key]):timestamp(row[key])??NaN;
+ return require('./research-workspace-decision').declaredObservationProblem(normalized,
+  {symbol:row.code,provider:row.provider,priceBasis:row.priceBasis},asOf);
+}
+
 function atOf(asOf){if(!time(asOf)||asOf>Date.now())throw Error('工作流需要已发生的明确时点');return asOf;}
 const plain=x=>x&&typeof x==='object'&&!Array.isArray(x)&&[Object.prototype,null].includes(Object.getPrototypeOf(x));
 const bounded=(xs,n,name)=>{if(!Array.isArray(xs)||xs.length>n)throw Error(name+'记录数量无效');return xs;};
@@ -122,10 +133,17 @@ function screenSnapshots(events,asOf){
  return visible.filter(e=>e.kind==='screen'&&Array.isArray(e.data?.rows)).sort((a,b)=>a.sequence-b.sequence||a.recordedAt-b.recordedAt);
 }
 function followupEvidence(archive,asOf){
- const dates=uniq(arr(archive.tradeDates||archive.calendar?.tradeDates).filter(dateOk)).sort(),receipts=new Map();
+ const dates=uniq(arr(archive.tradeDates||archive.calendar?.tradeDates).filter(dateOk)).sort(),receipts=new Map(),invalid=new Set(),valid=[];
  if(archive.scope!=='demo')for(const b of arr(archive.bars)){
-  if(!codeOk(b?.code)||teaching(b)||b.role&&b.role!=='stock'||!dateOk(b.date)||b.priceBasis!=='unadjusted'||!known(b.knownAt,asOf)||!known(b.availableAt||cn(b.date),asOf))continue;
-  const key=b.code+'/'+b.date;if(!receipts.has(key))receipts.set(key,new Map());
+  if(!codeOk(b?.code)||teaching(b)||b.role&&b.role!=='stock'||!dateOk(b.date)||b.priceBasis!=='unadjusted'||!known(b.knownAt,asOf)||!known(b.availableAt||cn(b.date),asOf)||!priceDeclarationVisible(b,asOf))continue;
+  const key=b.code+'/'+b.date;
+  const sourceKey=JSON.stringify([key,priceSource(b)]);
+  if(declaredPriceProblem(b,asOf)){invalid.add(sourceKey);continue;}
+  valid.push({b,key,sourceKey});
+ }
+ for(const {b,key,sourceKey} of valid){
+  if(invalid.has(sourceKey))continue;
+  if(!receipts.has(key))receipts.set(key,new Map());
   receipts.get(key).set(JSON.stringify(['open','high','low','close','volume'].map(k=>b[k]??null)),b);
  }
  return {dates,byDay:new Map(dates.map((d,i)=>[d,i])),receipts};
@@ -256,17 +274,25 @@ function manualSettlement(trade,asOf){
 }
 function pathReview(trade,settlement,bars,plan,asOf,tradeDates=[]){
  const entryDay=aShareCalendarDate(settlement.entryAt),exitDay=aShareCalendarDate(settlement.exitAt);
- const available=bars.filter(b=>!teaching(b)&&typeof b.date==='string'&&b.code===trade.code&&(!b.role||b.role==='stock')&&b.priceBasis==='unadjusted'&&known(b.knownAt,asOf)&&known(b.availableAt||cn(b.date.slice(0,10)),asOf)&&
-  ['high','low','open','close'].every(k=>finite(b[k])&&b[k]>0)&&b.high>=Math.max(b.open,b.close,b.low)&&b.low<=Math.min(b.open,b.close));
- const intervals=new Map(),conflicts=new Set();
+ const available=bars.filter(b=>!teaching(b)&&typeof b.date==='string'&&b.code===trade.code&&(!b.role||b.role==='stock')&&b.priceBasis==='unadjusted'&&known(b.knownAt,asOf)&&known(b.availableAt||cn(b.date.slice(0,10)),asOf)&&priceDeclarationVisible(b,asOf)&&
+  (declaredPriceProblem(b,asOf)||['high','low','open','close'].every(k=>finite(b[k])&&b[k]>0)&&b.high>=Math.max(b.open,b.close,b.low)&&b.low<=Math.min(b.open,b.close)));
+ const intervals=new Map(),conflicts=new Set(),invalidSources=new Set(),invalidIntervals=new Set(),valid=[];
  for(const bar of available){
   const daily=dateOk(bar.date),end=daily?cn(bar.date):timestamp(bar.date),step=/^(1|5|15|30|60)m$/.exec(bar.period||'');
   const start=daily?cn(bar.date,'09:30:00'):timestamp(bar.startAt)??(end&&step?end-Number(step[1])*60000:null);
   if(!time(start)||!time(end)||start>=end||end>asOf||timestamp(bar.knownAt)<end||end<=settlement.entryAt||start>=settlement.exitAt)continue;
-  const key=start+'/'+end,signature=store.digest(['open','high','low','close'].map(k=>bar[k]));
+  const key=start+'/'+end;
+  const sourceKey=JSON.stringify([key,priceSource(bar)]);
+  if(declaredPriceProblem(bar,asOf)){invalidSources.add(sourceKey);invalidIntervals.add(key);continue;}
+  valid.push({bar,key,sourceKey,start,end});
+ }
+ for(const {bar,key,sourceKey,start,end} of valid){
+  if(invalidSources.has(sourceKey))continue;
+  const signature=store.digest(['open','high','low','close'].map(k=>bar[k]));
   if(intervals.has(key)&&intervals.get(key).signature!==signature)conflicts.add(key);
   intervals.set(key,{...bar,start,end,signature,key});
  }
+ for(const key of invalidIntervals)if(!intervals.has(key))conflicts.add(key);
  const points=[...intervals.values()].filter(b=>!conflicts.has(b.key)).sort((a,b)=>a.start-b.start||a.end-b.end);
  const full=points.filter(b=>b.start>=settlement.entryAt&&b.end<=settlement.exitAt);
  const price=settlement.buyGrossCents/100/settlement.quantity;

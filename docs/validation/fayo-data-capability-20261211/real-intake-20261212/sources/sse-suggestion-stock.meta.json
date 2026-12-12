@@ -1,0 +1,13 @@
+{
+  "url": "https://www.sse.com.cn/js/common/ssesuggestdata.js",
+  "method": "GET",
+  "observedAt": "2026-12-12T09:14:02.846551+00:00",
+  "status": 200,
+  "headers": {
+    "date": "Sat, 12 Dec 2026 09:14:06 GMT",
+    "content-type": "application/javascript"
+  },
+  "bytes": 135847,
+  "sha256": "0d959cf0bca10ba3b7b2ef1948531f9b8ed13a18d1845b68f425cc19abe6552b",
+  "complete": true
+}

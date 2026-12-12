@@ -52,7 +52,7 @@ test('E05 reuses an actual original frozen candidate and never chooses an intera
  const {state}=await feedbackFixture();for(const [i,c] of state.checks.entries())c.factorObservations['ZJ-01'].value=(i%7)*4+Number(c.code.at(-1))**2;
  const {learningAction}=await import('../public/nova/shortline/learning.mjs');
  const c=learningAction(state,'learn:candidate'),asOf=Date.now(),r=await V.buildStage4ValidationReview({archive:state,validationArchive:{candidates:state.candidates,versions:state.versions},asOf,code:'600000'});
- const e=r.items.find(x=>x.taskId==='E05');assert.equal(e.status,'descriptive-frozen-candidate-comparison',JSON.stringify(e));assert.equal(e.metrics.candidates[0].originalValidationFingerprint,c.validationFingerprint);assert.equal(e.metrics.candidates[0].independentTestVerified,false);assert.equal(e.metrics.candidates[0].registeredBeforeTest,false);assert.equal(e.metrics.candidates[0].result.split.test,c.counts[2],'all original first-test-entry-day candidates must remain in the frozen test');
+ const e=r.items.find(x=>x.taskId==='E05');assert.equal(e.status,'descriptive-frozen-candidate-comparison',JSON.stringify(e));assert.equal(e.metrics.candidates[0].result.status,'ok');assert.equal(e.metrics.candidates[0].result.selected,false,'an evaluated train-rejected interaction remains a descriptive comparison');assert.equal(e.metrics.candidates[0].originalValidationFingerprint,c.validationFingerprint);assert.equal(e.metrics.candidates[0].independentTestVerified,false);assert.equal(e.metrics.candidates[0].registeredBeforeTest,false);assert.equal(e.metrics.candidates[0].result.split.test,c.counts[2],'all original first-test-entry-day candidates must remain in the frozen test');
  const changed=structuredClone(state);for(const t of changed.trades)if(t.date>=c.validationEnd){t.exitPrice=t.entryPrice*1.1;t.pnl=10;}
  const q=await V.buildStage4ValidationReview({archive:changed,validationArchive:{candidates:changed.candidates,versions:changed.versions},asOf,code:'600000'}),a=e.metrics.candidates[0].result,b=q.items.find(x=>x.taskId==='E05').metrics.candidates[0].result;
  assert.ok(b,JSON.stringify(q.items.find(x=>x.taskId==='E05')));assert.deepEqual(b.train,a.train);assert.equal(b.selected,a.selected);assert.notDeepEqual(b.test,a.test);
@@ -60,4 +60,19 @@ test('E05 reuses an actual original frozen candidate and never chooses an intera
  source.planEvidenceReview={status:'revalidated',firstQuarantinedAt:new Date(frozen+1).toISOString(),lastQuarantinedAt:new Date(frozen+2).toISOString(),revalidatedAt:new Date(frozen+3).toISOString()};
  const w=await V.buildStage4ValidationReview({archive:withdrawn,validationArchive:{candidates:withdrawn.candidates,versions:withdrawn.versions},asOf:Date.now(),code:'600000'});
  assert.equal(w.items.find(x=>x.taskId==='E05').status,'unknown');assert.equal(w.items.find(x=>x.taskId==='E05').metrics.candidates[0].reason,'original-candidate-sources-require-revalidation');
+});
+
+test('E05 preserves an actual frozen candidate whose original interaction calculation remains unknown',async()=>{
+ const {state}=await feedbackFixture();
+ for(const c of state.checks){const value=Number(c.code.at(-1))+1;c.factorObservations['TL-01'].value=value;c.factorObservations['ZJ-01'].value=1/value;}
+ const {learningAction}=await import('../src/core/shortline/learning.mjs');
+ const candidate=learningAction(state,'learn:candidate'),before=JSON.stringify(state);
+ assert.deepEqual(candidate.numericModel.parameters.map(p=>p.factorId),['TL-01','ZJ-01']);
+ const result=await V.buildStage4ValidationReview({archive:state,validationArchive:{candidates:state.candidates,versions:state.versions},asOf:Date.now(),code:'600000'});
+ const e=result.items.find(x=>x.taskId==='E05'),row=e.metrics.candidates[0];
+ assert.equal(row.result.status,'unknown');assert.equal(row.result.reason,'constant-interaction-in-train');
+ assert.equal(row.status,'unknown');assert.equal(row.reason,row.result.reason);assert.equal(e.status,'unknown');assert.equal(e.reason,row.result.reason);
+ assert.equal(row.originalValidationFingerprint,candidate.validationFingerprint);assert.equal(row.sourceRows>60,true);
+ assert.equal(row.originalCombination,undefined);assert.equal(row.heldoutAbsICDifference,undefined);
+ assert.equal(result.canTrade,false);assert.equal(result.productionWeightsChanged,false);assert.equal(JSON.stringify(state),before);
 });

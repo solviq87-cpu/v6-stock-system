@@ -1,0 +1,259 @@
+{
+  "schemaVersion": 1,
+  "mode": "four-new-securities-recent-provided-price-facts",
+  "sourceCommit": "f2a54a8dc7f1e2f010120a726de85f02ce78221f",
+  "rows": [
+    {
+      "symbol": "600519",
+      "barsProvided": 500,
+      "sourceFirstKnownAt": 1797067651422,
+      "receiptHash": "7249e03c68dbe81131d384a9d81e79931888276610aa4d22c85ad1f17f31384a",
+      "rawHash": "d3707f4018097bf4c58f9552581489acabba7f988f2ad06c3936dd1b9a8a62dd",
+      "from": "2026-12-01",
+      "to": "2026-12-11",
+      "observedDays": 9,
+      "distribution": {
+        "n": 9,
+        "up": 8,
+        "down": 1,
+        "flat": 0,
+        "meanPct": 0.572946540093649,
+        "medianPct": 1.0617536676902128,
+        "minPct": -2.0145086373362653,
+        "maxPct": 1.8855218855218903
+      },
+      "changeFromPriorProvidedClosePct": 5.220061412487209,
+      "dailyFacts": [
+        {
+          "date": "2026-12-01",
+          "changePct": 1.0617536676902128
+        },
+        {
+          "date": "2026-12-02",
+          "changePct": 0.04861383063481384
+        },
+        {
+          "date": "2026-12-03",
+          "changePct": 0.21730621279811846
+        },
+        {
+          "date": "2026-12-04",
+          "changePct": 1.8855218855218903
+        },
+        {
+          "date": "2026-12-07",
+          "changePct": 1.3139458030403173
+        },
+        {
+          "date": "2026-12-08",
+          "changePct": -2.0145086373362653
+        },
+        {
+          "date": "2026-12-09",
+          "changePct": 1.3981358189081305
+        },
+        {
+          "date": "2026-12-10",
+          "changePct": 0.16546290216676862
+        },
+        {
+          "date": "2026-12-11",
+          "changePct": 1.0802873774188537
+        }
+      ],
+      "pointInTimeCertified": false,
+      "executableReturn": false
+    },
+    {
+      "symbol": "600276",
+      "barsProvided": 500,
+      "sourceFirstKnownAt": 1797067652788,
+      "receiptHash": "74b6b5112c13219bdfa32a0f1721b8fa2d2b77820c70d89448be1665400d65cf",
+      "rawHash": "11cd2f7057239759676d5f07675b4f5b972c78ac09d6f016883518740ede897b",
+      "from": "2026-12-01",
+      "to": "2026-12-11",
+      "observedDays": 9,
+      "distribution": {
+        "n": 9,
+        "up": 3,
+        "down": 6,
+        "flat": 0,
+        "meanPct": -0.07485762064582341,
+        "medianPct": -0.10245901639344135,
+        "minPct": -1.6734693877551,
+        "maxPct": 2.1334448860071076
+      },
+      "changeFromPriorProvidedClosePct": -0.7142857142857117,
+      "dailyFacts": [
+        {
+          "date": "2026-12-01",
+          "changePct": -1.6734693877551
+        },
+        {
+          "date": "2026-12-02",
+          "changePct": -0.91324200913242
+        },
+        {
+          "date": "2026-12-03",
+          "changePct": 0.5027230833682284
+        },
+        {
+          "date": "2026-12-04",
+          "changePct": -0.35431429762400324
+        },
+        {
+          "date": "2026-12-07",
+          "changePct": 2.1334448860071076
+        },
+        {
+          "date": "2026-12-08",
+          "changePct": -0.061437640794592685
+        },
+        {
+          "date": "2026-12-09",
+          "changePct": -0.10245901639344135
+        },
+        {
+          "date": "2026-12-10",
+          "changePct": 0.061538461538468425
+        },
+        {
+          "date": "2026-12-11",
+          "changePct": -0.26650266502665776
+        }
+      ],
+      "pointInTimeCertified": false,
+      "executableReturn": false
+    },
+    {
+      "symbol": "601012",
+      "barsProvided": 500,
+      "sourceFirstKnownAt": 1797067655665,
+      "receiptHash": "492164b468ba45194e7cd92a6bb8de2e908523d914749e6125805e0b5553b3a1",
+      "rawHash": "20d62a1ed7f64f2202e6c84dec134fbc4c88bd8d2b773d6c64cf4985405c3132",
+      "from": "2026-12-01",
+      "to": "2026-12-11",
+      "observedDays": 9,
+      "distribution": {
+        "n": 9,
+        "up": 2,
+        "down": 6,
+        "flat": 1,
+        "meanPct": -0.45050830565755234,
+        "medianPct": -0.18298261665141702,
+        "minPct": -1.585820895522383,
+        "maxPct": 0.5576208178438735
+      },
+      "changeFromPriorProvidedClosePct": -4.0036396724294825,
+      "dailyFacts": [
+        {
+          "date": "2026-12-01",
+          "changePct": -0.09099181073702889
+        },
+        {
+          "date": "2026-12-02",
+          "changePct": -0.45537340619308253
+        },
+        {
+          "date": "2026-12-03",
+          "changePct": -0.18298261665141702
+        },
+        {
+          "date": "2026-12-04",
+          "changePct": -1.3748854262144894
+        },
+        {
+          "date": "2026-12-07",
+          "changePct": 0
+        },
+        {
+          "date": "2026-12-08",
+          "changePct": 0.5576208178438735
+        },
+        {
+          "date": "2026-12-09",
+          "changePct": -1.1090573012939142
+        },
+        {
+          "date": "2026-12-10",
+          "changePct": 0.18691588785046953
+        },
+        {
+          "date": "2026-12-11",
+          "changePct": -1.585820895522383
+        }
+      ],
+      "pointInTimeCertified": false,
+      "executableReturn": false
+    },
+    {
+      "symbol": "600050",
+      "barsProvided": 500,
+      "sourceFirstKnownAt": 1797067656732,
+      "receiptHash": "5cfbb3959987826419c990d0fda5befd0d02c7fc2ab1329b1f60f7e5c38dc4e9",
+      "rawHash": "13e660cc6cc8bb1fab48c8c1a840214a0fa6e9c21a90903c3d3cb3608d0b3104",
+      "from": "2026-12-01",
+      "to": "2026-12-11",
+      "observedDays": 9,
+      "distribution": {
+        "n": 9,
+        "up": 3,
+        "down": 6,
+        "flat": 0,
+        "meanPct": -0.5123951437206417,
+        "medianPct": -0.46403712296982924,
+        "minPct": -2.0979020979020935,
+        "maxPct": 0.691244239631339
+      },
+      "changeFromPriorProvidedClosePct": -4.545454545454552,
+      "dailyFacts": [
+        {
+          "date": "2026-12-01",
+          "changePct": 0.2272727272727204
+        },
+        {
+          "date": "2026-12-02",
+          "changePct": -1.13378684807256
+        },
+        {
+          "date": "2026-12-03",
+          "changePct": 0.2293577981651307
+        },
+        {
+          "date": "2026-12-04",
+          "changePct": -0.6864988558352492
+        },
+        {
+          "date": "2026-12-07",
+          "changePct": 0.691244239631339
+        },
+        {
+          "date": "2026-12-08",
+          "changePct": -0.4576659038901698
+        },
+        {
+          "date": "2026-12-09",
+          "changePct": -0.919540229885063
+        },
+        {
+          "date": "2026-12-10",
+          "changePct": -0.46403712296982924
+        },
+        {
+          "date": "2026-12-11",
+          "changePct": -2.0979020979020935
+        }
+      ],
+      "pointInTimeCertified": false,
+      "executableReturn": false
+    }
+  ],
+  "newMarketRequests": 0,
+  "old600000Recomputed": false,
+  "oldFivePatternOrStrategyCalls": 0,
+  "newForwardHorizonLabels": 0,
+  "canTrade": false,
+  "canNotify": false,
+  "canTrain": false,
+  "marketWideClassification": false
+}

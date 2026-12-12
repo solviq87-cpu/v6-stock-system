@@ -6,7 +6,7 @@ const fs=require('node:fs'),path=require('node:path');
 const {appendEvent}=require('./research-workspace-store');
 const MAX_STAGES=8,MAX_FILE=2*1024*1024,MAX_TOTAL=128*1024*1024;
 
-function appendDataDiagnostic(root,data,{requestId,expectedRevision}){
+function appendDataDiagnostic(root,data,{requestId,expectedRevision,beforeCommit}){
  let admitted=false;
  function checkPartition({reused}){
   if(reused)return true; // acknowledgment only, no new staging file
@@ -36,6 +36,6 @@ function appendDataDiagnostic(root,data,{requestId,expectedRevision}){
   admitted=true;
   return true;
  }
- return appendEvent(root,'diagnostic',data,{requestId,expectedRevision,beforeCommitLocked:checkPartition});
+ return appendEvent(root,'diagnostic',data,{requestId,expectedRevision,beforeCommit,beforeCommitLocked:checkPartition});
 }
 module.exports={appendDataDiagnostic};

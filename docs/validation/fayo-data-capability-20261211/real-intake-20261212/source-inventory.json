@@ -1,0 +1,322 @@
+[
+  {
+    "url": "https://www.bse.cn/disclosure/Rest_arrangement.html",
+    "method": "GET",
+    "observedAt": "2026-12-12T08:57:22.990771+00:00",
+    "status": 200,
+    "bytes": 20993,
+    "sha256": "8fed564fcd2e93bd8a35035642fb611d3221ddc681d761c0e1515256d5754e7a"
+  },
+  {
+    "url": "https://www.bse.cn/",
+    "method": null,
+    "observedAt": "2026-12-12T08:55:42.406256+00:00",
+    "status": 200,
+    "bytes": 77083,
+    "sha256": "392f4b7fc700ea02e9308ec9c03af5501659c4a1f8d9341865704390c43daa4f"
+  },
+  {
+    "url": "https://www.bse.cn/about_neeq/legal_disclaimer.html",
+    "method": "GET",
+    "observedAt": "2026-12-12T08:58:42.880406+00:00",
+    "status": 200,
+    "bytes": 13491,
+    "sha256": "31175bd12ff21ab20d639bcb0c9a99186d799d25d6b723f506289ee96d8f5d10"
+  },
+  {
+    "url": "https://www.bse.cn/nqxxController/nqxxCnzq.do",
+    "method": "POST",
+    "observedAt": "2026-12-12T08:57:26.490370+00:00",
+    "status": 200,
+    "bytes": 15727,
+    "sha256": "413779debf163b96aa841701d5aa862beb5ad773b4377462bf26c11dc4f2eb65"
+  },
+  {
+    "url": "https://www.bse.cn/nqxxController/nqxxCnzq.do",
+    "method": "POST",
+    "observedAt": "2026-12-12T08:57:57.113507+00:00",
+    "status": 200,
+    "bytes": 15677,
+    "sha256": "eff57482ff320e57ba8d4a022371ace8b5e32c0e7199850ff65fd130c864b3e2"
+  },
+  {
+    "url": "https://www.bse.cn/nqxxController/nqxxCnzq.do",
+    "method": "POST",
+    "observedAt": "2026-12-12T08:58:00.130187+00:00",
+    "status": 200,
+    "bytes": 15689,
+    "sha256": "61e5b5dd177ce1fd4442784605e4581ff96cd5b53d8470f5b5476e9e1c121212"
+  },
+  {
+    "url": "https://www.bse.cn/nqxxController/nqxxCnzq.do",
+    "method": "POST",
+    "observedAt": "2026-12-12T08:58:02.968949+00:00",
+    "status": 200,
+    "bytes": 15654,
+    "sha256": "8b303291832fd2bddecfdb951d3286ecbe0f904cab03b5e7aace9dec66f975ed"
+  },
+  {
+    "url": "https://www.bse.cn/nqxxController/nqxxCnzq.do",
+    "method": "POST",
+    "observedAt": "2026-12-12T08:58:05.793793+00:00",
+    "status": 200,
+    "bytes": 15693,
+    "sha256": "173fefd51785d959dfa3242e9e207b09f4cb9e7aec1381c8a7a83dcb3ff83698"
+  },
+  {
+    "url": "https://www.bse.cn/nqxxController/nqxxCnzq.do",
+    "method": "POST",
+    "observedAt": "2026-12-12T08:58:08.346690+00:00",
+    "status": 200,
+    "bytes": 15617,
+    "sha256": "70dd38c6db48dfa6d3d9923431ffcfc1ed5da3d66118da9396723add5ce721ab"
+  },
+  {
+    "url": "https://www.bse.cn/nqxxController/nqxxCnzq.do",
+    "method": "POST",
+    "observedAt": "2026-12-12T08:58:11.285436+00:00",
+    "status": 200,
+    "bytes": 15752,
+    "sha256": "f31b6a3e8fc68693bc330b39bb5d3f52808d6f0a36e0afd7826d234d93a85e3a"
+  },
+  {
+    "url": "https://www.bse.cn/nqxxController/nqxxCnzq.do",
+    "method": "POST",
+    "observedAt": "2026-12-12T08:58:13.848325+00:00",
+    "status": 200,
+    "bytes": 15772,
+    "sha256": "19b701c10f6275cf28bdbbe8a7e9bfdfdcd8bba6b0451c3b27ba00c87f2c5222"
+  },
+  {
+    "url": "https://www.bse.cn/nqxxController/nqxxCnzq.do",
+    "method": "POST",
+    "observedAt": "2026-12-12T08:58:16.502770+00:00",
+    "status": 200,
+    "bytes": 14988,
+    "sha256": "11673f9c7e147cb1d2ac63920205571ce94417ec3475badd1664f6310fe2ae38"
+  },
+  {
+    "url": "https://www.bse.cn/nqxxController/nqxxCnzq.do",
+    "method": "POST",
+    "observedAt": "2026-12-12T08:57:30.940227+00:00",
+    "status": 200,
+    "bytes": 15594,
+    "sha256": "9f8c78f279cbb0dffc045c44eab942de4b63be706740371c6e5d055a9b90c357"
+  },
+  {
+    "url": "https://www.bse.cn/nqxxController/nqxxCnzq.do",
+    "method": "POST",
+    "observedAt": "2026-12-12T08:57:33.757239+00:00",
+    "status": 200,
+    "bytes": 15632,
+    "sha256": "8359234c427833ed1623b5b0c7bf433918911c3662ff1adcf115453ff56a75e1"
+  },
+  {
+    "url": "https://www.bse.cn/nqxxController/nqxxCnzq.do",
+    "method": "POST",
+    "observedAt": "2026-12-12T08:57:36.929499+00:00",
+    "status": 200,
+    "bytes": 15668,
+    "sha256": "01f2e11da4b5ad7352fa0ca829461f3218ea170d3410925207412ab456d11987"
+  },
+  {
+    "url": "https://www.bse.cn/nqxxController/nqxxCnzq.do",
+    "method": "POST",
+    "observedAt": "2026-12-12T08:57:41.009672+00:00",
+    "status": 200,
+    "bytes": 15637,
+    "sha256": "a8b677f093d714f43c5cad25b88c9424ec7c1a717dd93c8d5d22d46b3d520616"
+  },
+  {
+    "url": "https://www.bse.cn/nqxxController/nqxxCnzq.do",
+    "method": "POST",
+    "observedAt": "2026-12-12T08:57:44.402214+00:00",
+    "status": 200,
+    "bytes": 15699,
+    "sha256": "3dbbdf5e0c969c47c64e2b17b4ce7a76a254d26bb547e018fa87f175b0a0b406"
+  },
+  {
+    "url": "https://www.bse.cn/nqxxController/nqxxCnzq.do",
+    "method": "POST",
+    "observedAt": "2026-12-12T08:57:48.273341+00:00",
+    "status": 200,
+    "bytes": 15619,
+    "sha256": "d3d9b7f229170be7fddefac6c9d61811c40af608bfe8e58db6f1acac2db1b933"
+  },
+  {
+    "url": "https://www.bse.cn/nqxxController/nqxxCnzq.do",
+    "method": "POST",
+    "observedAt": "2026-12-12T08:57:51.361564+00:00",
+    "status": 200,
+    "bytes": 15540,
+    "sha256": "a1abfb5e67d68513053e919d0808eb13ad9e982f2168ae5bf9f968739ca6606f"
+  },
+  {
+    "url": "https://www.bse.cn/nqxxController/nqxxCnzq.do",
+    "method": "POST",
+    "observedAt": "2026-12-12T08:57:54.543651+00:00",
+    "status": 200,
+    "bytes": 15688,
+    "sha256": "375670854d8964d25bbd3c36ea8912c0c39c84f1d0062050f00dcd77bc15951c"
+  },
+  {
+    "url": "https://www.bse.cn/nqxxController/nqxxCnzq.do",
+    "method": "POST",
+    "observedAt": "2026-12-12T08:56:58.277300+00:00",
+    "status": 200,
+    "bytes": 15825,
+    "sha256": "30d1a439caf2057f84d74e9c13e33d554883ee001f017b63210c136dec453258"
+  },
+  {
+    "url": "https://www.bse.cn/myhead.html",
+    "method": "GET",
+    "observedAt": "2026-12-12T08:56:53.254634+00:00",
+    "status": 200,
+    "bytes": 111545,
+    "sha256": "cfc93097270aa271b56735860492fc0f006062ddb315da385fa890696d0d0c01"
+  },
+  {
+    "url": "https://www.bse.cn/template/6/bluewise/_files/js/disclosure/transaction_open_information/trading_info.min.js",
+    "method": "GET",
+    "observedAt": "2026-12-12T09:02:00.197541+00:00",
+    "status": 200,
+    "bytes": 6355,
+    "sha256": "4df15f125b7f68e5ba9195ac83f1340571908cb5766fe5cdb808b76285bf64a8"
+  },
+  {
+    "url": "https://www.bse.cn/callAuctionController/info.do",
+    "method": "POST",
+    "observedAt": "2026-12-12T09:05:25.080925+00:00",
+    "status": 200,
+    "bytes": 1526,
+    "sha256": "90215a919b1a4a827ef1f35e13489e4702921e1e9850e5d83680528548464f8d"
+  },
+  {
+    "url": "https://www.bse.cn/callAuctionController/info.do",
+    "method": "POST",
+    "observedAt": "2026-12-12T09:05:19.891591+00:00",
+    "status": 200,
+    "bytes": 1559,
+    "sha256": "6cf24f6dbf7c40b32bec8e4aff43cdf5e1f8f1896060c788b6e98e7d35100bcf"
+  },
+  {
+    "url": "https://www.bse.cn/callAuctionController/info.do",
+    "method": "POST",
+    "observedAt": "2026-12-12T09:05:22.676030+00:00",
+    "status": 200,
+    "bytes": 1375,
+    "sha256": "2651ca15244a88b35157dde64ce584518c453fb9fb04b7993c4f7d36ae45d3e3"
+  },
+  {
+    "url": "https://www.bse.cn/disclosure/tradinginfodetail.html?id=222291&gkxxlx=B",
+    "method": "GET",
+    "observedAt": "2026-12-12T09:04:06.367455+00:00",
+    "status": 200,
+    "bytes": 16495,
+    "sha256": "b46fcf3da61d1053213a93886d7766e0a4f15ec8fc3000ae2fc126bb75223d84"
+  },
+  {
+    "url": "https://www.bse.cn/template/6/bluewise/_files/js/disclosure/transaction_open_information/trading_info_detail.min.js",
+    "method": "GET",
+    "observedAt": "2026-12-12T09:04:35.939806+00:00",
+    "status": 200,
+    "bytes": 3927,
+    "sha256": "c9b8cb42f1c21f70c1103ccc45e04dcb237b36971a1262f402f4f87910f6ea0d"
+  },
+  {
+    "url": "https://www.bse.cn/callAuctionController/info.do",
+    "method": "POST",
+    "observedAt": "2026-12-12T09:05:00.459990+00:00",
+    "status": 200,
+    "bytes": 1624,
+    "sha256": "52c9f014a4c592368fa716d8d882b292143727f919a1720a5e57ab8aac32076d"
+  },
+  {
+    "url": "https://www.bse.cn/callAuctionController/list.do",
+    "method": "POST",
+    "observedAt": "2026-12-12T09:02:19.023656+00:00",
+    "status": 200,
+    "bytes": 1610,
+    "sha256": "d6d7be3ec93d3f2b752ab6572a980d87816411c53b07fce3c1fec2cfc42d81c1"
+  },
+  {
+    "url": "https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get?lmt=6&klt=101&secid=1.600000&fields1=f1,f2,f3,f7&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61,f62,f63,f64,f65",
+    "method": "GET",
+    "observedAt": "2026-12-12T09:08:54.340046+00:00",
+    "status": 503,
+    "bytes": 95,
+    "sha256": "9deff96f9b5925fa5081257849ace321304b382d64cfb67d90a21a3c7cbf2925"
+  },
+  {
+    "url": "https://query.sse.com.cn/sseQuery/commonQuery.do?sqlId=COMMON_SSE_CP_GPJCTPZ_GPLB_GP_L&COMPANY_STATUS=2%2C4%2C5%2C7%2C8&STOCK_TYPE=1&isPagination=true&pageHelp.pageSize=10000&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.endPage=1&type=inParams&STOCK_CODE=&CSRC_CODE=&REG_PROVINCE=",
+    "method": "GET",
+    "observedAt": "2026-12-12T08:58:00.568002+00:00",
+    "status": 200,
+    "bytes": 130,
+    "sha256": "185f70358d1900ba50a3a1de635999d4b629d11af29ec242d8beea076a1272c0"
+  },
+  {
+    "url": "https://query.sse.com.cn/sseQuery/commonQuery.do?STOCK_TYPE=1&REG_PROVINCE=&CSRC_CODE=&STOCK_CODE=&sqlId=COMMON_SSE_CP_GPJCTPZ_GPLB_GP_L&COMPANY_STATUS=2%2C4%2C5%2C7%2C8&type=inParams&isPagination=true&pageHelp.cacheSize=1&pageHelp.beginPage=1&pageHelp.pageSize=25&pageHelp.pageNo=1",
+    "method": "GET",
+    "observedAt": "2026-12-12T09:00:56.311065+00:00",
+    "status": 200,
+    "bytes": 130,
+    "sha256": "185f70358d1900ba50a3a1de635999d4b629d11af29ec242d8beea076a1272c0"
+  },
+  {
+    "url": "https://query.sse.com.cn/sseQuery/commonQuery.do",
+    "method": "POST",
+    "observedAt": "2026-12-12T09:10:45.327216+00:00",
+    "status": 200,
+    "bytes": 130,
+    "sha256": "185f70358d1900ba50a3a1de635999d4b629d11af29ec242d8beea076a1272c0"
+  },
+  {
+    "url": "https://query.sse.com.cn/sseQuery/commonExcelDd.do?sqlId=COMMON_SSE_CP_GPJCTPZ_GPLB_GP_L&type=inParams&CSRC_CODE=&STOCK_CODE=&REG_PROVINCE=&STOCK_TYPE=1&COMPANY_STATUS=2%2C4%2C5%2C7%2C8",
+    "method": "GET",
+    "observedAt": "2026-12-12T09:01:13.681335+00:00",
+    "status": 200,
+    "bytes": 105,
+    "sha256": "1764f7597794aa433ac04699cf37d8f291f47876aae91d045694e26c86c63978"
+  },
+  {
+    "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1793_ssgs",
+    "method": "GET",
+    "observedAt": "2026-12-12T09:00:30.398730+00:00",
+    "status": 200,
+    "bytes": 2305,
+    "sha256": "cfe83c7283fb85ffc82bbd3dfa47dd78701c161e2605dd204173e5fbd56e89d1"
+  },
+  {
+    "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1793_ssgs&TABKEY=tab2",
+    "method": "GET",
+    "observedAt": "2026-12-12T09:00:52.560660+00:00",
+    "status": 200,
+    "bytes": 10983,
+    "sha256": "bf218d153304fe2398503a6e0d0b5575961578672a1bf7e82f650a754ed5c7fe"
+  },
+  {
+    "url": "http://www.szse.cn/application/laws/index.html",
+    "method": "GET",
+    "observedAt": "2026-12-12T09:02:18.123023+00:00",
+    "status": 200,
+    "bytes": 10063,
+    "sha256": "5398c463263421a98cbf90918dcaa16d6d70ef80f2052a9d0c19c1606ab27936"
+  },
+  {
+    "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1110&TABKEY=tab1&PAGENO=1",
+    "method": "GET",
+    "observedAt": "2026-12-12T08:58:35.979416+00:00",
+    "status": 200,
+    "bytes": 21479,
+    "sha256": "15c5ec421a30dbd04392f9b02e447f97989c97599949b59e05e94be2ad2baa42"
+  },
+  {
+    "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1110&TABKEY=tab1",
+    "method": "GET",
+    "observedAt": "2026-12-12T08:59:08.544770+00:00",
+    "status": 200,
+    "bytes": 545353,
+    "sha256": "8b4a5b41787b845a2a3692c4e799fab38e176acc4df373256feb4e548b4e06f7"
+  }
+]

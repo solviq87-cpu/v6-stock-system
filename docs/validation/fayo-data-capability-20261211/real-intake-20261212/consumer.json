@@ -1,0 +1,615 @@
+{
+  "mode": "held-official-evidence-research-consumption",
+  "datasetHash": "a486e3bfb706e76e86b0a61705683c10e220049a7c02cab9a5116d8a1b54164a",
+  "asOf": 1797067219605,
+  "counts": {
+    "bseCurrent": 359,
+    "szseCurrent": 2906,
+    "szseDelisted": 213,
+    "szseDelistedA": 190,
+    "szseDelistedB": 23
+  },
+  "shanghai": {
+    "knownAt": 1797066944568,
+    "counts": {
+      "ordinaryA": 2317,
+      "B": 41,
+      "preferred": 14,
+      "DR": 1
+    },
+    "datasetHash": "0d959cf0bca10ba3b7b2ef1948531f9b8ed13a18d1845b68f425cc19abe6552b"
+  },
+  "securityChecks": [
+    {
+      "symbol": "000001",
+      "exchange": "SZSE",
+      "studyDate": "2026-12-11",
+      "status": "retrospective-lifecycle-candidate",
+      "observations": [
+        {
+          "identity": "SZSE:000001:1991-04-03",
+          "symbol": "000001",
+          "exchange": "SZSE",
+          "nameAtObservation": "平安银行",
+          "declaredListingDate": "1991-04-03",
+          "declaredDelistingDate": null,
+          "reportedStatus": "listed",
+          "listingDateMeaning": "exchange-listed-date",
+          "sourceAsOf": "2026-12-11",
+          "firstKnownAt": 1797066245836,
+          "sourceRef": "szse-xlsx",
+          "boardAtObservation": "主板",
+          "shareClass": "A",
+          "historicalNamesComplete": false,
+          "historicalMembershipCertified": false,
+          "riskHistory": null
+        }
+      ],
+      "candidates": [
+        {
+          "identity": "SZSE:000001:1991-04-03",
+          "symbol": "000001",
+          "exchange": "SZSE",
+          "nameAtObservation": "平安银行",
+          "declaredListingDate": "1991-04-03",
+          "declaredDelistingDate": null,
+          "reportedStatus": "listed",
+          "listingDateMeaning": "exchange-listed-date",
+          "sourceAsOf": "2026-12-11",
+          "firstKnownAt": 1797066245836,
+          "sourceRef": "szse-xlsx",
+          "boardAtObservation": "主板",
+          "shareClass": "A",
+          "historicalNamesComplete": false,
+          "historicalMembershipCertified": false,
+          "riskHistory": null
+        }
+      ],
+      "datasetHash": "a486e3bfb706e76e86b0a61705683c10e220049a7c02cab9a5116d8a1b54164a",
+      "firstKnownAt": 1797066245836,
+      "historicalEligible": null,
+      "riskAtHistoricalOpen": null,
+      "completeHistoricalUniverse": false,
+      "researchOnly": true,
+      "canTrade": false,
+      "canNotify": false,
+      "productionWeightsChanged": false
+    },
+    {
+      "symbol": "000003",
+      "exchange": "SZSE",
+      "studyDate": "2026-12-11",
+      "status": "outside-declared-listing",
+      "observations": [
+        {
+          "identity": "SZSE:000003:1991-01-14",
+          "symbol": "000003",
+          "exchange": "SZSE",
+          "nameAtObservation": "PT金田Ａ",
+          "declaredListingDate": "1991-01-14",
+          "declaredDelistingDate": "2002-06-14",
+          "reportedStatus": "delisted",
+          "listingDateMeaning": "exchange-listed-date",
+          "sourceAsOf": null,
+          "firstKnownAt": 1797066245836,
+          "sourceRef": "szse-delisted-xlsx",
+          "boardAtObservation": null,
+          "shareClass": "A",
+          "historicalNamesComplete": false,
+          "historicalMembershipCertified": false,
+          "riskHistory": null
+        }
+      ],
+      "candidates": [],
+      "datasetHash": "a486e3bfb706e76e86b0a61705683c10e220049a7c02cab9a5116d8a1b54164a",
+      "firstKnownAt": 1797066245836,
+      "historicalEligible": null,
+      "riskAtHistoricalOpen": null,
+      "completeHistoricalUniverse": false,
+      "researchOnly": true,
+      "canTrade": false,
+      "canNotify": false,
+      "productionWeightsChanged": false
+    },
+    {
+      "symbol": "920092",
+      "exchange": "BSE",
+      "studyDate": "2026-12-11",
+      "status": "observed-name-lifecycle-unknown",
+      "observations": [
+        {
+          "identity": "BSE:920092:2021-11-15",
+          "symbol": "920092",
+          "exchange": "BSE",
+          "nameAtObservation": "汉鑫科技",
+          "declaredListingDate": "2021-11-15",
+          "declaredDelistingDate": null,
+          "reportedStatus": "listed",
+          "listingDateMeaning": "provider-listing-field-not-certified-BSE-admission",
+          "sourceAsOf": "2026-12-11",
+          "firstKnownAt": 1797066245836,
+          "sourceRef": "bse-list-3",
+          "boardAtObservation": "bse",
+          "shareClass": "A",
+          "historicalNamesComplete": false,
+          "historicalMembershipCertified": false,
+          "riskHistory": null
+        }
+      ],
+      "candidates": [],
+      "datasetHash": "a486e3bfb706e76e86b0a61705683c10e220049a7c02cab9a5116d8a1b54164a",
+      "firstKnownAt": 1797066245836,
+      "historicalEligible": null,
+      "riskAtHistoricalOpen": null,
+      "completeHistoricalUniverse": false,
+      "researchOnly": true,
+      "canTrade": false,
+      "canNotify": false,
+      "productionWeightsChanged": false
+    },
+    {
+      "symbol": "600000",
+      "exchange": "SSE",
+      "studyDate": "2026-12-11",
+      "status": "observed-name-lifecycle-unknown",
+      "observations": [
+        {
+          "identity": "SSE:600000",
+          "exchange": "SSE",
+          "symbol": "600000",
+          "nameAtObservation": "浦发银行",
+          "shareClass": "ordinaryA",
+          "firstKnownAt": 1797066944568,
+          "declaredListingDate": null,
+          "declaredDelistingDate": null,
+          "historicalMembershipCertified": false,
+          "sourceGeneratedAt": "2026-12-12T07:36:00+08:00"
+        }
+      ],
+      "candidates": [],
+      "datasetHash": "0d959cf0bca10ba3b7b2ef1948531f9b8ed13a18d1845b68f425cc19abe6552b",
+      "firstKnownAt": 1797066944568,
+      "historicalEligible": null,
+      "riskAtHistoricalOpen": null,
+      "completeHistoricalUniverse": false,
+      "researchOnly": true,
+      "canTrade": false,
+      "canNotify": false,
+      "productionWeightsChanged": false
+    }
+  ],
+  "calendar": {
+    "status": "available",
+    "exchange": "BSE",
+    "sessions": 242,
+    "knowledgeAvailableAt": "2026-12-12T09:04:05.836Z",
+    "sourcePrintedYear": null,
+    "yearBinding": "acquisition-year-checked-against-all-printed-weekdays"
+  },
+  "disclosures": {
+    "asOf": 1797067219605,
+    "knownAt": 1797066436974,
+    "status": "observed-disclosed-seats",
+    "rows": [
+      {
+        "depts": [
+          {
+            "name": "国信证券股份有限公司深圳互联网分公司",
+            "buy": 23975284.48,
+            "sell": 11101055.69,
+            "net": 12874228.790000001,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "东方财富证券股份有限公司拉萨东环路第二证券营业部",
+            "buy": 7157093.13,
+            "sell": 3482160.94,
+            "net": 3674932.19,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "东方财富证券股份有限公司拉萨团结路第一证券营业部",
+            "buy": 6344815.87,
+            "sell": 6913612.57,
+            "net": -568796.7000000002,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "东莞证券股份有限公司常熟东南大道证券营业部",
+            "buy": 5348754.57,
+            "sell": 0,
+            "net": 5348754.57,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "东吴证券股份有限公司上海西藏南路证券营业部",
+            "buy": 5091845.27,
+            "sell": 4608431.64,
+            "net": 483413.6299999999,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "东方财富证券股份有限公司拉萨金融城南环路证券营业部",
+            "buy": 4688101.84,
+            "sell": 6034744.1,
+            "net": -1346642.2599999998,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "国元证券股份有限公司国元证券股份有限公司阜阳分公司",
+            "buy": 0,
+            "sell": 5374223.01,
+            "net": -5374223.01,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "机构专用",
+            "buy": 4585877.92,
+            "sell": 19489675.99,
+            "net": -14903798.069999998,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          }
+        ],
+        "netBuy": 187869.1400000006,
+        "source": "bse",
+        "sourceTradeDate": "2026-12-11",
+        "receivedAt": 1797066436974,
+        "quoteAt": null,
+        "providerPublishedAt": null,
+        "verifiedLive": false,
+        "canTrade": false,
+        "ambiguousAnonymousSeats": false,
+        "symbol": "920092",
+        "selectedSeatNetCents": 18786914
+      },
+      {
+        "depts": [
+          {
+            "name": "中国中金财富证券有限公司深圳桃园路证券营业部",
+            "buy": 5104500,
+            "sell": 98409.26,
+            "net": 5006090.74,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "中信证券股份有限公司上海静安区山西北路证券营业部",
+            "buy": 4338304,
+            "sell": 450623.78,
+            "net": 3887680.2199999997,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "长城证券股份有限公司西安朱雀大街证券营业部",
+            "buy": 3558828.04,
+            "sell": 0,
+            "net": 3558828.04,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "东方财富证券股份有限公司拉萨东环路第二证券营业部",
+            "buy": 2216095.26,
+            "sell": 2724653.54,
+            "net": -508558.28000000026,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "国投证券股份有限公司成都交子大道证券营业部",
+            "buy": 0,
+            "sell": 3515040.57,
+            "net": -3515040.57,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "国信证券股份有限公司深圳红岭中路证券营业部",
+            "buy": 307507.04,
+            "sell": 3277726.8,
+            "net": -2970219.76,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "华泰证券股份有限公司广州兴民路证券营业部",
+            "buy": 2100896.56,
+            "sell": 2537343.47,
+            "net": -436446.91000000015,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "机构专用",
+            "buy": 4726399.95,
+            "sell": 7375397.9,
+            "net": -2648997.95,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "机构专用",
+            "buy": 4726399.95,
+            "sell": 7375397.9,
+            "net": -2648997.95,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          }
+        ],
+        "netBuy": null,
+        "source": "bse",
+        "sourceTradeDate": "2026-12-11",
+        "receivedAt": 1797066436974,
+        "quoteAt": null,
+        "providerPublishedAt": null,
+        "verifiedLive": false,
+        "canTrade": false,
+        "ambiguousAnonymousSeats": true,
+        "symbol": "920196",
+        "selectedSeatNetCents": null
+      },
+      {
+        "depts": [
+          {
+            "name": "国信证券股份有限公司深圳红岭中路证券营业部",
+            "buy": 12941220.23,
+            "sell": 1188832.16,
+            "net": 11752388.07,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "中信建投证券股份有限公司北京东城分公司",
+            "buy": 7583922.44,
+            "sell": 902129.64,
+            "net": 6681792.800000001,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "中泰证券股份有限公司杭州湖墅南路证券营业部",
+            "buy": 0,
+            "sell": 6317174.5,
+            "net": -6317174.5,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "中国中金财富证券有限公司南京汉中路证券营业部",
+            "buy": 0,
+            "sell": 4443427.35,
+            "net": -4443427.35,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "东方财富证券股份有限公司拉萨东环路第一证券营业部",
+            "buy": 1432650.18,
+            "sell": 3798595.84,
+            "net": -2365945.66,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "机构专用",
+            "buy": 32873482.26,
+            "sell": 22697997.71,
+            "net": 10175484.55,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "机构专用",
+            "buy": 14165697.57,
+            "sell": 0,
+            "net": 14165697.57,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "机构专用",
+            "buy": 9680643.34,
+            "sell": 0,
+            "net": 9680643.34,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "机构专用",
+            "buy": 32873482.26,
+            "sell": 22697997.71,
+            "net": 10175484.55,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "机构专用",
+            "buy": 0,
+            "sell": 3847335.69,
+            "net": -3847335.69,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          }
+        ],
+        "netBuy": null,
+        "source": "bse",
+        "sourceTradeDate": "2026-12-11",
+        "receivedAt": 1797066436974,
+        "quoteAt": null,
+        "providerPublishedAt": null,
+        "verifiedLive": false,
+        "canTrade": false,
+        "ambiguousAnonymousSeats": true,
+        "symbol": "920298",
+        "selectedSeatNetCents": null
+      },
+      {
+        "depts": [
+          {
+            "name": "东方财富证券股份有限公司拉萨团结路第二证券营业部",
+            "buy": 5119193.51,
+            "sell": 4967103.19,
+            "net": 152090.31999999937,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "东北证券股份有限公司温州瓯江路证券营业部",
+            "buy": 5024636.81,
+            "sell": 0,
+            "net": 5024636.81,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "国金证券股份有限公司成都龙泉驿区龙平路证券营业部",
+            "buy": 3935706.46,
+            "sell": 332451.17,
+            "net": 3603255.29,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "国金证券股份有限公司上海静安区南京西路证券营业部",
+            "buy": 2949699.85,
+            "sell": 517610,
+            "net": 2432089.85,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "国泰海通证券股份有限公司山东济南经十路营业部",
+            "buy": 0,
+            "sell": 5901584.64,
+            "net": -5901584.64,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "华泰证券股份有限公司上海浦东新区滨江大道证券营业部",
+            "buy": 0,
+            "sell": 4055196.92,
+            "net": -4055196.92,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "机构专用",
+            "buy": 6889543.83,
+            "sell": 10539234.03,
+            "net": -3649690.1999999993,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "机构专用",
+            "buy": 6889543.83,
+            "sell": 10539234.03,
+            "net": -3649690.1999999993,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          },
+          {
+            "name": "机构专用",
+            "buy": 1285374.3,
+            "sell": 8285577.34,
+            "net": -7000203.04,
+            "prob3": null,
+            "receivedAt": 1797066436974
+          }
+        ],
+        "netBuy": null,
+        "source": "bse",
+        "sourceTradeDate": "2026-12-11",
+        "receivedAt": 1797066436974,
+        "quoteAt": null,
+        "providerPublishedAt": null,
+        "verifiedLive": false,
+        "canTrade": false,
+        "ambiguousAnonymousSeats": true,
+        "symbol": "920309",
+        "selectedSeatNetCents": null
+      }
+    ],
+    "summaries": [
+      {
+        "symbol": "920092",
+        "day": "2026-12-11",
+        "reason": "当日换手率达到25.98%",
+        "turnoverAmountCNY": 378344900,
+        "sourceRef": "52c9f014a4c592368fa716d8d882b292143727f919a1720a5e57ab8aac32076d"
+      },
+      {
+        "symbol": "920196",
+        "day": "2026-12-11",
+        "reason": "当日换手率达到41.82%",
+        "turnoverAmountCNY": 177271500,
+        "sourceRef": "6cf24f6dbf7c40b32bec8e4aff43cdf5e1f8f1896060c788b6e98e7d35100bcf"
+      },
+      {
+        "symbol": "920298",
+        "day": "2026-12-11",
+        "reason": "当日换手率达到23.99%",
+        "turnoverAmountCNY": 355807300,
+        "sourceRef": "2651ca15244a88b35157dde64ce584518c453fb9fb04b7993c4f7d36ae45d3e3"
+      },
+      {
+        "symbol": "920309",
+        "day": "2026-12-11",
+        "reason": "当日换手率达到57.50%",
+        "turnoverAmountCNY": 242348100,
+        "sourceRef": "90215a919b1a4a827ef1f35e13489e4702921e1e9850e5d83680528548464f8d"
+      }
+    ],
+    "refs": [
+      {
+        "symbol": "920092",
+        "day": "2026-12-11",
+        "url": "https://www.bse.cn/callAuctionController/info.do",
+        "rawHash": "52c9f014a4c592368fa716d8d882b292143727f919a1720a5e57ab8aac32076d"
+      },
+      {
+        "symbol": "920196",
+        "day": "2026-12-11",
+        "url": "https://www.bse.cn/callAuctionController/info.do",
+        "rawHash": "6cf24f6dbf7c40b32bec8e4aff43cdf5e1f8f1896060c788b6e98e7d35100bcf"
+      },
+      {
+        "symbol": "920298",
+        "day": "2026-12-11",
+        "url": "https://www.bse.cn/callAuctionController/info.do",
+        "rawHash": "2651ca15244a88b35157dde64ce584518c453fb9fb04b7993c4f7d36ae45d3e3"
+      },
+      {
+        "symbol": "920309",
+        "day": "2026-12-11",
+        "url": "https://www.bse.cn/callAuctionController/info.do",
+        "rawHash": "90215a919b1a4a827ef1f35e13489e4702921e1e9850e5d83680528548464f8d"
+      }
+    ],
+    "source": "bse",
+    "scope": "four-explicit-disclosures-top-five-seats",
+    "allMarketNetInflow": null,
+    "supplierFundsEstimate": null,
+    "completeDailyDisclosures": false,
+    "rawSeatRecords": 40,
+    "generation": "1ea844b0c08ea65d048c7046bddd2f9f459c011208e0d75282d5ea3abd509175",
+    "researchOnly": true,
+    "canTrade": false,
+    "canNotify": false,
+    "productionWeightsChanged": false
+  },
+  "completeHistoricalUniverse": false,
+  "researchOnly": true,
+  "canTrade": false,
+  "canNotify": false
+}

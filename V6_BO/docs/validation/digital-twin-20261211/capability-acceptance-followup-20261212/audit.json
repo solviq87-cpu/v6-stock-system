@@ -1,0 +1,1082 @@
+{
+  "schemaVersion": 1,
+  "originalItems": 80,
+  "originalConditions": 452,
+  "reviewedAt": "2026-12-12T10:38:55.719028+00:00",
+  "requirementsFingerprint": "3d0c6dea7ca50f5d4fa55247e8ea9694821eef5d4e430fce6cc3155ba4dc93d9",
+  "parentAuditSha256": "4cd0a070e30b5643e560d9369d2e160eb9135033d010c43fbb45294a3e156a5c",
+  "preservedAcceptedConditionIds": [
+    "01.a",
+    "01.b",
+    "01.c",
+    "01.d",
+    "01.e",
+    "01.f",
+    "01.g",
+    "01.h",
+    "01.i",
+    "01.j",
+    "01.k",
+    "01.l",
+    "01.m",
+    "01.n",
+    "01.o",
+    "01.p",
+    "02.a",
+    "02.b",
+    "02.c",
+    "02.d",
+    "02.e",
+    "02.f",
+    "02.g",
+    "02.h",
+    "07.a",
+    "07.b",
+    "07.c",
+    "07.d",
+    "08.a",
+    "08.b",
+    "08.c",
+    "08.d",
+    "08.e",
+    "08.f",
+    "08.g",
+    "46.a",
+    "46.b",
+    "46.c",
+    "46.d",
+    "46.e",
+    "48.a",
+    "48.f",
+    "55.a",
+    "55.d",
+    "55.e",
+    "55.f",
+    "55.g",
+    "61.a",
+    "61.b",
+    "61.d",
+    "61.e",
+    "62.b",
+    "62.d",
+    "62.g",
+    "64.a",
+    "64.b",
+    "64.c",
+    "64.d",
+    "64.f",
+    "67.e",
+    "67.f",
+    "68.a",
+    "68.b",
+    "68.c",
+    "68.d",
+    "73.a",
+    "73.b",
+    "77.a",
+    "77.b",
+    "77.c",
+    "77.d",
+    "78.a",
+    "78.b",
+    "78.c",
+    "78.d",
+    "78.e",
+    "78.f",
+    "78.g",
+    "78.h"
+  ],
+  "preservedWholeItemIds": [
+    1,
+    2,
+    8,
+    46,
+    73,
+    77,
+    78
+  ],
+  "newConditions": [
+    {
+      "id": "41.e",
+      "requirement": "预先定义评价期限",
+      "evidence": [
+        "E-EVAL",
+        "E-ARCHIVED-REPORT",
+        "E-ARCHIVED-RESULT",
+        "E-ARCHIVED-RUN",
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT",
+        "E-NATIVE-PATTERN-REPORT",
+        "E-NATIVE-PATTERN-RESULT",
+        "E-NATIVE-PATTERN-INDEPENDENT",
+        "E-NATIVE-PATTERN-RUN",
+        "E-COOBSERVATION",
+        "E-COOBSERVATION-ORACLE",
+        "E-RISK-PATTERN-REVIEW",
+        "E-DAILY-500-PUBLIC",
+        "E-DAILY-500-INDEPENDENT",
+        "E-RESUME-INTAKE"
+      ],
+      "proofLimit": "原已封存协议实际预先定义[1,5,20,60]期限；只验预定义能力，不冒正式五期限已经统一或成熟。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json"
+      ]
+    },
+    {
+      "id": "41.f",
+      "requirement": "预先定义样本范围",
+      "evidence": [
+        "E-EVAL",
+        "E-ARCHIVED-REPORT",
+        "E-ARCHIVED-RESULT",
+        "E-ARCHIVED-RUN",
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT",
+        "E-NATIVE-PATTERN-REPORT",
+        "E-NATIVE-PATTERN-RESULT",
+        "E-NATIVE-PATTERN-INDEPENDENT",
+        "E-NATIVE-PATTERN-RUN",
+        "E-COOBSERVATION",
+        "E-COOBSERVATION-ORACLE",
+        "E-RISK-PATTERN-REVIEW",
+        "E-DAILY-500-PUBLIC",
+        "E-DAILY-500-INDEPENDENT",
+        "E-RESUME-INTAKE"
+      ],
+      "proofLimit": "原协议固定证券、供应商、未复权、版本和单证券范围；不代表全市场或四类样本已成立。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json"
+      ]
+    },
+    {
+      "id": "43.g",
+      "requirement": "不删除失败记录",
+      "evidence": [
+        "E-EVAL",
+        "E-RISK-PATTERN-REVIEW",
+        "E-DAILY-500-PUBLIC",
+        "E-DAILY-500-INDEPENDENT",
+        "E-RESUME-INTAKE"
+      ],
+      "proofLimit": "真实退出1/39差异及65差异保留，后者1个谓词边界与64传播且整体独验未过；只签已有失败记录保留，不签全部失败归因。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent-run.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ABLATION500_20261212.md"
+      ]
+    },
+    {
+      "id": "49.i",
+      "requirement": "不强制所有策略使用全部数据",
+      "evidence": [
+        "E-ABLATION-REPORT",
+        "E-ABLATION-RESULT",
+        "E-ABLATION-INDEPENDENT",
+        "E-ABLATION-RUN"
+      ],
+      "proofLimit": "两价量策略实跑，第三缺指数/板块保留500不足；未强制所有策略先取得全部数据。1500判定和2172独验不等数据增量优势。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-independent.json"
+      ]
+    },
+    {
+      "id": "51.e",
+      "requirement": "统计样本数量",
+      "evidence": [
+        "E-D06",
+        "E-EVAL",
+        "E-COOBSERVATION",
+        "E-COOBSERVATION-ORACLE",
+        "E-DAILY-500-PUBLIC",
+        "E-DAILY-500-INDEPENDENT",
+        "E-RESUME-INTAKE",
+        "E-RESUME-SUMMARY",
+        "E-RESUME-MONITOR"
+      ],
+      "proofLimit": "实际60组完整保存formationRows/available/beyondProvided/n，独验0差异；只签同口径计数能力，不签全部策略排名。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-independent.json"
+      ]
+    },
+    {
+      "id": "51.g",
+      "requirement": "统计平均表现",
+      "evidence": [
+        "E-D06",
+        "E-EVAL",
+        "E-COOBSERVATION",
+        "E-COOBSERVATION-ORACLE",
+        "E-DAILY-500-PUBLIC",
+        "E-DAILY-500-INDEPENDENT",
+        "E-RESUME-INTAKE",
+        "E-RESUME-SUMMARY",
+        "E-RESUME-MONITOR"
+      ],
+      "proofLimit": "60组meanPct和空样本null有独验；均值是未扣费已提供收盘价变动，不是净收益或优势。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-independent.json"
+      ]
+    },
+    {
+      "id": "51.h",
+      "requirement": "统计中位数表现",
+      "evidence": [
+        "E-D06",
+        "E-EVAL",
+        "E-COOBSERVATION",
+        "E-COOBSERVATION-ORACLE",
+        "E-DAILY-500-PUBLIC",
+        "E-DAILY-500-INDEPENDENT",
+        "E-RESUME-INTAKE",
+        "E-RESUME-SUMMARY",
+        "E-RESUME-MONITOR"
+      ],
+      "proofLimit": "60组medianPct有独立Fraction核对；仅描述统计能力，不是独立成熟效果。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-independent.json"
+      ]
+    },
+    {
+      "id": "52.f",
+      "requirement": "不得提前生成尚未成熟结果",
+      "evidence": [
+        "E-ARCHIVED-REPORT",
+        "E-ARCHIVED-RESULT",
+        "E-ARCHIVED-RUN",
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT"
+      ],
+      "proofLimit": "39超窗null，原实际控制拒未来目标伪dueAt及不完整窗口臆造结果；签成熟门禁，不签真实五期cohort效果。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/daily-observation-20261212.json",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/closeout-after.tap.gz",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/closeout-window-consumers.tap.gz"
+      ]
+    },
+    {
+      "id": "60.a",
+      "requirement": "本专项不直接改正式策略/评分权重/风险门禁",
+      "evidence": [
+        "E-NATIVE-CLOCK-AUDIT",
+        "E-NATIVE-CLOCK-RUN",
+        "E-NATIVE-CLOCK-HANDOFF",
+        "E-NATIVE-CLOCK-REPORT",
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT"
+      ],
+      "proofLimit": "本线实际研究独立命名，原资格/阈值保持，productionChanged=false；只限既有DTL执行范围，不代其他线或未来全域审核。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-run-receipt.json"
+      ]
+    },
+    {
+      "id": "62.c",
+      "requirement": "检查去重",
+      "evidence": [
+        "E-FLOOD",
+        "E-FLOOD-INDEPENDENT",
+        "E-FLOOD-RUN",
+        "E-FLOOD-PUBLICATION",
+        "E-FLOOD-REPORT",
+        "E-NOTIFICATION-LAYERS"
+      ],
+      "proofLimit": "5000重复载荷实测仍尝试200普通任务，已检查出传输队列不合并重复文本；不冒上游去重成功。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json",
+        "V6_BO/docs/validation/digital-twin-20261211/NOTIFICATION_FLOOD.md"
+      ]
+    },
+    {
+      "id": "62.e",
+      "requirement": "检查有效期",
+      "evidence": [
+        "E-FLOOD",
+        "E-FLOOD-INDEPENDENT",
+        "E-FLOOD-RUN",
+        "E-FLOOD-PUBLICATION",
+        "E-FLOOD-REPORT",
+        "E-NOTIFICATION-LAYERS"
+      ],
+      "proofLimit": "10秒有效期hook在26200虚拟毫秒实际拦1条、风险尝试0；签检查能力，不认证正式时效或送达。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-independent.json"
+      ]
+    },
+    {
+      "id": "67.g",
+      "requirement": "人工崩溃不冒真实生产根因",
+      "evidence": [
+        "E-DTL-52",
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT",
+        "E-INHERITED-CRASH",
+        "E-INHERITED-CRASH-REPORT",
+        "E-SCAN-LIMIT",
+        "E-SCAN-LIMIT-RUN",
+        "E-SCAN-LIMIT-REPORT"
+      ],
+      "proofLimit": "固定真实子进程SIGKILL控制与合成SIGABRT/OOM分层，真实生产根因保留unknown；人工构造不冒生产根因。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-crash-context.json"
+      ]
+    },
+    {
+      "id": "70.c",
+      "requirement": "不得未经授权在生产破坏性测试",
+      "evidence": [
+        "E-FLOOD",
+        "E-FLOOD-INDEPENDENT",
+        "E-FLOOD-RUN",
+        "E-FLOOD-PUBLICATION",
+        "E-FLOOD-REPORT",
+        "E-RESOURCE-INHERITANCE"
+      ],
+      "proofLimit": "实际复合实验仅新0700 fixture、限定fd EIO、禁外连及本组进程清理，canTrade/writesAccount=false；只签本线已执行隔离边界。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed.md"
+      ]
+    },
+    {
+      "id": "72.c",
+      "requirement": "黄金样本覆盖失败路径",
+      "evidence": [
+        "E-GOLDEN-REPORT",
+        "E-GOLDEN-RECEIPT",
+        "E-GOLDEN-TEST",
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT"
+      ],
+      "proofLimit": "strict-up-100准入拒绝固定样本及原CI失败/中断路径可复用；只签已有固定黄金样本，不冒全系统覆盖。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/GOLDEN_SCENARIOS.md",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json"
+      ]
+    },
+    {
+      "id": "72.e",
+      "requirement": "黄金样本覆盖恢复场景",
+      "evidence": [
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT"
+      ],
+      "proofLimit": "原真实子进程SIGKILL后恢复一次/再次0事件、损坏和恢复失败控制纳入原回归；不签生产或全部历史业务恢复。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json"
+      ]
+    },
+    {
+      "id": "75.a",
+      "requirement": "明确区分真实历史回放",
+      "evidence": [
+        "E-DTL-52",
+        "E-DTL-PR",
+        "E-CAPACITY-REPORT",
+        "E-CAPACITY-RESULT",
+        "E-CAPACITY-INDEPENDENT",
+        "E-CAPACITY-RUN",
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION",
+        "E-DTL-INTEGRATION",
+        "E-SCAN-LIMIT",
+        "E-SCAN-LIMIT-RUN",
+        "E-SCAN-LIMIT-REPORT",
+        "E-FLOOD",
+        "E-FLOOD-INDEPENDENT",
+        "E-FLOOD-RUN",
+        "E-FLOOD-PUBLICATION",
+        "E-FLOOD-REPORT",
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT",
+        "E-AMBIENT-RESULT",
+        "E-AMBIENT-RUN",
+        "E-AMBIENT-REPORT",
+        "E-AMBIENT-VERIFICATION",
+        "E-NATIVE-CLOCK-AUDIT",
+        "E-NATIVE-CLOCK-RUN",
+        "E-NATIVE-CLOCK-HANDOFF",
+        "E-NATIVE-CLOCK-REPORT",
+        "E-CLOCK-REVIEW",
+        "E-NATIVE-PATTERN-REPORT",
+        "E-NATIVE-PATTERN-RESULT",
+        "E-NATIVE-PATTERN-INDEPENDENT",
+        "E-NATIVE-PATTERN-RUN",
+        "E-COOBSERVATION",
+        "E-COOBSERVATION-ORACLE",
+        "E-RISK-PATTERN-REVIEW",
+        "E-VERSION-METADATA-AUDIT",
+        "E-VERSION-METADATA-DATA",
+        "E-C-D-RESEARCH-CONSUMER",
+        "E-C-INVENTORY-CONSUMER-RECEIPT",
+        "E-C-NOTIFICATION-1031",
+        "E-DAILY-500-PUBLIC",
+        "E-DAILY-500-INDEPENDENT",
+        "E-RESUME-INTAKE"
+      ],
+      "proofLimit": "实际输出明确收件后描述而非历史决策，首知保持且四体系unknown不冒历史有效信号；分类不新增可认证历史决策样本。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/daily-observation-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md"
+      ]
+    },
+    {
+      "id": "75.b",
+      "requirement": "明确区分有限历史重建",
+      "evidence": [
+        "E-DTL-52",
+        "E-DTL-PR",
+        "E-CAPACITY-REPORT",
+        "E-CAPACITY-RESULT",
+        "E-CAPACITY-INDEPENDENT",
+        "E-CAPACITY-RUN",
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION",
+        "E-DTL-INTEGRATION",
+        "E-SCAN-LIMIT",
+        "E-SCAN-LIMIT-RUN",
+        "E-SCAN-LIMIT-REPORT",
+        "E-FLOOD",
+        "E-FLOOD-INDEPENDENT",
+        "E-FLOOD-RUN",
+        "E-FLOOD-PUBLICATION",
+        "E-FLOOD-REPORT",
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT",
+        "E-AMBIENT-RESULT",
+        "E-AMBIENT-RUN",
+        "E-AMBIENT-REPORT",
+        "E-AMBIENT-VERIFICATION",
+        "E-NATIVE-CLOCK-AUDIT",
+        "E-NATIVE-CLOCK-RUN",
+        "E-NATIVE-CLOCK-HANDOFF",
+        "E-NATIVE-CLOCK-REPORT",
+        "E-CLOCK-REVIEW",
+        "E-NATIVE-PATTERN-REPORT",
+        "E-NATIVE-PATTERN-RESULT",
+        "E-NATIVE-PATTERN-INDEPENDENT",
+        "E-NATIVE-PATTERN-RUN",
+        "E-COOBSERVATION",
+        "E-COOBSERVATION-ORACLE",
+        "E-RISK-PATTERN-REVIEW",
+        "E-VERSION-METADATA-AUDIT",
+        "E-VERSION-METADATA-DATA",
+        "E-C-D-RESEARCH-CONSUMER",
+        "E-C-INVENTORY-CONSUMER-RECEIPT",
+        "E-C-NOTIFICATION-1031",
+        "E-DAILY-500-PUBLIC",
+        "E-DAILY-500-INDEPENDENT",
+        "E-RESUME-INTAKE"
+      ],
+      "proofLimit": "真实归档量加假设请求的数量模型、收件后数学重建有独立分类；不是历史真实成交。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline.md"
+      ]
+    },
+    {
+      "id": "75.c",
+      "requirement": "明确区分合成压力测试",
+      "evidence": [
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION"
+      ],
+      "proofLimit": "scanner-only synthetic及virtual-time队列实际分列；不是市场或外部送达样本。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-summary.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json"
+      ]
+    },
+    {
+      "id": "75.d",
+      "requirement": "明确区分模拟收益",
+      "evidence": [
+        "E-DTL-52",
+        "E-DTL-PR",
+        "E-CAPACITY-REPORT",
+        "E-CAPACITY-RESULT",
+        "E-CAPACITY-INDEPENDENT",
+        "E-CAPACITY-RUN",
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION",
+        "E-DTL-INTEGRATION",
+        "E-SCAN-LIMIT",
+        "E-SCAN-LIMIT-RUN",
+        "E-SCAN-LIMIT-REPORT",
+        "E-FLOOD",
+        "E-FLOOD-INDEPENDENT",
+        "E-FLOOD-RUN",
+        "E-FLOOD-PUBLICATION",
+        "E-FLOOD-REPORT",
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT",
+        "E-AMBIENT-RESULT",
+        "E-AMBIENT-RUN",
+        "E-AMBIENT-REPORT",
+        "E-AMBIENT-VERIFICATION",
+        "E-NATIVE-CLOCK-AUDIT",
+        "E-NATIVE-CLOCK-RUN",
+        "E-NATIVE-CLOCK-HANDOFF",
+        "E-NATIVE-CLOCK-REPORT",
+        "E-CLOCK-REVIEW",
+        "E-NATIVE-PATTERN-REPORT",
+        "E-NATIVE-PATTERN-RESULT",
+        "E-NATIVE-PATTERN-INDEPENDENT",
+        "E-NATIVE-PATTERN-RUN",
+        "E-COOBSERVATION",
+        "E-COOBSERVATION-ORACLE",
+        "E-RISK-PATTERN-REVIEW",
+        "E-VERSION-METADATA-AUDIT",
+        "E-VERSION-METADATA-DATA",
+        "E-C-D-RESEARCH-CONSUMER",
+        "E-C-INVENTORY-CONSUMER-RECEIPT",
+        "E-C-NOTIFICATION-1031",
+        "E-DAILY-500-PUBLIC",
+        "E-DAILY-500-INDEPENDENT",
+        "E-RESUME-INTAKE"
+      ],
+      "proofLimit": "真实消费者四体系500unknown、收益null，原现金账本和可评价收益分开；0订单不冒已验证零收益。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json",
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md"
+      ]
+    },
+    {
+      "id": "75.e",
+      "requirement": "明确区分真实生产战绩",
+      "evidence": [
+        "E-DTL-52",
+        "E-DTL-PR",
+        "E-CAPACITY-REPORT",
+        "E-CAPACITY-RESULT",
+        "E-CAPACITY-INDEPENDENT",
+        "E-CAPACITY-RUN",
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION",
+        "E-DTL-INTEGRATION",
+        "E-SCAN-LIMIT",
+        "E-SCAN-LIMIT-RUN",
+        "E-SCAN-LIMIT-REPORT",
+        "E-FLOOD",
+        "E-FLOOD-INDEPENDENT",
+        "E-FLOOD-RUN",
+        "E-FLOOD-PUBLICATION",
+        "E-FLOOD-REPORT",
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT",
+        "E-AMBIENT-RESULT",
+        "E-AMBIENT-RUN",
+        "E-AMBIENT-REPORT",
+        "E-AMBIENT-VERIFICATION",
+        "E-NATIVE-CLOCK-AUDIT",
+        "E-NATIVE-CLOCK-RUN",
+        "E-NATIVE-CLOCK-HANDOFF",
+        "E-NATIVE-CLOCK-REPORT",
+        "E-CLOCK-REVIEW",
+        "E-NATIVE-PATTERN-REPORT",
+        "E-NATIVE-PATTERN-RESULT",
+        "E-NATIVE-PATTERN-INDEPENDENT",
+        "E-NATIVE-PATTERN-RUN",
+        "E-COOBSERVATION",
+        "E-COOBSERVATION-ORACLE",
+        "E-RISK-PATTERN-REVIEW",
+        "E-VERSION-METADATA-AUDIT",
+        "E-VERSION-METADATA-DATA",
+        "E-C-D-RESEARCH-CONSUMER",
+        "E-C-INVENTORY-CONSUMER-RECEIPT",
+        "E-C-NOTIFICATION-1031",
+        "E-DAILY-500-PUBLIC",
+        "E-DAILY-500-INDEPENDENT",
+        "E-RESUME-INTAKE"
+      ],
+      "proofLimit": "实际输出production/verifiedLive/executionCertified为false、externalDeliveryConfirmed=null；模型量、价变和内存sink未入生产战绩。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json"
+      ]
+    },
+    {
+      "id": "75.f",
+      "requirement": "不得混合统计",
+      "evidence": [
+        "E-DTL-52",
+        "E-CAPACITY-REPORT",
+        "E-CAPACITY-RESULT",
+        "E-CAPACITY-INDEPENDENT",
+        "E-CAPACITY-RUN",
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION"
+      ],
+      "proofLimit": "119日期对/9模型条件、8扫描case、5队列情景和四类样本null分别保存；未把价格标签或合成控制并为真实战绩。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-summary.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json"
+      ]
+    },
+    {
+      "id": "76.a",
+      "requirement": "优先已有数据",
+      "evidence": [
+        "E-CAPACITY-REPORT",
+        "E-CAPACITY-RESULT",
+        "E-CAPACITY-INDEPENDENT",
+        "E-CAPACITY-RUN"
+      ],
+      "proofLimit": "实际禁网复用原档，扩样时600000不重采、4新股各一次；不承诺永久供数。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/COVERAGE_EXPANSION_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/coverage-expansion-20261212.json"
+      ]
+    },
+    {
+      "id": "76.b",
+      "requirement": "优先现有代码",
+      "evidence": [
+        "E-CAPACITY-REPORT",
+        "E-CAPACITY-RESULT",
+        "E-CAPACITY-INDEPENDENT",
+        "E-CAPACITY-RUN",
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION",
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION"
+      ],
+      "proofLimit": "实际复用executionCapacity/createQueue并保存运行回执，不仅是存在代码；新接线仍复用原模块。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json"
+      ]
+    },
+    {
+      "id": "76.c",
+      "requirement": "优先现有研究环境",
+      "evidence": [
+        "E-CAPACITY-REPORT",
+        "E-CAPACITY-RESULT",
+        "E-CAPACITY-INDEPENDENT",
+        "E-CAPACITY-RUN",
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION",
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION"
+      ],
+      "proofLimit": "实际沿原Node/Python/内核禁网及256MiB/超时，无新增依赖或主机；不冒会员后已部署。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-plan.json"
+      ]
+    },
+    {
+      "id": "76.e",
+      "requirement": "采用分批实验",
+      "evidence": [
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION"
+      ],
+      "proofLimit": "8独立扫描case和5队列情景按固定资源/超时分批实跑，失败保留；不是无限长期容量。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-summary.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json"
+      ]
+    },
+    {
+      "id": "76.g",
+      "requirement": "采用缓存复用",
+      "evidence": [
+        "E-DTL-52",
+        "E-DTL-PR",
+        "E-DATA",
+        "E-OPS",
+        "E-CAPACITY-REPORT",
+        "E-CAPACITY-RESULT",
+        "E-CAPACITY-INDEPENDENT",
+        "E-CAPACITY-RUN",
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION",
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION",
+        "E-DTL-INTEGRATION",
+        "E-SCAN-LIMIT",
+        "E-SCAN-LIMIT-RUN",
+        "E-SCAN-LIMIT-REPORT",
+        "E-FLOOD",
+        "E-FLOOD-INDEPENDENT",
+        "E-FLOOD-RUN",
+        "E-FLOOD-PUBLICATION",
+        "E-FLOOD-REPORT",
+        "E-RECENT-DIAGNOSTIC",
+        "E-RECENT-DIAGNOSTIC-REPORT",
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT",
+        "E-AMBIENT-RESULT",
+        "E-AMBIENT-RUN",
+        "E-AMBIENT-REPORT",
+        "E-AMBIENT-VERIFICATION",
+        "E-NATIVE-CLOCK-AUDIT",
+        "E-NATIVE-CLOCK-RUN",
+        "E-NATIVE-CLOCK-HANDOFF",
+        "E-NATIVE-CLOCK-REPORT",
+        "E-NATIVE-PATTERN-REPORT",
+        "E-NATIVE-PATTERN-RESULT",
+        "E-NATIVE-PATTERN-INDEPENDENT",
+        "E-NATIVE-PATTERN-RUN",
+        "E-RESOURCE-INHERITANCE",
+        "E-COOBSERVATION",
+        "E-COOBSERVATION-ORACLE",
+        "E-CLEAN-ENV",
+        "E-CLEAN-ENV-RUN",
+        "E-RESUME-SUMMARY",
+        "E-RESUME-EVIDENCE",
+        "E-RESUME-OPS-CONTROL",
+        "E-RESUME-MONITOR",
+        "E-ARCHIVE-CAPTURE-CANDIDATE",
+        "E-RESUME-INPUT-BOUNDS",
+        "E-RESUME-CURRENT-LEDGER",
+        "E-ARCHIVE-CAPTURE-LOGS"
+      ],
+      "proofLimit": "原真实monitor重验原档、额外计算0；30项工程控制补周期缓存和失效。只按各自回执签复用能力，不把当时未齐的5股预签完成。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/manifest.json"
+      ]
+    },
+    {
+      "id": "76.i",
+      "requirement": "避免无意义全市场重复回测",
+      "evidence": [
+        "E-CAPACITY-REPORT",
+        "E-CAPACITY-RESULT",
+        "E-CAPACITY-INDEPENDENT",
+        "E-CAPACITY-RUN",
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION",
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION"
+      ],
+      "proofLimit": "实际引用旧baseline和2461标签，未重调旧五形态，监控原额外计算0；只签本线实际复用治理。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline.md",
+        "V6_BO/docs/validation/digital-twin-20261211/LINKED_THREE_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json"
+      ]
+    },
+    {
+      "id": "76.j",
+      "requirement": "不新增付费服务",
+      "evidence": [
+        "E-CAPACITY-REPORT",
+        "E-CAPACITY-RESULT",
+        "E-CAPACITY-INDEPENDENT",
+        "E-CAPACITY-RUN",
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION"
+      ],
+      "proofLimit": "本线已执行禁网离线、内存sink及4股原freeTencent各一次入口，无新增付费服务；不承诺平台或供应商永久免费。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json",
+        "V6_BO/docs/validation/digital-twin-20261211/coverage-expansion-20261212.json"
+      ]
+    }
+  ],
+  "acceptedConditionsAfter": 107,
+  "wholeItemsAfter": [
+    1,
+    2,
+    8,
+    46,
+    73,
+    75,
+    77,
+    78
+  ],
+  "retainedIncomplete": [
+    {
+      "id": "41.g",
+      "remainingCondition": "原协议benchmark=null，未预定义真实基准。"
+    },
+    {
+      "id": "60.b",
+      "remainingCondition": "候选独验至原授权审核闭环未完整定位。"
+    },
+    {
+      "id": "62.f",
+      "remainingCondition": "active普通任务堵风险的原反例未解决。"
+    }
+  ],
+  "newMarketComputations": 0,
+  "first44AuditRewritten": false,
+  "basis": "原文字能力/已执行边界逐条证据复核，不以市场未成熟否定已有能力，不用分类代真实样本",
+  "bindings": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ABLATION500_20261212.md",
+      "bytes": 3844,
+      "sha256": "da0b6322f9095e7d0a3aac8726d422b88ef5d2f603a38eb3a1edf226804aab4e"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/COVERAGE_EXPANSION_20261212.md",
+      "bytes": 1494,
+      "sha256": "5f2c31ae34b213b02f4acc1a2936a020d5ef07bef56ab40e26c1194c352c4b68"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/GOLDEN_SCENARIOS.md",
+      "bytes": 1514,
+      "sha256": "0fbdc33f8adc5f4e17c94c2ca8407e2b752cf02c6222a656564e39ba285e3702"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/LINKED_THREE_20261212.md",
+      "bytes": 3209,
+      "sha256": "99ba2fdf43d195785830a4070f23c35670c7d9b7eaa64899b8c90aafc9a769b7"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/NOTIFICATION_FLOOD.md",
+      "bytes": 4002,
+      "sha256": "3a76502167f29d0319ad1855034459aceda1b347998d0cc9b27f9a6c77823750"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md",
+      "bytes": 6782,
+      "sha256": "c537d72c4f44d8ace7a5802b2147981164a24aefeb19d93e66b92e80137873d6"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212-independent.json",
+      "bytes": 9828,
+      "sha256": "3e23badddf57afd9d4695c00367d42a0397a3cc9d818464a50f6d3b8a38ddfec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212.json",
+      "bytes": 618147,
+      "sha256": "6a86d5eb1611849366bcf48494462b2f211b4dccb3823a9f2aca2666198efce8"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/manifest.json",
+      "bytes": 1966,
+      "sha256": "31d438a57eeeae0329e63b5a8786d0883011adf3bae966d9a9e32cb0fb1796ee"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json",
+      "bytes": 117337,
+      "sha256": "b8fd76a6abe003e96f863dfc8963166f41d83a8062cea382ff9af537baa29e3f"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+      "bytes": 30750,
+      "sha256": "a19f7c94f5778d84bf744136e4c0d43d0350b14cf4ccda6027fb3dc14eb4e59f"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capacity-run-receipt.json",
+      "bytes": 1937,
+      "sha256": "58d69cca2e2077e087bb526f59d1ee6989c88b684df96ccb7974115fc586b433"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-result.json",
+      "bytes": 22323,
+      "sha256": "b502fe2ee60844b78dd57b6c86a23ff3774692b2ae74a5c2f97b536664bc5434"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed.md",
+      "bytes": 4859,
+      "sha256": "e55ec8835a7870627a1bfd65c8634de78c69fcd5779d23c88672ea4233a8eb2a"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/coverage-expansion-20261212.json",
+      "bytes": 4944,
+      "sha256": "ec8f7b4bbd5b00e58cb272f96fc2a215c6496e3299eb3675048f9fc51ab40143"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/daily-observation-20261212.json",
+      "bytes": 66893,
+      "sha256": "ecbdf9a35fef3b33c79eec3cbe86573dea0d01612c0d512b97a5e526d43f5e37"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
+      "bytes": 14875,
+      "sha256": "369e112b17742f806d14618a05991c58ed237efb88631d23acde99b4d8084906"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+      "bytes": 73419,
+      "sha256": "cfe4b82afdf63faf86f0eb1a7699a92f5ef35b06ea6f6caad5c9eb664d3b1649"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-crash-context.json",
+      "bytes": 24838,
+      "sha256": "86bd1742c3e12f34a47a1ed448220bbba430c77b08d1c83478985e72f75e36eb"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-independent.json",
+      "bytes": 619,
+      "sha256": "3b82ec384b8b1b869e3a2ae2c2c39f30fd5b251175f20299b80672d917aea4b4"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212.json",
+      "bytes": 310713,
+      "sha256": "2c50c2839dea3f0eed4acfd8fdfa2dd7d144cb86ac32ebae0ed901c85cd909fd"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-plan.json",
+      "bytes": 5731,
+      "sha256": "b62dbcabe04f26f97fd60329b89bc00926890da6e5a8f91290a71e755ed4bab1"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline.md",
+      "bytes": 6435,
+      "sha256": "2e151bed9fcab170ca7b1e1376aa2dc2cd740a519a1be661ea08102adc566462"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json",
+      "bytes": 129530,
+      "sha256": "7bdaeeae2b3ed80b0a44662aa7963e64562e71ac219cbbc66b691216cf4cc20a"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood-independent.json",
+      "bytes": 2900,
+      "sha256": "9d84415528a4daa76ff2cee913296935c000e8cd1cea1316fd7fa6b18bcdd75e"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json",
+      "bytes": 442,
+      "sha256": "00befe400be78491bd6ee92003b93336ebc6424ef173885d4b294e2cd835d826"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent-run.json",
+      "bytes": 862,
+      "sha256": "0bccb3f02d94b3fecfe5fa80fee6c021b1a9028d31f4f859c6c32255baf788ce"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent.json",
+      "bytes": 8564,
+      "sha256": "9d2af47d98cee64ba4e8264e9781f53bd3272764b0fa1f9272e2ac106df352be"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression-receipt.json",
+      "bytes": 1079,
+      "sha256": "66917feef23375d318ef5ba2041680570352ba025d644f54b5e2b2f78c77a180"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-summary.json",
+      "bytes": 6111,
+      "sha256": "72b763a953b9564f3d4c5aadf43a9035338d40c715e4419eac4239111d838f1e"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/closeout-after.tap.gz",
+      "bytes": 1921,
+      "sha256": "a2b6b9d73c3733af36199453a371c97aef26403d8c939bea5600234d8f3f82ff"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/closeout-window-consumers.tap.gz",
+      "bytes": 1221,
+      "sha256": "baac6e2eef972ba228f362651d29c341b6d4e3c839133e1d6904dcc7d2d88ade"
+    }
+  ]
+}
