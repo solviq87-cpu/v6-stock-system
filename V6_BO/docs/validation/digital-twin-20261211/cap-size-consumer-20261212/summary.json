@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "originalId": "40.a",
+  "classification": "explicit-artificial-consumer-wiring-controls-not-market-research",
+  "synthetic": true,
+  "status": "completed-new-negative-wiring-controls-only",
+  "controlsPassed": 12,
+  "controlsTotal": 12,
+  "controlIds": [
+    "missing-inputs-persist-needs-data",
+    "unchanged-missing-inputs-reuse-one-event",
+    "fresh-process-recovers-verified-missing-state",
+    "original-capture-publishes-consumed-three-files",
+    "late-imported-new-identity-still-needs-size-and-preserves-flags",
+    "restart-deduplicates-published-incomplete-input",
+    "new-input-version-records-new-wait-not-zero-filled-study",
+    "restored-exact-input-reuses-prior-evidence",
+    "wrong-day-source-and-unknown-amount-never-call-capacity",
+    "symlink-input-rejected-before-journal-publication",
+    "source-tree-output-rejected-and-settings-preserve-original-domain",
+    "strict-original-journal-retains-all-needs-data-no-experiment-success"
+  ],
+  "businessExit": 0,
+  "effectiveExit": 0,
+  "wholeSeconds": 2.2572924479900394,
+  "timedOut": false,
+  "boundSourceUnchanged": true,
+  "postExitRusage": {
+    "maxRssKiB": 103968,
+    "userSeconds": 1.388205,
+    "systemSeconds": 0.8382069999999999
+  },
+  "strictOriginalJournalEvents": 5,
+  "states": [
+    "needs-data"
+  ],
+  "originalCapacityCalls": 0,
+  "realHistoricalSamples": 0,
+  "trainingCalls": 0,
+  "newFees": 0,
+  "originalCapture": "actual original factor-eod-capture.runOnce processed artificial six-security fixture and published its unchanged original cohort/features/receipt shapes; not real-factor/history certification",
+  "qualifiedPositivePath": "not-executed-real-cap-plus-liquidity-cohort-not-supplied",
+  "old528dMechanismGroupExecuted": false,
+  "original40aSigned": false,
+  "methodLimit": "source-level ready branch exists but no supplied qualified same-source/day PIT cap+prior volume/amount cohort. No artificial flags cleared to enter capacity. Completed controls prove new negative/waiting/reuse intake, not positive market results or formal scheduler wiring.",
+  "sourceBase": "528d5b558f3b09e2342d14f3a2dccc8267b22119",
+  "actualGitAtRun": "528d5b558f3b09e2342d14f3a2dccc8267b22119",
+  "toolsAtRun": "new uncommitted DTL tool bytes frozen by wiring-plan hashes; final Git commit is after execution, not the runtime HEAD",
+  "originalResultSha256": "5ea36175668ac664a138d98194362e1909a4a78ffd0180a709da0ea9bc0c1670",
+  "originalReceiptSha256": "74df11ac171af7c4c55ad225b441e8177fd1ca25113e259675ee7bac6ef6329a"
+}

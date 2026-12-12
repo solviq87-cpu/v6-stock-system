@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "classification": "explicit-artificial-consumer-wiring-controls-not-market-research",
+  "originalReceiptSha256": "74df11ac171af7c4c55ad225b441e8177fd1ca25113e259675ee7bac6ef6329a",
+  "members": [
+    {
+      "sourceName": "control-result.json",
+      "rawBytes": 9527,
+      "rawSha256": "5ea36175668ac664a138d98194362e1909a4a78ffd0180a709da0ea9bc0c1670",
+      "gzipName": "control-result.json.gz",
+      "gzipBytes": 2197,
+      "gzipSha256": "caecb8bd73b93cf266dea0cbae27ab28a4d5c5cd4e336bc2d95a0a02b329fdbd",
+      "publication": "exact-original-bytes-deterministic-gzip"
+    },
+    {
+      "sourceName": "receipt.json",
+      "rawBytes": 36876,
+      "rawSha256": "74df11ac171af7c4c55ad225b441e8177fd1ca25113e259675ee7bac6ef6329a",
+      "gzipName": "receipt.json.gz",
+      "gzipBytes": 7048,
+      "gzipSha256": "bb8103321315b03603e172cf654f89711a267c5985fff4a52bd46ab83ad5dd6a",
+      "publication": "exact-original-bytes-deterministic-gzip"
+    },
+    {
+      "sourceName": "stdout.raw",
+      "rawBytes": 7115,
+      "rawSha256": "9eb366451b2cee6178402ba1ff71527b17b2d0e6ef48a9c0925feaff3bc19e15",
+      "gzipName": "stdout.raw.gz",
+      "gzipBytes": 2105,
+      "gzipSha256": "d7d85069b2b21281ad705245c1ee9b1a3ca12a3c4ed636c9fdc9b75e0b19feb0",
+      "publication": "exact-original-bytes-deterministic-gzip"
+    },
+    {
+      "sourceName": "stderr.raw",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzipName": "stderr.raw.gz",
+      "gzipBytes": 20,
+      "gzipSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "publication": "exact-original-bytes-deterministic-gzip"
+    },
+    {
+      "sourceName": "restart.stdout.raw",
+      "rawBytes": 1918,
+      "rawSha256": "a5d64c3699eebb0d3e68fb84795b6875d3bc862c19e8c2dc579b2478bb134120",
+      "gzipName": "restart.stdout.raw.gz",
+      "gzipBytes": 829,
+      "gzipSha256": "ff10adfe63c01cf384ee3fab3956e66798bee7b41dee56829218576dc2517993",
+      "publication": "exact-original-bytes-deterministic-gzip"
+    },
+    {
+      "sourceName": "restart.stderr.raw",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzipName": "restart.stderr.raw.gz",
+      "gzipBytes": 20,
+      "gzipSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "publication": "exact-original-bytes-deterministic-gzip"
+    }
+  ],
+  "scope": "Exact artificial control outputs and receipt. No private path, real OHLC, credential or private authorization receipt copied into these outputs. Artificial raw producer inputs and original journal remain in private preservation pack.",
+  "sourceBindings": {
+    "planSha256": "ab07ad3a2bf34e2145cd3b65c9a63b3912a29749428ff1ea7cbb5cc300412d10",
+    "consumerSha256": "ea25fddda534e5bb215b409e34139ded58f7359964b88a20b470702ff15a59bb",
+    "controlsSha256": "5c2a0205ec52bc2eb201eb37365996cc24e97fc88de4233c7da662aa464702af",
+    "launcherSha256": "5c79dd5bedba472cb88441da54d70e5dee2d3b3a61a97a9fe6c76cff7823403c"
+  }
+}
