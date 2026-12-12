@@ -12,7 +12,7 @@ const {POLICY}=require('../src/strategy/history-backfill-budget');
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sourceCommit='e'.repeat(40);
 const save=(file,value)=>fs.writeFileSync(file,JSON.stringify(value),{mode:0o600});
-async function setup(t,{projected=true,realOps=false}={}){
+async function setup(t,{projected=true,realOps=false,recent=false,sourceAt}={}){
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'dtl-synthetic-archive-monitor-'));
  const archiveRoot=path.join(root,'archive'),monitorRoot=path.join(root,'monitor');
  fs.mkdirSync(archiveRoot,{mode:0o700});
@@ -21,13 +21,14 @@ async function setup(t,{projected=true,realOps=false}={}){
  for(let x=Date.parse('2026-08-01');x<=Date.parse('2026-12-31');x+=86400000){
   const day=new Date(x);sessions.push({date:day.toISOString().slice(0,10),open:day.getUTCDay()>0&&day.getUTCDay()<6});
  }
- const dates=sessions.filter(x=>x.open).slice(0,40).map(x=>x.date);
+ const dates=(recent?sessions.filter(x=>x.open&&x.date<='2026-12-11').slice(-40):
+  sessions.filter(x=>x.open).slice(0,40)).map(x=>x.date);
  const calendar={schemaVersion:1,exchange:'SSE',source:'synthetic-weekday-calendar-not-official',
   from:sessions[0].date,to:sessions.at(-1).date,sessions,firstObservedAt:'2026-07-01T00:00:00Z',researchOnly:true,sourceAuthenticated:false};
  save(path.join(archiveRoot,'SSE-calendar.json'),calendar);
  const raw=JSON.stringify({code:0,data:{sh600000:{day:dates.map(date=>[date,'10','10','11','9','100'])}}});
  const receipt=await fetchPublicStockHistory({symbol:'600000',provider:'tencent',historyDays:40},
-  {now:()=>now,requestJson:async()=>({raw})});
+  {now:()=>sourceAt??now,requestJson:async()=>({raw})});
  assert.equal(receipt.status,'observed-unverified');
  const bytes=Buffer.from(JSON.stringify(receipt)),receiptHash=sha(bytes),incoming=path.join(archiveRoot,receiptHash+'.json');
  fs.writeFileSync(incoming,bytes,{mode:0o600});
@@ -49,7 +50,7 @@ async function setup(t,{projected=true,realOps=false}={}){
  return {root,archiveRoot,monitorRoot,incoming,bytes,plan,create,calls:()=>calls,advance:ms=>now+=ms};
 }
 async function once(monitor){assert.equal(monitor.runOnce().reason,'started');return monitor.drain();}
-async function addSyntheticSecurity(x,{symbol='600519',differentDates=false,deliver=true}={}){
+async function addSyntheticSecurity(x,{symbol='600519',differentDates=false,deliver=true,sourceAt}={}){
  const first=JSON.parse(x.bytes),originalDates=first.stock.bars.map(b=>b.date);
  let dates=originalDates;
  if(differentDates){
@@ -63,7 +64,7 @@ async function addSyntheticSecurity(x,{symbol='600519',differentDates=false,deli
  const key=(symbol.startsWith('6')?'sh':'sz')+symbol;
  const raw=JSON.stringify({code:0,data:{[key]:{day:dates.map(date=>[date,'12','12','13','11','100'])}}});
  const receipt=await fetchPublicStockHistory({symbol,provider:'tencent',historyDays:40},
-  {now:Date.now,requestJson:async()=>({raw})});
+  {now:()=>sourceAt??Date.now(),requestJson:async()=>({raw})});
  assert.equal(receipt.status,'observed-unverified');
  const bytes=Buffer.from(JSON.stringify(receipt)),receiptHash=sha(bytes),file=path.join(x.archiveRoot,receiptHash+'.json');
  if(deliver)fs.writeFileSync(file,bytes,{mode:0o600});
@@ -80,7 +81,8 @@ test('synthetic archive integrates original consumer and ops; canonical identity
  assert.equal(data.schemaVersion,1);
  assert.equal(data.pointInTimeCertified,false);assert.equal(data.training,false);assert.equal(data.canTrade,false);
  assert.equal(data.stocks[0].bars.length,40);assert.equal(data.archiveMonitor.securities[0].missingAmount.length,40);
- assert.ok(data.stocks[0].bars.every(b=>!Object.hasOwn(b,'amount')&&b.knownAt===b.retrievedAt&&b.availableAt===b.archiveLineage.recordedAt));
+ assert.ok(data.stocks[0].bars.every(b=>!Object.hasOwn(b,'amount')&&b.knownAt===b.retrievedAt&&
+  !Object.hasOwn(b,'availableAt')&&!Object.hasOwn(b,'recordedAt')&&b.archiveLineage.availableAt===b.archiveLineage.recordedAt));
  assert.equal(data.archiveMonitor.securities[0].unknownMembership.length,40);
  assert.ok(data.stocks.every(stock=>!Object.hasOwn(stock,'corporateActions')&&stock.bars.every(bar=>!Object.hasOwn(bar,'suspended'))));
  assert.ok(!Object.hasOwn(data,'picks')&&!Object.hasOwn(data,'factors'));
@@ -391,4 +393,31 @@ test('caller source identity remains exact metadata without renaming the logical
   assert.equal(data.archiveMonitor.collectionIdentity.from,x.plan.from);
   assert.ok(!Object.hasOwn(data.archiveMonitor.collectionIdentity,'sourceCommit'));
  }finally{await next.close();}
+});
+test('a 15:20 source archived after 18:00 retains its source clock and is rejected by the original 16:00 factor gate',async t=>{
+ const sourceAt=Date.parse('2026-12-11T15:20:00+08:00');
+ const x=await setup(t,{recent:true,sourceAt}),monitor=x.create();
+ const originalBytes=fs.readFileSync(x.incoming);assert.equal((await once(monitor)).updated,true);
+ const dataset=JSON.parse(fs.readFileSync(monitor.paths.current)),stock=dataset.stocks[0];
+ assert.equal(dataset.asOf,'2026-12-11');assert.equal(dataset.observedAt,sourceAt);assert.equal(stock.observedAt,sourceAt);
+ assert.ok(dataset.archiveMonitor.availableAt>=Date.parse('2026-12-11T18:00:00+08:00'));
+ assert.ok(dataset.archiveMonitor.securities[0].projectionAsOf>=dataset.archiveMonitor.availableAt);
+ assert.ok(stock.bars.every(bar=>bar.knownAt===sourceAt&&bar.retrievedAt===sourceAt&&
+  bar.archiveLineage.recordedAt>sourceAt&&bar.archiveLineage.availableAt===bar.archiveLineage.recordedAt&&
+  !Object.hasOwn(bar,'recordedAt')&&!Object.hasOwn(bar,'availableAt')));
+ assert.throws(()=>require('../src/core/factor-authorized-market-bridge').adaptAuthorizedHistory(dataset,{now:Date.now()}),/同日16点/);
+ assert.deepEqual(fs.readFileSync(x.incoming),originalBytes);
+});
+test('a fresh stock cannot refresh an older member clock, while local archive availability remains explicit',async t=>{
+ const oldAt=Date.parse('2026-12-11T15:20:00+08:00'),newAt=Date.parse('2026-12-11T18:00:00+08:00');
+ const x=await setup(t,{recent:true,sourceAt:oldAt});await addSyntheticSecurity(x,{sourceAt:newAt});
+ x.advance(POLICY.minIntervalMs);const monitor=x.create();assert.equal((await once(monitor)).updated,true);
+ const dataset=JSON.parse(fs.readFileSync(monitor.paths.current));
+ assert.deepEqual(dataset.stocks.map(stock=>stock.observedAt),[oldAt,newAt]);
+ assert.equal(dataset.observedAt,oldAt);
+ assert.ok(dataset.archiveMonitor.availableAt>newAt);
+ assert.deepEqual(dataset.archiveMonitor.securities.map(s=>s.observedAt),[oldAt,newAt]);
+ assert.ok(dataset.archiveMonitor.securities.every(s=>s.availableAt>newAt&&s.projectionAsOf>=s.availableAt));
+ assert.ok(dataset.stocks.every(stock=>stock.bars.every(bar=>bar.retrievedAt===stock.observedAt&&
+  bar.archiveLineage.retrievedAt===bar.retrievedAt&&bar.archiveLineage.recordedAt>bar.retrievedAt)));
 });
