@@ -1,0 +1,13 @@
+{
+  "url": "https://query.sse.com.cn/sseQuery/commonQuery.do",
+  "method": "POST",
+  "observedAt": "2026-12-12T09:10:45.327216+00:00",
+  "status": 200,
+  "headers": {
+    "date": "Sat, 12 Dec 2026 09:10:49 GMT",
+    "content-type": "application/json;charset=UTF-8"
+  },
+  "bytes": 130,
+  "sha256": "185f70358d1900ba50a3a1de635999d4b629d11af29ec242d8beea076a1272c0",
+  "complete": true
+}
