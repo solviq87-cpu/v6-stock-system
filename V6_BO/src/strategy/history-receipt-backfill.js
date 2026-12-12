@@ -10,20 +10,24 @@ const {inspectDailyHistory}=require('../core/history-session-inventory');
 const {archiveHistoryReceipt,consumeHistory}=require('../core/history-receipt-projection');
 const {readResearchCalendar}=require('../core/research-calendar-source');
 const {isAShareCalendarDate:day}=require('../core/a-share-calendar');
-const {createHistoryBackfillBudget}=require('./history-backfill-budget');
+const {createHistoryBackfillBudget,chinaDay}=require('./history-backfill-budget');
+const {aShareIdentity}=require('./kline-bar-validation');
+const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+const sourcePath=(dir,task)=>path.join(dir,(task.follow?task.symbol:task.receiptHash)+'.json');
 const policy={localOnly:true,rejectPublic:true,requireMode600:true,maxBytes:1024*1024};
 const protocol='history-receipt-backfill-v1';
 
 function readPlan(dir){
  const plan=readBoundedJson(path.join(dir,'plan.json'),policy);
- if(plan?.schemaVersion!==1||typeof plan.paused!=='boolean'||!day(plan.from)||!day(plan.to)||plan.from>plan.to||
+ if(plan?.schemaVersion!==1||typeof plan.paused!=='boolean'||!day(plan.from)||plan.to!=='last-closed'&&(!day(plan.to)||plan.from>plan.to)||
     !['sina','eastmoney','tencent'].includes(plan.provider)||!Array.isArray(plan.tasks)||!plan.tasks.length||
     plan.tasks.length>60||!Number.isInteger(plan.dailyLimit)||plan.dailyLimit<0||plan.dailyLimit>60)throw Error('私有历史计划无效');
  const work=new Map();
- for(const {symbol,receiptHash,universeHistory=[]} of plan.tasks){
-  if(typeof symbol!=='string'||!/^\d{6}$/.test(symbol)||typeof receiptHash!=='string'||!/^[a-f0-9]{64}$/.test(receiptHash))
+ for(const {symbol,receiptHash,universeHistory=[],follow=false} of plan.tasks){
+  if(typeof symbol!=='string'||!/^\d{6}$/.test(symbol)||typeof follow!=='boolean'||
+     (follow?receiptHash!==undefined:typeof receiptHash!=='string'||!/^[a-f0-9]{64}$/.test(receiptHash)))
    throw Error('历史任务身份无效');
-  const task={symbol,receiptHash,universeHistory,from:plan.from,to:plan.to,provider:plan.provider};
+  const task={symbol,receiptHash,universeHistory,...(follow?{follow}:{}),from:plan.from,to:plan.to,provider:plan.provider};
   if(work.has(symbol)&&digest(work.get(symbol))!==digest(task))throw Error('同股任务冲突');
   work.set(symbol,task);
  }
@@ -43,42 +47,63 @@ async function runHistoryTick(root){
   const results=path.join(dir,'projections'),archive=path.join(dir,'receipts');
   const previous=readEvents(results);
   if(previous.some(e=>e.data.protocol!==protocol))throw Error('补采结果目录不匹配');
-  const completed=new Set(previous.map(e=>e.requestId)),keys=new Map(),missingFiles=[];
+  // A projection without its source chain is not an idle success, even if
+  // the incoming file has already been moved to cold storage.
+  const originals=new Map(readEvents(archive).map(e=>[e.hash,e.data.receiptHash]));
+  if(previous.some(e=>!originals.has(e.data.archiveHash)||originals.get(e.data.archiveHash)!==e.data.task.receiptHash))
+   throw Error('历史结果缺少对应原件');
+  const completed=new Set(previous.map(e=>e.requestId)),keys=new Map(),missingFiles=[],calendars=new Map();
   const calendarByExchange=new Map();
   for(const [code,task] of work){
-   const {exchange}=require('./kline-bar-validation').aShareIdentity(code);
-   if(!calendarByExchange.has(exchange))calendarByExchange.set(exchange,readResearchCalendar({symbol:code,asOf:at}));
+   const {exchange}=aShareIdentity(code);
+   const candidate=path.join(dir,exchange+'-calendar.json');
+   const calendarFile=fs.existsSync(candidate)?candidate:undefined;
+   calendars.set(code,calendarFile);
+   if(!calendarByExchange.has(exchange))calendarByExchange.set(exchange,readResearchCalendar({symbol:code,asOf:at,calendarFile}));
    const cal=calendarByExchange.get(exchange);
    if(cal.status!=='available'){missingFiles.push({code,reason:cal.reason});continue;}
+   if(plan.to==='last-closed'){
+    task.to=cal.tradeDates.findLast(d=>at>=Date.parse(d+'T15:30:00+08:00'));
+    if(!task.to||task.from>task.to){missingFiles.push({code,reason:'no-closed-session'});continue;}
+   }
+   const file=sourcePath(dir,task);
+   if(task.follow){
+    if(!fs.existsSync(file)){missingFiles.push({code,reason:'receipt-unavailable'});continue;}
+    task.receiptHash=hash(readBoundedEvidenceBytes(file,policy).raw);
+   }
    const key=digest([protocol,task,cal.metadata.sha256]);
    if(completed.has(key))continue;
-   const file=path.join(dir,task.receiptHash+'.json');
    if(!fs.existsSync(file)){missingFiles.push({code,reason:'receipt-unavailable'});continue;}
    keys.set(code,key);
   }
   const budget=createHistoryBackfillBudget({file:path.join(dir,'offline-budget.json'),dailyLimit:plan.dailyLimit});
   if(!keys.size)return {status:missingFiles.length?'awaiting-evidence':'idle',missingFiles,...FLAGS};
-  const reservation=budget.reserve([...keys.keys()],{limit:1,targetDate:plan.to,taskKeys:keys});
+  const reservation=budget.reserve([...keys.keys()],{limit:1,targetDate:plan.to==='last-closed'?chinaDay(at):plan.to,taskKeys:keys});
   if(!reservation.codes.length)return {status:reservation.reason,missingFiles,...FLAGS};
-  const code=reservation.codes[0],task=work.get(code);
+  const code=reservation.codes[0],task=work.get(code),calendarFile=calendars.get(code);
   try{
-   const {raw}=readBoundedEvidenceBytes(path.join(dir,task.receiptHash+'.json'),policy);
+   const {raw}=readBoundedEvidenceBytes(sourcePath(dir,task),policy);
    const receipt=JSON.parse(raw);
-   if(crypto.createHash('sha256').update(raw).digest('hex')!==task.receiptHash||
+   if(hash(raw)!==task.receiptHash||
       receipt.stock?.symbol!==code||receipt.provider!==task.provider)throw Error('回执与任务身份不符');
    const window=receipt.stock.bars.filter(b=>b.date>=task.from&&b.date<=task.to);
    if(!window.length)throw Error('回执不覆盖目标窗口');
-   inspectDailyHistory({...task,bars:window,asOf:at,availableAt:receipt.retrievedAt,
+   const checked=inspectDailyHistory({...task,calendarFile,bars:window,asOf:at,availableAt:receipt.retrievedAt,
     priceBasis:receipt.priceBasis,volumeUnit:receipt.units.volume,amountUnit:receipt.units.amount});
-   const saved=await archiveHistoryReceipt({root:archive,bytes:raw});
-   const {history,timeframes,consumerHash}=consumeHistory({...task,root:archive,asOf:Date.now()});
+   if(digest([protocol,task,checked.calendarHash])!==keys.get(code))throw Error('历史计划日历变更');
+   const saved=await archiveHistoryReceipt({root:archive,bytes:raw,calendarFile});
+   const {history,timeframes,consumerHash}=consumeHistory({...task,root:archive,calendarFile,asOf:Date.now()});
+   if(history.calendarHash!==checked.calendarHash)throw Error('历史补算日历变更');
+   const prior=previous.findLast(e=>e.data.task.symbol===code&&e.data.task.provider===task.provider);
+   const restored=(prior?.data.missing??[]).filter(date=>history.sessions.some(s=>s.date===date&&s.status==='observed'));
    const data={protocol,task,archiveHash:saved.archiveHash,generation:history.generation,
+    priorResultHash:prior?.hash??null,restored,
     calendarHash:history.calendarHash,asOf:history.asOf,consumerHash,timeframes,
     weeks:history.weeks,months:history.months,missing:history.missing,unknown:history.unknown,
     continuousThrough:history.continuousThrough,maxObserved:history.maxObserved,missingAmount:history.missingAmount};
    const event=appendEvent(results,'diagnostic',data,{requestId:keys.get(code),expectedRevision:previous.length});
    budget.finish(code,{success:true});
-   return {status:'archived',code,archiveHash:saved.archiveHash,resultHash:event.hash,
+   return {status:'archived',code,archiveHash:saved.archiveHash,resultHash:event.hash,restored,
     continuousThrough:data.continuousThrough,missing:data.missing,unknown:data.unknown.length,...FLAGS};
   }catch(error){
    budget.finish(code,{reason:'offline-receipt-failed'});

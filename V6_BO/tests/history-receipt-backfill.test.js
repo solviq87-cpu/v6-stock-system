@@ -54,3 +54,26 @@ test('crashed reservations count toward three attempts per immutable input',t=>{
  x.advance(POLICY.failureDelayMs);assert.deepEqual(reserve(),[]);
  taskKeys.set(code,'b'.repeat(64));assert.deepEqual(reserve(),[code]);
 });
+test('latest local receipt follows closed sessions, repairs holes and retains the prior result',async t=>{
+ const x=setup(t);
+ const {fetchPublicStockHistory}=require('../src/core/public-stock-history');
+ const symbol='600000',provider='eastmoney',from='2026-12-09',knownAt='2026-12-01T00:00:00Z';
+ const master={symbol,knownAt,from,through:'2026-12-11',eligible:true,source:'test',
+  securityMaster:{listedOn:'2000-01-01',delistedOn:null,knownAt,availableAt:knownAt,board:'main',isST:false,suspended:false,
+   source:'test',dataVersion:'v1',limitPct:10,priceBasis:'unadjusted',corporateActionStatus:'none',actionIds:[],
+   feeVersion:'v1',evidenceHash:'b'.repeat(64)}};
+ Object.assign(x.plan,{provider,from,to:'last-closed',tasks:[{symbol,follow:true,universeHistory:[master]}]});x.write();
+ async function input(dates){
+  const raw=JSON.stringify({rc:0,data:{code:symbol,market:1,klines:dates.map(d=>[d,10,10,10,10,1,1000,1,1,1,1].join(','))}});
+  const r=await fetchPublicStockHistory({symbol,provider},{requestJson:async()=>({raw})});
+  fs.writeFileSync(path.join(x.root,symbol+'.json'),JSON.stringify(r),{mode:0o600});
+ }
+ await input([from,'2026-12-11']);await x.run();x.advance(POLICY.bootstrapDelayMs);
+ const first=await x.run();assert.deepEqual(first.missing,['2026-12-10']);
+ x.advance(POLICY.minIntervalMs);await input(['2026-12-10']);
+ const next=await x.run();assert.deepEqual(next.restored,first.missing);assert.equal(next.continuousThrough,'2026-12-11');
+ const rows=readEvents(path.join(x.root,'projections'));assert.equal(rows.length,2);
+ assert.equal(rows[1].data.priorResultHash,first.resultHash);assert.deepEqual(rows[0].data.missing,first.missing);
+ fs.unlinkSync(path.join(x.root,'receipts','000002.json'));
+ await assert.rejects(x.run(),/缺少对应原件/);
+});
