@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "originalConditions": [
+    "70.a",
+    "70.b"
+  ],
+  "classification": "saved-observation-explanation-not-new-experiment",
+  "sourceCommit": "ddee8a96d582b187c9d0739389e9cd9e95cbcf5c",
+  "sourceTree": "f404aab84d01676bf92020e796efbb2aea606ca6",
+  "actualState": "passed-limited-five-fault-overlap",
+  "wholeSeconds": 4.733041389001301,
+  "elapsedScope": "outer start through post-exit source/private-file hash collection; not an independently recorded precise wait4 child lifetime",
+  "criteria": {
+    "actualOriginalScan": true,
+    "actualNetworkRestriction": true,
+    "actualTaskBacklog": true,
+    "actualStorageFailure": true,
+    "actualNotificationFailure": true,
+    "coreRiskAvailable": true,
+    "allLeasesReleased": true,
+    "fiveConditionsOverlap": true,
+    "rssGuardNotTriggered": true
+  },
+  "overlap": {
+    "storageFaultInsideActualExtremeScan": true,
+    "storageFaultAfterActual429BeforeCooldownProbe": true,
+    "storageFaultWhileActualWorkspaceTasksPending": true,
+    "storageFaultAfterNotificationFailureBeforeFirstRecovery": true,
+    "storageFaultInsideRiskHttp": true
+  },
+  "timeline": [
+    {
+      "event": "原扫描开始",
+      "atNs": "110716562724255",
+      "relativeToScanStartMs": "0"
+    },
+    {
+      "event": "收到实际localhost429并进入原冷却",
+      "atNs": "110716608451259",
+      "relativeToScanStartMs": "45.727004"
+    },
+    {
+      "event": "原队列收到实际localhost400负回执",
+      "atNs": "110716617218327",
+      "relativeToScanStartMs": "54.494072"
+    },
+    {
+      "event": "原workspace两个读取任务提交",
+      "atNs": "110716618797952",
+      "relativeToScanStartMs": "56.073697"
+    },
+    {
+      "event": "第三个workspace请求明确忙拒",
+      "atNs": "110716619663581",
+      "relativeToScanStartMs": "56.939326"
+    },
+    {
+      "event": "限定临时文件fd实际抛EIO",
+      "atNs": "110716959821345",
+      "relativeToScanStartMs": "397.09709"
+    },
+    {
+      "event": "原disk批次结束（saved0/skipped1）",
+      "atNs": "110716974574892",
+      "relativeToScanStartMs": "411.850637"
+    },
+    {
+      "event": "原风险HTTP返回200",
+      "atNs": "110717100942983",
+      "relativeToScanStartMs": "538.218728"
+    },
+    {
+      "event": "第一个排队workspace读取完成",
+      "atNs": "110717361339520",
+      "relativeToScanStartMs": "798.615265"
+    },
+    {
+      "event": "第二个排队workspace读取完成",
+      "atNs": "110717656909534",
+      "relativeToScanStartMs": "1094.185279"
+    },
+    {
+      "event": "通知后续第一个本地200回执",
+      "atNs": "110717862540195",
+      "relativeToScanStartMs": "1299.81594"
+    },
+    {
+      "event": "原扫描结束",
+      "atNs": "110718657979788",
+      "relativeToScanStartMs": "2095.255533"
+    }
+  ],
+  "namespacePrivateMember": {
+    "name": "namespace.json",
+    "bytes": 325,
+    "sha256": "bab47544b73fb960adc3d05d0fa798e2da3e43113a0636dc33565cafc76ac623",
+    "mode": 384
+  },
+  "privateArchiveMembers": 28,
+  "sourceFilesCount": 1740,
+  "sourceFilesUnchanged": true,
+  "businessGroupsExecutedByThisRenderer": 0,
+  "sourceAuthentication": false,
+  "realNotifications": 0,
+  "realTrades": 0,
+  "productionCertification": false,
+  "unrecordedClockLimit": "Original driver network upper bound was blockedStart before the cooldown probe, not separately persisted; readback uses saved probe response atNs. The observed EIO precedes both by over2s; no boundary disagreement in this run.",
+  "legacyInstrumentationLimit": {
+    "preparationDiskJobs": 0,
+    "concurrentDiskAttempts": 0,
+    "factorWorkGroups": 0,
+    "riskHttpRequests": 0,
+    "steps": [],
+    "meaning": "Inherited framework initial fields not maintained by the new driver; do not use as actual operation counts. Actual prep/disk/scan/risk evidence is preserved separately."
+  },
+  "causalLimit": "Actual original component APIs are coordinated by this experiment driver; fullservice uses inherited source/worker guards, while governor/notification custom transports run in its same loopback-only namespace. This is not formal production producer wiring, supplier outage or market history.",
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-plan.json",
+      "bytes": 474575,
+      "sha256": "5cb88deee490d3d98da847e4d0ee4729595ec362ace1a46a1f7ef54d294d5460"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-result.json",
+      "bytes": 30244,
+      "sha256": "b36dd7cb78bf2e7d3d0793744b7689c514ae292d6b7a232fb3250081758e8007"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-run-receipt.json",
+      "bytes": 2789,
+      "sha256": "fc58d377409e091e9f893c9773f8b9918e92e0ca20523c77c349b4763551e38b"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/FIVE_FAULT_BASELINE.md",
+      "bytes": 7140,
+      "sha256": "9e4dba4586ed4359ecf007da3b87151d1e07244e1d2a7db64f141485cb288639"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-explanation.py",
+      "bytes": 11529,
+      "sha256": "8058a46ce2c9f442b6dc42798f6f7d84ae6a0829ab3fd1c0b20606e2a29887e2"
+    }
+  ]
+}

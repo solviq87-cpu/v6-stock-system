@@ -1,0 +1,41 @@
+{
+  "originalCondition": "36.h",
+  "kind": "static-consumer-rule-ownership-gap-not-executed-counterexample",
+  "owner": "原C执行规则/回放，A独立复核",
+  "sourceBindings": [
+    {
+      "path": "V6_BO/src/strategy/historical-session.js",
+      "sourceCommit": "ddee8a96d582b187c9d0739389e9cd9e95cbcf5c",
+      "bytes": 9049,
+      "sha256": "eb841fc765fa98b7834d69b36c62c242d1bee8a57825be21829d0564ced37bd9",
+      "gitBlob": "8c50a12bbed1e4d88a0b446f0ddfa6303f0bc58e"
+    },
+    {
+      "path": "V6_BO/src/core/a-share-price-limit.js",
+      "sourceCommit": "ddee8a96d582b187c9d0739389e9cd9e95cbcf5c",
+      "bytes": 5134,
+      "sha256": "b278889dd40abfa1d5988bbb343c50466668c2ddc27b4c71079df24df6af1dfc",
+      "gitBlob": "078c97faf0fe0e3750044b91c4d66a863496b66c"
+    },
+    {
+      "path": "V6_BO/src/core/paper-replay.js",
+      "sourceCommit": "ddee8a96d582b187c9d0739389e9cd9e95cbcf5c",
+      "bytes": 14600,
+      "sha256": "3f68596004903839bd1cd0c78d1798e34daca28fbe7ed93ae11e34d11eba0c79",
+      "gitBlob": "d5766e11e8aee53e9d83c46fc959d4463508e487"
+    },
+    {
+      "path": "V6_BO/src/core/strategy-portfolio-lab.js",
+      "sourceCommit": "ddee8a96d582b187c9d0739389e9cd9e95cbcf5c",
+      "bytes": 34872,
+      "sha256": "fa1ccc54df71ffe9582d47f10dfe4221e8ea287137a80372dbc23748b65324ea",
+      "gitBlob": "fb47d1ed0ea2c5c1bc5fc585741943b1592e0c6f"
+    }
+  ],
+  "observed": "实际限价fallback不调用rateBpFor；固定board/ST百分比与本仓按日期helper合同冲突。显式已给边界/limitPct的路径不泛化为错误。",
+  "newTestsOrCounterexampleRuns": 0,
+  "formalCodeChanges": 0,
+  "priorResultsRewritten": false,
+  "releaseCondition": "原owner统一所支持范围的日期/板型/ST归属，或未知时拒绝；验证实际回放caller，不只是独立helper。",
+  "doesNotRequire": "覆盖所有未来证券/IPO完美撮合/其他编号研究成熟"
+}

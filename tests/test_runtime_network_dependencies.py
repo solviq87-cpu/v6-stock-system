@@ -84,6 +84,31 @@ class RuntimeAuditReceiptTest(unittest.TestCase):
         self.track("docs/notes.md", "historical notes")
         self.assert_rejected(self.run_audit())
 
+    def test_executable_research_tools_cannot_hide_in_document_directories(self):
+        self.track("package.json", "{}")
+        examples = [
+            ("V6_BO/docs/validation/digital-twin-20261211/runner.cjs", "const sdk = require('openai');"),
+            ("V6_BO/integration/runner.py", "from openai import OpenAI\n"),
+            ("docs/history/runner.ps1", "Invoke-WebRequest https://api.openai.com"),
+        ]
+        for path, source in examples:
+            with self.subTest(path=path):
+                target = self.track(path, source)
+                result = self.run_audit()
+                self.assert_rejected(result)
+                self.assertIn(path, result.stderr)
+                target.write_text("")
+
+    def test_clean_research_tools_and_inert_records_keep_distinct_scopes(self):
+        self.track("V6_BO/docs/validation/digital-twin-20261211/runner.cjs", "module.exports = () => false;\n")
+        self.track("V6_BO/integration/runner.py", "def run():\n    return 0\n")
+        self.track("docs/history/runner.ps1", "Write-Output 'local-only'\n")
+        self.track("docs/archive.json", '{"historicalField":"OPENAI_API_KEY"}')
+        self.track("docs/source.py.gz", b"inert compressed evidence")
+        result = self.run_audit()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("checked 3 ", result.stdout)
+
     def test_project_inside_an_unrelated_repository_is_rejected(self):
         self.track("package.json", "{}")
         nested = self.root / "nested/scripts/audit-no-openai-runtime.py"

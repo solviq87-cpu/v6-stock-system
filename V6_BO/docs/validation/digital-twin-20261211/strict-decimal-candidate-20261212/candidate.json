@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 1,
+  "kind": "dtl-isolated-implementation-candidate-record-v1",
+  "candidateId": "DTL56-STRICT-DECIMAL-MEAN-DABBBF-20261212",
+  "recordedAt": "2026-12-12T13:35:53.719424+00:00",
+  "recordBaseCommit": "ddee8a96d582b187c9d0739389e9cd9e95cbcf5c",
+  "status": "recorded-isolated-proposal-not-adopted",
+  "sameCandidateSixFields": {
+    "56.a": {
+      "requirement": "从真实缺陷生成可解释候选",
+      "candidateId": "DTL56-STRICT-DECIMAL-MEAN-DABBBF-20261212",
+      "description": "原真实ablation500第4变体严格close>max(MA5,MA10,MA20)的浮点边界形成此隔离修复提案；候选固定指向原PR #1052 dabbbf代码，不是原factor-shadow注册策略候选。",
+      "implementationRef": "implementation.files"
+    },
+    "56.b": {
+      "requirement": "说明原问题",
+      "candidateId": "DTL56-STRICT-DECIMAL-MEAN-DABBBF-20261212",
+      "description": "2025-12-22精确close==MA5却原JS顺序求和判true；3132比较中65差异分为1谓词+64传播。原整体独验失败保留，不称65独立缺陷/亏损/预测错误。",
+      "evidenceRef": "originalFailure"
+    },
+    "56.c": {
+      "requirement": "说明修改内容",
+      "candidateId": "DTL56-STRICT-DECIMAL-MEAN-DABBBF-20261212",
+      "description": "原十进制字符串以BigInt统一scale，compareDecimalMean比较close×n与sum，不生成舍入均值；strictlyAboveMeans要求完整5/10/20均严格大于且unknown优先。没有任何runtime接线。",
+      "implementationRef": "implementation.files"
+    },
+    "56.d": {
+      "requirement": "说明预期改善",
+      "candidateId": "DTL56-STRICT-DECIMAL-MEAN-DABBBF-20261212",
+      "description": "合法原十进制下精确相等应返回0/false，避免浮点舍入制造严格大于；未知保未知。预期限于算术语义一致，原市场实验未重跑，原65未改绿，不承诺收益或策略有效。"
+    },
+    "56.e": {
+      "requirement": "说明风险",
+      "candidateId": "DTL56-STRICT-DECIMAL-MEAN-DABBBF-20261212",
+      "description": "Number丢失精度不能恢复；须原正十进制文本，最多64字符/18小数，均值1..20值、组合恰5/10/20。窗口日期/重叠一致性、来源与priceBasis、原时钟及原权限由原消费者核实；此helper不补历史名册、公司行为或资格。",
+      "limits": {
+        "maxTextCharacters": 64,
+        "maxDecimalPlaces": 18,
+        "meanValuesMin": 1,
+        "meanValuesMax": 20,
+        "strictWindowLengths": [
+          5,
+          10,
+          20
+        ],
+        "positiveDecimalTextOnly": true,
+        "unknownOnInvalid": true,
+        "timeOrSourceAuthorityGranted": false
+      }
+    },
+    "56.f": {
+      "requirement": "说明失败退出条件",
+      "candidateId": "DTL56-STRICT-DECIMAL-MEAN-DABBBF-20261212",
+      "triggers": [
+        {
+          "id": "EXACT_ORACLE_MISMATCH",
+          "condition": "Any lawful original positive decimal text within the declared bounds yields a comparison, equality, strict 5/10/20 result or unknown-precedence difference against an independent exact integer/rational oracle.",
+          "prohibition": "No epsilon, tolerance adjustment, changed threshold or selective sample deletion may turn that failure into a pass."
+        },
+        {
+          "id": "INPUT_OR_RESOURCE_BOUNDARY_BYPASS",
+          "condition": "Oversize/overprecision/overlong or sparse windows, missing values, Number/NaN/scientific or nonpositive inputs are accepted, rounded, truncated, coerced or zero-filled, or declared input bounds can be bypassed into unbounded arithmetic.",
+          "prohibition": "Do not weaken the 64-character/18-place/20-value limits or silently borrow shorter windows."
+        },
+        {
+          "id": "ORIGINAL_TEXT_OR_HYPOTHESIS_UNSUPPORTED",
+          "condition": "Original decimal text is unavailable or does not match its pinned evidence, only already-rounded Number text is available, or independent verification does not support the arithmetic repair hypothesis.",
+          "prohibition": "String(Number) cannot be represented as original precision; unsupported verification is not an improvement."
+        },
+        {
+          "id": "SOURCE_CLOCK_OR_AUTHORITY_BYPASS",
+          "condition": "Any proposed integration rewrites historical range/window, knownAt/retrievedAt/acquisition/first-knowledge meaning, or bypasses original data, trade, training, notification or promotion gates.",
+          "prohibition": "Arithmetic precision does not authenticate sources, repair missing point-in-time data or grant authority."
+        },
+        {
+          "id": "IDENTITY_OR_REQUIRED_GATE_NOT_QUALIFIED",
+          "condition": "Pinned candidate implementation/test/document bytes differ, independent verification fails or does not support the hypothesis, or the accurate candidate head lacks required passing gates.",
+          "prohibition": "Keep the candidate unadopted; do not borrow another head status or change PR #1052 owner/gate state through this record."
+        }
+      ],
+      "actions": [
+        "Stop promotion or new integration of this unadopted candidate; retain the original implementation and all original runs.",
+        "Record the actual failing input/evidence/code identities, differences, real check time and reason; send the result to the existing DTL/C owner for a decision.",
+        "If a future authorized isolated trial integration exists, remove only that candidate integration and restore the original version; no formal strategy change is authorized here.",
+        "Retain original 1+64 failure, all rejected/unsupported evidence and old versions. No silent retry, failure deletion, clock backfill or rewriting a previous result. A later attempt requires an explicit new version/evidence decision by the original owner."
+      ],
+      "evaluationThisTask": "contract described only; no helper/oracle/strategy/test executed; no new failure outcome or PR state manufactured",
+      "authorityScope": "this isolated proposal only; does not update PR #1052 owner/gates, factor-shadow registry, formal strategy or acceptance ledger"
+    }
+  },
+  "implementation": {
+    "commit": "dabbbf5632bf24c76b61b1fd2fc5bb1c01bd8e6f",
+    "pullRequest": "https://github.com/solviq87-cpu/v6-stock-system/pull/1052",
+    "moduleExports": [
+      "compareDecimalMean",
+      "strictlyAboveMeans"
+    ],
+    "files": [
+      {
+        "upstreamCommit": "dabbbf5632bf24c76b61b1fd2fc5bb1c01bd8e6f",
+        "upstreamPath": "V6_BO/docs/validation/digital-twin-20261211/STRICT_DECIMAL_MEAN_20261212.md",
+        "upstreamUrl": "https://github.com/solviq87-cpu/v6-stock-system/blob/dabbbf5632bf24c76b61b1fd2fc5bb1c01bd8e6f/V6_BO/docs/validation/digital-twin-20261211/STRICT_DECIMAL_MEAN_20261212.md",
+        "rawBytes": 3209,
+        "rawSha256": "671f6f572e6e9dfb1123368ecebba599767db517cce36440015b90546c0a541b",
+        "priorConnectorReadGitBlob": "790d4b13549039093fbd196516bf2f6204599504",
+        "computedLocalGitBlob": "790d4b13549039093fbd196516bf2f6204599504",
+        "currentCloneHasUpstreamCommitObject": false,
+        "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/strict-decimal-candidate-20261212/source/STRICT_DECIMAL_MEAN_20261212.md.gz",
+        "snapshotSha256": "2d03c4d04f09aa111d9f0a3aeb70432eb908dc60d3f9b73c3969df0d037f19c7",
+        "provenance": "previous read-only connector UTF-8 content; this inert snapshot matches the SHA256 computed locally from that prior read and the Git blob returned by the prior connector read; current Git blob also computed locally, no local dabbb commit-object verification, no external read this task",
+        "executedThisTask": false,
+        "priorReadContentSha256ComputedLocal": "671f6f572e6e9dfb1123368ecebba599767db517cce36440015b90546c0a541b"
+      },
+      {
+        "upstreamCommit": "dabbbf5632bf24c76b61b1fd2fc5bb1c01bd8e6f",
+        "upstreamPath": "V6_BO/docs/validation/digital-twin-20261211/strict-decimal-mean.cjs",
+        "upstreamUrl": "https://github.com/solviq87-cpu/v6-stock-system/blob/dabbbf5632bf24c76b61b1fd2fc5bb1c01bd8e6f/V6_BO/docs/validation/digital-twin-20261211/strict-decimal-mean.cjs",
+        "rawBytes": 2244,
+        "rawSha256": "395edc0e5e431a06b12e8a719a72169db3992252e342b70e0ec2dd1029e328cd",
+        "priorConnectorReadGitBlob": "aef2f87f232d6c116e26809fc8258ea17e520de7",
+        "computedLocalGitBlob": "aef2f87f232d6c116e26809fc8258ea17e520de7",
+        "currentCloneHasUpstreamCommitObject": false,
+        "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/strict-decimal-candidate-20261212/source/strict-decimal-mean.cjs.gz",
+        "snapshotSha256": "b4dee7f9f62da8b11b8f8df31cf6ca1e8bdaa710a3f843da31d5e39ea2711330",
+        "provenance": "previous read-only connector UTF-8 content; this inert snapshot matches the SHA256 computed locally from that prior read and the Git blob returned by the prior connector read; current Git blob also computed locally, no local dabbb commit-object verification, no external read this task",
+        "executedThisTask": false,
+        "priorReadContentSha256ComputedLocal": "395edc0e5e431a06b12e8a719a72169db3992252e342b70e0ec2dd1029e328cd"
+      },
+      {
+        "upstreamCommit": "dabbbf5632bf24c76b61b1fd2fc5bb1c01bd8e6f",
+        "upstreamPath": "V6_BO/tests/dtl-strict-decimal-mean.test.js",
+        "upstreamUrl": "https://github.com/solviq87-cpu/v6-stock-system/blob/dabbbf5632bf24c76b61b1fd2fc5bb1c01bd8e6f/V6_BO/tests/dtl-strict-decimal-mean.test.js",
+        "rawBytes": 4732,
+        "rawSha256": "aab9fb6e8ddf488a85de7a0a955882e594364bddd602ab04a9e9f3a8f8aed175",
+        "priorConnectorReadGitBlob": "9aeccf749884a5514b182d080c0b8ed4862a70ff",
+        "computedLocalGitBlob": "9aeccf749884a5514b182d080c0b8ed4862a70ff",
+        "currentCloneHasUpstreamCommitObject": false,
+        "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/strict-decimal-candidate-20261212/source/dtl-strict-decimal-mean.test.js.gz",
+        "snapshotSha256": "64bad7764cd9b6924eb5766d79f35ef8823cb48614b63f4346f1898ae4a4ecc2",
+        "provenance": "previous read-only connector UTF-8 content; this inert snapshot matches the SHA256 computed locally from that prior read and the Git blob returned by the prior connector read; current Git blob also computed locally, no local dabbb commit-object verification, no external read this task",
+        "executedThisTask": false,
+        "priorReadContentSha256ComputedLocal": "aab9fb6e8ddf488a85de7a0a955882e594364bddd602ab04a9e9f3a8f8aed175"
+      }
+    ],
+    "originalTestCommand": [
+      "node",
+      "--test",
+      "V6_BO/tests/dtl-strict-decimal-mean.test.js"
+    ],
+    "executedThisTask": false,
+    "runtimeIntegration": false,
+    "factorShadowCandidateRegistration": false
+  },
+  "originalFailure": {
+    "caseId": "dtl-ablation500-20261212",
+    "sourceCommit": "e1e85c130e95005e0fed3c1382c8e0f478ba6b6c",
+    "sourceNotice": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7649059240",
+    "symbol": "600000",
+    "provider": "tencent",
+    "priceBasis": "unadjusted",
+    "from": "2024-11-21",
+    "to": "2026-12-11",
+    "predicateDate": "2025-12-22",
+    "comparisonCount": 3132,
+    "differences": 65,
+    "predicateDifferences": 1,
+    "propagatedDifferences": 64,
+    "wholeIndependentVerification": "failed-preserved",
+    "independentCompletedAt": null,
+    "marketEnvironment": "unknown",
+    "evidence": [
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/ABLATION500_20261212.md",
+        "bytes": 3844,
+        "sha256": "da0b6322f9095e7d0a3aac8726d422b88ef5d2f603a38eb3a1edf226804aab4e",
+        "source": "unchanged inherited repository artifact; not recalculated"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212.json",
+        "bytes": 618147,
+        "sha256": "6a86d5eb1611849366bcf48494462b2f211b4dccb3823a9f2aca2666198efce8",
+        "source": "unchanged inherited repository artifact; not recalculated"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212-independent.json",
+        "bytes": 9828,
+        "sha256": "3e23badddf57afd9d4695c00367d42a0397a3cc9d818464a50f6d3b8a38ddfec",
+        "source": "unchanged inherited repository artifact; not recalculated"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212-publication.json",
+        "bytes": 775,
+        "sha256": "75f6f6fbaed5a5ea0a8cb9f54b67adae5f5abe4ed1cf368aa9993d3a42e29e4e",
+        "source": "unchanged inherited repository artifact; not recalculated"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/experiment-failure-source-20261212/plan.json",
+        "bytes": 1425,
+        "sha256": "64e08adb2baf33a069cc60b0a90aa38943447735dc54cf8ed9c158792e78f6f2",
+        "source": "unchanged inherited repository artifact; not recalculated"
+      },
+      {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/experiment-failure-source-20261212/receipt.json",
+        "bytes": 355,
+        "sha256": "fdc0741411da8243f8e864710cd4860c2e1fd6b27fa780a7c10ef7d6710cb238",
+        "source": "unchanged inherited repository artifact; not recalculated"
+      }
+    ],
+    "originalPrivateArtifactBindingsPreviouslyVerified": [
+      {
+        "role": "plan",
+        "bytes": 1425,
+        "sha256": "64e08adb2baf33a069cc60b0a90aa38943447735dc54cf8ed9c158792e78f6f2"
+      },
+      {
+        "role": "result",
+        "bytes": 617216,
+        "sha256": "7a8e7aeee3d507ab4b09e152fe8a38760cfd2e6aa63ea1189e0081f0d702dd34"
+      },
+      {
+        "role": "independent",
+        "bytes": 9828,
+        "sha256": "3e23badddf57afd9d4695c00367d42a0397a3cc9d818464a50f6d3b8a38ddfec"
+      },
+      {
+        "role": "receipt",
+        "bytes": 355,
+        "sha256": "fdc0741411da8243f8e864710cd4860c2e1fd6b27fa780a7c10ef7d6710cb238"
+      }
+    ]
+  },
+  "inheritedEvidence": {
+    "targetedControlCount": 10,
+    "classification": "original synthetic arithmetic controls; inherited author/PR report, not new execution or market evidence",
+    "integerCentGroupsInsideThoseControls": 100,
+    "independentFraction200": "mentioned only by the frozen upstream author document; script/raw log unavailable in these three inherited files; excluded from reused-control count and not a new independent verification",
+    "rawTargetedTestLogIncluded": false,
+    "newOracleRuns": 0,
+    "newTests": 0,
+    "newMarketRuns": 0
+  },
+  "inheritedGateObservation": {
+    "head": "dabbbf5632bf24c76b61b1fd2fc5bb1c01bd8e6f",
+    "browser": "failure",
+    "mergeQualified": false,
+    "source": "previous read-only PR review and current root instruction; not refreshed in this task",
+    "updatesUpstreamState": false,
+    "meaning": "Record does not resolve or bypass the existing unqualified PR gates."
+  },
+  "researchOnly": true,
+  "canTrade": false,
+  "canNotify": false,
+  "canTrain": false,
+  "autoPromotion": false,
+  "productionWeightsChanged": false,
+  "sourceAuthenticityVerified": false,
+  "acceptanceLedgerModified": false,
+  "newExternalRequests": 0,
+  "newFees": 0
+}

@@ -1,0 +1,37 @@
+{
+  "scope": "原第11/12批登记层与组成成果独立只读审核",
+  "sourceBeforeFinalMetadata": "df80bb67d400a5ccb4dfe030d10bf98a6c46e060",
+  "originalItems": 80,
+  "originalConditions": 452,
+  "acceptedConditions": 267,
+  "wholeItems": 20,
+  "registrationReview": {
+    "reviewer": "dtl_calendar_review",
+    "newConditions": [
+      20,
+      6
+    ],
+    "uniqueBoundFiles": 30,
+    "original452WordsAndTitlesUnchanged": true,
+    "parentAuditChainMatched": true,
+    "oldAudits1to10Unchanged": true,
+    "result": "no blocking finding"
+  },
+  "componentReviews": [
+    {
+      "reviewer": "dtl_next_review",
+      "scope": "13 old controls/native positive5000, volume saved observations, coherent56sixfields",
+      "result": "supports bounded signoff;36h remains unaccepted"
+    },
+    {
+      "reviewer": "dtl_remaining_acceptance",
+      "scope": "new70.a/b,61.f,24.b/g/i/k/l actual single run trace,source and raw bindings",
+      "result": "supports bounded component compound research"
+    }
+  ],
+  "newSyntheticExperimentRuns": 1,
+  "oldExperimentReruns": 0,
+  "newMarketComputations": 0,
+  "newTests": 0,
+  "productionActions": 0
+}

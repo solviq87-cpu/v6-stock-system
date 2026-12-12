@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "runId": "baseline",
+  "sourceCommit": "ddee8a96d582b187c9d0739389e9cd9e95cbcf5c",
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-plan.json",
+      "bytes": 474575,
+      "sha256": "5cb88deee490d3d98da847e4d0ee4729595ec362ace1a46a1f7ef54d294d5460"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-result.json",
+      "bytes": 30244,
+      "sha256": "b36dd7cb78bf2e7d3d0793744b7689c514ae292d6b7a232fb3250081758e8007"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline.stdout.log",
+      "bytes": 15619,
+      "sha256": "6ffc54c93b1b6ba4deda1bae0e7724fab08d66fd6afac77678d11a62381598f9"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline.md",
+      "bytes": 3304,
+      "sha256": "407be2a24a38d7bdd7519a1d780f03e93f717920b06bf24a6d21b2c957f5a13f"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault.py",
+      "bytes": 14511,
+      "sha256": "0b916674141b7884e00636ff278031d0099016b3f1a24454ecc88954c67041a1"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-child.cjs",
+      "bytes": 18787,
+      "sha256": "908fe922c7783a21432b01852ed4f5b91474c0ee47b0c5c64cc45d25770377b7"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-preload.cjs",
+      "bytes": 4843,
+      "sha256": "1c3e08069b8c445ec6954c1e5e5e54d4834f0f3136787d169e0a181cd189e43a"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-netns.py",
+      "bytes": 1132,
+      "sha256": "768deab6316dee151a2111275f833f45dced95da52da272ca74e94c4a18ba908"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-preload.cjs",
+      "bytes": 5399,
+      "sha256": "0cebb9c56c25745b650f771c4aae5dcfc27dc2d35553be3564d1c7889d90a2d4"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/scan-pressure.cjs",
+      "bytes": 15225,
+      "sha256": "c67b8f0d8d8b646b1d83682534fba0a468efb18c210187a0eb81b676c07db444"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-preload.diff",
+      "bytes": 11064,
+      "sha256": "8e3ef8c325a8391fafabf26ed2728c1062e01665a35547f33107b826c44ab5bf"
+    }
+  ],
+  "actualState": "passed-limited-five-fault-overlap",
+  "exitCode": 0,
+  "businessRetries": 0,
+  "privateArchiveCount": 28,
+  "canTrade": false,
+  "canNotify": false,
+  "productionChanged": false,
+  "newFees": 0
+}
