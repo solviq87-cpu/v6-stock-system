@@ -27,3 +27,5 @@ node --max-old-space-size=256 V6_BO/docs/validation/digital-twin-20261211/sessio
 本批已在准确源码 `4c4e2712a388e92260997fc13575bfeac5e69ad0` 执行一次：Node22.23.5、原内核断外连、V8 old-space256MiB、总30秒边界。准确HEAD源码校验exit0；8/8控制通过，0skip；一组19帧原consumer演练exit0，6次原session变化、12次调度观测、同boot1次、transport0。源码与计划/输入在运行前以O_EXCL保存，运行后源字节未变；[原始证据manifest](session-clock-control-20261212/manifest.json)绑定逐字gzip日志、退出回执及原计划。最初计划误把首帧关闭状态计作事件，已在任何执行前依据原syncMarketSession源码另存勘误，原计划未覆盖。
 
 附带全仓API依赖静态审计被本批每进程CPU5秒上限终止（SIGKILL/exit -9），stdout/stderr为空，**本轮该静态审计没有结论，不记通过**；终止原回执一并保留，无重跑/放宽/豁免。它不是控制或演练的业务失败，也不能以本批8项替代全仓CI、浏览器或API依赖门禁。原guard覆盖本工具的规则未改；后续仍交统一owner在准确组合头核原门禁。
+
+独审另发现throw原值为0/null/undefined/false时，旧实现把fault真值兼作失败标识，会错误显示failed=false并允许resume。后续最小修复以独立hasFault布尔记录终止状态，原抛出值逐字保留。仅新增一类边界控制：同步/异步分别抛出0、null、undefined、false、空字符串及NaN，验证相同值重抛、暂停/失败状态、拒绝resume/变速/追加timer/推进、后续timer不执行。该新增控制在旧实现真实exit1、修复后1/1 exit0、0skip；[原始负控与修复证据](session-clock-falsy-20261212/manifest.json)包含运行前源hash、准确命令、原输出和退出回执。没有重复原8项、19帧演练或全仓API扫描，也未把160e的HEAD校验写成新修订校验。上述4c4e/160e原结果及资源失败保持原身份。

@@ -62,3 +62,16 @@ test('DTL synchronous and async timer failures are surfaced without unhandled re
   assert.equal(c.status().paused,true);assert.equal(c.status().virtualAt,START_AT+10);assert.equal(c.status().failed,true);
  }
 });
+test('DTL falsy thrown values remain terminal faults without losing their original value',async()=>{
+ async function rejectedExactly(fn,value){let rejected=false;try{await fn();}catch(error){rejected=true;assert.ok(Object.is(error,value));}assert.equal(rejected,true);}
+ function threwExactly(fn,value){let threw=false;try{fn();}catch(error){threw=true;assert.ok(Object.is(error,value));}assert.equal(threw,true);}
+ for(const asynchronous of [false,true])for(const value of [0,null,undefined,false,'',NaN]){
+  const c=createHistoryClock({startAt:START_AT});let laterCalls=0;
+  c.setTimeout(asynchronous?async()=>{throw value;}:()=>{throw value;},10);
+  c.setTimeout(()=>laterCalls++,15);
+  await rejectedExactly(()=>c.advanceBy(20),value);
+  assert.equal(c.status().failed,true);assert.equal(c.status().paused,true);assert.equal(c.status().virtualAt,START_AT+10);
+  threwExactly(()=>c.resume(),value);threwExactly(()=>c.setSpeed(4),value);threwExactly(()=>c.setTimeout(()=>{},0),value);
+  await rejectedExactly(()=>c.advanceBy(20),value);assert.equal(laterCalls,0);assert.equal(c.status().virtualAt,START_AT+10);
+ }
+});

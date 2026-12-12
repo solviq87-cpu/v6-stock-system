@@ -12,11 +12,11 @@ function integer(value,min,max,code){
 function createHistoryClock({startAt,maxCallbacks=10000,maxTimers=10000,maxFrames=1000}={}){
  integer(startAt,0,8640000000000000,'DTL_EXPLICIT_HISTORY_CLOCK_REQUIRED');
  integer(maxCallbacks,1,50000,'DTL_CLOCK_LIMIT');integer(maxTimers,1,10000,'DTL_CLOCK_LIMIT');integer(maxFrames,1,10000,'DTL_CLOCK_LIMIT');
- let now=startAt,speed=1,paused=false,busy=false,closed=false,fault=null,nextId=0,frames=0,callbacks=0;
+ let now=startAt,speed=1,paused=false,busy=false,closed=false,hasFault=false,fault=null,nextId=0,frames=0,callbacks=0;
  const timers=new Map(),errors=[];
- const usable=()=>{if(closed)throw Error('DTL_CLOCK_CLOSED');if(fault)throw fault;};
+ const usable=()=>{if(closed)throw Error('DTL_CLOCK_CLOSED');if(hasFault)throw fault;};
  const mutable=()=>{usable();if(busy)throw Error('DTL_CLOCK_BUSY');};
- const fail=error=>{fault=error;paused=true;throw error;};
+ const fail=error=>{hasFault=true;fault=error;paused=true;throw error;};
  async function flush(){for(let i=0;i<60;i++)await Promise.resolve();if(errors.length)throw errors[0];}
  class ClockDate extends Date{
   constructor(...args){super(...(args.length?args:[now]));}
@@ -29,7 +29,7 @@ function createHistoryClock({startAt,maxCallbacks=10000,maxTimers=10000,maxFrame
   const at=integer(now+delay,now,8640000000000000,'DTL_CLOCK_RANGE'),id=++nextId;
   timers.set(id,{at,fn});return id;
  }
- function status(){return {virtualAt:now,paused,speed,busy,closed,failed:!!fault,pendingTimers:timers.size,frames,callbacks};}
+ function status(){return {virtualAt:now,paused,speed,busy,closed,failed:hasFault,pendingTimers:timers.size,frames,callbacks};}
  async function advanceBy(driverElapsedMs){
   mutable();integer(driverElapsedMs,0,86400000,'DTL_DRIVER_ELAPSED');
   if(frames>=maxFrames)return fail(Error('DTL_FRAME_LIMIT'));
