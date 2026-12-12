@@ -1,0 +1,10 @@
+{
+  "kind": "isolated-synthetic-negative-control",
+  "code": "600000",
+  "day": "2026-12-11",
+  "serverBlob": "e12564352ea2ea09fb5f6d9538d1507baba9cfa0",
+  "staleThreeRows": 300,
+  "staleFiveDayFallback": 99,
+  "currentDayObserved": false,
+  "productionTest": false
+}
