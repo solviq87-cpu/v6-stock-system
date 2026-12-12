@@ -865,6 +865,36 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/manifest.json",
       "summary": "原CI3个前端传播隔离通过；整job9失败保留，不签整体绿",
       "testedVersion": "b97dd734d4c4a6afd09b7fa57ef343f7f6568026"
+    },
+    {
+      "id": "E-SESSION-CLOCK-CONTROL-20261212",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-control-20261212/manifest.json",
+      "kind": "原consumer合成历史会话时间控制/实际原件索引",
+      "summary": "准确4c4e原8控制/19帧一次通过、boot1/6变化/12调度/transport0；API审计CPU5秒终止exit-9无结论保留，非当前全量门禁。"
+    },
+    {
+      "id": "E-SESSION-CLOCK-FALSY-20261212",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-falsy-20261212/manifest.json",
+      "kind": "新增一类falsy终止状态边界红绿原件",
+      "summary": "6个falsy值×同步/异步，仅新增一类before1失败→after1通过；独立hasFault保原值，after源字节由plan/manifest固定，原8控制/19帧/全API不重复。"
+    },
+    {
+      "id": "E-THREE-WORKLOADS-RESULT-20261212",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/three-workloads-baseline-result.json",
+      "kind": "一次人工行情解析/原paper/知识并发实际结果",
+      "summary": "806源32原parse/validate/analyze、65signal/0orders、D/S/K12/12/12；16完整quote与双worker任务相交，原预算第三拒绝、最终0；非真实市场或正式caller。"
+    },
+    {
+      "id": "E-THREE-WORKLOADS-RUN-20261212",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/three-workloads-baseline-run-receipt.json",
+      "kind": "一次三负载原命令/日志/工具绑定回执",
+      "summary": "exit0/无retry；child观测3.562秒、退出后取证0.0758秒分开；80私有原件仅本地包，无服务解包或跨机认证。"
+    },
+    {
+      "id": "E-THREE-WORKLOADS-READOUT-20261212",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/THREE_WORKLOADS_READOUT.md",
+      "kind": "真实原组件并发有限研究中文解释",
+      "summary": "原共享预算research256+learning192及CPU/RSS分口径；启动barrier不是工作量，无空载对照，不认证纯算法成本、净延迟或生产SLA。"
     }
   ],
   "knownData": [
@@ -1621,15 +1651,13 @@
       "originalNumber": "03",
       "title": "虚拟时间系统",
       "owner": "DTL（隔离实验）",
-      "taskState": "执行中",
-      "engineeringStatus": "按各自原文字及已有实际证据核证；本批10独立验收条件03.a,03.b,03.c,03.d,03.e,03.g,03.m，不附加其他编号的独立前提。",
-      "experimentStatus": "原03/08/69新增4×100合成方法验证：2015/2035×UTC/Shanghai与旧up100 input/projection/counts/bar身份4/4一致，OS/父时钟未改；非盘中/全系统回放",
+      "taskState": "实际验收通过",
+      "engineeringStatus": "本编号全部自身原条件已核齐；第14批新增03.h,03.i,03.j，仅按各自实际原consumer/组件及有限适用范围验收，不追加其他编号前提。",
+      "experimentStatus": "原阶段/逐日/指定时刻证据保留；新controller准确4c4e执行8控制与19帧一次，boot1/6session变化/12调度/transport0；falsy缺陷新增一类旧红1→新绿1，未重跑原8/19。原API静态审计CPU5秒SIGKILL/exit-9无结论保留，不借本组签全仓门禁。",
       "dataStatus": {
-        "status": "该固定合成入口时钟隔离可验证；真实全链虚拟时间未覆盖",
-        "scope": "NOW固定2026-11-04 15:00+08、100×61合成自然日bar；两个ambient时刻/两个时区",
-        "missing": [
-          "六交易阶段/暂停继续加速/分钟回放等整条能力未完整实证"
-        ],
+        "status": "13个自身条件齐备；已证显式人工历史会话与原consumer的frame/阶段边界控制。",
+        "scope": "暂停/继续/1–64倍率、阶段/逐日/指定回放及原时钟门禁分开保留；不认证真实分钟行情、全系统虚拟时钟、任意同步函数抢占或生产策略效果。",
+        "missing": [],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -1712,7 +1740,9 @@
         "E-NATIVE-CLOCK-REPORT",
         "E-CLOCK-REVIEW",
         "E-C-NATIVE-ADMISSION-FIX",
-        "E-C-NATIVE-ADMISSION-BOUNDARY"
+        "E-C-NATIVE-ADMISSION-BOUNDARY",
+        "E-SESSION-CLOCK-CONTROL-20261212",
+        "E-SESSION-CLOCK-FALSY-20261212"
       ],
       "knownLimits": [
         "现有交易日/阶段辅助与历史now参数可复用；D06暂停仅同步回放执行前，不是任意盘中断点、加速或全系统虚拟时钟。",
@@ -1720,7 +1750,7 @@
         "独立native日线入口另发现5个质量/修订准入反例，不能由ambient投影一致宣称全系统历史数据隔离已完成。",
         "原9组/5反例是原旧版本真实记录，继续保留；C后续质量/修订闸修复不认证全系统快照、sourceObservation闭包或策略效果。"
       ],
-      "nextExecutable": "复用此时钟隔离证据；继续原03未覆盖的阶段推进/暂停/指定回放，避免重复已完成四case。",
+      "nextExecutable": "本编号按自身条件收口；沿原C/QS/D/OPS职责交付和必要版本回归，保留所有旧失败及未知，不重复已充分实验，不把有限工程能力扩为其他编号市场/生产认证。",
       "acceptanceConditions": [
         {
           "id": "03.a",
@@ -1858,20 +1888,32 @@
         {
           "id": "03.h",
           "requirement": "按适用范围暂停",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-SESSION-CLOCK-CONTROL-20261212",
+            "E-SESSION-CLOCK-FALSY-20261212"
+          ],
+          "proofLimit": "原历史会话controller在frame/阶段边界pause冻结虚拟游标及到期timer，暂停期间driver elapsed不积压；准确4c4e原8控制和19帧一次演练保留。新增falsy终止状态仅一类旧红1→新绿1，独立hasFault保原抛出值并拒继续；未重跑原8/19，不冒任意同步函数抢占或全系统暂停。"
         },
         {
           "id": "03.i",
           "requirement": "按适用范围继续",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-SESSION-CLOCK-CONTROL-20261212",
+            "E-SESSION-CLOCK-FALSY-20261212"
+          ],
+          "proofLimit": "原controller resume沿同一虚拟游标/timer队列继续，原consumer boot1次，19帧顺序得到竞价/间歇/早盘/午休/午后/收盘6次变化及12次调度观测；暂停elapsed不补积压。签这些frame/阶段边界继续能力，新增falsy失败状态仍拒resume；不冒真实行情或正式策略自然闭环。"
         },
         {
           "id": "03.j",
           "requirement": "按适用范围加速",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-SESSION-CLOCK-CONTROL-20261212",
+            "E-SESSION-CLOCK-FALSY-20261212"
+          ],
+          "proofLimit": "原1/4/64整数倍率以显式driver elapsed推进历史虚拟时钟，实际经过中间timer/阶段；原控制比较1倍与4倍同终点完整事件/调度序列并核等elapsed游标差。签有界原consumer倍率能力，不改既有虚拟到期时点，不借现实墙钟或真实分钟数据冒市场效果；原全API审计CPU5秒SIGKILL/exit-9无结论保留。"
         },
         {
           "id": "03.k",
@@ -1914,7 +1956,28 @@
           "proofLimit": "原CI9469–9472未来取得/可知/修订时钟使历史当日picks0，后日才可准入，并核确定性订单。scanner明确夹具替身；签原raw时钟门禁及paper-replay订单路径，不冒全部原生策略无泄漏。"
         }
       ],
-      "wholeItemAccepted": false
+      "wholeItemAccepted": true,
+      "history": [
+        {
+          "recordedAt": "2026-12-12T15:21:51.171215+00:00",
+          "reason": "第14批按原自身条件收口，旧current维度原值保留，旧audit/条件evidence/proofLimit不回写。",
+          "priorMetadata": {
+            "taskState": "执行中",
+            "engineeringStatus": "按各自原文字及已有实际证据核证；本批10独立验收条件03.a,03.b,03.c,03.d,03.e,03.g,03.m，不附加其他编号的独立前提。",
+            "experimentStatus": "原03/08/69新增4×100合成方法验证：2015/2035×UTC/Shanghai与旧up100 input/projection/counts/bar身份4/4一致，OS/父时钟未改；非盘中/全系统回放",
+            "dataStatus": {
+              "status": "该固定合成入口时钟隔离可验证；真实全链虚拟时间未覆盖",
+              "scope": "NOW固定2026-11-04 15:00+08、100×61合成自然日bar；两个ambient时刻/两个时区",
+              "missing": [
+                "六交易阶段/暂停继续加速/分钟回放等整条能力未完整实证"
+              ],
+              "blocksAll80": false
+            },
+            "nextExecutable": "复用此时钟隔离证据；继续原03未覆盖的阶段推进/暂停/指定回放，避免重复已完成四case。",
+            "wholeItemAccepted": false
+          }
+        }
+      ]
     },
     {
       "id": 4,
@@ -9379,15 +9442,13 @@
       "originalNumber": "66",
       "title": "后台任务资源竞争实验",
       "owner": "DTL（隔离实验）",
-      "taskState": "执行中",
-      "engineeringStatus": "按各自原文字及已有实际证据核证；本批13独立验收条件66.b,66.e，不附加其他编号的独立前提。",
-      "experimentStatus": "未有行情、scan、历史回测、学习、通知、保存全部实际竞争同场；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。",
+      "taskState": "实际验收通过",
+      "engineeringStatus": "本编号全部自身原条件已核齐；第14批新增66.a,66.c,66.d，仅按各自实际原consumer/组件及有限适用范围验收，不追加其他编号前提。",
+      "experimentStatus": "原b/e/f/g隔离扫描、通知、保存和核心HTTP证据分别保留；新增一次32原行情解析、6股×96bar原paper回放65signals/0orders、原D/S/K12/12/12，16完整quote与双worker任务同窗。原2槽448MiB、第三拒绝、最终0；无空载对照，不量化净延迟或生产SLA。",
       "dataStatus": {
-        "status": "限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围",
-        "scope": "d135固定648f只读实核：可独立有界同场补证，不需分钟；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据；原1688源/1684私有副本绑定，非最新生产版本或真实行情。",
-        "missing": [
-          "同一运行各业务真实重叠、busy/恢复、资源/输出身份回执"
-        ],
+        "status": "7个自身条件齐备；各原组件/人工场景按自身范围核证，不要求全部业务在同一轮。",
+        "scope": "32行情parse/validate/analyze、原paper与知识积累/消费及既有扫描/通知/保存/核心隔离；真实市场、正式caller统一接线和生产SLA仍未认证。",
+        "missing": [],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -9430,22 +9491,28 @@
         "E-REMAINING-AUDIT",
         "E-REMAINING-AUDIT-DATA",
         "E-COMPOUND-WORKER",
-        "E-COMPOUND-WORKER-REVIEW"
+        "E-COMPOUND-WORKER-REVIEW",
+        "E-THREE-WORKLOADS-RESULT-20261212",
+        "E-THREE-WORKLOADS-RUN-20261212",
+        "E-THREE-WORKLOADS-READOUT-20261212"
       ],
       "knownLimits": [
         "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。",
         "原B31两种历史协议身份分开；held worker非CPU洪峰、声明old-generation预算非RSS预留；未证生产SLA或所有行情/扫描/回测/学习/通知/存储同场竞争",
         "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
       ],
-      "nextExecutable": "复用本次真实重叠与旧失败，不重跑同组；对本原条款尚未覆盖的行情/扫描/学习/通知/源失效等实际接口明确范围后补证，不把本三路径扩签全系统。",
+      "nextExecutable": "本编号按自身条件收口；沿原C/QS/D/OPS职责交付和必要版本回归，保留所有旧失败及未知，不重复已充分实验，不把有限工程能力扩为其他编号市场/生产认证。",
       "acceptanceConditions": [
         {
           "id": "66.a",
           "requirement": "研究实时行情之间资源竞争",
-          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "verification": "已验收",
           "evidence": [
-            "E-RESOURCE-INHERITANCE"
-          ]
+            "E-THREE-WORKLOADS-RESULT-20261212",
+            "E-THREE-WORKLOADS-RUN-20261212",
+            "E-THREE-WORKLOADS-READOUT-20261212"
+          ],
+          "proofLimit": "原32次localhost人工Tencent格式wire实际经过parse→validateSnapshot→analyze，手转股1000→100000，单来源始终insufficient/canTrade=false。16次完整quote操作位于两个worker实际任务区间内；签行情解析与后台工作竞争研究，未跑sync/供应商，不冒正式caller接线、纯parser成本或生产SLA。"
         },
         {
           "id": "66.b",
@@ -9459,18 +9526,24 @@
         {
           "id": "66.c",
           "requirement": "研究历史回测之间资源竞争",
-          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "verification": "已验收",
           "evidence": [
-            "E-RESOURCE-INHERITANCE"
-          ]
+            "E-THREE-WORKLOADS-RESULT-20261212",
+            "E-THREE-WORKLOADS-RUN-20261212",
+            "E-THREE-WORKLOADS-READOUT-20261212"
+          ],
+          "proofLimit": "原replayPaperAccount一次6股×96人工自然日bar，原默认扫描/费用/风险保留，65条signal/65条equity、0订单/0成交，原provenance和账户对账通过；实际线程CPU为正并与知识及16次quote操作重叠。签有限历史回放资源研究，不以0订单否认调用，也不冒真实收益/正式日历或净延迟因果。"
         },
         {
           "id": "66.d",
           "requirement": "研究学习任务之间资源竞争",
-          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "verification": "已验收",
           "evidence": [
-            "E-RESOURCE-INHERITANCE"
-          ]
+            "E-THREE-WORKLOADS-RESULT-20261212",
+            "E-THREE-WORKLOADS-RUN-20261212",
+            "E-THREE-WORKLOADS-READOUT-20261212"
+          ],
+          "proofLimit": "12份未改原合成fixture经原D.buildWorkspaceDecision→S.appendEvent→K.saveKnowledge/readKnowledgeForDecision，实际12判断/12知识登记/12有效消费、24事件，每消费保4反证；训练/自动晋级0。原research256+learning192共448MiB占2槽，第三准入拒绝、最终active0；barrier/准入探测不算负载，人工角色映射不冒正式caller或市场学习效果。"
         },
         {
           "id": "66.e",
@@ -9500,8 +9573,29 @@
           "proofLimit": "原CI15288→15591实际4CPU因子job、16核心/3高级读取，requestFailures0/riskAdmitted3；15289→15592 full-service两held占槽/六optional拒绝、HTTP入口/风险独立槽及释放恢复。签低优先级准入与核心HTTP隔离，held不冒CPU，不认证全部实时SLA。"
         }
       ],
-      "wholeItemAccepted": false,
-      "continuationOwnerDependencies": []
+      "wholeItemAccepted": true,
+      "continuationOwnerDependencies": [],
+      "history": [
+        {
+          "recordedAt": "2026-12-12T15:21:51.171215+00:00",
+          "reason": "第14批按原自身条件收口，旧current维度原值保留，旧audit/条件evidence/proofLimit不回写。",
+          "priorMetadata": {
+            "taskState": "执行中",
+            "engineeringStatus": "按各自原文字及已有实际证据核证；本批13独立验收条件66.b,66.e，不附加其他编号的独立前提。",
+            "experimentStatus": "未有行情、scan、历史回测、学习、通知、保存全部实际竞争同场；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。",
+            "dataStatus": {
+              "status": "限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围",
+              "scope": "d135固定648f只读实核：可独立有界同场补证，不需分钟；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据；原1688源/1684私有副本绑定，非最新生产版本或真实行情。",
+              "missing": [
+                "同一运行各业务真实重叠、busy/恢复、资源/输出身份回执"
+              ],
+              "blocksAll80": false
+            },
+            "nextExecutable": "复用本次真实重叠与旧失败，不重跑同组；对本原条款尚未覆盖的行情/扫描/学习/通知/源失效等实际接口明确范围后补证，不把本三路径扩签全系统。",
+            "wholeItemAccepted": false
+          }
+        }
+      ]
     },
     {
       "id": 67,
@@ -17726,6 +17820,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch13-20261212/audit.json",
       "sha256": "cf8ee0fa35c6d88122f819c4a0527041df6a41498e2cf9c17a392994d80d9ad9",
       "newConditionCount": 7
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch14-20261212/audit.json",
+      "sha256": "fc128769026df89086b0b54e214ec628590d1ffc55ed959d2a9ea1555cafdb16",
+      "newConditionCount": 6
     }
   ]
 }
