@@ -18,6 +18,7 @@ const {validateSourceCommit}=require('./daily-archive-study.cjs');
 const observations=require(path.join(core,'stock-observation-store'));
 const workspace=require(path.join(core,'research-workspace'));
 const knowledgeIndex=require(path.join(core,'research-knowledge-index'));
+const {sourceObservation}=require(path.join(core,'native-strategy-experiment'));
 const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const json=value=>JSON.stringify(store.canonical(value),null,2)+'\n';
 const policy={localOnly:true,rejectPublic:true,requireMode600:true,maxBytes:30*1024*1024};
@@ -48,6 +49,8 @@ function planAt(root){
 // CLI identity includes the new caller and original archive/scheduler/writers,
 // as well as the bounded source corpus checked by the original daily driver.
 function validateMonitorSource(sourceCommit){
+ if(process.env.V6_SOURCE_COMMIT!==undefined&&process.env.V6_SOURCE_COMMIT!==''&&process.env.V6_SOURCE_COMMIT!==sourceCommit)
+  throw Error('V6_SOURCE_COMMIT与固定实际源码不一致');
  validateSourceCommit(sourceCommit);
  const root=path.resolve(__dirname,'../../../..');
  const git=args=>execFileSync('git',args,{cwd:root,stdio:['ignore','pipe','ignore'],maxBuffer:4*1024*1024});
@@ -85,7 +88,8 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
  const dep={runHistoryTick:backfill.runHistoryTick,readHistoryStatus:backfill.readHistoryStatus,
   readEvents:store.readEvents,consumeHistory:history.consumeHistory,makeOperations,createResearchOpsServer,
   retainStockObservation:observations.retainStockObservation,readObservedStock:observations.readObservedStock,
-  saveObservation:workspace.saveObservation,saveKnowledge:knowledgeIndex.saveKnowledge,codeVersion:workspace.codeVersion,...dependencies};
+  saveObservation:workspace.saveObservation,saveKnowledge:knowledgeIndex.saveKnowledge,codeVersion:workspace.codeVersion,
+  sourceObservation,...dependencies};
  let ops;
  try{
   const config=planAt(archive);
@@ -115,10 +119,6 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
   const bytes=fileBytes(current);
   if(sha(bytes)!==publication.datasetHash)throw Error('知识输入不再对应已验证dataset');
   const dataset=JSON.parse(bytes),config=planAt(archive),symbols=selectedKnowledge??config.symbols;
-  // Original observation identities retain at most 500 cumulative bars.
-  // Keep each exact dataset in its own explicit original-store partition;
-  // tomorrow's rolling window never erases an earlier observation.
-  const observedPartition=privateDirectory(path.join(observationRoot,publication.datasetHash),true);
   if(symbols.some(s=>!config.symbols.includes(s)))throw Error('知识范围不属于当前整组');
   const beforeCommit=()=>{
    sourceGuard();privateDirectory(observationRoot);privateDirectory(workspaceRoot);
@@ -130,57 +130,85 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
   };
   const result={status:'completed',processed:0,reused:0,skippedExistingCoverage:0,skippedByScope:config.symbols.length-symbols.length,
    scope:{mode:selectedKnowledge?'explicit-source-coverage-subset':'entire-validated-group',symbols,groupSymbols:config.symbols,
-    priorWorkspaceCoverageVerified:false},rows:[],...FLAGS,canTrain:false};
+    priorWorkspaceCoverageVerified:false},capacity:{workspaceEvents:2000,knowledgeRecords:500,
+     workspaceBytes:128*1024*1024,workspaceEventBytes:2*1024*1024,policy:'backpressure-preserve-old-no-unlimited-retention',
+     normalEventsPerSecurity:6,fourSecurityGroupsBeforeOtherEvents:83},
+   rows:[],...FLAGS,canTrain:false};
+  const version={publicCorpus:dep.sourceObservation().fingerprint,callerSha256:sha(fs.readFileSync(__filename)),
+   workspace:dep.codeVersion().fingerprint};
   for(const symbol of symbols){
-   const identity={mode:'dtl-post-receipt-knowledge-v1',datasetHash:publication.datasetHash,symbol,codeVersion:dep.codeVersion(),sourceCommit};
+   const input=dataset.stocks.find(s=>s.symbol===symbol),security=dataset.archiveMonitor.securities.find(s=>s.symbol===symbol);
+   if(!input||!security)throw Error('知识范围缺少已验证证券');
+   // The case names ONE security's exact evidence and actual implementation
+   // bytes. Group refreshes and documentation-only commits do not rename it.
+   const identity={mode:'dtl-post-receipt-knowledge-v2',symbol,provider:dataset.provider,priceBasis:input.priceBasis,
+    projectionHash:security.projectionHash,seriesHead:security.seriesHead,calendarHash:security.calendarHash,
+    consumerHash:security.consumerHash,stockHash:store.digest(input),version};
    const id=store.digest(identity),analysisId='ak_a_'+id,kId='ak_k_'+id;
+   const observedPartition=privateDirectory(path.join(observationRoot,id),true);
    const ids={start:'ak_s_'+id,observation:'ak_o_'+id,analysisAttempt:'ak_aa_'+id,knowledgeAttempt:'ak_ka_'+id,blocked:'ak_b_'+id};
    const read=()=>store.readEvents(workspaceRoot);
-   const mark=(phase,value={})=>store.appendEvent(workspaceRoot,'diagnostic',
-    {mode:'dtl-post-receipt-knowledge-v1',phase,identity,asOf:Date.now(),...value,...FLAGS,canTrain:false},
-    {requestId:ids[phase],beforeCommit});
+   const mark=(phase,value={})=>{
+    const prior=read().find(e=>e.requestId===ids[phase]);
+    if(prior){
+     if(prior.kind!=='diagnostic'||prior.data.phase!==phase||store.digest(prior.data.identity)!==store.digest(identity))
+      throw Error('知识预留与固定案例不一致');
+     return prior;
+    }
+    return store.appendEvent(workspaceRoot,'diagnostic',
+     {mode:'dtl-post-receipt-knowledge-v2',phase,identity,sourceCommit,groupDatasetHash:publication.datasetHash,
+      asOf:Date.now(),...value,...FLAGS,canTrain:false},{requestId:ids[phase],beforeCommit});
+   };
    try{
     let events=read(),existing=events.find(e=>e.requestId===kId);
+    let analysis=events.find(e=>e.requestId===analysisId);
     if(existing){
+     const observed=dep.readObservedStock(observedPartition,symbol,{provider:dataset.provider,priceBasis:'unadjusted'});
+     if(!analysis||observed.stock?.bars[0]?.provenance?.caseId!==id||
+        !observed.observations.some(r=>r.observationHash===analysis.data.observationHash))
+      throw Error('已保存知识的原观察链缺失或不匹配');
      const row=knowledgeIndex.readKnowledgeIndex(workspaceRoot,{symbol}).rows.find(r=>r.recordId===existing.hash);
      if(!row)throw Error('已保存知识无法由原索引读取');
-     result.reused++;result.skippedExistingCoverage++;result.rows.push({symbol,status:'reused',recordId:row.recordId,knowledgeStatus:row.status});continue;
+     result.reused++;result.skippedExistingCoverage++;result.rows.push({symbol,caseId:id,status:'reused',recordId:row.recordId,knowledgeStatus:row.status});continue;
     }
-    let analysis=events.find(e=>e.requestId===analysisId);
     const blocked=events.find(e=>e.requestId===ids.blocked);
-    if(blocked||events.some(e=>e.requestId===ids.knowledgeAttempt)||
-       !analysis&&events.some(e=>e.requestId===ids.analysisAttempt)){
-     result.status='partial-or-blocked';result.rows.push({symbol,status:'blocked-needs-new-input'});continue;
+    if(blocked){
+     result.status='partial-or-blocked';result.rows.push({symbol,caseId:id,status:'blocked-needs-new-input'});continue;
     }
     if(!analysis){
      let checkpoint=events.find(e=>e.requestId===ids.observation);
      if(!checkpoint){
-      if(events.some(e=>e.requestId===ids.start)){
-       result.status='partial-or-blocked';result.rows.push({symbol,status:'interrupted-observation-needs-new-input'});continue;
-      }
       mark('start',{datasetAvailableAt:dataset.archiveMonitor.availableAt,sourceObservedAt:dataset.stocks.find(s=>s.symbol===symbol)?.observedAt,
        knowledgeScope:result.scope});
-      const input=dataset.stocks.find(s=>s.symbol===symbol);
-      if(!input)throw Error('知识范围缺少已验证证券');
       // This is a NEW local observation, never an earlier causal decision.
       // Preserve every upstream clock and archive reference in provenance.
       const stock={symbol,provider:dataset.provider,source:dataset.provider,priceBasis:'unadjusted',
-       bars:input.bars.map(b=>({...Object.fromEntries(['date','open','high','low','close','volume','amount','priceBasis']
+       bars:input.bars.map((b,i)=>({...Object.fromEntries(['date','open','high','low','close','volume','amount','priceBasis']
         .filter(k=>b[k]!==undefined).map(k=>[k,b[k]])),provenance:{knownAt:b.knownAt,retrievedAt:b.retrievedAt,
-         archiveHash:b.archiveLineage.archiveHash,rawHash:b.archiveLineage.rawHash,recordedAt:b.archiveLineage.recordedAt}}))};
-      const retained=dep.retainStockObservation(observedPartition,{stock,observedAt:Date.now(),
-       context:{...identity,classification:'post-receipt-research-not-historical-decision',sourceObservedAt:input.observedAt,
+         archiveHash:b.archiveLineage.archiveHash,rawHash:b.archiveLineage.rawHash,recordedAt:b.archiveLineage.recordedAt,...(!i?{caseId:id}:{})}}))};
+      // A verified original-store read proves whether an atomic commit exists.
+      // Reuse the matching observation after a crash before its workspace hint.
+      let stored=dep.readObservedStock(observedPartition,symbol,{provider:dataset.provider,priceBasis:'unadjusted'});
+      if(stored.stock){
+       if(stored.stock.bars.length!==stock.bars.length||stock.bars.some((b,i)=>
+         Object.keys(b).some(k=>store.digest(b[k])!==store.digest(stored.stock.bars[i][k]))))
+        throw Error('原观察链不属于当前固定来源案例');
+      }else{
+       dep.retainStockObservation(observedPartition,{stock,observedAt:Date.now(),
+       context:{identity,sourceCommit,groupDatasetHash:publication.datasetHash,classification:'post-receipt-research-not-historical-decision',sourceObservedAt:input.observedAt,
         datasetAvailableAt:dataset.archiveMonitor.availableAt,training:false}},()=>{
          if(beforeCommit()!==true)throw Object.assign(Error('当前知识来源授权已变化'),{code:'WORKSPACE_AUTHORIZATION'});
         });
-      const stored=dep.readObservedStock(observedPartition,symbol,{provider:dataset.provider,priceBasis:'unadjusted'});
-      const ref=stored.observations.find(r=>r.observationHash===retained.observationHash);
+       stored=dep.readObservedStock(observedPartition,symbol,{provider:dataset.provider,priceBasis:'unadjusted'});
+      }
+      const ref=stored.observations.at(-1);
       if(!ref)throw Error('新观察缺少原验证链引用');
       checkpoint=mark('observation',{observationHash:ref.observationHash,observationRecordedAt:ref.recordedAt});
      }
      const stored=dep.readObservedStock(observedPartition,symbol,{provider:dataset.provider,priceBasis:'unadjusted',
       asOf:checkpoint.data.observationRecordedAt});
-     if(!stored.stock||stored.observations.at(-1)?.observationHash!==checkpoint.data.observationHash)
+     if(!stored.stock||stored.stock.bars[0]?.provenance?.caseId!==id||
+        stored.observations.at(-1)?.observationHash!==checkpoint.data.observationHash)
       throw Error('恢复观察与原封存引用不一致');
      mark('analysisAttempt');
      dep.saveObservation({stock:stored.stock,asOf:Date.now(),observation:{observationHash:checkpoint.data.observationHash}},
@@ -199,10 +227,10 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
      expectedRevision:events.filter(e=>e.kind==='diagnostic').length,
      value:{sourceId:analysis.hash,previousId:previous?.hash??null,validUntil:analysis.recordedAt+24*3600000}},
      {now:Date.now(),beforeCommit});
-    result.processed++;result.rows.push({symbol,status:'saved',recordId:saved.hash,analysisId:analysis.hash});
+    result.processed++;result.rows.push({symbol,caseId:id,status:'saved',recordId:saved.hash,analysisId:analysis.hash});
    }catch(error){
     try{if(!read().some(e=>e.requestId===ids.blocked))mark('blocked',{code:'DTL_MONITOR_KNOWLEDGE_FAILED'});}catch{}
-    result.status='partial-or-blocked';result.rows.push({symbol,status:'blocked-needs-new-input',...diagnose(error,'knowledge')});
+    result.status='partial-or-blocked';result.rows.push({symbol,caseId:id,status:'blocked-needs-new-input',...diagnose(error,'knowledge')});
    }
   }
   return result;
