@@ -63,6 +63,23 @@ function heatmap(next=false){
    },{summary,theme,heat:heatmap()});
    const before=reads.length;await page.getByText('逐股依据和后续走势',{exact:true}).click();const evaluation=page.locator('[data-producer-strategy-evaluation]');
    await evaluation.getByText(/独立发布样本 8/).waitFor();assert.equal(reads.length,before+1,'reuse the original full GET only');
+   const series=evaluation.locator('[data-day-series="1"]');
+   assert.equal(await series.count(),7);
+   for(const group of await series.all()){
+    await group.locator('summary').click();
+    await group.locator('button').first().waitFor();
+   }
+   const dayBars=evaluation.locator('.fy-day-bars button');
+   assert.equal(await dayBars.count(),7);
+   assert.equal(await evaluation.locator('[data-day-state="down"]').count(),5);
+   assert.equal(await evaluation.locator('[data-day-state="flat"]').count(),1);
+   assert.equal(await evaluation.locator('[data-day-state="missing"]').count(),1);
+   const unresolved=evaluation.locator('[data-day-state="missing"]');
+   await unresolved.focus();await page.keyboard.press('Enter');
+   assert.equal(await unresolved.getAttribute('aria-pressed'),'true');
+   assert.match(await evaluation.innerText(),/已回验 1\/2.*待核 1.*未计入均值/);
+   assert.ok(await dayBars.evaluateAll(rows=>rows.every(r=>r.offsetHeight>=44&&r.scrollWidth<=r.clientWidth+1)));
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
    const ledger=page.locator('[data-frozen-opportunities]');
    await ledger.locator(':scope > summary').click();
    assert.match(await ledger.innerText(),/首次正式入选 未知.*同日研究版本 8 条/);
@@ -90,6 +107,10 @@ function heatmap(next=false){
    for(const horizon of [3,5,10,20]){
     await evaluation.getByLabel('复盘评价期限').selectOption(String(horizon));
     assert.equal(await evaluation.locator('[data-producer-evaluation-group]').count(),7);
+    const pending=evaluation.locator('[data-day-series]').first();
+    await pending.locator('summary').click();
+    await pending.getByRole('button',{name:/待收盘/}).first().waitFor();
+    assert.equal(await pending.locator('.fy-day-axis > span').count(),0);
     assert.ok((await evaluation.locator('[data-evaluation-gross]').allTextContents()).every(text=>text.includes('未知')),'not-yet-mature windows never acquire a return');
    }
    await evaluation.getByLabel('复盘评价期限').selectOption('1');
@@ -98,7 +119,7 @@ function heatmap(next=false){
    const beforeReload=reads.length;await page.getByRole('button',{name:'重新读取原复盘',exact:true}).click();await reread;
    await page.getByRole('button',{name:'重新读取原复盘',exact:true}).waitFor();
    assert.equal(reads.length,beforeReload+1);assert.equal(await evaluation.getByLabel('复盘评价策略').inputValue(),'yier','explicit reread retains the original strategy filter');
-   await evaluation.locator('[data-producer-evaluation-group] summary').click();await evaluation.getByRole('button',{name:'600001 · 查看当前证券',exact:true}).waitFor();
+   await evaluation.getByText('规则、来源与成员凭据',{exact:true}).click();await evaluation.getByRole('button',{name:'600001 · 查看当前证券',exact:true}).waitFor();
    assert.match(await evaluation.innerText(),/等待同源原始行情/,'the original missing-evidence reason is preserved');
    await evaluation.getByRole('button',{name:'600001 · 查看当前证券',exact:true}).click();assert.equal(await page.evaluate(()=>qa.clicks.at(-1).code),'600001');
    const stale=await evaluation.getByRole('button',{name:'600001 · 查看当前证券',exact:true}).elementHandle();

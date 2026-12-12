@@ -414,6 +414,8 @@ test('private closing worker uses the prior session, preserves zero and separate
  assert.doesNotMatch(JSON.stringify(sheet),/000001|execution|accountReview/);
  const ui=require('../src/core/daily-pick-review').readPickReviewResearch({...cfg,now:after+100});
  assert.equal(ui.rows[0].nextSession.changePct,0);
+ const {reviewPathText}=await import('../public/nova/daily-pick-review.mjs');
+ assert.match(reviewPathText(ui.rows[0].reviewPaths[0]),/触及两线，日内先后未知/);
  observe(cfg.workspaceRoot,{withdrawn:true},after+200);
  const amended=await runWorkspaceJob({...payload,now:after+200});
  assert.equal(amended.result.counts.unknown,1);assert.match(amended.result.lines[0],/原日线无效或已撤回/);
@@ -434,4 +436,71 @@ test('scorecard refuses unsupported conclusions and reports a bounded overflow h
  const msg=appendScorecard('每日复盘',{...sheet,lines:Array(500).fill(sheet.lines[0])});
  assert.ok(Buffer.byteLength(JSON.stringify(msg))<=18500);
  assert.match(msg,/另 \d+ 只请在选股复盘按 2026-11-20 查看/);
+});
+
+test('private five-window path rechecks the full archive, orders touches by date, and never counts selection-day extremes',async t=>{
+ const cfg=setup(t),pick=board(),end=Date.parse('2026-11-25T16:20:00+08:00');
+ freezeBoard(cfg.root,pick,{now:at,authorize});
+ const dates=[day,target,'2026-11-24','2026-11-25'];
+ const bars=dates.map((date,i)=>({date,open:10,high:[100,11,14,14][i],low:[1,8,10,9][i],close:10,
+  knownAt:Date.parse(date+'T16:00:00+08:00'),volume:1000,corporateAction:false,corporateActionKnownAt:end-5000}));
+ const save=(list,now)=>appendEvent(cfg.workspaceRoot,'analysis',{asOf:now-2000,symbol:'600000',provider:'tencent',
+  observationHash:'c'.repeat(64),priceBasis:'unadjusted',bars:list},{requestId:'path_'+now,now});
+ const read=async now=>{
+  const out=await require('../src/server/research-workspace-job').runWorkspaceJob({root:cfg.root,workspaceRoot:cfg.workspaceRoot,day,action:'daily-pick-read',now});
+  assert.equal(out.ok,true,out.error);return out.result.rows[0];
+ };
+ save(bars,end);
+ const persisted=dailyReview({...cfg,now:end+100,save:true});
+ assert.equal(persisted.rows[0].windows[1].path,undefined);
+ const row=await read(end+100),[one,three,five]=row.reviewPaths;
+ assert.equal(one.firstStop,target);assert.equal(one.firstTarget,null);
+ assert.equal(three.status,'observed');assert.equal(three.start,target);assert.equal(three.target,dates[3]);
+ assert.equal(three.high,14);assert.equal(three.highDay,dates[2]);assert.equal(three.low,8);assert.equal(three.lowDay,target);
+ assert.equal(three.firstTarget,dates[2]);assert.equal(three.firstStop,target);
+ assert.ok(Math.abs(three.mfePct-40)<1e-8&&Math.abs(three.maePct+20)<1e-8);
+ assert.equal(three.archiveHash,row.windows[1].archiveHash);
+ const {reviewPathText}=await import('../public/nova/daily-pick-review.mjs');
+ assert.match(reviewPathText(three),/最高 14.*最低 8.*先触及止损.*触及目标/);
+ assert.match(reviewPathText(five),/待收盘/);
+ assert.equal(five.status,'pending-close');assert.equal(five.high,undefined);
+ assert.equal((await read(end-1)).reviewPaths[1].high,undefined);
+ save(bars.map((b,i)=>i===2?{...b,high:13}:b),end+5000);
+ const later=await read(end+5001);
+ assert.equal(later.reviewPaths[1].status,'conflict');assert.equal(later.reviewPaths[1].mfePct,undefined);
+ assert.equal(later.windows[1].archiveHash,three.archiveHash);
+ assert.equal(later.reviewPaths[0].status,'observed');
+});
+test('full sessions with no favorable move, invalid levels and overlapping thresholds are distinguished',t=>{
+ const cfg=setup(t),b=board();
+ freezeBoard(cfg.root,b,{now:at,authorize});
+ const {readPickReviewResearch}=require('../src/core/daily-pick-review');
+ observe(cfg.workspaceRoot,{high:9.9,low:9,close:9.5});
+ const view=readPickReviewResearch({...cfg,now:after});
+ assert.equal(view.rows[0].reviewPaths[0].mfePct,0);
+ const other=setup(t);
+ b.cards[0].plan.stop=null;
+ freezeBoard(other.root,b,{now:at,authorize});observe(other.workspaceRoot,{});
+ const path=readPickReviewResearch({...other,now:after}).rows[0].reviewPaths[0];
+ assert.equal(path.levelsVerified,false);assert.equal(path.firstTarget,undefined);assert.equal(path.firstStop,undefined);
+});
+test('the private closing message reuses only a matching local index before outcome persistence',async t=>{
+ const cfg=setup(t),b=board();
+ b.reviewIndices=[{code:'1.000001',price:3000,source:'tencent-index',quoteAt:at-500,receivedAt:at-200}];
+ freezeBoard(cfg.root,b,{now:at,authorize});observe(cfg.workspaceRoot,{});
+ const series={code:'1.000001',knownAt:after,day:target,source:'已入库指数日线',bars:[[target,3030]]};
+ const src=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ const body=src.slice(src.indexOf('async function readReviewScorecard('),src.indexOf('function buildReviewMessage('));
+ const run=async items=>{
+  const read=require('node:vm').runInNewContext(body+'\nreadReviewScorecard',{
+   dailyPickOptions:()=>({root:cfg.root,workspaceRoot:cfg.workspaceRoot}),
+   marketRecovery:()=>({display:()=>({indexSeries:items})}),Date:{now:()=>after+100},
+   require:require('node:module').createRequire(require.resolve('../server.js'))});
+  const reply=await read(target);assert.equal(reply.ok,true,reply.error);return reply.result.lines[0];
+ };
+ assert.match(await run([series]),/同期指数 \+1.00% · 较指数 -6.00 个百分点/);
+ for(const bad of [{day:'2026-11-24'},{knownAt:after+200},{code:'0.399001'},{bars:[[target,3030],[target,3050]]}]){
+  const line=await run([{...series,...bad}]);
+  assert.match(line,/同期指数待核/);assert.doesNotMatch(line,/较指数/);
+ }
 });

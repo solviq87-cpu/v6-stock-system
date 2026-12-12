@@ -1670,3 +1670,19 @@ dialog.dialog button{min-height:44px;background:var(--research-raised);color:var
 @media(max-width:600px){.fy-publication-card{padding:10px}.fy-publication-values{grid-template-columns:1fr}.fy-published-research .fy-toolbar{align-items:stretch}.fy-published-research input{min-width:0;max-width:100%}}
 
 .fy-publication-chart th[scope=row]{white-space:normal;min-width:130px;max-width:180px}.fy-publication-table thead th{white-space:normal}
+
+/* Original review days use equal left/right scales. Values and states remain
+   readable with colours disabled and on narrow screens. */
+.fy-day-series{min-width:0;overflow-wrap:anywhere}
+.fy-day-bars{display:grid;gap:4px;min-width:0}
+.fy-day-bars>button{display:grid;grid-template-columns:auto minmax(18px,1fr) minmax(4.7em,auto);align-items:center;gap:7px;min-width:0;min-height:44px;padding:6px;border:1px solid transparent;border-radius:8px;background:transparent;color:inherit;font:inherit;font-variant-numeric:tabular-nums;cursor:pointer}
+.fy-day-bars>button>strong{text-align:end}
+.fy-day-bars>button[aria-pressed=true]{border-color:currentColor;background:color-mix(in srgb,currentColor 5%,transparent)}
+.fy-day-bars>button:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+.fy-day-axis{height:10px;position:relative;border-radius:4px;background:color-mix(in srgb,currentColor 8%,transparent)}
+.fy-day-axis::before{content:"";position:absolute;left:50%;width:1px;top:-3px;bottom:-3px;background:currentColor}
+.fy-day-axis>span{position:absolute;left:50%;inset-block:0;background:var(--sf-up);border-radius:3px}
+.fy-day-bars [data-day-state=down] .fy-day-axis>span{left:auto;right:50%;background:var(--sf-down)}
+.fy-day-bars [data-day-state=flat] .fy-day-axis>span{min-width:8px;transform:translateX(-50%);border-radius:50%;background:currentColor}
+.fy-day-bars [data-day-state=missing] .fy-day-axis{background:none;height:0;border-top:1px dashed currentColor}
+.fy-day-bars [data-day-state=missing] .fy-day-axis::before{display:none}

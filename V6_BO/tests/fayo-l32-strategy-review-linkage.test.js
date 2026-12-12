@@ -99,3 +99,30 @@ test('central strategy groups reject premature, altered and unbound observations
  delete bad.rows[0].windows.find(w=>w.days===3).windowEvidenceDates[1];
  assert.equal(frozenPickStrategyEvaluation([bad],{asOf:f.cfg.now,expectedDays:[bad.day]}).groups.find(g=>g.horizon===3).observed,0);
 });
+
+test('the chart uses whole frozen days, never the reference preview or an incomplete daily mean',async t=>{
+ const {readDaySeries}=await import('../public/nova/review-day-series.mjs');
+ const f=fixture(t),r=readPickReviewResearch(f.cfg),e=r.strategyEvaluation,g=first(r);
+ const chart=readDaySeries({...g,references:[]},e);
+ assert.ok(chart);
+ assert.deepEqual(chart.rows.map(d=>d.meanGrossPct===null?null:Math.round(d.meanGrossPct)).sort(),[-10,10,null]);
+ assert.equal(chart.rows.find(d=>d.meanGrossPct===null).unknown,1);
+ assert.ok(Math.abs(chart.scale-10)<1e-8);
+ for(const change of [
+  x=>x.daySeries.reverse(),x=>x.daySeries[0].expected++,x=>x.meanCompleteDayGrossPct++,
+  x=>x.daySeries.find(d=>d.unknown).meanGrossPct=0,x=>x.completeDayDistribution.maxPct++,
+  x=>x.daySeries[0].day='2026-02-30',x=>x.versionVerified=false,x=>x.daySeries[1]=x.daySeries[0],
+  x=>x.daySeries[0].pending++,x=>x.daySeries[0].observed=Infinity,x=>x.priceBasis='qfq',
+ ]){
+  const edited=structuredClone(g);change(edited);assert.equal(readDaySeries(edited,e),null);
+ }
+ assert.equal(readDaySeries(g,{...e,sourceStatus:'unavailable'}),null);
+ assert.equal(readDaySeries(g,{...e,asOf:1}),null);
+ assert.equal(readDaySeries(g,{...e,canTrade:true}),null);
+ const corrected=structuredClone(f.bars);corrected[0].close=10;
+ f.append(corrected,f.after+2000);
+ const revised=readPickReviewResearch({...f.cfg,now:f.after+3000});
+ const recheck=readDaySeries(first(revised),revised.strategyEvaluation);
+ assert.equal(recheck.rows.filter(d=>d.meanGrossPct===null).length,2);
+ assert.deepEqual(first(readPickReviewResearch(f.cfg)).daySeries,g.daySeries);
+});

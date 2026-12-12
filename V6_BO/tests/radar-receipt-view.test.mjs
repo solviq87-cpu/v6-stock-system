@@ -191,3 +191,14 @@ function confluenceRow(){const r=row(),v=r.publicStrategyReview;v.rules[0].price
 test('same-price original multi-rule confluence is displayed and expires without new data',()=>{const r=confluenceRow();a.ok(join(strategyReadout(r,d,now)).includes('同股同价共振：2 条原规则'));a.ok(join(strategyReadout(r,d,now+16000)).includes('无时效内原确认'));a.ok(!join(strategyReadout(r,d,now+16000)).includes('2 条原规则'));});
 test('forged price group count or authority cannot become confluence',()=>{for(const mutate of [v=>v.confluence.price=11,v=>v.confluence.ruleCount=3,v=>v.rules[1].price=12,v=>v.confluence.canTrade=true,v=>v.confluence.status='single-rule']){const r=confluenceRow();mutate(r.publicStrategyReview);a.deepEqual(strategyReadout(r,d,now),['公开策略证据待核验']);}});
 test('legacy price-free readout never invents same-price confluence',()=>{a.ok(join(strategyReadout(row(),d,now)).includes('原价格证据尚未提供'));});
+test('only scope-consistent Feishu acceptance counts, and a local reason must have an explicit no-send receipt',()=>{
+ const id='a'.repeat(64),s={id,scope:'private'};
+ const log={at,channel:'feishu-public',signals:[s],deliveryStatus:'gateway-accepted',gatewayAccepted:true,
+  receiverConfirmed:false,attemptFailed:false,scopeWarning:'private-signal-nonprivate-channel'};
+ const read=n=>notificationReceiptLines({signalIds:[id],notifications:[n]},'edit',now).join(' ');
+ a.match(read(log),/网关受理 0 项.*历史通道范围不一致/);
+ a.match(read({...log,channel:'email'}),/网关受理 0 项/);
+ a.match(read({...log,channel:'feishu-private',scopeWarning:'none'}),/网关受理 1 项.*触发时间待核/);
+ for(const patch of [{stopReason:'subscription'},{triggerTimes:[]},{channel:['feishu-public']},{stopReason:'unknown-secret'}])
+  a.doesNotMatch(read({...log,...patch}),/受理|订阅|secret/);
+});
