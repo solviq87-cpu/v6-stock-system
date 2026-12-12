@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+  "classification": "specified exact original source snapshots only; no new execution",
+  "members": [
+    {
+      "originalPath": "V6_BO/tests/factor-size-style-evidence.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "bytes": 8387,
+      "rawSha256": "a2133c9dfd31c6abfabeb75d50ab50f46185b1c4c6eae88179ec21625fb5d3ff",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch20-20261212/source/V6_BO__tests__factor-size-style-evidence.test.js.gz",
+      "sha256": "7dc011bfa36153214b2d23844072757c6b974378f815b836df81b9faba2da9a2",
+      "reusedExistingSnapshot": false,
+      "currentBytesMatch": true
+    },
+    {
+      "originalPath": "V6_BO/tests/factor-evidence-capture.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "bytes": 12428,
+      "rawSha256": "801984a2e78c8c4cb1f450cdfbd3bb7faba7f440716b89c4400c694ffd9ff28a",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch20-20261212/source/V6_BO__tests__factor-evidence-capture.test.js.gz",
+      "sha256": "f50f0007750206697f7cdac424362a419cea3f5a3868868614967fecfb126c3c",
+      "reusedExistingSnapshot": false,
+      "currentBytesMatch": true
+    },
+    {
+      "originalPath": "V6_BO/src/core/factor-size-style-evidence.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "bytes": 7448,
+      "rawSha256": "3f66f65d980aeeb12fd9c1bcec3865dba1d713a7aa88d6ee295e2829f3623cef",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch20-20261212/source/V6_BO__src__core__factor-size-style-evidence.js.gz",
+      "sha256": "fc156abb1341ef49a300bfa1bfad0666cb42a9f6f2eaffcb49ec9440a2a8976e",
+      "reusedExistingSnapshot": false,
+      "currentBytesMatch": true
+    },
+    {
+      "originalPath": "V6_BO/src/core/portfolio-defense-evidence.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "bytes": 21078,
+      "rawSha256": "d70fd2de5190abbad2c3f4edb2daf7a86ce19a95152a0c47ec22851a680b5c3d",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch20-20261212/source/V6_BO__src__core__portfolio-defense-evidence.js.gz",
+      "sha256": "9b48d0adb518b069eba10711611d89046335de8477ad4b97f0b49bc83762a1d5",
+      "reusedExistingSnapshot": false,
+      "currentBytesMatch": true
+    },
+    {
+      "originalPath": "V6_BO/src/core/advanced-portfolio-runtime.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "bytes": 35487,
+      "rawSha256": "1851ca56ce7359073c357c41806fc4b7eb54f2042625ebdfe229e4cd9893bc43",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch20-20261212/source/V6_BO__src__core__advanced-portfolio-runtime.js.gz",
+      "sha256": "9803020e4735f13fda2aa878488c8bb5852949cfb4b70e43330980e25cd1fb2b",
+      "reusedExistingSnapshot": false,
+      "currentBytesMatch": true
+    },
+    {
+      "originalPath": "V6_BO/src/core/factor-evidence-capture.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "bytes": 6625,
+      "rawSha256": "34de258e841f23e9349ef7352ce0d4e2807b76743e92572a00799138368fd228",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch20-20261212/source/V6_BO__src__core__factor-evidence-capture.js.gz",
+      "sha256": "03dc32ec50a43ca892b79a47c284c6353351197f42db8f1c6af61c7c0d750e17",
+      "reusedExistingSnapshot": false,
+      "currentBytesMatch": true
+    },
+    {
+      "originalPath": "V6_BO/src/core/factor-shadow-evolution.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "bytes": 47290,
+      "rawSha256": "04aa67a3dc255fa9ec5e3ea8b1dec15d301ccff2302f5e8b282bfb467fbb5cc4",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch20-20261212/source/V6_BO__src__core__factor-shadow-evolution.js.gz",
+      "sha256": "1b4c1f819261dcc334b51d3763dd7e00c7f27396e96e9711fee8da928f23eea8",
+      "reusedExistingSnapshot": false,
+      "currentBytesMatch": true
+    },
+    {
+      "originalPath": "V6_BO/tests/advanced-account-risk-job.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "bytes": 9645,
+      "rawSha256": "b7b53bf1194d896785e6d2ad2fe68d0de6f2ab4cc0725c0b3977aac930811fb2",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch20-20261212/source/V6_BO__tests__advanced-account-risk-job.test.js.gz",
+      "sha256": "a8af026e33e63aa1f306cb8744b09abdbe9d335d0c68a0c16850135a2a2d2be6",
+      "reusedExistingSnapshot": false,
+      "currentBytesMatch": true
+    }
+  ],
+  "scope": "非全系统闭包；数值动态控制为原capture/partition/styleShock，runtime源码为server-owned接线，advanced-account-risk-job114–123仅辅助拒caller，不冒同次完整runtime动态正组"
+}
