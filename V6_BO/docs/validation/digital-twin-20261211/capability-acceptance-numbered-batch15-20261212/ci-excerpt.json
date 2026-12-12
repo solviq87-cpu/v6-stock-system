@@ -1,0 +1,166 @@
+{
+  "kind": "existing-exact-pass-line-extract-no-new-test",
+  "testedCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+  "originalPublicGzipPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+  "decodedBytes": 1436961,
+  "decodedSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13",
+  "scratchBytesMatchedOriginalPublicGzip": true,
+  "newCiDownload": false,
+  "lines": [
+    {
+      "testNumber": 1687,
+      "extractLine": 1687,
+      "verbatim": "ok 1687 - F07.4 same cohort and same source mandatory, no survivor selection or late data substitution"
+    },
+    {
+      "testNumber": 1688,
+      "extractLine": 1688,
+      "verbatim": "ok 1688 - F07.4 newer conflicting prior roster blocks rather than silently selecting an older favorable one"
+    },
+    {
+      "testNumber": 3018,
+      "extractLine": 3018,
+      "verbatim": "ok 3018 - 32 extended snapshot uses amount, relative strength, auction, intraday and same-time news with disclosed denominators"
+    },
+    {
+      "testNumber": 3019,
+      "extractLine": 3019,
+      "verbatim": "ok 3019 - 32 later news revisions and future OHLCV cannot alter earlier similarity order"
+    },
+    {
+      "testNumber": 3020,
+      "extractLine": 3020,
+      "verbatim": "ok 3020 - 32 unavailable optional inputs cannot increase a candidate rank or erase failure denominators"
+    },
+    {
+      "testNumber": 3230,
+      "extractLine": 3230,
+      "verbatim": "ok 3230 - per-row reasons distinguish stale, future, simulated, mismatched and missing evidence"
+    },
+    {
+      "testNumber": 3231,
+      "extractLine": 3231,
+      "verbatim": "ok 3231 - coverage and sample gates are separate, exact thresholds pass and all rows form denominator"
+    },
+    {
+      "testNumber": 3235,
+      "extractLine": 3235,
+      "verbatim": "ok 3235 - factors have independent denominators and diagnostic output strips account and raw vendor data"
+    },
+    {
+      "testNumber": 3253,
+      "extractLine": 3253,
+      "verbatim": "ok 3253 - few days and random daily sign patterns cannot be mistaken for persistent information"
+    },
+    {
+      "testNumber": 3254,
+      "extractLine": 3254,
+      "verbatim": "ok 3254 - opposing bull/weak-market regimes block a misleading overall positive IC"
+    },
+    {
+      "testNumber": 3255,
+      "extractLine": 3255,
+      "verbatim": "ok 3255 - regime comparison never treats unknown market labels as proven context"
+    },
+    {
+      "testNumber": 3263,
+      "extractLine": 3263,
+      "verbatim": "ok 3263 - two losing variants alone cannot manufacture relative shadow decay, and four days cannot certify it"
+    },
+    {
+      "testNumber": 3277,
+      "extractLine": 3277,
+      "verbatim": "ok 3277 - newest incomplete tail cannot hide a full trailing reversal behind old complete blocks"
+    },
+    {
+      "testNumber": 3278,
+      "extractLine": 3278,
+      "verbatim": "ok 3278 - latest rolling five is not an extra independent block, and known zero remains zero"
+    },
+    {
+      "testNumber": 3279,
+      "extractLine": 3279,
+      "verbatim": "ok 3279 - within-regime reversal cannot hide in an otherwise positive market average"
+    },
+    {
+      "testNumber": 3280,
+      "extractLine": 3280,
+      "verbatim": "ok 3280 - insufficient regime halves remain descriptive and unknown labels are not a regime"
+    },
+    {
+      "testNumber": 3349,
+      "extractLine": 3349,
+      "verbatim": "ok 3349 - fifteen independent training days identify near identical positive factors and suppress weaker uplift"
+    },
+    {
+      "testNumber": 3350,
+      "extractLine": 3350,
+      "verbatim": "ok 3350 - strong inverse relationship is reported but never automatically pruned"
+    },
+    {
+      "testNumber": 3353,
+      "extractLine": 3353,
+      "verbatim": "ok 3353 - too few days or flat scores cannot be called independent correlation evidence"
+    },
+    {
+      "testNumber": 3355,
+      "extractLine": 3355,
+      "verbatim": "ok 3355 - same redundant cluster chooses strongest reliable member deterministically across id order"
+    },
+    {
+      "testNumber": 3407,
+      "extractLine": 3407,
+      "verbatim": "ok 3407 - F11/F47.4 actual frozen redundancy evidence flows into a bounded prospectively sealed candidate without production authority"
+    },
+    {
+      "testNumber": 3408,
+      "extractLine": 3408,
+      "verbatim": "ok 3408 - positive but redundant factor is conservatively shrunk while independent one is capped at eight percent"
+    },
+    {
+      "testNumber": 3412,
+      "extractLine": 3412,
+      "verbatim": "ok 3412 - automatic precommit is bound to exact prior sealed report and remains explicitly shadow-only"
+    },
+    {
+      "testNumber": 5429,
+      "extractLine": 5429,
+      "verbatim": "ok 5429 - registered holdout hides immature outcomes, closes once, and settled ranking alone never permits upgrade"
+    },
+    {
+      "testNumber": 5430,
+      "extractLine": 5430,
+      "verbatim": "ok 5430 - missing or unsettled plans remain in the denominator; duplicate identities and trade/check mismatch fail closed"
+    },
+    {
+      "testNumber": 5431,
+      "extractLine": 5431,
+      "verbatim": "ok 5431 - post-close corrections, deleted plans and native review identity/time/scope defects invalidate approval"
+    },
+    {
+      "testNumber": 5433,
+      "extractLine": 5433,
+      "verbatim": "ok 5433 - native risk review must follow the actual delayed trial seal, including equality and future-time boundaries"
+    },
+    {
+      "testNumber": 5434,
+      "extractLine": 5434,
+      "verbatim": "ok 5434 - original locked approval path rejects payload receipts and retains baseline; trusted native evidence still needs human five-gate approval"
+    },
+    {
+      "testNumber": 14145,
+      "extractLine": 14145,
+      "verbatim": "ok 14145 - the original five-dimensional engine result remains unmodified and separate from a probability or net return"
+    },
+    {
+      "testNumber": 14483,
+      "extractLine": 14483,
+      "verbatim": "ok 14483 - same-version rolling windows preserve the original descriptive deterioration check"
+    },
+    {
+      "testNumber": 14484,
+      "extractLine": 14484,
+      "verbatim": "ok 14484 - a version change between windows cannot be interpreted as decay"
+    }
+  ]
+}

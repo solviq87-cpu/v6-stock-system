@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "kind": "fixed-e10-source-bytes-for-original-condition-evidence",
+  "commit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+  "newTestsOrExperiments": 0,
+  "newMarketComputations": 0,
+  "scope": "仅这些指定历史文件字节；不声称完整依赖闭包或当前源码运行过旧实验。原fixture/测试源码是合成合同，不是许可认证的市场数据。",
+  "bindings": [
+    {
+      "gitCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/factor-redundancy.test.js",
+      "gitBlob": "66dae055409d43f390fd058bcc4e15e2e928db71",
+      "bytes": 7111,
+      "sha256": "227a484cb45bbd302b7ef41addbc9bebf988c1c717578f1f3950176a308ab9fc",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-redundancy.test.js.gz",
+      "snapshotBytes": 2150,
+      "snapshotSha256": "255ee22bb69fb808814c53b44a299be9261778c3f296673bb3fc0879bbeb4fd4"
+    },
+    {
+      "gitCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/factor-learning-reliability.test.js",
+      "gitBlob": "3d918a9ca00b0b6ee05d4d7ee25a62f493e86257",
+      "bytes": 19398,
+      "sha256": "92832d185ddec7741ce6f3b1410e211223de912288c08fa40312bc430696cbba",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-learning-reliability.test.js.gz",
+      "snapshotBytes": 4745,
+      "snapshotSha256": "97aa8f58c8bb781b062dd62ae9e5385ba7bf5733b3398d9dd5bc9785e2da0714"
+    },
+    {
+      "gitCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/strategy-version-comparison.test.js",
+      "gitBlob": "c504a2bc55c3319fb8de6fb82b09dc031822cbfc",
+      "bytes": 5794,
+      "sha256": "f38005c055d770019d72ecb1a9e3324c76e7b8b45e33510bc552bb6db650ebf4",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__strategy-version-comparison.test.js.gz",
+      "snapshotBytes": 2129,
+      "snapshotSha256": "bdd22a6632e56cfab3ecb65d025d20ecc57223a344acae968fc58153b0287a70"
+    },
+    {
+      "gitCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/catalyst-window-review.test.js",
+      "gitBlob": "712112700e2687080125f8963f9b9bca1a9f4345",
+      "bytes": 9781,
+      "sha256": "306490ac8512c439d185eab95b96c06db81b8ab756db6a525c11f0578b2e31e2",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__catalyst-window-review.test.js.gz",
+      "snapshotBytes": 3436,
+      "snapshotSha256": "26e5e2dc8b133465f88bce30e2ae599a9470680233bb913d2c72ebffe58fa7f5"
+    },
+    {
+      "gitCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/fayo-model-governance-integration.test.js",
+      "gitBlob": "68d1db9b69a800af390d051b0a5c928c0df4ab30",
+      "bytes": 22027,
+      "sha256": "2707a06ee3dd4181536d7578b7470a6f80396560b0c063f7f7e27f9c1b513f76",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__fayo-model-governance-integration.test.js.gz",
+      "snapshotBytes": 6669,
+      "snapshotSha256": "3a6a9d75bc65ce5eccfc1d6304d23e211feb320b9a4070a87f4aa35a4163eb04"
+    },
+    {
+      "gitCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/factor-shadow-candidate-proposer.test.js",
+      "gitBlob": "c5af6c6a6288d495883f423b21abc164d96aabf6",
+      "bytes": 8031,
+      "sha256": "782593577fabfb3b0e5987c7708054a4ed7a977740f890ef7afeca78737eed9e",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-shadow-candidate-proposer.test.js.gz",
+      "snapshotBytes": 2450,
+      "snapshotSha256": "3968fc28e5b352231c9195552bb5dbbbaf8a63f0d2c63b65fb2f36d8ecd8a9a2"
+    },
+    {
+      "gitCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/factor-health.test.js",
+      "gitBlob": "9adce08e975e674fd2fb33d7e9192e35bbf831d3",
+      "bytes": 10219,
+      "sha256": "92eba3b697424e73d51c19afac0a22773d8fbd63f3e315ffaf16bf17705a2b28",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-health.test.js.gz",
+      "snapshotBytes": 3136,
+      "snapshotSha256": "a3799e34faaca2d6648b34a40be6bb23c872377b0a47febb8595416471e6548d"
+    },
+    {
+      "gitCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/station-cards-and-similarity.test.mjs",
+      "gitBlob": "8172cfc6699a8fc6fa231376cb7396491e8c1dea",
+      "bytes": 4341,
+      "sha256": "a72eebdaa67e68590eb871aafd4885196551c240ca4d538c6ae4f2a9826840af",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__station-cards-and-similarity.test.mjs.gz",
+      "snapshotBytes": 1809,
+      "snapshotSha256": "e525c30abb34ba3761639071e2cc00d7c05cc199fd8bf193a05bcf0043becc0c"
+    },
+    {
+      "gitCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/tests/evolution-market-similarity.test.js",
+      "gitBlob": "dbbb0e438ef1ec0510f8bb6d4f167e6ace34fbee",
+      "bytes": 3711,
+      "sha256": "3a8abb43bd861076a729915f8f8771fa9a30092b9a0246b539f96a85e7e457de",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__evolution-market-similarity.test.js.gz",
+      "snapshotBytes": 1508,
+      "snapshotSha256": "ffc0b1d2a8a4aeb0c22a9d2fdbd174e836cf63d0e3e0d647bdebd8d9330cd69e"
+    },
+    {
+      "gitCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/core/factor-redundancy.js",
+      "gitBlob": "afbaac09f59042fc2d84744fb5b13b30efd2729b",
+      "bytes": 12263,
+      "sha256": "ee7b02cd013dd04eee658a19fb44edc15694b3646ee19d010c77572bf13b6c9b",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-redundancy.js.gz",
+      "snapshotBytes": 4739,
+      "snapshotSha256": "41020af70eb5fd08dcff15f2a7f5621ac23cbeebb8485909635ae84a12e9247e"
+    },
+    {
+      "gitCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/core/factor-learning-reliability.js",
+      "gitBlob": "623a53300c3e96596a8661f5c023864457e58264",
+      "bytes": 17662,
+      "sha256": "25d918e311804be7af5ba1f4d70569d99ae1bd06074cbee3bd2f27f28b1fbb81",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-learning-reliability.js.gz",
+      "snapshotBytes": 6161,
+      "snapshotSha256": "4a5c1f196f71724d04f7803269a020ed8f37a3a24ea0ad0167021ad51e837b89"
+    },
+    {
+      "gitCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/core/strategy-health-monitor.js",
+      "gitBlob": "4cab9d0ba11d8a852f8b41650d9950dccdea69ca",
+      "bytes": 28191,
+      "sha256": "b1ae18eab961cda091c64d0d8458ae9b99aab0a2830c119e51f9d7e6e4f3c3be",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__strategy-health-monitor.js.gz",
+      "snapshotBytes": 9046,
+      "snapshotSha256": "241aa1b2a42f871a8bb0da6953585d4fbba0aac19e6f7624c684aa11e97db981"
+    },
+    {
+      "gitCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/core/catalyst-window-review.js",
+      "gitBlob": "75b15bb312f9f1249703fd6fb586689b52ea6df8",
+      "bytes": 11426,
+      "sha256": "787691bc96fbca564e7e0df411892345a745670811180b0e4de50b4d6a7e5d0c",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__catalyst-window-review.js.gz",
+      "snapshotBytes": 4273,
+      "snapshotSha256": "426842b03eade2124a3d7a7ec661c8eb053b606dcbf7a262016bebad1a7f30ee"
+    },
+    {
+      "gitCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/core/fayo-research-governance.js",
+      "gitBlob": "f70b31d11696a742fc342f1a9ac2d03e832ef7bc",
+      "bytes": 32906,
+      "sha256": "4ca27bf67c7dcdd34f0b62f59f8e1905c045e86a995785b1247264c1e86a15e1",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__fayo-research-governance.js.gz",
+      "snapshotBytes": 10586,
+      "snapshotSha256": "a5e9c4f10b91db1399bdc19d35323f175e5eadcff988a3e81d58199c9f4da19a"
+    },
+    {
+      "gitCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/core/factor-shadow-candidate-proposer.js",
+      "gitBlob": "8ed63b9869e7cafd29934b762b46931b80d577a6",
+      "bytes": 11171,
+      "sha256": "e08eb736b9292c0965035ba69e8e420b6ba30cc21188a9cfd89dad8bd85ff74e",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-shadow-candidate-proposer.js.gz",
+      "snapshotBytes": 4025,
+      "snapshotSha256": "0fad8b1c779f09d87e9ebf2bb209b3a3868a3161d54f26587da7430f1e628a6b"
+    },
+    {
+      "gitCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/core/factor-candidate-prereg.js",
+      "gitBlob": "042b58fbc5244cff8253aa8c7ad027e1e8f0167e",
+      "bytes": 24633,
+      "sha256": "6e082d5864cc1d515b05ac0ddc3be56c7a6cd010d8209ca6c6b50e71c0a676ba",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-candidate-prereg.js.gz",
+      "snapshotBytes": 7107,
+      "snapshotSha256": "df9dfa611123fbd32fabb182a82bbff50547b558da2e6bdc854a9680c90568cd"
+    },
+    {
+      "gitCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/core/factor-health.js",
+      "gitBlob": "f6c48691de0045b3a6f7022676f8e27128352188",
+      "bytes": 8444,
+      "sha256": "5c2dd7904b0ff082ee3c7021ec2bb78e1b1428cc9b08097431794c84fbe2f372",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-health.js.gz",
+      "snapshotBytes": 3052,
+      "snapshotSha256": "3525c5fce5eaa9370c85650a154311b51b8d714f1455e1684708d7a822285ee9"
+    },
+    {
+      "gitCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/public/nova/similar-case-readout.mjs",
+      "gitBlob": "2157b69e265716822cc6726eb7f992a663727edc",
+      "bytes": 5140,
+      "sha256": "bbaafafb5cf52c78708102199b137c00f2dd00016052847ab57572b95c0ceb0e",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__similar-case-readout.mjs.gz",
+      "snapshotBytes": 2490,
+      "snapshotSha256": "53c529e8e163fbf870ba0fbba07c616deae87c3895bb0936e5ca6c613e7a0de8"
+    },
+    {
+      "gitCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/public/nova/shortline/backtest.mjs",
+      "gitBlob": "fa3ae2a2b15acf377afe53f35ceb7a8368392aba",
+      "bytes": 89412,
+      "sha256": "728301d529116cf2449be2abb7aed2f4824cd4ac6c51e23e9547926e955da515",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__shortline__backtest.mjs.gz",
+      "snapshotBytes": 30815,
+      "snapshotSha256": "81a7f5ab5cf42e2ea71c321fb92683f39725f6ddbc0b74f8d629c51706c51d17"
+    },
+    {
+      "gitCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/src/research/shortline/store.mjs",
+      "gitBlob": "e005b86f881e309accab34fe652d4c92805afe43",
+      "bytes": 24082,
+      "sha256": "3086af893cd97fc5e9f2aefd203fcc885b563f642890f900adf48614ee62c6f2",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__research__shortline__store.mjs.gz",
+      "snapshotBytes": 8405,
+      "snapshotSha256": "2e0063bf386166007ec9d14dd180fb856770cf6b920a3719e8c644a13945aff9"
+    },
+    {
+      "gitCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "path": "V6_BO/public/nova/shortline/learning.mjs",
+      "gitBlob": "b5dd645f02a144e6965aea6bbc6283b075819610",
+      "bytes": 78275,
+      "sha256": "1bda2777e8f613c6357778d4780036a37fc80a0ec0736c945056ba8150a6b238",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__shortline__learning.mjs.gz",
+      "snapshotBytes": 26778,
+      "snapshotSha256": "4c44ab8a73adf7bfacc60ebdcdfdc09d8b038f6c5a46373a36922bdba6891a0a"
+    }
+  ]
+}

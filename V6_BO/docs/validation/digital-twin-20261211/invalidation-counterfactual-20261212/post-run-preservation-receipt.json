@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "phase": "post-run-read-only-preservation",
+  "actualBusinessGroupAttempts": 1,
+  "subsequentBusinessRuns": 0,
+  "oldSevenFrozenPublicFilesByteIdentical": true,
+  "readOnlyChecks": [
+    {
+      "command": "study.py --check reviewed-once-39a",
+      "exitCode": 0,
+      "hashCheckPassed": true,
+      "outputOrigin": "observed tool output; no separate original raw log file"
+    },
+    {
+      "command": "verify-public.py",
+      "exitCode": 0,
+      "outputOrigin": "observed tool output; no separate original raw log file",
+      "businessCallsExecutedByVerifier": 0
+    }
+  ],
+  "newPublicArtifacts": [
+    {
+      "name": "READOUT.md",
+      "bytes": 5755,
+      "sha256": "266011697398575d238515a3da7083386ff283cfd3faaaaa7fc7c3225fb3739e"
+    },
+    {
+      "name": "verify-public.py",
+      "bytes": 3183,
+      "sha256": "22439f7472bb17a502bf022a5baa2d5873a31736f74c9ec0c9cb35a674d82e5d"
+    },
+    {
+      "name": "publication.json",
+      "bytes": 8648,
+      "sha256": "b8dba5396536cfc063acd500055ed9d45938317b8537eecfe9684bdc7d2d6738"
+    },
+    {
+      "name": "result-summary.json",
+      "bytes": 17824,
+      "sha256": "31f5f1d956fbc01cbe2a1ec8d761ad8018310fdab633b62bf3a2950be45b892c"
+    },
+    {
+      "name": "run-receipt-public.json",
+      "bytes": 6301,
+      "sha256": "c60814b2de00a7eb41d298f3a5efe6414f4deb6f384995ed1dfd4d50beec1adb"
+    },
+    {
+      "name": "stdout.raw.gz",
+      "bytes": 4261,
+      "sha256": "fb8f4d0967171934b0f69e07452873e3d175eaa751b1cb0e6fc84901e98acb0d"
+    },
+    {
+      "name": "stderr.raw.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    }
+  ],
+  "originalRunReceiptSha256": "5a2622bcf8a7f56797f2cfab64f30bf4c78980822b917e312491233fef872fe9",
+  "privateOriginalArchiveSha256": "8fbf6725023254b5c7bfa7f18e592b3042fcee78bad47fa25ce826f572f0f211",
+  "privateOriginalArchiveBytes": 59684,
+  "privateOriginalArchiveMembers": 49,
+  "deterministicBytes": true,
+  "exactByteRoundtrip": true,
+  "archiveCredentialsScan": "finite known pattern scan zero matches; not arbitrary secret absence proof",
+  "uploaded": false,
+  "coreStrategyPermissionsChanged": false
+}

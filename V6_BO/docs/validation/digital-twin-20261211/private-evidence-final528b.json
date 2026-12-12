@@ -1,0 +1,31 @@
+{
+  "kind": "owner-only incremental preservation verified",
+  "archiveBytes": 2247423,
+  "archiveMembers": 64,
+  "archiveSha256": "e990d1f2207cb7375b17abcd6c06c2654565d24a6c3fb26b2aac51425ae0c5d1",
+  "sourceHead": "528b896e2dd475894f5a664794b5e42e581c54cb",
+  "sourceTree": "0d3114ade905a5a51df8d77b2cf1872644e4333b",
+  "formalAcceptedAtCapture": {
+    "whole": 20,
+    "conditions": 267
+  },
+  "candidateAtCapture": {
+    "whole": 24,
+    "conditions": 280
+  },
+  "later305NotIncluded": true,
+  "serviceSizeHashAccessAndFullPageReadbackVerified": true,
+  "previousArchivesPreserved": true,
+  "localAllMembersRoundTrip": true,
+  "bundlePrerequisites": [
+    "80621b1ceee3683159f8a98e9d1514f4997a878b",
+    "b8ca4d4ef5809049563176a2fbf5f8aefebaed92",
+    "ddee8a96d582b187c9d0739389e9cd9e95cbcf5c"
+  ],
+  "dependsOnPriorArchives": true,
+  "crossHostRestoreVerified": false,
+  "permanentHostingGuaranteed": false,
+  "newBusinessRuns": 0,
+  "productionActions": 0,
+  "newFees": false
+}

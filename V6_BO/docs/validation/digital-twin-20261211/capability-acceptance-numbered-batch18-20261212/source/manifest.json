@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+  "classification": "exact old source and fixture snapshots only; no execution",
+  "members": [
+    {
+      "key": "fusionTest",
+      "originalPath": "V6_BO/tests/evolution-statistics.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "bytes": 44143,
+      "rawSha256": "de0536fca87317334eb5445de49db0a482969617059bfae56e643b76daf5ece1",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__tests__evolution-statistics.test.js.gz",
+      "sha256": "768a29c069f677c8a86ed76c6dc9141d23e9f5ac173dd5073e990f84ff05e013",
+      "reusedExistingSnapshot": true,
+      "currentBytesMatch": true
+    },
+    {
+      "key": "fusionCore",
+      "originalPath": "V6_BO/src/core/evolution-research-statistics.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "bytes": 79665,
+      "rawSha256": "ee140d6d2ac43672837c14858d5a94c0186d43269b90ea85d9320dacb2911e66",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__src__core__evolution-research-statistics.js.gz",
+      "sha256": "7a8d6c4ca814b7eef499d757fdaab6200071ffde5b2e17b303fb2c6e042b01e8",
+      "reusedExistingSnapshot": true,
+      "currentBytesMatch": false
+    },
+    {
+      "key": "similarTest",
+      "originalPath": "V6_BO/tests/shortline-backtest-engine.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "bytes": 6249,
+      "rawSha256": "f3b68b41129b290786175fb8fc077f0735b4e858da79a609a859f8651c57b161",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch18-20261212/source/V6_BO__tests__shortline-backtest-engine.test.js.gz",
+      "sha256": "a79db456b19215d3d0f7a59a66139efba91ec213cf039ef3129cee5dad6d6a84",
+      "reusedExistingSnapshot": false,
+      "currentBytesMatch": true
+    },
+    {
+      "key": "similarCore",
+      "originalPath": "V6_BO/public/nova/shortline/backtest.mjs",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "bytes": 89412,
+      "rawSha256": "728301d529116cf2449be2abb7aed2f4824cd4ac6c51e23e9547926e955da515",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__shortline__backtest.mjs.gz",
+      "sha256": "81a7f5ab5cf42e2ea71c321fb92683f39725f6ddbc0b74f8d629c51706c51d17",
+      "reusedExistingSnapshot": true,
+      "currentBytesMatch": true
+    },
+    {
+      "key": "similarInput",
+      "originalPath": "V6_BO/public/nova/shortline/sample-kline.csv",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "bytes": 30654,
+      "rawSha256": "f8659346175e60334fdbb8bc53a6a3b48fb4321678d5ccbdf7b5469057b9613a",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch18-20261212/source/V6_BO__public__nova__shortline__sample-kline.csv.gz",
+      "sha256": "a2e7b920de647d54559f63a9ddb5cfd0ddba8be813dd3e37514d0f0f8cb1286b",
+      "reusedExistingSnapshot": false,
+      "currentBytesMatch": true
+    },
+    {
+      "key": "riskTest",
+      "originalPath": "V6_BO/tests/decision-evidence.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "bytes": 23377,
+      "rawSha256": "e22c3889b725ff5f3b814fae453ce6cb3798bcb74fe5b9102ed2c4ec60bd8444",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch18-20261212/source/V6_BO__tests__decision-evidence.test.js.gz",
+      "sha256": "bfc333da2a3a88f779c0f419f574ee99e8872c8db75e9657c9b9241a08078f99",
+      "reusedExistingSnapshot": false,
+      "currentBytesMatch": true
+    },
+    {
+      "key": "riskCore",
+      "originalPath": "V6_BO/src/core/decision-evidence.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "bytes": 28662,
+      "rawSha256": "b68bc94c5e7d31fcfc72e9454add7fd00fa7f129d47ffaebb6aefb5a0db1e68c",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch18-20261212/source/V6_BO__src__core__decision-evidence.js.gz",
+      "sha256": "ac7660ca0efebdb79d4f39e04936933610f259db56b34aec408a72de9f70f8df",
+      "reusedExistingSnapshot": false,
+      "currentBytesMatch": true
+    },
+    {
+      "key": "reportTest",
+      "originalPath": "V6_BO/tests/evolution-market-integration.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "bytes": 10064,
+      "rawSha256": "8d0311b1be21a7a8997d5e8b56c6e6908bc0dd6629c76c4bfe740512228472a7",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch18-20261212/source/V6_BO__tests__evolution-market-integration.test.js.gz",
+      "sha256": "33d5a89a77f19f21eb7a0689e5793aa912e7e825fa6ba923ee9550caf526eaab",
+      "reusedExistingSnapshot": false,
+      "currentBytesMatch": false
+    },
+    {
+      "key": "reportCore",
+      "originalPath": "V6_BO/src/core/intelligence-evolution.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "bytes": 25637,
+      "rawSha256": "89b0d0935e4a9ee5387980165a4195a217d073ef7e37d91c86b977e5aad79726",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch18-20261212/source/V6_BO__src__core__intelligence-evolution.js.gz",
+      "sha256": "52e0da7374fc9de39c8c5d036e41584747edef854687802ee70d68d9afef1393",
+      "reusedExistingSnapshot": false,
+      "currentBytesMatch": false
+    }
+  ],
+  "sourceScope": "非完整运行依赖闭包；准确旧CI身份由固定e10与原通过摘录绑定，不冒current HEAD执行"
+}

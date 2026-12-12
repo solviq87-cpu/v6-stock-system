@@ -1,0 +1,58 @@
+{
+  "maintenanceOnly": true,
+  "accepted": {
+    "whole": 32,
+    "conditions": 316
+  },
+  "sourceCommit": "e2551d6a14d4a2dbed0c258b340b97dacd6be73a",
+  "first316Exit": 1,
+  "why": "第18 retained合写ID不是原ID；原draft及失败保留，拆单个原ID，不改checker/原452字句",
+  "fixed316Exit": 0,
+  "fullCanonicalCheckExecuted": false,
+  "oldHelpersExecuted": false,
+  "newBusinessRuns": 0,
+  "records": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/combined316-maintenance-20261212/combined310-projection.stdout.log.gz",
+      "rawBytes": 339,
+      "rawSha256": "0df62c4bf8236a1eb8ccbccbba3fc9e6cbe29a2642bbb2d836bc14b56a3d368b",
+      "bytes": 233,
+      "sha256": "dea2c647e8dba14919ac36d744f07eb5ec53d54f0ef05db189a9aef2f4633ae6"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/combined316-maintenance-20261212/combined310-projection.stderr.log.gz",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/combined316-maintenance-20261212/combined316-projection.stdout.log.gz",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/combined316-maintenance-20261212/combined316-projection.stderr.log.gz",
+      "rawBytes": 849,
+      "rawSha256": "f6e280d004b877bf8f7f27152eea98334d9fe97bc6b5e7877dc09aa6e049b938",
+      "bytes": 314,
+      "sha256": "09e70b53ff0c645f1fda8e26808783a1bbacae07fb88fc62056f0cabbe9a3644"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/combined316-maintenance-20261212/combined316-projection-fixed.stdout.log.gz",
+      "rawBytes": 339,
+      "rawSha256": "3244a7e300385e09f3262d34d2d1d997b70d8f7876c125e78324c839f2798983",
+      "bytes": 234,
+      "sha256": "59c3de2110318609d16bff25ece420f30b211e9a53ff597015d44f76f5b296af"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/combined316-maintenance-20261212/combined316-projection-fixed.stderr.log.gz",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    }
+  ]
+}

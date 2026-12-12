@@ -1,0 +1,71 @@
+{
+  "kind": "existing-exact-pass-line-extract-no-new-test",
+  "testedCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+  "ciRun": 48746821447,
+  "ciJob": 149852928363,
+  "originalPublicGzipPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+  "decodedSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13",
+  "newCiDownload": false,
+  "lines": [
+    {
+      "testNumber": 2271,
+      "extractLine": 2271,
+      "verbatim": "ok 2271 - market reviewed replay can only pass after the original independent-reference gate passes and performs no new request"
+    },
+    {
+      "testNumber": 5429,
+      "extractLine": 5429,
+      "verbatim": "ok 5429 - registered holdout hides immature outcomes, closes once, and settled ranking alone never permits upgrade"
+    },
+    {
+      "testNumber": 5430,
+      "extractLine": 5430,
+      "verbatim": "ok 5430 - missing or unsettled plans remain in the denominator; duplicate identities and trade/check mismatch fail closed"
+    },
+    {
+      "testNumber": 6671,
+      "extractLine": 6671,
+      "verbatim": "ok 6671 - binding rejects changed bytes, swapped pages, wrong issuer, misleading extra issuer and future knowledge"
+    },
+    {
+      "testNumber": 6679,
+      "extractLine": 6679,
+      "verbatim": "ok 6679 - ordinary import and original history query consume the same ratio without granting verification or probability"
+    },
+    {
+      "testNumber": 6680,
+      "extractLine": 6680,
+      "verbatim": "ok 6680 - replacement editions and withdrawals cannot revive old facts, historical cutoffs still reproduce the original"
+    },
+    {
+      "testNumber": 6681,
+      "extractLine": 6681,
+      "verbatim": "ok 6681 - original authenticated HTTP history serves table research and does not expose the private archive to anonymous/viewer requests"
+    },
+    {
+      "testNumber": 8813,
+      "extractLine": 8813,
+      "verbatim": "ok 8813 - historical cutoff retains original association until the actual revision is recorded"
+    },
+    {
+      "testNumber": 8815,
+      "extractLine": 8815,
+      "verbatim": "ok 8815 - same event ID from an unrelated source does not join a security history"
+    },
+    {
+      "testNumber": 8826,
+      "extractLine": 8826,
+      "verbatim": "ok 8826 - persisted original, two revisions and terminal retraction survive a separate process restart"
+    },
+    {
+      "testNumber": 8828,
+      "extractLine": 8828,
+      "verbatim": "ok 8828 - wrong supersedes, event/source, original clock and post-retraction edits fail closed"
+    },
+    {
+      "testNumber": 8829,
+      "extractLine": 8829,
+      "verbatim": "ok 8829 - future clocks are rejected and missing source time/link stays unknown rather than received time"
+    }
+  ]
+}

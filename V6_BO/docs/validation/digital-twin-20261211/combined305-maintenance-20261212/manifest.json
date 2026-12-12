@@ -1,0 +1,41 @@
+{
+  "maintenanceOnly": true,
+  "sourceAcceptanceCommit": "f5d3130a9588ac2a18da613c0b4589f75130bec7",
+  "firstExit": 1,
+  "fixedExit": 0,
+  "why": "catalog144仅resume同步，current仍143；保旧counts并同步current，不改checker或旧audit",
+  "oldAuditsChanged": false,
+  "fullCanonicalCheckExecuted": false,
+  "oldHelpersExecuted": false,
+  "newBusinessRuns": 0,
+  "records": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/combined305-maintenance-20261212/combined305-projection.stdout.log.gz",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/combined305-maintenance-20261212/combined305-projection.stderr.log.gz",
+      "rawBytes": 1090,
+      "rawSha256": "270b6546be4c751fe84f2fc3342c209c9424b3bab72a4870ef7f00f9d4a7bb43",
+      "bytes": 353,
+      "sha256": "8dd8b5f5ac81d22ad6ce4872a0e8a81e66f0c7dbb721f6ea7fc76c65ac9e4f2f"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/combined305-maintenance-20261212/combined305-projection-fixed.stdout.log.gz",
+      "rawBytes": 339,
+      "rawSha256": "8f470cf2290dbf856126031cd7fdec683ce491128f91ad52ba5de4ffc7451baa",
+      "bytes": 233,
+      "sha256": "c94c4d4ea6ecf099474c333e1318438f6c63760e750cfcbeb1e6e45d249e7ce6"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/combined305-maintenance-20261212/combined305-projection-fixed.stderr.log.gz",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    }
+  ]
+}

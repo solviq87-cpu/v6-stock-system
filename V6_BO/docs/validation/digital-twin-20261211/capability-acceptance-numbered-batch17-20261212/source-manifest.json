@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+  "scope": "仅指定旧实际执行源码字节；非完整依赖闭包。C-native首43控制及最终修改2控制的执行版本边界另见原receipt/README；最终测试源码不冒首43逐字运行版本。",
+  "newTestsOrExperiments": 0,
+  "members": [
+    {
+      "path": "V6_BO/tests/news-evidence-journal.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "gitBlob": "c0eefeedc3739d957cafc202a89f47d74649b95b",
+      "bytes": 17892,
+      "sha256": "5b06865fa23b7fa0edf520a5735c5517d556b9779c63baab88a772c73d14a8c5",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch17-20261212/source/V6_BO__tests__news-evidence-journal.test.js.gz",
+      "storedBytes": 5425,
+      "storedSha256": "daeb35cb98ba5b2ac3521142f4551a941baefddb6419e0239c0b08b1db1d774d"
+    },
+    {
+      "path": "V6_BO/tests/news-evidence-association-replay.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "gitBlob": "4eb1fc7e1afd8e90279de5682bfd1aa24d40f608",
+      "bytes": 5274,
+      "sha256": "b81108b4aae8de3ca4b1f1ee152a0678a0394ebee34871064fcab076fdf5817f",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch17-20261212/source/V6_BO__tests__news-evidence-association-replay.test.js.gz",
+      "storedBytes": 1731,
+      "storedSha256": "25fe679acd3b3305628538e61fe922519b82662341f84ea61ccf4db27641d925"
+    },
+    {
+      "path": "V6_BO/tests/function-integration-financial-report.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "gitBlob": "878c1d22b19e6b1473c3286d1ed72eb2ef61e5e8",
+      "bytes": 15160,
+      "sha256": "173574e270cd40cacb8e467e9c1b5a5defcf4be95d836098cdd9fcd7a876f7de",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch17-20261212/source/V6_BO__tests__function-integration-financial-report.test.js.gz",
+      "storedBytes": 5135,
+      "storedSha256": "1e42b5f3c48352469c746394d6833fc2cb5c184070a7cb9f6e8e02fb7c688c5e"
+    },
+    {
+      "path": "V6_BO/tests/data-governance-runtime.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "gitBlob": "4d30b709d744fd82d15c3ff5df275d3efd0ce445",
+      "bytes": 28664,
+      "sha256": "6b2bb455dc4ede500dc9e480a3cbdacd077c3a24ee5e4305cc45e0dff11b808d",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch17-20261212/source/V6_BO__tests__data-governance-runtime.test.js.gz",
+      "storedBytes": 8309,
+      "storedSha256": "1ca9cacc11124cd86eab8e7377a33bd42ef93cbc97b28b8f07680a344c952c1d"
+    },
+    {
+      "path": "V6_BO/src/core/native-strategy-daily-runner.js",
+      "sourceCommit": "d01fc50e89fa2536074c6aac02c49c02ab42049a",
+      "gitBlob": "6aec33d593c1e9dd95844fdac488b3c432c9f691",
+      "bytes": 18489,
+      "sha256": "9d01e04455e8dd0888e078474ee1f442ec1efa232a535b99cd010668a7d71cc4",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch17-20261212/source/V6_BO__src__core__native-strategy-daily-runner.js.gz",
+      "storedBytes": 6526,
+      "storedSha256": "dc9d61b72cea52c1db613d7ca0d8d0e763745ce80dafb241f871614e54e25b99"
+    },
+    {
+      "path": "V6_BO/src/strategy/model-evidence-clock.js",
+      "sourceCommit": "d01fc50e89fa2536074c6aac02c49c02ab42049a",
+      "gitBlob": "487bc6b756565a8ef9a898da21088bd53595df96",
+      "bytes": 3775,
+      "sha256": "f78a06c3baae1cb1edd3614c5e81123ece577b4109ebb98141db6838d8ce0f40",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch17-20261212/source/V6_BO__src__strategy__model-evidence-clock.js.gz",
+      "storedBytes": 1409,
+      "storedSha256": "52e5e055a75852c8d8dcd7e3083690295d3e0ff3c7dc8265021eb48a9b5f33a4"
+    },
+    {
+      "path": "V6_BO/tests/native-history-admission.test.js",
+      "sourceCommit": "d01fc50e89fa2536074c6aac02c49c02ab42049a",
+      "gitBlob": "98056927a9d4c6026b7dcaf2238a84c8244c5456",
+      "bytes": 3521,
+      "sha256": "6311fd1baa0929eed4cfc4deaf711e74392688e4a14693fa1d8872c9e05f3bdf",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch17-20261212/source/V6_BO__tests__native-history-admission.test.js.gz",
+      "storedBytes": 1491,
+      "storedSha256": "2240ea2180d569e04663cc518b3e615ff0972c6e80880cfd302d25ac973cf358"
+    }
+  ],
+  "sourceCommits": [
+    "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+    "d01fc50e89fa2536074c6aac02c49c02ab42049a"
+  ],
+  "sourceCommitScope": "sourceCommit标识原e10 CI；每个member的sourceCommit单独绑定，C-native三源以固定d01fc保存并由原receipt逐SHA匹配，不冒e10已执行修后准入。"
+}
