@@ -112,6 +112,7 @@ async function run(){
     error.message+='; scenario='+example.mode+'; pageErrors='+errors.join(' | ');throw error;
    }finally{await context.close();await fixture.close();}
   }
+  await require('../tests/helpers/drawer-history-receipt-browser.cjs')({browser});
  }finally{await browser.close();}
  fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({...report,output}));
 }
