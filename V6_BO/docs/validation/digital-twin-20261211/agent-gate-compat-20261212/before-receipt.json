@@ -1,0 +1,44 @@
+{
+  "command": [
+    "unshare",
+    "-Urn",
+    "sh",
+    "-c",
+    "set -eu; ip link set lo up; umask 0022; exec \"$@\"",
+    "lo-only-runner",
+    "/workspace/private-dtl/node22-cache/_npx/e5e7bdc4f892e393/node_modules/node/bin/node",
+    "--test",
+    "--test-reporter=tap",
+    "V6_BO/tests/fayo-a-agent-failure-latch.test.js",
+    "V6_BO/tests/fayo-a-agent-recovery.test.js",
+    "V6_BO/tests/learning-runtime-preflight.test.js"
+  ],
+  "sourceCommit": "b97dd734d4c4a6afd09b7fa57ef343f7f6568026",
+  "nodeVersion": "v22.23.5",
+  "nodeUmask": "0022",
+  "network": "new user/network namespace; only loopback explicitly raised; no external interface or route",
+  "exitCode": 1,
+  "elapsedSeconds": 5.770048379898071,
+  "sourceFiles": {
+    "V6_BO/tests/fayo-a-agent-failure-latch.test.js": "82617c53269499824e84d57c250b3a116a30016080afcdcb79f77cc7c10bfd4a",
+    "V6_BO/tests/fayo-a-agent-recovery.test.js": "b6d0daec46e5b1c4b5196eeebb76b6b10ca5e2a272ff417ca40d9735ca07d14b",
+    "V6_BO/tests/learning-runtime-preflight.test.js": "d96f058297bd839760e55dbe2dd6c131b4ce6bc4d2a699528dd69009caf71554",
+    "V6_BO/src/core/factor-research-agent.js": "8e8dcccf895513662019c704a7e8a3be1c2dadca5b07206fe5acf32681b151fc"
+  },
+  "ciFailure": {
+    "job": 150624469691,
+    "head": "b97dd734d4c4a6afd09b7fa57ef343f7f6568026",
+    "fullDecodedLogSha256": "77ecbde1a6368bf63e94358b0db9db6f9b08a2a6783b5c5b5cff3c3b2e1f7e91",
+    "fullDecodedBytes": 6698838
+  },
+  "files": {
+    "before.tap": {
+      "bytes": 14731,
+      "sha256": "5130521000257e7964f2acbb184b945bb25b8f4fcdf052336d8f437189d21707"
+    },
+    "before.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

@@ -5,6 +5,7 @@ const {runAgent,readAgentStatus}=require('../src/core/factor-research-agent');
 const {inspectLearningRuntime}=require('../src/core/learning-runtime-preflight');
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const now=Date.parse('2026-09-21T08:04:00Z'),failed='failed-stop-and-audit-before-retry',audit='audit-private-research-artifacts-before-retry',stopped=/stopped-check-private/;
+const journals=dir=>fs.readdirSync(dir).filter(name=>/^event-\d{8}-[a-f0-9]{12}\.json$/.test(name));
 function fixture(t){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'a27-failed-journal-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
  const cycle={schemaVersion:1,mode:'v6-factor-daily-research-cycle',researchOnly:true,canTrade:false};
@@ -12,21 +13,27 @@ function fixture(t){
  const config={schemaVersion:1,mode:'v6-factor-research-agent',researchOnly:true,canTrade:false,cycle,outputDir:path.join(dir,'memory')};
  const file=path.join(dir,'agent.json');fs.writeFileSync(file,JSON.stringify(config),{mode:0o600});
  assert.equal(runAgent(config,{apply:true,now}).status,'needs-data');
- const old=path.join(config.outputDir,fs.readdirSync(config.outputDir)[0]),{fingerprint,...event}=JSON.parse(fs.readFileSync(old));
+ const entries=journals(config.outputDir);assert.equal(entries.length,1);
+ const old=path.join(config.outputDir,entries[0]),{fingerprint,...event}=JSON.parse(fs.readFileSync(old));
  event.outcome='failed';event.summary.status=failed;event.summary.nextAction=audit;
  event.decisionFingerprint=hash({action:event.action,ready:true,nextAction:`run-${event.action}-research-cycle`});
  const id=hash(event),journal=path.join(config.outputDir,`event-00000001-${id.slice(0,12)}.json`);
  fs.unlinkSync(old);fs.writeFileSync(journal,JSON.stringify({...event,fingerprint:id}),{mode:0o600});
  assert.equal(readAgentStatus(config.outputDir).status,failed);
  fs.writeFileSync(cycle.historyFile,'corrupt new research input');
- return {config,env:{V6_FACTOR_AGENT_CONFIG_FILE:file},id,journal,bytes:fs.readFileSync(journal)};
+ const guard=path.join(config.outputDir,'.factor-agent-kernel-v1.guard');
+ return {config,env:{V6_FACTOR_AGENT_CONFIG_FILE:file},id,journal,bytes:fs.readFileSync(journal),guard,guardInode:fs.statSync(guard).ino};
 }
 function observeReads(t,a){
  const old=fs.openSync;let count=0;
  t.mock.method(fs,'openSync',function(file,...args){if(file===a.config.cycle.historyFile)count++;return old.call(fs,file,...args);});
  return ()=>count;
 }
-function unchanged(a){assert.deepEqual(fs.readFileSync(a.journal),a.bytes);assert.deepEqual(fs.readdirSync(a.config.outputDir),[path.basename(a.journal)]);}
+function unchanged(a){
+ assert.deepEqual(fs.readFileSync(a.journal),a.bytes);
+ assert.deepEqual(fs.readdirSync(a.config.outputDir).sort(),[path.basename(a.guard),path.basename(a.journal)].sort());
+ assert.equal(fs.statSync(a.guard).ino,a.guardInode);assert.equal(fs.readFileSync(a.guard).length,0);
+}
 function assertLatch(value,id){assert.equal(value.status,failed);assert.equal(value.stage,'idle');assert.equal(value.nextAction,audit);assert.equal(value.eventFingerprint,id);assert.equal(value.canTrade,false);}
 test('valid historical failure blocks preview before opening corrupt new research inputs',t=>{
  const a=fixture(t),reads=observeReads(t,a);assertLatch(runAgent(a.config,{now:now+1}),a.id);assert.equal(reads(),0);unchanged(a);

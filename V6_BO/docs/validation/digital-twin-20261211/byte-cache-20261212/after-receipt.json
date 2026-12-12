@@ -1,0 +1,36 @@
+{
+  "command": [
+    "python3",
+    "V6_BO/tests/helpers/deny-network-connect.py",
+    "python3",
+    "-c",
+    "import os,sys;os.umask(0o022);os.execv(sys.argv[1],sys.argv[1:])",
+    "/workspace/private-dtl/node22-cache/_npx/e5e7bdc4f892e393/node_modules/node/bin/node",
+    "--test",
+    "--test-reporter=tap",
+    "V6_BO/tests/dtl-archive-byte-cache.test.js",
+    "V6_BO/tests/dtl-archive-monitor.test.js"
+  ],
+  "nodeVersion": "v22.23.5",
+  "nodeUmask": "0022",
+  "sourceCommit": "67837adb9288efbed56929db6dc9a2de6daa91bc",
+  "exitCode": 0,
+  "elapsedSeconds": 16.719672203063965,
+  "sourceFileHashes": {
+    "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs": "c618c715c7619de2772746762bacaa5452ee7fe704633ae6a93b303768cf7e4c",
+    "V6_BO/tests/dtl-archive-byte-cache.test.js": "659554b53d480633fe4e72fc57435ad0131e292e2b526a4b14496657aeeef592",
+    "V6_BO/tests/dtl-archive-monitor.test.js": "ad29362bb2a099316e3bee779f0cb35b9235c0693a1c68dfae098b46ca749459",
+    "V6_BO/src/core/continuous-research-ops.js": "8cfda56fcb82840b7fb2fea20cd7caf070010df9833946a5aae396d790990d56",
+    "V6_BO/src/core/native-strategy-experiment.js": "014689fd25beb1c3a309cef636e12fffb8204fa5e0db368a979ce04d74de7ec1"
+  },
+  "files": {
+    "after.tap": {
+      "bytes": 13741,
+      "sha256": "83940a4561754a24a8595570b6685afbdded3f3b9dd8e794d51a0d9292403484"
+    },
+    "after.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

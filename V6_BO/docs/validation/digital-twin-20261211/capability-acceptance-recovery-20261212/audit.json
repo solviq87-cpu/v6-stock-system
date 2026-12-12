@@ -1,0 +1,429 @@
+{
+  "schemaVersion": 1,
+  "originalItems": 80,
+  "originalConditions": 452,
+  "reviewedAt": "2026-12-12T11:33:21.447559+00:00",
+  "requirementsFingerprint": "3d0c6dea7ca50f5d4fa55247e8ea9694821eef5d4e430fce6cc3155ba4dc93d9",
+  "parentAuditSha256": "862b3edc490c1ddb79c9d0670b1ac7621871f74aafabac3085c3d6f4a6b6bbb0",
+  "preservedAcceptedConditionIds": [
+    "01.a",
+    "01.b",
+    "01.c",
+    "01.d",
+    "01.e",
+    "01.f",
+    "01.g",
+    "01.h",
+    "01.i",
+    "01.j",
+    "01.k",
+    "01.l",
+    "01.m",
+    "01.n",
+    "01.o",
+    "01.p",
+    "02.a",
+    "02.b",
+    "02.c",
+    "02.d",
+    "02.e",
+    "02.f",
+    "02.g",
+    "02.h",
+    "07.a",
+    "07.b",
+    "07.c",
+    "07.d",
+    "08.a",
+    "08.b",
+    "08.c",
+    "08.d",
+    "08.e",
+    "08.f",
+    "08.g",
+    "41.e",
+    "41.f",
+    "43.g",
+    "46.a",
+    "46.b",
+    "46.c",
+    "46.d",
+    "46.e",
+    "48.a",
+    "48.f",
+    "49.i",
+    "51.e",
+    "51.g",
+    "51.h",
+    "52.f",
+    "55.a",
+    "55.d",
+    "55.e",
+    "55.f",
+    "55.g",
+    "60.a",
+    "61.a",
+    "61.b",
+    "61.d",
+    "61.e",
+    "62.b",
+    "62.c",
+    "62.d",
+    "62.e",
+    "62.g",
+    "64.a",
+    "64.b",
+    "64.c",
+    "64.d",
+    "64.f",
+    "67.e",
+    "67.f",
+    "67.g",
+    "68.a",
+    "68.b",
+    "68.c",
+    "68.d",
+    "70.c",
+    "72.c",
+    "72.e",
+    "73.a",
+    "73.b",
+    "75.a",
+    "75.b",
+    "75.c",
+    "75.d",
+    "75.e",
+    "75.f",
+    "76.a",
+    "76.b",
+    "76.c",
+    "76.e",
+    "76.g",
+    "76.i",
+    "76.j",
+    "77.a",
+    "77.b",
+    "77.c",
+    "77.d",
+    "78.a",
+    "78.b",
+    "78.c",
+    "78.d",
+    "78.e",
+    "78.f",
+    "78.g",
+    "78.h"
+  ],
+  "preservedWholeItemIds": [
+    1,
+    2,
+    8,
+    46,
+    73,
+    75,
+    77,
+    78
+  ],
+  "newConditions": [
+    {
+      "id": "67.a",
+      "requirement": "隔离验证异常退出",
+      "evidence": [
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT"
+      ],
+      "proofLimit": "原control-10/11/12三阶段SIGKILL与新增agent/cycle两真实隔离子进程强停均留原回执；只验隔离异常退出，不认证生产SIGABRT/OOM根因。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/manifest.json"
+      ]
+    },
+    {
+      "id": "67.b",
+      "requirement": "隔离验证任务恢复",
+      "evidence": [
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT"
+      ],
+      "proofLimit": "原一次恢复/再次零事件与新增agent先对账pending后锁存失败、cycle接续已保存capture实际通过；继续须精确ack，不在同一恢复调用重派未知工作，不代表Cloud实例恢复。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/manifest.json"
+      ]
+    },
+    {
+      "id": "67.c",
+      "requirement": "保护历史记录",
+      "evidence": [
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT"
+      ],
+      "proofLimit": "原损坏账本拒绝重置，新控制核原pending/事件/capture/market字节保留；只验已测档案与阶段，不代全部业务或Cloud持久盘恢复。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/manifest.json"
+      ]
+    },
+    {
+      "id": "67.d",
+      "requirement": "防护重复任务",
+      "evidence": [
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT"
+      ],
+      "proofLimit": "原恢复幂等与新并发guard拒绝、恢复不派新任务、错误ack拒绝/精确ack放行实际通过；新旧二进制必须受控停旧后切换，旧lock保留待核。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/manifest.json"
+      ]
+    },
+    {
+      "id": "76.f",
+      "requirement": "采用增量计算",
+      "evidence": [
+        "E-KNOWLEDGE-ARCHIVE",
+        "E-KNOWLEDGE-RECOVERY",
+        "E-RESUME-OPS-CONTROL"
+      ],
+      "proofLimit": "真实四新股限定知识范围、旧600000排除重算，实际自然轮processed0/reused4；原已执行控制刷新一股只新增其知识。签单证券知识增量与阶段复用；native整组仍必要重验，纯docs额外run缺口另修，不称全链均增量。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/automatic-five-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/resume40-tests.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/resume40-tests.receipt.json.gz"
+      ]
+    },
+    {
+      "id": "76.h",
+      "requirement": "采用断点接续",
+      "evidence": [
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT",
+        "E-KNOWLEDGE-RECOVERY"
+      ],
+      "proofLimit": "新增cycle保存capture后真实强停接续，原观察/分析/知识预留的已验证前缀只补未提交阶段、analysis已存不重算；限定持久提交边界，不声称任意函数内部或Cloud实例断点恢复。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/automatic-five-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/resume40-tests.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/resume40-tests.receipt.json.gz"
+      ]
+    }
+  ],
+  "acceptedConditionsAfter": 113,
+  "wholeItemsAfter": [
+    1,
+    2,
+    8,
+    46,
+    67,
+    73,
+    75,
+    77,
+    78
+  ],
+  "retainedIncomplete": [
+    {
+      "id": "07.e",
+      "remainingCondition": "进程强停不代表Cloud实例或持久盘中断的长状态恢复。"
+    },
+    {
+      "id": "55.b",
+      "remainingCondition": "真实失败产物进入原可查询知识索引接线开发中，实际写入读回前不签。"
+    },
+    {
+      "id": "55.c",
+      "remainingCondition": "真实市场环境适用性仍unknown，不冒牛熊或跨环境统计效果。"
+    },
+    {
+      "id": "76.d",
+      "remainingCondition": "不以公开入口或免费获取冒全部法律许可认证。"
+    }
+  ],
+  "newMarketComputations": 0,
+  "previousAuditsRewritten": false,
+  "basis": "原文字逐条件/独立只读复核；单例/阶段和工程能力不冒生产或市场效果。",
+  "bindings": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/README.md",
+      "bytes": 3147,
+      "sha256": "1a883863e8afd49caef6c0b7740b53a7a0ae6cf19c33a8640b7986ce17690c7c"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after-receipt.json",
+      "bytes": 1146,
+      "sha256": "8421f4c7aa1bd52b02510b415de739fc1ad1e46a10b4ea2adf5d1b5f2ef0e237"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after.tap.gz",
+      "bytes": 2245,
+      "sha256": "3977dfc8f5bcdfae508ce7248483e4906a678b46dafd82c96adcb6d6f241b447"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before-receipt.json",
+      "bytes": 904,
+      "sha256": "84121f3b51c9896018d631b23758bc4a8a8e4ff11a649004d0a0dea426a7260d"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before.tap.gz",
+      "bytes": 769,
+      "sha256": "fbe4527e9a2eb27b5f7630a976e64ade7d4df0c3242b9f29c2a5a4870f093566"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check-receipt.json",
+      "bytes": 1148,
+      "sha256": "2a60ddeecaeee30e4a09548a2cfd7e676f31e61651c13ea759b079023bf159e7"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check.stdout.log.gz",
+      "bytes": 973,
+      "sha256": "a302c9479ddb220467a0d6c066ea217ed55a9a76901c796175adf2efccd7de9a"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final-receipt.json",
+      "bytes": 1268,
+      "sha256": "44a0b477b8fb3ce04f11c502b6342d6b331059e3602b76cbb3df3456312200f8"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final.stdout.log.gz",
+      "bytes": 1916,
+      "sha256": "f7ecbc2ed7655492f952c583d49ccdf203f6364ebda89fb207c52aed369f1af4"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/manifest.json",
+      "bytes": 4818,
+      "sha256": "5762b2a15ae1a55761e495a0381b8a577949fce743540640a7f03ac4e4707cb1"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/resume40-tests.receipt.json.gz",
+      "bytes": 560,
+      "sha256": "5c68f2fe1c41a24ef19d90925c82cec5cac025c7f4a36c4d6afc6361ef3cfd6c"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/resume40-tests.stdout.log.gz",
+      "bytes": 2088,
+      "sha256": "335fb43d06351f4cd0189b23b8327121c5fde752bef4c5b72192854cbf53e71a"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/automatic-five-20261212.json",
+      "bytes": 5116,
+      "sha256": "a1c935766c809fd01b1b88e3fb75ed233b6e6007bb59f527c20a39f480573f62"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
+      "bytes": 14875,
+      "sha256": "369e112b17742f806d14618a05991c58ed237efb88631d23acde99b4d8084906"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+      "bytes": 73419,
+      "sha256": "cfe4b82afdf63faf86f0eb1a7699a92f5ef35b06ea6f6caad5c9eb664d3b1649"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "command": [
+    "unshare",
+    "-Urn",
+    "python3",
+    "-c",
+    "import os,subprocess,sys,json; subprocess.check_call([\"ip\",\"link\",\"set\",\"lo\",\"up\"]); os.umask(0o022); evidence={\"links\":json.loads(subprocess.check_output([\"ip\",\"-j\",\"link\"],text=True)),\"routes\":json.loads(subprocess.check_output([\"ip\",\"-j\",\"route\"],text=True)),\"nodeUmask\":\"0022\"}; open(sys.argv[1],\"w\").write(json.dumps(evidence,indent=2)+\"\\n\"); os.execv(sys.argv[2],sys.argv[2:])",
+    "/workspace/private-dtl/resume-20261212/agent-gate-compat-20261212/green-network.json",
+    "/workspace/private-dtl/node22-cache/_npx/e5e7bdc4f892e393/node_modules/node/bin/node",
+    "--test",
+    "--test-concurrency=1",
+    "--test-reporter=tap",
+    "V6_BO/tests/fayo-a-agent-failure-latch.test.js",
+    "V6_BO/tests/fayo-a-agent-recovery.test.js",
+    "V6_BO/tests/learning-runtime-preflight.test.js",
+    "V6_BO/tests/factor-research-agent.test.js",
+    "V6_BO/tests/factor-daily-research-cycle.test.js"
+  ],
+  "sourceCommit": "ab3b3cfa522f28ac7c6c00689e28ddf1c5add701",
+  "nodeVersion": "v22.23.5",
+  "nodeUmask": "0022",
+  "network": "new user/network namespace, only lo raised; actual link/route inventory retained",
+  "exitCode": 0,
+  "elapsedSeconds": 11.919656991958618,
+  "sourceFileHashes": {
+    "V6_BO/tests/fayo-a-agent-failure-latch.test.js": "cb61e54e00a74bf0f20e0aa9d3eedb8318b11725a24dfa3c8c2826674c99fc12",
+    "V6_BO/tests/fayo-a-agent-recovery.test.js": "c551191215246271af94348e557e2368d35090eef918011577c85ad1daec989e",
+    "V6_BO/tests/learning-runtime-preflight.test.js": "17e1126bdc09dbbfc601079faa365474acdaacdc827679a238ea428e56cd9cf5",
+    "V6_BO/tests/factor-research-agent.test.js": "18d82a8568c7c22110a0e7ba7a5afcb0f30f7b0f02b5c8e7b25003a16bec8402",
+    "V6_BO/tests/factor-daily-research-cycle.test.js": "4d54c872eacc5749aa4ca18cd25670a22f8667afdaf1e56e6110c9d9553d830b",
+    "V6_BO/src/core/factor-research-agent.js": "8e8dcccf895513662019c704a7e8a3be1c2dadca5b07206fe5acf32681b151fc",
+    "V6_BO/src/core/factor-daily-research-cycle.js": "9611578c9dcb385592e086556a27daa4c688f4b81327b47d653a529e8d536fe2",
+    "V6_BO/src/core/account-process-lock.js": "a23e77b6ba8d7152dc64314b4439e69fe1576f670ea6a06f74d2bf3aff96bb29"
+  },
+  "files": {
+    "after.tap": {
+      "bytes": 13595,
+      "sha256": "9c42be9cf2ca88cca3990a077d0b2228cf12faa204afb38083219231e87fdb4f"
+    },
+    "after.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

@@ -3028,3 +3028,7 @@ DTL原80继续，最新正式dev84dcbcf0/C#1026已正常继承07全部祖先与1
 ## DTL原80项接续引用
 
 原80/452、真实研究、失败及本线详细接续沿 [DTL RUNBOOK](V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md)、[逐项验收](V6_BO/docs/validation/digital-twin-20261211/ACCEPTANCE_80.md) 与唯一[#168](https://github.com/solviq87-cpu/v6-stock-system/issues/168)。本线旧7810根交接完整原文及SHA保存在 [原文快照](V6_BO/docs/validation/digital-twin-20261211/root-handoff-7810/manifest.json)，原Git历史保留。为避免与C全局current反复冲突，本线仅维护原专项目录和此末尾引用；C最新全局检查点/部署条件逐字保留，不新增部署主体。本次正常继承dev51bd/#1042及所有C/DAT/QS/D/A成果，DTL新组合准确门禁另核，无生产操作、正式策略/权限变化或新增费用。
+
+DTL原80/452非生产接续：#1049已正常合970、6f准确39检查/15783及browser成功；下一批实际失败知识/进程恢复/字节缓存111控制通过，原条件114/452。入口[V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md](V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md)。当前私有运行冻结f55，新typed K禁止交旧709读取器，切换先停旧/等在途/核预算及旧锁，不删历史。正式发布仍归C，本批未生产部署/实发/交易，自己的准确远端组合门禁另核。
+
+DTL原编号验收接续：#1053统一受检分支已登记四批15/15/15/16条，合计14/80、175/452，收口52/55/63/76/79并继承67；详见[V6_BO/docs/validation/digital-twin-20261211/NUMBERED_ACCEPTANCE_20261212.md](V6_BO/docs/validation/digital-twin-20261211/NUMBERED_ACCEPTANCE_20261212.md)。实际dev合并与远端门禁另查#168，不借在途称已合；未新增实验/正式策略变更/生产操作/费用，API零运行依赖保持。

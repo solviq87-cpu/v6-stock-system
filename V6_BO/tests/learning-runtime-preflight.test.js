@@ -4,6 +4,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),http
 const {inspectLearningRuntime}=require('../src/core/learning-runtime-preflight');
 const {runAgent}=require('../src/core/factor-research-agent');
 const now=Date.parse('2026-09-21T08:04:00Z');
+const journals=dir=>fs.readdirSync(dir).filter(name=>/^event-\d{8}-[a-f0-9]{12}\.json$/.test(name));
 function fixture(t){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'learning-preflight-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
  const cycle={schemaVersion:1,mode:'v6-factor-daily-research-cycle',researchOnly:true,canTrade:false};
@@ -26,7 +27,8 @@ test('private configuration, matching memory, missing data and journal corruptio
  const link=path.join(dir,'alias');fs.symlinkSync(file,link);assert.equal((await inspectLearningRuntime({env:{V6_FACTOR_AGENT_CONFIG_FILE:link},now})).overall,'blocked');
  runAgent(config,{apply:true,now});
  report=await inspectLearningRuntime({env,now:now+1});assert.equal(report.current.status,'needs-data');assert.equal(report.overall,'needs-data');assert.equal(report.lastRun.status,'needs-data');
- fs.appendFileSync(path.join(config.outputDir,fs.readdirSync(config.outputDir)[0]),'broken');
+ const entries=journals(config.outputDir);assert.equal(entries.length,1);
+ fs.appendFileSync(path.join(config.outputDir,entries[0]),'broken');
  report=await inspectLearningRuntime({env,now:now+2});assert.equal(report.overall,'blocked');assert.equal(report.lastRun,null);assert.equal(JSON.stringify(report).includes(dir),false);
 });
 test('model probe is opt-in, strict, bounded and never sends chat',async t=>{
@@ -51,7 +53,8 @@ test('untrusted environment cannot forge actual agent preview',async t=>{
 test('historical completion cannot hide missing current inputs and a failed journal remains latched',async t=>{
  const crypto=require('node:crypto'),{dir,config,env}=fixture(t);
  runAgent(config,{apply:true,now});
- const oldPath=path.join(config.outputDir,fs.readdirSync(config.outputDir)[0]);
+ const entries=journals(config.outputDir);assert.equal(entries.length,1);
+ const oldPath=path.join(config.outputDir,entries[0]),guard=path.join(config.outputDir,'.factor-agent-kernel-v1.guard'),guardInode=fs.statSync(guard).ino;
  const old=JSON.parse(fs.readFileSync(oldPath));
  function replace(outcome,status){
   const {fingerprint,...body}=old;body.outcome=outcome;body.summary.status=status;
@@ -60,8 +63,9 @@ test('historical completion cannot hide missing current inputs and a failed jour
   // 合成历史夹具也要满足新日志的状态与事前决策绑定，不能仅改结论后重封。
   body.decisionFingerprint=crypto.createHash('sha256').update(JSON.stringify({action:body.action,ready:true,nextAction:`run-${body.action}-research-cycle`})).digest('hex');
   const id=crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex');
-  for(const name of fs.readdirSync(config.outputDir))fs.unlinkSync(path.join(config.outputDir,name));
+  for(const name of journals(config.outputDir))fs.unlinkSync(path.join(config.outputDir,name));
   fs.writeFileSync(path.join(config.outputDir,`event-00000001-${id.slice(0,12)}.json`),JSON.stringify({...body,fingerprint:id}),{mode:0o600});
+  assert.equal(fs.statSync(guard).ino,guardInode);assert.equal(fs.readFileSync(guard).length,0);
  }
  replace('completed','research-cycle-completed-not-certified');
  let report=await inspectLearningRuntime({env,now:now+1});

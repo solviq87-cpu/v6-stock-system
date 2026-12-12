@@ -1,0 +1,124 @@
+{
+  "sourceCommit": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+  "runId": "67ba3fd7f2098fbc72f66c46",
+  "datasetHash": "70054c9116ecb37e8303b8e161f1872e20bd3c8c66fafe7741cd3cae9273bd4a",
+  "knowledge": {
+    "status": "completed",
+    "processed": 4,
+    "reused": 0,
+    "skippedExistingCoverage": 0,
+    "skippedByScope": 1,
+    "scope": {
+      "mode": "explicit-source-coverage-subset",
+      "symbols": [
+        "600050",
+        "600276",
+        "600519",
+        "601012"
+      ],
+      "groupSymbols": [
+        "600000",
+        "600050",
+        "600276",
+        "600519",
+        "601012"
+      ],
+      "priorWorkspaceCoverageVerified": false
+    },
+    "capacity": {
+      "workspaceEvents": 2000,
+      "knowledgeRecords": 500,
+      "workspaceBytes": 134217728,
+      "workspaceEventBytes": 2097152,
+      "policy": "backpressure-preserve-old-no-unlimited-retention",
+      "normalEventsPerSecurity": 6,
+      "fourSecurityGroupsBeforeOtherEvents": 83
+    },
+    "rows": [
+      {
+        "symbol": "600050",
+        "caseId": "3818ce2cd03823b8e1a5543c616f38771b1dad89fd4142c1fd2f19fd49560624",
+        "status": "saved",
+        "recordId": "fe34396caf00c4057cffbc4c51e4bdd62667224fecc9e0f06c9d7f9524b8f6c5",
+        "analysisId": "2951796153370d64113b989959611a7976b18754fa674ee9d590ac8a10ac3d82"
+      },
+      {
+        "symbol": "600276",
+        "caseId": "773fd8039eb7a47f27e294c58d7c12079a746c3d81b1db056f85f11645dfaa07",
+        "status": "saved",
+        "recordId": "33b0d18abd6714c00a9fa793a3143615c32cd1d297621d91dee1036c70919724",
+        "analysisId": "1ef5009b8266dc51bb8f86f6427e4fbce1003444e75de7448dcbc4483cc67453"
+      },
+      {
+        "symbol": "600519",
+        "caseId": "8377534bdc91f79a0153911b30ca982eaca54332679949271eaafce7cfe360e2",
+        "status": "saved",
+        "recordId": "daf4647a3a23e0762f653cda7feaac15c05b9c3ef74b803bd91321952a1e9a6a",
+        "analysisId": "92034fe3e3e6af9fc9c6fdc934871837274ad229eb6c4022ae9cbec7996b573e"
+      },
+      {
+        "symbol": "601012",
+        "caseId": "6206f52a00af71938b2efe0f0f9a320b42708131104aac9292e640d2520d9902",
+        "status": "saved",
+        "recordId": "01768ef332c8db47c88193e3560c8f2d4ec1a3d0751de1ae694dfd4bbbea0e35",
+        "analysisId": "1de67ccea72ff709953ef3d3866449359f71f019cf71e445eb8061fb36a9734a"
+      }
+    ],
+    "researchOnly": true,
+    "canTrade": false,
+    "canNotify": false,
+    "training": false,
+    "pointInTimeCertified": false,
+    "sourceAuthenticated": false,
+    "canTrain": false
+  },
+  "experimentFailure": {
+    "status": "saved",
+    "sourceId": "f7e262583e4b7cd050a7318137f226ebe155d3f7f85716ba1be01ded3afe0987",
+    "recordId": "7edb698b7e01a1aa5a097d837e799707cdcb980a1b5e0fc586f6a3cb8defd9a6",
+    "researchOnly": true,
+    "canTrade": false,
+    "canNotify": false,
+    "productionWeightsChanged": false,
+    "canTrain": false,
+    "canPredict": false,
+    "decisionEligible": false,
+    "rankingAuthorized": false,
+    "sourceAuthenticityVerified": false,
+    "pointInTimeCertified": false,
+    "marketEffectVerified": false
+  },
+  "securities": 5,
+  "bars": 2500,
+  "strategies": {
+    "fourteen": {
+      "evaluated": 0,
+      "unknown": 2500,
+      "closedTrades": 0,
+      "meaningfulReturnPct": null
+    },
+    "bazi": {
+      "evaluated": 0,
+      "unknown": 2500,
+      "closedTrades": 0,
+      "meaningfulReturnPct": null
+    },
+    "gpt": {
+      "evaluated": 0,
+      "unknown": 2500,
+      "closedTrades": 0,
+      "meaningfulReturnPct": null
+    },
+    "python": {
+      "evaluated": 0,
+      "unknown": 2500,
+      "closedTrades": 0,
+      "meaningfulReturnPct": null
+    }
+  },
+  "newMarketSamples": 0,
+  "sourceAuthenticated": false,
+  "production": false,
+  "canTrade": false,
+  "canNotify": false
+}

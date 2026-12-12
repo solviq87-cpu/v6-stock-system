@@ -19,11 +19,28 @@ const observations=require(path.join(core,'stock-observation-store'));
 const workspace=require(path.join(core,'research-workspace'));
 const knowledgeIndex=require(path.join(core,'research-knowledge-index'));
 const {sourceObservation}=require(path.join(core,'native-strategy-experiment'));
+const {createFailureImporter}=require(path.join(core,'dtl-experiment-failure'));
 const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const json=value=>JSON.stringify(store.canonical(value),null,2)+'\n';
 const policy={localOnly:true,rejectPublic:true,requireMode600:true,maxBytes:30*1024*1024};
 const FLAGS={researchOnly:true,canTrade:false,canNotify:false,training:false,pointInTimeCertified:false,sourceAuthenticated:false};
 const POLL_MS=5*60000,MODE='dtl-archive-monitor-v1';
+const monitorFiles=()=>[__filename,path.join(__dirname,'daily-archive-study.cjs'),
+ 'history-receipt-projection.js','history-session-inventory.js','research-workspace-store.js',
+ 'data-archive-append.js','research-calendar-source.js','trading-calendar.js','continuous-research-ops.js',
+ 'market-data-center.js','forward-tracking-store.js','../../scripts/factor-shadow-evolution.js','account-process-lock.js','bounded-evidence-json.js',
+ '../strategy/history-receipt-backfill.js','../strategy/history-backfill-budget.js','../server/settings-paths.js',
+ 'stock-observation-store.js','research-workspace.js','research-workspace-decision.js','research-knowledge-index.js','research-storage-review.js','dtl-experiment-failure.js']
+ .map(n=>path.isAbsolute(n)?n:path.resolve(core,n));
+function observeMonitorImplementation(){
+ const root=path.resolve(__dirname,'../../../..'),publicCorpus=sourceObservation();
+ // Preserve every path/hash in the original complete bounded corpus. Explicit
+ // caller/helper bytes outside it are bound too; no Git HEAD enters this ID.
+ const helpers=monitorFiles().map(file=>({path:path.relative(root,file).split(path.sep).join('/'),
+  sha256:sha(readBoundedEvidenceBytes(file,{maxBytes:1024*1024}).raw)})).sort((a,b)=>a.path.localeCompare(b.path));
+ const body={schemaVersion:1,mode:'dtl-archive-implementation-bytes-v1',publicCorpus,helpers};
+ return {...body,fingerprint:store.digest(body)};
+}
 function diagnosticMessage(error){
  return String(error?.message??'unknown error').slice(0,4096)
   .replace(/[\x00-\x1f\x7f]/g,' ')
@@ -55,19 +72,13 @@ function validateMonitorSource(sourceCommit){
  const root=path.resolve(__dirname,'../../../..');
  const git=args=>execFileSync('git',args,{cwd:root,stdio:['ignore','pipe','ignore'],maxBuffer:4*1024*1024});
  if(git(['status','--porcelain','--untracked-files=all']).length)throw Error('监控CLI需要干净的固定源码检出');
- const files=[__filename,'history-receipt-projection.js','history-session-inventory.js','research-workspace-store.js',
-  'data-archive-append.js','research-calendar-source.js','trading-calendar.js','continuous-research-ops.js',
-  'market-data-center.js','forward-tracking-store.js','../../scripts/factor-shadow-evolution.js','account-process-lock.js','bounded-evidence-json.js',
-  '../strategy/history-receipt-backfill.js','../strategy/history-backfill-budget.js','../server/settings-paths.js',
-  'stock-observation-store.js','research-workspace.js','research-workspace-decision.js','research-knowledge-index.js','research-storage-review.js']
-  .map(n=>path.isAbsolute(n)?n:path.resolve(core,n));
- for(const file of files){
+ for(const file of monitorFiles()){
   const rel=path.relative(root,file).split(path.sep).join('/');
   if(!git(['show',sourceCommit+':'+rel]).equals(fs.readFileSync(file)))throw Error('监控依赖字节不匹配固定源码');
  }
  return sourceCommit;
 }
-function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=false,knowledgeSymbols,
+function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=false,knowledgeSymbols,failureManifestFile,
  sourceGuard=()=>validateMonitorSource(sourceCommit),dependencies={}}={}){
  if(!/^[a-f0-9]{40}$/.test(sourceCommit||''))throw Error('需要完整固定源码commit');
  if(typeof knowledge!=='boolean'||knowledgeSymbols!==undefined&&(!knowledge||!Array.isArray(knowledgeSymbols)||
@@ -87,6 +98,7 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
  let cache=null,pendingCache=null,lastKnowledge=null,knowledgeStopped=false;
  const dep={runHistoryTick:backfill.runHistoryTick,readHistoryStatus:backfill.readHistoryStatus,
   readEvents:store.readEvents,consumeHistory:history.consumeHistory,makeOperations,createResearchOpsServer,
+  implementationObservation:observeMonitorImplementation,
   retainStockObservation:observations.retainStockObservation,readObservedStock:observations.readObservedStock,
   saveObservation:workspace.saveObservation,saveKnowledge:knowledgeIndex.saveKnowledge,codeVersion:workspace.codeVersion,
   sourceObservation,readEventReceipt:store.readEventReceipt,appendEvent:store.appendEvent,...dependencies};
@@ -102,6 +114,13 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
   ops=dep.makeOperations({historyPath:current,outputRoot:runs,pollMs:POLL_MS,maxInputBytes:30*1024*1024});
  }catch(error){fs.closeSync(guard);throw error;}
  const observationRoot=path.join(output,'observations'),workspaceRoot=path.join(output,'workspace');
+ let failureImporter;
+ try{
+  failureImporter=failureManifestFile===undefined?null:createFailureImporter({workspaceRoot,diagnosticsRoot:diagnostics,
+   manifestFile:failureManifestFile,sourceGuard,beforeCommit:()=>{
+    const config=planAt(archive);return !config.plan.paused&&config.plan.dailyLimit>0;
+   }});
+ }catch(error){fs.closeSync(guard);throw error;}
  const knowledgeHaltFile=path.join(diagnostics,'knowledge-halt.json');
  if(knowledge&&fs.existsSync(knowledgeHaltFile)){
   // A damaged halt diagnostic is also a stop, never permission to retry.
@@ -281,6 +300,20 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
   }
   return result;
  }
+ function runtimeAudit(datasetHash,datasetSourceCommit,implementationFingerprint){
+  const body={schemaVersion:1,mode:'dtl-monitor-runtime-audit-v1',sourceCommit,datasetSourceCommit,
+   datasetHash,implementationFingerprint,meaning:'verified-input-identity-not-research-success',...FLAGS};
+  const file=path.join(diagnostics,'runtime-'+sourceCommit+'-'+datasetHash+'.json');
+  if(fs.existsSync(file)){
+   const saved=readBoundedJsonEvidence(file,{...policy,maxBytes:4096}).data,{recordedAt,...prior}=saved;
+   if(store.digest(prior)!==store.digest(body)||!Number.isSafeInteger(recordedAt)||recordedAt<=0||recordedAt>Date.now())
+    throw Error('原运行身份回执不一致，保留旧件');
+  }else{
+   if(fs.readdirSync(diagnostics).length>=256)throw Error('原有界诊断目录已满，保留旧运行身份回执');
+   writeImmutable(file,json({...body,recordedAt:Date.now()}));
+  }
+  return {...body,receiptHash:sha(fileBytes(file))};
+ }
  function selection(){
   const config=planAt(archive),status=dep.readHistoryStatus(archive);
   const rows=[...status.rows].sort((a,b)=>a.symbol.localeCompare(b.symbol));
@@ -317,17 +350,22 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
   const chainId=events=>[events.length,events.at(-1)?.hash??null];
   const identities=pins.map(({row,p,event})=>({symbol:row.symbol,provider:config.provider,projectionHash:event.hash,
    seriesHead:row.seriesHead,calendarHash:p.calendarHash,projectionAsOf:p.asOf,consumerHash:p.consumerHash}));
-  const cacheKey=store.digest([selected.key,identities,sourceCommit,chainId(projections),chainId(originals)]);
+  const implementation=dep.implementationObservation();
+  const cacheKey=store.digest([selected.key,identities,implementation,chainId(projections),chainId(originals)]);
   const assertCurrent=()=>{
+   sourceGuard();
+   if(store.digest(dep.implementationObservation())!==store.digest(implementation))throw Error('发布前实际实现字节已变化');
    privateDirectory(output);privateDirectory(versions);privateDirectory(runs);
    if(selection().key!==selected.key)throw Error('发布前当前投影或计划已变化');
   };
   const resultIds={projectionHashes:identities.map(x=>({symbol:x.symbol,hash:x.projectionHash}))};
   stage='publication';
-  if(cache?.key===cacheKey&&fs.existsSync(current)&&sha(fileBytes(current))===cache.datasetHash&&
-     sha(fileBytes(cache.version))===cache.datasetHash){
+  if(cache&&(!fs.existsSync(cache.version)||sha(fileBytes(cache.version))!==cache.datasetHash))
+   throw Error('不可变dataset版本缺失或内容不一致');
+  if(cache?.key===cacheKey&&fs.existsSync(current)&&sha(fileBytes(current))===cache.datasetHash){
    assertCurrent();pendingCache=cache;
-   return {updated:false,reused:true,consumerReused:true,datasetHash:cache.datasetHash,...resultIds};
+   return {updated:false,reused:true,consumerReused:true,datasetHash:cache.datasetHash,...resultIds,
+    runtimeAudit:runtimeAudit(cache.datasetHash,cache.datasetSourceCommit,implementation.fingerprint)};
   }
   stage='projection';
   const byHash=new Map(originals.map(e=>[e.hash,e]));
@@ -362,7 +400,7 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
     unknownMembership:h.unknown,coverageFrom:h.from,coverageTo:h.to,observedAt:bars.at(-1).retrievedAt,
     availableAt:Math.max(...bars.map(b=>b.archiveLineage.availableAt))});
   }
-  const identity={mode:MODE,archiveIdentity:sha(archive),sourceCommit,securities:identities};
+  const identity={mode:MODE,archiveIdentity:sha(archive),sourceCommit,implementation,securities:identities};
   // Dataset ID names the logical collection used by long-lived captured
   // cohorts. Exact observations, caller source and bytes remain versioned
   // separately; a new receipt must not rename that same collection.
@@ -380,6 +418,25 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
   // Original importer rejects unequal date vectors. No intersection or
   // minimum-length truncation can authorize a group publication.
   validateImport(dataset,{provider:dataset.provider,datasetId:dataset.datasetId,now:Math.max(...pins.map(x=>x.p.asOf))});
+  // A restart still consumes the verified complete chains/calendar. Reuse old
+  // bytes only after comparing the ENTIRE expected dataset, allowing solely
+  // its original generation HEAD to remain historical audit metadata.
+  if(fs.existsSync(current)){
+   const previous=fileBytes(current),saved=JSON.parse(previous),origin=saved.archiveMonitor?.sourceCommit;
+   const previousVersion=path.join(versions,sha(previous)+'.json');
+   if(fs.existsSync(previousVersion)&&!fileBytes(previousVersion).equals(previous))throw Error('不可变dataset版本内容不一致');
+   if(/^[a-f0-9]{40}$/.test(origin||'')&&saved.archiveMonitor?.implementation&&
+      store.digest(saved.archiveMonitor.implementation)===store.digest(implementation)){
+    const expected={...dataset,archiveMonitor:{...dataset.archiveMonitor,sourceCommit:origin}};
+    if(previous.equals(Buffer.from(json(expected)))){
+     const datasetHash=sha(previous),version=path.join(versions,datasetHash+'.json');
+     if(!fs.existsSync(version)||!fileBytes(version).equals(previous))throw Error('不可变dataset版本缺失或内容不一致');
+     stage='publication';assertCurrent();pendingCache={key:cacheKey,datasetHash,version,datasetSourceCommit:origin};
+     return {updated:false,reused:true,consumerReused:false,datasetHash,...resultIds,
+      runtimeAudit:runtimeAudit(datasetHash,origin,implementation.fingerprint)};
+    }
+   }
+  }
   const bytes=json(dataset),datasetHash=sha(bytes),version=path.join(versions,datasetHash+'.json');
   if(Buffer.byteLength(bytes)>30*1024*1024)throw Error('整组输入超过原研究30MiB预算');
   stage='publication';
@@ -389,12 +446,14 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
   if(fs.existsSync(version)){
    if(!fileBytes(version).equals(Buffer.from(bytes)))throw Error('不可变dataset版本内容不一致');
   }else writeNew(version,store.canonical(dataset));
-  pendingCache={key:cacheKey,datasetHash,version};
+  pendingCache={key:cacheKey,datasetHash,version,datasetSourceCommit:sourceCommit};
   if(fs.existsSync(current)&&fileBytes(current).equals(Buffer.from(bytes))){
-   assertCurrent();return {updated:false,reused:true,consumerReused:false,datasetHash,...resultIds};
+   assertCurrent();return {updated:false,reused:true,consumerReused:false,datasetHash,...resultIds,
+    runtimeAudit:runtimeAudit(datasetHash,sourceCommit,implementation.fingerprint)};
   }
   atomicWrite(current,bytes,{beforeRename:assertCurrent});
-  return {updated:true,reused:false,consumerReused:false,datasetHash,...resultIds};
+  return {updated:true,reused:false,consumerReused:false,datasetHash,...resultIds,
+   runtimeAudit:runtimeAudit(datasetHash,sourceCommit,implementation.fingerprint)};
  }
  async function cycle(){
   pendingCache=null;stage='source';
@@ -406,7 +465,8 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
   const fd=acquireAccountGuard(path.join(archive,'history-tick'));
   try{
    const publication=derive();
-   if(publication.reason)return {...publication,tickStatus:lastTick.status};
+   if(publication.reason)return {...publication,tickStatus:lastTick.status,
+    ...(failureImporter?{experimentFailure:publication.reason==='paused-by-plan'?{status:'paused'}:failureImporter.runOnce()}: {})};
    stage='research';
    const research=ops.runOnce();
    if(research.error)throw Error('原研究消费者未完成: '+research.error);
@@ -415,7 +475,8 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
     try{lastKnowledge=accumulateKnowledge(publication);}
     catch(error){lastKnowledge={status:'blocked-needs-new-input',...diagnose(error,'knowledge'),...FLAGS,canTrain:false};}
    }
-   return {...publication,research,...(knowledge?{knowledge:lastKnowledge}:{}),tickStatus:lastTick.status};
+   return {...publication,research,...(knowledge?{knowledge:lastKnowledge}:{}),
+    ...(failureImporter?{experimentFailure:failureImporter.runOnce()}:{}),tickStatus:lastTick.status};
   }finally{fs.closeSync(fd);}
  }
  function runOnce(){
@@ -465,19 +526,22 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
 }
 async function main(argv=process.argv.slice(2)){
  const [archiveRoot,monitorRoot,sourceCommit,...extra]=argv;
- let once=false,knowledge=false,knowledgeSymbols;
+ let once=false,knowledge=false,knowledgeSymbols,failureManifestFile;
  for(let i=0;i<extra.length;i++){
   if(extra[i]==='--once'&&!once){once=true;continue;}
   if(extra[i]==='--knowledge'&&!knowledge){knowledge=true;continue;}
   if(extra[i]==='--knowledge-symbols'&&knowledgeSymbols===undefined&&extra[i+1]){
    knowledgeSymbols=extra[++i].split(',');continue;
   }
+  if(extra[i]==='--experiment-failure-manifest'&&failureManifestFile===undefined&&extra[i+1]){
+   failureManifestFile=extra[++i];continue;
+  }
   throw Error('知识监控选项无效或重复');
  }
  if(!archiveRoot||!monitorRoot||knowledgeSymbols&&!knowledge)
-  throw Error('用法: archive-monitor.cjs 原计划 新监控 完整commit [--once] [--knowledge] [--knowledge-symbols 代码,代码]');
+  throw Error('用法: archive-monitor.cjs 原计划 新监控 完整commit [--once] [--knowledge] [--knowledge-symbols 代码,代码] [--experiment-failure-manifest 私有文件]');
  const sourceGuard=()=>validateMonitorSource(sourceCommit);sourceGuard();
- const monitor=createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,sourceGuard,knowledge,knowledgeSymbols});
+ const monitor=createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,sourceGuard,knowledge,knowledgeSymbols,failureManifestFile});
  if(once){
   try{monitor.runOnce();const r=await monitor.drain();console.log(JSON.stringify(r));if(r?.error)process.exitCode=1;return r;}
   finally{await monitor.close();}
@@ -493,4 +557,4 @@ async function main(argv=process.argv.slice(2)){
  }catch(error){await monitor.close();throw error;}
 }
 if(require.main===module)main().catch(()=>{console.error('归档监控启动失败；核验固定源码和私有计划');process.exitCode=1;});
-module.exports={createArchiveMonitor,validateMonitorSource,main,POLL_MS};
+module.exports={createArchiveMonitor,validateMonitorSource,observeMonitorImplementation,main,POLL_MS};

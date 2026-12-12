@@ -7,6 +7,7 @@ const {validatePaths,checkSource,runDailyCycle}=require('./factor-daily-research
 const {discoverCaptures}=require('./factor-maturity-manifest');
 const {currentResearchCodeFingerprint,verifySeedRegistrationMetadata,SEED_MODE}=require('./factor-candidate-prereg');
 const {safeNew,writeNew}=require('../../scripts/factor-shadow-evolution');
+const {acquireAccountGuard}=require('./account-process-lock');
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const sealed=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const inside=(a,b)=>a===b||a.startsWith(b+path.sep);
@@ -246,25 +247,47 @@ function runAgent(config,{apply=false,now=Date.now(),ackFailure}={}){
  try{const value=run(config,{apply,now,ackFailure});return value&&typeof value.then==='function'?value.catch(()=>{throw Error('factor-research-agent-stopped-check-private-config-evidence-and-lock');}):value;}
  catch{throw Error('factor-research-agent-stopped-check-private-config-evidence-and-lock');}
 }
+function agentGuard(dir,{create}={}){
+ // Stable kernel guard: process death releases ownership, not the journal.
+ // Old wx sentinels have no provable owner lifetime and require offline audit.
+ const legacy=privatePath(path.join(dir,'.factor-agent.lock'));
+ const stem=privatePath(path.join(dir,'.factor-agent-kernel-v1')),file=privatePath(stem+'.guard');
+ const checkLegacy=()=>{
+  try{fs.lstatSync(legacy);}catch(e){if(e.code==='ENOENT')return;throw e;}
+  throw Error('agent-legacy-lock-requires-offline-audit');
+ };
+ checkLegacy();
+ let prior;try{prior=fs.lstatSync(file);}catch(e){if(e.code!=='ENOENT')throw e;}
+ // Preview may share an existing guard but must never create a file.
+ if(!create&&!prior)return {check:checkLegacy,release:checkLegacy};
+ const fd=acquireAccountGuard(stem,'agent-runner-active',prior?{expectedGuardIdentity:prior.dev+':'+prior.ino}:undefined);
+ const opened=fs.fstatSync(fd);let released=false;
+ const check=()=>{
+  checkLegacy();privatePath(file);
+  const held=fs.fstatSync(fd),current=fs.lstatSync(file);
+  if(!held.isFile()||!current.isFile()||held.nlink!==1||current.nlink!==1||
+     (held.mode&0o777)!==0o600||(current.mode&0o777)!==0o600||held.size!==0||current.size!==0||
+     held.ino!==opened.ino||held.dev!==opened.dev||current.ino!==opened.ino||current.dev!==opened.dev)
+   throw Error('agent-lock-identity-changed');
+ };
+ try{check();}catch(e){fs.closeSync(fd);throw e;}
+ return {check,release:()=>{if(released)return;released=true;try{check();}finally{fs.closeSync(fd);}}};
+}
 function run(config,{apply,now,ackFailure}){
  validateConfig(config);
  if(typeof apply!=='boolean'||!clockOk(now))throw Error('agent-options-rejected');
  if(ackFailure!==undefined&&(!apply||!sealed(ackFailure)))throw Error('agent-failure-ack-rejected');
- const dir=config.outputDir,lock=privatePath(path.join(dir,'.factor-agent.lock'));
- if(fs.existsSync(lock))throw Error('agent-lock-rejected');
+ const dir=config.outputDir;
  // Preview reads all seals, but creates neither output directories nor locks.
- if(!apply){const events=readEvents(dir);requireClock(events,now);const pending=pendingEntry(dir,events);
+ if(!apply){const guard=agentGuard(dir,{create:false});try{
+  const events=readEvents(dir);requireClock(events,now);const pending=pendingEntry(dir,events);
   if(pending){if(now<pending.entry.summary.checkTime)throw Error('agent-clock-rollback');return pendingStatus(pending);}
   const failed=latchedFailure(events.at(-1),now);if(failed)return failed;
-  return plan(perceive(config,now),events,now).output;}
- fs.mkdirSync(dir,{recursive:true,mode:0o700});privatePath(lock);
- const fd=fs.openSync(lock,'wx',0o600);
- const checkLock=()=>{const held=fs.fstatSync(fd),current=fs.lstatSync(lock);
-  if(!current.isFile()||current.nlink!==1||held.ino!==current.ino||held.dev!==current.dev)throw Error('agent-lock-identity-changed');};
- let released=false;
- const release=()=>{if(released)return;released=true;const held=fs.fstatSync(fd);fs.closeSync(fd);const current=fs.lstatSync(lock);if(held.ino!==current.ino||held.dev!==current.dev)throw Error('agent-lock-identity-changed');fs.unlinkSync(lock);};
+  return plan(perceive(config,now),events,now).output;
+ }finally{guard.release();}}
+ fs.mkdirSync(dir,{recursive:true,mode:0o700});privatePath(dir);
+ const {check:checkLock,release}=agentGuard(dir,{create:true});
  try{
-  fs.writeFileSync(fd,String(process.pid));fs.fsyncSync(fd);
   const events=readEvents(dir),last=events.at(-1);requireClock(events,now);
   const pending=pendingEntry(dir,events);
   // After an interrupted run, recovery only reconciles its original intent.

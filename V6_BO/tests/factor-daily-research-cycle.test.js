@@ -309,6 +309,7 @@ test('concurrent runner lock and unsafe config paths fail closed',t=>{
  assert.throws(()=>runDailyCycle(config,{mode:'capture',apply:true,now:stamp}),
   /运行尚未结束|残留锁/);
  assert.equal(fs.readFileSync(lock,'utf8'),'someone-active');
+ assert.equal(fs.existsSync(path.join(path.dirname(config.manifestFile),'.factor-research-cycle-kernel-v1.guard')),false);
  const broken={...config,modelDir:path.join(config.captureDir,'models')};
  assert.throws(()=>validatePaths(broken),/不能嵌套/);
  assert.throws(()=>validatePaths({...config,marketFile:config.historyFile}),/重合/);
@@ -334,7 +335,7 @@ test('async shadow proposal holds cycle lock and failure stays a failed stage',a
  const worker=require(workerPath),original=worker.runOnce,cached=require.cache[cyclePath];let reject;
  worker.runOnce=()=>new Promise((resolve,r)=>{reject=r;});delete require.cache[cyclePath];const fresh=require(cyclePath);
  t.after(()=>{worker.runOnce=original;require.cache[cyclePath]=cached;});
- const pending=fresh.runDailyCycle(config,{mode:'observe',apply:true,now});const lock=path.join(path.dirname(config.manifestFile),'.factor-research-cycle.lock');
+ const pending=fresh.runDailyCycle(config,{mode:'observe',apply:true,now});const lock=path.join(path.dirname(config.manifestFile),'.factor-research-cycle-kernel-v1.guard');
  assert.equal(typeof pending.then,'function');assert.equal(fs.existsSync(lock),true);assert.throws(()=>fresh.runDailyCycle(config,{mode:'observe',apply:true,now}),/尚未结束/);
- reject(Error('model unavailable'));await assert.rejects(pending,e=>e.stage==='independent-shadow-model');assert.equal(fs.existsSync(lock),false);
+ reject(Error('model unavailable'));await assert.rejects(pending,e=>e.stage==='independent-shadow-model');assert.equal(fs.existsSync(lock),true);
 });

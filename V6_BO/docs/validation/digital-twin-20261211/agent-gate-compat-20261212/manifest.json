@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "baselineCommit": "b97dd734d4c4a6afd09b7fa57ef343f7f6568026",
+  "testedSourceCommit": "ab3b3cfa522f28ac7c6c00689e28ddf1c5add701",
+  "sourceBindings": {
+    "V6_BO/tests/fayo-a-agent-failure-latch.test.js": {
+      "sha256": "cb61e54e00a74bf0f20e0aa9d3eedb8318b11725a24dfa3c8c2826674c99fc12",
+      "gitBlob": "ea3da9db726ad8f2defd6693051fa515bc6dbaa9"
+    },
+    "V6_BO/tests/fayo-a-agent-recovery.test.js": {
+      "sha256": "c551191215246271af94348e557e2368d35090eef918011577c85ad1daec989e",
+      "gitBlob": "ebde09e5c3b163a54018156d35dbeacb0be448e5"
+    },
+    "V6_BO/tests/learning-runtime-preflight.test.js": {
+      "sha256": "17e1126bdc09dbbfc601079faa365474acdaacdc827679a238ea428e56cd9cf5",
+      "gitBlob": "dc7b7810f04d446d458102867245c1c95da9d1c0"
+    },
+    "V6_BO/tests/factor-research-agent.test.js": {
+      "sha256": "18d82a8568c7c22110a0e7ba7a5afcb0f30f7b0f02b5c8e7b25003a16bec8402",
+      "gitBlob": "bc507e57207b47c590fc98cf81f7d1a3d53fd1d3"
+    },
+    "V6_BO/tests/factor-daily-research-cycle.test.js": {
+      "sha256": "4d54c872eacc5749aa4ca18cd25670a22f8667afdaf1e56e6110c9d9553d830b",
+      "gitBlob": "4ecb9db223bb6801e77888d3c0f3c57d344d2039"
+    },
+    "V6_BO/src/core/factor-research-agent.js": {
+      "sha256": "8e8dcccf895513662019c704a7e8a3be1c2dadca5b07206fe5acf32681b151fc",
+      "gitBlob": "c1de697c05aa3069795b4c8bf6bb470bed77e547"
+    },
+    "V6_BO/src/core/factor-daily-research-cycle.js": {
+      "sha256": "9611578c9dcb385592e086556a27daa4c688f4b81327b47d653a529e8d536fe2",
+      "gitBlob": "ccdfe8b5fe2eec1c3e294b5eb4a3517112494813"
+    },
+    "V6_BO/src/core/account-process-lock.js": {
+      "sha256": "a23e77b6ba8d7152dc64314b4439e69fe1576f670ea6a06f74d2bf3aff96bb29",
+      "gitBlob": "c7fd2763d039925edaeaaf57ffd3aa927269c191"
+    }
+  },
+  "baselineBindings": {
+    "V6_BO/tests/fayo-a-agent-failure-latch.test.js": {
+      "sha256": "82617c53269499824e84d57c250b3a116a30016080afcdcb79f77cc7c10bfd4a",
+      "gitBlob": "6e2cc4403e404bf9dc341d91fe0bd3936d61a594"
+    },
+    "V6_BO/tests/fayo-a-agent-recovery.test.js": {
+      "sha256": "b6d0daec46e5b1c4b5196eeebb76b6b10ca5e2a272ff417ca40d9735ca07d14b",
+      "gitBlob": "f29477e54f20829dec750d20e2ca8102d6a6ea7f"
+    },
+    "V6_BO/tests/learning-runtime-preflight.test.js": {
+      "sha256": "d96f058297bd839760e55dbe2dd6c131b4ce6bc4d2a699528dd69009caf71554",
+      "gitBlob": "244c98437b4a80c2949e81cfa2ad2453b9c76b0a"
+    },
+    "V6_BO/src/core/factor-research-agent.js": {
+      "sha256": "8e8dcccf895513662019c704a7e8a3be1c2dadca5b07206fe5acf32681b151fc",
+      "gitBlob": "c1de697c05aa3069795b4c8bf6bb470bed77e547"
+    }
+  },
+  "originalCi": {
+    "job": 150624469691,
+    "head": "b97dd734d4c4a6afd09b7fa57ef343f7f6568026",
+    "fullDecodedLogSha256": "77ecbde1a6368bf63e94358b0db9db6f9b08a2a6783b5c5b5cff3c3b2e1f7e91",
+    "fullDecodedBytes": 6698838
+  },
+  "originalNineFailedTitles": [
+    "valid historical failure blocks preview before opening corrupt new research inputs",
+    "unacknowledged apply preserves failed journal and does not open new evidence",
+    "preflight keeps the original failure and read-only audit state without accessing corrupt evidence",
+    "clock rollback or wrong acknowledgement never opens new evidence",
+    "exact acknowledgement does not bypass corrupt source validation or erase failure",
+    "async completion detects replaced lock before event publication",
+    "actual child process exit during worker leaves lock and intent; reviewed recovery never reruns",
+    "private configuration, matching memory, missing data and journal corruption",
+    "historical completion cannot hide missing current inputs and a failed journal remains latched"
+  ],
+  "red": {
+    "tests": 29,
+    "pass": 20,
+    "fail": 9,
+    "exitCode": 1
+  },
+  "green": {
+    "tests": 59,
+    "pass": 59,
+    "fail": 0,
+    "skip": 0,
+    "cancelled": 0,
+    "failedFileTests": 29,
+    "adjacentFactorTests": 30,
+    "exitCode": 0
+  },
+  "nodeVersion": "v22.23.5",
+  "nodeUmask": "0022",
+  "networkInterfaces": [
+    "lo"
+  ],
+  "externalRoutes": [],
+  "changedOriginalTestFiles": [
+    "fayo-a-agent-failure-latch.test.js",
+    "fayo-a-agent-recovery.test.js",
+    "learning-runtime-preflight.test.js"
+  ],
+  "productSourceAndSettingsAndOriginal452Unchanged": true,
+  "scope": "test fixtures and protocol assertions only; journal/data rejection and exact failure acknowledgment retained",
+  "replacedGuardControl": "new empty 0600 guard inode replaces held inode; original pending and both files retained; no event publication",
+  "childExitControl": "exit73 leaves original pending, releases kernel ownership, preserves guard inode; recovery does not dispatch, wrong ack rejected, exact ack explicitly permits one new attempt",
+  "legacySentinelAutoRemovalIntroduced": false,
+  "actualWatchTouched": false,
+  "newMarketOrPatternExperiments": 0,
+  "productionActions": 0,
+  "newFees": 0,
+  "files": {
+    "before.tap.gz": {
+      "compressedBytes": 2739,
+      "compressedSha256": "9a0430c02b83f896eb06eb3a0edcd87f2ee54dcfe60e7eb8da61f9225da8be39",
+      "uncompressedBytes": 14731,
+      "uncompressedSha256": "5130521000257e7964f2acbb184b945bb25b8f4fcdf052336d8f437189d21707"
+    },
+    "before.stderr.log.gz": {
+      "compressedBytes": 20,
+      "compressedSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "uncompressedBytes": 0,
+      "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "after.tap.gz": {
+      "compressedBytes": 3205,
+      "compressedSha256": "6116f4ddc3ea64bf79726d593f9d6bcd9ac66e2ad60d55e882e02c73b793758a",
+      "uncompressedBytes": 13595,
+      "uncompressedSha256": "9c42be9cf2ca88cca3990a077d0b2228cf12faa204afb38083219231e87fdb4f"
+    },
+    "after.stderr.log.gz": {
+      "compressedBytes": 20,
+      "compressedSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "uncompressedBytes": 0,
+      "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "green-network.json": {
+      "bytes": 454,
+      "sha256": "9473848d2903d02faad4473ab981d10534133550d16a05608ef4adcf96043479"
+    },
+    "ci-nine-original-failures.log.gz": {
+      "compressedBytes": 2867,
+      "compressedSha256": "88422ae46c021d279beef323edd23e87efc6e950b46962a4f3f3b12fd255b5de",
+      "uncompressedBytes": 15781,
+      "uncompressedSha256": "ab97d6751072322e97ff3330b1a71b835af6229bfa019dab872c5f3487213e7c",
+      "meaning": "unmodified full failure blocks selected from original decoded CI log; not the full CI log"
+    }
+  }
+}

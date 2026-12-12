@@ -12,6 +12,7 @@ const {adaptAuthorizedHistory}=require('./factor-authorized-market-bridge');
 const {discoverCaptures}=require('./factor-maturity-manifest');
 const {inspectResearchChain}=require('./factor-chain-readiness');
 const {safeNew}=require('../../scripts/factor-shadow-evolution');
+const {acquireAccountGuard}=require('./account-process-lock');
 const {inspect:preflight}=require('../../scripts/factor-source-preflight');
 const {runOnce:marketOnce}=require('../../scripts/authorized-factor-market');
 const {runOnce:captureOnce}=require('../../scripts/factor-eod-capture');
@@ -142,23 +143,36 @@ function runDailyCycle(config,{mode='observe',apply=false,now=Date.now()}={}){
    archivedSignalDays:check.signalDays,applied:false});
  // Single orchestrator writer. The underlying modules have independent,
  // fail-closed locks and immutable event stores for interrupted restarts.
+ // A stable kernel guard releases with the process. Never remove an old wx
+ // sentinel or reuse it as the new guard: its owner cannot be inferred here.
  const lock=safeNew(path.join(path.dirname(config.manifestFile),'.factor-research-cycle.lock'));
- fs.mkdirSync(path.dirname(lock),{recursive:true,mode:0o700});
- safeNew(lock);
- let fd;
- try{fd=fs.openSync(lock,'wx',0o600);}
- catch(e){if(e.code==='EEXIST')throw Error('研究链上一运行尚未结束或残留锁未核实');throw e;}
+ const stem=safeNew(path.join(path.dirname(lock),'.factor-research-cycle-kernel-v1')),guard=safeNew(stem+'.guard');
+ const checkLegacy=()=>{
+  try{fs.lstatSync(lock);}catch(e){if(e.code==='ENOENT')return;throw e;}
+  throw Error('研究链上一运行尚未结束或旧版残留锁未核实');
+ };
+ checkLegacy();fs.mkdirSync(path.dirname(lock),{recursive:true,mode:0o700});safeNew(guard);
+ const fd=acquireAccountGuard(stem,'研究链上一运行尚未结束');
+ const opened=fs.fstatSync(fd);
+ const checkLock=()=>{
+  checkLegacy();safeNew(guard);
+  const held=fs.fstatSync(fd),current=fs.lstatSync(guard);
+  if(!held.isFile()||!current.isFile()||held.nlink!==1||current.nlink!==1||
+     (held.mode&0o777)!==0o600||(current.mode&0o777)!==0o600||held.size!==0||current.size!==0||
+     held.ino!==opened.ino||held.dev!==opened.dev||current.ino!==opened.ino||current.dev!==opened.dev)
+   throw Error('研究链锁身份变化');
+ };
+ try{checkLock();}catch(e){fs.closeSync(fd);throw e;}
  const stages=[];
  const failure=(stage,e)=>{const error=new Error('研究链已停在'+stage+'，需检查部分私有归档并核实后重试: '+e.message);error.stage=stage;error.completedStages=stages;return error;};
  const phase=(stage,call)=>{
-  const success=out=>{stages.push({stage,status:out.status||'ok'});return out;};
-  try{const out=call();return out&&typeof out.then==='function'?out.then(success,e=>{throw failure(stage,e);}):success(out);}
+  const success=out=>{checkLock();stages.push({stage,status:out.status||'ok'});return out;};
+  try{checkLock();const out=call();return out&&typeof out.then==='function'?out.then(success,e=>{throw failure(stage,e);}):success(out);}
   catch(e){throw failure(stage,e);}
  };
  let released=false;
- const release=()=>{if(released)return;released=true;const held=fs.fstatSync(fd);fs.closeSync(fd);const current=fs.lstatSync(lock);if(current.ino!==held.ino||current.dev!==held.dev)throw Error('研究链锁身份变化');fs.unlinkSync(lock);};
+ const release=()=>{if(released)return;released=true;try{checkLock();}finally{fs.closeSync(fd);}};
  try{
-  fs.writeFileSync(fd,String(process.pid));fs.fsyncSync(fd);
   phase('authorized-market-sync',()=>marketOnce({sourceFile:config.historyFile,outputFile:config.marketFile,mode:'sync',now}));
   if(mode==='capture')phase('immutable-eod-capture',()=>captureOnce({picksFile:config.picksFile,marketFile:config.marketFile,factorFile:config.factorsFile,outputDir:config.captureDir,now}));
   const maturity=phase('maturity-pinned-history',()=>maturityOnce({captureDir:config.captureDir,marketFile:config.marketFile,trackingDir:config.trackingDir,manifestFile:config.manifestFile,now}));

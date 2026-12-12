@@ -1,0 +1,553 @@
+{
+  "schemaVersion": 1,
+  "originalItems": 80,
+  "originalConditions": 452,
+  "reviewedAt": "2026-12-12T12:41:46.236687+00:00",
+  "requirementsFingerprint": "3d0c6dea7ca50f5d4fa55247e8ea9694821eef5d4e430fce6cc3155ba4dc93d9",
+  "parentAuditSha256": "1d2bec5aa4fceb45240b84ad57f2303a496568fdb43cb9f32fb0b7f8fa340f91",
+  "preservedAcceptedConditionIds": [
+    "01.a",
+    "01.b",
+    "01.c",
+    "01.d",
+    "01.e",
+    "01.f",
+    "01.g",
+    "01.h",
+    "01.i",
+    "01.j",
+    "01.k",
+    "01.l",
+    "01.m",
+    "01.n",
+    "01.o",
+    "01.p",
+    "02.a",
+    "02.b",
+    "02.c",
+    "02.d",
+    "02.e",
+    "02.f",
+    "02.g",
+    "02.h",
+    "05.a",
+    "05.g",
+    "05.i",
+    "05.j",
+    "06.b",
+    "06.h",
+    "06.l",
+    "07.a",
+    "07.b",
+    "07.c",
+    "07.d",
+    "08.a",
+    "08.b",
+    "08.c",
+    "08.d",
+    "08.e",
+    "08.f",
+    "08.g",
+    "12.c",
+    "13.b",
+    "22.a",
+    "33.d",
+    "36.a",
+    "36.b",
+    "36.c",
+    "36.e",
+    "36.f",
+    "41.e",
+    "41.f",
+    "43.g",
+    "46.a",
+    "46.b",
+    "46.c",
+    "46.d",
+    "46.e",
+    "48.a",
+    "48.f",
+    "49.i",
+    "50.f",
+    "51.e",
+    "51.g",
+    "51.h",
+    "52.a",
+    "52.b",
+    "52.c",
+    "52.d",
+    "52.e",
+    "52.f",
+    "55.a",
+    "55.b",
+    "55.c",
+    "55.d",
+    "55.e",
+    "55.f",
+    "55.g",
+    "57.a",
+    "57.b",
+    "57.d",
+    "57.f",
+    "57.g",
+    "58.b",
+    "60.a",
+    "60.c",
+    "61.a",
+    "61.b",
+    "61.d",
+    "61.e",
+    "62.b",
+    "62.c",
+    "62.d",
+    "62.e",
+    "62.g",
+    "64.a",
+    "64.b",
+    "64.c",
+    "64.d",
+    "64.e",
+    "64.f",
+    "65.a",
+    "65.b",
+    "65.c",
+    "65.e",
+    "67.a",
+    "67.b",
+    "67.c",
+    "67.d",
+    "67.e",
+    "67.f",
+    "67.g",
+    "68.a",
+    "68.b",
+    "68.c",
+    "68.d",
+    "68.e",
+    "68.f",
+    "69.a",
+    "69.b",
+    "69.c",
+    "69.d",
+    "69.e",
+    "70.c",
+    "72.c",
+    "72.e",
+    "73.a",
+    "73.b",
+    "75.a",
+    "75.b",
+    "75.c",
+    "75.d",
+    "75.e",
+    "75.f",
+    "76.a",
+    "76.b",
+    "76.c",
+    "76.d",
+    "76.e",
+    "76.f",
+    "76.g",
+    "76.h",
+    "76.i",
+    "76.j",
+    "77.a",
+    "77.b",
+    "77.c",
+    "77.d",
+    "78.a",
+    "78.b",
+    "78.c",
+    "78.d",
+    "78.e",
+    "78.f",
+    "78.g",
+    "78.h",
+    "79.a",
+    "79.b"
+  ],
+  "preservedWholeItemIds": [
+    1,
+    2,
+    8,
+    46,
+    52,
+    55,
+    67,
+    73,
+    75,
+    76,
+    77,
+    78,
+    79
+  ],
+  "newConditions": [
+    {
+      "id": "03.l",
+      "requirement": "指定时间回放",
+      "evidence": [
+        "E-RUNBOOK"
+      ],
+      "proofLimit": "4个已执行真实scanner子进程均以2026-11-04 15:00+08:00扫描，asOf皆1793775600000，输入/业务投影/计数/bar身份与原golden相同。签该入口有限指定时刻回放，不顺签全部阶段/暂停/加速或真实历史市场完整性。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-run-receipt.json"
+      ]
+    },
+    {
+      "id": "04.c",
+      "requirement": "不得以今天证券名册冒充历史市场",
+      "evidence": [
+        "E-DTL-MERGE"
+      ],
+      "proofLimit": "原CI8747/6990缺历史scope保持unknown、不借当前名单；价格导入不认证历史成员资格。签拒当前名册冒历史市场，04.a/b全市场覆盖仍缺数据。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/native-strategy-experiment-view.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/independent-strategy-attribution.test.js.gz"
+      ]
+    },
+    {
+      "id": "23.c",
+      "requirement": "不得用事后信息解释旧决策",
+      "evidence": [
+        "E-RUNBOOK"
+      ],
+      "proofLimit": "原CI5987/8660加入晚到新闻、后来证券或迟到策略证据后旧截点队列/决策不变。签事后信息不能解释旧决策，不代政策冲击效果研究。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/fayo-review-attention.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/native-adaptive-adapter.test.js.gz"
+      ]
+    },
+    {
+      "id": "26.b",
+      "requirement": "不得用未来行情预先标记旧状态",
+      "evidence": [
+        "E-RUNBOOK"
+      ],
+      "proofLimit": "原CI3427冻结同期多指数环境，环境资料时钟晚于冻结时点实际返回unknown。签不预标旧状态，不代状态转换预测或市场择时效果。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/factor-shadow-evolution.test.js.gz"
+      ]
+    },
+    {
+      "id": "28.b",
+      "requirement": "不得仅用总体平均收益评价",
+      "evidence": [
+        "E-RUNBOOK"
+      ],
+      "proofLimit": "原CI14414输出分窗回撤/样本数量/insufficient-sample，而非只用总体均值，小样本不作有效性结论。签评价边界，不把模拟或价格描述冒统计生存优势。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/strategy-evidence-replay.test.js.gz"
+      ]
+    },
+    {
+      "id": "29.b",
+      "requirement": "不得为每日荐股降低正式标准",
+      "evidence": [
+        "E-RUNBOOK"
+      ],
+      "proofLimit": "原CI13920/13927真实scanner对照原结果并冻结55及58/65/70门槛、缺资金原分支；原e10测试快照保留。当前仅sandbox额外require helper，b97失败主CI中该两测试实际仍过14375/14382；只继承这两局部证据，不冒整个b97主CI通过。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/signal-condition-producers.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-current-scanner-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-current-scanner-20261212/passed-scanner-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-current-scanner-20261212/signal-condition-producers.test.js.gz"
+      ]
+    },
+    {
+      "id": "39.f",
+      "requirement": "研究结论不作真实账户交易指令",
+      "evidence": [
+        "E-EXECUTION-RULES-REPORT",
+        "E-EXECUTION-RULES-EVIDENCE",
+        "E-FEE-CASH-REPORT",
+        "E-FEE-CASH-RESULT",
+        "E-FEE-CASH-REVIEW",
+        "E-FEE-CASH-RUN"
+      ],
+      "proofLimit": "原CI1351/1353止损/目标触发及弱势review仍不能推断可卖数量或授权退出，canExecuteExit=null且无卖出建议。签研究不作真实交易指令，不代退出收益。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/c-crowding-exit-research.test.js.gz"
+      ]
+    },
+    {
+      "id": "63.a",
+      "requirement": "模拟主源失效",
+      "evidence": [
+        "E-DTL-SOURCE-CYCLE-LEDGER"
+      ],
+      "proofLimit": "主源503后实际转备用、双源失败阶段保留主源失败记录。 原七轮一次合成消费者链，不计七独立实验/真实供应商事故；原checker失败及间接配置字节独证不足保留，不附加全部供应商或生产认证条件。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-review.json"
+      ]
+    },
+    {
+      "id": "63.b",
+      "requirement": "模拟备用源失效",
+      "evidence": [
+        "E-DTL-SOURCE-CYCLE-LEDGER"
+      ],
+      "proofLimit": "备用实际TimeoutError/429/来源不符，进入失败或隔离分支。 原七轮一次合成消费者链，不计七独立实验/真实供应商事故；原checker失败及间接配置字节独证不足保留，不附加全部供应商或生产认证条件。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-review.json"
+      ]
+    },
+    {
+      "id": "63.c",
+      "requirement": "模拟网络超时",
+      "evidence": [
+        "E-DTL-SOURCE-CYCLE-LEDGER"
+      ],
+      "proofLimit": "两次AbortSignal.timeout实际各约12000毫秒并记录abort/TimeoutError。 原七轮一次合成消费者链，不计七独立实验/真实供应商事故；原checker失败及间接配置字节独证不足保留，不附加全部供应商或生产认证条件。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-review.json"
+      ]
+    },
+    {
+      "id": "63.d",
+      "requirement": "模拟限流",
+      "evidence": [
+        "E-DTL-SOURCE-CYCLE-LEDGER"
+      ],
+      "proofLimit": "双429进入原60秒冷却，冷却轮实际transport调用0。 原七轮一次合成消费者链，不计七独立实验/真实供应商事故；原checker失败及间接配置字节独证不足保留，不附加全部供应商或生产认证条件。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-review.json"
+      ]
+    },
+    {
+      "id": "63.e",
+      "requirement": "模拟格式变化",
+      "evidence": [
+        "E-DTL-SOURCE-CYCLE-LEDGER"
+      ],
+      "proofLimit": "实际坏JSON及错误provider正文保存两份隔离记录，范围是这些格式/身份异常。 原七轮一次合成消费者链，不计七独立实验/真实供应商事故；原checker失败及间接配置字节独证不足保留，不附加全部供应商或生产认证条件。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-review.json"
+      ]
+    },
+    {
+      "id": "63.f",
+      "requirement": "验证业务降级",
+      "evidence": [
+        "E-DTL-SOURCE-CYCLE-LEDGER"
+      ],
+      "proofLimit": "实际cached-degraded/stale=true/canTrade=false，旧缓存字节/inode/权限/mtime不变。 原七轮一次合成消费者链，不计七独立实验/真实供应商事故；原checker失败及间接配置字节独证不足保留，不附加全部供应商或生产认证条件。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-review.json"
+      ]
+    },
+    {
+      "id": "63.g",
+      "requirement": "验证异常恢复",
+      "evidence": [
+        "E-DTL-SOURCE-CYCLE-LEDGER"
+      ],
+      "proofLimit": "合法主包恢复primary，同数据版本updated=false、新接收回执独立保存、首次知晓时间不变。 原七轮一次合成消费者链，不计七独立实验/真实供应商事故；原checker失败及间接配置字节独证不足保留，不附加全部供应商或生产认证条件。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-review.json"
+      ]
+    },
+    {
+      "id": "74.d",
+      "requirement": "识别数据不一致",
+      "evidence": [
+        "E-RUNBOOK"
+      ],
+      "proofLimit": "原e10 control02拒旧K线改价/删除/换源及多证券追加长度不一致，已识别这些数据不一致，不声称全部数据污染都可识破。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json"
+      ]
+    },
+    {
+      "id": "74.e",
+      "requirement": "识别历史记录损坏",
+      "evidence": [
+        "E-RUNBOOK"
+      ],
+      "proofLimit": "原control03识别快照/报告篡改、control13识别权威ledger截断并拒恢复且不重置坏原件。签历史损坏检测，不代自动修复或生产容灾。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json"
+      ]
+    }
+  ],
+  "acceptedConditionsAfter": 175,
+  "wholeItemsAfter": [
+    1,
+    2,
+    8,
+    46,
+    52,
+    55,
+    63,
+    67,
+    73,
+    75,
+    76,
+    77,
+    78,
+    79
+  ],
+  "retainedIncomplete": [
+    {
+      "id": "03.b",
+      "remainingCondition": "盘前阶段能力尚无直接已运行绑定，不能从单一指定收盘帧推签。"
+    },
+    {
+      "id": "64.g",
+      "remainingCondition": "拒全部不合格数据仍有既有实质反例/覆盖缺口。"
+    },
+    {
+      "id": "68.g",
+      "remainingCondition": "存储异常下原始signal内容保全尚缺直接证据。"
+    },
+    {
+      "id": "74.b",
+      "remainingCondition": "策略失效识别未找到该条件直接已执行证据。"
+    },
+    {
+      "id": "74.c",
+      "remainingCondition": "通知遗漏识别未找到本条直接已执行证据。"
+    }
+  ],
+  "taskClosures": [
+    {
+      "id": 63,
+      "priorTaskState": "执行中",
+      "basis": "自身7个模拟/验证条件已全部执行，不追加所有供应商/生产认证条件。"
+    }
+  ],
+  "basis": "第四批16原条件，既存原件/原准确CI及当前局部通过行直接继承；不改变其他编号条件与安全门禁。",
+  "newTestsOrExperiments": 0,
+  "newMarketComputations": 0,
+  "previousAuditsRewritten": false,
+  "bindings": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-result.json",
+      "bytes": 552539,
+      "sha256": "713b48ecc4f7497ed26c8f03feee78b5ec0f22da1827a6f9afc01dbe1578eb4c"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ambient-clock-baseline-run-receipt.json",
+      "bytes": 3891,
+      "sha256": "e1cb8f1c9f22b2208f11b6507513f6ce1b9bf2d9428600d4f6c36cc59eafb0d4"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
+      "bytes": 14875,
+      "sha256": "369e112b17742f806d14618a05991c58ed237efb88631d23acde99b4d8084906"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+      "bytes": 73419,
+      "sha256": "cfe4b82afdf63faf86f0eb1a7699a92f5ef35b06ea6f6caad5c9eb664d3b1649"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-current-scanner-20261212/manifest.json",
+      "bytes": 989,
+      "sha256": "b145fa0faf980299a9830cfa6b0449f3a4e2638a3e7eba26ee285e5e1e308d67"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-current-scanner-20261212/passed-scanner-lines.txt.gz",
+      "bytes": 196,
+      "sha256": "8b7dd360fac9f43e56e1fcfc7223272d4b6c38690255fc7d59acdab5a6d8ab20"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-current-scanner-20261212/signal-condition-producers.test.js.gz",
+      "bytes": 7539,
+      "sha256": "49f99add1abae0b609077e0a69cc9e65fa31e658505b0b257ed3fff39a403f98"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/c-crowding-exit-research.test.js.gz",
+      "bytes": 3443,
+      "sha256": "d45a57af2bd6a2efdefabead6825da88f106cf74a84264b3103b42a6ed79144e"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/factor-shadow-evolution.test.js.gz",
+      "bytes": 17883,
+      "sha256": "208c1c4d6a42ee32cd88a0686e85f44c197c3f4c3b81c0330bed83d7c52c0ca0"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/fayo-review-attention.test.js.gz",
+      "bytes": 1588,
+      "sha256": "a76c4127e560cfcb41f3fd72257591cade39869a801f6569ab211d684b0a5f2f"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/independent-strategy-attribution.test.js.gz",
+      "bytes": 3694,
+      "sha256": "aab14ccb459840cd1b9a54f4c4ada034aa7886105b1d932669187fbb6285ff63"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/manifest.json",
+      "bytes": 6178,
+      "sha256": "bcd326354ba730c070d5344e427e8cd055baf65b2148863a949b5d3d37836ea6"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/native-adaptive-adapter.test.js.gz",
+      "bytes": 1908,
+      "sha256": "a8c9c0292f69456c0ebf37405ac79222acd4385019c80703f15d66c7979d9a15"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/native-strategy-experiment-view.test.js.gz",
+      "bytes": 4035,
+      "sha256": "b8d0189181cf4854e98d55a8dcfbfdd851f41ea42fe6a2fd4fa1e6fb59b37365"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+      "bytes": 467377,
+      "sha256": "4b12b70a4e1c35205d7153e7b27c6e0ca61a8923834b53a283fe51cb904023a2"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/signal-condition-producers.test.js.gz",
+      "bytes": 7531,
+      "sha256": "9145a430416458d6721a896a1b063b3cdf7f7e6ae729695860b22cb997d78e8e"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/strategy-evidence-replay.test.js.gz",
+      "bytes": 2786,
+      "sha256": "ced0a67609232815096156a7983fcbacf7a340f22245e2a6979ee48902e88ff5"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-result.json",
+      "bytes": 91510,
+      "sha256": "d94beee45dbe409c021d82fe0614cff829c749fee434c58536a6f5ca76025405"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-run-receipt.json",
+      "bytes": 2137,
+      "sha256": "dc1585d399e3295b2b8ffab8d5c5cf51d039caf46586a2fd68c65432b4750d49"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-review.json",
+      "bytes": 4310,
+      "sha256": "bed0b9cad3b873e8030d422f26902092d27a1a4beacf7d247a38bb90e4cc1843"
+    }
+  ]
+}
