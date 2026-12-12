@@ -1019,6 +1019,13 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/manifest.json",
       "summary": "黄金样本覆盖合法零结果；仅签原有限方法，详细边界见第23批原条件审计",
       "testedVersion": "61c45b573882daf9504600211a9ad0ebfe316781"
+    },
+    {
+      "id": "E-NUMBERED24-29-A",
+      "kind": "原实际状态辨别/精确CI与范围反例继承",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/source/manifest.json",
+      "summary": "有效零、异常范围缩水、数据不足与计算故障的有限区分方法；不同独立人工组，不冒全市场结论",
+      "testedVersion": "e10/31a0e0b2/61c45b57各保原身份"
     }
   ],
   "knownData": [
@@ -5220,11 +5227,11 @@
       "originalNumber": "29",
       "title": "合法零入选与观察机制",
       "owner": "DTL（隔离实验）",
-      "taskState": "执行中",
-      "engineeringStatus": "原时点/输入保护继承；新增原decisionAssessment/conditions/原因中文投影可直接复用，未改变正式准入",
-      "experimentStatus": "原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验；本轮接续：原持续统一入口四体系各500条unknown、各0订单；旧现金账本保留，展示收益/回撤null，run9e5405e8faa14f54a8fc779c。",
+      "taskState": "实际验收通过",
+      "engineeringStatus": "原同publication扫描回执、错误/缺数消费与固定范围异常控制已有实际辨别方法",
+      "experimentStatus": "独立既有人工控制继承：有效零/不足/计算异常/扫描缩水分别可辨；无新市场计算或实际全市无机会结论",
       "dataStatus": {
-        "status": "单次原unknown判断可解释；合法零入选尚未证成",
+        "status": "旧真实单档合法零仍未证成；独立合成控制的四类有限辨别方法已核，不混淆两层身份",
         "scope": "600000原11-30一份封存分析；insufficient-evidence/defer和四family unknown，不冒当前市场无机会",
         "missing": [
           "本档缺足够必要条件证据；无法仅据unknown区分真实零机会、漏扫或策略故障"
@@ -5249,7 +5256,36 @@
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/signal-condition-producers.test.js.gz",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-current-scanner-20261212/manifest.json",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-current-scanner-20261212/passed-scanner-lines.txt.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-current-scanner-20261212/signal-condition-producers.test.js.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-current-scanner-20261212/signal-condition-producers.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/ci-excerpt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/source/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/source/e10__V6_BO__tests__fayo-decision-model.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/source/e10__V6_BO__src__core__decision-center.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/source/e10__V6_BO__public__nova__decision-brief.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/source/e10__V6_BO__tests__backend-pool-source-evidence.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/source/e10__V6_BO__server.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/source/e10__V6_BO__tests__fayo-data-consumption.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/source/e10__V6_BO__public__nova__market-evidence.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/source/e10__V6_BO__tests__real-world-candidate-funnel.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/source/e10__V6_BO__src__core__candidate-scan-coverage.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/plan.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/normal-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/normal-scan-range.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/scan-range.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/scan-range.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/receipt-public.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-plan.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-receipt.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-positive.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-normal-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe.cjs",
+        "V6_BO/tests/dtl-version-regression-probe.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-inputs.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-normal-golden.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/audit.json"
       ],
       "evidence": [
         "E-DTL-52",
@@ -5259,28 +5295,31 @@
         "E-ARCHIVED-RUN",
         "E-DTL-INTEGRATION",
         "E-RESUME-SUMMARY",
-        "E-RESUME-MONITOR"
+        "E-RESUME-MONITOR",
+        "E-NUMBERED24-29-A"
       ],
       "knownLimits": [
         "DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。",
         "原17 pass/28 fail是条件状态，不是成功选股/失败信号；research36的100子条件不是100策略。134行相关嵌套，不是134独立样本或共振票数。",
         "原codeVersion.commit=null，仅指纹可追溯，不能冒已知Git提交；原knownAt/recordedAt保留，不能回填历史交易日已知。",
         "bazi nativeVerdict回避但4行coverageOnly，正式仍unknown；本解释不能认证合法零入选、正确拒绝或漏扫，也未降低门槛。",
-        "四体系unknown不等四体系策略失败/合法零入选或已验证零收益；缺原生独立证据/历史当时可知与成熟正式cohort，不能给适配/生存/排名。"
+        "四体系unknown不等四体系策略失败/合法零入选或已验证零收益；缺原生独立证据/历史当时可知与成熟正式cohort，不能给适配/生存/排名。",
+        "第24批仅继承独立控制的区分能力；不要求异常漏扫完整根因已证，但也不把not-scored自行判成漏扫。旧单档unknown解释与真实全市未评限制保留。"
       ],
-      "nextExecutable": "共享原unknown和原reason，不把观察/资料不足变推荐或故障结论；接续原冻结身份及数据责任线补齐门禁证据后再判合法零/异常漏扫。",
+      "nextExecutable": "本项自身有限方法已闭合；继续复用原回执与诊断，不降低正式条件，不把未知或异常包装成零机会。其他真实数据/归因编号各自接续。",
       "acceptanceConditions": [
         {
           "id": "29.a",
           "requirement": "辨别市场确实无正式合格机会、异常漏扫、数据不足和策略故障",
-          "verification": "原封存解释局部已核；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-DTL-52",
             "E-ARCHIVED-REPORT",
             "E-ARCHIVED-RESULT",
-            "E-ARCHIVED-RUN"
+            "E-ARCHIVED-RUN",
+            "E-NUMBERED24-29-A"
           ],
-          "proofLimit": "只解释本档insufficient-evidence/defer及原reason；尚不能完成市场合法零、数据不足、漏扫与故障的全部区分。"
+          "proofLimit": "原e10 CI4801/4811真实buildDecisionCenter及原中文decisionSelectionSummary把同publication完整扫描screened-empty与未确认/过期/源缺/partial的null分开；CI1029真实intraday扫描区分empty/unavailable/error，CI4782消费者拒绝将源故障/计算失败变空池；原74同一冻结100输入经真实scanner的研究注入范围缩至99，SCAN_RANGE_REDUCED真实断言失败，正常100对照另在61c固定3/3通过。签有限可运行辨别方法，各组独立人工输入，不冒同一四态分类器、同次历史全链或实际市场无机会；not-scored仅阶段未抵达，不推断漏扫根因，正式标准不降。"
         },
         {
           "id": "29.b",
@@ -5292,7 +5331,7 @@
           "proofLimit": "原CI13920/13927真实scanner对照原结果并冻结55及58/65/70门槛、缺资金原分支；原e10测试快照保留。当前仅sandbox额外require helper，b97失败主CI中该两测试实际仍过14375/14382；只继承这两局部证据，不冒整个b97主CI通过。"
         }
       ],
-      "wholeItemAccepted": false
+      "wholeItemAccepted": true
     },
     {
       "id": 30,
@@ -18810,8 +18849,8 @@
     ],
     "newWholeOrConditionAcceptances": 0,
     "catalogBefore": 111,
-    "catalogAfter": 159,
-    "newCatalogReferences": 48,
+    "catalogAfter": 160,
+    "newCatalogReferences": 49,
     "newPhysicalResearchOrStandaloneReportFiles": 0,
     "bindings": [
       {
@@ -18846,13 +18885,13 @@
       }
     ],
     "assetPathsBefore": 331,
-    "assetPathsAfter": 790,
+    "assetPathsAfter": 803,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 111,
       "catalogAfter": 134,
       "newCatalogReferences": 23
     },
-    "catalogCountMaintenance": "第23批新增8个独立原条件引用，catalog151→159；本轮完整集合重数：原union760+30新路径=790。旧494/474为此前递增快照分别保留，补列既有266/286不是新增实验/样本或本批新资产。",
+    "catalogCountMaintenance": "第24批新增原29.a一个引用，catalog159→160；完整资产union790+13=803。旧索引快照保留，非新增业务/市场/测试。",
     "priorCatalogCountsAtNumbered15": {
       "catalogBefore": 111,
       "catalogAfter": 141,
@@ -18907,7 +18946,13 @@
       "newCatalogReferences": 40,
       "assetPathsAfter": 494
     },
-    "assetPathCountingBasisAtNumbered23": "canonical validator full union of item.sourceAssets + knownData.paths + evidenceCatalog.path"
+    "assetPathCountingBasisAtNumbered23": "canonical validator full union of item.sourceAssets + knownData.paths + evidenceCatalog.path",
+    "priorCatalogCountsAtNumbered24": {
+      "catalogBefore": 111,
+      "catalogAfter": 159,
+      "newCatalogReferences": 48,
+      "assetPathsAfter": 790
+    }
   },
   "currentContinuation20261212": {
     "scope": "本轮仅继续原80/452；实际研究与候选工程分层，本投影新增计算0、新签认0",
@@ -18916,8 +18961,8 @@
     "exactCombinedGates": "待原C/root在正常继承最新dev后执行；原530绿灯不适用本组合",
     "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7645138964",
     "catalogBefore": 117,
-    "catalogAfter": 159,
-    "newCatalogReferences": 42,
+    "catalogAfter": 160,
+    "newCatalogReferences": 43,
     "previous335AssetPathsAreOldSnapshot": true,
     "assetPathsBefore": 335,
     "bindings": [
@@ -19353,14 +19398,14 @@
     "newMarketOrJsRunsByProjection": 0,
     "newOriginalConditionOrWholeAcceptances": 0,
     "legacyHelpersRunByThisProjection": 0,
-    "assetPathsAfter": 790,
-    "newLocatedAssetPaths": 39,
+    "assetPathsAfter": 803,
+    "newLocatedAssetPaths": 52,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 117,
       "catalogAfter": 134,
       "newCatalogReferences": 17
     },
-    "catalogCountMaintenance": "第23批新增8个独立原条件引用，catalog151→159；本轮完整集合重数：原union760+30新路径=790。旧494/474为此前递增快照分别保留，补列既有266/286不是新增实验/样本或本批新资产。",
+    "catalogCountMaintenance": "第24批新增原29.a一个引用，catalog159→160；完整资产union790+13=803。旧索引快照保留，非新增业务/市场/测试。",
     "priorCatalogCountsAtNumbered15": {
       "catalogBefore": 117,
       "catalogAfter": 141,
@@ -19415,7 +19460,14 @@
       "newCatalogReferences": 34,
       "assetPathsAfter": 474
     },
-    "assetPathCountingBasisAtNumbered23": "canonical validator full union of item.sourceAssets + knownData.paths + evidenceCatalog.path"
+    "assetPathCountingBasisAtNumbered23": "canonical validator full union of item.sourceAssets + knownData.paths + evidenceCatalog.path",
+    "priorCatalogCountsAtNumbered24": {
+      "catalogBefore": 117,
+      "catalogAfter": 159,
+      "newCatalogReferences": 42,
+      "assetPathsAfter": 790
+    },
+    "newLocatedAssetPathsBeforeNumbered24": 39
   },
   "laterContinuation20261212": {
     "scope": "原80/452后续真实周期消费者及状态hint最小修复；不新签整条件",
@@ -19640,6 +19692,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/audit.json",
       "sha256": "3bd8d9c4359345b9cc5e7c8d17026594205849e799c5f8dc3a04ac6aa600f3c0",
       "newConditionCount": 8
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/audit.json",
+      "sha256": "136b140ecedec758fdca35a0949c0f8b491c6ea9bacda9b028b2ff925f348c1f",
+      "newConditionCount": 1
     }
   ]
 }

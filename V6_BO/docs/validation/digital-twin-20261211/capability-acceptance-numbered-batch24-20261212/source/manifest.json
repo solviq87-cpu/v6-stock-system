@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "scope": "fixed original Git bytes; no new tests, business execution, market calculation or current-source certification",
+  "sources": [
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/tests/fayo-decision-model.test.js",
+      "gitBlob": "092b9e00ec374b6f95eb3de86ab3786f86f3ebe8",
+      "rawBytes": 26260,
+      "rawSha256": "b8acf4682660b376f2f9066264f9b5a81d2f259595d412ea4cc8ee2ad8006eec",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/source/e10__V6_BO__tests__fayo-decision-model.test.js.gz",
+      "archiveBytes": 7439,
+      "archiveSha256": "286569a11d27fbdfdde375a2f28c19ad5411ac45239323e1367ea37507afc6d4"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/src/core/decision-center.js",
+      "gitBlob": "0a1e5b05e778b5437a1448800e61e623769960d3",
+      "rawBytes": 23381,
+      "rawSha256": "b9669daf820cd4f060147a4ec78f680a0a49613bedd5307a0e45ba4e71636c66",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/source/e10__V6_BO__src__core__decision-center.js.gz",
+      "archiveBytes": 8550,
+      "archiveSha256": "83c416eae646645edbedc87e3f9588a615bbcfead2cc6830baee81d02676fe0e"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/public/nova/decision-brief.mjs",
+      "gitBlob": "ba10d9d022c5406c5fe07694d0e4593b0edf69be",
+      "rawBytes": 15635,
+      "rawSha256": "2a9f1b897cc5c09281a6d43acda9b837af3fee7ff035194a364e9c8f4c38e1f7",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/source/e10__V6_BO__public__nova__decision-brief.mjs.gz",
+      "archiveBytes": 6313,
+      "archiveSha256": "c87ccc0bf28d300c08b8f772040fbc0442c4bba6437f900144f52050268c0291"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/tests/backend-pool-source-evidence.test.js",
+      "gitBlob": "c08856ce5b592ae138d411f8666a51a4e3d20403",
+      "rawBytes": 13765,
+      "rawSha256": "1c0781077a8397ded6301835308db34e947cea0e8462d28002d490a8724d0fc3",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/source/e10__V6_BO__tests__backend-pool-source-evidence.test.js.gz",
+      "archiveBytes": 4641,
+      "archiveSha256": "478396d4befd082323f6fe5cf40bc91f70a8d04fbca590b10c62d7599b802e87"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/server.js",
+      "gitBlob": "65b3b77b33f9984602eab5c011ac51993a42ebb2",
+      "rawBytes": 2055785,
+      "rawSha256": "6168f675234a946dd3ad8e29e2f53ea80f25f67d2137bfdf8bb6c91d7c58ef52",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/source/e10__V6_BO__server.js.gz",
+      "archiveBytes": 732018,
+      "archiveSha256": "d169c91b9595448c5715d58223f0a0c1506a6cffaedef1a3e1ad18228169c224"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/tests/fayo-data-consumption.test.js",
+      "gitBlob": "8cd3ae0b720251cde0c090d2cebf9076d8c0de6e",
+      "rawBytes": 4339,
+      "rawSha256": "87533afbe1acaf5259ea3b8982bfe7ed64ae86a65f7e31744a4496f333d2d21f",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/source/e10__V6_BO__tests__fayo-data-consumption.test.js.gz",
+      "archiveBytes": 1689,
+      "archiveSha256": "b44171fb8623f7de9a9ce50e7b2d4538b6bf46f6bf5e3ba2c0ca196ef7846f91"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/public/nova/market-evidence.js",
+      "gitBlob": "bc853c4fbc1b7614eff7a7bbfa40acdc55ef3e14",
+      "rawBytes": 38948,
+      "rawSha256": "5458858299798218acf248e240bd54c35cfcb662f8bc823db0f61defe5f0d747",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/source/e10__V6_BO__public__nova__market-evidence.js.gz",
+      "archiveBytes": 13483,
+      "archiveSha256": "d1830dfc6a836fd7148d86d3421e02723e6f39e5b628c0d4db014910f61dd34b"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/tests/real-world-candidate-funnel.test.js",
+      "gitBlob": "d1e060871db751102af80541b15606a80e5ab621",
+      "rawBytes": 4117,
+      "rawSha256": "43a8caf6cc4fd8a3fb7bef3c787ba3d0347cc68a0b4f6e9bd5eaeadce741ea1a",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/source/e10__V6_BO__tests__real-world-candidate-funnel.test.js.gz",
+      "archiveBytes": 1460,
+      "archiveSha256": "85e124f6171eec537f1ccb4331f410fd8e35f440666d1af14928ccaae13dfc14"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/src/core/candidate-scan-coverage.js",
+      "gitBlob": "9b261f2fde027395de3745c3f456ac385a3a359f",
+      "rawBytes": 6422,
+      "rawSha256": "e018fc9f2df0757ef3de989252ca88d5f82b6571265299bd969ee9a77cc9fb39",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/source/e10__V6_BO__src__core__candidate-scan-coverage.js.gz",
+      "archiveBytes": 2627,
+      "archiveSha256": "a0d06dfd30a56271a0a18d8e9b95a79998039103662204c316bd8cd5305343d9"
+    }
+  ]
+}
