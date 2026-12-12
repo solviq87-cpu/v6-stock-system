@@ -8946,7 +8946,7 @@
       "title": "后台任务资源竞争实验",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "预算共享槽/风险独立槽/CPU+HTTP/慢盘worker已有原实证",
+      "engineeringStatus": "按各自原文字及已有实际证据核证；本批9独立验收条件66.f,66.g，不附加其他编号的独立前提。",
       "experimentStatus": "未有行情、scan、历史回测、学习、通知、保存全部实际竞争同场；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。",
       "dataStatus": {
         "status": "限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围",
@@ -8969,7 +8969,19 @@
         "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.json",
         "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md",
         "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed.md",
-        "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-review.json"
+        "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-review.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch9-20261212/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch9-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-passed-subset.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-research-disk-worker-isolation.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-research-disk-worker-isolation.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-worker-admission-cpu.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-worker-admission-cpu.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-worker-admission-native.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-worker-admission-native.test.js.gz"
       ],
       "evidence": [
         "E-RESOURCE-INHERITANCE",
@@ -9028,18 +9040,20 @@
         {
           "id": "66.f",
           "requirement": "研究数据保存之间资源竞争",
-          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "verification": "已验收",
           "evidence": [
             "E-RESOURCE-INHERITANCE"
-          ]
+          ],
+          "proofLimit": "原CI12311→12545实际runWorkspaceJob/action research-disk：100次5ms慢save在worker，并发第二请求WORKSPACE_BUSY，主loop20ms timer在结束前推进，最终100文件。签真实worker的合成慢盘/缓存保存竞争，不冒生产磁盘SLA或行情HTTP同场。"
         },
         {
           "id": "66.g",
           "requirement": "低优先级研究不得阻核心实时业务",
-          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "verification": "已验收",
           "evidence": [
             "E-RESOURCE-INHERITANCE"
-          ]
+          ],
+          "proofLimit": "原CI15288→15591实际4CPU因子job、16核心/3高级读取，requestFailures0/riskAdmitted3；15289→15592 full-service两held占槽/六optional拒绝、HTTP入口/风险独立槽及释放恢复。签低优先级准入与核心HTTP隔离，held不冒CPU，不认证全部实时SLA。"
         }
       ],
       "wholeItemAccepted": false,
@@ -9420,8 +9434,8 @@
       "originalNumber": "69",
       "title": "时间及交易日历异常",
       "owner": "DTL（隔离实验）",
-      "taskState": "执行中",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎；本批只依原文字继承验收69.a,69.b,69.c,69.d,69.e，保留未知和研究失败，不附加其他编号前提。",
+      "taskState": "实际验收通过",
+      "engineeringStatus": "按各自原文字及已有实际证据核证；本批9独立验收条件69.f,69.g,69.h,69.i，不附加其他编号的独立前提。",
       "experimentStatus": "复用原注入时钟倒退/跨北京日界、4TZ标签、合成跨年/闭市日历热更与复盘目标修订控制；不改系统时钟或冒真实节日日历；另4固定ambient Date/TZ合成组合4/4同显式NOW golden，不更改OS或父时钟；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果；本轮接续：私有原owner后续知识34条件3pass/4fail/27unknown，原链2/新进程有效1/opposition4、早decision0/排晚1、训练0；2026日历228对齐/33future/6unknown，非正式cohort成熟；watch自然3+次计算0。；本后批限定SSE单股500日期已对齐，原归档1/周期106周24月、独立2331零差异；历史名册/成交额仍500未知，自动投影pending，不签整项",
       "dataStatus": {
         "status": "对应既有合成日历/时钟控制已绑定",
@@ -9515,7 +9529,21 @@
         "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/capacity43-guard.receipt.json.gz",
         "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/provider44-before.stdout.log.gz",
         "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/resume40-tests.receipt.json.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/provider44-before.stderr.log.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/provider44-before.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch9-20261212/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch9-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-passed-subset.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-workbuddy-market-session.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-workbuddy-market-session.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-index.html.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-index.html.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-fayo-calendar-reload.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-fayo-calendar-reload.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-opportunity-radar.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-opportunity-radar.test.js.gz"
       ],
       "evidence": [
         "E-INHERITED-CONTROLS",
@@ -9600,13 +9628,25 @@
         {
           "id": "69.f",
           "requirement": "研究交易阶段切换错误",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT",
+            "E-AMBIENT-RESULT",
+            "E-AMBIENT-RUN",
+            "E-AMBIENT-REPORT",
+            "E-AMBIENT-VERIFICATION",
+            "E-CLOCK-REVIEW",
+            "E-CACHE-LIFECYCLE",
+            "E-CACHE-LIFECYCLE-DATA",
+            "E-RESUME-CURRENT-LEDGER"
+          ],
+          "proofLimit": "原CI15110→15413实际原market module/sessionAt，VM clock精确13边界，09:25及午休关闭并09:30/13:00恢复意图，序列true/false/true/false/true。签合成时钟驱动原阶段切换研究，不冒真实盘口或交易所全部规则认证。"
         },
         {
           "id": "69.g",
           "requirement": "避免错误扫描",
-          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-INHERITED-CONTROLS",
             "E-INHERITED-CONTROLS-REPORT",
@@ -9615,26 +9655,38 @@
             "E-AMBIENT-REPORT",
             "E-AMBIENT-VERIFICATION"
           ],
-          "proofLimit": "复用4×100显式NOW下ambient Date/TZ变化方法验证；没有改OS时钟，也不是所有扫描/时区或真实日期阶段覆盖。"
+          "proofLimit": "原CI15117→15420 actual boot非交易时scanCount0，闭市force scan/quote/history拒绝且fetch0；原scheduleBattleScan越15:00丢弃在途结果且不建后续timer。签实际原调度/发布门禁，Promise替身不冒CPU扫描负载/全系统扫描正确性。"
         },
         {
           "id": "69.h",
           "requirement": "避免错误复盘",
-          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-INHERITED-CONTROLS",
             "E-INHERITED-CONTROLS-REPORT"
           ],
-          "proofLimit": "原继承包control-05、control-30、control-31、control-32、control-33、control-34、control-35对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
+          "proofLimit": "原CI4166→4229原日历复盘门禁：目标日修订可见、缺目标bar不借更晚bar、日历坏/删/切换后旧标签无效。签合成日历下实际usableBars/validNext防错误复盘，不加市场效果条件或冒官方日历认证。"
         },
         {
           "id": "69.i",
           "requirement": "避免旧信号复活",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT",
+            "E-AMBIENT-RESULT",
+            "E-AMBIENT-RUN",
+            "E-AMBIENT-REPORT",
+            "E-AMBIENT-VERIFICATION",
+            "E-CLOCK-REVIEW",
+            "E-CACHE-LIFECYCLE",
+            "E-CACHE-LIFECYCLE-DATA",
+            "E-RESUME-CURRENT-LEDGER"
+          ],
+          "proofLimit": "原CI9069/9074→9261/9266真实temp journal Radar：撤回后重启/新quote与旧或未来identity仍invalid，16s旧价null，只有新合法occurrence可valid。对应原test body两版相同而整文件后来追加；签该原Radar持续身份门禁，不冒所有链路生命周期。"
         }
       ],
-      "wholeItemAccepted": false
+      "wholeItemAccepted": true
     },
     {
       "id": 70,
@@ -9750,8 +9802,8 @@
       "originalNumber": "71",
       "title": "新版本数字预演",
       "owner": "DTL（隔离实验）",
-      "taskState": "执行中",
-      "engineeringStatus": "按各自原文字及已有实际证据核证；本批6独立验收条件71.a,71.b,71.c，不附加其他编号的独立前提。",
+      "taskState": "实际验收通过",
+      "engineeringStatus": "按各自原文字及已有实际证据核证；本批9独立验收条件71.d,71.e，不附加其他编号的独立前提。",
       "experimentStatus": "39a/07各stage不同；未公平跑新旧所有业务场景；准确21ae主15601/15601、完整browser/coverage/per-SHA全成功；随后正常继承新dev，旧成功不能代新组合。；准确7810完整主15634/15634、42检查全success；因C#1042随后进入dev，新组合需自身门禁，旧根交接原文gzip保留、根仅追加本线引用。",
       "dataStatus": {
         "status": "已有局部证据；完整目标缺少同历史场景新旧差异与语义身份签认",
@@ -9841,7 +9893,19 @@
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch6-20261212/audit.json",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch6-20261212/README.md",
         "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression-receipt.json",
-        "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression.txt"
+        "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch9-20261212/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch9-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-passed-subset.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-shortline-notice-scheduler.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-shortline-notice-scheduler.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-shortline-notice-faults.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-shortline-notice-faults.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-daily-pick-review.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-daily-pick-review.test.js.gz"
       ],
       "evidence": [
         "E-D06",
@@ -9903,17 +9967,33 @@
         {
           "id": "71.d",
           "requirement": "验证通知不退化",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-D06",
+            "E-SOURCE-IDENTITY-AUDIT",
+            "E-CI-1021-07",
+            "E-REMAINING-AUDIT",
+            "E-REMAINING-AUDIT-DATA",
+            "E-C-NOTIFICATION-1031"
+          ],
+          "proofLimit": "原CI13793/13789/13792→14076/14072/14075两版同断言通过：tickWebNotices实际本地私有notice及4固定seed参考schedule的backoff/dispatch/singleflight。原scheduler/fault测试及通知实现两版同字节；签本地通知调度回归，不冒飞书实发/收件确认/所有通道性能。"
         },
         {
           "id": "71.e",
           "requirement": "验证复盘不退化",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-D06",
+            "E-SOURCE-IDENTITY-AUDIT",
+            "E-CI-1021-07",
+            "E-REMAINING-AUDIT",
+            "E-REMAINING-AUDIT-DATA",
+            "E-C-NOTIFICATION-1031"
+          ],
+          "proofLimit": "原CI2187/2202/2189→2229/2244/2231：实际freeze/dailyReview/原scheduler对相邻session/旧receipt、五期后续/积压、矛盾零重启仍unknown回归。三个对应原test body两版相同，整文件后来追加不称整文件相同；不冒新真实成熟cohort/收益/全部复盘功能。"
         }
       ],
-      "wholeItemAccepted": false,
+      "wholeItemAccepted": true,
       "continuationOwnerDependencies": [
         {
           "owner": "C原实验版本owner",
@@ -12483,7 +12563,7 @@
       "title": "全系统最终实验评价",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "按各自原文字及已有实际证据核证；本批8独立验收条件80.a,80.b,80.c,80.k,80.m，不附加其他编号的独立前提。",
+      "engineeringStatus": "按各自原文字及已有实际证据核证；本批9独立验收条件80.n,80.o，不附加其他编号的独立前提。",
       "experimentStatus": "最终全系统独立评价未执行，本文不是第二验收表",
       "dataStatus": {
         "status": "部分成果已保存；最终全系统评价尚未执行",
@@ -12514,7 +12594,11 @@
         "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-result.json",
         "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-run-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final-receipt.json",
-        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/manifest.json"
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch9-20261212/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch9-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/learning-recovery-live-20261212.json"
       ],
       "evidence": [
         "E-REMAINING-AUDIT",
@@ -12627,14 +12711,22 @@
         {
           "id": "80.n",
           "requirement": "形成版本升级回归场景",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-REMAINING-AUDIT",
+            "E-REMAINING-AUDIT-DATA"
+          ],
+          "proofLimit": "三个旧golden由新入口实际回放，原输入/业务投影/计数3/3一致并进入原回归发现机制。签版本升级回归场景形成，不认证所有未来场景或真实市场。"
         },
         {
           "id": "80.o",
           "requirement": "形成长期实验运行机制",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-REMAINING-AUDIT",
+            "E-REMAINING-AUDIT-DATA"
+          ],
+          "proofLimit": "原5分钟timer、持久状态/断点恢复/缓存复用/容量背压已有实际自然轮运行。签现有资源内长期运行机制，不签长期现场稳定性、Cloud持久卷/实例重建、永久运行或收费资源。"
         },
         {
           "id": "80.p",
@@ -17023,6 +17115,11 @@
     {
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch8-20261212/audit.json",
       "sha256": "451445358898c39228d5fb8ebf369850c0f0f508eaa3a320f79b9ac0f4dc4454",
+      "newConditionCount": 10
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch9-20261212/audit.json",
+      "sha256": "a4e097babc12336abb7716327571fc95c87302fbab3e7484edf4f9cbf3fa7213",
       "newConditionCount": 10
     }
   ]
