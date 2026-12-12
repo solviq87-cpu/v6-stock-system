@@ -4087,7 +4087,7 @@
       "title": "极端行情复合故障",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "实际worker/预算/磁盘/queue接口齐；旧局部故障控制已证；本轮候选：本组合已正常继承cba原15文件，仅保存其既有结果，不重跑7轮/旧checker；配置独证不足与原KeyError保留。",
+      "engineeringStatus": "按各自原文字及已有实际证据核证；本批12独立验收条件24.b,24.g,24.i,24.k,24.l，不附加其他编号的独立前提。",
       "experimentStatus": "旧CPU+HTTP、慢盘+timer、queue洪峰各自实测；未同轮全复合；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。",
       "dataStatus": {
         "status": "限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围",
@@ -4112,7 +4112,15 @@
         "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md",
         "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed.md",
         "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-review.json",
-        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md"
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch12-20261212/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch12-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/FIVE_FAULT_BASELINE.md"
       ],
       "evidence": [
         "E-RESOURCE-INHERITANCE",
@@ -4142,10 +4150,11 @@
         {
           "id": "24.b",
           "requirement": "剧烈波动同时发生网络限流",
-          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "verification": "已验收",
           "evidence": [
             "E-RESOURCE-INHERITANCE"
-          ]
+          ],
+          "proofLimit": "新同场合成极端扫描期间，原governor消费localhost真实429并持久60000ms冷却。签网络限流复合模拟；自定义loopback unobservedDispatches1保留，不冒已认证node-https供应商链。"
         },
         {
           "id": "24.c",
@@ -4182,10 +4191,11 @@
         {
           "id": "24.g",
           "requirement": "剧烈波动同时发生磁盘写入异常",
-          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "verification": "已验收",
           "evidence": [
             "E-RESOURCE-INHERITANCE"
-          ]
+          ],
+          "proofLimit": "新同场极端扫描期间原保存线程仅限定本次临时fd实际抛EIO，原存储接口saved0/skipped1。签磁盘写入异常复合实验，不冒生产磁盘根因或全盘故障。"
         },
         {
           "id": "24.h",
@@ -4198,10 +4208,11 @@
         {
           "id": "24.i",
           "requirement": "组合场景保持必要业务",
-          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "verification": "已验收",
           "evidence": [
             "E-RESOURCE-INHERITANCE"
-          ]
+          ],
+          "proofLimit": "五类状态相交窗内真实鉴权risk HTTP完成原账户风险读取并200/ok，缺项保持unknown不可推荐。签该必要业务保持，不把HTTP200单独当全部生产功能通过。"
         },
         {
           "id": "24.j",
@@ -4214,18 +4225,20 @@
         {
           "id": "24.k",
           "requirement": "组合场景保护历史数据",
-          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "verification": "已验收",
           "evidence": [
             "E-RESOURCE-INHERITANCE"
-          ]
+          ],
+          "proofLimit": "限定EIO后旧缓存原bytes/inode/权限完全保持，队列完成及租约清理可追溯。签本组旧历史缓存保护，不冒全数据库/跨主机恢复或68.g原信号内容全部保全。"
         },
         {
           "id": "24.l",
           "requirement": "组合场景合理降级",
-          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "verification": "已验收",
           "evidence": [
             "E-RESOURCE-INHERITANCE"
-          ]
+          ],
+          "proofLimit": "本组429冷却、超额busy拒绝、EIO不确认成功、研究unknown不升级、失败通知按原队列恢复及租约归零已实际观察。签限定合理降级，不冒主动报警/资金源/缓存过期/后台崩溃等未测条件。"
         }
       ],
       "wholeItemAccepted": false,
@@ -8574,8 +8587,8 @@
       "originalNumber": "61",
       "title": "全市场集中异动压力测试",
       "owner": "DTL（隔离实验）",
-      "taskState": "执行中",
-      "engineeringStatus": "按各自原文字及已有实际证据核证；本批11独立验收条件61.c，不附加其他编号的独立前提。",
+      "taskState": "实际验收通过",
+      "engineeringStatus": "按各自原文字及已有实际证据核证；本批12独立验收条件61.f，不附加其他编号的独立前提。",
       "experimentStatus": "合成压力8case实际完成、0失败；100/1000/5000上/下行均保留eligible=0。5000上8715.5ms，下8803.6ms；一次同输入投影复现matched，严格真实门禁100/100拒绝；新增唯一9000上行child完成，scan15705.448ms、wholechild17.219181s、退出后maxRSS400196KiB、eligible0；原8case未重跑，未加100恢复probe；后批原myrules.scan默认条件5000唯一合成对象实际5000pass、0fail/unknown，扫描331.054ms，原采集失败1次与fixed统计成功1次分列；不冒生产准入。",
       "dataStatus": {
         "status": "本批合成输入已明确；不依赖真实分钟行情",
@@ -8615,7 +8628,15 @@
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch11-20261212/README.md",
         "V6_BO/docs/validation/digital-twin-20261211/native-positive-pressure-fixed-plan.json",
         "V6_BO/docs/validation/digital-twin-20261211/native-positive-pressure-fixed-stdout.log.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/native-positive-pressure-collector-correction.json"
+        "V6_BO/docs/validation/digital-twin-20261211/native-positive-pressure-collector-correction.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch12-20261212/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch12-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/FIVE_FAULT_BASELINE.md"
       ],
       "evidence": [
         "E-SCAN-REPORT",
@@ -8694,11 +8715,21 @@
         {
           "id": "61.f",
           "requirement": "检查任务积压",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-SCAN-REPORT",
+            "E-SCAN-SUMMARY",
+            "E-SCAN-DRIVER",
+            "E-SCAN-LIMIT",
+            "E-SCAN-LIMIT-RUN",
+            "E-SCAN-LIMIT-REPORT",
+            "E-NATIVE-POSITIVE-LOAD",
+            "E-NATIVE-POSITIVE-RECEIPT"
+          ],
+          "proofLimit": "原600股真实扫描执行期间两项真实workspace任务未settle、第三忙拒、随后释放都有时间戳。完成任务积压检查，不要求重跑5000或叠全部策略正触发；只限该原队列，不冒正式策略全链积压。"
         }
       ],
-      "wholeItemAccepted": false
+      "wholeItemAccepted": true
     },
     {
       "id": 62,
@@ -17447,6 +17478,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch11-20261212/audit.json",
       "sha256": "398e260a01577a32fa62a3ebfccaa4c9bc9d973200e374baaf1abe92e92e9939",
       "newConditionCount": 20
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch12-20261212/audit.json",
+      "sha256": "88246d776abc1ad55bac30ea688847a1d8ef8246b9f70b07d01538d78dbd12ae",
+      "newConditionCount": 6
     }
   ]
 }
