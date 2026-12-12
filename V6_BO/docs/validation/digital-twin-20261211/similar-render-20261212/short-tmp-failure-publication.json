@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "classification": "second-authorized-short-tmp-variant-navigation-failure",
+  "notUploaded": true,
+  "privateArchive": {
+    "bytes": 41040,
+    "sha256": "f24e90a7693503ee623c75399b6f246133d74e77b6de136749af3d0365cef88e",
+    "members": 37,
+    "allMemberRoundtripEqual": true,
+    "ownerOnly": "0700 directory / 0600 archive"
+  },
+  "privateRawBindings": [
+    {
+      "name": "stdout.raw",
+      "bytes": 2065,
+      "sha256": "9d8db239410056ee4d7a0725576688b85d085e8b950cd399c1db8fe13fa94dbe"
+    },
+    {
+      "name": "stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "result.json",
+      "bytes": 2330,
+      "sha256": "45b12e924ddd5ad8e82e63c685726e72d9405e01d21fd8810fce04bf534daad5"
+    },
+    {
+      "name": "receipt.json",
+      "bytes": 3426,
+      "sha256": "10633e0d8a11cd2d04203feec6559bc19546044a321acac59ae03c9bf4e79fce"
+    },
+    {
+      "name": "short-tmp-binding.json",
+      "bytes": 760,
+      "sha256": "5dd395352f0b29798f373fad755986138d2203d33b6081ec28d30b0c073b595e"
+    }
+  ],
+  "approvalContentOrPrivatePathPublished": false,
+  "publicArtifacts": [
+    {
+      "name": "short-tmp-failure-summary.json",
+      "bytes": 3057,
+      "sha256": "6ecd7dd9ba2cfbf2da6093f24f1a4b7cd4a059cd8dc60e25423727bb41639372"
+    },
+    {
+      "name": "short-tmp-run-receipt-public.json",
+      "bytes": 3051,
+      "sha256": "03d9a0c16505beb2e62efb7c7d18c9bbf87f04c4ff89b7727c7c2b441d2ba0eb"
+    },
+    {
+      "name": "short-tmp-binding-public.json",
+      "bytes": 916,
+      "sha256": "d685a24a139f6154b9c57cbf6def2aa218040d1875a717a2fb7ed6619338a414"
+    },
+    {
+      "name": "SHORT_TMP_FAILED_READOUT.md",
+      "bytes": 2228,
+      "sha256": "fb9c2ca1c6bad667104c7ffb89fe09b76a10edefc6616ae0339b98c3f400b82e"
+    }
+  ]
+}
