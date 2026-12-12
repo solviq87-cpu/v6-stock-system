@@ -236,9 +236,9 @@ function frozenPickStrategyEvaluation(reviews,{asOf,expectedDays=[],sourceStatus
     if(!g){g={id:S.digest(key),strategy,rule:row.rule??null,ruleFingerprint:fingerprint,protocol,protocolPhase:phase,source:row.source??null,priceBasis:row.priceBasis??null,horizon:days,
      versionVerified:validIdentity,expectedSamples:0,observed:0,up:0,down:0,flat:0,pending:0,unknown:0,byDay:new Map(),references:[],referenceCount:0};groups.set(key,g);}
     g.versionVerified=g.versionVerified&&validIdentity;g.expectedSamples++;
-    const bucket=g.byDay.get(review.day)||{expected:0,values:[]};bucket.expected++;
+    const bucket=g.byDay.get(review.day)||{expected:0,pending:0,values:[]};bucket.expected++;
     if(observed){g.observed++;g[w.changePct>0?'up':w.changePct<0?'down':'flat']++;bucket.values.push(w.changePct);}
-    else if(pending)g.pending++;else g.unknown++;
+    else if(pending){g.pending++;bucket.pending++;}else g.unknown++;
     g.byDay.set(review.day,bucket);
     g.referenceCount++;if(g.references.length<20)g.references.push(ref);
    }
@@ -249,8 +249,16 @@ function frozenPickStrategyEvaluation(reviews,{asOf,expectedDays=[],sourceStatus
   const days=[...g.byDay.entries()].sort(([a],[b])=>a.localeCompare(b));
   const complete=days.filter(([,d])=>d.expected>0&&d.values.length===d.expected),means=complete.map(([,d])=>d.values.reduce((sum,v)=>sum+v/d.values.length,0));
   const average=means.length?means.reduce((sum,v)=>sum+v/means.length,0):null;
+  // The reference preview stops at 20 members, but each displayed day
+  // must use the original full denominator, including unresolved windows.
+  const dailyMeans=new Map(complete.map(([day],index)=>[day,means[index]]));
+  const daySeries=g.versionVerified&&days.length<=20?days.map(([day,d])=>({
+   day,expected:d.expected,observed:d.values.length,pending:d.pending,
+   unknown:d.expected-d.values.length-d.pending,
+   meanGrossPct:Number.isFinite(dailyMeans.get(day))?dailyMeans.get(day):null
+  })):null;
   const {byDay,...base}=g;
-  return {...base,selectedDays:days.length,completeDays:complete.length,incompleteDays:days.length-complete.length,
+  return {...base,daySeries,selectedDays:days.length,completeDays:complete.length,incompleteDays:days.length-complete.length,
    completeDayDistribution:g.versionVerified&&Number.isFinite(average)?describeGrossChanges(means):null,
    meanCompleteDayGrossPct:g.versionVerified&&Number.isFinite(average)?average:null,
    coverage:g.expectedSamples?g.observed/g.expectedSamples:null,referencesTruncated:g.referenceCount>g.references.length,
