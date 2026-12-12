@@ -14,6 +14,13 @@ test('持续研究单次运行生成完整可重放档案，重复数据不覆�
  assert.ok(fs.existsSync(path.join(f.outputRoot,first.summary.runId,'report.json')));
  const status=JSON.parse(fs.readFileSync(path.join(f.outputRoot,'operations-status.json')));
  assert.equal(status.canTrade,false);assert.equal(status.lastSummary.runId,first.summary.runId);
+ for(const [system,stats]of Object.entries(first.summary.strategyDiagnostics))if(stats.evaluated===0){
+  const projection=first.summary.independentPortfolios[system];
+  assert.equal(projection.performanceStatus,'not-evaluated');
+  assert.equal(projection.returnPct,null);assert.equal(projection.maxDrawdownPct,null);
+  const original=JSON.parse(fs.readFileSync(path.join(f.outputRoot,first.summary.runId,'report.json')));
+  assert.equal(original.independentPortfolios.systems[system].metrics.returnPct,0);
+ }
 });
 test('进程重启使用已归档且可复放的旧运行，不覆盖旧结果',t=>{
  const f=setup(t),first=makeOperations(f).runOnce();const ops=makeOperations(f);
