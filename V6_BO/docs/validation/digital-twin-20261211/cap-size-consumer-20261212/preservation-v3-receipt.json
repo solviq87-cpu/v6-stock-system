@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "archiveBasename": "cap-size-consumer-preserved-final-v3-20261212.tar.gz",
+  "bytes": 350771,
+  "sha256": "75c413ad48a0e5b65b8ec9a90b101c344074cff23c5dedff0b65241f4de1ae7e",
+  "memberCount": 13,
+  "originalMetadataFiles": 5,
+  "oneNestedPriorPackage": true,
+  "nestedPriorSha256": "33e9706068dbc4a37f69643c6897601b4e4da3c83f5f1607781c372ec339c37d",
+  "guardBodiesCopied": 0,
+  "roundtripVerified": true,
+  "deterministicRegeneration": true,
+  "finiteCredentialScanMatches": 0,
+  "remoteUploaded": false
+}

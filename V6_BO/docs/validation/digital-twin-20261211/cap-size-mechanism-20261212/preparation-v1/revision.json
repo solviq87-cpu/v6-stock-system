@@ -1,0 +1,20 @@
+{
+  "reason": "Static author review extends post-exit guard from source modules to frozen tool/input/plan bytes as well; no business group ever executed. Prior prepared-only plan/tool retained exact gzip.",
+  "experimentExecuted": false,
+  "members": [
+    {
+      "originalName": "study.py",
+      "rawBytes": 11191,
+      "rawSha256": "d6702efeaefb5d8e5a9a66b84ddbaf76ac3006b9568198009bb1a131789560d5",
+      "gzipName": "study.py.gz",
+      "gzipSha256": "556e8cef176e3ec40b730472ec89c66cf9f5e77648a589fbf746102ee80a3400"
+    },
+    {
+      "originalName": "plan-draft.json",
+      "rawBytes": 34868,
+      "rawSha256": "d4ec9dff98bfd7f81407306b025129cca8518f5d7779c012c61c0550f811d4ed",
+      "gzipName": "plan-draft.json.gz",
+      "gzipSha256": "90709698892dedf02331572e0fdc2065ae7efb9d2c9b0e4d2d32fa9a29578323"
+    }
+  ]
+}
