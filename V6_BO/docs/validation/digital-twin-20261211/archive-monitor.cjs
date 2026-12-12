@@ -19,6 +19,7 @@ const observations=require(path.join(core,'stock-observation-store'));
 const workspace=require(path.join(core,'research-workspace'));
 const knowledgeIndex=require(path.join(core,'research-knowledge-index'));
 const {sourceObservation}=require(path.join(core,'native-strategy-experiment'));
+const {createFailureImporter}=require(path.join(core,'dtl-experiment-failure'));
 const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const json=value=>JSON.stringify(store.canonical(value),null,2)+'\n';
 const policy={localOnly:true,rejectPublic:true,requireMode600:true,maxBytes:30*1024*1024};
@@ -59,7 +60,8 @@ function validateMonitorSource(sourceCommit){
   'data-archive-append.js','research-calendar-source.js','trading-calendar.js','continuous-research-ops.js',
   'market-data-center.js','forward-tracking-store.js','../../scripts/factor-shadow-evolution.js','account-process-lock.js','bounded-evidence-json.js',
   '../strategy/history-receipt-backfill.js','../strategy/history-backfill-budget.js','../server/settings-paths.js',
-  'stock-observation-store.js','research-workspace.js','research-workspace-decision.js','research-knowledge-index.js','research-storage-review.js']
+  'stock-observation-store.js','research-workspace.js','research-workspace-decision.js','research-knowledge-index.js','research-storage-review.js',
+  'dtl-experiment-failure.js']
   .map(n=>path.isAbsolute(n)?n:path.resolve(core,n));
  for(const file of files){
   const rel=path.relative(root,file).split(path.sep).join('/');
@@ -67,7 +69,7 @@ function validateMonitorSource(sourceCommit){
  }
  return sourceCommit;
 }
-function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=false,knowledgeSymbols,
+function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=false,knowledgeSymbols,failureManifestFile,
  sourceGuard=()=>validateMonitorSource(sourceCommit),dependencies={}}={}){
  if(!/^[a-f0-9]{40}$/.test(sourceCommit||''))throw Error('需要完整固定源码commit');
  if(typeof knowledge!=='boolean'||knowledgeSymbols!==undefined&&(!knowledge||!Array.isArray(knowledgeSymbols)||
@@ -102,6 +104,13 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
   ops=dep.makeOperations({historyPath:current,outputRoot:runs,pollMs:POLL_MS,maxInputBytes:30*1024*1024});
  }catch(error){fs.closeSync(guard);throw error;}
  const observationRoot=path.join(output,'observations'),workspaceRoot=path.join(output,'workspace');
+ let failureImporter;
+ try{
+  failureImporter=failureManifestFile===undefined?null:createFailureImporter({workspaceRoot,diagnosticsRoot:diagnostics,
+   manifestFile:failureManifestFile,sourceGuard,beforeCommit:()=>{
+    const config=planAt(archive);return !config.plan.paused&&config.plan.dailyLimit>0;
+   }});
+ }catch(error){fs.closeSync(guard);throw error;}
  const knowledgeHaltFile=path.join(diagnostics,'knowledge-halt.json');
  if(knowledge&&fs.existsSync(knowledgeHaltFile)){
   // A damaged halt diagnostic is also a stop, never permission to retry.
@@ -406,7 +415,8 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
   const fd=acquireAccountGuard(path.join(archive,'history-tick'));
   try{
    const publication=derive();
-   if(publication.reason)return {...publication,tickStatus:lastTick.status};
+   if(publication.reason)return {...publication,tickStatus:lastTick.status,
+    ...(failureImporter?{experimentFailure:publication.reason==='paused-by-plan'?{status:'paused'}:failureImporter.runOnce()}: {})};
    stage='research';
    const research=ops.runOnce();
    if(research.error)throw Error('原研究消费者未完成: '+research.error);
@@ -415,7 +425,8 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
     try{lastKnowledge=accumulateKnowledge(publication);}
     catch(error){lastKnowledge={status:'blocked-needs-new-input',...diagnose(error,'knowledge'),...FLAGS,canTrain:false};}
    }
-   return {...publication,research,...(knowledge?{knowledge:lastKnowledge}:{}),tickStatus:lastTick.status};
+   return {...publication,research,...(knowledge?{knowledge:lastKnowledge}:{}),
+    ...(failureImporter?{experimentFailure:failureImporter.runOnce()}:{}),tickStatus:lastTick.status};
   }finally{fs.closeSync(fd);}
  }
  function runOnce(){
@@ -465,19 +476,22 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
 }
 async function main(argv=process.argv.slice(2)){
  const [archiveRoot,monitorRoot,sourceCommit,...extra]=argv;
- let once=false,knowledge=false,knowledgeSymbols;
+ let once=false,knowledge=false,knowledgeSymbols,failureManifestFile;
  for(let i=0;i<extra.length;i++){
   if(extra[i]==='--once'&&!once){once=true;continue;}
   if(extra[i]==='--knowledge'&&!knowledge){knowledge=true;continue;}
   if(extra[i]==='--knowledge-symbols'&&knowledgeSymbols===undefined&&extra[i+1]){
    knowledgeSymbols=extra[++i].split(',');continue;
   }
+  if(extra[i]==='--experiment-failure-manifest'&&failureManifestFile===undefined&&extra[i+1]){
+   failureManifestFile=extra[++i];continue;
+  }
   throw Error('知识监控选项无效或重复');
  }
  if(!archiveRoot||!monitorRoot||knowledgeSymbols&&!knowledge)
-  throw Error('用法: archive-monitor.cjs 原计划 新监控 完整commit [--once] [--knowledge] [--knowledge-symbols 代码,代码]');
+  throw Error('用法: archive-monitor.cjs 原计划 新监控 完整commit [--once] [--knowledge] [--knowledge-symbols 代码,代码] [--experiment-failure-manifest 私有文件]');
  const sourceGuard=()=>validateMonitorSource(sourceCommit);sourceGuard();
- const monitor=createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,sourceGuard,knowledge,knowledgeSymbols});
+ const monitor=createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,sourceGuard,knowledge,knowledgeSymbols,failureManifestFile});
  if(once){
   try{monitor.runOnce();const r=await monitor.drain();console.log(JSON.stringify(r));if(r?.error)process.exitCode=1;return r;}
   finally{await monitor.close();}
