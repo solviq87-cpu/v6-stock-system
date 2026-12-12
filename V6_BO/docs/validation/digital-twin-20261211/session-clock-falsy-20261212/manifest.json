@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "parentHead": "160ede248591fd3e55f0f1dc202b156b74c8a062",
+  "scope": "one additional falsy thrown-value boundary only",
+  "values": [
+    "0",
+    "null",
+    "undefined",
+    "false",
+    "empty-string",
+    "NaN"
+  ],
+  "callbacks": [
+    "synchronous throw",
+    "async rejection"
+  ],
+  "before": {
+    "exitCode": 1,
+    "newBoundaryTests": 1,
+    "passed": 0,
+    "failed": 1
+  },
+  "after": {
+    "exitCode": 0,
+    "newBoundaryTests": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0
+  },
+  "fix": "independent hasFault boolean; preserve original thrown value and fail closed thereafter",
+  "priorEightControlsRerun": false,
+  "priorNineteenFrameDemonstrationRerun": false,
+  "fullApiAuditRerun": false,
+  "sourceGuardForThisRevisionRun": false,
+  "sourceHashes": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-control.cjs",
+      "sha256": "418b3dde679cb5592d24399c79f6247cefb6fdefc1dc9995dcd4185ccdd84145",
+      "bytes": 9761
+    },
+    {
+      "path": "V6_BO/tests/dtl-session-clock-control.test.js",
+      "sha256": "df7137f17fd77ec7c1360ec8a000e01d206659aa1b73de10a5947ef74c94bf6d",
+      "bytes": 7277
+    }
+  ],
+  "runtime": "Node22.23.5, original kernel network denial, 256MiB old-space, 30s wall/5s CPU bounds",
+  "marketComputations": 0,
+  "apiCalls": 0,
+  "productionOperations": 0,
+  "files": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-falsy-20261212/before.plan.json.gz",
+      "sha256": "e16223e19f17c56846e9c433c38d8e60dd65e8ac35eafdbc8f2f2b2d52cca3e0",
+      "uncompressedSha256": "81ca03a39b1909e6fb3c2f88aae823535d446044585638c53bbf802a347bd3ca",
+      "uncompressedBytes": 1180
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-falsy-20261212/before.stdout.raw.gz",
+      "sha256": "5390899711ac860e9fad839763cd35e866a8f670fe60ead5f703b35a34b8a13b",
+      "uncompressedSha256": "345ac09d5c5c47c7079339c20d7fcf5abad91786c62719944772669d0bcae842",
+      "uncompressedBytes": 965
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-falsy-20261212/before.stderr.raw.gz",
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uncompressedBytes": 0
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-falsy-20261212/before.receipt.json.gz",
+      "sha256": "d54106b40e8b0e7b347fe49de41cdb2b44cc2178cadd412bb2cb1e3db5f3ab70",
+      "uncompressedSha256": "f5ef09b39f16a70920851a47bf03d8457a0dcf0cba7b6c3fd878a1d2a40c82ab",
+      "uncompressedBytes": 789
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-falsy-20261212/after.plan.json.gz",
+      "sha256": "d1a5b78cb22ea297f587db5c9dfc85bef4bcead5cc5c0ddaef2ffd27ac4de6c1",
+      "uncompressedSha256": "2c51dfd7fe6595ba2fb2a025c11c1e3245c515ddf4cba32425b4ab4894ac40aa",
+      "uncompressedBytes": 1179
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-falsy-20261212/after.stdout.raw.gz",
+      "sha256": "e52a250f39bf1e6fd71a383cc0aff7008fc53e9721786801792d4db545d80d70",
+      "uncompressedSha256": "866c88ea1e48b0ca514617ff425f4174352f49343bee548ba22020bd216c0489",
+      "uncompressedBytes": 353
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-falsy-20261212/after.stderr.raw.gz",
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uncompressedBytes": 0
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-falsy-20261212/after.receipt.json.gz",
+      "sha256": "387fe622bfb0c76f287b334a8df693ac9ae61a649f44b8b9a776c20d178cd062",
+      "uncompressedSha256": "7f6319d33374a76b0f346f30b3c60511c4c2ab20962f2879ab23fcaaed00968d",
+      "uncompressedBytes": 787
+    }
+  ]
+}
