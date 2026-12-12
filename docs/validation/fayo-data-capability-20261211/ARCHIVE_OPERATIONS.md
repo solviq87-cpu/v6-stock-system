@@ -115,3 +115,12 @@ node --test --test-reporter=tap tests/{fund-batch-*,dated-market-coverage,candid
 这次中断留下一个 .stage 文件名，与原件为同一 inode。更早中断还可能留下单独占空间的暂存文件。1ebe916c 的共享结果链只核已提交文件。本次在 DAT 三个分区复用原写锁和回调，最多含 8 个暂存文件名（含在写文件），每个 2 MiB，按 inode 去重核对原 128 MiB 总限额。已有残留时写前预留单条最大空间，可能提前拒写。遇超限、符号链接或权限异常，暂停新写入，仍可读取已校验结果。停调度、核对原件与独立备份，隔离核实残留，不自动删除。未改变共享存储、研究线或其他业务写入规则。
 
 [3 个原始负控](receipts-20261212/stage-before.tap.gz) 和同一资金组合命令的 [120/120](receipts-20261212/stage-final.tap.gz)、[静态检查](receipts-20261212/stage-check.log)。旧头 1ebe916c 的 CI 48950315120 主原生 15588/15588 属于追加此修复之前的版本。
+
+## 与原缓存核对和 #1042 组合
+
+#1043 已按正常历史继承 dev 51bd13a1 和 [#1044 的只读核对](CACHE_COVERAGE.md)。合并 #1042 时只有两份交接冲突，已逐行保留并移出已合入的 #1036 历史段。#1044 原头 ab4fe15b 主 CI 48951022952 为 15582/15582。实际合入看最终组合头自己的门禁。此前 38abe861 和 ab4fe15b 的组合树 e774d5d9 在[进程实际时钟](receipts-20261212/daytime-safety.json)下已有输入、未显式暂停，中国时间 16 时，命令按窗口暂停，仅建立锁，无预算扣减。继承 #1042 后，[本地组合 176/176](receipts-20261212/combined-1042.tap.gz)、[check](receipts-20261212/combined-1042-check.log) 通过，强制退出恢复回执与 restart.json 逐字节相同。
+
+```bash
+cd V6_BO
+node --test --test-reporter=tap tests/{history-cache-coverage,history-receipt-*,history-backfill-budget,fund-batch-*,dated-market-coverage,candidate-fund-evidence,em-funds-batch-recovery,bigmoney-funds-recovery,fund-history-cache,research-calendar-source,kline-source-continuity,kline-session-recovery,cached-kline-contract-reuse,quote-observation-view,public-stock-history,daily-pick-review}.test.js
+```

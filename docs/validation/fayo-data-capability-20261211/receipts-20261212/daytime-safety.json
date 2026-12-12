@@ -1,0 +1,20 @@
+{
+  "tree": "e774d5d977281b3de745c3157b92981fcf6cec3d",
+  "at": 1797063556470,
+  "hour": 16,
+  "receiptHash": "042fd41c068be02d11110510239b1e507fc8385e65c13619867fb760dd490e5a",
+  "before": "pending",
+  "withinWindow": false,
+  "command": {
+    "status": "paused",
+    "researchOnly": true,
+    "canTrade": false,
+    "canNotify": false,
+    "productionWeightsChanged": false
+  },
+  "entries": [
+    "042fd41c068be02d11110510239b1e507fc8385e65c13619867fb760dd490e5a.json",
+    "history-tick.guard",
+    "plan.json"
+  ]
+}
