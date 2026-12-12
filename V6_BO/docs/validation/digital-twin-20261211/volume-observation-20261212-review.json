@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "status": "author-read-only-extraction-checked-awaiting-cross-review",
+  "kind": "source-identity-presence-and-saved-value-check-not-market-recalculation",
+  "baselineCommit": "ddee8a96d582b187c9d0739389e9cd9e95cbcf5c",
+  "projectionPath": "V6_BO/docs/validation/digital-twin-20261211/volume-observation-20261212.json",
+  "projectionBytes": 24232,
+  "projectionSha256": "a2d95ac4b40035ac692270e508aa7bad0ed4222b6925817c0b3737d55fc05fff",
+  "checkedRows": 5,
+  "checks": {
+    "rawPacketHashesMatchOriginalReceipts": true,
+    "declaredConverterGitBytesMatchOriginalIntakePlanHashes": true,
+    "retainedCalendarReceiptHashesMatchSourceIntakeFiles": true,
+    "analysisEventHashFieldsPreserved": true,
+    "analysisEventAndObservationRawFileSha256Captured": true,
+    "volumeEvidenceRefsResolveToOneRetainedObservation": true,
+    "existingSameDateVolumeValuesAgree": true,
+    "sourceRefsEmptyPreserved": true,
+    "clocksArePostMarketAndMonotone": true,
+    "originalVolumesOnlyNoNewMeansOrRatios": true,
+    "privateResearchPermissionPendingPreserved": true,
+    "publicProjectionHasNoPrivatePathsTokensAccountsOrWholeWorkspace": true
+  },
+  "semanticLimits": {
+    "fullWorkspaceChainAlgorithmExecuted": false,
+    "newIndependentPredicateOrUnitCalculation": false,
+    "crossSourceAuthentication": false,
+    "permissionGranted": false,
+    "historicalSourceClockCertified": false,
+    "independentCrossReviewCompleted": false
+  },
+  "newWork": {
+    "samples": 0,
+    "indicators": 0,
+    "meansOrRatiosComputed": 0,
+    "strategyEvaluations": 0,
+    "consumerInvocations": 0,
+    "tests": 0,
+    "dataAcquisitions": 0
+  },
+  "reviewedAt": "2026-12-12T13:41:10.571Z",
+  "markdownPath": "V6_BO/docs/validation/digital-twin-20261211/VOLUME_OBSERVATION_20261212.md",
+  "markdownBytes": 3846,
+  "markdownSha256": "ef020ce938dcf9a7cdad9bddaa28c0f384b884204b812bcbf9122edf4e157583",
+  "finalReadBackAt": "2026-12-12T13:41:58.125Z"
+}
