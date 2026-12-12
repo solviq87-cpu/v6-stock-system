@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "kind": "registration-projection-only-maintenance-not-business-or-full-canonical",
+  "command": [
+    "python3",
+    "V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py",
+    "--projection-only",
+    "--write"
+  ],
+  "executionCount": 1,
+  "exitCode": 0,
+  "reportedOutput": {
+    "originalItems": 80,
+    "explicitConditions": 452,
+    "assetPathsExist": 908,
+    "wholeItemsClaimedAccepted": 40,
+    "conditionsClaimedAccepted": 340,
+    "marketComputationsExecutedByThisValidator": 0,
+    "projectionConsistent": true,
+    "fullCanonicalCheckExecuted": false,
+    "oldHelpersExecuted": false,
+    "validationMode": "projection-only-non-authoritative"
+  },
+  "checkerChanged": false,
+  "marketOrStrategyRuns": 0
+}
