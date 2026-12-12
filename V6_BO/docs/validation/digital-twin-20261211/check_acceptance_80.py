@@ -34,6 +34,31 @@ def validate(data):
     assert data['original182AndRadarDenominatorsChanged'] is False
     assert data['taskStates'] == STATES
     assert [row['id'] for row in data['items']] == list(range(1, 81))
+    resumed = data.get('resume20261212')
+    if resumed:
+        # Only hash already saved receipts. Do not introduce historical Git
+        # reads outside the offline object pack, or replay the preserved group.
+        requirements = [(row['id'], c['id'], c['requirement'])
+                        for row in data['items'] for c in row['acceptanceConditions']]
+        fingerprint = hashlib.sha256(json.dumps(requirements, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
+        assert fingerprint == resumed['requirementsFingerprint']
+        assert [c['id'] for row in data['items'] for c in row['acceptanceConditions']
+                if c['verification'] == '已验收'] == resumed['preservedAcceptedConditionIds']
+        assert [row['id'] for row in data['items'] if row['wholeItemAccepted']] == resumed['preservedWholeItemIds'] == [1]
+        assert len(resumed['preservedAcceptedConditionIds']) == 35 and resumed['newWholeOrConditionAcceptances'] == 0
+        assert len(data['evidenceCatalog']) == resumed['catalogAfter'] == resumed['catalogBefore'] + resumed['newCatalogReferences']
+        for artifact in resumed['bindings']:
+            target = (REPO / artifact['path']).resolve()
+            assert target.is_relative_to(REPO.resolve())
+            raw = target.read_bytes()
+            assert len(raw) == artifact['bytes'] and hashlib.sha256(raw).hexdigest() == artifact['sha256']
+        assert resumed['consumer']['views'] == 4 and resumed['consumer']['additionalSealedStudies'] == 3
+        assert resumed['consumer']['actualNewMarketRunsByThisProjection'] == 0
+        cycle = resumed['sourceFaultCycle']
+        assert cycle['originalPhases'] == 7 and cycle['childExitCode'] == 0
+        assert cycle['originalCheckerPassed'] is False and cycle['wholeOriginal63Or24Accepted'] is False
+        assert resumed['newDataOwnerReport']['old120ArtifactsRewritten'] is False
+        assert resumed['sourceObservation']['acceptedDevStillOmitsAnalysis'] is True
     if data.get('integration1010'):
         record = data['integration1010']
         raw = (REPO / record['receiptPath']).read_bytes()
@@ -681,6 +706,26 @@ def render(data):
            '当前快照：' + data['asOf'] + '；初始工程基线 `' + data['sourceSnapshot'] + '`，各实验准确源码身份以其独立回执为准。后续分支/PR可能继续推进，本文不是实时GitHub状态。', '',
            '## 如何读状态', '']
     out.extend('- ' + text for text in data['readingRules'])
+    resumed = data.get('resume20261212')
+    if resumed:
+        repair = resumed['cNativeRepair']
+        consumer = resumed['consumer']
+        cycle = resumed['sourceFaultCycle']
+        fresh = resumed['newDataOwnerReport']
+        out += ['', '## 2026-12-12：解除原DTL暂停后的工程接续', '',
+                resumed['scope'] + '。已接受dev：`' + resumed['acceptedDev'] + '`；原#1029库存消费者与#1031通知安全正常继承，合并不代表生产部署或80全部验收。', '',
+                '**原80项、452条件原文保持；已签35条件、仅原01整项不变，本批新增整条件/整项签认0。** 证据目录由' + str(resumed['catalogBefore']) + '增至' + str(resumed['catalogAfter']) + '个引用（新增' + str(resumed['newCatalogReferences']) + '个：4份已有文件、原PR及共享台账各1）；定位文件路径' + str(resumed['assetPathsBefore']) + '至' + str(resumed['assetPathsAfter']) + '，不是新增研究数量。新增独立研究、实体数据源或单独工作台0。', '',
+                '- 原C#1028/`' + repair['commit'] + '`已修native bar显式质量/未收到修订准入并进入dev；原43/43与末2/2是分开的既有回执，不相加冒新实验，不重跑DTL旧9组。原05/31/60相应具体工程阻塞已解除，原反例原字节保留；其余快照、全策略与全系统时点不签。',
+                '- 原sourceObservation漏analysis.js仍存在于本快照已接受fb8；原C本轮已认领的WIP仅记进行中，不因本地修复/定向通过冒提交、合并或当前全版本认证。',
+                '- 原C/D消费者已实测390/1440明暗' + str(consumer['views']) + '视图，保原60字段、QS5行/DTL9容量组、原字节下载/证券/旧截点/撤权边界；另3份是原QS分布/量价/源比较，不新增独立DTL样本或重算研究。被动写档0，不冒真实设备或生产接线。',
+                '- 原#1031只按原C通知原件/持久派发安全继承；DTL队列、故障和通知时效仍沿其固定旧版本及既有结果解释，未在新版本重测或真实送达。', '',
+                '### 原cba源故障组：结果已完成，原校验失败仍在', '',
+                '固定来源`' + cycle['sourceCommit'] + '`及暂停保存`' + cycle['pauseCommit'] + '`；15文件不在fb8，root本轮报告已正常合入本地候选538e5e14，不能据此冒远端/最终门禁。此表只登记共享回执及来源，不新增历史Git读取、调用旧checker或重跑该组。', '',
+                '原7轮是一组：主正常、主503备正常、顺序双源默认12秒真实TimeoutError、双429、冷却内0注入调用、到期坏JSON/来源不符各隔离、相同主包恢复；整组24.244327秒、exit0、无重试，全部为dtl-synthetic/41自然日期条。真实超时期间未推进虚拟now；冷却恢复才按原now接口推进。', '',
+                cycle['recoveryLimit'] + '。' + cycle['configurationProofLimit'] + '。**原checker没有全通过**，另名只读review的通过不追认旧checker或配置运行期间字节。原63/24整项不签，不能并入真实行情、策略样本或战绩。', '',
+                '### 新取得日线与尚未绑定的owner进度', '',
+                '本轮owner报告Tencent一次取得' + str(fresh['providedBars']) + '根，' + fresh['from'] + '至' + fresh['through'] + '，12月' + str(fresh['decemberProvidedBars']) + '根；首次可知' + str(fresh['firstKnownAt']) + '，仍observed-unverified/未确认供应商定稿。新私有包及研究hash尚未在本投影绑定，不预填统计、不重写旧120/600标签、不倒填历史已知。分钟缺口不阻这一日线范围，指数/广度/全策略等仍按各自真实缺项。', '',
+                '连续运行原入口的缺数等待、补跑、源码变更需重启和经verify后的重启去重为owner报告本地12/12，未在本投影独立复跑或绑定远端；不等于会员到期/Cloud停止后的实际长期常驻。', '']
     out += ['', '任务状态沿原八状态；工程、实验、数据与外部条件分别记录。来源“未核实”不能改写成“没有数据”。每个原条款的全部条件都须独立签认；仅原01能力映射已按全部原条件签认，其余完整实验仍逐条件待验；映射通过不代全链回放。', '',
             '## 已继承的实际证据', '']
     for e in data['evidenceCatalog']:
@@ -707,6 +752,8 @@ def render(data):
         out.extend('- 边界：' + text for text in row['knownLimits'])
         for blocker in row['externalBlockers']:
             out.append('- 外部条件：' + blocker['reason'] + '；责任：' + blocker['owner'] + '；解除：' + blocker['releaseCondition'] + '；仅影响：' + blocker['blocks'] + '。')
+        for resolved in row.get('resolvedExternalBlockers', []):
+            out.append('- 已解除的具体工程条件（原失败保留）：' + resolved['original']['reason'] + '；本轮接续：' + resolved['resolution'] + '；证据：' + '、'.join(resolved['evidence']) + '。')
         out += ['', '下一可执行：' + row['nextExecutable'], '']
     out += ['## 已定位数据与正在执行的真实日线问题', '']
     for item in data['knownData']:
