@@ -71,7 +71,7 @@ function main([input,output,sourceCommit]){
  // A raw-response checksum alone does not bind normalized prices, identity,
  // units or receipt metadata. Reuse DAT's original local adapter replay before
  // creating a plan or crossing any business/predicate boundary.
- return verifyHistoryReceipt(receipt.raw).then(()=>{
+ return verifyHistoryReceipt(receipt.raw,{maxBytes:30*1024*1024}).then(()=>{
  const root=privateRoot(output);if(fs.existsSync(root))throw Error('拒绝覆盖旧研究');fs.mkdirSync(root,{mode:0o700});
  const save=(n,v)=>fs.writeFileSync(path.join(root,n),typeof v==='string'?v:JSON.stringify(v,null,2)+'\n',{flag:'wx',mode:0o600});
  const plan={schemaVersion:1,mode:'dtl-post-receipt-daily-description',sourceCommit,driverSha256:sha(fs.readFileSync(__filename)),

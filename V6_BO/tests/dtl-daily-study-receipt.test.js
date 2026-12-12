@@ -49,3 +49,20 @@ test('a valid canonical synthetic receipt reaches the existing business boundary
  await assert.rejects(async()=>c.main([input,output,head]),/SYNTHETIC_BUSINESS_BOUNDARY/);
  assert.equal(c.calls(),1);assert.equal(fs.existsSync(path.join(output,'plan.json')),true);
 });
+test('daily study retains its original 30MiB input contract when canonical metadata exceeds 1MiB',async t=>{
+ const folder=fs.mkdtempSync(path.join(os.tmpdir(),'dtl-size-contract-'));t.after(()=>fs.rmSync(folder,{recursive:true,force:true}));
+ const r=await syntheticReceipt();r.syntheticResearchNote='x'.repeat(1024*1024);
+ const input=path.join(folder,'synthetic-input.json'),output=path.join(folder,'result');fs.writeFileSync(input,JSON.stringify(r),{mode:0o600});
+ assert.ok(fs.statSync(input).size>1024*1024);
+ const c=controller(),head=execFileSync('git',['rev-parse','HEAD'],{cwd:path.resolve(__dirname,'../..'),encoding:'utf8'}).trim();
+ await assert.rejects(async()=>c.main([input,output,head]),/SYNTHETIC_BUSINESS_BOUNDARY/);
+ assert.equal(c.calls(),1,'valid receipt must not be silently reduced to DAT default input capacity');
+});
+test('DAT keeps its 1MiB default while a bounded explicit caller can retain its original input policy',async()=>{
+ const {verifyHistoryReceipt}=require('../src/core/history-receipt-projection');
+ const r=await syntheticReceipt();r.syntheticResearchNote='x'.repeat(1024*1024);const bytes=Buffer.from(JSON.stringify(r));
+ await assert.rejects(verifyHistoryReceipt(bytes),/大小/);
+ const result=await verifyHistoryReceipt(bytes,{maxBytes:30*1024*1024});assert.equal(result.symbol,'600000');
+ const tiny=Buffer.from(JSON.stringify(await syntheticReceipt()));
+ for(const maxBytes of [0,-1,1.5,30*1024*1024+1,'30MiB'])await assert.rejects(verifyHistoryReceipt(tiny,{maxBytes}),/限额/);
+});
