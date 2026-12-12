@@ -92,13 +92,19 @@ function readCloseScorecard(options){
 // prefix. Never split a row or create a second delivery outside its day lock.
 function appendScorecard(text,sheet){
  if(!sheet)return text;
- const header=text+'\n\n'+sheet.summary;
+ let header=text+'\n\n'+sheet.summary;
  const fits=s=>Buffer.byteLength(JSON.stringify(s))<=18500;
- if(!fits(header))return text;
  const lines=sheet.lines||[];
- if(!lines.length)return header;
  const all=header+'\n'+lines.join('\n');
- if(fits(all))return all;
+ if(fits(all))return lines.length?all:header;
+ // The old market summary must not consume the entire private message and
+ // silently hide yesterday's cohort. Keep its title for the existing daily
+ // identity, with the complete original summary available in the panel.
+ const title=Array.from(text.split('\n',1)[0]).slice(0,200).join('');
+ header=title+'\n\n'+sheet.summary+'\n行情摘要因消息长度限制省略，完整内容请查看面板。';
+ if(!fits(header))return text;
+ if(!lines.length)return header;
+ if(fits(header+'\n'+lines.join('\n')))return header+'\n'+lines.join('\n');
  const suffix=n=>'\n消息长度受限，另 '+(lines.length-n)+' 只请在选股复盘按 '+sheet.day+' 查看。';
  let value=header,n=0;
  for(const line of lines){
