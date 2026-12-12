@@ -77,10 +77,14 @@ test('synthetic archive integrates original consumer and ops; canonical identity
  const first=await once(monitor);assert.equal(first.updated,true);assert.equal(first.research.summary.replayed,true);
  assert.equal(first.research.summary.gate.eligible,false);
  const bytes=fs.readFileSync(monitor.paths.current),data=JSON.parse(bytes);
+ assert.equal(data.schemaVersion,1);
  assert.equal(data.pointInTimeCertified,false);assert.equal(data.training,false);assert.equal(data.canTrade,false);
  assert.equal(data.stocks[0].bars.length,40);assert.equal(data.archiveMonitor.securities[0].missingAmount.length,40);
  assert.ok(data.stocks[0].bars.every(b=>!Object.hasOwn(b,'amount')&&b.knownAt===b.retrievedAt&&b.availableAt===b.archiveLineage.recordedAt));
  assert.equal(data.archiveMonitor.securities[0].unknownMembership.length,40);
+ assert.ok(data.stocks.every(stock=>!Object.hasOwn(stock,'corporateActions')&&stock.bars.every(bar=>!Object.hasOwn(bar,'suspended'))));
+ assert.ok(!Object.hasOwn(data,'picks')&&!Object.hasOwn(data,'factors'));
+ assert.throws(()=>require('../src/core/factor-authorized-market-bridge').adaptAuthorizedHistory(data,{now:Date.now()}),/同日16点/);
  const firstRun=first.research.summary.runId;
  x.advance(300000);const again=await once(monitor);
  assert.equal(again.reused,true);assert.equal(again.datasetHash,first.datasetHash);
@@ -344,4 +348,47 @@ test('equal-length but different synthetic exchange date vectors fail original i
  const diagnostic=JSON.parse(fs.readFileSync(path.join(monitor.paths.diagnostics,fs.readdirSync(monitor.paths.diagnostics)[0])));
  assert.match(diagnostic.message,/交易日期不一致/);
  assert.equal(readHistoryStatus(x.archiveRoot).rows.every(r=>r.status==='projected'),true);
+});
+test('new receipt and projection retain logical dataset ID but change exact dataset bytes and preserve the old version',async t=>{
+ const x=await setup(t),monitor=x.create(),first=await once(monitor);
+ const previous=fs.readFileSync(monitor.paths.current),old=JSON.parse(previous);
+ x.advance(POLICY.minIntervalMs);
+ const dates=old.stocks[0].bars.map(b=>b.date);
+ const raw=JSON.stringify({code:0,data:{sh600000:{day:dates.map(date=>[date,'10','10.25','11','9','100'])}}});
+ const receipt=await fetchPublicStockHistory({symbol:'600000',provider:'tencent',historyDays:40},
+  {now:Date.now,requestJson:async()=>({raw})});
+ assert.equal(receipt.status,'observed-unverified');
+ const bytes=Buffer.from(JSON.stringify(receipt)),receiptHash=sha(bytes);
+ fs.writeFileSync(path.join(x.archiveRoot,receiptHash+'.json'),bytes,{mode:0o600});
+ x.plan.tasks[0].receiptHash=receiptHash;save(path.join(x.archiveRoot,'plan.json'),x.plan);
+ const second=await once(monitor),next=JSON.parse(fs.readFileSync(monitor.paths.current));
+ assert.equal(second.updated,true);assert.equal(next.datasetId,old.datasetId);
+ assert.notEqual(second.datasetHash,first.datasetHash);
+ assert.notEqual(next.archiveMonitor.securities[0].seriesHead,old.archiveMonitor.securities[0].seriesHead);
+ assert.notEqual(next.archiveMonitor.securities[0].projectionHash,old.archiveMonitor.securities[0].projectionHash);
+ assert.deepEqual(fs.readFileSync(path.join(monitor.paths.versions,first.datasetHash+'.json')),previous);
+ assert.equal(fs.readdirSync(monitor.paths.versions).length,2);
+});
+test('different symbol sets have distinct logical dataset IDs while metadata records the complete exact group',async t=>{
+ const x=await setup(t),monitor=x.create();await once(monitor);
+ const single=JSON.parse(fs.readFileSync(monitor.paths.current));
+ await addSyntheticSecurity(x);x.advance(POLICY.minIntervalMs);assert.equal((await once(monitor)).updated,true);
+ const group=JSON.parse(fs.readFileSync(monitor.paths.current));
+ assert.notEqual(group.datasetId,single.datasetId);
+ assert.deepEqual(group.archiveMonitor.collectionIdentity.symbols,['600000','600519']);
+ assert.deepEqual(group.archiveMonitor.securities.map(s=>s.symbol),['600000','600519']);
+});
+test('caller source identity remains exact metadata without renaming the logical dataset',async t=>{
+ const x=await setup(t),monitor=x.create();const first=await once(monitor);
+ const prior=JSON.parse(fs.readFileSync(monitor.paths.current));await monitor.close();
+ const nextSource='f'.repeat(40);
+ const next=createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:x.monitorRoot,sourceCommit:nextSource,sourceGuard:()=>{},
+  dependencies:{makeOperations:()=>({status:()=>({}),runOnce:()=>({updated:true})})}});
+ try{
+  const result=await once(next),data=JSON.parse(fs.readFileSync(next.paths.current));
+  assert.equal(data.datasetId,prior.datasetId);assert.notEqual(result.datasetHash,first.datasetHash);
+  assert.equal(data.archiveMonitor.sourceCommit,nextSource);
+  assert.equal(data.archiveMonitor.collectionIdentity.from,x.plan.from);
+  assert.ok(!Object.hasOwn(data.archiveMonitor.collectionIdentity,'sourceCommit'));
+ }finally{await next.close();}
 });

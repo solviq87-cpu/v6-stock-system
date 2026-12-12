@@ -167,12 +167,17 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,sourceGuard=
     unknownMembership:h.unknown,coverageFrom:h.from,coverageTo:h.to});
   }
   const identity={mode:MODE,archiveIdentity:sha(archive),sourceCommit,securities:identities};
-  const dataset={source:'imported',provider:config.provider,datasetId:MODE+':'+store.digest(identity),
+  // Dataset ID names the logical collection used by long-lived captured
+  // cohorts. Exact observations, caller source and bytes remain versioned
+  // separately; a new receipt must not rename that same collection.
+  const collectionIdentity={mode:'dtl-archive-collection-v1',archiveIdentity:sha(archive),
+   provider:config.provider,symbols:config.symbols,from:config.plan.from,priceBasis:'unadjusted'};
+  const dataset={schemaVersion:1,source:'imported',provider:config.provider,datasetId:MODE+':'+store.digest(collectionIdentity),
    asOf:stocks[0].bars.at(-1).date,observedAt:Math.max(...stocks.map(s=>Math.max(...s.bars.map(b=>b.recordedAt)))),
    volumeUnit:'shares',
    priceAdjustment:{mode:'unadjusted'},priceBasis:'unadjusted',...FLAGS,
    ...(config.provider==='eastmoney'?{amountUnit:'CNY',amountBasis:'actual-unadjusted-turnover'}:{}),
-   stocks,...(universeHistory.length?{universeHistory}:{}),archiveMonitor:{...identity,securities}};
+   stocks,...(universeHistory.length?{universeHistory}:{}),archiveMonitor:{...identity,collectionIdentity,securities}};
   // Original importer rejects unequal date vectors. No intersection or
   // minimum-length truncation can authorize a group publication.
   validateImport(dataset,{provider:dataset.provider,datasetId:dataset.datasetId,now:Math.max(...pins.map(x=>x.p.asOf))});
