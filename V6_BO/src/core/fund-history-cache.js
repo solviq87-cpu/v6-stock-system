@@ -188,4 +188,4 @@ function createFundHistoryCache({cache,fetchHistory,clock=Date.now,refreshMs=REF
  }
  return {read,status};
 }
-module.exports={createFundHistoryCache,verifiedRows,REFRESH_MS,WINDOW};
+module.exports={createFundHistoryCache,verifiedRows,consistentNetBuckets,REFRESH_MS,WINDOW};
