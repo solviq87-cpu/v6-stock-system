@@ -99,9 +99,20 @@ function inspectDailyHistory({symbol,from,to,asOf,calendarFile,universeHistory=[
      b.provider!=null&&b.provider!==provider||b.source!=null&&b.source!==provider||
      b.volumeUnit!=null&&b.volumeUnit!==volumeUnit||b.amountUnit!=null&&b.amountUnit!==amountUnit||
      b.adjustmentVersion!=null&&b.adjustmentVersion!==adjustmentVersion||
-     b.vol!=null&&b.vol!==b.volume||b.amount!=null&&(amountUnit!=='CNY'||!Number.isFinite(b.amount)||b.amount<0||
+     b.vol!=null&&b.vol!==b.volume||b.amountBasis!=null&&b.amountBasis!=='actual-unadjusted-turnover'||
+     b.finalized!=null&&b.finalized!==true||b.noLimit!=null&&typeof b.noLimit!=='boolean'||
+     b.preClose!=null&&(!Number.isFinite(b.preClose)||b.preClose<=0)||
+     b.limitPct!=null&&(!Number.isFinite(b.limitPct)||b.limitPct<=0||b.limitPct>100)||
+     b.amount!=null&&(amountUnit!=='CNY'||!Number.isFinite(b.amount)||b.amount<0||
       (b.volume===0)!==(b.amount===0)||priceBasis==='unadjusted'&&!['in-range','no-trades'].includes(assessDailyTurnoverBar(b).status)))
    throw Error('日线可选字段、金额或身份冲突');
+  for(const key of ['sourceTimestamp','quoteAt']){
+   if(b[key]!=null){
+    const at=observedTime(b[key]);
+    if(!Number.isSafeInteger(at)||at>availableAt||require('./a-share-calendar').aShareCalendarDate(at)!==b.date)
+     throw Error('原始行情时间无效');
+   }
+  }
   for(const v of [availableAt,...['knownAt','observedAt','availableAt','receivedAt','retrievedAt','firstKnownAt','recordedAt']
    .filter(k=>Object.hasOwn(b,k)).map(k=>observedTime(b[k]))])
    if(!Number.isSafeInteger(v)||v>availableAt||!assessDailyBarFinality(b.date,{observedAt:v,now:asOf}).usable)

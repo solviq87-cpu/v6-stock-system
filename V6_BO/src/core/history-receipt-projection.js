@@ -25,8 +25,9 @@ function legacyBars(raw,receiptHash,knownAt){
 
 async function verifyHistoryReceipt(bytes){
  if(!Buffer.isBuffer(bytes)||!bytes.length||bytes.length>1024*1024)throw Error('日线原件大小无效');
+ if(!Buffer.from(bytes.toString('utf8')).equals(bytes))throw Error('日线原件编码无效');
  const receiptHash=hash(bytes),r=JSON.parse(bytes),{stock,rawEvidence:e,provider,retrievedAt,provenance:p}=r;
- if(r.schemaVersion!==1||r.status!=='observed-unverified'||r.source!==provider||stock?.source!==provider||
+ if(r.schemaVersion!==1||r.sourceTimestamp!==null||p?.sourceTimestamp!==null||r.status!=='observed-unverified'||r.source!==provider||stock?.source!==provider||
     stock?.provider!==provider||r.priceBasis!=='unadjusted'||stock?.priceBasis!==r.priceBasis||
     !clock(retrievedAt)||!clock(r.startedAt)||r.startedAt>retrievedAt||stock.observedAt!==retrievedAt||
     p?.provider!==provider||p?.source!==provider||p?.retrievedAt!==retrievedAt||p?.firstObservedAt!==retrievedAt||
@@ -43,6 +44,13 @@ async function verifyHistoryReceipt(bytes){
   if(!['eastmoney','tencent'].includes(provider))throw Error('不支持的回执');
   const url=new URL(p.requestUrl);
   const historyDays=Number(provider==='eastmoney'?url.searchParams.get('lmt'):url.searchParams.get('param')?.split(',')[4]);
+  if(provider==='eastmoney'){
+   const rows=JSON.parse(raw)?.data?.klines;
+   if(!Array.isArray(rows)||rows.some(line=>{
+    const value=typeof line==='string'&&line.split(',')[6];
+    return !value||!/^\d+(?:\.\d+)?$/.test(value)||!Number.isFinite(Number(value));
+   }))throw Error('东财日线原始成交额不完整');
+  }
   const replay=await fetchPublicStockHistory({provider,symbol:stock.symbol,historyDays},
    {now:()=>retrievedAt,requestJson:async target=>{
     if(target!==p.requestUrl)throw Error('原请求不符');
@@ -125,7 +133,7 @@ function eventWindow({root,symbol,provider,from,to,newsRoot,decisionAt,calendarF
 
 // Feed the existing research consumers using local commit times. Incomplete
 // minute shards and disputed sessions remain diagnostics only.
-function consumeHistory({minuteRoot,financials,...scope}){
+function consumeHistory({minuteRoot,financialRoots,...scope}){
  const {buildMultiTimeframeEvidence,buildFinancialHealthEvidence}=require('./evolution-market-evidence');
  const {readTurnoverSession}=require('../research/shortline-minute-archive');
  const history=readHistoryWindow(scope),{symbol:code,asOf}=history;
@@ -151,7 +159,16 @@ function consumeHistory({minuteRoot,financials,...scope}){
   }
  }
  const timeframes=buildMultiTimeframeEvidence({archive:{bars},calendar,code,asOf});
+ let financials,financialMissing='未指定原财报档案';
+ if(financialRoots!==undefined){
+  const {evidenceRoot,observationRoot}=financialRoots;
+  if(![evidenceRoot,observationRoot].every(p=>typeof p==='string'&&require('node:path').isAbsolute(p)))throw Error('财报档案路径无效');
+  const reader=require('./decision-evidence').createDecisionFinancialReader({evidenceRoot,observationRoot,ttlMs:0});
+  const result=reader.read([code],{now:asOf});
+  financials=result.byCode[code];
+  financialMissing=result.missingByCode[code]??null;
+ }
  const fundamentals=buildFinancialHealthEvidence({financials,code,asOf});
- return {history,minutes,timeframes,fundamentals,consumerHash:digest([history.generation,minutes,timeframes,fundamentals]),...FLAGS};
+ return {history,minutes,timeframes,fundamentals,financialMissing,consumerHash:digest([history.generation,minutes,timeframes,fundamentals,financialMissing]),...FLAGS};
 }
 module.exports={verifyHistoryReceipt,archiveHistoryReceipt,readHistoryWindow,eventWindow,consumeHistory};
