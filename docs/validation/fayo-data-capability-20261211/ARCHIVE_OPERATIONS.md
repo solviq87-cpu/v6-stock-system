@@ -85,3 +85,25 @@ node --test tests/{fund-batch-coverage,fund-history-cache,signal-condition-produ
 cd V6_BO
 node --test --test-reporter=tap tests/{history-receipt-*,history-backfill-budget,research-workspace-store,kline-source-continuity,public-stock-history,a-share-session-coverage,research-calendar-source,news-evidence-journal,shortline-minute-archive,market-feed-consensus,market-feed-input-integrity}.test.js
 ```
+
+## 资金批次留存与单股归因
+
+沿用 [0/422 原现场记录](../fayo-system-health-20261210/FUNDS_BATCH_RECOVERY.md)。C 原 fetchBatchFlowEM 返回的 fundsCoverage 不可枚举，普通数组转 JSON 会丢失回执。原模板的资金原始时间为空，采集时钟不替代资金时钟。只有当日实际适用代码、规范行、批次和实际消费者范围均保存，才可复核各自分母和缺失影响。
+
+现有采集程序可在私有低优先级作业中调用 `src/core/fund-batch-archive.js` 的 archiveFundBatch。成功路径传入 `{root,rosterRoot,eligible,rows,consumers}`，rows 为原返回数组。失败路径使用空行并显式传 `coverage: error.fundsCoverage`。不能传原错误对象、URL、账户或凭据。文件交付用 UTF-8 私有 JSON、权限 0600、至多 2 MiB，顶层为 eligible、rows、coverage、consumers，**须在序列化前单独取出 coverage**。eligible 是实际适用代码数组。consumers 是原 auditFundDependencies 的 id、codes、required 数组。未提供消费者时不推测影响。
+
+```sh
+node V6_BO/scripts/audit-archived-funds.js /PRIVATE/funds --import /PRIVATE/receipt.json /PRIVATE/rosters
+node V6_BO/scripts/audit-archived-funds.js /PRIVATE/funds --day 2026-12-10
+node V6_BO/scripts/audit-archived-funds.js /PRIVATE/funds --day 2026-12-10 1797062399999 600000
+```
+
+- 只读本地文件，无自动联网或生产接入。名册根目录可省略，省略时 N 为空，仅对提供的适用范围核对。指定时必须有该日批次开始前已经取得的完整名册和原站材料。名册校验失败不降级。按采集日查询时，截止毫秒必须不晚于当前时钟，并且排除截止后才入库的批次。
+- 结果按入库顺序返回。priorBatchHash 只连接同日、同名册哈希、同适用与计划代码集、同消费者范围的上一份入库记录。不得将最后导入的记录当作实时资金。原始档案含规范行和适配器回执，未取得供应商响应字节，无法认证真实机构交易。单股缺失为 null，真实返回的估算零为 0。当前精确模板所有资金原时点缺失，T 固定无可用记录。模板变更应独立验收。
+- 复用原研究存储的私有独立目录和每条 2 MiB、2000 条、128 MiB 总上限，超限拒写，保留原文件。停止、升级和回退均保留原链，禁止用预算或历史数据重置来重试。
+- 原适配器函数在隔离环境运行，未发供应商请求。422 合成代码分别返回 0 行、322 行、422 个零值，原时点均缺失。该组结果不能说明真实供应商或生产已恢复。当前仓库缺少原现场批次明细和当时消费者清单。覆盖合并名册、拒绝伪造时钟、重复导入、跨域对象、截点重放和链损坏。[首次隔离错误](receipts-20261212/funds-archive-before.tap.gz) 为跨 VM 对象未经转换便比较，已在对照前单独复制回执。[117 项组合](receipts-20261212/continuity-final.tap.gz)、[离线启动](receipts-20261212/continuity-boot.log) 和 [check](receipts-20261212/continuity-final-check.log) 已通过。与历史专项重叠，不相加。
+
+```bash
+cd V6_BO
+node --test --test-reporter=tap tests/{fund-batch-*,dated-market-coverage,candidate-fund-evidence,em-funds-batch-recovery,bigmoney-funds-recovery,fund-history-cache,history-receipt-*,history-backfill-budget,quote-observation-view,research-workspace-store,funds-linkage-integrity,signal-condition-producers}.test.js
+```
