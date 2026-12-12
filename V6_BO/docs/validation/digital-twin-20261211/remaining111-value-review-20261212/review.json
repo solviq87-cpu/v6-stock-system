@@ -1,0 +1,3203 @@
+{
+  "schemaVersion": 1,
+  "purpose": "原专项价值优化与最终收口；不是新增验收/撤销要求/研究通过报告",
+  "sourceHead": "974f9d058d0587844fa260a2985168449e8cffc9",
+  "sourceBaseHead": "09fe10b3dd27ee4723a3723db6fbebc15ac1e3ee",
+  "ledgerPath": "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+  "ledgerSha256": "784e9bfb7eea69aad8ff60b388c5e562aa5367eabdc28421469b99403e3d70b4",
+  "originalItemCount": 80,
+  "originalConditionDenominator": 452,
+  "formalAccepted": {
+    "wholeItems": 40,
+    "conditions": 340,
+    "scope": "原formal基线；#1061候选另列，不混入正式通过"
+  },
+  "candidateSnapshot": {
+    "wholeItems": 41,
+    "conditions": 341,
+    "remainingConditions": 111,
+    "scope": "当前09fe原表，含64.g候选；#1061自然门禁/合并由root另核"
+  },
+  "classificationCounts": {
+    "A": 2,
+    "B": 69,
+    "C": 2,
+    "D": 14,
+    "E": 24
+  },
+  "definitions": {
+    "A": "明确业务/安全价值且当前代码和已有材料可支持必要工程处理；原owner执行，本文件不授权生产或新实验。",
+    "B": "真实样本/数据缺，但必须复用原自动积累/准入/消费者或补缺接线；逐行明确已有/缺口，非工程已完成。",
+    "C": "原有效等价成果直接继承其准确范围；不把方法/合成/CI当真实样本或自动改accepted。",
+    "D": "重复/过度/资源或研究价值待证，提出停止或延期建议；原要求/未完成状态保留，不签完成。",
+    "E": "自然周期/合法来源/历史资料等外部条件；仅阻该条实际结论，不泛挂全部外阻。"
+  },
+  "decision": "立即不执行26a；974f原8文件保持冻结未执行。仅先交36.h/62.f原C/A修真风险，随后优先复用现timer/日线/冻结/成熟回放积累真实数据；停止为百分比补人工组。",
+  "newBusinessRuns": 0,
+  "newTests": 0,
+  "newCollectors": 0,
+  "canonicalEdited": false,
+  "sourceReferences": {
+    "universe": [
+      "V6_BO/src/core/historical-universe.js",
+      "V6_BO/src/core/historical-validation.js"
+    ],
+    "market": [
+      "V6_BO/src/core/observed-market-regime.js",
+      "V6_BO/src/core/market-regime.js",
+      "V6_BO/src/core/market-mechanism-risk.js"
+    ],
+    "transition": [
+      "V6_BO/src/core/strategy-ensemble-research.js",
+      "V6_BO/docs/validation/digital-twin-20261211/market-transition-method-20261212/plan.json"
+    ],
+    "native": [
+      "V6_BO/src/core/native-strategy-daily-runner.js",
+      "V6_BO/src/core/independent-strategy-attribution.js",
+      "V6_BO/src/core/strategy-evidence-replay.js"
+    ],
+    "capture": [
+      "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
+      "V6_BO/src/core/factor-daily-research-cycle.js"
+    ],
+    "review": [
+      "V6_BO/src/core/daily-pick-review.js",
+      "V6_BO/src/core/pick-review-diagnostics.js",
+      "V6_BO/src/core/pick-producer-freeze.js"
+    ],
+    "statistics": [
+      "V6_BO/src/core/evolution-research-statistics.js",
+      "V6_BO/src/core/research-stats-validity.js",
+      "V6_BO/tests/evolution-statistics.test.js"
+    ],
+    "failure": [
+      "V6_BO/docs/validation/digital-twin-20261211/failure-case-method-evidence-20261212/evidence.json",
+      "V6_BO/docs/validation/digital-twin-20261211/failure-case-method-evidence-20261212/ci-excerpt.json"
+    ],
+    "patterns": [
+      "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-result.json",
+      "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent-run.json"
+    ],
+    "capacity": [
+      "V6_BO/docs/validation/digital-twin-20261211/capacity-study.cjs",
+      "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
+      "V6_BO/docs/validation/digital-twin-20261211/cap-size-consumer-20261212/consumer.cjs"
+    ],
+    "rules": [
+      "V6_BO/src/strategy/historical-session.js",
+      "V6_BO/src/core/a-share-price-limit.js",
+      "V6_BO/docs/validation/digital-twin-20261211/execution-rule-ownership-gap-20261212.json"
+    ],
+    "queue": [
+      "V6_BO/feishuq.js",
+      "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json",
+      "V6_BO/docs/validation/digital-twin-20261211/notification-flood-independent.json"
+    ],
+    "linkage": [
+      "V6_BO/src/core/market-linkage-history.js",
+      "V6_BO/src/core/research-workspace.js",
+      "V6_BO/docs/validation/digital-twin-20261211/similar-market-sector-contract-gap-20261212/inventory.json"
+    ],
+    "events": [
+      "V6_BO/src/core/news-evidence-journal.js"
+    ],
+    "ablation": [
+      "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation.cjs",
+      "V6_BO/src/core/factor-shadow-evolution.js"
+    ],
+    "learning": [
+      "V6_BO/src/core/research-problem-intake.js",
+      "V6_BO/src/core/research-knowledge-index.js",
+      "V6_BO/src/core/intelligence-evolution.js"
+    ]
+  },
+  "sourceBindings": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
+      "sha256": "9b63acb0df48fa6d67505fde88f6776fa2173b04e743d250f82b7b5b2009f83c",
+      "bytes": 40015
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/cap-size-consumer-20261212/consumer.cjs",
+      "sha256": "6b032059f0454831e2991bf75f66ed2249dc36347f30830e6449433e097bf07d",
+      "bytes": 18249
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capacity-study.cjs",
+      "sha256": "b39dd96baa490d554cf8be997c77213de9e20e7eafc34bd18ba6b802997f6c85",
+      "bytes": 18718
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/execution-rule-ownership-gap-20261212.json",
+      "sha256": "ce24f247278beaa16d68d334e73d73025bbce24fdb35e91a219a71a97735b92c",
+      "bytes": 1906
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/failure-case-method-evidence-20261212/ci-excerpt.json",
+      "sha256": "0be45eb30680492c2a6b8d508d882960aa23cc35c63fc88a4ce7dda3c3066cd3",
+      "bytes": 1686
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/failure-case-method-evidence-20261212/evidence.json",
+      "sha256": "cfee7249f4d4486e821c27d98f75bbf2bbf9cbffd352b237cd03ecd3a656604d",
+      "bytes": 4392
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/market-transition-method-20261212/plan.json",
+      "sha256": "9156cc163ec8066aff472200343d625a053ab4751e99defe92a962e4b008a721",
+      "bytes": 7021
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation.cjs",
+      "sha256": "b5b8740a563e3033cd1848fbb20de3366fe069b80fe5212eb80471cec513f9d2",
+      "bytes": 5836
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json",
+      "sha256": "7bdaeeae2b3ed80b0a44662aa7963e64562e71ac219cbbc66b691216cf4cc20a",
+      "bytes": 129530
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood-independent.json",
+      "sha256": "9d84415528a4daa76ff2cee913296935c000e8cd1cea1316fd7fa6b18bcdd75e",
+      "bytes": 2900
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent-run.json",
+      "sha256": "0bccb3f02d94b3fecfe5fa80fee6c021b1a9028d31f4f859c6c32255baf788ce",
+      "bytes": 862
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-result.json",
+      "sha256": "6c9bfd77e313928c11cc47544d2e227f9e5e70b244ae5d29b94b1cd7ac951e78",
+      "bytes": 302073
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-market-sector-contract-gap-20261212/inventory.json",
+      "sha256": "c80a7b9cbcfff7c1a74ede474f215a4f894f4c4ab344ed4806bff2b3ac98bfce",
+      "bytes": 17289
+    },
+    {
+      "path": "V6_BO/feishuq.js",
+      "sha256": "17e8f63f28fcf4fc8a9f8445c1b08f8fd4cbe818ccf760ce4620237c385c3c8d",
+      "bytes": 11984
+    },
+    {
+      "path": "V6_BO/src/core/a-share-price-limit.js",
+      "sha256": "b278889dd40abfa1d5988bbb343c50466668c2ddc27b4c71079df24df6af1dfc",
+      "bytes": 5134
+    },
+    {
+      "path": "V6_BO/src/core/daily-pick-review.js",
+      "sha256": "7b9c896ad07f35a23efe8df27f57a5a62117535b36b4ab4d354f5c28a3fa1028",
+      "bytes": 30822
+    },
+    {
+      "path": "V6_BO/src/core/evolution-research-statistics.js",
+      "sha256": "079cca8b1d6ba447328fb7b86475acbda37d225c4ba752171ccac60ff7928a42",
+      "bytes": 79788
+    },
+    {
+      "path": "V6_BO/src/core/factor-daily-research-cycle.js",
+      "sha256": "9611578c9dcb385592e086556a27daa4c688f4b81327b47d653a529e8d536fe2",
+      "bytes": 11779
+    },
+    {
+      "path": "V6_BO/src/core/factor-shadow-evolution.js",
+      "sha256": "04aa67a3dc255fa9ec5e3ea8b1dec15d301ccff2302f5e8b282bfb467fbb5cc4",
+      "bytes": 47290
+    },
+    {
+      "path": "V6_BO/src/core/historical-universe.js",
+      "sha256": "741d5f1a484cb58ba494fc75339cfe72b7649c0d784c67e619bf8889ea982006",
+      "bytes": 10641
+    },
+    {
+      "path": "V6_BO/src/core/historical-validation.js",
+      "sha256": "62736d154c053f8c6c9a7b9d29917b6b7abc702a2121c2e59437f4ca5b71a8de",
+      "bytes": 9131
+    },
+    {
+      "path": "V6_BO/src/core/independent-strategy-attribution.js",
+      "sha256": "1b04cbc23c112e6247bb4f1f2167f270408f2fa187b202ad3cc3da7a32c01101",
+      "bytes": 15807
+    },
+    {
+      "path": "V6_BO/src/core/intelligence-evolution.js",
+      "sha256": "33dedd4d3b758a831a11ed298ddf906a66ba2835b80cb082e5e3320f16043239",
+      "bytes": 29792
+    },
+    {
+      "path": "V6_BO/src/core/market-linkage-history.js",
+      "sha256": "4522552cb322064f159175009e8c9aa6b29632e59a8555b52c2a351f0cd6e4d3",
+      "bytes": 20856
+    },
+    {
+      "path": "V6_BO/src/core/market-mechanism-risk.js",
+      "sha256": "0c62bd834cdf4b344c95fbc4cbdfb316bd2995b026337e58a4d5ffd13539ed09",
+      "bytes": 9355
+    },
+    {
+      "path": "V6_BO/src/core/market-regime.js",
+      "sha256": "772489e65153b817a28b7b6b8b51058bd76fb78e7a63b2384df61d65dfe33f87",
+      "bytes": 3328
+    },
+    {
+      "path": "V6_BO/src/core/native-strategy-daily-runner.js",
+      "sha256": "9d01e04455e8dd0888e078474ee1f442ec1efa232a535b99cd010668a7d71cc4",
+      "bytes": 18489
+    },
+    {
+      "path": "V6_BO/src/core/news-evidence-journal.js",
+      "sha256": "8f68121882139ff46e960ce577d2b6be2c646b7861129831f3b791d3247169f0",
+      "bytes": 23393
+    },
+    {
+      "path": "V6_BO/src/core/observed-market-regime.js",
+      "sha256": "77072eea030c8751a7e21a8c229b7d577aecee981bdd1fa8c7ad16e7beabdcb2",
+      "bytes": 2410
+    },
+    {
+      "path": "V6_BO/src/core/pick-producer-freeze.js",
+      "sha256": "056b4201100d7a6a8648ad208bf3702d712f29eeedb276e918fd3ac45e5351ca",
+      "bytes": 20804
+    },
+    {
+      "path": "V6_BO/src/core/pick-review-diagnostics.js",
+      "sha256": "3b63051d27d6bf8ca986c3c93468944ef274155f508947291be08296b8519278",
+      "bytes": 29959
+    },
+    {
+      "path": "V6_BO/src/core/research-knowledge-index.js",
+      "sha256": "00368817ec14699fd72cb2a4cd9e0726248f49f91c5c2767491deb17a49be540",
+      "bytes": 16961
+    },
+    {
+      "path": "V6_BO/src/core/research-problem-intake.js",
+      "sha256": "004398852ed358f9597abaf7abf052dde87d6d1764e9beef88290f16adf284ad",
+      "bytes": 19894
+    },
+    {
+      "path": "V6_BO/src/core/research-stats-validity.js",
+      "sha256": "fe96191de3cc55402b25c8f26597850e031dbe1bf640d7346d88218b9def4ee9",
+      "bytes": 12672
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace.js",
+      "sha256": "bb92840956e990e7931faca78d4cecf1f27a7425daee44439c971a73896fbec1",
+      "bytes": 23297
+    },
+    {
+      "path": "V6_BO/src/core/strategy-ensemble-research.js",
+      "sha256": "238cbb699c451327616a263440f4faf80ccb2ae6dd86e6ab5af11c7876c8a944",
+      "bytes": 10316
+    },
+    {
+      "path": "V6_BO/src/core/strategy-evidence-replay.js",
+      "sha256": "9e4bd7d80d78ab6dc0bfcc42d4f0086d310ce1cb72be4c09c2c27586bf98e793",
+      "bytes": 9341
+    },
+    {
+      "path": "V6_BO/src/strategy/historical-session.js",
+      "sha256": "eb841fc765fa98b7834d69b36c62c242d1bee8a57825be21829d0564ced37bd9",
+      "bytes": 9049
+    },
+    {
+      "path": "V6_BO/tests/evolution-statistics.test.js",
+      "sha256": "de0536fca87317334eb5445de49db0a482969617059bfae56e643b76daf5ece1",
+      "bytes": 44143
+    }
+  ],
+  "rows": [
+    {
+      "id": "04.a",
+      "originalTaskNumber": "04",
+      "originalTaskTitle": "历史全市场重演",
+      "originalRequirement": "在合法历史数据范围按历史交易日真实名册扫描全市场",
+      "originalVerificationUnchanged": "部分工程控制已实证；整条件未验收",
+      "category": "E",
+      "reason": "现有PIT名册/日线准入方法可复用；今日名册不能证明旧日新退停及特殊状态全覆盖。",
+      "entryRefs": [
+        "universe",
+        "capture"
+      ],
+      "wiringStatus": "已有原consumer；输入范围不足",
+      "releaseCondition": "DAT给合法逐日历史名册/状态与同源行情、首知版本，再沿原历史入口补缺日。",
+      "owner": "DAT/C供数合同；DTL按支持范围回放",
+      "existingConsumers": [
+        "historicalUniverseCoverage",
+        "assertAdmissibleHistoricalEvidence",
+        "runValidatedBacktest",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "04.b",
+      "originalTaskNumber": "04",
+      "originalTaskTitle": "历史全市场重演",
+      "originalRequirement": "覆盖当时股票、新股、退市股、停牌股和特殊状态",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "E",
+      "reason": "现有PIT名册/日线准入方法可复用；今日名册不能证明旧日新退停及特殊状态全覆盖。",
+      "entryRefs": [
+        "universe",
+        "capture"
+      ],
+      "wiringStatus": "已有原consumer；输入范围不足",
+      "releaseCondition": "DAT给合法逐日历史名册/状态与同源行情、首知版本，再沿原历史入口补缺日。",
+      "owner": "DAT/C供数合同；DTL按支持范围回放",
+      "existingConsumers": [
+        "historicalUniverseCoverage",
+        "assertAdmissibleHistoricalEvidence",
+        "runValidatedBacktest",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "09.a",
+      "originalTaskNumber": "09",
+      "originalTaskTitle": "近期A股真实行情专项",
+      "originalRequirement": "纳入2026年12月以来已发生且有合法完整数据支持的阶段",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "E",
+      "reason": "单股500根日线/其中12月9根；另五股2500根归档不是完整近期阶段；来源许可/用途和同范围资料未齐。",
+      "entryRefs": [
+        "capture",
+        "market"
+      ],
+      "wiringStatus": "日线归档与timer已具备；不新增采集器",
+      "releaseCondition": "DAT/C确认现有来源可用范围及同日完整原件后按原日期积累；不等分钟阻挡日线。",
+      "owner": "DAT/C；DTL",
+      "existingConsumers": [
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch",
+        "classifyObservedMarket",
+        "classifyMarket"
+      ]
+    },
+    {
+      "id": "09.b",
+      "originalTaskNumber": "09",
+      "originalTaskTitle": "近期A股真实行情专项",
+      "originalRequirement": "核查指数与个股表现",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原指数/广度/涨跌/限停消费者已存在；有限归档缺同日合格市场分母，不能以单股补市场。",
+      "entryRefs": [
+        "market",
+        "capture"
+      ],
+      "wiringStatus": "现有方法与日线归档已具备；全市同窗输入接入/回执未证",
+      "releaseCondition": "复用既有market snapshot/原归档，补真实来源时钟、成分及限停字段；原入口产出数值及unknown。",
+      "owner": "DAT/C原市场供数；DTL原回放",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "09.c",
+      "originalTaskNumber": "09",
+      "originalTaskTitle": "近期A股真实行情专项",
+      "originalRequirement": "核查市场广度",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原指数/广度/涨跌/限停消费者已存在；有限归档缺同日合格市场分母，不能以单股补市场。",
+      "entryRefs": [
+        "market",
+        "capture"
+      ],
+      "wiringStatus": "现有方法与日线归档已具备；全市同窗输入接入/回执未证",
+      "releaseCondition": "复用既有market snapshot/原归档，补真实来源时钟、成分及限停字段；原入口产出数值及unknown。",
+      "owner": "DAT/C原市场供数；DTL原回放",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "09.d",
+      "originalTaskNumber": "09",
+      "originalTaskTitle": "近期A股真实行情专项",
+      "originalRequirement": "核查上涨家数",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原指数/广度/涨跌/限停消费者已存在；有限归档缺同日合格市场分母，不能以单股补市场。",
+      "entryRefs": [
+        "market",
+        "capture"
+      ],
+      "wiringStatus": "现有方法与日线归档已具备；全市同窗输入接入/回执未证",
+      "releaseCondition": "复用既有market snapshot/原归档，补真实来源时钟、成分及限停字段；原入口产出数值及unknown。",
+      "owner": "DAT/C原市场供数；DTL原回放",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "09.e",
+      "originalTaskNumber": "09",
+      "originalTaskTitle": "近期A股真实行情专项",
+      "originalRequirement": "核查下跌家数",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原指数/广度/涨跌/限停消费者已存在；有限归档缺同日合格市场分母，不能以单股补市场。",
+      "entryRefs": [
+        "market",
+        "capture"
+      ],
+      "wiringStatus": "现有方法与日线归档已具备；全市同窗输入接入/回执未证",
+      "releaseCondition": "复用既有market snapshot/原归档，补真实来源时钟、成分及限停字段；原入口产出数值及unknown。",
+      "owner": "DAT/C原市场供数；DTL原回放",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "09.f",
+      "originalTaskNumber": "09",
+      "originalTaskTitle": "近期A股真实行情专项",
+      "originalRequirement": "核查涨跌停结构",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原指数/广度/涨跌/限停消费者已存在；有限归档缺同日合格市场分母，不能以单股补市场。",
+      "entryRefs": [
+        "market",
+        "capture"
+      ],
+      "wiringStatus": "现有方法与日线归档已具备；全市同窗输入接入/回执未证",
+      "releaseCondition": "复用既有market snapshot/原归档，补真实来源时钟、成分及限停字段；原入口产出数值及unknown。",
+      "owner": "DAT/C原市场供数；DTL原回放",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "09.h",
+      "originalTaskNumber": "09",
+      "originalTaskTitle": "近期A股真实行情专项",
+      "originalRequirement": "核查资金流向",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "E",
+      "reason": "真实资金范围/时点及422恢复未证，价格/强弱不能代净流入。",
+      "entryRefs": [
+        "linkage",
+        "capture"
+      ],
+      "wiringStatus": "原资金/联动消费者存在；该源真实合法输入缺",
+      "releaseCondition": "DAT/C取得合格资金回执及统计范围/首次可知；不盲试旧失败源或补零。",
+      "owner": "DAT/C资金owner",
+      "existingConsumers": [
+        "enrichMarketLinkageHistory",
+        "workspaceView",
+        "exportResearch",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "09.i",
+      "originalTaskNumber": "09",
+      "originalTaskTitle": "近期A股真实行情专项",
+      "originalRequirement": "核查热点变化",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "板块历史journal和原workspace导出已具备；热点变化还缺真实成员/分类版本同窗输入。",
+      "entryRefs": [
+        "linkage"
+      ],
+      "wiringStatus": "已有journal/export，无需新导出器；真实板块序列消费未证",
+      "releaseCondition": "C/QS/DAT补原分类/成员生效时点与同basis序列，在原联动入口补跑。",
+      "owner": "C/QS/DAT；DTL",
+      "existingConsumers": [
+        "enrichMarketLinkageHistory",
+        "workspaceView",
+        "exportResearch"
+      ]
+    },
+    {
+      "id": "09.j",
+      "originalTaskNumber": "09",
+      "originalTaskTitle": "近期A股真实行情专项",
+      "originalRequirement": "核查策略表现",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "已有冻结/复盘/共同cohort及分层方法；当前少量unknown/合成标签不能回答近期真实后效。",
+      "entryRefs": [
+        "review",
+        "statistics",
+        "native",
+        "capture"
+      ],
+      "wiringStatus": "冻结与成熟读取已有；真实同分母信号/排除→后效→统计消费回执不足",
+      "releaseCondition": "沿原producer冻结含正常排除/漏扫原因，待同期限真实标签成熟补跑原统计；不重算旧人工组。",
+      "owner": "C原producer/原研究consumer；QS；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "09.k",
+      "originalTaskNumber": "09",
+      "originalTaskTitle": "近期A股真实行情专项",
+      "originalRequirement": "用真实数据分类，不预先假定行情",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原数值分类及风险解释consumer已实跑方法；真实近期同窗证据不足仍unknown。",
+      "entryRefs": [
+        "market",
+        "capture"
+      ],
+      "wiringStatus": "分类器已具备；合格真实输入待原链补齐",
+      "releaseCondition": "真实广度/指数/成交/风险/首知同窗通过原准入后调用；不预设牛熊、单指数代全市。",
+      "owner": "DAT/C市场输入；QS解释；DTL",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "09.l",
+      "originalTaskNumber": "09",
+      "originalTaskTitle": "近期A股真实行情专项",
+      "originalRequirement": "研究实际识别的机会",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "已有冻结/复盘/共同cohort及分层方法；当前少量unknown/合成标签不能回答近期真实后效。",
+      "entryRefs": [
+        "review",
+        "statistics",
+        "native",
+        "capture"
+      ],
+      "wiringStatus": "冻结与成熟读取已有；真实同分母信号/排除→后效→统计消费回执不足",
+      "releaseCondition": "沿原producer冻结含正常排除/漏扫原因，待同期限真实标签成熟补跑原统计；不重算旧人工组。",
+      "owner": "C原producer/原研究consumer；QS；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "09.m",
+      "originalTaskNumber": "09",
+      "originalTaskTitle": "近期A股真实行情专项",
+      "originalRequirement": "研究遗漏的机会",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "已有冻结/复盘/共同cohort及分层方法；当前少量unknown/合成标签不能回答近期真实后效。",
+      "entryRefs": [
+        "review",
+        "statistics",
+        "native",
+        "capture"
+      ],
+      "wiringStatus": "冻结与成熟读取已有；真实同分母信号/排除→后效→统计消费回执不足",
+      "releaseCondition": "沿原producer冻结含正常排除/漏扫原因，待同期限真实标签成熟补跑原统计；不重算旧人工组。",
+      "owner": "C原producer/原研究consumer；QS；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "09.n",
+      "originalTaskNumber": "09",
+      "originalTaskTitle": "近期A股真实行情专项",
+      "originalRequirement": "研究失败信号",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "已有冻结/复盘/共同cohort及分层方法；当前少量unknown/合成标签不能回答近期真实后效。",
+      "entryRefs": [
+        "review",
+        "statistics",
+        "native",
+        "capture"
+      ],
+      "wiringStatus": "冻结与成熟读取已有；真实同分母信号/排除→后效→统计消费回执不足",
+      "releaseCondition": "沿原producer冻结含正常排除/漏扫原因，待同期限真实标签成熟补跑原统计；不重算旧人工组。",
+      "owner": "C原producer/原研究consumer；QS；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "09.o",
+      "originalTaskNumber": "09",
+      "originalTaskTitle": "近期A股真实行情专项",
+      "originalRequirement": "研究正确拒绝的股票",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "已有冻结/复盘/共同cohort及分层方法；当前少量unknown/合成标签不能回答近期真实后效。",
+      "entryRefs": [
+        "review",
+        "statistics",
+        "native",
+        "capture"
+      ],
+      "wiringStatus": "冻结与成熟读取已有；真实同分母信号/排除→后效→统计消费回执不足",
+      "releaseCondition": "沿原producer冻结含正常排除/漏扫原因，待同期限真实标签成熟补跑原统计；不重算旧人工组。",
+      "owner": "C原producer/原研究consumer；QS；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "09.p",
+      "originalTaskNumber": "09",
+      "originalTaskTitle": "近期A股真实行情专项",
+      "originalRequirement": "研究明显退化策略",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "已有冻结/复盘/共同cohort及分层方法；当前少量unknown/合成标签不能回答近期真实后效。",
+      "entryRefs": [
+        "review",
+        "statistics",
+        "native",
+        "capture"
+      ],
+      "wiringStatus": "冻结与成熟读取已有；真实同分母信号/排除→后效→统计消费回执不足",
+      "releaseCondition": "沿原producer冻结含正常排除/漏扫原因，待同期限真实标签成熟补跑原统计；不重算旧人工组。",
+      "owner": "C原producer/原研究consumer；QS；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "09.q",
+      "originalTaskNumber": "09",
+      "originalTaskTitle": "近期A股真实行情专项",
+      "originalRequirement": "研究评分与实际表现背离",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "已有冻结/复盘/共同cohort及分层方法；当前少量unknown/合成标签不能回答近期真实后效。",
+      "entryRefs": [
+        "review",
+        "statistics",
+        "native",
+        "capture"
+      ],
+      "wiringStatus": "冻结与成熟读取已有；真实同分母信号/排除→后效→统计消费回执不足",
+      "releaseCondition": "沿原producer冻结含正常排除/漏扫原因，待同期限真实标签成熟补跑原统计；不重算旧人工组。",
+      "owner": "C原producer/原研究consumer；QS；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "09.r",
+      "originalTaskNumber": "09",
+      "originalTaskTitle": "近期A股真实行情专项",
+      "originalRequirement": "研究行情异常导致漏选",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "已有冻结/复盘/共同cohort及分层方法；当前少量unknown/合成标签不能回答近期真实后效。",
+      "entryRefs": [
+        "review",
+        "statistics",
+        "native",
+        "capture"
+      ],
+      "wiringStatus": "冻结与成熟读取已有；真实同分母信号/排除→后效→统计消费回执不足",
+      "releaseCondition": "沿原producer冻结含正常排除/漏扫原因，待同期限真实标签成熟补跑原统计；不重算旧人工组。",
+      "owner": "C原producer/原研究consumer；QS；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "09.s",
+      "originalTaskNumber": "09",
+      "originalTaskTitle": "近期A股真实行情专项",
+      "originalRequirement": "研究整体市场风险识别",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原数值分类及风险解释consumer已实跑方法；真实近期同窗证据不足仍unknown。",
+      "entryRefs": [
+        "market",
+        "capture"
+      ],
+      "wiringStatus": "分类器已具备；合格真实输入待原链补齐",
+      "releaseCondition": "真实广度/指数/成交/风险/首知同窗通过原准入后调用；不预设牛熊、单指数代全市。",
+      "owner": "DAT/C市场输入；QS解释；DTL",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "10.a",
+      "originalTaskNumber": "10",
+      "originalTaskTitle": "指数与个股严重背离",
+      "originalRequirement": "研究指数涨多数股跌、权重护盘、赚钱效应恶化",
+      "originalVerificationUnchanged": "局部证据已实证；整条件未验收",
+      "category": "E",
+      "reason": "旧119对仅方向/来源局部证据；多数股下跌、权重护盘与健康判断需要真实广度/权重。",
+      "entryRefs": [
+        "market",
+        "linkage"
+      ],
+      "wiringStatus": "原方法具备；同窗真实群体范围缺",
+      "releaseCondition": "补合法权重/成分历史和市场广度；复用旧119对，不重复其计算。",
+      "owner": "DAT/QS/C；DTL",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket",
+        "enrichMarketLinkageHistory",
+        "workspaceView",
+        "exportResearch"
+      ]
+    },
+    {
+      "id": "10.b",
+      "originalTaskNumber": "10",
+      "originalTaskTitle": "指数与个股严重背离",
+      "originalRequirement": "用广度与结构佐证，不以单一指数判市场健康",
+      "originalVerificationUnchanged": "局部证据已实证；整条件未验收",
+      "category": "E",
+      "reason": "旧119对仅方向/来源局部证据；多数股下跌、权重护盘与健康判断需要真实广度/权重。",
+      "entryRefs": [
+        "market",
+        "linkage"
+      ],
+      "wiringStatus": "原方法具备；同窗真实群体范围缺",
+      "releaseCondition": "补合法权重/成分历史和市场广度；复用旧119对，不重复其计算。",
+      "owner": "DAT/QS/C；DTL",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket",
+        "enrichMarketLinkageHistory",
+        "workspaceView",
+        "exportResearch"
+      ]
+    },
+    {
+      "id": "11.a",
+      "originalTaskNumber": "11",
+      "originalTaskTitle": "全市场大面积下跌",
+      "originalRequirement": "研究普跌、恐慌抛售、风险扩散、策略集体退化",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "E",
+      "reason": "普跌/恐慌/跨策略风险暴露是实际群体研究；人工风险洪峰已做不能再充真实结果。",
+      "entryRefs": [
+        "market",
+        "native"
+      ],
+      "wiringStatus": "现有风险方法可用；极端真实群体与策略标签缺",
+      "releaseCondition": "取得同范围极端阶段、真实策略冻结和净成本后效；不新造人工洪峰。",
+      "owner": "DAT/C/QS；DTL",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence"
+      ]
+    },
+    {
+      "id": "11.b",
+      "originalTaskNumber": "11",
+      "originalTaskTitle": "全市场大面积下跌",
+      "originalRequirement": "分析不同策略风险暴露、错误入选比例、风险过滤价值",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "E",
+      "reason": "普跌/恐慌/跨策略风险暴露是实际群体研究；人工风险洪峰已做不能再充真实结果。",
+      "entryRefs": [
+        "market",
+        "native"
+      ],
+      "wiringStatus": "现有风险方法可用；极端真实群体与策略标签缺",
+      "releaseCondition": "取得同范围极端阶段、真实策略冻结和净成本后效；不新造人工洪峰。",
+      "owner": "DAT/C/QS；DTL",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence"
+      ]
+    },
+    {
+      "id": "12.a",
+      "originalTaskNumber": "12",
+      "originalTaskTitle": "千股跌停及流动性枯竭",
+      "originalRequirement": "研究大量跌停、连续跌停、成交不足、无法合理退出",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "E",
+      "reason": "原成交规则和拒买方法可继承；千股极端/连续锁板/排队退出的真实资料不齐。",
+      "entryRefs": [
+        "rules",
+        "capacity"
+      ],
+      "wiringStatus": "执行方法已具备；真实极端范围和盘口资料缺",
+      "releaseCondition": "合法连续限停/停牌/量额和可退出资料；日线只支持其能回答部分，不能假定买进/卖出。",
+      "owner": "DAT/C执行数据；QS；DTL",
+      "existingConsumers": [
+        "historical-session.limitPct",
+        "a-share-price-limit.rateBpFor",
+        "makeCapacityOperations(...).runOnce",
+        "archive-monitor.consumeCapacity内部显式manifest hook"
+      ]
+    },
+    {
+      "id": "13.a",
+      "originalTaskNumber": "13",
+      "originalTaskTitle": "千股涨停及极端普涨",
+      "originalRequirement": "研究普涨、大量同时命中、涨停排队和买不进",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "E",
+      "reason": "原成交规则和拒买方法可继承；千股极端/连续锁板/排队退出的真实资料不齐。",
+      "entryRefs": [
+        "rules",
+        "capacity"
+      ],
+      "wiringStatus": "执行方法已具备；真实极端范围和盘口资料缺",
+      "releaseCondition": "合法连续限停/停牌/量额和可退出资料；日线只支持其能回答部分，不能假定买进/卖出。",
+      "owner": "DAT/C执行数据；QS；DTL",
+      "existingConsumers": [
+        "historical-session.limitPct",
+        "a-share-price-limit.rateBpFor",
+        "makeCapacityOperations(...).runOnce",
+        "archive-monitor.consumeCapacity内部显式manifest hook"
+      ]
+    },
+    {
+      "id": "14.a",
+      "originalTaskNumber": "14",
+      "originalTaskTitle": "连续阴跌与慢性风险",
+      "originalRequirement": "研究长期缓跌、反复弱反弹、成交萎缩、赚钱效应持续下降",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "E",
+      "reason": "旧50组只有限形态描述，不能证明长期弱反弹、缩量和赚钱效应趋势。",
+      "entryRefs": [
+        "patterns",
+        "market"
+      ],
+      "wiringStatus": "有限日线结果已有；真实长期同范围资料缺",
+      "releaseCondition": "自然积累多日同口径量价及群体后效；复用已存50组不重算。",
+      "owner": "DAT/QS；DTL",
+      "existingConsumers": [
+        "原已保存risk-pattern-window结果与独验39差异；不是新运行入口",
+        "classifyObservedMarket",
+        "classifyMarket"
+      ]
+    },
+    {
+      "id": "14.b",
+      "originalTaskNumber": "14",
+      "originalTaskTitle": "连续阴跌与慢性风险",
+      "originalRequirement": "检查长期重复推荐逐渐失效信号",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "重复推荐是否逐渐失效需要原推荐身份、时点与成熟标签，已有冻结/原复盘可承接。",
+      "entryRefs": [
+        "review",
+        "capture"
+      ],
+      "wiringStatus": "原冻结/窗口具备；真实重复推荐串联研究回执未证",
+      "releaseCondition": "沿原decisionId/freezeHash读取重复推荐及各自后效，禁止事后突出股反造信号。",
+      "owner": "C原producer/复盘；QS；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "15.a",
+      "originalTaskNumber": "15",
+      "originalTaskTitle": "盘中突然跳水",
+      "originalRequirement": "研究指数、板块、个股快速下跌",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "E",
+      "reason": "快速下跌/极端日内反转及实际延迟不能由日OHLC确定先后；现有状态/队列控制不代真实事件。",
+      "entryRefs": [
+        "market",
+        "rules",
+        "queue"
+      ],
+      "wiringStatus": "原控制可继承；实际日内行情与系统时间回执缺",
+      "releaseCondition": "合法分钟/逐笔与事件/任务/通知实际时钟；仅此日内结论待分钟，不阻日线研究。",
+      "owner": "DAT/C/A原时序/风险；DTL",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket",
+        "historical-session.limitPct",
+        "a-share-price-limit.rateBpFor",
+        "createQueue",
+        "drain/runAttempt：running期间P0不能中断active"
+      ]
+    },
+    {
+      "id": "15.b",
+      "originalTaskNumber": "15",
+      "originalTaskTitle": "盘中突然跳水",
+      "originalRequirement": "验证风险识别、数据更新、策略响应和通知延迟",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "E",
+      "reason": "快速下跌/极端日内反转及实际延迟不能由日OHLC确定先后；现有状态/队列控制不代真实事件。",
+      "entryRefs": [
+        "market",
+        "rules",
+        "queue"
+      ],
+      "wiringStatus": "原控制可继承；实际日内行情与系统时间回执缺",
+      "releaseCondition": "合法分钟/逐笔与事件/任务/通知实际时钟；仅此日内结论待分钟，不阻日线研究。",
+      "owner": "DAT/C/A原时序/风险；DTL",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket",
+        "historical-session.limitPct",
+        "a-share-price-limit.rateBpFor",
+        "createQueue",
+        "drain/runAttempt：running期间P0不能中断active"
+      ]
+    },
+    {
+      "id": "16.a",
+      "originalTaskNumber": "16",
+      "originalTaskTitle": "高开低走与竞价失效",
+      "originalRequirement": "研究强竞价后开盘快速转弱",
+      "originalVerificationUnchanged": "有限日线研究已运行但保独立边界失败；整条件未验收",
+      "category": "E",
+      "reason": "旧有限日线研究和39差异保留；竞价/日内/资金语义不在该OHLC证据内。",
+      "entryRefs": [
+        "patterns",
+        "market"
+      ],
+      "wiringStatus": "有限结果已保存；不可补造成竞价/诱多/资金证据",
+      "releaseCondition": "DAT给竞价/分钟/资金及首次可知；先交QS明确旧窗口方法数值语义，不为收口重跑同组。",
+      "owner": "QS原方法；DAT/C输入；DTL保失败",
+      "existingConsumers": [
+        "原已保存risk-pattern-window结果与独验39差异；不是新运行入口",
+        "classifyObservedMarket",
+        "classifyMarket"
+      ]
+    },
+    {
+      "id": "16.b",
+      "originalTaskNumber": "16",
+      "originalTaskTitle": "高开低走与竞价失效",
+      "originalRequirement": "分析竞价信号有效窗口和失败特征",
+      "originalVerificationUnchanged": "有限日线研究已运行但保独立边界失败；整条件未验收",
+      "category": "E",
+      "reason": "旧有限日线研究和39差异保留；竞价/日内/资金语义不在该OHLC证据内。",
+      "entryRefs": [
+        "patterns",
+        "market"
+      ],
+      "wiringStatus": "有限结果已保存；不可补造成竞价/诱多/资金证据",
+      "releaseCondition": "DAT给竞价/分钟/资金及首次可知；先交QS明确旧窗口方法数值语义，不为收口重跑同组。",
+      "owner": "QS原方法；DAT/C输入；DTL保失败",
+      "existingConsumers": [
+        "原已保存risk-pattern-window结果与独验39差异；不是新运行入口",
+        "classifyObservedMarket",
+        "classifyMarket"
+      ]
+    },
+    {
+      "id": "17.a",
+      "originalTaskNumber": "17",
+      "originalTaskTitle": "冲高回落与突破失败",
+      "originalRequirement": "研究放量冲高回落、假突破、诱多、价格资金背离",
+      "originalVerificationUnchanged": "有限日线研究已运行但保独立边界失败；整条件未验收",
+      "category": "E",
+      "reason": "旧有限日线研究和39差异保留；竞价/日内/资金语义不在该OHLC证据内。",
+      "entryRefs": [
+        "patterns",
+        "market"
+      ],
+      "wiringStatus": "有限结果已保存；不可补造成竞价/诱多/资金证据",
+      "releaseCondition": "DAT给竞价/分钟/资金及首次可知；先交QS明确旧窗口方法数值语义，不为收口重跑同组。",
+      "owner": "QS原方法；DAT/C输入；DTL保失败",
+      "existingConsumers": [
+        "原已保存risk-pattern-window结果与独验39差异；不是新运行入口",
+        "classifyObservedMarket",
+        "classifyMarket"
+      ]
+    },
+    {
+      "id": "18.a",
+      "originalTaskNumber": "18",
+      "originalTaskTitle": "天地板与地天板",
+      "originalRequirement": "研究极端日内反转、信号状态快速变化",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "E",
+      "reason": "快速下跌/极端日内反转及实际延迟不能由日OHLC确定先后；现有状态/队列控制不代真实事件。",
+      "entryRefs": [
+        "market",
+        "rules",
+        "queue"
+      ],
+      "wiringStatus": "原控制可继承；实际日内行情与系统时间回执缺",
+      "releaseCondition": "合法分钟/逐笔与事件/任务/通知实际时钟；仅此日内结论待分钟，不阻日线研究。",
+      "owner": "DAT/C/A原时序/风险；DTL",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket",
+        "historical-session.limitPct",
+        "a-share-price-limit.rateBpFor",
+        "createQueue",
+        "drain/runAttempt：running期间P0不能中断active"
+      ]
+    },
+    {
+      "id": "18.b",
+      "originalTaskNumber": "18",
+      "originalTaskTitle": "天地板与地天板",
+      "originalRequirement": "验证风险升级和原判断失效",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "E",
+      "reason": "快速下跌/极端日内反转及实际延迟不能由日OHLC确定先后；现有状态/队列控制不代真实事件。",
+      "entryRefs": [
+        "market",
+        "rules",
+        "queue"
+      ],
+      "wiringStatus": "原控制可继承；实际日内行情与系统时间回执缺",
+      "releaseCondition": "合法分钟/逐笔与事件/任务/通知实际时钟；仅此日内结论待分钟，不阻日线研究。",
+      "owner": "DAT/C/A原时序/风险；DTL",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket",
+        "historical-session.limitPct",
+        "a-share-price-limit.rateBpFor",
+        "createQueue",
+        "drain/runAttempt：running期间P0不能中断active"
+      ]
+    },
+    {
+      "id": "19.a",
+      "originalTaskNumber": "19",
+      "originalTaskTitle": "龙头集体退潮",
+      "originalRequirement": "研究核心龙头走弱、跟风风险扩散、连板高度下降和热点退潮",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原market-linkage-history已做同窗/成员控制与强弱迁移；龙头/跟风/轮动还缺真实群体持续序列。",
+      "entryRefs": [
+        "linkage"
+      ],
+      "wiringStatus": "journal与现有export具备；实体/群体输入合同待C/QS",
+      "releaseCondition": "复用原板块/成员/核心股身份、版本与连续合法时钟；资金迁移不得用价格强弱冒充。",
+      "owner": "C/QS/DAT；DTL",
+      "existingConsumers": [
+        "enrichMarketLinkageHistory",
+        "workspaceView",
+        "exportResearch"
+      ]
+    },
+    {
+      "id": "20.a",
+      "originalTaskNumber": "20",
+      "originalTaskTitle": "热点快速轮动",
+      "originalRequirement": "研究板块频繁切换、资金迁移、热点持续缩短和策略滞后",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原market-linkage-history已做同窗/成员控制与强弱迁移；龙头/跟风/轮动还缺真实群体持续序列。",
+      "entryRefs": [
+        "linkage"
+      ],
+      "wiringStatus": "journal与现有export具备；实体/群体输入合同待C/QS",
+      "releaseCondition": "复用原板块/成员/核心股身份、版本与连续合法时钟；资金迁移不得用价格强弱冒充。",
+      "owner": "C/QS/DAT；DTL",
+      "existingConsumers": [
+        "enrichMarketLinkageHistory",
+        "workspaceView",
+        "exportResearch"
+      ]
+    },
+    {
+      "id": "21.a",
+      "originalTaskNumber": "21",
+      "originalTaskTitle": "大小盘严重分化",
+      "originalRequirement": "研究权重、小盘、成长、价值分化",
+      "originalVerificationUnchanged": "局部证据已实证；整条件未验收",
+      "category": "E",
+      "reason": "单股/两指数不是大小盘成长价值分组，策略适配亦无完整真实分母。",
+      "entryRefs": [
+        "market",
+        "native"
+      ],
+      "wiringStatus": "原分组/统计方法可复用；历史风格成员与标签缺",
+      "releaseCondition": "合法市值/风格成员时点、策略信号及后效同窗，保持未覆盖范围未知。",
+      "owner": "DAT/QS/C；DTL",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence"
+      ]
+    },
+    {
+      "id": "21.b",
+      "originalTaskNumber": "21",
+      "originalTaskTitle": "大小盘严重分化",
+      "originalRequirement": "评价各策略适配范围",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "E",
+      "reason": "单股/两指数不是大小盘成长价值分组，策略适配亦无完整真实分母。",
+      "entryRefs": [
+        "market",
+        "native"
+      ],
+      "wiringStatus": "原分组/统计方法可复用；历史风格成员与标签缺",
+      "releaseCondition": "合法市值/风格成员时点、策略信号及后效同窗，保持未覆盖范围未知。",
+      "owner": "DAT/QS/C；DTL",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence"
+      ]
+    },
+    {
+      "id": "22.b",
+      "originalTaskNumber": "22",
+      "originalTaskTitle": "缩量反弹与放量暴跌",
+      "originalRequirement": "区分弱反弹、趋势修复、风险释放和真实反转",
+      "originalVerificationUnchanged": "有限日线研究已运行但保独立边界失败；整条件未验收",
+      "category": "D",
+      "reason": "旧描述和独立39差异已保留；重复人工改阈值不能证明弱反弹/真实反转，业务价值未证。",
+      "entryRefs": [
+        "patterns",
+        "market"
+      ],
+      "wiringStatus": "旧组完成但边界未解；不运行新人工同组",
+      "releaseCondition": "QS先说明数值/谓词差异是否影响业务假设，再以真实独立时期解除延期；不抹失败。",
+      "owner": "QS原方法owner；DTL",
+      "existingConsumers": [
+        "原已保存risk-pattern-window结果与独验39差异；不是新运行入口",
+        "classifyObservedMarket",
+        "classifyMarket"
+      ]
+    },
+    {
+      "id": "23.a",
+      "originalTaskNumber": "23",
+      "originalTaskTitle": "政策及突发事件冲击",
+      "originalRequirement": "仅研究合法历史资料支持的政策、重大公告和外围冲击",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原事件journal/queryAt和撤回/修订方法已具备；缺实际合法事件与市场反应的同窗研究。",
+      "entryRefs": [
+        "events",
+        "linkage"
+      ],
+      "wiringStatus": "原时钟/历史回放接口已有；真实事件→后效消费未证",
+      "releaseCondition": "用已授权事件原件的首次可知/修订版本和后效，不事后填事件叙事；复用原事件journal。",
+      "owner": "C事件接口/DAT合法源；QS；DTL",
+      "existingConsumers": [
+        "appendBatch",
+        "queryAt",
+        "enrichMarketLinkageHistory",
+        "workspaceView",
+        "exportResearch"
+      ]
+    },
+    {
+      "id": "23.b",
+      "originalTaskNumber": "23",
+      "originalTaskTitle": "政策及突发事件冲击",
+      "originalRequirement": "记录事件首次可知和后续反应",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原事件journal/queryAt和撤回/修订方法已具备；缺实际合法事件与市场反应的同窗研究。",
+      "entryRefs": [
+        "events",
+        "linkage"
+      ],
+      "wiringStatus": "原时钟/历史回放接口已有；真实事件→后效消费未证",
+      "releaseCondition": "用已授权事件原件的首次可知/修订版本和后效，不事后填事件叙事；复用原事件journal。",
+      "owner": "C事件接口/DAT合法源；QS；DTL",
+      "existingConsumers": [
+        "appendBatch",
+        "queryAt",
+        "enrichMarketLinkageHistory",
+        "workspaceView",
+        "exportResearch"
+      ]
+    },
+    {
+      "id": "25.a",
+      "originalTaskNumber": "25",
+      "originalTaskTitle": "市场状态分类",
+      "originalRequirement": "研究牛、熊、震荡、弱修复、强加速、退潮、流动收缩及其他适用状态",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "E",
+      "reason": "原分类解释能力已完成；多种真实市场阶段及适用状态研究仍需实际样本。",
+      "entryRefs": [
+        "market"
+      ],
+      "wiringStatus": "原分类入口可用，非待建模型",
+      "releaseCondition": "自然取得合格不同阶段资料，按原数值分类保unknown，不预设近期牛熊。",
+      "owner": "DAT/QS/C；DTL",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket"
+      ]
+    },
+    {
+      "id": "26.a",
+      "originalTaskNumber": "26",
+      "originalTaskTitle": "市场状态转换",
+      "originalRequirement": "研究强转弱、弱转强及其他状态转换",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "D",
+      "reason": "974f人工7控制仅未执行方法预备；无新研究假设/真实资料价值，停止推进该人工组。",
+      "entryRefs": [
+        "transition",
+        "market"
+      ],
+      "wiringStatus": "原递归分类API已具备；正转换准备未执行且不授权",
+      "releaseCondition": "出现合格多日真实输入和明确要回答的转换问题后再评估原API，不为增加完成数运行。",
+      "owner": "QS研究价值；C原API；DTL保冻结材料",
+      "existingConsumers": [
+        "prepareStrategyResearch",
+        "compareStrategyEnsemble",
+        "classifyObservedMarket",
+        "classifyMarket"
+      ]
+    },
+    {
+      "id": "27.a",
+      "originalTaskNumber": "27",
+      "originalTaskTitle": "全策略市场适配矩阵",
+      "originalRequirement": "全部现有策略按环境建立历史表现矩阵",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原native/独立归因与历史回放可用；四体系unknown/旧形态不等全部策略的真实独立评价。",
+      "entryRefs": [
+        "native",
+        "capture",
+        "statistics"
+      ],
+      "wiringStatus": "有限原runner已具备；全部注册策略→同窗真实cohort接线/输入待原owner确认",
+      "releaseCondition": "C导出现有正式/研究策略身份与各自所需字段，复用原runner；DAT补支持子集，未支持明确列出。",
+      "owner": "C策略注册/原runner；DAT/QS；DTL",
+      "existingConsumers": [
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch",
+        "strategyCompetition",
+        "buildEvolutionStatistics"
+      ]
+    },
+    {
+      "id": "27.b",
+      "originalTaskNumber": "27",
+      "originalTaskTitle": "全策略市场适配矩阵",
+      "originalRequirement": "呈现适用范围、失效条件、风险暴露、统计不确定性",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原native/独立归因与历史回放可用；四体系unknown/旧形态不等全部策略的真实独立评价。",
+      "entryRefs": [
+        "native",
+        "capture",
+        "statistics"
+      ],
+      "wiringStatus": "有限原runner已具备；全部注册策略→同窗真实cohort接线/输入待原owner确认",
+      "releaseCondition": "C导出现有正式/研究策略身份与各自所需字段，复用原runner；DAT补支持子集，未支持明确列出。",
+      "owner": "C策略注册/原runner；DAT/QS；DTL",
+      "existingConsumers": [
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch",
+        "strategyCompetition",
+        "buildEvolutionStatistics"
+      ]
+    },
+    {
+      "id": "28.a",
+      "originalTaskNumber": "28",
+      "originalTaskTitle": "策略生存能力",
+      "originalRequirement": "研究极端下仍有统计优势和明显退化的策略",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原native/独立归因与历史回放可用；四体系unknown/旧形态不等全部策略的真实独立评价。",
+      "entryRefs": [
+        "native",
+        "capture",
+        "statistics"
+      ],
+      "wiringStatus": "有限原runner已具备；全部注册策略→同窗真实cohort接线/输入待原owner确认",
+      "releaseCondition": "C导出现有正式/研究策略身份与各自所需字段，复用原runner；DAT补支持子集，未支持明确列出。",
+      "owner": "C策略注册/原runner；DAT/QS；DTL",
+      "existingConsumers": [
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch",
+        "strategyCompetition",
+        "buildEvolutionStatistics"
+      ]
+    },
+    {
+      "id": "30.a",
+      "originalTaskNumber": "30",
+      "originalTaskTitle": "市场风险恢复研究",
+      "originalRequirement": "研究极端结束后的修复过程",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原市场/联动/策略方法与日线存档可承接恢复序列；缺真实同窗多日恢复输入及各维对齐。",
+      "entryRefs": [
+        "market",
+        "linkage",
+        "native",
+        "capture"
+      ],
+      "wiringStatus": "已有库/归档；多维恢复消费回执未证，无需新恢复引擎",
+      "releaseCondition": "按各维真实首次可知积累，先支持日线广度/量/板块/核心股/信号，不以资金或分钟缺阻其他维。",
+      "owner": "DAT/C各维来源；QS恢复合同；DTL",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket",
+        "enrichMarketLinkageHistory",
+        "workspaceView",
+        "exportResearch",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "30.b",
+      "originalTaskNumber": "30",
+      "originalTaskTitle": "市场风险恢复研究",
+      "originalRequirement": "分析市场广度恢复顺序",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原市场/联动/策略方法与日线存档可承接恢复序列；缺真实同窗多日恢复输入及各维对齐。",
+      "entryRefs": [
+        "market",
+        "linkage",
+        "native",
+        "capture"
+      ],
+      "wiringStatus": "已有库/归档；多维恢复消费回执未证，无需新恢复引擎",
+      "releaseCondition": "按各维真实首次可知积累，先支持日线广度/量/板块/核心股/信号，不以资金或分钟缺阻其他维。",
+      "owner": "DAT/C各维来源；QS恢复合同；DTL",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket",
+        "enrichMarketLinkageHistory",
+        "workspaceView",
+        "exportResearch",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "30.c",
+      "originalTaskNumber": "30",
+      "originalTaskTitle": "市场风险恢复研究",
+      "originalRequirement": "分析资金恢复顺序",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "E",
+      "reason": "资金恢复顺序需要真实合格资金时序，现有价格强弱不能代用。",
+      "entryRefs": [
+        "linkage"
+      ],
+      "wiringStatus": "原联动可用；真实资金时序缺",
+      "releaseCondition": "合法同口径资金多日回执及首次可知；不造净流入。",
+      "owner": "DAT/C资金；QS",
+      "existingConsumers": [
+        "enrichMarketLinkageHistory",
+        "workspaceView",
+        "exportResearch"
+      ]
+    },
+    {
+      "id": "30.d",
+      "originalTaskNumber": "30",
+      "originalTaskTitle": "市场风险恢复研究",
+      "originalRequirement": "分析板块恢复顺序",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原市场/联动/策略方法与日线存档可承接恢复序列；缺真实同窗多日恢复输入及各维对齐。",
+      "entryRefs": [
+        "market",
+        "linkage",
+        "native",
+        "capture"
+      ],
+      "wiringStatus": "已有库/归档；多维恢复消费回执未证，无需新恢复引擎",
+      "releaseCondition": "按各维真实首次可知积累，先支持日线广度/量/板块/核心股/信号，不以资金或分钟缺阻其他维。",
+      "owner": "DAT/C各维来源；QS恢复合同；DTL",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket",
+        "enrichMarketLinkageHistory",
+        "workspaceView",
+        "exportResearch",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "30.e",
+      "originalTaskNumber": "30",
+      "originalTaskTitle": "市场风险恢复研究",
+      "originalRequirement": "分析成交量恢复顺序",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原市场/联动/策略方法与日线存档可承接恢复序列；缺真实同窗多日恢复输入及各维对齐。",
+      "entryRefs": [
+        "market",
+        "linkage",
+        "native",
+        "capture"
+      ],
+      "wiringStatus": "已有库/归档；多维恢复消费回执未证，无需新恢复引擎",
+      "releaseCondition": "按各维真实首次可知积累，先支持日线广度/量/板块/核心股/信号，不以资金或分钟缺阻其他维。",
+      "owner": "DAT/C各维来源；QS恢复合同；DTL",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket",
+        "enrichMarketLinkageHistory",
+        "workspaceView",
+        "exportResearch",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "30.f",
+      "originalTaskNumber": "30",
+      "originalTaskTitle": "市场风险恢复研究",
+      "originalRequirement": "分析核心股票恢复顺序",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原市场/联动/策略方法与日线存档可承接恢复序列；缺真实同窗多日恢复输入及各维对齐。",
+      "entryRefs": [
+        "market",
+        "linkage",
+        "native",
+        "capture"
+      ],
+      "wiringStatus": "已有库/归档；多维恢复消费回执未证，无需新恢复引擎",
+      "releaseCondition": "按各维真实首次可知积累，先支持日线广度/量/板块/核心股/信号，不以资金或分钟缺阻其他维。",
+      "owner": "DAT/C各维来源；QS恢复合同；DTL",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket",
+        "enrichMarketLinkageHistory",
+        "workspaceView",
+        "exportResearch",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "30.g",
+      "originalTaskNumber": "30",
+      "originalTaskTitle": "市场风险恢复研究",
+      "originalRequirement": "分析策略信号恢复顺序",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原市场/联动/策略方法与日线存档可承接恢复序列；缺真实同窗多日恢复输入及各维对齐。",
+      "entryRefs": [
+        "market",
+        "linkage",
+        "native",
+        "capture"
+      ],
+      "wiringStatus": "已有库/归档；多维恢复消费回执未证，无需新恢复引擎",
+      "releaseCondition": "按各维真实首次可知积累，先支持日线广度/量/板块/核心股/信号，不以资金或分钟缺阻其他维。",
+      "owner": "DAT/C各维来源；QS恢复合同；DTL",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket",
+        "enrichMarketLinkageHistory",
+        "workspaceView",
+        "exportResearch",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "30.h",
+      "originalTaskNumber": "30",
+      "originalTaskTitle": "市场风险恢复研究",
+      "originalRequirement": "产生可验证市场恢复研究候选",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "D",
+      "reason": "尚无真实恢复序列支持可检验假设；现在再造候选JSON只增产物，不产生有效研究。",
+      "entryRefs": [
+        "market",
+        "linkage"
+      ],
+      "wiringStatus": "原候选/研究接口可复用；当前不新增候选组",
+      "releaseCondition": "上游30各维形成明确反证/预测目标后由QS提出候选，再复用原评估，保未完成。",
+      "owner": "QS原研究；C候选入口；DTL",
+      "existingConsumers": [
+        "classifyObservedMarket",
+        "classifyMarket",
+        "enrichMarketLinkageHistory",
+        "workspaceView",
+        "exportResearch"
+      ]
+    },
+    {
+      "id": "31.a",
+      "originalTaskNumber": "31",
+      "originalTaskTitle": "全策略独立实验",
+      "originalRequirement": "全部现有正式策略独立历史验证",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原native/独立归因与历史回放可用；四体系unknown/旧形态不等全部策略的真实独立评价。",
+      "entryRefs": [
+        "native",
+        "capture",
+        "statistics"
+      ],
+      "wiringStatus": "有限原runner已具备；全部注册策略→同窗真实cohort接线/输入待原owner确认",
+      "releaseCondition": "C导出现有正式/研究策略身份与各自所需字段，复用原runner；DAT补支持子集，未支持明确列出。",
+      "owner": "C策略注册/原runner；DAT/QS；DTL",
+      "existingConsumers": [
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch",
+        "strategyCompetition",
+        "buildEvolutionStatistics"
+      ]
+    },
+    {
+      "id": "31.b",
+      "originalTaskNumber": "31",
+      "originalTaskTitle": "全策略独立实验",
+      "originalRequirement": "全部现有研究策略独立历史验证",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原native/独立归因与历史回放可用；四体系unknown/旧形态不等全部策略的真实独立评价。",
+      "entryRefs": [
+        "native",
+        "capture",
+        "statistics"
+      ],
+      "wiringStatus": "有限原runner已具备；全部注册策略→同窗真实cohort接线/输入待原owner确认",
+      "releaseCondition": "C导出现有正式/研究策略身份与各自所需字段，复用原runner；DAT补支持子集，未支持明确列出。",
+      "owner": "C策略注册/原runner；DAT/QS；DTL",
+      "existingConsumers": [
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch",
+        "strategyCompetition",
+        "buildEvolutionStatistics"
+      ]
+    },
+    {
+      "id": "32.h",
+      "originalTaskNumber": "32",
+      "originalTaskTitle": "六大形态专项验证",
+      "originalRequirement": "按不同环境分析命中质量",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原五种有限形态与五期限描述已完成；跨环境命中/失败/可成交后效需原身份及真实成熟样本。",
+      "entryRefs": [
+        "native",
+        "patterns",
+        "rules"
+      ],
+      "wiringStatus": "原形态runner/成本门禁已有；合格历史身份/环境和后效缺",
+      "releaseCondition": "原DAT/C逐日资格与状态准入，沿原窗口新增资料自然补跑，不重算旧600及50组。",
+      "owner": "DAT/C/QS；DTL",
+      "existingConsumers": [
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "原已保存risk-pattern-window结果与独验39差异；不是新运行入口",
+        "historical-session.limitPct",
+        "a-share-price-limit.rateBpFor"
+      ]
+    },
+    {
+      "id": "32.i",
+      "originalTaskNumber": "32",
+      "originalTaskTitle": "六大形态专项验证",
+      "originalRequirement": "分析失败模式",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原五种有限形态与五期限描述已完成；跨环境命中/失败/可成交后效需原身份及真实成熟样本。",
+      "entryRefs": [
+        "native",
+        "patterns",
+        "rules"
+      ],
+      "wiringStatus": "原形态runner/成本门禁已有；合格历史身份/环境和后效缺",
+      "releaseCondition": "原DAT/C逐日资格与状态准入，沿原窗口新增资料自然补跑，不重算旧600及50组。",
+      "owner": "DAT/C/QS；DTL",
+      "existingConsumers": [
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "原已保存risk-pattern-window结果与独验39差异；不是新运行入口",
+        "historical-session.limitPct",
+        "a-share-price-limit.rateBpFor"
+      ]
+    },
+    {
+      "id": "32.j",
+      "originalTaskNumber": "32",
+      "originalTaskTitle": "六大形态专项验证",
+      "originalRequirement": "分析实际可成交表现",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原五种有限形态与五期限描述已完成；跨环境命中/失败/可成交后效需原身份及真实成熟样本。",
+      "entryRefs": [
+        "native",
+        "patterns",
+        "rules"
+      ],
+      "wiringStatus": "原形态runner/成本门禁已有；合格历史身份/环境和后效缺",
+      "releaseCondition": "原DAT/C逐日资格与状态准入，沿原窗口新增资料自然补跑，不重算旧600及50组。",
+      "owner": "DAT/C/QS；DTL",
+      "existingConsumers": [
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "原已保存risk-pattern-window结果与独验39差异；不是新运行入口",
+        "historical-session.limitPct",
+        "a-share-price-limit.rateBpFor"
+      ]
+    },
+    {
+      "id": "36.h",
+      "originalTaskNumber": "36",
+      "originalTaskTitle": "真实交易规则模拟",
+      "originalRequirement": "按证券类型实际适用规则处理",
+      "originalVerificationUnchanged": "静态发现实际规则归属缺口；未验收",
+      "category": "A",
+      "reason": "当前historical-session.limitPct仍固定board/ST fallback，与按日期rateBpFor合同冲突；有明确误用风险。",
+      "entryRefs": [
+        "rules"
+      ],
+      "wiringStatus": "两个原helper已存在；原回放caller规则归属未统一",
+      "releaseCondition": "C复用按日期/板型/ST原规则或未知拒绝，保显式已给边界路径；A核真实caller，不必新市场实验。",
+      "owner": "C原执行/回放owner；A复核。DTL不越权改正式策略",
+      "existingConsumers": [
+        "historical-session.limitPct",
+        "a-share-price-limit.rateBpFor"
+      ]
+    },
+    {
+      "id": "40.a",
+      "originalTaskNumber": "40",
+      "originalTaskTitle": "机会容量与可成交性",
+      "originalRequirement": "研究不同成交量、股票规模和市场流动性下的策略可执行程度",
+      "originalVerificationUnchanged": "局部条件实验已实证；整条件未验收",
+      "category": "B",
+      "reason": "薄consumer、原monitor显式capacity manifest hook与独审已完成；缺真实同源PIT规模/量额联合cohort。",
+      "entryRefs": [
+        "capacity",
+        "capture"
+      ],
+      "wiringStatus": "接线已具备；不得再建容量consumer或新timer",
+      "releaseCondition": "DAT提供合法市值/量额/市场流动性原件，走原manifest按新身份补跑，旧1071直接复用。",
+      "owner": "DAT/C原输入；QS口径；DTL",
+      "existingConsumers": [
+        "makeCapacityOperations(...).runOnce",
+        "archive-monitor.consumeCapacity内部显式manifest hook",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "41.a",
+      "originalTaskNumber": "41",
+      "originalTaskTitle": "四类样本体系",
+      "originalRequirement": "研究选中后表现良好的股票",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原strategyCompetition确分selected/rejected后效；旧40人工标签并非四类真实股，且漏选正例非空未证。",
+      "entryRefs": [
+        "review",
+        "statistics",
+        "capture"
+      ],
+      "wiringStatus": "统计consumer已有；真实四类同分母成熟标签接续不足",
+      "releaseCondition": "原冻结保全部候选/排除/扫描原因，按同期限/费用补真实成熟后效；不拿null当0。",
+      "owner": "C producer/复盘；QS标签；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "41.b",
+      "originalTaskNumber": "41",
+      "originalTaskTitle": "四类样本体系",
+      "originalRequirement": "研究选中后表现不佳的股票",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原strategyCompetition确分selected/rejected后效；旧40人工标签并非四类真实股，且漏选正例非空未证。",
+      "entryRefs": [
+        "review",
+        "statistics",
+        "capture"
+      ],
+      "wiringStatus": "统计consumer已有；真实四类同分母成熟标签接续不足",
+      "releaseCondition": "原冻结保全部候选/排除/扫描原因，按同期限/费用补真实成熟后效；不拿null当0。",
+      "owner": "C producer/复盘；QS标签；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "41.c",
+      "originalTaskNumber": "41",
+      "originalTaskTitle": "四类样本体系",
+      "originalRequirement": "研究未选中但后来表现突出的股票",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原strategyCompetition确分selected/rejected后效；旧40人工标签并非四类真实股，且漏选正例非空未证。",
+      "entryRefs": [
+        "review",
+        "statistics",
+        "capture"
+      ],
+      "wiringStatus": "统计consumer已有；真实四类同分母成熟标签接续不足",
+      "releaseCondition": "原冻结保全部候选/排除/扫描原因，按同期限/费用补真实成熟后效；不拿null当0。",
+      "owner": "C producer/复盘；QS标签；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "41.d",
+      "originalTaskNumber": "41",
+      "originalTaskTitle": "四类样本体系",
+      "originalRequirement": "研究被排除且后来表现不佳的股票",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原strategyCompetition确分selected/rejected后效；旧40人工标签并非四类真实股，且漏选正例非空未证。",
+      "entryRefs": [
+        "review",
+        "statistics",
+        "capture"
+      ],
+      "wiringStatus": "统计consumer已有；真实四类同分母成熟标签接续不足",
+      "releaseCondition": "原冻结保全部候选/排除/扫描原因，按同期限/费用补真实成熟后效；不拿null当0。",
+      "owner": "C producer/复盘；QS标签；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch"
+      ]
+    },
+    {
+      "id": "42.a",
+      "originalTaskNumber": "42",
+      "originalTaskTitle": "成功案例研究",
+      "originalRequirement": "找成功信号共同特征",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "已有原特征/事件超额/置信方法，不能以两人工事件证明成功共同特征或统计优势。",
+      "entryRefs": [
+        "review",
+        "statistics"
+      ],
+      "wiringStatus": "方法具备；真实成功样本与基准成熟消费不足",
+      "releaseCondition": "原成功样本、共同分母/环境/基准与独立时期够用后复用统计；不反造成功信号。",
+      "owner": "QS统计/特征；C原归档；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics"
+      ]
+    },
+    {
+      "id": "42.b",
+      "originalTaskNumber": "42",
+      "originalTaskTitle": "成功案例研究",
+      "originalRequirement": "区分统计优势和偶然市场上涨",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "已有原特征/事件超额/置信方法，不能以两人工事件证明成功共同特征或统计优势。",
+      "entryRefs": [
+        "review",
+        "statistics"
+      ],
+      "wiringStatus": "方法具备；真实成功样本与基准成熟消费不足",
+      "releaseCondition": "原成功样本、共同分母/环境/基准与独立时期够用后复用统计；不反造成功信号。",
+      "owner": "QS统计/特征；C原归档；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics"
+      ]
+    },
+    {
+      "id": "43.a",
+      "originalTaskNumber": "43",
+      "originalTaskTitle": "失败案例研究",
+      "originalRequirement": "建立失败案例库",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "C",
+      "reason": "原L33实际写journal/review/index及旧cutoff重演；仅一个人工选择4负窗口，不是4真实失败股/净亏交易。",
+      "entryRefs": [
+        "failure",
+        "review"
+      ],
+      "wiringStatus": "工程方法与原CI已具备，可直接继承；真实研究样本未具备",
+      "releaseCondition": "直接引用7517原CI46870/46876及hash链，不再人工跑同组；真实失败研究待真实冻结/后效自然积累。",
+      "owner": "C原复盘/归档；QS真实研究；DTL继承方法，非签整项",
+      "existingConsumers": [
+        "原L33 fixture真实journal→dailyReview→buildReviewCaseIndex；原CI7686/7687",
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex"
+      ]
+    },
+    {
+      "id": "43.b",
+      "originalTaskNumber": "43",
+      "originalTaskTitle": "失败案例研究",
+      "originalRequirement": "保存失败时的市场环境",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原freeze已有market/strategies/plan/evidence/风险相关字段及hash链；L33仅green/空metrics，未证明完整失败时上下文。",
+      "entryRefs": [
+        "failure",
+        "review"
+      ],
+      "wiringStatus": "原保存/导出路径已有；上下文真实填充/失败时点对齐未证；不造新exporter",
+      "releaseCondition": "原producer保当时真实字段、来源/质量/风险版本，复用freezeHash及后效原件；缺字段由C/QS明确合同。",
+      "owner": "C原producer/保存；QS失败上下文；DTL",
+      "existingConsumers": [
+        "原L33 fixture真实journal→dailyReview→buildReviewCaseIndex；原CI7686/7687",
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex"
+      ]
+    },
+    {
+      "id": "43.c",
+      "originalTaskNumber": "43",
+      "originalTaskTitle": "失败案例研究",
+      "originalRequirement": "保存失败时的策略条件",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原freeze已有market/strategies/plan/evidence/风险相关字段及hash链；L33仅green/空metrics，未证明完整失败时上下文。",
+      "entryRefs": [
+        "failure",
+        "review"
+      ],
+      "wiringStatus": "原保存/导出路径已有；上下文真实填充/失败时点对齐未证；不造新exporter",
+      "releaseCondition": "原producer保当时真实字段、来源/质量/风险版本，复用freezeHash及后效原件；缺字段由C/QS明确合同。",
+      "owner": "C原producer/保存；QS失败上下文；DTL",
+      "existingConsumers": [
+        "原L33 fixture真实journal→dailyReview→buildReviewCaseIndex；原CI7686/7687",
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex"
+      ]
+    },
+    {
+      "id": "43.d",
+      "originalTaskNumber": "43",
+      "originalTaskTitle": "失败案例研究",
+      "originalRequirement": "保存失败时的数据质量",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原freeze已有market/strategies/plan/evidence/风险相关字段及hash链；L33仅green/空metrics，未证明完整失败时上下文。",
+      "entryRefs": [
+        "failure",
+        "review"
+      ],
+      "wiringStatus": "原保存/导出路径已有；上下文真实填充/失败时点对齐未证；不造新exporter",
+      "releaseCondition": "原producer保当时真实字段、来源/质量/风险版本，复用freezeHash及后效原件；缺字段由C/QS明确合同。",
+      "owner": "C原producer/保存；QS失败上下文；DTL",
+      "existingConsumers": [
+        "原L33 fixture真实journal→dailyReview→buildReviewCaseIndex；原CI7686/7687",
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex"
+      ]
+    },
+    {
+      "id": "43.e",
+      "originalTaskNumber": "43",
+      "originalTaskTitle": "失败案例研究",
+      "originalRequirement": "保存失败时的风险状态",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原freeze已有market/strategies/plan/evidence/风险相关字段及hash链；L33仅green/空metrics，未证明完整失败时上下文。",
+      "entryRefs": [
+        "failure",
+        "review"
+      ],
+      "wiringStatus": "原保存/导出路径已有；上下文真实填充/失败时点对齐未证；不造新exporter",
+      "releaseCondition": "原producer保当时真实字段、来源/质量/风险版本，复用freezeHash及后效原件；缺字段由C/QS明确合同。",
+      "owner": "C原producer/保存；QS失败上下文；DTL",
+      "existingConsumers": [
+        "原L33 fixture真实journal→dailyReview→buildReviewCaseIndex；原CI7686/7687",
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex"
+      ]
+    },
+    {
+      "id": "43.f",
+      "originalTaskNumber": "43",
+      "originalTaskTitle": "失败案例研究",
+      "originalRequirement": "保存失败时的后续走势",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "C",
+      "reason": "原L33实际写journal/review/index及旧cutoff重演；仅一个人工选择4负窗口，不是4真实失败股/净亏交易。",
+      "entryRefs": [
+        "failure",
+        "review"
+      ],
+      "wiringStatus": "工程方法与原CI已具备，可直接继承；真实研究样本未具备",
+      "releaseCondition": "直接引用7517原CI46870/46876及hash链，不再人工跑同组；真实失败研究待真实冻结/后效自然积累。",
+      "owner": "C原复盘/归档；QS真实研究；DTL继承方法，非签整项",
+      "existingConsumers": [
+        "原L33 fixture真实journal→dailyReview→buildReviewCaseIndex；原CI7686/7687",
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex"
+      ]
+    },
+    {
+      "id": "44.a",
+      "originalTaskNumber": "44",
+      "originalTaskTitle": "漏选案例研究",
+      "originalRequirement": "分析明显上涨股票未选原因",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "现有排除/证据/扫描与复盘原因可承接区分；尚无真实突出未选股的同期完整原因链。",
+      "entryRefs": [
+        "review",
+        "statistics",
+        "native"
+      ],
+      "wiringStatus": "原冻结/理由consumer已有；真实漏选样本与原因全链未证",
+      "releaseCondition": "原scanReceipt/候选/准入保存正常排除、缺数、漏扫、晚信号、适用域/设计原因；成熟标签到后查询原链。",
+      "owner": "C原扫描/理由/归档；QS判因；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence"
+      ]
+    },
+    {
+      "id": "44.b",
+      "originalTaskNumber": "44",
+      "originalTaskTitle": "漏选案例研究",
+      "originalRequirement": "区分正常排除",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "现有排除/证据/扫描与复盘原因可承接区分；尚无真实突出未选股的同期完整原因链。",
+      "entryRefs": [
+        "review",
+        "statistics",
+        "native"
+      ],
+      "wiringStatus": "原冻结/理由consumer已有；真实漏选样本与原因全链未证",
+      "releaseCondition": "原scanReceipt/候选/准入保存正常排除、缺数、漏扫、晚信号、适用域/设计原因；成熟标签到后查询原链。",
+      "owner": "C原扫描/理由/归档；QS判因；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence"
+      ]
+    },
+    {
+      "id": "44.c",
+      "originalTaskNumber": "44",
+      "originalTaskTitle": "漏选案例研究",
+      "originalRequirement": "区分数据缺失",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "现有排除/证据/扫描与复盘原因可承接区分；尚无真实突出未选股的同期完整原因链。",
+      "entryRefs": [
+        "review",
+        "statistics",
+        "native"
+      ],
+      "wiringStatus": "原冻结/理由consumer已有；真实漏选样本与原因全链未证",
+      "releaseCondition": "原scanReceipt/候选/准入保存正常排除、缺数、漏扫、晚信号、适用域/设计原因；成熟标签到后查询原链。",
+      "owner": "C原扫描/理由/归档；QS判因；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence"
+      ]
+    },
+    {
+      "id": "44.d",
+      "originalTaskNumber": "44",
+      "originalTaskTitle": "漏选案例研究",
+      "originalRequirement": "区分异常漏扫",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "现有排除/证据/扫描与复盘原因可承接区分；尚无真实突出未选股的同期完整原因链。",
+      "entryRefs": [
+        "review",
+        "statistics",
+        "native"
+      ],
+      "wiringStatus": "原冻结/理由consumer已有；真实漏选样本与原因全链未证",
+      "releaseCondition": "原scanReceipt/候选/准入保存正常排除、缺数、漏扫、晚信号、适用域/设计原因；成熟标签到后查询原链。",
+      "owner": "C原扫描/理由/归档；QS判因；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence"
+      ]
+    },
+    {
+      "id": "44.e",
+      "originalTaskNumber": "44",
+      "originalTaskTitle": "漏选案例研究",
+      "originalRequirement": "区分信号滞后",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "现有排除/证据/扫描与复盘原因可承接区分；尚无真实突出未选股的同期完整原因链。",
+      "entryRefs": [
+        "review",
+        "statistics",
+        "native"
+      ],
+      "wiringStatus": "原冻结/理由consumer已有；真实漏选样本与原因全链未证",
+      "releaseCondition": "原scanReceipt/候选/准入保存正常排除、缺数、漏扫、晚信号、适用域/设计原因；成熟标签到后查询原链。",
+      "owner": "C原扫描/理由/归档；QS判因；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence"
+      ]
+    },
+    {
+      "id": "44.f",
+      "originalTaskNumber": "44",
+      "originalTaskTitle": "漏选案例研究",
+      "originalRequirement": "区分策略适用范围",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "现有排除/证据/扫描与复盘原因可承接区分；尚无真实突出未选股的同期完整原因链。",
+      "entryRefs": [
+        "review",
+        "statistics",
+        "native"
+      ],
+      "wiringStatus": "原冻结/理由consumer已有；真实漏选样本与原因全链未证",
+      "releaseCondition": "原scanReceipt/候选/准入保存正常排除、缺数、漏扫、晚信号、适用域/设计原因；成熟标签到后查询原链。",
+      "owner": "C原扫描/理由/归档；QS判因；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence"
+      ]
+    },
+    {
+      "id": "44.g",
+      "originalTaskNumber": "44",
+      "originalTaskTitle": "漏选案例研究",
+      "originalRequirement": "区分真实设计缺陷",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "现有排除/证据/扫描与复盘原因可承接区分；尚无真实突出未选股的同期完整原因链。",
+      "entryRefs": [
+        "review",
+        "statistics",
+        "native"
+      ],
+      "wiringStatus": "原冻结/理由consumer已有；真实漏选样本与原因全链未证",
+      "releaseCondition": "原scanReceipt/候选/准入保存正常排除、缺数、漏扫、晚信号、适用域/设计原因；成熟标签到后查询原链。",
+      "owner": "C原扫描/理由/归档；QS判因；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence"
+      ]
+    },
+    {
+      "id": "45.a",
+      "originalTaskNumber": "45",
+      "originalTaskTitle": "正确拒绝研究",
+      "originalRequirement": "观察风险条件/策略门禁排除后的后效",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原被拒后效与避免损失统计方法存在；人工cash/rejection不是过滤条件真实经济价值。",
+      "entryRefs": [
+        "review",
+        "statistics"
+      ],
+      "wiringStatus": "原共同cohort方法具备；真实排除后效/对照缺",
+      "releaseCondition": "同一候选范围、成本及成熟窗口保拒绝条件/后效，统计不因未交易自动归功过滤。",
+      "owner": "QS因果/统计；C原排除记录；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics"
+      ]
+    },
+    {
+      "id": "45.b",
+      "originalTaskNumber": "45",
+      "originalTaskTitle": "正确拒绝研究",
+      "originalRequirement": "验证过滤条件真实价值",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原被拒后效与避免损失统计方法存在；人工cash/rejection不是过滤条件真实经济价值。",
+      "entryRefs": [
+        "review",
+        "statistics"
+      ],
+      "wiringStatus": "原共同cohort方法具备；真实排除后效/对照缺",
+      "releaseCondition": "同一候选范围、成本及成熟窗口保拒绝条件/后效，统计不因未交易自动归功过滤。",
+      "owner": "QS因果/统计；C原排除记录；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics"
+      ]
+    },
+    {
+      "id": "47.b",
+      "originalTaskNumber": "47",
+      "originalTaskTitle": "历史相似场景引擎",
+      "originalRequirement": "研究市场相似场景",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "已有workspace/export完整联动证据；当前similarCases候选仍stock，缺原生market/sector实体消费合同。",
+      "entryRefs": [
+        "linkage"
+      ],
+      "wiringStatus": "保存导出已有；原entity/query/特征/成熟标签接线确缺，禁止stock改码",
+      "releaseCondition": "C在原相似入口接实体/query，QS定特征/成熟标签，DAT给合法成员/首知序列；DTL只补必要适配。",
+      "owner": "C/QS/DAT原owner；DTL，不新引擎/工作台",
+      "existingConsumers": [
+        "enrichMarketLinkageHistory",
+        "workspaceView",
+        "exportResearch"
+      ]
+    },
+    {
+      "id": "47.c",
+      "originalTaskNumber": "47",
+      "originalTaskTitle": "历史相似场景引擎",
+      "originalRequirement": "研究板块相似场景",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "已有workspace/export完整联动证据；当前similarCases候选仍stock，缺原生market/sector实体消费合同。",
+      "entryRefs": [
+        "linkage"
+      ],
+      "wiringStatus": "保存导出已有；原entity/query/特征/成熟标签接线确缺，禁止stock改码",
+      "releaseCondition": "C在原相似入口接实体/query，QS定特征/成熟标签，DAT给合法成员/首知序列；DTL只补必要适配。",
+      "owner": "C/QS/DAT原owner；DTL，不新引擎/工作台",
+      "existingConsumers": [
+        "enrichMarketLinkageHistory",
+        "workspaceView",
+        "exportResearch"
+      ]
+    },
+    {
+      "id": "48.b",
+      "originalTaskNumber": "48",
+      "originalTaskTitle": "因子消融实验",
+      "originalRequirement": "研究替换因子的实质差异",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "D",
+      "reason": "原4变体是移除/子条件差异，未有有效A→B替换假设；现在为补条款盲替换资源收益不明。",
+      "entryRefs": [
+        "ablation",
+        "learning"
+      ],
+      "wiringStatus": "原消融与候选框架可用；没有已证替换实验，不冒已完成",
+      "releaseCondition": "QS提出有原失败证据和机制依据的替换目标/成本收益，合法独立样本够后再用原框架。",
+      "owner": "QS因子假设；C原候选；DTL保旧失败",
+      "existingConsumers": [
+        "原native-subcondition-ablation四变体driver；不是替换A→B结果",
+        "registerResearchProblem",
+        "readResearchProblems",
+        "saveKnowledge",
+        "buildEvolutionReport"
+      ]
+    },
+    {
+      "id": "48.c",
+      "originalTaskNumber": "48",
+      "originalTaskTitle": "因子消融实验",
+      "originalRequirement": "识别有效因子",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原消融真实失败与零值须保；移除后局部匹配增减不能证明有效/无效因子。",
+      "entryRefs": [
+        "ablation",
+        "statistics"
+      ],
+      "wiringStatus": "框架已有；真实有效性/独立成熟样本缺",
+      "releaseCondition": "在合法独立时期/证券与成本同口径检验原假设；不为PASS删因子或提高收益叙述。",
+      "owner": "QS统计/因子；DAT/C；DTL",
+      "existingConsumers": [
+        "原native-subcondition-ablation四变体driver；不是替换A→B结果",
+        "strategyCompetition",
+        "buildEvolutionStatistics"
+      ]
+    },
+    {
+      "id": "48.e",
+      "originalTaskNumber": "48",
+      "originalTaskTitle": "因子消融实验",
+      "originalRequirement": "识别无效因子",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原消融真实失败与零值须保；移除后局部匹配增减不能证明有效/无效因子。",
+      "entryRefs": [
+        "ablation",
+        "statistics"
+      ],
+      "wiringStatus": "框架已有；真实有效性/独立成熟样本缺",
+      "releaseCondition": "在合法独立时期/证券与成本同口径检验原假设；不为PASS删因子或提高收益叙述。",
+      "owner": "QS统计/因子；DAT/C；DTL",
+      "existingConsumers": [
+        "原native-subcondition-ablation四变体driver；不是替换A→B结果",
+        "strategyCompetition",
+        "buildEvolutionStatistics"
+      ]
+    },
+    {
+      "id": "49.a",
+      "originalTaskNumber": "49",
+      "originalTaskTitle": "数据增量价值实验",
+      "originalRequirement": "研究行情独立贡献",
+      "originalVerificationUnchanged": "价量子条件差异有旧描述；独立数据贡献未证，整条件未验收",
+      "category": "D",
+      "reason": "已有四变体/五期限及失败数值；重复同窗口不能识别独立数据贡献，先停止无新信息重算。",
+      "entryRefs": [
+        "ablation",
+        "statistics"
+      ],
+      "wiringStatus": "旧方法/产物保留；独立贡献未证，不称完成",
+      "releaseCondition": "QS明确新增数据的可反证假设并有新独立真实cohort才解除；不重复旧500/600窗口。",
+      "owner": "QS原增量研究；DAT/C；DTL",
+      "existingConsumers": [
+        "原native-subcondition-ablation四变体driver；不是替换A→B结果",
+        "strategyCompetition",
+        "buildEvolutionStatistics"
+      ]
+    },
+    {
+      "id": "49.b",
+      "originalTaskNumber": "49",
+      "originalTaskTitle": "数据增量价值实验",
+      "originalRequirement": "研究资金独立贡献",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原资金/板块/新闻/财务/知识档案已有局部接口；不存在已证独立贡献结论，不可混同相关或缺数。",
+      "entryRefs": [
+        "linkage",
+        "events",
+        "learning",
+        "statistics"
+      ],
+      "wiringStatus": "原材料/时钟消费者部分具备；各源→同cohort有/无该源比较合同/真实回执未齐",
+      "releaseCondition": "C/QS按各源定义原字段、可知时及同分母缺项，DAT补合法原件；复用原消融，禁任意proxy替代。",
+      "owner": "QS增量口径；C各源consumer；DAT；DTL",
+      "existingConsumers": [
+        "enrichMarketLinkageHistory",
+        "workspaceView",
+        "exportResearch",
+        "appendBatch",
+        "queryAt",
+        "registerResearchProblem",
+        "readResearchProblems",
+        "saveKnowledge",
+        "buildEvolutionReport",
+        "strategyCompetition",
+        "buildEvolutionStatistics"
+      ]
+    },
+    {
+      "id": "49.c",
+      "originalTaskNumber": "49",
+      "originalTaskTitle": "数据增量价值实验",
+      "originalRequirement": "研究板块独立贡献",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原资金/板块/新闻/财务/知识档案已有局部接口；不存在已证独立贡献结论，不可混同相关或缺数。",
+      "entryRefs": [
+        "linkage",
+        "events",
+        "learning",
+        "statistics"
+      ],
+      "wiringStatus": "原材料/时钟消费者部分具备；各源→同cohort有/无该源比较合同/真实回执未齐",
+      "releaseCondition": "C/QS按各源定义原字段、可知时及同分母缺项，DAT补合法原件；复用原消融，禁任意proxy替代。",
+      "owner": "QS增量口径；C各源consumer；DAT；DTL",
+      "existingConsumers": [
+        "enrichMarketLinkageHistory",
+        "workspaceView",
+        "exportResearch",
+        "appendBatch",
+        "queryAt",
+        "registerResearchProblem",
+        "readResearchProblems",
+        "saveKnowledge",
+        "buildEvolutionReport",
+        "strategyCompetition",
+        "buildEvolutionStatistics"
+      ]
+    },
+    {
+      "id": "49.d",
+      "originalTaskNumber": "49",
+      "originalTaskTitle": "数据增量价值实验",
+      "originalRequirement": "研究新闻独立贡献",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原资金/板块/新闻/财务/知识档案已有局部接口；不存在已证独立贡献结论，不可混同相关或缺数。",
+      "entryRefs": [
+        "linkage",
+        "events",
+        "learning",
+        "statistics"
+      ],
+      "wiringStatus": "原材料/时钟消费者部分具备；各源→同cohort有/无该源比较合同/真实回执未齐",
+      "releaseCondition": "C/QS按各源定义原字段、可知时及同分母缺项，DAT补合法原件；复用原消融，禁任意proxy替代。",
+      "owner": "QS增量口径；C各源consumer；DAT；DTL",
+      "existingConsumers": [
+        "enrichMarketLinkageHistory",
+        "workspaceView",
+        "exportResearch",
+        "appendBatch",
+        "queryAt",
+        "registerResearchProblem",
+        "readResearchProblems",
+        "saveKnowledge",
+        "buildEvolutionReport",
+        "strategyCompetition",
+        "buildEvolutionStatistics"
+      ]
+    },
+    {
+      "id": "49.e",
+      "originalTaskNumber": "49",
+      "originalTaskTitle": "数据增量价值实验",
+      "originalRequirement": "研究基本面独立贡献",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原资金/板块/新闻/财务/知识档案已有局部接口；不存在已证独立贡献结论，不可混同相关或缺数。",
+      "entryRefs": [
+        "linkage",
+        "events",
+        "learning",
+        "statistics"
+      ],
+      "wiringStatus": "原材料/时钟消费者部分具备；各源→同cohort有/无该源比较合同/真实回执未齐",
+      "releaseCondition": "C/QS按各源定义原字段、可知时及同分母缺项，DAT补合法原件；复用原消融，禁任意proxy替代。",
+      "owner": "QS增量口径；C各源consumer；DAT；DTL",
+      "existingConsumers": [
+        "enrichMarketLinkageHistory",
+        "workspaceView",
+        "exportResearch",
+        "appendBatch",
+        "queryAt",
+        "registerResearchProblem",
+        "readResearchProblems",
+        "saveKnowledge",
+        "buildEvolutionReport",
+        "strategyCompetition",
+        "buildEvolutionStatistics"
+      ]
+    },
+    {
+      "id": "49.f",
+      "originalTaskNumber": "49",
+      "originalTaskTitle": "数据增量价值实验",
+      "originalRequirement": "研究技术形态独立贡献",
+      "originalVerificationUnchanged": "价量子条件差异有旧描述；独立数据贡献未证，整条件未验收",
+      "category": "D",
+      "reason": "已有四变体/五期限及失败数值；重复同窗口不能识别独立数据贡献，先停止无新信息重算。",
+      "entryRefs": [
+        "ablation",
+        "statistics"
+      ],
+      "wiringStatus": "旧方法/产物保留；独立贡献未证，不称完成",
+      "releaseCondition": "QS明确新增数据的可反证假设并有新独立真实cohort才解除；不重复旧500/600窗口。",
+      "owner": "QS原增量研究；DAT/C；DTL",
+      "existingConsumers": [
+        "原native-subcondition-ablation四变体driver；不是替换A→B结果",
+        "strategyCompetition",
+        "buildEvolutionStatistics"
+      ]
+    },
+    {
+      "id": "49.g",
+      "originalTaskNumber": "49",
+      "originalTaskTitle": "数据增量价值实验",
+      "originalRequirement": "研究历史经验独立贡献",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原资金/板块/新闻/财务/知识档案已有局部接口；不存在已证独立贡献结论，不可混同相关或缺数。",
+      "entryRefs": [
+        "linkage",
+        "events",
+        "learning",
+        "statistics"
+      ],
+      "wiringStatus": "原材料/时钟消费者部分具备；各源→同cohort有/无该源比较合同/真实回执未齐",
+      "releaseCondition": "C/QS按各源定义原字段、可知时及同分母缺项，DAT补合法原件；复用原消融，禁任意proxy替代。",
+      "owner": "QS增量口径；C各源consumer；DAT；DTL",
+      "existingConsumers": [
+        "enrichMarketLinkageHistory",
+        "workspaceView",
+        "exportResearch",
+        "appendBatch",
+        "queryAt",
+        "registerResearchProblem",
+        "readResearchProblems",
+        "saveKnowledge",
+        "buildEvolutionReport",
+        "strategyCompetition",
+        "buildEvolutionStatistics"
+      ]
+    },
+    {
+      "id": "49.h",
+      "originalTaskNumber": "49",
+      "originalTaskTitle": "数据增量价值实验",
+      "originalRequirement": "检验新增数据是否改善质量",
+      "originalVerificationUnchanged": "价量子条件差异有旧描述；独立数据贡献未证，整条件未验收",
+      "category": "D",
+      "reason": "已有四变体/五期限及失败数值；重复同窗口不能识别独立数据贡献，先停止无新信息重算。",
+      "entryRefs": [
+        "ablation",
+        "statistics"
+      ],
+      "wiringStatus": "旧方法/产物保留；独立贡献未证，不称完成",
+      "releaseCondition": "QS明确新增数据的可反证假设并有新独立真实cohort才解除；不重复旧500/600窗口。",
+      "owner": "QS原增量研究；DAT/C；DTL",
+      "existingConsumers": [
+        "原native-subcondition-ablation四变体driver；不是替换A→B结果",
+        "strategyCompetition",
+        "buildEvolutionStatistics"
+      ]
+    },
+    {
+      "id": "50.e",
+      "originalTaskNumber": "50",
+      "originalTaskTitle": "综合评分可信度实验",
+      "originalRequirement": "检验高分历史统计优势",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "E",
+      "reason": "9/8/unknown1评分分层是方法实证，不是高分真实历史优势；没有独立成熟真实评分分布。",
+      "entryRefs": [
+        "review",
+        "statistics"
+      ],
+      "wiringStatus": "分层/校准方法已有；统计目标样本自然积累中",
+      "releaseCondition": "原评分时点、全部候选与后效同口径积累至可解释分母/不确定性；不杜撰桶n或高分优势。",
+      "owner": "C冻结/后效；QS统计；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics"
+      ]
+    },
+    {
+      "id": "51.a",
+      "originalTaskNumber": "51",
+      "originalTaskTitle": "公平策略排名",
+      "originalRequirement": "全部策略同数据口径",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "已有共同cohort/费用/基准/成交方法；全部正式和研究策略清单/输入覆盖未完整绑定。",
+      "entryRefs": [
+        "native",
+        "statistics",
+        "rules"
+      ],
+      "wiringStatus": "公平方法已有；全注册策略→同数据/窗口/基准/成交输入覆盖待原owner",
+      "releaseCondition": "C给原注册身份/版本与所需输入范围，沿原评价器明确支持/不支持和共同分母，不把四体系当全部。",
+      "owner": "C策略注册/评价；QS口径；DAT；DTL",
+      "existingConsumers": [
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "historical-session.limitPct",
+        "a-share-price-limit.rateBpFor"
+      ]
+    },
+    {
+      "id": "51.b",
+      "originalTaskNumber": "51",
+      "originalTaskTitle": "公平策略排名",
+      "originalRequirement": "全部策略同时间范围",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "已有共同cohort/费用/基准/成交方法；全部正式和研究策略清单/输入覆盖未完整绑定。",
+      "entryRefs": [
+        "native",
+        "statistics",
+        "rules"
+      ],
+      "wiringStatus": "公平方法已有；全注册策略→同数据/窗口/基准/成交输入覆盖待原owner",
+      "releaseCondition": "C给原注册身份/版本与所需输入范围，沿原评价器明确支持/不支持和共同分母，不把四体系当全部。",
+      "owner": "C策略注册/评价；QS口径；DAT；DTL",
+      "existingConsumers": [
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "historical-session.limitPct",
+        "a-share-price-limit.rateBpFor"
+      ]
+    },
+    {
+      "id": "51.c",
+      "originalTaskNumber": "51",
+      "originalTaskTitle": "公平策略排名",
+      "originalRequirement": "全部策略同基准",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "已有共同cohort/费用/基准/成交方法；全部正式和研究策略清单/输入覆盖未完整绑定。",
+      "entryRefs": [
+        "native",
+        "statistics",
+        "rules"
+      ],
+      "wiringStatus": "公平方法已有；全注册策略→同数据/窗口/基准/成交输入覆盖待原owner",
+      "releaseCondition": "C给原注册身份/版本与所需输入范围，沿原评价器明确支持/不支持和共同分母，不把四体系当全部。",
+      "owner": "C策略注册/评价；QS口径；DAT；DTL",
+      "existingConsumers": [
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "historical-session.limitPct",
+        "a-share-price-limit.rateBpFor"
+      ]
+    },
+    {
+      "id": "51.d",
+      "originalTaskNumber": "51",
+      "originalTaskTitle": "公平策略排名",
+      "originalRequirement": "全部策略同可成交条件",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "已有共同cohort/费用/基准/成交方法；全部正式和研究策略清单/输入覆盖未完整绑定。",
+      "entryRefs": [
+        "native",
+        "statistics",
+        "rules"
+      ],
+      "wiringStatus": "公平方法已有；全注册策略→同数据/窗口/基准/成交输入覆盖待原owner",
+      "releaseCondition": "C给原注册身份/版本与所需输入范围，沿原评价器明确支持/不支持和共同分母，不把四体系当全部。",
+      "owner": "C策略注册/评价；QS口径；DAT；DTL",
+      "existingConsumers": [
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "historical-session.limitPct",
+        "a-share-price-limit.rateBpFor"
+      ]
+    },
+    {
+      "id": "53.e",
+      "originalTaskNumber": "53",
+      "originalTaskTitle": "策略衰减检测",
+      "originalRequirement": "区分真实策略退化",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "E",
+      "reason": "衰减/置信诊断方法已有；真实退化须足够自然成熟序列，不能用程序失败/缺数判策略退化。",
+      "entryRefs": [
+        "review",
+        "statistics"
+      ],
+      "wiringStatus": "原成熟检测与健康reader已有；真实时间/样本不足",
+      "releaseCondition": "自然积累原策略版本同范围成熟窗口，保不确定性/数据变化分解，不额外造故障组。",
+      "owner": "QS策略健康；C原记录；DTL",
+      "existingConsumers": [
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics"
+      ]
+    },
+    {
+      "id": "54.a",
+      "originalTaskNumber": "54",
+      "originalTaskTitle": "自主学习训练场",
+      "originalRequirement": "用成功/失败/漏选/正确拒绝形成假设",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "B",
+      "reason": "原problem intake仅forecast-error-vs-naive；真实四类股票案例到学习假设尚无消费回执，不能塞聚合analysis冒成熟问题。",
+      "entryRefs": [
+        "learning",
+        "review",
+        "statistics"
+      ],
+      "wiringStatus": "知识/问题接口已有；四类stock-case→类型化假设消费合同缺",
+      "releaseCondition": "C/QS在原知识/问题接口限定case身份/原hash/目标/反证与预算，再用真实成熟四类输入，不另建学习平台。",
+      "owner": "C原problem/knowledge；QS研究目标；DTL",
+      "existingConsumers": [
+        "registerResearchProblem",
+        "readResearchProblems",
+        "saveKnowledge",
+        "buildEvolutionReport",
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics"
+      ]
+    },
+    {
+      "id": "62.f",
+      "originalTaskNumber": "62",
+      "originalTaskTitle": "通知洪峰实验",
+      "originalRequirement": "重大风险通知不被普通消息阻塞",
+      "originalVerificationUnchanged": "该队列层边界已实测；整条件未验收",
+      "category": "A",
+      "reason": "原queue实测active普通消息/补发阻塞P0，悬挂例风险到期未派发；这是具体安全时效缺口非行情不足。",
+      "entryRefs": [
+        "queue"
+      ],
+      "wiringStatus": "原优先队列/guard/重试已有；active阶段风险时效合同待修",
+      "releaseCondition": "C/A明确重大风险deadline/普通任务有界占用及未知发送结局，修原队列/调用者，不绕重试幂等或真实准入；只需必要原回归。",
+      "owner": "C通知队列/调用者；A时效/重复审查，DTL不实发",
+      "existingConsumers": [
+        "createQueue",
+        "drain/runAttempt：running期间P0不能中断active"
+      ]
+    },
+    {
+      "id": "80.d",
+      "originalTaskNumber": "80",
+      "originalTaskTitle": "全系统最终实验评价",
+      "originalRequirement": "形成市场环境与策略适配矩阵",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "D",
+      "reason": "本条是27/28/31/41–49等已有输出的最终融合，另造报告/重跑组没有独立研究价值；未完成原要求仍保留。",
+      "entryRefs": [
+        "native",
+        "review",
+        "statistics",
+        "learning"
+      ],
+      "wiringStatus": "现有源产物可引用；待对应真实研究形成，不新平行报表/引擎",
+      "releaseCondition": "C/总融合按原ID引用上游实际产物及hash/范围；缺项如实列出，不等全部成熟卡无关安全上线。",
+      "owner": "C/总融合汇总；QS原研究；DTL交原件",
+      "existingConsumers": [
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "registerResearchProblem",
+        "readResearchProblems",
+        "saveKnowledge",
+        "buildEvolutionReport"
+      ]
+    },
+    {
+      "id": "80.e",
+      "originalTaskNumber": "80",
+      "originalTaskTitle": "全系统最终实验评价",
+      "originalRequirement": "形成全策略历史评价",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "D",
+      "reason": "本条是27/28/31/41–49等已有输出的最终融合，另造报告/重跑组没有独立研究价值；未完成原要求仍保留。",
+      "entryRefs": [
+        "native",
+        "review",
+        "statistics",
+        "learning"
+      ],
+      "wiringStatus": "现有源产物可引用；待对应真实研究形成，不新平行报表/引擎",
+      "releaseCondition": "C/总融合按原ID引用上游实际产物及hash/范围；缺项如实列出，不等全部成熟卡无关安全上线。",
+      "owner": "C/总融合汇总；QS原研究；DTL交原件",
+      "existingConsumers": [
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "registerResearchProblem",
+        "readResearchProblems",
+        "saveKnowledge",
+        "buildEvolutionReport"
+      ]
+    },
+    {
+      "id": "80.f",
+      "originalTaskNumber": "80",
+      "originalTaskTitle": "全系统最终实验评价",
+      "originalRequirement": "形成策略生存能力报告",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "D",
+      "reason": "本条是27/28/31/41–49等已有输出的最终融合，另造报告/重跑组没有独立研究价值；未完成原要求仍保留。",
+      "entryRefs": [
+        "native",
+        "review",
+        "statistics",
+        "learning"
+      ],
+      "wiringStatus": "现有源产物可引用；待对应真实研究形成，不新平行报表/引擎",
+      "releaseCondition": "C/总融合按原ID引用上游实际产物及hash/范围；缺项如实列出，不等全部成熟卡无关安全上线。",
+      "owner": "C/总融合汇总；QS原研究；DTL交原件",
+      "existingConsumers": [
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "registerResearchProblem",
+        "readResearchProblems",
+        "saveKnowledge",
+        "buildEvolutionReport"
+      ]
+    },
+    {
+      "id": "80.h",
+      "originalTaskNumber": "80",
+      "originalTaskTitle": "全系统最终实验评价",
+      "originalRequirement": "形成风险暴露及失败案例库",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "D",
+      "reason": "本条是27/28/31/41–49等已有输出的最终融合，另造报告/重跑组没有独立研究价值；未完成原要求仍保留。",
+      "entryRefs": [
+        "native",
+        "review",
+        "statistics",
+        "learning"
+      ],
+      "wiringStatus": "现有源产物可引用；待对应真实研究形成，不新平行报表/引擎",
+      "releaseCondition": "C/总融合按原ID引用上游实际产物及hash/范围；缺项如实列出，不等全部成熟卡无关安全上线。",
+      "owner": "C/总融合汇总；QS原研究；DTL交原件",
+      "existingConsumers": [
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "registerResearchProblem",
+        "readResearchProblems",
+        "saveKnowledge",
+        "buildEvolutionReport"
+      ]
+    },
+    {
+      "id": "80.i",
+      "originalTaskNumber": "80",
+      "originalTaskTitle": "全系统最终实验评价",
+      "originalRequirement": "形成四类样本研究",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "D",
+      "reason": "本条是27/28/31/41–49等已有输出的最终融合，另造报告/重跑组没有独立研究价值；未完成原要求仍保留。",
+      "entryRefs": [
+        "native",
+        "review",
+        "statistics",
+        "learning"
+      ],
+      "wiringStatus": "现有源产物可引用；待对应真实研究形成，不新平行报表/引擎",
+      "releaseCondition": "C/总融合按原ID引用上游实际产物及hash/范围；缺项如实列出，不等全部成熟卡无关安全上线。",
+      "owner": "C/总融合汇总；QS原研究；DTL交原件",
+      "existingConsumers": [
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "registerResearchProblem",
+        "readResearchProblems",
+        "saveKnowledge",
+        "buildEvolutionReport"
+      ]
+    },
+    {
+      "id": "80.j",
+      "originalTaskNumber": "80",
+      "originalTaskTitle": "全系统最终实验评价",
+      "originalRequirement": "形成数据及因子增量价值研究",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "D",
+      "reason": "本条是27/28/31/41–49等已有输出的最终融合，另造报告/重跑组没有独立研究价值；未完成原要求仍保留。",
+      "entryRefs": [
+        "native",
+        "review",
+        "statistics",
+        "learning"
+      ],
+      "wiringStatus": "现有源产物可引用；待对应真实研究形成，不新平行报表/引擎",
+      "releaseCondition": "C/总融合按原ID引用上游实际产物及hash/范围；缺项如实列出，不等全部成熟卡无关安全上线。",
+      "owner": "C/总融合汇总；QS原研究；DTL交原件",
+      "existingConsumers": [
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex",
+        "strategyCompetition",
+        "buildEvolutionStatistics",
+        "registerResearchProblem",
+        "readResearchProblems",
+        "saveKnowledge",
+        "buildEvolutionReport"
+      ]
+    },
+    {
+      "id": "80.p",
+      "originalTaskNumber": "80",
+      "originalTaskTitle": "全系统最终实验评价",
+      "originalRequirement": "上述每项均有实际运行能力及可追溯证据，不能只有报告",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": "D",
+      "reason": "实际可运行与可追溯要求必须保留；不再启动一轮全80人工实验来制造全完成率。",
+      "entryRefs": [
+        "capture",
+        "native",
+        "review"
+      ],
+      "wiringStatus": "各已成能力有原入口/证据；其余仍按本111分类，不重复总组",
+      "releaseCondition": "总融合逐源验调用身份/有限scope，真实未知/延期独立保留；不是取消或签D完成。",
+      "owner": "C/总融合；A准确门禁；DTL",
+      "existingConsumers": [
+        "createArchiveMonitor",
+        "runDailyCycle",
+        "runProspectiveShadowResearch",
+        "runNativeDaily",
+        "attributeIndependentStrategies",
+        "replayNativeStrategyEvidence",
+        "freezeBoard",
+        "dailyReview",
+        "buildReviewCaseIndex"
+      ]
+    }
+  ],
+  "limits": [
+    "本分类不签认任何条件，不改452字句、旧accepted/evidence/proof/audit，不承诺A原句全域通过。",
+    "B含已有接线等待输入、消费回执未证、明确原owner合同缺三种状态，逐行写明，不将未证自动说成代码缺陷。",
+    "C仅43a/f工程方法：一个人工选择4个重叠后续窗口不是4个真实失败股票；真实研究仍未完成。",
+    "D是建议，不取消、不降低安全、不认定收益或有效性，更不删除旧失败。",
+    "资料在本线缺失不代表其他合法私库全球不存在；优先由原DAT/C复用，无新购买/采集/出网。",
+    "行业/市场相似不得stock改码；已有workspace/export不重复建；40容量hook已成不再造consumer；原单timer/预算/首知/准入保留。",
+    "本次只写小文档/有限源码hash；无Node/测试/checker/消费者/统计重算/市场实验/上传或生产。"
+  ],
+  "entryConsumers": {
+    "universe": [
+      "historicalUniverseCoverage",
+      "assertAdmissibleHistoricalEvidence",
+      "runValidatedBacktest"
+    ],
+    "market": [
+      "classifyObservedMarket",
+      "classifyMarket"
+    ],
+    "transition": [
+      "prepareStrategyResearch",
+      "compareStrategyEnsemble"
+    ],
+    "native": [
+      "runNativeDaily",
+      "attributeIndependentStrategies",
+      "replayNativeStrategyEvidence"
+    ],
+    "capture": [
+      "createArchiveMonitor",
+      "runDailyCycle",
+      "runProspectiveShadowResearch"
+    ],
+    "review": [
+      "freezeBoard",
+      "dailyReview",
+      "buildReviewCaseIndex"
+    ],
+    "statistics": [
+      "strategyCompetition",
+      "buildEvolutionStatistics"
+    ],
+    "failure": [
+      "原L33 fixture真实journal→dailyReview→buildReviewCaseIndex；原CI7686/7687"
+    ],
+    "patterns": [
+      "原已保存risk-pattern-window结果与独验39差异；不是新运行入口"
+    ],
+    "capacity": [
+      "makeCapacityOperations(...).runOnce",
+      "archive-monitor.consumeCapacity内部显式manifest hook"
+    ],
+    "rules": [
+      "historical-session.limitPct",
+      "a-share-price-limit.rateBpFor"
+    ],
+    "queue": [
+      "createQueue",
+      "drain/runAttempt：running期间P0不能中断active"
+    ],
+    "linkage": [
+      "enrichMarketLinkageHistory",
+      "workspaceView",
+      "exportResearch"
+    ],
+    "events": [
+      "appendBatch",
+      "queryAt"
+    ],
+    "ablation": [
+      "原native-subcondition-ablation四变体driver；不是替换A→B结果"
+    ],
+    "learning": [
+      "registerResearchProblem",
+      "readResearchProblems",
+      "saveKnowledge",
+      "buildEvolutionReport"
+    ]
+  },
+  "inheritedQueueEvidenceSourceMatchesCurrent": {
+    "path": "V6_BO/feishuq.js",
+    "sha256": "17e8f63f28fcf4fc8a9f8445c1b08f8fd4cbe818ccf760ce4620237c385c3c8d",
+    "originalRecord": "notification-flood-baseline.json.sourceFiles",
+    "sameBytes": true,
+    "limit": "虚拟调度+人工sink，非真实飞书/设备时延。"
+  }
+}

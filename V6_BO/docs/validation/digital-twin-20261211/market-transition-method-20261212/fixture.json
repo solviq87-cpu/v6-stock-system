@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "synthetic": true,
+  "disclaimer": "全部数值与两个交易日均为人工方法输入；非实际行情或已认证来源，不作牛熊、收益、全市场或正式策略结论。内部declared标签沿原CI合同，不能认证供应商；原输入显式simulated负标记仅第7控制添加并断言拒绝，不删除或清洗任何真实原件。",
+  "runId": "reviewed-once-transition26a-20261212",
+  "tradeDates": [
+    "2026-11-26",
+    "2026-11-27"
+  ],
+  "profiles": {
+    "strong": {
+      "pctChange": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "scores": {
+        "indexTrendScore": 90,
+        "marketVolumeScore": 90,
+        "riskScore": 10,
+        "volatilityScore": 30,
+        "sentimentScore": 90
+      }
+    },
+    "weak": {
+      "pctChange": [
+        -2,
+        -2,
+        -2,
+        -2,
+        -2
+      ],
+      "scores": {
+        "indexTrendScore": 30,
+        "marketVolumeScore": 90,
+        "riskScore": 90,
+        "volatilityScore": 80,
+        "sentimentScore": 90
+      }
+    },
+    "structural": {
+      "pctChange": [
+        2,
+        2,
+        -2,
+        -2,
+        -2
+      ],
+      "scores": {
+        "indexTrendScore": 90,
+        "marketVolumeScore": 90,
+        "riskScore": 10,
+        "volatilityScore": 30,
+        "sentimentScore": 90
+      }
+    }
+  },
+  "raw": {
+    "riskScore": 10,
+    "trendScore": 80,
+    "momentumScore": 80
+  },
+  "strategies": [
+    {
+      "name": "trend",
+      "family": "trend",
+      "minScore": 25,
+      "rules": [
+        {
+          "field": "trendScore",
+          "op": ">=",
+          "value": 60,
+          "weight": 20
+        }
+      ]
+    },
+    {
+      "name": "momentum",
+      "family": "momentum",
+      "minScore": 25,
+      "rules": [
+        {
+          "field": "momentumScore",
+          "op": ">=",
+          "value": 60,
+          "weight": 20
+        }
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "strong-to-weak",
+      "previous": "strong",
+      "current": "weak",
+      "expect": {
+        "status": "declared-aligned-unverified",
+        "transitionStatus": "descriptive-unverified",
+        "from": "broad-advance",
+        "to": "weak",
+        "reversalRecovery": false,
+        "policyState": "defensive-pause",
+        "caps": {
+          "trend": 0.5,
+          "breakout": 0,
+          "momentum": 0
+        }
+      }
+    },
+    {
+      "id": "weak-to-strong",
+      "previous": "weak",
+      "current": "strong",
+      "expect": {
+        "status": "declared-aligned-unverified",
+        "transitionStatus": "descriptive-unverified",
+        "from": "weak",
+        "to": "broad-advance",
+        "reversalRecovery": true,
+        "policyState": "limited-observation",
+        "caps": {
+          "trend": 0.5,
+          "breakout": 0.5,
+          "momentum": 0.5
+        }
+      }
+    },
+    {
+      "id": "strong-to-structural",
+      "previous": "strong",
+      "current": "structural",
+      "expect": {
+        "status": "declared-aligned-unverified",
+        "transitionStatus": "descriptive-unverified",
+        "from": "broad-advance",
+        "to": "structural",
+        "reversalRecovery": false,
+        "policyState": "two-session-research-recovery"
+      }
+    },
+    {
+      "id": "previous-missing-risk",
+      "previous": "strong",
+      "current": "strong",
+      "mutation": "previous-missing-risk",
+      "expect": {
+        "status": "declared-aligned-unverified",
+        "transitionStatus": "unknown",
+        "policyState": "limited-observation",
+        "caps": {
+          "trend": 0.5,
+          "breakout": 0.5,
+          "momentum": 0.5
+        }
+      }
+    },
+    {
+      "id": "previous-known-after-prior",
+      "previous": "strong",
+      "current": "strong",
+      "mutation": "previous-known-after-prior",
+      "expect": {
+        "status": "declared-aligned-unverified",
+        "transitionStatus": "unknown",
+        "policyState": "limited-observation",
+        "caps": {
+          "trend": 0.5,
+          "breakout": 0.5,
+          "momentum": 0.5
+        }
+      }
+    },
+    {
+      "id": "current-known-after-cutoff",
+      "previous": "strong",
+      "current": "strong",
+      "mutation": "current-known-after-cutoff",
+      "expect": {
+        "status": "unknown"
+      }
+    },
+    {
+      "id": "explicit-simulated-refused",
+      "previous": "strong",
+      "current": "strong",
+      "mutation": "explicit-simulated",
+      "expect": {
+        "status": "unknown"
+      }
+    }
+  ]
+}
