@@ -140,5 +140,22 @@
     "canonicalEdits": 0,
     "coreEdits": 0,
     "oldArtifactEdits": 0
+  },
+  "dependencyBoundary": {
+    "path": "V6_BO/src/server/repair-pattern-observation-reader.js",
+    "notOneOfTheEightUnchangedFiles": true,
+    "e10": {
+      "bytes": 15196,
+      "sha256": "4e81e23e13e93401170124d6221cd379b6a974c8b8c8bfc401ac7fea663e339e"
+    },
+    "dev9445": {
+      "bytes": 15070,
+      "sha256": "7defea2854eae76c7dcac3470616ef36407c24992a3b2f47721c3faeaa10cc5b"
+    },
+    "wholeFileSameBytes": false,
+    "actualDependency": "repair-history-source-audit imports inspectRetainedDailyResponse from this module",
+    "reviewedDiff": "fs import replaced by bounded-evidence-json; readPrivateFile file-reading implementation changed. No diff in inspectRetainedDailyResponse, verifyRequest or sourceRows bodies.",
+    "limitedCallPath": "The retained source audit passes already-read raw bytes into the pure inspector; inspector does not call readPrivateFile. Private observation reading path is not certified by these old tests.",
+    "scope": "No assertion of nine whole files unchanged or complete current dependency closure. Original e10 controls remain original executed evidence; separate minute/center controls do not depend on this reader."
   }
 }

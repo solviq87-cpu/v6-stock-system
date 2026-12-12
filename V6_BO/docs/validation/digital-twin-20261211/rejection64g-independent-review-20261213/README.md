@@ -4,6 +4,8 @@
 
 文档基线61144030251fa5af5178be07d6c922ffdccc18cd；原执行测试源码e10ffff165ddfa5db4e9c57930ea8613c149f957。独立读取固定Git对象后，8份test/src逐字及SHA均与dev9445d498c973ee3c6e62f214c90fa1f05d7fc37c一致。精确字节长度、SHA、原CI literal和断言范围在[review.json](review.json)。未声称存在未找到的源码gzip快照。
 
+这里明确只有上述8份拒入src/test整文件逐字未变，不是9份，也不等于完整当前依赖闭包认证。另一个实际依赖`repair-pattern-observation-reader.js`整文件已变化：顶部fs改为bounded-evidence-json导入，`readPrivateFile`实现替换；原e10和dev9445不同SHA在review.json的dependencyBoundary中分别保存。定点diff未涉及`inspectRetainedDailyResponse`、`verifyRequest`、`sourceRows`函数体。原source audit传已读raw字节进入该pure inspector，此路径不调用`readPrivateFile`，不借旧CI认证当前私有观察读取分支。独立的minute/center拒写控制不依赖此reader；本条件无需扩大成新全闭包认证。
+
 |原CI通过行|实际验证及证据性质|
 |---|---|
 |11917|真实已留存Sina/Tencent档案的原audit/inventory合法正对照。只是来源比较，不认证独立效果。|
