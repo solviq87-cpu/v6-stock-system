@@ -1,0 +1,309 @@
+{
+  "schemaVersion": 1,
+  "classification": "independent-read-only-review-of-existing-one-group-artifacts-not-a-new-experiment",
+  "sourceCommit": "e5a134ed6893e7f34cbd5129fa9829278eaf65a4",
+  "reviewDate": "2026-12-12",
+  "originalItems": 80,
+  "originalConditions": 452,
+  "decision": "supports-six-original-conditions-individually-with-limits-preserves-whole-group-partial",
+  "newBusinessRuns": 0,
+  "newTests": 0,
+  "newNamespacePreflights": 0,
+  "changedOwnerArtifacts": false,
+  "changedToolsOrCore": false,
+  "changedCanonicalAcceptance": false,
+  "wholeGroupOutcome": {
+    "state": "partial-no-claimed-full-overlap",
+    "businessExitCode": 1,
+    "effectiveExitCode": 1,
+    "sourceUnchanged": true,
+    "boundSources": 192,
+    "timedOut": false,
+    "rssStopTriggered": false,
+    "businessGroupAttempts": 1,
+    "automaticRetries": 0,
+    "wholeSeconds": 5.80590415399638,
+    "overlapRaw": {
+      "atNs": "126653072831458",
+      "sourceUnavailable": true,
+      "fundsUnavailable": true,
+      "originalTtlExpiredAndRejected": true,
+      "actualStrategyBacklogAtAlarm": true,
+      "actualBackgroundCrashBeforeAlarm": true,
+      "actualHealthSinkReceived": true,
+      "backgroundOriginalRequestActuallyAccepted": false,
+      "fullSameWindow": true
+    },
+    "interpretation": "fullSameWindow=true只记录首alarm/积压/已退出的局部关系；backgroundOriginalRequestActuallyAccepted=false，因此不是整组PASS。所有原失败字段原样保留。"
+  },
+  "conditions": [
+    {
+      "id": "24.a",
+      "requirement": "剧烈波动同时发生行情数据源失效",
+      "decision": "supported-with-stated-scope",
+      "evidenceArtifacts": [
+        "source-failure-result.json",
+        "result.json",
+        "alarm-1.raw"
+      ],
+      "reason": "原主备同步分别实际消费localhost HTTP503并返回unavailable；该失效状态在人工波动帧进入原策略队列前形成，期间未恢复。并非要求两次HTTP请求始终飞行。",
+      "proofLimit": "限定两个注入本地transport的原source sync/failover组件；不认证真实供应商故障或生产caller。"
+    },
+    {
+      "id": "24.c",
+      "requirement": "剧烈波动同时发生资金数据缺失",
+      "decision": "supported-with-stated-scope",
+      "evidenceArtifacts": [
+        "funds-coverage.json",
+        "result.json",
+        "original-batch-0.json",
+        "alarm-2.raw"
+      ],
+      "reason": "原fetchBatchFlowEM/pool得到空diff，抛FUNDS_SOURCE_UNAVAILABLE；requested2/returned0/completeTodayRows0，原audit requiredUnknown2、zeroEstimates0。原策略读取空fundDays，缺数没有补成资金零值。",
+      "proofLimit": "缺失采集的精确scope为两个人工证券；空fundDays是本组输入边界，不扩大为64只真实资金数据或供应商认证。"
+    },
+    {
+      "id": "24.d",
+      "requirement": "剧烈波动同时发生策略任务积压",
+      "decision": "supported-with-stated-scope",
+      "evidenceArtifacts": [
+        "result.json",
+        "original-batch-0.json",
+        "original-batch-10.json",
+        "original-batch-20.json",
+        "original-batch-30.json",
+        "original-batch-40.json",
+        "original-batch-50.json",
+        "original-batch-60.json"
+      ],
+      "reason": "原radar队列自然产生pending64，首个真实批次后54，首alarm到达仍44；原evaluator prepare/run各64次，7批最终pending0。32上涨样本进入原规则检查，32下跌样本按原资格notChecked，非只循环计数。",
+      "proofLimit": "原2..8发现阈值保持，人工上涨+7.9%/下跌-9%；不声称64个样本全部规则检查或命中，不声称所有正式策略同时运行或生产积压。"
+    },
+    {
+      "id": "24.f",
+      "requirement": "剧烈波动同时发生缓存过期",
+      "decision": "supported-with-stated-scope",
+      "evidenceArtifacts": [
+        "seed-result.json",
+        "evidence0/events/000001.json",
+        "data/source0.json",
+        "source-failure-result.json",
+        "result.json"
+      ],
+      "reason": "原primary seed已通过原回执验证并admitted；receivedAt=availableAt=T0，投影mtime一次对齐T0且字节SHA保持。虚拟时钟单调推进86400001ms，原默认TTL86400000ms，原failover拒收该旧缓存；不只从unavailable字段反推TTL。",
+      "proofLimit": "人工组件时钟与数据，非真实过期行情；回执firstKnownAt是本人工收件合同，不倒填真实提供商首次可知。源失败和TTL过期是持续状态，不宣称缓存过期动作与HTTP请求同一瞬间发生。"
+    },
+    {
+      "id": "24.h",
+      "requirement": "剧烈波动同时发生后台进程崩溃",
+      "decision": "supported-with-stated-scope",
+      "evidenceArtifacts": [
+        "result.json",
+        "background.stdout.raw",
+        "background.stderr.raw"
+      ],
+      "reason": "单独后台进程确实进入原center.sync的fetch（子进程IPC时间126652744668461），实验SIGKILL请求126652965124750、实际退出126652973465122/signal SIGKILL；退出时原策略pending54/evaluated10。该退出独立于cleanup，波动帧仍在原消费者处理。",
+      "proofLimit": "仅受控故障注入造成的真实进程终止，不认证生产根因或自动恢复。更强的hold-before-exit附加控制失败并保留；原24.h自身不包含服务端已收hold这一新增前提。"
+    },
+    {
+      "id": "24.j",
+      "requirement": "组合场景主动报警",
+      "decision": "supported-with-stated-scope",
+      "evidenceArtifacts": [
+        "result.json",
+        "alarm-1.raw",
+        "alarm-2.raw"
+      ],
+      "reason": "原operationalHealthFailures→原health tick/alert→原createQueue→真实localhost sink；首条供数告警126653072831458收到时pending44/evaluated20且在实际SIGKILL退出后。第二条资金告警126654318522710收到时pending0/evaluated64。",
+      "proofLimit": "只签有限组合中原供数健康主动报警与本地接收；第二条不冒仍与策略积压同窗。不认证正式周期消息、飞书或真实收件人送达。"
+    }
+  ],
+  "clockDistinction": {
+    "monotonicNs": "同一主机hrtime时间线；子进程IPC带自身单调时点与父进程收到时点分别保存",
+    "syntheticSourceClock": "T0=1793759400000；NOW=1793845800001；不是当前自然市场时钟",
+    "physicalFinishedAt": "2026-12-12T17:58:57.901Z",
+    "neverRewriteTime": true
+  },
+  "measuredTimeline": [
+    {
+      "event": "source-local-503",
+      "atNs": "126652585430378"
+    },
+    {
+      "event": "source-local-503",
+      "atNs": "126652589527949"
+    },
+    {
+      "event": "source-unavailable-and-TTL-evaluated",
+      "atNs": "126652598229918"
+    },
+    {
+      "event": "actual-funds-unavailable",
+      "atNs": "126652605027245"
+    },
+    {
+      "event": "background-message",
+      "atNs": "126652745631359",
+      "message": {
+        "event": "background-original-fetch-entered",
+        "atNs": "126652744668461"
+      }
+    },
+    {
+      "event": "extreme-frame-publication-start",
+      "atNs": "126652825765651",
+      "stocks": 64,
+      "inputSha256": "d545ab0e3859f43b2db9599f572f9249f44026b3b8b1a72645c8634fb6db0ea6"
+    },
+    {
+      "event": "original-queue-work",
+      "atNs": "126652826397897",
+      "pending": 64,
+      "failed": null
+    },
+    {
+      "event": "original-queue-work",
+      "atNs": "126652964932779",
+      "pending": 54,
+      "failed": null
+    },
+    {
+      "event": "background-actual-exit",
+      "atNs": "126652973465122",
+      "code": null,
+      "signal": "SIGKILL",
+      "pendingAtExit": 54,
+      "evaluatedAtExit": 10
+    },
+    {
+      "event": "original-health-enqueue",
+      "atNs": "126652974483473",
+      "bodySha256": "ddcacec051a02bf65cd3293558a5184d73cd432cb160a8387bc2f40520c804f6",
+      "pending": 54,
+      "evaluated": 10
+    },
+    {
+      "event": "original-health-enqueue",
+      "atNs": "126652974911781",
+      "bodySha256": "4d48b75b03d061df79c791eea2ead9c1e97812c6bea58c849c5ca5a95b900080",
+      "pending": 54,
+      "evaluated": 10
+    },
+    {
+      "event": "original-queue-work",
+      "atNs": "126653070414671",
+      "pending": 44,
+      "failed": null
+    },
+    {
+      "event": "alarm-sink-received",
+      "atNs": "126653072831458",
+      "bytes": 398,
+      "bodySha256": "ddcacec051a02bf65cd3293558a5184d73cd432cb160a8387bc2f40520c804f6",
+      "pendingAtReceive": 44,
+      "evaluatedAtReceive": 20
+    },
+    {
+      "event": "background-local-http-accepted",
+      "atNs": "126653073363393"
+    },
+    {
+      "event": "original-queue-work",
+      "atNs": "126653114853793",
+      "pending": 34,
+      "failed": null
+    },
+    {
+      "event": "original-queue-work",
+      "atNs": "126653125049883",
+      "pending": 24,
+      "failed": null
+    },
+    {
+      "event": "original-queue-work",
+      "atNs": "126653126503593",
+      "pending": 14,
+      "failed": null
+    },
+    {
+      "event": "original-queue-work",
+      "atNs": "126653127629607",
+      "pending": 4,
+      "failed": null
+    },
+    {
+      "event": "original-queue-work",
+      "atNs": "126653128345280",
+      "pending": 0,
+      "failed": null
+    },
+    {
+      "event": "original-queue-work",
+      "atNs": "126653128932429",
+      "pending": 0,
+      "failed": null
+    },
+    {
+      "event": "alarm-sink-received",
+      "atNs": "126654318522710",
+      "bytes": 425,
+      "bodySha256": "4d48b75b03d061df79c791eea2ead9c1e97812c6bea58c849c5ca5a95b900080",
+      "pendingAtReceive": 0,
+      "evaluatedAtReceive": 64
+    }
+  ],
+  "killRequest": {
+    "atNs": "126652965124750",
+    "pending": 54,
+    "evaluated": 10,
+    "signal": "SIGKILL",
+    "origin": "experiment-not-cleanup"
+  },
+  "failedAdditionalControl": {
+    "name": "background-local-hold-accepted-before-actual-exit",
+    "passed": false,
+    "backgroundOriginalFetchEnteredNs": "126652744668461",
+    "actualExitNs": "126652973465122",
+    "localHoldServerAcceptedNs": "126653073363393",
+    "interpretation": "hold服务端接收记录晚于实际退出，不能改时或借IPC冒服务端已接收；保留原partial和exit1。"
+  },
+  "rulesScope": {
+    "prepareCalls": 64,
+    "runCalls": 64,
+    "batches": 7,
+    "originalEligibilityChecked": 32,
+    "notCheckedForEvaluatorNotEligible": 32,
+    "firstBatchObserveReturn": true,
+    "lastBatchObserveReturn": false,
+    "formalModelOrStrategyChanged": false
+  },
+  "ttlReadback": {
+    "originalTtlMs": 86400000,
+    "virtualElapsedMs": 86400001,
+    "seedMode": "primary",
+    "archiveStatus": "admitted",
+    "receivedAt": 1793759400000,
+    "availableAt": 1793759400000,
+    "projectionMtimeMs": 1793759400000,
+    "projectionSha256": "794dbc8193c60864347d800499e44427104d77bab71dba6634c75c2892703a8d",
+    "cacheUnchanged": true,
+    "firstKnownAtScope": "artificial-original-receipt-only"
+  },
+  "permissions": {
+    "production": false,
+    "canTrade": false,
+    "canNotify": false,
+    "newAcquisition": 0,
+    "externalNotification": 0,
+    "trainingCalls": 0,
+    "newFees": 0
+  },
+  "uncovered": [
+    "真实市场、供应商许可或故障来源认证",
+    "正式全系统caller/所有策略同时运行与生产SLA",
+    "飞书或用户实际收达",
+    "后台hold服务端在退出前接收这一附加条件",
+    "真实生产崩溃根因与恢复",
+    "原04/09或其他编号整项验收"
+  ]
+}
