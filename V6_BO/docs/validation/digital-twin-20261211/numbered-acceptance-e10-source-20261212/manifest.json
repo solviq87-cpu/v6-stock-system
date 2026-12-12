@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+  "classification": "existing exact CI passing-line and original test-source archive; no tests or experiments run",
+  "members": [
+    {
+      "file": "passed-lines.txt.gz",
+      "source": "original saved passing-line extract, not a new test run",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "rawBytes": 1436961,
+      "rawSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13",
+      "sha256": "4b12b70a4e1c35205d7153e7b27c6e0ca61a8923834b53a283fe51cb904023a2"
+    },
+    {
+      "file": "decision-research-pipeline.test.js.gz",
+      "originalPath": "V6_BO/tests/decision-research-pipeline.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "rawBytes": 2332,
+      "rawSha256": "6292b460497538a2b956161d7c4329f135775d1c89e9de645d24c1fa03cc15d0",
+      "sha256": "6f594e569851e10674374544c52416674bd9354e3ef9d398fd8cafca0ece1a8a",
+      "currentSameAtAcceptance": true
+    },
+    {
+      "file": "backtest-event-frequency.test.js.gz",
+      "originalPath": "V6_BO/tests/backtest-event-frequency.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "rawBytes": 5913,
+      "rawSha256": "921e7f1fc36401bf0ae9908b2f3968321cd3a1ed1eca0021cac6c663b0a1e816",
+      "sha256": "1a91811c025ac99d30498504394a66cb5536f2dd2e0f13e2829feb942be852c2",
+      "currentSameAtAcceptance": true
+    },
+    {
+      "file": "factor-shadow-evolution.test.js.gz",
+      "originalPath": "V6_BO/tests/factor-shadow-evolution.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "rawBytes": 91877,
+      "rawSha256": "15355eefb5961dc4b083eed69653980658ecf844513dba184485805a7aa09ba0",
+      "sha256": "208c1c4d6a42ee32cd88a0686e85f44c197c3f4c3b81c0330bed83d7c52c0ca0",
+      "currentSameAtAcceptance": true
+    },
+    {
+      "file": "fayo-a-factor-learning-evidence.test.js.gz",
+      "originalPath": "V6_BO/tests/fayo-a-factor-learning-evidence.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "rawBytes": 6989,
+      "rawSha256": "685efaa3467e498e23197bbd80303c5801a115f06700e37dd2a37c70543f645c",
+      "sha256": "32adf76cb9e6d47f8d907083aec74f332a867398dc46634139d29423a74bbaf3",
+      "currentSameAtAcceptance": true
+    },
+    {
+      "file": "native-strategy-experiment-view.test.js.gz",
+      "originalPath": "V6_BO/tests/native-strategy-experiment-view.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "rawBytes": 14147,
+      "rawSha256": "2c9cc5724aaa46cd7d228c271af76c76083a54139c04c0541a172b4abcc81720",
+      "sha256": "b8d0189181cf4854e98d55a8dcfbfdd851f41ea42fe6a2fd4fa1e6fb59b37365",
+      "currentSameAtAcceptance": true
+    },
+    {
+      "file": "independent-strategy-attribution.test.js.gz",
+      "originalPath": "V6_BO/tests/independent-strategy-attribution.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "rawBytes": 13546,
+      "rawSha256": "ebe19f2f4f53673d45fcc7cfd8ba02cfc2774623e41d4ebf272f38b8f4dbbedc",
+      "sha256": "aab14ccb459840cd1b9a54f4c4ada034aa7886105b1d932669187fbb6285ff63",
+      "currentSameAtAcceptance": true
+    },
+    {
+      "file": "fayo-review-attention.test.js.gz",
+      "originalPath": "V6_BO/tests/fayo-review-attention.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "rawBytes": 3970,
+      "rawSha256": "94860a091acf184c96e9f1817dc821521603df945c430fabf4eadbb2403c2100",
+      "sha256": "a76c4127e560cfcb41f3fd72257591cade39869a801f6569ab211d684b0a5f2f",
+      "currentSameAtAcceptance": true
+    },
+    {
+      "file": "native-adaptive-adapter.test.js.gz",
+      "originalPath": "V6_BO/tests/native-adaptive-adapter.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "rawBytes": 5978,
+      "rawSha256": "3662a7d0a6c05a190def46946e8f22a80958c3d5dcec477686ee327f4f09058f",
+      "sha256": "a8c9c0292f69456c0ebf37405ac79222acd4385019c80703f15d66c7979d9a15",
+      "currentSameAtAcceptance": true
+    },
+    {
+      "file": "strategy-evidence-replay.test.js.gz",
+      "originalPath": "V6_BO/tests/strategy-evidence-replay.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "rawBytes": 8490,
+      "rawSha256": "c93390f310a8e3940b9f0015aa4ec976606118a1f352a54a1ee233c2343081fe",
+      "sha256": "ced0a67609232815096156a7983fcbacf7a340f22245e2a6979ee48902e88ff5",
+      "currentSameAtAcceptance": true
+    },
+    {
+      "file": "signal-condition-producers.test.js.gz",
+      "originalPath": "V6_BO/tests/signal-condition-producers.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "rawBytes": 21099,
+      "rawSha256": "2f87d287cb09b2f1c7b1cd7b99be9a6b93370402f3c72060738a1f09a6f01b0c",
+      "sha256": "9145a430416458d6721a896a1b063b3cdf7f7e6ae729695860b22cb997d78e8e",
+      "currentSameAtAcceptance": false
+    },
+    {
+      "file": "c-crowding-exit-research.test.js.gz",
+      "originalPath": "V6_BO/tests/c-crowding-exit-research.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "rawBytes": 11967,
+      "rawSha256": "1a49b6a540e87c92172b203330a2b462cdf61f2bd962c29bf3e33bc967b3467b",
+      "sha256": "d45a57af2bd6a2efdefabead6825da88f106cf74a84264b3103b42a6ed79144e",
+      "currentSameAtAcceptance": true
+    }
+  ],
+  "discoverySharedComments": [
+    {
+      "id": 7617497900,
+      "createdAt": "2026-12-11T10:30:14Z",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7617497900",
+      "bodySha256": "c9f28e8d69c77c4ce2c3e985a051fc7b12d0b6c61a7098b6e611d1609e688094"
+    },
+    {
+      "id": 7618420315,
+      "createdAt": "2026-12-11T11:05:52Z",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7618420315",
+      "bodySha256": "be41a1f1830af72f6e60200f52737a4165b9ac340e1cd7fce08fd64ce9dd203e"
+    }
+  ],
+  "note": "signal-condition-producers current helper differs by one sandbox require; frozen original snapshot retained, not claimed current byte tested under old SHA"
+}
