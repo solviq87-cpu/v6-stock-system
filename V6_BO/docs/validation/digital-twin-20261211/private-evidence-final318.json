@@ -1,0 +1,34 @@
+{
+  "kind": "owner-only incremental preservation verified",
+  "archiveBytes": 4316920,
+  "archiveMembers": 38,
+  "archiveSha256": "385096d47aef9ecf3e7b05d01142eb2a38828f4f3d6354ecd17e5b8a403c1637",
+  "sourceHead": "2c961aa87c2d418ec2f389012ad0e4af46afdb4f",
+  "sourceTree": "dc26e9d3918aff3d714fe3152ba8b847c2f9adc5",
+  "formalAcceptedAtCapture": {
+    "whole": 24,
+    "conditions": 280
+  },
+  "candidateAtCapture": {
+    "whole": 34,
+    "conditions": 318
+  },
+  "serviceSizeHashAccessAndFullPageReadbackVerified": true,
+  "previousArchivesPreserved": true,
+  "localAllMembersRoundTrip": true,
+  "losslessXzRecompression": true,
+  "tarStreamSha256": "31606b2970eb97d97f13f15f6b848c9b266b37fa8afe977cd2427f06ce6c51f8",
+  "bundlePrerequisites": [
+    "528b896e2dd475894f5a664794b5e42e581c54cb",
+    "b2e70b6cf60238a38cba906934ea1597dc237860",
+    "3cd4230c5de4cc2f796fb5853ba6854dd8c43c2c",
+    "d0004307a14bbe3d984f411a335168950806798e"
+  ],
+  "dependsOnPriorArchives": true,
+  "later321And1057MergeLogsNotIncluded": true,
+  "crossHostRestoreVerified": false,
+  "permanentHostingGuaranteed": false,
+  "newBusinessRuns": 0,
+  "productionActions": 0,
+  "newFees": false
+}
