@@ -24,8 +24,11 @@ function legacyBars(raw,receiptHash,knownAt){
  return payload.result.data.map(x=>({date:x.day,open:+x.open,high:+x.high,low:+x.low,close:+x.close,volume:+x.volume,knownAt}));
 }
 
-async function verifyHistoryReceipt(bytes){
- if(!Buffer.isBuffer(bytes)||!bytes.length||bytes.length>1024*1024)throw Error('日线原件大小无效');
+async function verifyHistoryReceipt(bytes,{maxBytes=1024*1024}={}){
+ // Existing archive/backfill callers retain 1MiB. The isolated daily-study
+ // reader can opt into its original, separately bounded 30MiB input policy.
+ if(!Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>30*1024*1024)throw Error('日线原件读取限额无效');
+ if(!Buffer.isBuffer(bytes)||!bytes.length||bytes.length>maxBytes)throw Error('日线原件大小无效');
  if(!Buffer.from(bytes.toString('utf8')).equals(bytes))throw Error('日线原件编码无效');
  const receiptHash=hash(bytes),r=JSON.parse(bytes),{stock,rawEvidence:e,provider,retrievedAt,provenance:p}=r;
  if(r.schemaVersion!==1||r.sourceTimestamp!==null||p?.sourceTimestamp!==null||r.status!=='observed-unverified'||r.source!==provider||stock?.source!==provider||

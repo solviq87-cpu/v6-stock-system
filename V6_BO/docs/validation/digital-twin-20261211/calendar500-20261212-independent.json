@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "mode": "independent official-clause extraction, calendar arithmetic and full-window aggregation",
+  "noticeClausesParsed": 13,
+  "calendarDays": 791,
+  "providedDates": 500,
+  "weeks": 106,
+  "months": 24,
+  "comparisons": 2331,
+  "differences": 0,
+  "calendarSha256": "25cecb3e5c35625a77740e800b2cb3e1eb01cd154767dcf661282ab8856d7ee5",
+  "resultSha256": "3978a376068a4edd6e8d42a0477594bed62ea199be9b5bf66cbca48cd37c863e",
+  "sourceInterpretationAndAuthenticityCertified": false,
+  "inherited2026OnlyCheckedForExactPreservation": true,
+  "pointInTimeOrExecutableReturnsCertified": false,
+  "newMarketAcquisitions": 0,
+  "newPriceLabelsComputed": 0
+}
