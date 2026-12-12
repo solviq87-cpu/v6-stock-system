@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls
+ok 1 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls
+  ---
+  duration_ms: 1319.317671
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1700.587274

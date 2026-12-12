@@ -47,3 +47,20 @@ test('consumer scopes overlap without inventing a veto or counting estimates as 
  x.rows.fundsCoverage.originalTimeKnownRows=1;
  assert.throws(()=>auditFundBatch(x),/回执冲突/);
 });
+test('pool handoff rejects stale three-row sums and cannot substitute a five-day snapshot',()=>{
+ const {inspectThreeSessionFunds}=require('../src/core/fund-history-cache');
+ const day='2026-12-11',asOf=Date.parse(day+'T16:00:00+08:00');
+ const row=(d,main)=>({date:'2026-12-'+d,main,source:'eastmoney',upstream:'eastmoney',
+  fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',retrievedAt:asOf,sourceTimestamp:null});
+ const query=rows=>inspectThreeSessionFunds({code:'600000',day,asOf,rows});
+ const stale=query(['08','09','10'].map(d=>({...row(d,100),retrievedAt:asOf-86400000})));
+ assert.equal(stale.status,'stale');assert.equal(stale.total,null);
+ assert.equal(query([{d5:99,retrievedAt:asOf-86400000,sourceTimestamp:null}]).status,'rejected');
+ assert.equal(query([]).status,'missing');
+ assert.equal(query([row('08',1),row('09',2),row('11',4)]).status,'incomplete');
+ assert.equal(query([row('09',1),row('10',2),{...row('11',3),retrievedAt:at}]).status,'unsettled');
+ const zero=query([row('09',1),row('10',0),row('11',-1)]);
+ assert.equal(zero.status,'historical-estimate');assert.equal(zero.total,0);
+ assert.deepEqual(zero.sourceTimes,[null,null,null]);assert.equal(zero.verifiedLive,false);
+ assert.equal(query([row('09',1),row('10',2),{...row('11',3),conflict:true}]).status,'rejected');
+});

@@ -55,3 +55,18 @@ node V6_BO/scripts/history-receipt-backfill.js /PRIVATE/history
 cd V6_BO
 node --test --test-reporter=tap tests/{history-receipt-*,dated-market-coverage,fund-batch-coverage,history-backfill-budget,fund-history-cache,em-funds-batch-recovery,market-feed-consensus,market-feed-input-integrity,quote-observation-view,e1-financial-raw-binding,shortline-minute-archive,news-evidence-journal,kline-source-continuity,public-stock-history,a-share-session-coverage,research-calendar-source,data-source-lineage,data-source-readiness-audit}.test.js
 ```
+
+## 精选池资金接线提醒
+
+原 server.js 的 fund3dOf 读取 S.fundDays 尾三行，空时取 S.flow5d.d5。对原 blob 提取 fundsNumber、fundsWindowSum、fund3dOf 在隔离 VM 核对。以 2026-12-11 为目标日，12 月 8、9、10 日各 100 的估算返回 300，另一次三日缺失、前日无原时点的 d5 为 99 时返回 99。见[合成反例](receipts-20261212/fund-window-before.json)。这个复现仅说明函数未检查目标日，不能据此推断线上受影响股数。
+
+给 C 的候选为原 fund-history-cache 导出的 inspectThreeSessionFunds({code,day,asOf,rows,calendarFile})。只有目标日及前两个真实交易日均有合格且收盘后取得的日记录，才给 historical-estimate。保留真实零和缺失原时点，其他状态不提供合计。五日和三日分开，不用成交量推算资金。接线时保留 status；直接把 rejected、conflict、stale 或 unsettled 映射为 null 会触发原量价分支的缺失放行。正式分支变更由 C 评审，本线未改变选股结果或阈值。
+
+[补充原生测试](receipts-20261212/fund-window-after.txt.gz) 覆盖新合同和原条件。与前批存在重叠，不相加。
+
+```bash
+cd V6_BO
+node --test tests/{fund-batch-coverage,fund-history-cache,signal-condition-producers}.test.js
+```
+
+[开发中全量](receipts-20261212/development-full.txt) 在 af27fd84 启动，过程中继续补代码，npm test 退出 0，15532 通过、0 失败、5 跳过。临时隔离补齐依赖后仅补跑原跳过项，[PowerShell 7.4.19 一项](receipts-20261212/powershell.tap)、[可选模型四项](receipts-20261212/models.tap) 均通过。未改项目依赖。两次记录分别保留，不能作为最终提交单次全量无跳过证明。
