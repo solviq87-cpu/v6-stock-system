@@ -1,0 +1,1005 @@
+{
+  "schemaVersion": 1,
+  "runId": "baseline",
+  "classification": "synthetic-real-component-five-fault-HTTP-worker-queue-disk-scan-study-not-production",
+  "exitCode": 0,
+  "timeout": false,
+  "elapsedSeconds": 4.733041389001301,
+  "postExitRusage": {
+    "maxRssKiB": 247492,
+    "userSeconds": 3.108533,
+    "systemSeconds": 1.036616
+  },
+  "actual": {
+    "schemaVersion": 1,
+    "classification": "one-five-fault-synthetic-component-combination-not-production",
+    "steps": [],
+    "startedAt": 1797082398297,
+    "helperSourceSha256": "c815d31a31ae22a06ad806ce2f4991d26cb126cf807bb520730b63b7addf5194",
+    "preloadOriginalSha256": "23c7b3a5cf2b7df32c3d82ff8fc12e562ec6a59852d219d1573d52314ec2eb10",
+    "preloadInjectedSha256": "87f67b3b2d13eab2195881cd8558f2683d6018ff99a43af4d0f99c58903dd275",
+    "patchEdits": [
+      {
+        "label": "disk-worker-only-fsync",
+        "beforeSha256": "aba3f6bceaacb5fa928e7a6b401279f93d7a3a2dcb1026239b555c43d4b6f286",
+        "afterSha256": "868e68b39a3e54a4e5a97b0cf9340ab5a5aedf3b57d32216639002a3b42d5313"
+      },
+      {
+        "label": "private-state",
+        "beforeSha256": "7bb16230bdef97455ba44f75e31cf05ea6aae67441ec210bcc237d759c4a5083",
+        "afterSha256": "d7a6a55192c0f1f035547537a5e2a3523ac4a95b40c6c26aa54eae5aa211fbb8"
+      },
+      {
+        "label": "real-cpu-start",
+        "beforeSha256": "4bb0c6ace6e211ba21f947ba485e4c50a6c07e5f3b40f64c131d1f9193408dcd",
+        "afterSha256": "3cf32a52a188b6e0da21b45be5805191a25c47c5c745e407080a201e37bb443a"
+      },
+      {
+        "label": "real-cpu-end",
+        "beforeSha256": "b2c3db85783551319cbab269d3b39ddba1a41746d64d609ef8b28e43e2aa1a22",
+        "afterSha256": "b531aa49ef306cb4353f357fd2133b6ac158539b50c0f57e45fb9356a4a4c670"
+      },
+      {
+        "label": "instrumentation-message-not-business-finish",
+        "beforeSha256": "80a76c9994d00c8595eb9a354c26a6463639d5398c1db55ce92700a797f9d367",
+        "afterSha256": "179b620bd4249fe83f6f780fd819a68232efe53a15bd08fd17904de9884159bb"
+      },
+      {
+        "label": "private-disk-dispatch",
+        "beforeSha256": "11b35f26049364de8f33a4e37a81ca50d9d845bbddf76c74bed1b2820ba4d2fd",
+        "afterSha256": "062a2c3aa4dae04b990e9db91f8038512bc9b95ee35c93d9615507341214d2ab"
+      },
+      {
+        "label": "five-private-state",
+        "beforeSha256": "7bb16230bdef97455ba44f75e31cf05ea6aae67441ec210bcc237d759c4a5083",
+        "afterSha256": "c63930dcdbdb7fd5c917584c8d007cf6e7719409ef1a104a7325ddf95a86095d"
+      },
+      {
+        "label": "five-original-scanner-and-workspace-tail",
+        "beforeSha256": "11b35f26049364de8f33a4e37a81ca50d9d845bbddf76c74bed1b2820ba4d2fd",
+        "afterSha256": "6b085ea3b0abde6f06eb2f59a3b69e56612db0ac78240239e01c2137d15b05fc"
+      }
+    ],
+    "serverSpawns": 1,
+    "preparationDiskJobs": 0,
+    "concurrentDiskAttempts": 0,
+    "factorWorkGroups": 0,
+    "riskHttpRequests": 0,
+    "newMarketResearch": 0,
+    "newAcquisitions": 0,
+    "newModelTraining": 0,
+    "realMessages": 0,
+    "realTrades": 0,
+    "productionOperations": 0,
+    "newFees": 0,
+    "preloadCopiedToFreshFixture": true,
+    "capture": {
+      "privateFiles": [
+        "server.stdout.raw",
+        "server.stderr.raw"
+      ],
+      "scope": "complete raw streams from actual spawn; helper last16KiB is not the evidence source"
+    },
+    "marketInput": {
+      "stocks": 600,
+      "barsPerStock": 61,
+      "up": 300,
+      "down": 300,
+      "constructedLastBarChange": "about+/-9%",
+      "source": "simulated",
+      "now": 1793775600000,
+      "inputSha256": "e4e32c3597a907d087fde0ec68b1b9d690245ad7a5c6b78e5e542f94be33ed47",
+      "historicalData": false
+    },
+    "notification": {
+      "before": {
+        "queued": 0,
+        "dropped": 0,
+        "retried": 0,
+        "guarded": 0,
+        "callbackErrors": 0,
+        "running": false
+      },
+      "afterEnqueue": {
+        "queued": 2,
+        "dropped": 0,
+        "retried": 0,
+        "guarded": 0,
+        "callbackErrors": 0,
+        "running": true
+      },
+      "after": {
+        "queued": 0,
+        "dropped": 0,
+        "retried": 0,
+        "guarded": 0,
+        "callbackErrors": 0,
+        "running": false
+      },
+      "callbacks": [
+        {
+          "event": "notification-callback",
+          "atNs": "110716617218327",
+          "id": 0,
+          "ok": false,
+          "info": "local synthetic recipient HTTP 400"
+        },
+        {
+          "event": "notification-callback",
+          "atNs": "110717862540195",
+          "id": 1,
+          "ok": true,
+          "info": "local synthetic recipient HTTP 200"
+        },
+        {
+          "event": "notification-callback",
+          "atNs": "110719107647917",
+          "id": 2,
+          "ok": true,
+          "info": "local synthetic recipient HTTP 200"
+        }
+      ],
+      "notifyAttempts": [
+        {
+          "startNs": "110716567830292",
+          "endNs": "110716616574015",
+          "status": 400,
+          "bodySha256": "b7984c41a10404dd82eb9de4a9e266bb9535a75e4b4d13c2f7dccd900622fa4e",
+          "startedNs": "110716567815981"
+        },
+        {
+          "startNs": "110717820411573",
+          "endNs": "110717862397801",
+          "status": 200,
+          "bodySha256": "7525b50d19779aaa1fe8e3cea5f477cd93c90b2d49f78fa83232a87d4ae0d683",
+          "startedNs": "110717820393005"
+        },
+        {
+          "startNs": "110719063455353",
+          "endNs": "110719107505165",
+          "status": 200,
+          "bodySha256": "7525b50d19779aaa1fe8e3cea5f477cd93c90b2d49f78fa83232a87d4ae0d683",
+          "startedNs": "110719063443295"
+        }
+      ],
+      "externalDeliveryConfirmed": false
+    },
+    "networkTransport": {
+      "startNs": "110716564592366",
+      "endNs": "110716596172051",
+      "status": 429,
+      "bodySha256": "9fbd750c6291c83f533fa9cbe1e76a6a3fe4d9f58ac17fa7e4c1cc38b17f252d"
+    },
+    "network": {
+      "event": "market-restriction-observed",
+      "atNs": "110716608451259",
+      "code": "MARKET_RESTRICTED",
+      "status": 429,
+      "resumeAt": 1797082460173,
+      "errorCode": "MARKET_RESTRICTED"
+    },
+    "noticeFailure": {
+      "event": "notification-callback",
+      "atNs": "110716617218327",
+      "id": 0,
+      "ok": false,
+      "info": "local synthetic recipient HTTP 400"
+    },
+    "scan": {
+      "kind": "scan-result",
+      "startNs": "110716562724255",
+      "endNs": "110718657979788",
+      "inputSha256": "e4e32c3597a907d087fde0ec68b1b9d690245ad7a5c6b78e5e542f94be33ed47",
+      "resultSha256": "10c6065fed863824e0d28d39cc7ada554371502ec4ecbb47e8eeb9548629ff5a",
+      "cpuTicks": 129,
+      "total": 600,
+      "eligible": 0,
+      "rejected": 0,
+      "simulated": 600,
+      "counts": {
+        "usable": 600,
+        "fresh": 600
+      },
+      "canTrade": false,
+      "synthetic": true
+    },
+    "backlog": {
+      "enqueuedNs": "110716618797952",
+      "overflowNs": "110716619663581",
+      "overflow": {
+        "ok": false,
+        "code": "WORKSPACE_BUSY"
+      },
+      "events": [
+        {
+          "id": 0,
+          "settledNs": "110717361339520",
+          "ok": true,
+          "code": null
+        },
+        {
+          "id": 1,
+          "settledNs": "110717656909534",
+          "ok": true,
+          "code": null
+        }
+      ],
+      "finishedNs": "110717656934010"
+    },
+    "disk": {
+      "startNs": "110716618744974",
+      "endNs": "110716974574892",
+      "ok": true,
+      "saved": 0,
+      "skipped": 1,
+      "skipOutcomes": [
+        {
+          "code": "600000",
+          "outcome": null,
+          "reason": "缓存证据无效或保存未确认，未回退现存档案"
+        }
+      ],
+      "trace": [
+        {
+          "event": "disk-worker-start",
+          "atNs": "110716768642573",
+          "pid": 382857,
+          "threadId": 3
+        },
+        {
+          "event": "synthetic-target-file-fsync-EIO",
+          "atNs": "110716959821345",
+          "pid": 382857,
+          "threadId": 3,
+          "targetLabel": "isolated-cache-temporary-file",
+          "scopeVerified": true,
+          "errnoLabel": "EIO"
+        }
+      ]
+    },
+    "cachePreserved": true,
+    "cacheNames": [
+      "600000.json"
+    ],
+    "budget": {
+      "before": {
+        "scope": "declared-worker-v8-old-generation-only",
+        "available": true,
+        "background": {
+          "maxWorkers": 2,
+          "maxOldGenerationSizeMb": 768,
+          "active": 0,
+          "declaredOldGenerationSizeMb": 0
+        },
+        "risk": {
+          "maxWorkers": 1,
+          "maxOldGenerationSizeMb": 128,
+          "active": 0,
+          "declaredOldGenerationSizeMb": 0
+        },
+        "jobs": [
+          {
+            "type": "research",
+            "active": 0,
+            "declaredOldGenerationSizeMb": 256,
+            "admitted": 0,
+            "rejected": 0
+          },
+          {
+            "type": "adaptive-research",
+            "active": 0,
+            "declaredOldGenerationSizeMb": 256,
+            "admitted": 0,
+            "rejected": 0
+          },
+          {
+            "type": "research-workspace",
+            "active": 0,
+            "declaredOldGenerationSizeMb": 384,
+            "admitted": 0,
+            "rejected": 0
+          },
+          {
+            "type": "stock-observation",
+            "active": 0,
+            "declaredOldGenerationSizeMb": 192,
+            "admitted": 0,
+            "rejected": 0
+          },
+          {
+            "type": "public-factor",
+            "active": 0,
+            "declaredOldGenerationSizeMb": 192,
+            "admitted": 0,
+            "rejected": 0
+          },
+          {
+            "type": "linked-intelligence",
+            "active": 0,
+            "declaredOldGenerationSizeMb": 192,
+            "admitted": 0,
+            "rejected": 0
+          },
+          {
+            "type": "learning-runtime",
+            "active": 0,
+            "declaredOldGenerationSizeMb": 192,
+            "admitted": 0,
+            "rejected": 0
+          },
+          {
+            "type": "decision-financial-cache",
+            "active": 0,
+            "declaredOldGenerationSizeMb": 192,
+            "admitted": 0,
+            "rejected": 0
+          },
+          {
+            "type": "release-provenance",
+            "active": 0,
+            "declaredOldGenerationSizeMb": 96,
+            "admitted": 0,
+            "rejected": 0
+          },
+          {
+            "type": "advanced-account-risk",
+            "active": 0,
+            "declaredOldGenerationSizeMb": 128,
+            "admitted": 0,
+            "rejected": 0
+          }
+        ],
+        "optionalAdmission": {
+          "status": "default",
+          "pausedKinds": [],
+          "scope": "process-start-optional-research-admission-only",
+          "existingLeasesCancelled": false,
+          "riskReservationChanged": false,
+          "restartRequiredToChange": true
+        },
+        "runtimeOptionalAdmission": {
+          "scope": "live-process-optional-research-admission-only",
+          "status": "default",
+          "pausedKinds": [],
+          "existingLeasesCancelled": false,
+          "riskReservationChanged": false,
+          "faults": [
+            {
+              "kind": "research",
+              "failures": 0,
+              "timeouts": 0,
+              "lastFaultAt": null
+            },
+            {
+              "kind": "adaptive-research",
+              "failures": 0,
+              "timeouts": 0,
+              "lastFaultAt": null
+            },
+            {
+              "kind": "research-workspace",
+              "failures": 0,
+              "timeouts": 0,
+              "lastFaultAt": null
+            },
+            {
+              "kind": "public-factor",
+              "failures": 0,
+              "timeouts": 0,
+              "lastFaultAt": null
+            },
+            {
+              "kind": "linked-intelligence",
+              "failures": 0,
+              "timeouts": 0,
+              "lastFaultAt": null
+            },
+            {
+              "kind": "learning-runtime",
+              "failures": 0,
+              "timeouts": 0,
+              "lastFaultAt": null
+            }
+          ]
+        },
+        "adaptiveAdmission": {
+          "enabled": false,
+          "mode": "disabled-or-unavailable",
+          "maxNewBackgroundWorkers": 2,
+          "localObservation": null,
+          "riskReservationChanged": false,
+          "hostCapacityCertified": false
+        }
+      },
+      "after": {
+        "scope": "declared-worker-v8-old-generation-only",
+        "available": true,
+        "background": {
+          "maxWorkers": 2,
+          "maxOldGenerationSizeMb": 768,
+          "active": 0,
+          "declaredOldGenerationSizeMb": 0
+        },
+        "risk": {
+          "maxWorkers": 1,
+          "maxOldGenerationSizeMb": 128,
+          "active": 0,
+          "declaredOldGenerationSizeMb": 0
+        },
+        "jobs": [
+          {
+            "type": "research",
+            "active": 0,
+            "declaredOldGenerationSizeMb": 256,
+            "admitted": 0,
+            "rejected": 0
+          },
+          {
+            "type": "adaptive-research",
+            "active": 0,
+            "declaredOldGenerationSizeMb": 256,
+            "admitted": 0,
+            "rejected": 0
+          },
+          {
+            "type": "research-workspace",
+            "active": 0,
+            "declaredOldGenerationSizeMb": 384,
+            "admitted": 4,
+            "rejected": 0
+          },
+          {
+            "type": "stock-observation",
+            "active": 0,
+            "declaredOldGenerationSizeMb": 192,
+            "admitted": 0,
+            "rejected": 0
+          },
+          {
+            "type": "public-factor",
+            "active": 0,
+            "declaredOldGenerationSizeMb": 192,
+            "admitted": 1,
+            "rejected": 0
+          },
+          {
+            "type": "linked-intelligence",
+            "active": 0,
+            "declaredOldGenerationSizeMb": 192,
+            "admitted": 0,
+            "rejected": 0
+          },
+          {
+            "type": "learning-runtime",
+            "active": 0,
+            "declaredOldGenerationSizeMb": 192,
+            "admitted": 0,
+            "rejected": 0
+          },
+          {
+            "type": "decision-financial-cache",
+            "active": 0,
+            "declaredOldGenerationSizeMb": 192,
+            "admitted": 0,
+            "rejected": 0
+          },
+          {
+            "type": "release-provenance",
+            "active": 0,
+            "declaredOldGenerationSizeMb": 96,
+            "admitted": 0,
+            "rejected": 0
+          },
+          {
+            "type": "advanced-account-risk",
+            "active": 0,
+            "declaredOldGenerationSizeMb": 128,
+            "admitted": 1,
+            "rejected": 0
+          }
+        ],
+        "optionalAdmission": {
+          "status": "default",
+          "pausedKinds": [],
+          "scope": "process-start-optional-research-admission-only",
+          "existingLeasesCancelled": false,
+          "riskReservationChanged": false,
+          "restartRequiredToChange": true
+        },
+        "runtimeOptionalAdmission": {
+          "scope": "live-process-optional-research-admission-only",
+          "status": "default",
+          "pausedKinds": [],
+          "existingLeasesCancelled": false,
+          "riskReservationChanged": false,
+          "faults": [
+            {
+              "kind": "research",
+              "failures": 0,
+              "timeouts": 0,
+              "lastFaultAt": null
+            },
+            {
+              "kind": "adaptive-research",
+              "failures": 0,
+              "timeouts": 0,
+              "lastFaultAt": null
+            },
+            {
+              "kind": "research-workspace",
+              "failures": 0,
+              "timeouts": 0,
+              "lastFaultAt": null
+            },
+            {
+              "kind": "public-factor",
+              "failures": 0,
+              "timeouts": 0,
+              "lastFaultAt": null
+            },
+            {
+              "kind": "linked-intelligence",
+              "failures": 0,
+              "timeouts": 0,
+              "lastFaultAt": null
+            },
+            {
+              "kind": "learning-runtime",
+              "failures": 0,
+              "timeouts": 0,
+              "lastFaultAt": null
+            }
+          ]
+        },
+        "adaptiveAdmission": {
+          "enabled": false,
+          "mode": "disabled-or-unavailable",
+          "maxNewBackgroundWorkers": 2,
+          "localObservation": null,
+          "riskReservationChanged": false,
+          "hostCapacityCertified": false
+        }
+      }
+    },
+    "risk": {
+      "startNs": "110716617327348",
+      "endNs": "110717100942983",
+      "httpStatus": 200,
+      "bodyOk": true,
+      "advancedStatus": "observed",
+      "canTrade": false,
+      "writesAccount": false
+    },
+    "cooldownProbe": {
+      "code": "MARKET_RESTRICTED",
+      "status": 429,
+      "atNs": "110719114616403",
+      "transportCalls": 0
+    },
+    "governorStats": {
+      "state": {
+        "provider": "other",
+        "active": 0,
+        "queued": 0,
+        "cooldownUntil": 1797082460173,
+        "cooldownLeftMs": 57482,
+        "restrictionStatus": 429,
+        "restrictionOrigin": "provider-response",
+        "responses403": 0,
+        "responses429": 1,
+        "lastStartAt": 1797082400141,
+        "stateUnavailable": false
+      },
+      "measure": {
+        "scope": "this-governor-instance-since-start",
+        "observationId": "04a130e721310bc67c7f8c85",
+        "provider": "other",
+        "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+        "submitted": 2,
+        "dispatched": 1,
+        "queued": 0,
+        "rejectedBeforeStart": 1,
+        "rejectedAfterStart": 1,
+        "cooldownRejected": 2,
+        "stateRejected": 0,
+        "queueRejected": 0,
+        "transports": {
+          "node-https": {
+            "attempts": 0,
+            "responses": 0,
+            "completedTasks": 0,
+            "rejectedTasks": 0
+          },
+          "curl": {
+            "attempts": 0,
+            "responses": 0,
+            "completedTasks": 0,
+            "rejectedTasks": 0
+          }
+        },
+        "unobservedDispatches": 1,
+        "observedConsumers": [
+          "em.nodeGetBytes",
+          "em.curlGet"
+        ],
+        "businessSuccessObserved": false,
+        "crossProcessStartBudget": false,
+        "providerEntitlementVerified": false
+      },
+      "customLoopbackHttpNotARegisteredNodeHttpsConsumer": true
+    },
+    "trace": [
+      {
+        "event": "transport-start",
+        "atNs": "110716564592366",
+        "route": "/synthetic-market"
+      },
+      {
+        "event": "notification-send-start",
+        "atNs": "110716567815981",
+        "bodySha256": "7bbaefda2530a661f069d101ede655cfb21d21d14c0248667d7a4a74b3bbb504"
+      },
+      {
+        "event": "transport-start",
+        "atNs": "110716567830292",
+        "route": "/synthetic-notice"
+      },
+      {
+        "event": "loopback-request",
+        "atNs": "110716573602513",
+        "route": "synthetic-market",
+        "status": 429,
+        "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "event": "loopback-request",
+        "atNs": "110716574066329",
+        "route": "synthetic-notice",
+        "status": 400,
+        "bodySha256": "7bbaefda2530a661f069d101ede655cfb21d21d14c0248667d7a4a74b3bbb504"
+      },
+      {
+        "event": "loopback-response",
+        "atNs": "110716595309516",
+        "status": 429,
+        "route": "synthetic-market"
+      },
+      {
+        "event": "market-restriction-observed",
+        "atNs": "110716608451259",
+        "code": "MARKET_RESTRICTED",
+        "status": 429,
+        "resumeAt": 1797082460173
+      },
+      {
+        "event": "loopback-response",
+        "atNs": "110716616264798",
+        "status": 400,
+        "route": "synthetic-notice"
+      },
+      {
+        "event": "notification-callback",
+        "atNs": "110716617218327",
+        "id": 0,
+        "ok": false,
+        "info": "local synthetic recipient HTTP 400"
+      },
+      {
+        "event": "notification-send-start",
+        "atNs": "110717820393005",
+        "bodySha256": "45bb8dee4d710c5dcee4db6ff2e7415a39130196c9f5b5d0159da8f90342c0aa"
+      },
+      {
+        "event": "transport-start",
+        "atNs": "110717820411573",
+        "route": "/synthetic-notice"
+      },
+      {
+        "event": "loopback-request",
+        "atNs": "110717821817051",
+        "route": "synthetic-notice",
+        "status": 200,
+        "bodySha256": "45bb8dee4d710c5dcee4db6ff2e7415a39130196c9f5b5d0159da8f90342c0aa"
+      },
+      {
+        "event": "loopback-response",
+        "atNs": "110717861717801",
+        "status": 200,
+        "route": "synthetic-notice"
+      },
+      {
+        "event": "notification-callback",
+        "atNs": "110717862540195",
+        "id": 1,
+        "ok": true,
+        "info": "local synthetic recipient HTTP 200"
+      },
+      {
+        "event": "notification-send-start",
+        "atNs": "110719063443295",
+        "bodySha256": "080092293bba87ccb331cbacf2cc7793b09d428520e8154d12b3b78632ad346b"
+      },
+      {
+        "event": "transport-start",
+        "atNs": "110719063455353",
+        "route": "/synthetic-notice"
+      },
+      {
+        "event": "loopback-request",
+        "atNs": "110719064686754",
+        "route": "synthetic-notice",
+        "status": 200,
+        "bodySha256": "080092293bba87ccb331cbacf2cc7793b09d428520e8154d12b3b78632ad346b"
+      },
+      {
+        "event": "loopback-response",
+        "atNs": "110719104694078",
+        "status": 200,
+        "route": "synthetic-notice"
+      },
+      {
+        "event": "notification-callback",
+        "atNs": "110719107647917",
+        "id": 2,
+        "ok": true,
+        "info": "local synthetic recipient HTTP 200"
+      }
+    ],
+    "networkFaultWindow": {
+      "startNs": "110716608451259",
+      "endNs": "110719115170593",
+      "meaning": "actual429 caused original persisted60000ms cooldown; no virtual clock advance/recovery attempted"
+    },
+    "overlap": {
+      "storageFaultInsideActualExtremeScan": true,
+      "storageFaultAfterActual429BeforeCooldownProbe": true,
+      "storageFaultWhileActualWorkspaceTasksPending": true,
+      "storageFaultAfterNotificationFailureBeforeFirstRecovery": true,
+      "storageFaultInsideRiskHttp": true
+    },
+    "criteria": {
+      "actualOriginalScan": true,
+      "actualNetworkRestriction": true,
+      "actualTaskBacklog": true,
+      "actualStorageFailure": true,
+      "actualNotificationFailure": true,
+      "coreRiskAvailable": true,
+      "allLeasesReleased": true,
+      "fiveConditionsOverlap": true,
+      "rssGuardNotTriggered": true
+    },
+    "state": "passed-limited-five-fault-overlap",
+    "completeFiveFaultGroup": true,
+    "privateExecutableBytesUnchanged": true,
+    "serverExit": {
+      "code": null,
+      "signal": "SIGKILL",
+      "atNs": "110719202649895",
+      "meaning": "original fixture cleanup may SIGKILL this isolated service; not a simulated production crash"
+    },
+    "originalHelperCleanupAndSourceInventoryPassed": true,
+    "rss": {
+      "sampleCount": 338,
+      "maximumSampledKiB": 247604,
+      "stopThresholdKiB": 524288,
+      "triggered": false,
+      "scope": "sampled full-server process including worker threads; not hard RSS limit or host peak"
+    },
+    "fullPrivateLogs": [
+      {
+        "stream": "stdout",
+        "sha256": "010ccb705db08c3126dc81ca18abf1d3f8f917161a1630167577626ae9d62c30",
+        "bytes": 340,
+        "ino": 178738,
+        "mode": 384
+      },
+      {
+        "stream": "stderr",
+        "sha256": "e0ae78f90b67b23992798a0bebf44187b9b6f31aa2d2f10f07fc7155a799c8db",
+        "bytes": 230,
+        "ino": 178739,
+        "mode": 384
+      }
+    ],
+    "finishedAt": 1797082402845,
+    "rawLogsPubliclyRepublished": false,
+    "oldB31BenchmarkCalled": false
+  },
+  "parseError": null,
+  "stdout": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline.stdout.log",
+    "bytes": 15619,
+    "sha256": "6ffc54c93b1b6ba4deda1bae0e7724fab08d66fd6afac77678d11a62381598f9"
+  },
+  "stderr": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "sourceFilesUnchanged": true,
+  "privateArchive": {
+    "localOnly": true,
+    "published": false,
+    "files": [
+      {
+        "name": "backlog.private.json",
+        "bytes": 399,
+        "sha256": "fd1c1f5943dd0812d539a5dfe64bcbbf68d42be51e709b8ca6ad759ffa524e87",
+        "mode": 384
+      },
+      {
+        "name": "budget.after.private.json",
+        "bytes": 4266,
+        "sha256": "cba465863055cd1275e5ba4ab3c41e83751112b4f7e73316472f6d28e76f99c2",
+        "mode": 384
+      },
+      {
+        "name": "budget.before.private.json",
+        "bytes": 4258,
+        "sha256": "49db8afe4ce8e81c0ca44b53277de595c90ed8271cfae740f07a4ebe2df9b429",
+        "mode": 384
+      },
+      {
+        "name": "cache.after.raw",
+        "bytes": 3305,
+        "sha256": "1562bb3e28a094eae7ffd58109ec7d23d960832114ad0da6c3815cd159e4156e",
+        "mode": 384
+      },
+      {
+        "name": "cache.before.raw",
+        "bytes": 3305,
+        "sha256": "1562bb3e28a094eae7ffd58109ec7d23d960832114ad0da6c3815cd159e4156e",
+        "mode": 384
+      },
+      {
+        "name": "children.ndjson",
+        "bytes": 178,
+        "sha256": "4a3f1426b83e8a24eb596b992278d36c05825979b2ea2f85c8050ce66c1eca4c",
+        "mode": 384
+      },
+      {
+        "name": "disk.attempt.private.json",
+        "bytes": 4476,
+        "sha256": "a3cdf7977ac66f61faf93fc887a3c4e2c5936e5c774e83a793c85d3753c4ad55",
+        "mode": 384
+      },
+      {
+        "name": "disk.preparation.private.json",
+        "bytes": 4167,
+        "sha256": "4f095d05a44ae058b7cdde75b7ee21b81f21e1fd620179cd9ae4455cf856faff",
+        "mode": 384
+      },
+      {
+        "name": "disk.trace.raw",
+        "bytes": 262,
+        "sha256": "1952e1114268c2daf9ca71adbd50f7b0a1c01c172bed006da200faf4a19e3aa9",
+        "mode": 384
+      },
+      {
+        "name": "governor/cooldown.json",
+        "bytes": 104,
+        "sha256": "8e3b70bc30de97f2c82aea8933df98e8a988f3e31abb7ceb631283a3af4f6494",
+        "mode": 384
+      },
+      {
+        "name": "isolation-violations.raw",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "mode": 384
+      },
+      {
+        "name": "local-fault-trace.private.json",
+        "bytes": 2893,
+        "sha256": "dd1a6e1e1b507841319230270c83385b5ddaae8b3238c700c9477187378689c7",
+        "mode": 384
+      },
+      {
+        "name": "namespace.json",
+        "bytes": 325,
+        "sha256": "bab47544b73fb960adc3d05d0fa798e2da3e43113a0636dc33565cafc76ac623",
+        "mode": 384
+      },
+      {
+        "name": "preload.edits.json",
+        "bytes": 9593,
+        "sha256": "a65abff8b1e724e2e324ce1861fb7449aab82b7739c7792b43c3e6c5dbb568b9",
+        "mode": 384
+      },
+      {
+        "name": "preload.injected.cjs",
+        "bytes": 15004,
+        "sha256": "87f67b3b2d13eab2195881cd8558f2683d6018ff99a43af4d0f99c58903dd275",
+        "mode": 384
+      },
+      {
+        "name": "preload.original.cjs",
+        "bytes": 7242,
+        "sha256": "23c7b3a5cf2b7df32c3d82ff8fc12e562ec6a59852d219d1573d52314ec2eb10",
+        "mode": 384
+      },
+      {
+        "name": "private-code-before-start.json",
+        "bytes": 280215,
+        "sha256": "c3f7a0622f1afc9f2c2a0c141431ed00a4604fb28ec8bf377324c7c74854bc2a",
+        "mode": 384
+      },
+      {
+        "name": "private-isolation-guard.cjs",
+        "bytes": 3172,
+        "sha256": "386ec011c683443a9b498981f485e040d7477fab6e8efac0c37f82a145d3bcb3",
+        "mode": 384
+      },
+      {
+        "name": "recovery.json",
+        "bytes": 183,
+        "sha256": "662c8c3ed3c65c3522b460d49a926958b16074baf50bb9d3c24bfa994d7237fd",
+        "mode": 384
+      },
+      {
+        "name": "risk.http.private.json",
+        "bytes": 27695,
+        "sha256": "df024fc71a7cee53fe0a092ef20725b6152f072553632277ce05b53a9bb8bec1",
+        "mode": 384
+      },
+      {
+        "name": "rss.samples.private.json",
+        "bytes": 20566,
+        "sha256": "c061fd8c633dc368b0678256ccebf3658d4da365ba452f2e6b68e59986f82ab9",
+        "mode": 384
+      },
+      {
+        "name": "scan.full.synthetic.raw.json",
+        "bytes": 9307253,
+        "sha256": "10c6065fed863824e0d28d39cc7ada554371502ec4ecbb47e8eeb9548629ff5a",
+        "mode": 384
+      },
+      {
+        "name": "scan.summary.private.json",
+        "bytes": 447,
+        "sha256": "57e9be826d07a585b24da8075f3b188acf4e556e50960868319d02016295049b",
+        "mode": 384
+      },
+      {
+        "name": "server.stderr.raw",
+        "bytes": 230,
+        "sha256": "e0ae78f90b67b23992798a0bebf44187b9b6f31aa2d2f10f07fc7155a799c8db",
+        "mode": 384
+      },
+      {
+        "name": "server.stdout.raw",
+        "bytes": 340,
+        "sha256": "010ccb705db08c3126dc81ca18abf1d3f8f917161a1630167577626ae9d62c30",
+        "mode": 384
+      },
+      {
+        "name": "source-code-before.json",
+        "bytes": 446592,
+        "sha256": "2815e10e5296adb15dd01670daffb799846f2cccdafedfd67570e5b417421f14",
+        "mode": 384
+      },
+      {
+        "name": "state.after.private.json",
+        "bytes": 4277,
+        "sha256": "6a5e13c1fcbe5c8754211386bb3c13c5d7baa163c5dca8d34ad34bc9eb5c8153",
+        "mode": 384
+      },
+      {
+        "name": "synthetic-market-input.raw.json",
+        "bytes": 8836107,
+        "sha256": "0f692cb43942b2a444e8f4e7580434a302a54595a3ac5b328a29cf55bebcefbf",
+        "mode": 384
+      }
+    ]
+  },
+  "ownedServiceCleanup": [
+    {
+      "pid": 382857,
+      "state": "already-gone"
+    }
+  ],
+  "businessGroupRetries": 0,
+  "realMarketSamples": 0,
+  "realTradeOrNotification": 0,
+  "productionOperations": 0,
+  "newFees": 0
+}

@@ -1,0 +1,55 @@
+{
+  "classification": "explanation-only-review-revision-no-business-rerun",
+  "reason": "independent read-only reviewer located inherited initial counters not updated by new driver; current explanation now explicitly distinguishes them from actual receipts",
+  "preservedV1": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-explanation.py.v1.gz",
+      "sha256": "5a4d9148339fbffeb172d4248db6c7b1c278fee322b2ef9eb5edbd5432d7f1e2",
+      "uncompressedSha256": "2e0392527e4d593ae47808a5d09e702b1152193cc2fe088ccdc3b2d346ceaebc",
+      "uncompressedBytes": 10423
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/FIVE_FAULT_BASELINE.md.v1.gz",
+      "sha256": "8a8e621c7eae84528b4f2975d8bafd7d1fa8d96ba6675f17a34b0a2752f6ced8",
+      "uncompressedSha256": "72ebed64be8de990a44ffb3b83119d06f9c00a2b117199da951b813d4c4d8222",
+      "uncompressedBytes": 6503
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-publication.json.v1.gz",
+      "sha256": "98034fbf9d2608494f0a9eca8696d7d3312d08be341e08bd2bc43932b339f5cd",
+      "uncompressedSha256": "bac25dd0186ac7ffeb79b4bfbe26e5487aa9d1b62aa37631476179990deb82bc",
+      "uncompressedBytes": 4749
+    }
+  ],
+  "runtimePlanResultReceiptOrToolsChanged": false,
+  "newBusinessRuns": 0,
+  "preservedV2": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-explanation.py.v2.gz",
+      "sha256": "df2e70864e064154de901eecc60f312bd6b7a56bcb66cf6466b77b02e577b5ce",
+      "uncompressedSha256": "451a5044d9f4d75300852dc206a7370736e1b3206785be51761426d3f991a485",
+      "uncompressedBytes": 11269
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/FIVE_FAULT_BASELINE.md.v2.gz",
+      "sha256": "b8a9fd7d3484a2f0de9567ab2fe5a0a689d176248f5224bcd35667823eed39eb",
+      "uncompressedSha256": "09810dc0e2d234fc618edf078889bb092b62854aa163b1f4a855b59b224acd17",
+      "uncompressedBytes": 7023
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-publication.json.v2.gz",
+      "sha256": "be4de6b0613fb3d005a5fb0eed47469a7daab10543af406d344c8acda31d59a5",
+      "uncompressedSha256": "7d092f9b2276d5a8a775cdd7995a84477a59601609254e8bc4cdbea5cbb15d31",
+      "uncompressedBytes": 5108
+    }
+  ],
+  "additionalClarification": "elapsedSeconds includes post-exit source/private-file hash collection; preserve it as outer measured span, not precise child lifetime. Raw hrtime scan/events remain unchanged.",
+  "renderMaintenanceFailure": {
+    "kind": "ValueError",
+    "stage": "post-experiment pure render command",
+    "message": "relative Path passed to ident expecting repo-absolute Path",
+    "source": "actual command exception; this metadata is a transcription, not raw stderr log",
+    "businessRuns": 0,
+    "fix": "resolved the render command Path; original runtime artifacts unchanged"
+  }
+}
