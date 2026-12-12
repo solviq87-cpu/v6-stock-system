@@ -77,3 +77,19 @@ test('the editor scan result distinguishes original three-day, five-day, missing
  assert.equal(display(receipt(zero,'not-scored')),null);
  assert.equal(display(receipt(null)),null);
 });
+test('last resort rejects invalid funds and both bazi vetoes before ranking without shortening scan coverage',()=>{
+ const start=source.indexOf('  const baziBlocked = c =>');
+ const end=source.indexOf('  const baziKicked =',start);
+ assert.ok(start>0&&end>start);
+ const eligible=Array.from({length:21},(_,score)=>({score,bazi:{stage:'启动位'},poolFunds:{blocked:false}}));
+ const excluded=[{score:30,poolFunds:{blocked:true},bazi:{stage:'启动位'}},
+  {score:31,poolFunds:{blocked:false},bazi:{stage:'高位加速'}},
+  {score:32,poolFunds:{blocked:false}},{score:33,bazi:{stage:'启动位'},selectionEvidenceStatus:'incomplete',poolFunds:{blocked:false}}];
+ for(const scored of [[...eligible,...excluded],excluded]){
+  const original=scored.slice();
+  const c=vm.createContext({scored,picked:[],fund3dOf:r=>r.poolFunds,byFinal:(a,b)=>b.score-a.score,console:{log(){}}});
+  vm.runInContext(source.slice(start,end),c);
+  assert.deepEqual(Array.from(c.picked),scored===excluded?[]:eligible.slice(1).reverse());
+  assert.deepEqual(scored,original);
+ }
+});

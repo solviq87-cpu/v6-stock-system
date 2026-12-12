@@ -5725,7 +5725,12 @@ async function rebuildPool({follow = false} = {}) {
     // ⛔ 降级退路也要走同一把尺子（byFinal），否则 slice(0,20) 截的不是同一套顺序
     // ⛔ 这条退路是全场最后一道防线（正常路径无人达标时才启用），此时**绝不能**再放进
     //    没被闸门审过的票 —— 否则行情越差、闸门越该起作用，池子里却全是判不了的那批。
-    const safe = scored.filter(c => !fund3dOf(c).blocked && !baziBlocked(c) && !baziUnknown(c)).sort(byFinal).slice(0, 20);
+    // 先拒绝资金证据冲突的候选，再从合格集合执行原八字退路。不能在截取之后才剔除。
+    function rankFallback(scored) {
+      const safe = scored.filter(c => !baziBlocked(c) && !baziUnknown(c)).sort(byFinal).slice(0, 20);
+      return safe;
+    }
+    const safe = rankFallback(scored.filter(c => !fund3dOf(c).blocked));
     if (safe.length) {
       picked = safe;
       console.log(`[pool] 资金门槛无人达标，退回"已过八字闸门的次优票" ${safe.length} 只`);
