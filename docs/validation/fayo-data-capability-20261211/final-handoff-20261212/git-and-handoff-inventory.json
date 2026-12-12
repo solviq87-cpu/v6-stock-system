@@ -1,0 +1,88 @@
+{
+  "auditedDev": "3cd4230c5de4cc2f796fb5853ba6854dd8c43c2c",
+  "prs": [
+    {
+      "pr": 999,
+      "head": "cbb1380699681ea5aeb6a1e206589bb12abcc2f6",
+      "merge": "e70cb83f50765d8e75985a58da15486a21d502a4",
+      "githubState": "closed-merged",
+      "headIsAncestorOfAuditedDev": true
+    },
+    {
+      "pr": 1036,
+      "head": "6bb9be383d91eede22cbdfd6eb59917defa21c90",
+      "merge": "04f847bea93756e1f1771757c261cde6c0546ee6",
+      "githubState": "closed-merged",
+      "headIsAncestorOfAuditedDev": true
+    },
+    {
+      "pr": 1043,
+      "head": "d2bf9f0ae11e3569a50bbad0cf5a06a9bdc6fb18",
+      "merge": "5d183adc0638ee16299c94e37130323567a27bc2",
+      "githubState": "closed-merged",
+      "headIsAncestorOfAuditedDev": true
+    },
+    {
+      "pr": 1044,
+      "head": "ab4fe15bea8fc3420f208d6a605aa2227ecdf105",
+      "merge": "d2bf9f0ae11e3569a50bbad0cf5a06a9bdc6fb18",
+      "githubState": "closed-merged",
+      "headIsAncestorOfAuditedDev": true
+    },
+    {
+      "pr": 1046,
+      "head": "b9dc320f2f7bd142c20f55bda222edf75cfbff0d",
+      "merge": "83a75c22fc7529e9179c5040aaad6d8bc79a2379",
+      "githubState": "closed-merged",
+      "headIsAncestorOfAuditedDev": true
+    }
+  ],
+  "branches": [
+    {
+      "ref": "research/fayo-data-archives-20261212",
+      "sha": "6bb9be383d91eede22cbdfd6eb59917defa21c90",
+      "ancestor": true,
+      "retained": true
+    },
+    {
+      "ref": "research/fayo-data-continuity-20261212",
+      "sha": "d2bf9f0ae11e3569a50bbad0cf5a06a9bdc6fb18",
+      "ancestor": true,
+      "retained": true
+    },
+    {
+      "ref": "research/fayo-daily-cache-audit-20261212",
+      "sha": "ab4fe15bea8fc3420f208d6a605aa2227ecdf105",
+      "ancestor": true,
+      "retained": true
+    },
+    {
+      "ref": "research/fayo-real-source-intake-20261212",
+      "sha": "b9dc320f2f7bd142c20f55bda222edf75cfbff0d",
+      "ancestor": true,
+      "retained": true
+    },
+    {
+      "ref": "origin/research/fayo-data-capability-20261211",
+      "sha": "cbb1380699681ea5aeb6a1e206589bb12abcc2f6",
+      "ancestor": true,
+      "retained": true
+    },
+    {
+      "ref": "origin/research/fayo-data-archives-20261212-smoke",
+      "sha": "f106b8557bf9a2d6cee70ecf45d0bc66c4201e5e",
+      "ancestor": true,
+      "retained": true
+    }
+  ],
+  "uncommittedFunctionalChangesAtAuditStart": 0,
+  "unmergedFunctionalPRs": 0,
+  "ownBackgroundCollectorProcesses": [],
+  "handoffArchiveBranch": "archive/fayo-data-final-20261212",
+  "archiveBranchContainsOnlyHandoffMaterials": true,
+  "newFunctionalWork": false,
+  "productionOperations": false,
+  "newFees": false,
+  "privateBackupPath": "/workspace/shared/downloads/fayo-data-final-20261212/all-scratch-private.tar.gz",
+  "productionDeploymentAndFinalAcceptance": "not claimed; delegated to named original owner threads"
+}
