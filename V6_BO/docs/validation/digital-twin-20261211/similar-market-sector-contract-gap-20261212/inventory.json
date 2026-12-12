@@ -1,0 +1,401 @@
+{
+  "schemaVersion": 1,
+  "classification": "original-47b-47c-read-only-contract-inventory-no-new-acceptance",
+  "readAt": "2026-12-12T19:07:46.466902+00:00",
+  "readAtCommit": "3bce0757e6c6bfa53ab50efdb1a5333ae833661b",
+  "originalConditions": [
+    {
+      "id": "47.b",
+      "requirement": "研究市场相似场景",
+      "acceptedByThisInventory": false
+    },
+    {
+      "id": "47.c",
+      "requirement": "研究板块相似场景",
+      "acceptedByThisInventory": false
+    }
+  ],
+  "scope": {
+    "canonicalChanged": false,
+    "coreChanged": false,
+    "oldResultsChanged": false,
+    "oldExperimentsOrTestsExecuted": 0,
+    "newBusinessOrStatisticsExecuted": 0,
+    "newExporterBuilt": false,
+    "newEngineBuilt": false,
+    "newFees": 0,
+    "productionChanged": false
+  },
+  "existingExport": {
+    "name": "workspaceView(root,query,options) + exportResearch(view)",
+    "newFrameExporterNeeded": false,
+    "route": "GET /api/research/workspace?symbol=<original-stock>&runId=<event-hash>&asOf=<cutoff>&export=1",
+    "authorization": "原editor/既有查询参数与bounded worker；本盘点不调用HTTP或worker",
+    "mapping": {
+      "viewCutoff": "export.asOf",
+      "sourceRunIdAndEventHash": "export.run.id = selected analysis event.hash",
+      "sourceSequence": "export.run.sequence",
+      "journalReceiptTime": "export.run.recordedAt",
+      "analysisObservationTime": "export.run.asOf",
+      "rawNormalizedLinkage": "export.run.context.marketLinkageEvidence",
+      "providerAndBasis": "export.run.provider / export.run.priceBasis",
+      "classificationVersion": "export.run.context.marketLinkageEvidence.classification.version",
+      "boardIdentity": "boards[].code / category / name",
+      "originalMembers": "boards[].members",
+      "membershipTiming": "boards[].membersKnownAt / membersEffectiveAt",
+      "declaredLinkageTime": "marketLinkageEvidence.knownAt / window / benchmark.knownAt / boards[].knownAt"
+    },
+    "memberVersionBoundary": "不存在专名memberVersion字段；分类version、冻结成员值/时钟与完整event hash共同保留身份，不补造版本。",
+    "selectedScopeBoundary": "单次export保完整selected run，不是全部analysis journal raw打包；runs分页和runId可按原接口逐一重读；store.readEvents/readEventReceipt已有严格链/asOf读取。timeline是展示摘要，不冒全部历史原件。",
+    "proofLevel": "字段透传来自固定源码；原12830/12864确实执行read/export/restart或overview导出，但本轮未见其逐一断言marketLinkage所有成员字段，不能冒新增全字段动态复验。"
+  },
+  "stockOnlyBoundary": {
+    "currentParserAccepts": [
+      "stock",
+      "index",
+      "sector"
+    ],
+    "parserMeaning": "index/sector可真实导入上下文；未自动成为相似查询对象",
+    "observationGuard": "if ((series[0].role && series[0].role !== 'stock') || ...) continue",
+    "candidateEnumeration": "similarCases candidates originate from observations(state, point, {causal:true,...})",
+    "queryAndOutcomes": "target/observations用stock code/id/date/features，后效为该stock的1/3/5/10期OHLC标签",
+    "dimensions": {
+      "base": [
+        "shape",
+        "volume",
+        "turnover",
+        "indexTrend",
+        "themeCycle"
+      ],
+      "optional": [
+        "position",
+        "amountState",
+        "relativeStrength",
+        "auctionState",
+        "intradayState",
+        "knownNews"
+      ]
+    },
+    "prohibitedSubstitutions": [
+      "把600000或指数000001改名作市场实体",
+      "把sector代号改成stock绕过role守卫",
+      "把个股11维中的indexTrend/themeCycle上下文当market案例",
+      "把外输regime条件分组当市场相似分类"
+    ],
+    "publicCoreMatcherBodyEqual": true,
+    "matcherBodySha256": "bc1b6c33c6501416af6e3a363dabdf8ada8e4e0f6e8a7e27e58eef3c93940503",
+    "versionBoundary": "当前backend已使用core/shortline，旧e10没有该core path；旧CI仅证明固定e10 public实现，不认证当前core完整依赖闭包已重跑。"
+  },
+  "existingHistoricalMethods": {
+    "workspaceCall": "workspaceView -> buildMarketSectorStockLinkage -> enrichMarketLinkageHistory",
+    "carrier": "analysis.context.marketLinkageEvidence，已有真实board identity；不是只有stock字段可存板块",
+    "clockGuards": [
+      "asOf/recordedAt/sequence均不得越过所选封存截点",
+      "逐日选最新可用修订，不挑旧有利版本",
+      "同provider/priceBasis/连续6给定sessions覆盖5收益窗",
+      "classification.version及成员/有效与首知时间一致",
+      "五日同成员群及缺项/覆盖不足保unknown"
+    ],
+    "actualOutputs": "五日同群相对强弱、前后排位/迁移、lag与限定行业比较；不是跨历史相似neighbours/后效检索",
+    "fixtureLimits": "已过方法均为原合成控制；不认证真实供应商资料、长期市场/行业历史覆盖。"
+  },
+  "missingNativeSimilarityContract": {
+    "status": "not-located-in-the-targeted-original-entrypoints",
+    "nativeMarketSimilarityQuery": false,
+    "nativeBoardSimilarityQuery": false,
+    "currentEvolution": "selectedCode -> stock observation -> similarCases",
+    "currentG17": "similarSamples(symbol,runId,asOf)目前是同策略版本/条件状态签名/regime/来源的早期描述分组，similarCases.pending-integration仍明示；不是五维相似匹配",
+    "missing": [
+      "原相似引擎market/board查询与候选实体身份合同",
+      "真实market/board观测到五维/扩展特征的定义与原样映射",
+      "实体对应成熟/未成熟1/3/5/10期后效、availableAt与版本合同",
+      "复用现有journal/export输入到上述原engine API的DTL调用入口"
+    ]
+  },
+  "responsibilitiesAndRelease": [
+    {
+      "owner": "C原相似/研究API责任线",
+      "action": "在原引擎/原入口接入market/board entity/query/候选与标签消费合同，保stock兼容/时点/缺项，不另建引擎或伪改码",
+      "release": "可按原真实entity id+asOf/来源版本查询，结果明确实体、匹配分母、首知/可用时间及成熟边界，有固定原输入/消费者回执"
+    },
+    {
+      "owner": "QS原研究合同责任线",
+      "action": "定义适用于真实市场/板块的可解释特征、成员/分类/窗口口径与后效标签",
+      "release": "同源/同口径/可知时间/成员版本/标签成熟定义明确；不能凭个股特征名称套用"
+    },
+    {
+      "owner": "DTL原47",
+      "action": "直接复用已有workspaceView/exportResearch及严格journal读回，待原entity API存在后只做必要适配/有界调用",
+      "release": "原接口存在且合法输入足够时沿原入口一次必要复验；目前不新增frame exporter或新调度/采集/展示模块"
+    }
+  ],
+  "realDataConditions": [
+    {
+      "missing": "合法market/board历史特征序列及真实首知/修订/接收记录",
+      "why": "现五股OHLCV不提供市场全貌或板块对象；人工journal控制不是认证资料",
+      "release": "原C/DAT提供已有合法存档与来源用途/身份回执，复用而非重复采集"
+    },
+    {
+      "missing": "当时分类/成分名单、版本/生效/知悉时点、同basis收益窗口与可成熟后效",
+      "why": "原归档能保这些字段，但存在字段/声明时钟不证明真实历史已齐",
+      "release": "合法固定期历史在同方法/成员与时间合同下可用，未成熟继续单列；不声称其他私有库或全球无资料"
+    }
+  ],
+  "ownerBoundaryReference": {
+    "path": "docs/design/fayo-terminal-20261210/LIVE_TERMINAL.md",
+    "use": "只复用G17 C生产者/统一实体时域身份、QS研究解释、D不构造缺字段责任",
+    "doNotUseAsCurrentBlocker": "该文档旧UI-directory迁移行已过时；当前intelligence-evolution已import core/shortline，不把迁移或正式部署叠作47隔离方法前提"
+  },
+  "sourceAnchors": {
+    "coreMatcher": [
+      {
+        "term": "if(!['stock','index','sector'].includes(role))",
+        "line": 82
+      },
+      {
+        "term": "export function observations(",
+        "line": 407
+      },
+      {
+        "term": "if((series[0].role && series[0].role!=='stock')",
+        "line": 424
+      },
+      {
+        "term": "export function similarCases(",
+        "line": 653
+      }
+    ],
+    "workspace": [
+      {
+        "term": "function workspaceView(",
+        "line": 114
+      },
+      {
+        "term": "const asOf=query.asOf",
+        "line": 115
+      },
+      {
+        "term": "selectedRun:latest?",
+        "line": 177
+      },
+      {
+        "term": "function exportResearch(",
+        "line": 201
+      }
+    ],
+    "g17": [
+      {
+        "term": "async function similarSamples(",
+        "line": 369
+      },
+      {
+        "term": "similarCases:{status:'pending-integration'",
+        "line": 400
+      }
+    ]
+  },
+  "originalCi": {
+    "executionCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+    "run": 48746821447,
+    "job": 149852928363,
+    "passingLineArchive": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+    "storedArchiveSha256": "4b12b70a4e1c35205d7153e7b27c6e0ca61a8923834b53a283fe51cb904023a2",
+    "decodedSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13",
+    "sevenMethodTests": [
+      {
+        "testNumber": 3018,
+        "extractLine": 3018,
+        "verbatim": "ok 3018 - 32 extended snapshot uses amount, relative strength, auction, intraday and same-time news with disclosed denominators",
+        "purpose": "existing-similarity-or-board-history-method"
+      },
+      {
+        "testNumber": 3019,
+        "extractLine": 3019,
+        "verbatim": "ok 3019 - 32 later news revisions and future OHLCV cannot alter earlier similarity order",
+        "purpose": "existing-similarity-or-board-history-method"
+      },
+      {
+        "testNumber": 8333,
+        "extractLine": 8333,
+        "verbatim": "ok 8333 - five matching frozen closes produce persistent candidate without mutating the source",
+        "purpose": "existing-similarity-or-board-history-method"
+      },
+      {
+        "testNumber": 8336,
+        "extractLine": 8336,
+        "verbatim": "ok 8336 - same-size member replacement invalidates history for that board",
+        "purpose": "existing-similarity-or-board-history-method"
+      },
+      {
+        "testNumber": 8337,
+        "extractLine": 8337,
+        "verbatim": "ok 8337 - later archive and future-known evidence cannot leak into selected snapshot",
+        "purpose": "existing-similarity-or-board-history-method"
+      },
+      {
+        "testNumber": 8347,
+        "extractLine": 8347,
+        "verbatim": "ok 8347 - comparable industries are scoped to the frozen snapshot and ties coexist without winner selection",
+        "purpose": "existing-similarity-or-board-history-method"
+      },
+      {
+        "testNumber": 8348,
+        "extractLine": 8348,
+        "verbatim": "ok 8348 - incompatible history does not emit new comparison or migration evidence",
+        "purpose": "existing-similarity-or-board-history-method"
+      }
+    ],
+    "twoExistingExportConsumerTests": [
+      {
+        "testNumber": 12830,
+        "extractLine": 12830,
+        "verbatim": "ok 12830 - real workspace HTTP enforces editor access, private CAS writes, restart/replay, read-only GET/export and zero egress",
+        "purpose": "existing-workspace-export-consumer-boundary"
+      },
+      {
+        "testNumber": 12864,
+        "extractLine": 12864,
+        "verbatim": "ok 12864 - F12/F14/F18 original selected workspace and export retain read-only review and tail metrics",
+        "purpose": "existing-workspace-export-consumer-boundary"
+      }
+    ],
+    "newRuns": 0
+  },
+  "sourceBindings": [
+    {
+      "path": "V6_BO/public/nova/shortline/backtest.mjs",
+      "readAtCommit": "3bce0757e6c6bfa53ab50efdb1a5333ae833661b",
+      "bytes": 89412,
+      "sha256": "728301d529116cf2449be2abb7aed2f4824cd4ac6c51e23e9547926e955da515",
+      "gitBlob": "fa3ae2a2b15acf377afe53f35ceb7a8368392aba",
+      "existsAtE10": true,
+      "bytesEqualE10": true
+    },
+    {
+      "path": "V6_BO/src/core/shortline/backtest.mjs",
+      "readAtCommit": "3bce0757e6c6bfa53ab50efdb1a5333ae833661b",
+      "bytes": 52448,
+      "sha256": "be514b8f9a4989deb055232a9b946c0eb3ba5f9786c75054f3e2bf0e7fd63378",
+      "gitBlob": "33d17a8af19365319a1995c0f42c7c3481b03537",
+      "existsAtE10": false,
+      "bytesEqualE10": false
+    },
+    {
+      "path": "V6_BO/src/core/intelligence-evolution.js",
+      "readAtCommit": "3bce0757e6c6bfa53ab50efdb1a5333ae833661b",
+      "bytes": 29792,
+      "sha256": "33dedd4d3b758a831a11ed298ddf906a66ba2835b80cb082e5e3320f16043239",
+      "gitBlob": "858b463fdc77fbe835cb444f4bf1c18887c88ab8",
+      "existsAtE10": true,
+      "bytesEqualE10": false
+    },
+    {
+      "path": "V6_BO/src/core/research-interaction-workbench.js",
+      "readAtCommit": "3bce0757e6c6bfa53ab50efdb1a5333ae833661b",
+      "bytes": 68671,
+      "sha256": "cf1b9bc251924b43ca222cabfefe4d5e818eff1f4c3912c68b95ba6d1cc3368e",
+      "gitBlob": "566cfebdbf4661b986c7d1ba81bf52964bde102e",
+      "existsAtE10": true,
+      "bytesEqualE10": false
+    },
+    {
+      "path": "V6_BO/src/core/market-sector-stock-linkage.js",
+      "readAtCommit": "3bce0757e6c6bfa53ab50efdb1a5333ae833661b",
+      "bytes": 16717,
+      "sha256": "dd2703afe74a34fe4279458556a58ae4c47184c0ee47dbf116086372d8ca0cbc",
+      "gitBlob": "4f80025d938e602e3af222188e37e2321b8a8e27",
+      "existsAtE10": true,
+      "bytesEqualE10": true
+    },
+    {
+      "path": "V6_BO/src/core/market-linkage-history.js",
+      "readAtCommit": "3bce0757e6c6bfa53ab50efdb1a5333ae833661b",
+      "bytes": 20856,
+      "sha256": "4522552cb322064f159175009e8c9aa6b29632e59a8555b52c2a351f0cd6e4d3",
+      "gitBlob": "0ca4781d599326366c203d834f9815c944c19bfc",
+      "existsAtE10": true,
+      "bytesEqualE10": true
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace.js",
+      "readAtCommit": "3bce0757e6c6bfa53ab50efdb1a5333ae833661b",
+      "bytes": 23297,
+      "sha256": "bb92840956e990e7931faca78d4cecf1f27a7425daee44439c971a73896fbec1",
+      "gitBlob": "4c64444a85ef1e491dbd2e72607267bc60e56fc2",
+      "existsAtE10": true,
+      "bytesEqualE10": true
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-store.js",
+      "readAtCommit": "3bce0757e6c6bfa53ab50efdb1a5333ae833661b",
+      "bytes": 15996,
+      "sha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63",
+      "gitBlob": "ac4d17cae448b89de364630c84bd6650e9a579c8",
+      "existsAtE10": true,
+      "bytesEqualE10": true
+    },
+    {
+      "path": "V6_BO/src/server/research-workspace-job.js",
+      "readAtCommit": "3bce0757e6c6bfa53ab50efdb1a5333ae833661b",
+      "bytes": 24577,
+      "sha256": "21aead0729f5fe65e8f1d6bd429b6e829bd446808b90eed0f70dae2e88a7dd18",
+      "gitBlob": "b94192ed62ff459f01ac85aa1833a849755f283e",
+      "existsAtE10": true,
+      "bytesEqualE10": false
+    },
+    {
+      "path": "V6_BO/server.js",
+      "readAtCommit": "3bce0757e6c6bfa53ab50efdb1a5333ae833661b",
+      "bytes": 2076333,
+      "sha256": "41345739f3acdc399df4482b236a97ca541a7bf8b0e88b648582829fe7909533",
+      "gitBlob": "99041106052a4d886a04c570b8456e54fcf32f64",
+      "existsAtE10": true,
+      "bytesEqualE10": false
+    },
+    {
+      "path": "V6_BO/tests/evolution-market-similarity.test.js",
+      "readAtCommit": "3bce0757e6c6bfa53ab50efdb1a5333ae833661b",
+      "bytes": 3711,
+      "sha256": "3a8abb43bd861076a729915f8f8771fa9a30092b9a0246b539f96a85e7e457de",
+      "gitBlob": "dbbb0e438ef1ec0510f8bb6d4f167e6ace34fbee",
+      "existsAtE10": true,
+      "bytesEqualE10": true
+    },
+    {
+      "path": "V6_BO/tests/market-linkage-history.test.js",
+      "readAtCommit": "3bce0757e6c6bfa53ab50efdb1a5333ae833661b",
+      "bytes": 16426,
+      "sha256": "0dfde7caa0f72695e194b48184890f8d5be9b00e51a11e2ff7481d7156856be8",
+      "gitBlob": "0eb2e21ee055fd525d1a1c18b8f16db546dfcd38",
+      "existsAtE10": true,
+      "bytesEqualE10": true
+    },
+    {
+      "path": "V6_BO/tests/research-workspace-http.test.js",
+      "readAtCommit": "3bce0757e6c6bfa53ab50efdb1a5333ae833661b",
+      "bytes": 20587,
+      "sha256": "6921843e9323c6bdb3e891bdcd6a371c9db8a49f7bf788b865f47cb8870cd783",
+      "gitBlob": "0e69be3534da40fbf2c2cd64e8f7ce394a487164",
+      "existsAtE10": true,
+      "bytesEqualE10": true
+    },
+    {
+      "path": "V6_BO/tests/research-workspace.test.js",
+      "readAtCommit": "3bce0757e6c6bfa53ab50efdb1a5333ae833661b",
+      "bytes": 8516,
+      "sha256": "def1102e0ec27c512fc4300da536ecb1079df87ca16eb49e3257ca57352ad0b6",
+      "gitBlob": "4da0b70e9ecc0bba5c9acab47e793f2ff84a4c6e",
+      "existsAtE10": true,
+      "bytesEqualE10": true
+    },
+    {
+      "path": "docs/design/fayo-terminal-20261210/LIVE_TERMINAL.md",
+      "readAtCommit": "3bce0757e6c6bfa53ab50efdb1a5333ae833661b",
+      "bytes": 23338,
+      "sha256": "40a37dd177e107e7a68e7fea2c740ea4ad3f620dff4dc9ddbe9c4d1786c1d81a",
+      "gitBlob": "2dd6546b3576d90cc81f349da5bc813730498a41",
+      "existsAtE10": true,
+      "bytesEqualE10": false
+    }
+  ]
+}

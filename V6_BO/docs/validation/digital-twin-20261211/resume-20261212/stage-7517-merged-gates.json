@@ -1,0 +1,51 @@
+{
+  "pullRequest": 1059,
+  "head": "7517e5e107390b5f96440b87e6c2da0bc923d582",
+  "base": "9d05f3fb36992bc5b419ef65cfbd5421732028fd",
+  "syntheticMerge": "ac73778779788f6208cd2d0991264e0538e93493",
+  "testedTree": "f228044926374010661e9dbc01152ae950bf5efd",
+  "combinedStatus": "success",
+  "perCommitSmoke": "success",
+  "main": {
+    "run": 49009557579,
+    "job": 150745469436,
+    "tests": 15819,
+    "pass": 15819,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "decodedBytes": 6763758,
+    "decodedSha256": "9a2ca4fa127a054449cf20d8e88db269a902b255f7edd3d85ceb41c2a8c13a38",
+    "gzipBytes": 1274974,
+    "gzipSha256": "4c1689b5df938da28d95fbbfd703b182507bd1f99f780a8670bdb24e3ed45bd0"
+  },
+  "browser": {
+    "run": 49009557553,
+    "job": 150745139505,
+    "conclusion": "success",
+    "decodedBytes": 80945,
+    "decodedSha256": "cbd3d1dee7e594cf0e484b4721be32fbf588f6b844a873fa029b04b5dd807e48",
+    "gzipBytes": 18232,
+    "gzipSha256": "5e1f7ce586d190267f8a51616963e0f54f4dcfcc49c29c2e500854e41df33309"
+  },
+  "coverageRun": 49009557605,
+  "perCommitRun": 49009514222,
+  "actualMerge": "9445d498c973ee3c6e62f214c90fa1f05d7fc37c",
+  "actualMergeTree": "f228044926374010661e9dbc01152ae950bf5efd",
+  "actualParents": [
+    "9d05f3fb36992bc5b419ef65cfbd5421732028fd",
+    "7517e5e107390b5f96440b87e6c2da0bc923d582"
+  ],
+  "mergedAt": "2026-12-12T18:58:31Z",
+  "acceptanceAtThisMerge": {
+    "originalItems": 80,
+    "originalConditions": 452,
+    "acceptedWholeItems": 40,
+    "acceptedConditions": 336
+  },
+  "laterAcceptanceIsSeparate": true,
+  "productionDeployment": false,
+  "formalStrategyOrPermissionsChanged": false,
+  "newFees": false,
+  "all32ChecksSuccessful": true
+}

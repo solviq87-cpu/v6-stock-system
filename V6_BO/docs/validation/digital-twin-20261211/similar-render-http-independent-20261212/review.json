@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "classification": "independent-read-only-artifact-and-screenshot-review-not-a-new-browser-run",
+  "reviewDate": "2026-12-12",
+  "sourceCommit": "25aa4b48c62966594123c7f8e29152294547ceca",
+  "sourceBase": "7517e5e107390b5f96440b87e6c2da0bc923d582",
+  "originalItems": 80,
+  "originalConditions": 452,
+  "decision": "supports-47g-and-47h-individually-as-limited-original-renderer-display-capability",
+  "reviewActions": {
+    "readExistingResultDomVisibleTextAndReceipts": true,
+    "visuallyInspectedExistingMixedAndZeroScreenshots": true,
+    "sourceFixtureOldArtifactsAndRouteIdentityReadbacks": 41,
+    "identityMismatches": 0,
+    "newBrowserLaunches": 0,
+    "newRendererCalls": 0,
+    "newNamespacePreflights": 0,
+    "newServers": 0,
+    "newTests": 0,
+    "newMarketCalculations": 0,
+    "changedOwnerArtifactsOrTools": false,
+    "changedCanonical": false
+  },
+  "conditions": [
+    {
+      "id": "47.g",
+      "requirement": "展示失败案例",
+      "decision": "supported-with-limited-display-scope",
+      "evidenceArtifacts": [
+        "mixed-dom.html",
+        "mixed-visible.txt",
+        "mixed.png",
+        "result.json",
+        "receipt.json"
+      ],
+      "reason": "实际原similarCaseReadout在headless Chromium中生成两个article；人工失败展示样本明确显示五日价格变动-3.25%、区间最高2.00%/最低-5.00%，案例身份和日期、相似度80.0%、匹配维度4/5同时可见。独立目视截图与原DOM/visible text相符，不是只据executedRenderer名称认定执行。",
+      "proofLimit": "仅原renderer展示失败样本这一能力；失败案例和数值均为人工展示夹具，不是真实failed-stock、引擎检索结果、市场历史、收益或策略败绩研究。原条款没有附加真实市场条件，不能反过来把人工展示机制写成真实案例产物。"
+    },
+    {
+      "id": "47.h",
+      "requirement": "展示不确定性",
+      "decision": "supported-with-limited-display-scope",
+      "evidenceArtifacts": [
+        "mixed-dom.html",
+        "mixed-visible.txt",
+        "mixed.png",
+        "zero-dom.html",
+        "zero-visible.txt",
+        "zero.png",
+        "viewer-dom.html",
+        "viewer-visible.txt",
+        "result.json"
+      ],
+      "reason": "原可见中文明确一例五日结果未知/原标签未成熟或不合格、覆盖2/2和成熟1/未知1；相似度非上涨概率、价格变动未认证交易净收益、同源不视为独立共振、缺runId/首次可知/逐源不可构造G17。零匹配明确不推断全市场无相似走势。四机制中的abort和viewer权限拒绝实际保持，不以未知冒零。",
+      "proofLimit": "签既有未知/覆盖/来源局限/零匹配及权限展示，非新小样本警示、统计校准或完整解释系统；不认证G17来源身份、真实标签成熟、D正式全站UI或设备视觉验收。"
+    }
+  ],
+  "actualRun": {
+    "businessExitCode": 0,
+    "effectiveExitCode": 0,
+    "timedOut": false,
+    "wholeChildSeconds": 2.582849329992314,
+    "groupsAttempted": 1,
+    "automaticRetries": 0,
+    "sourceUnchanged": true,
+    "allFinalGuardsPassed": true,
+    "error": null,
+    "outcomeControlGroups": 4,
+    "checksPassed": true,
+    "receiptSha256": "daa905c917f8d35bfcf057e2bdb51971bcf367825b95580a56a2637f0ce71ec0",
+    "resultSha256": "7ca47e64a7a9922c576cbab1c635b924a7acc45e106fa00f6080a28092f789ed",
+    "resourceMeaning": "原wait4退出子进程/后代口径，不是Chrome同时RSS总峰或生产SLA"
+  },
+  "fourMechanisms": [
+    {
+      "id": "mixed-failure-and-unknown",
+      "actualArticles": 2,
+      "negativePriceChangePercent": -3.25,
+      "unknownRows": 1,
+      "matched": 2,
+      "mature": 1,
+      "unavailable": 1,
+      "screenshot": "mixed.png",
+      "visuallyConfirmed": "醒目人工提示；-3.25%及未知行、计数/维度/非概率/非净收益/缺正式引用限制可见"
+    },
+    {
+      "id": "abort-same-render",
+      "beforeCalls": [
+        {
+          "kind": "selectStock",
+          "code": "600001"
+        },
+        {
+          "kind": "onResearch",
+          "code": "600001"
+        }
+      ],
+      "afterCalls": [
+        {
+          "kind": "selectStock",
+          "code": "600001"
+        },
+        {
+          "kind": "onResearch",
+          "code": "600001"
+        }
+      ],
+      "hidden": true,
+      "remainingChildren": 0,
+      "apiTransportAttempts": 0,
+      "meaning": "保留的原按钮在原signal.abort后不能再增加本地回调，不代表真实业务跳转或交易"
+    },
+    {
+      "id": "zero-matches",
+      "articles": 0,
+      "visibleText": "五维历史相似案例\n\n600000 · 研究截点 2026/11/13 15:00:00\n\n可比 2 / 2 · 匹配 0 · 五日已成熟 0 · 未成熟或不合格 0\n\n原检索维度：K线形态、量能、换手、全A趋势、题材周期\n\n相似度是原引擎的检索值，不是上涨概率。价格变动未认证交易净收益；同源案例不视为独立共振。\n\n原引擎在该截点未返回匹配案例；不推断全市场没有相似走势。",
+      "screenshot": "zero.png",
+      "visuallyConfirmed": "匹配0并明确不推断全市场没有相似走势"
+    },
+    {
+      "id": "viewer-denial",
+      "articles": 0,
+      "visibleText": "五维历史相似案例\n\n需要研究编辑权限",
+      "apiTransportAttempts": 0,
+      "calls": [
+        {
+          "kind": "selectStock",
+          "code": "600001"
+        },
+        {
+          "kind": "onResearch",
+          "code": "600001"
+        }
+      ]
+    }
+  ],
+  "inputPreservation": {
+    "fixtureSha256Before": "44ac85143cb0578bd9aba04482f38a7b294ee6844b7da360fba64961e6a1ab83",
+    "fixtureSha256After": "44ac85143cb0578bd9aba04482f38a7b294ee6844b7da360fba64961e6a1ab83",
+    "sourceAndFixtureUnchanged": true,
+    "allFourSerializedInputVersionsEqual": true,
+    "fixtureClassification": "artificial-display-fixture-not-engine-history-or-market-result"
+  },
+  "networkReadback": {
+    "httpRequests": [
+      {
+        "method": "GET",
+        "path": "/",
+        "accepted": true
+      },
+      {
+        "method": "GET",
+        "path": "/nova/similar-case-readout.mjs",
+        "accepted": true
+      },
+      {
+        "method": "GET",
+        "path": "/nova/ui.js",
+        "accepted": true
+      }
+    ],
+    "unexpectedRequests": [],
+    "httpRejected": [],
+    "pageErrors": [],
+    "threeExactGetsOnly": true,
+    "namespaceInterfaces": [
+      "lo"
+    ],
+    "loUp": true,
+    "ipv4Routes": [],
+    "externalNegativeControl": {
+      "reservedDocumentationAddress": "198.51.100.1",
+      "port": 9,
+      "errno": 101,
+      "expected": "ENETUNREACH"
+    },
+    "hostNetworkChanged": false,
+    "meaning": "本组fresh user/net namespace内HTTP实际成功，不泛化管理策略、外网或其他环境；不同于旧deny-all-connect网络边界"
+  },
+  "preservedPriorFailures": [
+    {
+      "runId": "reviewed-once-47gh",
+      "reason": "socket-path-too-long-before-browser-context",
+      "originalReceiptSha256": "82625d7afe046ac41aef4f85347ffc5f93ad429fa13ba090fdb5a6f6547d2b00"
+    },
+    {
+      "runId": "reviewed-short-tmp-once-47gh",
+      "reason": "file-navigation-ERR_BLOCKED_BY_ADMINISTRATOR-before-renderer",
+      "originalReceiptSha256": "10633e0d8a11cd2d04203feec6559bc19546044a321acac59ae03c9bf4e79fce"
+    }
+  ],
+  "priorArtifactCount": 32,
+  "priorFailureInterpretation": "旧两次file失败原样保留，不改成通过。新的HTTP组经单独批准，只运行一次；新成功不抹除旧失败。",
+  "permissions": {
+    "canTrade": false,
+    "canNotify": false,
+    "apiCalls": 0,
+    "marketCalculations": 0,
+    "strategyEvaluations": 0,
+    "formalUiChanged": false,
+    "cssModified": false,
+    "dVisualAcceptanceClaimed": false,
+    "newFees": 0
+  },
+  "uncovered": [
+    "真实失败股票/真实检索案例或市场样本分布",
+    "真实收益与交易净收益",
+    "源G17或runId/首次可知逐源认证",
+    "全站D UI、正式路由接线、CSS或多设备视觉验收",
+    "新的小样本告警或概率校准",
+    "其他环境HTTP平台策略是否允许"
+  ]
+}

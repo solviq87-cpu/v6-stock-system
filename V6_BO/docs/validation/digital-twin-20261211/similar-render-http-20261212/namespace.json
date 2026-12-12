@@ -1,0 +1,16 @@
+{
+  "netns": "net:[4026532288]",
+  "interfaces": [
+    "lo"
+  ],
+  "loUp": true,
+  "ipv4Routes": [],
+  "externalNegativeControl": {
+    "reservedDocumentationAddress": "198.51.100.1",
+    "port": 9,
+    "errno": 101,
+    "expected": "ENETUNREACH"
+  },
+  "loopbackHttpExplicitlyAllowed": true,
+  "noHostNetnsMutation": true
+}

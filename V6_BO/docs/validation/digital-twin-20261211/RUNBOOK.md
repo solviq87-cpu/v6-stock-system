@@ -1,3 +1,7 @@
+> 当前正式dev为#1059/9445的40/336，准确7517全部32检查+smoke/主15819/browser成功，见[合并回执](resume-20261212/stage-7517-merged-gates.json)。第26批候选40/340另走准确门禁；[原市场板块合同缺口](similar-market-sector-contract-gap-20261212/README.md)分工程owner与数据，复用已有导出，不新建模块或重跑旧实验。下方旧状态均按历史截点保留。
+
+> 第26批候选40/340：见[编号验收](NUMBERED_ACCEPTANCE_20261212.md)、[原47实际HTTP展示](similar-render-http-20261212/READOUT.md)及[独审](similar-render-http-independent-20261212/README.md)。正式dev仍#1058的39/330，#1059必要门禁在途；旧47双失败/24partial及全部452不改，勿重跑旧实验或把机制成功冒真实市场/生产。
+
 > 原80/452接续：dev已合#1058正式39/330；后续第25批候选40/336，原24整体partial与六原条件各自验收分开，见[原结果](remaining24-components-20261212/READOUT.md)、[独审](remaining24-components-independent-20261212/README.md)、[编号进度](NUMBERED_ACCEPTANCE_20261212.md)。不重跑旧实验或求绿，新组合门禁另核，f55不升级，生产隔离/零费用/API零依赖。
 
 > 当前原编号接续：dev已合#1057正式34/318；后续21–24批候选39/330，准确新头门禁另核。见[编号验收](NUMBERED_ACCEPTANCE_20261212.md)、[真实官方档案](official-archive-increment-20261212/README.md)、[独立复核](official-increment-independent-20261212/README.md)。已有有效证据不重跑；原展示两失败/全部452及缺项保留，f55活动源不升级，无生产操作或新增费用。

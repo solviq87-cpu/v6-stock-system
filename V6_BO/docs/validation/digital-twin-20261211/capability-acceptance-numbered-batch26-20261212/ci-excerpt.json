@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "testedCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+  "run": 48746821447,
+  "job": 149852928363,
+  "originalPublicGzipPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+  "decodedSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13",
+  "newTestsExecuted": 0,
+  "lines": [
+    {
+      "testNumber": 1046,
+      "extractLine": 1046,
+      "verbatim": "ok 1046 - real sync and async backtest entry points expose event frequencies rather than calibrated probabilities"
+    },
+    {
+      "testNumber": 1049,
+      "extractLine": 1049,
+      "verbatim": "ok 1049 - unknown next-day close outcomes are not counted as failed events"
+    },
+    {
+      "testNumber": 9658,
+      "extractLine": 9658,
+      "verbatim": "ok 9658 - entry confirmation uses next opening, fails when price gaps past the upper bound or liquidity is unavailable"
+    },
+    {
+      "testNumber": 9659,
+      "extractLine": 9659,
+      "verbatim": "ok 9659 - a stop condition is recorded separately; same-day sale is blocked and a gap exits only under the later opening model"
+    },
+    {
+      "testNumber": 9660,
+      "extractLine": 9660,
+      "verbatim": "ok 9660 - same-bar target and risk may be explicitly ambiguous or conservatively prioritized, never optimistically sequenced"
+    },
+    {
+      "testNumber": 9661,
+      "extractLine": 9661,
+      "verbatim": "ok 9661 - limit-down and suspension prevent modeled exits; a risk cannot be overwritten by a later target"
+    },
+    {
+      "testNumber": 9662,
+      "extractLine": 9662,
+      "verbatim": "ok 9662 - fixed and adaptive methods share observations, costs and conservative fill assumptions without declaring a winner"
+    },
+    {
+      "testNumber": 9665,
+      "extractLine": 9665,
+      "verbatim": "ok 9665 - a gap beyond no-chase cancels the original plan and missing liquidity consumes the old confirmation"
+    }
+  ]
+}
