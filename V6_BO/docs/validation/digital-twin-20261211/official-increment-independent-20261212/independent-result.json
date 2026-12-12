@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "classification": "one-independent-new-metrics-only-check",
+  "method": "Fraction from original Decimal text plus 100-digit Decimal ROUND_HALF_UP; datetime ordinal interval membership",
+  "authorResultSha256": "73a8fb752ff3f0adbe32ac8afddebd297a436e96d81bb744523e0791579d7573",
+  "authorPlanSha256": "2a18f672ff830442ba4d706be18253aaaf2e5b7949a575ca7b3ca045e5801870",
+  "authorSourceCommit": "70f1ec0aee29e283a39e1f1c539873f2fe62d088",
+  "directionMetrics": [
+    {
+      "symbol": "920092",
+      "direction": "buy",
+      "status": "descriptive",
+      "hhi": "0.313935071310",
+      "maxShare": "0.500341998637",
+      "exactNumeratorsAndDenominatorsMatch": true,
+      "expectedExactAmountsIdentitySha256": "5de0583538df5471ccf3ae873ac7308f85c51dfebbbdeecbb592691e53f06be2",
+      "individualAmountsPublished": false
+    },
+    {
+      "symbol": "920092",
+      "direction": "sell",
+      "status": "descriptive",
+      "hhi": "0.257544935384",
+      "maxShare": "0.398453415811",
+      "exactNumeratorsAndDenominatorsMatch": true,
+      "expectedExactAmountsIdentitySha256": "d6679ed34213c3090f121b12c8d84b32551cba6fc33aa48d755e3546878ff665",
+      "individualAmountsPublished": false
+    },
+    {
+      "symbol": "920196",
+      "direction": "buy",
+      "status": "descriptive",
+      "hhi": "0.213169356036",
+      "maxShare": "0.255940003592",
+      "exactNumeratorsAndDenominatorsMatch": true,
+      "expectedExactAmountsIdentitySha256": "1c7036b32bd0f3956476d9598447f5848963279df507b8c302e7165a84437366",
+      "individualAmountsPublished": false
+    },
+    {
+      "symbol": "920196",
+      "direction": "sell",
+      "status": "descriptive",
+      "hhi": "0.241986211096",
+      "maxShare": "0.379584987182",
+      "exactNumeratorsAndDenominatorsMatch": true,
+      "expectedExactAmountsIdentitySha256": "8ffa700c2ff5ffa62fd7da0b5aeac01212554cf4f4591f79a7b1e3d4939fd329",
+      "individualAmountsPublished": false
+    },
+    {
+      "symbol": "920298",
+      "direction": "buy",
+      "status": "descriptive",
+      "hhi": "0.268157610390",
+      "maxShare": "0.425574429382",
+      "exactNumeratorsAndDenominatorsMatch": true,
+      "expectedExactAmountsIdentitySha256": "8e9a6a1adfb79aeb1fc5446608f354cab4bfdecf97263c1d638fbd2a1e37c79e",
+      "individualAmountsPublished": false
+    },
+    {
+      "symbol": "920298",
+      "direction": "sell",
+      "status": "descriptive",
+      "hhi": "0.357532805367",
+      "maxShare": "0.552201840238",
+      "exactNumeratorsAndDenominatorsMatch": true,
+      "expectedExactAmountsIdentitySha256": "36f32157f7f796ddb086ba97c042de10cf371d73984a1a0e0c0ceb653f1864f1",
+      "individualAmountsPublished": false
+    },
+    {
+      "symbol": "920309",
+      "direction": "buy",
+      "status": "descriptive",
+      "hhi": "0.215185652648",
+      "maxShare": "0.288039093027",
+      "exactNumeratorsAndDenominatorsMatch": true,
+      "expectedExactAmountsIdentitySha256": "83d8fba3b93dc05deed10b11db57fda2d103f212b9064c44c9f52d2d8294f76d",
+      "individualAmountsPublished": false
+    },
+    {
+      "symbol": "920309",
+      "direction": "sell",
+      "status": "descriptive",
+      "hhi": "0.224475337691",
+      "maxShare": "0.312285665571",
+      "exactNumeratorsAndDenominatorsMatch": true,
+      "expectedExactAmountsIdentitySha256": "37da03fb91d427db9e72a8e55084dcbb6eeb5df3e32612822aaefbb4cc153d2b",
+      "individualAmountsPublished": false
+    }
+  ],
+  "cutoffSlices": [
+    {
+      "cutoff": "2000-12-31",
+      "counts": {
+        "retrospectivelyExisting": 92,
+        "notYetListed": 97,
+        "alreadyTerminated": 1,
+        "dateBoundaryUnknown": 0
+      },
+      "total": 190,
+      "mutuallyExclusive": true,
+      "matchesAuthor": true
+    },
+    {
+      "cutoff": "2005-12-31",
+      "counts": {
+        "retrospectivelyExisting": 75,
+        "notYetListed": 94,
+        "alreadyTerminated": 21,
+        "dateBoundaryUnknown": 0
+      },
+      "total": 190,
+      "mutuallyExclusive": true,
+      "matchesAuthor": true
+    },
+    {
+      "cutoff": "2010-12-31",
+      "counts": {
+        "retrospectivelyExisting": 107,
+        "notYetListed": 50,
+        "alreadyTerminated": 33,
+        "dateBoundaryUnknown": 0
+      },
+      "total": 190,
+      "mutuallyExclusive": true,
+      "matchesAuthor": true
+    },
+    {
+      "cutoff": "2015-12-31",
+      "counts": {
+        "retrospectivelyExisting": 140,
+        "notYetListed": 7,
+        "alreadyTerminated": 43,
+        "dateBoundaryUnknown": 0
+      },
+      "total": 190,
+      "mutuallyExclusive": true,
+      "matchesAuthor": true
+    },
+    {
+      "cutoff": "2020-12-31",
+      "counts": {
+        "retrospectivelyExisting": 122,
+        "notYetListed": 1,
+        "alreadyTerminated": 67,
+        "dateBoundaryUnknown": 0
+      },
+      "total": 190,
+      "mutuallyExclusive": true,
+      "matchesAuthor": true
+    },
+    {
+      "cutoff": "2025-12-31",
+      "counts": {
+        "retrospectivelyExisting": 12,
+        "notYetListed": 0,
+        "alreadyTerminated": 178,
+        "dateBoundaryUnknown": 0
+      },
+      "total": 190,
+      "mutuallyExclusive": true,
+      "matchesAuthor": true
+    }
+  ],
+  "differences": [],
+  "differenceCount": 0,
+  "allMatched": true,
+  "boundaries": {
+    "sourceFirstKnownAndPublicationNull": true,
+    "postReceiptRetrospectiveOnly": true,
+    "selectedOnLaterTermination": true,
+    "allDecisionTradeNotifyTrainFalse": true,
+    "individualAmountsPublished": false
+  },
+  "old84Recomputed": false,
+  "newDirectionMetrics": 8,
+  "newCutoffSlices": 6,
+  "newAcquisitions": 0,
+  "canTrade": false,
+  "canNotify": false
+}

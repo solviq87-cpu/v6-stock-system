@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "classification": "one-new-independent-check-only-not-new-market-research",
+  "authorSourceCommit": "70f1ec0aee29e283a39e1f1c539873f2fe62d088",
+  "authorResultSha256": "73a8fb752ff3f0adbe32ac8afddebd297a436e96d81bb744523e0791579d7573",
+  "authorPlanSha256": "2a18f672ff830442ba4d706be18253aaaf2e5b7949a575ca7b3ca045e5801870",
+  "authorOuterReceiptSha256": "ed1d110b77393046ba7d9165a598180185d555dcd2092d0ee03ed14c629d7940",
+  "selectedOriginalBindings": [
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/disclosures.json",
+      "bytes": 1018,
+      "sha256": "db6bbd6afe4dc7a0b85cdabbd1ede43512caeb6402f5e0902667b561ffd9a41a"
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/securities.json",
+      "bytes": 1612939,
+      "sha256": "a486e3bfb706e76e86b0a61705683c10e220049a7c02cab9a5116d8a1b54164a"
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-222271.meta.json",
+      "bytes": 430,
+      "sha256": "99c99279d8807491e7000c01a81c215c9a75ddf194d761be2ed180a0dfff826d"
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-222271.raw.gz",
+      "bytes": 681,
+      "sha256": "49516c94228463d5f6afbb1668308b7cd26f91eedd5fcb0961355c96081b27bc"
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-222281.meta.json",
+      "bytes": 430,
+      "sha256": "b836a066b175e14516904ecdd32ed24753c06c80f23297f89004fe73407b1f9b"
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-222281.raw.gz",
+      "bytes": 711,
+      "sha256": "6ce6157fb136a5137f3d0bd385c721f642b0a206c3bf32502a55d2b27422e222"
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-222301.meta.json",
+      "bytes": 430,
+      "sha256": "4ea1bd45eddb180b150a2fd29b16ff3ce92b4b3d985c374391f031705e6e4538"
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-222301.raw.gz",
+      "bytes": 651,
+      "sha256": "02286d5d48b0bfc5693c517bde183cdc51cee23f4c6bcad9debf590bd120ad90"
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-detail-page.meta.json",
+      "bytes": 444,
+      "sha256": "2fef2ef080ca02154be3feefce547444506dcf803b81a7ff815f6d8815f8590a"
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-detail-page.raw.gz",
+      "bytes": 4214,
+      "sha256": "e32011edffd0489a99bff02abed4250df361a9d757f0eded05e9c700bb4fb839"
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-detail.meta.json",
+      "bytes": 430,
+      "sha256": "d5764a020999f1b4c8b3f2f468d97f84a57776593a79fe3b852aa8f4278b6e07"
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-detail.raw.gz",
+      "bytes": 688,
+      "sha256": "65316218d361cf9442b802ed72b47e0b22d00684c479475aa99dcd8470fb19cc"
+    }
+  ],
+  "toolSha256": "39da2e6d9c1593b88c910392a2c9ae52b85b87f3d43aaf96c13ec64c6bcc6b80",
+  "scope": {
+    "newDirectionMetrics": 8,
+    "newCutoffSlices": 6,
+    "old84Recomputed": false,
+    "newAcquisitions": 0,
+    "perSeatAmountsPrinted": false
+  },
+  "method": "Original Decimal strings→Fraction; Decimal100 precision ROUND_HALF_UP to 12; Python date ordinal boolean partitions; no import/execute official JS tool",
+  "resultStatus": "not-run-at-freeze"
+}

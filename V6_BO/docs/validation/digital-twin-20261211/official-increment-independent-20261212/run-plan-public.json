@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "87d024167d6def281250f06f75fd86dac8ca05a0",
+  "startedAt": "2026-12-12T17:35:27.280327+00:00",
+  "command": [
+    "<python3>",
+    "-I",
+    "<repo>/V6_BO/tests/helpers/deny-network-connect.py",
+    "<python3>",
+    "-I",
+    "<repo>/V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/check.py",
+    "--owner",
+    "<author-private-owner>",
+    "--output",
+    "<independent-private-output>"
+  ],
+  "limits": {
+    "wallSeconds": 30,
+    "cpuSeconds": 5,
+    "addressSpaceMiB": 256,
+    "RSSHardLimit": false,
+    "coreBytes": 0,
+    "affinityCpus": 1,
+    "nice": 10
+  },
+  "network": "original seccomp helper with ENETUNREACH loopback negative control before exec",
+  "retries": 0,
+  "old84Recomputed": false,
+  "before": {
+    "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/check.py": "39da2e6d9c1593b88c910392a2c9ae52b85b87f3d43aaf96c13ec64c6bcc6b80",
+    "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/run-once.py": "17e6c3c95fbf20077a2c71fbf352d4f3c8f6fe6fe645e8947ed30feb6ff5c9f7",
+    "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/independent-plan.json": "ff08d974088e68a5f866a0460fc88f45983a61fd281d0c207450e59704598e2f",
+    "V6_BO/tests/helpers/deny-network-connect.py": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73"
+  },
+  "publicProjection": {
+    "originalSha256": "ec032fe9159931e5381f50dc48f199acb727f51a9a5474953e08143317d7c480",
+    "change": "only command executable/path arguments normalized; private exact original preserved"
+  }
+}
