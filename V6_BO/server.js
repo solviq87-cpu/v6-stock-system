@@ -522,7 +522,7 @@ function _clampInt(v, lo, hi, dflt) {
 const radarScoreVersion=require('node:crypto').createHash('sha256')
  .update(require('node:fs').readFileSync(require.resolve('./bazi.js')))
  .update(require('node:fs').readFileSync(require.resolve('./analysis.js'))).digest('hex');
-const APP_VER = '20261211ab'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
+const APP_VER = '20261212aa'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
 const RUNNING_RELEASE = require('./src/core/release-provenance').captureRunningRelease({appRoot:__dirname,appVersion:APP_VER});
 const SIGNAL_VERSION_CONTEXT = require('./src/core/release-provenance').captureSignalVersionContext({appRoot:__dirname,running:RUNNING_RELEASE,sourceManifest:SIGNAL_RULE_SOURCE_MANIFEST});
 const { userSettingsFile, writePrivateSettings } = require('./src/server/settings-paths');
@@ -12294,6 +12294,12 @@ function buzhangItems() {
   return (b && b.items) || [];
 }
 
+async function readReviewScorecard(closeDay) {
+  return require('./src/server/research-workspace-job').runWorkspaceJob({
+    ...dailyPickOptions(),action:'daily-pick-read',closeDay,now:Date.now()
+  });
+}
+
 function buildReviewMessage(options) {
   const it = (S.review && S.review.items) || [];
   // ⛔ 本轮：**所有池子**都带「上涨原因」（用户：不是只加精选池，是全加，包括复盘趋势池啥的）。
@@ -12326,14 +12332,18 @@ function buildReviewMessage(options) {
   // Declare scope at the actual builder, including its mixed market, stock,
   // sector and model-study sections. Name-only peers cannot prove a private
   // symbol envelope. The original string API remains available to callers.
-  const finish = text => options?.withSource===true ? {
-    text,contentCategories:it.length?['market','sector','stock','research']:
+  const sheet=options?.sheet;
+  const finish = originalText => {
+    const text=require('./src/core/pick-close-scorecard').appendScorecard(originalText,sheet);
+    return options?.withSource===true ? {
+    text,contentCategories:it.length||sheet?.lines?.length?['market','sector','stock','research']:
       learnLine||evolution?['market','research']:['market'],
-    source:{review:S.review,
+    source:{review:S.review,scorecard:sheet?.identity||null,
       pools:it.length?_poolDefs.map(d=>({name:d[0],items:(d[1]||[]).slice(0,d[4])})):[],
       learning:{samples:S.learn.samples,hits:S.learn.hits,scoreThreshold:S.learn.scoreThreshold,split:S.learn.split},
       reasonCoverage:S.ztReasonHit,evolution}
-  } : text;
+    } : text;
+  };
   if (!it.length) return finish(`═══ 📋 每日复盘 ═══\n今日无涨停个股可复盘${tail}`);
   const cnt = k => it.filter(x => x[k]).length;
   // ⛔ 本轮（fy）：把「同花顺涨停原因覆盖了多少只」也写进统计 —— 取不到时要让人一眼看见是取数问题，
@@ -12357,19 +12367,36 @@ function buildReviewMessage(options) {
   return finish(`═══ 📋 每日复盘 · 涨停形态与归因 ═══\n${_rvHead}${stat}\n\n【关注度Top8】\n${top}${poolBlock}\n完整复盘见面板${tail}`);
 }
 
-function pushReviewMessage({manual=false,report}={}) {
-  const original=report||buildReviewMessage({withSource:true});
+async function prepareReviewMessage() {
+  const review=S.review,date=review?.date;
+  const closeDay=String(date||'').replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
+  const authority=require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion;
+  const epoch=authority();
+  let reply;
+  try{reply=await readReviewScorecard(closeDay);}catch{}
+  if(review!==S.review||date!==review?.date||epoch!==authority())return null;
+  // The automatic timer already retries busy reads. Do not claim today's
+  // reservation with an empty sheet while the archive is being updated.
+  if(reply?.code==='WORKSPACE_BUSY')return null;
+  const sheet=reply?.ok===true&&reply.result?.closeDay===closeDay?reply.result:
+    {summary:'昨日入选成绩待核 · 冻结档案读取失败，请在选股复盘重查'};
+  return {report:buildReviewMessage({withSource:true,sheet}),sheet,epoch};
+}
+
+function pushReviewMessage(prepared,manual=false) {
+  if(!prepared)return false;
+  const {report:original,sheet,epoch}=prepared;
   const notice=require('./src/server/assistant-review-producer').createReviewProducerNotice({
     report:original,manual,clock:()=>Date.now(),
     readConfiguration:()=>{userConfigStore.verify();return {configured:S.config?.investmentAssistant!==undefined,
       preferences:S.config?.investmentAssistant};},
-    readCurrentReport:()=>buildReviewMessage({withSource:true}),
+    readCurrentReport:()=>buildReviewMessage({withSource:true,sheet}),
     readState:()=>{
       const d=new Date(),minute=d.getHours()*60+d.getMinutes();
       return {today:todayStr(),dataDay:reviewDataDay(),held:staleOf('review')==='held',
         automaticWindow:isTradeDay(d)&&minute>=15*60+30,confirmedEmpty:poolConfirmedEmpty()};
     },
-    isAuthorized:()=>!isReplica()&&privReady()
+    isAuthorized:()=>!isReplica()&&privReady()&&epoch===require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion()
   });
   return pushAll(notice.text,true,{private:true,beforeSend:notice.beforeSend});
 }
@@ -21411,7 +21438,7 @@ async function init() {
       // ⛔ 复盘空池保护（2026-10-27）：只推【今天】的复盘。沿用旧档（held/旧日期）或数据未就绪时，
       //    绝不把昨天的复盘冒充今天推，也绝不发"今日无涨停"的谎报 —— 等数据回来下个 tick 再推。
       if (reviewIsStale()) { console.log('[复盘] 复盘非当日/未就绪（日期 ' + ((S.review && S.review.date) || '无') + '），跳过本次推送'); return; }
-      if (pushReviewMessage() !== false) reviewSentDate = ds;
+      if (pushReviewMessage(await prepareReviewMessage()) !== false) reviewSentDate = ds;
       else console.log('[复盘] 本轮推送被闸门拦下，保留今天重试机会');
     } catch (e) {
       console.error('[复盘] 推送异常:', e && e.message);
@@ -21453,7 +21480,7 @@ async function init() {
           //    绝不把昨天的复盘当今天的补发推给用户。
           if (it.length && !reviewIsStale()) {
             // ⛔ 同样按 pushAll 返回值闭锁：被闸门拦下就别把"今天已发"打上
-            if (pushReviewMessage() !== false) {
+            if (pushReviewMessage(await prepareReviewMessage()) !== false) {
               reviewSentDate = todayStr();
               remedyDone('reviewBoot', { ok: true }, it.length);   // dw：补发成功要登记，remedyState 才分得清「成了」还是「没跑」
               console.log('[复盘] 重启补发完成 items=' + it.length);
@@ -22388,7 +22415,7 @@ async function init() {
       it = (S.review && S.review.items) || [];
       if (!it.length) return { skip: 'reviewNoPool' };
       if (reviewIsStale() || staleOf('review')==='held') return { skip: 'reviewNoPool' };
-      if (pushReviewMessage() !== false) { reviewSentDate = todayStr(); return { ok: true, n: it.length }; }
+      if (pushReviewMessage(await prepareReviewMessage()) !== false) { reviewSentDate = todayStr(); return { ok: true, n: it.length }; }
       return { ok: false, error: '被闸门拦下' };
     } catch (e) { return { ok: false, error: (e && e.message) || String(e) }; }
     finally { reviewBusy = false; }
@@ -25152,7 +25179,12 @@ function handle(req, res, u, body) {
         //    「算失败」与「算成功」必须分开：算失败绝不用旧内容顶包（宁缺毋滥 / 判不出不硬判）。
         let _crErr = '';
         try { await computeReview(); } catch (e) { _crErr = (e && e.message) || String(e); console.error('[复盘] computeReview 失败:', e && e.message); }
-        const reviewReport = buildReviewMessage({withSource:true});
+        const prepared=await prepareReviewMessage();
+        if(!prepared){
+          remedyDone('reviewBoot',{ok:false,error:'复盘档案正在更新，请稍后重试'},0);
+          return;
+        }
+        const reviewReport=prepared.report;
         const msg = reviewReport.text;
         if (!msg || !String(msg).trim()) throw new Error('复盘内容为空（可能未取到行情/K线）');
         // ⛔ 复盘模块修（2026-10-28）：原判据 reviewIsStale() =「date ≠ 今天」，把两种情况混为一谈：
@@ -25200,7 +25232,7 @@ function handle(req, res, u, body) {
           // A morning recomputation may already contain today's pool even while
           // reviewDataDay() still points at the previous completed session.
           const _rdd = String(reviewReport.source.review.date);
-          if (pushReviewMessage({manual:true,report:reviewReport}) === false) {
+          if (pushReviewMessage(prepared,true) === false) {
             remedyDone('reviewBoot', {ok:false,error:'原复盘发送条件未通过'}, 0);
             return;
           }

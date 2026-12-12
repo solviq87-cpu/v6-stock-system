@@ -235,7 +235,7 @@ function frozenRevision({root,day,code,revision,now=Date.now()}){
  return {status:'observed',day,code,revision,at:event.data.at,rule:event.data.rule,ruleFingerprint:event.data.ruleFingerprint||null,
   role:row.role,reason:row.reason,score:row.score??null,quoteAt:row.quoteAt,receivedAt:row.receivedAt??null,source:row.source,price:row.price,priceBasis:row.priceBasis??null,plan:row.plan||null,opposition:row.opposition||[]};
 }
-function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeries,manualRoot,executionRoot,auctionRoot,save=false,authorize,includeAccountReview=true,summaryOnly=false}){
+function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeries,manualRoot,executionRoot,auctionRoot,save=false,authorize,includeAccountReview=true,summaryOnly=false,centralOnly=false}){
  const calendar=readResearchCalendar({asOf:now,calendarFile});
  const previous=calendar.tradeDates.filter(d=>d<aShareCalendarDate(now)).at(-1);
  day=day||previous;
@@ -244,7 +244,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
  // original manual journal separately; never add it to the selected sample,
  // its outcome hash, or the five-window performance denominator.
  const account=includeAccountReview&&!summaryOnly?{accountReview:require('./daily-trade-review').dailyAccountReview({manualRoot,executionRoot,day,now})}:{};
- const events=store.readEvents(dayDir(root,day),{asOf:now}),producerReview=require('./pick-producer-freeze').reviewProducerPublications({root,workspaceRoot,calendarFile,day,now,events,save,authorize,summaryOnly}),frozen=events.filter(e=>e.data.type==='daily-pick-freeze').map(e=>
+ const events=store.readEvents(dayDir(root,day),{asOf:now}),producerReview=centralOnly?null:require('./pick-producer-freeze').reviewProducerPublications({root,workspaceRoot,calendarFile,day,now,events,save,authorize,summaryOnly}),frozen=events.filter(e=>e.data.type==='daily-pick-freeze').map(e=>
   e.data.status==='screened-empty'&&!completedEmptyScan(e.data.scan,day,e.data.at)?
    {...e,data:{...e.data,status:'unavailable'}}:e);
  if(!frozen.length)return {status:'no-freeze',day,rows:[],counts:null,producerReview,...account};
@@ -272,7 +272,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
  // A matching decision ID in an outcomes file cannot certify copied prices,
  // fees or a future/manual fill. Later corrections do not rewrite this prefix.
  const executionAsOf=save?now:clock(latest?.recordedAt)?latest.recordedAt:now;
- const fills=first.size&&(save||latest)?readExecutionSources({manualRoot,executionRoot,day,now:executionAsOf}):{};
+ const fills=!centralOnly&&first.size&&(save||latest)?readExecutionSources({manualRoot,executionRoot,day,now:executionAsOf}):{};
  const rows=[...first.values()].map(row=>{
   let exchange;try{exchange=symbolExchange(row.code);}catch{exchange='unknown';}
   if(!calendars.has(exchange))calendars.set(exchange,readResearchCalendar({asOf:now,symbol:row.code,calendarFile}));
@@ -298,6 +298,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
    return {...w,benchmark:benchmark.closingIndex(row.benchmarkAnchor,w.target,indexSeries,now,saved?.target===w.target?saved?.benchmark:undefined)};
 
   });
+  if(centralOnly)return {...row,windows};
   const stored=latest?.data.scenarios?.find(item=>item.freezeHash===row.freezeHash&&item.code===row.code);
   if(save&&new Date(day).getUTCDay()===5&&sessions[1]&&!openingByDay.has(sessions[1]))
    openingByDay.set(sessions[1],openingArchive(auctionRoot,sessions[1]));
@@ -362,6 +363,11 @@ function readPickReviewResearch(options={}){
    const bounded=++checkedRows<=1200&&sourceStatus==='available';
    const windows=bounded?horizons.map(h=>stockWindow(row,sessions,h,bySource.get(JSON.stringify([row.code,row.source]))||[],now)):
     horizons.map(h=>({...windowBase(h,sessions[h-1]),status:'source-unavailable'}));
+   if(day===result.day){
+    const events=bySource.get(JSON.stringify([row.code,row.source]))||[];
+    const first=row.windows[0]?.status==='conflict'?row.windows[0]:windows[0];
+    row.nextSession=require('./pick-close-scorecard').nextSessionComparison(row,day,first,events,now);
+   }
    current.rows.push({...row,windows});
   }
   reviews.push(current);

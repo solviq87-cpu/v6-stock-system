@@ -26,6 +26,7 @@ function fixture({preferences,now=NOW,reviewDay=day(now),dry=false,editor=true}=
   const queue=(send,options={})=>{const q=createQueue(send,{...options,now:()=>f.now,minGap:0,
     sleep:(_ms,callback)=>f.waits.push(callback),setTimer:()=>1,clearTimer(){}});f.queues.push(q);return q;};
   const c=require('./helpers/notice-archive-fixture').createContext({Date:Clock,require:realRequire,structuredClone,Buffer,process:{env:{}},S,
+    readReviewScorecard:async closeDay=>f.readSheet?f.readSheet(closeDay):{ok:true,result:{closeDay,summary:'缺少冻结记录'}},
     userConfigStore:{verify:()=>1},HD:{raw:{items:[]}},fastStockWatch:{read:()=>[]},_taskBusy:new Map(),
     FSQ:{createQueue:queue},feishuTransportScheduler:{schedule:slot=>f.slots.push(slot)},
     redactSecrets:text=>text,inManualPush:()=>false,isReplica:()=>!f.primary,inQuietHours:()=>false,
@@ -85,7 +86,7 @@ const paths=['automatic','startup','heal','manual'];
 
 test('all four original review entries preserve the original builder and private sender for unsaved users',async()=>{
   for(const path of paths){
-    const f=fixture(),body=f.c.buildReviewMessage();await f.run(path);await f.dispatch();
+    const f=fixture(),body=f.c.buildReviewMessage()+'\n\n缺少冻结记录';await f.run(path);await f.dispatch();
     assert.equal(f.sent.length,1,path);assert.equal(f.sent[0],body,path);assert.equal(f.publicSent.length,0);
     assert.equal(f.quota.total,0);assert.equal(f.lock(),'20261130');
   }
@@ -190,4 +191,26 @@ for(const path of ['automatic','manual'])test('actual '+path+' review stops on a
   assert.equal(f.c._taskBusy.size,0);assert.equal(f.sectorRefreshes,1);
   f.sectorError=false;await f.run(path);await f.dispatch();
   assert.equal(f.sent.length,1);assert.equal(f.publicSent.length,0);assert.equal(f.lock(),'20261130');
+});
+
+test('each original delivery path includes private frozen results and rechecks them on dispatch',async()=>{
+ for(const path of paths){
+  const f=fixture(),sheet={closeDay:'2026-11-30',summary:'昨日入选成绩',lines:['600000 较入选 -5.00%'],identity:'first'};
+  f.readSheet=async closeDay=>({ok:closeDay===sheet.closeDay,result:sheet});
+  await f.run(path);await f.dispatch();
+  assert.equal(f.sent.length,1,path);assert.match(f.sent[0],/600000 较入选 -5.00%/);assert.equal(f.publicSent.length,0);
+ }
+ const f=fixture(),sheet={closeDay:'2026-11-30',summary:'昨日入选成绩',lines:['600000'],identity:'first'};
+ f.readSheet=async()=>({ok:true,result:sheet});
+ await f.run('automatic');sheet.identity='changed';await f.dispatch();none(f);
+});
+test('a busy or replaced archive read cannot reserve the close report',async()=>{
+ for(const race of [false,true]){
+  const f=fixture();
+  f.readSheet=async closeDay=>{
+   if(!race)return {ok:false,code:'WORKSPACE_BUSY'};
+   f.S.review={...f.S.review};return {ok:true,result:{closeDay,summary:'旧成绩'}};
+  };
+  await f.run('automatic');await f.dispatch();none(f);assert.equal(f.lock(),'');
+ }
 });
