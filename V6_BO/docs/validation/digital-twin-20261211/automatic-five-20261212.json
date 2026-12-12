@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "classification": "actual-isolated-history-queue-and-post-receipt-research-not-historical-decisions",
+  "sourceCommit": "e171376621047d8642edb398c7e0997dda7315b9",
+  "nativeRunId": "e038637d56db9b92fd5138a0",
+  "datasetSha256": "7790995d3bcb786bc11fbd44e1d478ea6cfc0cc794247cafd2a94ca9422d4efe",
+  "securities": 5,
+  "barsPerSecurity": 500,
+  "totalBars": 2500,
+  "archiveReceipts": 5,
+  "projections": 5,
+  "nativeNewRuns": 1,
+  "originalDeterministicReplayPassed": true,
+  "nativeSystems": {
+    "fourteen": {
+      "evaluated": 0,
+      "unknown": 2500,
+      "paperClosedTrades": 0
+    },
+    "bazi": {
+      "evaluated": 0,
+      "unknown": 2500,
+      "paperClosedTrades": 0
+    },
+    "gpt": {
+      "evaluated": 0,
+      "unknown": 2500,
+      "paperClosedTrades": 0
+    },
+    "python": {
+      "evaluated": 0,
+      "unknown": 2500,
+      "paperClosedTrades": 0
+    }
+  },
+  "portfolioReturns": {
+    "fourteen": null,
+    "bazi": null,
+    "gpt": null,
+    "python": null
+  },
+  "knowledge": {
+    "current": 4,
+    "analyses": 4,
+    "workspaceEvents": 24,
+    "rows": [
+      {
+        "symbol": "601012",
+        "knowledgeId": "f39faf0603d2243d723643385c5f9345f8fa92800d8f66606cbfde4a5fa861e1",
+        "analysisId": "1dd77ae7ffe1b192407473e6ac6ea6e81ca23c15858160cbc107c66dbbf6de8f",
+        "status": "current-research",
+        "earlyAvailable": 0,
+        "laterKnowledgeExcluded": 1,
+        "currentAvailable": 1,
+        "conditions": {
+          "unknown": 28,
+          "pass": 2,
+          "fail": 4
+        }
+      },
+      {
+        "symbol": "600519",
+        "knowledgeId": "f0d639b796840c05013e3c8838bf887e8350465f0a0e28ac3b38638e48b37f83",
+        "analysisId": "6dd77e99f96bbff28d2a4c697e05a55bc43de986297ff4cd34d58dc720b8b37f",
+        "status": "current-research",
+        "earlyAvailable": 0,
+        "laterKnowledgeExcluded": 1,
+        "currentAvailable": 1,
+        "conditions": {
+          "unknown": 28,
+          "fail": 3,
+          "pass": 3
+        }
+      },
+      {
+        "symbol": "600276",
+        "knowledgeId": "af0297aa699084d4ef6614250fb148e7fc59507d2343eb88716f5de416eb2142",
+        "analysisId": "904ab17cd60c463adc73f98810c0690d97014cbafb6ab5f1c16b2ead5dd5aaaa",
+        "status": "current-research",
+        "earlyAvailable": 0,
+        "laterKnowledgeExcluded": 1,
+        "currentAvailable": 1,
+        "conditions": {
+          "unknown": 27,
+          "fail": 4,
+          "pass": 3
+        }
+      },
+      {
+        "symbol": "600050",
+        "knowledgeId": "99846e4dd7830857d9550127ad29b2cd874af28c16c7581bea8303ed34498a78",
+        "analysisId": "aff39c4ac6f84b9477a3864e33ee37a03bb7f0071227d60edd49d166fb091200",
+        "status": "current-research",
+        "earlyAvailable": 0,
+        "laterKnowledgeExcluded": 1,
+        "currentAvailable": 1,
+        "conditions": {
+          "unknown": 28,
+          "pass": 2,
+          "fail": 4
+        }
+      }
+    ],
+    "earlyAvailable": 0,
+    "currentPerSymbol": 1,
+    "old600000Recomputed": false,
+    "training": 0
+  },
+  "nextNaturalPoll": {
+    "nativeNewRuns": 0,
+    "consumerReused": true,
+    "knowledgeProcessed": 0,
+    "knowledgeReused": 4,
+    "skippedByScope": 1
+  },
+  "targets": [
+    {
+      "symbol": "600000",
+      "projectionHash": "5ba885e4718bae0b7f4c50762db0d1c8369c76b9a6fb52d32c5e2ea54d995fc4",
+      "seriesHead": "5679e987bcf3c70fc15284392a1c2aa43af0ca9a0fb1b467f90ce10c8a359a5b",
+      "missingAmount": 500,
+      "unknownMembership": 500
+    },
+    {
+      "symbol": "600050",
+      "projectionHash": "7f6c5778632745a1c3e3bc45a3b01d1d02d2c9580dc661d3eddd73a366fb7426",
+      "seriesHead": "e235a423b582dddc0e82979cca0195398aa6b457d3440f355763b67544647b9d",
+      "missingAmount": 500,
+      "unknownMembership": 500
+    },
+    {
+      "symbol": "600276",
+      "projectionHash": "b2f145bb62f8bd682b320f6215746d615a262542c64d6935db5dde1050595afc",
+      "seriesHead": "87b29ca417a638bcdb320082273fad5745496cc19e504ef87c756cc77d28d8c6",
+      "missingAmount": 500,
+      "unknownMembership": 500
+    },
+    {
+      "symbol": "600519",
+      "projectionHash": "469782373ab0b0fed245b962f655e908b450ca5d5116652762c174448385e6d7",
+      "seriesHead": "2f8028c6443330a977a8214044a0adef994f080db3b3a90cc1cf68ee1249894b",
+      "missingAmount": 500,
+      "unknownMembership": 500
+    },
+    {
+      "symbol": "601012",
+      "projectionHash": "237a95f010316bb9c787daeaf9af8fd7d1aeb235b106a106bde3338a5c305173",
+      "seriesHead": "a093857bb7a4ee20f3dc472726ea5d8bef8b7589dd8aff637ca62a822e968b12",
+      "missingAmount": 500,
+      "unknownMembership": 500
+    }
+  ],
+  "inputAndJournalBytesUnchangedByIndependentReader": true,
+  "initialMarketIssues": [
+    {
+      "severity": "blocker",
+      "code": "ADJUSTMENT_UNVERIFIED",
+      "detail": "缺少明确的复权模式及供应商出处；不能判断除权除息影响"
+    }
+  ],
+  "providerMetadataProjectionFixedInLaterCandidate": true,
+  "pointInTimeCertified": false,
+  "canTrade": false,
+  "canNotify": false,
+  "canTrain": false,
+  "production": false,
+  "fullMarketCoverage": false
+}

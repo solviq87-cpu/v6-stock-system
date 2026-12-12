@@ -106,33 +106,47 @@ def validate(data, projection_only=False):
         whole = [row['id'] for row in data['items'] if row['wholeItemAccepted']]
         delta = data.get('capabilityAcceptance20261212')
         if delta:
-            audit_raw = (REPO / delta['path']).read_bytes()
-            assert hashlib.sha256(audit_raw).hexdigest() == delta['sha256']
-            audit = json.loads(audit_raw)
-            assert audit['originalItems'] == 80 and audit['originalConditions'] == 452
-            assert audit['requirementsFingerprint'] == fingerprint
-            assert audit['preservedAcceptedConditionIds'] == resumed['preservedAcceptedConditionIds']
-            assert audit['preservedWholeItemIds'] == resumed['preservedWholeItemIds'] == [1]
-            additions = audit['newConditions']
-            assert additions and len({r['id'] for r in additions}) == len(additions)
-            assert not set(r['id'] for r in additions).intersection(resumed['preservedAcceptedConditionIds'])
             actual_conditions = {c['id']: c for row in data['items'] for c in row['acceptanceConditions']}
-            for record in additions:
-                condition = actual_conditions[record['id']]
-                assert condition['verification'] == '已验收'
-                assert condition['requirement'] == record['requirement']
-                assert condition['evidence'] == record['evidence'] and condition['proofLimit'] == record['proofLimit']
-                assert record['evidence'] and record['proofLimit'] and record['artifactPaths']
-            assert set(accepted) == set(resumed['preservedAcceptedConditionIds']) | {r['id'] for r in additions}
-            assert whole == audit['wholeItemsAfter'] and set(resumed['preservedWholeItemIds']).issubset(whole)
-            assert len(accepted) == audit['acceptedConditionsAfter']
-            for artifact in audit['bindings']:
-                target = (REPO / artifact['path']).resolve()
-                assert target.is_relative_to(REPO.resolve())
-                raw = target.read_bytes()
-                assert len(raw) == artifact['bytes'] and hashlib.sha256(raw).hexdigest() == artifact['sha256']
-            for record in audit['retainedIncomplete']:
-                assert actual_conditions[record['id']]['verification'] != '已验收' and record['remainingCondition']
+            approved = list(resumed['preservedAcceptedConditionIds'])
+            approved_whole = list(resumed['preservedWholeItemIds'])
+            parent_digest = None
+            # Append explicit reviewed deltas; never rewrite the first 35 or
+            # the already signed 44-condition audit to accommodate new work.
+            for descriptor in [delta, *data.get('capabilityAcceptanceFollowups20261212', [])]:
+                audit_raw = (REPO / descriptor['path']).read_bytes()
+                assert hashlib.sha256(audit_raw).hexdigest() == descriptor['sha256']
+                audit = json.loads(audit_raw)
+                assert audit['originalItems'] == 80 and audit['originalConditions'] == 452
+                assert audit['requirementsFingerprint'] == fingerprint
+                assert audit['preservedAcceptedConditionIds'] == approved
+                assert audit['preservedWholeItemIds'] == approved_whole
+                if parent_digest is not None:
+                    assert audit['parentAuditSha256'] == parent_digest
+                additions = audit['newConditions']
+                ids = {r['id'] for r in additions}
+                assert additions and len(ids) == len(additions) and not ids.intersection(approved)
+                for record in additions:
+                    condition = actual_conditions[record['id']]
+                    assert condition['verification'] == '已验收'
+                    assert condition['requirement'] == record['requirement']
+                    assert condition['evidence'] == record['evidence'] and condition['proofLimit'] == record['proofLimit']
+                    assert record['evidence'] and record['proofLimit'] and record['artifactPaths']
+                union = set(approved) | ids
+                approved = [key for key in actual_conditions if key in union]
+                assert len(approved) == audit['acceptedConditionsAfter']
+                assert set(approved_whole).issubset(audit['wholeItemsAfter'])
+                approved_whole = audit['wholeItemsAfter']
+                for artifact in audit['bindings']:
+                    target = (REPO / artifact['path']).resolve()
+                    assert target.is_relative_to(REPO.resolve())
+                    raw = target.read_bytes()
+                    assert len(raw) == artifact['bytes'] and hashlib.sha256(raw).hexdigest() == artifact['sha256']
+                for record in audit['retainedIncomplete']:
+                    # This is the gap at that audit's own cutoff. A later
+                    # evidenced delta may close it without rewriting history.
+                    assert record['id'] in actual_conditions and record['id'] not in approved and record['remainingCondition']
+                parent_digest = descriptor['sha256']
+            assert accepted == approved and whole == approved_whole
         else:
             assert accepted == resumed['preservedAcceptedConditionIds']
             assert whole == resumed['preservedWholeItemIds'] == [1]
@@ -169,7 +183,8 @@ def validate(data, projection_only=False):
         assert parsed['frozenCommit'] == layer['frozenCommit']
         assert parsed['inheritedPassLineCount'] == layer['inheritedPassLines'] == 67
         assert layer['newJsOrQueueRuns'] == 0 and layer['realReceiverConfirmed'] is False
-        subprocess.run(['python3', str(REPO / layer['verifierPath']), '--check'], cwd=REPO, check=True, capture_output=True, text=True)
+        if not projection_only:
+            subprocess.run(['python3', str(REPO / layer['verifierPath']), '--check'], cwd=REPO, check=True, capture_output=True, text=True)
     evidence = {row['id']: row for row in data['evidenceCatalog']}
     assert len(evidence) == len(data['evidenceCatalog'])
     paths = set()
@@ -802,10 +817,12 @@ def render(data):
            '## 如何读状态', '']
     delta = data.get('capabilityAcceptance20261212')
     if delta:
-        audit = json.loads((REPO / delta['path']).read_text(encoding='utf-8'))
+        descriptors = [delta, *data.get('capabilityAcceptanceFollowups20261212', [])]
+        audit = json.loads((REPO / descriptors[-1]['path']).read_text(encoding='utf-8'))
+        newly_accepted = sum(len(json.loads((REPO / d['path']).read_text(encoding='utf-8'))['newConditions']) for d in descriptors)
         out[6:6] = ['## 本次按原条件验收的能力', '',
-                     '原80项、452条件文字保持。当前已验收' + str(audit['acceptedConditionsAfter']) + '个子条件；整项按全部原条件齐备才签：' + '、'.join(f'{i:02d}' for i in audit['wholeItemsAfter']) + '。本次增加' + str(len(audit['newConditions'])) + '个能力子条件，依据已有实际入口、日志、归档和独立复核，不等待所有市场样本成熟；不把保存/复现能力当成收益、策略有效或生产认证。', '',
-                     '[逐条件证据和保留缺口](capability-acceptance-20261212/README.md)。历史35条与仅01整项的快照完整保留，以下旧阶段数字只对应当时。', '']
+                     '原80项、452条件文字保持。当前已验收' + str(audit['acceptedConditionsAfter']) + '个子条件；整项按全部原条件齐备才签：' + '、'.join(f'{i:02d}' for i in audit['wholeItemsAfter']) + '。两批累计增加' + str(newly_accepted) + '个能力/边界子条件，依据已有实际入口、日志、归档和独立复核，不等待所有市场样本成熟；不把保存/复现能力当成收益、策略有效或生产认证。', '',
+                     '[第一批证据](capability-acceptance-20261212/README.md)；[后续原条件证据和保留缺口](capability-acceptance-followup-20261212/README.md)。历史35条与仅01整项的快照完整保留，以下旧阶段数字只对应当时。', '']
     out.extend('- ' + text for text in data['readingRules'])
     current = data.get('currentContinuation20261212')
     if current:

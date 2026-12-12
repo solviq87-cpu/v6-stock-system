@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "failedHead": "709b8c55527a09cbfb95942b0db99ed22f65b702",
+  "failedCI": {
+    "runId": 48966547887,
+    "jobId": 150607786250,
+    "tests": 15745,
+    "pass": 15743,
+    "fail": 2,
+    "skipped": 0,
+    "cancelled": 0,
+    "rawDecodedLogSha256": "d982703f087ca4c175c0fc2fb251ebdbca4b953db788608c7486b20111390a4d"
+  },
+  "reproduction": {
+    "node": "v22.23.5",
+    "umask": "0022",
+    "networkNamespace": true,
+    "selectedTests": 2,
+    "failedTests": 2,
+    "diagnosticCommandExit": 1,
+    "reason": "Node22 cpSync created non-private destination directory; original reader correctly rejects mode other than0700",
+    "environmentComparison": "Node24 with0022 and Node22 with0077 both pass the same two tests; conjunction reproduced failure"
+  },
+  "after": {
+    "node": "v22.23.5",
+    "umask": "0022",
+    "networkNamespace": true,
+    "tests": 44,
+    "pass": 44,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "commandExit": 0
+  },
+  "sourceFiles": [
+    {
+      "path": "V6_BO/tests/dtl-archive-monitor.test.js",
+      "sha256": "bdcce72ce00aebaad03c631ea6230b0b72e4e5374b5612b9345f33e7133ae3c6"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
+      "sha256": "13746250548fa034829885789ae483a77e3b68244952042e0a3e325769e7a8d0"
+    }
+  ],
+  "files": [
+    {
+      "file": "node22-diagnostic-repro.tap.gz",
+      "rawBytes": 2759,
+      "rawSha256": "4fd636c1a1ed5bd10009e8987ed5bdcf593fd83497b25db39bdf9cdcca28eaed",
+      "sha256": "d1d62354ce80cfa0d8696bd2090fcb58b0590b796c59531fe421f0382415f717"
+    },
+    {
+      "file": "node22-diagnostic-repro.stderr.log.gz",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "file": "node22-after.tap.gz",
+      "rawBytes": 11828,
+      "rawSha256": "18eb549ea575375a8334a43e97505969c19362e810e2d20bc11698eb18abff9b",
+      "sha256": "49e87f6f2e541dfe44aeb6c088d2426ddf12cd3657154cd6ba3e06166138282c"
+    },
+    {
+      "file": "node22-after.stderr.log.gz",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    }
+  ],
+  "productionCodeChanged": false,
+  "storagePrivacyGateRelaxed": false,
+  "marketExperimentsRerun": 0,
+  "acceptanceChanged": false,
+  "currentExactCombinationFullCIGates": "pending after normal latestdev integration"
+}

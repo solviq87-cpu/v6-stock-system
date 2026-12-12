@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "mode": "independent raw Tencent close extraction and exact Fraction recent-price arithmetic",
+  "resultSha256": "c6af99ff04c8fed71f8c4f59455f3c948ffc71c2f09ceca334dc4a47a844125c",
+  "securities": 4,
+  "dailyFactRows": 36,
+  "comparisons": 112,
+  "differences": 0,
+  "details": [],
+  "absoluteTolerancePercentagePoints": 1e-10,
+  "signOrCountTolerance": 0,
+  "old600000Recomputed": false,
+  "marketAcquisitions": 0,
+  "newForwardHorizonLabels": 0,
+  "canTrade": false,
+  "canNotify": false,
+  "canTrain": false,
+  "fullMarketOrExecutableReturnsCertified": false
+}
