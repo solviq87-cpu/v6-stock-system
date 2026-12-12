@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "kind": "original-39a-isolated-research-wiring-gap-static-inventory",
+  "createdAt": "2026-12-12T15:37:04.111157+00:00",
+  "originalConditionId": "39.a",
+  "requirement": "研究信号失效退出",
+  "status": "现有入口可复用退出执行约束，显式失效到pendingExit接线未定位",
+  "productionBugClaimed": false,
+  "blocksOtherConditions": false,
+  "unaffectedConditions": [
+    "39.c",
+    "第15批全部独立条件"
+  ],
+  "businessSourceCommit": "528b896e2dd475894f5a664794b5e42e581c54cb",
+  "readAtHead": "f5d3130a9588ac2a18da613c0b4589f75130bec7",
+  "sourceBindings": [
+    {
+      "path": "V6_BO/src/core/participation-plan-replay.js",
+      "businessSourceCommit": "528b896e2dd475894f5a664794b5e42e581c54cb",
+      "gitBlob": "af69a7e96e8852a4f487c17abf576a64b2731680",
+      "bytes": 13194,
+      "sha256": "f25db45e48eec0e8958ad7f19b2da31623b1f52cc0b0e7df95c032e4ec1dd624",
+      "currentBytes": 13194,
+      "currentSha256": "f25db45e48eec0e8958ad7f19b2da31623b1f52cc0b0e7df95c032e4ec1dd624",
+      "currentMatchesFixedBusinessSource": true
+    },
+    {
+      "path": "V6_BO/src/core/participation-plan.js",
+      "businessSourceCommit": "528b896e2dd475894f5a664794b5e42e581c54cb",
+      "gitBlob": "fd9233eb7c274466ffdb672fa9035e3fbce93331",
+      "bytes": 29616,
+      "sha256": "b0d1f66727214f23b3dec5e9a32bb07d94c3d68399ebce51d0cc2d3e93e6bd6e",
+      "currentBytes": 29616,
+      "currentSha256": "b0d1f66727214f23b3dec5e9a32bb07d94c3d68399ebce51d0cc2d3e93e6bd6e",
+      "currentMatchesFixedBusinessSource": true
+    },
+    {
+      "path": "V6_BO/src/core/participation-monitor.js",
+      "businessSourceCommit": "528b896e2dd475894f5a664794b5e42e581c54cb",
+      "gitBlob": "c102bf38b09dcd00ed77c2a3c093a1848e71a101",
+      "bytes": 23931,
+      "sha256": "f0fb80a547a5c1847f0c2ea96dcdde574d7613f1266e8a674d9455511aa46591",
+      "currentBytes": 23931,
+      "currentSha256": "f0fb80a547a5c1847f0c2ea96dcdde574d7613f1266e8a674d9455511aa46591",
+      "currentMatchesFixedBusinessSource": true
+    },
+    {
+      "path": "V6_BO/src/core/strategy-portfolio-lab.js",
+      "businessSourceCommit": "528b896e2dd475894f5a664794b5e42e581c54cb",
+      "gitBlob": "fb47d1ed0ea2c5c1bc5fc585741943b1592e0c6f",
+      "bytes": 34872,
+      "sha256": "fa1ccc54df71ffe9582d47f10dfe4221e8ea287137a80372dbc23748b65324ea",
+      "currentBytes": 34872,
+      "currentSha256": "fa1ccc54df71ffe9582d47f10dfe4221e8ea287137a80372dbc23748b65324ea",
+      "currentMatchesFixedBusinessSource": true
+    },
+    {
+      "path": "V6_BO/src/core/paper-replay.js",
+      "businessSourceCommit": "528b896e2dd475894f5a664794b5e42e581c54cb",
+      "gitBlob": "d5766e11e8aee53e9d83c46fc959d4463508e487",
+      "bytes": 14600,
+      "sha256": "3f68596004903839bd1cd0c78d1798e34daca28fbe7ed93ae11e34d11eba0c79",
+      "currentBytes": 14600,
+      "currentSha256": "3f68596004903839bd1cd0c78d1798e34daca28fbe7ed93ae11e34d11eba0c79",
+      "currentMatchesFixedBusinessSource": true
+    },
+    {
+      "path": "V6_BO/src/core/paper-order-lifecycle.js",
+      "businessSourceCommit": "528b896e2dd475894f5a664794b5e42e581c54cb",
+      "gitBlob": "2fcb5f26587761c8fcc1f8c31d4066d0cde8c6c5",
+      "bytes": 11116,
+      "sha256": "d0c09d997f1b35eb19c2b343fa71c25de03d89d40d253920f823139daf904e31",
+      "currentBytes": 11116,
+      "currentSha256": "d0c09d997f1b35eb19c2b343fa71c25de03d89d40d253920f823139daf904e31",
+      "currentMatchesFixedBusinessSource": true
+    },
+    {
+      "path": "V6_BO/src/strategy/position-ledger-backtest.js",
+      "businessSourceCommit": "528b896e2dd475894f5a664794b5e42e581c54cb",
+      "gitBlob": "c6b4e53e3e817d55f6c31a5b3bc469bef6ab2af7",
+      "bytes": 14307,
+      "sha256": "71a4e83248a1779e0d6d0aceb86624c2e67dab3b4274d0866ee38e35c24cab13",
+      "currentBytes": 14307,
+      "currentSha256": "71a4e83248a1779e0d6d0aceb86624c2e67dab3b4274d0866ee38e35c24cab13",
+      "currentMatchesFixedBusinessSource": true
+    },
+    {
+      "path": "V6_BO/src/strategy/research-v2-position-ledger-backtest.js",
+      "businessSourceCommit": "528b896e2dd475894f5a664794b5e42e581c54cb",
+      "gitBlob": "e9c197fb8ed3bc192b584c4a5d20792906f3dbe6",
+      "bytes": 18284,
+      "sha256": "d58d5bb29fb456971bec7852e95601532f7211f43d18e623782628fb3a08c254",
+      "currentBytes": 18284,
+      "currentSha256": "d58d5bb29fb456971bec7852e95601532f7211f43d18e623782628fb3a08c254",
+      "currentMatchesFixedBusinessSource": true
+    }
+  ],
+  "staticScope": "仅所列8文件/原接口；不声称穷尽所有生产路径，不验证当前部署或业务效果。",
+  "existingBranchEvidence": [
+    {
+      "path": "V6_BO/src/core/participation-plan-replay.js",
+      "function": "replayParticipationPlan",
+      "inputParameters": [
+        "plan",
+        "bars",
+        "confirmations",
+        "assumptions",
+        "asOf"
+      ],
+      "existingPendingExitReasons": [
+        "risk-triggered",
+        "stage-1-target",
+        "holding-horizon-expired"
+      ],
+      "externalInvalidationInputImplemented": false,
+      "rechecksSignalAfterEntry": false,
+      "reusedExecutionConstraints": [
+        "T+1",
+        "next-valid-open-model",
+        "limit-down",
+        "suspension/tradability",
+        "completed-bar-volume-hypothesis",
+        "frozen-fee-policy",
+        "slippage"
+      ]
+    },
+    {
+      "path": "V6_BO/src/core/participation-monitor.js",
+      "function": "evaluatePosition",
+      "behavior": "known withdrawn/invalid/superseded produces alerts; not a modeled sell or pendingExit connection"
+    },
+    {
+      "path": "V6_BO/src/core/strategy-portfolio-lab.js",
+      "function": "replayStrategyPortfolios",
+      "existingExitReasons": [
+        "stop-loss-from-previous-close",
+        "one-session-hold"
+      ],
+      "externalInvalidationInputImplemented": false
+    },
+    {
+      "path": "V6_BO/src/core/paper-replay.js",
+      "function": "replayPaperAccount",
+      "existingExitReasons": [
+        "stop-loss",
+        "rebalance"
+      ],
+      "rebalanceEquivalentToExplicitInvalidation": false
+    },
+    {
+      "path": "V6_BO/src/strategy/position-ledger-backtest.js",
+      "function": "ledgerBacktest",
+      "exitTrigger": "holdDays",
+      "selectorControlsExits": false
+    },
+    {
+      "path": "V6_BO/src/strategy/research-v2-position-ledger-backtest.js",
+      "function": "ledgerBacktest",
+      "exitTrigger": "holdDays or optional stopLossPct",
+      "selectorControlsExits": false
+    }
+  ],
+  "inheritedCi": {
+    "testedCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+    "publicGzipPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+    "decodedBytes": 1436961,
+    "decodedSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13",
+    "exactPassLines": [
+      {
+        "testNumber": 9659,
+        "extractLine": 9659,
+        "verbatim": "ok 9659 - a stop condition is recorded separately; same-day sale is blocked and a gap exits only under the later opening model"
+      },
+      {
+        "testNumber": 9661,
+        "extractLine": 9661,
+        "verbatim": "ok 9661 - limit-down and suspension prevent modeled exits; a risk cannot be overwritten by a later target"
+      },
+      {
+        "testNumber": 9662,
+        "extractLine": 9662,
+        "verbatim": "ok 9662 - fixed and adaptive methods share observations, costs and conservative fill assumptions without declaring a winner"
+      }
+    ],
+    "testSource": {
+      "path": "V6_BO/tests/participation-plan-replay.test.js",
+      "gitBlob": "a80f30b257a06adbdacad58d5b2a68ee3586c2be",
+      "bytes": 9637,
+      "sha256": "7beee5738f551fa7aa7af5c8c40462488d4d64f972526477c613aa3ccfdec4f8"
+    },
+    "provesSignalInvalidationExit": false,
+    "newTestExecution": false
+  },
+  "proposal": {
+    "owner": "原C研究owner；DTL仅隔离研究验证",
+    "status": "未实现/未审批，仅接口接续建议",
+    "target": "replayParticipationPlan existing pendingExit",
+    "suggestedFrozenFields": [
+      "code",
+      "signalId",
+      "strategyVersion",
+      "invalidAt",
+      "knownAt",
+      "sourceId/sourceVersion/evidenceHash"
+    ],
+    "identityRule": "沿用原计划完整代码/信号/策略身份，不同版本不得借用",
+    "timeRule": "invalidAt与knownAt分开；决策时未知道或晚到不得回填过去",
+    "unknownRule": "missing/unknown/immature/not-run分别保留，不视为fail或自动退出",
+    "doesNotAdd": [
+      "new-matching-engine",
+      "formal-strategy-change",
+      "stop/horizon-substitution",
+      "live-order-authority",
+      "notification-authority",
+      "new-fees"
+    ]
+  },
+  "newTests": 0,
+  "newExperiments": 0,
+  "newMarketComputations": 0,
+  "newConsumersExecuted": 0,
+  "newPaidServices": 0,
+  "coreFilesModified": false,
+  "readmeBinding": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/SIGNAL_INVALIDATION_EXIT_GAP_20261212.md",
+    "bytes": 4785,
+    "sha256": "b761e3dfa103edf985c7d31e26d999ea5d5c353c940e5f7926258b867bd5f88f"
+  }
+}
