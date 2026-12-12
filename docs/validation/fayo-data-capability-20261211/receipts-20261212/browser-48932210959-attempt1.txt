@@ -1,0 +1,2 @@
+2026-12-12T04:43:27.0967917Z E: Failed to fetch https://packages.microsoft.com/ubuntu/24.04/prod/dists/noble/InRelease  403  Forbidden [IP: 13.107.213.40 443]
+2026-12-12T04:43:27.0994850Z ##[error]Process completed with exit code 100.
