@@ -125,3 +125,16 @@ test('busy admission preserves original private account bytes and creates no res
  assert.equal(x.workers.length,0);assert.deepEqual(fs.readFileSync(file),original);
  assert.deepEqual(fs.readdirSync(root).sort(),names);assert.equal(app.read().account.cash,1000);
 });
+
+test('fund archive is one guarded write behind a read and never coalesces with another archive request',async t=>{
+ const x=harness(),workspace=x.load('research-workspace-job');let authorized=true;
+ t.after(()=>{for(const worker of x.workers)worker.emit('message',{ok:true});});
+ const read=workspace.runWorkspaceJob({action:'shortline',root:'/unused-original-read'});
+ await tick();assert.equal(x.workers.length,1);
+ const payload={action:'fund-batch-archive',root:'/unused-original-funds',replica:false};
+ const write=workspace.runWorkspaceJob(payload,{authorize:()=>authorized});
+ const duplicate=workspace.runWorkspaceJob(payload,{authorize:()=>authorized});
+ assert.notEqual(duplicate,write);assert.equal((await duplicate).code,'WORKSPACE_BUSY');
+ authorized=false;x.workers[0].emit('message',{ok:true});await read;
+ assert.equal((await write).httpStatus,403);assert.equal(x.workers.length,1,'revoked queued write cannot start a worker');
+});
