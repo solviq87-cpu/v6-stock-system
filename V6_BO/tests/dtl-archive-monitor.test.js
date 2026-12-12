@@ -1,0 +1,197 @@
+'use strict';
+// Synthetic receipts only. Run in a kernel network namespace; no saved market
+// input or old strategy/pattern experiment is read by this suite.
+const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto');
+const {createArchiveMonitor,POLL_MS,validateMonitorSource}=require('../docs/validation/digital-twin-20261211/archive-monitor.cjs');
+const {fetchPublicStockHistory}=require('../src/core/public-stock-history');
+const {runHistoryTick,readHistoryStatus}=require('../src/strategy/history-receipt-backfill');
+const {consumeHistory}=require('../src/core/history-receipt-projection');
+const {readEvents}=require('../src/core/research-workspace-store');
+const {POLICY}=require('../src/strategy/history-backfill-budget');
+const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+const sourceCommit='e'.repeat(40);
+const save=(file,value)=>fs.writeFileSync(file,JSON.stringify(value),{mode:0o600});
+async function setup(t,{projected=true,realOps=false}={}){
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'dtl-synthetic-archive-monitor-'));
+ const archiveRoot=path.join(root,'archive'),monitorRoot=path.join(root,'monitor');
+ fs.mkdirSync(archiveRoot,{mode:0o700});
+ let now=Date.parse('2026-12-11T18:15:00+08:00');t.mock.method(Date,'now',()=>now);
+ const sessions=[];
+ for(let x=Date.parse('2026-08-01');x<=Date.parse('2026-12-31');x+=86400000){
+  const day=new Date(x);sessions.push({date:day.toISOString().slice(0,10),open:day.getUTCDay()>0&&day.getUTCDay()<6});
+ }
+ const dates=sessions.filter(x=>x.open).slice(0,40).map(x=>x.date);
+ const calendar={schemaVersion:1,exchange:'SSE',source:'synthetic-weekday-calendar-not-official',
+  from:sessions[0].date,to:sessions.at(-1).date,sessions,firstObservedAt:'2026-07-01T00:00:00Z',researchOnly:true,sourceAuthenticated:false};
+ save(path.join(archiveRoot,'SSE-calendar.json'),calendar);
+ const raw=JSON.stringify({code:0,data:{sh600000:{day:dates.map(date=>[date,'10','10','11','9','100'])}}});
+ const receipt=await fetchPublicStockHistory({symbol:'600000',provider:'tencent',historyDays:40},
+  {now:()=>now,requestJson:async()=>({raw})});
+ assert.equal(receipt.status,'observed-unverified');
+ const bytes=Buffer.from(JSON.stringify(receipt)),receiptHash=sha(bytes),incoming=path.join(archiveRoot,receiptHash+'.json');
+ fs.writeFileSync(incoming,bytes,{mode:0o600});
+ const plan={schemaVersion:1,paused:false,provider:'tencent',dailyLimit:2,from:dates[0],to:dates.at(-1),tasks:[{symbol:'600000',receiptHash}]};
+ save(path.join(archiveRoot,'plan.json'),plan);
+ if(projected){
+  assert.equal((await runHistoryTick(archiveRoot)).status,'cold-start-or-batch-cooldown');
+  now+=POLICY.bootstrapDelayMs;
+  assert.equal((await runHistoryTick(archiveRoot)).status,'archived');
+ }
+ let calls=0;
+ const makeOperations=({historyPath})=>({runOnce:()=>{calls++;return {updated:true,datasetHash:sha(fs.readFileSync(historyPath))};},status:()=>({successfulRuns:calls})});
+ const config={archiveRoot,monitorRoot,sourceCommit,dependencies:realOps?{}:{makeOperations}};
+ let monitor;
+ const create=(dependencies={})=>{
+  monitor=createArchiveMonitor({...config,dependencies:{...config.dependencies,...dependencies}});return monitor;
+ };
+ t.after(async()=>{await monitor?.close();fs.rmSync(root,{recursive:true,force:true});});
+ return {root,archiveRoot,monitorRoot,incoming,bytes,plan,create,calls:()=>calls,advance:ms=>now+=ms};
+}
+async function once(monitor){assert.equal(monitor.runOnce().reason,'started');return monitor.drain();}
+test('synthetic archive integrates original consumer and ops; canonical identity and old files remain stable',async t=>{
+ const x=await setup(t,{realOps:true}),monitor=x.create();
+ const receiptFile=path.join(x.archiveRoot,'receipts/000001.json'),projectionFile=path.join(x.archiveRoot,'projections/000001.json');
+ const originalHashes=[x.incoming,receiptFile,projectionFile].map(p=>sha(fs.readFileSync(p)));
+ const first=await once(monitor);assert.equal(first.updated,true);assert.equal(first.research.summary.replayed,true);
+ assert.equal(first.research.summary.gate.eligible,false);
+ const bytes=fs.readFileSync(monitor.paths.current),data=JSON.parse(bytes);
+ assert.equal(data.pointInTimeCertified,false);assert.equal(data.training,false);assert.equal(data.canTrade,false);
+ assert.equal(data.stocks[0].bars.length,40);assert.equal(data.archiveMonitor.missingAmount.length,40);
+ assert.ok(data.stocks[0].bars.every(b=>!Object.hasOwn(b,'amount')&&b.knownAt===b.retrievedAt&&b.availableAt===b.archiveLineage.recordedAt));
+ assert.equal(data.archiveMonitor.unknownMembership.length,40);
+ const firstRun=first.research.summary.runId;
+ x.advance(300000);const again=await once(monitor);
+ assert.equal(again.reused,true);assert.equal(again.datasetHash,first.datasetHash);
+ assert.equal(again.research.reason,'unchanged');assert.equal(again.research.summary.runId,firstRun);
+ assert.deepEqual(fs.readFileSync(monitor.paths.current),bytes);
+ assert.equal(fs.readdirSync(monitor.paths.versions).length,1);
+ assert.deepEqual([x.incoming,receiptFile,projectionFile].map(p=>sha(fs.readFileSync(p))),originalHashes);
+ assert.equal(readEvents(path.join(x.archiveRoot,'receipts')).length,1);
+ assert.equal(fs.statSync(monitor.paths.current).mode&0o777,0o600);
+ assert.equal(fs.statSync(monitor.paths.versions).mode&0o777,0o700);
+ await monitor.close();
+ const restart=x.create();const resumed=await once(restart);
+ assert.equal(resumed.reused,true);assert.equal(resumed.research.summary.runId,firstRun);
+});
+test('pending projection remains unpublished; original fifteen minute cold start and daily cap are preserved',async t=>{
+ const x=await setup(t,{projected:false}),monitor=x.create();
+ const first=await once(monitor);
+ assert.equal(first.reason,'awaiting-current-projection');assert.equal(first.tickStatus,'cold-start-or-batch-cooldown');
+ assert.equal(x.calls(),0);assert.equal(fs.existsSync(monitor.paths.current),false);
+ const budget=JSON.parse(fs.readFileSync(path.join(x.archiveRoot,'offline-budget.json')));
+ assert.equal(budget.dailyLimit,undefined);assert.equal(budget.attempted,0);
+ assert.equal(budget.nextBatchAt-Date.now(),POLICY.bootstrapDelayMs);
+ x.advance(POLICY.bootstrapDelayMs);const next=await once(monitor);assert.equal(next.updated,true);
+ assert.equal(JSON.parse(fs.readFileSync(path.join(x.archiveRoot,'offline-budget.json'))).attempted,1);
+ assert.equal(x.calls(),1);
+});
+test('the durable projection remains authoritative after the mutable delivery file is replaced',async t=>{
+ const x=await setup(t);fs.writeFileSync(x.incoming,'{"synthetic":"untrusted replacement"}',{mode:0o600});
+ const monitor=x.create(),result=await once(monitor);assert.equal(result.updated,true);
+ const dataset=JSON.parse(fs.readFileSync(monitor.paths.current));
+ assert.equal(dataset.stocks[0].bars.length,40);assert.equal(dataset.stocks[0].bars[0].close,10);
+ assert.equal(readEvents(path.join(x.archiveRoot,'receipts')).length,1);
+ assert.equal(x.calls(),1);
+});
+test('busy returns synchronously and asynchronous failures are handled without unhandled rejection',async t=>{
+ const x=await setup(t),unhandled=[];let reject;
+ const listener=e=>unhandled.push(e);process.on('unhandledRejection',listener);t.after(()=>process.off('unhandledRejection',listener));
+ const monitor=x.create({runHistoryTick:()=>new Promise((_,r)=>{reject=r;})});
+ assert.equal(monitor.runOnce().reason,'started');assert.equal(monitor.runOnce().reason,'busy');
+ const pending=monitor.drain();await Promise.resolve();reject(Error('synthetic controlled failure'));
+ assert.ok((await pending).error);await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(unhandled,[]);assert.equal(monitor.status().archiveMonitor.running,false);
+ assert.ok(monitor.status().lastError);
+ assert.equal(x.calls(),0);assert.equal(fs.existsSync(monitor.paths.current),false);
+});
+test('close stops the sole original server before draining the active slot and prevents restart',async t=>{
+ const x=await setup(t);let release,closed=false,finished=false,serverOperations;
+ const monitor=x.create({runHistoryTick:()=>new Promise(resolve=>{release=()=>{finished=true;resolve({status:'idle'});};}),
+  createResearchOpsServer:({operations})=>{
+   serverOperations=operations;
+   return {listen:async()=>{operations.runOnce();return {port:12345};},close:()=>{closed=true;return Promise.resolve();}};
+  }});
+ await monitor.listen({token:'synthetic-token-never-used'});
+ assert.equal(serverOperations.pollMs,300000);assert.equal(POLL_MS,300000);
+ let resolved=false;const closing=monitor.close().then(()=>{resolved=true;});
+ assert.equal(closed,true);assert.equal(finished,false);assert.equal(monitor.runOnce().reason,'stopped');
+ await Promise.resolve();assert.equal(resolved,false);release();await closing;
+ assert.equal(finished,true);assert.equal(resolved,true);assert.equal(monitor.status().archiveMonitor.running,false);
+});
+test('the actual original server owns exactly one five minute timer and drains its startup slot',async t=>{
+ const x=await setup(t),monitor=x.create(),intervals=[],original=setInterval;
+ t.mock.method(global,'setInterval',(fn,ms,...args)=>{intervals.push(ms);return original(fn,ms,...args);});
+ const address=await monitor.listen({token:'synthetic-local-access-token-32-characters',port:0});
+ assert.ok(address.port>0);assert.deepEqual(intervals,[POLL_MS]);
+ assert.equal((await monitor.drain()).updated,true);assert.equal(x.calls(),1);
+ await monitor.close();assert.equal(monitor.runOnce().reason,'stopped');
+});
+test('server close failure still drains before releasing the single writer',async t=>{
+ const x=await setup(t);let release;
+ const monitor=x.create({runHistoryTick:()=>new Promise(resolve=>{release=()=>resolve({status:'idle'});}),
+  createResearchOpsServer:({operations})=>({listen:async()=>{operations.runOnce();return {port:1};},
+   close:()=>Promise.reject(Error('synthetic close failure'))})});
+ await monitor.listen({});const closing=monitor.close();
+ const rejected=assert.rejects(closing,/synthetic close failure/);
+ assert.throws(()=>createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:x.monitorRoot,sourceCommit}),{lockCode:'ACCOUNT_BUSY'});
+ release();await rejected;
+ // This close is deliberately rejected; replace the fixture cleanup handle.
+ const replacement=x.create();await replacement.close();
+});
+test('forged bar lineage does not publish a dataset or call the original research ops',async t=>{
+ const x=await setup(t),monitor=x.create({consumeHistory:scope=>{
+  const result=consumeHistory(scope);result.history.lineage[0].rawHash='f'.repeat(64);return result;
+ }});
+ assert.ok((await once(monitor)).error);assert.equal(x.calls(),0);
+ assert.equal(fs.existsSync(monitor.paths.current),false);assert.equal(fs.readdirSync(monitor.paths.versions).length,0);
+});
+test('a changed current projection before publication rejects the old pin',async t=>{
+ const x=await setup(t);let reads=0;
+ const monitor=x.create({readHistoryStatus:root=>{
+  const result=readHistoryStatus(root);if(++reads>1)result.rows[0].status='pending';return result;
+ }});
+ assert.ok((await once(monitor)).error);assert.equal(x.calls(),0);assert.equal(fs.existsSync(monitor.paths.current),false);
+});
+test('projection changes during staged publication preserve the previous current dataset',async t=>{
+ const x=await setup(t);let reads=0,change=false;
+ const monitor=x.create({readHistoryStatus:root=>{
+  const result=readHistoryStatus(root);if(change&&++reads>=3)result.rows[0].status='pending';return result;
+ }});
+ const first=await once(monitor);assert.equal(first.updated,true);const original=fs.readFileSync(monitor.paths.current);
+ // A changed namespace payload forces the original atomic writer to stage;
+ // its beforeRename callback must see the newer current-projection state.
+ const data=JSON.parse(original);data.archiveMonitor.syntheticAlteration=true;
+ save(monitor.paths.current,data);const previous=fs.readFileSync(monitor.paths.current);
+ change=true;
+ assert.ok((await once(monitor)).error);assert.deepEqual(fs.readFileSync(monitor.paths.current),previous);
+ assert.equal(x.calls(),1);
+});
+test('source guard failure prevents even the original backfill slot from starting',async t=>{
+ const x=await setup(t);let ticks=0;
+ const monitor=createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:x.monitorRoot,sourceCommit,
+  sourceGuard:()=>{throw Error('synthetic source mismatch');},
+  dependencies:{runHistoryTick:async()=>{ticks++;return {status:'idle'};}}});
+ try{assert.ok((await once(monitor)).error);assert.equal(ticks,0);assert.equal(fs.existsSync(monitor.paths.current),false);}
+ finally{await monitor.close();}
+});
+test('unprovided sessions cannot be silently removed from the dataset',async t=>{
+ const x=await setup(t),monitor=x.create({consumeHistory:scope=>{
+  const result=consumeHistory(scope);result.history.sessions[0].status='unknown-membership';return result;
+ }});
+ assert.ok((await once(monitor)).error);assert.equal(x.calls(),0);assert.equal(fs.existsSync(monitor.paths.current),false);
+});
+test('single stock, private paths, no overlap, and single monitor writer are enforced',async t=>{
+ const x=await setup(t),monitor=x.create();
+ assert.throws(()=>createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:x.monitorRoot,sourceCommit}),{lockCode:'ACCOUNT_BUSY'});
+ assert.throws(()=>createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:path.join(x.archiveRoot,'new'),sourceCommit}),/独立/);
+ const link=path.join(x.root,'alias');fs.symlinkSync(x.monitorRoot,link);
+ assert.throws(()=>createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:link,sourceCommit}),/符号链接/);
+ const publicRoot=path.join(x.root,'public','monitor');
+ assert.throws(()=>createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:publicRoot,sourceCommit}),/公开/);
+ x.plan.tasks.push({symbol:'600001',follow:true});save(path.join(x.archiveRoot,'plan.json'),x.plan);
+ assert.ok((await once(monitor)).error);assert.equal(fs.existsSync(monitor.paths.current),false);
+});
+test('source guard rejects a missing or abbreviated commit before starting any monitor',()=>{
+ assert.throws(()=>validateMonitorSource('e1e85c13'),/完整Git对象/);
+});
