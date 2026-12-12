@@ -5,6 +5,7 @@ const path=require('node:path');
 const crypto=require('node:crypto');
 const {runUnifiedStrategyProject}=require('./unified-strategy-project');
 const {executePythonNative}=require('./python-native-bridge');
+const {readBoundedJsonEvidence}=require('./bounded-evidence-json');
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const json=x=>JSON.stringify(x,null,2)+'\n';
 function safeDirectory(directory){
@@ -24,12 +25,19 @@ function assertFile(file,{maxBytes=256*1024*1024}={}){
  return p;
 }
 function readJson(file,options){return JSON.parse(fs.readFileSync(assertFile(file,options),'utf8'));}
+// Only the three original 30MiB run inputs use the shared reader here. Archive
+// verification retains its separate legacy 256MiB contract; the shared reader
+// deliberately caps callers at 64MiB, so it cannot silently replace that path.
+function readRunInput(file){
+ if(typeof file!=='string'||!path.isAbsolute(file))throw Error('输入文件必须使用绝对路径');
+ return readBoundedJsonEvidence(file,{maxBytes:30*1024*1024,limitName:'30MiB'}).data;
+}
 function makeBundle({historyPath,snapshotsPath,evidencePath,pythonScript,outputRoot,reuseExisting=false}={}){
  if(pythonScript&&evidencePath)throw Error('原生Python与导入证据不可混用');
  const root=safeDirectory(outputRoot);
- const history=readJson(historyPath,{maxBytes:30*1024*1024});
- const snapshots=snapshotsPath?readJson(snapshotsPath,{maxBytes:30*1024*1024}):{};
- const supplied=evidencePath?readJson(evidencePath,{maxBytes:30*1024*1024}):{};
+ const history=readRunInput(historyPath);
+ const snapshots=snapshotsPath?readRunInput(snapshotsPath):{};
+ const supplied=evidencePath?readRunInput(evidencePath):{};
  const executed=pythonScript?executePythonNative(history,{script:assertFile(pythonScript,{maxBytes:10*1024*1024})}):null;
  const evidence=executed?executed.evidence:supplied;
  const options={snapshots,pythonEvidence:evidence,pythonExecution:executed?.execution,splitDay:history.splitDay};
