@@ -83,3 +83,102 @@ test('latest local receipt follows closed sessions, repairs holes and retains th
  fs.unlinkSync(path.join(x.root,'receipts','000002.json'));
  await assert.rejects(x.run(),/缺少对应原件/);
 });
+test('a bad local follow file cannot starve another stock or conceal its own refusal',async t=>{
+ const x=setup(t);
+ x.plan.tasks.unshift({symbol:'600001',follow:true});x.write();
+ fs.writeFileSync(x.file,x.bytes,{mode:0o600});
+ fs.writeFileSync(path.join(x.root,'600001.json'),'{}',{mode:0o600});
+ fs.chmodSync(path.join(x.root,'600001.json'),0o644);
+ assert.equal((await x.run()).status,'cold-start-or-batch-cooldown');
+ x.advance(POLICY.bootstrapDelayMs);
+ assert.equal((await x.run()).code,'600000');
+ assert.deepEqual(readHistoryStatus(x.root).rows.map(r=>r.status),['invalid-evidence','projected']);
+ assert.deepEqual((await x.run()).missingFiles,[{code:'600001',reason:'invalid-evidence'}]);
+ assert.equal(JSON.parse(fs.readFileSync(path.join(x.root,'offline-budget.json'))).attempted,1);
+});
+
+async function staged(t){
+ const x=setup(t);
+ const {fetchPublicStockHistory}=require('../src/core/public-stock-history');
+ const symbol='600000',provider='eastmoney',from='2026-12-09',gap='2026-12-10',to='2026-12-11',knownAt='2026-12-01T00:00:00Z';
+ const master={symbol,knownAt,from,through:to,eligible:true,source:'test',
+  securityMaster:{listedOn:'2000-01-01',delistedOn:null,knownAt,availableAt:knownAt,board:'main',isST:false,suspended:false,
+   source:'test',dataVersion:'v1',limitPct:10,priceBasis:'unadjusted',corporateActionStatus:'none',actionIds:[],
+   feeVersion:'v1',evidenceHash:'b'.repeat(64)}};
+ async function input(dates,ago,close){
+  const raw=JSON.stringify({rc:0,data:{code:symbol,market:1,klines:dates.map(d=>[d,10,close,11,10,1,1020,0,0,0,0].join(','))}});
+  const r=await fetchPublicStockHistory({symbol,provider},{now:()=>at-ago,requestJson:async()=>({raw})});
+  const bytes=Buffer.from(JSON.stringify(r)),id=createHash('sha256').update(bytes).digest('hex');
+  fs.writeFileSync(path.join(x.root,id+'.json'),bytes,{mode:0o600});
+  return {bytes,id};
+ }
+ const first=await input([from,to],1000,11),repair=await input([gap,to],2000,10);
+ const task={symbol,receiptHash:first.id,universeHistory:[master]};
+ Object.assign(x.plan,{provider,from,to,tasks:[task]});x.write();
+ await x.run();x.advance(POLICY.bootstrapDelayMs);
+ const result=await x.run();assert.deepEqual(result.missing,[gap]);
+ x.advance(POLICY.minIntervalMs);
+ return {...x,gap,task,first,repair,result,input,rows:()=>readEvents(path.join(x.root,'projections')),status:()=>readHistoryStatus(x.root).rows[0]};
+}
+test('pick only confirmed local repairs and reproject even after moving the original delivery file',async t=>{
+ const x=await staged(t);
+ fs.unlinkSync(path.join(x.root,x.first.id+'.json'));
+ x.task.repairs={'2026-12-09':x.repair.id};x.write();
+ assert.equal((await x.run()).status,'idle');
+ x.task.repairs[x.gap]=x.repair.id;x.write();
+ assert.equal(x.status().repairDate,x.gap);
+ const repaired=await x.run();
+ assert.deepEqual(repaired.restored,[x.gap]);
+ assert.equal(x.status().continuousThrough,'2026-12-11');
+ assert.equal(x.status().resultHash,repaired.resultHash);
+ assert.equal(x.rows().length,2);assert.equal(x.rows()[1].data.priorResultHash,x.result.resultHash);
+ assert.equal((await x.run()).status,'idle');
+});
+test('crash between receipt and projection invalidates idle; original raw bytes already committed suffice',async t=>{
+ const x=await staged(t);
+ const {archiveHistoryReceipt}=require('../src/core/history-receipt-projection');
+ const save=await archiveHistoryReceipt({root:path.join(x.root,'receipts'),bytes:x.repair.bytes});
+ fs.unlinkSync(path.join(x.root,x.first.id+'.json'));
+ assert.equal(x.status().status,'pending');
+ const next=await x.run();assert.deepEqual(next.restored,[x.gap]);
+ assert.equal(x.rows().at(-1).data.seriesHead,save.archiveHash);
+ assert.equal((await x.run()).status,'idle');
+ fs.unlinkSync(path.join(x.root,'receipts','000002.json'));
+ assert.throws(()=>x.status(),/缺少对应原件/);
+ await assert.rejects(x.run(),/缺少对应原件/);
+});
+test('a repair for the wrong date cannot mutate the chain',async t=>{
+ const x=await staged(t);
+ x.task.repairs={[x.gap]:(await x.input(['2026-12-11'],0,10)).id};x.write();
+ await assert.rejects(x.run(),/缺口/);
+ assert.equal(x.rows().length,1);
+ assert.equal(readEvents(path.join(x.root,'receipts')).length,1);
+});
+test('an unreadable receipt is bounded, redacted and does not monopolize the next slot',async t=>{
+ const x=setup(t);
+ x.plan.tasks.unshift({symbol:'600001',follow:true});x.write();
+ fs.writeFileSync(x.file,x.bytes,{mode:0o600});
+ fs.writeFileSync(path.join(x.root,'600001.json'),'sensitive-invalid-bytes',{mode:0o600});
+ await x.run();x.advance(POLICY.bootstrapDelayMs);
+ await assert.rejects(x.run(),/^Error: 证据输入不是合法JSON$/);
+ x.advance(POLICY.minIntervalMs);assert.equal((await x.run()).code,'600000');
+ const budget=JSON.parse(fs.readFileSync(path.join(x.root,'offline-budget.json')));
+ assert.equal(budget.attempted,2);assert.equal(budget.items['600001'].reservations,1);
+});
+test('repair index stays capped and never drives requests for uninferred gaps or absent files',async t=>{
+ const x=await staged(t);
+ x.task.repairs={[x.gap]:'f'.repeat(64)};x.write();
+ assert.deepEqual((await x.run()).missingFiles,[{code:x.task.symbol,date:x.gap,reason:'repair-unavailable'}]);
+ x.task.repairs[x.gap]=x.first.id;x.write();
+ assert.equal((await x.run()).missingFiles[0].reason,'repair-mismatch');
+ x.task.repairs[x.gap]=x.repair.id;x.task.universeHistory=[];x.write();
+ assert.equal((await x.run()).unknown,3);x.advance(POLICY.minIntervalMs);
+ assert.equal((await x.run()).status,'idle');
+ assert.equal(readEvents(path.join(x.root,'receipts')).length,1);
+ for(const repairs of [null,[],{[x.gap]:'../invalid'},{'2026-12-12':x.repair.id}]){
+  x.task.repairs=repairs;x.write();await assert.rejects(x.run(),/补缺索引/);
+ }
+ x.plan.from='2026-01-01';
+ x.task.repairs=Object.fromEntries(Array.from({length:61},(_,i)=>[new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),x.repair.id]));
+ x.write();await assert.rejects(x.run(),/补缺索引/);
+});

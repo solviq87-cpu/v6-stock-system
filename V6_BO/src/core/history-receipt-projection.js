@@ -75,7 +75,11 @@ function project(rows,from,to){
  for(const event of rows){
   for(const bar of event.data.receipt.stock.bars){
    if(bar.date<from||bar.date>to)continue;
-   latest.set(bar.date,{bar,archiveHash:event.hash,recordedAt:event.recordedAt,rawHash:event.data.receipt.rawHash});
+   // Local arrival controls visibility. Within that visible set a late delivery
+   // of an old capture cannot replace a newer observation of the same day.
+   const retrievedAt=event.data.receipt.retrievedAt;
+   if(latest.get(bar.date)?.retrievedAt>retrievedAt)continue;
+   latest.set(bar.date,{bar,archiveHash:event.hash,recordedAt:event.recordedAt,rawHash:event.data.receipt.rawHash,retrievedAt});
   }
  }
  return [...latest.values()].sort((a,b)=>a.bar.date.localeCompare(b.bar.date));
@@ -84,12 +88,16 @@ function inspectSeries(rows,scope){
  const inputs=project(rows,scope.from,scope.to),availableAt=inputs.reduce((t,v)=>Math.max(t,v.recordedAt),0);
  const inventory=inspectDailyHistory({...scope,bars:inputs.map(x=>x.bar),availableAt:availableAt||scope.asOf,
   volumeUnit:'shares',amountUnit:scope.provider==='eastmoney'?'CNY':null,priceBasis:'unadjusted'});
- const lineage=inputs.map(({bar,...ref})=>({date:bar.date,...ref}));
- return {...inventory,lineage,generation:digest([inventory.generation,lineage]),protocol};
+ const lineage=inputs.map(({bar,retrievedAt,...ref})=>({date:bar.date,...ref}));
+ return {...inventory,lineage,seriesHead:rows.at(-1)?.hash??null,generation:digest([inventory.generation,lineage]),protocol};
 }
-function readHistoryWindow({root,symbol,provider,from,to,asOf,universeHistory,calendarFile}){
+function readHistoryWindow({root,symbol,provider,from,to,asOf,universeHistory,calendarFile,seriesHead}){
  const {rows}=series(root,symbol,provider,asOf);
- return inspectSeries(rows,{symbol,provider,from,to,asOf,universeHistory,calendarFile});
+ // A millisecond may contain two commits. Pin the precise verified prefix
+ // when re-reading a saved result, never extending its knowledge boundary.
+ const index=seriesHead===undefined?rows.length-1:rows.findIndex(e=>e.hash===seriesHead);
+ if(seriesHead!==undefined&&index<0)throw Error('指定的行情档案版本在该截点不可见');
+ return inspectSeries(rows.slice(0,index+1),{symbol,provider,from,to,asOf,universeHistory,calendarFile});
 }
 
 async function archiveHistoryReceipt({root,bytes,calendarFile}){
@@ -98,15 +106,20 @@ async function archiveHistoryReceipt({root,bytes,calendarFile}){
  const existing=rows.find(e=>e.data.receiptHash===receiptHash);
  if(existing)return {reused:true,archiveHash:existing.hash,changedDates:[],...FLAGS};
  const previous=rows.at(-1);
- if(previous&&retrievedAt<=previous.data.receipt.retrievedAt)throw Error('拒绝旧版或同一时点冲突回执');
+ if(rows.some(e=>e.data.receipt.retrievedAt===retrievedAt))throw Error('拒绝同一时点冲突回执');
  const from=bars[0].date,to=bars.at(-1).date;
- const before=new Map(project(rows,from,to).map(x=>[x.bar.date,x.bar]));
+ const before=new Map(project(rows,from,to).map(x=>[x.bar.date,x]));
  const economic=({knownAt,...values})=>digest(values);
- const changedDates=bars.filter(b=>!before.has(b.date)||economic(b)!==economic(before.get(b.date))).map(b=>b.date);
+ const late=rows.some(e=>e.data.receipt.retrievedAt>retrievedAt);
+ if(late&&!bars.some(b=>!before.has(b.date)))throw Error('拒绝无新增交易日的旧版回执');
+ const changedDates=bars.filter(b=>{
+  const prior=before.get(b.date);
+  return !prior||retrievedAt>prior.retrievedAt&&economic(b)!==economic(prior.bar);
+ }).map(b=>b.date);
  const checked=inspectDailyHistory({symbol,provider,from,to,asOf:now,bars,availableAt:retrievedAt,calendarFile,
   priceBasis:receipt.priceBasis,volumeUnit:receipt.units.volume,amountUnit:receipt.units.amount});
  const data={protocol,provider,symbol,receiptHash,rawHash,receipt,changedDates,
-  supersedes:previous?.hash??null,calendarHash:checked.calendarHash,barsHash:checked.barsHash};
+  supersedes:late?null:previous?.hash??null,...(late?{supplements:previous.hash}:{}),calendarHash:checked.calendarHash,barsHash:checked.barsHash};
  const event=appendEvent(root,'diagnostic',data,{requestId:receiptHash,expectedRevision:revision});
  return {archiveHash:event.hash,recordedAt:event.recordedAt,changedDates,supersedes:data.supersedes,reused:event.reused,...FLAGS};
 }
@@ -171,4 +184,4 @@ function consumeHistory({minuteRoot,financialRoots,...scope}){
  const fundamentals=buildFinancialHealthEvidence({financials,code,asOf});
  return {history,minutes,timeframes,fundamentals,financialMissing,consumerHash:digest([history.generation,minutes,timeframes,fundamentals,financialMissing]),...FLAGS};
 }
-module.exports={verifyHistoryReceipt,archiveHistoryReceipt,readHistoryWindow,eventWindow,consumeHistory};
+module.exports={historyReceiptProtocol:protocol,verifyHistoryReceipt,archiveHistoryReceipt,readHistoryWindow,eventWindow,consumeHistory};

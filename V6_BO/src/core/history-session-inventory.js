@@ -68,6 +68,7 @@ function datedMaster(rows,symbol,date){
  return {name:s.name??null,sector:row.sector??null,concepts:s.concepts??null,board:s.board,
   listedOn:s.listedOn,delistedOn:s.delistedOn,isST:s.isST,suspended:s.suspended,limitPct:s.limitPct,
   actionIds:s.actionIds,source:s.source,version:s.dataVersion,knownAt:row.knownAt,availableAt:s.availableAt,
+  masterKnownAt:s.knownAt,feeVersion:s.feeVersion,membershipSource:row.source,
   evidenceHash:s.evidenceHash,selectionEligible:observation.eligible};
 }
 
@@ -138,7 +139,7 @@ function inspectDailyHistory({symbol,from,to,asOf,calendarFile,universeHistory=[
  const missing=sessions.filter(x=>x.status==='missing').map(x=>x.date);
  const unknown=sessions.filter(x=>!x.master).map(x=>x.date);
  const inputs={symbol,exchange,from,to,provider,priceBasis,adjustmentVersion,volumeUnit,amountUnit,
-  calendarHash:calendar.metadata.sha256,availableAt,historyHash:digest(universeHistory),barsHash:digest(bars)};
+  calendarHash:calendar.metadata.sha256,availableAt,historyHash:digest(sessions.filter(s=>s.master).map(s=>[s.date,s.master])),barsHash:digest(bars)};
  return {...inputs,asOf,upstream:upstream.group,verifiedIndependent:false,verifiedExternal:false,
   generation:digest(inputs),maxObserved:bars.at(-1)?.date??null,continuousThrough,missing,unknown,
   missingAmount:sessions.filter(s=>s.status==='observed'&&s.bar.amount==null).map(s=>s.date),

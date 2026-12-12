@@ -70,3 +70,18 @@ node --test tests/{fund-batch-coverage,fund-history-cache,signal-condition-produ
 ```
 
 [开发中全量](receipts-20261212/development-full.txt) 在 af27fd84 启动，过程中继续补代码，npm test 退出 0，15532 通过、0 失败、5 跳过。临时隔离补齐依赖后仅补跑原跳过项，[PowerShell 7.4.19 一项](receipts-20261212/powershell.tap)、[可选模型四项](receipts-20261212/models.tap) 均通过。未改项目依赖。两次记录分别保留，不能作为最终提交单次全量无跳过证明。
+
+## 已有档案补缺及中断恢复
+
+#1036 已合入 dev 04f847be，#1041 组合 640dce0e 已包含 C 的候选资金接入。下文只涉及原离线计划。本批复用同一命令、目录、原件门禁与预算。无在线请求。
+
+- `tasks[].repairs` 可选，形如 `{"2026-12-10":"原件的64位小写SHA256"}`。每个键对应一个拟补交易日，值指向同目录内哈希加 .json 的原始回执，全部任务合计最多 60 个日期。适用于已合法持有并有日期索引的原件，禁止凭文件名推定内容。可由既有归档程序原子交付。只处理原结果确认的缺失日，身份未知、已观察和停牌都不会触发。先算主文件，再按交易日顺序逐轮补齐，一个原件可含多个交易日。
+- 待补时读 `--status` 的 repairDate、confirmedMissing 及 missingFiles。缺少补件为 repair-unavailable，已归档但缺口仍在为 repair-mismatch，跟随文件权限或大小不合规为 invalid-evidence。错误原件不延长已有记录的时效。校验失败仍受原预算限次，修复对应文件和哈希后再跑。共享链损坏时全局停止。
+- 接收时间决定历史可见性。同股同源交易日以截点内取得时间较新的原件为准。同一取得时点有不同回执时拒收，晚送旧件须包含新增日期。重复输入不重写已完成结果。可按 `readHistoryWindow({...,asOf,seriesHead})` 精确复现同毫秒内某个版本，必须同时满足证券、来源、档案版本和截点。历史身份摘要只覆盖当时盘前已知的逐日身份。
+- 结果保留主件 archiveHash、该股同源最后入库版本 seriesHead、上版结果 priorResultHash。原件写成后中断会使旧结果转为 pending。固定主件已入库即可从原链补算。follow 仍须保留最新交付文件作为身份依据。若停机回退，旧程序以追加顺序读取重叠交易日，**不可用旧程序读取已补入迟到回执的新分区**。停调度，封存完整新分区，用独立旧快照仅作历史只读核对，修复后恢复完整新分区。
+- 证据基线 640dce0e。原 9 项通过，[6 个负控](receipts-20261212/continuity-base-complete.tap.gz) 复现。初次测试中本机 umask 使权限样例实际进入 JSON 解析，现显式 chmod 并独立测无效内容。[开发中失败](receipts-20261212/pass1.tap.gz) 还发现缺文件时遗漏预期日，已修复。另补时点、私密错误和索引限额测试。[组合 153/153](receipts-20261212/continuity-after.tap.gz) 及 [check](receipts-20261212/continuity-check.log) 通过。隔离时钟下用旧版实际写入仓库新浪原件，移去交付文件后新版结果哈希一致，原始链、结果链和预算文件哈希均不变，见[兼容回执](receipts-20261212/continuity-compat.json)。原两份日线重放输出与本页原 replay.json 逐字节相同。缺口修复、冲突及中断用例均为隔离样本。
+
+```bash
+cd V6_BO
+node --test --test-reporter=tap tests/{history-receipt-*,history-backfill-budget,research-workspace-store,kline-source-continuity,public-stock-history,a-share-session-coverage,research-calendar-source,news-evidence-journal,shortline-minute-archive,market-feed-consensus,market-feed-input-integrity}.test.js
+```
