@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "archiveBasename": "cap-size-consumer-preserved-with-hook-20261212.tar.gz",
+  "bytes": 144176,
+  "sha256": "db5dedcc7293ecc8bfc06872ebecae210350d5d9b3fb231f76f2ebaccda3c9ab",
+  "memberCount": 15,
+  "originalHookFiles": 9,
+  "oneNestedPrior24MemberPack": true,
+  "priorPackSha256": "2ef4519265d2ed5ee7b53fbe7f0091b2042ab2748ff85e01f6c052ea63fd8b2e",
+  "guardBodiesCopied": 0,
+  "memberRoundtripVerified": true,
+  "deterministicRegeneration": true,
+  "finiteCredentialScanMatches": 0,
+  "remoteUploaded": false
+}

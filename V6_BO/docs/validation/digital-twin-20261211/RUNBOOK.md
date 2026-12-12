@@ -1,3 +1,7 @@
+> dev已合#1060/aa2c正式40/340，见[准确合并回执](resume-20261212/stage-7047-merged-gates.json)。接续第27原64g结案候选41/341，原40同monitor显式opt-in工程及原件/独审齐备，正向真实数据未到/40a未签；准确新组合原门禁另核。f55活动树保持冻结，下方旧截点全保留。
+
+> 接续第27原64g结案候选41/341，见[编号](NUMBERED_ACCEPTANCE_20261212.md)。dev仍#1059正式40/336，#1060候选40/340主15819已过/browser在途。原40新[同一tick显式接线](cap-size-consumer-20261212/HOOK.md)仅源码/人工工程，真实正向缺数；原f55活动树不升级/重启，准备新隔离监控须按准确Git门禁及原私有输入规则。下方旧状态保历史，不重复旧组。
+
 > 当前正式dev为#1059/9445的40/336，准确7517全部32检查+smoke/主15819/browser成功，见[合并回执](resume-20261212/stage-7517-merged-gates.json)。第26批候选40/340另走准确门禁；[原市场板块合同缺口](similar-market-sector-contract-gap-20261212/README.md)分工程owner与数据，复用已有导出，不新建模块或重跑旧实验。下方旧状态均按历史截点保留。
 
 > 第26批候选40/340：见[编号验收](NUMBERED_ACCEPTANCE_20261212.md)、[原47实际HTTP展示](similar-render-http-20261212/READOUT.md)及[独审](similar-render-http-independent-20261212/README.md)。正式dev仍#1058的39/330，#1059必要门禁在途；旧47双失败/24partial及全部452不改，勿重跑旧实验或把机制成功冒真实市场/生产。

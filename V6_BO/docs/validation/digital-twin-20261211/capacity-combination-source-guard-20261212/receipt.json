@@ -1,0 +1,14 @@
+{
+  "sourceHead": "e4434f32b1c7b8f469e9c6594d13a77141f1b84e",
+  "elapsedSeconds": 0.7317200120014604,
+  "exit": 0,
+  "stdoutBytes": 157,
+  "stdoutSha256": "f507639b05bd0fb51d767ba0dee6a405aa7b6c8bc93bcaabd32410beb7424b62",
+  "stderrBytes": 0,
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "sourceAndGitIdentityOnly": true,
+  "marketComputations": 0,
+  "nativeRuns": 0,
+  "monitorStarted": false,
+  "oldControlsRerun": false
+}

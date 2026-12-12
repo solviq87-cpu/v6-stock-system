@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "status": "prepared-only-no-business-experiment",
+  "recordedAt": "2026-12-12T18:35:40.268817+00:00",
+  "sourceBase": "7517e5e107390b5f96440b87e6c2da0bc923d582",
+  "sourceClosureCount": 126,
+  "actualStaticChecks": [
+    {
+      "check": "Python ast.parse launcher",
+      "exitCode": 0
+    },
+    {
+      "check": "Node22 --check child; no import or business",
+      "exitCode": 0
+    },
+    {
+      "check": "study.py --prepare; original frozen v1 retained then revised preparation, no business",
+      "exitCode": 0
+    },
+    {
+      "check": "study.py --static-check current plan; bytes+Git source blob identity only",
+      "exitCode": 0,
+      "stdout": {
+        "staticIdentityCheckPassed": true,
+        "experimentExecuted": false,
+        "businessCallsExecuted": 0
+      }
+    }
+  ],
+  "members": [
+    {
+      "name": "study.py",
+      "bytes": 11471,
+      "sha256": "a293cf2b9074f80a6b878faedb1b35b5c480ace46b8ef5c0859a1962851cceaf"
+    },
+    {
+      "name": "study.cjs",
+      "bytes": 5872,
+      "sha256": "73c1e50f88d543d701a4fa82bdc5a084136dc3472d4a052645b6f099b0494e5f"
+    },
+    {
+      "name": "fixture.json",
+      "bytes": 3629,
+      "sha256": "24303ddef48d7f0fe1bcf60523408c734532d42e2bb412ffc17cc5abbc48257a"
+    },
+    {
+      "name": "future-input-contract.json",
+      "bytes": 3134,
+      "sha256": "d316a7a7a9260c0658a1ded595084f85e2b4e93acdb5705dba16faceb1c8919b"
+    },
+    {
+      "name": "plan-draft.json",
+      "bytes": 34868,
+      "sha256": "fb07dde44693f4d6ce41bbb8c6627889ba49107b6fbeab98d0027e9482ee11cb"
+    },
+    {
+      "name": "README.md",
+      "bytes": 6380,
+      "sha256": "56c3d5b7c59e746a741655bb7d52b557f55535c9df39d825e79f8495498f2087"
+    },
+    {
+      "name": "preparation-v1/study.py.gz",
+      "bytes": 4876,
+      "sha256": "556e8cef176e3ec40b730472ec89c66cf9f5e77648a589fbf746102ee80a3400"
+    },
+    {
+      "name": "preparation-v1/plan-draft.json.gz",
+      "bytes": 13074,
+      "sha256": "90709698892dedf02331572e0fdc2065ae7efb9d2c9b0e4d2d32fa9a29578323"
+    },
+    {
+      "name": "preparation-v1/revision.json",
+      "bytes": 830,
+      "sha256": "710276bcc5abdb61d2155e9e7fa7d171e060a5b149cab1a7de654282ad1b4479"
+    }
+  ],
+  "businessGroupAttempts": 0,
+  "modelsExecuted": 0,
+  "marketCalls": 0,
+  "replaysExecuted": 0,
+  "networkNegativeControlExecuted": false,
+  "trainingCalls": 0,
+  "notificationCalls": 0,
+  "newFees": 0,
+  "original40aSigned": false,
+  "limits": "This receipt records preparation/static checks only, not completed research, runtime-source invariance, kernel isolation success, model predictions or production certification."
+}

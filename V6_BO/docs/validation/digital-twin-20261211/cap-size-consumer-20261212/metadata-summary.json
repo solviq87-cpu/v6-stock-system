@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "classification": "pure-persistence-estimator-control-explicitly-synthetic",
+  "controlsPassed": 2,
+  "controlsTotal": 2,
+  "status": "completed-new-pure-estimator-controls",
+  "capacityCalls": 0,
+  "businessExit": 0,
+  "effectiveExit": 0,
+  "wholeSeconds": 0.1527858930057846,
+  "sourceUnchanged": true,
+  "timedOut": false,
+  "postExitRusage": {
+    "maxRssKiB": 65696,
+    "userSeconds": 0.09917899999999999,
+    "systemSeconds": 0.051591
+  },
+  "originalReceiptSha256": "ecb7f34a7d1f1015829c486daa7b9abe0c80a7fae15e3b9765860eab75fbd185",
+  "originalResultSha256": "e24d65d7992670df424f69e877dac0e20004dc4bbeb5e150f90485a3dc306c2e",
+  "largeTurnoverBasisBytes": 1126400,
+  "oldEstimate": {
+    "ok": true,
+    "reason": null,
+    "requiredEvents": 3,
+    "requiredBytes": 2315977,
+    "registrationBytes": 16461,
+    "resultBytes": 1147710,
+    "failureBytes": 1151806,
+    "eventCount": 0,
+    "storedBytes": 0,
+    "limits": {
+      "events": 2000,
+      "eventBytes": 2097152,
+      "totalBytes": 134217728
+    }
+  },
+  "correctedEstimate": {
+    "ok": false,
+    "reason": "SINGLE_EVENT_RESERVE_EXCEEDED",
+    "requiredEvents": 3,
+    "requiredBytes": 4569115,
+    "registrationBytes": 16461,
+    "copiedMetadataBytes": 1126569,
+    "resultBytes": 2274279,
+    "failureBytes": 2278375,
+    "eventCount": 0,
+    "storedBytes": 0,
+    "limits": {
+      "events": 2000,
+      "eventBytes": 2097152,
+      "totalBytes": 134217728
+    }
+  },
+  "newConsumerSha256": "6b032059f0454831e2991bf75f66ed2249dc36347f30830e6449433e097bf07d",
+  "oldV2SourceSha256": "a340447d8c90d14642a4dce4c9c4f0cf172ca44f62287a7c92d57218f4de2010",
+  "scope": "Pure persistence reserve arithmetic; fixture is not a complete qualified PIT capacity invocation. Original API metadata copy path established statically, no capacity function called. Old studies unchanged/not rerun; no original40a acceptance or deployment."
+}

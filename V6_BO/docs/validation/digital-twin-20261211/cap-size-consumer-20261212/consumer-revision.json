@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "reason": "Independent review: confirm durability on reuse, reserve original journal budgets before capacity, reject inconsistent original cohort/source/clocks. Original12 and hook6 results/tools frozen; not rerun.",
+  "originalConsumerSha256": "ea25fddda534e5bb215b409e34139ded58f7359964b88a20b470702ff15a59bb",
+  "originalConsumerGit": "48cee0a29b2778bded0ddb30653b607857d95362",
+  "archiveName": "consumer-v1.cjs.gz",
+  "archiveSha256": "b2c9c6bb2fd78eccea24d41c07d8fdad6b18a812bc900ae5253dd69148f5a116",
+  "currentConsumerSha256": "a340447d8c90d14642a4dce4c9c4f0cf172ca44f62287a7c92d57218f4de2010",
+  "old12Rerun": false,
+  "hook6Rerun": false,
+  "old528dRerun": false
+}

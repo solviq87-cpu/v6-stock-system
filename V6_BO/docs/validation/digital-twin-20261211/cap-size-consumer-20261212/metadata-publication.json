@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "originalReceiptSha256": "ecb7f34a7d1f1015829c486daa7b9abe0c80a7fae15e3b9765860eab75fbd185",
+  "members": [
+    {
+      "sourceName": "metadata-result.json",
+      "rawBytes": 2635,
+      "rawSha256": "e24d65d7992670df424f69e877dac0e20004dc4bbeb5e150f90485a3dc306c2e",
+      "gzipName": "metadata-metadata-result.json.gz",
+      "gzipBytes": 824,
+      "gzipSha256": "6520d1069a8c7f1e3db41e26ffa8cf3bc78b5055f10cd8b7ed6fcc985285b8b8"
+    },
+    {
+      "sourceName": "receipt.json",
+      "rawBytes": 94789,
+      "rawSha256": "ecb7f34a7d1f1015829c486daa7b9abe0c80a7fae15e3b9765860eab75fbd185",
+      "gzipName": "metadata-receipt.json.gz",
+      "gzipBytes": 30235,
+      "gzipSha256": "e822fb11e261559f962570fdea0b08107a89a207b525d60140e524a803b96670"
+    },
+    {
+      "sourceName": "stdout.raw",
+      "rawBytes": 1863,
+      "rawSha256": "215e7501f9f168719a6baf3281d7130697ea620fc21f90bfc290b6df3538ec82",
+      "gzipName": "metadata-stdout.raw.gz",
+      "gzipBytes": 769,
+      "gzipSha256": "8599b2d6093e41d88736d07590eabd8d6389e470ec7e10a5c50197be5d48f9e0"
+    },
+    {
+      "sourceName": "stderr.raw",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzipName": "metadata-stderr.raw.gz",
+      "gzipBytes": 20,
+      "gzipSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    }
+  ],
+  "bindings": {
+    "metadata-plan.json": "b8e4f933aa0ab416aae29388e52187a674fcfde1b10ddf6e53f84d0b8d49aebf",
+    "metadata-controls.cjs": "74cd81cb9bb95e14fcf3be5fc1767f0090d924e60520097c8d1e244b33a1eee1",
+    "check_metadata.py": "d7663227834945f439eff5aacc3de3f1942a32e97cd710c9901fb1aa06b7af84",
+    "consumer.cjs": "6b032059f0454831e2991bf75f66ed2249dc36347f30830e6449433e097bf07d",
+    "consumer-v2.cjs.gz": "d2becf7188b56a2e28cbc81d119d34bca5c16f5469b6f4575642da41dc531389",
+    "consumer-revision-3.json": "81034b98f5aca48a7d4fc0c9a8372e189a5e54a05fa32c2f2a9cc72c99d26a2f"
+  }
+}

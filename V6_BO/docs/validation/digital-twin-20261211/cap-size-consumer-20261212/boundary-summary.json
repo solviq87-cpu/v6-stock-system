@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "classification": "synthetic-new-consumer-boundary-controls-only",
+  "status": "completed-reviewed-boundary-controls-only",
+  "controlsPassed": 12,
+  "controlsTotal": 12,
+  "capacityCalls": 0,
+  "businessExit": 0,
+  "effectiveExit": 0,
+  "wholeSeconds": 1.0432358570105862,
+  "timedOut": false,
+  "sourceUnchanged": true,
+  "postExitRusage": {
+    "maxRssKiB": 87824,
+    "userSeconds": 0.6352439999999999,
+    "systemSeconds": 0.359018
+  },
+  "originalReceiptSha256": "79393215bfc307814b8ce8b0b61114d6377fe46cedf15c49c0a6221aa2fe4411",
+  "originalResultSha256": "396872005a1c2e5d5e51d139ce6a403daed4d95e939d835b5e1d44f2f26b2724",
+  "sourceBase": "69959f3050b244d5384d799477726bed8b37cca8",
+  "actualGitAtRun": "69959f3050b244d5384d799477726bed8b37cca8",
+  "sourceFiles": 257,
+  "oldConsumerSha256": "ea25fddda534e5bb215b409e34139ded58f7359964b88a20b470702ff15a59bb",
+  "newConsumerSha256": "a340447d8c90d14642a4dce4c9c4f0cf172ca44f62287a7c92d57218f4de2010",
+  "scope": "Only reviewed durability, conservative budget estimation, cohort/source/clock consistency defects. Budgets tested via pure estimator, not 1999 real journal records or physical disk exhaustion.",
+  "qualifiedRealPositiveBranch": "not-executed-no-qualified-real-cap-plus-amount-cohort",
+  "old12Rerun": false,
+  "hook6Rerun": false,
+  "old528dRerun": false,
+  "original40aSigned": false,
+  "newFees": 0
+}

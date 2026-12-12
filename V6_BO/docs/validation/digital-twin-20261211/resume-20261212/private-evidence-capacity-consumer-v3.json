@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "frozenSource": "e0ac419a30d4c1839c4272c3b51f486309c9e662",
+  "archiveBytes": 350771,
+  "archiveMembers": 13,
+  "archiveSha256": "75c413ad48a0e5b65b8ec9a90b101c344074cff23c5dedff0b65241f4de1ae7e",
+  "oldPackagesNestedOnce": true,
+  "serviceAccessHashBytesConfirmed": true,
+  "oldPageBlocksPreserved": 147,
+  "newPageBlocksReadbackEqual": 6,
+  "privateReferencesPublic": false,
+  "remoteUntarVerified": false,
+  "crossHostRestoreVerified": false,
+  "positiveCapacityRun": false,
+  "original40aAccepted": false,
+  "productionDeployment": false
+}

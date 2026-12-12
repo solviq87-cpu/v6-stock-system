@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "status": "needs-data-not-connected",
+  "originalTaskId": "40.a",
+  "notASecondRegistry": true,
+  "existingCapture": "V6_BO/scripts/factor-eod-capture.js once|watch; this study does not start or alter a watcher",
+  "existingPreflight": "V6_BO/scripts/factor-source-preflight.js inspect",
+  "existingFrozenVerifier": "V6_BO/src/core/factor-shadow-evolution.js verifyEpisode",
+  "existingSizeNormalizer": "V6_BO/src/core/factor-size-style-evidence.js normalizeSizeEvidence",
+  "joinRequirements": [
+    "Original frozen feature episode passes original verifyEpisode; preserve source/dataset, capturedAt, originalCohortFrozenAt, PACK identity, five-security and original time gates.",
+    "For each original feature: symbol, signalDate, signalAt, signalId; same-source/day sizeEvidence with original total-market-cap/CNY basis, knownAt<=signalAt, observedAt<=knownAt. No synthetic/fixture/retracted/conflicting flags. Float cap is not relabelled total cap.",
+    "Join qualified original raw-price identity and prior volume+amount with explicit shares/CNY units, source/dataset identity and asOf visibility. Separate feed/priceFeed providers are not silently mixed.",
+    "Prior trading day is backed by original known nonconflicting calendar edge (sizeReferenceDays contract), never derived by weekday subtraction.",
+    "Keep same actual order/cost/participation assumptions and data/time scope in compared cohorts; missing amount or size remains unknown/needs-data, not zero.",
+    "Any grouping reuses original complete-cohort buildSizePartition eligibility/minimum/tie handling; no new thresholds or fabricated membership. A grouped comparison does not make size an input of the original capacity model."
+  ],
+  "incrementalReuse": {
+    "existingIdentity": "Original immutable frozen episode fingerprint plus original capture receipt; retain source/day/signalAt and price/prior evidence identities.",
+    "continuation": "Read only newly qualified immutable episode identities, preserve prior failures/unknowns and last processed identity in an isolated research result; no production writes/new DB/collector. This document defines a future input contract, not a running incremental service.",
+    "restart": "Existing original capture/watch idempotence is inherited; f55 is unchanged. New code/source requires original restart rule."
+  },
+  "currentEvidence": {
+    "old120": "../CAPACITY.md and capacity-result.json: 119 preceding rows/1071 capacity controls already computed; original prior amount unavailable. No rerun.",
+    "currentPITSize": "No qualified same-source/day/on-time cap+amount cohort has been presented to this new tool. This is the present input gap, not a claim that every repository/private source lacks cap.",
+    "capitalLevels": "Order/investment budget, never stock market capitalization."
+  },
+  "futureExecution": "Separate original-owner coordination and real-data qualification; no automatic research launch or collection in this package.",
+  "newCollector": false,
+  "newDatabase": false,
+  "newWorkbench": false,
+  "training": false,
+  "canTrade": false,
+  "newFees": 0
+}

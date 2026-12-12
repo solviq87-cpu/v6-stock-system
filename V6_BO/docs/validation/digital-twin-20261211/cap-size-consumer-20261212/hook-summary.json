@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "classification": "synthetic-pending-plan-real-original-history-tick-and-capacity-hook-controls",
+  "status": "completed-new-opt-in-tick-hook-controls",
+  "synthetic": true,
+  "controlsTotal": 6,
+  "controlsPassed": 6,
+  "actualHistoryTickCalls": 6,
+  "actualNativeOpsRunCalls": 0,
+  "actualCapacityCalls": 0,
+  "journalEvents": [
+    {
+      "hash": "8ee358050b38edb906e5074fbba8af6203ded02a417aa6f2047c72729f198219",
+      "state": "needs-data",
+      "capacityModelCalls": 0
+    }
+  ],
+  "wholeSeconds": 1.203045726986602,
+  "businessExit": 0,
+  "effectiveExit": 0,
+  "timedOut": false,
+  "sourceUnchanged": true,
+  "sourceFiles": 257,
+  "postExitRusage": {
+    "maxRssKiB": 87832,
+    "userSeconds": 0.7731969999999999,
+    "systemSeconds": 0.375865
+  },
+  "originalReceiptSha256": "0cd528513131ad7e7e18d9c7c397006b9aaa9ec81be5c6bdbb5a482f49660c0a",
+  "originalResultSha256": "f65cf4439d05d74263774169c31f359606bb50664293317b8664659df98aeca7",
+  "sourceBase": "48cee0a29b2778bded0ddb30653b607857d95362",
+  "actualGitAtRun": "48cee0a29b2778bded0ddb30653b607857d95362",
+  "sourceGuardLimit": "new uncommitted candidate helper SHA fixture guard plus outer fixed Git/source guards; full clean-Git CLI validateMonitorSource not invoked in this control",
+  "deployment": false,
+  "f55Changed": false,
+  "qualifiedRealPositivePath": "needs-data-not-executed",
+  "original40aSigned": false,
+  "old12Rerun": false,
+  "old528dRerun": false,
+  "newFees": 0,
+  "proofLimit": "Actual original history tick is a newly constructed undelivered artificial one-symbol plan/cold-start path. Main native runOnce is instrumented as a forwarding counter and never called. Thus pending main path and capacity failure isolation are proved; successful four-system computation/real data/active production timer is not claimed."
+}

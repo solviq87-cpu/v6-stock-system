@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "originalConsumerV2Commit": "0ec585fef05b7241196e5c9155377038dc2874b9",
+  "archiveName": "consumer-v2.cjs.gz",
+  "archiveSha256": "d2becf7188b56a2e28cbc81d119d34bca5c16f5469b6f4575642da41dc531389",
+  "consumerV2Sha256": "a340447d8c90d14642a4dce4c9c4f0cf172ca44f62287a7c92d57218f4de2010",
+  "currentConsumerSha256": "6b032059f0454831e2991bf75f66ed2249dc36347f30830e6449433e097bf07d",
+  "reason": "Count original capacity output copied prior metadata in persistence reserve. Long turnoverBasis can otherwise be duplicated beyond event limit. No original API/domain changes.",
+  "old12Rerun": false,
+  "hook6Rerun": false,
+  "boundary12Rerun": false
+}
