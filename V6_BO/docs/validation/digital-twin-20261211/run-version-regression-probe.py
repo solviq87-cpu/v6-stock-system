@@ -29,12 +29,14 @@ def main():
     version=subprocess.check_output([a.node,'--version'],text=True).strip()
     if not version.startswith('v22.'):raise RuntimeError('this declared run requires existing Node22')
     source=frozen_sources();head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
+    golden=HERE/'version-regression-normal-golden.json';capture=not golden.exists()
     plan={'schemaVersion':1,'declaredAt':now(),'sourceCommit':head,'nodeVersion':version,'network':{'links':links,'routes':routes},
       'budget':{'wholeGroupSeconds':30,'v8OldSpaceMiBPerNode':256,'cpuSecondsPerNode':20,'NPerCase':100,'coreBytes':0},
       'sourceFiles':source,'normalExpectedBeforeRun':{'total':100,'usable':100,'itemCount':100,'dailyPctMagnitudeLessThan':.2},
       'strategyExpectedBeforeRun':{'originalDefaultMinHits':6,'passed':100,'hitsEach':11,'knownEach':14},
       'notificationExpectedBeforeRun':{'attempts':100,'callbacks':100,'uniqueCallbacks':100,'minGapVirtualMs':1200},
-      'goldenPolicy':'first new normal control captures its full business projection once after fixed contract assertions; immutable thereafter',
+      'goldenPolicy':'capture first normal projection only if absent, after fixed contract assertions; otherwise compare the existing immutable JSON golden',
+      'captureNormalGolden':capture,'existingGoldenSha256':None if capture else digest(golden.read_bytes()),
       'mutants':['scan-range','strategy-loss','notification-omission'],'classification':'synthetic-in-memory-noncandidate-faults-not-production-defects',
       'retries':0,'newMarketAcquisitions':0,'realNotifications':0,'accountWrites':0}
     (out/'plan.json').write_text(json.dumps(plan,indent=2)+'\n')
@@ -48,7 +50,7 @@ def main():
         env={k:os.environ[k] for k in ['PATH','LANG','LC_ALL','TZ'] if k in os.environ}
         env.update({'HOME':str(out),'TMPDIR':str(out),'DTL_PROBE_RESULTS':str(out)})
         if pattern:env['DTL_SYNTHETIC_REGRESSION_FAULT']=fault
-        else:env['DTL_CAPTURE_NORMAL_GOLDEN']='1'
+        elif capture:env['DTL_CAPTURE_NORMAL_GOLDEN']='1'
         cmd=[a.node,'--max-old-space-size=256','--test','--test-concurrency=1','--test-reporter=tap']
         if pattern:cmd+=['--test-name-pattern',pattern]
         cmd+=[TEST];at=now()
