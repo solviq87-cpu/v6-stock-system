@@ -1,6 +1,6 @@
 import {h,dateTime,format ,createLocalRenderQueue} from './ui.js';
 import {createProducerReviewReadout} from './producer-review-readout.mjs';
-import {createProducerStrategyEvaluation} from './producer-strategy-evaluation.mjs';
+import {createProducerStrategyEvaluation,completeDaySpread} from './producer-strategy-evaluation.mjs';
 
 const labels={'calendar-unknown':'日历缺失','pending-close':'待收盘','missing-bar':'缺少同口径收盘档案',
  'awaiting-review':'等待后台回验','invalid-bar':'原始日线证据无效',conflict:'多个原始版本冲突','suspended-or-no-volume':'停牌或无成交',
@@ -198,7 +198,9 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
     h('p',{},evaluation.status==='available'?'按原规则版本、来源、价格口径与期限分组。':'部分证据待核对，缺项保留在样本分母。'),
     h('details',{},h('summary',{},'查看 '+groups.length+' / '+evaluation.totalGroups+' 组只读评估'),...groups.map(g=>h('p',{},g.strategy+' · T+'+g.horizon+' · 原规则 '+(g.ruleFingerprint?.slice(0,12)||'未知')+' · '+(g.source||'来源未知')+' / '+(g.priceBasis==='unadjusted'?'未复权':'价格口径未知')+
      ' · '+(g.protocolPhase||'未预登记窗口')+' · 样本 '+g.expectedSamples+'，已回验 '+g.observed+'，收低 '+g.down+'，未知 '+g.unknown+'，待收盘 '+g.pending+
-     ' · 完整日 '+g.completeDays+'/'+g.selectedDays+' · 完整日平均原价变动 '+(Number.isFinite(g.meanCompleteDayGrossPct)?format(g.meanCompleteDayGrossPct,2)+'%':'未知')))),
+     ' · 完整日 '+g.completeDays+'/'+g.selectedDays+' · 完整日平均原价变动 '+(Number.isFinite(g.meanCompleteDayGrossPct)?format(g.meanCompleteDayGrossPct,2)+'%':'未知')+
+     ' '+completeDaySpread(g,g.versionVerified===true&&evaluation.sourceStatus==='available'?g.meanCompleteDayGrossPct:null)))),
+    h('p',{},'同日先取均值，完整日等权。不同期限可能重叠，分布只描述已有样本，不能推断独立效果。'),
     evaluation.truncatedGroups?h('p',{},'另有 '+evaluation.truncatedGroups+' 组本次未展开，原档案与完整成员摘要保留。'):null,
     h('p',{},'原价变化未扣费用；人工结算 '+s.manualSettled+' 条、未执行 '+s.manualNonexecution+' 条、执行未知 '+s.executionUnknown+' 条分别保留。正式权重保持不变，独立效果和策略净收益尚未认证。')));
   }
@@ -228,6 +230,22 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
   }
   if(diag){
    const controls=diag.controls,paired=diag.pairedDay;
+   const long=diag.horizonDiagnostics;
+   if(long?.scope==='descriptive-original-frozen-gross-change'&&long.asOf===data.asOf&&long.changesWeights===false&&
+      long.preRegisteredLongWindowEffect===false&&Array.isArray(long.horizons)){
+    const sections=[];
+    for(const w of long.horizons){
+     if(![3,5,10,20].includes(w?.days)||w.denominator!=='unique-security-per-original-freeze-not-independent-trades')continue;
+     const counts=(label,c)=>{
+      if(![c?.total,c?.observed,c?.up,c?.down,c?.flat,c?.unknown,c?.pending].every(n=>Number.isSafeInteger(n)&&n>=0)||
+       c.up+c.down+c.flat!==c.observed||c.observed+c.unknown+c.pending!==c.total)return label+'计数待核对';
+      return label+' '+c.total+' 条 · 收高 '+c.up+' / 收低 '+c.down+' / 持平 '+c.flat+' · 待收盘 '+c.pending+' · 未知 '+c.unknown;
+     };
+     sections.push(h('article',{},h('h4',{},'T+'+w.days),h('p',{},counts('入选',w.selected)),h('p',{},counts('对照',w.controls))));
+    }
+    if(sections.length)body.append(h('details',{'data-horizon-diagnostics':true},h('summary',{},'长期限入选与对照'),
+     h('p',{},'每次冻结内按股票去重。同股多次冻结分别计数，缺少原回执计为未知。收高或收低相对原参考价，不代表独立交易。'),...sections));
+   }
    body.append(h('details',{},h('summary',{},'漏选、拦截及策略对照'),
     h('p',{},'当时冻结的对照 '+controls.total+' · 有结果 '+controls.observed+' · 后续上涨 '+controls.up+' · 下跌 '+controls.down),
     paired?h('p',{},'季度预登记 · '+({training:'开发窗口',validation:'验证窗口',holdout:'最终留出窗口',purge:'相邻窗口隔离期'}[paired.phase])+
@@ -298,7 +316,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
    const c=frozenReviewCounts(data);
    if(c){
     const entries=[['已冻结入选',c.selected,'selected'],['T+1 已回验',c.observed,'observed'],['上涨',c.up,'up'],['下跌',c.down,'down'],['持平',c.flat,'flat'],['未知',c.unknown,'unknown'],['待收盘',c.pending,'pending']];
-    summary.replaceChildren(h('span',{class:'fy-review-count-scope'},(c.selected===null?'扫描覆盖不完整，入选总数未知；':'')+'T+1 统计仅限原冻结入选名单及留存时段，不代表交易收益。'),
+    summary.replaceChildren(h('span',{class:'fy-review-count-scope'},(c.selected===null?'扫描覆盖不完整，入选总数未知；':'')+'T+1 统计仅限原冻结入选名单及留存时段，不代表交易收益。涨跌相对入选价，逐股另列较昨收变化。'),
      ...entries.map(([label,value,kind])=>h('span',{class:'fy-review-count','data-review-count':kind},h('span',{},label+' '),h('strong',{},value===null?'未知':String(value)))));
    }else summary.textContent=data.counts?'冻结统计口径待核验，数量未知':data.status==='calendar-unknown'?'所属交易日历缺失':'后台正式决策当日没有冻结名单，入选数未知；独立策略发布在下方分别回验。';
    redraw();

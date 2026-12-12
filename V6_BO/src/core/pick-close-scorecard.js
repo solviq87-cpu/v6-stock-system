@@ -60,7 +60,7 @@ function readCloseScorecard(options){
  try{
   for(const e of readEvents(workspaceRoot,{asOf:now}))if(e.kind==='analysis')groups.get(e.data.symbol)?.push(e);
  }catch{groups.clear();}
- const counts={up:0,down:0,flat:0,unknown:0},lines=[],proof=[];
+ const counts={up:0,down:0,flat:0,unknown:0},lines=[],proof=[],changes=[];
  for(const row of rows){
   const first=row.windows[0],events=groups.get(row.code);
   const w=first?.status==='conflict'?{status:'conflict'}:first?.days!==1||first.target!==closeDay?{status:'calendar-unknown'}:
@@ -69,12 +69,16 @@ function readCloseScorecard(options){
   const comparison=nextSessionComparison(row,day,w,events,now);
   const change=comparison.changePct;
   counts[!Number.isFinite(change)?'unknown':change>0?'up':change<0?'down':'flat']++;
+  if(w.status==='observed')changes.push(w.changePct);
   lines.push(detail(row,w,comparison));
   proof.push([row.freezeHash,row.decisionId,w,comparison]);
  }
+ const distribution=require('./return-distribution').describeGrossChanges(changes);
+ const spread=distribution?'较入选价 · 可核 '+distribution.n+'/'+rows.length+' 只，中位 '+pct(distribution.medianPct)+
+  '，最低 '+pct(distribution.minPct)+'，最高 '+pct(distribution.maxPct):'较入选价 · 尚无可核样本';
  const summary=title+' · 首次入选 '+rows.length+' 只（北京时间，全天覆盖未确认）\n'+
   '较昨收 涨'+counts.up+' 跌'+counts.down+' 平'+counts.flat+' 待核'+counts.unknown+
-  ' · 不复权，非交易收益。板块相对表现待核。';
+  ' · 不复权，非交易收益。板块相对表现待核。\n'+spread;
  return {closeDay,day,counts,summary,lines,identity:digest([calendar.metadata.sha256,review.lastFreezeHash,proof])};
 }
 
