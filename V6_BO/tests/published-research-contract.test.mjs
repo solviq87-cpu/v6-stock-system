@@ -4,7 +4,7 @@ import {PUBLISHED_RESEARCH} from '../public/nova/published-research-data.mjs';
 import {readPublishedResearch,publicationScope,researchDigest} from '../public/nova/published-research-contract.mjs';
 
 test('exact QS and DTL publications bind original UTF-8 results and independent receipts; no calculation or certification is added',async()=>{
- assert.equal(PUBLISHED_RESEARCH.length,2);
+ assert.deepEqual(PUBLISHED_RESEARCH.map(e=>e.id),['QS-REAL-OHLC-01','DTL80-40-capacity','DTL80-daily-20261212']);
  for(const entry of PUBLISHED_RESEARCH){
   const before=structuredClone(entry),r=await readPublishedResearch(entry);
   assert.equal(r.fields.length,30);assert.equal(r.symbol,'600000');assert.equal(r.result.source.supplierFinalityConfirmed,false);
@@ -14,7 +14,8 @@ test('exact QS and DTL publications bind original UTF-8 results and independent 
    assert.equal(r.result.coverage.independentMatureEffectSamples,0);
    assert.equal(r.fields.find(f=>f.id==='excluded').value,0);assert.equal(r.fields.find(f=>f.id==='excluded').state,'zero');
    assert.equal(r.result.estimates.parkinson.annualizedVolatilityPct,22.175114812701946);
-  }else{assert.equal(r.result.cells[1].limitedModelRequests,104);assert.equal(r.result.cells[1].pairs,119);assert.equal(r.result.canTrade,false);}
+  }else if(entry.id==='DTL80-40-capacity'){assert.equal(r.result.cells[1].limitedModelRequests,104);assert.equal(r.result.cells[1].pairs,119);assert.equal(r.result.canTrade,false);}
+  else{assert.equal(r.result.aggregate.bars,500);assert.equal(r.result.aggregate.december.observedBars,9);assert.equal(r.result.aggregate.december.up,6);assert.equal(r.result.aggregate.december.down,2);assert.equal(r.receipt.numericComparisons,3090);assert.equal(r.receipt.independentPredicateVerification,false);assert.equal(r.result.canTrade,false);}
  }
 });
 test('modified body, swapped/missing receipt and altered display declarations are not silently accepted',async()=>{

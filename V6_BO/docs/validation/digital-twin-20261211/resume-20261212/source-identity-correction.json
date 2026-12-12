@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "operation": "post-run-source-identity-correction-no-experiment-rerun",
+  "originalPlanSha256": "193b25b5bfd027ffb71810cf2eed607460aafb8dbaffd6c6b1495e065b8c2fbe",
+  "originalResultSha256": "dcd199fe97f37d670413777ea27512f7551becd20c0dd0eeb329c7abea6efe5f",
+  "mistypedArgument": "ee47e5c5d88f04bc473b2f6febd9cbbba24e0000",
+  "originalArgumentGitObjectExists": false,
+  "resolvedActualDriverCommit": "ee47e5c5bae3faa9a49a7af9d60b13bda03157c6",
+  "exactDriverGitBytesMatchOriginalPlanHash": true,
+  "observedLoadedMemoryCertified": false,
+  "originalPlanAndResultRewritten": false,
+  "numericRecomputation": false,
+  "futureToolFix": "verify actual Git object and exact driver bytes before output creation"
+}

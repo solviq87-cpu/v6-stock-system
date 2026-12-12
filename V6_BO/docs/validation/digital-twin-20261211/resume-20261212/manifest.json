@@ -1,0 +1,85 @@
+{
+  "scope": "DTL original80/452 continuation; raw logs remain as originally emitted; no old failure rewritten",
+  "originalItems": 80,
+  "explicitConditions": 452,
+  "signedConditions": 35,
+  "wholeItemsAccepted": [
+    "01"
+  ],
+  "files": [
+    {
+      "path": "source-binding-before.spec.gz",
+      "byteSize": 675,
+      "sha256": "3518fd25d0281bba108f5c0b6aaecef5a369f5322169b1335eef5b3242ea9a49",
+      "originalBytes": 1971,
+      "originalSha256": "2ce2b3fccf6a5bd444952f40856e8991b1668457f9065ba54f4d0162a9f4c4e4"
+    },
+    {
+      "path": "source-binding-after.tap.gz",
+      "byteSize": 3083,
+      "sha256": "8a601260977927776c246451715e90102c6963b3ce4d65d5e2603387fc51a94c",
+      "originalBytes": 13503,
+      "originalSha256": "30a55783cd07fb422b8620bf64da09cc60a2a26b4fa57ccf7e912145361e7290"
+    },
+    {
+      "path": "bundle-bounds-before.tap.gz",
+      "byteSize": 1192,
+      "sha256": "e6c0a5dbe38aa5a193513344408fd04899255b67625a52beb89c62842134b941",
+      "originalBytes": 17431,
+      "originalSha256": "aa569befd3e9d1849353b7e017910f080f99db95af434f4b223f9023413574fd"
+    },
+    {
+      "path": "bundle-bounds-after.tap.gz",
+      "byteSize": 1386,
+      "sha256": "5b8e359388e6a89a4cbad784904d23e83ce030d4a921ef35a806138ba2d14dde",
+      "originalBytes": 7817,
+      "originalSha256": "5ca245f6e5fb54c4b031935155f19c8598904d45b5293a3fe0411ee620ba6bb8"
+    },
+    {
+      "path": "continuous-bundle-final.tap.gz",
+      "byteSize": 2205,
+      "sha256": "8fcc3568afaaad3f0977362b3de5e9991840b5dd99d7fe066189bf773d8f5c48",
+      "originalBytes": 10762,
+      "originalSha256": "4ad4dfbc9d5ac105ddc031db1e348c85b4d440aca74be92b282dc3ef5220bdd4"
+    },
+    {
+      "path": "publication-contract.tap.gz",
+      "byteSize": 1128,
+      "sha256": "53b6bf3364ee942b14774dac18cb2f2bf3a8cca4c899e2f0f4c14f7a4973874a",
+      "originalBytes": 3930,
+      "originalSha256": "f667a24ff2a24bed85a966ef11880952f230f69b8785b9c14ddaef45ee5e5b4d"
+    },
+    {
+      "path": "published-browser-before.stderr.gz",
+      "byteSize": 249,
+      "sha256": "efdee888ef0def7db0ed5a26c8d917d9d76ee2287c9367e21fcf034ba7255363",
+      "originalBytes": 306,
+      "originalSha256": "959e2e24bf682ae047b1cd060ed75d159165cb9675d4eba515b8363aa2049666"
+    },
+    {
+      "path": "published-browser.json",
+      "byteSize": 2773,
+      "sha256": "e430e70f7c7f4ce75db9e9c81f747cb06b021de302697a3b2108ddc0a02e2427"
+    },
+    {
+      "path": "intake-summary.json",
+      "byteSize": 507,
+      "sha256": "5db58598597c39e16a920119bea599c90a050dcf559cca17ba3df8560dbf5f36"
+    },
+    {
+      "path": "monitor-consumer.json",
+      "byteSize": 442,
+      "sha256": "00befe400be78491bd6ee92003b93336ebc6424ef173885d4b294e2cd835d826"
+    },
+    {
+      "path": "source-identity-correction.json",
+      "byteSize": 734,
+      "sha256": "ade19a50e065f4a6f2e49c45022b3dd8788714b4324d0f044cd6a4bf75510804"
+    },
+    {
+      "path": "independent-summary.json",
+      "byteSize": 275,
+      "sha256": "83192fb05e46cce6593c59a51be52147fd8e20c8b210fc7acae0139e7a58d4be"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "mode": "existing-actual-monitor-consumer",
+  "unauthorized": 401,
+  "authorized": 200,
+  "runId": "9e5405e8faa14f54a8fc779c",
+  "systems": 4,
+  "unknownEach": 500,
+  "projectedReturnEach": null,
+  "attempts": 1,
+  "successfulNewRuns": 0,
+  "verifiedArchiveReused": true,
+  "programFingerprint": "3e6182dc4713191b1563d02ab187a175931721e21c61ec1e6fb3f9157d47b707",
+  "pollMs": 300000,
+  "production": false,
+  "checkedAt": 1797049579229
+}
