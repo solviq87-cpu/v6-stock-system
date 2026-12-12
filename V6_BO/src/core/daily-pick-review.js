@@ -126,7 +126,26 @@ function originalBarProblem(b,e,date,identity){
   !clock(b?.knownAt)||b.knownAt<close(date)||!validOHLC(b)||barReceiptProblem(b,date))return 'invalid-bar';
  return null;
 }
-function stockWindow(pick,sessions,days,events,now){
+// Only the private dated readout requests this view. Use the exact bars that
+// passed stockWindow, never the selection-day high/low or a second history.
+function reviewPath(pick,dates,chosen,last,meta){
+ const bars=dates.map(date=>date===last.date?last:chosen.get(date));
+ let top=bars[0],bottom=bars[0];
+ for(const bar of bars){
+  if(bar.high>top.high)top=bar;
+  if(bar.low<bottom.low)bottom=bar;
+ }
+ const mfePct=Math.max(0,(top.high/pick.price-1)*100);
+ const maePct=Math.min(0,(bottom.low/pick.price-1)*100);
+ if(!Number.isFinite(mfePct)||!Number.isFinite(maePct))return null;
+ const plan=pick.plan;
+ const levelsVerified=positive(plan?.target)&&positive(plan?.stop)&&plan.target>pick.price&&plan.stop<pick.price;
+ return {status:'observed',start:dates[0],target:last.date,days:dates.length,archiveHash:meta.archiveHash,
+  high:top.high,highDay:top.date,low:bottom.low,lowDay:bottom.date,mfePct,maePct,levelsVerified,
+  ...(levelsVerified?{firstTarget:bars.find(b=>b.high>=plan.target)?.date||null,
+   firstStop:bars.find(b=>b.low<=plan.stop)?.date||null}:{})};
+}
+function stockWindow(pick,sessions,days,events,now,includePath=false){
  const target=sessions[days-1],base=windowBase(days,target);
  if(!target)return base;
  if(now<close(target))return {...base,status:'pending-close'};
@@ -196,8 +215,10 @@ function stockWindow(pick,sessions,days,events,now){
  // Raw OHLC is visible even when an intervening company action makes performance attribution unsafe.
  const changePct=positive(pick.price)?(b.close/pick.price-1)*100:NaN;
  const levels=pick.plan;
- const touches=levels?{target:b.high>=levels.target,stop:b.low<=levels.stop}:null;
- return {...meta,ohlc,rawChangePct:Number.isFinite(changePct)?changePct:null,touches,order:touches?.target&&touches?.stop?'unknown-intraday-order':null,
+ const touches=positive(levels?.target)&&positive(levels?.stop)&&levels.target>pick.price&&levels.stop<pick.price?
+  {target:b.high>=levels.target,stop:b.low<=levels.stop}:null;
+ const path=includePath&&!actionUnresolved&&Number.isFinite(changePct)?reviewPath(pick,windowDates,chosen,b,meta):null;
+ return {...meta,ohlc,...(path?{path}:{}),rawChangePct:Number.isFinite(changePct)?changePct:null,touches,order:touches?.target&&touches?.stop?'unknown-intraday-order':null,
   status:actionUnresolved?'corporate-action-unknown':!Number.isFinite(changePct)?'invalid-return':'observed',
   changePct:!actionUnresolved&&Number.isFinite(changePct)?changePct:null,
   ...(!actionUnresolved&&Number.isFinite(changePct)?{windowEvidenceVersion:WINDOW_EVIDENCE,windowEvidenceDates:windowDates}:{} )};
@@ -361,12 +382,19 @@ function readPickReviewResearch(options={}){
     const dates=calendars.get(exchange),i=dates.indexOf(day);sessions=i<0?[]:dates.slice(i+1);
    }catch{}
    const bounded=++checkedRows<=1200&&sourceStatus==='available';
-   const windows=bounded?horizons.map(h=>stockWindow(row,sessions,h,bySource.get(JSON.stringify([row.code,row.source]))||[],now)):
+   const windows=bounded?horizons.map(h=>stockWindow(row,sessions,h,bySource.get(JSON.stringify([row.code,row.source]))||[],now,day===result.day)):
     horizons.map(h=>({...windowBase(h,sessions[h-1]),status:'source-unavailable'}));
    if(day===result.day){
     const events=bySource.get(JSON.stringify([row.code,row.source]))||[];
     const first=row.windows[0]?.status==='conflict'?row.windows[0]:windows[0];
     row.nextSession=require('./pick-close-scorecard').nextSessionComparison(row,day,first,events,now);
+    // Keep previous saved receipts intact. A newer withdrawal or conflicting
+    // receipt blocks the live range and must never inherit the historic result.
+    row.reviewPaths=windows.map((w,i)=>{
+     const prior=row.windows[i],base={days:w.days,target:w.target};
+     if(prior?.status==='conflict'||prior?.target!==w.target||prior?.days!==w.days)return {...base,status:'conflict'};
+     return w.path||{...base,status:w.status==='observed'?'invalid-return':w.status,issueDay:w.windowIssueDate||null};
+    });
    }
    current.rows.push({...row,windows});
   }
