@@ -32,7 +32,7 @@ const declaredInvalid=o=>!!o&&(
 // Optional declarations retain the original source cutoff. The enclosing
 // archive receipt may be later, so its clocks use its own recordedAt instead.
 function observationProblem(row,d,at){
- const identity={symbol:d.symbol,provider:d.provider,priceBasis:d.priceBasis};
+ const identity={symbol:d.symbol,provider:d.provider,source:d.provider,priceBasis:d.priceBasis,currency:'CNY'};
  return declaredObservationProblem(row,identity,at)||
   row.quality!=null&&declaredObservationProblem(row.quality,identity,at);
 }

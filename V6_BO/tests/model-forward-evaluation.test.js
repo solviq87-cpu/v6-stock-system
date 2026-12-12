@@ -189,7 +189,11 @@ const invalidObservationControls=[
  ['parent-complete',d=>d.complete=false],['parent-quality-usable',d=>d.quality={usable:false}],
  ['parent-quality-clock',d=>d.quality={knownAt:d.asOf+1}],['parent-clock',d=>d.knownAt=d.asOf+1],
  ['parent-quality-conflict',d=>d.quality={sourceConflict:true}],['bar-complete',d=>d.bars.at(-1).complete=false],
- ['bar-quality-usable',d=>d.bars.at(-1).quality={usable:false}],['bar-quality-clock',d=>d.bars.at(-1).quality={knownAt:d.asOf+1}]
+ ['bar-quality-usable',d=>d.bars.at(-1).quality={usable:false}],['bar-quality-clock',d=>d.bars.at(-1).quality={knownAt:d.asOf+1}],
+ ['parent-currency',d=>d.currency='USD'],['bar-currency',d=>d.bars.at(-1).currency='USD'],
+ ['parent-quality-currency',d=>d.quality={currency:'USD'}],['bar-quality-currency',d=>d.bars.at(-1).quality={currency:'USD'}],
+ ['parent-source',d=>d.source='eastmoney'],['bar-source',d=>d.bars.at(-1).source='eastmoney'],
+ ['parent-quality-source',d=>d.quality={source:'eastmoney'}],['bar-quality-source',d=>d.bars.at(-1).quality={source:'eastmoney'}]
 ];
 for(const [name,patch] of invalidObservationControls){
  test('original store and forecast writer reject explicit invalid input '+name,t=>{
@@ -220,7 +224,7 @@ for(const [name,patch] of invalidObservationControls){
  });
 }
 test('optional valid declarations retain delayed receipts, unverified observations and original finality reasons',t=>{
- for(const quality of [undefined,{}, {usable:true,fresh:true,sourceConflict:false}]){
+ for(const quality of [undefined,{}, {usable:true,fresh:true,sourceConflict:false,currency:'CNY',source:'tencent'}]){
   const root=setup(t),data=D.buildWorkspaceDecision(fixture());if(quality!==undefined)data.quality=quality;
   const e=S.appendEvent(root,'analysis',data,{requestId:'valid_optional_origin',now:data.asOf+1});save(root,e);
   const next=D.buildWorkspaceDecision(fixture({index:71}));if(quality!==undefined)next.bars.at(-1).quality=quality;
@@ -230,7 +234,8 @@ test('optional valid declarations retain delayed receipts, unverified observatio
   assert.equal(report.canTrade,false);assert.equal(report.canNotify,false);
  }
  const unchanged=origin(),originalInput=F.prepareInput(unchanged);
- unchanged.quality={};unchanged.data.quality={usable:true};unchanged.data.bars.at(-1).quality={fresh:true};
+ unchanged.quality={};unchanged.data.quality={usable:true,currency:'CNY',source:'tencent'};unchanged.data.bars.at(-1).quality={fresh:true,currency:'CNY',source:'tencent'};
+ unchanged.data.currency='CNY';unchanged.data.source='tencent';unchanged.data.bars.at(-1).currency='CNY';unchanged.data.bars.at(-1).source='tencent';
  assert.deepEqual(F.prepareInput(unchanged),originalInput,'legal optional declarations do not change the original numerical input or fingerprint');
  for(const final of [null,false,1,'true']){
   const e=origin();e.data.bars.at(-1).final=final;assert.throws(()=>F.prepareInput(e),{code:'FORECAST_INPUT'});
