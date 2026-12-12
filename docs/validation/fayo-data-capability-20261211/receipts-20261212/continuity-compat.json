@@ -1,0 +1,25 @@
+{
+  "base": "640dce0ea32d1ebcd3ff1b3527df883340bfde6d",
+  "mode": "isolated-offline-clock",
+  "tick": 1796984460000,
+  "receiptHash": "042fd41c068be02d11110510239b1e507fc8385e65c13619867fb760dd490e5a",
+  "hashes": {
+    "receipts/000001.json": "70e571423ee566077ef2fd28cf7de7efedc336ff94dba4898600bb463cd6d4eb",
+    "projections/000001.json": "2376cc5b57b1236d3258ab45358a167a4977f48223c846138737dbfa1f1daee2",
+    "offline-budget.json": "f147933a319e8582b796851156fbbea3375b07bc564597fafaa524f37effa8de"
+  },
+  "previous": "archived",
+  "previousResultHash": "1ef155c288ef057d80327a621cb824cc92f1ecf265e1c6e531e7ca1a00a94e3b",
+  "after": "projected",
+  "resultHash": "1ef155c288ef057d80327a621cb824cc92f1ecf265e1c6e531e7ca1a00a94e3b",
+  "continuousThrough": "2026-11-27",
+  "unchangedFiles": true,
+  "next": {
+    "status": "idle",
+    "missingFiles": [],
+    "researchOnly": true,
+    "canTrade": false,
+    "canNotify": false,
+    "productionWeightsChanged": false
+  }
+}

@@ -68,14 +68,16 @@ function datedMaster(rows,symbol,date){
  return {name:s.name??null,sector:row.sector??null,concepts:s.concepts??null,board:s.board,
   listedOn:s.listedOn,delistedOn:s.delistedOn,isST:s.isST,suspended:s.suspended,limitPct:s.limitPct,
   actionIds:s.actionIds,source:s.source,version:s.dataVersion,knownAt:row.knownAt,availableAt:s.availableAt,
+  masterKnownAt:s.knownAt,feeVersion:s.feeVersion,membershipSource:row.source,
   evidenceHash:s.evidenceHash,selectionEligible:observation.eligible};
 }
 
-function inspectDailyHistory({symbol,from,to,asOf,calendarFile,universeHistory=[],bars=[],priceBasis,
- provider,volumeUnit,amountUnit,availableAt,adjustmentVersion=null}={}){
+// Calendar and dated membership are independent of a price provider. Cache
+// diagnostics may reuse them without asserting an adjustment version.
+function dailySessionScope({symbol,from,to,asOf,calendarFile,universeHistory=[]}){
  if(typeof symbol!=='string'||!/^\d{6}$/.test(symbol)||!boardOf(symbol)||!day(from)||!day(to)||from>to||
     !Number.isSafeInteger(asOf)||asOf>Date.now()||!assessDailyBarFinality(to,{observedAt:asOf,now:asOf}).usable||
-    !Array.isArray(bars)||bars.length>1000||!Array.isArray(universeHistory)||universeHistory.length>1000)
+    !Array.isArray(universeHistory)||universeHistory.length>1000)
   throw Error('日线审计身份、窗口或时点无效');
  const {exchange}=aShareIdentity(symbol);
  const calendar=readResearchCalendar({symbol,asOf,calendarFile});
@@ -87,6 +89,18 @@ function inspectDailyHistory({symbol,from,to,asOf,calendarFile,universeHistory=[
   validateUniverseHistory(universeHistory);
   if(universeHistory.some(r=>r.symbol!==symbol))throw Error('历史名册混入其他证券');
  }
+ const sessions=dates.map(date=>{
+  const master=datedMaster(universeHistory,symbol,date);
+  const outside=!!master&&(date<master.listedOn||!!master.delistedOn&&date>=master.delistedOn);
+  return {date,master,outside};
+ });
+ return {exchange,calendar,dates,sessions};
+}
+
+function inspectDailyHistory({symbol,from,to,asOf,calendarFile,universeHistory=[],bars=[],priceBasis,
+ provider,volumeUnit,amountUnit,availableAt,adjustmentVersion=null}={}){
+ if(!Array.isArray(bars)||bars.length>1000)throw Error('日线审计身份、窗口或时点无效');
+ const {exchange,calendar,dates,sessions:membership}=dailySessionScope({symbol,from,to,asOf,calendarFile,universeHistory});
  const upstream=resolveEvidenceUpstream(provider);
  if(!upstream.ok||upstream.dataClass!=='a-share-daily'&&!['sina','eastmoney','tencent'].includes(provider)||!['unadjusted','qfq','hfq'].includes(priceBasis)||
     priceBasis!=='unadjusted'&&(typeof adjustmentVersion!=='string'||!adjustmentVersion.trim()||adjustmentVersion.length>128)||
@@ -122,9 +136,8 @@ function inspectDailyHistory({symbol,from,to,asOf,calendarFile,universeHistory=[
  if(audit.unexpectedDates.length)throw Error('日线不在指定交易日内');
  const byDate=new Map(bars.map(b=>[b.date,b])),sessions=[];
  let continuousThrough=null,blocked=false;
- for(const date of dates){
-  const master=datedMaster(universeHistory,symbol,date),bar=byDate.get(date)??null;
-  const outside=master&&(date<master.listedOn||master.delistedOn&&date>=master.delistedOn);
+ for(const {date,master,outside} of membership){
+  const bar=byDate.get(date)??null;
   if(bar&&(outside||master&&(bar.isST!=null&&bar.isST!==master.isST||bar.suspended!=null&&bar.suspended!==master.suspended||
      bar.limitPct!=null&&bar.limitPct!==master.limitPct||master.suspended&&bar.volume!==0)))
    throw Error('成交记录与历史名册冲突');
@@ -138,11 +151,11 @@ function inspectDailyHistory({symbol,from,to,asOf,calendarFile,universeHistory=[
  const missing=sessions.filter(x=>x.status==='missing').map(x=>x.date);
  const unknown=sessions.filter(x=>!x.master).map(x=>x.date);
  const inputs={symbol,exchange,from,to,provider,priceBasis,adjustmentVersion,volumeUnit,amountUnit,
-  calendarHash:calendar.metadata.sha256,availableAt,historyHash:digest(universeHistory),barsHash:digest(bars)};
+  calendarHash:calendar.metadata.sha256,availableAt,historyHash:digest(sessions.filter(s=>s.master).map(s=>[s.date,s.master])),barsHash:digest(bars)};
  return {...inputs,asOf,upstream:upstream.group,verifiedIndependent:false,verifiedExternal:false,
   generation:digest(inputs),maxObserved:bars.at(-1)?.date??null,continuousThrough,missing,unknown,
   missingAmount:sessions.filter(s=>s.status==='observed'&&s.bar.amount==null).map(s=>s.date),
   sessions,weeks:aggregate(sessions,calendar,'week'),months:aggregate(sessions,calendar,'month'),
   pointInTimeCertified:false,...FLAGS};
 }
-module.exports={inspectDailyHistory};
+module.exports={dailySessionScope,inspectDailyHistory};
