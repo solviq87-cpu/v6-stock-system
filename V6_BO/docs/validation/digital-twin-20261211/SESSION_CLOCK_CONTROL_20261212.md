@@ -23,3 +23,7 @@ node --max-old-space-size=256 V6_BO/docs/validation/digital-twin-20261211/sessio
 实际演练必须在原 `V6_BO/tests/helpers/deny-network-connect.py` 包裹及外层30秒终止边界下运行；256MiB是V8 old-space参数，不是进程RSS承诺。CLI要求完整准确HEAD、干净树、原bounded public corpus与Git逐字一致，并额外核对本工具/控制/原VM测试/原HTML/断网helper的精确字节。结果只称原consumer合成会话控制，不称真实盘中行情、策略收益、生产部署或原03其他条件通过。原API依赖审计继续覆盖本可执行文档工具，不增加豁免。零外部请求、API/SDK、实发、交易和新增费用。
 
 原始输出和退出回执以本批独占证据保存，未运行前不得写成通过；任何实际失败都保留，不能改预期后覆盖旧run。
+
+本批已在准确源码 `4c4e2712a388e92260997fc13575bfeac5e69ad0` 执行一次：Node22.23.5、原内核断外连、V8 old-space256MiB、总30秒边界。准确HEAD源码校验exit0；8/8控制通过，0skip；一组19帧原consumer演练exit0，6次原session变化、12次调度观测、同boot1次、transport0。源码与计划/输入在运行前以O_EXCL保存，运行后源字节未变；[原始证据manifest](session-clock-control-20261212/manifest.json)绑定逐字gzip日志、退出回执及原计划。最初计划误把首帧关闭状态计作事件，已在任何执行前依据原syncMarketSession源码另存勘误，原计划未覆盖。
+
+附带全仓API依赖静态审计被本批每进程CPU5秒上限终止（SIGKILL/exit -9），stdout/stderr为空，**本轮该静态审计没有结论，不记通过**；终止原回执一并保留，无重跑/放宽/豁免。它不是控制或演练的业务失败，也不能以本批8项替代全仓CI、浏览器或API依赖门禁。原guard覆盖本工具的规则未改；后续仍交统一owner在准确组合头核原门禁。
