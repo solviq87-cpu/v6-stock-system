@@ -522,7 +522,7 @@ function _clampInt(v, lo, hi, dflt) {
 const radarScoreVersion=require('node:crypto').createHash('sha256')
  .update(require('node:fs').readFileSync(require.resolve('./bazi.js')))
  .update(require('node:fs').readFileSync(require.resolve('./analysis.js'))).digest('hex');
-const APP_VER = '20261212ah'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
+const APP_VER = '20261212ai'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
 const RUNNING_RELEASE = require('./src/core/release-provenance').captureRunningRelease({appRoot:__dirname,appVersion:APP_VER});
 const SIGNAL_VERSION_CONTEXT = require('./src/core/release-provenance').captureSignalVersionContext({appRoot:__dirname,running:RUNNING_RELEASE,sourceManifest:SIGNAL_RULE_SOURCE_MANIFEST});
 const { userSettingsFile, writePrivateSettings } = require('./src/server/settings-paths');
@@ -5278,6 +5278,17 @@ function fundHistoryCache(){
     cache:S.fundDays,fetchHistory:(code,days)=>em.fetchFundFlowDays(code,days)});
 }
 let latestCandidateStages=null;
+let _fundBatchCapture;
+function fundBatchCapture(){
+  return _fundBatchCapture??=require('./src/server/fund-batch-capture').createFundBatchCapture({
+    root:process.env.V6_FUND_BATCH_ARCHIVE_DIR||path.join(__dirname,'data','fund-batch-archive'),
+    canWrite:()=>!isReplica()&&researchPrimary(),authority:()=>require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion(),
+    runJob:(payload,options)=>require('./src/server/research-workspace-job').runWorkspaceJob(payload,options)});
+}
+function captureFundsBatch(eligible,rows,coverage,id,required){
+  try{return fundBatchCapture().capture({eligible,rows,coverage,consumers:[{id,codes:eligible,required}]});}
+  catch{return null;}
+}
 async function rebuildPool({follow = false} = {}) {
   // Preserve the original caller across the single-flight pending scan. A
   // viewer's public refresh cannot inherit an earlier editor/scheduler scope.
@@ -5384,10 +5395,11 @@ async function rebuildPool({follow = false} = {}) {
   // push2 批量主力资金兜底通道：fflow 历史接口被反爬时，用快照级 当日/5日/10日 主力净流入补齐
   S.flow5d = S.flow5d || new Map();
   const flowMiss = codes.filter(c => !S.fundDays.has(c));
-  let poolFlowBatch=null;
+  let poolFlowBatch=null,poolFundsArchiveTicket=null;
   if (flowMiss.length) {
     try {
       const flows = await em.fetchBatchFlowEM(flowMiss);
+      poolFundsArchiveTicket=captureFundsBatch(flowMiss,flows,flows.fundsCoverage,'candidate-pool-fallback',false);
       poolFlowBatch=flows;
       for (const f of flows) {
         S.flow5d.set(f.code, f);
@@ -5397,7 +5409,10 @@ async function rebuildPool({follow = false} = {}) {
         }
       }
       console.log(`[pool] push2批量资金流兜底: ${flows.length}/${flowMiss.length} 只`);
-    } catch (e) { console.error('[pool] push2批量资金流失败:', e.message); }
+    } catch (e) {
+      poolFundsArchiveTicket=captureFundsBatch(flowMiss,[],e?.fundsCoverage,'candidate-pool-fallback',false);
+      console.error('[pool] push2批量资金流失败:', e.message);
+    }
   }
 
   // 腾讯备用K线无换手率：用流通股本（流通市值/现价）换算
@@ -5798,7 +5813,7 @@ async function rebuildPool({follow = false} = {}) {
         S.klines.get(code)?.rows?.at(-1)?.date===tradeKey).length, evidenceMissing:unjudgedN,
     published:picked.length
   };
-  trace.sync('candidate.publish',span=>{S.candidatePool = picked;S.candidateScanReceipt=scanReceipt;latestCandidateStages={receipt:scanReceipt,stages,funds:new Map(scored.map(c=>[c.code,c.poolFunds]))};if(!picked.length)span.mark('skipped','NO_CANDIDATE');});
+  trace.sync('candidate.publish',span=>{S.candidatePool = picked;S.candidateScanReceipt=scanReceipt;latestCandidateStages={receipt:scanReceipt,stages,funds:new Map(scored.map(c=>[c.code,c.poolFunds])),fundsArchiveTicket:poolFundsArchiveTicket,fundsArchiveCodes:new Set(flowMiss)};if(!picked.length)span.mark('skipped','NO_CANDIDATE');});
   freezePublishedPickRows('candidate-pool',picked,tradeKey,{sourceContext:scanReceipt});
   if (follow) {
     try { await followSystemPicks(picked,tradeKey,scanIsCurrent); }
@@ -7644,6 +7659,7 @@ async function scanBigMoneyInner() {
     const top = [...base].sort((a, b) => (b.amount || 0) - (a.amount || 0)).slice(0, 700);
     try {
       const flows = await em.fetchBatchFlowEM(top.map(s => s.code));
+      captureFundsBatch(top.map(s=>s.code),flows,flows.fundsCoverage,'big-money-fallback',true);
       requireCurrent();
       fundsSupplement = flows.fundsCoverage || null;
       const fm = new Map(flows.map(f => [f.code, f]));
@@ -7656,6 +7672,7 @@ async function scanBigMoneyInner() {
       console.log(`[bigmoney] push2 补齐主力资金 ${n}/${top.length} 只`);
     } catch (e) {
       fundsSupplement = e.fundsCoverage || null;
+      if(e?.fundsCoverage)captureFundsBatch(top.map(s=>s.code),[],e.fundsCoverage,'big-money-fallback',true);
       console.error('[bigmoney] push2补齐失败:', e.message);
     }
     requireCurrent();
@@ -27453,7 +27470,8 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       const latest=latestCandidateStages?.receipt===S.candidateScanReceipt?latestCandidateStages:null;
       return json(res,{ok:true,code,day:latest?.receipt.day??null,finishedAt:latest?.receipt.finishedAt??null,
         stage:latest?(latest.stages.get(code)||'outside-received-universe'):'not-recorded',
-        poolFunds:latest?.funds?.get(code)??null},req);
+        poolFunds:latest?.funds?.get(code)??null,
+        fundsArchive:latest?.fundsArchiveTicket&&latest.fundsArchiveCodes?.has(code)?fundBatchCapture().status(latest.fundsArchiveTicket):null},req);
     }
     const privateDecision=isEditorReq(req,'');
     return decisionCenterFor(privateDecision).then(result=>{

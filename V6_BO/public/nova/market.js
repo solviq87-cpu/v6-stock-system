@@ -1080,6 +1080,25 @@ function advancedPools(ctx) {
  return h('details',{class:'fy-details'},h('summary',{},'更多筛选与工具'),field('单独查看股票池',selector),
   h('div',{class:'fy-inline'},button('市场总览',()=>ctx.navigate('pulse','market-overview')),button('板块行情',()=>ctx.navigate('pulse','sectors')),button('策略研究',()=>ctx.navigate('lab','strategies'))));
 }
+export function poolFundsArchiveReadout(receipt){
+ const a=receipt?.fundsArchive;
+ if(!a||a.status==='not-received')return null;
+ if(a.status==='not-retained')return '本次留存状态已超出查询范围，请按收件日期核对原档案';
+ const unknown='资金批次留存状态待核';
+ if(!Number.isSafeInteger(a.capturedAt)||a.capturedAt<=0||!Number.isSafeInteger(receipt.finishedAt)||a.capturedAt>receipt.finishedAt)return unknown;
+ if(a.status==='archived'){
+  if(!/^[a-f0-9]{64}$/.test(a.archiveHash||'')||!Number.isSafeInteger(a.recordedAt)||!Number.isSafeInteger(a.asOf)||
+   a.recordedAt<a.asOf||a.asOf>a.capturedAt)return unknown;
+  if(a.day!==receipt.day)return '资金批次按实际收件日留存，对应交易日仍待核';
+  return '资金批次已留存 '+a.archiveHash.slice(0,12)+'，原资金时点仍待核';
+ }
+ const labels={queued:'资金批次等待留存，尚无落盘回执',saving:'资金批次正在留存，尚无落盘回执',
+  waiting:'资金批次等待后台空闲，尚无落盘回执',cancelled:'授权已变化，资金批次留存未确认',
+  'not-authorized':'本批次无有效保存授权，未确认留存',
+  'capacity-rejected':'待存资金批次已满，本次留存未确认','invalid-capture':'原资金批次回执不完整，未确认留存',
+  unavailable:'资金批次留存失败，请核对原档案容量与状态','not-retained':'本次留存状态已超出查询范围'};
+ return typeof a.status==='string'&&Object.hasOwn(labels,a.status)?labels[a.status]:unknown;
+}
 export function poolFundsReadout(receipt){
  const v=receipt?.poolFunds;
  if(!v||!['scored','published'].includes(receipt.stage))return null;
@@ -1131,7 +1150,7 @@ export function renderAllOpportunities(ctx) {
    const value=await ctx.api('/api/decision-center?scanCode='+code,{signal:ctx.signal});
    if(ctx.signal?.aborted||turn!==lookupGeneration||ctx.role!=='edit')return;
    lookupStatus.textContent=value.ok&&value.code===code?
-    [value.day,code,stages[value.stage]||'原扫描状态未知',poolFundsReadout(value),value.finishedAt?dateTime(value.finishedAt):null].filter(Boolean).join(' · '):'原扫描回执不可用';
+    [value.day,code,stages[value.stage]||'原扫描状态未知',poolFundsReadout(value),poolFundsArchiveReadout(value),value.finishedAt?dateTime(value.finishedAt):null].filter(Boolean).join(' · '):'原扫描回执不可用';
   }catch{if(!ctx.signal?.aborted&&turn===lookupGeneration)lookupStatus.textContent='未能读取原扫描记录';}
  });
  const allowed=()=>POOLS.filter(pool=>pool[4]!=='edit'||ctx.role==='edit');
