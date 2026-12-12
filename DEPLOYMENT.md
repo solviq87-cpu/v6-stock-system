@@ -1,3 +1,5 @@
+> DAT-01/02 数据线 2026-12-12 仅隔离离线回执处理。新增入口 `node V6_BO/scripts/history-receipt-backfill.js /PRIVATE/history --status`，调度、暂停、恢复、限制与 204 项验证见[操作说明](docs/validation/fayo-data-capability-20261211/ARCHIVE_OPERATIONS.md)。没有安装、启用新源、联网补采、部署或生产状态变更。正式接线归 C。
+
 > #1030准确f14完整CI15499项127失败已保留：旧VM依赖/原子audit首行限制，当前只修显式测试接线与严格audit兼容，不放松生产无档案拒发或删除原负控；新准确组合门禁待。业务运行源与UI自f14无变，原已过局部/独审继承。CLI401改合法连接器正常前进提交，未修改发布门禁。
 
 > 本批最终受影响组合97/97（fail/cancel/skip0）；独审所指邮箱reserved后权限缺口已冻结profile并复核主实例/revision/epoch/三项原配置，新增实际三类变更控制通过。原日报unknown恢复经只读独审未发现新阻断；准确完整CI、合并和生产各自待核。

@@ -1,4 +1,5 @@
 <!-- CURRENT_CHECKPOINT_START -->
+DAT-01/02 数据线 2026-12-12 接续 #168 原认领 7644237983。research/fayo-data-archives-20261212 基于 fb8fd379，源码 f106b855，专项 204 通过，归档和补算操作见 docs/validation/fayo-data-capability-20261211/ARCHIVE_OPERATIONS.md。原两源时间不兼容，全市实际资金及北交所日历、合法持续供数、C 正式接线与平台保障待证。未改正式策略或部署。
 C同一WB-TKO-08最终组合接续：主线已于15:30正常合并#1029/94f9a224（62个成熟库存提交），C通知#1030原363e5a85完整CI48811514873实际15500/15500 fail/cancel/skip0、coverage48811514841成功；旧f14失败127与修复证据全部保留，363浏览器48811514974仍在途，不预签新组合。现在正常继承94f9与363全部历史，仅DEPLOYMENT/HANDOFF并集及SW保新研究资产+20261211ab版本冲突整合；核心原件/背压/发送前耐久及原日报unknown保护保留，未改正式策略。为不重跑主线62个已有逐提交回执，组合用新正常分支/PR续接同任务，#1030历史/证据保留；新准确组合CI/browser另核，不借旧头绿灯。
 18域剩余固定reader实际补齐中：私有holdings/adaptive已完成新增最小控制，源pin/未知cache拒绝，不签整体；paper-companion继续。真实恢复根/外卷/权威前置及旧程序保新回滚未过，9文件仍6静态/learnall未知/双投影未验证变化。生产14:57仍20261205aa、未部署/重启/实发，releaseReady=false。原09:12成功全根恢复及530/505已过证据不重做；原161/182/Radar/AGENTS/#168/最终32所有条件保留，未成熟研究不作额外发布阻塞。
 <!-- CURRENT_CHECKPOINT_END -->
