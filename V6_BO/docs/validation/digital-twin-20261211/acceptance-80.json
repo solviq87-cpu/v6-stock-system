@@ -17162,8 +17162,8 @@
     ],
     "newWholeOrConditionAcceptances": 0,
     "catalogBefore": 111,
-    "catalogAfter": 134,
-    "newCatalogReferences": 23,
+    "catalogAfter": 141,
+    "newCatalogReferences": 30,
     "newPhysicalResearchOrStandaloneReportFiles": 0,
     "bindings": [
       {
@@ -17198,7 +17198,13 @@
       }
     ],
     "assetPathsBefore": 331,
-    "assetPathsAfter": 374
+    "assetPathsAfter": 374,
+    "priorCatalogCountsAtNumbered14": {
+      "catalogBefore": 111,
+      "catalogAfter": 134,
+      "newCatalogReferences": 23
+    },
+    "catalogCountMaintenance": "第13/14批只追加7证据引用；原134截点计数保留，不改旧验收/审核。"
   },
   "currentContinuation20261212": {
     "scope": "本轮仅继续原80/452；实际研究与候选工程分层，本投影新增计算0、新签认0",
@@ -17207,8 +17213,8 @@
     "exactCombinedGates": "待原C/root在正常继承最新dev后执行；原530绿灯不适用本组合",
     "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7645138964",
     "catalogBefore": 117,
-    "catalogAfter": 134,
-    "newCatalogReferences": 17,
+    "catalogAfter": 141,
+    "newCatalogReferences": 24,
     "previous335AssetPathsAreOldSnapshot": true,
     "assetPathsBefore": 335,
     "bindings": [
@@ -17645,7 +17651,13 @@
     "newOriginalConditionOrWholeAcceptances": 0,
     "legacyHelpersRunByThisProjection": 0,
     "assetPathsAfter": 374,
-    "newLocatedAssetPaths": 39
+    "newLocatedAssetPaths": 39,
+    "priorCatalogCountsAtNumbered14": {
+      "catalogBefore": 117,
+      "catalogAfter": 134,
+      "newCatalogReferences": 17
+    },
+    "catalogCountMaintenance": "第13/14批只追加7证据引用；原134截点计数保留，不改旧验收/审核。"
   },
   "laterContinuation20261212": {
     "scope": "原80/452后续真实周期消费者及状态hint最小修复；不新签整条件",
