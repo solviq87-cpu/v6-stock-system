@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "status": "prepared-not-executed-awaiting-root-and-independent-static-review",
+  "conditionId": "26.a",
+  "originalRequirement": "研究强转弱、弱转强及其他状态转换",
+  "sourceBaseHead": "09fe10b3dd27ee4723a3723db6fbebc15ac1e3ee",
+  "sourceBaseTree": "ae40d302b9a41b984dddd0048c577638f8becfe5",
+  "runId": "reviewed-once-transition26a-20261212",
+  "nodePath": "/workspace/private-dtl/node22-cache/_npx/e5e7bdc4f892e393/node_modules/node/bin/node",
+  "nodeSha256": "2f822d544601dfff107f57d945b649d15c5bf6302595735a6bd9cdc7ee9669bd",
+  "nodeVersionExpected": "22.23.5",
+  "privateOutput": "/workspace/private-dtl/transition26a-reviewed-once-20261212",
+  "network": "原deny-network-connect.py内核seccomp，阻断connect/sendto/sendmsg/sendmmsg/io_uring_setup，ENETUNREACH负控；无失败回退",
+  "limits": {
+    "attempts": 1,
+    "retry": 0,
+    "wallSeconds": 15,
+    "cpuSeconds": 5,
+    "singleCpu": true,
+    "nice": 10,
+    "nodeHeapMiB": 128,
+    "coreBytes": 0,
+    "perFileBytes": 2097152,
+    "privateDirMode": "0700",
+    "privateFileMode": "0600"
+  },
+  "controls": [
+    {
+      "id": "strong-to-weak",
+      "expect": {
+        "status": "declared-aligned-unverified",
+        "transitionStatus": "descriptive-unverified",
+        "from": "broad-advance",
+        "to": "weak",
+        "reversalRecovery": false,
+        "policyState": "defensive-pause",
+        "caps": {
+          "trend": 0.5,
+          "breakout": 0,
+          "momentum": 0
+        }
+      }
+    },
+    {
+      "id": "weak-to-strong",
+      "expect": {
+        "status": "declared-aligned-unverified",
+        "transitionStatus": "descriptive-unverified",
+        "from": "weak",
+        "to": "broad-advance",
+        "reversalRecovery": true,
+        "policyState": "limited-observation",
+        "caps": {
+          "trend": 0.5,
+          "breakout": 0.5,
+          "momentum": 0.5
+        }
+      }
+    },
+    {
+      "id": "strong-to-structural",
+      "expect": {
+        "status": "declared-aligned-unverified",
+        "transitionStatus": "descriptive-unverified",
+        "from": "broad-advance",
+        "to": "structural",
+        "reversalRecovery": false,
+        "policyState": "two-session-research-recovery"
+      }
+    },
+    {
+      "id": "previous-missing-risk",
+      "expect": {
+        "status": "declared-aligned-unverified",
+        "transitionStatus": "unknown",
+        "policyState": "limited-observation",
+        "caps": {
+          "trend": 0.5,
+          "breakout": 0.5,
+          "momentum": 0.5
+        }
+      }
+    },
+    {
+      "id": "previous-known-after-prior",
+      "expect": {
+        "status": "declared-aligned-unverified",
+        "transitionStatus": "unknown",
+        "policyState": "limited-observation",
+        "caps": {
+          "trend": 0.5,
+          "breakout": 0.5,
+          "momentum": 0.5
+        }
+      }
+    },
+    {
+      "id": "current-known-after-cutoff",
+      "expect": {
+        "status": "unknown"
+      }
+    },
+    {
+      "id": "explicit-simulated-refused",
+      "expect": {
+        "status": "unknown"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/market-transition-method-20261212/child.cjs",
+      "sha256": "9327b33d24702398d39466d125afe60f4d30ff527963bb6820232aed634b3999"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/market-transition-method-20261212/fixture.json",
+      "sha256": "36d330d29f5d3cc7e4e0ff51f0f2349770b5c578e1f227dc7d811378ce5faa4c"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/market-transition-method-20261212/study.py",
+      "sha256": "93cb84e09be46a312f84e533f42babce35fd4bb6d085cdaceddc707bcdd03cd4"
+    },
+    {
+      "path": "V6_BO/src/core/a-share-calendar.js",
+      "sha256": "10ada82f03f7703f9d152ebaedd7fc05e7da508469d01bdd9e625a1c38135a10"
+    },
+    {
+      "path": "V6_BO/src/core/kline-source-continuity.js",
+      "sha256": "4143d55d4fea70cebb545942d336d18b079aa5f52ea1c0501c357d68e1cc3ba5"
+    },
+    {
+      "path": "V6_BO/src/core/market-breadth.js",
+      "sha256": "4709b8a7cd217728dc1d2649c975d879996224802c004dbbef2b73dc8144130b"
+    },
+    {
+      "path": "V6_BO/src/core/market-regime.js",
+      "sha256": "772489e65153b817a28b7b6b8b51058bd76fb78e7a63b2384df61d65dfe33f87"
+    },
+    {
+      "path": "V6_BO/src/core/market-snapshot-quote-time.js",
+      "sha256": "29e881a8822c4f358f97c8438d687352d36499d32e1120f04d7e7e57574b45dc"
+    },
+    {
+      "path": "V6_BO/src/core/multi-strategy-engine.js",
+      "sha256": "54d5a85c69c3da72d533552918dc582f3ac828f84b278b42271bdf725407a1fa"
+    },
+    {
+      "path": "V6_BO/src/core/observed-market-regime.js",
+      "sha256": "77072eea030c8751a7e21a8c229b7d577aecee981bdd1fa8c7ad16e7beabdcb2"
+    },
+    {
+      "path": "V6_BO/src/core/observed-market-timing.js",
+      "sha256": "64f2fd4dd5246f4d4e505cede2e6149fb484f99fc0f66bc0e4245bd9efddc42e"
+    },
+    {
+      "path": "V6_BO/src/core/quote-observation-view.js",
+      "sha256": "4aae56cec0215cf33c1a1574e309cb97a65817f7eeda574d5d3b3bf8360ed2aa"
+    },
+    {
+      "path": "V6_BO/src/core/return-distribution.js",
+      "sha256": "3fff45f803eaadb919feb6bd784c9504938375b65c4eae3fb9d2d85d214835ba"
+    },
+    {
+      "path": "V6_BO/src/core/strategy-engine.js",
+      "sha256": "ea4fd27d8ac5044088da462a782060328eca7bfc99e229303b7f41acef6243b9"
+    },
+    {
+      "path": "V6_BO/src/core/strategy-ensemble-research.js",
+      "sha256": "238cbb699c451327616a263440f4faf80ccb2ae6dd86e6ab5af11c7876c8a944"
+    },
+    {
+      "path": "V6_BO/src/strategy/research-context-evidence.js",
+      "sha256": "d139c0029aa2733e20cfdd2c3543736a46861fe92e467ef83c2a7e51c54bb210"
+    },
+    {
+      "path": "V6_BO/src/strategy/strategy-input-provenance.js",
+      "sha256": "2fec3a17246447865b8783c926c32524fda62e7638bb75e0dc290dcdc6e6c7af"
+    },
+    {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73"
+    }
+  ],
+  "scope": "原prepare递归分类+WeakSet compare及evaluateMultiStrategy消费者；纯人工方法实验，非真实行情/全市场/牛熊/收益/正式权重；不改core/策略/权限/生产。未知前态仍当前可用，当前晚知则全体unknown；反转恢复true仍限量观察。",
+  "approval": "本计划无执行批准；root与独审须先确认冻结plan/工具SHA，随后仅显式--execute --approved-plan-sha256执行。",
+  "priorExecutedCoverage": {
+    "sourceHead": "7517e5e107390b5f96440b87e6c2da0bc923d582",
+    "mainJob": "150745469436",
+    "rawLineNumbers": [
+      90070,
+      90118,
+      90154
+    ],
+    "tests": [
+      "offensive and defensive regimes",
+      "future or missing knowledge",
+      "missing previous session cannot be called recovery"
+    ],
+    "gap": "已有测试未提供previousMarketEvidence，因此没有实际跨两交易日正向transition调用；本候选7控制只补该原26a方法缺口。"
+  }
+}

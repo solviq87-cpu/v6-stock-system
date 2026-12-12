@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "status": "read-only-candidates-not-canonical-acceptance",
+  "sourceBaseHead": "09fe10b3dd27ee4723a3723db6fbebc15ac1e3ee",
+  "testedHead": "7517e5e107390b5f96440b87e6c2da0bc923d582",
+  "sources": [
+    {
+      "path": "V6_BO/tests/intelligent-linkage-review-case-index.test.js",
+      "sha256": "bac0908eb9e363e1af51c514408e7f46e25b57d22e802383457ac431133b2c0e",
+      "sameAsTested7517": true
+    },
+    {
+      "path": "V6_BO/tests/helpers/review-case-fixture.js",
+      "sha256": "20c1807de711ee08ce3b7d074e257fd4362da77cf3753a355b29dab1436dec41",
+      "sameAsTested7517": true
+    },
+    {
+      "path": "V6_BO/src/core/pick-review-diagnostics.js",
+      "sha256": "3b63051d27d6bf8ca986c3c93468944ef274155f508947291be08296b8519278",
+      "sameAsTested7517": true
+    },
+    {
+      "path": "V6_BO/src/core/daily-pick-review.js",
+      "sha256": "7b9c896ad07f35a23efe8df27f57a5a62117535b36b4ab4d354f5c28a3fa1028",
+      "sameAsTested7517": true
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-store.js",
+      "sha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63",
+      "sameAsTested7517": true
+    }
+  ],
+  "bindings": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/failure-case-method-evidence-20261212/ci-excerpt.json",
+      "sha256": "0be45eb30680492c2a6b8d508d882960aa23cc35c63fc88a4ce7dda3c3066cd3"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "43.a",
+      "originalRequirement": "建立失败案例库",
+      "conclusion": "可按原方法范围候选签：真实原freezeBoard→analysis journal→dailyReview→buildReviewCaseIndex；4个原窗口负收益案例kind window-loss及hash引用，原日志/消费者可查询重演。",
+      "assertions": [
+        "counts.loss=4",
+        "horizons=[3,5,10,20]",
+        "selectionErrorCertified=false",
+        "T+1 down=0，未推断选股误判",
+        "模型反例/nonexecution=0",
+        "原journal和输入不被索引调用改写"
+      ]
+    },
+    {
+      "id": "43.f",
+      "originalRequirement": "保存失败时的后续走势",
+      "conclusion": "可按原方法范围候选签：原分析事件持久化窗口bars与原知时，review/index用freezeHash/archiveHash/observationHash引用3/5/10/20期负close变化；后补全后仍按原cutoff重演旧missing结果。",
+      "assertions": [
+        "index(save:false original cutoff) equals original oldIndex",
+        "后补完整事件不改旧picks/research事件前缀",
+        "当前补全missing=0，旧截点仍保原missing=4"
+      ]
+    }
+  ],
+  "remainingContext": [
+    {
+      "id": "43.b",
+      "originalRequirement": "保存失败时的市场环境",
+      "existing": "freeze.value保存market.day/metrics/basis/missing及weather；由freezeHash定位原选时点",
+      "limit": "L33只有green、metrics空，不能证明完整失败时市场环境已填与后效时间对齐。"
+    },
+    {
+      "id": "43.c",
+      "originalRequirement": "保存失败时的策略条件",
+      "existing": "selected保存strategies/id/label、reason、score、plan、opposition、evidence、lineage；非另造exporter/join",
+      "limit": "本L33未实际填完整策略条件，不能据字段存在或freezeHash签所有失败条件。"
+    },
+    {
+      "id": "43.d",
+      "originalRequirement": "保存失败时的数据质量",
+      "existing": "window状态/来源/priceBasis/knownAt/archiveHash及missing/conflict/invalid分类，原日志保历史版本",
+      "limit": "本L33不足证明每个失败案例完整质量快照；方法局部证据不冒实际全部字段。"
+    },
+    {
+      "id": "43.e",
+      "originalRequirement": "保存失败时的风险状态",
+      "existing": "冻结有blockedCounts/reasons/opposition/plan.stop/positionPct容器与字段",
+      "limit": "本L33未实填风险状态，不把止损价或空容器等价完整失败时风险。"
+    }
+  ],
+  "limits": [
+    "纯合成历史方法测试，不是实际市场失败个股研究或真实交易亏损。",
+    "临时journal由原test清理；本证据继承原CI执行及确定性断言，不虚构留存真实市场raw。",
+    "case id/reviewHash/freezeHash/archiveHash原链均复用，未添加caseHash/runHash二次join、导出器或新库。",
+    "0新业务/实验/测试/checker/采集；不改canonical/旧audit/正式策略。"
+  ]
+}
