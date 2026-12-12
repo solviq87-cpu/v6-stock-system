@@ -584,11 +584,23 @@
   },
   "retainedIncomplete": [
     {
-      "id": "47.b/47.c",
+      "id": "47.b",
       "remainingCondition": "未以个股合成邻居代市场/板块相似研究。"
     },
     {
-      "id": "50.a/50.b/50.e",
+      "id": "47.c",
+      "remainingCondition": "未以个股合成邻居代市场/板块相似研究。"
+    },
+    {
+      "id": "50.a",
+      "remainingCondition": "风险评分计算不代评分分层/稳定性/高分历史统计优势。"
+    },
+    {
+      "id": "50.b",
+      "remainingCondition": "风险评分计算不代评分分层/稳定性/高分历史统计优势。"
+    },
+    {
+      "id": "50.e",
       "remainingCondition": "风险评分计算不代评分分层/稳定性/高分历史统计优势。"
     },
     {
@@ -652,5 +664,16 @@
       "bytes": 467377,
       "sha256": "4b12b70a4e1c35205d7153e7b27c6e0ca61a8923834b53a283fe51cb904023a2"
     }
-  ]
+  ],
+  "draftSupersession": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch18-20261212/initial-audit-invalid-combined-ids.json",
+    "sha256": "a48afe6b471aaad18249d4b062b00143909358a048e931701db8ec1c07bc8a12",
+    "classification": "未通过projection-only维护校验的原始草稿；原字节保留，不作为第19批parent",
+    "supersedesDraft": true,
+    "reason": "retainedIncomplete原合写47.b/47.c及50.a/50.b/50.e不是独立原ID；现仅拆为五条独立原ID，39.a原记录保持",
+    "acceptancesChanged": false,
+    "earlierAuditsChanged": false,
+    "parent17AndExistingBindingsChanged": false,
+    "correctedFinalMaintenanceStatus": "本轮未运行checker；待root统一projection-only维护"
+  }
 }

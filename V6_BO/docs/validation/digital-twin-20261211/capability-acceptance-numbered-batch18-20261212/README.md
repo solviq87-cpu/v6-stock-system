@@ -12,3 +12,9 @@
 |80.g 形成多策略共振研究|原e10 CI3061/3062已有实际共同合成verdict→原fusion统计/等权纸面路径，CI3001另实际执行原buildEvolutionReport；固定intelligence-evolution→buildEvolutionStatistics→fusionStudy报告链可复用且不可交易/不改正式权重。签形成有限多策略共振研究，正例fusion与报告链是原不同测试，不冒同一整链同次非空fusion；完整returned JSON未保存不补造新报告值，不要求其他编号全部成熟，也不冒真实市场增益/四evaluator同跑。|
 
 原完整returned JSON未保存，未补造任何variant mean/delta/具体案例数；2/3/4集合重合仅原夹具结构推论，不冒本批动态验证。原共振正payload与报告链分别执行，不称同一次整链非空共振。全部逐文件SHA、parent17及两处catalog维护见audit.json/source manifest；复用第15/16批已有同源gzip，不重复市场研究。
+
+## 第18批维护草稿修正
+
+首轮projection-only维护拒绝retainedIncomplete中的合写ID；原字节已保存在`initial-audit-invalid-combined-ids.json`，SHA256 `a48afe6b471aaad18249d4b062b00143909358a048e931701db8ec1c07bc8a12`。该文件是未通过维护的草稿，不是有效验收版本，也不得作为第19批parent。原失败日志由root保存。
+
+当前有效候选为[audit.json](audit.json)，已仅将47.b/47.c、50.a/50.b/50.e拆成五个独立原ID；39.a原记录、6条接受、316/32、parent17与已有bindings均未改。canonical第18描述符绑定修正后SHA256 `e9c59f5fbc0a4728f0e21636e4e2c8cd105882186973589aa690c38e888aa434`。本轮不执行checker/测试/业务，待root统一维护确认；修正不抹去首轮失败。
