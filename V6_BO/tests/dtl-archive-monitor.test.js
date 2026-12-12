@@ -49,6 +49,27 @@ async function setup(t,{projected=true,realOps=false}={}){
  return {root,archiveRoot,monitorRoot,incoming,bytes,plan,create,calls:()=>calls,advance:ms=>now+=ms};
 }
 async function once(monitor){assert.equal(monitor.runOnce().reason,'started');return monitor.drain();}
+async function addSyntheticSecurity(x,{symbol='600519',differentDates=false,deliver=true}={}){
+ const first=JSON.parse(x.bytes),originalDates=first.stock.bars.map(b=>b.date);
+ let dates=originalDates;
+ if(differentDates){
+  const calendar=JSON.parse(fs.readFileSync(path.join(x.archiveRoot,'SSE-calendar.json')));
+  calendar.exchange='SZSE';calendar.source='synthetic-SZSE-inconsistent-date-vector-not-official';
+  const added=calendar.sessions.find(s=>s.date>originalDates[0]&&s.date<originalDates.at(-1)&&!s.open);
+  calendar.sessions.find(s=>s.date===originalDates[0]).open=false;added.open=true;
+  save(path.join(x.archiveRoot,'SZSE-calendar.json'),calendar);
+  dates=originalDates.slice(1).concat(added.date).sort();
+ }
+ const key=(symbol.startsWith('6')?'sh':'sz')+symbol;
+ const raw=JSON.stringify({code:0,data:{[key]:{day:dates.map(date=>[date,'12','12','13','11','100'])}}});
+ const receipt=await fetchPublicStockHistory({symbol,provider:'tencent',historyDays:40},
+  {now:Date.now,requestJson:async()=>({raw})});
+ assert.equal(receipt.status,'observed-unverified');
+ const bytes=Buffer.from(JSON.stringify(receipt)),receiptHash=sha(bytes),file=path.join(x.archiveRoot,receiptHash+'.json');
+ if(deliver)fs.writeFileSync(file,bytes,{mode:0o600});
+ x.plan.tasks.unshift({symbol,receiptHash});save(path.join(x.archiveRoot,'plan.json'),x.plan);
+ return {file,bytes,symbol,dates};
+}
 test('synthetic archive integrates original consumer and ops; canonical identity and old files remain stable',async t=>{
  const x=await setup(t,{realOps:true}),monitor=x.create();
  const receiptFile=path.join(x.archiveRoot,'receipts/000001.json'),projectionFile=path.join(x.archiveRoot,'projections/000001.json');
@@ -57,9 +78,9 @@ test('synthetic archive integrates original consumer and ops; canonical identity
  assert.equal(first.research.summary.gate.eligible,false);
  const bytes=fs.readFileSync(monitor.paths.current),data=JSON.parse(bytes);
  assert.equal(data.pointInTimeCertified,false);assert.equal(data.training,false);assert.equal(data.canTrade,false);
- assert.equal(data.stocks[0].bars.length,40);assert.equal(data.archiveMonitor.missingAmount.length,40);
+ assert.equal(data.stocks[0].bars.length,40);assert.equal(data.archiveMonitor.securities[0].missingAmount.length,40);
  assert.ok(data.stocks[0].bars.every(b=>!Object.hasOwn(b,'amount')&&b.knownAt===b.retrievedAt&&b.availableAt===b.archiveLineage.recordedAt));
- assert.equal(data.archiveMonitor.unknownMembership.length,40);
+ assert.equal(data.archiveMonitor.securities[0].unknownMembership.length,40);
  const firstRun=first.research.summary.runId;
  x.advance(300000);const again=await once(monitor);
  assert.equal(again.reused,true);assert.equal(again.datasetHash,first.datasetHash);
@@ -182,7 +203,7 @@ test('unprovided sessions cannot be silently removed from the dataset',async t=>
  }});
  assert.ok((await once(monitor)).error);assert.equal(x.calls(),0);assert.equal(fs.existsSync(monitor.paths.current),false);
 });
-test('single stock, private paths, no overlap, and single monitor writer are enforced',async t=>{
+test('explicit unique stocks, private paths, no overlap, and single monitor writer are enforced',async t=>{
  const x=await setup(t),monitor=x.create();
  assert.throws(()=>createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:x.monitorRoot,sourceCommit,sourceGuard:()=>{}}),{lockCode:'ACCOUNT_BUSY'});
  assert.throws(()=>createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:path.join(x.archiveRoot,'new'),sourceCommit,sourceGuard:()=>{}}),/独立/);
@@ -190,7 +211,7 @@ test('single stock, private paths, no overlap, and single monitor writer are enf
  assert.throws(()=>createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:link,sourceCommit,sourceGuard:()=>{}}),/符号链接/);
  const publicRoot=path.join(x.root,'public','monitor');
  assert.throws(()=>createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:publicRoot,sourceCommit,sourceGuard:()=>{}}),/公开/);
- x.plan.tasks.push({symbol:'600001',follow:true});save(path.join(x.archiveRoot,'plan.json'),x.plan);
+ x.plan.tasks.push({...x.plan.tasks[0]});save(path.join(x.archiveRoot,'plan.json'),x.plan);
  assert.ok((await once(monitor)).error);assert.equal(fs.existsSync(monitor.paths.current),false);
 });
 test('source guard rejects a missing or abbreviated commit before starting any monitor',()=>{
@@ -282,4 +303,45 @@ test('default exported API validates the actual commit before creating files or 
  assert.throws(()=>createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:x.monitorRoot,sourceCommit,
   dependencies:{runHistoryTick:async()=>{ticks++;return {status:'idle'};}}}),/不存在或驱动字节不匹配/);
  assert.equal(ticks,0);assert.equal(fs.existsSync(x.monitorRoot),false);
+});
+test('two explicit stocks publish in symbol order with separate provenance; plan reordering retains stable dataset and then reuses all consumers',async t=>{
+ const x=await setup(t,{realOps:true});await addSyntheticSecurity(x);x.advance(POLICY.minIntervalMs);
+ const consumed=[];
+ const monitor=x.create({consumeHistory:scope=>{consumed.push(scope.symbol);return consumeHistory(scope);}});
+ const first=await once(monitor);assert.equal(first.updated,true);
+ assert.equal(first.research.summary.replayed,true);assert.equal(first.research.summary.gate.eligible,false);
+ assert.deepEqual(consumed,['600000','600519']);
+ const bytes=fs.readFileSync(monitor.paths.current),dataset=JSON.parse(bytes);
+ assert.deepEqual(dataset.stocks.map(s=>s.symbol),['600000','600519']);
+ assert.deepEqual(dataset.archiveMonitor.securities.map(s=>s.symbol),['600000','600519']);
+ assert.ok(dataset.archiveMonitor.securities.every(s=>s.missingAmount.length===40&&s.unknownMembership.length===40));
+ assert.notEqual(dataset.archiveMonitor.securities[0].seriesHead,dataset.archiveMonitor.securities[1].seriesHead);
+ assert.ok(dataset.stocks.every(stock=>stock.bars.every(bar=>bar.knownAt===bar.archiveLineage.retrievedAt)));
+ assert.equal(JSON.parse(fs.readFileSync(path.join(x.archiveRoot,'offline-budget.json'))).attempted,2);
+ x.advance(POLL_MS);const stable=await once(monitor);
+ assert.equal(stable.consumerReused,true);assert.equal(stable.research.reason,'unchanged');assert.equal(consumed.length,2);
+ x.plan.tasks.reverse();save(path.join(x.archiveRoot,'plan.json'),x.plan);
+ const reordered=await once(monitor);assert.equal(reordered.consumerReused,false);assert.equal(reordered.datasetHash,first.datasetHash);
+ assert.deepEqual(fs.readFileSync(monitor.paths.current),bytes);assert.equal(fs.readdirSync(monitor.paths.versions).length,1);
+ assert.equal((await once(monitor)).consumerReused,true);assert.equal(consumed.length,4);
+});
+test('one missing stock projection waits for the entire group; the original single slot admits just the missing member',async t=>{
+ const x=await setup(t),second=await addSyntheticSecurity(x,{deliver:false});let consumes=0;
+ const monitor=x.create({consumeHistory:scope=>{consumes++;return consumeHistory(scope);}});
+ const waiting=await once(monitor);assert.equal(waiting.reason,'awaiting-current-projection');
+ assert.equal(consumes,0);assert.equal(x.calls(),0);assert.equal(fs.existsSync(monitor.paths.current),false);
+ assert.equal(waiting.projectionStatus.length,2);
+ fs.writeFileSync(second.file,second.bytes,{mode:0o600});x.advance(POLICY.minIntervalMs);
+ assert.equal((await once(monitor)).updated,true);assert.equal(consumes,2);assert.equal(x.calls(),1);
+ assert.equal(readEvents(path.join(x.archiveRoot,'receipts')).length,2);
+ assert.equal(readEvents(path.join(x.archiveRoot,'projections')).length,2);
+});
+test('equal-length but different synthetic exchange date vectors fail original importer without dropping or intersecting rows',async t=>{
+ const x=await setup(t);await addSyntheticSecurity(x,{symbol:'000001',differentDates:true});x.advance(POLICY.minIntervalMs);
+ const monitor=x.create(),failure=await once(monitor);
+ assert.equal(failure.code,'DTL_MONITOR_PROJECTION_FAILED');assert.equal(x.calls(),0);
+ assert.equal(fs.existsSync(monitor.paths.current),false);assert.equal(fs.readdirSync(monitor.paths.versions).length,0);
+ const diagnostic=JSON.parse(fs.readFileSync(path.join(monitor.paths.diagnostics,fs.readdirSync(monitor.paths.diagnostics)[0])));
+ assert.match(diagnostic.message,/交易日期不一致/);
+ assert.equal(readHistoryStatus(x.archiveRoot).rows.every(r=>r.status==='projected'),true);
 });
