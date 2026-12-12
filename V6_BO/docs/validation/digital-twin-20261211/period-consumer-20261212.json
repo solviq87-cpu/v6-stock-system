@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "mode": "real-post-receipt-daily-period-consumer",
+  "sourceCommit": "1877e9a6c7a988ba429805e37cf403209e26a523",
+  "ranAt": 1797062052004,
+  "receiptHash": "706c54f545b40ad71c0d607fbe144e16ca4e648ff4851cc2ef8c765a15830738",
+  "rawHash": "259310ac0356cb8eabc3c1210876f136436beb13576e14a9bb142dc0ba48d732",
+  "firstKnownAt": 1797048553144,
+  "calendarHash": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+  "fullReceiptBars": 500,
+  "selectedBars": 228,
+  "excludedOutsideDatedWindow": 272,
+  "canTrade": false,
+  "canNotify": false,
+  "verifiedLive": false,
+  "fullPrivateResultSha256": "03ae177f975461b11ab84be9f084b0e0ace945823660604927c08b76732bae9d",
+  "scope": {
+    "from": "2026-01-01",
+    "to": "2026-12-11",
+    "stock": "600000",
+    "provider": "tencent",
+    "priceBasis": "unadjusted",
+    "notWholeMarket": true
+  },
+  "inventory": {
+    "sessions": 228,
+    "weeks": 48,
+    "months": 11,
+    "unknown": 228,
+    "missingAmount": 228,
+    "missing": 0
+  },
+  "frames": [
+    {
+      "period": "minute",
+      "status": "unknown",
+      "direction": "unknown",
+      "returnPct": null,
+      "comparison": "cycle-open-to-close",
+      "previousClosedDate": null,
+      "incompleteCycles": [],
+      "latestDate": null
+    },
+    {
+      "period": "day",
+      "status": "closed",
+      "direction": "up",
+      "returnPct": 1.071081,
+      "comparison": "previous-closed-cycle",
+      "previousClosedDate": "2026-12-10",
+      "incompleteCycles": [],
+      "latestDate": "2026-12-11"
+    },
+    {
+      "period": "week",
+      "status": "closed",
+      "direction": "down",
+      "returnPct": -0.288184,
+      "comparison": "previous-closed-cycle",
+      "previousClosedDate": "2026-12-04",
+      "incompleteCycles": [],
+      "latestDate": "2026-12-11"
+    },
+    {
+      "period": "month",
+      "status": "closed",
+      "direction": "up",
+      "returnPct": 2.095808,
+      "comparison": "previous-closed-cycle",
+      "previousClosedDate": "2026-10-30",
+      "incompleteCycles": [
+        "2026-12-01"
+      ],
+      "latestDate": "2026-11-30"
+    }
+  ],
+  "conflicts": [
+    {
+      "periods": [
+        "day",
+        "week"
+      ],
+      "reason": "已闭合周期方向分歧",
+      "evidenceDates": [
+        "2026-12-11",
+        "2026-12-11"
+      ]
+    },
+    {
+      "periods": [
+        "week",
+        "month"
+      ],
+      "reason": "已闭合周期方向分歧",
+      "evidenceDates": [
+        "2026-12-11",
+        "2026-11-30"
+      ]
+    }
+  ],
+  "status": "partial",
+  "independentGainStatus": "not-evaluated",
+  "periodsAreNotIndependentSamples": true,
+  "earlierDecision": {
+    "asOf": 1796972400000,
+    "frameStatuses": [
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown"
+    ]
+  },
+  "limits": [
+    "非全市场、实际信号、成交收益或策略晋级",
+    "缺分钟/历史名册/成交额及2024-2025完整日历",
+    "完整500原件未经过calendar覆盖不足的archiveHistoryReceipt写档；只复用verifyHistoryReceipt、2026 inspect及原多周期消费者",
+    "未认证来源、日历或公司行为；非独立因子增量价值"
+  ]
+}

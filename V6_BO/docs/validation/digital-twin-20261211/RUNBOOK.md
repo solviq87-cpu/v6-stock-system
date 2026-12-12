@@ -108,3 +108,8 @@ QS复用研究字段、统计边界及中文解释；D负责正式用户界面�
 [离线Git证据修复](SHALLOW_GIT_EVIDENCE.md)保留原461完整回归失败；真正depth1原失败及修后2/2（原证据+私有篡改反例）分列。2103个固定commit/tree/blob的8.51MiB自包含包只供原只读历史核验；不联网补对象、不借完整工作库、不改旧SHA/原断言或workflow，不重新计算行情/策略/压力。实际最终组合CI仍以其准确新HEAD为准。
 
 [私有原件持久保存元数据](private-evidence-followup-persistence.json)记录原失败CI与限定同场28成员已保存个人私有Library、大小/摘要匹配和附件读回；不公开私有链接/标识，不承诺永久免费或服务端下载恢复已验。原日志/旧artifact的当时localOnly值不回写。
+
+
+## 2026-12-12原日线周期消费者接续
+
+[实际中文周期研究](PERIOD_CONSUMER_20261212.md)复用同一500根及原DAT/多周期消费者，仅2026日历内228根、48完整周/11完整月；独立481比较0不符。原80/452/35/01保持，分钟/PIT/成交额缺口单列。准确21ae完整15601与browser/coverage/per-SHA成功仅归原头；原状态hint最小收口见[回执](status-hint-20261212/receipt.json)，继承最新dev后新组合仍须自己的门禁。

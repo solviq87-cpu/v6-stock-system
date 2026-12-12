@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "testedHead": "1877e9a6c7a988ba429805e37cf403209e26a523",
+  "testedTree": "c1a323a4e5803b1fadc76cacdcf975c2cfc2330e",
+  "devInherited": "04f847bea93756e1f1771757c261cde6c0546ee6",
+  "tests": 147,
+  "pass": 147,
+  "fail": 0,
+  "cancelled": 0,
+  "skip": 0,
+  "decodedLogSha256": "00e2238bc956c5acf54a03fe8b4eaee7d00cabf5d9f1f32ca1dd49c5bf3ec72a",
+  "gzipSha256": "6cc9d75802aca5e6953ad559d1f6aa56ff10d3ad69d143c20ce79de9e575af70",
+  "latestDev640InheritedAfterThisTargetRun": true,
+  "latest640CheckExitCode": 0,
+  "newAccurateRemoteGates": "pending",
+  "oldMarketExperimentsRerun": false
+}
