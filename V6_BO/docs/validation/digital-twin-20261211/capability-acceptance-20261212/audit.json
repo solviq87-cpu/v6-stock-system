@@ -1,0 +1,1163 @@
+{
+  "schemaVersion": 1,
+  "originalItems": 80,
+  "originalConditions": 452,
+  "requirementsFingerprint": "3d0c6dea7ca50f5d4fa55247e8ea9694821eef5d4e430fce6cc3155ba4dc93d9",
+  "preservedAcceptedConditionIds": [
+    "01.a",
+    "01.b",
+    "01.c",
+    "01.d",
+    "01.e",
+    "01.f",
+    "01.g",
+    "01.h",
+    "01.i",
+    "01.j",
+    "01.k",
+    "01.l",
+    "01.m",
+    "01.n",
+    "01.o",
+    "01.p",
+    "61.a",
+    "61.b",
+    "61.d",
+    "61.e",
+    "62.b",
+    "62.d",
+    "62.g",
+    "64.a",
+    "64.b",
+    "64.c",
+    "64.d",
+    "64.f",
+    "67.e",
+    "67.f",
+    "68.a",
+    "68.b",
+    "68.c",
+    "68.d",
+    "73.a"
+  ],
+  "preservedWholeItemIds": [
+    1
+  ],
+  "newConditions": [
+    {
+      "id": "02.a",
+      "requirement": "优先完善现有隔离实验入口",
+      "evidence": [
+        "E-D06",
+        "E-SOURCE-IDENTITY-AUDIT",
+        "E-REMAINING-AUDIT",
+        "E-REMAINING-AUDIT-DATA",
+        "E-RESUME-SUMMARY",
+        "E-RESUME-EVIDENCE",
+        "E-RESUME-OPS-CONTROL",
+        "E-RESUME-MONITOR"
+      ],
+      "proofLimit": "已验收原统一隔离入口的能力：独立身份、冻结配置/数据范围/版本、运行状态与私有结果；原入口复用及生产数据隔离有实际控制。只限原隔离入口，不代生产全域审计、所有市场实验或部署。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-capture-20261212/manifest.json"
+      ]
+    },
+    {
+      "id": "02.b",
+      "requirement": "独立实验身份",
+      "evidence": [
+        "E-D06",
+        "E-SOURCE-IDENTITY-AUDIT",
+        "E-REMAINING-AUDIT",
+        "E-REMAINING-AUDIT-DATA",
+        "E-RESUME-SUMMARY",
+        "E-RESUME-EVIDENCE",
+        "E-RESUME-OPS-CONTROL",
+        "E-RESUME-MONITOR"
+      ],
+      "proofLimit": "已验收原统一隔离入口的能力：独立身份、冻结配置/数据范围/版本、运行状态与私有结果；原入口复用及生产数据隔离有实际控制。只限原隔离入口，不代生产全域审计、所有市场实验或部署。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-capture-20261212/manifest.json"
+      ]
+    },
+    {
+      "id": "02.c",
+      "requirement": "独立配置",
+      "evidence": [
+        "E-D06",
+        "E-SOURCE-IDENTITY-AUDIT",
+        "E-REMAINING-AUDIT",
+        "E-REMAINING-AUDIT-DATA",
+        "E-RESUME-SUMMARY",
+        "E-RESUME-EVIDENCE",
+        "E-RESUME-OPS-CONTROL",
+        "E-RESUME-MONITOR"
+      ],
+      "proofLimit": "已验收原统一隔离入口的能力：独立身份、冻结配置/数据范围/版本、运行状态与私有结果；原入口复用及生产数据隔离有实际控制。只限原隔离入口，不代生产全域审计、所有市场实验或部署。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-capture-20261212/manifest.json"
+      ]
+    },
+    {
+      "id": "02.d",
+      "requirement": "独立数据范围",
+      "evidence": [
+        "E-D06",
+        "E-SOURCE-IDENTITY-AUDIT",
+        "E-REMAINING-AUDIT",
+        "E-REMAINING-AUDIT-DATA",
+        "E-RESUME-SUMMARY",
+        "E-RESUME-EVIDENCE",
+        "E-RESUME-OPS-CONTROL",
+        "E-RESUME-MONITOR"
+      ],
+      "proofLimit": "已验收原统一隔离入口的能力：独立身份、冻结配置/数据范围/版本、运行状态与私有结果；原入口复用及生产数据隔离有实际控制。只限原隔离入口，不代生产全域审计、所有市场实验或部署。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-capture-20261212/manifest.json"
+      ]
+    },
+    {
+      "id": "02.e",
+      "requirement": "保留策略版本",
+      "evidence": [
+        "E-D06",
+        "E-SOURCE-IDENTITY-AUDIT",
+        "E-REMAINING-AUDIT",
+        "E-REMAINING-AUDIT-DATA",
+        "E-RESUME-SUMMARY",
+        "E-RESUME-EVIDENCE",
+        "E-RESUME-OPS-CONTROL",
+        "E-RESUME-MONITOR"
+      ],
+      "proofLimit": "已验收原统一隔离入口的能力：独立身份、冻结配置/数据范围/版本、运行状态与私有结果；原入口复用及生产数据隔离有实际控制。只限原隔离入口，不代生产全域审计、所有市场实验或部署。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-capture-20261212/manifest.json"
+      ]
+    },
+    {
+      "id": "02.f",
+      "requirement": "独立运行状态",
+      "evidence": [
+        "E-D06",
+        "E-SOURCE-IDENTITY-AUDIT",
+        "E-REMAINING-AUDIT",
+        "E-REMAINING-AUDIT-DATA",
+        "E-RESUME-SUMMARY",
+        "E-RESUME-EVIDENCE",
+        "E-RESUME-OPS-CONTROL",
+        "E-RESUME-MONITOR"
+      ],
+      "proofLimit": "已验收原统一隔离入口的能力：独立身份、冻结配置/数据范围/版本、运行状态与私有结果；原入口复用及生产数据隔离有实际控制。只限原隔离入口，不代生产全域审计、所有市场实验或部署。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-capture-20261212/manifest.json"
+      ]
+    },
+    {
+      "id": "02.g",
+      "requirement": "独立结果存储",
+      "evidence": [
+        "E-D06",
+        "E-SOURCE-IDENTITY-AUDIT",
+        "E-REMAINING-AUDIT",
+        "E-REMAINING-AUDIT-DATA",
+        "E-RESUME-SUMMARY",
+        "E-RESUME-EVIDENCE",
+        "E-RESUME-OPS-CONTROL",
+        "E-RESUME-MONITOR"
+      ],
+      "proofLimit": "已验收原统一隔离入口的能力：独立身份、冻结配置/数据范围/版本、运行状态与私有结果；原入口复用及生产数据隔离有实际控制。只限原隔离入口，不代生产全域审计、所有市场实验或部署。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-capture-20261212/manifest.json"
+      ]
+    },
+    {
+      "id": "02.h",
+      "requirement": "不污染正式生产数据",
+      "evidence": [
+        "E-D06",
+        "E-SOURCE-IDENTITY-AUDIT",
+        "E-REMAINING-AUDIT",
+        "E-REMAINING-AUDIT-DATA",
+        "E-RESUME-SUMMARY",
+        "E-RESUME-EVIDENCE",
+        "E-RESUME-OPS-CONTROL",
+        "E-RESUME-MONITOR"
+      ],
+      "proofLimit": "已验收原统一隔离入口的能力：独立身份、冻结配置/数据范围/版本、运行状态与私有结果；原入口复用及生产数据隔离有实际控制。只限原隔离入口，不代生产全域审计、所有市场实验或部署。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-capture-20261212/manifest.json"
+      ]
+    },
+    {
+      "id": "07.a",
+      "requirement": "支持实验暂停",
+      "evidence": [
+        "E-D06",
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT",
+        "E-RESUME-SUMMARY",
+        "E-RESUME-EVIDENCE",
+        "E-RESUME-OPS-CONTROL",
+        "E-RESUME-MONITOR"
+      ],
+      "proofLimit": "已验收保存边界的暂停、显式恢复、已保存批次接续与结果保存。不是任意同步函数内部暂停；不签Cloud实例停止/重建后长实验恢复。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json"
+      ]
+    },
+    {
+      "id": "07.b",
+      "requirement": "支持实验恢复",
+      "evidence": [
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT"
+      ],
+      "proofLimit": "已验收保存边界的暂停、显式恢复、已保存批次接续与结果保存。不是任意同步函数内部暂停；不签Cloud实例停止/重建后长实验恢复。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json"
+      ]
+    },
+    {
+      "id": "07.c",
+      "requirement": "支持断点接续",
+      "evidence": [
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT"
+      ],
+      "proofLimit": "已验收保存边界的暂停、显式恢复、已保存批次接续与结果保存。不是任意同步函数内部暂停；不签Cloud实例停止/重建后长实验恢复。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json"
+      ]
+    },
+    {
+      "id": "07.d",
+      "requirement": "支持结果保存",
+      "evidence": [
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT"
+      ],
+      "proofLimit": "已验收保存边界的暂停、显式恢复、已保存批次接续与结果保存。不是任意同步函数内部暂停；不签Cloud实例停止/重建后长实验恢复。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json"
+      ]
+    },
+    {
+      "id": "08.a",
+      "requirement": "保存实验版本",
+      "evidence": [
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION",
+        "E-INDEX-REPORT",
+        "E-INDEX-RESULT",
+        "E-INDEX-INDEPENDENT",
+        "E-INDEX-RUN",
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT"
+      ],
+      "proofLimit": "已验收原实验入口保存版本、输入身份、参数、无随机声明/种子、范围、运行环境及已测对应结果复现。旧误录Git参数与事后更正保留，不追认缺失的运行内存身份；不保证所有未来实验跨机逐位复现。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/driver-source-20261212/receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-1000-repeat.json"
+      ]
+    },
+    {
+      "id": "08.b",
+      "requirement": "保存数据身份",
+      "evidence": [
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION",
+        "E-INDEX-REPORT",
+        "E-INDEX-RESULT",
+        "E-INDEX-INDEPENDENT",
+        "E-INDEX-RUN",
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT"
+      ],
+      "proofLimit": "已验收原实验入口保存版本、输入身份、参数、无随机声明/种子、范围、运行环境及已测对应结果复现。旧误录Git参数与事后更正保留，不追认缺失的运行内存身份；不保证所有未来实验跨机逐位复现。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/driver-source-20261212/receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-1000-repeat.json"
+      ]
+    },
+    {
+      "id": "08.c",
+      "requirement": "保存参数",
+      "evidence": [
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION",
+        "E-INDEX-REPORT",
+        "E-INDEX-RESULT",
+        "E-INDEX-INDEPENDENT",
+        "E-INDEX-RUN",
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT"
+      ],
+      "proofLimit": "已验收原实验入口保存版本、输入身份、参数、无随机声明/种子、范围、运行环境及已测对应结果复现。旧误录Git参数与事后更正保留，不追认缺失的运行内存身份；不保证所有未来实验跨机逐位复现。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/driver-source-20261212/receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-1000-repeat.json"
+      ]
+    },
+    {
+      "id": "08.d",
+      "requirement": "保存随机种子或明确无随机抽样",
+      "evidence": [
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION",
+        "E-INDEX-REPORT",
+        "E-INDEX-RESULT",
+        "E-INDEX-INDEPENDENT",
+        "E-INDEX-RUN"
+      ],
+      "proofLimit": "已验收原实验入口保存版本、输入身份、参数、无随机声明/种子、范围、运行环境及已测对应结果复现。旧误录Git参数与事后更正保留，不追认缺失的运行内存身份；不保证所有未来实验跨机逐位复现。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/driver-source-20261212/receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-1000-repeat.json"
+      ]
+    },
+    {
+      "id": "08.e",
+      "requirement": "保存时间范围",
+      "evidence": [
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION",
+        "E-INDEX-REPORT",
+        "E-INDEX-RESULT",
+        "E-INDEX-INDEPENDENT",
+        "E-INDEX-RUN",
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT"
+      ],
+      "proofLimit": "已验收原实验入口保存版本、输入身份、参数、无随机声明/种子、范围、运行环境及已测对应结果复现。旧误录Git参数与事后更正保留，不追认缺失的运行内存身份；不保证所有未来实验跨机逐位复现。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/driver-source-20261212/receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-1000-repeat.json"
+      ]
+    },
+    {
+      "id": "08.f",
+      "requirement": "保存运行环境",
+      "evidence": [
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION",
+        "E-INDEX-REPORT",
+        "E-INDEX-RESULT",
+        "E-INDEX-INDEPENDENT",
+        "E-INDEX-RUN"
+      ],
+      "proofLimit": "已验收原实验入口保存版本、输入身份、参数、无随机声明/种子、范围、运行环境及已测对应结果复现。旧误录Git参数与事后更正保留，不追认缺失的运行内存身份；不保证所有未来实验跨机逐位复现。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/driver-source-20261212/receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-1000-repeat.json"
+      ]
+    },
+    {
+      "id": "08.g",
+      "requirement": "相同输入和相同版本能复现对应结果",
+      "evidence": [
+        "E-DTL-52",
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION",
+        "E-INDEX-REPORT",
+        "E-INDEX-RESULT",
+        "E-INDEX-INDEPENDENT",
+        "E-INDEX-RUN",
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT",
+        "E-AMBIENT-RESULT",
+        "E-AMBIENT-RUN",
+        "E-AMBIENT-REPORT",
+        "E-AMBIENT-VERIFICATION"
+      ],
+      "proofLimit": "已验收原实验入口保存版本、输入身份、参数、无随机声明/种子、范围、运行环境及已测对应结果复现。旧误录Git参数与事后更正保留，不追认缺失的运行内存身份；不保证所有未来实验跨机逐位复现。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/driver-source-20261212/receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-1000-repeat.json"
+      ]
+    },
+    {
+      "id": "46.a",
+      "requirement": "在隔离环境研究不同条件",
+      "evidence": [
+        "E-CAPACITY-REPORT",
+        "E-CAPACITY-RESULT",
+        "E-CAPACITY-INDEPENDENT",
+        "E-CAPACITY-RUN",
+        "E-ABLATION-REPORT",
+        "E-ABLATION-RESULT",
+        "E-ABLATION-INDEPENDENT",
+        "E-ABLATION-RUN"
+      ],
+      "proofLimit": "已验收隔离反事实研究能力：原4个价量子条件、9组参与率×委托量、参与率上限启用/无上限数学参照，以及完整差异比较与非真实交易声明。只限已研究定义，不认证其他风险规则、因果增益或真实成交。500扩展独验1个浮点边界及64传播保留失败，不因已研究就改为有效策略。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/CAPACITY.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.json"
+      ]
+    },
+    {
+      "id": "46.b",
+      "requirement": "在隔离环境研究不同参数",
+      "evidence": [
+        "E-CAPACITY-REPORT",
+        "E-CAPACITY-RESULT",
+        "E-CAPACITY-INDEPENDENT",
+        "E-CAPACITY-RUN"
+      ],
+      "proofLimit": "已验收隔离反事实研究能力：原4个价量子条件、9组参与率×委托量、参与率上限启用/无上限数学参照，以及完整差异比较与非真实交易声明。只限已研究定义，不认证其他风险规则、因果增益或真实成交。500扩展独验1个浮点边界及64传播保留失败，不因已研究就改为有效策略。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/CAPACITY.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.json"
+      ]
+    },
+    {
+      "id": "46.c",
+      "requirement": "在隔离环境研究不同风险规则",
+      "evidence": [
+        "E-CAPACITY-REPORT",
+        "E-CAPACITY-RESULT",
+        "E-CAPACITY-INDEPENDENT",
+        "E-CAPACITY-RUN",
+        "E-ABLATION-REPORT",
+        "E-ABLATION-RESULT",
+        "E-ABLATION-INDEPENDENT",
+        "E-ABLATION-RUN"
+      ],
+      "proofLimit": "已验收隔离反事实研究能力：原4个价量子条件、9组参与率×委托量、参与率上限启用/无上限数学参照，以及完整差异比较与非真实交易声明。只限已研究定义，不认证其他风险规则、因果增益或真实成交。500扩展独验1个浮点边界及64传播保留失败，不因已研究就改为有效策略。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/CAPACITY.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.json"
+      ]
+    },
+    {
+      "id": "46.d",
+      "requirement": "比较结果差异",
+      "evidence": [
+        "E-CAPACITY-REPORT",
+        "E-CAPACITY-RESULT",
+        "E-CAPACITY-INDEPENDENT",
+        "E-CAPACITY-RUN",
+        "E-ABLATION-REPORT",
+        "E-ABLATION-RESULT",
+        "E-ABLATION-INDEPENDENT",
+        "E-ABLATION-RUN"
+      ],
+      "proofLimit": "已验收隔离反事实研究能力：原4个价量子条件、9组参与率×委托量、参与率上限启用/无上限数学参照，以及完整差异比较与非真实交易声明。只限已研究定义，不认证其他风险规则、因果增益或真实成交。500扩展独验1个浮点边界及64传播保留失败，不因已研究就改为有效策略。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/CAPACITY.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.json"
+      ]
+    },
+    {
+      "id": "46.e",
+      "requirement": "反事实明确标研究推演，不冒真实历史交易",
+      "evidence": [
+        "E-CAPACITY-REPORT",
+        "E-CAPACITY-RESULT",
+        "E-CAPACITY-INDEPENDENT",
+        "E-CAPACITY-RUN",
+        "E-ABLATION-REPORT",
+        "E-ABLATION-RESULT",
+        "E-ABLATION-INDEPENDENT",
+        "E-ABLATION-RUN"
+      ],
+      "proofLimit": "已验收隔离反事实研究能力：原4个价量子条件、9组参与率×委托量、参与率上限启用/无上限数学参照，以及完整差异比较与非真实交易声明。只限已研究定义，不认证其他风险规则、因果增益或真实成交。500扩展独验1个浮点边界及64传播保留失败，不因已研究就改为有效策略。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/CAPACITY.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.json"
+      ]
+    },
+    {
+      "id": "48.a",
+      "requirement": "研究移除因子的实质差异",
+      "evidence": [
+        "E-ABLATION-REPORT",
+        "E-ABLATION-RESULT",
+        "E-ABLATION-INDEPENDENT",
+        "E-ABLATION-RUN"
+      ],
+      "proofLimit": "已验收固定价量子条件移除所造成的判定/样本构成差异研究，以及不删除正式因子。没有替换、独立增量、足量样本外有效/重复/无效识别，不签48.b–e或整项。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.json"
+      ]
+    },
+    {
+      "id": "48.f",
+      "requirement": "未经验证不删除正式因子",
+      "evidence": [
+        "E-ABLATION-REPORT",
+        "E-ABLATION-RESULT",
+        "E-ABLATION-INDEPENDENT",
+        "E-ABLATION-RUN"
+      ],
+      "proofLimit": "已验收固定价量子条件移除所造成的判定/样本构成差异研究，以及不删除正式因子。没有替换、独立增量、足量样本外有效/重复/无效识别，不签48.b–e或整项。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.json"
+      ]
+    },
+    {
+      "id": "55.a",
+      "requirement": "保存有效研究结论",
+      "evidence": [
+        "E-KNOWLEDGE-ARCHIVE",
+        "E-KNOWLEDGE-RECOVERY"
+      ],
+      "proofLimit": "已验收原知识库对实际来源结论的保存、固定版本/证据关联、跨进程及历史时点复用能力；证据不足结论可保留。不是训练有效性或完整知识类型认证；实际失败实验统一入原知识索引与市场状态适用环境仍保留缺口。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recovery-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md"
+      ]
+    },
+    {
+      "id": "55.d",
+      "requirement": "保存策略版本",
+      "evidence": [
+        "E-KNOWLEDGE-ARCHIVE",
+        "E-KNOWLEDGE-RECOVERY"
+      ],
+      "proofLimit": "已验收原知识库对实际来源结论的保存、固定版本/证据关联、跨进程及历史时点复用能力；证据不足结论可保留。不是训练有效性或完整知识类型认证；实际失败实验统一入原知识索引与市场状态适用环境仍保留缺口。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recovery-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md"
+      ]
+    },
+    {
+      "id": "55.e",
+      "requirement": "保存证据",
+      "evidence": [
+        "E-KNOWLEDGE-ARCHIVE",
+        "E-KNOWLEDGE-RECOVERY"
+      ],
+      "proofLimit": "已验收原知识库对实际来源结论的保存、固定版本/证据关联、跨进程及历史时点复用能力；证据不足结论可保留。不是训练有效性或完整知识类型认证；实际失败实验统一入原知识索引与市场状态适用环境仍保留缺口。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recovery-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md"
+      ]
+    },
+    {
+      "id": "55.f",
+      "requirement": "支持后续复用",
+      "evidence": [
+        "E-KNOWLEDGE-ARCHIVE",
+        "E-KNOWLEDGE-RECOVERY"
+      ],
+      "proofLimit": "已验收原知识库对实际来源结论的保存、固定版本/证据关联、跨进程及历史时点复用能力；证据不足结论可保留。不是训练有效性或完整知识类型认证；实际失败实验统一入原知识索引与市场状态适用环境仍保留缺口。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recovery-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md"
+      ]
+    },
+    {
+      "id": "55.g",
+      "requirement": "不得每天从零开始学习",
+      "evidence": [
+        "E-KNOWLEDGE-ARCHIVE",
+        "E-KNOWLEDGE-RECOVERY"
+      ],
+      "proofLimit": "已验收原知识库对实际来源结论的保存、固定版本/证据关联、跨进程及历史时点复用能力；证据不足结论可保留。不是训练有效性或完整知识类型认证；实际失败实验统一入原知识索引与市场状态适用环境仍保留缺口。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recovery-verification.json",
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md"
+      ]
+    },
+    {
+      "id": "73.b",
+      "requirement": "避免重复人工设计",
+      "evidence": [
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION",
+        "E-GOLDEN-REPORT",
+        "E-GOLDEN-RECEIPT",
+        "E-GOLDEN-TEST"
+      ],
+      "proofLimit": "已验收原自动发现回归机制复用已封存金样本，减少重复人工设计的能力。不是保证所有未来场景不需新增设计。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/GOLDEN_SCENARIOS.md",
+        "V6_BO/docs/validation/digital-twin-20261211/EVIDENCE_REGRESSION.md"
+      ]
+    },
+    {
+      "id": "77.a",
+      "requirement": "核查临时AI会员依赖",
+      "evidence": [
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION"
+      ],
+      "proofLimit": "已验收已核确定性程序的AI会员/Cloud依赖核查、现有Node/Python/原watch/知识恢复入口固化，以及不作未经验证永久免费承诺。核查揭示Cloud停止则进程停止、PATH/Git/数据/权限依赖；不等于会员后主机已部署或永久供数。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/CLEAN_ENVIRONMENT.md",
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md"
+      ]
+    },
+    {
+      "id": "77.b",
+      "requirement": "核查Cloud执行环境依赖",
+      "evidence": [
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION"
+      ],
+      "proofLimit": "已验收已核确定性程序的AI会员/Cloud依赖核查、现有Node/Python/原watch/知识恢复入口固化，以及不作未经验证永久免费承诺。核查揭示Cloud停止则进程停止、PATH/Git/数据/权限依赖；不等于会员后主机已部署或永久供数。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/CLEAN_ENVIRONMENT.md",
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md"
+      ]
+    },
+    {
+      "id": "77.c",
+      "requirement": "在现有资源内固化必要实验/复盘/学习/知识流程",
+      "evidence": [
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION"
+      ],
+      "proofLimit": "已验收已核确定性程序的AI会员/Cloud依赖核查、现有Node/Python/原watch/知识恢复入口固化，以及不作未经验证永久免费承诺。核查揭示Cloud停止则进程停止、PATH/Git/数据/权限依赖；不等于会员后主机已部署或永久供数。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/CLEAN_ENVIRONMENT.md",
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md"
+      ]
+    },
+    {
+      "id": "77.d",
+      "requirement": "不得承诺未经验证的永久免费运行",
+      "evidence": [
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION"
+      ],
+      "proofLimit": "已验收已核确定性程序的AI会员/Cloud依赖核查、现有Node/Python/原watch/知识恢复入口固化，以及不作未经验证永久免费承诺。核查揭示Cloud停止则进程停止、PATH/Git/数据/权限依赖；不等于会员后主机已部署或永久供数。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/CLEAN_ENVIRONMENT.md",
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md"
+      ]
+    },
+    {
+      "id": "78.a",
+      "requirement": "保存有效代码",
+      "evidence": [
+        "E-DTL-PR",
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION"
+      ],
+      "proofLimit": "已验收有效代码、工具、中文/结构化结论、原件/版本身份、通过和失败证据及接续入口已经保存在Git与既有私有远端归档，不仅限聊天或当前临时环境。附件大小/hash/访问读回与本地逐成员校验，不冒服务下载解包、跨机恢复或永久保留认证。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/private-evidence-followup-persistence.json",
+        "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-capture-20261212/manifest.json"
+      ]
+    },
+    {
+      "id": "78.b",
+      "requirement": "保存实验工具",
+      "evidence": [
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION",
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION"
+      ],
+      "proofLimit": "已验收有效代码、工具、中文/结构化结论、原件/版本身份、通过和失败证据及接续入口已经保存在Git与既有私有远端归档，不仅限聊天或当前临时环境。附件大小/hash/访问读回与本地逐成员校验，不冒服务下载解包、跨机恢复或永久保留认证。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/private-evidence-followup-persistence.json",
+        "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-capture-20261212/manifest.json"
+      ]
+    },
+    {
+      "id": "78.c",
+      "requirement": "保存研究结论",
+      "evidence": [
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION",
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION"
+      ],
+      "proofLimit": "已验收有效代码、工具、中文/结构化结论、原件/版本身份、通过和失败证据及接续入口已经保存在Git与既有私有远端归档，不仅限聊天或当前临时环境。附件大小/hash/访问读回与本地逐成员校验，不冒服务下载解包、跨机恢复或永久保留认证。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/private-evidence-followup-persistence.json",
+        "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-capture-20261212/manifest.json"
+      ]
+    },
+    {
+      "id": "78.d",
+      "requirement": "保存数据身份",
+      "evidence": [
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION",
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION"
+      ],
+      "proofLimit": "已验收有效代码、工具、中文/结构化结论、原件/版本身份、通过和失败证据及接续入口已经保存在Git与既有私有远端归档，不仅限聊天或当前临时环境。附件大小/hash/访问读回与本地逐成员校验，不冒服务下载解包、跨机恢复或永久保留认证。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/private-evidence-followup-persistence.json",
+        "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-capture-20261212/manifest.json"
+      ]
+    },
+    {
+      "id": "78.e",
+      "requirement": "保存验证证据",
+      "evidence": [
+        "E-DTL-52",
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION",
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION"
+      ],
+      "proofLimit": "已验收有效代码、工具、中文/结构化结论、原件/版本身份、通过和失败证据及接续入口已经保存在Git与既有私有远端归档，不仅限聊天或当前临时环境。附件大小/hash/访问读回与本地逐成员校验，不冒服务下载解包、跨机恢复或永久保留认证。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/private-evidence-followup-persistence.json",
+        "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-capture-20261212/manifest.json"
+      ]
+    },
+    {
+      "id": "78.f",
+      "requirement": "保存接续入口",
+      "evidence": [
+        "E-DTL-PR",
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION",
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION"
+      ],
+      "proofLimit": "已验收有效代码、工具、中文/结构化结论、原件/版本身份、通过和失败证据及接续入口已经保存在Git与既有私有远端归档，不仅限聊天或当前临时环境。附件大小/hash/访问读回与本地逐成员校验，不冒服务下载解包、跨机恢复或永久保留认证。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/private-evidence-followup-persistence.json",
+        "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-capture-20261212/manifest.json"
+      ]
+    },
+    {
+      "id": "78.g",
+      "requirement": "不得仅保存在聊天记录",
+      "evidence": [
+        "E-DTL-52",
+        "E-DTL-PR",
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION",
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION",
+        "E-DTL-INTEGRATION",
+        "E-RECENT-DIAGNOSTIC",
+        "E-RECENT-DIAGNOSTIC-REPORT",
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT",
+        "E-AMBIENT-RESULT",
+        "E-AMBIENT-RUN",
+        "E-AMBIENT-REPORT",
+        "E-AMBIENT-VERIFICATION",
+        "E-NATIVE-CLOCK-AUDIT",
+        "E-NATIVE-CLOCK-RUN",
+        "E-NATIVE-CLOCK-HANDOFF",
+        "E-NATIVE-CLOCK-REPORT",
+        "E-CLOCK-REVIEW",
+        "E-NATIVE-PATTERN-REPORT",
+        "E-NATIVE-PATTERN-RESULT",
+        "E-NATIVE-PATTERN-INDEPENDENT",
+        "E-NATIVE-PATTERN-RUN",
+        "E-RESOURCE-INHERITANCE",
+        "E-COOBSERVATION",
+        "E-COOBSERVATION-ORACLE",
+        "E-KNOWLEDGE-ARCHIVE",
+        "E-KNOWLEDGE-RECOVERY",
+        "E-SOURCE-IDENTITY-AUDIT",
+        "E-RISK-PATTERN-REVIEW",
+        "E-CI-1021-07",
+        "E-EVIDENCE-REGRESSION",
+        "E-VERSION-METADATA-AUDIT",
+        "E-VERSION-METADATA-DATA",
+        "E-SHALLOW-GIT-FIX",
+        "E-PRIVATE-PERSISTENCE-FOLLOWUP",
+        "E-C-D-RESEARCH-CONSUMER",
+        "E-C-INVENTORY-CONSUMER-RECEIPT",
+        "E-C-NOTIFICATION-1031",
+        "E-DAILY-500-PUBLIC",
+        "E-DAILY-500-INDEPENDENT",
+        "E-RESUME-INTAKE",
+        "E-RESUME-SUMMARY",
+        "E-RESUME-EVIDENCE",
+        "E-RESUME-OPS-CONTROL",
+        "E-RESUME-MONITOR",
+        "E-RESUME-ANALYSIS-CONTROL",
+        "E-PUBLIC-CONFIG-RECEIPT",
+        "E-PUBLIC-CONFIG-REPORT",
+        "E-ARCHIVE-CAPTURE-CANDIDATE",
+        "E-RESUME-INPUT-BOUNDS",
+        "E-RESUME-DISPLAY",
+        "E-RESUME-SOURCE-CORRECTION",
+        "E-STAGE-53078-GATES",
+        "E-RESUME-CURRENT-LEDGER",
+        "E-ARCHIVE-CAPTURE-LOGS"
+      ],
+      "proofLimit": "已验收有效代码、工具、中文/结构化结论、原件/版本身份、通过和失败证据及接续入口已经保存在Git与既有私有远端归档，不仅限聊天或当前临时环境。附件大小/hash/访问读回与本地逐成员校验，不冒服务下载解包、跨机恢复或永久保留认证。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/private-evidence-followup-persistence.json",
+        "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-capture-20261212/manifest.json"
+      ]
+    },
+    {
+      "id": "78.h",
+      "requirement": "不得仅保存在临时环境",
+      "evidence": [
+        "E-DTL-52",
+        "E-DTL-PR",
+        "E-SCAN-REPORT",
+        "E-SCAN-SUMMARY",
+        "E-SCAN-DRIVER",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION",
+        "E-VERSION-RECEIPT",
+        "E-VERSION-CHECK",
+        "E-RUNBOOK",
+        "E-SCAN-REVISION",
+        "E-DTL-INTEGRATION",
+        "E-RECENT-DIAGNOSTIC",
+        "E-RECENT-DIAGNOSTIC-REPORT",
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT",
+        "E-AMBIENT-RESULT",
+        "E-AMBIENT-RUN",
+        "E-AMBIENT-REPORT",
+        "E-AMBIENT-VERIFICATION",
+        "E-NATIVE-CLOCK-AUDIT",
+        "E-NATIVE-CLOCK-RUN",
+        "E-NATIVE-CLOCK-HANDOFF",
+        "E-NATIVE-CLOCK-REPORT",
+        "E-CLOCK-REVIEW",
+        "E-NATIVE-PATTERN-REPORT",
+        "E-NATIVE-PATTERN-RESULT",
+        "E-NATIVE-PATTERN-INDEPENDENT",
+        "E-NATIVE-PATTERN-RUN",
+        "E-RESOURCE-INHERITANCE",
+        "E-COOBSERVATION",
+        "E-COOBSERVATION-ORACLE",
+        "E-KNOWLEDGE-ARCHIVE",
+        "E-KNOWLEDGE-RECOVERY",
+        "E-SOURCE-IDENTITY-AUDIT",
+        "E-RISK-PATTERN-REVIEW",
+        "E-CI-1021-07",
+        "E-EVIDENCE-REGRESSION",
+        "E-VERSION-METADATA-AUDIT",
+        "E-VERSION-METADATA-DATA",
+        "E-SHALLOW-GIT-FIX",
+        "E-PRIVATE-PERSISTENCE-FOLLOWUP",
+        "E-C-D-RESEARCH-CONSUMER",
+        "E-C-INVENTORY-CONSUMER-RECEIPT",
+        "E-C-NOTIFICATION-1031",
+        "E-DAILY-500-PUBLIC",
+        "E-DAILY-500-INDEPENDENT",
+        "E-RESUME-INTAKE",
+        "E-RESUME-SUMMARY",
+        "E-RESUME-EVIDENCE",
+        "E-RESUME-OPS-CONTROL",
+        "E-RESUME-MONITOR",
+        "E-RESUME-ANALYSIS-CONTROL",
+        "E-PUBLIC-CONFIG-RECEIPT",
+        "E-PUBLIC-CONFIG-REPORT",
+        "E-ARCHIVE-CAPTURE-CANDIDATE",
+        "E-RESUME-INPUT-BOUNDS",
+        "E-RESUME-DISPLAY",
+        "E-RESUME-SOURCE-CORRECTION",
+        "E-STAGE-53078-GATES",
+        "E-RESUME-CURRENT-LEDGER",
+        "E-ARCHIVE-CAPTURE-LOGS"
+      ],
+      "proofLimit": "已验收有效代码、工具、中文/结构化结论、原件/版本身份、通过和失败证据及接续入口已经保存在Git与既有私有远端归档，不仅限聊天或当前临时环境。附件大小/hash/访问读回与本地逐成员校验，不冒服务下载解包、跨机恢复或永久保留认证。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/private-evidence-followup-persistence.json",
+        "V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-capture-20261212/manifest.json"
+      ]
+    }
+  ],
+  "acceptedConditionsAfter": 79,
+  "wholeItemsAfter": [
+    1,
+    2,
+    8,
+    46,
+    73,
+    77,
+    78
+  ],
+  "retainedIncomplete": [
+    {
+      "id": "07.e",
+      "remainingCondition": "已完成文件和同Cloud进程重启读回；真实适用环境中断/实例重建后长实验状态恢复未验。"
+    },
+    {
+      "id": "48.b",
+      "remainingCondition": "尚无固定替换因子的真实对照。"
+    },
+    {
+      "id": "48.c",
+      "remainingCondition": "足量独立与时间外增量价值不足，不能认定有效因子。"
+    },
+    {
+      "id": "48.d",
+      "remainingCondition": "尚未完成重复信息/独立增量识别。"
+    },
+    {
+      "id": "48.e",
+      "remainingCondition": "有限零命中或组均值不足以认定无效因子。"
+    },
+    {
+      "id": "55.b",
+      "remainingCondition": "实际失败原件已保存在Git/私有归档；尚未由原合格analysis/problem入口登记成可检索失败实验知识。"
+    },
+    {
+      "id": "55.c",
+      "remainingCondition": "现有证券/源/复权/时点过滤不是市场状态适用环境登记；缺实际市场环境关联。"
+    }
+  ],
+  "basis": "原条件字面能力已有实证；DTL owner逐条复核并继承独立只读复核建议，不等全部市场效果成熟",
+  "privateEvidenceOnlyOwnerMetadataInPublic": true,
+  "newMarketOrOldScenarioComputations": 0,
+  "originalFailuresRetained": true,
+  "sourceSnapshots": [
+    {
+      "originalPath": "V6_BO/tests/native-strategy-experiment.test.js",
+      "sourceCommit": "e1e85c130e95005e0fed3c1382c8e0f478ba6b6c",
+      "sha256": "e4db6b1bc22f9dd04fe60cc1057c765b2f2be1717b67bd0c8dd673000ee86a29",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/native-strategy-experiment.test.js.gz"
+    },
+    {
+      "originalPath": "V6_BO/tests/native-strategy-experiment-lifecycle.test.js",
+      "sourceCommit": "e1e85c130e95005e0fed3c1382c8e0f478ba6b6c",
+      "sha256": "48f901b54e7c232be3e825f6bc911175434099c06f4951d1bd474237a9c831a9",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/native-strategy-experiment-lifecycle.test.js.gz"
+    }
+  ],
+  "bindings": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/CAPACITY.md",
+      "bytes": 3467,
+      "sha256": "6de38f71242b4a2bd0d8703b4f3d4700ce6b49ef93e4c3e7d865b5c315244c54"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/CLEAN_ENVIRONMENT.md",
+      "bytes": 4851,
+      "sha256": "a7fab3c6686271abb49282c402799f6a95702fbcd5333e4db3c3d9c8af8e2f11"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/EVIDENCE_REGRESSION.md",
+      "bytes": 1725,
+      "sha256": "8f60d7b68d8a03fe85abf0497535e72c473ec93fcc7b7967b57950ef00f40870"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/GOLDEN_SCENARIOS.md",
+      "bytes": 1514,
+      "sha256": "0fbdc33f8adc5f4e17c94c2ca8407e2b752cf02c6222a656564e39ba285e3702"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md",
+      "bytes": 6782,
+      "sha256": "c537d72c4f44d8ace7a5802b2147981164a24aefeb19d93e66b92e80137873d6"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/archive-capture-20261212/manifest.json",
+      "bytes": 2793,
+      "sha256": "c2a65874e2455215099345a73dd4d370300c146dd2cba2df2ca50cb031ac01b8"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/native-strategy-experiment-lifecycle.test.js.gz",
+      "bytes": 3706,
+      "sha256": "d1e578ca226bb7529e016d5a0ad403bee308d98e3ec3f016fa64d655dea3f62e"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/native-strategy-experiment.test.js.gz",
+      "bytes": 7722,
+      "sha256": "d8a80bba2bfd370168fce115d9286ae5e2f087e48261ae110c2b2546fb24c603"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
+      "bytes": 737,
+      "sha256": "82c8da51271cac62343568fd1129ae2d48ccb6d4f1cc6451856bb777c5a09d3f"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+      "bytes": 30750,
+      "sha256": "a19f7c94f5778d84bf744136e4c0d43d0350b14cf4ccda6027fb3dc14eb4e59f"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/driver-source-20261212/receipt.json",
+      "bytes": 2672,
+      "sha256": "2c1881a9b1b2034bb887cfde7dc34688bb586ac23e0a070010fdea9f90ac9d01"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/execution-version-receipt.json",
+      "bytes": 109095,
+      "sha256": "1e13f09d036c5350c8b51842948478f1d672d41e77db19e87dc732f6d5026399"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+      "bytes": 73419,
+      "sha256": "cfe4b82afdf63faf86f0eb1a7699a92f5ef35b06ea6f6caad5c9eb664d3b1649"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-baseline-result.json",
+      "bytes": 36760,
+      "sha256": "f3a0cb8cb21cf4540b3e1d970afb17c95d9a51a245504f01d12d57b17308b93f"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-recovery-verification.json",
+      "bytes": 1015,
+      "sha256": "368b300955ee3738d43751d3b7de472b734393bd44f803ac20d28e1f4543a352"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.json",
+      "bytes": 768,
+      "sha256": "a2a79602d4500c701f827600e9477e05a691fc3119bc5f089de39aab2e6f8971"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-result.json",
+      "bytes": 249419,
+      "sha256": "40b50ae407bcd6b9b371528b0587862f132f128a738ad44bc0a7bd32c8d2c22a"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/private-evidence-followup-persistence.json",
+      "bytes": 1320,
+      "sha256": "ea41af59e2cb77067194c54ca2f2275b15682cf87db6a13db2238f02c001955e"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json",
+      "bytes": 442,
+      "sha256": "00befe400be78491bd6ee92003b93336ebc6424ef173885d4b294e2cd835d826"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-up-1000-repeat.json",
+      "bytes": 3120,
+      "sha256": "1a645488a24df2da87f6c818f6b4289c9b32a80780ccb4e3df13f70ab798b454"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "mode": "synthetic-only-kernel-network-namespace",
+  "command": [
+    "unshare",
+    "--user",
+    "--map-root-user",
+    "--net",
+    "node",
+    "--test",
+    "V6_BO/tests/dtl-archive-monitor.test.js"
+  ],
+  "startedAt": "2026-12-12T09:46:54.475227+00:00",
+  "finishedAt": "2026-12-12T09:46:58.132188+00:00",
+  "exitCode": 0,
+  "baseCommit": "2bb50b94e4d760cd4fa53d21f53c873a2bcab4cc",
+  "sourceState": "precommit-exact-file-hashes",
+  "sourceFiles": {
+    "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs": "13161c22de151fe4a1b834e469fd6d59e87210397518aa06befc176619da678e",
+    "V6_BO/tests/dtl-archive-monitor.test.js": "1af8134d0155a7be23e2f51f7db45c2c111e60bc7dcaba80963e71bdb278acc1"
+  },
+  "stdoutSha256": "fe237d0525d4ac7c9ce2047a281a7322193031c217e4c86c3fbf5b45b38db84a",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "newRealMarketAcquisitions": 0
+}
