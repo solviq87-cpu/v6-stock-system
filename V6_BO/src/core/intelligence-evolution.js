@@ -58,7 +58,7 @@ async function modelDiagnosticIdentity(archive,asOf,trustedPython,history=null){
   cutoffDay:chinaDay(cutoffAt),python:trustedPython.identity});
 }
 function evidenceBars(archive,events,asOf){
- const byIdentity=new Map(),quarantined=new Set(),withdrawnScopes=[],pending=[],diagnostics={sourceRows:0,duplicates:0,lateEnrichmentsOmitted:0,workspaceReceiptFloorApplied:0,rejected:0,quarantinedRows:0,conflicts:[]};
+ const byIdentity=new Map(),quarantined=new Set(),withdrawnScopes=[],pending=[],gaps=new Map(),diagnostics={sourceRows:0,duplicates:0,lateEnrichmentsOmitted:0,workspaceReceiptFloorApplied:0,rejected:0,quarantinedRows:0,conflicts:[]};
  const {isTestSample}=require('./sample-quality.js');
  const at=value=>{
   if(typeof value==='string'&&/^\d{4}-\d\d-\d\d$/.test(value)){
@@ -72,16 +72,30 @@ function evidenceBars(archive,events,asOf){
  const declarationVisible=row=>['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt'].every(key=>
   row?.[key]==null||at(row[key])!==null&&at(row[key])<=asOf);
  const declarationProblem=row=>{
+  if(['quality','feed','provenance'].some(k=>Object.hasOwn(row,k)&&
+   (!row[k]||typeof row[k]!=='object'||Array.isArray(row[k]))))return true;
   const normalized={...row};
   // Teaching records remain in their original isolated partition. This gate
   // reviews withdrawals and price validity, without erasing that partition.
   if(test(row))for(const key of ['simulated','synthetic','mock','fixture','testSample'])delete normalized[key];
   for(const key of ['sourceTimestamp','observedAt','knownAt','firstKnownAt','availableAt','receivedAt','retrievedAt','recordedAt'])
    if(row?.[key]!=null)normalized[key]=at(row[key])??NaN;
-  return require('./research-workspace-decision').declaredObservationProblem(normalized,
-   {symbol:row.code??row.symbol,provider:row.provider,priceBasis:row.priceBasis},asOf);
+  const identity={symbol:row.code??row.symbol,provider:row.provider,priceBasis:row.priceBasis};
+  return [normalized,normalized.quality,normalized.feed,normalized.provenance].filter(x=>x!=null).some(x=>
+   ['complete','final','closed','isClosed'].some(k=>Object.hasOwn(x,k)&&x[k]!==true)||
+   require('./research-workspace-decision').declaredObservationProblem(x,identity,asOf));
  };
 
+ const gap=(bar,identity,knownAt=bar.knownAt)=>{
+  const previous=gaps.get(identity);
+  if(previous&&previous.knownAt>=knownAt)return;
+  // Keep the dated rejection boundary for every numerical consumer. Keeping
+  // its old OHLC would let callers that only check price shape reuse it.
+  const value={...bar,knownAt,evidenceGap:true,evidenceGapReason:'source-declared-unavailable',
+   open:null,high:null,low:null,close:null,amount:null,turnover:null,limitUp:null,limitDown:null};
+  value.invalidated=true;
+  gaps.set(identity,value);
+ };
  const add=input=>{
   diagnostics.sourceRows++;
   if(!input||!known(input,asOf)||!declarationVisible(input)){diagnostics.rejected++;return;}
@@ -90,9 +104,9 @@ function evidenceBars(archive,events,asOf){
   const bar={...input,role:input.role||'stock',period:normalizePeriod(input.period||(String(input.date).length>10?'分时':'日K')),knownAt:Math.max(...received),sampleSet:test(input)?'test':input.sampleSet||'real'};
   const identity=[bar.sampleSet,bar.role,bar.code,bar.period,bar.date].join('/');
   if(declarationProblem(input)){
-   diagnostics.rejected++;
+   diagnostics.rejected++;gap(bar,identity);
    withdrawnScopes.push({code:bar.code,provider:bar.provider??bar.source??null,day:bar.date,
-    test:test(bar),role:bar.role,period:bar.period});return;
+    knownAt:bar.knownAt,test:test(bar),role:bar.role,period:bar.period});return;
   }
   pending.push({bar,identity});
  };
@@ -124,7 +138,7 @@ function evidenceBars(archive,events,asOf){
    if(!rows(d.bars).length){diagnostics.sourceRows++;diagnostics.rejected++;}
    const dates=rows(d.bars).length?[...new Set(d.bars.map(b=>typeof b?.date==='string'?b.date:d.tradeDate??null))]:[d.tradeDate??null];
    for(const day of dates)withdrawnScopes.push({code:d.symbol,provider:d.provider??d.source??null,day,
-    test:test(event)||test(d),role:'stock',period:'日K'});
+    knownAt:event.recordedAt,test:test(event)||test(d),role:'stock',period:'日K'});
   }
   const append=(b,identity,ancestor)=>{
    if(!declarationVisible(ancestor))return;
@@ -145,20 +159,22 @@ function evidenceBars(archive,events,asOf){
   if(benchmark&&declarationVisible(benchmark)&&!rows(benchmark.bars).length&&declarationProblem(benchmark)){
    diagnostics.sourceRows++;diagnostics.rejected++;
    withdrawnScopes.push({code:benchmark.symbol||benchmark.code||'unknown-index',provider:benchmark.provider??benchmark.source??null,day:benchmark.tradeDate??null,
-    test:test(event)||test(d)||test(benchmark),role:'index',period:'日K'});
+    knownAt:event.recordedAt,test:test(event)||test(d)||test(benchmark),role:'index',period:'日K'});
   }
   for(const b of rows(benchmark?.bars))append(b,{role:'index',code:benchmark.symbol||benchmark.code||'unknown-index',period:'日K',source:b.source||b.provider||benchmark.provider,provider:b.provider||benchmark.provider,priceBasis:b.priceBasis||benchmark.priceBasis},benchmark);
  }
  // Select source-valid rows before the original cross-source deduplication.
  // A withdrawal of one provider must not discard an equal independent receipt.
  for(const {bar,identity} of pending){
-  if(withdrawnScopes.some(scope=>scope.code===bar.code&&scope.provider===(bar.provider??bar.source??null)&&
-   scope.test===test(bar)&&scope.role===bar.role&&scope.period===bar.period&&(scope.day===null||scope.day===bar.date)))
-   diagnostics.quarantinedRows++;
+  const rejected=withdrawnScopes.filter(scope=>scope.code===bar.code&&scope.provider===(bar.provider??bar.source??null)&&
+   scope.test===test(bar)&&scope.role===bar.role&&scope.period===bar.period&&(scope.day===null||scope.day===bar.date));
+  if(rejected.length){diagnostics.quarantinedRows++;gap(bar,identity,Math.max(bar.knownAt,...rejected.map(s=>s.knownAt)));}
   else merge(bar,identity);
  }
- const result=[...byIdentity.values()].sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.code).localeCompare(String(b.code))||String(a.period).localeCompare(String(b.period)));
- diagnostics.admittedRows=result.length;diagnostics.testRows=result.filter(test).length;diagnostics.realRows=result.length-diagnostics.testRows;
+ const valid=[...byIdentity.values()];
+ const missing=[...gaps].filter(([identity])=>!byIdentity.has(identity)).map(([,bar])=>bar);
+ const result=[...valid,...missing].sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.code).localeCompare(String(b.code))||String(a.period).localeCompare(String(b.period)));
+ diagnostics.admittedRows=valid.length;diagnostics.testRows=valid.filter(test).length;diagnostics.realRows=valid.length-diagnostics.testRows;diagnostics.gapRows=missing.length;
  Object.defineProperty(result,'evidenceDiagnostics',{value:diagnostics,enumerable:false});
  return result;
 }
@@ -172,7 +188,7 @@ function historyFrom(events,code,asOf,calendar={}){
   .sort((a,b)=>b.data.asOf-a.data.asOf||b.recordedAt-a.recordedAt||(b.sequence||0)-(a.sequence||0));
  // A later import of an older observation must not change the effective
  // provider. Pick the latest analysis with at least one admissible real bar.
- const latest=eligible.find(e=>evidenceBars({bars:[]},[e],asOf).some(realStock));
+ const latest=eligible.find(e=>evidenceBars({bars:[]},[e],asOf).some(b=>realStock(b)&&b.evidenceGap!==true));
  if(!latest)return null;
  const bars=evidenceBars({bars:[]},eligible.filter(e=>e.data.provider===latest.data.provider),asOf).filter(realStock)
   .map(b=>({...b,priceKnownAt:b.knownAt}));
@@ -264,7 +280,7 @@ async function buildEvolutionReport({archive={},events=[],code,asOf=Date.now(),c
  // Do not publish a diagnosis selected under an implementation that has changed.
  require('./evolution-diagnostic-version').assertDiagnosticImplementationFingerprint(implementationFingerprint);
  const sources={archiveRevision:archive.revision??0,visibleBars:visible.bars.length,visibleChecks:visible.checks.length,visibleEvents:visibleEvents.length,
-  observedThrough:visible.bars.reduce((d,b)=>b.date>d?b.date:d,''),selectedCode:code,day:chinaDay(asOf),barEvidence:visible.bars.evidenceDiagnostics,
+  observedThrough:visible.bars.reduce((d,b)=>b.evidenceGap!==true&&b.date>d?b.date:d,''),selectedCode:code,day:chinaDay(asOf),barEvidence:visible.bars.evidenceDiagnostics,
   implementationFingerprint,modelInputsFingerprint,stage4InputsFingerprint:stage4Inputs.fingerprint,stage4ValidationInputsFingerprint:validationInputs.fingerprint,pythonIdentity:trustedPython.identity,diagnosticRecord:diagnostic?.hash||null};
  const result={schemaVersion:1,mode:'fayo-intelligence-evolution',asOf,code,symbols:[...symbols].map(([code,name])=>({code,name})),
   sources,market,similar,statistics,workflow,...flags};
