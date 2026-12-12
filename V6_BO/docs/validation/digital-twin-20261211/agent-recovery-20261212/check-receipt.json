@@ -1,0 +1,29 @@
+{
+  "command": [
+    "python3",
+    "V6_BO/tests/helpers/deny-network-connect.py",
+    "npm",
+    "run",
+    "check"
+  ],
+  "sourceCommit": "7c01f0f799399124ad311d350a75d9e24f841977",
+  "elapsedSeconds": 4.8482441902160645,
+  "exitCode": 0,
+  "sourceFileHashes": {
+    "V6_BO/src/core/factor-research-agent.js": "8e8dcccf895513662019c704a7e8a3be1c2dadca5b07206fe5acf32681b151fc",
+    "V6_BO/src/core/factor-daily-research-cycle.js": "9611578c9dcb385592e086556a27daa4c688f4b81327b47d653a529e8d536fe2",
+    "V6_BO/tests/factor-research-agent.test.js": "18d82a8568c7c22110a0e7ba7a5afcb0f30f7b0f02b5c8e7b25003a16bec8402",
+    "V6_BO/tests/factor-daily-research-cycle.test.js": "4d54c872eacc5749aa4ca18cd25670a22f8667afdaf1e56e6110c9d9553d830b",
+    "V6_BO/src/core/account-process-lock.js": "a23e77b6ba8d7152dc64314b4439e69fe1576f670ea6a06f74d2bf3aff96bb29"
+  },
+  "files": {
+    "check.stdout.log": {
+      "bytes": 3392,
+      "sha256": "614beeb6b882dfadc98ed5271cfb5260fdd70543ffb8d4eb6034b9563d264b20"
+    },
+    "check.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

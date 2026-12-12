@@ -1,6 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');
+const {spawn}=require('node:child_process');
 const {runAgent,readAgentStatus,validateConfig}=require('../src/core/factor-research-agent');
 const {main,parse}=require('../scripts/factor-research-agent');
 const {preregisterCandidate,preregisterSeedCandidate,SEED_POLICY}=require('../src/core/factor-candidate-prereg');
@@ -26,6 +27,80 @@ function setup(t){
  return {dir,config,file};
 }
 const tree=dir=>fs.readdirSync(dir,{recursive:true}).sort();
+const eventNames=dir=>fs.readdirSync(dir).filter(name=>name.startsWith('event-')).sort();
+async function heldResearchChild(t,config,kind){
+ const script=`const fs=require('node:fs');const config=JSON.parse(process.argv[1]),now=Number(process.argv[2]);
+ if(process.argv[3]==='agent'){
+  require('./src/core/factor-daily-research-cycle').runDailyCycle=()=>new Promise(()=>{fs.writeSync(1,'held\\n');setInterval(()=>{},1000);});
+  require('./src/core/factor-research-agent').runAgent(config,{apply:true,now});
+ }else{
+  require('./scripts/factor-maturity-link').runOnce=()=>{fs.writeSync(1,'held\\n');Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0);};
+  require('./src/core/factor-daily-research-cycle').runDailyCycle(config.cycle,{mode:'capture',apply:true,now});
+ }`;
+ const child=spawn(process.execPath,['-e',script,JSON.stringify(config),String(now),kind],
+  {cwd:path.resolve(__dirname,'..'),stdio:['ignore','pipe','pipe']});
+ let stderr='';child.stderr.on('data',chunk=>{stderr+=chunk;});
+ const closed=new Promise(resolve=>child.once('close',(code,signal)=>resolve({code,signal})));
+ t.after(async()=>{if(child.exitCode===null&&child.signalCode===null)child.kill('SIGKILL');await closed;});
+ await new Promise((resolve,reject)=>{
+  const timeout=setTimeout(()=>reject(Error('isolated child did not reach held stage')),10000);
+  child.stdout.on('data',chunk=>{if(String(chunk).includes('held\n')){clearTimeout(timeout);resolve();}});
+  child.once('error',error=>{clearTimeout(timeout);reject(error);});
+  child.once('close',()=>{clearTimeout(timeout);reject(Error('isolated child exited before held stage: '+stderr));});
+ });
+ return {child,closed};
+}
+test('SIGKILL releases the agent kernel guard and reconciles the original pending failure before exact acknowledgment',async t=>{
+ const {config}=setup(t),{child,closed}=await heldResearchChild(t,config,'agent');
+ const pendingFile=path.join(config.outputDir,'.factor-agent-pending.json'),pendingBytes=fs.readFileSync(pendingFile);
+ const pending=JSON.parse(pendingBytes);
+ assert.throws(()=>runAgent(config,{apply:true,now:now+1}),/stopped-check-private/);
+ assert.throws(()=>runAgent(config,{now:now+1}),/stopped-check-private/);
+ assert.deepEqual(fs.readFileSync(pendingFile),pendingBytes);
+ child.kill('SIGKILL');assert.deepEqual(await closed,{code:null,signal:'SIGKILL'});
+ const recovered=runAgent(config,{apply:true,now:now+1});
+ assert.equal(recovered.status,'failed-stop-and-audit-before-retry');assert.equal(recovered.eventFingerprint,pending.fingerprint);
+ assert.equal(fs.existsSync(pendingFile),false);assert.equal(fs.existsSync(config.cycle.captureDir),false);
+ const originalFile=path.join(config.outputDir,eventNames(config.outputDir)[0]),original=fs.readFileSync(originalFile);
+ assert.equal(runAgent(config,{apply:true,now:now+2}).eventFingerprint,pending.fingerprint);
+ assert.throws(()=>runAgent(config,{apply:true,now:now+3,ackFailure:'0'.repeat(64)}),/stopped-check-private/);
+ assert.equal(eventNames(config.outputDir).length,1);
+ const resumed=runAgent(config,{apply:true,now:now+4,ackFailure:pending.fingerprint});
+ assert.equal(resumed.status,'research-cycle-completed-not-certified');assert.deepEqual(fs.readFileSync(originalFile),original);
+ assert.equal(eventNames(config.outputDir).length,2);assert.equal(fs.existsSync(path.join(config.outputDir,'.factor-agent.lock')),false);
+ assert.equal(fs.statSync(path.join(config.outputDir,'.factor-agent-kernel-v1.guard')).size,0);
+});
+test('SIGKILL releases the cycle kernel guard without losing its already completed immutable capture',async t=>{
+ const {config}=setup(t),{child,closed}=await heldResearchChild(t,config,'cycle');
+ const {runDailyCycle}=require('../src/core/factor-daily-research-cycle');
+ const receiptFile=path.join(config.cycle.captureDir,'receipt-2026-09-21.json');
+ const receipt=fs.readFileSync(receiptFile),market=fs.readFileSync(config.cycle.marketFile);
+ assert.throws(()=>runDailyCycle(config.cycle,{mode:'capture',apply:true,now}),/尚未结束|正在处理/);
+ child.kill('SIGKILL');assert.deepEqual(await closed,{code:null,signal:'SIGKILL'});
+ const resumed=runDailyCycle(config.cycle,{mode:'capture',apply:true,now});
+ assert.equal(resumed.status,'research-cycle-completed-not-certified');assert.equal(resumed.maturedH5Days,0);
+ assert.deepEqual(fs.readFileSync(receiptFile),receipt);assert.deepEqual(fs.readFileSync(config.cycle.marketFile),market);
+ assert.equal(fs.existsSync(path.join(path.dirname(config.cycle.manifestFile),'.factor-research-cycle.lock')),false);
+ assert.equal(fs.statSync(path.join(path.dirname(config.cycle.manifestFile),'.factor-research-cycle-kernel-v1.guard')).size,0);
+});
+test('kernel guards reject aliased, nonempty and nonprivate files without dispatching research',t=>{
+ for(const kind of ['agent','cycle'])for(const fault of ['symlink','hardlink','nonempty','nonprivate']){
+  const {config,dir}=setup(t),isAgent=kind==='agent';
+  const guard=isAgent?path.join(config.outputDir,'.factor-agent-kernel-v1.guard'):
+   path.join(path.dirname(config.cycle.manifestFile),'.factor-research-cycle-kernel-v1.guard');
+  fs.mkdirSync(path.dirname(guard),{recursive:true,mode:0o700});
+  const original=path.join(dir,'guard-evidence');fs.writeFileSync(original,'',{mode:0o600});
+  if(fault==='symlink')fs.symlinkSync(original,guard);
+  else if(fault==='hardlink')fs.linkSync(original,guard);
+  else fs.writeFileSync(guard,fault==='nonempty'?'preserved-evidence':'',{mode:fault==='nonprivate'?0o644:0o600});
+  if(fault==='nonprivate')fs.chmodSync(guard,0o644); // The deny-network harness deliberately sets umask 077.
+  const before=fs.lstatSync(guard),originalBytes=fs.readFileSync(original),guardBytes=fs.readFileSync(guard);
+  assert.throws(()=>isAgent?runAgent(config,{apply:true,now}):
+   require('../src/core/factor-daily-research-cycle').runDailyCycle(config.cycle,{mode:'capture',apply:true,now}),undefined,kind+'/'+fault);
+  assert.equal(fs.lstatSync(guard).ino,before.ino);assert.deepEqual(fs.readFileSync(guard),guardBytes);
+  assert.deepEqual(fs.readFileSync(original),originalBytes);assert.equal(fs.existsSync(config.cycle.captureDir),false);
+ }
+});
 test('default agent and CLI preview use real causal source, choose capture and write zero bytes',t=>{
  const {dir,config,file}=setup(t),before=tree(dir);
  const preview=runAgent(config,{now});
@@ -64,8 +139,8 @@ test('changed sealed preregistration lineage revisits even when source is unchan
  fs.writeFileSync(file,JSON.stringify(prereg));
  const next=runAgent(config,{apply:true,now:now+1});
  assert.equal(next.status,'research-cycle-completed-not-certified');
- assert.equal(fs.readdirSync(config.outputDir).length,2);
- const event=JSON.parse(fs.readFileSync(path.join(config.outputDir,fs.readdirSync(config.outputDir).sort()[1]),'utf8'));
+ assert.equal(eventNames(config.outputDir).length,2);
+ const event=JSON.parse(fs.readFileSync(path.join(config.outputDir,eventNames(config.outputDir)[1]),'utf8'));
  assert.equal(event.sequence,2);assert.equal(event.action,'observe');assert.ok(event.parentMemory);
 });
 test('H5 payloads are never opened by perception or preview',t=>{
@@ -104,7 +179,7 @@ test('missing current-day data gives actionable needs-data status with no provid
 });
 test('journal tampering, conflicting lineage, locks, overlap and aliases fail closed',t=>{
  const {config,dir}=setup(t);runAgent(config,{apply:true,now});
- const event=path.join(config.outputDir,fs.readdirSync(config.outputDir)[0]);fs.appendFileSync(event,'tamper');
+ const event=path.join(config.outputDir,eventNames(config.outputDir)[0]);fs.appendFileSync(event,'tamper');
  assert.throws(()=>runAgent(config,{now}),/stopped-check-private/);
  assert.equal(readAgentStatus(config.outputDir).status,'blocked-invalid-agent-journal');
  assert.throws(()=>validateConfig({...config,outputDir:path.join(config.cycle.captureDir,'agent')}),/overlap/);
@@ -117,7 +192,7 @@ test('lock and sealed model tampering are rejected before worker execution',t=>{
  const {config}=setup(t);fs.mkdirSync(config.outputDir);
  const lock=path.join(config.outputDir,'.factor-agent.lock');fs.writeFileSync(lock,'existing');
  assert.throws(()=>runAgent(config,{apply:true,now}),/stopped-check-private/);
- assert.equal(fs.readFileSync(lock,'utf8'),'existing');fs.unlinkSync(lock);
+ assert.equal(fs.readFileSync(lock,'utf8'),'existing');assert.equal(fs.existsSync(path.join(config.outputDir,'.factor-agent-kernel-v1.guard')),false);fs.unlinkSync(lock);
  fs.mkdirSync(config.cycle.modelDir);fs.writeFileSync(path.join(config.cycle.modelDir,'prereg-aaaaaaaaaaaa.json'),JSON.stringify({mode:'v6-shadow-candidate-prereg-v1',fingerprint:'a'.repeat(64)}));
  assert.throws(()=>runAgent(config,{apply:true,now}),/stopped-check-private/);
  assert.equal(fs.existsSync(config.cycle.captureDir),false);
@@ -145,7 +220,7 @@ test('partial writes latch a failure across evidence changes and restart until e
  assert.equal(failed.status,'failed-stop-and-audit-before-retry');
  assert.ok(fs.existsSync(path.join(config.cycle.captureDir,'receipt-2026-09-21.json')));
  assert.ok(fs.existsSync(config.cycle.marketFile));
- const firstFile=path.join(config.outputDir,fs.readdirSync(config.outputDir)[0]);
+ const firstFile=path.join(config.outputDir,eventNames(config.outputDir)[0]);
  const firstBytes=fs.readFileSync(firstFile);
  fs.unlinkSync(maturityLock);
  const before=tree(config.outputDir);
@@ -167,7 +242,7 @@ test('partial writes latch a failure across evidence changes and restart until e
  assert.equal(recovered.status,'research-cycle-completed-not-certified');
  assert.ok(fs.statSync(config.cycle.neutralDir).isDirectory());
  assert.deepEqual(fs.readFileSync(firstFile),firstBytes);
- const files=fs.readdirSync(config.outputDir).sort();assert.equal(files.length,2);
+ const files=eventNames(config.outputDir);assert.equal(files.length,2);
  const secondFile=path.join(config.outputDir,files[1]);
  const second=JSON.parse(fs.readFileSync(secondFile,'utf8'));
  assert.equal(second.parentMemory,failed.eventFingerprint);
@@ -218,7 +293,7 @@ test('async cycle keeps agent lock until settled and records failure rather than
  const cycle=require(cyclePath),original=cycle.runDailyCycle,cached=require.cache[agentPath];let reject;
  cycle.runDailyCycle=()=>new Promise((resolve,r)=>{reject=r;});delete require.cache[agentPath];const fresh=require(agentPath);
  t.after(()=>{cycle.runDailyCycle=original;require.cache[agentPath]=cached;});
- const pending=fresh.runAgent(config,{apply:true,now});assert.equal(typeof pending.then,'function');assert.equal(fs.existsSync(path.join(config.outputDir,'.factor-agent.lock')),true);assert.equal(fs.readdirSync(config.outputDir).filter(f=>f.startsWith('event-')).length,0);
+ const pending=fresh.runAgent(config,{apply:true,now});assert.equal(typeof pending.then,'function');assert.equal(fs.existsSync(path.join(config.outputDir,'.factor-agent-kernel-v1.guard')),true);assert.equal(eventNames(config.outputDir).length,0);
  assert.throws(()=>fresh.runAgent(config,{apply:true,now}),/stopped-check-private/);
  reject(Error('model unavailable'));const result=await pending;assert.equal(result.status,'failed-stop-and-audit-before-retry');assert.equal(fs.existsSync(path.join(config.outputDir,'.factor-agent.lock')),false);assert.equal(fresh.readAgentStatus(config.outputDir).status,result.status);
 });
