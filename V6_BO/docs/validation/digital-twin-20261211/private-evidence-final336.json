@@ -1,0 +1,38 @@
+{
+  "kind": "owner-only incremental source and exact1058-gates preservation verified",
+  "archiveBytes": 1457542,
+  "archiveMembers": 12,
+  "archiveSha256": "911f17c7c9b9fc1827e0936403b4462264bb227b7d7d2d26397dbcf1ba934ddc",
+  "sourceHead": "7517e5e107390b5f96440b87e6c2da0bc923d582",
+  "sourceTree": "f228044926374010661e9dbc01152ae950bf5efd",
+  "formalAcceptedAtCapture": {
+    "whole": 39,
+    "conditions": 330
+  },
+  "candidateAtCapture": {
+    "whole": 40,
+    "conditions": 336
+  },
+  "serviceSizeHashAccessAndFullPageReadbackVerified": true,
+  "old129BlocksPreserved": true,
+  "previousArchivesPreserved": true,
+  "localAll12MembersRoundTrip": true,
+  "bundlePrerequisite": "9d05f3fb36992bc5b419ef65cfbd5421732028fd",
+  "incrementalCommits": 16,
+  "bundleVerifyExit": 0,
+  "localClosureExit": 0,
+  "remaining24RawPackageNotDuplicated": true,
+  "finiteNewBlobPatternCheck": {
+    "blobs": 45,
+    "gzipBlobsDecoded": 4,
+    "bytes": 6452484,
+    "matches": 0,
+    "fullHistoryAuditClaimed": false
+  },
+  "later47HttpOr26Or1059FullGatesNotIncluded": true,
+  "crossHostRestoreVerified": false,
+  "permanentHostingGuaranteed": false,
+  "newBusinessRuns": 0,
+  "productionActions": 0,
+  "newFees": false
+}

@@ -1,6 +1,6 @@
 # 原编号真实验收进度
 
-原80项、452细分文字不改。dev已正常合[#1058](https://github.com/solviq87-cpu/v6-stock-system/pull/1058)：**39/80、330/452**；后续第25批6条原条件已核至**40/80、336/452**，新增整项24，准确新组合完整门禁及合并另核。候选剩余40整项/116条件不取消；工程未证、未实验、资料不足和原owner/环境/自然周期分别保留。见[逐条件表](ACCEPTANCE_80.md)。下文未签/在途均为对应历史截点，全部旧审核保留。
+原80项、452细分文字不改。dev已正常合[#1058](https://github.com/solviq87-cpu/v6-stock-system/pull/1058)：**39/80、330/452**；[#1059](https://github.com/solviq87-cpu/v6-stock-system/pull/1059)准确7517受检40/336，主15819/15819已通过、browser仍在自然门禁。后续第26批4条已核至**40/80、340/452**（无新增整项），准确后续组合门禁/合并另核。候选剩余40整项/112条件不取消；工程未证、未实验、资料不足及原owner/环境/自然周期分别保留。见[逐条件表](ACCEPTANCE_80.md)。下文未签/在途均为对应历史截点，旧审核和失败全部保留。
 
 |验收批次|新增条件|累计条件|新增整项|
 |---|---:|---:|---|
@@ -31,6 +31,7 @@
 |[编号第二十三批](capability-acceptance-numbered-batch23-20261212/README.md)|8|329|07、72|
 |[编号第二十四批](capability-acceptance-numbered-batch24-20261212/README.md)|1|330|29|
 |[编号第二十五批](capability-acceptance-numbered-batch25-20261212/README.md)|6|336|24|
+|[编号第二十六批](capability-acceptance-numbered-batch26-20261212/README.md)|4|340|—|
 
 当前分支整项：01、02、03、05、06、07、08、24、29、33、34、35、37、38、39、46、52、55、56、57、58、59、60、61、63、65、66、67、68、69、70、71、72、73、74、75、76、77、78、79。每条原文字、直接证据hash及限制见[逐条件表](ACCEPTANCE_80.md)。各批只继承已有实际结果/准确原CI并保留失败，不重跑旧实验，不把低样本/未知补成成功。
 
@@ -108,3 +109,10 @@
 原24唯一组268原件已私有保存并完整Page读回，[脱敏保存元数据](private-evidence-remaining24.json)无私有引用；原始失败、旧工具/计划、真实同窗时间线与源码边界完整保留。第25批只登记原件，不二次运行。后续正式接线仍由C、真实数据/行情结果各自原条件单独挂起。
 
 [既有BSE字段语义只读发现](BSE_FIELD_SEMANTICS_20261212.md)不新增研究组或验收：数量单位股、金额万元明确，四个换手率原因继承；gjzf/qjts含义未知、页面公告日期不升级全天行情日期，空期间不证单日。原C/DAT继续核TRADE_DATE/tradeDate/sourceTradeDate/day，DTL不擅改core/原70f日期与结果。避免为同4样本再重复数量或量额比研究。
+
+
+第26批[原4条证据](capability-acceptance-numbered-batch26-20261212/README.md)：12.b原模拟盈亏实际受T+1/限停/低量/歧义/费用约束，保完整bar量不是开盘已知的假设，不冒实际盘口成交/千股真行情；50.a原scoreStock历史前缀四分段已有实际回放与样本9、缺后效后8/unknown1断言，原未存每桶n便不杜撰，非高分优势/校准概率。两条只继承旧结果，未重跑统计。
+
+47.g/h的[唯一HTTP展示实际结果](similar-render-http-20261212/READOUT.md)及[独立看图核证](similar-render-http-independent-20261212/README.md)：原模块/fixture真实完成mixed负价变+unknown、abort同node清理、zero不推全市场及viewer拒绝4机制，0 API回调/3固定GET/实际loopback命名空间。原file两失败原样保持；新成功仅人工展示机制，不认证真实失败股票、源G17、市场相似优势或D全站UI。原47.b/c各自数据/研究缺项继续，不借全面CI浏览器通过代具体机制。
+
+[336增量保存元数据](private-evidence-final336.json)与[47实际原件保存元数据](private-evidence-similar47-http.json)不含私有引用，已服务hash/大小/访问确认及完整Page读回，所有旧附件保持。40.a规模标签未进原容量API这一结构边界已有源码证据，暂不运行9行同输入标签对照凑研究；原真实PIT cap/amount仍缺，DTL继续既有冻结feature/去重状态/合格输入补跑工程盘点，不新建scheduler/库/采集器、不改f55。
