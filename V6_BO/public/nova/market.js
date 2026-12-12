@@ -1080,6 +1080,29 @@ function advancedPools(ctx) {
  return h('details',{class:'fy-details'},h('summary',{},'更多筛选与工具'),field('单独查看股票池',selector),
   h('div',{class:'fy-inline'},button('市场总览',()=>ctx.navigate('pulse','market-overview')),button('板块行情',()=>ctx.navigate('pulse','sectors')),button('策略研究',()=>ctx.navigate('lab','strategies'))));
 }
+export function poolFundsReadout(receipt){
+ const v=receipt?.poolFunds;
+ if(!v||!['scored','published'].includes(receipt.stage))return null;
+ const unknown='多日资金口径待核';
+ if(!reviewDate(v.day)||v.day!==receipt.day||typeof v.blocked!=='boolean'||typeof v.independentToday!=='boolean')return unknown;
+ if(v.status==='historical-estimate'||v.status==='five-session-estimate'){
+  const days=v.status==='historical-estimate'?3:5;
+  if(v.blocked||v.independentToday||v.days!==days||!Number.isFinite(v.total)||
+   (days===3?!/^[a-f0-9]{64}$/.test(v.evidenceHash||''):
+    !Number.isSafeInteger(v.sourceTimestamp)||v.sourceTimestamp<=0||v.sourceTimestamp>8e15||
+    !Number.isSafeInteger(receipt.finishedAt)||v.sourceTimestamp>receipt.finishedAt||
+    new Date(v.sourceTimestamp+28800000).toISOString().slice(0,10)!==receipt.day))return unknown;
+  return days+'日主力净流入估算 '+format(v.total,2)+' 元';
+ }
+ if(v.total!==null||v.days!==null)return unknown;
+ if(v.status==='missing')return !v.blocked&&!v.independentToday?'未取得多日资金记录':unknown;
+ const reasons={stale:'原记录未覆盖目标日',incomplete:'连续三日资金不全',unsettled:'资金记录未到收盘确认时点',
+  rejected:'资金原件校验未通过',conflict:'资金记录与交易日历冲突','calendar-unavailable':'交易日历未核实',
+  'unverified-snapshot':'五日资金缺少可核对的本批时点或来源'};
+ if(!Object.hasOwn(reasons,v.status)||v.blocked===v.independentToday||v.blocked&&receipt.stage==='published')return unknown;
+ return reasons[v.status]+(v.blocked?'，未通过资金门槛':'，另有当日净流入依据');
+}
+
 export function renderAllOpportunities(ctx) {
  const output=h('div'),status=h('p',{class:'fy-note',role:'status'}),diagnostics=h('div'),indexes=h('div');
  const search=h('input',{type:'search',placeholder:'搜索股票名称或代码','aria-label':'筛选全部候选'});
@@ -1108,7 +1131,7 @@ export function renderAllOpportunities(ctx) {
    const value=await ctx.api('/api/decision-center?scanCode='+code,{signal:ctx.signal});
    if(ctx.signal?.aborted||turn!==lookupGeneration||ctx.role!=='edit')return;
    lookupStatus.textContent=value.ok&&value.code===code?
-    [value.day,code,stages[value.stage]||'原扫描状态未知',value.finishedAt?dateTime(value.finishedAt):null].filter(Boolean).join(' · '):'原扫描回执不可用';
+    [value.day,code,stages[value.stage]||'原扫描状态未知',poolFundsReadout(value),value.finishedAt?dateTime(value.finishedAt):null].filter(Boolean).join(' · '):'原扫描回执不可用';
   }catch{if(!ctx.signal?.aborted&&turn===lookupGeneration)lookupStatus.textContent='未能读取原扫描记录';}
  });
  const allowed=()=>POOLS.filter(pool=>pool[4]!=='edit'||ctx.role==='edit');
