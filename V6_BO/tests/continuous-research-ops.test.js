@@ -64,3 +64,50 @@ test('更新同一份历史时启动新的不可变运行归档，并保留旧�
  assert.equal(verifyBundle(path.join(f.outputRoot,a.summary.runId),{replay:true}).replayed,true);
  assert.equal(verifyBundle(path.join(f.outputRoot,b.summary.runId),{replay:true}).replayed,true);
 });
+
+test('缺少历史或可选证据时保持待补数据，后续导入后自动回放',t=>{
+ const f=setup(t),evidencePath=path.join(f.folder,'future-evidence.json');
+ fs.unlinkSync(f.historyPath);
+ const ops=makeOperations({...f,evidencePath});
+ assert.deepEqual(ops.runOnce().waitingForInputs,['historyPath','evidencePath']);
+ assert.equal(ops.status().state,'waiting-for-data');
+ assert.equal(ops.status().lastSuccess,null);assert.equal(ops.status().successfulRuns,0);
+ assert.equal(fs.readdirSync(f.outputRoot).filter(x=>/^[0-9a-f]{24}$/.test(x)).length,0);
+ fs.writeFileSync(f.historyPath,JSON.stringify(history));
+ assert.deepEqual(ops.runOnce().waitingForInputs,['evidencePath']);
+ fs.writeFileSync(evidencePath,'{}');
+ assert.equal(ops.runOnce().updated,true);
+ assert.equal(ops.status().state,'ready');assert.equal(ops.status().successfulRuns,1);
+});
+
+test('待补路径被符号链接替换时拒绝读取，不把错误输入当缺数',t=>{
+ const f=setup(t),missing=path.join(f.folder,'later.json'),ops=makeOperations({...f,historyPath:missing});
+ assert.equal(ops.runOnce().reason,'waiting-for-data');
+ fs.symlinkSync(f.historyPath,missing);
+ assert.match(ops.runOnce().error,/符号链接/);assert.equal(ops.status().state,'failed');
+ assert.equal(ops.status().lastSuccess,null);
+});
+
+test('经过原档案重放的重启无需再次makeBundle，状态篡改不能绕过输入身份',t=>{
+ const f=setup(t),bundle=require('../src/core/integrated-run-bundle'),original=bundle.makeBundle;
+ const modulePath=require.resolve('../src/core/continuous-research-ops');let calls=0;
+ bundle.makeBundle=(...args)=>{calls++;return original(...args);};delete require.cache[modulePath];
+ try{
+  const fresh=require(modulePath).makeOperations;
+  const first=fresh(f).runOnce();assert.equal(calls,1);
+  const next=fresh(f),reuse=next.runOnce();assert.equal(reuse.reason,'unchanged');assert.equal(calls,1);
+  assert.equal(reuse.summary.runId,first.summary.runId);
+  const statusFile=path.join(f.outputRoot,'operations-status.json'),status=JSON.parse(fs.readFileSync(statusFile));
+  status.inputFingerprint='0'.repeat(64);fs.writeFileSync(statusFile,JSON.stringify(status));
+  const checked=fresh(f).runOnce();assert.equal(checked.reused,true);assert.equal(calls,2);
+ }finally{bundle.makeBundle=original;delete require.cache[modulePath];}
+});
+
+test('监控启动后程序文件变化要求重启，不能继续沿旧模块缓存回放',t=>{
+ const f=setup(t),ops=makeOperations(f),original=fs.readSync;let changed=0;
+ const target=path.resolve(__dirname,'../analysis.js');
+ fs.readSync=function(...args){const n=original.apply(this,args);if(n>0&&fs.readlinkSync('/proc/self/fd/'+args[0])===target){args[1][args[2]||0]^=1;changed++;}return n;};
+ try{assert.match(ops.runOnce().error,/程序文件已变化.*重启/);}
+ finally{fs.readSync=original;}
+ assert.ok(changed>0);assert.equal(ops.status().successfulRuns,0);assert.equal(ops.status().lastSummary,null);
+});

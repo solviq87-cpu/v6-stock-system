@@ -70,8 +70,8 @@ test('mixed strategy versions fail the registered trial and cannot share an acco
  assert.throws(()=>E.runRegisteredExperiment(ctx,()=>execution),/单一评估版本/);
  assert.deepEqual(S.readEvents(f.root).map(e=>e.data.type),[E.REGISTER,E.FAILED]);
 });
-function changeObservedSourceRead(){
- const original=fs.readSync,target=path.resolve(__dirname,'../src/core/unified-strategy-project.js');let changed=0;
+function changeObservedSourceRead(relative='src/core/unified-strategy-project.js'){
+ const original=fs.readSync,target=path.resolve(__dirname,'..',relative);let changed=0;
  fs.readSync=function(...args){
   const n=original.apply(this,args);
   if(n>0&&fs.readlinkSync('/proc/self/fd/'+args[0])===target){args[1][args[2]||0]^=1;changed++;}
@@ -362,4 +362,20 @@ test('C05 original personal-account shaped directory is never a research journal
  const valid=runUnifiedStrategyProject(h,f.options);
  assert.equal(valid.experiment.state,'completed-research-not-certified');assert.equal(valid.report.independentPortfolios.canTrade,false);
  assert.deepEqual(fs.readdirSync(personal),['paper.json']);assert.deepEqual(fs.readFileSync(file),sentinel);
+});
+
+// The native daily runner loads this root module directly. It must be part of
+// the frozen program, even though it is outside src/ and strategies/.
+test('analysis dependency changes cannot reuse the same registered experiment',t=>{
+ const f=fixture(t),h=history();runUnifiedStrategyProject(h,f.options);const before=bytes(f.root),ctx=context(h,f.options);
+ const fault=changeObservedSourceRead('analysis.js');
+ try{assert.throws(()=>E.runRegisteredExperiment(ctx,()=>{throw Error('must not replay');}),/已冻结/);assert.ok(fault.changed()>0);}
+ finally{fault.restore();}
+ assert.deepEqual(bytes(f.root),before);
+});
+test('analysis dependency changes during replay retain FAILED and no result',t=>{
+ const f=fixture(t),h=history(),ctx=context(h,f.options),report=validExecution(ctx);let fault;
+ try{assert.throws(()=>E.runRegisteredExperiment(ctx,()=>{fault=changeObservedSourceRead('analysis.js');return report;}),/源码观察发生变化/);}
+ finally{fault?.restore();}
+ assert.ok(fault.changed()>0);assert.deepEqual(S.readEvents(f.root).map(e=>e.data.type),[E.REGISTER,E.FAILED]);
 });

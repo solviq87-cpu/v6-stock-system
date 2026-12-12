@@ -6,6 +6,8 @@ const path=require('node:path');
 const crypto=require('node:crypto');
 const http=require('node:http');
 const {makeBundle,verifyBundle}=require('./integrated-run-bundle');
+const {sourceObservation}=require('./native-strategy-experiment');
+const {readBoundedEvidenceBytes}=require('./bounded-evidence-json');
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 const safe=(a,b)=>{const x=Buffer.from(String(a||'')),y=Buffer.from(String(b||''));return x.length===y.length&&crypto.timingSafeEqual(x,y);};
 function safeRegular(file){
@@ -41,9 +43,12 @@ function makeOperations({historyPath,outputRoot,snapshotsPath,evidencePath,pytho
  if(evidencePath&&pythonScript)throw Error('Python原生执行与证据文件不可同时使用');
  if(!Number.isSafeInteger(pollMs)||pollMs<1000||pollMs>86400000)throw Error('研究轮询间隔无效');
  if(!Number.isSafeInteger(maxInputBytes)||maxInputBytes<1024||maxInputBytes>30*1024*1024)throw Error('研究输入大小限制无效');
- const inputs={historyPath:safeRegular(historyPath),outputRoot:safeOutput(outputRoot)};
- for(const key of ['snapshotsPath','evidencePath','pythonScript'])if({snapshotsPath,evidencePath,pythonScript}[key])inputs[key]=safeRegular({snapshotsPath,evidencePath,pythonScript}[key]);
- let running=false,lastFingerprint=null,lastSuccess=null,lastCheck=null,lastError=null,lastSummary=null,attempts=0,successfulRuns=0;
+ // Missing lawful inputs are a durable waiting state, not a reason to stop
+ // the existing monitor before it can observe an operator's later import.
+ const inputs={historyPath:safeOutput(historyPath),outputRoot:safeOutput(outputRoot)};
+ for(const key of ['snapshotsPath','evidencePath','pythonScript'])if({snapshotsPath,evidencePath,pythonScript}[key])inputs[key]=safeOutput({snapshotsPath,evidencePath,pythonScript}[key]);
+ const implementationFingerprint=sourceObservation().fingerprint;
+ let running=false,lastFingerprint=null,lastSuccess=null,lastCheck=null,lastError=null,lastSummary=null,attempts=0,successfulRuns=0,waitingForInputs=[];
  const statusFile=path.join(inputs.outputRoot,'operations-status.json');
  if(fs.existsSync(statusFile)){
   try{const prior=JSON.parse(fs.readFileSync(safeRegular(statusFile),'utf8'));
@@ -53,18 +58,24 @@ function makeOperations({historyPath,outputRoot,snapshotsPath,evidencePath,pytho
      const dir=path.join(inputs.outputRoot,prior.lastSummary.runId);
      verifyBundle(dir,{replay:true});const report=JSON.parse(fs.readFileSync(path.join(dir,'report.json'),'utf8'));
      lastSummary=summarizeRun(report,{runId:prior.lastSummary.runId,replayed:true,reused:true});lastSuccess=prior.lastSuccess;
+     // A status hint never authorizes reuse: the original archive replay above
+     // must succeed, and the current bytes + program identity must still match.
+     if(prior.implementationFingerprint===implementationFingerprint&&prior.inputFingerprint===sourceFingerprint())lastFingerprint=prior.inputFingerprint;
     }
    }
   }catch{/* Invalid, missing or tampered metadata cannot authorize any run. */}
  }
  function view(){return {schemaVersion:1,mode:'offline-continuous-research',canTrade:false,verifiedLive:false,
-  running,lastCheck,lastSuccess,lastError,attempts,successfulRuns,lastSummary};}
- function sourceFingerprint(){const parts=[];
+  running,lastCheck,lastSuccess,lastError,attempts,successfulRuns,lastSummary,waitingForInputs:[...waitingForInputs],
+  state:waitingForInputs.length?'waiting-for-data':lastError?'failed':lastSummary?'ready':'not-run',implementationFingerprint};}
+ function sourceFingerprint(){
+  if(sourceObservation().fingerprint!==implementationFingerprint)throw Error('研究程序文件已变化，请重启后再回放');
+  const parts=['implementation:'+implementationFingerprint];
   for(const key of ['historyPath','snapshotsPath','evidencePath','pythonScript']){
    if(!inputs[key])continue;
-   const file=safeRegular(inputs[key]),s=fs.statSync(file);
-   if(s.size>maxInputBytes)throw Error('研究输入文件超过上限: '+key);
-   parts.push(`${key}:${sha(fs.readFileSync(file))}`);
+   const file=safeRegular(inputs[key]);
+   const {raw}=readBoundedEvidenceBytes(file,{maxBytes:maxInputBytes,limitName:'研究输入预算'});
+   parts.push(`${key}:${sha(raw)}`);
   }
   return sha(parts.join('|'));
  }
@@ -72,14 +83,25 @@ function makeOperations({historyPath,outputRoot,snapshotsPath,evidencePath,pytho
   if(running)return {updated:false,reason:'busy'};
   running=true;attempts++;lastCheck=new Date().toISOString();
   try{
+   waitingForInputs=[];
+   for(const key of ['historyPath','snapshotsPath','evidencePath','pythonScript'])if(inputs[key]){
+    try{safeRegular(inputs[key]);}catch(error){if(error.code==='ENOENT')waitingForInputs.push(key);else throw error;}
+   }
+   if(waitingForInputs.length){
+    lastError=null;
+    writeAtomic(statusFile,{schemaVersion:1,mode:'offline-continuous-research',canTrade:false,verifiedLive:false,
+     state:'waiting-for-data',waitingForInputs,lastCheck,lastSuccess,lastSummary,implementationFingerprint});
+    return {updated:false,reason:'waiting-for-data',waitingForInputs:[...waitingForInputs],lastSummary};
+   }
    const digest=sourceFingerprint();
-   if(digest===lastFingerprint){lastError=null;return {updated:false,reason:'unchanged',lastSummary};}
+   if(digest===lastFingerprint){lastError=null;return {updated:false,reused:true,reason:'unchanged',lastSummary,summary:lastSummary};}
    const r=makeBundle({...inputs,reuseExisting:true});
    const verified=verifyBundle(r.directory,{replay:true});
    const report=JSON.parse(fs.readFileSync(path.join(r.directory,'report.json'),'utf8'));
    const summary=summarizeRun(report,{runId:r.runId,replayed:verified.replayed,reused:Boolean(r.reused)});
+   if(sourceFingerprint()!==digest)throw Error('研究输入或程序在回放期间变化，保留档案但不发布当前成功状态');
    const snapshot={schemaVersion:1,mode:'offline-continuous-research',canTrade:false,verifiedLive:false,
-    lastCheck,lastSuccess:new Date().toISOString(),lastError:null,lastSummary:summary};
+    lastCheck,lastSuccess:new Date().toISOString(),lastError:null,lastSummary:summary,inputFingerprint:digest,implementationFingerprint};
    writeAtomic(statusFile,snapshot);lastFingerprint=digest;lastSummary=summary;lastSuccess=snapshot.lastSuccess;lastError=null;successfulRuns++;
    return {updated:!r.reused,reused:Boolean(r.reused),summary};
   }catch(err){lastError=err.message;return {updated:false,error:lastError};}
