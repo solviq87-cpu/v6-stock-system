@@ -404,8 +404,8 @@ test('caller source identity remains exact metadata without renaming the logical
   dependencies:{makeOperations:()=>({status:()=>({}),runOnce:()=>({updated:true})})}});
  try{
   const result=await once(next),data=JSON.parse(fs.readFileSync(next.paths.current));
-  assert.equal(data.datasetId,prior.datasetId);assert.notEqual(result.datasetHash,first.datasetHash);
-  assert.equal(data.archiveMonitor.sourceCommit,nextSource);
+  assert.equal(data.datasetId,prior.datasetId);assert.equal(result.datasetHash,first.datasetHash);
+  assert.equal(data.archiveMonitor.sourceCommit,sourceCommit);assert.equal(result.runtimeAudit.sourceCommit,nextSource);
   assert.equal(data.archiveMonitor.collectionIdentity.from,x.plan.from);
   assert.ok(!Object.hasOwn(data.archiveMonitor.collectionIdentity,'sourceCommit'));
  }finally{await next.close();}
@@ -568,7 +568,7 @@ test('documentation-only source declarations reuse knowledge while full public c
  const later=createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:x.monitorRoot,sourceCommit:'f'.repeat(40),knowledge:true,
   sourceGuard:()=>{},dependencies:{sourceObservation:()=>({fingerprint}),makeOperations:()=>({status:()=>({}),runOnce:()=>({updated:true})})}});
  try{
-  const docs=await once(later);assert.notEqual(docs.datasetHash,first.datasetHash);assert.equal(docs.knowledge.reused,1);
+  const docs=await once(later);assert.equal(docs.datasetHash,first.datasetHash);assert.equal(docs.knowledge.reused,1);
   assert.equal(docs.knowledge.rows[0].caseId,first.knowledge.rows[0].caseId);
   fingerprint='d'.repeat(64);
   const code=await once(later);assert.equal(code.datasetHash,docs.datasetHash);assert.equal(code.knowledge.processed,1);

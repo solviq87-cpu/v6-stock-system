@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "baselineCommit": "6f75156d7f9811e7e0dc7ca6f6b7aa32af76430d",
+  "testedSourceCommit": "67837adb9288efbed56929db6dc9a2de6daa91bc",
+  "sourceBindings": {
+    "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs": {
+      "sha256": "c618c715c7619de2772746762bacaa5452ee7fe704633ae6a93b303768cf7e4c",
+      "gitBlob": "39d351f9320a9f024fbbe69d11b488028908d24e"
+    },
+    "V6_BO/tests/dtl-archive-byte-cache.test.js": {
+      "sha256": "659554b53d480633fe4e72fc57435ad0131e292e2b526a4b14496657aeeef592",
+      "gitBlob": "b5031b0b9f31242e029023a30c78fa7b88f46a15"
+    },
+    "V6_BO/tests/dtl-archive-monitor.test.js": {
+      "sha256": "ad29362bb2a099316e3bee779f0cb35b9235c0693a1c68dfae098b46ca749459",
+      "gitBlob": "8b71d53c6783df3b75f67a0b396f56d2600d2b62"
+    },
+    "V6_BO/src/core/continuous-research-ops.js": {
+      "sha256": "8cfda56fcb82840b7fb2fea20cd7caf070010df9833946a5aae396d790990d56",
+      "gitBlob": "a1a94e3bc918bed1c3c1bfe32911a9fe0981dd63"
+    },
+    "V6_BO/src/core/native-strategy-experiment.js": {
+      "sha256": "014689fd25beb1c3a309cef636e12fffb8204fa5e0db368a979ce04d74de7ec1",
+      "gitBlob": "682d1322b07bd4ccfc87b58d8b5c01a9e0db2543"
+    }
+  },
+  "coreAndNativeAndOpsUnchanged": true,
+  "mainAndCliUnchanged": true,
+  "originalAcceptanceConditionsUnchanged": true,
+  "nodeVersion": "v22.23.5",
+  "nodeUmask": "0022",
+  "network": "existing deny-network-connect kernel filter inherited through an inner process that explicitly restores umask 0022",
+  "red": {
+    "tests": 1,
+    "pass": 0,
+    "fail": 1,
+    "exitCode": 1,
+    "testSourceSnapshotSaved": true,
+    "reason": "only declared audit HEAD changed dataset bytes after an actual original bundle replay"
+  },
+  "green": {
+    "newTests": 7,
+    "existingMonitorTests": 44,
+    "pass": 51,
+    "fail": 0,
+    "skip": 0,
+    "cancelled": 0,
+    "exitCode": 0
+  },
+  "guard": {
+    "sourceCommit": "67837adb9288efbed56929db6dc9a2de6daa91bc",
+    "fingerprint": "de206a959da8134fc7ba2e909b2a217b3f2c272fe1b64ad4239091d110d59408",
+    "publicModules": 732,
+    "helpers": 22
+  },
+  "guardExitCode": 0,
+  "checkExitCode": 0,
+  "implementationChangeControl": "complete observed identity copied, one explicit wrapper byte hash changed and fingerprint recomputed; no live source file or strategy was modified by the fixture",
+  "existingAssertionsUpdated": [
+    "caller audit HEAD now remains in runtime receipt while generation HEAD and dataset bytes remain original",
+    "knowledge documentation-only HEAD example now retains the dataset hash"
+  ],
+  "badCurrentOriginalReconstructionAssertionsRetained": true,
+  "legacyPolicy": "honest one-time version; no fingerprint backfill or overwrite",
+  "runtimeAuditPolicy": "immutable original diagnostics, maximum 256 entries, input identity only and not research success",
+  "savedRealMarketOrPatternInputsRead": false,
+  "realProcessOperations": 0,
+  "newFees": 0,
+  "files": {
+    "before.tap.gz": {
+      "compressedBytes": 617,
+      "compressedSha256": "b6aec6dc1eefc987d1f9652330c3b4026ee1c21c9eddf73c4270d7d78b99305a",
+      "uncompressedBytes": 1258,
+      "uncompressedSha256": "50c5a9179a09e12cfba29cfbc24f730164f2c3f5f382fcea832413e06db30474"
+    },
+    "before.stderr.log.gz": {
+      "compressedBytes": 20,
+      "compressedSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "uncompressedBytes": 0,
+      "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "before-test.js.gz": {
+      "compressedBytes": 2054,
+      "compressedSha256": "6ddc5df12f406704c22c49be8f07cbec3321ccc45f15811caf4d50cb88ad6039",
+      "uncompressedBytes": 5129,
+      "uncompressedSha256": "43ace140d33b4d01ef56edb77a0500da6580d869a3e021ccba6075577f2e8239"
+    },
+    "after.tap.gz": {
+      "compressedBytes": 3140,
+      "compressedSha256": "ed76a267ac2ae0944e8b38737975221f7ed043171ce94d24dbacd0cffd720837",
+      "uncompressedBytes": 13741,
+      "uncompressedSha256": "83940a4561754a24a8595570b6685afbdded3f3b9dd8e794d51a0d9292403484"
+    },
+    "after.stderr.log.gz": {
+      "compressedBytes": 20,
+      "compressedSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "uncompressedBytes": 0,
+      "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "guard.stdout.log.gz": {
+      "compressedBytes": 157,
+      "compressedSha256": "91279ee3ccede351c8745c8049970128e7179ecd861ef8c713ec47c4d564442d",
+      "uncompressedBytes": 174,
+      "uncompressedSha256": "941dad19f17d94c163ee77197c80c1d2bc5debdc3214eab14f77162f91b1360f"
+    },
+    "guard.stderr.log.gz": {
+      "compressedBytes": 20,
+      "compressedSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "uncompressedBytes": 0,
+      "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "check.stdout.log.gz": {
+      "compressedBytes": 973,
+      "compressedSha256": "612e0135cd6abfadc6a66215e910661a5e8e351699b886a9b35d14b3f64c38eb",
+      "uncompressedBytes": 3392,
+      "uncompressedSha256": "512e55b5fc84f8d0b7e48dc2d36d7571810056028eac968a7b4e385e76506a73"
+    },
+    "check.stderr.log.gz": {
+      "compressedBytes": 20,
+      "compressedSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "uncompressedBytes": 0,
+      "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}
