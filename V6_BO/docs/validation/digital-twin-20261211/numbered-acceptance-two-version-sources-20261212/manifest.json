@@ -1,0 +1,203 @@
+{
+  "sources": [
+    {
+      "path": "V6_BO/tests/research-disk-worker-isolation.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "3c99716486f71207f9499ae030720fd400a09ff55940cda78554e3c24b324274",
+      "bytes": 7406,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-research-disk-worker-isolation.test.js.gz"
+    },
+    {
+      "path": "V6_BO/tests/worker-admission-cpu.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "dfe2fe03f214281d947989bf72980dfa8b18ac6fe4a8459cfead71f83f80e3c1",
+      "bytes": 864,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-worker-admission-cpu.test.js.gz"
+    },
+    {
+      "path": "V6_BO/tests/worker-admission-native.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "6c04c6c64a718fe3b83f113beefb5f72ca312bfe8f536b778fa0d14ddd068004",
+      "bytes": 8028,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-worker-admission-native.test.js.gz"
+    },
+    {
+      "path": "V6_BO/tests/workbuddy-market-session.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "eb3e5c88550278e32c9d98c245bc174fd03b42f6d3d1689e295d7716b3996f28",
+      "bytes": 16492,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-workbuddy-market-session.test.js.gz"
+    },
+    {
+      "path": "V6_BO/tests/fayo-calendar-reload.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "45ca04c02d43473e6af9981fa9e2d5cd8db14537667965aee22c7fe37256f5ff",
+      "bytes": 4316,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-fayo-calendar-reload.test.js.gz"
+    },
+    {
+      "path": "V6_BO/tests/opportunity-radar.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "02687029b7b84cd107e7dea2b69afa2d687f4db77fb05bd6150116a89f96c47f",
+      "bytes": 19567,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-opportunity-radar.test.js.gz"
+    },
+    {
+      "path": "V6_BO/tests/shortline-notice-scheduler.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "421e1731a35d80101c144c57663e9c509df983ca1734155f52b508a34000c4cd",
+      "bytes": 4436,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-shortline-notice-scheduler.test.js.gz"
+    },
+    {
+      "path": "V6_BO/tests/shortline-notice-faults.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "30bfa6167aa7cda59a12d929f98b1d37d7f879abd4f729dbfdc088694f87ff0b",
+      "bytes": 5637,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-shortline-notice-faults.test.js.gz"
+    },
+    {
+      "path": "V6_BO/tests/daily-pick-review.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "6c39ce0299e73e0a62cdcd353133cda69a49b883ab8f995b63f5895e2c1cfde2",
+      "bytes": 29375,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-daily-pick-review.test.js.gz"
+    },
+    {
+      "path": "V6_WEB/workbuddy/index.html",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "721798f6fd9577c1822fed93f862b0ed416a0ac1e0d2f643c678253e8769ecfd",
+      "bytes": 796980,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-index.html.gz"
+    },
+    {
+      "path": "V6_BO/tests/intraday-session-feed.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "ae1c62b7c2121f9861e969b595facb2f71d9422f10dfdd95c7fd5c0a4b637288",
+      "bytes": 8280,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-intraday-session-feed.test.js.gz"
+    },
+    {
+      "path": "V6_BO/tests/paper-replay-clock.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "a91c3872943860470ace16ab369e95ac1d58c96a24ca981a9ce0f739b716311a",
+      "bytes": 3249,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-paper-replay-clock.test.js.gz"
+    },
+    {
+      "path": "V6_BO/tests/research-disk-worker-isolation.test.js",
+      "sourceCommit": "781035e46e52d134b67f850be5066d6ad87b0516",
+      "sha256": "3c99716486f71207f9499ae030720fd400a09ff55940cda78554e3c24b324274",
+      "bytes": 7406,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-research-disk-worker-isolation.test.js.gz"
+    },
+    {
+      "path": "V6_BO/tests/worker-admission-cpu.test.js",
+      "sourceCommit": "781035e46e52d134b67f850be5066d6ad87b0516",
+      "sha256": "dfe2fe03f214281d947989bf72980dfa8b18ac6fe4a8459cfead71f83f80e3c1",
+      "bytes": 864,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-worker-admission-cpu.test.js.gz"
+    },
+    {
+      "path": "V6_BO/tests/worker-admission-native.test.js",
+      "sourceCommit": "781035e46e52d134b67f850be5066d6ad87b0516",
+      "sha256": "6c04c6c64a718fe3b83f113beefb5f72ca312bfe8f536b778fa0d14ddd068004",
+      "bytes": 8028,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-worker-admission-native.test.js.gz"
+    },
+    {
+      "path": "V6_BO/tests/workbuddy-market-session.test.js",
+      "sourceCommit": "781035e46e52d134b67f850be5066d6ad87b0516",
+      "sha256": "eb3e5c88550278e32c9d98c245bc174fd03b42f6d3d1689e295d7716b3996f28",
+      "bytes": 16492,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-workbuddy-market-session.test.js.gz"
+    },
+    {
+      "path": "V6_BO/tests/fayo-calendar-reload.test.js",
+      "sourceCommit": "781035e46e52d134b67f850be5066d6ad87b0516",
+      "sha256": "45ca04c02d43473e6af9981fa9e2d5cd8db14537667965aee22c7fe37256f5ff",
+      "bytes": 4316,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-fayo-calendar-reload.test.js.gz"
+    },
+    {
+      "path": "V6_BO/tests/opportunity-radar.test.js",
+      "sourceCommit": "781035e46e52d134b67f850be5066d6ad87b0516",
+      "sha256": "13efc9a74efbb9ee62c9e24650d8f5be26df27636d5d1748b1f9a9c1bf247c90",
+      "bytes": 26706,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-opportunity-radar.test.js.gz"
+    },
+    {
+      "path": "V6_BO/tests/shortline-notice-scheduler.test.js",
+      "sourceCommit": "781035e46e52d134b67f850be5066d6ad87b0516",
+      "sha256": "421e1731a35d80101c144c57663e9c509df983ca1734155f52b508a34000c4cd",
+      "bytes": 4436,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-shortline-notice-scheduler.test.js.gz"
+    },
+    {
+      "path": "V6_BO/tests/shortline-notice-faults.test.js",
+      "sourceCommit": "781035e46e52d134b67f850be5066d6ad87b0516",
+      "sha256": "30bfa6167aa7cda59a12d929f98b1d37d7f879abd4f729dbfdc088694f87ff0b",
+      "bytes": 5637,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-shortline-notice-faults.test.js.gz"
+    },
+    {
+      "path": "V6_BO/tests/daily-pick-review.test.js",
+      "sourceCommit": "781035e46e52d134b67f850be5066d6ad87b0516",
+      "sha256": "06c0d862b99138c1ece6b59b89d7a71bf7312291a10d3a74d6574ce5a3bd7b6c",
+      "bytes": 36492,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-daily-pick-review.test.js.gz"
+    },
+    {
+      "path": "V6_WEB/workbuddy/index.html",
+      "sourceCommit": "781035e46e52d134b67f850be5066d6ad87b0516",
+      "sha256": "721798f6fd9577c1822fed93f862b0ed416a0ac1e0d2f643c678253e8769ecfd",
+      "bytes": 796980,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-index.html.gz"
+    },
+    {
+      "path": "V6_BO/tests/intraday-session-feed.test.js",
+      "sourceCommit": "781035e46e52d134b67f850be5066d6ad87b0516",
+      "sha256": "ae1c62b7c2121f9861e969b595facb2f71d9422f10dfdd95c7fd5c0a4b637288",
+      "bytes": 8280,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-intraday-session-feed.test.js.gz"
+    },
+    {
+      "path": "V6_BO/tests/paper-replay-clock.test.js",
+      "sourceCommit": "781035e46e52d134b67f850be5066d6ad87b0516",
+      "sha256": "a91c3872943860470ace16ab369e95ac1d58c96a24ca981a9ce0f739b716311a",
+      "bytes": 3249,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-paper-replay-clock.test.js.gz"
+    }
+  ],
+  "olderCI": {
+    "source": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+    "run": 48746821447,
+    "job": 149852928363,
+    "tests": 15331
+  },
+  "laterCI": {
+    "source": "781035e46e52d134b67f850be5066d6ad87b0516",
+    "run": 48949856520,
+    "job": 150554521131,
+    "tests": 15634,
+    "decodedBytes": 6681869,
+    "decodedSha256": "5ed627b860bcca0c6dfde11e71ef47381fff796746e9b8e24d5bd2725f4ecfb7",
+    "passedOrdinals": [
+      2229,
+      2231,
+      2244,
+      4229,
+      9261,
+      9266,
+      12545,
+      14072,
+      14075,
+      14076,
+      15413,
+      15420,
+      15591,
+      15592
+    ]
+  },
+  "scope": "实际旧CI继承，非当前分支完整门禁；daily/radar两文件后来追加，不能声称整文件相同"
+}
