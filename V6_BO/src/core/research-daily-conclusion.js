@@ -2,7 +2,7 @@
 // A bounded presentation of the existing immutable research events. This is
 // not another scanner, persistence system, notification queue or trade gate.
 const {FLAGS,digest}=require('./research-workspace-store');
-const {conditionChanges}=require('./research-workspace-decision');
+const {conditionChanges,declaredObservationProblem}=require('./research-workspace-decision');
 const {contextVisible}=require('../strategy/research-context-evidence');
 const list=x=>Array.isArray(x)?x:[];
 const stamp=x=>Number.isSafeInteger(x)&&x>0&&x<8e15;
@@ -91,13 +91,20 @@ function buildDailyConclusion(events,{screenEvent,selectedEvent,marketLinkage,as
  const selected=selectedEvent?analyses.find(e=>e.hash===selectedEvent.hash):analyses.at(-1);
  const selectedIndex=analyses.indexOf(selected),previous=selected?analyses.slice(0,selectedIndex).filter(e=>e.data.symbol===selected.data.symbol&&e.data.provider===selected.data.provider).at(-1):null;
  const priorScreen=screen?screens[screens.indexOf(screen)-1]:null;
- const d=selected?.data,currentMarket=!!d&&d.tradeDate===day(asOf)&&day(d.asOf)===d.tradeDate,marketKnown=currentMarket&&['index-up','index-down','index-flat'].includes(d.regime);
+ const d=selected?.data,currentMarket=!!d&&d.tradeDate===day(asOf)&&day(d.asOf)===d.tradeDate;
+ // Keep the selected immutable record, including a withdrawal, rather than
+ // recovering an earlier direction. Optional quality declarations constrain
+ // the same original observation cutoff without inventing required fields.
+ const identity=d?{symbol:d.symbol,provider:d.provider,priceBasis:d.priceBasis}:null;
+ const marketUsable=!!d&&!declaredObservationProblem(d,identity,d.asOf)&&
+  (d.quality==null||!declaredObservationProblem(d.quality,identity,d.asOf));
+ const marketKnown=currentMarket&&marketUsable&&['index-up','index-down','index-flat'].includes(d.regime);
  const market={status:marketKnown?'observed-unverified':d?'historical-or-unknown':'unknown',regime:marketKnown?d.regime:'unknown',
   sourceRunId:selected?.hash??null,sourceAsOf:d?.asOf??null,tradeDate:d?.tradeDate??null,
   scope:'selected-frozen-index-direction-only',meaning:d?.regimeMeaning??'没有已封存的市场环境证据',
   conclusion:marketKnown?({'index-up':'已封存的同期指数方向向上','index-down':'已封存的同期指数方向向下','index-flat':'已封存的同期指数方向持平'})[d.regime]:
-   d&&!currentMarket?'现有市场证据来自其他交易日，今天的状态未知':'今天的市场状态证据不足'};
- const linkageCurrent=!!d&&marketLinkage?.tradeDate===d.tradeDate&&currentMarket&&marketLinkage.sourceRunId===selected.hash&&marketLinkage.asOf===d.asOf;
+   d&&!currentMarket?'现有市场证据来自其他交易日，今天的状态未知':d&&!marketUsable?'原封存市场资料含失效或不一致声明，市场方向未知':'今天的市场状态证据不足'};
+ const linkageCurrent=marketUsable&&marketLinkage?.tradeDate===d.tradeDate&&currentMarket&&marketLinkage.sourceRunId===selected.hash&&marketLinkage.asOf===d.asOf;
  const directions=linkageCurrent?list(marketLinkage.boards).filter(b=>b?.category==='industry'&&b.breadth?.coverage>=.8)
   .slice(0,5).map(b=>({code:b.code,name:b.name,relativeReturn:b.relativeReturn??null,breadth:b.breadth,
    concentration:b.concentration??null,phase:b.historyEvidence?.phase??null,sourceRunId:selected.hash,tradeDate:d.tradeDate,

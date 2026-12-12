@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "publicSha256": "6a86d5eb1611849366bcf48494462b2f211b4dccb3823a9f2aca2666198efce8",
+  "originalPrivateResultSha256": "7a8e7aeee3d507ab4b09e152fe8a38760cfd2e6aa63ea1189e0081f0d702dd34",
+  "rowsAndAllGroupsExactEqualityChecked": true,
+  "publicationBindingPerformedAfterIndependentCheck": true,
+  "independentPassed": false,
+  "predicateDifferences": 1,
+  "propagatedDifferences": 64,
+  "originalResultAndFailureNotRewritten": true,
+  "newMarketCalculations": 0,
+  "privateEvidenceArchive": {
+    "members": 14,
+    "bytes": 31937,
+    "sha256": "d5634e315e0643f85bf9aa3a5e34d12156aaf268041fbfe018b5001af6c5e6b9",
+    "serviceSizeHashAndAccessReadBack": true,
+    "localAllMembersVerified": true,
+    "serverDownloadOrCrossHostCertified": false
+  }
+}

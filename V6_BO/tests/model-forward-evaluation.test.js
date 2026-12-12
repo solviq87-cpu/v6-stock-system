@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const S=require('../src/core/research-workspace-store'),D=require('../src/core/research-workspace-decision'),F=require('../src/core/model-forward-evaluation');
+const S=require('../src/core/research-workspace-store'),D=require('../src/core/research-workspace-decision'),F=require('../src/core/model-forward-evaluation'),W=require('../src/core/research-workspace');
 const {fixture,event,dates,at}=require('./helpers/research-workspace-fixtures');
 const origin=()=>event(D.buildWorkspaceDecision(fixture()));
 function prediction(e=origin(),patch={}){const input=F.prepareInput(e);return {schemaVersion:1,inputFingerprint:input.inputFingerprint,symbol:input.symbol,provider:input.provider,originDate:input.originDate,generatedAt:e.recordedAt+1000,
@@ -182,4 +182,84 @@ test('later explicit withdrawal quarantines a previously observed shared label w
  assert.equal(report.pairs.rows.length,0);assert.equal(report.pairs.excludedObserved,2);
  assert.ok(report.rows.every(r=>r.outcomeConflictSeen&&r.revisedOutcome&&r.actual===first.data.bars.at(-1).close));
  assert.ok(report.groups.every(g=>g.feedbackReview.blockers.includes('revised-or-conflicting-outcomes')));
+});
+
+// Existing optional declarations, with explicit synthetic archival controls.
+const invalidObservationControls=[
+ ['parent-complete',d=>d.complete=false],['parent-quality-usable',d=>d.quality={usable:false}],
+ ['parent-quality-clock',d=>d.quality={knownAt:d.asOf+1}],['parent-clock',d=>d.knownAt=d.asOf+1],
+ ['parent-quality-conflict',d=>d.quality={sourceConflict:true}],['bar-complete',d=>d.bars.at(-1).complete=false],
+ ['bar-quality-usable',d=>d.bars.at(-1).quality={usable:false}],['bar-quality-clock',d=>d.bars.at(-1).quality={knownAt:d.asOf+1}],
+ ['parent-currency',d=>d.currency='USD'],['bar-currency',d=>d.bars.at(-1).currency='USD'],
+ ['parent-quality-currency',d=>d.quality={currency:'USD'}],['bar-quality-currency',d=>d.bars.at(-1).quality={currency:'USD'}],
+ ['parent-source',d=>d.source='eastmoney'],['bar-source',d=>d.bars.at(-1).source='eastmoney'],
+ ['parent-quality-source',d=>d.quality={source:'eastmoney'}],['bar-quality-source',d=>d.bars.at(-1).quality={source:'eastmoney'}]
+];
+for(const [name,patch] of invalidObservationControls){
+ test('original store and forecast writer reject explicit invalid input '+name,t=>{
+  const root=setup(t),clean=D.buildWorkspaceDecision(fixture()),data=structuredClone(clean);patch(data);
+  const e=S.appendEvent(root,'analysis',data,{requestId:'invalid_input_control',now:data.asOf});
+  // The old template ignored these declarations. Retain its bound identity to
+  // prove the writer rejects the actual stored input, not a foreign request.
+  const p=prediction({...e,data:clean}),originalRecords=S.readEvents(root);
+  assert.throws(()=>save(root,e,p),{code:'FORECAST_INPUT'});
+  assert.equal(S.readEvents(F.rootFor(root)).length,0);assert.deepEqual(S.readEvents(root),originalRecords);
+ });
+ test('original workspace retains the first invalid outcome without scoring it '+name,t=>{
+  const root=setup(t),data=D.buildWorkspaceDecision(fixture()),e=S.appendEvent(root,'analysis',data,{requestId:'valid_origin_control',now:data.asOf});
+  save(root,e);const before=W.workspaceView(root,{asOf:at(70)+2000}).forecastEvaluation;
+  const next=D.buildWorkspaceDecision(fixture({index:71}));patch(next);
+  const bad=S.appendEvent(root,'analysis',next,{requestId:'invalid_outcome_control',now:next.asOf});
+  const first=W.workspaceView(root,{asOf:at(71)}).forecastEvaluation;
+  assert.equal(first.rows[0].status,'unusable-outcome');assert.equal(first.rows[0].outcomeReason,'outcome-declared-invalid');
+  assert.equal(first.rows[0].outcomeRunId,bad.hash);assert.equal(first.groups[0].matured,0);assert.equal(first.groups[0].invalid,1);
+  assert.equal(first.groups[0].mae,null);assert.equal(first.rows[0].actual,null);assert.equal(first.rows[0].absoluteError,null);
+  assert.equal(first.horizonContexts.rows[0].horizons[0].directionMatched,null);
+  const repaired=D.buildWorkspaceDecision(fixture({index:71}));S.appendEvent(root,'analysis',repaired,{requestId:'later_clean_control',now:at(71)+1});
+  const after=W.workspaceView(root,{asOf:at(71)+1}).forecastEvaluation;
+  assert.equal(after.rows[0].status,'unusable-outcome');assert.equal(after.rows[0].outcomeRunId,bad.hash);
+  assert.equal(after.rows[0].latestOutcomeStatus,'observed-unverified');assert.equal(after.groups[0].mae,null);
+  assert.deepEqual(W.workspaceView(root,{asOf:at(70)+2000}).forecastEvaluation,before);
+  assert.equal(S.readEvents(root)[1].hash,bad.hash);assert.equal(S.readEvents(root).length,3);
+ });
+}
+test('optional valid declarations retain delayed receipts, unverified observations and original finality reasons',t=>{
+ for(const quality of [undefined,{}, {usable:true,fresh:true,sourceConflict:false,currency:'CNY',source:'tencent'}]){
+  const root=setup(t),data=D.buildWorkspaceDecision(fixture());if(quality!==undefined)data.quality=quality;
+  const e=S.appendEvent(root,'analysis',data,{requestId:'valid_optional_origin',now:data.asOf+1});save(root,e);
+  const next=D.buildWorkspaceDecision(fixture({index:71}));if(quality!==undefined)next.bars.at(-1).quality=quality;
+  S.appendEvent(root,'analysis',next,{requestId:'valid_optional_outcome',now:next.asOf+1});
+  const report=W.workspaceView(root,{asOf:at(71)+1}).forecastEvaluation;
+  assert.equal(report.rows[0].status,'observed-unverified');assert.equal(report.groups[0].matured,1);assert.ok(Number.isFinite(report.groups[0].mae));
+  assert.equal(report.canTrade,false);assert.equal(report.canNotify,false);
+ }
+ const unchanged=origin(),originalInput=F.prepareInput(unchanged);
+ unchanged.quality={};unchanged.data.quality={usable:true,currency:'CNY',source:'tencent'};unchanged.data.bars.at(-1).quality={fresh:true,currency:'CNY',source:'tencent'};
+ unchanged.data.currency='CNY';unchanged.data.source='tencent';unchanged.data.bars.at(-1).currency='CNY';unchanged.data.bars.at(-1).source='tencent';
+ assert.deepEqual(F.prepareInput(unchanged),originalInput,'legal optional declarations do not change the original numerical input or fingerprint');
+ for(const final of [null,false,1,'true']){
+  const e=origin();e.data.bars.at(-1).final=final;assert.throws(()=>F.prepareInput(e),{code:'FORECAST_INPUT'});
+  const root=setup(t),normal=origin();save(root,normal);const later=event(D.buildWorkspaceDecision(fixture({index:71})),2);later.data.bars.at(-1).final=final;
+  assert.equal(F.evaluationView(root,[normal,later],{asOf:at(71)}).rows[0].outcomeReason,'outcome-not-final');
+ }
+});
+test('already frozen forecasts retain history but an unusable original input cannot be scored',t=>{
+ const root=setup(t),e=origin();save(root,e);const archive=S.readEvents(F.rootFor(root));
+ const unusable=structuredClone(e);unusable.data.quality={usable:false};
+ const later=event(D.buildWorkspaceDecision(fixture({index:71})),2);
+ const report=F.evaluationView(root,[unusable,later],{asOf:at(71)});
+ assert.equal(report.rows[0].status,'input-unavailable');assert.equal(report.groups[0].matured,0);assert.equal(report.groups[0].mae,null);
+ assert.equal(report.horizonContexts.rows[0].horizons[0].pointDirection,'unknown');
+ assert.deepEqual(S.readEvents(F.rootFor(root)),archive);
+});
+test('later nested invalidity quarantines a first observation without rewriting its historical prefix',t=>{
+ const root=setup(t),e=origin(),a=prediction(e),b=prediction(e);b.model.id='nested_challenger';
+ save(root,e,a,'nested_base_001');save(root,e,b,'nested_challenger_001',e.recordedAt+3000);
+ const first=event(D.buildWorkspaceDecision(fixture({index:71})),2),bad=structuredClone(first);
+ bad.hash='e'.repeat(64);bad.recordedAt++;bad.data.quality={usable:false};
+ const before=F.evaluationView(root,[e,first],{asOf:at(71)}),after=F.evaluationView(root,[e,first,bad],{asOf:at(71)+1});
+ assert.equal(before.pairs.rows.length,1);assert.equal(after.pairs.rows.length,0);
+ assert.ok(after.rows.every(r=>r.outcomeConflictSeen&&r.revisedOutcome&&r.actual===first.data.bars.at(-1).close));
+ assert.ok(after.horizonContexts.rows.every(c=>c.horizons.every(h=>h.directionMatched===null)));
+ assert.deepEqual(F.evaluationView(root,[e,first,bad],{asOf:at(71)}),before);
 });

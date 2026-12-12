@@ -5,6 +5,7 @@ const path=require('node:path');
 const {forwardScopeReport}=require('./fayo-model-evidence-audit');
 const {horizonPairs}=require('./fayo-final-model-review');
 const S=require('./research-workspace-store');
+const {declaredObservationProblem}=require('./research-workspace-decision');
 const {compareFoundationWindows}=require('./factor-model-comparison');
 const VERSION='frozen-close-forecast-v1',HORIZONS=[1,5,20,60];
 const MODEL_IDENTITY_FIELDS=['id','revision','weightsHash','tokenizerRevision','trainingCutoff','seed','temperature','topP','sampleCount'];
@@ -28,6 +29,13 @@ const declaredInvalid=o=>!!o&&(
  ['simulated','synthetic','mock','fixture','testSample','retracted','withdrawn','revoked','superseded','invalidated','sourceConflict','quoteSourceConflict','conflict','stale','expired'].some(k=>[true,1,'true','1','是'].includes(o[k]))||
  ['retractedAt','revokedAt','invalidatedAt','supersededAt'].some(k=>o[k]!=null)||
  ['mode','status','evidenceStatus','quoteStatus'].some(k=>typeof o[k]==='string'&&/^(?:simulation|simulated|synthetic|mock|fixture|retracted|withdrawn|revoked|superseded|invalidated|conflict|conflicting|stale|expired)$/i.test(o[k].trim())));
+// Optional declarations retain the original source cutoff. The enclosing
+// archive receipt may be later, so its clocks use its own recordedAt instead.
+function observationProblem(row,d,at){
+ const identity={symbol:d.symbol,provider:d.provider,source:d.provider,priceBasis:d.priceBasis,currency:'CNY'};
+ return declaredObservationProblem(row,identity,at)||
+  row.quality!=null&&declaredObservationProblem(row.quality,identity,at);
+}
 const finalityInvalid=b=>b.closed===false||b.isClosed===false||own(b,'final')&&b.final!==true;
 const barIdentity=(b,d)=>['symbol','provider','priceBasis'].every(k=>!own(b,k)||b[k]===d[k]);
 const record=o=>o!==null&&typeof o==='object'&&[Object.prototype,null].includes(Object.getPrototypeOf(o))&&
@@ -42,10 +50,11 @@ function predictionStructure(p){
 }
 const rootFor=workspace=>{const root=S.privateRoot(workspace);return path.join(path.dirname(root),path.basename(root)+'-forecasts');};
 function prepareInput(event){
- if(!record(event)||!record(event.data)||!readOnlyEvidence(event)||!readOnlyEvidence(event.data)||declaredInvalid(event)||declaredInvalid(event.data))fail('INPUT');
+ if(!record(event)||!record(event.data)||!readOnlyEvidence(event)||!readOnlyEvidence(event.data)||declaredInvalid(event)||declaredInvalid(event.data)||
+  observationProblem(event,event.data,event.recordedAt)||observationProblem(event.data,event.data,event.data.asOf))fail('INPUT');
  const d=event.data,bars=array(d.bars),dates=array(d.tradeDates);
  if(event.kind!=='analysis'||!sha(event.hash)||typeof d.symbol!=='string'||!/^\d{6}$/.test(d.symbol)||!['tencent','eastmoney'].includes(d.provider)||d.priceBasis!=='unadjusted'||
-  !stamp(d.asOf)||!stamp(event.recordedAt)||event.recordedAt<d.asOf||!sha(d.observationHash)||!bars.length||bars.length>500||!dense(bars)||bars.some(b=>!record(b)||!barIdentity(b,d)||declaredInvalid(b)||finalityInvalid(b))||bars.at(-1).date!==d.tradeDate||
+  !stamp(d.asOf)||!stamp(event.recordedAt)||event.recordedAt<d.asOf||!sha(d.observationHash)||!bars.length||bars.length>500||!dense(bars)||bars.some(b=>!record(b)||!barIdentity(b,d)||declaredInvalid(b)||finalityInvalid(b)||observationProblem(b,d,d.asOf))||bars.at(-1).date!==d.tradeDate||
   bars.some((b,i)=>!date(b.date)||i&&bars[i-1].date>=b.date||!stamp(b.knownAt)||b.knownAt>d.asOf||b.knownAt<close(b.date)||
    !['open','high','low','close'].every(k=>price(b[k])&&b[k]>0)||!finite(b.volume)||b.volume<0||b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close,b.high)))fail('INPUT');
  if(!dates.length||dates.length>1000||!dense(dates)||dates.some((v,i)=>!date(v)||i&&dates[i-1]>=v)||!dates.includes(d.tradeDate)||bars.some(b=>!dates.includes(b.date))||!dates[dates.indexOf(d.tradeDate)+1])fail('CALENDAR');
@@ -148,6 +157,7 @@ function outcomeReason(b,d,e){
  if(['suspended','tradable'].some(k=>own(b,k)&&b[k]!=null&&typeof b[k]!=='boolean'))return 'invalid-session-status';
  if(b.suspended===true||b.tradable===false)return 'blocked-session';
  if(!barIdentity(b,d))return 'outcome-identity-mismatch';
+ if(observationProblem(e,d,e.recordedAt)||observationProblem(d,d,d.asOf)||observationProblem(b,d,d.asOf))return 'outcome-declared-invalid';
  return null;
 }
 function observations(events,asOf){
