@@ -907,6 +907,13 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/README.md",
       "kind": "第15批10条件中文有限核证",
       "summary": "重复因子/噪声环境/滚动同群/独验审批/影子候选/相似数量依据/评分证据完整性；290条件26整项，47.h保留，待另线独审。"
+    },
+    {
+      "id": "E-DTL-SIGNAL-PORTFOLIO-INHERITANCE",
+      "kind": "原准确CI/合成隔离信号与组合consumer",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/manifest.json",
+      "summary": "继承e10实际原业务与字节；本批0新运行，纸面/研究时钟非生产认证",
+      "testedVersion": "e10ffff165ddfa5db4e9c57930ea8613c149f957"
     }
   ],
   "knownData": [
@@ -5242,12 +5249,12 @@
       "originalNumber": "34",
       "title": "策略组合实验",
       "owner": "DTL（隔离实验）",
-      "taskState": "执行中",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实；只连接原5形态已保存状态/600标签，无新策略或共振评分器",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；实际20双/三组合、140状态组及五期统计已完成且独立差异0：仅粘合+箱体6交集，同窗未额外过滤箱体，不能宣称提升",
+      "taskState": "实际验收通过",
+      "engineeringStatus": "本批16按原文独立核证34.a,34.b,34.c,34.d；原已验收条件继承，不附加其他编号成熟前提。",
+      "experimentStatus": "仅继承准确e10原CI中的实际原consumer执行及封存字节；本批业务/实验/测试/checker全0，合成输入/时钟/纸面表现与真实市场/交易/通知严格区分。",
       "dataStatus": {
-        "status": "部分已定位；本条目标范围未核实",
-        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+        "status": "本编号自身原条件证据已齐",
+        "scope": "限各条件proofLimit所绑定的原隔离合成业务/纸面路径；不是全市场/全部策略/生产效果认证",
         "missing": [],
         "blocksAll80": false
       },
@@ -5264,52 +5271,88 @@
         "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-independent.json",
         "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-run-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/pattern-coobservation-baseline-publication.json",
-        "V6_BO/docs/validation/digital-twin-20261211/PATTERN_COOBSERVATION.md"
+        "V6_BO/docs/validation/digital-twin-20261211/PATTERN_COOBSERVATION.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch16-20261212/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch16-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__tests__evolution-statistics.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__src__core__evolution-research-statistics.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-execution-source-20261212/advanced-portfolio-evidence.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__tests__strategy-comparison-protocol.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__src__core__strategy-portfolio-lab.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__tests__strategy-paper-intent-plan.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__src__core__strategy-paper-intent-plan.js.gz"
       ],
       "evidence": [
         "E-COOBSERVATION",
         "E-COOBSERVATION-ORACLE"
       ],
       "knownLimits": [
-        "原独立研究账户/组合模型可复用；集中/行业/风格/相关性/回撤须有相同口径持仓与可成交输入。",
-        "这是同一Tencent600000窗口逻辑交集，不是正式全策略共振/组合账户；未知不当fail，不能与不同warmup日期的单形态均值直接比优劣"
+        "各条件保留独立proofLimit及原失败/未知；合成check、冻结策略记录、虚拟时钟及纸面模型不冒真实推荐、真实净收益或真实消息收件。",
+        "未签全市场、全策略效果、全部未来信号/机会冲突或生产SLA；不据此签其他编号。"
       ],
-      "nextExecutable": "优先复用已核20组合/140状态/同600标签；正式策略独立性、更多策略及可成交组合需原版本/成熟冻结样本，不能为非零结果调门槛。",
+      "nextExecutable": "本编号自身已结案；复用原证据不重复运行，未来实际新缺陷仍归原owner按既有门禁处理。",
       "acceptanceConditions": [
         {
           "id": "34.a",
           "requirement": "多策略同时运行的组合效果",
-          "verification": "有限形态共观察已有实际统计；正式全策略条件未验收",
+          "verification": "已验收",
           "evidence": [
-            "E-COOBSERVATION"
-          ]
+            "E-COOBSERVATION",
+            "E-DTL-SIGNAL-PORTFOLIO-INHERITANCE"
+          ],
+          "proofLimit": "原CI3061/3062原fusionStudy消费四体系共同合成记录，40共同样本/8预设融合；8个不重叠日期纸面路径的等权敞口25%、成本拖累0.125%、净序列为原net/4，四单策略和融合均保。签该封存结果组合研究，不冒并发原eval、真实账户、全策略成熟或组合收益优胜。"
         },
         {
           "id": "34.b",
           "requirement": "分析风险集中",
-          "verification": "有限形态共观察已有实际统计；正式全策略条件未验收",
+          "verification": "已验收",
           "evidence": [
-            "E-COOBSERVATION"
-          ]
+            "E-COOBSERVATION",
+            "E-DTL-SIGNAL-PORTFOLIO-INHERITANCE"
+          ],
+          "proofLimit": "原CI228原previewPosition对同股first策略4000和second策略1000按费用后权益9995分别归属、和为总权重，未分类保留；已有同股资本集中暴露分析。仅隔离投影，不冒风格因子暴露、生产持仓或真实风险许可。"
         },
         {
           "id": "34.c",
           "requirement": "分析重复入选",
-          "verification": "有限形态共观察已有实际统计；正式全策略条件未验收",
+          "verification": "已验收",
           "evidence": [
-            "E-COOBSERVATION"
-          ]
+            "E-COOBSERVATION",
+            "E-DTL-SIGNAL-PORTFOLIO-INHERITANCE"
+          ],
+          "proofLimit": "原CI14354/14355真实旧账本与pair comparison共同已评估四格[1,1,1,1]、passOverlap0.333333、共同买入1；受阻时bothPass1保留而共同未买入1。签重复入选分析，不把重复信号当独立投票，unknown/未成交不填零收益。"
         },
         {
           "id": "34.d",
           "requirement": "分析机会冲突",
-          "verification": "有限形态共观察已有实际统计；正式全策略条件未验收",
+          "verification": "已验收",
           "evidence": [
-            "E-COOBSERVATION"
-          ]
+            "E-COOBSERVATION",
+            "E-DTL-SIGNAL-PORTFOLIO-INHERITANCE"
+          ],
+          "proofLimit": "原CI14439实际buildPaperIntentPlan对两体系同股同日pass只形成1意向，重复项保单股单日策略重叠上限拒绝；unknown/缺参考价另拒。签该机会重叠冲突研究，不冒全部机会冲突/真实下单。"
         }
       ],
-      "wholeItemAccepted": false
+      "wholeItemAccepted": true,
+      "priorMetadataAtNumberedCloseout20261212": {
+        "taskState": "执行中",
+        "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实；只连接原5形态已保存状态/600标签，无新策略或共振评分器",
+        "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；实际20双/三组合、140状态组及五期统计已完成且独立差异0：仅粘合+箱体6交集，同窗未额外过滤箱体，不能宣称提升",
+        "dataStatus": {
+          "status": "部分已定位；本条目标范围未核实",
+          "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+          "missing": [],
+          "blocksAll80": false
+        },
+        "knownLimits": [
+          "原独立研究账户/组合模型可复用；集中/行业/风格/相关性/回撤须有相同口径持仓与可成交输入。",
+          "这是同一Tencent600000窗口逻辑交集，不是正式全策略共振/组合账户；未知不当fail，不能与不同warmup日期的单形态均值直接比优劣"
+        ],
+        "nextExecutable": "优先复用已核20组合/140状态/同600标签；正式策略独立性、更多策略及可成交组合需原版本/成熟冻结样本，不能为非零结果调门槛。",
+        "continuationOwnerDependencies": null
+      }
     },
     {
       "id": 35,
@@ -5675,16 +5718,13 @@
       "originalNumber": "37",
       "title": "信号有效窗口",
       "owner": "DTL（隔离实验）",
-      "taskState": "执行中",
-      "engineeringStatus": "lifecycle的研究时钟first/confirm和原queue TTL已有控制",
-      "experimentStatus": "queue虚拟延迟实跑，真实生成→通知→失效完整窗口未证；37/38后批只从旧状态/旧600标签完成段首与连续50组，独立差异0，不是正式推荐/时效/长期阴跌实战；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果",
+      "taskState": "实际验收通过",
+      "engineeringStatus": "本批16按原文独立核证37.a,37.b,37.c,37.d,37.e,37.f；原已验收条件继承，不附加其他编号成熟前提。",
+      "experimentStatus": "仅继承准确e10原CI中的实际原consumer执行及封存字节；本批业务/实验/测试/checker全0，合成输入/时钟/纸面表现与真实市场/交易/通知严格区分。",
       "dataStatus": {
-        "status": "已有局部证据；完整目标缺少真实信号生成/确认/发送/失效原始时间",
-        "scope": "d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
-        "missing": [
-          "真实信号生成/确认/发送/失效原始时间",
-          "分钟级延迟与成交效果"
-        ],
+        "status": "本编号自身原条件证据已齐",
+        "scope": "限各条件proofLimit所绑定的原隔离合成业务/纸面路径；不是全市场/全部策略/生产效果认证",
+        "missing": [],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -5709,7 +5749,21 @@
         "V6_BO/docs/validation/digital-twin-20261211/REPEATED_PATTERN_WINDOW.md",
         "V6_BO/docs/validation/digital-twin-20261211/CACHE_LIFECYCLE_INHERITED.md",
         "V6_BO/docs/validation/digital-twin-20261211/cache-lifecycle-inherited.json",
-        "V6_BO/docs/validation/digital-twin-20261211/cache-lifecycle-inherited.py"
+        "V6_BO/docs/validation/digital-twin-20261211/cache-lifecycle-inherited.py",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch16-20261212/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch16-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__tests__task5-opportunity-discovery.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__tests__production-signal-evidence.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__tests__participation-plan-replay.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__tests__helpers__participation-plan-fixture.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__src__core__participation-plan-replay.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__tests__participation-push-integration.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__tests__participation-plan.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__src__core__participation-plan.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__tests__evolution-statistics.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__src__core__evolution-research-statistics.js.gz"
       ],
       "evidence": [
         "E-DATA",
@@ -5722,67 +5776,103 @@
         "E-CACHE-LIFECYCLE-DATA"
       ],
       "knownLimits": [
-        "日线不能还原盘中路径、竞价先后和通知时延；分钟/逐笔缺口只阻对应日内结论，不阻日线实验。",
-        "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。",
-        "原单股120日期/600五期标签仅复用；段首/连续50组为收件后未复权价变描述，非收益、独立样本、正式推荐或真实通知延迟。0/负值/窗口外标签保留，不认连续更有效。",
-        "固定e10治理cache3条/生命周期4条literal及适配器1文件wrapper原通过行，只读继承不新跑；7个Git文件非全闭包，未签全系统旧快照/信号不复活或真实通知。"
+        "各条件保留独立proofLimit及原失败/未知；合成check、冻结策略记录、虚拟时钟及纸面模型不冒真实推荐、真实净收益或真实消息收件。",
+        "未签全市场、全策略效果、全部未来信号/机会冲突或生产SLA；不据此签其他编号。"
       ],
-      "nextExecutable": "直接复用已完成50组描述，其他3零匹配形态不可比较连续价值；新正式时效/重复推荐评价须原冻结信号、通知时点及独立成熟路径，不重算旧分组。",
+      "nextExecutable": "本编号自身已结案；复用原证据不重复运行，未来实际新缺陷仍归原owner按既有门禁处理。",
       "acceptanceConditions": [
         {
           "id": "37.a",
           "requirement": "研究信号生成时点",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-DTL-SIGNAL-PORTFOLIO-INHERITANCE"
+          ],
+          "proofLimit": "原CI14545原首次发现保存date/研究clock/原规则；10638原logSignal第一daily记录不改、5000ms后新观察另存lineage；10641实际tick归档后才入队。签有限信号生成时点研究，原未知时钟不倒填，不冒真实当时获知或正式盘中认证。"
         },
         {
           "id": "37.b",
           "requirement": "研究信号确认时点",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-DTL-SIGNAL-PORTFOLIO-INHERITANCE"
+          ],
+          "proofLimit": "原CI14546 d1首次、同日重扫不确认，d2 shared rule进入focus且confirmedDate=d2、confirmationDelayMs86400000；9658原确认now后模型下一开now+60000才入场。签研究确认时点，显式合成/研究时钟不冒生产分钟数据或真实成交。"
         },
         {
           "id": "37.c",
           "requirement": "研究信号通知时点",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-DTL-SIGNAL-PORTFOLIO-INHERITANCE"
+          ],
+          "proofLimit": "原CI9684/9693实际runtime→pushAll→private queue/调度，初次1调用、5分钟新阶段仍1，满60分钟后2；gateway-accepted明确非receiver-confirmed。签原通知时点/冷却等待研究，不冒外部真实交付、生产分钟SLA。使用e10旧vm夹具，不把current helper变更冒旧执行。"
         },
         {
           "id": "37.d",
           "requirement": "研究信号失效时点",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-DTL-SIGNAL-PORTFOLIO-INHERITANCE"
+          ],
+          "proofLimit": "原CI9673原计划expiresAt边界、信号撤回/替代/换代均invalid，修复观察不能复活；原失效时点独立于刷新。签该有效窗研究，不作永久运行或所有信号周期保证。"
         },
         {
           "id": "37.e",
           "requirement": "分析延迟对研究结果影响",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-DTL-SIGNAL-PORTFOLIO-INHERITANCE"
+          ],
+          "proofLimit": "原CI9671同一原计划中quote/confirmation age15000ms仍ready；15001ms或3600000ms即使receivedAt刷新仍observe/degraded。签延迟对研究判定影响，不冒重采数据、收益或所有延迟成因。"
         },
         {
           "id": "37.f",
           "requirement": "分析延迟对模拟表现影响",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-DTL-SIGNAL-PORTFOLIO-INHERITANCE"
+          ],
+          "proofLimit": "原CI9659结构stop触发当日actualSale=false且T+1不可卖，延至now+86400000后开9.7且exit.price<stop、risk-triggered、netPnl<0。签该执行延迟/跳空对模拟表现影响，非净因果估计/真实收益/生产分钟SLA；原可知/特殊执行gap门禁保留。CI3069原15变体含delay1/2只辅助，不强造单一因果。"
         }
       ],
-      "wholeItemAccepted": false,
-      "continuationOwnerDependencies": []
+      "wholeItemAccepted": true,
+      "continuationOwnerDependencies": [],
+      "priorMetadataAtNumberedCloseout20261212": {
+        "taskState": "执行中",
+        "engineeringStatus": "lifecycle的研究时钟first/confirm和原queue TTL已有控制",
+        "experimentStatus": "queue虚拟延迟实跑，真实生成→通知→失效完整窗口未证；37/38后批只从旧状态/旧600标签完成段首与连续50组，独立差异0，不是正式推荐/时效/长期阴跌实战；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果",
+        "dataStatus": {
+          "status": "已有局部证据；完整目标缺少真实信号生成/确认/发送/失效原始时间",
+          "scope": "d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
+          "missing": [
+            "真实信号生成/确认/发送/失效原始时间",
+            "分钟级延迟与成交效果"
+          ],
+          "blocksAll80": false
+        },
+        "knownLimits": [
+          "日线不能还原盘中路径、竞价先后和通知时延；分钟/逐笔缺口只阻对应日内结论，不阻日线实验。",
+          "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。",
+          "原单股120日期/600五期标签仅复用；段首/连续50组为收件后未复权价变描述，非收益、独立样本、正式推荐或真实通知延迟。0/负值/窗口外标签保留，不认连续更有效。",
+          "固定e10治理cache3条/生命周期4条literal及适配器1文件wrapper原通过行，只读继承不新跑；7个Git文件非全闭包，未签全系统旧快照/信号不复活或真实通知。"
+        ],
+        "nextExecutable": "直接复用已完成50组描述，其他3零匹配形态不可比较连续价值；新正式时效/重复推荐评价须原冻结信号、通知时点及独立成熟路径，不重算旧分组。",
+        "continuationOwnerDependencies": []
+      }
     },
     {
       "id": 38,
       "originalNumber": "38",
       "title": "持续入选与重复推荐",
       "owner": "DTL（隔离实验）",
-      "taskState": "执行中",
-      "engineeringStatus": "按各自原文字及已有实际证据核证；本批11独立验收条件38.c，不附加其他编号的独立前提。",
-      "experimentStatus": "WEB箱体7匹配拆为4段起点与3连续，最长3；N/老鸭头无匹配，首次/连续效果无可评价样本；另两原生receipt240行实际完成：倍量0/59/61、粘合32/28/60，7段起点/25持续/最长9；独立复核600旧标签及30状态组差异0，不重算前三定义/新增标签；37/38后批只从旧状态/旧600标签完成段首与连续50组，独立差异0，不是正式推荐/时效/长期阴跌实战；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果",
+      "taskState": "实际验收通过",
+      "engineeringStatus": "本批16按原文独立核证38.b,38.d,38.e；原已验收条件继承，不附加其他编号成熟前提。",
+      "experimentStatus": "仅继承准确e10原CI中的实际原consumer执行及封存字节；本批业务/实验/测试/checker全0，合成输入/时钟/纸面表现与真实市场/交易/通知严格区分。",
       "dataStatus": {
-        "status": "三研究形态状态可描述；正式推荐序列未评价",
-        "scope": "同股同窗形态匹配，不是正式入选/推荐或共振增强",
-        "missing": [
-          "正式首次入选、持续观察、共振及真正新信号完整身份/分母未齐"
-        ],
+        "status": "本编号自身原条件证据已齐",
+        "scope": "限各条件proofLimit所绑定的原隔离合成业务/纸面路径；不是全市场/全部策略/生产效果认证",
+        "missing": [],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -5839,7 +5929,14 @@
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch11-20261212/README.md",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-execution-source-20261212/manifest.json",
-        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-execution-source-20261212/lifecycle-continuity-integrity.test.js.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-execution-source-20261212/lifecycle-continuity-integrity.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch16-20261212/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch16-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__tests__shortline-causal-analytics.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__shortline__backtest.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__tests__fayo-decision-model.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__src__core__decision-model.mjs.gz"
       ],
       "evidence": [
         "E-PATTERN-PUBLIC",
@@ -5860,13 +5957,10 @@
         "E-CACHE-LIFECYCLE-DATA"
       ],
       "knownLimits": [
-        "原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。",
-        "4段起点/3连续不是7独立前向样本或7次推荐；没有正式推荐去重、信号价值或共振增量结论。",
-        "两原生形态只取原receipt子条件；不消费整体策略verdict。强势趋势缺逐日历史名称/限幅身份，单项not-evaluable/null，其他可算研究继续",
-        "原单股120日期/600五期标签仅复用；段首/连续50组为收件后未复权价变描述，非收益、独立样本、正式推荐或真实通知延迟。0/负值/窗口外标签保留，不认连续更有效。",
-        "固定e10治理cache3条/生命周期4条literal及适配器1文件wrapper原通过行，只读继承不新跑；7个Git文件非全闭包，未签全系统旧快照/信号不复活或真实通知。"
+        "各条件保留独立proofLimit及原失败/未知；合成check、冻结策略记录、虚拟时钟及纸面模型不冒真实推荐、真实净收益或真实消息收件。",
+        "未签全市场、全策略效果、全部未来信号/机会冲突或生产SLA；不据此签其他编号。"
       ],
-      "nextExecutable": "直接复用已完成50组描述，其他3零匹配形态不可比较连续价值；新正式时效/重复推荐评价须原冻结信号、通知时点及独立成熟路径，不重算旧分组。",
+      "nextExecutable": "本编号自身已结案；复用原证据不重复运行，未来实际新缺陷仍归原owner按既有门禁处理。",
       "acceptanceConditions": [
         {
           "id": "38.a",
@@ -5884,15 +5978,16 @@
         {
           "id": "38.b",
           "requirement": "区分首次入选",
-          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-PATTERN-PUBLIC",
             "E-PATTERN-ORACLE",
             "E-PATTERN-PUBLICATION",
             "E-PATTERN-RUN",
-            "E-PATTERN-REPORT"
+            "E-PATTERN-REPORT",
+            "E-DTL-SIGNAL-PORTFOLIO-INHERITANCE"
           ],
-          "proofLimit": "只描述同股形态状态起点/连续，未评价正式推荐或真正新信号价值；7次匹配高度重叠。"
+          "proofLimit": "原CI13705实际原backtest.signals消费冻结checks A/B：d0 A首次，d1新增B而A suppressed.first=d0，d2无信号，d3 A依原cooldown再触。签有限原consumer首次入选区分，非technical lifecycle restart，合成checks不冒原生eval pass/真实推荐。"
         },
         {
           "id": "38.c",
@@ -5910,24 +6005,50 @@
         {
           "id": "38.d",
           "requirement": "区分共振增强",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-DTL-SIGNAL-PORTFOLIO-INHERITANCE"
+          ],
+          "proofLimit": "原CI4786/4787原decisionBoard对同日独立strategy去重4共振优先于99分单策略；sharedQuoteGroups保共享报价，代理/失败/未来/旧列表不增共振。签共振增强状态/排序区分，非独立事实认证或收益增强。"
         },
         {
           "id": "38.e",
           "requirement": "区分真正新信号",
-          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-PATTERN-PUBLIC",
             "E-PATTERN-ORACLE",
             "E-PATTERN-PUBLICATION",
             "E-PATTERN-RUN",
-            "E-PATTERN-REPORT"
+            "E-PATTERN-REPORT",
+            "E-DTL-SIGNAL-PORTFOLIO-INHERITANCE"
           ],
-          "proofLimit": "只描述同股形态状态起点/连续，未评价正式推荐或真正新信号价值；7次匹配高度重叠。"
+          "proofLimit": "原CI13705 d1实际仅新增原先未入选的B，原A被抑制且first锚定d0；未来K线更改不变cutoff；旧同A周期内持续和新B可区分，不靠进程重启或任意换ID。只签该冻结check→原signals合同，非真实推荐/原生allstrategy正选。"
         }
       ],
-      "wholeItemAccepted": false
+      "wholeItemAccepted": true,
+      "priorMetadataAtNumberedCloseout20261212": {
+        "taskState": "执行中",
+        "engineeringStatus": "按各自原文字及已有实际证据核证；本批11独立验收条件38.c，不附加其他编号的独立前提。",
+        "experimentStatus": "WEB箱体7匹配拆为4段起点与3连续，最长3；N/老鸭头无匹配，首次/连续效果无可评价样本；另两原生receipt240行实际完成：倍量0/59/61、粘合32/28/60，7段起点/25持续/最长9；独立复核600旧标签及30状态组差异0，不重算前三定义/新增标签；37/38后批只从旧状态/旧600标签完成段首与连续50组，独立差异0，不是正式推荐/时效/长期阴跌实战；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果",
+        "dataStatus": {
+          "status": "三研究形态状态可描述；正式推荐序列未评价",
+          "scope": "同股同窗形态匹配，不是正式入选/推荐或共振增强",
+          "missing": [
+            "正式首次入选、持续观察、共振及真正新信号完整身份/分母未齐"
+          ],
+          "blocksAll80": false
+        },
+        "knownLimits": [
+          "原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。",
+          "4段起点/3连续不是7独立前向样本或7次推荐；没有正式推荐去重、信号价值或共振增量结论。",
+          "两原生形态只取原receipt子条件；不消费整体策略verdict。强势趋势缺逐日历史名称/限幅身份，单项not-evaluable/null，其他可算研究继续",
+          "原单股120日期/600五期标签仅复用；段首/连续50组为收件后未复权价变描述，非收益、独立样本、正式推荐或真实通知延迟。0/负值/窗口外标签保留，不认连续更有效。",
+          "固定e10治理cache3条/生命周期4条literal及适配器1文件wrapper原通过行，只读继承不新跑；7个Git文件非全闭包，未签全系统旧快照/信号不复活或真实通知。"
+        ],
+        "nextExecutable": "直接复用已完成50组描述，其他3零匹配形态不可比较连续价值；新正式时效/重复推荐评价须原冻结信号、通知时点及独立成熟路径，不重算旧分组。",
+        "continuationOwnerDependencies": null
+      }
     },
     {
       "id": 39,
@@ -5935,8 +6056,8 @@
       "title": "风险退出实验",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "按各自原文字及已有实际证据核证；本批11独立验收条件39.b,39.d,39.e，不附加其他编号的独立前提。",
-      "experimentStatus": "native仅固定session退出，fee边界保仓/旧ledger Error，非全部技术/板块退出",
+      "engineeringStatus": "本批16按原文独立核证39.c；原已验收条件继承，不附加其他编号成熟前提。",
+      "experimentStatus": "native仅固定session退出，fee边界保仓/旧ledger Error，非全部技术/板块退出；第16批只签原结构stop破线退出研究39.c，39.a信号失效退出审查传递尚无直接结果。",
       "dataStatus": {
         "status": "已有局部证据；完整目标缺少真实失效/技术/板块退出证据与成熟路径、实际可成交数据",
         "scope": "d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
@@ -5970,7 +6091,15 @@
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/c-crowding-exit-research.test.js.gz",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch11-20261212/audit.json",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch11-20261212/README.md",
-        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-execution-source-20261212/manifest.json"
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-execution-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch16-20261212/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch16-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__tests__participation-plan.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__tests__participation-plan-replay.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__tests__helpers__participation-plan-fixture.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__src__core__participation-plan.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__src__core__participation-plan-replay.js.gz"
       ],
       "evidence": [
         "E-DTL-52",
@@ -6016,8 +6145,11 @@
         {
           "id": "39.c",
           "requirement": "研究技术破坏退出条件",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-DTL-SIGNAL-PORTFOLIO-INHERITANCE"
+          ],
+          "proofLimit": "原CI9668/9659同一原结构计划从封存OHLC支撑/波动计算stop，破线记录condition-triggered但actualSale=false，T+1及后开/gap/费用约束保留，次日模型退出。签该技术破坏退出条件研究，不冒全技术形态/真实成交或已实现收益。"
         },
         {
           "id": "39.d",
@@ -10096,15 +10228,13 @@
       "originalNumber": "68",
       "title": "存储异常实验",
       "owner": "DTL（隔离实验）",
-      "taskState": "执行中",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎；本轮候选：原三JSON30MiB入口复用有界读取器，archive在显式256MiB内按同次raw校验/解析/重放，ops取同次已验report；旧17失败保留、修后61与原ops13分组通过，默认共享64MiB/脚本10MiB及CLI默认无完整report不变。；原ops启动hint已最小复用共享64MiB有界/严格UTF-8读者，旧2负控失败→新9及原ops13通过；新组合准确门禁待。；本批仅按各自原文字继承验收68.e,68.f，不追加其他编号条件。",
-      "experimentStatus": "复用真实内核/dev/full ENOSPC拒写、mock EIO、SIGKILL临时半写、内核guard竞争保存及备份/恢复保护原CI断言；本轮无存储故障重跑；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。",
+      "taskState": "实际验收通过",
+      "engineeringStatus": "本批16按原文独立核证68.g；原已验收条件继承，不附加其他编号成熟前提。",
+      "experimentStatus": "仅继承准确e10原CI中的实际原consumer执行及封存字节；本批业务/实验/测试/checker全0，合成输入/时钟/纸面表现与真实市场/交易/通知严格区分。",
       "dataStatus": {
-        "status": "限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围",
-        "scope": "精确e10原测试与server/core源码及通过行已绑定；ENOSPC仅临时tmp设备拒写，不是填满真实卷；原1688源/1684私有副本绑定，非最新生产版本或真实行情。",
-        "missing": [
-          "原始信号全链保护、所有文件系统及复合存储故障未完整覆盖"
-        ],
+        "status": "本编号自身原条件证据已齐",
+        "scope": "限各条件proofLimit所绑定的原隔离合成业务/纸面路径；不是全市场/全部策略/生产效果认证",
+        "missing": [],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -10176,7 +10306,12 @@
         "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/capacity43-guard.receipt.json.gz",
         "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/provider44-before.stdout.log.gz",
         "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/resume40-tests.receipt.json.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/provider44-before.stderr.log.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/provider44-before.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch16-20261212/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch16-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__tests__production-signal-evidence.test.js.gz"
       ],
       "evidence": [
         "E-DTL-52",
@@ -10189,12 +10324,11 @@
         "E-ARCHIVE-CAPTURE-LOGS"
       ],
       "knownLimits": [
-        "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。",
-        "继承包固定e10源码与原CI通过行，证明限原临时合成夹具；不代真实生产恢复/所有信号保护/全环境或复合故障，A/C原owner保留。",
-        "已有精确/dev/full真实内核ENOSPC、EIO、临时半写、竞争guard、备份变化/恢复失败控制；ENOSPC只证明临时原子写失败保全，未填满真实卷。原始信号全链保护、所有文件系统与多故障组合仍未覆盖。",
-        "256MiB逐payload不是进程RSS/总归档预算；测试为小合成档案与预分配注入，不证明实际256MiB承载。旧operations-status hint无界读取不在本修复范围。"
+        "各条件保留独立proofLimit及原失败/未知；合成check、冻结策略记录、虚拟时钟及纸面模型不冒真实推荐、真实净收益或真实消息收件。",
+        "未签全市场、全策略效果、全部未来信号/机会冲突或生产SLA；不据此签其他编号。",
+        "68.g仅同进程内存首信号在实际归档接口拒绝下内容保护；first unavailable且diskfiles0，不认证已上盘/重启恢复/Cloud持久保留。"
       ],
-      "nextExecutable": "复用本次真实重叠与旧失败，不重跑同组；对本原条款尚未覆盖的行情/扫描/学习/通知/源失效等实际接口明确范围后补证，不把本三路径扩签全系统。",
+      "nextExecutable": "本编号自身已结案；复用原证据不重复运行，未来实际新缺陷仍归原owner按既有门禁处理。",
       "acceptanceConditions": [
         {
           "id": "68.a",
@@ -10259,11 +10393,35 @@
         {
           "id": "68.g",
           "requirement": "验证原始信号受到保护",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-DTL-SIGNAL-PORTFOLIO-INHERITANCE"
+          ],
+          "proofLimit": "原e10 CI10644实际0755 archive目录被拒，first evidenceArchiveStatus unavailable且diskfiles0；第二次同股同类12/80 logSignal后S.learn首个原始信号完整JSON逐字不变，600KiB超限归档也signalId null/unavailable。只签本组同进程内存原始信号内容保护及保存失败显式，不冒首信号上盘/重启恢复/Cloud持久保留或07.e。"
         }
       ],
-      "wholeItemAccepted": false
+      "wholeItemAccepted": true,
+      "priorMetadataAtNumberedCloseout20261212": {
+        "taskState": "执行中",
+        "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎；本轮候选：原三JSON30MiB入口复用有界读取器，archive在显式256MiB内按同次raw校验/解析/重放，ops取同次已验report；旧17失败保留、修后61与原ops13分组通过，默认共享64MiB/脚本10MiB及CLI默认无完整report不变。；原ops启动hint已最小复用共享64MiB有界/严格UTF-8读者，旧2负控失败→新9及原ops13通过；新组合准确门禁待。；本批仅按各自原文字继承验收68.e,68.f，不追加其他编号条件。",
+        "experimentStatus": "复用真实内核/dev/full ENOSPC拒写、mock EIO、SIGKILL临时半写、内核guard竞争保存及备份/恢复保护原CI断言；本轮无存储故障重跑；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。",
+        "dataStatus": {
+          "status": "限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围",
+          "scope": "精确e10原测试与server/core源码及通过行已绑定；ENOSPC仅临时tmp设备拒写，不是填满真实卷；原1688源/1684私有副本绑定，非最新生产版本或真实行情。",
+          "missing": [
+            "原始信号全链保护、所有文件系统及复合存储故障未完整覆盖"
+          ],
+          "blocksAll80": false
+        },
+        "knownLimits": [
+          "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。",
+          "继承包固定e10源码与原CI通过行，证明限原临时合成夹具；不代真实生产恢复/所有信号保护/全环境或复合故障，A/C原owner保留。",
+          "已有精确/dev/full真实内核ENOSPC、EIO、临时半写、竞争guard、备份变化/恢复失败控制；ENOSPC只证明临时原子写失败保全，未填满真实卷。原始信号全链保护、所有文件系统与多故障组合仍未覆盖。",
+          "256MiB逐payload不是进程RSS/总归档预算；测试为小合成档案与预分配注入，不证明实际256MiB承载。旧operations-status hint无界读取不在本修复范围。"
+        ],
+        "nextExecutable": "复用本次真实重叠与旧失败，不重跑同组；对本原条款尚未覆盖的行情/扫描/学习/通知/源失效等实际接口明确范围后补证，不把本三路径扩签全系统。",
+        "continuationOwnerDependencies": null
+      }
     },
     {
       "id": 69,
@@ -17510,8 +17668,8 @@
     ],
     "newWholeOrConditionAcceptances": 0,
     "catalogBefore": 111,
-    "catalogAfter": 143,
-    "newCatalogReferences": 32,
+    "catalogAfter": 144,
+    "newCatalogReferences": 33,
     "newPhysicalResearchOrStandaloneReportFiles": 0,
     "bindings": [
       {
@@ -17546,18 +17704,24 @@
       }
     ],
     "assetPathsBefore": 331,
-    "assetPathsAfter": 398,
+    "assetPathsAfter": 418,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 111,
       "catalogAfter": 134,
       "newCatalogReferences": 23
     },
-    "catalogCountMaintenance": "第15批追加2证据引用及指定历史源码/原CI摘录/中文/audit路径；旧第14批计数保留，不增加实际市场样本或重写旧运行。",
+    "catalogCountMaintenance": "第16批增加1个准确旧CI证据引用及必要指定源快照路径；按新唯一路径增量维护，旧第15批计数保留；无本批业务/实验/测试/checker。",
     "priorCatalogCountsAtNumbered15": {
       "catalogBefore": 111,
       "catalogAfter": 141,
       "newCatalogReferences": 30,
       "assetPathsAfter": 374
+    },
+    "priorCatalogCountsAtNumbered16": {
+      "catalogBefore": 111,
+      "catalogAfter": 143,
+      "newCatalogReferences": 32,
+      "assetPathsAfter": 398
     }
   },
   "currentContinuation20261212": {
@@ -18202,6 +18366,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/audit.json",
       "sha256": "9153247d3a7d12f193bbf4117ef8bb1995edc415846127cd13d8ec3d33fb8282",
       "newConditionCount": 10
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch16-20261212/audit.json",
+      "sha256": "a02bf81e11d6351f95160d8486ba247e82c458ef59488a5ea6e507b0ebb54740",
+      "newConditionCount": 15
     }
   ]
 }
