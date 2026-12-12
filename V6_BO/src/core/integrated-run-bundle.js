@@ -88,6 +88,7 @@ function verifyBundle(directory,{replay=false}={}){
   const regenerated=runUnifiedStrategyProject(history,{snapshots,pythonEvidence,pythonExecution:manifest.pythonExecution||undefined,splitDay:history.splitDay});
   if(json(regenerated)!==json(report))throw Error('报告无法从已归档输入确定性重放');
  }
- return {verified:true,replayed:replay,runId:id,gate:report.gate};
+ return {verified:true,replayed:replay,runId:id,gate:report.gate,
+  inputIdentity:{files:structuredClone(manifest.files),pythonExecutionPresent:manifest.pythonExecution!=null,pythonScriptSha256:manifest.pythonExecution?.scriptSha256??null}};
 }
 module.exports={makeBundle,verifyBundle};

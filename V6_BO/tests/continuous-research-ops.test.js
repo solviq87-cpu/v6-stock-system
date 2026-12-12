@@ -106,7 +106,7 @@ test('经过原档案重放的重启无需再次makeBundle，状态篡改不能�
   assert.equal(reuse.summary.runId,first.summary.runId);
   const statusFile=path.join(f.outputRoot,'operations-status.json'),status=JSON.parse(fs.readFileSync(statusFile));
   status.inputFingerprint='0'.repeat(64);fs.writeFileSync(statusFile,JSON.stringify(status));
-  const checked=fresh(f).runOnce();assert.equal(checked.reused,true);assert.equal(calls,2);
+  const checked=fresh(f).runOnce();assert.equal(checked.reused,true);assert.equal(calls,1,'status hash is ignored; original bundle inputs were bound');
  }finally{bundle.makeBundle=original;delete require.cache[modulePath];}
 });
 
@@ -117,4 +117,16 @@ test('监控启动后程序文件变化要求重启，不能继续沿旧模块�
  try{assert.match(ops.runOnce().error,/程序文件已变化.*重启/);}
  finally{fs.readSync=original;}
  assert.ok(changed>0);assert.equal(ops.status().successfulRuns,0);assert.equal(ops.status().lastSummary,null);
+});
+
+
+test('伪造状态hash不能让旧报告冒充新输入，必须比较原bundle各实际输入',t=>{
+ const f=setup(t),first=makeOperations(f).runOnce(),statusFile=path.join(f.outputRoot,'operations-status.json');
+ const original=JSON.parse(fs.readFileSync(statusFile)),changed=structuredClone(history);
+ changed.stocks[0].bars.at(-1).close+=.01;fs.writeFileSync(f.historyPath,JSON.stringify(changed));
+ const crypto=require('node:crypto'),sha=x=>crypto.createHash('sha256').update(x).digest('hex');
+ original.inputFingerprint=sha('implementation:'+original.implementationFingerprint+'|historyPath:'+sha(fs.readFileSync(f.historyPath)));
+ fs.writeFileSync(statusFile,JSON.stringify(original));
+ const resumed=makeOperations(f).runOnce();assert.equal(resumed.updated,true);
+ assert.notEqual(resumed.summary.runId,first.summary.runId);
 });

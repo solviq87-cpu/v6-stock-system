@@ -3,6 +3,7 @@
 // unadjusted bars. Reuses original predicates, never calls a strategy scanner,
 // account writer, provider, notifier, model trainer or optimizer.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const {execFileSync}=require('node:child_process');
 const {readBoundedJsonEvidence}=require('../../../src/core/bounded-evidence-json');
 const {privateRoot}=require('../../../src/core/research-workspace-store');
 const {createTechnicalPatternWindow}=require('../../../src/core/native-technical-pattern-evidence');
@@ -12,6 +13,16 @@ const {evaluateOne,DEFAULTS}=require('../../../myrules');
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 const H=[1,3,5,10,20];
 const ids=['research/n-reversal','research/web-box-break-close','research/old-duck-head','fourteen/ma-glue-break','fourteen/volume-left-peak'];
+function validateSourceCommit(sourceCommit){
+ const root=path.resolve(__dirname,'../../../..'),driver=path.relative(root,__filename).split(path.sep).join('/');
+ if(!/^[a-f0-9]{40}$/.test(sourceCommit||''))throw Error('源码commit必须是真实完整Git对象');
+ try{
+  const resolved=execFileSync('git',['rev-parse','--verify',sourceCommit+'^{commit}'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();
+  const original=execFileSync('git',['show',sourceCommit+':'+driver],{cwd:root,maxBuffer:1024*1024,stdio:['ignore','pipe','ignore']});
+  if(resolved!==sourceCommit||sha(original)!==sha(fs.readFileSync(__filename)))throw Error('mismatch');
+ }catch{throw Error('源码commit不存在或驱动字节不匹配，禁止登记伪造身份');}
+ return sourceCommit;
+}
 function distribution(xs){
  const v=[...xs].sort((a,b)=>a-b),n=v.length;
  return {n,up:v.filter(x=>x>0).length,down:v.filter(x=>x<0).length,flat:v.filter(x=>x===0).length,
@@ -20,6 +31,7 @@ function distribution(xs){
 }
 function main([input,output,sourceCommit]){
  if(!input||!output||!/^[a-f0-9]{40}$/.test(sourceCommit||''))throw Error('用法: node daily-archive-study.cjs 私有采集回执.json 新私有输出目录 固定源码commit');
+ validateSourceCommit(sourceCommit);
  const receipt=readBoundedJsonEvidence(input,{maxBytes:30*1024*1024}),d=receipt.data;
  if(d.status!=='observed-unverified'||d.researchOnly!==true||d.canTrade!==false||d.canNotify!==false||d.priceBasis!=='unadjusted'||
   !['tencent','eastmoney','sina'].includes(d.provider)||!/^\d{6}$/.test(d.stock?.symbol)||!Number.isSafeInteger(d.retrievedAt)||d.retrievedAt>Date.now())throw Error('需要原隔离采集回执，禁止伪造来源或时点');
@@ -74,4 +86,4 @@ function main([input,output,sourceCommit]){
  save('README.md',md);console.log(JSON.stringify({output:path.basename(root),aggregate,counts:summaries.map(s=>({id:s.id,...s.counts})),canTrade:false,canNotify:false}));return result;
 }
 if(require.main===module)try{main(process.argv.slice(2));}catch(e){console.error(e.message);process.exitCode=1;}
-module.exports={main,distribution};
+module.exports={main,distribution,validateSourceCommit};

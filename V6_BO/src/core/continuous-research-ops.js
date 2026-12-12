@@ -61,11 +61,13 @@ function makeOperations({historyPath,outputRoot,snapshotsPath,evidencePath,pytho
     // Prior file is only a hint, never evidence of success until archive replay succeeds.
     if(prior.lastSummary?.runId&&/^[a-f0-9]{24}$/.test(prior.lastSummary.runId)){
      const dir=path.join(inputs.outputRoot,prior.lastSummary.runId);
-     verifyBundle(dir,{replay:true});const report=JSON.parse(fs.readFileSync(path.join(dir,'report.json'),'utf8'));
+     const verification=verifyBundle(dir,{replay:true});const report=JSON.parse(fs.readFileSync(path.join(dir,'report.json'),'utf8'));
      lastSummary=summarizeRun(report,{runId:prior.lastSummary.runId,replayed:true,reused:true});lastSuccess=prior.lastSuccess;
-     // A status hint never authorizes reuse: the original archive replay above
-     // must succeed, and the current bytes + program identity must still match.
-     if(prior.implementationFingerprint===implementationFingerprint&&prior.inputFingerprint===sourceFingerprint())lastFingerprint=prior.inputFingerprint;
+     // Ignore the status file's self-declared input fingerprint. Bind each
+     // current input to the ORIGINAL verified bundle, after replay with the
+     // current program, before suppressing any work after restart.
+     const bound=inputsMatchBundle(verification.inputIdentity);
+     if(bound!==null&&sourceFingerprint()===bound)lastFingerprint=bound;
     }
    }
   }catch{/* Invalid, missing or tampered metadata cannot authorize any run. */}
@@ -84,6 +86,27 @@ function makeOperations({historyPath,outputRoot,snapshotsPath,evidencePath,pytho
   }
   return sha(parts.join('|'));
  }
+ function inputsMatchBundle(identity){
+  if(!identity||Boolean(inputs.pythonScript)!==identity.pythonExecutionPresent)return null;
+  const parts=['implementation:'+implementationFingerprint];
+  for(const [key,name]of [['historyPath','history.json'],['snapshotsPath','snapshots.json'],['evidencePath','python-evidence.json']]){
+   if(key==='evidencePath'&&inputs.pythonScript)continue;
+   let value={};
+   if(inputs[key]){
+    const {raw}=readBoundedEvidenceBytes(safeRegular(inputs[key]),{maxBytes:maxInputBytes});
+    const text=raw.toString('utf8');if(!Buffer.from(text,'utf8').equals(raw))return null;
+    value=JSON.parse(text);parts.push(`${key}:${sha(raw)}`);
+   }
+   if(sha(JSON.stringify(value,null,2)+'\n')!==identity.files?.[name]?.sha256)return null;
+  }
+  if(inputs.pythonScript){
+   const {raw}=readBoundedEvidenceBytes(safeRegular(inputs.pythonScript),{maxBytes:Math.min(maxInputBytes,10*1024*1024)});
+   if(sha(raw)!==identity.pythonScriptSha256)return null;
+   parts.push(`pythonScript:${sha(raw)}`);
+  }
+  return sha(parts.join('|'));
+ }
+
  function runOnce(){
   if(running)return {updated:false,reason:'busy'};
   running=true;attempts++;lastCheck=new Date().toISOString();
