@@ -1,0 +1,9 @@
+function sendResultUnknown(info) {
+  const s = String(info || '');
+  if (/送达结果未知/.test(s)) return true;
+  if (!s) return false;                                                    // 没信息就当确认失败
+  if (/超时|timeout|ETIMEDOUT|ESOCKETTIMEDOUT|未回调/i.test(s)) return true;
+  if (/ECONNRESET|ECONNABORTED|EPIPE|socket hang up|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH|ECONNREFUSED/i.test(s)) return true;
+  if (/网络异常|请求失败|Premature|aborted/i.test(s)) return true;
+  return false;   // 其余（code=9499 限频、code=xxxx 业务错误）= 明确拒绝，确认没送到，可以补推
+}

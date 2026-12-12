@@ -1,0 +1,1306 @@
+{
+  "schemaVersion": 1,
+  "status": "frozen-preparation-awaiting-root-next-static-review-no-business-run",
+  "originalItems": 80,
+  "originalConditions": 452,
+  "originalConditionIds": [
+    "24.a",
+    "24.c",
+    "24.d",
+    "24.f",
+    "24.h",
+    "24.j"
+  ],
+  "sourceBase": "596b33a71344362908611733ed8634724cfdefce",
+  "sources": [
+    {
+      "path": "V6_BO/analysis.js",
+      "bytes": 128435,
+      "sha256": "31cbd2f7d8d3d8cd95dbe626348270acbf9712fb134daa0de6bba16bebb68e72",
+      "gitBlob": "46ed94c9026ac830ab5ef2c51c3d91dc9f7a0d02"
+    },
+    {
+      "path": "V6_BO/bazi.js",
+      "bytes": 26437,
+      "sha256": "cc4b8b5f4946fefe2615e098fb968f72c4a9ecdd7c8aac8228eb9fdeb5a2882c",
+      "gitBlob": "0af1643bafc710ba0663b4fc0bc0a75f748a910b"
+    },
+    {
+      "path": "V6_BO/config/data-source-catalog.json",
+      "bytes": 2109,
+      "sha256": "9db5b9e7e489e5d7e88832b9685a52d4c7e042cd2ba2ae125d74ecdec9cdb5c9",
+      "gitBlob": "33817eaee4ef039127b9624bbbc9ac9d3e74802d"
+    },
+    {
+      "path": "V6_BO/config/research-calendar-2026.json",
+      "bytes": 30639,
+      "sha256": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+      "gitBlob": "3488d66ab4835ca0c02aa5c2c4d35d9fc2afda2b"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-netns.py",
+      "bytes": 1132,
+      "sha256": "768deab6316dee151a2111275f833f45dced95da52da272ca74e94c4a18ba908",
+      "gitBlob": "7c7acdff0109e5c6175cd3ace2f0b94251873afa"
+    },
+    {
+      "path": "V6_BO/em.js",
+      "bytes": 135455,
+      "sha256": "68b89d1565a2ca2485c30ff24d13c86f63446c0ca31a914e89257e3ee0dff065",
+      "gitBlob": "7bb819687557f0b86978322f86c1b5150416e906"
+    },
+    {
+      "path": "V6_BO/feishuq.js",
+      "bytes": 11984,
+      "sha256": "17e8f63f28fcf4fc8a9f8445c1b08f8fd4cbe818ccf760ce4620237c385c3c8d",
+      "gitBlob": "25e3a15222f8db0b41a75ffdda293242c990603a"
+    },
+    {
+      "path": "V6_BO/myrules.js",
+      "bytes": 19627,
+      "sha256": "d5a6516d64821bc258e69800a4fb04ab3a7c410db1f9afb404d91e68720a2528",
+      "gitBlob": "a38e642b0e46eb4046c3cb98712bf9153d98eb1c"
+    },
+    {
+      "path": "V6_BO/server.js",
+      "bytes": 2076333,
+      "sha256": "41345739f3acdc399df4482b236a97ca541a7bf8b0e88b648582829fe7909533",
+      "gitBlob": "99041106052a4d886a04c570b8456e54fcf32f64"
+    },
+    {
+      "path": "V6_BO/src/core/a-share-calendar.js",
+      "bytes": 5416,
+      "sha256": "10ada82f03f7703f9d152ebaedd7fc05e7da508469d01bdd9e625a1c38135a10",
+      "gitBlob": "b38cfc0c389861411bf139f7e43680bb26007533"
+    },
+    {
+      "path": "V6_BO/src/core/a-share-price-limit.js",
+      "bytes": 5134,
+      "sha256": "b278889dd40abfa1d5988bbb343c50466668c2ddc27b4c71079df24df6af1dfc",
+      "gitBlob": "078c97faf0fe0e3750044b91c4d66a863496b66c"
+    },
+    {
+      "path": "V6_BO/src/core/account-process-lock.js",
+      "bytes": 2543,
+      "sha256": "a23e77b6ba8d7152dc64314b4439e69fe1576f670ea6a06f74d2bf3aff96bb29",
+      "gitBlob": "c7fd2763d039925edaeaaf57ffd3aa927269c191"
+    },
+    {
+      "path": "V6_BO/src/core/account-reconciliation.js",
+      "bytes": 766,
+      "sha256": "31ae861a26b5b9faef15e846b2a8e3c8144a703ce6ac67647ab0d01b2b8dcbc7",
+      "gitBlob": "758da5ad9c9f1ea47aaf355bb3290c3794a1e145"
+    },
+    {
+      "path": "V6_BO/src/core/account-safety-state.js",
+      "bytes": 16506,
+      "sha256": "d34545d2259f30a6523959da0ee100d6cd0e84a79f74f079310a5e3774597c42",
+      "gitBlob": "15f185cca5a4afb388d0a426b6f0fce70410bb91"
+    },
+    {
+      "path": "V6_BO/src/core/adaptive-market-lab.js",
+      "bytes": 23200,
+      "sha256": "c3425ae833c1bfadd38e10f6e87f4afa8d4b0f9d2a79fd866cc4fbabbebe8935",
+      "gitBlob": "ec965df809c7866897eb54f1d1127355d5f598c2"
+    },
+    {
+      "path": "V6_BO/src/core/bounded-evidence-json.js",
+      "bytes": 3927,
+      "sha256": "259dc5781b56c86637c76b5968349e63ad63828ccaa9f76559821cbe8ae25681",
+      "gitBlob": "a646e8ca294934662ac7346fb654df3418ce3b88"
+    },
+    {
+      "path": "V6_BO/src/core/common-entry-risk.js",
+      "bytes": 5745,
+      "sha256": "a253e77ecf96ea2fb1fafa3548630108741040fb9d617fea8e323c2a85094036",
+      "gitBlob": "23a6108d6d60c556a808d4001f19dfbf1385bc84"
+    },
+    {
+      "path": "V6_BO/src/core/confirmed-position-projection.js",
+      "bytes": 16629,
+      "sha256": "2d1709e25415bcab7c1e8cf152f138fa057e47257c8c462944f213be8a112560",
+      "gitBlob": "f7127ee1ca1dfa00138ced32d6ff1d33c3ecdef2"
+    },
+    {
+      "path": "V6_BO/src/core/corporate-actions.js",
+      "bytes": 2236,
+      "sha256": "18665555895f07518726cfbeb72ca7c5bab547275062690c26881c72907a0c25",
+      "gitBlob": "c6d666e79f869b572cb5afa34acf76038199966a"
+    },
+    {
+      "path": "V6_BO/src/core/corporate-settlements.js",
+      "bytes": 9847,
+      "sha256": "63206b52ff2b8d9e2b310c0cc3399f9ebad11391685f05479f36ed798ca4ada1",
+      "gitBlob": "3b1992173780d6d260fac94f5705a7aa4987f07e"
+    },
+    {
+      "path": "V6_BO/src/core/daily-pick-review.js",
+      "bytes": 30822,
+      "sha256": "7b9c896ad07f35a23efe8df27f57a5a62117535b36b4ab4d354f5c28a3fa1028",
+      "gitBlob": "98a1ac25b327dc296bcb176daaaadd4c6a0e13a0"
+    },
+    {
+      "path": "V6_BO/src/core/daily-trade-review.js",
+      "bytes": 8234,
+      "sha256": "39da8ac8b492ce12e1ae28865f21c9a7dd08c9e4921e446063d301114d496196",
+      "gitBlob": "0f860d136a7f084e861dc938c2da87f5bad693e3"
+    },
+    {
+      "path": "V6_BO/src/core/daily-turnover-sanity.js",
+      "bytes": 1392,
+      "sha256": "1cc58d39ad9dbe1cc1c29942708cd89b9e5e1ef5dc0f599bce6f01c3be1e37f2",
+      "gitBlob": "8ac3571b4fed412600d8e77985330b0e888b7888"
+    },
+    {
+      "path": "V6_BO/src/core/data-source-lineage.js",
+      "bytes": 7104,
+      "sha256": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+      "gitBlob": "00140268194bbb909fddb87a87f691cbaedbd50e"
+    },
+    {
+      "path": "V6_BO/src/core/discovery-rule-facts.js",
+      "bytes": 2456,
+      "sha256": "e9c8d6e00f7cb0af3e621398536081e6e85e847d8a93209dc8d1043d752a4ee8",
+      "gitBlob": "4e9056ee9dd2bd5c473f8d302b16dcfd1b02c53c"
+    },
+    {
+      "path": "V6_BO/src/core/dtl-experiment-failure.js",
+      "bytes": 12735,
+      "sha256": "7ecdc181a0ca14003ff13ddcdec1d0cd763183c84b716c4edefda3f9cb812a38",
+      "gitBlob": "2c6a21cb33512c2a99a1595c2b149fac6d5b82f9"
+    },
+    {
+      "path": "V6_BO/src/core/ecb-fx-daily.js",
+      "bytes": 9882,
+      "sha256": "02fe8e06f2ebb7555de16d84d0878dfea194b232730c0b2249279f2872160cbf",
+      "gitBlob": "e625a28b14ce79f72a25640aa85d80546812814f"
+    },
+    {
+      "path": "V6_BO/src/core/eia-spot-daily.js",
+      "bytes": 9274,
+      "sha256": "e2106f1bf42ed9adec67c7b32e736dc2d7bc1806a0a1768cd1f439331186824c",
+      "gitBlob": "c65c132032f5264ac613b9d1b41407d27e1d99f5"
+    },
+    {
+      "path": "V6_BO/src/core/execution-risk.js",
+      "bytes": 1685,
+      "sha256": "7b887aa586fcfa71a7688f9a2b46ede541abb19e1ee8a1e1a10843cd1a3adb51",
+      "gitBlob": "a7027f8ae0d1c0b1481dc8e5cfae0c3bcb22aed2"
+    },
+    {
+      "path": "V6_BO/src/core/expectation-gap-replay.js",
+      "bytes": 5772,
+      "sha256": "ba06b9c6be8118cd4f3d4804058076936909c8cd3ca5fbc0c874ed96e9a03be0",
+      "gitBlob": "29a2609bf453bef9e1e536c5cd9bb322338199ef"
+    },
+    {
+      "path": "V6_BO/src/core/factor-model-comparison.js",
+      "bytes": 15206,
+      "sha256": "f7016604f8b90d245f76542cb7b0d95f78a00961cd495d35ba0e260cc10389ff",
+      "gitBlob": "b6e9825df4ac2ba2d46c092569b2f091bf75b26a"
+    },
+    {
+      "path": "V6_BO/src/core/fayo-final-model-review.js",
+      "bytes": 13615,
+      "sha256": "8f92a66ab460c5fd8be94241bd5ff7e29fc4364202e7d888c26e23f3820b9bfa",
+      "gitBlob": "ce5b59a964c67ce684b023113279a3e6ae80df05"
+    },
+    {
+      "path": "V6_BO/src/core/fayo-institutional-review.js",
+      "bytes": 8534,
+      "sha256": "583ab3e3b530b6ab4336392b749e612d1fbcc7cd877a77a2c25641f989b69343",
+      "gitBlob": "dd40becb53035daaf63d9a5da74b3d34a21c9006"
+    },
+    {
+      "path": "V6_BO/src/core/fayo-model-evidence-audit.js",
+      "bytes": 12438,
+      "sha256": "1e0b797c8d700ee01e813c4f8a8a53a287e67b7dbb21dfe3b76420d98809b557",
+      "gitBlob": "98aae9498cfc09aa9e1aedf134f1f52efba10cd7"
+    },
+    {
+      "path": "V6_BO/src/core/forward-rule-audit.js",
+      "bytes": 6703,
+      "sha256": "b0dad1f6dadfc0cc1d93e9485b90f3b8648ef31276cacb8e07c7f83a1c848a2f",
+      "gitBlob": "b61640005bd105b5bc6ebe3b10d25be07ad44d12"
+    },
+    {
+      "path": "V6_BO/src/core/forward-signal-observer.js",
+      "bytes": 7773,
+      "sha256": "bb1d0b8bfebec9b9effd65e9f4093041ec27d3c3d43ffd9d14b03fad54170cc6",
+      "gitBlob": "08389d09e8190e5c449ddcf15a1730f8807daffb"
+    },
+    {
+      "path": "V6_BO/src/core/forward-tracking-store.js",
+      "bytes": 12856,
+      "sha256": "46f1a88aa1822681c1c673ceb622baa32125952908aff36f22e33f5d1217cffc",
+      "gitBlob": "daed89cd4f07a7cb3ebab76830db2ae21d5ff65e"
+    },
+    {
+      "path": "V6_BO/src/core/fund-batch-coverage.js",
+      "bytes": 7350,
+      "sha256": "1519d82aee38aad56b70a0a8a616a020493cdfc921cd6952d259d6d0894d385a",
+      "gitBlob": "5bdfc7b9dd1d7a991e982cbb8ce943c9db3b56c6"
+    },
+    {
+      "path": "V6_BO/src/core/fund-history-cache.js",
+      "bytes": 16175,
+      "sha256": "cae8d4efdde7baab2e751bf8cae2eb930dd7e457951c3f5efcb980135c15b010",
+      "gitBlob": "03328ea3d8804da68232c38b3e3dca7379175310"
+    },
+    {
+      "path": "V6_BO/src/core/gross-change-summary.js",
+      "bytes": 825,
+      "sha256": "9ca66e57579bf11f26589dff535c262533f51e486fd65990e698c08bb8a564ab",
+      "gitBlob": "c8329663fea787db16cc017c40d6d1040a3fe656"
+    },
+    {
+      "path": "V6_BO/src/core/historical-execution-price-basis.js",
+      "bytes": 2524,
+      "sha256": "280bea6b70bf024e6b4570db72cb825459852ef356ee26af10f3126be2dae38f",
+      "gitBlob": "37e31794de90be8ed91f8e0754142eca56f8660f"
+    },
+    {
+      "path": "V6_BO/src/core/historical-universe.js",
+      "bytes": 10641,
+      "sha256": "741d5f1a484cb58ba494fc75339cfe72b7649c0d784c67e619bf8889ea982006",
+      "gitBlob": "3232f55ac998c8a680809a5fead9a882585dd7dd"
+    },
+    {
+      "path": "V6_BO/src/core/historical-validation.js",
+      "bytes": 9131,
+      "sha256": "62736d154c053f8c6c9a7b9d29917b6b7abc702a2121c2e59437f4ca5b71a8de",
+      "gitBlob": "cbe7c23ffc0b13fc3b7253ee4f275733f65fd629"
+    },
+    {
+      "path": "V6_BO/src/core/imported-risk-evidence.js",
+      "bytes": 5568,
+      "sha256": "d7499f2d978897258a5480a55714cbbc7c7a7dbe2d7285b940e93a2967aeff90",
+      "gitBlob": "a902f5cd2973421b1c19b6f64806254634ecc618"
+    },
+    {
+      "path": "V6_BO/src/core/independent-strategy-attribution.js",
+      "bytes": 15807,
+      "sha256": "1b04cbc23c112e6247bb4f1f2167f270408f2fa187b202ad3cc3da7a32c01101",
+      "gitBlob": "764c7bb024eda02a8d24f0cd4e2b85342679a57e"
+    },
+    {
+      "path": "V6_BO/src/core/intraday-discoveries.js",
+      "bytes": 3553,
+      "sha256": "adaec4057e596b998e669224ff207e36cb12064e2dfb12f0d78ea6e070426a15",
+      "gitBlob": "eaedd076ab9cfce8f148923f15ae34ad3548c284"
+    },
+    {
+      "path": "V6_BO/src/core/kline-source-continuity.js",
+      "bytes": 10088,
+      "sha256": "4143d55d4fea70cebb545942d336d18b079aa5f52ea1c0501c357d68e1cc3ba5",
+      "gitBlob": "aa85deb85d10be0c02fc22b001f5e214bba14e9f"
+    },
+    {
+      "path": "V6_BO/src/core/learning-profile-registry.js",
+      "bytes": 25709,
+      "sha256": "c6bb47cd4b3e7411dab6ffe36e017d07473d2c123e95cb4b28c38de9494ec0a6",
+      "gitBlob": "3bf3d2efe5cdb1cb7644257d6f87cf4423a65483"
+    },
+    {
+      "path": "V6_BO/src/core/legacy-paper-projection.js",
+      "bytes": 3245,
+      "sha256": "dc3fe4ec1e1318082c415f9b9a7ae629e13e64f9748e178bfb4a750a9eaf034f",
+      "gitBlob": "1e2f0949db9934b0efe352fb7c6a63e0c51a0317"
+    },
+    {
+      "path": "V6_BO/src/core/manual-decision-loop.js",
+      "bytes": 34354,
+      "sha256": "27e8b50338a35d29bada8b05a5d5073d8c3b3bf8338a04e7db491c4d2b786848",
+      "gitBlob": "4ca38e20cfdc6cbff6b8c221f1360d82a31a2e06"
+    },
+    {
+      "path": "V6_BO/src/core/market-breadth.js",
+      "bytes": 12401,
+      "sha256": "4709b8a7cd217728dc1d2649c975d879996224802c004dbbef2b73dc8144130b",
+      "gitBlob": "fe01ede25150973ccf853f2b19fc81486e43e7e8"
+    },
+    {
+      "path": "V6_BO/src/core/market-data-center.js",
+      "bytes": 16702,
+      "sha256": "2deaeac74ad55011aabc4ebaa5e61f7f4af36598e281b8a816adb632dbbd669b",
+      "gitBlob": "0fb0c0602597338d8a2fe1c14f8578cd99444dca"
+    },
+    {
+      "path": "V6_BO/src/core/market-data-evidence.js",
+      "bytes": 33275,
+      "sha256": "4408166eebe0529139aa0428645006142e08ce1760043acb7f2ff89df30a857a",
+      "gitBlob": "784a2b7f06a97c9191eb781a5f3d96058533b0c0"
+    },
+    {
+      "path": "V6_BO/src/core/market-evidence-quality.js",
+      "bytes": 3819,
+      "sha256": "1cca78660fc28a6d9e7a99c565619fc66cb07712f105286ab80b815df81cbf73",
+      "gitBlob": "583291f47a912647ae387f785ac904c19254ed5f"
+    },
+    {
+      "path": "V6_BO/src/core/market-failover.js",
+      "bytes": 10965,
+      "sha256": "a00e9dc347d625e701f9791e680b8da4ae10259c4c335ff83555860dad50ed8e",
+      "gitBlob": "4c46d77a942e3060b7539d946ce9e823dc7ba456"
+    },
+    {
+      "path": "V6_BO/src/core/market-feed-consensus.js",
+      "bytes": 14671,
+      "sha256": "8d840f3fe9d43020be6304202db6a3d3d8db15c5dcf050c7ff7b42a340ae161f",
+      "gitBlob": "82dafe809b236fbc89be0418214cc1d9e224a00d"
+    },
+    {
+      "path": "V6_BO/src/core/market-regime.js",
+      "bytes": 3328,
+      "sha256": "772489e65153b817a28b7b6b8b51058bd76fb78e7a63b2384df61d65dfe33f87",
+      "gitBlob": "6166817d6518b7f134fd20bd647eed5c51c95c0f"
+    },
+    {
+      "path": "V6_BO/src/core/market-request-governor.js",
+      "bytes": 26219,
+      "sha256": "5f7f31a0d8236dfca11b8c1a2d8d6339f43178fb621e854d138383e9b5fb50ba",
+      "gitBlob": "7230e948447f442003e5c800e43db4f0d0ed21b5"
+    },
+    {
+      "path": "V6_BO/src/core/market-sector-stock-linkage.js",
+      "bytes": 16717,
+      "sha256": "dd2703afe74a34fe4279458556a58ae4c47184c0ee47dbf116086372d8ca0cbc",
+      "gitBlob": "4f80025d938e602e3af222188e37e2321b8a8e27"
+    },
+    {
+      "path": "V6_BO/src/core/market-shock-learning-gate.js",
+      "bytes": 6649,
+      "sha256": "3163acb1228954d46cfd0e4a01e39fbf73d6f2c84c3cec7a3bf3362adc5ef856",
+      "gitBlob": "e96749340ea0922444fbd3a99dcaf9a74d2a5e24"
+    },
+    {
+      "path": "V6_BO/src/core/market-snapshot-quote-time.js",
+      "bytes": 6059,
+      "sha256": "29e881a8822c4f358f97c8438d687352d36499d32e1120f04d7e7e57574b45dc",
+      "gitBlob": "3c2fb60180798db99f5a25dd4043239f13ff7226"
+    },
+    {
+      "path": "V6_BO/src/core/model-forward-evaluation.js",
+      "bytes": 38636,
+      "sha256": "17aa4787c1c5cd74ed2cd4a7955500258c275b18b5a23cf5c7a15cb2f898e0ef",
+      "gitBlob": "fa84aafb63f14737e805d17a4e679197b6103b36"
+    },
+    {
+      "path": "V6_BO/src/core/monitor-capacity.js",
+      "bytes": 9905,
+      "sha256": "e904a28c92c4e96776298dcb70bdad645f46c9f1406dc8e319da358373caa1ea",
+      "gitBlob": "36f41e1c21f9ab1c3ceb821192263543af1bd9b7"
+    },
+    {
+      "path": "V6_BO/src/core/multi-strategy-engine.js",
+      "bytes": 3661,
+      "sha256": "54d5a85c69c3da72d533552918dc582f3ac828f84b278b42271bdf725407a1fa",
+      "gitBlob": "7d4af87bc87fc2e827cd3af158225ccfdc613943"
+    },
+    {
+      "path": "V6_BO/src/core/native-adaptive-adapter.js",
+      "bytes": 5331,
+      "sha256": "4b9c8aa68444ab327f722c239e4fc26c99242dcbcdca1bd4fd60f485dad6fea7",
+      "gitBlob": "51f7c9bab30c4b5b901a2c21cd18769553cc4241"
+    },
+    {
+      "path": "V6_BO/src/core/native-fourteen-evidence.js",
+      "bytes": 3535,
+      "sha256": "8dded3f5fed3cc48d54dea7ab37d95eac88e2495d4611b3d97633fbbd0800fd3",
+      "gitBlob": "53a30849a05fef97dcc8e3d9cec71ec6eed9581b"
+    },
+    {
+      "path": "V6_BO/src/core/native-pattern-receipt.js",
+      "bytes": 2580,
+      "sha256": "dca5e68f6c156270ac29362b69fbe47b6ab06ac8bd60257297c2018d9df2feff",
+      "gitBlob": "f1a1a670e8b604fb1996ad9aaf01f506ad4e4fae"
+    },
+    {
+      "path": "V6_BO/src/core/native-strategy-daily-runner.js",
+      "bytes": 18489,
+      "sha256": "9d01e04455e8dd0888e078474ee1f442ec1efa232a535b99cd010668a7d71cc4",
+      "gitBlob": "6aec33d593c1e9dd95844fdac488b3c432c9f691"
+    },
+    {
+      "path": "V6_BO/src/core/native-technical-pattern-evidence.js",
+      "bytes": 5192,
+      "sha256": "38b949b93335b98edcc1c324a67b35873b1bb25c86e1bfdba3e735eace49d247",
+      "gitBlob": "f5e932d3355e8706e45fe9b2b1b72aab82f07b0b"
+    },
+    {
+      "path": "V6_BO/src/core/notification-delivery-view.js",
+      "bytes": 3947,
+      "sha256": "7f90421d43487e5455cec436da3743ee0ac2a0ea349f402d963e807a085bfea1",
+      "gitBlob": "c798a89cd8d61751277e4840534e1acd0db89473"
+    },
+    {
+      "path": "V6_BO/src/core/numeric-factor-model.js",
+      "bytes": 21573,
+      "sha256": "4f60d5aa77291e9d9d532a139d230afc179b95a72bae9e03b07dc612d8fadb4a",
+      "gitBlob": "79c3a91420a87c958d45cd613a2ec1d439446c09"
+    },
+    {
+      "path": "V6_BO/src/core/observation-execution-projection.js",
+      "bytes": 7040,
+      "sha256": "05e9da376b74ee8cfb71dcbe6117d9508d07f5894e3d9416c85bcf4552339d31",
+      "gitBlob": "b4a7f7be80f14dbf5f206a20b0a89a04f2106b52"
+    },
+    {
+      "path": "V6_BO/src/core/observed-market-regime.js",
+      "bytes": 2410,
+      "sha256": "77072eea030c8751a7e21a8c229b7d577aecee981bdd1fa8c7ad16e7beabdcb2",
+      "gitBlob": "cfc3c38b65603e7f1ff8d6d55289519aabb811cc"
+    },
+    {
+      "path": "V6_BO/src/core/observed-market-timing.js",
+      "bytes": 5854,
+      "sha256": "64f2fd4dd5246f4d4e505cede2e6149fb484f99fc0f66bc0e4245bd9efddc42e",
+      "gitBlob": "2fd5720df25b03acc0f2b0f7be2c9cbff98a16e0"
+    },
+    {
+      "path": "V6_BO/src/core/operational-health-failures.js",
+      "bytes": 3317,
+      "sha256": "b3f09e9da12ca799cb20b0e45d702b0692b18d68a8807b5953532fada3ed2db8",
+      "gitBlob": "04d1718649d8cb029ab62940cfe02bb7c87f0f99"
+    },
+    {
+      "path": "V6_BO/src/core/optional-research-view.js",
+      "bytes": 4463,
+      "sha256": "72daf964cbba21567759d554e70bf05df651f6666aba66f2b7c87d86ff2d0eed",
+      "gitBlob": "346f47e9588ae1603fa2b0789b3023c329f39213"
+    },
+    {
+      "path": "V6_BO/src/core/paper-account-ledger.js",
+      "bytes": 12054,
+      "sha256": "fab806a206f961fcca2820cb9b79024de9b185390a3c80d3154dff072ded06d4",
+      "gitBlob": "bb436fe5183539c988f4e876f6bd260df9dedb09"
+    },
+    {
+      "path": "V6_BO/src/core/paper-account-readout.js",
+      "bytes": 2269,
+      "sha256": "3b04e2d4f1129ff593215b8bda204e38353a1c512e2d5e9243c1a4061aa1214c",
+      "gitBlob": "0b083882b455da177bd6e1a5957cfd924dcfa809"
+    },
+    {
+      "path": "V6_BO/src/core/paper-account-reconciliation.js",
+      "bytes": 12236,
+      "sha256": "bce7601fbe4869278a9e9a1d1de5822525d9226423226e6d4fdde16b9f71ed77",
+      "gitBlob": "d5d13337fa8d3246b135edb5629cfc037ee4a858"
+    },
+    {
+      "path": "V6_BO/src/core/paper-application-service.js",
+      "bytes": 49141,
+      "sha256": "68affc58b4516615dcddf8785c0a59239a799f072b1cd9be6c1caa4bc990da80",
+      "gitBlob": "b8ae631ba4b9a61fc3eaf4e84c3a5e6b445560ff"
+    },
+    {
+      "path": "V6_BO/src/core/paper-day-activity.js",
+      "bytes": 11017,
+      "sha256": "49455532b32d07f826fca99e8ceb124d70e8a35b5e9f07f330464c1ec0ef102f",
+      "gitBlob": "83ca87c4766b03760cce2680889495efd168643e"
+    },
+    {
+      "path": "V6_BO/src/core/paper-decision-plan.js",
+      "bytes": 27809,
+      "sha256": "0737bc0b7c5c151da6f16438062e09ef325dfd72100b2fba5395d842b84863fe",
+      "gitBlob": "89db6b6f981bd0905471e321623cc7304db3fa28"
+    },
+    {
+      "path": "V6_BO/src/core/paper-execution-checklist.js",
+      "bytes": 17692,
+      "sha256": "9c420bca77c1e0ed42bf9131fbd5dad4f213e9a52e28587b144280dcc2e71535",
+      "gitBlob": "c71b5c7b0c8fa27f8920a009287e9b49e0852da3"
+    },
+    {
+      "path": "V6_BO/src/core/paper-execution-report-store.js",
+      "bytes": 12579,
+      "sha256": "65c0a57ae6e041bdde45132b2f408318c6656802683c093e804b490286e62467",
+      "gitBlob": "d002a8a1960a90f5bf9de365a21d5fb659ddbdc1"
+    },
+    {
+      "path": "V6_BO/src/core/paper-fill-evidence.js",
+      "bytes": 7412,
+      "sha256": "d430d2e53daff8967fda7367e155cf8d83d7ac83aa3b47d0a80a3672a6c7361f",
+      "gitBlob": "30b439b0f4dda5ef9d1badd05426b12b34f8de87"
+    },
+    {
+      "path": "V6_BO/src/core/paper-input-provenance.js",
+      "bytes": 7902,
+      "sha256": "fcf8c2b761834d86cbfb15b00b9b2af6846571907cb0f2a58d487e4f0ef0484f",
+      "gitBlob": "4f709e7ad85d70e232fbd1cbcbfe338feaa672bb"
+    },
+    {
+      "path": "V6_BO/src/core/paper-order-state-machine.js",
+      "bytes": 6514,
+      "sha256": "c076484a8f6ed28fa6e00ada21d3891e235320f1e33923087b439d1e1e108442",
+      "gitBlob": "05b87c4fbc84c2aabd09c8510d654f67b3dc8d61"
+    },
+    {
+      "path": "V6_BO/src/core/paper-plan-entry-binding.js",
+      "bytes": 2865,
+      "sha256": "b566afc5830abd3b5de837f8602eab11d4ee42f3fa6eee09c956f0a9225676b5",
+      "gitBlob": "d5fa32a328f5b26f571e4e2fcccce1c0d2c4dd4f"
+    },
+    {
+      "path": "V6_BO/src/core/paper-plan-observer.js",
+      "bytes": 23776,
+      "sha256": "cf20821874d16a63d1b6926d43fea3aceff7e7b56b0d98484b2a2d7145824f17",
+      "gitBlob": "dead6b779bed02fd8736c852ca8e7f26a5298676"
+    },
+    {
+      "path": "V6_BO/src/core/paper-replay.js",
+      "bytes": 14600,
+      "sha256": "3f68596004903839bd1cd0c78d1798e34daca28fbe7ed93ae11e34d11eba0c79",
+      "gitBlob": "d5766e11e8aee53e9d83c46fc959d4463508e487"
+    },
+    {
+      "path": "V6_BO/src/core/paper-session.js",
+      "bytes": 13927,
+      "sha256": "30ca3a33e023af498cb2a1817f872ced0e6b8fb8ebfb5147053b479e04cad39b",
+      "gitBlob": "4a1685489d8b49dc448f47133c3982df49b201dd"
+    },
+    {
+      "path": "V6_BO/src/core/parallel-market.js",
+      "bytes": 6727,
+      "sha256": "7d6aa2969f34e5d2d550ad6a5e7cec0d72afe7b89abae72e8872f190ab9cbecb",
+      "gitBlob": "2f39be21e82b3f4631eda820549a804bab9b7b9f"
+    },
+    {
+      "path": "V6_BO/src/core/participation-plan.js",
+      "bytes": 29616,
+      "sha256": "b0d1f66727214f23b3dec5e9a32bb07d94c3d68399ebce51d0cc2d3e93e6bd6e",
+      "gitBlob": "fd9233eb7c274466ffdb672fa9035e3fbce93331"
+    },
+    {
+      "path": "V6_BO/src/core/performance-statistics.js",
+      "bytes": 3214,
+      "sha256": "1912ebeb95265f44f6c67bd312126a04d21ba006279f72fac52965d7244a484a",
+      "gitBlob": "a2096442941bfa27331028a577f3d45e901ea8c0"
+    },
+    {
+      "path": "V6_BO/src/core/pick-close-scorecard.js",
+      "bytes": 7496,
+      "sha256": "74e4b3787fd3454f5ab70ca36b4f521d521c5a8f82ac3816efff6dcb3734a24c",
+      "gitBlob": "db32d1075f0f3a02f98d061fffc402b862105644"
+    },
+    {
+      "path": "V6_BO/src/core/pick-execution-evidence.js",
+      "bytes": 5168,
+      "sha256": "a8467f46a630cfd94a0f3e338bba4ef3af3e5ed77f09373b7bdf89bb618766f3",
+      "gitBlob": "2d592b4769a7e76644ababab4d32b9b21c24e0ca"
+    },
+    {
+      "path": "V6_BO/src/core/pick-producer-freeze.js",
+      "bytes": 20804,
+      "sha256": "056b4201100d7a6a8648ad208bf3702d712f29eeedb276e918fd3ac45e5351ca",
+      "gitBlob": "a46bba9adc21452ee7ff464b9f8eb386a8c79d2f"
+    },
+    {
+      "path": "V6_BO/src/core/pick-review-benchmark.js",
+      "bytes": 3349,
+      "sha256": "968c52f42e97450b834a5fa866513d547cf1201bc0007010c777350531070268",
+      "gitBlob": "413d9f663aa1b4e7a70aa216c050e0a8e7888bdc"
+    },
+    {
+      "path": "V6_BO/src/core/pick-review-diagnostics.js",
+      "bytes": 29959,
+      "sha256": "3b63051d27d6bf8ca986c3c93468944ef274155f508947291be08296b8519278",
+      "gitBlob": "7ebdd30978f84d8a0d188f54854efe5b3c912da3"
+    },
+    {
+      "path": "V6_BO/src/core/pick-review-horizons.js",
+      "bytes": 1840,
+      "sha256": "d0a04f728daf9e2ea496a023450851701b439fc6edd44277aa4cf6cc2d5b1819",
+      "gitBlob": "a2f2f7d2cbbd352439a06ec3d37980b546346b2f"
+    },
+    {
+      "path": "V6_BO/src/core/pick-review-protocol.js",
+      "bytes": 2579,
+      "sha256": "f3b1663227512fdafdd25abc0c8f96f75213e4556a09b36e30c9bc81a55c7151",
+      "gitBlob": "97009c2a50bda3754e830d4087d06310447bda8d"
+    },
+    {
+      "path": "V6_BO/src/core/portfolio-risk-gate.js",
+      "bytes": 2020,
+      "sha256": "f7f2404c3da8ee740204b86626568be3723028ef2c87a8f1872f86d079cbfd04",
+      "gitBlob": "1c295345557800fd1cbd282473ff1c3f92b55924"
+    },
+    {
+      "path": "V6_BO/src/core/private-output-directory.js",
+      "bytes": 3066,
+      "sha256": "9e2aeb05e93d9028c17577e9cd3f7212525ad907126304facfe4c901bd776dea",
+      "gitBlob": "8c46aa2e913995cdeadd4eb5d7c06b4c43fd59b4"
+    },
+    {
+      "path": "V6_BO/src/core/probability-contract.js",
+      "bytes": 1683,
+      "sha256": "49209c3605db816b62d931abeb2655af5cf5ac379eeb0c5efcc08b8ac53918aa",
+      "gitBlob": "070a5f77faa0de281e745f77efe3260f08549d05"
+    },
+    {
+      "path": "V6_BO/src/core/process-file-lock.js",
+      "bytes": 3468,
+      "sha256": "8481786e450c12abdb3d141a86accbc8cc8c0ef4f3719093cc5c7ce3aaae33fa",
+      "gitBlob": "475b5d81011373ef8df529798081ae503816e05a"
+    },
+    {
+      "path": "V6_BO/src/core/production-signal-journal.js",
+      "bytes": 7931,
+      "sha256": "b1edae6c1a593f8ddbdb1b63546136cb5586d701a706f604aaa1dc706702d13d",
+      "gitBlob": "aa1ad06baf569ffbc6499f261b51f39641b11974"
+    },
+    {
+      "path": "V6_BO/src/core/public-market.js",
+      "bytes": 10021,
+      "sha256": "134776c44da8fa1fa25854f0b3d7cb461aebdf94d63b3e9575e120c0602b0253",
+      "gitBlob": "4162520c91f2015130f03e6e782f9fa3c4a6df1f"
+    },
+    {
+      "path": "V6_BO/src/core/public-quote-redirect-policy.js",
+      "bytes": 685,
+      "sha256": "d4b9167804900a917409dde01ee1e0d14f7192518175d17af48ed0709f2fd19a",
+      "gitBlob": "2c0f3656e26d22f49026dc1027f681230e0e2cef"
+    },
+    {
+      "path": "V6_BO/src/core/python-three-round-evidence.js",
+      "bytes": 1663,
+      "sha256": "ccd7b053be9a502eaba01e90d304a2e349a15d98520e57313c2d48d23207b574",
+      "gitBlob": "b9d4de2aecefb3b02e6263f47c0135c9026ad6ac"
+    },
+    {
+      "path": "V6_BO/src/core/quote-observation-view.js",
+      "bytes": 22423,
+      "sha256": "4aae56cec0215cf33c1a1574e309cb97a65817f7eeda574d5d3b3bf8360ed2aa",
+      "gitBlob": "555aa0e11996111ebbff67a33ed7e4a73bf21af3"
+    },
+    {
+      "path": "V6_BO/src/core/radar-next-session-review.js",
+      "bytes": 11083,
+      "sha256": "f012f581c4a56130ca854e32e7fe5886a06b1e8f1c067d39ab9671fbcf7f7a0d",
+      "gitBlob": "f4cd8dae1af9919eda1c2efe5b03801185f0619d"
+    },
+    {
+      "path": "V6_BO/src/core/radar-pattern-execution.js",
+      "bytes": 6567,
+      "sha256": "6852399105ba6497edfba910200a0a7bda0be19ed849e5b7e6c72e45c6ea2111",
+      "gitBlob": "3feed8b16aaad82fbce02d980cb5461575e7d15c"
+    },
+    {
+      "path": "V6_BO/src/core/radar-public-lifecycle.js",
+      "bytes": 5896,
+      "sha256": "66a822087deda638c1bfdca51676c4af5fc1b06ab76f183eee9e2df079de6735",
+      "gitBlob": "bb094dc7a7c3c8bbdf5dbf32dd63da719c1213bb"
+    },
+    {
+      "path": "V6_BO/src/core/radar-public-strategy-review.js",
+      "bytes": 6995,
+      "sha256": "1ad9c6c3d4d7246e23d793efb61ba6e1209c903ccf92a7dff272370d17ef278f",
+      "gitBlob": "bb24fc793b2efa78d85649f4f919524d0099e971"
+    },
+    {
+      "path": "V6_BO/src/core/radar-publication-coverage.js",
+      "bytes": 4692,
+      "sha256": "365e2c41f2a9c9c60470fcea9257184d6246320a5d4f852dc4a71d05306072b6",
+      "gitBlob": "3f4fb483d32024b97e06a9903a972f34c782ba66"
+    },
+    {
+      "path": "V6_BO/src/core/radar-rule-execution.js",
+      "bytes": 4053,
+      "sha256": "b661d167862d851114d093fbd82e598625acc393876e6ac08f45525a4e393503",
+      "gitBlob": "6d2e5a7bf5ba988ec36089d24082ea76476d31a4"
+    },
+    {
+      "path": "V6_BO/src/core/radar-scan-readout.js",
+      "bytes": 6601,
+      "sha256": "399925b644268bf85e322dc3613f09f6e465467c8836ecf984e020e9c0c4f3ef",
+      "gitBlob": "64a234f22d6229d990efaee0d5f0062f4b30c54c"
+    },
+    {
+      "path": "V6_BO/src/core/recommendation-board-risk.js",
+      "bytes": 9052,
+      "sha256": "2d3acc1c066112b63fd7900d3e615f9e091d7d316cb349131b50fb2c2de5d3e0",
+      "gitBlob": "05e473856be6d4bf2568d4ef5d74b8e36aa97f0c"
+    },
+    {
+      "path": "V6_BO/src/core/recommendation-evidence-review.js",
+      "bytes": 12677,
+      "sha256": "a380733b9629f5c2813a01e90919737715530f6b8ea9e673252601f6971d631d",
+      "gitBlob": "98a1b60ea12d8e2046c020fa3a7052d9244cf965"
+    },
+    {
+      "path": "V6_BO/src/core/rejection-audit.js",
+      "bytes": 6020,
+      "sha256": "29c596d95f08686d2516c47f77f6553b4d52ae79c54aaf8e21bd37fdf2214202",
+      "gitBlob": "29235fc6b820c41a5c2c1111889d1ace80e7c6bd"
+    },
+    {
+      "path": "V6_BO/src/core/release-provenance.js",
+      "bytes": 23218,
+      "sha256": "6945ca13bfcaa09ab73d004cd4fb858d6aa2bc2c841768d97a9bb060b33e33e9",
+      "gitBlob": "ba39f0e7040687d06b67a36c9f8a71a1c31394fd"
+    },
+    {
+      "path": "V6_BO/src/core/research-calendar-source.js",
+      "bytes": 6711,
+      "sha256": "4ba1c258fc4300cba247e057d05e9c44967747488a450ecdd6f3ec3ebd59b948",
+      "gitBlob": "548b0f0430d02d20ce8e74410fd4995c2ffed679"
+    },
+    {
+      "path": "V6_BO/src/core/research-decision-review.js",
+      "bytes": 23099,
+      "sha256": "8eab8a3f03332c91ed18f1bc749977d2f9995af4039cebf88245ddb0932e135b",
+      "gitBlob": "2a5b297921d6c641c2b98f2cfa3347f36eae4115"
+    },
+    {
+      "path": "V6_BO/src/core/research-job-metadata.js",
+      "bytes": 10722,
+      "sha256": "c233508efda74b2611c7376bfdeed0e36add8abc5bcd41a788b88c509065003b",
+      "gitBlob": "e070b35bcc3ae765a23eaa0a0493904a7c1dbaad"
+    },
+    {
+      "path": "V6_BO/src/core/research-knowledge-index.js",
+      "bytes": 16961,
+      "sha256": "00368817ec14699fd72cb2a4cd9e0726248f49f91c5c2767491deb17a49be540",
+      "gitBlob": "bfe144a49fe77533ad50fb142aa5b69ba8f0f1f3"
+    },
+    {
+      "path": "V6_BO/src/core/research-opportunity-review.js",
+      "bytes": 13166,
+      "sha256": "866cbbc3c295c37452d78b71c9ffa9b047f7e9849ac54c468e9c5da50eef8ca0",
+      "gitBlob": "760e7c770ec8e0924bc844c18f91c8d1a73b81fd"
+    },
+    {
+      "path": "V6_BO/src/core/research-pattern-candidates.js",
+      "bytes": 5497,
+      "sha256": "714be6edf92ca4d252be1e2355a9ebd0dca0dec613b910af37af586e4ae007a2",
+      "gitBlob": "c4e2bc1f9c657a3970db0dc40259a090d234f8c7"
+    },
+    {
+      "path": "V6_BO/src/core/research-problem-intake.js",
+      "bytes": 19894,
+      "sha256": "004398852ed358f9597abaf7abf052dde87d6d1764e9beef88290f16adf284ad",
+      "gitBlob": "71a8c53f3a656aaf1da41aa2547cf89a0859f9a6"
+    },
+    {
+      "path": "V6_BO/src/core/research-storage-review.js",
+      "bytes": 11266,
+      "sha256": "6a79e361b02f7aa11e9355b80a233133fba13590599c78203d4ff7f2c000cf9c",
+      "gitBlob": "4f4430d3e1813d490e7ad74a4672173a25f57fe5"
+    },
+    {
+      "path": "V6_BO/src/core/research-trading-rule-evidence.js",
+      "bytes": 4630,
+      "sha256": "5da8ac7bfc2dfa956835bfc7685d102fe3ac3d40f57b65c542f85d4aafdee0fb",
+      "gitBlob": "7cbb50dd536d909f05ab365e776526515269abc8"
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-decision.js",
+      "bytes": 32231,
+      "sha256": "71ebcbda0ba77388d8acbf73187cfac1715852800e90720d8287def1f36ca608",
+      "gitBlob": "65d661dd10b3a795fb2488a37dc56be55e51634c"
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-store.js",
+      "bytes": 15996,
+      "sha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63",
+      "gitBlob": "ac4d17cae448b89de364630c84bd6650e9a579c8"
+    },
+    {
+      "path": "V6_BO/src/core/return-distribution.js",
+      "bytes": 2036,
+      "sha256": "3fff45f803eaadb919feb6bd784c9504938375b65c4eae3fb9d2d85d214835ba",
+      "gitBlob": "a555a20553a4ae75edc2297556c21887b4398811"
+    },
+    {
+      "path": "V6_BO/src/core/runtime-trace.js",
+      "bytes": 34881,
+      "sha256": "f1561ed3cecfa39ee48fbde62ad6d7afb0620e8a0b9e092be103dce7850c8ded",
+      "gitBlob": "34631421c3146b233908e7cbb24f406aee937e5a"
+    },
+    {
+      "path": "V6_BO/src/core/screening-research-context.js",
+      "bytes": 14753,
+      "sha256": "794896d166e3c969c74bb8398466907f17a55585f2acfaae2ec1485e00cd4392",
+      "gitBlob": "400aa1c9ab5b1f860c4a41df72bb18b353cfa479"
+    },
+    {
+      "path": "V6_BO/src/core/sec-companyfacts.js",
+      "bytes": 7405,
+      "sha256": "4d88be0366e81f2829338aa69f7931ca045ed0ffe6f1f8ef974db9da1b26a179",
+      "gitBlob": "00e94883ac5baddc38135436dd2efbfefbe7680c"
+    },
+    {
+      "path": "V6_BO/src/core/segmented-audit-store.js",
+      "bytes": 10692,
+      "sha256": "28f47ae48dc2da7b296067cb3c2822d999f60c7a7ed05405c8e03f350d7eeb66",
+      "gitBlob": "680bf36ef25ed353c6b5fa26ddbf5d898069ebb7"
+    },
+    {
+      "path": "V6_BO/src/core/signal-evidence-chain.js",
+      "bytes": 17744,
+      "sha256": "a84f21fb837cb043975224d5582cbf963f88f65c186b99beb01fb72e8ab5b327",
+      "gitBlob": "783503851c757cb3c676cf8d5738f96bd5ad7a0d"
+    },
+    {
+      "path": "V6_BO/src/core/strategy-engine.js",
+      "bytes": 4554,
+      "sha256": "ea4fd27d8ac5044088da462a782060328eca7bfc99e229303b7f41acef6243b9",
+      "gitBlob": "19049860652365af0c6260057abed045e43d3136"
+    },
+    {
+      "path": "V6_BO/src/core/strategy-ensemble-research.js",
+      "bytes": 10316,
+      "sha256": "238cbb699c451327616a263440f4faf80ccb2ae6dd86e6ab5af11c7876c8a944",
+      "gitBlob": "ea52c4fdddeebf67403212737d2726d116d82a13"
+    },
+    {
+      "path": "V6_BO/src/core/strategy-evidence-replay.js",
+      "bytes": 9341,
+      "sha256": "9e4bd7d80d78ab6dc0bfcc42d4f0086d310ce1cb72be4c09c2c27586bf98e793",
+      "gitBlob": "24dafdb7b5befafa64b76fb82ceecdf188201e62"
+    },
+    {
+      "path": "V6_BO/src/core/strategy-health-monitor.js",
+      "bytes": 29655,
+      "sha256": "c3b408d0a5a70b86bca5627e872bdc0ea7310d574d93d33c3a99bf4abd7c8fe2",
+      "gitBlob": "8455fd6da3dfc49d43fc23c48bd0a4468a1b376f"
+    },
+    {
+      "path": "V6_BO/src/core/szse-etf-monthly.js",
+      "bytes": 7850,
+      "sha256": "f804eba506c9b4c2dc4554661510ebddc8b4b91150c5dbf9f5cfb939b0aac494",
+      "gitBlob": "0bb742b75548c4b27ab12d68473589ba49ce4621"
+    },
+    {
+      "path": "V6_BO/src/core/trading-calendar.js",
+      "bytes": 1875,
+      "sha256": "c09992f58875ed69fde2f062f5bf2e94ec872dde22549a02361d73e61e0c2162",
+      "gitBlob": "840e6f3061ffed3ca80e4e38dab46b92c450dcf5"
+    },
+    {
+      "path": "V6_BO/src/core/trading-fees.js",
+      "bytes": 7559,
+      "sha256": "c7b73f8c91aef8f68eaa9b268f085d71d0b1f9acde844d9648149cb7f594b94c",
+      "gitBlob": "c71b94d9afeb06476d1ac03ccc7def512902e624"
+    },
+    {
+      "path": "V6_BO/src/core/treasury-yield-curve.js",
+      "bytes": 4172,
+      "sha256": "6440aa71e1b7a3aafd8e794e044b24c0f0d3ac1d9e00ca20bb35d697dd473e36",
+      "gitBlob": "7aef8edc9ab9642b42c72579df5b7bc2776a383c"
+    },
+    {
+      "path": "V6_BO/src/core/worldbank-indicators.js",
+      "bytes": 7218,
+      "sha256": "b4f2fcacf3d5e2c5752e65387797a6d66d63a63ef88ba10ae2722f6b3ea65ca2",
+      "gitBlob": "205fd9ab95c511d1a4f2c87e76218e7520975d38"
+    },
+    {
+      "path": "V6_BO/src/research/shortline-manual-import.js",
+      "bytes": 15177,
+      "sha256": "6b2961419fa21ebf2101517530a855182bf04c71c86dfc8bff4e18cbae2d20ce",
+      "gitBlob": "b8978a82c81960ce2dc6b88c6171d0b147c92326"
+    },
+    {
+      "path": "V6_BO/src/research/shortline-paper-import.js",
+      "bytes": 28106,
+      "sha256": "f6c92c0032bfa327cfbfe2371a3807b9b76bb2a0156e881c5300a02479fe97d6",
+      "gitBlob": "55f8839c06a686a7c94d2a88a60e4612aeaabf24"
+    },
+    {
+      "path": "V6_BO/src/server/opportunity-radar.js",
+      "bytes": 39169,
+      "sha256": "72c07f97739297b5045250016151fbd2292979b12e116e0a9cba1151359fcc4d",
+      "gitBlob": "6798cc92dbb82fe8a6497460e27d43de8a50031e"
+    },
+    {
+      "path": "V6_BO/src/server/settings-paths.js",
+      "bytes": 6025,
+      "sha256": "e5be28a05381c9ca4bdc5cd4ce2963eab5b95c2b1ed5c750c767aa5154d6b46f",
+      "gitBlob": "8b7a5d2a80d6a2a15bf1f36ae9f8ca408336350b"
+    },
+    {
+      "path": "V6_BO/src/server/worker-admission-budget.js",
+      "bytes": 13928,
+      "sha256": "d37435c9dc7e9bc7c290edf04133593c0cc810b17c9ceef9a1908abd093d529f",
+      "gitBlob": "4377150bae6d700cea109fde8238210fb12a2627"
+    },
+    {
+      "path": "V6_BO/src/strategy/a-share-patterns.js",
+      "bytes": 11318,
+      "sha256": "ec88ccc11f221bbca8df725d2b56ce9311828f82fb688325ef0ddbaa88803398",
+      "gitBlob": "240ac36e31536351ea6e179c1524e83514715152"
+    },
+    {
+      "path": "V6_BO/src/strategy/early-opportunity-research.js",
+      "bytes": 18779,
+      "sha256": "480802fe3d186a39a2e348ae0919fd3b5ba1b2db109d73d0cdc9da399f852b27",
+      "gitBlob": "4562145816534c3524c40ba0c2ef0def67202389"
+    },
+    {
+      "path": "V6_BO/src/strategy/extended-factor-engine.js",
+      "bytes": 6972,
+      "sha256": "e9e62b44af814708905f585bf19aafa727119db42fb4571c5de352aa0afae22d",
+      "gitBlob": "5af649c4b67f970204af79d21c4beaabc938f6f4"
+    },
+    {
+      "path": "V6_BO/src/strategy/feed-quality.js",
+      "bytes": 8062,
+      "sha256": "763b3568ab1ded56a570745bb5582a6c4fdb5546a8404261b25ac94bb253a4df",
+      "gitBlob": "652f37be3fc35a0936df51b92ac75c18e43ea6d3"
+    },
+    {
+      "path": "V6_BO/src/strategy/historical-indicators.js",
+      "bytes": 6402,
+      "sha256": "5c868e860ab3bdc771e1010a0675468af3730c04b37ca840e7c0262d54e8ffe7",
+      "gitBlob": "3917c2f9eddcbdc98e9b8330e81cf789a9ca9acd"
+    },
+    {
+      "path": "V6_BO/src/strategy/historical-session.js",
+      "bytes": 9049,
+      "sha256": "eb841fc765fa98b7834d69b36c62c242d1bee8a57825be21829d0564ced37bd9",
+      "gitBlob": "8c50a12bbed1e4d88a0b446f0ddfa6303f0bc58e"
+    },
+    {
+      "path": "V6_BO/src/strategy/holdout-backtest.js",
+      "bytes": 808,
+      "sha256": "1b088076c715342ad91c80b638715220acff657824686f6e3f8491615383b218",
+      "gitBlob": "69c5db9e7e71ae51dab4075b509274d37f61e74d"
+    },
+    {
+      "path": "V6_BO/src/strategy/issuer-event-linkage.js",
+      "bytes": 17334,
+      "sha256": "49b8cad0f3018f3b444a0206294e10078f4bddf5d398023697fe419c9a7d312e",
+      "gitBlob": "229e0dab006cd24069c17cb07d976c3aa008410f"
+    },
+    {
+      "path": "V6_BO/src/strategy/kline-bar-validation.js",
+      "bytes": 3536,
+      "sha256": "5ada64143203ce9d66483034f0110398c2f9d301c0e4de9c9bd092a3596c1b17",
+      "gitBlob": "e7fc292c62874a7bb388b9699e252326ec70eda5"
+    },
+    {
+      "path": "V6_BO/src/strategy/limit-ladder-engine.js",
+      "bytes": 220,
+      "sha256": "ed957cca63c6f96ab60e43d6b874895377ae3819d67ffc2ed474d99fd907eb9f",
+      "gitBlob": "4def70562b265497c958c0e8c8d4e51ce7b6f8a0"
+    },
+    {
+      "path": "V6_BO/src/strategy/market-sector-pattern-linkage.js",
+      "bytes": 7556,
+      "sha256": "85261051bc9fd4edb31b25317c0efb47567548e2d5965432f73332ec8bfcf1d0",
+      "gitBlob": "ddbc706475cec4979ced0335b0ccee100e50b455"
+    },
+    {
+      "path": "V6_BO/src/strategy/market-sector-resilience.js",
+      "bytes": 5363,
+      "sha256": "b6846af39d4b8b1bb52ff50167d14dd7c96c14486c185b5b0bdeff08cb6133cf",
+      "gitBlob": "7b040a7d41364ea890b6f46f30173c2283292e0c"
+    },
+    {
+      "path": "V6_BO/src/strategy/model-evidence-clock.js",
+      "bytes": 3775,
+      "sha256": "f78a06c3baae1cb1edd3614c5e81123ece577b4109ebb98141db6838d8ce0f40",
+      "gitBlob": "487bc6b756565a8ef9a898da21088bd53595df96"
+    },
+    {
+      "path": "V6_BO/src/strategy/model-features.js",
+      "bytes": 1277,
+      "sha256": "0ae39307b545963521176aac79ba6f4d676d14ab022793ed2159406af4aa372c",
+      "gitBlob": "e4a349a752eba82b055e83339803e1d4740e5ab0"
+    },
+    {
+      "path": "V6_BO/src/strategy/multihorizon-relative-strength.js",
+      "bytes": 2560,
+      "sha256": "5e7122651b0f3f300fe8ff79d22ad9c661eba8d219c603f6602ac79825456728",
+      "gitBlob": "a1c1aa38686ab14eb92ffbbb47193a1f12a1813a"
+    },
+    {
+      "path": "V6_BO/src/strategy/opportunity-observations.js",
+      "bytes": 11514,
+      "sha256": "ab57cde352b31deaa7c99b272e965ff9692227e78d91b1facf25f1eb8805ac00",
+      "gitBlob": "87477080c5e491e534685dabf46521ce4da24e5d"
+    },
+    {
+      "path": "V6_BO/src/strategy/position-ledger-backtest.js",
+      "bytes": 14307,
+      "sha256": "71a4e83248a1779e0d6d0aceb86624c2e67dab3b4274d0866ee38e35c24cab13",
+      "gitBlob": "c6b4e53e3e817d55f6c31a5b3bc469bef6ab2af7"
+    },
+    {
+      "path": "V6_BO/src/strategy/quality-volume-reversal-research.js",
+      "bytes": 8298,
+      "sha256": "76d187b9662190ac1f2dda2c754f6f1e8366e4639288bd00ccf8d5609da57297",
+      "gitBlob": "50d7e0f11b6e0c3c8272ed9ee3c9f8458535ceec"
+    },
+    {
+      "path": "V6_BO/src/strategy/research-context-evidence.js",
+      "bytes": 9490,
+      "sha256": "d139c0029aa2733e20cfdd2c3543736a46861fe92e467ef83c2a7e51c54bb210",
+      "gitBlob": "f851a871a6aa9ee40adf0314a4d74c3a3505a48c"
+    },
+    {
+      "path": "V6_BO/src/strategy/research-playbook-engine.js",
+      "bytes": 3544,
+      "sha256": "3f93a0eba2fc9ae93487296e33fe78af66e12cf064318b4df7006d58a3c057d9",
+      "gitBlob": "ebdd8c2f477d82d7639a72ea7c4e2a8012405d3a"
+    },
+    {
+      "path": "V6_BO/src/strategy/research-v2-limit-ladder-engine.js",
+      "bytes": 7584,
+      "sha256": "617e6daf3d7911b66365978c9fe9775711d305fcd46f29cad8019eb47896d589",
+      "gitBlob": "f440e63cf98cbf6aeaa50bb9a89829ff4e94fc89"
+    },
+    {
+      "path": "V6_BO/src/strategy/research-v2-position-ledger-backtest.js",
+      "bytes": 18284,
+      "sha256": "d58d5bb29fb456971bec7852e95601532f7211f43d18e623782628fb3a08c254",
+      "gitBlob": "e9c197fb8ed3bc192b584c4a5d20792906f3dbe6"
+    },
+    {
+      "path": "V6_BO/src/strategy/research-v2-research-playbook-engine.js",
+      "bytes": 3962,
+      "sha256": "6fdcf82d682be835ccb816ea024c2d26d7f677dcd5c81acdafead421fc3d6814",
+      "gitBlob": "425c3f1502717312d14194e8407711b9254024bd"
+    },
+    {
+      "path": "V6_BO/src/strategy/research-v2-strategy-service.js",
+      "bytes": 2460,
+      "sha256": "b1a93a703ba56a7d5151f0c36bd7fcc47378fea0994caae1688289908c69d38d",
+      "gitBlob": "750724b7b73d402f0c3f4381660d72e1e0055122"
+    },
+    {
+      "path": "V6_BO/src/strategy/research-v2-universe-scanner.js",
+      "bytes": 6363,
+      "sha256": "e63f6f15397b4adfc0ed76f4e74fecc7294f0e3f167639f36421a9108f896f0b",
+      "gitBlob": "ce5ca42ab9e001efd7366f56d26b7527b00a5b79"
+    },
+    {
+      "path": "V6_BO/src/strategy/research36-family-comparison.js",
+      "bytes": 10992,
+      "sha256": "26dc9916e5b1d1b1bef222fe1940c4a62b1c89d7f498251d87be080b44d78ae3",
+      "gitBlob": "ad21455e61bc8767f595ac867074a73abe6b8e73"
+    },
+    {
+      "path": "V6_BO/src/strategy/research36.js",
+      "bytes": 29402,
+      "sha256": "0effaec2d9f5908434f2f1d83c528a8f74c81173a64edea57b739fd4fc073731",
+      "gitBlob": "acfbe582091a9c7acb48b0d299c8ac5ec05ca5e6"
+    },
+    {
+      "path": "V6_BO/src/strategy/risk-filter.js",
+      "bytes": 4034,
+      "sha256": "b5a9fdc37efd687beb35ec8f33f127bf552c63335a0f0c359985aa2be80b4f9d",
+      "gitBlob": "cba85fcf1b2e271a6f0076571a118b1a954bc533"
+    },
+    {
+      "path": "V6_BO/src/strategy/rule-comparison.js",
+      "bytes": 8194,
+      "sha256": "c28f1bbebc99813c033ec39101638a51a9e3b8feb372d45766235af64aa3d525",
+      "gitBlob": "1374225b24d4088919954af081094aaea976e8b3"
+    },
+    {
+      "path": "V6_BO/src/strategy/sector-relations.js",
+      "bytes": 21317,
+      "sha256": "757c91bcd6b1893f6bed510a381043c47bf7b86fd1fddd96c2017c514ba0a1a6",
+      "gitBlob": "f3605d560bf58a2fd586fce6590b0f32e810643d"
+    },
+    {
+      "path": "V6_BO/src/strategy/sector-rotation-history.js",
+      "bytes": 21305,
+      "sha256": "3255e72a1f15eea376975482c60ceac69180e9c390b7da7b73b91f77e250e9f3",
+      "gitBlob": "c273dc4de66089adff92a161a8268e0b81263bbd"
+    },
+    {
+      "path": "V6_BO/src/strategy/signal-pool-lifecycle.js",
+      "bytes": 12405,
+      "sha256": "bfa0003ebdba39ef6317546398fd9d2af6fdbcc46fe5dd7b6f1657862392f717",
+      "gitBlob": "aff3b92b1ee1d09270fbbd9bbc64a5df337befc0"
+    },
+    {
+      "path": "V6_BO/src/strategy/snapshot-normalizer.js",
+      "bytes": 3167,
+      "sha256": "ed1b688a2bff36e2ca5868ef0522dd41115cfff92a189ffbbf0dff5173cbe83f",
+      "gitBlob": "6fd90f11c76748ff121bbf4f327a0f39b4f50e4a"
+    },
+    {
+      "path": "V6_BO/src/strategy/strategy-input-provenance.js",
+      "bytes": 2893,
+      "sha256": "2fec3a17246447865b8783c926c32524fda62e7638bb75e0dc290dcdc6e6c7af",
+      "gitBlob": "a460f61b68916c42fd99cbab9347c27ac5543614"
+    },
+    {
+      "path": "V6_BO/src/strategy/strategy-service.js",
+      "bytes": 5605,
+      "sha256": "9a2141da7823db635440bbab3da24da29f81feafe9d5ae77ffb83336b2a363cf",
+      "gitBlob": "43eccb41a0bc06d675f4851946dbbbea11ec32c6"
+    },
+    {
+      "path": "V6_BO/src/strategy/universe-scanner.js",
+      "bytes": 6204,
+      "sha256": "bd392e9ef786722edfbe4be3a1cd4b4fe7bfde16576fe8165cfc628304811067",
+      "gitBlob": "a25dc5a855e5a68bef8713199a0defc486ac8923"
+    },
+    {
+      "path": "V6_BO/strategies/a-share-strategy-pack.json",
+      "bytes": 3603,
+      "sha256": "f9feecd40bfdc21a647fb2252672eb677887ebf928c4be6178860d0b7a4cf534",
+      "gitBlob": "aaab1d62217d8f37419fc9a205481e85c6619534"
+    },
+    {
+      "path": "V6_BO/strategies/extended-factor-pack.json",
+      "bytes": 2583,
+      "sha256": "2b0859d98244678dbef202be1f0badbd8cec17c100c22a57bd52d823ec27703e",
+      "gitBlob": "993e5ca19c015fb7ab4ec5e06f7a6bca51db3ff3"
+    },
+    {
+      "path": "V6_BO/strategies/research-playbooks.json",
+      "bytes": 3664,
+      "sha256": "7e86fdcd7dd0c4aadb8bcb0b2ccbebb225d721b370759ddc423ea201d9a1b751",
+      "gitBlob": "767be406af7358df31b135d05667e19c0af15d96"
+    },
+    {
+      "path": "V6_BO/strategies/research36.json",
+      "bytes": 30474,
+      "sha256": "e7d837f69d9e8a8c2a230cd78ce90fc42796c4567ec5d16925d49ac52963d8b2",
+      "gitBlob": "17f3948c717af20f9a4e9ea128f5fb514014eeda"
+    }
+  ],
+  "sourceScope": "declared original API literal-relative-require closure plus full raw server/em and existing netns wrapper; dynamic runtime files additionally recorded after actual execution, not full-system certification",
+  "tools": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/child.cjs",
+      "bytes": 18919,
+      "sha256": "1282a0260281a6fe8ca9be6d41cb3803d9a51a018e5e59d169aa320b9c3da63b"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/study.py",
+      "bytes": 11139,
+      "sha256": "c86e48c9b1c1f7bde52b444a24cc1220a67f0c384dc45af42a9ba65bd07b0b22"
+    }
+  ],
+  "serverSnippets": [
+    {
+      "name": "queue",
+      "startAnchor": "let _radarEvaluatedQuotes=new Map()",
+      "endAnchor": "\nfunction observeOpportunityRadar(",
+      "bytes": 7231,
+      "sha256": "8bb8ae16e1e6dd36626fec93090539169226dacd19d4767d1bd78ae1a488d81b",
+      "snapshot": "queue-source.js.txt"
+    },
+    {
+      "name": "alert",
+      "startAnchor": "  const _healthAlerted = {};",
+      "endAnchor": "  // —— 补推：每日复盘",
+      "bytes": 1503,
+      "sha256": "9d412d1d2604e7202a1b8a8efbdd37270ef88faa9cbe184a9eb80176fcaa80b5",
+      "snapshot": "alert-source.js.txt"
+    },
+    {
+      "name": "tick",
+      "startAnchor": "  const _pushHealthTick = async () => {",
+      "endAnchor": "\n  const _pushHealthGuarded",
+      "bytes": 4088,
+      "sha256": "b2f6df085da0533893a0f578e2022feaf78da469bd6ef86c47deb4f69a1b9799",
+      "snapshot": "tick-source.js.txt"
+    },
+    {
+      "name": "unknown",
+      "startAnchor": "function sendResultUnknown(",
+      "endAnchor": "\n}\n",
+      "bytes": 636,
+      "sha256": "22d670ee097813223afe03a722278486e5fbee989ddc66b67ff2961f14323f73",
+      "snapshot": "unknown-source.js.txt"
+    }
+  ],
+  "input": {
+    "classification": "explicit-artificial-no-provider-certification-no-production-reuse",
+    "quotes": 64,
+    "upQuotes": 32,
+    "upPct": 7.9,
+    "downQuotes": 32,
+    "downPct": -9,
+    "historyBarsPerQuote": 80,
+    "reasonForUp7Point9": "retain original 2..8 discovery eligibility for actual evaluator work; not force formal strategy pass",
+    "historyRole": "separate retained artificial reference; not the expired importer cache",
+    "seedSymbols": 1,
+    "seedBars": 41,
+    "seedClock": "2026-11-04T10:30:00+08:00",
+    "frameClock": "seed+86400001ms",
+    "artificialFundRequested": 2,
+    "originalNegativeFieldsRemoved": false
+  },
+  "resources": {
+    "wholeGroupSeconds": 30,
+    "eachProcessCpuSeconds": 5,
+    "mainNodeOldSpaceMiB": 256,
+    "backgroundNodeOldSpaceMiB": 128,
+    "coreBytes": 0,
+    "oneAvailableCpu": true,
+    "nice": 10,
+    "rssSamplingStopKiB": 524288
+  },
+  "isolation": {
+    "freshUserNetns": true,
+    "loopbackOnly": true,
+    "noExternalRoutes": true,
+    "kernelNegativeControl": "original five-fault-netns must observe real ENETUNREACH before exec",
+    "realProviders": 0,
+    "realFeishu": 0,
+    "realTrading": 0,
+    "productionWrites": 0,
+    "newFees": 0,
+    "modelApiOrTraining": 0,
+    "env": "fresh allowlist, no inherited credentials"
+  },
+  "originalDefaultsPreserved": {
+    "maxCacheAgeMs": 86400000,
+    "sourceTimeoutMs": 12000,
+    "sourceRetries": 0,
+    "radarYieldEvery": 10,
+    "queueMinGapMs": 1200,
+    "queueMax": 200,
+    "originalFundsPoolAndRetry": true,
+    "thresholdsOrStrategyParamsChanged": false
+  },
+  "transportMap": {
+    "seed": "explicit artificial injected bytes; no response.url invented; original source URL/quality gates unchanged; rejection stops partial",
+    "failedConsumer": "real localhost503 Response fields forwarded; original HTTP non200 rejection before redirect check; no vendor body claims",
+    "funds": "real localhost empty diff through extracted exact fetchBatchFlowEM/pool; exception original coverage used, never zero-filled",
+    "background": "original center.sync fetch waits real /hold socket with original AbortSignal; kill only after actual queue batch and pending>0",
+    "alarm": "original health collector/tick/alert -> original queue -> localhost sink, not a hand-written alert array"
+  },
+  "dependencyBoundary": {
+    "real": [
+      "evaluator.prepare/run",
+      "rule checks",
+      "opportunityRadar.observe/setWork",
+      "marketFailover/center sync+receipt+TTL",
+      "funds pool/adapter/coverage",
+      "health collector/tick/alert",
+      "notification queue"
+    ],
+    "injectedOnly": [
+      "scoped VM artificial Date",
+      "read-only static role/session predicates",
+      "private maps/roster-null monitor scope",
+      "SSE no-op only",
+      "unknown news-review metadata",
+      "only-local network transports",
+      "private artificial task/frame metadata"
+    ],
+    "notProductionCallerWiring": true
+  },
+  "sameWindowRequired": [
+    "first real original queue batch completed and actual pending>0",
+    "same artificial extreme frame still being processed",
+    "real original sync returned unavailable after both failed sources and default TTL expired",
+    "original fund exception/coverage missing and dependency audit recorded",
+    "actual background process entered original source sync and local /hold accepted, then experiment SIGKILL (not cleanup)",
+    "original health alarm reached actual localhost sink while strategy pending>0 after child exit"
+  ],
+  "failurePolicy": "one reviewed O_EXCL run-id, no automatic retry/held/noop/extra scans or load expansion; failed seed/namespace/natural overlap is retained partial; no gate relaxation",
+  "oldExperimentsRepeated": false,
+  "businessRunsExecuted": 0,
+  "approval": "requires root+next receipt binding plan/child/launcher and authorizedRunId before --run"
+}

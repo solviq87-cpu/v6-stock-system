@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "scope": "only artificial-derived results and source identities; whole group failure retained",
+  "publicArtifacts": [
+    {
+      "name": "stdout.raw.gz",
+      "bytes": 9548,
+      "sha256": "d063bda862efd8f858724665730d12838c06ad4dfe1011de5d583a508615798a",
+      "rawBytes": 33566,
+      "rawSha256": "a936465670f8ed9cc5cbc6701ae90e5a025d847663bde7e6a634de229b852ef6",
+      "exactOriginal": "stdout.raw"
+    },
+    {
+      "name": "stderr.raw.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exactOriginal": "stderr.raw"
+    },
+    {
+      "name": "result-summary.json",
+      "bytes": 13556,
+      "sha256": "d6f53c8e6069331e79d13ee1a657c6930f3ad8e0fbc576e86b63a6203b99fe69"
+    },
+    {
+      "name": "run-receipt-public.json",
+      "bytes": 67956,
+      "sha256": "adec983bccac9b034b92a4a4564434d3faaae1f843684992128afd763fe93f63"
+    }
+  ],
+  "privateArchive": {
+    "archiveBytes": 1690830,
+    "archiveSha256": "f2ceb54c7b74861a514820f69a2e8eac64f12304119f4161b7aa7d7b6fa00511",
+    "members": 268,
+    "exactByteRoundtrip": true,
+    "deterministicBytes": true,
+    "originalRunPayloadFiles": 58,
+    "excludedEmptyGuardFiles": 2,
+    "sourceByteCopies": 192,
+    "businessExitCode": 1,
+    "effectiveExitCode": 1,
+    "state": "partial-no-claimed-full-overlap",
+    "sourceUnchanged": true,
+    "wholeGroupPassClaim": false,
+    "credentialPatternMatches": 0,
+    "uploads": 0,
+    "subsequentBusinessRuns": 0,
+    "reportOutsideSealedArchive": true
+  },
+  "approvalBodyPublished": false,
+  "approvalPrivatePathPublished": false,
+  "privateRawBusinessFilesRetained": 58,
+  "excludedEmptyGuardsMetadataOnly": 2,
+  "sourceByteReadbackCopies": 192,
+  "credentialPatternScanMatches": 0,
+  "credentialScanLimit": "finite known boundary-aware patterns, not arbitrary secret absence proof",
+  "originalReceiptSha256": "40032d3ba4d2243a9520a45e1ef8aa5ff8436a4bad454cd96a47aba40abbca5f",
+  "newExperimentOrBusinessGroupsByPublication": 0
+}

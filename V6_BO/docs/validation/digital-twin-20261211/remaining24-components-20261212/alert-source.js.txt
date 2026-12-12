@@ -1,0 +1,20 @@
+  const _healthAlerted = {};
+  const _healthAlert = (key, label, text, recoveryText) => {
+    const k = todayStr() + '|' + key;
+    if (_healthAlerted[k]) return;
+    if (pushedToday(new RegExp('健康告警 · ' + label))) { _healthAlerted[k] = true; return; }  // 落盘流水：跨重启只响一次
+    _healthAlerted[k] = true;
+    const boot = new Date(_bootAt);
+    const queued=pushAll(`═══ ⚠️ 健康告警 · ${label} ═══\n${text}\n` +
+      `本实例启动于 ${boot.getHours()}:${String(boot.getMinutes()).padStart(2, '0')}，现在 ${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2, '0')}。\n` +
+      `${recoveryText || '系统会继续周期性尝试自动补推；数据源持续未恢复时，也可在面板手动补发。'}\n（本告警每天每类只发一次）`,
+      true, { private: true, onReceipt:receipt=>{
+        // Confirmed non-send may retry at the existing minute cadence. Unknown
+        // transport outcomes retain the reservation to avoid duplicate alerts.
+        const audit=receipt?.deliveryAudit;
+        if(receipt?.ok===true||receipt?.status==='unknown'||audit?.truncated===true||sendResultUnknown(receipt?.msg)||
+          audit?.events?.some(event=>['accepted','unknown'].includes(event.gatewayStatus)))return;
+        if(receipt?.notSent===true||receipt?.status==='rejected'||receipt?.ok===false&&typeof receipt.msg==='string')delete _healthAlerted[k];
+      } });
+    if(queued===false)delete _healthAlerted[k];
+  };

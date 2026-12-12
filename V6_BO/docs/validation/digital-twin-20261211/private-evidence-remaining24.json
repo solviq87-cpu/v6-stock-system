@@ -1,0 +1,23 @@
+{
+  "kind": "original partial experiment raw preservation verified",
+  "archiveBytes": 1690830,
+  "archiveMembers": 268,
+  "archiveSha256": "f2ceb54c7b74861a514820f69a2e8eac64f12304119f4161b7aa7d7b6fa00511",
+  "executionSource": "e5a134ed6893e7f34cbd5129fa9829278eaf65a4",
+  "originalReceiptSha256": "40032d3ba4d2243a9520a45e1ef8aa5ff8436a4bad454cd96a47aba40abbca5f",
+  "businessExit": 1,
+  "effectiveExit": 1,
+  "originalResultState": "partial-no-claimed-full-overlap",
+  "failedHoldBeforeExitControlPreserved": true,
+  "later25RegistrationNotIncluded": true,
+  "serviceSizeHashAccessAndFullPageReadbackVerified": true,
+  "old123BlocksPreserved": true,
+  "localAllMembersRoundTrip": true,
+  "sourceCopiesArePostExecutionReadbackMatchingBeforeAfter": true,
+  "publicPrivateAccessReferenceIncluded": false,
+  "crossHostRestoreVerified": false,
+  "permanentHostingGuaranteed": false,
+  "newBusinessRunsByPreservation": 0,
+  "productionActions": 0,
+  "newFees": false
+}

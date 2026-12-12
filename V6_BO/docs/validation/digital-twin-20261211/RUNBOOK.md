@@ -1,3 +1,5 @@
+> 原80/452接续：dev已合#1058正式39/330；后续第25批候选40/336，原24整体partial与六原条件各自验收分开，见[原结果](remaining24-components-20261212/READOUT.md)、[独审](remaining24-components-independent-20261212/README.md)、[编号进度](NUMBERED_ACCEPTANCE_20261212.md)。不重跑旧实验或求绿，新组合门禁另核，f55不升级，生产隔离/零费用/API零依赖。
+
 > 当前原编号接续：dev已合#1057正式34/318；后续21–24批候选39/330，准确新头门禁另核。见[编号验收](NUMBERED_ACCEPTANCE_20261212.md)、[真实官方档案](official-archive-increment-20261212/README.md)、[独立复核](official-increment-independent-20261212/README.md)。已有有效证据不重跑；原展示两失败/全部452及缺项保留，f55活动源不升级，无生产操作或新增费用。
 
 > 最新原编号接续：dev#1054已正常合b8ca4d4e，正式17/80、241/452。第11/12批另核至20/80、267/452，准确下一头必要门禁/合并另核。只1次新70合成复合实验，无重跑旧研究/新行情；见[逐批进度](NUMBERED_ACCEPTANCE_20261212.md)、[五故障](FIVE_FAULT_BASELINE.md)、[量观察](VOLUME_OBSERVATION_20261212.md)。56候选未采用，09a/36h及其余原缺口继续分开。
@@ -158,3 +160,5 @@ QS复用研究字段、统计边界及中文解释；D负责正式用户界面�
 [失效退出实际控制](invalidation-counterfactual-20261212/READOUT.md)已唯一执行且独审，不应再运行--run或更换run-id；只读核验与原件恢复走所列原入口。内存研究版非正式C API采用，unknown/晚知/限停/T+1不绕过。原35风格消费见第20批，已有方法直接复用，不新建风格分类器或再做同组合；原真实PIT规模资料仍积累。
 
 #1056已合d000正式24/280。后续34/318必须按自己的准确头再过原完整CI、browser、逐提交、API依赖门禁；本地仅projection-only维护与原身份/原件核验，不代完整canonical。当前f55两个私有进程不随这些研究PR自动升级，不承诺Cloud停止后常驻。
+
+既有BSE资料使用前读[字段语义](BSE_FIELD_SEMANTICS_20261212.md)：成交量单位可核、原原因直接继承；jyrq页面标公告日期，gjzf/qjts未核中文含义，不作价格/涨跌幅/全天日期或0交易日。原HHI仍限逐披露方向内部份额，原C/DAT核正式字段语义；本只读发现没有新统计。

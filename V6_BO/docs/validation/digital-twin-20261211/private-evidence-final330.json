@@ -1,0 +1,39 @@
+{
+  "kind": "owner-only incremental source and raw-evidence preservation verified",
+  "archiveBytes": 2615250,
+  "archiveMembers": 38,
+  "archiveSha256": "1a1fab0838033748a6378497a63c575f2e8ab817f82c041570130bc37d361058",
+  "sourceHead": "8268cc393bd2ad1bf30e5e944ed5beee8ecaaba5",
+  "sourceTree": "f5ec54abc9abe78042d97ead19478e75f698bc26",
+  "formalAcceptedAtCapture": {
+    "whole": 34,
+    "conditions": 318
+  },
+  "candidateAtCapture": {
+    "whole": 39,
+    "conditions": 330
+  },
+  "serviceSizeHashAccessAndFullPageReadbackVerified": true,
+  "old117BlocksPreserved": true,
+  "previousArchivesPreserved": true,
+  "localAll38MembersRoundTrip": true,
+  "incrementalCommits": 22,
+  "bundlePrerequisite": "2248243b247300730ef8f93b02230a8483e8913d",
+  "bundleVerifyExit": 0,
+  "localIncrementClosureExit": 0,
+  "finiteNewBlobCredentialPatternScan": {
+    "blobs": 126,
+    "gzipBlobsDecoded": 53,
+    "inspectedBytes": 14456075,
+    "patterns": 5,
+    "matches": 0,
+    "fullHistorySecretAuditClaimed": false
+  },
+  "full1058GateLogsAndActualMergeNotIncluded": true,
+  "later24ComponentPreparationNotIncluded": true,
+  "crossHostRestoreVerified": false,
+  "permanentHostingGuaranteed": false,
+  "newBusinessRuns": 0,
+  "productionActions": 0,
+  "newFees": false
+}

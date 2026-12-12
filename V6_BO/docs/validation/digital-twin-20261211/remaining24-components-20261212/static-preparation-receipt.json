@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "stage": "static-preparation-only",
+  "businessGroupsExecuted": 0,
+  "networkPreflightExecuted": false,
+  "namespacePreflightExecuted": false,
+  "checks": [
+    {
+      "command": "Node22 --check child.cjs",
+      "finalExitCode": 0,
+      "priorSyntaxFailurePreserved": "preflight-revision.json"
+    },
+    {
+      "command": "Python ast.parse study.py",
+      "exitCode": 0
+    },
+    {
+      "command": "study.py --static-check",
+      "exitCode": 0,
+      "scope": "source/tool/fixture hashes only"
+    }
+  ],
+  "sourceBase": "596b33a71344362908611733ed8634724cfdefce",
+  "sourceBindings": 192,
+  "serverSnippetLiteralRequiresAllBound": true,
+  "artificialFixtureBytes": 804006,
+  "files": [
+    {
+      "name": "README.md",
+      "bytes": 6940,
+      "sha256": "75faa0f41eeea7334b569424b1f73392b641e2013a94e46d664b9b2af6f99a2f"
+    },
+    {
+      "name": "alert-source.js.txt",
+      "bytes": 1503,
+      "sha256": "9d412d1d2604e7202a1b8a8efbdd37270ef88faa9cbe184a9eb80176fcaa80b5"
+    },
+    {
+      "name": "child-preflight-v0.cjs.gz",
+      "bytes": 7453,
+      "sha256": "5efbf2c4360c9a1018646659884263f8eb8dee85c59d545240f4fc1a19c04f18"
+    },
+    {
+      "name": "child.cjs",
+      "bytes": 17876,
+      "sha256": "b6e35138bbc007aed0adf568bddd178f6d741c605007fb65fb307ab5b1161593"
+    },
+    {
+      "name": "fixture.json.gz",
+      "bytes": 17297,
+      "sha256": "2ab090efb11e5d9a464eaec688eb574879be05161346d19c369c3d242fd2a4f2"
+    },
+    {
+      "name": "plan-draft-v0.json",
+      "bytes": 51423,
+      "sha256": "065d8f1c0e16686cd37a88c3500bb1380f81fced75da8464e974b696a3e903b4"
+    },
+    {
+      "name": "plan-draft.json",
+      "bytes": 51965,
+      "sha256": "00502b8898dd32f34499725dee9bcd5fb57a81753bd1428308d6e4d47e1b9b28"
+    },
+    {
+      "name": "preflight-revision.json",
+      "bytes": 808,
+      "sha256": "00bbf45b0ae30322fbf86c92a32a88670e5cd26f7743e5cd1b569b1fc3ec58ad"
+    },
+    {
+      "name": "queue-source.js.txt",
+      "bytes": 7231,
+      "sha256": "8bb8ae16e1e6dd36626fec93090539169226dacd19d4767d1bd78ae1a488d81b"
+    },
+    {
+      "name": "study.py",
+      "bytes": 11213,
+      "sha256": "6c868fdb4dc2bcca4887adc5812475ff5a05035d2e71510725f9d6fb0a6d6cae"
+    },
+    {
+      "name": "tick-source.js.txt",
+      "bytes": 4088,
+      "sha256": "b2f6df085da0533893a0f578e2022feaf78da469bd6ef86c47deb4f69a1b9799"
+    },
+    {
+      "name": "unknown-source.js.txt",
+      "bytes": 636,
+      "sha256": "22d670ee097813223afe03a722278486e5fbee989ddc66b67ff2961f14323f73"
+    }
+  ],
+  "actualReviewApprovalExistsInThisPackage": false,
+  "newConditionsAccepted": 0
+}

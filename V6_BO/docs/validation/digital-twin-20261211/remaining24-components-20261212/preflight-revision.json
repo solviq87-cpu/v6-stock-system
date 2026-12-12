@@ -1,0 +1,14 @@
+{
+  "stage": "static-syntax-preflight-only-no-experiment",
+  "oldChildSha256": "1282a0260281a6fe8ca9be6d41cb3803d9a51a018e5e59d169aa320b9c3da63b",
+  "oldChildArchiveSha256": "5efbf2c4360c9a1018646659884263f8eb8dee85c59d545240f4fc1a19c04f18",
+  "oldPlanSha256": "065d8f1c0e16686cd37a88c3500bb1380f81fced75da8464e974b696a3e903b4",
+  "actualPreflightExitCode": 1,
+  "actualError": "SyntaxError: Unexpected token semicolon in transparent evaluator wrapper closing braces at original line107",
+  "errorEvidence": "transcription of actual tool output, not a separately captured raw stderr stream",
+  "fix": "format wrapper braces only, no input/threshold/semantic changes",
+  "businessRunsExecuted": 0,
+  "oldPlanAndToolPreserved": true,
+  "priorPythonAstParseExitCode": 0,
+  "priorStaticPreparationExitCode": 0
+}
