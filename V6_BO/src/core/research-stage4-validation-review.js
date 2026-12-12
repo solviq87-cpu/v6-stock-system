@@ -121,7 +121,7 @@ async function interactionReview(state,validationArchive,asOf,deadlineAt){
  if(!candidates.length)return fail('no-visible-original-frozen-learning-candidate');
  if(candidates.length>LIMITS.candidates||arr(validationArchive?.versions).length>200)return fail('original-candidate-budget-exceeded');
  if(Date.now()>=deadlineAt)return fail('validation-budget-exhausted');
- const {learningGovernanceReview}=await import('../../public/nova/shortline/learning.mjs');
+ const {learningGovernanceReview}=await import('./shortline/learning.mjs');
  const full={...state.archive,...validationArchive},governance=learningGovernanceReview(full,asOf),out=[];
  for(const c of candidates){
   const meta=governance.rows.find(x=>x.candidateId===c.id),m=c.numericModel;

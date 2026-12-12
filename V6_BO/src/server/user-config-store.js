@@ -21,6 +21,26 @@ function favoriteWorkspaces(value) {
     throw configError('CONFIG_INVALID', 400, '收藏包含未知或重复的工作区');
   return value.slice();
 }
+// The UI owns its catalogue and required cards. The backend stores only
+// bounded presentation metadata, never rendering instructions or data.
+function workbenchLayout(value) {
+  const invalid=()=>{throw configError('CONFIG_INVALID',400,'工作台布局格式或卡片尺寸无效');};
+  const exact=(v,keys)=>v && typeof v==='object' && !Array.isArray(v) &&
+    Object.keys(v).length===keys.length && keys.every(k=>Object.hasOwn(v,k));
+  if(!exact(value,['version','cards'])||value.version!==1||!Array.isArray(value.cards)||
+      !value.cards.length||value.cards.length>64)invalid();
+  const seen=new Set(),cards=[];
+  for(const card of value.cards){
+    if(!exact(card,['id','w','h'])||typeof card.id!=='string'||!/^[a-z][a-z0-9-]{0,63}$/.test(card.id)||
+       ['constructor','prototype'].includes(card.id)||seen.has(card.id)||
+       ![4,6,8,12].includes(card.w)||![1,2].includes(card.h))invalid();
+    seen.add(card.id);
+    cards.push({id:card.id,w:card.w,h:card.h});
+  }
+  const layout={version:1,cards};
+  if(Buffer.byteLength(JSON.stringify(layout))>16*1024)invalid();
+  return layout;
+}
 function revisionOf(config) {
   const revision = config && Object.hasOwn(config,'userSettingsRevision') ? config.userSettingsRevision : 0;
   if (!Number.isSafeInteger(revision) || revision < 0 || revision >= Number.MAX_SAFE_INTEGER) throw unavailable();
@@ -177,4 +197,4 @@ function openUserConfigStore(file, legacyFile) {
   return {initial:saved ? structuredClone(saved) : {}, verify, writable, persist, readVerifiedField};
 }
 
-module.exports = {openUserConfigStore, configError, favoriteWorkspaces};
+module.exports = {openUserConfigStore, configError, favoriteWorkspaces, workbenchLayout};

@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto';
 import research from '../../core/intelligence-research.js';
 import {dictionaryVersion,factorDictionary} from '../../core/shortline-factor-dictionary.mjs';
-import {validateCenterCandidate} from '../../../public/nova/shortline/learning.mjs';
+import {validateCenterCandidate} from '../../core/shortline/learning.mjs';
 import {MODEL,validModel,stable} from '../../core/numeric-factor-model.mjs';
 
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
