@@ -325,6 +325,11 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
   function notificationReceipts(rows,pushes,now,day) {
     const byStock=new Map(),owners=new Map();
     const channels=new Map([['飞书','feishu-public'],['飞书·私密','feishu-private'],['飞书(退回)','legacy-public-fallback'],['邮箱','email']]);
+    // These are the exact local pushLog outcomes. Never pass arbitrary
+    // rejection messages, news contents, configuration or notes to a client.
+    const stops=new Map([['副本拦截(不外发)','replica'],['股票订阅未通过·不外发','subscription'],
+      ['🚫 条数闸门','quota'],['夜间静默拦截','quiet'],['推荐证据未通过·不外发','evidence'],
+      ['🔒 私密未送达·不外发','private-only']]);
     const codeOK=code=>typeof code==='string'&&/^\d{6}$/.test(code);
     const statusLabels={'gateway-accepted':'网关受理 · 接收端未确认',queued:'已排队 · 接收端未确认','not-sent':'本次未外发',unconfirmed:'投递未确认',unknown:'投递状态未知'};
     for(const row of rows){
@@ -346,8 +351,15 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
       if(!validInstant(push?.ts)||push.ts>now)continue;
       const top=push.signalRefs,extra=push.extra?.signalRefs,refs=top??extra;
       if(!Array.isArray(refs)||refs.length>1000||top!=null&&extra!=null&&(!key(top)||key(top)!==key(extra)))continue;
-      const stocks=new Map();
+      const stocks=new Map(),variants=new Map(),disputed=new Set();
       for(const ref of refs){
+        if(!idOK(ref?.signalId))continue;
+        const key=JSON.stringify([ref.code??null,ref.ts??null]);
+        if(variants.has(ref.signalId)&&variants.get(ref.signalId)!==key)disputed.add(ref.signalId);
+        variants.set(ref.signalId,key);
+      }
+      for(const ref of refs){
+        if(disputed.has(ref?.signalId))continue;
         if(!idOK(ref?.signalId))continue;
         const owner=owners.get(ref.signalId);
         if(!owner||push.ts<owner.first||(ref.code!=null&&ref.code!==owner.code)||
@@ -368,7 +380,9 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
           ?'private-signal-nonprivate-channel':'none';
         const receipt={at:push.ts,id:typeof push.id==='string'&&/^[a-zA-Z0-9_-]{1,128}$/.test(push.id)?push.id:null,
           status,deliveryStatus,gatewayAccepted:n.gatewayAccepted,receiverConfirmed:false,
-          channel,signals,scopeWarning,attemptFailed:n.attemptFailed===true};
+          channel,signals,scopeWarning,attemptFailed:n.attemptFailed===true,
+          triggerTimes:signals.map(s=>owners.get(s.id).trigger),
+          ...(deliveryStatus==='not-sent'&&stops.has(push.status)?{stopReason:stops.get(push.status)}:{})};
         if(!byStock.has(code))byStock.set(code,[]);
         byStock.get(code).push(receipt);
       }
