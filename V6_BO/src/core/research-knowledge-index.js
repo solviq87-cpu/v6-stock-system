@@ -14,6 +14,9 @@ function cutoff(asOf){if(!time(asOf)||asOf>Date.now())fail('INPUT');}
 const visible=(events,asOf)=>events.filter(e=>time(e.recordedAt)&&e.recordedAt<=asOf&&(!time(e.data?.asOf)||e.data.asOf<=asOf));
 function source(root,events,id,asOf){
  const e=events.find(e=>e.hash===id);if(!e)fail('SOURCE');
+ if(e.kind==='diagnostic'&&e.data?.mode==='dtl-ablation500-experiment-failure-v1'){
+  try{return require('./dtl-experiment-failure').validateSource(e,events);}catch{fail('SOURCE');}
+ }
  if(e.kind==='analysis'){
   if(require('./research-storage-review').classifyAnalysisReads([e]).get(e.hash)?.numericalEvaluation!=='available')fail('SOURCE');
   // A knowledge citation can preserve an explicit unknown conclusion. It does
@@ -107,6 +110,12 @@ function readKnowledgeIndex(root,{asOf=Date.now(),events,symbol}={}){
  // either their persisted shape or the original source fingerprint.
  const sourcePriceBasis=src=>{
   const supported=value=>['unadjusted','qfq','hfq'].includes(value);
+  if(src.type==='experiment-failure'){
+   const original=byId.get(src.sourceId);
+   return original?.kind==='diagnostic'&&original.data.mode==='dtl-ablation500-experiment-failure-v1'&&
+    original.data.symbol===src.summary.symbol&&original.data.provider===src.summary.provider&&
+    original.data.priceBasis==='unadjusted'?'unadjusted':null;
+  }
   if(src.type==='conclusion'){
    const original=byId.get(src.sourceId);
    return original?.kind==='analysis'&&original.data.symbol===src.summary.symbol&&original.data.provider===src.summary.provider&&supported(original.data.priceBasis)?original.data.priceBasis:null;
@@ -133,11 +142,12 @@ function readKnowledgeIndex(root,{asOf=Date.now(),events,symbol}={}){
   const priceBasis=sourcePriceBasis(d.source);if(status==='current-research'&&priceBasis===null)status='source-unavailable';
   return {recordId:e.hash,knowledgeKey:d.knowledgeKey,version:d.version,previousId:d.previousId,recordedAt:e.recordedAt,validFrom:e.recordedAt,validUntil:d.validUntil,
    type:d.source.type,status,currentVersion:index.latest.get(d.knowledgeKey)?.hash===e.hash,usableForResearch:status==='current-research',sourceId:d.sourceId,sourceRevision:d.source.sourceRevision,sourceRecordedAt:d.source.sourceRecordedAt,sourceAsOf:d.source.sourceAsOf,
-   sourceFingerprint:d.sourceFingerprint,priceBasis,summary:d.source.summary,references:d.source.references,withdrawal:withdrawal?{id:withdrawal.hash,recordedAt:withdrawal.recordedAt}:null,...flags};
+   sourceFingerprint:d.sourceFingerprint,priceBasis,summary:d.source.summary,references:d.source.references,withdrawal:withdrawal?{id:withdrawal.hash,recordedAt:withdrawal.recordedAt}:null,
+   ...(d.source.type==='experiment-failure'?{engineeringOnly:true,decisionEligible:false,canPredict:false}:{}),...flags};
  }).filter(r=>!symbol||r.summary.symbol===symbol||r.summary.symbols?.includes(symbol)).reverse();
  return {schemaVersion:1,mode:MODE,asOf,status:'available',total:rows.length,diagnosticRevision:all.filter(e=>e.kind==='diagnostic').length,rows,
   current:rows.filter(r=>r.usableForResearch).map(r=>({recordId:r.recordId,type:r.type,sourceId:r.sourceId,version:r.version,validUntil:r.validUntil})),
-  scope:'original-workspace-analysis-and-matured-forecast-problems',maxRecords:MAX_RECORDS,maxWithdrawals:MAX_WITHDRAWALS,maxEvents:MAX_EVENTS,...flags};
+  scope:'original-workspace-analysis-matured-forecast-problems-and-engineering-failures',maxRecords:MAX_RECORDS,maxWithdrawals:MAX_WITHDRAWALS,maxEvents:MAX_EVENTS,...flags};
 }
 // The existing explanation consumer needs knowledge that was available at the
 // original decision, and still valid at the requested replay cutoff. A later
@@ -147,6 +157,7 @@ function readKnowledgeForDecision(root,{symbol,provider,priceBasis,decisionAt,as
  cutoff(asOf);if(!/^\d{6}$/.test(symbol)||!['eastmoney','tencent','sina'].includes(provider)||!['unadjusted','qfq','hfq'].includes(priceBasis)||!time(decisionAt)||decisionAt>asOf)fail('INPUT');
  const events=S.readEvents(root,{asOf}),historical=readKnowledgeIndex(root,{asOf:decisionAt,events,symbol}),current=readKnowledgeIndex(root,{asOf,events,symbol});
  const currentById=new Map(current.rows.map(r=>[r.recordId,r]));
+ // Engineering failure records are searchable evidence, NEVER decision context.
  const matching=r=>r.priceBasis===priceBasis&&(r.type==='conclusion'?r.summary.symbol===symbol&&r.summary.provider===provider:
   r.type==='counterexample'&&r.summary.errors.length>0&&r.summary.errors.every(e=>e.provider===provider&&e.symbol===symbol));
  const candidates=historical.rows.filter(r=>r.usableForResearch&&matching(r));

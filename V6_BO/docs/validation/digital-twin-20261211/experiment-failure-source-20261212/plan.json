@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "originalItems": [
+    46,
+    48,
+    49
+  ],
+  "createdAt": 1797067108729,
+  "sourceCommit": "e1e85c130e95005e0fed3c1382c8e0f478ba6b6c",
+  "harnessSha256": "819cfd18eb889943eb5580d324c67cec15326121e9ccfd4434e6d88a805beecd",
+  "intakeSha256": "706c54f545b40ad71c0d607fbe144e16ca4e648ff4851cc2ef8c765a15830738",
+  "baselineAndLabelsSha256": "dcd199fe97f37d670413777ea27512f7551becd20c0dd0eeb329c7abea6efe5f",
+  "sourceFirstKnownAt": 1797048553144,
+  "variants": [
+    [
+      "research/drop-volume-gate",
+      "fourteen/volume-left-peak"
+    ],
+    [
+      "research/drop-peak-gate",
+      "fourteen/volume-left-peak"
+    ],
+    [
+      "research/glue-drop-close-gate",
+      "fourteen/ma-glue-break"
+    ],
+    [
+      "research/glue-drop-spread-gate",
+      "fourteen/ma-glue-break"
+    ]
+  ],
+  "thresholds": {
+    "volumeRatioAtLeast": 1.8,
+    "priorHighBars": 60,
+    "maPeriods": [
+      5,
+      10,
+      20
+    ],
+    "spreadStrictlyBelowPct": 5
+  },
+  "qualification": "exact already-saved original baseline status mask; unknown stays unknown; no shorter MA or volume warmup",
+  "labelPolicy": "reuse 2461 provided-observation price labels and 39 beyond-window; no labels recomputed",
+  "allFourRegisteredBeforeCompute": true,
+  "parameterSearch": false,
+  "formalStrategyChanges": false,
+  "oldFiveTargetCalls": 0,
+  "marketAcquisitions": 0,
+  "canTrade": false,
+  "canNotify": false
+}
