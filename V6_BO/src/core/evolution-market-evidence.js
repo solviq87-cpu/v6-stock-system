@@ -39,9 +39,14 @@ function visible(row,asOf){
 }
 const period=x=>({daily:'day','日K':'day','日线':'day','D':'day',weekly:'week','周K':'week','周线':'week','W':'week',monthly:'month','月K':'month','月线':'month','M':'month',intraday:'minute','分时':'minute','1分钟':'minute','1m':'minute','5分钟':'minute','5m':'minute','15分钟':'minute','15m':'minute','30分钟':'minute','30m':'minute','60分钟':'minute','60m':'minute'})[x]||x;
 function cleanSeries(rows,asOf,{code,kind='day'}={}){
- const byDate=new Map(),conflicts=new Set(),rejected=[];
+ const byDate=new Map(),conflicts=new Set(),rejected=[];let gapThrough=null;
  for(const row of list(rows).slice(0,50000)){
   if(!row||code&&String(row.code||row.symbol)!==code||period(row.period||(String(row.date).length>10?'分时':'日K'))!==kind)continue;
+  if(row.evidenceGap===true){
+   if(!isTest(row)&&receipt(row)!==null&&receipt(row)<=asOf&&instant(row.date)!==null&&instant(row.date)<=asOf&&
+    dayOK(String(row.date||'').slice(0,10)))gapThrough=gapThrough===null||row.date>gapThrough?row.date:gapThrough;
+   rejected.push(row.date||null);continue;
+  }
   const badPrices=['open','high','low'].some(k=>row[k]!==undefined&&(!finite(row[k])||row[k]<=0))||finite(row.high)&&row.high<Math.max(row.close,row.open||row.close)||finite(row.low)&&row.low>Math.min(row.close,row.open||row.close)||row.volume!==undefined&&(!finite(row.volume)||row.volume<0);
   if(typeof row.date!=='string'||!dayOK(row.date.slice(0,10))||!visible(row,asOf)||!finite(row.close)||row.close<=0||row.closed===false||badPrices){rejected.push(row.date||null);continue;}
   const old=byDate.get(row.date),at=receipt(row);
@@ -51,7 +56,7 @@ function cleanSeries(rows,asOf,{code,kind='day'}={}){
    else if(at!==receipt(old)&&hash([old.open,old.high,old.low,old.close,old.volume,old.priceBasis])!==hash([row.open,row.high,row.low,row.close,row.volume,row.priceBasis]))conflicts.add(row.date);
   }else byDate.set(row.date,row);
  }
- return {rows:[...byDate].filter(([date])=>!conflicts.has(date)).map(([,r])=>r).sort((a,b)=>a.date.localeCompare(b.date)),conflicts:[...conflicts].sort(),rejected};
+ return {rows:[...byDate].filter(([date])=>!conflicts.has(date)&&(gapThrough===null||date>gapThrough)).map(([,r])=>r).sort((a,b)=>a.date.localeCompare(b.date)),conflicts:[...conflicts].sort(),rejected};
 }
 const reference=r=>({date:r.date,source:source(r),knownAt:receipt(r),availableAt:instant(r.availableAt??r.closedAt??r.barEndAt??r.date),revisionId:r.revisionId||null,priceBasis:r.priceBasis||null,
  values:Object.fromEntries(['open','high','low','close','volume','amount'].filter(k=>finite(r[k])).map(k=>[k,r[k]]))});
