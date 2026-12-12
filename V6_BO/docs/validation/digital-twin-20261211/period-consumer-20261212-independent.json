@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "method": "Python stdlib plus Decimal precision50; original Tencent response directly parsed; no strategy rerun",
+  "inputSha256": "706c54f545b40ad71c0d607fbe144e16ca4e648ff4851cc2ef8c765a15830738",
+  "rawHash": "259310ac0356cb8eabc3c1210876f136436beb13576e14a9bb142dc0ba48d732",
+  "primaryResultSha256": "03ae177f975461b11ab84be9f084b0e0ace945823660604927c08b76732bae9d",
+  "selectedBars": 228,
+  "weeks": 48,
+  "months": 11,
+  "comparisons": 481,
+  "mismatches": 0,
+  "frameReturnRoundingAbsoluteTolerance": "0.0000005 percentage points",
+  "frameReturnAbsoluteDifferences": [
+    "1.820837390457643622200584225900681596884100E-7",
+    "4.3804034582132564841498559077809798270893400E-7",
+    "3.832335329341317365269461077844311377245500E-7"
+  ],
+  "calendarAuthenticityCertified": false,
+  "predicateIndependenceOrProfitCertified": false
+}

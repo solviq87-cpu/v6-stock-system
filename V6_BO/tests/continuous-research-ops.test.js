@@ -14,6 +14,13 @@ test('持续研究单次运行生成完整可重放档案，重复数据不覆�
  assert.ok(fs.existsSync(path.join(f.outputRoot,first.summary.runId,'report.json')));
  const status=JSON.parse(fs.readFileSync(path.join(f.outputRoot,'operations-status.json')));
  assert.equal(status.canTrade,false);assert.equal(status.lastSummary.runId,first.summary.runId);
+ for(const [system,stats]of Object.entries(first.summary.strategyDiagnostics))if(stats.evaluated===0){
+  const projection=first.summary.independentPortfolios[system];
+  assert.equal(projection.performanceStatus,'not-evaluated');
+  assert.equal(projection.returnPct,null);assert.equal(projection.maxDrawdownPct,null);
+  const original=JSON.parse(fs.readFileSync(path.join(f.outputRoot,first.summary.runId,'report.json')));
+  assert.equal(original.independentPortfolios.systems[system].metrics.returnPct,0);
+ }
 });
 test('进程重启使用已归档且可复放的旧运行，不覆盖旧结果',t=>{
  const f=setup(t),first=makeOperations(f).runOnce();const ops=makeOperations(f);
@@ -63,4 +70,63 @@ test('更新同一份历史时启动新的不可变运行归档，并保留旧�
  const {verifyBundle}=require('../src/core/integrated-run-bundle');
  assert.equal(verifyBundle(path.join(f.outputRoot,a.summary.runId),{replay:true}).replayed,true);
  assert.equal(verifyBundle(path.join(f.outputRoot,b.summary.runId),{replay:true}).replayed,true);
+});
+
+test('缺少历史或可选证据时保持待补数据，后续导入后自动回放',t=>{
+ const f=setup(t),evidencePath=path.join(f.folder,'future-evidence.json');
+ fs.unlinkSync(f.historyPath);
+ const ops=makeOperations({...f,evidencePath});
+ assert.deepEqual(ops.runOnce().waitingForInputs,['historyPath','evidencePath']);
+ assert.equal(ops.status().state,'waiting-for-data');
+ assert.equal(ops.status().lastSuccess,null);assert.equal(ops.status().successfulRuns,0);
+ assert.equal(fs.readdirSync(f.outputRoot).filter(x=>/^[0-9a-f]{24}$/.test(x)).length,0);
+ fs.writeFileSync(f.historyPath,JSON.stringify(history));
+ assert.deepEqual(ops.runOnce().waitingForInputs,['evidencePath']);
+ fs.writeFileSync(evidencePath,'{}');
+ assert.equal(ops.runOnce().updated,true);
+ assert.equal(ops.status().state,'ready');assert.equal(ops.status().successfulRuns,1);
+});
+
+test('待补路径被符号链接替换时拒绝读取，不把错误输入当缺数',t=>{
+ const f=setup(t),missing=path.join(f.folder,'later.json'),ops=makeOperations({...f,historyPath:missing});
+ assert.equal(ops.runOnce().reason,'waiting-for-data');
+ fs.symlinkSync(f.historyPath,missing);
+ assert.match(ops.runOnce().error,/符号链接/);assert.equal(ops.status().state,'failed');
+ assert.equal(ops.status().lastSuccess,null);
+});
+
+test('经过原档案重放的重启无需再次makeBundle，状态篡改不能绕过输入身份',t=>{
+ const f=setup(t),bundle=require('../src/core/integrated-run-bundle'),original=bundle.makeBundle;
+ const modulePath=require.resolve('../src/core/continuous-research-ops');let calls=0;
+ bundle.makeBundle=(...args)=>{calls++;return original(...args);};delete require.cache[modulePath];
+ try{
+  const fresh=require(modulePath).makeOperations;
+  const first=fresh(f).runOnce();assert.equal(calls,1);
+  const next=fresh(f),reuse=next.runOnce();assert.equal(reuse.reason,'unchanged');assert.equal(calls,1);
+  assert.equal(reuse.summary.runId,first.summary.runId);
+  const statusFile=path.join(f.outputRoot,'operations-status.json'),status=JSON.parse(fs.readFileSync(statusFile));
+  status.inputFingerprint='0'.repeat(64);fs.writeFileSync(statusFile,JSON.stringify(status));
+  const checked=fresh(f).runOnce();assert.equal(checked.reused,true);assert.equal(calls,1,'status hash is ignored; original bundle inputs were bound');
+ }finally{bundle.makeBundle=original;delete require.cache[modulePath];}
+});
+
+test('监控启动后程序文件变化要求重启，不能继续沿旧模块缓存回放',t=>{
+ const f=setup(t),ops=makeOperations(f),original=fs.readSync;let changed=0;
+ const target=path.resolve(__dirname,'../analysis.js');
+ fs.readSync=function(...args){const n=original.apply(this,args);if(n>0&&fs.readlinkSync('/proc/self/fd/'+args[0])===target){args[1][args[2]||0]^=1;changed++;}return n;};
+ try{assert.match(ops.runOnce().error,/程序文件已变化.*重启/);}
+ finally{fs.readSync=original;}
+ assert.ok(changed>0);assert.equal(ops.status().successfulRuns,0);assert.equal(ops.status().lastSummary,null);
+});
+
+
+test('伪造状态hash不能让旧报告冒充新输入，必须比较原bundle各实际输入',t=>{
+ const f=setup(t),first=makeOperations(f).runOnce(),statusFile=path.join(f.outputRoot,'operations-status.json');
+ const original=JSON.parse(fs.readFileSync(statusFile)),changed=structuredClone(history);
+ changed.stocks[0].bars.at(-1).close+=.01;fs.writeFileSync(f.historyPath,JSON.stringify(changed));
+ const crypto=require('node:crypto'),sha=x=>crypto.createHash('sha256').update(x).digest('hex');
+ original.inputFingerprint=sha('implementation:'+original.implementationFingerprint+'|historyPath:'+sha(fs.readFileSync(f.historyPath)));
+ fs.writeFileSync(statusFile,JSON.stringify(original));
+ const resumed=makeOperations(f).runOnce();assert.equal(resumed.updated,true);
+ assert.notEqual(resumed.summary.runId,first.summary.runId);
 });

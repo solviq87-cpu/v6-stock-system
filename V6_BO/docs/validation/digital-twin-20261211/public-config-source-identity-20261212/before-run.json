@@ -1,0 +1,34 @@
+{
+  "stage": "before",
+  "baseline": "53078e8e09630d05d912536a9d34613717030727",
+  "command": [
+    "/usr/bin/python3",
+    "/workspace/fayo-dtl-public-config-identity-20261212/V6_BO/tests/helpers/deny-network-connect.py",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=512",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "--test-name-pattern=^public configuration ",
+    "V6_BO/tests/native-strategy-experiment.test.js"
+  ],
+  "exitCode": 1,
+  "timedOut": false,
+  "elapsedSeconds": 1.019644738000352,
+  "configurationContentChanged": false,
+  "marketOrPressureRuns": 0,
+  "newMarketSamples": 0,
+  "testSelection": "only four new negative controls; all other original tests excluded by explicit name filter",
+  "sourceSha256": "89643f6a2868d8a5ef9e923cca378775d2dc020a0e9fb0f93f03e68440081934",
+  "testSha256": "e4db6b1bc22f9dd04fe60cc1057c765b2f2be1717b67bd0c8dd673000ee86a29",
+  "stdout": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/public-config-source-identity-20261212/before.tap",
+    "bytes": 4198,
+    "sha256": "222669d8aad3033b02f6342a7050f248463c90b76991e6f25a6d54646bbabb92"
+  },
+  "stderr": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/public-config-source-identity-20261212/before.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

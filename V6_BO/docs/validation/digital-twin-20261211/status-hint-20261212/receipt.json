@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "scope": "原DTL64/68/77启动状态hint有界读取；不新增专项",
+  "parentCommit": "21ae8393c7921a17d66ae1ef86ff5e4ad52ce80f",
+  "oldSourceSha256": "76e44e87438b46628a5d8662149d81a39832f7c89dbb37f7f3dd4e65c041de75",
+  "newSourceSha256": "8cfda56fcb82840b7fb2fea20cd7caf070010df9833946a5aae396d790990d56",
+  "newTestSha256": "0332facc8a3011f3d60206aff2713ff57fc14a3c32b6e07d1eccbb77161d1017",
+  "receiptCreatedAfterRuns": true,
+  "before": {
+    "tests": 2,
+    "pass": 0,
+    "fail": 2,
+    "reporter": "spec (raw original preserved)"
+  },
+  "afterKernelDeny": {
+    "tests": 9,
+    "pass": 9,
+    "fail": 0,
+    "reporter": "spec (raw original preserved)"
+  },
+  "originalOpsAfter": {
+    "tests": 13,
+    "pass": 13,
+    "fail": 0,
+    "reporter": "tap",
+    "loopbackAllowed": true
+  },
+  "check": {
+    "exitCode": 0
+  },
+  "syntheticTinyInputOnly": true,
+  "actualLargeFileAllocation": false,
+  "marketExperimentRuns": 0,
+  "newExternalRequests": 0,
+  "productionActions": false,
+  "newFees": 0,
+  "logs": [
+    {
+      "name": "before.tap.gz",
+      "decodedBytes": 2099,
+      "decodedSha256": "5cbf9174050db2fe1454b33427d0ef28daaf324a8ee439a72cea5f831601f6d6",
+      "gzipSha256": "167bf8c44c5a6cf394f793a461b5d427ba2ed4f21ec8e45b8b0b18b588a489b0"
+    },
+    {
+      "name": "before.stderr.log.gz",
+      "decodedBytes": 0,
+      "decodedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzipSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "name": "after-kernel-deny.tap.gz",
+      "decodedBytes": 1000,
+      "decodedSha256": "fcf02021bd84fc12adc7cbdd4c5bca9faa255b9a42045041c539b71357853fcb",
+      "gzipSha256": "6256a1b02f74988344df1fbe86b03fc8abeaeef7b6b5aa6ada7fc2c6baad1a9c"
+    },
+    {
+      "name": "after-kernel-deny.stderr.log.gz",
+      "decodedBytes": 0,
+      "decodedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzipSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "name": "ops-after.tap.gz",
+      "decodedBytes": 3057,
+      "decodedSha256": "7f58c813642609bbd18a227b2586c3a8e0aba4c9f32e54d2629b01983bb0cb7b",
+      "gzipSha256": "0cf523f036a15035c320bd84258c22cd15016a264d520b61dbae7e9ac54b33de"
+    },
+    {
+      "name": "ops-after.stderr.log.gz",
+      "decodedBytes": 0,
+      "decodedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzipSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "name": "check.stdout.log.gz",
+      "decodedBytes": 3392,
+      "decodedSha256": "a4e35519da20df6f41ec035f9691e13a89921b32e5e5786a1675fb4a5a6e3a66",
+      "gzipSha256": "9b1e41600e47c5bd76e5985c8b3b682caef523f79247be5fef9966d6e29b9826"
+    },
+    {
+      "name": "check.stderr.log.gz",
+      "decodedBytes": 0,
+      "decodedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzipSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    }
+  ]
+}
