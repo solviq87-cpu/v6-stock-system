@@ -1,0 +1,88 @@
+{
+  "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+  "proof": "仅继承准确原CI已通过的对应控制；非本次重新测试或真实市场结果",
+  "passedLinesPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+  "passedLinesRawSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13",
+  "tests": [
+    {
+      "path": "V6_BO/tests/research-workspace-decision.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "186501ff28d1651a957f48dad0302ee72bef2498176f8486009859b392aef99c",
+      "bytes": 8533,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/research-workspace-decision.test.js.gz",
+      "currentBytesMatch": true
+    },
+    {
+      "path": "V6_BO/tests/research-workspace-analytics.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "b33f4c28fd95889f05613fbf2d63a81e747931292d00a87ca98e7f990671dc63",
+      "bytes": 6060,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/research-workspace-analytics.test.js.gz",
+      "currentBytesMatch": true
+    },
+    {
+      "path": "V6_BO/tests/forward-tracking-store.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "84f2c995b9f8a834cb593c41c472efe2a3d0d8cc9a851b363a324862f5e23756",
+      "bytes": 5796,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/forward-tracking-store.test.js.gz",
+      "currentBytesMatch": true
+    },
+    {
+      "path": "V6_BO/tests/daily-pick-review.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "6c39ce0299e73e0a62cdcd353133cda69a49b883ab8f995b63f5895e2c1cfde2",
+      "bytes": 29375,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/daily-pick-review.test.js.gz",
+      "currentBytesMatch": false
+    },
+    {
+      "path": "V6_BO/tests/shortline-paper-import.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "fe0dc509847fac3cfe9d5d06361ad838ebd6544e7f93a5727f53426d59927d7f",
+      "bytes": 24326,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/shortline-paper-import.test.js.gz",
+      "currentBytesMatch": true
+    },
+    {
+      "path": "V6_BO/tests/strategy-portfolio-lab.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "dcb18ca502a0b4d95b6a1fc4a70ab12d284d0caf6c82e902b660c1d8b2791c68",
+      "bytes": 5334,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/strategy-portfolio-lab.test.js.gz",
+      "currentBytesMatch": true
+    },
+    {
+      "path": "V6_BO/tests/station-cards-and-similarity.test.mjs",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "a72eebdaa67e68590eb871aafd4885196551c240ca4d538c6ae4f2a9826840af",
+      "bytes": 4341,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/station-cards-and-similarity.test.mjs.gz",
+      "currentBytesMatch": true
+    },
+    {
+      "path": "V6_BO/tests/quant-research-numeric-boundaries.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "94b71e0d57c371c2f8feaf8756411b62c92f82ee91a3a351b1fcf4da5f378b7b",
+      "bytes": 3941,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/quant-research-numeric-boundaries.test.js.gz",
+      "currentBytesMatch": true
+    },
+    {
+      "path": "V6_BO/tests/strategy-governance-review.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "ffcde6c1789fe0b9f63ff43197b484ecae697869244be838d73377b360680367",
+      "bytes": 6877,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/strategy-governance-review.test.js.gz",
+      "currentBytesMatch": true
+    },
+    {
+      "path": "V6_BO/tests/strategy-evidence-replay.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sha256": "c93390f310a8e3940b9f0015aa4ec976606118a1f352a54a1ee233c2343081fe",
+      "bytes": 8490,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/strategy-evidence-replay.test.js.gz",
+      "currentBytesMatch": true
+    }
+  ]
+}

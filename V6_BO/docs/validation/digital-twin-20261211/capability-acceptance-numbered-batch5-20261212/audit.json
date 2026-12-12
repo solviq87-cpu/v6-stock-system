@@ -1,0 +1,481 @@
+{
+  "schemaVersion": 1,
+  "originalItems": 80,
+  "originalConditions": 452,
+  "reviewedAt": "2026-12-12T13:03:06.776425+00:00",
+  "requirementsFingerprint": "3d0c6dea7ca50f5d4fa55247e8ea9694821eef5d4e430fce6cc3155ba4dc93d9",
+  "parentAuditSha256": "ec58418a8dfd834e850b35e70fe390d7facc5f42f87d2682833602f4ae604c43",
+  "preservedAcceptedConditionIds": [
+    "01.a",
+    "01.b",
+    "01.c",
+    "01.d",
+    "01.e",
+    "01.f",
+    "01.g",
+    "01.h",
+    "01.i",
+    "01.j",
+    "01.k",
+    "01.l",
+    "01.m",
+    "01.n",
+    "01.o",
+    "01.p",
+    "02.a",
+    "02.b",
+    "02.c",
+    "02.d",
+    "02.e",
+    "02.f",
+    "02.g",
+    "02.h",
+    "03.l",
+    "04.c",
+    "05.a",
+    "05.g",
+    "05.i",
+    "05.j",
+    "06.b",
+    "06.h",
+    "06.l",
+    "07.a",
+    "07.b",
+    "07.c",
+    "07.d",
+    "08.a",
+    "08.b",
+    "08.c",
+    "08.d",
+    "08.e",
+    "08.f",
+    "08.g",
+    "12.c",
+    "13.b",
+    "22.a",
+    "23.c",
+    "26.b",
+    "28.b",
+    "29.b",
+    "33.d",
+    "36.a",
+    "36.b",
+    "36.c",
+    "36.e",
+    "36.f",
+    "39.f",
+    "41.e",
+    "41.f",
+    "43.g",
+    "46.a",
+    "46.b",
+    "46.c",
+    "46.d",
+    "46.e",
+    "48.a",
+    "48.f",
+    "49.i",
+    "50.f",
+    "51.e",
+    "51.g",
+    "51.h",
+    "52.a",
+    "52.b",
+    "52.c",
+    "52.d",
+    "52.e",
+    "52.f",
+    "55.a",
+    "55.b",
+    "55.c",
+    "55.d",
+    "55.e",
+    "55.f",
+    "55.g",
+    "57.a",
+    "57.b",
+    "57.d",
+    "57.f",
+    "57.g",
+    "58.b",
+    "60.a",
+    "60.c",
+    "61.a",
+    "61.b",
+    "61.d",
+    "61.e",
+    "62.b",
+    "62.c",
+    "62.d",
+    "62.e",
+    "62.g",
+    "63.a",
+    "63.b",
+    "63.c",
+    "63.d",
+    "63.e",
+    "63.f",
+    "63.g",
+    "64.a",
+    "64.b",
+    "64.c",
+    "64.d",
+    "64.e",
+    "64.f",
+    "65.a",
+    "65.b",
+    "65.c",
+    "65.e",
+    "67.a",
+    "67.b",
+    "67.c",
+    "67.d",
+    "67.e",
+    "67.f",
+    "67.g",
+    "68.a",
+    "68.b",
+    "68.c",
+    "68.d",
+    "68.e",
+    "68.f",
+    "69.a",
+    "69.b",
+    "69.c",
+    "69.d",
+    "69.e",
+    "70.c",
+    "72.c",
+    "72.e",
+    "73.a",
+    "73.b",
+    "74.d",
+    "74.e",
+    "75.a",
+    "75.b",
+    "75.c",
+    "75.d",
+    "75.e",
+    "75.f",
+    "76.a",
+    "76.b",
+    "76.c",
+    "76.d",
+    "76.e",
+    "76.f",
+    "76.g",
+    "76.h",
+    "76.i",
+    "76.j",
+    "77.a",
+    "77.b",
+    "77.c",
+    "77.d",
+    "78.a",
+    "78.b",
+    "78.c",
+    "78.d",
+    "78.e",
+    "78.f",
+    "78.g",
+    "78.h",
+    "79.a",
+    "79.b"
+  ],
+  "preservedWholeItemIds": [
+    1,
+    2,
+    8,
+    46,
+    52,
+    55,
+    63,
+    67,
+    73,
+    75,
+    76,
+    77,
+    78,
+    79
+  ],
+  "newConditions": [
+    {
+      "id": "06.c",
+      "requirement": "重演市场分析",
+      "evidence": [
+        "E-RUNBOOK"
+      ],
+      "proofLimit": "原CI12821实际marketPosition经三会话warming，同日覆盖补齐为relative-front；成员漂移/会话缺口unknown。签合成输入下真实分析函数重演，不认证全市场判断。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/research-workspace-decision.test.js.gz"
+      ]
+    },
+    {
+      "id": "06.d",
+      "requirement": "重演策略扫描",
+      "evidence": [
+        "E-RUNBOOK"
+      ],
+      "proofLimit": "原真实scanner对子进程封存up100/down100/strict100三组实际重演3/3、exit0，逐组核原输入、业务投影hash、计数和bar身份。签扫描重演，不认证真实全市场覆盖或策略优势。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression.txt"
+      ]
+    },
+    {
+      "id": "06.e",
+      "requirement": "重演正式条件判断",
+      "evidence": [
+        "E-RUNBOOK"
+      ],
+      "proofLimit": "原CI12817实际buildWorkspaceDecision运行独立四体系，GPT/Python正例pass；缺市场证据unknown、异证券/未来证据拒绝，原fourteen真实零保留。签原正式条件判断重演，不代策略有效性。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/research-workspace-decision.test.js.gz"
+      ]
+    },
+    {
+      "id": "06.g",
+      "requirement": "重演风险评价",
+      "evidence": [
+        "E-RUNBOOK"
+      ],
+      "proofLimit": "原CI12794实际holdingDefense测持仓权重20%、失效1及集中度警告；过期估值使权重null/quote-unusable，账户字节不变。签合成账户风险评价重演，不改真实账户。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/research-workspace-analytics.test.js.gz"
+      ]
+    },
+    {
+      "id": "06.i",
+      "requirement": "重演持续跟踪",
+      "evidence": [
+        "E-RUNBOOK"
+      ],
+      "proofLimit": "原CI6658–6659实际runOnce/readSnapshot：首revision1、重复不增版；后会话revision2及pending转observed、价格变化50%，保存两版且冻结信号不变；倒退及改旧价拒绝。签合成时间的持久跟踪重演。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/forward-tracking-store.test.js.gz"
+      ]
+    },
+    {
+      "id": "06.j",
+      "requirement": "重演自动复盘",
+      "evidence": [
+        "E-RUNBOOK"
+      ],
+      "proofLimit": "固定e10原CI2176–2177实际freezeBoard→dailyReview(save:true)：周五冻结/周一复盘selected1/down1、重复hash不变；冲突保存第二outcome并unknown/conflict，五期限分开保留。当前测试已变化，绑定原受测快照；不冒自然周期全部成熟。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/daily-pick-review.test.js.gz"
+      ]
+    },
+    {
+      "id": "06.k",
+      "requirement": "重演研究学习",
+      "evidence": [
+        "E-RUNBOOK"
+      ],
+      "proofLimit": "原CI13821–13822实际模拟账户结算→importSettledPaperTrades→readLearningRows/predict：学习1例、隔离0、恢复1，旧截点0且原账户字节不变。签合成账户研究学习重演，不认证真实市场训练效果。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/shortline-paper-import.test.js.gz"
+      ]
+    },
+    {
+      "id": "31.c",
+      "requirement": "保留原策略版本",
+      "evidence": [
+        "E-ARCHIVED-REPORT",
+        "E-ARCHIVED-RESULT",
+        "E-ARCHIVED-RUN"
+      ],
+      "proofLimit": "原封存134行保留四family版本及codeVersion指纹，原commit=null仍保留。原版本保存本身已满足，不叠加31.a/b全部独立实验结果。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json"
+      ]
+    },
+    {
+      "id": "31.d",
+      "requirement": "保留原参数",
+      "evidence": [
+        "E-ARCHIVED-REPORT",
+        "E-ARCHIVED-RESULT",
+        "E-ARCHIVED-RUN"
+      ],
+      "proofLimit": "原封存134行条件/阈值逐字保留，原运行回执确认参数及旧评价协议身份未变。签参数保存，不叠加其他编号市场统计成熟条件。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json"
+      ]
+    },
+    {
+      "id": "31.e",
+      "requirement": "保留必要准入条件",
+      "evidence": [
+        "E-ARCHIVED-REPORT",
+        "E-ARCHIVED-RESULT",
+        "E-ARCHIVED-RUN"
+      ],
+      "proofLimit": "原封存条件状态、coverageOnly、缺项及blockers保留，不用默认值提升unknown；回执验证原条件/协议未变。签保留必要准入，不认证所有旧实现正确或全部策略有效。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json"
+      ]
+    },
+    {
+      "id": "35.a",
+      "requirement": "优先复用原模拟账户与组合研究",
+      "evidence": [
+        "E-D06",
+        "E-DTL-52",
+        "E-DTL-PR",
+        "E-DTL-INTEGRATION",
+        "E-RESUME-SUMMARY",
+        "E-RESUME-MONITOR"
+      ],
+      "proofLimit": "原CI14452四隔离账户入口有两账户非空成交及独立计账，14458复用统一入口；真实五股2500根继续原入口且收益unknown。签优先复用动作，不把unknown填收益0或代组合暴露研究。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/strategy-portfolio-lab.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/automatic-five-20261212.json"
+      ]
+    },
+    {
+      "id": "47.a",
+      "requirement": "复用已有五维历史相似能力",
+      "evidence": [
+        "E-EVAL",
+        "E-REMAINING-AUDIT",
+        "E-REMAINING-AUDIT-DATA"
+      ],
+      "proofLimit": "原CI14145实际sample-kline→已有五维similarCases得到非空neighbours→原readout，输入原值不变。签复用原能力；原算术夹具明确为合成，不代真实市场相似效果及47.e–h展示。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/station-cards-and-similarity.test.mjs.gz"
+      ]
+    }
+  ],
+  "acceptedConditionsAfter": 187,
+  "wholeItemsAfter": [
+    1,
+    2,
+    8,
+    46,
+    52,
+    55,
+    63,
+    67,
+    73,
+    75,
+    76,
+    77,
+    78,
+    79
+  ],
+  "retainedIncomplete": [
+    {
+      "id": "06.a",
+      "remainingCondition": "本批未核得独立行情采集重演完整回执，四股实际新采不偷换重演。"
+    },
+    {
+      "id": "31.b",
+      "remainingCondition": "全部研究策略独立结果对应表未核齐。"
+    },
+    {
+      "id": "62.f",
+      "remainingCondition": "普通通知阻塞风险消息的真实合成故障反例仍保留。"
+    },
+    {
+      "id": "72.d",
+      "remainingCondition": "合成eligible0不等真实合法零结果，原条件未签。"
+    }
+  ],
+  "taskClosures": [],
+  "basis": "原条件独立核证，继承真实产物/准确原CI，不追加其他编号前提；不将合成控制冒市场结果。",
+  "newTestsOrExperiments": 0,
+  "newMarketComputations": 0,
+  "previousAuditsRewritten": false,
+  "bindings": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json",
+      "bytes": 117337,
+      "sha256": "b8fd76a6abe003e96f863dfc8963166f41d83a8062cea382ff9af537baa29e3f"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json",
+      "bytes": 2770,
+      "sha256": "8a2aa10b7fe7d915753e5242bd2d4ff1a8d51cd30e1343963a45b5c7767380f3"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/automatic-five-20261212.json",
+      "bytes": 5116,
+      "sha256": "a1c935766c809fd01b1b88e3fb75ed233b6e6007bb59f527c20a39f480573f62"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/daily-pick-review.test.js.gz",
+      "bytes": 8838,
+      "sha256": "8025f42d45f46a33939e8a7449e5c0ddbe395156238287788f7fad96b29d3b3f"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/forward-tracking-store.test.js.gz",
+      "bytes": 2051,
+      "sha256": "c9a58d16aa09468882d3a00fc1167f96f4fedba10323317e1a6f561b1b52eb7d"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/manifest.json",
+      "bytes": 4721,
+      "sha256": "95fbf84ad988d1f2a8da24decd5c7dc1642f5ff31ff60b7536263e6755d5a83f"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/research-workspace-analytics.test.js.gz",
+      "bytes": 2261,
+      "sha256": "5926f8c71b09bf127fde5d7817ee9291632aabbfae6540514c4adca41e118dd1"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/research-workspace-decision.test.js.gz",
+      "bytes": 2914,
+      "sha256": "553f22c6c210ef87ea33472d40b3b433235f5fb868c51b399593157404f124a1"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/shortline-paper-import.test.js.gz",
+      "bytes": 7252,
+      "sha256": "00783f4135d766637913445b556839ad2de209c6d2aa71f71aebedb00f8f253c"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/station-cards-and-similarity.test.mjs.gz",
+      "bytes": 1809,
+      "sha256": "e525c30abb34ba3761639071e2cc00d7c05cc199fd8bf193a05bcf0043becc0c"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/strategy-portfolio-lab.test.js.gz",
+      "bytes": 2252,
+      "sha256": "b986d8e25f1ceb7190b8f80e464e30cd3093c275cfc6dbfad4059ae6de04e368"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+      "bytes": 467377,
+      "sha256": "4b12b70a4e1c35205d7153e7b27c6e0ca61a8923834b53a283fe51cb904023a2"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression-receipt.json",
+      "bytes": 1079,
+      "sha256": "66917feef23375d318ef5ba2041680570352ba025d644f54b5e2b2f78c77a180"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression.txt",
+      "bytes": 371,
+      "sha256": "c40360fcfabfc7176c9b0e77807740fe7e8cd8ca1fd716e53b3ff26552174135"
+    }
+  ]
+}

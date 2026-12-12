@@ -2123,7 +2123,7 @@
       "title": "全业务链路回放",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "统一project和六链/工作台部件已存在且有局部CI，不等全部接线；本批只依原文字继承验收06.b,06.h,06.l，保留未知和研究失败，不附加其他编号前提。",
+      "engineeringStatus": "按各自原文字及已有实际证据核证；本批5独立验收条件06.c,06.d,06.e,06.g,06.i,06.j,06.k，不附加其他编号的独立前提。",
       "experimentStatus": "原档workspace回放/知识片段已跑；采集至学习全链未证",
       "dataStatus": {
         "status": "已有局部证据；完整目标缺少同一实验身份贯通12环节的实际回执",
@@ -2147,7 +2147,18 @@
         "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json",
         "V6_BO/docs/validation/digital-twin-20261211/notification-flood-run-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
-        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-summary.json"
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-summary.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch5-20261212/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch5-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/research-workspace-decision.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/research-workspace-analytics.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/forward-tracking-store.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/daily-pick-review.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/shortline-paper-import.test.js.gz"
       ],
       "evidence": [
         "E-REMAINING-AUDIT",
@@ -2178,20 +2189,29 @@
         {
           "id": "06.c",
           "requirement": "重演市场分析",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-RUNBOOK"
+          ],
+          "proofLimit": "原CI12821实际marketPosition经三会话warming，同日覆盖补齐为relative-front；成员漂移/会话缺口unknown。签合成输入下真实分析函数重演，不认证全市场判断。"
         },
         {
           "id": "06.d",
           "requirement": "重演策略扫描",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-RUNBOOK"
+          ],
+          "proofLimit": "原真实scanner对子进程封存up100/down100/strict100三组实际重演3/3、exit0，逐组核原输入、业务投影hash、计数和bar身份。签扫描重演，不认证真实全市场覆盖或策略优势。"
         },
         {
           "id": "06.e",
           "requirement": "重演正式条件判断",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-RUNBOOK"
+          ],
+          "proofLimit": "原CI12817实际buildWorkspaceDecision运行独立四体系，GPT/Python正例pass；缺市场证据unknown、异证券/未来证据拒绝，原fourteen真实零保留。签原正式条件判断重演，不代策略有效性。"
         },
         {
           "id": "06.f",
@@ -2202,8 +2222,11 @@
         {
           "id": "06.g",
           "requirement": "重演风险评价",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-RUNBOOK"
+          ],
+          "proofLimit": "原CI12794实际holdingDefense测持仓权重20%、失效1及集中度警告；过期估值使权重null/quote-unusable，账户字节不变。签合成账户风险评价重演，不改真实账户。"
         },
         {
           "id": "06.h",
@@ -2218,20 +2241,29 @@
         {
           "id": "06.i",
           "requirement": "重演持续跟踪",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-RUNBOOK"
+          ],
+          "proofLimit": "原CI6658–6659实际runOnce/readSnapshot：首revision1、重复不增版；后会话revision2及pending转observed、价格变化50%，保存两版且冻结信号不变；倒退及改旧价拒绝。签合成时间的持久跟踪重演。"
         },
         {
           "id": "06.j",
           "requirement": "重演自动复盘",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-RUNBOOK"
+          ],
+          "proofLimit": "固定e10原CI2176–2177实际freezeBoard→dailyReview(save:true)：周五冻结/周一复盘selected1/down1、重复hash不变；冲突保存第二outcome并unknown/conflict，五期限分开保留。当前测试已变化，绑定原受测快照；不冒自然周期全部成熟。"
         },
         {
           "id": "06.k",
           "requirement": "重演研究学习",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-RUNBOOK"
+          ],
+          "proofLimit": "原CI13821–13822实际模拟账户结算→importSettledPaperTrades→readLearningRows/predict：学习1例、隔离0、恢复1，旧截点0且原账户字节不变。签合成账户研究学习重演，不认证真实市场训练效果。"
         },
         {
           "id": "06.l",
@@ -4432,7 +4464,7 @@
       "title": "全策略独立实验",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "原四family/独立实验与原版本/参数可复用；C bar质量/修订闸已修并合入dev；sourceObservation身份局部候选修复已完成、准确新组合门禁待核，完整全策略历史验证未完成；本轮候选：sourceObservation固定列表已补analysis及两公开Git配置，旧反例2/4失败保留、修后相关52/71分别通过；候选合并组合仍待准确完整门禁。",
+      "engineeringStatus": "按各自原文字及已有实际证据核证；本批5独立验收条件31.c,31.d,31.e，不附加其他编号的独立前提。",
       "experimentStatus": "原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验；原native合成9控制仅审计价格准入：5坏bar仍进入fourteen/bazi因子路径、总体unknown；不代正式/研究全策略历史验证；本轮接续：一次新Tencent500根事后单股描述，12月9根6涨2跌1平，五形态满足0/20/0/123/2；2461已提供日线价格标签/39超窗/75组，Decimal3090数值比较差异0，未第二实现形态谓词；非正式策略/四类成熟样本/成交收益。；本轮接续：原持续统一入口四体系各500条unknown、各0订单；旧现金账本保留，展示收益/回撤null，run9e5405e8faa14f54a8fc779c。；原三catalog研究策略同500根逐前缀价变描述完成，匹配9/22/0、资料不足30/30/500；原2461标签复用，Fraction核1500判定/60组、2172比较0不符。全部历史决策授权false，非全部策略或适配/生存优势/正式排名。",
       "dataStatus": {
         "status": "一份四family版本/条件档案可用；全部策略独立历史覆盖未验收",
@@ -4562,7 +4594,9 @@
         "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/capacity43-guard.receipt.json.gz",
         "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/provider44-before.stdout.log.gz",
         "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/resume40-tests.receipt.json.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/provider44-before.stderr.log.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/provider44-before.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch5-20261212/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch5-20261212/README.md"
       ],
       "evidence": [
         "E-ARCHIVED-REPORT",
@@ -4614,35 +4648,35 @@
         {
           "id": "31.c",
           "requirement": "保留原策略版本",
-          "verification": "原封存解释局部已核；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-ARCHIVED-REPORT",
             "E-ARCHIVED-RESULT",
             "E-ARCHIVED-RUN"
           ],
-          "proofLimit": "本档原family版本、原条件与原协议参数已保留；只是一份封存分析，不代全部正式及研究策略独立历史验证。"
+          "proofLimit": "原封存134行保留四family版本及codeVersion指纹，原commit=null仍保留。原版本保存本身已满足，不叠加31.a/b全部独立实验结果。"
         },
         {
           "id": "31.d",
           "requirement": "保留原参数",
-          "verification": "原封存解释局部已核；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-ARCHIVED-REPORT",
             "E-ARCHIVED-RESULT",
             "E-ARCHIVED-RUN"
           ],
-          "proofLimit": "本档原family版本、原条件与原协议参数已保留；只是一份封存分析，不代全部正式及研究策略独立历史验证。"
+          "proofLimit": "原封存134行条件/阈值逐字保留，原运行回执确认参数及旧评价协议身份未变。签参数保存，不叠加其他编号市场统计成熟条件。"
         },
         {
           "id": "31.e",
           "requirement": "保留必要准入条件",
-          "verification": "原封存解释局部已核；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-ARCHIVED-REPORT",
             "E-ARCHIVED-RESULT",
             "E-ARCHIVED-RUN"
           ],
-          "proofLimit": "本档原family版本、原条件与原协议参数已保留；只是一份封存分析，不代全部正式及研究策略独立历史验证。"
+          "proofLimit": "原封存条件状态、coverageOnly、缺项及blockers保留，不用默认值提升unknown；回执验证原条件/协议未变。签保留必要准入，不认证所有旧实现正确或全部策略有效。"
         }
       ],
       "wholeItemAccepted": false,
@@ -5004,7 +5038,7 @@
       "title": "虚拟投资组合",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
+      "engineeringStatus": "按各自原文字及已有实际证据核证；本批5独立验收条件35.a，不附加其他编号的独立前提。",
       "experimentStatus": "部分合成控制已有实际结果；未代本条完整真实历史实验；本轮接续：原持续统一入口四体系各500条unknown、各0订单；旧现金账本保留，展示收益/回撤null，run9e5405e8faa14f54a8fc779c。",
       "dataStatus": {
         "status": "部分已定位；本条目标范围未核实",
@@ -5050,7 +5084,12 @@
         "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/capacity43-guard.receipt.json.gz",
         "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/provider44-before.stdout.log.gz",
         "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/resume40-tests.receipt.json.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/provider44-before.stderr.log.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/provider44-before.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch5-20261212/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch5-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/strategy-portfolio-lab.test.js.gz"
       ],
       "evidence": [
         "E-D06",
@@ -5069,8 +5108,16 @@
         {
           "id": "35.a",
           "requirement": "优先复用原模拟账户与组合研究",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-D06",
+            "E-DTL-52",
+            "E-DTL-PR",
+            "E-DTL-INTEGRATION",
+            "E-RESUME-SUMMARY",
+            "E-RESUME-MONITOR"
+          ],
+          "proofLimit": "原CI14452四隔离账户入口有两账户非空成交及独立计账，14458复用统一入口；真实五股2500根继续原入口且收益unknown。签优先复用动作，不把unknown填收益0或代组合暴露研究。"
         },
         {
           "id": "35.b",
@@ -6346,7 +6393,7 @@
       "title": "历史相似场景引擎",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "原五维similarCases/演化研究入口存在，工作台G17待原接线",
+      "engineeringStatus": "按各自原文字及已有实际证据核证；本批5独立验收条件47.a，不附加其他编号的独立前提。",
       "experimentStatus": "未完成真实市场/板块/个股相似后效验证",
       "dataStatus": {
         "status": "已有局部证据；完整目标缺少合法特征/首次可知/原runId/成熟样本绑定",
@@ -6376,7 +6423,12 @@
         "V6_BO/public/nova/shortline/backtest.mjs",
         "V6_BO/src/core/research-workspace-analytics.js",
         "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.json",
-        "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md"
+        "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch5-20261212/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch5-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/station-cards-and-similarity.test.mjs.gz"
       ],
       "evidence": [
         "E-EVAL",
@@ -6392,8 +6444,13 @@
         {
           "id": "47.a",
           "requirement": "复用已有五维历史相似能力",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-EVAL",
+            "E-REMAINING-AUDIT",
+            "E-REMAINING-AUDIT-DATA"
+          ],
+          "proofLimit": "原CI14145实际sample-kline→已有五维similarCases得到非空neighbours→原readout，输入原值不变。签复用原能力；原算术夹具明确为合成，不代真实市场相似效果及47.e–h展示。"
         },
         {
           "id": "47.b",
@@ -16694,6 +16751,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch4-20261212/audit.json",
       "sha256": "ec58418a8dfd834e850b35e70fe390d7facc5f42f87d2682833602f4ae604c43",
       "newConditionCount": 16
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch5-20261212/audit.json",
+      "sha256": "e2c44043510f078927a71bf138ccfe1329e1ba748fc10aa6450e3d251a99b168",
+      "newConditionCount": 12
     }
   ]
 }
