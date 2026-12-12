@@ -105,3 +105,18 @@ test('an occupied worker can finish before the next shortline page reads its arc
  const refused=createResearchSession({canEdit:true,api:async()=>{refusedReads++;throw forbidden;}},{});
  await assert.rejects(refused.refresh(),error=>error===forbidden);assert.equal(refusedReads,1);
 });
+
+
+test('only current evidence selections replay CAS conflicts, retaining the original retry limit',async()=>{
+ const {createResearchSession}=await load();
+ for(const current of [true,false]){
+  const calls=[],state={revision:0,permissions:{canWrite:true}};
+  const session=createResearchSession({canEdit:true,api:async(url,options)=>{
+   calls.push(options.method||'GET');
+   if(options.method==='POST')throw Object.assign(Error('conflict'),{status:409});
+   return {state:{revision:state.revision+1,permissions:{canWrite:true}}};
+  }},state);
+  await assert.rejects(session.loadEvidence('600001','2026-12-11',true,()=>current),/重新核对/);
+  assert.deepEqual(calls,current?['POST','GET','POST','GET','POST','GET']:['POST','GET']);
+ }
+});
