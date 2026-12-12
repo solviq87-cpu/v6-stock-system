@@ -14,7 +14,7 @@ from openai import AsyncOpenAI
 from agents import Agent, ModelSettings, OpenAIResponsesModel, RunConfig, Runner, set_tracing_disabled
 
 from guard import Blocked, Budget, CAP_NUSD, MODEL, initialize, save, utcnow
-from worker import inherited, safe_path, sandbox
+from worker import fingerprint, inherited, safe_path, sandbox
 import worker
 
 
@@ -161,6 +161,10 @@ class WorkerTests(unittest.TestCase):
         (self.root / "alias").symlink_to("/etc")
         with self.assertRaises(Blocked):
             safe_path(self.root, "alias/passwd")
+        (self.root / "alias").unlink()
+        os.mkfifo(self.root / "fifo")
+        with self.assertRaises(Blocked):
+            fingerprint(self.root)
 
     def test_actual_sandbox_has_no_key_host_home_or_network(self):
         work = Path(self.temp.name) / "work"

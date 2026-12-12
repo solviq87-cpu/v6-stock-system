@@ -11,6 +11,7 @@ from pathlib import Path, PurePosixPath
 import re
 import resource
 import shutil
+import stat
 import subprocess
 import tarfile
 import tempfile
@@ -32,8 +33,9 @@ def git(*args):
 def fingerprint(root):
     result = {}
     for p in root.rglob("*"):
-        if p.is_symlink():
-            raise Blocked("Workspace link forbidden")
+        mode = p.lstat().st_mode
+        if not (stat.S_ISREG(mode) or stat.S_ISDIR(mode)):
+            raise Blocked("Workspace link or special file forbidden")
         if p.is_file():
             result[p.relative_to(root).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()
     return result
@@ -200,7 +202,10 @@ async def develop(budget):
     @function_tool
     def read_file(path: str, offset: int = 0) -> str:
         """Read public text, with explicit continuation for long inherited rules."""
-        data = safe_path(work, path).read_text()
+        source = safe_path(work, path)
+        if not source.is_file() or source.stat().st_size > 1024 * 1024:
+            raise Blocked("Only bounded regular text files allowed")
+        data = source.read_text()
         if SECRET.search(data):
             raise Blocked("Potential source secret")
         if not 0 <= offset <= len(data):
@@ -215,6 +220,8 @@ async def develop(budget):
         if path not in allowed or len(content.encode()) > 32768 or SECRET.search(content):
             raise Blocked("Unauthorized write or potential secret")
         dest = safe_path(work, path)
+        if dest.exists() and not dest.is_file():
+            raise Blocked("Only regular file writes allowed")
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(content)
         return "Written; run the fixed tests before delivery"
