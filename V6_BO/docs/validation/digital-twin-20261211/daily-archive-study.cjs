@@ -4,7 +4,8 @@
 // account writer, provider, notifier, model trainer or optimizer.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {execFileSync}=require('node:child_process');
-const {readBoundedJsonEvidence}=require('../../../src/core/bounded-evidence-json');
+const {readBoundedJsonEvidence,readBoundedEvidenceBytes}=require('../../../src/core/bounded-evidence-json');
+const {sourceObservation}=require('../../../src/core/native-strategy-experiment');
 const {privateRoot}=require('../../../src/core/research-workspace-store');
 const {createTechnicalPatternWindow}=require('../../../src/core/native-technical-pattern-evidence');
 const {projectResearchPatternCandidates}=require('../../../src/core/research-pattern-candidates');
@@ -19,8 +20,32 @@ function validateSourceCommit(sourceCommit){
  try{
   const resolved=execFileSync('git',['rev-parse','--verify',sourceCommit+'^{commit}'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();
   const original=execFileSync('git',['show',sourceCommit+':'+driver],{cwd:root,maxBuffer:1024*1024,stdio:['ignore','pipe','ignore']});
-  if(resolved!==sourceCommit||sha(original)!==sha(fs.readFileSync(__filename)))throw Error('mismatch');
+  if(resolved!==sourceCommit||sha(original)!==sha(readBoundedEvidenceBytes(__filename,{maxBytes:1024*1024}).raw))throw Error('mismatch');
  }catch{throw Error('源码commit不存在或驱动字节不匹配，禁止登记伪造身份');}
+ const current=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();
+ if(current!==sourceCommit)throw Error('源码commit不是当前检出版本，禁止用旧版本标注当前研究');
+ // Reuse the original bounded public source corpus. Compare captured bytes to
+ // actual Git objects, independently of index/assume-unchanged hints. No walk
+ // through private configuration, external collector or historical replay.
+ const observed=sourceObservation();
+ try{
+  const refs=observed.modules.map(m=>{
+   if(typeof m.path!=='string'||/[\x00-\x1f\x7f]/.test(m.path))throw Error('invalid source path');
+   return sourceCommit+':V6_BO/'+m.path;
+  });
+  const objects=execFileSync('git',['cat-file','--batch'],{cwd:root,input:refs.join('\n')+'\n',maxBuffer:18*1024*1024,stdio:['pipe','pipe','ignore']});
+  let offset=0;
+  for(const module of observed.modules){
+   const end=objects.indexOf(10,offset);if(end<offset)throw Error('missing object');
+   const header=/^[a-f0-9]{40} blob (\d+)$/.exec(objects.subarray(offset,end).toString('ascii'));
+   if(!header)throw Error('invalid object');
+   const size=Number(header[1]);offset=end+1;
+   if(!Number.isSafeInteger(size)||size<1||size>1024*1024||offset+size>=objects.length||
+      sha(objects.subarray(offset,offset+size))!==module.sha256||objects[offset+size]!==10)throw Error('source mismatch');
+   offset+=size+1;
+  }
+  if(offset!==objects.length||sourceObservation().fingerprint!==observed.fingerprint)throw Error('changed source');
+ }catch{throw Error('源码commit与当前研究依赖字节不一致，禁止继续研究');}
  return sourceCommit;
 }
 function distribution(xs){
