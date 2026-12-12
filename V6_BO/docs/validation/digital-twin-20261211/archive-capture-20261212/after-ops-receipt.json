@@ -1,0 +1,18 @@
+{
+  "phase": "after-original-ops",
+  "command": [
+    "node",
+    "--max-old-space-size=512",
+    "--test",
+    "--test-reporter=tap",
+    "V6_BO/tests/continuous-research-ops.test.js"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 2.876353236992145,
+  "stdoutSha256": "877503c70952df77ea72aca671c7d7e4f2a335cd6346869688217fba35830f08",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "kernelNetworkDenied": false,
+  "networkScope": "existing synthetic test includes same-process127.0.0.1 HTTP client/listener; not a production or supplier request",
+  "testSha256": "d6f85c6e343b5dca465932bdc9345834d21735652d1735f7b40ee05fa6750aaa",
+  "scope": "original affected13 controls only; no market/pressure/full suite"
+}

@@ -1,0 +1,18 @@
+{
+  "phase": "old530-negative-controls",
+  "sourceGit": "53078e8e09630d05d912536a9d34613717030727",
+  "testSha256": "d824b4695d16aa5001cecdfe2febe90d792c7ff2429abf882cd40a09907c63e2",
+  "command": [
+    "python3",
+    "V6_BO/tests/helpers/deny-network-connect.py",
+    "node",
+    "--max-old-space-size=512",
+    "--test",
+    "--test-reporter=tap",
+    "V6_BO/tests/integrated-run-bundle-verification-bounds.test.js"
+  ],
+  "exitCode": 1,
+  "stdoutSha256": "b3acc043db9003b628267a74398b9bd5a0de33e29afab985154702b2a24bbfa8",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "scope": "synthetic40bar archive fixtures only; no market/provider/pressure/full-suite"
+}
