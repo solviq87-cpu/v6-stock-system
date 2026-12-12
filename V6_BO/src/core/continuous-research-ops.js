@@ -61,7 +61,7 @@ function makeOperations({historyPath,outputRoot,snapshotsPath,evidencePath,pytho
     // Prior file is only a hint, never evidence of success until archive replay succeeds.
     if(prior.lastSummary?.runId&&/^[a-f0-9]{24}$/.test(prior.lastSummary.runId)){
      const dir=path.join(inputs.outputRoot,prior.lastSummary.runId);
-     const verification=verifyBundle(dir,{replay:true});const report=JSON.parse(fs.readFileSync(path.join(dir,'report.json'),'utf8'));
+     const verification=verifyBundle(dir,{replay:true,includeReport:true}),report=verification.report;
      lastSummary=summarizeRun(report,{runId:prior.lastSummary.runId,replayed:true,reused:true});lastSuccess=prior.lastSuccess;
      // Ignore the status file's self-declared input fingerprint. Bind each
      // current input to the ORIGINAL verified bundle, after replay with the
@@ -124,8 +124,7 @@ function makeOperations({historyPath,outputRoot,snapshotsPath,evidencePath,pytho
    const digest=sourceFingerprint();
    if(digest===lastFingerprint){lastError=null;return {updated:false,reused:true,reason:'unchanged',lastSummary,summary:lastSummary};}
    const r=makeBundle({...inputs,reuseExisting:true});
-   const verified=verifyBundle(r.directory,{replay:true});
-   const report=JSON.parse(fs.readFileSync(path.join(r.directory,'report.json'),'utf8'));
+   const verified=verifyBundle(r.directory,{replay:true,includeReport:true}),report=verified.report;
    const summary=summarizeRun(report,{runId:r.runId,replayed:verified.replayed,reused:Boolean(r.reused)});
    if(sourceFingerprint()!==digest)throw Error('研究输入或程序在回放期间变化，保留档案但不发布当前成功状态');
    const snapshot={schemaVersion:1,mode:'offline-continuous-research',canTrade:false,verifiedLive:false,

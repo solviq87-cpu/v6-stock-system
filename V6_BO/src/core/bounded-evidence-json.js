@@ -5,9 +5,13 @@ const fs=require('node:fs'),path=require('node:path');
 const STAT={bigint:true};
 const directoryId=s=>[s.dev,s.ino,s.mode].join(':');
 const fileId=s=>[s.dev,s.ino,s.mode,s.nlink,s.size,s.mtimeNs,s.ctimeNs].join(':');
-function readBoundedEvidenceBytes(filename,{maxBytes,minBytes=1,rejectPublic=false,localOnly=false,requireMode600=false,limitName}={}){
+function readBoundedEvidenceBytes(filename,{maxBytes,minBytes=1,rejectPublic=false,localOnly=false,requireMode600=false,limitName,allocationBudgetBytes=64*1024*1024}={}){
  if(typeof filename!=='string'||!filename||filename.includes('\0')||(localOnly&&/^[a-z][a-z0-9+.-]*:/i.test(filename)))throw Error('输入须为本地私有JSON文件');
- if(!Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>64*1024*1024||!Number.isSafeInteger(minBytes)||minBytes<0||minBytes>maxBytes)throw Error('证据读取限额无效');
+ // Existing callers keep their 64MiB ceiling. Only an explicit caller budget
+ // may admit larger legacy evidence, capped at 256MiB per payload. Reading
+ // reserves one additional byte to detect growth; no input is truncated.
+ if(!Number.isSafeInteger(allocationBudgetBytes)||allocationBudgetBytes<1||allocationBudgetBytes>256*1024*1024||
+  !Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>allocationBudgetBytes||!Number.isSafeInteger(minBytes)||minBytes<0||minBytes>maxBytes)throw Error('证据读取限额无效');
  const absolute=path.resolve(filename),root=path.parse(absolute).root,parts=absolute.slice(root.length).split(path.sep).filter(Boolean);
  if(rejectPublic&&parts.some(p=>['public','www','htdocs'].includes(p.toLowerCase())))throw Error('禁止读取公开目录中的行情证据');
  const ancestry=[];let current=root;

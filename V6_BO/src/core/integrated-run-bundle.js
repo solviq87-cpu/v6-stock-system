@@ -24,10 +24,12 @@ function assertFile(file,{maxBytes=256*1024*1024}={}){
  const info=fs.statSync(p);if(!info.isFile()||info.size>maxBytes)throw Error('输入必须是大小受限的普通文件');
  return p;
 }
-function readJson(file,options){return JSON.parse(fs.readFileSync(assertFile(file,options),'utf8'));}
-// Only the three original 30MiB run inputs use the shared reader here. Archive
-// verification retains its separate legacy 256MiB contract; the shared reader
-// deliberately caps callers at 64MiB, so it cannot silently replace that path.
+// Preserve the original archive's 256MiB per-JSON contract by opting in only
+// here. Other shared-reader callers retain their default 64MiB ceiling.
+function readArchiveJson(file){
+ return readBoundedJsonEvidence(file,{maxBytes:256*1024*1024,allocationBudgetBytes:256*1024*1024,limitName:'256MiB'});
+}
+// Run inputs keep their original, separate 30MiB limit.
 function readRunInput(file){
  if(typeof file!=='string'||!path.isAbsolute(file))throw Error('输入文件必须使用绝对路径');
  return readBoundedJsonEvidence(file,{maxBytes:30*1024*1024,limitName:'30MiB'}).data;
@@ -48,7 +50,7 @@ function makeBundle({historyPath,snapshotsPath,evidencePath,pythonScript,outputR
  const id=sha(json({schemaVersion:1,inputs,pythonScriptSha256:executed?.execution?.scriptSha256||null})).slice(0,24);
  const finalDir=path.join(root,id);
  if(fs.existsSync(finalDir)){
-  if(reuseExisting){verifyBundle(finalDir,{replay:true});return {runId:id,directory:finalDir,manifest:readJson(path.join(finalDir,'manifest.json')),gate:report.gate,reused:true};}
+  if(reuseExisting){const checked=verifyArchive(finalDir,{replay:true});return {runId:id,directory:finalDir,manifest:checked.manifest,gate:report.gate,reused:true};}
   throw Error('运行结果已存在，禁止覆盖: '+id);
  }
  fs.mkdirSync(root,{recursive:true});
@@ -65,30 +67,37 @@ function makeBundle({historyPath,snapshotsPath,evidencePath,pythonScript,outputR
  }catch(err){fs.rmSync(staging,{recursive:true,force:true});throw err;}
  return {runId:id,directory:finalDir,manifest,gate:report.gate};
 }
-function verifyBundle(directory,{replay=false}={}){
+// Internal capture keeps the exact verified manifest/report available to the
+// original writer without adding private report data to the default CLI/API.
+function verifyArchive(directory,{replay=false}={}){
  const dir=safeDirectory(directory);
  if(!fs.statSync(dir).isDirectory())throw Error('运行目录无效');
- const manifest=readJson(path.join(dir,'manifest.json'));
+ const manifest=readArchiveJson(path.join(dir,'manifest.json')).data;
  if(manifest.schemaVersion!==1||manifest.canTrade!==false||manifest.verifiedLive!==false||!/^[0-9a-f]{24}$/.test(manifest.runId))throw Error('运行清单无效');
  const expected=['history.json','snapshots.json','python-evidence.json','report.json'];
  if(!manifest.files||Object.keys(manifest.files).sort().join('|')!==expected.sort().join('|'))throw Error('运行文件清单不完整');
+ const captured={};
  for(const name of expected){
   const f=path.join(dir,name);if(!fs.existsSync(f)||fs.lstatSync(f).isSymbolicLink()||!fs.statSync(f).isFile())throw Error('运行文件缺失或不是普通文件: '+name);
-  const data=fs.readFileSync(f),record=manifest.files[name];
-  if(!record||record.bytes!==data.length||record.sha256!==sha(data))throw Error('运行文件校验失败: '+name);
+  const evidence=readArchiveJson(f),record=manifest.files[name];
+  if(!record||record.bytes!==evidence.raw.length||record.sha256!==sha(evidence.raw))throw Error('运行文件校验失败: '+name);
+  captured[name]=evidence.data;
  }
  const id=sha(json({schemaVersion:1,inputs:manifest.files,pythonScriptSha256:manifest.pythonExecution?.scriptSha256||null})).slice(0,24);
  if(id!==manifest.runId||path.basename(dir)!==id)throw Error('运行标识不匹配');
- const report=readJson(path.join(dir,'report.json'));
- if(report.canTrade!==false||report.verifiedLive!==false||report.datasetFingerprint!==sha(JSON.stringify(readJson(path.join(dir,'history.json')))))throw Error('报告与历史数据不一致');
+ const report=captured['report.json'],history=captured['history.json'];
+ if(report.canTrade!==false||report.verifiedLive!==false||report.datasetFingerprint!==sha(JSON.stringify(history)))throw Error('报告与历史数据不一致');
  if(replay){
-  const history=readJson(path.join(dir,'history.json'));
-  const snapshots=readJson(path.join(dir,'snapshots.json'));
-  const pythonEvidence=readJson(path.join(dir,'python-evidence.json'));
+  const snapshots=captured['snapshots.json'],pythonEvidence=captured['python-evidence.json'];
   const regenerated=runUnifiedStrategyProject(history,{snapshots,pythonEvidence,pythonExecution:manifest.pythonExecution||undefined,splitDay:history.splitDay});
   if(json(regenerated)!==json(report))throw Error('报告无法从已归档输入确定性重放');
  }
- return {verified:true,replayed:replay,runId:id,gate:report.gate,
-  inputIdentity:{files:structuredClone(manifest.files),pythonExecutionPresent:manifest.pythonExecution!=null,pythonScriptSha256:manifest.pythonExecution?.scriptSha256??null}};
+ return {manifest,report,result:{verified:true,replayed:replay,runId:id,gate:report.gate,
+  inputIdentity:{files:structuredClone(manifest.files),pythonExecutionPresent:manifest.pythonExecution!=null,pythonScriptSha256:manifest.pythonExecution?.scriptSha256??null}}};
+}
+function verifyBundle(directory,{replay=false,includeReport=false}={}){
+ if(typeof includeReport!=='boolean')throw Error('完整归档报告读取选项必须为布尔值');
+ const checked=verifyArchive(directory,{replay});
+ return {...checked.result,...(includeReport?{report:checked.report}:{})};
 }
 module.exports={makeBundle,verifyBundle};
