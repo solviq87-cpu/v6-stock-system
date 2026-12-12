@@ -895,6 +895,18 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/THREE_WORKLOADS_READOUT.md",
       "kind": "真实原组件并发有限研究中文解释",
       "summary": "原共享预算research256+learning192及CPU/RSS分口径；启动barrier不是工作量，无空载对照，不认证纯算法成本、净延迟或生产SLA。"
+    },
+    {
+      "id": "E-NUMBERED15-E10-SOURCE",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source-manifest.json",
+      "kind": "原e10指定历史源码字节/原CI摘录继承",
+      "summary": "21份原source/test快照及blob/hash、原公开passed-lines字节912448匹配；新测试/实验/市场计算0，不认证完整闭包或当前版本运行。"
+    },
+    {
+      "id": "E-NUMBERED15-READOUT",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/README.md",
+      "kind": "第15批10条件中文有限核证",
+      "summary": "重复因子/噪声环境/滚动同群/独验审批/影子候选/相似数量依据/评分证据完整性；290条件26整项，47.h保留，待另线独审。"
     }
   ],
   "knownData": [
@@ -6778,7 +6790,7 @@
       "title": "历史相似场景引擎",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "按各自原文字及已有实际证据核证；本批5独立验收条件47.a，不附加其他编号的独立前提。",
+      "engineeringStatus": "第15批按自身原条件新增47.e,47.f有限验收；固定e10实际原API/合成合同与数量消费者证据，详细范围见各proofLimit。",
       "experimentStatus": "未完成真实市场/板块/个股相似后效验证",
       "dataStatus": {
         "status": "已有局部证据；完整目标缺少合法特征/首次可知/原runId/成熟样本绑定",
@@ -6813,7 +6825,31 @@
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch5-20261212/README.md",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/manifest.json",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/station-cards-and-similarity.test.mjs.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/station-cards-and-similarity.test.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/ci-excerpt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__shortline__backtest.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__shortline__learning.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__similar-case-readout.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__catalyst-window-review.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-candidate-prereg.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-health.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-learning-reliability.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-redundancy.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-shadow-candidate-proposer.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__fayo-research-governance.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__strategy-health-monitor.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__research__shortline__store.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__catalyst-window-review.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__evolution-market-similarity.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-health.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-learning-reliability.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-redundancy.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-shadow-candidate-proposer.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__fayo-model-governance-integration.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__station-cards-and-similarity.test.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__strategy-version-comparison.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source-manifest.json"
       ],
       "evidence": [
         "E-EVAL",
@@ -6858,14 +6894,22 @@
         {
           "id": "47.e",
           "requirement": "展示样本数量",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-NUMBERED15-E10-SOURCE",
+            "E-NUMBERED15-READOUT"
+          ],
+          "proofLimit": "原e10 CI14145实际非空原five-dimensional similarCases报告进入readSimilarCases，out.rows.length等于原neighbours.length，成熟+不可用=匹配，篡matched拒绝；旧报告不改。中文说明展示原数量传递/守恒合同，具体旧样本数量未由stdout保存且本轮不重算；不是新市场统计或正式UI视觉验收。"
         },
         {
           "id": "47.f",
           "requirement": "展示相似依据",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-NUMBERED15-E10-SOURCE",
+            "E-NUMBERED15-READOUT"
+          ],
+          "proofLimit": "原e10 CI3018实际扩展相似报告有11维，明确包括成交额/相对强弱/竞价/盘中结构/当时已知消息，逐邻居相似度=matched/total，可比维度≤总维度。中文逐值解释这些实际断言；与CI14145五维原consumer分列，不冒所有案例同维度、独立证据或上涨概率。"
         },
         {
           "id": "47.g",
@@ -6889,6 +6933,28 @@
           "evidenceRef": "EVALUATION",
           "confirmedSpecificBlocker": true
         }
+      ],
+      "history": [
+        {
+          "recordedAt": "2026-12-12T15:28:23.986120+00:00",
+          "reason": "第15批有限原条件继承核证；旧current维度和已签proof原样留存，不改旧audit或历史运行。",
+          "priorMetadata": {
+            "taskState": "执行中",
+            "engineeringStatus": "按各自原文字及已有实际证据核证；本批5独立验收条件47.a，不附加其他编号的独立前提。",
+            "experimentStatus": "未完成真实市场/板块/个股相似后效验证",
+            "dataStatus": {
+              "status": "已有局部证据；完整目标缺少合法特征/首次可知/原runId/成熟样本绑定",
+              "scope": "d135固定648f只读实核：部分独立合同可核；正式接线由原owner；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
+              "missing": [
+                "合法特征/首次可知/原runId/成熟样本绑定",
+                "同口径历史市场/板块/个股库"
+              ],
+              "blocksAll80": false
+            },
+            "nextExecutable": "先复用原五维，不建引擎；DTL可核输入与失败/不确定性合同，正式G17消费与UI交C/D",
+            "wholeItemAccepted": false
+          }
+        }
       ]
     },
     {
@@ -6897,7 +6963,7 @@
       "title": "因子消融实验",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "复用原倍量/粘合子条件与旧baseline/标签，四固定研究变体工具和独立Fraction复核已保存；正式因子未删改；本次按原字面签已满足能力条件，市场效果及正式部署分列",
+      "engineeringStatus": "第15批按自身原条件新增48.d有限验收；固定e10实际原API/合成合同与数量消费者证据，详细范围见各proofLimit。",
       "experimentStatus": "原4×5期/480状态、238可判242未知、100统计组独立差异0；是既有反事实部分，不新跑、不以均值差认因果或优化候选",
       "dataStatus": {
         "status": "部分已定位；本条目标范围未核实",
@@ -6951,7 +7017,31 @@
         "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212-publication.json",
         "V6_BO/docs/validation/digital-twin-20261211/COVERAGE_EXPANSION_20261212.md",
         "V6_BO/docs/validation/digital-twin-20261211/coverage-expansion-20261212.json",
-        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-e1e-merged-gates.json"
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-e1e-merged-gates.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/ci-excerpt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__shortline__backtest.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__shortline__learning.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__similar-case-readout.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__catalyst-window-review.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-candidate-prereg.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-health.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-learning-reliability.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-redundancy.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-shadow-candidate-proposer.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__fayo-research-governance.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__strategy-health-monitor.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__research__shortline__store.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__catalyst-window-review.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__evolution-market-similarity.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-health.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-learning-reliability.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-redundancy.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-shadow-candidate-proposer.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__fayo-model-governance-integration.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__station-cards-and-similarity.test.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__strategy-version-comparison.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source-manifest.json"
       ],
       "evidence": [
         "E-RISK-PATTERN-REVIEW",
@@ -6993,8 +7083,12 @@
         {
           "id": "48.d",
           "requirement": "识别重复因子",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-NUMBERED15-E10-SOURCE",
+            "E-NUMBERED15-READOUT"
+          ],
+          "proofLimit": "原e10 CI3349/3350/3353/3355实际assessFactorRedundancy：25日×6合成横截面，a/b秩相关1、25可比日、抑制较弱b；反向相关不自动抑制、短样本/平值不认证。签固定输入重复识别能力，不认真实市场因子有效或删除正式因子。"
         },
         {
           "id": "48.e",
@@ -7015,7 +7109,26 @@
           "proofLimit": "已验收固定价量子条件移除所造成的判定/样本构成差异研究，以及不删除正式因子。没有替换、独立增量、足量样本外有效/重复/无效识别，不签48.b–e或整项。"
         }
       ],
-      "wholeItemAccepted": false
+      "wholeItemAccepted": false,
+      "history": [
+        {
+          "recordedAt": "2026-12-12T15:28:23.986120+00:00",
+          "reason": "第15批有限原条件继承核证；旧current维度和已签proof原样留存，不改旧audit或历史运行。",
+          "priorMetadata": {
+            "taskState": "执行中",
+            "engineeringStatus": "复用原倍量/粘合子条件与旧baseline/标签，四固定研究变体工具和独立Fraction复核已保存；正式因子未删改；本次按原字面签已满足能力条件，市场效果及正式部署分列",
+            "experimentStatus": "原4×5期/480状态、238可判242未知、100统计组独立差异0；是既有反事实部分，不新跑、不以均值差认因果或优化候选",
+            "dataStatus": {
+              "status": "部分已定位；本条目标范围未核实",
+              "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+              "missing": [],
+              "blocksAll80": false
+            },
+            "nextExecutable": "直接复用已做移除子条件结果和失败/零值；替换因子、OOS及其他数据独立增量仍按原真实缺口接续，不重算旧4变体。",
+            "wholeItemAccepted": false
+          }
+        }
+      ]
     },
     {
       "id": 49,
@@ -7163,7 +7276,7 @@
       "title": "综合评分可信度实验",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "engineeringStatus": "第15批按自身原条件新增50.d有限验收；固定e10实际原API/合成合同与数量消费者证据，详细范围见各proofLimit。",
       "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
       "dataStatus": {
         "status": "部分已定位；本条目标范围未核实",
@@ -7181,7 +7294,31 @@
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/manifest.json",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/decision-research-pipeline.test.js.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/backtest-event-frequency.test.js.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/backtest-event-frequency.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/ci-excerpt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__shortline__backtest.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__shortline__learning.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__similar-case-readout.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__catalyst-window-review.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-candidate-prereg.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-health.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-learning-reliability.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-redundancy.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-shadow-candidate-proposer.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__fayo-research-governance.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__strategy-health-monitor.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__research__shortline__store.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__catalyst-window-review.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__evolution-market-similarity.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-health.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-learning-reliability.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-redundancy.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-shadow-candidate-proposer.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__fayo-model-governance-integration.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__station-cards-and-similarity.test.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__strategy-version-comparison.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source-manifest.json"
       ],
       "evidence": [
         "E-EVAL"
@@ -7212,8 +7349,12 @@
         {
           "id": "50.d",
           "requirement": "研究证据完整性",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-NUMBERED15-E10-SOURCE",
+            "E-NUMBERED15-READOUT"
+          ],
+          "proofLimit": "原e10 CI3230/3231/3235实际factor-health证据诊断：缺失/无效各1使validCount=0、均值null；陈旧/未来/模拟/错源/时间错/缺证据各自分类；3行中2行有效在minValidFraction=.75不足、改原门槛2/3时均值偏移10且within-thresholds；两因子分母独立，第二因子均值0且缺失1。签因子评分证据完整性研究，不认全部综合评分或高分历史优势。"
         },
         {
           "id": "50.e",
@@ -7231,7 +7372,26 @@
           "proofLimit": "原CI2472/1046/1052：99分仍原风险拒绝、机会未知，展示区分排序值和未校准概率。签高分不等必涨门禁，不签历史统计优势。"
         }
       ],
-      "wholeItemAccepted": false
+      "wholeItemAccepted": false,
+      "history": [
+        {
+          "recordedAt": "2026-12-12T15:28:23.986120+00:00",
+          "reason": "第15批有限原条件继承核证；旧current维度和已签proof原样留存，不改旧audit或历史运行。",
+          "priorMetadata": {
+            "taskState": "执行中",
+            "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+            "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+            "dataStatus": {
+              "status": "部分已定位；本条目标范围未核实",
+              "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+              "missing": [],
+              "blocksAll80": false
+            },
+            "nextExecutable": "复用原五期/健康/评分统计路径，逐条保分母、时间窗口、成熟状态与不确定性；不用未成熟值。",
+            "wholeItemAccepted": false
+          }
+        }
+      ]
     },
     {
       "id": 51,
@@ -7611,7 +7771,7 @@
       "title": "策略衰减检测",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "按各自原文字及已有实际证据核证；本批8独立验收条件53.a,53.d，不附加其他编号的独立前提。",
+      "engineeringStatus": "第15批按自身原条件新增53.b,53.c有限验收；固定e10实际原API/合成合同与数量消费者证据，详细范围见各proofLimit。",
       "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果",
       "dataStatus": {
         "status": "部分已定位；本条目标范围未核实",
@@ -7635,7 +7795,31 @@
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-learning-source-20261212/manifest.json",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-learning-source-20261212/fayo-research-diagnosis.test.js.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-learning-source-20261212/strategy-health-monitor.js.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-learning-source-20261212/strategy-health-monitor.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/ci-excerpt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__shortline__backtest.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__shortline__learning.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__similar-case-readout.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__catalyst-window-review.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-candidate-prereg.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-health.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-learning-reliability.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-redundancy.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-shadow-candidate-proposer.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__fayo-research-governance.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__strategy-health-monitor.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__research__shortline__store.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__catalyst-window-review.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__evolution-market-similarity.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-health.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-learning-reliability.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-redundancy.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-shadow-candidate-proposer.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__fayo-model-governance-integration.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__station-cards-and-similarity.test.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__strategy-version-comparison.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source-manifest.json"
       ],
       "evidence": [
         "E-EVAL",
@@ -7662,14 +7846,22 @@
         {
           "id": "53.b",
           "requirement": "区分正常波动",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-NUMBERED15-E10-SOURCE",
+            "E-NUMBERED15-READOUT"
+          ],
+          "proofLimit": "原e10 CI3253/3263实际assessFactorReliability/assessShadowDecay：交替正负日IC不增加权重；两个同时亏损版本但影子相对较好时alert=false/no-decay-detected；仅4日为insufficient-fresh-evidence。签已实测噪声/相对变化/样本不足区别，不声称真实策略稳定。"
         },
         {
           "id": "53.c",
           "requirement": "区分环境变化",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-NUMBERED15-E10-SOURCE",
+            "E-NUMBERED15-READOUT"
+          ],
+          "proofLimit": "原e10 CI3254/3255/3279/3280实际环境分组诊断：32条合成日IC分两环境各16日、方向相反时阻止总体正IC误导；未知环境不作已知环境，环境内前后反转单独暴露。签该固定环境诊断能力，不认真实行情状态/生产策略退化已证。"
         },
         {
           "id": "53.d",
@@ -7689,7 +7881,26 @@
           "evidence": []
         }
       ],
-      "wholeItemAccepted": false
+      "wholeItemAccepted": false,
+      "history": [
+        {
+          "recordedAt": "2026-12-12T15:28:23.986120+00:00",
+          "reason": "第15批有限原条件继承核证；旧current维度和已签proof原样留存，不改旧audit或历史运行。",
+          "priorMetadata": {
+            "taskState": "执行中",
+            "engineeringStatus": "按各自原文字及已有实际证据核证；本批8独立验收条件53.a,53.d，不附加其他编号的独立前提。",
+            "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果",
+            "dataStatus": {
+              "status": "部分已定位；本条目标范围未核实",
+              "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+              "missing": [],
+              "blocksAll80": false
+            },
+            "nextExecutable": "复用原五期/健康/评分统计路径，逐条保分母、时间窗口、成熟状态与不确定性；不用未成熟值。",
+            "wholeItemAccepted": false
+          }
+        }
+      ]
     },
     {
       "id": 54,
@@ -8214,12 +8425,12 @@
       "originalNumber": "57",
       "title": "样本外与滚动验证",
       "owner": "DTL（隔离实验）",
-      "taskState": "执行中",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "taskState": "实际验收通过",
+      "engineeringStatus": "第15批按自身原条件新增57.c,57.e有限验收；固定e10实际原API/合成合同与数量消费者证据，详细范围见各proofLimit。",
+      "experimentStatus": "本编号自身原条件已核齐，各条既有执行范围/合成边界分别保留；不是所有未来候选或真实市场效果已验证。",
       "dataStatus": {
-        "status": "部分已定位；本条目标范围未核实",
-        "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+        "status": "本条自身方法/治理控制已核齐；市场效果资料另列原对应条件",
+        "scope": "固定e10合成合同与原consumer，不追加其他编号全市场/生产前提",
         "missing": [],
         "blocksAll80": false
       },
@@ -8231,7 +8442,31 @@
         "V6_BO/src/core/factor-shadow-evolution.js",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/manifest.json",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/factor-shadow-evolution.test.js.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/factor-shadow-evolution.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/ci-excerpt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__shortline__backtest.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__shortline__learning.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__similar-case-readout.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__catalyst-window-review.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-candidate-prereg.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-health.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-learning-reliability.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-redundancy.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-shadow-candidate-proposer.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__fayo-research-governance.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__strategy-health-monitor.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__research__shortline__store.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__catalyst-window-review.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__evolution-market-similarity.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-health.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-learning-reliability.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-redundancy.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-shadow-candidate-proposer.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__fayo-model-governance-integration.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__station-cards-and-similarity.test.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__strategy-version-comparison.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source-manifest.json"
       ],
       "evidence": [
         "E-EVAL"
@@ -8239,7 +8474,7 @@
       "knownLimits": [
         "时间顺序/OOS与消融工具可复用；需冻结版本/数据/搜索空间及有效成熟样本，不能以一次平均收益签统计优势。"
       ],
-      "nextExecutable": "先冻结假设/参数/时间分割与试验次数，复用原时序/OOS/滚动工具，保留不支持和失败结果。",
+      "nextExecutable": "复用原已证方法与授权边界；新真实候选按原owner条件接续，不重跑这些既有控制。",
       "acceptanceConditions": [
         {
           "id": "57.a",
@@ -8262,8 +8497,12 @@
         {
           "id": "57.c",
           "requirement": "适用滚动验证",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-NUMBERED15-E10-SOURCE",
+            "E-NUMBERED15-READOUT"
+          ],
+          "proofLimit": "原e10 CI14483/14484实际rollingPaperDiagnosis使用同版本、相同合成日期窗得到paper-deterioration-review/changePp=-4；更换评估器版本后unknown/changePp=null，前后2/-2描述值仍保留。CI3277/3278实核尾部滚动五项且不增加独立块数。签适用滚动方法，不认策略有效或市场收益。"
         },
         {
           "id": "57.d",
@@ -8277,8 +8516,12 @@
         {
           "id": "57.e",
           "requirement": "防幸存者偏差",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-NUMBERED15-E10-SOURCE",
+            "E-NUMBERED15-READOUT"
+          ],
+          "proofLimit": "原e10 CI1687/1688实际frozenIndustryReaction固定同一已知成员群：删成员、换源、晚到、公司行为、名单缺项等返回unknown并使两比较null；较新冲突名册不能选旧有利名册绕过。签原事件同群比较路径的防幸存者选择控制，不认全市场历史名册已完整。"
         },
         {
           "id": "57.f",
@@ -8299,7 +8542,26 @@
           "proofLimit": "原CI3441/3443/3450失败仍消耗holdout、重启保留消耗，重用和预算耗尽被拒，防重复试验偏差行为有实际证据。"
         }
       ],
-      "wholeItemAccepted": false
+      "wholeItemAccepted": true,
+      "history": [
+        {
+          "recordedAt": "2026-12-12T15:28:23.986120+00:00",
+          "reason": "第15批有限原条件继承核证；旧current维度和已签proof原样留存，不改旧audit或历史运行。",
+          "priorMetadata": {
+            "taskState": "执行中",
+            "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+            "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+            "dataStatus": {
+              "status": "部分已定位；本条目标范围未核实",
+              "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
+              "missing": [],
+              "blocksAll80": false
+            },
+            "nextExecutable": "先冻结假设/参数/时间分割与试验次数，复用原时序/OOS/滚动工具，保留不支持和失败结果。",
+            "wholeItemAccepted": false
+          }
+        }
+      ]
     },
     {
       "id": 58,
@@ -8568,12 +8830,12 @@
       "originalNumber": "60",
       "title": "正式策略升级边界",
       "owner": "DTL（隔离实验）",
-      "taskState": "执行中",
-      "engineeringStatus": "本批仅保存三个原研究定义数学描述、ambient方法证据及native审计；无core/正式策略/评分/风险门禁修改；本轮候选：sourceObservation固定列表已补analysis及两公开Git配置，旧反例2/4失败保留、修后相关52/71分别通过；候选合并组合仍待准确完整门禁。",
-      "experimentStatus": "旧native反例仍保留；原C质量/修订工程修复已合、正式参数未改；sourceObservation另一事项进行中，不因单窗结果自动调整策略/评分/风险门禁",
+      "taskState": "实际验收通过",
+      "engineeringStatus": "第15批按自身原条件新增60.b有限验收；固定e10实际原API/合成合同与数量消费者证据，详细范围见各proofLimit。",
+      "experimentStatus": "本编号自身原条件已核齐，各条既有执行范围/合成边界分别保留；不是所有未来候选或真实市场效果已验证。",
       "dataStatus": {
-        "status": "本批研究与审计身份/边界可追溯",
-        "scope": "只审计合成准入与真实归档有限描述，不构成正式策略升级证据",
+        "status": "本条自身方法/治理控制已核齐；市场效果资料另列原对应条件",
+        "scope": "固定e10合成合同与原consumer，不追加其他编号全市场/生产前提",
         "missing": [],
         "blocksAll80": false
       },
@@ -8630,7 +8892,31 @@
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/manifest.json",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/factor-shadow-evolution.test.js.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/fayo-a-factor-learning-evidence.test.js.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/fayo-a-factor-learning-evidence.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/ci-excerpt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__shortline__backtest.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__shortline__learning.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__similar-case-readout.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__catalyst-window-review.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-candidate-prereg.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-health.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-learning-reliability.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-redundancy.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-shadow-candidate-proposer.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__fayo-research-governance.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__strategy-health-monitor.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__research__shortline__store.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__catalyst-window-review.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__evolution-market-similarity.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-health.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-learning-reliability.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-redundancy.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-shadow-candidate-proposer.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__fayo-model-governance-integration.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__station-cards-and-similarity.test.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__strategy-version-comparison.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source-manifest.json"
       ],
       "evidence": [
         "E-NATIVE-CLOCK-AUDIT",
@@ -8652,7 +8938,7 @@
         "原9组/5反例是原旧版本真实记录，继续保留；C后续质量/修订闸修复不认证全系统快照、sourceObservation闭包或策略效果。",
         "旧c897身份遗漏和cba配置运行期间独证不足原样保留；本修复不追认旧运行，也不认证所有间接配置/模块加载内存闭包。"
       ],
-      "nextExecutable": "复用原C门禁修复及明确升级边界；源码身份修复待原owner提交/独验/合并，任何正式候选仍经原验证授权，不降低条件。",
+      "nextExecutable": "复用原已证方法与授权边界；新真实候选按原owner条件接续，不重跑这些既有控制。",
       "acceptanceConditions": [
         {
           "id": "60.a",
@@ -8674,19 +8960,12 @@
         {
           "id": "60.b",
           "requirement": "候选须独立验证及原授权审核",
-          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "verification": "已验收",
           "evidence": [
-            "E-NATIVE-CLOCK-AUDIT",
-            "E-NATIVE-CLOCK-RUN",
-            "E-NATIVE-CLOCK-HANDOFF",
-            "E-NATIVE-CLOCK-REPORT",
-            "E-PATTERN-PUBLIC",
-            "E-PATTERN-ORACLE",
-            "E-PATTERN-PUBLICATION",
-            "E-PATTERN-RUN",
-            "E-PATTERN-REPORT"
+            "E-NUMBERED15-E10-SOURCE",
+            "E-NUMBERED15-READOUT"
           ],
-          "proofLimit": "本批未改core/正式策略/权重/风险，仅保存证据和原owner交接；这不代表未来候选已获独立验证/授权升级。"
+          "proofLimit": "原e10 CI5429–5434实际modelComparison/shortlineJob原锁内审批：同100个合成计划公平分母、未成熟/缺独立队列和原风险review拒晋级；payload自带回执409，可信native合同回执仍需训练集/时间外/样本外/成本压力/风险五关及人工原edit角色、正确revision才新增版本2，任一关失败保持版本1。签既有候选独验/原授权门禁；回执为合成服务合同，不认实际市场候选独验通过或自动采用。"
         },
         {
           "id": "60.c",
@@ -8706,7 +8985,7 @@
           "proofLimit": "原CI3652/3421单日影响主导时可靠性失败/调整量0；影子更新保持正式权重策略不变且autoPromotion=false。签该升级边界，不代独验至原授权审核完整闭环。"
         }
       ],
-      "wholeItemAccepted": false,
+      "wholeItemAccepted": true,
       "resolvedExternalBlockers": [
         {
           "original": {
@@ -8720,6 +8999,25 @@
             "E-C-NATIVE-ADMISSION-FIX",
             "E-C-NATIVE-ADMISSION-BOUNDARY"
           ]
+        }
+      ],
+      "history": [
+        {
+          "recordedAt": "2026-12-12T15:28:23.986120+00:00",
+          "reason": "第15批有限原条件继承核证；旧current维度和已签proof原样留存，不改旧audit或历史运行。",
+          "priorMetadata": {
+            "taskState": "执行中",
+            "engineeringStatus": "本批仅保存三个原研究定义数学描述、ambient方法证据及native审计；无core/正式策略/评分/风险门禁修改；本轮候选：sourceObservation固定列表已补analysis及两公开Git配置，旧反例2/4失败保留、修后相关52/71分别通过；候选合并组合仍待准确完整门禁。",
+            "experimentStatus": "旧native反例仍保留；原C质量/修订工程修复已合、正式参数未改；sourceObservation另一事项进行中，不因单窗结果自动调整策略/评分/风险门禁",
+            "dataStatus": {
+              "status": "本批研究与审计身份/边界可追溯",
+              "scope": "只审计合成准入与真实归档有限描述，不构成正式策略升级证据",
+              "missing": [],
+              "blocksAll80": false
+            },
+            "nextExecutable": "复用原C门禁修复及明确升级边界；源码身份修复待原owner提交/独验/合并，任何正式候选仍经原验证授权，不降低条件。",
+            "wholeItemAccepted": false
+          }
         }
       ]
     },
@@ -13242,7 +13540,7 @@
       "title": "全系统最终实验评价",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "按各自原文字及已有实际证据核证；本批9独立验收条件80.n,80.o，不附加其他编号的独立前提。",
+      "engineeringStatus": "第15批按自身原条件新增80.l有限验收；固定e10实际原API/合成合同与数量消费者证据，详细范围见各proofLimit。",
       "experimentStatus": "最终全系统独立评价未执行，本文不是第二验收表",
       "dataStatus": {
         "status": "部分成果已保存；最终全系统评价尚未执行",
@@ -13277,7 +13575,31 @@
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch9-20261212/audit.json",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch9-20261212/README.md",
         "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression.txt",
-        "V6_BO/docs/validation/digital-twin-20261211/learning-recovery-live-20261212.json"
+        "V6_BO/docs/validation/digital-twin-20261211/learning-recovery-live-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/ci-excerpt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__shortline__backtest.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__shortline__learning.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__public__nova__similar-case-readout.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__catalyst-window-review.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-candidate-prereg.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-health.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-learning-reliability.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-redundancy.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__factor-shadow-candidate-proposer.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__fayo-research-governance.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__core__strategy-health-monitor.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__src__research__shortline__store.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__catalyst-window-review.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__evolution-market-similarity.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-health.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-learning-reliability.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-redundancy.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__factor-shadow-candidate-proposer.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__fayo-model-governance-integration.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__station-cards-and-similarity.test.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source/V6_BO__tests__strategy-version-comparison.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source-manifest.json"
       ],
       "evidence": [
         "E-REMAINING-AUDIT",
@@ -13374,8 +13696,12 @@
         {
           "id": "80.l",
           "requirement": "形成策略优化候选",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-NUMBERED15-E10-SOURCE",
+            "E-NUMBERED15-READOUT"
+          ],
+          "proofLimit": "原e10 CI3407/3408/3412真实调用重复诊断→proposeFromSealedResearch→preregisterCandidate→verifyPreregisteredCandidate：25日×6合成值有150行完全重复，形成a1.08/b0.98有界影子候选；冻结36日前缀、下一新signal消费通过，篡改权重拒绝。签候选形成及消费；sourceAuthenticated/independenceCertified=false、正式权重不变，不声称改善或采用。"
         },
         {
           "id": "80.m",
@@ -13415,7 +13741,29 @@
         }
       ],
       "wholeItemAccepted": false,
-      "continuationOwnerDependencies": []
+      "continuationOwnerDependencies": [],
+      "history": [
+        {
+          "recordedAt": "2026-12-12T15:28:23.986120+00:00",
+          "reason": "第15批有限原条件继承核证；旧current维度和已签proof原样留存，不改旧audit或历史运行。",
+          "priorMetadata": {
+            "taskState": "执行中",
+            "engineeringStatus": "按各自原文字及已有实际证据核证；本批9独立验收条件80.n,80.o，不附加其他编号的独立前提。",
+            "experimentStatus": "最终全系统独立评价未执行，本文不是第二验收表",
+            "dataStatus": {
+              "status": "部分成果已保存；最终全系统评价尚未执行",
+              "scope": "d135固定648f只读实核：未收口；仍有独立动作与外部条件并存；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
+              "missing": [
+                "全市场/全策略/四类成熟/OOS/长期运行各完整闭环",
+                "最终原责任线独立组合验收"
+              ],
+              "blocksAll80": false
+            },
+            "nextExecutable": "持续执行本附件明确可做事项；其余据真实数据/owner解除条件接续，不能虚称全部独立工作已收口",
+            "wholeItemAccepted": false
+          }
+        }
+      ]
     }
   ],
   "executionRules": [
@@ -17162,8 +17510,8 @@
     ],
     "newWholeOrConditionAcceptances": 0,
     "catalogBefore": 111,
-    "catalogAfter": 141,
-    "newCatalogReferences": 30,
+    "catalogAfter": 143,
+    "newCatalogReferences": 32,
     "newPhysicalResearchOrStandaloneReportFiles": 0,
     "bindings": [
       {
@@ -17198,13 +17546,19 @@
       }
     ],
     "assetPathsBefore": 331,
-    "assetPathsAfter": 374,
+    "assetPathsAfter": 398,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 111,
       "catalogAfter": 134,
       "newCatalogReferences": 23
     },
-    "catalogCountMaintenance": "第13/14批只追加7证据引用；原134截点计数保留，不改旧验收/审核。"
+    "catalogCountMaintenance": "第15批追加2证据引用及指定历史源码/原CI摘录/中文/audit路径；旧第14批计数保留，不增加实际市场样本或重写旧运行。",
+    "priorCatalogCountsAtNumbered15": {
+      "catalogBefore": 111,
+      "catalogAfter": 141,
+      "newCatalogReferences": 30,
+      "assetPathsAfter": 374
+    }
   },
   "currentContinuation20261212": {
     "scope": "本轮仅继续原80/452；实际研究与候选工程分层，本投影新增计算0、新签认0",
@@ -17213,8 +17567,8 @@
     "exactCombinedGates": "待原C/root在正常继承最新dev后执行；原530绿灯不适用本组合",
     "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7645138964",
     "catalogBefore": 117,
-    "catalogAfter": 141,
-    "newCatalogReferences": 24,
+    "catalogAfter": 143,
+    "newCatalogReferences": 26,
     "previous335AssetPathsAreOldSnapshot": true,
     "assetPathsBefore": 335,
     "bindings": [
@@ -17650,14 +18004,20 @@
     "newMarketOrJsRunsByProjection": 0,
     "newOriginalConditionOrWholeAcceptances": 0,
     "legacyHelpersRunByThisProjection": 0,
-    "assetPathsAfter": 374,
+    "assetPathsAfter": 398,
     "newLocatedAssetPaths": 39,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 117,
       "catalogAfter": 134,
       "newCatalogReferences": 17
     },
-    "catalogCountMaintenance": "第13/14批只追加7证据引用；原134截点计数保留，不改旧验收/审核。"
+    "catalogCountMaintenance": "第15批追加2证据引用及指定历史源码/原CI摘录/中文/audit路径；旧第14批计数保留，不增加实际市场样本或重写旧运行。",
+    "priorCatalogCountsAtNumbered15": {
+      "catalogBefore": 117,
+      "catalogAfter": 141,
+      "newCatalogReferences": 24,
+      "assetPathsAfter": 374
+    }
   },
   "laterContinuation20261212": {
     "scope": "原80/452后续真实周期消费者及状态hint最小修复；不新签整条件",
@@ -17837,6 +18197,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch14-20261212/audit.json",
       "sha256": "fc128769026df89086b0b54e214ec628590d1ffc55ed959d2a9ea1555cafdb16",
       "newConditionCount": 6
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/audit.json",
+      "sha256": "9153247d3a7d12f193bbf4117ef8bb1995edc415846127cd13d8ec3d33fb8282",
+      "newConditionCount": 10
     }
   ]
 }
