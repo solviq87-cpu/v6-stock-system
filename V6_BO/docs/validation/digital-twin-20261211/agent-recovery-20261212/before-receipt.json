@@ -1,0 +1,28 @@
+{
+  "command": [
+    "python3",
+    "V6_BO/tests/helpers/deny-network-connect.py",
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "--test-name-pattern=SIGKILL releases",
+    "V6_BO/tests/factor-research-agent.test.js"
+  ],
+  "sourceCommit": "709b8c55527a09cbfb95942b0db99ed22f65b702",
+  "elapsedSeconds": 0.40890002250671387,
+  "exitCode": 1,
+  "files": {
+    "before.tap": {
+      "bytes": 2083,
+      "sha256": "9bc48e7cdf8557a01b038895beb502ccfa04ef5ef2139b8eed1d7208f935cf0d"
+    },
+    "before.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "runtimeSourceHashes": {
+    "V6_BO/src/core/factor-research-agent.js": "298fef4ff2c940d24d10edb23874ea398137e4c0d62360470d826a2492a404af",
+    "V6_BO/src/core/factor-daily-research-cycle.js": "24ba48863e922cfd0c371027c7732baf651eb9c44d573fe1f8d32d8a9ef6ecc5"
+  }
+}
