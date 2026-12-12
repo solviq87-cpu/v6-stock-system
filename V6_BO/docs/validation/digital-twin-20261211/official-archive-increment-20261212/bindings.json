@@ -1,0 +1,395 @@
+{
+  "schemaVersion": 1,
+  "scope": "21 existing input files plus 3 fixed source/helper files; copied from actual saved pre/post receipts, no market/statistics rerun",
+  "executedSourceCommit": "70f1ec0aee29e283a39e1f1c539873f2fe62d088",
+  "before": {
+    "recordedAt": 1797096644086,
+    "head": "70f1ec0aee29e283a39e1f1c539873f2fe62d088",
+    "clean": true,
+    "matches": true,
+    "original": {
+      "originalBytes": 6302,
+      "sha256": "69b6897978df4ec724c7fada3c4aca86df5ebe3592d83017ab931fa24b7628ff",
+      "retention": "owner-only original; public document is a redacted projection, not these original bytes"
+    }
+  },
+  "after": {
+    "recordedAt": 1797096645458,
+    "head": "70f1ec0aee29e283a39e1f1c539873f2fe62d088",
+    "clean": true,
+    "matches": true,
+    "original": {
+      "originalBytes": 6302,
+      "sha256": "31bf8192662992c3bf1cd4b88dd9db4716664759cfc6516f93705c729d9ecd33",
+      "retention": "owner-only original; public document is a redacted projection, not these original bytes"
+    }
+  },
+  "runtimeIdentity": {
+    "nodeBinarySha256Before": "2f822d544601dfff107f57d945b649d15c5bf6302595735a6bd9cdc7ee9669bd",
+    "nodeBinarySha256After": "2f822d544601dfff107f57d945b649d15c5bf6302595735a6bd9cdc7ee9669bd",
+    "runnerSha256Before": "a6e9b5c23183ac4f8f12acb08cdbd75a0470ac20447e59fa2aca4d28c9a2a70a",
+    "runnerSha256After": "a6e9b5c23183ac4f8f12acb08cdbd75a0470ac20447e59fa2aca4d28c9a2a70a"
+  },
+  "bindings": [
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/consumer.json",
+      "expectedBytes": 19800,
+      "expectedSha256": "35de94cc454baf57b1a04e1ae8c7b78df48b7ac2a12a993c250ca3e319043804",
+      "before": {
+        "bytes": 19800,
+        "sha256": "35de94cc454baf57b1a04e1ae8c7b78df48b7ac2a12a993c250ca3e319043804",
+        "matches": true
+      },
+      "after": {
+        "bytes": 19800,
+        "sha256": "35de94cc454baf57b1a04e1ae8c7b78df48b7ac2a12a993c250ca3e319043804",
+        "matches": true
+      }
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/disclosures.json",
+      "expectedBytes": 1018,
+      "expectedSha256": "db6bbd6afe4dc7a0b85cdabbd1ede43512caeb6402f5e0902667b561ffd9a41a",
+      "before": {
+        "bytes": 1018,
+        "sha256": "db6bbd6afe4dc7a0b85cdabbd1ede43512caeb6402f5e0902667b561ffd9a41a",
+        "matches": true
+      },
+      "after": {
+        "bytes": 1018,
+        "sha256": "db6bbd6afe4dc7a0b85cdabbd1ede43512caeb6402f5e0902667b561ffd9a41a",
+        "matches": true
+      }
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/independent-seat-audit.json",
+      "expectedBytes": 282,
+      "expectedSha256": "79ab8b9a6242248a2902e4efe7eda4ecf26273da5468abe56822058e78afeaa8",
+      "before": {
+        "bytes": 282,
+        "sha256": "79ab8b9a6242248a2902e4efe7eda4ecf26273da5468abe56822058e78afeaa8",
+        "matches": true
+      },
+      "after": {
+        "bytes": 282,
+        "sha256": "79ab8b9a6242248a2902e4efe7eda4ecf26273da5468abe56822058e78afeaa8",
+        "matches": true
+      }
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/securities.json",
+      "expectedBytes": 1612939,
+      "expectedSha256": "a486e3bfb706e76e86b0a61705683c10e220049a7c02cab9a5116d8a1b54164a",
+      "before": {
+        "bytes": 1612939,
+        "sha256": "a486e3bfb706e76e86b0a61705683c10e220049a7c02cab9a5116d8a1b54164a",
+        "matches": true
+      },
+      "after": {
+        "bytes": 1612939,
+        "sha256": "a486e3bfb706e76e86b0a61705683c10e220049a7c02cab9a5116d8a1b54164a",
+        "matches": true
+      }
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/source-inventory.json",
+      "expectedBytes": 11632,
+      "expectedSha256": "8b81ceff7a22d87c89a378a4aaf12bdbc6af9aab0d39776b67d6c76f7b27285b",
+      "before": {
+        "bytes": 11632,
+        "sha256": "8b81ceff7a22d87c89a378a4aaf12bdbc6af9aab0d39776b67d6c76f7b27285b",
+        "matches": true
+      },
+      "after": {
+        "bytes": 11632,
+        "sha256": "8b81ceff7a22d87c89a378a4aaf12bdbc6af9aab0d39776b67d6c76f7b27285b",
+        "matches": true
+      }
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-legal.meta.json",
+      "expectedBytes": 424,
+      "expectedSha256": "4460682f3a472c05915281e114e0694f745d14c5d1397f8b94bf862283791a98",
+      "before": {
+        "bytes": 424,
+        "sha256": "4460682f3a472c05915281e114e0694f745d14c5d1397f8b94bf862283791a98",
+        "matches": true
+      },
+      "after": {
+        "bytes": 424,
+        "sha256": "4460682f3a472c05915281e114e0694f745d14c5d1397f8b94bf862283791a98",
+        "matches": true
+      }
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-legal.raw.gz",
+      "expectedBytes": 4516,
+      "expectedSha256": "e447122ecca0da6e064e0accea78a2ed5ed174f94a73df1d2dd308319d508efe",
+      "before": {
+        "bytes": 4516,
+        "sha256": "e447122ecca0da6e064e0accea78a2ed5ed174f94a73df1d2dd308319d508efe",
+        "matches": true
+      },
+      "after": {
+        "bytes": 4516,
+        "sha256": "e447122ecca0da6e064e0accea78a2ed5ed174f94a73df1d2dd308319d508efe",
+        "matches": true
+      }
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-222271.meta.json",
+      "expectedBytes": 430,
+      "expectedSha256": "99c99279d8807491e7000c01a81c215c9a75ddf194d761be2ed180a0dfff826d",
+      "before": {
+        "bytes": 430,
+        "sha256": "99c99279d8807491e7000c01a81c215c9a75ddf194d761be2ed180a0dfff826d",
+        "matches": true
+      },
+      "after": {
+        "bytes": 430,
+        "sha256": "99c99279d8807491e7000c01a81c215c9a75ddf194d761be2ed180a0dfff826d",
+        "matches": true
+      }
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-222271.raw.gz",
+      "expectedBytes": 681,
+      "expectedSha256": "49516c94228463d5f6afbb1668308b7cd26f91eedd5fcb0961355c96081b27bc",
+      "before": {
+        "bytes": 681,
+        "sha256": "49516c94228463d5f6afbb1668308b7cd26f91eedd5fcb0961355c96081b27bc",
+        "matches": true
+      },
+      "after": {
+        "bytes": 681,
+        "sha256": "49516c94228463d5f6afbb1668308b7cd26f91eedd5fcb0961355c96081b27bc",
+        "matches": true
+      }
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-222281.meta.json",
+      "expectedBytes": 430,
+      "expectedSha256": "b836a066b175e14516904ecdd32ed24753c06c80f23297f89004fe73407b1f9b",
+      "before": {
+        "bytes": 430,
+        "sha256": "b836a066b175e14516904ecdd32ed24753c06c80f23297f89004fe73407b1f9b",
+        "matches": true
+      },
+      "after": {
+        "bytes": 430,
+        "sha256": "b836a066b175e14516904ecdd32ed24753c06c80f23297f89004fe73407b1f9b",
+        "matches": true
+      }
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-222281.raw.gz",
+      "expectedBytes": 711,
+      "expectedSha256": "6ce6157fb136a5137f3d0bd385c721f642b0a206c3bf32502a55d2b27422e222",
+      "before": {
+        "bytes": 711,
+        "sha256": "6ce6157fb136a5137f3d0bd385c721f642b0a206c3bf32502a55d2b27422e222",
+        "matches": true
+      },
+      "after": {
+        "bytes": 711,
+        "sha256": "6ce6157fb136a5137f3d0bd385c721f642b0a206c3bf32502a55d2b27422e222",
+        "matches": true
+      }
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-222301.meta.json",
+      "expectedBytes": 430,
+      "expectedSha256": "4ea1bd45eddb180b150a2fd29b16ff3ce92b4b3d985c374391f031705e6e4538",
+      "before": {
+        "bytes": 430,
+        "sha256": "4ea1bd45eddb180b150a2fd29b16ff3ce92b4b3d985c374391f031705e6e4538",
+        "matches": true
+      },
+      "after": {
+        "bytes": 430,
+        "sha256": "4ea1bd45eddb180b150a2fd29b16ff3ce92b4b3d985c374391f031705e6e4538",
+        "matches": true
+      }
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-222301.raw.gz",
+      "expectedBytes": 651,
+      "expectedSha256": "02286d5d48b0bfc5693c517bde183cdc51cee23f4c6bcad9debf590bd120ad90",
+      "before": {
+        "bytes": 651,
+        "sha256": "02286d5d48b0bfc5693c517bde183cdc51cee23f4c6bcad9debf590bd120ad90",
+        "matches": true
+      },
+      "after": {
+        "bytes": 651,
+        "sha256": "02286d5d48b0bfc5693c517bde183cdc51cee23f4c6bcad9debf590bd120ad90",
+        "matches": true
+      }
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-detail-page.meta.json",
+      "expectedBytes": 444,
+      "expectedSha256": "2fef2ef080ca02154be3feefce547444506dcf803b81a7ff815f6d8815f8590a",
+      "before": {
+        "bytes": 444,
+        "sha256": "2fef2ef080ca02154be3feefce547444506dcf803b81a7ff815f6d8815f8590a",
+        "matches": true
+      },
+      "after": {
+        "bytes": 444,
+        "sha256": "2fef2ef080ca02154be3feefce547444506dcf803b81a7ff815f6d8815f8590a",
+        "matches": true
+      }
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-detail-page.raw.gz",
+      "expectedBytes": 4214,
+      "expectedSha256": "e32011edffd0489a99bff02abed4250df361a9d757f0eded05e9c700bb4fb839",
+      "before": {
+        "bytes": 4214,
+        "sha256": "e32011edffd0489a99bff02abed4250df361a9d757f0eded05e9c700bb4fb839",
+        "matches": true
+      },
+      "after": {
+        "bytes": 4214,
+        "sha256": "e32011edffd0489a99bff02abed4250df361a9d757f0eded05e9c700bb4fb839",
+        "matches": true
+      }
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-detail.meta.json",
+      "expectedBytes": 430,
+      "expectedSha256": "d5764a020999f1b4c8b3f2f468d97f84a57776593a79fe3b852aa8f4278b6e07",
+      "before": {
+        "bytes": 430,
+        "sha256": "d5764a020999f1b4c8b3f2f468d97f84a57776593a79fe3b852aa8f4278b6e07",
+        "matches": true
+      },
+      "after": {
+        "bytes": 430,
+        "sha256": "d5764a020999f1b4c8b3f2f468d97f84a57776593a79fe3b852aa8f4278b6e07",
+        "matches": true
+      }
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-detail.raw.gz",
+      "expectedBytes": 688,
+      "expectedSha256": "65316218d361cf9442b802ed72b47e0b22d00684c479475aa99dcd8470fb19cc",
+      "before": {
+        "bytes": 688,
+        "sha256": "65316218d361cf9442b802ed72b47e0b22d00684c479475aa99dcd8470fb19cc",
+        "matches": true
+      },
+      "after": {
+        "bytes": 688,
+        "sha256": "65316218d361cf9442b802ed72b47e0b22d00684c479475aa99dcd8470fb19cc",
+        "matches": true
+      }
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/szse-delisted-xlsx.meta.json",
+      "expectedBytes": 474,
+      "expectedSha256": "b200a4f01edf0fe4c62a2ac8ec802fb9ef4d0d57ba02e735408595d7a65cfe16",
+      "before": {
+        "bytes": 474,
+        "sha256": "b200a4f01edf0fe4c62a2ac8ec802fb9ef4d0d57ba02e735408595d7a65cfe16",
+        "matches": true
+      },
+      "after": {
+        "bytes": 474,
+        "sha256": "b200a4f01edf0fe4c62a2ac8ec802fb9ef4d0d57ba02e735408595d7a65cfe16",
+        "matches": true
+      }
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/szse-delisted-xlsx.raw.gz",
+      "expectedBytes": 10260,
+      "expectedSha256": "2793ddde0175edb1a02480f72743dc10b2abc8ea6017359ff78cf1d8380db992",
+      "before": {
+        "bytes": 10260,
+        "sha256": "2793ddde0175edb1a02480f72743dc10b2abc8ea6017359ff78cf1d8380db992",
+        "matches": true
+      },
+      "after": {
+        "bytes": 10260,
+        "sha256": "2793ddde0175edb1a02480f72743dc10b2abc8ea6017359ff78cf1d8380db992",
+        "matches": true
+      }
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/szse-legal.meta.json",
+      "expectedBytes": 419,
+      "expectedSha256": "229534293efbc19e74400a0a092fcd07760ff0380314b0a119dfb8103a05c9c2",
+      "before": {
+        "bytes": 419,
+        "sha256": "229534293efbc19e74400a0a092fcd07760ff0380314b0a119dfb8103a05c9c2",
+        "matches": true
+      },
+      "after": {
+        "bytes": 419,
+        "sha256": "229534293efbc19e74400a0a092fcd07760ff0380314b0a119dfb8103a05c9c2",
+        "matches": true
+      }
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/szse-legal.raw.gz",
+      "expectedBytes": 3668,
+      "expectedSha256": "6161848a30755d9d89e4a62b6667421c66956bbf4a6eea07b48fde39007a26da",
+      "before": {
+        "bytes": 3668,
+        "sha256": "6161848a30755d9d89e4a62b6667421c66956bbf4a6eea07b48fde39007a26da",
+        "matches": true
+      },
+      "after": {
+        "bytes": 3668,
+        "sha256": "6161848a30755d9d89e4a62b6667421c66956bbf4a6eea07b48fde39007a26da",
+        "matches": true
+      }
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/official-archive-increment.cjs",
+      "expectedBytes": 15723,
+      "expectedSha256": "66273f0c455c125171c9d716563252dfcd7aadb98fb360116b21ba05c334a314",
+      "before": {
+        "bytes": 15723,
+        "sha256": "66273f0c455c125171c9d716563252dfcd7aadb98fb360116b21ba05c334a314",
+        "matches": true
+      },
+      "after": {
+        "bytes": 15723,
+        "sha256": "66273f0c455c125171c9d716563252dfcd7aadb98fb360116b21ba05c334a314",
+        "matches": true
+      }
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/OFFICIAL_ARCHIVE_INCREMENT_20261212.md",
+      "expectedBytes": 5691,
+      "expectedSha256": "42236e0ed3f0a214b188fea22a40920f847b8bd8f230452bfef1b3d3e1f4d8f7",
+      "before": {
+        "bytes": 5691,
+        "sha256": "42236e0ed3f0a214b188fea22a40920f847b8bd8f230452bfef1b3d3e1f4d8f7",
+        "matches": true
+      },
+      "after": {
+        "bytes": 5691,
+        "sha256": "42236e0ed3f0a214b188fea22a40920f847b8bd8f230452bfef1b3d3e1f4d8f7",
+        "matches": true
+      }
+    },
+    {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "expectedBytes": 1753,
+      "expectedSha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73",
+      "before": {
+        "bytes": 1753,
+        "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73",
+        "matches": true
+      },
+      "after": {
+        "bytes": 1753,
+        "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73",
+        "matches": true
+      }
+    }
+  ]
+}

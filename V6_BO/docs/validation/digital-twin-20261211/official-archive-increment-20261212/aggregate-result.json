@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "classification": "real-held-official-evidence-limited-new-factual-statistics-not-market-performance",
+  "executedSourceCommit": "70f1ec0aee29e283a39e1f1c539873f2fe62d088",
+  "planSha256": "2a18f672ff830442ba4d706be18253aaaf2e5b7949a575ca7b3ca045e5801870",
+  "recordedAt": 1797096645108,
+  "originalOwnerResult": {
+    "originalBytes": 9818,
+    "sha256": "73a8fb752ff3f0adbe32ac8afddebd297a436e96d81bb744523e0791579d7573",
+    "retention": "owner-only original; public document is a redacted projection, not these original bytes"
+  },
+  "bse": [
+    {
+      "symbol": "920092",
+      "day": "2026-12-11",
+      "rawHash": "52c9f014a4c592368fa716d8d882b292143727f919a1720a5e57ab8aac32076d",
+      "receivedAt": "2026-12-12T09:05:00.459990+00:00",
+      "extraction": {
+        "buy": "data[0].inList[*].jgmrje",
+        "sell": "data[0].outList[*].jgmcje",
+        "identity": "disclosure id + direction + pm; no name merge"
+      },
+      "buyTopFive": {
+        "status": "descriptive",
+        "reason": null,
+        "hhi": "0.313935071310",
+        "maxSeatShare": "0.500341998637",
+        "maxSeatSharePercentDisplay": "50.03%"
+      },
+      "sellTopFive": {
+        "status": "descriptive",
+        "reason": null,
+        "hhi": "0.257544935384",
+        "maxSeatShare": "0.398453415811",
+        "maxSeatSharePercentDisplay": "39.85%"
+      }
+    },
+    {
+      "symbol": "920196",
+      "day": "2026-12-11",
+      "rawHash": "6cf24f6dbf7c40b32bec8e4aff43cdf5e1f8f1896060c788b6e98e7d35100bcf",
+      "receivedAt": "2026-12-12T09:05:19.891591+00:00",
+      "extraction": {
+        "buy": "data[0].inList[*].jgmrje",
+        "sell": "data[0].outList[*].jgmcje",
+        "identity": "disclosure id + direction + pm; no name merge"
+      },
+      "buyTopFive": {
+        "status": "descriptive",
+        "reason": null,
+        "hhi": "0.213169356036",
+        "maxSeatShare": "0.255940003592",
+        "maxSeatSharePercentDisplay": "25.59%"
+      },
+      "sellTopFive": {
+        "status": "descriptive",
+        "reason": null,
+        "hhi": "0.241986211096",
+        "maxSeatShare": "0.379584987182",
+        "maxSeatSharePercentDisplay": "37.96%"
+      }
+    },
+    {
+      "symbol": "920298",
+      "day": "2026-12-11",
+      "rawHash": "2651ca15244a88b35157dde64ce584518c453fb9fb04b7993c4f7d36ae45d3e3",
+      "receivedAt": "2026-12-12T09:05:22.676030+00:00",
+      "extraction": {
+        "buy": "data[0].inList[*].jgmrje",
+        "sell": "data[0].outList[*].jgmcje",
+        "identity": "disclosure id + direction + pm; no name merge"
+      },
+      "buyTopFive": {
+        "status": "descriptive",
+        "reason": null,
+        "hhi": "0.268157610390",
+        "maxSeatShare": "0.425574429382",
+        "maxSeatSharePercentDisplay": "42.56%"
+      },
+      "sellTopFive": {
+        "status": "descriptive",
+        "reason": null,
+        "hhi": "0.357532805367",
+        "maxSeatShare": "0.552201840238",
+        "maxSeatSharePercentDisplay": "55.22%"
+      }
+    },
+    {
+      "symbol": "920309",
+      "day": "2026-12-11",
+      "rawHash": "90215a919b1a4a827ef1f35e13489e4702921e1e9850e5d83680528548464f8d",
+      "receivedAt": "2026-12-12T09:05:25.080925+00:00",
+      "extraction": {
+        "buy": "data[0].inList[*].jgmrje",
+        "sell": "data[0].outList[*].jgmcje",
+        "identity": "disclosure id + direction + pm; no name merge"
+      },
+      "buyTopFive": {
+        "status": "descriptive",
+        "reason": null,
+        "hhi": "0.215185652648",
+        "maxSeatShare": "0.288039093027",
+        "maxSeatSharePercentDisplay": "28.80%"
+      },
+      "sellTopFive": {
+        "status": "descriptive",
+        "reason": null,
+        "hhi": "0.224475337691",
+        "maxSeatShare": "0.312285665571",
+        "maxSeatSharePercentDisplay": "31.23%"
+      }
+    }
+  ],
+  "szse": {
+    "scope": "only the already archived 190 terminated A-share listing instances; conditioned on this later termination archive",
+    "inheritedDenominator": 190,
+    "cutoffs": [
+      {
+        "cutoff": "2000-12-31",
+        "interpretation": "calendar-date year-end; termination date is outside the reconstructed listed interval",
+        "counts": {
+          "retrospectivelyExisting": 92,
+          "notYetListed": 97,
+          "alreadyTerminated": 1,
+          "dateBoundaryUnknown": 0
+        }
+      },
+      {
+        "cutoff": "2005-12-31",
+        "interpretation": "calendar-date year-end; termination date is outside the reconstructed listed interval",
+        "counts": {
+          "retrospectivelyExisting": 75,
+          "notYetListed": 94,
+          "alreadyTerminated": 21,
+          "dateBoundaryUnknown": 0
+        }
+      },
+      {
+        "cutoff": "2010-12-31",
+        "interpretation": "calendar-date year-end; termination date is outside the reconstructed listed interval",
+        "counts": {
+          "retrospectivelyExisting": 107,
+          "notYetListed": 50,
+          "alreadyTerminated": 33,
+          "dateBoundaryUnknown": 0
+        }
+      },
+      {
+        "cutoff": "2015-12-31",
+        "interpretation": "calendar-date year-end; termination date is outside the reconstructed listed interval",
+        "counts": {
+          "retrospectivelyExisting": 140,
+          "notYetListed": 7,
+          "alreadyTerminated": 43,
+          "dateBoundaryUnknown": 0
+        }
+      },
+      {
+        "cutoff": "2020-12-31",
+        "interpretation": "calendar-date year-end; termination date is outside the reconstructed listed interval",
+        "counts": {
+          "retrospectivelyExisting": 122,
+          "notYetListed": 1,
+          "alreadyTerminated": 67,
+          "dateBoundaryUnknown": 0
+        }
+      },
+      {
+        "cutoff": "2025-12-31",
+        "interpretation": "calendar-date year-end; termination date is outside the reconstructed listed interval",
+        "counts": {
+          "retrospectivelyExisting": 12,
+          "notYetListed": 0,
+          "alreadyTerminated": 178,
+          "dateBoundaryUnknown": 0
+        }
+      }
+    ],
+    "historicalNames": null,
+    "riskHistory": null,
+    "suspensionHistory": null
+  },
+  "knowledgeTimes": {
+    "lifecycleLocalAvailableAt": 1797066245836,
+    "disclosureLocalAvailableAt": 1797066436974,
+    "sourceFirstKnownAt": null,
+    "sourcePublicationAt": null,
+    "meaning": "current post-receipt retrospective research; never historical decision-time membership"
+  },
+  "inheritedOnly": {
+    "datasetHash": "a486e3bfb706e76e86b0a61705683c10e220049a7c02cab9a5116d8a1b54164a",
+    "consumerReceiptSha256": "35de94cc454baf57b1a04e1ae8c7b78df48b7ac2a12a993c250ca3e319043804",
+    "counts": {
+      "bseCurrent": 359,
+      "szseCurrent": 2906,
+      "szseDelisted": 213,
+      "szseDelistedA": 190,
+      "szseDelistedB": 23
+    },
+    "rawSeatRecords": 40,
+    "documents": 4,
+    "independentComparisons": 84,
+    "independentDifferences": 0
+  },
+  "researchOnly": true,
+  "historicalDecisionCertified": false,
+  "canTrade": false,
+  "canNotify": false,
+  "canTrain": false,
+  "independentVerification": "pending; author execution is not independent validation",
+  "limits": [
+    "前五内部金额份额，不是全股成交份额、资金净流或机构主体集中度。",
+    "条目、买卖方向和同名机构不合并；不输出席位名称或逐行金额。",
+    "生命周期为今取得档案的后验重建，非过去当时已知名册；不代表全市场或完整退市历史。",
+    "无行情收益、牛熊、热点、选中/漏选判断；ST、停牌、历史名称均未知。"
+  ]
+}
