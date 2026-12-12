@@ -522,7 +522,7 @@ function _clampInt(v, lo, hi, dflt) {
 const radarScoreVersion=require('node:crypto').createHash('sha256')
  .update(require('node:fs').readFileSync(require.resolve('./bazi.js')))
  .update(require('node:fs').readFileSync(require.resolve('./analysis.js'))).digest('hex');
-const APP_VER = '20261212ac'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
+const APP_VER = '20261212ag'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
 const RUNNING_RELEASE = require('./src/core/release-provenance').captureRunningRelease({appRoot:__dirname,appVersion:APP_VER});
 const SIGNAL_VERSION_CONTEXT = require('./src/core/release-provenance').captureSignalVersionContext({appRoot:__dirname,running:RUNNING_RELEASE,sourceManifest:SIGNAL_RULE_SOURCE_MANIFEST});
 const { userSettingsFile, writePrivateSettings } = require('./src/server/settings-paths');
@@ -5377,9 +5377,11 @@ async function rebuildPool({follow = false} = {}) {
   // push2 批量主力资金兜底通道：fflow 历史接口被反爬时，用快照级 当日/5日/10日 主力净流入补齐
   S.flow5d = S.flow5d || new Map();
   const flowMiss = codes.filter(c => !S.fundDays.has(c));
+  let poolFlowBatch=null;
   if (flowMiss.length) {
     try {
       const flows = await em.fetchBatchFlowEM(flowMiss);
+      poolFlowBatch=flows;
       for (const f of flows) {
         S.flow5d.set(f.code, f);
         const s = set.get(f.code);
@@ -5421,6 +5423,9 @@ async function rebuildPool({follow = false} = {}) {
   t2.sort((a, b) => b.t2d - a.t2d);
   const total = t2.length;
 
+  const fundReview=require('./src/core/candidate-fund-evidence').createCandidateFundReview({
+    day:tradeKey,asOf:Date.now(),eligible:flowMiss,batch:poolFlowBatch});
+  const fundWindows=new Map();
   const scored = [];
   for (let i = 0; i < t2.length; i++) {
     const { s, k, t2d } = t2[i];
@@ -5482,7 +5487,8 @@ async function rebuildPool({follow = false} = {}) {
     if (hp && hp.ok) pushPath('横盘放量', `前10日振幅仅${hp.amp}%(平台整理)、今日量能${hp.volRatio}倍`);
     if (profitRatio != null && profitRatio < 0.11) pushPath('筹码峰<11%', `获利盘${(profitRatio * 100).toFixed(1)}%、低位筹码高度集中`);
     // Preserve the legacy weighted condition; display the actual big+super net sum separately.
-    const fd = S.fundDays.get(s.code) || [];
+    const {window:fd,evidence:poolFunds}=fundReview.review(s,S.fundDays.get(s.code),S.flow5d.get(s.code));
+    if(fd.length)fundWindows.set(s.code,fd);
     if (fundsWindowSum(fd, 3, ['main', 'big', 'super']) !== null) {
       const weightedFlow = fd.slice(-3).reduce((a, d) => a + d.main * 0.6 + d.big + d.super, 0);
       const bigSuperNet3 = fundsWindowSum(fd, 3, ['big', 'super']);
@@ -5531,7 +5537,7 @@ async function rebuildPool({follow = false} = {}) {
       code: s.code, name: s.name, price: s.price, pct: s.pct,
       turnover: s.turnover, mainInflow: s.mainInflow, mainPct: s.mainPct,
       floatCap: s.floatCap, profitRatio: profitRatio == null ? null : +(profitRatio * 100).toFixed(1),
-      zt90, score: scoreAdj, detail, paths, pathWhy, focused,
+      poolFunds, zt90, score: scoreAdj, detail, paths, pathWhy, focused,
       chipAdj, chipVol: chipVolTxt, chipVolMiss: chipVolTxt ? null : 'K线样本不足（筹码需≥30根/量能需≥12根）·未作结论',
       basis: _scoreBasis, scoreNote: scoreNoteOf(scoreAdj, _scoreBasis),
       zt90Txt: winLabel('zt90', k.rows.length) + winShort('zt90', k.rows.length)
@@ -5605,24 +5611,19 @@ async function rebuildPool({follow = false} = {}) {
   //    还是按修正前的旧分数站着 —— slice(0,50) 截掉的可能恰恰是修正后最强的那几只。
   scored.sort(byScore);
   // ---------------- 精选池：宁缺勿滥 ----------------
-  // 资金门槛（双通道）：fflow 三日净流入 → push2 五日主力净流入(f164) → 当日主力净流入，均无数据时退回放量上涨代理
+  // 只有原始多日证据确实缺失时才保留原量价路径。拒绝的记录不转成缺失。
   const fund3dOf = c => {
-    const fd = S.fundDays.get(c.code);
-    const sum = fundsWindowSum(fd, 3);
-    if (sum !== null) return sum;
-    const f5 = S.flow5d && S.flow5d.get(c.code);
-    // ⛔ 原来是 `f5 && f5.d5 ? f5.d5 : null` —— em.js:1091 的 `d5: +d.f164 || 0` 里
-    //    **0 是真实值**（东财 f164 = 五日主力净流入持平），却被 falsy 短路判成「数据缺失」，
-    //    于是下面 `f3 == null` 的「资金接口拿不到数据时放行」分支被误触发：
-    //    资金持平的票冒充「缺数据」进池。判得出的 0 就是 0，不是判不出。
-    return fundsNumber(f5 && f5.d5); // 5日主力净流入近似多日净流入
+    if(c.poolFunds)return c.poolFunds;
+    const absent=!S.fundDays.has(c.code)&&!S.flow5d?.has(c.code);
+    return {status:absent?'missing':'rejected',total:null,blocked:!absent};
   };
   // 池容量与闸门评估窗是两个不同的数（2026-10-28 修，见下方 slice 处注释）
   const POOL_CAP = 50;           // 精选池上限
   const POOL_BAZI_WINDOW = 80;   // 八字闸门评估窗：比池上限宽，留出被闸门踢掉后的回填余量
   let picked = scored.filter(c => {
-    const f3 = fund3dOf(c);
-    const fundIn = (c.mainInflow || 0) > 0 || (f3 != null && f3 > 0);
+    const funding=fund3dOf(c),f3=funding.total;
+    const fundIn = !funding.blocked&&((c.mainInflow || 0) > 0 || (f3 != null && f3 > 0));
+    const missingMultiDay=funding.status==='missing';
     // 碎阳向上/低位启动/横盘放量/主力吸筹/MACD水上金叉/周线金叉/低位筹码/大单流入：量价形态为主（K线已验证），
     // 资金流接口被限流拿不到数据时照样放行；仅在有数据显示三日大幅净流出时剔除
     const VP_PATHS = ['碎阳向上', '低位启动', '横盘放量', '主力吸筹', 'MACD水上金叉', '周线金叉', '筹码峰<11%', '大单流入'];
@@ -5630,19 +5631,19 @@ async function rebuildPool({follow = false} = {}) {
     // CONDITION_EVIDENCE_BEGIN
     annotateSignalConditions(c,'rebuildPool.selection',[
       ['score','本次首选分支评分门',c.score,vpNew&&c.score>=58?58:65,'>='],
-      ['funding-branch','本次资金或原缺失放行分支',Number(vpNew&&c.score>=58?(fundIn||f3==null):fundIn),1,'==='],
+      ['funding-branch','本次资金或原缺失放行分支',Number(vpNew&&c.score>=58?(fundIn||missingMultiDay):fundIn),1,'==='],
       ...(!(vpNew&&c.score>=58)?[['focus-or-path','常规聚焦或形态门',Number(c.focused||c.paths.length>0),1,'===']]:[])],
       ['VP_OR_REGULAR_OR_FALLBACK_BRANCH_MUST_BE_READ_WITH_INPUTS','BAZI_AND_LEARNALL_INTERNALS_NOT_EXPANDED'],
       {branchUsed:vpNew&&c.score>=58?'volume-price':'regular',vpNew,fundIn,todayFlow:c.mainInflow??null,multiDayFlow:f3,
-        missingMultiDayAllowed:vpNew&&c.score>=58&&f3==null,focused:c.focused,paths:c.paths,score:c.score,learnAdj:c.learnAdj??null,lowBonus:c.lowBonus??null,laAdj:c.laAdj??null,laP:c.laP??null,laBase:c.laBase??null});
+        funding,missingMultiDayAllowed:vpNew&&c.score>=58&&missingMultiDay,focused:c.focused,paths:c.paths,score:c.score,learnAdj:c.learnAdj??null,lowBonus:c.lowBonus??null,laAdj:c.laAdj??null,laP:c.laP??null,laBase:c.laBase??null});
     // CONDITION_EVIDENCE_END
-    if (vpNew && c.score >= 58) return fundIn || f3 == null;
+    if (vpNew && c.score >= 58) return fundIn || missingMultiDay;
     return fundIn && c.score >= 65 && (c.focused || c.paths.length > 0);
   });
   // CONDITION_EVIDENCE_BEGIN
   const conditionFallbackTriggered = !picked.length;
   // CONDITION_EVIDENCE_END
-  if (!picked.length) picked = scored.filter(c => ((c.mainInflow || 0) > 0 || c.paths.length > 0) && c.score >= 70); // 兜底：高分或命中任一形态
+  if (!picked.length) picked = scored.filter(c => !fund3dOf(c).blocked && ((c.mainInflow || 0) > 0 || c.paths.length > 0) && c.score >= 70); // 兜底：高分或命中任一形态
   // CONDITION_EVIDENCE_BEGIN
   for(const c of picked)annotateSignalConditions(c,'rebuildPool.fallback-context',conditionFallbackTriggered?[
     ['fallback-score','本次兜底分支评分门',c.score,70,'>=']]:[],[],{fallbackTriggered:conditionFallbackTriggered,poolBaziWindow:POOL_BAZI_WINDOW,poolCapacity:POOL_CAP});
@@ -5656,8 +5657,8 @@ async function rebuildPool({follow = false} = {}) {
   //    现在：先按评分取更宽的评估窗 → 闸门筛完 → 按最终顺序排好 → 再用真正的池上限截断。
   picked = picked.slice(0, POOL_BAZI_WINDOW);
   for (const c of picked) { // 补充三日主力净流入（万元）供面板展示
-    const f3 = fund3dOf(c);
-    if (f3 != null) c.fund3dSum = +(f3 / 1e4).toFixed(0);
+    const funding=fund3dOf(c);
+    if (funding.days===3) c.fund3dSum = +(funding.total / 1e4).toFixed(0);
   }
   // ── 八字选股（趋势 / 资金 / 位置 / 承接）────────────────────────────────
   // 用户口诀（2026-10-02）：先定主线板块 → 板块内挑活跃强势 → 看位置别追高 → 确认承接再出手。
@@ -5679,7 +5680,7 @@ async function rebuildPool({follow = false} = {}) {
       const leaderPct = ztArr.length ? Math.max(...ztArr.map(z => +z.pct || 0)) : null;
       const r = strategies.run(()=>BAZI.evaluate({
         code: c.code, name: c.name, rows, price: c.price,
-        fundDays: S.fundDays.get(c.code), mainInflow: c.mainInflow, floatCap: c.floatCap,
+        fundDays: fundWindows.get(c.code), mainInflow: c.mainInflow, floatCap: c.floatCap,
         sectorInfo: {
           secZT: ztArr.length,
           streak: null,  // 今日主线排名不能证明连续两日上榜；保留未知，不编造历史。
@@ -5724,7 +5725,12 @@ async function rebuildPool({follow = false} = {}) {
     // ⛔ 降级退路也要走同一把尺子（byFinal），否则 slice(0,20) 截的不是同一套顺序
     // ⛔ 这条退路是全场最后一道防线（正常路径无人达标时才启用），此时**绝不能**再放进
     //    没被闸门审过的票 —— 否则行情越差、闸门越该起作用，池子里却全是判不了的那批。
-    const safe = scored.filter(c => !baziBlocked(c) && !baziUnknown(c)).sort(byFinal).slice(0, 20);
+    // 先拒绝资金证据冲突的候选，再从合格集合执行原八字退路。不能在截取之后才剔除。
+    function rankFallback(scored) {
+      const safe = scored.filter(c => !baziBlocked(c) && !baziUnknown(c)).sort(byFinal).slice(0, 20);
+      return safe;
+    }
+    const safe = rankFallback(scored.filter(c => !fund3dOf(c).blocked));
     if (safe.length) {
       picked = safe;
       console.log(`[pool] 资金门槛无人达标，退回"已过八字闸门的次优票" ${safe.length} 只`);
@@ -5777,7 +5783,7 @@ async function rebuildPool({follow = false} = {}) {
   }
   for(const row of picked)if(stages.get(row.code)==='scored')stages.set(row.code,'published');
   const scanReceipt = {
-    coverage,
+    coverage, poolFunds:fundReview.summary(),
       day:tradeKey, snapshotVersion, receivedAt:universeReceivedAt, finishedAt:Date.now(),
       strategyAttribution:V6ReferenceStrategyStats(picked,Date.now()),
       observed:coverage.uniqueReceived, eligible:all.length,
@@ -5785,7 +5791,7 @@ async function rebuildPool({follow = false} = {}) {
         S.klines.get(code)?.rows?.at(-1)?.date===tradeKey).length, evidenceMissing:unjudgedN,
     published:picked.length
   };
-  trace.sync('candidate.publish',span=>{S.candidatePool = picked;S.candidateScanReceipt=scanReceipt;latestCandidateStages={receipt:scanReceipt,stages};if(!picked.length)span.mark('skipped','NO_CANDIDATE');});
+  trace.sync('candidate.publish',span=>{S.candidatePool = picked;S.candidateScanReceipt=scanReceipt;latestCandidateStages={receipt:scanReceipt,stages,funds:new Map(scored.map(c=>[c.code,c.poolFunds]))};if(!picked.length)span.mark('skipped','NO_CANDIDATE');});
   freezePublishedPickRows('candidate-pool',picked,tradeKey,{sourceContext:scanReceipt});
   if (follow) {
     try { await followSystemPicks(picked,tradeKey,scanIsCurrent); }
@@ -12296,8 +12302,15 @@ function buzhangItems() {
 }
 
 async function readReviewScorecard(closeDay) {
+  // Reuse the scheduled review's local index archive. The first message can
+  // precede its outcome receipt. Missing index data must not hide the picks.
+  let indexSeries=[];
+  try{
+    const series=marketRecovery().display().indexSeries;
+    if(Array.isArray(series))indexSeries=series.filter(r=>r?.day===closeDay);
+  }catch{}
   return require('./src/server/research-workspace-job').runWorkspaceJob({
-    ...dailyPickOptions(),action:'daily-pick-read',closeDay,now:Date.now()
+    ...dailyPickOptions(),action:'daily-pick-read',closeDay,indexSeries,now:Date.now()
   });
 }
 
@@ -27432,7 +27445,8 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       if(!/^\d{6}$/.test(code))return json(res,{ok:false,error:'股票代码须为六位数字'},req);
       const latest=latestCandidateStages?.receipt===S.candidateScanReceipt?latestCandidateStages:null;
       return json(res,{ok:true,code,day:latest?.receipt.day??null,finishedAt:latest?.receipt.finishedAt??null,
-        stage:latest?(latest.stages.get(code)||'outside-received-universe'):'not-recorded'},req);
+        stage:latest?(latest.stages.get(code)||'outside-received-universe'):'not-recorded',
+        poolFunds:latest?.funds?.get(code)??null},req);
     }
     const privateDecision=isEditorReq(req,'');
     return decisionCenterFor(privateDecision).then(result=>{

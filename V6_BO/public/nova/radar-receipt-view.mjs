@@ -159,25 +159,43 @@ export function publicationProgress(radar,now){
 export function notificationReceiptLines(row,role,now){
  if(role!=='edit')return [];
  const unavailable=['原通知回执待核验；缺失不等于未发送。'];
- if(!time(now)||!Array.isArray(row?.notifications)||!row.notifications.length||!Array.isArray(row.signalIds))return unavailable;
+ if(!time(now)||!Array.isArray(row?.notifications)||!Array.isArray(row.signalIds)||!row.signalIds.length||
+    !row.signalIds.every(hash)||new Set(row.signalIds).size!==row.signalIds.length)return unavailable;
  const channels={'feishu-public':'飞书公共','feishu-private':'飞书私密','legacy-public-fallback':'历史公共退回记录',email:'邮箱',unknown:'原通道未知'};
  const states={'gateway-accepted':'网关受理 · 接收端未确认',queued:'已排队 · 接收端未确认','not-sent':'本次未外发',unconfirmed:'投递未确认',unknown:'投递状态未知'};
- const rows=[];
+ const reasons={replica:'副本实例拦截',subscription:'股票订阅未通过',quota:'条数限制',quiet:'夜间静默',
+  evidence:'推荐证据未通过','private-only':'私密通道未外发'};
+ const rows=[],ids=new Set(row.signalIds),matched=new Set(),accepted=new Set();
  for(const n of row.notifications){
-  if(!time(n?.at)||n.at>now||!Object.hasOwn(channels,n.channel)||!Object.hasOwn(states,n.deliveryStatus)||
+  if(!time(n?.at)||n.at>now||typeof n.channel!=='string'||typeof n.deliveryStatus!=='string'||
+     !Object.hasOwn(channels,n.channel)||!Object.hasOwn(states,n.deliveryStatus)||
      n.receiverConfirmed!==false||n.gatewayAccepted!==({ 'gateway-accepted':true,'not-sent':false }[n.deliveryStatus]??null)||
      typeof n.attemptFailed!=='boolean'||n.attemptFailed&&n.deliveryStatus!=='unconfirmed'||!Array.isArray(n.signals)||!n.signals.length||n.signals.length>1000||
-     n.signals.some(s=>!hash(s?.id)||!row.signalIds.includes(s.id)||!['public','private'].includes(s.scope))||
+     n.signals.some(s=>!hash(s?.id)||!ids.has(s.id)||!['public','private'].includes(s.scope))||
      new Set(n.signals.map(s=>s.id)).size!==n.signals.length)continue;
   const warn=n.signals.some(s=>s.scope==='private')&&['feishu-public','legacy-public-fallback','email'].includes(n.channel);
   if(n.scopeWarning!==(warn?'private-signal-nonprivate-channel':'none'))continue;
-  const refs=n.signals.slice(0,8).map(s=>(s.scope==='public'?'公开':'私密')+' '+s.id.slice(0,12)).join('、');
+  const clocks=n.triggerTimes;
+  if(clocks!==undefined&&(!Array.isArray(clocks)||clocks.length!==n.signals.length||
+     clocks.some(t=>t!==null&&(!time(t)||t>n.at))))continue;
+  if(n.stopReason!==undefined&&(n.deliveryStatus!=='not-sent'||typeof n.stopReason!=='string'||!Object.hasOwn(reasons,n.stopReason)))continue;
+  for(const s of n.signals){
+   matched.add(s.id);
+   if(!warn&&n.gatewayAccepted===true&&['feishu-public','feishu-private'].includes(n.channel))accepted.add(s.id);
+  }
+  const refs=n.signals.slice(0,8).map((s,i)=>(s.scope==='public'?'公开':'私密')+' '+s.id.slice(0,12)+
+   (time(clocks?.[i])?'（触发至登记 '+(n.at-clocks[i])+' 毫秒）':'（触发时间待核）')).join('、');
   rows.push(dateTime(n.at)+' · '+channels[n.channel]+' · '+(n.attemptFailed?'通道失败记录 · 接收端未确认':states[n.deliveryStatus])+
+   (n.stopReason?' · '+reasons[n.stopReason]:'')+
    ' · 原信号 '+refs+(n.signals.length>8?'（另有 '+(n.signals.length-8)+' 项）':'')+(warn?' · 历史通道范围不一致，待安全核对':''));
  }
- if(!rows.length)return unavailable;
- return [...rows.slice(0,24),...(rows.length>24?['仅展示原流水前24条匹配回执']:[]),
-  '飞书网关受理不代表手机收到或用户查看；本页仅核对原流水，不触发重发。'];
+ if(!rows.length&&row.notifications.length)return unavailable;
+ const missing=row.signalIds.filter(id=>!matched.has(id));
+ return ['本页流水已关联 '+matched.size+'/'+ids.size+' 项同股信号 · 范围一致的飞书网关受理 '+accepted.size+' 项（按信号去重）',
+  ...(missing.length?['未匹配 '+missing.length+' 项 · '+missing.slice(0,8).map(id=>id.slice(0,12)).join('、')+
+    (missing.length>8?' 等':'')+'。缺失不等于未发送。']:[]),
+  ...rows.slice(0,24),...(rows.length>24?['仅展示原流水前24条匹配回执']:[]),
+  '时间差只计到原流水登记。飞书网关受理不代表手机收到或用户查看；本页仅核对原流水，不触发重发。'];
 }
 const grades={'risk-review':'风险审查','evidence-review':'证据审查','confirmed-observation':'原确认时点对齐','waiting-observation':'等待原确认','archive-review':'仅归档观察',unknown:'待核验'};
 export function strategyReadout(row,d,now){

@@ -192,12 +192,29 @@ function createFundHistoryCache({cache,fetchHistory,clock=Date.now,refreshMs=REF
 // Read-only handoff for the pool's three-session dependency. A Map entry is
 // not coverage. Do not return a bare null: the legacy volume/price branch
 // treats a missing sum as a pass, including when the evidence was rejected.
-function inspectThreeSessionFunds({code,day,asOf,rows,calendarFile}={}){
+function inspectThreeSessionFunds(options){
+ return inspectWindow(options,defaultCalendarReader);
+}
+
+// One rebuild examines hundreds of symbols. A single fixed as-of generation
+// reads the same dated calendar once per exchange, never across scans.
+function createThreeSessionInspector({day,asOf,calendarFile}){
+ const calendars=new Map();
+ const {aShareIdentity}=require('../strategy/kline-bar-validation');
+ function read(options){
+  const key=aShareIdentity(options.symbol).exchange;
+  if(!calendars.has(key))calendars.set(key,defaultCalendarReader(options));
+  return calendars.get(key);
+ }
+ return (code,rows)=>inspectWindow({code,day,asOf,rows,calendarFile},read);
+}
+
+function inspectWindow({code,day,asOf,rows,calendarFile}={},read){
  const {assessDailyBarFinality,isAShareCalendarDate}=require('./a-share-calendar');
  const {aShareIdentity}=require('../strategy/kline-bar-validation');
  if(typeof code!=='string'||!/^\d{6}$/.test(code)||!aShareIdentity(code)||!isAShareCalendarDate(day)||
     !validTime(asOf)||asOf>Date.now()||day>currentDay(asOf))throw Error('三日资金核验身份或时点无效');
- const calendar=defaultCalendarReader({symbol:code,asOf,calendarFile});
+ const calendar=read({symbol:code,asOf,calendarFile});
  const base={code,day,asOf,method:'vendor-order-size-estimate',unit:'CNY',total:null,
   calendarHash:calendar.metadata?.sha256??null,canTrade:false,canNotify:false,canTrain:false,verifiedLive:false};
  const valid=verifiedRows(rows,{code,day,now:asOf});
@@ -218,4 +235,4 @@ function inspectThreeSessionFunds({code,day,asOf,rows,calendarFile}={}){
   receivedAt:Math.max(...window.map(r=>r.retrievedAt)),sourceTimes:window.map(r=>r.sourceTimestamp??null),
   evidenceHash:require('./research-workspace-store').digest(window)};
 }
-module.exports={createFundHistoryCache,verifiedRows,consistentNetBuckets,inspectThreeSessionFunds,REFRESH_MS,WINDOW};
+module.exports={createFundHistoryCache,verifiedRows,consistentNetBuckets,inspectThreeSessionFunds,createThreeSessionInspector,REFRESH_MS,WINDOW};

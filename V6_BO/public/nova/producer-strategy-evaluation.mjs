@@ -1,3 +1,4 @@
+import {daySeriesChart} from './review-day-series.mjs';
 import {h,dateTime,format} from './ui.js';
 import {PRODUCER_LABELS,producerWindowStatusLabel} from './producer-review-contract.mjs';
 
@@ -97,7 +98,8 @@ export function createProducerStrategyEvaluation(ctx){
    h('p',{},'样本 '+g.expectedSamples+' · 已回验 '+g.observed+'（收高 '+g.up+' / 收低 '+g.down+' / 持平 '+g.flat+'） · 待收盘 '+g.pending+' · 未知 '+g.unknown),
    h('p',{},'完整日 '+g.completeDays+' / '+g.selectedDays+' · 不完整日 '+g.incompleteDays),
    h('p',{'data-evaluation-gross':true},'完整日平均原价变动 '+(entry.mean===null?'未知':format(entry.mean,2)+'%')+'（未扣费用）'),
-   spread?h('p',{'data-complete-day-spread':true},spread):null,detail);
+   spread?h('p',{'data-complete-day-spread':true},spread):null,
+   entry.identity?daySeriesChart(ctx,g,data.raw):null,detail);
  };
  function paint(){
   if(!live()||!data){rows.replaceChildren();return;}

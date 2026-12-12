@@ -34,10 +34,13 @@ function detail(row,w,comparison){
  const header=[row.code,clean(row.name,16),at,row.price+'元',clean(row.source,20),
   '评分'+(Number.isFinite(row.score)?row.score:'未知'),labels.join('、')||'策略待核',clean(row.reason,64)].filter(Boolean).join(' ');
  const o=w.ohlc,b=w.benchmark;
- const risk=w.order?'目标与止损均触及，顺序未知':w.touches?.stop?'触及止损':w.touches?.target?'触及目标':'';
+ const index=b?.status==='observed'&&Number.isFinite(b.changePct)&&b.target===w.target&&
+  b.startAt===row.quoteAt&&w.status==='observed'&&Number.isFinite(w.changePct)?
+   '同期指数 '+pct(b.changePct)+' · 较指数 '+(w.changePct-b.changePct).toFixed(2)+' 个百分点':'同期指数待核';
+ const risk=w.status!=='observed'||!w.touches?'触线待核':w.order?'目标与止损均触及，顺序未知':w.touches?.stop?'触及止损':w.touches?.target?'触及目标':'两线均未触及';
  return [header,o?'开高低收 '+[o.open,o.high,o.low,o.close].join('/'):'',
   comparison.text,comparison.entry||'较入选待核',
-  b?.status==='observed'?'同期指数 '+pct(b.changePct):'同期指数待核',clean(row.sector,20),risk].filter(Boolean).join(' · ');
+  index,clean(row.sector,20),risk].filter(Boolean).join(' · ');
 }
 
 // Called inside the existing private worker. No account, control, independent
@@ -65,7 +68,10 @@ function readCloseScorecard(options){
   const first=row.windows[0],events=groups.get(row.code);
   const w=first?.status==='conflict'?{status:'conflict'}:first?.days!==1||first.target!==closeDay?{status:'calendar-unknown'}:
    !events?{status:'source-unavailable'}:reviewOriginalPriceWindow(row,[closeDay],1,events,now);
-  if(first?.target===closeDay)w.benchmark=first.benchmark;
+  // Before the first outcome write, a read-only review can still be
+  // awaiting-review. Match the local close against the frozen index directly.
+  if(first?.target===closeDay)w.benchmark=first.benchmark??
+   require('./pick-review-benchmark').closingIndex(row.benchmarkAnchor,closeDay,options.indexSeries,now);
   const comparison=nextSessionComparison(row,day,w,events,now);
   const change=comparison.changePct;
   counts[!Number.isFinite(change)?'unknown':change>0?'up':change<0?'down':'flat']++;

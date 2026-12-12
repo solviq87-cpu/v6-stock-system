@@ -1,3 +1,4 @@
+import {daySeriesChart} from './review-day-series.mjs';
 import {createFrozenOpportunities} from './frozen-opportunities.mjs';
 import {h,dateTime,format ,createLocalRenderQueue} from './ui.js';
 import {createProducerReviewReadout} from './producer-review-readout.mjs';
@@ -6,6 +7,24 @@ import {createProducerStrategyEvaluation,completeDaySpread} from './producer-str
 const labels={'calendar-unknown':'日历缺失','pending-close':'待收盘','missing-bar':'缺少同口径收盘档案',
  'awaiting-review':'等待后台回验','invalid-bar':'原始日线证据无效',conflict:'多个原始版本冲突','suspended-or-no-volume':'停牌或无成交',
  'basis-unknown':'参考价口径未知','volume-unknown':'成交量未知','corporate-action-unknown':'公司行为待核验',observed:'已回验'};
+export function reviewPathText(path){
+ const prefix='T+'+path.days+' · ';
+ if(path.status!=='observed'){
+  const label=path.status==='source-unavailable'?'原档案不可用或超出复核范围':
+    Object.hasOwn(labels,path.status)?labels[path.status]:'暂不能核实';
+  return prefix+(path.issueDay?path.issueDay+' · ':'')+label;
+ }
+ if(![path.high,path.low,path.mfePct,path.maePct].every(Number.isFinite)||path.high<path.low||path.low<=0||
+    path.mfePct<0||path.maePct>0||!path.start||!path.target||!path.highDay||!path.lowDay)return prefix+'区间证据待核';
+ const stop=path.firstStop,target=path.firstTarget;
+ const levels=path.levelsVerified!==true?'原目标或止损位待核':
+  stop&&stop===target?stop+' 触及两线，日内先后未知':
+  stop&&target?(stop<target?stop+' 先触及止损，'+target+' 触及目标':target+' 先触及目标，'+stop+' 触及止损'):
+  stop?stop+' 触及止损':target?target+' 触及目标':'两线均未触及';
+ return prefix+path.start+(path.days>1?' 至 '+path.target:'')+
+  ' · 最高 '+format(path.high,2)+' 元（'+path.highDay+'） · 最低 '+format(path.low,2)+' 元（'+path.lowDay+'）'+
+  ' · 最大有利变动 '+format(path.mfePct,2)+'% · 最大不利变动 '+format(path.maePct,2)+'% · '+levels;
+}
 // Only the original frozen selected sample and its first follow-up window.
 export function frozenReviewCounts(result){
  const c=result?.counts,keys=['selected','observed','up','down','flat','unknown','pending'];
@@ -202,10 +221,11 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
     h('p',{'data-review-strategy-cutoff':true},'按查阅截止 '+dateTime(data.asOf)+' 重核原行情档案；本区使用该时点可核对的原证据。'),
     h('p',{},(evaluation.period?.from||'日期未知')+' 至 '+(evaluation.period?.through||'日期未知')+' · 冻结 '+s.selected+' 条 · '+s.noFreezeDays+' 天缺少冻结 · '+s.unavailableDays+' 天档案不可读'),
     h('p',{},evaluation.status==='available'?'按原规则版本、来源、价格口径与期限分组。':'部分证据待核对，缺项保留在样本分母。'),
-    h('details',{},h('summary',{},'查看 '+groups.length+' / '+evaluation.totalGroups+' 组只读评估'),...groups.map(g=>h('p',{},g.strategy+' · T+'+g.horizon+' · 原规则 '+(g.ruleFingerprint?.slice(0,12)||'未知')+' · '+(g.source||'来源未知')+' / '+(g.priceBasis==='unadjusted'?'未复权':'价格口径未知')+
+    h('details',{},h('summary',{},'查看 '+groups.length+' / '+evaluation.totalGroups+' 组只读评估'),...groups.flatMap(g=>[h('p',{},g.strategy+' · T+'+g.horizon+' · 原规则 '+(g.ruleFingerprint?.slice(0,12)||'未知')+' · '+(g.source||'来源未知')+' / '+(g.priceBasis==='unadjusted'?'未复权':'价格口径未知')+
      ' · '+(g.protocolPhase||'未预登记窗口')+' · 样本 '+g.expectedSamples+'，已回验 '+g.observed+'，收低 '+g.down+'，未知 '+g.unknown+'，待收盘 '+g.pending+
      ' · 完整日 '+g.completeDays+'/'+g.selectedDays+' · 完整日平均原价变动 '+(Number.isFinite(g.meanCompleteDayGrossPct)?format(g.meanCompleteDayGrossPct,2)+'%':'未知')+
-     ' '+completeDaySpread(g,g.versionVerified===true&&evaluation.sourceStatus==='available'?g.meanCompleteDayGrossPct:null)))),
+     ' '+completeDaySpread(g,g.versionVerified===true&&evaluation.sourceStatus==='available'?g.meanCompleteDayGrossPct:null)),
+     evaluation.asOf===data.asOf?daySeriesChart(ctx,g,evaluation):null])),
     h('p',{},'同日先取均值，完整日等权。不同期限可能重叠，分布只描述已有样本，不能推断独立效果。'),
     evaluation.truncatedGroups?h('p',{},'另有 '+evaluation.truncatedGroups+' 组本次未展开，原档案与完整成员摘要保留。'):null,
     h('p',{},'原价变化未扣费用；人工结算 '+s.manualSettled+' 条、未执行 '+s.manualNonexecution+' 条、执行未知 '+s.executionUnknown+' 条分别保留。正式权重保持不变，独立效果和策略净收益尚未认证。')));
@@ -271,6 +291,10 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
     typeof ctx.navigateResearch==='function'&&ctx.role==='edit'?h('button',{type:'button',class:'fy-button quiet',onClick:()=>ctx.navigateResearch('lab/records',{code:row.code,day:data.day})},'查看同股研究档案'):null);
    if(row.role==='selected'&&row.nextSession?.text)
     section.append(h('p',{class:'fy-pick-review-reference'},'T+1 原档案复核 · '+row.nextSession.text+' · '+(row.nextSession.entry||'较入选待核')+'（不复权）'));
+   if(row.role==='selected'&&Array.isArray(row.reviewPaths)&&row.reviewPaths.length)
+    section.append(h('details',{class:'fy-pick-review-path'},h('summary',{},'查看区间高低点与首次触线日期'),
+     h('p',{},'从入选后首个交易日起核对完整日线。相对入选价计算，未向该方向变动记 0。高低点取首次出现日。入选当天盘中不计，触线不代表成交。'),
+     ...row.reviewPaths.map(path=>h('p',{class:'fy-pick-review-window'},reviewPathText(path)))));
    if(row.versions.length>1){
     const list=h('select',{'aria-label':'选择冻结版本'},row.versions.map((v,i)=>h('option',{value:v},(i+1)+' · '+v.slice(0,12))));
     const receipt=h('p');let selected=0;

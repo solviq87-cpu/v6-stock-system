@@ -1,0 +1,95 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const {createCandidateFundReview}=require('../src/core/candidate-fund-evidence');
+const source=fs.readFileSync(require.resolve('../server.js'),'utf8');
+const block=source.slice(source.indexOf('  const fund3dOf = c => {'),source.indexOf('  // ── 八字选股'));
+const day='2026-12-11',asOf=Date.parse(day+'T16:00:00+08:00'),code='600000';
+const row=(d,main=100)=>({date:'2026-12-'+d,code,source:'eastmoney',fundsMethod:'vendor-order-size-estimate',
+ fundsUnit:'CNY',retrievedAt:asOf,main});
+const daily=[row('09'),row('10'),row('11')];
+const stock={code,paths:['筹码峰<11%'],score:80,mainInflow:0};
+function batch(patch={}){
+ const rows=[{code,today:0,pct:0,d5:99,source:'eastmoney',upstream:'eastmoney',unit:'CNY',fundsUnit:'CNY',
+  fundsMethod:'vendor-order-size-estimate',sourceTimestamp:asOf-1000,retrievedAt:asOf,...patch}];
+ rows.fundsCoverage={schemaVersion:1,provider:'eastmoney',startedAt:asOf-1000,finishedAt:asOf,requested:1,returned:1,
+  batches:[{index:0,attempts:1,codes:[code],returned:1,missingCodes:[]}]};
+ return rows;
+}
+function select({rows,flow,feed,quote=stock}={}){
+ const review=createCandidateFundReview({day,asOf,batch:feed,eligible:[code]});
+ const {window,evidence}=review.review(quote,rows,flow);
+ const scored=[{...quote,poolFunds:evidence}],S={fundDays:new Map([[code,rows]]),flow5d:new Map([[code,flow]])};
+ const c=vm.createContext({scored,S,annotateSignalConditions(){},fundsNumber:n=>Number.isFinite(n)?n:null});
+ vm.runInContext(block+'\nglobalThis.result=picked;',c);
+ return {picked:c.result,evidence,window,summary:review.summary()};
+}
+test('original selection and its high-score fallback both reject stale, incomplete, duplicate and unsettled inflow',()=>{
+ for(const rows of [[row('08'),row('09'),row('10')],[row('08'),row('10'),row('11')],[row('10'),row('10'),row('11')],
+  [...daily.slice(0,2),{...row('11'),retrievedAt:asOf-3600000}],
+  [...daily.slice(0,2),{...row('11'),code:'600001'}],[...daily.slice(0,2),{...row('11'),main:null}]]){
+  const r=select({rows});
+  assert.equal(r.evidence.blocked,true);assert.equal(r.picked.length,0);assert.equal(r.window.length,0);
+ }
+ assert.equal(select().picked.length,1,'genuine missing input keeps the original volume-price path');
+});
+test('three-session evidence binds the same ordered rows for all consumers, including true zero',()=>{
+ const r=select({rows:[row('11',30000),row('09',10000),row('10',20000)]});
+ assert.deepEqual(r.window.map(x=>x.main),[10000,20000,30000]);
+ assert.equal(r.evidence.total,60000);assert.equal(r.picked[0].fund3dSum,6);
+ assert.equal(r.summary.statusCounts['historical-estimate'],1);
+ const zero=select({rows:[row('09',-1),row('10',1),row('11',0)],quote:{...stock,score:58}});
+ assert.equal(zero.evidence.total,0);assert.equal(zero.picked.length,0);
+});
+test('d5 must belong to the timely original batch and can never populate the three-session field',()=>{
+ const feed=batch();
+ const r=select({feed,flow:feed[0]});
+ assert.equal(r.picked.length,1);assert.equal(r.evidence.days,5);assert.equal(r.evidence.total,99);
+ assert.equal(r.picked[0].fund3dSum,undefined);
+ assert.equal(select({feed,flow:{...feed[0]}}).picked.length,0);
+ for(const patch of [{sourceTimestamp:null},{sourceTimestamp:asOf-15001},{unit:'lots'},{d5:null},{conflict:true}]){
+  const bad=batch(patch);assert.equal(select({feed:bad,flow:bad[0]}).picked.length,0);
+ }
+ assert.equal(select({flow:{d5:99,retrievedAt:asOf-86400000}}).picked.length,0);
+ assert.equal(select({rows:[row('10')],feed,flow:feed[0]}).picked.length,0);
+});
+test('only independently timed daily evidence can support the existing daily branch after a rejection',()=>{
+ const quote={...stock,mainInflow:100,fundsSource:'eastmoney',fundsMethod:'vendor-order-size-estimate',
+  fundsUnit:'CNY',fundsSourceTimestamp:asOf-1000,fundsRetrievedAt:asOf};
+ const r=select({quote,rows:[row('10')]});
+ assert.equal(r.evidence.independentToday,true);assert.equal(r.picked.length,1);
+ assert.equal(r.picked[0].fund3dSum,undefined);
+ assert.equal(select({quote:{...quote,fundsSourceTimestamp:null},rows:[row('10')]}).picked.length,0);
+ const feed=batch({today:100,unit:'lots'});
+ assert.equal(select({quote,feed,flow:feed[0]}).picked.length,0);
+});
+test('the editor scan result distinguishes original three-day, five-day, missing, rejected and contradictory amounts',async()=>{
+ const {poolFundsReadout:display}=await import('../public/nova/market.js');
+ const receipt=(poolFunds,stage='scored')=>({stage,day,finishedAt:asOf,poolFunds});
+ const zero=select({rows:[row('09',-1),row('10',1),row('11',0)]}).evidence;
+ assert.match(display(receipt(zero)),/3日.* 0\.00 元/);
+ const feed=batch(),five=select({feed,flow:feed[0]}).evidence;
+ assert.match(display(receipt(five)),/5日.*99/);
+ assert.match(display(receipt({...five,sourceTimestamp:asOf-86400000})),/待核/);
+ assert.match(display(receipt(select().evidence)),/未取得/);
+ const rejected=select({rows:[row('09')]}).evidence;
+ assert.match(display(receipt(rejected)),/未通过资金门槛/);
+ assert.match(display(receipt(rejected,'published')),/待核/);
+ assert.equal(display(receipt(zero,'not-scored')),null);
+ assert.equal(display(receipt(null)),null);
+});
+test('last resort rejects invalid funds and both bazi vetoes before ranking without shortening scan coverage',()=>{
+ const start=source.indexOf('  const baziBlocked = c =>');
+ const end=source.indexOf('  const baziKicked =',start);
+ assert.ok(start>0&&end>start);
+ const eligible=Array.from({length:21},(_,score)=>({score,bazi:{stage:'启动位'},poolFunds:{blocked:false}}));
+ const excluded=[{score:30,poolFunds:{blocked:true},bazi:{stage:'启动位'}},
+  {score:31,poolFunds:{blocked:false},bazi:{stage:'高位加速'}},
+  {score:32,poolFunds:{blocked:false}},{score:33,bazi:{stage:'启动位'},selectionEvidenceStatus:'incomplete',poolFunds:{blocked:false}}];
+ for(const scored of [[...eligible,...excluded],excluded]){
+  const original=scored.slice();
+  const c=vm.createContext({scored,picked:[],fund3dOf:r=>r.poolFunds,byFinal:(a,b)=>b.score-a.score,console:{log(){}}});
+  vm.runInContext(source.slice(start,end),c);
+  assert.deepEqual(Array.from(c.picked),scored===excluded?[]:eligible.slice(1).reverse());
+  assert.deepEqual(scored,original);
+ }
+});

@@ -171,6 +171,8 @@ async function checkRadarWorkspace(browser,f,out,errors){
     await expand(row.getByText('飞书双通道与原通知回执',{exact:true}));
     await row.getByText(/飞书公共 · 网关受理/).waitFor();await row.getByText(/飞书私密 · 网关受理/).waitFor();
     assert.ok((await row.innerText()).includes('不代表手机收到或用户查看'));
+    assert.match(await row.innerText(),/流水已关联 1\/1 项同股信号.*飞书网关受理 1 项/);
+    assert.match(await row.innerText(),/触发至登记 0 毫秒/);
     await page.evaluate(n=>globalThis.__radarReviewNow=n,now+16000);
     await panel.getByLabel('机会排序',{exact:true}).selectOption('latest');
     await receipt.locator('[data-radar-publication-progress]').getByText('历史批次 · 挂牌名册范围，非全市场策略认证',{exact:true}).waitFor();

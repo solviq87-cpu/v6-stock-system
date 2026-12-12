@@ -337,3 +337,44 @@ test('missing or impossible raw quote identities cannot be merged into rule evid
   assert.equal(mergeSameQuote(left,right,base),right);
  }
 });
+
+test('editor reconciles distinct triggers to the original log, with no reason or acceptance inferred from text',async t=>{
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
+ const first=signal(base),next={...signal(base+1100),signalId:'b'.repeat(64)},missing={...signal(base+1200),signalId:'c'.repeat(64)};
+ f.advance(2500);
+ r.observe({signals:[missing,next,first],quotes:[quote(f.clock())]});
+ const log=(s,status,more={})=>({ts:f.clock(),status,channel:'飞书·私密',extra:{signalRefs:[{code:s.code,ts:s.ts,signalId:s.signalId}]},...more});
+ const accepted=log(first,'✅ 网关已受理(私密)',{detail:'accepted'});
+ const pushes=[accepted,accepted,log(next,'股票订阅未通过·不外发',{note:'private-test-note'}),
+  log(missing,'gateway-accepted',{extra:{signalRefs:[{signalId:missing.signalId,ts:base}]}})];
+ const view=()=>r.view({day,publicOnly:false,actor:'edit',pushes,quotes:[quote(f.clock())]}).items[0];
+ const row=view(),{notificationReceiptLines:lines}=await import('../public/nova/radar-receipt-view.mjs');
+ assert.equal(row.signalIds.length,3);
+ assert.deepEqual(row.notifications.map(p=>p.triggerTimes),[[base],[base],[next.ts]]);
+ const text=lines(row,'edit',f.clock()).join(' ');
+ assert.match(text,/流水已关联 2\/3 .*飞书网关受理 1 项/);
+ assert.match(text,/未匹配 1 项.*cccccccccccc/);
+ assert.match(text,/股票订阅未通过/);assert.match(text,/2500 毫秒/);assert.match(text,/1400 毫秒/);
+ assert.doesNotMatch(JSON.stringify(row.notifications),/private-test-note/);
+ assert.deepEqual(lines(row,'view',f.clock()),[]);
+ assert.deepEqual(r.view({day,pushes}).items[0].notifications,[]);
+ const invalid={...row.notifications[0],triggerTimes:[f.clock()+1]};
+ assert.doesNotMatch(lines({...row,notifications:[invalid]},'edit',f.clock()).join(' '),/受理|毫秒/);
+ pushes.splice(0,pushes.length,log(first,'🚫 条数闸门',{gatewayAccepted:true}),log(next,'夜间静默拦截'));
+ const blocked=lines(view(),'edit',f.clock()).join(' ');
+ assert.match(blocked,/夜间静默/);assert.doesNotMatch(blocked,/条数限制/);
+});
+test('conflicting copies of the same reference cannot promote the valid-looking half of a receipt',async t=>{
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
+ const s=signal(base),ref={code:s.code,ts:s.ts,signalId:s.signalId};
+ r.observe({signals:[s],quotes:[quote(base)]});
+ const view=refs=>r.view({day,publicOnly:false,actor:'edit',quotes:[quote(base)],
+  pushes:[{ts:base,channel:'飞书',status:'gateway-accepted',signalRefs:refs}]}).items[0];
+ assert.equal(view([ref,ref]).notifications.length,1);
+ for(const differing of [{...ref,ts:base+1},{...ref,code:'600999'}]){
+  const row=view([ref,differing]);
+  assert.deepEqual(row.notifications,[]);
+  const lines=(await import('../public/nova/radar-receipt-view.mjs')).notificationReceiptLines(row,'edit',base);
+  assert.match(lines.join(' '),/已关联 0\/1 .*未匹配 1 项.*缺失不等于未发送/);
+ }
+});

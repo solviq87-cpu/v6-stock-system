@@ -148,11 +148,14 @@ test('known EM zero or outflow cannot fall through to positive THS or price-volu
 
 test('accumulation path displays actual big-plus-super net without counting main again', () => {
   const paths = [];
-  const days = Array.from({length: 3}, () => ({main: 1e6, big: 4e5, super: 6e5}));
-  const ctx = context({S: {fundDays: new Map([['000001', days]])},
+  const day='2026-12-11',asOf=Date.parse(day+'T16:00:00+08:00');
+  const days = ['09','10','11'].map(d => ({date:'2026-12-'+d,main:1e6,big:4e5,super:6e5,
+    source:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',retrievedAt:asOf}));
+  const ctx = context({S: {fundDays: new Map([['000001', days]]),flow5d:new Map()},
+    fundReview:require('../src/core/candidate-fund-evidence').createCandidateFundReview({day,asOf}),fundWindows:new Map(),
     s: {code: '000001'}, k: {rows: [{pct: 1}, {pct: 1}, {pct: 1}]},
     pushPath: (name, detail) => paths.push({name, detail})});
-  const block = extract(server, '    const fd = S.fundDays.get(s.code) || [];', '    // 大单流入：当日主力净占比');
+  const block = extract(server, '    const {window:fd,evidence:poolFunds}=fundReview.review(', '    // 大单流入：当日主力净占比');
   const declaration = extract(server, '    const conditionPathInputs=[];', '    // CONDITION_EVIDENCE_END');
   vm.runInContext(`{${declaration}${block}}`, ctx);
   assert.equal(paths.length, 1);
