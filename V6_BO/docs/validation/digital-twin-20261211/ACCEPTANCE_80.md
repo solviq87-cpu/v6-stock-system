@@ -6,9 +6,9 @@
 
 ## 本次按原条件验收的能力
 
-原80项、452条件文字保持。当前已验收129个子条件；整项按全部原条件齐备才签：01、02、08、46、52、67、73、75、77、78。后续累计增加94个能力/边界子条件，依据已有实际入口、日志、归档和独立复核，不等待所有市场样本成熟；不把保存/复现能力当成收益、策略有效或生产认证。
+原80项、452条件文字保持。当前已验收144个子条件；整项按全部原条件齐备才签：01、02、08、46、52、67、73、75、77、78。后续累计增加109个能力/边界子条件，依据已有实际入口、日志、归档和独立复核，不等待所有市场样本成熟；不把保存/复现能力当成收益、策略有效或生产认证。
 
-各批证据：[1批](capability-acceptance-20261212/README.md)；[2批](capability-acceptance-followup-20261212/README.md)；[3批](capability-acceptance-recovery-20261212/README.md)；[4批](capability-acceptance-failure-20261212/README.md)；[5批](capability-acceptance-numbered-batch1-20261212/README.md)。历史35条与仅01整项的快照完整保留，以下旧阶段数字只对应当时。
+各批证据：[1批](capability-acceptance-20261212/README.md)；[2批](capability-acceptance-followup-20261212/README.md)；[3批](capability-acceptance-recovery-20261212/README.md)；[4批](capability-acceptance-failure-20261212/README.md)；[5批](capability-acceptance-numbered-batch1-20261212/README.md)；[6批](capability-acceptance-numbered-batch2-20261212/README.md)。历史35条与仅01整项的快照完整保留，以下旧阶段数字只对应当时。
 
 ## 如何读状态
 
@@ -217,15 +217,15 @@
 |02|统一实验环境|实际验收通过|8/8|D06独立注册、配置、文件锁/结果状态已有旧CI；source身份不完整；本轮候选：原ops缺数等待/补入、源码变化需重启、原bundle重验去重已局部运行；本轮只读继承，不重复48控制或市场回放。；原ops启动hint已最小复用共享64MiB有界/严格UTF-8读者，旧2负控失败→新9及原ops13通过；新组合准确门禁待。；本次按原字面签已满足能力条件，市场效果及正式部署分列|执行前暂停/显式恢复已证，完整隔离入口全链未逐条实跑|原条件所述能力已有充分实证并验收；原资料局限保留，不冒市场效果/生产或永久运行|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |03|虚拟时间系统|执行中|0/13|复用原stocksFor/project/scanUniverse显式NOW入口；只在四child重载global Date/TZ，未新建虚拟时间引擎|原03/08/69新增4×100合成方法验证：2015/2035×UTC/Shanghai与旧up100 input/projection/counts/bar身份4/4一致，OS/父时钟未改；非盘中/全系统回放|该固定合成入口时钟隔离可验证；真实全链虚拟时间未覆盖|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |04|历史全市场重演|执行中|0/3|historical-universe/PIT读取已有合成控制及合并修复|完整真实全市场重演未完成|已有局部证据；完整目标缺少逐日全市场真实证券名册含IPO/退市/停牌/特殊状态|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|05|历史数据快照|执行中|0/11|原C#1028已修native bar显式质量/完整性及未收到修订准入，11d1108a进入已接受dev；保留EOD/legacy/gap/独立通道；其余历史快照工程仍按原范围核实|原DTL9控制/5反例及原结果完整保留；继承原C受影响43/43及末2/2，不相加冒新45组或重跑原审计；不代全市场历史快照；后续同一真实500原件取2026日历内228根，原盘点48周/11月、原多周期日↑周↓月↑，481独立比较0不符；历史12-11收盘截点四周期未知。单股后收件描述，非全市场/收益/独立增量价值。；本后批限定SSE单股500日期已对齐，原归档1/周期106周24月、独立2331零差异；历史名册/成交额仍500未知，自动投影pending，不签整项|已有局部证据；完整目标缺少历史板块/资金/财报/事件时点正文及修订版本|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|06|全业务链路回放|执行中|0/12|统一project和六链/工作台部件已存在且有局部CI，不等全部接线|原档workspace回放/知识片段已跑；采集至学习全链未证|已有局部证据；完整目标缺少同一实验身份贯通12环节的实际回执|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|05|历史数据快照|执行中|4/11|原C#1028已修native bar显式质量/完整性及未收到修订准入，11d1108a进入已接受dev；保留EOD/legacy/gap/独立通道；其余历史快照工程仍按原范围核实；本批只依原文字继承验收05.a,05.g,05.i,05.j，保留未知和研究失败，不附加其他编号前提。|原DTL9控制/5反例及原结果完整保留；继承原C受影响43/43及末2/2，不相加冒新45组或重跑原审计；不代全市场历史快照；后续同一真实500原件取2026日历内228根，原盘点48周/11月、原多周期日↑周↓月↑，481独立比较0不符；历史12-11收盘截点四周期未知。单股后收件描述，非全市场/收益/独立增量价值。；本后批限定SSE单股500日期已对齐，原归档1/周期106周24月、独立2331零差异；历史名册/成交额仍500未知，自动投影pending，不签整项|已有局部证据；完整目标缺少历史板块/资金/财报/事件时点正文及修订版本|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|06|全业务链路回放|执行中|3/12|统一project和六链/工作台部件已存在且有局部CI，不等全部接线；本批只依原文字继承验收06.b,06.h,06.l，保留未知和研究失败，不附加其他编号前提。|原档workspace回放/知识片段已跑；采集至学习全链未证|已有局部证据；完整目标缺少同一实验身份贯通12环节的实际回执|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |07|实验状态持久化|执行中|4/5|已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎；本轮候选：原ops缺数等待/补入、源码变化需重启、原bundle重验去重已局部运行；本轮只读继承，不重复48控制或市场回放。；原ops启动hint已最小复用共享64MiB有界/严格UTF-8读者，旧2负控失败→新9及原ops13通过；新组合准确门禁待。；本次按原字面签已满足能力条件，市场效果及正式部署分列|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对|原合成账户保存/追加边界恢复证据可复用|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |08|实验可复现性|实际验收通过|7/7|原实验身份/参数/数据/环境已有；新增本地Git源码重建与固定身份验证程序可执行，原692文件指纹实际核对成功；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎；本轮候选：原ops缺数等待/补入、源码变化需重启、原bundle重验去重已局部运行；本轮只读继承，不重复48控制或市场回放。；本轮候选：sourceObservation固定列表已补analysis及两公开Git配置，旧反例2/4失败保留、修后相关52/71分别通过；候选合并组合仍待准确完整门禁。；本轮候选：原三JSON30MiB入口复用有界读取器，archive在显式256MiB内按同次raw校验/解析/重放，ops取同次已验report；旧17失败保留、修后61与原ops13分组通过，默认共享64MiB/脚本10MiB及CLI默认无完整report不变。；原ops启动hint已最小复用共享64MiB有界/严格UTF-8读者，旧2负控失败→新9及原ops13通过；新组合准确门禁待。；未来daily入口已加当前检出及原有界语料的Git原对象字节校验，旧7控制2过5失败→新9/9；不重写旧计划或冒内存/环境完整认证，新组合门禁待。；本次按原字面签已满足能力条件，市场效果及正式部署分列|事后重建b25原692文件/7726679字节源码身份匹配原压力、容量模型和污染4门禁；原up-1000同输入投影复现matched。其余全实验跨环境结果复现未逐项完成；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对；四ambient组合保持同输入/同原投影，工具/源码692/环境/退出后资源已保存；形态public与私有oracle身份分层；另三fresh进程原API实际复现analysis注释身份漏观测/已覆盖myrules拒绝控制；只交原C，不签完整版本闭包；后续同一真实500原件取2026日历内228根，原盘点48周/11月、原多周期日↑周↓月↑，481独立比较0不符；历史12-11收盘截点四周期未知。单股后收件描述，非全市场/收益/独立增量价值。；准确21ae主15601/15601、完整browser/coverage/per-SHA全成功；随后正常继承新dev，旧成功不能代新组合。|原条件所述能力已有充分实证并验收；原资料局限保留，不冒市场效果/生产或永久运行|C原研究实验版本责任线；原DTL08证据交接：原fb8漏analysis历史缺陷已在本组合候选补入analysis和两公开Git配置，原52/71局部控制已过；当前仍缺准确新组合完整门禁与正式合并，不认证全依赖闭包|
 |09|近期A股真实行情专项|执行中|0/19|已有可复用组件；本原条款工程覆盖待逐条件核实|近期已有12-01局部派生回执；本轮单次BaoStock实际登录失败且未发布，近期全市场及策略研究仍未完成；09:14 v2单独有界诊断0.620s捕获connect111后send32、SDK10002007，无新数据；首轮原因不回填；另复用12月11日11:03原盘中落盘元数据（36涨停池/200板块/0候选/情绪未判定），不新访问生产，不能与12月1日比较或冒收盘统计；本轮接续：一次新Tencent500根事后单股描述，12月9根6涨2跌1平，五形态满足0/20/0/123/2；2461已提供日线价格标签/39超窗/75组，Decimal3090数值比较差异0，未第二实现形态谓词；非正式策略/四类成熟样本/成交收益。；后续同一真实500原件取2026日历内228根，原盘点48周/11月、原多周期日↑周↓月↑，481独立比较0不符；历史12-11收盘截点四周期未知。单股后收件描述，非全市场/收益/独立增量价值。；本后批限定SSE单股500日期已对齐，原归档1/周期106周24月、独立2331零差异；历史名册/成交额仍500未知，自动投影pending，不签整项|本轮已取得Tencent单股500根/12月9根且完成公开派生统计/独立数值复核；全市与当时冻结数据仍不足|原数据责任线/合法来源接入责任方；DTL保留回执并继续可执行研究：2026-12-11T08:27:44Z原BaoStock collector单次调用0.609秒返回登录失败、退出1、未发布；失败根因未判明；原DAT/C来源接入责任链，DTL保留诊断不拓权：v2原合法BaoStock入口连接被拒errno111，随后send断管errno32，未登录/未发布；v1底层原因仍未知|
 |10|指数与个股严重背离|执行中|0/2|复用原归档/return-distribution及既有中文展示合同的离线入口已实际运行；不改正式状态判定或策略|已完成同窗事后描述：2026-06-05至11-30的120共同日期/119邻接对，两指数相反18、两涨而600000跌32、两跌而股涨35；独立Fraction/Decimal复核差异0；仅单股与两指数，不完整验收本原条|单股原档及指数派生context可用；本条全范围未齐|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |11|全市场大面积下跌|执行中|0/2|原风险/扫描/规则工程控制可复用|下行5000仅合成；非真实普跌策略群体表现|已有局部证据；完整目标缺少全市场同期广度/恐慌/行业扩散|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|12|千股跌停及流动性枯竭|执行中|0/3|原T+1/跌停拒卖/停牌保仓/容量已有规则CI|未做真实千股连跌停；费用极端假设native保仓已有一例|已有局部证据；完整目标缺少千股限价/状态/连续锁板历史与盘口成交条件|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|13|千股涨停及极端普涨|执行中|0/2|原涨停买不进方向与特殊无涨幅日拒绝已有规则CI|未做真实千股排队/正式策略集中命中|已有局部证据；完整目标缺少千股涨停名单、逐日制度及买入排队/份额证据|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|12|千股跌停及流动性枯竭|执行中|1/3|原T+1/跌停拒卖/停牌保仓/容量已有规则CI；本批只依原文字继承验收12.c，保留未知和研究失败，不附加其他编号前提。|未做真实千股连跌停；费用极端假设native保仓已有一例|已有局部证据；完整目标缺少千股限价/状态/连续锁板历史与盘口成交条件|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|13|千股涨停及极端普涨|执行中|1/2|原涨停买不进方向与特殊无涨幅日拒绝已有规则CI；本批只依原文字继承验收13.b，保留未知和研究失败，不附加其他编号前提。|未做真实千股排队/正式策略集中命中|已有局部证据；完整目标缺少千股涨停名单、逐日制度及买入排队/份额证据|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |14|连续阴跌与慢性风险|执行中|0/2|原策略/生命周期与前缀状态可消费，不需分钟|未做长期市场慢跌/反复推荐价值验证；37/38后批只从旧状态/旧600标签完成段首与连续50组，独立差异0，不是正式推荐/时效/长期阴跌实战|已有局部证据；完整目标缺少更长跨环境多股窗口、正式连续推荐身份与风险排除|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |15|盘中突然跳水|执行中|0/2|风险HTTP/worker隔离与queue延迟已有局部控制|未实测真实盘中指数/板块/个股跳水响应链|已有局部证据；完整目标缺少可信分钟/逐笔原时点、风险识别/发送全过程原回执|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |16|高开低走与竞价失效|执行中|0/2|直接复用六原日线谓词/默认门槛，early fresh/closed入口资格不足保留不可评；未改正式策略或新建检测器|原120归档逐前缀720状态已运行；Node0/独立Fraction1：11/18射击之星1状态＋38传播差异保留，其他5谓词未报差异；已给中文数值边界解释，未调阈值/重跑|单股OHLCV及旧五期标签可用；竞价/分钟/资金/历史限幅身份不足|未登记已证外阻；不得因尚未核实而虚构阻塞|
@@ -234,7 +234,7 @@
 |19|龙头集体退潮|执行中|0/1|原梯队/板块联动算法可复用；不是已供完整历史|原120单股无龙头群体/跟风分母|已有局部证据；完整目标缺少同期龙头/跟风名册与板块成员时点、连板高度及广度|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |20|热点快速轮动|执行中|0/1|原板块轮动/成员版本入口可复用|完整热点迁移历史未实跑|已有局部证据；完整目标缺少分日同口径板块成员、强度/成交/资金窗口|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |21|大小盘严重分化|执行中|0/2|复用原归档/return-distribution及既有中文展示合同的离线入口已实际运行；不改正式状态判定或策略|已完成同窗事后描述：2026-06-05至11-30的120共同日期/119邻接对，两指数相反18、两涨而600000跌32、两跌而股涨35；独立Fraction/Decimal复核差异0；仅单股与两指数，不完整验收本原条|单股原档及指数派生context可用；本条全范围未齐|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|22|缩量反弹与放量暴跌|执行中|0/2|直接复用六原日线谓词/默认门槛，early fresh/closed入口资格不足保留不可评；未改正式策略或新建检测器|原120归档逐前缀720状态已运行；Node0/独立Fraction1：11/18射击之星1状态＋38传播差异保留，其他5谓词未报差异；已给中文数值边界解释，未调阈值/重跑|单股OHLCV及旧五期标签可用；竞价/分钟/资金/历史限幅身份不足|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|22|缩量反弹与放量暴跌|执行中|1/2|直接复用六原日线谓词/默认门槛，early fresh/closed入口资格不足保留不可评；未改正式策略或新建检测器；本批只依原文字继承验收22.a，保留未知和研究失败，不附加其他编号前提。|原120归档逐前缀720状态已运行；Node0/独立Fraction1：11/18射击之星1状态＋38传播差异保留，其他5谓词未报差异；已给中文数值边界解释，未调阈值/重跑|单股OHLCV及旧五期标签可用；竞价/分钟/资金/历史限幅身份不足|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |23|政策及突发事件冲击|执行中|0/3|原事件首次可知/撤回/修订和sourceRefs部件已有|未完成合法重大事件与市场因果历史研究|已有局部证据；完整目标缺少可合法复用事件正文/公告首次发布与实际收件/修订时间|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |24|极端行情复合故障|执行中|0/12|实际worker/预算/磁盘/queue接口齐；旧局部故障控制已证；本轮候选：本组合已正常继承cba原15文件，仅保存其既有结果，不重跑7轮/旧checker；配置独证不足与原KeyError保留。|旧CPU+HTTP、慢盘+timer、queue洪峰各自实测；未同轮全复合；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。|限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |25|市场状态分类|执行中|0/2|复用原归档/return-distribution及既有中文展示合同的离线入口已实际运行；不改正式状态判定或策略|已完成同窗事后描述：2026-06-05至11-30的120共同日期/119邻接对，两指数相反18、两涨而600000跌32、两跌而股涨35；独立Fraction/Decimal复核差异0；仅单股与两指数，不完整验收本原条|单股原档及指数派生context可用；本条全范围未齐|未登记已证外阻；不得因尚未核实而虚构阻塞|
@@ -281,7 +281,7 @@
 |66|后台任务资源竞争实验|执行中|0/7|预算共享槽/风险独立槽/CPU+HTTP/慢盘worker已有原实证|未有行情、scan、历史回测、学习、通知、保存全部实际竞争同场；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。|限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |67|进程崩溃及重启实验|实际验收通过|7/7|原进程恢复组件复用并补齐agent/cycle内核guard；旧lock不自动迁移，新旧程序须停旧后切换；准确组合合并状态另核|原三阶段及新增两子进程SIGKILL、pending对账/精确ack、capture续接/历史保护和并发幂等均有原日志；新增末次30/30，旧0/2及首轮29/30保留。只认隔离进程实验，不认Cloud/持久盘或生产根因。|既有隔离故障控制与文档上下文已定位|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |68|存储异常实验|执行中|6/7|已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎；本轮候选：原三JSON30MiB入口复用有界读取器，archive在显式256MiB内按同次raw校验/解析/重放，ops取同次已验report；旧17失败保留、修后61与原ops13分组通过，默认共享64MiB/脚本10MiB及CLI默认无完整report不变。；原ops启动hint已最小复用共享64MiB有界/严格UTF-8读者，旧2负控失败→新9及原ops13通过；新组合准确门禁待。；本批仅按各自原文字继承验收68.e,68.f，不追加其他编号条件。|复用真实内核/dev/full ENOSPC拒写、mock EIO、SIGKILL临时半写、内核guard竞争保存及备份/恢复保护原CI断言；本轮无存储故障重跑；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。|限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|69|时间及交易日历异常|执行中|0/9|已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎|复用原注入时钟倒退/跨北京日界、4TZ标签、合成跨年/闭市日历热更与复盘目标修订控制；不改系统时钟或冒真实节日日历；另4固定ambient Date/TZ合成组合4/4同显式NOW golden，不更改OS或父时钟；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果；本轮接续：私有原owner后续知识34条件3pass/4fail/27unknown，原链2/新进程有效1/opposition4、早decision0/排晚1、训练0；2026日历228对齐/33future/6unknown，非正式cohort成熟；watch自然3+次计算0。；本后批限定SSE单股500日期已对齐，原归档1/周期106周24月、独立2331零差异；历史名册/成交额仍500未知，自动投影pending，不签整项|对应既有合成日历/时钟控制已绑定|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|69|时间及交易日历异常|执行中|5/9|已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎；本批只依原文字继承验收69.a,69.b,69.c,69.d,69.e，保留未知和研究失败，不附加其他编号前提。|复用原注入时钟倒退/跨北京日界、4TZ标签、合成跨年/闭市日历热更与复盘目标修订控制；不改系统时钟或冒真实节日日历；另4固定ambient Date/TZ合成组合4/4同显式NOW golden，不更改OS或父时钟；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果；本轮接续：私有原owner后续知识34条件3pass/4fail/27unknown，原链2/新进程有效1/opposition4、早decision0/排晚1、训练0；2026日历228对齐/33future/6unknown，非正式cohort成熟；watch自然3+次计算0。；本后批限定SSE单股500日期已对齐，原归档1/周期106周24月、独立2331零差异；历史名册/成交额仍500未知，自动投影pending，不签整项|对应既有合成日历/时钟控制已绑定|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |70|多故障同时发生|执行中|1/3|原通知队列可复用的复合模拟情景已落盘；未新建故障平台；原worker准入/磁盘worker/风险独立槽/依赖隔离已有真实局部控制，准确e10源码与CI已复用|已完成合成通知洪峰叠加普通回执悬挂/实验TTL/明确限流场景；未把这些队列局部场景冒市场+网络+积压+存储全复合故障；复用12原测试/8源码及补充1测试的88原literal通过行：CPU与风险HTTP同窗、真实held worker、慢盘/主loop、实际失败与诊断存储有限组合分别有据；新增执行0，不混不同场景为同轮全链；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。|限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |71|新版本数字预演|执行中|0/5|原golden及完整CI按准确版本保身份|39a/07各stage不同；未公平跑新旧所有业务场景；准确21ae主15601/15601、完整browser/coverage/per-SHA全成功；随后正常继承新dev，旧成功不能代新组合。；准确7810完整主15634/15634、42检查全success；因C#1042随后进入dev，新组合需自身门禁，旧根交接原文gzip保留、根仅追加本线引用。|已有局部证据；完整目标缺少同历史场景新旧差异与语义身份签认|C原实验版本owner：已接受fb8仍保留原sourceObservation漏analysis.js；原C本轮已认领修复进行中，WIP未提交/合并；旧反例与旧登记保持，不冒已解除|
 |72|关键业务黄金样本|执行中|2/6|原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎|实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果|本批3个已封存合成扫描样本可自动复用|未登记已证外阻；不得因尚未核实而虚构阻塞|
@@ -440,7 +440,7 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：原C#1028已修native bar显式质量/完整性及未收到修订准入，11d1108a进入已接受dev；保留EOD/legacy/gap/独立通道；其余历史快照工程仍按原范围核实。
+工程：原C#1028已修native bar显式质量/完整性及未收到修订准入，11d1108a进入已接受dev；保留EOD/legacy/gap/独立通道；其余历史快照工程仍按原范围核实；本批只依原文字继承验收05.a,05.g,05.i,05.j，保留未知和研究失败，不附加其他编号前提。。
 
 实验：原DTL9控制/5反例及原结果完整保留；继承原C受影响43/43及末2/2，不相加冒新45组或重跑原审计；不代全市场历史快照；后续同一真实500原件取2026日历内228根，原盘点48周/11月、原多周期日↑周↓月↑，481独立比较0不符；历史12-11收盘截点四周期未知。单股后收件描述，非全市场/收益/独立增量价值。；本后批限定SSE单股500日期已对齐，原归档1/周期106周24月、独立2331零差异；历史名册/成交额仍500未知，自动投影pending，不签整项。
 
@@ -450,16 +450,16 @@
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
-- `05.a` 建立历史行情时点快照。**未逐条件验收**。
+- `05.a` 建立历史行情时点快照。**已验收**。证据：E-RESUME-INTAKE、E-RESUME-EVIDENCE；边界：原队列实际5原件/5投影/2500日线，绑定dataset、逐股seriesHead及projectionHash；历史行情快照已经建立，收件时间不冒历史当天已知。
 - `05.b` 建立板块时点快照。**未逐条件验收**。
 - `05.c` 建立资金时点快照。**未逐条件验收**。
 - `05.d` 建立事件时点快照。**未逐条件验收**。
 - `05.e` 建立财务时点快照。**未逐条件验收**。
 - `05.f` 建立适用指标时点快照。**未逐条件验收**。
-- `05.g` 记录首次可知时间。**未逐条件验收**。
+- `05.g` 记录首次可知时间。**已验收**。证据：E-RESUME-INTAKE、E-RESUME-EVIDENCE；边界：4新原件逐股保留实际retrievedAt、原回包/回执hash，旧600000复用；首次可知时间按真实取得记录，不回填历史交易日。
 - `05.h` 记录修订时间。**本批局部实验/边界已实证；整条件未验收**。证据：E-NATIVE-CLOCK-AUDIT、E-NATIVE-CLOCK-RUN、E-NATIVE-CLOCK-HANDOFF、E-NATIVE-CLOCK-REPORT；边界：native9控制中5反例仍进完整prefix/次日缺应有gap，原代码尚未修复；只有显式closed控制和合法夜间收件正对照通过，不签完整时点防漏。
-- `05.i` 记录来源。**未逐条件验收**。
-- `05.j` 记录完整性。**本批局部实验/边界已实证；整条件未验收**。证据：E-NATIVE-CLOCK-AUDIT、E-NATIVE-CLOCK-RUN、E-NATIVE-CLOCK-HANDOFF、E-NATIVE-CLOCK-REPORT；边界：native9控制中5反例仍进完整prefix/次日缺应有gap，原代码尚未修复；只有显式closed控制和合法夜间收件正对照通过，不签完整时点防漏。
+- `05.i` 记录来源。**已验收**。证据：E-RESUME-INTAKE、E-RESUME-EVIDENCE；边界：逐股Tencent来源、原回包hash、回执hash及实际请求结果已经记录；本条只验来源记录，不外推供应商真实性认证。
+- `05.j` 记录完整性。**已验收**。证据：E-NATIVE-CLOCK-AUDIT、E-NATIVE-CLOCK-RUN、E-NATIVE-CLOCK-HANDOFF、E-NATIVE-CLOCK-REPORT；边界：明确记录每股500身份未知/成交额缺失、500日期对齐及缺价0、106完整周/24完整月、首知前不可用；记录完整性与缺口，不把未知改成完整。
 - `05.k` 禁止未来数据泄漏。**本批局部实验/边界已实证；整条件未验收**。证据：E-DTL-52、E-NATIVE-CLOCK-AUDIT、E-NATIVE-CLOCK-RUN、E-NATIVE-CLOCK-HANDOFF、E-NATIVE-CLOCK-REPORT；边界：native9控制中5反例仍进完整prefix/次日缺应有gap，原代码尚未修复；只有显式closed控制和合法夜间收件正对照通过，不签完整时点防漏。
 
 可复用资产：[historical-universe.js](../../../src/core/historical-universe.js)；[historical-validation.js](../../../src/core/historical-validation.js)；[paper-replay.js](../../../src/core/paper-replay.js)；[model-evidence-clock.js](../../../src/strategy/model-evidence-clock.js)；[native-clock-audit-baseline-plan.json](native-clock-audit-baseline-plan.json)；[native-clock-audit-baseline-result.json](native-clock-audit-baseline-result.json)；[native-clock-audit-baseline-run-receipt.json](native-clock-audit-baseline-run-receipt.json)；[native-clock-audit-baseline.md](native-clock-audit-baseline.md)；[native-clock-audit-baseline.stderr.log](native-clock-audit-baseline.stderr.log)；[native-clock-audit-baseline.stdout.log](native-clock-audit-baseline.stdout.log)；[native-clock-audit-coordination.json](native-clock-audit-coordination.json)；[native-clock-audit-handoff.json](native-clock-audit-handoff.json)；[native-clock-audit.cjs](native-clock-audit.cjs)；[native-clock-audit.py](native-clock-audit.py)；[CLOCK_REVIEW.md](CLOCK_REVIEW.md)；[clock-review-revision.json](clock-review-revision.json)；[ambient-clock-v1.py.gz](ambient-clock-v1.py.gz)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)；[receipt.json](../../../../docs/validation/fayo-system-health-20261210/native-history-admission-20261211/receipt.json)；[README.md](../../../../docs/validation/fayo-system-health-20261210/native-history-admission-20261211/README.md)；[PERIOD_CONSUMER_20261212.md](PERIOD_CONSUMER_20261212.md)；[period-consumer-20261212.json](period-consumer-20261212.json)；[period-consumer-20261212-independent.json](period-consumer-20261212-independent.json)；[CALENDAR500_20261212.md](CALENDAR500_20261212.md)；[calendar500-20261212.json](calendar500-20261212.json)；[calendar500-20261212-independent.json](calendar500-20261212-independent.json)；[README.md](raw-binding-20261212/README.md)；[receipt.json](raw-binding-20261212/receipt.json)；[after-capacity.stderr.log.gz](raw-binding-20261212/after-capacity.stderr.log.gz)；[after-capacity.tap.gz](raw-binding-20261212/after-capacity.tap.gz)；[after.stderr.log.gz](raw-binding-20261212/after.stderr.log.gz)；[after.tap.gz](raw-binding-20261212/after.tap.gz)；[before.stderr.log.gz](raw-binding-20261212/before.stderr.log.gz)；[before.tap.gz](raw-binding-20261212/before.tap.gz)；[capacity-regression-before.stderr.log.gz](raw-binding-20261212/capacity-regression-before.stderr.log.gz)；[capacity-regression-before.tap.gz](raw-binding-20261212/capacity-regression-before.tap.gz)；[check.log.gz](raw-binding-20261212/check.log.gz)；[ABLATION500_20261212.md](ABLATION500_20261212.md)；[ablation500-20261212.json](ablation500-20261212.json)；[ablation500-20261212-independent.json](ablation500-20261212-independent.json)；[ablation500-20261212-publication.json](ablation500-20261212-publication.json)；[COVERAGE_EXPANSION_20261212.md](COVERAGE_EXPANSION_20261212.md)；[coverage-expansion-20261212.json](coverage-expansion-20261212.json)；[stage-e1e-merged-gates.json](resume-20261212/stage-e1e-merged-gates.json)；[ARCHIVE_MONITOR_20261212.md](ARCHIVE_MONITOR_20261212.md)；[archive-monitor.cjs](archive-monitor.cjs)；[manifest.json](archive-monitor-20261212/manifest.json)；[tests.receipt.json](archive-monitor-20261212/tests.receipt.json)；[guard.receipt.json](archive-monitor-20261212/guard.receipt.json)；[guard.stderr.log.gz](archive-monitor-20261212/guard.stderr.log.gz)；[guard.stdout.log.gz](archive-monitor-20261212/guard.stdout.log.gz)；[tests.stdout.log.gz](archive-monitor-20261212/tests.stdout.log.gz)；[tests.stderr.log.gz](archive-monitor-20261212/tests.stderr.log.gz)；[manifest.json](auto-knowledge-20261212/manifest.json)；[AUTOMATIC_FIVE_20261212.md](AUTOMATIC_FIVE_20261212.md)；[automatic-five-20261212.json](automatic-five-20261212.json)；[four-new-recent-20261212.json](four-new-recent-20261212.json)；[four-new-recent-20261212-independent.json](four-new-recent-20261212-independent.json)；[initial35-guard.receipt.json.gz](auto-knowledge-20261212/initial35-guard.receipt.json.gz)；[capacity43-guard.stderr.log.gz](auto-knowledge-20261212/capacity43-guard.stderr.log.gz)；[initial35-guard.stderr.log.gz](auto-knowledge-20261212/initial35-guard.stderr.log.gz)；[initial35-tests.stdout.log.gz](auto-knowledge-20261212/initial35-tests.stdout.log.gz)；[provider44-tests.stdout.log.gz](auto-knowledge-20261212/provider44-tests.stdout.log.gz)；[initial35-tests.stderr.log.gz](auto-knowledge-20261212/initial35-tests.stderr.log.gz)；[provider44-tests.stderr.log.gz](auto-knowledge-20261212/provider44-tests.stderr.log.gz)；[resume40-guard.stdout.log.gz](auto-knowledge-20261212/resume40-guard.stdout.log.gz)；[provider44-tests.receipt.json.gz](auto-knowledge-20261212/provider44-tests.receipt.json.gz)；[provider44-before.receipt.json.gz](auto-knowledge-20261212/provider44-before.receipt.json.gz)；[provider44-guard.receipt.json.gz](auto-knowledge-20261212/provider44-guard.receipt.json.gz)；[resume40-guard.receipt.json.gz](auto-knowledge-20261212/resume40-guard.receipt.json.gz)；[provider44-guard.stdout.log.gz](auto-knowledge-20261212/provider44-guard.stdout.log.gz)；[capacity43-tests.stdout.log.gz](auto-knowledge-20261212/capacity43-tests.stdout.log.gz)；[resume40-guard.stderr.log.gz](auto-knowledge-20261212/resume40-guard.stderr.log.gz)；[resume40-tests.stdout.log.gz](auto-knowledge-20261212/resume40-tests.stdout.log.gz)；[capacity43-guard.stdout.log.gz](auto-knowledge-20261212/capacity43-guard.stdout.log.gz)；[resume40-tests.stderr.log.gz](auto-knowledge-20261212/resume40-tests.stderr.log.gz)；[provider44-guard.stderr.log.gz](auto-knowledge-20261212/provider44-guard.stderr.log.gz)；[initial35-tests.receipt.json.gz](auto-knowledge-20261212/initial35-tests.receipt.json.gz)；[initial35-guard.stdout.log.gz](auto-knowledge-20261212/initial35-guard.stdout.log.gz)；[capacity43-tests.stderr.log.gz](auto-knowledge-20261212/capacity43-tests.stderr.log.gz)；[capacity43-tests.receipt.json.gz](auto-knowledge-20261212/capacity43-tests.receipt.json.gz)；[capacity43-guard.receipt.json.gz](auto-knowledge-20261212/capacity43-guard.receipt.json.gz)；[provider44-before.stdout.log.gz](auto-knowledge-20261212/provider44-before.stdout.log.gz)；[resume40-tests.receipt.json.gz](auto-knowledge-20261212/resume40-tests.receipt.json.gz)；[provider44-before.stderr.log.gz](auto-knowledge-20261212/provider44-before.stderr.log.gz)。
@@ -479,7 +479,7 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：统一project和六链/工作台部件已存在且有局部CI，不等全部接线。
+工程：统一project和六链/工作台部件已存在且有局部CI，不等全部接线；本批只依原文字继承验收06.b,06.h,06.l，保留未知和研究失败，不附加其他编号前提。。
 
 实验：原档workspace回放/知识片段已跑；采集至学习全链未证。
 
@@ -490,19 +490,19 @@
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
 - `06.a` 重演行情采集。**未逐条件验收**。
-- `06.b` 重演数据校验。**未逐条件验收**。
+- `06.b` 重演数据校验。**已验收**。证据：E-RESUME-INTAKE、E-RESUME-OPS-CONTROL；边界：4新原件完成原适配器验证，实际归档/投影及原ops确定性重放通过，完成数据校验重演；不把其他链路未齐变成此条件附加前提。
 - `06.c` 重演市场分析。**未逐条件验收**。
 - `06.d` 重演策略扫描。**未逐条件验收**。
 - `06.e` 重演正式条件判断。**未逐条件验收**。
 - `06.f` 重演统一机会池。**未逐条件验收**。
 - `06.g` 重演风险评价。**未逐条件验收**。
-- `06.h` 只重演模拟通知，不真实外发。**未逐条件验收**。
+- `06.h` 只重演模拟通知，不真实外发。**已验收**。证据：E-FLOOD、E-FLOOD-RUN；边界：原createQueue五情景实际执行，内存sink/虚拟钟/内核拒外连且canNotify=false；只重演模拟通知、真实外发0，不借模拟接受证明真实飞书送达。
 - `06.i` 重演持续跟踪。**未逐条件验收**。
 - `06.j` 重演自动复盘。**未逐条件验收**。
 - `06.k` 重演研究学习。**未逐条件验收**。
-- `06.l` 区分真实历史数据、历史重建数据、人工构造数据。**未逐条件验收**。
+- `06.l` 区分真实历史数据、历史重建数据、人工构造数据。**已验收**。证据：E-CAPACITY-RESULT、E-SCAN-SUMMARY、E-RUNBOOK；边界：真实归档与收件后研究、真实历史量加假设委托的有限重建、合成扫描压力明确分档且统计分离；只签三类数据区分，不混为真实生产战绩。
 
-可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-strategy-project.js](../../../src/core/unified-strategy-project.js)；[research-workspace-store.js](../../../src/core/research-workspace-store.js)；[unified-strategy-project.js](../../../scripts/unified-strategy-project.js)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
+可复用资产：[native-strategy-experiment.js](../../../src/core/native-strategy-experiment.js)；[unified-strategy-project.js](../../../src/core/unified-strategy-project.js)；[research-workspace-store.js](../../../src/core/research-workspace-store.js)；[unified-strategy-project.js](../../../scripts/unified-strategy-project.js)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)；[coverage-expansion-20261212.json](coverage-expansion-20261212.json)；[automatic-five-20261212.json](automatic-five-20261212.json)；[notification-flood-baseline.json](notification-flood-baseline.json)；[notification-flood-run-receipt.json](notification-flood-run-receipt.json)；[capacity-result.json](capacity-result.json)；[scan-pressure-baseline-summary.json](scan-pressure-baseline-summary.json)。
 
 本项证据索引：E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA。
 
@@ -688,7 +688,7 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：原T+1/跌停拒卖/停牌保仓/容量已有规则CI。
+工程：原T+1/跌停拒卖/停牌保仓/容量已有规则CI；本批只依原文字继承验收12.c，保留未知和研究失败，不附加其他编号前提。。
 
 实验：未做真实千股连跌停；费用极端假设native保仓已有一例。
 
@@ -700,7 +700,7 @@
 
 - `12.a` 研究大量跌停、连续跌停、成交不足、无法合理退出。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
 - `12.b` 模拟收益考虑真实可成交性。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
-- `12.c` 不得假设跌停价可自由卖出。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
+- `12.c` 不得假设跌停价可自由卖出。**已验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：准确e10原CI及固定源码断言开盘跌停卖出受阻，后来反弹不补造开盘卖出、至下一session才成交。已满足不得自由卖出规则，无需附加12.a千股场景条件。
 
 可复用资产：[historical-validation.js](../../../src/core/historical-validation.js)；[research-v2-position-ledger-backtest.js](../../../src/strategy/research-v2-position-ledger-backtest.js)；[execution-risk.js](../../../src/core/execution-risk.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[historical-session.js](../../../src/strategy/historical-session.js)；[execution-rules-inherited.py](execution-rules-inherited.py)；[execution-rules-inherited.json](execution-rules-inherited.json)；[execution-rules-inherited.md](execution-rules-inherited.md)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
@@ -716,7 +716,7 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：原涨停买不进方向与特殊无涨幅日拒绝已有规则CI。
+工程：原涨停买不进方向与特殊无涨幅日拒绝已有规则CI；本批只依原文字继承验收13.b，保留未知和研究失败，不附加其他编号前提。。
 
 实验：未做真实千股排队/正式策略集中命中。
 
@@ -727,7 +727,7 @@
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
 - `13.a` 研究普涨、大量同时命中、涨停排队和买不进。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
-- `13.b` 不可成交涨停价不得记虚假收益。**未逐条件验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
+- `13.b` 不可成交涨停价不得记虚假收益。**已验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：准确e10原CI涨停开盘买入fills为0、盘中解锁不补造开盘成交并保留受阻记录；未记不可成交买入的虚假收益，不代真实排队成交认证。
 
 可复用资产：[historical-validation.js](../../../src/core/historical-validation.js)；[research-v2-position-ledger-backtest.js](../../../src/strategy/research-v2-position-ledger-backtest.js)；[execution-risk.js](../../../src/core/execution-risk.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[historical-session.js](../../../src/strategy/historical-session.js)；[execution-rules-inherited.py](execution-rules-inherited.py)；[execution-rules-inherited.json](execution-rules-inherited.json)；[execution-rules-inherited.md](execution-rules-inherited.md)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)。
 
@@ -946,7 +946,7 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：直接复用六原日线谓词/默认门槛，early fresh/closed入口资格不足保留不可评；未改正式策略或新建检测器。
+工程：直接复用六原日线谓词/默认门槛，early fresh/closed入口资格不足保留不可评；未改正式策略或新建检测器；本批只依原文字继承验收22.a，保留未知和研究失败，不附加其他编号前提。。
 
 实验：原120归档逐前缀720状态已运行；Node0/独立Fraction1：11/18射击之星1状态＋38传播差异保留，其他5谓词未报差异；已给中文数值边界解释，未调阈值/重跑。
 
@@ -954,10 +954,10 @@
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
-- `22.a` 研究量价结构。**有限日线研究已运行但保独立边界失败；整条件未验收**。证据：E-RISK-PATTERN-REVIEW；边界：。
+- `22.a` 研究量价结构。**已验收**。证据：E-RISK-PATTERN-REVIEW；边界：同500根真实日线固定量比/过峰等反事实共2000判断/100分组，价量门槛变化及后续价格分布已实际研究。第四变体1谓词+64传播差异作为失败成果保留，不称整体独验通过，不以假设未获支持否认研究已执行。
 - `22.b` 区分弱反弹、趋势修复、风险释放和真实反转。**有限日线研究已运行但保独立边界失败；整条件未验收**。证据：E-RISK-PATTERN-REVIEW；边界：。
 
-可复用资产：[observed-market-regime.js](../../../src/core/observed-market-regime.js)；[market-regime.js](../../../src/core/market-regime.js)；[market-mechanism-risk.js](../../../src/core/market-mechanism-risk.js)；[sector-h5-market-regime-stress.js](../../../src/core/sector-h5-market-regime-stress.js)；[risk-pattern-window-baseline-independent-run.json](risk-pattern-window-baseline-independent-run.json)；[risk-pattern-window-baseline-independent.json](risk-pattern-window-baseline-independent.json)；[risk-pattern-window-baseline-independent.stderr.log](risk-pattern-window-baseline-independent.stderr.log)；[risk-pattern-window-baseline-independent.stdout.log](risk-pattern-window-baseline-independent.stdout.log)；[risk-pattern-window-baseline-plan.json](risk-pattern-window-baseline-plan.json)；[risk-pattern-window-baseline-result.json](risk-pattern-window-baseline-result.json)；[risk-pattern-window-baseline-run-receipt.json](risk-pattern-window-baseline-run-receipt.json)；[risk-pattern-window-baseline.md](risk-pattern-window-baseline.md)；[risk-pattern-window-baseline.stderr.log](risk-pattern-window-baseline.stderr.log)；[risk-pattern-window-baseline.stdout.log](risk-pattern-window-baseline.stdout.log)；[risk-pattern-window-boundary-review.json](risk-pattern-window-boundary-review.json)；[risk-pattern-window-preflight-v0.py.gz](risk-pattern-window-preflight-v0.py.gz)；[risk-pattern-window-preflight.json](risk-pattern-window-preflight.json)；[risk-pattern-window-review-verification.json](risk-pattern-window-review-verification.json)；[risk-pattern-window-review.md](risk-pattern-window-review.md)；[risk-pattern-window.cjs](risk-pattern-window.cjs)；[risk-pattern-window.py](risk-pattern-window.py)。
+可复用资产：[observed-market-regime.js](../../../src/core/observed-market-regime.js)；[market-regime.js](../../../src/core/market-regime.js)；[market-mechanism-risk.js](../../../src/core/market-mechanism-risk.js)；[sector-h5-market-regime-stress.js](../../../src/core/sector-h5-market-regime-stress.js)；[risk-pattern-window-baseline-independent-run.json](risk-pattern-window-baseline-independent-run.json)；[risk-pattern-window-baseline-independent.json](risk-pattern-window-baseline-independent.json)；[risk-pattern-window-baseline-independent.stderr.log](risk-pattern-window-baseline-independent.stderr.log)；[risk-pattern-window-baseline-independent.stdout.log](risk-pattern-window-baseline-independent.stdout.log)；[risk-pattern-window-baseline-plan.json](risk-pattern-window-baseline-plan.json)；[risk-pattern-window-baseline-result.json](risk-pattern-window-baseline-result.json)；[risk-pattern-window-baseline-run-receipt.json](risk-pattern-window-baseline-run-receipt.json)；[risk-pattern-window-baseline.md](risk-pattern-window-baseline.md)；[risk-pattern-window-baseline.stderr.log](risk-pattern-window-baseline.stderr.log)；[risk-pattern-window-baseline.stdout.log](risk-pattern-window-baseline.stdout.log)；[risk-pattern-window-boundary-review.json](risk-pattern-window-boundary-review.json)；[risk-pattern-window-preflight-v0.py.gz](risk-pattern-window-preflight-v0.py.gz)；[risk-pattern-window-preflight.json](risk-pattern-window-preflight.json)；[risk-pattern-window-review-verification.json](risk-pattern-window-review-verification.json)；[risk-pattern-window-review.md](risk-pattern-window-review.md)；[risk-pattern-window.cjs](risk-pattern-window.cjs)；[risk-pattern-window.py](risk-pattern-window.py)；[ablation500-20261212.json](ablation500-20261212.json)；[ablation500-20261212-independent.json](ablation500-20261212-independent.json)；[ablation500-20261212-publication.json](ablation500-20261212-publication.json)。
 
 本项证据索引：E-DATA、E-RISK-PATTERN-REVIEW。
 
@@ -2367,7 +2367,7 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎。
+工程：已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎；本批只依原文字继承验收69.a,69.b,69.c,69.d,69.e，保留未知和研究失败，不附加其他编号前提。。
 
 实验：复用原注入时钟倒退/跨北京日界、4TZ标签、合成跨年/闭市日历热更与复盘目标修订控制；不改系统时钟或冒真实节日日历；另4固定ambient Date/TZ合成组合4/4同显式NOW golden，不更改OS或父时钟；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果；本轮接续：私有原owner后续知识34条件3pass/4fail/27unknown，原链2/新进程有效1/opposition4、早decision0/排晚1、训练0；2026日历228对齐/33future/6unknown，非正式cohort成熟；watch自然3+次计算0。；本后批限定SSE单股500日期已对齐，原归档1/周期106周24月、独立2331零差异；历史名册/成交额仍500未知，自动投影pending，不签整项。
 
@@ -2375,11 +2375,11 @@
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
-- `69.a` 研究时钟漂移。**本批局部实验/边界已实证；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT、E-AMBIENT-RESULT、E-AMBIENT-RUN、E-AMBIENT-REPORT、E-AMBIENT-VERIFICATION；边界：复用4×100显式NOW下ambient Date/TZ变化方法验证；没有改OS时钟，也不是所有扫描/时区或真实日期阶段覆盖。
-- `69.b` 研究跨日。**本批局部实验/边界已实证；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT、E-AMBIENT-RESULT、E-AMBIENT-RUN、E-AMBIENT-REPORT、E-AMBIENT-VERIFICATION；边界：复用4×100显式NOW下ambient Date/TZ变化方法验证；没有改OS时钟，也不是所有扫描/时区或真实日期阶段覆盖。
-- `69.c` 研究跨年。**已有准确CI局部控制已继承；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-31对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
-- `69.d` 研究节假日。**已有准确CI局部控制已继承；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-31对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
-- `69.e` 研究休市。**已有准确CI局部控制已继承；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-31对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
+- `69.a` 研究时钟漂移。**已验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT、E-AMBIENT-RESULT、E-AMBIENT-RUN、E-AMBIENT-REPORT、E-AMBIENT-VERIFICATION；边界：原control38注入分页时钟回拨一分钟被拒绝、不产混合快照；另有原ambient四组合结果。完成漂移研究，未改OS时钟、不代全业务故障结果。
+- `69.b` 研究跨日。**已验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT、E-AMBIENT-RESULT、E-AMBIENT-RUN、E-AMBIENT-REPORT、E-AMBIENT-VERIFICATION；边界：原control36–40覆盖UTC16:00北京日界、四TZ一致、跨北京午夜分页拒绝及冻结钟正向；完成跨日研究，不额外要求全部业务时段。
+- `69.c` 研究跨年。**已验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原control31在2026到2027仅显式日历扩展后推进，覆盖外未知；完成跨年行为研究，不造未来行情或认证2027真实日历。
+- `69.d` 研究节假日。**已验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原control31明确合成日历关闭1月1–3日，至1月4日开市才推进，未覆盖不推断；签节假日闭市行为研究，不冒真实交易所2027假期。
+- `69.e` 研究休市。**已验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原control31跳过显式闭市日期、仅开市日推进，未知覆盖不补日期；完成休市行为研究，不代签所有交易阶段或错扫/旧信号恢复验证。
 - `69.f` 研究交易阶段切换错误。**未逐条件验收**。
 - `69.g` 避免错误扫描。**本批局部实验/边界已实证；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT、E-AMBIENT-RESULT、E-AMBIENT-RUN、E-AMBIENT-REPORT、E-AMBIENT-VERIFICATION；边界：复用4×100显式NOW下ambient Date/TZ变化方法验证；没有改OS时钟，也不是所有扫描/时区或真实日期阶段覆盖。
 - `69.h` 避免错误复盘。**已有准确CI局部控制已继承；整条件未验收**。证据：E-INHERITED-CONTROLS、E-INHERITED-CONTROLS-REPORT；边界：原继承包control-05、control-30、control-31、control-32、control-33、control-34、control-35对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。
@@ -2837,7 +2837,7 @@
 
 guarded结果体指纹：`02cf5c3bb83cac37114ebff8bc0c82a00e8a772680d70fd79733c52889e829fa`；旧结果体指纹：`3cc12d56c79de25ded44c1bf2e6bffe475d7296d6311246b8d215ff15bf7a44d`。旧脚本压缩归档、旧结果/回执与新脚本修复说明均绑定hash；本检查只核对已保存证据，不重跑场景。
 
-当前已签认明确子条件共129个；具体条件、整项和精确边界见原80表。全部452条件保留。正式策略集中触发、任务积压、旧快照过期和全系统回归场景覆盖仍需补证。
+当前已签认明确子条件共144个；具体条件、整项和精确边界见原80表。全部452条件保留。正式策略集中触发、任务积压、旧快照过期和全系统回归场景覆盖仍需补证。
 
 ## 两指数与单股的限定日线描述
 

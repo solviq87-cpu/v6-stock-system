@@ -1,0 +1,453 @@
+{
+  "schemaVersion": 1,
+  "originalItems": 80,
+  "originalConditions": 452,
+  "reviewedAt": "2026-12-12T12:19:20.849059+00:00",
+  "requirementsFingerprint": "3d0c6dea7ca50f5d4fa55247e8ea9694821eef5d4e430fce6cc3155ba4dc93d9",
+  "parentAuditSha256": "7ac903c6c254ddb4fbb028e7a2cc08fb8b37e1545809d6e029e981645acb429c",
+  "preservedAcceptedConditionIds": [
+    "01.a",
+    "01.b",
+    "01.c",
+    "01.d",
+    "01.e",
+    "01.f",
+    "01.g",
+    "01.h",
+    "01.i",
+    "01.j",
+    "01.k",
+    "01.l",
+    "01.m",
+    "01.n",
+    "01.o",
+    "01.p",
+    "02.a",
+    "02.b",
+    "02.c",
+    "02.d",
+    "02.e",
+    "02.f",
+    "02.g",
+    "02.h",
+    "07.a",
+    "07.b",
+    "07.c",
+    "07.d",
+    "08.a",
+    "08.b",
+    "08.c",
+    "08.d",
+    "08.e",
+    "08.f",
+    "08.g",
+    "36.a",
+    "36.b",
+    "36.c",
+    "36.e",
+    "36.f",
+    "41.e",
+    "41.f",
+    "43.g",
+    "46.a",
+    "46.b",
+    "46.c",
+    "46.d",
+    "46.e",
+    "48.a",
+    "48.f",
+    "49.i",
+    "51.e",
+    "51.g",
+    "51.h",
+    "52.a",
+    "52.b",
+    "52.c",
+    "52.d",
+    "52.e",
+    "52.f",
+    "55.a",
+    "55.b",
+    "55.d",
+    "55.e",
+    "55.f",
+    "55.g",
+    "60.a",
+    "61.a",
+    "61.b",
+    "61.d",
+    "61.e",
+    "62.b",
+    "62.c",
+    "62.d",
+    "62.e",
+    "62.g",
+    "64.a",
+    "64.b",
+    "64.c",
+    "64.d",
+    "64.f",
+    "65.b",
+    "65.c",
+    "65.e",
+    "67.a",
+    "67.b",
+    "67.c",
+    "67.d",
+    "67.e",
+    "67.f",
+    "67.g",
+    "68.a",
+    "68.b",
+    "68.c",
+    "68.d",
+    "68.e",
+    "68.f",
+    "70.c",
+    "72.c",
+    "72.e",
+    "73.a",
+    "73.b",
+    "75.a",
+    "75.b",
+    "75.c",
+    "75.d",
+    "75.e",
+    "75.f",
+    "76.a",
+    "76.b",
+    "76.c",
+    "76.e",
+    "76.f",
+    "76.g",
+    "76.h",
+    "76.i",
+    "76.j",
+    "77.a",
+    "77.b",
+    "77.c",
+    "77.d",
+    "78.a",
+    "78.b",
+    "78.c",
+    "78.d",
+    "78.e",
+    "78.f",
+    "78.g",
+    "78.h"
+  ],
+  "preservedWholeItemIds": [
+    1,
+    2,
+    8,
+    46,
+    52,
+    67,
+    73,
+    75,
+    77,
+    78
+  ],
+  "newConditions": [
+    {
+      "id": "05.a",
+      "requirement": "建立历史行情时点快照",
+      "evidence": [
+        "E-RESUME-INTAKE",
+        "E-RESUME-EVIDENCE"
+      ],
+      "proofLimit": "原队列实际5原件/5投影/2500日线，绑定dataset、逐股seriesHead及projectionHash；历史行情快照已经建立，收件时间不冒历史当天已知。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/automatic-five-20261212.json"
+      ]
+    },
+    {
+      "id": "05.g",
+      "requirement": "记录首次可知时间",
+      "evidence": [
+        "E-RESUME-INTAKE",
+        "E-RESUME-EVIDENCE"
+      ],
+      "proofLimit": "4新原件逐股保留实际retrievedAt、原回包/回执hash，旧600000复用；首次可知时间按真实取得记录，不回填历史交易日。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/coverage-expansion-20261212.json"
+      ]
+    },
+    {
+      "id": "05.i",
+      "requirement": "记录来源",
+      "evidence": [
+        "E-RESUME-INTAKE",
+        "E-RESUME-EVIDENCE"
+      ],
+      "proofLimit": "逐股Tencent来源、原回包hash、回执hash及实际请求结果已经记录；本条只验来源记录，不外推供应商真实性认证。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/coverage-expansion-20261212.json"
+      ]
+    },
+    {
+      "id": "05.j",
+      "requirement": "记录完整性",
+      "evidence": [
+        "E-NATIVE-CLOCK-AUDIT",
+        "E-NATIVE-CLOCK-RUN",
+        "E-NATIVE-CLOCK-HANDOFF",
+        "E-NATIVE-CLOCK-REPORT"
+      ],
+      "proofLimit": "明确记录每股500身份未知/成交额缺失、500日期对齐及缺价0、106完整周/24完整月、首知前不可用；记录完整性与缺口，不把未知改成完整。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/automatic-five-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/calendar500-20261212.json"
+      ]
+    },
+    {
+      "id": "06.b",
+      "requirement": "重演数据校验",
+      "evidence": [
+        "E-RESUME-INTAKE",
+        "E-RESUME-OPS-CONTROL"
+      ],
+      "proofLimit": "4新原件完成原适配器验证，实际归档/投影及原ops确定性重放通过，完成数据校验重演；不把其他链路未齐变成此条件附加前提。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/coverage-expansion-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/automatic-five-20261212.json"
+      ]
+    },
+    {
+      "id": "06.h",
+      "requirement": "只重演模拟通知，不真实外发",
+      "evidence": [
+        "E-FLOOD",
+        "E-FLOOD-RUN"
+      ],
+      "proofLimit": "原createQueue五情景实际执行，内存sink/虚拟钟/内核拒外连且canNotify=false；只重演模拟通知、真实外发0，不借模拟接受证明真实飞书送达。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-run-receipt.json"
+      ]
+    },
+    {
+      "id": "06.l",
+      "requirement": "区分真实历史数据、历史重建数据、人工构造数据",
+      "evidence": [
+        "E-CAPACITY-RESULT",
+        "E-SCAN-SUMMARY",
+        "E-RUNBOOK"
+      ],
+      "proofLimit": "真实归档与收件后研究、真实历史量加假设委托的有限重建、合成扫描压力明确分档且统计分离；只签三类数据区分，不混为真实生产战绩。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/automatic-five-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-summary.json"
+      ]
+    },
+    {
+      "id": "12.c",
+      "requirement": "不得假设跌停价可自由卖出",
+      "evidence": [
+        "E-EXECUTION-RULES-REPORT",
+        "E-EXECUTION-RULES-EVIDENCE"
+      ],
+      "proofLimit": "准确e10原CI及固定源码断言开盘跌停卖出受阻，后来反弹不补造开盘卖出、至下一session才成交。已满足不得自由卖出规则，无需附加12.a千股场景条件。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.json"
+      ]
+    },
+    {
+      "id": "13.b",
+      "requirement": "不可成交涨停价不得记虚假收益",
+      "evidence": [
+        "E-EXECUTION-RULES-REPORT",
+        "E-EXECUTION-RULES-EVIDENCE"
+      ],
+      "proofLimit": "准确e10原CI涨停开盘买入fills为0、盘中解锁不补造开盘成交并保留受阻记录；未记不可成交买入的虚假收益，不代真实排队成交认证。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.json"
+      ]
+    },
+    {
+      "id": "22.a",
+      "requirement": "研究量价结构",
+      "evidence": [
+        "E-RISK-PATTERN-REVIEW"
+      ],
+      "proofLimit": "同500根真实日线固定量比/过峰等反事实共2000判断/100分组，价量门槛变化及后续价格分布已实际研究。第四变体1谓词+64传播差异作为失败成果保留，不称整体独验通过，不以假设未获支持否认研究已执行。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212-publication.json"
+      ]
+    },
+    {
+      "id": "69.a",
+      "requirement": "研究时钟漂移",
+      "evidence": [
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT",
+        "E-AMBIENT-RESULT",
+        "E-AMBIENT-RUN",
+        "E-AMBIENT-REPORT",
+        "E-AMBIENT-VERIFICATION"
+      ],
+      "proofLimit": "原control38注入分页时钟回拨一分钟被拒绝、不产混合快照；另有原ambient四组合结果。完成漂移研究，未改OS时钟、不代全业务故障结果。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json"
+      ]
+    },
+    {
+      "id": "69.b",
+      "requirement": "研究跨日",
+      "evidence": [
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT",
+        "E-AMBIENT-RESULT",
+        "E-AMBIENT-RUN",
+        "E-AMBIENT-REPORT",
+        "E-AMBIENT-VERIFICATION"
+      ],
+      "proofLimit": "原control36–40覆盖UTC16:00北京日界、四TZ一致、跨北京午夜分页拒绝及冻结钟正向；完成跨日研究，不额外要求全部业务时段。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json"
+      ]
+    },
+    {
+      "id": "69.c",
+      "requirement": "研究跨年",
+      "evidence": [
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT"
+      ],
+      "proofLimit": "原control31在2026到2027仅显式日历扩展后推进，覆盖外未知；完成跨年行为研究，不造未来行情或认证2027真实日历。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json"
+      ]
+    },
+    {
+      "id": "69.d",
+      "requirement": "研究节假日",
+      "evidence": [
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT"
+      ],
+      "proofLimit": "原control31明确合成日历关闭1月1–3日，至1月4日开市才推进，未覆盖不推断；签节假日闭市行为研究，不冒真实交易所2027假期。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json"
+      ]
+    },
+    {
+      "id": "69.e",
+      "requirement": "研究休市",
+      "evidence": [
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT"
+      ],
+      "proofLimit": "原control31跳过显式闭市日期、仅开市日推进，未知覆盖不补日期；完成休市行为研究，不代签所有交易阶段或错扫/旧信号恢复验证。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json"
+      ]
+    }
+  ],
+  "acceptedConditionsAfter": 144,
+  "wholeItemsAfter": [
+    1,
+    2,
+    8,
+    46,
+    52,
+    67,
+    73,
+    75,
+    77,
+    78
+  ],
+  "retainedIncomplete": [
+    {
+      "id": "04.a",
+      "remainingCondition": "目标历史全市场名册缺失，不用今天名单冒充。"
+    },
+    {
+      "id": "15.a",
+      "remainingCondition": "实际盘中指数快速下跌过程缺对应时序资料。"
+    },
+    {
+      "id": "07.e",
+      "remainingCondition": "所指环境中断的长实验状态保全仍缺直接证明。"
+    }
+  ],
+  "basis": "第二批15条按各自原文继承有效证据；不附加其他编号条件、不改变原安全规则。",
+  "newTestsOrExperiments": 0,
+  "newMarketComputations": 0,
+  "previousAuditsRewritten": false,
+  "bindings": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/automatic-five-20261212.json",
+      "bytes": 5116,
+      "sha256": "a1c935766c809fd01b1b88e3fb75ed233b6e6007bb59f527c20a39f480573f62"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/coverage-expansion-20261212.json",
+      "bytes": 4944,
+      "sha256": "ec8f7b4bbd5b00e58cb272f96fc2a215c6496e3299eb3675048f9fc51ab40143"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/calendar500-20261212.json",
+      "bytes": 7216,
+      "sha256": "f147dcafce7691b3147b3f0582426c62364c46e6594bdedcebdebf64b6524b18"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json",
+      "bytes": 129530,
+      "sha256": "7bdaeeae2b3ed80b0a44662aa7963e64562e71ac219cbbc66b691216cf4cc20a"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood-run-receipt.json",
+      "bytes": 2099,
+      "sha256": "dbbbf2ad362958658eacdb7518ebdaa3b64c956efc817405e3926b3c51d614b1"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+      "bytes": 30750,
+      "sha256": "a19f7c94f5778d84bf744136e4c0d43d0350b14cf4ccda6027fb3dc14eb4e59f"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-summary.json",
+      "bytes": 6111,
+      "sha256": "72b763a953b9564f3d4c5aadf43a9035338d40c715e4419eac4239111d838f1e"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.json",
+      "bytes": 69759,
+      "sha256": "0a14d990dadff7db95746866cf601f0c27ee209f03ab1b359ade103160c46ec2"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212.json",
+      "bytes": 618147,
+      "sha256": "6a86d5eb1611849366bcf48494462b2f211b4dccb3823a9f2aca2666198efce8"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212-independent.json",
+      "bytes": 9828,
+      "sha256": "3e23badddf57afd9d4695c00367d42a0397a3cc9d818464a50f6d3b8a38ddfec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212-publication.json",
+      "bytes": 775,
+      "sha256": "75f6f6fbaed5a5ea0a8cb9f54b67adae5f5abe4ed1cf368aa9993d3a42e29e4e"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+      "bytes": 73419,
+      "sha256": "cfe4b82afdf63faf86f0eb1a7699a92f5ef35b06ea6f6caad5c9eb664d3b1649"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
+      "bytes": 14875,
+      "sha256": "369e112b17742f806d14618a05991c58ed237efb88631d23acde99b4d8084906"
+    }
+  ]
+}

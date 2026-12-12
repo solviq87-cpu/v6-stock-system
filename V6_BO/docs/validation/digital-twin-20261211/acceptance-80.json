@@ -1851,7 +1851,7 @@
       "title": "历史数据快照",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "原C#1028已修native bar显式质量/完整性及未收到修订准入，11d1108a进入已接受dev；保留EOD/legacy/gap/独立通道；其余历史快照工程仍按原范围核实",
+      "engineeringStatus": "原C#1028已修native bar显式质量/完整性及未收到修订准入，11d1108a进入已接受dev；保留EOD/legacy/gap/独立通道；其余历史快照工程仍按原范围核实；本批只依原文字继承验收05.a,05.g,05.i,05.j，保留未知和研究失败，不附加其他编号前提。",
       "experimentStatus": "原DTL9控制/5反例及原结果完整保留；继承原C受影响43/43及末2/2，不相加冒新45组或重跑原审计；不代全市场历史快照；后续同一真实500原件取2026日历内228根，原盘点48周/11月、原多周期日↑周↓月↑，481独立比较0不符；历史12-11收盘截点四周期未知。单股后收件描述，非全市场/收益/独立增量价值。；本后批限定SSE单股500日期已对齐，原归档1/周期106周24月、独立2331零差异；历史名册/成交额仍500未知，自动投影pending，不签整项",
       "dataStatus": {
         "status": "已有局部证据；完整目标缺少历史板块/资金/财报/事件时点正文及修订版本",
@@ -1976,8 +1976,12 @@
         {
           "id": "05.a",
           "requirement": "建立历史行情时点快照",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-RESUME-INTAKE",
+            "E-RESUME-EVIDENCE"
+          ],
+          "proofLimit": "原队列实际5原件/5投影/2500日线，绑定dataset、逐股seriesHead及projectionHash；历史行情快照已经建立，收件时间不冒历史当天已知。"
         },
         {
           "id": "05.b",
@@ -2012,8 +2016,12 @@
         {
           "id": "05.g",
           "requirement": "记录首次可知时间",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-RESUME-INTAKE",
+            "E-RESUME-EVIDENCE"
+          ],
+          "proofLimit": "4新原件逐股保留实际retrievedAt、原回包/回执hash，旧600000复用；首次可知时间按真实取得记录，不回填历史交易日。"
         },
         {
           "id": "05.h",
@@ -2030,20 +2038,24 @@
         {
           "id": "05.i",
           "requirement": "记录来源",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-RESUME-INTAKE",
+            "E-RESUME-EVIDENCE"
+          ],
+          "proofLimit": "逐股Tencent来源、原回包hash、回执hash及实际请求结果已经记录；本条只验来源记录，不外推供应商真实性认证。"
         },
         {
           "id": "05.j",
           "requirement": "记录完整性",
-          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-NATIVE-CLOCK-AUDIT",
             "E-NATIVE-CLOCK-RUN",
             "E-NATIVE-CLOCK-HANDOFF",
             "E-NATIVE-CLOCK-REPORT"
           ],
-          "proofLimit": "native9控制中5反例仍进完整prefix/次日缺应有gap，原代码尚未修复；只有显式closed控制和合法夜间收件正对照通过，不签完整时点防漏。"
+          "proofLimit": "明确记录每股500身份未知/成交额缺失、500日期对齐及缺价0、106完整周/24完整月、首知前不可用；记录完整性与缺口，不把未知改成完整。"
         },
         {
           "id": "05.k",
@@ -2104,7 +2116,7 @@
       "title": "全业务链路回放",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "统一project和六链/工作台部件已存在且有局部CI，不等全部接线",
+      "engineeringStatus": "统一project和六链/工作台部件已存在且有局部CI，不等全部接线；本批只依原文字继承验收06.b,06.h,06.l，保留未知和研究失败，不附加其他编号前提。",
       "experimentStatus": "原档workspace回放/知识片段已跑；采集至学习全链未证",
       "dataStatus": {
         "status": "已有局部证据；完整目标缺少同一实验身份贯通12环节的实际回执",
@@ -2122,7 +2134,13 @@
         "V6_BO/src/core/research-workspace-store.js",
         "V6_BO/scripts/unified-strategy-project.js",
         "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.json",
-        "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md"
+        "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md",
+        "V6_BO/docs/validation/digital-twin-20261211/coverage-expansion-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/automatic-five-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json",
+        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-summary.json"
       ],
       "evidence": [
         "E-REMAINING-AUDIT",
@@ -2143,8 +2161,12 @@
         {
           "id": "06.b",
           "requirement": "重演数据校验",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-RESUME-INTAKE",
+            "E-RESUME-OPS-CONTROL"
+          ],
+          "proofLimit": "4新原件完成原适配器验证，实际归档/投影及原ops确定性重放通过，完成数据校验重演；不把其他链路未齐变成此条件附加前提。"
         },
         {
           "id": "06.c",
@@ -2179,8 +2201,12 @@
         {
           "id": "06.h",
           "requirement": "只重演模拟通知，不真实外发",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-FLOOD",
+            "E-FLOOD-RUN"
+          ],
+          "proofLimit": "原createQueue五情景实际执行，内存sink/虚拟钟/内核拒外连且canNotify=false；只重演模拟通知、真实外发0，不借模拟接受证明真实飞书送达。"
         },
         {
           "id": "06.i",
@@ -2203,8 +2229,13 @@
         {
           "id": "06.l",
           "requirement": "区分真实历史数据、历史重建数据、人工构造数据",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-CAPACITY-RESULT",
+            "E-SCAN-SUMMARY",
+            "E-RUNBOOK"
+          ],
+          "proofLimit": "真实归档与收件后研究、真实历史量加假设委托的有限重建、合成扫描压力明确分档且统计分离；只签三类数据区分，不混为真实生产战绩。"
         }
       ],
       "wholeItemAccepted": false,
@@ -3110,7 +3141,7 @@
       "title": "千股跌停及流动性枯竭",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "原T+1/跌停拒卖/停牌保仓/容量已有规则CI",
+      "engineeringStatus": "原T+1/跌停拒卖/停牌保仓/容量已有规则CI；本批只依原文字继承验收12.c，保留未知和研究失败，不附加其他编号前提。",
       "experimentStatus": "未做真实千股连跌停；费用极端假设native保仓已有一例",
       "dataStatus": {
         "status": "已有局部证据；完整目标缺少千股限价/状态/连续锁板历史与盘口成交条件",
@@ -3169,12 +3200,12 @@
         {
           "id": "12.c",
           "requirement": "不得假设跌停价可自由卖出",
-          "verification": "未逐条件验收",
+          "verification": "已验收",
           "evidence": [
             "E-EXECUTION-RULES-REPORT",
             "E-EXECUTION-RULES-EVIDENCE"
           ],
-          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
+          "proofLimit": "准确e10原CI及固定源码断言开盘跌停卖出受阻，后来反弹不补造开盘卖出、至下一session才成交。已满足不得自由卖出规则，无需附加12.a千股场景条件。"
         }
       ],
       "wholeItemAccepted": false,
@@ -3186,7 +3217,7 @@
       "title": "千股涨停及极端普涨",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "原涨停买不进方向与特殊无涨幅日拒绝已有规则CI",
+      "engineeringStatus": "原涨停买不进方向与特殊无涨幅日拒绝已有规则CI；本批只依原文字继承验收13.b，保留未知和研究失败，不附加其他编号前提。",
       "experimentStatus": "未做真实千股排队/正式策略集中命中",
       "dataStatus": {
         "status": "已有局部证据；完整目标缺少千股涨停名单、逐日制度及买入排队/份额证据",
@@ -3235,12 +3266,12 @@
         {
           "id": "13.b",
           "requirement": "不可成交涨停价不得记虚假收益",
-          "verification": "未逐条件验收",
+          "verification": "已验收",
           "evidence": [
             "E-EXECUTION-RULES-REPORT",
             "E-EXECUTION-RULES-EVIDENCE"
           ],
-          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
+          "proofLimit": "准确e10原CI涨停开盘买入fills为0、盘中解锁不补造开盘成交并保留受阻记录；未记不可成交买入的虚假收益，不代真实排队成交认证。"
         }
       ],
       "wholeItemAccepted": false,
@@ -3707,7 +3738,7 @@
       "title": "缩量反弹与放量暴跌",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "直接复用六原日线谓词/默认门槛，early fresh/closed入口资格不足保留不可评；未改正式策略或新建检测器",
+      "engineeringStatus": "直接复用六原日线谓词/默认门槛，early fresh/closed入口资格不足保留不可评；未改正式策略或新建检测器；本批只依原文字继承验收22.a，保留未知和研究失败，不附加其他编号前提。",
       "experimentStatus": "原120归档逐前缀720状态已运行；Node0/独立Fraction1：11/18射击之星1状态＋38传播差异保留，其他5谓词未报差异；已给中文数值边界解释，未调阈值/重跑",
       "dataStatus": {
         "status": "单股OHLCV及旧五期标签可用；竞价/分钟/资金/历史限幅身份不足",
@@ -3737,7 +3768,10 @@
         "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review-verification.json",
         "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review.md",
         "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.cjs",
-        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.py"
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.py",
+        "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212-publication.json"
       ],
       "evidence": [
         "E-DATA",
@@ -3752,10 +3786,11 @@
         {
           "id": "22.a",
           "requirement": "研究量价结构",
-          "verification": "有限日线研究已运行但保独立边界失败；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-RISK-PATTERN-REVIEW"
-          ]
+          ],
+          "proofLimit": "同500根真实日线固定量比/过峰等反事实共2000判断/100分组，价量门槛变化及后续价格分布已实际研究。第四变体1谓词+64传播差异作为失败成果保留，不称整体独验通过，不以假设未获支持否认研究已执行。"
         },
         {
           "id": "22.b",
@@ -9051,7 +9086,7 @@
       "title": "时间及交易日历异常",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎；本批只依原文字继承验收69.a,69.b,69.c,69.d,69.e，保留未知和研究失败，不附加其他编号前提。",
       "experimentStatus": "复用原注入时钟倒退/跨北京日界、4TZ标签、合成跨年/闭市日历热更与复盘目标修订控制；不改系统时钟或冒真实节日日历；另4固定ambient Date/TZ合成组合4/4同显式NOW golden，不更改OS或父时钟；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果；本轮接续：私有原owner后续知识34条件3pass/4fail/27unknown，原链2/新进程有效1/opposition4、早decision0/排晚1、训练0；2026日历228对齐/33future/6unknown，非正式cohort成熟；watch自然3+次计算0。；本后批限定SSE单股500日期已对齐，原归档1/周期106周24月、独立2331零差异；历史名册/成交额仍500未知，自动投影pending，不签整项",
       "dataStatus": {
         "status": "对应既有合成日历/时钟控制已绑定",
@@ -9172,7 +9207,7 @@
         {
           "id": "69.a",
           "requirement": "研究时钟漂移",
-          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-INHERITED-CONTROLS",
             "E-INHERITED-CONTROLS-REPORT",
@@ -9181,12 +9216,12 @@
             "E-AMBIENT-REPORT",
             "E-AMBIENT-VERIFICATION"
           ],
-          "proofLimit": "复用4×100显式NOW下ambient Date/TZ变化方法验证；没有改OS时钟，也不是所有扫描/时区或真实日期阶段覆盖。"
+          "proofLimit": "原control38注入分页时钟回拨一分钟被拒绝、不产混合快照；另有原ambient四组合结果。完成漂移研究，未改OS时钟、不代全业务故障结果。"
         },
         {
           "id": "69.b",
           "requirement": "研究跨日",
-          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-INHERITED-CONTROLS",
             "E-INHERITED-CONTROLS-REPORT",
@@ -9195,37 +9230,37 @@
             "E-AMBIENT-REPORT",
             "E-AMBIENT-VERIFICATION"
           ],
-          "proofLimit": "复用4×100显式NOW下ambient Date/TZ变化方法验证；没有改OS时钟，也不是所有扫描/时区或真实日期阶段覆盖。"
+          "proofLimit": "原control36–40覆盖UTC16:00北京日界、四TZ一致、跨北京午夜分页拒绝及冻结钟正向；完成跨日研究，不额外要求全部业务时段。"
         },
         {
           "id": "69.c",
           "requirement": "研究跨年",
-          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-INHERITED-CONTROLS",
             "E-INHERITED-CONTROLS-REPORT"
           ],
-          "proofLimit": "原继承包control-31对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
+          "proofLimit": "原control31在2026到2027仅显式日历扩展后推进，覆盖外未知；完成跨年行为研究，不造未来行情或认证2027真实日历。"
         },
         {
           "id": "69.d",
           "requirement": "研究节假日",
-          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-INHERITED-CONTROLS",
             "E-INHERITED-CONTROLS-REPORT"
           ],
-          "proofLimit": "原继承包control-31对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
+          "proofLimit": "原control31明确合成日历关闭1月1–3日，至1月4日开市才推进，未覆盖不推断；签节假日闭市行为研究，不冒真实交易所2027假期。"
         },
         {
           "id": "69.e",
           "requirement": "研究休市",
-          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-INHERITED-CONTROLS",
             "E-INHERITED-CONTROLS-REPORT"
           ],
-          "proofLimit": "原继承包control-31对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
+          "proofLimit": "原control31跳过显式闭市日期、仅开市日推进，未知覆盖不补日期；完成休市行为研究，不代签所有交易阶段或错扫/旧信号恢复验证。"
         },
         {
           "id": "69.f",
@@ -16532,6 +16567,11 @@
     {
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch1-20261212/audit.json",
       "sha256": "7ac903c6c254ddb4fbb028e7a2cc08fb8b37e1545809d6e029e981645acb429c",
+      "newConditionCount": 15
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch2-20261212/audit.json",
+      "sha256": "0da86a218c1916a889cbac380839d177620a06ed618ff48226dc53a88a2a124c",
       "newConditionCount": 15
     }
   ]
