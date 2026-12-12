@@ -6,6 +6,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const {execFileSync}=require('node:child_process');
 const {readBoundedJsonEvidence,readBoundedEvidenceBytes}=require('../../../src/core/bounded-evidence-json');
 const {sourceObservation}=require('../../../src/core/native-strategy-experiment');
+const {verifyHistoryReceipt}=require('../../../src/core/history-receipt-projection');
 const {privateRoot}=require('../../../src/core/research-workspace-store');
 const {createTechnicalPatternWindow}=require('../../../src/core/native-technical-pattern-evidence');
 const {projectResearchPatternCandidates}=require('../../../src/core/research-pattern-candidates');
@@ -67,6 +68,10 @@ function main([input,output,sourceCommit]){
  if(bars.some((b,i)=>b.knownAt!==d.retrievedAt||!Number.isSafeInteger(b.volume)||b.volume<=0||
   ![b.open,b.high,b.low,b.close].every(x=>Number.isFinite(x)&&x>0)||b.low>Math.min(b.open,b.close)||b.high<Math.max(b.open,b.close)||
   !/^\d{4}-\d\d-\d\d$/.test(b.date)||new Date(b.date).toISOString().slice(0,10)!==b.date||i>0&&b.date<=bars[i-1].date||Date.parse(b.date+'T15:10:00+08:00')>d.retrievedAt))throw Error('原始日线、排序或首次可知时间不合法');
+ // A raw-response checksum alone does not bind normalized prices, identity,
+ // units or receipt metadata. Reuse DAT's original local adapter replay before
+ // creating a plan or crossing any business/predicate boundary.
+ return verifyHistoryReceipt(receipt.raw).then(()=>{
  const root=privateRoot(output);if(fs.existsSync(root))throw Error('拒绝覆盖旧研究');fs.mkdirSync(root,{mode:0o700});
  const save=(n,v)=>fs.writeFileSync(path.join(root,n),typeof v==='string'?v:JSON.stringify(v,null,2)+'\n',{flag:'wx',mode:0o600});
  const plan={schemaVersion:1,mode:'dtl-post-receipt-daily-description',sourceCommit,driverSha256:sha(fs.readFileSync(__filename)),
@@ -109,6 +114,10 @@ function main([input,output,sourceCommit]){
  for(const s of summaries){const g=s.horizons.find(x=>x.horizon===5).groups;md+=`|${s.id}|${s.counts.pass}|${s.counts.fail}|${s.counts.unknown}|${g.pass.n}|${f(g.pass.meanPct)}|${f(g.fail.meanPct)}|\n`;}
  md+=`\n五期限共${aggregate.availableLabels}个可观察价格标签，${aggregate.beyondProvidedLabels}个超出已提供窗口；超窗不补零、不推测目标日。期限为后续第H根已提供日线，未独立认证全段交易日历，不能冒正式T+H复盘成熟。单股重复/重叠窗口不具有独立样本数量，不作显著性、策略排名或因子增量价值结论。未训练、优化或修改正式策略。\n\n缺数项：逐日证券名册、资金/板块/PIT快照、历史证券状态、公司行为与完整全市场广度；须合法补齐后沿原持续研究/成熟检测入口重评。四体系原生回放与组合结果另存，不把未知信号转成买入。\n`;
  save('README.md',md);console.log(JSON.stringify({output:path.basename(root),aggregate,counts:summaries.map(s=>({id:s.id,...s.counts})),canTrade:false,canNotify:false}));return result;
+ });
 }
-if(require.main===module)try{main(process.argv.slice(2));}catch(e){console.error(e.message);process.exitCode=1;}
+if(require.main===module){
+ const fail=e=>{console.error(e.message);process.exitCode=1;};
+ try{Promise.resolve(main(process.argv.slice(2))).catch(fail);}catch(e){fail(e);}
+}
 module.exports={main,distribution,validateSourceCommit};
