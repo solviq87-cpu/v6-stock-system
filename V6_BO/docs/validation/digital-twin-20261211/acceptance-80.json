@@ -17731,8 +17731,8 @@
     "exactCombinedGates": "待原C/root在正常继承最新dev后执行；原530绿灯不适用本组合",
     "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7645138964",
     "catalogBefore": 117,
-    "catalogAfter": 143,
-    "newCatalogReferences": 26,
+    "catalogAfter": 144,
+    "newCatalogReferences": 27,
     "previous335AssetPathsAreOldSnapshot": true,
     "assetPathsBefore": 335,
     "bindings": [
@@ -18175,12 +18175,18 @@
       "catalogAfter": 134,
       "newCatalogReferences": 17
     },
-    "catalogCountMaintenance": "第15批追加2证据引用及指定历史源码/原CI摘录/中文/audit路径；旧第14批计数保留，不增加实际市场样本或重写旧运行。",
+    "catalogCountMaintenance": "第16批新增1引用，两投影索引同步；旧第15批计数保留，不改旧验收/审核或运行。",
     "priorCatalogCountsAtNumbered15": {
       "catalogBefore": 117,
       "catalogAfter": 141,
       "newCatalogReferences": 24,
       "assetPathsAfter": 374
+    },
+    "priorCatalogCountsAtNumbered16": {
+      "catalogBefore": 117,
+      "catalogAfter": 143,
+      "newCatalogReferences": 26,
+      "assetPathsAfter": 398
     }
   },
   "laterContinuation20261212": {
