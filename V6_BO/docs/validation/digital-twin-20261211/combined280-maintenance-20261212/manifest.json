@@ -1,0 +1,73 @@
+{
+  "kind": "existing npm check passed; not full regression/canonical",
+  "sourceBusiness": "5935ac76 normal merge with same code at final metadata snapshot",
+  "records": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/combined280-maintenance-20261212/combined280-check.stdout.log.gz",
+      "rawBytes": 3326,
+      "rawSha256": "ee75c836feb51b36fe47265e9f05788474105eed50b7d96022fb978674fe41e1",
+      "bytes": 940,
+      "sha256": "75d66ae1825f3825d498096b78a5a137896c37ca43059e08768041fe9db94840"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/combined280-maintenance-20261212/combined280-check.stderr.log.gz",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/combined280-maintenance-20261212/combined280-check.receipt.json.gz",
+      "rawBytes": 503,
+      "rawSha256": "2e24fea9e18a18799ac7855b08b126ad409bdf9a4846f304850d1da2964b45d7",
+      "bytes": 346,
+      "sha256": "a72aa113a7fd6507b577e4b4d3ad9c9e559179b50d7bde32a4dadad2b116cae5"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/combined280-maintenance-20261212/combined280-projection.stdout.log.gz",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/combined280-maintenance-20261212/combined280-projection.stderr.log.gz",
+      "rawBytes": 1090,
+      "rawSha256": "0961cf4e5d15876211371df88d9ce14e571ebc1d210bc037520d12d770c8da75",
+      "bytes": 352,
+      "sha256": "7076e1ce3b32135190c6b054f8f648f9d8640baa3836ca3c712f934a39123dcc"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/combined280-maintenance-20261212/combined280-projection-fixed.stdout.log.gz",
+      "rawBytes": 339,
+      "rawSha256": "565778017e8e9dac183ba0cd03d8a8da0c0622f70d7cbb676a891d709d79bf77",
+      "bytes": 232,
+      "sha256": "14f058b15bbb659c392ebfe2b8ff5b5028eb4aa09c4d9c73673ab398415f9dca"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/combined280-maintenance-20261212/combined280-projection-fixed.stderr.log.gz",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    }
+  ],
+  "marketRuns": 0,
+  "productionActions": 0,
+  "projectionMaintenance": {
+    "firstExit": 1,
+    "why": "追加7条证据索引后旧catalog计数134未同步141；不是业务或原验收字句失败",
+    "fixedExit": 0,
+    "counts": {
+      "originalItems": 80,
+      "explicitConditions": 452,
+      "acceptedWholeItems": 24,
+      "acceptedConditions": 280
+    },
+    "oldCatalogCountsPreserved": true,
+    "checkerChanged": false,
+    "oldAuditsChanged": false,
+    "fullCanonicalCheckExecuted": false,
+    "oldHelpersExecuted": false
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "why": "HANDOFF current exceeded original4000 character bound; docs-only correction",
+  "failedSource": "528b896e2dd475894f5a664794b5e42e581c54cb",
+  "mainRun": 48991187643,
+  "mainJob": 150686225477,
+  "failedTotals": {
+    "tests": 15819,
+    "passCount": 15818,
+    "fail": 1
+  },
+  "oldCurrentCharacters": 4413,
+  "newCurrentCharacters": 376,
+  "oldCurrentBodyBytes": 8755,
+  "oldCurrentBodySha256": "e9473f96b214d28683ed203de4ae87cc809759f79411d9fe999ec96036bf8baf",
+  "oldCurrentExactBodyPreservedOutsideMarker": true,
+  "currentLimitUnchanged": 4000,
+  "testAndScriptUnchanged": true,
+  "businessCodeChanged": false,
+  "oldRawCI": {
+    "bytes": 6693537,
+    "sha256": "73b161444160cf69614fc843e04ae13290d880b6ccd5dbf52bc0baf98a31d986"
+  },
+  "fullNewGatesRequired": true,
+  "affectedOriginalControls": {
+    "tests": 5,
+    "passCount": 5,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "node": "22.23.5"
+  },
+  "controls": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/handoff-checkpoint-20261212/handoff5-fixed.stdout.log.gz",
+      "rawBytes": 1203,
+      "rawSha256": "c7cd9e56eb0186355338b517970e548693dbfe3a1da1e93ee7e99281f7751e6c",
+      "bytes": 434,
+      "sha256": "ed32dedee65f62469a705dfabfdf5749345ac703db6a1a7653f95869a2f1d35e"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/handoff-checkpoint-20261212/handoff5-fixed.stderr.log.gz",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "baseCommit": "80621b1ceee3683159f8a98e9d1514f4997a878b",
+  "executedSourceCommit": "4c4e2712a388e92260997fc13575bfeac5e69ad0",
+  "evidencePackedAt": "2026-12-12T14:29:12.839763+00:00",
+  "scope": [
+    "03.h",
+    "03.i",
+    "03.j"
+  ],
+  "classification": "synthetic-historical-session-original-consumer-not-market-performance",
+  "sourceGuard": "exact HEAD + bounded public corpus + explicit original consumer/tool/test/helper bytes; exit 0",
+  "controls": {
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "commandReceipt": "controls.receipt.json.gz"
+  },
+  "demonstration": {
+    "businessGroupsAttempted": 1,
+    "frames": 19,
+    "originalEnabledTransitions": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "originalSessionKinds": [
+      "auction",
+      "auction-break",
+      "morning",
+      "lunch",
+      "afternoon",
+      "after-close"
+    ],
+    "boots": 1,
+    "observedSchedulerCallbacks": 12,
+    "virtualTimerCallbacks": 11,
+    "transportAttempts": 0,
+    "realMarketComputations": 0,
+    "state": "completed-limited-synthetic-clock-control"
+  },
+  "guardLimit": {
+    "apiDependencyAuditExit": -9,
+    "signal": "SIGKILL",
+    "configuredCpuSeconds": 5,
+    "stdoutBytes": 0,
+    "stderrBytes": 0,
+    "passed": false,
+    "reason": "CPU resource boundary; static audit provided no conclusion; not rewritten as product failure or pass",
+    "rerun": false
+  },
+  "boundaries": [
+    "explicit synthetic historical session, not actual minute data or profitability",
+    "pause/resume/speed apply at frame/stage boundaries; synchronous callbacks not preempted",
+    "actual recordedAt exists only outside virtual consumer/decision clock",
+    "V8 old-space 256MiB is not whole-process RSS limit",
+    "Cloud local evidence is not guaranteed permanent storage",
+    "no full CI/browser/production acceptance claimed"
+  ],
+  "newProviderRequests": 0,
+  "newApiCalls": 0,
+  "newFees": 0,
+  "formalModulesChanged": false,
+  "automaticRetries": 0,
+  "files": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-control-20261212/preimplementation-plan.json.gz",
+      "sha256": "6ac32fcaf9542233eb7251d2c96619230b17a10456f32aedda46f8584a868768",
+      "bytes": 1228,
+      "uncompressedSha256": "f844326fe22a57584fa2f0a0227f582fd53dd413c8dea78cc64c80bea649b249",
+      "uncompressedBytes": 3043,
+      "meaning": "exact original bytes; no reconstructed output"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-control-20261212/preexecution-plan-correction.json.gz",
+      "sha256": "c6db8e52c7e430cae337080c215429c42978a7504baba2c3c963bc81fcc20869",
+      "bytes": 408,
+      "uncompressedSha256": "b72d8361bf267a3f6b133e1c36dae8ca4c89d1a1b9e29104de6a3a6202df52e4",
+      "uncompressedBytes": 539,
+      "meaning": "exact original bytes; no reconstructed output"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-control-20261212/execution-plan.json.gz",
+      "sha256": "b423b96207b6d6da211a23c0c2954082c74514c9d774166a70d8ea9e96674ab3",
+      "bytes": 2368,
+      "uncompressedSha256": "59633ac569130b3551bb63adb1dea9a7559a740931a276d46a33ad0ce6b2c0eb",
+      "uncompressedBytes": 7440,
+      "meaning": "exact original bytes; no reconstructed output"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-control-20261212/source-guard.stdout.raw.gz",
+      "sha256": "ff4484a50511995dbe6bb131a2c357a4a865e4778e5e7a3206375abd0e6d6add",
+      "bytes": 574,
+      "uncompressedSha256": "239a9a134cc60a849f66aeda9b7f765568315296adadceb84d106b78af72f2fc",
+      "uncompressedBytes": 963,
+      "meaning": "exact original bytes; no reconstructed output"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-control-20261212/source-guard.stderr.raw.gz",
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "bytes": 20,
+      "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uncompressedBytes": 0,
+      "meaning": "exact original bytes; no reconstructed output"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-control-20261212/source-guard.receipt.json.gz",
+      "sha256": "0c709b49851e365d12796a063c625a51dae74e6a7a30c155c631317ece626385",
+      "bytes": 532,
+      "uncompressedSha256": "7bf175723032609b3286580b1468238bfbac071453cb72b7f34499bffdc793fb",
+      "uncompressedBytes": 929,
+      "meaning": "exact original bytes; no reconstructed output"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-control-20261212/controls.stdout.raw.gz",
+      "sha256": "fdec6f4b2546cfebefc61efdb8fe8bf258b83146dbbbaa7d6dd2ad5d2999965b",
+      "bytes": 619,
+      "uncompressedSha256": "b1079d775c6e496b8b57ea312515577a6d06af542d86a96f5fadc369006b2edf",
+      "uncompressedBytes": 1978,
+      "meaning": "exact original bytes; no reconstructed output"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-control-20261212/controls.stderr.raw.gz",
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "bytes": 20,
+      "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uncompressedBytes": 0,
+      "meaning": "exact original bytes; no reconstructed output"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-control-20261212/controls.receipt.json.gz",
+      "sha256": "74fc21d745b76c7e9e351defda14fad8df1a6e8a7c46b34c9706d0e13a07637c",
+      "bytes": 493,
+      "uncompressedSha256": "7ad7ba63cb3ead8df2c6d3aa6bec33e821e0cbb26c0dabda2960b5d30745cbca",
+      "uncompressedBytes": 813,
+      "meaning": "exact original bytes; no reconstructed output"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-control-20261212/demonstration.stdout.raw.gz",
+      "sha256": "30471fe7ae806ac9c41b6ae385eb4aab00a91f8c623330b88558033a312bd7e0",
+      "bytes": 2433,
+      "uncompressedSha256": "ef2f22ea00309a7d1aa94ed6b2ece5f71e03e86247e1ea6ac786c6079ef1b2d5",
+      "uncompressedBytes": 38671,
+      "meaning": "exact original bytes; no reconstructed output"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-control-20261212/demonstration.stderr.raw.gz",
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "bytes": 20,
+      "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uncompressedBytes": 0,
+      "meaning": "exact original bytes; no reconstructed output"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-control-20261212/demonstration.receipt.json.gz",
+      "sha256": "906f85426994774503d7474cdf85d2f1290803991392dde05a61e558ef107905",
+      "bytes": 530,
+      "uncompressedSha256": "d975ee4a7aa758d9946a96abb3e745ba47599b2aeaf77c360543d02859eef587",
+      "uncompressedBytes": 930,
+      "meaning": "exact original bytes; no reconstructed output"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-control-20261212/api-dependency-guard.stdout.raw.gz",
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "bytes": 20,
+      "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uncompressedBytes": 0,
+      "meaning": "exact original bytes; no reconstructed output"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-control-20261212/api-dependency-guard.stderr.raw.gz",
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "bytes": 20,
+      "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uncompressedBytes": 0,
+      "meaning": "exact original bytes; no reconstructed output"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-control-20261212/api-dependency-guard.receipt.json.gz",
+      "sha256": "01bab80514284a656c07e16440d48c03186577412690fd5b9c95d13999e6fca4",
+      "bytes": 401,
+      "uncompressedSha256": "df259cd97dab4d6d81eb0d959d5818431eaa4f9bd389671ce67452a655918bca",
+      "uncompressedBytes": 724,
+      "meaning": "exact original bytes; no reconstructed output"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/session-clock-control-20261212/execution-receipt.json.gz",
+      "sha256": "3a5ded551ce0bc25499c03683c305cfa58e93d58bf29dfdd64c0f765c06737f0",
+      "bytes": 937,
+      "uncompressedSha256": "7cb0b4444fbbe9b8348fec068ca797e076cb4adda00e557fdd1aebf4e1588aca",
+      "uncompressedBytes": 4059,
+      "meaning": "exact original bytes; no reconstructed output"
+    }
+  ]
+}

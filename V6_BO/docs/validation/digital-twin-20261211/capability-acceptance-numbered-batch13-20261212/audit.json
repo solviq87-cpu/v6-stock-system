@@ -1,0 +1,872 @@
+{
+  "schemaVersion": 1,
+  "originalItems": 80,
+  "originalConditions": 452,
+  "reviewedAt": "2026-12-12T15:17:48.680036+00:00",
+  "requirementsFingerprint": "3d0c6dea7ca50f5d4fa55247e8ea9694821eef5d4e430fce6cc3155ba4dc93d9",
+  "parentAuditSha256": "88246d776abc1ad55bac30ea688847a1d8ef8246b9f70b07d01538d78dbd12ae",
+  "preservedAcceptedConditionIds": [
+    "01.a",
+    "01.b",
+    "01.c",
+    "01.d",
+    "01.e",
+    "01.f",
+    "01.g",
+    "01.h",
+    "01.i",
+    "01.j",
+    "01.k",
+    "01.l",
+    "01.m",
+    "01.n",
+    "01.o",
+    "01.p",
+    "02.a",
+    "02.b",
+    "02.c",
+    "02.d",
+    "02.e",
+    "02.f",
+    "02.g",
+    "02.h",
+    "03.a",
+    "03.b",
+    "03.c",
+    "03.d",
+    "03.e",
+    "03.f",
+    "03.g",
+    "03.k",
+    "03.l",
+    "03.m",
+    "04.c",
+    "05.a",
+    "05.c",
+    "05.f",
+    "05.g",
+    "05.h",
+    "05.i",
+    "05.j",
+    "06.b",
+    "06.c",
+    "06.d",
+    "06.e",
+    "06.g",
+    "06.h",
+    "06.i",
+    "06.j",
+    "06.k",
+    "06.l",
+    "07.a",
+    "07.b",
+    "07.c",
+    "07.d",
+    "08.a",
+    "08.b",
+    "08.c",
+    "08.d",
+    "08.e",
+    "08.f",
+    "08.g",
+    "09.g",
+    "12.c",
+    "13.b",
+    "22.a",
+    "23.c",
+    "24.b",
+    "24.g",
+    "24.i",
+    "24.k",
+    "24.l",
+    "26.b",
+    "28.b",
+    "29.b",
+    "31.c",
+    "31.d",
+    "31.e",
+    "32.a",
+    "32.b",
+    "32.c",
+    "32.d",
+    "32.e",
+    "33.d",
+    "35.a",
+    "35.b",
+    "35.c",
+    "35.e",
+    "35.f",
+    "35.g",
+    "36.a",
+    "36.b",
+    "36.c",
+    "36.d",
+    "36.e",
+    "36.f",
+    "36.g",
+    "36.i",
+    "38.a",
+    "38.c",
+    "39.b",
+    "39.d",
+    "39.e",
+    "39.f",
+    "40.b",
+    "41.e",
+    "41.f",
+    "41.g",
+    "43.g",
+    "46.a",
+    "46.b",
+    "46.c",
+    "46.d",
+    "46.e",
+    "47.a",
+    "48.a",
+    "48.f",
+    "49.i",
+    "50.f",
+    "51.e",
+    "51.g",
+    "51.h",
+    "51.j",
+    "51.k",
+    "52.a",
+    "52.b",
+    "52.c",
+    "52.d",
+    "52.e",
+    "52.f",
+    "53.a",
+    "53.d",
+    "54.b",
+    "55.a",
+    "55.b",
+    "55.c",
+    "55.d",
+    "55.e",
+    "55.f",
+    "55.g",
+    "56.a",
+    "56.b",
+    "56.c",
+    "56.d",
+    "56.e",
+    "56.f",
+    "57.a",
+    "57.b",
+    "57.d",
+    "57.f",
+    "57.g",
+    "58.b",
+    "59.a",
+    "59.b",
+    "59.c",
+    "59.d",
+    "59.e",
+    "59.f",
+    "60.a",
+    "60.c",
+    "61.a",
+    "61.b",
+    "61.c",
+    "61.d",
+    "61.e",
+    "61.f",
+    "62.a",
+    "62.b",
+    "62.c",
+    "62.d",
+    "62.e",
+    "62.g",
+    "63.a",
+    "63.b",
+    "63.c",
+    "63.d",
+    "63.e",
+    "63.f",
+    "63.g",
+    "64.a",
+    "64.b",
+    "64.c",
+    "64.d",
+    "64.e",
+    "64.f",
+    "65.a",
+    "65.b",
+    "65.c",
+    "65.e",
+    "66.f",
+    "66.g",
+    "67.a",
+    "67.b",
+    "67.c",
+    "67.d",
+    "67.e",
+    "67.f",
+    "67.g",
+    "68.a",
+    "68.b",
+    "68.c",
+    "68.d",
+    "68.e",
+    "68.f",
+    "69.a",
+    "69.b",
+    "69.c",
+    "69.d",
+    "69.e",
+    "69.f",
+    "69.g",
+    "69.h",
+    "69.i",
+    "70.a",
+    "70.b",
+    "70.c",
+    "71.a",
+    "71.b",
+    "71.c",
+    "71.d",
+    "71.e",
+    "72.b",
+    "72.c",
+    "72.e",
+    "72.f",
+    "73.a",
+    "73.b",
+    "74.d",
+    "74.e",
+    "75.a",
+    "75.b",
+    "75.c",
+    "75.d",
+    "75.e",
+    "75.f",
+    "76.a",
+    "76.b",
+    "76.c",
+    "76.d",
+    "76.e",
+    "76.f",
+    "76.g",
+    "76.h",
+    "76.i",
+    "76.j",
+    "77.a",
+    "77.b",
+    "77.c",
+    "77.d",
+    "78.a",
+    "78.b",
+    "78.c",
+    "78.d",
+    "78.e",
+    "78.f",
+    "78.g",
+    "78.h",
+    "79.a",
+    "79.b",
+    "80.a",
+    "80.b",
+    "80.c",
+    "80.k",
+    "80.m",
+    "80.n",
+    "80.o"
+  ],
+  "preservedWholeItemIds": [
+    1,
+    2,
+    8,
+    46,
+    52,
+    55,
+    56,
+    59,
+    61,
+    63,
+    67,
+    69,
+    70,
+    71,
+    73,
+    75,
+    76,
+    77,
+    78,
+    79
+  ],
+  "newConditions": [
+    {
+      "id": "65.d",
+      "requirement": "研究前端故障传播",
+      "evidence": [
+        "E-RESOURCE-INHERITANCE",
+        "E-DTL-FRONTEND-ISOLATION"
+      ],
+      "proofLimit": "准确b97原CI48971858167/job150624469691的6022/6026/15437实际原listener/reader/render/save consumer故障隔离：监听同步异步错误不逃逸/阻其他监听，渲染失败不污染成功transport读取或已确认保存。五源字节与当前一致；只签前端传播研究，非全部DOM/生产认证；整job9失败及原guard负控失败全保留，不称整体绿。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/app.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/ci-local-scope-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/client.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/fayo-realtime-coordination.test.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/workbench-sync.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/workbench-sync.test.mjs.gz"
+      ]
+    },
+    {
+      "id": "66.b",
+      "requirement": "研究策略扫描之间资源竞争",
+      "evidence": [
+        "E-RESOURCE-INHERITANCE"
+      ],
+      "proofLimit": "继承原70唯一同场组，原scanUniverse实际计算600明确合成极端股，cpuTicks129；扫描区间内两项真实workspace任务pending、第三WORKSPACE_BUSY且后续释放，限定EIO与风险HTTP重叠。签该策略扫描参与资源竞争的研究，不把600独立股票冒600并行扫描、两scan实例同跑或全部正式策略贯通；eligible0不冒合法零。原scanner由私有preload装入既有public-factor192MiB槽，非正式扫描caller或双scanner并行；服务338次RSS样本max247604KiB，不量化无竞争基线净延迟/SLA。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/FIVE_FAULT_BASELINE.md"
+      ]
+    },
+    {
+      "id": "66.e",
+      "requirement": "研究通知之间资源竞争",
+      "evidence": [
+        "E-RESOURCE-INHERITANCE"
+      ],
+      "proofLimit": "继承原70原feishuq真实队列三条通知排队，afterEnqueue queued2/running，首localhost400失败、后两localhost200，回调3、排队按约1.25秒间隔推进并最终queued0；扫描/存储/任务竞争窗内有实际发送与恢复。签限定通知排队/资源竞争研究，不冒外部真实交付、生产SLA或风险消息优先级62.f已解决。原默认1200/200/2/25000未改，前两次attempt在实际scan区间；队列在orchestrator而非server worker pool，服务RSS不冒通知独立CPU/RSS。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/FIVE_FAULT_BASELINE.md"
+      ]
+    },
+    {
+      "id": "72.a",
+      "requirement": "黄金样本覆盖正常行情",
+      "evidence": [
+        "E-DTL-VERSION-REGRESSION"
+      ],
+      "proofLimit": "原scanner实际100股明确合成正常小波动OHLC/pct自洽输入，100usable/fresh、每日幅度<0.2%，完整业务golden已冻结并普通入口逐字段JSON投影3正通过。签该正常场景黄金样本覆盖，不冒真实正常期全集或eligible0合法零。完整golden首次由固定事前标量合同的正控制捕获，非独立预计算oracle。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/run-version-regression-probe.py",
+        "V6_BO/docs/validation/digital-twin-20261211/run-version-regression-positive.py",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-frozen-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-inputs.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-normal-golden.json",
+        "V6_BO/docs/validation/digital-twin-20261211/VERSION_REGRESSION_PROBE_20261212.md",
+        "V6_BO/tests/dtl-version-regression-probe.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/baseline.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/baseline.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/normal-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/normal-scan-range.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/notification-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/notification-notification-omission.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/notification-omission.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/notification-omission.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-normal-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-notification-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-plan.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-positive.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-positive.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-receipt.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-strategy-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/plan.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/receipt-public.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/scan-range.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/scan-range.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-loss.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-loss.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-strategy-loss.json.gz"
+      ]
+    },
+    {
+      "id": "74.a",
+      "requirement": "识别扫描范围缩小",
+      "evidence": [
+        "E-DTL-VERSION-REGRESSION"
+      ],
+      "proofLimit": "同一冻结100输入，隔离内存noncandidate扫描版本实际漏1股，原scanUniverse输出100变99，原测试以SCAN_RANGE_REDUCED业务AssertionError/退出1拒绝。磁盘源码与原输入未改；只签该扫描缩小识别，不外推全部未来缺陷。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/run-version-regression-probe.py",
+        "V6_BO/docs/validation/digital-twin-20261211/run-version-regression-positive.py",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-frozen-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-inputs.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-normal-golden.json",
+        "V6_BO/docs/validation/digital-twin-20261211/VERSION_REGRESSION_PROBE_20261212.md",
+        "V6_BO/tests/dtl-version-regression-probe.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/baseline.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/baseline.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/normal-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/normal-scan-range.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/notification-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/notification-notification-omission.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/notification-omission.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/notification-omission.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-normal-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-notification-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-plan.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-positive.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-positive.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-receipt.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-strategy-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/plan.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/receipt-public.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/scan-range.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/scan-range.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-loss.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-loss.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-strategy-loss.json.gz"
+      ]
+    },
+    {
+      "id": "74.b",
+      "requirement": "识别策略失效",
+      "evidence": [
+        "E-DTL-VERSION-REGRESSION"
+      ],
+      "proofLimit": "同一原myrules.scan合成正例100股、每股真实11hits/14known/0unknown；仅内存noncandidate判定比较故障用15，原磁盘DEFAULTS.minHits6未改，实际pass100变0，被STRATEGY_PASS_COHORT_LOST断言/退出1拒绝。非正式策略失败发现或候选采用，不冒真实收益。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/run-version-regression-probe.py",
+        "V6_BO/docs/validation/digital-twin-20261211/run-version-regression-positive.py",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-frozen-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-inputs.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-normal-golden.json",
+        "V6_BO/docs/validation/digital-twin-20261211/VERSION_REGRESSION_PROBE_20261212.md",
+        "V6_BO/tests/dtl-version-regression-probe.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/baseline.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/baseline.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/normal-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/normal-scan-range.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/notification-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/notification-notification-omission.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/notification-omission.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/notification-omission.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-normal-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-notification-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-plan.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-positive.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-positive.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-receipt.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-strategy-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/plan.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/receipt-public.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/scan-range.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/scan-range.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-loss.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-loss.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-strategy-loss.json.gz"
+      ]
+    },
+    {
+      "id": "74.c",
+      "requirement": "识别通知遗漏",
+      "evidence": [
+        "E-DTL-VERSION-REGRESSION"
+      ],
+      "proofLimit": "原createQueue同100条唯一合成消息，隔离内存noncandidate send入口漏最后一条，实际sendOnce与回调由100变99，被NOTIFICATION_OMITTED断言/退出1拒绝；默认队列与磁盘字节未改。只签该通知遗漏识别，内存sink不冒真实外部交付或所有通知故障。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/run-version-regression-probe.py",
+        "V6_BO/docs/validation/digital-twin-20261211/run-version-regression-positive.py",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-frozen-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-inputs.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-normal-golden.json",
+        "V6_BO/docs/validation/digital-twin-20261211/VERSION_REGRESSION_PROBE_20261212.md",
+        "V6_BO/tests/dtl-version-regression-probe.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/baseline.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/baseline.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/normal-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/normal-scan-range.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/notification-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/notification-notification-omission.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/notification-omission.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/notification-omission.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-normal-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-notification-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-plan.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-positive.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-positive.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-receipt.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-strategy-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/plan.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/receipt-public.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/scan-range.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/scan-range.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-loss.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-loss.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-strategy-loss.json.gz"
+      ]
+    }
+  ],
+  "acceptedConditionsAfter": 274,
+  "wholeItemsAfter": [
+    1,
+    2,
+    8,
+    46,
+    52,
+    55,
+    56,
+    59,
+    61,
+    63,
+    65,
+    67,
+    69,
+    70,
+    71,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79
+  ],
+  "retainedIncomplete": [
+    {
+      "id": "06.a",
+      "remainingCondition": "本批未核得独立行情采集重演完整回执，四股实际新采不偷换重演。"
+    },
+    {
+      "id": "31.b",
+      "remainingCondition": "全部研究策略独立结果对应表未核齐。"
+    },
+    {
+      "id": "62.f",
+      "remainingCondition": "普通通知阻塞风险消息的真实合成故障反例仍保留。"
+    },
+    {
+      "id": "72.d",
+      "remainingCondition": "合成eligible0不等真实合法零结果，原条件未签。"
+    },
+    {
+      "id": "09.a",
+      "remainingCondition": "Tencent私人研究用途permission-pending保持，未倒填许可。"
+    },
+    {
+      "id": "36.h",
+      "remainingCondition": "实际历史板型/ST规则归属缺口保留。"
+    }
+  ],
+  "taskClosures": [
+    {
+      "id": 65,
+      "basis": "全部自身原条件已核齐；各条保留其独立适用范围，不代全系统生产完备。",
+      "conditionIds": [
+        "65.a",
+        "65.b",
+        "65.c",
+        "65.d",
+        "65.e"
+      ]
+    },
+    {
+      "id": 74,
+      "basis": "全部自身原条件已核齐；各条保留其独立适用范围，不代全系统生产完备。",
+      "conditionIds": [
+        "74.a",
+        "74.b",
+        "74.c",
+        "74.d",
+        "74.e"
+      ]
+    }
+  ],
+  "basis": "原条件独立核证，继承真实产物/准确原CI，不追加其他编号前提；不将合成控制冒市场结果。",
+  "newTestsOrExperiments": 0,
+  "newMarketComputations": 0,
+  "inheritedProbeExecution": {
+    "sourceCommit": "31a0e0b2d3f885162e9a4dfebd8cbf8dd6290f3b",
+    "positiveControls": 3,
+    "expectedNegativeControls": 3,
+    "comparisonCompatibilitySourceCommit": "61c45b573882daf9504600211a9ad0ebfe316781",
+    "ordinaryCompatibilityPositiveControls": 3,
+    "negativeControlsRerun": false,
+    "latestToolCommit": "f700037de4b2dde762ac53682b1ea8242d27e14b",
+    "laterToolSelectionStaticallyCheckedOnly": true
+  },
+  "frontendCi": {
+    "sourceCommit": "b97dd734d4c4a6afd09b7fa57ef343f7f6568026",
+    "runId": 48971858167,
+    "jobId": 150624469691,
+    "localPasses": [
+      6022,
+      6026,
+      15437
+    ],
+    "fullJobFailures": 9,
+    "overallGreen": false
+  },
+  "previousAuditsRewritten": false,
+  "bindings": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/FIVE_FAULT_BASELINE.md",
+      "bytes": 7140,
+      "sha256": "9e4dba4586ed4359ecf007da3b87151d1e07244e1d2a7db64f141485cb288639"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/VERSION_REGRESSION_PROBE_20261212.md",
+      "bytes": 7171,
+      "sha256": "fef9849c78e312b5c09273aed7658f081690491457588f2fdb85b217ef930496"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-plan.json",
+      "bytes": 474575,
+      "sha256": "5cb88deee490d3d98da847e4d0ee4729595ec362ace1a46a1f7ef54d294d5460"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-publication.json",
+      "bytes": 5255,
+      "sha256": "f2cfcc3521aa63640cb2981d93d350a9829de169dc2e6bfe6dbcf8282d54bdeb"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-result.json",
+      "bytes": 30244,
+      "sha256": "b36dd7cb78bf2e7d3d0793744b7689c514ae292d6b7a232fb3250081758e8007"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-run-receipt.json",
+      "bytes": 2789,
+      "sha256": "fc58d377409e091e9f893c9773f8b9918e92e0ca20523c77c349b4763551e38b"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline.stdout.log",
+      "bytes": 15619,
+      "sha256": "6ffc54c93b1b6ba4deda1bae0e7724fab08d66fd6afac77678d11a62381598f9"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/app.js.gz",
+      "bytes": 20779,
+      "sha256": "85f7f8990f7c2ea1615a7da2c3c7cf1159d47e2d5094f300b72d7b36c7a9b22e"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/ci-local-scope-lines.txt.gz",
+      "bytes": 779,
+      "sha256": "6962027bfdd3e3ce17393a9212fd3f2bacba650750d26e6e26597b5483c9cbf4"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/client.js.gz",
+      "bytes": 9308,
+      "sha256": "240e87309ac442c09800b937d731aee98468fb6c421e18258ec1a7091097424c"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/fayo-realtime-coordination.test.mjs.gz",
+      "bytes": 11446,
+      "sha256": "549551eb1015c16ffd09d88be222952caeb39ee6c7267422034761a9855663a8"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/manifest.json",
+      "bytes": 3556,
+      "sha256": "fddf9dd81e5432d10f2f79204ee5007f4df92121ce44637b88174a1c44cfef92"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/workbench-sync.mjs.gz",
+      "bytes": 1819,
+      "sha256": "cc80215744a337a83829b5b4b7e90ce909140b760eba50901d2995ba31717614"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/workbench-sync.test.mjs.gz",
+      "bytes": 1975,
+      "sha256": "aa154b407193af98900e4fd053ea3827b766800c1e153a0a3cf3f5ac463e0a02"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/run-version-regression-positive.py",
+      "bytes": 3208,
+      "sha256": "603ef5a2f6d7e3eb21a460f4d48f1725c2784dc1f5268409275b0156de48c1e1"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/run-version-regression-probe.py",
+      "bytes": 5786,
+      "sha256": "34bbd0a2cb17714a6efc0c1ceeb5f511d6b668aa0d259dde702c4f0e20e6897b"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-frozen-plan.json",
+      "bytes": 2234,
+      "sha256": "3e519e25fd55a9c4016c45e822f70f4a57fd70a71fb403e9cd55dde2376e0600"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-inputs.json.gz",
+      "bytes": 39269,
+      "sha256": "3d479a85b8e9e90a182b5a6ef053af4d6e9978abd8737f8c5e660e772373c813"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-normal-golden.json",
+      "bytes": 92709,
+      "sha256": "05e1b5db720ee04b562852acace29febf3ceb8c697b4a6d45be5d43e8e4e1320"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/baseline.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/baseline.tap.gz",
+      "bytes": 802,
+      "sha256": "aec377fe073e37d18b4d98923d1970b3209855ce289df1f0593fdd1748549b62"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/manifest.json",
+      "bytes": 8313,
+      "sha256": "535dd27b023316b3b91656cd6f00e8bf242442e0cf2c65d3d7491e4c3cd25cf3"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/normal-none.json.gz",
+      "bytes": 1760,
+      "sha256": "90ff21de3870dfb9d7838a28e89730d8c6047b8d65f64bbd74c41a9676cc7ba9"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/normal-scan-range.json.gz",
+      "bytes": 1808,
+      "sha256": "f141002fce768f6de03f9212d41dc23c52b960664b3a7f42fd15244e875201f8"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/notification-none.json.gz",
+      "bytes": 1692,
+      "sha256": "714c3ec7ff640905a953cef90ab14e593d21359547314c96d6eae46c8371832c"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/notification-notification-omission.json.gz",
+      "bytes": 1730,
+      "sha256": "1a375e8a0ea35df718e5d1f7e02c594d2b5b650e7be74e4b72a5c39be03c5d58"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/notification-omission.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/notification-omission.tap.gz",
+      "bytes": 795,
+      "sha256": "d691d0dd1e3a7b04fabbf1fdd89c5e3a772bd5714b3ff23a7421faff73667f2f"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-manifest.json",
+      "bytes": 3763,
+      "sha256": "1f9c246022a61b640ff3b9a654cec61b8b9028a2b03ac70e4a53ac39100da849"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-normal-none.json.gz",
+      "bytes": 1760,
+      "sha256": "90ff21de3870dfb9d7838a28e89730d8c6047b8d65f64bbd74c41a9676cc7ba9"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-notification-none.json.gz",
+      "bytes": 1692,
+      "sha256": "714c3ec7ff640905a953cef90ab14e593d21359547314c96d6eae46c8371832c"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-plan.json.gz",
+      "bytes": 39640,
+      "sha256": "c07ec94c5a4318f7745418a582dd5d1b231d4f8cb0cf549b6e1201d74f862ce9"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-positive.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-positive.tap.gz",
+      "bytes": 803,
+      "sha256": "29723ca15e88c22c8831b718702e244914b6872da86bf80eed2bd4547f090b36"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-receipt.json.gz",
+      "bytes": 495,
+      "sha256": "1ca68f12df73143c767cfaae703a555bd60683a2ba173b890df773716e423ed2"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-strategy-none.json.gz",
+      "bytes": 944,
+      "sha256": "0039b54214084771a96992f304db88b3fb846961069a3ecce00e3d863585a31a"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/plan.json.gz",
+      "bytes": 39873,
+      "sha256": "770946411ca7b995691b18fbd984a4c51fcdefcf7f3fbf3cb33966488ce338d5"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/receipt-public.json.gz",
+      "bytes": 1046,
+      "sha256": "7ae8bbf1a68e5719f56791ec8a49d9b656d90d272c6de2f6fab0b7e89074257e"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/scan-range.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/scan-range.tap.gz",
+      "bytes": 802,
+      "sha256": "f3d66d3671be19562d0eac9261caa180bc4abc6d61e7715969f56ec13a1f765f"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-loss.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-loss.tap.gz",
+      "bytes": 785,
+      "sha256": "a2f461c919a965e0927ab0441d7a89a407cceefdf40c72a6ce1f2c97dba44a3a"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-none.json.gz",
+      "bytes": 944,
+      "sha256": "0039b54214084771a96992f304db88b3fb846961069a3ecce00e3d863585a31a"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-strategy-loss.json.gz",
+      "bytes": 989,
+      "sha256": "759b026a44b97fb9c0437858c1188c260e9f87113663e4504a240fe49f089887"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe.cjs",
+      "bytes": 7961,
+      "sha256": "0d854602e9e3a9e939e149600780d204e718ad58f4f4bfe724fad512cac7bdb4"
+    },
+    {
+      "path": "V6_BO/tests/dtl-version-regression-probe.test.js",
+      "bytes": 3020,
+      "sha256": "4da0cf4d37af413008f60a7636498aabfb10b59866b429e57da08fa60a72b0dc"
+    }
+  ],
+  "inheritedResourceEvidence": {
+    "sourceCommit": "b8e1b9373490875a66b39046c2791d33d7169f9f",
+    "case": "original70 one limited five-fault group",
+    "newThreeLoadGroupUsed": false,
+    "resultSha256": "b36dd7cb78bf2e7d3d0793744b7689c514ae292d6b7a232fb3250081758e8007",
+    "originalUnmaintainedZeroCountersUsedAsExecutionCounts": false
+  },
+  "currentMetadataCloseout": {
+    "ids": [
+      65,
+      74
+    ],
+    "preservedField": "priorMetadataAtNumberedCloseout20261212",
+    "preservedFrom": "e2fe0595 parent before batch13 registration",
+    "basis": "只更新当前结案语义，原旧metadata完整保留；未增加原条件或移除失败/适用限度"
+  }
+}
