@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "kind": "references-to-existing-exact-e10-source-snapshots-no-duplicate-gzip",
+  "members": [
+    {
+      "path": "V6_BO/tests/backtest-event-frequency.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "gitBlob": "7c69ed65355d806ee368fe7528f79507fdcdbebd",
+      "bytes": 5913,
+      "sha256": "921e7f1fc36401bf0ae9908b2f3968321cd3a1ed1eca0021cac6c663b0a1e816",
+      "existingSnapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/backtest-event-frequency.test.js.gz",
+      "snapshotSha256": "1a91811c025ac99d30498504394a66cb5536f2dd2e0f13e2829feb942be852c2"
+    },
+    {
+      "path": "V6_BO/analysis.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "gitBlob": "46ed94c9026ac830ab5ef2c51c3d91dc9f7a0d02",
+      "bytes": 128435,
+      "sha256": "31cbd2f7d8d3d8cd95dbe626348270acbf9712fb134daa0de6bba16bebb68e72",
+      "existingSnapshotPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__analysis.js.gz",
+      "snapshotSha256": "add672542f67c76df3287f423d8b9834f9868ab3ff35795c5b1f2bbfb34c4f7a"
+    },
+    {
+      "path": "V6_BO/tests/participation-plan-replay.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "gitBlob": "a80f30b257a06adbdacad58d5b2a68ee3586c2be",
+      "bytes": 9637,
+      "sha256": "7beee5738f551fa7aa7af5c8c40462488d4d64f972526477c613aa3ccfdec4f8",
+      "existingSnapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__tests__participation-plan-replay.test.js.gz",
+      "snapshotSha256": "7983413ad2d1a7d62d4f7f414ed4e348cbaf19269daee26b85e618590be6bf56"
+    },
+    {
+      "path": "V6_BO/src/core/participation-plan-replay.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "gitBlob": "af69a7e96e8852a4f487c17abf576a64b2731680",
+      "bytes": 13194,
+      "sha256": "f25db45e48eec0e8958ad7f19b2da31623b1f52cc0b0e7df95c032e4ec1dd624",
+      "existingSnapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__src__core__participation-plan-replay.js.gz",
+      "snapshotSha256": "027acc117f08dc956a6cb4c668ad7131ec07b7ea07f9631f922331f480c3b1d5"
+    },
+    {
+      "path": "V6_BO/tests/helpers/participation-plan-fixture.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "gitBlob": "f5b64f0f9e2115db2e753efc70c96be0c4b780b7",
+      "bytes": 2327,
+      "sha256": "442e7c24ff8cc741dfac6912d41768b7a28cb7b432f8b9f44d63818a9dc0a8bb",
+      "existingSnapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__tests__helpers__participation-plan-fixture.js.gz",
+      "snapshotSha256": "4c83108710da958300b26fb58958cdbf6fd866199fa392159d49e53eae21f9e0"
+    }
+  ],
+  "newSourceCopies": 0,
+  "scope": "指定已执行方法源码，不冒完整依赖闭包或当前全仓复验。"
+}

@@ -3,8 +3,18 @@
 > 2026-12-12 DTL原80/452：#1053准确18ab全部25检查、主15807/15807及完整browser通过，正常merge9e25c463、树586cb699一致，正式14项175条件。后续独立验收批次5–10共66条至17项241条件；不改运行/策略/权限/正式UI，无生产部署，准确新头另走必要门禁。续接V6_BO/docs/validation/digital-twin-20261211/NUMBERED_ACCEPTANCE_20261212.md。
 
 <!-- CURRENT_CHECKPOINT_START -->
-2026-12-12 DTL原80/452：dev已合#1058/9d05f3fb，正式39/330；准确8268全部38检查+smoke、主15819及browser成功、实际父树一致。后续第25批6条原24条件已独审到候选40/80、336/452，准确新组合门禁/合并另核。唯一人工组件组仍partial/exit1、hold-before-exit false，不改全组结果或叠原24h门槛；真实SIGKILL/积压/本地报警/TTL/缺资金各有原件。268原件已私有保存；f55活动源不升级，不重算旧单股。接续V6_BO/docs/validation/digital-twin-20261211/NUMBERED_ACCEPTANCE_20261212.md、AGENTS及#168。原452/全部失败/旧入口保留，零新增费用/API零依赖，无正式策略/权限/生产/实发/交易。
+2026-12-12 DTL原80/452：dev已合#1059/9445正式40/336，准确7517全32检查+smoke/主15819/browser成功，实际双parent及f228树一致。后续26批12b/50a/47g/h已核候选40/340，无新整项，准确后续门禁/合并另核。47实际HTTP展示4机制及中文截图已核，旧两file失败/24partial保留；市场板块原export够用，缺原entity消费合同交C/QS。40a原feature薄consumer与同monitor静态opt-in接线独立审查中，负面控制不签真实容量，f55不升级。接续V6_BO/docs/validation/digital-twin-20261211/NUMBERED_ACCEPTANCE_20261212.md、AGENTS/#168。原452/失败保留，零费用/API零依赖，无正式策略/权限/生产/实发/交易。
 <!-- CURRENT_CHECKPOINT_END -->
+
+### 正式合1059前当前入口原文（历史保留）
+
+2026-12-12 DTL原80/452：dev已合#1058/9d05正式39/330，准确8268全38门禁/主15819/browser及实际父树一致。#1059准确7517冻结受检40/336，主15819已过、browser自然继续。后续26批12b/50a/47g/h已核40/340，准确后续门禁/合并另核，无新整项。47唯一HTTP原展示4机制实际通过、root/独审核真实中文截图，旧两file失败保留，非真实股票或G17/D全站认证。40a结构已证size未入模型，9行标签组未授权/未运行，优先原feature接线与缺数补跑；f55不升级。接续V6_BO/docs/validation/digital-twin-20261211/NUMBERED_ACCEPTANCE_20261212.md、AGENTS/#168。原452/失败/旧入口保留，零费用/API零依赖，无正式策略/权限/生产/实发/交易。
+
+
+### 第26批收口前当前入口原文（历史保留）
+
+2026-12-12 DTL原80/452：dev已合#1058/9d05f3fb，正式39/330；准确8268全部38检查+smoke、主15819及browser成功、实际父树一致。后续第25批6条原24条件已独审到候选40/80、336/452，准确新组合门禁/合并另核。唯一人工组件组仍partial/exit1、hold-before-exit false，不改全组结果或叠原24h门槛；真实SIGKILL/积压/本地报警/TTL/缺资金各有原件。268原件已私有保存；f55活动源不升级，不重算旧单股。接续V6_BO/docs/validation/digital-twin-20261211/NUMBERED_ACCEPTANCE_20261212.md、AGENTS及#168。原452/全部失败/旧入口保留，零新增费用/API零依赖，无正式策略/权限/生产/实发/交易。
+
 
 ### 正式合1058前当前入口原文（历史保留）
 
