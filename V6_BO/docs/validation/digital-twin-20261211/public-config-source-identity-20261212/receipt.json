@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "originalItem": 8,
+  "baseline": "53078e8e09630d05d912536a9d34613717030727",
+  "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7644856786",
+  "recordedAt": "2026-12-12T05:01:04.846101+00:00",
+  "candidateIdentity": "baseline plus the bound two-path observation list change and four appended test cases; final Git identity is the containing commit",
+  "sourceBefore": {
+    "path": "V6_BO/src/core/native-strategy-experiment.js",
+    "sha256": "89643f6a2868d8a5ef9e923cca378775d2dc020a0e9fb0f93f03e68440081934",
+    "bytes": 20540
+  },
+  "sourceAfter": {
+    "path": "V6_BO/src/core/native-strategy-experiment.js",
+    "bytes": 20617,
+    "sha256": "014689fd25beb1c3a309cef636e12fffb8204fa5e0db368a979ce04d74de7ec1"
+  },
+  "testBefore": {
+    "path": "V6_BO/tests/native-strategy-experiment.test.js",
+    "sha256": "856a8ba1e4e581bb98272925c740edbee98f2df3ba6427bafdad99628b35e091",
+    "bytes": 29641
+  },
+  "testAfter": {
+    "path": "V6_BO/tests/native-strategy-experiment.test.js",
+    "bytes": 30847,
+    "sha256": "e4db6b1bc22f9dd04fe60cc1057c765b2f2be1717b67bd0c8dd673000ee86a29"
+  },
+  "runtimeSourceOnlyChange": "fixed observe list adds two public Git configuration paths",
+  "allOtherRuntimeBytesPreserved": true,
+  "originalTestBytesRemainExactPrefix": true,
+  "originalAnalysisControlsPreservedAndPassed": true,
+  "publicConfigurations": [
+    {
+      "path": "V6_BO/config/data-source-registry-2026.json",
+      "bytes": 48039,
+      "sha256": "641a87ec78a33353cd29b1b01cda7f9e686de89aaa5e53575c0a9a0f0652a9ab",
+      "baselineGitBlob": "8bfdfe99c1f935db2871a93fbf86dce809db95f6",
+      "unchanged": true
+    },
+    {
+      "path": "V6_BO/config/data-source-catalog.json",
+      "bytes": 2109,
+      "sha256": "9db5b9e7e489e5d7e88832b9685a52d4c7e042cd2ba2ae125d74ecdec9cdb5c9",
+      "baselineGitBlob": "33817eaee4ef039127b9624bbbc9ac9d3e74802d",
+      "unchanged": true
+    }
+  ],
+  "existingObserverBudgetsUnchanged": {
+    "singleBytes": 1048576,
+    "maxFiles": 1024,
+    "totalBytes": 16777216
+  },
+  "before": {
+    "counts": {
+      "tests": 4,
+      "pass": 0,
+      "fail": 4,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "exitCode": 1,
+    "elapsedSeconds": 1.019644738000352,
+    "failures": "all four Missing expected exception; actual original implementation failed to observe either catalogue change",
+    "oldFailureNotDeleted": true
+  },
+  "after": {
+    "counts": {
+      "tests": 71,
+      "pass": 71,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "exitCode": 0,
+    "elapsedSeconds": 10.774751218996244,
+    "groups": [
+      "native-strategy-experiment.test.js",
+      "native-strategy-experiment-lifecycle.test.js",
+      "native-strategy-daily.test.js",
+      "phase4-native-daily-evidence.test.js",
+      "native-history-admission.test.js"
+    ],
+    "newControlsPassed": 4
+  },
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/public-config-source-identity-20261212/plan.json",
+      "bytes": 2079,
+      "sha256": "1b67259265c5bc8b8f446e604f2365474b32132c8bf670c19d5041e51d49edde"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/public-config-source-identity-20261212/before.tap",
+      "bytes": 4198,
+      "sha256": "222669d8aad3033b02f6342a7050f248463c90b76991e6f25a6d54646bbabb92"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/public-config-source-identity-20261212/before.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/public-config-source-identity-20261212/before-run.json",
+      "bytes": 1423,
+      "sha256": "e06f6e8fd093f533f4feaf47349371cab9bbcbbf848406e4ed153387b089a79c"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/public-config-source-identity-20261212/after.tap",
+      "bytes": 17925,
+      "sha256": "45dad5783eb883053ee0fe62f4d5bd0f1091862926b840766d4330044f7e0e06"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/public-config-source-identity-20261212/after.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/public-config-source-identity-20261212/after-run.json",
+      "bytes": 1720,
+      "sha256": "5d7104b67c735fc87b03d7002d9d04043837ab3e0bb52620f84dde690bd204d1"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/public-config-source-identity-20261212/README.md",
+      "bytes": 3119,
+      "sha256": "cafa83010156e819d0f09b3337cef5c21c2d4ab9656645c4ebd3ed407100ddd3"
+    }
+  ],
+  "testsAreSyntheticEngineeringControls": true,
+  "testFaultScope": "existing changeObservedSourceRead flips only the target bounded reader buffer; original config files are never edited",
+  "noNewMarketResearchOrSamples": true,
+  "noPressureOrFullRegressionRun": true,
+  "productionOrPermissionChanged": false,
+  "lab256BranchFilesChanged": false,
+  "rootDocumentsOrOriginalAcceptanceProjectionChanged": false,
+  "newFees": 0,
+  "limitations": [
+    "This is source-file identity coverage, not a recursive dependency or memory/export-semantics certificate.",
+    "The optional closingEvidence quality path can depend on these public catalogues; this run does not prove every default report changes or production strategy performance changes.",
+    "Existing registered source versions remain immutable; no legacy registration or result was upgraded to include new identity bytes.",
+    "Earlier cba configuration runtime-proof limitation remains; this fix cannot retrospectively certify its missing before-run JSON identity.",
+    "Only five affected native groups ran; exact combined remote CI/browser and production acceptance belong to root/C coordination."
+  ]
+}

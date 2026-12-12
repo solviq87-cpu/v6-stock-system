@@ -379,3 +379,21 @@ test('analysis dependency changes during replay retain FAILED and no result',t=>
  finally{fault?.restore();}
  assert.ok(fault.changed()>0);assert.deepEqual(S.readEvents(f.root).map(e=>e.data.type),[E.REGISTER,E.FAILED]);
 });
+
+// These exact public Git catalogues feed the report's optional market-quality
+// lineage path. Only the observer's read buffer is changed; no JSON is written.
+for(const relative of ['config/data-source-registry-2026.json','config/data-source-catalog.json']){
+ test('public configuration frozen identity rejects changes: '+relative,t=>{
+  const f=fixture(t),h=history();runUnifiedStrategyProject(h,f.options);const before=bytes(f.root),ctx=context(h,f.options);
+  const fault=changeObservedSourceRead(relative);
+  try{assert.throws(()=>E.runRegisteredExperiment(ctx,()=>{throw Error('must not replay');}),/已冻结/);assert.ok(fault.changed()>0);}
+  finally{fault.restore();}
+  assert.deepEqual(bytes(f.root),before);
+ });
+ test('public configuration during replay retains FAILED without result: '+relative,t=>{
+  const f=fixture(t),h=history(),ctx=context(h,f.options),report=validExecution(ctx);let fault;
+  try{assert.throws(()=>E.runRegisteredExperiment(ctx,()=>{fault=changeObservedSourceRead(relative);return report;}),/源码观察发生变化/);}
+  finally{fault?.restore();}
+  assert.ok(fault.changed()>0);assert.deepEqual(S.readEvents(f.root).map(e=>e.data.type),[E.REGISTER,E.FAILED]);
+ });
+}
