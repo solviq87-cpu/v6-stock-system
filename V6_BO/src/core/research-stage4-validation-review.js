@@ -144,6 +144,13 @@ async function interactionReview(state,validationArchive,asOf,deadlineAt){
   const ratio=training.length/rows.length;
   if(Math.floor(rows.length*ratio)!==training.length||ratio<.3||ratio>.8){out.push({candidateId:c.id,status:'unknown',reason:'original-split-incompatible-with-bounded-interaction-tool'});continue;}
   const result=interactionGainStudy(rows,{factorA:'a',factorB:'b',trainRatio:ratio,minTrain:30});
+  // A matched frozen identity proves which inputs were reviewed. It cannot
+  // turn the original tool's unassessable interaction into a finished study.
+  if(result.status!=='ok'){
+   out.push({candidateId:c.id,status:'unknown',reason:result.reason||'original-interaction-study-unavailable',result,
+    factorIds:factors,originalValidationFingerprint:c.validationFingerprint,sourceFingerprint:S.digest({candidate:c,training,test}),sourceRows:rows.length});
+   continue;
+  }
   const originalCombination={trainIC:spearman(scores[0],training.map(r=>r.pnl)),testIC:spearman(scores[1],test.map(r=>r.pnl)),modelFingerprint:m.fingerprint};
   out.push({candidateId:c.id,status:'original-frozen-split-descriptive',factorIds:factors,trainEnd:c.trainEnd,independentTestStart:c.validationEnd,registeredAt:c.createdAt,
    registeredBeforeTest:numeric.instant(c.createdAt)<open(c.validationEnd),independentTestVerified:false,originalValidationFingerprint:c.validationFingerprint,
@@ -151,8 +158,9 @@ async function interactionReview(state,validationArchive,asOf,deadlineAt){
    selectedBeyondOriginalModel:result.selected===true&&finite(originalCombination.trainIC)&&finite(result.train?.interaction)&&Math.abs(result.train.interaction)>Math.abs(originalCombination.trainIC)+.01,
    heldoutAbsICDifference:finite(result.test?.interaction)&&finite(originalCombination.testIC)?Math.abs(result.test.interaction)-Math.abs(originalCombination.testIC):null,result});
  }
- return item('E05',out.some(x=>x.status==='original-frozen-split-descriptive')?'descriptive-frozen-candidate-comparison':'unknown',{metrics:{candidates:out},sourceFingerprint:S.digest(candidates),reason:out.some(x=>x.status==='original-frozen-split-descriptive')?null:'no-complete-original-candidate-for-interaction',inputKnownAt:Math.max(...candidates.map(x=>numeric.instant(x.createdAt))),evidenceIds:[],
+ return item('E05',out.some(x=>x.status==='original-frozen-split-descriptive')?'descriptive-frozen-candidate-comparison':'unknown',{metrics:{candidates:out},sourceFingerprint:S.digest(candidates),reason:out.some(x=>x.status==='original-frozen-split-descriptive')?null:out.find(x=>x.result?.status==='unknown')?.reason||'no-complete-original-candidate-for-interaction',inputKnownAt:Math.max(...candidates.map(x=>numeric.instant(x.createdAt))),evidenceIds:[],
   limits:['仅使用原训练模型的前两个独立已入模因子，不在最终测试上挑选因子组合。验证窗口不并入训练或最终测试。',
+   '原交互计算无法评估时保留未知与原原因；已登记冻结候选不代表交互比较已完成。',
    '候选创建时间和首次查看最终数据是否事前各自保留；相关性、入选与原五关通过都不证明真实因果或新交易权限。']});
 }
 async function buildStage4ValidationReview({archive={},events=[],cohorts=null,validationArchive={},asOf=Date.now(),code,deadlineAt:outerDeadlineAt}={}){

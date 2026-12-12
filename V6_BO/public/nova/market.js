@@ -1080,6 +1080,25 @@ function advancedPools(ctx) {
  return h('details',{class:'fy-details'},h('summary',{},'更多筛选与工具'),field('单独查看股票池',selector),
   h('div',{class:'fy-inline'},button('市场总览',()=>ctx.navigate('pulse','market-overview')),button('板块行情',()=>ctx.navigate('pulse','sectors')),button('策略研究',()=>ctx.navigate('lab','strategies'))));
 }
+export function poolFundsArchiveReadout(receipt){
+ const a=receipt?.fundsArchive;
+ if(!a||a.status==='not-received')return null;
+ if(a.status==='not-retained')return '本次留存状态已超出查询范围，请按收件日期核对原档案';
+ const unknown='资金批次留存状态待核';
+ if(!Number.isSafeInteger(a.capturedAt)||a.capturedAt<=0||!Number.isSafeInteger(receipt.finishedAt)||a.capturedAt>receipt.finishedAt)return unknown;
+ if(a.status==='archived'){
+  if(!/^[a-f0-9]{64}$/.test(a.archiveHash||'')||!Number.isSafeInteger(a.recordedAt)||!Number.isSafeInteger(a.asOf)||
+   a.recordedAt<a.asOf||a.asOf>a.capturedAt)return unknown;
+  if(a.day!==receipt.day)return '资金批次按实际收件日留存，对应交易日仍待核';
+  return '资金批次已留存 '+a.archiveHash.slice(0,12)+'，原资金时点仍待核';
+ }
+ const labels={queued:'资金批次等待留存，尚无落盘回执',saving:'资金批次正在留存，尚无落盘回执',
+  waiting:'资金批次等待后台空闲，尚无落盘回执',cancelled:'授权已变化，资金批次留存未确认',
+  'not-authorized':'本批次无有效保存授权，未确认留存',
+  'capacity-rejected':'待存资金批次已满，本次留存未确认','invalid-capture':'原资金批次回执不完整，未确认留存',
+  unavailable:'资金批次留存失败，请核对原档案容量与状态','not-retained':'本次留存状态已超出查询范围'};
+ return typeof a.status==='string'&&Object.hasOwn(labels,a.status)?labels[a.status]:unknown;
+}
 export function poolFundsReadout(receipt){
  const v=receipt?.poolFunds;
  if(!v||!['scored','published'].includes(receipt.stage))return null;
@@ -1131,7 +1150,7 @@ export function renderAllOpportunities(ctx) {
    const value=await ctx.api('/api/decision-center?scanCode='+code,{signal:ctx.signal});
    if(ctx.signal?.aborted||turn!==lookupGeneration||ctx.role!=='edit')return;
    lookupStatus.textContent=value.ok&&value.code===code?
-    [value.day,code,stages[value.stage]||'原扫描状态未知',poolFundsReadout(value),value.finishedAt?dateTime(value.finishedAt):null].filter(Boolean).join(' · '):'原扫描回执不可用';
+    [value.day,code,stages[value.stage]||'原扫描状态未知',poolFundsReadout(value),poolFundsArchiveReadout(value),value.finishedAt?dateTime(value.finishedAt):null].filter(Boolean).join(' · '):'原扫描回执不可用';
   }catch{if(!ctx.signal?.aborted&&turn===lookupGeneration)lookupStatus.textContent='未能读取原扫描记录';}
  });
  const allowed=()=>POOLS.filter(pool=>pool[4]!=='edit'||ctx.role==='edit');
@@ -1494,7 +1513,7 @@ export function quoteCrossCheckPanel(ctx,readCode,signal=ctx.signal) {
 
 export function createStockDrawer(ctx) {
  let chartInspectionDate=null;
- let historySource='',historyBasis='',controller=null,code='',row=null,boundEvidence=false,displayedQuoteAt=null,displayedObservation=null,quotePrefix='',marketQuoteAtOpen=null,period='day',tab='chart',daily=[],generation=0,previousFocus=null,historyLoading=false,loadQueued=false;
+ let historySource='',historyBasis='',historyReceivedAt=null,historyTimeIssue='',controller=null,code='',row=null,boundEvidence=false,displayedQuoteAt=null,displayedObservation=null,quotePrefix='',marketQuoteAtOpen=null,period='day',tab='chart',daily=[],generation=0,previousFocus=null,historyLoading=false,loadQueued=false;
  let leadershipKey='',verifyingLeadership=false,historyPending=false,minutesPending=false,minutesError='',offlineTheme='',archived=new Map(),livePoints=new Map(),themes=[],chartDay='';
  let study=null,studyRequest=null;
  const minuteSlot=h('div',{class:'fy-minute-slot'});
@@ -1670,7 +1689,7 @@ export function createStockDrawer(ctx) {
    const chartActive=()=>!drawer.hidden&&generation===chartTurn&&period===chartPeriod&&tab==='chart';
    // The initial open paints after the drawer becomes visible; a detached old
    // chart cannot change the newly selected security or period.
-   const historyEvidence=h('p',{class:'fy-chart-provenance'},'历史记录 · 最近一批来源 '+(historySource||'待核验')+' · 最近一批价格口径 '+({unadjusted:'未复权',forward:'前复权',backward:'后复权'}[historyBasis]||'待核验')+' · 不代表当前报价');
+   const historyEvidence=h('p',{class:'fy-chart-provenance'},'历史记录 · 最近一批来源 '+(historySource||'待核验')+' · 最近一批价格口径 '+({unadjusted:'未复权',qfq:'前复权',hfq:'后复权',forward:'前复权',backward:'后复权'}[historyBasis]||'待核验')+' · '+(historyReceivedAt?'原取得 '+dateTime(historyReceivedAt):historyTimeIssue||'原取得时点未知')+' · 不代表当前报价');
    updateReadout(minuteSlot,intraday());body.replaceChildren(minuteSlot,controls,historyEvidence,h('div',{class:'fy-chart'},chart(bars.slice(-90),period==='day'?events:[],selectMarker,{selectedDate:chartInspectionDate,onSelect:date=>{if(chartActive())chartInspectionDate=date;},active:chartActive})),markOutput,h('p',{class:'fy-muted'},daily.length?'实际日线 '+daily.length+' 条 · '+(period==='day'?'原始日线':'仅聚合已有日线；当前周期可能尚未结束'):historyPending?'日 K 加载中…':'该股没有已返回的日 K 记录。'),button('加载更早的历史',()=>loadHistory(true),'quiet'));
    const timeline=researchTimeline();
    if(timeline.events.length)body.append(h('details',{class:'fy-details fy-stock-timeline-disclosure'},h('summary',{},'查看个股研究时间轴 · '+timeline.events.length+' 条原记录'),stockRadarTimelineView(timeline)));
@@ -1791,22 +1810,28 @@ export function createStockDrawer(ctx) {
      if(facts&&(!dailyFacts||facts.date>=dailyFacts.date))dailyFacts=facts;
     historyBasis=result.dataQuality?.priceBasis||'unverified';
     historySource=result.dataQuality?.source||result.source||historySource;
+    const received=result.dataQuality?.receivedAt,readNow=Date.now();
+    const receiptKnown=Number.isSafeInteger(received)&&received>0&&received<=readNow&&quality?.missingReason!=='future-received-time';
+    historyReceivedAt=receiptKnown?received:null;historyTimeIssue=received==null?'原取得时点未知':'原取得时点无效或位于未来';
     const combined=[...daily,...observed],metadata=new Map([...combined].reverse().map(b=>[b.date,b.amountMode?{amount:b.amount,amountMode:b.amountMode}:{}]));
     daily=aggregate(combined,'day').map(b=>({...b,...metadata.get(b.date)}));
     if(row?.historicalClose&&cutoff&&daily.at(-1)?.date===cutoff){
+     const cutoffClosed=receiptKnown&&received>=Date.parse(cutoff+'T15:10:00+08:00')&&
+      !(quality?.tradeDate===cutoff&&quality.dailyBarFinalityUsable===false);
      quote.hidden=false;meta.hidden=false;quote.textContent=format(daily.at(-1).close);
-     meta.textContent=[cutoff,'收盘价',historySource].filter(Boolean).join(' · ');
+     meta.textContent=[cutoff,cutoffClosed?'收盘价':'历史日线记录',historySource,receiptKnown?'原取得 '+dateTime(received):historyTimeIssue].filter(Boolean).join(' · ');
     }
-    const received=result.dataQuality?.receivedAt;
-    if(!cutoff&&quote.hidden&&historySource&&!result.dataQuality?.missingReason&&(!received||received<=Date.now())){
-     const asOf=Number.isSafeInteger(received)?received:Date.now();
-     const closed=daily.filter(b=>b.date<new Date(asOf+28800000).toISOString().slice(0,10)||
-      received&&Date.parse(b.date+'T15:10:00+08:00')<=asOf);
-     const last=closed.at(-1),prev=closed.at(-2);
+    if(!cutoff&&quote.hidden&&historySource&&!result.dataQuality?.missingReason){
+     // An undated legacy receipt may still show its original historical rows.
+     // The browser clock cannot certify when the supplier returned a close.
+     const history=receiptKnown?daily.filter(b=>
+      !(b.date===quality?.tradeDate&&quality.dailyBarFinalityUsable===false)&&
+      (b.date<new Date(received+28800000).toISOString().slice(0,10)||Date.parse(b.date+'T15:10:00+08:00')<=received)):daily;
+     const last=history.at(-1),prev=history.at(-2);
      if(last?.close>0){
       const pct=prev?.close>0?(last.close/prev.close-1)*100:null;
       quote.hidden=false;meta.hidden=false;quote.replaceChildren(h('strong',{},format(last.close)),Number.isFinite(pct)?h('span',{class:direction(pct)},percent(pct)):h('small',{},'缺同口径前收'));
-      meta.textContent=last.date+' · 最近收盘 · '+historySource+(prev?.date?' · 较 '+prev.date+' 收盘':'');
+      meta.textContent=last.date+' · '+(receiptKnown?'最近收盘':'历史日线记录')+' · '+historySource+' · '+(receiptKnown?'原取得 '+dateTime(received):historyTimeIssue)+(prev?.date?' · 较 '+prev.date+(receiptKnown?' 收盘':' 原记录'):'');
      }
     }
     if(daily.length===previous)break;
@@ -1943,7 +1968,7 @@ export function createStockDrawer(ctx) {
  }
  async function open(nextCode,nextRow,trigger) {
   dailyFacts=null;
-  if(!/^\d{6}$/.test(nextCode))return;previousFocus=trigger||document.activeElement;generation++;controller?.abort();controller=new AbortController();code=nextCode;boundEvidence=nextRow?.code===nextCode;row=(boundEvidence?nextRow:ctx.findStock(nextCode))||{code:nextCode};daily=[];historySource='';historyBasis='';historyLoading=false;loadQueued=false;period='day';tab='chart';chartInspectionDate=null;
+  if(!/^\d{6}$/.test(nextCode))return;previousFocus=trigger||document.activeElement;generation++;controller?.abort();controller=new AbortController();code=nextCode;boundEvidence=nextRow?.code===nextCode;row=(boundEvidence?nextRow:ctx.findStock(nextCode))||{code:nextCode};daily=[];historySource='';historyBasis='';historyReceivedAt=null;historyTimeIssue='';historyLoading=false;loadQueued=false;period='day';tab='chart';chartInspectionDate=null;
   const baseline=ctx.findStock(nextCode),baselineAt=quoteAt(baseline);
   const state=ctx.state||{},quoteDay=quoteAt(row)||baselineAt;
   chartDay=reviewDate(row.poolDay||row.tradeDate||row.quoteDate)||closeSessionDay(state)||

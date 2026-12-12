@@ -45,7 +45,7 @@ function runWorkspaceJob(payload,{authorize}={}){
  const boundAuthorize=()=>{try{return sameAuthority()&&typeof authorize==='function'&&authorize()===true&&sameAuthority();}catch{return false;}};
  const revoked=()=>({ok:false,httpStatus:403,error:'原实例角色已撤销，本次研究结果不再用于当前请求，已存档案保留'});
  const readOnly=!payload.input&&['home-account-read','daily-pick-read','radar-next-session-read','radar-strategy-cohort-read','shortline','manual-loop','intelligence-research','intelligence-history-pending','evidence-workbench','view','evolution','deep-research','capital-background'].includes(payload.action);
- const edit=['shortline','manual-loop'].includes(payload.action)&&Boolean(payload.input)||['research-disk','daily-pick-freeze','daily-pick-producer-freeze','daily-pick-update','intelligence-feedback','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||payload.action==='evidence-workbench'&&Boolean(payload.input);
+ const edit=['shortline','manual-loop'].includes(payload.action)&&Boolean(payload.input)||['fund-batch-archive','research-disk','daily-pick-freeze','daily-pick-producer-freeze','daily-pick-update','intelligence-feedback','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||payload.action==='evidence-workbench'&&Boolean(payload.input);
  const key=readOnly?authority+'/'+epoch+'/'+JSON.stringify(payload):null;
  if(key&&reads.has(key))return reads.get(key);
  const canQueueEdit=edit&&!waitingEdit&&reads.size>0;
@@ -63,7 +63,7 @@ function runWorkspaceJob(payload,{authorize}={}){
 }
 function runWorker(payload,authorize){
  return observation.trace.async('research.worker-dispatch',span=>new Promise(resolve=>{let worker,timer,done=false;
-  const guarded=payload.guardWorkspaceWrite===true||['research-disk','daily-pick-producer-freeze','intelligence-feedback','intelligence-history-collect','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||
+  const guarded=payload.guardWorkspaceWrite===true||['fund-batch-archive','research-disk','daily-pick-producer-freeze','intelligence-feedback','intelligence-history-collect','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||
     payload.action==='shortline'&&(Boolean(payload.input)||Boolean(payload.decisionPlan))||['manual-loop','evidence-workbench'].includes(payload.action)&&Boolean(payload.input);
   const allowed=()=>{try{return typeof authorize==='function'&&authorize()===true;}catch{return false;}};
   if(guarded&&!allowed()){span.mark('blocked','BUSINESS_REJECTED');return resolve({ok:false,httpStatus:403,error:'编辑授权或主实例角色已变化，未开始研究写入'});}
@@ -88,6 +88,23 @@ function runWorker(payload,authorize){
 if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerData,W=require('../core/research-workspace'),parent=observation.take(p);observation.execute(parent,'research.worker-execute',()=>require('../core/research-job-metadata').withResearchExecution(p,async()=>{
  try{
   const authorizedCheckpoint=()=>requestCommit(p.__v6CenterCommitPermit,parentPort);
+  if(p.action==='fund-batch-archive'){
+    if(p.replica||!authorizedCheckpoint())return {ok:false,httpStatus:403,error:'原主实例授权已变化，未保存资金批次'};
+    try{
+      const report=require('../core/fund-batch-archive').archiveFundBatch({root:p.root,rosterRoot:p.rosterRoot,
+        eligible:p.eligible,rows:p.rows,coverage:p.coverage,consumers:p.consumers,beforeCommit:authorizedCheckpoint});
+      // Only receipt identity and counts cross the worker boundary. Original
+      // rows, private paths and provider errors remain in the private archive.
+      const result={status:'archived'};
+      for(const key of ['archiveHash','priorBatchHash','recordedAt','reused','day','asOf','adapterStatus','total'])result[key]=report[key];
+      return {ok:true,result};
+    }catch(error){
+      const denied=['WORKSPACE_AUTH_REVOKED','WORKSPACE_AUTHORIZATION'].includes(error?.code);
+      const conflict=error?.workspaceConflict!==undefined;
+      return {ok:false,httpStatus:denied?403:conflict?409:422,
+        error:denied?'原主实例授权已变化，未保存资金批次':conflict?'资金档案版本冲突，请重新核对原批次':'资金批次输入或私有档案未通过核验，原件保留'};
+    }
+  }
   if(p.action==='research-disk')return require('./research-disk-operations').runDiskOperation(p,{beforeCommit:authorizedCheckpoint,saveScreen:W.saveScreen});
   if(p.action==='home-account-read'){
     let manual=null,pickReview=null;
