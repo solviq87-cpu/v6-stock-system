@@ -396,3 +396,42 @@ test('existing scheduler advances through all five follow-ups and the backlog wi
  for(let i=0;i<7;i++){await Promise.all([service.tick(),service.tick()]);now+=60000;}
  assert.deepEqual(slots,[0,1,2,3,4,5,0]);
 });
+
+test('private closing worker uses the prior session, preserves zero and separates both returns from controls',async t=>{
+ const cfg=setup(t),b=board();
+ b.cards[0].score=0;
+ b.reviewControls=[{code:'000001',role:'blocked',reason:'未入选'}];
+ freezeBoard(cfg.root,b,{now:at,authorize});
+ observe(cfg.workspaceRoot,{date:day,close:9.5});
+ observe(cfg.workspaceRoot,{close:9.5},after+100);
+ const {runWorkspaceJob}=require('../src/server/research-workspace-job');
+ const payload={action:'daily-pick-read',root:cfg.root,workspaceRoot:cfg.workspaceRoot,closeDay:target,now:after+100};
+ const reply=await runWorkspaceJob(payload);
+ assert.equal(reply.ok,true,reply.error);
+ const sheet=reply.result;
+ assert.equal(sheet.day,day);assert.equal(sheet.lines.length,1);assert.deepEqual(sheet.counts,{up:0,down:0,flat:1,unknown:0});
+ assert.match(sheet.lines[0],/600000.*评分0.*量价.*昨收 9.5.*次日涨跌 0.00%.*较入选 -5.00%/);
+ assert.doesNotMatch(JSON.stringify(sheet),/000001|execution|accountReview/);
+ const ui=require('../src/core/daily-pick-review').readPickReviewResearch({...cfg,now:after+100});
+ assert.equal(ui.rows[0].nextSession.changePct,0);
+ observe(cfg.workspaceRoot,{withdrawn:true},after+200);
+ const amended=await runWorkspaceJob({...payload,now:after+200});
+ assert.equal(amended.result.counts.unknown,1);assert.match(amended.result.lines[0],/原日线无效或已撤回/);
+ assert.doesNotMatch(amended.result.lines[0],/-5.00%/);
+});
+
+test('scorecard refuses unsupported conclusions and reports a bounded overflow honestly',t=>{
+ const cfg=setup(t),{readCloseScorecard,appendScorecard}=require('../src/core/pick-close-scorecard');
+ const read=(closeDay=target,now=after)=>readCloseScorecard({...cfg,closeDay,now});
+ assert.match(read().summary,/缺少冻结/);
+ freezeBoard(cfg.root,board(),{now:at,authorize});
+ assert.match(read('2026-11-22').summary,/日历/);
+ assert.match(read(target,after-4000000).summary,/尚未收盘/);
+ observe(cfg.workspaceRoot,{close:9.5});
+ const sheet=read();
+ assert.match(sheet.lines[0],/昨收缺少原日线.*较入选 -5.00%/);
+ assert.equal(sheet.counts.unknown,1);
+ const msg=appendScorecard('每日复盘',{...sheet,lines:Array(500).fill(sheet.lines[0])});
+ assert.ok(Buffer.byteLength(JSON.stringify(msg))<=18500);
+ assert.match(msg,/另 \d+ 只请在选股复盘按 2026-11-20 查看/);
+});
