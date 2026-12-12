@@ -1,0 +1,1072 @@
+{
+  "schemaVersion": 1,
+  "originalItems": 80,
+  "originalConditions": 452,
+  "reviewedAt": "2026-12-12T17:30:13.192781+00:00",
+  "requirementsFingerprint": "3d0c6dea7ca50f5d4fa55247e8ea9694821eef5d4e430fce6cc3155ba4dc93d9",
+  "parentAuditSha256": "0f86d505cf1f98c88975f4c0183b9cf623bbc9c9ee5309faffb463122774604d",
+  "preservedAcceptedConditionIds": [
+    "01.a",
+    "01.b",
+    "01.c",
+    "01.d",
+    "01.e",
+    "01.f",
+    "01.g",
+    "01.h",
+    "01.i",
+    "01.j",
+    "01.k",
+    "01.l",
+    "01.m",
+    "01.n",
+    "01.o",
+    "01.p",
+    "02.a",
+    "02.b",
+    "02.c",
+    "02.d",
+    "02.e",
+    "02.f",
+    "02.g",
+    "02.h",
+    "03.a",
+    "03.b",
+    "03.c",
+    "03.d",
+    "03.e",
+    "03.f",
+    "03.g",
+    "03.h",
+    "03.i",
+    "03.j",
+    "03.k",
+    "03.l",
+    "03.m",
+    "04.c",
+    "05.a",
+    "05.b",
+    "05.c",
+    "05.d",
+    "05.e",
+    "05.f",
+    "05.g",
+    "05.h",
+    "05.i",
+    "05.j",
+    "05.k",
+    "06.a",
+    "06.b",
+    "06.c",
+    "06.d",
+    "06.e",
+    "06.f",
+    "06.g",
+    "06.h",
+    "06.i",
+    "06.j",
+    "06.k",
+    "06.l",
+    "07.a",
+    "07.b",
+    "07.c",
+    "07.d",
+    "08.a",
+    "08.b",
+    "08.c",
+    "08.d",
+    "08.e",
+    "08.f",
+    "08.g",
+    "09.g",
+    "12.c",
+    "13.b",
+    "22.a",
+    "23.c",
+    "24.b",
+    "24.g",
+    "24.i",
+    "24.k",
+    "24.l",
+    "25.b",
+    "26.b",
+    "28.b",
+    "29.b",
+    "31.c",
+    "31.d",
+    "31.e",
+    "32.a",
+    "32.b",
+    "32.c",
+    "32.d",
+    "32.e",
+    "33.a",
+    "33.b",
+    "33.c",
+    "33.d",
+    "34.a",
+    "34.b",
+    "34.c",
+    "34.d",
+    "35.a",
+    "35.b",
+    "35.c",
+    "35.d",
+    "35.e",
+    "35.f",
+    "35.g",
+    "36.a",
+    "36.b",
+    "36.c",
+    "36.d",
+    "36.e",
+    "36.f",
+    "36.g",
+    "36.i",
+    "37.a",
+    "37.b",
+    "37.c",
+    "37.d",
+    "37.e",
+    "37.f",
+    "38.a",
+    "38.b",
+    "38.c",
+    "38.d",
+    "38.e",
+    "39.a",
+    "39.b",
+    "39.c",
+    "39.d",
+    "39.e",
+    "39.f",
+    "40.b",
+    "41.e",
+    "41.f",
+    "41.g",
+    "43.g",
+    "46.a",
+    "46.b",
+    "46.c",
+    "46.d",
+    "46.e",
+    "47.a",
+    "47.d",
+    "47.e",
+    "47.f",
+    "48.a",
+    "48.d",
+    "48.f",
+    "49.i",
+    "50.c",
+    "50.d",
+    "50.f",
+    "51.e",
+    "51.g",
+    "51.h",
+    "51.j",
+    "51.k",
+    "52.a",
+    "52.b",
+    "52.c",
+    "52.d",
+    "52.e",
+    "52.f",
+    "53.a",
+    "53.b",
+    "53.c",
+    "53.d",
+    "54.b",
+    "55.a",
+    "55.b",
+    "55.c",
+    "55.d",
+    "55.e",
+    "55.f",
+    "55.g",
+    "56.a",
+    "56.b",
+    "56.c",
+    "56.d",
+    "56.e",
+    "56.f",
+    "57.a",
+    "57.b",
+    "57.c",
+    "57.d",
+    "57.e",
+    "57.f",
+    "57.g",
+    "58.a",
+    "58.b",
+    "59.a",
+    "59.b",
+    "59.c",
+    "59.d",
+    "59.e",
+    "59.f",
+    "60.a",
+    "60.b",
+    "60.c",
+    "61.a",
+    "61.b",
+    "61.c",
+    "61.d",
+    "61.e",
+    "61.f",
+    "62.a",
+    "62.b",
+    "62.c",
+    "62.d",
+    "62.e",
+    "62.g",
+    "63.a",
+    "63.b",
+    "63.c",
+    "63.d",
+    "63.e",
+    "63.f",
+    "63.g",
+    "64.a",
+    "64.b",
+    "64.c",
+    "64.d",
+    "64.e",
+    "64.f",
+    "65.a",
+    "65.b",
+    "65.c",
+    "65.d",
+    "65.e",
+    "66.a",
+    "66.b",
+    "66.c",
+    "66.d",
+    "66.e",
+    "66.f",
+    "66.g",
+    "67.a",
+    "67.b",
+    "67.c",
+    "67.d",
+    "67.e",
+    "67.f",
+    "67.g",
+    "68.a",
+    "68.b",
+    "68.c",
+    "68.d",
+    "68.e",
+    "68.f",
+    "68.g",
+    "69.a",
+    "69.b",
+    "69.c",
+    "69.d",
+    "69.e",
+    "69.f",
+    "69.g",
+    "69.h",
+    "69.i",
+    "70.a",
+    "70.b",
+    "70.c",
+    "71.a",
+    "71.b",
+    "71.c",
+    "71.d",
+    "71.e",
+    "72.a",
+    "72.b",
+    "72.c",
+    "72.e",
+    "72.f",
+    "73.a",
+    "73.b",
+    "74.a",
+    "74.b",
+    "74.c",
+    "74.d",
+    "74.e",
+    "75.a",
+    "75.b",
+    "75.c",
+    "75.d",
+    "75.e",
+    "75.f",
+    "76.a",
+    "76.b",
+    "76.c",
+    "76.d",
+    "76.e",
+    "76.f",
+    "76.g",
+    "76.h",
+    "76.i",
+    "76.j",
+    "77.a",
+    "77.b",
+    "77.c",
+    "77.d",
+    "78.a",
+    "78.b",
+    "78.c",
+    "78.d",
+    "78.e",
+    "78.f",
+    "78.g",
+    "78.h",
+    "79.a",
+    "79.b",
+    "80.a",
+    "80.b",
+    "80.c",
+    "80.g",
+    "80.k",
+    "80.l",
+    "80.m",
+    "80.n",
+    "80.o"
+  ],
+  "preservedWholeItemIds": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    8,
+    33,
+    34,
+    35,
+    37,
+    38,
+    39,
+    46,
+    52,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    63,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79
+  ],
+  "newConditions": [
+    {
+      "id": "07.e",
+      "requirement": "环境中断不丢失全部已完成长实验状态",
+      "evidence": [
+        "E-NUMBERED23-07-E"
+      ],
+      "proofLimit": "原e10 CI172实际报告已发布但索引未发布时抛中断，重启传入compute=throw/must reuse仍recovered、computed=false/revision1；173索引发布后中断重启unchanged/revision1；178真实子进程在report-published SIGKILL、确认signal后原monitor重开recovered。另原CI130–137以真实计算形成两个report/revision2，四个导出及四个restore阶段分别真实SIGKILL；导出重试/verify均完整2reports且source原bytes不变，restore无partial target/重复history，原monitor只读verify revision2。签已完成报告/版本状态不因该环境中断全部丢失与复用能力；65根人工research输入、非长时生产样本，不另叠Cloud卷/任意主机灾难或长期在线承诺。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__adaptive-monitor.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__helpers__adaptive-fixture.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__adaptive-research-monitor.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__adaptive-market-lab.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/ci-excerpt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__adaptive-monitor-archive.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__adaptive-monitor-archive.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__scripts__adaptive-monitor-archive.js.gz"
+      ]
+    },
+    {
+      "id": "24.e",
+      "requirement": "剧烈波动同时发生通知队列拥堵",
+      "evidence": [
+        "E-NUMBERED23-24-E"
+      ],
+      "proofLimit": "原five-fault唯一组真实scanUniverse处理600只±9%合成输入，扫描110716562724255..110718657979788ns；原共享queue首条运行时另2条queued，真实localhost POST回执400/200/200，原1200ms间隔不改；待办起110716618797952，首恢复200=110717862540195仍在扫描内，队列最终清空。签该极端合成波动同窗有限通知排队拥堵，不要求62洪峰量级；并非生产caller贯通、外部飞书送达、溢出丢信或策略任务积压。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/FIVE_FAULT_BASELINE.md",
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline.stdout.log",
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/five-fault-preload.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/manifest.json"
+      ]
+    },
+    {
+      "id": "32.f",
+      "requirement": "研究强势趋势",
+      "evidence": [
+        "E-NUMBERED23-32-F"
+      ],
+      "proofLimit": "原e10 CI8787真实projectNativeTechnicalPatterns→A.trendPoolCheck：60根人工上行窗且第45根pct10，native.strongOk=true、研究pass，channel/selectedStrongChannel与原算法一致、formalPoolAdmission=null/geneWindow60；59根明确unknown。签强势趋势原谓词/有效窗口研究，不补真实历史name/限幅身份、不认正式池准入或统计优势；旧真实单股强势趋势不可评限制保留。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__native-technical-pattern-evidence.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__native-technical-pattern-evidence.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__analysis.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/ci-excerpt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/manifest.json"
+      ]
+    },
+    {
+      "id": "32.g",
+      "requirement": "研究其他已有形态",
+      "evidence": [
+        "E-NUMBERED23-32-G"
+      ],
+      "proofLimit": "原e10 CI8786真实analysis.candlePatternOf平台突破15bar公式：20根人工窗末根close10.6/high10.7/volume151/pct6，研究pass且eventDate=末日期、原names含平台突破；仅末量降150后fail。签一个其他既有形态原公式与边界研究，不把未匹配当失败交易，也不认证历史收益/所有其他形态。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__native-technical-pattern-evidence.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__native-technical-pattern-evidence.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__analysis.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/ci-excerpt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/manifest.json"
+      ]
+    },
+    {
+      "id": "50.b",
+      "requirement": "研究评分稳定性",
+      "evidence": [
+        "E-NUMBERED23-50-B"
+      ],
+      "proofLimit": "原e10 CI3074真实nativePointInTime/nativeCausalDiagnostics跑四原体系：四个未来扰动检查全pass且每体系evaluated>0，GPT两股排名实际存在；把已知快照knownAt移未来使GPT evaluated0，改变当前GPT因子至100确使details不同，原输入字节未改。签固定历史截点的因果扰动下因子/评分/排名稳定性与正反控制，非评分跨日稳定、校准概率或高分统计优势。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__evolution-statistics.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__research-causal-diagnostics.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__native-strategy-daily-runner.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__strategy__historical-indicators.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/ci-excerpt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/manifest.json"
+      ]
+    },
+    {
+      "id": "51.f",
+      "requirement": "统计上涨比例",
+      "evidence": [
+        "E-NUMBERED23-51-F"
+      ],
+      "proofLimit": "原e10 CI9707真实studyPatternOutcomes按下一会话收盘上涨统计：87匹配/87wins、上比例1、down0；CI9712人工加入1次下跌/1次持平，losses1/flat1并断言wins+losses+flat=samples、上涨比例wins/samples。另11335真实performanceStatistics对已平仓+1/-1/0算winRate100/3，12487 describeTail九个+1/-30算positiveFraction0.9但均值-2.1/coverage0.5，正收益口径与股价上涨另分。签有限实际比例/分母及零缺失统计，不附51.a–d全部策略条件，不冒真实历史命中或高胜率盈利。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__quant-research-numeric-boundaries.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__performance-statistics.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__research-review-metrics.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__research-review-metrics.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/ci-excerpt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__pattern-outcome-study.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__strategy__pattern-outcome-study.js.gz"
+      ]
+    },
+    {
+      "id": "51.i",
+      "requirement": "统计收益分布",
+      "evidence": [
+        "E-NUMBERED23-51-I"
+      ],
+      "proofLimit": "原e10 CI11334真实returnDistribution Type7分位：排序[1,3,5,9]四分位距3.5、[4,4,4]距/总体标准差0、极端正负MAX及微小中间隙仍有限，乱序/NaN拒绝；CI12487 describeTail九个+1/-30给最差/尾均值-30、整体均值-2.1。签原收益分布/离散程度/负尾统计方法，不冒真实全策略收益分布、可成交实绩或独立经济优势。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__quant-research-numeric-boundaries.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__return-distribution.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__research-review-metrics.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__research-review-metrics.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/ci-excerpt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/manifest.json"
+      ]
+    },
+    {
+      "id": "72.d",
+      "requirement": "黄金样本覆盖合法零结果",
+      "evidence": [
+        "E-NUMBERED23-72-D"
+      ],
+      "proofLimit": "原61c45b57固定普通正控制TAP1/3真实扫描100个人工正常OHLC输入，与事前存档完整JSON golden deepEqual；100usable/fresh、rejected0，原五策略各evaluated100/passed0，十战法candidate0、全部ladder.eligible=true。签research requireReal=false路径完整正常扫描的合法零命中黄金样本；不是strict来源拒绝零，不因生产tradable=false另附04全市条件。simulated100/非历史市场/不认证生产零机会仍保留。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/61c__V6_BO__tests__dtl-version-regression-probe.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/61c__V6_BO__docs__validation__digital-twin-20261211__version-regression-probe.cjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/61c__V6_BO__docs__validation__digital-twin-20261211__scan-pressure.cjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/61c__V6_BO__src__strategy__universe-scanner.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/61c__V6_BO__strategies__a-share-strategy-pack.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-normal-golden.json",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-inputs.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-normal-none.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-plan.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-positive.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-positive.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-receipt.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/manifest.json"
+      ]
+    }
+  ],
+  "priorConditionStates": [
+    {
+      "id": "07.e",
+      "requirement": "环境中断不丢失全部已完成长实验状态",
+      "verification": "未逐条件验收",
+      "evidence": []
+    },
+    {
+      "id": "24.e",
+      "requirement": "剧烈波动同时发生通知队列拥堵",
+      "verification": "原准确CI有局部隔离证据；整体场景未验收",
+      "evidence": [
+        "E-RESOURCE-INHERITANCE"
+      ]
+    },
+    {
+      "id": "32.f",
+      "requirement": "研究强势趋势",
+      "verification": "未逐条件验收",
+      "evidence": []
+    },
+    {
+      "id": "32.g",
+      "requirement": "研究其他已有形态",
+      "verification": "未逐条件验收",
+      "evidence": []
+    },
+    {
+      "id": "50.b",
+      "requirement": "研究评分稳定性",
+      "verification": "未逐条件验收",
+      "evidence": []
+    },
+    {
+      "id": "51.f",
+      "requirement": "统计上涨比例",
+      "verification": "未逐条件验收",
+      "evidence": []
+    },
+    {
+      "id": "51.i",
+      "requirement": "统计收益分布",
+      "verification": "未逐条件验收",
+      "evidence": []
+    },
+    {
+      "id": "72.d",
+      "requirement": "黄金样本覆盖合法零结果",
+      "verification": "合成扫描局部金样本已接入；整条件未验收",
+      "evidence": [
+        "E-GOLDEN-REPORT",
+        "E-GOLDEN-RECEIPT",
+        "E-GOLDEN-TEST"
+      ],
+      "proofLimit": "仅三个封存合成扫描场景复用、逐位业务投影核对，非真实历史全链/合法零机会/全部故障与恢复金样本。"
+    }
+  ],
+  "acceptedConditionsAfter": 329,
+  "wholeItemsAfter": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    33,
+    34,
+    35,
+    37,
+    38,
+    39,
+    46,
+    52,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    63,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79
+  ],
+  "taskClosures": [
+    {
+      "id": 7,
+      "conditionIds": [
+        "07.a",
+        "07.b",
+        "07.c",
+        "07.d",
+        "07.e"
+      ],
+      "basis": "最后自身条件有原实际证据，有限方法齐备；不叠全市/生产/Cloud等其他编号前提。"
+    },
+    {
+      "id": 72,
+      "conditionIds": [
+        "72.a",
+        "72.b",
+        "72.c",
+        "72.d",
+        "72.e",
+        "72.f"
+      ],
+      "basis": "最后自身条件有原实际证据，有限方法齐备；不叠全市/生产/Cloud等其他编号前提。"
+    }
+  ],
+  "basis": "只按各自原文签真实已执行的有限研究/保存/统计/黄金样本方法；不追加其他编号/生产前提，不把合成方法认证为市场统计优势。",
+  "newTestsOrExperiments": 0,
+  "newMarketComputations": 0,
+  "newConsumersExecuted": 0,
+  "previousAuditsRewritten": false,
+  "originalCi": {
+    "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+    "runId": 48746821447,
+    "jobId": 149852928363,
+    "literalPassedLines": [
+      "ok 130 - actual SIGKILL archive-file-partial leaves source intact and retry/verify finds only a complete snapshot",
+      "ok 131 - actual SIGKILL archive-first-file leaves source intact and retry/verify finds only a complete snapshot",
+      "ok 132 - actual SIGKILL archive-before-publish leaves source intact and retry/verify finds only a complete snapshot",
+      "ok 133 - actual SIGKILL archive-published leaves source intact and retry/verify finds only a complete snapshot",
+      "ok 134 - actual SIGKILL restore-file-partial restores by retry without partial target or duplicate history",
+      "ok 135 - actual SIGKILL restore-first-file restores by retry without partial target or duplicate history",
+      "ok 136 - actual SIGKILL restore-before-publish restores by retry without partial target or duplicate history",
+      "ok 137 - actual SIGKILL restore-published restores by retry without partial target or duplicate history",
+      "ok 172 - report-before-index interruption resumes without recomputing or replacing report",
+      "ok 173 - index-after-publish interruption is idempotent on restart",
+      "ok 178 - SIGKILL after durable report releases kernel lock and exact report is recovered",
+      "ok 3074 - actual native four-strategy pipeline preserves factors, scores and cross-stock ranking under all future attacks",
+      "ok 8786 - platform matches the original 15-bar formula and event is the last supplied bar",
+      "ok 8787 - strong shape is original strongOk, full sixty bars and not a formal pool admission",
+      "ok 11334 - Type-7 quartiles preserve small middle gaps even with extreme tails",
+      "ok 11335 - performance statistics retain ordinary return, drawdown and sample variance definitions",
+      "ok 12487 - F12.4 high win rate can coexist with negative average and large loss; missing is not zero",
+      "ok 9707 - confirmed patterns use observed next-session outcomes, empirical frequencies and Wilson intervals",
+      "ok 9712 - down and flat next-session closes are reported separately from upward frequency"
+    ]
+  },
+  "goldenActual": {
+    "testedSourceCommit": "61c45b573882daf9504600211a9ad0ebfe316781",
+    "ordinaryTestsPassed": 3,
+    "ordinaryTestsFailed": 0,
+    "normalCounts": {
+      "total": 100,
+      "usable": 100,
+      "fresh": 100,
+      "eligible": 0,
+      "rejected": 0,
+      "simulated": 100,
+      "strategyPasses": {
+        "breakout": {
+          "evaluated": 100,
+          "passed": 0
+        },
+        "trend": {
+          "evaluated": 100,
+          "passed": 0
+        },
+        "momentum": {
+          "evaluated": 100,
+          "passed": 0
+        },
+        "quality": {
+          "evaluated": 100,
+          "passed": 0
+        },
+        "reversal": {
+          "evaluated": 100,
+          "passed": 0
+        }
+      },
+      "playbookCandidates": {
+        "platform_breakout": {
+          "evaluated": 100,
+          "candidate": 0
+        },
+        "trend_pullback": {
+          "evaluated": 100,
+          "candidate": 0
+        },
+        "momentum_acceleration": {
+          "evaluated": 100,
+          "candidate": 0
+        },
+        "low_vol_quality": {
+          "evaluated": 100,
+          "candidate": 0
+        },
+        "first_board_quality": {
+          "evaluated": 100,
+          "candidate": 0
+        },
+        "first_to_second": {
+          "evaluated": 100,
+          "candidate": 0
+        },
+        "second_to_third": {
+          "evaluated": 100,
+          "candidate": 0
+        },
+        "reseal_strength": {
+          "evaluated": 100,
+          "candidate": 0
+        },
+        "leader_sector": {
+          "evaluated": 100,
+          "candidate": 0
+        },
+        "money_flow_continuation": {
+          "evaluated": 100,
+          "candidate": 0
+        }
+      },
+      "matchedPatterns": {},
+      "patternPoolCount": 0,
+      "patternPoolSizes": {}
+    },
+    "notStrictSourceRejection": true,
+    "fullPayloadDeepEqualsArchivedGolden": true,
+    "newCapture": false
+  },
+  "sameGroup24e": {
+    "sourceCommit": "ddee8a96d582b187c9d0739389e9cd9e95cbcf5c",
+    "scanStartNs": "110716562724255",
+    "scanEndNs": "110718657979788",
+    "notificationQueuedAfterEnqueue": 2,
+    "notificationPosts": [
+      {
+        "startNs": "110716567830292",
+        "endNs": "110716616574015",
+        "status": 400
+      },
+      {
+        "startNs": "110717820411573",
+        "endNs": "110717862397801",
+        "status": 200
+      },
+      {
+        "startNs": "110719063455353",
+        "endNs": "110719107505165",
+        "status": 200
+      }
+    ],
+    "queueFinallyEmpty": true,
+    "productionCallerClaim": false
+  },
+  "retainedIncomplete": [
+    {
+      "id": "24.d",
+      "remainingCondition": "本组待办为workspace读取，不是策略任务队列；不能借名字签策略积压。"
+    },
+    {
+      "id": "24.a",
+      "remainingCondition": "localhost governor429非实际行情collector消费者证据，不直接认证行情源失效同场。"
+    },
+    {
+      "id": "24.c",
+      "remainingCondition": "未显式测量资金缺失的当前路径判定。"
+    },
+    {
+      "id": "24.f",
+      "remainingCondition": "旧缓存字节保留不等TTL缓存过期。"
+    },
+    {
+      "id": "24.h",
+      "remainingCondition": "实验后cleanup SIGKILL不是scan过程故障。"
+    },
+    {
+      "id": "24.j",
+      "remainingCondition": "负回执/日志不直接证明主动业务报警。"
+    },
+    {
+      "id": "40.a",
+      "remainingCondition": "原前日量单股容量模型未覆盖不同股票规模/市场流动性范围。"
+    },
+    {
+      "id": "48.c",
+      "remainingCondition": "IC supported-unverified不认证真实市场有效因子。"
+    },
+    {
+      "id": "48.e",
+      "remainingCondition": "increment-unconfirmed不认证永久或真实市场无效因子。"
+    }
+  ],
+  "bindings": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/FIVE_FAULT_BASELINE.md",
+      "bytes": 7140,
+      "sha256": "9e4dba4586ed4359ecf007da3b87151d1e07244e1d2a7db64f141485cb288639"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/ci-excerpt.json",
+      "bytes": 2545,
+      "sha256": "1bc9df81ad44ae576225990313a780be77d483754a377155965ef731f41d8ba6"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/61c__V6_BO__docs__validation__digital-twin-20261211__scan-pressure.cjs.gz",
+      "bytes": 6583,
+      "sha256": "300434b0f76ec801971d0110ac2926143ea1e12c905a7892f227c78075e9e179"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/61c__V6_BO__docs__validation__digital-twin-20261211__version-regression-probe.cjs.gz",
+      "bytes": 3552,
+      "sha256": "ae0cba870d55a5913048b9b2d614f4251cf714b44308904587f54f7f3e4f6f9c"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/61c__V6_BO__src__strategy__universe-scanner.js.gz",
+      "bytes": 2278,
+      "sha256": "8d1cfcca2b3cdae125841b00aad4207113e27a75aa9c605b3dc30ed1e8f66238"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/61c__V6_BO__strategies__a-share-strategy-pack.json.gz",
+      "bytes": 816,
+      "sha256": "d61d48262cb8aa1a19c1931262d91da0bad14d01f8ee0d1dde8cb346521adaff"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/61c__V6_BO__tests__dtl-version-regression-probe.test.js.gz",
+      "bytes": 1231,
+      "sha256": "e8de6b38656f18737f6e3896a2e5701bdd600b40598bf6f5b9e40b59efeb0346"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__analysis.js.gz",
+      "bytes": 48061,
+      "sha256": "add672542f67c76df3287f423d8b9834f9868ab3ff35795c5b1f2bbfb34c4f7a"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__adaptive-market-lab.js.gz",
+      "bytes": 8511,
+      "sha256": "84f4e46380d23722ed7a4fa09d2e2f622939003a04d07df604b16b332198bfec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__adaptive-research-monitor.js.gz",
+      "bytes": 4554,
+      "sha256": "3f034e3b29fd04bca0fbbf938015c44553e612c62c7406f148ef9e44ccc9623b"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__native-strategy-daily-runner.js.gz",
+      "bytes": 6386,
+      "sha256": "04af8a9cb26f4ef69866226a95db151c8e361610f13b0275ca74cbdd78ce2970"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__native-technical-pattern-evidence.js.gz",
+      "bytes": 2439,
+      "sha256": "23694cc0a9c6bd1e6265518e486cdbef46d69f42f7cad7c19a34a9b61601192f"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__performance-statistics.js.gz",
+      "bytes": 1653,
+      "sha256": "2b7e1413a7d2c11c9f679ebc0c56ae3a744d6cca2323556e3119d987cdde0714"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__research-causal-diagnostics.js.gz",
+      "bytes": 6213,
+      "sha256": "21c28ae3b107ad7804744bdccf9b50a9187b8ea867b8f47598f779bd4db115b5"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__research-review-metrics.js.gz",
+      "bytes": 2860,
+      "sha256": "7fc56c857bc15f9031a2419bca462e48983b9d4feb9c405ad794733637b87f37"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__return-distribution.js.gz",
+      "bytes": 961,
+      "sha256": "3c4ff66b6e4e793908ed2e3e08b89192a9430571445c4e555bc2ca8eb1878b50"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__strategy__historical-indicators.js.gz",
+      "bytes": 2562,
+      "sha256": "b8888defddb815b932d3ba8fad904628a886cbbb9550a272db62419be48a70e6"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__adaptive-monitor.test.js.gz",
+      "bytes": 2699,
+      "sha256": "0eddb1556fd0cb7a82aabbe0d1cecd269de898ea7f8e55e5c471835bc2964f46"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__evolution-statistics.test.js.gz",
+      "bytes": 12613,
+      "sha256": "768a29c069f677c8a86ed76c6dc9141d23e9f5ac173dd5073e990f84ff05e013"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__helpers__adaptive-fixture.js.gz",
+      "bytes": 919,
+      "sha256": "1eacc5ffe5eff5d9e0a050f44bdc6287c68c42cf06eea0ddba3e62896809ab86"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__native-technical-pattern-evidence.test.js.gz",
+      "bytes": 1650,
+      "sha256": "7f9ea707d6ea64f28f8ff33a254864b57ac13cf82da5934a892bf2c19a51ab6a"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__quant-research-numeric-boundaries.test.js.gz",
+      "bytes": 1642,
+      "sha256": "587d5e26b00d26a73dc7f84311da310c33ca872b79f371b161e03490a623146b"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__research-review-metrics.test.js.gz",
+      "bytes": 1829,
+      "sha256": "a1f25479bce7cca854583daa085a7d9cc38abf9e3f6db9d41180fa816f677947"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/manifest.json",
+      "bytes": 16163,
+      "sha256": "2008b54db092bd7efc0d38a1474039b0cefe2ad6db4e7704dba9c23aa552f529"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-plan.json",
+      "bytes": 474575,
+      "sha256": "5cb88deee490d3d98da847e4d0ee4729595ec362ace1a46a1f7ef54d294d5460"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-result.json",
+      "bytes": 30244,
+      "sha256": "b36dd7cb78bf2e7d3d0793744b7689c514ae292d6b7a232fb3250081758e8007"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline-run-receipt.json",
+      "bytes": 2789,
+      "sha256": "fc58d377409e091e9f893c9773f8b9918e92e0ca20523c77c349b4763551e38b"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-baseline.stdout.log",
+      "bytes": 15619,
+      "sha256": "6ffc54c93b1b6ba4deda1bae0e7724fab08d66fd6afac77678d11a62381598f9"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-child.cjs",
+      "bytes": 18787,
+      "sha256": "908fe922c7783a21432b01852ed4f5b91474c0ee47b0c5c64cc45d25770377b7"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-preload.cjs",
+      "bytes": 4843,
+      "sha256": "1c3e08069b8c445ec6954c1e5e5e54d4834f0f3136787d169e0a181cd189e43a"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+      "bytes": 467377,
+      "sha256": "4b12b70a4e1c35205d7153e7b27c6e0ca61a8923834b53a283fe51cb904023a2"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-inputs.json.gz",
+      "bytes": 39269,
+      "sha256": "3d479a85b8e9e90a182b5a6ef053af4d6e9978abd8737f8c5e660e772373c813"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-normal-golden.json",
+      "bytes": 92709,
+      "sha256": "05e1b5db720ee04b562852acace29febf3ceb8c697b4a6d45be5d43e8e4e1320"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-manifest.json",
+      "bytes": 3763,
+      "sha256": "1f9c246022a61b640ff3b9a654cec61b8b9028a2b03ac70e4a53ac39100da849"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-normal-none.json.gz",
+      "bytes": 1760,
+      "sha256": "90ff21de3870dfb9d7838a28e89730d8c6047b8d65f64bbd74c41a9676cc7ba9"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-plan.json.gz",
+      "bytes": 39640,
+      "sha256": "c07ec94c5a4318f7745418a582dd5d1b231d4f8cb0cf549b6e1201d74f862ce9"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-positive.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-positive.tap.gz",
+      "bytes": 803,
+      "sha256": "29723ca15e88c22c8831b718702e244914b6872da86bf80eed2bd4547f090b36"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/persisted-positive-receipt.json.gz",
+      "bytes": 495,
+      "sha256": "1ca68f12df73143c767cfaae703a555bd60683a2ba173b890df773716e423ed2"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__adaptive-monitor-archive.test.js.gz",
+      "bytes": 5083,
+      "sha256": "1ab7b415c18f24d36cf056ee7221d4c6ef0f128150f08dc24a7873e123f88256"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__adaptive-monitor-archive.js.gz",
+      "bytes": 4763,
+      "sha256": "e0f9d9383e7384aa0173eb80f100b8b5b9b3b2414c48536b651856ddaf481f7d"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__scripts__adaptive-monitor-archive.js.gz",
+      "bytes": 973,
+      "sha256": "d377a6572c8f4d1988d81900ea78f4d1eb8270f98d9901998d26bc4a06fb5d36"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__pattern-outcome-study.test.js.gz",
+      "bytes": 4415,
+      "sha256": "f27033663f0cafb94e1f788018983085aae6a5766f85b6235f4c49c142d919b8"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__strategy__pattern-outcome-study.js.gz",
+      "bytes": 5693,
+      "sha256": "b1010ea75c1f6a9b30899d0f9c123dc544a61dff25d4960c547a7fe2889a3a20"
+    }
+  ],
+  "catalogMaintenance": {
+    "catalogBefore": 151,
+    "catalogAfter": 159,
+    "uniqueNewAssetPaths": 30,
+    "assetPathsAfter": 790,
+    "priorIndexes": {
+      "resume20261212": {
+        "catalogBefore": 111,
+        "catalogAfter": 151,
+        "newCatalogReferences": 40,
+        "assetPathsAfter": 494
+      },
+      "currentContinuation20261212": {
+        "catalogBefore": 117,
+        "catalogAfter": 151,
+        "newCatalogReferences": 34,
+        "assetPathsAfter": 474
+      }
+    },
+    "assetPathRecount": {
+      "basis": "canonical validator union item.sourceAssets + knownData.paths + evidenceCatalog.path",
+      "priorCanonicalUnion": 760,
+      "newLocatedPaths": 30,
+      "currentCanonicalUnion": 790,
+      "priorResumeIncrementalSnapshot": 494,
+      "priorCurrentIncrementalSnapshot": 474,
+      "oldAlreadyLocatedPathsNotNewThisBatch": {
+        "resume": 266,
+        "current": 286
+      }
+    }
+  }
+}
