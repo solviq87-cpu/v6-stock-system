@@ -11,7 +11,7 @@ const {normalizeSizeEvidence,buildSizePartition,sizeReferenceDays}=core('factor-
 const {capacityScenarios}=core('advanced-portfolio-evidence');
 const {dailyModelClock}=require(path.join(ROOT,'V6_BO/src/strategy/model-evidence-clock'));
 const {filesFor}=require(path.join(ROOT,'V6_BO/scripts/factor-eod-capture'));
-const METHOD='dtl40-pit-size-capacity-consumer/non-adopted-v1';
+const METHOD='dtl40-pit-size-capacity-consumer/non-adopted-v2';
 const TYPE='dtl40-capacity-consumer-v1';
 const DEFAULT_SETTINGS=Object.freeze({lotSize:100,capitalLevels:[1000000],targetWeight:1,maxParticipationPct:1,feeBps:5,impactBpsAtLimit:50});
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
@@ -20,6 +20,31 @@ const flags={researchOnly:true,canTrade:false,canNotify:false,writesAccount:fals
 const finite=x=>typeof x==='number'&&Number.isFinite(x),stamp=x=>Number.isSafeInteger(x)&&x>0;
 const adverse=x=>!!(x&&['synthetic','simulated','fixture','mock','retracted','revoked','sourceConflict'].some(k=>x[k]===true));
 const key=(symbol,signalId)=>symbol+':'+signalId;
+const STORE_LIMITS=Object.freeze({events:2000,eventBytes:2*1024*1024,totalBytes:128*1024*1024});
+function budgetContract(){
+ const text=fs.readFileSync(path.join(ROOT,'V6_BO/src/core/research-workspace-store.js'),'utf8');
+ if(!text.includes('const MAX_EVENTS=2000,MAX_EVENT=2*1024*1024,MAX_TOTAL=128*1024*1024;'))throw Error('原研究存储预算合同变化，请重新审查');
+}
+function reservation({eventCount,storedBytes,base,joined,partition,config,registered=false}){
+ // Conservative upper bound: original finite JSON inputs + original output fixed fields,
+ // 2048 bytes per capital row and 2048 per original result envelope, plus event/receipt headroom.
+ try{
+  const bytes=x=>Buffer.byteLength(JSON.stringify(S.canonical(x)));
+  const rows=joined.map(({feature,size,prior})=>({signalId:feature.signalId,symbol:feature.symbol,signalAt:feature.signalAt,sizeEvidence:size,
+   group:partition.groups.find(g=>g.members.some(m=>m.symbol===feature.symbol))?.id??null,
+   originalInput:{...config,prior,asOf:feature.signalAt,price:feature.baselineClose},output:null}));
+  const registrationBytes=bytes({...base,state:'registered-before-capacity-call'})+16384;
+  const resultBytes=bytes({...base,state:'completed-observational-unverified',registrationHash:'0'.repeat(64),capacityModelCalls:joined.length,partition,rows,limits:[]})+
+   joined.length*(2048+2048*config.capitalLevels.length)+16384;
+  const failureBytes=resultBytes+4096,requiredEvents=registered?2:3;
+  const requiredBytes=(registered?0:registrationBytes)+resultBytes+failureBytes;
+  const reason=!Number.isSafeInteger(eventCount)||!Number.isSafeInteger(storedBytes)||eventCount<0||storedBytes<0?'INVALID_STORE_RECEIPT':
+   [registrationBytes,resultBytes,failureBytes].some(n=>n>STORE_LIMITS.eventBytes)?'SINGLE_EVENT_RESERVE_EXCEEDED':
+   eventCount+requiredEvents>STORE_LIMITS.events?'EVENT_COUNT_RESERVE_UNAVAILABLE':storedBytes+requiredBytes>STORE_LIMITS.totalBytes?'TOTAL_BYTES_RESERVE_UNAVAILABLE':null;
+  return {ok:reason===null,reason,requiredEvents,requiredBytes,registrationBytes,resultBytes,failureBytes,eventCount,storedBytes,limits:STORE_LIMITS};
+ }catch{return {ok:false,reason:'OUTPUT_NOT_FINITE_BOUNDED_JSON',limits:STORE_LIMITS};}
+}
+
 function implementation(){return {method:METHOD,consumerSha256:hash(fs.readFileSync(__filename)),originalSourceFingerprint:sourceObservation().fingerprint};}
 function settingsFor(settings={}){
  if(!settings||typeof settings!=='object'||Array.isArray(settings)||Object.keys(settings).some(k=>!Object.hasOwn(DEFAULT_SETTINGS,k)))throw Error('容量研究配置字段无效');
@@ -45,7 +70,9 @@ function qualified(inputs,now){
  try{
   const {integrity,...body}=receipt;
   if(integrity!==originalHash(body)||receipt.mode!=='causal-factor-eod-capture-receipt'||receipt.canTrade!==false||receipt.signalDay!==e.signalDay||!stamp(receipt.createdAt)||receipt.createdAt>now||
-   receipt.featureFingerprint!==episode.fingerprint||receipt.cohortFingerprint!==cohort.fingerprint||e.cohortFingerprint!==cohort.fingerprint||
+   receipt.createdAt!==e.capturedAt||!stamp(cohort.frozenAt)||cohort.frozenAt>now||
+   new Date(cohort.frozenAt+28800000).toISOString().slice(0,10)!==e.signalDay||e.originalCohortFrozenAt!==cohort.frozenAt||
+   S.digest(cohort.feed)!==S.digest(e.priceFeed)||receipt.featureFingerprint!==episode.fingerprint||receipt.cohortFingerprint!==cohort.fingerprint||e.cohortFingerprint!==cohort.fingerprint||
    originalHash(freezeCohort({schemaVersion:1,feed:cohort.feed,signals:cohort.signals},{now:cohort.frozenAt}))!==originalHash(cohort))throw Error();
   if(cohort.signals.length!==e.features.length||!e.features.every(row=>cohort.signals.some(s=>s.signalId===row.signalId&&s.symbol===row.symbol&&s.signalDate===row.signalDate&&s.signalAt===row.signalAt&&s.baselineClose===row.baselineClose)))throw Error();
  }catch{missing('ORIGINAL_CAPTURE_RECEIPT_OR_COHORT_REJECTED');return {reasons};}
@@ -76,11 +103,15 @@ function qualified(inputs,now){
  if(partition.status!=='declared-point-in-time-partition')missing('ORIGINAL_COMPLETE_SIZE_PARTITION_UNAVAILABLE');
  return {reasons,episode:e,joined,partition};
 }
+function confirmStoredEvent(journal,event,data=event.data,beforeCommit){
+ return S.appendEvent(journal,event.kind,data,{requestId:event.requestId,now:event.recordedAt,beforeCommit});
+}
 function makeCapacityOperations({captureDir,signalDay,liquidityFile,journalRoot,settings={}}={}){
  for(const f of [captureDir,liquidityFile,journalRoot])if(typeof f!=='string'||!path.isAbsolute(f))throw Error('容量消费者需要明确的私有绝对路径');
  const journal=S.privateRoot(journalRoot),protectedRoots=[ROOT,path.join(ROOT,'V6_BO')];
  if(protectedRoots.some(p=>journal===p||journal.startsWith(p+path.sep)))throw Error('容量研究不得写入程序树');
  const files=filesFor(captureDir,signalDay),inputs={cohort:files.cohortFile,features:files.featuresFile,receipt:files.receiptFile,liquidity:liquidityFile};
+ budgetContract();
  const config=settingsFor(settings),fixedImplementation=implementation();
  let last=null,running=false;
  function checkVersion(){if(S.digest(implementation())!==S.digest(fixedImplementation))throw Error('容量研究程序变化，请重启；未复用旧源码状态');}
@@ -100,16 +131,27 @@ function makeCapacityOperations({captureDir,signalDay,liquidityFile,journalRoot,
     if(available.reasons.length){
      const data={...base,state:'needs-data',reasons:available.reasons,capacityModelCalls:0,rows:[]},requestId='dtl40_wait_'+S.digest(data);
      sameInputs();const old=events.find(e=>e.requestId===requestId);
-     const event=old||S.appendEvent(journal,'diagnostic',data,{requestId,beforeCommit:()=>{sameInputs();return true;}});
+     const confirm=()=>{sameInputs();return true;};
+     const event=old?confirmStoredEvent(journal,old,data,confirm):S.appendEvent(journal,'diagnostic',data,{requestId,beforeCommit:confirm});
      last=event.data;return {updated:!old,reused:!!old,reason:'needs-data',eventHash:event.hash,result:event.data,...flags};
     }
     const prefix='dtl40_'+identity,registered=events.find(e=>e.requestId===prefix+'_register'),terminal=events.find(e=>e.requestId===prefix+'_result'),failed=events.find(e=>e.requestId===prefix+'_failed');
-    if(terminal){if(!registered||terminal.data.registrationHash!==registered.hash||S.digest(terminal.data.inputs)!==S.digest(ids)||terminal.data.state!=='completed-observational-unverified')throw Error('容量旧结果身份无效');sameInputs();last=terminal.data;return {updated:false,reused:true,reason:'unchanged',eventHash:terminal.hash,result:terminal.data,...flags};}
+    if(terminal){if(!registered||terminal.data.registrationHash!==registered.hash||S.digest(terminal.data.inputs)!==S.digest(ids)||terminal.data.state!=='completed-observational-unverified')throw Error('容量旧结果身份无效');sameInputs();confirmStoredEvent(journal,terminal,terminal.data,()=>{sameInputs();return true;});last=terminal.data;return {updated:false,reused:true,reason:'unchanged',eventHash:terminal.hash,result:terminal.data,...flags};}
     if(registered||failed)return {updated:false,reason:'interrupted-or-failed-requires-review',identity,capacityModelCalls:0,...flags};
-    sameInputs();const registration=S.appendEvent(journal,'diagnostic',{...base,state:'registered-before-capacity-call'},{requestId:prefix+'_register',beforeCommit:()=>{sameInputs();return true;}});
+    const reserve=(registered=false)=>{
+     const receipt=S.readEventReceipt(journal);
+     return reservation({eventCount:receipt.rows.length,storedBytes:receipt.bytes,base,joined:available.joined,partition:available.partition,config,registered});
+    };
+    const backpressure=budget=>({updated:false,reason:'capacity-backpressure',result:{...base,state:'capacity-backpressure',capacityModelCalls:0,rows:[],durable:false,budget},...flags});
+    let budget=reserve();if(!budget.ok)return backpressure(budget);
+    sameInputs();let registration;
+    try{registration=S.appendEvent(journal,'diagnostic',{...base,state:'registered-before-capacity-call'},{requestId:prefix+'_register',beforeCommit:()=>{sameInputs();return true;},beforeCommitLocked:()=>{
+     budget=reserve();if(!budget.ok)throw Object.assign(Error('容量结果持久化余量不足'),{capacityBackpressure:budget});return true;
+    }});}catch(error){if(error.capacityBackpressure)return backpressure(error.capacityBackpressure);throw error;}
     const rows=[];let calls=0;
     try{
      for(const {feature,size,prior}of available.joined){
+      const remaining=reserve(true);if(!remaining.ok)throw Object.assign(Error('容量计算前持久化余量不足'),{capacityBackpressure:remaining});
       calls++;const output=capacityScenarios({...config,prior,asOf:feature.signalAt,price:feature.baselineClose});
       rows.push({signalId:feature.signalId,symbol:feature.symbol,signalAt:feature.signalAt,sizeEvidence:size,group:available.partition.groups.find(g=>g.members.some(m=>m.symbol===feature.symbol))?.id??null,
        originalInput:{...config,prior,asOf:feature.signalAt,price:feature.baselineClose},output});
@@ -136,4 +178,4 @@ function main(args){
  return mode==='status'?ops.status():ops.runOnce();
 }
 if(require.main===module){try{console.log(JSON.stringify(main(process.argv.slice(2)),null,2));}catch{console.error(JSON.stringify({ok:false,reason:'容量输入、状态或版本核验失败；完整原因仅供隔离调用方读取'}));process.exitCode=1;}}
-module.exports={makeCapacityOperations,qualified,settingsFor,main,METHOD,TYPE};
+module.exports={makeCapacityOperations,qualified,settingsFor,confirmStoredEvent,reservation,STORE_LIMITS,main,METHOD,TYPE};

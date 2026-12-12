@@ -8,6 +8,13 @@ def read(name):
  assert Path(name).name==name
  f=P/name;assert not f.is_symlink() and f.stat().st_size<=2*1024*1024
  return f.read_bytes()
+def original_consumer(expected):
+ b=read('consumer.cjs')
+ if sha(b)==expected:return b
+ revision=json.loads(read('consumer-revision.json'));z=read(revision['archiveName'])
+ assert sha(z)==revision['archiveSha256'] and sha(b)==revision['currentConsumerSha256']
+ old=gzip.decompress(z);assert sha(old)==revision['originalConsumerSha256']==expected
+ return old
 def main(git_source=False):
  pub=json.loads(read('publication.json'));raw={}
  for m in pub['members']:
@@ -23,9 +30,9 @@ def main(git_source=False):
  assert result['originalCapacityCalls']==0 and all(e['state']=='needs-data' and e['capacityModelCalls']==0 for e in result['actualJournalEvents'])
  assert receipt['sourceUnchanged'] and receipt['sourceBefore']==receipt['sourceAfter']
  plan=json.loads(read('wiring-plan.json'));assert sha(read('wiring-plan.json'))==pub['sourceBindings']['planSha256']
- for n,k in [('consumer.cjs','consumerSha256'),('controls.cjs','controlsSha256'),('check_controls.py','launcherSha256')]:assert sha(read(n))==pub['sourceBindings'][k]
+ for n,k in [('consumer.cjs','consumerSha256'),('controls.cjs','controlsSha256'),('check_controls.py','launcherSha256')]:assert sha(original_consumer(pub['sourceBindings'][k]) if n=='consumer.cjs' else read(n))==pub['sourceBindings'][k]
  for t in plan['tools']:
-  assert sha(read(Path(t['path']).name))==t['sha256']
+  assert sha(original_consumer(t['sha256']) if Path(t['path']).name=='consumer.cjs' else read(Path(t['path']).name))==t['sha256']
  if git_source:
   for s in plan['sources']:
    b=subprocess.check_output(['git','--no-optional-locks','-C',str(ROOT),'show',plan['sourceBase']+':'+s['path']]);assert len(b)==s['bytes'] and sha(b)==s['sha256']

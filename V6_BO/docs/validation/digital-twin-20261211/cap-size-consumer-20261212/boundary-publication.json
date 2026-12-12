@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "originalReceiptSha256": "79393215bfc307814b8ce8b0b61114d6377fe46cedf15c49c0a6221aa2fe4411",
+  "members": [
+    {
+      "sourceName": "boundary-result.json",
+      "rawBytes": 5764,
+      "rawSha256": "396872005a1c2e5d5e51d139ce6a403daed4d95e939d835b5e1d44f2f26b2724",
+      "gzipName": "boundary-boundary-result.json.gz",
+      "gzipBytes": 1385,
+      "gzipSha256": "2d84e1eab4b9e3d98b221010382cb6baa9787a0d3fa90d9b70348c1029b7c84d"
+    },
+    {
+      "sourceName": "receipt.json",
+      "rawBytes": 94213,
+      "rawSha256": "79393215bfc307814b8ce8b0b61114d6377fe46cedf15c49c0a6221aa2fe4411",
+      "gzipName": "boundary-receipt.json.gz",
+      "gzipBytes": 30124,
+      "gzipSha256": "ac3b6f7ac428ad99877f81523aa85d2d2db97473fa8a9007255f45306cfd3335"
+    },
+    {
+      "sourceName": "stdout.raw",
+      "rawBytes": 3927,
+      "rawSha256": "34c134358858db9646a1e7744b216cdf7fed199f2d3cac17c39a06904ebc2ee1",
+      "gzipName": "boundary-stdout.raw.gz",
+      "gzipBytes": 1301,
+      "gzipSha256": "66cbeb3f2ebbcf2d6381dd51fa1e322b272cb208ac39ca7e1f64e63a4a25f342"
+    },
+    {
+      "sourceName": "stderr.raw",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzipName": "boundary-stderr.raw.gz",
+      "gzipBytes": 20,
+      "gzipSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    }
+  ],
+  "bindings": {
+    "planSha256": "4c84c9309237c13d27c80612c84c1ec82fd9f93c63fc9846e16ccd3f366623c3",
+    "controlsSha256": "2111beca64e277ed6910697bd0a7159ab1588cec77c5d6374fa19d246396fce8",
+    "launcherSha256": "0f9b5b2eca115698b61ee38defa96ea492e2200dd193bde5adcfb1650a8b5be7",
+    "consumerSha256": "a340447d8c90d14642a4dce4c9c4f0cf172ca44f62287a7c92d57218f4de2010",
+    "revisionSha256": "31044fb0fe18fd2b497cf309a6f0b786d794d788b63c2feb7bf34e17aa1870be"
+  }
+}

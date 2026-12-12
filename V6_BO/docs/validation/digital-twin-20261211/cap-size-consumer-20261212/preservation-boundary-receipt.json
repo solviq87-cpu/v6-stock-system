@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "archiveBasename": "cap-size-consumer-preserved-final-boundary-20261212.tar.gz",
+  "bytes": 248210,
+  "sha256": "33e9706068dbc4a37f69643c6897601b4e4da3c83f5f1607781c372ec339c37d",
+  "memberCount": 15,
+  "originalBoundaryFiles": 7,
+  "oneNestedPreviousPack": true,
+  "nestedPriorSha256": "db5dedcc7293ecc8bfc06872ebecae210350d5d9b3fb231f76f2ebaccda3c9ab",
+  "guardBodiesCopied": 0,
+  "memberRoundtripVerified": true,
+  "deterministicRegeneration": true,
+  "finiteCredentialScanMatches": 0,
+  "privateInputPostreadBindings": [
+    {
+      "role": "cohort",
+      "originalArchiveMember": "original/artificial-inputs/original-capture/cohort-2026-11-09.json",
+      "rawBytes": 3307,
+      "rawSha256": "2ff28540e08a016b7658bab74a0549f7fed21ea29823a38615bcb0c895769242",
+      "jsonSha256": "bb245586b0bd6c0f2fc81018e464b845fa5ae39ba868ff5edf6561400c50523d",
+      "scope": "after-run readback matches original old preserved bytes and current control startup semantic hash; no retroactive runtime input byte guard"
+    },
+    {
+      "role": "features",
+      "originalArchiveMember": "original/artificial-inputs/original-capture/features-2026-11-09.json",
+      "rawBytes": 4828,
+      "rawSha256": "81a05f04f9bbc8b2ccf50f23c3d9515340d70be1701f704d5b7ead125287693a",
+      "jsonSha256": "14500d22b6320d1fa3b66d18f269f01a130fabfce96ffa213d4a03b6ac015348",
+      "scope": "after-run readback matches original old preserved bytes and current control startup semantic hash; no retroactive runtime input byte guard"
+    },
+    {
+      "role": "receipt",
+      "originalArchiveMember": "original/artificial-inputs/original-capture/receipt-2026-11-09.json",
+      "rawBytes": 508,
+      "rawSha256": "fd0e211f22aee188d04178936b7eb72bb8a25d62f30d0a19f328440a1d8b3b19",
+      "jsonSha256": "c154b3d9b656aacebc7c6cb774f27fe5c6618aa667780b14f6c61296ab0e9fec",
+      "scope": "after-run readback matches original old preserved bytes and current control startup semantic hash; no retroactive runtime input byte guard"
+    },
+    {
+      "role": "liquidity",
+      "originalArchiveMember": "original/artificial-inputs/liquidity.json",
+      "rawBytes": 5353,
+      "rawSha256": "1b418dfe6f2b874dceb6b556d57b68b90b4cf46c417d4c552989728b4e81ef1b",
+      "jsonSha256": "a87a46e2da2282a0987bca400276ff552586ce3528a4bc5a82931dfa7a90fc4d",
+      "scope": "after-run readback matches original old preserved bytes and current control startup semantic hash; no retroactive runtime input byte guard"
+    }
+  ],
+  "remoteUploaded": false
+}

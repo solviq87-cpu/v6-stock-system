@@ -36,3 +36,5 @@
 本批没有实际执行上述后台CLI启动；控制直接调用原createArchiveMonitor.runOnce/drain，未listen、未创建timer或启动常驻服务。零新增费用、外部API零依赖。
 
 只读原件复核：`python verify_hook.py`。旧12组原件独立保持，读取[README.md](README.md)与[publication.json](publication.json)；两组不是18个真实市场样本。
+
+独审三类接续边界已另行修复及新增定向控制，见[BOUNDARY_REVIEW.md](BOUNDARY_REVIEW.md)。原v1源码/12与6组原件保留，未重跑。
