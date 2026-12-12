@@ -928,6 +928,13 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch18-20261212/source/manifest.json",
       "summary": "原fusion、个股相似与风险评分实际执行；returned JSON未存不补造，本批无运行；报告链与非空fusion分别绑定",
       "testedVersion": "e10ffff165ddfa5db4e9c57930ea8613c149f957"
+    },
+    {
+      "id": "E-NUMBERED19-INVALIDATION-STUDY",
+      "kind": "唯一人工反事实组实际原API配对与派生内存研究",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/invalidation-counterfactual-20261212/publication.json",
+      "summary": "16/16达事前预期，含原负面bar拒绝；实际组一次0重试，非真实收益/正式API修复，本批不运行",
+      "testedVersion": "7f522a9a5f0e9ba6779ed85c74d7ca8e6a3c2cde"
     }
   ],
   "knownData": [
@@ -6218,15 +6225,13 @@
       "originalNumber": "39",
       "title": "风险退出实验",
       "owner": "DTL（隔离实验）",
-      "taskState": "执行中",
-      "engineeringStatus": "本批16按原文独立核证39.c；原已验收条件继承，不附加其他编号成熟前提。",
-      "experimentStatus": "native仅固定session退出，fee边界保仓/旧ledger Error，非全部技术/板块退出；第16批只签原结构stop破线退出研究39.c，39.a信号失效退出审查传递尚无直接结果。",
+      "taskState": "实际验收通过",
+      "engineeringStatus": "39.a已以唯一冻结人工失效观察反事实组完成限定研究；39.b–f继承各自原有限证据，原39自身条件齐备，不将新单组冒全部39或生产退出能力。",
+      "experimentStatus": "原b2基线/7f522运行头的唯一组16控制达预期，0重试；源15静态文件与11已加载源的限定前后身份保持。仅私进程内派生版新增失效观察入口，正式C源码/策略/权限/门禁/账户0改；本批只登记，不重跑。",
       "dataStatus": {
-        "status": "已有局部证据；完整目标缺少真实失效/技术/板块退出证据与成熟路径、实际可成交数据",
-        "scope": "d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
-        "missing": [
-          "真实失效/技术/板块退出证据与成熟路径、实际可成交数据"
-        ],
+        "status": "39.a–f自身限定研究条件已齐",
+        "scope": "新a使用当时已知冻结失效观察的后入场反事实，全部人工资料/假设路径；b–f仍受各旧proofLimit限制，非真实收益或全市场退出认证",
+        "missing": [],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -6262,7 +6267,24 @@
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__tests__participation-plan-replay.test.js.gz",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__tests__helpers__participation-plan-fixture.js.gz",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__src__core__participation-plan.js.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__src__core__participation-plan-replay.js.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__src__core__participation-plan-replay.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/invalidation-counterfactual-20261212/plan-draft.json",
+        "V6_BO/docs/validation/digital-twin-20261211/invalidation-counterfactual-20261212/publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/invalidation-counterfactual-20261212/result-summary.json",
+        "V6_BO/docs/validation/digital-twin-20261211/invalidation-counterfactual-20261212/run-receipt-public.json",
+        "V6_BO/docs/validation/digital-twin-20261211/invalidation-counterfactual-20261212/READOUT.md",
+        "V6_BO/docs/validation/digital-twin-20261211/invalidation-counterfactual-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/invalidation-counterfactual-20261212/stdout.raw.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/invalidation-counterfactual-20261212/stderr.raw.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/invalidation-counterfactual-20261212/original-source.js.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/invalidation-counterfactual-20261212/candidate-source.js.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/invalidation-counterfactual-20261212/study.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/invalidation-counterfactual-20261212/study.py",
+        "V6_BO/docs/validation/digital-twin-20261211/invalidation-counterfactual-20261212/verify-public.py",
+        "V6_BO/docs/validation/digital-twin-20261211/invalidation-counterfactual-20261212/static-preparation-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/invalidation-counterfactual-20261212/post-run-preservation-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch19-20261212/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch19-20261212/README.md"
       ],
       "evidence": [
         "E-DTL-52",
@@ -6278,13 +6300,95 @@
         "E-REMAINING-AUDIT-DATA"
       ],
       "knownLimits": [
-        "现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。",
-        "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。",
-        "全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。",
-        "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+        "原C正式失效API未修复，仍归原C/QS责任；本条完成研究，不假称正式部署/采用，也不把其作为39研究结案前置。",
+        "派生版单列loaded SHA/研究版本，仅私进程内memory insertion，原源/策略/门禁/账户字节未改；不是正式模型候选晋级。",
+        "16控制包含原/派生均拒绝人工负面bar的保护控制，不是16成功成交；触发、pending、可卖和实际模型退出分开。",
+        "费用/滑点/T+1/限停/流动性/晚知及原风险优先保留；全部人工时点和资料，非真实市场收益、净因果或生产SLA。",
+        "公开run receipt是去私路径投影，不冒原件同字节；完整stdout/stderr gzip及原件SHA保留，静态plan草稿尚未执行状态是历史准备记录。"
       ],
-      "nextExecutable": "继承已做退出约束；如新退出假设须独立研究ID和原模型，不改正式策略；fee原问题交C不重跑补内部值",
+      "nextExecutable": "原39自身已结案，复用冻结研究与旧证据，不重跑本组；正式失效API和生产接线仍交原C/QS owner按既有门禁处理，不授权策略/账户动作。",
       "acceptanceConditions": [
+        {
+          "id": "39.a",
+          "requirement": "研究信号失效退出条件",
+          "verification": "已验收",
+          "evidence": [
+            "E-EXECUTION-RULES-REPORT",
+            "E-EXECUTION-RULES-EVIDENCE",
+            "E-NUMBERED19-INVALIDATION-STUDY"
+          ],
+          "proofLimit": "唯一冻结人工组16/16达事前预期，0意外失败/0自动重试，整child0.214678485秒；原模块与同输入基线逐控制配对，只有私进程内memory insertion的派生研究身份。明确后入场invalidated且knownAt当时可知才形成pending/后开退出；当日T+1、跌停/停牌/低量延迟、开盘才知须等下一开、晚知不倒填、unknown/一般fail不当失效、异股/计划/信号/版本及未来时钟拒绝、原风险优先、原负面bar两版同拒绝、原涨停入场不绕过及费用均保留。签研究信号失效退出条件；不是16次真实成交、真实收益/策略优势或C正式API修复，原C代码/策略/门禁/账户0改。C正式实现缺口仍归原owner，但不附作39.a研究结案条件。"
+        },
+        {
+          "id": "39.b",
+          "requirement": "研究风险上升退出条件",
+          "verification": "已验收",
+          "evidence": [
+            "E-EXECUTION-RULES-REPORT",
+            "E-EXECUTION-RULES-EVIDENCE"
+          ],
+          "proofLimit": "原CI1351实际buildChaseRiskResearch.holdingExitReview形成冻结止损审查，触发与可卖能力分开，canExecuteExit=null且无下单权。签风险上升退出研究，不冒已清仓或停买即退出。"
+        },
+        {
+          "id": "39.c",
+          "requirement": "研究技术破坏退出条件",
+          "verification": "已验收",
+          "evidence": [
+            "E-DTL-SIGNAL-PORTFOLIO-INHERITANCE"
+          ],
+          "proofLimit": "原CI9668/9659同一原结构计划从封存OHLC支撑/波动计算stop，破线记录condition-triggered但actualSale=false，T+1及后开/gap/费用约束保留，次日模型退出。签该技术破坏退出条件研究，不冒全技术形态/真实成交或已实现收益。"
+        },
+        {
+          "id": "39.d",
+          "requirement": "研究板块退潮退出条件",
+          "verification": "已验收",
+          "evidence": [
+            "E-DTL-52",
+            "E-DTL-PR",
+            "E-DTL-INTEGRATION",
+            "E-EXECUTION-RULES-REPORT",
+            "E-EXECUTION-RULES-EVIDENCE",
+            "E-FEE-CASH-REPORT",
+            "E-FEE-CASH-RESULT",
+            "E-FEE-CASH-REVIEW",
+            "E-FEE-CASH-RUN",
+            "E-REMAINING-AUDIT",
+            "E-REMAINING-AUDIT-DATA"
+          ],
+          "proofLimit": "原CI1353以同口径题材广度15→2形成weakness-review，和止损/目标触发区分。签合成板块退潮退出条件研究，不冒真实战绩/卖出建议。"
+        },
+        {
+          "id": "39.e",
+          "requirement": "研究其他适用情形退出条件",
+          "verification": "已验收",
+          "evidence": [
+            "E-EXECUTION-RULES-REPORT",
+            "E-EXECUTION-RULES-EVIDENCE",
+            "E-FEE-CASH-REPORT",
+            "E-FEE-CASH-RESULT",
+            "E-FEE-CASH-REVIEW",
+            "E-FEE-CASH-RUN"
+          ],
+          "proofLimit": "原CI1351实际形成冻结目标退出审查，并保零可卖/T+1/执行未知边界。签其他适用条件研究，不授权真实交易或认证已实现收益。"
+        },
+        {
+          "id": "39.f",
+          "requirement": "研究结论不作真实账户交易指令",
+          "verification": "已验收",
+          "evidence": [
+            "E-EXECUTION-RULES-REPORT",
+            "E-EXECUTION-RULES-EVIDENCE",
+            "E-FEE-CASH-REPORT",
+            "E-FEE-CASH-RESULT",
+            "E-FEE-CASH-REVIEW",
+            "E-FEE-CASH-RUN"
+          ],
+          "proofLimit": "原CI1351/1353止损/目标触发及弱势review仍不能推断可卖数量或授权退出，canExecuteExit=null且无卖出建议。签研究不作真实交易指令，不代退出收益。"
+        }
+      ],
+      "wholeItemAccepted": true,
+      "continuationOwnerDependencies": [],
+      "priorConditions": [
         {
           "id": "39.a",
           "requirement": "研究信号失效退出条件",
@@ -6362,8 +6466,27 @@
           "proofLimit": "原CI1351/1353止损/目标触发及弱势review仍不能推断可卖数量或授权退出，canExecuteExit=null且无卖出建议。签研究不作真实交易指令，不代退出收益。"
         }
       ],
-      "wholeItemAccepted": false,
-      "continuationOwnerDependencies": []
+      "priorMetadataAtNumberedCloseout20261212": {
+        "taskState": "执行中",
+        "engineeringStatus": "本批16按原文独立核证39.c；原已验收条件继承，不附加其他编号成熟前提。",
+        "experimentStatus": "native仅固定session退出，fee边界保仓/旧ledger Error，非全部技术/板块退出；第16批只签原结构stop破线退出研究39.c，39.a信号失效退出审查传递尚无直接结果。",
+        "dataStatus": {
+          "status": "已有局部证据；完整目标缺少真实失效/技术/板块退出证据与成熟路径、实际可成交数据",
+          "scope": "d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
+          "missing": [
+            "真实失效/技术/板块退出证据与成熟路径、实际可成交数据"
+          ],
+          "blocksAll80": false
+        },
+        "knownLimits": [
+          "现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。",
+          "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。",
+          "全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。",
+          "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+        ],
+        "nextExecutable": "继承已做退出约束；如新退出假设须独立研究ID和原模型，不改正式策略；fee原问题交C不重跑补内部值",
+        "continuationOwnerDependencies": []
+      }
     },
     {
       "id": 40,
@@ -17891,8 +18014,8 @@
     ],
     "newWholeOrConditionAcceptances": 0,
     "catalogBefore": 111,
-    "catalogAfter": 146,
-    "newCatalogReferences": 35,
+    "catalogAfter": 147,
+    "newCatalogReferences": 36,
     "newPhysicalResearchOrStandaloneReportFiles": 0,
     "bindings": [
       {
@@ -17927,13 +18050,13 @@
       }
     ],
     "assetPathsBefore": 331,
-    "assetPathsAfter": 439,
+    "assetPathsAfter": 456,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 111,
       "catalogAfter": 134,
       "newCatalogReferences": 23
     },
-    "catalogCountMaintenance": "第18批新增1原CI研究引用及9个唯一sourceAssets路径；两索引从145同步146、各保第17批前计数；原失败/旧证据/运行计数不改。",
+    "catalogCountMaintenance": "第19批新增1唯一实际研究引用及17个唯一sourceAssets路径；两索引从146同步147，各保第18批前计数；不改旧运行/失败/收益未知。",
     "priorCatalogCountsAtNumbered15": {
       "catalogBefore": 111,
       "catalogAfter": 141,
@@ -17957,6 +18080,12 @@
       "catalogAfter": 145,
       "newCatalogReferences": 34,
       "assetPathsAfter": 430
+    },
+    "priorCatalogCountsAtNumbered19": {
+      "catalogBefore": 111,
+      "catalogAfter": 146,
+      "newCatalogReferences": 35,
+      "assetPathsAfter": 439
     }
   },
   "currentContinuation20261212": {
@@ -17966,8 +18095,8 @@
     "exactCombinedGates": "待原C/root在正常继承最新dev后执行；原530绿灯不适用本组合",
     "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7645138964",
     "catalogBefore": 117,
-    "catalogAfter": 146,
-    "newCatalogReferences": 29,
+    "catalogAfter": 147,
+    "newCatalogReferences": 30,
     "previous335AssetPathsAreOldSnapshot": true,
     "assetPathsBefore": 335,
     "bindings": [
@@ -18403,14 +18532,14 @@
     "newMarketOrJsRunsByProjection": 0,
     "newOriginalConditionOrWholeAcceptances": 0,
     "legacyHelpersRunByThisProjection": 0,
-    "assetPathsAfter": 419,
+    "assetPathsAfter": 436,
     "newLocatedAssetPaths": 39,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 117,
       "catalogAfter": 134,
       "newCatalogReferences": 17
     },
-    "catalogCountMaintenance": "第18批新增1原CI研究引用及9个唯一sourceAssets路径；两索引从145同步146、各保第17批前计数；原失败/旧证据/运行计数不改。",
+    "catalogCountMaintenance": "第19批新增1唯一实际研究引用及17个唯一sourceAssets路径；两索引从146同步147，各保第18批前计数；不改旧运行/失败/收益未知。",
     "priorCatalogCountsAtNumbered15": {
       "catalogBefore": 117,
       "catalogAfter": 141,
@@ -18434,6 +18563,12 @@
       "catalogAfter": 145,
       "newCatalogReferences": 28,
       "assetPathsAfter": 410
+    },
+    "priorCatalogCountsAtNumbered19": {
+      "catalogBefore": 117,
+      "catalogAfter": 146,
+      "newCatalogReferences": 29,
+      "assetPathsAfter": 419
     }
   },
   "laterContinuation20261212": {
@@ -18634,6 +18769,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch18-20261212/audit.json",
       "sha256": "e9c59f5fbc0a4728f0e21636e4e2c8cd105882186973589aa690c38e888aa434",
       "newConditionCount": 6
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch19-20261212/audit.json",
+      "sha256": "a54059fb2cb63d1f08ca0bf995bda83cf9b44ef9a4799907736137c84d713976",
+      "newConditionCount": 1
     }
   ]
 }
