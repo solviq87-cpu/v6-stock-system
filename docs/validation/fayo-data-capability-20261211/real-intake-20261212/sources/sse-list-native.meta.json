@@ -1,0 +1,13 @@
+{
+  "url": "https://query.sse.com.cn/sseQuery/commonQuery.do?STOCK_TYPE=1&REG_PROVINCE=&CSRC_CODE=&STOCK_CODE=&sqlId=COMMON_SSE_CP_GPJCTPZ_GPLB_GP_L&COMPANY_STATUS=2%2C4%2C5%2C7%2C8&type=inParams&isPagination=true&pageHelp.cacheSize=1&pageHelp.beginPage=1&pageHelp.pageSize=25&pageHelp.pageNo=1",
+  "method": "GET",
+  "observedAt": "2026-12-12T09:00:56.311065+00:00",
+  "status": 200,
+  "headers": {
+    "date": "Sat, 12 Dec 2026 09:00:57 GMT",
+    "content-type": "application/json;charset=UTF-8"
+  },
+  "bytes": 130,
+  "sha256": "185f70358d1900ba50a3a1de635999d4b629d11af29ec242d8beea076a1272c0",
+  "complete": true
+}

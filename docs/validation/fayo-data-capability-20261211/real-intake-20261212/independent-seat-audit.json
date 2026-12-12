@@ -1,0 +1,9 @@
+{
+  "method": "independent-Python-Decimal-vs-original-Node-lhb-consumer",
+  "comparisons": 84,
+  "zeroValues": 12,
+  "differences": 0,
+  "documents": 4,
+  "rawSeatRows": 40,
+  "previousFinding": "35580.73*10000 double yielded 355807300.00000006; fixed integer decimal conversion"
+}
