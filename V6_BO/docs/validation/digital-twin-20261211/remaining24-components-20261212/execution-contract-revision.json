@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "basePreparationCommit": "7b57130831b783d174fac6605a54d38db029caf8",
+  "reason": "independent static review: source drift must reject effective success",
+  "originalLauncherSha256": "6c868fdb4dc2bcca4887adc5812475ff5a05035d2e71510725f9d6fb0a6d6cae",
+  "originalLauncherGzipSha256": "2a9d19fa6c63bb3b294eec91fa7ea18dd95e1a460268f8e0834d500a31164536",
+  "originalPlanSha256": "00502b8898dd32f34499725dee9bcd5fb57a81753bd1428308d6e4d47e1b9b28",
+  "currentLauncherSha256": "4b00e31038e372c50f31929432cfd6683a4bbfea78cb74ad4703d153cd6dc7b7",
+  "currentPlanSha256": "54ddc789fdb518967290344179c15d9139ad84d3533a65e0359e1f381b3e6efd",
+  "childUnchangedSha256": "b6e35138bbc007aed0adf568bddd178f6d741c605007fb65fb307ab5b1161593",
+  "changes": [
+    "umask077 before new private writes",
+    "remove HOME assignment from clean environment",
+    "keep actual child business exit, expose effective exit/rejection reason and return effective nonzero on source drift"
+  ],
+  "businessRunsExecuted": 0,
+  "newControls": 0
+}

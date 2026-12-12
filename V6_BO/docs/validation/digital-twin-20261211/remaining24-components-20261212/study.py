@@ -52,12 +52,13 @@ def static_check():
  z=p['frozenFixture'];assert sha((H/z['name']).read_bytes())==z['sha256']
  return p
 def run(run_id,review_path):
+ os.umask(0o077)
  p=static_check();review=json.loads(review_path.read_text());assert review['approvedByRoot'] is True and review['approvedByNext'] is True and review['authorizedRunId']==run_id and review['maximumBusinessGroups']==1
  for k,v in [('planSha256',sha(PLAN.read_bytes())),('childSha256',sha(CHILD.read_bytes())),('launcherSha256',sha(Path(__file__).read_bytes()))]:assert review[k]==v,k
  assert re.fullmatch('[a-z0-9-]{1,40}',run_id);private=Path('/workspace/private-dtl')/('remaining24-'+run_id+'-20261212');private.mkdir(mode=0o700);(private/'tmp').mkdir(mode=0o700)
  for n,raw in [('plan.json',PLAN.read_bytes()),('review.json',review_path.read_bytes())]:
   with (private/n).open('xb') as f:f.write(raw)
- before=[ident(R/z['path']) for z in p['sources']];env={'PATH':str(NODE.parent)+':/usr/bin:/bin','HOME':str(private),'TMPDIR':str(private/'tmp'),'LANG':'C.UTF-8','TZ':'UTC','DTL24_REVIEWED':'verified','DTL24_SOURCE_HEAD':subprocess.check_output(['git','-C',str(R),'rev-parse','HEAD'],text=True).strip()}
+ before=[ident(R/z['path']) for z in p['sources']];env={'PATH':str(NODE.parent)+':/usr/bin:/bin','TMPDIR':str(private/'tmp'),'LANG':'C.UTF-8','TZ':'UTC','DTL24_REVIEWED':'verified','DTL24_SOURCE_HEAD':subprocess.check_output(['git','-C',str(R),'rev-parse','HEAD'],text=True).strip()}
  cmd=['/usr/bin/unshare','--user','--map-root-user','--net',sys.executable,str(NS),str(private),str(NODE),'--max-old-space-size=256',str(CHILD),'--group',str(private)]
  t=time.monotonic();timeout=False;rss_stop=False;rss=[]
  with (private/'stdout.raw').open('xb') as out,(private/'stderr.raw').open('xb') as err:
@@ -80,9 +81,12 @@ def run(run_id,review_path):
   # Clean only this new isolated process group, not a source/runtime process.
   try:os.killpg(q.pid,signal.SIGKILL)
   except ProcessLookupError:pass
- after=[ident(R/z['path']) for z in p['sources']];store(private/'rss-samples.json',rss)
+ after=[ident(R/z['path']) for z in p['sources']];source_unchanged=before==after
+ effective_exit=q.returncode if q.returncode else (0 if source_unchanged else 1)
+ rejection_reasons=[] if source_unchanged else ['BOUND_SOURCE_CHANGED_DURING_GROUP']
+ store(private/'rss-samples.json',rss)
  files=[{'name':f.name,'bytes':f.stat().st_size,'sha256':sha(f.read_bytes())} for f in sorted(private.iterdir()) if f.is_file()]
- store(private/'receipt.json',{'sourceBase':BASE,'command':cmd,'exitCode':q.returncode,'timedOut':timeout,'rssStopTriggered':rss_stop,'wholeSeconds':time.monotonic()-t,'postExitRusage':{'maxRssKiB':usage.ru_maxrss,'user':usage.ru_utime,'system':usage.ru_stime},'sourceBefore':before,'sourceAfter':after,'sourceUnchanged':before==after,'files':files,'businessGroupAttempts':1,'automaticRetries':0,'uploads':0});print(json.dumps({'privateDir':str(private),'exitCode':q.returncode,'timedOut':timeout,'rssStop':rss_stop}));return q.returncode
+ store(private/'receipt.json',{'sourceBase':BASE,'command':cmd,'exitCode':q.returncode,'timedOut':timeout,'rssStopTriggered':rss_stop,'wholeSeconds':time.monotonic()-t,'postExitRusage':{'maxRssKiB':usage.ru_maxrss,'user':usage.ru_utime,'system':usage.ru_stime},'sourceBefore':before,'sourceAfter':after,'sourceUnchanged':source_unchanged,'businessExitCode':q.returncode,'effectiveExitCode':effective_exit,'acceptanceRejectedReasons':rejection_reasons,'files':files,'businessGroupAttempts':1,'automaticRetries':0,'uploads':0});print(json.dumps({'privateDir':str(private),'exitCode':q.returncode,'timedOut':timeout,'rssStop':rss_stop,'businessExitCode':q.returncode,'effectiveExitCode':effective_exit,'acceptanceRejectedReasons':rejection_reasons}));return effective_exit
 if __name__=='__main__':
  import sys
  a=argparse.ArgumentParser();g=a.add_mutually_exclusive_group(required=True);g.add_argument('--prepare',action='store_true');g.add_argument('--static-check',action='store_true');g.add_argument('--run');a.add_argument('--review-approval',type=Path);z=a.parse_args()
