@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),os=require('node:os');
 const {createHash}=require('node:crypto');
-const {runHistoryTick}=require('../src/strategy/history-receipt-backfill');
+const {runHistoryTick,readHistoryStatus}=require('../src/strategy/history-receipt-backfill');
 const {createHistoryBackfillBudget,POLICY}=require('../src/strategy/history-backfill-budget');
 const {readEvents}=require('../src/core/research-workspace-store');
 const {acquireAccountGuard}=require('../src/core/account-process-lock');
@@ -52,6 +52,7 @@ test('crashed reservations count toward three attempts per immutable input',t=>{
  assert.deepEqual(reserve(),[]);
  for(let i=0;i<3;i++){x.advance(POLICY.failureDelayMs);assert.deepEqual(reserve(),[code]);}
  x.advance(POLICY.failureDelayMs);assert.deepEqual(reserve(),[]);
+ assert.equal(createHistoryBackfillBudget({file}).reserve([code],{taskKeys,targetDate:'2026-12-12'}).reason,'task-attempts-exhausted');
  taskKeys.set(code,'b'.repeat(64));assert.deepEqual(reserve(),[code]);
 });
 test('latest local receipt follows closed sessions, repairs holes and retains the prior result',async t=>{
@@ -68,11 +69,16 @@ test('latest local receipt follows closed sessions, repairs holes and retains th
   const r=await fetchPublicStockHistory({symbol,provider},{requestJson:async()=>({raw})});
   fs.writeFileSync(path.join(x.root,symbol+'.json'),JSON.stringify(r),{mode:0o600});
  }
+ const before=readHistoryStatus(x.root).rows[0];
+ assert.equal(before.status,'awaiting-evidence');assert.equal(before.expectedWithoutReceipt.length,3);
+ assert.equal(before.confirmedMissing,null);
  await input([from,'2026-12-11']);await x.run();x.advance(POLICY.bootstrapDelayMs);
  const first=await x.run();assert.deepEqual(first.missing,['2026-12-10']);
  x.advance(POLICY.minIntervalMs);await input(['2026-12-10']);
+ assert.equal(readHistoryStatus(x.root).rows[0].status,'pending');
  const next=await x.run();assert.deepEqual(next.restored,first.missing);assert.equal(next.continuousThrough,'2026-12-11');
  const rows=readEvents(path.join(x.root,'projections'));assert.equal(rows.length,2);
+ assert.deepEqual(readHistoryStatus(x.root).rows[0].restored,first.missing);
  assert.equal(rows[1].data.priorResultHash,first.resultHash);assert.deepEqual(rows[0].data.missing,first.missing);
  fs.unlinkSync(path.join(x.root,'receipts','000002.json'));
  await assert.rejects(x.run(),/缺少对应原件/);

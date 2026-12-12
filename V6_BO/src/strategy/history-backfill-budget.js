@@ -81,6 +81,8 @@ function createHistoryBackfillBudget({ file, now = Date.now, dailyLimit = POLICY
     if (at < state.nextBatchAt) return { codes: [], reason: state.bootstrap === 'prior-usage-unknown' ? 'cold-start-or-batch-cooldown' : 'batch-cooldown', ...summary() };
     const unique = [...new Set(codes)], selected = [];
     const count = Math.min(POLICY.batchLimit, Math.max(0, Number.isFinite(limit) ? Math.floor(limit) : POLICY.batchLimit), dailyLimit - state.attempted);
+    if (taskKeys && unique.length && unique.every(code => state.items[code]?.taskKey === taskKeys.get(code) &&
+      state.items[code].reservations >= 3)) return { codes: [], reason: 'task-attempts-exhausted', ...summary() };
     const start = state.cursor % Math.max(1, unique.length);
     let walked = 0;
     for (; walked < unique.length && selected.length < count; walked++) {

@@ -38,6 +38,46 @@ function offHours(at){
  // Conservative even on holidays. Stop before opening and closing workloads.
  return minute<480||minute>=1080;
 }
+function readHistoryStatus(root){
+ const dir=privateRoot(root),{work,plan}=readPlan(dir),asOf=Date.now();
+ const projections=readEvents(path.join(dir,'projections'),{asOf});
+ const receipts=readEvents(path.join(dir,'receipts'),{asOf});
+ const archive=new Map(receipts.map(e=>[e.hash,e.data.receiptHash]));
+ const latest=new Map(),byKey=new Map();
+ for(const e of projections){
+  const {task,archiveHash}=e.data;
+  if(e.data.protocol!==protocol||!archive.has(archiveHash)||archive.get(archiveHash)!==task.receiptHash)
+   throw Error('历史结果缺少对应原件');
+  byKey.set(e.requestId,e);
+  latest.set(task.provider+':'+task.symbol,e);
+ }
+ const rows=[];
+ for(const [symbol,task] of work){
+  const exchange=aShareIdentity(symbol).exchange;
+  const calendarPath=path.join(dir,exchange+'-calendar.json');
+  const calendarFile=fs.existsSync(calendarPath)?calendarPath:undefined;
+  const cal=readResearchCalendar({symbol,asOf,calendarFile});
+  if(cal.status!=='available'){rows.push({symbol,status:'calendar-unavailable',reason:cal.reason});continue;}
+  const to=task.to==='last-closed'?cal.tradeDates.findLast(d=>asOf>=Date.parse(d+'T15:30:00+08:00')):task.to;
+  if(!to||to<task.from){rows.push({symbol,status:'no-closed-session'});continue;}
+  const prior=latest.get(task.provider+':'+symbol);
+  // The original immutable projections remain addressable. Do not attribute
+  // them to a different window, calendar, universe or incoming revision.
+  const file=sourcePath(dir,task);
+  const receiptHash=task.follow?(fs.existsSync(file)?hash(readBoundedEvidenceBytes(file,policy).raw):null):task.receiptHash;
+  const key=digest([protocol,{...task,receiptHash,to},cal.metadata.sha256]);
+  const entry=byKey.get(key),current=!!entry;
+  const r=current?entry.data:inspectDailyHistory({...task,asOf,to,calendarFile,availableAt:asOf,
+   priceBasis:'unadjusted',volumeUnit:'shares',amountUnit:null});
+  rows.push({symbol,status:current?'projected':!fs.existsSync(file)?'awaiting-evidence':'pending',
+   resultHash:current?entry.hash:null,previousResultHash:current?entry.data.priorResultHash:prior?.hash??null,
+   maxObserved:current?r.maxObserved:null,continuousThrough:current?r.continuousThrough:null,
+   confirmedMissing:current?r.missing:null,expectedWithoutReceipt:current?null:r.missing,
+   unknownMembership:r.unknown,restored:current?r.restored:[]});
+ }
+ return {asOf,paused:plan.paused||plan.dailyLimit===0,withinWindow:offHours(asOf),rows,...FLAGS};
+}
+
 async function runHistoryTick(root){
  const dir=privateRoot(root),guard=acquireAccountGuard(path.join(dir,'history-tick'));
  try{
@@ -52,7 +92,7 @@ async function runHistoryTick(root){
   const originals=new Map(readEvents(archive).map(e=>[e.hash,e.data.receiptHash]));
   if(previous.some(e=>!originals.has(e.data.archiveHash)||originals.get(e.data.archiveHash)!==e.data.task.receiptHash))
    throw Error('历史结果缺少对应原件');
-  const completed=new Set(previous.map(e=>e.requestId)),keys=new Map(),missingFiles=[],calendars=new Map();
+  const completed=new Set(previous.map(e=>e.requestId)),keys=new Map(),retryKeys=new Map(),missingFiles=[],calendars=new Map();
   const calendarByExchange=new Map();
   for(const [code,task] of work){
    const {exchange}=aShareIdentity(code);
@@ -75,11 +115,13 @@ async function runHistoryTick(root){
    if(completed.has(key))continue;
    if(!fs.existsSync(file)){missingFiles.push({code,reason:'receipt-unavailable'});continue;}
    keys.set(code,key);
+   // A new trading day alone cannot unlock three more attempts at bad bytes.
+   retryKeys.set(code,digest([protocol,{...task,to:plan.to},cal.metadata.sha256]));
   }
   const budget=createHistoryBackfillBudget({file:path.join(dir,'offline-budget.json'),dailyLimit:plan.dailyLimit});
   if(!keys.size)return {status:missingFiles.length?'awaiting-evidence':'idle',missingFiles,...FLAGS};
-  const reservation=budget.reserve([...keys.keys()],{limit:1,targetDate:plan.to==='last-closed'?chinaDay(at):plan.to,taskKeys:keys});
-  if(!reservation.codes.length)return {status:reservation.reason,missingFiles,...FLAGS};
+  const reservation=budget.reserve([...keys.keys()],{limit:1,targetDate:plan.to==='last-closed'?chinaDay(at):plan.to,taskKeys:retryKeys});
+  if(!reservation.codes.length)return {status:reservation.reason,nextBatchAt:reservation.nextBatchAt,missingFiles,...FLAGS};
   const code=reservation.codes[0],task=work.get(code),calendarFile=calendars.get(code);
   try{
    const {raw}=readBoundedEvidenceBytes(sourcePath(dir,task),policy);
@@ -111,4 +153,4 @@ async function runHistoryTick(root){
   }
  }finally{fs.closeSync(guard);}
 }
-module.exports={runHistoryTick};
+module.exports={runHistoryTick,readHistoryStatus};

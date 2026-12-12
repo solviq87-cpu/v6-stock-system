@@ -36,3 +36,14 @@ test('rejects inconsistent attempts, missing evidence, duplicates and future rec
   const x=input();change(x);assert.throws(()=>auditFundBatch(x));
  }
 });
+test('consumer scopes overlap without inventing a veto or counting estimates as facts',()=>{
+ const {auditFundDependencies}=require('../src/core/fund-batch-coverage');
+ const x=input(),codes=x.eligible.slice(0,3);
+ const consumers=[{id:'required',codes,required:true},{id:'optional',codes,required:false}];
+ const r=auditFundDependencies(x,consumers);
+ assert.equal(r.impact[0].requiredUnknown,3);assert.equal(r.impact[1].requiredUnknown,0);
+ assert.equal(r.impact[1].optionalUnknown,3);assert.equal(r.total.R,100);
+ assert.throws(()=>auditFundDependencies(x,[{id:'invalid',codes:['920001'],required:true}]));
+ x.rows.fundsCoverage.originalTimeKnownRows=1;
+ assert.throws(()=>auditFundBatch(x),/回执冲突/);
+});
