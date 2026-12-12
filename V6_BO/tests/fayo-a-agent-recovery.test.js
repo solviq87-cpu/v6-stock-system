@@ -34,7 +34,8 @@ function setup(t,{cycle=completed,write=writeFixture,ready=true}={}){
  const id=require.resolve('../src/core/factor-research-agent');
  const reload=()=>loadAgent(id,{ready,write,cycle:()=>{calls++;return cycle();}});
  const dir=config.outputDir,entries=()=>fs.existsSync(dir)?fs.readdirSync(dir).filter(n=>n.startsWith('event-')).sort():[];
- return {config,dir,id,agent:reload(),reload,entries,pending:path.join(dir,pendingName),lock:path.join(dir,'.factor-agent.lock'),calls:()=>calls};
+ return {config,dir,id,agent:reload(),reload,entries,pending:path.join(dir,pendingName),
+  lock:path.join(dir,'.factor-agent-kernel-v1.guard'),legacyLock:path.join(dir,'.factor-agent.lock'),calls:()=>calls};
 }
 const invoke=(a,options={})=>a.agent.runAgent(a.config,{apply:true,now,...options});
 function change(a,v){fs.writeFileSync(a.config.cycle.historyFile,JSON.stringify(v));}
@@ -89,16 +90,30 @@ test('async completion detects a resealed valid historical replacement',async t=
  let resolve,delay=false;const a=setup(t,{cycle:()=>delay?new Promise(r=>{resolve=r;}):completed()});invoke(a);change(a,{version:2});delay=true;const p=invoke(a,{now:now+1}),f=path.join(a.dir,a.entries()[0]),v=read(f);v.summary.captureDays=1;reseal(v);fs.unlinkSync(f);writeFixture(path.join(a.dir,'event-00000001-'+v.fingerprint.slice(0,12)+'.json'),v);resolve(completed());await assert.rejects(p,stopped);assert.ok(fs.existsSync(a.pending));assert.equal(a.entries().length,1);assert.throws(()=>invoke(a,{now:now+2}),stopped);
 });
 test('async completion detects replaced lock before event publication',async t=>{
- let resolve;const a=setup(t,{cycle:()=>new Promise(r=>{resolve=r;})});const p=invoke(a);fs.renameSync(a.lock,a.lock+'.old');fs.writeFileSync(a.lock,'other owner',{mode:0o600});resolve(completed());await assert.rejects(p,stopped);assert.ok(fs.existsSync(a.pending));assert.equal(a.entries().length,0);assert.equal(fs.readFileSync(a.lock,'utf8'),'other owner');
+ let resolve;const a=setup(t,{cycle:()=>new Promise(r=>{resolve=r;})});const p=invoke(a),held=fs.statSync(a.lock),intent=fs.readFileSync(a.pending);
+ fs.renameSync(a.lock,a.lock+'.old');fs.writeFileSync(a.lock,'',{mode:0o600});const replacement=fs.statSync(a.lock);
+ assert.notEqual(replacement.ino,held.ino);resolve(completed());await assert.rejects(p,stopped);
+ assert.deepEqual(fs.readFileSync(a.pending),intent);assert.equal(a.entries().length,0);
+ assert.equal(fs.statSync(a.lock).ino,replacement.ino);assert.equal(fs.readFileSync(a.lock).length,0);
+ assert.equal(fs.statSync(a.lock+'.old').ino,held.ino);
 });
 test('throwing then getter becomes a durable failed event rather than a retry loophole',t=>{
  const a=setup(t,{cycle:()=>Object.defineProperty({},'then',{get(){throw Error('private worker error');}})});const r=invoke(a);assert.equal(r.status,failed);assert.equal(a.entries().length,1);assert.equal(fs.existsSync(a.pending),false);assert.equal(invoke(a,{now:now+1}).status,failed);assert.equal(a.calls(),1);
 });
-test('actual child process exit during worker leaves lock and intent; reviewed recovery never reruns',t=>{
+test('actual child process exit releases the kernel guard; pending recovery never redispatches without exact acknowledgment',t=>{
  const a=setup(t);const source="const fs=require('node:fs'),path=require('node:path'),Module=require('node:module');const day="+JSON.stringify(day)+";"+writeFixture.toString()+";"+loadAgent.toString()+";const a=loadAgent("+JSON.stringify(a.id)+",{cycle:()=>process.exit(73)});a.runAgent("+JSON.stringify(a.config)+",{apply:true,now:"+now+"});";
- const child=spawnSync(process.execPath,['-e',source],{timeout:5000,encoding:'utf8'});assert.equal(child.status,73,child.stderr);assert.ok(fs.existsSync(a.lock));assert.ok(fs.existsSync(a.pending));assert.equal(a.entries().length,0);assert.throws(()=>invoke(a,{now:now+1}),stopped);
- // Test owner has confirmed its child exited. Production never removes stale locks automatically.
- assert.equal(fs.readFileSync(a.lock,'utf8'),String(child.pid));fs.unlinkSync(a.lock);a.agent=a.reload();const r=invoke(a,{now:now+2});assert.equal(r.status,failed);assert.equal(a.calls(),0);assert.equal(a.entries().length,1);
+ const child=spawnSync(process.execPath,['-e',source],{timeout:5000,encoding:'utf8'});assert.equal(child.status,73,child.stderr);
+ assert.ok(fs.existsSync(a.lock));assert.equal(fs.existsSync(a.legacyLock),false);assert.ok(fs.existsSync(a.pending));assert.equal(a.entries().length,0);
+ const guard=fs.statSync(a.lock),intent=read(a.pending);assert.equal(fs.readFileSync(a.lock).length,0);
+ // Process ownership is released by the kernel. Keep the same guard inode and
+ // reconcile only the original failure-shaped intent, never rerun the worker.
+ a.agent=a.reload();const r=invoke(a,{now:now+1});assert.equal(r.status,failed);assert.equal(r.eventFingerprint,intent.fingerprint);
+ assert.equal(a.calls(),0);assert.equal(a.entries().length,1);assert.equal(fs.existsSync(a.pending),false);assert.equal(fs.statSync(a.lock).ino,guard.ino);
+ const eventFile=path.join(a.dir,a.entries()[0]),bytes=fs.readFileSync(eventFile);
+ assert.equal(invoke(a,{now:now+2}).eventFingerprint,r.eventFingerprint);assert.equal(a.calls(),0);
+ assert.throws(()=>invoke(a,{now:now+3,ackFailure:'f'.repeat(64)}),stopped);assert.equal(a.calls(),0);assert.deepEqual(fs.readFileSync(eventFile),bytes);
+ assert.equal(invoke(a,{now:now+4,ackFailure:r.eventFingerprint}).status,'research-cycle-completed-not-certified');
+ assert.equal(a.calls(),1);assert.deepEqual(fs.readFileSync(eventFile),bytes);
 });
 test('missing data creates no worker intent and ordinary idempotency stays compatible',t=>{
  const a=setup(t,{ready:false});assert.equal(invoke(a).status,'needs-data');assert.equal(fs.existsSync(a.pending),false);assert.equal(a.calls(),0);assert.equal(invoke(a,{now:now+1}).status,'unchanged');
