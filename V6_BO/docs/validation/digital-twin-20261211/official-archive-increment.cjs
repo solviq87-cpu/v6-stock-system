@@ -10,6 +10,11 @@ const FLAGS={researchOnly:true,historicalDecisionCertified:false,canTrade:false,
 const BASE='docs/validation/fayo-data-capability-20261211/real-intake-20261212';
 const SYMBOLS=['920092','920196','920298','920309'];
 const CUTOFFS=['2000-12-31','2005-12-31','2010-12-31','2015-12-31','2020-12-31','2025-12-31'];
+const SOURCE_PATHS=[
+ 'V6_BO/docs/validation/digital-twin-20261211/official-archive-increment.cjs',
+ 'V6_BO/docs/validation/digital-twin-20261211/OFFICIAL_ARCHIVE_INCREMENT_20261212.md',
+ 'V6_BO/tests/helpers/deny-network-connect.py'
+];
 const MAX=2*1024*1024;
 function regular(p,max=MAX){
  if(!path.isAbsolute(p))fail('ABSOLUTE_PATH_REQUIRED');
@@ -73,6 +78,14 @@ function prepare(plan,repo){
  const git=(args)=>execFileSync('git',args,{cwd:repo,encoding:'utf8',timeout:3000,maxBuffer:1024*1024}).trim();
  if(git(['rev-parse','HEAD'])!==plan.sourceCommit||git(['status','--porcelain','--untracked-files=no'])!=='')fail('SOURCE_COMMIT_OR_DIRTY');
  if(sha(regular(__filename))!==plan.toolSha256)fail('TOOL_BYTES_CHANGED');
+ if(!Array.isArray(plan.sourceBindings)||plan.sourceBindings.length!==SOURCE_PATHS.length)fail('SOURCE_BINDING_SET');
+ const seenSources=new Set();
+ for(const b of plan.sourceBindings){
+  if(!b||!SOURCE_PATHS.includes(b.path)||seenSources.has(b.path)||!Number.isSafeInteger(b.bytes)||b.bytes<=0||b.bytes>MAX||
+    typeof b.sha256!=='string'||!/^[a-f0-9]{64}$/.test(b.sha256))fail('SOURCE_BINDING_CONTRACT');
+  const raw=regular(path.join(repo,b.path));if(raw.length!==b.bytes||sha(raw)!==b.sha256)fail('SOURCE_BYTES_CHANGED');
+  seenSources.add(b.path);
+ }
  const allowed=new Map();
  for(const b of plan.bindings){
   if(typeof b.path!=='string'||!b.path.startsWith(BASE+'/')||b.path.includes('..')||allowed.has(b.path)||!/^[a-f0-9]{64}$/.test(b.sha256))fail('BINDING_CONTRACT');
