@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "methodId": "dtl40-capacity-size-input-domain/non-adopted-v1",
+  "classification": "explicit-artificial-mechanism-fixture",
+  "synthetic": true,
+  "providerCertified": false,
+  "production": false,
+  "symbol": "600000",
+  "symbolMeaning": "synthetic identity only; not actual 600000 observations",
+  "asOf": 1795572000000,
+  "fixed": {
+    "price": 10,
+    "lotSize": 100,
+    "capitalLevels": [
+      1000000
+    ],
+    "targetWeight": 1,
+    "maxParticipationPct": 1,
+    "feeBps": 5,
+    "impactBpsAtLimit": 50
+  },
+  "priorTemplate": {
+    "date": "2026-11-24",
+    "source": "dtl40-artificial-prior",
+    "dataVersion": "artificial-prior-v1",
+    "availableAt": 1795507200000,
+    "evidenceKind": "historical",
+    "volumeUnit": "shares",
+    "amountUnit": "CNY",
+    "priceBasis": "unadjusted",
+    "synthetic": true,
+    "fixture": true
+  },
+  "priorContractLimit": "evidenceKind=historical is the original prior-role API field of this constructed fixture, never a claim of real history/vendor/permission; synthetic/fixture flags are preserved. Original capacity API does not itself reject these flags.",
+  "liquidityScenarios": [
+    {
+      "id": "low",
+      "volume": 1000,
+      "amount": 10000,
+      "expected": {
+        "desiredShares": 100000,
+        "estimatedShares": 0,
+        "estimatedFee": 0,
+        "estimatedMarketImpact": 0,
+        "estimatedCost": 0,
+        "cashBufferRequired": 0
+      }
+    },
+    {
+      "id": "medium",
+      "volume": 100000,
+      "amount": 1000000,
+      "expected": {
+        "desiredShares": 100000,
+        "estimatedShares": 1000,
+        "estimatedFee": 5,
+        "estimatedMarketImpact": 50,
+        "estimatedCost": 55,
+        "cashBufferRequired": 0
+      }
+    },
+    {
+      "id": "high",
+      "volume": 10000000,
+      "amount": 100000000,
+      "expected": {
+        "desiredShares": 100000,
+        "estimatedShares": 100000,
+        "estimatedFee": 500,
+        "estimatedMarketImpact": 5000,
+        "estimatedCost": 5500,
+        "cashBufferRequired": 5500
+      }
+    }
+  ],
+  "outerAssumptionArms": [
+    {
+      "id": "small-neutral",
+      "assumedTotalMarketCapYuan": 1000000000,
+      "marketStateLabel": "neutral-assumption"
+    },
+    {
+      "id": "large-neutral",
+      "assumedTotalMarketCapYuan": 1000000000000,
+      "marketStateLabel": "neutral-assumption"
+    },
+    {
+      "id": "small-constrained-market",
+      "assumedTotalMarketCapYuan": 1000000000,
+      "marketStateLabel": "constrained-market-assumption"
+    }
+  ],
+  "sizeEvidenceTemplate": {
+    "symbol": "600000",
+    "tradeDate": "2026-11-25",
+    "source": "dtl40-artificial-prior",
+    "datasetId": "artificial-prior-v1",
+    "basis": "total-market-cap",
+    "unit": "CNY",
+    "observedAt": 1795570260000,
+    "knownAt": 1795570320000,
+    "synthetic": true,
+    "fixture": true,
+    "providerCertified": false
+  },
+  "expectedSizeNormalization": null,
+  "assumptionLabelOnly": true,
+  "originalModelConsumesSize": false,
+  "realStockSizeEffect": "not-identifiable",
+  "futureRealDataState": "needs-data",
+  "numericComparison": {
+    "countsAndPredicates": "strict",
+    "originalRoundedMoneyAbsoluteTolerance": 1e-08,
+    "labelPairedPayload": "deepStrictEqual"
+  },
+  "quantityLimitNotFill": "estimatedShares is an unverified volume/turnover upper bound, not an order or executed shares; high row needs extra 5500 cash buffer and cannot be labelled affordable fill",
+  "noFeeEstimator": "Preserve original scenario API fixed feeBps mode. It does not reserve quantity for fees; disclose cashBufferRequired, do not modify quantity or model."
+}
