@@ -78,7 +78,7 @@ export function createResearchSession(ctx,state,book=activeBook()){
     accept(data.state);
     return state;
   }
-  async function save(action,payload,attempt=0){
+  async function save(action,payload,attempt=0,isCurrent=()=>true){
     active();
     if(!state.permissions?.canWrite)throw Error(writeRequired);
     try{
@@ -88,11 +88,12 @@ export function createResearchSession(ctx,state,book=activeBook()){
       if(data.maintenance?.length)ctx.notify?.('档案已保存。'+data.maintenance.join('、'));
       return data.result;
     }catch(error){
-      if(error.status===409){await refresh();if(action==='v6:sync'&&attempt<2&&state.permissions?.canWrite)return save(action,payload,attempt+1);throw Error('另一台设备已更新档案，已重读最新版本，请重新核对后保存。');}
+      // Keep an obsolete automatic selection from replaying after a newer manual sync.
+      if(error.status===409){await refresh();if(action==='v6:sync'&&attempt<2&&state.permissions?.canWrite&&isCurrent())return save(action,payload,attempt+1,isCurrent);throw Error('另一台设备已更新档案，已重读最新版本，请重新核对后保存。');}
       throw error;
     }
   }
-  async function loadEvidence(code,date,force=false){
+  async function loadEvidence(code,date,force=false,isCurrent=()=>true){
     active();
     if(!stockCode(code)||date&&!day(date))throw Error('请输入六位股票代码与有效交易日');
     if(book==='demo')return {code,day:date,reused:true};
@@ -100,7 +101,7 @@ export function createResearchSession(ctx,state,book=activeBook()){
     if(inFlight.has(key))return inFlight.get(key);
     if(!force && (storedOn(state,code,date)||state.v6Observation?.code===code&&(!date||state.v6Observation.day===date)&&recentLoads.has(key)&&now-recentLoads.get(key)<retryWindow))return {code,day:date||state.v6Observation?.day,reused:true};
     if(!state.permissions?.canWrite)return {code,day:date,replica:true,reused:true};
-    const request=save('v6:sync',{code,...(date?{day:date}:{})}).then(result=>{
+    const request=save('v6:sync',{code,...(date?{day:date}:{})},0,isCurrent).then(result=>{
       for(const [k,t] of recentLoads)if(now-t>=retryWindow)recentLoads.delete(k);
       recentLoads.set(key,Date.now());
       return result;
@@ -221,22 +222,33 @@ export async function renderShortline(route,ctx){
     toast:(message)=>{if(!ctx.signal.aborted)ctx.notify(message);},
     async refresh(){await session.refresh();if(!ctx.signal.aborted){updateRecovery();render(ui);}},
     async loadEvidence(code,date,force=false){
-      const result=await session.loadEvidence(code,date,force);
-      if(!ctx.signal.aborted){
+      const turn=selectionTurn,result=await session.loadEvidence(code,date,force,()=>turn===selectionTurn);
+      if(!ctx.signal.aborted&&turn===selectionTurn){
         updateRecovery();
         const retrieved=day(result?.day)||day(date);
         if(!ui.date&&retrieved)ui.date=retrieved;
-        statusText([code,retrieved,result?.degraded?'行情源重试中，显示已归档证据':result?.replica?'只读副本':result?.reused?'使用已读取的档案':'已读取同期研究档案'].filter(Boolean).join(' · '));
+        statusText(evidenceStatus(code,retrieved,result));
       }
       return result;
     }};
+  function evidenceStatus(code,retrieved,result){
+    return [code,retrieved,result?.degraded?'行情源重试中，显示已归档证据':result?.replica?'只读副本':result?.reused?'使用已读取的档案':'已读取同期研究档案',codeField.value!==code?'输入尚未同步':''].filter(Boolean).join(' · ');
+  }
   const codeField=h('input',{type:'text',inputmode:'numeric',maxlength:6,pattern:'[0-9]{6}',value:target.code,placeholder:'六位股票代码','aria-label':'同步行情代码'});
+  let syncing=false,selectionTurn=0,manualTarget=null;
   const sync=button('重新同步行情',async()=>{
-    if(!stockCode(codeField.value)){statusText('请输入六位股票代码');codeField.focus();return;}
-    sync.disabled=true;
-    try{await ui.loadEvidence(codeField.value,ui.date,true);ui.stock=codeField.value;if(!ctx.signal.aborted)render(ui);}
+    if(syncing||ctx.signal.aborted||!ctx.canEdit||!state.permissions?.canWrite)return;
+    const code=codeField.value,date=ui.date;
+    if(!stockCode(code)){statusText('请输入六位股票代码');codeField.focus();return;}
+    syncing=true;sync.disabled=true;const turn=++selectionTurn;
+    try{
+      const result=await ui.loadEvidence(code,date,true);
+      if(ctx.signal.aborted||turn!==selectionTurn)return;
+      ui.stock=code;ui.date=day(result?.day)||date;manualTarget={code,date:ui.date};
+      updateStockLinks();render(ui);
+    }
     catch(e){statusText(e.message);}
-    finally{sync.disabled=!state.permissions?.canWrite;}
+    finally{syncing=false;sync.disabled=!ctx.canEdit||!state.permissions?.canWrite;}
   },'quiet');
   sync.disabled=!state.permissions?.canWrite||book==='demo';
   const reload=button('刷新研究档案',async()=>{reload.disabled=true;try{await ui.refresh();statusText('已读取当前服务保存的研究档案');}catch(e){statusText(e.message);}finally{reload.disabled=false;}},'quiet');
@@ -258,15 +270,19 @@ export async function renderShortline(route,ctx){
   root.addEventListener('click',e=>{
     if(e.target.closest?.('[data-enable-research-notify]'))import('./shortline/web-notices.mjs').then(m=>m.enableDevice(ui,ctx,book)).catch(err=>ui.toast(err.message));
   });
-  if(target.code&&['new','structure','backtest','pressure','review','journal','trades'].includes(page)){
+  let stockLinks=null;
+  function updateStockLinks(){
+    if(!ui.stock||!['new','structure','backtest','pressure','review','journal','trades'].includes(page))return;
     const links=[['new','战法校验'],['structure','题材梯队'],['backtest','历史回测'],['pressure','公告与筹码'],['journal','交易与复盘日志']];
     const obs=state.v6Observation,stock=obs?.code===ui.stock&&obs.day===ui.date?obs.stock:null;
     const theme=stock?.theme&&{name:stock.theme,refs:stock.themeRefs,kind:/行业/.test(stock.themeBasis)?'industry':'theme'};
     const quotes=book==='demo'?[]:[thsStockLink(ui.stock),theme&&thsBoardLink(theme)].filter(Boolean);
-    wrap.insertBefore(h('nav',{class:'fy-inline','aria-label':'同一标的联动'},h('strong',{},ui.stock),
+    if(!stockLinks){stockLinks=h('nav',{class:'fy-inline','aria-label':'同一标的联动'});wrap.insertBefore(stockLinks,body);}
+    stockLinks.replaceChildren(h('strong',{},ui.stock),
       ...links.filter(([k])=>k!==page).map(([k,label])=>button(label,()=>ui.open(k),'quiet')),
-      ...quotes.map(q=>h('a',{href:q.url,target:'_blank',rel:'noopener noreferrer'},q.label))),body);
+      ...quotes.map(q=>h('a',{href:q.url,target:'_blank',rel:'noopener noreferrer'},q.label)));
   }
+  updateStockLinks();
   if(!ui.date)ui.date=day(state.market?.at(-1)?.date)||'';
   if(!ctx.signal.aborted)render(ui);
   // Render the archive and cold-start actions first. A slow provider may finish
@@ -276,18 +292,21 @@ export async function renderShortline(route,ctx){
     root.addEventListener('input',()=>{editing=true;});
     root.addEventListener('change',()=>{editing=true;});
     onResearchRead(ctx,async()=>{
-      if(running||editing||ctx.signal.aborted||wrap.querySelector('dialog[open]'))return;
+      if(running||syncing||editing||ctx.signal.aborted||wrap.querySelector('dialog[open]'))return;
       const focused=shadow.activeElement;
       if(focused?.matches('input,textarea,select,[contenteditable]'))return;
-      const targetNow=stockCode(route.code)?target:researchTarget(ctx,state);
+      const targetNow=manualTarget||(stockCode(route.code)?target:researchTarget(ctx,state));
+      const turn=selectionTurn,inputAtStart=codeField.value;
       if(!targetNow.code)return;
       running=true;
       try{
         const result=await ui.loadEvidence(targetNow.code,targetNow.date);
-        if(ctx.signal.aborted||editing||wrap.querySelector('dialog[open]')||shadow.activeElement?.matches('input,textarea,select,[contenteditable]'))return;
-        ui.stock=targetNow.code;ui.date=day(result?.day)||targetNow.date;codeField.value=ui.stock;
+        if(ctx.signal.aborted||turn!==selectionTurn||editing||wrap.querySelector('dialog[open]')||shadow.activeElement?.matches('input,textarea,select,[contenteditable]'))return;
+        ui.stock=targetNow.code;ui.date=day(result?.day)||targetNow.date;
+        if(!manualTarget&&codeField.value===inputAtStart)codeField.value=ui.stock;
+        updateStockLinks();statusText(evidenceStatus(ui.stock,ui.date,result));
         if(!result?.reused&&!result?.degraded)render(ui);
-      }catch(error){if(!ctx.signal.aborted)statusText('已保留本次档案，联网后自动重读 · '+error.message);}
+      }catch(error){if(!ctx.signal.aborted&&turn===selectionTurn)statusText('已保留本次档案，联网后自动重读 · '+error.message);}
       finally{running=false;}
     });
   }
