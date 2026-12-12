@@ -4,7 +4,7 @@
   "canonicalLedger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168",
   "source": "本对话最初完整80项原文；用户2026-12-11继续要求为补充，不新增专项、不缩减范围",
   "sourceSnapshot": "dev/d1da36e48016b074edcbaaef7200c6ce104169e4（#1010准确合并；各实验仍沿独立原版本/时点，不换身份）",
-  "asOf": "2026-12-12接续：准确21ae完整15601及browser/覆盖/逐提交已过；正常继承DAT#1036后新组合门禁待；原80/452不缩减",
+  "asOf": "2026-12-12最新接续：准确7810完整15634及42检查全成功；正常继承C#1042/dev51bd的新组合另待准确门禁，原80/452不缩减",
   "originalItemCount": 80,
   "newProjectCreated": false,
   "original182AndRadarDenominatorsChanged": false,
@@ -2110,7 +2110,7 @@
       "title": "实验可复现性",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "原实验身份/参数/数据/环境已有；新增本地Git源码重建与固定身份验证程序可执行，原692文件指纹实际核对成功；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎；本轮候选：原ops缺数等待/补入、源码变化需重启、原bundle重验去重已局部运行；本轮只读继承，不重复48控制或市场回放。；本轮候选：sourceObservation固定列表已补analysis及两公开Git配置，旧反例2/4失败保留、修后相关52/71分别通过；候选合并组合仍待准确完整门禁。；本轮候选：原三JSON30MiB入口复用有界读取器，archive在显式256MiB内按同次raw校验/解析/重放，ops取同次已验report；旧17失败保留、修后61与原ops13分组通过，默认共享64MiB/脚本10MiB及CLI默认无完整report不变。；原ops启动hint已最小复用共享64MiB有界/严格UTF-8读者，旧2负控失败→新9及原ops13通过；新组合准确门禁待。",
+      "engineeringStatus": "原实验身份/参数/数据/环境已有；新增本地Git源码重建与固定身份验证程序可执行，原692文件指纹实际核对成功；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎；本轮候选：原ops缺数等待/补入、源码变化需重启、原bundle重验去重已局部运行；本轮只读继承，不重复48控制或市场回放。；本轮候选：sourceObservation固定列表已补analysis及两公开Git配置，旧反例2/4失败保留、修后相关52/71分别通过；候选合并组合仍待准确完整门禁。；本轮候选：原三JSON30MiB入口复用有界读取器，archive在显式256MiB内按同次raw校验/解析/重放，ops取同次已验report；旧17失败保留、修后61与原ops13分组通过，默认共享64MiB/脚本10MiB及CLI默认无完整report不变。；原ops启动hint已最小复用共享64MiB有界/严格UTF-8读者，旧2负控失败→新9及原ops13通过；新组合准确门禁待。；未来daily入口已加当前检出及原有界语料的Git原对象字节校验，旧7控制2过5失败→新9/9；不重写旧计划或冒内存/环境完整认证，新组合门禁待。",
       "experimentStatus": "事后重建b25原692文件/7726679字节源码身份匹配原压力、容量模型和污染4门禁；原up-1000同输入投影复现matched。其余全实验跨环境结果复现未逐项完成；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对；四ambient组合保持同输入/同原投影，工具/源码692/环境/退出后资源已保存；形态public与私有oracle身份分层；另三fresh进程原API实际复现analysis注释身份漏观测/已覆盖myrules拒绝控制；只交原C，不签完整版本闭包；后续同一真实500原件取2026日历内228根，原盘点48周/11月、原多周期日↑周↓月↑，481独立比较0不符；历史12-11收盘截点四周期未知。单股后收件描述，非全市场/收益/独立增量价值。；准确21ae主15601/15601、完整browser/coverage/per-SHA全成功；随后正常继承新dev，旧成功不能代新组合。",
       "dataStatus": {
         "status": "本批源码/输入/参数/范围/环境身份可追溯",
@@ -2227,7 +2227,9 @@
         "V6_BO/docs/validation/digital-twin-20261211/period-consumer-20261212-independent.json",
         "V6_BO/docs/validation/digital-twin-20261211/status-hint-20261212/README.md",
         "V6_BO/docs/validation/digital-twin-20261211/status-hint-20261212/receipt.json",
-        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-21ae-gates.json"
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-21ae-gates.json",
+        "V6_BO/docs/validation/digital-twin-20261211/driver-source-20261212/receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/driver-source-20261212/README.md"
       ],
       "evidence": [
         "E-D06",
@@ -3732,7 +3734,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "未开始",
       "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；本轮接续：原持续统一入口四体系各500条unknown、各0订单；旧现金账本保留，展示收益/回撤null，run9e5405e8faa14f54a8fc779c。",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；本轮接续：原持续统一入口四体系各500条unknown、各0订单；旧现金账本保留，展示收益/回撤null，run9e5405e8faa14f54a8fc779c。；原三catalog研究策略同500根逐前缀价变描述完成，匹配9/22/0、资料不足30/30/500；原2461标签复用，Fraction核1500判定/60组、2172比较0不符。全部历史决策授权false，非全部策略或适配/生存优势/正式排名。",
       "dataStatus": {
         "status": "部分已定位；本条目标范围未核实",
         "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
@@ -3746,7 +3748,11 @@
         "V6_BO/src/core/strategy-evidence-replay.js",
         "V6_BO/src/core/strategy-portfolio-lab.js",
         "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md",
-        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json"
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json",
+        "V6_BO/docs/validation/digital-twin-20261211/LINKED_THREE_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-publication.json"
       ],
       "evidence": [
         "E-RESUME-SUMMARY",
@@ -3780,7 +3786,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "未开始",
       "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；本轮接续：原持续统一入口四体系各500条unknown、各0订单；旧现金账本保留，展示收益/回撤null，run9e5405e8faa14f54a8fc779c。",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；本轮接续：原持续统一入口四体系各500条unknown、各0订单；旧现金账本保留，展示收益/回撤null，run9e5405e8faa14f54a8fc779c。；原三catalog研究策略同500根逐前缀价变描述完成，匹配9/22/0、资料不足30/30/500；原2461标签复用，Fraction核1500判定/60组、2172比较0不符。全部历史决策授权false，非全部策略或适配/生存优势/正式排名。",
       "dataStatus": {
         "status": "部分已定位；本条目标范围未核实",
         "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
@@ -3794,7 +3800,11 @@
         "V6_BO/src/core/strategy-evidence-replay.js",
         "V6_BO/src/core/strategy-portfolio-lab.js",
         "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md",
-        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json"
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json",
+        "V6_BO/docs/validation/digital-twin-20261211/LINKED_THREE_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-publication.json"
       ],
       "evidence": [
         "E-RESUME-SUMMARY",
@@ -3986,7 +3996,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "原四family/独立实验与原版本/参数可复用；C bar质量/修订闸已修并合入dev；sourceObservation身份局部候选修复已完成、准确新组合门禁待核，完整全策略历史验证未完成；本轮候选：sourceObservation固定列表已补analysis及两公开Git配置，旧反例2/4失败保留、修后相关52/71分别通过；候选合并组合仍待准确完整门禁。",
-      "experimentStatus": "原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验；原native合成9控制仅审计价格准入：5坏bar仍进入fourteen/bazi因子路径、总体unknown；不代正式/研究全策略历史验证；本轮接续：一次新Tencent500根事后单股描述，12月9根6涨2跌1平，五形态满足0/20/0/123/2；2461已提供日线价格标签/39超窗/75组，Decimal3090数值比较差异0，未第二实现形态谓词；非正式策略/四类成熟样本/成交收益。；本轮接续：原持续统一入口四体系各500条unknown、各0订单；旧现金账本保留，展示收益/回撤null，run9e5405e8faa14f54a8fc779c。",
+      "experimentStatus": "原2026-11-30单次封存判断解释复用已完成：134相关条件17/28/89，四正式family均unknown；非新市场重算或完整策略实验；原native合成9控制仅审计价格准入：5坏bar仍进入fourteen/bazi因子路径、总体unknown；不代正式/研究全策略历史验证；本轮接续：一次新Tencent500根事后单股描述，12月9根6涨2跌1平，五形态满足0/20/0/123/2；2461已提供日线价格标签/39超窗/75组，Decimal3090数值比较差异0，未第二实现形态谓词；非正式策略/四类成熟样本/成交收益。；本轮接续：原持续统一入口四体系各500条unknown、各0订单；旧现金账本保留，展示收益/回撤null，run9e5405e8faa14f54a8fc779c。；原三catalog研究策略同500根逐前缀价变描述完成，匹配9/22/0、资料不足30/30/500；原2461标签复用，Fraction核1500判定/60组、2172比较0不符。全部历史决策授权false，非全部策略或适配/生存优势/正式排名。",
       "dataStatus": {
         "status": "一份四family版本/条件档案可用；全部策略独立历史覆盖未验收",
         "scope": "原四family verdict均unknown；4个bazi条件仅coverageOnly，非全部正式/研究策略独立实验",
@@ -4049,7 +4059,11 @@
         "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json",
         "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/source-binding-after.tap.gz",
         "V6_BO/docs/validation/digital-twin-20261211/public-config-source-identity-20261212/receipt.json",
-        "V6_BO/docs/validation/digital-twin-20261211/public-config-source-identity-20261212/README.md"
+        "V6_BO/docs/validation/digital-twin-20261211/public-config-source-identity-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/LINKED_THREE_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-publication.json"
       ],
       "evidence": [
         "E-ARCHIVED-REPORT",
@@ -5947,7 +5961,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "已复用原倍量/粘合子条件、旧资格及同600标签完成四个固定反事实；正式因子和门槛未改",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；四变体通过6/2/58/34，新增6/2/26/2；Node0/独立Fraction0、480状态/100描述组差异0，非收益改善或独立数据价值认证；后续同一真实500原件取2026日历内228根，原盘点48周/11月、原多周期日↑周↓月↑，481独立比较0不符；历史12-11收盘截点四周期未知。单股后收件描述，非全市场/收益/独立增量价值。",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；四变体通过6/2/58/34，新增6/2/26/2；Node0/独立Fraction0、480状态/100描述组差异0，非收益改善或独立数据价值认证；后续同一真实500原件取2026日历内228根，原盘点48周/11月、原多周期日↑周↓月↑，481独立比较0不符；历史12-11收盘截点四周期未知。单股后收件描述，非全市场/收益/独立增量价值。；原三catalog研究策略同500根逐前缀价变描述完成，匹配9/22/0、资料不足30/30/500；原2461标签复用，Fraction核1500判定/60组、2172比较0不符。全部历史决策授权false，非全部策略或适配/生存优势/正式排名。",
       "dataStatus": {
         "status": "部分已定位；本条目标范围未核实",
         "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
@@ -5975,7 +5989,11 @@
         "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation-baseline-independent.stderr.log",
         "V6_BO/docs/validation/digital-twin-20261211/PERIOD_CONSUMER_20261212.md",
         "V6_BO/docs/validation/digital-twin-20261211/period-consumer-20261212.json",
-        "V6_BO/docs/validation/digital-twin-20261211/period-consumer-20261212-independent.json"
+        "V6_BO/docs/validation/digital-twin-20261211/period-consumer-20261212-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/LINKED_THREE_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-publication.json"
       ],
       "evidence": [
         "E-ABLATION-REPORT",
@@ -6143,7 +6161,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；本轮接续：一次新Tencent500根事后单股描述，12月9根6涨2跌1平，五形态满足0/20/0/123/2；2461已提供日线价格标签/39超窗/75组，Decimal3090数值比较差异0，未第二实现形态谓词；非正式策略/四类成熟样本/成交收益。；本轮接续：原持续统一入口四体系各500条unknown、各0订单；旧现金账本保留，展示收益/回撤null，run9e5405e8faa14f54a8fc779c。",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；本轮接续：一次新Tencent500根事后单股描述，12月9根6涨2跌1平，五形态满足0/20/0/123/2；2461已提供日线价格标签/39超窗/75组，Decimal3090数值比较差异0，未第二实现形态谓词；非正式策略/四类成熟样本/成交收益。；本轮接续：原持续统一入口四体系各500条unknown、各0订单；旧现金账本保留，展示收益/回撤null，run9e5405e8faa14f54a8fc779c。；原三catalog研究策略同500根逐前缀价变描述完成，匹配9/22/0、资料不足30/30/500；原2461标签复用，Fraction核1500判定/60组、2172比较0不符。全部历史决策授权false，非全部策略或适配/生存优势/正式排名。",
       "dataStatus": {
         "status": "部分已定位；本条目标范围未核实",
         "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
@@ -6169,7 +6187,11 @@
         "V6_BO/docs/validation/digital-twin-20261211/daily-observation-20261212-independent.json",
         "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/intake-summary.json",
         "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md",
-        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json"
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json",
+        "V6_BO/docs/validation/digital-twin-20261211/LINKED_THREE_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-publication.json"
       ],
       "evidence": [
         "E-D06",
@@ -6921,7 +6943,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "原C/D已在#1029复用原lab/evolution实际接入现成研究：标准60字段/QS5行/DTL9容量组，另三份QS封存中文原文；原数据/回执/下载与截点边界保持，不新建工作台；本轮候选：沿原30字段通用消费者发布本轮500根中文描述，390/1440明暗4视图已实测；静态包本地2宽度已核，旧2与新第3成果均保，未新建UI/冒正式部署。",
-      "experimentStatus": "继承原隔离HTTP+原生DOM 390/1440明暗4视图、原字节下载/撤权/旧截点/证券隔离、被动写0；本次不重跑浏览器或研究，不冒生产/实体设备或全部80正式业务；后续同一真实500原件取2026日历内228根，原盘点48周/11月、原多周期日↑周↓月↑，481独立比较0不符；历史12-11收盘截点四周期未知。单股后收件描述，非全市场/收益/独立增量价值。",
+      "experimentStatus": "继承原隔离HTTP+原生DOM 390/1440明暗4视图、原字节下载/撤权/旧截点/证券隔离、被动写0；本次不重跑浏览器或研究，不冒生产/实体设备或全部80正式业务；后续同一真实500原件取2026日历内228根，原盘点48周/11月、原多周期日↑周↓月↑，481独立比较0不符；历史12-11收盘截点四周期未知。单股后收件描述，非全市场/收益/独立增量价值。；原三catalog研究策略同500根逐前缀价变描述完成，匹配9/22/0、资料不足30/30/500；原2461标签复用，Fraction核1500判定/60组、2172比较0不符。全部历史决策授权false，非全部策略或适配/生存优势/正式排名。",
       "dataStatus": {
         "status": "特定原研究展示消费者已实证；全部业务成果转化仍未完成",
         "scope": "C/D原消费者已接标准QS/DTL发布及三份旧QS封存成果；不代表简报/机会池/风险/策略解释/复盘的全部消费者接通",
@@ -6975,7 +6997,11 @@
         "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-53078-gates.json",
         "V6_BO/docs/validation/digital-twin-20261211/PERIOD_CONSUMER_20261212.md",
         "V6_BO/docs/validation/digital-twin-20261211/period-consumer-20261212.json",
-        "V6_BO/docs/validation/digital-twin-20261211/period-consumer-20261212-independent.json"
+        "V6_BO/docs/validation/digital-twin-20261211/period-consumer-20261212-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/LINKED_THREE_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-publication.json"
       ],
       "evidence": [
         "E-KNOWLEDGE-ARCHIVE",
@@ -8472,7 +8498,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "原golden及完整CI按准确版本保身份",
-      "experimentStatus": "39a/07各stage不同；未公平跑新旧所有业务场景；准确21ae主15601/15601、完整browser/coverage/per-SHA全成功；随后正常继承新dev，旧成功不能代新组合。",
+      "experimentStatus": "39a/07各stage不同；未公平跑新旧所有业务场景；准确21ae主15601/15601、完整browser/coverage/per-SHA全成功；随后正常继承新dev，旧成功不能代新组合。；准确7810完整主15634/15634、42检查全success；因C#1042随后进入dev，新组合需自身门禁，旧根交接原文gzip保留、根仅追加本线引用。",
       "dataStatus": {
         "status": "已有局部证据；完整目标缺少同历史场景新旧差异与语义身份签认",
         "scope": "d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
@@ -8514,7 +8540,9 @@
         "V6_BO/docs/validation/digital-twin-20261211/integration-1021-stage-07b.json",
         "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.json",
         "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md",
-        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-21ae-gates.json"
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-21ae-gates.json",
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-7810-gates.json",
+        "V6_BO/docs/validation/digital-twin-20261211/root-handoff-7810/manifest.json"
       ],
       "evidence": [
         "E-D06",
@@ -8705,7 +8733,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎；新增证据完整性回归沿原full-regression自动发现，无新workflow；CI浅clone缺历史Git已独立离线修复，原断言不减，自包含2103对象/8.51MiB包及私有库准备器；新实际depth1两个回归通过，最终远端新组合另验。 原#1029已正常继承原#1021/1344与离线对象准备，#1031继续安全演进；各旧CI失败/skip与局部2/2回执仍按原身份保留。；本轮候选：原ops缺数等待/补入、源码变化需重启、原bundle重验去重已局部运行；本轮只读继承，不重复48控制或市场回放。；本轮候选：sourceObservation固定列表已补analysis及两公开Git配置，旧反例2/4失败保留、修后相关52/71分别通过；候选合并组合仍待准确完整门禁。；本轮候选：原三JSON30MiB入口复用有界读取器，archive在显式256MiB内按同次raw校验/解析/重放，ops取同次已验report；旧17失败保留、修后61与原ops13分组通过，默认共享64MiB/脚本10MiB及CLI默认无完整report不变。；原ops启动hint已最小复用共享64MiB有界/严格UTF-8读者，旧2负控失败→新9及原ops13通过；新组合准确门禁待。",
-      "experimentStatus": "实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对；原Node spec定向1/1、零市场/压力重跑；准确新完整CI另取，不把档案通过冒独立实验全绿；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果；原461全量新增证据回归失败、1原PowerShell环境skip保留，不冒新成功；真实depth1源缺对象原失败与修后2/2分列，无市场/压力重算。；本轮接续：原530主15558/15558成功，browser原静态数量2→3断言失败保留；coverage首缺9smoke失败、真实补9后仅重试原coverage成功。本候选全部门禁及合并未完成。；准确21ae主15601/15601、完整browser/coverage/per-SHA全成功；随后正常继承新dev，旧成功不能代新组合。",
+      "experimentStatus": "实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对；原Node spec定向1/1、零市场/压力重跑；准确新完整CI另取，不把档案通过冒独立实验全绿；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果；原461全量新增证据回归失败、1原PowerShell环境skip保留，不冒新成功；真实depth1源缺对象原失败与修后2/2分列，无市场/压力重算。；本轮接续：原530主15558/15558成功，browser原静态数量2→3断言失败保留；coverage首缺9smoke失败、真实补9后仅重试原coverage成功。本候选全部门禁及合并未完成。；准确21ae主15601/15601、完整browser/coverage/per-SHA全成功；随后正常继承新dev，旧成功不能代新组合。；准确7810完整主15634/15634、42检查全success；因C#1042随后进入dev，新组合需自身门禁，旧根交接原文gzip保留、根仅追加本线引用。",
       "dataStatus": {
         "status": "本批3个已封存合成扫描样本可自动复用",
         "scope": "来自原baseline；合成涨/跌/真实准入拒绝三个100股小场景，不是实际历史全市场样本",
@@ -8783,7 +8811,9 @@
         "V6_BO/docs/validation/digital-twin-20261211/archive-capture-20261212/manifest.json",
         "V6_BO/docs/validation/digital-twin-20261211/status-hint-20261212/README.md",
         "V6_BO/docs/validation/digital-twin-20261211/status-hint-20261212/receipt.json",
-        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-21ae-gates.json"
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-21ae-gates.json",
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-7810-gates.json",
+        "V6_BO/docs/validation/digital-twin-20261211/root-handoff-7810/manifest.json"
       ],
       "evidence": [
         "E-SCAN-REPORT",
@@ -8961,8 +8991,8 @@
       "title": "研究结果真实性检查",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实",
-      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；本批扫描与污染单独标合成：压力8case完成0失败；污染guarded15case/14扰动，旧同场景轮分开保留。；9000与通知5场景均合成，41旧控制不是新实验，16源事故上下文不认证生产根因；队列未知/未派发/TTL拦截分开；第四批模式数学重建、ambient方法、native反例分别存储；oracle只绑定私有runtime而公开映射另hash；本轮接续：一次新Tencent500根事后单股描述，12月9根6涨2跌1平，五形态满足0/20/0/123/2；2461已提供日线价格标签/39超窗/75组，Decimal3090数值比较差异0，未第二实现形态谓词；非正式策略/四类成熟样本/成交收益。；后续同一真实500原件取2026日历内228根，原盘点48周/11月、原多周期日↑周↓月↑，481独立比较0不符；历史12-11收盘截点四周期未知。单股后收件描述，非全市场/收益/独立增量价值。",
+      "engineeringStatus": "DTL相关隔离组件已修复并合成验证；本条其余工程覆盖仍待核实；未来daily入口已加当前检出及原有界语料的Git原对象字节校验，旧7控制2过5失败→新9/9；不重写旧计划或冒内存/环境完整认证，新组合门禁待。",
+      "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；本批扫描与污染单独标合成：压力8case完成0失败；污染guarded15case/14扰动，旧同场景轮分开保留。；9000与通知5场景均合成，41旧控制不是新实验，16源事故上下文不认证生产根因；队列未知/未派发/TTL拦截分开；第四批模式数学重建、ambient方法、native反例分别存储；oracle只绑定私有runtime而公开映射另hash；本轮接续：一次新Tencent500根事后单股描述，12月9根6涨2跌1平，五形态满足0/20/0/123/2；2461已提供日线价格标签/39超窗/75组，Decimal3090数值比较差异0，未第二实现形态谓词；非正式策略/四类成熟样本/成交收益。；后续同一真实500原件取2026日历内228根，原盘点48周/11月、原多周期日↑周↓月↑，481独立比较0不符；历史12-11收盘截点四周期未知。单股后收件描述，非全市场/收益/独立增量价值。；原三catalog研究策略同500根逐前缀价变描述完成，匹配9/22/0、资料不足30/30/500；原2461标签复用，Fraction核1500判定/60组、2172比较0不符。全部历史决策授权false，非全部策略或适配/生存优势/正式排名。",
       "dataStatus": {
         "status": "本批容量输入可用；整条所需范围未齐或未逐项核实",
         "scope": "腾讯600000未复权120根2026-06-05至11-30，119日期邻接对；非完整交易日历认证或12月全市场；新增合成扫描及合成污染不作为真实历史市场观测",
@@ -9100,7 +9130,13 @@
         "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/intake-summary.json",
         "V6_BO/docs/validation/digital-twin-20261211/PERIOD_CONSUMER_20261212.md",
         "V6_BO/docs/validation/digital-twin-20261211/period-consumer-20261212.json",
-        "V6_BO/docs/validation/digital-twin-20261211/period-consumer-20261212-independent.json"
+        "V6_BO/docs/validation/digital-twin-20261211/period-consumer-20261212-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/LINKED_THREE_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/driver-source-20261212/receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/driver-source-20261212/README.md"
       ],
       "evidence": [
         "E-DTL-52",
@@ -9776,8 +9812,8 @@
       "title": "实验结果持久保存",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "原#1029把已提交DTL代码/工具/研究/失败与浅克隆修复正常继承进dev，#1031安全继承保持；本轮cba15已由root正常合入本地候选，未冒最新远端或全部私有档案持久化；本轮候选：原ops缺数等待/补入、源码变化需重启、原bundle重验去重已局部运行；本轮只读继承，不重复48控制或市场回放。；本轮候选：sourceObservation固定列表已补analysis及两公开Git配置，旧反例2/4失败保留、修后相关52/71分别通过；候选合并组合仍待准确完整门禁。；本轮候选：原三JSON30MiB入口复用有界读取器，archive在显式256MiB内按同次raw校验/解析/重放，ops取同次已验report；旧17失败保留、修后61与原ops13分组通过，默认共享64MiB/脚本10MiB及CLI默认无完整report不变。；本轮候选：沿原30字段通用消费者发布本轮500根中文描述，390/1440明暗4视图已实测；静态包本地2宽度已核，旧2与新第3成果均保，未新建UI/冒正式部署。；原ops启动hint已最小复用共享64MiB有界/严格UTF-8读者，旧2负控失败→新9及原ops13通过；新组合准确门禁待。",
-      "experimentStatus": "原公开文件与原独立回执继续保存，继承C/D消费者原字节下载证据；本投影只读维护，不新实验/恢复/生产。原owner-only28成员远端回执保持，cba38私有成员不凭本次登记宣称永久保存。；本轮接续：一次新Tencent500根事后单股描述，12月9根6涨2跌1平，五形态满足0/20/0/123/2；2461已提供日线价格标签/39超窗/75组，Decimal3090数值比较差异0，未第二实现形态谓词；非正式策略/四类成熟样本/成交收益。；本轮接续：原530主15558/15558成功，browser原静态数量2→3断言失败保留；coverage首缺9smoke失败、真实补9后仅重试原coverage成功。本候选全部门禁及合并未完成。；本轮接续：私有原owner后续知识34条件3pass/4fail/27unknown，原链2/新进程有效1/opposition4、早decision0/排晚1、训练0；2026日历228对齐/33future/6unknown，非正式cohort成熟；watch自然3+次计算0。；后续同一真实500原件取2026日历内228根，原盘点48周/11月、原多周期日↑周↓月↑，481独立比较0不符；历史12-11收盘截点四周期未知。单股后收件描述，非全市场/收益/独立增量价值。；准确21ae主15601/15601、完整browser/coverage/per-SHA全成功；随后正常继承新dev，旧成功不能代新组合。",
+      "engineeringStatus": "原#1029把已提交DTL代码/工具/研究/失败与浅克隆修复正常继承进dev，#1031安全继承保持；本轮cba15已由root正常合入本地候选，未冒最新远端或全部私有档案持久化；本轮候选：原ops缺数等待/补入、源码变化需重启、原bundle重验去重已局部运行；本轮只读继承，不重复48控制或市场回放。；本轮候选：sourceObservation固定列表已补analysis及两公开Git配置，旧反例2/4失败保留、修后相关52/71分别通过；候选合并组合仍待准确完整门禁。；本轮候选：原三JSON30MiB入口复用有界读取器，archive在显式256MiB内按同次raw校验/解析/重放，ops取同次已验report；旧17失败保留、修后61与原ops13分组通过，默认共享64MiB/脚本10MiB及CLI默认无完整report不变。；本轮候选：沿原30字段通用消费者发布本轮500根中文描述，390/1440明暗4视图已实测；静态包本地2宽度已核，旧2与新第3成果均保，未新建UI/冒正式部署。；原ops启动hint已最小复用共享64MiB有界/严格UTF-8读者，旧2负控失败→新9及原ops13通过；新组合准确门禁待。；未来daily入口已加当前检出及原有界语料的Git原对象字节校验，旧7控制2过5失败→新9/9；不重写旧计划或冒内存/环境完整认证，新组合门禁待。",
+      "experimentStatus": "原公开文件与原独立回执继续保存，继承C/D消费者原字节下载证据；本投影只读维护，不新实验/恢复/生产。原owner-only28成员远端回执保持，cba38私有成员不凭本次登记宣称永久保存。；本轮接续：一次新Tencent500根事后单股描述，12月9根6涨2跌1平，五形态满足0/20/0/123/2；2461已提供日线价格标签/39超窗/75组，Decimal3090数值比较差异0，未第二实现形态谓词；非正式策略/四类成熟样本/成交收益。；本轮接续：原530主15558/15558成功，browser原静态数量2→3断言失败保留；coverage首缺9smoke失败、真实补9后仅重试原coverage成功。本候选全部门禁及合并未完成。；本轮接续：私有原owner后续知识34条件3pass/4fail/27unknown，原链2/新进程有效1/opposition4、早decision0/排晚1、训练0；2026日历228对齐/33future/6unknown，非正式cohort成熟；watch自然3+次计算0。；后续同一真实500原件取2026日历内228根，原盘点48周/11月、原多周期日↑周↓月↑，481独立比较0不符；历史12-11收盘截点四周期未知。单股后收件描述，非全市场/收益/独立增量价值。；准确21ae主15601/15601、完整browser/coverage/per-SHA全成功；随后正常继承新dev，旧成功不能代新组合。；原三catalog研究策略同500根逐前缀价变描述完成，匹配9/22/0、资料不足30/30/500；原2461标签复用，Fraction核1500判定/60组、2172比较0不符。全部历史决策授权false，非全部策略或适配/生存优势/正式排名。；准确7810完整主15634/15634、42检查全success；因C#1042随后进入dev，新组合需自身门禁，旧根交接原文gzip保留、根仅追加本线引用。",
       "dataStatus": {
         "status": "本地后批Git资产与具体身份可读；远端/完整恢复状态另核",
         "scope": "本地Git已包含本批原工具/结果/来源身份/回执；旧新压力驱动、污染两轮及RUNBOOK分开保存，远端推送状态另核",
@@ -9986,7 +10022,15 @@
         "V6_BO/docs/validation/digital-twin-20261211/period-consumer-20261212-independent.json",
         "V6_BO/docs/validation/digital-twin-20261211/status-hint-20261212/README.md",
         "V6_BO/docs/validation/digital-twin-20261211/status-hint-20261212/receipt.json",
-        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-21ae-gates.json"
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-21ae-gates.json",
+        "V6_BO/docs/validation/digital-twin-20261211/LINKED_THREE_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/driver-source-20261212/receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/driver-source-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-7810-gates.json",
+        "V6_BO/docs/validation/digital-twin-20261211/root-handoff-7810/manifest.json"
       ],
       "evidence": [
         "E-DTL-52",
@@ -14669,6 +14713,45 @@
     "candidateMerged": false,
     "newConditionAcceptances": 0,
     "privateEvidenceNotRereadByCanonical": true,
-    "watchAfterInterruption": "两个本地watch已退出；需保原状态恢复，不能宣称持续在线"
+    "watchAfterInterruption": "已从冻结7810恢复原两私有watch，原runId不变、自然后续检查计算0；因子unchanged/缺合法同日源/模型禁用，不签持续在线或长期常驻",
+    "latestCombinedParent": "ea18b6367fa42ae3e872678e624876199f3f300c",
+    "exact7810GatesPath": "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-7810-gates.json",
+    "linkedThree": {
+      "resultPath": "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212.json",
+      "independentPath": "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-independent.json",
+      "publicationPath": "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-publication.json",
+      "chinesePath": "V6_BO/docs/validation/digital-twin-20261211/LINKED_THREE_20261212.md",
+      "researchMatches": [
+        9,
+        22,
+        0
+      ],
+      "insufficient": [
+        30,
+        30,
+        500
+      ],
+      "predicateRows": 1500,
+      "independentComparisons": 2172,
+      "differences": 0,
+      "newPriceLabelsComputed": 0,
+      "historicalDecisionsAuthorized": false
+    },
+    "driverSourceIdentity": {
+      "receiptPath": "V6_BO/docs/validation/digital-twin-20261211/driver-source-20261212/receipt.json",
+      "fixedSourceFull": "dd84893ffe8d1ce97fcf5987a06dcc53c3467e85",
+      "oldControls": {
+        "tests": 7,
+        "pass": 2,
+        "fail": 5
+      },
+      "fixedControls": {
+        "tests": 9,
+        "pass": 9,
+        "fail": 0
+      },
+      "oldResultsRewritten": false,
+      "newWholeAcceptances": 0
+    }
   }
 }

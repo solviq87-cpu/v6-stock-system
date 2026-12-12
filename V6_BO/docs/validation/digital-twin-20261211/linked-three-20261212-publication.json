@@ -1,0 +1,11 @@
+{
+  "sourceCommit": "781035e46e52d134b67f850be5066d6ad87b0516",
+  "primaryPrivateResultSha256": "4570bd10b392796594fbf65c0a7c324a485f49b832d309c497fb2c569561aa2c",
+  "publicSha256": "2c50c2839dea3f0eed4acfd8fdfa2dd7d144cb86ac32ebae0ed901c85cd909fd",
+  "independentReceiptSha256": "3b82ec384b8b1b869e3a2ae2c2c39f30fd5b251175f20299b80672d917aea4b4",
+  "mappingCheck": "all 500x3 statuses and all summaries equal already independently checked primary; no market or statistical recomputation",
+  "projectionBindingAddedAfterIndependentRun": true,
+  "independentComparisons": 2172,
+  "independentDifferences": 0,
+  "productionActions": false
+}
