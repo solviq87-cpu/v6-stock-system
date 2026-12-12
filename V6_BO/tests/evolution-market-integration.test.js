@@ -114,8 +114,9 @@ test('withdrawn or conflicting daily evidence cannot survive an earlier equal-pr
   const bad={...first,...issue,knownAt:ASOF-1000};
   for(const input of [[bad],[first,bad],[bad,first]]){
    const result=evidenceBars({scope:'live',bars:input},[],ASOF);
-   assert.equal(result.length,0,JSON.stringify(issue));
-   const d=result.evidenceDiagnostics;
+   assert.equal(result.length,1,JSON.stringify(issue));assert.equal(result[0].date,first.date);
+   assert.equal(result[0].evidenceGap,true);for(const field of ['open','high','low','close'])assert.equal(result[0][field],null);
+   const d=result.evidenceDiagnostics;assert.equal(d.admittedRows,0);assert.equal(d.realRows,0);assert.equal(d.gapRows,1);
    assert.equal(d.sourceRows,d.admittedRows+d.duplicates+d.rejected+d.quarantinedRows);
   }
   const later={...bad,knownAt:ASOF+1};
@@ -128,6 +129,7 @@ test('withdrawn or conflicting daily evidence cannot survive an earlier equal-pr
  for(const original of [[first,independent,withdrawn],[independent,withdrawn,first]]){
   const surviving=evidenceBars({bars:original},[],ASOF);
   assert.equal(surviving.length,1);assert.equal(surviving[0].provider,'tencent');
+  assert.equal(surviving.evidenceDiagnostics.admittedRows,1);assert.equal(surviving.evidenceDiagnostics.gapRows,0);
  }
  const good=evidenceBars({bars:[first,{...first,sourceConflict:false,withdrawn:false}]},[],ASOF);
  assert.equal(good.length,1);
@@ -135,14 +137,41 @@ test('withdrawn or conflicting daily evidence cannot survive an earlier equal-pr
 test('parent source withdrawal invalidates inherited stock and benchmark bars, including an empty withdrawal receipt',()=>{
  const first=bar('2026-11-18'),early=analysis([first],stamp('2026-11-18','16:00'));
  const withdrawn=analysis([first],ASOF,{withdrawn:true});
- assert.equal(evidenceBars({bars:[]},[early,withdrawn],ASOF).length,0);
+ assert.equal(evidenceBars({bars:[]},[early,withdrawn],ASOF)[0].evidenceGap,true);
  const {knownAt,...noClock}=first;
- assert.equal(evidenceBars({bars:[]},[early,analysis([noClock],ASOF,{withdrawn:true})],ASOF).length,0);
+ assert.equal(evidenceBars({bars:[]},[early,analysis([noClock],ASOF,{withdrawn:true})],ASOF)[0].evidenceGap,true);
  const empty=analysis([],ASOF,{withdrawn:true,tradeDate:first.date});
- assert.equal(evidenceBars({bars:[]},[early,empty],ASOF).length,0);
+ assert.equal(evidenceBars({bars:[]},[early,empty],ASOF)[0].evidenceGap,true);
+ assert.equal(evidenceBars({bars:[]},[early,empty],ASOF)[0].close,null);
  assert.equal(evidenceBars({bars:[]},[early,empty],ASOF-1).length,1);
  const other=analysis([{...first,date:'2026-11-19',availableAt:'2026-11-19',knownAt:stamp('2026-11-19')}],ASOF-1000);
- assert.deepEqual(evidenceBars({bars:[]},[early,other,empty],ASOF).map(b=>b.date),['2026-11-19']);
+ const retained=evidenceBars({bars:[]},[early,other,empty],ASOF);assert.deepEqual(retained.map(b=>b.date),['2026-11-18','2026-11-19']);
+ assert.equal(retained[0].evidenceGap,true);assert.equal(retained[1].close,first.close);
  const benchmark=analysis([],ASOF,{benchmarkSeries:{provider:'tencent',symbol:'IX',priceBasis:'unadjusted',withdrawn:true,bars:[{...first,code:'IX'}]}});
- assert.equal(evidenceBars({bars:[]},[benchmark],ASOF).length,0);
+ assert.equal(evidenceBars({bars:[]},[benchmark],ASOF)[0].evidenceGap,true);
+ assert.equal(evidenceBars({bars:[]},[benchmark],ASOF)[0].close,null);
+});
+
+test('retained withdrawal gaps reset the original price-window consumers without crossing the missing date',()=>{
+ const dates=['2026-11-16','2026-11-17','2026-11-18','2026-11-19','2026-11-20'];
+ const input=dates.map((date,i)=>bar(date,{close:10+i,high:20,indexCode:'IX',availableAt:stamp(date)}));
+ const index=input.map(b=>({...b,code:'IX',role:'index',open:100,high:110,low:90,close:100}));
+ const invalid={...input[2],withdrawn:true,knownAt:ASOF};
+ const admitted=evidenceBars({bars:[...input,...index,invalid]},[],ASOF);
+ assert.equal(admitted.filter(b=>b.code==='600000').length,5);
+ const gap=admitted.find(b=>b.code==='600000'&&b.date===dates[2]);assert.equal(gap.evidenceGap,true);assert.equal(gap.close,null);
+ const {movingAverageComparison}=require('../src/core/research-moving-average-comparison');
+ const average=movingAverageComparison(admitted.filter(b=>b.code==='600000'),{asOf:ASOF,period:2,priceBasis:'unadjusted'});
+ assert.equal(average.points[2].close,null);assert.equal(average.points[3].consecutiveObservations,1);
+ const {buildRelativeStrengthEvidence}=require('../src/core/evolution-market-evidence');
+ const comparison=buildRelativeStrengthEvidence({archive:{bars:admitted},code:'600000',asOf:ASOF,windows:[1,2]});
+ assert.equal(comparison.comparisons[0].status,'observed-research-only');
+ assert.equal(comparison.comparisons[1].status,'unknown');assert.equal(comparison.comparisons[1].stockReturnPct,null);
+ const earlier=evidenceBars({bars:[...input,...index,invalid]},[],ASOF-1);
+ assert.equal(earlier.find(b=>b.code==='600000'&&b.date===dates[2]).close,12);
+ const history=dailyArchive();for(const event of history.events)for(const b of event.data.bars)b.provider='tencent';
+ const middle=history.events[15];
+ const withdrawn=analysis([],history.asOf,{provider:'tencent',withdrawn:true,tradeDate:middle.data.bars[0].date},{sequence:100});
+ assert.ok(historyFrom(history.events,'600000',history.asOf,{tradeDates:history.dates}));
+ assert.equal(historyFrom([...history.events,withdrawn],'600000',history.asOf,{tradeDates:history.dates}),null);
 });
