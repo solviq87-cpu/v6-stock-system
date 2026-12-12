@@ -1,0 +1,30 @@
+{
+  "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+  "originalRunId": 48746821447,
+  "originalJobId": 149852928363,
+  "passingLineArchive": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+  "passingLineRawSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13",
+  "literalPassedLines": [
+    "ok 130 - actual SIGKILL archive-file-partial leaves source intact and retry/verify finds only a complete snapshot",
+    "ok 131 - actual SIGKILL archive-first-file leaves source intact and retry/verify finds only a complete snapshot",
+    "ok 132 - actual SIGKILL archive-before-publish leaves source intact and retry/verify finds only a complete snapshot",
+    "ok 133 - actual SIGKILL archive-published leaves source intact and retry/verify finds only a complete snapshot",
+    "ok 134 - actual SIGKILL restore-file-partial restores by retry without partial target or duplicate history",
+    "ok 135 - actual SIGKILL restore-first-file restores by retry without partial target or duplicate history",
+    "ok 136 - actual SIGKILL restore-before-publish restores by retry without partial target or duplicate history",
+    "ok 137 - actual SIGKILL restore-published restores by retry without partial target or duplicate history",
+    "ok 172 - report-before-index interruption resumes without recomputing or replacing report",
+    "ok 173 - index-after-publish interruption is idempotent on restart",
+    "ok 178 - SIGKILL after durable report releases kernel lock and exact report is recovered",
+    "ok 3074 - actual native four-strategy pipeline preserves factors, scores and cross-stock ranking under all future attacks",
+    "ok 8786 - platform matches the original 15-bar formula and event is the last supplied bar",
+    "ok 8787 - strong shape is original strongOk, full sixty bars and not a formal pool admission",
+    "ok 11334 - Type-7 quartiles preserve small middle gaps even with extreme tails",
+    "ok 11335 - performance statistics retain ordinary return, drawdown and sample variance definitions",
+    "ok 12487 - F12.4 high win rate can coexist with negative average and large loss; missing is not zero",
+    "ok 9707 - confirmed patterns use observed next-session outcomes, empirical frequencies and Wilson intervals",
+    "ok 9712 - down and flat next-session closes are reported separately from upward frequency"
+  ],
+  "newTestsExecuted": 0,
+  "scope": "original isolated synthetic tests; passing assertions are not real market samples"
+}

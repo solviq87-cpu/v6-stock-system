@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "phase": "short-tmp-variant-static-only",
+  "createdAt": "2026-12-12T17:24:19.964696+00:00",
+  "checks": [
+    {
+      "command": "Python ast.parse(study-short-tmp.py)",
+      "exitCode": 0,
+      "scope": "syntax only"
+    },
+    {
+      "command": [
+        "python3",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/study-short-tmp.py",
+        "--prepare"
+      ],
+      "exitCode": 0,
+      "scope": "static identity/preparation only; frozen launcher definitions loaded with __main__ false; no browser child",
+      "stdout": "{\"staticPreparationOnly\": true, \"browserLaunches\": 0, \"rendererCalls\": 0, \"planSha256\": \"a49ee6eeba213ab7c27e9ca5975710781a3b3004a739fa020b56d2532e509061\", \"derivedLauncherSha256\": \"72825d1b86f314f3008749644498b9455d78cf46d1ab4ee429f71375c51330e6\"}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/study-short-tmp.py",
+        "--static-check"
+      ],
+      "exitCode": 0,
+      "scope": "static identity/preparation only; frozen launcher definitions loaded with __main__ false; no browser child",
+      "stdout": "{\"staticIdentityOnly\": true, \"browserLaunches\": 0, \"rendererCalls\": 0}\n",
+      "stderr": ""
+    }
+  ],
+  "files": [
+    {
+      "name": "study-short-tmp.py",
+      "bytes": 6125,
+      "sha256": "aa8b49a43b85b7ca19608577cf8dd701c98f21becf154406c5e1f7a9df2f2df5"
+    },
+    {
+      "name": "short-tmp-plan.json",
+      "bytes": 7982,
+      "sha256": "a49ee6eeba213ab7c27e9ca5975710781a3b3004a739fa020b56d2532e509061"
+    },
+    {
+      "name": "short-tmp-derived-launcher.py.txt",
+      "bytes": 10865,
+      "sha256": "72825d1b86f314f3008749644498b9455d78cf46d1ab4ee429f71375c51330e6"
+    },
+    {
+      "name": "SHORT_TMP_VARIANT.md",
+      "bytes": 2152,
+      "sha256": "c3ab103398090dfcfba920905a2e985a09e0da17d69e5c90b2cf8c49fbcb1acb"
+    },
+    {
+      "name": "short-tmp-prepare.stdout.raw",
+      "bytes": 249,
+      "sha256": "d2cca4cbeca2de2c6968dcb945e120b1275c8a33f16c5a8f8acc940ec6fe5ba5"
+    },
+    {
+      "name": "short-tmp-prepare.stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "short-tmp-static-identity.stdout.raw",
+      "bytes": 71,
+      "sha256": "3c416eaafd284449eb397ae0868ed6bf2928b190d60fc6c6b4b82f61ec46d642"
+    },
+    {
+      "name": "short-tmp-static-identity.stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "browserLaunches": 0,
+  "rendererCalls": 0,
+  "tmpdirAllocated": false,
+  "independentReview": "pending"
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "variation": "DTL47GH-TMP-PATH-V2",
+  "runId": "reviewed-short-tmp-once-47gh",
+  "tmpdirMode": "0o700",
+  "tmpdirOwnedByCurrentUid": true,
+  "privateTmpdirUtf8Bytes": 17,
+  "parentFailureReceiptSha256": "82625d7afe046ac41aef4f85347ffc5f93ad429fa13ba090fdb5a6f6547d2b00",
+  "planSha256": "a49ee6eeba213ab7c27e9ca5975710781a3b3004a739fa020b56d2532e509061",
+  "wrapperSha256": "aa8b49a43b85b7ca19608577cf8dd701c98f21becf154406c5e1f7a9df2f2df5",
+  "derivedFrozenLauncherSha256": "72825d1b86f314f3008749644498b9455d78cf46d1ab4ee429f71375c51330e6",
+  "businessRetries": 0,
+  "emptyRootRemoved": false,
+  "underlyingReceiptSha256": "10633e0d8a11cd2d04203feec6559bc19546044a321acac59ae03c9bf4e79fce",
+  "exactOriginalBindingSha256": "5dd395352f0b29798f373fad755986138d2203d33b6081ec28d30b0c073b595e",
+  "projectionLimit": "private random TMPDIR path omitted; original binding retained privately"
+}

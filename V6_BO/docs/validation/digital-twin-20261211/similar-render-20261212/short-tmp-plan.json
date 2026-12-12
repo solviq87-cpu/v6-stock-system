@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "phase": "short-private-tmp-static-only-awaiting-new-independent-review",
+  "originalConditions": [
+    "47.g",
+    "47.h"
+  ],
+  "sourceBase": "2c961aa87c2d418ec2f389012ad0e4af46afdb4f",
+  "createdAt": "2026-12-12T17:24:19.919839+00:00",
+  "fixtureClassification": "manually-constructed-display-only-not-original-engine-result-not-market-data",
+  "sources": [
+    {
+      "path": "V6_BO/public/nova/similar-case-readout.mjs",
+      "bytes": 5140,
+      "sha256": "bbaafafb5cf52c78708102199b137c00f2dd00016052847ab57572b95c0ceb0e",
+      "gitBlob": "2157b69e265716822cc6726eb7f992a663727edc"
+    },
+    {
+      "path": "V6_BO/public/nova/ui.js",
+      "bytes": 21309,
+      "sha256": "22fec8560ee0101e73bbc126abfdbf23e71012dc4f131cc6597bf7fb5d5c6fe5",
+      "gitBlob": "bf952ec25411fdd823002ea8cf656edf37cb926a"
+    },
+    {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "bytes": 1753,
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73",
+      "gitBlob": "23f58e9cf65152619a8a9809e410e19453ce7f09"
+    }
+  ],
+  "tools": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/study.cjs",
+      "bytes": 8509,
+      "sha256": "7b1b8314fe2bc96394c698137af68083b9e9b269123cb4869e0487522d9f3250"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/study.py",
+      "bytes": 10868,
+      "sha256": "a15b6c29cdbe19547c5e71790da54b0617a5e92f67ac39d414221357b0079df7"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/study-short-tmp.py",
+      "bytes": 6125,
+      "sha256": "aa8b49a43b85b7ca19608577cf8dd701c98f21becf154406c5e1f7a9df2f2df5"
+    }
+  ],
+  "fixture": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/fixture.json",
+    "bytes": 2681,
+    "sha256": "44ac85143cb0578bd9aba04482f38a7b294ee6844b7da360fba64961e6a1ab83"
+  },
+  "runtime": {
+    "node": "/workspace/private-dtl/node22-cache/_npx/e5e7bdc4f892e393/node_modules/node/bin/node",
+    "chromium": "/usr/bin/chromium",
+    "playwrightEntry": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.js",
+    "versionsObservedBeforePreparation": {
+      "node": "v22.23.5",
+      "chromium": "156.0.8078.79",
+      "playwright": "1.62.1"
+    },
+    "availabilityMeaning": "paths/package resolution and version-only commands observed; browser has not been launched",
+    "scope": "installed runtime metadata; not a complete binary/module dependency hash closure",
+    "installedPackageJsonSha256": "ca170ec143a88ed3043ac953eb3b2377b2b97304104f4e1e23316684ce2c35af"
+  },
+  "existingImplementation": "similarCaseReadout(value,scope,ctx) imports the original h/ui module, both disk sources unchanged",
+  "minimalHarnessChoice": "existing installed Playwright+Chromium; original helpers require a full application/auth/server copy, unnecessary here; use a disposable local file test document and original modules, no server/workbench",
+  "browserTransport": "fresh headless single-process/no-zygote Chromium with pipe transport, new browser context/profile, file-only original module loading; allow-file-access-from-files within disposable profile; no login/session reuse",
+  "network": "original deny-network-connect.py performs kernel ENETUNREACH negative control before exec; inherited by Node/Chromium subtree; all non-whitelisted page requests also rejected",
+  "controls": [
+    {
+      "id": "mixed-failure-and-unknown",
+      "input": "matched2/mature1/unavailable1, artificial -3.25 close change plus available=false/outcome=null",
+      "expected": "actual original renderer visible text, DOM and screenshot show negative price change, unknown, counts, dimensions and original non-probability/net-return/source limits"
+    },
+    {
+      "id": "abort-same-render",
+      "input": "abort original mixed renderer after its local buttons were exercised",
+      "expected": "same original node hidden and cleared; retained button cannot call local spies after abort"
+    },
+    {
+      "id": "zero-matches",
+      "input": "matched0/mature0/unavailable0 and no neighbour",
+      "expected": "original visible zero-match message does not infer no similar stocks in whole market; capture DOM/text/screenshot"
+    },
+    {
+      "id": "viewer-denial",
+      "input": "same mixed fixture, canEdit=false/role=view",
+      "expected": "original needs-edit-permission message, zero articles, no new local callbacks"
+    }
+  ],
+  "fixturePreservation": "deepFreeze in browser; JSON before/after equal; source/fixture disk bytes before/after; no mutable raw market archive",
+  "localCallbacks": "findStock/selectStock/onResearch are local display spies only; ctx.api rejects, no API/notification/order authority",
+  "resources": {
+    "wallSeconds": 30,
+    "perProcessCpuSeconds": 8,
+    "oneInheritedCpu": true,
+    "nodeOldSpaceMiB": 256,
+    "coreBytes": 0,
+    "browserRendererProcessLimit": 1,
+    "browserSingleProcess": true,
+    "viewport": {
+      "width": 1100,
+      "height": 950
+    },
+    "limitsMeaning": "CPU rlimit is per process, affinity/30-second outer timeout bound the subtree; Node heap is not total Chromium RSS; no production SLA or device visual acceptance"
+  },
+  "runId": "reviewed-short-tmp-once-47gh",
+  "groups": 1,
+  "browserLaunches": 1,
+  "automaticRetries": 0,
+  "businessExecutionsBeforeReview": 0,
+  "authorization": "a NEW root+independent reviewer receipt must bind this plan, unchanged child, this wrapper launcher and unchanged fixture; old approval cannot authorize this variant",
+  "outputs": [
+    "full stdout/stderr",
+    "real visible text and DOM",
+    "two real headless screenshots",
+    "original/after source and fixture hashes",
+    "local callbacks/requests/errors",
+    "exit/timeout/Linux wait4 receipt"
+  ],
+  "sourceScopeLimit": "two explicitly loaded original UI files plus kernel wrapper; no whole-repository closure claim",
+  "scopeLimits": [
+    "not an engine history or market calculation",
+    "not a real failed strategy/market case",
+    "no new small-sample or product text is invented",
+    "negative close change is not trade/total return",
+    "does not certify G17 source/runId/firstKnown identity",
+    "not new UI/visual design or full device acceptance"
+  ],
+  "canTrade": false,
+  "canNotify": false,
+  "formalUiModified": false,
+  "cssModified": false,
+  "formalStrategyModified": false,
+  "newFees": 0,
+  "variation": {
+    "identity": "DTL47GH-TMP-PATH-V2",
+    "purpose": "only remove the observed Unix-domain socket pathname limit",
+    "parentPlanSha256": "8a278ccb0d50aa671f75ba42a39aacabfd6e8438307f72ba6dff68c79afdac97",
+    "parentToolHead": "d8afdf2054f1b78d06415e0b705bd6a584ff5810",
+    "preservedFailureHead": "40d6d6271504102e88383eaa4fc9d6612c178b9d",
+    "preservedFailedRunId": "reviewed-once-47gh",
+    "preservedFailureReceiptSha256": "82625d7afe046ac41aef4f85347ffc5f93ad429fa13ba090fdb5a6f6547d2b00",
+    "originalLauncherSha256": "a15b6c29cdbe19547c5e71790da54b0617a5e92f67ac39d414221357b0079df7",
+    "derivedLauncherSha256": "72825d1b86f314f3008749644498b9455d78cf46d1ab4ee429f71375c51330e6",
+    "exactSubstitution": {
+      "from": "'TMPDIR':str(private/'tmp')",
+      "to": "'TMPDIR':DTL47_SHORT_TMP",
+      "occurrences": 1
+    },
+    "namespaceOverrides": {
+      "PLAN": "short-tmp-plan.json",
+      "RUN_ID": "reviewed-short-tmp-once-47gh"
+    },
+    "newTmpdir": "tempfile.mkdtemp(prefix=f47-,dir=/tmp), unique random 0700 owner directory; full root <=40 UTF-8 bytes",
+    "cleanup": "after ended child, remove only this root if empty; never recursively delete files or original evidence",
+    "unchanged": [
+      "study.cjs",
+      "fixture.json",
+      "two original product modules",
+      "browser flags",
+      "kernel network wrapper",
+      "resource limits",
+      "four controls and expected text"
+    ],
+    "executionAttempts": 0
+  }
+}

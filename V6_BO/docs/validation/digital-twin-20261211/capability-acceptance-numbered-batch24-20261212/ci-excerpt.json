@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+  "runId": 48746821447,
+  "jobId": 149852928363,
+  "sourcePath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+  "decodedSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13",
+  "literalPassedLines": [
+    "ok 1029 - intraday distinguishes genuinely empty results, unavailable market and calculation errors",
+    "ok 2189 - a frozen zero requires a complete original scan; contradictory archived zero stays unknown after restart",
+    "ok 4782 - semantic pool failures cannot become successful empty pools; genuine empty results remain valid",
+    "ok 4801 - a completed empty scan belongs to the declared current market publication",
+    "ok 4811 - home and list report a zero only after the authoritative scan completed",
+    "ok 11690 - the funnel reconciles actual input and preserves unexplained omissions as stage observations",
+    "ok 11691 - an out-of-order stage cannot silently inflate a completed funnel",
+    "ok 11693 - security lookup stages are taken from the same counted funnel"
+  ],
+  "newTestExecutions": 0
+}

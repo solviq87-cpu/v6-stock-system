@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 1,
+  "scope": "fixed public Git test/implementation bytes; no new execution or complete dynamic-runtime certification",
+  "sources": [
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/tests/adaptive-monitor.test.js",
+      "gitBlob": "85c7922dc8acf9da0dd7eb76c04484f8fc640da3",
+      "rawBytes": 8718,
+      "rawSha256": "ed7d3fc18f86549fb1598e223a3780a2371aebd8d0d1d5c7293848c6f925189d",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__adaptive-monitor.test.js.gz",
+      "archiveBytes": 2699,
+      "archiveSha256": "0eddb1556fd0cb7a82aabbe0d1cecd269de898ea7f8e55e5c471835bc2964f46"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/tests/helpers/adaptive-fixture.js",
+      "gitBlob": "1015dd7eaf32259c2262022ba5c6c831f69f2df9",
+      "rawBytes": 1905,
+      "rawSha256": "299c99497626c40d9273968dbd3f412dcee92428a539334c6190925e52f6e35e",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__helpers__adaptive-fixture.js.gz",
+      "archiveBytes": 919,
+      "archiveSha256": "1eacc5ffe5eff5d9e0a050f44bdc6287c68c42cf06eea0ddba3e62896809ab86"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/src/core/adaptive-research-monitor.js",
+      "gitBlob": "b9c6fd8e264e27a455e16e2a4de8e9e8585c2d38",
+      "rawBytes": 12174,
+      "rawSha256": "3b3cd80328fd2a75ab982558457bb593d6a0d8a926365d8bc582e5a125d21efc",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__adaptive-research-monitor.js.gz",
+      "archiveBytes": 4554,
+      "archiveSha256": "3f034e3b29fd04bca0fbbf938015c44553e612c62c7406f148ef9e44ccc9623b"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/src/core/adaptive-market-lab.js",
+      "gitBlob": "ec965df809c7866897eb54f1d1127355d5f598c2",
+      "rawBytes": 23200,
+      "rawSha256": "c3425ae833c1bfadd38e10f6e87f4afa8d4b0f9d2a79fd866cc4fbabbebe8935",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__adaptive-market-lab.js.gz",
+      "archiveBytes": 8511,
+      "archiveSha256": "84f4e46380d23722ed7a4fa09d2e2f622939003a04d07df604b16b332198bfec"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/tests/native-technical-pattern-evidence.test.js",
+      "gitBlob": "e92c0815338e055b430db85aae0a9e7de18ca5f9",
+      "rawBytes": 4023,
+      "rawSha256": "5acf294ac2d1ed65abbadb341c90b82652c23468461da9ee456d16aa20c4b4c7",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__native-technical-pattern-evidence.test.js.gz",
+      "archiveBytes": 1650,
+      "archiveSha256": "7f9ea707d6ea64f28f8ff33a254864b57ac13cf82da5934a892bf2c19a51ab6a"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/src/core/native-technical-pattern-evidence.js",
+      "gitBlob": "f5e932d3355e8706e45fe9b2b1b72aab82f07b0b",
+      "rawBytes": 5192,
+      "rawSha256": "38b949b93335b98edcc1c324a67b35873b1bb25c86e1bfdba3e735eace49d247",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__native-technical-pattern-evidence.js.gz",
+      "archiveBytes": 2439,
+      "archiveSha256": "23694cc0a9c6bd1e6265518e486cdbef46d69f42f7cad7c19a34a9b61601192f"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/analysis.js",
+      "gitBlob": "46ed94c9026ac830ab5ef2c51c3d91dc9f7a0d02",
+      "rawBytes": 128435,
+      "rawSha256": "31cbd2f7d8d3d8cd95dbe626348270acbf9712fb134daa0de6bba16bebb68e72",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__analysis.js.gz",
+      "archiveBytes": 48061,
+      "archiveSha256": "add672542f67c76df3287f423d8b9834f9868ab3ff35795c5b1f2bbfb34c4f7a"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/tests/evolution-statistics.test.js",
+      "gitBlob": "e7475cbea5e4a66f6b5106246d0bf03f79e2a923",
+      "rawBytes": 44143,
+      "rawSha256": "de0536fca87317334eb5445de49db0a482969617059bfae56e643b76daf5ece1",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__evolution-statistics.test.js.gz",
+      "archiveBytes": 12613,
+      "archiveSha256": "768a29c069f677c8a86ed76c6dc9141d23e9f5ac173dd5073e990f84ff05e013"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/src/core/research-causal-diagnostics.js",
+      "gitBlob": "5de2c69155b99faa2e52e36ae97c8d7ae543d750",
+      "rawBytes": 17300,
+      "rawSha256": "227ebe42d830ea66aecddbae201bb504ab69cb79803c78ec15bca8c050bb52a1",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__research-causal-diagnostics.js.gz",
+      "archiveBytes": 6213,
+      "archiveSha256": "21c28ae3b107ad7804744bdccf9b50a9187b8ea867b8f47598f779bd4db115b5"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/src/core/native-strategy-daily-runner.js",
+      "gitBlob": "974287075e5ee86c38caea705dc9d35d9ea22e0d",
+      "rawBytes": 17873,
+      "rawSha256": "5f4be9557c2d860f92336143fde5c322a9957c8c68be22cf012f90f81374d5b4",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__native-strategy-daily-runner.js.gz",
+      "archiveBytes": 6386,
+      "archiveSha256": "04af8a9cb26f4ef69866226a95db151c8e361610f13b0275ca74cbdd78ce2970"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/src/strategy/historical-indicators.js",
+      "gitBlob": "3917c2f9eddcbdc98e9b8330e81cf789a9ca9acd",
+      "rawBytes": 6402,
+      "rawSha256": "5c868e860ab3bdc771e1010a0675468af3730c04b37ca840e7c0262d54e8ffe7",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__strategy__historical-indicators.js.gz",
+      "archiveBytes": 2562,
+      "archiveSha256": "b8888defddb815b932d3ba8fad904628a886cbbb9550a272db62419be48a70e6"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/tests/quant-research-numeric-boundaries.test.js",
+      "gitBlob": "d60cd7653ca2397584b9e59c94296a0d9dc3270a",
+      "rawBytes": 3941,
+      "rawSha256": "94b71e0d57c371c2f8feaf8756411b62c92f82ee91a3a351b1fcf4da5f378b7b",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__quant-research-numeric-boundaries.test.js.gz",
+      "archiveBytes": 1642,
+      "archiveSha256": "587d5e26b00d26a73dc7f84311da310c33ca872b79f371b161e03490a623146b"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/src/core/performance-statistics.js",
+      "gitBlob": "a2096442941bfa27331028a577f3d45e901ea8c0",
+      "rawBytes": 3214,
+      "rawSha256": "1912ebeb95265f44f6c67bd312126a04d21ba006279f72fac52965d7244a484a",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__performance-statistics.js.gz",
+      "archiveBytes": 1653,
+      "archiveSha256": "2b7e1413a7d2c11c9f679ebc0c56ae3a744d6cca2323556e3119d987cdde0714"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/tests/research-review-metrics.test.js",
+      "gitBlob": "e3a86f1a01ef69a1390c5ee6bc42a81c81c34baf",
+      "rawBytes": 5273,
+      "rawSha256": "bb4e7bc22e47cdf55bbb682986a6683500a2edcbea7d02e483f41c85add5e0ce",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__research-review-metrics.test.js.gz",
+      "archiveBytes": 1829,
+      "archiveSha256": "a1f25479bce7cca854583daa085a7d9cc38abf9e3f6db9d41180fa816f677947"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/src/core/research-review-metrics.js",
+      "gitBlob": "b9e0ba59647e7a679143a43e50bc3b9d9bbb305c",
+      "rawBytes": 7151,
+      "rawSha256": "af4afbcc8e23ef15ec371c7a3ab279e30c646db2e51df57bcd6061f76aafc245",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__research-review-metrics.js.gz",
+      "archiveBytes": 2860,
+      "archiveSha256": "7fc56c857bc15f9031a2419bca462e48983b9d4feb9c405ad794733637b87f37"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/src/core/return-distribution.js",
+      "gitBlob": "a555a20553a4ae75edc2297556c21887b4398811",
+      "rawBytes": 2036,
+      "rawSha256": "3fff45f803eaadb919feb6bd784c9504938375b65c4eae3fb9d2d85d214835ba",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__return-distribution.js.gz",
+      "archiveBytes": 961,
+      "archiveSha256": "3c4ff66b6e4e793908ed2e3e08b89192a9430571445c4e555bc2ca8eb1878b50"
+    },
+    {
+      "sourceCommit": "61c45b573882daf9504600211a9ad0ebfe316781",
+      "sourcePath": "V6_BO/tests/dtl-version-regression-probe.test.js",
+      "gitBlob": "30a85c84a55d48ab8e4cd650f3377f3d22f55d19",
+      "rawBytes": 3020,
+      "rawSha256": "4da0cf4d37af413008f60a7636498aabfb10b59866b429e57da08fa60a72b0dc",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/61c__V6_BO__tests__dtl-version-regression-probe.test.js.gz",
+      "archiveBytes": 1231,
+      "archiveSha256": "e8de6b38656f18737f6e3896a2e5701bdd600b40598bf6f5b9e40b59efeb0346"
+    },
+    {
+      "sourceCommit": "61c45b573882daf9504600211a9ad0ebfe316781",
+      "sourcePath": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe.cjs",
+      "gitBlob": "0077bfaeed5f5463a87a5d003591c92255feee53",
+      "rawBytes": 7961,
+      "rawSha256": "0d854602e9e3a9e939e149600780d204e718ad58f4f4bfe724fad512cac7bdb4",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/61c__V6_BO__docs__validation__digital-twin-20261211__version-regression-probe.cjs.gz",
+      "archiveBytes": 3552,
+      "archiveSha256": "ae0cba870d55a5913048b9b2d614f4251cf714b44308904587f54f7f3e4f6f9c"
+    },
+    {
+      "sourceCommit": "61c45b573882daf9504600211a9ad0ebfe316781",
+      "sourcePath": "V6_BO/docs/validation/digital-twin-20261211/scan-pressure.cjs",
+      "gitBlob": "fb5dc49c3ccaa75c2e10bdb689ab3016300d0b56",
+      "rawBytes": 15225,
+      "rawSha256": "c67b8f0d8d8b646b1d83682534fba0a468efb18c210187a0eb81b676c07db444",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/61c__V6_BO__docs__validation__digital-twin-20261211__scan-pressure.cjs.gz",
+      "archiveBytes": 6583,
+      "archiveSha256": "300434b0f76ec801971d0110ac2926143ea1e12c905a7892f227c78075e9e179"
+    },
+    {
+      "sourceCommit": "61c45b573882daf9504600211a9ad0ebfe316781",
+      "sourcePath": "V6_BO/src/strategy/universe-scanner.js",
+      "gitBlob": "a25dc5a855e5a68bef8713199a0defc486ac8923",
+      "rawBytes": 6204,
+      "rawSha256": "bd392e9ef786722edfbe4be3a1cd4b4fe7bfde16576fe8165cfc628304811067",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/61c__V6_BO__src__strategy__universe-scanner.js.gz",
+      "archiveBytes": 2278,
+      "archiveSha256": "8d1cfcca2b3cdae125841b00aad4207113e27a75aa9c605b3dc30ed1e8f66238"
+    },
+    {
+      "sourceCommit": "61c45b573882daf9504600211a9ad0ebfe316781",
+      "sourcePath": "V6_BO/strategies/a-share-strategy-pack.json",
+      "gitBlob": "aaab1d62217d8f37419fc9a205481e85c6619534",
+      "rawBytes": 3603,
+      "rawSha256": "f9feecd40bfdc21a647fb2252672eb677887ebf928c4be6178860d0b7a4cf534",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/61c__V6_BO__strategies__a-share-strategy-pack.json.gz",
+      "archiveBytes": 816,
+      "archiveSha256": "d61d48262cb8aa1a19c1931262d91da0bad14d01f8ee0d1dde8cb346521adaff"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/tests/adaptive-monitor-archive.test.js",
+      "gitBlob": "7066c02cedda2695c188b7962311a4b8f75ef956",
+      "rawBytes": 19799,
+      "rawSha256": "e0060f65ee85eab0f0b114fa8356dc23b9ad05aec134194e43a6ebbfa27e8a5c",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__adaptive-monitor-archive.test.js.gz",
+      "archiveBytes": 5083,
+      "archiveSha256": "1ab7b415c18f24d36cf056ee7221d4c6ef0f128150f08dc24a7873e123f88256"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/src/core/adaptive-monitor-archive.js",
+      "gitBlob": "f3a2ba59512e6cd1f5a4d5dd88a44e74c9c8437c",
+      "rawBytes": 13941,
+      "rawSha256": "92dc79c1d663c55ff4b5a650a98220a094cfc461a610a700f06a74cc9bb7c980",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__adaptive-monitor-archive.js.gz",
+      "archiveBytes": 4763,
+      "archiveSha256": "e0f9d9383e7384aa0173eb80f100b8b5b9b3b2414c48536b651856ddaf481f7d"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/scripts/adaptive-monitor-archive.js",
+      "gitBlob": "29b85d7af0fc8fa3668a0f2f76f3f76addca58c3",
+      "rawBytes": 2077,
+      "rawSha256": "80ee7a6d144eaf47b45ae2f5662840232bdf3d0ea72de9d9754faa9ddc6f22c3",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__scripts__adaptive-monitor-archive.js.gz",
+      "archiveBytes": 973,
+      "archiveSha256": "d377a6572c8f4d1988d81900ea78f4d1eb8270f98d9901998d26bc4a06fb5d36"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/tests/pattern-outcome-study.test.js",
+      "gitBlob": "7c3c11587622ee00c02d6fea5f3010608f24cf88",
+      "rawBytes": 15485,
+      "rawSha256": "86ad091eaf5143366527a7e2e2bb6f6a2a97029b75951b50c5f09fe20a043a1a",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__pattern-outcome-study.test.js.gz",
+      "archiveBytes": 4415,
+      "archiveSha256": "f27033663f0cafb94e1f788018983085aae6a5766f85b6235f4c49c142d919b8"
+    },
+    {
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourcePath": "V6_BO/src/strategy/pattern-outcome-study.js",
+      "gitBlob": "11c22169b3e3b2c5b7853e2b68caa5fd79c7ab70",
+      "rawBytes": 14037,
+      "rawSha256": "5ba3a40c6387212eda96f5cc9dfc2852cc0c72c7ffae7cd408365fed46a1a145",
+      "archivePath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__strategy__pattern-outcome-study.js.gz",
+      "archiveBytes": 5693,
+      "archiveSha256": "b1010ea75c1f6a9b30899d0f9c123dc544a61dff25d4960c547a7fe2889a3a20"
+    }
+  ]
+}

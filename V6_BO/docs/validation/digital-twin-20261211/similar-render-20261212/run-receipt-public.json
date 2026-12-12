@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "runId": "reviewed-once-47gh",
+  "sourceBase": "2c961aa87c2d418ec2f389012ad0e4af46afdb4f",
+  "actualGitHead": "d8afdf2054f1b78d06415e0b705bd6a584ff5810",
+  "startedAt": "2026-12-12T17:19:33.226205+00:00",
+  "exitCode": 1,
+  "timedOut": false,
+  "wholeChildSeconds": 0.9179891440144274,
+  "postExitWait4": {
+    "maxRssKiB": 125588,
+    "userSeconds": 0.478686,
+    "systemSeconds": 0.367338
+  },
+  "rusageScope": "Linux wait4 completed child/descendant accounting, not simultaneous summed browser RSS or algorithm/host peak",
+  "sourceBefore": [
+    {
+      "path": "V6_BO/public/nova/similar-case-readout.mjs",
+      "bytes": 5140,
+      "sha256": "bbaafafb5cf52c78708102199b137c00f2dd00016052847ab57572b95c0ceb0e"
+    },
+    {
+      "path": "V6_BO/public/nova/ui.js",
+      "bytes": 21309,
+      "sha256": "22fec8560ee0101e73bbc126abfdbf23e71012dc4f131cc6597bf7fb5d5c6fe5"
+    },
+    {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "bytes": 1753,
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73"
+    }
+  ],
+  "sourceAfter": [
+    {
+      "path": "V6_BO/public/nova/similar-case-readout.mjs",
+      "bytes": 5140,
+      "sha256": "bbaafafb5cf52c78708102199b137c00f2dd00016052847ab57572b95c0ceb0e"
+    },
+    {
+      "path": "V6_BO/public/nova/ui.js",
+      "bytes": 21309,
+      "sha256": "22fec8560ee0101e73bbc126abfdbf23e71012dc4f131cc6597bf7fb5d5c6fe5"
+    },
+    {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "bytes": 1753,
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73"
+    }
+  ],
+  "sourceUnchanged": true,
+  "members": [
+    {
+      "name": "artificial-display-fixture.html",
+      "bytes": 333,
+      "sha256": "72746168c5aeb21df8c5357e43f1c316d4c11801c1c6afff79d1f7cd5016baf2"
+    },
+    {
+      "name": "fixture.json",
+      "bytes": 2681,
+      "sha256": "44ac85143cb0578bd9aba04482f38a7b294ee6844b7da360fba64961e6a1ab83"
+    },
+    {
+      "name": "plan.json",
+      "bytes": 6252,
+      "sha256": "8a278ccb0d50aa671f75ba42a39aacabfd6e8438307f72ba6dff68c79afdac97"
+    },
+    {
+      "name": "result.json",
+      "bytes": 11508,
+      "sha256": "9695631ebc79da1f2fbb18ca7cb37d992ed71a5575ba8f03eb4f7c4e51e3359b"
+    },
+    {
+      "name": "review.json",
+      "bytes": 1261,
+      "sha256": "78a0c736e8bb86ed17cd61510cd2832d1dcdaf221d4563f93a29126686decb60"
+    },
+    {
+      "name": "stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "stdout.raw",
+      "bytes": 11243,
+      "sha256": "02c3b334bf533fcf282967931bbeace04a0de0836bd357dd9344d23b75162861"
+    }
+  ],
+  "groupsAttempted": 1,
+  "automaticRetries": 0,
+  "marketCalculations": 0,
+  "strategyEvaluations": 0,
+  "formalSourceModified": false,
+  "newFees": 0,
+  "exactOriginalReceiptSha256": "82625d7afe046ac41aef4f85347ffc5f93ad429fa13ba090fdb5a6f6547d2b00",
+  "projectionLimit": "command omitted; not byte-identical to original receipt"
+}

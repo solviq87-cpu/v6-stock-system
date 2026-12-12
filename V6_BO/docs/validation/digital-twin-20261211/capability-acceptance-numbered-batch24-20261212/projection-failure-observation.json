@@ -1,0 +1,19 @@
+{
+  "kind": "observed projection-only metadata failure normalized from tool result, not original stream bytes",
+  "command": "python3 V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py --write --projection-only",
+  "exception": "TypeError: int object is not iterable",
+  "location": "validate line137 set(approved_whole).issubset(audit[wholeItemsAfter])",
+  "initialWholeItemsAfter": 39,
+  "originalAuditSha256": "136b140ecedec758fdca35a0949c0f8b491c6ea9bacda9b028b2ff925f348c1f",
+  "outerCombinedShellExit": 0,
+  "outerReason": "subsequent git diff --check was final shell command",
+  "businessOrOldHelpersExecuted": false,
+  "repairedAuditSha256": "da26155286bdd3c1283cd29f30091250c9321d416525237ce67e78245048ba57",
+  "checkerOrAcceptanceRequirementsChanged": false,
+  "secondObservation": {
+    "exception": "AssertionError bound asset hash differs",
+    "actualCause": "root appended correction note to immutable README bound by audit; reverted README exact original bytes and moved note to separate file",
+    "businessOrOldHelpersExecuted": false,
+    "checkerChanged": false
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "status": "completed-limited-factual-research",
+  "executedSourceCommit": "70f1ec0aee29e283a39e1f1c539873f2fe62d088",
+  "planSha256": "2a18f672ff830442ba4d706be18253aaaf2e5b7949a575ca7b3ca045e5801870",
+  "runnerSha256": "a6e9b5c23183ac4f8f12acb08cdbd75a0470ac20447e59fa2aca4d28c9a2a70a",
+  "nodeVersion": "v22.23.5",
+  "businessExitCode": 0,
+  "businessTimedOut": false,
+  "businessElapsedSeconds": 0.6730744730011793,
+  "outerElapsedSeconds": 1.5818024760083063,
+  "outerLauncherObservedExitCode": 0,
+  "actualBusinessGroupsAttempted": 1,
+  "automaticRetries": 0,
+  "network": "original helper seccomp-load plus connect_ex(127.0.0.1,1)==ENETUNREACH before each exec; no external target",
+  "environment": {
+    "PATH": "/usr/bin:/bin",
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "TZ": "UTC"
+  },
+  "limits": {
+    "wholeSeconds": 30,
+    "cpuSecondsPerProcess": 5,
+    "nodeOldSpaceMiB": 256,
+    "coreBytes": 0
+  },
+  "beforeAfterBindingsMatch": true,
+  "bindingsCount": 24,
+  "stdout": {
+    "bytes": 88,
+    "sha256": "7362fa779ee04bda4b3f4f4d82ce95af5820a556c575dfb9c972101d06218279"
+  },
+  "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "originalArtifacts": {
+    "business.receipt.json": {
+      "originalBytes": 849,
+      "sha256": "d0edc4d3a5d51b24550da9d8bc8cb6667e0bf97ee7485e42b80d9d2e10ed268d",
+      "retention": "owner-only original; public document is a redacted projection, not these original bytes"
+    },
+    "node-version.receipt.json": {
+      "originalBytes": 523,
+      "sha256": "6ee59b7a0650d5a8dc05957a44f87b8dca88318dcfeea7cb7f9e77d8eecb01ea",
+      "retention": "owner-only original; public document is a redacted projection, not these original bytes"
+    },
+    "outer-exit-receipt.json": {
+      "originalBytes": 1694,
+      "sha256": "ed1d110b77393046ba7d9165a598180185d555dcd2092d0ee03ed14c629d7940",
+      "retention": "owner-only original; public document is a redacted projection, not these original bytes"
+    },
+    "result.json": {
+      "originalBytes": 9818,
+      "sha256": "73a8fb752ff3f0adbe32ac8afddebd297a436e96d81bb744523e0791579d7573",
+      "retention": "owner-only original; public document is a redacted projection, not these original bytes"
+    },
+    "result.zh.md": {
+      "originalBytes": 1943,
+      "sha256": "7d64b7d375a9630e7cdad2be47aa367062f16dafea52f51ba3a8eb4148e73d39",
+      "retention": "owner-only original; public document is a redacted projection, not these original bytes"
+    },
+    "artifact-receipt.json": {
+      "originalBytes": 3774,
+      "sha256": "7168e3e6b10e5afcb259686a48dbdf38df2a3bbc1054fc7215010be8352f69ee",
+      "retention": "owner-only original; public document is a redacted projection, not these original bytes"
+    },
+    "node-version.stdout.raw": {
+      "originalBytes": 9,
+      "sha256": "17e666b140e321b57eec7d7066da9f774ad2457620dc275d6386b5224ab416ac",
+      "retention": "owner-only original; public document is a redacted projection, not these original bytes"
+    },
+    "node-version.stderr.raw": {
+      "originalBytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retention": "owner-only original; public document is a redacted projection, not these original bytes"
+    },
+    "business.stdout.raw": {
+      "originalBytes": 88,
+      "sha256": "7362fa779ee04bda4b3f4f4d82ce95af5820a556c575dfb9c972101d06218279",
+      "retention": "owner-only original; public document is a redacted projection, not these original bytes"
+    },
+    "business.stderr.raw": {
+      "originalBytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retention": "owner-only original; public document is a redacted projection, not these original bytes"
+    },
+    "launcher.stdout.raw": {
+      "originalBytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retention": "owner-only original; public document is a redacted projection, not these original bytes"
+    },
+    "launcher.stderr.raw": {
+      "originalBytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retention": "owner-only original; public document is a redacted projection, not these original bytes"
+    }
+  },
+  "commandDisclosure": "Exact execution argv retained in owner-only original receipts; public copy omits private paths. Original helper launched Node22 with --max-old-space-size=256 and the exact frozen tool/plan.",
+  "history": [
+    {
+      "sourceCommit": "a057e07bca21dc2cdb605a0652c591bc359723a8",
+      "state": "prepared-not-executed",
+      "planSha256": "d3a3fb9d3a95306448fe1993e4b3d0fd4253cc55b5c52b38baa140d184a0df9a",
+      "preparationReceiptSha256": "9e5eccc960206194a6a9457041791a92a6143018a6c419b9164fd3425eaca421",
+      "toolSha256": "a432f67bfe08fb6c84abcdf37b4e60683438221289a49fc177bc1e78fa48fd5d"
+    },
+    {
+      "sourceCommit": "70f1ec0aee29e283a39e1f1c539873f2fe62d088",
+      "state": "one-exact-authorized-group-completed",
+      "change": "Only +13 source-binding contract lines: fixed allowed three source paths, exact cardinality, deduplication, bytes and SHA256 through regular(), checked in both prepare passes. Original a057 plan and receipt preserved.",
+      "toolSha256": "66273f0c455c125171c9d716563252dfcd7aadb98fb360116b21ba05c334a314"
+    }
+  ],
+  "independentVerification": "pending; no independent pass claimed",
+  "acceptance": "No original04 whole-item or09.a/h acceptance pre-signed."
+}

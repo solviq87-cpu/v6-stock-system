@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "originalConditions": [
+    "47.g",
+    "47.h"
+  ],
+  "classification": "artificial-display-fixture-launch-failure-not-market-or-production-failure",
+  "actualSourceHead": "d8afdf2054f1b78d06415e0b705bd6a584ff5810",
+  "sourceBase": "2c961aa87c2d418ec2f389012ad0e4af46afdb4f",
+  "fixedRunId": "reviewed-once-47gh",
+  "exitCode": 1,
+  "timedOut": false,
+  "groupsAttempted": 1,
+  "automaticRetries": 0,
+  "plannedControls": 4,
+  "completedDisplayControls": 0,
+  "rendererCalled": false,
+  "screenshotCount": 0,
+  "outcome": null,
+  "failure": {
+    "stage": "chromium.launch-before-page-context-and-module-import",
+    "type": "browserType.launch error",
+    "browserFatal": "process_singleton_posix.cc:315 Socket path too long",
+    "browserExitSignalAsReportedByPlaywright": "SIGABRT",
+    "scope": "this dedicated browser child only; not production crash root cause, not yet a seccomp/IPC compatibility finding"
+  },
+  "rawWholeChildSeconds": 0.9179891440144274,
+  "timingScope": "original field includes execution and receipt-side post-exit identity/member bookkeeping; not pure render time",
+  "postExitWait4": {
+    "maxRssKiB": 125588,
+    "userSeconds": 0.478686,
+    "systemSeconds": 0.367338
+  },
+  "sourceUnchangedAsRecorded": true,
+  "sourceBefore": [
+    {
+      "path": "V6_BO/public/nova/similar-case-readout.mjs",
+      "bytes": 5140,
+      "sha256": "bbaafafb5cf52c78708102199b137c00f2dd00016052847ab57572b95c0ceb0e"
+    },
+    {
+      "path": "V6_BO/public/nova/ui.js",
+      "bytes": 21309,
+      "sha256": "22fec8560ee0101e73bbc126abfdbf23e71012dc4f131cc6597bf7fb5d5c6fe5"
+    },
+    {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "bytes": 1753,
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73"
+    }
+  ],
+  "sourceAfter": [
+    {
+      "path": "V6_BO/public/nova/similar-case-readout.mjs",
+      "bytes": 5140,
+      "sha256": "bbaafafb5cf52c78708102199b137c00f2dd00016052847ab57572b95c0ceb0e"
+    },
+    {
+      "path": "V6_BO/public/nova/ui.js",
+      "bytes": 21309,
+      "sha256": "22fec8560ee0101e73bbc126abfdbf23e71012dc4f131cc6597bf7fb5d5c6fe5"
+    },
+    {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "bytes": 1753,
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73"
+    }
+  ],
+  "fixtureUnchangedAsRecorded": true,
+  "pageErrors": [],
+  "pageRequests": [],
+  "unexpectedRequests": [],
+  "apiCalls": null,
+  "accepted47g": false,
+  "accepted47h": false,
+  "marketCalculations": 0,
+  "strategyEvaluations": 0,
+  "formalSourceChanged": false,
+  "newFees": 0,
+  "originalReceiptSha256": "82625d7afe046ac41aef4f85347ffc5f93ad429fa13ba090fdb5a6f6547d2b00"
+}

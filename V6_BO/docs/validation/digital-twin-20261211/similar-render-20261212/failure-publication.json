@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "phase": "failed-once-before-renderer-no-retry",
+  "notUploaded": true,
+  "privateArchive": {
+    "bytes": 30426,
+    "sha256": "901ecf6adbe7875f534478e4a5efa8cfdab55fcc900cd3060bd9c6c2a19685ff",
+    "members": 23,
+    "allMemberRoundtripEqual": true,
+    "mode": "0600 within 0700 owner-only directory"
+  },
+  "privateRawBindings": [
+    {
+      "name": "stdout.raw",
+      "bytes": 11243,
+      "sha256": "02c3b334bf533fcf282967931bbeace04a0de0836bd357dd9344d23b75162861",
+      "publicBytesCopied": false,
+      "privateOriginalPreserved": true
+    },
+    {
+      "name": "stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicBytesCopied": false,
+      "privateOriginalPreserved": true
+    }
+  ],
+  "originalReceiptSha256": "82625d7afe046ac41aef4f85347ffc5f93ad429fa13ba090fdb5a6f6547d2b00",
+  "privateApprovalContentPublished": false,
+  "publicProjectionExcludes": [
+    "approval content/private approval path",
+    "full browser launch command/private temporary paths",
+    "full failure stack retained only in private originals"
+  ],
+  "publicArtifacts": [
+    {
+      "name": "failure-summary.json",
+      "bytes": 2718,
+      "sha256": "ae9d2e17b768c960826639a13a9e804ea9bb5ad92b3df8aa7c6c2693d76a5cff"
+    },
+    {
+      "name": "run-receipt-public.json",
+      "bytes": 3044,
+      "sha256": "5696a5dd5583276409c23520ae776b7f9864b9c683151cef0b6806d4281e0f88"
+    },
+    {
+      "name": "FAILED_READOUT.md",
+      "bytes": 2122,
+      "sha256": "4d2860c4f3406855905914080bdc5ae2f56cd8857fd7ecb75633646a6b078eae"
+    }
+  ]
+}
