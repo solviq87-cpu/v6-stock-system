@@ -1,0 +1,4 @@
+2026-12-12T04:58:39.8545422Z Error: controlled original response not reached: latest-request-start/1366
+2026-12-12T04:58:39.8546565Z     at Timeout.<anonymous> (/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/tests/helpers/stage4-research-layers-browser-check.cjs:8:113)
+2026-12-12T05:07:56.5118850Z browser-batch-failed
+2026-12-12T05:07:56.5231607Z ##[error]Process completed with exit code 1.

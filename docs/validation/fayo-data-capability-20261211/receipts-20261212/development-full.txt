@@ -1,0 +1,16 @@
+Development run, files fixed by glob at af27fd84, working tree changed during run. Not final PR-head CI.
+0dd84256c10cb8490dbbf23de02b04fbe296ea73fbdfcb3c368ccfdf8935b540
+ok 6373 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP
+ok 8656 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt
+ok 9248 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行
+ok 9250 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行
+ok 9251 - day-grouped ranker requires comparable relevance within a day # SKIP optional LightGBM absent
+1..15525
+# tests 15537
+# suites 0
+# pass 15532
+# fail 0
+# cancelled 0
+# skipped 5
+# todo 0
+# duration_ms 646913.760465
