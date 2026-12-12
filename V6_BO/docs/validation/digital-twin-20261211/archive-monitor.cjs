@@ -157,14 +157,15 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,sourceGuard=
        original.data.rawHash!==ref.rawHash||original.recordedAt!==ref.recordedAt||
        original.recordedAt>p.asOf||r.retrievedAt>original.recordedAt||bar.knownAt!==r.retrievedAt||
        store.digest(rawBar)!==store.digest(bar))throw Error('日线lineage未绑定原取得时间及原件');
-    return {...bar,priceBasis:'unadjusted',retrievedAt:r.retrievedAt,recordedAt:ref.recordedAt,
-     availableAt:ref.recordedAt,archiveLineage:{archiveHash:ref.archiveHash,receiptHash:original.data.receiptHash,
-      rawHash:ref.rawHash,recordedAt:ref.recordedAt,retrievedAt:r.retrievedAt}};
+    return {...bar,priceBasis:'unadjusted',retrievedAt:r.retrievedAt,
+     archiveLineage:{archiveHash:ref.archiveHash,receiptHash:original.data.receiptHash,
+      rawHash:ref.rawHash,recordedAt:ref.recordedAt,availableAt:ref.recordedAt,retrievedAt:r.retrievedAt}};
    });
-   stocks.push({symbol:row.symbol,priceBasis:'unadjusted',bars});
+   stocks.push({symbol:row.symbol,priceBasis:'unadjusted',observedAt:bars.at(-1).retrievedAt,bars});
    universeHistory.push(...(p.task.universeHistory??[]));
    securities.push({...identities.find(x=>x.symbol===row.symbol),missingAmount:h.missingAmount,
-    unknownMembership:h.unknown,coverageFrom:h.from,coverageTo:h.to});
+    unknownMembership:h.unknown,coverageFrom:h.from,coverageTo:h.to,observedAt:bars.at(-1).retrievedAt,
+    availableAt:Math.max(...bars.map(b=>b.archiveLineage.availableAt))});
   }
   const identity={mode:MODE,archiveIdentity:sha(archive),sourceCommit,securities:identities};
   // Dataset ID names the logical collection used by long-lived captured
@@ -173,11 +174,14 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,sourceGuard=
   const collectionIdentity={mode:'dtl-archive-collection-v1',archiveIdentity:sha(archive),
    provider:config.provider,symbols:config.symbols,from:config.plan.from,priceBasis:'unadjusted'};
   const dataset={schemaVersion:1,source:'imported',provider:config.provider,datasetId:MODE+':'+store.digest(collectionIdentity),
-   asOf:stocks[0].bars.at(-1).date,observedAt:Math.max(...stocks.map(s=>Math.max(...s.bars.map(b=>b.recordedAt)))),
+   // Source clocks never advance merely because old bytes entered the local
+   // archive later. One refreshed stock cannot refresh the whole collection.
+   asOf:stocks[0].bars.at(-1).date,observedAt:Math.min(...stocks.map(s=>s.observedAt)),
    volumeUnit:'shares',
    priceAdjustment:{mode:'unadjusted'},priceBasis:'unadjusted',...FLAGS,
    ...(config.provider==='eastmoney'?{amountUnit:'CNY',amountBasis:'actual-unadjusted-turnover'}:{}),
-   stocks,...(universeHistory.length?{universeHistory}:{}),archiveMonitor:{...identity,collectionIdentity,securities}};
+   stocks,...(universeHistory.length?{universeHistory}:{}),archiveMonitor:{...identity,collectionIdentity,securities,
+    availableAt:Math.max(...securities.map(s=>s.availableAt))}};
   // Original importer rejects unequal date vectors. No intersection or
   // minimum-length truncation can authorize a group publication.
   validateImport(dataset,{provider:dataset.provider,datasetId:dataset.datasetId,now:Math.max(...pins.map(x=>x.p.asOf))});
