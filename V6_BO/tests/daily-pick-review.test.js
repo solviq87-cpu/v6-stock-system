@@ -438,6 +438,27 @@ test('scorecard refuses unsupported conclusions and reports a bounded overflow h
  assert.match(msg,/另 \d+ 只请在选股复盘按 2026-11-20 查看/);
 });
 
+test('long market summaries cannot silently discard yesterday\'s selected stocks',()=>{
+ const {appendScorecard}=require('../src/core/pick-close-scorecard');
+ const sheet={day:'2026-11-20',summary:'【入选成绩】2026-11-20 → 2026-11-23',
+  lines:['600000 较入选 -5.00%','000001 昨收待核 · 停牌或无成交']};
+ const title='═══ 📋 每日复盘 · 涨停形态与归因 ═══';
+ const original=title+'\n'+'行情摘要😀\n'.repeat(4000);
+ const result=appendScorecard(original,sheet);
+ assert.ok(result.startsWith(title+'\n'));
+ for(const line of sheet.lines)assert.ok(result.includes(line));
+ assert.match(result,/行情摘要.*面板/);
+ assert.ok(Buffer.byteLength(JSON.stringify(result))<=18500);
+ const many={...sheet,lines:Array.from({length:1000},(_,i)=>i+'号原入选股票😀\\n较入选 -5.00%')};
+ const clipped=appendScorecard(original,many),included=many.lines.filter(line=>clipped.includes('\n'+line+'\n')).length;
+ assert.ok(included>0&&included<1000);
+ assert.ok(clipped.includes('另 '+(1000-included)+' 只'));
+ assert.ok(Buffer.byteLength(JSON.stringify(clipped))<=18500);
+ assert.equal(appendScorecard('短摘要',sheet),'短摘要\n\n'+sheet.summary+'\n'+sheet.lines.join('\n'));
+ assert.equal(appendScorecard(original,null),original);
+ assert.match(appendScorecard(original,{summary:'冻结档案读取失败，请重查'}),/冻结档案读取失败/);
+});
+
 test('private five-window path rechecks the full archive, orders touches by date, and never counts selection-day extremes',async t=>{
  const cfg=setup(t),pick=board(),end=Date.parse('2026-11-25T16:20:00+08:00');
  freezeBoard(cfg.root,pick,{now:at,authorize});
