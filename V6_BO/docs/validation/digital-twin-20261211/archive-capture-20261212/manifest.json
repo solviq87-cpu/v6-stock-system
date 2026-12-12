@@ -1,0 +1,75 @@
+{
+  "scope": "original08/64/68/73/76 exact old17 failures and candidate61+13; no market/big-allocation stress; per-file budget not RSS guarantee",
+  "candidateCommit": "1a84bdf60b8e56944e5a5ecf236ecccbbc8ac2d4",
+  "files": [
+    {
+      "path": "before.stdout.log.gz",
+      "bytes": 1342,
+      "sha256": "9c583643516ff1c4780d5e2e0557ac70768c1b859ef874e87efe1aec31d94d71",
+      "decodedBytes": 19956,
+      "decodedSha256": "b3acc043db9003b628267a74398b9bd5a0de33e29afab985154702b2a24bbfa8"
+    },
+    {
+      "path": "before.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "decodedBytes": 0,
+      "decodedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "before-test.js.gz",
+      "bytes": 2350,
+      "sha256": "39a4f9d7baad7f37f12ddb3730052e734920c92635d70aab69a9566b93be96e6",
+      "decodedBytes": 6095,
+      "decodedSha256": "d824b4695d16aa5001cecdfe2febe90d792c7ff2429abf882cd40a09907c63e2"
+    },
+    {
+      "path": "after-bundle-shared.stdout.log.gz",
+      "bytes": 2345,
+      "sha256": "fc49cc3e7580836359316acffabae6298d791c18d2937f26bd1d52f1bdd70eca",
+      "decodedBytes": 13177,
+      "decodedSha256": "6723a15054926fcf12e4c535d85abad172f6d658c35c2f87f7a4bc8829c2f724"
+    },
+    {
+      "path": "after-bundle-shared.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "decodedBytes": 0,
+      "decodedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "after-ops.stdout.log.gz",
+      "bytes": 1077,
+      "sha256": "29ff2d9648fb6d79a7b332a28d53e6d5b5ce43a301a65ce927269bfc35346fb5",
+      "decodedBytes": 3053,
+      "decodedSha256": "877503c70952df77ea72aca671c7d7e4f2a335cd6346869688217fba35830f08"
+    },
+    {
+      "path": "after-ops.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "decodedBytes": 0,
+      "decodedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "before-receipt.json",
+      "bytes": 704,
+      "sha256": "166d1606b0e4e688a382f03b8420d26d619d08e23acb7cd34c9cad3a80a60954"
+    },
+    {
+      "path": "after-bundle-shared-receipt.json",
+      "bytes": 802,
+      "sha256": "2418c4abb02c47dddbca63d4e2433f769ad6d896729bae9ab382fd8513aa112a"
+    },
+    {
+      "path": "after-ops-receipt.json",
+      "bytes": 749,
+      "sha256": "45839c16345291228925eb2d33e6ee6d80a668cbcfe14f240c8cc5ce56ea3cae"
+    },
+    {
+      "path": "final-identity.json",
+      "bytes": 2237,
+      "sha256": "683a5b5718de89bcdb1f3f9d0b3775257937353b6589333a4b05539abcfda239"
+    }
+  ]
+}

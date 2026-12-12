@@ -1,0 +1,74 @@
+{
+  "baselineCommit": "53078e8e09630d05d912536a9d34613717030727",
+  "files": [
+    {
+      "path": "V6_BO/src/core/bounded-evidence-json.js",
+      "bytes": 3927,
+      "sha256": "259dc5781b56c86637c76b5968349e63ad63828ccaa9f76559821cbe8ae25681"
+    },
+    {
+      "path": "V6_BO/src/core/integrated-run-bundle.js",
+      "bytes": 6999,
+      "sha256": "4571f3a8d112a7ec00fed9e3b0d72f78002387cfdad19f4610df76b4d8c00e83"
+    },
+    {
+      "path": "V6_BO/src/core/continuous-research-ops.js",
+      "bytes": 16020,
+      "sha256": "76e44e87438b46628a5d8662149d81a39832f7c89dbb37f7f3dd4e65c041de75"
+    },
+    {
+      "path": "V6_BO/tests/bounded-evidence-json.test.js",
+      "bytes": 4594,
+      "sha256": "b9812deb333a0b98fc421825377a58cedb58921d80d32e0b127c9455b50b952a"
+    },
+    {
+      "path": "V6_BO/tests/integrated-run-bundle-verification-bounds.test.js",
+      "bytes": 8006,
+      "sha256": "9c7ee9eee4485f2bd7bcebfb496893fa478d5a18081ed3f4fe5558f8dd6f4e14"
+    }
+  ],
+  "before": {
+    "tests": 17,
+    "passed": 0,
+    "failed": 17,
+    "exitCode": 1,
+    "exactBeforeTestSha256": "d824b4695d16aa5001cecdfe2febe90d792c7ff2429abf882cd40a09907c63e2"
+  },
+  "after": [
+    {
+      "group": "bundle-and-shared-reader",
+      "tests": 61,
+      "passed": 61,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exitCode": 0,
+      "kernelDenied": true
+    },
+    {
+      "group": "original-ops",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exitCode": 0,
+      "kernelDenied": false,
+      "network": "existing loopbackHTTP fixture"
+    }
+  ],
+  "contracts": {
+    "runInputMiB": 30,
+    "pythonScriptMiB": 10,
+    "legacyArchiveJsonMiB": 256,
+    "sharedDefaultCeilingMiB": 64,
+    "sharedExplicitCeilingMiB": 256,
+    "probeBytes": 1,
+    "reportIncludedByDefault": false
+  },
+  "limits": [
+    "256MiB is per evidence payload, not process RSS; tests use tiny actual files and preallocation fault injection, not a large archive stress test.",
+    "Legacy operations-status hint read is outside this archive/report capture change.",
+    "Original affected synthetic replay tests are run, no new market/pressure/production/supplier experiment."
+  ]
+}

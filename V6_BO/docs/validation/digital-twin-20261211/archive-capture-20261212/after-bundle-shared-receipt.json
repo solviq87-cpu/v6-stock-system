@@ -1,0 +1,21 @@
+{
+  "phase": "after-bundle-shared",
+  "command": [
+    "python3",
+    "V6_BO/tests/helpers/deny-network-connect.py",
+    "node",
+    "--max-old-space-size=512",
+    "--test",
+    "--test-reporter=tap",
+    "V6_BO/tests/integrated-run-bundle.test.js",
+    "V6_BO/tests/integrated-run-bundle-input-bounds.test.js",
+    "V6_BO/tests/integrated-run-bundle-verification-bounds.test.js",
+    "V6_BO/tests/bounded-evidence-json.test.js"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 3.3924049620109145,
+  "stdoutSha256": "6723a15054926fcf12e4c535d85abad172f6d658c35c2f87f7a4bc8829c2f724",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "kernelNetworkDenied": true,
+  "scope": "affected bundle/shared reader tests only; synthetic fixtures; no market/provider/full suite"
+}
