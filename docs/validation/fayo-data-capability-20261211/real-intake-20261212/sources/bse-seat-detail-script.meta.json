@@ -1,0 +1,14 @@
+{
+  "url": "https://www.bse.cn/template/6/bluewise/_files/js/disclosure/transaction_open_information/trading_info_detail.min.js",
+  "method": "GET",
+  "observedAt": "2026-12-12T09:04:35.939806+00:00",
+  "status": 200,
+  "headers": {
+    "date": "Sat, 12 Dec 2026 09:04:36 GMT",
+    "content-type": "application/javascript",
+    "last-modified": "Sat, 22 Aug 2026 02:51:32 GMT"
+  },
+  "bytes": 3927,
+  "sha256": "c9b8cb42f1c21f70c1103ccc45e04dcb237b36971a1262f402f4f87910f6ea0d",
+  "complete": true
+}

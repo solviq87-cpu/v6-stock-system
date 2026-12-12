@@ -1,0 +1,14 @@
+{
+  "url": "https://www.bse.cn/nqxxController/nqxxCnzq.do",
+  "method": "POST",
+  "observedAt": "2026-12-12T08:58:02.968949+00:00",
+  "status": 200,
+  "headers": {
+    "date": "Sat, 12 Dec 2026 08:58:04 GMT",
+    "content-type": "text/html;charset=utf-8"
+  },
+  "bytes": 15654,
+  "sha256": "8b303291832fd2bddecfdb951d3286ecbe0f904cab03b5e7aace9dec66f975ed",
+  "complete": true,
+  "requestBody": "page=12&typejb=T&xxfcbj%5B%5D=2&xxzqdm=&sortfield=xxzqdm&sorttype=asc"
+}

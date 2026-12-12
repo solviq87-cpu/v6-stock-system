@@ -1,0 +1,36 @@
+{
+  "knownAt": 1797066436974,
+  "day": "2026-12-11",
+  "documents": [
+    {
+      "label": "bse-seat-detail",
+      "id": 222291,
+      "symbol": "920092",
+      "day": "2026-12-11",
+      "sha256": "52c9f014a4c592368fa716d8d882b292143727f919a1720a5e57ab8aac32076d"
+    },
+    {
+      "label": "bse-seat-222281",
+      "id": 222281,
+      "symbol": "920196",
+      "day": "2026-12-11",
+      "sha256": "6cf24f6dbf7c40b32bec8e4aff43cdf5e1f8f1896060c788b6e98e7d35100bcf"
+    },
+    {
+      "label": "bse-seat-222301",
+      "id": 222301,
+      "symbol": "920298",
+      "day": "2026-12-11",
+      "sha256": "2651ca15244a88b35157dde64ce584518c453fb9fb04b7993c4f7d36ae45d3e3"
+    },
+    {
+      "label": "bse-seat-222271",
+      "id": 222271,
+      "symbol": "920309",
+      "day": "2026-12-11",
+      "sha256": "90215a919b1a4a827ef1f35e13489e4702921e1e9850e5d83680528548464f8d"
+    }
+  ],
+  "units": "seat-CNY-turnover-10000-CNY",
+  "unitsPageSha256": "b46fcf3da61d1053213a93886d7766e0a4f15ec8fc3000ae2fc126bb75223d84"
+}
