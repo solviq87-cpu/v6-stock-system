@@ -1,3 +1,5 @@
+> 原80/452接续：dev已合#1058正式39/330；后续第25批候选40/336，原24整体partial与六原条件各自验收分开，见[原结果](remaining24-components-20261212/READOUT.md)、[独审](remaining24-components-independent-20261212/README.md)、[编号进度](NUMBERED_ACCEPTANCE_20261212.md)。不重跑旧实验或求绿，新组合门禁另核，f55不升级，生产隔离/零费用/API零依赖。
+
 > 当前原编号接续：dev已合#1057正式34/318；后续21–24批候选39/330，准确新头门禁另核。见[编号验收](NUMBERED_ACCEPTANCE_20261212.md)、[真实官方档案](official-archive-increment-20261212/README.md)、[独立复核](official-increment-independent-20261212/README.md)。已有有效证据不重跑；原展示两失败/全部452及缺项保留，f55活动源不升级，无生产操作或新增费用。
 
 > 最新原编号接续：dev#1054已正常合b8ca4d4e，正式17/80、241/452。第11/12批另核至20/80、267/452，准确下一头必要门禁/合并另核。只1次新70合成复合实验，无重跑旧研究/新行情；见[逐批进度](NUMBERED_ACCEPTANCE_20261212.md)、[五故障](FIVE_FAULT_BASELINE.md)、[量观察](VOLUME_OBSERVATION_20261212.md)。56候选未采用，09a/36h及其余原缺口继续分开。
