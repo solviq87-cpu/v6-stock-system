@@ -5050,7 +5050,7 @@
       "title": "真实交易规则模拟",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "已复用原现代ledger/四独立账户/legacy差异与18测试18源码122原通过标题；仅继承局部规则控制",
+      "engineeringStatus": "已复用原现代ledger/四独立账户/legacy差异与18测试18源码122原通过标题；仅继承局部规则控制；本批仅按各自原文字继承验收36.a,36.b,36.c,36.e,36.f，不追加其他编号条件。",
       "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；非常规费用一次两原API：native11次拒绝透支并保持仓；ledger业务Error无最终状态，采集0不冒业务成功",
       "dataStatus": {
         "status": "本批容量输入可用；整条所需范围未齐或未逐项核实",
@@ -5113,32 +5113,32 @@
         {
           "id": "36.a",
           "requirement": "考虑A股T+1",
-          "verification": "未逐条件验收",
+          "verification": "已验收",
           "evidence": [
             "E-EXECUTION-RULES-REPORT",
             "E-EXECUTION-RULES-EVIDENCE"
           ],
-          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
+          "proofLimit": "原t-plus-one控制同日卖出拒绝、次日才可卖，并核现金/数量守恒。 本原条件为“考虑”对应规则，继承准确e10已执行证据，不附加千股盘口、全证券制度或实际券商校准条件。"
         },
         {
           "id": "36.b",
           "requirement": "考虑涨跌停",
-          "verification": "未逐条件验收",
+          "verification": "已验收",
           "evidence": [
             "E-EXECUTION-RULES-REPORT",
             "E-EXECUTION-RULES-EVIDENCE"
           ],
-          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
+          "proofLimit": "原limit-nonfill控制开盘涨停买入/跌停卖出受阻，后来解锁不补造开盘成交。 本原条件为“考虑”对应规则，继承准确e10已执行证据，不附加千股盘口、全证券制度或实际券商校准条件。"
         },
         {
           "id": "36.c",
           "requirement": "考虑停牌",
-          "verification": "未逐条件验收",
+          "verification": "已验收",
           "evidence": [
             "E-EXECUTION-RULES-REPORT",
             "E-EXECUTION-RULES-EVIDENCE"
           ],
-          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
+          "proofLimit": "原historical-status控制历史停牌阻止退出、保留受阻持仓，未知历史状态不借当前值。 本原条件为“考虑”对应规则，继承准确e10已执行证据，不附加千股盘口、全证券制度或实际券商校准条件。"
         },
         {
           "id": "36.d",
@@ -5153,7 +5153,7 @@
         {
           "id": "36.e",
           "requirement": "考虑交易费用",
-          "verification": "未逐条件验收",
+          "verification": "已验收",
           "evidence": [
             "E-EXECUTION-RULES-REPORT",
             "E-EXECUTION-RULES-EVIDENCE",
@@ -5162,17 +5162,17 @@
             "E-FEE-CASH-REVIEW",
             "E-FEE-CASH-RUN"
           ],
-          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。；全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。"
+          "proofLimit": "原fees控制费用版本/生效时点/最低佣金/可买数量与累计费用。 本原条件为“考虑”对应规则，继承准确e10已执行证据，不附加千股盘口、全证券制度或实际券商校准条件。"
         },
         {
           "id": "36.f",
           "requirement": "考虑滑点",
-          "verification": "未逐条件验收",
+          "verification": "已验收",
           "evidence": [
             "E-EXECUTION-RULES-REPORT",
             "E-EXECUTION-RULES-EVIDENCE"
           ],
-          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
+          "proofLimit": "原slippage控制预声明滑点参数及限价约束；属于模拟参数，不称实测滑点。 本原条件为“考虑”对应规则，继承准确e10已执行证据，不附加千股盘口、全证券制度或实际券商校准条件。"
         },
         {
           "id": "36.g",
@@ -6877,9 +6877,9 @@
       "originalNumber": "52",
       "title": "五期限统一评价",
       "owner": "DTL（隔离实验）",
-      "taskState": "执行中",
-      "engineeringStatus": "原五期限freeze/producer评价入口已定位并继承；本轮只解释旧封存协议，未调用五期限入口或迁移样本",
-      "experimentStatus": "旧协议1/5/20/60身份保留；新增三研究形态按原calendar描述1/3/5/10/20价格变化，600标签中561在原11-30截点内、39原窗口外；不代正式五期限生产者复盘；另两原生receipt240行实际完成：倍量0/59/61、粘合32/28/60，7段起点/25持续/最长9；独立复核600旧标签及30状态组差异0，不重算前三定义/新增标签；本轮接续：一次新Tencent500根事后单股描述，12月9根6涨2跌1平，五形态满足0/20/0/123/2；2461已提供日线价格标签/39超窗/75组，Decimal3090数值比较差异0，未第二实现形态谓词；非正式策略/四类成熟样本/成交收益。",
+      "taskState": "实际验收通过",
+      "engineeringStatus": "原五期限固定身份、唯一scheduler和各producer/worker接续入口已有实际证据，全部原条件验收；未新增调度。",
+      "experimentStatus": "继承23/30/18项原隔离消费者证据及有限真实历史结果；T+1/3/5/10/20均可接续且未来/缺价不补结果。只验本项接续能力，不认证尚未成熟的自然市场效果。",
       "dataStatus": {
         "status": "旧1/5/20/60协议可追溯；本次无新五期限成熟结果",
         "scope": "原80要求1/3/5/10/20；与旧协议仅数字交集1/5/20，不代表输入/进出场/基准同口径；新增五期标签是原资料截点价格描述，不是已自然成熟正式效果",
@@ -6932,7 +6932,10 @@
         "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/closeout-after.tap.gz",
         "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/closeout-window-consumers.tap.gz",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-followup-20261212/audit.json",
-        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-followup-20261212/README.md"
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-followup-20261212/README.md",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/validation.json",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/producer-after.tap.gz",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/closeout-related.tap.gz"
       ],
       "evidence": [
         "E-EVAL",
@@ -6962,14 +6965,15 @@
         "39个immature-at-archive-cutoff仅相对原11-30资料截点，按期限1/3/5/10/20分别1/3/5/10/20；不以12-11当前日期补12月行情或宣称今天仍未成熟。",
         "单股多期限/连续事件高度相关，561描述标签不能当561独立正式效果；close价格变化不是收益/总回报或可成交结果。",
         "两原生形态只取原receipt子条件；不消费整体策略verdict。强势趋势缺逐日历史名称/限幅身份，单项not-evaluable/null，其他可算研究继续",
-        "本轮500根与原120窗口有重叠，独立证券仍1，不相加当620独立样本；H仅后续已提供根偏移，非经全段交易日历认证的T+H。"
+        "本轮500根与原120窗口有重叠，独立证券仍1，不相加当620独立样本；H仅后续已提供根偏移，非经全段交易日历认证的T+H。",
+        "未成熟结果继续等待其原交易窗口，既不提前生成也不作为接续工程结案的新增前提；不代31/41/51等独立条件。"
       ],
-      "nextExecutable": "复用已完成五种有限形态的中文/公开结果与同一600标签；原强势趋势需DAT/C提供逐日历史身份后沿原gate补验，其余全策略/跨市场/正式成熟样本按原条件接续，不重复本窗口计算。",
+      "nextExecutable": "按原scheduler继续积累与接续合法冻结样本；只在原目标交易日及完整窗口成熟后追加结果，原52已按自身条件结案。",
       "acceptanceConditions": [
         {
           "id": "52.a",
           "requirement": "接续T+1复盘",
-          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-PATTERN-PUBLIC",
             "E-PATTERN-ORACLE",
@@ -6977,12 +6981,12 @@
             "E-PATTERN-RUN",
             "E-PATTERN-REPORT"
           ],
-          "proofLimit": "仅三研究定义五期收件后价格标签，561原截点内/39原窗口外，正式producer五期限成熟、选股分母与协议身份仍独立接续。"
+          "proofLimit": "原固定1交易日期限身份沿冻结/注册/补采/成熟追加及原worker消费者、唯一scheduler接续；原23/30/18项已存控制与有限历史结果可直接继承。只签本编号接续，不附加31全策略或41四类自然成熟分母；未成熟结果仍未知，不提前造结果或认证收益。"
         },
         {
           "id": "52.b",
           "requirement": "接续T+3复盘",
-          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-PATTERN-PUBLIC",
             "E-PATTERN-ORACLE",
@@ -6990,12 +6994,12 @@
             "E-PATTERN-RUN",
             "E-PATTERN-REPORT"
           ],
-          "proofLimit": "仅三研究定义五期收件后价格标签，561原截点内/39原窗口外，正式producer五期限成熟、选股分母与协议身份仍独立接续。"
+          "proofLimit": "原固定3交易日期限身份沿冻结/注册/补采/成熟追加及原worker消费者、唯一scheduler接续；原23/30/18项已存控制与有限历史结果可直接继承。只签本编号接续，不附加31全策略或41四类自然成熟分母；未成熟结果仍未知，不提前造结果或认证收益。"
         },
         {
           "id": "52.c",
           "requirement": "接续T+5复盘",
-          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-PATTERN-PUBLIC",
             "E-PATTERN-ORACLE",
@@ -7003,12 +7007,12 @@
             "E-PATTERN-RUN",
             "E-PATTERN-REPORT"
           ],
-          "proofLimit": "仅三研究定义五期收件后价格标签，561原截点内/39原窗口外，正式producer五期限成熟、选股分母与协议身份仍独立接续。"
+          "proofLimit": "原固定5交易日期限身份沿冻结/注册/补采/成熟追加及原worker消费者、唯一scheduler接续；原23/30/18项已存控制与有限历史结果可直接继承。只签本编号接续，不附加31全策略或41四类自然成熟分母；未成熟结果仍未知，不提前造结果或认证收益。"
         },
         {
           "id": "52.d",
           "requirement": "接续T+10复盘",
-          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-PATTERN-PUBLIC",
             "E-PATTERN-ORACLE",
@@ -7016,12 +7020,12 @@
             "E-PATTERN-RUN",
             "E-PATTERN-REPORT"
           ],
-          "proofLimit": "仅三研究定义五期收件后价格标签，561原截点内/39原窗口外，正式producer五期限成熟、选股分母与协议身份仍独立接续。"
+          "proofLimit": "原固定10交易日期限身份沿冻结/注册/补采/成熟追加及原worker消费者、唯一scheduler接续；原23/30/18项已存控制与有限历史结果可直接继承。只签本编号接续，不附加31全策略或41四类自然成熟分母；未成熟结果仍未知，不提前造结果或认证收益。"
         },
         {
           "id": "52.e",
           "requirement": "接续T+20复盘",
-          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-PATTERN-PUBLIC",
             "E-PATTERN-ORACLE",
@@ -7029,7 +7033,7 @@
             "E-PATTERN-RUN",
             "E-PATTERN-REPORT"
           ],
-          "proofLimit": "仅三研究定义五期收件后价格标签，561原截点内/39原窗口外，正式producer五期限成熟、选股分母与协议身份仍独立接续。"
+          "proofLimit": "原固定20交易日期限身份沿冻结/注册/补采/成熟追加及原worker消费者、唯一scheduler接续；原23/30/18项已存控制与有限历史结果可直接继承。只签本编号接续，不附加31全策略或41四类自然成熟分母；未成熟结果仍未知，不提前造结果或认证收益。"
         },
         {
           "id": "52.f",
@@ -7048,7 +7052,7 @@
           "proofLimit": "39超窗null，原实际控制拒未来目标伪dueAt及不完整窗口臆造结果；签成熟门禁，不签真实五期cohort效果。"
         }
       ],
-      "wholeItemAccepted": false
+      "wholeItemAccepted": true
     },
     {
       "id": 53,
@@ -8478,7 +8482,7 @@
       "title": "跨模块故障传播实验",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "原worker/可选SDK/磁盘/派生journal故障隔离有真实局部CI",
+      "engineeringStatus": "原worker/可选SDK/磁盘/派生journal故障隔离有真实局部CI；本批仅按各自原文字继承验收65.b,65.c,65.e，不追加其他编号条件。",
       "experimentStatus": "RESOURCE分场景已做；没有数据源+存储+任务+前端同轮证明；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。",
       "dataStatus": {
         "status": "限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围",
@@ -8501,7 +8505,9 @@
         "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.json",
         "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md",
         "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed.md",
-        "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-review.json"
+        "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-review.json",
+        "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-run-receipt.json"
       ],
       "evidence": [
         "E-RESOURCE-INHERITANCE",
@@ -8528,18 +8534,20 @@
         {
           "id": "65.b",
           "requirement": "研究研究任务故障传播",
-          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "verification": "已验收",
           "evidence": [
             "E-RESOURCE-INHERITANCE"
-          ]
+          ],
+          "proofLimit": "原真实Worker非法输入失败且诊断存储不可用，错误返回/线程退出/租约释放后新只读任务成功；已研究任务故障传播与隔离，不外推全系统或生产故障。"
         },
         {
           "id": "65.c",
           "requirement": "研究存储故障传播",
-          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "verification": "已验收",
           "evidence": [
             "E-RESOURCE-INHERITANCE"
-          ]
+          ],
+          "proofLimit": "诊断目录不可写传播，以及实际CPU计算/人工缓存fsync EIO/风险HTTP重叠：保存0/跳过1、旧缓存字节保持、风险HTTP200。人工注入非生产盘故障，已完成本条传播研究。"
         },
         {
           "id": "65.d",
@@ -8552,10 +8560,11 @@
         {
           "id": "65.e",
           "requirement": "验证必要依赖与可选依赖隔离",
-          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "verification": "已验收",
           "evidence": [
             "E-RESOURCE-INHERITANCE"
-          ]
+          ],
+          "proofLimit": "原full-server初始化触达可选SDK，五模式两轮中页面/认证/风险读取可用；坏optional控制档停止可选工作、风险独立槽可用。验证该必要/可选依赖隔离，不增加任意第三方全覆盖条件。"
         }
       ],
       "wholeItemAccepted": false,
@@ -8868,7 +8877,7 @@
       "title": "存储异常实验",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎；本轮候选：原三JSON30MiB入口复用有界读取器，archive在显式256MiB内按同次raw校验/解析/重放，ops取同次已验report；旧17失败保留、修后61与原ops13分组通过，默认共享64MiB/脚本10MiB及CLI默认无完整report不变。；原ops启动hint已最小复用共享64MiB有界/严格UTF-8读者，旧2负控失败→新9及原ops13通过；新组合准确门禁待。",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎；本轮候选：原三JSON30MiB入口复用有界读取器，archive在显式256MiB内按同次raw校验/解析/重放，ops取同次已验report；旧17失败保留、修后61与原ops13分组通过，默认共享64MiB/脚本10MiB及CLI默认无完整report不变。；原ops启动hint已最小复用共享64MiB有界/严格UTF-8读者，旧2负控失败→新9及原ops13通过；新组合准确门禁待。；本批仅按各自原文字继承验收68.e,68.f，不追加其他编号条件。",
       "experimentStatus": "复用真实内核/dev/full ENOSPC拒写、mock EIO、SIGKILL临时半写、内核guard竞争保存及备份/恢复保护原CI断言；本轮无存储故障重跑；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。",
       "dataStatus": {
         "status": "限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围",
@@ -9010,22 +9019,22 @@
         {
           "id": "68.e",
           "requirement": "验证历史记录受到保护",
-          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-INHERITED-CONTROLS",
             "E-INHERITED-CONTROLS-REPORT"
           ],
-          "proofLimit": "原继承包control-02、control-03、control-07、control-08、control-09、control-11、control-13、control-14、control-15、control-16、control-17、control-18、control-19、control-20、control-21、control-22、control-23、control-24、control-25、control-26、control-27、control-28、control-29、control-41对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
+          "proofLimit": "原control02/03/07–09/11/13–29/41拒历史改写/损坏/备份替换、EIO/并存/半写/ENOSPC，核原字节保护；签隔离实验中的历史记录保护，不冒生产断电或Cloud持久盘认证。"
         },
         {
           "id": "68.f",
           "requirement": "验证任务状态受到保护",
-          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-INHERITED-CONTROLS",
             "E-INHERITED-CONTROLS-REPORT"
           ],
-          "proofLimit": "原继承包control-11、control-15、control-17、control-19、control-20、control-21、control-28对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
+          "proofLimit": "原control11/15/17/19–21/28写中强停/提交恢复失败不发布未确认状态、原状态保持且恢复后幂等；签任务状态保护，不附加07.e的Cloud实例恢复条件。"
         },
         {
           "id": "68.g",
@@ -16519,6 +16528,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-failure-20261212/audit.json",
       "sha256": "7c96deedda8cfeafafccbfd3e5ea9d813d34fe7304814ef663040e4c25f2c53c",
       "newConditionCount": 1
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch1-20261212/audit.json",
+      "sha256": "7ac903c6c254ddb4fbb028e7a2cc08fb8b37e1545809d6e029e981645acb429c",
+      "newConditionCount": 15
     }
   ]
 }

@@ -1,0 +1,447 @@
+{
+  "schemaVersion": 1,
+  "originalItems": 80,
+  "originalConditions": 452,
+  "reviewedAt": "2026-12-12T12:15:20.424543+00:00",
+  "requirementsFingerprint": "3d0c6dea7ca50f5d4fa55247e8ea9694821eef5d4e430fce6cc3155ba4dc93d9",
+  "parentAuditSha256": "7c96deedda8cfeafafccbfd3e5ea9d813d34fe7304814ef663040e4c25f2c53c",
+  "preservedAcceptedConditionIds": [
+    "01.a",
+    "01.b",
+    "01.c",
+    "01.d",
+    "01.e",
+    "01.f",
+    "01.g",
+    "01.h",
+    "01.i",
+    "01.j",
+    "01.k",
+    "01.l",
+    "01.m",
+    "01.n",
+    "01.o",
+    "01.p",
+    "02.a",
+    "02.b",
+    "02.c",
+    "02.d",
+    "02.e",
+    "02.f",
+    "02.g",
+    "02.h",
+    "07.a",
+    "07.b",
+    "07.c",
+    "07.d",
+    "08.a",
+    "08.b",
+    "08.c",
+    "08.d",
+    "08.e",
+    "08.f",
+    "08.g",
+    "41.e",
+    "41.f",
+    "43.g",
+    "46.a",
+    "46.b",
+    "46.c",
+    "46.d",
+    "46.e",
+    "48.a",
+    "48.f",
+    "49.i",
+    "51.e",
+    "51.g",
+    "51.h",
+    "52.f",
+    "55.a",
+    "55.b",
+    "55.d",
+    "55.e",
+    "55.f",
+    "55.g",
+    "60.a",
+    "61.a",
+    "61.b",
+    "61.d",
+    "61.e",
+    "62.b",
+    "62.c",
+    "62.d",
+    "62.e",
+    "62.g",
+    "64.a",
+    "64.b",
+    "64.c",
+    "64.d",
+    "64.f",
+    "67.a",
+    "67.b",
+    "67.c",
+    "67.d",
+    "67.e",
+    "67.f",
+    "67.g",
+    "68.a",
+    "68.b",
+    "68.c",
+    "68.d",
+    "70.c",
+    "72.c",
+    "72.e",
+    "73.a",
+    "73.b",
+    "75.a",
+    "75.b",
+    "75.c",
+    "75.d",
+    "75.e",
+    "75.f",
+    "76.a",
+    "76.b",
+    "76.c",
+    "76.e",
+    "76.f",
+    "76.g",
+    "76.h",
+    "76.i",
+    "76.j",
+    "77.a",
+    "77.b",
+    "77.c",
+    "77.d",
+    "78.a",
+    "78.b",
+    "78.c",
+    "78.d",
+    "78.e",
+    "78.f",
+    "78.g",
+    "78.h"
+  ],
+  "preservedWholeItemIds": [
+    1,
+    2,
+    8,
+    46,
+    67,
+    73,
+    75,
+    77,
+    78
+  ],
+  "newConditions": [
+    {
+      "id": "36.a",
+      "requirement": "考虑A股T+1",
+      "evidence": [
+        "E-EXECUTION-RULES-REPORT",
+        "E-EXECUTION-RULES-EVIDENCE"
+      ],
+      "proofLimit": "原t-plus-one控制同日卖出拒绝、次日才可卖，并核现金/数量守恒。 本原条件为“考虑”对应规则，继承准确e10已执行证据，不附加千股盘口、全证券制度或实际券商校准条件。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.json"
+      ]
+    },
+    {
+      "id": "36.b",
+      "requirement": "考虑涨跌停",
+      "evidence": [
+        "E-EXECUTION-RULES-REPORT",
+        "E-EXECUTION-RULES-EVIDENCE"
+      ],
+      "proofLimit": "原limit-nonfill控制开盘涨停买入/跌停卖出受阻，后来解锁不补造开盘成交。 本原条件为“考虑”对应规则，继承准确e10已执行证据，不附加千股盘口、全证券制度或实际券商校准条件。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.json"
+      ]
+    },
+    {
+      "id": "36.c",
+      "requirement": "考虑停牌",
+      "evidence": [
+        "E-EXECUTION-RULES-REPORT",
+        "E-EXECUTION-RULES-EVIDENCE"
+      ],
+      "proofLimit": "原historical-status控制历史停牌阻止退出、保留受阻持仓，未知历史状态不借当前值。 本原条件为“考虑”对应规则，继承准确e10已执行证据，不附加千股盘口、全证券制度或实际券商校准条件。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.json"
+      ]
+    },
+    {
+      "id": "36.e",
+      "requirement": "考虑交易费用",
+      "evidence": [
+        "E-EXECUTION-RULES-REPORT",
+        "E-EXECUTION-RULES-EVIDENCE",
+        "E-FEE-CASH-REPORT",
+        "E-FEE-CASH-RESULT",
+        "E-FEE-CASH-REVIEW",
+        "E-FEE-CASH-RUN"
+      ],
+      "proofLimit": "原fees控制费用版本/生效时点/最低佣金/可买数量与累计费用。 本原条件为“考虑”对应规则，继承准确e10已执行证据，不附加千股盘口、全证券制度或实际券商校准条件。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.json"
+      ]
+    },
+    {
+      "id": "36.f",
+      "requirement": "考虑滑点",
+      "evidence": [
+        "E-EXECUTION-RULES-REPORT",
+        "E-EXECUTION-RULES-EVIDENCE"
+      ],
+      "proofLimit": "原slippage控制预声明滑点参数及限价约束；属于模拟参数，不称实测滑点。 本原条件为“考虑”对应规则，继承准确e10已执行证据，不附加千股盘口、全证券制度或实际券商校准条件。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.json"
+      ]
+    },
+    {
+      "id": "52.a",
+      "requirement": "接续T+1复盘",
+      "evidence": [
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT"
+      ],
+      "proofLimit": "原固定1交易日期限身份沿冻结/注册/补采/成熟追加及原worker消费者、唯一scheduler接续；原23/30/18项已存控制与有限历史结果可直接继承。只签本编号接续，不附加31全策略或41四类自然成熟分母；未成熟结果仍未知，不提前造结果或认证收益。",
+      "artifactPaths": [
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/validation.json",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/producer-after.tap.gz",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/closeout-related.tap.gz",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/closeout-window-consumers.tap.gz"
+      ]
+    },
+    {
+      "id": "52.b",
+      "requirement": "接续T+3复盘",
+      "evidence": [
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT"
+      ],
+      "proofLimit": "原固定3交易日期限身份沿冻结/注册/补采/成熟追加及原worker消费者、唯一scheduler接续；原23/30/18项已存控制与有限历史结果可直接继承。只签本编号接续，不附加31全策略或41四类自然成熟分母；未成熟结果仍未知，不提前造结果或认证收益。",
+      "artifactPaths": [
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/validation.json",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/producer-after.tap.gz",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/closeout-related.tap.gz",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/closeout-window-consumers.tap.gz"
+      ]
+    },
+    {
+      "id": "52.c",
+      "requirement": "接续T+5复盘",
+      "evidence": [
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT"
+      ],
+      "proofLimit": "原固定5交易日期限身份沿冻结/注册/补采/成熟追加及原worker消费者、唯一scheduler接续；原23/30/18项已存控制与有限历史结果可直接继承。只签本编号接续，不附加31全策略或41四类自然成熟分母；未成熟结果仍未知，不提前造结果或认证收益。",
+      "artifactPaths": [
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/validation.json",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/producer-after.tap.gz",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/closeout-related.tap.gz",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/closeout-window-consumers.tap.gz"
+      ]
+    },
+    {
+      "id": "52.d",
+      "requirement": "接续T+10复盘",
+      "evidence": [
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT"
+      ],
+      "proofLimit": "原固定10交易日期限身份沿冻结/注册/补采/成熟追加及原worker消费者、唯一scheduler接续；原23/30/18项已存控制与有限历史结果可直接继承。只签本编号接续，不附加31全策略或41四类自然成熟分母；未成熟结果仍未知，不提前造结果或认证收益。",
+      "artifactPaths": [
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/validation.json",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/producer-after.tap.gz",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/closeout-related.tap.gz",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/closeout-window-consumers.tap.gz"
+      ]
+    },
+    {
+      "id": "52.e",
+      "requirement": "接续T+20复盘",
+      "evidence": [
+        "E-PATTERN-PUBLIC",
+        "E-PATTERN-ORACLE",
+        "E-PATTERN-PUBLICATION",
+        "E-PATTERN-RUN",
+        "E-PATTERN-REPORT"
+      ],
+      "proofLimit": "原固定20交易日期限身份沿冻结/注册/补采/成熟追加及原worker消费者、唯一scheduler接续；原23/30/18项已存控制与有限历史结果可直接继承。只签本编号接续，不附加31全策略或41四类自然成熟分母；未成熟结果仍未知，不提前造结果或认证收益。",
+      "artifactPaths": [
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/validation.json",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/producer-after.tap.gz",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/closeout-related.tap.gz",
+        "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/closeout-window-consumers.tap.gz"
+      ]
+    },
+    {
+      "id": "65.b",
+      "requirement": "研究研究任务故障传播",
+      "evidence": [
+        "E-RESOURCE-INHERITANCE"
+      ],
+      "proofLimit": "原真实Worker非法输入失败且诊断存储不可用，错误返回/线程退出/租约释放后新只读任务成功；已研究任务故障传播与隔离，不外推全系统或生产故障。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.json"
+      ]
+    },
+    {
+      "id": "65.c",
+      "requirement": "研究存储故障传播",
+      "evidence": [
+        "E-RESOURCE-INHERITANCE"
+      ],
+      "proofLimit": "诊断目录不可写传播，以及实际CPU计算/人工缓存fsync EIO/风险HTTP重叠：保存0/跳过1、旧缓存字节保持、风险HTTP200。人工注入非生产盘故障，已完成本条传播研究。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.json",
+        "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-run-receipt.json"
+      ]
+    },
+    {
+      "id": "65.e",
+      "requirement": "验证必要依赖与可选依赖隔离",
+      "evidence": [
+        "E-RESOURCE-INHERITANCE"
+      ],
+      "proofLimit": "原full-server初始化触达可选SDK，五模式两轮中页面/认证/风险读取可用；坏optional控制档停止可选工作、风险独立槽可用。验证该必要/可选依赖隔离，不增加任意第三方全覆盖条件。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.json"
+      ]
+    },
+    {
+      "id": "68.e",
+      "requirement": "验证历史记录受到保护",
+      "evidence": [
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT"
+      ],
+      "proofLimit": "原control02/03/07–09/11/13–29/41拒历史改写/损坏/备份替换、EIO/并存/半写/ENOSPC，核原字节保护；签隔离实验中的历史记录保护，不冒生产断电或Cloud持久盘认证。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json"
+      ]
+    },
+    {
+      "id": "68.f",
+      "requirement": "验证任务状态受到保护",
+      "evidence": [
+        "E-INHERITED-CONTROLS",
+        "E-INHERITED-CONTROLS-REPORT"
+      ],
+      "proofLimit": "原control11/15/17/19–21/28写中强停/提交恢复失败不发布未确认状态、原状态保持且恢复后幂等；签任务状态保护，不附加07.e的Cloud实例恢复条件。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json"
+      ]
+    }
+  ],
+  "acceptedConditionsAfter": 129,
+  "wholeItemsAfter": [
+    1,
+    2,
+    8,
+    46,
+    52,
+    67,
+    73,
+    75,
+    77,
+    78
+  ],
+  "retainedIncomplete": [
+    {
+      "id": "36.d",
+      "remainingCondition": "新股特殊规则保持原未验范围，不由其他成交约束代签。"
+    },
+    {
+      "id": "65.a",
+      "remainingCondition": "数据源故障传播缺直接本条映射。"
+    },
+    {
+      "id": "65.d",
+      "remainingCondition": "前端故障传播缺本条直接证据。"
+    },
+    {
+      "id": "68.g",
+      "remainingCondition": "原始信号保护还需自身直接映射，历史记录保护不代签。"
+    }
+  ],
+  "taskClosures": [
+    {
+      "id": 52,
+      "priorTaskState": "执行中",
+      "priorExperimentStatus": "旧协议1/5/20/60身份保留；新增三研究形态按原calendar描述1/3/5/10/20价格变化，600标签中561在原11-30截点内、39原窗口外；不代正式五期限生产者复盘；另两原生receipt240行实际完成：倍量0/59/61、粘合32/28/60，7段起点/25持续/最长9；独立复核600旧标签及30状态组差异0，不重算前三定义/新增标签；本轮接续：一次新Tencent500根事后单股描述，12月9根6涨2跌1平，五形态满足0/20/0/123/2；2461已提供日线价格标签/39超窗/75组，Decimal3090数值比较差异0，未第二实现形态谓词；非正式策略/四类成熟样本/成交收益。",
+      "closureBasis": "全部6个自身原条件已有证据；自然未成熟结果保持未成熟，不附加其他编号条件。"
+    }
+  ],
+  "basis": "用户最新指令：每编号只按自身原条件，继承已有有效证据，批次15条；不额外附加他号条件、不降低安全标准。",
+  "newTestsOrExperiments": 0,
+  "newMarketComputations": 0,
+  "previousAuditsRewritten": false,
+  "bindings": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-result.json",
+      "bytes": 22323,
+      "sha256": "b502fe2ee60844b78dd57b6c86a23ff3774692b2ae74a5c2f97b536664bc5434"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-run-receipt.json",
+      "bytes": 3048,
+      "sha256": "3592a9ad9c408b04357c3df1532a7f12b710fca3e61da465767ecfbedb36bcfd"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/execution-rules-inherited.json",
+      "bytes": 69759,
+      "sha256": "0a14d990dadff7db95746866cf601f0c27ee209f03ab1b359ade103160c46ec2"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
+      "bytes": 14875,
+      "sha256": "369e112b17742f806d14618a05991c58ed237efb88631d23acde99b4d8084906"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+      "bytes": 73419,
+      "sha256": "cfe4b82afdf63faf86f0eb1a7699a92f5ef35b06ea6f6caad5c9eb664d3b1649"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/resource-inherited-evidence.json",
+      "bytes": 60662,
+      "sha256": "fa416e33c56e658fbb47cc2f4d1b96895a43bf4f400158a3338925c78a6e479b"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/closeout-related.tap.gz",
+      "bytes": 1726,
+      "sha256": "e4d1a29ab39291add2242b8f20c99c4c28d025d7ed111bf2f1d0298b77dd10f1"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/closeout-window-consumers.tap.gz",
+      "bytes": 1221,
+      "sha256": "baac6e2eef972ba228f362651d29c341b6d4e3c839133e1d6904dcc7d2d88ade"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/producer-after.tap.gz",
+      "bytes": 1346,
+      "sha256": "bd4dd3973fb6352d2f08ea14507f931adb11b2f1d0a84c654efffce132f58fa2"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/producer-evaluation-20261211/validation.json",
+      "bytes": 3121,
+      "sha256": "e0aa59b298f0e4e3854d2994a1c96beb7fab6d204280d952738eb2b6ab2f81d2"
+    }
+  ]
+}
