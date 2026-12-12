@@ -1608,7 +1608,7 @@
       "title": "虚拟时间系统",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "按各自原文字及已有实际证据核证；本批6独立验收条件03.f,03.k，不附加其他编号的独立前提。",
+      "engineeringStatus": "按各自原文字及已有实际证据核证；本批10独立验收条件03.a,03.b,03.c,03.d,03.e,03.g,03.m，不附加其他编号的独立前提。",
       "experimentStatus": "原03/08/69新增4×100合成方法验证：2015/2035×UTC/Shanghai与旧up100 input/projection/counts/bar身份4/4一致，OS/父时钟未改；非盘中/全系统回放",
       "dataStatus": {
         "status": "该固定合成入口时钟隔离可验证；真实全链虚拟时间未覆盖",
@@ -1671,7 +1671,21 @@
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch6-20261212/audit.json",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch6-20261212/README.md",
         "V6_BO/docs/validation/digital-twin-20261211/receipt.json",
-        "V6_BO/docs/validation/digital-twin-20261211/dtl-clock-after.tap"
+        "V6_BO/docs/validation/digital-twin-20261211/dtl-clock-after.tap",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch10-20261212/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch10-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-passed-subset.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-workbuddy-market-session.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-workbuddy-market-session.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-index.html.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-index.html.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-intraday-session-feed.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-intraday-session-feed.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-paper-replay-clock.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-paper-replay-clock.test.js.gz"
       ],
       "evidence": [
         "E-AMBIENT-RESULT",
@@ -1697,32 +1711,97 @@
         {
           "id": "03.a",
           "requirement": "用历史交易时间驱动盘前",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-AMBIENT-RESULT",
+            "E-AMBIENT-RUN",
+            "E-AMBIENT-REPORT",
+            "E-AMBIENT-VERIFICATION",
+            "E-NATIVE-CLOCK-AUDIT",
+            "E-NATIVE-CLOCK-RUN",
+            "E-NATIVE-CLOCK-HANDOFF",
+            "E-NATIVE-CLOCK-REPORT",
+            "E-CLOCK-REVIEW",
+            "E-C-NATIVE-ADMISSION-FIX",
+            "E-C-NATIVE-ADMISSION-BOUNDARY"
+          ],
+          "proofLimit": "原CI15109实际原boot在虚拟09:14:59扫描计数0，历史clock推进09:15变1。签有限模拟历史盘前阶段调度，不冒实际盘前行情/策略效果。"
         },
         {
           "id": "03.b",
           "requirement": "用历史交易时间驱动集合竞价",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-AMBIENT-RESULT",
+            "E-AMBIENT-RUN",
+            "E-AMBIENT-REPORT",
+            "E-AMBIENT-VERIFICATION",
+            "E-NATIVE-CLOCK-AUDIT",
+            "E-NATIVE-CLOCK-RUN",
+            "E-NATIVE-CLOCK-HANDOFF",
+            "E-NATIVE-CLOCK-REPORT",
+            "E-CLOCK-REVIEW",
+            "E-C-NATIVE-ADMISSION-FIX",
+            "E-C-NATIVE-ADMISSION-BOUNDARY"
+          ],
+          "proofLimit": "原CI15109/15110虚拟09:15启用、09:25竞价间歇停止、09:30恢复，实际原session调度已执行。签阶段推进能力，不认证竞价撮合/真实盘口。"
         },
         {
           "id": "03.c",
           "requirement": "用历史交易时间驱动盘中",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-AMBIENT-RESULT",
+            "E-AMBIENT-RUN",
+            "E-AMBIENT-REPORT",
+            "E-AMBIENT-VERIFICATION",
+            "E-NATIVE-CLOCK-AUDIT",
+            "E-NATIVE-CLOCK-RUN",
+            "E-NATIVE-CLOCK-HANDOFF",
+            "E-NATIVE-CLOCK-REPORT",
+            "E-CLOCK-REVIEW",
+            "E-C-NATIVE-ADMISSION-FIX",
+            "E-C-NATIVE-ADMISSION-BOUNDARY"
+          ],
+          "proofLimit": "原CI15110虚拟推进09:30与13:00驱动原会话继续，真实事件序列已核。签原调度入口盘中时间能力，不代全部策略日内数据回放。"
         },
         {
           "id": "03.d",
           "requirement": "用历史交易时间驱动午休",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-AMBIENT-RESULT",
+            "E-AMBIENT-RUN",
+            "E-AMBIENT-REPORT",
+            "E-AMBIENT-VERIFICATION",
+            "E-NATIVE-CLOCK-AUDIT",
+            "E-NATIVE-CLOCK-RUN",
+            "E-NATIVE-CLOCK-HANDOFF",
+            "E-NATIVE-CLOCK-REPORT",
+            "E-CLOCK-REVIEW",
+            "E-C-NATIVE-ADMISSION-FIX",
+            "E-C-NATIVE-ADMISSION-BOUNDARY"
+          ],
+          "proofLimit": "原CI15110虚拟11:30停、13:00恢复，实际事件true/false/true/false/true；不是仅phase字段。签原午休阶段推进，不冒真实日内轨迹研究。"
         },
         {
           "id": "03.e",
           "requirement": "用历史交易时间驱动尾盘",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-AMBIENT-RESULT",
+            "E-AMBIENT-RUN",
+            "E-AMBIENT-REPORT",
+            "E-AMBIENT-VERIFICATION",
+            "E-NATIVE-CLOCK-AUDIT",
+            "E-NATIVE-CLOCK-RUN",
+            "E-NATIVE-CLOCK-HANDOFF",
+            "E-NATIVE-CLOCK-REPORT",
+            "E-CLOCK-REVIEW",
+            "E-C-NATIVE-ADMISSION-FIX",
+            "E-C-NATIVE-ADMISSION-BOUNDARY"
+          ],
+          "proofLimit": "原CI15113/15114/15117虚拟14:59在途跨15:00取消，旧队列/晚到结果不能发布。签原入口尾盘边界推进，不签真实尾盘行情效果。"
         },
         {
           "id": "03.f",
@@ -1746,8 +1825,21 @@
         {
           "id": "03.g",
           "requirement": "用历史交易时间驱动休市",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-AMBIENT-RESULT",
+            "E-AMBIENT-RUN",
+            "E-AMBIENT-REPORT",
+            "E-AMBIENT-VERIFICATION",
+            "E-NATIVE-CLOCK-AUDIT",
+            "E-NATIVE-CLOCK-RUN",
+            "E-NATIVE-CLOCK-HANDOFF",
+            "E-NATIVE-CLOCK-REPORT",
+            "E-CLOCK-REVIEW",
+            "E-C-NATIVE-ADMISSION-FIX",
+            "E-C-NATIVE-ADMISSION-BOUNDARY"
+          ],
+          "proofLimit": "原CI7529及15100–15106虚拟推进到周末不启动quote job，既有休市保持关闭。签原显式研究日历下休市阶段推进，不认证外部日历真实性。"
         },
         {
           "id": "03.h",
@@ -1798,14 +1890,14 @@
         {
           "id": "03.m",
           "requirement": "禁止当前时间数据进入历史决策",
-          "verification": "本批局部实验/边界已实证；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-AMBIENT-RESULT",
             "E-AMBIENT-RUN",
             "E-AMBIENT-REPORT",
             "E-AMBIENT-VERIFICATION"
           ],
-          "proofLimit": "只在显式NOW扫描小样本下，改变child ambient Date/TZ仍同旧golden；并不保证所有模块数据时点正确。"
+          "proofLimit": "原CI9469–9472未来取得/可知/修订时钟使历史当日picks0，后日才可准入，并核确定性订单。scanner明确夹具替身；签原raw时钟门禁及paper-replay订单路径，不冒全部原生策略无泄漏。"
         }
       ],
       "wholeItemAccepted": false
@@ -7996,8 +8088,8 @@
       "originalNumber": "59",
       "title": "研究成果转化",
       "owner": "DTL（隔离实验）",
-      "taskState": "执行中",
-      "engineeringStatus": "按各自原文字及已有实际证据核证；本批6独立验收条件59.f，不附加其他编号的独立前提。",
+      "taskState": "实际验收通过",
+      "engineeringStatus": "按各自原文字及已有实际证据核证；本批10独立验收条件59.a,59.b,59.c,59.d,59.e，不附加其他编号的独立前提。",
       "experimentStatus": "继承原隔离HTTP+原生DOM 390/1440明暗4视图、原字节下载/撤权/旧截点/证券隔离、被动写0；本次不重跑浏览器或研究，不冒生产/实体设备或全部80正式业务；后续同一真实500原件取2026日历内228根，原盘点48周/11月、原多周期日↑周↓月↑，481独立比较0不符；历史12-11收盘截点四周期未知。单股后收件描述，非全市场/收益/独立增量价值。；原三catalog研究策略同500根逐前缀价变描述完成，匹配9/22/0、资料不足30/30/500；原2461标签复用，Fraction核1500判定/60组、2172比较0不符。全部历史决策授权false，非全部策略或适配/生存优势/正式排名。",
       "dataStatus": {
         "status": "特定原研究展示消费者已实证；全部业务成果转化仍未完成",
@@ -8058,7 +8150,16 @@
         "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-independent.json",
         "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-publication.json",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch6-20261212/audit.json",
-        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch6-20261212/README.md"
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch6-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch10-20261212/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch10-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-twin-map.json",
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/daily-observation-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json"
       ],
       "evidence": [
         "E-KNOWLEDGE-ARCHIVE",
@@ -8080,32 +8181,87 @@
         {
           "id": "59.a",
           "requirement": "明确成果服务市场简报",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-KNOWLEDGE-ARCHIVE",
+            "E-KNOWLEDGE-RECOVERY",
+            "E-REMAINING-AUDIT",
+            "E-REMAINING-AUDIT-DATA",
+            "E-C-D-RESEARCH-CONSUMER",
+            "E-C-INVENTORY-CONSUMER-RECEIPT",
+            "E-RESUME-DISPLAY",
+            "E-RESUME-SOURCE-CORRECTION",
+            "E-STAGE-53078-GATES"
+          ],
+          "proofLimit": "明确用途：原指数/单股同窗描述和12月单股观察→市场简报历史样本、范围/缺数说明。真产物/原13能力映射及30字段/四视图交付合同已存，C接线/D展示/QS解释责任保持；用途明示不等简报已动态消费或全市场实时判断。"
         },
         {
           "id": "59.b",
           "requirement": "明确成果服务机会池",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-KNOWLEDGE-ARCHIVE",
+            "E-KNOWLEDGE-RECOVERY",
+            "E-REMAINING-AUDIT",
+            "E-REMAINING-AUDIT-DATA",
+            "E-C-D-RESEARCH-CONSUMER",
+            "E-C-INVENTORY-CONSUMER-RECEIPT",
+            "E-RESUME-DISPLAY",
+            "E-RESUME-SOURCE-CORRECTION",
+            "E-STAGE-53078-GATES"
+          ],
+          "proofLimit": "明确用途：原形态状态、scanner候选/unknown及缺项→机会池解释和核验材料，沿原矩阵01.j与C/D/QS责任。真产物可由原合同交付；不自动提升正式入选，不宣称机会池动态接入全部完成。"
         },
         {
           "id": "59.c",
           "requirement": "明确成果服务风险分析",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-KNOWLEDGE-ARCHIVE",
+            "E-KNOWLEDGE-RECOVERY",
+            "E-REMAINING-AUDIT",
+            "E-REMAINING-AUDIT-DATA",
+            "E-C-D-RESEARCH-CONSUMER",
+            "E-C-INVENTORY-CONSUMER-RECEIPT",
+            "E-RESUME-DISPLAY",
+            "E-RESUME-SOURCE-CORRECTION",
+            "E-STAGE-53078-GATES"
+          ],
+          "proofLimit": "明确用途：原容量九组、波动及价格路径结果→历史风险/数量约束/口径说明，沿原矩阵01.i与原责任线。签可交付研究成果用途，不作为当前风险推荐或声称风险业务已全部动态消费。"
         },
         {
           "id": "59.d",
           "requirement": "明确成果服务策略解释",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-KNOWLEDGE-ARCHIVE",
+            "E-KNOWLEDGE-RECOVERY",
+            "E-REMAINING-AUDIT",
+            "E-REMAINING-AUDIT-DATA",
+            "E-C-D-RESEARCH-CONSUMER",
+            "E-C-INVENTORY-CONSUMER-RECEIPT",
+            "E-RESUME-DISPLAY",
+            "E-RESUME-SOURCE-CORRECTION",
+            "E-STAGE-53078-GATES"
+          ],
+          "proofLimit": "明确用途：原134条件、版本、reason/blockers→策略通过/不符/未知解释，沿原矩阵01.g与原责任线。签真实产物及用途映射，不把unknown升级pass或冒全部策略统计成熟。"
         },
         {
           "id": "59.e",
           "requirement": "明确成果服务复盘业务",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-KNOWLEDGE-ARCHIVE",
+            "E-KNOWLEDGE-RECOVERY",
+            "E-REMAINING-AUDIT",
+            "E-REMAINING-AUDIT-DATA",
+            "E-C-D-RESEARCH-CONSUMER",
+            "E-C-INVENTORY-CONSUMER-RECEIPT",
+            "E-RESUME-DISPLAY",
+            "E-RESUME-SOURCE-CORRECTION",
+            "E-STAGE-53078-GATES"
+          ],
+          "proofLimit": "明确用途：2461已提供价格标签、39超窗及75组分布→事后价格复核资料，沿原矩阵01.m和原C/D/QS责任及交付合同。签复盘用途说明，不冒正式H期限自然成熟、可成交收益或已动态接通全部复盘业务。"
         },
         {
           "id": "59.f",
@@ -8117,7 +8273,7 @@
           "proofLimit": "原C/D implementation回执和四视口实际HTTP消费者接收QS/DTL原产物，核下载身份、截点与证券范围。签对应责任线接入动作，未生产部署；不附加59.a–e全部业务用途。"
         }
       ],
-      "wholeItemAccepted": false,
+      "wholeItemAccepted": true,
       "continuationOwnerDependencies": [
         {
           "owner": "C/D/QS",
@@ -17121,6 +17277,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch9-20261212/audit.json",
       "sha256": "a4e097babc12336abb7716327571fc95c87302fbab3e7484edf4f9cbf3fa7213",
       "newConditionCount": 10
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch10-20261212/audit.json",
+      "sha256": "6927e9d4fda89357ef7773377b362a822a9f8f989334f3a0112211f1ac7ed812",
+      "newConditionCount": 12
     }
   ]
 }
