@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "originalItems": [
+    8,
+    75,
+    78
+  ],
+  "baseline": "781035e46e52d134b67f850be5066d6ad87b0516",
+  "fixedSource": "dd84893f",
+  "receiptCreatedAfterRuns": true,
+  "sourceBeforeSha256": "a990de4be36693b722a8a7eb78de288759bd18b26ef3233c1be3cc73beb0cf62",
+  "sourceAfterSha256": "6f7bd6cc1ee737aefe5b17883aedba754bb26068dff200ed48b502f4063c9241",
+  "testSha256": "6f8d7d2f30b6c5f0a3acbb118c12e2927a48b9858362804295170676d945a9b1",
+  "before": {
+    "tests": 7,
+    "pass": 2,
+    "fail": 5
+  },
+  "after": {
+    "tests": 9,
+    "pass": 9,
+    "fail": 0,
+    "skip": 0,
+    "cancel": 0
+  },
+  "checkExitCode": 0,
+  "fixture": "temporary isolated Git repositories, tiny probe module, VM identity-only imports; actual HEAD control also ran original corpus validation",
+  "kernelNetworkDenied": true,
+  "formalWorkingTreeFilesModifiedByFixtures": false,
+  "marketOrOldPatternRuns": 0,
+  "sourceObservationCorpusBudgetChanged": false,
+  "memoryOrReleaseCertification": false,
+  "productionActions": false,
+  "newFees": 0,
+  "logs": [
+    {
+      "path": "before.tap.gz",
+      "bytes": 888,
+      "sha256": "1ac0aa6b2969a8b52e9d9c4ea04882c2211f7b8bd7d9a9e21a44d4712f8354cc",
+      "decodedBytes": 5455,
+      "decodedSha256": "19da89d4b6c414f2ac2ef98e5cb4afdb0ef646301684d853699ee2523d9c36ee"
+    },
+    {
+      "path": "before.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "decodedBytes": 0,
+      "decodedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "after.tap.gz",
+      "bytes": 609,
+      "sha256": "ccbc9825c40a6d9a4ad87f23d6f54ed3eef61d219cda1e52ace15ef9245c81f7",
+      "decodedBytes": 2143,
+      "decodedSha256": "bf64e3f995ff5187e4684f072ff7f9b19d31438e38de74ff9d921b41c49b0819"
+    },
+    {
+      "path": "after.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "decodedBytes": 0,
+      "decodedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "check.stdout.log.gz",
+      "bytes": 973,
+      "sha256": "a302c9479ddb220467a0d6c066ea217ed55a9a76901c796175adf2efccd7de9a",
+      "decodedBytes": 3392,
+      "decodedSha256": "614beeb6b882dfadc98ed5271cfb5260fdd70543ffb8d4eb6034b9563d264b20"
+    },
+    {
+      "path": "check.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "decodedBytes": 0,
+      "decodedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}
