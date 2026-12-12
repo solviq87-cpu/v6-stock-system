@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "classification": "independent-new-metrics-only-executed-once",
+  "testedSourceCommit": "87d024167d6def281250f06f75fd86dac8ca05a0",
+  "authorSourceCommit": "70f1ec0aee29e283a39e1f1c539873f2fe62d088",
+  "authorResultSha256": "73a8fb752ff3f0adbe32ac8afddebd297a436e96d81bb744523e0791579d7573",
+  "newDirectionMetrics": 8,
+  "newCutoffSlices": 6,
+  "differenceCount": 0,
+  "old84Recomputed": false,
+  "runAttempts": 1,
+  "automaticRetries": 0,
+  "newAcquisitions": 0,
+  "files": [
+    {
+      "name": "stdout.raw.gz",
+      "bytes": 1379,
+      "sha256": "1b5ad1655c0ea458f0d46622bf82961dd331575216800a3f96a90064ca6dd21c",
+      "rawBytes": 4606,
+      "rawSha256": "8588de6ad0addae761f92bedb7f2efca02703f2c32eeeef78a671d228dc1bfbe",
+      "exactOriginalStream": true
+    },
+    {
+      "name": "stderr.raw.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exactOriginalStream": true
+    },
+    {
+      "name": "independent-result.json",
+      "bytes": 5620,
+      "sha256": "83f238daefb608167e988b164ad1e3f3546838884e003b22998e51f3b894a4b6",
+      "exactOriginal": true
+    },
+    {
+      "name": "receipt.json",
+      "bytes": 1326,
+      "sha256": "4b21a8c745d781a21c78991e785feff61c82244dfee823d2220edb5cdd6cb571",
+      "exactOriginal": true
+    },
+    {
+      "name": "run-plan-public.json",
+      "bytes": 1642,
+      "sha256": "317f191e0eee426e6d573db34926a4e3aedf4d86c15f6a22c23dd9689379338d",
+      "originalPrivateRunPlanSha256": "ec032fe9159931e5381f50dc48f199acb727f51a9a5474953e08143317d7c480",
+      "exactOriginal": false
+    },
+    {
+      "name": "check.py",
+      "bytes": 10239,
+      "sha256": "39da2e6d9c1593b88c910392a2c9ae52b85b87f3d43aaf96c13ec64c6bcc6b80",
+      "type": "frozen method/source"
+    },
+    {
+      "name": "run-once.py",
+      "bytes": 3181,
+      "sha256": "17e6c3c95fbf20077a2c71fbf352d4f3c8f6fe6fe645e8947ed30feb6ff5c9f7",
+      "type": "frozen method/source"
+    },
+    {
+      "name": "independent-plan.json",
+      "bytes": 3718,
+      "sha256": "ff08d974088e68a5f866a0460fc88f45983a61fd281d0c207450e59704598e2f",
+      "type": "frozen method/source"
+    },
+    {
+      "name": "README.md",
+      "bytes": 4056,
+      "sha256": "41dc003d7f7b2fd00de29f4c79cb4f989e465b97852e9e7743e3d2927f6555fd",
+      "type": "post-execution Chinese readout"
+    }
+  ],
+  "pythonVersion": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "rawAmountPublication": false,
+  "permissions": {
+    "historicalDecisionCertified": false,
+    "canTrade": false,
+    "canNotify": false,
+    "canTrain": false
+  }
+}
