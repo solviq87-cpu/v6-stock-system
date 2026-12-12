@@ -1,0 +1,32 @@
+{
+  "operation": "read-only-review-receipt",
+  "originalCheckerPassed": false,
+  "newBusinessRuns": 0,
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-review.json",
+      "sha256": "bed0b9cad3b873e8030d422f26902092d27a1a4beacf7d247a38bb90e4cc1843",
+      "bytes": 4310
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-review.md",
+      "sha256": "b7c75ae7db414fbaa406a898ed86471c24bd75df110c45f2e7dfc3a7e2dcea55",
+      "bytes": 2994
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-review.py",
+      "sha256": "7c681fab45eaaaf3cd033fca311b53faa7488287a883199a5ca48a3822163261",
+      "bytes": 12571
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-review-revision.json",
+      "sha256": "c063bf764446e7d2bca1e8e47e3de8213d544319c528f73c378b0f9376e302dc",
+      "bytes": 1594
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-v1.py.gz",
+      "sha256": "e18858a88d0881a347126a53c665ce6774e6c34eacf4131a05576b4758cca464",
+      "bytes": 7165
+    }
+  ]
+}

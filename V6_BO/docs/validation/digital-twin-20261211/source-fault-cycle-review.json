@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "operation": "read-only-saved-result-verification-not-repeat-of-seven-pass-group",
+  "sourceCommit": "1344938b2e37995aa253e7753a52552a081aab59",
+  "businessGroupsExecuted": 1,
+  "additionalBusinessGroupsByThisReview": 0,
+  "actualExitCode": 0,
+  "actualState": "passed-limited-original-source-failure-cycle",
+  "originalCheckerPassed": false,
+  "originalCheckerFailurePreserved": true,
+  "preExecutionBoundCodeAndSelectedStaticAssets": 1689,
+  "endOfRunRequireCacheFileHashes": 71,
+  "preExecutionBoundAmongEndOfRunFiles": 70,
+  "postRunOnlyConfigurationMatches": [
+    {
+      "path": "V6_BO/config/data-source-registry-2026.json",
+      "sha256": "641a87ec78a33353cd29b1b01cda7f9e686de89aaa5e53575c0a9a0f0652a9ab",
+      "bytes": 48039,
+      "gitBlob": "8bfdfe99c1f935db2871a93fbf86dce809db95f6",
+      "endOfRunFileBytesMatchFixedGit": true,
+      "preExecutionFingerprint": false,
+      "loadTimeOrExportSemanticsCaptured": false,
+      "duringExecutionBytesIndependentlyCertified": false
+    }
+  ],
+  "missingConfigurationDuringExecutionIndependentProof": "not-recorded; no load-time byte hash or module.exports semantic fingerprint",
+  "limitedBehaviorReview": "saved original seven passes/actual timeouts/archives/counters verified, not a full configuration attestation",
+  "phaseModes": [
+    "primary",
+    "fallback",
+    "cached-degraded",
+    "cached-degraded",
+    "cached-degraded",
+    "cached-degraded",
+    "primary"
+  ],
+  "injectedCallsByPhase": [
+    1,
+    2,
+    2,
+    2,
+    0,
+    2,
+    1
+  ],
+  "totalInjectedFetchInvocations": 10,
+  "realProviderHttpCalls": 0,
+  "cooldownPhaseInjectedFetchInvocations": 0,
+  "timeoutMeasurements": [
+    {
+      "id": "main",
+      "measuredMilliseconds": 12000.148794,
+      "originalTimeoutMs": 12000,
+      "sourceClockAdvancedDuringTimeout": false
+    },
+    {
+      "id": "backup",
+      "measuredMilliseconds": 12000.147951,
+      "originalTimeoutMs": 12000,
+      "sourceClockAdvancedDuringTimeout": false
+    }
+  ],
+  "defaultThresholdsChanged": false,
+  "retriesExplicitOriginalConfig": 0,
+  "failedPassCachesUnchanged": true,
+  "invalidByteQuarantines": 2,
+  "quarantinePreservedPriorAdmittedSelection": true,
+  "recoverySameInputDataVersion": true,
+  "recoveryUpdated": false,
+  "newRecoveryReceiptNotNewMarketSnapshot": true,
+  "firstKnowledge": {
+    "original": 1739174400000,
+    "recovered": 1739174400000,
+    "recoveryReceipt": 1739174464000,
+    "decisionBeforeGroupStatus": "unavailable-at-decision"
+  },
+  "wholeChildSeconds": 24.244327399999747,
+  "postExitWait4Rusage": {
+    "maxRssKiB": 46880,
+    "userSeconds": 0.187267,
+    "systemSeconds": 0.09036699999999999
+  },
+  "privateArchiveFiles": 38,
+  "wholeOriginal63Or24Accepted": false,
+  "originalOwnersUnchanged": true,
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-plan.json",
+      "sha256": "40ea51b3094f9d041bb9715690359df9691085f595345f0a9d00726743ba4e39",
+      "bytes": 395486
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-result.json",
+      "sha256": "d94beee45dbe409c021d82fe0614cff829c749fee434c58536a6f5ca76025405",
+      "bytes": 91510
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-run-receipt.json",
+      "sha256": "dc1585d399e3295b2b8ffab8d5c5cf51d039caf46586a2fd68c65432b4750d49",
+      "bytes": 2137
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline.md",
+      "sha256": "095e952053959510c87175197f99a4afda00d23ba15b43c4fd1fbfdf5eeb7b08",
+      "bytes": 3904
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-review-revision.json",
+      "sha256": "c063bf764446e7d2bca1e8e47e3de8213d544319c528f73c378b0f9376e302dc",
+      "bytes": 1594
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-v1.py.gz",
+      "sha256": "e18858a88d0881a347126a53c665ce6774e6c34eacf4131a05576b4758cca464",
+      "bytes": 7165
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-review.py",
+      "sha256": "7c681fab45eaaaf3cd033fca311b53faa7488287a883199a5ca48a3822163261",
+      "bytes": 12571
+    }
+  ]
+}

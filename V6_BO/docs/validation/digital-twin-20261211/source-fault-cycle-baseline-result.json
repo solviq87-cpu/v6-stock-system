@@ -1,0 +1,2621 @@
+{
+  "schemaVersion": 1,
+  "runId": "baseline",
+  "classification": "one-seven-pass-synthetic-transport-original-consumer-method-group",
+  "sourceCommit": "1344938b2e37995aa253e7753a52552a081aab59",
+  "exitCode": 0,
+  "timedOut": false,
+  "elapsedSeconds": 24.244327399999747,
+  "rusage": {
+    "maxRssKiB": 46880,
+    "userSeconds": 0.187267,
+    "systemSeconds": 0.09036699999999999
+  },
+  "sourceBytesUnchanged": true,
+  "actual": {
+    "schemaVersion": 1,
+    "classification": "synthetic-injected-response-original-consumer-method-validation-not-provider-data-or-permission",
+    "nodeVersion": "v24.22.3",
+    "groupCount": 1,
+    "realMarketSamples": 0,
+    "sourceClock": 1739174400000,
+    "defaultTimeoutMs": 12000,
+    "phases": [
+      {
+        "id": 0,
+        "name": "primary-seed",
+        "startedNs": "22282416858582",
+        "endedNs": "22282451180669",
+        "virtualAtBefore": 1739174400000,
+        "virtualAtAfter": 1739174400000,
+        "response": {
+          "mode": "primary",
+          "sourceId": "main",
+          "provider": "dtl-synthetic-main",
+          "datasetId": "dtl-source-cycle-main-v1",
+          "updated": true,
+          "stale": false,
+          "canTrade": false,
+          "verifiedLive": false,
+          "cacheAgeMs": null,
+          "cacheAgeBasis": null,
+          "archiveEvidence": {
+            "archiveHash": "130e087a0b225a925cf1d426dddbd9a26e9f09d5867407f3e6b40ea32971d1b8",
+            "dataVersion": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+            "receivedAt": 1739174400000,
+            "availableAt": 1739174400000
+          },
+          "attempts": [
+            {
+              "id": "main",
+              "attempt": 1,
+              "ok": true,
+              "status": "verified-original-research-receipt",
+              "attemptedAt": 1739174400000,
+              "finishedAt": 1739174400000
+            }
+          ]
+        },
+        "injectedCalls": [
+          {
+            "phase": 0,
+            "id": "main",
+            "kind": "good",
+            "startedNs": "22282418809817",
+            "virtualAt": 1739174400000,
+            "signalProvided": true,
+            "endedNs": "22282418817048",
+            "status": 200,
+            "responseBytes": 9822,
+            "rawSha256": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255"
+          }
+        ],
+        "cacheBefore": {
+          "main": null,
+          "backup": null
+        },
+        "cacheAfter": {
+          "main": {
+            "sha256": "3db455e39f6852c0621ce411f988bdfff3f1317533e34d85d85b2923fa17b9e4",
+            "bytes": 5022,
+            "inode": 1866495,
+            "mode": 384,
+            "mtimeMs": 1739174400000
+          },
+          "backup": null
+        },
+        "archives": {
+          "main": {
+            "events": [
+              {
+                "hash": "130e087a0b225a925cf1d426dddbd9a26e9f09d5867407f3e6b40ea32971d1b8",
+                "recordedAt": 1739174400000,
+                "status": "admitted",
+                "dataVersion": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+                "rawEvidence": {
+                  "byteLength": 9822,
+                  "sha256": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255"
+                },
+                "receivedAt": 1739174400000,
+                "availableAt": 1739174400000,
+                "firstKnownAt": 1739174400000,
+                "provider": "dtl-synthetic-main",
+                "datasetId": "dtl-source-cycle-main-v1"
+              }
+            ],
+            "asOf": {
+              "status": "available-research-snapshot",
+              "archiveHash": "130e087a0b225a925cf1d426dddbd9a26e9f09d5867407f3e6b40ea32971d1b8",
+              "receivedAt": 1739174400000,
+              "availableAt": 1739174400000,
+              "dataVersion": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+              "canTrade": false,
+              "researchOnly": true
+            }
+          },
+          "backup": {
+            "events": [],
+            "asOf": {
+              "status": "not-created"
+            }
+          }
+        },
+        "governorBefore": {
+          "main": {
+            "state": {
+              "provider": "eastmoney",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": null,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 0,
+              "dispatched": 0,
+              "rejectedBeforeStart": 0,
+              "cooldownRejected": 0,
+              "unobservedDispatches": 0,
+              "businessSuccessObserved": false
+            }
+          },
+          "backup": {
+            "state": {
+              "provider": "tencent",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": null,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 0,
+              "dispatched": 0,
+              "rejectedBeforeStart": 0,
+              "cooldownRejected": 0,
+              "unobservedDispatches": 0,
+              "businessSuccessObserved": false
+            }
+          }
+        },
+        "governorAfter": {
+          "main": {
+            "state": {
+              "provider": "eastmoney",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": 1739174400000,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 1,
+              "dispatched": 1,
+              "rejectedBeforeStart": 0,
+              "cooldownRejected": 0,
+              "unobservedDispatches": 1,
+              "businessSuccessObserved": false
+            }
+          },
+          "backup": {
+            "state": {
+              "provider": "tencent",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": null,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 0,
+              "dispatched": 0,
+              "rejectedBeforeStart": 0,
+              "cooldownRejected": 0,
+              "unobservedDispatches": 0,
+              "businessSuccessObserved": false
+            }
+          }
+        },
+        "status": {
+          "mode": "primary",
+          "running": false,
+          "currentLiveCertified": false,
+          "dataNotInStatus": true
+        },
+        "expectedMode": "primary"
+      },
+      {
+        "id": 1,
+        "name": "backup-seed-after-primary-503",
+        "startedNs": "22282451583294",
+        "endedNs": "22282478325158",
+        "virtualAtBefore": 1739174401000,
+        "virtualAtAfter": 1739174401000,
+        "response": {
+          "mode": "fallback",
+          "sourceId": "backup",
+          "provider": "dtl-synthetic-backup",
+          "datasetId": "dtl-source-cycle-backup-v1",
+          "updated": true,
+          "stale": false,
+          "canTrade": false,
+          "verifiedLive": false,
+          "cacheAgeMs": null,
+          "cacheAgeBasis": null,
+          "archiveEvidence": {
+            "archiveHash": "899eff48169a004fc7547d7d54d5affe8249f7a79dc5ca5b89af26d5209d0a7a",
+            "dataVersion": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf",
+            "receivedAt": 1739174401000,
+            "availableAt": 1739174401000
+          },
+          "attempts": [
+            {
+              "id": "main",
+              "attempt": 1,
+              "ok": false,
+              "status": "adapter-unavailable",
+              "attemptedAt": 1739174401000,
+              "finishedAt": 1739174401000
+            },
+            {
+              "id": "backup",
+              "attempt": 1,
+              "ok": true,
+              "status": "verified-original-research-receipt",
+              "attemptedAt": 1739174401000,
+              "finishedAt": 1739174401000
+            }
+          ]
+        },
+        "injectedCalls": [
+          {
+            "phase": 1,
+            "id": "main",
+            "kind": "503",
+            "startedNs": "22282451958128",
+            "virtualAt": 1739174401000,
+            "signalProvided": true,
+            "endedNs": "22282451961193",
+            "status": 503,
+            "responseBytes": 9822,
+            "rawSha256": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255"
+          },
+          {
+            "phase": 1,
+            "id": "backup",
+            "kind": "good",
+            "startedNs": "22282452772102",
+            "virtualAt": 1739174401000,
+            "signalProvided": true,
+            "endedNs": "22282452775086",
+            "status": 200,
+            "responseBytes": 9828,
+            "rawSha256": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf"
+          }
+        ],
+        "cacheBefore": {
+          "main": {
+            "sha256": "3db455e39f6852c0621ce411f988bdfff3f1317533e34d85d85b2923fa17b9e4",
+            "bytes": 5022,
+            "inode": 1866495,
+            "mode": 384,
+            "mtimeMs": 1739174400000
+          },
+          "backup": null
+        },
+        "cacheAfter": {
+          "main": {
+            "sha256": "3db455e39f6852c0621ce411f988bdfff3f1317533e34d85d85b2923fa17b9e4",
+            "bytes": 5022,
+            "inode": 1866495,
+            "mode": 384,
+            "mtimeMs": 1739174400000
+          },
+          "backup": {
+            "sha256": "cc81ceb9314d631d6035accefbbb9ee67bccfc2b7651fd3b26a492a0574f0170",
+            "bytes": 5028,
+            "inode": 1866506,
+            "mode": 384,
+            "mtimeMs": 1739174401000
+          }
+        },
+        "archives": {
+          "main": {
+            "events": [
+              {
+                "hash": "130e087a0b225a925cf1d426dddbd9a26e9f09d5867407f3e6b40ea32971d1b8",
+                "recordedAt": 1739174400000,
+                "status": "admitted",
+                "dataVersion": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+                "rawEvidence": {
+                  "byteLength": 9822,
+                  "sha256": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255"
+                },
+                "receivedAt": 1739174400000,
+                "availableAt": 1739174400000,
+                "firstKnownAt": 1739174400000,
+                "provider": "dtl-synthetic-main",
+                "datasetId": "dtl-source-cycle-main-v1"
+              }
+            ],
+            "asOf": {
+              "status": "available-research-snapshot",
+              "archiveHash": "130e087a0b225a925cf1d426dddbd9a26e9f09d5867407f3e6b40ea32971d1b8",
+              "receivedAt": 1739174400000,
+              "availableAt": 1739174400000,
+              "dataVersion": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+              "canTrade": false,
+              "researchOnly": true
+            }
+          },
+          "backup": {
+            "events": [
+              {
+                "hash": "899eff48169a004fc7547d7d54d5affe8249f7a79dc5ca5b89af26d5209d0a7a",
+                "recordedAt": 1739174401000,
+                "status": "admitted",
+                "dataVersion": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf",
+                "rawEvidence": {
+                  "byteLength": 9828,
+                  "sha256": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf"
+                },
+                "receivedAt": 1739174401000,
+                "availableAt": 1739174401000,
+                "firstKnownAt": 1739174401000,
+                "provider": "dtl-synthetic-backup",
+                "datasetId": "dtl-source-cycle-backup-v1"
+              }
+            ],
+            "asOf": {
+              "status": "available-research-snapshot",
+              "archiveHash": "899eff48169a004fc7547d7d54d5affe8249f7a79dc5ca5b89af26d5209d0a7a",
+              "receivedAt": 1739174401000,
+              "availableAt": 1739174401000,
+              "dataVersion": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf",
+              "canTrade": false,
+              "researchOnly": true
+            }
+          }
+        },
+        "governorBefore": {
+          "main": {
+            "state": {
+              "provider": "eastmoney",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": 1739174400000,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 1,
+              "dispatched": 1,
+              "rejectedBeforeStart": 0,
+              "cooldownRejected": 0,
+              "unobservedDispatches": 1,
+              "businessSuccessObserved": false
+            }
+          },
+          "backup": {
+            "state": {
+              "provider": "tencent",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": null,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 0,
+              "dispatched": 0,
+              "rejectedBeforeStart": 0,
+              "cooldownRejected": 0,
+              "unobservedDispatches": 0,
+              "businessSuccessObserved": false
+            }
+          }
+        },
+        "governorAfter": {
+          "main": {
+            "state": {
+              "provider": "eastmoney",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": 1739174401000,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 2,
+              "dispatched": 2,
+              "rejectedBeforeStart": 0,
+              "cooldownRejected": 0,
+              "unobservedDispatches": 2,
+              "businessSuccessObserved": false
+            }
+          },
+          "backup": {
+            "state": {
+              "provider": "tencent",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": 1739174401000,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 1,
+              "dispatched": 1,
+              "rejectedBeforeStart": 0,
+              "cooldownRejected": 0,
+              "unobservedDispatches": 1,
+              "businessSuccessObserved": false
+            }
+          }
+        },
+        "status": {
+          "mode": "fallback",
+          "running": false,
+          "currentLiveCertified": false,
+          "dataNotInStatus": true
+        },
+        "expectedMode": "fallback"
+      },
+      {
+        "id": 2,
+        "name": "both-original-12s-timeouts",
+        "startedNs": "22282478582188",
+        "endedNs": "22306487845904",
+        "virtualAtBefore": 1739174402000,
+        "virtualAtAfter": 1739174402000,
+        "response": {
+          "mode": "cached-degraded",
+          "sourceId": "main",
+          "provider": "dtl-synthetic-main",
+          "datasetId": "dtl-source-cycle-main-v1",
+          "updated": false,
+          "stale": true,
+          "canTrade": false,
+          "verifiedLive": false,
+          "cacheAgeMs": 3000,
+          "cacheAgeBasis": "original-archived-receipt-bounded-by-local-and-source-times",
+          "archiveEvidence": {
+            "archiveHash": "130e087a0b225a925cf1d426dddbd9a26e9f09d5867407f3e6b40ea32971d1b8",
+            "dataVersion": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+            "receivedAt": 1739174400000,
+            "availableAt": 1739174400000
+          },
+          "attempts": [
+            {
+              "id": "main",
+              "attempt": 1,
+              "ok": false,
+              "status": "adapter-unavailable",
+              "attemptedAt": 1739174402000,
+              "finishedAt": 1739174402000
+            },
+            {
+              "id": "backup",
+              "attempt": 1,
+              "ok": false,
+              "status": "adapter-unavailable",
+              "attemptedAt": 1739174402000,
+              "finishedAt": 1739174402000
+            }
+          ]
+        },
+        "injectedCalls": [
+          {
+            "phase": 2,
+            "id": "main",
+            "kind": "timeout",
+            "startedNs": "22282479296073",
+            "virtualAt": 1739174402000,
+            "signalProvided": true,
+            "endedNs": "22294479444867",
+            "abortObserved": true,
+            "abortReason": "TimeoutError"
+          },
+          {
+            "phase": 2,
+            "id": "backup",
+            "kind": "timeout",
+            "startedNs": "22294480291499",
+            "virtualAt": 1739174402000,
+            "signalProvided": true,
+            "endedNs": "22306480439450",
+            "abortObserved": true,
+            "abortReason": "TimeoutError"
+          }
+        ],
+        "cacheBefore": {
+          "main": {
+            "sha256": "3db455e39f6852c0621ce411f988bdfff3f1317533e34d85d85b2923fa17b9e4",
+            "bytes": 5022,
+            "inode": 1866495,
+            "mode": 384,
+            "mtimeMs": 1739174400000
+          },
+          "backup": {
+            "sha256": "cc81ceb9314d631d6035accefbbb9ee67bccfc2b7651fd3b26a492a0574f0170",
+            "bytes": 5028,
+            "inode": 1866506,
+            "mode": 384,
+            "mtimeMs": 1739174401000
+          }
+        },
+        "cacheAfter": {
+          "main": {
+            "sha256": "3db455e39f6852c0621ce411f988bdfff3f1317533e34d85d85b2923fa17b9e4",
+            "bytes": 5022,
+            "inode": 1866495,
+            "mode": 384,
+            "mtimeMs": 1739174400000
+          },
+          "backup": {
+            "sha256": "cc81ceb9314d631d6035accefbbb9ee67bccfc2b7651fd3b26a492a0574f0170",
+            "bytes": 5028,
+            "inode": 1866506,
+            "mode": 384,
+            "mtimeMs": 1739174401000
+          }
+        },
+        "archives": {
+          "main": {
+            "events": [
+              {
+                "hash": "130e087a0b225a925cf1d426dddbd9a26e9f09d5867407f3e6b40ea32971d1b8",
+                "recordedAt": 1739174400000,
+                "status": "admitted",
+                "dataVersion": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+                "rawEvidence": {
+                  "byteLength": 9822,
+                  "sha256": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255"
+                },
+                "receivedAt": 1739174400000,
+                "availableAt": 1739174400000,
+                "firstKnownAt": 1739174400000,
+                "provider": "dtl-synthetic-main",
+                "datasetId": "dtl-source-cycle-main-v1"
+              }
+            ],
+            "asOf": {
+              "status": "available-research-snapshot",
+              "archiveHash": "130e087a0b225a925cf1d426dddbd9a26e9f09d5867407f3e6b40ea32971d1b8",
+              "receivedAt": 1739174400000,
+              "availableAt": 1739174400000,
+              "dataVersion": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+              "canTrade": false,
+              "researchOnly": true
+            }
+          },
+          "backup": {
+            "events": [
+              {
+                "hash": "899eff48169a004fc7547d7d54d5affe8249f7a79dc5ca5b89af26d5209d0a7a",
+                "recordedAt": 1739174401000,
+                "status": "admitted",
+                "dataVersion": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf",
+                "rawEvidence": {
+                  "byteLength": 9828,
+                  "sha256": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf"
+                },
+                "receivedAt": 1739174401000,
+                "availableAt": 1739174401000,
+                "firstKnownAt": 1739174401000,
+                "provider": "dtl-synthetic-backup",
+                "datasetId": "dtl-source-cycle-backup-v1"
+              }
+            ],
+            "asOf": {
+              "status": "available-research-snapshot",
+              "archiveHash": "899eff48169a004fc7547d7d54d5affe8249f7a79dc5ca5b89af26d5209d0a7a",
+              "receivedAt": 1739174401000,
+              "availableAt": 1739174401000,
+              "dataVersion": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf",
+              "canTrade": false,
+              "researchOnly": true
+            }
+          }
+        },
+        "governorBefore": {
+          "main": {
+            "state": {
+              "provider": "eastmoney",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": 1739174401000,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 2,
+              "dispatched": 2,
+              "rejectedBeforeStart": 0,
+              "cooldownRejected": 0,
+              "unobservedDispatches": 2,
+              "businessSuccessObserved": false
+            }
+          },
+          "backup": {
+            "state": {
+              "provider": "tencent",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": 1739174401000,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 1,
+              "dispatched": 1,
+              "rejectedBeforeStart": 0,
+              "cooldownRejected": 0,
+              "unobservedDispatches": 1,
+              "businessSuccessObserved": false
+            }
+          }
+        },
+        "governorAfter": {
+          "main": {
+            "state": {
+              "provider": "eastmoney",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": 1739174402000,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 3,
+              "dispatched": 3,
+              "rejectedBeforeStart": 0,
+              "cooldownRejected": 0,
+              "unobservedDispatches": 3,
+              "businessSuccessObserved": false
+            }
+          },
+          "backup": {
+            "state": {
+              "provider": "tencent",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": 1739174402000,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 2,
+              "dispatched": 2,
+              "rejectedBeforeStart": 0,
+              "cooldownRejected": 0,
+              "unobservedDispatches": 2,
+              "businessSuccessObserved": false
+            }
+          }
+        },
+        "status": {
+          "mode": "cached-degraded",
+          "running": false,
+          "currentLiveCertified": false,
+          "dataNotInStatus": true
+        },
+        "expectedMode": "cached-degraded"
+      },
+      {
+        "id": 3,
+        "name": "both-supplier-429",
+        "startedNs": "22306488154591",
+        "endedNs": "22306498329077",
+        "virtualAtBefore": 1739174403000,
+        "virtualAtAfter": 1739174403000,
+        "response": {
+          "mode": "cached-degraded",
+          "sourceId": "main",
+          "provider": "dtl-synthetic-main",
+          "datasetId": "dtl-source-cycle-main-v1",
+          "updated": false,
+          "stale": true,
+          "canTrade": false,
+          "verifiedLive": false,
+          "cacheAgeMs": 4000,
+          "cacheAgeBasis": "original-archived-receipt-bounded-by-local-and-source-times",
+          "archiveEvidence": {
+            "archiveHash": "130e087a0b225a925cf1d426dddbd9a26e9f09d5867407f3e6b40ea32971d1b8",
+            "dataVersion": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+            "receivedAt": 1739174400000,
+            "availableAt": 1739174400000
+          },
+          "attempts": [
+            {
+              "id": "main",
+              "attempt": 1,
+              "ok": false,
+              "status": "restricted",
+              "attemptedAt": 1739174403000,
+              "finishedAt": 1739174403000,
+              "httpStatus": 429,
+              "resumeAt": 1739174463000
+            },
+            {
+              "id": "backup",
+              "attempt": 1,
+              "ok": false,
+              "status": "restricted",
+              "attemptedAt": 1739174403000,
+              "finishedAt": 1739174403000,
+              "httpStatus": 429,
+              "resumeAt": 1739174463000
+            }
+          ]
+        },
+        "injectedCalls": [
+          {
+            "phase": 3,
+            "id": "main",
+            "kind": "429",
+            "startedNs": "22306488512450",
+            "virtualAt": 1739174403000,
+            "signalProvided": true,
+            "endedNs": "22306488515925",
+            "status": 429,
+            "responseBytes": 9822,
+            "rawSha256": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255"
+          },
+          {
+            "phase": 3,
+            "id": "backup",
+            "kind": "429",
+            "startedNs": "22306491804318",
+            "virtualAt": 1739174403000,
+            "signalProvided": true,
+            "endedNs": "22306491806442",
+            "status": 429,
+            "responseBytes": 9828,
+            "rawSha256": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf"
+          }
+        ],
+        "cacheBefore": {
+          "main": {
+            "sha256": "3db455e39f6852c0621ce411f988bdfff3f1317533e34d85d85b2923fa17b9e4",
+            "bytes": 5022,
+            "inode": 1866495,
+            "mode": 384,
+            "mtimeMs": 1739174400000
+          },
+          "backup": {
+            "sha256": "cc81ceb9314d631d6035accefbbb9ee67bccfc2b7651fd3b26a492a0574f0170",
+            "bytes": 5028,
+            "inode": 1866506,
+            "mode": 384,
+            "mtimeMs": 1739174401000
+          }
+        },
+        "cacheAfter": {
+          "main": {
+            "sha256": "3db455e39f6852c0621ce411f988bdfff3f1317533e34d85d85b2923fa17b9e4",
+            "bytes": 5022,
+            "inode": 1866495,
+            "mode": 384,
+            "mtimeMs": 1739174400000
+          },
+          "backup": {
+            "sha256": "cc81ceb9314d631d6035accefbbb9ee67bccfc2b7651fd3b26a492a0574f0170",
+            "bytes": 5028,
+            "inode": 1866506,
+            "mode": 384,
+            "mtimeMs": 1739174401000
+          }
+        },
+        "archives": {
+          "main": {
+            "events": [
+              {
+                "hash": "130e087a0b225a925cf1d426dddbd9a26e9f09d5867407f3e6b40ea32971d1b8",
+                "recordedAt": 1739174400000,
+                "status": "admitted",
+                "dataVersion": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+                "rawEvidence": {
+                  "byteLength": 9822,
+                  "sha256": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255"
+                },
+                "receivedAt": 1739174400000,
+                "availableAt": 1739174400000,
+                "firstKnownAt": 1739174400000,
+                "provider": "dtl-synthetic-main",
+                "datasetId": "dtl-source-cycle-main-v1"
+              }
+            ],
+            "asOf": {
+              "status": "available-research-snapshot",
+              "archiveHash": "130e087a0b225a925cf1d426dddbd9a26e9f09d5867407f3e6b40ea32971d1b8",
+              "receivedAt": 1739174400000,
+              "availableAt": 1739174400000,
+              "dataVersion": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+              "canTrade": false,
+              "researchOnly": true
+            }
+          },
+          "backup": {
+            "events": [
+              {
+                "hash": "899eff48169a004fc7547d7d54d5affe8249f7a79dc5ca5b89af26d5209d0a7a",
+                "recordedAt": 1739174401000,
+                "status": "admitted",
+                "dataVersion": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf",
+                "rawEvidence": {
+                  "byteLength": 9828,
+                  "sha256": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf"
+                },
+                "receivedAt": 1739174401000,
+                "availableAt": 1739174401000,
+                "firstKnownAt": 1739174401000,
+                "provider": "dtl-synthetic-backup",
+                "datasetId": "dtl-source-cycle-backup-v1"
+              }
+            ],
+            "asOf": {
+              "status": "available-research-snapshot",
+              "archiveHash": "899eff48169a004fc7547d7d54d5affe8249f7a79dc5ca5b89af26d5209d0a7a",
+              "receivedAt": 1739174401000,
+              "availableAt": 1739174401000,
+              "dataVersion": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf",
+              "canTrade": false,
+              "researchOnly": true
+            }
+          }
+        },
+        "governorBefore": {
+          "main": {
+            "state": {
+              "provider": "eastmoney",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": 1739174402000,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 3,
+              "dispatched": 3,
+              "rejectedBeforeStart": 0,
+              "cooldownRejected": 0,
+              "unobservedDispatches": 3,
+              "businessSuccessObserved": false
+            }
+          },
+          "backup": {
+            "state": {
+              "provider": "tencent",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": 1739174402000,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 2,
+              "dispatched": 2,
+              "rejectedBeforeStart": 0,
+              "cooldownRejected": 0,
+              "unobservedDispatches": 2,
+              "businessSuccessObserved": false
+            }
+          }
+        },
+        "governorAfter": {
+          "main": {
+            "state": {
+              "provider": "eastmoney",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 1739174463000,
+              "cooldownLeftMs": 60000,
+              "restrictionStatus": 429,
+              "restrictionOrigin": "provider-response",
+              "responses403": 0,
+              "responses429": 1,
+              "lastStartAt": 1739174403000,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 4,
+              "dispatched": 4,
+              "rejectedBeforeStart": 0,
+              "cooldownRejected": 0,
+              "unobservedDispatches": 4,
+              "businessSuccessObserved": false
+            }
+          },
+          "backup": {
+            "state": {
+              "provider": "tencent",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 1739174463000,
+              "cooldownLeftMs": 60000,
+              "restrictionStatus": 429,
+              "restrictionOrigin": "provider-response",
+              "responses403": 0,
+              "responses429": 1,
+              "lastStartAt": 1739174403000,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 3,
+              "dispatched": 3,
+              "rejectedBeforeStart": 0,
+              "cooldownRejected": 0,
+              "unobservedDispatches": 3,
+              "businessSuccessObserved": false
+            }
+          }
+        },
+        "status": {
+          "mode": "cached-degraded",
+          "running": false,
+          "currentLiveCertified": false,
+          "dataNotInStatus": true
+        },
+        "expectedMode": "cached-degraded"
+      },
+      {
+        "id": 4,
+        "name": "both-cooldowns-block-transport",
+        "startedNs": "22306498880763",
+        "endedNs": "22306507785618",
+        "virtualAtBefore": 1739174404000,
+        "virtualAtAfter": 1739174404000,
+        "response": {
+          "mode": "cached-degraded",
+          "sourceId": "main",
+          "provider": "dtl-synthetic-main",
+          "datasetId": "dtl-source-cycle-main-v1",
+          "updated": false,
+          "stale": true,
+          "canTrade": false,
+          "verifiedLive": false,
+          "cacheAgeMs": 5000,
+          "cacheAgeBasis": "original-archived-receipt-bounded-by-local-and-source-times",
+          "archiveEvidence": {
+            "archiveHash": "130e087a0b225a925cf1d426dddbd9a26e9f09d5867407f3e6b40ea32971d1b8",
+            "dataVersion": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+            "receivedAt": 1739174400000,
+            "availableAt": 1739174400000
+          },
+          "attempts": [
+            {
+              "id": "main",
+              "attempt": 1,
+              "ok": false,
+              "status": "restricted",
+              "attemptedAt": 1739174404000,
+              "finishedAt": 1739174404000,
+              "httpStatus": 429,
+              "resumeAt": 1739174463000
+            },
+            {
+              "id": "backup",
+              "attempt": 1,
+              "ok": false,
+              "status": "restricted",
+              "attemptedAt": 1739174404000,
+              "finishedAt": 1739174404000,
+              "httpStatus": 429,
+              "resumeAt": 1739174463000
+            }
+          ]
+        },
+        "injectedCalls": [],
+        "cacheBefore": {
+          "main": {
+            "sha256": "3db455e39f6852c0621ce411f988bdfff3f1317533e34d85d85b2923fa17b9e4",
+            "bytes": 5022,
+            "inode": 1866495,
+            "mode": 384,
+            "mtimeMs": 1739174400000
+          },
+          "backup": {
+            "sha256": "cc81ceb9314d631d6035accefbbb9ee67bccfc2b7651fd3b26a492a0574f0170",
+            "bytes": 5028,
+            "inode": 1866506,
+            "mode": 384,
+            "mtimeMs": 1739174401000
+          }
+        },
+        "cacheAfter": {
+          "main": {
+            "sha256": "3db455e39f6852c0621ce411f988bdfff3f1317533e34d85d85b2923fa17b9e4",
+            "bytes": 5022,
+            "inode": 1866495,
+            "mode": 384,
+            "mtimeMs": 1739174400000
+          },
+          "backup": {
+            "sha256": "cc81ceb9314d631d6035accefbbb9ee67bccfc2b7651fd3b26a492a0574f0170",
+            "bytes": 5028,
+            "inode": 1866506,
+            "mode": 384,
+            "mtimeMs": 1739174401000
+          }
+        },
+        "archives": {
+          "main": {
+            "events": [
+              {
+                "hash": "130e087a0b225a925cf1d426dddbd9a26e9f09d5867407f3e6b40ea32971d1b8",
+                "recordedAt": 1739174400000,
+                "status": "admitted",
+                "dataVersion": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+                "rawEvidence": {
+                  "byteLength": 9822,
+                  "sha256": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255"
+                },
+                "receivedAt": 1739174400000,
+                "availableAt": 1739174400000,
+                "firstKnownAt": 1739174400000,
+                "provider": "dtl-synthetic-main",
+                "datasetId": "dtl-source-cycle-main-v1"
+              }
+            ],
+            "asOf": {
+              "status": "available-research-snapshot",
+              "archiveHash": "130e087a0b225a925cf1d426dddbd9a26e9f09d5867407f3e6b40ea32971d1b8",
+              "receivedAt": 1739174400000,
+              "availableAt": 1739174400000,
+              "dataVersion": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+              "canTrade": false,
+              "researchOnly": true
+            }
+          },
+          "backup": {
+            "events": [
+              {
+                "hash": "899eff48169a004fc7547d7d54d5affe8249f7a79dc5ca5b89af26d5209d0a7a",
+                "recordedAt": 1739174401000,
+                "status": "admitted",
+                "dataVersion": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf",
+                "rawEvidence": {
+                  "byteLength": 9828,
+                  "sha256": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf"
+                },
+                "receivedAt": 1739174401000,
+                "availableAt": 1739174401000,
+                "firstKnownAt": 1739174401000,
+                "provider": "dtl-synthetic-backup",
+                "datasetId": "dtl-source-cycle-backup-v1"
+              }
+            ],
+            "asOf": {
+              "status": "available-research-snapshot",
+              "archiveHash": "899eff48169a004fc7547d7d54d5affe8249f7a79dc5ca5b89af26d5209d0a7a",
+              "receivedAt": 1739174401000,
+              "availableAt": 1739174401000,
+              "dataVersion": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf",
+              "canTrade": false,
+              "researchOnly": true
+            }
+          }
+        },
+        "governorBefore": {
+          "main": {
+            "state": {
+              "provider": "eastmoney",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 1739174463000,
+              "cooldownLeftMs": 59000,
+              "restrictionStatus": 429,
+              "restrictionOrigin": "provider-response",
+              "responses403": 0,
+              "responses429": 1,
+              "lastStartAt": 1739174403000,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 4,
+              "dispatched": 4,
+              "rejectedBeforeStart": 0,
+              "cooldownRejected": 0,
+              "unobservedDispatches": 4,
+              "businessSuccessObserved": false
+            }
+          },
+          "backup": {
+            "state": {
+              "provider": "tencent",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 1739174463000,
+              "cooldownLeftMs": 59000,
+              "restrictionStatus": 429,
+              "restrictionOrigin": "provider-response",
+              "responses403": 0,
+              "responses429": 1,
+              "lastStartAt": 1739174403000,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 3,
+              "dispatched": 3,
+              "rejectedBeforeStart": 0,
+              "cooldownRejected": 0,
+              "unobservedDispatches": 3,
+              "businessSuccessObserved": false
+            }
+          }
+        },
+        "governorAfter": {
+          "main": {
+            "state": {
+              "provider": "eastmoney",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 1739174463000,
+              "cooldownLeftMs": 59000,
+              "restrictionStatus": 429,
+              "restrictionOrigin": "provider-response",
+              "responses403": 0,
+              "responses429": 1,
+              "lastStartAt": 1739174403000,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 5,
+              "dispatched": 4,
+              "rejectedBeforeStart": 1,
+              "cooldownRejected": 1,
+              "unobservedDispatches": 4,
+              "businessSuccessObserved": false
+            }
+          },
+          "backup": {
+            "state": {
+              "provider": "tencent",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 1739174463000,
+              "cooldownLeftMs": 59000,
+              "restrictionStatus": 429,
+              "restrictionOrigin": "provider-response",
+              "responses403": 0,
+              "responses429": 1,
+              "lastStartAt": 1739174403000,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 4,
+              "dispatched": 3,
+              "rejectedBeforeStart": 1,
+              "cooldownRejected": 1,
+              "unobservedDispatches": 3,
+              "businessSuccessObserved": false
+            }
+          }
+        },
+        "status": {
+          "mode": "cached-degraded",
+          "running": false,
+          "currentLiveCertified": false,
+          "dataNotInStatus": true
+        },
+        "expectedMode": "cached-degraded"
+      },
+      {
+        "id": 5,
+        "name": "expired-cooldown-but-both-invalid-bytes",
+        "startedNs": "22306508268542",
+        "endedNs": "22306536095021",
+        "virtualAtBefore": 1739174463000,
+        "virtualAtAfter": 1739174463000,
+        "response": {
+          "mode": "cached-degraded",
+          "sourceId": "main",
+          "provider": "dtl-synthetic-main",
+          "datasetId": "dtl-source-cycle-main-v1",
+          "updated": false,
+          "stale": true,
+          "canTrade": false,
+          "verifiedLive": false,
+          "cacheAgeMs": 64000,
+          "cacheAgeBasis": "original-archived-receipt-bounded-by-local-and-source-times",
+          "archiveEvidence": {
+            "archiveHash": "130e087a0b225a925cf1d426dddbd9a26e9f09d5867407f3e6b40ea32971d1b8",
+            "dataVersion": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+            "receivedAt": 1739174400000,
+            "availableAt": 1739174400000
+          },
+          "attempts": [
+            {
+              "id": "main",
+              "attempt": 1,
+              "ok": false,
+              "status": "adapter-unavailable",
+              "attemptedAt": 1739174463000,
+              "finishedAt": 1739174463000
+            },
+            {
+              "id": "backup",
+              "attempt": 1,
+              "ok": false,
+              "status": "adapter-unavailable",
+              "attemptedAt": 1739174463000,
+              "finishedAt": 1739174463000
+            }
+          ]
+        },
+        "injectedCalls": [
+          {
+            "phase": 5,
+            "id": "main",
+            "kind": "bad-json",
+            "startedNs": "22306508802622",
+            "virtualAt": 1739174463000,
+            "signalProvided": true,
+            "endedNs": "22306508811445",
+            "status": 200,
+            "responseBytes": 31,
+            "rawSha256": "84693df264db88fe30b312494997ccdb86097accf570a399a68b8a4fbb09f558"
+          },
+          {
+            "phase": 5,
+            "id": "backup",
+            "kind": "wrong-provider",
+            "startedNs": "22306519701240",
+            "virtualAt": 1739174463000,
+            "signalProvided": true,
+            "endedNs": "22306519862078",
+            "status": 200,
+            "responseBytes": 5038,
+            "rawSha256": "1bd639ed435f6cfb3e0991248c90a34ff4854464f1b158d8a7d9e53fa7776dcc"
+          }
+        ],
+        "cacheBefore": {
+          "main": {
+            "sha256": "3db455e39f6852c0621ce411f988bdfff3f1317533e34d85d85b2923fa17b9e4",
+            "bytes": 5022,
+            "inode": 1866495,
+            "mode": 384,
+            "mtimeMs": 1739174400000
+          },
+          "backup": {
+            "sha256": "cc81ceb9314d631d6035accefbbb9ee67bccfc2b7651fd3b26a492a0574f0170",
+            "bytes": 5028,
+            "inode": 1866506,
+            "mode": 384,
+            "mtimeMs": 1739174401000
+          }
+        },
+        "cacheAfter": {
+          "main": {
+            "sha256": "3db455e39f6852c0621ce411f988bdfff3f1317533e34d85d85b2923fa17b9e4",
+            "bytes": 5022,
+            "inode": 1866495,
+            "mode": 384,
+            "mtimeMs": 1739174400000
+          },
+          "backup": {
+            "sha256": "cc81ceb9314d631d6035accefbbb9ee67bccfc2b7651fd3b26a492a0574f0170",
+            "bytes": 5028,
+            "inode": 1866506,
+            "mode": 384,
+            "mtimeMs": 1739174401000
+          }
+        },
+        "archives": {
+          "main": {
+            "events": [
+              {
+                "hash": "130e087a0b225a925cf1d426dddbd9a26e9f09d5867407f3e6b40ea32971d1b8",
+                "recordedAt": 1739174400000,
+                "status": "admitted",
+                "dataVersion": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+                "rawEvidence": {
+                  "byteLength": 9822,
+                  "sha256": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255"
+                },
+                "receivedAt": 1739174400000,
+                "availableAt": 1739174400000,
+                "firstKnownAt": 1739174400000,
+                "provider": "dtl-synthetic-main",
+                "datasetId": "dtl-source-cycle-main-v1"
+              },
+              {
+                "hash": "7452e0c653298b3e11f264c9f07b803261eb4eaf6cd3cd806f2303b789778672",
+                "recordedAt": 1739174463000,
+                "status": "quarantined",
+                "dataVersion": "84693df264db88fe30b312494997ccdb86097accf570a399a68b8a4fbb09f558",
+                "rawEvidence": {
+                  "byteLength": 31,
+                  "sha256": "84693df264db88fe30b312494997ccdb86097accf570a399a68b8a4fbb09f558"
+                },
+                "receivedAt": 1739174463000,
+                "availableAt": 1739174463000,
+                "firstKnownAt": 1739174463000,
+                "provider": "dtl-synthetic-main",
+                "datasetId": "dtl-source-cycle-main-v1"
+              }
+            ],
+            "asOf": {
+              "status": "available-research-snapshot",
+              "archiveHash": "130e087a0b225a925cf1d426dddbd9a26e9f09d5867407f3e6b40ea32971d1b8",
+              "receivedAt": 1739174400000,
+              "availableAt": 1739174400000,
+              "dataVersion": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+              "canTrade": false,
+              "researchOnly": true
+            }
+          },
+          "backup": {
+            "events": [
+              {
+                "hash": "899eff48169a004fc7547d7d54d5affe8249f7a79dc5ca5b89af26d5209d0a7a",
+                "recordedAt": 1739174401000,
+                "status": "admitted",
+                "dataVersion": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf",
+                "rawEvidence": {
+                  "byteLength": 9828,
+                  "sha256": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf"
+                },
+                "receivedAt": 1739174401000,
+                "availableAt": 1739174401000,
+                "firstKnownAt": 1739174401000,
+                "provider": "dtl-synthetic-backup",
+                "datasetId": "dtl-source-cycle-backup-v1"
+              },
+              {
+                "hash": "c75025ca72062a5e0f33c280cea248753be375765a8f2cf5074cd9a3bbbb93dc",
+                "recordedAt": 1739174463000,
+                "status": "quarantined",
+                "dataVersion": "1bd639ed435f6cfb3e0991248c90a34ff4854464f1b158d8a7d9e53fa7776dcc",
+                "rawEvidence": {
+                  "byteLength": 5038,
+                  "sha256": "1bd639ed435f6cfb3e0991248c90a34ff4854464f1b158d8a7d9e53fa7776dcc"
+                },
+                "receivedAt": 1739174463000,
+                "availableAt": 1739174463000,
+                "firstKnownAt": 1739174463000,
+                "provider": "dtl-synthetic-backup",
+                "datasetId": "dtl-source-cycle-backup-v1"
+              }
+            ],
+            "asOf": {
+              "status": "available-research-snapshot",
+              "archiveHash": "899eff48169a004fc7547d7d54d5affe8249f7a79dc5ca5b89af26d5209d0a7a",
+              "receivedAt": 1739174401000,
+              "availableAt": 1739174401000,
+              "dataVersion": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf",
+              "canTrade": false,
+              "researchOnly": true
+            }
+          }
+        },
+        "governorBefore": {
+          "main": {
+            "state": {
+              "provider": "eastmoney",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 1739174463000,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": 429,
+              "restrictionOrigin": "provider-response",
+              "responses403": 0,
+              "responses429": 1,
+              "lastStartAt": 1739174403000,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 5,
+              "dispatched": 4,
+              "rejectedBeforeStart": 1,
+              "cooldownRejected": 1,
+              "unobservedDispatches": 4,
+              "businessSuccessObserved": false
+            }
+          },
+          "backup": {
+            "state": {
+              "provider": "tencent",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 1739174463000,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": 429,
+              "restrictionOrigin": "provider-response",
+              "responses403": 0,
+              "responses429": 1,
+              "lastStartAt": 1739174403000,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 4,
+              "dispatched": 3,
+              "rejectedBeforeStart": 1,
+              "cooldownRejected": 1,
+              "unobservedDispatches": 3,
+              "businessSuccessObserved": false
+            }
+          }
+        },
+        "governorAfter": {
+          "main": {
+            "state": {
+              "provider": "eastmoney",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 1739174463000,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": 429,
+              "restrictionOrigin": "provider-response",
+              "responses403": 0,
+              "responses429": 1,
+              "lastStartAt": 1739174463000,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 6,
+              "dispatched": 5,
+              "rejectedBeforeStart": 1,
+              "cooldownRejected": 1,
+              "unobservedDispatches": 5,
+              "businessSuccessObserved": false
+            }
+          },
+          "backup": {
+            "state": {
+              "provider": "tencent",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 1739174463000,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": 429,
+              "restrictionOrigin": "provider-response",
+              "responses403": 0,
+              "responses429": 1,
+              "lastStartAt": 1739174463000,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 5,
+              "dispatched": 4,
+              "rejectedBeforeStart": 1,
+              "cooldownRejected": 1,
+              "unobservedDispatches": 4,
+              "businessSuccessObserved": false
+            }
+          }
+        },
+        "status": {
+          "mode": "cached-degraded",
+          "running": false,
+          "currentLiveCertified": false,
+          "dataNotInStatus": true
+        },
+        "expectedMode": "cached-degraded"
+      },
+      {
+        "id": 6,
+        "name": "valid-primary-recovery",
+        "startedNs": "22306536435033",
+        "endedNs": "22306555093739",
+        "virtualAtBefore": 1739174464000,
+        "virtualAtAfter": 1739174464000,
+        "response": {
+          "mode": "primary",
+          "sourceId": "main",
+          "provider": "dtl-synthetic-main",
+          "datasetId": "dtl-source-cycle-main-v1",
+          "updated": false,
+          "stale": false,
+          "canTrade": false,
+          "verifiedLive": false,
+          "cacheAgeMs": null,
+          "cacheAgeBasis": null,
+          "archiveEvidence": {
+            "archiveHash": "5686403d87c65e93adee11899fb084db365c487efb9d5127f97aa71924feb0d0",
+            "dataVersion": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+            "receivedAt": 1739174464000,
+            "availableAt": 1739174464000
+          },
+          "attempts": [
+            {
+              "id": "main",
+              "attempt": 1,
+              "ok": true,
+              "status": "verified-original-research-receipt",
+              "attemptedAt": 1739174464000,
+              "finishedAt": 1739174464000
+            }
+          ]
+        },
+        "injectedCalls": [
+          {
+            "phase": 6,
+            "id": "main",
+            "kind": "good",
+            "startedNs": "22306536945478",
+            "virtualAt": 1739174464000,
+            "signalProvided": true,
+            "endedNs": "22306536948613",
+            "status": 200,
+            "responseBytes": 9822,
+            "rawSha256": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255"
+          }
+        ],
+        "cacheBefore": {
+          "main": {
+            "sha256": "3db455e39f6852c0621ce411f988bdfff3f1317533e34d85d85b2923fa17b9e4",
+            "bytes": 5022,
+            "inode": 1866495,
+            "mode": 384,
+            "mtimeMs": 1739174400000
+          },
+          "backup": {
+            "sha256": "cc81ceb9314d631d6035accefbbb9ee67bccfc2b7651fd3b26a492a0574f0170",
+            "bytes": 5028,
+            "inode": 1866506,
+            "mode": 384,
+            "mtimeMs": 1739174401000
+          }
+        },
+        "cacheAfter": {
+          "main": {
+            "sha256": "3db455e39f6852c0621ce411f988bdfff3f1317533e34d85d85b2923fa17b9e4",
+            "bytes": 5022,
+            "inode": 1866495,
+            "mode": 384,
+            "mtimeMs": 1739174400000
+          },
+          "backup": {
+            "sha256": "cc81ceb9314d631d6035accefbbb9ee67bccfc2b7651fd3b26a492a0574f0170",
+            "bytes": 5028,
+            "inode": 1866506,
+            "mode": 384,
+            "mtimeMs": 1739174401000
+          }
+        },
+        "archives": {
+          "main": {
+            "events": [
+              {
+                "hash": "130e087a0b225a925cf1d426dddbd9a26e9f09d5867407f3e6b40ea32971d1b8",
+                "recordedAt": 1739174400000,
+                "status": "admitted",
+                "dataVersion": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+                "rawEvidence": {
+                  "byteLength": 9822,
+                  "sha256": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255"
+                },
+                "receivedAt": 1739174400000,
+                "availableAt": 1739174400000,
+                "firstKnownAt": 1739174400000,
+                "provider": "dtl-synthetic-main",
+                "datasetId": "dtl-source-cycle-main-v1"
+              },
+              {
+                "hash": "7452e0c653298b3e11f264c9f07b803261eb4eaf6cd3cd806f2303b789778672",
+                "recordedAt": 1739174463000,
+                "status": "quarantined",
+                "dataVersion": "84693df264db88fe30b312494997ccdb86097accf570a399a68b8a4fbb09f558",
+                "rawEvidence": {
+                  "byteLength": 31,
+                  "sha256": "84693df264db88fe30b312494997ccdb86097accf570a399a68b8a4fbb09f558"
+                },
+                "receivedAt": 1739174463000,
+                "availableAt": 1739174463000,
+                "firstKnownAt": 1739174463000,
+                "provider": "dtl-synthetic-main",
+                "datasetId": "dtl-source-cycle-main-v1"
+              },
+              {
+                "hash": "5686403d87c65e93adee11899fb084db365c487efb9d5127f97aa71924feb0d0",
+                "recordedAt": 1739174464000,
+                "status": "admitted",
+                "dataVersion": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+                "rawEvidence": {
+                  "byteLength": 9822,
+                  "sha256": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255"
+                },
+                "receivedAt": 1739174464000,
+                "availableAt": 1739174464000,
+                "firstKnownAt": 1739174400000,
+                "provider": "dtl-synthetic-main",
+                "datasetId": "dtl-source-cycle-main-v1"
+              }
+            ],
+            "asOf": {
+              "status": "available-research-snapshot",
+              "archiveHash": "5686403d87c65e93adee11899fb084db365c487efb9d5127f97aa71924feb0d0",
+              "receivedAt": 1739174464000,
+              "availableAt": 1739174464000,
+              "dataVersion": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+              "canTrade": false,
+              "researchOnly": true
+            }
+          },
+          "backup": {
+            "events": [
+              {
+                "hash": "899eff48169a004fc7547d7d54d5affe8249f7a79dc5ca5b89af26d5209d0a7a",
+                "recordedAt": 1739174401000,
+                "status": "admitted",
+                "dataVersion": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf",
+                "rawEvidence": {
+                  "byteLength": 9828,
+                  "sha256": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf"
+                },
+                "receivedAt": 1739174401000,
+                "availableAt": 1739174401000,
+                "firstKnownAt": 1739174401000,
+                "provider": "dtl-synthetic-backup",
+                "datasetId": "dtl-source-cycle-backup-v1"
+              },
+              {
+                "hash": "c75025ca72062a5e0f33c280cea248753be375765a8f2cf5074cd9a3bbbb93dc",
+                "recordedAt": 1739174463000,
+                "status": "quarantined",
+                "dataVersion": "1bd639ed435f6cfb3e0991248c90a34ff4854464f1b158d8a7d9e53fa7776dcc",
+                "rawEvidence": {
+                  "byteLength": 5038,
+                  "sha256": "1bd639ed435f6cfb3e0991248c90a34ff4854464f1b158d8a7d9e53fa7776dcc"
+                },
+                "receivedAt": 1739174463000,
+                "availableAt": 1739174463000,
+                "firstKnownAt": 1739174463000,
+                "provider": "dtl-synthetic-backup",
+                "datasetId": "dtl-source-cycle-backup-v1"
+              }
+            ],
+            "asOf": {
+              "status": "available-research-snapshot",
+              "archiveHash": "899eff48169a004fc7547d7d54d5affe8249f7a79dc5ca5b89af26d5209d0a7a",
+              "receivedAt": 1739174401000,
+              "availableAt": 1739174401000,
+              "dataVersion": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf",
+              "canTrade": false,
+              "researchOnly": true
+            }
+          }
+        },
+        "governorBefore": {
+          "main": {
+            "state": {
+              "provider": "eastmoney",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 1739174463000,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": 429,
+              "restrictionOrigin": "provider-response",
+              "responses403": 0,
+              "responses429": 1,
+              "lastStartAt": 1739174463000,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 6,
+              "dispatched": 5,
+              "rejectedBeforeStart": 1,
+              "cooldownRejected": 1,
+              "unobservedDispatches": 5,
+              "businessSuccessObserved": false
+            }
+          },
+          "backup": {
+            "state": {
+              "provider": "tencent",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 1739174463000,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": 429,
+              "restrictionOrigin": "provider-response",
+              "responses403": 0,
+              "responses429": 1,
+              "lastStartAt": 1739174463000,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 5,
+              "dispatched": 4,
+              "rejectedBeforeStart": 1,
+              "cooldownRejected": 1,
+              "unobservedDispatches": 4,
+              "businessSuccessObserved": false
+            }
+          }
+        },
+        "governorAfter": {
+          "main": {
+            "state": {
+              "provider": "eastmoney",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 1739174463000,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": 429,
+              "restrictionOrigin": "provider-response",
+              "responses403": 0,
+              "responses429": 1,
+              "lastStartAt": 1739174464000,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 7,
+              "dispatched": 6,
+              "rejectedBeforeStart": 1,
+              "cooldownRejected": 1,
+              "unobservedDispatches": 6,
+              "businessSuccessObserved": false
+            }
+          },
+          "backup": {
+            "state": {
+              "provider": "tencent",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 1739174463000,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": 429,
+              "restrictionOrigin": "provider-response",
+              "responses403": 0,
+              "responses429": 1,
+              "lastStartAt": 1739174463000,
+              "stateUnavailable": false
+            },
+            "measure": {
+              "submitted": 5,
+              "dispatched": 4,
+              "rejectedBeforeStart": 1,
+              "cooldownRejected": 1,
+              "unobservedDispatches": 4,
+              "businessSuccessObserved": false
+            }
+          }
+        },
+        "status": {
+          "mode": "primary",
+          "running": false,
+          "currentLiveCertified": false,
+          "dataNotInStatus": true
+        },
+        "expectedMode": "primary"
+      }
+    ],
+    "calls": [
+      {
+        "phase": 0,
+        "id": "main",
+        "kind": "good",
+        "startedNs": "22282418809817",
+        "virtualAt": 1739174400000,
+        "signalProvided": true,
+        "endedNs": "22282418817048",
+        "status": 200,
+        "responseBytes": 9822,
+        "rawSha256": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255"
+      },
+      {
+        "phase": 1,
+        "id": "main",
+        "kind": "503",
+        "startedNs": "22282451958128",
+        "virtualAt": 1739174401000,
+        "signalProvided": true,
+        "endedNs": "22282451961193",
+        "status": 503,
+        "responseBytes": 9822,
+        "rawSha256": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255"
+      },
+      {
+        "phase": 1,
+        "id": "backup",
+        "kind": "good",
+        "startedNs": "22282452772102",
+        "virtualAt": 1739174401000,
+        "signalProvided": true,
+        "endedNs": "22282452775086",
+        "status": 200,
+        "responseBytes": 9828,
+        "rawSha256": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf"
+      },
+      {
+        "phase": 2,
+        "id": "main",
+        "kind": "timeout",
+        "startedNs": "22282479296073",
+        "virtualAt": 1739174402000,
+        "signalProvided": true,
+        "endedNs": "22294479444867",
+        "abortObserved": true,
+        "abortReason": "TimeoutError"
+      },
+      {
+        "phase": 2,
+        "id": "backup",
+        "kind": "timeout",
+        "startedNs": "22294480291499",
+        "virtualAt": 1739174402000,
+        "signalProvided": true,
+        "endedNs": "22306480439450",
+        "abortObserved": true,
+        "abortReason": "TimeoutError"
+      },
+      {
+        "phase": 3,
+        "id": "main",
+        "kind": "429",
+        "startedNs": "22306488512450",
+        "virtualAt": 1739174403000,
+        "signalProvided": true,
+        "endedNs": "22306488515925",
+        "status": 429,
+        "responseBytes": 9822,
+        "rawSha256": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255"
+      },
+      {
+        "phase": 3,
+        "id": "backup",
+        "kind": "429",
+        "startedNs": "22306491804318",
+        "virtualAt": 1739174403000,
+        "signalProvided": true,
+        "endedNs": "22306491806442",
+        "status": 429,
+        "responseBytes": 9828,
+        "rawSha256": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf"
+      },
+      {
+        "phase": 5,
+        "id": "main",
+        "kind": "bad-json",
+        "startedNs": "22306508802622",
+        "virtualAt": 1739174463000,
+        "signalProvided": true,
+        "endedNs": "22306508811445",
+        "status": 200,
+        "responseBytes": 31,
+        "rawSha256": "84693df264db88fe30b312494997ccdb86097accf570a399a68b8a4fbb09f558"
+      },
+      {
+        "phase": 5,
+        "id": "backup",
+        "kind": "wrong-provider",
+        "startedNs": "22306519701240",
+        "virtualAt": 1739174463000,
+        "signalProvided": true,
+        "endedNs": "22306519862078",
+        "status": 200,
+        "responseBytes": 5038,
+        "rawSha256": "1bd639ed435f6cfb3e0991248c90a34ff4854464f1b158d8a7d9e53fa7776dcc"
+      },
+      {
+        "phase": 6,
+        "id": "main",
+        "kind": "good",
+        "startedNs": "22306536945478",
+        "virtualAt": 1739174464000,
+        "signalProvided": true,
+        "endedNs": "22306536948613",
+        "status": 200,
+        "responseBytes": 9822,
+        "rawSha256": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255"
+      }
+    ],
+    "signalEvents": [
+      {
+        "event": "original-signal-abort",
+        "phase": 2,
+        "id": "main",
+        "atNs": "22294479444867",
+        "virtualAt": 1739174402000,
+        "reason": "TimeoutError"
+      },
+      {
+        "event": "original-signal-abort",
+        "phase": 2,
+        "id": "backup",
+        "atNs": "22306480439450",
+        "virtualAt": 1739174402000,
+        "reason": "TimeoutError"
+      }
+    ],
+    "mtimeAlignments": [
+      {
+        "id": "main",
+        "phase": 0,
+        "alignedOnceToSyntheticClock": 1739174400000,
+        "reason": "original cache age uses local mtime; align each newly seeded synthetic file exactly once, never touch failed/recovery cache"
+      },
+      {
+        "id": "backup",
+        "phase": 1,
+        "alignedOnceToSyntheticClock": 1739174401000,
+        "reason": "original cache age uses local mtime; align each newly seeded synthetic file exactly once, never touch failed/recovery cache"
+      }
+    ],
+    "inputIdentity": [
+      {
+        "id": "main",
+        "provider": "dtl-synthetic-main",
+        "datasetId": "dtl-source-cycle-main-v1",
+        "rawSha256": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+        "bytes": 9822,
+        "bars": 41
+      },
+      {
+        "id": "backup",
+        "provider": "dtl-synthetic-backup",
+        "datasetId": "dtl-source-cycle-backup-v1",
+        "rawSha256": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf",
+        "bytes": 9828,
+        "bars": 41
+      }
+    ],
+    "startedAt": "2026-12-11T12:59:25.993Z",
+    "sourceClockOnlyNotAmbient": true,
+    "newVendorCalls": 0,
+    "newStrategyOrPaperRuns": 0,
+    "productionOperations": 0,
+    "realNotifications": 0,
+    "realAccountOperations": 0,
+    "newFees": 0,
+    "firstKnowledgePreserved": {
+      "original": 1739174400000,
+      "recovered": 1739174400000,
+      "recoveryReceipt": 1739174464000,
+      "decisionBeforeGroupStatus": "unavailable-at-decision"
+    },
+    "state": "passed-limited-original-source-failure-cycle",
+    "finishedAt": "2026-12-11T12:59:50.133Z",
+    "finishedNs": "22306556639054",
+    "moduleSources": [
+      {
+        "path": "V6_BO/config/data-source-catalog.json",
+        "sha256": "9db5b9e7e489e5d7e88832b9685a52d4c7e042cd2ba2ae125d74ecdec9cdb5c9",
+        "bytes": 2109
+      },
+      {
+        "path": "V6_BO/config/data-source-registry-2026.json",
+        "sha256": "641a87ec78a33353cd29b1b01cda7f9e686de89aaa5e53575c0a9a0f0652a9ab",
+        "bytes": 48039
+      },
+      {
+        "path": "V6_BO/src/core/a-share-calendar.js",
+        "sha256": "10ada82f03f7703f9d152ebaedd7fc05e7da508469d01bdd9e625a1c38135a10",
+        "bytes": 5416
+      },
+      {
+        "path": "V6_BO/src/core/a-share-price-limit.js",
+        "sha256": "b278889dd40abfa1d5988bbb343c50466668c2ddc27b4c71079df24df6af1dfc",
+        "bytes": 5134
+      },
+      {
+        "path": "V6_BO/src/core/account-process-lock.js",
+        "sha256": "a23e77b6ba8d7152dc64314b4439e69fe1576f670ea6a06f74d2bf3aff96bb29",
+        "bytes": 2543
+      },
+      {
+        "path": "V6_BO/src/core/account-reconciliation.js",
+        "sha256": "31ae861a26b5b9faef15e846b2a8e3c8144a703ce6ac67647ab0d01b2b8dcbc7",
+        "bytes": 766
+      },
+      {
+        "path": "V6_BO/src/core/bounded-evidence-json.js",
+        "sha256": "fc54054ee5034b4c909f448b6c5bd8c0b35f6c8366626a4e302f3b9364d69a30",
+        "bytes": 3544
+      },
+      {
+        "path": "V6_BO/src/core/common-entry-risk.js",
+        "sha256": "a253e77ecf96ea2fb1fafa3548630108741040fb9d617fea8e323c2a85094036",
+        "bytes": 5745
+      },
+      {
+        "path": "V6_BO/src/core/corporate-actions.js",
+        "sha256": "18665555895f07518726cfbeb72ca7c5bab547275062690c26881c72907a0c25",
+        "bytes": 2236
+      },
+      {
+        "path": "V6_BO/src/core/corporate-settlements.js",
+        "sha256": "63206b52ff2b8d9e2b310c0cc3399f9ebad11391685f05479f36ed798ca4ada1",
+        "bytes": 9847
+      },
+      {
+        "path": "V6_BO/src/core/daily-turnover-sanity.js",
+        "sha256": "1cc58d39ad9dbe1cc1c29942708cd89b9e5e1ef5dc0f599bce6f01c3be1e37f2",
+        "bytes": 1392
+      },
+      {
+        "path": "V6_BO/src/core/data-source-lineage.js",
+        "sha256": "7c89d8524e6e7eba4b950988b60480e9f7a1c092337de0f99dc25701a26fb1ad",
+        "bytes": 7104
+      },
+      {
+        "path": "V6_BO/src/core/execution-risk.js",
+        "sha256": "7b887aa586fcfa71a7688f9a2b46ede541abb19e1ee8a1e1a10843cd1a3adb51",
+        "bytes": 1685
+      },
+      {
+        "path": "V6_BO/src/core/fayo-institutional-review.js",
+        "sha256": "583ab3e3b530b6ab4336392b749e612d1fbcc7cd877a77a2c25641f989b69343",
+        "bytes": 8534
+      },
+      {
+        "path": "V6_BO/src/core/historical-execution-price-basis.js",
+        "sha256": "280bea6b70bf024e6b4570db72cb825459852ef356ee26af10f3126be2dae38f",
+        "bytes": 2524
+      },
+      {
+        "path": "V6_BO/src/core/historical-universe.js",
+        "sha256": "741d5f1a484cb58ba494fc75339cfe72b7649c0d784c67e619bf8889ea982006",
+        "bytes": 10641
+      },
+      {
+        "path": "V6_BO/src/core/historical-validation.js",
+        "sha256": "62736d154c053f8c6c9a7b9d29917b6b7abc702a2121c2e59437f4ca5b71a8de",
+        "bytes": 9131
+      },
+      {
+        "path": "V6_BO/src/core/market-data-center.js",
+        "sha256": "2deaeac74ad55011aabc4ebaa5e61f7f4af36598e281b8a816adb632dbbd669b",
+        "bytes": 16702
+      },
+      {
+        "path": "V6_BO/src/core/market-data-evidence.js",
+        "sha256": "4408166eebe0529139aa0428645006142e08ce1760043acb7f2ff89df30a857a",
+        "bytes": 33275
+      },
+      {
+        "path": "V6_BO/src/core/market-evidence-quality.js",
+        "sha256": "1cca78660fc28a6d9e7a99c565619fc66cb07712f105286ab80b815df81cbf73",
+        "bytes": 3819
+      },
+      {
+        "path": "V6_BO/src/core/market-failover.js",
+        "sha256": "a00e9dc347d625e701f9791e680b8da4ae10259c4c335ff83555860dad50ed8e",
+        "bytes": 10965
+      },
+      {
+        "path": "V6_BO/src/core/market-feed-consensus.js",
+        "sha256": "8d840f3fe9d43020be6304202db6a3d3d8db15c5dcf050c7ff7b42a340ae161f",
+        "bytes": 14671
+      },
+      {
+        "path": "V6_BO/src/core/market-regime.js",
+        "sha256": "772489e65153b817a28b7b6b8b51058bd76fb78e7a63b2384df61d65dfe33f87",
+        "bytes": 3328
+      },
+      {
+        "path": "V6_BO/src/core/market-request-governor.js",
+        "sha256": "5f7f31a0d8236dfca11b8c1a2d8d6339f43178fb621e854d138383e9b5fb50ba",
+        "bytes": 26219
+      },
+      {
+        "path": "V6_BO/src/core/multi-strategy-engine.js",
+        "sha256": "54d5a85c69c3da72d533552918dc582f3ac828f84b278b42271bdf725407a1fa",
+        "bytes": 3661
+      },
+      {
+        "path": "V6_BO/src/core/observed-market-timing.js",
+        "sha256": "64f2fd4dd5246f4d4e505cede2e6149fb484f99fc0f66bc0e4245bd9efddc42e",
+        "bytes": 5854
+      },
+      {
+        "path": "V6_BO/src/core/optional-research-view.js",
+        "sha256": "72daf964cbba21567759d554e70bf05df651f6666aba66f2b7c87d86ff2d0eed",
+        "bytes": 4463
+      },
+      {
+        "path": "V6_BO/src/core/paper-account-ledger.js",
+        "sha256": "fab806a206f961fcca2820cb9b79024de9b185390a3c80d3154dff072ded06d4",
+        "bytes": 12054
+      },
+      {
+        "path": "V6_BO/src/core/paper-account-reconciliation.js",
+        "sha256": "bce7601fbe4869278a9e9a1d1de5822525d9226423226e6d4fdde16b9f71ed77",
+        "bytes": 12236
+      },
+      {
+        "path": "V6_BO/src/core/paper-fill-evidence.js",
+        "sha256": "d430d2e53daff8967fda7367e155cf8d83d7ac83aa3b47d0a80a3672a6c7361f",
+        "bytes": 7412
+      },
+      {
+        "path": "V6_BO/src/core/paper-input-provenance.js",
+        "sha256": "fcf8c2b761834d86cbfb15b00b9b2af6846571907cb0f2a58d487e4f0ef0484f",
+        "bytes": 7902
+      },
+      {
+        "path": "V6_BO/src/core/paper-replay.js",
+        "sha256": "3f68596004903839bd1cd0c78d1798e34daca28fbe7ed93ae11e34d11eba0c79",
+        "bytes": 14600
+      },
+      {
+        "path": "V6_BO/src/core/paper-session.js",
+        "sha256": "30ca3a33e023af498cb2a1817f872ced0e6b8fb8ebfb5147053b479e04cad39b",
+        "bytes": 13927
+      },
+      {
+        "path": "V6_BO/src/core/performance-statistics.js",
+        "sha256": "1912ebeb95265f44f6c67bd312126a04d21ba006279f72fac52965d7244a484a",
+        "bytes": 3214
+      },
+      {
+        "path": "V6_BO/src/core/portfolio-risk-gate.js",
+        "sha256": "f7f2404c3da8ee740204b86626568be3723028ef2c87a8f1872f86d079cbfd04",
+        "bytes": 2020
+      },
+      {
+        "path": "V6_BO/src/core/process-file-lock.js",
+        "sha256": "8481786e450c12abdb3d141a86accbc8cc8c0ef4f3719093cc5c7ce3aaae33fa",
+        "bytes": 3468
+      },
+      {
+        "path": "V6_BO/src/core/research-calendar-source.js",
+        "sha256": "4ba1c258fc4300cba247e057d05e9c44967747488a450ecdd6f3ec3ebd59b948",
+        "bytes": 6711
+      },
+      {
+        "path": "V6_BO/src/core/research-job-metadata.js",
+        "sha256": "c233508efda74b2611c7376bfdeed0e36add8abc5bcd41a788b88c509065003b",
+        "bytes": 10722
+      },
+      {
+        "path": "V6_BO/src/core/research-workspace-store.js",
+        "sha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63",
+        "bytes": 15996
+      },
+      {
+        "path": "V6_BO/src/core/strategy-engine.js",
+        "sha256": "ea4fd27d8ac5044088da462a782060328eca7bfc99e229303b7f41acef6243b9",
+        "bytes": 4554
+      },
+      {
+        "path": "V6_BO/src/core/trading-calendar.js",
+        "sha256": "c09992f58875ed69fde2f062f5bf2e94ec872dde22549a02361d73e61e0c2162",
+        "bytes": 1875
+      },
+      {
+        "path": "V6_BO/src/core/trading-fees.js",
+        "sha256": "c7b73f8c91aef8f68eaa9b268f085d71d0b1f9acde844d9648149cb7f594b94c",
+        "bytes": 7559
+      },
+      {
+        "path": "V6_BO/src/server/settings-paths.js",
+        "sha256": "e5be28a05381c9ca4bdc5cd4ce2963eab5b95c2b1ed5c750c767aa5154d6b46f",
+        "bytes": 6025
+      },
+      {
+        "path": "V6_BO/src/strategy/a-share-patterns.js",
+        "sha256": "ec88ccc11f221bbca8df725d2b56ce9311828f82fb688325ef0ddbaa88803398",
+        "bytes": 11318
+      },
+      {
+        "path": "V6_BO/src/strategy/extended-factor-engine.js",
+        "sha256": "e9e62b44af814708905f585bf19aafa727119db42fb4571c5de352aa0afae22d",
+        "bytes": 6972
+      },
+      {
+        "path": "V6_BO/src/strategy/feed-quality.js",
+        "sha256": "763b3568ab1ded56a570745bb5582a6c4fdb5546a8404261b25ac94bb253a4df",
+        "bytes": 8062
+      },
+      {
+        "path": "V6_BO/src/strategy/historical-indicators.js",
+        "sha256": "5c868e860ab3bdc771e1010a0675468af3730c04b37ca840e7c0262d54e8ffe7",
+        "bytes": 6402
+      },
+      {
+        "path": "V6_BO/src/strategy/historical-session.js",
+        "sha256": "eb841fc765fa98b7834d69b36c62c242d1bee8a57825be21829d0564ced37bd9",
+        "bytes": 9049
+      },
+      {
+        "path": "V6_BO/src/strategy/holdout-backtest.js",
+        "sha256": "1b088076c715342ad91c80b638715220acff657824686f6e3f8491615383b218",
+        "bytes": 808
+      },
+      {
+        "path": "V6_BO/src/strategy/issuer-event-linkage.js",
+        "sha256": "49b8cad0f3018f3b444a0206294e10078f4bddf5d398023697fe419c9a7d312e",
+        "bytes": 17334
+      },
+      {
+        "path": "V6_BO/src/strategy/kline-bar-validation.js",
+        "sha256": "5ada64143203ce9d66483034f0110398c2f9d301c0e4de9c9bd092a3596c1b17",
+        "bytes": 3536
+      },
+      {
+        "path": "V6_BO/src/strategy/limit-ladder-engine.js",
+        "sha256": "ed957cca63c6f96ab60e43d6b874895377ae3819d67ffc2ed474d99fd907eb9f",
+        "bytes": 220
+      },
+      {
+        "path": "V6_BO/src/strategy/market-sector-pattern-linkage.js",
+        "sha256": "85261051bc9fd4edb31b25317c0efb47567548e2d5965432f73332ec8bfcf1d0",
+        "bytes": 7556
+      },
+      {
+        "path": "V6_BO/src/strategy/market-sector-resilience.js",
+        "sha256": "b6846af39d4b8b1bb52ff50167d14dd7c96c14486c185b5b0bdeff08cb6133cf",
+        "bytes": 5363
+      },
+      {
+        "path": "V6_BO/src/strategy/model-evidence-clock.js",
+        "sha256": "900ea77d5b8315fe4533de973f54f56847b5bb8ae708c492c244de1d725cc417",
+        "bytes": 3366
+      },
+      {
+        "path": "V6_BO/src/strategy/model-features.js",
+        "sha256": "0ae39307b545963521176aac79ba6f4d676d14ab022793ed2159406af4aa372c",
+        "bytes": 1277
+      },
+      {
+        "path": "V6_BO/src/strategy/research-context-evidence.js",
+        "sha256": "d139c0029aa2733e20cfdd2c3543736a46861fe92e467ef83c2a7e51c54bb210",
+        "bytes": 9490
+      },
+      {
+        "path": "V6_BO/src/strategy/research-playbook-engine.js",
+        "sha256": "3f93a0eba2fc9ae93487296e33fe78af66e12cf064318b4df7006d58a3c057d9",
+        "bytes": 3544
+      },
+      {
+        "path": "V6_BO/src/strategy/research-v2-limit-ladder-engine.js",
+        "sha256": "617e6daf3d7911b66365978c9fe9775711d305fcd46f29cad8019eb47896d589",
+        "bytes": 7584
+      },
+      {
+        "path": "V6_BO/src/strategy/research-v2-position-ledger-backtest.js",
+        "sha256": "d58d5bb29fb456971bec7852e95601532f7211f43d18e623782628fb3a08c254",
+        "bytes": 18284
+      },
+      {
+        "path": "V6_BO/src/strategy/research-v2-research-playbook-engine.js",
+        "sha256": "6fdcf82d682be835ccb816ea024c2d26d7f677dcd5c81acdafead421fc3d6814",
+        "bytes": 3962
+      },
+      {
+        "path": "V6_BO/src/strategy/research-v2-strategy-service.js",
+        "sha256": "b1a93a703ba56a7d5151f0c36bd7fcc47378fea0994caae1688289908c69d38d",
+        "bytes": 2460
+      },
+      {
+        "path": "V6_BO/src/strategy/research-v2-universe-scanner.js",
+        "sha256": "e63f6f15397b4adfc0ed76f4e74fecc7294f0e3f167639f36421a9108f896f0b",
+        "bytes": 6363
+      },
+      {
+        "path": "V6_BO/src/strategy/risk-filter.js",
+        "sha256": "b5a9fdc37efd687beb35ec8f33f127bf552c63335a0f0c359985aa2be80b4f9d",
+        "bytes": 4034
+      },
+      {
+        "path": "V6_BO/src/strategy/signal-pool-lifecycle.js",
+        "sha256": "bfa0003ebdba39ef6317546398fd9d2af6fdbcc46fe5dd7b6f1657862392f717",
+        "bytes": 12405
+      },
+      {
+        "path": "V6_BO/src/strategy/snapshot-normalizer.js",
+        "sha256": "ed1b688a2bff36e2ca5868ef0522dd41115cfff92a189ffbbf0dff5173cbe83f",
+        "bytes": 3167
+      },
+      {
+        "path": "V6_BO/src/strategy/strategy-input-provenance.js",
+        "sha256": "2fec3a17246447865b8783c926c32524fda62e7638bb75e0dc290dcdc6e6c7af",
+        "bytes": 2893
+      },
+      {
+        "path": "V6_BO/src/strategy/strategy-service.js",
+        "sha256": "9a2141da7823db635440bbab3da24da29f81feafe9d5ae77ffb83336b2a363cf",
+        "bytes": 5605
+      },
+      {
+        "path": "V6_BO/src/strategy/universe-scanner.js",
+        "sha256": "bd392e9ef786722edfbe4be3a1cd4b4fe7bfde16576fe8165cfc628304811067",
+        "bytes": 6204
+      },
+      {
+        "path": "V6_BO/strategies/extended-factor-pack.json",
+        "sha256": "2b0859d98244678dbef202be1f0badbd8cec17c100c22a57bd52d823ec27703e",
+        "bytes": 2583
+      },
+      {
+        "path": "V6_BO/strategies/research-playbooks.json",
+        "sha256": "7e86fdcd7dd0c4aadb8bcb0b2ccbebb225d721b370759ddc423ea201d9a1b751",
+        "bytes": 3664
+      }
+    ]
+  },
+  "parseError": null,
+  "privateArchive": {
+    "rootToken": "<private-root>",
+    "localOnly": true,
+    "files": [
+      {
+        "name": "SYNTHETIC_SOURCE_DECLARATION.json",
+        "sha256": "645d87802ac03a098efec5dc690b7d4a03357f73e508e7b1a73e29f01369b886",
+        "bytes": 890,
+        "mode": 384
+      },
+      {
+        "name": "complete-transport-trace.private.json",
+        "sha256": "5c5f9ba76e2aef017194b977c834ccb17d051121650dde3eeb528a0b860b305b",
+        "bytes": 3098,
+        "mode": 384
+      },
+      {
+        "name": "cooldown-state/cooldown.json",
+        "sha256": "b15d575c5efb1ce3e6d03763740514e2d449cd3875e72c6c56a7884818952c04",
+        "bytes": 162,
+        "mode": 384
+      },
+      {
+        "name": "data/backup.evidence/blobs/1bd639ed435f6cfb3e0991248c90a34ff4854464f1b158d8a7d9e53fa7776dcc.bin",
+        "sha256": "1bd639ed435f6cfb3e0991248c90a34ff4854464f1b158d8a7d9e53fa7776dcc",
+        "bytes": 5038,
+        "mode": 384
+      },
+      {
+        "name": "data/backup.evidence/blobs/478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf.bin",
+        "sha256": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf",
+        "bytes": 9828,
+        "mode": 384
+      },
+      {
+        "name": "data/backup.evidence/events/000001.json",
+        "sha256": "e94df200a4a5ffe00247bb28590dc3d9b187bb2295a23d303cca9bc64cd46307",
+        "bytes": 1678,
+        "mode": 384
+      },
+      {
+        "name": "data/backup.evidence/events/000002.json",
+        "sha256": "11a44c49b1832965e3004ca4595923bdd272fc8babdaa97265ede9383089c2c4",
+        "bytes": 1548,
+        "mode": 384
+      },
+      {
+        "name": "data/backup.evidence/events/workspace.guard",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "mode": 384
+      },
+      {
+        "name": "data/backup.json",
+        "sha256": "cc81ceb9314d631d6035accefbbb9ee67bccfc2b7651fd3b26a492a0574f0170",
+        "bytes": 5028,
+        "mode": 384
+      },
+      {
+        "name": "data/backup.json.guard",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "mode": 384
+      },
+      {
+        "name": "data/main.evidence/blobs/84693df264db88fe30b312494997ccdb86097accf570a399a68b8a4fbb09f558.bin",
+        "sha256": "84693df264db88fe30b312494997ccdb86097accf570a399a68b8a4fbb09f558",
+        "bytes": 31,
+        "mode": 384
+      },
+      {
+        "name": "data/main.evidence/blobs/a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255.bin",
+        "sha256": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+        "bytes": 9822,
+        "mode": 384
+      },
+      {
+        "name": "data/main.evidence/events/000001.json",
+        "sha256": "ee66234b5283834aa1e674fabcb431a7ab188c7a2e93ede8c12f27a9482f7572",
+        "bytes": 1670,
+        "mode": 384
+      },
+      {
+        "name": "data/main.evidence/events/000002.json",
+        "sha256": "7334476b518946fa4eb0160153932e1c41aa7c30d2f8bad0a4200125cbd8b480",
+        "bytes": 1509,
+        "mode": 384
+      },
+      {
+        "name": "data/main.evidence/events/000003.json",
+        "sha256": "87fb986085c112e19e2d84174b67a2a00c42cc75772745b35c625eeff61b01d7",
+        "bytes": 1741,
+        "mode": 384
+      },
+      {
+        "name": "data/main.evidence/events/workspace.guard",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "mode": 384
+      },
+      {
+        "name": "data/main.json",
+        "sha256": "3db455e39f6852c0621ce411f988bdfff3f1317533e34d85d85b2923fa17b9e4",
+        "bytes": 5022,
+        "mode": 384
+      },
+      {
+        "name": "data/main.json.guard",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "mode": 384
+      },
+      {
+        "name": "orchestrator.stderr.raw",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "mode": 384
+      },
+      {
+        "name": "orchestrator.stdout.raw",
+        "sha256": "9a2378745ead576ce659ad8b5c5e8fde1ff15a51eaa7b4de41672e3612d9a35c",
+        "bytes": 52216,
+        "mode": 384
+      },
+      {
+        "name": "phase-0-original-result.private.json",
+        "sha256": "673f7816512b439887116b2bd1e755a04c62daff80420861d8c71c8dd76de274",
+        "bytes": 11399,
+        "mode": 384
+      },
+      {
+        "name": "phase-1-original-result.private.json",
+        "sha256": "b86154815e5f7b24afc0141709e5f9ec5dfe7b80abdf475489eec5268e13565e",
+        "bytes": 11595,
+        "mode": 384
+      },
+      {
+        "name": "phase-2-original-result.private.json",
+        "sha256": "3e5cc1199a9de715728daac45d78f36de5bc92c33982da7285e38dd1d1c2a5e5",
+        "bytes": 11722,
+        "mode": 384
+      },
+      {
+        "name": "phase-3-original-result.private.json",
+        "sha256": "2a1daf12b6c0507999393803fdfef5a464a9c0e695dc2ceddae0058d2e4b70ae",
+        "bytes": 11820,
+        "mode": 384
+      },
+      {
+        "name": "phase-4-original-result.private.json",
+        "sha256": "e6cca8d525f64b035adc2d33842644694146d6fac067022b6239f56fba98e6d2",
+        "bytes": 11820,
+        "mode": 384
+      },
+      {
+        "name": "phase-5-original-result.private.json",
+        "sha256": "9f377f27980fb3abb9da94523e19c5992021f2ecd3d8393f3c2700db843c2081",
+        "bytes": 11723,
+        "mode": 384
+      },
+      {
+        "name": "phase-6-original-result.private.json",
+        "sha256": "27bb8bab1158d46b45664148058705005bec0a29472efae359691a6bb4174e49",
+        "bytes": 11400,
+        "mode": 384
+      },
+      {
+        "name": "recovery.json",
+        "sha256": "e29cf9e0f3fe26dbf15e5a4d1542b7878b0d935ca91701f30ec94053c74697af",
+        "bytes": 282,
+        "mode": 384
+      },
+      {
+        "name": "response-0-main.raw",
+        "sha256": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+        "bytes": 9822,
+        "mode": 384
+      },
+      {
+        "name": "response-1-backup.raw",
+        "sha256": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf",
+        "bytes": 9828,
+        "mode": 384
+      },
+      {
+        "name": "response-1-main.raw",
+        "sha256": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+        "bytes": 9822,
+        "mode": 384
+      },
+      {
+        "name": "response-3-backup.raw",
+        "sha256": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf",
+        "bytes": 9828,
+        "mode": 384
+      },
+      {
+        "name": "response-3-main.raw",
+        "sha256": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+        "bytes": 9822,
+        "mode": 384
+      },
+      {
+        "name": "response-5-backup.raw",
+        "sha256": "1bd639ed435f6cfb3e0991248c90a34ff4854464f1b158d8a7d9e53fa7776dcc",
+        "bytes": 5038,
+        "mode": 384
+      },
+      {
+        "name": "response-5-main.raw",
+        "sha256": "84693df264db88fe30b312494997ccdb86097accf570a399a68b8a4fbb09f558",
+        "bytes": 31,
+        "mode": 384
+      },
+      {
+        "name": "response-6-main.raw",
+        "sha256": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+        "bytes": 9822,
+        "mode": 384
+      },
+      {
+        "name": "synthetic-backup.raw",
+        "sha256": "478a986d925beb0349923a8db8802ae4ebc1f1a3e137a04d11c9db2233bc97cf",
+        "bytes": 9828,
+        "mode": 384
+      },
+      {
+        "name": "synthetic-main.raw",
+        "sha256": "a8347dfe71d03d18d1756c6409916d00890a6569b24f56c74d5b9797f33cc255",
+        "bytes": 9822,
+        "mode": 384
+      }
+    ]
+  },
+  "businessGroupsAttempted": 1,
+  "automaticRetries": 0,
+  "newMarketComputations": 0,
+  "realProviderRequests": 0,
+  "newFees": 0
+}
