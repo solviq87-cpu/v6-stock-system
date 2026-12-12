@@ -1,0 +1,558 @@
+{
+  "schemaVersion": 1,
+  "researchId": "DTL80-09g-saved-volume-observation-20261212",
+  "classification": "read-only-excerpt-of-existing-observations-not-new-market-research",
+  "originalCondition": "09.g",
+  "originalRequirement": "核查成交量",
+  "sourceBaseline": "ddee8a96d582b187c9d0739389e9cd9e95cbcf5c",
+  "excerptRecordedAt": "2026-12-12T13:41:10.571Z",
+  "scope": {
+    "marketDate": "2026-12-11",
+    "securities": [
+      "600000",
+      "600050",
+      "600276",
+      "600519",
+      "601012"
+    ],
+    "decisionMeaning": "post-receipt description of the original retained analysis; not the historical trading decision",
+    "acceptanceSuggestion": "existing limited-sample saved volume observation supports09.g; original ledger and independent acceptance remain with their owners",
+    "notRequiredToConflateWith09a": true
+  },
+  "definitions": {
+    "prior5To20VolumeMeanRatio": "original V5/V20; both nested windows exclude the last bar; the separately computed V5 and V20 absolute means were not retained in these condition values",
+    "currentToPreviousDayVolumeRatio": "original last.volume / previous.volume, rounded by the original producer; not the standard intraday time-adjusted volume ratio",
+    "copiedValuesAreAlreadyRounded": true,
+    "calculationPolicy": "do not recompute means, ratios or native conditions; never turn condition fail into failed stock or failed volume verification"
+  },
+  "sourceCode": {
+    "conversion": {
+      "repositoryPath": "V6_BO/src/core/public-stock-history.js",
+      "exactSharesLineRange": [
+        26,
+        34
+      ],
+      "normalizationLineRange": [
+        134,
+        160
+      ],
+      "recordedCollectors": {
+        "single": {
+          "declaredCommit": "fb8fd3793fcb0890c6c719c7cb3c9a794d626c6d",
+          "providerCodeSha256": "d1254f1efa28588e809928d7209a08c6eb5c116c1f1e49cb6c593a2afccb2655",
+          "originalPlanFileSha256": "dba86c3da9a432558443278f1583d4d39dd55193baef50597d3a6fb6a5fc9be0",
+          "gitBytesMatchDeclaredProviderHash": true
+        },
+        "four": {
+          "declaredCommit": "e1e85c130e95005e0fed3c1382c8e0f478ba6b6c",
+          "providerCodeSha256": "d1254f1efa28588e809928d7209a08c6eb5c116c1f1e49cb6c593a2afccb2655",
+          "originalPlanFileSha256": "23ba1f7bb3e8ca4619036f2ca3732e647846868f1d080ddc3b3c254084b0b5e8",
+          "gitBytesMatchDeclaredProviderHash": true
+        }
+      },
+      "scope": "source bytes match the original intake plan declarations; no runtime memory or supplier certification"
+    },
+    "windowDefinitionReference": {
+      "repositoryPath": "V6_BO/myrules.js",
+      "commit": "ddee8a96d582b187c9d0739389e9cd9e95cbcf5c",
+      "sha256": "d5a6516d64821bc258e69800a4fb04ab3a7c410db1f9afb404d91e68720a2528",
+      "lines": [
+        135,
+        136,
+        237
+      ],
+      "scope": "read-only fixed definition reference; original evaluator version and codeVersion are retained per row, not retroactively assigned this commit"
+    },
+    "permissionCatalog": {
+      "repositoryPath": "V6_BO/config/data-source-catalog.json",
+      "commit": "ddee8a96d582b187c9d0739389e9cd9e95cbcf5c",
+      "sha256": "9db5b9e7e489e5d7e88832b9685a52d4c7e042cd2ba2ae125d74ecdec9cdb5c9",
+      "scope": "private-research",
+      "entry": {
+        "id": "tencent",
+        "adapter": "public-quotes",
+        "upstream": "tencent",
+        "access": "permission-pending"
+      },
+      "reviewMeaning": "permission-pending applies to private-research use itself; this is not merely a pending commercial license"
+    }
+  },
+  "rows": [
+    {
+      "symbol": "600000",
+      "marketDate": "2026-12-11",
+      "savedVolumeShares": 66600900,
+      "savedPrior5To20VolumeMeanRatio": 0.8,
+      "savedCurrentToPreviousDayVolumeRatio": 1.19,
+      "absoluteV5Shares": null,
+      "absoluteV20Shares": null,
+      "absoluteMeanValuesStatus": "not-separately-retained",
+      "nativeConditions": [
+        {
+          "id": "fourteen:4",
+          "status": "fail",
+          "savedValue": {
+            "pile": 0.8,
+            "ztN": 0
+          },
+          "savedReason": "近40日原规则涨停近似 0 次 · 5日均量/20日均量（均不含最后一根）= 0.8",
+          "evaluatorVersion": "fourteen/906626f56d6cd48c"
+        },
+        {
+          "id": "fourteen:13",
+          "status": "fail",
+          "savedValue": 1.19,
+          "savedReason": "量比昨日 1.19倍（需≥1.8） · 突破60日高点 否",
+          "evaluatorVersion": "fourteen/906626f56d6cd48c"
+        }
+      ],
+      "timeIdentity": {
+        "originalIntakeRetrievedAt": 1797048553144,
+        "analysisVolumeEvidenceAvailableAt": 1797048553144,
+        "marketPeriodEnd": 1796972400000,
+        "analysisAsOf": 1797050106727,
+        "analysisRecordedAt": 1797050106755,
+        "observationRecordedAt": 1797050106711,
+        "historicalDecisionClaim": false
+      },
+      "originalRecordedCodeVersion": {
+        "commit": null,
+        "fingerprint": "50886d55d9307d8f63d84b2fe993aa20002d2168d5a24d3f50cd0f33127e6820"
+      },
+      "identity": {
+        "providerRawSha256": "259310ac0356cb8eabc3c1210876f136436beb13576e14a9bb142dc0ba48d732",
+        "providerRawBytes": 33189,
+        "intakeReceiptFileSha256": "706c54f545b40ad71c0d607fbe144e16ca4e648ff4851cc2ef8c765a15830738",
+        "intakePlanGroup": "single",
+        "calendarReceiptEventHash": "5679e987bcf3c70fc15284392a1c2aa43af0ca9a0fb1b467f90ce10c8a359a5b",
+        "calendarReceiptFileSha256": "56c1bc9ae6143de0ba0c0ff95285b1b3c2386f092506791ced03c58d43f783ac",
+        "analysisEventHash": "7a1c9eeb0d3d424546b2d96c99829adf473d89beeeb3b14907791eb00ed5da6d",
+        "analysisEventFileSha256": "b3af0247b958f0cf04b59f0958e3c89540012c7c388f9e616bfe8b7136c8736f",
+        "analysisEventSequence": 1,
+        "volumeEvidenceId": "8afc335d07791bedb24a467f9eed01ce1bc1788f653c53f4c7a502fa7e8823b1",
+        "observationHash": "ae724f1c0ad169e7d7a5f07eebc2301d2eec036dd68b2d06ba590969d53cff13",
+        "observationRecordFileSha256": "ac2e950e27322303e8ab1b128bcb693aa6170144a8e7b167977c3379f57afbbb"
+      },
+      "linkage": {
+        "analysisVolumeEvidenceRefEqualsObservationHash": true,
+        "savedVolumeEqualsStoredObservationAndIntakeAtSameDate": true,
+        "calendarReceiptBindsOriginalIntakeFileHashAndRawHash": true,
+        "analysisSourceRefs": [],
+        "providerRawHashDirectlyEmbeddedInAnalysis": false,
+        "directAnalysisToProviderRawHashChainCertified": false,
+        "meaning": "archive identities and existing same-date fields were checked; empty analysis sourceRefs are preserved, not filled or promoted to a direct raw hash chain"
+      },
+      "recentVolumeFieldPresence": {
+        "providedFrom": "2026-12-01",
+        "providedThrough": "2026-12-11",
+        "providedDates": [
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-07",
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2026-12-11"
+        ],
+        "numericPositiveFieldPresentAtEachProvidedDate": true,
+        "scope": "read-only field presence, not a newly computed period volume statistic"
+      },
+      "units": {
+        "price": "CNY",
+        "volume": "shares",
+        "sourceVolume": "lots-of-100-shares",
+        "volumeMultiplier": 100,
+        "amount": null
+      }
+    },
+    {
+      "symbol": "600050",
+      "marketDate": "2026-12-11",
+      "savedVolumeShares": 351105300,
+      "savedPrior5To20VolumeMeanRatio": 0.96,
+      "savedCurrentToPreviousDayVolumeRatio": 1.65,
+      "absoluteV5Shares": null,
+      "absoluteV20Shares": null,
+      "absoluteMeanValuesStatus": "not-separately-retained",
+      "nativeConditions": [
+        {
+          "id": "fourteen:4",
+          "status": "fail",
+          "savedValue": {
+            "pile": 0.96,
+            "ztN": 0
+          },
+          "savedReason": "近40日原规则涨停近似 0 次 · 5日均量/20日均量（均不含最后一根）= 0.96",
+          "evaluatorVersion": "fourteen/906626f56d6cd48c"
+        },
+        {
+          "id": "fourteen:13",
+          "status": "fail",
+          "savedValue": 1.65,
+          "savedReason": "量比昨日 1.65倍（需≥1.8） · 突破60日高点 否",
+          "evaluatorVersion": "fourteen/906626f56d6cd48c"
+        }
+      ],
+      "timeIdentity": {
+        "originalIntakeRetrievedAt": 1797067656732,
+        "analysisVolumeEvidenceAvailableAt": 1797076010403,
+        "marketPeriodEnd": 1796972400000,
+        "analysisAsOf": 1797076014203,
+        "analysisRecordedAt": 1797076014262,
+        "observationRecordedAt": 1797076010417,
+        "historicalDecisionClaim": false
+      },
+      "originalRecordedCodeVersion": {
+        "commit": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+        "fingerprint": "d0234708e3e5acf650069ab4d1557df5fa8d175e6e2aacb5eacc677ed05ae783"
+      },
+      "identity": {
+        "providerRawSha256": "13e660cc6cc8bb1fab48c8c1a840214a0fa6e9c21a90903c3d3cb3608d0b3104",
+        "providerRawBytes": 32424,
+        "intakeReceiptFileSha256": "5cfbb3959987826419c990d0fda5befd0d02c7fc2ab1329b1f60f7e5c38dc4e9",
+        "intakePlanGroup": "four",
+        "calendarReceiptEventHash": "e235a423b582dddc0e82979cca0195398aa6b457d3440f355763b67544647b9d",
+        "calendarReceiptFileSha256": "bdc3140ab01eb164128248da21a044acce454ebe68f1019a8b60212338608ae4",
+        "analysisEventHash": "2951796153370d64113b989959611a7976b18754fa674ee9d590ac8a10ac3d82",
+        "analysisEventFileSha256": "7800baf8dd2ffc6be0da1020e713b924cac0e0e9c1e4dfb5aac28d36c13147ae",
+        "analysisEventSequence": 52,
+        "volumeEvidenceId": "49cb7453345b99c9341fb0420482d47cef22709152644558ec0ba71821a9fa6f",
+        "observationHash": "ab841728267923be6644b7c3028df8860db814ea801c9333b43ab3c745e5d929",
+        "observationRecordFileSha256": "6c6b2df03e909dd62db3b8f3fb4e5b66a51c982d119d94d76891dba6157e65f1"
+      },
+      "linkage": {
+        "analysisVolumeEvidenceRefEqualsObservationHash": true,
+        "savedVolumeEqualsStoredObservationAndIntakeAtSameDate": true,
+        "calendarReceiptBindsOriginalIntakeFileHashAndRawHash": true,
+        "analysisSourceRefs": [],
+        "providerRawHashDirectlyEmbeddedInAnalysis": false,
+        "directAnalysisToProviderRawHashChainCertified": false,
+        "meaning": "archive identities and existing same-date fields were checked; empty analysis sourceRefs are preserved, not filled or promoted to a direct raw hash chain"
+      },
+      "recentVolumeFieldPresence": {
+        "providedFrom": "2026-12-01",
+        "providedThrough": "2026-12-11",
+        "providedDates": [
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-07",
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2026-12-11"
+        ],
+        "numericPositiveFieldPresentAtEachProvidedDate": true,
+        "scope": "read-only field presence, not a newly computed period volume statistic"
+      },
+      "units": {
+        "price": "CNY",
+        "volume": "shares",
+        "sourceVolume": "lots-of-100-shares",
+        "volumeMultiplier": 100,
+        "amount": null
+      }
+    },
+    {
+      "symbol": "600276",
+      "marketDate": "2026-12-11",
+      "savedVolumeShares": 34129300,
+      "savedPrior5To20VolumeMeanRatio": 0.87,
+      "savedCurrentToPreviousDayVolumeRatio": 1.03,
+      "absoluteV5Shares": null,
+      "absoluteV20Shares": null,
+      "absoluteMeanValuesStatus": "not-separately-retained",
+      "nativeConditions": [
+        {
+          "id": "fourteen:4",
+          "status": "fail",
+          "savedValue": {
+            "pile": 0.87,
+            "ztN": 0
+          },
+          "savedReason": "近40日原规则涨停近似 0 次 · 5日均量/20日均量（均不含最后一根）= 0.87",
+          "evaluatorVersion": "fourteen/906626f56d6cd48c"
+        },
+        {
+          "id": "fourteen:13",
+          "status": "fail",
+          "savedValue": 1.03,
+          "savedReason": "量比昨日 1.03倍（需≥1.8） · 突破60日高点 否",
+          "evaluatorVersion": "fourteen/906626f56d6cd48c"
+        }
+      ],
+      "timeIdentity": {
+        "originalIntakeRetrievedAt": 1797067652788,
+        "analysisVolumeEvidenceAvailableAt": 1797076021092,
+        "marketPeriodEnd": 1796972400000,
+        "analysisAsOf": 1797076025126,
+        "analysisRecordedAt": 1797076025189,
+        "observationRecordedAt": 1797076021099,
+        "historicalDecisionClaim": false
+      },
+      "originalRecordedCodeVersion": {
+        "commit": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+        "fingerprint": "d0234708e3e5acf650069ab4d1557df5fa8d175e6e2aacb5eacc677ed05ae783"
+      },
+      "identity": {
+        "providerRawSha256": "11cd2f7057239759676d5f07675b4f5b972c78ac09d6f016883518740ede897b",
+        "providerRawBytes": 33856,
+        "intakeReceiptFileSha256": "74b6b5112c13219bdfa32a0f1721b8fa2d2b77820c70d89448be1665400d65cf",
+        "intakePlanGroup": "four",
+        "calendarReceiptEventHash": "87b29ca417a638bcdb320082273fad5745496cc19e504ef87c756cc77d28d8c6",
+        "calendarReceiptFileSha256": "b65c3eb72613d670ebb57edc591ff08a9c1d0cb72366f86292b9461ed14a7e3f",
+        "analysisEventHash": "1ef5009b8266dc51bb8f86f6427e4fbce1003444e75de7448dcbc4483cc67453",
+        "analysisEventFileSha256": "d780eadca6fb4a004e54d94228d22c69972313e6720232108f6fb9f761ef9eac",
+        "analysisEventSequence": 58,
+        "volumeEvidenceId": "831c4b7cfe12c35a7df49ae1847ecaf89e02c9e1ef89a92c8cad9f7608a6db84",
+        "observationHash": "9cc30e6528f7757f6fd2d9f783a7db5dcc4810345a3f3460060d971c4aa27371",
+        "observationRecordFileSha256": "96f405f16cc35aeb3f3b0b07d0db525ace120baf50a174629a40b0f231819024"
+      },
+      "linkage": {
+        "analysisVolumeEvidenceRefEqualsObservationHash": true,
+        "savedVolumeEqualsStoredObservationAndIntakeAtSameDate": true,
+        "calendarReceiptBindsOriginalIntakeFileHashAndRawHash": true,
+        "analysisSourceRefs": [],
+        "providerRawHashDirectlyEmbeddedInAnalysis": false,
+        "directAnalysisToProviderRawHashChainCertified": false,
+        "meaning": "archive identities and existing same-date fields were checked; empty analysis sourceRefs are preserved, not filled or promoted to a direct raw hash chain"
+      },
+      "recentVolumeFieldPresence": {
+        "providedFrom": "2026-12-01",
+        "providedThrough": "2026-12-11",
+        "providedDates": [
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-07",
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2026-12-11"
+        ],
+        "numericPositiveFieldPresentAtEachProvidedDate": true,
+        "scope": "read-only field presence, not a newly computed period volume statistic"
+      },
+      "units": {
+        "price": "CNY",
+        "volume": "shares",
+        "sourceVolume": "lots-of-100-shares",
+        "volumeMultiplier": 100,
+        "amount": null
+      }
+    },
+    {
+      "symbol": "600519",
+      "marketDate": "2026-12-11",
+      "savedVolumeShares": 4968500,
+      "savedPrior5To20VolumeMeanRatio": 0.97,
+      "savedCurrentToPreviousDayVolumeRatio": 1.71,
+      "absoluteV5Shares": null,
+      "absoluteV20Shares": null,
+      "absoluteMeanValuesStatus": "not-separately-retained",
+      "nativeConditions": [
+        {
+          "id": "fourteen:4",
+          "status": "fail",
+          "savedValue": {
+            "pile": 0.97,
+            "ztN": 0
+          },
+          "savedReason": "近40日原规则涨停近似 0 次 · 5日均量/20日均量（均不含最后一根）= 0.97",
+          "evaluatorVersion": "fourteen/906626f56d6cd48c"
+        },
+        {
+          "id": "fourteen:13",
+          "status": "fail",
+          "savedValue": 1.71,
+          "savedReason": "量比昨日 1.71倍（需≥1.8） · 突破60日高点 是",
+          "evaluatorVersion": "fourteen/906626f56d6cd48c"
+        }
+      ],
+      "timeIdentity": {
+        "originalIntakeRetrievedAt": 1797067651422,
+        "analysisVolumeEvidenceAvailableAt": 1797076032255,
+        "marketPeriodEnd": 1796972400000,
+        "analysisAsOf": 1797076035973,
+        "analysisRecordedAt": 1797076036030,
+        "observationRecordedAt": 1797076032264,
+        "historicalDecisionClaim": false
+      },
+      "originalRecordedCodeVersion": {
+        "commit": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+        "fingerprint": "d0234708e3e5acf650069ab4d1557df5fa8d175e6e2aacb5eacc677ed05ae783"
+      },
+      "identity": {
+        "providerRawSha256": "d3707f4018097bf4c58f9552581489acabba7f988f2ad06c3936dd1b9a8a62dd",
+        "providerRawBytes": 37566,
+        "intakeReceiptFileSha256": "7249e03c68dbe81131d384a9d81e79931888276610aa4d22c85ad1f17f31384a",
+        "intakePlanGroup": "four",
+        "calendarReceiptEventHash": "2f8028c6443330a977a8214044a0adef994f080db3b3a90cc1cf68ee1249894b",
+        "calendarReceiptFileSha256": "048a243d1796708599a3d6f5e0d388176c003724edd7738268fa39bb98ecb48b",
+        "analysisEventHash": "92034fe3e3e6af9fc9c6fdc934871837274ad229eb6c4022ae9cbec7996b573e",
+        "analysisEventFileSha256": "30d42b87d89356d52bf67bb8152741c9eb0d4ef63b067927cba1452416afa450",
+        "analysisEventSequence": 64,
+        "volumeEvidenceId": "2994526318212c5f67127cc95251391e6c487008b4ca5399d2631620abbd8163",
+        "observationHash": "17eb1cda279e1d28141903e4b040f8df0501c38ef6a00f17d24e04d22d488029",
+        "observationRecordFileSha256": "7ff2c32bf2ddbb88dee65560642fcaed78b123a06ed0e27b4a2b5217d315462d"
+      },
+      "linkage": {
+        "analysisVolumeEvidenceRefEqualsObservationHash": true,
+        "savedVolumeEqualsStoredObservationAndIntakeAtSameDate": true,
+        "calendarReceiptBindsOriginalIntakeFileHashAndRawHash": true,
+        "analysisSourceRefs": [],
+        "providerRawHashDirectlyEmbeddedInAnalysis": false,
+        "directAnalysisToProviderRawHashChainCertified": false,
+        "meaning": "archive identities and existing same-date fields were checked; empty analysis sourceRefs are preserved, not filled or promoted to a direct raw hash chain"
+      },
+      "recentVolumeFieldPresence": {
+        "providedFrom": "2026-12-01",
+        "providedThrough": "2026-12-11",
+        "providedDates": [
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-07",
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2026-12-11"
+        ],
+        "numericPositiveFieldPresentAtEachProvidedDate": true,
+        "scope": "read-only field presence, not a newly computed period volume statistic"
+      },
+      "units": {
+        "price": "CNY",
+        "volume": "shares",
+        "sourceVolume": "lots-of-100-shares",
+        "volumeMultiplier": 100,
+        "amount": null
+      }
+    },
+    {
+      "symbol": "601012",
+      "marketDate": "2026-12-11",
+      "savedVolumeShares": 75050700,
+      "savedPrior5To20VolumeMeanRatio": 0.82,
+      "savedCurrentToPreviousDayVolumeRatio": 1.18,
+      "absoluteV5Shares": null,
+      "absoluteV20Shares": null,
+      "absoluteMeanValuesStatus": "not-separately-retained",
+      "nativeConditions": [
+        {
+          "id": "fourteen:4",
+          "status": "fail",
+          "savedValue": {
+            "pile": 0.82,
+            "ztN": 0
+          },
+          "savedReason": "近40日原规则涨停近似 0 次 · 5日均量/20日均量（均不含最后一根）= 0.82",
+          "evaluatorVersion": "fourteen/906626f56d6cd48c"
+        },
+        {
+          "id": "fourteen:13",
+          "status": "fail",
+          "savedValue": 1.18,
+          "savedReason": "量比昨日 1.18倍（需≥1.8） · 突破60日高点 否",
+          "evaluatorVersion": "fourteen/906626f56d6cd48c"
+        }
+      ],
+      "timeIdentity": {
+        "originalIntakeRetrievedAt": 1797067655665,
+        "analysisVolumeEvidenceAvailableAt": 1797076043037,
+        "marketPeriodEnd": 1796972400000,
+        "analysisAsOf": 1797076046766,
+        "analysisRecordedAt": 1797076046825,
+        "observationRecordedAt": 1797076043044,
+        "historicalDecisionClaim": false
+      },
+      "originalRecordedCodeVersion": {
+        "commit": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+        "fingerprint": "d0234708e3e5acf650069ab4d1557df5fa8d175e6e2aacb5eacc677ed05ae783"
+      },
+      "identity": {
+        "providerRawSha256": "20d62a1ed7f64f2202e6c84dec134fbc4c88bd8d2b773d6c64cf4985405c3132",
+        "providerRawBytes": 33904,
+        "intakeReceiptFileSha256": "492164b468ba45194e7cd92a6bb8de2e908523d914749e6125805e0b5553b3a1",
+        "intakePlanGroup": "four",
+        "calendarReceiptEventHash": "a093857bb7a4ee20f3dc472726ea5d8bef8b7589dd8aff637ca62a822e968b12",
+        "calendarReceiptFileSha256": "0c9d80943cea8f9fa0e0b9aa6b5491c61ff029f9a2f98f6f5b1367beb86174c5",
+        "analysisEventHash": "1de67ccea72ff709953ef3d3866449359f71f019cf71e445eb8061fb36a9734a",
+        "analysisEventFileSha256": "8e053cfd049d943dbf83623e9416e22fce944abb916af91a77490c983534a4ff",
+        "analysisEventSequence": 70,
+        "volumeEvidenceId": "e8ac1da8e548286cbdaea4b95dee26feb9abde0ff12c40999076520188d269db",
+        "observationHash": "25c8d77b75cdc2c7aa0429bf6a8e94482f0d166083ff6b139854e796fefa8396",
+        "observationRecordFileSha256": "92f71d1a24edae9a46e53e7249ef6efe4cd11a786ead6cdc887d776b06a06735"
+      },
+      "linkage": {
+        "analysisVolumeEvidenceRefEqualsObservationHash": true,
+        "savedVolumeEqualsStoredObservationAndIntakeAtSameDate": true,
+        "calendarReceiptBindsOriginalIntakeFileHashAndRawHash": true,
+        "analysisSourceRefs": [],
+        "providerRawHashDirectlyEmbeddedInAnalysis": false,
+        "directAnalysisToProviderRawHashChainCertified": false,
+        "meaning": "archive identities and existing same-date fields were checked; empty analysis sourceRefs are preserved, not filled or promoted to a direct raw hash chain"
+      },
+      "recentVolumeFieldPresence": {
+        "providedFrom": "2026-12-01",
+        "providedThrough": "2026-12-11",
+        "providedDates": [
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-07",
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2026-12-11"
+        ],
+        "numericPositiveFieldPresentAtEachProvidedDate": true,
+        "scope": "read-only field presence, not a newly computed period volume statistic"
+      },
+      "units": {
+        "price": "CNY",
+        "volume": "shares",
+        "sourceVolume": "lots-of-100-shares",
+        "volumeMultiplier": 100,
+        "amount": null
+      }
+    }
+  ],
+  "permissionBoundary": {
+    "tencentPrivateResearchUse": "permission-pending",
+    "condition09aAccepted": false,
+    "permissionNotLimitedToCommercialUse": true,
+    "supplierFinalityCertified": false,
+    "crossSourceVolumeCertified": false,
+    "additionalAccessAuthorizedByThisProjection": false
+  },
+  "limits": [
+    "Only the five retained single-date volume observations are excerpted. No whole-market or complete nine-date volume-structure conclusion.",
+    "All source retrieval and analysis clocks remain after the market date. No historical point-in-time trading authority.",
+    "The private-research Tencent permission remains pending for that use itself.09.a is not signed by this excerpt.",
+    "Analysis sourceRefs remain empty; no direct provider-raw hash embedded chain or independent cross-source authentication is claimed.",
+    "Knowledge entries refer to original analyses and are not additional volume samples.",
+    "Original bytes are retained in the inherited owner-only archive chain; no server extraction or cross-host restore is newly certified."
+  ],
+  "newWork": {
+    "samples": 0,
+    "indicators": 0,
+    "meansOrRatiosComputed": 0,
+    "strategyEvaluations": 0,
+    "consumerInvocations": 0,
+    "tests": 0,
+    "dataAcquisitions": 0
+  },
+  "canTrade": false,
+  "canNotify": false,
+  "canTrain": false,
+  "verifiedLive": false,
+  "rankingAuthorized": false,
+  "productionWeightsChanged": false
+}
