@@ -12,7 +12,10 @@ def original_consumer(expected):
  b=read('consumer.cjs')
  if sha(b)==expected:return b
  revision=json.loads(read('consumer-revision.json'));z=read(revision['archiveName'])
- assert sha(z)==revision['archiveSha256'] and sha(b)==revision['currentConsumerSha256']
+ assert sha(z)==revision['archiveSha256']
+ if sha(b)!=revision['currentConsumerSha256']:
+  latest=json.loads(read('consumer-revision-3.json'));v2=gzip.decompress(read(latest['archiveName']))
+  assert sha(v2)==latest['consumerV2Sha256']==revision['currentConsumerSha256'] and sha(b)==latest['currentConsumerSha256']
  old=gzip.decompress(z);assert sha(old)==revision['originalConsumerSha256']==expected
  return old
 pub=json.loads(read('hook-publication.json'));raw={}

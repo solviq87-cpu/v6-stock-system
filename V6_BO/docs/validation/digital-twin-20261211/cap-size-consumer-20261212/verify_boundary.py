@@ -18,9 +18,13 @@ assert sha(raw['receipt.json'])==pub['originalReceiptSha256']==s['originalReceip
 assert sha(raw['boundary-result.json'])==s['originalResultSha256']
 assert rr['sourceUnchanged'] and rr['sourceBefore']==rr['sourceAfter']
 assert s['controlsPassed']==sum(x['passed'] for x in r['controls']) and s['controlsTotal']==len(r['controls'])
-for n,k in [('boundary-plan.json','planSha256'),('boundary-controls.cjs','controlsSha256'),('check_boundary.py','launcherSha256'),('consumer.cjs','consumerSha256'),('consumer-revision.json','revisionSha256')]:assert sha(read(n))==pub['bindings'][k]
+def original_v2_consumer():
+ latest=json.loads(read('consumer-revision-3.json'));old=gzip.decompress(read(latest['archiveName']))
+ assert sha(old)==latest['consumerV2Sha256'] and sha(read('consumer.cjs'))==latest['currentConsumerSha256']
+ return old
+for n,k in [('boundary-plan.json','planSha256'),('boundary-controls.cjs','controlsSha256'),('check_boundary.py','launcherSha256'),('consumer.cjs','consumerSha256'),('consumer-revision.json','revisionSha256')]:assert sha(original_v2_consumer() if n=='consumer.cjs' else read(n))==pub['bindings'][k]
 revision=json.loads(read('consumer-revision.json'));old=gzip.decompress(read(revision['archiveName']))
-assert sha(old)==revision['originalConsumerSha256'] and sha(read('consumer.cjs'))==revision['currentConsumerSha256']
+assert sha(old)==revision['originalConsumerSha256'] and sha(original_v2_consumer())==revision['currentConsumerSha256']
 plan=json.loads(read('boundary-plan.json'))
-for t in plan['tools']:assert sha(read(Path(t['path']).name))==t['sha256']
+for t in plan['tools']:assert sha(original_v2_consumer() if Path(t['path']).name=='consumer.cjs' else read(Path(t['path']).name))==t['sha256']
 print(json.dumps({'readOnlyBoundaryCheck':True,'controls':len(r['controls']),'recordedBusinessExit':rr['businessExit'],'recordedEffectiveExit':rr['effectiveExit'],'businessCallsByVerifier':0,'oldGroupsRerun':False}))

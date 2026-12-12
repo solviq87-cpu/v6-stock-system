@@ -11,7 +11,7 @@ const {normalizeSizeEvidence,buildSizePartition,sizeReferenceDays}=core('factor-
 const {capacityScenarios}=core('advanced-portfolio-evidence');
 const {dailyModelClock}=require(path.join(ROOT,'V6_BO/src/strategy/model-evidence-clock'));
 const {filesFor}=require(path.join(ROOT,'V6_BO/scripts/factor-eod-capture'));
-const METHOD='dtl40-pit-size-capacity-consumer/non-adopted-v2';
+const METHOD='dtl40-pit-size-capacity-consumer/non-adopted-v3';
 const TYPE='dtl40-capacity-consumer-v1';
 const DEFAULT_SETTINGS=Object.freeze({lotSize:100,capitalLevels:[1000000],targetWeight:1,maxParticipationPct:1,feeBps:5,impactBpsAtLimit:50});
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
@@ -34,14 +34,18 @@ function reservation({eventCount,storedBytes,base,joined,partition,config,regist
    group:partition.groups.find(g=>g.members.some(m=>m.symbol===feature.symbol))?.id??null,
    originalInput:{...config,prior,asOf:feature.signalAt,price:feature.baselineClose},output:null}));
   const registrationBytes=bytes({...base,state:'registered-before-capacity-call'})+16384;
+  // Original capacity report copies this prior metadata in addition to originalInput.prior.
+  // turnoverBasis is not length-limited on the original unadjusted-price branch.
+  const copiedMetadataBytes=joined.reduce((n,{prior})=>n+bytes({source:prior.source,dataVersion:prior.dataVersion,observedDate:prior.date,availableAt:prior.availableAt,
+   priceBasis:prior.priceBasis,turnoverBasis:prior.turnoverBasis||'original-turnover'}),0);
   const resultBytes=bytes({...base,state:'completed-observational-unverified',registrationHash:'0'.repeat(64),capacityModelCalls:joined.length,partition,rows,limits:[]})+
-   joined.length*(2048+2048*config.capitalLevels.length)+16384;
+   joined.length*(2048+2048*config.capitalLevels.length)+copiedMetadataBytes+16384;
   const failureBytes=resultBytes+4096,requiredEvents=registered?2:3;
   const requiredBytes=(registered?0:registrationBytes)+resultBytes+failureBytes;
   const reason=!Number.isSafeInteger(eventCount)||!Number.isSafeInteger(storedBytes)||eventCount<0||storedBytes<0?'INVALID_STORE_RECEIPT':
    [registrationBytes,resultBytes,failureBytes].some(n=>n>STORE_LIMITS.eventBytes)?'SINGLE_EVENT_RESERVE_EXCEEDED':
    eventCount+requiredEvents>STORE_LIMITS.events?'EVENT_COUNT_RESERVE_UNAVAILABLE':storedBytes+requiredBytes>STORE_LIMITS.totalBytes?'TOTAL_BYTES_RESERVE_UNAVAILABLE':null;
-  return {ok:reason===null,reason,requiredEvents,requiredBytes,registrationBytes,resultBytes,failureBytes,eventCount,storedBytes,limits:STORE_LIMITS};
+  return {ok:reason===null,reason,requiredEvents,requiredBytes,registrationBytes,copiedMetadataBytes,resultBytes,failureBytes,eventCount,storedBytes,limits:STORE_LIMITS};
  }catch{return {ok:false,reason:'OUTPUT_NOT_FINITE_BOUNDED_JSON',limits:STORE_LIMITS};}
 }
 
