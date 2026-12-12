@@ -36,10 +36,10 @@ function wireFunction(x, { universe = ['000001'], snapshots = {}, transport = as
   class FakeDate extends Date { constructor(...args) { super(...(args.length ? args : [x.clock.at])); } static now() { return x.clock.at; } }
   const simulatedFs = { ...fs, writeFileSync(file, ...args) { fs.writeFileSync(file, ...args);
     if (String(file).startsWith(x.cache + path.sep)) fs.utimesSync(file, x.clock.at / 1000, x.clock.at / 1000); } };
-  const fn = new Function('fs', 'path', '__dirname', 'KLINE_CACHE', 'em', 'isTradeDay', 'nameOfCode', 'taskSet', 'outN', 'emptyWhyOf', 'runLearnallIngest', '_kbfProg', '_kbfBusy', 'Date', 'S', '_kbfBudget', 'backfillSession', 'HISTORY_BACKFILL_POLICY', '_klineWriteErr', functionSource + '\nreturn klineBackfill;')(
+  const fn = new Function('fs', 'path', '__dirname', 'KLINE_CACHE', 'em', 'isTradeDay', 'nameOfCode', 'taskSet', 'outN', 'emptyWhyOf', 'runLearnallIngest', '_kbfProg', '_kbfBusy', 'Date', 'S', '_kbfBudget', 'backfillSession', 'HISTORY_BACKFILL_POLICY', '_klineWriteErr', 'require', functionSource + '\nreturn klineBackfill;')(
     simulatedFs, path, x.root, x.cache, { fetchKline: async (symbol, n) => { calls.push({ symbol, n, at: x.clock.at }); return transport(symbol, n); } }, weekday,
     () => 'Fixture', () => {}, (_, n) => n, () => '', async () => { learns++; return { added: 1 }; }, prog, false, FakeDate, state,
-    x.budget, backfillSession, POLICY, () => {});
+    x.budget, backfillSession, POLICY, () => {}, require('node:module').createRequire(path.join(__dirname,'..','server.js')));
   return { fn, calls, state, prog, learns: () => learns };
 }
 
@@ -151,6 +151,33 @@ test('real function refreshes stale and missing histories, skips fresh cache, an
   const again = await y.fn(60, 60);
   assert.equal(again.addedThis, 0); assert.equal(y.calls.length, 2);
   assert.equal(y.learns(), 1, 'no progress does not run expensive ingestion');
+});
+
+test('actual backfill refreshes a touched intraday cache and rejects unfinished replacements before learning',async t=>{
+ const intraday=Date.parse('2026-11-13T10:00:00+08:00');
+ const x=fixture(t);x.warm();
+ const snapshot={...bars(),receivedAt:intraday};
+ const y=wireFunction(x,{snapshots:{'000001':snapshot},transport:async()=>snapshot});
+ const file=path.join(x.cache,'000001.json'),before=fs.readFileSync(file,'utf8');
+ const rejected=await y.fn(60,60);
+ assert.equal(rejected.stale,1);assert.equal(y.calls.length,1);
+ assert.equal(rejected.addedThis,0);assert.equal(y.learns(),0);
+ assert.equal(fs.readFileSync(file,'utf8'),before);
+ assert.equal(JSON.parse(fs.readFileSync(x.ledger)).items['000001'].reason,'unfinished-daily-evidence');
+ x.clock.at+=POLICY.failureDelayMs;
+ const healthy=wireFunction(x,{transport:async()=>bars()});
+ assert.equal((await healthy.fn(60,60)).addedThis,1);assert.equal(healthy.learns(),1);
+});
+
+test('actual backfill never saves future, explicitly incomplete or contradicted daily observation clocks',async t=>{
+ const early=Date.parse('2026-11-13T10:00:00+08:00');
+ for(const mutate of [k=>k.receivedAt=ANCHOR+1000000,k=>k.complete=false,k=>k.rows.at(-1).observedAt=early,
+  k=>k.rows.at(-1).receivedAt=k.receivedAt+1,k=>k.finalized=false]){
+  const x=fixture(t);x.warm();const k=bars();mutate(k);
+  const y=wireFunction(x,{transport:async()=>k});
+  assert.equal((await y.fn(60,60)).addedThis,0);
+  assert.equal(fs.existsSync(path.join(x.cache,'000001.json')),false);assert.equal(y.learns(),0);
+ }
 });
 
 test('real function defers disconnected and short-listing histories, then recovers; replica never collects', async t => {

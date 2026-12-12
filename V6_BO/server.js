@@ -3644,6 +3644,8 @@ async function klineBackfill(limitN, days) {
   _kbfBusy = true;
   const t0 = Date.now();
   try {
+    const {dailyKlineResearchEvidenceValid}=require('./src/core/kline-source-continuity');
+    const settled=k=>dailyKlineResearchEvidenceValid(k,{rows:k?.rows,observedAt:k?.receivedAt,now:Date.now()});
     const validDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
     const session = backfillSession(t0, isTradeDay), ds = session.day;
     if (_kbfProg.day !== ds) { _kbfProg.day = ds; _kbfProg.scanned = 0; _kbfProg.added = 0; _kbfProg.fail = 0; }
@@ -3658,7 +3660,7 @@ async function klineBackfill(limitN, days) {
         try {
           const file = path.join(KLINE_CACHE, fn), k = JSON.parse(fs.readFileSync(file, 'utf8'));
           const lastDate = k && Array.isArray(k.rows) ? String(k.rows.at(-1)?.date || '') : '';
-          if (!validDate(lastDate) || lastDate < session.targetDate || lastDate > session.day || fs.statSync(file).mtimeMs < session.cutoffMs) stale.add(m[1]);
+          if (!validDate(lastDate) || lastDate < session.targetDate || lastDate > session.day || fs.statSync(file).mtimeMs < session.cutoffMs || !settled(k)) stale.add(m[1]);
         } catch { stale.add(m[1]); }
       }
     } catch {}
@@ -3693,7 +3695,12 @@ async function klineBackfill(limitN, days) {
         const k = await em.fetchKline(code, n), rows = k && k.rows;
         const lastDate = Array.isArray(rows) ? String(rows.at(-1)?.date || '') : '';
         const dateValid = validDate(lastDate) && lastDate <= session.day;
-        if (dateValid && lastDate >= session.targetDate && rows.length >= 6) {
+        if (dateValid && lastDate >= session.targetDate && rows.length && !settled(k)) {
+          // Receiving or touching a cache after close cannot finalize an
+          // earlier intraday observation. Preserve the old file and retry
+          // through the original durable budget before learning can consume it.
+          result = {reason:'unfinished-daily-evidence'};_kbfProg.fail++;
+        } else if (dateValid && lastDate >= session.targetDate && rows.length >= 6) {
           if (!k.name) k.name = nameOfCode(code) || '';
           // Preserve the supplier's source/receivedAt/row dates; never stamp a
           // stale result as current. A failed write must remain retryable.
