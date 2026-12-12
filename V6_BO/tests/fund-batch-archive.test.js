@@ -110,3 +110,63 @@ test('an overflowing staging file blocks new funds batches but not a verified re
  assert.equal(readFundBatches({root,day,asOf:at}).rows[0].archiveHash,saved.archiveHash);
  assert.equal(fs.statSync(staged).size,2*1024*1024+1);
 });
+
+test('fund archive applies live authorization before allocation, after fsync and to immutable retries',async t=>{
+ const f=capture(t),eligible=codes.slice(0,3),rows=await f.getRows('up',eligible),input={root:f.root,eligible,rows};
+ for(const beforeCommit of [()=>false,()=>{throw Error('private-revocation-detail');}]){
+  assert.throws(()=>archiveFundBatch({...input,beforeCommit}));
+  assert.equal(fs.readdirSync(f.root).filter(n=>n.endsWith('.json')).length,0);
+ }
+ let checks=0;
+ assert.throws(()=>archiveFundBatch({...input,beforeCommit:()=>++checks<3}));
+ assert.equal(checks,3,'the final check occurs after the private stage has been flushed');
+ assert.equal(fs.readdirSync(f.root).filter(n=>n.endsWith('.json')||n.startsWith('.stage-')).length,0);
+ const saved=archiveFundBatch({...input,beforeCommit:()=>true});
+ assert.throws(()=>archiveFundBatch({...input,beforeCommit:()=>false}));
+ assert.equal(readEvents(f.root).length,1);assert.equal(readEvents(f.root)[0].hash,saved.archiveHash);
+});
+
+test('the real fund archive worker requires current authority and exposes only a bounded summary',async t=>{
+ const f=capture(t),eligible=codes.slice(0,3),rows=await f.getRows('up',eligible);
+ // The adapter uses the frozen collection clock; the real worker records
+ // its current commit clock in a separate thread.
+ t.mock.restoreAll();
+ const {runWorkspaceJob}=require('../src/server/research-workspace-job');
+ const payload={action:'fund-batch-archive',root:path.join(f.root,'private-path-sentinel'),replica:false,
+  eligible,rows:[...rows],coverage:rows.fundsCoverage,consumers:[]};
+ const denied=await runWorkspaceJob(payload);
+ assert.equal(denied.httpStatus,403);assert.equal(fs.existsSync(payload.root),false);
+ const replica=await runWorkspaceJob({...payload,replica:true},{authorize:()=>true});assert.equal(replica.httpStatus,403);
+ let calls=0;
+ const revoked=await runWorkspaceJob(payload,{authorize:()=>++calls<5});
+ assert.equal(revoked.httpStatus,403);assert.equal(calls,5);
+ assert.equal(fs.readdirSync(payload.root).filter(n=>n.endsWith('.json')).length,0);
+ const first=await runWorkspaceJob(payload,{authorize:()=>true});assert.equal(first.ok,true,JSON.stringify(first));
+ assert.deepEqual(Object.keys(first.result).sort(),['status','archiveHash','priorBatchHash','recordedAt','reused','day','asOf','adapterStatus','total'].sort());
+ assert.equal(first.result.status,'archived');assert.equal(first.result.total.T,0);assert.equal(first.result.total.zeroEstimates,3);
+ const retry=await runWorkspaceJob(payload,{authorize:()=>true});assert.equal(retry.result.archiveHash,first.result.archiveHash);assert.equal(retry.result.reused,true);
+ const malformed=structuredClone(payload);malformed.coverage.requested=100;
+ const failed=await runWorkspaceJob(malformed,{authorize:()=>true});assert.equal(failed.ok,false);assert.equal(failed.httpStatus,422);
+ fs.writeFileSync(path.join(f.root,'native-private-path'),'not-directory');
+ const native=await runWorkspaceJob({...payload,root:path.join(f.root,'native-private-path','forbidden')},{authorize:()=>true});
+ assert.equal(native.ok,false);assert.equal(native.httpStatus,422);
+ const conflictRoot=path.join(f.root,'concurrent-receipt');let conflictChecks=0,other;
+ const conflict=await runWorkspaceJob({...payload,root:conflictRoot},{authorize:()=>{
+  // The real commit permit pauses the worker after its initial revision read.
+  // Another original local writer commits before it receives that permit.
+  if(++conflictChecks===3)other=archiveFundBatch({root:conflictRoot,eligible,rows,consumers:[{id:'other-consumer',codes:eligible,required:true}]});
+  return true;
+ }});
+ assert.equal(conflict.httpStatus,409);assert.equal(readEvents(conflictRoot).length,1);
+ assert.equal(readEvents(conflictRoot)[0].hash,other.archiveHash);
+ for(const r of [denied,replica,revoked,first,retry,failed,native,conflict])assert.doesNotMatch(JSON.stringify(r),/private-path-sentinel|native-private-path|private-revocation-detail|fundsCoverage|fundsMethod|codes|eligible|rows/);
+ assert.equal(readEvents(payload.root,{asOf:first.result.recordedAt}).length,1);
+ let roleChecks=0;
+ const roleRoot=path.join(f.root,'revoked-role');
+ const roleChanged=await runWorkspaceJob({...payload,root:roleRoot},{authorize:()=>{
+  if(++roleChecks===4)require('../src/research/shortline-notice-scheduler').revokeNoticeAuthority();
+  return true;
+ }});
+ assert.equal(roleChanged.httpStatus,403);assert.equal(roleChecks,4);
+ assert.equal(fs.readdirSync(roleRoot).filter(n=>n.endsWith('.json')).length,0);
+});

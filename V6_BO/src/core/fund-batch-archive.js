@@ -81,7 +81,7 @@ function events(root,asOf){
  return entries;
 }
 
-function archiveFundBatch({root,rosterRoot,eligible,rows=[],coverage=rows.fundsCoverage,consumers=[]}){
+function archiveFundBatch({root,rosterRoot,eligible,rows=[],coverage=rows.fundsCoverage,consumers=[],beforeCommit}){
  if(!Array.isArray(rows))throw Error('缺少资金响应行');
  if(rows.fundsCoverage!==undefined&&coverage!==rows.fundsCoverage&&digest(structuredClone(coverage))!==digest(structuredClone(rows.fundsCoverage)))
   throw Error('资金附带回执冲突');
@@ -99,7 +99,7 @@ function archiveFundBatch({root,rosterRoot,eligible,rows=[],coverage=rows.fundsC
  const entries=events(root,Date.now()),old=entries.find(e=>e.requestId===requestId);
  const prior=entries.findLast(e=>e.data.report.scopeHash===report.scopeHash);
  const data={protocol,input,asOf:report.asOf,report,priorBatchHash:old?old.data.priorBatchHash:prior?.hash??null};
- const event=appendDataDiagnostic(root,data,{requestId,expectedRevision:entries.length});
+ const event=appendDataDiagnostic(root,data,{requestId,expectedRevision:entries.length,beforeCommit});
  return {...report,archiveHash:event.hash,priorBatchHash:data.priorBatchHash,recordedAt:event.recordedAt,reused:event.reused};
 }
 
