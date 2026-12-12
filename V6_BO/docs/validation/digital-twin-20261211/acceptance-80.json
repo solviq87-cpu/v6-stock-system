@@ -1759,8 +1759,11 @@
         {
           "id": "03.l",
           "requirement": "指定时间回放",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-RUNBOOK"
+          ],
+          "proofLimit": "4个已执行真实scanner子进程均以2026-11-04 15:00+08:00扫描，asOf皆1793775600000，输入/业务投影/计数/bar身份与原golden相同。签该入口有限指定时刻回放，不顺签全部阶段/暂停/加速或真实历史市场完整性。"
         },
         {
           "id": "03.m",
@@ -1801,7 +1804,11 @@
         "V6_BO/src/core/paper-replay.js",
         "V6_BO/src/strategy/model-evidence-clock.js",
         "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.json",
-        "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md"
+        "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/native-strategy-experiment-view.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/independent-strategy-attribution.test.js.gz"
       ],
       "evidence": [
         "E-DTL-52",
@@ -1835,11 +1842,11 @@
         {
           "id": "04.c",
           "requirement": "不得以今天证券名册冒充历史市场",
-          "verification": "部分工程控制已实证；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-DTL-MERGE"
           ],
-          "proofLimit": "已合并入口开始消费原历史名册；旧无名册模式仍unknown，不能签全市场历史完整性"
+          "proofLimit": "原CI8747/6990缺历史scope保持unknown、不借当前名单；价格导入不认证历史成员资格。签拒当前名册冒历史市场，04.a/b全市场覆盖仍缺数据。"
         }
       ],
       "wholeItemAccepted": false,
@@ -3826,7 +3833,11 @@
         "V6_BO/src/core/research-workspace-decision.js",
         "V6_BO/src/core/market-mechanism-journal.js",
         "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.json",
-        "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md"
+        "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/fayo-review-attention.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/native-adaptive-adapter.test.js.gz"
       ],
       "evidence": [
         "E-DATA",
@@ -3854,8 +3865,11 @@
         {
           "id": "23.c",
           "requirement": "不得用事后信息解释旧决策",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-RUNBOOK"
+          ],
+          "proofLimit": "原CI5987/8660加入晚到新闻、后来证券或迟到策略证据后旧截点队列/决策不变。签事后信息不能解释旧决策，不代政策冲击效果研究。"
         }
       ],
       "wholeItemAccepted": false,
@@ -4100,7 +4114,10 @@
         "V6_BO/src/core/market-mechanism-risk.js",
         "V6_BO/src/core/sector-h5-market-regime-stress.js",
         "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.json",
-        "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md"
+        "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/factor-shadow-evolution.test.js.gz"
       ],
       "evidence": [
         "E-RECENT-PARTIAL",
@@ -4122,8 +4139,11 @@
         {
           "id": "26.b",
           "requirement": "不得用未来行情预先标记旧状态",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-RUNBOOK"
+          ],
+          "proofLimit": "原CI3427冻结同期多指数环境，环境资料时钟晚于冻结时点实际返回unknown。签不预标旧状态，不代状态转换预测或市场择时效果。"
         }
       ],
       "wholeItemAccepted": false,
@@ -4186,7 +4206,7 @@
       "originalNumber": "28",
       "title": "策略生存能力",
       "owner": "DTL（隔离实验）",
-      "taskState": "未开始",
+      "taskState": "执行中",
       "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
       "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；本轮接续：原持续统一入口四体系各500条unknown、各0订单；旧现金账本保留，展示收益/回撤null，run9e5405e8faa14f54a8fc779c。；原三catalog研究策略同500根逐前缀价变描述完成，匹配9/22/0、资料不足30/30/500；原2461标签复用，Fraction核1500判定/60组、2172比较0不符。全部历史决策授权false，非全部策略或适配/生存优势/正式排名。",
       "dataStatus": {
@@ -4206,7 +4226,10 @@
         "V6_BO/docs/validation/digital-twin-20261211/LINKED_THREE_20261212.md",
         "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212.json",
         "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-independent.json",
-        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-publication.json"
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/strategy-evidence-replay.test.js.gz"
       ],
       "evidence": [
         "E-RESUME-SUMMARY",
@@ -4227,8 +4250,11 @@
         {
           "id": "28.b",
           "requirement": "不得仅用总体平均收益评价",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-RUNBOOK"
+          ],
+          "proofLimit": "原CI14414输出分窗回撤/样本数量/insufficient-sample，而非只用总体均值，小样本不作有效性结论。签评价边界，不把模拟或价格描述冒统计生存优势。"
         }
       ],
       "wholeItemAccepted": false
@@ -4261,7 +4287,13 @@
         "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-result.json",
         "V6_BO/docs/validation/digital-twin-20261211/archived-decisions-run-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md",
-        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json"
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/signal-condition-producers.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-current-scanner-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-current-scanner-20261212/passed-scanner-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-current-scanner-20261212/signal-condition-producers.test.js.gz"
       ],
       "evidence": [
         "E-DTL-52",
@@ -4297,8 +4329,11 @@
         {
           "id": "29.b",
           "requirement": "不得为每日荐股降低正式标准",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-RUNBOOK"
+          ],
+          "proofLimit": "原CI13920/13927真实scanner对照原结果并冻结55及58/65/70门槛、缺资金原分支；原e10测试快照保留。当前仅sandbox额外require helper，b97失败主CI中该两测试实际仍过14375/14382；只继承这两局部证据，不冒整个b97主CI通过。"
         }
       ],
       "wholeItemAccepted": false
@@ -5542,7 +5577,10 @@
         "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-publication.json",
         "V6_BO/docs/validation/digital-twin-20261211/FEE_CASH_BOUNDARY.md",
         "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.json",
-        "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md"
+        "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/c-crowding-exit-research.test.js.gz"
       ],
       "evidence": [
         "E-DTL-52",
@@ -5614,7 +5652,7 @@
         {
           "id": "39.f",
           "requirement": "研究结论不作真实账户交易指令",
-          "verification": "未逐条件验收",
+          "verification": "已验收",
           "evidence": [
             "E-EXECUTION-RULES-REPORT",
             "E-EXECUTION-RULES-EVIDENCE",
@@ -5623,7 +5661,7 @@
             "E-FEE-CASH-REVIEW",
             "E-FEE-CASH-RUN"
           ],
-          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。；全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。"
+          "proofLimit": "原CI1351/1353止损/目标触发及弱势review仍不能推断可卖数量或授权退出，canExecuteExit=null且无卖出建议。签研究不作真实交易指令，不代退出收益。"
         }
       ],
       "wholeItemAccepted": false,
@@ -8287,9 +8325,9 @@
       "originalNumber": "63",
       "title": "数据源失效实验",
       "owner": "DTL（隔离实验）",
-      "taskState": "执行中",
-      "engineeringStatus": "原真实消费者/共享治理器/原archive可复用；本轮仅登记既有cba来源，原15文件由root正常继承，不修旧工具或原正式源权限；本轮候选：本组合已正常继承cba原15文件，仅保存其既有结果，不重跑7轮/旧checker；配置独证不足与原KeyError保留。",
-      "experimentStatus": "原BaoStock两次单源失败独立保留；另继承原cba一次7轮原failover/data-center/governor/archive合成组exit0/24.244327秒：双12s真实TimeoutError、双429冷却内0注入调用、坏JSON/来源各隔离、旧缓存保留、相同主包updatedfalse恢复。原checker KeyError及间接配置运行时独证不足完整保留；本次未重跑。",
+      "taskState": "实际验收通过",
+      "engineeringStatus": "复用原failover/data-center/governor/asOf消费者完成自身7条件；无新工程。",
+      "experimentStatus": "一次既存七轮合成链已实测主/备失效、超时、429、坏包、降级及恢复；原checker失败与配置字节独证限制保留，不冒生产事故或全部源码认证。",
       "dataStatus": {
         "status": "原合成主备链7轮已完成，真实供数仍按各源资格；近期新数据待独立绑定",
         "scope": "仅600000/10-01至12-11原请求范围；connect拒绝后未查询日历/股票，不能判断供应商或全部源状态",
@@ -8315,7 +8353,10 @@
         "V6_BO/tests/shortline-notice-faults.test.js",
         "V6_BO/docs/validation/digital-twin-20261211/RECENT_DATA_DIAGNOSTIC.md",
         "V6_BO/docs/validation/digital-twin-20261211/recent-data-diagnostic-v2.json",
-        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md"
+        "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-run-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-review.json"
       ],
       "evidence": [
         "E-RECENT-DIAGNOSTIC",
@@ -8326,75 +8367,76 @@
       "knownLimits": [
         "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。",
         "真实源失败观察不能冒63的全部故障注入/恢复验证；v1原因未知，v2不倒填，方法数不是包数。",
-        "原cba246ad已完成7轮源故障组/配置后置证明限度另见本轮接续；fb8不含其15文件，root本轮已正常合入本地候选，未重跑或冒远端已验。"
+        "原cba246ad已完成7轮源故障组/配置后置证明限度另见本轮接续；fb8不含其15文件，root本轮已正常合入本地候选，未重跑或冒远端已验。",
+        "本条按全部自身模拟/验证动作结案，原checker失败未改绿、未新增实验，供应商实际生产恢复仍归其责任线。"
       ],
-      "nextExecutable": "先复用原cba15及另名只读review，保留原checker失败与配置期间独证限度；不重跑7轮、不把BaoStock失败或合成恢复当真实供应商恢复。其他源/格式仅对有价值未覆盖接口接续。",
+      "nextExecutable": "沿原真实数据/责任线持续观察；本编号既有七轮实验已结案，不重复注入故障制造新证据。",
       "acceptanceConditions": [
         {
           "id": "63.a",
           "requirement": "模拟主源失效",
-          "verification": "原cba单次7轮消费者链局部已实证；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-DTL-SOURCE-CYCLE-LEDGER"
           ],
-          "proofLimit": "固定cba来源已完成但本基线未含15当前路径；synthetic/顺序双源/原12s超时与60s冷却，非真实供应商格式/认证；原checker失败/间接配置运行期间独证不足保留。"
+          "proofLimit": "主源503后实际转备用、双源失败阶段保留主源失败记录。 原七轮一次合成消费者链，不计七独立实验/真实供应商事故；原checker失败及间接配置字节独证不足保留，不附加全部供应商或生产认证条件。"
         },
         {
           "id": "63.b",
           "requirement": "模拟备用源失效",
-          "verification": "原cba单次7轮消费者链局部已实证；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-DTL-SOURCE-CYCLE-LEDGER"
           ],
-          "proofLimit": "固定cba来源已完成但本基线未含15当前路径；synthetic/顺序双源/原12s超时与60s冷却，非真实供应商格式/认证；原checker失败/间接配置运行期间独证不足保留。"
+          "proofLimit": "备用实际TimeoutError/429/来源不符，进入失败或隔离分支。 原七轮一次合成消费者链，不计七独立实验/真实供应商事故；原checker失败及间接配置字节独证不足保留，不附加全部供应商或生产认证条件。"
         },
         {
           "id": "63.c",
           "requirement": "模拟网络超时",
-          "verification": "原cba单次7轮消费者链局部已实证；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-DTL-SOURCE-CYCLE-LEDGER"
           ],
-          "proofLimit": "固定cba来源已完成但本基线未含15当前路径；synthetic/顺序双源/原12s超时与60s冷却，非真实供应商格式/认证；原checker失败/间接配置运行期间独证不足保留。"
+          "proofLimit": "两次AbortSignal.timeout实际各约12000毫秒并记录abort/TimeoutError。 原七轮一次合成消费者链，不计七独立实验/真实供应商事故；原checker失败及间接配置字节独证不足保留，不附加全部供应商或生产认证条件。"
         },
         {
           "id": "63.d",
           "requirement": "模拟限流",
-          "verification": "原cba单次7轮消费者链局部已实证；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-DTL-SOURCE-CYCLE-LEDGER"
           ],
-          "proofLimit": "固定cba来源已完成但本基线未含15当前路径；synthetic/顺序双源/原12s超时与60s冷却，非真实供应商格式/认证；原checker失败/间接配置运行期间独证不足保留。"
+          "proofLimit": "双429进入原60秒冷却，冷却轮实际transport调用0。 原七轮一次合成消费者链，不计七独立实验/真实供应商事故；原checker失败及间接配置字节独证不足保留，不附加全部供应商或生产认证条件。"
         },
         {
           "id": "63.e",
           "requirement": "模拟格式变化",
-          "verification": "原cba单次7轮消费者链局部已实证；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-DTL-SOURCE-CYCLE-LEDGER"
           ],
-          "proofLimit": "固定cba来源已完成但本基线未含15当前路径；synthetic/顺序双源/原12s超时与60s冷却，非真实供应商格式/认证；原checker失败/间接配置运行期间独证不足保留。"
+          "proofLimit": "实际坏JSON及错误provider正文保存两份隔离记录，范围是这些格式/身份异常。 原七轮一次合成消费者链，不计七独立实验/真实供应商事故；原checker失败及间接配置字节独证不足保留，不附加全部供应商或生产认证条件。"
         },
         {
           "id": "63.f",
           "requirement": "验证业务降级",
-          "verification": "原cba单次7轮消费者链局部已实证；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-DTL-SOURCE-CYCLE-LEDGER"
           ],
-          "proofLimit": "固定cba来源已完成但本基线未含15当前路径；synthetic/顺序双源/原12s超时与60s冷却，非真实供应商格式/认证；原checker失败/间接配置运行期间独证不足保留。"
+          "proofLimit": "实际cached-degraded/stale=true/canTrade=false，旧缓存字节/inode/权限/mtime不变。 原七轮一次合成消费者链，不计七独立实验/真实供应商事故；原checker失败及间接配置字节独证不足保留，不附加全部供应商或生产认证条件。"
         },
         {
           "id": "63.g",
           "requirement": "验证异常恢复",
-          "verification": "原cba单次7轮消费者链局部已实证；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-DTL-SOURCE-CYCLE-LEDGER"
           ],
-          "proofLimit": "固定cba来源已完成但本基线未含15当前路径；synthetic/顺序双源/原12s超时与60s冷却，非真实供应商格式/认证；原checker失败/间接配置运行期间独证不足保留。"
+          "proofLimit": "合法主包恢复primary，同数据版本updated=false、新接收回执独立保存、首次知晓时间不变。 原七轮一次合成消费者链，不计七独立实验/真实供应商事故；原checker失败及间接配置字节独证不足保留，不附加全部供应商或生产认证条件。"
         }
       ],
-      "wholeItemAccepted": false
+      "wholeItemAccepted": true
     },
     {
       "id": 64,
@@ -10030,7 +10072,9 @@
         "V6_BO/docs/validation/digital-twin-20261211/evidence-integrity-regression.txt",
         "V6_BO/docs/validation/digital-twin-20261211/evidence-integrity-regression.stderr.txt",
         "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.json",
-        "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md"
+        "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json"
       ],
       "evidence": [
         "E-SOURCE-IDENTITY-AUDIT",
@@ -10066,14 +10110,20 @@
         {
           "id": "74.d",
           "requirement": "识别数据不一致",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-RUNBOOK"
+          ],
+          "proofLimit": "原e10 control02拒旧K线改价/删除/换源及多证券追加长度不一致，已识别这些数据不一致，不声称全部数据污染都可识破。"
         },
         {
           "id": "74.e",
           "requirement": "识别历史记录损坏",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-RUNBOOK"
+          ],
+          "proofLimit": "原control03识别快照/报告篡改、control13识别权威ledger截断并拒恢复且不重置坏原件。签历史损坏检测，不代自动修复或生产容灾。"
         }
       ],
       "wholeItemAccepted": false,
@@ -16639,6 +16689,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch3-20261212/audit.json",
       "sha256": "1d2bec5aa4fceb45240b84ad57f2303a496568fdb43cb9f32fb0b7f8fa340f91",
       "newConditionCount": 15
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch4-20261212/audit.json",
+      "sha256": "ec58418a8dfd834e850b35e70fe390d7facc5f42f87d2682833602f4ae604c43",
+      "newConditionCount": 16
     }
   ]
 }

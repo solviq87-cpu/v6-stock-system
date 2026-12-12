@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "sourceHead": "b97dd734d4c4a6afd09b7fa57ef343f7f6568026",
+  "run": 48971858167,
+  "job": 150624469691,
+  "wholeJob": "failed9 legacy-guard fixture mismatches; not a whole-head qualification",
+  "rawCompleteLogSha256": "77ecbde1a6368bf63e94358b0db9db6f9b08a2a6783b5c5b5cff3c3b2e1f7e91",
+  "passedTestTitles": [
+    "actual yier and lianban scanners retain original selection and freeze their ranking gates",
+    "actual pool selection retains the legacy missing-funds branch and freezes the effective 58/65/70 floors"
+  ],
+  "passedSliceRawSha256": "4228c56d4a0bdd3f6bf49ab76cee941bdf61e6247fa848ccf15b84303ac13b5b",
+  "currentTestRawSha256": "6c446ee7c2ebd1cd65f243464899cd8770e19841c19196979a99741ef2b5f938",
+  "originalE10TestSha256": "2f87d287cb09b2f1c7b1cd7b99be9a6b93370402f3c72060738a1f09a6f01b0c",
+  "scope": "two actual scanner gate tests passed under current helper; preserves original sandbox require difference; no new execution",
+  "newTestsRun": 0
+}
