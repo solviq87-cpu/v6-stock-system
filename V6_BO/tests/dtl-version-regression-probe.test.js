@@ -9,7 +9,9 @@ test('DTL74 scan range and normal historical fixture stay at their frozen busine
  const r=observe('normal',fault);t.diagnostic(JSON.stringify({caseId:r.caseId,inputFingerprint:r.inputFingerprint,implementation:r.implementation,total:r.output.counts.total}));
  assert.equal(r.output.counts.total,N,'SCAN_RANGE_REDUCED');assert.equal(r.output.counts.usable,N,'NORMAL_SOURCE_NOT_USABLE');
  assert.equal(r.output.projection.items.length,N,'SCAN_RANGE_REDUCED');
- const business={inputFingerprint:r.inputFingerprint,...r.output};
+ // Compare the same JSON projection that the golden persists. The original
+ // project includes optional undefined properties (e.g. ladder.reason).
+ const business=JSON.parse(JSON.stringify({inputFingerprint:r.inputFingerprint,...r.output}));
  if(process.env.DTL_CAPTURE_NORMAL_GOLDEN==='1'){
   assert.equal(fault,'none');assert.equal(fs.existsSync(golden),false,'original golden cannot be overwritten');
   fs.writeFileSync(golden,JSON.stringify(business,null,2)+'\n',{flag:'wx'});

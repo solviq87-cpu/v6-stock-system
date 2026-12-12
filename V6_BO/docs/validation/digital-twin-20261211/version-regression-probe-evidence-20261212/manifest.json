@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "classification": "synthetic-isolated-version-regression-noncandidate-faults",
+  "testedSourceCommit": "31a0e0b2d3f885162e9a4dfebd8cbf8dd6290f3b",
+  "newBusinessGroupRuns": 1,
+  "retries": 0,
+  "cases": "3 positive controls and 3 expected business-assertion failures, in four Node processes",
+  "sourceUnchangedAcrossGroup": true,
+  "files": [
+    {
+      "originalName": "baseline.stderr.log",
+      "originalBytes": 0,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "storedName": "baseline.stderr.log.gz",
+      "storedBytes": 20,
+      "storedSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "storedUncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "isExactOriginal": true
+    },
+    {
+      "originalName": "baseline.tap",
+      "originalBytes": 1982,
+      "originalSha256": "787bf21cf549b5608b3063b48ba7cc67fb598e4c8066a69a0a8db4a809355911",
+      "storedName": "baseline.tap.gz",
+      "storedBytes": 802,
+      "storedSha256": "aec377fe073e37d18b4d98923d1970b3209855ce289df1f0593fdd1748549b62",
+      "storedUncompressedSha256": "787bf21cf549b5608b3063b48ba7cc67fb598e4c8066a69a0a8db4a809355911",
+      "isExactOriginal": true
+    },
+    {
+      "originalName": "normal-none.json",
+      "originalBytes": 101244,
+      "originalSha256": "027dbee8faf3835db2f6acf1d208717b7473787bc1e4d4d74276884f71c39e4c",
+      "storedName": "normal-none.json.gz",
+      "storedBytes": 1760,
+      "storedSha256": "90ff21de3870dfb9d7838a28e89730d8c6047b8d65f64bbd74c41a9676cc7ba9",
+      "storedUncompressedSha256": "027dbee8faf3835db2f6acf1d208717b7473787bc1e4d4d74276884f71c39e4c",
+      "isExactOriginal": true
+    },
+    {
+      "originalName": "normal-scan-range.json",
+      "originalBytes": 100247,
+      "originalSha256": "63014a790907f8467eed9fb3debd0e28003668d1c05f192d130616b9dc07e593",
+      "storedName": "normal-scan-range.json.gz",
+      "storedBytes": 1808,
+      "storedSha256": "f141002fce768f6de03f9212d41dc23c52b960664b3a7f42fd15244e875201f8",
+      "storedUncompressedSha256": "63014a790907f8467eed9fb3debd0e28003668d1c05f192d130616b9dc07e593",
+      "isExactOriginal": true
+    },
+    {
+      "originalName": "notification-none.json",
+      "originalBytes": 24090,
+      "originalSha256": "7c3f927b6cf87014966a111b1af2af7fba3f3336861766e82ed770dd260864dd",
+      "storedName": "notification-none.json.gz",
+      "storedBytes": 1692,
+      "storedSha256": "714c3ec7ff640905a953cef90ab14e593d21359547314c96d6eae46c8371832c",
+      "storedUncompressedSha256": "7c3f927b6cf87014966a111b1af2af7fba3f3336861766e82ed770dd260864dd",
+      "isExactOriginal": true
+    },
+    {
+      "originalName": "notification-notification-omission.json",
+      "originalBytes": 23892,
+      "originalSha256": "63533f50fbad8d3b0b6cae750c85fcda2707e9929005d3fb56334a8edd5206d2",
+      "storedName": "notification-notification-omission.json.gz",
+      "storedBytes": 1730,
+      "storedSha256": "1a375e8a0ea35df718e5d1f7e02c594d2b5b650e7be74e4b72a5c39be03c5d58",
+      "storedUncompressedSha256": "63533f50fbad8d3b0b6cae750c85fcda2707e9929005d3fb56334a8edd5206d2",
+      "isExactOriginal": true
+    },
+    {
+      "originalName": "notification-omission.stderr.log",
+      "originalBytes": 0,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "storedName": "notification-omission.stderr.log.gz",
+      "storedBytes": 20,
+      "storedSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "storedUncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "isExactOriginal": true
+    },
+    {
+      "originalName": "notification-omission.tap",
+      "originalBytes": 1457,
+      "originalSha256": "1247908873f703a40dab798d8661fb52137a2078c42499ed9e4a4108305de467",
+      "storedName": "notification-omission.tap.gz",
+      "storedBytes": 795,
+      "storedSha256": "d691d0dd1e3a7b04fabbf1fdd89c5e3a772bd5714b3ff23a7421faff73667f2f",
+      "storedUncompressedSha256": "1247908873f703a40dab798d8661fb52137a2078c42499ed9e4a4108305de467",
+      "isExactOriginal": true
+    },
+    {
+      "originalName": "plan.json",
+      "originalBytes": 120199,
+      "originalSha256": "407b631e3da44be8cf1d96c5ef7f4fca7d8307ad6c0a066a1387396f0ccb3c27",
+      "storedName": "plan.json.gz",
+      "storedBytes": 39873,
+      "storedSha256": "770946411ca7b995691b18fbd984a4c51fcdefcf7f3fbf3cb33966488ce338d5",
+      "storedUncompressedSha256": "407b631e3da44be8cf1d96c5ef7f4fca7d8307ad6c0a066a1387396f0ccb3c27",
+      "isExactOriginal": true
+    },
+    {
+      "originalName": "receipt.json",
+      "originalBytes": 3573,
+      "originalSha256": "8e4995d40390dc625a1e172e5c3d3ffb83ffc91733f88747c06bbc4732cbe516",
+      "storedName": "receipt-public.json.gz",
+      "storedBytes": 1046,
+      "storedSha256": "7ae8bbf1a68e5719f56791ec8a49d9b656d90d272c6de2f6fab0b7e89074257e",
+      "storedUncompressedSha256": "d9ddfb112b69c2f0fd647fe536f02aa417cfd4be130c7bbc01912525253af17f",
+      "isExactOriginal": false
+    },
+    {
+      "originalName": "scan-range.stderr.log",
+      "originalBytes": 0,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "storedName": "scan-range.stderr.log.gz",
+      "storedBytes": 20,
+      "storedSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "storedUncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "isExactOriginal": true
+    },
+    {
+      "originalName": "scan-range.tap",
+      "originalBytes": 1455,
+      "originalSha256": "c3c0e8cf8dececc19ae356b7a0c5e3b1df88b06b98a1cbd488ef12a200822a24",
+      "storedName": "scan-range.tap.gz",
+      "storedBytes": 802,
+      "storedSha256": "f3d66d3671be19562d0eac9261caa180bc4abc6d61e7715969f56ec13a1f765f",
+      "storedUncompressedSha256": "c3c0e8cf8dececc19ae356b7a0c5e3b1df88b06b98a1cbd488ef12a200822a24",
+      "isExactOriginal": true
+    },
+    {
+      "originalName": "strategy-loss.stderr.log",
+      "originalBytes": 0,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "storedName": "strategy-loss.stderr.log.gz",
+      "storedBytes": 20,
+      "storedSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "storedUncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "isExactOriginal": true
+    },
+    {
+      "originalName": "strategy-loss.tap",
+      "originalBytes": 1419,
+      "originalSha256": "50116fded63443d9d15aacce5d1975cc3474ac6ad0047088f8438831a33d9396",
+      "storedName": "strategy-loss.tap.gz",
+      "storedBytes": 785,
+      "storedSha256": "a2f461c919a965e0927ab0441d7a89a407cceefdf40c72a6ce1f2c97dba44a3a",
+      "storedUncompressedSha256": "50116fded63443d9d15aacce5d1975cc3474ac6ad0047088f8438831a33d9396",
+      "isExactOriginal": true
+    },
+    {
+      "originalName": "strategy-none.json",
+      "originalBytes": 41098,
+      "originalSha256": "e9361386142d737989651a4b3c3ba669dd8715c5189c5c4d0aba4a20d253089d",
+      "storedName": "strategy-none.json.gz",
+      "storedBytes": 944,
+      "storedSha256": "0039b54214084771a96992f304db88b3fb846961069a3ecce00e3d863585a31a",
+      "storedUncompressedSha256": "e9361386142d737989651a4b3c3ba669dd8715c5189c5c4d0aba4a20d253089d",
+      "isExactOriginal": true
+    },
+    {
+      "originalName": "strategy-strategy-loss.json",
+      "originalBytes": 41213,
+      "originalSha256": "89ed60b1de6ca2f83ffa35dd7f7ed1b812913309590ddb541f28526c9b6ffdfd",
+      "storedName": "strategy-strategy-loss.json.gz",
+      "storedBytes": 989,
+      "storedSha256": "759b026a44b97fb9c0437858c1188c260e9f87113663e4504a240fe49f089887",
+      "storedUncompressedSha256": "89ed60b1de6ca2f83ffa35dd7f7ed1b812913309590ddb541f28526c9b6ffdfd",
+      "isExactOriginal": true
+    }
+  ],
+  "limits": [
+    "not real market samples",
+    "not real delivery",
+    "eligible0 is not a legitimate-zero business proof",
+    "V8 old-space cap 256MiB is not RSS hard limit",
+    "first normal full golden captured after fixed predeclared scalar contract; not an independently precomputed full oracle"
+  ]
+}
