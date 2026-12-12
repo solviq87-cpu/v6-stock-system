@@ -1,6 +1,6 @@
 # 原编号真实验收进度
 
-原80项、452细分文字不改。dev已合[#1060](https://github.com/solviq87-cpu/v6-stock-system/pull/1060)：**40/80、340/452**。准确70479全部31检查+smoke、主15819/15819及browser成功，实际双parent及8539树吻合，见[合并回执](resume-20261212/stage-7047-merged-gates.json)。接续第27新增64.g按自身原句结案至**41/80、341/452**，新整64，准确后续组合完整门禁/正常合并另核。剩余39整项/111条件保留，工程未证、未实验、资料不足及owner/环境/自然周期分别登记。见[逐条件表](ACCEPTANCE_80.md)。历史截点与全部失败不改。
+原80项、452细分文字不改。dev已正常合[#1061](https://github.com/solviq87-cpu/v6-stock-system/pull/1061)：**41/80、341/452**，准确09fe全部19检查+smoke、主15819/15819及browser成功，实际父树读回吻合，见[准确回执](resume-20261212/stage-09fe-merged-gates.json)。保留39整项/111条件，原文/失败/旧签认不变。按用户最新价值收口，不再为比例新增人工实验；原26a新组未执行，43a/f仅工程方法继承不新增验收。见[完整中文交付](VALUE_CLOSEOUT_20261212.md)及[逐ID价值分类](remaining111-value-review-20261212/README.md)。比例不代表真实策略研究成熟度。
 
 [原64拒入及62通知缺口](DATA_REJECTION_AND_PRIORITY_INHERITED_20261212.md)：8源/测试未变、reader已变化边界单列，原unit100未识破保留；62f仍因真实普通active阻风险而未签，交C/A。原48b未见真实A→B替换差异，不借移除/调权结案。
 

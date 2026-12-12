@@ -1,0 +1,354 @@
+{
+  "schemaVersion": 1,
+  "classification": "read-only-static-runtime-separation-and-evidence-reuse-audit-not-a-stop-experiment",
+  "createdAt": "2026-12-12T20:14:25.615039+00:00",
+  "observedDev": "aa2c0d210824e637e5376dcb42b095678db715fa",
+  "frozenPr1061Head": "09fe10b3dd27ee4723a3723db6fbebc15ac1e3ee",
+  "sourceScope": "named startup/market/risk/notification/review and selected research consumers only; not full dynamic import/host-resource closure",
+  "sources": [
+    {
+      "path": "V6_BO/package.json",
+      "sourceCommit": "aa2c0d210824e637e5376dcb42b095678db715fa",
+      "gitBlob": "3fdb049d80a9cedc9e74da483e0ce310ddbe3400",
+      "bytes": 8991,
+      "sha256": "183e9728fb453a0932fbeda1e9b2f0b32c957d25519d6fef014a3815a411595d",
+      "sameBytesAtFrozen1061": true
+    },
+    {
+      "path": "V6_BO/server.js",
+      "sourceCommit": "aa2c0d210824e637e5376dcb42b095678db715fa",
+      "gitBlob": "99041106052a4d886a04c570b8456e54fcf32f64",
+      "bytes": 2076333,
+      "sha256": "41345739f3acdc399df4482b236a97ca541a7bf8b0e88b648582829fe7909533",
+      "sameBytesAtFrozen1061": true
+    },
+    {
+      "path": "V6_BO/src/server/bootstrap.js",
+      "sourceCommit": "aa2c0d210824e637e5376dcb42b095678db715fa",
+      "gitBlob": "46a0b92da8215dac941408ea8961aa289fff9fba",
+      "bytes": 5188,
+      "sha256": "ca26ba0929a5e86d93a41d9d3c08fa6d40774c4f7c71b22c4a63c7ff83673bd2",
+      "sameBytesAtFrozen1061": true
+    },
+    {
+      "path": "V6_BO/scripts/continuous-research.js",
+      "sourceCommit": "aa2c0d210824e637e5376dcb42b095678db715fa",
+      "gitBlob": "c4e225bd194027fe842d92fe74bfd69075f25dcf",
+      "bytes": 2030,
+      "sha256": "78be8dd1cee292939b6449cf0635d6d3563d6ea5c84b38d614fc4feb072dd1a4",
+      "sameBytesAtFrozen1061": true
+    },
+    {
+      "path": "V6_BO/src/core/continuous-research-ops.js",
+      "sourceCommit": "aa2c0d210824e637e5376dcb42b095678db715fa",
+      "gitBlob": "a1a94e3bc918bed1c3c1bfe32911a9fe0981dd63",
+      "bytes": 16199,
+      "sha256": "8cfda56fcb82840b7fb2fea20cd7caf070010df9833946a5aae396d790990d56",
+      "sameBytesAtFrozen1061": true
+    },
+    {
+      "path": "V6_BO/src/server/worker-admission-budget.js",
+      "sourceCommit": "aa2c0d210824e637e5376dcb42b095678db715fa",
+      "gitBlob": "4377150bae6d700cea109fde8238210fb12a2627",
+      "bytes": 13928,
+      "sha256": "d37435c9dc7e9bc7c290edf04133593c0cc810b17c9ceef9a1908abd093d529f",
+      "sameBytesAtFrozen1061": true
+    },
+    {
+      "path": "V6_BO/src/server/optional-research-control.js",
+      "sourceCommit": "aa2c0d210824e637e5376dcb42b095678db715fa",
+      "gitBlob": "dcb575e8ed50ab8d7d8a7b4a040a2a489d493da9",
+      "bytes": 12680,
+      "sha256": "1364a5c9c117e0874a495dccefe52b2aa6c54a699e3df29d66015ddc2890be6f",
+      "sameBytesAtFrozen1061": true
+    },
+    {
+      "path": "V6_BO/src/server/daily-pick-runtime.js",
+      "sourceCommit": "aa2c0d210824e637e5376dcb42b095678db715fa",
+      "gitBlob": "06ba102f02599641d71957e553ea0edcba7ab23a",
+      "bytes": 11289,
+      "sha256": "b845174fc57d61f9e1ab07d21039210dc46ad7627c5e0c7eee0ab823a79856b0",
+      "sameBytesAtFrozen1061": true
+    },
+    {
+      "path": "V6_BO/public/nova/evolution-view.js",
+      "sourceCommit": "aa2c0d210824e637e5376dcb42b095678db715fa",
+      "gitBlob": "c9ef52d3871fbd757e01e26fcc968638916b55c6",
+      "bytes": 43382,
+      "sha256": "2668a251d8584da75c7bbcbb0cb14f752c1616d89bbfbede893b882bfbf85d83",
+      "sameBytesAtFrozen1061": true
+    },
+    {
+      "path": "V6_BO/public/nova/published-research-view.mjs",
+      "sourceCommit": "aa2c0d210824e637e5376dcb42b095678db715fa",
+      "gitBlob": "0ef952a016f5d9a1844365082160206119375270",
+      "bytes": 12830,
+      "sha256": "7117c7ce8aab7678e6284efa61f3868489f71094b528790dca8713d99deedcf3",
+      "sameBytesAtFrozen1061": true
+    },
+    {
+      "path": "V6_BO/public/nova/published-research-data.mjs",
+      "sourceCommit": "aa2c0d210824e637e5376dcb42b095678db715fa",
+      "gitBlob": "bb76f5eb59b3c8279c09da6204ea35b400d260c5",
+      "bytes": 135539,
+      "sha256": "5537c99c0dac35d9f2dc44792e9a36db526a6129b4b27e97c4ee5e698bce61bf",
+      "sameBytesAtFrozen1061": true
+    },
+    {
+      "path": "V6_BO/public/nova/published-research-contract.mjs",
+      "sourceCommit": "aa2c0d210824e637e5376dcb42b095678db715fa",
+      "gitBlob": "d3555e041d414ca2cee0e05527b921e3add5b2d1",
+      "bytes": 4132,
+      "sha256": "e910fc8c5bd7ae180522e0850507844a478ac3260dc71fbc81e91ffa48a37116",
+      "sameBytesAtFrozen1061": true
+    },
+    {
+      "path": "V6_BO/public/nova/sealed-research-catalogue.mjs",
+      "sourceCommit": "aa2c0d210824e637e5376dcb42b095678db715fa",
+      "gitBlob": "80da5bc56b57220d83c132d36f1364be6688fed7",
+      "bytes": 7217,
+      "sha256": "37e740851d3a81b1b76c1314d1b3b8dcc1fb11b4c614ff562cfba6dd1c35aac7",
+      "sameBytesAtFrozen1061": true
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace.js",
+      "sourceCommit": "aa2c0d210824e637e5376dcb42b095678db715fa",
+      "gitBlob": "4c64444a85ef1e491dbd2e72607267bc60e56fc2",
+      "bytes": 23297,
+      "sha256": "bb92840956e990e7931faca78d4cecf1f27a7425daee44439c971a73896fbec1",
+      "sameBytesAtFrozen1061": true
+    },
+    {
+      "path": "V6_BO/src/server/research-workspace-job.js",
+      "sourceCommit": "aa2c0d210824e637e5376dcb42b095678db715fa",
+      "gitBlob": "b94192ed62ff459f01ac85aa1833a849755f283e",
+      "bytes": 24577,
+      "sha256": "21aead0729f5fe65e8f1d6bd429b6e829bd446808b90eed0f70dae2e88a7dd18",
+      "sameBytesAtFrozen1061": true
+    },
+    {
+      "path": "V6_BO/src/core/research-knowledge-index.js",
+      "sourceCommit": "aa2c0d210824e637e5376dcb42b095678db715fa",
+      "gitBlob": "bfe144a49fe77533ad50fb142aa5b69ba8f0f1f3",
+      "bytes": 16961,
+      "sha256": "00368817ec14699fd72cb2a4cd9e0726248f49f91c5c2767491deb17a49be540",
+      "sameBytesAtFrozen1061": true
+    },
+    {
+      "path": "V6_BO/src/core/dtl-experiment-failure.js",
+      "sourceCommit": "aa2c0d210824e637e5376dcb42b095678db715fa",
+      "gitBlob": "2c6a21cb33512c2a99a1595c2b149fac6d5b82f9",
+      "bytes": 12735,
+      "sha256": "7ecdc181a0ca14003ff13ddcdec1d0cd763183c84b716c4edefda3f9cb812a38",
+      "sameBytesAtFrozen1061": true
+    },
+    {
+      "path": "V6_BO/src/core/research-interaction-workbench.js",
+      "sourceCommit": "aa2c0d210824e637e5376dcb42b095678db715fa",
+      "gitBlob": "566cfebdbf4661b986c7d1ba81bf52964bde102e",
+      "bytes": 68671,
+      "sha256": "cf1b9bc251924b43ca222cabfefe4d5e818eff1f4c3912c68b95ba6d1cc3368e",
+      "sameBytesAtFrozen1061": true
+    }
+  ],
+  "historicalExecutedTestSources": [
+    {
+      "path": "V6_BO/tests/optional-startup-isolation.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "gitBlob": "c8295655526bef1920405089852a8894856c8040",
+      "bytes": 10223,
+      "sha256": "75b0f6e8bc95b409927ba988549c677cea3bac779c2468b225ae546b698c2e28",
+      "sameBytesAtObservedDev": true
+    },
+    {
+      "path": "V6_BO/tests/full-server-isolated-smoke.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "gitBlob": "802fcca22304e7dec734d8e6d31b07f8c426835f",
+      "bytes": 18090,
+      "sha256": "1796a457eabbc6f0928e827d32e28c20c6005819f8dfcd4c869aeb42d1834596",
+      "sameBytesAtObservedDev": true
+    },
+    {
+      "path": "V6_BO/tests/optional-research-control.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "gitBlob": "636ef0ac5a64c14704db5636acb764fd9253803f",
+      "bytes": 10962,
+      "sha256": "76b02313d924aef200343a7ed11caccb44328a969ec9e889932d2190b81902b6",
+      "sameBytesAtObservedDev": true
+    },
+    {
+      "path": "V6_BO/tests/worker-admission-budget.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "gitBlob": "f7cdf7b22f2d6fb4f8140faa442119aabac02196",
+      "bytes": 12137,
+      "sha256": "f5495280958daf4d44ee18495bc1f6ae1078b51fa4b94eb0efc48fd441bea9e8",
+      "sameBytesAtObservedDev": true
+    }
+  ],
+  "executedInheritedCi": {
+    "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+    "runId": 48746821447,
+    "jobId": 149852928363,
+    "passSource": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+    "decodedSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13",
+    "literalPassLines": [
+      "ok 9165 - B35 original normal boot remains usable across optional SDK absence, failure and pending response",
+      "ok 7118 - optional research pause is shared across real workers, not the risk lane",
+      "ok 9145 - B15 durable pause drains real admitted workers and recovery only reopens optional admission"
+    ],
+    "scope": [
+      {
+        "line": 9165,
+        "actual": "原正常server实际冷启5种optional SDK状态×2；真实/手机首页200、未授权risk被锁、授权风险读unknown/canRecommend false、optional init实际发生、子进程存活/fixture隔离无违反",
+        "notProved": "不是停DTL前后实验，不是市场/扫描/风险/通知/复盘同时完整线上连贯观察；原SDK是备份可选依赖而非把它说成DTL。"
+      },
+      {
+        "line": 7118,
+        "actual": "原worker optional research pause跨真实worker共享，不占risk保留槽",
+        "notProved": "不是停f55，也不证明跨进程物理RSS/生产SLA。"
+      },
+      {
+        "line": 9145,
+        "actual": "原可选研究durable pause排空已准入worker，risk仍active，resume仅恢复optional准入",
+        "notProved": "不可把暂停全部optionalKinds当仅停DTL；里面有正式研究消费者。"
+      }
+    ]
+  },
+  "runtimeSeparation": {
+    "formalStart": "V6_BO/package.json start=node server.js→src/server/bootstrap createDashboardServer→server init/timers",
+    "formalStaticChains": {
+      "marketAndScan": "server.js tick7049 / market-tick21242 / allstocks21261 / pool21361 / myrules21366",
+      "risk": "risk-participation22931→riskWorkbenchRuntime/participationLifecycleRuntime，原server自有timer",
+      "notification": "server pushAll11185 / feishuq与原私密queue/scheduler；本身不调用DTL API",
+      "automaticReview": "daily-pick-review22928→dailyPickRuntime→原workspace-job/producer冻结和五期回验；原核心正式复盘不会因停止独立DTL timer自动停用"
+    },
+    "dtlExplicitStart": "scripts/continuous-research.js仅require.main显式调用makeOperations/createResearchOpsServer，history/outputRoot必传绝对路径；默认127.0.0.1:8789，独立auth/ops timer；close只clear自身timer并server.close",
+    "noNamedDirectDependencyObserved": "正式server/bootstrap/config/start源未发现continuous-research-ops/integrated-run-bundle/DTL scripts/P绝对路径/DTL RPC；此为定向静态结果，不冒全动态模块闭包证明",
+    "sharedCodeCaveat": "原strategy/analysis/shared core与research-knowledge-index→dtl-experiment-failure代码仍被复用。停止DTL专属进程不等删除共享模块、已封存数据、正式研究worker或停server/Guardian。",
+    "storageCaveat": "DTL显式outputRoot与formal默认data/research-workspace/paper档案可独立配置；CLI没有全局禁止与formal根重合的硬保证，故只能按本次已知隔离配置/原件身份确认，不称任意配置物理硬隔离。",
+    "processResourceCaveat": "独立PID/timer不等独立宿主、磁盘、CPU/内存；已有shared worker admission/risk reserve不代表OS资源预留或常驻服务期限。",
+    "stopObservation": "本审计没有执行任何stop/kill/namespace/server/HTTP；root将/已另持隔离停止回执也不自动等实际生产连续性。现场正式业务在DTL全部停止前后同窗持续运行未在本审计证明。",
+    "productionOwner": "C/A在原生产管理/维护流程核真实进程与健康，OPS核实际宿主期限/持久卷；DTL本报告不擅自停生产或新增服务。"
+  },
+  "savedMonitorObservation": {
+    "binding": {
+      "sourceCommit": "aa2c0d210824e637e5376dcb42b095678db715fa",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/monitor-consumer.json",
+      "bytes": 442,
+      "sha256": "00befe400be78491bd6ee92003b93336ebc6424ef173885d4b294e2cd835d826",
+      "meaning": "已执行隔离DTL401/200复用消费者，不是正式生产服务或停机对照"
+    },
+    "data": {
+      "mode": "existing-actual-monitor-consumer",
+      "unauthorized": 401,
+      "authorized": 200,
+      "runId": "9e5405e8faa14f54a8fc779c",
+      "systems": 4,
+      "unknownEach": 500,
+      "projectedReturnEach": null,
+      "attempts": 1,
+      "successfulNewRuns": 0,
+      "verifiedArchiveReused": true,
+      "programFingerprint": "3e6182dc4713191b1563d02ab187a175931721e21c61ec1e6fb3f9157d47b707",
+      "pollMs": 300000,
+      "production": false,
+      "checkedAt": 1797049579229
+    },
+    "meaning": "只是既有私有研究监控的原401/200、四体系unknown、复用0新计算；不冒正式业务消费者或停机实验"
+  },
+  "alreadyPublishedStaticEntries": [
+    {
+      "id": "QS-REAL-OHLC-01",
+      "producer": "QS",
+      "sourceCommit": "3411031367014738fc75fb2d3a260bb893068f39",
+      "sourcePath": "docs/research/qs-statistical-completeness-20261211/real-ohlc-result.json",
+      "receiptPath": "docs/research/qs-statistical-completeness-20261211/real-ohlc-independent.json",
+      "sha256": "0a5700e97c49a2931c25540afcfb0721f12a1e292ffbff4c517a9ffa048eaded",
+      "receiptSha256": "dd37b97c7a2b973319278fe7827d5a02f4e356cb7fd1116fe01ae8f5a561861f",
+      "bytes": 22355
+    },
+    {
+      "id": "DTL80-40-capacity",
+      "producer": "DTL",
+      "sourceCommit": "df57d53895d0598c969110fa68176d6b7c607a08",
+      "sourcePath": "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+      "receiptPath": "V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
+      "sha256": "a19f7c94f5778d84bf744136e4c0d43d0350b14cf4ccda6027fb3dc14eb4e59f",
+      "receiptSha256": "82c8da51271cac62343568fd1129ae2d48ccb6d4f1cc6451856bb777c5a09d3f",
+      "bytes": 30750
+    },
+    {
+      "id": "DTL80-daily-20261212",
+      "producer": "DTL",
+      "sourceCommit": "93574588313687729fa49d80caf8d420385b4357",
+      "sourcePath": "V6_BO/docs/validation/digital-twin-20261211/daily-observation-20261212.json",
+      "receiptPath": "V6_BO/docs/validation/digital-twin-20261211/daily-observation-20261212-independent.json",
+      "sha256": "ecbdf9a35fef3b33c79eec3cbe86573dea0d01612c0d512b97a5e526d43f5e37",
+      "receiptSha256": "39aa0b4e484679e78207036bb4805dcd7f0e110b146d0a862ba9e9ccb2bb4f62",
+      "bytes": 66893
+    }
+  ],
+  "reuseRouting": [
+    {
+      "state": "已接源码：正式静态展示",
+      "asset": "QS-REAL-OHLC-01 / DTL80-40-capacity / DTL80-daily-20261212",
+      "consumer": "public/nova/evolution-view.js:70→createPublishedResearch→published-research-data.mjs/contract.mjs",
+      "actualWiring": "3份原正文/receipt UTF8及hash嵌入静态bundle，前端WebCrypto核验、筛选、原Blob下载；该读路径不调用DTL服务或发起研究",
+      "minimalContinuation": "C/D保当前入口和3原成果，不另建卡片目录/API/exporter；停止DTL专属timer不删除这些静态字节",
+      "limit": "源码接线与已有原消费者事实；不替现场设备/当前正式生产页面目测。"
+    },
+    {
+      "state": "已接源码：原私有研究知识/导出",
+      "asset": "已保存结论、反例和DTL失败知识",
+      "consumer": "server.js /api/research/workspace GET→research-workspace-job action=view/export→workspaceView/exportResearch.knowledgeIndex；research-interaction-workbench→readKnowledgeForDecision",
+      "actualWiring": "DTL失败adapter从journal嵌入的base64/hash校验原件；常规读已保存知识无需原外部manifest/P文件/DTL PID/API",
+      "minimalContinuation": "停写poll后继续用原readKnowledgeIndex/workspace导出；正式root若需新DTL知识，由C按已有受控导入及原knownAt边界映射，禁止把P整目录挂到正式root",
+      "limit": "隔离P已真实登记/查询不等正式配置root已包含该批知识；仍有DTL命名core模块依赖，不应删除共享模块。"
+    },
+    {
+      "state": "已接源码：共享安全/重放工程能力",
+      "asset": "bounded reader、原raw/evidence clock、version/source guard等已合工程",
+      "consumer": "原backend/研究入口共享core模块与正式策略原函数",
+      "actualWiring": "代码复用不以独立DTL进程或OpenAI服务提供RPC；代码仍随正式仓库发布",
+      "minimalContinuation": "保原模块及门禁；停的是DTL专属进程/采集/训练，不是卸载共享core或取消正式复盘",
+      "limit": "共享代码与同宿主资源存在，不能称全模块物理隔离。"
+    },
+    {
+      "state": "尚未接：单股周期/其他已封存日线统计",
+      "asset": "period-consumer-20261212.json、指数/形态/四格/共振等原派生结果",
+      "consumer": "原buildMultiTimeframeEvidence与公开JSON/独立receipt可复用；当前PUBLISHED_RESEARCH只有列明3项，未包含这些新结果",
+      "minimalContinuation": "QS将已存在结果与原receipt做不重算数值的30字段独立投影并保原正文/hash/knownAt；D/C追加到原published-research-data与同一consumer，保持缺失/未成熟/失败；复用原Blob下载不建新exporter",
+      "limit": "当前period旧JSON无30字段/required单股receipt shape，不能直接塞数组当已接；不能把日/周/月同源周期累计独立样本。"
+    },
+    {
+      "state": "尚未接：多实体官方/市场板块研究",
+      "asset": "official-archive-increment-20261212/aggregate-result.json、原47市场/板块相似能力及统计",
+      "consumer": "现published-research-contract要求6位source.symbol，sealed目录也只接原QS单股身份；不能伪造股票代码套入",
+      "minimalContinuation": "先由QS给原结果的多实体scope与原receipt合同，C/D在既有目录/研究工作台增加最小实体scope适配，复用publishedResearchValue/原下载/原鉴权；不新建工作台或另一服务",
+      "limit": "这里只给兼容缺口，不执行适配；市场/板块相似需现成对应entity consumer而非单股相似卡冒接；官方作者result原pending与独立receipt分开保留。"
+    },
+    {
+      "state": "不宜正式决策/优化",
+      "asset": "合成压力/故障/renderer夹具、反事实候选、未成熟收益null、失败Fraction或unit100反例、稀疏单股统计",
+      "consumer": "工程回归库/研究说明/知识反例，可给C风险边界、D解释、QS方法核查",
+      "minimalContinuation": "只作为研究/回归/反例，保canTrade/canNotify/canTrain/ranking false及原失败；未经独验/原批准不得正式改评分、风险门禁或实单/实发",
+      "limit": "已验收工程方法不是策略经济优势；09a数据用途许可/真实PIT/成熟独立样本不由展示或CI补齐。"
+    }
+  ],
+  "newWork": {
+    "newTests": 0,
+    "newBusinessRuns": 0,
+    "newMarketCalculations": 0,
+    "httpOrApiCalls": 0,
+    "newServices": 0,
+    "processStops": 0,
+    "newCheckouts": 0,
+    "newDependencies": 0,
+    "newFees": 0,
+    "productionModified": false,
+    "rootDocsOrAcceptanceChanged": false,
+    "credentialFilesRead": false,
+    "privateRootsOrPageModified": false
+  },
+  "conclusion": "当前代码可见独立DTL启动/ops timer、正式backend自有核心链及已封存原consumer；旧真实隔离boot/worker控制支持工程分离。尚无本审计的真实生产停DTL前后组合观察，不能宣布全生产连续性/物理硬隔离/永久免费。优先保已有静态数据与原知识/下载消费者，后续仅补必要合同/实体接线，不建重复系统。"
+}
