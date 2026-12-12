@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "e1e85c130e95005e0fed3c1382c8e0f478ba6b6c",
+  "newObservedSecurities": 4,
+  "newReceipts": [
+    {
+      "symbol": "600519",
+      "status": "observed-unverified",
+      "provider": "tencent",
+      "bars": 500,
+      "firstDate": "2024-11-21",
+      "lastDate": "2026-12-11",
+      "rawHash": "d3707f4018097bf4c58f9552581489acabba7f988f2ad06c3936dd1b9a8a62dd",
+      "retrievedAt": 1797067651422,
+      "receiptHash": "7249e03c68dbe81131d384a9d81e79931888276610aa4d22c85ad1f17f31384a",
+      "attempts": [
+        {
+          "provider": "tencent",
+          "status": "observed-unverified"
+        }
+      ],
+      "errors": [],
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "symbol": "600276",
+      "status": "observed-unverified",
+      "provider": "tencent",
+      "bars": 500,
+      "firstDate": "2024-11-21",
+      "lastDate": "2026-12-11",
+      "rawHash": "11cd2f7057239759676d5f07675b4f5b972c78ac09d6f016883518740ede897b",
+      "retrievedAt": 1797067652788,
+      "receiptHash": "74b6b5112c13219bdfa32a0f1721b8fa2d2b77820c70d89448be1665400d65cf",
+      "attempts": [
+        {
+          "provider": "tencent",
+          "status": "observed-unverified"
+        }
+      ],
+      "errors": [],
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "symbol": "601012",
+      "status": "observed-unverified",
+      "provider": "tencent",
+      "bars": 500,
+      "firstDate": "2024-11-21",
+      "lastDate": "2026-12-11",
+      "rawHash": "20d62a1ed7f64f2202e6c84dec134fbc4c88bd8d2b773d6c64cf4985405c3132",
+      "retrievedAt": 1797067655665,
+      "receiptHash": "492164b468ba45194e7cd92a6bb8de2e908523d914749e6125805e0b5553b3a1",
+      "attempts": [
+        {
+          "provider": "tencent",
+          "status": "observed-unverified"
+        }
+      ],
+      "errors": [],
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "symbol": "600050",
+      "status": "observed-unverified",
+      "provider": "tencent",
+      "bars": 500,
+      "firstDate": "2024-11-21",
+      "lastDate": "2026-12-11",
+      "rawHash": "13e660cc6cc8bb1fab48c8c1a840214a0fa6e9c21a90903c3d3cb3608d0b3104",
+      "retrievedAt": 1797067656732,
+      "receiptHash": "5cfbb3959987826419c990d0fda5befd0d02c7fc2ab1329b1f60f7e5c38dc4e9",
+      "attempts": [
+        {
+          "provider": "tencent",
+          "status": "observed-unverified"
+        }
+      ],
+      "errors": [],
+      "canTrade": false,
+      "canNotify": false
+    }
+  ],
+  "existing600000Reused": true,
+  "totalSecurities": 5,
+  "totalProvidedBars": 2500,
+  "firstDate": "2024-11-21",
+  "lastDate": "2026-12-11",
+  "newPriceLabelsComputed": 0,
+  "newFivePatternCalls": 0,
+  "newFormalStrategyCalls": 0,
+  "requestPolicy": "four explicit symbols, each once, original singleton marketRequests, no fallback/retry/new budget",
+  "planExtension": {
+    "schemaVersion": 1,
+    "sourceCommit": "e1e85c130e95005e0fed3c1382c8e0f478ba6b6c",
+    "appliedAt": 1797067749669,
+    "harnessSha256": "2d8515a5cee3095a5f55f15dea306999f81ca2d2d8dcc1e92b757025d21e4892",
+    "oldPlanSha256": "682caae370243aaad5c30fadfc3f41d7c53a9ae5c1341c932c5c1f69b549c601",
+    "newPlanSha256": "9cdb41828991b9c6171426c991d90d75d16df7c730cbc5571b489277ff2e98b4",
+    "sameOriginalQueue": true,
+    "oldPlanPreserved": true,
+    "oldBudgetHashUnchanged": null,
+    "offlineBudgetReset": false,
+    "oldReceiptRefetched": false,
+    "verifiedNewInputs": [
+      {
+        "symbol": "600519",
+        "receiptHash": "7249e03c68dbe81131d384a9d81e79931888276610aa4d22c85ad1f17f31384a",
+        "rawHash": "d3707f4018097bf4c58f9552581489acabba7f988f2ad06c3936dd1b9a8a62dd",
+        "retrievedAt": 1797067651422,
+        "bytes": 154132
+      },
+      {
+        "symbol": "600276",
+        "receiptHash": "74b6b5112c13219bdfa32a0f1721b8fa2d2b77820c70d89448be1665400d65cf",
+        "rawHash": "11cd2f7057239759676d5f07675b4f5b972c78ac09d6f016883518740ede897b",
+        "retrievedAt": 1797067652788,
+        "bytes": 147519
+      },
+      {
+        "symbol": "601012",
+        "receiptHash": "492164b468ba45194e7cd92a6bb8de2e908523d914749e6125805e0b5553b3a1",
+        "rawHash": "20d62a1ed7f64f2202e6c84dec134fbc4c88bd8d2b773d6c64cf4985405c3132",
+        "retrievedAt": 1797067655665,
+        "bytes": 148017
+      },
+      {
+        "symbol": "600050",
+        "receiptHash": "5cfbb3959987826419c990d0fda5befd0d02c7fc2ab1329b1f60f7e5c38dc4e9",
+        "rawHash": "13e660cc6cc8bb1fab48c8c1a840214a0fa6e9c21a90903c3d3cb3608d0b3104",
+        "retrievedAt": 1797067656732,
+        "bytes": 144444
+      }
+    ],
+    "manualAdditionalArchives": 0,
+    "manualProjections": 0,
+    "planLimit": 5,
+    "slotLimit": 1,
+    "originalWindowAndColdStartUnchanged": true,
+    "production": false,
+    "newFees": 0
+  },
+  "pointInTimeCertified": false,
+  "fullMarketCoverage": false,
+  "canTrade": false,
+  "canNotify": false,
+  "canTrain": false
+}
