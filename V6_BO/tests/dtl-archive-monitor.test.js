@@ -625,3 +625,27 @@ test('existing knowledge requires original file and directory fsync confirmation
  assert.equal((await once(restarted)).knowledge.status,'stopped-after-unrecorded-failure');assert.equal(hits,before);
  assert.equal(fs.statSync(path.join(restarted.paths.diagnostics,'knowledge-halt.json')).mode&0o777,0o600);
 });
+test('original quality audit consumes derived adjustment provenance without certifying corporate actions or source eligibility',async t=>{
+ const x=await setup(t),monitor=x.create();assert.equal((await once(monitor)).updated,true);
+ const dataset=JSON.parse(fs.readFileSync(monitor.paths.current));
+ const {auditMarketData}=require('../src/core/market-data-quality');
+ const missing=structuredClone(dataset);delete missing.priceAdjustment.provider;
+ const negative=auditMarketData(missing);
+ assert.ok(negative.issues.some(i=>i.code==='ADJUSTMENT_UNVERIFIED'));
+ // These original receipt gates are unchanged by a descriptive output field.
+ const {verifyHistoryReceipt}=require('../src/core/history-receipt-projection');
+ for(const basis of ['qfq','hfq']){
+  const receipt=JSON.parse(x.bytes);receipt.priceBasis=basis;receipt.stock.priceBasis=basis;
+  await assert.rejects(verifyHistoryReceipt(Buffer.from(JSON.stringify(receipt))),/身份、状态或时间无效/);
+ }
+ const conflict=JSON.parse(x.bytes);conflict.provider='eastmoney';
+ await assert.rejects(verifyHistoryReceipt(Buffer.from(JSON.stringify(conflict))),/身份、状态或时间无效/);
+ const actual=auditMarketData(dataset);
+ assert.equal(actual.issues.some(i=>i.code==='ADJUSTMENT_UNVERIFIED'),false);
+ assert.deepEqual(actual.issues,negative.issues.filter(i=>i.code!=='ADJUSTMENT_UNVERIFIED'));
+ assert.equal(dataset.priceAdjustment.provider,dataset.provider);
+ assert.equal(actual.reviewReady,false);assert.equal(actual.verifiedExternal,false);assert.equal(actual.releaseReady,false);
+ assert.equal(actual.canTrade,false);assert.equal(dataset.training,false);assert.equal(dataset.canTrade,false);
+ assert.ok(actual.bySymbol.every(s=>s.flags.includes('公司行为尚未逐股票验证')));
+ assert.ok(dataset.stocks.every(s=>s.corporateActionsVerified!==true));
+});

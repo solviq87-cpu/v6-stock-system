@@ -373,7 +373,7 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
    // archive later. One refreshed stock cannot refresh the whole collection.
    asOf:stocks[0].bars.at(-1).date,observedAt:Math.min(...stocks.map(s=>s.observedAt)),
    volumeUnit:'shares',
-   priceAdjustment:{mode:'unadjusted'},priceBasis:'unadjusted',...FLAGS,
+   priceAdjustment:{mode:'unadjusted',provider:config.provider},priceBasis:'unadjusted',...FLAGS,
    ...(config.provider==='eastmoney'?{amountUnit:'CNY',amountBasis:'actual-unadjusted-turnover'}:{}),
    stocks,...(universeHistory.length?{universeHistory}:{}),archiveMonitor:{...identity,collectionIdentity,securities,
     availableAt:Math.max(...securities.map(s=>s.availableAt))}};
