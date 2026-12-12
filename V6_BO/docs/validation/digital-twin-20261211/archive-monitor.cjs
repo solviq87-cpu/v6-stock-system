@@ -84,12 +84,12 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
  const current=path.join(output,'current-history.json');
  const guard=acquireAccountGuard(path.join(output,'archive-monitor'),'同一监控目录已有运行者');
  let stopped=false,inFlight=null,lastError=null,lastResult=null,lastTick=null,lastFailure=null,stage='source';
- let cache=null,pendingCache=null,lastKnowledge=null;
+ let cache=null,pendingCache=null,lastKnowledge=null,knowledgeStopped=false;
  const dep={runHistoryTick:backfill.runHistoryTick,readHistoryStatus:backfill.readHistoryStatus,
   readEvents:store.readEvents,consumeHistory:history.consumeHistory,makeOperations,createResearchOpsServer,
   retainStockObservation:observations.retainStockObservation,readObservedStock:observations.readObservedStock,
   saveObservation:workspace.saveObservation,saveKnowledge:knowledgeIndex.saveKnowledge,codeVersion:workspace.codeVersion,
-  sourceObservation,...dependencies};
+  sourceObservation,readEventReceipt:store.readEventReceipt,appendEvent:store.appendEvent,...dependencies};
  let ops;
  try{
   const config=planAt(archive);
@@ -102,6 +102,12 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
   ops=dep.makeOperations({historyPath:current,outputRoot:runs,pollMs:POLL_MS,maxInputBytes:30*1024*1024});
  }catch(error){fs.closeSync(guard);throw error;}
  const observationRoot=path.join(output,'observations'),workspaceRoot=path.join(output,'workspace');
+ const knowledgeHaltFile=path.join(diagnostics,'knowledge-halt.json');
+ if(knowledge&&fs.existsSync(knowledgeHaltFile)){
+  // A damaged halt diagnostic is also a stop, never permission to retry.
+  try{readBoundedJsonEvidence(knowledgeHaltFile,{...policy,maxBytes:4096});}catch{}
+  knowledgeStopped=true;
+ }
  function diagnose(error,failedStage){
   const code='DTL_MONITOR_'+failedStage.toUpperCase()+'_FAILED';let diagnosticSaved=false;
   try{
@@ -115,6 +121,7 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
   return {stage:failedStage,code,diagnosticSaved};
  }
  function accumulateKnowledge(publication){
+  if(knowledgeStopped)return {status:'stopped-after-unrecorded-failure',...FLAGS,canTrain:false};
   privateDirectory(observationRoot,true);privateDirectory(workspaceRoot,true);
   const bytes=fileBytes(current);
   if(sha(bytes)!==publication.datasetHash)throw Error('知识输入不再对应已验证dataset');
@@ -148,14 +155,33 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
    const observedPartition=privateDirectory(path.join(observationRoot,id),true);
    const ids={start:'ak_s_'+id,observation:'ak_o_'+id,analysisAttempt:'ak_aa_'+id,knowledgeAttempt:'ak_ka_'+id,blocked:'ak_b_'+id};
    const read=()=>store.readEvents(workspaceRoot);
+   const confirm=prior=>{
+    const checked=dep.appendEvent(workspaceRoot,prior.kind,prior.data,{requestId:prior.requestId,now:prior.recordedAt,beforeCommit,
+     beforeCommitLocked:c=>c.reused===true&&c.existing?.hash===prior.hash});
+    if(checked.reused!==true||checked.hash!==prior.hash)throw Error('原知识提交未完成耐久确认');
+    return checked;
+   };
+   const capacity=(blockedOnly=false)=>{
+    const receipt=dep.readEventReceipt(workspaceRoot),has=requestId=>receipt.rows.some(e=>e.requestId===requestId);
+    // Reserve worst-case original event bytes, including one failure record.
+    // Recheck before EVERY phase; the original writer keeps its own final cap.
+    const remaining=blockedOnly?(has(ids.blocked)?0:1):has(kId)||has(ids.blocked)?0:
+     (has(analysisId)?0:Number(!has(ids.start))+Number(!has(ids.observation))+Number(!has(ids.analysisAttempt))+1)+
+     Number(!has(ids.knowledgeAttempt))+2;
+    const availableEvents=2000-receipt.records.length,availableBytes=128*1024*1024-receipt.bytes;
+    if(availableEvents<remaining||availableBytes<remaining*2*1024*1024)
+     throw Object.assign(Error('原工作区事件或字节容量背压，未进入知识业务'),{code:'DTL_KNOWLEDGE_CAPACITY',
+      capacity:{requiredEvents:remaining,availableEvents,requiredBytes:remaining*2*1024*1024,availableBytes}});
+   };
    const mark=(phase,value={})=>{
     const prior=read().find(e=>e.requestId===ids[phase]);
     if(prior){
      if(prior.kind!=='diagnostic'||prior.data.phase!==phase||store.digest(prior.data.identity)!==store.digest(identity))
       throw Error('知识预留与固定案例不一致');
-     return prior;
+     return confirm(prior);
     }
-    return store.appendEvent(workspaceRoot,'diagnostic',
+    capacity(phase==='blocked');
+    return dep.appendEvent(workspaceRoot,'diagnostic',
      {mode:'dtl-post-receipt-knowledge-v2',phase,identity,sourceCommit,groupDatasetHash:publication.datasetHash,
       asOf:Date.now(),...value,...FLAGS,canTrain:false},{requestId:ids[phase],beforeCommit});
    };
@@ -169,14 +195,19 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
       throw Error('已保存知识的原观察链缺失或不匹配');
      const row=knowledgeIndex.readKnowledgeIndex(workspaceRoot,{symbol}).rows.find(r=>r.recordId===existing.hash);
      if(!row)throw Error('已保存知识无法由原索引读取');
+     confirm(analysis);confirm(existing);
      result.reused++;result.skippedExistingCoverage++;result.rows.push({symbol,caseId:id,status:'reused',recordId:row.recordId,knowledgeStatus:row.status});continue;
     }
     const blocked=events.find(e=>e.requestId===ids.blocked);
     if(blocked){
+     confirm(blocked);
      result.status='partial-or-blocked';result.rows.push({symbol,caseId:id,status:'blocked-needs-new-input'});continue;
     }
+    capacity();
+    if(analysis)confirm(analysis);
     if(!analysis){
      let checkpoint=events.find(e=>e.requestId===ids.observation);
+     if(checkpoint)checkpoint=confirm(checkpoint);
      if(!checkpoint){
       mark('start',{datasetAvailableAt:dataset.archiveMonitor.availableAt,sourceObservedAt:dataset.stocks.find(s=>s.symbol===symbol)?.observedAt,
        knowledgeScope:result.scope});
@@ -194,6 +225,7 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
          Object.keys(b).some(k=>store.digest(b[k])!==store.digest(stored.stock.bars[i][k]))))
         throw Error('原观察链不属于当前固定来源案例');
       }else{
+       capacity();
        dep.retainStockObservation(observedPartition,{stock,observedAt:Date.now(),
        context:{identity,sourceCommit,groupDatasetHash:publication.datasetHash,classification:'post-receipt-research-not-historical-decision',sourceObservedAt:input.observedAt,
         datasetAvailableAt:dataset.archiveMonitor.availableAt,training:false}},()=>{
@@ -211,6 +243,7 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
         stored.observations.at(-1)?.observationHash!==checkpoint.data.observationHash)
       throw Error('恢复观察与原封存引用不一致');
      mark('analysisAttempt');
+     capacity();
      dep.saveObservation({stock:stored.stock,asOf:Date.now(),observation:{observationHash:checkpoint.data.observationHash}},
       {observationRoot,workspaceRoot},{requestId:analysisId,beforeCommit,
        stages:[{stage:'当前收件后研究',classification:'not-historical-decision',datasetHash:publication.datasetHash,
@@ -220,6 +253,7 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
      if(!analysis)throw Error('原分析保存未形成可读取事件');
     }
     mark('knowledgeAttempt');
+    capacity();
     events=read();
     const previous=events.findLast(e=>e.kind==='diagnostic'&&e.data.mode==='research-knowledge-v1'&&
      e.data.operation==='record'&&e.data.source?.summary?.symbol===symbol&&e.data.source?.summary?.provider===dataset.provider);
@@ -229,8 +263,20 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,knowledge=fa
      {now:Date.now(),beforeCommit});
     result.processed++;result.rows.push({symbol,caseId:id,status:'saved',recordId:saved.hash,analysisId:analysis.hash});
    }catch(error){
-    try{if(!read().some(e=>e.requestId===ids.blocked))mark('blocked',{code:'DTL_MONITOR_KNOWLEDGE_FAILED'});}catch{}
+    if(error.code==='DTL_KNOWLEDGE_CAPACITY'){
+     result.status='capacity-backpressure';result.rows.push({symbol,caseId:id,status:'capacity-backpressure',capacity:error.capacity});continue;
+    }
+    let failureRecorded=false;
+    try{mark('blocked',{code:'DTL_MONITOR_KNOWLEDGE_FAILED'});failureRecorded=true;}catch{}
+    if(!failureRecorded){
+     knowledgeStopped=true;
+     try{
+      writeImmutable(knowledgeHaltFile,json({mode:'dtl-knowledge-halted-v1',caseId:id,sourceCommit,at:Date.now(),
+       code:'UNRECORDED_KNOWLEDGE_FAILURE',message:diagnosticMessage(error)}));
+     }catch{/* The in-process stop remains even if physical storage is broken. */}
+    }
     result.status='partial-or-blocked';result.rows.push({symbol,caseId:id,status:'blocked-needs-new-input',...diagnose(error,'knowledge')});
+    if(knowledgeStopped){result.status='stopped-after-unrecorded-failure';break;}
    }
   }
   return result;

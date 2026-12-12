@@ -492,27 +492,28 @@ test('explicit knowledge subset is stable and does not analyze securities exclud
  assert.deepEqual(result.knowledge.scope.symbols,['600519']);
  assert.deepEqual(readEvents(monitor.paths.workspaceRoot).filter(e=>e.kind==='analysis').map(e=>e.data.symbol),['600519']);
 });
-test('observation publication obeys refusal and safely resumes an uncommitted local reservation after authorization returns',async t=>{
+test('an authorization refusal that cannot save its failure stops optional knowledge without affecting ops',async t=>{
  const x=await setup(t,{knowledge:true});let attempts=0;
  const monitor=x.create({retainStockObservation:(root,input,guard)=>{
   if(++attempts===1){x.plan.paused=true;save(path.join(x.archiveRoot,'plan.json'),x.plan);}
   return require('../src/core/stock-observation-store').retainStockObservation(root,input,guard);
  }});
- const first=await once(monitor);assert.equal(first.knowledge.status,'partial-or-blocked');
+ const first=await once(monitor);assert.equal(first.knowledge.status,'stopped-after-unrecorded-failure');
  assert.equal(readEvents(monitor.paths.workspaceRoot).filter(e=>e.kind==='analysis').length,0);
  x.plan.paused=false;save(path.join(x.archiveRoot,'plan.json'),x.plan);
- const again=await once(monitor);assert.equal(again.knowledge.processed,1);
- assert.equal(readEvents(monitor.paths.workspaceRoot).filter(e=>e.kind==='analysis').length,1);
+ const again=await once(monitor);assert.equal(again.knowledge.status,'stopped-after-unrecorded-failure');
+ assert.equal(readEvents(monitor.paths.workspaceRoot).filter(e=>e.kind==='analysis').length,0);
 });
 test('verified uncommitted start, analysis and knowledge reservations automatically resume the missing atomic phase',async t=>{
  const x=await setup(t,{knowledge:true}),monitor=x.create(),first=await once(monitor);
  assert.equal(first.knowledge.processed,1);
  const original=readEvents(monitor.paths.workspaceRoot);await monitor.close();
  for(const phase of ['start','analysisAttempt','knowledgeAttempt']){
-  const end=original.find(e=>e.data.phase===phase).sequence;let analyses=0;
+  const end=original.find(e=>e.data.phase===phase).sequence;let analyses=0,confirmations=0;
   const recovery=createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:path.join(x.root,'resume-'+phase),
    sourceCommit,sourceGuard:()=>{},knowledge:true,dependencies:{sourceObservation:()=>({fingerprint:'c'.repeat(64)}),
     makeOperations:()=>({status:()=>({}),runOnce:()=>({updated:true})}),
+    appendEvent:(...args)=>{if(args[3]?.beforeCommitLocked)confirmations++;return require('../src/core/research-workspace-store').appendEvent(...args);},
     retainStockObservation:()=>{throw Error('existing original observation must be reused');},
     saveObservation:(...args)=>{analyses++;return require('../src/core/research-workspace').saveObservation(...args);}}});
   try{
@@ -524,6 +525,7 @@ test('verified uncommitted start, analysis and knowledge reservations automatica
    }
    const result=await once(recovery);assert.equal(result.knowledge.processed,1,phase);
    assert.equal(analyses,phase==='knowledgeAttempt'?0:1,phase);
+   assert.ok(confirmations>0,phase);
    assert.equal(readEvents(recovery.paths.workspaceRoot).filter(e=>e.kind==='analysis').length,1);
   }finally{await recovery.close();}
  }
@@ -575,4 +577,51 @@ test('a damaged original observation chain cannot be bypassed by an already comm
  const result=await once(monitor);assert.equal(result.knowledge.status,'partial-or-blocked');
  assert.equal(result.knowledge.reused,0);assert.equal(readEvents(monitor.paths.workspaceRoot).filter(e=>e.kind==='analysis').length,1);
  assert.equal(result.error,undefined);
+});
+test('1995 actual verified workspace events backpressure a seven-slot knowledge case before any O/W/K business call',async t=>{
+ const x=await setup(t,{knowledge:true});let calls=0;
+ const monitor=x.create({retainStockObservation:()=>{calls++;throw Error('capacity must prevent observation');},
+  saveObservation:()=>{calls++;throw Error('capacity must prevent analysis');},
+  saveKnowledge:()=>{calls++;throw Error('capacity must prevent knowledge');}});
+ const S=require('../src/core/research-workspace-store');fs.mkdirSync(monitor.paths.workspaceRoot,{mode:0o700});
+ let previousHash=null;
+ // Synthetic original-format chain built once, then independently accepted
+ // by the original strict receipt reader; no quadratic append benchmark.
+ for(let i=1;i<=1995;i++){
+  const data={mode:'synthetic-capacity-control',asOf:Date.now(),i},kind='diagnostic';
+  const body={schemaVersion:1,sequence:i,previousHash,kind,requestId:'capacity_'+String(i).padStart(6,'0'),
+   inputHash:S.digest({kind,data}),recordedAt:Date.now(),revision:i,...S.FLAGS,data};
+  const event={...body,hash:S.digest(body)};previousHash=event.hash;
+  fs.writeFileSync(path.join(monitor.paths.workspaceRoot,String(i).padStart(6,'0')+'.json'),JSON.stringify(event),{mode:0o600});
+ }
+ assert.equal(S.readEventReceipt(monitor.paths.workspaceRoot).records.length,1995);
+ const first=await once(monitor);assert.equal(first.knowledge.status,'capacity-backpressure');assert.equal(calls,0);
+ assert.equal(first.knowledge.rows[0].capacity.requiredEvents,7);assert.equal(first.knowledge.rows[0].capacity.availableEvents,5);
+ assert.equal((await once(monitor)).knowledge.status,'capacity-backpressure');assert.equal(calls,0);
+ assert.equal(S.readEventReceipt(monitor.paths.workspaceRoot).records.length,1995);
+});
+test('a bounded original-receipt byte high-water control prevents knowledge before allocation or business calls',async t=>{
+ const x=await setup(t,{knowledge:true});let calls=0;
+ const monitor=x.create({readEventReceipt:root=>({...require('../src/core/research-workspace-store').readEventReceipt(root),
+   bytes:128*1024*1024-1024*1024}),retainStockObservation:()=>{calls++;throw Error('byte capacity must prevent observation');},
+  saveKnowledge:()=>{calls++;throw Error('byte capacity must prevent knowledge');}});
+ const first=await once(monitor);assert.equal(first.knowledge.status,'capacity-backpressure');
+ assert.equal(first.knowledge.rows[0].capacity.availableBytes,1024*1024);assert.equal(calls,0);
+ assert.equal(readEvents(monitor.paths.workspaceRoot).length,0);
+});
+test('existing knowledge requires original file and directory fsync confirmation; failure is never returned as reuse',async t=>{
+ const x=await setup(t,{knowledge:true}),monitor=x.create();assert.equal((await once(monitor)).knowledge.processed,1);
+ const current=fs.readFileSync(monitor.paths.current),sync=fs.fsyncSync;let armed=true,hits=0;
+ t.mock.method(fs,'fsyncSync',fd=>{
+  if(armed&&fs.fstatSync(fd).isDirectory()&&fs.readlinkSync('/proc/self/fd/'+fd)===monitor.paths.workspaceRoot){
+   hits++;throw Object.assign(Error('synthetic workspace directory fsync failure'),{code:'EIO'});
+  }
+  return sync(fd);
+ });
+ const failed=await once(monitor);armed=false;
+ assert.ok(hits>0);assert.equal(failed.knowledge.reused,0);assert.equal(failed.knowledge.status,'stopped-after-unrecorded-failure');
+ assert.equal(failed.error,undefined);assert.deepEqual(fs.readFileSync(monitor.paths.current),current);
+ const before=hits;await monitor.close();const restarted=x.create();
+ assert.equal((await once(restarted)).knowledge.status,'stopped-after-unrecorded-failure');assert.equal(hits,before);
+ assert.equal(fs.statSync(path.join(restarted.paths.diagnostics,'knowledge-halt.json')).mode&0o777,0o600);
 });
