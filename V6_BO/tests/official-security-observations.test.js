@@ -17,7 +17,8 @@ test('held current and delisted official records do not become past decision mem
  assert.equal(query('000003','SZSE','2001-01-01').candidates[0].declaredDelistingDate,'2002-06-14');
  assert.equal(query('000003','SZSE').status,'outside-declared-listing');
  assert.equal(query('920092','BSE').candidates[0].historicalMembershipCertified,false);
- assert.equal(query('600000','SSE').status,'not-observed');
+ assert.equal(query('600000','SSE').status,'observed-name-lifecycle-unknown');
+ assert.equal(query('600000','SSE').observations[0].nameAtObservation,'浦发银行');
  const old=readOfficialObservations({directory,asOf:input.bundle.knownAt-1});
  assert.equal(query('000003','SZSE','2001-01-01',old).status,'not-known-at-cutoff');
  assert.equal(query('000003','SZSE','2001-01-01').historicalEligible,null);
@@ -94,4 +95,12 @@ test('a changed calendar cannot escape raw-table replay by keeping its first-kno
  const cal=JSON.parse(fs.readFileSync(file));
  cal.sessions.find(r=>r.date==='2026-10-07').open=true;fs.writeFileSync(file,JSON.stringify(cal));
  assert.throws(()=>readOfficialObservations({directory:root}),/日历与原始休市表/);
+});
+
+test('Shanghai official names preserve ordinary, B, preferred and DR classes without inventing listing dates',()=>{
+ const x=readOfficialObservations({directory});
+ assert.deepEqual(x.shanghai.counts,{ordinaryA:2317,B:41,preferred:14,DR:1});
+ assert.equal(x.shanghai.rows.length,2373);
+ const prior=readOfficialObservations({directory,asOf:x.shanghai.knownAt-1});
+ assert.equal(securityObservationAt(prior,{symbol:'600000',exchange:'SSE',studyDate:'2026-12-11'}).status,'not-known-at-cutoff');
 });

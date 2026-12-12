@@ -10,7 +10,7 @@ function inspect(directory){
  const securityChecks=[['SZSE','000001'],['SZSE','000003'],['BSE','920092'],['SSE','600000']].map(([exchange,symbol])=>
   securityObservationAt(input,{exchange,symbol,studyDate:'2026-12-11'}));
  return {mode:'held-official-evidence-research-consumption',datasetHash:input.datasetHash,asOf:input.asOf,
-  counts:input.bundle.counts,securityChecks,calendar:{status:calendar.status,exchange:calendar.metadata.exchange,
+  counts:input.bundle.counts,shanghai:input.shanghai?{knownAt:input.shanghai.knownAt,counts:input.shanghai.counts,datasetHash:input.shanghai.datasetHash}:null,securityChecks,calendar:{status:calendar.status,exchange:calendar.metadata.exchange,
    sessions:calendar.tradeDates.length,knowledgeAvailableAt:calendar.metadata.knowledgeAvailableAt,
    sourcePrintedYear:input.calendar.sourcePrintedYear,yearBinding:input.calendar.yearBinding},
   disclosures,completeHistoricalUniverse:false,researchOnly:true,canTrade:false,canNotify:false};

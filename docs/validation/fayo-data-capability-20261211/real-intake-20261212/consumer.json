@@ -1,13 +1,23 @@
 {
   "mode": "held-official-evidence-research-consumption",
   "datasetHash": "a486e3bfb706e76e86b0a61705683c10e220049a7c02cab9a5116d8a1b54164a",
-  "asOf": 1797066745983,
+  "asOf": 1797066977280,
   "counts": {
     "bseCurrent": 359,
     "szseCurrent": 2906,
     "szseDelisted": 213,
     "szseDelistedA": 190,
     "szseDelistedB": 23
+  },
+  "shanghai": {
+    "knownAt": 1797066944568,
+    "counts": {
+      "ordinaryA": 2317,
+      "B": 41,
+      "preferred": 14,
+      "DR": 1
+    },
+    "datasetHash": "0d959cf0bca10ba3b7b2ef1948531f9b8ed13a18d1845b68f425cc19abe6552b"
   },
   "securityChecks": [
     {
@@ -160,11 +170,24 @@
       "symbol": "600000",
       "exchange": "SSE",
       "studyDate": "2026-12-11",
-      "status": "not-observed",
-      "observations": [],
+      "status": "observed-name-lifecycle-unknown",
+      "observations": [
+        {
+          "identity": "SSE:600000",
+          "exchange": "SSE",
+          "symbol": "600000",
+          "nameAtObservation": "浦发银行",
+          "shareClass": "ordinaryA",
+          "firstKnownAt": 1797066944568,
+          "declaredListingDate": null,
+          "declaredDelistingDate": null,
+          "historicalMembershipCertified": false,
+          "sourceGeneratedAt": "2026-12-12T07:36:00+08:00"
+        }
+      ],
       "candidates": [],
-      "datasetHash": "a486e3bfb706e76e86b0a61705683c10e220049a7c02cab9a5116d8a1b54164a",
-      "firstKnownAt": 1797066245836,
+      "datasetHash": "0d959cf0bca10ba3b7b2ef1948531f9b8ed13a18d1845b68f425cc19abe6552b",
+      "firstKnownAt": 1797066944568,
       "historicalEligible": null,
       "riskAtHistoricalOpen": null,
       "completeHistoricalUniverse": false,
@@ -183,7 +206,7 @@
     "yearBinding": "acquisition-year-checked-against-all-printed-weekdays"
   },
   "disclosures": {
-    "asOf": 1797066745983,
+    "asOf": 1797066977280,
     "knownAt": 1797066436974,
     "status": "observed-disclosed-seats",
     "rows": [

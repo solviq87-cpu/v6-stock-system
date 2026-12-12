@@ -4,6 +4,7 @@ const {readBoundedJsonEvidence}=require('./bounded-evidence-json');
 const {FLAGS,digest}=require('./research-workspace-store');
 const {aShareCalendarDate,isAShareCalendarDate:day}=require('./a-share-calendar');
 const {normalizeSeat,groupLhbSeats,lhbNumber}=require('./lhb-evidence');
+const fs=require('node:fs');
 const hash=raw=>createHash('sha256').update(raw).digest('hex');
 const policy={localOnly:true,rejectPublic:true,maxBytes:2*1024*1024};
 function readOfficialObservations({directory,asOf=Date.now()}){
@@ -18,19 +19,47 @@ function readOfficialObservations({directory,asOf=Date.now()}){
     !Number.isSafeInteger(bundle.knownAt)||bundle.knownAt>Date.now())throw Error('官方档案内容或首次可知时间冲突');
  const calendar=readBoundedJsonEvidence(path.join(directory,'BSE-calendar.json'),policy).data;
  if(digest(calendar)!==digest(verified.calendar))throw Error('北交所日历与原始休市表不一致');
- return {bundle,calendar:verified.calendar,datasetHash:verified.sha256,asOf,visible:bundle.knownAt<=asOf};
+ const shanghai=fs.existsSync(path.join(directory,'shanghai-observation.json'))?readShanghaiNames({directory,asOf}):null;
+ return {bundle,calendar:verified.calendar,datasetHash:verified.sha256,asOf,visible:bundle.knownAt<=asOf,shanghai};
+}
+function readShanghaiNames({directory,asOf}){
+ const manifest=readBoundedJsonEvidence(path.join(directory,'shanghai-observation.json'),policy).data;
+ const meta=readBoundedJsonEvidence(path.join(directory,'sources','sse-suggestion-stock.meta.json'),policy).data;
+ const compressed=require('./bounded-evidence-json').readBoundedEvidenceBytes(path.join(directory,'sources','sse-suggestion-stock.raw.gz'),policy).raw;
+ const raw=require('node:zlib').gunzipSync(compressed,{maxOutputLength:1024*1024});
+ if(!Number.isSafeInteger(manifest.knownAt)||manifest.knownAt>Date.now()||!Number.isFinite(Date.parse(meta.observedAt))||
+  Date.parse(meta.observedAt)>manifest.knownAt||meta.status!==200||!meta.complete||raw.length!==meta.bytes||
+  hash(raw)!==meta.sha256||meta.sha256!==manifest.rawHash||meta.url!=='https://www.sse.com.cn/js/common/ssesuggestdata.js')
+  throw Error('上海官方名称原件或取得时间不符');
+ const text=new TextDecoder('utf8',{fatal:true}).decode(raw);
+ const generated=/^\s*\/\/staticDate=(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})/.exec(text);
+ if(!generated||Date.parse(generated[1].replace(' ','T')+'+08:00')>manifest.knownAt)throw Error('上海名称原件生成时间无效');
+ const matches=[...text.matchAll(/_t.push\(\{val:"(\d{6})",val2:"([^"]*)",val3:"([^"]*)"\}\);/g)];
+ if(!matches.length||matches.length>5000||matches.length!==(text.match(/_t.push\(/g)||[]).length)throw Error('上海名称原件行数或字段不完整');
+ const ids=new Set(),counts={ordinaryA:0,B:0,preferred:0,DR:0};
+ const rows=matches.map(([,symbol,name])=>{
+  const type=/^(?:600|601|603|605|688)/.test(symbol)?'ordinaryA':symbol.startsWith('900')?'B':symbol.startsWith('360')?'preferred':symbol.startsWith('689')?'DR':null;
+  if(!type||!name.trim()||ids.has(symbol))throw Error('上海名称代码、类别或重复冲突');
+  ids.add(symbol);counts[type]++;
+  return {identity:'SSE:'+symbol,exchange:'SSE',symbol,nameAtObservation:name,shareClass:type,firstKnownAt:manifest.knownAt,
+   declaredListingDate:null,declaredDelistingDate:null,historicalMembershipCertified:false,sourceGeneratedAt:generated[1].replace(' ','T')+'+08:00'};
+ });
+ return {knownAt:manifest.knownAt,datasetHash:hash(raw),sourceGeneratedAt:generated[1].replace(' ','T')+'+08:00',counts,rows:asOf<manifest.knownAt?[]:rows};
 }
 function securityObservationAt(input,{symbol,exchange,studyDate}){
  if(typeof symbol!=='string'||!/^\d{6}$/.test(symbol)||!['SSE','SZSE','BSE'].includes(exchange)||!day(studyDate)||
     studyDate>aShareCalendarDate(input.asOf))throw Error('历史证券查询参数无效');
- const refs=input.visible?input.bundle.rows.filter(r=>r.symbol===symbol&&r.exchange===exchange):[];
+ const inBase=input.bundle.rows.filter(r=>r.symbol===symbol&&r.exchange===exchange);
+ const supplement=exchange==='SSE'&&input.shanghai?input.shanghai:null;
+ const refs=supplement?supplement.rows.filter(r=>r.symbol===symbol):input.visible?inBase:[];
+ const visible=supplement?supplement.knownAt<=input.asOf:input.visible;
  // This is a retrospective lifecycle candidate. Current names, risk flags,
  // listing fields and acquisition times never create a historic open decision.
- const candidates=refs.filter(r=>r.declaredListingDate<=studyDate&&
+ const candidates=refs.filter(r=>r.declaredListingDate!==null&&r.declaredListingDate<=studyDate&&
   (r.declaredDelistingDate===null||r.declaredDelistingDate>studyDate));
- return {symbol,exchange,studyDate,status:!input.visible?'not-known-at-cutoff':!refs.length?'not-observed':
-  !candidates.length?'outside-declared-listing':candidates.length>1?'conflicting-identities':'retrospective-lifecycle-candidate',
-  observations:refs,candidates,datasetHash:input.datasetHash,firstKnownAt:input.bundle.knownAt,
+ return {symbol,exchange,studyDate,status:!visible?'not-known-at-cutoff':!refs.length?'not-observed':
+  !candidates.length?refs.some(r=>r.declaredListingDate===null)?'observed-name-lifecycle-unknown':'outside-declared-listing':candidates.length>1?'conflicting-identities':'retrospective-lifecycle-candidate',
+  observations:refs,candidates,datasetHash:supplement?.datasetHash??input.datasetHash,firstKnownAt:supplement?.knownAt??input.bundle.knownAt,
   historicalEligible:null,riskAtHistoricalOpen:null,completeHistoricalUniverse:false,...FLAGS};
 }
 function wanToYuan(text){
