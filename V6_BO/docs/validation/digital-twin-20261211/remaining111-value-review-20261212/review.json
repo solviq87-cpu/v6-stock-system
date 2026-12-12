@@ -364,7 +364,7 @@
       "originalRequirement": "纳入2026年12月以来已发生且有合法完整数据支持的阶段",
       "originalVerificationUnchanged": "未逐条件验收",
       "category": "E",
-      "reason": "近期有限500股/12月9根和五股归档不是完整近期阶段；来源许可/用途和同范围资料未齐。",
+      "reason": "单股500根日线/其中12月9根；另五股2500根归档不是完整近期阶段；来源许可/用途和同范围资料未齐。",
       "entryRefs": [
         "capture",
         "market"
