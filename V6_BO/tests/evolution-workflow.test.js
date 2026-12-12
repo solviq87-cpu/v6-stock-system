@@ -318,3 +318,23 @@ test('AI evaluator handles malformed output and period-end or value spoofing, an
  const later=structuredClone(d.evidence);later[0].periodEnd=NOW+1;assert.equal(W.evaluateResearchAnswer(answer,{evidence:later,code:d.symbol,asOf:NOW}).status,'fail');
  assert.equal(W.evaluateCounterEvidence(c,d,NOW).evaluationFingerprint,W.evaluateCounterEvidence(c,d,NOW).evaluationFingerprint);
 });
+
+test('explicit withdrawal cannot feed candidate follow-up or holding-path calculations through direct readers',()=>{
+ const event=screen(1,'2026-11-20','selected'),first=bars()[0],second=bars()[1];
+ for(const issue of [{withdrawn:true},{invalidated:true},{sourceConflict:true},{evidenceStatus:'retracted'}]){
+  const bad={...first,...issue,knownAt:NOW-1};
+  const archive={scope:'live',bars:[first,second,bad],tradeDates:['2026-11-20','2026-11-23','2026-11-24'],trades:[paperTrade()]};
+  assert.equal(W.candidateLifecycle([event],{archive,asOf:NOW}).rows[0].outcomes[0].status,'unavailable');
+  const path=W.tradeDeepReview({archive,asOf:NOW}).rows[0].path;
+  assert.equal(path.coverageComplete,false);assert.equal(path.maximumFavourableExcursionPct,null);
+  const noReplacement={date:first.date,code:first.code,period:first.period,priceBasis:first.priceBasis,knownAt:NOW-1,...issue};
+  const removed=W.tradeDeepReview({archive:{...archive,bars:[first,second,noReplacement]},asOf:NOW}).rows[0].path;
+  assert.equal(removed.coverageComplete,false);assert.equal(removed.maximumFavourableExcursionPct,null);
+  const independent={...first,provider:'tencent',source:'separate-provider'};
+  const surviving={...archive,bars:[first,second,bad,independent]};
+  assert.equal(W.candidateLifecycle([event],{archive:surviving,asOf:NOW}).rows[0].outcomes[0].status,'price-path-only');
+  assert.equal(W.tradeDeepReview({archive:surviving,asOf:NOW}).rows[0].path.coverageComplete,true);
+  const historic={...archive,bars:[first,second,{...bad,knownAt:NOW+1}]};
+  assert.equal(W.candidateLifecycle([event],{archive:historic,asOf:NOW}).rows[0].outcomes[0].status,'price-path-only');
+ }
+});
