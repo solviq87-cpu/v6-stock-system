@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "status": "draft-implementation-awaiting-root-and-lab-static-review-no-experiment-executed",
+  "originalTaskId": "39.a",
+  "originalTaskCount": 80,
+  "originalConditionCount": 452,
+  "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7655003740",
+  "sourceBase": "b2e70b6cf60238a38cba906934ea1597dc237860",
+  "classification": "explicit-artificial-fixture-counterfactual-non-adopted",
+  "baseModuleVersion": "fayo-participation-replay/v1",
+  "derivedResearchVersion": "dtl39-explicit-invalidation-counterfactual/non-adopted-v1",
+  "originalSource": {
+    "path": "V6_BO/src/core/participation-plan-replay.js",
+    "bytes": 13194,
+    "sha256": "f25db45e48eec0e8958ad7f19b2da31623b1f52cc0b0e7df95c032e4ec1dd624"
+  },
+  "candidateSource": {
+    "path": "candidate-source.js.txt",
+    "bytes": 16045,
+    "sha256": "34849d0016bf479f4c3d5ce08d3ce67ba9ea2ea9f6ceb77a30659f61496efe69"
+  },
+  "staticAnchor": {
+    "exact": "    if(entry&&pendingExit){",
+    "requiredOccurrences": 1,
+    "operation": "prepend-isolated-observation-to-pendingExit-extension-only"
+  },
+  "sources": [
+    {
+      "path": "V6_BO/src/core/a-share-calendar.js",
+      "bytes": 5416,
+      "sha256": "10ada82f03f7703f9d152ebaedd7fc05e7da508469d01bdd9e625a1c38135a10"
+    },
+    {
+      "path": "V6_BO/src/core/account-process-lock.js",
+      "bytes": 2543,
+      "sha256": "a23e77b6ba8d7152dc64314b4439e69fe1576f670ea6a06f74d2bf3aff96bb29"
+    },
+    {
+      "path": "V6_BO/src/core/bounded-evidence-json.js",
+      "bytes": 3927,
+      "sha256": "259dc5781b56c86637c76b5968349e63ad63828ccaa9f76559821cbe8ae25681"
+    },
+    {
+      "path": "V6_BO/src/core/kline-source-continuity.js",
+      "bytes": 10088,
+      "sha256": "4143d55d4fea70cebb545942d336d18b079aa5f52ea1c0501c357d68e1cc3ba5"
+    },
+    {
+      "path": "V6_BO/src/core/observed-market-timing.js",
+      "bytes": 5854,
+      "sha256": "64f2fd4dd5246f4d4e505cede2e6149fb484f99fc0f66bc0e4245bd9efddc42e"
+    },
+    {
+      "path": "V6_BO/src/core/participation-plan-replay.js",
+      "bytes": 13194,
+      "sha256": "f25db45e48eec0e8958ad7f19b2da31623b1f52cc0b0e7df95c032e4ec1dd624"
+    },
+    {
+      "path": "V6_BO/src/core/participation-plan.js",
+      "bytes": 29616,
+      "sha256": "b0d1f66727214f23b3dec5e9a32bb07d94c3d68399ebce51d0cc2d3e93e6bd6e"
+    },
+    {
+      "path": "V6_BO/src/core/quote-observation-view.js",
+      "bytes": 22423,
+      "sha256": "4aae56cec0215cf33c1a1574e309cb97a65817f7eeda574d5d3b3bf8360ed2aa"
+    },
+    {
+      "path": "V6_BO/src/core/research-job-metadata.js",
+      "bytes": 10722,
+      "sha256": "c233508efda74b2611c7376bfdeed0e36add8abc5bcd41a788b88c509065003b"
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-store.js",
+      "bytes": 15996,
+      "sha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63"
+    },
+    {
+      "path": "V6_BO/src/core/runtime-trace.js",
+      "bytes": 34881,
+      "sha256": "f1561ed3cecfa39ee48fbde62ad6d7afb0620e8a0b9e092be103dce7850c8ded"
+    },
+    {
+      "path": "V6_BO/src/core/trading-fees.js",
+      "bytes": 7559,
+      "sha256": "c7b73f8c91aef8f68eaa9b268f085d71d0b1f9acde844d9648149cb7f594b94c"
+    },
+    {
+      "path": "V6_BO/src/strategy/research-context-evidence.js",
+      "bytes": 9490,
+      "sha256": "d139c0029aa2733e20cfdd2c3543736a46861fe92e467ef83c2a7e51c54bb210"
+    },
+    {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "bytes": 1753,
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73"
+    },
+    {
+      "path": "V6_BO/tests/helpers/participation-plan-fixture.js",
+      "bytes": 2327,
+      "sha256": "442e7c24ff8cc741dfac6912d41768b7a28cb7b432f8b9f44d63818a9dc0a8bb"
+    }
+  ],
+  "tools": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/invalidation-counterfactual-20261212/study.cjs",
+      "bytes": 12687,
+      "sha256": "b53e76e46e9a78488050fe91b27d70d0ce56f1841780bfae6a8121867aa0d72d"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/invalidation-counterfactual-20261212/study.py",
+      "bytes": 12103,
+      "sha256": "8e002fee72e5a949a3c77ab46097d6334ac785f0e5e24f75b21dd007bac42127"
+    }
+  ],
+  "sourceScopeLimit": "literal-public-relative-require closure plus original kernel wrapper, not a whole-repository runtime certification",
+  "resourceBudget": {
+    "wholeChildTimeoutSeconds": 30,
+    "cpuSeconds": 5,
+    "nodeOldSpaceMiB": 256,
+    "coreBytes": 0,
+    "singleAllowedCpu": true
+  },
+  "runtime": {
+    "node22": "/workspace/private-dtl/node22-cache/_npx/e5e7bdc4f892e393/node_modules/node/bin/node",
+    "kernelWrapper": "V6_BO/tests/helpers/deny-network-connect.py",
+    "outboundNegativeControl": "original wrapper actual ENETUNREACH before exec; not executed in this preparation",
+    "env": "fresh allowlist PATH HOME TMPDIR LANG TZ DTL39_CHILD_AUTHORIZED; no inherited credentials/research env"
+  },
+  "groupCount": 1,
+  "plannedControls": 16,
+  "controls": [
+    {
+      "id": "empty-observations",
+      "expected": "原/派生完整payload deepEqual，身份由wrapper另列"
+    },
+    {
+      "id": "same-day-T1-then-next-open",
+      "expected": "失效决策与成交分开；同日T+1阻断，下一有效开盘仍原费率"
+    },
+    {
+      "id": "limit-down-suspension-and-liquidity-delay",
+      "expected": "原跌停/停牌/低量连续阻断，后续可执行开盘才模拟退出"
+    },
+    {
+      "id": "known-exactly-at-open-waits",
+      "expected": "knownAt==openAt不能在同一开盘瞬时卖出"
+    },
+    {
+      "id": "late-known-no-backfill",
+      "expected": "invalidAt早、knownAt晚；只在knownAt之后首个open决策，禁止回填"
+    },
+    {
+      "id": "unknown",
+      "expected": "unknown不转明确失效或策略失败"
+    },
+    {
+      "id": "generic-fail",
+      "expected": "一般fail不转明确invalidated"
+    },
+    {
+      "id": "other-stock",
+      "expected": "异股拒绝"
+    },
+    {
+      "id": "other-plan",
+      "expected": "异计划拒绝"
+    },
+    {
+      "id": "other-signal",
+      "expected": "异信号拒绝"
+    },
+    {
+      "id": "other-version",
+      "expected": "异策略版本拒绝"
+    },
+    {
+      "id": "future-known",
+      "expected": "knownAt晚于asOf不可用"
+    },
+    {
+      "id": "future-invalid-clock",
+      "expected": "invalidAt晚于knownAt拒绝"
+    },
+    {
+      "id": "existing-risk-not-downgraded",
+      "expected": "已存在风险pending不被新研究观察覆盖/撤销"
+    },
+    {
+      "id": "original-negative-bar-retained",
+      "expected": "人工simulated标记原样保留时原门禁与派生均拒绝，不清flag"
+    },
+    {
+      "id": "entry-limit-up-not-bypassed",
+      "expected": "原涨停入场门禁保留，观察不凭空造持仓/退出"
+    }
+  ],
+  "observationContract": {
+    "identity": [
+      "code",
+      "planId",
+      "termsHash",
+      "signalId",
+      "signalVersion",
+      "strategyId",
+      "strategyVersion"
+    ],
+    "status": "only explicit invalidated; unknown/generic fail not invalidated",
+    "source": "explicit artificial identity, synthetic=true/providerCertified=false/production=false",
+    "clock": "plan.createdAt<=invalidAt<=knownAt<=asOf; frozenAt<=plan.createdAt; knownAt strictly less than current openAt",
+    "lateArrival": "retain invalidAt and knownAt; triggerDecisionAt is the later visible opening, never backfilled",
+    "existingPendingExit": "never erased or overwritten by this extension; original later risk priority unchanged"
+  },
+  "input": "unchanged original participation-plan fixture including counterEvidence/risks; artificial OHLC/observations; fixed original params/fee/T+1; explicit finite synthetic-open-day answers",
+  "fixtureProviderLabels": "existing fixture labels do not certify vendor/history/permissions; synthetic flags never removed to bypass original bars gate",
+  "executionPolicy": "requires separate root+lab static review receipt matching plan/tool/candidate SHA; exactly one O_EXCL run-id; no retry; first unexpected exception/assertion stops remaining dependent controls",
+  "scopeLimits": [
+    "not formal C invalidation API/caller repair",
+    "not pre-entry invalidation state machine",
+    "not production portfolio/account/order writes",
+    "completed-bar liquidity remains original ex-post hypothesis, not executable at-open knowledge",
+    "synthetic intraday/natural-day fixture not licensed history, official calendar, live performance or strategy advantage"
+  ],
+  "production": false,
+  "formalStrategyChanged": false,
+  "businessCallsExecuted": 0,
+  "marketCalls": 0,
+  "notificationCalls": 0,
+  "trainingCalls": 0,
+  "newFees": 0
+}
