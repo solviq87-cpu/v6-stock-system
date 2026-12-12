@@ -1110,6 +1110,13 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-http-independent-20261212/review.json",
       "summary": "4机制真实DOM/PNG，人工夹具非真实失败股票；两旧file失败仍保",
       "testedVersion": "a736977bfc0ed20e4b495d12a389e31f2c22dac9"
+    },
+    {
+      "id": "E-NUMBERED27-64-G",
+      "kind": "原精确CI consumer拒入/拒写方法及独立只读复核",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/data-rejection-and-priority-inherited-20261212.json",
+      "summary": "实际存档/中心/sourceAudit拒不合格数据；旧unit100未识破失败保留，不签62f或统一万能识假",
+      "testedVersion": "e10ffff165ddfa5db4e9c57930ea8613c149f957；8文件与9445/611相同，reader变化边界另列"
     }
   ],
   "knownData": [
@@ -10988,15 +10995,13 @@
       "originalNumber": "64",
       "title": "数据污染实验",
       "owner": "DTL（隔离实验）",
-      "taskState": "执行中",
-      "engineeringStatus": "复用原结构/证据/价格口径/时点/容量函数；独审后仅预期Error和明确消息计拒绝，意外异常另存；新run-id不可覆盖，旧轮完整保留；原ops启动hint已最小复用共享64MiB有界/严格UTF-8读者，旧2负控失败→新9及原ops13通过；新组合准确门禁待。",
-      "experimentStatus": "合成污染guarded轮15case（1基线+14指定扰动），13/14至少一层拒绝/不可用/零容量，意外异常0；旧轮15case保留，同14扰动重验不增独立场景分母；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果",
+      "taskState": "实际验收通过",
+      "engineeringStatus": "原六类污染模拟与已有consumer有限实际拒入/拒写方法齐备；不扩大为万能识假或统一全系统门禁",
+      "experimentStatus": "合成污染guarded轮15case（1基线+14指定扰动），13/14至少一层拒绝/不可用/零容量，意外异常0；旧轮15case保留，同14扰动重验不增独立场景分母；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果；第27批只读继承e10原6拒入控制及独审，未新增业务，unit100未识破失败原样保留。",
       "dataStatus": {
-        "status": "真实底本可读，污染输入全部人工构造并隔离",
-        "scope": "腾讯600000未复权120根2026-06-05至11-30；原首次收件2026-11-30T13:05:17.596Z不回填历史；只改内存副本",
-        "missing": [
-          "旧快照有效期/缓存过时的专门场景尚未覆盖；未收到截面不是已验证旧快照过期"
-        ],
+        "status": "原64自身有限合成污染/实际拒入方法证据齐备；不认证真实来源/完整历史数据",
+        "scope": "原真实档案副本扰动及人工minute/HFQ对照；各实际入口保持原数据/时钟/原CI版本身份",
+        "missing": [],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -11033,7 +11038,14 @@
         "V6_BO/docs/validation/digital-twin-20261211/status-hint-20261212/README.md",
         "V6_BO/docs/validation/digital-twin-20261211/status-hint-20261212/receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-result.json",
-        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-review.json"
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-review.json",
+        "V6_BO/docs/validation/digital-twin-20261211/data-rejection-and-priority-inherited-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/DATA_REJECTION_AND_PRIORITY_INHERITED_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/rejection64g-independent-review-20261213/review.json",
+        "V6_BO/docs/validation/digital-twin-20261211/rejection64g-independent-review-20261213/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch27-20261213/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch27-20261213/audit.json"
       ],
       "evidence": [
         "E-DTL-52",
@@ -11045,16 +11057,18 @@
         "E-DTL-INTEGRATION",
         "E-CACHE-LIFECYCLE",
         "E-CACHE-LIFECYCLE-DATA",
-        "E-ARCHIVE-CAPTURE-LOGS"
+        "E-ARCHIVE-CAPTURE-LOGS",
+        "E-NUMBERED27-64-G"
       ],
       "knownLimits": [
         "DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。",
         "13/14仅本组指定扰动观察，不是检测率；数字乘100仍称股的合成例未识破，容量上界74500变100000，不证明实际供应商污染。",
         "原历史收盘截面120根全尚未收到，时点可用0不等于市场零信号。分层函数检查不是统一全系统准入，旧快照过期及全部污染拒绝仍未验收。",
         "两轮各15case是同14合成扰动，不能汇总为28独立故障或市场样本；不预测故障真实发生。",
-        "固定e10治理cache3条/生命周期4条literal及适配器1文件wrapper原通过行，只读继承不新跑；7个Git文件非全闭包，未签全系统旧快照/信号不复活或真实通知。"
+        "固定e10治理cache3条/生命周期4条literal及适配器1文件wrapper原通过行，只读继承不新跑；7个Git文件非全闭包，未签全系统旧快照/信号不复活或真实通知。",
+        "第27批验收实际有限consumer拒入能力，不更改旧14扰动中单位谎报未识破或将其宣布修复；reader变化与8固定文件分开，不借旧CI认证当前私读或全部依赖闭包。"
       ],
-      "nextExecutable": "直接复用已继承治理缓存/生命周期局部控制；只对未覆盖的真实消费者或时段设计有意义边界，不重跑原cache/污染/ambient，不签整条完成。",
+      "nextExecutable": "本原64自身有限方法闭合；复用原拒入接口与全部失败。源真实性/用途、其他消费者及62.f通知阻塞各归原责任方另行处理，不重复既有实验。",
       "acceptanceConditions": [
         {
           "id": "64.a",
@@ -11128,18 +11142,27 @@
         {
           "id": "64.g",
           "requirement": "验证系统拒绝不合格数据",
-          "verification": "局部工程和合成控制已实证；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-DTL-52",
             "E-CONTAMINATION-REPORT",
             "E-CONTAMINATION-RESULT",
             "E-CONTAMINATION-RUN",
-            "E-CONTAMINATION-REVISION"
+            "E-CONTAMINATION-REVISION",
+            "E-NUMBERED27-64-G"
           ],
-          "proofLimit": "本14扰动13个至少一层拒绝/不可用/零容量，数值单位谎称例未识破；逐层检查不代表统一全系统拒绝，原有有界输入证据仍保留。"
+          "proofLimit": "原e10 CI5401真saveMinuteBars对错区间/身份/单位/复权/冲突重复在任何写入前拒绝，minutes-v1仍不存在，合法两行实际保存读回；1694/1695真原中心normalizer/auditCenterInputs拒HFQ偷渡live、错误证券/乱序/缺成交额/未来或伪回执，1709篡改档案/符号链接读取报完整性；11918/11919原真实归档受控副本经sourceAudit拒规范化/raw/单位/请求身份冲突并保有效另一源。签已有实际consumer有限拒入/拒写方法，不冒所有污染可辨、当前全系统统一门禁/真实供应商或交易认证。8源/测试未变；reader为已变化直接依赖，仅4原raw inspection函数体静态未变，不借旧CI认证当前整个reader/新私读。原数值乘100仍谎报股未识破、74500→100000失败全保。"
         }
       ],
-      "wholeItemAccepted": false
+      "wholeItemAccepted": true,
+      "priorDataStatusAtNumbered27": {
+        "status": "真实底本可读，污染输入全部人工构造并隔离",
+        "scope": "腾讯600000未复权120根2026-06-05至11-30；原首次收件2026-11-30T13:05:17.596Z不回填历史；只改内存副本",
+        "missing": [
+          "旧快照有效期/缓存过时的专门场景尚未覆盖；未收到截面不是已验证旧快照过期"
+        ],
+        "blocksAll80": false
+      }
     },
     {
       "id": 65,
@@ -19172,8 +19195,8 @@
     ],
     "newWholeOrConditionAcceptances": 0,
     "catalogBefore": 111,
-    "catalogAfter": 172,
-    "newCatalogReferences": 61,
+    "catalogAfter": 173,
+    "newCatalogReferences": 62,
     "newPhysicalResearchOrStandaloneReportFiles": 0,
     "bindings": [
       {
@@ -19208,13 +19231,13 @@
       }
     ],
     "assetPathsBefore": 331,
-    "assetPathsAfter": 908,
+    "assetPathsAfter": 914,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 111,
       "catalogAfter": 134,
       "newCatalogReferences": 23
     },
-    "catalogCountMaintenance": "第26批新增3引用；按item.sourceAssets+knownData.paths+evidenceCatalog.path真实union维护，旧计数保prior26；0新业务/市场/旧测试。",
+    "catalogCountMaintenance": "第27批新增64.g一个原条件引用，catalog172→173；完整union908+6=914，旧双索引快照保留，无新业务/测试/市场计算。",
     "priorCatalogCountsAtNumbered15": {
       "catalogBefore": 111,
       "catalogAfter": 141,
@@ -19299,6 +19322,12 @@
       "catalogAfter": 169,
       "newCatalogReferences": 58,
       "assetPathsAfter": 886
+    },
+    "priorCatalogCountsAtNumbered27": {
+      "catalogBefore": 111,
+      "catalogAfter": 172,
+      "newCatalogReferences": 61,
+      "assetPathsAfter": 908
     }
   },
   "currentContinuation20261212": {
@@ -19308,8 +19337,8 @@
     "exactCombinedGates": "待原C/root在正常继承最新dev后执行；原530绿灯不适用本组合",
     "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7645138964",
     "catalogBefore": 117,
-    "catalogAfter": 172,
-    "newCatalogReferences": 55,
+    "catalogAfter": 173,
+    "newCatalogReferences": 56,
     "previous335AssetPathsAreOldSnapshot": true,
     "assetPathsBefore": 335,
     "bindings": [
@@ -19745,14 +19774,14 @@
     "newMarketOrJsRunsByProjection": 0,
     "newOriginalConditionOrWholeAcceptances": 0,
     "legacyHelpersRunByThisProjection": 0,
-    "assetPathsAfter": 908,
-    "newLocatedAssetPaths": 82,
+    "assetPathsAfter": 914,
+    "newLocatedAssetPaths": 88,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 117,
       "catalogAfter": 134,
       "newCatalogReferences": 17
     },
-    "catalogCountMaintenance": "第26批新增3引用；按item.sourceAssets+knownData.paths+evidenceCatalog.path真实union维护，旧计数保prior26；0新业务/市场/旧测试。",
+    "catalogCountMaintenance": "第27批新增64.g一个原条件引用，catalog172→173；完整union908+6=914，旧双索引快照保留，无新业务/测试/市场计算。",
     "priorCatalogCountsAtNumbered15": {
       "catalogBefore": 117,
       "catalogAfter": 141,
@@ -19839,7 +19868,14 @@
       "catalogAfter": 169,
       "newCatalogReferences": 52,
       "assetPathsAfter": 886
-    }
+    },
+    "priorCatalogCountsAtNumbered27": {
+      "catalogBefore": 117,
+      "catalogAfter": 172,
+      "newCatalogReferences": 55,
+      "assetPathsAfter": 908
+    },
+    "newLocatedAssetPathsBeforeNumbered27": 82
   },
   "laterContinuation20261212": {
     "scope": "原80/452后续真实周期消费者及状态hint最小修复；不新签整条件",
@@ -20079,6 +20115,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch26-20261212/audit.json",
       "sha256": "63b3a70eb30332ce2638e8042ea11bd5756613e16ee4c7a970f2128d34878f60",
       "newConditionCount": 4
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch27-20261213/audit.json",
+      "sha256": "542a9494f13e37bb051e46a00539eb251901a88dcd8a558c97312142f1fa04a6",
+      "newConditionCount": 1
     }
   ],
   "officialArchiveIncrement20261212": {

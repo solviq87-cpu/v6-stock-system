@@ -1,0 +1,536 @@
+{
+  "schemaVersion": 1,
+  "classification": "read-only-existing-execution-inheritance-not-new-business-test-or-market",
+  "createdAt": "2026-12-12T19:28:15.922695+00:00",
+  "observationBase": "61144030251fa5af5178be07d6c922ffdccc18cd",
+  "currentDev": "9445d498c973ee3c6e62f214c90fa1f05d7fc37c",
+  "originalCandidate": "70479e5ef541ace600e0dea5d474b3a7b09f4f13",
+  "originalItems": 80,
+  "originalConditions": 452,
+  "canonicalModified": false,
+  "formalAcceptanceClaimed": false,
+  "newTests": 0,
+  "newBusinessRuns": 0,
+  "newMarketCalculations": 0,
+  "newConsumersExecuted": 0,
+  "wholeSourceClosureClaimed": false,
+  "originalCi": {
+    "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+    "runId": 48746821447,
+    "jobId": 149852928363,
+    "passedLinesArchive": {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+      "bytes": 467377,
+      "sha256": "4b12b70a4e1c35205d7153e7b27c6e0ca61a8923834b53a283fe51cb904023a2"
+    },
+    "decodedBytes": 1436961,
+    "decodedSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13",
+    "literal64PassedLines": [
+      "ok 11918 - tampered normalized Sina values cannot enter inventory even when the original raw hash still matches",
+      "ok 11919 - changed Tencent raw response, unknown units and different request identity fail closed",
+      "ok 5401 - archive rejects wrong interval, identity, unit, adjustment and conflicting duplicate before any write",
+      "ok 1694 - typed HFQ history cannot enter live execution, relabelling fails, and original 15-second unadjusted gates remain exact",
+      "ok 1695 - wrong securities, adjustment claims, unordered days, unknown amount and future receipts fail closed",
+      "ok 1709 - hash corruption and symlink archives fail closed instead of silently returning empty research"
+    ],
+    "literal62ScopeControls": [
+      "ok 622 - all four priorities dispatch in order, preserving FIFO within each priority",
+      "ok 629 - priority never bypasses the original minimum interval after the previous attempt settles",
+      "ok 6535 - same-bot ordinary and OTP lanes share the 1200ms start interval without waiting for an ordinary receipt",
+      "ok 6537 - waiting P0 takes the next safe slot ahead of ordinary backlog, with FIFO within a priority"
+    ]
+  },
+  "condition64g": {
+    "id": "64.g",
+    "requirement": "验证系统拒绝不合格数据",
+    "priorConditionObjectUnchanged": {
+      "id": "64.g",
+      "requirement": "验证系统拒绝不合格数据",
+      "verification": "局部工程和合成控制已实证；整条件未验收",
+      "evidence": [
+        "E-DTL-52",
+        "E-CONTAMINATION-REPORT",
+        "E-CONTAMINATION-RESULT",
+        "E-CONTAMINATION-RUN",
+        "E-CONTAMINATION-REVISION"
+      ],
+      "proofLimit": "本14扰动13个至少一层拒绝/不可用/零容量，数值单位谎称例未识破；逐层检查不代表统一全系统拒绝，原有有界输入证据仍保留。"
+    },
+    "recommendation": "supports-existing-bounded-actual-rejection-capability-subject-to-root-and-independent-review",
+    "scope": "不同原consumer在原结构/时点/单位/身份/raw规范化/归档完整性门禁实际拒入或拒写；不是统一万能识假器、全部不合格种类/全系统端点/供应商认证",
+    "controls": [
+      {
+        "id": "e10-11918",
+        "ciLiteral": "ok 11918 - tampered normalized Sina values cannot enter inventory even when the original raw hash still matches",
+        "testPath": "V6_BO/tests/repair-history-source-audit.test.js",
+        "testLines": "33-40",
+        "actualAssertionScope": "真实原Sina归档临时副本规范化close+0.01，raw原hash仍匹配；实际auditRetainedHistorySources返回partial、providerRows120、sina-normalized-rows-conflict。规范化值/原raw不一致被排除，未把失败源冒补为有效。",
+        "proofLimit": "audit函数实际被调用；inventoryFiles/后续archiveVolumeReplay调用/核验同sourceAudit的接线另为源码事实，不冒本tamper测试重新运行inventory。"
+      },
+      {
+        "id": "e10-11919",
+        "ciLiteral": "ok 11919 - changed Tencent raw response, unknown units and different request identity fail closed",
+        "testPath": "V6_BO/tests/repair-history-source-audit.test.js",
+        "testLines": "41-53",
+        "actualAssertionScope": "真实原Tencent raw副本价格改99、receipt units.volumeMultiplier改1、requestUrl身份改另一代码三控制分别返回partial，source拒绝而非变合格；原另一源可保留。",
+        "proofLimit": "已冻结原数据/回执受控副本，不认证真实供应商造假、原外部许可或任意共谋篡改均识破。"
+      },
+      {
+        "id": "e10-5401",
+        "ciLiteral": "ok 5401 - archive rejects wrong interval, identity, unit, adjustment and conflicting duplicate before any write",
+        "testPath": "V6_BO/tests/fayo-minute-period-integrity.test.js",
+        "testLines": "16-25",
+        "actualAssertionScope": "真saveMinuteBars对错误区间/午休、qfq、lots、错secid、小数volume、同窗冲突重复直接throw，minutes-v1目录仍不存在；同函数合法1m/5m两行实际保存/读回2，后来冲突计1且旧close10保留。",
+        "proofLimit": "人工5m/1m fixture；只签该原入口拒写，不冒真实分钟完整性/全市场/全部格式。"
+      },
+      {
+        "id": "e10-1694",
+        "ciLiteral": "ok 1694 - typed HFQ history cannot enter live execution, relabelling fails, and original 15-second unadjusted gates remain exact",
+        "testPath": "V6_BO/tests/center-history.test.js",
+        "testLines": "59-84",
+        "actualAssertionScope": "原normalizeEastmoney/normalizeBaoStock与auditCenterInputs实际拒HFQ进入liveExecution，改adjustment:none仍invalid-historical-receipt-evidence；真实fresh对照admittedGroups1，超过原15000ms则0/stale-live-evidence。",
+        "proofLimit": "provider-shaped人工fixture与sampleSet real标签不是市场真实数据；15秒仅该既有live入口合同。"
+      },
+      {
+        "id": "e10-1695",
+        "ciLiteral": "ok 1695 - wrong securities, adjustment claims, unordered days, unknown amount and future receipts fail closed",
+        "testPath": "V6_BO/tests/center-history.test.js",
+        "testLines": "86-97",
+        "actualAssertionScope": "错证券、错误复权声明、乱序日期、缺成交额原normalizer throw；篡改periodEndAt被auditCenterInputs拒invalid-historical-receipt-evidence，未来回执拒future-or-backdated-time。",
+        "proofLimit": "原研究准入，不等正式交易/历史效果认证。"
+      },
+      {
+        "id": "e10-1709",
+        "ciLiteral": "ok 1709 - hash corruption and symlink archives fail closed instead of silently returning empty research",
+        "testPath": "V6_BO/tests/center-history.test.js",
+        "testLines": "270-277",
+        "actualAssertionScope": "真collectCenterHistory先形成档案，再改admittedBars.close=88；真readCenterHistory抛完整性，symlink root也拒，故障未静默变空研究。",
+        "proofLimit": "受控本地文件篡改，非真实生产存储事故根因。"
+      }
+    ],
+    "sources": [
+      {
+        "path": "V6_BO/tests/repair-history-source-audit.test.js",
+        "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+        "gitBlob": "7c05d476a07964f36779710245743fd4be1ed622",
+        "bytes": 7994,
+        "sha256": "4d6bcf3c8898952294f888139df8fb69aff0b9b837f587b0aa6a62518e5cd390",
+        "sameBytesAtDev9445": true,
+        "sameBytesAtObservationBase611": true
+      },
+      {
+        "path": "V6_BO/src/strategy/repair-history-source-audit.js",
+        "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+        "gitBlob": "8e15f4c59922897fc240f53e6a1e604904bd989d",
+        "bytes": 10038,
+        "sha256": "ca6f133153c40032775399b0a6441b17df3c18bca77a6b7e051a32154ce0a8bb",
+        "sameBytesAtDev9445": true,
+        "sameBytesAtObservationBase611": true
+      },
+      {
+        "path": "V6_BO/scripts/research-repair-patterns.js",
+        "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+        "gitBlob": "1165d1f35ea47720f70f7ca71a1f26721d496ff5",
+        "bytes": 14463,
+        "sha256": "8f8f80baf08d8b461313fcdf636509f224e32fe169ed6d0f117c147afcbb1476",
+        "sameBytesAtDev9445": true,
+        "sameBytesAtObservationBase611": true
+      },
+      {
+        "path": "V6_BO/src/server/repair-pattern-observation-reader.js",
+        "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+        "gitBlob": "896fd89a85b80eedd9915ebb0c8326ac3dedcab9",
+        "bytes": 15196,
+        "sha256": "4e81e23e13e93401170124d6221cd379b6a974c8b8c8bfc401ac7fea663e339e",
+        "sameBytesAtDev9445": false,
+        "sameBytesAtObservationBase611": false
+      },
+      {
+        "path": "V6_BO/tests/fayo-minute-period-integrity.test.js",
+        "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+        "gitBlob": "305976a62d42320b28f1373bea1ab25cbb110e18",
+        "bytes": 3838,
+        "sha256": "9f4ef6253780d53b26e949e749835f6fa0f4b02801b6e5b0903698f9e025c3e2",
+        "sameBytesAtDev9445": true,
+        "sameBytesAtObservationBase611": true
+      },
+      {
+        "path": "V6_BO/src/research/shortline-minute-archive.js",
+        "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+        "gitBlob": "a1cbc0265a8b796f69a60c114e5defc239131861",
+        "bytes": 9283,
+        "sha256": "af870e60d05d6fc159379049f7af11da3b3d57d99bf86d7c71db2bd709df99e1",
+        "sameBytesAtDev9445": true,
+        "sameBytesAtObservationBase611": true
+      },
+      {
+        "path": "V6_BO/tests/center-history.test.js",
+        "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+        "gitBlob": "8f945149f96b2649da5da45c6594b861194c4c5d",
+        "bytes": 21377,
+        "sha256": "34da8202a073f5ca535d752c98329ac8283a70c17d750464b767897cf667199b",
+        "sameBytesAtDev9445": true,
+        "sameBytesAtObservationBase611": true
+      },
+      {
+        "path": "V6_BO/src/core/center-history.js",
+        "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+        "gitBlob": "e7782ce89079e7241efe29629ac9bdd0cbc2d291",
+        "bytes": 45981,
+        "sha256": "05d02b106fe23c32b66ec7fa18bd5014a8bf30f7b1a8f7b00a4237cbd700be61",
+        "sameBytesAtDev9445": true,
+        "sameBytesAtObservationBase611": true
+      },
+      {
+        "path": "V6_BO/src/core/intelligence-research.js",
+        "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+        "gitBlob": "916dcd807beded6c530785c48e07c2faaf57f2e8",
+        "bytes": 91689,
+        "sha256": "1f308540cb3d1ab818bbc2fe86f6c02b5bc0527fe15114e230742c19efc419ad",
+        "sameBytesAtDev9445": true,
+        "sameBytesAtObservationBase611": true
+      }
+    ],
+    "existingConsumerWiring": [
+      {
+        "path": "V6_BO/scripts/research-repair-patterns.js",
+        "lines": "101-104,134-142",
+        "staticFact": "inventoryFiles调用原auditRetainedHistorySources，archiveVolumeReplay要求同verifiedSource/rawHash/path/fileHash；本只读接线事实，不冒新执行。"
+      },
+      {
+        "path": "V6_BO/src/core/intelligence-research.js",
+        "lines": "310-344",
+        "staticFact": "auditCenterInputs把明确不合格reason送rejected并continue，不进后续groups；真实CI1694/1695已调用该入口。"
+      }
+    ],
+    "retainedFailure": {
+      "case": "numeric-unit-lie",
+      "originalInputSha256": "b66a53106d10a5fb6e26f7185d7e5e6d8c331fbfe0fe748b426273ff4323b792",
+      "structure": "passed",
+      "declaredEvidence": "passed",
+      "executionBasis": "passed",
+      "clock": {
+        "visibleBars": 120,
+        "unavailableClockBars": 0,
+        "futureClockBars": 0,
+        "totalBars": 120
+      },
+      "originalCapacity": {
+        "status": "passed",
+        "value": {
+          "shares": 74500,
+          "reason": "前日流动性参与率限制"
+        }
+      },
+      "lyingCapacity": {
+        "status": "passed",
+        "value": {
+          "shares": 100000,
+          "reason": null
+        }
+      },
+      "interpretation": "旧分层探针直接把数值乘100仍标shares，未经过上述raw-source审核consumer；该路径未识破事实保留，74500→100000不改绿，不声称新全局修复。已有原raw/单位/身份拒入功能不需要变成任意真假数据全可辨。"
+    },
+    "sourceDataLimits": [
+      "保留原真实档案首次11/30取得时间，不倒填历史决策",
+      "原真实数据用途许可/最终认证另挂09a，不由本拒入方法认证",
+      "合成minute/HFQ control标签不冒真实市场"
+    ],
+    "dependencyBoundary": {
+      "directDependency": "V6_BO/src/server/repair-pattern-observation-reader.js",
+      "wholeFileByteIdentityWithCurrent": false,
+      "wholeFileChanges": "fs import and readPrivateFile switched to shared readBoundedEvidenceBytes; current private-reader branch not authenticated by e10 CI",
+      "sameStaticInspectionBodies": [
+        {
+          "name": "verifyRequest",
+          "method": "exact named top-level source body bytes, not dynamic dependency proof",
+          "bytes": 1106,
+          "e10AndDev9445Sha256": "22eafa3dfcb6feb5dc18a282f20ecbad701df0150d14199786b96561f34385bf",
+          "sameBody": true
+        },
+        {
+          "name": "exactShares",
+          "method": "exact named top-level source body bytes, not dynamic dependency proof",
+          "bytes": 559,
+          "e10AndDev9445Sha256": "b309f0a36b47f41cdf01ca87efb2c6e3f6f4493b4058b3f5e5020a9f9f7e9504",
+          "sameBody": true
+        },
+        {
+          "name": "sourceRows",
+          "method": "exact named top-level source body bytes, not dynamic dependency proof",
+          "bytes": 2042,
+          "e10AndDev9445Sha256": "c1c4111e7b69f77ce8385974f7a768ba07b46278f6d5e7f775afc0a89bca051d",
+          "sameBody": true
+        },
+        {
+          "name": "inspectRetainedDailyResponse",
+          "method": "exact named top-level source body bytes, not dynamic dependency proof",
+          "bytes": 1069,
+          "e10AndDev9445Sha256": "662b4c8c303f774fdcf5c40fd12693127516b182b44f98a7ebe66f5b31ba6d51",
+          "sameBody": true
+        }
+      ],
+      "exactGitDiffUtf8": "diff --git a/V6_BO/src/server/repair-pattern-observation-reader.js b/V6_BO/src/server/repair-pattern-observation-reader.js\nindex 896fd89a..97bf966b 100644\n--- a/V6_BO/src/server/repair-pattern-observation-reader.js\n+++ b/V6_BO/src/server/repair-pattern-observation-reader.js\n@@ -2,7 +2,7 @@\n \n // Read the original public-stock-history observations. This adapter has no\n // collector, timer, archive writer or authority to promote research to trading.\n-const fs = require('node:fs');\n+const {readBoundedEvidenceBytes} = require('../core/bounded-evidence-json');\n const path = require('node:path');\n const crypto = require('node:crypto');\n const {readObservedStock} = require('../core/stock-observation-store');\n@@ -30,14 +30,10 @@ const numeric = value => finite(value) ? value : typeof value === 'string' && /^\n \n function readPrivateFile(file, maximum) {\n   privateRoot(path.dirname(file));\n-  const fd = fs.openSync(file, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));\n-  try {\n-    const stat = fs.fstatSync(fd);\n-    if (!stat.isFile() || stat.mode & 0o077 || stat.size <= 0 || stat.size > maximum) throw Error('原观察档案权限或容量无效');\n-    const raw = fs.readFileSync(fd);\n-    if (raw.length !== stat.size) throw Error('原观察档案读取不完整');\n-    return raw;\n-  } finally { fs.closeSync(fd); }\n+  const {raw, stat} = readBoundedEvidenceBytes(file, {maxBytes: maximum, minBytes: 1});\n+  // Keep the original private-mode policy, including owner-read-only 0400.\n+  if ((stat.mode & 0o077n) !== 0n) throw Error('原观察档案权限或容量无效');\n+  return raw;\n }\n \n function declaredManual(value, depth = 0) {\n",
+      "exactGitDiffSha256": "aa2d866ee95ef38f7a9e1a520de907316bba78d5b14163c19140678fdcb2f8a7",
+      "interpretation": "8 source/test files match original e10 and current dev/base; the ninth reader is a changed direct dependency. Original e10 control evidence remains historical; unchanged raw inspection bodies are a limited static invariant, not current whole-reader execution or complete transitive closure. Other minute/centre actual controls do not depend on this reader."
+    }
+  },
+  "condition62f": {
+    "id": "62.f",
+    "requirement": "重大风险通知不被普通消息阻塞",
+    "priorConditionObjectUnchanged": {
+      "id": "62.f",
+      "requirement": "重大风险通知不被普通消息阻塞",
+      "verification": "该队列层边界已实测；整条件未验收",
+      "evidence": [
+        "E-FLOOD",
+        "E-FLOOD-INDEPENDENT",
+        "E-FLOOD-RUN",
+        "E-FLOOD-PUBLICATION",
+        "E-FLOOD-REPORT",
+        "E-NOTIFICATION-LAYERS"
+      ],
+      "proofLimit": "5000tasks不是正式准入信号；queue不去重不推断上游；实验TTL hook不认证正式时效；active普通任务/重试仍阻塞P0，不能签不被普通消息阻塞。；原特定通知层控制已继承，未贯通真实市场风险producer、全部去重/时效/收件或全复合故障。"
+    },
+    "recommendation": "not-supported-existing-active-ordinary-blocking-remains",
+    "sources": [
+      {
+        "path": "V6_BO/feishuq.js",
+        "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+        "gitBlob": "25e3a15222f8db0b41a75ffdda293242c990603a",
+        "bytes": 11984,
+        "sha256": "17e8f63f28fcf4fc8a9f8445c1b08f8fd4cbe818ccf760ce4620237c385c3c8d",
+        "sameBytesAtDev9445": true,
+        "sameBytesAtObservationBase611": true
+      },
+      {
+        "path": "V6_BO/src/server/feishu-transport-scheduler.js",
+        "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+        "gitBlob": "4f63ed6995dd642fc15a3393c6cc9100f87c75f9",
+        "bytes": 5148,
+        "sha256": "4e11415ef25ce99ed9b5fdba6b1e1a9fbbcb690cc16b8b8c3e373f591b79957d",
+        "sameBytesAtDev9445": true,
+        "sameBytesAtObservationBase611": true
+      },
+      {
+        "path": "V6_BO/src/server/feishu-security-queue.js",
+        "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+        "gitBlob": "5722426fcc35f215f1251af24aabd82cf3e9a450",
+        "bytes": 4768,
+        "sha256": "409d9af7ba36eaaccb4f422322748d723fae3161cc4b92a06a48dfbeda279f0b",
+        "sameBytesAtDev9445": true,
+        "sameBytesAtObservationBase611": true
+      },
+      {
+        "path": "V6_BO/tests/feishu-transport-scheduler.test.js",
+        "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+        "gitBlob": "d3a7a327f5dc634ec05fa665867c4c6782e8970e",
+        "bytes": 16182,
+        "sha256": "28ad8bbf3606ef6c647be711ca8f066d6b4b3d26b02e8614e45039f84ce40b2c",
+        "sameBytesAtDev9445": true,
+        "sameBytesAtObservationBase611": true
+      },
+      {
+        "path": "V6_BO/src/server/participation-lifecycle-runtime.js",
+        "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+        "gitBlob": "a99bc9835b43cafc7f41709666301289f94edabd",
+        "bytes": 24588,
+        "sha256": "bfaf4bcf0f160ceb6dc8156a17daa776fe2c5f110750a9e0f606790ea2488dfe",
+        "sameBytesAtDev9445": true,
+        "sameBytesAtObservationBase611": true
+      }
+    ],
+    "currentServerIdentity": {
+      "path": "V6_BO/server.js",
+      "sourceCommit": "9445d498c973ee3c6e62f214c90fa1f05d7fc37c",
+      "gitBlob": "99041106052a4d886a04c570b8456e54fcf32f64",
+      "bytes": 2076333,
+      "sha256": "41345739f3acdc399df4482b236a97ca541a7bf8b0e88b648582829fe7909533",
+      "sameBytesAtDev9445": true,
+      "sameBytesAtObservationBase611": true
+    },
+    "staticCurrentWiring": [
+      {
+        "path": "V6_BO/src/server/participation-lifecycle-runtime.js",
+        "lines": "205-214",
+        "fact": "critical持仓风险sendPrivate传P0及原beforeSend/onQueued/onReceipt。"
+      },
+      {
+        "path": "V6_BO/server.js",
+        "lines": "14108-14115,11821-11843,11785-11812",
+        "fact": "participation sendPrivate→pushAll(...false...)→feishuSendPrivate→同_fsPrivateQueue，不是OTP queue。"
+      },
+      {
+        "path": "V6_BO/feishuq.js",
+        "lines": "70-77,100-109,175-181",
+        "fact": "running=true即drain直接return；ordinary已活动/限流retry保该slot直到settle，P0仅排序pending，不抢占。"
+      },
+      {
+        "path": "V6_BO/src/server/feishu-transport-scheduler.js",
+        "lines": "5-7",
+        "fact": "共享的是请求开始slot，各caller自有queue；独立OTP lane避普通回执不等同private业务风险可避本lane普通active。"
+      }
+    ],
+    "oldActualFloodCases": [
+      {
+        "case": {
+          "id": "one-risk",
+          "riskMessages": 1
+        },
+        "state": "completed-synthetic-queue-experiment",
+        "firstRiskAttemptDelayVirtualMs": 1200,
+        "riskCallbackDelayVirtualMs": [
+          1200
+        ],
+        "riskSinkAttempts": 1,
+        "riskReceipts": [
+          {
+            "id": "risk-0",
+            "text": "SIM:P0:RISK000",
+            "ok": true,
+            "info": "simulated sink accepted",
+            "at": 1796004001200
+          }
+        ],
+        "final": {
+          "queued": 0,
+          "dropped": 4800,
+          "retried": 0,
+          "guarded": 0,
+          "callbackErrors": 0,
+          "running": false
+        }
+      },
+      {
+        "case": {
+          "id": "hung-active-expired-risk",
+          "riskMessages": 1,
+          "hungActive": true,
+          "riskTtlMs": 10000
+        },
+        "state": "completed-synthetic-queue-experiment",
+        "firstRiskAttemptDelayVirtualMs": null,
+        "riskCallbackDelayVirtualMs": [
+          26200
+        ],
+        "riskSinkAttempts": 0,
+        "riskReceipts": [
+          {
+            "id": "risk-0",
+            "text": "SIM:P0:RISK000",
+            "ok": false,
+            "info": "实验有效期已过，未发送",
+            "at": 1796004026200
+          }
+        ],
+        "final": {
+          "queued": 0,
+          "dropped": 4800,
+          "retried": 0,
+          "guarded": 1,
+          "callbackErrors": 0,
+          "running": false
+        }
+      },
+      {
+        "case": {
+          "id": "rate-limited-active",
+          "riskMessages": 1,
+          "rejectActiveAttempts": 2
+        },
+        "state": "completed-synthetic-queue-experiment",
+        "firstRiskAttemptDelayVirtualMs": 5700,
+        "riskCallbackDelayVirtualMs": [
+          5700
+        ],
+        "riskSinkAttempts": 1,
+        "riskReceipts": [
+          {
+            "id": "risk-0",
+            "text": "SIM:P0:RISK000",
+            "ok": true,
+            "info": "simulated sink accepted",
+            "at": 1796004005700
+          }
+        ],
+        "final": {
+          "queued": 0,
+          "dropped": 4800,
+          "retried": 2,
+          "guarded": 0,
+          "callbackErrors": 0,
+          "running": false
+        }
+      }
+    ],
+    "notAdditionalConditions": [
+      "不要求真实飞书设备收达或生产部署才能研究本条件",
+      "阻断来自原实际普通active/retry串行实现，不是仅无真实市场数据或其他编号未完成"
+    ],
+    "soleImplementationOwner": "C（原通知/参与生命周期producer与业务私密发送接线owner）；A只复核原安全/授权/OTP隔离边界，DTL只保反例不抢改正式consumer",
+    "minimumOwnerContinuation": "原重大风险身份在原producer审核后使用现有createQueue+共享transportScheduler的受控独立dispatch lane/等价不被普通receipt持有的接线，保原私密目的地、authority/version、archive admission、去重/回执/时效、beforeSend及1200ms平台间隔，不把caller任意P0视为准入。由C选择最小正式接法并原门禁独验；不新增通用消息平台。",
+    "dtlMayDo": "若C先产出明确候选，DTL可用原queue/scheduler接口及原受控sink验证该风险producer接线；当前仅复跑旧queue或改TTL不能解除真实阻塞，因此本轮不新跑/不建队列。"
+  },
+  "bindings": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/data-contamination-guarded-result.json",
+      "bytes": 24881,
+      "sha256": "02cf15abf62b23c0fbfb484224754b6c11ef6ed5ccf19898cc9d303f204aecaf"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/data-contamination-guarded-run-receipt.json",
+      "bytes": 4099,
+      "sha256": "faf94256cb60adf11b7cae6999093fb90776803041a3aa53808c9457124378af"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/DATA_CONTAMINATION-guarded.md",
+      "bytes": 3868,
+      "sha256": "18f85d1b2e9df6b6242b0ca3d12d2b173b29880a24e3dbcef7a2cc4c7a62bf0a"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json",
+      "bytes": 129530,
+      "sha256": "7bdaeeae2b3ed80b0a44662aa7963e64562e71ac219cbbc66b691216cf4cc20a"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood-independent.json",
+      "bytes": 2900,
+      "sha256": "9d84415528a4daa76ff2cee913296935c000e8cd1cea1316fd7fa6b18bcdd75e"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood-run-receipt.json",
+      "bytes": 2099,
+      "sha256": "dbbbf2ad362958658eacdb7518ebdaa3b64c956efc817405e3926b3c51d614b1"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/notification-flood-publication.json",
+      "bytes": 665,
+      "sha256": "ed9c3e7956bb814c13e35d30c10969e1d9601399cbdc40b291037af86011c93f"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/NOTIFICATION_FLOOD.md",
+      "bytes": 4002,
+      "sha256": "3a76502167f29d0319ad1855034459aceda1b347998d0cc9b27f9a6c77823750"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/notification-inherited-layers.json",
+      "bytes": 46000,
+      "sha256": "9b9829e6173b5a9815dc030b8d6fa6a9bb6ac538418e13771d4a419b4de475a7"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/notification-inherited-layers.md",
+      "bytes": 4071,
+      "sha256": "e7e4cb01618d766765e27eb60eae4cf659b128614d2b2a27259829769ee6a4eb"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+      "bytes": 467377,
+      "sha256": "4b12b70a4e1c35205d7153e7b27c6e0ca61a8923834b53a283fe51cb904023a2"
+    }
+  ],
+  "maintenanceCorrection": {
+    "supersedesEvidenceDocCommit": "dfb44b1f687746cfac0e9c76bb4ee49bba39ccdc",
+    "reason": "Chinese summary incorrectly said nine unchanged; original JSON already reported reader false. Correct to eight unchanged plus changed direct dependency; no old artifact/CI/experiment rewritten.",
+    "newBusinessRuns": 0
+  }
+}

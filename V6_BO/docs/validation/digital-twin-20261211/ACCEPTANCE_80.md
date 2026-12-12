@@ -6,9 +6,9 @@
 
 ## 本次按原条件验收的能力
 
-原80项、452条件文字保持。当前已验收340个子条件；整项按全部原条件齐备才签：01、02、03、05、06、07、08、24、29、33、34、35、37、38、39、46、52、55、56、57、58、59、60、61、63、65、66、67、68、69、70、71、72、73、74、75、76、77、78、79。后续累计增加305个能力/边界子条件，依据已有实际入口、日志、归档和独立复核，不等待所有市场样本成熟；不把保存/复现能力当成收益、策略有效或生产认证。
+原80项、452条件文字保持。当前已验收341个子条件；整项按全部原条件齐备才签：01、02、03、05、06、07、08、24、29、33、34、35、37、38、39、46、52、55、56、57、58、59、60、61、63、64、65、66、67、68、69、70、71、72、73、74、75、76、77、78、79。后续累计增加306个能力/边界子条件，依据已有实际入口、日志、归档和独立复核，不等待所有市场样本成熟；不把保存/复现能力当成收益、策略有效或生产认证。
 
-各批证据：[1批](capability-acceptance-20261212/README.md)；[2批](capability-acceptance-followup-20261212/README.md)；[3批](capability-acceptance-recovery-20261212/README.md)；[4批](capability-acceptance-failure-20261212/README.md)；[5批](capability-acceptance-numbered-batch1-20261212/README.md)；[6批](capability-acceptance-numbered-batch2-20261212/README.md)；[7批](capability-acceptance-numbered-batch3-20261212/README.md)；[8批](capability-acceptance-numbered-batch4-20261212/README.md)；[9批](capability-acceptance-numbered-batch5-20261212/README.md)；[10批](capability-acceptance-numbered-batch6-20261212/README.md)；[11批](capability-acceptance-numbered-batch7-20261212/README.md)；[12批](capability-acceptance-numbered-batch8-20261212/README.md)；[13批](capability-acceptance-numbered-batch9-20261212/README.md)；[14批](capability-acceptance-numbered-batch10-20261212/README.md)；[15批](capability-acceptance-numbered-batch11-20261212/README.md)；[16批](capability-acceptance-numbered-batch12-20261212/README.md)；[17批](capability-acceptance-numbered-batch13-20261212/README.md)；[18批](capability-acceptance-numbered-batch14-20261212/README.md)；[19批](capability-acceptance-numbered-batch15-20261212/README.md)；[20批](capability-acceptance-numbered-batch16-20261212/README.md)；[21批](capability-acceptance-numbered-batch17-20261212/README.md)；[22批](capability-acceptance-numbered-batch18-20261212/README.md)；[23批](capability-acceptance-numbered-batch19-20261212/README.md)；[24批](capability-acceptance-numbered-batch20-20261212/README.md)；[25批](capability-acceptance-numbered-batch21-20261212/README.md)；[26批](capability-acceptance-numbered-batch22-20261212/README.md)；[27批](capability-acceptance-numbered-batch23-20261212/README.md)；[28批](capability-acceptance-numbered-batch24-20261212/README.md)；[29批](capability-acceptance-numbered-batch25-20261212/README.md)；[30批](capability-acceptance-numbered-batch26-20261212/README.md)。历史35条与仅01整项的快照完整保留，以下旧阶段数字只对应当时。
+各批证据：[1批](capability-acceptance-20261212/README.md)；[2批](capability-acceptance-followup-20261212/README.md)；[3批](capability-acceptance-recovery-20261212/README.md)；[4批](capability-acceptance-failure-20261212/README.md)；[5批](capability-acceptance-numbered-batch1-20261212/README.md)；[6批](capability-acceptance-numbered-batch2-20261212/README.md)；[7批](capability-acceptance-numbered-batch3-20261212/README.md)；[8批](capability-acceptance-numbered-batch4-20261212/README.md)；[9批](capability-acceptance-numbered-batch5-20261212/README.md)；[10批](capability-acceptance-numbered-batch6-20261212/README.md)；[11批](capability-acceptance-numbered-batch7-20261212/README.md)；[12批](capability-acceptance-numbered-batch8-20261212/README.md)；[13批](capability-acceptance-numbered-batch9-20261212/README.md)；[14批](capability-acceptance-numbered-batch10-20261212/README.md)；[15批](capability-acceptance-numbered-batch11-20261212/README.md)；[16批](capability-acceptance-numbered-batch12-20261212/README.md)；[17批](capability-acceptance-numbered-batch13-20261212/README.md)；[18批](capability-acceptance-numbered-batch14-20261212/README.md)；[19批](capability-acceptance-numbered-batch15-20261212/README.md)；[20批](capability-acceptance-numbered-batch16-20261212/README.md)；[21批](capability-acceptance-numbered-batch17-20261212/README.md)；[22批](capability-acceptance-numbered-batch18-20261212/README.md)；[23批](capability-acceptance-numbered-batch19-20261212/README.md)；[24批](capability-acceptance-numbered-batch20-20261212/README.md)；[25批](capability-acceptance-numbered-batch21-20261212/README.md)；[26批](capability-acceptance-numbered-batch22-20261212/README.md)；[27批](capability-acceptance-numbered-batch23-20261212/README.md)；[28批](capability-acceptance-numbered-batch24-20261212/README.md)；[29批](capability-acceptance-numbered-batch25-20261212/README.md)；[30批](capability-acceptance-numbered-batch26-20261212/README.md)；[31批](capability-acceptance-numbered-batch27-20261213/README.md)。历史35条与仅01整项的快照完整保留，以下旧阶段数字只对应当时。
 
 ## 如何读状态
 
@@ -25,7 +25,7 @@
 
 **历史6e固定投影：当时原80项、452条件原文、35已签条件与仅01整项保持；该批新增签认0。** 当时候选 `6e132233cdb176fc5436a4a0ab0f090166fad030`，不冒当前合并或生产状态。
 
-证据引用从117增至172，定位文件从335增至908；原335是旧快照，新增路径含既有结果、原日志/回执与说明，不是新增实验或样本数。本投影新市场/策略/压力计算0。
+证据引用从117增至173，定位文件从335增至914；原335是旧快照，新增路径含既有结果、原日志/回执与说明，不是新增实验或样本数。本投影新市场/策略/压力计算0。
 
 - **真实数据**：Tencent单股600000一次500根（2024-11-21—2026-12-11），12月9根6涨2跌1平；相对12月前最后已提供收盘变化+1.466276%。实际首次可知1797048553144，observed-unverified、供应商定稿未认证。全500根最大收盘路径回撤41.027397%只描述该股价格，不是账户回撤或全市分类。
 - **有限日线研究**：原五定义满足0/20/0/123/2；2461个后续已提供日线价格标签、39超窗、75组。Decimal独验3090次差异0，但未独立重写形态谓词；H是已提供根偏移，不冒正式T+H成熟。旧120/600不改，与新窗口重叠不能相加当独立样本；没有统计优势/OOS/因果验证。
@@ -48,7 +48,7 @@
 
 用户明确解除DTL暂停，仅继续原80/452；不自动重启QS全部研究，不新建任务/前端/工作台。已接受dev：`fb8fd3793fcb0890c6c719c7cb3c9a794d626c6d`；原#1029库存消费者与#1031通知安全正常继承，合并不代表生产部署或80全部验收。
 
-**历史恢复快照：原80项、452条件原文保持；当时已签35条件、仅原01整项，该批新增签认0。** 证据目录由111增至172个引用（新增61个，含后续已存原件/引用）；定位文件路径331至908，不是新增研究数量。该投影没有新增取数/市场计算/工作台。
+**历史恢复快照：原80项、452条件原文保持；当时已签35条件、仅原01整项，该批新增签认0。** 证据目录由111增至173个引用（新增62个，含后续已存原件/引用）；定位文件路径331至914，不是新增研究数量。该投影没有新增取数/市场计算/工作台。
 
 - 原C#1028/`11d1108ae6ef801526eb3ab40775141e14804fe8`已修native bar显式质量/未收到修订准入并进入dev；原43/43与末2/2是分开的既有回执，不相加冒新实验，不重跑DTL旧9组。原05/31/60相应具体工程阻塞已解除，原反例原字节保留；其余快照、全策略与全系统时点不签。
 - 原fb8曾漏analysis.js；该历史反例保留。本轮组合候选已补analysis和两公开JSON，具体局部通过与待准确组合门禁分开，见上；不冒已接受dev全版本闭包认证。
@@ -246,6 +246,7 @@
 - [E-NUMBERED26-12-B](capability-acceptance-numbered-batch26-20261212/source-manifest.json)（原成交约束/费用方法继承）：原模型成交、T+1/限停/低量与费用，非真实盘口成交认证
 - [E-NUMBERED26-50-A](capability-acceptance-numbered-batch26-20261212/source-manifest.json)（原综合评分四档研究继承）：9/8/unknown1与逐桶频率断言，不补造各桶n或高分优势
 - [E-NUMBERED26-47-HTTP](similar-render-http-independent-20261212/review.json)（原renderer人工实际HTTP显示组与独审）：4机制真实DOM/PNG，人工夹具非真实失败股票；两旧file失败仍保
+- [E-NUMBERED27-64-G](data-rejection-and-priority-inherited-20261212.json)（原精确CI consumer拒入/拒写方法及独立只读复核）：实际存档/中心/sourceAudit拒不合格数据；旧unit100未识破失败保留，不签62f或统一万能识假
 
 ## 原80项当前进度
 
@@ -314,7 +315,7 @@
 |61|全市场集中异动压力测试|实际验收通过|6/6|按各自原文字及已有实际证据核证；本批12独立验收条件61.f，不附加其他编号的独立前提。|原5000集中涨跌/5000真实myrules正触发、原资源耗时回执及新600股扫描同窗真实workspace两任务pending/第三busy/释放已核。|六条件均已实测，场景分开保留，不要求各独立条件同一轮；明确合成，不冒全市场正式机会或生产SLA。|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |62|通知洪峰实验|执行中|6/7|按各自原文字及已有实际证据核证；本批6独立验收条件62.a，不附加其他编号的独立前提。|一次真实队列批次完成5个合成虚拟情景，各5000普通tasks；独立只读Python固定场景算术0错，不重跑queue|指定合成队列输入及结果可用|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |63|数据源失效实验|实际验收通过|7/7|复用原failover/data-center/governor/asOf消费者完成自身7条件；无新工程。|一次既存七轮合成链已实测主/备失效、超时、429、坏包、降级及恢复；原checker失败与配置字节独证限制保留，不冒生产事故或全部源码认证。|原合成主备链7轮已完成，真实供数仍按各源资格；近期新数据待独立绑定|DAT/C原合法供数责任线：原合法源v2连接111后send32，登录未成功且无数据发布|
-|64|数据污染实验|执行中|6/7|复用原结构/证据/价格口径/时点/容量函数；独审后仅预期Error和明确消息计拒绝，意外异常另存；新run-id不可覆盖，旧轮完整保留；原ops启动hint已最小复用共享64MiB有界/严格UTF-8读者，旧2负控失败→新9及原ops13通过；新组合准确门禁待。|合成污染guarded轮15case（1基线+14指定扰动），13/14至少一层拒绝/不可用/零容量，意外异常0；旧轮15case保留，同14扰动重验不增独立场景分母；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果|真实底本可读，污染输入全部人工构造并隔离|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|64|数据污染实验|实际验收通过|7/7|原六类污染模拟与已有consumer有限实际拒入/拒写方法齐备；不扩大为万能识假或统一全系统门禁|合成污染guarded轮15case（1基线+14指定扰动），13/14至少一层拒绝/不可用/零容量，意外异常0；旧轮15case保留，同14扰动重验不增独立场景分母；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果；第27批只读继承e10原6拒入控制及独审，未新增业务，unit100未识破失败原样保留。|原64自身有限合成污染/实际拒入方法证据齐备；不认证真实来源/完整历史数据|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |65|跨模块故障传播实验|实际验收通过|5/5|65.a–e按各自原文独立验收；源传播、任务/存储传播、前端传播及必要/可选依赖隔离各有直接原证据，不要求全部故障同轮方可签这些独立动作。|继承原source-fault轮次、worker/限定EIO与risk HTTP组合、可选依赖隔离及准确b97三个前端故障传播局部通过；全job9失败与原失败均保留，本批未执行新业务/测试。|65.a–e自身条件证据已齐|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |66|后台任务资源竞争实验|实际验收通过|7/7|本编号全部自身原条件已核齐；第14批新增66.a,66.c,66.d，仅按各自实际原consumer/组件及有限适用范围验收，不追加其他编号前提。|原b/e/f/g隔离扫描、通知、保存和核心HTTP证据分别保留；新增一次32原行情解析、6股×96bar原paper回放65signals/0orders、原D/S/K12/12/12，16完整quote与双worker任务同窗。原2槽448MiB、第三拒绝、最终0；无空载对照，不量化净延迟或生产SLA。|7个自身条件齐备；各原组件/人工场景按自身范围核证，不要求全部业务在同一轮。|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |67|进程崩溃及重启实验|实际验收通过|7/7|原进程恢复组件复用并补齐agent/cycle内核guard；旧lock不自动迁移，新旧程序须停旧后切换；准确组合合并状态另核|原三阶段及新增两子进程SIGKILL、pending对账/精确ack、capture续接/历史保护和并发幂等均有原日志；新增末次30/30，旧0/2及首轮29/30保留。只认隔离进程实验，不认Cloud/持久盘或生产根因。|既有隔离故障控制与文档上下文已定位|未登记已证外阻；不得因尚未核实而虚构阻塞|
@@ -2230,15 +2231,13 @@
 
 ### 64　数据污染实验
 
-责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
+责任：DTL（隔离实验）。当前任务状态：实际验收通过；仅本原项明确范围已签收。
 
-工程：复用原结构/证据/价格口径/时点/容量函数；独审后仅预期Error和明确消息计拒绝，意外异常另存；新run-id不可覆盖，旧轮完整保留；原ops启动hint已最小复用共享64MiB有界/严格UTF-8读者，旧2负控失败→新9及原ops13通过；新组合准确门禁待。。
+工程：原六类污染模拟与已有consumer有限实际拒入/拒写方法齐备；不扩大为万能识假或统一全系统门禁。
 
-实验：合成污染guarded轮15case（1基线+14指定扰动），13/14至少一层拒绝/不可用/零容量，意外异常0；旧轮15case保留，同14扰动重验不增独立场景分母；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果。
+实验：合成污染guarded轮15case（1基线+14指定扰动），13/14至少一层拒绝/不可用/零容量，意外异常0；旧轮15case保留，同14扰动重验不增独立场景分母；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果；第27批只读继承e10原6拒入控制及独审，未新增业务，unit100未识破失败原样保留。。
 
-数据：真实底本可读，污染输入全部人工构造并隔离。腾讯600000未复权120根2026-06-05至11-30；原首次收件2026-11-30T13:05:17.596Z不回填历史；只改内存副本。
-
-已证具体缺项：旧快照有效期/缓存过时的专门场景尚未覆盖；未收到截面不是已验证旧快照过期。
+数据：原64自身有限合成污染/实际拒入方法证据齐备；不认证真实来源/完整历史数据。原真实档案副本扰动及人工minute/HFQ对照；各实际入口保持原数据/时钟/原CI版本身份。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
@@ -2248,19 +2247,20 @@
 - `64.d` 模拟重复证券。**已验收**。证据：E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION；边界：已实际构造并测量对应缺时点/错误单位/qfq/重复证券/异常OHLC扰动；仅签本条明确的模拟子条件，不签所有污染皆被系统拒绝。
 - `64.e` 模拟旧快照。**已验收**。证据：E-RUNBOOK；边界：原source-fault七轮失败阶段实际使用旧缓存，cached-degraded/stale=true/canTrade=false；原时钟/字节保持、恢复不倒填首次知晓。签模拟旧快照，checker失败和间接配置字节独证不足仍保留，不认证旧价可交易。
 - `64.f` 模拟异常价格。**已验收**。证据：E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION；边界：已实际构造并测量对应缺时点/错误单位/qfq/重复证券/异常OHLC扰动；仅签本条明确的模拟子条件，不签所有污染皆被系统拒绝。
-- `64.g` 验证系统拒绝不合格数据。**局部工程和合成控制已实证；整条件未验收**。证据：E-DTL-52、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION；边界：本14扰动13个至少一层拒绝/不可用/零容量，数值单位谎称例未识破；逐层检查不代表统一全系统拒绝，原有有界输入证据仍保留。
+- `64.g` 验证系统拒绝不合格数据。**已验收**。证据：E-DTL-52、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-NUMBERED27-64-G；边界：原e10 CI5401真saveMinuteBars对错区间/身份/单位/复权/冲突重复在任何写入前拒绝，minutes-v1仍不存在，合法两行实际保存读回；1694/1695真原中心normalizer/auditCenterInputs拒HFQ偷渡live、错误证券/乱序/缺成交额/未来或伪回执，1709篡改档案/符号链接读取报完整性；11918/11919原真实归档受控副本经sourceAudit拒规范化/raw/单位/请求身份冲突并保有效另一源。签已有实际consumer有限拒入/拒写方法，不冒所有污染可辨、当前全系统统一门禁/真实供应商或交易认证。8源/测试未变；reader为已变化直接依赖，仅4原raw inspection函数体静态未变，不借旧CI认证当前整个reader/新私读。原数值乘100仍谎报股未识破、74500→100000失败全保。
 
-可复用资产：[sample-quality.js](../../../src/core/sample-quality.js)；[historical-validation.js](../../../src/core/historical-validation.js)；[paper-replay.js](../../../src/core/paper-replay.js)；[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[unified-strategy-project.js](../../../scripts/unified-strategy-project.js)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)；[CACHE_LIFECYCLE_INHERITED.md](CACHE_LIFECYCLE_INHERITED.md)；[cache-lifecycle-inherited.json](cache-lifecycle-inherited.json)；[cache-lifecycle-inherited.py](cache-lifecycle-inherited.py)；[after-bundle-shared-receipt.json](archive-capture-20261212/after-bundle-shared-receipt.json)；[after-bundle-shared.stderr.log.gz](archive-capture-20261212/after-bundle-shared.stderr.log.gz)；[after-bundle-shared.stdout.log.gz](archive-capture-20261212/after-bundle-shared.stdout.log.gz)；[after-ops-receipt.json](archive-capture-20261212/after-ops-receipt.json)；[after-ops.stderr.log.gz](archive-capture-20261212/after-ops.stderr.log.gz)；[after-ops.stdout.log.gz](archive-capture-20261212/after-ops.stdout.log.gz)；[before-receipt.json](archive-capture-20261212/before-receipt.json)；[before-test.js.gz](archive-capture-20261212/before-test.js.gz)；[before.stderr.log.gz](archive-capture-20261212/before.stderr.log.gz)；[before.stdout.log.gz](archive-capture-20261212/before.stdout.log.gz)；[final-identity.json](archive-capture-20261212/final-identity.json)；[manifest.json](archive-capture-20261212/manifest.json)；[README.md](status-hint-20261212/README.md)；[receipt.json](status-hint-20261212/receipt.json)；[source-fault-cycle-baseline-result.json](source-fault-cycle-baseline-result.json)；[source-fault-cycle-review.json](source-fault-cycle-review.json)。
+可复用资产：[sample-quality.js](../../../src/core/sample-quality.js)；[historical-validation.js](../../../src/core/historical-validation.js)；[paper-replay.js](../../../src/core/paper-replay.js)；[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[unified-strategy-project.js](../../../scripts/unified-strategy-project.js)；[DATA_CONTAMINATION-guarded.md](DATA_CONTAMINATION-guarded.md)；[data-contamination-guarded-result.json](data-contamination-guarded-result.json)；[data-contamination-guarded-run-receipt.json](data-contamination-guarded-run-receipt.json)；[data-contamination-tool-revision.json](data-contamination-tool-revision.json)；[data-contamination-study.cjs](data-contamination-study.cjs)；[data-contamination-study-v1.cjs.raw.gz](data-contamination-study-v1.cjs.raw.gz)；[DATA_CONTAMINATION.md](DATA_CONTAMINATION.md)；[data-contamination-result.json](data-contamination-result.json)；[data-contamination-run-receipt.json](data-contamination-run-receipt.json)；[CACHE_LIFECYCLE_INHERITED.md](CACHE_LIFECYCLE_INHERITED.md)；[cache-lifecycle-inherited.json](cache-lifecycle-inherited.json)；[cache-lifecycle-inherited.py](cache-lifecycle-inherited.py)；[after-bundle-shared-receipt.json](archive-capture-20261212/after-bundle-shared-receipt.json)；[after-bundle-shared.stderr.log.gz](archive-capture-20261212/after-bundle-shared.stderr.log.gz)；[after-bundle-shared.stdout.log.gz](archive-capture-20261212/after-bundle-shared.stdout.log.gz)；[after-ops-receipt.json](archive-capture-20261212/after-ops-receipt.json)；[after-ops.stderr.log.gz](archive-capture-20261212/after-ops.stderr.log.gz)；[after-ops.stdout.log.gz](archive-capture-20261212/after-ops.stdout.log.gz)；[before-receipt.json](archive-capture-20261212/before-receipt.json)；[before-test.js.gz](archive-capture-20261212/before-test.js.gz)；[before.stderr.log.gz](archive-capture-20261212/before.stderr.log.gz)；[before.stdout.log.gz](archive-capture-20261212/before.stdout.log.gz)；[final-identity.json](archive-capture-20261212/final-identity.json)；[manifest.json](archive-capture-20261212/manifest.json)；[README.md](status-hint-20261212/README.md)；[receipt.json](status-hint-20261212/receipt.json)；[source-fault-cycle-baseline-result.json](source-fault-cycle-baseline-result.json)；[source-fault-cycle-review.json](source-fault-cycle-review.json)；[data-rejection-and-priority-inherited-20261212.json](data-rejection-and-priority-inherited-20261212.json)；[DATA_REJECTION_AND_PRIORITY_INHERITED_20261212.md](DATA_REJECTION_AND_PRIORITY_INHERITED_20261212.md)；[review.json](rejection64g-independent-review-20261213/review.json)；[README.md](rejection64g-independent-review-20261213/README.md)；[passed-lines.txt.gz](numbered-acceptance-e10-source-20261212/passed-lines.txt.gz)；[README.md](capability-acceptance-numbered-batch27-20261213/README.md)；[audit.json](capability-acceptance-numbered-batch27-20261213/audit.json)。
 
-本项证据索引：E-DTL-52、E-DTL-PR、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-DTL-INTEGRATION、E-CACHE-LIFECYCLE、E-CACHE-LIFECYCLE-DATA、E-ARCHIVE-CAPTURE-LOGS。
+本项证据索引：E-DTL-52、E-DTL-PR、E-CONTAMINATION-REPORT、E-CONTAMINATION-RESULT、E-CONTAMINATION-RUN、E-CONTAMINATION-REVISION、E-DTL-INTEGRATION、E-CACHE-LIFECYCLE、E-CACHE-LIFECYCLE-DATA、E-ARCHIVE-CAPTURE-LOGS、E-NUMBERED27-64-G。
 
 - 边界：DTL已实证部分输入/时点/持仓保护；不能用小控制或完整CI代整个质量、真实性与业务分类验收。
 - 边界：13/14仅本组指定扰动观察，不是检测率；数字乘100仍称股的合成例未识破，容量上界74500变100000，不证明实际供应商污染。
 - 边界：原历史收盘截面120根全尚未收到，时点可用0不等于市场零信号。分层函数检查不是统一全系统准入，旧快照过期及全部污染拒绝仍未验收。
 - 边界：两轮各15case是同14合成扰动，不能汇总为28独立故障或市场样本；不预测故障真实发生。
 - 边界：固定e10治理cache3条/生命周期4条literal及适配器1文件wrapper原通过行，只读继承不新跑；7个Git文件非全闭包，未签全系统旧快照/信号不复活或真实通知。
+- 边界：第27批验收实际有限consumer拒入能力，不更改旧14扰动中单位谎报未识破或将其宣布修复；reader变化与8固定文件分开，不借旧CI认证当前私读或全部依赖闭包。
 
-下一可执行：直接复用已继承治理缓存/生命周期局部控制；只对未覆盖的真实消费者或时段设计有意义边界，不重跑原cache/污染/ambient，不签整条完成。
+下一可执行：本原64自身有限方法闭合；复用原拒入接口与全部失败。源真实性/用途、其他消费者及62.f通知阻塞各归原责任方另行处理，不重复既有实验。
 
 ### 65　跨模块故障传播实验
 
@@ -2853,7 +2853,7 @@
 
 guarded结果体指纹：`02cf5c3bb83cac37114ebff8bc0c82a00e8a772680d70fd79733c52889e829fa`；旧结果体指纹：`3cc12d56c79de25ded44c1bf2e6bffe475d7296d6311246b8d215ff15bf7a44d`。旧脚本压缩归档、旧结果/回执与新脚本修复说明均绑定hash；本检查只核对已保存证据，不重跑场景。
 
-当前已签认明确子条件共340个；具体条件、整项和精确边界见原80表。全部452条件保留。正式策略集中触发、任务积压、旧快照过期和全系统回归场景覆盖仍需补证。
+当前已签认明确子条件共341个；具体条件、整项和精确边界见原80表。全部452条件保留。正式策略集中触发、任务积压、旧快照过期和全系统回归场景覆盖仍需补证。
 
 ## 两指数与单股的限定日线描述
 

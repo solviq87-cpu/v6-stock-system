@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "condition": {
+    "id": "64.g",
+    "originalRequirement": "验证系统拒绝不合格数据"
+  },
+  "reviewConclusion": "supports acceptance within the finite original consumers and executed controls below; no blocker found at this condition scope",
+  "documentBaseCommit": "61144030251fa5af5178be07d6c922ffdccc18cd",
+  "executedTestSourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+  "independentlyComparedDevCommit": "9445d498c973ee3c6e62f214c90fa1f05d7fc37c",
+  "sourceIdentityMethod": "read fixed Git objects and compare exact bytes/SHA256; no tests or business re-executed",
+  "sourceBindings": [
+    {
+      "path": "V6_BO/tests/repair-history-source-audit.test.js",
+      "bytes": 7994,
+      "sha256": "4d6bcf3c8898952294f888139df8fb69aff0b9b837f587b0aa6a62518e5cd390",
+      "e10Equals9445ExactBytes": true
+    },
+    {
+      "path": "V6_BO/src/strategy/repair-history-source-audit.js",
+      "bytes": 10038,
+      "sha256": "ca6f133153c40032775399b0a6441b17df3c18bca77a6b7e051a32154ce0a8bb",
+      "e10Equals9445ExactBytes": true
+    },
+    {
+      "path": "V6_BO/scripts/research-repair-patterns.js",
+      "bytes": 14463,
+      "sha256": "8f8f80baf08d8b461313fcdf636509f224e32fe169ed6d0f117c147afcbb1476",
+      "e10Equals9445ExactBytes": true
+    },
+    {
+      "path": "V6_BO/tests/fayo-minute-period-integrity.test.js",
+      "bytes": 3838,
+      "sha256": "9f4ef6253780d53b26e949e749835f6fa0f4b02801b6e5b0903698f9e025c3e2",
+      "e10Equals9445ExactBytes": true
+    },
+    {
+      "path": "V6_BO/src/research/shortline-minute-archive.js",
+      "bytes": 9283,
+      "sha256": "af870e60d05d6fc159379049f7af11da3b3d57d99bf86d7c71db2bd709df99e1",
+      "e10Equals9445ExactBytes": true
+    },
+    {
+      "path": "V6_BO/tests/center-history.test.js",
+      "bytes": 21377,
+      "sha256": "34da8202a073f5ca535d752c98329ac8283a70c17d750464b767897cf667199b",
+      "e10Equals9445ExactBytes": true
+    },
+    {
+      "path": "V6_BO/src/core/center-history.js",
+      "bytes": 45981,
+      "sha256": "05d02b106fe23c32b66ec7fa18bd5014a8bf30f7b1a8f7b00a4237cbd700be61",
+      "e10Equals9445ExactBytes": true
+    },
+    {
+      "path": "V6_BO/src/core/intelligence-research.js",
+      "bytes": 91689,
+      "sha256": "1f308540cb3d1ab818bbc2fe86f6c02b5bc0527fe15114e230742c19efc419ad",
+      "e10Equals9445ExactBytes": true
+    }
+  ],
+  "originalCi": {
+    "runId": "48746821447",
+    "jobId": "149852928363",
+    "existingPassedLinesArchive": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+    "inheritedDecompressedRawSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13",
+    "referenceMeaning": "original literal ok N lines read from the already saved passed-line subset; not newly executed TAP",
+    "lines": [
+      {
+        "number": 11917,
+        "literal": "ok 11917 - actual retained Sina and Tencent responses match prices on the shared dates but are not independent effect samples",
+        "testFile": "V6_BO/tests/repair-history-source-audit.test.js",
+        "assertionScope": "Original retained source audit and inventory functions admit the matching legitimate snapshots; no effect certification."
+      },
+      {
+        "number": 11918,
+        "literal": "ok 11918 - tampered normalized Sina values cannot enter inventory even when the original raw hash still matches",
+        "testFile": "V6_BO/tests/repair-history-source-audit.test.js",
+        "assertionScope": "Copied actual retained normalized close changed; audit returns partial and rejects Sina as sina-normalized-rows-conflict, retaining the other source."
+      },
+      {
+        "number": 11919,
+        "literal": "ok 11919 - changed Tencent raw response, unknown units and different request identity fail closed",
+        "testFile": "V6_BO/tests/repair-history-source-audit.test.js",
+        "assertionScope": "Separate copied raw/receipt unit/request mutations make the source audit partial; no forged source admitted."
+      },
+      {
+        "number": 5401,
+        "literal": "ok 5401 - archive rejects wrong interval, identity, unit, adjustment and conflicting duplicate before any write",
+        "testFile": "V6_BO/tests/fayo-minute-period-integrity.test.js",
+        "assertionScope": "Actual saveMinuteBars throws for wrong 5m slot, lunch, qfq, lots, secid, fractional shares and conflicting duplicates before minutes-v1 exists; legitimate 1m/5m controls then save/read two bars and later conflict preserves first close."
+      },
+      {
+        "number": 1694,
+        "literal": "ok 1694 - typed HFQ history cannot enter live execution, relabelling fails, and original 15-second unadjusted gates remain exact",
+        "testFile": "V6_BO/tests/center-history.test.js",
+        "assertionScope": "Actual normalize/audit consumers reject typed HFQ and relabelled historical receipts from liveExecution; valid unadjusted 15-second synthetic controls admit one group; canTrade remains false."
+      },
+      {
+        "number": 1695,
+        "literal": "ok 1695 - wrong securities, adjustment claims, unordered days, unknown amount and future receipts fail closed",
+        "testFile": "V6_BO/tests/center-history.test.js",
+        "assertionScope": "Actual normalizers/audit reject wrong security/adjustment/order/amount, forged period end and future/backdated clocks."
+      },
+      {
+        "number": 1709,
+        "literal": "ok 1709 - hash corruption and symlink archives fail closed instead of silently returning empty research",
+        "testFile": "V6_BO/tests/center-history.test.js",
+        "assertionScope": "After actual archive write using fixture providers, changed admittedBars close fails read integrity and symlink archive root fails closed."
+      }
+    ]
+  },
+  "evidenceKinds": {
+    "retainedSourceAudit": "isolated mutations of copies of actual already retained Sina/Tencent response/receipt artifacts",
+    "minuteArchive": "synthetic minute inputs passed through actual archive save/read consumers and filesystem",
+    "centerHistory": "deterministic provider-shaped fixtures passed through actual normalizers/audit/archive readers; not new market observations"
+  },
+  "proofLimit": "Only the enumerated original source-audit, minute archive and center-history consumers have executed rejection/positive controls. No universal fake-data detector, new common gate, production/all-pollution certification or source-use permission upgrade. Existing volume x100 while still falsely declaring shares remains an unrecognized failure, not greened.",
+  "preservedFailure": {
+    "description": "Old contamination numerical volume x100 still falsely declared as shares was not detected. It remains a failure and limits authenticity/detection claims.",
+    "originalArtifacts": [
+      "V6_BO/docs/validation/digital-twin-20261211/DATA_CONTAMINATION.md",
+      "V6_BO/docs/validation/digital-twin-20261211/data-contamination-result.json",
+      "V6_BO/docs/validation/digital-twin-20261211/data-contamination-run-receipt.json",
+      "V6_BO/docs/validation/digital-twin-20261211/data-contamination-tool-revision.json"
+    ],
+    "modified": false
+  },
+  "excludedScope": [
+    "62.f private-queue major market risk; OTP another lane does not substitute",
+    "all dirty numeric values detectable",
+    "unified system-wide gate",
+    "all market/strategy performance or independent outcomes"
+  ],
+  "thisReview": {
+    "businessRuns": 0,
+    "testsRun": 0,
+    "marketRecalculations": 0,
+    "networkRequests": 0,
+    "canonicalEdits": 0,
+    "coreEdits": 0,
+    "oldArtifactEdits": 0
+  },
+  "dependencyBoundary": {
+    "path": "V6_BO/src/server/repair-pattern-observation-reader.js",
+    "notOneOfTheEightUnchangedFiles": true,
+    "e10": {
+      "bytes": 15196,
+      "sha256": "4e81e23e13e93401170124d6221cd379b6a974c8b8c8bfc401ac7fea663e339e"
+    },
+    "dev9445": {
+      "bytes": 15070,
+      "sha256": "7defea2854eae76c7dcac3470616ef36407c24992a3b2f47721c3faeaa10cc5b"
+    },
+    "wholeFileSameBytes": false,
+    "actualDependency": "repair-history-source-audit imports inspectRetainedDailyResponse from this module",
+    "reviewedDiff": "fs import replaced by bounded-evidence-json; readPrivateFile file-reading implementation changed. No diff in inspectRetainedDailyResponse, verifyRequest or sourceRows bodies.",
+    "limitedCallPath": "The retained source audit passes already-read raw bytes into the pure inspector; inspector does not call readPrivateFile. Private observation reading path is not certified by these old tests.",
+    "scope": "No assertion of nine whole files unchanged or complete current dependency closure. Original e10 controls remain original executed evidence; separate minute/center controls do not depend on this reader."
+  }
+}
