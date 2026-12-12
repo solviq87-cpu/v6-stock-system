@@ -1,0 +1,105 @@
+{
+  "base": "640dce0e",
+  "blob": "446d41eb51dbc3090ae36a1c3cc7dd3999a97735",
+  "basis": "isolated-synthetic-original-function-no-transport",
+  "details": [
+    {
+      "tag": "missing-interior-session",
+      "result": {
+        "ok": true,
+        "skipped": "code-cooldown-or-empty",
+        "addedThis": 0,
+        "stale": 0,
+        "missing": 0,
+        "budget": {
+          "budgetDay": "2026-11-13",
+          "attemptedToday": 0,
+          "dailyLimit": 6000,
+          "nextBatchAt": 1794557700000,
+          "deferredCodes": 0,
+          "storageError": null
+        }
+      },
+      "calls": 0,
+      "dates": [
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-09",
+        "2026-11-11",
+        "2026-11-12",
+        "2026-11-13"
+      ],
+      "receivedAt": 1794556800000,
+      "mtime": 1794557700000
+    },
+    {
+      "tag": "intraday-final-row",
+      "result": {
+        "ok": true,
+        "skipped": "code-cooldown-or-empty",
+        "addedThis": 0,
+        "stale": 0,
+        "missing": 0,
+        "budget": {
+          "budgetDay": "2026-11-13",
+          "attemptedToday": 0,
+          "dailyLimit": 6000,
+          "nextBatchAt": 1794557700000,
+          "deferredCodes": 0,
+          "storageError": null
+        }
+      },
+      "calls": 0,
+      "dates": [
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-09",
+        "2026-11-10",
+        "2026-11-11",
+        "2026-11-12",
+        "2026-11-13"
+      ],
+      "receivedAt": 1794535200000,
+      "mtime": 1794557700000
+    },
+    {
+      "tag": "transport-gap",
+      "result": {
+        "ok": true,
+        "pool": 1,
+        "cachedBefore": 0,
+        "missing": 1,
+        "stale": 0,
+        "todo": 1,
+        "addedThis": 1,
+        "scanned": 1,
+        "reserved": 1,
+        "added": 1,
+        "fail": 0,
+        "learn": {
+          "added": 1
+        },
+        "budget": {
+          "budgetDay": "2026-11-13",
+          "attemptedToday": 1,
+          "dailyLimit": 6000,
+          "nextBatchAt": 1794557760000,
+          "deferredCodes": 0,
+          "storageError": null
+        },
+        "ms": 0
+      },
+      "calls": 1,
+      "dates": [
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-09",
+        "2026-11-11",
+        "2026-11-12",
+        "2026-11-13"
+      ],
+      "receivedAt": 1794556800000,
+      "mtime": 1794557700000
+    }
+  ]
+}
