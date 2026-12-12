@@ -56,6 +56,8 @@ function createHistoryBackfillBudget({ file, now = Date.now, dailyLimit = POLICY
         !state.items || typeof state.items !== 'object' || Array.isArray(state.items) || Object.keys(state.items).length > 10000 ||
         Object.entries(state.items).some(([code, row]) => !/^\d{6}$/.test(code) || !row ||
           !Number.isSafeInteger(row.failures) || row.failures < 0 || !Number.isSafeInteger(row.nextAttemptAt) ||
+          (row.taskKey !== undefined && (typeof row.taskKey !== 'string' || !/^[a-f0-9]{64}$/.test(row.taskKey) ||
+            !Number.isSafeInteger(row.reservations) || row.reservations < 1 || row.reservations > 3)) ||
           typeof row.reason !== 'string' || row.reason.length > 80)) throw Error('历史预算内容校验失败');
     } catch (e) {
       if (e.code !== 'ENOENT') { state = null; storageError = '历史预算无可信状态：' + e.message; throw Error(storageError); }
@@ -65,24 +67,33 @@ function createHistoryBackfillBudget({ file, now = Date.now, dailyLimit = POLICY
       save();
     }
   }
-  function reserve(codes, { limit = POLICY.batchLimit, targetDate } = {}) {
+  function reserve(codes, { limit = POLICY.batchLimit, targetDate, taskKeys } = {}) {
     const at = clock(); load(at);
     const day = chinaDay(at);
     if (!dayOK(targetDate) || !Array.isArray(codes) || codes.length > 10000 || codes.some(c => !/^\d{6}$/.test(c))) throw Error('历史队列输入无效');
+    // Optional immutable inputs for offline replay. Count reservations, including
+    // crashes, and stop after three until there is genuinely different evidence.
+    if (taskKeys !== undefined && (!(taskKeys instanceof Map) || codes.some(code =>
+      typeof taskKeys.get(code) !== 'string' || !/^[a-f0-9]{64}$/.test(taskKeys.get(code))))) throw Error('历史任务身份无效');
     if (day < state.day) return { codes: [], reason: 'clock-went-backward', ...summary() };
     if (day > state.day) { state.day = day; state.attempted = 0; save(); }
     if (!dailyLimit || state.attempted >= dailyLimit) return { codes: [], reason: 'daily-budget', ...summary() };
     if (at < state.nextBatchAt) return { codes: [], reason: state.bootstrap === 'prior-usage-unknown' ? 'cold-start-or-batch-cooldown' : 'batch-cooldown', ...summary() };
     const unique = [...new Set(codes)], selected = [];
     const count = Math.min(POLICY.batchLimit, Math.max(0, Number.isFinite(limit) ? Math.floor(limit) : POLICY.batchLimit), dailyLimit - state.attempted);
+    if (taskKeys && unique.length && unique.every(code => state.items[code]?.taskKey === taskKeys.get(code) &&
+      state.items[code].reservations >= 3)) return { codes: [], reason: 'task-attempts-exhausted', ...summary() };
     const start = state.cursor % Math.max(1, unique.length);
     let walked = 0;
     for (; walked < unique.length && selected.length < count; walked++) {
       const code = unique[(start + walked) % unique.length], row = state.items[code];
       if (row && (at < row.nextAttemptAt || row.holdTarget === targetDate)) continue;
+      if (taskKeys && row?.taskKey === taskKeys.get(code) && row.reservations >= 3) continue;
       selected.push(code);
     }
     if (!selected.length) return { codes: [], reason: count ? 'code-cooldown-or-empty' : 'disabled-round', ...summary() };
+    if (Object.keys(state.items).length + selected.filter(code => !state.items[code]).length > 10000)
+      throw Error('历史预算已达容量，拒绝写入不可恢复状态');
     state.cursor = (start + walked) % unique.length;
     state.attempted += selected.length;
     state.nextBatchAt = at + POLICY.minIntervalMs;
@@ -91,6 +102,10 @@ function createHistoryBackfillBudget({ file, now = Date.now, dailyLimit = POLICY
       const previous = state.items[code];
       state.items[code] = { failures: previous?.failures || 0, reason: 'reserved-before-fetch',
         nextAttemptAt: at + POLICY.failureDelayMs, lastAttemptAt: at };
+      if (taskKeys) {
+        const taskKey = taskKeys.get(code);
+        Object.assign(state.items[code], { taskKey, reservations: previous?.taskKey === taskKey ? previous.reservations + 1 : 1 });
+      }
     }
     save();
     return { codes: selected, reason: 'reserved', ...summary() };

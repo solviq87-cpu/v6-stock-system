@@ -188,4 +188,34 @@ function createFundHistoryCache({cache,fetchHistory,clock=Date.now,refreshMs=REF
  }
  return {read,status};
 }
-module.exports={createFundHistoryCache,verifiedRows,REFRESH_MS,WINDOW};
+
+// Read-only handoff for the pool's three-session dependency. A Map entry is
+// not coverage. Do not return a bare null: the legacy volume/price branch
+// treats a missing sum as a pass, including when the evidence was rejected.
+function inspectThreeSessionFunds({code,day,asOf,rows,calendarFile}={}){
+ const {assessDailyBarFinality,isAShareCalendarDate}=require('./a-share-calendar');
+ const {aShareIdentity}=require('../strategy/kline-bar-validation');
+ if(typeof code!=='string'||!/^\d{6}$/.test(code)||!aShareIdentity(code)||!isAShareCalendarDate(day)||
+    !validTime(asOf)||asOf>Date.now()||day>currentDay(asOf))throw Error('三日资金核验身份或时点无效');
+ const calendar=defaultCalendarReader({symbol:code,asOf,calendarFile});
+ const base={code,day,asOf,method:'vendor-order-size-estimate',unit:'CNY',total:null,
+  calendarHash:calendar.metadata?.sha256??null,canTrade:false,canNotify:false,canTrain:false,verifiedLive:false};
+ const valid=verifiedRows(rows,{code,day,now:asOf});
+ const coverage=coverageOf(valid,{day,days:3,calendar});
+ if(!coverage.expectedSessions)return {...base,status:'calendar-unavailable'};
+ if(rows==null||Array.isArray(rows)&&!rows.length)return {...base,...coverage,status:'missing'};
+ if(!valid||valid.some(r=>(r.source||r.upstream)!=='eastmoney'))return {...base,status:'rejected'};
+ if(!coverage.complete)return {...base,...coverage,status:coverage.closedDayRows.length?'conflict':
+  dayOf(valid.at(-1).date)<day?'stale':'incomplete'};
+ const window=valid.slice(-3);
+ if(window.some((r,i)=>dayOf(r.date)!==coverage.expectedSessions[i]||
+    !assessDailyBarFinality(dayOf(r.date),{observedAt:r.retrievedAt,now:asOf}).usable||
+    r.sourceTimestamp!=null&&r.sourceTimestamp<Date.parse(dayOf(r.date)+'T15:00:00+08:00')))
+  return {...base,status:'unsettled'};
+ const total=window.reduce((n,r)=>n+r.main,0);
+ if(!finite(total))return {...base,status:'rejected'};
+ return {...base,...coverage,status:'historical-estimate',total,source:'eastmoney',
+  receivedAt:Math.max(...window.map(r=>r.retrievedAt)),sourceTimes:window.map(r=>r.sourceTimestamp??null),
+  evidenceHash:require('./research-workspace-store').digest(window)};
+}
+module.exports={createFundHistoryCache,verifiedRows,consistentNetBuckets,inspectThreeSessionFunds,REFRESH_MS,WINDOW};

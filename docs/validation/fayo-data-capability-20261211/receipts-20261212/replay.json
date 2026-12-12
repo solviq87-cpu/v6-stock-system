@@ -1,0 +1,67 @@
+{
+  "mode": "offline-original-bytes",
+  "secondaryReceipt": "adapter-replay",
+  "summaries": [
+    {
+      "provider": "sina",
+      "rawHash": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+      "generation": "56e461b9b775f521a28c0eaed52aa2509f96f3943b6a14e2bac2c1832e21e21b",
+      "from": "2026-06-04",
+      "to": "2026-11-27",
+      "daily": 120,
+      "weeks": 25,
+      "months": 4,
+      "unknownMembership": 120,
+      "amountMissing": 120,
+      "continuousThrough": "2026-11-27"
+    },
+    {
+      "provider": "tencent",
+      "rawHash": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b",
+      "generation": "8d752e1e8bdd3dcffef5327e3e63e77fdd7a92a919dd8e7dd8bfe265c2ea0780",
+      "from": "2026-06-05",
+      "to": "2026-11-30",
+      "daily": 120,
+      "weeks": 25,
+      "months": 5,
+      "unknownMembership": 120,
+      "amountMissing": 120,
+      "continuousThrough": "2026-11-30"
+    }
+  ],
+  "comparison": {
+    "from": "2026-06-05",
+    "to": "2026-11-27",
+    "asOf": 1796043951026,
+    "refs": [
+      {
+        "provider": "sina",
+        "observedAt": 1795794481090,
+        "receiptHash": "042fd41c068be02d11110510239b1e507fc8385e65c13619867fb760dd490e5a",
+        "calendarHash": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+        "count": 119,
+        "gaps": [],
+        "amountMissing": 119
+      },
+      {
+        "provider": "tencent",
+        "observedAt": 1796043917596,
+        "receiptHash": "d463e1e36de9930a62533709d6bc3a67f8a83cfa27cc479de1bea5ece36293b9",
+        "calendarHash": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+        "count": 119,
+        "gaps": [],
+        "amountMissing": 119
+      }
+    ],
+    "observationSkewMs": 249436506,
+    "symbol": "600000",
+    "permissionGranted": false,
+    "verifiedIndependent": false,
+    "allowMixing": false,
+    "researchOnly": true,
+    "canTrade": false,
+    "canNotify": false,
+    "productionWeightsChanged": false,
+    "status": "incompatible-observation-times"
+  }
+}
