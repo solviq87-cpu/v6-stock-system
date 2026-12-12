@@ -99,9 +99,43 @@ def validate(data, projection_only=False):
                         for row in data['items'] for c in row['acceptanceConditions']]
         fingerprint = hashlib.sha256(json.dumps(requirements, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
         assert fingerprint == resumed['requirementsFingerprint']
-        assert [c['id'] for row in data['items'] for c in row['acceptanceConditions']
-                if c['verification'] == '已验收'] == resumed['preservedAcceptedConditionIds']
-        assert [row['id'] for row in data['items'] if row['wholeItemAccepted']] == resumed['preservedWholeItemIds'] == [1]
+        # The original 35/[01] are an immutable historical checkpoint, not a
+        # permanent ceiling on later user-authorized, evidenced acceptance.
+        accepted = [c['id'] for row in data['items'] for c in row['acceptanceConditions']
+                    if c['verification'] == '已验收']
+        whole = [row['id'] for row in data['items'] if row['wholeItemAccepted']]
+        delta = data.get('capabilityAcceptance20261212')
+        if delta:
+            audit_raw = (REPO / delta['path']).read_bytes()
+            assert hashlib.sha256(audit_raw).hexdigest() == delta['sha256']
+            audit = json.loads(audit_raw)
+            assert audit['originalItems'] == 80 and audit['originalConditions'] == 452
+            assert audit['requirementsFingerprint'] == fingerprint
+            assert audit['preservedAcceptedConditionIds'] == resumed['preservedAcceptedConditionIds']
+            assert audit['preservedWholeItemIds'] == resumed['preservedWholeItemIds'] == [1]
+            additions = audit['newConditions']
+            assert additions and len({r['id'] for r in additions}) == len(additions)
+            assert not set(r['id'] for r in additions).intersection(resumed['preservedAcceptedConditionIds'])
+            actual_conditions = {c['id']: c for row in data['items'] for c in row['acceptanceConditions']}
+            for record in additions:
+                condition = actual_conditions[record['id']]
+                assert condition['verification'] == '已验收'
+                assert condition['requirement'] == record['requirement']
+                assert condition['evidence'] == record['evidence'] and condition['proofLimit'] == record['proofLimit']
+                assert record['evidence'] and record['proofLimit'] and record['artifactPaths']
+            assert set(accepted) == set(resumed['preservedAcceptedConditionIds']) | {r['id'] for r in additions}
+            assert whole == audit['wholeItemsAfter'] and set(resumed['preservedWholeItemIds']).issubset(whole)
+            assert len(accepted) == audit['acceptedConditionsAfter']
+            for artifact in audit['bindings']:
+                target = (REPO / artifact['path']).resolve()
+                assert target.is_relative_to(REPO.resolve())
+                raw = target.read_bytes()
+                assert len(raw) == artifact['bytes'] and hashlib.sha256(raw).hexdigest() == artifact['sha256']
+            for record in audit['retainedIncomplete']:
+                assert actual_conditions[record['id']]['verification'] != '已验收' and record['remainingCondition']
+        else:
+            assert accepted == resumed['preservedAcceptedConditionIds']
+            assert whole == resumed['preservedWholeItemIds'] == [1]
         assert len(resumed['preservedAcceptedConditionIds']) == 35 and resumed['newWholeOrConditionAcceptances'] == 0
         assert len(data['evidenceCatalog']) == resumed['catalogAfter'] == resumed['catalogBefore'] + resumed['newCatalogReferences']
         for artifact in resumed['bindings']:
@@ -766,13 +800,19 @@ def render(data):
            '本文件与 [acceptance-80.json](acceptance-80.json) 是原完整任务书的可恢复验收投影，唯一认领、最新状态与合并协调仍在 [共享总表 #168](' + data['canonicalLedger'] + ')。不新增专项，不增减80项，不改原182/Radar分母。', '',
            '当前快照：' + data['asOf'] + '；初始工程基线 `' + data['sourceSnapshot'] + '`，各实验准确源码身份以其独立回执为准。后续分支/PR可能继续推进，本文不是实时GitHub状态。', '',
            '## 如何读状态', '']
+    delta = data.get('capabilityAcceptance20261212')
+    if delta:
+        audit = json.loads((REPO / delta['path']).read_text(encoding='utf-8'))
+        out[6:6] = ['## 本次按原条件验收的能力', '',
+                     '原80项、452条件文字保持。当前已验收' + str(audit['acceptedConditionsAfter']) + '个子条件；整项按全部原条件齐备才签：' + '、'.join(f'{i:02d}' for i in audit['wholeItemsAfter']) + '。本次增加' + str(len(audit['newConditions'])) + '个能力子条件，依据已有实际入口、日志、归档和独立复核，不等待所有市场样本成熟；不把保存/复现能力当成收益、策略有效或生产认证。', '',
+                     '[逐条件证据和保留缺口](capability-acceptance-20261212/README.md)。历史35条与仅01整项的快照完整保留，以下旧阶段数字只对应当时。', '']
     out.extend('- ' + text for text in data['readingRules'])
     current = data.get('currentContinuation20261212')
     if current:
         daily = current['daily']
         persistence = current['privateOwnerProgress']['persistence']
         out += ['', '## 2026-12-12本轮：真实日线与候选工程接续', '',
-                '**原80项、452条件原文、35已签条件与仅01整项保持；本批新增签认0。** 当前组合候选 `' + current['candidateCommit'] + '`，准确新组合门禁/合并仍待原C/root协调，不借原530绿灯，不冒生产部署。', '',
+                '**历史6e固定投影：当时原80项、452条件原文、35已签条件与仅01整项保持；该批新增签认0。** 当时候选 `' + current['candidateCommit'] + '`，不冒当前合并或生产状态。', '',
                 '证据引用从' + str(current['catalogBefore']) + '增至' + str(current['catalogAfter']) + '，定位文件从' + str(current['assetPathsBefore']) + '增至' + str(current['assetPathsAfter']) + '；原335是旧快照，新增路径含既有结果、原日志/回执与说明，不是新增实验或样本数。本投影新市场/策略/压力计算0。', '',
                 '- **真实数据**：Tencent单股600000一次500根（2024-11-21—2026-12-11），12月9根6涨2跌1平；相对12月前最后已提供收盘变化+1.466276%。实际首次可知1797048553144，observed-unverified、供应商定稿未认证。全500根最大收盘路径回撤41.027397%只描述该股价格，不是账户回撤或全市分类。',
                 '- **有限日线研究**：原五定义满足0/20/0/123/2；2461个后续已提供日线价格标签、39超窗、75组。Decimal独验3090次差异0，但未独立重写形态谓词；H是已提供根偏移，不冒正式T+H成熟。旧120/600不改，与新窗口重叠不能相加当独立样本；没有统计优势/OOS/因果验证。',
@@ -793,7 +833,7 @@ def render(data):
         fresh = resumed['newDataOwnerReport']
         out += ['', '## 2026-12-12解除暂停时的原始继承快照（本轮增量见上）', '',
                 resumed['scope'] + '。已接受dev：`' + resumed['acceptedDev'] + '`；原#1029库存消费者与#1031通知安全正常继承，合并不代表生产部署或80全部验收。', '',
-                '**原80项、452条件原文保持；已签35条件、仅原01整项不变，本批新增整条件/整项签认0。** 证据目录由' + str(resumed['catalogBefore']) + '增至' + str(resumed['catalogAfter']) + '个引用（新增' + str(resumed['newCatalogReferences']) + '个，含后续已存原件/引用）；定位文件路径' + str(resumed['assetPathsBefore']) + '至' + str(resumed['assetPathsAfter']) + '，不是新增研究数量。本投影没有新增取数/市场计算/工作台；已完成原实验增量见上。', '',
+                '**历史恢复快照：原80项、452条件原文保持；当时已签35条件、仅原01整项，该批新增签认0。** 证据目录由' + str(resumed['catalogBefore']) + '增至' + str(resumed['catalogAfter']) + '个引用（新增' + str(resumed['newCatalogReferences']) + '个，含后续已存原件/引用）；定位文件路径' + str(resumed['assetPathsBefore']) + '至' + str(resumed['assetPathsAfter']) + '，不是新增研究数量。该投影没有新增取数/市场计算/工作台。', '',
                 '- 原C#1028/`' + repair['commit'] + '`已修native bar显式质量/未收到修订准入并进入dev；原43/43与末2/2是分开的既有回执，不相加冒新实验，不重跑DTL旧9组。原05/31/60相应具体工程阻塞已解除，原反例原字节保留；其余快照、全策略与全系统时点不签。',
                 '- 原fb8曾漏analysis.js；该历史反例保留。本轮组合候选已补analysis和两公开JSON，具体局部通过与待准确组合门禁分开，见上；不冒已接受dev全版本闭包认证。',
                 '- 原C/D消费者已实测390/1440明暗' + str(consumer['views']) + '视图，保原60字段、QS5行/DTL9容量组、原字节下载/证券/旧截点/撤权边界；另3份是原QS分布/量价/源比较，不新增独立DTL样本或重算研究。被动写档0，不冒真实设备或生产接线。',
@@ -868,7 +908,7 @@ def render(data):
         out += ['', '污染实验：guarded轮' + str(contamination['protocolCases']) + 'case（1基线+14指定扰动），' + str(contamination['challengedPerturbations']) + '/14至少一层拒绝、当时不可用或零容量；意外异常' + str(contamination['unexpectedExceptions']) + '。唯一未识破的合成例为数值乘100仍称“股”，不宣称真实供应商发生污染。', '',
                 contamination['interpretation'], '',
                 'guarded结果体指纹：`' + contamination['resultBodyFingerprint'] + '`；旧结果体指纹：`' + contamination['oldRunRetained']['resultBodyFingerprint'] + '`。旧脚本压缩归档、旧结果/回执与新脚本修复说明均绑定hash；本检查只核对已保存证据，不重跑场景。', '',
-                '当前已签认明确子条件共' + str(sum(c['verification'] == '已验收' for row in data['items'] for c in row['acceptanceConditions'])) + '个；具体条件与精确边界见原80表。全部452条件保留，只有原01映射已签收，其余整项仍待验。正式策略集中触发、任务积压、旧快照过期和全系统回归场景覆盖仍需补证。']
+                '当前已签认明确子条件共' + str(sum(c['verification'] == '已验收' for row in data['items'] for c in row['acceptanceConditions'])) + '个；具体条件、整项和精确边界见原80表。全部452条件保留。正式策略集中触发、任务积压、旧快照过期和全系统回归场景覆盖仍需补证。']
     descriptive = data.get('completedDescriptiveExperiments')
     if descriptive:
         index = descriptive['indexDivergence']

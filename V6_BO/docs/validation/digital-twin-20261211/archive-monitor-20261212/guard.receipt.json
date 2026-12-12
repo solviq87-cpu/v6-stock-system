@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "2de6d3b99a770ee5bf0d53d3212f47e78b9c2f50",
+  "command": [
+    "unshare",
+    "--user",
+    "--map-root-user",
+    "--net",
+    "node",
+    "-e",
+    "const m=require('./V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs');console.log(JSON.stringify({sourceGuard:m.validateMonitorSource(process.argv[1])}));",
+    "2de6d3b99a770ee5bf0d53d3212f47e78b9c2f50"
+  ],
+  "startedAt": "2026-12-12T09:47:31.061691+00:00",
+  "finishedAt": "2026-12-12T09:47:33.125269+00:00",
+  "exitCode": 0,
+  "testedFileHashesMatchCommitted": true,
+  "testReceiptSha256": "9aa2a6dc5b9f2357b7a3aa4075b1418becb1483a94dc81d077cb806d36d77a7e",
+  "stdoutSha256": "70e3eadbbf8e5958a54340b7789c65a50625cb6f6fb7b603e01841c217140845",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "sourceState": "clean-fixed-HEAD"
+}
