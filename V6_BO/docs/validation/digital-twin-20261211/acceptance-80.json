@@ -1040,6 +1040,48 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/short-tmp-failure-summary.json",
       "summary": "首组浏览器socket路径过长；短路径组启动后file导航被管理员策略拒绝；renderer/显示控制/截图均0，47g/h未验收",
       "testedVersion": "2f90ee290d1113541b15604c284f407e7dc9c635"
+    },
+    {
+      "id": "E-NUMBERED25-24-A",
+      "kind": "唯一人工组合原件与独立只读核证继承",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-independent-20261212/review.json",
+      "summary": "剧烈波动同时发生行情数据源失效；整体partial/exit1保留，按自身有限组件方法验收",
+      "testedVersion": "e5a134ed6893e7f34cbd5129fa9829278eaf65a4"
+    },
+    {
+      "id": "E-NUMBERED25-24-C",
+      "kind": "唯一人工组合原件与独立只读核证继承",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-independent-20261212/review.json",
+      "summary": "剧烈波动同时发生资金数据缺失；整体partial/exit1保留，按自身有限组件方法验收",
+      "testedVersion": "e5a134ed6893e7f34cbd5129fa9829278eaf65a4"
+    },
+    {
+      "id": "E-NUMBERED25-24-D",
+      "kind": "唯一人工组合原件与独立只读核证继承",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-independent-20261212/review.json",
+      "summary": "剧烈波动同时发生策略任务积压；整体partial/exit1保留，按自身有限组件方法验收",
+      "testedVersion": "e5a134ed6893e7f34cbd5129fa9829278eaf65a4"
+    },
+    {
+      "id": "E-NUMBERED25-24-F",
+      "kind": "唯一人工组合原件与独立只读核证继承",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-independent-20261212/review.json",
+      "summary": "剧烈波动同时发生缓存过期；整体partial/exit1保留，按自身有限组件方法验收",
+      "testedVersion": "e5a134ed6893e7f34cbd5129fa9829278eaf65a4"
+    },
+    {
+      "id": "E-NUMBERED25-24-H",
+      "kind": "唯一人工组合原件与独立只读核证继承",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-independent-20261212/review.json",
+      "summary": "剧烈波动同时发生后台进程崩溃；整体partial/exit1保留，按自身有限组件方法验收",
+      "testedVersion": "e5a134ed6893e7f34cbd5129fa9829278eaf65a4"
+    },
+    {
+      "id": "E-NUMBERED25-24-J",
+      "kind": "唯一人工组合原件与独立只读核证继承",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-independent-20261212/review.json",
+      "summary": "组合场景主动报警；整体partial/exit1保留，按自身有限组件方法验收",
+      "testedVersion": "e5a134ed6893e7f34cbd5129fa9829278eaf65a4"
     }
   ],
   "knownData": [
@@ -4833,16 +4875,13 @@
       "originalNumber": "24",
       "title": "极端行情复合故障",
       "owner": "DTL（隔离实验）",
-      "taskState": "执行中",
-      "engineeringStatus": "按各自原文字及已有实际证据核证；本批12独立验收条件24.b,24.g,24.i,24.k,24.l，不附加其他编号的独立前提。",
-      "experimentStatus": "旧CPU+HTTP、慢盘+timer、queue洪峰各自实测；未同轮全复合；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。；新唯一合成五故障同场组实际完成，24.b/g/i/k/l逐条已核；资金缺失、缓存过期、后台崩溃、主动报警及正式策略/通知积压未以此冒签。；第23批只读复用原实际有限方法，详见独立条件proofLimit，新增业务0。",
+      "taskState": "实际验收通过",
+      "engineeringStatus": "原24全部自身条件已有准确有限组件/组合实证；各原组身份分别保存，不混为同次正式全系统",
+      "experimentStatus": "旧CPU+HTTP、慢盘+timer、queue洪峰各自实测；未同轮全复合；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。；新唯一合成五故障同场组实际完成，24.b/g/i/k/l逐条已核；资金缺失、缓存过期、后台崩溃、主动报警及正式策略/通知积压未以此冒签。；第23批只读复用原实际有限方法，详见独立条件proofLimit，新增业务0。；第25批继承唯一remaining24原组及独审，六条按自身原句闭合，整组仍partial/exit1，附加hold-before-exit false未抹去。",
       "dataStatus": {
-        "status": "限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围",
-        "scope": "d135固定648f只读实核：可独立设计有意义合成组合，未完成不属全局缺数；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据；原1688源/1684私有副本绑定，非最新生产版本或真实行情。",
-        "missing": [
-          "一个明确同场重叠时间窗与实际故障/恢复回执",
-          "全部8故障及报警/历史保护全覆盖未做"
-        ],
+        "status": "原条款自身有限合成故障研究方法齐备；不认证真实市场/供应商/生产数据",
+        "scope": "已保存各独立实验与唯一remaining24人工组；保持原失败、各源/时钟/调用边界和审查身份",
+        "missing": [],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -4870,7 +4909,37 @@
         "V6_BO/docs/validation/digital-twin-20261211/FIVE_FAULT_BASELINE.md",
         "V6_BO/docs/validation/digital-twin-20261211/five-fault-child.cjs",
         "V6_BO/docs/validation/digital-twin-20261211/five-fault-preload.cjs",
-        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/manifest.json"
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/EXECUTION_CONTRACT_V2.md",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/READOUT.md",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/alert-source.js.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/child-preflight-v0.cjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/child.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/execution-contract-revision.json",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/fixture.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/plan-draft-v0.json",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/plan-draft-v1.json",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/plan-draft.json",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/post-run-preservation-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/preflight-revision.json",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/queue-source.js.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/result-summary.json",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/run-receipt-public.json",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/static-preparation-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/stderr.raw.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/stdout.raw.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/study-v1.py.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/study.py",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/tick-source.js.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/unknown-source.js.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-20261212/verify-public.py",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-independent-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-independent-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-independent-20261212/review.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch25-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch25-20261212/audit.json"
       ],
       "evidence": [
         "E-RESOURCE-INHERITANCE",
@@ -4880,23 +4949,32 @@
         "E-COMPOUND-WORKER-REVIEW",
         "E-DTL-SOURCE-CYCLE-LEDGER",
         "E-RESUME-SUMMARY",
-        "E-NUMBERED23-24-E"
+        "E-NUMBERED23-24-E",
+        "E-NUMBERED25-24-A",
+        "E-NUMBERED25-24-C",
+        "E-NUMBERED25-24-D",
+        "E-NUMBERED25-24-F",
+        "E-NUMBERED25-24-H",
+        "E-NUMBERED25-24-J"
       ],
       "knownLimits": [
         "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。",
         "原B31两种历史协议身份分开；held worker非CPU洪峰、声明old-generation预算非RSS预留；未证生产SLA或所有行情/扫描/回测/学习/通知/存储同场竞争",
         "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。",
-        "原cba246ad已完成7轮源故障组/配置后置证明限度另见本轮接续；fb8不含其15文件，root本轮已正常合入本地候选，未重跑或冒远端已验。"
+        "原cba246ad已完成7轮源故障组/配置后置证明限度另见本轮接续；fb8不含其15文件，root本轮已正常合入本地候选，未重跑或冒远端已验。",
+        "第25批六条逐原句闭合不改唯一组整体partial/exit1；旧段落未覆盖范围描述仅对应其旧实验，不将新原件冒此前已测试，也不将旧失败改绿。"
       ],
-      "nextExecutable": "复用本次真实重叠与旧失败，不重跑同组；对本原条款尚未覆盖的行情/扫描/学习/通知/源失效等实际接口明确范围后补证，不把本三路径扩签全系统。",
+      "nextExecutable": "本原24自身有限方法已结案；复用既有场景、保存所有失败。其他真实市场/来源许可、生产SLA与原负责线条件分别接续，不重复同组。",
       "acceptanceConditions": [
         {
           "id": "24.a",
           "requirement": "剧烈波动同时发生行情数据源失效",
-          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "verification": "已验收",
           "evidence": [
-            "E-RESOURCE-INHERITANCE"
-          ]
+            "E-RESOURCE-INHERITANCE",
+            "E-NUMBERED25-24-A"
+          ],
+          "proofLimit": "原主备同步分别实际消费localhost HTTP503并返回unavailable；该失效状态在人工波动帧进入原策略队列前形成，期间未恢复。并非要求两次HTTP请求始终飞行。 限定两个注入本地transport的原source sync/failover组件；不认证真实供应商故障或生产caller。 原唯一组整体partial/业务与有效exit1及hold-before-exit失败不变；只签本条件自身有限实证，不冒整组PASS、真实供应商/全市场或生产。"
         },
         {
           "id": "24.b",
@@ -4910,18 +4988,22 @@
         {
           "id": "24.c",
           "requirement": "剧烈波动同时发生资金数据缺失",
-          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "verification": "已验收",
           "evidence": [
-            "E-RESOURCE-INHERITANCE"
-          ]
+            "E-RESOURCE-INHERITANCE",
+            "E-NUMBERED25-24-C"
+          ],
+          "proofLimit": "原fetchBatchFlowEM/pool得到空diff，抛FUNDS_SOURCE_UNAVAILABLE；requested2/returned0/completeTodayRows0，原audit requiredUnknown2、zeroEstimates0。原策略读取空fundDays，缺数没有补成资金零值。 缺失采集的精确scope为两个人工证券；空fundDays是本组输入边界，不扩大为64只真实资金数据或供应商认证。 原唯一组整体partial/业务与有效exit1及hold-before-exit失败不变；只签本条件自身有限实证，不冒整组PASS、真实供应商/全市场或生产。"
         },
         {
           "id": "24.d",
           "requirement": "剧烈波动同时发生策略任务积压",
-          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "verification": "已验收",
           "evidence": [
-            "E-RESOURCE-INHERITANCE"
-          ]
+            "E-RESOURCE-INHERITANCE",
+            "E-NUMBERED25-24-D"
+          ],
+          "proofLimit": "原radar队列自然产生pending64，首个真实批次后54，首alarm到达仍44；原evaluator prepare/run各64次，7批最终pending0。32上涨样本进入原规则检查，32下跌样本按原资格notChecked，非只循环计数。 原2..8发现阈值保持，人工上涨+7.9%/下跌-9%；不声称64个样本全部规则检查或命中，不声称所有正式策略同时运行或生产积压。 原唯一组整体partial/业务与有效exit1及hold-before-exit失败不变；只签本条件自身有限实证，不冒整组PASS、真实供应商/全市场或生产。"
         },
         {
           "id": "24.e",
@@ -4935,10 +5017,12 @@
         {
           "id": "24.f",
           "requirement": "剧烈波动同时发生缓存过期",
-          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "verification": "已验收",
           "evidence": [
-            "E-RESOURCE-INHERITANCE"
-          ]
+            "E-RESOURCE-INHERITANCE",
+            "E-NUMBERED25-24-F"
+          ],
+          "proofLimit": "原primary seed已通过原回执验证并admitted；receivedAt=availableAt=T0，投影mtime一次对齐T0且字节SHA保持。虚拟时钟单调推进86400001ms，原默认TTL86400000ms，原failover拒收该旧缓存；不只从unavailable字段反推TTL。 人工组件时钟与数据，非真实过期行情；回执firstKnownAt是本人工收件合同，不倒填真实提供商首次可知。源失败和TTL过期是持续状态，不宣称缓存过期动作与HTTP请求同一瞬间发生。 原唯一组整体partial/业务与有效exit1及hold-before-exit失败不变；只签本条件自身有限实证，不冒整组PASS、真实供应商/全市场或生产。"
         },
         {
           "id": "24.g",
@@ -4952,10 +5036,12 @@
         {
           "id": "24.h",
           "requirement": "剧烈波动同时发生后台进程崩溃",
-          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "verification": "已验收",
           "evidence": [
-            "E-RESOURCE-INHERITANCE"
-          ]
+            "E-RESOURCE-INHERITANCE",
+            "E-NUMBERED25-24-H"
+          ],
+          "proofLimit": "单独后台进程确实进入原center.sync的fetch（子进程IPC时间126652744668461），实验SIGKILL请求126652965124750、实际退出126652973465122/signal SIGKILL；退出时原策略pending54/evaluated10。该退出独立于cleanup，波动帧仍在原消费者处理。 仅受控故障注入造成的真实进程终止，不认证生产根因或自动恢复。更强的hold-before-exit附加控制失败并保留；原24.h自身不包含服务端已收hold这一新增前提。 原唯一组整体partial/业务与有效exit1及hold-before-exit失败不变；只签本条件自身有限实证，不冒整组PASS、真实供应商/全市场或生产。"
         },
         {
           "id": "24.i",
@@ -4969,10 +5055,12 @@
         {
           "id": "24.j",
           "requirement": "组合场景主动报警",
-          "verification": "原准确CI有局部隔离证据；整体场景未验收",
+          "verification": "已验收",
           "evidence": [
-            "E-RESOURCE-INHERITANCE"
-          ]
+            "E-RESOURCE-INHERITANCE",
+            "E-NUMBERED25-24-J"
+          ],
+          "proofLimit": "原operationalHealthFailures→原health tick/alert→原createQueue→真实localhost sink；首条供数告警126653072831458收到时pending44/evaluated20且在实际SIGKILL退出后。第二条资金告警126654318522710收到时pending0/evaluated64。 只签有限组合中原供数健康主动报警与本地接收；第二条不冒仍与策略积压同窗。不认证正式周期消息、飞书或真实收件人送达。 原唯一组整体partial/业务与有效exit1及hold-before-exit失败不变；只签本条件自身有限实证，不冒整组PASS、真实供应商/全市场或生产。"
         },
         {
           "id": "24.k",
@@ -4993,8 +5081,17 @@
           "proofLimit": "本组429冷却、超额busy拒绝、EIO不确认成功、研究unknown不升级、失败通知按原队列恢复及租约归零已实际观察。签限定合理降级，不冒主动报警/资金源/缓存过期/后台崩溃等未测条件。"
         }
       ],
-      "wholeItemAccepted": false,
-      "continuationOwnerDependencies": []
+      "wholeItemAccepted": true,
+      "continuationOwnerDependencies": [],
+      "priorDataStatusAtNumbered25": {
+        "status": "限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围",
+        "scope": "d135固定648f只读实核：可独立设计有意义合成组合，未完成不属全局缺数；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据；原1688源/1684私有副本绑定，非最新生产版本或真实行情。",
+        "missing": [
+          "一个明确同场重叠时间窗与实际故障/恢复回执",
+          "全部8故障及报警/历史保护全覆盖未做"
+        ],
+        "blocksAll80": false
+      }
     },
     {
       "id": 25,
@@ -18947,8 +19044,8 @@
     ],
     "newWholeOrConditionAcceptances": 0,
     "catalogBefore": 111,
-    "catalogAfter": 162,
-    "newCatalogReferences": 51,
+    "catalogAfter": 168,
+    "newCatalogReferences": 57,
     "newPhysicalResearchOrStandaloneReportFiles": 0,
     "bindings": [
       {
@@ -18983,13 +19080,13 @@
       }
     ],
     "assetPathsBefore": 331,
-    "assetPathsAfter": 854,
+    "assetPathsAfter": 884,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 111,
       "catalogAfter": 134,
       "newCatalogReferences": 23
     },
-    "catalogCountMaintenance": "原第24批330/39已保留；本次仅新增2个实际研究/失败引用及其原文件路径，不新增验收。原全部目录计数快照保留。",
+    "catalogCountMaintenance": "第25批新增原24六个条件引用，catalog162→168；完整资产union854+30=884。既有索引快照保留，0新业务/测试/市场计算。",
     "priorCatalogCountsAtNumbered15": {
       "catalogBefore": 111,
       "catalogAfter": 141,
@@ -19056,6 +19153,12 @@
       "catalogAfter": 160,
       "newCatalogReferences": 49,
       "assetPathsAfter": 803
+    },
+    "priorCatalogCountsAtNumbered25": {
+      "catalogBefore": 111,
+      "catalogAfter": 162,
+      "newCatalogReferences": 51,
+      "assetPathsAfter": 854
     }
   },
   "currentContinuation20261212": {
@@ -19065,8 +19168,8 @@
     "exactCombinedGates": "待原C/root在正常继承最新dev后执行；原530绿灯不适用本组合",
     "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7645138964",
     "catalogBefore": 117,
-    "catalogAfter": 162,
-    "newCatalogReferences": 45,
+    "catalogAfter": 168,
+    "newCatalogReferences": 51,
     "previous335AssetPathsAreOldSnapshot": true,
     "assetPathsBefore": 335,
     "bindings": [
@@ -19502,14 +19605,14 @@
     "newMarketOrJsRunsByProjection": 0,
     "newOriginalConditionOrWholeAcceptances": 0,
     "legacyHelpersRunByThisProjection": 0,
-    "assetPathsAfter": 854,
-    "newLocatedAssetPaths": 52,
+    "assetPathsAfter": 884,
+    "newLocatedAssetPaths": 82,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 117,
       "catalogAfter": 134,
       "newCatalogReferences": 17
     },
-    "catalogCountMaintenance": "原第24批330/39已保留；本次仅新增2个实际研究/失败引用及其原文件路径，不新增验收。原全部目录计数快照保留。",
+    "catalogCountMaintenance": "第25批新增原24六个条件引用，catalog162→168；完整资产union854+30=884。既有索引快照保留，0新业务/测试/市场计算。",
     "priorCatalogCountsAtNumbered15": {
       "catalogBefore": 117,
       "catalogAfter": 141,
@@ -19577,7 +19680,14 @@
       "catalogAfter": 160,
       "newCatalogReferences": 43,
       "assetPathsAfter": 803
-    }
+    },
+    "priorCatalogCountsAtNumbered25": {
+      "catalogBefore": 117,
+      "catalogAfter": 162,
+      "newCatalogReferences": 45,
+      "assetPathsAfter": 854
+    },
+    "newLocatedAssetPathsBeforeNumbered25": 52
   },
   "laterContinuation20261212": {
     "scope": "原80/452后续真实周期消费者及状态hint最小修复；不新签整条件",
@@ -19807,6 +19917,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/audit.json",
       "sha256": "da26155286bdd3c1283cd29f30091250c9321d416525237ce67e78245048ba57",
       "newConditionCount": 1
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch25-20261212/audit.json",
+      "sha256": "95f0a3381d80f9f0df669754d874b8115a943914654534f154487146873f1dbb",
+      "newConditionCount": 6
     }
   ],
   "officialArchiveIncrement20261212": {

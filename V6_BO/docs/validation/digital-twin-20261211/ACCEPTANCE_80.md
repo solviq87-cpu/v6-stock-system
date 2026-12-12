@@ -6,9 +6,9 @@
 
 ## 本次按原条件验收的能力
 
-原80项、452条件文字保持。当前已验收330个子条件；整项按全部原条件齐备才签：01、02、03、05、06、07、08、29、33、34、35、37、38、39、46、52、55、56、57、58、59、60、61、63、65、66、67、68、69、70、71、72、73、74、75、76、77、78、79。后续累计增加295个能力/边界子条件，依据已有实际入口、日志、归档和独立复核，不等待所有市场样本成熟；不把保存/复现能力当成收益、策略有效或生产认证。
+原80项、452条件文字保持。当前已验收336个子条件；整项按全部原条件齐备才签：01、02、03、05、06、07、08、24、29、33、34、35、37、38、39、46、52、55、56、57、58、59、60、61、63、65、66、67、68、69、70、71、72、73、74、75、76、77、78、79。后续累计增加301个能力/边界子条件，依据已有实际入口、日志、归档和独立复核，不等待所有市场样本成熟；不把保存/复现能力当成收益、策略有效或生产认证。
 
-各批证据：[1批](capability-acceptance-20261212/README.md)；[2批](capability-acceptance-followup-20261212/README.md)；[3批](capability-acceptance-recovery-20261212/README.md)；[4批](capability-acceptance-failure-20261212/README.md)；[5批](capability-acceptance-numbered-batch1-20261212/README.md)；[6批](capability-acceptance-numbered-batch2-20261212/README.md)；[7批](capability-acceptance-numbered-batch3-20261212/README.md)；[8批](capability-acceptance-numbered-batch4-20261212/README.md)；[9批](capability-acceptance-numbered-batch5-20261212/README.md)；[10批](capability-acceptance-numbered-batch6-20261212/README.md)；[11批](capability-acceptance-numbered-batch7-20261212/README.md)；[12批](capability-acceptance-numbered-batch8-20261212/README.md)；[13批](capability-acceptance-numbered-batch9-20261212/README.md)；[14批](capability-acceptance-numbered-batch10-20261212/README.md)；[15批](capability-acceptance-numbered-batch11-20261212/README.md)；[16批](capability-acceptance-numbered-batch12-20261212/README.md)；[17批](capability-acceptance-numbered-batch13-20261212/README.md)；[18批](capability-acceptance-numbered-batch14-20261212/README.md)；[19批](capability-acceptance-numbered-batch15-20261212/README.md)；[20批](capability-acceptance-numbered-batch16-20261212/README.md)；[21批](capability-acceptance-numbered-batch17-20261212/README.md)；[22批](capability-acceptance-numbered-batch18-20261212/README.md)；[23批](capability-acceptance-numbered-batch19-20261212/README.md)；[24批](capability-acceptance-numbered-batch20-20261212/README.md)；[25批](capability-acceptance-numbered-batch21-20261212/README.md)；[26批](capability-acceptance-numbered-batch22-20261212/README.md)；[27批](capability-acceptance-numbered-batch23-20261212/README.md)；[28批](capability-acceptance-numbered-batch24-20261212/README.md)。历史35条与仅01整项的快照完整保留，以下旧阶段数字只对应当时。
+各批证据：[1批](capability-acceptance-20261212/README.md)；[2批](capability-acceptance-followup-20261212/README.md)；[3批](capability-acceptance-recovery-20261212/README.md)；[4批](capability-acceptance-failure-20261212/README.md)；[5批](capability-acceptance-numbered-batch1-20261212/README.md)；[6批](capability-acceptance-numbered-batch2-20261212/README.md)；[7批](capability-acceptance-numbered-batch3-20261212/README.md)；[8批](capability-acceptance-numbered-batch4-20261212/README.md)；[9批](capability-acceptance-numbered-batch5-20261212/README.md)；[10批](capability-acceptance-numbered-batch6-20261212/README.md)；[11批](capability-acceptance-numbered-batch7-20261212/README.md)；[12批](capability-acceptance-numbered-batch8-20261212/README.md)；[13批](capability-acceptance-numbered-batch9-20261212/README.md)；[14批](capability-acceptance-numbered-batch10-20261212/README.md)；[15批](capability-acceptance-numbered-batch11-20261212/README.md)；[16批](capability-acceptance-numbered-batch12-20261212/README.md)；[17批](capability-acceptance-numbered-batch13-20261212/README.md)；[18批](capability-acceptance-numbered-batch14-20261212/README.md)；[19批](capability-acceptance-numbered-batch15-20261212/README.md)；[20批](capability-acceptance-numbered-batch16-20261212/README.md)；[21批](capability-acceptance-numbered-batch17-20261212/README.md)；[22批](capability-acceptance-numbered-batch18-20261212/README.md)；[23批](capability-acceptance-numbered-batch19-20261212/README.md)；[24批](capability-acceptance-numbered-batch20-20261212/README.md)；[25批](capability-acceptance-numbered-batch21-20261212/README.md)；[26批](capability-acceptance-numbered-batch22-20261212/README.md)；[27批](capability-acceptance-numbered-batch23-20261212/README.md)；[28批](capability-acceptance-numbered-batch24-20261212/README.md)；[29批](capability-acceptance-numbered-batch25-20261212/README.md)。历史35条与仅01整项的快照完整保留，以下旧阶段数字只对应当时。
 
 ## 如何读状态
 
@@ -25,7 +25,7 @@
 
 **历史6e固定投影：当时原80项、452条件原文、35已签条件与仅01整项保持；该批新增签认0。** 当时候选 `6e132233cdb176fc5436a4a0ab0f090166fad030`，不冒当前合并或生产状态。
 
-证据引用从117增至162，定位文件从335增至854；原335是旧快照，新增路径含既有结果、原日志/回执与说明，不是新增实验或样本数。本投影新市场/策略/压力计算0。
+证据引用从117增至168，定位文件从335增至884；原335是旧快照，新增路径含既有结果、原日志/回执与说明，不是新增实验或样本数。本投影新市场/策略/压力计算0。
 
 - **真实数据**：Tencent单股600000一次500根（2024-11-21—2026-12-11），12月9根6涨2跌1平；相对12月前最后已提供收盘变化+1.466276%。实际首次可知1797048553144，observed-unverified、供应商定稿未认证。全500根最大收盘路径回撤41.027397%只描述该股价格，不是账户回撤或全市分类。
 - **有限日线研究**：原五定义满足0/20/0/123/2；2461个后续已提供日线价格标签、39超窗、75组。Decimal独验3090次差异0，但未独立重写形态谓词；H是已提供根偏移，不冒正式T+H成熟。旧120/600不改，与新窗口重叠不能相加当独立样本；没有统计优势/OOS/因果验证。
@@ -48,7 +48,7 @@
 
 用户明确解除DTL暂停，仅继续原80/452；不自动重启QS全部研究，不新建任务/前端/工作台。已接受dev：`fb8fd3793fcb0890c6c719c7cb3c9a794d626c6d`；原#1029库存消费者与#1031通知安全正常继承，合并不代表生产部署或80全部验收。
 
-**历史恢复快照：原80项、452条件原文保持；当时已签35条件、仅原01整项，该批新增签认0。** 证据目录由111增至162个引用（新增51个，含后续已存原件/引用）；定位文件路径331至854，不是新增研究数量。该投影没有新增取数/市场计算/工作台。
+**历史恢复快照：原80项、452条件原文保持；当时已签35条件、仅原01整项，该批新增签认0。** 证据目录由111增至168个引用（新增57个，含后续已存原件/引用）；定位文件路径331至884，不是新增研究数量。该投影没有新增取数/市场计算/工作台。
 
 - 原C#1028/`11d1108ae6ef801526eb3ab40775141e14804fe8`已修native bar显式质量/未收到修订准入并进入dev；原43/43与末2/2是分开的既有回执，不相加冒新实验，不重跑DTL旧9组。原05/31/60相应具体工程阻塞已解除，原反例原字节保留；其余快照、全策略与全系统时点不签。
 - 原fb8曾漏analysis.js；该历史反例保留。本轮组合候选已补analysis和两公开JSON，具体局部通过与待准确组合门禁分开，见上；不冒已接受dev全版本闭包认证。
@@ -236,6 +236,12 @@
 - [E-NUMBERED24-29-A](capability-acceptance-numbered-batch24-20261212/source/manifest.json)（原实际状态辨别/精确CI与范围反例继承）：有效零、异常范围缩水、数据不足与计算故障的有限区分方法；不同独立人工组，不冒全市场结论
 - [E-OFFICIAL-INCREMENT-20261212](official-archive-increment-20261212/aggregate-result.json)（真实存量官方档案新增有限事实研究及独立数值复核）：4披露8方向集中度与190终止A实例6预定后验年末切片；唯一业务与独验均exit0，0差异；不是全市场/PIT/收益或净流
 - [E-SIMILAR-RENDER-FAILED-20261212](similar-render-20261212/short-tmp-failure-summary.json)（隔离展示验证真实失败及最小路径变体失败保留）：首组浏览器socket路径过长；短路径组启动后file导航被管理员策略拒绝；renderer/显示控制/截图均0，47g/h未验收
+- [E-NUMBERED25-24-A](remaining24-components-independent-20261212/review.json)（唯一人工组合原件与独立只读核证继承）：剧烈波动同时发生行情数据源失效；整体partial/exit1保留，按自身有限组件方法验收
+- [E-NUMBERED25-24-C](remaining24-components-independent-20261212/review.json)（唯一人工组合原件与独立只读核证继承）：剧烈波动同时发生资金数据缺失；整体partial/exit1保留，按自身有限组件方法验收
+- [E-NUMBERED25-24-D](remaining24-components-independent-20261212/review.json)（唯一人工组合原件与独立只读核证继承）：剧烈波动同时发生策略任务积压；整体partial/exit1保留，按自身有限组件方法验收
+- [E-NUMBERED25-24-F](remaining24-components-independent-20261212/review.json)（唯一人工组合原件与独立只读核证继承）：剧烈波动同时发生缓存过期；整体partial/exit1保留，按自身有限组件方法验收
+- [E-NUMBERED25-24-H](remaining24-components-independent-20261212/review.json)（唯一人工组合原件与独立只读核证继承）：剧烈波动同时发生后台进程崩溃；整体partial/exit1保留，按自身有限组件方法验收
+- [E-NUMBERED25-24-J](remaining24-components-independent-20261212/review.json)（唯一人工组合原件与独立只读核证继承）：组合场景主动报警；整体partial/exit1保留，按自身有限组件方法验收
 
 ## 原80项当前进度
 
@@ -264,7 +270,7 @@
 |21|大小盘严重分化|执行中|0/2|复用原归档/return-distribution及既有中文展示合同的离线入口已实际运行；不改正式状态判定或策略|已完成同窗事后描述：2026-06-05至11-30的120共同日期/119邻接对，两指数相反18、两涨而600000跌32、两跌而股涨35；独立Fraction/Decimal复核差异0；仅单股与两指数，不完整验收本原条|单股原档及指数派生context可用；本条全范围未齐|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |22|缩量反弹与放量暴跌|执行中|1/2|直接复用六原日线谓词/默认门槛，early fresh/closed入口资格不足保留不可评；未改正式策略或新建检测器；本批只依原文字继承验收22.a，保留未知和研究失败，不附加其他编号前提。|原120归档逐前缀720状态已运行；Node0/独立Fraction1：11/18射击之星1状态＋38传播差异保留，其他5谓词未报差异；已给中文数值边界解释，未调阈值/重跑|单股OHLCV及旧五期标签可用；竞价/分钟/资金/历史限幅身份不足|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |23|政策及突发事件冲击|执行中|1/3|原事件首次可知/撤回/修订和sourceRefs部件已有|未完成合法重大事件与市场因果历史研究|已有局部证据；完整目标缺少可合法复用事件正文/公告首次发布与实际收件/修订时间|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|24|极端行情复合故障|执行中|6/12|按各自原文字及已有实际证据核证；本批12独立验收条件24.b,24.g,24.i,24.k,24.l，不附加其他编号的独立前提。|旧CPU+HTTP、慢盘+timer、queue洪峰各自实测；未同轮全复合；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。；新唯一合成五故障同场组实际完成，24.b/g/i/k/l逐条已核；资金缺失、缓存过期、后台崩溃、主动报警及正式策略/通知积压未以此冒签。；第23批只读复用原实际有限方法，详见独立条件proofLimit，新增业务0。|限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|24|极端行情复合故障|实际验收通过|12/12|原24全部自身条件已有准确有限组件/组合实证；各原组身份分别保存，不混为同次正式全系统|旧CPU+HTTP、慢盘+timer、queue洪峰各自实测；未同轮全复合；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。；新唯一合成五故障同场组实际完成，24.b/g/i/k/l逐条已核；资金缺失、缓存过期、后台崩溃、主动报警及正式策略/通知积压未以此冒签。；第23批只读复用原实际有限方法，详见独立条件proofLimit，新增业务0。；第25批继承唯一remaining24原组及独审，六条按自身原句闭合，整组仍partial/exit1，附加hold-before-exit false未抹去。|原条款自身有限合成故障研究方法齐备；不认证真实市场/供应商/生产数据|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |25|市场状态分类|执行中|1/2|第21批仅25.b结构化可解释依据按原实际消费者验收；25.a各真实状态研究仍未验收，不把其八类状态或27全策略矩阵叠到25.b。|继承固定e10 CI5257六输入/分类/覆盖/权重控制，及CI8993独立横截面广度和有日期评分；全部人工合同fixture，本批无新运行，不冒近期真实行情或八类完整中文解释。|25.b有限结构依据已实证；25.a真实分类资料仍不足|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |26|市场状态转换|执行中|1/2|原环境/时点接口可做因果前缀状态|真实状态转换历史未实跑|已有局部证据；完整目标缺少时间序列全市场同口径广度/独立状态标签/第一可知|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |27|全策略市场适配矩阵|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；本轮接续：原持续统一入口四体系各500条unknown、各0订单；旧现金账本保留，展示收益/回撤null，run9e5405e8faa14f54a8fc779c。；原三catalog研究策略同500根逐前缀价变描述完成，匹配9/22/0、资料不足30/30/500；原2461标签复用，Fraction核1500判定/60组、2172比较0不符。全部历史决策授权false，非全部策略或适配/生存优势/正式排名。|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
@@ -1022,41 +1028,40 @@
 
 ### 24　极端行情复合故障
 
-责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
+责任：DTL（隔离实验）。当前任务状态：实际验收通过；仅本原项明确范围已签收。
 
-工程：按各自原文字及已有实际证据核证；本批12独立验收条件24.b,24.g,24.i,24.k,24.l，不附加其他编号的独立前提。。
+工程：原24全部自身条件已有准确有限组件/组合实证；各原组身份分别保存，不混为同次正式全系统。
 
-实验：旧CPU+HTTP、慢盘+timer、queue洪峰各自实测；未同轮全复合；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。；新唯一合成五故障同场组实际完成，24.b/g/i/k/l逐条已核；资金缺失、缓存过期、后台崩溃、主动报警及正式策略/通知积压未以此冒签。；第23批只读复用原实际有限方法，详见独立条件proofLimit，新增业务0。。
+实验：旧CPU+HTTP、慢盘+timer、queue洪峰各自实测；未同轮全复合；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。；新唯一合成五故障同场组实际完成，24.b/g/i/k/l逐条已核；资金缺失、缓存过期、后台崩溃、主动报警及正式策略/通知积压未以此冒签。；第23批只读复用原实际有限方法，详见独立条件proofLimit，新增业务0。；第25批继承唯一remaining24原组及独审，六条按自身原句闭合，整组仍partial/exit1，附加hold-before-exit false未抹去。。
 
-数据：限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围。d135固定648f只读实核：可独立设计有意义合成组合，未完成不属全局缺数；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据；原1688源/1684私有副本绑定，非最新生产版本或真实行情。。
-
-已证具体缺项：一个明确同场重叠时间窗与实际故障/恢复回执；全部8故障及报警/历史保护全覆盖未做。
+数据：原条款自身有限合成故障研究方法齐备；不认证真实市场/供应商/生产数据。已保存各独立实验与唯一remaining24人工组；保持原失败、各源/时钟/调用边界和审查身份。
 
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
-- `24.a` 剧烈波动同时发生行情数据源失效。**原准确CI有局部隔离证据；整体场景未验收**。证据：E-RESOURCE-INHERITANCE；边界：。
+- `24.a` 剧烈波动同时发生行情数据源失效。**已验收**。证据：E-RESOURCE-INHERITANCE、E-NUMBERED25-24-A；边界：原主备同步分别实际消费localhost HTTP503并返回unavailable；该失效状态在人工波动帧进入原策略队列前形成，期间未恢复。并非要求两次HTTP请求始终飞行。 限定两个注入本地transport的原source sync/failover组件；不认证真实供应商故障或生产caller。 原唯一组整体partial/业务与有效exit1及hold-before-exit失败不变；只签本条件自身有限实证，不冒整组PASS、真实供应商/全市场或生产。
 - `24.b` 剧烈波动同时发生网络限流。**已验收**。证据：E-RESOURCE-INHERITANCE；边界：新同场合成极端扫描期间，原governor消费localhost真实429并持久60000ms冷却。签网络限流复合模拟；自定义loopback unobservedDispatches1保留，不冒已认证node-https供应商链。
-- `24.c` 剧烈波动同时发生资金数据缺失。**原准确CI有局部隔离证据；整体场景未验收**。证据：E-RESOURCE-INHERITANCE；边界：。
-- `24.d` 剧烈波动同时发生策略任务积压。**原准确CI有局部隔离证据；整体场景未验收**。证据：E-RESOURCE-INHERITANCE；边界：。
+- `24.c` 剧烈波动同时发生资金数据缺失。**已验收**。证据：E-RESOURCE-INHERITANCE、E-NUMBERED25-24-C；边界：原fetchBatchFlowEM/pool得到空diff，抛FUNDS_SOURCE_UNAVAILABLE；requested2/returned0/completeTodayRows0，原audit requiredUnknown2、zeroEstimates0。原策略读取空fundDays，缺数没有补成资金零值。 缺失采集的精确scope为两个人工证券；空fundDays是本组输入边界，不扩大为64只真实资金数据或供应商认证。 原唯一组整体partial/业务与有效exit1及hold-before-exit失败不变；只签本条件自身有限实证，不冒整组PASS、真实供应商/全市场或生产。
+- `24.d` 剧烈波动同时发生策略任务积压。**已验收**。证据：E-RESOURCE-INHERITANCE、E-NUMBERED25-24-D；边界：原radar队列自然产生pending64，首个真实批次后54，首alarm到达仍44；原evaluator prepare/run各64次，7批最终pending0。32上涨样本进入原规则检查，32下跌样本按原资格notChecked，非只循环计数。 原2..8发现阈值保持，人工上涨+7.9%/下跌-9%；不声称64个样本全部规则检查或命中，不声称所有正式策略同时运行或生产积压。 原唯一组整体partial/业务与有效exit1及hold-before-exit失败不变；只签本条件自身有限实证，不冒整组PASS、真实供应商/全市场或生产。
 - `24.e` 剧烈波动同时发生通知队列拥堵。**已验收**。证据：E-NUMBERED23-24-E；边界：原five-fault唯一组真实scanUniverse处理600只±9%合成输入，扫描110716562724255..110718657979788ns；原共享queue首条运行时另2条queued，真实localhost POST回执400/200/200，原1200ms间隔不改；待办起110716618797952，首恢复200=110717862540195仍在扫描内，队列最终清空。签该极端合成波动同窗有限通知排队拥堵，不要求62洪峰量级；并非生产caller贯通、外部飞书送达、溢出丢信或策略任务积压。
-- `24.f` 剧烈波动同时发生缓存过期。**原准确CI有局部隔离证据；整体场景未验收**。证据：E-RESOURCE-INHERITANCE；边界：。
+- `24.f` 剧烈波动同时发生缓存过期。**已验收**。证据：E-RESOURCE-INHERITANCE、E-NUMBERED25-24-F；边界：原primary seed已通过原回执验证并admitted；receivedAt=availableAt=T0，投影mtime一次对齐T0且字节SHA保持。虚拟时钟单调推进86400001ms，原默认TTL86400000ms，原failover拒收该旧缓存；不只从unavailable字段反推TTL。 人工组件时钟与数据，非真实过期行情；回执firstKnownAt是本人工收件合同，不倒填真实提供商首次可知。源失败和TTL过期是持续状态，不宣称缓存过期动作与HTTP请求同一瞬间发生。 原唯一组整体partial/业务与有效exit1及hold-before-exit失败不变；只签本条件自身有限实证，不冒整组PASS、真实供应商/全市场或生产。
 - `24.g` 剧烈波动同时发生磁盘写入异常。**已验收**。证据：E-RESOURCE-INHERITANCE；边界：新同场极端扫描期间原保存线程仅限定本次临时fd实际抛EIO，原存储接口saved0/skipped1。签磁盘写入异常复合实验，不冒生产磁盘根因或全盘故障。
-- `24.h` 剧烈波动同时发生后台进程崩溃。**原准确CI有局部隔离证据；整体场景未验收**。证据：E-RESOURCE-INHERITANCE；边界：。
+- `24.h` 剧烈波动同时发生后台进程崩溃。**已验收**。证据：E-RESOURCE-INHERITANCE、E-NUMBERED25-24-H；边界：单独后台进程确实进入原center.sync的fetch（子进程IPC时间126652744668461），实验SIGKILL请求126652965124750、实际退出126652973465122/signal SIGKILL；退出时原策略pending54/evaluated10。该退出独立于cleanup，波动帧仍在原消费者处理。 仅受控故障注入造成的真实进程终止，不认证生产根因或自动恢复。更强的hold-before-exit附加控制失败并保留；原24.h自身不包含服务端已收hold这一新增前提。 原唯一组整体partial/业务与有效exit1及hold-before-exit失败不变；只签本条件自身有限实证，不冒整组PASS、真实供应商/全市场或生产。
 - `24.i` 组合场景保持必要业务。**已验收**。证据：E-RESOURCE-INHERITANCE；边界：五类状态相交窗内真实鉴权risk HTTP完成原账户风险读取并200/ok，缺项保持unknown不可推荐。签该必要业务保持，不把HTTP200单独当全部生产功能通过。
-- `24.j` 组合场景主动报警。**原准确CI有局部隔离证据；整体场景未验收**。证据：E-RESOURCE-INHERITANCE；边界：。
+- `24.j` 组合场景主动报警。**已验收**。证据：E-RESOURCE-INHERITANCE、E-NUMBERED25-24-J；边界：原operationalHealthFailures→原health tick/alert→原createQueue→真实localhost sink；首条供数告警126653072831458收到时pending44/evaluated20且在实际SIGKILL退出后。第二条资金告警126654318522710收到时pending0/evaluated64。 只签有限组合中原供数健康主动报警与本地接收；第二条不冒仍与策略积压同窗。不认证正式周期消息、飞书或真实收件人送达。 原唯一组整体partial/业务与有效exit1及hold-before-exit失败不变；只签本条件自身有限实证，不冒整组PASS、真实供应商/全市场或生产。
 - `24.k` 组合场景保护历史数据。**已验收**。证据：E-RESOURCE-INHERITANCE；边界：限定EIO后旧缓存原bytes/inode/权限完全保持，队列完成及租约清理可追溯。签本组旧历史缓存保护，不冒全数据库/跨主机恢复或68.g原信号内容全部保全。
 - `24.l` 组合场景合理降级。**已验收**。证据：E-RESOURCE-INHERITANCE；边界：本组429冷却、超额busy拒绝、EIO不确认成功、研究unknown不升级、失败通知按原队列恢复及租约归零已实际观察。签限定合理降级，不冒主动报警/资金源/缓存过期/后台崩溃等未测条件。
 
-可复用资产：[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[disaster-recovery.js](../../../scripts/disaster-recovery.js)；[portfolio-stress-evidence.js](../../../src/core/portfolio-stress-evidence.js)；[authority-fault-matrix.test.js](../../../tests/authority-fault-matrix.test.js)；[shortline-notice-faults.test.js](../../../tests/shortline-notice-faults.test.js)；[resource-inherited-evidence.py](resource-inherited-evidence.py)；[resource-inherited-evidence.json](resource-inherited-evidence.json)；[resource-inherited-evidence.md](resource-inherited-evidence.md)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)；[compound-worker-fixed.md](compound-worker-fixed.md)；[compound-worker-fixed-review.json](compound-worker-fixed-review.json)；[RESUMED_20261212.md](RESUMED_20261212.md)；[audit.json](capability-acceptance-numbered-batch12-20261212/audit.json)；[README.md](capability-acceptance-numbered-batch12-20261212/README.md)；[five-fault-baseline-plan.json](five-fault-baseline-plan.json)；[five-fault-baseline-result.json](five-fault-baseline-result.json)；[five-fault-baseline-run-receipt.json](five-fault-baseline-run-receipt.json)；[five-fault-baseline.stdout.log](five-fault-baseline.stdout.log)；[five-fault-baseline-publication.json](five-fault-baseline-publication.json)；[FIVE_FAULT_BASELINE.md](FIVE_FAULT_BASELINE.md)；[five-fault-child.cjs](five-fault-child.cjs)；[five-fault-preload.cjs](five-fault-preload.cjs)；[manifest.json](capability-acceptance-numbered-batch23-20261212/source/manifest.json)。
+可复用资产：[bounded-evidence-json.js](../../../src/core/bounded-evidence-json.js)；[disaster-recovery.js](../../../scripts/disaster-recovery.js)；[portfolio-stress-evidence.js](../../../src/core/portfolio-stress-evidence.js)；[authority-fault-matrix.test.js](../../../tests/authority-fault-matrix.test.js)；[shortline-notice-faults.test.js](../../../tests/shortline-notice-faults.test.js)；[resource-inherited-evidence.py](resource-inherited-evidence.py)；[resource-inherited-evidence.json](resource-inherited-evidence.json)；[resource-inherited-evidence.md](resource-inherited-evidence.md)；[remaining-executability-audit.json](remaining-executability-audit.json)；[remaining-executability-audit.md](remaining-executability-audit.md)；[compound-worker-fixed.md](compound-worker-fixed.md)；[compound-worker-fixed-review.json](compound-worker-fixed-review.json)；[RESUMED_20261212.md](RESUMED_20261212.md)；[audit.json](capability-acceptance-numbered-batch12-20261212/audit.json)；[README.md](capability-acceptance-numbered-batch12-20261212/README.md)；[five-fault-baseline-plan.json](five-fault-baseline-plan.json)；[five-fault-baseline-result.json](five-fault-baseline-result.json)；[five-fault-baseline-run-receipt.json](five-fault-baseline-run-receipt.json)；[five-fault-baseline.stdout.log](five-fault-baseline.stdout.log)；[five-fault-baseline-publication.json](five-fault-baseline-publication.json)；[FIVE_FAULT_BASELINE.md](FIVE_FAULT_BASELINE.md)；[five-fault-child.cjs](five-fault-child.cjs)；[five-fault-preload.cjs](five-fault-preload.cjs)；[manifest.json](capability-acceptance-numbered-batch23-20261212/source/manifest.json)；[EXECUTION_CONTRACT_V2.md](remaining24-components-20261212/EXECUTION_CONTRACT_V2.md)；[README.md](remaining24-components-20261212/README.md)；[READOUT.md](remaining24-components-20261212/READOUT.md)；[alert-source.js.txt](remaining24-components-20261212/alert-source.js.txt)；[child-preflight-v0.cjs.gz](remaining24-components-20261212/child-preflight-v0.cjs.gz)；[child.cjs](remaining24-components-20261212/child.cjs)；[execution-contract-revision.json](remaining24-components-20261212/execution-contract-revision.json)；[fixture.json.gz](remaining24-components-20261212/fixture.json.gz)；[plan-draft-v0.json](remaining24-components-20261212/plan-draft-v0.json)；[plan-draft-v1.json](remaining24-components-20261212/plan-draft-v1.json)；[plan-draft.json](remaining24-components-20261212/plan-draft.json)；[post-run-preservation-receipt.json](remaining24-components-20261212/post-run-preservation-receipt.json)；[preflight-revision.json](remaining24-components-20261212/preflight-revision.json)；[publication.json](remaining24-components-20261212/publication.json)；[queue-source.js.txt](remaining24-components-20261212/queue-source.js.txt)；[result-summary.json](remaining24-components-20261212/result-summary.json)；[run-receipt-public.json](remaining24-components-20261212/run-receipt-public.json)；[static-preparation-receipt.json](remaining24-components-20261212/static-preparation-receipt.json)；[stderr.raw.gz](remaining24-components-20261212/stderr.raw.gz)；[stdout.raw.gz](remaining24-components-20261212/stdout.raw.gz)；[study-v1.py.gz](remaining24-components-20261212/study-v1.py.gz)；[study.py](remaining24-components-20261212/study.py)；[tick-source.js.txt](remaining24-components-20261212/tick-source.js.txt)；[unknown-source.js.txt](remaining24-components-20261212/unknown-source.js.txt)；[verify-public.py](remaining24-components-20261212/verify-public.py)；[README.md](remaining24-components-independent-20261212/README.md)；[manifest.json](remaining24-components-independent-20261212/manifest.json)；[review.json](remaining24-components-independent-20261212/review.json)；[README.md](capability-acceptance-numbered-batch25-20261212/README.md)；[audit.json](capability-acceptance-numbered-batch25-20261212/audit.json)。
 
-本项证据索引：E-RESOURCE-INHERITANCE、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA、E-COMPOUND-WORKER、E-COMPOUND-WORKER-REVIEW、E-DTL-SOURCE-CYCLE-LEDGER、E-RESUME-SUMMARY、E-NUMBERED23-24-E。
+本项证据索引：E-RESOURCE-INHERITANCE、E-REMAINING-AUDIT、E-REMAINING-AUDIT-DATA、E-COMPOUND-WORKER、E-COMPOUND-WORKER-REVIEW、E-DTL-SOURCE-CYCLE-LEDGER、E-RESUME-SUMMARY、E-NUMBERED23-24-E、E-NUMBERED25-24-A、E-NUMBERED25-24-C、E-NUMBERED25-24-D、E-NUMBERED25-24-F、E-NUMBERED25-24-H、E-NUMBERED25-24-J。
 
 - 边界：已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。
 - 边界：原B31两种历史协议身份分开；held worker非CPU洪峰、声明old-generation预算非RSS预留；未证生产SLA或所有行情/扫描/回测/学习/通知/存储同场竞争
 - 边界：缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。
 - 边界：原cba246ad已完成7轮源故障组/配置后置证明限度另见本轮接续；fb8不含其15文件，root本轮已正常合入本地候选，未重跑或冒远端已验。
+- 边界：第25批六条逐原句闭合不改唯一组整体partial/exit1；旧段落未覆盖范围描述仅对应其旧实验，不将新原件冒此前已测试，也不将旧失败改绿。
 
-下一可执行：复用本次真实重叠与旧失败，不重跑同组；对本原条款尚未覆盖的行情/扫描/学习/通知/源失效等实际接口明确范围后补证，不把本三路径扩签全系统。
+下一可执行：本原24自身有限方法已结案；复用既有场景、保存所有失败。其他真实市场/来源许可、生产SLA与原负责线条件分别接续，不重复同组。
 
 ### 25　市场状态分类
 
@@ -2844,7 +2849,7 @@
 
 guarded结果体指纹：`02cf5c3bb83cac37114ebff8bc0c82a00e8a772680d70fd79733c52889e829fa`；旧结果体指纹：`3cc12d56c79de25ded44c1bf2e6bffe475d7296d6311246b8d215ff15bf7a44d`。旧脚本压缩归档、旧结果/回执与新脚本修复说明均绑定hash；本检查只核对已保存证据，不重跑场景。
 
-当前已签认明确子条件共330个；具体条件、整项和精确边界见原80表。全部452条件保留。正式策略集中触发、任务积压、旧快照过期和全系统回归场景覆盖仍需补证。
+当前已签认明确子条件共336个；具体条件、整项和精确边界见原80表。全部452条件保留。正式策略集中触发、任务积压、旧快照过期和全系统回归场景覆盖仍需补证。
 
 ## 两指数与单股的限定日线描述
 
