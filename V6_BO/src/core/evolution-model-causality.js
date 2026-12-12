@@ -125,7 +125,7 @@ async function numericDiagnosticInputState({archive={},cutoffAt=Date.now()}={}){
  if(!numeric.realEvidence(archive)||['demo','test','synthetic'].includes(archive.scope))return unavailable('教学档案不用于真实模型诊断');
  if(['trades','checks','plans'].some(k=>arr(archive[k]).length>2000)||arr(archive.bars).length>10000||Buffer.byteLength(JSON.stringify(archive))>24*1024*1024)
   return unavailable('数值模型交互审计超过2000条成交/检查/计划或24MiB档案边界');
- const {readLearningRows}=await import('../../public/nova/shortline/learning.mjs');
+ const {readLearningRows}=await import('./shortline/learning.mjs');
  const {dictionaryVersion}=await import('./shortline-factor-dictionary.mjs');
  if(archive.dictionaryVersion&&archive.dictionaryVersion!==dictionaryVersion)return unavailable('档案因子字典与原数值模型定义不一致');
  try{

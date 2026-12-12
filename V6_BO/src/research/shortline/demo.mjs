@@ -1,9 +1,9 @@
 import fs from 'node:fs';
-import {backtestAction} from '../../../public/nova/shortline/backtest.mjs';
-import {auditTrade} from '../../../public/nova/shortline/learning.mjs';
-import {structureDemo} from '../../../public/nova/shortline/structure.mjs';
-import {autoValidate} from '../../../public/nova/shortline/market.mjs';
-import {reviewAction} from '../../../public/nova/shortline/review.mjs';
+import {backtestAction} from '../../core/shortline/backtest.mjs';
+import {auditTrade} from '../../core/shortline/learning.mjs';
+import {structureDemo} from '../../core/shortline/structure.mjs';
+import {autoValidate} from '../../core/shortline/market.mjs';
+import {reviewAction} from '../../core/shortline/review.mjs';
 import {chipHistory,mergePressureHistory} from '../../core/shortline-pressure.mjs';
 
 const readTime=(day,time)=>Date.parse(day+'T'+time+':00+08:00');
@@ -12,7 +12,7 @@ export function seedDemo(state){
   if(state.scope!=='demo')throw Error('演示包只能载入独立演示库');
   if(state.demoVersion===1)return {reused:true};
   if(['bars','plans','checks','trades','notes'].some(k=>state[k].length))throw Error('演示库已有自建记录，可先导出并重置演示库');
-  const csv=fs.readFileSync(new URL('../../../public/nova/shortline/sample-kline.csv',import.meta.url),'utf8');
+  const csv=fs.readFileSync(new URL('../../core/shortline/sample-kline.csv',import.meta.url),'utf8');
   backtestAction(state,'k:import',{csv});
   const dayBars=state.bars.filter(b=>b.code==='000001');
   for(const [i,bar] of dayBars.entries()){

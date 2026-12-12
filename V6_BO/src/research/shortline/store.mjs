@@ -14,8 +14,8 @@ import windowTurnover from '../shortline-window-turnover.js';
 import {bookIdOk,booksOf,bookPath,createBook} from './workbooks.mjs';
 import {seedDemo} from './demo.mjs';
 import {mergePressureHistory} from '../../core/shortline-pressure.mjs';
-import {observeDerivedFactors} from '../../../public/nova/shortline/derived-factor-observations.mjs';
-import {learningSnapshot} from '../../../public/nova/shortline/learning.mjs';
+import {observeDerivedFactors} from '../../core/shortline/derived-factor-observations.mjs';
+import {learningSnapshot} from '../../core/shortline/learning.mjs';
 import {dictionaryVersion,factorPacket,factorDictionary} from '../../core/shortline-factor-dictionary.mjs';
 
 const catalogFile=fileURLToPath(new URL('../../core/shortline-factor-catalog.json',import.meta.url));

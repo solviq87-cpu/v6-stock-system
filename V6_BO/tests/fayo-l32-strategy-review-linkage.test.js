@@ -74,3 +74,28 @@ test('L32 real worker and private HTTP expose original evaluation, preserve jour
  for(const q of ['&caseLimit=101','&caseOffset=-1'])assert.equal((await server.request(url+q)).body.ok,false);
  for(const token of ['',server.viewerToken])assert.equal((await server.request(url,'GET',null,token)).body.result,undefined);
 });
+
+test('complete sessions keep loss, gain and missing days separate in the original strategy distribution',t=>{
+ const f=fixture(t),group=first(readPickReviewResearch(f.cfg)),d=group.completeDayDistribution;
+ assert.equal(d.n,2);assert.equal(group.incompleteDays,1);
+ for(const [key,expected] of Object.entries({minPct:-10,medianPct:0,maxPct:10,returnIqrPctPoints:10,returnPopulationSdPctPoints:10}))
+  assert.ok(Math.abs(d[key]-expected)<1e-8,key);
+ const corrected=structuredClone(f.bars);corrected[0].close=10;
+ f.append(corrected,f.after+2000);
+ const revised=first(readPickReviewResearch({...f.cfg,now:f.after+3000})).completeDayDistribution;
+ assert.equal(revised.n,1);assert.equal(revised.returnIqrPctPoints,null);
+ assert.deepEqual(first(readPickReviewResearch(f.cfg)).completeDayDistribution,d);
+});
+test('central strategy groups reject premature, altered and unbound observations, even with observed status',t=>{
+ const f=fixture(t),review=dailyReview({...f.cfg,day:f.selectionDays[0]});
+ const check=r=>frozenPickStrategyEvaluation([r],{asOf:f.cfg.now,expectedDays:[r.day]}).groups.find(g=>g.horizon===1);
+ assert.equal(check(review).observed,1);
+ for(const patch of [{changePct:19},{receivedAt:f.cfg.now+1},{target:review.day},{archiveHash:null},{source:'other'},{status:'pending-close'}]){
+  const changed=structuredClone(review);Object.assign(changed.rows[0].windows[0],patch);
+  const g=check(changed);
+  assert.equal(g.observed,0);assert.equal(g.pending,0);assert.equal(g.unknown,1);assert.equal(g.completeDayDistribution,null);
+ }
+ const bad=structuredClone(review);
+ delete bad.rows[0].windows.find(w=>w.days===3).windowEvidenceDates[1];
+ assert.equal(frozenPickStrategyEvaluation([bad],{asOf:f.cfg.now,expectedDays:[bad.day]}).groups.find(g=>g.horizon===3).observed,0);
+});

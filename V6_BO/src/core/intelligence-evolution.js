@@ -210,7 +210,7 @@ async function buildEvolutionReport({archive={},events=[],code,asOf=Date.now(),c
   archiveCount:trialInputs.archiveCount??0,limitations:trialInputs.limitations||[]};
  const workflow=await require('./evolution-workflow').buildEvolutionWorkflow({archive:visible,events:visibleEvents,asOf,code,ledger,calendar});
  if(preferences)workflow.preferences=preferences;
- const {observations,similarCases}=await import('../../public/nova/shortline/backtest.mjs');
+ const {observations,similarCases}=await import('./shortline/backtest.mjs');
  const point=new Date(asOf+28800000).toISOString().slice(0,16).replace('T',' ');
  const observed=observations(visible,point,{all:true,causal:true});
  const selected=observed.filter(r=>r.code===code).sort((a,b)=>String(b.decisionAt||b.date).localeCompare(String(a.decisionAt||a.date)))[0];

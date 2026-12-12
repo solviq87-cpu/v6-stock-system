@@ -91,9 +91,11 @@ const caseClose=d=>Date.parse(d+'T15:10:00+08:00');
 const caseDigest=x=>require('./research-workspace-store').digest(x);
 const caseFlags={researchOnly:true,canTrade:false,canNotify:false,accountMutated:false,changesWeights:false,autoPromotion:false,sourceAuthenticityVerified:false};
 function originalWindowObserved(row,w,asOf){
- const o=w?.ohlc;
+ if(!caseTime(asOf)||!caseTime(row?.at)||row.at>asOf||!CASE_HORIZONS.includes(w?.days)||
+  !caseDay(w.target)||w.target<=require('./a-share-calendar').aShareCalendarDate(row.at))return false;
+ const o=w.ohlc;
  const complete=w.days===1||w.windowEvidenceVersion==='complete-original-window-v1'&&Array.isArray(w.windowEvidenceDates)&&
-  w.windowEvidenceDates.length===w.days&&w.windowEvidenceDates.every((d,i,all)=>caseDay(d)&&d>require('./a-share-calendar').aShareCalendarDate(row.at)&&
+  w.windowEvidenceDates.length===w.days&&Array.from(w.windowEvidenceDates).every((d,i,all)=>caseDay(d)&&d>require('./a-share-calendar').aShareCalendarDate(row.at)&&
    (i===0||d>all[i-1]))&&w.windowEvidenceDates.at(-1)===w.target;
  return w?.status==='observed'&&caseDay(w.target)&&caseClose(w.target)<=asOf&&
   row.priceBasis==='unadjusted'&&caseText(row.source,80)&&caseFinite(row.price)&&row.price>0&&w.source===row.source&&

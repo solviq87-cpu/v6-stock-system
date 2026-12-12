@@ -66,3 +66,11 @@ test('a renderer error cannot turn confirmed server persistence into a failed sa
  const f=fixture();let local=copy(a);const sync=createWorkbenchSync({api:f.api,role:()=> 'edit',getLayout:()=>local,applyLayout:()=>{},markSaved:()=>{},onChange:()=>{throw Error('UI only');}});
  await sync.read();local=copy(b);assert.equal(await sync.save(),true);assert.equal(sync.state.status,'synced');assert.deepEqual(f.store.layout,b);
 });
+test('a clean device follows an invalidation, but the same revision cannot rewrite its layout',async()=>{
+ const f=fixture(),other=f.client(),writer=f.client();
+ await other.sync.read({initial:true});await writer.sync.read({initial:true});
+ writer.set(b);assert.equal(await writer.sync.save(),true);
+ await other.sync.read();assert.deepEqual(other.local,b);assert.equal(other.sync.state.status,'synced');
+ f.store.layout=a;
+ assert.equal(await other.sync.read(),false);assert.deepEqual(other.local,b);assert.equal(other.sync.state.writable,false);
+});

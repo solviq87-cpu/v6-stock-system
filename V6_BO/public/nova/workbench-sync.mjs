@@ -13,9 +13,10 @@ export function createWorkbenchSync({api,role,signal,getLayout,applyLayout,markS
   if(!Object.hasOwn(reply,'workbenchLayout')){publish({status:'unsupported',revision:reply.revision,supported:false,writable:false,remote:null,error:null});initialized=true;return false;}
   const remote=reply.workbenchLayout===null?null:validateLayout(reply.workbenchLayout);
   if(reply.workbenchLayout!==null&&!remote)throw Error('云端布局格式无法核对，未覆盖当前布局');
+  if(state.supported&&reply.revision===state.revision&&!same(remote,state.remote))throw Error('同一配置版本返回不同布局，当前布局仍保留');
   const changed=initialized&&!same(state.remote,remote),local=validateLayout(getLayout());
   if(apply){if(remote)applyLayout(remote);else if(hasDraft())throw Error('云端尚无布局，当前草稿仍保留');conflict=false;}
-  else if(initial&&!hasDraft()&&remote){applyLayout(remote);conflict=false;}
+  else if((initial||changed)&&!hasDraft()&&remote){applyLayout(remote);conflict=false;}
   else if((changed||initial&&hasDraft())&&remote&&!same(local,remote))conflict=true;
   if(remote&&same(getLayout(),remote)){markSaved(remote);conflict=false;}
   initialized=true;publish({revision:reply.revision,supported:true,writable:reply.writable,remote,error:null,

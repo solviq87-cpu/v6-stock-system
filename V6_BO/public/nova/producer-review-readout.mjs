@@ -6,7 +6,7 @@ const count=n=>Number.isSafeInteger(n)&&n>=0;
 const digest=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
 const day=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
 const windows=new Set([1,3,5,10,20]);
-const currentStates={selected:'原发布可观察',withdrawn:'原发布已撤回',superseded:'已有后续版本',
+export const currentStates={selected:'原发布可观察',withdrawn:'原发布已撤回',superseded:'已有后续版本',
  incomplete:'原依据缺失',contra:'原风险反对','unconfirmed-in-later-publication':'后续名单未确认，不能推断已退出'};
 
 // Read the original independent-producer contract. Never add its denominator
@@ -86,7 +86,10 @@ export function createProducerReviewReadout(ctx){
   if(!rows.length)rowsHost.append(h('p',{},data.freezeCount&&data.taskCount?'本切片没有可展示的逐股记录；摘要不代表全市场零入选。':'当前未取得匹配的独立发布原记录，不推断策略未运行或零入选。'));
  }
  for(const control of [query,producer])control.addEventListener(control===query?'input':'change',()=>{limit=15;paintRows();});
- return {node,update(value){
+ return {node,filterCode(code){
+  if(!live()||!data)return;
+  query.value=code;producer.value='all';limit=15;paintRows();
+ },update(value){
   if(!live()){data=null;input=null;node.hidden=true;rowsHost.replaceChildren();return;}
   node.hidden=false;if(input===value)return;input=value;data=readProducerReview(value);limit=15;
   countsHost.replaceChildren();receipt.replaceChildren(h('summary',{},'原发布与回验凭据'));
