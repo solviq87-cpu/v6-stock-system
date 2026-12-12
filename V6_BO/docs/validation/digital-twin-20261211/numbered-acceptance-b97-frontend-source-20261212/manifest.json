@@ -1,0 +1,72 @@
+{
+  "sourceCommit": "b97dd734d4c4a6afd09b7fa57ef343f7f6568026",
+  "runId": 48971858167,
+  "jobId": 150624469691,
+  "originalFullLogBytes": 6698838,
+  "originalFullLogSha256": "77ecbde1a6368bf63e94358b0db9db6f9b08a2a6783b5c5b5cff3c3b2e1f7e91",
+  "fullJob": {
+    "tests": 15807,
+    "pass": 15798,
+    "fail": 9,
+    "status": "failure; retained, not overall green"
+  },
+  "inheritedLocalPasses": [
+    6022,
+    6026,
+    15437
+  ],
+  "excerpt": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/ci-local-scope-lines.txt.gz",
+    "rawSha256": "2f9364934b593196e473c9feacc17a5e3aed16793740dd8215e1f7a46e890c4a",
+    "storedSha256": "6962027bfdd3e3ce17393a9212fd3f2bacba650750d26e6e26597b5483c9cbf4",
+    "policy": "only original matching titles/pass lines, all 9 not-ok titles and original final totals; not rewritten outcomes"
+  },
+  "files": [
+    {
+      "path": "V6_BO/tests/fayo-realtime-coordination.test.mjs",
+      "sourceCommit": "b97dd734d4c4a6afd09b7fa57ef343f7f6568026",
+      "bytes": 45492,
+      "sha256": "75418d683394d127207ef5212733689754704ab9c5c827f9fdcaf97104c2ced2",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/fayo-realtime-coordination.test.mjs.gz",
+      "snapshotSha256": "549551eb1015c16ffd09d88be222952caeb39ee6c7267422034761a9855663a8",
+      "currentBytesMatch": true
+    },
+    {
+      "path": "V6_BO/tests/workbench-sync.test.mjs",
+      "sourceCommit": "b97dd734d4c4a6afd09b7fa57ef343f7f6568026",
+      "bytes": 6660,
+      "sha256": "71b514fd78754cce0f76131ec5e56ba8f383ee0a130f90b42f6191077b9835c8",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/workbench-sync.test.mjs.gz",
+      "snapshotSha256": "aa154b407193af98900e4fd053ea3827b766800c1e153a0a3cf3f5ac463e0a02",
+      "currentBytesMatch": true
+    },
+    {
+      "path": "V6_BO/public/nova/client.js",
+      "sourceCommit": "b97dd734d4c4a6afd09b7fa57ef343f7f6568026",
+      "bytes": 26885,
+      "sha256": "47fa67f5f6b6c56258a9f34093c138b21c48f905659fe644b3426b0fb64b2215",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/client.js.gz",
+      "snapshotSha256": "240e87309ac442c09800b937d731aee98468fb6c421e18258ec1a7091097424c",
+      "currentBytesMatch": true
+    },
+    {
+      "path": "V6_BO/public/nova/app.js",
+      "sourceCommit": "b97dd734d4c4a6afd09b7fa57ef343f7f6568026",
+      "bytes": 65737,
+      "sha256": "7f55b9c90392e591765378a06cf77cc38ea27dba66b8902fec5c608e66bfc5a6",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/app.js.gz",
+      "snapshotSha256": "85f7f8990f7c2ea1615a7da2c3c7cf1159d47e2d5094f300b72d7b36c7a9b22e",
+      "currentBytesMatch": true
+    },
+    {
+      "path": "V6_BO/public/nova/workbench-sync.mjs",
+      "sourceCommit": "b97dd734d4c4a6afd09b7fa57ef343f7f6568026",
+      "bytes": 4807,
+      "sha256": "8a2e53d9c1a8a41a126d0866e8500ad68d0bf4691346bdac1327ba0581c0f0d5",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/workbench-sync.mjs.gz",
+      "snapshotSha256": "cc80215744a337a83829b5b4b7e90ce909140b760eba50901d2995ba31717614",
+      "currentBytesMatch": true
+    }
+  ],
+  "scope": "actual frontend consumer fault isolation in original CI; no new tests or consumers; fixed Git snapshots not current-HEAD execution"
+}
