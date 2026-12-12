@@ -437,7 +437,47 @@
     }
   ],
   "acceptedConditionsAfter": 330,
-  "wholeItemsAfter": 39,
+  "wholeItemsAfter": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    29,
+    33,
+    34,
+    35,
+    37,
+    38,
+    39,
+    46,
+    52,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    63,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79
+  ],
   "taskClosures": [
     {
       "id": 29,
@@ -659,5 +699,13 @@
       "newLocatedPaths": 13,
       "currentCanonicalUnion": 803
     }
+  },
+  "maintenanceCorrection": {
+    "reason": "wholeItemsAfter must be original item-ID list rather than count; projection-only raised TypeError before rendering",
+    "initialAuditPath": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/initial-audit-invalid-whole-type.json",
+    "initialAuditSha256": "136b140ecedec758fdca35a0949c0f8b491c6ea9bacda9b028b2ff925f348c1f",
+    "originalConditionsOrSignedEvidenceChanged": false,
+    "checkerChanged": false,
+    "newBusinessRuns": 0
   }
 }

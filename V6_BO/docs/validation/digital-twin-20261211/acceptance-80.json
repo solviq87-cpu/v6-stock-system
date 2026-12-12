@@ -1026,6 +1026,20 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/source/manifest.json",
       "summary": "有效零、异常范围缩水、数据不足与计算故障的有限区分方法；不同独立人工组，不冒全市场结论",
       "testedVersion": "e10/31a0e0b2/61c45b57各保原身份"
+    },
+    {
+      "id": "E-OFFICIAL-INCREMENT-20261212",
+      "kind": "真实存量官方档案新增有限事实研究及独立数值复核",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/official-archive-increment-20261212/aggregate-result.json",
+      "summary": "4披露8方向集中度与190终止A实例6预定后验年末切片；唯一业务与独验均exit0，0差异；不是全市场/PIT/收益或净流",
+      "testedVersion": "70f1ec0aee29e283a39e1f1c539873f2fe62d088"
+    },
+    {
+      "id": "E-SIMILAR-RENDER-FAILED-20261212",
+      "kind": "隔离展示验证真实失败及最小路径变体失败保留",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/short-tmp-failure-summary.json",
+      "summary": "首组浏览器socket路径过长；短路径组启动后file导航被管理员策略拒绝；renderer/显示控制/截图均0，47g/h未验收",
+      "testedVersion": "2f90ee290d1113541b15604c284f407e7dc9c635"
     }
   ],
   "knownData": [
@@ -2117,7 +2131,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "historical-universe/PIT读取已有合成控制及合并修复",
-      "experimentStatus": "完整真实全市场重演未完成",
+      "experimentStatus": "完整真实全市场重演未完成；后续唯一官方存量研究已实际完成：4披露8方向集中度与190终止A实例6年末后验切片，独立精确比例/日期复核0差异。非OHLCV、全市场/PIT/资金净流或正式信号后效，04/09原缺项不补绿。",
       "dataStatus": {
         "status": "已有局部证据；完整目标缺少逐日全市场真实证券名册含IPO/退市/停牌/特殊状态",
         "scope": "d135固定648f只读实核：有工程可继承；目标真实实验需新输入；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
@@ -2138,7 +2152,23 @@
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/manifest.json",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/native-strategy-experiment-view.test.js.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/independent-strategy-attribution.test.js.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/independent-strategy-attribution.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/official-archive-increment-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/official-archive-increment-20261212/aggregate-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/official-archive-increment-20261212/bindings.json",
+        "V6_BO/docs/validation/digital-twin-20261211/official-archive-increment-20261212/execution-summary.json",
+        "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/check.py",
+        "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/independent-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/independent-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/run-once.py",
+        "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/run-plan-public.json",
+        "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/stderr.raw.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/stdout.raw.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/official-archive-increment.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/OFFICIAL_ARCHIVE_INCREMENT_20261212.md"
       ],
       "evidence": [
         "E-DTL-52",
@@ -2146,7 +2176,8 @@
         "E-DTL-MERGE",
         "E-DTL-INTEGRATION",
         "E-REMAINING-AUDIT",
-        "E-REMAINING-AUDIT-DATA"
+        "E-REMAINING-AUDIT-DATA",
+        "E-OFFICIAL-INCREMENT-20261212"
       ],
       "knownLimits": [
         "DTL名册/日线时点控制只补既有离线入口；所给符号日期覆盖完整不证明全历史市场、退市名册或供应商认证。",
@@ -2180,7 +2211,12 @@
         }
       ],
       "wholeItemAccepted": false,
-      "continuationOwnerDependencies": []
+      "continuationOwnerDependencies": [],
+      "priorMetadataBeforeOfficialIncrement20261212": {
+        "engineeringStatus": "historical-universe/PIT读取已有合成控制及合并修复",
+        "experimentStatus": "完整真实全市场重演未完成",
+        "nextExecutable": "可以实核原PIT名册控制和可接收范围合同；全市场实跑须新合法名册/对应行情，不能拿今天名册补齐"
+      }
     },
     {
       "id": 5,
@@ -3644,7 +3680,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "按各自原文字及已有实际证据核证；本批11独立验收条件09.g，不附加其他编号的独立前提。",
-      "experimentStatus": "近期已有12-01局部派生回执；本轮单次BaoStock实际登录失败且未发布，近期全市场及策略研究仍未完成；09:14 v2单独有界诊断0.620s捕获connect111后send32、SDK10002007，无新数据；首轮原因不回填；另复用12月11日11:03原盘中落盘元数据（36涨停池/200板块/0候选/情绪未判定），不新访问生产，不能与12月1日比较或冒收盘统计；本轮接续：一次新Tencent500根事后单股描述，12月9根6涨2跌1平，五形态满足0/20/0/123/2；2461已提供日线价格标签/39超窗/75组，Decimal3090数值比较差异0，未第二实现形态谓词；非正式策略/四类成熟样本/成交收益。；后续同一真实500原件取2026日历内228根，原盘点48周/11月、原多周期日↑周↓月↑，481独立比较0不符；历史12-11收盘截点四周期未知。单股后收件描述，非全市场/收益/独立增量价值。；本后批限定SSE单股500日期已对齐，原归档1/周期106周24月、独立2331零差异；历史名册/成交额仍500未知，自动投影pending，不签整项",
+      "experimentStatus": "近期已有12-01局部派生回执；本轮单次BaoStock实际登录失败且未发布，近期全市场及策略研究仍未完成；09:14 v2单独有界诊断0.620s捕获connect111后send32、SDK10002007，无新数据；首轮原因不回填；另复用12月11日11:03原盘中落盘元数据（36涨停池/200板块/0候选/情绪未判定），不新访问生产，不能与12月1日比较或冒收盘统计；本轮接续：一次新Tencent500根事后单股描述，12月9根6涨2跌1平，五形态满足0/20/0/123/2；2461已提供日线价格标签/39超窗/75组，Decimal3090数值比较差异0，未第二实现形态谓词；非正式策略/四类成熟样本/成交收益。；后续同一真实500原件取2026日历内228根，原盘点48周/11月、原多周期日↑周↓月↑，481独立比较0不符；历史12-11收盘截点四周期未知。单股后收件描述，非全市场/收益/独立增量价值。；本后批限定SSE单股500日期已对齐，原归档1/周期106周24月、独立2331零差异；历史名册/成交额仍500未知，自动投影pending，不签整项；后续唯一官方存量研究已实际完成：4披露8方向集中度与190终止A实例6年末后验切片，独立精确比例/日期复核0差异。非OHLCV、全市场/PIT/资金净流或正式信号后效，04/09原缺项不补绿。",
       "dataStatus": {
         "status": "本轮已取得Tencent单股500根/12月9根且完成公开派生统计/独立数值复核；全市与当时冻结数据仍不足",
         "scope": "12-01市场局部派生回执、到12-01的600000前复权日线传输元数据，原正文未定位；可复算未复权单股档到11-30；新增500根2024-11-21至2026-12-11，原实际收件1797048553144、raw SHA与公开结果绑定；不能倒填历史首次可知",
@@ -3750,7 +3786,23 @@
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch11-20261212/README.md",
         "V6_BO/docs/validation/digital-twin-20261211/volume-observation-20261212.json",
         "V6_BO/docs/validation/digital-twin-20261211/volume-observation-20261212-review.json",
-        "V6_BO/docs/validation/digital-twin-20261211/VOLUME_OBSERVATION_20261212.md"
+        "V6_BO/docs/validation/digital-twin-20261211/VOLUME_OBSERVATION_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/official-archive-increment-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/official-archive-increment-20261212/aggregate-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/official-archive-increment-20261212/bindings.json",
+        "V6_BO/docs/validation/digital-twin-20261211/official-archive-increment-20261212/execution-summary.json",
+        "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/check.py",
+        "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/independent-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/independent-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/run-once.py",
+        "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/run-plan-public.json",
+        "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/stderr.raw.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/stdout.raw.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/official-archive-increment.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/OFFICIAL_ARCHIVE_INCREMENT_20261212.md"
       ],
       "evidence": [
         "E-RECENT-PARTIAL",
@@ -3765,7 +3817,8 @@
         "E-RECENT-REUSE",
         "E-DAILY-500-PUBLIC",
         "E-DAILY-500-INDEPENDENT",
-        "E-RESUME-INTAKE"
+        "E-RESUME-INTAKE",
+        "E-OFFICIAL-INCREMENT-20261212"
       ],
       "knownLimits": [
         "已定位12-01局部派生市场回执；广度、指数、总成交、原27596B包正文尚未在本盘点定位，不足全市场行情分类。旧600000窗口截至11月，不冒12月。",
@@ -3910,7 +3963,12 @@
           "evidence": []
         }
       ],
-      "wholeItemAccepted": false
+      "wholeItemAccepted": false,
+      "priorMetadataBeforeOfficialIncrement20261212": {
+        "engineeringStatus": "按各自原文字及已有实际证据核证；本批11独立验收条件09.g，不附加其他编号的独立前提。",
+        "experimentStatus": "近期已有12-01局部派生回执；本轮单次BaoStock实际登录失败且未发布，近期全市场及策略研究仍未完成；09:14 v2单独有界诊断0.620s捕获connect111后send32、SDK10002007，无新数据；首轮原因不回填；另复用12月11日11:03原盘中落盘元数据（36涨停池/200板块/0候选/情绪未判定），不新访问生产，不能与12月1日比较或冒收盘统计；本轮接续：一次新Tencent500根事后单股描述，12月9根6涨2跌1平，五形态满足0/20/0/123/2；2461已提供日线价格标签/39超窗/75组，Decimal3090数值比较差异0，未第二实现形态谓词；非正式策略/四类成熟样本/成交收益。；后续同一真实500原件取2026日历内228根，原盘点48周/11月、原多周期日↑周↓月↑，481独立比较0不符；历史12-11收盘截点四周期未知。单股后收件描述，非全市场/收益/独立增量价值。；本后批限定SSE单股500日期已对齐，原归档1/周期106周24月、独立2331零差异；历史名册/成交额仍500未知，自动投影pending，不签整项",
+        "nextExecutable": "复用本轮500/12月9根及已完成统计，保原取得时点；优先在原入口积累新合法日线/冻结证据并补未覆盖的日线原条件，不重复本五形态或等待分钟数据，不预填全市/全策略结论。"
+      }
     },
     {
       "id": 10,
@@ -5285,7 +5343,10 @@
         "V6_BO/tests/dtl-version-regression-probe.test.js",
         "V6_BO/docs/validation/digital-twin-20261211/version-regression-inputs.json.gz",
         "V6_BO/docs/validation/digital-twin-20261211/version-regression-normal-golden.json",
-        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/audit.json"
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/initial-audit-invalid-whole-type.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/projection-failure-observation.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/MAINTENANCE_CORRECTION.md"
       ],
       "evidence": [
         "E-DTL-52",
@@ -7923,7 +7984,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "第18批按自身原文字继承准确旧CI有限研究：47.d；范围与未保存输出边界见各proofLimit。",
-      "experimentStatus": "未完成真实市场/板块/个股相似后效验证",
+      "experimentStatus": "未完成真实市场/板块/个股相似后效验证；两个经审查隔离展示组均在renderer前失败：原路径过长；唯一短路径变体启动后file导航ERR_BLOCKED_BY_ADMINISTRATOR。原件/失败保留，47.g/h未验收。",
       "dataStatus": {
         "status": "已有局部证据；完整目标缺少合法特征/首次可知/原runId/成熟样本绑定",
         "scope": "d135固定648f只读实核：部分独立合同可核；正式接线由原owner；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
@@ -7986,18 +8047,51 @@
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch18-20261212/README.md",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch18-20261212/source/manifest.json",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch18-20261212/source/V6_BO__tests__shortline-backtest-engine.test.js.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch18-20261212/source/V6_BO__public__nova__shortline__sample-kline.csv.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch18-20261212/source/V6_BO__public__nova__shortline__sample-kline.csv.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/FAILED_READOUT.md",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/SHORT_TMP_FAILED_READOUT.md",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/SHORT_TMP_VARIANT.md",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/child-syntax.stderr.raw",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/child-syntax.stdout.raw",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/failure-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/failure-summary.json",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/fixture.json",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/original-similar-case-readout.mjs.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/original-ui.js.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/preparation-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/prepare.stderr.raw",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/prepare.stdout.raw",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/run-receipt-public.json",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/short-tmp-binding-public.json",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/short-tmp-derived-launcher.py.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/short-tmp-failure-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/short-tmp-failure-summary.json",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/short-tmp-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/short-tmp-prepare.stderr.raw",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/short-tmp-prepare.stdout.raw",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/short-tmp-run-receipt-public.json",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/short-tmp-static-identity.stderr.raw",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/short-tmp-static-identity.stdout.raw",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/short-tmp-static-preparation-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/static-identity.stderr.raw",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/static-identity.stdout.raw",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/study-short-tmp.py",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/study.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/study.py"
       ],
       "evidence": [
         "E-EVAL",
         "E-REMAINING-AUDIT",
-        "E-REMAINING-AUDIT-DATA"
+        "E-REMAINING-AUDIT-DATA",
+        "E-SIMILAR-RENDER-FAILED-20261212"
       ],
       "knownLimits": [
         "复用五维similarCases；工作台G17原runId/首次可知/特征/成熟绑定由C接线、D展示，不能另写引擎或补伪相似样本。",
         "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
       ],
-      "nextExecutable": "先复用原五维，不建引擎；DTL可核输入与失败/不确定性合同，正式G17消费与UI交C/D",
+      "nextExecutable": "保留47.b/c自身市场/板块研究缺项；47.g/h已有原renderer及人工展示夹具，当前Cloud file导航受管理策略拒绝，后续沿现有CI/D原消费者在允许环境验证；不新建UI、不放网或改管理策略，不把路径失败泛化所有展示路径。",
       "acceptanceConditions": [
         {
           "id": "47.a",
@@ -8095,7 +8189,11 @@
             "wholeItemAccepted": false
           }
         }
-      ]
+      ],
+      "priorMetadataBeforeRendererAttempts20261212": {
+        "experimentStatus": "未完成真实市场/板块/个股相似后效验证",
+        "nextExecutable": "先复用原五维，不建引擎；DTL可核输入与失败/不确定性合同，正式G17消费与UI交C/D"
+      }
     },
     {
       "id": 48,
@@ -18849,8 +18947,8 @@
     ],
     "newWholeOrConditionAcceptances": 0,
     "catalogBefore": 111,
-    "catalogAfter": 160,
-    "newCatalogReferences": 49,
+    "catalogAfter": 162,
+    "newCatalogReferences": 51,
     "newPhysicalResearchOrStandaloneReportFiles": 0,
     "bindings": [
       {
@@ -18885,13 +18983,13 @@
       }
     ],
     "assetPathsBefore": 331,
-    "assetPathsAfter": 803,
+    "assetPathsAfter": 854,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 111,
       "catalogAfter": 134,
       "newCatalogReferences": 23
     },
-    "catalogCountMaintenance": "第24批新增原29.a一个引用，catalog159→160；完整资产union790+13=803。旧索引快照保留，非新增业务/市场/测试。",
+    "catalogCountMaintenance": "原第24批330/39已保留；本次仅新增2个实际研究/失败引用及其原文件路径，不新增验收。原全部目录计数快照保留。",
     "priorCatalogCountsAtNumbered15": {
       "catalogBefore": 111,
       "catalogAfter": 141,
@@ -18952,6 +19050,12 @@
       "catalogAfter": 159,
       "newCatalogReferences": 48,
       "assetPathsAfter": 790
+    },
+    "priorCatalogCountsBeforeOfficialAndDisplay20261212": {
+      "catalogBefore": 111,
+      "catalogAfter": 160,
+      "newCatalogReferences": 49,
+      "assetPathsAfter": 803
     }
   },
   "currentContinuation20261212": {
@@ -18961,8 +19065,8 @@
     "exactCombinedGates": "待原C/root在正常继承最新dev后执行；原530绿灯不适用本组合",
     "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7645138964",
     "catalogBefore": 117,
-    "catalogAfter": 160,
-    "newCatalogReferences": 43,
+    "catalogAfter": 162,
+    "newCatalogReferences": 45,
     "previous335AssetPathsAreOldSnapshot": true,
     "assetPathsBefore": 335,
     "bindings": [
@@ -19398,14 +19502,14 @@
     "newMarketOrJsRunsByProjection": 0,
     "newOriginalConditionOrWholeAcceptances": 0,
     "legacyHelpersRunByThisProjection": 0,
-    "assetPathsAfter": 803,
+    "assetPathsAfter": 854,
     "newLocatedAssetPaths": 52,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 117,
       "catalogAfter": 134,
       "newCatalogReferences": 17
     },
-    "catalogCountMaintenance": "第24批新增原29.a一个引用，catalog159→160；完整资产union790+13=803。旧索引快照保留，非新增业务/市场/测试。",
+    "catalogCountMaintenance": "原第24批330/39已保留；本次仅新增2个实际研究/失败引用及其原文件路径，不新增验收。原全部目录计数快照保留。",
     "priorCatalogCountsAtNumbered15": {
       "catalogBefore": 117,
       "catalogAfter": 141,
@@ -19467,7 +19571,13 @@
       "newCatalogReferences": 42,
       "assetPathsAfter": 790
     },
-    "newLocatedAssetPathsBeforeNumbered24": 39
+    "newLocatedAssetPathsBeforeNumbered24": 39,
+    "priorCatalogCountsBeforeOfficialAndDisplay20261212": {
+      "catalogBefore": 117,
+      "catalogAfter": 160,
+      "newCatalogReferences": 43,
+      "assetPathsAfter": 803
+    }
   },
   "laterContinuation20261212": {
     "scope": "原80/452后续真实周期消费者及状态hint最小修复；不新签整条件",
@@ -19695,8 +19805,26 @@
     },
     {
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch24-20261212/audit.json",
-      "sha256": "136b140ecedec758fdca35a0949c0f8b491c6ea9bacda9b028b2ff925f348c1f",
+      "sha256": "da26155286bdd3c1283cd29f30091250c9321d416525237ce67e78245048ba57",
       "newConditionCount": 1
     }
-  ]
+  ],
+  "officialArchiveIncrement20261212": {
+    "businessSource": "70f1ec0aee29e283a39e1f1c539873f2fe62d088",
+    "businessResultSha256": "73a8fb752ff3f0adbe32ac8afddebd297a436e96d81bb744523e0791579d7573",
+    "businessGroups": 1,
+    "businessExitCode": 0,
+    "independentSource": "87d024167d6def281250f06f75fd86dac8ca05a0",
+    "independentGroups": 1,
+    "independentExitCode": 0,
+    "newDirectionalGroups": 8,
+    "newRetrospectiveCutoffs": 6,
+    "independentDifferences": 0,
+    "old84AuditRepeated": false,
+    "newAcceptedConditions": 0,
+    "historicalDecisionCertified": false,
+    "canTrade": false,
+    "canNotify": false,
+    "canTrain": false
+  }
 }
