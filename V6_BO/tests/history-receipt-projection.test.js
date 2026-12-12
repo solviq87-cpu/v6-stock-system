@@ -93,3 +93,39 @@ test('revisions, event cutoff, corrupt original and chain damage',async t=>{
  fs.appendFileSync(path.join(root,'000001.json'),'!');
  assert.throws(()=>readHistoryWindow(query));
 });
+test('late original fills an older hole, cannot replace a newer price or rewrite a prior cutoff',async t=>{
+ let tick=now;t.mock.method(Date,'now',()=>tick);
+ const root=temp(t),gap='2026-12-01';
+ const primary=await archiveHistoryReceipt({root,bytes:await receipt(now-1000,[from,to],11)});
+ const q={root,provider,symbol,from,to,asOf:now};
+ const first=readHistoryWindow(q);
+ tick++;
+ const repair=await archiveHistoryReceipt({root,bytes:await receipt(now-4000,[gap,to])});
+ assert.deepEqual(repair.changedDates,[gap]);
+ assert.deepEqual(readHistoryWindow(q),first);
+ const current=readHistoryWindow({...q,asOf:tick});
+ assert.equal(current.sessions.at(-1).bar.close,11);
+ assert.deepEqual(current.lineage.map(r=>r.archiveHash),[primary.archiveHash,repair.archiveHash,primary.archiveHash]);
+ await assert.rejects(archiveHistoryReceipt({root,bytes:await receipt(now-1000,[to])}),/同一时点/);
+ await assert.rejects(archiveHistoryReceipt({root,bytes:await receipt(now-5000,[from])}),/旧版/);
+});
+test('a master first available after the open cannot change the visible history fingerprint',()=>{
+ const original=inspectDailyHistory({...scope,bars:[row(from)]});
+ const hidden=master(from,to,{availableAt:'2026-12-12T09:00:00+08:00'});
+ const replay=inspectDailyHistory({...scope,bars:[row(from)],universeHistory:[hidden]});
+ assert.deepEqual(replay,original);
+ const known=inspectDailyHistory({...scope,bars:[row(from)],universeHistory:[master(from,to)]});
+ assert.notEqual(original.historyHash,known.historyHash);
+});
+test('two revisions in one millisecond remain individually addressable by verified prefix',async t=>{
+ t.mock.method(Date,'now',()=>now);
+ const root=temp(t),q={root,provider,symbol,from,to,asOf:now};
+ const first=await archiveHistoryReceipt({root,bytes:await receipt(now-4000)});
+ const before=readHistoryWindow(q);
+ const second=await archiveHistoryReceipt({root,bytes:await receipt(now-3000,[to],11)});
+ assert.equal(readHistoryWindow(q).seriesHead,second.archiveHash);
+ assert.deepEqual(readHistoryWindow({...q,seriesHead:first.archiveHash}),before);
+ for(const extra of [{asOf:now-1},{symbol:'600001'},{provider:'tencent'}]){
+  assert.throws(()=>readHistoryWindow({...q,seriesHead:second.archiveHash,...extra}),/不可见/);
+ }
+});

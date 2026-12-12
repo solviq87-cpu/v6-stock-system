@@ -39,3 +39,20 @@ test('15-second use clock is separate from dated breadth and per-board coverage'
  assert.equal(r.totals['北交所'].recent,0);assert.equal(r.datedBreadth.flat,2);
  assert.equal(r.gaps.length,4);assert.equal(r.funds,null);assert.equal(r.canNotify,false);
 });
+test('a batch joined to a verified earlier roster stays reproducible after a later roster change',t=>{
+ const {archiveFundBatch,readFundBatches}=require('../src/core/fund-batch-archive');
+ const rosterRoot=setup(t),root=path.join(rosterRoot,'funds'),eligible=['600000','920001'];
+ t.mock.method(Date,'now',()=>asOf+100);
+ const coverage={schemaVersion:1,provider:'eastmoney',startedAt:asOf-500,finishedAt:asOf,
+  status:'unavailable',requested:2,returned:0,observedMetricRows:0,completeTodayRows:0,originalTimeKnownRows:0,
+  currentUseCertified:false,batches:[{index:0,codes:eligible,attempts:1,returned:0,reasonCode:'SOURCE_RESTRICTED',
+   missingCodes:eligible,incompleteTodayCodes:[]}]};
+ const input={root,rosterRoot,eligible,coverage};
+ const result=archiveFundBatch(input);
+ assert.equal(result.total.N,5);assert.equal(result.total.A,2);assert.equal(result.byExchange.BSE.N,1);
+ assert.equal(result.datedRosterHash,sha(fs.readFileSync(path.join(rosterRoot,to,'roster.json'))));
+ assert.equal(readFundBatches({root,day:to,asOf}).status,'not-observed');
+ fs.writeFileSync(path.join(rosterRoot,to,'bse.gz'),'damaged');
+ assert.throws(()=>archiveFundBatch(input),/名册/);
+ assert.equal(readFundBatches({root,day:to,asOf:asOf+100}).rows[0].total.N,5);
+});

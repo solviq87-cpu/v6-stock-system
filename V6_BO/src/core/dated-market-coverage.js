@@ -72,4 +72,4 @@ function auditDatedMarket({root,asOf,quotes,funds}){
  return {status:'observed',scope,asOf,totals,gaps,datedBreadth:quoteCounts(roster,quotes,asOf).totals,
   funds:fundsReport?.total??null,marketWideCertified:false,...FLAGS};
 }
-module.exports={compareDatedRosters,auditDatedMarket};
+module.exports={datedRoster,compareDatedRosters,auditDatedMarket};

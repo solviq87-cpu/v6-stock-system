@@ -1,0 +1,103 @@
+{
+  "programs": {
+    "scripts/history-receipt-backfill.js": "3360aaf16e65a037363e0dafae4904fa30bd6341d18092a8c92cecfde599e6ff",
+    "src/strategy/history-receipt-backfill.js": "3a60b342d9670f77f373cbef34a3c8b50ab74a2bd2c4911af092265151f0b6bc",
+    "src/core/history-receipt-projection.js": "5abf210d5887f19d7673d50055d1586e042453d0b0b24982f381484a7a1d2531",
+    "src/core/data-archive-append.js": "11c4dc2961803b7f53834294dc4ab665f35a9573da81a92c003776387c9427d5",
+    "src/core/research-workspace-store.js": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63"
+  },
+  "leftoverStaging": 1,
+  "nlink": 2,
+  "scope": "isolated-process-clock-and-post-fsync-crash-injection",
+  "receiptHash": "042fd41c068be02d11110510239b1e507fc8385e65c13619867fb760dd490e5a",
+  "archive": "70e571423ee566077ef2fd28cf7de7efedc336ff94dba4898600bb463cd6d4eb",
+  "at": 1796983500000,
+  "runs": [
+    {
+      "offset": 0,
+      "mode": "run",
+      "exit": 0,
+      "signal": null,
+      "attempted": 0,
+      "failures": null,
+      "reservations": null,
+      "status": "cold-start-or-batch-cooldown",
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "offset": 900000,
+      "mode": "crash",
+      "exit": null,
+      "signal": "SIGKILL",
+      "attempted": 1,
+      "failures": 0,
+      "reservations": 1
+    },
+    {
+      "offset": 901000,
+      "mode": "check",
+      "exit": 0,
+      "signal": null,
+      "attempted": 1,
+      "failures": 0,
+      "reservations": 1,
+      "status": "pending",
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "offset": 961000,
+      "mode": "run",
+      "exit": 0,
+      "signal": null,
+      "attempted": 1,
+      "failures": 0,
+      "reservations": 1,
+      "status": "code-cooldown-or-empty",
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "offset": 1800000,
+      "mode": "run",
+      "exit": 0,
+      "signal": null,
+      "attempted": 2,
+      "failures": null,
+      "reservations": null,
+      "status": "archived",
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "offset": 1860000,
+      "mode": "run",
+      "exit": 0,
+      "signal": null,
+      "attempted": 2,
+      "failures": null,
+      "reservations": null,
+      "status": "idle",
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "offset": 1861000,
+      "mode": "check",
+      "exit": 0,
+      "signal": null,
+      "attempted": 2,
+      "failures": null,
+      "reservations": null,
+      "status": "projected",
+      "canTrade": false,
+      "canNotify": false
+    }
+  ],
+  "counts": {
+    "originals": 1,
+    "projections": 1
+  },
+  "continuousThrough": "2026-11-27"
+}
