@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "classification": "actual-cloud-storage-capacity-observation-not-synthetic-market-or-production-incident",
+  "action": "new duplicate worktree checkout",
+  "sourceHead": "09fe10b3dd27ee4723a3723db6fbebc15ac1e3ee",
+  "observedError": "No space left on device",
+  "failedCheckoutAutomaticallyRemovedByGit": true,
+  "freeBeforeDisplay": "233M",
+  "freeAfterDisplay": "538M",
+  "filesystemDisplaySize": "32G",
+  "inodeUseDisplay": "54%",
+  "recovery": [
+    "verified clean untracked-empty review head341b is ancestor of remote09fe; retired working copy only, branch/Git objects/remote code retained",
+    "verified clean review head28d is ancestor09fe; switched existing copy to after341 branch and moved directory, no full extra copy"
+  ],
+  "failedSamplesOrExperimentRawDeleted": false,
+  "runtimeF55Changed": false,
+  "runtimeProcessesObservedAlive": [
+    344980,
+    344994
+  ],
+  "newFees": 0,
+  "productionActions": 0,
+  "recording": "normalized observation of actual tool results; original stderr was not separately captured",
+  "notClaimed": [
+    "production disk cause",
+    "storage crash experiment",
+    "formal acceptance increment",
+    "permanent hosting guarantee"
+  ]
+}

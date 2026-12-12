@@ -1,0 +1,38 @@
+{
+  "sourceHead": "7517e5e107390b5f96440b87e6c2da0bc923d582",
+  "job": "150745469436",
+  "totalPassed": 15819,
+  "totalFailed": 0,
+  "rawPath": "/workspace/private-dtl/resume-20261212/numbered-acceptance/main-ci-7517-success-decoded.log",
+  "gzipPath": "/workspace/private-dtl/resume-20261212/numbered-acceptance/main-ci-7517-success-decoded.log.gz",
+  "gzipSha256": "4c1689b5df938da28d95fbbfd703b182507bd1f99f780a8670bdb24e3ed45bd0",
+  "lines": [
+    {
+      "rawLineNumber": 46870,
+      "line": "2026-12-12T18:29:14.4387935Z ok 7686 - L33 original five-window losses are indexed without changing the original T+1 denominator or inferring a prediction error"
+    },
+    {
+      "rawLineNumber": 46876,
+      "line": "2026-12-12T18:29:14.4391935Z ok 7687 - L33 missing original intermediate evidence persists in the journal and replays at the original cutoff after later completion"
+    },
+    {
+      "rawLineNumber": 90070,
+      "line": "2026-12-12T18:34:33.4345673Z ok 14865 - offensive and defensive regimes"
+    },
+    {
+      "rawLineNumber": 90118,
+      "line": "2026-12-12T18:34:33.4365334Z ok 14873 - future or missing knowledge"
+    },
+    {
+      "rawLineNumber": 90154,
+      "line": "2026-12-12T18:34:33.4379122Z ok 14879 - missing previous session cannot be called recovery"
+    }
+  ],
+  "newExecution": false,
+  "relatedBrowserReceiptOnly": {
+    "path": "/workspace/private-dtl/resume-20261212/numbered-acceptance/browser-ci-7517-success-decoded.log.gz",
+    "size": 18232,
+    "sha256": "5e1f7ce586d190267f8a51616963e0f54f4dcfcc49c29c2e500854e41df33309",
+    "scope": "仅保存同7517原browser日志身份，不以browser全绿代替本43原方法断言。"
+  }
+}

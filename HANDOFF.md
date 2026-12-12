@@ -3,8 +3,13 @@
 > 2026-12-12 DTL原80/452：#1053准确18ab全部25检查、主15807/15807及完整browser通过，正常merge9e25c463、树586cb699一致，正式14项175条件。后续独立验收批次5–10共66条至17项241条件；不改运行/策略/权限/正式UI，无生产部署，准确新头另走必要门禁。续接V6_BO/docs/validation/digital-twin-20261211/NUMBERED_ACCEPTANCE_20261212.md。
 
 <!-- CURRENT_CHECKPOINT_START -->
-2026-12-12 DTL原80/452：dev已合#1060/aa2c正式40/340，准确70479全31检查+smoke/主15819/browser成功，实际双parent与8539树一致。接续第27原64g独审结案候选41/341，新整64；全部452/旧340对象与unit100未识破失败保留。原40薄consumer及同archive-monitor显式opt-in已接、e0ac四版独审无阻断；真实PIT市值/量额联合cohort未到、capacity0，不签40a/部署。原Git源码guard仅身份一次通过，不启动monitor；f55不升级。62f真ordinary active阻风险交C/A，48b缺实际因子替换，不混移除/调权。入口V6_BO/docs/validation/digital-twin-20261211/NUMBERED_ACCEPTANCE_20261212.md、AGENTS/#168。后续准确新组合原完整门禁/合并另核，旧失败/入口保留，零费用/API零依赖，无正式策略权限/生产/实发/交易。
+2026-12-12 DTL价值收口：dev#1061/3665已合，正式41/80、341/452；准确09fe19检查+smoke/主15819/browser及实际父树吻合。完成率是工程/方法条件，不是市场有效率。原111余项A2/B69/C2/D14/E24保原字句/状态，26a新人工组不运行，43仅方法不新增签认；1052关闭未合但源/分支/失败保留。f55两个空轮询经原SIGTERM退出码0，74前缀保/新0，唯一agent7补存，原件私有服务读回；不读token、不动生产。恢复只合格新输入/实际目的按原入口，不盲启旧PID launcher。入口V6_BO/docs/validation/digital-twin-20261211/VALUE_CLOSEOUT_20261212.md、原NUMBERED_ACCEPTANCE及AGENTS/#168；交完成全系统体检与闭环修复线程C统一融合/发布，真实生产停DTL同窗未证。36h/62f C/A安全门禁不豁免，缺数不阻无关业务；零费用/OpenAI API零运行依赖，无正式策略/权限/实发/交易变更。本文收口文档准确门禁/合并另核。
 <!-- CURRENT_CHECKPOINT_END -->
+
+### 价值收口前当前入口原文（历史保留）
+
+2026-12-12 DTL原80/452：dev已合#1060/aa2c正式40/340，准确70479全31检查+smoke/主15819/browser成功，实际双parent与8539树一致。接续第27原64g独审结案候选41/341，新整64；全部452/旧340对象与unit100未识破失败保留。原40薄consumer及同archive-monitor显式opt-in已接、e0ac四版独审无阻断；真实PIT市值/量额联合cohort未到、capacity0，不签40a/部署。原Git源码guard仅身份一次通过，不启动monitor；f55不升级。62f真ordinary active阻风险交C/A，48b缺实际因子替换，不混移除/调权。入口V6_BO/docs/validation/digital-twin-20261211/NUMBERED_ACCEPTANCE_20261212.md、AGENTS/#168。后续准确新组合原完整门禁/合并另核，旧失败/入口保留，零费用/API零依赖，无正式策略权限/生产/实发/交易。
+
 
 ### 正式合1060前当前入口原文（历史保留）
 

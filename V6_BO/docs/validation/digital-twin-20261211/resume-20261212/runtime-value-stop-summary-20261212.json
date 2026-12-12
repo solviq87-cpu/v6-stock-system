@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "source": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+  "signal": "SIGTERM",
+  "observedExitStates": [
+    {
+      "exitStatus": 0,
+      "terminationSignal": 0,
+      "state": "Z"
+    },
+    {
+      "exitStatus": 0,
+      "terminationSignal": 0,
+      "state": "Z"
+    }
+  ],
+  "stoppedAtUtc": "2026-12-12T20:14:15.965576+00:00",
+  "stopReceiptSha256": "f4fb1303c3685582a7c796c5678a7fb69d2c7ff759fd5c6993df94535052c29a",
+  "oldWorkspacePrefixPreserved": 74,
+  "newWorkspaceEvents": 0,
+  "mutableFilesCopied": 5,
+  "uniqueAgentEvent7": {
+    "bytes": 1003,
+    "sha256": "878948b204c622d8a1602742a160b615141d4eb672bbb87713ba053ba5c1c79f"
+  },
+  "strongerSignalOrRestart": false,
+  "tokenOrEnvRead": false,
+  "newComputations": 0,
+  "productionOperations": 0,
+  "actualProductionContinuityObserved": false,
+  "privateArchive": {
+    "bytes": 12248,
+    "members": 12,
+    "sha256": "03b35a6d07f309ccbf0d38b5de1f26cf8d8711b1d226dfabca33680cefa00243",
+    "manifestSha256": "5318e1099766c2d8e98806c5e4cba7a60448203f2389b52ecd343f44c82164d8",
+    "serviceAccessHashBytesAndFullReadback": true,
+    "privateReferencesPublic": false,
+    "remoteUntarOrCrossHostRecoveryVerified": false
+  },
+  "resumeConditions": [
+    "qualified new lawful input or an explicit valuable research need",
+    "original fixed source/config/budgets/pending-compatible journal",
+    "original once/low-frequency owner-controlled entry, no blind old-PID launcher"
+  ]
+}

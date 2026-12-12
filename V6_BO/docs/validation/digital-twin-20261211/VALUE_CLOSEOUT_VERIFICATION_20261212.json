@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "scope": "documentation-and-preserved-evidence-identity-only-not-runtime-or-market-test",
+  "baselineDev": "3665e2471b7c8e8fa0be3d0c262f19324e754c58",
+  "originalItems": 80,
+  "originalConditions": 452,
+  "acceptedWhole": 41,
+  "acceptedConditions": 341,
+  "canonicalSha256": "784e9bfb7eea69aad8ff60b388c5e562aa5367eabdc28421469b99403e3d70b4",
+  "canonicalBytesUnchanged": true,
+  "remaining111IdsRequirementsAndStatesUnchanged": true,
+  "valueClasses": {
+    "A": 2,
+    "B": 69,
+    "C": 2,
+    "D": 14,
+    "E": 24
+  },
+  "referencedBindingsVerified": 39,
+  "criticalDocLinksMissing": 0,
+  "formalRuntimeSourceChanges": 0,
+  "newRuntimeOrTestFilesAdopted": 0,
+  "original26aGroupNotExecuted": true,
+  "newMarketOrStrategyComputations": 0,
+  "oldTestsRerun": false,
+  "productionObserved": false
+}

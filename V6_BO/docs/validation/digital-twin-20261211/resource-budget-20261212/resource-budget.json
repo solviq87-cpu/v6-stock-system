@@ -1,0 +1,403 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original DTL80 resource/value closeout documentation; no new project, module or acceptance increment",
+  "sourceDocumentBaseline": "e0ac419a30d4c1839c4272c3b51f486309c9e662",
+  "runtimeSource": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+  "actionsThisDocument": {
+    "businessRuns": 0,
+    "tests": 0,
+    "marketQueries": 0,
+    "processSignals": 0,
+    "runtimeChanges": 0,
+    "credentialBodiesRead": 0,
+    "newWorktrees": 0,
+    "productionActions": 0,
+    "newFees": 0
+  },
+  "runtimeConfiguration": {
+    "evidenceType": "existing-startup-metadata-and-frozen-code-not-new-proc-measurement",
+    "nice": 10,
+    "nodeOldSpaceMiB": 256,
+    "monitorPollMs": 300000,
+    "factorPollMs": 300000,
+    "modelEnabled": false,
+    "outboundDeniedAsRecorded": true,
+    "production": false,
+    "canTrade": false,
+    "canNotify": false,
+    "memoryLimitMeaning": "V8 old generation only, not total RSS or cgroup memory cap",
+    "cpuLimit": "nice10 is lower scheduling priority, not a hard CPU quota",
+    "wholeTickWallLimit": "no explicit overall wall timeout in these original two polling loops; experimental 15/30/55s budgets are not runtime caps"
+  },
+  "existingObservedFacts": {
+    "monitorNaturalSnapshot": {
+      "lastCheck": "2026-12-12T11:56:25.072Z",
+      "attempts": 3,
+      "successfulRuns": 1,
+      "runningAtSnapshot": false,
+      "consumerReused": true,
+      "knowledgeProcessed": 0,
+      "knowledgeReused": 4,
+      "scope": "2026-12-12T11:56:25.072Z saved snapshot, not current performance benchmark"
+    },
+    "factorLogPrefix": {
+      "completeRows": 101,
+      "needsData": 3,
+      "unchanged": 98,
+      "captureDaysAllZero": true,
+      "firstCheckTime": 1797075970641,
+      "lastCheckTime": 1797105984688,
+      "scope": "fixed known prefix only; no new real input/ready/completed research in this prefix, not an assertion about every future tick"
+    },
+    "diskRecovery": {
+      "beforeDisplay": "233M",
+      "afterDisplay": "538M",
+      "displayNotExactBytes": true,
+      "failedCheckoutAutoRemoved": true,
+      "onlyCleanReviewedDuplicateRetired": true,
+      "branchObjectsRemoteAndAllRawKept": true,
+      "f55Changed": false,
+      "sourceRecording": "normalized existing actual tool observation; raw stderr not independently captured"
+    },
+    "steadyCpuPercent": null,
+    "steadyRssPeak": null,
+    "perTickIoBytes": null,
+    "reasonNotMeasured": "No new performance sampling/tests allowed or performed"
+  },
+  "sourceBudgets": {
+    "historyPlan": {
+      "pausedAsRead": false,
+      "dailyLimitAsRead": 5,
+      "securitiesAsRead": 5,
+      "codeMaxDaily": 60,
+      "codeMaxTasks": 60,
+      "jobsPerTick": 1,
+      "minimumBatchMs": 60000,
+      "bootstrapDelayMs": 900000,
+      "failureDelayMs": 900000,
+      "maximumFailureDelayMs": 21600000,
+      "sameInputReservationMaximum": 3
+    },
+    "readBytes": {
+      "monitorInput": 31457280,
+      "monitorPlan": 1048576,
+      "singleObservedSourceModule": 1048576,
+      "observedSourceCorpusBytes": 16777216,
+      "observedSourceModuleCount": 1024,
+      "archivePayloadExplicitAllocationCap": 268435456,
+      "archiveNotRunInputBudget": true
+    },
+    "persistence": {
+      "workspaceEvents": 2000,
+      "workspaceEventBytes": 2097152,
+      "workspaceTotalBytes": 134217728,
+      "knowledgeRecords": 500,
+      "knowledgeWithdrawalLimit": 500,
+      "diagnosticFiles": 256,
+      "agentDirectoryEntries": 2000,
+      "policy": "backpressure/preserve history, never automatic deletion to make room"
+    },
+    "concurrency": {
+      "archiveMonitorInFlight": 1,
+      "sameMonitorKernelGuard": true,
+      "historyTickKernelGuard": true,
+      "factorAgentNextTimeoutAfterCompletion": true,
+      "factorAgentKernelGuard": true,
+      "knownExperimentalBudgetNotRuntime": "Old Node child limits and performance measurements apply only to their separately tagged synthetic studies"
+    },
+    "cache": "Complete chains/current pins/source observation plus raw input identities; unchanged avoids native recomputation but still hashes/reads and wakes timers. Restart replays original saved archive before trusting dedupe hint."
+  },
+  "stopAndResume": {
+    "monitor": "existing SIGTERM/SIGINT -> close: stop sole timer/server; drain inFlight even if server close rejects; release writer guard last",
+    "factor": "existing SIGTERM/SIGINT -> stop clears next timeout; started async run continues to settle and finally release original guard; no forced active work cancellation",
+    "planPause": "paused=true or dailyLimit=0 stops archive work but timer still wakes and independent factor loop remains; not equivalent to stopping both processes",
+    "fixedExitSecondsGuaranteed": false,
+    "resumeRequirements": [
+      "same frozen source/config and original budgets/journals/pending preserved",
+      "only original owner starts one writer after exact identity/checks",
+      "pending recovered without dispatching more work in the same recovery invocation",
+      "do not reset attempts/cold-start/history to force rerun",
+      "new lawful causal same-day inputs must pass original clocks; no retrospective late freeze",
+      "retain failures and old raw; do not unlink guard/legacy lock to force restart"
+    ],
+    "asOfActionStatus": "root actual graceful stop is separately recorded; both processes exited and pending parent reap. Earlier natural/per-prefix facts retained at their original cutoffs. No auto-resume authorized by this document."
+  },
+  "recommendationsNotImplementedHere": [
+    "Prefer original once/--once on qualified new evidence; pause empty watch loops with no lawful input. Do not add a new scheduler/watcher/host.",
+    "If watch is retained, keep original low frequency and source checks; do not raise polling rate or retune strategy gates.",
+    "Retire only clean, reviewed, remotely reachable duplicate working copies after identity checks; keep branch/objects/remote and every original/failed sample. Reuse existing checkout; do not create another full tree at low disk headroom.",
+    "Production priority is an owner/host constraint; nice10 alone is not a proved hard QoS reservation. No new paid resource."
+  ],
+  "independentAuditScope": {
+    "newBlockingAEngineeringDiscovered": false,
+    "existingUnprovedBoundary": [
+      "production-host CPU/RSS/QoS and real business dependency isolation are not certified by this Cloud document",
+      "Cloud lifetime/persistent-volume retention/cross-host restoration and long-term hosting must remain OPS/A facts, not free-forever promises"
+    ],
+    "notAnAdditionalProject": true
+  },
+  "sources": [
+    {
+      "kind": "public-frozen-source",
+      "commit": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
+      "bytes": 37573,
+      "sha256": "c6d676b58d3d17ac12c71f5be05b936c2cb2f7fc29afe3b32985e4510f63b6c5",
+      "gitBlob": "baf6b3a12ba45e365fd88ede274fb498f5f9abd2"
+    },
+    {
+      "kind": "public-frozen-source",
+      "commit": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+      "path": "V6_BO/src/core/continuous-research-ops.js",
+      "bytes": 16199,
+      "sha256": "8cfda56fcb82840b7fb2fea20cd7caf070010df9833946a5aae396d790990d56",
+      "gitBlob": "a1a94e3bc918bed1c3c1bfe32911a9fe0981dd63"
+    },
+    {
+      "kind": "public-frozen-source",
+      "commit": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+      "path": "V6_BO/src/core/native-strategy-experiment.js",
+      "bytes": 20617,
+      "sha256": "014689fd25beb1c3a309cef636e12fffb8204fa5e0db368a979ce04d74de7ec1",
+      "gitBlob": "682d1322b07bd4ccfc87b58d8b5c01a9e0db2543"
+    },
+    {
+      "kind": "public-frozen-source",
+      "commit": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+      "path": "V6_BO/src/core/integrated-run-bundle.js",
+      "bytes": 6999,
+      "sha256": "4571f3a8d112a7ec00fed9e3b0d72f78002387cfdad19f4610df76b4d8c00e83",
+      "gitBlob": "59914f71d502ea16381562ad222aac7058134253"
+    },
+    {
+      "kind": "public-frozen-source",
+      "commit": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+      "path": "V6_BO/src/core/research-workspace-store.js",
+      "bytes": 15996,
+      "sha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63",
+      "gitBlob": "ac4d17cae448b89de364630c84bd6650e9a579c8"
+    },
+    {
+      "kind": "public-frozen-source",
+      "commit": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+      "path": "V6_BO/src/core/research-knowledge-index.js",
+      "bytes": 16961,
+      "sha256": "00368817ec14699fd72cb2a4cd9e0726248f49f91c5c2767491deb17a49be540",
+      "gitBlob": "bfe144a49fe77533ad50fb142aa5b69ba8f0f1f3"
+    },
+    {
+      "kind": "public-frozen-source",
+      "commit": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+      "path": "V6_BO/src/strategy/history-backfill-budget.js",
+      "bytes": 9117,
+      "sha256": "941c65451827a73af199c6d83ad23bf4038021e5415c7e298a7840dd436d67e5",
+      "gitBlob": "214d4fe8ef27c3e936d892b8f35f3ae8fe0e0cd9"
+    },
+    {
+      "kind": "public-frozen-source",
+      "commit": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+      "path": "V6_BO/src/strategy/history-receipt-backfill.js",
+      "bytes": 12869,
+      "sha256": "3a60b342d9670f77f373cbef34a3c8b50ab74a2bd2c4911af092265151f0b6bc",
+      "gitBlob": "77403398d9334da83f2c8ddaf7330ed7da3a9798"
+    },
+    {
+      "kind": "public-frozen-source",
+      "commit": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+      "path": "V6_BO/scripts/factor-research-agent.js",
+      "bytes": 3463,
+      "sha256": "160a389bcfb94ed22d1a9850b5895d71ee8e3c84aa6ce48da39b1ae97bb39111",
+      "gitBlob": "c4eeabe7f1316fd803f0001ff3e15f215b7aced8"
+    },
+    {
+      "kind": "public-frozen-source",
+      "commit": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+      "path": "V6_BO/src/core/factor-research-agent.js",
+      "bytes": 24490,
+      "sha256": "8e8dcccf895513662019c704a7e8a3be1c2dadca5b07206fe5acf32681b151fc",
+      "gitBlob": "c1de697c05aa3069795b4c8bf6bb470bed77e547"
+    },
+    {
+      "kind": "public-frozen-source",
+      "commit": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+      "path": "V6_BO/src/core/factor-daily-research-cycle.js",
+      "bytes": 11779,
+      "sha256": "9611578c9dcb385592e086556a27daa4c688f4b81327b47d653a529e8d536fe2",
+      "gitBlob": "ccdfe8b5fe2eec1c3e294b5eb4a3517112494813"
+    },
+    {
+      "kind": "public-frozen-source",
+      "commit": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+      "path": "V6_BO/scripts/factor-eod-capture.js",
+      "bytes": 6576,
+      "sha256": "10c23d5bfa48f93af04f139468391278af01e55b1ab7f577e3b371e22f1f52eb",
+      "gitBlob": "c3a0c245913c399c5ab5a567103cb293c83b15ec"
+    },
+    {
+      "kind": "public-frozen-source",
+      "commit": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "bytes": 1753,
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73",
+      "gitBlob": "23f58e9cf65152619a8a9809e410e19453ce7f09"
+    },
+    {
+      "kind": "private-existing-metadata-only-not-copied",
+      "relativeToPrivateResume": "reviewed-learning-live/processes.json",
+      "bytes": 1465,
+      "sha256": "be69eaea06f96fbae242001e91715bb6e61a777f630843fa0e76a09c179fbb55"
+    },
+    {
+      "kind": "private-existing-metadata-only-not-copied",
+      "relativeToPrivateResume": "reviewed-learning-live/readback-initial.json",
+      "bytes": 47740,
+      "sha256": "e7610623d4811122e600413888840ce0a03bac3800822988d6d3dc71917bee9c"
+    },
+    {
+      "kind": "private-existing-metadata-only-not-copied",
+      "relativeToPrivateResume": "reviewed-learning-live/readback-natural.json",
+      "bytes": 68365,
+      "sha256": "c6ad10758b841c6244db6bd6335c21fb5e9b1829ff65d348b769e649629617a7"
+    },
+    {
+      "kind": "private-existing-metadata-only-not-copied",
+      "relativeToPrivateResume": "monitor-later-check.json",
+      "bytes": 186,
+      "sha256": "fb87d909c24b0ce719bb39b999e47bf9c53d0d5727d7260a091fc0450bf61bfa"
+    },
+    {
+      "kind": "private-existing-metadata-only-not-copied",
+      "relativeToPrivateResume": "future-learning/agent.json",
+      "bytes": 1154,
+      "sha256": "ec13877a751e8c0ae6f462dd3dc171cabdc2dfe2f8e485d5d5b277ac94d9a9dc"
+    },
+    {
+      "kind": "public-normalized-actual-tool-observation-not-raw-stderr",
+      "commit": "280ada14",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/cloud-storage-headroom-20261212.json",
+      "bytes": 1212,
+      "sha256": "e76717776ecd0b916a79870ae78700e855c41151b60e90eced3e45fb324f4aa6"
+    },
+    {
+      "kind": "private-active-log-known-prefix-read-only-no-body-copied",
+      "relativeToPrivateResume": "reviewed-learning-live/factor.stdout.log",
+      "prefixBytes": 35977,
+      "prefixSha256": "0f5261862f4e54afaff9b0efa3399a0cb545b24f0eca70573c17c61ca4a2cf6f",
+      "completeJsonRows": 101,
+      "wholeLogMayAppend": true,
+      "notRuntimeContinuousByteCertification": true
+    },
+    {
+      "kind": "private-existing-plan-metadata-only-not-copied",
+      "relativeToPrivateResume": "calendar500/runtime/plan.json",
+      "bytes": 452,
+      "sha256": "9cdb41828991b9c6171426c991d90d75d16df7c730cbc5571b489277ff2e98b4"
+    },
+    {
+      "kind": "private-owner-actual-stop-metadata-only-not-copied",
+      "relativeToPrivateResume": "value-closeout-runtime-stop-20261212/before-identities.json",
+      "bytes": 10995,
+      "sha256": "cacf2c96733aae328f2b90ecc3b1cc643b1aeaa90d8c7385e6aa5aab27171267"
+    },
+    {
+      "kind": "private-owner-actual-stop-metadata-only-not-copied",
+      "relativeToPrivateResume": "value-closeout-runtime-stop-20261212/after-identities.json",
+      "bytes": 10955,
+      "sha256": "e7be3d5a1a17ba6d7fb0d58b767f6fc9561069c3207cd861c3f7bdb84a52c132"
+    },
+    {
+      "kind": "private-owner-actual-stop-metadata-only-not-copied",
+      "relativeToPrivateResume": "value-closeout-runtime-stop-20261212/stop-receipt.json",
+      "bytes": 1041,
+      "sha256": "f4fb1303c3685582a7c796c5678a7fb69d2c7ff759fd5c6993df94535052c29a"
+    },
+    {
+      "kind": "private-existing-archive-manifest-only-no-old-event-body-read-or-repack",
+      "relativePrivateDirectory": "resume-20261212-delta-corrected-preserved/archive-manifest.json",
+      "bytes": 37638,
+      "sha256": "46b7755c5d1197c214e834e9f918b7ed54530233ae583c18978c63295b667c23"
+    },
+    {
+      "kind": "private-owner-post-stop-preservation-metadata-no-second-stop-or-experiment",
+      "relativeToPrivateResume": "value-closeout-runtime-stop-20261212/preservation-supplement-event7.json",
+      "bytes": 646,
+      "sha256": "a9e607f8f1362527e9e9ff38c08881f2a1778608a6fdf3f8f39e541a10d31304"
+    }
+  ],
+  "actualOwnerStop": {
+    "source": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+    "signal": "SIGTERM",
+    "processCount": 2,
+    "finalStates": [
+      "Z",
+      "Z"
+    ],
+    "stateMeaning": "exited with Linux waitstatus0, pending parent reap; not active processes",
+    "allLinuxWaitStatusZero": true,
+    "allExitStatusZero": true,
+    "allTerminationSignalZero": true,
+    "strongerSignalSent": false,
+    "newWorkspaceEvents": 0,
+    "oldWorkspacePrefixPreserved": 74,
+    "mutableBodiesCopied": 5,
+    "agentImmutableEventBodiesCopied": false,
+    "tokenOrEnvRead": false,
+    "productionOperations": 0,
+    "restartedOrRecomputed": false,
+    "newFees": 0,
+    "stoppedAtNs": "1797106455965575779",
+    "scopeLimit": "isolated DTL stopped; no actual production before/after observation is claimed",
+    "performedBy": "root original owner; this documentation agent sent no signals",
+    "laterPreservationSupplement": {
+      "sha256": "a9e607f8f1362527e9e9ff38c08881f2a1778608a6fdf3f8f39e541a10d31304",
+      "classification": "post-stop-preservation-supplement-not-a-second-stop-or-experiment",
+      "originalStopReceiptUnchanged": true,
+      "uniqueEvent7Bytes": 1003,
+      "uniqueEvent7Sha256": "878948b204c622d8a1602742a160b615141d4eb672bbb87713ba053ba5c1c79f",
+      "source": "owner supplement confirms original bytes match stop after-identities; event body not copied into this public document",
+      "oldSixAgentBodiesDuplicated": false,
+      "old74WorkspaceBodiesDuplicated": false
+    }
+  },
+  "old74ArchiveCoverage": {
+    "archiveBasename": "fayo-dtl-runtime74-reviewed-learning-delta-exact-ci-lf-20261212.tar.gz",
+    "bytes": 5772436,
+    "sha256": "21aacfd9a45c88bb67f74bf106de86535197ab79505e051b698d7424b5ccd44c",
+    "members": 120,
+    "manifestSha256": "46b7755c5d1197c214e834e9f918b7ed54530233ae583c18978c63295b667c23",
+    "workspace": {
+      "includedDirectly": "000049..000074:26 events",
+      "unchangedReferences": "000001..000048:48 events require named prior archives",
+      "complete74IsDependencyUnionNotSingleTarSelfContained": true
+    },
+    "agent": {
+      "includedDirectly": [
+        "event-00000004-3388ed0f9e09.json",
+        "event-00000005-fd583f430e60.json",
+        "event-00000006-89896da73a74.json"
+      ],
+      "unchangedReferences": [
+        "event-00000001-a4ee567019e2.json",
+        "event-00000002-53dc8c75fe34.json",
+        "event-00000003-5c6badcf82a9.json"
+      ],
+      "event7NotInThisManifestOrUnchangedReferences": "event-00000007-b593586c06f3.json",
+      "neededAction": "Completed by original owner after this manifest audit: preserve only unique event7 original bytes1003/SHA878948b2... in new stop checkpoint; old120 manifest unchanged. No second stop/experiment."
+    },
+    "priorDependencies": [
+      {
+        "archive": "fayo-dtl-actual-five-knowledge-and-clean-runtime-20261212.tar.gz",
+        "bytes": 4377795,
+        "sha256": "11b516076135a63b35fa03f105ae809dcc819f4b75c837120956ef2827ebb940",
+        "manifestSha256": "f06be5a16118780377332f1ad88524217104962d653abf95af1285b1adcdb10d"
+      },
+      {
+        "archive": "fayo-dtl-ci-recovery-and-next-process-resume-20261212.tar.gz",
+        "bytes": 1393876,
+        "sha256": "5cb858d63f1d72bffa0646e450466b5ad455404c7533850e263e277943c96602",
+        "manifestSha256": "ad8004e7269a263c076ac3b4eed150ea398f3bf786f0c3db831f391ebeaa10e4"
+      }
+    ],
+    "bodiesDownloadedOrRepackedByThisDocument": false
+  }
+}

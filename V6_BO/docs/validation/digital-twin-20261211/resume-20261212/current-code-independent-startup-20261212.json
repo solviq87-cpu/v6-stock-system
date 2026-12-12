@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "source": "09fe10b3dd27ee4723a3723db6fbebc15ac1e3ee",
+  "run": 49018638071,
+  "job": 150774965010,
+  "decodedBytes": 6763210,
+  "decodedSha256": "5fc003d3ab52790976b926921c3dc1020e52abfec8dc872cacf0388181e4354b",
+  "actualPassedLines": [
+    {
+      "rawLine": 58084,
+      "text": "2026-12-12T19:58:29.5288772Z ok 9545 - B35 original normal boot remains usable across optional SDK absence, failure and pending response"
+    },
+    {
+      "rawLine": 45154,
+      "text": "2026-12-12T19:56:54.8400487Z ok 7400 - optional research pause is shared across real workers, not the risk lane"
+    }
+  ],
+  "scope": "继承准确当前代码必要CI的真实隔离后台启动和worker控制；无新重复启动实验",
+  "realProductionStopBeforeAfterObserved": false
+}
