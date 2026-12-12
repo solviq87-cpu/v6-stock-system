@@ -7,7 +7,7 @@ const crypto=require('node:crypto');
 const http=require('node:http');
 const {makeBundle,verifyBundle}=require('./integrated-run-bundle');
 const {sourceObservation}=require('./native-strategy-experiment');
-const {readBoundedEvidenceBytes}=require('./bounded-evidence-json');
+const {readBoundedEvidenceBytes,readBoundedJson}=require('./bounded-evidence-json');
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 const safe=(a,b)=>{const x=Buffer.from(String(a||'')),y=Buffer.from(String(b||''));return x.length===y.length&&crypto.timingSafeEqual(x,y);};
 function safeRegular(file){
@@ -56,7 +56,9 @@ function makeOperations({historyPath,outputRoot,snapshotsPath,evidencePath,pytho
  let running=false,lastFingerprint=null,lastSuccess=null,lastCheck=null,lastError=null,lastSummary=null,attempts=0,successfulRuns=0,waitingForInputs=[];
  const statusFile=path.join(inputs.outputRoot,'operations-status.json');
  if(fs.existsSync(statusFile)){
-  try{const prior=JSON.parse(fs.readFileSync(safeRegular(statusFile),'utf8'));
+  // A discarded hint must not allocate without a limit or silently repair
+  // invalid UTF-8. Keep the shared default ceiling; archive budgets are separate.
+  try{const prior=readBoundedJson(safeRegular(statusFile),{maxBytes:64*1024*1024});
    if(prior.schemaVersion===1&&prior.mode==='offline-continuous-research'&&prior.canTrade===false){
     // Prior file is only a hint, never evidence of success until archive replay succeeds.
     if(prior.lastSummary?.runId&&/^[a-f0-9]{24}$/.test(prior.lastSummary.runId)){
