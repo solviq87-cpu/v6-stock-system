@@ -71,12 +71,12 @@ export function renderEvolution(ctx){
  const sealed=createSealedResearchCatalogue(ctx,{getScope:()=>({symbol:symbol.value.trim(),asOf:at.value?Date.parse(at.value+'+08:00'):Date.now()})});
  const search=h('input',{type:'search',maxlength:120,placeholder:'代码、名称或风险原因','aria-label':'候选搜索'}),state=select(Object.entries(label).filter(([k])=>['all','selected','observe','upgraded','downgraded','rejected','reentered','invalidated','unknown'].includes(k)),'all'),group=select([['all','全部分组']],'all');
  state.setAttribute('aria-label','生命周期状态');group.setAttribute('aria-label','自选分组');horizon.setAttribute('aria-label','观察窗口');
- let data=null,draft=defaults(),revision=0,epoch=0,dirty=false,loaded=false,saving=false,pending=null,diagnostics=null;
+ let data=null,draft=defaults(),revision=0,epoch=0,dirty=false,loaded=false,saving=false,pending=null,diagnostics=null,draftTurn=0,layoutReceiptTurn=0;
  if(memory.evolution){draft={...defaults(),...memory.evolution.draft};revision=memory.evolution.revision||0;dirty=memory.evolution.dirty===true;symbol.value=memory.evolution.symbol||symbol.value;at.value=memory.evolution.at||'';horizon.value=memory.evolution.horizon||'5';}
  const linked=ctx.researchLink?.target==='lab/evolution'?ctx.researchLink:null;
  if(linked){symbol.value=linked.code;at.value=researchCutoffInput(linked);}
  const current=turn=>turn===epoch&&!ctx.signal?.aborted&&ctx.canEdit;
- function changed(){dirty=true;pending=null;status.textContent='布局已修改，点击“保存双端布局”同步。';}
+ function changed(){draftTurn++;dirty=true;pending=null;status.textContent='布局已修改，点击“保存双端布局”同步。';}
  function query(){
   const q=new URLSearchParams(),code=symbol.value.trim();if(code&&!/^\d{6}$/.test(code))throw Error('请输入六位证券代码。');if(code)q.set('symbol',code);
   if(at.value){const value=Date.parse(at.value+'+08:00');if(!Number.isSafeInteger(value)||value>Date.now())throw Error('历史时点必须是已经发生的北京时间。');q.set('asOf',String(value));}
@@ -93,7 +93,7 @@ export function renderEvolution(ctx){
   group.replaceChildren(...[['all','全部分组'],...draft.groups.map(g=>[g.id,g.name])].map(([id,name])=>h('option',{value:id},name)));group.value=draft.activeGroup;
   root.dataset.density=draft.density;
  }
- async function load({saved=false}={}){
+ async function load({saved=false,restoreTurn=draftTurn,receiptTurn=layoutReceiptTurn}={}){
   published.refresh();sealed.refresh();
   const turn=++epoch;status.textContent='读取截至所选时点的研究证据…';reload.disabled=true;
   try{
@@ -104,28 +104,54 @@ export function renderEvolution(ctx){
    if(Object.hasOwn(data,'publishedResearch'))published.replace(data.publishedResearch);
    // The original archive chooses the initial symbol. Read that explicit
    // symbol once more so the server can attach its existing live quote.
-   if(!requested.has('symbol')&&/^\d{6}$/.test(data.code||'')){symbol.value=data.code;return await load({saved});}
-   if((!loaded&&!memory.evolution)||saved){draft={...defaults(),...data.workflow.preferences.value};revision=data.workflow.preferences.revision;if(!revision)draft.expanded=['workflow','market','lifecycle'];dirty=false;pending=null;}
-   applyControls();if(!symbol.value)symbol.value=data.code||draft.selectedCode;
+   if(!requested.has('symbol')&&/^\d{6}$/.test(data.code||'')){symbol.value=data.code;return await load({saved,restoreTurn,receiptTurn});}
+   let retainedRestore=false,staleRestore=false;
+   if((!loaded&&!memory.evolution)||saved){
+    const preferences=data.workflow.preferences;
+    staleRestore=saved&&(receiptTurn!==layoutReceiptTurn||preferences.revision<revision);
+    retainedRestore=saved&&(staleRestore||restoreTurn!==draftTurn);
+    if(retainedRestore){draft=capture();if(restoreTurn!==draftTurn)dirty=true;}
+    else{draft={...defaults(),...preferences.value};if(!preferences.revision)draft.expanded=['workflow','market','lifecycle'];dirty=false;pending=null;}
+    revision=Math.max(revision,preferences.revision);
+   }
+   if(!retainedRestore)applyControls();if(!symbol.value)symbol.value=data.code||draft.selectedCode;
    const formDraft=[...settings.querySelectorAll('input:not([type=checkbox]):not([type=radio])')].map((el,index)=>({index,value:el.value,focused:el===document.activeElement}));
-   loaded=true;renderSettings();render();
+   loaded=true;if(!retainedRestore)renderSettings();render();
    const fields=[...settings.querySelectorAll('input:not([type=checkbox]):not([type=radio])')];
    for(const saved of formDraft){const el=fields[saved.index];if(el){el.value=saved.value;if(saved.focused)el.focus({preventScroll:true});}}
-   status.textContent=(dirty?'证据已刷新，未保存的布局仍保留。':'已读取 · 布局版本 '+revision)+' · 研究证券 '+(data.code||'未选择')+' · 证据时点 '+dateTime(data.asOf);
-   exportButton.disabled=save.disabled=diagnosticButton.disabled=false;
-   if(saved||!memory.evolution)requestAnimationFrame(()=>{if(current(turn))window.scrollTo({top:draft.scrollTop,behavior:'instant'});});
+   status.textContent=(retainedRestore?(staleRestore?'较早恢复回执未覆盖当前布局 · 本页版本 '+revision:'恢复等待期间的新修改仍未保存，请再次保存。'):(dirty?'证据已刷新，未保存的布局仍保留。':'已读取 · 布局版本 '+revision))+' · 研究证券 '+(data.code||'未选择')+' · 证据时点 '+dateTime(data.asOf);
+   exportButton.disabled=diagnosticButton.disabled=false;save.disabled=saving||!ctx.canEdit;
+   if(!retainedRestore&&(saved||!memory.evolution))requestAnimationFrame(()=>{if(current(turn))window.scrollTo({top:draft.scrollTop,behavior:'instant'});});
   }catch(error){if(current(turn)){status.textContent=(error.message||'读取失败，已有输入保留。')+(data?' · 保留原报告 '+data.code+' · 截点 '+dateTime(data.asOf):'');if(!data)panels.replaceChildren(empty('研究档案暂不可用','可稍后重新读取；当前输入仍保留。'));}}
   finally{if(current(turn))reload.disabled=false;}
  }
  async function saveLayout(){
-  if(saving||!loaded)return;saving=true;save.disabled=true;
+  if(saving||!loaded||!ctx.canEdit||ctx.signal?.aborted)return;saving=true;save.disabled=true;
   try{
-   const value=capture(),key=JSON.stringify({value,expectedRevision:revision});if(!pending||pending.key!==key)pending={key,requestId:'evolution_'+crypto.randomUUID().replaceAll('-','')};
+   const value=capture(),turn=draftTurn,key=JSON.stringify({value,expectedRevision:revision});if(!pending||pending.key!==key)pending={key,requestId:'evolution_'+crypto.randomUUID().replaceAll('-','')};
    const r=await ctx.api('/api/research/evolution',{method:'POST',body:{action:'preferences',requestId:pending.requestId,expectedRevision:revision,value},signal:ctx.signal});
-   if(ctx.signal?.aborted)return;if(!r.ok)throw Error(r.error||'保存未完成。');
-   revision=r.result.revision;draft=r.result.value;dirty=false;pending=null;applyControls();renderSettings();render();status.textContent='双端布局已保存 · 版本 '+revision+' · 刷新或从其他设备登录后可恢复。';
+   if(ctx.signal?.aborted||!ctx.canEdit)return;if(!r.ok)throw Error(r.error||'保存未完成。');
+   // The receipt confirms the submitted snapshot, not edits made while it was pending.
+   // Browser focus/reflow may move the viewport without editing layout content.
+   const latest=capture(),moved=latest.scrollTop!==value.scrollTop,
+    newer=turn!==draftTurn||JSON.stringify({...latest,scrollTop:value.scrollTop})!==JSON.stringify(value);
+   const inputs=[...settings.querySelectorAll('input:not([type=checkbox]):not([type=radio])')].map(el=>({label:el.getAttribute('aria-label'),value:el.value,focused:el===document.activeElement,start:el.selectionStart,end:el.selectionEnd}));
+   const confirmedRevision=r.result.revision;layoutReceiptTurn++;
+   revision=Math.max(revision,confirmedRevision);draft=newer?latest:{...r.result.value,scrollTop:latest.scrollTop};dirty=newer;pending=null;
+   // Live edits already own the DOM, including select/checkbox focus.
+   if(!newer){
+    applyControls();renderSettings();render();
+    for(const saved of inputs){
+     const el=[...settings.querySelectorAll('input')].find(input=>input.getAttribute('aria-label')===saved.label);
+     if(el){el.value=saved.value;if(saved.focused){el.focus({preventScroll:true});if(saved.start!==null)el.setSelectionRange(saved.start,saved.end);}}
+    }
+   }
+   status.textContent=newer?'提交的布局快照已保存 · 版本 '+confirmedRevision+'；在途新修改仍未保存，请再次保存。':'双端布局已保存 · 版本 '+confirmedRevision+' · 刷新或从其他设备登录后可恢复。';
+   if(confirmedRevision<revision)status.textContent+=' 本页已知版本 '+revision+'，较早回执未降低版本。';
+   if(moved)status.textContent+=' 滚动位置保存的是提交快照；当前页面位置仍保留在本机。';
+   if(inputs.some(input=>input.value))status.textContent+=' 分组或模板输入仍保留，添加后可保存。';
   }catch(error){if(!ctx.signal?.aborted)status.textContent=(error.message||'保存未完成。')+' 当前输入仍保留；版本冲突时可点击“恢复已保存布局”。';}
-  finally{saving=false;if(!ctx.signal?.aborted)save.disabled=!loaded;}
+  finally{saving=false;if(!ctx.signal?.aborted)save.disabled=!loaded||!ctx.canEdit;}
  }
  const reload=button('刷新证据',()=>load(),'primary'),save=button('保存双端布局',saveLayout),restore=button('恢复已保存布局',()=>load({saved:true}));save.disabled=true;
  const exportButton=button('导出私有报告',async()=>{
