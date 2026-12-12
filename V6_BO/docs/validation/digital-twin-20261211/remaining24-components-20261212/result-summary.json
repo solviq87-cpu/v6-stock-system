@@ -1,0 +1,507 @@
+{
+  "schemaVersion": 1,
+  "originalConditionIds": [
+    "24.a",
+    "24.c",
+    "24.d",
+    "24.f",
+    "24.h",
+    "24.j"
+  ],
+  "classification": "artificial-isolated-original-components-not-production-wiring",
+  "sourceBase": "596b33a71344362908611733ed8634724cfdefce",
+  "actualSourceHead": "e5a134ed6893e7f34cbd5129fa9829278eaf65a4",
+  "businessExitCode": 1,
+  "effectiveExitCode": 1,
+  "sourceUnchanged": true,
+  "state": "partial-no-claimed-full-overlap",
+  "wholeGroupPassed": false,
+  "plannedExtraControlFailed": "server /hold accepted callback must precede background actual exit; actual callback was later",
+  "rawFullSameWindowBoolean": true,
+  "rawFullSameWindowBooleanScope": "point exists with strategy pending after child exit; it does NOT include the separate before-exit hold requirement",
+  "rawOverlap": {
+    "atNs": "126653072831458",
+    "sourceUnavailable": true,
+    "fundsUnavailable": true,
+    "originalTtlExpiredAndRejected": true,
+    "actualStrategyBacklogAtAlarm": true,
+    "actualBackgroundCrashBeforeAlarm": true,
+    "actualHealthSinkReceived": true,
+    "backgroundOriginalRequestActuallyAccepted": false,
+    "fullSameWindow": true
+  },
+  "conditionsAcceptanceStatus": "not-registered-pending-independent-own-condition-review",
+  "namespace": {
+    "interfaces": [
+      "lo"
+    ],
+    "loUp": true,
+    "ipv4Routes": [],
+    "externalNegativeControl": {
+      "reservedDocumentationAddress": "198.51.100.1",
+      "port": 9,
+      "errno": 101,
+      "expected": "ENETUNREACH"
+    },
+    "noHostNetnsMutation": true
+  },
+  "sourceFailure": {
+    "mode": "unavailable",
+    "stale": true,
+    "attempts": [
+      {
+        "id": "source0",
+        "attempt": 1,
+        "ok": false,
+        "status": "adapter-unavailable",
+        "attemptedAt": 1793845800001,
+        "finishedAt": 1793845800001
+      },
+      {
+        "id": "source1",
+        "attempt": 1,
+        "ok": false,
+        "status": "adapter-unavailable",
+        "attemptedAt": 1793845800001,
+        "finishedAt": 1793845800001
+      }
+    ],
+    "atNs": "126652598229918",
+    "originalTtlMs": 86400000,
+    "virtualElapsedMs": 86400001,
+    "cacheUnchanged": true
+  },
+  "funds": {
+    "code": "FUNDS_SOURCE_UNAVAILABLE",
+    "coverage": {
+      "schemaVersion": 1,
+      "provider": "eastmoney",
+      "startedAt": 1793845800001,
+      "finishedAt": 1793845800001,
+      "status": "unavailable",
+      "requested": 2,
+      "returned": 0,
+      "observedMetricRows": 0,
+      "completeTodayRows": 0,
+      "originalTimeKnownRows": 0,
+      "currentUseCertified": false,
+      "batches": [
+        {
+          "index": 0,
+          "codes": [
+            "600000",
+            "600001"
+          ],
+          "attempts": 1,
+          "reasonCode": "NO_USABLE_ROWS",
+          "returned": 0,
+          "missingCodes": [
+            "600000",
+            "600001"
+          ],
+          "incompleteTodayCodes": []
+        }
+      ]
+    },
+    "audit": {
+      "asOf": 1793845800001,
+      "total": {
+        "N": 2,
+        "E": 2,
+        "P": 2,
+        "A": 2,
+        "R": 0,
+        "V": 0,
+        "T": 0,
+        "zeroEstimates": 0
+      },
+      "byExchange": {
+        "SSE": {
+          "N": 2,
+          "E": 2,
+          "P": 2,
+          "A": 2,
+          "R": 0,
+          "V": 0,
+          "T": 0,
+          "zeroEstimates": 0
+        },
+        "SZSE": {
+          "N": 0,
+          "E": 0,
+          "P": 0,
+          "A": 0,
+          "R": 0,
+          "V": 0,
+          "T": 0,
+          "zeroEstimates": 0
+        },
+        "BSE": {
+          "N": 0,
+          "E": 0,
+          "P": 0,
+          "A": 0,
+          "R": 0,
+          "V": 0,
+          "T": 0,
+          "zeroEstimates": 0
+        }
+      },
+      "details": [
+        {
+          "code": "600000",
+          "exchange": "SSE",
+          "valid": false,
+          "timely": false,
+          "reason": "not-returned",
+          "zero": false,
+          "batchReason": "NO_USABLE_ROWS"
+        },
+        {
+          "code": "600001",
+          "exchange": "SSE",
+          "valid": false,
+          "timely": false,
+          "reason": "not-returned",
+          "zero": false,
+          "batchReason": "NO_USABLE_ROWS"
+        }
+      ],
+      "method": "vendor-order-size-estimate",
+      "validPerAttempt": 0,
+      "validPerEligible": 0,
+      "currentUseCertified": false,
+      "canTrade": false,
+      "canNotify": false,
+      "impact": [
+        {
+          "id": "dtl24-required-funds-method",
+          "required": true,
+          "eligible": 2,
+          "validEstimates": 0,
+          "timelyEstimates": 0,
+          "requiredUnknown": 2,
+          "optionalUnknown": 0
+        }
+      ]
+    }
+  },
+  "actualEvaluator": {
+    "prepareCalls": 64,
+    "runCalls": 64
+  },
+  "originalQueue": {
+    "evaluated": 64,
+    "finalPending": 0,
+    "finished": true,
+    "stats": {
+      "queued": 0,
+      "dropped": 0,
+      "retried": 0,
+      "guarded": 0,
+      "callbackErrors": 0,
+      "running": false
+    }
+  },
+  "backgroundActualExit": {
+    "event": "background-actual-exit",
+    "atNs": "126652973465122",
+    "code": null,
+    "signal": "SIGKILL",
+    "pendingAtExit": 54,
+    "evaluatedAtExit": 10
+  },
+  "queuePublicationStartNs": "126652825765651",
+  "queueFirstPendingZero": {
+    "event": "original-queue-work",
+    "atNs": "126653128345280",
+    "pending": 0,
+    "failed": null
+  },
+  "backgroundOriginalFetchEnteredIpc": [
+    {
+      "event": "background-message",
+      "atNs": "126652745631359",
+      "message": {
+        "event": "background-original-fetch-entered",
+        "atNs": "126652744668461"
+      }
+    }
+  ],
+  "backgroundServerHoldAccepted": [
+    {
+      "event": "background-local-http-accepted",
+      "atNs": "126653073363393"
+    }
+  ],
+  "alarmReceipts": [
+    {
+      "event": "alarm-sink-received",
+      "atNs": "126653072831458",
+      "bytes": 398,
+      "bodySha256": "ddcacec051a02bf65cd3293558a5184d73cd432cb160a8387bc2f40520c804f6",
+      "pendingAtReceive": 44,
+      "evaluatedAtReceive": 20
+    },
+    {
+      "event": "alarm-sink-received",
+      "atNs": "126654318522710",
+      "bytes": 425,
+      "bodySha256": "4d48b75b03d061df79c791eea2ead9c1e97812c6bea58c849c5ca5a95b900080",
+      "pendingAtReceive": 0,
+      "evaluatedAtReceive": 64
+    }
+  ],
+  "holdAcceptedAfterExitNs": 99898271,
+  "holdAcceptedAfterFirstAlarmNs": 531935,
+  "selectedTimeline": [
+    {
+      "event": "source-unavailable-and-TTL-evaluated",
+      "atNs": "126652598229918",
+      "relativeToPublicationMs": -227.535733
+    },
+    {
+      "event": "actual-funds-unavailable",
+      "atNs": "126652605027245",
+      "relativeToPublicationMs": -220.738406
+    },
+    {
+      "event": "background-message",
+      "atNs": "126652745631359",
+      "message": {
+        "event": "background-original-fetch-entered",
+        "atNs": "126652744668461"
+      },
+      "relativeToPublicationMs": -80.134292
+    },
+    {
+      "event": "extreme-frame-publication-start",
+      "atNs": "126652825765651",
+      "stocks": 64,
+      "inputSha256": "d545ab0e3859f43b2db9599f572f9249f44026b3b8b1a72645c8634fb6db0ea6",
+      "relativeToPublicationMs": 0.0
+    },
+    {
+      "event": "original-queue-work",
+      "atNs": "126652826397897",
+      "pending": 64,
+      "failed": null,
+      "relativeToPublicationMs": 0.632246
+    },
+    {
+      "event": "original-evaluator-batch-finished",
+      "atNs": "126652964908142",
+      "rows": 10,
+      "evaluated": 10,
+      "pendingBeforeYield": 64,
+      "relativeToPublicationMs": 139.142491
+    },
+    {
+      "event": "original-queue-work",
+      "atNs": "126652964932779",
+      "pending": 54,
+      "failed": null,
+      "relativeToPublicationMs": 139.167128
+    },
+    {
+      "event": "experiment-kill-request",
+      "atNs": "126652965124750",
+      "pid": 471970,
+      "pending": 54,
+      "evaluated": 10,
+      "relativeToPublicationMs": 139.359099
+    },
+    {
+      "event": "background-actual-exit",
+      "atNs": "126652973465122",
+      "code": null,
+      "signal": "SIGKILL",
+      "pendingAtExit": 54,
+      "evaluatedAtExit": 10,
+      "relativeToPublicationMs": 147.699471
+    },
+    {
+      "event": "original-health-enqueue",
+      "atNs": "126652974483473",
+      "bodySha256": "ddcacec051a02bf65cd3293558a5184d73cd432cb160a8387bc2f40520c804f6",
+      "pending": 54,
+      "evaluated": 10,
+      "relativeToPublicationMs": 148.717822
+    },
+    {
+      "event": "original-health-enqueue",
+      "atNs": "126652974911781",
+      "bodySha256": "4d48b75b03d061df79c791eea2ead9c1e97812c6bea58c849c5ca5a95b900080",
+      "pending": 54,
+      "evaluated": 10,
+      "relativeToPublicationMs": 149.14613
+    },
+    {
+      "event": "original-evaluator-batch-finished",
+      "atNs": "126653070381811",
+      "rows": 10,
+      "evaluated": 20,
+      "pendingBeforeYield": 54,
+      "relativeToPublicationMs": 244.61616
+    },
+    {
+      "event": "original-queue-work",
+      "atNs": "126653070414671",
+      "pending": 44,
+      "failed": null,
+      "relativeToPublicationMs": 244.64902
+    },
+    {
+      "event": "alarm-sink-received",
+      "atNs": "126653072831458",
+      "bytes": 398,
+      "bodySha256": "ddcacec051a02bf65cd3293558a5184d73cd432cb160a8387bc2f40520c804f6",
+      "pendingAtReceive": 44,
+      "evaluatedAtReceive": 20,
+      "relativeToPublicationMs": 247.065807
+    },
+    {
+      "event": "background-local-http-accepted",
+      "atNs": "126653073363393",
+      "relativeToPublicationMs": 247.597742
+    },
+    {
+      "event": "original-evaluator-batch-finished",
+      "atNs": "126653114833322",
+      "rows": 10,
+      "evaluated": 30,
+      "pendingBeforeYield": 44,
+      "relativeToPublicationMs": 289.067671
+    },
+    {
+      "event": "original-queue-work",
+      "atNs": "126653114853793",
+      "pending": 34,
+      "failed": null,
+      "relativeToPublicationMs": 289.088142
+    },
+    {
+      "event": "original-evaluator-batch-finished",
+      "atNs": "126653125034540",
+      "rows": 10,
+      "evaluated": 40,
+      "pendingBeforeYield": 34,
+      "relativeToPublicationMs": 299.268889
+    },
+    {
+      "event": "original-queue-work",
+      "atNs": "126653125049883",
+      "pending": 24,
+      "failed": null,
+      "relativeToPublicationMs": 299.284232
+    },
+    {
+      "event": "original-evaluator-batch-finished",
+      "atNs": "126653126492296",
+      "rows": 10,
+      "evaluated": 50,
+      "pendingBeforeYield": 24,
+      "relativeToPublicationMs": 300.726645
+    },
+    {
+      "event": "original-queue-work",
+      "atNs": "126653126503593",
+      "pending": 14,
+      "failed": null,
+      "relativeToPublicationMs": 300.737942
+    },
+    {
+      "event": "original-evaluator-batch-finished",
+      "atNs": "126653127620053",
+      "rows": 10,
+      "evaluated": 60,
+      "pendingBeforeYield": 14,
+      "relativeToPublicationMs": 301.854402
+    },
+    {
+      "event": "original-queue-work",
+      "atNs": "126653127629607",
+      "pending": 4,
+      "failed": null,
+      "relativeToPublicationMs": 301.863956
+    },
+    {
+      "event": "original-evaluator-batch-finished",
+      "atNs": "126653128336938",
+      "rows": 4,
+      "evaluated": 64,
+      "pendingBeforeYield": 4,
+      "relativeToPublicationMs": 302.571287
+    },
+    {
+      "event": "original-queue-work",
+      "atNs": "126653128345280",
+      "pending": 0,
+      "failed": null,
+      "relativeToPublicationMs": 302.579629
+    },
+    {
+      "event": "original-queue-work",
+      "atNs": "126653128932429",
+      "pending": 0,
+      "failed": null,
+      "relativeToPublicationMs": 303.166778
+    },
+    {
+      "event": "alarm-sink-received",
+      "atNs": "126654318522710",
+      "bytes": 425,
+      "bodySha256": "4d48b75b03d061df79c791eea2ead9c1e97812c6bea58c849c5ca5a95b900080",
+      "pendingAtReceive": 0,
+      "evaluatedAtReceive": 64,
+      "relativeToPublicationMs": 1492.757059
+    }
+  ],
+  "wholeSeconds": 5.80590415399638,
+  "postExitRusage": {
+    "maxRssKiB": 101312,
+    "user": 0.5353169999999999,
+    "system": 0.341042
+  },
+  "rusageScope": "exact launcher wait4 child including exec wrapper/Node and any reaped child usage, not pure strategy compute or host RSS peak",
+  "rssSampling": {
+    "samples": 196,
+    "maxSampledProcessGroupKiB": 160216,
+    "stopKiB": 524288,
+    "stopTriggered": false,
+    "notHardRssLimit": true
+  },
+  "sourceBindingsBeforeAfter": 192,
+  "loadedPublicFilesAfterOnly": 98,
+  "sourceScopeLimit": "before/after disk identities and post-run loaded file list; not runtime-load-time bytes or entire-lifetime immutable attestation",
+  "originalReceiptSha256": "40032d3ba4d2243a9520a45e1ef8aa5ff8436a4bad454cd96a47aba40abbca5f",
+  "privateArchive": {
+    "archiveBytes": 1690830,
+    "archiveSha256": "f2ceb54c7b74861a514820f69a2e8eac64f12304119f4161b7aa7d7b6fa00511",
+    "members": 268,
+    "exactByteRoundtrip": true,
+    "deterministicBytes": true,
+    "originalRunPayloadFiles": 58,
+    "excludedEmptyGuardFiles": 2,
+    "sourceByteCopies": 192,
+    "businessExitCode": 1,
+    "effectiveExitCode": 1,
+    "state": "partial-no-claimed-full-overlap",
+    "sourceUnchanged": true,
+    "wholeGroupPassClaim": false,
+    "credentialPatternMatches": 0,
+    "uploads": 0,
+    "subsequentBusinessRuns": 0,
+    "reportOutsideSealedArchive": true
+  },
+  "businessGroupAttempts": 1,
+  "automaticRetries": 0,
+  "subsequentBusinessGroups": 0,
+  "coreStrategyPermissionsChanged": false,
+  "production": false,
+  "realMarketSamples": 0,
+  "realFeishu": 0,
+  "realTrades": 0,
+  "training": 0,
+  "newFees": 0
+}
