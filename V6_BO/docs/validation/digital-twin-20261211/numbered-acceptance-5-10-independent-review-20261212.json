@@ -1,0 +1,58 @@
+{
+  "scope": "原编号第5–10批66条件交叉审核，不重跑测试/实验",
+  "sourceHeadBeforeFinalDocs": "5f3f8016",
+  "originalConditions": 452,
+  "candidateAcceptedConditions": 241,
+  "candidateWholeItems": 17,
+  "productChanges": false,
+  "reviews": [
+    {
+      "reviewer": "dtl_next_review",
+      "batches": [
+        5,
+        6
+      ],
+      "result": "未见阻断",
+      "exactE10Snapshots": 10,
+      "batchBindings": [
+        14,
+        13
+      ]
+    },
+    {
+      "reviewer": "dtl_remaining_acceptance",
+      "batches": [
+        7,
+        9,
+        10
+      ],
+      "selfAuthored05ConditionsExcluded": true,
+      "reviewedConditions": 30,
+      "result": "未见阻断",
+      "twoVersionSnapshotsExactGitMatches": 24,
+      "whole69Conditions": 9,
+      "whole71Conditions": 5,
+      "whole59Conditions": 6
+    },
+    {
+      "reviewer": "dtl_calendar_review",
+      "batches": [
+        8,
+        9
+      ],
+      "result": "未见阻断",
+      "batchBindings": [
+        19,
+        29
+      ],
+      "matrixHistoricalGitBindings": 84,
+      "matrixBindingDifferences": 0,
+      "selectedCIReferencesMatched": 12
+    }
+  ],
+  "originalFailuresPreserved": true,
+  "marketAndSyntheticDistinguished": true,
+  "unmatureAndUnknownNotZeroed": true,
+  "newTestsOrExperiments": 0,
+  "newMarketComputations": 0
+}

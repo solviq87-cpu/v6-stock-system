@@ -8090,24 +8090,14 @@
       "owner": "DTL（隔离实验）",
       "taskState": "实际验收通过",
       "engineeringStatus": "按各自原文字及已有实际证据核证；本批10独立验收条件59.a,59.b,59.c,59.d,59.e，不附加其他编号的独立前提。",
-      "experimentStatus": "继承原隔离HTTP+原生DOM 390/1440明暗4视图、原字节下载/撤权/旧截点/证券隔离、被动写0；本次不重跑浏览器或研究，不冒生产/实体设备或全部80正式业务；后续同一真实500原件取2026日历内228根，原盘点48周/11月、原多周期日↑周↓月↑，481独立比较0不符；历史12-11收盘截点四周期未知。单股后收件描述，非全市场/收益/独立增量价值。；原三catalog研究策略同500根逐前缀价变描述完成，匹配9/22/0、资料不足30/30/500；原2461标签复用，Fraction核1500判定/60组、2172比较0不符。全部历史决策授权false，非全部策略或适配/生存优势/正式排名。",
+      "experimentStatus": "真实研究产物及五类用途/原owner/交付合同已明确，原C/D隔离HTTP四视图接入回执已继承。",
       "dataStatus": {
-        "status": "特定原研究展示消费者已实证；全部业务成果转化仍未完成",
-        "scope": "C/D原消费者已接标准QS/DTL发布及三份旧QS封存成果；不代表简报/机会池/风险/策略解释/复盘的全部消费者接通",
-        "missing": [
-          "对应brief/pool/risk/explain/review正式consumer回执",
-          "动态producer/D展示所需授权数据合同"
-        ],
+        "status": "6/6自身条件齐备；用途明示不等全部正式下游动态接通或生产上线。",
+        "scope": "逐原条件proofLimit及不可变audit绑定为准；不是其他编号效果/正式部署条件",
+        "missing": [],
         "blocksAll80": false
       },
-      "externalBlockers": [
-        {
-          "reason": "本批特定原研究展示消费者已由C/D接入并有回执；其余80成果及brief/pool/risk/explain/review完整正式消费仍未取得逐项回执，不把有限展示升级全业务",
-          "owner": "C正式接线/发布，D正式展示，QS统计解释",
-          "releaseCondition": "对应原消费者产出同版本、同分母、同来源时点的实际回执",
-          "blocks": "正式接入子条件；不阻隔离计算、中文研究及接口产出"
-        }
-      ],
+      "externalBlockers": [],
       "sourceAssets": [
         "docs/research/QS44.md",
         "V6_BO/src/core/research-knowledge-index.js",
@@ -8176,7 +8166,7 @@
         "DTL供隔离回放与可读结果，QS统计解释、D正式UI、C正式接线各为唯一owner；代码/JSON不是完整产品消费验收。",
         "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
       ],
-      "nextExecutable": "复用原published-research-contract/view与原lab/evolution实例，交新结果完整30字段/独立字节回执给原C/D登记；不改旧研究身份或新建UI。其余用途按原消费者单独核证。",
+      "nextExecutable": "闭合本编号；沿原C正式业务接线、D正式UI、QS统计解释责任继续交付已有合同，不重复计算或另建前端。",
       "acceptanceConditions": [
         {
           "id": "59.a",
@@ -8282,7 +8272,28 @@
           "evidenceRef": "MAP",
           "confirmedSpecificBlocker": false
         }
-      ]
+      ],
+      "priorMetadataAtNumberedCloseout20261212": {
+        "experimentStatus": "继承原隔离HTTP+原生DOM 390/1440明暗4视图、原字节下载/撤权/旧截点/证券隔离、被动写0；本次不重跑浏览器或研究，不冒生产/实体设备或全部80正式业务；后续同一真实500原件取2026日历内228根，原盘点48周/11月、原多周期日↑周↓月↑，481独立比较0不符；历史12-11收盘截点四周期未知。单股后收件描述，非全市场/收益/独立增量价值。；原三catalog研究策略同500根逐前缀价变描述完成，匹配9/22/0、资料不足30/30/500；原2461标签复用，Fraction核1500判定/60组、2172比较0不符。全部历史决策授权false，非全部策略或适配/生存优势/正式排名。",
+        "dataStatus": {
+          "status": "特定原研究展示消费者已实证；全部业务成果转化仍未完成",
+          "scope": "C/D原消费者已接标准QS/DTL发布及三份旧QS封存成果；不代表简报/机会池/风险/策略解释/复盘的全部消费者接通",
+          "missing": [
+            "对应brief/pool/risk/explain/review正式consumer回执",
+            "动态producer/D展示所需授权数据合同"
+          ],
+          "blocksAll80": false
+        },
+        "externalBlockers": [
+          {
+            "reason": "本批特定原研究展示消费者已由C/D接入并有回执；其余80成果及brief/pool/risk/explain/review完整正式消费仍未取得逐项回执，不把有限展示升级全业务",
+            "owner": "C正式接线/发布，D正式展示，QS统计解释",
+            "releaseCondition": "对应原消费者产出同版本、同分母、同来源时点的实际回执",
+            "blocks": "正式接入子条件；不阻隔离计算、中文研究及接口产出"
+          }
+        ],
+        "nextExecutable": "复用原published-research-contract/view与原lab/evolution实例，交新结果完整30字段/独立字节回执给原C/D登记；不改旧研究身份或新建UI。其余用途按原消费者单独核证。"
+      }
     },
     {
       "id": 60,
@@ -9592,10 +9603,10 @@
       "owner": "DTL（隔离实验）",
       "taskState": "实际验收通过",
       "engineeringStatus": "按各自原文字及已有实际证据核证；本批9独立验收条件69.f,69.g,69.h,69.i，不附加其他编号的独立前提。",
-      "experimentStatus": "复用原注入时钟倒退/跨北京日界、4TZ标签、合成跨年/闭市日历热更与复盘目标修订控制；不改系统时钟或冒真实节日日历；另4固定ambient Date/TZ合成组合4/4同显式NOW golden，不更改OS或父时钟；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果；本轮接续：私有原owner后续知识34条件3pass/4fail/27unknown，原链2/新进程有效1/opposition4、早decision0/排晚1、训练0；2026日历228对齐/33future/6unknown，非正式cohort成熟；watch自然3+次计算0。；本后批限定SSE单股500日期已对齐，原归档1/周期106周24月、独立2331零差异；历史名册/成交额仍500未知，自动投影pending，不签整项",
+      "experimentStatus": "已继承原跨日/跨年/节假/时钟控制，并补核实际阶段推进、扫描闭市门禁、日历复盘与Radar持久身份负控。",
       "dataStatus": {
-        "status": "对应既有合成日历/时钟控制已绑定",
-        "scope": "仅指定夹具及复盘/分页函数，非实际交易所全日历或旧信号完整生命周期",
+        "status": "9/9自身条件齐备，限定各原被测入口及合成时钟/日历控制；真实官方日历/生产全链不扩称认证。",
+        "scope": "逐原条件proofLimit及不可变audit绑定为准；不是其他编号效果/正式部署条件",
         "missing": [],
         "blocksAll80": false
       },
@@ -9721,7 +9732,7 @@
         "固定e10治理cache3条/生命周期4条literal及适配器1文件wrapper原通过行，只读继承不新跑；7个Git文件非全闭包，未签全系统旧快照/信号不复活或真实通知。",
         "该后续知识/日历/watch此投影仅继承#168与owner私有保存摘要，不重新读取私有正文/复跑；完整公开journal、跨机恢复、长期现场自然周期均未认证。"
       ],
-      "nextExecutable": "直接复用已继承治理缓存/生命周期局部控制；只对未覆盖的真实消费者或时段设计有意义边界，不重跑原cache/污染/ambient，不签整条完成。",
+      "nextExecutable": "闭合本编号；复用保存的边界回归与原维护路径，新变化另走原必要门禁，不重跑已充分证据。",
       "acceptanceConditions": [
         {
           "id": "69.a",
@@ -9842,7 +9853,18 @@
           "proofLimit": "原CI9069/9074→9261/9266真实temp journal Radar：撤回后重启/新quote与旧或未来identity仍invalid，16s旧价null，只有新合法occurrence可valid。对应原test body两版相同而整文件后来追加；签该原Radar持续身份门禁，不冒所有链路生命周期。"
         }
       ],
-      "wholeItemAccepted": true
+      "wholeItemAccepted": true,
+      "priorMetadataAtNumberedCloseout20261212": {
+        "experimentStatus": "复用原注入时钟倒退/跨北京日界、4TZ标签、合成跨年/闭市日历热更与复盘目标修订控制；不改系统时钟或冒真实节日日历；另4固定ambient Date/TZ合成组合4/4同显式NOW golden，不更改OS或父时钟；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果；本轮接续：私有原owner后续知识34条件3pass/4fail/27unknown，原链2/新进程有效1/opposition4、早decision0/排晚1、训练0；2026日历228对齐/33future/6unknown，非正式cohort成熟；watch自然3+次计算0。；本后批限定SSE单股500日期已对齐，原归档1/周期106周24月、独立2331零差异；历史名册/成交额仍500未知，自动投影pending，不签整项",
+        "dataStatus": {
+          "status": "对应既有合成日历/时钟控制已绑定",
+          "scope": "仅指定夹具及复盘/分页函数，非实际交易所全日历或旧信号完整生命周期",
+          "missing": [],
+          "blocksAll80": false
+        },
+        "externalBlockers": [],
+        "nextExecutable": "直接复用已继承治理缓存/生命周期局部控制；只对未覆盖的真实消费者或时段设计有意义边界，不重跑原cache/污染/ambient，不签整条完成。"
+      }
     },
     {
       "id": 70,
@@ -9960,24 +9982,14 @@
       "owner": "DTL（隔离实验）",
       "taskState": "实际验收通过",
       "engineeringStatus": "按各自原文字及已有实际证据核证；本批9独立验收条件71.d,71.e，不附加其他编号的独立前提。",
-      "experimentStatus": "39a/07各stage不同；未公平跑新旧所有业务场景；准确21ae主15601/15601、完整browser/coverage/per-SHA全成功；随后正常继承新dev，旧成功不能代新组合。；准确7810完整主15634/15634、42检查全success；因C#1042随后进入dev，新组合需自身门禁，旧根交接原文gzip保留、根仅追加本线引用。",
+      "experimentStatus": "已执行3个固定golden真实scanner子进程公平回放，并继承e10/7810通知/复盘同原断言两版通过。",
       "dataStatus": {
-        "status": "已有局部证据；完整目标缺少同历史场景新旧差异与语义身份签认",
-        "scope": "d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
-        "missing": [
-          "同历史场景新旧差异与语义身份签认",
-          "native源码漏依赖未修"
-        ],
+        "status": "5/5自身条件齐备；只覆盖已保存固定场景/原本地通路，不保证未触达分支或所有未来升级；历史失败/源码漏依赖原证据不改。",
+        "scope": "逐原条件proofLimit及不可变audit绑定为准；不是其他编号效果/正式部署条件",
+        "missing": [],
         "blocksAll80": false
       },
-      "externalBlockers": [
-        {
-          "reason": "已接受fb8仍保留原sourceObservation漏analysis.js；原C本轮已认领修复进行中，WIP未提交/合并；旧反例与旧登记保持，不冒已解除",
-          "owner": "C原实验版本owner",
-          "releaseCondition": "纳真实依赖且过版本变化拒绝回归；旧登记不改写",
-          "blocks": "仅该具体消费者/证据范围，不阻其他限定研究或原DTL可独立补证"
-        }
-      ],
+      "externalBlockers": [],
       "sourceAssets": [
         "V6_BO/src/core/native-strategy-experiment.js",
         "V6_BO/src/core/unified-run-audit.js",
@@ -10076,7 +10088,7 @@
         "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。",
         "已接受dev继承原C#1031通知原件/持久派发安全；原DTL队列/故障实验仍按独立固定旧版本保留，不冒新准入、真实送达、生产或新实验验收。"
       ],
-      "nextExecutable": "只对实际变化模块和必要场景做准确对照；优先复用已有golden/新CI，不重跑所有历史研究或借旧绿灯",
+      "nextExecutable": "闭合本编号；新版本沿原golden/通知/复盘回归继续必要门禁，不重复全部历史研究。",
       "acceptanceConditions": [
         {
           "id": "71.a",
@@ -10158,7 +10170,28 @@
           "evidenceRef": "IDENTITY",
           "confirmedSpecificBlocker": true
         }
-      ]
+      ],
+      "priorMetadataAtNumberedCloseout20261212": {
+        "experimentStatus": "39a/07各stage不同；未公平跑新旧所有业务场景；准确21ae主15601/15601、完整browser/coverage/per-SHA全成功；随后正常继承新dev，旧成功不能代新组合。；准确7810完整主15634/15634、42检查全success；因C#1042随后进入dev，新组合需自身门禁，旧根交接原文gzip保留、根仅追加本线引用。",
+        "dataStatus": {
+          "status": "已有局部证据；完整目标缺少同历史场景新旧差异与语义身份签认",
+          "scope": "d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
+          "missing": [
+            "同历史场景新旧差异与语义身份签认",
+            "native源码漏依赖未修"
+          ],
+          "blocksAll80": false
+        },
+        "externalBlockers": [
+          {
+            "reason": "已接受fb8仍保留原sourceObservation漏analysis.js；原C本轮已认领修复进行中，WIP未提交/合并；旧反例与旧登记保持，不冒已解除",
+            "owner": "C原实验版本owner",
+            "releaseCondition": "纳真实依赖且过版本变化拒绝回归；旧登记不改写",
+            "blocks": "仅该具体消费者/证据范围，不阻其他限定研究或原DTL可独立补证"
+          }
+        ],
+        "nextExecutable": "只对实际变化模块和必要场景做准确对照；优先复用已有golden/新CI，不重跑所有历史研究或借旧绿灯"
+      }
     },
     {
       "id": 72,
