@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "classification": "actual-once-original-renderer-synthetic-display-functional-evidence",
+  "toolCommit": "25aa4b48c62966594123c7f8e29152294547ceca",
+  "runId": "reviewed-http-netns-once-47gh",
+  "publicArtifacts": [
+    {
+      "name": "mixed-dom.html",
+      "bytes": 2214,
+      "sha256": "b1411b670a7542dab3cc1297183e3e70021409ac45d972aa8948d7e782706e50"
+    },
+    {
+      "name": "mixed-visible.txt",
+      "bytes": 1265,
+      "sha256": "f3e70bcb09d58f3d628b034d8c065ad6d21edf2fcc4f1593d5088c77231be0ea"
+    },
+    {
+      "name": "mixed.png",
+      "bytes": 132982,
+      "sha256": "fa140551efbec39f69dec8673f6e44160be9b299c9a1a164c966fb430520eb5c"
+    },
+    {
+      "name": "zero-dom.html",
+      "bytes": 642,
+      "sha256": "274cf6476a1a8e7eff5af05832d95d598b041bd9f71675aca13602373f3f8fb2"
+    },
+    {
+      "name": "zero-visible.txt",
+      "bytes": 439,
+      "sha256": "d08509ce518e179fc9038d2a5f3bb2e35178e592316d56f576eed35af6519c59"
+    },
+    {
+      "name": "zero.png",
+      "bytes": 63610,
+      "sha256": "0eb27859bed3f260558061ec1226b6b4df5e3f6f9ad4cec80d54e2b86d7311ee"
+    },
+    {
+      "name": "viewer-dom.html",
+      "bytes": 160,
+      "sha256": "864c10bad8d7699d54f9b3e67668fe5eb23ee4e25aab2eb1828ff0db9a4eb8f6"
+    },
+    {
+      "name": "viewer-visible.txt",
+      "bytes": 51,
+      "sha256": "e1959715f5c295756c2bff4d36ea173c6ebe3db2d723e0378a9671b1d7f9bfda"
+    },
+    {
+      "name": "namespace.json",
+      "bytes": 325,
+      "sha256": "bab47544b73fb960adc3d05d0fa798e2da3e43113a0636dc33565cafc76ac623"
+    },
+    {
+      "name": "result.json",
+      "bytes": 19371,
+      "sha256": "7ca47e64a7a9922c576cbab1c635b924a7acc45e106fa00f6080a28092f789ed"
+    },
+    {
+      "name": "stdout.raw.gz",
+      "bytes": 3238,
+      "sha256": "0b0fab030c7fa516017911a31acaf0bd328b184a439243b5f2a21426fa7fd455",
+      "rawBytes": 18358,
+      "rawSha256": "6983c3b07b30a29ab80585453bd429fe5e746fa813547054d44203fd5a2739b8",
+      "exactOriginal": "stdout.raw"
+    },
+    {
+      "name": "stderr.raw.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exactOriginal": "stderr.raw"
+    },
+    {
+      "name": "run-receipt-public.json",
+      "bytes": 4454,
+      "sha256": "13a999cdc97da2b6ba6f9e43c9ec81ae3e42e4b3ca9bb27d1ff5510ebfefe5b2"
+    },
+    {
+      "name": "READOUT.md",
+      "bytes": 3956,
+      "sha256": "f6b83cbf1bc79d5d574e46362baa74171def91423e6fd980a1434956e3cbb7da"
+    }
+  ],
+  "originalReceiptSha256": "daa905c917f8d35bfcf057e2bdb51971bcf367825b95580a56a2637f0ce71ec0",
+  "privateArchive": {
+    "bytes": 224093,
+    "sha256": "a87c6512d52c26500b526d0c5aeec547305a204a12ee1f671e08733dafe95e21",
+    "members": 27,
+    "allMembersExactRoundtrip": true,
+    "uploaded": false,
+    "localOnly": true
+  },
+  "businessExitCode": 0,
+  "effectiveExitCode": 0,
+  "controlGroups": 4,
+  "marketCalculations": 0,
+  "strategyEvaluations": 0,
+  "apiCalls": 0,
+  "businessRuns": 1,
+  "automaticRetries": 0,
+  "approvalBodyPublished": false,
+  "approvalPrivatePathPublished": false,
+  "privateWorkspacePublished": false,
+  "oldFailureArtifactsChanged": false,
+  "newBusinessRunsDuringPublication": 0,
+  "acceptanceSelfSigned": false,
+  "scope": "artificial display fixtures only; original module readout mechanism, not engine historical cases/market performance or D full visual acceptance"
+}
