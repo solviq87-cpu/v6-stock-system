@@ -21,6 +21,13 @@ TEXT_SUFFIXES = {
     ".env", ".toml", ".html", ".htm", ".ps1", ".cmd", ".bat", ".css",
 }
 
+# Research commands remain executable when saved alongside validation reports.
+# Keep inert records/snapshots and existing test fixtures outside runtime scope.
+EXECUTABLE_SUFFIXES = {
+    ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".py",
+    ".sh", ".bash", ".ps1", ".cmd", ".bat",
+}
+
 EXPLICIT_FILES = {
     "package.json",
     "V6_BO/package.json",
@@ -256,7 +263,7 @@ def is_runtime_scope(path: str) -> bool:
     if path in EXPLICIT_FILES:
         return True
     if path.startswith(SKIP_PREFIXES):
-        return False
+        return "tests" not in Path(path).parts and Path(path).suffix.lower() in EXECUTABLE_SUFFIXES
     if path.startswith(".github/"):
         return True
     name = Path(path).name.lower()

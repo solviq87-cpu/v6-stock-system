@@ -1,0 +1,85 @@
+{
+  "scope": "原DTL可执行研究工具继续受既有API零运行依赖门禁，非新专项",
+  "baseBeforeFix": "8de536ecc8e38fffe715f4e7b12626fb7183ddc1",
+  "discoveredExecutablePathsSkipped": 284,
+  "discoveryKnownIndicatorViolations": 0,
+  "red": {
+    "methods": 18,
+    "failures": 4,
+    "meaning": "三目录反例未拒绝及干净脚本范围计数失败；未执行违规脚本"
+  },
+  "green": {
+    "methods": 18,
+    "result": "OK",
+    "source": "same original adjacent test file plus2 required method controls"
+  },
+  "repositoryStaticScan": {
+    "files": 2345,
+    "result": "PASS",
+    "apiRequests": 0,
+    "exemptionsAdded": 0,
+    "allNetworkBehaviorProof": false
+  },
+  "review": {
+    "reviewer": "dtl_remaining_acceptance",
+    "mode": "read-only diff and real logs, no rerun",
+    "result": "no blocking finding"
+  },
+  "sourceBindings": [
+    {
+      "path": "scripts/audit-no-openai-runtime.py",
+      "sha256": "ce83a2999f9e6388ba8aa10699fc22ef93331abca6f82137594e2037ee99af68"
+    },
+    {
+      "path": "tests/test_runtime_network_dependencies.py",
+      "sha256": "f9ad82e31a9ce227600c62e7b8e759d4df207bd49bf02f422302da65cbc40f91"
+    }
+  ],
+  "logBindings": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/runtime-api-doc-tools-20261212/api267-scope-before.stdout.log.gz",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/runtime-api-doc-tools-20261212/api267-scope-before.stderr.log.gz",
+      "rawBytes": 4274,
+      "rawSha256": "64d3b73136c0c2585ecf5028fe0820b28f96ec47c2ba26faab03aa295b1440aa",
+      "bytes": 715,
+      "sha256": "93ebc629adea81eab319cbb0f5c2eb9b86bfe27267ff3566c19d0e54224ddcb2"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/runtime-api-doc-tools-20261212/api267-scope-after.stdout.log.gz",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/runtime-api-doc-tools-20261212/api267-scope-after.stderr.log.gz",
+      "rawBytes": 117,
+      "rawSha256": "bf10ed6dcda06ddd3868bbf1926d82ec6bef77dee10d753c177054c74efc11f8",
+      "bytes": 55,
+      "sha256": "2e6c7da86ae84433a7ab98834d6815a80237ba8ab317c30cacffbde80246723d"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/runtime-api-doc-tools-20261212/api267-inclusive.stdout.log.gz",
+      "rawBytes": 240,
+      "rawSha256": "d3078a6319bd0bcf85f4d957a1666b8d4c08c03f2fd25c92bc98540b3fa9e20b",
+      "bytes": 191,
+      "sha256": "6081dc55e8d5cb0a80e3182dff067d85a6f49371f44b20d6664ddccb267b045e"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/runtime-api-doc-tools-20261212/api267-inclusive.stderr.log.gz",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    }
+  ],
+  "formalStrategyOrPermissionsChanged": false,
+  "productionActions": 0,
+  "newFees": 0
+}
