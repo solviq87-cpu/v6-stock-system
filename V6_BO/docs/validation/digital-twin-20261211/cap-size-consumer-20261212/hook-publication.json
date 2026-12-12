@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "originalReceiptSha256": "0cd528513131ad7e7e18d9c7c397006b9aaa9ec81be5c6bdbb5a482f49660c0a",
+  "members": [
+    {
+      "sourceName": "hook-result.json",
+      "rawBytes": 4785,
+      "rawSha256": "f65cf4439d05d74263774169c31f359606bb50664293317b8664659df98aeca7",
+      "gzipName": "hook-hook-result.json.gz",
+      "gzipBytes": 1195,
+      "gzipSha256": "57179103c8049a9c7beb972a92195abe31256797cd8193ad586cf3b9373945ab",
+      "publication": "exact-original-bytes"
+    },
+    {
+      "sourceName": "receipt.json",
+      "rawBytes": 94563,
+      "rawSha256": "0cd528513131ad7e7e18d9c7c397006b9aaa9ec81be5c6bdbb5a482f49660c0a",
+      "gzipName": "hook-receipt.json.gz",
+      "gzipBytes": 30269,
+      "gzipSha256": "b7c1d8cc21b850550eb1660b0d0f2e736beaf370f3b38c94856109a30457a86a",
+      "publication": "exact-original-bytes"
+    },
+    {
+      "sourceName": "stdout.raw",
+      "rawBytes": 3353,
+      "rawSha256": "cef5554bcd21a764d0c28cece004e98a7e160cff44f553d773e8901ab613acce",
+      "gzipName": "hook-stdout.raw.gz",
+      "gzipBytes": 1110,
+      "gzipSha256": "82f9858d5d936795c51453621a194d70e618183894bc8a20062c266b6c40a733",
+      "publication": "exact-original-bytes"
+    },
+    {
+      "sourceName": "stderr.raw",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzipName": "hook-stderr.raw.gz",
+      "gzipBytes": 20,
+      "gzipSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "publication": "exact-original-bytes"
+    }
+  ],
+  "bindings": {
+    "planSha256": "86d01a77350bf591cf7f2a0b245642a52f78978379440bb45cbb5f8affbc2d3b",
+    "hookControlsSha256": "1cfe39bd4f7c7637c22c5d5d0bc02d4fbd3ee49e44e87bfc064aac1f1180f895",
+    "hookLauncherSha256": "97fa9e746d456a48a608f03fff714c11bf8d6108deaa6dccd90fb6c6596deb0b",
+    "monitorSha256": "9b63acb0df48fa6d67505fde88f6776fa2173b04e743d250f82b7b5b2009f83c",
+    "consumerSha256": "ea25fddda534e5bb215b409e34139ded58f7359964b88a20b470702ff15a59bb"
+  },
+  "scope": "exact artificial new hook group original bytes; no provider data, credentials or private paths in these public outputs"
+}

@@ -67,3 +67,5 @@ python verify_public.py --git-source
 ```
 
 `--git-source`额外读取固定528d历史Git blob，本地已验证；浅克隆若缺对象应先沿原历史源码归档机制恢复，不联网fetch或借当前不同版本追认。正式发布、生产、原C容量/调度接口、正式策略/权限/UI均未修改，费用和外部API调用为0。
+
+后续最小显式原tick caller已追加并另做6个新控制，见[HOOK.md](HOOK.md)。这里的12组原件未重跑；没有长期部署或f55启用。
