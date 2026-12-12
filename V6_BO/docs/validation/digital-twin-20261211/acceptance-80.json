@@ -942,6 +942,13 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch20-20261212/source/manifest.json",
       "summary": "原同源PIT总市值冻结分组＋held/pending/fee条件冲击；非真实风格/亏损，本批无新运行",
       "testedVersion": "e10ffff165ddfa5db4e9c57930ea8613c149f957"
+    },
+    {
+      "id": "E-NUMBERED21-CLASSIFICATION-BASIS",
+      "kind": "原准确CI/有限合成可解释分类结构",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch21-20261212/source/manifest.json",
+      "summary": "六成分公式与优先分支/6of6实际断言，另四证券横截面广度50；人工标签不认证真实数据许可，本批无运行",
+      "testedVersion": "e10ffff165ddfa5db4e9c57930ea8613c149f957"
     }
   ],
   "knownData": [
@@ -4456,15 +4463,13 @@
       "title": "市场状态分类",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "复用原归档/return-distribution及既有中文展示合同的离线入口已实际运行；不改正式状态判定或策略",
-      "experimentStatus": "已完成同窗事后描述：2026-06-05至11-30的120共同日期/119邻接对，两指数相反18、两涨而600000跌32、两跌而股涨35；独立Fraction/Decimal复核差异0；仅单股与两指数，不完整验收本原条",
+      "engineeringStatus": "第21批仅25.b结构化可解释依据按原实际消费者验收；25.a各真实状态研究仍未验收，不把其八类状态或27全策略矩阵叠到25.b。",
+      "experimentStatus": "继承固定e10 CI5257六输入/分类/覆盖/权重控制，及CI8993独立横截面广度和有日期评分；全部人工合同fixture，本批无新运行，不冒近期真实行情或八类完整中文解释。",
       "dataStatus": {
-        "status": "单股原档及指数派生context可用；本条全范围未齐",
-        "scope": "600000原响应核hash，沪深指数derived-context-not-raw-revalidated；保留11-30真实收件时间，不含12月",
+        "status": "25.b有限结构依据已实证；25.a真实分类资料仍不足",
+        "scope": "原六成分/公式/优先分支可解释；四证券人工横截面不代全市场，真实近期状态不由标签或旧计算占位确认",
         "missing": [
-          "独立指数原market响应正文未保留",
-          "全市场涨跌家数、历史指数权重、大小盘/成长/价值成员和多策略表现未齐",
-          "源定稿、持续用途许可及完整交易日历未独立认证"
+          "25.a所需合法同口径PIT横截面、六成分独立有日期原证据及各实际阶段样本，仍按原范围接续"
         ],
         "blocksAll80": false
       },
@@ -4479,7 +4484,15 @@
         "V6_BO/docs/validation/digital-twin-20261211/index-divergence-independent.json",
         "V6_BO/docs/validation/digital-twin-20261211/index-divergence-run-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/index-divergence.cjs",
-        "V6_BO/docs/validation/digital-twin-20261211/index-divergence-verify.py"
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence-verify.py",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch21-20261212/source/V6_BO__src__core__market-regime.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch21-20261212/source/V6_BO__src__core__observed-market-regime.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch21-20261212/source/V6_BO__tests__fayo-intelligence-candidate-quality.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch21-20261212/source/V6_BO__tests__observed-market-regime.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch21-20261212/source/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch21-20261212/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch21-20261212/README.md"
       ],
       "evidence": [
         "E-RECENT-PARTIAL",
@@ -4489,12 +4502,35 @@
         "E-INDEX-RUN"
       ],
       "knownLimits": [
-        "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。",
-        "单股方向与指数背离不能外推多数股票下跌、权重护盘、赚钱效应恶化或大小盘风格分化；不是牛熊/退潮等状态标签。",
-        "指数数据仅派生context，独立算术复核不认证原始事实；首次可知时间在11-30，不能回填为每个历史决策当时已知。无12月观测，价格变化不是可成交收益。"
+        "25.b不附25.a八类状态/27全部策略成熟前提；单条已验不代表整25完成。",
+        "原分类器没有逐条中文reasons字段；本批中文说明基于冻结公式与已断言六输入，不冒原stdout已输出中文解释或attack/defensive具体值。",
+        "licensed-market/independent-index仅人工fixture字符串，不是第三方许可或来源认证；09/25.a实际数据缺口不因此解除。",
+        "inputs中的旧50占位与observedInputs真实缺项分开；完整6/6合成分数不认证时效、市场覆盖或真实近期状态。"
       ],
-      "nextExecutable": "复用当前未判定与单股对照结论；按原状态分类所需广度/量能/热点和时点证据积累，不用本119对提前标牛熊或状态转换。",
+      "nextExecutable": "25.b自身有限能力已完成；25.a仍沿原数据/责任接续真实阶段研究，日线可独立部分不泛挂分钟不足，不改正式分类阈值或另建分类器。",
       "acceptanceConditions": [
+        {
+          "id": "25.a",
+          "requirement": "研究牛、熊、震荡、弱修复、强加速、退潮、流动收缩及其他适用状态",
+          "verification": "未逐条件验收",
+          "evidence": []
+        },
+        {
+          "id": "25.b",
+          "requirement": "给可解释分类依据",
+          "verification": "已验收",
+          "evidence": [
+            "E-INDEX-REPORT",
+            "E-INDEX-RESULT",
+            "E-INDEX-INDEPENDENT",
+            "E-INDEX-RUN",
+            "E-NUMBERED21-CLASSIFICATION-BASIS"
+          ],
+          "proofLimit": "原e10 CI5257原classifyMarket实际输入breadth68/trend72/volume65/risk30/volatility42/sentiment70，断言regime与observedRegime均trend、coverage6/6、observedInputs=inputs、trend权重1/reversal0.75。原依据为六成分、attack/defensive公式及优先顺序：先attack>=66且defensive<48进攻，再defensive>=60防守，再trend>=60且breadth>=52趋势，再volatility>=65且trend<50均值回归，否则neutral；不能把趋势/广度两阈值单独当普遍充分条件。原CI8993另从四人工证券2涨1跌1平实际算广度50，并保独立有日期评分/scoreSource。签有限结构化可解释分类依据；无原逐条中文reasons，README仅解释原结构，attack/defensive旧数值未打印不补造。全部人工fixture，licensed-market等标签不认证许可/来源，25.a及09真实市场资料缺口仍保留。"
+        }
+      ],
+      "wholeItemAccepted": false,
+      "priorConditions": [
         {
           "id": "25.a",
           "requirement": "研究牛、熊、震荡、弱修复、强加速、退潮、流动收缩及其他适用状态",
@@ -4514,7 +4550,28 @@
           "proofLimit": "已清楚说明不足分类的证据和源边界，尚未对原市场状态给出完整分类依据。"
         }
       ],
-      "wholeItemAccepted": false
+      "priorMetadataAtNumberedCloseout20261212": {
+        "taskState": "执行中",
+        "engineeringStatus": "复用原归档/return-distribution及既有中文展示合同的离线入口已实际运行；不改正式状态判定或策略",
+        "experimentStatus": "已完成同窗事后描述：2026-06-05至11-30的120共同日期/119邻接对，两指数相反18、两涨而600000跌32、两跌而股涨35；独立Fraction/Decimal复核差异0；仅单股与两指数，不完整验收本原条",
+        "dataStatus": {
+          "status": "单股原档及指数派生context可用；本条全范围未齐",
+          "scope": "600000原响应核hash，沪深指数derived-context-not-raw-revalidated；保留11-30真实收件时间，不含12月",
+          "missing": [
+            "独立指数原market响应正文未保留",
+            "全市场涨跌家数、历史指数权重、大小盘/成长/价值成员和多策略表现未齐",
+            "源定稿、持续用途许可及完整交易日历未独立认证"
+          ],
+          "blocksAll80": false
+        },
+        "knownLimits": [
+          "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。",
+          "单股方向与指数背离不能外推多数股票下跌、权重护盘、赚钱效应恶化或大小盘风格分化；不是牛熊/退潮等状态标签。",
+          "指数数据仅派生context，独立算术复核不认证原始事实；首次可知时间在11-30，不能回填为每个历史决策当时已知。无12月观测，价格变化不是可成交收益。"
+        ],
+        "nextExecutable": "复用当前未判定与单股对照结论；按原状态分类所需广度/量能/热点和时点证据积累，不用本119对提前标牛熊或状态转换。",
+        "continuationOwnerDependencies": null
+      }
     },
     {
       "id": 26,
@@ -18144,8 +18201,8 @@
     ],
     "newWholeOrConditionAcceptances": 0,
     "catalogBefore": 111,
-    "catalogAfter": 148,
-    "newCatalogReferences": 37,
+    "catalogAfter": 149,
+    "newCatalogReferences": 38,
     "newPhysicalResearchOrStandaloneReportFiles": 0,
     "bindings": [
       {
@@ -18180,13 +18237,13 @@
       }
     ],
     "assetPathsBefore": 331,
-    "assetPathsAfter": 467,
+    "assetPathsAfter": 474,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 111,
       "catalogAfter": 134,
       "newCatalogReferences": 23
     },
-    "catalogCountMaintenance": "第20批新增1原相对规模方法引用及11个唯一sourceAssets路径；两索引从147同步148，各保第19批前计数；不修改旧运行/旧审计或真实5股unknown。",
+    "catalogCountMaintenance": "第21批新增1原分类依据引用及7个唯一sourceAssets路径；两索引从148同步149，各保第20批前计数；未改旧运行或25.a/09缺口。",
     "priorCatalogCountsAtNumbered15": {
       "catalogBefore": 111,
       "catalogAfter": 141,
@@ -18222,6 +18279,12 @@
       "catalogAfter": 147,
       "newCatalogReferences": 36,
       "assetPathsAfter": 456
+    },
+    "priorCatalogCountsAtNumbered21": {
+      "catalogBefore": 111,
+      "catalogAfter": 148,
+      "newCatalogReferences": 37,
+      "assetPathsAfter": 467
     }
   },
   "currentContinuation20261212": {
@@ -18231,8 +18294,8 @@
     "exactCombinedGates": "待原C/root在正常继承最新dev后执行；原530绿灯不适用本组合",
     "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7645138964",
     "catalogBefore": 117,
-    "catalogAfter": 148,
-    "newCatalogReferences": 31,
+    "catalogAfter": 149,
+    "newCatalogReferences": 32,
     "previous335AssetPathsAreOldSnapshot": true,
     "assetPathsBefore": 335,
     "bindings": [
@@ -18668,14 +18731,14 @@
     "newMarketOrJsRunsByProjection": 0,
     "newOriginalConditionOrWholeAcceptances": 0,
     "legacyHelpersRunByThisProjection": 0,
-    "assetPathsAfter": 447,
+    "assetPathsAfter": 454,
     "newLocatedAssetPaths": 39,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 117,
       "catalogAfter": 134,
       "newCatalogReferences": 17
     },
-    "catalogCountMaintenance": "第20批新增1原相对规模方法引用及11个唯一sourceAssets路径；两索引从147同步148，各保第19批前计数；不修改旧运行/旧审计或真实5股unknown。",
+    "catalogCountMaintenance": "第21批新增1原分类依据引用及7个唯一sourceAssets路径；两索引从148同步149，各保第20批前计数；未改旧运行或25.a/09缺口。",
     "priorCatalogCountsAtNumbered15": {
       "catalogBefore": 117,
       "catalogAfter": 141,
@@ -18711,6 +18774,12 @@
       "catalogAfter": 147,
       "newCatalogReferences": 30,
       "assetPathsAfter": 436
+    },
+    "priorCatalogCountsAtNumbered21": {
+      "catalogBefore": 117,
+      "catalogAfter": 148,
+      "newCatalogReferences": 31,
+      "assetPathsAfter": 447
     }
   },
   "laterContinuation20261212": {
@@ -18920,6 +18989,11 @@
     {
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch20-20261212/audit.json",
       "sha256": "a8ec34b593271dbd3fa7078ff8465d881cece6926e0d9fb35b3b4301ebe7eda6",
+      "newConditionCount": 1
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch21-20261212/audit.json",
+      "sha256": "e27754a6b7c94c0c1c47f7d5540a61cb55924c2b10788f8f6aae5d4128787349",
       "newConditionCount": 1
     }
   ]

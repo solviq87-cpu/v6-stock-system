@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+  "classification": "specified frozen source bytes only; no new business or test execution",
+  "members": [
+    {
+      "originalPath": "V6_BO/src/core/market-regime.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "bytes": 3328,
+      "rawSha256": "772489e65153b817a28b7b6b8b51058bd76fb78e7a63b2384df61d65dfe33f87",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch21-20261212/source/V6_BO__src__core__market-regime.js.gz",
+      "sha256": "e6e4030a4724362687332320661811445631c99053e6f7780cf0c50e133d3f4f",
+      "reusedExistingSnapshot": false,
+      "currentBytesMatch": true
+    },
+    {
+      "originalPath": "V6_BO/src/core/observed-market-regime.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "bytes": 2410,
+      "rawSha256": "77072eea030c8751a7e21a8c229b7d577aecee981bdd1fa8c7ad16e7beabdcb2",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch21-20261212/source/V6_BO__src__core__observed-market-regime.js.gz",
+      "sha256": "ceb051568d8a27c9213c310a5882c6b259c5e67b214a0b49258ec373d837f0dc",
+      "reusedExistingSnapshot": false,
+      "currentBytesMatch": true
+    },
+    {
+      "originalPath": "V6_BO/tests/fayo-intelligence-candidate-quality.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "bytes": 12950,
+      "rawSha256": "538ebb25ec5e4de47412a9ee7fadbd436d126b297b2614e5be6e17ec5c2f2aa6",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch21-20261212/source/V6_BO__tests__fayo-intelligence-candidate-quality.test.js.gz",
+      "sha256": "81e5df3cf0016346ed6dbac02df1df807c2f754db46254fa1ecefdf54fdde08e",
+      "reusedExistingSnapshot": false,
+      "currentBytesMatch": true
+    },
+    {
+      "originalPath": "V6_BO/tests/observed-market-regime.test.js",
+      "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "bytes": 1817,
+      "rawSha256": "9a5635fe984e49634c5b2450af4cc8ba9c61d18c5a33bc0667faaa7242631adc",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch21-20261212/source/V6_BO__tests__observed-market-regime.test.js.gz",
+      "sha256": "2b53039007a57e22a8b393979f2e905e2fb932cbea0f920c073bccc91d4e0ff9",
+      "reusedExistingSnapshot": false,
+      "currentBytesMatch": true
+    }
+  ],
+  "scope": "仅四指定源与准确旧CI，不冒全系统源码闭包或当前HEAD执行"
+}
