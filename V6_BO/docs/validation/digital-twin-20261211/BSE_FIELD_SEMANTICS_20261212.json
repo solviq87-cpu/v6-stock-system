@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "scope": "original05/09/79 read-only evidence continuation; not a new research program",
+  "baseCommit": "21547fb21bbea255ae90a3d1658fbb0653f7dcc5",
+  "classification": "previously completed read-only field semantics review; no new numerical research",
+  "sources": [
+    {
+      "label": "bse-seat-detail-page",
+      "role": "HTML labels",
+      "rawFile": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-detail-page.raw.gz",
+      "originalBodySha256": "b46fcf3da61d1053213a93886d7766e0a4f15ec8fc3000ae2fc126bb75223d84",
+      "originalBodyBytes": 16495,
+      "originalObservedAt": "2026-12-12T09:04:06.367455+00:00",
+      "note": "identity inherited from existing archived metadata and prior read-only review; body not copied"
+    },
+    {
+      "label": "bse-seat-detail-script",
+      "role": "official detail field-to-display mapping",
+      "rawFile": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-detail-script.raw.gz",
+      "originalBodySha256": "c9b8cb42f1c21f70c1103ccc45e04dcb237b36971a1262f402f4f87910f6ea0d",
+      "originalBodyBytes": 3927,
+      "originalObservedAt": "2026-12-12T09:04:35.939806+00:00",
+      "note": "identity inherited from existing archived metadata and prior read-only review; body not copied"
+    },
+    {
+      "label": "bse-public-trades-script",
+      "role": "official list labels",
+      "rawFile": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-public-trades-script.raw.gz",
+      "originalBodySha256": "4df15f125b7f68e5ba9195ac83f1340571908cb5766fe5cdb808b76285bf64a8",
+      "originalBodyBytes": 6355,
+      "originalObservedAt": "2026-12-12T09:02:00.197541+00:00",
+      "note": "identity inherited from existing archived metadata and prior read-only review; body not copied"
+    },
+    {
+      "label": "bse-seat-detail",
+      "role": "920092 original disclosure",
+      "rawFile": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-detail.raw.gz",
+      "originalBodySha256": "52c9f014a4c592368fa716d8d882b292143727f919a1720a5e57ab8aac32076d",
+      "originalBodyBytes": 1624,
+      "originalObservedAt": "2026-12-12T09:05:00.459990+00:00",
+      "note": "identity inherited from existing archived metadata and prior read-only review; body not copied"
+    },
+    {
+      "label": "bse-seat-222281",
+      "role": "920196 original disclosure",
+      "rawFile": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-222281.raw.gz",
+      "originalBodySha256": "6cf24f6dbf7c40b32bec8e4aff43cdf5e1f8f1896060c788b6e98e7d35100bcf",
+      "originalBodyBytes": 1559,
+      "originalObservedAt": "2026-12-12T09:05:19.891591+00:00",
+      "note": "identity inherited from existing archived metadata and prior read-only review; body not copied"
+    },
+    {
+      "label": "bse-seat-222301",
+      "role": "920298 original disclosure",
+      "rawFile": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-222301.raw.gz",
+      "originalBodySha256": "2651ca15244a88b35157dde64ce584518c453fb9fb04b7993c4f7d36ae45d3e3",
+      "originalBodyBytes": 1375,
+      "originalObservedAt": "2026-12-12T09:05:22.676030+00:00",
+      "note": "identity inherited from existing archived metadata and prior read-only review; body not copied"
+    },
+    {
+      "label": "bse-seat-222271",
+      "role": "920309 original disclosure",
+      "rawFile": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-seat-222271.raw.gz",
+      "originalBodySha256": "90215a919b1a4a827ef1f35e13489e4702921e1e9850e5d83680528548464f8d",
+      "originalBodyBytes": 1526,
+      "originalObservedAt": "2026-12-12T09:05:25.080925+00:00",
+      "note": "identity inherited from existing archived metadata and prior read-only review; body not copied"
+    },
+    {
+      "label": "bse-legal",
+      "role": "existing noncommercial terms",
+      "rawFile": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/sources/bse-legal.raw.gz",
+      "originalBodySha256": "31175bd12ff21ab20d639bcb0c9a99186d799d25d6b723f506289ee96d8f5d10",
+      "originalBodyBytes": 13491,
+      "originalObservedAt": "2026-12-12T08:58:42.880406+00:00",
+      "note": "identity inherited from existing archived metadata and prior read-only review; body not copied"
+    }
+  ],
+  "bindings": [
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/consumer.json",
+      "bytes": 19800,
+      "sha256": "35de94cc454baf57b1a04e1ae8c7b78df48b7ac2a12a993c250ca3e319043804"
+    },
+    {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/disclosures.json",
+      "bytes": 1018,
+      "sha256": "db6bbd6afe4dc7a0b85cdabbd1ede43512caeb6402f5e0902667b561ffd9a41a"
+    },
+    {
+      "path": "V6_BO/src/core/official-security-observations.js",
+      "bytes": 10959,
+      "sha256": "89791e408b8bfd6b2034158338196375d77e9e833acc5870d38c16047b7092cb"
+    },
+    {
+      "path": "V6_BO/src/core/lhb-evidence.js",
+      "bytes": 7610,
+      "sha256": "94f6181791c781182877ac1722228be43e81d5e1b9858e0bd27c2febb0da6209"
+    }
+  ],
+  "fields": [
+    {
+      "field": "gpjysl",
+      "displaySelector": ".trading_num",
+      "officialLabel": "成交数量（股）",
+      "unit": "share",
+      "status": "template-mapped; not consumed by original official-security-observations result",
+      "newCalculation": false
+    },
+    {
+      "field": "gpjyje",
+      "displaySelector": ".trading_count",
+      "officialLabel": "成交金额（万元）",
+      "unit": "10000 CNY",
+      "status": "original producer turnoverAmountCNY and prior amount verification inherited",
+      "newCalculation": false
+    },
+    {
+      "field": "zqdm/zqmc",
+      "displaySelector": ".company_cd",
+      "officialListLabels": [
+        "代码",
+        "简称"
+      ],
+      "status": "original disclosure security identity only"
+    },
+    {
+      "field": "jyrq",
+      "displaySelector": ".info_date",
+      "officialDetailLabel": "公告日期",
+      "officialListLabel": "日期",
+      "status": "do not upgrade to full-day market date; owner review required"
+    },
+    {
+      "field": "qsrq/jzrq",
+      "displaySelector": ".special_date",
+      "officialLabel": "异常期间",
+      "officialSevereBranchLabel": "严重异常期间",
+      "officialEmptyDisplay": "无",
+      "fourOriginalValues": "both empty",
+      "status": "period not supplied; neither zero trading days nor single/full-day certification"
+    },
+    {
+      "field": "qjts",
+      "fourOriginalValues": 0,
+      "status": "unknown semantic meaning; no Chinese mapping in the three reviewed presentation originals"
+    },
+    {
+      "field": "gjzf",
+      "fourOriginalType": "nonempty string",
+      "status": "unknown semantic meaning and unit; no Chinese mapping in the three reviewed presentation originals; not admitted as price/return"
+    }
+  ],
+  "inheritedDisclosureContext": [
+    {
+      "symbol": "920092",
+      "sourceLabel": "bse-seat-detail",
+      "originalJyrq": "2026-12-11",
+      "qsrq": "",
+      "jzrq": "",
+      "qjts": 0,
+      "originalPlyyInheritedText": "当日换手率达到25.98%",
+      "originalSjsxInheritedText": "当日换手率达到20%的前5只股票",
+      "note": "source text inherited; no turnover-rate calculation or denominator certification"
+    },
+    {
+      "symbol": "920196",
+      "sourceLabel": "bse-seat-222281",
+      "originalJyrq": "2026-12-11",
+      "qsrq": "",
+      "jzrq": "",
+      "qjts": 0,
+      "originalPlyyInheritedText": "当日换手率达到41.82%",
+      "originalSjsxInheritedText": "当日换手率达到20%的前5只股票",
+      "note": "source text inherited; no turnover-rate calculation or denominator certification"
+    },
+    {
+      "symbol": "920298",
+      "sourceLabel": "bse-seat-222301",
+      "originalJyrq": "2026-12-11",
+      "qsrq": "",
+      "jzrq": "",
+      "qjts": 0,
+      "originalPlyyInheritedText": "当日换手率达到23.99%",
+      "originalSjsxInheritedText": "当日换手率达到20%的前5只股票",
+      "note": "source text inherited; no turnover-rate calculation or denominator certification"
+    },
+    {
+      "symbol": "920309",
+      "sourceLabel": "bse-seat-222271",
+      "originalJyrq": "2026-12-11",
+      "qsrq": "",
+      "jzrq": "",
+      "qjts": 0,
+      "originalPlyyInheritedText": "当日换手率达到57.50%",
+      "originalSjsxInheritedText": "当日换手率达到20%的前5只股票",
+      "note": "source text inherited; no turnover-rate calculation or denominator certification"
+    }
+  ],
+  "tradingMode": {
+    "field": "zrfs",
+    "rawCode": "B",
+    "officialDetailScriptLabel": "连续竞价",
+    "separateField": "gkxxlx",
+    "separateRawCode": "B",
+    "separateMeaning": "not inferred from matching letter"
+  },
+  "ownerFollowup": {
+    "owner": "C/DAT existing official-security-observations owner",
+    "question": "Verify relationship between official detail label 公告日期 for jyrq and original TRADE_DATE/tradeDate/sourceTradeDate/day consumption; clarify quantity/amount period and unknown gjzf/qjts definitions.",
+    "actionInThisChange": "none; original core/canonical/tool/plan/input/result/date fields remain unchanged",
+    "releaseConditions": [
+      "Existing lawful official field definition of gjzf: Chinese meaning/unit/base/period",
+      "Official qjts and empty qsrq/jzrq meaning plus quantity/amount transaction coverage",
+      "Owner-reviewed announcement date versus trade/period semantics, with versioned interpretation and original time lineage preserved"
+    ]
+  },
+  "existingHhiBoundary": "70f result remains original per-disclosure/per-direction top-five internal amount shares; no full-day market-date certification needed and no result/date rewrite",
+  "permissions": {
+    "historicalDecisionCertified": false,
+    "canTrade": false,
+    "canNotify": false,
+    "canTrain": false
+  },
+  "thisChange": {
+    "businessRuns": 0,
+    "statistics": 0,
+    "collection": 0,
+    "tests": 0,
+    "canonicalOrCoreEdits": 0,
+    "newQuantityOrAmountRatioGroup": false
+  },
+  "limits": [
+    "No guess that gjzf is price or return.",
+    "No conversion of qjts=0 or empty abnormal period into zero sessions, single day or full day.",
+    "No close/VWAP/execution-price construction or quantity statistics.",
+    "Original amount/reason/verification and original receipt clocks inherited, not recomputed.",
+    "No public raw body, institutional names/amounts, authorization content or private paths.",
+    "No new source authorization; existing noncommercial offline purpose only.",
+    "No04/09 unfulfilled acceptance pre-signing."
+  ]
+}
