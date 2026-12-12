@@ -1,0 +1,44 @@
+{
+  "syntaxOnly": true,
+  "newModuleAlgorithmsExecuted": 0,
+  "privatePatchEdits": 2,
+  "generatedPreloadSha256": "5b045f114d804ae28ac2ffd8fbc0195d98d5a18b0b73652ebf286171722322c7",
+  "generatedWorkerSha256": "e176bf2e189ea324a0ccf47702415019205f885213eef1591424a0acd7e59a33",
+  "files": [
+    {
+      "path": "V6_BO/src/core/public-market.js",
+      "bytes": 10021,
+      "sha256": "134776c44da8fa1fa25854f0b3d7cb461aebdf94d63b3e9575e120c0602b0253"
+    },
+    {
+      "path": "V6_BO/src/core/parallel-market.js",
+      "bytes": 6727,
+      "sha256": "7d6aa2969f34e5d2d550ad6a5e7cec0d72afe7b89abae72e8872f190ab9cbecb"
+    },
+    {
+      "path": "V6_BO/src/core/paper-replay.js",
+      "bytes": 14600,
+      "sha256": "3f68596004903839bd1cd0c78d1798e34daca28fbe7ed93ae11e34d11eba0c79"
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-decision.js",
+      "bytes": 32231,
+      "sha256": "71ebcbda0ba77388d8acbf73187cfac1715852800e90720d8287def1f36ca608"
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-store.js",
+      "bytes": 15996,
+      "sha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63"
+    },
+    {
+      "path": "V6_BO/src/core/research-knowledge-index.js",
+      "bytes": 16961,
+      "sha256": "00368817ec14699fd72cb2a4cd9e0726248f49f91c5c2767491deb17a49be540"
+    },
+    {
+      "path": "V6_BO/tests/helpers/research-workspace-fixtures.js",
+      "bytes": 2878,
+      "sha256": "44750bbffa8b5370283e061c4188fee6be9ed0a35da5e8f57d97ca842cd35e12"
+    }
+  ]
+}

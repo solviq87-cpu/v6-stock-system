@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "classification": "saved-original-66-resource-observation-explanation-not-new-business",
+  "originalConditions": [
+    "66.a",
+    "66.c",
+    "66.d"
+  ],
+  "sourceCommit": "80621b1ceee3683159f8a98e9d1514f4997a878b",
+  "actualState": "passed-limited-three-actual-workloads",
+  "criteria": {
+    "quoteActualProcessing": true,
+    "backtestActualAlgorithm": true,
+    "learningActualAccumulationAndConsumption": true,
+    "originalBudgetEnforced": true,
+    "actualThreeWorkloadsOverlap": true,
+    "leasesReleased": true,
+    "serviceRssGuardNotTriggered": true
+  },
+  "overlap": {
+    "backtestAndLearning": true,
+    "quoteAndBacktest": true,
+    "quoteAndLearning": true,
+    "actualQuotesWithinBothWorkerAlgorithms": 16,
+    "observedBothWorkersActiveDuringQuote": true
+  },
+  "input": {
+    "historySha256": "0b00ac5cdf896754fb5739fa2477f045668ecf2fe78c8ac93b59963ddb06604e",
+    "knowledgeInputsSha256": "4f710d922be6bd5b9623c6b0e3d61256c0f0b6c1b6de68128ba6a3cb1015ef4a",
+    "backtestStocks": 6,
+    "barsEach": 96,
+    "knowledgeOriginalFixtureCount": 12,
+    "source": "explicit-artificial-only",
+    "factoryUnmodified": true,
+    "noKnownNegativeFlagsRemoved": true
+  },
+  "actualAlgorithmNotHeldOrFactorRelabel": true,
+  "architectureLimits": [
+    "quote=parse/validate/analyze in orchestrator, no sync or vendor connection",
+    "paper replay=private original research slot, not formal caller wiring",
+    "knowledge=original synthetic fixture through decision/save/consumption, not real market training",
+    "barrier and third admission probe are controls, not workloads",
+    "worker intervals include fingerprint and output I/O, not algorithm-exclusive CPU"
+  ],
+  "package": {
+    "schemaVersion": 1,
+    "classification": "local-private-originals-package-not-remote-persistence",
+    "members": 80,
+    "bytes": 474652,
+    "sha256": "4df303255ecb967e0ab2aa21ff48bfb90af3f6c316b5f552306e33e113d04764",
+    "allMembersMatchOriginalRecordedHashes": true,
+    "localOnly": true,
+    "remoteUpload": false,
+    "serviceDownloadUnpack": false,
+    "crossHostRestore": false,
+    "privateAccessIdsPublished": false,
+    "newBusinessRuns": 0
+  },
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/three-workloads-baseline-plan.json",
+      "bytes": 473710,
+      "sha256": "b8cf1d14e7f1adab5c77836502d99686189ae58f6a44817819291cf798d8ec6a"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/three-workloads-baseline-result.json",
+      "bytes": 249964,
+      "sha256": "54014dc71ed3eab4adae2a60e8c7bdfe6204bf1869b8be09eb6a6466ed407978"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/three-workloads-baseline-run-receipt.json",
+      "bytes": 2631,
+      "sha256": "e021de0560af84b9e27ee08b019871595e8648e413a22d7d4a1070dc373b2f7f"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/THREE_WORKLOADS_READOUT.md",
+      "bytes": 5237,
+      "sha256": "5c8c6cf01039a463d422885ce111c310443383a16a7cfed176da1fc710b9e834"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/three-workloads-baseline-private-package.json",
+      "bytes": 439,
+      "sha256": "fad03bfea2e79c1e498c277d44f7b1ceae3c7e0bb6cb9c00e3b78af4432ce72f"
+    }
+  ],
+  "newBusinessOrNodeRuns": 0,
+  "sourceAuthentication": false,
+  "productionCertification": false
+}

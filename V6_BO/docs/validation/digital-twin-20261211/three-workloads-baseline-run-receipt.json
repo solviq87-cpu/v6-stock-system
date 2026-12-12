@@ -1,0 +1,69 @@
+{
+  "sourceCommit": "80621b1ceee3683159f8a98e9d1514f4997a878b",
+  "runId": "baseline",
+  "actualState": "passed-limited-three-actual-workloads",
+  "exitCode": 0,
+  "artifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/three-workloads-baseline-plan.json",
+      "bytes": 473710,
+      "sha256": "b8cf1d14e7f1adab5c77836502d99686189ae58f6a44817819291cf798d8ec6a"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/three-workloads-baseline-result.json",
+      "bytes": 249964,
+      "sha256": "54014dc71ed3eab4adae2a60e8c7bdfe6204bf1869b8be09eb6a6466ed407978"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/three-workloads-baseline.stdout.log",
+      "bytes": 127530,
+      "sha256": "ecf6a6da68340163dac9d505772ae693cedbeab2fa7e623f51ff6c5e51b074e9"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/three-workloads-baseline.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/THREE_WORKLOADS_BASELINE.md",
+      "bytes": 9114,
+      "sha256": "83401eb13911329b797ff43dd31c22918e94e9bd0b472b90644eb75a42b9c3c0"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/three-workloads.py",
+      "bytes": 14540,
+      "sha256": "ed2061bcc32f4ecc243e6927d311aaf5b4a722cf4529bf57c0cbc8283c7f3bd4"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/three-workloads-child.cjs",
+      "bytes": 17334,
+      "sha256": "6f8a3ae7e58ba747213f1f8ba02f548b75478170f8479898893470bc95d49520"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/three-workloads-preload.cjs",
+      "bytes": 7237,
+      "sha256": "29cc4c193164354d3f0d9da7537cfbf505f3e378b5375257357a2dd38434ae99"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/three-workloads-netns.py",
+      "bytes": 1132,
+      "sha256": "768deab6316dee151a2111275f833f45dced95da52da272ca74e94c4a18ba908"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/three-workloads-preflight.json",
+      "bytes": 1518,
+      "sha256": "7c7fcdd164e348f0429de9e583e33c186ffaa17307b854fab8459cba65c9a0bb"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/three-workloads-baseline-preload.diff",
+      "bytes": 7692,
+      "sha256": "176af4d97df707de7935e14189ad78409a2697050256396a79d196ec631ee66d"
+    }
+  ],
+  "noBusinessRetry": true,
+  "privateMembers": 80,
+  "canTrain": false,
+  "canTrade": false,
+  "canNotify": false,
+  "productionChanged": false
+}

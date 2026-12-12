@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "classification": "local-private-originals-package-not-remote-persistence",
+  "members": 80,
+  "bytes": 474652,
+  "sha256": "4df303255ecb967e0ab2aa21ff48bfb90af3f6c316b5f552306e33e113d04764",
+  "allMembersMatchOriginalRecordedHashes": true,
+  "localOnly": true,
+  "remoteUpload": false,
+  "serviceDownloadUnpack": false,
+  "crossHostRestore": false,
+  "privateAccessIdsPublished": false,
+  "newBusinessRuns": 0
+}
