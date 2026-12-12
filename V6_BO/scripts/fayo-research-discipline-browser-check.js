@@ -287,6 +287,7 @@ const server=http.createServer((req,res)=>{
   }
   await require('../tests/helpers/research-import-race-browser.cjs')({browser,origin});
   await require('../tests/helpers/forecast-horizon-browser.cjs')({browser,origin});
+  await require('../tests/helpers/shortline-sync-identity-browser.cjs')({browser});
   const result={scope:'native modules, synthetic read-only APIs and optional-model fixtures; timings are local interaction measurements, not production or live-model certification',report};
   if(output)fs.writeFileSync(path.join(output,'fayo-research-discipline-report.json'),JSON.stringify(result,null,2)+'\n');
   console.log(JSON.stringify(result));
