@@ -58,7 +58,7 @@ function readTemplates(root,{now=Date.now()}={}){
 }
 async function saveTemplate(root,input,{authorize=()=>false}={}){
  only(input,['action','raw','requestId','expectedRevision']);
- const {parseSelectionCommand}=await import('../../public/nova/command-selection.mjs');
+ const {parseSelectionCommand}=await import('./command-selection.mjs');
  if(typeof input.raw!=='string'||!input.raw.trim()||input.raw.length>160||
   /https?:\/\/|api[_ -]?key|password|bearer\s|token\s*[:=]|webhook|sharecode/i.test(input.raw))throw Error('不接受链接或凭据');
  const q=parseSelectionCommand(input.raw);
@@ -369,7 +369,7 @@ function modeledCohortEvidence(realized,identity,asOf){
 async function similarSamples(root,{symbol,runId,asOf}){
  const {events,selected}=readRuns(root,symbol,runId,asOf);
  if(!selected)return {status:'unknown',groups:[],reason:'没有匹配封存研究',...flags};
- const {sealedResearchConditions}=await import('../../public/nova/research-review.mjs');
+ const {sealedResearchConditions}=await import('./research-review.mjs');
  const d=selected.data,index=new Map(events.map(e=>[e.hash,e])),scores=scorecards(events,{asOf}),groups=[];
  const conditions=new Map(events.map(e=>[e.hash,sealedResearchConditions(e.data)]));
  for(const sys of list(d.systems).filter(s=>s.verdict==='pass'&&text(s.version))){
@@ -670,7 +670,7 @@ async function explain(root,input,{authorize=()=>false,adapter=localAdapter(),ne
  // No source article, user free text, account data, instructions or raw
  // provider content is transmitted. The model receives only typed facts and
  // ordinal citations; IDs are resolved back to the original archive server-side.
- const {explainSealedResearch}=await import('../../public/nova/research-review.mjs');
+ const {explainSealedResearch}=await import('./research-review.mjs');
  const projected=explainSealedResearch({selectedRun:{...d,id:selected.hash,recordedAt:selected.recordedAt},asOf:input.asOf},input.question);
  const facts=[],citations=[],closeCitations=new Set();
  const last=list(d.bars).at(-1),lastClose=validBar(last,selected,input.asOf)&&d.priceBasis==='unadjusted'?last:null;

@@ -1,10 +1,10 @@
-import {autoValidate,normalizeMarket} from '../../../public/nova/shortline/market.mjs';
-import {learningAction} from '../../../public/nova/shortline/learning.mjs';
-import {backtestAction} from '../../../public/nova/shortline/backtest.mjs';
-import {reviewAction} from '../../../public/nova/shortline/review.mjs';
-import {settingsAction} from '../../../public/nova/shortline/settings.mjs';
-import {importAction} from '../../../public/nova/shortline/import-wizard.mjs';
-import {journalAction} from '../../../public/nova/shortline/journal-data.mjs';
+import {autoValidate,normalizeMarket} from '../../core/shortline/market.mjs';
+import {learningAction} from '../../core/shortline/learning.mjs';
+import {backtestAction} from '../../core/shortline/backtest.mjs';
+import {reviewAction} from '../../core/shortline/review.mjs';
+import {settingsAction} from '../../core/shortline/settings.mjs';
+import {importAction} from '../../core/shortline/import-wizard.mjs';
+import {journalAction} from '../../core/shortline/journal-data.mjs';
 export function mutate(state,action,payload){
  if(!payload||typeof payload!=='object'||Array.isArray(payload))throw Error('记录格式无效');
  if(action.startsWith('settings:'))return settingsAction(state,action,payload);
