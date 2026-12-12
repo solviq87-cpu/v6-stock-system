@@ -35,7 +35,7 @@
 
 ## 数据与原始证据
 
-同级目录下的 ARCHIVE_OPERATIONS.md、CACHE_COVERAGE.md、real-intake-20261212/README.md 为具体操作合同，原 receipts-20261212 与 real-intake-20261212/sources 保存原始证据。
+上一级目录中的 [ARCHIVE_OPERATIONS.md](../ARCHIVE_OPERATIONS.md)、[CACHE_COVERAGE.md](../CACHE_COVERAGE.md)、[real-intake-20261212/README.md](../real-intake-20261212/README.md) 为具体操作合同；[receipts-20261212](../receipts-20261212/) 与 [real-intake-20261212/sources](../real-intake-20261212/sources/) 保存原始证据。
 
 - 新浪/腾讯各120根原日线、共同119日重放，取得时差导致原多源门禁拒绝；不改变原门禁。
 - 官方名册包含BSE359、SZSE当前A2906、SZSE退市213（A190/B23）；上海名称补充2373（A2317/B41/优先14/存托1）。5582为三所A代码观察数，不能变成全历史或同日行情分母。
