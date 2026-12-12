@@ -182,3 +182,22 @@ test('repair index stays capped and never drives requests for uninferred gaps or
  x.task.repairs=Object.fromEntries(Array.from({length:61},(_,i)=>[new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),x.repair.id]));
  x.write();await assert.rejects(x.run(),/补缺索引/);
 });
+
+test('interrupted stages count toward the data archive limit without deleting any earlier evidence',async t=>{
+ const x=setup(t);
+ fs.writeFileSync(x.file,x.bytes,{mode:0o600});await x.run();x.advance(POLICY.bootstrapDelayMs);
+ const dir=path.join(x.root,'receipts');fs.mkdirSync(dir,{mode:0o700});
+ for(let n=0;n<8;n++)fs.writeFileSync(path.join(dir,'.stage-'+String(n).padStart(24,'0')),'pending',{mode:0o600});
+ await assert.rejects(x.run(),/暂存/);
+ assert.equal(fs.readdirSync(dir).filter(n=>n.startsWith('.stage-')).length,8);
+ assert.equal(readEvents(dir).length,0);assert.equal(readEvents(path.join(x.root,'projections')).length,0);
+});
+test('a stage symlink cannot supply archive content or consume unchecked disk',async t=>{
+ const x=setup(t);
+ fs.writeFileSync(x.file,x.bytes,{mode:0o600});await x.run();x.advance(POLICY.bootstrapDelayMs);
+ const dir=path.join(x.root,'projections');fs.mkdirSync(dir,{mode:0o700});
+ fs.symlinkSync(x.file,path.join(dir,'.stage-'+'a'.repeat(24)));
+ await assert.rejects(x.run(),/暂存/);
+ assert.equal(readEvents(dir).length,0);assert.equal(readEvents(path.join(x.root,'receipts')).length,1);
+ assert.deepEqual(fs.readFileSync(x.file),x.bytes);
+});

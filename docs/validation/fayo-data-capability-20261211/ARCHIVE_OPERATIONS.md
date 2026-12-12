@@ -107,3 +107,11 @@ node V6_BO/scripts/audit-archived-funds.js /PRIVATE/funds --day 2026-12-10 17970
 cd V6_BO
 node --test --test-reporter=tap tests/{fund-batch-*,dated-market-coverage,candidate-fund-evidence,em-funds-batch-recovery,bigmoney-funds-recovery,fund-history-cache,history-receipt-*,history-backfill-budget,quote-observation-view,research-workspace-store,funds-linkage-integrity,signal-condition-producers}.test.js
 ```
+
+## 中断时的暂存文件
+
+在隔离子进程实际执行原单轮命令。受控时钟下重放原新浪回执，目录 fsync 完成后、投影之前强制终止这一个测试子进程，移走临时交付文件，再从独立进程查询和继续。第一次预留仍在，状态 pending，冷却中不重试。第二次预留补算成功，后续 idle，只有 1 个已提交原件、1 个结果。见[脚本](receipts-20261212/restart.cjs)和[原始回执](receipts-20261212/restart.json)。复验在仓库根执行 `node docs/validation/fayo-data-capability-20261211/receipts-20261212/restart.cjs`。仅用于 Linux 私有临时目录，不触碰实际计划。
+
+这次中断留下一个 .stage 文件名，与原件为同一 inode。更早中断还可能留下单独占空间的暂存文件。1ebe916c 的共享结果链只核已提交文件。本次在 DAT 三个分区复用原写锁和回调，最多含 8 个暂存文件名（含在写文件），每个 2 MiB，按 inode 去重核对原 128 MiB 总限额。已有残留时写前预留单条最大空间，可能提前拒写。遇超限、符号链接或权限异常，暂停新写入，仍可读取已校验结果。停调度、核对原件与独立备份，隔离核实残留，不自动删除。未改变共享存储、研究线或其他业务写入规则。
+
+[3 个原始负控](receipts-20261212/stage-before.tap.gz) 和同一资金组合命令的 [120/120](receipts-20261212/stage-final.tap.gz)、[静态检查](receipts-20261212/stage-check.log)。旧头 1ebe916c 的 CI 48950315120 主原生 15588/15588 属于追加此修复之前的版本。

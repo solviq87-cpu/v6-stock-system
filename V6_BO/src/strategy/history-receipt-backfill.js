@@ -1,10 +1,11 @@
 'use strict';
+const {appendDataDiagnostic}=require('../core/data-archive-append');
 // One local, low-priority scheduler tick, never a second provider budget.
 // A private immutable input plan is the queue. Re-read it on each tick;
 // completion is the durable derived record, not merely a successful fetch.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {acquireAccountGuard}=require('../core/account-process-lock');
-const {privateRoot,digest,readEvents,appendEvent,FLAGS}=require('../core/research-workspace-store');
+const {privateRoot,digest,readEvents,FLAGS}=require('../core/research-workspace-store');
 const {readBoundedJson,readBoundedJsonEvidence,readBoundedEvidenceBytes}=require('../core/bounded-evidence-json');
 const {inspectDailyHistory}=require('../core/history-session-inventory');
 const {archiveHistoryReceipt,consumeHistory,historyReceiptProtocol}=require('../core/history-receipt-projection');
@@ -182,7 +183,7 @@ async function processJob(job,state,at){
   weeks:history.weeks,months:history.months,missing:history.missing,unknown:history.unknown,
   continuousThrough:history.continuousThrough,maxObserved:history.maxObserved,missingAmount:history.missingAmount};
  const requestId=projectionKey(task,calendarHash,history.seriesHead);
- const event=appendEvent(state.results,'diagnostic',data,{requestId,expectedRevision:state.revision});
+ const event=appendDataDiagnostic(state.results,data,{requestId,expectedRevision:state.revision});
  return {status:'archived',code:task.symbol,archiveHash,seriesHead:history.seriesHead,resultHash:event.hash,restored,
   continuousThrough:data.continuousThrough,missing:data.missing,unknown:data.unknown.length,...FLAGS};
 }

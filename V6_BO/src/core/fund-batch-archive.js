@@ -1,10 +1,11 @@
 'use strict';
+const {appendDataDiagnostic}=require('./data-archive-append');
 // Persist the normalized fetchBatchFlowEM response, including its otherwise
 // non-enumerable receipt. No account, HTTP payload or vendor credentials.
 const {auditFundDependencies}=require('./fund-batch-coverage');
 const {datedRoster}=require('./dated-market-coverage');
 const {aShareCalendarDate,isAShareCalendarDate}=require('./a-share-calendar');
-const {appendEvent,readEvents,digest,FLAGS}=require('./research-workspace-store');
+const {readEvents,digest,FLAGS}=require('./research-workspace-store');
 const protocol='fund-batch-archive-v1';
 const metrics=['today','d5','d10','pct','superNet','superPct','bigNet','bigPct','midNet','midPct','smallNet','smallPct'];
 const rowFields=['code',...metrics,'source','upstream','fundsMethod','fundsUnit','unit','retrievedAt','sourceTimestamp',
@@ -98,7 +99,7 @@ function archiveFundBatch({root,rosterRoot,eligible,rows=[],coverage=rows.fundsC
  const entries=events(root,Date.now()),old=entries.find(e=>e.requestId===requestId);
  const prior=entries.findLast(e=>e.data.report.scopeHash===report.scopeHash);
  const data={protocol,input,asOf:report.asOf,report,priorBatchHash:old?old.data.priorBatchHash:prior?.hash??null};
- const event=appendEvent(root,'diagnostic',data,{requestId,expectedRevision:entries.length});
+ const event=appendDataDiagnostic(root,data,{requestId,expectedRevision:entries.length});
  return {...report,archiveHash:event.hash,priorBatchHash:data.priorBatchHash,recordedAt:event.recordedAt,reused:event.reused};
 }
 

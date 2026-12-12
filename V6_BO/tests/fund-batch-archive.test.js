@@ -97,3 +97,16 @@ test('private file import and cutoff CLI preserve the original commit clock',asy
  assert.equal(JSON.parse(run('--day',day,String(commit.recordedAt-1)).stdout).status,'not-observed');
  assert.equal(JSON.parse(run('--day',day).stdout).rows[0].archiveHash,commit.archiveHash);
 });
+test('an overflowing staging file blocks new funds batches but not a verified read or idempotent acknowledgment',async t=>{
+ const {root,getRows,advance}=capture(t),rows=await getRows('up',['600000']);
+ const original={root,eligible:['600000'],rows};
+ const saved=archiveFundBatch(original);
+ const staged=path.join(root,'.stage-'+'f'.repeat(24));
+ fs.writeFileSync(staged,'x',{mode:0o600});fs.truncateSync(staged,2*1024*1024+1);
+ assert.equal(archiveFundBatch(original).reused,true);
+ advance();
+ const next=await getRows('up',['600000']);
+ assert.throws(()=>archiveFundBatch({...original,rows:next}),/暂存/);
+ assert.equal(readFundBatches({root,day,asOf:at}).rows[0].archiveHash,saved.archiveHash);
+ assert.equal(fs.statSync(staged).size,2*1024*1024+1);
+});

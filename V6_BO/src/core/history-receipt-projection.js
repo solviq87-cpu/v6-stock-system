@@ -1,11 +1,12 @@
 'use strict';
+const {appendDataDiagnostic}=require('./data-archive-append');
 // Offline only. Replay the exact bytes via the existing adapter; never allow a
 // URL or a parsed stock in an archive to cause an outbound request.
 const {createHash}=require('node:crypto');
 const {fetchPublicStockHistory}=require('./public-stock-history');
 const {inspectDailyHistory}=require('./history-session-inventory');
 const {marketEvidenceAdverse}=require('./market-evidence-quality');
-const {appendEvent,readEvents,digest,FLAGS}=require('./research-workspace-store');
+const {readEvents,digest,FLAGS}=require('./research-workspace-store');
 const {queryAt}=require('./news-evidence-journal');
 const {readResearchCalendar}=require('./research-calendar-source');
 const {isAShareCalendarDate:day}=require('./a-share-calendar');
@@ -120,7 +121,7 @@ async function archiveHistoryReceipt({root,bytes,calendarFile}){
   priceBasis:receipt.priceBasis,volumeUnit:receipt.units.volume,amountUnit:receipt.units.amount});
  const data={protocol,provider,symbol,receiptHash,rawHash,receipt,changedDates,
   supersedes:late?null:previous?.hash??null,...(late?{supplements:previous.hash}:{}),calendarHash:checked.calendarHash,barsHash:checked.barsHash};
- const event=appendEvent(root,'diagnostic',data,{requestId:receiptHash,expectedRevision:revision});
+ const event=appendDataDiagnostic(root,data,{requestId:receiptHash,expectedRevision:revision});
  return {archiveHash:event.hash,recordedAt:event.recordedAt,changedDates,supersedes:data.supersedes,reused:event.reused,...FLAGS};
 }
 
