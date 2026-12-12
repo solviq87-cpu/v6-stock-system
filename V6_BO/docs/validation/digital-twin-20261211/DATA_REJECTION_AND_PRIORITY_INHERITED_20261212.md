@@ -15,7 +15,7 @@
 |ok 1695 - wrong securities, adjustment claims, unordered days, unknown amount and future receipts fail closed|错证券、错误复权声明、乱序日期、缺成交额原normalizer throw；篡改periodEndAt被auditCenterInputs拒invalid-historical-receipt-evidence，未来回执拒future-or-backdated-time。|原研究准入，不等正式交易/历史效果认证。|
 |ok 1709 - hash corruption and symlink archives fail closed instead of silently returning empty research|真collectCenterHistory先形成档案，再改admittedBars.close=88；真readCenterHistory抛完整性，symlink root也拒，故障未静默变空研究。|受控本地文件篡改，非真实生产存储事故根因。|
 
-九个明确源/测试文件e10与dev9445/观察基611逐字相同；只继承这些具体控制和方法，不借当前整个CI、真实全市场或效果结论。分钟bad-row在原saveMinuteBars写前拒绝；raw审核按原source/单位/规范化数据保持身份，不是只检查参数存在。部分失败保留为partial/未知/缺项，不偷当0收益或市场风险。
+八份明确拒入源/测试文件e10与dev9445/观察基611逐字相同；第九份repair-pattern-observation-reader.js是实际直接依赖，whole-file已有变化，不能借旧CI认证当前reader/新private-read分支。精确Git diff仅fs import/readPrivateFile改为shared bounded reader；verifyRequest/exactShares/sourceRows/inspectRetainedDailyResponse四个命名静态函数体字节未变（JSON保存SHA及diff），只是有限静态不变量，不冒当前整个依赖闭包动态验证。原e10当时执行的控制仍保其历史身份，另minute/centre实际拒入不依赖该reader；只继承这些具体方法，不借当前整个CI、真实全市场或效果结论。分钟bad-row在原saveMinuteBars写前拒绝；raw审核按原source/单位/规范化数据保持身份，不是只检查参数存在。部分失败保留为partial/未知/缺项，不偷当0收益或市场风险。
 
 **原失败不改绿**：旧data-contamination-guarded-result.json的numeric-unit-lie仍结构/声明/执行口径层通过、120/120时点可见，容量74500→100000。它是绕过raw-source审核、直接将内存volume乘100仍谎称shares的分层探针，现有数值检查未识破；这条真实边界保留，不称被修复、不要求无输入证据也能识别任意造假。原档11/30收件时点、09.a用途许可及非完整PIT限制全部继续。
 
@@ -28,3 +28,5 @@
 唯一正式修复owner为C原通知/参与生命周期producer与私密接线；A复核权限/OTP/安全边界。最小候选是审核后的真实重大风险在现有queue/scheduler机制内获得不被普通回执持有的dispatch接线，保原1200ms平台间隔、私密目标、authority/revision、档案准入、去重/回执/时效/beforeSend；不能仅凭P0标签拓权。DTL不新建队列、不改正式consumer/TTL；待C明确候选才设计原受控sink验证，旧queue重跑本身不能解除缺口。
 
 JSON逐条保留旧64.g/62.f原对象、原failure数值、精确源身份、CI literal及既有产物bytes/SHA。该文档不是新实验报告、不扩大新专项、不认证供应商/生产/全系统SLA，零新增费用/采集/实发。
+
+修订说明：dfb44原JSON已如实标reader两项same=false，中文把8误写9；本次据此更正，不改旧Git/CI/原实验或原unit100失败。

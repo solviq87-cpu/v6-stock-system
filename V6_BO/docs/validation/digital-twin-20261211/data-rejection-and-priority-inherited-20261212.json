@@ -235,7 +235,45 @@
       "保留原真实档案首次11/30取得时间，不倒填历史决策",
       "原真实数据用途许可/最终认证另挂09a，不由本拒入方法认证",
       "合成minute/HFQ control标签不冒真实市场"
-    ]
+    ],
+    "dependencyBoundary": {
+      "directDependency": "V6_BO/src/server/repair-pattern-observation-reader.js",
+      "wholeFileByteIdentityWithCurrent": false,
+      "wholeFileChanges": "fs import and readPrivateFile switched to shared readBoundedEvidenceBytes; current private-reader branch not authenticated by e10 CI",
+      "sameStaticInspectionBodies": [
+        {
+          "name": "verifyRequest",
+          "method": "exact named top-level source body bytes, not dynamic dependency proof",
+          "bytes": 1106,
+          "e10AndDev9445Sha256": "22eafa3dfcb6feb5dc18a282f20ecbad701df0150d14199786b96561f34385bf",
+          "sameBody": true
+        },
+        {
+          "name": "exactShares",
+          "method": "exact named top-level source body bytes, not dynamic dependency proof",
+          "bytes": 559,
+          "e10AndDev9445Sha256": "b309f0a36b47f41cdf01ca87efb2c6e3f6f4493b4058b3f5e5020a9f9f7e9504",
+          "sameBody": true
+        },
+        {
+          "name": "sourceRows",
+          "method": "exact named top-level source body bytes, not dynamic dependency proof",
+          "bytes": 2042,
+          "e10AndDev9445Sha256": "c1c4111e7b69f77ce8385974f7a768ba07b46278f6d5e7f775afc0a89bca051d",
+          "sameBody": true
+        },
+        {
+          "name": "inspectRetainedDailyResponse",
+          "method": "exact named top-level source body bytes, not dynamic dependency proof",
+          "bytes": 1069,
+          "e10AndDev9445Sha256": "662b4c8c303f774fdcf5c40fd12693127516b182b44f98a7ebe66f5b31ba6d51",
+          "sameBody": true
+        }
+      ],
+      "exactGitDiffUtf8": "diff --git a/V6_BO/src/server/repair-pattern-observation-reader.js b/V6_BO/src/server/repair-pattern-observation-reader.js\nindex 896fd89a..97bf966b 100644\n--- a/V6_BO/src/server/repair-pattern-observation-reader.js\n+++ b/V6_BO/src/server/repair-pattern-observation-reader.js\n@@ -2,7 +2,7 @@\n \n // Read the original public-stock-history observations. This adapter has no\n // collector, timer, archive writer or authority to promote research to trading.\n-const fs = require('node:fs');\n+const {readBoundedEvidenceBytes} = require('../core/bounded-evidence-json');\n const path = require('node:path');\n const crypto = require('node:crypto');\n const {readObservedStock} = require('../core/stock-observation-store');\n@@ -30,14 +30,10 @@ const numeric = value => finite(value) ? value : typeof value === 'string' && /^\n \n function readPrivateFile(file, maximum) {\n   privateRoot(path.dirname(file));\n-  const fd = fs.openSync(file, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));\n-  try {\n-    const stat = fs.fstatSync(fd);\n-    if (!stat.isFile() || stat.mode & 0o077 || stat.size <= 0 || stat.size > maximum) throw Error('原观察档案权限或容量无效');\n-    const raw = fs.readFileSync(fd);\n-    if (raw.length !== stat.size) throw Error('原观察档案读取不完整');\n-    return raw;\n-  } finally { fs.closeSync(fd); }\n+  const {raw, stat} = readBoundedEvidenceBytes(file, {maxBytes: maximum, minBytes: 1});\n+  // Keep the original private-mode policy, including owner-read-only 0400.\n+  if ((stat.mode & 0o077n) !== 0n) throw Error('原观察档案权限或容量无效');\n+  return raw;\n }\n \n function declaredManual(value, depth = 0) {\n",
+      "exactGitDiffSha256": "aa2d866ee95ef38f7a9e1a520de907316bba78d5b14163c19140678fdcb2f8a7",
+      "interpretation": "8 source/test files match original e10 and current dev/base; the ninth reader is a changed direct dependency. Original e10 control evidence remains historical; unchanged raw inspection bodies are a limited static invariant, not current whole-reader execution or complete transitive closure. Other minute/centre actual controls do not depend on this reader."
+    }
   },
   "condition62f": {
     "id": "62.f",
@@ -489,5 +527,10 @@
       "bytes": 467377,
       "sha256": "4b12b70a4e1c35205d7153e7b27c6e0ca61a8923834b53a283fe51cb904023a2"
     }
-  ]
+  ],
+  "maintenanceCorrection": {
+    "supersedesEvidenceDocCommit": "dfb44b1f687746cfac0e9c76bb4ee49bba39ccdc",
+    "reason": "Chinese summary incorrectly said nine unchanged; original JSON already reported reader false. Correct to eight unchanged plus changed direct dependency; no old artifact/CI/experiment rewritten.",
+    "newBusinessRuns": 0
+  }
 }
