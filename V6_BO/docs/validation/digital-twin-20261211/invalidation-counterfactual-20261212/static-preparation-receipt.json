@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "stage": "static-preparation-only",
+  "businessCallsExecuted": 0,
+  "experimentExecuted": false,
+  "sourceGitBase": "b2e70b6cf60238a38cba906934ea1597dc237860",
+  "fixedGitSourceComparisons": [
+    {
+      "path": "V6_BO/src/core/a-share-calendar.js",
+      "gitBlob": "b38cfc0c389861411bf139f7e43680bb26007533",
+      "sha256": "10ada82f03f7703f9d152ebaedd7fc05e7da508469d01bdd9e625a1c38135a10"
+    },
+    {
+      "path": "V6_BO/src/core/account-process-lock.js",
+      "gitBlob": "c7fd2763d039925edaeaaf57ffd3aa927269c191",
+      "sha256": "a23e77b6ba8d7152dc64314b4439e69fe1576f670ea6a06f74d2bf3aff96bb29"
+    },
+    {
+      "path": "V6_BO/src/core/bounded-evidence-json.js",
+      "gitBlob": "a646e8ca294934662ac7346fb654df3418ce3b88",
+      "sha256": "259dc5781b56c86637c76b5968349e63ad63828ccaa9f76559821cbe8ae25681"
+    },
+    {
+      "path": "V6_BO/src/core/kline-source-continuity.js",
+      "gitBlob": "aa85deb85d10be0c02fc22b001f5e214bba14e9f",
+      "sha256": "4143d55d4fea70cebb545942d336d18b079aa5f52ea1c0501c357d68e1cc3ba5"
+    },
+    {
+      "path": "V6_BO/src/core/observed-market-timing.js",
+      "gitBlob": "2fd5720df25b03acc0f2b0f7be2c9cbff98a16e0",
+      "sha256": "64f2fd4dd5246f4d4e505cede2e6149fb484f99fc0f66bc0e4245bd9efddc42e"
+    },
+    {
+      "path": "V6_BO/src/core/participation-plan-replay.js",
+      "gitBlob": "af69a7e96e8852a4f487c17abf576a64b2731680",
+      "sha256": "f25db45e48eec0e8958ad7f19b2da31623b1f52cc0b0e7df95c032e4ec1dd624"
+    },
+    {
+      "path": "V6_BO/src/core/participation-plan.js",
+      "gitBlob": "fd9233eb7c274466ffdb672fa9035e3fbce93331",
+      "sha256": "b0d1f66727214f23b3dec5e9a32bb07d94c3d68399ebce51d0cc2d3e93e6bd6e"
+    },
+    {
+      "path": "V6_BO/src/core/quote-observation-view.js",
+      "gitBlob": "555aa0e11996111ebbff67a33ed7e4a73bf21af3",
+      "sha256": "4aae56cec0215cf33c1a1574e309cb97a65817f7eeda574d5d3b3bf8360ed2aa"
+    },
+    {
+      "path": "V6_BO/src/core/research-job-metadata.js",
+      "gitBlob": "e070b35bcc3ae765a23eaa0a0493904a7c1dbaad",
+      "sha256": "c233508efda74b2611c7376bfdeed0e36add8abc5bcd41a788b88c509065003b"
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-store.js",
+      "gitBlob": "ac4d17cae448b89de364630c84bd6650e9a579c8",
+      "sha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63"
+    },
+    {
+      "path": "V6_BO/src/core/runtime-trace.js",
+      "gitBlob": "34631421c3146b233908e7cbb24f406aee937e5a",
+      "sha256": "f1561ed3cecfa39ee48fbde62ad6d7afb0620e8a0b9e092be103dce7850c8ded"
+    },
+    {
+      "path": "V6_BO/src/core/trading-fees.js",
+      "gitBlob": "c71b94d9afeb06476d1ac03ccc7def512902e624",
+      "sha256": "c7b73f8c91aef8f68eaa9b268f085d71d0b1f9acde844d9648149cb7f594b94c"
+    },
+    {
+      "path": "V6_BO/src/strategy/research-context-evidence.js",
+      "gitBlob": "f851a871a6aa9ee40adf0314a4d74c3a3505a48c",
+      "sha256": "d139c0029aa2733e20cfdd2c3543736a46861fe92e467ef83c2a7e51c54bb210"
+    },
+    {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "gitBlob": "23f58e9cf65152619a8a9809e410e19453ce7f09",
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73"
+    },
+    {
+      "path": "V6_BO/tests/helpers/participation-plan-fixture.js",
+      "gitBlob": "f5b64f0f9e2115db2e753efc70c96be0c4b780b7",
+      "sha256": "442e7c24ff8cc741dfac6912d41768b7a28cb7b432f8b9f44d63818a9dc0a8bb"
+    }
+  ],
+  "checks": [
+    {
+      "command": "node --check study.cjs",
+      "exitCode": 0,
+      "runtime": "initial system Node v24.22.3, syntax only"
+    },
+    {
+      "command": "python3 -m py_compile study.py",
+      "exitCode": 0,
+      "scope": "syntax only"
+    },
+    {
+      "command": "python3 study.py --prepare",
+      "exitCode": 0,
+      "scope": "O_EXCL static source/plan files only"
+    },
+    {
+      "command": "python3 study.py --static-check",
+      "exitCode": 0,
+      "scope": "hashes only"
+    },
+    {
+      "command": "node --check candidate-source.js.txt",
+      "exitCode": 1,
+      "errorCode": "ERR_UNKNOWN_FILE_EXTENSION",
+      "scope": "extension-loader failure before code execution; actual tool error preserved in this receipt, not raw stderr file"
+    },
+    {
+      "command": "Node22 --check --input-type=commonjs < candidate-source.js.txt",
+      "exitCode": 0,
+      "scope": "stdin syntax check only, no evaluation"
+    },
+    {
+      "command": "Node22 --check study.cjs",
+      "exitCode": 0,
+      "scope": "syntax only"
+    }
+  ],
+  "reviewRequiredBeforeExperiment": true,
+  "files": [
+    {
+      "name": "README.md",
+      "bytes": 6203,
+      "sha256": "16f034195bd22fd0aaffd5c8ec30ab7fdefa107618c15fde3cb43f4c1e93e6e4"
+    },
+    {
+      "name": "candidate-source.js.txt",
+      "bytes": 16045,
+      "sha256": "34849d0016bf479f4c3d5ce08d3ce67ba9ea2ea9f6ceb77a30659f61496efe69"
+    },
+    {
+      "name": "original-source.js.txt",
+      "bytes": 13194,
+      "sha256": "f25db45e48eec0e8958ad7f19b2da31623b1f52cc0b0e7df95c032e4ec1dd624"
+    },
+    {
+      "name": "plan-draft.json",
+      "bytes": 8728,
+      "sha256": "b3fb5ccb6c6d1d71416ad8f3b34f7a7e6eb7df30698387d08bcbe170c25dbf9e"
+    },
+    {
+      "name": "study.cjs",
+      "bytes": 12687,
+      "sha256": "b53e76e46e9a78488050fe91b27d70d0ce56f1841780bfae6a8121867aa0d72d"
+    },
+    {
+      "name": "study.py",
+      "bytes": 12103,
+      "sha256": "8e002fee72e5a949a3c77ab46097d6334ac785f0e5e24f75b21dd007bac42127"
+    }
+  ]
+}
