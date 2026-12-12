@@ -3087,7 +3087,8 @@
         "v2方法调用connect1/send1不是物理包数；SDK10002007不是已认证服务业务回复。未到日历/股票查询，不知道拒绝位于本地/中间网络/目标端。",
         "原12月11日38个日期字段5有/33空只属元数据计数；不代表新鲜率/覆盖率或实现缺失",
         "本轮owner报告1797048553144首次取得2024-11-21至2026-12-11的500根Tencent观察、其中12月9根；现已绑定公开派生/独验摘要，仍observed-unverified；原包私有，未重写旧120/旧600或冒全市场/历史当时已知。",
-        "本轮500根与原120窗口有重叠，独立证券仍1，不相加当620独立样本；H仅后续已提供根偏移，非经全段交易日历认证的T+H。"
+        "本轮500根与原120窗口有重叠，独立证券仍1，不相加当620独立样本；H仅后续已提供根偏移，非经全段交易日历认证的T+H。",
+        "09.g原五股12/11非空量值及均量/昨比观察已实际消费封存，已按自身条件核；09.a private-research许可pending仍单独挂DAT/C，不把字段存在/HTTP成功或用户任务授权冒供应商用途核实。"
       ],
       "nextExecutable": "复用本轮500/12月9根及已完成统计，保原取得时点；优先在原入口积累新合法日线/冻结证据并补未覆盖的日线原条件，不重复本五形态或等待分钟数据，不预填全市/全策略结论。",
       "acceptanceConditions": [
@@ -4088,7 +4089,7 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "按各自原文字及已有实际证据核证；本批12独立验收条件24.b,24.g,24.i,24.k,24.l，不附加其他编号的独立前提。",
-      "experimentStatus": "旧CPU+HTTP、慢盘+timer、queue洪峰各自实测；未同轮全复合；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。",
+      "experimentStatus": "旧CPU+HTTP、慢盘+timer、queue洪峰各自实测；未同轮全复合；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。；新唯一合成五故障同场组实际完成，24.b/g/i/k/l逐条已核；资金缺失、缓存过期、后台崩溃、主动报警及正式策略/通知积压未以此冒签。",
       "dataStatus": {
         "status": "限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围",
         "scope": "d135固定648f只读实核：可独立设计有意义合成组合，未完成不属全局缺数；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据；原1688源/1684私有副本绑定，非最新生产版本或真实行情。",
@@ -5405,7 +5406,14 @@
         ],
         "blocksAll80": false
       },
-      "externalBlockers": [],
+      "externalBlockers": [
+        {
+          "reason": "36.h支持范围内日期/板型/ST的缺省规则归属尚未统一；是工程/原owner消费缺口，不是外部市场数据或要求全类型完美撮合。",
+          "owner": "原C执行规则/回放owner，A独立复核",
+          "releaseCondition": "统一实际caller的日期/板型/ST归属或明确unknown拒绝，并提供真实consumer回执；不以helper单测替实际回放。",
+          "blocks": "仅36.h；不阻其他独立条件"
+        }
+      ],
       "sourceAssets": [
         "V6_BO/src/core/historical-validation.js",
         "V6_BO/src/strategy/research-v2-position-ledger-backtest.js",
@@ -5434,7 +5442,9 @@
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-execution-source-20261212/manifest.json",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-window-source-20261212/strategy-portfolio-opening-limits.test.js.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-execution-source-20261212/strategy-portfolio-liquidity.test.js.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-execution-source-20261212/strategy-portfolio-liquidity.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/EXECUTION_RULE_OWNERSHIP_GAP_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/execution-rule-ownership-gap-20261212.json"
       ],
       "evidence": [
         "E-DTL-52",
@@ -5456,7 +5466,8 @@
         "真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。",
         "0.1%及假设10万股，模型受限104/119，中位允许72400股；不能外推实际排队、撮合、冲击成本或不同证券规模。成交额缺失119不是真实零成交或119次风险失败。",
         "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。",
-        "全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。"
+        "全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。",
+        "36.h静态发现：historical-session.limitPct固定boardLimits/ST5且未用dated rateBpFor，支持范围内历史日期/板型/ST fallback归属与本仓helper合同不一致；未运行新反例，交原C/A修复或未知拒绝。36其他已签独立边界不因此改写。"
       ],
       "nextExecutable": "优先复用已保存规则/容量/费用证据；C原owner审查异常费参数语义，合法日历/历史证券状态/费用/盘口缺项分别补证，不重跑本批，不将局部控制签整项。",
       "acceptanceConditions": [
@@ -5541,12 +5552,12 @@
         {
           "id": "36.h",
           "requirement": "按证券类型实际适用规则处理",
-          "verification": "未逐条件验收",
+          "verification": "静态发现实际规则归属缺口；未验收",
           "evidence": [
             "E-EXECUTION-RULES-REPORT",
             "E-EXECUTION-RULES-EVIDENCE"
           ],
-          "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。"
+          "proofLimit": "缺省限幅不按日期归属、ST fallback固定5%；已提供显式边界/limitPct的路径不受此静态结论泛化。未执行新反例，原C/A统一实际回放消费或不能核定时unknown。"
         },
         {
           "id": "36.i",
@@ -7935,14 +7946,11 @@
       "owner": "DTL（隔离实验）",
       "taskState": "实际验收通过",
       "engineeringStatus": "按各自原文字及已有实际证据核证；本批11独立验收条件56.a,56.d,56.e,56.f，不附加其他编号的独立前提。",
-      "experimentStatus": "未产生独立验证通过的策略优化候选；工程缺口已交C",
+      "experimentStatus": "同一DTL56-STRICT-DECIMAL-MEAN-DABBBF隔离提案六字段完整，真实原1判定+64传播缺陷、代码指向与原失败保存；新增具体失败退出说明，未采用/未注册策略候选/未接运行，原1052门禁未合格仍保留。",
       "dataStatus": {
-        "status": "已有局部证据；完整目标缺少可解释学习假设、独验/OOS/风险和退出标准",
-        "scope": "d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
-        "missing": [
-          "可解释学习假设、独验/OOS/风险和退出标准",
-          "不得由单股事后结果直接定优化"
-        ],
+        "status": "原56全部说明动作齐备；不是优化有效性/独验完成/真实策略升级。",
+        "scope": "按各原条件与不可变audit proofLimit",
+        "missing": [],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -7990,7 +7998,7 @@
         "持久知识/候选/影子学习已有原组件；文字总结不是有效学习，单日/单次极端不得自动改正式策略。",
         "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
       ],
-      "nextExecutable": "可将真实缺陷按原candidate合同记录待证假设；不把移除条件收益高的小样本晋级，C工程修复非正式策略调参",
+      "nextExecutable": "本编号按自身条件收口；沿原C/QS/D职责交付和必要回归，不重复已充分研究/测试，不将本结案扩大为其他编号效果或生产验收。",
       "acceptanceConditions": [
         {
           "id": "56.a",
@@ -8002,7 +8010,14 @@
             "E-REMAINING-AUDIT",
             "E-REMAINING-AUDIT-DATA"
           ],
-          "proofLimit": "同一候选DTL56-STRICT-DECIMAL-MEAN-DABBBF关联原真实严格均线浮点1判定+64传播缺陷，保准确dabbb代码/测试/说明惰性快照；六字段完整。签可解释隔离修复提案，不冒原factor-shadow注册策略候选/消费者采用或旧失败已修复。"
+          "proofLimit": "同一候选DTL56-STRICT-DECIMAL-MEAN-DABBBF关联原真实严格均线浮点1判定+64传播缺陷，保准确dabbb代码/测试/说明惰性快照；六字段完整。签可解释隔离修复提案，不冒原factor-shadow注册策略候选/消费者采用或旧失败已修复。",
+          "sameCandidateCloseoutSupplement20261212": {
+            "path": "V6_BO/docs/validation/digital-twin-20261211/strict-decimal-candidate-20261212/candidate.json",
+            "sha256": "623c2275b3496f780c6305509c289e5ea0f78794e0dcdcf86c24b80d66fb1bb7",
+            "candidateId": "DTL56-STRICT-DECIMAL-MEAN-DABBBF-20261212",
+            "field": "56.a",
+            "meaning": "同一候选六字段完整；旧验收/evidence/proofLimit和历史audit不改，不拼另一候选说明。"
+          }
         },
         {
           "id": "56.b",
@@ -8014,7 +8029,14 @@
             "E-REMAINING-AUDIT",
             "E-REMAINING-AUDIT-DATA"
           ],
-          "proofLimit": "原CI3407实际25日×6行两个相同因子冗余比较，保exactEqualRows150/suppressedFactorIds[b]；候选接收封存问题证据、sourceFingerprint及redundancySuppressed。签原问题说明可追溯，不认真实市场重复/有效因子。"
+          "proofLimit": "原CI3407实际25日×6行两个相同因子冗余比较，保exactEqualRows150/suppressedFactorIds[b]；候选接收封存问题证据、sourceFingerprint及redundancySuppressed。签原问题说明可追溯，不认真实市场重复/有效因子。",
+          "sameCandidateCloseoutSupplement20261212": {
+            "path": "V6_BO/docs/validation/digital-twin-20261211/strict-decimal-candidate-20261212/candidate.json",
+            "sha256": "623c2275b3496f780c6305509c289e5ea0f78794e0dcdcf86c24b80d66fb1bb7",
+            "candidateId": "DTL56-STRICT-DECIMAL-MEAN-DABBBF-20261212",
+            "field": "56.b",
+            "meaning": "同一候选六字段完整；旧验收/evidence/proofLimit和历史audit不改，不拼另一候选说明。"
+          }
         },
         {
           "id": "56.c",
@@ -8026,7 +8048,14 @@
             "E-REMAINING-AUDIT",
             "E-REMAINING-AUDIT-DATA"
           ],
-          "proofLimit": "同原CI3407–3408实际候选输出candidateWeights a1.08/b0.98及sourceMultiplier/proposedWeight/redundancySuppressed，原预注册消费者冻结权重并拒篡改。签明确候选修改，不签改善、晋级或生产采用。"
+          "proofLimit": "同原CI3407–3408实际候选输出candidateWeights a1.08/b0.98及sourceMultiplier/proposedWeight/redundancySuppressed，原预注册消费者冻结权重并拒篡改。签明确候选修改，不签改善、晋级或生产采用。",
+          "sameCandidateCloseoutSupplement20261212": {
+            "path": "V6_BO/docs/validation/digital-twin-20261211/strict-decimal-candidate-20261212/candidate.json",
+            "sha256": "623c2275b3496f780c6305509c289e5ea0f78794e0dcdcf86c24b80d66fb1bb7",
+            "candidateId": "DTL56-STRICT-DECIMAL-MEAN-DABBBF-20261212",
+            "field": "56.c",
+            "meaning": "同一候选六字段完整；旧验收/evidence/proofLimit和历史audit不改，不拼另一候选说明。"
+          }
         },
         {
           "id": "56.d",
@@ -8038,7 +8067,14 @@
             "E-REMAINING-AUDIT",
             "E-REMAINING-AUDIT-DATA"
           ],
-          "proofLimit": "同一候选明确预期：合法原十进制的精确相等不满足严格大于，BigInt比close×n与sum、unknown优先。预期限算术语义，不承诺收益/统计优势；原10控制仅继承，200组不冒独验。"
+          "proofLimit": "同一候选明确预期：合法原十进制的精确相等不满足严格大于，BigInt比close×n与sum、unknown优先。预期限算术语义，不承诺收益/统计优势；原10控制仅继承，200组不冒独验。",
+          "sameCandidateCloseoutSupplement20261212": {
+            "path": "V6_BO/docs/validation/digital-twin-20261211/strict-decimal-candidate-20261212/candidate.json",
+            "sha256": "623c2275b3496f780c6305509c289e5ea0f78794e0dcdcf86c24b80d66fb1bb7",
+            "candidateId": "DTL56-STRICT-DECIMAL-MEAN-DABBBF-20261212",
+            "field": "56.d",
+            "meaning": "同一候选六字段完整；旧验收/evidence/proofLimit和历史audit不改，不拼另一候选说明。"
+          }
         },
         {
           "id": "56.e",
@@ -8050,7 +8086,14 @@
             "E-REMAINING-AUDIT",
             "E-REMAINING-AUDIT-DATA"
           ],
-          "proofLimit": "同一候选说明必须原十进制文本、Number精度不可恢复、64字符/18小数/20值上限及5/10/20完整窗口；日期/口径/原时钟/资格仍归原consumer，helper不授权。候选未采用，准确1052门禁失败不绕过。"
+          "proofLimit": "同一候选说明必须原十进制文本、Number精度不可恢复、64字符/18小数/20值上限及5/10/20完整窗口；日期/口径/原时钟/资格仍归原consumer，helper不授权。候选未采用，准确1052门禁失败不绕过。",
+          "sameCandidateCloseoutSupplement20261212": {
+            "path": "V6_BO/docs/validation/digital-twin-20261211/strict-decimal-candidate-20261212/candidate.json",
+            "sha256": "623c2275b3496f780c6305509c289e5ea0f78794e0dcdcf86c24b80d66fb1bb7",
+            "candidateId": "DTL56-STRICT-DECIMAL-MEAN-DABBBF-20261212",
+            "field": "56.e",
+            "meaning": "同一候选六字段完整；旧验收/evidence/proofLimit和历史audit不改，不拼另一候选说明。"
+          }
         },
         {
           "id": "56.f",
@@ -8062,11 +8105,32 @@
             "E-REMAINING-AUDIT",
             "E-REMAINING-AUDIT-DATA"
           ],
-          "proofLimit": "同一候选新增5类具体失败触发：严格oracle差异、输入/资源边界旁路、原文/假设不支持、时点/权限旁路、身份/必要门禁未齐；动作保持未采用/停止晋级试接/交原owner/保原件失败。只签说明契约，不冒自动退出控制或本轮已执行验证；同一record六字段不拼旧b/c另一候选。"
+          "proofLimit": "同一候选新增5类具体失败触发：严格oracle差异、输入/资源边界旁路、原文/假设不支持、时点/权限旁路、身份/必要门禁未齐；动作保持未采用/停止晋级试接/交原owner/保原件失败。只签说明契约，不冒自动退出控制或本轮已执行验证；同一record六字段不拼旧b/c另一候选。",
+          "sameCandidateCloseoutSupplement20261212": {
+            "path": "V6_BO/docs/validation/digital-twin-20261211/strict-decimal-candidate-20261212/candidate.json",
+            "sha256": "623c2275b3496f780c6305509c289e5ea0f78794e0dcdcf86c24b80d66fb1bb7",
+            "candidateId": "DTL56-STRICT-DECIMAL-MEAN-DABBBF-20261212",
+            "field": "56.f",
+            "meaning": "同一候选六字段完整；旧验收/evidence/proofLimit和历史audit不改，不拼另一候选说明。"
+          }
         }
       ],
       "wholeItemAccepted": true,
-      "continuationOwnerDependencies": []
+      "continuationOwnerDependencies": [],
+      "priorMetadataAtNumberedCloseout20261212": {
+        "experimentStatus": "未产生独立验证通过的策略优化候选；工程缺口已交C",
+        "dataStatus": {
+          "status": "已有局部证据；完整目标缺少可解释学习假设、独验/OOS/风险和退出标准",
+          "scope": "d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
+          "missing": [
+            "可解释学习假设、独验/OOS/风险和退出标准",
+            "不得由单股事后结果直接定优化"
+          ],
+          "blocksAll80": false
+        },
+        "externalBlockers": [],
+        "nextExecutable": "可将真实缺陷按原candidate合同记录待证假设；不把移除条件收益高的小样本晋级，C工程修复非正式策略调参"
+      }
     },
     {
       "id": 57,
@@ -8589,10 +8653,10 @@
       "owner": "DTL（隔离实验）",
       "taskState": "实际验收通过",
       "engineeringStatus": "按各自原文字及已有实际证据核证；本批12独立验收条件61.f，不附加其他编号的独立前提。",
-      "experimentStatus": "合成压力8case实际完成、0失败；100/1000/5000上/下行均保留eligible=0。5000上8715.5ms，下8803.6ms；一次同输入投影复现matched，严格真实门禁100/100拒绝；新增唯一9000上行child完成，scan15705.448ms、wholechild17.219181s、退出后maxRSS400196KiB、eligible0；原8case未重跑，未加100恢复probe；后批原myrules.scan默认条件5000唯一合成对象实际5000pass、0fail/unknown，扫描331.054ms，原采集失败1次与fixed统计成功1次分列；不冒生产准入。",
+      "experimentStatus": "原5000集中涨跌/5000真实myrules正触发、原资源耗时回执及新600股扫描同窗真实workspace两任务pending/第三busy/释放已核。",
       "dataStatus": {
-        "status": "本批合成输入已明确；不依赖真实分钟行情",
-        "scope": "每股61根独立对象，固定虚拟时刻/构造自然日，100/1000/5000证券集中±9%涨跌，非实际历史名册或全市场；新native组65个提供研究日标签、完整显式合成价量/板块/竞价/筹码/席位，非真实历史证据。",
+        "status": "六条件均已实测，场景分开保留，不要求各独立条件同一轮；明确合成，不冒全市场正式机会或生产SLA。",
+        "scope": "按各原条件与不可变audit proofLimit",
         "missing": [],
         "blocksAll80": false
       },
@@ -8655,7 +8719,7 @@
         "9000退出后唯一child生命周期RSS与旧5000提前采样RSS不是同口径峰值；本次成功不证明OOM/崩溃恢复或生产最大承载。",
         "父Path/JS字符串排序聚合不同导致的附加核验AssertionError真实保留；同文件集按字符串排序独立复核相同，扫描测量未重跑。"
       ],
-      "nextExecutable": "本组有限原生正触发统计复用；全链正式质量准入/原池与任务积压尚未覆盖，仅按原入口/真实身份补有效负载，不调正式条件或重跑旧量级。",
+      "nextExecutable": "本编号按自身条件收口；沿原C/QS/D职责交付和必要回归，不重复已充分研究/测试，不将本结案扩大为其他编号效果或生产验收。",
       "acceptanceConditions": [
         {
           "id": "61.a",
@@ -8729,7 +8793,18 @@
           "proofLimit": "原600股真实扫描执行期间两项真实workspace任务未settle、第三忙拒、随后释放都有时间戳。完成任务积压检查，不要求重跑5000或叠全部策略正触发；只限该原队列，不冒正式策略全链积压。"
         }
       ],
-      "wholeItemAccepted": true
+      "wholeItemAccepted": true,
+      "priorMetadataAtNumberedCloseout20261212": {
+        "experimentStatus": "合成压力8case实际完成、0失败；100/1000/5000上/下行均保留eligible=0。5000上8715.5ms，下8803.6ms；一次同输入投影复现matched，严格真实门禁100/100拒绝；新增唯一9000上行child完成，scan15705.448ms、wholechild17.219181s、退出后maxRSS400196KiB、eligible0；原8case未重跑，未加100恢复probe；后批原myrules.scan默认条件5000唯一合成对象实际5000pass、0fail/unknown，扫描331.054ms，原采集失败1次与fixed统计成功1次分列；不冒生产准入。",
+        "dataStatus": {
+          "status": "本批合成输入已明确；不依赖真实分钟行情",
+          "scope": "每股61根独立对象，固定虚拟时刻/构造自然日，100/1000/5000证券集中±9%涨跌，非实际历史名册或全市场；新native组65个提供研究日标签、完整显式合成价量/板块/竞价/筹码/席位，非真实历史证据。",
+          "missing": [],
+          "blocksAll80": false
+        },
+        "externalBlockers": [],
+        "nextExecutable": "本组有限原生正触发统计复用；全链正式质量准入/原池与任务积压尚未覆盖，仅按原入口/真实身份补有效负载，不调正式条件或重跑旧量级。"
+      }
     },
     {
       "id": 62,
@@ -10023,13 +10098,11 @@
       "owner": "DTL（隔离实验）",
       "taskState": "实际验收通过",
       "engineeringStatus": "按各自原文字及已有实际证据核证；本批11独立验收条件70.a,70.b，不附加其他编号的独立前提。",
-      "experimentStatus": "已完成合成通知洪峰叠加普通回执悬挂/实验TTL/明确限流场景；未把这些队列局部场景冒市场+网络+积压+存储全复合故障；复用12原测试/8源码及补充1测试的88原literal通过行：CPU与风险HTTP同窗、真实held worker、慢盘/主loop、实际失败与诊断存储有限组合分别有据；新增执行0，不混不同场景为同轮全链；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。",
+      "experimentStatus": "一次有界五故障同场已运行exit0，五状态在EIO点重叠，必要risk HTTP/旧缓存保护/队列释放已真实观察，独立只读复核支持；未业务重跑。",
       "dataStatus": {
-        "status": "限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围",
-        "scope": "原内存sink/虚拟时间与原queue，非生产/真实市场或真实网络发送；原1688源/1684私有副本绑定，非最新生产版本或真实行情。",
-        "missing": [
-          "极端市场、真实数据源故障、任务积压、存储异常同时组合的完整系统证据"
-        ],
+        "status": "原70三条件齐备；429冷却及通知失败至恢复窗口不是请求一直在飞行，local200非飞书送达，不冒生产全链或长期稳定。",
+        "scope": "按各原条件与不可变audit proofLimit",
+        "missing": [],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -10084,7 +10157,7 @@
         "原B31两种历史协议身份分开；held worker非CPU洪峰、声明old-generation预算非RSS预留；未证生产SLA或所有行情/扫描/回测/学习/通知/存储同场竞争",
         "已接受dev继承原C#1031通知原件/持久派发安全；原DTL队列/故障实验仍按独立固定旧版本保留，不冒新准入、真实送达、生产或新实验验收。"
       ],
-      "nextExecutable": "复用本次真实重叠与旧失败，不重跑同组；对本原条款尚未覆盖的行情/扫描/学习/通知/源失效等实际接口明确范围后补证，不把本三路径扩签全系统。",
+      "nextExecutable": "本编号按自身条件收口；沿原C/QS/D职责交付和必要回归，不重复已充分研究/测试，不将本结案扩大为其他编号效果或生产验收。",
       "acceptanceConditions": [
         {
           "id": "70.a",
@@ -10131,7 +10204,20 @@
           "proofLimit": "实际复合实验仅新0700 fixture、限定fd EIO、禁外连及本组进程清理，canTrade/writesAccount=false；只签本线已执行隔离边界。"
         }
       ],
-      "wholeItemAccepted": true
+      "wholeItemAccepted": true,
+      "priorMetadataAtNumberedCloseout20261212": {
+        "experimentStatus": "已完成合成通知洪峰叠加普通回执悬挂/实验TTL/明确限流场景；未把这些队列局部场景冒市场+网络+积压+存储全复合故障；复用12原测试/8源码及补充1测试的88原literal通过行：CPU与风险HTTP同窗、真实held worker、慢盘/主loop、实际失败与诊断存储有限组合分别有据；新增执行0，不混不同场景为同轮全链；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。",
+        "dataStatus": {
+          "status": "限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围",
+          "scope": "原内存sink/虚拟时间与原queue，非生产/真实市场或真实网络发送；原1688源/1684私有副本绑定，非最新生产版本或真实行情。",
+          "missing": [
+            "极端市场、真实数据源故障、任务积压、存储异常同时组合的完整系统证据"
+          ],
+          "blocksAll80": false
+        },
+        "externalBlockers": [],
+        "nextExecutable": "复用本次真实重叠与旧失败，不重跑同组；对本原条款尚未覆盖的行情/扫描/学习/通知/源失效等实际接口明确范围后补证，不把本三路径扩签全系统。"
+      }
     },
     {
       "id": 71,
