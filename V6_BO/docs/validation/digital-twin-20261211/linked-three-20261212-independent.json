@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "operation": "independent exact-Fraction predicates plus reused label group arithmetic",
+  "sourceInputSha256": "706c54f545b40ad71c0d607fbe144e16ca4e648ff4851cc2ef8c765a15830738",
+  "resultSha256": "4570bd10b392796594fbf65c0a7c324a485f49b832d309c497fb2c569561aa2c",
+  "predicateComparisons": 1500,
+  "statisticalGroups": 60,
+  "totalComparisons": 2172,
+  "differences": [],
+  "state": "matched",
+  "numericTolerancePctPoints": "0.0000000001",
+  "predicateToleranceUsed": false,
+  "newPriceLabelsComputed": 0,
+  "originalFivePatternsReevaluated": 0,
+  "canTrade": false,
+  "canNotify": false
+}

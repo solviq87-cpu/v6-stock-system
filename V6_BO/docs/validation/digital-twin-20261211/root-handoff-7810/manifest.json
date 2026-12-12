@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "scope": "full original DTL 7810 root handoff snapshot; current global C text retained verbatim",
+  "newProjectCreated": false,
+  "files": [
+    {
+      "originalPath": "HANDOFF.md",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/root-handoff-7810/HANDOFF.md.gz",
+      "originalCommit": "781035e46e52d134b67f850be5066d6ad87b0516",
+      "decodedBytes": 616410,
+      "decodedSha256": "cf4f47a9d91d3f0127287b8b45c8e1fcbb42516a341da1638193ba62ea06d627",
+      "gzipSha256": "222918960bb9665bc49e1e836ad644ae4a31569914d0cdd2ab55ff960f3ac5ba"
+    },
+    {
+      "originalPath": "DEPLOYMENT.md",
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/root-handoff-7810/DEPLOYMENT.md.gz",
+      "originalCommit": "781035e46e52d134b67f850be5066d6ad87b0516",
+      "decodedBytes": 399379,
+      "decodedSha256": "31a8421d02445f5ce20e8664d22fa3e6e1f741f8586ab68e79f80d880ec16d52",
+      "gzipSha256": "c5ca5b287b06f0d954af9948a6b67e33234fb3fa0271ddf7af22565d3e5d6f95"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "status": "matched",
+  "resultSha256": "ecbdf9a35fef3b33c79eec3cbe86573dea0d01612c0d512b97a5e526d43f5e37",
+  "resultBytes": 66893,
+  "resultFingerprint": "a25609c241d6ceaf59d8ddcec6118c4698704667ebd2c519b3e5e7d783d59dd6",
+  "independentImplementation": "Python Decimal precision50; original raw Tencent six-field source parsed independently; no Node or original predicates executed",
+  "scope": "2461 price labels,75 grouped distributions,stored original state counts,499 daily changes,December9 counts/change,max close-path drawdown",
+  "sourceAuthentication": false,
+  "executionCertified": false,
+  "canTrade": false,
+  "canNotify": false,
+  "independentPredicateVerification": false,
+  "numericComparisons": 3090,
+  "mismatchCount": 0,
+  "maxAbsoluteDelta": "2.78663716814159292035398230088495600E-14",
+  "absoluteTolerance": "1e-9",
+  "inputRawSha256": "259310ac0356cb8eabc3c1210876f136436beb13576e14a9bb142dc0ba48d732",
+  "originalPrivateResultSha256": "dcd199fe97f37d670413777ea27512f7551becd20c0dd0eeb329c7abea6efe5f",
+  "scriptSha256": "15248c6bf0409139e3a897771a5b29b94348ef17ed08edf2a4c1d4034a3b6cc6"
+}

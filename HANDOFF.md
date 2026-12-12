@@ -1,5 +1,5 @@
 <!-- CURRENT_CHECKPOINT_START -->
-2026-12-12 DAT-01/02 #168/7648705824，继承已合 #1043/#1044 dev5d183adc。官方原件含 SSE2373名称、BSE359、SZ2906及退市213（A190/B23），2026研究日历242日、4份席位40行。原消费者实跑及30项通过。见原数据目录 real-intake-20261212/README.md；C/DTL/QS接入，未部署，422未证实恢复。撤本程序保全全部原件。
+2026-12-12 DAT-01/02 #168/7648705824，继承已合 #1043/#1044 dev5d183adc。官方原件含 SSE2373名称、BSE359、SZ2906及退市213（A190/B23），2026研究日历242日、4份席位40行。原消费者实跑及30项通过，继承DTL#1035/f74fd后37项组合及check通过。见原数据目录 real-intake-20261212/README.md；C/DTL/QS接入，未部署，422未证实恢复。撤本程序保全全部原件。
 
 2026-12-12 ACC-FINAL-04 / 原11.01–08 #168/7644084564，基于dev640dce0e。收盘长消息原先会静默舍弃昨日成绩；现超限保留原题头和成绩单，行情摘要明确转面板，逐股完整行按18500序列化字节预算截取并给出省略数。短消息原文不变。原反例先红，修后56/56及check通过，无额外消息/发送/网关/策略/持久化改动，未部署或实发。准确组合CI另核；可反向撤本提交。
 
@@ -2951,3 +2951,8 @@ DTL原80继续，最新正式dev84dcbcf0/C#1026已正常继承07全部祖先与1
 唯一#168，原80中文/复现沿V6_BO/docs/validation/digital-twin-20261211/{RUNBOOK,ACCEPTANCE_80}.md。12月全市场/正式成熟四类cohort具体缺项不以分钟缺口封停全部日线。QS统计/D正式UI/C核心接线发布/A生产安全/DAT-OPS数据主机按原owner，不重复开发。无生产操作/真实飞书/账户交易/正式策略权重/费用变化。
 
 </details>
+
+
+## DTL原80项接续引用
+
+原80/452、真实研究、失败及本线详细接续沿 [DTL RUNBOOK](V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md)、[逐项验收](V6_BO/docs/validation/digital-twin-20261211/ACCEPTANCE_80.md) 与唯一[#168](https://github.com/solviq87-cpu/v6-stock-system/issues/168)。本线旧7810根交接完整原文及SHA保存在 [原文快照](V6_BO/docs/validation/digital-twin-20261211/root-handoff-7810/manifest.json)，原Git历史保留。为避免与C全局current反复冲突，本线仅维护原专项目录和此末尾引用；C最新全局检查点/部署条件逐字保留，不新增部署主体。本次正常继承dev51bd/#1042及所有C/DAT/QS/D/A成果，DTL新组合准确门禁另核，无生产操作、正式策略/权限变化或新增费用。

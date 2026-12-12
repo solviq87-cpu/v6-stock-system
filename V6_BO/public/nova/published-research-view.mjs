@@ -59,7 +59,7 @@ export function createPublishedResearch(ctx,{entries=PUBLISHED_RESEARCH,getScope
   const link=h('a',{href:'https://github.com/solviq87-cpu/v6-stock-system/blob/'+entry.sourceCommit+'/'+entry.sourcePath,target:'_blank',rel:'noopener noreferrer'},'原发布正文与版本');
   const body=h('article',{class:'fy-publication-card','data-publication-id':entry.id,'data-publication-version':entry.sourceCommit,'data-fy-card-kind':'research'},
    h('header',{},h('span',{class:'fy-eyebrow'},entry.producer+' · '+r.symbol+' · 封存事后研究'),h('h3',{},fields[0].value)),
-   h('p',{},'数据窗口 '+(result.sample?.from||result.source?.from||'未知')+' 至 '+(result.sample?.to||result.source?.through||'未知')+' · 原数据取得 '+dateTime(result.source.receivedAt||result.source.firstKnownAt)),
+   h('p',{},'数据窗口 '+(result.sample?.from||result.source?.from||result.aggregate?.firstDate||'未知')+' 至 '+(result.sample?.to||result.source?.through||result.aggregate?.lastDate||'未知')+' · 原数据取得 '+dateTime(result.source.receivedAt||result.source.firstKnownAt)),
    h('p',{},'原Git提交 '+dateTime(Date.parse(entry.publishedAt))+' · 本展示收录 '+dateTime(Date.parse(entry.observedAt))),
    h('p',{class:'fy-note'},'正文及原复核回执摘要匹配；这只核对给定档案的算术，不认证供应商、全市场、实际成交、净收益或策略效果。'),
    h('p',{},isQS?fields.find(f=>f.id==='conclusion')?.value:fields.find(f=>f.id==='25')?.value),

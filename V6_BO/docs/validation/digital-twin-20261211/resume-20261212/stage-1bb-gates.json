@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "head": "1bb692f3be265e183bd752740610ada9d8ff9c9a",
+  "tree": "3da7be382caad1da7d696f4fe5c13958813a5ee8",
+  "testedSyntheticCommit": "fa8a04dfac01dbf92d9a7d5b71b724769dcccb3e",
+  "testedSyntheticTree": "3da7be382caad1da7d696f4fe5c13958813a5ee8",
+  "base": "51bd13a15edfef74b539366e056fb80aefa4c542",
+  "main": {
+    "run": 48952436588,
+    "tests": 15642,
+    "pass": 15642,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "conclusion": "success"
+  },
+  "browser": {
+    "run": 48952436592,
+    "job": 150562597729,
+    "conclusion": "success"
+  },
+  "coverage": {
+    "run": 48952436595,
+    "conclusion": "success"
+  },
+  "perCommit": {
+    "run": 48952433157,
+    "conclusion": "success"
+  },
+  "checks": [
+    {
+      "id": 150562867047,
+      "name": "per-commit-evidence",
+      "conclusion": "success"
+    },
+    {
+      "id": 150562865250,
+      "name": "cloud-records-real-login",
+      "conclusion": "success"
+    },
+    {
+      "id": 150562865169,
+      "name": "a-share-session-data-quality",
+      "conclusion": "success"
+    },
+    {
+      "id": 150562865163,
+      "name": "workbuddy-readonly-audit",
+      "conclusion": "success"
+    },
+    {
+      "id": 150562865159,
+      "name": "multi-source-data-lineage",
+      "conclusion": "success"
+    },
+    {
+      "id": 150562865158,
+      "name": "verify",
+      "conclusion": "success"
+    },
+    {
+      "id": 150562865145,
+      "name": "cloud-records-http-auth",
+      "conclusion": "success"
+    },
+    {
+      "id": 150562865135,
+      "name": "cloud-records-ledger-anchor-audit",
+      "conclusion": "success"
+    },
+    {
+      "id": 150562865134,
+      "name": "cloud-records-cas",
+      "conclusion": "success"
+    },
+    {
+      "id": 150562865110,
+      "name": "cloud-ledger-failclosed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150562865098,
+      "name": "cloud-records-backup-preflight",
+      "conclusion": "success"
+    },
+    {
+      "id": 150562865084,
+      "name": "cloud-records-cas-client",
+      "conclusion": "success"
+    },
+    {
+      "id": 150562621548,
+      "name": "per-sha-85a5a32db8ce1f49f69ffbaffdf2e7c33228bc9c",
+      "conclusion": "success"
+    },
+    {
+      "id": 150562621524,
+      "name": "per-sha-1bb692f3be265e183bd752740610ada9d8ff9c9a",
+      "conclusion": "success"
+    },
+    {
+      "id": 150562621517,
+      "name": "per-sha-dd84893ffe8d1ce97fcf5987a06dcc53c3467e85",
+      "conclusion": "success"
+    },
+    {
+      "id": 150562621511,
+      "name": "per-sha-ea18b6367fa42ae3e872678e624876199f3f300c",
+      "conclusion": "success"
+    },
+    {
+      "id": 150562621489,
+      "name": "per-sha-78777d55347d0f3534c6e9580fa33bd292067db3",
+      "conclusion": "success"
+    },
+    {
+      "id": 150562621481,
+      "name": "per-sha-71f8d4f9fdb36265f0424397e31a2f152fb4ee27",
+      "conclusion": "success"
+    },
+    {
+      "id": 150562621471,
+      "name": "per-sha-51bd13a15edfef74b539366e056fb80aefa4c542",
+      "conclusion": "success"
+    },
+    {
+      "id": 150562597988,
+      "name": "verify-web",
+      "conclusion": "success"
+    },
+    {
+      "id": 150562597772,
+      "name": "commit-status-coverage",
+      "conclusion": "success"
+    },
+    {
+      "id": 150562597729,
+      "name": "visual-geometry",
+      "conclusion": "success"
+    },
+    {
+      "id": 150562586070,
+      "name": "select",
+      "conclusion": "success"
+    }
+  ],
+  "status": "success",
+  "merged": false,
+  "scope": "仅1bb/51bd准确组合；不代替后续5d组合门禁",
+  "decodedLogs": [
+    {
+      "name": "main-ci-1bb-decoded.log",
+      "bytes": 6684496,
+      "sha256": "bd5e299a42564d491e345bc58e9463df83fea7310965a66805b11fc77ff04857"
+    },
+    {
+      "name": "browser-1bb-decoded.log",
+      "bytes": 105122,
+      "sha256": "e24c98c64dae0bed36b6d3f18f72791d15803036badf918d08f94d6080a6eba6"
+    }
+  ]
+}

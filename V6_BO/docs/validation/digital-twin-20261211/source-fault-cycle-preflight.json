@@ -1,0 +1,30 @@
+{
+  "operation": "static-only-no-original-consumer-call",
+  "sourceCommit": "1344938b2e37995aa253e7753a52552a081aab59",
+  "recordedAt": "2026-12-11T12:59:14.446099+00:00",
+  "pythonAstSyntax": true,
+  "nodeChildSyntax": true,
+  "explicitOriginalModuleResolutions": 4,
+  "resolvedWithoutRequireExecution": true,
+  "fixedGitRuntimeFilesChecked": 1689,
+  "tools": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle.py",
+      "sha256": "c0cd11ea17bc0afd3b26e9477b997b955127d859becb37fdbbb1f929d34d8de6",
+      "bytes": 15089
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle.cjs",
+      "sha256": "696e45348f78856402f8892817202aab015daecb1b2b1647a563ef7f5ef05eb1",
+      "bytes": 12232
+    }
+  ],
+  "kernelWrapper": {
+    "path": "/workspace/fayo-dtl-source-fault-cycle/V6_BO/tests/helpers/deny-network-connect.py",
+    "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73",
+    "bytes": 1753
+  },
+  "originalConsumerInvocations": 0,
+  "newBusinessGroups": 0,
+  "newMarketComputations": 0
+}

@@ -1,0 +1,43 @@
+{
+  "stage": "after",
+  "baseline": "53078e8e09630d05d912536a9d34613717030727",
+  "command": [
+    "/usr/bin/python3",
+    "/workspace/fayo-dtl-public-config-identity-20261212/V6_BO/tests/helpers/deny-network-connect.py",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=512",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "V6_BO/tests/native-strategy-experiment.test.js",
+    "V6_BO/tests/native-strategy-experiment-lifecycle.test.js",
+    "V6_BO/tests/native-strategy-daily.test.js",
+    "V6_BO/tests/phase4-native-daily-evidence.test.js",
+    "V6_BO/tests/native-history-admission.test.js"
+  ],
+  "exitCode": 0,
+  "timedOut": false,
+  "elapsedSeconds": 10.774751218996244,
+  "configurationContentChanged": false,
+  "marketOrPressureRuns": 0,
+  "newMarketSamples": 0,
+  "testSelection": [
+    "native-strategy-experiment.test.js",
+    "native-strategy-experiment-lifecycle.test.js",
+    "native-strategy-daily.test.js",
+    "phase4-native-daily-evidence.test.js",
+    "native-history-admission.test.js"
+  ],
+  "sourceSha256": "014689fd25beb1c3a309cef636e12fffb8204fa5e0db368a979ce04d74de7ec1",
+  "testSha256": "e4db6b1bc22f9dd04fe60cc1057c765b2f2be1717b67bd0c8dd673000ee86a29",
+  "stdout": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/public-config-source-identity-20261212/after.tap",
+    "bytes": 17925,
+    "sha256": "45dad5783eb883053ee0fe62f4d5bd0f1091862926b840766d4330044f7e0e06"
+  },
+  "stderr": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/public-config-source-identity-20261212/after.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

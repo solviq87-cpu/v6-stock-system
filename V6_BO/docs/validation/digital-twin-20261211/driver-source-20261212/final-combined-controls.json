@@ -1,0 +1,14 @@
+{
+  "testedSourceHead": "ea18b6367fa42ae3e872678e624876199f3f300c",
+  "tests": 14,
+  "pass": 14,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "sourceWorktreeDirtyDocumentationOnly": true,
+  "rawSha256": "82c9c57c71b2b2f9f340412f46feb8e12f2c9f7a5061c59bd6da80b230e2ebb3",
+  "checkExitCode": 0,
+  "newMarketOrPatternRuns": 0,
+  "fullCanonicalExecutedLocally": false,
+  "exactRemoteCombinationGates": "pending"
+}

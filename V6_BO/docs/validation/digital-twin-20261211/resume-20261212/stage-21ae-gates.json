@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "head": "21ae8393c7921a17d66ae1ef86ff5e4ad52ce80f",
+  "tree": "942e818f5d83fcfb68dba83edfe025c3a99ff67e",
+  "testedSyntheticMerge": "ad64e0116a267558052383fbc9c663c8cc8e04c7",
+  "base": "2a63f7a0181ce7c19604557594c1fc4c9f5054ea",
+  "main": {
+    "runId": 48936734419,
+    "jobId": 150511965046,
+    "jobs": 12,
+    "conclusion": "success",
+    "tests": 15601,
+    "pass": 15601,
+    "fail": 0,
+    "skip": 0,
+    "cancelled": 0,
+    "decodedLogBytes": 6668233,
+    "decodedLogSha256": "6d10a0c652c212971a4df208db353849a66e9067b9ee17c89450ed99c94f7430"
+  },
+  "browser": {
+    "runId": 48936734416,
+    "jobId": 150511726478,
+    "conclusion": "success"
+  },
+  "coverage": {
+    "runId": 48936734468,
+    "conclusion": "success"
+  },
+  "perCommit": {
+    "runId": 48936731857,
+    "conclusion": "success"
+  },
+  "merged": false,
+  "productionActions": false,
+  "newCombinedGates": "pending after inheriting dev #1036 and later mature commits"
+}

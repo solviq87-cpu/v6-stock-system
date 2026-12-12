@@ -18,8 +18,9 @@ const out=process.env.FAYO_PUBLICATIONS_QA_DIR||(process.env.V6_UI_QA_DIR?path.j
    await page.goto(origin+(width===390?'/m':'/')+'#/lab/evolution');await page.locator('.fy-evolution').waitFor();
    await page.waitForFunction(()=>[...document.querySelectorAll('.fy-evolution button')].some(b=>b.textContent==='保存双端布局'&&!b.disabled));
    const panel=page.locator('[data-published-research]');await panel.locator(':scope>summary').click();await page.waitForFunction(()=>document.querySelector('[data-published-research]')?.dataset.publicationStatus==='ready');
-   await panel.getByRole('button',{name:'仅在本目录查看全部证券',exact:true}).click();assert.equal(await panel.locator('.fy-publication-card:visible').count(),2);
-   assert.equal(await panel.locator('[data-publication-field]').count(),60);assert.match(await panel.innerText(),/独立共振/);
+   await panel.getByRole('button',{name:'仅在本目录查看全部证券',exact:true}).click();assert.equal(await panel.locator('.fy-publication-card:visible').count(),3);
+   assert.equal(await panel.locator('[data-publication-field]').count(),90);assert.match(await panel.innerText(),/独立共振/);
+   const daily=panel.locator('[data-publication-id="DTL80-daily-20261212"]');assert.match(await daily.innerText(),/12月9根为6涨2跌1平/);assert.match(await daily.innerText(),/41\.027397/);assert.match(await daily.innerText(),/2024-11-21/);assert.equal(await daily.locator('[data-publication-field]').count(),30);
    const qs=panel.locator('[data-publication-id="QS-REAL-OHLC-01"]'),dtl=panel.locator('[data-publication-id="DTL80-40-capacity"]');
    assert.equal(await qs.locator('tbody tr').count(),5);assert.equal(await dtl.locator('tbody tr').count(),9);assert.match(await dtl.locator('tbody tr').nth(1).innerText(),/119\s+15\s+104\s+72,400/);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
@@ -50,11 +51,11 @@ const out=process.env.FAYO_PUBLICATIONS_QA_DIR||(process.env.V6_UI_QA_DIR?path.j
    await at.fill('');await at.dispatchEvent('change');const symbol=page.getByLabel('研究证券代码',{exact:true});await symbol.fill('600001');await symbol.dispatchEvent('change');assert.equal(await panel.locator('.fy-publication-card:visible').count(),0);
    assert.equal(await sealed.locator('[data-sealed-id]:visible').count(),0);
    assert.equal(await retainedSealedDownload.evaluate(button=>{let created=0;const original=URL.createObjectURL;URL.createObjectURL=(...args)=>{created++;return original(...args);};try{button.click();return created;}finally{URL.createObjectURL=original;}}),0,'a retained hidden study action must recheck current security and cutoff');
-   await panel.getByRole('button',{name:'仅在本目录查看全部证券',exact:true}).click();assert.equal(await panel.locator('.fy-publication-card:visible').count(),2);
+   await panel.getByRole('button',{name:'仅在本目录查看全部证券',exact:true}).click();assert.equal(await panel.locator('.fy-publication-card:visible').count(),3);
    assert.equal(requests.filter(r=>r.method!=='GET').length,0,'passive archive reading never writes, scans or sends');
    await qs.getByRole('button',{name:'查看当前证券 600000',exact:true}).click();await page.getByRole('button',{name:'关闭股票研究面板',exact:true}).click();
    assert.ok(requests.filter(r=>r.method!=='GET').every(r=>r.path==='/api/research/shortline'&&r.action==='v6:sync'),'explicit current-security detail retains only its original observation action');
-   report.views.push({width,theme,originalContracts:60,originalQSRows:5,originalDTLGroups:9,bodyDownloadHash:true,sealedStudies:3,sealedOriginalDownloadHash:true,staleScopedActionsBlocked:true,sourceWindowSeparated:true,olderCutoffBlocked:true,securityScope:true,overflow:false,passiveArchiveWrites:0,explicitSecurityUsesOriginalObservation:true});await context.close();
+   report.views.push({width,theme,originalContracts:60,newDailyContractFields:30,newDailyBars:500,newDailyObservedDecemberBars:9,originalQSRows:5,originalDTLGroups:9,bodyDownloadHash:true,sealedStudies:3,sealedOriginalDownloadHash:true,staleScopedActionsBlocked:true,sourceWindowSeparated:true,olderCutoffBlocked:true,securityScope:true,overflow:false,passiveArchiveWrites:0,explicitSecurityUsesOriginalObservation:true});await context.close();
   }
   // Independent replacement/role/abort, using the same real modules and exact
   // publications, without relying on the surrounding live report.
@@ -69,7 +70,7 @@ const out=process.env.FAYO_PUBLICATIONS_QA_DIR||(process.env.V6_UI_QA_DIR?path.j
    const same=await view.replace(structuredClone(PUBLISHED_RESEARCH));
    const stable=document.querySelector('.fy-publication-card')===before&&input.value==='缺失'&&document.activeElement===input;
    const bad=structuredClone(PUBLISHED_RESEARCH);bad[0].body+=' ';const rejected=await view.replace(bad)===false;
-   const kept=document.querySelector('.fy-publication-card')===before&&document.querySelectorAll('.fy-publication-card').length===2;
+   const kept=document.querySelector('.fy-publication-card')===before&&document.querySelectorAll('.fy-publication-card').length===PUBLISHED_RESEARCH.length;
    const rejectedAgain=await view.replace(bad)===false;
    const replaced=await view.replace([PUBLISHED_RESEARCH[1]]);
    return {same,stable,rejected,kept,rejectedAgain,replaced,remaining:document.querySelectorAll('.fy-publication-card').length};

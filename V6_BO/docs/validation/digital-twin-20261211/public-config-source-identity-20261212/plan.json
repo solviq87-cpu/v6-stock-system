@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "originalItem": 8,
+  "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7644856786",
+  "baseline": "53078e8e09630d05d912536a9d34613717030727",
+  "createdAt": "2026-12-12T04:57:26.827360+00:00",
+  "changeScope": "two fixed public Git source catalogue paths only; no JSON content/config traversal/private configuration/strategy/authority/budget change",
+  "baselineControlCount": 4,
+  "baselineSelector": "^public configuration ",
+  "newNegativeControls": "each public path: after registration reject same-ID reuse without journal changes; during replay retain REGISTER+FAILED without RESULT",
+  "candidateRelatedGroups": [
+    "native-strategy-experiment.test.js",
+    "native-strategy-experiment-lifecycle.test.js",
+    "native-strategy-daily.test.js",
+    "phase4-native-daily-evidence.test.js",
+    "native-history-admission.test.js"
+  ],
+  "keepOriginalAnalysisControls": true,
+  "preFixSourceAndNewTests": [
+    {
+      "path": "V6_BO/src/core/native-strategy-experiment.js",
+      "sha256": "89643f6a2868d8a5ef9e923cca378775d2dc020a0e9fb0f93f03e68440081934",
+      "bytes": 20540
+    },
+    {
+      "path": "V6_BO/tests/native-strategy-experiment.test.js",
+      "sha256": "e4db6b1bc22f9dd04fe60cc1057c765b2f2be1717b67bd0c8dd673000ee86a29",
+      "bytes": 30847
+    },
+    {
+      "path": "V6_BO/config/data-source-registry-2026.json",
+      "sha256": "641a87ec78a33353cd29b1b01cda7f9e686de89aaa5e53575c0a9a0f0652a9ab",
+      "bytes": 48039
+    },
+    {
+      "path": "V6_BO/config/data-source-catalog.json",
+      "sha256": "9db5b9e7e489e5d7e88832b9685a52d4c7e042cd2ba2ae125d74ecdec9cdb5c9",
+      "bytes": 2109
+    }
+  ],
+  "testData": "only existing explicit synthetic native test fixtures; no market data or real outcomes",
+  "noMarketOrPressureOrNewSamples": true,
+  "rootDocsOrRegistryModified": false,
+  "plannedRunner": {
+    "kernelNetworkDenied": true,
+    "nodeOldSpaceMiB": 512,
+    "cpuSeconds": 60,
+    "coreBytes": 0,
+    "outerSeconds": 90,
+    "testConcurrency": 1
+  },
+  "noAutomaticRetry": true
+}

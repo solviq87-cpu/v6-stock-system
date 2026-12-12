@@ -43,3 +43,5 @@ python3 V6_BO/scripts/import-official-security-observations.py /PRIVATE/captured
 [新增与原龙虎榜专项](final.tap.gz) 30/30，语法、Python 编译及 [check](check.log) 通过，未重复本地全量。保留首次测试夹具截断 JSONP 失败。准确提交的完整 CI 由 PR 独立执行。没有声称 DTL 全策略实际研究或生产验收通过。
 
 北交所准入边界另以真实 920000 原行反验，原字段上市日为2020-12-23，修复后不把它列入2020-12-24的北交所历史候选。仅原日期留存。见 [修前反例](bse-admission-before.tap.gz) 与 [最终30项](complete.tap.gz)。
+
+已正常继承 dev f74fd567 / DTL#1035，无源码或交接冲突。只复验受新原件预算与档案读取影响的 [37项组合](with-dtl.tap.gz) 及 [check](with-dtl-check.log)，不重跑DTL已保存的500日研究。原54be头主CI15609/15609属于旧组合，新合成提交门禁单独取得。

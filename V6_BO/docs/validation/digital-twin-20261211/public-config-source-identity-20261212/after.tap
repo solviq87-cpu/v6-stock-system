@@ -1,0 +1,436 @@
+TAP version 13
+# Subtest: original confirmed native price-admission counterexample is now rejected: complete-false
+ok 1 - original confirmed native price-admission counterexample is now rejected: complete-false
+  ---
+  duration_ms: 25.187846
+  type: 'test'
+  ...
+# Subtest: original confirmed native price-admission counterexample is now rejected: final-false
+ok 2 - original confirmed native price-admission counterexample is now rejected: final-false
+  ---
+  duration_ms: 10.329875
+  type: 'test'
+  ...
+# Subtest: original confirmed native price-admission counterexample is now rejected: quality-usable-false
+ok 3 - original confirmed native price-admission counterexample is now rejected: quality-usable-false
+  ---
+  duration_ms: 8.544227
+  type: 'test'
+  ...
+# Subtest: original confirmed native price-admission counterexample is now rejected: quality-fresh-false
+ok 4 - original confirmed native price-admission counterexample is now rejected: quality-fresh-false
+  ---
+  duration_ms: 8.449748
+  type: 'test'
+  ...
+# Subtest: original confirmed native price-admission counterexample is now rejected: unreceived-revision-old-receipts
+ok 5 - original confirmed native price-admission counterexample is now rejected: unreceived-revision-old-receipts
+  ---
+  duration_ms: 7.207755
+  type: 'test'
+  ...
+# Subtest: a revised payload still needs a local receipt; publication and quote clocks cannot replace it
+ok 6 - a revised payload still needs a local receipt; publication and quote clocks cannot replace it
+  ---
+  duration_ms: 7.784455
+  type: 'test'
+  ...
+# Subtest: an explicit invalid revision does not become an undeclared legacy clock
+ok 7 - an explicit invalid revision does not become an undeclared legacy clock
+  ---
+  duration_ms: 28.064105
+  type: 'test'
+  ...
+# Subtest: native still accepts the original legal evening revision at its own end-of-day cutoff
+ok 8 - native still accepts the original legal evening revision at its own end-of-day cutoff
+  ---
+  duration_ms: 8.709372
+  type: 'test'
+  ...
+# Subtest: prior-version first-known time stays compatible when revised content is actually received
+ok 9 - prior-version first-known time stays compatible when revised content is actually received
+  ---
+  duration_ms: 8.810811
+  type: 'test'
+  ...
+# Subtest: legacy omitted clocks remain compatible while the original published/generated aliases still reject late data
+ok 10 - legacy omitted clocks remain compatible while the original published/generated aliases still reject late data
+  ---
+  duration_ms: 24.909475
+  type: 'test'
+  ...
+# Subtest: explicit completion declarations keep the shared true-only contract instead of accepting wrong types
+ok 11 - explicit completion declarations keep the shared true-only contract instead of accepting wrong types
+  ---
+  duration_ms: 21.284393
+  type: 'test'
+  ...
+# Subtest: native daily evaluates each date with prefix only, no fabricated Python or GPT results
+ok 12 - native daily evaluates each date with prefix only, no fabricated Python or GPT results
+  ---
+  duration_ms: 24.162126
+  type: 'test'
+  ...
+# Subtest: native daily has reproducible provenance and no forward leakage from later bars
+ok 13 - native daily has reproducible provenance and no forward leakage from later bars
+  ---
+  duration_ms: 20.933614
+  type: 'test'
+  ...
+# Subtest: rejects snapshot observed after signal date or for another stock
+ok 14 - rejects snapshot observed after signal date or for another stock
+  ---
+  duration_ms: 4.424744
+  type: 'test'
+  ...
+# Subtest: missing GPT factor fields never become zero or fake research pass
+ok 15 - missing GPT factor fields never become zero or fake research pass
+  ---
+  duration_ms: 7.538843
+  type: 'test'
+  ...
+# Subtest: native runner rejects orphan, future and non-session evidence keys
+ok 16 - native runner rejects orphan, future and non-session evidence keys
+  ---
+  duration_ms: 1.113224
+  type: 'test'
+  ...
+# Subtest: default native clock is an explicit undated deterministic reconstruction, not a source receipt
+ok 17 - default native clock is an explicit undated deterministic reconstruction, not a source receipt
+  ---
+  duration_ms: 30.312174
+  type: 'test'
+  ...
+# Subtest: a delayed close never enters earlier price-rule replay and does not suppress independent strategies
+ok 18 - a delayed close never enters earlier price-rule replay and does not suppress independent strategies
+  ---
+  duration_ms: 13.984973
+  type: 'test'
+  ...
+# Subtest: unfinished, wrong-security, pre-close and suspended daily bars cannot supply native price verdicts
+ok 19 - unfinished, wrong-security, pre-close and suspended daily bars cannot supply native price verdicts
+  ---
+  duration_ms: 28.54233
+  type: 'test'
+  ...
+# Subtest: a malformed Python result is quarantined for its own security-day while the other verdicts survive
+ok 20 - a malformed Python result is quarantined for its own security-day while the other verdicts survive
+  ---
+  duration_ms: 13.135758
+  type: 'test'
+  ...
+# Subtest: D06 pause freezes the original registration before any replay, and ordinary retries cannot resume it
+ok 21 - D06 pause freezes the original registration before any replay, and ordinary retries cannot resume it
+  ---
+  duration_ms: 210.526983
+  type: 'test'
+  ...
+# Subtest: D06 explicit resume executes the original frozen trial once and agrees with an uninterrupted independent replay
+ok 22 - D06 explicit resume executes the original frozen trial once and agrees with an uninterrupted independent replay
+  ---
+  duration_ms: 431.621239
+  type: 'test'
+  ...
+# Subtest: D06 resume cannot change frozen inputs, costs, random seed or research time
+ok 23 - D06 resume cannot change frozen inputs, costs, random seed or research time
+  ---
+  duration_ms: 341.929512
+  type: 'test'
+  ...
+# Subtest: D06 a committed resume without a result stays interrupted and cannot replay, even on an explicit retry
+ok 24 - D06 a committed resume without a result stays interrupted and cannot replay, even on an explicit retry
+  ---
+  duration_ms: 332.817516
+  type: 'test'
+  ...
+# Subtest: D06 resumed failures retain the original failure, do not leak exceptions and cannot retry
+ok 25 - D06 resumed failures retain the original failure, do not leak exceptions and cannot retry
+  ---
+  duration_ms: 157.392464
+  type: 'test'
+  ...
+# Subtest: D06 contradictory lifecycle receipts cannot revive a trial or expose an otherwise valid report
+ok 26 - D06 contradictory lifecycle receipts cannot revive a trial or expose an otherwise valid report
+  ---
+  duration_ms: 586.51552
+  type: 'test'
+  ...
+# Subtest: D06 historical read exposes pause, resume and result only after their original receipt times
+ok 27 - D06 historical read exposes pause, resume and result only after their original receipt times
+  ---
+  duration_ms: 189.836137
+  type: 'test'
+  ...
+# Subtest: D06 existing CLI pauses, reads and resumes one frozen experiment without a new runner or account
+ok 28 - D06 existing CLI pauses, reads and resumes one frozen experiment without a new runner or account
+  ---
+  duration_ms: 504.304873
+  type: 'test'
+  ...
+# Subtest: D06 unsupported control values and resume without a registered pause never execute
+ok 29 - D06 unsupported control values and resume without a registered pause never execute
+  ---
+  duration_ms: 40.787118
+  type: 'test'
+  ...
+# Subtest: opt-in preserves the original runner and original history/options
+ok 30 - opt-in preserves the original runner and original history/options
+  ---
+  duration_ms: 58.095835
+  type: 'test'
+  ...
+# Subtest: registration precedes complete results, freezes one version per system and defaults to equal one-million accounts
+ok 31 - registration precedes complete results, freezes one version per system and defaults to equal one-million accounts
+  ---
+  duration_ms: 152.342596
+  type: 'test'
+  ...
+# Subtest: identical retry returns the original complete result without replay or journal changes
+ok 32 - identical retry returns the original complete result without replay or journal changes
+  ---
+  duration_ms: 169.255003
+  type: 'test'
+  ...
+# Subtest: frozen data, costs, seed, snapshots and strategy version cannot be changed under the same experiment ID
+ok 33 - frozen data, costs, seed, snapshots and strategy version cannot be changed under the same experiment ID
+  ---
+  duration_ms: 341.646969
+  type: 'test'
+  ...
+# Subtest: mixed strategy versions fail the registered trial and cannot share an account result
+ok 34 - mixed strategy versions fail the registered trial and cannot share an account result
+  ---
+  duration_ms: 79.819787
+  type: 'test'
+  ...
+# Subtest: a changed source observation cannot reuse an earlier experiment or rewrite its result
+ok 35 - a changed source observation cannot reuse an earlier experiment or rewrite its result
+  ---
+  duration_ms: 168.786177
+  type: 'test'
+  ...
+# Subtest: a source observation change during replay records failure rather than a completed result
+ok 36 - a source observation change during replay records failure rather than a completed result
+  ---
+  duration_ms: 123.141847
+  type: 'test'
+  ...
+# Subtest: failed experiments retain an immutable failure and cannot automatically retry
+ok 37 - failed experiments retain an immutable failure and cannot automatically retry
+  ---
+  duration_ms: 98.70619
+  type: 'test'
+  ...
+# Subtest: oversized complete results fail without truncation and preserve the registration and failed record
+ok 38 - oversized complete results fail without truncation and preserve the registration and failed record
+  ---
+  duration_ms: 143.208777
+  type: 'test'
+  ...
+# Subtest: incomplete, differently funded or relabeled replay outputs never become completed experiments
+ok 39 - incomplete, differently funded or relabeled replay outputs never become completed experiments
+  ---
+  duration_ms: 821.923336
+  type: 'test'
+  ...
+# Subtest: registration exists before native generation, so a native exception is retained as a failed trial
+ok 40 - registration exists before native generation, so a native exception is retained as a failed trial
+  ---
+  duration_ms: 61.283168
+  type: 'test'
+  ...
+# Subtest: a process exit after registration leaves a pending trial that cannot silently replay
+ok 41 - a process exit after registration leaves a pending trial that cannot silently replay
+  ---
+  duration_ms: 179.354642
+  type: 'test'
+  ...
+# Subtest: existing research records retain exact bytes and original reader compatibility
+ok 42 - existing research records retain exact bytes and original reader compatibility
+  ---
+  duration_ms: 125.755664
+  type: 'test'
+  ...
+# Subtest: original workspace reads preserve preferences and expose bounded experiment summaries without full reports
+ok 43 - original workspace reads preserve preferences and expose bounded experiment summaries without full reports
+  ---
+  duration_ms: 164.977407
+  type: 'test'
+  ...
+# Subtest: diagnostic summaries do not echo malformed identities or unbounded metadata
+ok 44 - diagnostic summaries do not echo malformed identities or unbounded metadata
+  ---
+  duration_ms: 0.370208
+  type: 'test'
+  ...
+# Subtest: public paths and symlink aliases are rejected without writing the target
+ok 45 - public paths and symlink aliases are rejected without writing the target
+  ---
+  duration_ms: 0.757349
+  type: 'test'
+  ...
+# Subtest: same experiment uses the original cross-process guard and refuses concurrent execution
+ok 46 - same experiment uses the original cross-process guard and refuses concurrent execution
+  ---
+  duration_ms: 84.927096
+  type: 'test'
+  ...
+# Subtest: invalid config and future clocks never create experimental state; custom capital remains explicit
+ok 47 - invalid config and future clocks never create experimental state; custom capital remains explicit
+  ---
+  duration_ms: 119.444805
+  type: 'test'
+  ...
+# Subtest: direct writer calls cannot bypass input, identifier or protected-path validation
+ok 48 - direct writer calls cannot bypass input, identifier or protected-path validation
+  ---
+  duration_ms: 0.672544
+  type: 'test'
+  ...
+# Subtest: CLI opt-in is bounded, rejects null rather than falling through, and persists readable results
+ok 49 - CLI opt-in is bounded, rejects null rather than falling through, and persists readable results
+  ---
+  duration_ms: 317.571175
+  type: 'test'
+  ...
+# Subtest: registered retries and archived reads agree on duplicate identities and conflicting terminal receipts
+ok 50 - registered retries and archived reads agree on duplicate identities and conflicting terminal receipts
+  ---
+  duration_ms: 504.698285
+  type: 'test'
+  ...
+# Subtest: stored report permission and frozen input identity are checked by both reuse and original readback
+ok 51 - stored report permission and frozen input identity are checked by both reuse and original readback
+  ---
+  duration_ms: 830.417476
+  type: 'test'
+  ...
+# Subtest: idempotent registration returned after the initial snapshot cannot start another replay
+ok 52 - idempotent registration returned after the initial snapshot cannot start another replay
+  ---
+  duration_ms: 61.853288
+  type: 'test'
+  ...
+# Subtest: C04 archived fair group cannot acquire conflicting inputs, certification or rank authority
+ok 53 - C04 archived fair group cannot acquire conflicting inputs, certification or rank authority
+  ---
+  duration_ms: 881.835356
+  type: 'test'
+  ...
+# Subtest: C04/C05/D06 two independently executed frozen experiments agree and different capital cannot alter the first archive
+ok 54 - C04/C05/D06 two independently executed frozen experiments agree and different capital cannot alter the first archive
+  ---
+  duration_ms: 325.178238
+  type: 'test'
+  ...
+# Subtest: C05 original personal-account shaped directory is never a research journal, and neighboring account bytes stay unchanged
+ok 55 - C05 original personal-account shaped directory is never a research journal, and neighboring account bytes stay unchanged
+  ---
+  duration_ms: 226.090398
+  type: 'test'
+  ...
+# Subtest: analysis dependency changes cannot reuse the same registered experiment
+ok 56 - analysis dependency changes cannot reuse the same registered experiment
+  ---
+  duration_ms: 161.91788
+  type: 'test'
+  ...
+# Subtest: analysis dependency changes during replay retain FAILED and no result
+ok 57 - analysis dependency changes during replay retain FAILED and no result
+  ---
+  duration_ms: 120.5116
+  type: 'test'
+  ...
+# Subtest: public configuration frozen identity rejects changes: config/data-source-registry-2026.json
+ok 58 - public configuration frozen identity rejects changes: config/data-source-registry-2026.json
+  ---
+  duration_ms: 154.335245
+  type: 'test'
+  ...
+# Subtest: public configuration during replay retains FAILED without result: config/data-source-registry-2026.json
+ok 59 - public configuration during replay retains FAILED without result: config/data-source-registry-2026.json
+  ---
+  duration_ms: 112.554254
+  type: 'test'
+  ...
+# Subtest: public configuration frozen identity rejects changes: config/data-source-catalog.json
+ok 60 - public configuration frozen identity rejects changes: config/data-source-catalog.json
+  ---
+  duration_ms: 166.25851
+  type: 'test'
+  ...
+# Subtest: public configuration during replay retains FAILED without result: config/data-source-catalog.json
+ok 61 - public configuration during replay retains FAILED without result: config/data-source-catalog.json
+  ---
+  duration_ms: 127.63513
+  type: 'test'
+  ...
+# Subtest: direct native entry rejects overrides of historical rows and immutable identity
+ok 62 - direct native entry rejects overrides of historical rows and immutable identity
+  ---
+  duration_ms: 44.795883
+  type: 'test'
+  ...
+# Subtest: GPT abstains when any market environment input is missing or outside its domain
+ok 63 - GPT abstains when any market environment input is missing or outside its domain
+  ---
+  duration_ms: 57.168672
+  type: 'test'
+  ...
+# Subtest: out-of-range GPT factor values never become a native strategy verdict
+ok 64 - out-of-range GPT factor values never become a native strategy verdict
+  ---
+  duration_ms: 30.263262
+  type: 'test'
+  ...
+# Subtest: explicitly late or malformed original snapshots cannot backfill old decisions
+ok 65 - explicitly late or malformed original snapshots cannot backfill old decisions
+  ---
+  duration_ms: 36.894348
+  type: 'test'
+  ...
+# Subtest: future dated fund history cannot change the native eight-word result
+ok 66 - future dated fund history cannot change the native eight-word result
+  ---
+  duration_ms: 24.156045
+  type: 'test'
+  ...
+# Subtest: late or invalid Python receipts remain unknown rather than creating historical passes
+ok 67 - late or invalid Python receipts remain unknown rather than creating historical passes
+  ---
+  duration_ms: 22.007527
+  type: 'test'
+  ...
+# Subtest: legitimate same-day GPT inputs preserve original native score and distinct evaluator version
+ok 68 - legitimate same-day GPT inputs preserve original native score and distinct evaluator version
+  ---
+  duration_ms: 6.369401
+  type: 'test'
+  ...
+# Subtest: absence of optional evidence remains unknown and preserves native coverage totals
+ok 69 - absence of optional evidence remains unknown and preserves native coverage totals
+  ---
+  duration_ms: 5.536629
+  type: 'test'
+  ...
+# Subtest: GPT nested factors and market evidence cannot be later than the historical session or parent receipt
+ok 70 - GPT nested factors and market evidence cannot be later than the historical session or parent receipt
+  ---
+  duration_ms: 37.094032
+  type: 'test'
+  ...
+# Subtest: Python round-level late or foreign evidence remains unknown even with an on-time parent
+ok 71 - Python round-level late or foreign evidence remains unknown even with an on-time parent
+  ---
+  duration_ms: 32.691049
+  type: 'test'
+  ...
+1..71
+# tests 71
+# suites 0
+# pass 71
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10702.711561

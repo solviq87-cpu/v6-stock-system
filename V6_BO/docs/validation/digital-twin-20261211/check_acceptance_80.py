@@ -26,7 +26,64 @@ def cell(value):
     return str(value).replace('|', '\\|').replace('\n', '<br>')
 
 
-def validate(data):
+def validate_current_continuation(data):
+    current = data.get('currentContinuation20261212')
+    if not current:
+        return
+    assert current['candidateCommit'] == '6e132233cdb176fc5436a4a0ab0f090166fad030'
+    assert current['candidateMerged'] is False
+    assert current['newMarketOrJsRunsByProjection'] == current['newOriginalConditionOrWholeAcceptances'] == 0
+    assert len(data['evidenceCatalog']) == current['catalogAfter'] == current['catalogBefore'] + current['newCatalogReferences']
+    for artifact in current['bindings']:
+        target = (REPO / artifact['path']).resolve()
+        assert target.is_relative_to(REPO.resolve())
+        raw = target.read_bytes()
+        assert len(raw) == artifact['bytes'] and hashlib.sha256(raw).hexdigest() == artifact['sha256'], artifact['path']
+    public = json.loads((REPO / current['daily']['resultPath']).read_text(encoding='utf-8'))
+    oracle = json.loads((REPO / current['daily']['independentPath']).read_text(encoding='utf-8'))
+    public_raw = (REPO / current['daily']['resultPath']).read_bytes()
+    assert oracle['resultBytes'] == len(public_raw) and oracle['resultSha256'] == hashlib.sha256(public_raw).hexdigest()
+    assert oracle['resultFingerprint'] == public['resultFingerprint']
+    assert oracle['numericComparisons'] == 3090 and oracle['mismatchCount'] == 0
+    assert oracle['independentPredicateVerification'] is False
+    assert oracle['inputRawSha256'] == public['source']['rawSha256'] == current['daily']['rawSha256']
+    assert public['source']['status'] == 'observed-unverified' and public['source']['firstKnownAt'] == 1797048553144
+    assert public['aggregate']['bars'] == 500 and public['aggregate']['december']['observedBars'] == 9
+    assert public['aggregate']['availableLabels'] == 2461 and public['aggregate']['beyondProvidedLabels'] == 39
+    assert [r['counts']['pass'] for r in public['summaries']] == [0, 20, 0, 123, 2]
+    assert len(public['displayContract']['fields']) == 30
+    assert all(public[key] is False for key in ['canTrade', 'canNotify', 'canTrain', 'rankingAuthorized', 'executionCertified', 'verifiedLive', 'productionWeightsChanged'])
+    archive = current['archiveCapture']
+    manifest_path = REPO / archive['manifestPath']
+    manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+    for artifact in manifest['files']:
+        raw = (manifest_path.parent / artifact['path']).read_bytes()
+        assert len(raw) == artifact['bytes'] and hashlib.sha256(raw).hexdigest() == artifact['sha256']
+        if 'decodedSha256' in artifact:
+            decoded = gzip.decompress(raw)
+            assert len(decoded) == artifact['decodedBytes'] and hashlib.sha256(decoded).hexdigest() == artifact['decodedSha256']
+    for stem, tests, passed, failed in [('before', 17, 0, 17), ('after-bundle-shared', 61, 61, 0), ('after-ops', 13, 13, 0)]:
+        receipt = json.loads((manifest_path.parent / (stem + '-receipt.json')).read_text(encoding='utf-8'))
+        for stream in ['stdout', 'stderr']:
+            raw = gzip.decompress((manifest_path.parent / (stem + '.' + stream + '.log.gz')).read_bytes())
+            assert hashlib.sha256(raw).hexdigest() == receipt[stream + 'Sha256']
+            if stream == 'stdout':
+                rows = raw.decode('utf-8').splitlines()
+                assert all(('# ' + key + ' ' + str(n)) in rows for key, n in [('tests', tests), ('pass', passed), ('fail', failed), ('skipped', 0), ('cancelled', 0)])
+    identity = json.loads((manifest_path.parent / 'final-identity.json').read_text(encoding='utf-8'))
+    assert identity['files'] == archive['sourceIdentities'] and identity['after'] == archive['afterGroups']
+    gates = json.loads((HERE / 'resume-20261212/stage-53078-gates.json').read_text(encoding='utf-8'))
+    assert gates['head'] == '53078e8e09630d05d912536a9d34613717030727'
+    assert gates['main']['tests'] == gates['main']['pass'] == 15558
+    assert gates['browser']['conclusion'] == 'failure' and gates['merged'] is False
+    assert gates['coverage']['smokeMissingBefore'] == 9 and gates['coverage']['smokeMissingAfter'] == 0
+    assert gates['coverage']['secondAttempt'].startswith('success')
+    # Private knowledge/calendar/watch counts are owner metadata only. No
+    # private endpoint, historical Git reconstruction or old helper is invoked.
+
+
+def validate(data, projection_only=False):
+    validate_current_continuation(data)
     assert data['originalItemCount'] == 80
     assert sum(len(row['acceptanceConditions']) for row in data['items']) == 452
     assert data['canonicalLedger'] == 'https://github.com/solviq87-cpu/v6-stock-system/issues/168'
@@ -34,6 +91,31 @@ def validate(data):
     assert data['original182AndRadarDenominatorsChanged'] is False
     assert data['taskStates'] == STATES
     assert [row['id'] for row in data['items']] == list(range(1, 81))
+    resumed = data.get('resume20261212')
+    if resumed:
+        # Only hash already saved receipts. Do not introduce historical Git
+        # reads outside the offline object pack, or replay the preserved group.
+        requirements = [(row['id'], c['id'], c['requirement'])
+                        for row in data['items'] for c in row['acceptanceConditions']]
+        fingerprint = hashlib.sha256(json.dumps(requirements, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
+        assert fingerprint == resumed['requirementsFingerprint']
+        assert [c['id'] for row in data['items'] for c in row['acceptanceConditions']
+                if c['verification'] == '已验收'] == resumed['preservedAcceptedConditionIds']
+        assert [row['id'] for row in data['items'] if row['wholeItemAccepted']] == resumed['preservedWholeItemIds'] == [1]
+        assert len(resumed['preservedAcceptedConditionIds']) == 35 and resumed['newWholeOrConditionAcceptances'] == 0
+        assert len(data['evidenceCatalog']) == resumed['catalogAfter'] == resumed['catalogBefore'] + resumed['newCatalogReferences']
+        for artifact in resumed['bindings']:
+            target = (REPO / artifact['path']).resolve()
+            assert target.is_relative_to(REPO.resolve())
+            raw = target.read_bytes()
+            assert len(raw) == artifact['bytes'] and hashlib.sha256(raw).hexdigest() == artifact['sha256']
+        assert resumed['consumer']['views'] == 4 and resumed['consumer']['additionalSealedStudies'] == 3
+        assert resumed['consumer']['actualNewMarketRunsByThisProjection'] == 0
+        cycle = resumed['sourceFaultCycle']
+        assert cycle['originalPhases'] == 7 and cycle['childExitCode'] == 0
+        assert cycle['originalCheckerPassed'] is False and cycle['wholeOriginal63Or24Accepted'] is False
+        assert resumed['newDataOwnerReport']['old120ArtifactsRewritten'] is False
+        assert resumed['sourceObservation']['acceptedDevStillOmitsAnalysis'] is True
     if data.get('integration1010'):
         record = data['integration1010']
         raw = (REPO / record['receiptPath']).read_bytes()
@@ -92,6 +174,10 @@ def validate(data):
     assert len(data['items'][5]['acceptanceConditions']) == 12  # 11 business stages + classification
     assert len(data['items'][51]['acceptanceConditions']) == 6  # five horizons + maturity
     assert len(data['items'][79]['acceptanceConditions']) == 16  # 15 outputs + real execution/evidence
+    if projection_only:
+        # Explicit non-authoritative maintenance mode. Default CI continues
+        # through every unchanged historical binding/helper below.
+        return len(paths)
     completed = data['pendingExperiment']['results']
     assert completed is None or isinstance(completed, dict)
     if completed is not None:
@@ -681,6 +767,44 @@ def render(data):
            '当前快照：' + data['asOf'] + '；初始工程基线 `' + data['sourceSnapshot'] + '`，各实验准确源码身份以其独立回执为准。后续分支/PR可能继续推进，本文不是实时GitHub状态。', '',
            '## 如何读状态', '']
     out.extend('- ' + text for text in data['readingRules'])
+    current = data.get('currentContinuation20261212')
+    if current:
+        daily = current['daily']
+        persistence = current['privateOwnerProgress']['persistence']
+        out += ['', '## 2026-12-12本轮：真实日线与候选工程接续', '',
+                '**原80项、452条件原文、35已签条件与仅01整项保持；本批新增签认0。** 当前组合候选 `' + current['candidateCommit'] + '`，准确新组合门禁/合并仍待原C/root协调，不借原530绿灯，不冒生产部署。', '',
+                '证据引用从' + str(current['catalogBefore']) + '增至' + str(current['catalogAfter']) + '，定位文件从' + str(current['assetPathsBefore']) + '增至' + str(current['assetPathsAfter']) + '；原335是旧快照，新增路径含既有结果、原日志/回执与说明，不是新增实验或样本数。本投影新市场/策略/压力计算0。', '',
+                '- **真实数据**：Tencent单股600000一次500根（2024-11-21—2026-12-11），12月9根6涨2跌1平；相对12月前最后已提供收盘变化+1.466276%。实际首次可知1797048553144，observed-unverified、供应商定稿未认证。全500根最大收盘路径回撤41.027397%只描述该股价格，不是账户回撤或全市分类。',
+                '- **有限日线研究**：原五定义满足0/20/0/123/2；2461个后续已提供日线价格标签、39超窗、75组。Decimal独验3090次差异0，但未独立重写形态谓词；H是已提供根偏移，不冒正式T+H成熟。旧120/600不改，与新窗口重叠不能相加当独立样本；没有统计优势/OOS/因果验证。',
+                '- **原统一入口**：run9e5405e8faa14f54a8fc779c，四体系各500条unknown/0订单，保原现金账本，缺乏证据的展示收益/回撤null；不签全策略/市场适配/公平排名、四类样本或合法零入选。',
+                '- **用户中文展示**：沿原30字段消费者，390/1440明暗4视图已实测新增日线，同时保原60字段/QS5行/DTL9容量组/3封存、原字节下载及证券/旧截点/撤权边界；静态2395370B在两宽度本地通过。新准确远端browser尚待，不新建UI/工作台。',
+                '- **工程候选**：固定sourceObservation补analysis（原两负控失败、修后52）和两公开JSON（旧4负控全失败、相关71通过），不改配置正文/正式策略/观察预算。ops缺数等待/补入/变更需重启/经原档重验去重局部已实测。旧c897/cba反例与配置独证不足均不被追认。',
+                '- **有界归档候选**：默认共享64MiB，archive显式256MiB、原三JSON30MiB与脚本10MiB不变；一次捕获raw完成hash/parse/replay，ops用同次verified report，CLI默认无完整报告。原17失败、修后61与原ops13分组原日志全部保存，非新增市场实验；256MiB是逐payload限制非RSS，未做真实大档承载测试，operations-status旧hint无界读取不在本修复范围。',
+                '- **准确旧门禁**：530主15558/15558成功，browser旧静态数量2→3断言失败原日志保留；coverage首缺9smoke失败，真实补齐后仅重试原coverage成功。静态修复本地通过不等远端新组合全部通过。', '',
+                '### 仅继承元数据的私有知识、日历及自然监控', '',
+                '原owner报告知识34条件：3通过/4失败/27未知；原链2事件、新进程有效1、opposition4，早decision0/排晚1，训练0。2026日历228对齐/33future/6unknown，非正式cohort成熟。自然监控3+次、额外计算0；因子watch300000ms/nice10/model disabled，needs-data→unchanged，source/picks/factors3输入缺失、捕获/训练0；全部原5证券/同日16点/成熟H5/OOS门禁保留。Cloud停止实例即停，不承诺会员后永久运行。', '',
+                '此处只登记#168/owner提供的私有保存摘要，不访问私有正文或新复算。知识17成员42083B/SHA `' + persistence['knowledge']['sha256'] + '`；runtime10成员1272319B/SHA `' + persistence['runtime']['sha256'] + '`；首新数据67成员5212524B/SHA `' + persistence['firstNewData']['sha256'] + '`。原owner确认服务回执size/hash与本地成员一致；未服务端下载解包/跨主机恢复，不公开访问ID，不据此签全部知识/实验或长期现场能力。', '',
+                '本次维护只运行显式 `--projection-only`：核原分母/签认不变、已存公开bytes/SHA/旧新失败与渲染，不调用旧helper或历史Git。**不是完整canonical通过**；默认完整校验与CI调用保留，将由准确新CI执行。', '']
+    resumed = data.get('resume20261212')
+    if resumed:
+        repair = resumed['cNativeRepair']
+        consumer = resumed['consumer']
+        cycle = resumed['sourceFaultCycle']
+        fresh = resumed['newDataOwnerReport']
+        out += ['', '## 2026-12-12解除暂停时的原始继承快照（本轮增量见上）', '',
+                resumed['scope'] + '。已接受dev：`' + resumed['acceptedDev'] + '`；原#1029库存消费者与#1031通知安全正常继承，合并不代表生产部署或80全部验收。', '',
+                '**原80项、452条件原文保持；已签35条件、仅原01整项不变，本批新增整条件/整项签认0。** 证据目录由' + str(resumed['catalogBefore']) + '增至' + str(resumed['catalogAfter']) + '个引用（新增' + str(resumed['newCatalogReferences']) + '个，含后续已存原件/引用）；定位文件路径' + str(resumed['assetPathsBefore']) + '至' + str(resumed['assetPathsAfter']) + '，不是新增研究数量。本投影没有新增取数/市场计算/工作台；已完成原实验增量见上。', '',
+                '- 原C#1028/`' + repair['commit'] + '`已修native bar显式质量/未收到修订准入并进入dev；原43/43与末2/2是分开的既有回执，不相加冒新实验，不重跑DTL旧9组。原05/31/60相应具体工程阻塞已解除，原反例原字节保留；其余快照、全策略与全系统时点不签。',
+                '- 原fb8曾漏analysis.js；该历史反例保留。本轮组合候选已补analysis和两公开JSON，具体局部通过与待准确组合门禁分开，见上；不冒已接受dev全版本闭包认证。',
+                '- 原C/D消费者已实测390/1440明暗' + str(consumer['views']) + '视图，保原60字段、QS5行/DTL9容量组、原字节下载/证券/旧截点/撤权边界；另3份是原QS分布/量价/源比较，不新增独立DTL样本或重算研究。被动写档0，不冒真实设备或生产接线。',
+                '- 原#1031只按原C通知原件/持久派发安全继承；DTL队列、故障和通知时效仍沿其固定旧版本及既有结果解释，未在新版本重测或真实送达。', '',
+                '### 原cba源故障组：结果已完成，原校验失败仍在', '',
+                '固定来源`' + cycle['sourceCommit'] + '`及暂停保存`' + cycle['pauseCommit'] + '`；15文件原不在fb8，本轮组合6e132已正常继承，不能据此冒远端/最终门禁。此表只登记共享回执及来源，不新增历史Git读取、调用旧checker或重跑该组。', '',
+                '原7轮是一组：主正常、主503备正常、顺序双源默认12秒真实TimeoutError、双429、冷却内0注入调用、到期坏JSON/来源不符各隔离、相同主包恢复；整组24.244327秒、exit0、无重试，全部为dtl-synthetic/41自然日期条。真实超时期间未推进虚拟now；冷却恢复才按原now接口推进。', '',
+                cycle['recoveryLimit'] + '。' + cycle['configurationProofLimit'] + '。**原checker没有全通过**，另名只读review的通过不追认旧checker或配置运行期间字节。原63/24整项不签，不能并入真实行情、策略样本或战绩。', '',
+                '### 原收件身份与本轮绑定接续', '',
+                '本轮owner报告Tencent一次取得' + str(fresh['providedBars']) + '根，' + fresh['from'] + '至' + fresh['through'] + '，12月' + str(fresh['decemberProvidedBars']) + '根；首次可知' + str(fresh['firstKnownAt']) + '，仍observed-unverified/未确认供应商定稿。本轮公开派生结果与独验已绑定，具体统计见上；原包保持私有，不重写旧120/600标签、不倒填历史已知。分钟缺口不阻日线，指数/广度/全策略仍各按真实缺项。', '',
+                '连续运行原入口的缺数等待、补跑、源码变更需重启和经verify后的重启去重已补局部日志/消费者回执；本投影未独立复跑，新准确组合门禁待核，不等于会员到期/Cloud停止后长期常驻。', '']
     out += ['', '任务状态沿原八状态；工程、实验、数据与外部条件分别记录。来源“未核实”不能改写成“没有数据”。每个原条款的全部条件都须独立签认；仅原01能力映射已按全部原条件签认，其余完整实验仍逐条件待验；映射通过不代全链回放。', '',
             '## 已继承的实际证据', '']
     for e in data['evidenceCatalog']:
@@ -707,6 +831,8 @@ def render(data):
         out.extend('- 边界：' + text for text in row['knownLimits'])
         for blocker in row['externalBlockers']:
             out.append('- 外部条件：' + blocker['reason'] + '；责任：' + blocker['owner'] + '；解除：' + blocker['releaseCondition'] + '；仅影响：' + blocker['blocks'] + '。')
+        for resolved in row.get('resolvedExternalBlockers', []):
+            out.append('- 已解除的具体工程条件（原失败保留）：' + resolved['original']['reason'] + '；本轮接续：' + resolved['resolution'] + '；证据：' + '、'.join(resolved['evidence']) + '。')
         out += ['', '下一可执行：' + row['nextExecutable'], '']
     out += ['## 已定位数据与正在执行的真实日线问题', '']
     for item in data['knownData']:
@@ -874,15 +1000,16 @@ def main():
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument('--check', action='store_true')
     action.add_argument('--write', action='store_true')
+    parser.add_argument('--projection-only', action='store_true', help='non-authoritative maintenance: validate public projection and current receipts only; skip historical helpers')
     args = parser.parse_args()
     data = json.loads(DATA.read_text(encoding='utf-8'))
-    count = validate(data)
+    count = validate(data, projection_only=args.projection_only)
     expected = render(data)
     if args.write:
         DOC.write_text(expected, encoding='utf-8')
     else:
         assert DOC.read_text(encoding='utf-8') == expected, 'Markdown projection drift; update JSON then --write'
-    print(json.dumps({'originalItems':80, 'explicitConditions':sum(len(x['acceptanceConditions']) for x in data['items']), 'assetPathsExist':count, 'wholeItemsClaimedAccepted':sum(x['wholeItemAccepted'] for x in data['items']), 'conditionsClaimedAccepted':sum(c['verification'] == '已验收' for x in data['items'] for c in x['acceptanceConditions']), 'marketComputationsExecutedByThisValidator':0, 'projectionConsistent':True}, ensure_ascii=False))
+    print(json.dumps({'originalItems':80, 'explicitConditions':sum(len(x['acceptanceConditions']) for x in data['items']), 'assetPathsExist':count, 'wholeItemsClaimedAccepted':sum(x['wholeItemAccepted'] for x in data['items']), 'conditionsClaimedAccepted':sum(c['verification'] == '已验收' for x in data['items'] for c in x['acceptanceConditions']), 'marketComputationsExecutedByThisValidator':0, 'projectionConsistent':True, 'fullCanonicalCheckExecuted':not args.projection_only, 'oldHelpersExecuted':not args.projection_only, 'validationMode':'projection-only-non-authoritative' if args.projection_only else 'full-canonical'}, ensure_ascii=False))
 
 
 if __name__ == '__main__':
