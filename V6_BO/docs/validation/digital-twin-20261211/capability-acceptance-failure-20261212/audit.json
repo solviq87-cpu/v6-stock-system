@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "originalItems": 80,
+  "originalConditions": 452,
+  "reviewedAt": "2026-12-12T11:56:48.640361+00:00",
+  "requirementsFingerprint": "3d0c6dea7ca50f5d4fa55247e8ea9694821eef5d4e430fce6cc3155ba4dc93d9",
+  "parentAuditSha256": "97755830809469e1f28adf5dde017331d28bee5e3570c59c9b17c5d3be3c7770",
+  "preservedAcceptedConditionIds": [
+    "01.a",
+    "01.b",
+    "01.c",
+    "01.d",
+    "01.e",
+    "01.f",
+    "01.g",
+    "01.h",
+    "01.i",
+    "01.j",
+    "01.k",
+    "01.l",
+    "01.m",
+    "01.n",
+    "01.o",
+    "01.p",
+    "02.a",
+    "02.b",
+    "02.c",
+    "02.d",
+    "02.e",
+    "02.f",
+    "02.g",
+    "02.h",
+    "07.a",
+    "07.b",
+    "07.c",
+    "07.d",
+    "08.a",
+    "08.b",
+    "08.c",
+    "08.d",
+    "08.e",
+    "08.f",
+    "08.g",
+    "41.e",
+    "41.f",
+    "43.g",
+    "46.a",
+    "46.b",
+    "46.c",
+    "46.d",
+    "46.e",
+    "48.a",
+    "48.f",
+    "49.i",
+    "51.e",
+    "51.g",
+    "51.h",
+    "52.f",
+    "55.a",
+    "55.d",
+    "55.e",
+    "55.f",
+    "55.g",
+    "60.a",
+    "61.a",
+    "61.b",
+    "61.d",
+    "61.e",
+    "62.b",
+    "62.c",
+    "62.d",
+    "62.e",
+    "62.g",
+    "64.a",
+    "64.b",
+    "64.c",
+    "64.d",
+    "64.f",
+    "67.a",
+    "67.b",
+    "67.c",
+    "67.d",
+    "67.e",
+    "67.f",
+    "67.g",
+    "68.a",
+    "68.b",
+    "68.c",
+    "68.d",
+    "70.c",
+    "72.c",
+    "72.e",
+    "73.a",
+    "73.b",
+    "75.a",
+    "75.b",
+    "75.c",
+    "75.d",
+    "75.e",
+    "75.f",
+    "76.a",
+    "76.b",
+    "76.c",
+    "76.e",
+    "76.f",
+    "76.g",
+    "76.h",
+    "76.i",
+    "76.j",
+    "77.a",
+    "77.b",
+    "77.c",
+    "77.d",
+    "78.a",
+    "78.b",
+    "78.c",
+    "78.d",
+    "78.e",
+    "78.f",
+    "78.g",
+    "78.h"
+  ],
+  "preservedWholeItemIds": [
+    1,
+    2,
+    8,
+    46,
+    67,
+    73,
+    75,
+    77,
+    78
+  ],
+  "newConditions": [
+    {
+      "id": "55.b",
+      "requirement": "保存失败实验",
+      "evidence": [
+        "E-KNOWLEDGE-ARCHIVE",
+        "E-KNOWLEDGE-RECOVERY",
+        "E-RUNBOOK"
+      ],
+      "proofLimit": "原四反事实独验失败的4份精确原字节由同一timer实际保存到原workspace及K：新进程原workspaceView/K读回一条工程失败，源登记前不可见、600000决策引用0，正常四股结论各可用1、全部旧hash保留。仅签保存失败实验，不把65差异当65独立缺陷/亏损/原生预测失败；独验完成时间null、环境unknown保持，55.c与整55不签。",
+      "artifactPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/actual-failure-knowledge-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/learning-recovery-live-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ACTUAL_FAILURE_KNOWLEDGE_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/learning-recovery-combination-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/learning-recovery-combination-20261212/combined-final-controls.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/learning-recovery-combination-20261212/combined-final-receipt.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/EXPERIMENT_FAILURE_KNOWLEDGE_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/experiment-failure-source-20261212/plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/experiment-failure-source-20261212/receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/learning-recovery-cache-20261212.json"
+      ]
+    }
+  ],
+  "acceptedConditionsAfter": 114,
+  "wholeItemsAfter": [
+    1,
+    2,
+    8,
+    46,
+    67,
+    73,
+    75,
+    77,
+    78
+  ],
+  "retainedIncomplete": [
+    {
+      "id": "55.c",
+      "remainingCondition": "市场环境仍unknown；没有已验证的牛熊/跨环境适用性。"
+    },
+    {
+      "id": "07.e",
+      "remainingCondition": "Cloud实例/持久盘中断恢复尚未验证。"
+    },
+    {
+      "id": "52.a",
+      "remainingCondition": "真实T+1 cohort持续接续仍待事前冻结证据和自然成熟，不由工程失败知识代签。"
+    }
+  ],
+  "newMarketComputations": 0,
+  "originalAblationRerun": false,
+  "previousAuditsRewritten": false,
+  "basis": "真实原timer摄取、原workspaceView/K新进程只读与时间/决策排除/旧hash保护实际断言；源与结果版本分别保存。",
+  "bindings": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/actual-failure-knowledge-20261212.json",
+      "bytes": 3759,
+      "sha256": "b7902493cdafacb69363414a43ea5d2011147e9cc8b00bb760f1031a88ed7af2"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/learning-recovery-live-20261212.json",
+      "bytes": 3770,
+      "sha256": "b6d2975043ca1039d53ac764e6341aae967633bad8c43e33fb0528f63496fbc6"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ACTUAL_FAILURE_KNOWLEDGE_20261212.md",
+      "bytes": 1935,
+      "sha256": "31eab731f65af0dcb1b7038df53a71d665914ac4e2f79741781d5ce228d1b3a6"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/learning-recovery-combination-20261212/manifest.json",
+      "bytes": 8724,
+      "sha256": "b73376968faabd03c647153445c1cbe2c1ddceac1876d14e33a9e9d02a3d19ec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/learning-recovery-combination-20261212/combined-final-controls.tap.gz",
+      "bytes": 6398,
+      "sha256": "a08066b61072d43ab29ed02e20d2c65e3145f67b8362056e30b4e762446c7951"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/learning-recovery-combination-20261212/combined-final-receipt.json.gz",
+      "bytes": 1398,
+      "sha256": "7b7837a58f654c9163a2bcab099cd12ed42faed67e5ce75eadde552d5b8a39ef"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/EXPERIMENT_FAILURE_KNOWLEDGE_20261212.md",
+      "bytes": 4502,
+      "sha256": "a724061dec9f9400bd6b44d0ef712637ab3f71f55dabd23a3d3cceca07307741"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/experiment-failure-source-20261212/plan.json",
+      "bytes": 1425,
+      "sha256": "64e08adb2baf33a069cc60b0a90aa38943447735dc54cf8ed9c158792e78f6f2"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/experiment-failure-source-20261212/receipt.json",
+      "bytes": 355,
+      "sha256": "fdc0741411da8243f8e864710cd4860c2e1fd6b27fa780a7c10ef7d6710cb238"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/learning-recovery-cache-20261212.json",
+      "bytes": 673,
+      "sha256": "a9f1456ca5982e8498a0f2473469a40ae4fb8523027666b6fa4b6e8070bb6884"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "sourceCommit": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+  "readAt": "2026-12-12T11:56:25.072Z",
+  "attempts": 3,
+  "successfulRuns": 1,
+  "runId": "67ba3fd7f2098fbc72f66c46",
+  "datasetHash": "70054c9116ecb37e8303b8e161f1872e20bd3c8c66fafe7741cd3cae9273bd4a",
+  "consumerReused": true,
+  "knowledgeProcessed": 0,
+  "knowledgeReused": 4,
+  "failureStatus": "reused",
+  "failureRecordId": "7edb698b7e01a1aa5a097d837e799707cdcb980a1b5e0fc586f6a3cb8defd9a6",
+  "lastError": null,
+  "interpretation": "自然轮询复用原件和知识，没有手调runOnce或新增原实验；启动时的必要版本重验独立计入。",
+  "canTrade": false,
+  "canNotify": false
+}

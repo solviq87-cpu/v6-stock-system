@@ -1,0 +1,116 @@
+{
+  "readAt": 1797076258592,
+  "mode": "original-workspace-and-knowledge-consumers-query-only",
+  "sourceCommit": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+  "workspaceEvents": 74,
+  "analysisRows": 12,
+  "knowledgeRows": 13,
+  "currentKnowledge": 5,
+  "failureKnowledge": {
+    "recordId": "7edb698b7e01a1aa5a097d837e799707cdcb980a1b5e0fc586f6a3cb8defd9a6",
+    "sourceId": "f7e262583e4b7cd050a7318137f226ebe155d3f7f85716ba1be01ded3afe0987",
+    "status": "current-research",
+    "knownAt": 1797076054207,
+    "sourceRegisteredAt": 1797076052714,
+    "summary": {
+      "assessment": "独立核验未通过",
+      "caseId": "dtl-ablation500-20261212",
+      "comparisons": 3132,
+      "differences": 65,
+      "errors": [],
+      "from": "2024-11-21",
+      "independentCompletedAt": null,
+      "marketEnvironment": "unknown",
+      "meaning": "原四反事实独验保留65处差异：1个谓词边界和64处统计传播，并非65个独立缺陷。仅供工程核验；不表示亏损、原生预测反例或策略失效，不作为交易、预测及训练依据。",
+      "opposition": [],
+      "predicateDifferences": 1,
+      "priceBasis": "unadjusted",
+      "propagatedDifferences": 64,
+      "provider": "tencent",
+      "sourceCommit": "e1e85c130e95005e0fed3c1382c8e0f478ba6b6c",
+      "symbol": "600000",
+      "systems": [],
+      "to": "2026-12-11",
+      "tradeDate": null
+    },
+    "artifacts": [
+      {
+        "role": "plan",
+        "bytes": 1425,
+        "sha256": "64e08adb2baf33a069cc60b0a90aa38943447735dc54cf8ed9c158792e78f6f2"
+      },
+      {
+        "role": "result",
+        "bytes": 617216,
+        "sha256": "7a8e7aeee3d507ab4b09e152fe8a38760cfd2e6aa63ea1189e0081f0d702dd34"
+      },
+      {
+        "role": "independent",
+        "bytes": 9828,
+        "sha256": "3e23badddf57afd9d4695c00367d42a0397a3cc9d818464a50f6d3b8a38ddfec"
+      },
+      {
+        "role": "receipt",
+        "bytes": 355,
+        "sha256": "fdc0741411da8243f8e864710cd4860c2e1fd6b27fa780a7c10ef7d6710cb238"
+      }
+    ]
+  },
+  "earlyFailureKnowledgeRows": 0,
+  "decisions": [
+    {
+      "symbol": "600000",
+      "available": 0,
+      "types": []
+    },
+    {
+      "symbol": "600050",
+      "available": 1,
+      "types": [
+        "conclusion"
+      ]
+    },
+    {
+      "symbol": "600276",
+      "available": 1,
+      "types": [
+        "conclusion"
+      ]
+    },
+    {
+      "symbol": "600519",
+      "available": 1,
+      "types": [
+        "conclusion"
+      ]
+    },
+    {
+      "symbol": "601012",
+      "available": 1,
+      "types": [
+        "conclusion"
+      ]
+    }
+  ],
+  "originalWorkspaceConsumerVisible": true,
+  "chineseAssessment": "独立核验未通过",
+  "chineseMeaning": "原四反事实独验保留65处差异：1个谓词边界和64处统计传播，并非65个独立缺陷。仅供工程核验；不表示亏损、原生预测反例或策略失效，不作为交易、预测及训练依据。",
+  "datasetSha256": "70054c9116ecb37e8303b8e161f1872e20bd3c8c66fafe7741cd3cae9273bd4a",
+  "marketStocksUnchangedFromPreviousVersion": true,
+  "securities": 5,
+  "bars": 2500,
+  "allPriorCommittedHashesPreserved": true,
+  "readBeforeAfterHashesUnchanged": true,
+  "newMarketSamples": 0,
+  "newMarketCalculations": 0,
+  "originalAblationRerun": false,
+  "canTrain": false,
+  "canPredict": false,
+  "canTrade": false,
+  "canNotify": false,
+  "production": false,
+  "rawPrivateReadbackSha256": "e1fe7a1f36b4ed334b51442de848dba564bcc958464606a4da99f2ab50ab4c0a",
+  "old600000WorkspaceAnalysisRecomputed": false,
+  "nativeVersionReplayPerformed": true,
+  "interpretation": "实际消费者只读原档案，无原消融/价格谓词重跑；新source版本整组原四体系重验独立分类，不是新增市场样本。"
+}

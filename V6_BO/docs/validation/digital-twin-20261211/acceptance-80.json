@@ -7245,8 +7245,8 @@
       "title": "学习知识库",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "直接复用原research-knowledge-index与workspace事件链，无新知识库；两派生诊断原字节保存和仅新私有目录恢复入口已实现；本次按原字面签已满足能力条件，市场效果及正式部署分列",
-      "experimentStatus": "一次真实原analysis+合成编辑组8控制完成：保四unknown/幂等/历史晚登记排除/身份/跨进程/自然到期/撤回；一次恢复3事件链，四时点current0/1/0/0、当前withdrawn、源字节不变；本轮接续：私有原owner后续知识34条件3pass/4fail/27unknown，原链2/新进程有效1/opposition4、早decision0/排晚1、训练0；2026日历228对齐/33future/6unknown，非正式cohort成熟；watch自然3+次计算0。",
+      "engineeringStatus": "直接复用原research-knowledge-index与workspace事件链，无新知识库；两派生诊断原字节保存和仅新私有目录恢复入口已实现；本次按原字面签已满足能力条件，市场效果及正式部署分列；原55.b受限失败来源、原K及同timer实际接线完成，类型明确排除预测/训练/交易，旧读取器已受控切换",
+      "experimentStatus": "一次真实原analysis+合成编辑组8控制完成：保四unknown/幂等/历史晚登记排除/身份/跨进程/自然到期/撤回；一次恢复3事件链，四时点current0/1/0/0、当前withdrawn、源字节不变；本轮接续：私有原owner后续知识34条件3pass/4fail/27unknown，原链2/新进程有效1/opposition4、早decision0/排晚1、训练0；2026日历228对齐/33future/6unknown，非正式cohort成熟；watch自然3+次计算0。；实际读回74事件/12历史分析/13历史知识/5当前（4结论+1工程失败），全部前缀原hash保留，新知识不回填历史；同一2500价格只作新代码版本必要重验，不添独立市场样本。",
       "dataStatus": {
         "status": "一条真实封存unknown结论可保存/恢复；全部知识种类与成熟效果不足",
         "scope": "需按本条预声明的证券/市场/日期/字段核对；不是已证明全局缺数据",
@@ -7325,7 +7325,19 @@
         "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/capacity43-guard.receipt.json.gz",
         "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/provider44-before.stdout.log.gz",
         "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/resume40-tests.receipt.json.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/provider44-before.stderr.log.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/provider44-before.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/actual-failure-knowledge-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/learning-recovery-live-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ACTUAL_FAILURE_KNOWLEDGE_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/learning-recovery-combination-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/learning-recovery-combination-20261212/combined-final-controls.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/learning-recovery-combination-20261212/combined-final-receipt.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/EXPERIMENT_FAILURE_KNOWLEDGE_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/experiment-failure-source-20261212/plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/experiment-failure-source-20261212/receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-failure-20261212/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-failure-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/learning-recovery-cache-20261212.json"
       ],
       "evidence": [
         "E-EVAL",
@@ -7339,7 +7351,7 @@
         "该后续知识/日历/watch此投影仅继承#168与owner私有保存摘要，不重新读取私有正文/复跑；完整公开journal、跨机恢复、长期现场自然周期均未认证。",
         "本轮新增知识17成员42083B/ae1e47e23b17348bb5d4ea0520e9cc3f2143e5a5953c6e8700f2edb310e36aa8、runtime10成员1272319B/184ad07403bc6e6424e2660d108be621191246f3974711f209452ec07b5d99a8及首新数据67成员5212524B/a20dd7e7cb10ba5b1787415a4b128e8505965292338a53955391a433cd2d9d20仅继承原owner服务回执/本地成员匹配元数据；未服务端下载解包/跨机恢复，不据此签全部实验或长期常驻。"
       ],
-      "nextExecutable": "复用原byte归档与恢复入口，保留撤回/到期历史；新增真实合格结论或成熟problem沿原API积累，不把五形态聚合伪装analysis，不重复登记同一source/请求。",
+      "nextExecutable": "继续积累有合法时点和预定义市场状态的跨环境证据；55.c未知保留。候选正式接入仍由对应责任线和原授权审核，当前研究不直接训练/交易。",
       "acceptanceConditions": [
         {
           "id": "55.a",
@@ -7354,11 +7366,13 @@
         {
           "id": "55.b",
           "requirement": "保存失败实验",
-          "verification": "原知识库局部真实来源生命周期/恢复已实证；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-KNOWLEDGE-ARCHIVE",
-            "E-KNOWLEDGE-RECOVERY"
-          ]
+            "E-KNOWLEDGE-RECOVERY",
+            "E-RUNBOOK"
+          ],
+          "proofLimit": "原四反事实独验失败的4份精确原字节由同一timer实际保存到原workspace及K：新进程原workspaceView/K读回一条工程失败，源登记前不可见、600000决策引用0，正常四股结论各可用1、全部旧hash保留。仅签保存失败实验，不把65差异当65独立缺陷/亏损/原生预测失败；独验完成时间null、环境unknown保持，55.c与整55不签。"
         },
         {
           "id": "55.c",
@@ -16500,6 +16514,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-recovery-20261212/audit.json",
       "sha256": "97755830809469e1f28adf5dde017331d28bee5e3570c59c9b17c5d3be3c7770",
       "newConditionCount": 6
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-failure-20261212/audit.json",
+      "sha256": "7c96deedda8cfeafafccbfd3e5ea9d813d34fe7304814ef663040e4c25f2c53c",
+      "newConditionCount": 1
     }
   ]
 }
