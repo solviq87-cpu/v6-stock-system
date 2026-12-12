@@ -1,0 +1,32 @@
+{
+  "command": [
+    "python3",
+    "V6_BO/tests/helpers/deny-network-connect.py",
+    "python3",
+    "-c",
+    "import os,sys;os.umask(0o022);os.execv(sys.argv[1],sys.argv[1:])",
+    "/workspace/private-dtl/node22-cache/_npx/e5e7bdc4f892e393/node_modules/node/bin/node",
+    "--test",
+    "--test-reporter=tap",
+    "V6_BO/tests/dtl-archive-byte-cache.test.js"
+  ],
+  "nodeVersion": "v22.23.5",
+  "nodeUmask": "0022",
+  "sourceCommit": "6f75156d7f9811e7e0dc7ca6f6b7aa32af76430d",
+  "exitCode": 1,
+  "elapsedSeconds": 1.032036542892456,
+  "files": {
+    "before.tap": {
+      "sha256": "50c5a9179a09e12cfba29cfbc24f730164f2c3f5f382fcea832413e06db30474",
+      "bytes": 1258
+    },
+    "before.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "before-test.js": {
+      "sha256": "43ace140d33b4d01ef56edb77a0500da6580d869a3e021ccba6075577f2e8239",
+      "bytes": 5129
+    }
+  }
+}

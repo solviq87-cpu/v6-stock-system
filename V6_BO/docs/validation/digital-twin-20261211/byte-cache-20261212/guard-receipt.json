@@ -1,0 +1,28 @@
+{
+  "command": [
+    "python3",
+    "V6_BO/tests/helpers/deny-network-connect.py",
+    "python3",
+    "-c",
+    "import os,sys;os.umask(0o022);os.execv(sys.argv[1],sys.argv[1:])",
+    "/workspace/private-dtl/node22-cache/_npx/e5e7bdc4f892e393/node_modules/node/bin/node",
+    "-e",
+    "const m=require('./V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs');const sourceCommit=m.validateMonitorSource(process.argv[1]);const implementation=m.observeMonitorImplementation();console.log(JSON.stringify({sourceCommit,fingerprint:implementation.fingerprint,publicModules:implementation.publicCorpus.modules.length,helpers:implementation.helpers.length}));",
+    "67837adb9288efbed56929db6dc9a2de6daa91bc"
+  ],
+  "sourceCommit": "67837adb9288efbed56929db6dc9a2de6daa91bc",
+  "nodeVersion": "v22.23.5",
+  "nodeUmask": "0022",
+  "exitCode": 0,
+  "elapsedSeconds": 0.7134082317352295,
+  "files": {
+    "guard.stdout.log": {
+      "sha256": "941dad19f17d94c163ee77197c80c1d2bc5debdc3214eab14f77162f91b1360f",
+      "bytes": 174
+    },
+    "guard.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  }
+}

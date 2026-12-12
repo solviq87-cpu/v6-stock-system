@@ -1,0 +1,28 @@
+{
+  "command": [
+    "python3",
+    "V6_BO/tests/helpers/deny-network-connect.py",
+    "python3",
+    "-c",
+    "import os,sys;os.umask(0o022);os.execv(sys.argv[1],sys.argv[1:])",
+    "/workspace/private-dtl/node22-cache/_npx/e5e7bdc4f892e393/node_modules/node/bin/node",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/lib/node_modules/npm/bin/npm-cli.js",
+    "run",
+    "check"
+  ],
+  "sourceCommit": "67837adb9288efbed56929db6dc9a2de6daa91bc",
+  "nodeVersion": "v22.23.5",
+  "nodeUmask": "0022",
+  "exitCode": 0,
+  "elapsedSeconds": 4.040881633758545,
+  "files": {
+    "check.stdout.log": {
+      "sha256": "512e55b5fc84f8d0b7e48dc2d36d7571810056028eac968a7b4e385e76506a73",
+      "bytes": 3392
+    },
+    "check.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  }
+}
