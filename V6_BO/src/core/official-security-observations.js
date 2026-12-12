@@ -33,7 +33,7 @@ function readShanghaiNames({directory,asOf}){
   throw Error('上海官方名称原件或取得时间不符');
  const text=new TextDecoder('utf8',{fatal:true}).decode(raw);
  const generated=/^\s*\/\/staticDate=(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})/.exec(text);
- if(!generated||Date.parse(generated[1].replace(' ','T')+'+08:00')>manifest.knownAt)throw Error('上海名称原件生成时间无效');
+ if(!generated||!Number.isFinite(Date.parse(generated[1].replace(' ','T')+'+08:00'))||Date.parse(generated[1].replace(' ','T')+'+08:00')>manifest.knownAt)throw Error('上海名称原件生成时间无效');
  const matches=[...text.matchAll(/_t.push\(\{val:"(\d{6})",val2:"([^"]*)",val3:"([^"]*)"\}\);/g)];
  if(!matches.length||matches.length>5000||matches.length!==(text.match(/_t.push\(/g)||[]).length)throw Error('上海名称原件行数或字段不完整');
  const ids=new Set(),counts={ordinaryA:0,B:0,preferred:0,DR:0};
@@ -55,10 +55,10 @@ function securityObservationAt(input,{symbol,exchange,studyDate}){
  const visible=supplement?supplement.knownAt<=input.asOf:input.visible;
  // This is a retrospective lifecycle candidate. Current names, risk flags,
  // listing fields and acquisition times never create a historic open decision.
- const candidates=refs.filter(r=>r.declaredListingDate!==null&&r.declaredListingDate<=studyDate&&
+ const candidates=refs.filter(r=>r.listingDateMeaning!=='provider-listing-field-not-certified-BSE-admission'&&r.declaredListingDate!==null&&r.declaredListingDate<=studyDate&&
   (r.declaredDelistingDate===null||r.declaredDelistingDate>studyDate));
  return {symbol,exchange,studyDate,status:!visible?'not-known-at-cutoff':!refs.length?'not-observed':
-  !candidates.length?refs.some(r=>r.declaredListingDate===null)?'observed-name-lifecycle-unknown':'outside-declared-listing':candidates.length>1?'conflicting-identities':'retrospective-lifecycle-candidate',
+  !candidates.length?refs.some(r=>r.declaredListingDate===null||r.listingDateMeaning==='provider-listing-field-not-certified-BSE-admission')?'observed-name-lifecycle-unknown':'outside-declared-listing':candidates.length>1?'conflicting-identities':'retrospective-lifecycle-candidate',
   observations:refs,candidates,datasetHash:supplement?.datasetHash??input.datasetHash,firstKnownAt:supplement?.knownAt??input.bundle.knownAt,
   historicalEligible:null,riskAtHistoricalOpen:null,completeHistoricalUniverse:false,...FLAGS};
 }

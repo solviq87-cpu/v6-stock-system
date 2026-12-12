@@ -1,7 +1,7 @@
 {
   "mode": "held-official-evidence-research-consumption",
   "datasetHash": "a486e3bfb706e76e86b0a61705683c10e220049a7c02cab9a5116d8a1b54164a",
-  "asOf": 1797066977280,
+  "asOf": 1797067219605,
   "counts": {
     "bseCurrent": 359,
     "szseCurrent": 2906,
@@ -115,7 +115,7 @@
       "symbol": "920092",
       "exchange": "BSE",
       "studyDate": "2026-12-11",
-      "status": "retrospective-lifecycle-candidate",
+      "status": "observed-name-lifecycle-unknown",
       "observations": [
         {
           "identity": "BSE:920092:2021-11-15",
@@ -136,26 +136,7 @@
           "riskHistory": null
         }
       ],
-      "candidates": [
-        {
-          "identity": "BSE:920092:2021-11-15",
-          "symbol": "920092",
-          "exchange": "BSE",
-          "nameAtObservation": "汉鑫科技",
-          "declaredListingDate": "2021-11-15",
-          "declaredDelistingDate": null,
-          "reportedStatus": "listed",
-          "listingDateMeaning": "provider-listing-field-not-certified-BSE-admission",
-          "sourceAsOf": "2026-12-11",
-          "firstKnownAt": 1797066245836,
-          "sourceRef": "bse-list-3",
-          "boardAtObservation": "bse",
-          "shareClass": "A",
-          "historicalNamesComplete": false,
-          "historicalMembershipCertified": false,
-          "riskHistory": null
-        }
-      ],
+      "candidates": [],
       "datasetHash": "a486e3bfb706e76e86b0a61705683c10e220049a7c02cab9a5116d8a1b54164a",
       "firstKnownAt": 1797066245836,
       "historicalEligible": null,
@@ -206,7 +187,7 @@
     "yearBinding": "acquisition-year-checked-against-all-printed-weekdays"
   },
   "disclosures": {
-    "asOf": 1797066977280,
+    "asOf": 1797067219605,
     "knownAt": 1797066436974,
     "status": "observed-disclosed-seats",
     "rows": [

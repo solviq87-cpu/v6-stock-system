@@ -16,7 +16,7 @@ test('held current and delisted official records do not become past decision mem
  assert.equal(query('000001','SZSE').candidates[0].nameAtObservation,'平安银行');
  assert.equal(query('000003','SZSE','2001-01-01').candidates[0].declaredDelistingDate,'2002-06-14');
  assert.equal(query('000003','SZSE').status,'outside-declared-listing');
- assert.equal(query('920092','BSE').candidates[0].historicalMembershipCertified,false);
+ assert.equal(query('920092','BSE').observations[0].historicalMembershipCertified,false);
  assert.equal(query('600000','SSE').status,'observed-name-lifecycle-unknown');
  assert.equal(query('600000','SSE').observations[0].nameAtObservation,'浦发银行');
  const old=readOfficialObservations({directory,asOf:input.bundle.knownAt-1});
@@ -103,4 +103,12 @@ test('Shanghai official names preserve ordinary, B, preferred and DR classes wit
  assert.equal(x.shanghai.rows.length,2373);
  const prior=readOfficialObservations({directory,asOf:x.shanghai.knownAt-1});
  assert.equal(securityObservationAt(prior,{symbol:'600000',exchange:'SSE',studyDate:'2026-12-11'}).status,'not-known-at-cutoff');
+});
+
+test('an original listing field in a current BSE row cannot bind the current code to a past BSE admission',()=>{
+ const x=readOfficialObservations({directory});
+ const q=securityObservationAt(x,{symbol:'920000',exchange:'BSE',studyDate:'2020-12-24'});
+ assert.equal(q.observations[0].declaredListingDate,'2020-12-23');
+ assert.deepEqual(q.candidates,[]);
+ assert.equal(q.status,'observed-name-lifecycle-unknown');
 });
