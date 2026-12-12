@@ -1082,6 +1082,13 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/remaining24-components-independent-20261212/review.json",
       "summary": "组合场景主动报警；整体partial/exit1保留，按自身有限组件方法验收",
       "testedVersion": "e5a134ed6893e7f34cbd5129fa9829278eaf65a4"
+    },
+    {
+      "id": "E-BSE-FIELD-SEMANTICS-20261212",
+      "kind": "既有官方模板字段语义只读核对，非新增行情统计",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/BSE_FIELD_SEMANTICS_20261212.md",
+      "summary": "gpjysl股/gpjyje万元；jyrq页面标签公告日期；gjzf/qjts未知、空期间不证单日，原C/DAT核日期语义；不改既有HHI或core",
+      "testedVersion": "21547fb21bbea255ae90a3d1658fbb0653f7dcc5"
     }
   ],
   "knownData": [
@@ -3730,7 +3737,8 @@
           "12-01原27596B包正文尚未定位",
           "同范围上涨/下跌家数、指数和总成交等字段",
           "12-01单股前复权10464字节原正文尚未定位；不能用元数据替代行情",
-          "全市场12月证券范围、同日指数/广度/资金与当时冻结正式策略版本仍缺，单股9根不认证全段完整日历/源定稿"
+          "全市场12月证券范围、同日指数/广度/资金与当时冻结正式策略版本仍缺，单股9根不认证全段完整日历/源定稿",
+          "BSE gjzf/qjts未核得中文语义；jyrq详情标公告日期，未认证全天行情日期；空异常期间不证明单日或0交易日。"
         ],
         "blocksAll80": false
       },
@@ -3844,7 +3852,9 @@
         "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/stderr.raw.gz",
         "V6_BO/docs/validation/digital-twin-20261211/official-increment-independent-20261212/stdout.raw.gz",
         "V6_BO/docs/validation/digital-twin-20261211/official-archive-increment.cjs",
-        "V6_BO/docs/validation/digital-twin-20261211/OFFICIAL_ARCHIVE_INCREMENT_20261212.md"
+        "V6_BO/docs/validation/digital-twin-20261211/OFFICIAL_ARCHIVE_INCREMENT_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/BSE_FIELD_SEMANTICS_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/BSE_FIELD_SEMANTICS_20261212.json"
       ],
       "evidence": [
         "E-RECENT-PARTIAL",
@@ -3860,7 +3870,8 @@
         "E-DAILY-500-PUBLIC",
         "E-DAILY-500-INDEPENDENT",
         "E-RESUME-INTAKE",
-        "E-OFFICIAL-INCREMENT-20261212"
+        "E-OFFICIAL-INCREMENT-20261212",
+        "E-BSE-FIELD-SEMANTICS-20261212"
       ],
       "knownLimits": [
         "已定位12-01局部派生市场回执；广度、指数、总成交、原27596B包正文尚未在本盘点定位，不足全市场行情分类。旧600000窗口截至11月，不冒12月。",
@@ -19044,8 +19055,8 @@
     ],
     "newWholeOrConditionAcceptances": 0,
     "catalogBefore": 111,
-    "catalogAfter": 168,
-    "newCatalogReferences": 57,
+    "catalogAfter": 169,
+    "newCatalogReferences": 58,
     "newPhysicalResearchOrStandaloneReportFiles": 0,
     "bindings": [
       {
@@ -19080,13 +19091,13 @@
       }
     ],
     "assetPathsBefore": 331,
-    "assetPathsAfter": 884,
+    "assetPathsAfter": 886,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 111,
       "catalogAfter": 134,
       "newCatalogReferences": 23
     },
-    "catalogCountMaintenance": "第25批新增原24六个条件引用，catalog162→168；完整资产union854+30=884。既有索引快照保留，0新业务/测试/市场计算。",
+    "catalogCountMaintenance": "第25批336/40保持；只读BSE字段语义新增1引用/2原文件路径，不新增研究组或验收。旧全部计数快照保留。",
     "priorCatalogCountsAtNumbered15": {
       "catalogBefore": 111,
       "catalogAfter": 141,
@@ -19159,6 +19170,12 @@
       "catalogAfter": 162,
       "newCatalogReferences": 51,
       "assetPathsAfter": 854
+    },
+    "priorCatalogCountsBeforeFieldSemantics20261212": {
+      "catalogBefore": 111,
+      "catalogAfter": 168,
+      "newCatalogReferences": 57,
+      "assetPathsAfter": 884
     }
   },
   "currentContinuation20261212": {
@@ -19168,8 +19185,8 @@
     "exactCombinedGates": "待原C/root在正常继承最新dev后执行；原530绿灯不适用本组合",
     "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7645138964",
     "catalogBefore": 117,
-    "catalogAfter": 168,
-    "newCatalogReferences": 51,
+    "catalogAfter": 169,
+    "newCatalogReferences": 52,
     "previous335AssetPathsAreOldSnapshot": true,
     "assetPathsBefore": 335,
     "bindings": [
@@ -19605,14 +19622,14 @@
     "newMarketOrJsRunsByProjection": 0,
     "newOriginalConditionOrWholeAcceptances": 0,
     "legacyHelpersRunByThisProjection": 0,
-    "assetPathsAfter": 884,
+    "assetPathsAfter": 886,
     "newLocatedAssetPaths": 82,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 117,
       "catalogAfter": 134,
       "newCatalogReferences": 17
     },
-    "catalogCountMaintenance": "第25批新增原24六个条件引用，catalog162→168；完整资产union854+30=884。既有索引快照保留，0新业务/测试/市场计算。",
+    "catalogCountMaintenance": "第25批336/40保持；只读BSE字段语义新增1引用/2原文件路径，不新增研究组或验收。旧全部计数快照保留。",
     "priorCatalogCountsAtNumbered15": {
       "catalogBefore": 117,
       "catalogAfter": 141,
@@ -19687,7 +19704,13 @@
       "newCatalogReferences": 45,
       "assetPathsAfter": 854
     },
-    "newLocatedAssetPathsBeforeNumbered25": 52
+    "newLocatedAssetPathsBeforeNumbered25": 52,
+    "priorCatalogCountsBeforeFieldSemantics20261212": {
+      "catalogBefore": 117,
+      "catalogAfter": 168,
+      "newCatalogReferences": 51,
+      "assetPathsAfter": 884
+    }
   },
   "laterContinuation20261212": {
     "scope": "原80/452后续真实周期消费者及状态hint最小修复；不新签整条件",
@@ -19941,5 +19964,14 @@
     "canTrade": false,
     "canNotify": false,
     "canTrain": false
+  },
+  "bseFieldSemantics20261212": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/BSE_FIELD_SEMANTICS_20261212.json",
+    "sourceExistingOnly": true,
+    "newMarketOrStatisticalRuns": 0,
+    "priceOrTradeDateCertified": false,
+    "formalProducerEdited": false,
+    "original70fResultsEdited": false,
+    "owner": "C/DAT原sourceTradeDate/日期合同责任线"
   }
 }

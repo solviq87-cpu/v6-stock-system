@@ -106,3 +106,5 @@
 第25批[六原条件验收](capability-acceptance-numbered-batch25-20261212/README.md)按各自原文核证原24.a/c/d/f/h/j，新增整项24。唯一人工组件组的[原结果](remaining24-components-20261212/READOUT.md)与[独审](remaining24-components-independent-20261212/README.md)并存：整体仍partial、业务/有效退出1、自加hold-before-exit控制false；不把它改为全组通过，也不叠作24.h原句新门槛。实际SIGKILL时pending54/eval10，首原health告警真实本地收到时44/20；第二告警已排空。32样本真实规则检查、32按原资格notChecked，不冒64正式命中/真实供应商故障/真实飞书/生产根因/市场收益。
 
 原24唯一组268原件已私有保存并完整Page读回，[脱敏保存元数据](private-evidence-remaining24.json)无私有引用；原始失败、旧工具/计划、真实同窗时间线与源码边界完整保留。第25批只登记原件，不二次运行。后续正式接线仍由C、真实数据/行情结果各自原条件单独挂起。
+
+[既有BSE字段语义只读发现](BSE_FIELD_SEMANTICS_20261212.md)不新增研究组或验收：数量单位股、金额万元明确，四个换手率原因继承；gjzf/qjts含义未知、页面公告日期不升级全天行情日期，空期间不证单日。原C/DAT继续核TRADE_DATE/tradeDate/sourceTradeDate/day，DTL不擅改core/原70f日期与结果。避免为同4样本再重复数量或量额比研究。
