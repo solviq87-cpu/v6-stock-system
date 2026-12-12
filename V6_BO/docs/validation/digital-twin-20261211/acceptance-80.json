@@ -8657,9 +8657,9 @@
       "originalNumber": "67",
       "title": "进程崩溃及重启实验",
       "owner": "DTL（隔离实验）",
-      "taskState": "执行中",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎",
-      "experimentStatus": "原e10临时账户三阶段SIGKILL/幂等/历史保护控制已继承；16源23原文的SIGABRT/OOM文档及旧新源码继承完成，未取得旧stderr或生产根因认证",
+      "taskState": "实际验收通过",
+      "engineeringStatus": "原进程恢复组件复用并补齐agent/cycle内核guard；旧lock不自动迁移，新旧程序须停旧后切换；准确组合合并状态另核",
+      "experimentStatus": "原三阶段及新增两子进程SIGKILL、pending对账/精确ack、capture续接/历史保护和并发幂等均有原日志；新增末次30/30，旧0/2及首轮29/30保留。只认隔离进程实验，不认Cloud/持久盘或生产根因。",
       "dataStatus": {
         "status": "既有隔离故障控制与文档上下文已定位",
         "scope": "临时合成账户SIGKILL、离线密集日志受限heap OOM与生产启动原因未知分开",
@@ -8734,7 +8734,21 @@
         "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/capacity43-guard.receipt.json.gz",
         "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/provider44-before.stdout.log.gz",
         "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/resume40-tests.receipt.json.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/provider44-before.stderr.log.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/provider44-before.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/manifest.json"
       ],
       "evidence": [
         "E-DTL-52",
@@ -8750,49 +8764,50 @@
         "原锁/快照/追加/恢复工程和已有证据继承；不得把隔离EIO/SIGKILL控制当现场断电、生产SIGABRT/OOM或完整18域恢复认证。",
         "继承包固定e10源码与原CI通过行，证明限原临时合成夹具；不代真实生产恢复/所有信号保护/全环境或复合故障，A/C原owner保留。",
         "原F02早期pending与后续有限身份accepted均保留；后续accepted没有查明退出原因。9000成功无崩溃，不是SIGABRT/OOM恢复实验。",
-        "41原控制包只证明临时SIGKILL等控制；现由独立16源上下文包补齐67.e/f文档源码继承，缺失原stderr/生产退出因果仍未知。"
+        "41原控制包只证明临时SIGKILL等控制；现由独立16源上下文包补齐67.e/f文档源码继承，缺失原stderr/生产退出因果仍未知。",
+        "本项全部原条件按隔离进程/原证据继承验收；07.e的Cloud实例/持久盘恢复仍未验收，新旧版本不得并跑。"
       ],
       "nextExecutable": "复用原67e/f文档源码证据，由A/C保留真实生产因果核验；需要更高原失败证据等级时接收既存脱敏原stderr，不重新制造崩溃补因果。",
       "acceptanceConditions": [
         {
           "id": "67.a",
           "requirement": "隔离验证异常退出",
-          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-INHERITED-CONTROLS",
             "E-INHERITED-CONTROLS-REPORT"
           ],
-          "proofLimit": "原继承包control-10、control-11、control-12对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
+          "proofLimit": "原control-10/11/12三阶段SIGKILL与新增agent/cycle两真实隔离子进程强停均留原回执；只验隔离异常退出，不认证生产SIGABRT/OOM根因。"
         },
         {
           "id": "67.b",
           "requirement": "隔离验证任务恢复",
-          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-INHERITED-CONTROLS",
             "E-INHERITED-CONTROLS-REPORT"
           ],
-          "proofLimit": "原继承包control-10、control-11、control-12对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
+          "proofLimit": "原一次恢复/再次零事件与新增agent先对账pending后锁存失败、cycle接续已保存capture实际通过；继续须精确ack，不在同一恢复调用重派未知工作，不代表Cloud实例恢复。"
         },
         {
           "id": "67.c",
           "requirement": "保护历史记录",
-          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-INHERITED-CONTROLS",
             "E-INHERITED-CONTROLS-REPORT"
           ],
-          "proofLimit": "原继承包control-02、control-10、control-11、control-12、control-13对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
+          "proofLimit": "原损坏账本拒绝重置，新控制核原pending/事件/capture/market字节保留；只验已测档案与阶段，不代全部业务或Cloud持久盘恢复。"
         },
         {
           "id": "67.d",
           "requirement": "防护重复任务",
-          "verification": "已有准确CI局部控制已继承；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-INHERITED-CONTROLS",
             "E-INHERITED-CONTROLS-REPORT"
           ],
-          "proofLimit": "原继承包control-10、control-11、control-12对应精确断言，未扩大为本条件全部业务范围；无本轮故障重跑。"
+          "proofLimit": "原恢复幂等与新并发guard拒绝、恢复不派新任务、错误ack拒绝/精确ack放行实际通过；新旧二进制必须受控停旧后切换，旧lock保留待核。"
         },
         {
           "id": "67.e",
@@ -8831,7 +8846,7 @@
           "proofLimit": "固定真实子进程SIGKILL控制与合成SIGABRT/OOM分层，真实生产根因保留unknown；人工构造不冒生产根因。"
         }
       ],
-      "wholeItemAccepted": false
+      "wholeItemAccepted": true
     },
     {
       "id": 68,
@@ -10742,7 +10757,23 @@
         "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/capacity43-guard.receipt.json.gz",
         "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/provider44-before.stdout.log.gz",
         "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/resume40-tests.receipt.json.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/provider44-before.stderr.log.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/provider44-before.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls.json",
+        "V6_BO/docs/validation/digital-twin-20261211/inherited-controls-log-subset.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/after.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/before.tap.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/check.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/manifest.json"
       ],
       "evidence": [
         "E-DTL-52",
@@ -10904,8 +10935,13 @@
         {
           "id": "76.f",
           "requirement": "采用增量计算",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-KNOWLEDGE-ARCHIVE",
+            "E-KNOWLEDGE-RECOVERY",
+            "E-RESUME-OPS-CONTROL"
+          ],
+          "proofLimit": "真实四新股限定知识范围、旧600000排除重算，实际自然轮processed0/reused4；原已执行控制刷新一股只新增其知识。签单证券知识增量与阶段复用；native整组仍必要重验，纯docs额外run缺口另修，不称全链均增量。"
         },
         {
           "id": "76.g",
@@ -10978,8 +11014,13 @@
         {
           "id": "76.h",
           "requirement": "采用断点接续",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-INHERITED-CONTROLS",
+            "E-INHERITED-CONTROLS-REPORT",
+            "E-KNOWLEDGE-RECOVERY"
+          ],
+          "proofLimit": "新增cycle保存capture后真实强停接续，原观察/分析/知识预留的已验证前缀只补未提交阶段、analysis已存不重算；限定持久提交边界，不声称任意函数内部或Cloud实例断点恢复。"
         },
         {
           "id": "76.i",
@@ -16454,6 +16495,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-followup-20261212/audit.json",
       "sha256": "862b3edc490c1ddb79c9d0670b1ac7621871f74aafabac3085c3d6f4a6b6bbb0",
       "newConditionCount": 28
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-recovery-20261212/audit.json",
+      "sha256": "97755830809469e1f28adf5dde017331d28bee5e3570c59c9b17c5d3be3c7770",
+      "newConditionCount": 6
     }
   ]
 }

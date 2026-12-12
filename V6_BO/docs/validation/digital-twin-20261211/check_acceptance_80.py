@@ -821,8 +821,8 @@ def render(data):
         audit = json.loads((REPO / descriptors[-1]['path']).read_text(encoding='utf-8'))
         newly_accepted = sum(len(json.loads((REPO / d['path']).read_text(encoding='utf-8'))['newConditions']) for d in descriptors)
         out[6:6] = ['## 本次按原条件验收的能力', '',
-                     '原80项、452条件文字保持。当前已验收' + str(audit['acceptedConditionsAfter']) + '个子条件；整项按全部原条件齐备才签：' + '、'.join(f'{i:02d}' for i in audit['wholeItemsAfter']) + '。两批累计增加' + str(newly_accepted) + '个能力/边界子条件，依据已有实际入口、日志、归档和独立复核，不等待所有市场样本成熟；不把保存/复现能力当成收益、策略有效或生产认证。', '',
-                     '[第一批证据](capability-acceptance-20261212/README.md)；[后续原条件证据和保留缺口](capability-acceptance-followup-20261212/README.md)。历史35条与仅01整项的快照完整保留，以下旧阶段数字只对应当时。', '']
+                     '原80项、452条件文字保持。当前已验收' + str(audit['acceptedConditionsAfter']) + '个子条件；整项按全部原条件齐备才签：' + '、'.join(f'{i:02d}' for i in audit['wholeItemsAfter']) + '。后续累计增加' + str(newly_accepted) + '个能力/边界子条件，依据已有实际入口、日志、归档和独立复核，不等待所有市场样本成熟；不把保存/复现能力当成收益、策略有效或生产认证。', '',
+                     '各批证据：' + '；'.join('[' + str(i + 1) + '批](' + Path(d['path']).parent.name + '/README.md)' for i, d in enumerate(descriptors)) + '。历史35条与仅01整项的快照完整保留，以下旧阶段数字只对应当时。', '']
     out.extend('- ' + text for text in data['readingRules'])
     current = data.get('currentContinuation20261212')
     if current:
