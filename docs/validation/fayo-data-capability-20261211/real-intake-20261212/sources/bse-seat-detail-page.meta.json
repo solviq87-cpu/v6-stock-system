@@ -1,0 +1,14 @@
+{
+  "url": "https://www.bse.cn/disclosure/tradinginfodetail.html?id=222291&gkxxlx=B",
+  "method": "GET",
+  "observedAt": "2026-12-12T09:04:06.367455+00:00",
+  "status": 200,
+  "headers": {
+    "date": "Sat, 12 Dec 2026 09:04:08 GMT",
+    "content-type": "text/html",
+    "last-modified": "Fri, 28 Aug 2026 10:33:37 GMT"
+  },
+  "bytes": 16495,
+  "sha256": "b46fcf3da61d1053213a93886d7766e0a4f15ec8fc3000ae2fc126bb75223d84",
+  "complete": true
+}

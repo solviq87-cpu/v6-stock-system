@@ -1,0 +1,13 @@
+{
+  "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1110&TABKEY=tab1&PAGENO=1",
+  "method": "GET",
+  "observedAt": "2026-12-12T08:58:35.979416+00:00",
+  "status": 200,
+  "headers": {
+    "date": "Sat, 12 Dec 2026 08:58:37 GMT",
+    "content-type": "application/json"
+  },
+  "bytes": 21479,
+  "sha256": "15c5ec421a30dbd04392f9b02e447f97989c97599949b59e05e94be2ad2baa42",
+  "complete": true
+}

@@ -1,0 +1,14 @@
+{
+  "url": "https://www.bse.cn/callAuctionController/info.do",
+  "method": "POST",
+  "observedAt": "2026-12-12T09:05:22.676030+00:00",
+  "status": 200,
+  "headers": {
+    "date": "Sat, 12 Dec 2026 09:05:24 GMT",
+    "content-type": "text/html;charset=utf-8"
+  },
+  "bytes": 1375,
+  "sha256": "2651ca15244a88b35157dde64ce584518c453fb9fb04b7993c4f7d36ae45d3e3",
+  "complete": true,
+  "requestBody": "id=222301&flag=true&gkxxlx=B"
+}

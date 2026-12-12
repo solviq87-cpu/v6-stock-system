@@ -1,0 +1,14 @@
+{
+  "url": "http://www.szse.cn/application/laws/index.html",
+  "method": "GET",
+  "observedAt": "2026-12-12T09:02:18.123023+00:00",
+  "status": 200,
+  "headers": {
+    "date": "Sat, 12 Dec 2026 09:02:18 GMT",
+    "content-type": "text/html",
+    "last-modified": "Fri, 13 Nov 2026 12:39:57 GMT"
+  },
+  "bytes": 10063,
+  "sha256": "5398c463263421a98cbf90918dcaa16d6d70ef80f2052a9d0c19c1606ab27936",
+  "complete": true
+}

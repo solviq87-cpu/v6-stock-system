@@ -1,0 +1,13 @@
+{
+  "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1793_ssgs",
+  "method": "GET",
+  "observedAt": "2026-12-12T09:00:30.398730+00:00",
+  "status": 200,
+  "headers": {
+    "date": "Sat, 12 Dec 2026 09:00:30 GMT",
+    "content-type": "application/json"
+  },
+  "bytes": 2305,
+  "sha256": "cfe83c7283fb85ffc82bbd3dfa47dd78701c161e2605dd204173e5fbd56e89d1",
+  "complete": true
+}

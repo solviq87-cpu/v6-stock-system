@@ -1,0 +1,13 @@
+{
+  "url": "https://query.sse.com.cn/sseQuery/commonExcelDd.do?sqlId=COMMON_SSE_CP_GPJCTPZ_GPLB_GP_L&type=inParams&CSRC_CODE=&STOCK_CODE=&REG_PROVINCE=&STOCK_TYPE=1&COMPANY_STATUS=2%2C4%2C5%2C7%2C8",
+  "method": "GET",
+  "observedAt": "2026-12-12T09:01:13.681335+00:00",
+  "status": 200,
+  "headers": {
+    "date": "Sat, 12 Dec 2026 09:01:16 GMT",
+    "content-type": "application/json;charset=UTF-8"
+  },
+  "bytes": 105,
+  "sha256": "1764f7597794aa433ac04699cf37d8f291f47876aae91d045694e26c86c63978",
+  "complete": true
+}

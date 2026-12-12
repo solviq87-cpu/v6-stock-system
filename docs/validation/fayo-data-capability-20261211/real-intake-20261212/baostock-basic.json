@@ -1,0 +1,10 @@
+{
+  "startedAt": 1797065779505,
+  "method": "SDK public login",
+  "version": "0.9.4",
+  "networkRetries": 0,
+  "errorCode": "10002007",
+  "message": "网络接收错误。",
+  "status": "failed",
+  "finishedAt": 1797065779803
+}
