@@ -1,0 +1,27 @@
+{
+  "sourceAcceptanceCommit": "e4a5b6e3da91ffa29cecfa663782d63cf6813884",
+  "projectionExit": 0,
+  "accepted": {
+    "whole": 34,
+    "conditions": 318
+  },
+  "marketComputationsExecutedByMaintenance": 0,
+  "fullCanonicalCheckExecuted": false,
+  "oldHelpersExecuted": false,
+  "records": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/combined318-maintenance-20261212/combined318-projection.stdout.log.gz",
+      "rawBytes": 339,
+      "rawSha256": "391154af5461189a3d534ab351f8f56e970c7e176ca7608e3c471337f3847ce3",
+      "bytes": 234,
+      "sha256": "1b0eddc627a15649426dcc3e998441ccccfb367a8107b92e96fcefa600cbfe38"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/combined318-maintenance-20261212/combined318-projection.stderr.log.gz",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    }
+  ]
+}
