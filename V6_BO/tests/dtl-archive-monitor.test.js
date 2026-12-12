@@ -12,7 +12,7 @@ const {POLICY}=require('../src/strategy/history-backfill-budget');
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const sourceCommit='e'.repeat(40);
 const save=(file,value)=>fs.writeFileSync(file,JSON.stringify(value),{mode:0o600});
-async function setup(t,{projected=true,realOps=false,recent=false,sourceAt}={}){
+async function setup(t,{projected=true,realOps=false,recent=false,sourceAt,knowledge=false,knowledgeSymbols}={}){
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'dtl-synthetic-archive-monitor-'));
  const archiveRoot=path.join(root,'archive'),monitorRoot=path.join(root,'monitor');
  fs.mkdirSync(archiveRoot,{mode:0o700});
@@ -41,7 +41,9 @@ async function setup(t,{projected=true,realOps=false,recent=false,sourceAt}={}){
  }
  let calls=0;
  const makeOperations=({historyPath})=>({runOnce:()=>{calls++;return {updated:true,datasetHash:sha(fs.readFileSync(historyPath))};},status:()=>({successfulRuns:calls})});
- const config={archiveRoot,monitorRoot,sourceCommit,sourceGuard:()=>{},dependencies:realOps?{}:{makeOperations}};
+ const fixtureObserver=()=>({fingerprint:'c'.repeat(64)});
+ const config={archiveRoot,monitorRoot,sourceCommit,knowledge,knowledgeSymbols,sourceGuard:()=>{},
+  dependencies:{sourceObservation:fixtureObserver,...(realOps?{}:{makeOperations})}};
  let monitor;
  const create=(dependencies={})=>{
   monitor=createArchiveMonitor({...config,dependencies:{...config.dependencies,...dependencies}});return monitor;
@@ -420,4 +422,206 @@ test('a fresh stock cannot refresh an older member clock, while local archive av
  assert.ok(dataset.archiveMonitor.securities.every(s=>s.availableAt>newAt&&s.projectionAsOf>=s.availableAt));
  assert.ok(dataset.stocks.every(stock=>stock.bars.every(bar=>bar.retrievedAt===stock.observedAt&&
   bar.archiveLineage.retrievedAt===bar.retrievedAt&&bar.archiveLineage.recordedAt>bar.retrievedAt)));
+});
+test('explicit knowledge retains unknown original research with true post-receipt clocks and reuses both stores across instances',async t=>{
+ const x=await setup(t,{knowledge:true}),W=require('../src/core/research-workspace'),K=require('../src/core/research-knowledge-index');
+ let analyses=0,retained=0;
+ const dependencies={saveObservation:(...args)=>{analyses++;return W.saveObservation(...args);},
+  retainStockObservation:(...args)=>{retained++;return require('../src/core/stock-observation-store').retainStockObservation(...args);}};
+ const monitor=x.create(dependencies),first=await once(monitor);
+ assert.equal(first.knowledge.status,'completed');assert.equal(first.knowledge.processed,1);
+ const events=readEvents(monitor.paths.workspaceRoot),analysis=events.find(e=>e.kind==='analysis');
+ const index=K.readKnowledgeIndex(monitor.paths.workspaceRoot);
+ assert.equal(index.total,1);assert.equal(index.rows[0].summary.assessment,'insufficient-evidence');
+ assert.ok(index.rows[0].summary.systems.every(s=>s.verdict==='unknown'));
+ assert.equal(index.rows[0].canTrain,false);assert.equal(index.rows[0].canTrade,false);
+ assert.equal(index.rows[0].validUntil-analysis.recordedAt,24*3600000);
+ const dataset=JSON.parse(fs.readFileSync(monitor.paths.current));
+ const observed=require('../src/core/stock-observation-store').readObservedStock(
+  path.join(monitor.paths.observationRoot,first.knowledge.rows[0].caseId),'600000',{provider:'tencent',priceBasis:'unadjusted'});
+ assert.ok(observed.stock.bars.every(b=>b.knownAt>=b.provenance.retrievedAt&&b.provenance.knownAt===dataset.stocks[0].bars[0].knownAt));
+ assert.equal(analysis.data.asOf,Date.now());assert.ok(analysis.recordedAt>=analysis.data.asOf);
+ x.advance(300000);const second=await once(monitor);
+ assert.equal(second.consumerReused,true);assert.equal(second.knowledge.reused,1);assert.equal(second.knowledge.skippedExistingCoverage,1);
+ assert.equal(analyses,1);assert.equal(retained,1);assert.equal(readEvents(monitor.paths.workspaceRoot).length,events.length);
+ await monitor.close();const restarted=x.create(dependencies);
+ assert.equal((await once(restarted)).knowledge.reused,1);assert.equal(analyses,1);assert.equal(retained,1);
+ assert.equal(K.readKnowledgeIndex(restarted.paths.workspaceRoot).rows[0].recordId,index.rows[0].recordId);
+});
+test('an analysis-only verified prefix resumes only knowledge, preserving original source history and analysis bytes',async t=>{
+ const x=await setup(t,{knowledge:true}),monitor=x.create(),first=await once(monitor);
+ assert.equal(first.knowledge.processed,1);
+ const events=readEvents(monitor.paths.workspaceRoot),analysis=events.find(e=>e.kind==='analysis');
+ const recoveryRoot=path.join(x.root,'recovery-monitor');await monitor.close();
+ const recovery=createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:recoveryRoot,sourceCommit,sourceGuard:()=>{},knowledge:true,
+  dependencies:{sourceObservation:()=>({fingerprint:'c'.repeat(64)}),makeOperations:()=>({status:()=>({}),runOnce:()=>({updated:true})}),
+   saveObservation:()=>{throw Error('analysis must not run again');},retainStockObservation:()=>{throw Error('observation must not run again');}}});
+ try{
+  fs.cpSync(monitor.paths.observationRoot,recovery.paths.observationRoot,{recursive:true});
+  fs.mkdirSync(recovery.paths.workspaceRoot,{mode:0o700});
+  for(const e of events.filter(e=>e.sequence<=analysis.sequence)){
+   const name=String(e.sequence).padStart(6,'0')+'.json';
+   fs.copyFileSync(path.join(monitor.paths.workspaceRoot,name),path.join(recovery.paths.workspaceRoot,name));
+  }
+  const prior=fs.readFileSync(path.join(recovery.paths.workspaceRoot,String(analysis.sequence).padStart(6,'0')+'.json'));
+  const result=await once(recovery);assert.equal(result.datasetHash,first.datasetHash);assert.equal(result.knowledge.processed,1);
+  assert.equal(readEvents(recovery.paths.workspaceRoot).filter(e=>e.kind==='analysis').length,1);
+  assert.deepEqual(fs.readFileSync(path.join(recovery.paths.workspaceRoot,String(analysis.sequence).padStart(6,'0')+'.json')),prior);
+ }finally{await recovery.close();}
+});
+test('knowledge failures are durable and isolated from valid ops, with no repeated analysis or knowledge attempt',async t=>{
+ const x=await setup(t,{knowledge:true});let attempts=0;
+ const monitor=x.create({saveKnowledge:()=>{attempts++;throw Error('synthetic original knowledge refusal');}});
+ const first=await once(monitor);assert.equal(first.updated,true);assert.ok(first.research);assert.equal(first.error,undefined);
+ assert.equal(first.knowledge.status,'partial-or-blocked');assert.equal(first.knowledge.rows[0].code,'DTL_MONITOR_KNOWLEDGE_FAILED');
+ const events=readEvents(monitor.paths.workspaceRoot),original=fs.readFileSync(monitor.paths.current);
+ const second=await once(monitor);assert.equal(second.knowledge.rows[0].status,'blocked-needs-new-input');
+ assert.equal(attempts,1);assert.equal(readEvents(monitor.paths.workspaceRoot).length,events.length);
+ assert.deepEqual(fs.readFileSync(monitor.paths.current),original);
+ await monitor.close();const restarted=x.create({saveKnowledge:()=>{throw Error('durable block must prevent a retry');},
+  saveObservation:()=>{throw Error('durable block must prevent another analysis');}});
+ assert.equal((await once(restarted)).knowledge.rows[0].status,'blocked-needs-new-input');
+});
+test('explicit knowledge subset is stable and does not analyze securities excluded by source coverage',async t=>{
+ const x=await setup(t,{knowledge:true,knowledgeSymbols:['600519','600519']});
+ // The monitor is created only after this predeclared member is present.
+ await addSyntheticSecurity(x);x.advance(POLICY.minIntervalMs);
+ const monitor=x.create(),result=await once(monitor);
+ assert.equal(result.knowledge.processed,1);assert.equal(result.knowledge.skippedByScope,1);
+ assert.equal(result.knowledge.skippedExistingCoverage,0);
+ assert.deepEqual(result.knowledge.scope.symbols,['600519']);
+ assert.deepEqual(readEvents(monitor.paths.workspaceRoot).filter(e=>e.kind==='analysis').map(e=>e.data.symbol),['600519']);
+});
+test('an authorization refusal that cannot save its failure stops optional knowledge without affecting ops',async t=>{
+ const x=await setup(t,{knowledge:true});let attempts=0;
+ const monitor=x.create({retainStockObservation:(root,input,guard)=>{
+  if(++attempts===1){x.plan.paused=true;save(path.join(x.archiveRoot,'plan.json'),x.plan);}
+  return require('../src/core/stock-observation-store').retainStockObservation(root,input,guard);
+ }});
+ const first=await once(monitor);assert.equal(first.knowledge.status,'stopped-after-unrecorded-failure');
+ assert.equal(readEvents(monitor.paths.workspaceRoot).filter(e=>e.kind==='analysis').length,0);
+ x.plan.paused=false;save(path.join(x.archiveRoot,'plan.json'),x.plan);
+ const again=await once(monitor);assert.equal(again.knowledge.status,'stopped-after-unrecorded-failure');
+ assert.equal(readEvents(monitor.paths.workspaceRoot).filter(e=>e.kind==='analysis').length,0);
+});
+test('verified uncommitted start, analysis and knowledge reservations automatically resume the missing atomic phase',async t=>{
+ const x=await setup(t,{knowledge:true}),monitor=x.create(),first=await once(monitor);
+ assert.equal(first.knowledge.processed,1);
+ const original=readEvents(monitor.paths.workspaceRoot);await monitor.close();
+ for(const phase of ['start','analysisAttempt','knowledgeAttempt']){
+  const end=original.find(e=>e.data.phase===phase).sequence;let analyses=0,confirmations=0;
+  const recovery=createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:path.join(x.root,'resume-'+phase),
+   sourceCommit,sourceGuard:()=>{},knowledge:true,dependencies:{sourceObservation:()=>({fingerprint:'c'.repeat(64)}),
+    makeOperations:()=>({status:()=>({}),runOnce:()=>({updated:true})}),
+    appendEvent:(...args)=>{if(args[3]?.beforeCommitLocked)confirmations++;return require('../src/core/research-workspace-store').appendEvent(...args);},
+    retainStockObservation:()=>{throw Error('existing original observation must be reused');},
+    saveObservation:(...args)=>{analyses++;return require('../src/core/research-workspace').saveObservation(...args);}}});
+  try{
+   fs.cpSync(monitor.paths.observationRoot,recovery.paths.observationRoot,{recursive:true});
+   fs.mkdirSync(recovery.paths.workspaceRoot,{mode:0o700});
+   for(const event of original.filter(e=>e.sequence<=end)){
+    const name=String(event.sequence).padStart(6,'0')+'.json';
+    fs.copyFileSync(path.join(monitor.paths.workspaceRoot,name),path.join(recovery.paths.workspaceRoot,name));
+   }
+   const result=await once(recovery);assert.equal(result.knowledge.processed,1,phase);
+   assert.equal(analyses,phase==='knowledgeAttempt'?0:1,phase);
+   assert.ok(confirmations>0,phase);
+   assert.equal(readEvents(recovery.paths.workspaceRoot).filter(e=>e.kind==='analysis').length,1);
+  }finally{await recovery.close();}
+ }
+});
+test('refreshing one security changes only its knowledge case and preserves the unchanged member coverage',async t=>{
+ const x=await setup(t,{knowledge:true});await addSyntheticSecurity(x);x.advance(POLICY.minIntervalMs);
+ const calls=[],W=require('../src/core/research-workspace');
+ const monitor=x.create({saveObservation:(result,...args)=>{calls.push(result.stock.symbol);return W.saveObservation(result,...args);}});
+ const first=await once(monitor);assert.equal(first.knowledge.processed,2);
+ const oldOther=first.knowledge.rows.find(r=>r.symbol==='600519').caseId;
+ x.advance(POLICY.minIntervalMs);
+ const dates=JSON.parse(x.bytes).stock.bars.map(b=>b.date);
+ const raw=JSON.stringify({code:0,data:{sh600000:{day:dates.map(date=>[date,'10','10.25','11','9','100'])}}});
+ const receipt=await fetchPublicStockHistory({symbol:'600000',provider:'tencent',historyDays:40},{now:Date.now,requestJson:async()=>({raw})});
+ const bytes=Buffer.from(JSON.stringify(receipt)),hash=sha(bytes);
+ fs.writeFileSync(path.join(x.archiveRoot,hash+'.json'),bytes,{mode:0o600});
+ x.plan.dailyLimit=3;x.plan.tasks.find(s=>s.symbol==='600000').receiptHash=hash;save(path.join(x.archiveRoot,'plan.json'),x.plan);
+ const next=await once(monitor);assert.notEqual(next.datasetHash,first.datasetHash);
+ assert.equal(next.knowledge.processed,1);assert.equal(next.knowledge.reused,1);
+ assert.equal(next.knowledge.rows.find(r=>r.symbol==='600519').caseId,oldOther);
+ assert.deepEqual(calls,['600000','600519','600000']);
+});
+test('documentation-only source declarations reuse knowledge while full public corpus changes create a new real-version case',async t=>{
+ const x=await setup(t,{knowledge:true});let fingerprint='c'.repeat(64);
+ const monitor=x.create({sourceObservation:()=>({fingerprint})}),first=await once(monitor);await monitor.close();
+ const later=createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:x.monitorRoot,sourceCommit:'f'.repeat(40),knowledge:true,
+  sourceGuard:()=>{},dependencies:{sourceObservation:()=>({fingerprint}),makeOperations:()=>({status:()=>({}),runOnce:()=>({updated:true})})}});
+ try{
+  const docs=await once(later);assert.notEqual(docs.datasetHash,first.datasetHash);assert.equal(docs.knowledge.reused,1);
+  assert.equal(docs.knowledge.rows[0].caseId,first.knowledge.rows[0].caseId);
+  fingerprint='d'.repeat(64);
+  const code=await once(later);assert.equal(code.datasetHash,docs.datasetHash);assert.equal(code.knowledge.processed,1);
+  assert.notEqual(code.knowledge.rows[0].caseId,docs.knowledge.rows[0].caseId);
+ }finally{await later.close();}
+});
+test('stale V6_SOURCE_COMMIT is rejected by the default entry before output or knowledge can be created',async t=>{
+ const x=await setup(t),previous=process.env.V6_SOURCE_COMMIT;
+ try{
+  process.env.V6_SOURCE_COMMIT='f'.repeat(40);
+  assert.throws(()=>createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:x.monitorRoot,sourceCommit,knowledge:true}),/V6_SOURCE_COMMIT/);
+  assert.equal(fs.existsSync(x.monitorRoot),false);
+ }finally{if(previous===undefined)delete process.env.V6_SOURCE_COMMIT;else process.env.V6_SOURCE_COMMIT=previous;}
+});
+test('a damaged original observation chain cannot be bypassed by an already committed knowledge ID',async t=>{
+ const x=await setup(t,{knowledge:true}),monitor=x.create(),first=await once(monitor);
+ const symbolRoot=path.join(monitor.paths.observationRoot,first.knowledge.rows[0].caseId,'600000');
+ const file=path.join(symbolRoot,fs.readdirSync(symbolRoot)[0],'000001.json');
+ const event=JSON.parse(fs.readFileSync(file));event.stock.bars[0].close+=0.01;save(file,event);
+ const result=await once(monitor);assert.equal(result.knowledge.status,'partial-or-blocked');
+ assert.equal(result.knowledge.reused,0);assert.equal(readEvents(monitor.paths.workspaceRoot).filter(e=>e.kind==='analysis').length,1);
+ assert.equal(result.error,undefined);
+});
+test('1995 actual verified workspace events backpressure a seven-slot knowledge case before any O/W/K business call',async t=>{
+ const x=await setup(t,{knowledge:true});let calls=0;
+ const monitor=x.create({retainStockObservation:()=>{calls++;throw Error('capacity must prevent observation');},
+  saveObservation:()=>{calls++;throw Error('capacity must prevent analysis');},
+  saveKnowledge:()=>{calls++;throw Error('capacity must prevent knowledge');}});
+ const S=require('../src/core/research-workspace-store');fs.mkdirSync(monitor.paths.workspaceRoot,{mode:0o700});
+ let previousHash=null;
+ // Synthetic original-format chain built once, then independently accepted
+ // by the original strict receipt reader; no quadratic append benchmark.
+ for(let i=1;i<=1995;i++){
+  const data={mode:'synthetic-capacity-control',asOf:Date.now(),i},kind='diagnostic';
+  const body={schemaVersion:1,sequence:i,previousHash,kind,requestId:'capacity_'+String(i).padStart(6,'0'),
+   inputHash:S.digest({kind,data}),recordedAt:Date.now(),revision:i,...S.FLAGS,data};
+  const event={...body,hash:S.digest(body)};previousHash=event.hash;
+  fs.writeFileSync(path.join(monitor.paths.workspaceRoot,String(i).padStart(6,'0')+'.json'),JSON.stringify(event),{mode:0o600});
+ }
+ assert.equal(S.readEventReceipt(monitor.paths.workspaceRoot).records.length,1995);
+ const first=await once(monitor);assert.equal(first.knowledge.status,'capacity-backpressure');assert.equal(calls,0);
+ assert.equal(first.knowledge.rows[0].capacity.requiredEvents,7);assert.equal(first.knowledge.rows[0].capacity.availableEvents,5);
+ assert.equal((await once(monitor)).knowledge.status,'capacity-backpressure');assert.equal(calls,0);
+ assert.equal(S.readEventReceipt(monitor.paths.workspaceRoot).records.length,1995);
+});
+test('a bounded original-receipt byte high-water control prevents knowledge before allocation or business calls',async t=>{
+ const x=await setup(t,{knowledge:true});let calls=0;
+ const monitor=x.create({readEventReceipt:root=>({...require('../src/core/research-workspace-store').readEventReceipt(root),
+   bytes:128*1024*1024-1024*1024}),retainStockObservation:()=>{calls++;throw Error('byte capacity must prevent observation');},
+  saveKnowledge:()=>{calls++;throw Error('byte capacity must prevent knowledge');}});
+ const first=await once(monitor);assert.equal(first.knowledge.status,'capacity-backpressure');
+ assert.equal(first.knowledge.rows[0].capacity.availableBytes,1024*1024);assert.equal(calls,0);
+ assert.equal(readEvents(monitor.paths.workspaceRoot).length,0);
+});
+test('existing knowledge requires original file and directory fsync confirmation; failure is never returned as reuse',async t=>{
+ const x=await setup(t,{knowledge:true}),monitor=x.create();assert.equal((await once(monitor)).knowledge.processed,1);
+ const current=fs.readFileSync(monitor.paths.current),sync=fs.fsyncSync;let armed=true,hits=0;
+ t.mock.method(fs,'fsyncSync',fd=>{
+  if(armed&&fs.fstatSync(fd).isDirectory()&&fs.readlinkSync('/proc/self/fd/'+fd)===monitor.paths.workspaceRoot){
+   hits++;throw Object.assign(Error('synthetic workspace directory fsync failure'),{code:'EIO'});
+  }
+  return sync(fd);
+ });
+ const failed=await once(monitor);armed=false;
+ assert.ok(hits>0);assert.equal(failed.knowledge.reused,0);assert.equal(failed.knowledge.status,'stopped-after-unrecorded-failure');
+ assert.equal(failed.error,undefined);assert.deepEqual(fs.readFileSync(monitor.paths.current),current);
+ const before=hits;await monitor.close();const restarted=x.create();
+ assert.equal((await once(restarted)).knowledge.status,'stopped-after-unrecorded-failure');assert.equal(hits,before);
+ assert.equal(fs.statSync(path.join(restarted.paths.diagnostics,'knowledge-halt.json')).mode&0o777,0o600);
 });
