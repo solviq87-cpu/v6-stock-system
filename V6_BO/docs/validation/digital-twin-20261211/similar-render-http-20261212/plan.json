@@ -1,0 +1,339 @@
+{
+  "schemaVersion": 1,
+  "phase": "static-prepared-not-authorized-to-run",
+  "sourceBase": "7517e5e107390b5f96440b87e6c2da0bc923d582",
+  "originalConditions": [
+    "47.g",
+    "47.h"
+  ],
+  "runId": "reviewed-http-netns-once-47gh",
+  "createdAt": "2026-12-12T18:28:56.953847+00:00",
+  "sources": [
+    {
+      "path": "V6_BO/public/nova/similar-case-readout.mjs",
+      "bytes": 5140,
+      "sha256": "bbaafafb5cf52c78708102199b137c00f2dd00016052847ab57572b95c0ceb0e",
+      "gitBlob": "2157b69e265716822cc6726eb7f992a663727edc"
+    },
+    {
+      "path": "V6_BO/public/nova/ui.js",
+      "bytes": 21309,
+      "sha256": "22fec8560ee0101e73bbc126abfdbf23e71012dc4f131cc6597bf7fb5d5c6fe5",
+      "gitBlob": "bf952ec25411fdd823002ea8cf656edf37cb926a"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/five-fault-netns.py",
+      "bytes": 1132,
+      "sha256": "768deab6316dee151a2111275f833f45dced95da52da272ca74e94c4a18ba908",
+      "gitBlob": "7c7acdff0109e5c6175cd3ace2f0b94251873afa"
+    }
+  ],
+  "tools": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-http-20261212/study.cjs",
+      "bytes": 9520,
+      "sha256": "d5cb60a41be770138e750900b3177fcdfb242341e68a309504ff1314289e054c"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-http-20261212/study.py",
+      "bytes": 11474,
+      "sha256": "eb7c5231b3e778274790ebaae2a328872244feacd898866eabb52004164b6c48"
+    }
+  ],
+  "fixture": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/fixture.json",
+    "bytes": 2681,
+    "sha256": "44ac85143cb0578bd9aba04482f38a7b294ee6844b7da360fba64961e6a1ab83"
+  },
+  "routes": [
+    {
+      "path": "/",
+      "bodyFile": "V6_BO/docs/validation/digital-twin-20261211/similar-render-http-20261212/http-document.html",
+      "bytes": 333,
+      "sha256": "72746168c5aeb21df8c5357e43f1c316d4c11801c1c6afff79d1f7cd5016baf2",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/nova/similar-case-readout.mjs",
+      "bodyFile": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/original-similar-case-readout.mjs.txt",
+      "bytes": 5140,
+      "sha256": "bbaafafb5cf52c78708102199b137c00f2dd00016052847ab57572b95c0ceb0e",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "/nova/ui.js",
+      "bodyFile": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/original-ui.js.txt",
+      "bytes": 21309,
+      "sha256": "22fec8560ee0101e73bbc126abfdbf23e71012dc4f131cc6597bf7fb5d5c6fe5",
+      "contentType": "text/javascript; charset=utf-8"
+    }
+  ],
+  "preservedOriginalArtifacts": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/FAILED_READOUT.md",
+      "bytes": 2122,
+      "sha256": "4d2860c4f3406855905914080bdc5ae2f56cd8857fd7ecb75633646a6b078eae"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/README.md",
+      "bytes": 5151,
+      "sha256": "9f89f7ac39a024cde0c05ec6746bf73665af27ffb4816535a2318be188a73f51"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/SHORT_TMP_FAILED_READOUT.md",
+      "bytes": 2228,
+      "sha256": "fb9c2ca1c6bad667104c7ffb89fe09b76a10edefc6616ae0339b98c3f400b82e"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/SHORT_TMP_VARIANT.md",
+      "bytes": 2152,
+      "sha256": "c3ab103398090dfcfba920905a2e985a09e0da17d69e5c90b2cf8c49fbcb1acb"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/child-syntax.stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/child-syntax.stdout.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/failure-publication.json",
+      "bytes": 1635,
+      "sha256": "7b769a7c2742bd7781cb80494d46654c0a7026be418325891b464af25478db7c"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/failure-summary.json",
+      "bytes": 2718,
+      "sha256": "ae9d2e17b768c960826639a13a9e804ea9bb5ad92b3df8aa7c6c2693d76a5cff"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/fixture.json",
+      "bytes": 2681,
+      "sha256": "44ac85143cb0578bd9aba04482f38a7b294ee6844b7da360fba64961e6a1ab83"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/original-similar-case-readout.mjs.txt",
+      "bytes": 5140,
+      "sha256": "bbaafafb5cf52c78708102199b137c00f2dd00016052847ab57572b95c0ceb0e"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/original-ui.js.txt",
+      "bytes": 21309,
+      "sha256": "22fec8560ee0101e73bbc126abfdbf23e71012dc4f131cc6597bf7fb5d5c6fe5"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/plan.json",
+      "bytes": 6252,
+      "sha256": "8a278ccb0d50aa671f75ba42a39aacabfd6e8438307f72ba6dff68c79afdac97"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/preparation-receipt.json",
+      "bytes": 3606,
+      "sha256": "97acb6ab802920131e9c8021f2989db04aa90b8a12847eaf204b850b8ff3a28a"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/prepare.stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/prepare.stdout.raw",
+      "bytes": 163,
+      "sha256": "7fe57aa989efc7df208045f42959838fd1c4f9bd1312baa2e455736577e3ff1e"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/run-receipt-public.json",
+      "bytes": 3044,
+      "sha256": "5696a5dd5583276409c23520ae776b7f9864b9c683151cef0b6806d4281e0f88"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/short-tmp-binding-public.json",
+      "bytes": 916,
+      "sha256": "d685a24a139f6154b9c57cbf6def2aa218040d1875a717a2fb7ed6619338a414"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/short-tmp-derived-launcher.py.txt",
+      "bytes": 10865,
+      "sha256": "72825d1b86f314f3008749644498b9455d78cf46d1ab4ee429f71375c51330e6"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/short-tmp-failure-publication.json",
+      "bytes": 1861,
+      "sha256": "741197a6f71e59d95472f5bfd70e6b2ab2fd58f471bc788661fdce895dcd8ad3"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/short-tmp-failure-summary.json",
+      "bytes": 3057,
+      "sha256": "6ecd7dd9ba2cfbf2da6093f24f1a4b7cd4a059cd8dc60e25423727bb41639372"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/short-tmp-plan.json",
+      "bytes": 7982,
+      "sha256": "a49ee6eeba213ab7c27e9ca5975710781a3b3004a739fa020b56d2532e509061"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/short-tmp-prepare.stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/short-tmp-prepare.stdout.raw",
+      "bytes": 249,
+      "sha256": "d2cca4cbeca2de2c6968dcb945e120b1275c8a33f16c5a8f8acc940ec6fe5ba5"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/short-tmp-run-receipt-public.json",
+      "bytes": 3051,
+      "sha256": "03d9a0c16505beb2e62efb7c7d18c9bbf87f04c4ff89b7727c7c2b441d2ba0eb"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/short-tmp-static-identity.stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/short-tmp-static-identity.stdout.raw",
+      "bytes": 71,
+      "sha256": "3c416eaafd284449eb397ae0868ed6bf2928b190d60fc6c6b4b82f61ec46d642"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/short-tmp-static-preparation-receipt.json",
+      "bytes": 2746,
+      "sha256": "b073e55d21a46700b1432090183bd2bf0d794a5a3dc5ed9e048c2922f1d93153"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/static-identity.stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/static-identity.stdout.raw",
+      "bytes": 76,
+      "sha256": "d887e17f88d9ce4b75d70b3ca6085b3a9703f657c4ae24626d1694a35c77722e"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/study-short-tmp.py",
+      "bytes": 6125,
+      "sha256": "aa8b49a43b85b7ca19608577cf8dd701c98f21becf154406c5e1f7a9df2f2df5"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/study.cjs",
+      "bytes": 8509,
+      "sha256": "7b1b8314fe2bc96394c698137af68083b9e9b269123cb4869e0487522d9f3250"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/similar-render-20261212/study.py",
+      "bytes": 10868,
+      "sha256": "a15b6c29cdbe19547c5e71790da54b0617a5e92f67ac39d414221357b0079df7"
+    }
+  ],
+  "priorFailures": [
+    {
+      "runId": "reviewed-once-47gh",
+      "reason": "socket-path-too-long-before-browser-context",
+      "originalReceiptSha256": "82625d7afe046ac41aef4f85347ffc5f93ad429fa13ba090fdb5a6f6547d2b00"
+    },
+    {
+      "runId": "reviewed-short-tmp-once-47gh",
+      "reason": "file-navigation-ERR_BLOCKED_BY_ADMINISTRATOR-before-renderer",
+      "originalReceiptSha256": "10633e0d8a11cd2d04203feec6559bc19546044a321acac59ae03c9bf4e79fce"
+    }
+  ],
+  "networkBoundaryChange": {
+    "old": "kernel deny-network-connect blocks all connect including loopback",
+    "new": "fresh user+net namespace via unchanged five-fault-netns.py; only lo, no IPv4 routes, actual reserved-address ENETUNREACH control before exec",
+    "hostNetworkChanged": false,
+    "namespaceWrapperBytesUnchanged": true,
+    "oldDenyConnectWrapperReused": false,
+    "notClaimedSameNetworkBytes": true,
+    "currentHttpPolicyOutcome": "unverified; if rejected keep failure and do not change browser policy/flags or retry"
+  },
+  "httpContract": "only three exact GET req.url strings from preloaded memory Map; queries/other method/path/encoding/directory/proxy/API rejected; bind 127.0.0.1 random port inside namespace; browser second exact whitelist; no general filesystem serving",
+  "standardRepositoryPrecedent": "V6_BO/scripts/fayo-advanced-safety-browser-check.js:45-75 local http.createServer/listen(0,127.0.0.1)/Playwright page.goto; not a new product app/server/auth/UI",
+  "runtime": {
+    "node": "/workspace/private-dtl/node22-cache/_npx/e5e7bdc4f892e393/node_modules/node/bin/node",
+    "chromium": "/usr/bin/chromium",
+    "playwrightEntry": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.js",
+    "versionsObservedBeforePreparation": {
+      "node": "v22.23.5",
+      "chromium": "156.0.8078.79",
+      "playwright": "1.62.1"
+    },
+    "availabilityMeaning": "inherited earlier observed runtime versions and current path/package-byte existence only; no new version process or browser launch",
+    "scope": "installed runtime metadata; not a complete binary/module dependency hash closure",
+    "installedPackageJsonSha256": "ca170ec143a88ed3043ac953eb3b2377b2b97304104f4e1e23316684ce2c35af"
+  },
+  "browserTransport": "unchanged original pipe/single-process Chromium flags (including now-unused allow-file-access flag), fresh context/profile; only navigation/module URLs change from file to local HTTP; no managed-policy change",
+  "controls": [
+    {
+      "id": "mixed-failure-and-unknown",
+      "input": "matched2/mature1/unavailable1, artificial -3.25 close change plus available=false/outcome=null",
+      "expected": "actual original renderer visible text, DOM and screenshot show negative price change, unknown, counts, dimensions and original non-probability/net-return/source limits"
+    },
+    {
+      "id": "abort-same-render",
+      "input": "abort original mixed renderer after its local buttons were exercised",
+      "expected": "same original node hidden and cleared; retained button cannot call local spies after abort"
+    },
+    {
+      "id": "zero-matches",
+      "input": "matched0/mature0/unavailable0 and no neighbour",
+      "expected": "original visible zero-match message does not infer no similar stocks in whole market; capture DOM/text/screenshot"
+    },
+    {
+      "id": "viewer-denial",
+      "input": "same mixed fixture, canEdit=false/role=view",
+      "expected": "original needs-edit-permission message, zero articles, no new local callbacks"
+    }
+  ],
+  "resources": {
+    "wallSeconds": 30,
+    "perProcessCpuSeconds": 8,
+    "oneInheritedCpu": true,
+    "nodeOldSpaceMiB": 256,
+    "coreBytes": 0,
+    "browserRendererProcessLimit": 1,
+    "browserSingleProcess": true,
+    "viewport": {
+      "width": 1100,
+      "height": 950
+    },
+    "limitsMeaning": "CPU rlimit is per process, affinity/30-second outer timeout bound the subtree; Node heap is not total Chromium RSS; no production SLA or device visual acceptance"
+  },
+  "fixtureClassification": "manually-constructed-display-only-not-original-engine-result-not-market-data",
+  "fixturePreservation": "deepFreeze in browser; JSON before/after equal; source/fixture disk bytes before/after; no mutable raw market archive",
+  "localCallbacks": "findStock/selectStock/onResearch are local display spies only; ctx.api rejects, no API/notification/order authority",
+  "scopeLimits": [
+    "not an engine history or market calculation",
+    "not a real failed strategy/market case",
+    "no new small-sample or product text is invented",
+    "negative close change is not trade/total return",
+    "does not certify G17 source/runId/firstKnown identity",
+    "not new UI/visual design or full device acceptance"
+  ],
+  "groups": 1,
+  "browserLaunches": 1,
+  "automaticRetries": 0,
+  "businessExecutionsBeforeReview": 0,
+  "authorization": "NEW root+independent approval binds plan/child/launcher/fixture SHA, routeBodySha256 dictionary, namespaceSha256 and sourceSha256 dictionary; old approvals invalid; O_EXCL run directory prevents retry",
+  "outputs": [
+    "full stdout/stderr",
+    "real visible text and DOM",
+    "two real headless screenshots",
+    "original/after source and fixture hashes",
+    "local callbacks/requests/errors",
+    "exit/timeout/Linux wait4 receipt",
+    "namespace.json proof before Node exec",
+    "exact HTTP accepted/rejected requests and three route-body hashes",
+    "short TMP ownership/mode/length and effective nonzero exit on source drift"
+  ],
+  "canTrade": false,
+  "canNotify": false,
+  "formalUiModified": false,
+  "cssModified": false,
+  "formalStrategyModified": false,
+  "newFees": 0
+}
