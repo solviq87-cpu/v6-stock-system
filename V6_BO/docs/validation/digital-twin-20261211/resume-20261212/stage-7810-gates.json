@@ -1,0 +1,32 @@
+{
+  "head": "781035e46e52d134b67f850be5066d6ad87b0516",
+  "tree": "e7812e1c624defce2d2afd99611814012b4cbe09",
+  "testedSyntheticMerge": "cc2d35d2bf241284826735c96c2bbe9616ed1613",
+  "testedSyntheticTree": "e7812e1c624defce2d2afd99611814012b4cbe09",
+  "checksTotal": 42,
+  "allChecksSuccess": true,
+  "main": {
+    "runId": 48949856520,
+    "jobId": 150554521131,
+    "jobs": 12,
+    "tests": 15634,
+    "pass": 15634,
+    "fail": 0,
+    "skip": 0,
+    "cancel": 0,
+    "decodedLogBytes": 6681869,
+    "decodedLogSha256": "5ed627b860bcca0c6dfde11e71ef47381fff796746e9b8e24d5bd2725f4ecfb7"
+  },
+  "browser": {
+    "runId": 48949856500,
+    "jobId": 150554239344,
+    "conclusion": "success",
+    "decodedLogBytes": 98712,
+    "decodedLogSha256": "123c7d75060915ee294ce6827c201ad3b7facdbf71729d815e39c3f7d2660488"
+  },
+  "coverageRunId": 48949856515,
+  "perCommitRunId": 48949852049,
+  "merged": false,
+  "reasonNotMerged": "期间dev合C#1042/51bd；新组合需其自身门禁，不能借7810全绿",
+  "productionActions": false
+}

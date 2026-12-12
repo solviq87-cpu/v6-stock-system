@@ -1,0 +1,22 @@
+{
+  "status": "observed-unverified",
+  "provider": "tencent",
+  "requestedProvider": "tencent",
+  "bars": 500,
+  "firstDate": "2024-11-21",
+  "lastDate": "2026-12-11",
+  "decemberBars": 9,
+  "rawHash": "259310ac0356cb8eabc3c1210876f136436beb13576e14a9bb142dc0ba48d732",
+  "attempts": [
+    {
+      "provider": "tencent",
+      "status": "observed-unverified"
+    }
+  ],
+  "errors": [],
+  "retrievedAt": 1797048553144,
+  "elapsedMs": 1906,
+  "researchOnly": true,
+  "canTrade": false,
+  "canNotify": false
+}

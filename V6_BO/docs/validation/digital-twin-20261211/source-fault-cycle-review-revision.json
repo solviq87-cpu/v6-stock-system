@@ -1,0 +1,22 @@
+{
+  "operation": "separate-read-only-verification-revision-no-business-rerun",
+  "originalRunId": "baseline",
+  "originalBusinessExitCode": 0,
+  "originalBusinessState": "passed-limited-original-source-failure-cycle",
+  "originalReadOnlyCheckState": "failed",
+  "exception": "KeyError",
+  "key": "V6_BO/config/data-source-registry-2026.json",
+  "failureEvidence": "observed original tool-return Python traceback; not separately captured raw stderr file",
+  "individualCheckerExitCodeCaptured": false,
+  "combinedToolCommandExitCode": 0,
+  "combinedExitExplanation": "A subsequent read-only summary command ran after the failing Python checker; shell overall exit0 must not be called checker success.",
+  "originalToolSha256": "c0cd11ea17bc0afd3b26e9477b997b955127d859becb37fdbbb1f929d34d8de6",
+  "oldToolGzipSha256": "e18858a88d0881a347126a53c665ce6774e6c34eacf4131a05576b4758cca464",
+  "originalToolsPlansResultsReceiptsChanged": false,
+  "newBusinessRuns": 0,
+  "newReviewEntry": "source-fault-cycle-review.py --check",
+  "missingConfigurationBeforeRunFingerprint": false,
+  "runtimeConfigurationExportSemanticFingerprintRecorded": false,
+  "moduleSourcesMeaning": "The71 require.cache filenames were read from disk in the child finally handler; these are end-of-run file byte hashes, not load-time bytes or module.exports semantic hashes.",
+  "limitation": "1689 pre/post bound code and selected static assets exclude this indirect JSON. Fixed Git comparison of the missing configuration is post-run only and cannot independently certify the configuration bytes throughout the execution."
+}

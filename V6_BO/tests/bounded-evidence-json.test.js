@@ -47,3 +47,15 @@ test('exact bytes and parsed data share one verified descriptor receipt',t=>{
  assert.deepEqual(readBoundedEvidenceBytes(file,{maxBytes:64}).raw,raw);
  assert.deepEqual(readBoundedJson(file,{maxBytes:64}),{x:1});
 });
+
+test('large legacy evidence needs an explicit allocation budget; all existing callers keep the 64MiB ceiling',t=>{
+ const file=path.join(temp(t),'small.json');fs.writeFileSync(file,'{"x":1}');
+ const {readBoundedJsonEvidence}=require('../src/core/bounded-evidence-json');
+ const MiB=1024*1024;
+ assert.throws(()=>readBoundedJsonEvidence(file,{maxBytes:65*MiB}),/限额/);
+ assert.deepEqual(readBoundedJsonEvidence(file,{maxBytes:256*MiB,allocationBudgetBytes:256*MiB}).data,{x:1});
+ for(const allocationBudgetBytes of [0,-1,1.5,NaN,Infinity,257*MiB,'268435456',null])
+  assert.throws(()=>readBoundedJsonEvidence(file,{maxBytes:16,allocationBudgetBytes}),/限额/);
+ assert.throws(()=>readBoundedJsonEvidence(file,{maxBytes:65*MiB,allocationBudgetBytes:64*MiB}),/限额/);
+ assert.throws(()=>readBoundedJsonEvidence(file,{maxBytes:256*MiB+1,allocationBudgetBytes:256*MiB}),/限额/);
+});

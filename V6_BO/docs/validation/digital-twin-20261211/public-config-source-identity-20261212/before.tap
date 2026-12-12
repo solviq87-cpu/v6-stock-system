@@ -1,0 +1,92 @@
+TAP version 13
+# Subtest: public configuration frozen identity rejects changes: config/data-source-registry-2026.json
+not ok 1 - public configuration frozen identity rejects changes: config/data-source-registry-2026.json
+  ---
+  duration_ms: 292.994696
+  type: 'test'
+  location: '/workspace/fayo-dtl-public-config-identity-20261212/V6_BO/tests/native-strategy-experiment.test.js:386:2'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-dtl-public-config-identity-20261212/V6_BO/tests/native-strategy-experiment.test.js:389:14)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: public configuration during replay retains FAILED without result: config/data-source-registry-2026.json
+not ok 2 - public configuration during replay retains FAILED without result: config/data-source-registry-2026.json
+  ---
+  duration_ms: 170.345228
+  type: 'test'
+  location: '/workspace/fayo-dtl-public-config-identity-20261212/V6_BO/tests/native-strategy-experiment.test.js:393:2'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-dtl-public-config-identity-20261212/V6_BO/tests/native-strategy-experiment.test.js:395:14)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: public configuration frozen identity rejects changes: config/data-source-catalog.json
+not ok 3 - public configuration frozen identity rejects changes: config/data-source-catalog.json
+  ---
+  duration_ms: 172.583983
+  type: 'test'
+  location: '/workspace/fayo-dtl-public-config-identity-20261212/V6_BO/tests/native-strategy-experiment.test.js:386:2'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-dtl-public-config-identity-20261212/V6_BO/tests/native-strategy-experiment.test.js:389:14)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: public configuration during replay retains FAILED without result: config/data-source-catalog.json
+not ok 4 - public configuration during replay retains FAILED without result: config/data-source-catalog.json
+  ---
+  duration_ms: 131.905994
+  type: 'test'
+  location: '/workspace/fayo-dtl-public-config-identity-20261212/V6_BO/tests/native-strategy-experiment.test.js:393:2'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-dtl-public-config-identity-20261212/V6_BO/tests/native-strategy-experiment.test.js:395:14)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 0
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 912.680162

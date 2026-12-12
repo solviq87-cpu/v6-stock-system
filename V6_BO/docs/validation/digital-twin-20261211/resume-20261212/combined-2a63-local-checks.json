@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "testedHead": "8e59463cb21328830f6e3d90bd2a489b50c39e29",
+  "testedTree": "14784317d5ea9fbb1120668c2be877aaab56c9e6",
+  "devInherited": "2a63f7a0181ce7c19604557594c1fc4c9f5054ea",
+  "targeted": {
+    "tests": 136,
+    "passed": 136,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "rawSha256": "45fd6b2388514f36ec9ce59ab1f235287d53edb08f6304a7450e7f67cd9fdcfa",
+    "gzipSha256": "f9627b62ddfdf51bd3e8819161e1795503190712713eba2896ef32359a5d5c42"
+  },
+  "check": "npm run check exit0",
+  "static": {
+    "widths": [
+      390,
+      1440
+    ],
+    "sizeBytes": 2403622,
+    "artifactSha256": "1b8d2e76621a2dbb726d6af7787012640e0b4b0db73c6c93caedc5935b160b31",
+    "sourceCount": 146,
+    "reportSha256": "47a98fc8e67db50e412d10f36a2d283b5868a69d6b0506eae153bfa295bf2bb9"
+  },
+  "fullCanonicalPerformedLocally": false,
+  "oldMarketOrPressureExperimentsRerun": false,
+  "newCombinationRemoteGates": "pending",
+  "productionActions": false,
+  "newFees": 0
+}

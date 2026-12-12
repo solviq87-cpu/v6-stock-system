@@ -2949,3 +2949,8 @@ DTL原80继续，最新正式dev84dcbcf0/C#1026已正常继承07全部祖先与1
 唯一#168，原80中文/复现沿V6_BO/docs/validation/digital-twin-20261211/{RUNBOOK,ACCEPTANCE_80}.md。12月全市场/正式成熟四类cohort具体缺项不以分钟缺口封停全部日线。QS统计/D正式UI/C核心接线发布/A生产安全/DAT-OPS数据主机按原owner，不重复开发。无生产操作/真实飞书/账户交易/正式策略权重/费用变化。
 
 </details>
+
+
+## DTL原80项接续引用
+
+原80/452、真实研究、失败及本线详细接续沿 [DTL RUNBOOK](V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md)、[逐项验收](V6_BO/docs/validation/digital-twin-20261211/ACCEPTANCE_80.md) 与唯一[#168](https://github.com/solviq87-cpu/v6-stock-system/issues/168)。本线旧7810根交接完整原文及SHA保存在 [原文快照](V6_BO/docs/validation/digital-twin-20261211/root-handoff-7810/manifest.json)，原Git历史保留。为避免与C全局current反复冲突，本线仅维护原专项目录和此末尾引用；C最新全局检查点/部署条件逐字保留，不新增部署主体。本次正常继承dev51bd/#1042及所有C/DAT/QS/D/A成果，DTL新组合准确门禁另核，无生产操作、正式策略/权限变化或新增费用。

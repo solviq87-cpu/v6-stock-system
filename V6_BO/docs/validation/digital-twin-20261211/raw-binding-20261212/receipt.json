@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "originalItems": [
+    5,
+    8,
+    75,
+    78
+  ],
+  "fixedSource": "45ab4c70813cfb4599a5e96a51193378e500b6a5",
+  "integratedDev": "5d183adc0638ee16299c94e37130323567a27bc2",
+  "oldRawMutationControls": {
+    "tests": 6,
+    "pass": 1,
+    "fail": 5
+  },
+  "capacityRegressionBefore": {
+    "tests": 2,
+    "pass": 0,
+    "fail": 2
+  },
+  "finalRelated": {
+    "tests": 27,
+    "pass": 27,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "defaultArchiveBudgetBytes": 1048576,
+  "explicitDailyBudgetBytes": 31457280,
+  "maxExplicitBudgetBytes": 31457280,
+  "kernelNetworkDenied": true,
+  "realMarketRuns": 0,
+  "oldFivePatternRuns": 0,
+  "fixtures": "synthetic in-memory provider response, VM business sentinel, tiny temporary Git trees",
+  "checkExitCode": 0,
+  "independentReadOnlyReview": "no blocking findings; not a CI or runtime identity certification",
+  "newConditionAcceptances": 0,
+  "productionActions": false,
+  "newFees": 0,
+  "logs": [
+    {
+      "path": "before.tap.gz",
+      "bytes": 745,
+      "sha256": "9368757b27fc5b520c9cbdc0355fcba8910aa7ac93bb7795189a1c105440131e",
+      "decodedBytes": 4804,
+      "decodedSha256": "8a55706fd1869b07070e89fb42cb2c44781532db390f6d7e1fb013a1f56e2dec"
+    },
+    {
+      "path": "before.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "decodedBytes": 0,
+      "decodedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "after.tap.gz",
+      "bytes": 837,
+      "sha256": "ff0d4eb149ec9c11d2b93d44900166a819ff5857787b13557d659c003cf5bf06",
+      "decodedBytes": 3725,
+      "decodedSha256": "bb3f4546bfb1b7c02c4e81268828e3192570aaa488a2ee3a56bc1c81e32ea6bb"
+    },
+    {
+      "path": "after.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "decodedBytes": 0,
+      "decodedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "capacity-regression-before.tap.gz",
+      "bytes": 880,
+      "sha256": "c0a7533ed345d75ac4c9a11ea55edd6e631cba21a118a24a5c26801eb393a9a4",
+      "decodedBytes": 2670,
+      "decodedSha256": "64bd6f7aa7c6efa7ceecb2e35b4eb605d4fa3863bf02c4146aa130c6c2711265"
+    },
+    {
+      "path": "capacity-regression-before.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "decodedBytes": 0,
+      "decodedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "after-capacity.tap.gz",
+      "bytes": 1556,
+      "sha256": "9ecafbeff1a8e0dd8cb08c053b9ee7fa423ec3e463422880ecd814564d46d455",
+      "decodedBytes": 6567,
+      "decodedSha256": "57a9ac8ea8d5ddc939a7287ab40d20d1d4a2094bf05bd04851b6b054ac665146"
+    },
+    {
+      "path": "after-capacity.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "decodedBytes": 0,
+      "decodedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "check.log.gz",
+      "bytes": 973,
+      "sha256": "a302c9479ddb220467a0d6c066ea217ed55a9a76901c796175adf2efccd7de9a",
+      "decodedBytes": 3392,
+      "decodedSha256": "614beeb6b882dfadc98ed5271cfb5260fdd70543ffb8d4eb6034b9563d264b20"
+    }
+  ],
+  "sourceIdentities": [
+    {
+      "path": "V6_BO/src/core/history-receipt-projection.js",
+      "bytes": 12631,
+      "sha256": "be871922a94c4dd663f0226d902aabe93c10efc45be55b7bff7141faf761c05b"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/daily-archive-study.cjs",
+      "bytes": 12588,
+      "sha256": "1d5470c06f181cb2b312f18cd1939444c8aee950bace6724236bec48323cff85"
+    },
+    {
+      "path": "V6_BO/tests/dtl-daily-study-receipt.test.js",
+      "bytes": 5639,
+      "sha256": "80768aa02296b38d29f2cdd89857d9c24d282316c31c85d318b2f99ea4051be8"
+    }
+  ]
+}

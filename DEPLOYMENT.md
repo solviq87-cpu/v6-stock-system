@@ -1685,3 +1685,8 @@ E1 续作冻结代码 0e22a1f6：12次提交/45文件，原财报补证、严格
 > 2026-12-10 SYS-013原盘中聚合期限修复：60秒等待与原15秒冻结报价门冲突，改按原quoteAt/显式期限提前同一聚合器，原审核、消息配额及每批上限不变；不借新报价续命。旧准确e5同组时间3项1过2失败，新相邻90/90通过；取消回调不能消费新批次。准确新头完整门禁待，未生产外发或新增费用。详见INTRADAY_DEADLINE_RECOVERY.md。
 
 > 2026-12-11 AUD-BACKUP-BOUNDED-READ-01：仅离线私有导出预检读取边界，复用原有界证据读取器，拒绝增长/换名/FIFO，不增加部署或恢复入口，不变数据格式、权限及后台任务。原反例3失败、新原文件12/12通过，精确PR门禁另验。无生产发布/重启/实发或费用；回退仅本CLI及测试，保留全部备份和原件，完整备份/18域恢复/无损回滚仍按原证据独立验收。
+
+
+## DTL原80项接续引用
+
+原80/452、真实研究、失败及本线详细接续沿 [DTL RUNBOOK](V6_BO/docs/validation/digital-twin-20261211/RUNBOOK.md)、[逐项验收](V6_BO/docs/validation/digital-twin-20261211/ACCEPTANCE_80.md) 与唯一[#168](https://github.com/solviq87-cpu/v6-stock-system/issues/168)。本线旧7810根交接完整原文及SHA保存在 [原文快照](V6_BO/docs/validation/digital-twin-20261211/root-handoff-7810/manifest.json)，原Git历史保留。为避免与C全局current反复冲突，本线仅维护原专项目录和此末尾引用；C最新全局检查点/部署条件逐字保留，不新增部署主体。本次正常继承dev51bd/#1042及所有C/DAT/QS/D/A成果，DTL新组合准确门禁另核，无生产操作、正式策略/权限变化或新增费用。

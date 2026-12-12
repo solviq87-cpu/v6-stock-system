@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "scope": "exact original1035 stage530; not latest-dev combination or production certification",
+  "head": "53078e8e09630d05d912536a9d34613717030727",
+  "main": {
+    "run": 48930974655,
+    "job": 150493255286,
+    "allJobs": "12 success",
+    "tests": 15558,
+    "pass": 15558,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "decodedUtf8LogBytes": 6651821,
+    "decodedUtf8LogSha256": "80e8e2cf7601bf1e77b819f90a6e54950b962fc90ea192e78f597af337fc1f6a",
+    "privateDurablySaved": true,
+    "httpZipWirePreserved": false
+  },
+  "browser": {
+    "run": 48930974628,
+    "job": 150492910492,
+    "conclusion": "failure",
+    "failure": "original static artifact script:106 expected2 publications, actual3 after new daily result",
+    "decodedUtf8Bytes": 72286,
+    "decodedUtf8Sha256": "517ae36356d9a582ceca9f5968690c23f1f078c830956f5cafcc0433090f8dac",
+    "failureLog": "browser-53078-failed-decoded.log.gz",
+    "localFixedStaticWidths": [
+      390,
+      1440
+    ],
+    "localFixedStaticSizeBytes": 2395370,
+    "localFixedStaticSha256": "ec356538c843a6fbebb507cfa5dac6325f61239acf628ce66a496afd9b7c8970",
+    "fullRemoteFixedBrowser": "not-run-on-new-combination-yet"
+  },
+  "coverage": {
+    "run": 48930974670,
+    "firstAttempt": "failure missing9 original commit smoke statuses",
+    "originalFailureJob": 150492910563,
+    "repair": "existing original smoke workflow using seed850+8 forward commits; no false statuses, forcepush or workflow changes",
+    "auxRuns": [
+      48931772068,
+      48931774853
+    ],
+    "smokeMissingBefore": 9,
+    "smokeMissingAfter": 0,
+    "secondAttempt": "success; rerun only original coverage job"
+  },
+  "original80": {
+    "items": 80,
+    "conditions": 452,
+    "signedConditions": 35,
+    "wholeAccepted": [
+      "01"
+    ]
+  },
+  "merged": false,
+  "productionDeployed": false
+}

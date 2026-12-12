@@ -56,7 +56,8 @@ function sourceObservation(){
   }
  }
  walk(path.join(root,'src'));walk(path.join(root,'strategies'),true);
- for(const relative of ['myrules.js','bazi.js','scripts/unified-strategy-project.js'])observe(path.join(root,relative));
+ for(const relative of ['myrules.js','bazi.js','analysis.js','scripts/unified-strategy-project.js',
+  'config/data-source-registry-2026.json','config/data-source-catalog.json'])observe(path.join(root,relative));
  modules.sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
  return {status:'observed-research-program-files-not-memory-or-release-certification',fingerprint:S.digest(modules),modules};
 }
@@ -248,4 +249,4 @@ function runRegisteredExperiment({history,options},execute){
   }
  });
 }
-module.exports={experimentOptions,runRegisteredExperiment,projectDiagnostic,experimentLifecycle,archivePermissionSafe,archiveReportReadable,REGISTER,RESULT,FAILED,PAUSED,RESUMED};
+module.exports={sourceObservation,experimentOptions,runRegisteredExperiment,projectDiagnostic,experimentLifecycle,archivePermissionSafe,archiveReportReadable,REGISTER,RESULT,FAILED,PAUSED,RESUMED};
