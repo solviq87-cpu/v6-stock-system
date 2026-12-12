@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "kind": "dtl-candidate-contract-artifact-manifest-v1",
+  "candidateId": "DTL56-STRICT-DECIMAL-MEAN-DABBBF-20261212",
+  "upstreamCommit": "dabbbf5632bf24c76b61b1fd2fc5bb1c01bd8e6f",
+  "sameCandidateConditionIds": [
+    "56.a",
+    "56.b",
+    "56.c",
+    "56.d",
+    "56.e",
+    "56.f"
+  ],
+  "newArtifactBindings": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/strict-decimal-candidate-20261212/README.md",
+      "bytes": 4882,
+      "sha256": "d36e8b90a606a2755aaf95ba7c1c0b1e25855a254ee1b0c024b148af3b0e6994"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/strict-decimal-candidate-20261212/candidate.json",
+      "bytes": 15182,
+      "sha256": "623c2275b3496f780c6305509c289e5ea0f78794e0dcdcf86c24b80d66fb1bb7"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/strict-decimal-candidate-20261212/source/STRICT_DECIMAL_MEAN_20261212.md.gz",
+      "bytes": 1967,
+      "sha256": "2d03c4d04f09aa111d9f0a3aeb70432eb908dc60d3f9b73c3969df0d037f19c7"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/strict-decimal-candidate-20261212/source/strict-decimal-mean.cjs.gz",
+      "bytes": 1025,
+      "sha256": "b4dee7f9f62da8b11b8f8df31cf6ca1e8bdaa710a3f843da31d5e39ea2711330"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/strict-decimal-candidate-20261212/source/dtl-strict-decimal-mean.test.js.gz",
+      "bytes": 1572,
+      "sha256": "64bad7764cd9b6924eb5766d79f35ef8823cb48614b63f4346f1898ae4a4ecc2"
+    }
+  ],
+  "inheritedFailureEvidenceBindings": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ABLATION500_20261212.md",
+      "bytes": 3844,
+      "sha256": "da0b6322f9095e7d0a3aac8726d422b88ef5d2f603a38eb3a1edf226804aab4e",
+      "source": "unchanged inherited repository artifact; not recalculated"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212.json",
+      "bytes": 618147,
+      "sha256": "6a86d5eb1611849366bcf48494462b2f211b4dccb3823a9f2aca2666198efce8",
+      "source": "unchanged inherited repository artifact; not recalculated"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212-independent.json",
+      "bytes": 9828,
+      "sha256": "3e23badddf57afd9d4695c00367d42a0397a3cc9d818464a50f6d3b8a38ddfec",
+      "source": "unchanged inherited repository artifact; not recalculated"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212-publication.json",
+      "bytes": 775,
+      "sha256": "75f6f6fbaed5a5ea0a8cb9f54b67adae5f5abe4ed1cf368aa9993d3a42e29e4e",
+      "source": "unchanged inherited repository artifact; not recalculated"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/experiment-failure-source-20261212/plan.json",
+      "bytes": 1425,
+      "sha256": "64e08adb2baf33a069cc60b0a90aa38943447735dc54cf8ed9c158792e78f6f2",
+      "source": "unchanged inherited repository artifact; not recalculated"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/experiment-failure-source-20261212/receipt.json",
+      "bytes": 355,
+      "sha256": "fdc0741411da8243f8e864710cd4860c2e1fd6b27fa780a7c10ef7d6710cb238",
+      "source": "unchanged inherited repository artifact; not recalculated"
+    }
+  ],
+  "snapshotBindings": [
+    {
+      "upstreamCommit": "dabbbf5632bf24c76b61b1fd2fc5bb1c01bd8e6f",
+      "upstreamPath": "V6_BO/docs/validation/digital-twin-20261211/STRICT_DECIMAL_MEAN_20261212.md",
+      "upstreamUrl": "https://github.com/solviq87-cpu/v6-stock-system/blob/dabbbf5632bf24c76b61b1fd2fc5bb1c01bd8e6f/V6_BO/docs/validation/digital-twin-20261211/STRICT_DECIMAL_MEAN_20261212.md",
+      "rawBytes": 3209,
+      "rawSha256": "671f6f572e6e9dfb1123368ecebba599767db517cce36440015b90546c0a541b",
+      "priorConnectorReadGitBlob": "790d4b13549039093fbd196516bf2f6204599504",
+      "computedLocalGitBlob": "790d4b13549039093fbd196516bf2f6204599504",
+      "currentCloneHasUpstreamCommitObject": false,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/strict-decimal-candidate-20261212/source/STRICT_DECIMAL_MEAN_20261212.md.gz",
+      "snapshotSha256": "2d03c4d04f09aa111d9f0a3aeb70432eb908dc60d3f9b73c3969df0d037f19c7",
+      "provenance": "previous read-only connector UTF-8 content; this inert snapshot matches the SHA256 computed locally from that prior read and the Git blob returned by the prior connector read; current Git blob also computed locally, no local dabbb commit-object verification, no external read this task",
+      "executedThisTask": false,
+      "priorReadContentSha256ComputedLocal": "671f6f572e6e9dfb1123368ecebba599767db517cce36440015b90546c0a541b"
+    },
+    {
+      "upstreamCommit": "dabbbf5632bf24c76b61b1fd2fc5bb1c01bd8e6f",
+      "upstreamPath": "V6_BO/docs/validation/digital-twin-20261211/strict-decimal-mean.cjs",
+      "upstreamUrl": "https://github.com/solviq87-cpu/v6-stock-system/blob/dabbbf5632bf24c76b61b1fd2fc5bb1c01bd8e6f/V6_BO/docs/validation/digital-twin-20261211/strict-decimal-mean.cjs",
+      "rawBytes": 2244,
+      "rawSha256": "395edc0e5e431a06b12e8a719a72169db3992252e342b70e0ec2dd1029e328cd",
+      "priorConnectorReadGitBlob": "aef2f87f232d6c116e26809fc8258ea17e520de7",
+      "computedLocalGitBlob": "aef2f87f232d6c116e26809fc8258ea17e520de7",
+      "currentCloneHasUpstreamCommitObject": false,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/strict-decimal-candidate-20261212/source/strict-decimal-mean.cjs.gz",
+      "snapshotSha256": "b4dee7f9f62da8b11b8f8df31cf6ca1e8bdaa710a3f843da31d5e39ea2711330",
+      "provenance": "previous read-only connector UTF-8 content; this inert snapshot matches the SHA256 computed locally from that prior read and the Git blob returned by the prior connector read; current Git blob also computed locally, no local dabbb commit-object verification, no external read this task",
+      "executedThisTask": false,
+      "priorReadContentSha256ComputedLocal": "395edc0e5e431a06b12e8a719a72169db3992252e342b70e0ec2dd1029e328cd"
+    },
+    {
+      "upstreamCommit": "dabbbf5632bf24c76b61b1fd2fc5bb1c01bd8e6f",
+      "upstreamPath": "V6_BO/tests/dtl-strict-decimal-mean.test.js",
+      "upstreamUrl": "https://github.com/solviq87-cpu/v6-stock-system/blob/dabbbf5632bf24c76b61b1fd2fc5bb1c01bd8e6f/V6_BO/tests/dtl-strict-decimal-mean.test.js",
+      "rawBytes": 4732,
+      "rawSha256": "aab9fb6e8ddf488a85de7a0a955882e594364bddd602ab04a9e9f3a8f8aed175",
+      "priorConnectorReadGitBlob": "9aeccf749884a5514b182d080c0b8ed4862a70ff",
+      "computedLocalGitBlob": "9aeccf749884a5514b182d080c0b8ed4862a70ff",
+      "currentCloneHasUpstreamCommitObject": false,
+      "snapshotPath": "V6_BO/docs/validation/digital-twin-20261211/strict-decimal-candidate-20261212/source/dtl-strict-decimal-mean.test.js.gz",
+      "snapshotSha256": "64bad7764cd9b6924eb5766d79f35ef8823cb48614b63f4346f1898ae4a4ecc2",
+      "provenance": "previous read-only connector UTF-8 content; this inert snapshot matches the SHA256 computed locally from that prior read and the Git blob returned by the prior connector read; current Git blob also computed locally, no local dabbb commit-object verification, no external read this task",
+      "executedThisTask": false,
+      "priorReadContentSha256ComputedLocal": "aab9fb6e8ddf488a85de7a0a955882e594364bddd602ab04a9e9f3a8f8aed175"
+    }
+  ],
+  "checksRequired": "bytes/hash/gzip/raw identity and six-field linkage only; no module/test/oracle invocation",
+  "upstreamCommitAvailableInCurrentClone": false,
+  "sourceAcquisitionThisTask": "none; prior-read UTF-8 text matched prior locally computed SHA256 and prior connector-returned Git blob",
+  "formalOrShadowRegistryUpdated": false,
+  "acceptanceLedgerModified": false,
+  "newTestsOrExperiments": 0,
+  "newExternalRequests": 0
+}
