@@ -9255,14 +9255,12 @@
       "title": "跨模块故障传播实验",
       "owner": "DTL（隔离实验）",
       "taskState": "实际验收通过",
-      "engineeringStatus": "按各自原文字及已有实际证据核证；本批13独立验收条件65.d，不附加其他编号的独立前提。",
-      "experimentStatus": "RESOURCE分场景已做；没有数据源+存储+任务+前端同轮证明；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。",
+      "engineeringStatus": "65.a–e按各自原文独立验收；源传播、任务/存储传播、前端传播及必要/可选依赖隔离各有直接原证据，不要求全部故障同轮方可签这些独立动作。",
+      "experimentStatus": "继承原source-fault轮次、worker/限定EIO与risk HTTP组合、可选依赖隔离及准确b97三个前端故障传播局部通过；全job9失败与原失败均保留，本批未执行新业务/测试。",
       "dataStatus": {
-        "status": "限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围",
-        "scope": "d135固定648f只读实核：可独立有界同场补证，不是市场数据外阻；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据；原1688源/1684私有副本绑定，非最新生产版本或真实行情。",
-        "missing": [
-          "同场各真实接口与故障传播时间线、必要/可选依赖实际连线"
-        ],
+        "status": "65.a–e自身条件证据已齐",
+        "scope": "仅已绑定合成隔离及原准确CI局部业务路径；不外推全系统所有复合故障/生产故障或SLA",
+        "missing": [],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -9301,11 +9299,10 @@
         "E-COMPOUND-WORKER-REVIEW"
       ],
       "knownLimits": [
-        "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。",
-        "原B31两种历史协议身份分开；held worker非CPU洪峰、声明old-generation预算非RSS预留；未证生产SLA或所有行情/扫描/回测/学习/通知/存储同场竞争",
-        "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+        "每条按其proofLimit限制；未认证全部DOM、所有供应商、真实生产故障或全系统同轮生存。",
+        "b97三项前端通过不代整job绿；其9项失败保留，未据此解除其他门禁。"
       ],
-      "nextExecutable": "复用本次真实重叠与旧失败，不重跑同组；对本原条款尚未覆盖的行情/扫描/学习/通知/源失效等实际接口明确范围后补证，不把本三路径扩签全系统。",
+      "nextExecutable": "原65本身已结案；复用封存证据，未来实际新增跨模块缺陷仍交原owner，不以此扩签其他编号或重复既有实验。",
       "acceptanceConditions": [
         {
           "id": "65.a",
@@ -9355,7 +9352,27 @@
         }
       ],
       "wholeItemAccepted": true,
-      "continuationOwnerDependencies": []
+      "continuationOwnerDependencies": [],
+      "priorMetadataAtNumberedCloseout20261212": {
+        "taskState": "执行中",
+        "engineeringStatus": "原worker/可选SDK/磁盘/派生journal故障隔离有真实局部CI；本批仅按各自原文字继承验收65.b,65.c,65.e，不追加其他编号条件。",
+        "experimentStatus": "RESOURCE分场景已做；没有数据源+存储+任务+前端同轮证明；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。",
+        "dataStatus": {
+          "status": "限定合成同场已实际完成；完整原条款仍有未覆盖业务/故障范围",
+          "scope": "d135固定648f只读实核：可独立有界同场补证，不是市场数据外阻；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据；原1688源/1684私有副本绑定，非最新生产版本或真实行情。",
+          "missing": [
+            "同场各真实接口与故障传播时间线、必要/可选依赖实际连线"
+          ],
+          "blocksAll80": false
+        },
+        "knownLimits": [
+          "已有隔离故障/压力工具，不等于本80条全部复合场景或真实生产生存能力已验收；禁止生产破坏与真实通知。",
+          "原B31两种历史协议身份分开；held worker非CPU洪峰、声明old-generation预算非RSS预留；未证生产SLA或所有行情/扫描/回测/学习/通知/存储同场竞争",
+          "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+        ],
+        "nextExecutable": "复用本次真实重叠与旧失败，不重跑同组；对本原条款尚未覆盖的行情/扫描/学习/通知/源失效等实际接口明确范围后补证，不把本三路径扩签全系统。",
+        "continuationOwnerDependencies": []
+      }
     },
     {
       "id": 66,
@@ -10896,14 +10913,12 @@
       "title": "系统能力退化识别",
       "owner": "DTL（隔离实验）",
       "taskState": "实际验收通过",
-      "engineeringStatus": "按各自原文字及已有实际证据核证；本批13独立验收条件74.a,74.b,74.c，不附加其他编号的独立前提。",
-      "experimentStatus": "源码注释反例仅身份缺口，不证明业务退化",
+      "engineeringStatus": "74.a–e按各自原文已完成退化识别：新合成扫描缩小/策略失效/通知遗漏原业务差异，加原数据不一致/历史损坏拒绝；不把源码身份变化代业务退化。",
+      "experimentStatus": "原31a一次3正+3预期业务断言负控制、61c仅JSON持久化比较兼容后一次普通3正；原数据/历史损坏控制继承。本批登记0重跑，f700工具复用选择后补仅静态核查。",
       "dataStatus": {
-        "status": "已有局部证据；完整目标缺少扫描/策略/通知/数据/历史全部新旧行为同窗对照",
-        "scope": "d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
-        "missing": [
-          "扫描/策略/通知/数据/历史全部新旧行为同窗对照"
-        ],
+        "status": "74.a–e自身条件证据已齐",
+        "scope": "已绑定原消费者合成故障及既有数据/历史损坏控制；输入/加载SHA、原失败均保留，不冒真实市场/通知交付/全缺陷覆盖",
+        "missing": [],
         "blocksAll80": false
       },
       "externalBlockers": [],
@@ -10982,10 +10997,11 @@
         "E-REMAINING-AUDIT-DATA"
       ],
       "knownLimits": [
-        "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。",
-        "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+        "扫描/策略/通知三故障均明确synthetic/noncandidate，不是发现生产缺陷或采用策略候选。",
+        "原金样本JSON比较保全部持久化字段/数字/阈值；eligible0不作合法零，未知收益不补零。",
+        "识别指定退化不保证全部未来缺陷、生产SLA或真实外部通知成功。"
       ],
-      "nextExecutable": "在原71同一差异入口核真实回归；不把未测当退化、源码变化当收益下降或元数据0当漏扫",
+      "nextExecutable": "原74本身已结案；保持原回归入口与不可覆盖golden，后续真实变更沿既有门禁验证，不重跑本批或据此签其他编号。",
       "acceptanceConditions": [
         {
           "id": "74.a",
@@ -11034,7 +11050,26 @@
         }
       ],
       "wholeItemAccepted": true,
-      "continuationOwnerDependencies": []
+      "continuationOwnerDependencies": [],
+      "priorMetadataAtNumberedCloseout20261212": {
+        "taskState": "执行中",
+        "engineeringStatus": "原扫描覆盖/producer版本/源时点及golden能识别部分退化",
+        "experimentStatus": "源码注释反例仅身份缺口，不证明业务退化",
+        "dataStatus": {
+          "status": "已有局部证据；完整目标缺少扫描/策略/通知/数据/历史全部新旧行为同窗对照",
+          "scope": "d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
+          "missing": [
+            "扫描/策略/通知/数据/历史全部新旧行为同窗对照"
+          ],
+          "blocksAll80": false
+        },
+        "knownLimits": [
+          "已有源码/输入/配置身份和回归控制；同版本可重现不表示统计有效或新旧全业务无退化。",
+          "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+        ],
+        "nextExecutable": "在原71同一差异入口核真实回归；不把未测当退化、源码变化当收益下降或元数据0当漏扫",
+        "continuationOwnerDependencies": []
+      }
     },
     {
       "id": 75,
@@ -17689,7 +17724,7 @@
     },
     {
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch13-20261212/audit.json",
-      "sha256": "2f34f122a64ae0ca98ddf951afc18f4c8c7c186c200af419b4ff4babfd5806a7",
+      "sha256": "cf8ee0fa35c6d88122f819c4a0527041df6a41498e2cf9c17a392994d80d9ad9",
       "newConditionCount": 7
     }
   ]

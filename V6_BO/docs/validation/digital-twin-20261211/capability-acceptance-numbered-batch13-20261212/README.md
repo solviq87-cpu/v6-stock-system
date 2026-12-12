@@ -13,3 +13,5 @@
 |74.c 识别通知遗漏|原createQueue同100条唯一合成消息，隔离内存noncandidate send入口漏最后一条，实际sendOnce与回调由100变99，被NOTIFICATION_OMITTED断言/退出1拒绝；默认队列与磁盘字节未改。只签该通知遗漏识别，内存sink不冒真实外部交付或所有通知故障。|
 
 证据路径、逐文件SHA256和parent审核hash见[audit.json](audit.json)。未成熟、缺历史名册、未执行与失败继续分开保留，正式系统API零运行依赖、费用/隔离门禁不变。dev状态须另核准确PR门禁与正常合并。
+
+65/74当前metadata同步自身结案；旧task/engineering/experiment/data/knownLimits/nextExecutable/依赖字段完整保存到`priorMetadataAtNumberedCloseout20261212`，不删除历史缺口/失败，也不将额外全系统同轮要求继续冒成原独立条件未完。

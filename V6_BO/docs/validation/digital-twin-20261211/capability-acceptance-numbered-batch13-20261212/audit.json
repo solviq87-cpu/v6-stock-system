@@ -859,5 +859,14 @@
     "newThreeLoadGroupUsed": false,
     "resultSha256": "b36dd7cb78bf2e7d3d0793744b7689c514ae292d6b7a232fb3250081758e8007",
     "originalUnmaintainedZeroCountersUsedAsExecutionCounts": false
+  },
+  "currentMetadataCloseout": {
+    "ids": [
+      65,
+      74
+    ],
+    "preservedField": "priorMetadataAtNumberedCloseout20261212",
+    "preservedFrom": "e2fe0595 parent before batch13 registration",
+    "basis": "只更新当前结案语义，原旧metadata完整保留；未增加原条件或移除失败/适用限度"
   }
 }
