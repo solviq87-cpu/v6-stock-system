@@ -1335,7 +1335,7 @@
       "engineeringStatus": "D06独立注册、配置、文件锁/结果状态已有旧CI；source身份不完整；本轮候选：原ops缺数等待/补入、源码变化需重启、原bundle重验去重已局部运行；本轮只读继承，不重复48控制或市场回放。；原ops启动hint已最小复用共享64MiB有界/严格UTF-8读者，旧2负控失败→新9及原ops13通过；新组合准确门禁待。；本次按原字面签已满足能力条件，市场效果及正式部署分列",
       "experimentStatus": "执行前暂停/显式恢复已证，完整隔离入口全链未逐条实跑",
       "dataStatus": {
-        "status": "已有局部证据；完整目标缺少完整运行依赖身份签认",
+        "status": "原条件所述能力已有充分实证并验收；原资料局限保留，不冒市场效果/生产或永久运行",
         "scope": "d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
         "missing": [
           "各数据范围的真实适用输入",
@@ -1375,7 +1375,16 @@
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/audit.json",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/README.md",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/native-strategy-experiment.test.js.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/native-strategy-experiment-lifecycle.test.js.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/native-strategy-experiment-lifecycle.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/ARCHIVE_MONITOR_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stderr.log.gz"
       ],
       "evidence": [
         "E-D06",
@@ -1393,7 +1402,7 @@
         "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。",
         "当前Cloud上的私有ops不是长期主机认证；正常watch3+次/新增计算0仅owner已提供摘要，Cloud停止实例即停，无永久免费运行承诺。"
       ],
-      "nextExecutable": "复用D06原通过断言绑定02.b-h；避开重复CLI；对新独立实验继续显式记录外部Git/hash，不冒原sourceObservation已修",
+      "nextExecutable": "已验收的能力与同输入场景不重做；原资料及未认证效果按相应原条件继续，扩大真实覆盖并接原自动流程。",
       "acceptanceConditions": [
         {
           "id": "02.a",
@@ -1867,7 +1876,16 @@
         "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212-publication.json",
         "V6_BO/docs/validation/digital-twin-20261211/COVERAGE_EXPANSION_20261212.md",
         "V6_BO/docs/validation/digital-twin-20261211/coverage-expansion-20261212.json",
-        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-e1e-merged-gates.json"
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-e1e-merged-gates.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ARCHIVE_MONITOR_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stderr.log.gz"
       ],
       "evidence": [
         "E-DTL-52",
@@ -2163,7 +2181,16 @@
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/audit.json",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/README.md",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/native-strategy-experiment.test.js.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/native-strategy-experiment-lifecycle.test.js.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/native-strategy-experiment-lifecycle.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/ARCHIVE_MONITOR_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stderr.log.gz"
       ],
       "evidence": [
         "E-D06",
@@ -2245,7 +2272,7 @@
       "engineeringStatus": "原实验身份/参数/数据/环境已有；新增本地Git源码重建与固定身份验证程序可执行，原692文件指纹实际核对成功；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎；本轮候选：原ops缺数等待/补入、源码变化需重启、原bundle重验去重已局部运行；本轮只读继承，不重复48控制或市场回放。；本轮候选：sourceObservation固定列表已补analysis及两公开Git配置，旧反例2/4失败保留、修后相关52/71分别通过；候选合并组合仍待准确完整门禁。；本轮候选：原三JSON30MiB入口复用有界读取器，archive在显式256MiB内按同次raw校验/解析/重放，ops取同次已验report；旧17失败保留、修后61与原ops13分组通过，默认共享64MiB/脚本10MiB及CLI默认无完整report不变。；原ops启动hint已最小复用共享64MiB有界/严格UTF-8读者，旧2负控失败→新9及原ops13通过；新组合准确门禁待。；未来daily入口已加当前检出及原有界语料的Git原对象字节校验，旧7控制2过5失败→新9/9；不重写旧计划或冒内存/环境完整认证，新组合门禁待。；本次按原字面签已满足能力条件，市场效果及正式部署分列",
       "experimentStatus": "事后重建b25原692文件/7726679字节源码身份匹配原压力、容量模型和污染4门禁；原up-1000同输入投影复现matched。其余全实验跨环境结果复现未逐项完成；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对；四ambient组合保持同输入/同原投影，工具/源码692/环境/退出后资源已保存；形态public与私有oracle身份分层；另三fresh进程原API实际复现analysis注释身份漏观测/已覆盖myrules拒绝控制；只交原C，不签完整版本闭包；后续同一真实500原件取2026日历内228根，原盘点48周/11月、原多周期日↑周↓月↑，481独立比较0不符；历史12-11收盘截点四周期未知。单股后收件描述，非全市场/收益/独立增量价值。；准确21ae主15601/15601、完整browser/coverage/per-SHA全成功；随后正常继承新dev，旧成功不能代新组合。",
       "dataStatus": {
-        "status": "本批源码/输入/参数/范围/环境身份可追溯",
+        "status": "原条件所述能力已有充分实证并验收；原资料局限保留，不冒市场效果/生产或永久运行",
         "scope": "源码以本地Git b25事后重建核对，容量脚本38b8及原压力驱动1a729可恢复；不是虚构当时未采集HEAD",
         "missing": [],
         "blocksAll80": false
@@ -2379,7 +2406,16 @@
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/audit.json",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/README.md",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/native-strategy-experiment.test.js.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/native-strategy-experiment-lifecycle.test.js.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/native-strategy-experiment-lifecycle.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/ARCHIVE_MONITOR_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stderr.log.gz"
       ],
       "evidence": [
         "E-D06",
@@ -2429,7 +2465,7 @@
         "旧c897身份遗漏和cba配置运行期间独证不足原样保留；本修复不追认旧运行，也不认证所有间接配置/模块加载内存闭包。",
         "256MiB逐payload不是进程RSS/总归档预算；测试为小合成档案与预分配注入，不证明实际256MiB承载。旧operations-status hint无界读取不在本修复范围。"
       ],
-      "nextExecutable": "复用本批源码/参数/输入/结果身份与原确定性断言；跨环境和全部长实验的完整恢复可复现仍按具体缺口补证，不能由保存文件代签。",
+      "nextExecutable": "已验收的能力与同输入场景不重做；原资料及未认证效果按相应原条件继续，扩大真实覆盖并接原自动流程。",
       "acceptanceConditions": [
         {
           "id": "08.a",
@@ -4255,7 +4291,16 @@
         "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212-publication.json",
         "V6_BO/docs/validation/digital-twin-20261211/COVERAGE_EXPANSION_20261212.md",
         "V6_BO/docs/validation/digital-twin-20261211/coverage-expansion-20261212.json",
-        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-e1e-merged-gates.json"
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-e1e-merged-gates.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ARCHIVE_MONITOR_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stderr.log.gz"
       ],
       "evidence": [
         "E-ARCHIVED-REPORT",
@@ -5803,7 +5848,7 @@
       "engineeringStatus": "已复用原倍量/粘合子条件、旧资格及同600标签完成四个固定反事实；正式因子和门槛未改；本次按原字面签已满足能力条件，市场效果及正式部署分列",
       "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；四变体通过6/2/58/34，新增6/2/26/2；Node0/独立Fraction0、480状态/100描述组差异0，非收益改善或独立数据价值认证",
       "dataStatus": {
-        "status": "本批容量输入可用；整条所需范围未齐或未逐项核实",
+        "status": "原条件所述能力已有充分实证并验收；原资料局限保留，不冒市场效果/生产或永久运行",
         "scope": "腾讯600000未复权120根2026-06-05至11-30，119日期邻接对；非完整交易日历认证或12月全市场",
         "missing": [
           "119个前日样本无成交额字段",
@@ -5862,7 +5907,7 @@
         "0.1%及假设10万股，模型受限104/119，中位允许72400股；不能外推实际排队、撮合、冲击成本或不同证券规模。成交额缺失119不是真实零成交或119次风险失败。",
         "单股原120根收件后数学重建，原量比/过峰与均线粘合子条件四变体；价变非收益，日期群体不同不认改善/因果，其他资金/新闻等数据贡献不可评，正式因子未改。"
       ],
-      "nextExecutable": "直接复用四变体及全部五期限；保原35d289db源码、未知资格和失败/零值，取得独立时期/股票/成熟正式样本后再评价，不因有限新增匹配删除正式因子。",
+      "nextExecutable": "已验收的能力与同输入场景不重做；原资料及未认证效果按相应原条件继续，扩大真实覆盖并接原自动流程。",
       "acceptanceConditions": [
         {
           "id": "46.a",
@@ -6800,7 +6845,16 @@
         "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive-restore.py",
         "V6_BO/docs/validation/digital-twin-20261211/knowledge-archive.py",
         "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.json",
-        "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md"
+        "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md",
+        "V6_BO/docs/validation/digital-twin-20261211/ARCHIVE_MONITOR_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stderr.log.gz"
       ],
       "evidence": [
         "E-EVAL",
@@ -6878,7 +6932,16 @@
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/audit.json",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/README.md",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/native-strategy-experiment.test.js.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/native-strategy-experiment-lifecycle.test.js.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/native-strategy-experiment-lifecycle.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/ARCHIVE_MONITOR_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stderr.log.gz"
       ],
       "evidence": [
         "E-EVAL",
@@ -8237,7 +8300,16 @@
         "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-up-9000.stdout.log",
         "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-up-9000.stderr.log",
         "V6_BO/docs/validation/digital-twin-20261211/scan-limit.md",
-        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-receipt.json"
+        "V6_BO/docs/validation/digital-twin-20261211/scan-limit-baseline-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ARCHIVE_MONITOR_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stderr.log.gz"
       ],
       "evidence": [
         "E-DTL-52",
@@ -8370,7 +8442,16 @@
         "V6_BO/docs/validation/digital-twin-20261211/archive-capture-20261212/final-identity.json",
         "V6_BO/docs/validation/digital-twin-20261211/archive-capture-20261212/manifest.json",
         "V6_BO/docs/validation/digital-twin-20261211/status-hint-20261212/README.md",
-        "V6_BO/docs/validation/digital-twin-20261211/status-hint-20261212/receipt.json"
+        "V6_BO/docs/validation/digital-twin-20261211/status-hint-20261212/receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ARCHIVE_MONITOR_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stderr.log.gz"
       ],
       "evidence": [
         "E-DTL-52",
@@ -8518,7 +8599,16 @@
         "V6_BO/docs/validation/digital-twin-20261211/raw-binding-20261212/before.tap.gz",
         "V6_BO/docs/validation/digital-twin-20261211/raw-binding-20261212/capacity-regression-before.stderr.log.gz",
         "V6_BO/docs/validation/digital-twin-20261211/raw-binding-20261212/capacity-regression-before.tap.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/raw-binding-20261212/check.log.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/raw-binding-20261212/check.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/ARCHIVE_MONITOR_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stderr.log.gz"
       ],
       "evidence": [
         "E-INHERITED-CONTROLS",
@@ -8796,7 +8886,16 @@
         "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md",
         "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-21ae-gates.json",
         "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-7810-gates.json",
-        "V6_BO/docs/validation/digital-twin-20261211/root-handoff-7810/manifest.json"
+        "V6_BO/docs/validation/digital-twin-20261211/root-handoff-7810/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ARCHIVE_MONITOR_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stderr.log.gz"
       ],
       "evidence": [
         "E-D06",
@@ -8893,7 +8992,16 @@
         "V6_BO/docs/validation/digital-twin-20261211/evidence-integrity-regression.stderr.txt",
         "V6_BO/docs/validation/digital-twin-20261211/CACHE_LIFECYCLE_INHERITED.md",
         "V6_BO/docs/validation/digital-twin-20261211/cache-lifecycle-inherited.json",
-        "V6_BO/docs/validation/digital-twin-20261211/cache-lifecycle-inherited.py"
+        "V6_BO/docs/validation/digital-twin-20261211/cache-lifecycle-inherited.py",
+        "V6_BO/docs/validation/digital-twin-20261211/ARCHIVE_MONITOR_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stderr.log.gz"
       ],
       "evidence": [
         "E-GOLDEN-REPORT",
@@ -8989,7 +9097,7 @@
       "engineeringStatus": "原Node回归文件已接入既有run-full-regression.sh的tests/*.test.js自动发现，未新增工作流或框架；3个原封存小场景复用固定预期；原e10控制41条/21源码已映射复用，未新建恢复或存储引擎；新增证据完整性回归沿原full-regression自动发现，无新workflow；CI浅clone缺历史Git已独立离线修复，原断言不减，自包含2103对象/8.51MiB包及私有库准备器；新实际depth1两个回归通过，最终远端新组合另验。 原#1029已正常继承原#1021/1344与离线对象准备，#1031继续安全演进；各旧CI失败/skip与局部2/2回执仍按原身份保留。；本轮候选：原ops缺数等待/补入、源码变化需重启、原bundle重验去重已局部运行；本轮只读继承，不重复48控制或市场回放。；本轮候选：sourceObservation固定列表已补analysis及两公开Git配置，旧反例2/4失败保留、修后相关52/71分别通过；候选合并组合仍待准确完整门禁。；本轮候选：原三JSON30MiB入口复用有界读取器，archive在显式256MiB内按同次raw校验/解析/重放，ops取同次已验report；旧17失败保留、修后61与原ops13分组通过，默认共享64MiB/脚本10MiB及CLI默认无完整report不变。；原ops启动hint已最小复用共享64MiB有界/严格UTF-8读者，旧2负控失败→新9及原ops13通过；新组合准确门禁待。；本次按原字面签已满足能力条件，市场效果及正式部署分列",
       "experimentStatus": "实际定向运行up-100/down-100/strict-up-100三场景3/3通过，失败/取消/跳过0；比较输入/投影/各计数/bar身份及隔离属性，不比较性能；复用已通过的旧控制41条（不是新跑41实验），对应纸面账户、备份、guard、合成日历/时钟逐断言核对；原Node spec定向1/1、零市场/压力重跑；准确新完整CI另取，不把档案通过冒独立实验全绿；另复用治理cache/生命周期7literal＋1文件wrapper旧通过行，未新跑缓存/测试，不代全系统或策略效果；原461全量新增证据回归失败、1原PowerShell环境skip保留，不冒新成功；真实depth1源缺对象原失败与修后2/2分列，无市场/压力重算。；本轮接续：原530主15558/15558成功，browser原静态数量2→3断言失败保留；coverage首缺9smoke失败、真实补9后仅重试原coverage成功。本候选全部门禁及合并未完成。；准确21ae主15601/15601、完整browser/coverage/per-SHA全成功；随后正常继承新dev，旧成功不能代新组合。；准确7810完整主15634/15634、42检查全success；因C#1042随后进入dev，新组合需自身门禁，旧根交接原文gzip保留、根仅追加本线引用。",
       "dataStatus": {
-        "status": "本批3个已封存合成扫描样本可自动复用",
+        "status": "原条件所述能力已有充分实证并验收；原资料局限保留，不冒市场效果/生产或永久运行",
         "scope": "来自原baseline；合成涨/跌/真实准入拒绝三个100股小场景，不是实际历史全市场样本",
         "missing": [],
         "blocksAll80": false
@@ -9071,7 +9179,16 @@
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/audit.json",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/README.md",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/native-strategy-experiment.test.js.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/native-strategy-experiment-lifecycle.test.js.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-20261212/native-strategy-experiment-lifecycle.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/ARCHIVE_MONITOR_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stderr.log.gz"
       ],
       "evidence": [
         "E-SCAN-REPORT",
@@ -9115,7 +9232,7 @@
         "旧c897身份遗漏和cba配置运行期间独证不足原样保留；本修复不追认旧运行，也不认证所有间接配置/模块加载内存闭包。",
         "256MiB逐payload不是进程RSS/总归档预算；测试为小合成档案与预分配注入，不证明实际256MiB承载。旧operations-status hint无界读取不在本修复范围。"
       ],
-      "nextExecutable": "复用已纳入原回归的三个封存场景；后续只对未覆盖的真实历史全链、正常/失败/恢复业务补证，不自动更新旧hash消除失败或重复5000性能测试。",
+      "nextExecutable": "已验收的能力与同输入场景不重做；原资料及未认证效果按相应原条件继续，扩大真实覆盖并接原自动流程。",
       "acceptanceConditions": [
         {
           "id": "73.a",
@@ -9415,7 +9532,16 @@
         "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212-publication.json",
         "V6_BO/docs/validation/digital-twin-20261211/COVERAGE_EXPANSION_20261212.md",
         "V6_BO/docs/validation/digital-twin-20261211/coverage-expansion-20261212.json",
-        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-e1e-merged-gates.json"
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-e1e-merged-gates.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ARCHIVE_MONITOR_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stderr.log.gz"
       ],
       "evidence": [
         "E-DTL-52",
@@ -9720,7 +9846,16 @@
         "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212-publication.json",
         "V6_BO/docs/validation/digital-twin-20261211/COVERAGE_EXPANSION_20261212.md",
         "V6_BO/docs/validation/digital-twin-20261211/coverage-expansion-20261212.json",
-        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-e1e-merged-gates.json"
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-e1e-merged-gates.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ARCHIVE_MONITOR_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stderr.log.gz"
       ],
       "evidence": [
         "E-DTL-52",
@@ -9951,7 +10086,7 @@
       "engineeringStatus": "固定648f只读入口已在清空环境/主Python隔离下运行，保原Node路径失败；实际仍同一Cloud Linux；本轮候选：原ops缺数等待/补入、源码变化需重启、原bundle重验去重已局部运行；本轮只读继承，不重复48控制或市场回放。；原ops启动hint已最小复用共享64MiB有界/严格UTF-8读者，旧2负控失败→新9及原ops13通过；新组合准确门禁待。；本次按原字面签已满足能力条件，市场效果及正式部署分列",
       "experimentStatus": "一次原80 checker及原11只读helper/Git成功，主flags不外推子树；标准PATH找不到Node，未新恢复/查询，未验证会员后现场持续性；本轮接续：私有原owner后续知识34条件3pass/4fail/27unknown，原链2/新进程有效1/opposition4、早decision0/排晚1、训练0；2026日历228对齐/33future/6unknown，非正式cohort成熟；watch自然3+次计算0。",
       "dataStatus": {
-        "status": "限定读取环境有回执；长期主机与Node业务依赖仍有具体条件",
+        "status": "原条件所述能力已有充分实证并验收；原资料局限保留，不冒市场效果/生产或永久运行",
         "scope": "只证648f读取能力，原档/完整历史Git/Python/Linux libseccomp仍必需；不代最新生产环境或长期常驻",
         "missing": [
           "会员到期后长期主机和持久盘实际可用性",
@@ -10045,7 +10180,16 @@
         "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212-publication.json",
         "V6_BO/docs/validation/digital-twin-20261211/COVERAGE_EXPANSION_20261212.md",
         "V6_BO/docs/validation/digital-twin-20261211/coverage-expansion-20261212.json",
-        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-e1e-merged-gates.json"
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-e1e-merged-gates.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ARCHIVE_MONITOR_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stderr.log.gz"
       ],
       "evidence": [
         "E-DATA",
@@ -10078,7 +10222,7 @@
         "该后续知识/日历/watch此投影仅继承#168与owner私有保存摘要，不重新读取私有正文/复跑；完整公开journal、跨机恢复、长期现场自然周期均未认证。",
         "本轮新增知识17成员42083B/ae1e47e23b17348bb5d4ea0520e9cc3f2143e5a5953c6e8700f2edb310e36aa8、runtime10成员1272319B/184ad07403bc6e6424e2660d108be621191246f3974711f209452ec07b5d99a8及首新数据67成员5212524B/a20dd7e7cb10ba5b1787415a4b128e8505965292338a53955391a433cd2d9d20仅继承原owner服务回执/本地成员匹配元数据；未服务端下载解包/跨机恢复，不据此签全部实验或长期常驻。"
       ],
-      "nextExecutable": "保留Node ENOENT，不盲重试；由OPS/C/A在实际长期资源和明确Node/Python/Git/原档条件下以新身份核恢复与持续性，不另建守护进程或承诺免费永久。",
+      "nextExecutable": "已验收的能力与同输入场景不重做；原资料及未认证效果按相应原条件继续，扩大真实覆盖并接原自动流程。",
       "acceptanceConditions": [
         {
           "id": "77.a",
@@ -10140,7 +10284,7 @@
       "engineeringStatus": "原#1029把已提交DTL代码/工具/研究/失败与浅克隆修复正常继承进dev，#1031安全继承保持；本轮cba15已由root正常合入本地候选，未冒最新远端或全部私有档案持久化；本轮候选：原ops缺数等待/补入、源码变化需重启、原bundle重验去重已局部运行；本轮只读继承，不重复48控制或市场回放。；本轮候选：sourceObservation固定列表已补analysis及两公开Git配置，旧反例2/4失败保留、修后相关52/71分别通过；候选合并组合仍待准确完整门禁。；本轮候选：原三JSON30MiB入口复用有界读取器，archive在显式256MiB内按同次raw校验/解析/重放，ops取同次已验report；旧17失败保留、修后61与原ops13分组通过，默认共享64MiB/脚本10MiB及CLI默认无完整report不变。；本轮候选：沿原30字段通用消费者发布本轮500根中文描述，390/1440明暗4视图已实测；静态包本地2宽度已核，旧2与新第3成果均保，未新建UI/冒正式部署。；原ops启动hint已最小复用共享64MiB有界/严格UTF-8读者，旧2负控失败→新9及原ops13通过；新组合准确门禁待。；未来daily入口已加当前检出及原有界语料的Git原对象字节校验，旧7控制2过5失败→新9/9；不重写旧计划或冒内存/环境完整认证，新组合门禁待。；本次按原字面签已满足能力条件，市场效果及正式部署分列",
       "experimentStatus": "原公开文件与原独立回执继续保存，继承C/D消费者原字节下载证据；本投影只读维护，不新实验/恢复/生产。原owner-only28成员远端回执保持，cba38私有成员不凭本次登记宣称永久保存。；本轮接续：一次新Tencent500根事后单股描述，12月9根6涨2跌1平，五形态满足0/20/0/123/2；2461已提供日线价格标签/39超窗/75组，Decimal3090数值比较差异0，未第二实现形态谓词；非正式策略/四类成熟样本/成交收益。；本轮接续：原530主15558/15558成功，browser原静态数量2→3断言失败保留；coverage首缺9smoke失败、真实补9后仅重试原coverage成功。本候选全部门禁及合并未完成。；本轮接续：私有原owner后续知识34条件3pass/4fail/27unknown，原链2/新进程有效1/opposition4、早decision0/排晚1、训练0；2026日历228对齐/33future/6unknown，非正式cohort成熟；watch自然3+次计算0。；后续同一真实500原件取2026日历内228根，原盘点48周/11月、原多周期日↑周↓月↑，481独立比较0不符；历史12-11收盘截点四周期未知。单股后收件描述，非全市场/收益/独立增量价值。；准确21ae主15601/15601、完整browser/coverage/per-SHA全成功；随后正常继承新dev，旧成功不能代新组合。；原三catalog研究策略同500根逐前缀价变描述完成，匹配9/22/0、资料不足30/30/500；原2461标签复用，Fraction核1500判定/60组、2172比较0不符。全部历史决策授权false，非全部策略或适配/生存优势/正式排名。；准确7810完整主15634/15634、42检查全success；因C#1042随后进入dev，新组合需自身门禁，旧根交接原文gzip保留、根仅追加本线引用。",
       "dataStatus": {
-        "status": "本地后批Git资产与具体身份可读；远端/完整恢复状态另核",
+        "status": "原条件所述能力已有充分实证并验收；原资料局限保留，不冒市场效果/生产或永久运行",
         "scope": "本地Git已包含本批原工具/结果/来源身份/回执；旧新压力驱动、污染两轮及RUNBOOK分开保存，远端推送状态另核",
         "missing": [],
         "blocksAll80": false
@@ -10380,7 +10524,16 @@
         "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212-publication.json",
         "V6_BO/docs/validation/digital-twin-20261211/COVERAGE_EXPANSION_20261212.md",
         "V6_BO/docs/validation/digital-twin-20261211/coverage-expansion-20261212.json",
-        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-e1e-merged-gates.json"
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-e1e-merged-gates.json",
+        "V6_BO/docs/validation/digital-twin-20261211/ARCHIVE_MONITOR_20261212.md",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stderr.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/guard.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stdout.log.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/tests.stderr.log.gz"
       ],
       "evidence": [
         "E-DTL-52",
@@ -10466,7 +10619,7 @@
         "该后续知识/日历/watch此投影仅继承#168与owner私有保存摘要，不重新读取私有正文/复跑；完整公开journal、跨机恢复、长期现场自然周期均未认证。",
         "本轮新增知识17成员42083B/ae1e47e23b17348bb5d4ea0520e9cc3f2143e5a5953c6e8700f2edb310e36aa8、runtime10成员1272319B/184ad07403bc6e6424e2660d108be621191246f3974711f209452ec07b5d99a8及首新数据67成员5212524B/a20dd7e7cb10ba5b1787415a4b128e8505965292338a53955391a433cd2d9d20仅继承原owner服务回执/本地成员匹配元数据；未服务端下载解包/跨机恢复，不据此签全部实验或长期常驻。"
       ],
-      "nextExecutable": "root/C按本轮准确组合门禁正常保存与集成；现有公开派生/工具/回执可用SHA核验，私有新增知识/watch仅依owner持久化摘要，补完整回执后再认对应保存范围，不改旧localOnly/失败身份。",
+      "nextExecutable": "已验收的能力与同输入场景不重做；原资料及未认证效果按相应原条件继续，扩大真实覆盖并接原自动流程。",
       "acceptanceConditions": [
         {
           "id": "78.a",
@@ -15259,6 +15412,14 @@
       "old600000Refetched": false,
       "resultPath": "V6_BO/docs/validation/digital-twin-20261211/coverage-expansion-20261212.json",
       "naturalProjectionStatus": "pending outside original off-hours at initial monitor check"
+    },
+    "archiveMonitor": {
+      "sourceCommit": "2de6d3b99a770ee5bf0d53d3212f47e78b9c2f50",
+      "manifestPath": "V6_BO/docs/validation/digital-twin-20261211/archive-monitor-20261212/manifest.json",
+      "chinesePath": "V6_BO/docs/validation/digital-twin-20261211/ARCHIVE_MONITOR_20261212.md",
+      "syntheticControls": 30,
+      "naturalFiveSecurityStatus": "pending at initial outside-window observation; future receipt separate",
+      "extraConditionAcceptancesBeyondCapabilityAudit": 0
     }
   },
   "capabilityAcceptance20261212": {

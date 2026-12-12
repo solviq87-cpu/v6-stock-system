@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "2de6d3b99a770ee5bf0d53d3212f47e78b9c2f50",
+  "tests": 30,
+  "pass": 30,
+  "fail": 0,
+  "skip": 0,
+  "cancelled": 0,
+  "sourceFileHashesMatchFixedGit": true,
+  "guardCleanHeadPassed": true,
+  "fixtureKind": "synthetic immutable receipts, real original backfill/consumer/ops/server in denied network namespace",
+  "stdoutReporter": "original Node spec reporter, not reconstructed TAP",
+  "realMarketOrOldPatternCalculations": 0,
+  "priorPrototypeRawLogsAvailable": false,
+  "priorPrototypeCountsOnlyAuthorToolReports": true,
+  "files": [
+    {
+      "path": "guard.receipt.json",
+      "bytes": 880,
+      "sha256": "63d3974028915af4b41a31540c27cf51335dec7abdb1d6e68cab9e0b04bd01ca"
+    },
+    {
+      "path": "guard.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "decodedBytes": 0,
+      "decodedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "guard.stdout.log.gz",
+      "bytes": 79,
+      "sha256": "28354b8dae990095f5a58a18086ece656fff9484e6957b8b85390f9284b0051b",
+      "decodedBytes": 59,
+      "decodedSha256": "70e3eadbbf8e5958a54340b7789c65a50625cb6f6fb7b603e01841c217140845"
+    },
+    {
+      "path": "tests.receipt.json",
+      "bytes": 946,
+      "sha256": "9aa2a6dc5b9f2357b7a3aa4075b1418becb1483a94dc81d077cb806d36d77a7e"
+    },
+    {
+      "path": "tests.stderr.log.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "decodedBytes": 0,
+      "decodedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests.stdout.log.gz",
+      "bytes": 1580,
+      "sha256": "19832b14357d31b639d2730c332a3c63a433c386a7ed2619dfc508c796da8b81",
+      "decodedBytes": 3444,
+      "decodedSha256": "fe237d0525d4ac7c9ce2047a281a7322193031c217e4c86c3fbf5b45b38db84a"
+    }
+  ]
+}
