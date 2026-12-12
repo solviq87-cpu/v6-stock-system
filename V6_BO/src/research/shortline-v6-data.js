@@ -566,7 +566,7 @@ function createShortlineV6Reader({getState,readCloseReviewEvidence,fetchHistory=
     const brokenFrame=observedMarket?.structurePools?.find(f=>f.broken?.some(x=>x.code===code&&x.upLimit>0));
     if(brokenFrame){
       const stock=brokenFrame.broken.find(r=>r.code===code);
-      const {classifyBreak,sectorIdsFor}=await import('../../public/nova/shortline/structure-events.mjs');
+      const {classifyBreak,sectorIdsFor}=await import('../core/shortline/structure-events.mjs');
       const at=clock(),ids=sectorIdsFor(stock,requestedDay,snapshot.bars,at);
       const record={...classifyBreak(stock,requestedDay,snapshot.bars,at,ids),knownAt:at,scope:brokenFrame.scope,source:brokenFrame.source};
       observedMarket.breakAttributions={...observedMarket.breakAttributions,[code]:record};

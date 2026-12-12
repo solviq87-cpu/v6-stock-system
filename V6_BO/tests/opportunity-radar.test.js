@@ -266,3 +266,74 @@ test('radar binds original dual-channel receipts before card merge without claim
  assert.ok(!JSON.stringify(rows).includes('sensitive'));
  assert.deepEqual(read('view',true).notifications,[]);assert.deepEqual(read('view',false).notifications,[]);
 });
+
+test('same-state archive additions persist once, retain exact receipts across restart and never re-confirm',t=>{
+ const f=fixture(t),opts={...f,canWrite:()=>true},r=createOpportunityRadar(opts);
+ const first={...signal(base),matchedStrategies:[{id:'trend',label:'趋势'}]};
+ const added={...first,signalId:'b'.repeat(64)};
+ const batch={signals:[first,added,added],quotes:[quote(base)]};
+ r.observe({signals:[first],quotes:batch.quotes});
+ assert.equal(r.observe(batch),true);
+ assert.equal(r.observe(batch),false);
+ const push={id:'added',ts:base,channel:'飞书',status:'queued',signalRefs:[{signalId:added.signalId,ts:base,code:added.code}]};
+ const view={publicOnly:false,day,pushes:[push],quotes:batch.quotes};
+ const reopened=createOpportunityRadar(opts),row=reopened.view(view).items[0];
+ assert.deepEqual(row.signalIds,[first.signalId,added.signalId]);
+ assert.equal(row.rootSignalId,first.signalId);
+ assert.deepEqual(row.history.map(h=>h.eventTypes),[['confirmed'],[]]);
+ assert.deepEqual(row.notifications.map(n=>n.id),['added']);
+ assert.equal(row.currentValid,false);
+ assert.equal(row.canTrade,false);
+ assert.equal(reopened.observe(batch),false);
+});
+
+test('older same-day archives retain independent identities without borrowing newer rule matches or receipt times',t=>{
+ const f=fixture(t),opts={...f,canWrite:()=>true},r=createOpportunityRadar(opts);
+ const early={...signal(base),strategyVersion:'old',type:'资金流入'};
+ f.advance(20000);
+ const now=f.clock(),latest={...signal(now),strategyVersion:'new',signalId:'e'.repeat(64),mergedSignalIds:['c'.repeat(64)]};
+ const invalid={...early,evidenceArchiveStatus:'unavailable',signalId:'d'.repeat(64)};
+ const future={...early,ts:now+1,signalId:'f'.repeat(64)};
+ const prior={...early,ts:base-86400000,signalId:'1'.repeat(64)};
+ const hidden={...early,publicMarketDiscovery:false,signalId:'2'.repeat(64)};
+ const batch={signals:[latest,early,invalid,future,prior,hidden],quotes:[quote(now)]};
+ r.observe(batch);
+ const push=(id,s,ts,refTime=s.ts)=>({id,ts,channel:'飞书',status:'queued',signalRefs:[{signalId:s.signalId,code:s.code,ts:refTime}]});
+ const pushes=[push('old',early,base+10),push('latest',latest,now),push('wrong-time',latest,now,base),
+  push('premature',latest,base+1,null),push('hidden',hidden,now),push('unverified',invalid,now)];
+ const check=radar=>{
+  const row=radar.view({day,publicOnly:false,pushes,quotes:batch.quotes}).items[0];
+  assert.deepEqual(row.signalIds,[early.signalId,latest.signalId]);
+  assert.deepEqual(row.notifications.map(n=>n.id),['old','latest']);
+  assert.deepEqual(row.strategies,[latest.type]);
+  assert.equal(row.rootSignalId,latest.signalId);
+  assert.equal(row.firstDiscoveredAt,now);
+  assert.equal(row.strategyVersion,'new');
+  assert.equal(radar.view({day,pushes}).items[0].notifications.length,0);
+ };
+ check(r);check(createOpportunityRadar(opts));
+});
+
+test('a newer public observation can lead the card without suppressing older archived signal identity',t=>{
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
+ const archived=signal(base);f.advance(1000);
+ const q=quote(f.clock()),observation={...q,ts:f.clock(),observationSignature:'market-v1',publicMarketDiscovery:true,
+   type:'市场观察',matchedStrategies:[{id:'market',label:'市场观察'}]};
+ const feed={observations:[observation],quotes:[q]};
+ r.observe(feed);
+ assert.equal(r.observe({...feed,signals:[archived]}),true);
+ const row=r.view({day}).items[0];
+ assert.deepEqual(row.signalIds,[archived.signalId]);
+ assert.deepEqual(row.strategies,['市场观察']);
+ assert.equal(row.strategyEvidence.length,1);
+ assert.equal(row.canTrade,false);
+ assert.equal(r.observe({...feed,signals:[archived]}),false);
+});
+
+test('missing or impossible raw quote identities cannot be merged into rule evidence',()=>{
+ const {mergeSameQuote}=require('../src/server/opportunity-radar');
+ for(const patch of [{quoteAt:undefined},{quoteAt:0},{quoteAt:base+1},{quoteSource:undefined},{quoteSource:'  '}]) {
+  const left={...signal(base),...patch},right={...left,signalId:'b'.repeat(64)};
+  assert.equal(mergeSameQuote(left,right,base),right);
+ }
+});

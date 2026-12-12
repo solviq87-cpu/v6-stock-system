@@ -49,3 +49,12 @@ test('unknown identities and contradictory counts cannot acquire a mean',()=>{
   const r=result();r.groups=r.groups.map(g=>({...g,...patch}));assert.ok(read(r,{asOf}).groups.every(g=>!g.valid&&g.mean===null));
  }
 });
+
+test('daily spread needs the exact complete denominator, accepts genuine zero and rejects invalid ranges',async()=>{
+ const {completeDaySpread}=await import('../public/nova/producer-strategy-evaluation.mjs');
+ const d={method:'gross-change-type7-v1',n:2,minPct:0,maxPct:0,medianPct:0,returnIqrPctPoints:0,returnPopulationSdPctPoints:0};
+ const text=(patch,mean=0)=>completeDaySpread({completeDays:2,completeDayDistribution:{...d,...patch}},mean);
+ assert.match(text({}),/完整日中位数 0.00%/);
+ assert.equal(text({},null),'');
+ for(const patch of [{n:1},{minPct:1},{returnPopulationSdPctPoints:null},{returnIqrPctPoints:1},{medianPct:1}])assert.equal(text(patch),'');
+});

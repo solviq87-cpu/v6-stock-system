@@ -167,7 +167,7 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
     const asOf=clock();
     const rows=marketValues(state.history.filter(r=>r.date<=day)).filter(r=>r.knownAt<=asOf);
     if(!rows.length||rows.at(-1).date!==day)return null;
-    const {emotion}=await import('../../public/nova/shortline/market.mjs');
+    const {emotion}=await import('../core/shortline/market.mjs');
     const proof=emotion(rows,day,asOf);
     return {...proof,value:proof.stage,source:'V6 多日收盘证据',date:day,knownAt:Math.max(...rows.map(r=>r.knownAt))};
   }
@@ -256,7 +256,7 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
       if(!Number.isSafeInteger(attempt)||attempt<=0)throw Error('invalid collection clock');
       const now=checkClock(attempt);
       const rows=admitCloseRows(result.rows,day,now);
-      const {emotion}=await import('../../public/nova/shortline/market.mjs');
+      const {emotion}=await import('../core/shortline/market.mjs');
       if(!stillCurrent())return discard();
       const beforeSave=checkClock(now);
       // Archive acknowledgement precedes publication. A rejected or late receipt

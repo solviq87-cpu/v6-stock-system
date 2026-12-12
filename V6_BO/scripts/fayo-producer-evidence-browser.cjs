@@ -63,6 +63,25 @@ function heatmap(next=false){
    },{summary,theme,heat:heatmap()});
    const before=reads.length;await page.getByText('逐股依据和后续走势',{exact:true}).click();const evaluation=page.locator('[data-producer-strategy-evaluation]');
    await evaluation.getByText(/独立发布样本 8/).waitFor();assert.equal(reads.length,before+1,'reuse the original full GET only');
+   const ledger=page.locator('[data-frozen-opportunities]');
+   await ledger.locator(':scope > summary').click();
+   assert.match(await ledger.innerText(),/首次正式入选 未知.*同日研究版本 8 条/);
+   assert.match(await ledger.innerText(),/研究版本数相符 7 \/ 7 类/);
+   await ledger.locator('[data-frozen-code]').first().waitFor();
+   assert.equal(await ledger.locator('[data-frozen-code]').count(),3);
+   await ledger.getByLabel('查找同股来源').fill('600000');
+   const joined=ledger.locator('[data-frozen-code="600000"]');
+   assert.equal(await joined.locator(':scope > p').count(),6);
+   await joined.locator('summary').click();
+   await joined.locator('details p').first().waitFor();
+   assert.equal(await joined.locator('details p').count(),6);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+   await joined.getByRole('button',{name:'查看同股回验'}).focus();await page.keyboard.press('Enter');
+   assert.equal(await page.getByLabel('按股票或策略筛选').inputValue(),'600000');
+   assert.equal(await page.getByLabel('独立发布股票筛选').inputValue(),'600000');
+   await page.getByRole('button',{name:'清除筛选',exact:true}).first().click();
+   assert.equal(await page.getByLabel('独立发布股票筛选').inputValue(),'');
+   assert.equal(reads.length,before+1,'the join uses only the existing read');
    assert.equal(await evaluation.locator('[data-producer-evaluation-group]').count(),7);await evaluation.getByLabel('复盘评价期限').selectOption('all');
    assert.equal(await evaluation.locator('[data-producer-evaluation-group]').count(),15);await evaluation.getByRole('button',{name:'显示更多原分组',exact:true}).click();
    assert.equal(await evaluation.locator('[data-producer-evaluation-group]').count(),30);await evaluation.getByLabel('复盘评价期限').selectOption('1');
@@ -108,6 +127,7 @@ function heatmap(next=false){
     await evaluation.screenshot({path:path.join(out,'mature-evidence-'+width+'-'+theme+'.png')});
    }
    const previous=await page.evaluate(()=>qa.clicks.length);await page.evaluate(()=>qa.revoke());await retained.evaluate(e=>e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true})));await retained.evaluate(e=>e.dispatchEvent(new MouseEvent('click',{bubbles:true})));
+   assert.equal(await ledger.isVisible(),false);assert.equal(await ledger.locator('[data-frozen-code]').count(),0);
    if(stale)await stale.evaluate(e=>e.click());assert.equal(await page.evaluate(()=>qa.clicks.length),previous);assert.equal(await evaluation.isVisible(),false);
    report.views.push({width,theme,originalWorker:true,noCentralFreeze:true,negativeAndZero:true,unknownInDenominator:true,allFiveHorizons:true,semanticPalette:true,contrasts,keyboard:true,keyedRefresh:true,revocation:true});await page.close();
   }

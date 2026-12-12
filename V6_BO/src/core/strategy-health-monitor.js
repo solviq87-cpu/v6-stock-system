@@ -182,6 +182,9 @@ function strategyHealth(native,portfolios,{minClosedTrades=20,maxDrawdownAlertPc
 // Consume the existing frozen daily-pick journal without treating its gross
 // endpoint observations as the separate four-system paper account above.
 function frozenPickStrategyEvaluation(reviews,{asOf,expectedDays=[],sourceStatus='available',maxGroups=200}={}){
+ const {originalWindowObserved}=require('./pick-review-diagnostics');
+ const {describeGrossChanges}=require('./gross-change-summary');
+ const {isAShareCalendarDate}=require('./a-share-calendar');
  const S=require('./research-workspace-store'),groups=new Map(),seen=new Set(),references=[],groupKeys=new Set();
  maxGroups=Number.isSafeInteger(maxGroups)&&maxGroups>0&&maxGroups<=200?maxGroups:200;
  const summary={expectedDays:expectedDays.length,readDays:0,noFreezeDays:0,unavailableDays:0,selected:0,duplicateRows:0,
@@ -216,16 +219,24 @@ function frozenPickStrategyEvaluation(reviews,{asOf,expectedDays=[],sourceStatus
     const key=JSON.stringify([fingerprint||row.freezeHash,protocol,phase,strategy,row.source,row.priceBasis,days]);
     groupKeys.add(key);
     const windows=Array.isArray(row.windows)?row.windows.filter(w=>w?.days===days):[],w=windows.length===1?windows[0]:null;
-    const observed=duplicates.get(identity)===1&&validIdentity&&sourceStatus==='available'&&w?.status==='observed'&&Number.isFinite(w.changePct)&&w.changePct>=-100;
+    const conflict=duplicates.get(identity)>1||windows.length>1;
+    const datedWindow=isAShareCalendarDate(review.day)&&isAShareCalendarDate(w?.target)&&w.target>review.day;
+    const observed=!conflict&&validIdentity&&sourceStatus==='available'&&datedWindow&&
+     w.status==='observed'&&returnOK(w.changePct)&&originalWindowObserved(row,w,asOf);
+    const pending=!conflict&&datedWindow&&w.status==='pending-close'&&Number.isSafeInteger(asOf)&&asOf>0&&
+     Date.parse(w.target+'T15:10:00+08:00')>asOf;
+    const status=conflict?'conflict':w?.status==='observed'&&!observed?'invalid-observed-window':
+     w?.status==='pending-close'&&!pending?'invalid-pending-window':w?.status||'unknown';
     const ref={day:review.day,freezeHash:row.freezeHash??null,decisionId:row.decisionId??null,code:row.code??null,reviewHash:review.originalReviewHash||review.reviewHash||null,
-     horizon:days,target:w?.target??null,status:duplicates.get(identity)>1?'conflict':w?.status||'unknown',archiveHash:w?.archiveHash??null,receivedAt:w?.receivedAt??null,changePct:observed?w.changePct:null};
-    references.push(S.digest([key,ref]));
+     horizon:days,target:w?.target??null,status,archiveHash:w?.archiveHash??null,receivedAt:w?.receivedAt??null,changePct:observed?w.changePct:null};
+    // Bind rejected numeric claims too without exposing them as observations.
+    references.push(S.digest(!observed&&Number.isFinite(w?.changePct)?[key,ref,w.changePct]:[key,ref]));
     let g=groups.get(key);
     if(!g&&groups.size>=maxGroups)continue;
     if(!g){g={id:S.digest(key),strategy,rule:row.rule??null,ruleFingerprint:fingerprint,protocol,protocolPhase:phase,source:row.source??null,priceBasis:row.priceBasis??null,horizon:days,
      versionVerified:validIdentity,expectedSamples:0,observed:0,up:0,down:0,flat:0,pending:0,unknown:0,byDay:new Map(),references:[],referenceCount:0};groups.set(key,g);}
     g.versionVerified=g.versionVerified&&validIdentity;g.expectedSamples++;
-    const pending=w?.status==='pending-close',bucket=g.byDay.get(review.day)||{expected:0,values:[]};bucket.expected++;
+    const bucket=g.byDay.get(review.day)||{expected:0,values:[]};bucket.expected++;
     if(observed){g.observed++;g[w.changePct>0?'up':w.changePct<0?'down':'flat']++;bucket.values.push(w.changePct);}
     else if(pending)g.pending++;else g.unknown++;
     g.byDay.set(review.day,bucket);
@@ -240,6 +251,7 @@ function frozenPickStrategyEvaluation(reviews,{asOf,expectedDays=[],sourceStatus
   const average=means.length?means.reduce((sum,v)=>sum+v/means.length,0):null;
   const {byDay,...base}=g;
   return {...base,selectedDays:days.length,completeDays:complete.length,incompleteDays:days.length-complete.length,
+   completeDayDistribution:g.versionVerified&&Number.isFinite(average)?describeGrossChanges(means):null,
    meanCompleteDayGrossPct:g.versionVerified&&Number.isFinite(average)?average:null,
    coverage:g.expectedSamples?g.observed/g.expectedSamples:null,referencesTruncated:g.referenceCount>g.references.length,
    netStrategyReturnPct:null,registeredComparisonEffect:null,independentEffect:null,verifiedEffective:false};
@@ -272,7 +284,7 @@ function frozenProducerStrategyEvaluation(reviews,{asOf,expectedDays=[]}={}){
    const cohort=valid?S.digest(['producer-rule-version-v1',row.producer,row.strategyVersion,row.ruleFingerprint]):null;
    if(!valid)invalidRows++;
    if(cohort)identities.set(cohort,{producer:row.producer,strategyVersion:row.strategyVersion,originalRuleFingerprint:row.ruleFingerprint});
-   return {role:'selected',code:row.code,freezeHash:row.firstFreezeHash,source:row.source,priceBasis:row.priceBasis,
+   return {role:'selected',at:row.firstCapturedAt,price:row.price,code:row.code,freezeHash:row.firstFreezeHash,source:row.source,priceBasis:row.priceBasis,
     ruleFingerprint:cohort,rule:'independent-published-selection',strategies:[{id:producers.has(row.producer)?row.producer:'unknown'}],
     windows:(Array.isArray(row.tasks)?row.tasks:[]).map(task=>{
      if(!task||typeof task!=='object'||Array.isArray(task))return {days:null,status:'unverified-original-task'};

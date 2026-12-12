@@ -45,3 +45,56 @@ test('ESM backend model bridges preserve the existing browser export contracts',
   for(const key of Object.keys(before))if(typeof before[key]==='function')assert.equal(after[key].toString(),before[key].toString(),key);
  }
 });
+
+test('shortline calculations retain reviewed source parity without importing UI renderers',async()=>{
+ const {names,modelSource}=require('./helpers/shortline-model-parity');
+ for(const name of names){
+  const backend=path.join(root,'src/core',name+'.mjs');
+  const source=fs.readFileSync(backend,'utf8');
+  assert.equal(source,modelSource(name),name);
+  assert.doesNotMatch(source,/\b(?:innerHTML|document|querySelector)\b|(?:from|import\()\s*['"][^'"]*public\//,name);
+  const current=await import(pathToFileURL(backend));
+  const browser=await import(pathToFileURL(path.join(root,'public/nova',name+'.mjs')));
+  for(const [key,value] of Object.entries(current)){
+   if(typeof value==='function')assert.equal(value.toString(),browser[key].toString(),name+' '+key);
+  }
+ }
+ assert.deepEqual(fs.readFileSync(path.join(root,'src/core/shortline/sample-kline.csv')),
+  fs.readFileSync(path.join(root,'public/nova/shortline/sample-kline.csv')));
+ const {files}=require('../src/core/evolution-diagnostic-version').diagnosticImplementationManifest();
+ assert.ok(files.some(f=>f.path==='src/core/shortline/learning.mjs'));
+ assert.ok(files.some(f=>f.path==='src/core/shortline/backtest.mjs'));
+ assert.deepEqual(files.filter(f=>f.path.startsWith('public/')),[]);
+});
+
+test('without any public tree, native research persists an isolated demo and reopens it in a fresh process',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-backend-isolated-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ for(const sub of ['src','strategies','config'])fs.cpSync(path.join(root,sub),path.join(dir,sub),{recursive:true});
+ for(const name of fs.readdirSync(root).filter(n=>n.endsWith('.js')||n==='package.json'))
+  fs.copyFileSync(path.join(root,name),path.join(dir,name));
+ const run=write=>cp.execFileSync(process.execPath,['--input-type=module','-e',`
+  import assert from 'node:assert/strict';
+  import fs from 'node:fs';
+  import net from 'node:net';
+  import path from 'node:path';
+  net.Socket.prototype.connect=()=>{throw Error('NETWORK_FORBIDDEN');};
+  const {shortlineJob}=await import('./src/research/shortline/store.mjs');
+  const {parseSelectionCommand}=await import('./src/core/command-selection.mjs');
+  assert.equal(parseSelectionCommand('精选评分前5').ok,true);
+  await import('./src/core/research-review.mjs');
+  await import('./src/research/shortline/center-feedback.mjs');
+  const root=path.resolve('books');
+  const main=await shortlineJob({root});
+  assert.equal(main.state.bars.length,0);
+  const demo=await shortlineJob({root,book:'demo',input:${write?"{revision:0,action:'book:demo',payload:{}}":'undefined'}});
+  assert.equal(demo.state.scope,'demo');assert.ok(demo.state.bars.length>0);
+  assert.equal(demo.state.canTrade,false);assert.equal(demo.state.canNotify,false);
+  const home=await shortlineJob({root,book:'demo',view:'home'});
+  assert.equal(home.ok,true);assert.equal(home.result.revision,demo.state.revision);
+  assert.equal((await shortlineJob({root,view:'notices'})).ok,true);
+  assert.equal((await shortlineJob({root})).state.bars.length,0);
+  assert.equal(fs.existsSync('public'),false);
+  process.stdout.write(JSON.stringify([demo.state.revision,demo.state.bars.length,demo.state.trades.length]));
+ `],{cwd:dir,encoding:'utf8',timeout:25000});
+ const saved=run(true);assert.equal(run(false),saved);
+});

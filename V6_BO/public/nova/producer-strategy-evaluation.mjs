@@ -41,6 +41,20 @@ export function readProducerStrategyEvaluation(value,{asOf}={}){
  return {raw:value,groups};
 }
 
+// Keep the same complete-day denominator as the original equal-day mean.
+// Legacy receipts carry no spread and must not silently display zero.
+export function completeDaySpread(group,mean){
+ const d=group?.completeDayDistribution;
+ if(!Number.isFinite(mean)||!d||d.method!=='gross-change-type7-v1'||!count(d.n)||d.n!==group.completeDays||!d.n||
+    ![d.minPct,d.medianPct,d.maxPct].every(Number.isFinite)||d.minPct< -100||d.minPct>d.medianPct||d.medianPct>d.maxPct||
+    mean<d.minPct-1e-8||mean>d.maxPct+1e-8)return '';
+ if(d.n===1)return d.minPct===d.maxPct?'仅 1 个完整日，无法判断波动。':'';
+ const spread=[d.returnIqrPctPoints,d.returnPopulationSdPctPoints];
+ if(!spread.every(v=>Number.isFinite(v)&&v>=0&&v<=d.maxPct-d.minPct+1e-8))return '';
+ return '完整日中位数 '+format(d.medianPct,2)+'% · 最低 '+format(d.minPct,2)+'% · 最高 '+format(d.maxPct,2)+
+  '% · 中间一半跨度 '+format(d.returnIqrPctPoints,2)+' 个百分点 · 标准差 '+format(d.returnPopulationSdPctPoints,2)+' 个百分点';
+}
+
 export function createProducerStrategyEvaluation(ctx){
  const producer=h('select',{'aria-label':'复盘评价策略'},h('option',{value:'all'},'全部独立策略'),
   ...Object.entries(PRODUCER_LABELS).map(([id,label])=>h('option',{value:id},label)));
@@ -77,11 +91,13 @@ export function createProducerStrategyEvaluation(ctx){
      h('small',{},'冻结 '+(hash(r?.freezeHash)?r.freezeHash:'未知')+' · 行情归档 '+(hash(r?.archiveHash)?r.archiveHash:'未知'))));
    }
   });
+  const spread=completeDaySpread(g,entry.mean);
   return h('article',{class:'fy-producer-row','data-producer-evaluation-group':g.id},
    h('header',{},h('strong',{},label+' · T+'+g.horizon),h('span',{class:'fy-tag'},entry.identity?'原版本 '+g.strategyVersion:'原版本待核验')),
    h('p',{},'样本 '+g.expectedSamples+' · 已回验 '+g.observed+'（收高 '+g.up+' / 收低 '+g.down+' / 持平 '+g.flat+'） · 待收盘 '+g.pending+' · 未知 '+g.unknown),
    h('p',{},'完整日 '+g.completeDays+' / '+g.selectedDays+' · 不完整日 '+g.incompleteDays),
-   h('p',{'data-evaluation-gross':true},'完整日平均原价变动 '+(entry.mean===null?'未知':format(entry.mean,2)+'%')+'（未扣费用）'),detail);
+   h('p',{'data-evaluation-gross':true},'完整日平均原价变动 '+(entry.mean===null?'未知':format(entry.mean,2)+'%')+'（未扣费用）'),
+   spread?h('p',{'data-complete-day-spread':true},spread):null,detail);
  };
  function paint(){
   if(!live()||!data){rows.replaceChildren();return;}
