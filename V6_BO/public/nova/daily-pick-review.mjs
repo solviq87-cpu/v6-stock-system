@@ -245,6 +245,8 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
     h('p',{class:'fy-pick-review-reference'},'原参考价 '+format(row.price,2)+' · '+(row.source||'来源未知')+' · 报价 '+dateTime(row.quoteAt)),
     plan?h('p',{},'确认区间 '+format(plan.buyLow,2)+'–'+format(plan.buyHigh,2)+' · 止损 '+format(plan.stop,2)+' · 目标 '+format(plan.target,2)):null,
     typeof ctx.navigateResearch==='function'&&ctx.role==='edit'?h('button',{type:'button',class:'fy-button quiet',onClick:()=>ctx.navigateResearch('lab/records',{code:row.code,day:data.day})},'查看同股研究档案'):null);
+   if(row.role==='selected'&&row.nextSession?.text)
+    section.append(h('p',{class:'fy-pick-review-reference'},'T+1 原档案复核 · '+row.nextSession.text+' · '+(row.nextSession.entry||'较入选待核')+'（不复权）'));
    if(row.versions.length>1){
     const list=h('select',{'aria-label':'选择冻结版本'},row.versions.map((v,i)=>h('option',{value:v},(i+1)+' · '+v.slice(0,12))));
     const receipt=h('p');let selected=0;
