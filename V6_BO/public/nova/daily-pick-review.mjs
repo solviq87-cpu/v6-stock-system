@@ -1,3 +1,4 @@
+import {createFrozenOpportunities} from './frozen-opportunities.mjs';
 import {h,dateTime,format ,createLocalRenderQueue} from './ui.js';
 import {createProducerReviewReadout} from './producer-review-readout.mjs';
 import {createProducerStrategyEvaluation,completeDaySpread} from './producer-strategy-evaluation.mjs';
@@ -159,7 +160,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
   h('label',{class:'fy-field'},h('span',{},'案例证券'),caseCode),h('label',{class:'fy-field'},h('span',{},'案例类型'),caseCategory),
   h('label',{class:'fy-field'},h('span',{},'回验记录'),caseHistory),h('button',{type:'submit',class:'fy-button quiet'},'检索原案例'),caseNotice);
  const filterStatus=h('p',{class:'fy-review-filter-status',role:'status'},'尚未读取冻结名单');
- const reset=h('button',{type:'button',class:'fy-button quiet',onClick:()=>{filter.value='';roleFilter.value='all';stateFilter.value='all';limit=15;redraw();}},'清除筛选');
+ const reset=h('button',{type:'button',class:'fy-button quiet',onClick:()=>{producers.filterCode('');filter.value='';roleFilter.value='all';stateFilter.value='all';limit=15;redraw();}},'清除筛选');
  const filterBar=h('div',{class:'fy-review-filter-bar'},h('label',{class:'fy-field'},h('span',{},'冻结名单日期'),day),
   h('label',{class:'fy-field'},h('span',{},'股票或策略'),filter),h('label',{class:'fy-field'},h('span',{},'冻结角色'),roleFilter),
   h('label',{class:'fy-field'},h('span',{},'次日回验状态'),stateFilter),reset);
@@ -173,6 +174,10 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
  }else node=h('section',{class:'fy-section fy-panel fy-pick-review','aria-label':'冻结名单与回验'},title,summary,detail);
  let data=null,fullRead=false,sequence=0,limit=15,accountLimit=15,requested=linked?.day||'',busyRetry=null,caseOffset=0,reviewAsOf='';
  const producers=createProducerReviewReadout(ctx);
+ const opportunities=createFrozenOpportunities(ctx,code=>{
+  filter.value=code;roleFilter.value=stateFilter.value='all';limit=15;
+  producers.filterCode(code);opportunities.node.open=false;redraw();filter.focus();
+ });
  const producerEvaluation=createProducerStrategyEvaluation(ctx);
  caseHistory.addEventListener('change',()=>{reviewAsOf=caseHistory.value;caseOffset=0;void refresh();});
  if(linked){day.value=requested;filter.value=linked.code;summary.textContent='同股冻结名单 · '+linked.code+' · '+requested+'；正在读取原档案。';}
@@ -183,6 +188,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
  const redraw=()=>{
   redrawQueue.cancel();
   body.replaceChildren();
+  opportunities.update(fullRead?data:null,frozenReviewCounts(data));body.append(opportunities.node);
   const account=accountReviewReadout(data?.accountReview,{limit:accountLimit,more:()=>{accountLimit+=15;redraw();}});
   if(account)body.append(account);
   producerEvaluation.update(data?.producerStrategyEvaluation,{asOf:data?.asOf});body.append(producerEvaluation.node);

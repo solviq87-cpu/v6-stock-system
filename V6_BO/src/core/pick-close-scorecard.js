@@ -73,7 +73,7 @@ function readCloseScorecard(options){
   lines.push(detail(row,w,comparison));
   proof.push([row.freezeHash,row.decisionId,w,comparison]);
  }
- const distribution=require('./return-distribution').describeGrossChanges(changes);
+ const distribution=require('./gross-change-summary').describeGrossChanges(changes);
  const spread=distribution?'较入选价 · 可核 '+distribution.n+'/'+rows.length+' 只，中位 '+pct(distribution.medianPct)+
   '，最低 '+pct(distribution.minPct)+'，最高 '+pct(distribution.maxPct):'较入选价 · 尚无可核样本';
  const summary=title+' · 首次入选 '+rows.length+' 只（北京时间，全天覆盖未确认）\n'+

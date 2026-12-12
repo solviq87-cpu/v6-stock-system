@@ -183,7 +183,7 @@ function strategyHealth(native,portfolios,{minClosedTrades=20,maxDrawdownAlertPc
 // endpoint observations as the separate four-system paper account above.
 function frozenPickStrategyEvaluation(reviews,{asOf,expectedDays=[],sourceStatus='available',maxGroups=200}={}){
  const {originalWindowObserved}=require('./pick-review-diagnostics');
- const {describeGrossChanges}=require('./return-distribution');
+ const {describeGrossChanges}=require('./gross-change-summary');
  const {isAShareCalendarDate}=require('./a-share-calendar');
  const S=require('./research-workspace-store'),groups=new Map(),seen=new Set(),references=[],groupKeys=new Set();
  maxGroups=Number.isSafeInteger(maxGroups)&&maxGroups>0&&maxGroups<=200?maxGroups:200;
