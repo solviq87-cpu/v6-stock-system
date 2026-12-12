@@ -19,6 +19,14 @@ const json=value=>JSON.stringify(store.canonical(value),null,2)+'\n';
 const policy={localOnly:true,rejectPublic:true,requireMode600:true,maxBytes:4*1024*1024};
 const FLAGS={researchOnly:true,canTrade:false,canNotify:false,training:false,pointInTimeCertified:false,sourceAuthenticated:false};
 const POLL_MS=5*60000,MODE='dtl-archive-monitor-v1';
+function diagnosticMessage(error){
+ return String(error?.message??'unknown error').slice(0,4096)
+  .replace(/[\x00-\x1f\x7f]/g,' ')
+  .replace(/\bBearer\s+\S+/gi,'Bearer [redacted]')
+  .replace(/\b(token|password|passwd|api[_-]?key|sharecode|authorization|cookie)\s*[:=]\s*(?:"[^"]*"|'[^']*'|\S+)/gi,'$1=[redacted]')
+  .replace(/https?:\/\/[^\s"'<>]+/gi,'[url]')
+  .replace(/(?:[A-Za-z]:[\\/]|\/)[^\s"'<>;,]*/g,'[path]').slice(0,1024);
+}
 function privateDirectory(dir,create=false){
  const full=store.privateRoot(dir,create);
  if(!fs.existsSync(full)||!fs.statSync(full).isDirectory())throw Error('需要已存在的私有目录');
@@ -50,16 +58,20 @@ function validateMonitorSource(sourceCommit){
  }
  return sourceCommit;
 }
-function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,sourceGuard=()=>{},dependencies={}}={}){
+function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,sourceGuard=()=>validateMonitorSource(sourceCommit),dependencies={}}={}){
  if(!/^[a-f0-9]{40}$/.test(sourceCommit||''))throw Error('需要完整固定源码commit');
+ if(typeof sourceGuard!=='function')throw Error('需要源码身份核验器');
+ sourceGuard();
  const archive=privateDirectory(archiveRoot),output=store.privateRoot(monitorRoot);
  if(archive===output||output.startsWith(archive+path.sep)||archive.startsWith(output+path.sep))
   throw Error('监控输出必须与原输入和档案目录独立');
  privateDirectory(output,true);
  const versions=privateDirectory(path.join(output,'datasets'),true),runs=privateDirectory(path.join(output,'runs'),true);
+ const diagnostics=privateDirectory(path.join(output,'diagnostics'),true);
  const current=path.join(output,'current-history.json');
  const guard=acquireAccountGuard(path.join(output,'archive-monitor'),'同一监控目录已有运行者');
- let stopped=false,inFlight=null,lastError=null,lastResult=null,lastTick=null;
+ let stopped=false,inFlight=null,lastError=null,lastResult=null,lastTick=null,lastFailure=null,stage='source';
+ let cache=null,pendingCache=null;
  const dep={runHistoryTick:backfill.runHistoryTick,readHistoryStatus:backfill.readHistoryStatus,
   readEvents:store.readEvents,consumeHistory:history.consumeHistory,makeOperations,createResearchOpsServer,...dependencies};
  let ops;
@@ -79,8 +91,11 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,sourceGuard=
   return {config,status,row,key:store.digest([config.hash,row.status,row.resultHash,row.seriesHead])};
  }
  function derive(){
-  privateDirectory(archive);privateDirectory(output);privateDirectory(versions);privateDirectory(runs);sourceGuard();
+  stage='source';sourceGuard();
+  stage='projection';
+  privateDirectory(archive);privateDirectory(output);privateDirectory(versions);privateDirectory(runs);
   const selected=selection(),{config,status,row}=selected;
+  if(config.plan.paused||config.plan.dailyLimit===0)return {updated:false,reason:'paused-by-plan'};
   if(row.status!=='projected')return {updated:false,reason:'awaiting-current-projection',projectionStatus:row.status};
   const projections=dep.readEvents(path.join(archive,'projections'),{asOf:status.asOf});
   const event=projections.find(e=>e.hash===row.resultHash),p=event?.data;
@@ -90,8 +105,27 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,sourceGuard=
    throw Error('当前投影缺少精确原件身份');
   const exchange=symbolExchange(config.symbol),candidate=path.join(archive,exchange+'-calendar.json');
   const calendarFile=fs.existsSync(candidate)?candidate:undefined;
-  if(calendarFile)fileBytes(calendarFile);
+  const calendarBytes=calendarFile?fileBytes(calendarFile):readBoundedEvidenceBytes(
+   path.resolve(core,'../../config/research-calendar-2026.json'),{maxBytes:1024*1024,localOnly:true}).raw;
+  if(sha(calendarBytes)!==p.calendarHash)throw Error('当前日历字节与投影不一致');
   const scope={...p.task,root:path.join(archive,'receipts'),calendarFile,asOf:p.asOf,seriesHead:row.seriesHead};
+  // All committed chains are still verified on EVERY poll. Only the expensive
+  // consumer projection is cached, never a historical-status or integrity read.
+  const originals=dep.readEvents(scope.root,{asOf:status.asOf});
+  const chainId=rows=>[rows.length,rows.at(-1)?.hash??null];
+  const cacheKey=store.digest([selected.key,event.hash,row.seriesHead,p.calendarHash,sourceCommit,
+   chainId(projections),chainId(originals)]);
+  const assertCurrent=()=>{
+   privateDirectory(output);privateDirectory(versions);privateDirectory(runs);
+   if(selection().key!==selected.key)throw Error('发布前当前投影或计划已变化');
+  };
+  stage='publication';
+  if(cache?.key===cacheKey&&fs.existsSync(current)&&sha(fileBytes(current))===cache.datasetHash&&
+     sha(fileBytes(cache.version))===cache.datasetHash){
+   assertCurrent();pendingCache=cache;
+   return {updated:false,reused:true,consumerReused:true,datasetHash:cache.datasetHash,projectionHash:event.hash};
+  }
+  stage='projection';
   const consumer=dep.consumeHistory(scope),h=consumer.history;
   if(h.generation!==p.generation||h.calendarHash!==p.calendarHash||h.seriesHead!==row.seriesHead||
      consumer.consumerHash!==p.consumerHash||h.symbol!==config.symbol||h.provider!==config.provider||
@@ -101,7 +135,7 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,sourceGuard=
   // sessions into an apparently continuous price sequence.
   if(!h.sessions.length||h.sessions.some(s=>s.status!=='observed'||!s.bar)||h.missing.length)
    throw Error('原投影含未提供成交日，未发布压缩行情');
-  const originals=dep.readEvents(scope.root,{asOf:p.asOf}),byHash=new Map(originals.map(e=>[e.hash,e]));
+  const byHash=new Map(originals.map(e=>[e.hash,e]));
   const refs=new Map();
   for(const ref of h.lineage){if(refs.has(ref.date))throw Error('日线lineage重复');refs.set(ref.date,ref);}
   if(refs.size!==h.sessions.length)throw Error('日线lineage数量不符');
@@ -129,19 +163,19 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,sourceGuard=
    archiveMonitor:{...identity,missingAmount:h.missingAmount,unknownMembership:h.unknown,coverageTo:h.to}};
   validateImport(dataset,{provider:dataset.provider,datasetId:dataset.datasetId,now:p.asOf});
   const bytes=json(dataset),datasetHash=sha(bytes),version=path.join(versions,datasetHash+'.json');
-  const assertCurrent=()=>{
-   privateDirectory(output);privateDirectory(versions);privateDirectory(runs);
-   if(selection().key!==selected.key)throw Error('发布前当前投影或计划已变化');
-  };
+  stage='publication';
   assertCurrent();writeImmutable(version,bytes);
+  pendingCache={key:cacheKey,datasetHash,version};
   if(fs.existsSync(current)&&fileBytes(current).equals(Buffer.from(bytes))){
-   assertCurrent();return {updated:false,reused:true,datasetHash,projectionHash:event.hash};
+   assertCurrent();return {updated:false,reused:true,consumerReused:false,datasetHash,projectionHash:event.hash};
   }
   atomicWrite(current,bytes,{beforeRename:assertCurrent});
-  return {updated:true,reused:false,datasetHash,projectionHash:event.hash};
+  return {updated:true,reused:false,consumerReused:false,datasetHash,projectionHash:event.hash};
  }
  async function cycle(){
+  pendingCache=null;stage='source';
   sourceGuard();
+  stage='backfill';
   lastTick=await dep.runHistoryTick(archive);
   // Existing single-slot lock also excludes a second history scheduler during
   // synchronous pin/derive/publication. It does not reserve extra provider work.
@@ -149,8 +183,10 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,sourceGuard=
   try{
    const publication=derive();
    if(publication.reason)return {...publication,tickStatus:lastTick.status};
+   stage='research';
    const research=ops.runOnce();
    if(research.error)throw Error('原研究消费者未完成: '+research.error);
+   cache=pendingCache;
    return {...publication,research,tickStatus:lastTick.status};
   }finally{fs.closeSync(fd);}
  }
@@ -159,17 +195,32 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,sourceGuard=
   if(inFlight)return {updated:false,reason:'busy'};
   // Deferring entry makes inFlight visible before even a synchronous dependency
   // throws. The original server intentionally ignores this method's return.
-  lastError=null;
+  lastError=null;lastFailure=null;
   inFlight=Promise.resolve().then(cycle).then(r=>{lastResult=r;return r;})
-   .catch(()=>{lastError='归档监控未完成；原输入与历史档案保留';lastResult={updated:false,error:lastError};return lastResult;})
+   .catch(error=>{
+    cache=null;pendingCache=null;
+    const code='DTL_MONITOR_'+stage.toUpperCase()+'_FAILED';
+    let diagnosticSaved=false;
+    try{
+     privateDirectory(output);privateDirectory(diagnostics);
+     if(fs.readdirSync(diagnostics).length<256){
+      writeImmutable(path.join(diagnostics,Date.now()+'-'+crypto.randomBytes(8).toString('hex')+'.json'),
+       json({schemaVersion:1,sourceCommit,stage,code,at:Date.now(),message:diagnosticMessage(error)}));
+      diagnosticSaved=true;
+     }
+    }catch{/* A diagnostic failure cannot replace or leak the original failure. */}
+    lastFailure={stage,code,diagnosticSaved};
+    lastError='归档监控未完成；原输入与历史档案保留';
+    lastResult={updated:false,error:lastError,...lastFailure};return lastResult;
+   })
    .finally(()=>{inFlight=null;});
   return {updated:false,reason:'started'};
  }
  const drain=()=>inFlight??Promise.resolve(lastResult);
  const status=()=>{
   const original=ops.status();
-  return {...original,running:original.running||!!inFlight,lastError:lastError??original.lastError,
-   archiveMonitor:{mode:MODE,running:!!inFlight,stopped,lastError,lastResult,lastTick}};
+  return {...original,running:original.running||!!inFlight,lastError,
+   archiveMonitor:{mode:MODE,running:!!inFlight,stopped,lastError,lastFailure,lastResult,lastTick}};
  };
  const facade={runOnce,status,pollMs:POLL_MS};
  let service=null,closing=null;
@@ -192,7 +243,7 @@ function createArchiveMonitor({archiveRoot,monitorRoot,sourceCommit,sourceGuard=
   }finally{fs.closeSync(guard);}})();
   return closing;
  };
- return {runOnce,drain,status,listen,close,paths:{current,versions,runs}};
+ return {runOnce,drain,status,listen,close,paths:{current,versions,runs,diagnostics}};
 }
 async function main(argv=process.argv.slice(2)){
  const [archiveRoot,monitorRoot,sourceCommit,...extra]=argv;

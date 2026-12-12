@@ -40,7 +40,7 @@ async function setup(t,{projected=true,realOps=false}={}){
  }
  let calls=0;
  const makeOperations=({historyPath})=>({runOnce:()=>{calls++;return {updated:true,datasetHash:sha(fs.readFileSync(historyPath))};},status:()=>({successfulRuns:calls})});
- const config={archiveRoot,monitorRoot,sourceCommit,dependencies:realOps?{}:{makeOperations}};
+ const config={archiveRoot,monitorRoot,sourceCommit,sourceGuard:()=>{},dependencies:realOps?{}:{makeOperations}};
  let monitor;
  const create=(dependencies={})=>{
   monitor=createArchiveMonitor({...config,dependencies:{...config.dependencies,...dependencies}});return monitor;
@@ -134,7 +134,7 @@ test('server close failure still drains before releasing the single writer',asyn
    close:()=>Promise.reject(Error('synthetic close failure'))})});
  await monitor.listen({});const closing=monitor.close();
  const rejected=assert.rejects(closing,/synthetic close failure/);
- assert.throws(()=>createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:x.monitorRoot,sourceCommit}),{lockCode:'ACCOUNT_BUSY'});
+ assert.throws(()=>createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:x.monitorRoot,sourceCommit,sourceGuard:()=>{}}),{lockCode:'ACCOUNT_BUSY'});
  release();await rejected;
  // This close is deliberately rejected; replace the fixture cleanup handle.
  const replacement=x.create();await replacement.close();
@@ -143,7 +143,7 @@ test('forged bar lineage does not publish a dataset or call the original researc
  const x=await setup(t),monitor=x.create({consumeHistory:scope=>{
   const result=consumeHistory(scope);result.history.lineage[0].rawHash='f'.repeat(64);return result;
  }});
- assert.ok((await once(monitor)).error);assert.equal(x.calls(),0);
+ const failure=await once(monitor);assert.equal(failure.code,'DTL_MONITOR_PROJECTION_FAILED');assert.equal(x.calls(),0);
  assert.equal(fs.existsSync(monitor.paths.current),false);assert.equal(fs.readdirSync(monitor.paths.versions).length,0);
 });
 test('a changed current projection before publication rejects the old pin',async t=>{
@@ -164,15 +164,16 @@ test('projection changes during staged publication preserve the previous current
  const data=JSON.parse(original);data.archiveMonitor.syntheticAlteration=true;
  save(monitor.paths.current,data);const previous=fs.readFileSync(monitor.paths.current);
  change=true;
- assert.ok((await once(monitor)).error);assert.deepEqual(fs.readFileSync(monitor.paths.current),previous);
+ const failure=await once(monitor);assert.equal(failure.code,'DTL_MONITOR_PUBLICATION_FAILED');
+ assert.deepEqual(fs.readFileSync(monitor.paths.current),previous);
  assert.equal(x.calls(),1);
 });
 test('source guard failure prevents even the original backfill slot from starting',async t=>{
- const x=await setup(t);let ticks=0;
+ const x=await setup(t);let ticks=0,guards=0;
  const monitor=createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:x.monitorRoot,sourceCommit,
-  sourceGuard:()=>{throw Error('synthetic source mismatch');},
+  sourceGuard:()=>{if(++guards>1)throw Error('synthetic source mismatch');},
   dependencies:{runHistoryTick:async()=>{ticks++;return {status:'idle'};}}});
- try{assert.ok((await once(monitor)).error);assert.equal(ticks,0);assert.equal(fs.existsSync(monitor.paths.current),false);}
+ try{assert.equal((await once(monitor)).code,'DTL_MONITOR_SOURCE_FAILED');assert.equal(ticks,0);assert.equal(fs.existsSync(monitor.paths.current),false);}
  finally{await monitor.close();}
 });
 test('unprovided sessions cannot be silently removed from the dataset',async t=>{
@@ -183,15 +184,102 @@ test('unprovided sessions cannot be silently removed from the dataset',async t=>
 });
 test('single stock, private paths, no overlap, and single monitor writer are enforced',async t=>{
  const x=await setup(t),monitor=x.create();
- assert.throws(()=>createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:x.monitorRoot,sourceCommit}),{lockCode:'ACCOUNT_BUSY'});
- assert.throws(()=>createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:path.join(x.archiveRoot,'new'),sourceCommit}),/独立/);
+ assert.throws(()=>createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:x.monitorRoot,sourceCommit,sourceGuard:()=>{}}),{lockCode:'ACCOUNT_BUSY'});
+ assert.throws(()=>createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:path.join(x.archiveRoot,'new'),sourceCommit,sourceGuard:()=>{}}),/独立/);
  const link=path.join(x.root,'alias');fs.symlinkSync(x.monitorRoot,link);
- assert.throws(()=>createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:link,sourceCommit}),/符号链接/);
+ assert.throws(()=>createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:link,sourceCommit,sourceGuard:()=>{}}),/符号链接/);
  const publicRoot=path.join(x.root,'public','monitor');
- assert.throws(()=>createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:publicRoot,sourceCommit}),/公开/);
+ assert.throws(()=>createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:publicRoot,sourceCommit,sourceGuard:()=>{}}),/公开/);
  x.plan.tasks.push({symbol:'600001',follow:true});save(path.join(x.archiveRoot,'plan.json'),x.plan);
  assert.ok((await once(monitor)).error);assert.equal(fs.existsSync(monitor.paths.current),false);
 });
 test('source guard rejects a missing or abbreviated commit before starting any monitor',()=>{
  assert.throws(()=>validateMonitorSource('e1e85c13'),/完整Git对象/);
+});
+test('same-process reuse skips only consumeHistory; current bytes, plans and restart invalidate the cache',async t=>{
+ const x=await setup(t);let consumes=0,statusReads=0;
+ const dependencies={consumeHistory:scope=>{consumes++;return consumeHistory(scope);},
+  readHistoryStatus:root=>{statusReads++;return readHistoryStatus(root);}};
+ const monitor=x.create(dependencies);
+ assert.equal((await once(monitor)).consumerReused,false);assert.equal(consumes,1);
+ const original=fs.readFileSync(monitor.paths.current),initialReads=statusReads;
+ x.advance(300000);assert.equal((await once(monitor)).consumerReused,true);
+ assert.equal(consumes,1);assert.ok(statusReads>initialReads);
+ const altered=JSON.parse(original);altered.archiveMonitor.syntheticChange=true;save(monitor.paths.current,altered);
+ assert.equal((await once(monitor)).consumerReused,false);assert.equal(consumes,2);
+ assert.deepEqual(fs.readFileSync(monitor.paths.current),original);
+ x.plan.dailyLimit=1;save(path.join(x.archiveRoot,'plan.json'),x.plan);
+ assert.equal((await once(monitor)).consumerReused,false);assert.equal(consumes,3);
+ await monitor.close();
+ const restart=x.create(dependencies);assert.equal((await once(restart)).consumerReused,false);assert.equal(consumes,4);
+});
+test('paused plan prevents derivation and research, while off-hours permits a verified stable reuse',async t=>{
+ const x=await setup(t);let consumes=0;
+ const monitor=x.create({consumeHistory:scope=>{consumes++;return consumeHistory(scope);}});
+ assert.equal((await once(monitor)).updated,true);const current=fs.readFileSync(monitor.paths.current);
+ x.advance(16*3600000);const outside=await once(monitor);
+ assert.equal(outside.tickStatus,'paused');assert.equal(outside.consumerReused,true);assert.equal(consumes,1);
+ const researchCalls=x.calls();x.plan.paused=true;save(path.join(x.archiveRoot,'plan.json'),x.plan);
+ assert.equal((await once(monitor)).reason,'paused-by-plan');assert.equal(consumes,1);assert.equal(x.calls(),researchCalls);
+ assert.deepEqual(fs.readFileSync(monitor.paths.current),current);
+ await monitor.close();const fresh=x.create({consumeHistory:()=>{throw Error('must not derive while paused');}});
+ assert.equal((await once(fresh)).reason,'paused-by-plan');assert.equal(x.calls(),researchCalls);
+});
+test('a damaged durable chain cannot use an already successful cached dataset',async t=>{
+ const x=await setup(t);let consumes=0;
+ const monitor=x.create({runHistoryTick:async()=>({status:'idle'}),consumeHistory:scope=>{consumes++;return consumeHistory(scope);}});
+ assert.equal((await once(monitor)).updated,true);assert.equal(consumes,1);
+ const calls=x.calls(),bytes=fs.readFileSync(monitor.paths.current);
+ const file=path.join(x.archiveRoot,'receipts/000001.json'),event=JSON.parse(fs.readFileSync(file));event.data.rawHash='f'.repeat(64);save(file,event);
+ const result=await once(monitor);assert.equal(result.stage,'projection');assert.equal(result.code,'DTL_MONITOR_PROJECTION_FAILED');
+ assert.equal(consumes,1);assert.equal(x.calls(),calls);assert.deepEqual(fs.readFileSync(monitor.paths.current),bytes);
+});
+test('calendar-byte changes cannot reuse the previous consumer cache',async t=>{
+ const x=await setup(t);let consumes=0;
+ const monitor=x.create({consumeHistory:scope=>{consumes++;return consumeHistory(scope);}});
+ assert.equal((await once(monitor)).updated,true);
+ const file=path.join(x.archiveRoot,'SSE-calendar.json'),calendar=JSON.parse(fs.readFileSync(file));calendar.source+='-revision';save(file,calendar);
+ const result=await once(monitor);assert.equal(result.reason,'awaiting-current-projection');assert.equal(consumes,1);
+ assert.equal(x.calls(),1);
+});
+test('public failures expose fixed stage and code; only owner-private diagnostics retain a redacted bounded cause',async t=>{
+ const x=await setup(t);
+ const secret='synthetic-confidential-credential';
+ const monitor=x.create({runHistoryTick:async()=>{throw Error('Synthetic transport failure Bearer '+secret+' /private/secret/file https://example.invalid/a?token='+secret);}});
+ const result=await once(monitor);assert.equal(result.stage,'backfill');assert.equal(result.code,'DTL_MONITOR_BACKFILL_FAILED');
+ const publicJson=JSON.stringify({result,status:monitor.status()});
+ assert.ok(!publicJson.includes(secret));assert.ok(!publicJson.includes('/private/secret'));assert.ok(!publicJson.includes('Synthetic transport failure'));
+ const names=fs.readdirSync(monitor.paths.diagnostics);assert.equal(names.length,1);
+ const file=path.join(monitor.paths.diagnostics,names[0]),d=JSON.parse(fs.readFileSync(file));
+ assert.match(d.message,/Synthetic transport failure/);assert.ok(!d.message.includes(secret));assert.ok(!d.message.includes('/private/secret'));
+ assert.ok(d.message.length<=1024);assert.equal(fs.statSync(file).mode&0o777,0o600);assert.equal(fs.statSync(monitor.paths.diagnostics).mode&0o777,0o700);
+});
+test('research failures have a separate safe code and never authorize a consumer cache',async t=>{
+ const x=await setup(t);let consumes=0,research=0;
+ const monitor=x.create({consumeHistory:scope=>{consumes++;return consumeHistory(scope);},
+  makeOperations:()=>({status:()=>({lastError:'synthetic private underlying error'}),
+   runOnce:()=>{research++;return {error:'synthetic private underlying error'};}})});
+ assert.equal((await once(monitor)).code,'DTL_MONITOR_RESEARCH_FAILED');
+ assert.equal((await once(monitor)).code,'DTL_MONITOR_RESEARCH_FAILED');assert.equal(consumes,2);assert.equal(research,2);
+ assert.ok(!JSON.stringify(monitor.status()).includes('synthetic private underlying error'));
+});
+test('a source change cannot use a successful cached dataset and restoration must revalidate the consumer',async t=>{
+ const x=await setup(t);let valid=true,consumes=0,calls=0;
+ const monitor=createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:x.monitorRoot,sourceCommit,
+  sourceGuard:()=>{if(!valid)throw Error('synthetic changed source');},
+  dependencies:{consumeHistory:scope=>{consumes++;return consumeHistory(scope);},
+   makeOperations:()=>({status:()=>({}),runOnce:()=>{calls++;return {updated:false,reused:true};}})}});
+ try{
+  assert.equal((await once(monitor)).updated,true);assert.equal(consumes,1);
+  const previous=fs.readFileSync(monitor.paths.current);valid=false;
+  assert.equal((await once(monitor)).code,'DTL_MONITOR_SOURCE_FAILED');assert.equal(consumes,1);assert.equal(calls,1);
+  assert.deepEqual(fs.readFileSync(monitor.paths.current),previous);
+  valid=true;assert.equal((await once(monitor)).consumerReused,false);assert.equal(consumes,2);
+ }finally{await monitor.close();}
+});
+test('default exported API validates the actual commit before creating files or starting a backfill slot',async t=>{
+ const x=await setup(t);let ticks=0;
+ assert.throws(()=>createArchiveMonitor({archiveRoot:x.archiveRoot,monitorRoot:x.monitorRoot,sourceCommit,
+  dependencies:{runHistoryTick:async()=>{ticks++;return {status:'idle'};}}}),/不存在或驱动字节不匹配/);
+ assert.equal(ticks,0);assert.equal(fs.existsSync(x.monitorRoot),false);
 });
