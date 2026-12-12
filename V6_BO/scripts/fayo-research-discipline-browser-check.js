@@ -286,6 +286,8 @@ const server=http.createServer((req,res)=>{
    report.push({width,passed:true,timings,screenshots,nativeArchive:{summaryMinTargetHeight:archiveTargetHeight,darkContrast:darkArchiveContrast,lightContrast:lightArchiveContrast,checks:["same-response-no-extra-call","keyboard-details","narrow-wide-hash-wrap","no-full-report","no-analysis-record","unresolved-vs-empty","missing-old-server-contract","no-experiment-write","independent-page-offset","frozen-page-cutoff","historical-write-gate","old-service-no-new-parameter"]},genericHistoricalReportRendered:true,nextPlanChecks:['original incident retained','separate later-plan original fact','same-account-source-symbol binding','future receipt rejected','different rule version stays unknown','no selected next plan retains the original coverage reason','no added mutation request']});await page.close();
   }
   await require('../tests/helpers/research-import-race-browser.cjs')({browser,origin});
+  await require('../tests/helpers/forecast-horizon-browser.cjs')({browser,origin});
+  await require('../tests/helpers/shortline-sync-identity-browser.cjs')({browser});
   const result={scope:'native modules, synthetic read-only APIs and optional-model fixtures; timings are local interaction measurements, not production or live-model certification',report};
   if(output)fs.writeFileSync(path.join(output,'fayo-research-discipline-report.json'),JSON.stringify(result,null,2)+'\n');
   console.log(JSON.stringify(result));

@@ -87,3 +87,47 @@ test('A32/A48 archived adverse aliases cannot regain daily priority',()=>{
  normal.rationale.evidenceReferences[1].quality={sourceConflict:false};
  assert.equal(build([screen([normal])],{asOf:cutoff}).priority.length,1);
 });
+
+// Explicit synthetic archival records exercise the real store/view path. They
+// are not market observations or evidence of strategy performance.
+function marketObservation(patch={},asOf=at(70)){
+ return {schemaVersion:1,symbol:'600000',provider:'tencent',priceBasis:'unadjusted',tradeDate:dates[70],asOf,
+  regime:'index-up',systems:[],conditions:[],evidence:[],bars:[],tradeDates:[dates[70]],...patch};
+}
+function linkedDirection(e){return {tradeDate:e.data.tradeDate,sourceRunId:e.hash,asOf:e.data.asOf,
+ boards:[{category:'industry',code:'test-industry',name:'合成行业',relativeReturn:0,breadth:{coverage:1}}]};}
+test('withdrawn archived market observations stay unknown in the real workspace and do not fall back to the prior direction',t=>{
+ const options=root(t),normal=S.appendEvent(options.workspaceRoot,'analysis',marketObservation(),{requestId:'daily_market_normal',now:at(70)});
+ const prefix=W.workspaceView(options.workspaceRoot,{asOf:at(70)+1});
+ assert.equal(prefix.dailyConclusion.market.regime,'index-up');
+ const withdrawn=S.appendEvent(options.workspaceRoot,'analysis',marketObservation({withdrawn:true},at(70)+2),{requestId:'daily_market_withdrawn',now:at(70)+2});
+ const view=W.workspaceView(options.workspaceRoot,{asOf:at(70)+3});
+ assert.equal(view.dailyConclusion.market.regime,'unknown');
+ assert.equal(view.dailyConclusion.market.status,'historical-or-unknown');
+ assert.equal(view.dailyConclusion.market.sourceRunId,withdrawn.hash);
+ assert.doesNotMatch(view.dailyConclusion.market.conclusion,/方向向上/);
+ assert.deepEqual(W.workspaceView(options.workspaceRoot,{asOf:at(70)+1}).dailyConclusion,prefix.dailyConclusion);
+ const records=S.readEvents(options.workspaceRoot);
+ assert.deepEqual(records.map(e=>e.hash),[normal.hash,withdrawn.hash]);assert.equal(records[1].data.withdrawn,true);
+ assert.equal(build(records,{asOf:at(70)+3,marketLinkage:linkedDirection(withdrawn)}).directions.length,0);
+});
+test('declared market source and nested quality problems cannot support daily direction without imposing missing optional metadata',t=>{
+ const cases=[{withdrawn:true},{sourceConflict:true},{sourceConflict:'unknown'},{quoteSourceConflict:true},{closed:false},{complete:false},
+  {quality:{usable:false}},{quality:{fresh:false}},{quality:{withdrawn:true}},{quality:{status:'withdrawn'}},
+  {quality:{sourceConflict:true}},{quality:{closed:false}},{quality:{provider:'eastmoney'}},{quality:{knownAt:at(70)+1}},
+  {knownAt:at(70)+1}];
+ for(let i=0;i<cases.length;i++){
+  const options=root(t),e=S.appendEvent(options.workspaceRoot,'analysis',marketObservation(cases[i]),{requestId:'daily_market_bad_'+i,now:at(70)});
+  const daily=W.workspaceView(options.workspaceRoot,{asOf:at(70)+10}).dailyConclusion;
+  assert.equal(daily.market.regime,'unknown',JSON.stringify(cases[i]));
+  assert.equal(daily.market.sourceRunId,e.hash);assert.equal(daily.canTrade,false);assert.equal(daily.canNotify,false);
+  assert.equal(build([e],{asOf:at(70)+10,marketLinkage:linkedDirection(e)}).directions.length,0,JSON.stringify(cases[i]));
+ }
+ for(const patch of [{},{quality:null},{quality:{}},{quality:{usable:true,fresh:true,sourceConflict:false,knownAt:at(70)}},{sourceConflict:false}]){
+  const e=event(marketObservation(patch)),summary=build([e],{asOf:at(70)+10,marketLinkage:linkedDirection(e)});
+  assert.equal(summary.market.regime,'index-up',JSON.stringify(patch));assert.equal(summary.directions.length,1);
+ }
+ for(const regime of ['index-down','index-flat'])assert.equal(build([event(marketObservation({regime}))],{asOf:at(70)+10}).market.regime,regime);
+ const independent=build([screen([item()]),event(marketObservation({withdrawn:true}))],{asOf:at(70)+10});
+ assert.equal(independent.market.regime,'unknown');assert.equal(independent.coverage.input,1);assert.equal(independent.priority.length,1);
+});

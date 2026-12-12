@@ -1,0 +1,351 @@
+{
+  "schemaVersion": 1,
+  "mode": "independent Fraction atoms from original raw response; independent group arithmetic reusing already-verified existing labels",
+  "resultSha256": "7a8e7aeee3d507ab4b09e152fe8a38760cfd2e6aa63ea1189e0081f0d702dd34",
+  "harnessSha256": "8d8ac4a64cefa0854c7b8df5d5bb3dc07f51b6657187c956c1bb244e80df9e75",
+  "predicateRows": 2000,
+  "groups": 100,
+  "comparisons": 3132,
+  "differences": 65,
+  "differenceDetails": [
+    {
+      "at": "predicate/264/research/glue-drop-spread-gate",
+      "expected": "{'id': 'research/glue-drop-spread-gate', 'baselineId': 'fourteen/ma-glue-break', 'baselineStatus': 'pass', 'status': 'fail', 'transition': 'lost-match', 'formalSignal': False}",
+      "actual": {
+        "id": "research/glue-drop-spread-gate",
+        "baselineId": "fourteen/ma-glue-break",
+        "baselineStatus": "pass",
+        "status": "pass",
+        "transition": "retained-match",
+        "formalSignal": false
+      }
+    },
+    {
+      "at": "research/glue-drop-spread-gate/counts/pass",
+      "expected": "142",
+      "actual": 143
+    },
+    {
+      "at": "research/glue-drop-spread-gate/counts/fail",
+      "expected": "298",
+      "actual": 297
+    },
+    {
+      "at": "research/glue-drop-spread-gate/transitions/retained-match",
+      "expected": "122",
+      "actual": 123
+    },
+    {
+      "at": "research/glue-drop-spread-gate/transitions/lost-match",
+      "expected": "1",
+      "actual": 0
+    },
+    {
+      "at": "research/glue-drop-spread-gate/1/pass/formationRows",
+      "expected": "142",
+      "actual": 143
+    },
+    {
+      "at": "research/glue-drop-spread-gate/1/pass/available",
+      "expected": "142",
+      "actual": 143
+    },
+    {
+      "at": "research/glue-drop-spread-gate/1/pass/n",
+      "expected": "142",
+      "actual": 143
+    },
+    {
+      "at": "research/glue-drop-spread-gate/1/pass/up",
+      "expected": "74",
+      "actual": 75
+    },
+    {
+      "at": "research/glue-drop-spread-gate/1/pass/meanPct",
+      "expected": "2106690848494381233/14200000000000000000",
+      "actual": 0.15873574049260172
+    },
+    {
+      "at": "research/glue-drop-spread-gate/1/pass/medianPct",
+      "expected": "234830461248281/2000000000000000",
+      "actual": 0.137174211248281
+    },
+    {
+      "at": "research/glue-drop-spread-gate/1/fail/formationRows",
+      "expected": "298",
+      "actual": 297
+    },
+    {
+      "at": "research/glue-drop-spread-gate/1/fail/available",
+      "expected": "297",
+      "actual": 296
+    },
+    {
+      "at": "research/glue-drop-spread-gate/1/fail/n",
+      "expected": "297",
+      "actual": 296
+    },
+    {
+      "at": "research/glue-drop-spread-gate/1/fail/up",
+      "expected": "139",
+      "actual": 138
+    },
+    {
+      "at": "research/glue-drop-spread-gate/1/fail/meanPct",
+      "expected": "-362830242795368393/7425000000000000000",
+      "actual": -0.05454564904497605
+    },
+    {
+      "at": "research/glue-drop-spread-gate/1/fail/medianPct",
+      "expected": "-8116883116883189/100000000000000000",
+      "actual": -0.08331945831945853
+    },
+    {
+      "at": "research/glue-drop-spread-gate/3/pass/formationRows",
+      "expected": "142",
+      "actual": 143
+    },
+    {
+      "at": "research/glue-drop-spread-gate/3/pass/available",
+      "expected": "142",
+      "actual": 143
+    },
+    {
+      "at": "research/glue-drop-spread-gate/3/pass/n",
+      "expected": "142",
+      "actual": 143
+    },
+    {
+      "at": "research/glue-drop-spread-gate/3/pass/up",
+      "expected": "72",
+      "actual": 73
+    },
+    {
+      "at": "research/glue-drop-spread-gate/3/pass/meanPct",
+      "expected": "4944123225200114197/14200000000000000000",
+      "actual": 0.3535529422375777
+    },
+    {
+      "at": "research/glue-drop-spread-gate/3/pass/medianPct",
+      "expected": "19118905905779471/200000000000000000",
+      "actual": 0.09910802775023875
+    },
+    {
+      "at": "research/glue-drop-spread-gate/3/fail/formationRows",
+      "expected": "298",
+      "actual": 297
+    },
+    {
+      "at": "research/glue-drop-spread-gate/3/fail/available",
+      "expected": "295",
+      "actual": 294
+    },
+    {
+      "at": "research/glue-drop-spread-gate/3/fail/n",
+      "expected": "295",
+      "actual": 294
+    },
+    {
+      "at": "research/glue-drop-spread-gate/3/fail/up",
+      "expected": "133",
+      "actual": 132
+    },
+    {
+      "at": "research/glue-drop-spread-gate/3/fail/meanPct",
+      "expected": "-290654862500889019/2950000000000000000",
+      "actual": -0.10266096849680637
+    },
+    {
+      "at": "research/glue-drop-spread-gate/3/fail/medianPct",
+      "expected": "-219780219780219/1000000000000000",
+      "actual": -0.22026538582830546
+    },
+    {
+      "at": "research/glue-drop-spread-gate/5/pass/formationRows",
+      "expected": "142",
+      "actual": 143
+    },
+    {
+      "at": "research/glue-drop-spread-gate/5/pass/available",
+      "expected": "142",
+      "actual": 143
+    },
+    {
+      "at": "research/glue-drop-spread-gate/5/pass/n",
+      "expected": "142",
+      "actual": 143
+    },
+    {
+      "at": "research/glue-drop-spread-gate/5/pass/up",
+      "expected": "72",
+      "actual": 73
+    },
+    {
+      "at": "research/glue-drop-spread-gate/5/pass/meanPct",
+      "expected": "4963818169318456853/14200000000000000000",
+      "actual": 0.37896116292304566
+    },
+    {
+      "at": "research/glue-drop-spread-gate/5/pass/medianPct",
+      "expected": "1941400218431033/20000000000000000",
+      "actual": 0.09980039920158834
+    },
+    {
+      "at": "research/glue-drop-spread-gate/5/fail/formationRows",
+      "expected": "298",
+      "actual": 297
+    },
+    {
+      "at": "research/glue-drop-spread-gate/5/fail/available",
+      "expected": "293",
+      "actual": 292
+    },
+    {
+      "at": "research/glue-drop-spread-gate/5/fail/n",
+      "expected": "293",
+      "actual": 292
+    },
+    {
+      "at": "research/glue-drop-spread-gate/5/fail/up",
+      "expected": "138",
+      "actual": 137
+    },
+    {
+      "at": "research/glue-drop-spread-gate/5/fail/meanPct",
+      "expected": "-1320305033942708957/29300000000000000000",
+      "actual": -0.06080929775423969
+    },
+    {
+      "at": "research/glue-drop-spread-gate/5/fail/medianPct",
+      "expected": "-358166189111761/1250000000000000",
+      "actual": -0.2873586946648743
+    },
+    {
+      "at": "research/glue-drop-spread-gate/10/pass/formationRows",
+      "expected": "142",
+      "actual": 143
+    },
+    {
+      "at": "research/glue-drop-spread-gate/10/pass/available",
+      "expected": "142",
+      "actual": 143
+    },
+    {
+      "at": "research/glue-drop-spread-gate/10/pass/n",
+      "expected": "142",
+      "actual": 143
+    },
+    {
+      "at": "research/glue-drop-spread-gate/10/pass/up",
+      "expected": "72",
+      "actual": 73
+    },
+    {
+      "at": "research/glue-drop-spread-gate/10/pass/meanPct",
+      "expected": "6906866563660400709/14200000000000000000",
+      "actual": 0.4920092687441846
+    },
+    {
+      "at": "research/glue-drop-spread-gate/10/pass/medianPct",
+      "expected": "20478321801007393/100000000000000000",
+      "actual": 0.21762785636563198
+    },
+    {
+      "at": "research/glue-drop-spread-gate/10/fail/formationRows",
+      "expected": "298",
+      "actual": 297
+    },
+    {
+      "at": "research/glue-drop-spread-gate/10/fail/available",
+      "expected": "288",
+      "actual": 287
+    },
+    {
+      "at": "research/glue-drop-spread-gate/10/fail/n",
+      "expected": "288",
+      "actual": 287
+    },
+    {
+      "at": "research/glue-drop-spread-gate/10/fail/up",
+      "expected": "147",
+      "actual": 146
+    },
+    {
+      "at": "research/glue-drop-spread-gate/10/fail/meanPct",
+      "expected": "60598147981171883/2400000000000000000",
+      "actual": 0.020847100919605285
+    },
+    {
+      "at": "research/glue-drop-spread-gate/10/fail/medianPct",
+      "expected": "884163802978219/6250000000000000",
+      "actual": 0.11111111111110628
+    },
+    {
+      "at": "research/glue-drop-spread-gate/20/pass/formationRows",
+      "expected": "142",
+      "actual": 143
+    },
+    {
+      "at": "research/glue-drop-spread-gate/20/pass/available",
+      "expected": "137",
+      "actual": 138
+    },
+    {
+      "at": "research/glue-drop-spread-gate/20/pass/n",
+      "expected": "137",
+      "actual": 138
+    },
+    {
+      "at": "research/glue-drop-spread-gate/20/pass/down",
+      "expected": "66",
+      "actual": 67
+    },
+    {
+      "at": "research/glue-drop-spread-gate/20/pass/meanPct",
+      "expected": "4448199042011896373/13700000000000000000",
+      "actual": 0.2663045772263217
+    },
+    {
+      "at": "research/glue-drop-spread-gate/20/pass/medianPct",
+      "expected": "5458515283842891/10000000000000000",
+      "actual": 0.47634317672266
+    },
+    {
+      "at": "research/glue-drop-spread-gate/20/fail/formationRows",
+      "expected": "298",
+      "actual": 297
+    },
+    {
+      "at": "research/glue-drop-spread-gate/20/fail/available",
+      "expected": "283",
+      "actual": 282
+    },
+    {
+      "at": "research/glue-drop-spread-gate/20/fail/n",
+      "expected": "283",
+      "actual": 282
+    },
+    {
+      "at": "research/glue-drop-spread-gate/20/fail/down",
+      "expected": "123",
+      "actual": 122
+    },
+    {
+      "at": "research/glue-drop-spread-gate/20/fail/meanPct",
+      "expected": "2833505128180690041/7075000000000000000",
+      "actual": 0.42933391450395164
+    },
+    {
+      "at": "research/glue-drop-spread-gate/20/fail/medianPct",
+      "expected": "7769145394006749/10000000000000000",
+      "actual": 0.825138492407762
+    }
+  ],
+  "predicateTolerance": 0,
+  "statisticsAbsoluteTolerancePercentagePoints": 1e-10,
+  "newPriceLabelsComputed": 0,
+  "oldFiveTargetCalls": 0,
+  "sourceTruthOrPointInTimeCertified": false,
+  "canTrade": false,
+  "canNotify": false
+}
