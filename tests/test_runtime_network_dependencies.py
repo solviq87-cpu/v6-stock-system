@@ -150,52 +150,34 @@ class RuntimeAuditReceiptTest(unittest.TestCase):
                 self.assertNotIn("fixture-secret", result.stdout + result.stderr)
                 self.track(name, "{}" if name.endswith(".json") else "# local only\n")
 
-    def test_exact_reviewed_dev_tools_allowed_and_all_pins_bound(self):
+    def test_former_dev_entrypoints_and_new_tools_have_no_api_exemption(self):
         self.track("package.json", "{}")
-        root = Path(__file__).resolve().parents[1]
-        pins = audit["APPROVED_DEVELOPMENT_MODEL_FILES"]
-        self.assertEqual(set(pins), {
-            ".github/workflows/fayo-api-code-assistant.yml",
-            ".github/workflows/fayo-ai-developer-v2.yml",
-            "scripts/fayo-ai-v2/runner.py",
-            ".github/workflows/fayo-ai-developer-v3.yml",
-            ".github/workflows/fayo-ai-developer-v3-batch.yml",
-            "scripts/fayo-ai-v2/orchestrator.py",
-        })
-        import hashlib
-        originals = {}
-        for path, expected in pins.items():
-            raw = (root / path).read_bytes()
-            self.assertEqual(hashlib.sha256(raw).hexdigest(), expected, path)
-            originals[path] = raw
-            self.track(path, raw)
-        passed = self.run_audit()
-        self.assertEqual(passed.returncode, 0, passed.stderr)
-        self.assertIn("6 exact reviewed development file(s)", passed.stdout)
-        for path, raw in originals.items():
+        self.assertEqual(audit["APPROVED_DEVELOPMENT_MODEL_FILES"], {})
+        for path in [".github/workflows/fayo-api-code-assistant.yml",
+                     ".github/workflows/fayo-ai-developer-v2.yml",
+                     ".github/workflows/fayo-ai-developer-v3.yml",
+                     ".github/workflows/fayo-ai-developer-v3-batch.yml",
+                     "scripts/fayo-ai-v2/runner.py", "scripts/fayo-ai-v2/orchestrator.py",
+                     "tools/fayo-twin-agent/worker.py", "new-folder/client.py"]:
             with self.subTest(path=path):
-                self.track(path, raw + b"\n# changed after review\n")
-                result = self.run_audit()
-                self.assert_rejected(result)
-                self.assertIn(path + ": approved development file changed", result.stderr)
-                self.track(path, raw)
-        self.assertEqual(self.run_audit().returncode, 0)
-
-    def test_dev_approval_does_not_follow_file_content_to_other_paths(self):
-        self.track("package.json", "{}")
-        root = Path(__file__).resolve().parents[1]
-        workflow = (root / ".github/workflows/fayo-api-code-assistant.yml").read_bytes()
-        runner = (root / "scripts/fayo-ai-v2/runner.py").read_bytes()
-        for path, raw in [
-            (".github/workflows/copied.yml", workflow),
-            ("V6_BO/src/accidental-ai-runner.py", runner),
-            ("scripts/fayo-ai-v2/unapproved-helper.py", runner),
-        ]:
-            with self.subTest(path=path):
-                self.track(path, raw)
+                self.track(path, "# prohibited endpoint fixture: https://api.openai.com\n")
                 result = self.run_audit()
                 self.assert_rejected(result)
                 self.assertIn(path + ": OpenAI API host", result.stderr)
+                self.track(path, "# offline only\n")
+        self.assertEqual(self.run_audit().returncode, 0)
+
+    def test_agents_sdk_dependency_and_import_in_any_developer_path_are_rejected(self):
+        self.track("package.json", "{}")
+        for path, content in [
+            ("tools/external/pyproject.toml", '[project]\ndependencies = ["openai-agents==0.27.0"]\n'),
+            ("new-folder/worker.py", "from agents import Agent, Runner\n"),
+            ("tools/external/worker.py", "from openai import AsyncOpenAI\n")]:
+            with self.subTest(path=path):
+                self.track(path, content)
+                result = self.run_audit()
+                self.assert_rejected(result)
+                self.assertIn(path, result.stderr)
                 self.track(path, "# offline only\n")
 
     def test_production_cannot_reference_dev_entrypoint(self):
