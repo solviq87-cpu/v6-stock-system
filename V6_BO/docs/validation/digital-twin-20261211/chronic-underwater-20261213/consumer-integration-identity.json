@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "mode": "data-only-append-identity-not-unit-browser-or-research-execution",
+  "registrationBaseline": "36bdda6cebef95188c9d225a92a6161368d11947",
+  "consumerSourceCommit": "pending-root-clean-commit",
+  "sourceBodyCommit": "36bdda6cebef95188c9d225a92a6161368d11947",
+  "calculationSourceCommit": "e3f574f93d89daac4e6b1b5c36caf055364fb58e",
+  "publisherSourceCommit": "899ec08c21afe417e92146aedcf2e881732eb001",
+  "intakeObservedAt": "2026-12-13T08:11:17.910Z",
+  "declaredGitPublishedAt": "2026-12-13T08:06:49Z",
+  "originalRegistryBytes": 697113,
+  "originalRegistrySha256": "3368dbe55a5dbb12526d6cc69d475b458acf1ead055a13501eadd163316630a4",
+  "currentRegistryBytes": 942488,
+  "currentRegistrySha256": "8550d3bf81481f9a3ed489d69891d44484bbe4bc8f02c3c253282be029866c6e",
+  "originalLiteralPrefixSha256": "d5bad637d8a7ef9b40ffb574dcc867df16fbac96916ec2b8ead94f7a354758b9",
+  "originalTwelveObjectsBodiesReceiptsUnchanged": true,
+  "originalLiteralPrefixUnchanged": true,
+  "sourceBodyAndReceiptBytesMatchExactCommit": true,
+  "newEntries": [
+    {
+      "id": "DTL80-chronic-underwater-600050-20261213",
+      "symbol": "600050",
+      "bodySha256": "44a93490748987ac48c7901d268ac4fc48cfa5003ce14a37d86969e4cd278a7e",
+      "bodyBytes": 53928,
+      "receiptSha256": "3c80f9d3dd7bb716edc18fe3d3c9b98005812d6d55fe38ba619b9f77d4463287",
+      "receiptBytes": 1883,
+      "originalFirstKnownAt": 1797067656732,
+      "calculationInterval": {
+        "startedAt": "2026-12-13T07:41:27.006144+00:00",
+        "finishedAt": "2026-12-13T07:41:29.267504+00:00",
+        "wholeSeconds": 2.2613923189928755,
+        "scope": "actual entire primary-plus-independent group, not a per-stock exact calculation timestamp"
+      }
+    },
+    {
+      "id": "DTL80-chronic-underwater-600276-20261213",
+      "symbol": "600276",
+      "bodySha256": "ed559cb17c1174ad91cf958dc29f4a7d02e4bfc0f09dc29163b9c97ea5307461",
+      "bodyBytes": 54949,
+      "receiptSha256": "8ca66ad1466bf4ac42a5357c40a887784b6ea76601bd13dc3cf40ef8d94f95cf",
+      "receiptBytes": 1883,
+      "originalFirstKnownAt": 1797067652788,
+      "calculationInterval": {
+        "startedAt": "2026-12-13T07:41:27.006144+00:00",
+        "finishedAt": "2026-12-13T07:41:29.267504+00:00",
+        "wholeSeconds": 2.2613923189928755,
+        "scope": "actual entire primary-plus-independent group, not a per-stock exact calculation timestamp"
+      }
+    },
+    {
+      "id": "DTL80-chronic-underwater-600519-20261213",
+      "symbol": "600519",
+      "bodySha256": "9a85b53cec4bdfb01a3493cc2b3f342ec9d6f998b896952f94fccda073f88808",
+      "bodyBytes": 53498,
+      "receiptSha256": "df4b4c5a712f69adfcd66681b5df0d224df266b7f4b7e44c0b751485cd5083bf",
+      "receiptBytes": 1883,
+      "originalFirstKnownAt": 1797067651422,
+      "calculationInterval": {
+        "startedAt": "2026-12-13T07:41:27.006144+00:00",
+        "finishedAt": "2026-12-13T07:41:29.267504+00:00",
+        "wholeSeconds": 2.2613923189928755,
+        "scope": "actual entire primary-plus-independent group, not a per-stock exact calculation timestamp"
+      }
+    },
+    {
+      "id": "DTL80-chronic-underwater-601012-20261213",
+      "symbol": "601012",
+      "bodySha256": "6fec942e2617cd13baea8669990379bc041ab9cf040f9f006c973c36bbad13ab",
+      "bodyBytes": 54399,
+      "receiptSha256": "d0ded2832e8d3c99d84a0614d9fba3b7b716cdff6d2c5f25daae917a6b0c23f4",
+      "receiptBytes": 1883,
+      "originalFirstKnownAt": 1797067655665,
+      "calculationInterval": {
+        "startedAt": "2026-12-13T07:41:27.006144+00:00",
+        "finishedAt": "2026-12-13T07:41:29.267504+00:00",
+        "wholeSeconds": 2.2613923189928755,
+        "scope": "actual entire primary-plus-independent group, not a per-stock exact calculation timestamp"
+      }
+    }
+  ],
+  "newIds": [
+    "DTL80-chronic-underwater-600050-20261213",
+    "DTL80-chronic-underwater-600276-20261213",
+    "DTL80-chronic-underwater-600519-20261213",
+    "DTL80-chronic-underwater-601012-20261213"
+  ],
+  "registryRecords": 16,
+  "declaredContractFields": 480,
+  "uniqueSecurities": 5,
+  "globalNumericalComparison": {
+    "scope": "four supplied stocks together",
+    "comparisons": 37296,
+    "differences": 0,
+    "perSymbolComparisonCount": null
+  },
+  "sourcePurposeAndCertificationUnchanged": true,
+  "condition14aAccepted": false,
+  "condition14bAccepted": false,
+  "newMarketOrPredicateOrLabelCalculations": 0,
+  "unitBrowserStaticOrRegistryImportSelfTestsExecuted": 0,
+  "qaStatus": "not-run; root owns one exact frozen source QA",
+  "originalPrimaryIndependentVerifiedValue": false,
+  "originalPrimaryIndependentVerifiedMeaning": "原primary字段仍为false；本展示另引用实际独验37296/0差异，不回写原primary",
+  "preparationScope": "four original consumer/test/browser assertion files plus this identity and Chinese preparation note only; no business view or contract implementation change",
+  "preparationSourceFiles": [
+    {
+      "path": "V6_BO/public/nova/published-research-data.mjs",
+      "bytes": 942488,
+      "sha256": "8550d3bf81481f9a3ed489d69891d44484bbe4bc8f02c3c253282be029866c6e"
+    },
+    {
+      "path": "V6_BO/tests/published-research-contract.test.mjs",
+      "bytes": 13391,
+      "sha256": "198a64152dc4e6cb21326f7b263288374dfa976f7df5b4e92188fb4c068edb68"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-published-research-browser.cjs",
+      "bytes": 16846,
+      "sha256": "ff4c68764ec140e274e8c611c15b63867fdd88546b114ecac7df18cf539e6d90"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-static-artifact-browser-check.cjs",
+      "bytes": 14526,
+      "sha256": "788630605143d218c7f8a075d2d3457a58166a2c4b5d2387ce748da93453be16"
+    }
+  ],
+  "qaPlan": {
+    "executed": false,
+    "contractTests": "retain original 4 tests, extending exact IDs and chronic-specific boundary assertions",
+    "uxTests": "root-owned original targeted 10 tests, no new mirrored algorithm test",
+    "nativeBrowser": {
+      "widths": [
+        390,
+        1440
+      ],
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "views": 4,
+      "expectedRecords": 16,
+      "expectedContractFields": 480,
+      "newChronicOriginalBodyDownloadHashesPerView": 4
+    },
+    "staticArtifactBrowser": {
+      "widths": [
+        390,
+        1440
+      ],
+      "expectedRecords": 16,
+      "expectedContractFields": 480
+    },
+    "sourceFreezeOwner": "root; pending clean exact commit before one actual QA pass",
+    "newResearchOrLabels": 0
+  },
+  "originalBaselinePrefixIncludingTerminalLfSha256": "9d77d9f140947fffe3b9cd8ef87f145097e2326157def7061b452901766d9a92",
+  "originalBaselinePrefixIncludingTerminalLfBytes": 697090,
+  "originalLiteralPrefixBytes": 697089,
+  "literalPrefixDefinition": "保留原12条对象后的最后LF之前的697089字节；仅在该LF前插入新增对象分隔逗号。包含末LF的原基线前缀另存身份，非追加后连续原前缀。",
+  "registryPreparationWriterSha256": "148a063a0c3daf05c1617ead7b1f1356e584879e119df0de6f6abdbed16980ba",
+  "registryPreparationWriterRole": "private data-only registry append helper, not the publication writer",
+  "publicationWriterSha256": "bdd95d88405b8d26227a81645bc7c5ae0c8144bd6d7c957abfdb60f57b533e61"
+}
