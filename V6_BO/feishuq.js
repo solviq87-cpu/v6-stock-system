@@ -103,6 +103,18 @@ function createQueue(sendOnce, opt) {
         attempt.end('failed', 'DELIVERY_RETRY');
         job.tries = (job.tries || 0) + 1;
         st.retried++;
+        // DTL 62.f: ordinary retry backoff must not hold the queue ahead of
+        // a waiting P0 risk alert; defer retry behind queued P0 (bounded
+        // occupation). Unknown outcomes never reach here, so retry
+        // idempotency is preserved. P0's own retry is unchanged.
+        if (job.priority > 0 && st.q.some(q => q.priority === 0)) {
+          st.running = false;
+          const idx = st.q.findIndex(q => q.priority > 0);
+          if (idx < 0) st.q.push(job); else st.q.splice(idx, 0, job);
+          report('warn', '普通消息补发让位于等待中的重大风险通知');
+          drain();
+          return;
+        }
         const back = Math.max(minGap, 1500 * job.tries);
         report('warn', `撞飞书限频，${back}ms 后第 ${job.tries} 次补发`);
         sleepFn(back, () => runJob(job));  // 插回最前：这条已经在用户"该收到"的时间窗里了
