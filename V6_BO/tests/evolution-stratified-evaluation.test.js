@@ -157,3 +157,113 @@ test('correction with unavailable corrected inputs stays withdrawn and pending',
     affectedInputIds: ['not-present'] });
   assert.equal(none.status, 'no-affected-conclusions');
 });
+
+// Multi-horizon fixture: same candidates at horizons 1/5/20, sign flips at 20.
+function multiRows() {
+  const out = [];
+  for (const [horizon, net] of [[1, 2], [5, 3], [20, -4]])
+    for (let i = 0; i < 40; i++) for (const [j, system] of SYSTEMS.entries()) out.push({
+      system, symbol: '600000', signalDate: day(i), entryDate: day(i + 1), exitDate: day(i + 1 + horizon),
+      signalAt: at(i), recordedAt: at(i) + 1, outcomeKnownAt: at(i + 1 + horizon),
+      provider: 'tencent', priceBasis: 'unadjusted', version: 'native-test-v1', regime: 'index-up', horizon,
+      costFingerprint: digest('same-fees'), scopeFingerprint: digest('same-universe'),
+      verdict: 'pass', status: 'paper-estimate', priceReturnPct: net + 0.5, netReturnPct: net,
+      benchmarkReturnPct: 1, runId: `${horizon}/${i}/${j}` });
+  return out;
+}
+
+test('multi-horizon x regime matrix qualifies single-environment conclusions', () => {
+  const r = M.multiHorizonRegimeEvaluation(multiRows(), { asOf: at(120) });
+  assert.deepEqual(r.horizons, [1, 5, 20, 60]);
+  assert.equal(r.matrix.length, 12); // 3 present horizons x 1 regime x 4 systems; 60 honestly absent
+  assert.ok(r.matrix.every(c => c.regime === 'index-up' && c.singleEnvironment));
+  assert.ok(r.matrix.every(c => c.environmentScope === 'single-environment-only'));
+  assert.ok(r.matrix.every(c => c.qualification.includes('单一行情不得冒充长期优势')));
+  // Legacy rows carry no frozen regime evidence: unknown, never certified.
+  assert.ok(r.matrix.every(c => c.regimeEvidenceStatus === 'unknown'));
+  assert.ok(r.conclusions.every(c => c.environmentScope === 'single-environment-only'));
+  assert.equal(r.byHorizon[60].status, 'not-evaluated');
+  // Duplicate exact rows are idempotent (original commonCohorts dedupe).
+  const dup = M.multiHorizonRegimeEvaluation([...multiRows(), ...multiRows()], { asOf: at(120) });
+  assert.equal(dup.matrix.length, r.matrix.length);
+  assert.deepEqual(dup.matrix.map(c => c.meanNetReturnPct), r.matrix.map(c => c.meanNetReturnPct));
+  assert.throws(() => M.multiHorizonRegimeEvaluation(multiRows(), { asOf: at(120), horizons: [3] }), /原集合/);
+});
+
+test('cross-horizon contradiction limits ranking scope without changing thresholds', () => {
+  const base = M.multiHorizonRegimeEvaluation(multiRows(), { asOf: at(120) });
+  assert.ok(base.crossHorizonConsistency.every(e => e.status === 'cross-horizon-contradictory'));
+  assert.ok(base.conclusions.every(c => c.crossHorizon.conclusionScope === 'single-horizon-only'));
+  const receipts = base.conclusions.map(c => ({ conclusionId: c.id, inputFingerprint: c.inputFingerprint,
+    verifier: 'independent-qs-review', method: 'replay-from-frozen-inputs', verifiedAt: at(119) }));
+  const r = M.multiHorizonRegimeEvaluation(multiRows(), { asOf: at(120), verifications: receipts });
+  assert.equal(r.ranking.ranked.length, 12); // contradiction qualifies, does not delete/exclude
+  assert.ok(r.ranking.ranked.every(x => x.crossHorizonStatus === 'cross-horizon-contradictory' &&
+    x.conclusionScope === 'single-horizon-only' && x.promotionEligible === false));
+  assert.ok(r.ranking.qualification.includes('不得合并为跨期限或长期优势'));
+  // Original competition gate consumes the same consistency qualification.
+  const comp = S.strategyCompetition(multiRows(), { asOf: at(120), horizon: 5 });
+  const gated = M.gateCompetitionRanking(comp, [], at(120), r.crossHorizonConsistency);
+  assert.ok(gated.groups[0].systems.every(x => x.crossHorizonStatus === 'cross-horizon-contradictory' &&
+    x.rankQualification.includes('跨期限方向矛盾')));
+});
+
+test('consistent horizons and regime evidence stay honest', () => {
+  const consistent = multiRows().map(r => r.horizon === 20
+    ? { ...r, netReturnPct: 4, priceReturnPct: 4.5 } : r);
+  const r = M.multiHorizonRegimeEvaluation(consistent, { asOf: at(120) });
+  assert.ok(r.crossHorizonConsistency.every(e => e.status === 'consistent-positive'));
+  // Supplied-but-unverifiable/tampered evidence never certifies an environment.
+  const withEvidence = rows().map(r => ({ ...r, regimeEvidence: { schemaVersion: 1,
+    basis: 'same-day-shanghai-index-change-direction', indexCode: '000001', regime: 'index-up',
+    tradeDate: r.signalDate, status: 'observed-unverified', shanghaiChangePct: 1,
+    environmentCertified: false, longTermAdvantageClaim: false, evidenceHash: digest('tampered') } }));
+  const ev = M.stratifiedEvaluation(withEvidence, { asOf: at(80) });
+  const expected = typeof S.validatedRegimeEvidence === 'function' ? 'identity-conflict' : 'unknown';
+  assert.equal(ev.groups[0].regimeEvidence.status, expected);
+  assert.equal(ev.groups[0].regimeEvidence.environmentCertified, false);
+  if (expected === 'identity-conflict') {
+    const receipts = ev.conclusions.map(c => ({ conclusionId: c.id, inputFingerprint: c.inputFingerprint,
+      verifier: 'independent-qs-review', method: 'replay', verifiedAt: at(79) }));
+    const ranked = M.stratifiedEvaluation(withEvidence, { asOf: at(80), verifications: receipts });
+    assert.equal(ranked.ranking.ranked.length, 0); // fail-closed even when verified
+  }
+});
+
+test('recovered conclusions are consumed in time/horizon/regime order, pending stays pending', () => {
+  const base = M.multiHorizonRegimeEvaluation(multiRows(), { asOf: at(120) });
+  const plan = M.planCorrectionRerun(base.conclusions, { correctionId: 'corr-mh', kind: 'data',
+    affectedInputFingerprints: [base.conclusions.find(c => c.horizon === 20).inputFingerprint],
+    newInputFingerprint: digest('corrected-mh'), correctedAt: at(119) });
+  assert.equal(plan.steps.length, 4);
+  assert.ok(plan.steps.every(x => x.horizon === 20 && x.regime === 'index-up' && x.signalDateRange));
+  // Inputs not ready: withdrawn + pending with dimensions, never consumed.
+  const pendingOut = M.applyCorrectionRerun({ conclusions: base.conclusions, appliedKeys: [] }, plan, () => null);
+  assert.equal(pendingOut.pendingDetails.length, 4);
+  assert.ok(pendingOut.pendingDetails.every(x => x.status === 'pending' && x.horizon === 20));
+  assert.ok(pendingOut.consumption.pending.length >= 4);
+  assert.ok(pendingOut.consumption.consumption.every(x => x.horizon !== 20));
+  // Ready: replacements consumed in deterministic order; repeat is a no-op.
+  let calls = 0;
+  const recompute = original => { calls++; return { ...original, id: original.id + '-v2',
+    inputFingerprint: digest('corrected-mh'), meanNetReturnPct: 1 }; };
+  const first = M.applyCorrectionRerun({ conclusions: base.conclusions, appliedKeys: [] }, plan, recompute);
+  assert.equal(first.executed.length, 4);
+  const orders = first.consumption.consumption;
+  assert.deepEqual(orders.map(x => x.order), orders.map((_, i) => i + 1));
+  const keys = orders.map(x => [x.signalDateRange[0], x.horizon, x.regime, x.system]);
+  assert.deepEqual(keys, [...keys].sort((a, b) => a[0].localeCompare(b[0]) || a[1] - b[1] ||
+    a[2].localeCompare(b[2]) || a[3].localeCompare(b[3])));
+  assert.ok(orders.filter(x => x.horizon === 20).every(x => x.supersedes));
+  assert.ok(orders.every(x => x.qualification && x.promotionEligible === false));
+  const second = M.applyCorrectionRerun(first.state, plan, recompute);
+  assert.equal(second.executed.length, 0);
+  assert.equal(calls, 4);
+  assert.deepEqual(second.consumption.consumption, first.consumption.consumption); // idempotent consumption
+  // Pure consumption is deterministic and conflicting duplicates fail closed.
+  const again = M.consumeRecoveredConclusions(first.state.conclusions);
+  assert.deepEqual(again.consumption, first.consumption.consumption);
+  const conflict = M.consumeRecoveredConclusions([...first.state.conclusions,
+    { ...first.state.conclusions.find(c => c.status === 'active'), meanNetReturnPct: 999 }]);
+  assert.equal(conflict.excluded.length, 1);
+});

@@ -26,7 +26,8 @@
  *   original incremental mechanism (recompute only affected conclusions).
  */
 const crypto = require('node:crypto');
-const { commonCohorts } = require('./evolution-research-statistics');
+const statisticsModule = require('./evolution-research-statistics');
+const { commonCohorts } = statisticsModule;
 const { SYSTEMS } = require('./independent-strategy-attribution');
 
 const finite = x => typeof x === 'number' && Number.isFinite(x);
@@ -47,6 +48,10 @@ const SCORE_BANDS = [
 ];
 const WEATHERS = ['green', 'yellow', 'red'];
 const DEFAULT_MIN_STRATUM = 10;
+// Original evolution horizon set (commonCohorts contract). The pick-review
+// 1/3/5/10/20 protocol is a different registered protocol and is not mixed in.
+const HORIZONS = Object.freeze([1, 5, 20, 60]);
+const REGIME_UNIVERSE = Object.freeze(['index-up', 'index-down', 'index-flat']);
 
 /** The single evaluation function shared by every stratum. */
 function evaluate(rows, system) {
@@ -107,7 +112,7 @@ function enrichmentIndex(rows) {
   for (const r of rows) {
     if (!r || !SYSTEMS.includes(r.system)) continue;
     const key = JSON.stringify([r.symbol, r.signalDate, r.provider, r.scopeFingerprint, r.horizon]);
-    if (!index.has(key)) index.set(key, { scores: {}, weathers: new Set() });
+    if (!index.has(key)) index.set(key, { scores: {}, weathers: new Set(), evidences: new Map() });
     const entry = index.get(key);
     if (finite(r.score) && r.score >= 0 && r.score <= 100) {
       if (entry.scores[r.system] !== undefined && entry.scores[r.system] !== r.score) entry.scores[r.system] = null;
@@ -115,11 +120,132 @@ function enrichmentIndex(rows) {
     }
     if (WEATHERS.includes(r.weather)) entry.weathers.add(r.weather);
     else if (r.weather !== undefined && r.weather !== null && r.weather !== 'unknown') entry.weathers.add('invalid');
+    if (r.regimeEvidence != null) entry.evidences.set(JSON.stringify(r.regimeEvidence), r.regimeEvidence);
   }
   return index;
 }
 
 function conclusionId(parts) { return hash(['dtl-stratified-conclusion-v1', ...parts]); }
+
+/**
+ * Regime evidence validation follows the #1078 contract exactly by delegating
+ * to evolution-research-statistics.validatedRegimeEvidence when present.
+ * Before that lands, frozen evidence cannot be certified here, so it stays
+ * unknown (never certified, never a long-term advantage claim); legacy rows
+ * without evidence also stay unknown with their historical regime label.
+ */
+function validateRegimeEvidence(evidence, regime, tradeDate) {
+  if (typeof statisticsModule.validatedRegimeEvidence === 'function')
+    return statisticsModule.validatedRegimeEvidence(evidence, { regime, tradeDate });
+  return { status: 'unknown', regime: regime || 'unknown',
+    basis: 'same-day-shanghai-index-change-direction', indexCode: '000001',
+    evidenceHash: null, environmentCertified: false, longTermAdvantageClaim: false,
+    reason: evidence == null ? 'legacy-event-without-frozen-regime-evidence'
+      : 'regime-evidence-validator-pending-1078' };
+}
+function regimeEvidenceSummary(candidates, regime) {
+  let frozen = 0, unknown = 0, conflict = 0;
+  for (const c of candidates) {
+    if (c.evidenceConflict) { conflict++; continue; }
+    const v = validateRegimeEvidence(c.regimeEvidence ?? null, regime, c.signalDate);
+    if (v.status === 'identity-conflict') conflict++;
+    else if (v.status === 'observed-unverified' || v.evidenceHash) frozen++;
+    else unknown++;
+  }
+  return { status: conflict ? 'identity-conflict' : !frozen ? 'unknown'
+      : frozen === candidates.length ? 'frozen' : 'partial',
+    basis: 'same-day-shanghai-index-change-direction', indexCode: '000001',
+    frozenSamples: frozen, unknownSamples: unknown, conflictSamples: conflict,
+    environmentCertified: false, longTermAdvantageClaim: false,
+    qualification: conflict ? 'regime 证据身份冲突：结论 fail-closed，不进入排名'
+      : !frozen ? '历史无冻结 regime 证据：环境未知，不得冒充已认证市场环境'
+      : 'regime 仅为同日上证涨跌方向分组，未认证为市场环境' };
+}
+/**
+ * Environment coverage across comparable groups (same provider/horizon/cost/
+ * scope/versions, differing regime), #1078口径: delegate when available.
+ */
+function environmentCoverageFor(commonGroups, group) {
+  if (typeof statisticsModule.environmentCoverage === 'function')
+    return statisticsModule.environmentCoverage(commonGroups, group);
+  const comparable = commonGroups.filter(g => g.provider === group.provider && g.horizon === group.horizon &&
+    g.costFingerprint === group.costFingerprint && g.scopeFingerprint === group.scopeFingerprint &&
+    JSON.stringify(g.versions) === JSON.stringify(group.versions));
+  const byRegime = new Map();
+  for (const g of comparable) {
+    const cur = byRegime.get(g.regime) || { regime: g.regime, commonSamples: 0, dates: new Set(), groups: 0 };
+    cur.commonSamples += g.rows.length; cur.groups++;
+    for (const r of g.rows) cur.dates.add(r.signalDate);
+    byRegime.set(g.regime, cur);
+  }
+  const coveredRegimes = [...byRegime.values()].sort((a, b) => a.regime.localeCompare(b.regime))
+    .map(({ dates, ...rest }) => ({ ...rest, commonDates: dates.size }));
+  const known = coveredRegimes.filter(x => x.regime !== 'unknown');
+  const basisKnown = known.length > 0 && known.every(x => REGIME_UNIVERSE.includes(x.regime));
+  const singleEnvironment = known.length === 1;
+  return { schemaVersion: 1, basis: basisKnown ? 'same-day-shanghai-index-change-direction' : 'unknown',
+    regimeUniverse: basisKnown ? [...REGIME_UNIVERSE] : null, coveredRegimes,
+    coveredKnownRegimeCount: known.length,
+    uncoveredRegimes: basisKnown ? REGIME_UNIVERSE.filter(r => !byRegime.has(r)) : null,
+    unknownRegimeSamples: byRegime.get('unknown')?.commonSamples || 0, singleEnvironment,
+    rankingScope: !known.length ? 'unknown-environment' : singleEnvironment ? 'single-environment-only' : 'multi-environment-descriptive',
+    applicabilityBeyondCovered: 'unknown', environmentCertified: false, longTermAdvantageClaim: false,
+    qualification: !known.length ? '环境未知：不得形成排名或长期优势结论'
+      : singleEnvironment ? `排名仅适用于已覆盖的单一环境（${known[0].regime}，同日上证涨跌方向分组）；单一行情不得冒充长期优势，未覆盖环境适用性未知`
+      : '排名仅为已覆盖环境内的描述性比较；未覆盖环境适用性未知，不得冒充长期优势' };
+}
+const signOf = x => !finite(x) ? null : x > 0 ? 'positive' : x < 0 ? 'negative' : 'flat';
+/**
+ * Cross-horizon consistency of the SAME system/regime/versions across the
+ * original horizon set. Sign contradiction does not change any threshold and
+ * does not delete a horizon conclusion; it limits every affected conclusion
+ * to its own horizon (consumed by rankConclusions / gateCompetitionRanking).
+ */
+function crossHorizonConsistency(conclusions = []) {
+  const byKey = new Map();
+  for (const c of Array.isArray(conclusions) ? conclusions : []) {
+    if (!c || c.status !== 'active' || !finite(c.meanNetReturnPct) || !HORIZONS.includes(c.horizon)) continue;
+    const key = JSON.stringify([c.system ?? null, c.regime ?? 'unknown', c.versions ?? null]);
+    if (!byKey.has(key)) byKey.set(key, { system: c.system ?? null, regime: c.regime ?? 'unknown',
+      versions: c.versions ?? null, byHorizon: new Map() });
+    const entry = byKey.get(key);
+    if (!entry.byHorizon.has(c.horizon)) entry.byHorizon.set(c.horizon, []);
+    entry.byHorizon.get(c.horizon).push(c);
+  }
+  return [...byKey.values()].map(entry => {
+    const horizons = [...entry.byHorizon.entries()].sort((a, b) => a[0] - b[0]).map(([horizon, cs]) => ({
+      horizon, conclusionIds: cs.map(c => c.id),
+      meanNetReturnPct: cs.length === 1 ? cs[0].meanNetReturnPct : null,
+      sign: cs.length === 1 ? signOf(cs[0].meanNetReturnPct) : 'conflicting-duplicates' }));
+    const signs = new Set(horizons.map(h => h.sign));
+    const contradictory = signs.has('positive') && signs.has('negative');
+    const status = horizons.length < 2 ? 'single-horizon-only'
+      : contradictory ? 'cross-horizon-contradictory'
+      : signs.has('conflicting-duplicates') ? 'unknown'
+      : signs.size === 1 ? `consistent-${[...signs][0]}` : 'consistent-non-contradictory';
+    return { system: entry.system, regime: entry.regime, versions: entry.versions, horizons, status,
+      conclusionScope: status === 'cross-horizon-contradictory' || status === 'single-horizon-only'
+        ? 'single-horizon-only' : 'covered-horizons-descriptive',
+      qualification: status === 'cross-horizon-contradictory'
+        ? '跨期限方向矛盾：结论仅限各期限分别成立，不得合并为跨期限优势；不改任何正式阈值'
+        : status === 'single-horizon-only' ? '仅单一期限有结论：不得外推为跨期限结论'
+        : status === 'unknown' ? '同期限重复结论冲突：跨期限一致性未知'
+        : '已覆盖期限方向不矛盾（描述性）；未覆盖期限适用性未知' };
+  }).sort((a, b) => String(a.system).localeCompare(String(b.system)) || a.regime.localeCompare(b.regime));
+}
+function annotateConsistency(conclusions, consistency) {
+  const byConclusion = new Map();
+  for (const entry of consistency) for (const h of entry.horizons)
+    for (const id of h.conclusionIds) byConclusion.set(id, entry);
+  return conclusions.map(c => {
+    const entry = byConclusion.get(c.id);
+    if (!entry) return { ...c, crossHorizon: { status: 'unknown', conclusionScope: 'single-horizon-only',
+      qualification: '无可比跨期限结论：结论仅限本期限' } };
+    return { ...c, crossHorizon: { status: entry.status, conclusionScope: entry.conclusionScope,
+      qualification: entry.qualification,
+      horizons: entry.horizons.map(h => ({ horizon: h.horizon, meanNetReturnPct: h.meanNetReturnPct, sign: h.sign })) } };
+  });
+}
 
 /**
  * Four-dimensional stratification of the SAME evaluation function:
@@ -135,11 +261,17 @@ function stratifiedEvaluation(rows, { asOf = Date.now(), horizon = 5, minStratum
   const groups = common.groups.map(group => {
     const enriched = group.rows.map(r => {
       const e = enrichment.get(JSON.stringify([r.symbol, r.signalDate, group.provider, group.scopeFingerprint, horizon]));
-      return { ...r, scores: e?.scores || {}, weather: e && e.weathers.size === 1 && WEATHERS.includes([...e.weathers][0]) ? [...e.weathers][0] : 'unknown' };
+      return { ...r, scores: e?.scores || {}, weather: e && e.weathers.size === 1 && WEATHERS.includes([...e.weathers][0]) ? [...e.weathers][0] : 'unknown',
+        regimeEvidence: e && e.evidences.size === 1 ? [...e.evidences.values()][0] : null,
+        evidenceConflict: !!e && e.evidences.size > 1 };
     });
     const inputIds = enriched.flatMap(r => (r.evidence || []).filter(Boolean));
     const inputFingerprint = hash([group.id, horizon, enriched.map(r => [r.symbol, r.signalDate, r.netReturnPct, r.benchmarkReturnPct, r.verdicts])]);
     const dates = [...new Set(enriched.map(r => r.signalDate))].sort();
+    const regimeEvidence = group.regimeEvidence && typeof group.regimeEvidence === 'object'
+      ? group.regimeEvidence : regimeEvidenceSummary(enriched, group.regime);
+    const environmentCoverage = group.environmentCoverage && typeof group.environmentCoverage === 'object'
+      ? group.environmentCoverage : environmentCoverageFor(common.groups, group);
     const splitDate = dates.length >= 2 ? dates[Math.floor(dates.length / 2)] : null;
     const systems = SYSTEMS.map(system => {
       // 1) Time window: recent vs prior, split by signal date (never outcome).
@@ -200,6 +332,10 @@ function stratifiedEvaluation(rows, { asOf = Date.now(), horizon = 5, minStratum
         meanNetReturnPct: overall.meanNetReturnPct, commonSamples: enriched.length,
         timeWindowStatus: timeWindow.status, scoreStatus: score.status,
         weatherStatus: weather.status, benchmarkStatus: benchmark.status,
+        signalDateRange: dates.length ? [dates[0], dates.at(-1)] : null,
+        regimeEvidenceStatus: regimeEvidence.status,
+        environmentScope: environmentCoverage.rankingScope,
+        environmentQualification: environmentCoverage.qualification,
         verificationStatus: 'unverified', status: 'active',
         promotionEligible: false,
       };
@@ -207,16 +343,62 @@ function stratifiedEvaluation(rows, { asOf = Date.now(), horizon = 5, minStratum
       return { system, overall, timeWindow, score, weather, benchmark, conclusionId: conclusion.id };
     });
     return { id: group.id, regime: group.regime, versions: group.versions, horizon,
-      commonSamples: enriched.length, inputFingerprint, systems };
+      commonSamples: enriched.length, inputFingerprint, regimeEvidence, environmentCoverage, systems };
   });
-  const verified = applyVerifications(conclusions, verifications, asOf);
+  const consistency = crossHorizonConsistency(conclusions);
+  const verified = annotateConsistency(applyVerifications(conclusions, verifications, asOf), consistency);
   return report({ status: groups.length ? 'research-only' : 'not-evaluated', asOf, horizon, minStratum,
-    groups, conclusions: verified, exclusions: common.exclusions,
+    groups, conclusions: verified, crossHorizonConsistency: consistency, exclusions: common.exclusions,
     ranking: rankConclusions(verified),
     reason: groups.length ? null : '四策略缺少同版本、时点、成本、环境及已成熟可核验的共同样本',
     limitations: ['同一评价函数四维分层均为描述性研究投影，不改正式策略/权重/阈值',
       '样本不足、无 benchmark、分数或环境未知时保持 unknown，不造结论；不支持优化的结果原样保留',
       '未独立验证的结论不进入排名、不晋级；排名不触发生产调权'] });
+}
+
+/**
+ * Multi-horizon x regime replay matrix: the SAME stratifiedEvaluation (hence
+ * the original commonCohorts gate and estimator) run per original horizon,
+ * indexed as horizon x regime x system cells. Cross-horizon consistency and
+ * environment coverage qualify every conclusion; a single covered regime or
+ * a contradictory horizon set limits the conclusion scope instead of being
+ * read as a long-term / cross-horizon advantage. No horizon is added or
+ * removed from the original set, and no future data is used: each horizon
+ * only sees rows already mature and known by asOf (commonCohorts gate).
+ */
+function multiHorizonRegimeEvaluation(rows, { asOf = Date.now(), horizons = HORIZONS,
+  minStratum = DEFAULT_MIN_STRATUM, verifications = [] } = {}) {
+  if (!Array.isArray(horizons) || !horizons.length ||
+      horizons.some(h => !HORIZONS.includes(h))) throw Error('多期限集合无效（原集合 1/5/20/60）');
+  const orderedHorizons = [...new Set(horizons)].sort((a, b) => a - b);
+  const byHorizon = {}, matrix = [], allConclusions = [];
+  for (const horizon of orderedHorizons) {
+    const result = stratifiedEvaluation(rows, { asOf, horizon, minStratum, verifications });
+    byHorizon[horizon] = result;
+    allConclusions.push(...result.conclusions);
+    for (const group of result.groups) for (const sys of group.systems) {
+      const conclusion = result.conclusions.find(c => c.id === sys.conclusionId);
+      matrix.push({ horizon, regime: group.regime, system: sys.system, groupId: group.id,
+        commonSamples: group.commonSamples, meanNetReturnPct: sys.overall.meanNetReturnPct,
+        conclusionId: sys.conclusionId, regimeEvidenceStatus: group.regimeEvidence.status,
+        environmentScope: group.environmentCoverage.rankingScope,
+        singleEnvironment: group.environmentCoverage.singleEnvironment,
+        qualification: group.environmentCoverage.qualification,
+        verificationStatus: conclusion?.verificationStatus ?? 'unverified' });
+    }
+  }
+  const consistency = crossHorizonConsistency(allConclusions);
+  const conclusions = annotateConsistency(allConclusions, consistency);
+  const cellQualification = new Map(conclusions.map(c => [c.id, c.crossHorizon]));
+  for (const cell of matrix) cell.crossHorizon = cellQualification.get(cell.conclusionId) || null;
+  return report({ kind: 'dtl-multi-horizon-regime', status: matrix.length ? 'research-only' : 'not-evaluated',
+    asOf, horizons: orderedHorizons, minStratum, matrix, byHorizon, conclusions,
+    crossHorizonConsistency: consistency, ranking: rankConclusions(conclusions),
+    reason: matrix.length ? null : '各期限均无同版本、时点、成本、环境及已成熟可核验的共同样本',
+    limitations: ['多期限×regime 矩阵为描述性研究投影；单一环境结论不得冒充长期优势，未覆盖环境/期限适用性未知',
+      '跨期限方向矛盾只限定结论范围，不改正式策略/权重/阈值，不删除任一期限结论',
+      '历史无冻结 regime 证据保持 unknown；证据身份冲突 fail-closed 不进入排名',
+      '未独立验证的结论不进入排名、不晋级'] });
 }
 
 /**
@@ -252,6 +434,7 @@ function rankConclusions(conclusions = []) {
   const eligible = [], excluded = [];
   for (const c of Array.isArray(conclusions) ? conclusions : []) {
     const reason = c.status !== 'active' ? `结论已${c.status === 'withdrawn' ? '撤回' : '隔离'}`
+      : c.regimeEvidenceStatus === 'identity-conflict' ? 'regime 证据身份冲突，不进入排名（fail-closed）'
       : c.verificationStatus !== 'independently-verified' ? '未独立验证，不进入排名'
       : !finite(c.meanNetReturnPct) ? '指标未知，不进入排名' : null;
     if (reason) excluded.push({ conclusionId: c.id, system: c.system ?? null, rank: null, reason });
@@ -259,11 +442,21 @@ function rankConclusions(conclusions = []) {
   }
   const ordered = eligible.slice().sort((a, b) => b.meanNetReturnPct - a.meanNetReturnPct || String(a.id).localeCompare(String(b.id)));
   const ranked = ordered.map(c => ({ conclusionId: c.id, system: c.system ?? null,
+    horizon: c.horizon ?? null, regime: c.regime ?? 'unknown',
+    environmentScope: c.environmentScope ?? 'unknown-environment',
+    environmentQualification: c.environmentQualification ?? '环境覆盖未知：不得冒充长期优势',
+    crossHorizonStatus: c.crossHorizon?.status ?? 'unknown',
+    conclusionScope: c.crossHorizon?.conclusionScope ?? 'single-horizon-only',
+    crossHorizonQualification: c.crossHorizon?.qualification ?? '无可比跨期限结论：结论仅限本期限',
     meanNetReturnPct: c.meanNetReturnPct,
     rank: 1 + ordered.filter(x => x.meanNetReturnPct > c.meanNetReturnPct).length,
     verificationStatus: c.verificationStatus, promotionEligible: false }));
   return { status: ranked.length ? 'descriptive-only' : 'not-evaluated',
     criterion: 'verified-common-window-mean-net-return', ranked, excluded, autoPromotion: false,
+    qualification: ranked.some(r => r.crossHorizonStatus === 'cross-horizon-contradictory')
+        ? '含跨期限方向矛盾结论：排名仅限各期限/已覆盖环境分别成立，不得合并为跨期限或长期优势'
+        : ranked.some(r => r.environmentScope === 'single-environment-only')
+        ? '含单一环境结论：排名仅适用于已覆盖环境，不得冒充长期优势' : null,
     reason: ranked.length ? null : '无独立验证通过的结论，排名为空（fail-closed）' };
 }
 
@@ -273,7 +466,7 @@ function rankConclusions(conclusions = []) {
  * independent verification receipt exists for that group/system/horizon.
  * The underlying descriptive metrics are preserved; only rank is gated.
  */
-function gateCompetitionRanking(competition, verifications = [], asOf = Date.now()) {
+function gateCompetitionRanking(competition, verifications = [], asOf = Date.now(), consistency = []) {
   if (!competition || !Array.isArray(competition.groups)) return competition;
   const receipts = new Map();
   for (const v of Array.isArray(verifications) ? verifications : []) {
@@ -288,7 +481,14 @@ function gateCompetitionRanking(competition, verifications = [], asOf = Date.now
     systems: (group.systems || []).map(s => {
       const v = receipts.get(group.id + '|' + s.system);
       const verified = !!v && s.rank !== null && s.rank !== undefined;
+      const cross = (Array.isArray(consistency) ? consistency : []).find(e => e.system === s.system &&
+        e.regime === (group.regime ?? 'unknown') &&
+        JSON.stringify(e.versions ?? null) === JSON.stringify(group.versions ?? null));
       return { ...s,
+        crossHorizonStatus: cross?.status ?? 'unknown',
+        conclusionScope: cross?.conclusionScope ?? 'single-horizon-only',
+        rankQualification: [group.environmentCoverage?.qualification,
+          cross?.qualification || '无可比跨期限结论：排名仅限本期限'].filter(Boolean).join('；'),
         verificationStatus: v ? 'independently-verified' : 'unverified',
         descriptiveRank: s.rank ?? null,
         rank: verified ? s.rank : null,
@@ -339,6 +539,8 @@ function planCorrectionRerun(conclusions = [], correction = {}) {
   for (const id of affected) visit(id, new Set());
   const steps = ordered.map(c => ({
     conclusionId: c.id, system: c.system ?? null, kind,
+    horizon: c.horizon ?? null, regime: c.regime ?? 'unknown',
+    signalDateRange: c.signalDateRange ?? null,
     action: 'isolate-withdraw-and-rerun',
     idempotencyKey: hash(['dtl-correction-rerun-v1', correctionId, c.id, newInputFingerprint]),
     supersededInputFingerprint: c.inputFingerprint ?? null,
@@ -351,6 +553,52 @@ function planCorrectionRerun(conclusions = [], correction = {}) {
     steps,
     limitations: ['受影响结论先隔离/撤回再沿原增量机制补跑；未受影响结论不重算',
       '补跑结果仍须独立验证后才可进入排名，不自动晋级'] });
+}
+
+/**
+ * Ordered consumption of recovered conclusions after correction/rerun.
+ * Active conclusions are consumed in deterministic time -> horizon -> regime
+ * -> system order (never outcome order), each carrying its environment and
+ * cross-horizon qualification. Withdrawn conclusions without an active
+ * superseding replacement stay pending (corrected inputs not ready / not yet
+ * rerun) and are never consumed as if recovered. Pure and idempotent:
+ * re-consuming the same state yields the identical order and qualifications;
+ * conflicting duplicate ids fail closed into excluded.
+ */
+function consumeRecoveredConclusions(conclusions = []) {
+  const byId = new Map(), conflicting = new Set();
+  for (const c of Array.isArray(conclusions) ? conclusions : []) {
+    if (!c || typeof c.id !== 'string') continue;
+    const prior = byId.get(c.id);
+    if (prior && JSON.stringify(prior) !== JSON.stringify(c)) conflicting.add(c.id);
+    else byId.set(c.id, c);
+  }
+  const usable = [...byId.values()].filter(c => !conflicting.has(c.id));
+  const superseded = new Set(usable.filter(c => c.status === 'active' && c.supersedes).map(c => c.supersedes));
+  const consistency = crossHorizonConsistency(usable);
+  const annotated = annotateConsistency(usable, consistency);
+  const orderKey = c => [c.signalDateRange?.[0] || '', c.horizon ?? Number.MAX_SAFE_INTEGER,
+    c.regime ?? 'unknown', c.system ?? '', c.id];
+  const consumption = annotated.filter(c => c.status === 'active')
+    .sort((a, b) => { const ka = orderKey(a), kb = orderKey(b);
+      for (let i = 0; i < ka.length; i++) { if (ka[i] < kb[i]) return -1; if (ka[i] > kb[i]) return 1; } return 0; })
+    .map((c, i) => ({ order: i + 1, conclusionId: c.id, system: c.system ?? null,
+      horizon: c.horizon ?? null, regime: c.regime ?? 'unknown',
+      signalDateRange: c.signalDateRange ?? null, supersedes: c.supersedes ?? null,
+      verificationStatus: c.verificationStatus ?? 'unverified',
+      environmentScope: c.environmentScope ?? 'unknown-environment',
+      environmentQualification: c.environmentQualification ?? '环境覆盖未知：不得冒充长期优势',
+      crossHorizonStatus: c.crossHorizon.status, conclusionScope: c.crossHorizon.conclusionScope,
+      qualification: c.crossHorizon.qualification, promotionEligible: false }));
+  const pending = usable.filter(c => c.status === 'withdrawn' && !superseded.has(c.id))
+    .map(c => ({ conclusionId: c.id, system: c.system ?? null, horizon: c.horizon ?? null,
+      regime: c.regime ?? 'unknown', signalDateRange: c.signalDateRange ?? null,
+      status: 'pending', reason: '修正输入未就绪或尚未补跑：原结论保持撤回，不消费为已恢复' }));
+  return { status: consumption.length ? 'descriptive-only' : 'not-evaluated',
+    orderBasis: 'signal-time-then-horizon-then-regime-then-system; never outcome order',
+    consumption, pending,
+    excluded: [...conflicting].sort().map(id => ({ conclusionId: id, reason: '同 id 结论内容冲突，fail-closed 不消费' })),
+    crossHorizonConsistency: consistency, autoPromotion: false };
 }
 
 /**
@@ -384,11 +632,24 @@ function applyCorrectionRerun(state, plan, recompute) {
     conclusions.push(next); byId.set(next.id, next);
     applied.add(step.idempotencyKey); executed.push(step.conclusionId);
   }
+  const consumption = consumeRecoveredConclusions(conclusions);
+  const pendingDetails = pending.map(id => {
+    const step = (plan?.steps || []).find(x => x.conclusionId === id);
+    const original = byId.get(id);
+    return { conclusionId: id, system: step?.system ?? original?.system ?? null,
+      horizon: step?.horizon ?? original?.horizon ?? null,
+      regime: step?.regime ?? original?.regime ?? 'unknown',
+      signalDateRange: step?.signalDateRange ?? original?.signalDateRange ?? null,
+      status: 'pending', reason: '修正输入未就绪：保持撤回+pending，等待原积累/补跑，不消费为已恢复' };
+  });
   return { state: { conclusions, appliedKeys: [...applied] },
-    executed, skippedIdempotent: skipped, pending,
-    ranking: rankConclusions(conclusions) };
+    executed, skippedIdempotent: skipped, pending, pendingDetails, consumption,
+    ranking: rankConclusions(annotateConsistency(conclusions,
+      crossHorizonConsistency(conclusions))) };
 }
 
-module.exports = { stratifiedEvaluation, applyVerifications, rankConclusions,
+module.exports = { stratifiedEvaluation, multiHorizonRegimeEvaluation,
+  crossHorizonConsistency, consumeRecoveredConclusions,
+  applyVerifications, rankConclusions,
   gateCompetitionRanking, planCorrectionRerun, applyCorrectionRerun,
-  evaluate, SCORE_BANDS, WEATHERS };
+  evaluate, SCORE_BANDS, WEATHERS, HORIZONS };

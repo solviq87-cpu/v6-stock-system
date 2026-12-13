@@ -277,7 +277,18 @@ async function buildEvolutionReport({archive={},events=[],code,asOf=Date.now(),c
  const stratifiedModule=require('./evolution-stratified-evaluation');
  statistics.stratified=stratifiedModule.stratifiedEvaluation(statisticalRows,
   {asOf,horizon:options.horizon||5,verifications:options.verifications||[]});
- statistics.competition=stratifiedModule.gateCompetitionRanking(statistics.competition,options.verifications||[],asOf);
+ // DTL: multi-horizon x regime matrix over the horizons actually present in
+ // the identical rows (original 1/5/20/60 set only); cross-horizon
+ // consistency and environment coverage qualify the original competition
+ // ranking instead of leaving a single-horizon, single-environment rank
+ // readable as a long-term advantage. Thresholds are unchanged.
+ const presentHorizons=[...new Set((Array.isArray(statisticalRows)?statisticalRows:[])
+  .map(r=>r?.horizon).filter(h=>stratifiedModule.HORIZONS.includes(h)))].sort((a,b)=>a-b);
+ statistics.multiHorizonRegime=stratifiedModule.multiHorizonRegimeEvaluation(statisticalRows,
+  {asOf,horizons:presentHorizons.length?presentHorizons:[options.horizon||5],
+   verifications:options.verifications||[]});
+ statistics.competition=stratifiedModule.gateCompetitionRanking(statistics.competition,
+  options.verifications||[],asOf,statistics.multiHorizonRegime.crossHorizonConsistency);
  const workflow=await require('./evolution-workflow').buildEvolutionWorkflow({archive:visible,events:visibleEvents,asOf,code,ledger,calendar});
  if(preferences)workflow.preferences=preferences;
  const {observations,similarCases}=await import('./shortline/backtest.mjs');
