@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "operation": "copy-only-chronic-underwater-publication",
+  "runId": "dtl14-chronic-underwater-copy-publication-once-20261213",
+  "publicationPlanSha256": "235be410b53b317d48e325d32033d8bc905995a0d03aa66c5f848c6e2d3b1fbd",
+  "writerSha256": "bdd95d88405b8d26227a81645bc7c5ae0c8144bd6d7c957abfdb60f57b533e61",
+  "publicationSourceCommit": "899ec08c21afe417e92146aedcf2e881732eb001",
+  "calculationSourceCommit": "e3f574f93d89daac4e6b1b5c36caf055364fb58e",
+  "actualCalculationInterval": {
+    "startedAt": "2026-12-13T07:41:27.006144+00:00",
+    "finishedAt": "2026-12-13T07:41:29.267504+00:00"
+  },
+  "inputPins": {
+    "primary": {
+      "name": "result.json",
+      "bytes": 1602868,
+      "sha256": "85c718934b438453dad31fda9cdc07a03f6d1ab22920eb1039b7cdeb3001b24a"
+    },
+    "independent": {
+      "name": "independent.json",
+      "bytes": 1072,
+      "sha256": "01dd47a438a7eaaa4825c5914655c2acfb516a89a692cae13e254aab4c17a1c6"
+    },
+    "receipt": {
+      "name": "receipt.json",
+      "bytes": 2744,
+      "sha256": "6e1796d78b702e8e1caf5b7ca0e4cad07c0fdc6ce650de17667e990351b04686"
+    }
+  },
+  "files": [
+    {
+      "name": "publication-claim.json",
+      "bytes": 337,
+      "sha256": "aae466248d59fbdcb6af810c7ab9c21ce66898218fa27e73ea4097772dd0d282"
+    },
+    {
+      "name": "600050-result.json",
+      "bytes": 53928,
+      "sha256": "44a93490748987ac48c7901d268ac4fc48cfa5003ce14a37d86969e4cd278a7e"
+    },
+    {
+      "name": "600050-independent.json",
+      "bytes": 1883,
+      "sha256": "3c80f9d3dd7bb716edc18fe3d3c9b98005812d6d55fe38ba619b9f77d4463287"
+    },
+    {
+      "name": "600276-result.json",
+      "bytes": 54949,
+      "sha256": "ed559cb17c1174ad91cf958dc29f4a7d02e4bfc0f09dc29163b9c97ea5307461"
+    },
+    {
+      "name": "600276-independent.json",
+      "bytes": 1883,
+      "sha256": "8ca66ad1466bf4ac42a5357c40a887784b6ea76601bd13dc3cf40ef8d94f95cf"
+    },
+    {
+      "name": "600519-result.json",
+      "bytes": 53498,
+      "sha256": "9a85b53cec4bdfb01a3493cc2b3f342ec9d6f998b896952f94fccda073f88808"
+    },
+    {
+      "name": "600519-independent.json",
+      "bytes": 1883,
+      "sha256": "df4b4c5a712f69adfcd66681b5df0d224df266b7f4b7e44c0b751485cd5083bf"
+    },
+    {
+      "name": "601012-result.json",
+      "bytes": 54399,
+      "sha256": "6fec942e2617cd13baea8669990379bc041ab9cf040f9f006c973c36bbad13ab"
+    },
+    {
+      "name": "601012-independent.json",
+      "bytes": 1883,
+      "sha256": "d0ded2832e8d3c99d84a0614d9fba3b7b716cdff6d2c5f25daae917a6b0c23f4"
+    }
+  ],
+  "error": null,
+  "exitCode": 0,
+  "automaticRetries": 0,
+  "newStatisticsOrPredicatesOrLabelsOrMarketOrTests": 0,
+  "originalPrimaryIndependentVerified": false,
+  "originalPrimaryFileUnmodified": true,
+  "numericalVerification": {
+    "globalScope": "inherited four supplied stock cases together",
+    "comparisons": 37296,
+    "differences": 0,
+    "perSymbolComparisonCount": null,
+    "newVerificationExecuted": false,
+    "allProjectionChecksPassed": true
+  },
+  "serializationOnlyNodeInvocations": 8,
+  "serializationMethod": "pinned Node22 native JSON.stringify(value,null,2)+newline; no research modules",
+  "preservedOriginalPublications": 12,
+  "registryModifiedByThisPublisher": false,
+  "condition14aAccepted": false,
+  "condition14bAccepted": false,
+  "sourceAuthentication": false,
+  "pointInTimeCertified": false,
+  "corporateActionsCertified": false,
+  "calendarCoverageCertified": false,
+  "canTrain": false,
+  "canTrade": false,
+  "canNotify": false,
+  "autoPromotion": false,
+  "productionApproved": false,
+  "newFees": 0
+}

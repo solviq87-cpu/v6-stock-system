@@ -1,0 +1,1513 @@
+{
+  "schemaVersion": 1,
+  "researchId": "DTL80-chronic-underwater-600519-20261213",
+  "classification": "exploratory-post-receipt-window-underwater-price-volume-association",
+  "source": {
+    "inputSha256": "7249e03c68dbe81131d384a9d81e79931888276610aa4d22c85ad1f17f31384a",
+    "labelsSha256": "5c291bd941b16650afd4ba534db2ba9362839920df0d5c93a28cb90f782cb8bc",
+    "rawSha256": "d3707f4018097bf4c58f9552581489acabba7f988f2ad06c3936dd1b9a8a62dd",
+    "firstKnownAt": 1797067651422,
+    "provider": "tencent",
+    "priceBasis": "unadjusted",
+    "usagePermission": "private-research permission-pending; no source activation or certification",
+    "from": "2024-11-21",
+    "through": "2026-12-11",
+    "symbol": "600519",
+    "status": "observed-unverified",
+    "volumeUnit": "shares",
+    "supplierFinalityConfirmed": false,
+    "independentUniverseCoverage": false,
+    "sourceAuthenticated": false,
+    "pointInTimeCertified": false,
+    "corporateActionsCertified": false,
+    "calendarCoverageCertified": false
+  },
+  "aggregate": {
+    "providedObservations": 500,
+    "securities": 1,
+    "groupFormationCounts": {
+      "underwater-up-volume-below": 116,
+      "underwater-up-volume-equal": 0,
+      "underwater-up-volume-above": 107,
+      "underwater-flat-volume-below": 1,
+      "underwater-flat-volume-equal": 0,
+      "underwater-flat-volume-above": 0,
+      "underwater-down-volume-below": 155,
+      "underwater-down-volume-equal": 0,
+      "underwater-down-volume-above": 99,
+      "at-window-peak-volume-below": 0,
+      "at-window-peak-volume-equal": 0,
+      "at-window-peak-volume-above": 2,
+      "insufficient-prior20-or-volume": 20
+    },
+    "pathSummary": {
+      "maxDrawdownPct": 28.648968776330076,
+      "maxUnderwaterObservedBars": 424,
+      "ongoingUnderwaterObservedBars": 424,
+      "completedUnderwaterObservedBars": [
+        12,
+        1,
+        3,
+        54
+      ]
+    },
+    "recentSlice": {
+      "requestedFrom": "2026-12-01",
+      "actualFrom": "2026-12-01",
+      "actualThrough": "2026-12-11",
+      "providedRows": 9,
+      "groupCounts": {
+        "underwater-up-volume-below": 5,
+        "underwater-up-volume-equal": 0,
+        "underwater-up-volume-above": 3,
+        "underwater-flat-volume-below": 0,
+        "underwater-flat-volume-equal": 0,
+        "underwater-flat-volume-above": 0,
+        "underwater-down-volume-below": 1,
+        "underwater-down-volume-equal": 0,
+        "underwater-down-volume-above": 0,
+        "at-window-peak-volume-below": 0,
+        "at-window-peak-volume-equal": 0,
+        "at-window-peak-volume-above": 0,
+        "insufficient-prior20-or-volume": 0
+      },
+      "scope": "same frozen classifications, not a separate scan or market health sample",
+      "terminalState": {
+        "date": "2026-12-11",
+        "prefixLength": 500,
+        "windowPeakDate": "2025-03-17",
+        "underwater": true,
+        "underwaterObservedBars": 424,
+        "drawdownPct": 5.852759088078341,
+        "closeDirection": "up",
+        "recoveredAtThisClose": false,
+        "volumeRelation": "above",
+        "group": "underwater-up-volume-above",
+        "scope": "window-prefix-only; not historical decision evidence"
+      }
+    },
+    "labelReuse": {
+      "uniqueSlots": 2500,
+      "states": {
+        "available-provided-observation": 2461,
+        "beyond-provided-window": 39
+      },
+      "priceLabelsRecomputed": 0,
+      "sourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704"
+    },
+    "independentComparison": {
+      "status": "numerically-matched-on-frozen-supplied-inputs",
+      "globalScope": "all four supplied stock traces and stored-label groups together",
+      "globalComparisonCount": 37296,
+      "globalDifferences": 0,
+      "perSymbolComparisonCount": null,
+      "actualIndependentSha256": "01dd47a438a7eaaa4825c5914655c2acfb516a89a692cae13e254aab4c17a1c6",
+      "actualReceiptSha256": "6e1796d78b702e8e1caf5b7ca0e4cad07c0fdc6ce650de17667e990351b04686",
+      "numericAbsoluteTolerance": "1e-9 for derived price percentages and saved-label statistics only",
+      "stateCountDateAndGroupTolerance": "none",
+      "sourceAuthentication": false,
+      "pointInTimeCertified": false
+    },
+    "independentMatureFormalEffectSamples": 0
+  },
+  "summaries": [
+    {
+      "id": "DTL14-window-underwater-rebound-volume-observation-v1",
+      "groupDefinitions": [
+        "underwater-up-volume-below",
+        "underwater-up-volume-equal",
+        "underwater-up-volume-above",
+        "underwater-flat-volume-below",
+        "underwater-flat-volume-equal",
+        "underwater-flat-volume-above",
+        "underwater-down-volume-below",
+        "underwater-down-volume-equal",
+        "underwater-down-volume-above",
+        "at-window-peak-volume-below",
+        "at-window-peak-volume-equal",
+        "at-window-peak-volume-above",
+        "insufficient-prior20-or-volume"
+      ],
+      "groupFormationCounts": {
+        "underwater-up-volume-below": 116,
+        "underwater-up-volume-equal": 0,
+        "underwater-up-volume-above": 107,
+        "underwater-flat-volume-below": 1,
+        "underwater-flat-volume-equal": 0,
+        "underwater-flat-volume-above": 0,
+        "underwater-down-volume-below": 155,
+        "underwater-down-volume-equal": 0,
+        "underwater-down-volume-above": 99,
+        "at-window-peak-volume-below": 0,
+        "at-window-peak-volume-equal": 0,
+        "at-window-peak-volume-above": 2,
+        "insufficient-prior20-or-volume": 20
+      },
+      "horizons": [
+        {
+          "horizon": 1,
+          "byGroup": {
+            "underwater-up-volume-below": {
+              "formationRows": 116,
+              "labelStates": {
+                "available-provided-observation": 116
+              },
+              "n": 116,
+              "up": 63,
+              "down": 53,
+              "flat": 0,
+              "meanPct": 0.1750437887780637,
+              "medianPct": 0.04990777122662049,
+              "minPct": -2.2531604585792397,
+              "maxPct": 3.292210180809829
+            },
+            "underwater-up-volume-equal": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "underwater-up-volume-above": {
+              "formationRows": 107,
+              "labelStates": {
+                "available-provided-observation": 106,
+                "beyond-provided-window": 1
+              },
+              "n": 106,
+              "up": 44,
+              "down": 62,
+              "flat": 0,
+              "meanPct": -0.1357192136379407,
+              "medianPct": -0.2145143666085092,
+              "minPct": -4.390393146703387,
+              "maxPct": 3.3954383966587898
+            },
+            "underwater-flat-volume-below": {
+              "formationRows": 1,
+              "labelStates": {
+                "available-provided-observation": 1
+              },
+              "n": 1,
+              "up": 0,
+              "down": 1,
+              "flat": 0,
+              "meanPct": -0.3870967741935516,
+              "medianPct": -0.3870967741935516,
+              "minPct": -0.3870967741935516,
+              "maxPct": -0.3870967741935516
+            },
+            "underwater-flat-volume-equal": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "underwater-flat-volume-above": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "underwater-down-volume-below": {
+              "formationRows": 155,
+              "labelStates": {
+                "available-provided-observation": 155
+              },
+              "n": 155,
+              "up": 69,
+              "down": 85,
+              "flat": 1,
+              "meanPct": -0.026915836654526782,
+              "medianPct": -0.09202453987730008,
+              "minPct": -3.8008257909272314,
+              "maxPct": 5.868237772878904
+            },
+            "underwater-down-volume-equal": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "underwater-down-volume-above": {
+              "formationRows": 99,
+              "labelStates": {
+                "available-provided-observation": 99
+              },
+              "n": 99,
+              "up": 48,
+              "down": 51,
+              "flat": 0,
+              "meanPct": 0.02499760410039359,
+              "medianPct": -0.07033426183843394,
+              "minPct": -2.3728813559321993,
+              "maxPct": 8.614554767354887
+            },
+            "at-window-peak-volume-below": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "at-window-peak-volume-equal": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "at-window-peak-volume-above": {
+              "formationRows": 2,
+              "labelStates": {
+                "available-provided-observation": 2
+              },
+              "n": 2,
+              "up": 1,
+              "down": 1,
+              "flat": 0,
+              "meanPct": -0.12059651728005272,
+              "medianPct": -0.12059651728005272,
+              "minPct": -0.8462261731771892,
+              "maxPct": 0.6050331386170837
+            },
+            "insufficient-prior20-or-volume": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 10,
+              "down": 10,
+              "flat": 0,
+              "meanPct": 0.02699798926865373,
+              "medianPct": 0.032798652715043675,
+              "minPct": -2.98888746966407,
+              "maxPct": 2.0167627029858526
+            }
+          }
+        },
+        {
+          "horizon": 3,
+          "byGroup": {
+            "underwater-up-volume-below": {
+              "formationRows": 116,
+              "labelStates": {
+                "available-provided-observation": 114,
+                "beyond-provided-window": 2
+              },
+              "n": 114,
+              "up": 62,
+              "down": 52,
+              "flat": 0,
+              "meanPct": 0.10319045503073683,
+              "medianPct": 0.08291085337478465,
+              "minPct": -4.227877428447046,
+              "maxPct": 3.9636991222057993
+            },
+            "underwater-up-volume-equal": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "underwater-up-volume-above": {
+              "formationRows": 107,
+              "labelStates": {
+                "available-provided-observation": 106,
+                "beyond-provided-window": 1
+              },
+              "n": 106,
+              "up": 52,
+              "down": 54,
+              "flat": 0,
+              "meanPct": 0.1556907704326675,
+              "medianPct": -0.1335344529761251,
+              "minPct": -4.01808175492101,
+              "maxPct": 9.305760709010347
+            },
+            "underwater-flat-volume-below": {
+              "formationRows": 1,
+              "labelStates": {
+                "available-provided-observation": 1
+              },
+              "n": 1,
+              "up": 1,
+              "down": 0,
+              "flat": 0,
+              "meanPct": 0.01290322580644876,
+              "medianPct": 0.01290322580644876,
+              "minPct": 0.01290322580644876,
+              "maxPct": 0.01290322580644876
+            },
+            "underwater-flat-volume-equal": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "underwater-flat-volume-above": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "underwater-down-volume-below": {
+              "formationRows": 155,
+              "labelStates": {
+                "available-provided-observation": 155
+              },
+              "n": 155,
+              "up": 69,
+              "down": 85,
+              "flat": 1,
+              "meanPct": -0.06549134533815688,
+              "medianPct": -0.2536980300278713,
+              "minPct": -4.4135001180080184,
+              "maxPct": 6.68103448275863
+            },
+            "underwater-down-volume-equal": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "underwater-down-volume-above": {
+              "formationRows": 99,
+              "labelStates": {
+                "available-provided-observation": 99
+              },
+              "n": 99,
+              "up": 38,
+              "down": 61,
+              "flat": 0,
+              "meanPct": -0.05727804347034469,
+              "medianPct": -0.489067677004007,
+              "minPct": -5.511811023622048,
+              "maxPct": 8.850820842255525
+            },
+            "at-window-peak-volume-below": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "at-window-peak-volume-equal": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "at-window-peak-volume-above": {
+              "formationRows": 2,
+              "labelStates": {
+                "available-provided-observation": 2
+              },
+              "n": 2,
+              "up": 1,
+              "down": 1,
+              "flat": 0,
+              "meanPct": -0.7971808472130248,
+              "medianPct": -0.7971808472130248,
+              "minPct": -2.067331762177471,
+              "maxPct": 0.4729700677514215
+            },
+            "insufficient-prior20-or-volume": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 10,
+              "down": 10,
+              "flat": 0,
+              "meanPct": 0.17246779798175793,
+              "medianPct": 0.15637240380501072,
+              "minPct": -2.866687877823737,
+              "maxPct": 3.4562211981566726
+            }
+          }
+        },
+        {
+          "horizon": 5,
+          "byGroup": {
+            "underwater-up-volume-below": {
+              "formationRows": 116,
+              "labelStates": {
+                "available-provided-observation": 114,
+                "beyond-provided-window": 2
+              },
+              "n": 114,
+              "up": 57,
+              "down": 57,
+              "flat": 0,
+              "meanPct": 0.29046918985096637,
+              "medianPct": -0.011523121784851043,
+              "minPct": -6.065725433409764,
+              "maxPct": 9.621053848504113
+            },
+            "underwater-up-volume-equal": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "underwater-up-volume-above": {
+              "formationRows": 107,
+              "labelStates": {
+                "available-provided-observation": 105,
+                "beyond-provided-window": 2
+              },
+              "n": 105,
+              "up": 55,
+              "down": 50,
+              "flat": 0,
+              "meanPct": 0.3640327770623039,
+              "medianPct": 0.20270270270270618,
+              "minPct": -5.72441360585263,
+              "maxPct": 9.821967073960746
+            },
+            "underwater-flat-volume-below": {
+              "formationRows": 1,
+              "labelStates": {
+                "available-provided-observation": 1
+              },
+              "n": 1,
+              "up": 1,
+              "down": 0,
+              "flat": 0,
+              "meanPct": 1.81870967741935,
+              "medianPct": 1.81870967741935,
+              "minPct": 1.81870967741935,
+              "maxPct": 1.81870967741935
+            },
+            "underwater-flat-volume-equal": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "underwater-flat-volume-above": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "underwater-down-volume-below": {
+              "formationRows": 155,
+              "labelStates": {
+                "available-provided-observation": 154,
+                "beyond-provided-window": 1
+              },
+              "n": 154,
+              "up": 60,
+              "down": 94,
+              "flat": 0,
+              "meanPct": -0.3406866216612667,
+              "medianPct": -0.47386119191242804,
+              "minPct": -5.560655737704911,
+              "maxPct": 6.496417665519072
+            },
+            "underwater-down-volume-equal": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "underwater-down-volume-above": {
+              "formationRows": 99,
+              "labelStates": {
+                "available-provided-observation": 99
+              },
+              "n": 99,
+              "up": 47,
+              "down": 52,
+              "flat": 0,
+              "meanPct": 0.025839857586919122,
+              "medianPct": -0.3098591549295815,
+              "minPct": -5.347769028871396,
+              "maxPct": 15.208243621996086
+            },
+            "at-window-peak-volume-below": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "at-window-peak-volume-equal": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "at-window-peak-volume-above": {
+              "formationRows": 2,
+              "labelStates": {
+                "available-provided-observation": 2
+              },
+              "n": 2,
+              "up": 0,
+              "down": 2,
+              "flat": 0,
+              "meanPct": -3.341197995586115,
+              "medianPct": -3.341197995586115,
+              "minPct": -3.3494926306277595,
+              "maxPct": -3.3329033605444702
+            },
+            "insufficient-prior20-or-volume": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 11,
+              "down": 9,
+              "flat": 0,
+              "meanPct": 0.30192294166187966,
+              "medianPct": 0.13001872055485864,
+              "minPct": -2.640789055042958,
+              "maxPct": 3.6267372600926606
+            }
+          }
+        },
+        {
+          "horizon": 10,
+          "byGroup": {
+            "underwater-up-volume-below": {
+              "formationRows": 116,
+              "labelStates": {
+                "available-provided-observation": 111,
+                "beyond-provided-window": 5
+              },
+              "n": 111,
+              "up": 50,
+              "down": 61,
+              "flat": 0,
+              "meanPct": -0.46775075139016736,
+              "medianPct": -0.7293127629733553,
+              "minPct": -8.629397967161834,
+              "maxPct": 9.991631521820189
+            },
+            "underwater-up-volume-equal": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "underwater-up-volume-above": {
+              "formationRows": 107,
+              "labelStates": {
+                "available-provided-observation": 104,
+                "beyond-provided-window": 3
+              },
+              "n": 104,
+              "up": 57,
+              "down": 47,
+              "flat": 0,
+              "meanPct": 0.7061158803471828,
+              "medianPct": 0.5737347552443262,
+              "minPct": -7.843728787993065,
+              "maxPct": 13.633383010432198
+            },
+            "underwater-flat-volume-below": {
+              "formationRows": 1,
+              "labelStates": {
+                "available-provided-observation": 1
+              },
+              "n": 1,
+              "up": 1,
+              "down": 0,
+              "flat": 0,
+              "meanPct": 5.290967741935493,
+              "medianPct": 5.290967741935493,
+              "minPct": 5.290967741935493,
+              "maxPct": 5.290967741935493
+            },
+            "underwater-flat-volume-equal": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "underwater-flat-volume-above": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "underwater-down-volume-below": {
+              "formationRows": 155,
+              "labelStates": {
+                "available-provided-observation": 154,
+                "beyond-provided-window": 1
+              },
+              "n": 154,
+              "up": 69,
+              "down": 84,
+              "flat": 1,
+              "meanPct": -0.38960965474618775,
+              "medianPct": -0.3819708752575701,
+              "minPct": -6.999129180432484,
+              "maxPct": 11.548244985917622
+            },
+            "underwater-down-volume-equal": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "underwater-down-volume-above": {
+              "formationRows": 99,
+              "labelStates": {
+                "available-provided-observation": 98,
+                "beyond-provided-window": 1
+              },
+              "n": 98,
+              "up": 51,
+              "down": 47,
+              "flat": 0,
+              "meanPct": 0.6578225332333316,
+              "medianPct": 0.36209917914603595,
+              "minPct": -6.551248357424444,
+              "maxPct": 16.03958031729924
+            },
+            "at-window-peak-volume-below": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "at-window-peak-volume-equal": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "at-window-peak-volume-above": {
+              "formationRows": 2,
+              "labelStates": {
+                "available-provided-observation": 2
+              },
+              "n": 2,
+              "up": 0,
+              "down": 2,
+              "flat": 0,
+              "meanPct": -3.6608426295082594,
+              "medianPct": -3.6608426295082594,
+              "minPct": -4.692708778528076,
+              "maxPct": -2.628976480488443
+            },
+            "insufficient-prior20-or-volume": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 12,
+              "down": 8,
+              "flat": 0,
+              "meanPct": 0.2411085450306861,
+              "medianPct": 0.3239747082468103,
+              "minPct": -5.313394845688835,
+              "maxPct": 3.388157894736832
+            }
+          }
+        },
+        {
+          "horizon": 20,
+          "byGroup": {
+            "underwater-up-volume-below": {
+              "formationRows": 116,
+              "labelStates": {
+                "available-provided-observation": 106,
+                "beyond-provided-window": 10
+              },
+              "n": 106,
+              "up": 47,
+              "down": 59,
+              "flat": 0,
+              "meanPct": -0.20907577716865766,
+              "medianPct": -0.4524803182502979,
+              "minPct": -10.151324085750312,
+              "maxPct": 12.599945314895056
+            },
+            "underwater-up-volume-equal": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "underwater-up-volume-above": {
+              "formationRows": 107,
+              "labelStates": {
+                "available-provided-observation": 102,
+                "beyond-provided-window": 5
+              },
+              "n": 102,
+              "up": 51,
+              "down": 51,
+              "flat": 0,
+              "meanPct": 1.0637790517731522,
+              "medianPct": -0.11039780472710259,
+              "minPct": -10.763980207830015,
+              "maxPct": 15.694439978132912
+            },
+            "underwater-flat-volume-below": {
+              "formationRows": 1,
+              "labelStates": {
+                "available-provided-observation": 1
+              },
+              "n": 1,
+              "up": 0,
+              "down": 1,
+              "flat": 0,
+              "meanPct": -0.6451612903225823,
+              "medianPct": -0.6451612903225823,
+              "minPct": -0.6451612903225823,
+              "maxPct": -0.6451612903225823
+            },
+            "underwater-flat-volume-equal": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "underwater-flat-volume-above": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "underwater-down-volume-below": {
+              "formationRows": 155,
+              "labelStates": {
+                "available-provided-observation": 152,
+                "beyond-provided-window": 3
+              },
+              "n": 152,
+              "up": 59,
+              "down": 93,
+              "flat": 0,
+              "meanPct": -0.7582807215637878,
+              "medianPct": -1.4352311028985099,
+              "minPct": -9.802210035611047,
+              "maxPct": 15.62442765112002
+            },
+            "underwater-down-volume-equal": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "underwater-down-volume-above": {
+              "formationRows": 99,
+              "labelStates": {
+                "available-provided-observation": 97,
+                "beyond-provided-window": 2
+              },
+              "n": 97,
+              "up": 54,
+              "down": 42,
+              "flat": 1,
+              "meanPct": 1.0511941977688681,
+              "medianPct": 0.6151202749140827,
+              "minPct": -12.564873989742708,
+              "maxPct": 19.78180287800062
+            },
+            "at-window-peak-volume-below": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "at-window-peak-volume-equal": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "at-window-peak-volume-above": {
+              "formationRows": 2,
+              "labelStates": {
+                "available-provided-observation": 2
+              },
+              "n": 2,
+              "up": 0,
+              "down": 2,
+              "flat": 0,
+              "meanPct": -4.772689551975645,
+              "medianPct": -4.772689551975645,
+              "minPct": -4.875874616878118,
+              "maxPct": -4.669504487073173
+            },
+            "insufficient-prior20-or-volume": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 7,
+              "down": 12,
+              "flat": 1,
+              "meanPct": -2.5733784457113873,
+              "medianPct": -2.243895642481447,
+              "minPct": -8.289692170136664,
+              "maxPct": 1.976143141153086
+            }
+          }
+        }
+      ],
+      "pathSummary": {
+        "maxDrawdownPct": 28.648968776330076,
+        "maxUnderwaterObservedBars": 424,
+        "ongoingUnderwaterObservedBars": 424,
+        "completedUnderwaterObservedBars": [
+          12,
+          1,
+          3,
+          54
+        ]
+      },
+      "leftBoundary": "initial observed close is window anchor, earlier peak/history unknown; no pre-window duration imputed",
+      "rightBoundary": "unfinished episode right-censored at last supplied observation",
+      "recentSlice": {
+        "requestedFrom": "2026-12-01",
+        "actualFrom": "2026-12-01",
+        "actualThrough": "2026-12-11",
+        "providedRows": 9,
+        "groupCounts": {
+          "underwater-up-volume-below": 5,
+          "underwater-up-volume-equal": 0,
+          "underwater-up-volume-above": 3,
+          "underwater-flat-volume-below": 0,
+          "underwater-flat-volume-equal": 0,
+          "underwater-flat-volume-above": 0,
+          "underwater-down-volume-below": 1,
+          "underwater-down-volume-equal": 0,
+          "underwater-down-volume-above": 0,
+          "at-window-peak-volume-below": 0,
+          "at-window-peak-volume-equal": 0,
+          "at-window-peak-volume-above": 0,
+          "insufficient-prior20-or-volume": 0
+        },
+        "scope": "same frozen classifications, not a separate scan or market health sample",
+        "terminalState": {
+          "date": "2026-12-11",
+          "prefixLength": 500,
+          "windowPeakDate": "2025-03-17",
+          "underwater": true,
+          "underwaterObservedBars": 424,
+          "drawdownPct": 5.852759088078341,
+          "closeDirection": "up",
+          "recoveredAtThisClose": false,
+          "volumeRelation": "above",
+          "group": "underwater-up-volume-above",
+          "scope": "window-prefix-only; not historical decision evidence"
+        }
+      },
+      "labelReuse": {
+        "uniqueSlots": 2500,
+        "states": {
+          "available-provided-observation": 2461,
+          "beyond-provided-window": 39
+        },
+        "priceLabelsRecomputed": 0,
+        "sourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704"
+      }
+    }
+  ],
+  "calculatedAt": null,
+  "calculationInterval": {
+    "startedAt": "2026-12-13T07:41:27.006144+00:00",
+    "finishedAt": "2026-12-13T07:41:29.267504+00:00",
+    "wholeSeconds": 2.2613923189928755,
+    "scope": "actual entire primary-plus-independent group, not a per-stock exact calculation timestamp"
+  },
+  "publishedAt": "2026-12-13T08:06:00.562Z",
+  "sourceCommit": "e3f574f93d89daac4e6b1b5c36caf055364fb58e",
+  "independentComparison": {
+    "status": "numerically-matched-on-frozen-supplied-inputs",
+    "globalScope": "all four supplied stock traces and stored-label groups together",
+    "globalComparisonCount": 37296,
+    "globalDifferences": 0,
+    "perSymbolComparisonCount": null,
+    "actualIndependentSha256": "01dd47a438a7eaaa4825c5914655c2acfb516a89a692cae13e254aab4c17a1c6",
+    "actualReceiptSha256": "6e1796d78b702e8e1caf5b7ca0e4cad07c0fdc6ce650de17667e990351b04686",
+    "numericAbsoluteTolerance": "1e-9 for derived price percentages and saved-label statistics only",
+    "stateCountDateAndGroupTolerance": "none",
+    "sourceAuthentication": false,
+    "pointInTimeCertified": false
+  },
+  "displayContract": {
+    "version": "qs-research-result-contract-v1",
+    "fields": [
+      {
+        "field": 1,
+        "name": "名称",
+        "state": "observed",
+        "value": "600519 · 窗口报价水下、未恢复回升与前20量关系"
+      },
+      {
+        "field": 2,
+        "name": "目的",
+        "state": "observed",
+        "value": "描述报价仍低于窗口内已见高点时的回升及量关系；不是新策略、真实慢跌/经济亏损或重复推荐失效证明"
+      },
+      {
+        "field": 3,
+        "name": "研究对象",
+        "state": "observed",
+        "value": "600519；四股固定便利样本中的一股，不外推近期A股全市场"
+      },
+      {
+        "field": 4,
+        "name": "数据来源",
+        "state": "observed",
+        "value": {
+          "inputSha256": "7249e03c68dbe81131d384a9d81e79931888276610aa4d22c85ad1f17f31384a",
+          "labelsSha256": "5c291bd941b16650afd4ba534db2ba9362839920df0d5c93a28cb90f782cb8bc",
+          "rawSha256": "d3707f4018097bf4c58f9552581489acabba7f988f2ad06c3936dd1b9a8a62dd",
+          "firstKnownAt": 1797067651422,
+          "provider": "tencent",
+          "priceBasis": "unadjusted",
+          "usagePermission": "private-research permission-pending; no source activation or certification",
+          "from": "2024-11-21",
+          "through": "2026-12-11",
+          "symbol": "600519",
+          "status": "observed-unverified",
+          "volumeUnit": "shares",
+          "supplierFinalityConfirmed": false,
+          "independentUniverseCoverage": false,
+          "sourceAuthenticated": false,
+          "pointInTimeCertified": false,
+          "corporateActionsCertified": false,
+          "calendarCoverageCertified": false
+        }
+      },
+      {
+        "field": 5,
+        "name": "统计期间",
+        "state": "observed",
+        "value": {
+          "from": "2024-11-21",
+          "through": "2026-12-11",
+          "recentSlice": {
+            "requestedFrom": "2026-12-01",
+            "actualFrom": "2026-12-01",
+            "actualThrough": "2026-12-11",
+            "providedRows": 9
+          }
+        }
+      },
+      {
+        "field": 6,
+        "name": "更新时间",
+        "state": "observed",
+        "value": {
+          "actualCalculationInterval": {
+            "startedAt": "2026-12-13T07:41:27.006144+00:00",
+            "finishedAt": "2026-12-13T07:41:29.267504+00:00",
+            "wholeSeconds": 2.2613923189928755,
+            "scope": "actual entire primary-plus-independent group, not a per-stock exact calculation timestamp"
+          },
+          "publishedAt": "2026-12-13T08:06:00.562Z",
+          "firstKnownAt": 1797067651422,
+          "perStockExactCalculatedAt": null,
+          "meaning": "计算只继承实际组起止区间，出版/首次收件不回填成精确逐股计算时刻"
+        }
+      },
+      {
+        "field": 7,
+        "name": "样本范围",
+        "state": "observed",
+        "value": "原500根未复权日线收到后按前缀描述；窗口首根只是锚，缺窗口前历史，不认历史当时判断"
+      },
+      {
+        "field": 8,
+        "name": "应有样本数",
+        "state": "missing",
+        "value": null
+      },
+      {
+        "field": 9,
+        "name": "实际样本数",
+        "state": "observed",
+        "value": {
+          "providedObservations": 500,
+          "securities": 1,
+          "labelSlots": 2500
+        }
+      },
+      {
+        "field": 10,
+        "name": "有效样本数",
+        "state": "observed",
+        "value": {
+          "originalLabelStates": {
+            "available-provided-observation": 2461,
+            "beyond-provided-window": 39
+          },
+          "groupFormationCounts": {
+            "underwater-up-volume-below": 116,
+            "underwater-up-volume-equal": 0,
+            "underwater-up-volume-above": 107,
+            "underwater-flat-volume-below": 1,
+            "underwater-flat-volume-equal": 0,
+            "underwater-flat-volume-above": 0,
+            "underwater-down-volume-below": 155,
+            "underwater-down-volume-equal": 0,
+            "underwater-down-volume-above": 99,
+            "at-window-peak-volume-below": 0,
+            "at-window-peak-volume-equal": 0,
+            "at-window-peak-volume-above": 2,
+            "insufficient-prior20-or-volume": 20
+          },
+          "meaning": "各组各期限n/null完整见正文，不是独立样本或正式成熟效果"
+        }
+      },
+      {
+        "field": 11,
+        "name": "排除样本",
+        "state": "observed",
+        "value": "insufficient-prior20-or-volume独立保留；等量与平价各自单列，不转为缩量/回升，不删除空组、0或null"
+      },
+      {
+        "field": 12,
+        "name": "缺失数据",
+        "state": "missing",
+        "value": "公司行为/复权、窗口前高点与时长、完整交易日、历史证券状态、资金/分钟路径、可成交成本及来源用途未认证；不输出原量或逐行行情"
+      },
+      {
+        "field": 13,
+        "name": "研究方法",
+        "state": "observed",
+        "value": "分类只见当前前缀：相对窗口已见收盘锚的水下/回升、严格前20根量均值关系；冻结分类后只读join旧标签，整窗API校验不回填早期行"
+      },
+      {
+        "field": 14,
+        "name": "计算口径",
+        "state": "observed",
+        "value": "after H-th provided observation gross unadjusted quote change; not certified exchange T+H or executable return；13组×H1/3/5/10/20完整复制，收益/经济亏损/真实交易日T+H均未认证"
+      },
+      {
+        "field": 15,
+        "name": "对照基准",
+        "state": "observed",
+        "value": "同股同窗四路径状态×三量关系及资格不足共13组；窗口锚并非历史最高价或市场/策略基准"
+      },
+      {
+        "field": 16,
+        "name": "公式及版本",
+        "state": "observed",
+        "value": {
+          "methodId": "DTL14-window-underwater-rebound-volume-observation-v1",
+          "calculationSourceCommit": "e3f574f93d89daac4e6b1b5c36caf055364fb58e",
+          "calculationPlanSha256": "9bf0d7daa1bb3dd49ab7c73c91768644c77f534ad7772a100dffb1f70a004249",
+          "primaryResultSha256": "85c718934b438453dad31fda9cdc07a03f6d1ab22920eb1039b7cdeb3001b24a",
+          "originalPrimaryIndependentVerified": false,
+          "independentResultSha256": "01dd47a438a7eaaa4825c5914655c2acfb516a89a692cae13e254aab4c17a1c6",
+          "actualGroupReceiptSha256": "6e1796d78b702e8e1caf5b7ca0e4cad07c0fdc6ce650de17667e990351b04686",
+          "projectionSourceCommit": "899ec08c21afe417e92146aedcf2e881732eb001",
+          "projectionWriterSha256": "bdd95d88405b8d26227a81645bc7c5ae0c8144bd6d7c957abfdb60f57b533e61"
+        }
+      },
+      {
+        "field": 17,
+        "name": "当前结果",
+        "state": "observed",
+        "value": {
+          "providedObservations": 500,
+          "securities": 1,
+          "groupFormationCounts": {
+            "underwater-up-volume-below": 116,
+            "underwater-up-volume-equal": 0,
+            "underwater-up-volume-above": 107,
+            "underwater-flat-volume-below": 1,
+            "underwater-flat-volume-equal": 0,
+            "underwater-flat-volume-above": 0,
+            "underwater-down-volume-below": 155,
+            "underwater-down-volume-equal": 0,
+            "underwater-down-volume-above": 99,
+            "at-window-peak-volume-below": 0,
+            "at-window-peak-volume-equal": 0,
+            "at-window-peak-volume-above": 2,
+            "insufficient-prior20-or-volume": 20
+          },
+          "pathSummary": {
+            "maxDrawdownPct": 28.648968776330076,
+            "maxUnderwaterObservedBars": 424,
+            "ongoingUnderwaterObservedBars": 424,
+            "completedUnderwaterObservedBars": [
+              12,
+              1,
+              3,
+              54
+            ]
+          },
+          "recentSlice": {
+            "requestedFrom": "2026-12-01",
+            "actualFrom": "2026-12-01",
+            "actualThrough": "2026-12-11",
+            "providedRows": 9,
+            "groupCounts": {
+              "underwater-up-volume-below": 5,
+              "underwater-up-volume-equal": 0,
+              "underwater-up-volume-above": 3,
+              "underwater-flat-volume-below": 0,
+              "underwater-flat-volume-equal": 0,
+              "underwater-flat-volume-above": 0,
+              "underwater-down-volume-below": 1,
+              "underwater-down-volume-equal": 0,
+              "underwater-down-volume-above": 0,
+              "at-window-peak-volume-below": 0,
+              "at-window-peak-volume-equal": 0,
+              "at-window-peak-volume-above": 0,
+              "insufficient-prior20-or-volume": 0
+            },
+            "scope": "same frozen classifications, not a separate scan or market health sample",
+            "terminalState": {
+              "date": "2026-12-11",
+              "prefixLength": 500,
+              "windowPeakDate": "2025-03-17",
+              "underwater": true,
+              "underwaterObservedBars": 424,
+              "drawdownPct": 5.852759088078341,
+              "closeDirection": "up",
+              "recoveredAtThisClose": false,
+              "volumeRelation": "above",
+              "group": "underwater-up-volume-above",
+              "scope": "window-prefix-only; not historical decision evidence"
+            }
+          },
+          "labelReuse": {
+            "uniqueSlots": 2500,
+            "states": {
+              "available-provided-observation": 2461,
+              "beyond-provided-window": 39
+            },
+            "priceLabelsRecomputed": 0,
+            "sourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704"
+          },
+          "independentComparison": {
+            "status": "numerically-matched-on-frozen-supplied-inputs",
+            "globalScope": "all four supplied stock traces and stored-label groups together",
+            "globalComparisonCount": 37296,
+            "globalDifferences": 0,
+            "perSymbolComparisonCount": null,
+            "actualIndependentSha256": "01dd47a438a7eaaa4825c5914655c2acfb516a89a692cae13e254aab4c17a1c6",
+            "actualReceiptSha256": "6e1796d78b702e8e1caf5b7ca0e4cad07c0fdc6ce650de17667e990351b04686",
+            "numericAbsoluteTolerance": "1e-9 for derived price percentages and saved-label statistics only",
+            "stateCountDateAndGroupTolerance": "none",
+            "sourceAuthentication": false,
+            "pointInTimeCertified": false
+          },
+          "independentMatureFormalEffectSamples": 0
+        }
+      },
+      {
+        "field": 18,
+        "name": "历史分布",
+        "state": "observed",
+        "value": "summaries保原13组×5期限全部n/涨跌平/均中/范围及null，路径summary/近期9条组计数和单末状态；不复制逐行trace、episode或绝对量"
+      },
+      {
+        "field": 19,
+        "name": "统计不确定性",
+        "state": "insufficient-samples",
+        "value": "已看过四股数据后冻结问题，窗口/期限与既有研究重叠；报价未复权且公司行为未知，不是四份独立证据、OOS、因果或统计优势"
+      },
+      {
+        "field": 20,
+        "name": "支持证据",
+        "state": "observed",
+        "value": {
+          "status": "numerically-matched-on-frozen-supplied-inputs",
+          "globalScope": "all four supplied stock traces and stored-label groups together",
+          "globalComparisonCount": 37296,
+          "globalDifferences": 0,
+          "perSymbolComparisonCount": null,
+          "actualIndependentSha256": "01dd47a438a7eaaa4825c5914655c2acfb516a89a692cae13e254aab4c17a1c6",
+          "actualReceiptSha256": "6e1796d78b702e8e1caf5b7ca0e4cad07c0fdc6ce650de17667e990351b04686",
+          "numericAbsoluteTolerance": "1e-9 for derived price percentages and saved-label statistics only",
+          "stateCountDateAndGroupTolerance": "none",
+          "sourceAuthentication": false,
+          "pointInTimeCertified": false
+        }
+      },
+      {
+        "field": 21,
+        "name": "反对证据",
+        "state": "observed",
+        "value": "本组数值核对一致不等源/经济含义认证；原风险178差异、量替换1原子差异及其它旧失败不被本组改绿，未恢复/负价变/空组照原值保留"
+      },
+      {
+        "field": 22,
+        "name": "未知部分",
+        "state": "missing",
+        "value": "真实慢性风险、市场普遍赚钱效应、正式重复推荐失效、真实当时可知、公司行为、来源用途及净收益仍未知"
+      },
+      {
+        "field": 23,
+        "name": "成功案例",
+        "state": "not-applicable",
+        "value": "窗口报价回到锚不自动成为选股或交易成功，本组没有定义真实成功股/账户盈利"
+      },
+      {
+        "field": 24,
+        "name": "失败案例",
+        "state": "not-applicable",
+        "value": "未恢复段右截断/负价变只作报价观察，不等真实失败交易/经济亏损；所有不利值保留于完整分组"
+      },
+      {
+        "field": 25,
+        "name": "通俗结论",
+        "state": "observed",
+        "value": "600519：末根仍在窗口锚下，连续424个已提供观察条；当根量关系above。近期实际提供9条，窗口最长水下424条。这里只说明报价路径；未复权/公司行为未知，不能称实际亏损、完整慢跌或策略退化，更不能作交易指令。"
+      },
+      {
+        "field": 26,
+        "name": "适用场景",
+        "state": "observed",
+        "value": "有限历史报价解释、对照回升与前量关系，选择后续证据；近期切片只该股同一分类，不是一次新扫描或市场健康结论"
+      },
+      {
+        "field": 27,
+        "name": "不适用场景",
+        "state": "not-applicable",
+        "value": "真实收益/仓位/买卖、策略评分权重修改、自动晋级/训练、正式通知或全市场结论"
+      },
+      {
+        "field": 28,
+        "name": "已知局限",
+        "state": "observed",
+        "value": [
+          "不复权、公司行为未知：仅为报价相对窗口内已见收盘高点的水下路径；潜在除权价差不是经济亏损、真实慢跌或策略退化。",
+          "窗口起点仅是观察锚，先前高点/持续长度未知；末端未恢复是右截断，不能填未来恢复日期。",
+          "原H为后H个已提供观察的未扣费用价变，不认证交易所T+H、完整日历、成交或账户收益。",
+          "同四便利样本且各方法复用同源，没有独立市场覆盖、市场普遍赚钱效应、因果或OOS证据。",
+          "来源用途许可permission-pending、供应商最终性/PIT/公司行为/历史证券状态未知不提升；不补corporateAction=false或历史knownAt。",
+          "不评价正式重复荐股逐渐失效；14.a全句与14.b不能由本组自动验收。"
+        ]
+      },
+      {
+        "field": 29,
+        "name": "后续验证",
+        "state": "unrun",
+        "value": "合格新资料到达后沿原隔离入口/预算补验；14.a/b本组不验，不降低原正式策略标准，不新增后台或自动调整"
+      },
+      {
+        "field": 30,
+        "name": "修订记录",
+        "state": "observed",
+        "value": {
+          "operation": "copy-only-actual-aggregates-publication",
+          "publicationPlanSha256": "235be410b53b317d48e325d32033d8bc905995a0d03aa66c5f848c6e2d3b1fbd",
+          "writerSha256": "bdd95d88405b8d26227a81645bc7c5ae0c8144bd6d7c957abfdb60f57b533e61",
+          "publicationSourceCommit": "899ec08c21afe417e92146aedcf2e881732eb001",
+          "originalPrimaryUnmodified": true,
+          "newStatisticsOrPredicatesOrLabelsOrMarket": 0,
+          "legacyPublicationsUnmodified": 12
+        }
+      }
+    ]
+  },
+  "scientificBoundary": {
+    "quotePathNotEconomicLoss": true,
+    "originalPrimaryIndependentVerified": false,
+    "condition14aAccepted": false,
+    "condition14bAccepted": false
+  },
+  "independentMatureFormalEffectSamples": 0,
+  "canTrade": false,
+  "canNotify": false,
+  "canTrain": false,
+  "autoPromotion": false,
+  "productionApproved": false,
+  "rankingAuthorized": false,
+  "executionCertified": false,
+  "verifiedLive": false,
+  "productionWeightsChanged": false,
+  "sourceAuthenticated": false,
+  "pointInTimeCertified": false,
+  "corporateActionsCertified": false,
+  "calendarCoverageCertified": false,
+  "outOfSample": false,
+  "resultFingerprint": "0e6713b1b19f30374439fbd14fa38e0c94d28ffd2362b7e7840b905dd2a65010"
+}
