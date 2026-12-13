@@ -10,6 +10,8 @@
 const {adaptAuthorizedHistory}=require('./factor-authorized-market-bridge');
 const {aShareCalendarDate}=require('./a-share-calendar');
 const {assessDailyTurnoverBar}=require('./daily-turnover-sanity');
+const {assertCalendarAlignment,assessTradeCalendar,
+ MAX_STOCKS_PER_BUNDLE}=require('./pit-calendar-alignment');
 const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&
  Number.isFinite(Date.parse(x+'T00:00:00Z'))&&
  new Date(x+'T00:00:00Z').toISOString().slice(0,10)===x;
@@ -41,7 +43,7 @@ function normalizeBaoStockBundle(bundle,{now=Date.now()}={}){
     aShareCalendarDate(bundle.observedAt)!==bundle.asOf||
     bundle.observedAt<closeAt(bundle.asOf)||
     bundle.claimedProviderCertified===true||bundle.canTrade===true||
-    !Array.isArray(bundle.stocks)||bundle.stocks.length<1||bundle.stocks.length>500)
+    !Array.isArray(bundle.stocks)||bundle.stocks.length<1)
   throw Error('BaoStock导出包必须具备真实本地收盘后采集时点与研究限制');
  const c=bundle.calendar;
  if(!c||c.source!=='baostock:query_trade_dates'||c.errorCode!=='0'||
@@ -52,8 +54,6 @@ function normalizeBaoStockBundle(bundle,{now=Date.now()}={}){
     c.startDate>c.tradeDates[0])
   throw Error('需要独立BaoStock交易日查询结果，禁止根据工作日计算交易日');
  const dates=c.tradeDates;
- if(dates.some((d,i)=>!date(d)||(i&&d<=dates[i-1])))
-  throw Error('BaoStock交易日排序、日期或唯一性无效');
  // Provider request completion time is a LOCAL collection clock, not an
  // exchange-original quote time. Still require a single bounded, same-day
  // capture session: a cached old page must not masquerade as a new EOD scan.
@@ -64,6 +64,14 @@ function normalizeBaoStockBundle(bundle,{now=Date.now()}={}){
     aShareCalendarDate(c.observedAt)!==bundle.asOf||
     bundle.observedAt-sessionStart>10*60*1000)
   throw Error('BaoStock源采集时点过期、跨日或单次采集时间超限');
+ // Explicit PIT calendar alignment (DTL 04.a/b): equal length + positional
+ // dates + duplicate identity + the unchanged 500-stock cap, fail-closed
+ // with a routable reason. Alignment never certifies full-market roster.
+ const calendarAlignment=assertCalendarAlignment({tradeDates:dates,
+  stocks:bundle.stocks.map(item=>({code:item?.code,
+   rowDates:Array.isArray(item?.kline?.rows)
+    ?item.kline.rows.map(r=>r?.date):null}))});
+ const dateSet=assessTradeCalendar(dates).dateSet;
  let lastQueryAt=c.observedAt;
  const stocks=[],symbols=new Set();
  for(const item of bundle.stocks){
@@ -81,13 +89,13 @@ function normalizeBaoStockBundle(bundle,{now=Date.now()}={}){
      (bundle.startedAt!==undefined&&q.observedAt<lastQueryAt))
    throw Error('BaoStock逐票查询顺序、日期或本地采集时钟无效');
   lastQueryAt=a.observedAt;
-  if(q.frequency!=='d'||q.adjustflag!=='3'||q.rows.length!==dates.length)
+  if(q.frequency!=='d'||q.adjustflag!=='3')
    throw Error('BaoStock仅接受完整日线、不复权3及所有已声明交易日');
   const actions=[],actionSet=new Set();
   for(const e of a.rows){
    const d=e?.dividOperateDate;
    if(e?.code!==code||!date(d)||d>bundle.asOf||
-      !dates.includes(d)||actionSet.has(d))
+      !dateSet.has(d)||actionSet.has(d))
     throw Error('BaoStock公司行为事件来源、日期或重复记录无效');
    actionSet.add(d);actions.push(d);
   }
@@ -125,9 +133,10 @@ function normalizeBaoStockBundle(bundle,{now=Date.now()}={}){
   exchangeOriginalQuoteTimeVerified:false};
  // Pass the exact same fail-closed historic and EOD gates already used by V6.
  const market=adaptAuthorizedHistory(history,{now});
- return {history,market,status:'local-research-adapted-not-certified',
+ return {history,market,calendarAlignment,
+  status:'local-research-adapted-not-certified',
   observedTimeMeaning:'operator-collection-completed-at',
   canTrade:false,productionWeightsChanged:false,
   commercialLicenseVerified:false};
 }
-module.exports={normalizeBaoStockBundle};
+module.exports={normalizeBaoStockBundle,MAX_STOCKS_PER_BUNDLE};
