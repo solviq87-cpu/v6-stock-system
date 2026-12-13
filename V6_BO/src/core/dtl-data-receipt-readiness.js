@@ -428,7 +428,12 @@ function dtlRerunConsumerMap(consumers={}){
 // already-executed with its stored per-key evidence and dispatches nothing;
 // a plan without a result means a crash mid-dispatch, which fails closed
 // (interrupted-plan-requires-audit) rather than risking duplicate consumer
-// side effects. Corrupt/tampered journal entries block dispatch.
+// side effects. Corrupt/tampered journal entries block dispatch. A sealed
+// completed-with-failures result may be retried by a later scheduled run:
+// only the keys that did not complete are re-dispatched (completed keys are
+// never dispatched twice for one plan), each retry writes its own immutable
+// attempt intent/result pair, and an attempt intent without a result fails
+// closed like an interrupted plan.
 function journalPaths(journalDir,planFingerprint){
  if(typeof journalDir!=='string'||!path.isAbsolute(journalDir)||
     journalDir.includes('\0')||!hash64(planFingerprint))
@@ -436,7 +441,9 @@ function journalPaths(journalDir,planFingerprint){
  const dir=path.resolve(journalDir);
  return{dir,
   planFile:path.join(dir,'dtl-rerun-plan-'+planFingerprint+'.json'),
-  resultFile:path.join(dir,'dtl-rerun-result-'+planFingerprint+'.json')};
+  resultFile:path.join(dir,'dtl-rerun-result-'+planFingerprint+'.json'),
+  attemptFile:(n,kind)=>path.join(dir,'dtl-rerun-'+kind+'-'+
+   planFingerprint+'-attempt-'+n+'.json')};
 }
 function writeJournalOnce(file,body){
  const sealedBody={...body,fingerprint:digest(body)};
@@ -481,20 +488,59 @@ async function executeDtlIncrementalRerun({previous=null,current,consumers={},
  if(!Number.isSafeInteger(now)||now<=0)
   return{...base,status:'admission-rejected',actualDispatch:false,results:[],
    reason:'clock invalid; nothing dispatched'};
- let journal=null;
+ let journal=null,attemptNo=1,retrySubset=null;
  if(journalDir!==null){
   try{
    journal=journalPaths(journalDir,plan.planFingerprint);
    fs.mkdirSync(journal.dir,{recursive:true,mode:0o700});
-   const priorResult=readJournal(journal.resultFile);
+   let priorResult=readJournal(journal.resultFile);
    if(priorResult){
     if(priorResult.planFingerprint!==plan.planFingerprint||
        priorResult.mode!=='v6-dtl-rerun-result')
      throw Error('dtl rerun journal corrupt');
-    return{...base,status:'already-executed',actualDispatch:false,
-     journal:{dir:journal.dir,planPersisted:true,resultPersisted:true,
-      replayedFromJournal:true},
-     priorStatus:priorResult.status,results:priorResult.results??[]};
+    // Walk sealed retry attempts; the latest sealed result decides.
+    for(let n=2;;n++){
+     const intent=readJournal(journal.attemptFile(n,'plan'));
+     if(!intent){attemptNo=n;break;}
+     if(intent.planFingerprint!==plan.planFingerprint||
+        intent.mode!=='v6-dtl-rerun-attempt-plan'||intent.attempt!==n)
+      throw Error('dtl rerun journal corrupt');
+     const sealed=readJournal(journal.attemptFile(n,'result'));
+     if(!sealed)return{...base,status:'interrupted-plan-requires-audit',
+      actualDispatch:false,results:[],attempt:n,
+      journal:{dir:journal.dir,planPersisted:true,resultPersisted:false},
+      reason:'retry attempt persisted without sealed result; audit first'};
+     if(sealed.planFingerprint!==plan.planFingerprint||
+        sealed.mode!=='v6-dtl-rerun-result'||sealed.attempt!==n)
+      throw Error('dtl rerun journal corrupt');
+     priorResult=sealed;attemptNo=n+1;
+    }
+    if(priorResult.status!=='completed-with-failures')
+     return{...base,status:'already-executed',actualDispatch:false,
+      journal:{dir:journal.dir,planPersisted:true,resultPersisted:true,
+       replayedFromJournal:true},
+      priorStatus:priorResult.status,results:priorResult.results??[]};
+    // Retry only keys that never completed; a completed consumer is never
+    // dispatched twice for the same plan fingerprint.
+    retrySubset=(priorResult.results??[])
+     .filter(r=>r&&r.status!=='completed'&&
+      plannedKeys.includes(r.key)&&['rerun','withdraw'].includes(r.action))
+     .map(r=>({key:r.key,action:r.action}));
+    if(!retrySubset.length)
+     return{...base,status:'already-executed',actualDispatch:false,
+      journal:{dir:journal.dir,planPersisted:true,resultPersisted:true,
+       replayedFromJournal:true},
+      priorStatus:priorResult.status,results:priorResult.results??[]};
+    const wroteAttempt=writeJournalOnce(journal.attemptFile(attemptNo,'plan'),
+     {schemaVersion:1,mode:'v6-dtl-rerun-attempt-plan',
+      planFingerprint:plan.planFingerprint,attempt:attemptNo,plannedAt:now,
+      retrySubset,consumerMapping:base.consumerMapping,
+      acceptanceClaimed:false,canTrade:false,researchOnly:true});
+    if(!wroteAttempt.written)
+     return{...base,status:'interrupted-plan-requires-audit',
+      actualDispatch:false,results:[],attempt:attemptNo,
+      journal:{dir:journal.dir,planPersisted:true,resultPersisted:false},
+      reason:'retry attempt already persisted; audit before any retry'};
    }
    const planRecord={schemaVersion:1,mode:'v6-dtl-rerun-plan',
     planFingerprint:plan.planFingerprint,plannedAt:now,plan,
@@ -502,7 +548,8 @@ async function executeDtlIncrementalRerun({previous=null,current,consumers={},
     previousFingerprint:previous?.fingerprint??null,
     currentFingerprint:current.fingerprint,
     acceptanceClaimed:false,canTrade:false,researchOnly:true};
-   const wrote=writeJournalOnce(journal.planFile,planRecord);
+   const wrote=attemptNo>1?{written:true}
+    :writeJournalOnce(journal.planFile,planRecord);
    if(!wrote.written){
     const existing=readJournal(journal.planFile);
     if(!existing||existing.planFingerprint!==plan.planFingerprint||
@@ -548,31 +595,38 @@ async function executeDtlIncrementalRerun({previous=null,current,consumers={},
     error:String(e?.message??e).slice(0,200)});
   }
  };
- for(const key of plan.rerunOriginalConsumers)await attempt(key,'rerun');
- for(const key of plan.withdrawPriorProjection)await attempt(key,'withdraw');
+ if(retrySubset)for(const r of retrySubset)await attempt(r.key,r.action);
+ else{
+  for(const key of plan.rerunOriginalConsumers)await attempt(key,'rerun');
+  for(const key of plan.withdrawPriorProjection)await attempt(key,'withdraw');
+ }
  const failed=results.filter(r=>r.status!=='completed').length;
  const status=!results.length?'nothing-to-dispatch'
   :failed?'completed-with-failures':'completed';
  let journalEvidence=null;
  if(journal){
   try{
-   const wrote=writeJournalOnce(journal.resultFile,
+   const resultFile=attemptNo>1?journal.attemptFile(attemptNo,'result')
+    :journal.resultFile;
+   const wrote=writeJournalOnce(resultFile,
     {schemaVersion:1,mode:'v6-dtl-rerun-result',
-     planFingerprint:plan.planFingerprint,executedAt:now,status,
+     planFingerprint:plan.planFingerprint,attempt:attemptNo,
+     executedAt:now,status,
      actualDispatch:dispatched>0,results,
      consumerMapping:base.consumerMapping,
      acceptanceClaimed:false,canTrade:false,researchOnly:true});
    journalEvidence={dir:journal.dir,planPersisted:true,
     resultPersisted:wrote.written};
    if(!wrote.written) // a concurrent finisher sealed first; keep evidence
-    journalEvidence.resultPersisted=!!readJournal(journal.resultFile);
+    journalEvidence.resultPersisted=!!readJournal(resultFile);
   }catch(e){
    journalEvidence={dir:journal.dir,planPersisted:true,
     resultPersisted:false,
     error:String(e?.message??e).slice(0,160)};
   }
  }
- return{...base,status,actualDispatch:dispatched>0,results,
+ return{...base,status,actualDispatch:dispatched>0,results,attempt:attemptNo,
+  ...(retrySubset?{retriedKeys:retrySubset.map(r=>r.key)}:{}),
   ...(journalEvidence?{journal:journalEvidence}:{})};
  }finally{inFlightPlans.delete(plan.planFingerprint);}
 }

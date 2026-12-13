@@ -8,6 +8,9 @@ const {discoverCaptures}=require('./factor-maturity-manifest');
 const {currentResearchCodeFingerprint,verifySeedRegistrationMetadata,SEED_MODE}=require('./factor-candidate-prereg');
 const {safeNew,writeNew}=require('../../scripts/factor-shadow-evolution');
 const {acquireAccountGuard}=require('./account-process-lock');
+const {validateDtlRerunSection,dtlPerception,prepareDtlRerun,
+ previewDtlRerun,settleDtlRerun,dtlSummary,executePreparedDtlRerun}
+ =require('./dtl-rerun-schedule');
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const sealed=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const inside=(a,b)=>a===b||a.startsWith(b+path.sep);
@@ -25,7 +28,7 @@ function privatePath(file){
 function validateConfig(config){
  if(!config||config.schemaVersion!==1||config.mode!=='v6-factor-research-agent'||
     config.researchOnly!==true||config.canTrade!==false||
-    Object.keys(config).some(k=>!['schemaVersion','mode','researchOnly','canTrade','cycle','outputDir'].includes(k)))
+    Object.keys(config).some(k=>!['schemaVersion','mode','researchOnly','canTrade','cycle','outputDir','dtlRerun'].includes(k)))
   throw Error('agent-config-rejected');
  validatePaths(config.cycle);
  const out=privatePath(config.outputDir);
@@ -33,6 +36,11 @@ function validateConfig(config){
   const target=path.resolve(value);
   if(inside(target,out)||inside(out,target))throw Error('agent-path-overlap-rejected');
   if(!['historyFile','picksFile','factorsFile'].includes(key))privatePath(value);
+ }
+ if(config.dtlRerun!==undefined){
+  validateDtlRerunSection(config.dtlRerun,{outputDir:out,cycle:config.cycle});
+  privatePath(config.dtlRerun.evidenceFile);
+  privatePath(config.dtlRerun.journalDir);
  }
  return config;
 }
@@ -68,7 +76,7 @@ function lineage(dir){
   return {name,fingerprint}; // No performance-driven action selection.
  });
 }
-function perceive(config,now){
+function perceive(config,now,dtlConsumers){
  const cycle=config.cycle;
  const captures=fs.existsSync(cycle.captureDir)?discoverCaptures(cycle.captureDir,{now}):[];
  const frozen=captures.map(c=>({day:c.date,featureFingerprint:c.features.fingerprint,
@@ -92,8 +100,10 @@ function perceive(config,now){
  const check=mode==='capture'?capture:observe;
  const ready=check.status==='ready';
  const localModel=process.env.V6_LOCAL_LEARNING_MODEL?hash({model:process.env.V6_LOCAL_LEARNING_MODEL,endpoint:process.env.V6_LOCAL_LEARNING_ENDPOINT||'http://127.0.0.1:11434',digest:process.env.V6_LOCAL_LEARNING_DIGEST||null}):null;
+ const dtl=config.dtlRerun?dtlPerception(config.dtlRerun,dtlConsumers):null;
  const fingerprint=hash({config,inputs,frozen,archives,modelLineage,day:day(now),
-  ...(localModel?{localModel}:{}),code:currentResearchCodeFingerprint(),controller:hash(fs.readFileSync(__filename,'utf8'))});
+  ...(localModel?{localModel}:{}),...(dtl?{dtl}:{}),
+  code:currentResearchCodeFingerprint(),controller:hash(fs.readFileSync(__filename,'utf8'))});
  return {fingerprint,mode,ready,sourceDay,captureDays:frozen.length,
   nextAction:ready?`run-${mode}-research-cycle`:
    (inputs.historyFile===null?'provide-current-day-authorized-source':
@@ -107,6 +117,11 @@ const ACTIONS=new Set(['run-capture-research-cycle','run-observe-research-cycle'
  'await-next-source-or-research-lineage','audit-private-research-artifacts-before-retry',
  'provide-sealed-prior-research-or-explicit-preregistration','await-signals-frozen-after-preregistration',
  'await-independent-matured-h5-days','await-preregistered-prefix-h5-maturity','await-global-trial-budget','configure-private-research-agent']);
+const DTL_STATUSES=new Set(['completed','completed-with-failures',
+ 'nothing-to-dispatch','already-executed','admission-rejected',
+ 'journal-blocked','interrupted-plan-requires-audit','evidence-missing',
+ 'evidence-invalid','state-blocked','preview-plan-ready',
+ 'preview-nothing-to-dispatch']);
 function summary(value={}){
  return {stage:STAGES.has(value.stage)?value.stage:'reflection',
   status:STATUSES.has(value.status)?value.status:'failed-stop-and-audit-before-retry',
@@ -115,6 +130,11 @@ function summary(value={}){
   captureDays:Number.isSafeInteger(value.captureDays)&&value.captureDays>=0?value.captureDays:0,
   shadowStatus:typeof value.shadowStatus==='string'&&value.shadowStatus.length<100&&/^(skipped-[a-z0-9-]+|candidate-auto-preregistered|shadow-[a-z-]+|paused-[a-z-]+)$/.test(value.shadowStatus)?value.shadowStatus:null,
   ...(typeof value.modelName==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,127}$/.test(value.modelName)&&/^[a-f0-9]{64}$/.test(value.modelDigest||'')?{modelName:value.modelName,modelDigest:value.modelDigest}:{}),
+  ...(DTL_STATUSES.has(value.dtlRerunStatus)?{dtlRerunStatus:value.dtlRerunStatus,
+   dtlActualDispatch:value.dtlActualDispatch===true,
+   dtlPlanFingerprint:sealed(value.dtlPlanFingerprint)?value.dtlPlanFingerprint:null,
+   dtlStateAdvanced:value.dtlStateAdvanced===true,
+   dtlReverified:value.dtlReverified===true}:{}),
   version:Number.isSafeInteger(value.version)&&value.version>=0?value.version:null,
   eventFingerprint:sealed(value.eventFingerprint)?value.eventFingerprint:null,
   checkTime:clockOk(value.checkTime)?value.checkTime:null,
@@ -242,9 +262,9 @@ function readAgentStatus(dir){
    summary({stage:'unconfigured',status:'unconfigured',nextAction:'configure-private-research-agent'});
  }catch{return summary({stage:'reflection',status:'blocked-invalid-agent-journal',nextAction:'audit-private-research-artifacts-before-retry'});}
 }
-function runAgent(config,{apply=false,now=Date.now(),ackFailure}={}){
+function runAgent(config,{apply=false,now=Date.now(),ackFailure,dtlConsumers}={}){
  if(process.env.V6_LOCAL_LEARNING_MODEL&&!/^(?:sha256:)?[a-f0-9]{64}$/.test(process.env.V6_LOCAL_LEARNING_DIGEST||''))throw Error('agent-local-model-digest-required');
- try{const value=run(config,{apply,now,ackFailure});return value&&typeof value.then==='function'?value.catch(()=>{throw Error('factor-research-agent-stopped-check-private-config-evidence-and-lock');}):value;}
+ try{const value=run(config,{apply,now,ackFailure,dtlConsumers});return value&&typeof value.then==='function'?value.catch(()=>{throw Error('factor-research-agent-stopped-check-private-config-evidence-and-lock');}):value;}
  catch{throw Error('factor-research-agent-stopped-check-private-config-evidence-and-lock');}
 }
 function agentGuard(dir,{create}={}){
@@ -273,7 +293,7 @@ function agentGuard(dir,{create}={}){
  try{check();}catch(e){fs.closeSync(fd);throw e;}
  return {check,release:()=>{if(released)return;released=true;try{check();}finally{fs.closeSync(fd);}}};
 }
-function run(config,{apply,now,ackFailure}){
+function run(config,{apply,now,ackFailure,dtlConsumers}){
  validateConfig(config);
  if(typeof apply!=='boolean'||!clockOk(now))throw Error('agent-options-rejected');
  if(ackFailure!==undefined&&(!apply||!sealed(ackFailure)))throw Error('agent-failure-ack-rejected');
@@ -283,7 +303,10 @@ function run(config,{apply,now,ackFailure}){
   const events=readEvents(dir);requireClock(events,now);const pending=pendingEntry(dir,events);
   if(pending){if(now<pending.entry.summary.checkTime)throw Error('agent-clock-rollback');return pendingStatus(pending);}
   const failed=latchedFailure(events.at(-1),now);if(failed)return failed;
-  return plan(perceive(config,now),events,now).output;
+  const dtlPreview=config.dtlRerun?previewDtlRerun(config.dtlRerun,
+   {now,consumers:dtlConsumers}):null;
+  return plan(perceive(config,now,dtlConsumers),events,now,
+   {dtlPreview}).output;
  }finally{guard.release();}}
  fs.mkdirSync(dir,{recursive:true,mode:0o700});privatePath(dir);
  const {check:checkLock,release}=agentGuard(dir,{create:true});
@@ -301,17 +324,25 @@ function run(config,{apply,now,ackFailure}){
   }
   if(ackFailure!==undefined&&(last?.outcome!=='failed'||last.fingerprint!==ackFailure))throw Error('agent-failure-ack-rejected');
   if(ackFailure===undefined){const failed=latchedFailure(last,now);if(failed){release();return failed;}}
-  const before=perceive(config,now),planned=plan(before,events,now,{acknowledged:ackFailure!==undefined});
+  const before=perceive(config,now,dtlConsumers);
+  // A sealed completed-with-failures rerun retries on the next scheduled
+  // run even when perception is otherwise unchanged; the executor only
+  // re-dispatches keys that never completed.
+  const dtlRetry=!!config.dtlRerun&&
+   last?.summary?.dtlRerunStatus==='completed-with-failures';
+  const planned=plan(before,events,now,
+   {acknowledged:ackFailure!==undefined,allowRetry:dtlRetry});
   if(planned.repeated){release();return planned.output;}
   let after=before;
-  const makeEvent=outcome=>{
+  const makeEvent=(outcome,dtl)=>{
   const shadow=outcome?.stages?.find(s=>s.stage==='independent-shadow-model');
   const status=!before.ready?'needs-data':outcome.status==='research-cycle-completed-not-certified'?
    outcome.status:'failed-stop-and-audit-before-retry';
   const output=summary({stage:'reflection',status,sourceDay:after.sourceDay,
    captureDays:after.captureDays,shadowStatus:shadow?.status,modelName:shadow?.modelName,modelDigest:shadow?.modelDigest,version:outcome?.shadowModelVersion,
    nextAction:status==='failed-stop-and-audit-before-retry'?'audit-private-research-artifacts-before-retry':
-    !before.ready?before.nextAction:shadow?.nextAction??'await-next-source-or-research-lineage',checkTime:now});
+    !before.ready?before.nextAction:shadow?.nextAction??'await-next-source-or-research-lineage',checkTime:now,
+   ...(dtl??{})});
   const body={schemaVersion:1,mode:'v6-factor-research-agent-event',sequence:events.length+1,
    parentMemory:events.at(-1)?.fingerprint??null,inputFingerprint:before.fingerprint,
    acknowledgedFailure:ackFailure??null,
@@ -321,36 +352,51 @@ function run(config,{apply,now,ackFailure}){
   return {...body,fingerprint:hash(body)};
   };
   let intent=null;
-  const finish=outcome=>{
-   const event=makeEvent(outcome);
+  const finish=(outcome,dtl)=>{
+   const event=makeEvent(outcome,dtl);
    if(intent){const active=pendingEntry(dir,events);if(!active||active.committed||active.entry.fingerprint!==intent.fingerprint)throw Error('agent-pending-changed-during-run');}
    appendEvent(dir,events,event,checkLock);
    if(intent)clearPending(dir,[...events,event],intent,checkLock);
    return summary({...event.summary,eventFingerprint:event.fingerprint});
   };
-  if(before.ready){
-   // Persist a failure-shaped intent before executing any worker. A crash or
-   // uncertain journal write cannot be converted into permission to retry.
-   intent=makeEvent({status:'failed-stop-and-audit-before-retry'});
-   checkLock();requirePrefix(dir,events);
-   writeNew(privatePath(path.join(dir,PENDING)),intent);
-   checkLock();requirePrefix(dir,events);
-   const active=pendingEntry(dir,events);
-   if(!active||active.committed||active.entry.fingerprint!==intent.fingerprint)throw Error('agent-pending-changed-before-run');
+  const dtlPrepared=config.dtlRerun?prepareDtlRerun(config.dtlRerun,
+   {now,consumers:dtlConsumers}):null;
+  if(before.ready||dtlPrepared?.ready){
+   // Persist a failure-shaped intent before executing the research cycle.
+   // A crash or uncertain journal write cannot be converted into permission
+   // to retry. A needs-data rerun dispatch needs no agent intent: the rerun
+   // journal persists its plan before dispatch and fails closed on crash,
+   // and the pending-intent protocol only admits failed/completed outcomes.
+   if(before.ready){
+    intent=makeEvent({status:'failed-stop-and-audit-before-retry'},
+     dtlPrepared?dtlSummary('interrupted-plan-requires-audit'):undefined);
+    checkLock();requirePrefix(dir,events);
+    writeNew(privatePath(path.join(dir,PENDING)),intent);
+    checkLock();requirePrefix(dir,events);
+    const active=pendingEntry(dir,events);
+    if(!active||active.committed||active.entry.fingerprint!==intent.fingerprint)throw Error('agent-pending-changed-before-run');
+   }
    let outcome;
-   try{outcome=runDailyCycle(config.cycle,{mode:before.mode,apply:true,now});}
+   try{outcome=!before.ready&&dtlPrepared?.ready
+     ?executePreparedDtlRerun(dtlPrepared)
+      .then(dtlDispatch=>({status:'needs-data',dtlDispatch}))
+     :runDailyCycle(config.cycle,{mode:before.mode,apply:true,now,
+       ...(dtlPrepared?.ready?{dtlRerun:dtlPrepared.arg}:{})});}
    catch{outcome={status:'failed-stop-and-audit-before-retry'};}
    const settle=value=>{
+    const dtl=dtlPrepared?settleDtlRerun(config.dtlRerun,
+     {now,prepared:dtlPrepared,dtlDispatch:value?.dtlDispatch}):undefined;
+    if(!before.ready)return finish(null,dtl);
     let receipt=cycleReceipt(value);
-    if(receipt.status==='research-cycle-completed-not-certified')try{after=perceive(config,now);}catch{receipt={status:'failed-stop-and-audit-before-retry'};}
-    return finish(receipt);
+    if(receipt.status==='research-cycle-completed-not-certified')try{after=perceive(config,now,dtlConsumers);}catch{receipt={status:'failed-stop-and-audit-before-retry'};}
+    return finish(receipt,dtl);
    };
    let asyncResult;
    try{asyncResult=!!outcome&&typeof outcome.then==='function';}catch{outcome=null;asyncResult=false;}
    if(asyncResult)return Promise.resolve(outcome).then(settle,()=>settle(null)).finally(release);
    const value=settle(outcome);release();return value;
   }
-  const value=finish(null);release();return value;
+  const value=finish(null,dtlPrepared?.summary);release();return value;
  }catch(e){release();throw e;}
 }
 // An unacknowledged failure is evaluated before reading fresh research evidence.
@@ -360,18 +406,19 @@ function latchedFailure(last,now){
   stage:'idle',status:'failed-stop-and-audit-before-retry',
   nextAction:'audit-private-research-artifacts-before-retry',eventFingerprint:last.fingerprint,checkTime:now}):null;
 }
-function plan(perception,events,now,{acknowledged=false}={}){
+function plan(perception,events,now,{acknowledged=false,allowRetry=false,dtlPreview=null}={}){
  const last=events.at(-1);
- const repeated=!acknowledged&&!!last&&[last.inputFingerprint,last.settledFingerprint].includes(perception.fingerprint);
+ const repeated=!acknowledged&&!allowRetry&&!!last&&[last.inputFingerprint,last.settledFingerprint].includes(perception.fingerprint);
  // A non-adjacent previously completed perception is a replay, not new evidence.
  // Acknowledging a failure does not authorize replaying an older completed run.
- if(!repeated&&events.some(e=>e.outcome==='completed'&&
+ if(!repeated&&!allowRetry&&events.some(e=>e.outcome==='completed'&&
     [e.inputFingerprint,e.settledFingerprint].includes(perception.fingerprint)))
   throw Error('agent-historical-evidence-replay');
  if(repeated)return {repeated:true,output:summary({...last.summary,stage:'idle',
   status:last.summary.status==='failed-stop-and-audit-before-retry'?last.summary.status:'unchanged',
   eventFingerprint:last.fingerprint,checkTime:now})};
  return {repeated:false,output:summary({stage:'planning',status:perception.ready?'preview-ready':'needs-data',
-  sourceDay:perception.sourceDay,captureDays:perception.captureDays,nextAction:perception.nextAction,checkTime:now})};
+  sourceDay:perception.sourceDay,captureDays:perception.captureDays,nextAction:perception.nextAction,checkTime:now,
+  ...(dtlPreview??{})})};
 }
 module.exports={runAgent,readAgentStatus,validateConfig};

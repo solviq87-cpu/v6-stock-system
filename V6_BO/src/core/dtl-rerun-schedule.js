@@ -1,0 +1,212 @@
+'use strict';
+/**
+ * Scheduled-entry wiring for the DTL incremental rerun (Issue #168).
+ *
+ * The original research agent (factor-research-agent, driven by the
+ * not-yet-deployed templates in V6_BO/deploy/dtl-research/) is the scheduled
+ * entry. When its private config carries a `dtlRerun` section, every
+ * scheduled run: loads the owner-supplied evidence file, assesses readiness,
+ * plans against the sealed previous state, dispatches through the original
+ * runDailyCycle entry into executeDtlIncrementalRerun (plan journal ->
+ * dispatch -> sealed result), then re-verifies the evidence is unchanged and
+ * only then advances the sealed state. Failures/missing consumers never
+ * advance state, so the next scheduled run retries exactly the keys that
+ * never completed; completed keys are never re-dispatched for one plan.
+ *
+ * Consumers are original-owner functions registered in code below (or
+ * injected by a code caller). The registry ships empty on purpose: until
+ * DAT/C/QS register their original consumers here, dispatch truthfully
+ * reports missing-consumer with actualDispatch:false instead of pretending
+ * a projection writer consumed the evidence. Nothing here trades, notifies,
+ * changes formal strategy/weights/thresholds, or claims acceptance.
+ */
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const {assessDtlDataReceiptReadiness,planDtlIncrementalRerun,
+ executeDtlIncrementalRerun,dtlRerunConsumerMap}
+ =require('./dtl-data-receipt-readiness');
+const {readJson}=require('./forward-tracking-store');
+const {safeNew}=require('../../scripts/factor-shadow-evolution');
+const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const sealed=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const inside=(a,b)=>a===b||a.startsWith(b+path.sep);
+
+// Original-owner consumer registry: key -> consume fn or {consume,withdraw}.
+// Owners register here in code review; config JSON can never inject code.
+const DTL_RERUN_CONSUMERS=Object.freeze({});
+
+function validateDtlRerunSection(section,{outputDir,cycle}={}){
+ if(!record(section)||section.schemaVersion!==1||
+    section.mode!=='v6-dtl-rerun-schedule'||
+    Object.keys(section).some(k=>!['schemaVersion','mode','evidenceFile',
+     'journalDir','admission'].includes(k))||
+    !record(section.admission)||
+    Object.keys(section.admission).some(k=>!['authorized','researchOnly',
+     'canTrade'].includes(k))||
+    section.admission.authorized!==true||
+    section.admission.researchOnly!==true||
+    section.admission.canTrade!==false)
+  throw Error('dtl-rerun-config-rejected');
+ const evidenceFile=safeNew(section.evidenceFile);
+ const journalDir=safeNew(section.journalDir);
+ const out=safeNew(outputDir);
+ // Journal/state live inside the agent's private outputDir (held under the
+ // agent lock); evidence is an owner original outside it, like the config.
+ if(!inside(journalDir,out)||journalDir===out)
+  throw Error('dtl-rerun-journal-outside-agent-output-rejected');
+ if(inside(evidenceFile,out))
+  throw Error('dtl-rerun-evidence-inside-agent-output-rejected');
+ for(const value of Object.values(cycle??{})){
+  if(typeof value!=='string')continue;
+  const target=path.resolve(value);
+  if(inside(evidenceFile,target)||inside(target,evidenceFile))
+   throw Error('dtl-rerun-evidence-overlap-rejected');
+ }
+ return section;
+}
+
+function loadEvidence(section){
+ let value;
+ try{value=readJson(safeNew(section.evidenceFile));}
+ catch(e){
+  if(e.code==='ENOENT')return{status:'evidence-missing',evidence:null,
+   evidenceHash:null};
+  return{status:'evidence-invalid',evidence:null,evidenceHash:null};
+ }
+ if(!record(value)||value.schemaVersion!==1||
+    value.mode!=='v6-dtl-rerun-evidence'||!record(value.evidence)||
+    Object.keys(value).some(k=>!['schemaVersion','mode','evidence'].includes(k)))
+  return{status:'evidence-invalid',evidence:null,evidenceHash:null};
+ return{status:'evidence-loaded',evidence:value.evidence,
+  evidenceHash:hash(value.evidence)};
+}
+
+const stateFileOf=section=>path.join(safeNew(section.journalDir),
+ 'dtl-rerun-state.json');
+function readState(section){
+ let value;
+ try{value=readJson(stateFileOf(section));}
+ catch(e){
+  if(e.code==='ENOENT')return{status:'no-state',previous:null};
+  return{status:'state-blocked',previous:null};
+ }
+ const{fingerprint,...body}=record(value)?value:{};
+ if(!record(value)||value.schemaVersion!==1||
+    value.mode!=='v6-dtl-rerun-state'||!sealed(fingerprint)||
+    hash(body)!==fingerprint||!record(value.readiness)||
+    !sealed(value.readiness.fingerprint)||
+    !Array.isArray(value.readiness.rows))
+  return{status:'state-blocked',previous:null};
+ return{status:'state-loaded',previous:value.readiness};
+}
+function writeState(section,current,now){
+ const dir=safeNew(section.journalDir);
+ fs.mkdirSync(dir,{recursive:true,mode:0o700});
+ const body={schemaVersion:1,mode:'v6-dtl-rerun-state',updatedAt:now,
+  readiness:current,acceptanceClaimed:false,canTrade:false,researchOnly:true};
+ const sealedBody={...body,fingerprint:hash(body)};
+ const file=stateFileOf(section);
+ const tmp=path.join(dir,'.dtl-rerun-state-'+process.pid+'-'+
+  crypto.randomBytes(6).toString('hex')+'.tmp');
+ try{
+  const fd=fs.openSync(tmp,'wx',0o600);
+  try{fs.writeFileSync(fd,JSON.stringify(sealedBody,null,2)+'\n');
+   fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
+  fs.renameSync(tmp,file);
+  const dfd=fs.openSync(dir,'r');
+  try{fs.fsyncSync(dfd);}finally{fs.closeSync(dfd);}
+ }catch(e){try{fs.unlinkSync(tmp);}catch{}throw e;}
+ return sealedBody.fingerprint;
+}
+
+// Bounded summary that may ride on the agent event/status surface. Never
+// carries evidence payloads or private paths.
+function dtlSummary(status,{actualDispatch=false,planFingerprint=null,
+    stateAdvanced=false,reverified=false}={}){
+ return{dtlRerunStatus:status,dtlActualDispatch:actualDispatch===true,
+  dtlPlanFingerprint:sealed(planFingerprint)?planFingerprint:null,
+  dtlStateAdvanced:stateAdvanced===true,dtlReverified:reverified===true};
+}
+const RETRYABLE=new Set(['completed-with-failures','evidence-missing',
+ 'evidence-invalid','state-blocked','journal-blocked',
+ 'interrupted-plan-requires-audit','admission-rejected']);
+
+// Perception identity for the scheduled entry: evidence content + consumer
+// registration, so an evidence correction or a newly registered consumer
+// re-triggers the rerun instead of reading as an unchanged replay.
+function dtlPerception(section,consumers){
+ const loaded=loadEvidence(section);
+ const map=dtlRerunConsumerMap(consumers??DTL_RERUN_CONSUMERS);
+ return{evidenceStatus:loaded.status,evidenceHash:loaded.evidenceHash,
+  consumerRegistration:map.rows.map(r=>[r.key,r.registered.consume,
+   r.registered.withdraw])};
+}
+
+// Prepare the dtlRerun argument for runDailyCycle. Read-only: loads
+// evidence + sealed previous state, assesses current readiness. A missing /
+// invalid evidence file or corrupt state blocks only the rerun (fail-closed,
+// actualDispatch:false); the research cycle itself is unaffected.
+function prepareDtlRerun(section,{now,consumers}={}){
+ const loaded=loadEvidence(section);
+ if(loaded.status!=='evidence-loaded')
+  return{ready:false,summary:dtlSummary(loaded.status)};
+ const state=readState(section);
+ if(state.status==='state-blocked')
+  return{ready:false,summary:dtlSummary('state-blocked')};
+ const current=assessDtlDataReceiptReadiness({asOf:now,
+  evidence:loaded.evidence});
+ return{ready:true,current,previous:state.previous,
+  evidenceHash:loaded.evidenceHash,
+  arg:{previous:state.previous,current,
+   consumers:consumers??DTL_RERUN_CONSUMERS,
+   admission:{authorized:true,researchOnly:true,canTrade:false},
+   journalDir:safeNew(section.journalDir),now}};
+}
+function previewDtlRerun(section,{now,consumers}={}){
+ const prepared=prepareDtlRerun(section,{now,consumers});
+ if(!prepared.ready)return prepared.summary;
+ const plan=planDtlIncrementalRerun(prepared.previous,prepared.current);
+ return dtlSummary(plan.rerunOriginalConsumers.length||
+  plan.withdrawPriorProjection.length?'preview-plan-ready'
+  :'preview-nothing-to-dispatch',
+  {planFingerprint:plan.planFingerprint});
+}
+
+// After dispatch: re-verify the evidence file still assesses to the same
+// readiness fingerprint (an original corrected mid-run must be replanned,
+// not sealed over), then advance state only on a fully sealed success.
+// already-executed advances only when the sealed prior result succeeded.
+function settleDtlRerun(section,{now,prepared,dtlDispatch}={}){
+ if(!prepared?.ready)return prepared?.summary??dtlSummary('evidence-invalid');
+ const dispatch=record(dtlDispatch)?dtlDispatch:{};
+ const status=typeof dispatch.status==='string'?dispatch.status
+  :'journal-blocked';
+ const loaded=loadEvidence(section);
+ let reverified=false;
+ if(loaded.status==='evidence-loaded'){
+  try{reverified=assessDtlDataReceiptReadiness({asOf:now,
+   evidence:loaded.evidence}).fingerprint===prepared.current.fingerprint;}
+  catch{reverified=false;}
+ }
+ const succeeded=status==='completed'||status==='nothing-to-dispatch'||
+  (status==='already-executed'&&
+   ['completed','nothing-to-dispatch'].includes(dispatch.priorStatus));
+ let stateAdvanced=false;
+ if(succeeded&&reverified){
+  try{writeState(section,prepared.current,now);stateAdvanced=true;}
+  catch{/* state stays behind; next run replans idempotently */}
+ }
+ return dtlSummary(status,{actualDispatch:dispatch.actualDispatch,
+  planFingerprint:dispatch.planFingerprint,stateAdvanced,reverified});
+}
+
+// Dispatch when the research cycle itself is not ready to run: the rerun
+// must not depend on (or be lost inside) a needs-data cycle throw. When the
+// cycle is ready the agent passes prepared.arg to runDailyCycle instead, so
+// dispatch stays inside the original entry either way.
+const executePreparedDtlRerun=prepared=>
+ executeDtlIncrementalRerun(prepared.arg);
+module.exports={DTL_RERUN_CONSUMERS,validateDtlRerunSection,loadEvidence,
+ executePreparedDtlRerun,
+ readState,writeState,dtlPerception,prepareDtlRerun,previewDtlRerun,
+ settleDtlRerun,dtlSummary,DTL_RERUN_RETRYABLE:RETRYABLE};
