@@ -29,10 +29,11 @@ function neweyWest(xs,{lags=null}={}){
   autocovs.push(g);s+=2*(1-l/(L+1))*g;
   if(!finite(g)||!finite(s))return {status:'unknown',reason:'numerical-overflow'};
  }
- // Small-sample correction n/(n-1) for the one estimated mean: iidSE is
- // then exactly the sample-sd/sqrt(n) reference, and hacSE reduces to it
- // at lags=0 instead of understating both by sqrt((n-1)/n).
- const hacSE=Math.sqrt(Math.max(s,0)/(n-1)),iidSE=Math.sqrt(gamma0/(n-1));
+ // Uncorrected Newey-West convention (autocovariances divisor n), pinned
+ // by the independent dense-kernel sandwich fixture; iidSE shares the
+ // same divisor so inflation is a pure autocorrelation ratio. Note the
+ // Welch-labelled stratified module applies an n/(n-1) correction instead.
+ const hacSE=Math.sqrt(Math.max(s,0)/n),iidSE=Math.sqrt(gamma0/n);
  if(!finite(hacSE)||!finite(iidSE)||iidSE>0&&!finite(hacSE/iidSE))return {status:'unknown',reason:'numerical-overflow'};
  return {status:'ok',n,lags:L,mean:m,hacSE,iidSE,inflation:iidSE>0?hacSE/iidSE:null,autocovs};
 }
