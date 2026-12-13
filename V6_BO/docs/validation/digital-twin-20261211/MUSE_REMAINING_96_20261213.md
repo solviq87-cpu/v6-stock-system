@@ -1347,4 +1347,3 @@
 解除/完成条件：总融合逐源验调用身份/有限scope，真实未知/延期独立保留；不是取消或签D完成。
 
 源码/证据：`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`；`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`；`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`。
-
