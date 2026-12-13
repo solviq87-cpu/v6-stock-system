@@ -68,33 +68,33 @@ function checkSource(config,mode,now){
   market=adaptAuthorizedHistory(history,{now});
  const day=currentDay(now);
  if(market.asOf!==day)return {status:'skip-no-closed-session-today',
-  asOf:market.asOf,nowDay:day};
+  asOf:market.asOf,nowDay:day,calendar:market.calendar};
  // Operator arrival time is not an exchange quote timestamp. Requiring the
  // same day and bounded age avoids silently processing yesterday's EOD input.
  const maxAge=mode==='capture'?15*60000:8*3600000;
  if(now-market.observedAt>maxAge)
-  return {status:'skip-source-observation-too-old',asOf:market.asOf};
+  return {status:'skip-source-observation-too-old',asOf:market.asOf,calendar:market.calendar};
  if(mode==='capture'){
   const report=preflight({historyFile:config.historyFile,
    picksFile:config.picksFile,factorsFile:config.factorsFile,now});
   if(!report.contractReady)
-   return {status:'blocked-source-or-signal-evidence',
+   return {status:'blocked-source-or-signal-evidence',calendar:market.calendar,
     failedStages:report.checks.filter(c=>!c.ok).map(c=>c.stage)};
-  return {status:'ready',asOf:market.asOf,
+  return {status:'ready',asOf:market.asOf,calendar:market.calendar,
    signalDays:1,expectedSignals:report.checks.at(-1).signals,
    selectedFactors:report.checks.at(-1).availableFactorIds};
  }
  if(!fs.existsSync(config.captureDir))
-  return {status:'skip-no-captured-signal-days',asOf:market.asOf};
+  return {status:'skip-no-captured-signal-days',asOf:market.asOf,calendar:market.calendar};
  const capture=discoverCaptures(config.captureDir,{now});
  if(capture.length===0)
-  return {status:'skip-no-captured-signal-days',asOf:market.asOf};
+  return {status:'skip-no-captured-signal-days',asOf:market.asOf,calendar:market.calendar};
  const mismatched=capture.some(e=>
   e.cohort.feed.provider!==market.feed.provider||
   e.cohort.feed.datasetId!==market.feed.datasetId||
   e.cohort.feed.priceBasis!==market.feed.priceBasis);
  if(mismatched)throw Error('历史冻结的价格供应商或数据集与当次行情来源不同');
- return {status:'ready',asOf:market.asOf,signalDays:capture.length};
+ return {status:'ready',asOf:market.asOf,calendar:market.calendar,signalDays:capture.length};
 }
 
 // DTL 41/44/45/09: apply 模式漏跑落痕。preview 零写；休市 skip 不落痕
@@ -113,11 +113,58 @@ function recordCaptureAttempt(config,check,now){
    throw Error('既有捕获漏跑记录完整性不一致');
   return {recorded:false,file,existing:true};}
 }
-function inspectResult(config,now){
+
+// DTL 41/44/45/09: 缺口检测接原自动运行链。expectedDays 只来自授权行情
+// calendar（不按星期推算）；积累起点 = 最早已有捕获证据日（receipt/
+// partial/attempt），起点之前不伪造漏跑；无证据且 capture 模式时起点为
+// 当日（尚未捕获即缺口），observe 无证据则起点未知、coverage 明示 unknown。
+function evidenceDays(captureDir){
+ if(!fs.existsSync(captureDir))return [];
+ const days=new Set();
+ for(const n of fs.readdirSync(captureDir)){
+  const m=/^(?:receipt|cohort|features|capture-attempt)-(\d{4}-\d{2}-\d{2})(?:-|\.json$)/.exec(n);
+  if(m)days.add(m[1]);}
+ return [...days].sort();
+}
+function expectedCaptureDays(config,check,mode){
+ const calendar=Array.isArray(check.calendar)?check.calendar:[];
+ if(!calendar.length||!check.asOf)return null;
+ const evidence=evidenceDays(config.captureDir);
+ const start=evidence.length?evidence[0]:(mode==='capture'?check.asOf:null);
+ if(!start)return [];
+ return calendar.filter(d=>d>=start&&d<=check.asOf);
+}
+function captureNextAction(coverage,check,mode){
+ if(!coverage)return null;
+ const missing=coverage.missingCaptureDays??[];
+ if(coverage.partialCaptureDays?.length)return 'inspect-partial-capture';
+ if(missing.length&&missing.at(-1)===check.asOf&&mode==='capture'&&check.status==='ready')
+  return 'run-capture-apply';
+ if(missing.length)return 'backfill-missing-capture-days-or-record-gap';
+ if(coverage.attemptDays?.length)return 'retry-capture-after-source-fix';
+ if(coverage.status!=='enumerated')return 'establish-capture-accumulation-start';
+ return null;
+}
+function captureCoverageFor(config,check,mode,now){
+ try{
+  const r=inspectResearchChain({captureDir:config.captureDir,
+   trackingDir:config.trackingDir,manifestFile:config.manifestFile,
+   modelDir:config.modelDir},
+   {now,expectedDays:expectedCaptureDays(config,check,mode)});
+  return r.captureCoverage;
+ }catch(e){
+  return {expectedDays:null,capturedDays:null,missingCaptureDays:null,
+   partialCaptureDays:[],attemptDays:[],
+   status:'unknown-inspect-failed',reason:e.message};
+ }
+}
+function inspectResult(config,now,check=null,mode='observe'){
  const r=inspectResearchChain({captureDir:config.captureDir,
   trackingDir:config.trackingDir,manifestFile:config.manifestFile,
-  modelDir:config.modelDir},{now});
- return {chainStatus:r.status,signalDays:r.signalDays,
+  modelDir:config.modelDir},
+  {now,expectedDays:check?expectedCaptureDays(config,check,mode):null});
+ return {chainStatus:r.status,captureCoverage:r.captureCoverage,
+  signalDays:r.signalDays,
   maturedH5Days:r.maturedH5Days,manifestDays:r.manifestDays,
   independentTradingDaysNeeded:r.independentTradingDaysNeeded,
   shadowModelVersion:r.shadowModelVersion??null};
@@ -154,14 +201,20 @@ function runDailyCycle(config,{mode='observe',apply=false,now=Date.now()}={}){
   let attempt=null;
   if(mode==='capture'&&apply&&['skip-source-observation-too-old','blocked-source-or-signal-evidence'].includes(check.status))
    attempt=recordCaptureAttempt(config,check,now);
+  const coverage=captureCoverageFor(config,check,mode,now);
   return publicStatus('preflight',check.status,{
    sourceDay:check.asOf??null,
    blockedStages:check.failedStages??[],applied:false,
+   captureCoverage:coverage,
+   captureNextAction:captureNextAction(coverage,check,mode),
    captureAttemptRecorded:attempt?attempt.recorded:null});}
- if(!apply)return publicStatus('preflight','preview-'+mode+'-ready',
+ if(!apply){const coverage=captureCoverageFor(config,check,mode,now);
+  return publicStatus('preflight','preview-'+mode+'-ready',
   {sourceDay:check.asOf,signals:check.expectedSignals??null,
    selectedFactors:check.selectedFactors??[],
-   archivedSignalDays:check.signalDays,applied:false});
+   archivedSignalDays:check.signalDays,applied:false,
+   captureCoverage:coverage,
+   captureNextAction:captureNextAction(coverage,check,mode)});}
  // Single orchestrator writer. The underlying modules have independent,
  // fail-closed locks and immutable event stores for interrupted restarts.
  // A stable kernel guard releases with the process. Never remove an old wx
@@ -201,9 +254,11 @@ function runDailyCycle(config,{mode='observe',apply=false,now=Date.now()}={}){
   const finish=shadow=>{
    if(shadow){if(shadow.candidateMethod==='ollama-native-structured'){stages.at(-1).modelName=shadow.modelName;stages.at(-1).modelDigest=shadow.modelDigest;}const nextAction=shadowNextAction(shadow.status);if(nextAction)stages.at(-1).nextAction=nextAction;
     if(Number.isSafeInteger(shadow.pendingPrefixDays)&&shadow.pendingPrefixDays>0)stages.at(-1).pendingPrefixDays=shadow.pendingPrefixDays;}
-   const state=phase('read-only-chain-audit',()=>({status:'checked',...inspectResult(config,now)}));
+   const state=phase('read-only-chain-audit',()=>({status:'checked',...inspectResult(config,now,check,mode)}));
    return publicStatus('finished','research-cycle-completed-not-certified',{applied:true,sourceDay:check.asOf,stages,
-    chainStatus:state.chainStatus,archivedSignalDays:state.signalDays,maturedH5Days:state.maturedH5Days,
+    chainStatus:state.chainStatus,captureCoverage:state.captureCoverage,
+    captureNextAction:captureNextAction(state.captureCoverage,check,mode),
+    archivedSignalDays:state.signalDays,maturedH5Days:state.maturedH5Days,
     manifestDays:state.manifestDays,independentTradingDaysNeeded:state.independentTradingDaysNeeded,shadowModelVersion:state.shadowModelVersion});
   };
   if(maturity.maturedDays>=36){
@@ -215,5 +270,5 @@ function runDailyCycle(config,{mode='observe',apply=false,now=Date.now()}={}){
   const result=finish(null);release();return result;
  }catch(e){release();throw e;}
 }
-module.exports={validatePaths,checkSource,runDailyCycle,
+module.exports={validatePaths,checkSource,runDailyCycle,expectedCaptureDays,captureNextAction,
  runProspectiveShadowResearch};

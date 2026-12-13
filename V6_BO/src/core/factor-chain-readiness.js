@@ -25,6 +25,21 @@ function normalizePaths({captureDir,trackingDir,manifestFile,modelDir}={}){
   safeNew(key.endsWith('Dir')?path.join(fields[key],'readiness-check.json'):fields[key]);
  return fields;
 }
+const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&
+ new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
+function normalizeExpectedDays(expectedDays){
+ if(expectedDays===null||expectedDays===undefined)return null;
+ if(!Array.isArray(expectedDays)||expectedDays.some(d=>!validDay(d)))
+  throw Error('预期捕获交易日历无效');
+ return [...new Set(expectedDays)].sort();
+}
+function coverageOf(expected,all,gaps){
+ return {expectedDays:expected?expected.length:null,capturedDays:all.size,
+  missingCaptureDays:expected?expected.filter(d=>!all.has(d)):null,
+  partialCaptureDays:gaps.partialDays,attemptDays:gaps.attemptDays,
+  status:expected?(expected.length?'enumerated':'unknown-no-accumulation-start')
+   :'unknown-no-expected-calendar'};
+}
 function inspectResearchChain(config,{now=Date.now(),expectedDays=null}={}){
  const {captureDir,trackingDir,manifestFile,modelDir}=normalizePaths(config);
  if(!Number.isSafeInteger(now)||now<=0)throw Error('研究链检查时间无效');
@@ -33,8 +48,11 @@ function inspectResearchChain(config,{now=Date.now(),expectedDays=null}={}){
   liveQuotesVerified:false,cloudDeploymentVerified:false,
   canTrade:false,productionWeightsChanged:false,
   shadowModelProfitabilityVerified:false};
+ const expected=normalizeExpectedDays(expectedDays);
  if(!fs.existsSync(captureDir)){
-  return {...base,status:'no-captured-evidence',signalDays:0,
+  return {...base,status:'no-captured-evidence',
+   captureCoverage:coverageOf(expected,new Map(),{partialDays:[],attemptDays:[]}),
+   signalDays:0,
    maturedH5Days:0,manifestDays:0,independentTradingDaysNeeded:36,
    eligibleForTraining:false,shadowModels:0};
  }
@@ -100,12 +118,8 @@ function inspectResearchChain(config,{now=Date.now(),expectedDays=null}={}){
  else if(!previous)status='shadow-model-not-accepted';
  else status='shadow-research-version-present';
  const gaps=discoverCaptureGaps(captureDir);
- const expected=Array.isArray(expectedDays)?expectedDays.filter(d=>typeof d==='string') : null;
  return {...base,status,
-  captureCoverage:{expectedDays:expected?expected.length:null,capturedDays:captures.length,
-   missingCaptureDays:expected?expected.filter(d=>!all.has(d)):null,
-   partialCaptureDays:gaps.partialDays,attemptDays:gaps.attemptDays,
-   status:expected?'enumerated':'unknown-no-expected-calendar'},
+  captureCoverage:coverageOf(expected,all,gaps),
   signalDays:captures.length,maturedH5Days:snapshotDays.length,
   pendingH5Days:pendingH5.length,
   missingObservationDays:missingObservations.length,

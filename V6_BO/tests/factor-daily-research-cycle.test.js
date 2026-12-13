@@ -109,6 +109,10 @@ test('default preview is completely zero-write, no network or factor state',t=>{
  assert.equal(preview.signals,5);
  assert.deepEqual(preview.selectedFactors,['sector_heat','leader_strength']);
  assert.equal(preview.providerRightsIndependentlyVerified,false);
+ // DTL: gap detection consumed by the original cycle entry (preview too).
+ assert.equal(preview.captureCoverage.status,'enumerated');
+ assert.deepEqual(preview.captureCoverage.missingCaptureDays,[days[currentIndex]]);
+ assert.equal(preview.captureNextAction,'run-capture-apply');
  assert.equal(preview.canTrade,false);
  const viaCLI=main(['capture',configFile],{now:stamp});
  assert.equal(viaCLI.status,'preview-capture-ready');
@@ -125,6 +129,9 @@ test('operator apply: closed same-day data -> immutable cohort -> H5 pending -> 
  assert.equal(first.stages[1].stage,'immutable-eod-capture');
  assert.equal(first.stages.at(-1).stage,'read-only-chain-audit');
  assert.equal(first.archivedSignalDays,1);
+ assert.equal(first.captureCoverage.status,'enumerated');
+ assert.deepEqual(first.captureCoverage.missingCaptureDays,[]);
+ assert.equal(first.captureNextAction,null);
  assert.equal(first.maturedH5Days,0);
  assert.equal(first.manifestDays,0);
  assert.equal(first.independentTradingDaysNeeded,36);
@@ -137,6 +144,10 @@ test('operator apply: closed same-day data -> immutable cohort -> H5 pending -> 
  const second=runDailyCycle(config,{mode:'observe',apply:true,now:matureStamp});
  assert.equal(second.status,'research-cycle-completed-not-certified');
  assert.equal(second.archivedSignalDays,1);
+ // Observe 5 trading days later: authorized calendar enumerates the gap
+ // since accumulation start; missing days are disclosed, not hidden.
+ assert.equal(second.captureCoverage.missingCaptureDays.length,5);
+ assert.equal(second.captureNextAction,'backfill-missing-capture-days-or-record-gap');
  assert.equal(second.maturedH5Days,1);
  assert.equal(second.manifestDays,1);
  assert.equal(second.independentTradingDaysNeeded,35);
@@ -279,6 +290,9 @@ test('stale same-day source and expired factor/pick snapshot block capture, atte
  const stale=runDailyCycle(config,{mode:'capture',apply:true,
   now:at(day,'16:35:00')});
  assert.equal(stale.status,'skip-source-observation-too-old');
+ assert.equal(stale.captureAttemptRecorded,true);
+ assert.equal(stale.captureCoverage.attemptDays.length,1);
+ assert.equal(stale.captureNextAction,'backfill-missing-capture-days-or-record-gap');
  assert.equal(fs.existsSync(config.marketFile),false);
  const factors=JSON.parse(fs.readFileSync(config.factorsFile,'utf8'));
  factors.rows[0].factorEvidence.sectorHeatScore.source='wrong-provider';
