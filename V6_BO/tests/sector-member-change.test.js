@@ -175,3 +175,30 @@ test('unsealed disclosed set is described but never upgraded to frozen-set seman
  assert.equal(prepared.phases.find(x=>x.code==='BK1'),undefined,
   'phase projection still requires the sealed frozen set');
 });
+
+test('partial disclosure with differing disclosed sets fails closed, not changed:false',()=>{
+ const records=swapRecords();
+ // Undisclose the last two days entirely (no list, no hash): the disclosed
+ // subset (base,base,swapped) already proves a change.
+ for(const i of [3,4]){const row=records[i].data.study.sectors.find(x=>x.code==='BK1');
+  delete row.members;delete row.memberSetHash;}
+ const five=bk1(evaluate(records,{tradeDates:dates,asOf:end})).fiveSession;
+ assert.equal(five.status,'unknown');
+ assert.equal(five.reason,'membership-identity-changed');
+ assert.equal(five.membershipChange.changed,true);
+ assert.equal(five.membershipChange.basis,'partial-member-list');
+ assert.equal(five.membershipChange.disclosedDays,3);
+ assert.equal(five.membershipChange.commonCount,null);
+ assert.notEqual(five.label,'five-session-broad-strength');
+});
+test('partial equal disclosure without sealed hash is changed:null, never false',()=>{
+ const records=dates.map(d=>make(d));
+ for(const i of [3,4]){const row=records[i].data.study.sectors.find(x=>x.code==='BK1');
+  delete row.members;delete row.memberSetHash;}
+ const five=bk1(evaluate(records,{tradeDates:dates,asOf:end})).fiveSession;
+ assert.equal(five.membershipChange.changed,null);
+ assert.equal(five.membershipChange.basis,'partial-member-list');
+ assert.equal(five.membershipChange.disclosedDays,3);
+ assert.equal(five.membershipIdentityStatus,'partial-member-disclosure');
+ assert.equal(five.label,'five-session-membership-unverified');
+});

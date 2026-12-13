@@ -134,8 +134,16 @@ function evaluateSectorRotation(records,{tradeDates,asOf=Date.now()}={}){
   // state exactly how the basket moved. Only a change that cannot be named
   // (hash/count/version moved but member lists are missing) stays unknown,
   // because common/union and entrant/leaver would have to be fabricated.
+  // Partial disclosure must not fail open: if the disclosed subset already
+  // differs, the basket is KNOWN to have changed even though undisclosed
+  // days prevent naming full entrants/leavers. Checking only disclosedAll
+  // reported changed:false + broad-strength for exactly that case.
+  const disclosedRows=rows.filter(x=>x.members!==null);
+  const disclosedSetsDiffer=disclosedRows.length>1&&disclosedRows.some(x=>
+   x.members.length!==disclosedRows[0].members.length||
+   x.members.some((m,i)=>m!==disclosedRows[0].members[i]));
   const changeSignal=versions.length>1||new Set(counts).size>1||
-   new Set(hashes.filter(x=>x!==null)).size>1||disclosedAll&&!setsEqual;
+   new Set(hashes.filter(x=>x!==null)).size>1||disclosedSetsDiffer;
   if(disclosedAll){
    const sets=rows.map(x=>new Set(x.members));
    const common=rows[0].members.filter(m=>sets.every(set=>set.has(m)));
@@ -155,7 +163,9 @@ function evaluateSectorRotation(records,{tradeDates,asOf=Date.now()}={}){
     leaversSinceFirst:rows[0].members.filter(m=>!sets.at(-1).has(m)),
     transitions};
   }else if(changeSignal){
-   out.membershipChange={changed:true,basis:'member-list-unavailable',
+   out.membershipChange={changed:true,
+    basis:disclosedRows.length?'partial-member-list':'member-list-unavailable',
+    disclosedDays:disclosedRows.length,
     classificationVersions:versions,memberCounts:counts,
     commonCount:null,unionCount:null,commonShareOfUnionPct:null,
     entrantsSinceFirst:null,leaversSinceFirst:null,transitions:null};
@@ -164,8 +174,13 @@ function evaluateSectorRotation(records,{tradeDates,asOf=Date.now()}={}){
    return out;
   }else{
    const sealedSame=sealedAll&&new Set(hashes).size===1;
-   out.membershipChange={changed:false,
-    basis:sealedSame?'sealed-hash':'member-list-unavailable',
+   // Partial-but-equal disclosure without a sealed hash proves nothing
+   // about the undisclosed days: changed is null (unknown), never false.
+   const partialUnverified=!sealedSame&&disclosedRows.length>0&&!disclosedAll;
+   out.membershipChange={changed:partialUnverified?null:false,
+    basis:sealedSame?'sealed-hash':partialUnverified?'partial-member-list':
+     'member-list-unavailable',
+    disclosedDays:disclosedRows.length,
     classificationVersions:versions,memberCounts:counts,
     commonCount:sealedSame?counts[0]:null,
     unionCount:sealedSame?counts[0]:null,
@@ -185,12 +200,15 @@ function evaluateSectorRotation(records,{tradeDates,asOf=Date.now()}={}){
    'membership-changed-disclosed':
    sealedAll&&new Set(hashes).size===1?'matching-frozen-set':
    disclosedAll?'matching-disclosed-set-unsealed':
+   out.membershipChange.changed===null?'partial-member-disclosure':
    'legacy-or-incomplete-set-evidence';
   out.scoreChange=round(b.score-a.score);
   out.breadthChangePctPoints=round(b.upPct-a.upPct);
   out.meanScore=round(observations.reduce((sum,s)=>sum+s.score,0)/n);
   if(out.membershipChange.changed)
    out.label=(n===3?'three':'five')+'-session-membership-changed';
+  else if(out.membershipChange.changed===null)
+   out.label=(n===3?'three':'five')+'-session-membership-unverified';
   else if(n===3){
    out.label=observations.every(s=>s.score>=65&&s.upPct>=60&&s.state==='broad-strength')?
     'three-session-broad-strength':
