@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "actualExecutionHead": "33844ec93f377dd292e301e2e01aae867c44c1ea",
+  "approvedPlanSha256": "627c2617849448d1b90ad123bc2df3895fce24daece72faeb783b05156def009",
+  "originalReceiptSha256": "9ce2c06e42b61e66625aad40bfd4a69a818b8b6c0fc272c61a50960a1e9fdff4",
+  "artifacts": [
+    {
+      "artifact": "stdout.raw",
+      "rawBytes": 19120,
+      "rawSha256": "82746dfa6c21c83c1c3ef76e34cf2a083b4b803b4a2a23dde21051b744ab1357",
+      "publicGzip": "hook-stdout.raw.gz",
+      "gzipBytes": 7850,
+      "gzipSha256": "d26b323c9207e2b7bcaa041cb73beaa9bba2a3ee896563ddcce7b6ebc7299373",
+      "exact": true
+    },
+    {
+      "artifact": "stderr.raw",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicGzip": "hook-stderr.raw.gz",
+      "gzipBytes": 20,
+      "gzipSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "exact": true
+    },
+    {
+      "artifact": "hook-result.json",
+      "rawBytes": 23137,
+      "rawSha256": "3ee574614e27499d1d653e1a4480e09f6745525aba184b1c76cb5d522d0334ff",
+      "publicGzip": "hook-result.json.gz",
+      "gzipBytes": 7970,
+      "gzipSha256": "ea2db4d5c3a3cea0c7fc39cb931577a650d15af8688ef97d7ad2bfe8cdd546f2",
+      "exact": true
+    }
+  ],
+  "resultType": "four-stub-hook-controls-six-monitor-cycles",
+  "passed": 4,
+  "total": 4,
+  "originalMonitorCycles": 6,
+  "actualHistoryCalls": "stub-only",
+  "actualHypothesisConsumerCalls": 0,
+  "actualNativeCalls": 0,
+  "priorTenControlsRerun": false,
+  "initialTenControlFailurePreserved": true,
+  "newMarketSamples": 0,
+  "newFees": 0,
+  "fullCliListenTimerExecuted": false,
+  "qualifiedPositivePathExecuted": false,
+  "original54aSigned": false,
+  "existingWorkspaceReceiptSha256": "24aac634fed1fafaa914835747cce2733e7de085257d4a2cc64d62786a3aab80",
+  "publicationOnlyNoExecution": true
+}

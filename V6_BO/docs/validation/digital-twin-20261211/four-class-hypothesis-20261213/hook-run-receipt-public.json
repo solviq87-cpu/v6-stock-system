@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "runId": "dtl54-stub-hook-once-20261213",
+  "approvedPlanSha256": "627c2617849448d1b90ad123bc2df3895fce24daece72faeb783b05156def009",
+  "actualExecutionHead": "33844ec93f377dd292e301e2e01aae867c44c1ea",
+  "sourceBaseHead": "33ee0634c2e3241e6992a7baa47eb61a10959ea7",
+  "businessExit": 0,
+  "effectiveExit": 0,
+  "error": null,
+  "timeout": false,
+  "sourceChanges": [],
+  "sourceUnchanged": true,
+  "wholeSeconds": 0.36565551499370486,
+  "rusage": {
+    "maxRssKiB": 67376,
+    "userSeconds": 0.140518,
+    "systemSeconds": 0.08030699999999999
+  },
+  "rusageScope": "wait4 exact child/descendants after exit, not simultaneous peak or production SLA",
+  "attempts": 1,
+  "automaticRetries": 0,
+  "newMarketData": 0,
+  "modelsInvoked": 0,
+  "classification": "redacted-original-stub-hook-engineering-receipt-not-market-study",
+  "originalReceiptSha256": "9ce2c06e42b61e66625aad40bfd4a69a818b8b6c0fc272c61a50960a1e9fdff4",
+  "redactedFields": [
+    "private command paths",
+    "approval content and private file directory"
+  ],
+  "productionUsed": false
+}

@@ -1,6 +1,6 @@
 # 原54.a：四类冻结证据到待验证假设的薄消费者（静态准备）
 
-基线dev `7145bbafadb4ecb8d35899acec753697696bb5ad`。原consumer提交仅新增本目录，不改原C core、策略、权限、workspace/knowledge合同或生产；后续原archive-monitor显式opt-in薄接线仅静态准备，见[HOOK.md](HOOK.md)。旧分支/原件保留，复用已有工作树，没有新full checkout。首组已由root准确批准执行，5项通过、第6项控制字段路径错误后停止，原失败永久保留；本次仅修该测试路径，**修正组已另行批准并完成10/10，见[READOUT.md](READOUT.md)**。没有模型、真实市场计算或服务操作，不签54.a。
+基线dev `7145bbafadb4ecb8d35899acec753697696bb5ad`。原consumer提交仅新增本目录，不改原C core、策略、权限、workspace/knowledge合同或生产；后续原archive-monitor显式opt-in薄接线已完成唯一4组stub控制，见[HOOK.md](HOOK.md)及[HOOK_READOUT.md](HOOK_READOUT.md)。旧分支/原件保留，复用已有工作树，没有新full checkout。首组已由root准确批准执行，5项通过、第6项控制字段路径错误后停止，原失败永久保留；本次仅修该测试路径，**修正组已另行批准并完成10/10，见[READOUT.md](READOUT.md)**。没有模型、真实市场计算或服务操作，不签54.a。
 
 ## 补的是哪个实际缺口
 

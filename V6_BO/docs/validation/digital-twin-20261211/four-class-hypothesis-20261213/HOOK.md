@@ -1,4 +1,4 @@
-# 原54.a：同一归档监控周期的显式假设接线（未执行准备）
+# 原54.a：同一归档监控周期的显式假设接线（一次控制已完成）
 
 基线 `33ee0634c2e3241e6992a7baa47eb61a10959ea7`。已完成的10控制及其首轮失败沿[READOUT.md](READOUT.md)保存，本接线不重跑它们。此次仅修改原DTL `archive-monitor.cjs`，新增本目录4组控制/启动器/计划；未改C core、正式策略、权限、知识或容量合同，没有服务操作。
 
@@ -19,4 +19,4 @@
 
 本组不调用CLI主入口、listen/timer，也不证明投影齐全后的原四体系成功分支或实际后台部署。测试sourceGuard为固定SHA夹具；外层启动器前后核完整冻结绑定，实际require.cache逐项验。完整clean-Git CLI guard另属原入口，本组不冒已运行。真实四类合格样本、候选正向保存及K/timeline正式接线仍未验证，54.a不验收。
 
-计划 `hook-plan.json` 固定唯一run-id与新0700输出，0600文件/O_EXCL，无自动重试。沿原seccomp拒网络及ENETUNREACH负控，不降级；CPU5秒/整组15秒、单核/nice10/core0、Node堆128MiB、每文件2MiB。不是总RSS硬限或生产SLA。源/plan/Node前后漂移或实际加载未绑定源均使有效退出非零；真实失败完整保留。只有Python AST/文件hash元数据准备，Node/控制/kernel执行0。root和独审按准确计划SHA另批一组前不得运行。
+计划 `hook-plan.json` 固定唯一run-id与新0700输出，0600文件/O_EXCL，无自动重试。沿原seccomp拒网络及ENETUNREACH负控，不降级；CPU5秒/整组15秒、单核/nice10/core0、Node堆128MiB、每文件2MiB。不是总RSS硬限或生产SLA。源/plan/Node前后漂移或实际加载未绑定源均使有效退出非零；真实失败完整保留。冻结准备时只有Python AST/文件hash元数据，Node/控制/kernel执行0。随后root与独审按准确计划另批唯一组，实际4/4成功，见[HOOK_READOUT.md](HOOK_READOUT.md)。原计划保留冻结时状态，不倒改为结果，也不授权重复运行。

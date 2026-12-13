@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "classification": "inherited-original-retained-observations-to-isolated-hypothesis-intake-not-new-study",
+  "sourceExecutionHead": "33ee0634c2e3241e6992a7baa47eb61a10959ea7",
+  "originalReceiptSha256": "24aac634fed1fafaa914835747cce2733e7de085257d4a2cc64d62786a3aab80",
+  "originalResultSha256": "282b90aab022168bcef4300f426245b64a36fb2c5dc53c84e4158fbfced1cad3",
+  "sourceRecordsBefore": 74,
+  "sourceRecordsAfter": 74,
+  "sourcePrefixUnchanged": true,
+  "verificationScope": "Verified 74 journal events hash/sequence/bytes before and after, not rechecking every archived raw payload in older packages.",
+  "sourceAnalysisCount": 12,
+  "originalStatisticalRows": 64,
+  "commonMatureCandidates": 0,
+  "hypotheses": 0,
+  "state": "needs-data",
+  "exclusions": {
+    "invalid-time-source-or-contract": 16,
+    "other-system-or-horizon": 48
+  },
+  "exclusionsMeaning": "16 invalid-time/source/contract rows and 48 other-system-or-horizon rows; not 64 mature observations or failure cases.",
+  "eventHash": "621e81d264d7c1dc60abd759cf5da01747c656828b88a47846bfaebfa9cc1894",
+  "actualCliReadbackSameEvent": true,
+  "newMarketSamples": 0,
+  "newProviderRequests": 0,
+  "training": false,
+  "formalRootWritten": false,
+  "sourceAuthenticated": false,
+  "pointInTimeCertified": false,
+  "effectVerified": false,
+  "original54aAccepted": false,
+  "executedAgainDuringPublication": false
+}
