@@ -89,7 +89,7 @@ test('learning eligibility gates hypothesis draft admission for all case types',
 
 test('draft admission fail-closed on flag false/missing/forged/conflicting identity',()=>{
  const draft={hypothesis:'h',target:'t',refutation:'r',budget:{maxTrials:3}};
- const ok={type:'failure',code:'000001',freezeHash:'a'.repeat(64),learningEligible:true,reason:null};
+ const ok={type:'failure',code:'000001',freezeHash:'a'.repeat(64),learningEligible:true,reason:null,role:'selected',changePct:-2,horizonDays:1,thresholds:{successPct:0,missedPct:5},inScanScope:false,missedReason:null,exclusionKind:null,exclusionKindStatus:'missing'};
  assert.equal(buildHypothesisDraft(ok,draft).status,'pending-owner-ruling');
  // 资格 false / 历史行缺标志 / 非布尔伪造真值 => 拒绝（历史行须重分类）
  for(const bad of [{...ok,learningEligible:false},{type:'failure',code:ok.code,freezeHash:ok.freezeHash},
@@ -109,7 +109,7 @@ test('draft admission fail-closed on flag false/missing/forged/conflicting ident
 
 test('draft admission idempotent and does not mutate input',()=>{
  const draft={hypothesis:'h',target:'t',refutation:'r',budget:{maxTrials:3}};
- const c=Object.freeze({type:'missed',code:'000001',freezeHash:'a'.repeat(64),learningEligible:true,reason:null,missedReason:'missed-scan'});
+ const c=Object.freeze({type:'missed',code:'000001',freezeHash:'a'.repeat(64),learningEligible:true,reason:null,missedReason:'missed-scan',role:'near',changePct:8,horizonDays:1,thresholds:{successPct:0,missedPct:5},inScanScope:true,exclusionKind:null,exclusionKindStatus:'missing'});
  const a=buildHypothesisDraft(c,draft),b=buildHypothesisDraft(c,draft);
  assert.deepEqual(a,b);assert.equal(a.status,'pending-owner-ruling');
  const rejected=Object.freeze({...c,type:'ordinary-non-hit',learningEligible:false});
@@ -192,7 +192,7 @@ test('exclusionKind known mapping, unknown/conflict fail-closed, legacy compat, 
  const forged={type:'correct-rejection',code:'000001',freezeHash:'a'.repeat(64),learningEligible:true,reason:null,exclusionKindStatus:'unknown-kind'};
  assert.equal(buildHypothesisDraft(forged,draft).reason,'exclusion-kind-unknown-or-conflict');
  assert.equal(buildHypothesisDraft({...forged,exclusionKindStatus:'known',exclusionKind:'bogus'},draft).reason,'exclusion-kind-unknown-or-conflict');
- const okDraft=buildHypothesisDraft({...forged,exclusionKindStatus:'known',exclusionKind:'sealed-limit'},draft);
+ const okDraft=buildHypothesisDraft({...forged,exclusionKindStatus:'known',exclusionKind:'sealed-limit',role:'blocked',changePct:-3,horizonDays:1,thresholds:{successPct:0,missedPct:5},inScanScope:false,missedReason:null},draft);
  assert.equal(okDraft.status,'pending-owner-ruling');assert.equal(okDraft.exclusionKind,'sealed-limit');
 });
 
@@ -272,4 +272,39 @@ test('warnings carry stable codes; cross-day aggregation idempotent, conflict fa
  ]);
  assert.equal(invalid.invalidEntries,1);assert.equal(invalid.invalidFailureCases,1);
  assert.equal(invalid.failureOccurrences,0);
+});
+
+test('draft admission reclassifies from evidence; self-reported eligibility alone rejected; budget capped',()=>{
+ const draft={hypothesis:'h',target:'t',refutation:'r',budget:{maxTrials:3}};
+ const ev={code:'000001',freezeHash:'a'.repeat(64),learningEligible:true,reason:null,
+  horizonDays:1,thresholds:{successPct:0,missedPct:5},inScanScope:false,missedReason:null,
+  exclusionKind:null,exclusionKindStatus:'missing'};
+ // 伪造资格：只有自报 type+learningEligible、无证据 => 拒绝（旧绕过）
+ assert.equal(buildHypothesisDraft({type:'success',code:ev.code,freezeHash:ev.freezeHash,learningEligible:true},draft).reason,
+  'case-evidence-incomplete-for-reclassification');
+ // 自报与证据派生不一致：selected 涨 5% 自报 failure / 跌自报 success
+ assert.equal(buildHypothesisDraft({...ev,type:'failure',role:'selected',changePct:5},draft).reason,'case-reclassification-mismatch');
+ assert.equal(buildHypothesisDraft({...ev,type:'success',role:'selected',changePct:-2},draft).reason,'case-reclassification-mismatch');
+ // blocked 无排除身份自报 correct-rejection；near 上涨但不在扫描范围自报 missed
+ assert.equal(buildHypothesisDraft({...ev,type:'correct-rejection',role:'blocked',changePct:-3},draft).reason,
+  'case-evidence-incomplete-for-reclassification');
+ assert.equal(buildHypothesisDraft({...ev,type:'missed',role:'near',changePct:9,missedReason:'unknown'},draft).reason,
+  'case-reclassification-mismatch');
+ // 调用方阈值与案例携带阈值冲突 => 拒绝；一致时可准入且证据绑定草案
+ const okCase={...ev,type:'failure',role:'selected',changePct:-2};
+ assert.equal(buildHypothesisDraft(okCase,{...draft,thresholds:{successPct:-10,missedPct:5}}).reason,'case-thresholds-conflict');
+ const okDraft=buildHypothesisDraft(okCase,{...draft,thresholds:{successPct:0,missedPct:5}});
+ assert.equal(okDraft.status,'pending-owner-ruling');
+ assert.equal(okDraft.classificationEvidence.derivedType,'failure');
+ assert.deepEqual(okDraft.classificationEvidence.thresholds,{successPct:0,missedPct:5});
+ // budget 上限镜像原入口 20：20 可、21 与天文数字拒绝
+ assert.equal(buildHypothesisDraft(okCase,{...draft,budget:{maxTrials:20}}).status,'pending-owner-ruling');
+ assert.equal(buildHypothesisDraft(okCase,{...draft,budget:{maxTrials:21}}).reason,'trial-budget-exceeds-cap');
+ assert.equal(buildHypothesisDraft(okCase,{...draft,budget:{maxTrials:1000000000}}).reason,'trial-budget-exceeds-cap');
+ // classify 产物自带证据：全链路仍可准入（horizonDays 须显式期限窗口）
+ const c=classifyReviewCases([{code:'000009',freezeHash:'d'.repeat(64),role:'selected',
+  windows:[{status:'observed',changePct:-2,horizonDays:1,target:'2026-01-05'}]}],
+  {successPct:0,missedPct:5,horizonDays:1}).cases[0];
+ assert.deepEqual(c.thresholds,{successPct:0,missedPct:5});
+ assert.equal(buildHypothesisDraft(c,draft).status,'pending-owner-ruling');
 });

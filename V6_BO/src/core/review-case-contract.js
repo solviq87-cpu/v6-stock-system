@@ -41,6 +41,9 @@ const EXCLUSION_KINDS = [
   'quote-gate', // 原始报价门禁未过（blockedCounts 口径）
   'score-or-evidence-insufficient', // 精选评分或入选依据不足（blockedCounts 口径）
 ];
+// 试验预算上限镜像原研究问题入口 experimentBudget=20
+// （research-problem-intake），草案不得自报超限预算绕过配额裁定。
+const MAX_TRIAL_BUDGET = 20;
 const boundedText = (x, max = 200) => typeof x === 'string' && x.trim() ? x.trim().slice(0, max) : null;
 // 归一排除身份：结构化 kind（exclusionKind 或 exclusion.kind）优先且
 // 双源须一致；旧合同字段 excludedBy/exclusionReason 仅作兼容显式排除；
@@ -104,6 +107,7 @@ function classifyReviewCases(rows = [], thresholds = {}) {
   const missedReasonCounts = Object.fromEntries(MISSED_REASONS.map(r => [r, 0]));
   for (const row of Array.isArray(rows) ? rows : []) {
     let type = 'unknown', reason = null;
+    const inScanScope = row.inScope === true || Boolean(row.scanStatus || row.scan?.status);
     const exclusion = normalizeExclusion(row);
     const { window: win, reason: winReason } = matureWindow(row, horizonDays);
     if (!thresholdsValid) reason = 'thresholds-not-declared';
@@ -128,7 +132,7 @@ function classifyReviewCases(rows = [], thresholds = {}) {
     } else if (['near', 'contrast'].includes(row.role)) {
       // 普通未命中（未被门禁排除、只是未入选）不等于漏选；
       // 只有在原扫描范围内（scan finished 或显式 inScope）且明显上涨才是漏选。
-      const inScanScope = row.inScope === true || Boolean(row.scanStatus || row.scan?.status); // 已尝试扫描（含漏扫）才谈漏选
+      // 已尝试扫描（含漏扫）才谈漏选
       if (win.changePct >= missedPct && inScanScope) { type = 'missed'; reason = missedReason(row); }
       else if (win.changePct >= missedPct) reason = 'not-in-scan-scope-or-unknown';
       else type = 'ordinary-non-hit';
@@ -146,6 +150,10 @@ function classifyReviewCases(rows = [], thresholds = {}) {
       horizonDays: finite(horizonDays) ? horizonDays : (win?.horizonDays ?? win?.days ?? null),
       // 错误/未知标签不得进入自动学习：仅证据齐全的四类可学习。
       learningEligible: LEARNING_ELIGIBLE_TYPES.includes(type),
+      // 分类证据随案例传递，供草案准入重分类复验（不信任自报
+      // type/learningEligible）：阈值与扫描范围是派生类型的必要输入。
+      thresholds: thresholdsValid ? { successPct, missedPct } : null,
+      inScanScope,
       // 特征透传供 42.a 共同特征提取；只透传已有字段，不补造。
       score: finite(row.score)?row.score:null,
       opposition: finite(row.opposition)?row.opposition:null,
@@ -185,6 +193,67 @@ function classifyReviewCases(rows = [], thresholds = {}) {
 }
 
 /**
+ * 草案准入重分类复验：不信任自报 type/learningEligible，依据案例
+ * 证据（role/changePct/horizonDays/阈值/排除身份/扫描范围）按与
+ * classifyReviewCases 相同的规则重新派生类型，与自报不一致或证据
+ * 缺失一律 fail-closed。阈值优先取调用方显式声明（callerThresholds，
+ * 信任边界在调用方），否则取分类产物随案例携带的 thresholds；两者
+ * 同时存在且不一致即身份冲突。注意：本复验封堵缺证据/自相矛盾的
+ * 自报绕过；证据被整体伪造且自洽者仍须靠冻结档案回读与 C/QS
+ * 采纳裁定识别，本层不宣称来源认证。
+ * 返回 {derivedType, thresholds} 或 {reason}。
+ */
+function verifyCaseClassification(caseRow, callerThresholds) {
+  const embedded = caseRow?.thresholds;
+  const hasCaller = callerThresholds != null;
+  const hasEmbedded = embedded != null;
+  if (hasCaller && hasEmbedded
+    && (callerThresholds.successPct !== embedded.successPct
+      || callerThresholds.missedPct !== embedded.missedPct))
+    return { reason: 'case-thresholds-conflict' };
+  const thresholds = hasCaller ? callerThresholds : embedded;
+  const { successPct, missedPct } = thresholds || {};
+  // horizonDays 可为 null（原窗口未登记期限，草案如实披露未知）；
+  // 出现时须为正整数，伪造期限值 fail-closed。类型派生不依赖期限。
+  if (!finite(successPct) || !finite(missedPct)
+    || !['selected', 'blocked', 'near', 'contrast'].includes(caseRow?.role)
+    || !finite(caseRow?.changePct)
+    || (caseRow?.horizonDays != null
+      && (!Number.isSafeInteger(caseRow.horizonDays) || caseRow.horizonDays < 1)))
+    return { reason: 'case-evidence-incomplete-for-reclassification' };
+  const exclusionStatus = caseRow.exclusionKindStatus ?? null;
+  const explicit = exclusionStatus === 'legacy-field'
+    || (exclusionStatus === 'known' && EXCLUSION_KINDS.includes(caseRow.exclusionKind));
+  if (exclusionStatus === 'known' && !EXCLUSION_KINDS.includes(caseRow.exclusionKind))
+    return { reason: 'exclusion-kind-unknown-or-conflict' };
+  let derivedType;
+  if (caseRow.role === 'selected') {
+    if (explicit || caseRow.exclusionKind != null)
+      return { reason: 'case-reclassification-mismatch' };
+    derivedType = caseRow.changePct >= successPct ? 'success' : 'failure';
+  } else if (caseRow.role === 'blocked') {
+    // 正确拒绝/漏选都必须有明确排除身份；仅自报类型不算证据。
+    if (!explicit) return { reason: 'case-evidence-incomplete-for-reclassification' };
+    derivedType = caseRow.changePct >= missedPct ? 'missed' : 'correct-rejection';
+  } else {
+    if (explicit || caseRow.exclusionKind != null)
+      return { reason: 'case-reclassification-mismatch' };
+    if (caseRow.changePct >= missedPct && caseRow.inScanScope === true)
+      derivedType = 'missed';
+    else if (caseRow.changePct >= missedPct)
+      return { reason: 'case-reclassification-mismatch' };
+    else derivedType = 'ordinary-non-hit';
+  }
+  if (derivedType === 'missed' && !MISSED_REASONS.includes(caseRow.missedReason))
+    return { reason: 'case-evidence-incomplete-for-reclassification' };
+  if (derivedType !== 'missed' && caseRow.missedReason != null)
+    return { reason: 'case-reclassification-mismatch' };
+  if (derivedType !== caseRow.type)
+    return { reason: 'case-reclassification-mismatch', derivedType };
+  return { derivedType, thresholds: { successPct, missedPct } };
+}
+
+/**
  * 54.a: 四类案例 -> 类型化假设草案。缺身份/反证/预算即拒绝，不造假设。
  * 学习资格贯穿准入（fail-closed）：仅 learningEligible===true 且类型为
  * 成功/失败/漏选/正确拒绝者可入；unknown、ordinary-non-hit、资格标志
@@ -193,7 +262,7 @@ function classifyReviewCases(rows = [], thresholds = {}) {
  * 本层显式校验，不信任调用方自报类型。纯函数：重复执行结果一致、
  * 不修改输入；草案恒 pending-owner-ruling，不自动晋级/学习/改权重。
  */
-function buildHypothesisDraft(caseRow, { hypothesis, target, refutation, budget } = {}) {
+function buildHypothesisDraft(caseRow, { hypothesis, target, refutation, budget, thresholds } = {}) {
   const text = x => typeof x === 'string' && x.trim().length > 0 && x.length <= 600;
   const reject = reason => ({
     status: 'rejected', reason,
@@ -224,16 +293,28 @@ function buildHypothesisDraft(caseRow, { hypothesis, target, refutation, budget 
     return reject('exclusion-kind-unknown-or-conflict');
   if (!caseRow.code || !hash64(caseRow.freezeHash))
     return reject('case-identity-or-original-hash-missing-or-invalid');
+  // 重分类复验：自报类型/资格只是待核对声明，派生类型须与之一致。
+  const verified = verifyCaseClassification(caseRow, thresholds);
+  if (verified.reason) return reject(verified.reason);
   if (!text(hypothesis) || !text(target) || !text(refutation))
     return reject('hypothesis-target-refutation-required');
   if (!budget || !Number.isSafeInteger(budget.maxTrials) || budget.maxTrials < 1)
     return reject('trial-budget-required');
+  if (budget.maxTrials > MAX_TRIAL_BUDGET)
+    return reject('trial-budget-exceeds-cap');
   const draftBody={caseType:caseRow.type,code:caseRow.code,
     originalHash:caseRow.freezeHash,horizonDays:caseRow.horizonDays??null,
     changePct:caseRow.changePct??null,targetDate:caseRow.target??null,
     missedReason:caseRow.missedReason??null,
     exclusionKind:caseRow.exclusionKind??null,
     exclusionKindStatus:caseRow.exclusionKindStatus??null,
+    // 分类证据绑定进草案指纹，供下游（#1079 投影/知识库/实验入口）
+    // 独立重分类复验，而不是只信草案自报 caseType/learningEligible。
+    classificationEvidence:{derivedType:verified.derivedType,role:caseRow.role,
+      changePct:caseRow.changePct,horizonDays:caseRow.horizonDays??null,
+      thresholds:verified.thresholds,exclusionKind:caseRow.exclusionKind??null,
+      exclusionKindStatus:caseRow.exclusionKindStatus??null,
+      inScanScope:caseRow.inScanScope===true,missedReason:caseRow.missedReason??null},
     hypothesis:hypothesis.trim(),target:target.trim(),refutation:refutation.trim(),
     budget:{maxTrials:budget.maxTrials}};
   return {
@@ -242,6 +323,7 @@ function buildHypothesisDraft(caseRow, { hypothesis, target, refutation, budget 
     horizonDays:draftBody.horizonDays,changePct:draftBody.changePct,
     targetDate:draftBody.targetDate,missedReason:draftBody.missedReason,
     exclusionKind:draftBody.exclusionKind,exclusionKindStatus:draftBody.exclusionKindStatus,
+    classificationEvidence:draftBody.classificationEvidence,
     discoveryCaseRefs:[{freezeHash:caseRow.freezeHash,code:caseRow.code,
       role:caseRow.role??null,horizonDays:draftBody.horizonDays}],
     validationPlan:{cohortDisjointFromDiscovery:true,
@@ -339,4 +421,4 @@ function projectReviewControlCases({ day = null, asOf = null, rows = [], thresho
     canTrade: false, changesWeights: false, autoPromotion: false,
   };
 }
-module.exports = { classifyReviewCases, classifyFrozenReview, classifyReviewCasesMultiHorizon, buildHypothesisDraft, projectReviewControlCases, normalizeExclusion, CASE_TYPES, MISSED_REASONS, LEARNING_ELIGIBLE_TYPES, EXCLUSION_KINDS };
+module.exports = { classifyReviewCases, classifyFrozenReview, classifyReviewCasesMultiHorizon, buildHypothesisDraft, verifyCaseClassification, projectReviewControlCases, normalizeExclusion, CASE_TYPES, MISSED_REASONS, LEARNING_ELIGIBLE_TYPES, EXCLUSION_KINDS, MAX_TRIAL_BUDGET };
