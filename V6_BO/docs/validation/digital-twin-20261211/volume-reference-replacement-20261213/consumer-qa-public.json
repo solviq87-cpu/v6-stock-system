@@ -1,0 +1,381 @@
+{
+  "schemaVersion": 1,
+  "scope": "isolated original local HTTP fixture and native Chromium; not production or physical devices",
+  "testedProductAndCheckFiles": {
+    "V6_BO/public/nova/published-research-view.mjs": {
+      "bytes": 12914,
+      "sha256": "02c1915e6500d7c60d323a0934764d95f368b9319c2ed32ad7d4191342ced15c"
+    },
+    "V6_BO/public/nova/published-research-data.mjs": {
+      "bytes": 697113,
+      "sha256": "3368dbe55a5dbb12526d6cc69d475b458acf1ead055a13501eadd163316630a4"
+    },
+    "V6_BO/scripts/fayo-published-research-browser.cjs": {
+      "bytes": 14324,
+      "sha256": "136cdd188154aaaee1c01fe3151e81cd4084071f50dbe7732bc5828971bc4d5e"
+    },
+    "V6_BO/tests/published-research-contract.test.mjs": {
+      "bytes": 9363,
+      "sha256": "85aec4c6372c39695a792ba25bdf9e2100d99e96b330d8489c3458fad7b13dd7"
+    }
+  },
+  "registry": {
+    "records": 12,
+    "contractFields": 360,
+    "newVolumeReferenceStudies": 3,
+    "oldNineLiteralObjectsAndBodyReceiptsPreserved": true,
+    "newMarketDataOrLabels": 0
+  },
+  "unit": {
+    "exitCode": 0,
+    "tests": 4,
+    "pass": 4,
+    "fail": 0,
+    "receipt": {
+      "bytes": 1569,
+      "sha256": "86e4ae12ccd4826604a5e0fff442708d29a88b9c5a27aadc5426d86f7b2e1628"
+    },
+    "scope": "current unchanged registry and contract-test bytes; no rerun after browser-only changes"
+  },
+  "ux": {
+    "exitCode": 0,
+    "tests": 10,
+    "pass": 10,
+    "fail": 0,
+    "receipt": {
+      "bytes": 1720,
+      "sha256": "84e5ddd6ab854ea91501a2b1772a9cbb562bed7970d4da1940dd9c9cc62705d9"
+    },
+    "scope": "latest required group after field5 window compatibility change; not counted twice"
+  },
+  "browser": {
+    "exitCode": 0,
+    "timeout": false,
+    "seconds": 43.24150651600212,
+    "sourceChanges": [],
+    "rusage": {
+      "maxRssKiB": 193184,
+      "userSeconds": 11.124595,
+      "systemSeconds": 2.481032
+    },
+    "rusageScope": "exited child tree, not host simultaneous peak or production SLA",
+    "originalReceipt": {
+      "bytes": 1540,
+      "sha256": "5e35dd0fed5e8a5993c9b9e9df5d444a15f87175337ea71ecdb76fb224ddcb4d"
+    },
+    "report": {
+      "bytes": 5536,
+      "sha256": "aebfb39757ec2a0dd586e8217c7dd6a5a03411b56276544b8691793a6e92d558"
+    },
+    "views": [
+      {
+        "width": 390,
+        "theme": "light",
+        "totalPublishedCards": 12,
+        "totalPublishedContractFields": 360,
+        "volumeReferenceStudies": 3,
+        "capture": {
+          "width": 390,
+          "height": 19804
+        },
+        "screenshots": [
+          {
+            "name": "390-light.png",
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 8192
+          },
+          {
+            "name": "390-light-part2.png",
+            "x": 0,
+            "y": 8192,
+            "width": 390,
+            "height": 8192
+          },
+          {
+            "name": "390-light-part3.png",
+            "x": 0,
+            "y": 16384,
+            "width": 390,
+            "height": 3420
+          }
+        ],
+        "originalContracts": 60,
+        "totalDailyContractFields": 150,
+        "addedDailyContractFields": 120,
+        "addedRealSecurities": 4,
+        "totalDailyBars": 2500,
+        "addedDailyBars": 2000,
+        "newDailyObservedDecemberBars": 9,
+        "originalQSRows": 5,
+        "originalDTLGroups": 9,
+        "bodyDownloadHash": true,
+        "sealedStudies": 3,
+        "sealedOriginalDownloadHash": true,
+        "staleScopedActionsBlocked": true,
+        "sourceWindowSeparated": true,
+        "olderCutoffBlocked": true,
+        "securityScope": true,
+        "overflow": false,
+        "passiveArchiveWrites": 0,
+        "explicitSecurityUsesOriginalObservation": true
+      },
+      {
+        "width": 390,
+        "theme": "dark",
+        "totalPublishedCards": 12,
+        "totalPublishedContractFields": 360,
+        "volumeReferenceStudies": 3,
+        "capture": {
+          "width": 390,
+          "height": 19804
+        },
+        "screenshots": [
+          {
+            "name": "390-dark.png",
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 8192
+          },
+          {
+            "name": "390-dark-part2.png",
+            "x": 0,
+            "y": 8192,
+            "width": 390,
+            "height": 8192
+          },
+          {
+            "name": "390-dark-part3.png",
+            "x": 0,
+            "y": 16384,
+            "width": 390,
+            "height": 3420
+          }
+        ],
+        "originalContracts": 60,
+        "totalDailyContractFields": 150,
+        "addedDailyContractFields": 120,
+        "addedRealSecurities": 4,
+        "totalDailyBars": 2500,
+        "addedDailyBars": 2000,
+        "newDailyObservedDecemberBars": 9,
+        "originalQSRows": 5,
+        "originalDTLGroups": 9,
+        "bodyDownloadHash": true,
+        "sealedStudies": 3,
+        "sealedOriginalDownloadHash": true,
+        "staleScopedActionsBlocked": true,
+        "sourceWindowSeparated": true,
+        "olderCutoffBlocked": true,
+        "securityScope": true,
+        "overflow": false,
+        "passiveArchiveWrites": 0,
+        "explicitSecurityUsesOriginalObservation": true
+      },
+      {
+        "width": 1440,
+        "theme": "light",
+        "totalPublishedCards": 12,
+        "totalPublishedContractFields": 360,
+        "volumeReferenceStudies": 3,
+        "capture": {
+          "width": 1440,
+          "height": 15388
+        },
+        "screenshots": [
+          {
+            "name": "1440-light.png",
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 8192
+          },
+          {
+            "name": "1440-light-part2.png",
+            "x": 0,
+            "y": 8192,
+            "width": 1440,
+            "height": 7196
+          }
+        ],
+        "originalContracts": 60,
+        "totalDailyContractFields": 150,
+        "addedDailyContractFields": 120,
+        "addedRealSecurities": 4,
+        "totalDailyBars": 2500,
+        "addedDailyBars": 2000,
+        "newDailyObservedDecemberBars": 9,
+        "originalQSRows": 5,
+        "originalDTLGroups": 9,
+        "bodyDownloadHash": true,
+        "sealedStudies": 3,
+        "sealedOriginalDownloadHash": true,
+        "staleScopedActionsBlocked": true,
+        "sourceWindowSeparated": true,
+        "olderCutoffBlocked": true,
+        "securityScope": true,
+        "overflow": false,
+        "passiveArchiveWrites": 0,
+        "explicitSecurityUsesOriginalObservation": true
+      },
+      {
+        "width": 1440,
+        "theme": "dark",
+        "totalPublishedCards": 12,
+        "totalPublishedContractFields": 360,
+        "volumeReferenceStudies": 3,
+        "capture": {
+          "width": 1440,
+          "height": 15388
+        },
+        "screenshots": [
+          {
+            "name": "1440-dark.png",
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 8192
+          },
+          {
+            "name": "1440-dark-part2.png",
+            "x": 0,
+            "y": 8192,
+            "width": 1440,
+            "height": 7196
+          }
+        ],
+        "originalContracts": 60,
+        "totalDailyContractFields": 150,
+        "addedDailyContractFields": 120,
+        "addedRealSecurities": 4,
+        "totalDailyBars": 2500,
+        "addedDailyBars": 2000,
+        "newDailyObservedDecemberBars": 9,
+        "originalQSRows": 5,
+        "originalDTLGroups": 9,
+        "bodyDownloadHash": true,
+        "sealedStudies": 3,
+        "sealedOriginalDownloadHash": true,
+        "staleScopedActionsBlocked": true,
+        "sourceWindowSeparated": true,
+        "olderCutoffBlocked": true,
+        "securityScope": true,
+        "overflow": false,
+        "passiveArchiveWrites": 0,
+        "explicitSecurityUsesOriginalObservation": true
+      }
+    ],
+    "errors": [],
+    "screenshots": [
+      {
+        "name": "browser/1440-dark-part2.png",
+        "bytes": 647025,
+        "sha256": "19fde2ddad2ca6ad3efb934fd9da8d0aeb285e173f5266780edd970d5a2220d3"
+      },
+      {
+        "name": "browser/1440-dark.png",
+        "bytes": 1271940,
+        "sha256": "165a9fcfdca0a5974c4fa706133fd85c0f8f51b710820a2371d33f44ec44dd3f"
+      },
+      {
+        "name": "browser/1440-light-part2.png",
+        "bytes": 629063,
+        "sha256": "3c231c6ce40a937579647a95ba85784ba6e60deb134a05612c819d6755a0afe1"
+      },
+      {
+        "name": "browser/1440-light.png",
+        "bytes": 1248608,
+        "sha256": "78eb5f6a51a640a3d8bc2b22465813335a67c91389dd1e4f478fe1c1fd6dc335"
+      },
+      {
+        "name": "browser/390-dark-part2.png",
+        "bytes": 656696,
+        "sha256": "bbaa8294b512ce140442c55ae2437ac67328425f87477d290cf1f619d2cedea3"
+      },
+      {
+        "name": "browser/390-dark-part3.png",
+        "bytes": 182945,
+        "sha256": "6d2b6416a2cafdcc3ff50486352dc37b46ae72c5af1ad9d539bd0dd4454c30b7"
+      },
+      {
+        "name": "browser/390-dark.png",
+        "bytes": 861281,
+        "sha256": "07ff1dc1fffab18d0d4d4e3a151b6db3cc3655978d865c42ef332003d6746643"
+      },
+      {
+        "name": "browser/390-light-part2.png",
+        "bytes": 630994,
+        "sha256": "25030eebeeaa0193b8855aa07cb6e1ae0db92e5219c779ec63332c2991d9fbcd"
+      },
+      {
+        "name": "browser/390-light-part3.png",
+        "bytes": 177620,
+        "sha256": "0ed01d0ed6e769754ea36dcb8a9515466d575bb1ef5ded972dd824bbf1759edc"
+      },
+      {
+        "name": "browser/390-light.png",
+        "bytes": 836786,
+        "sha256": "0d58dfa75ee18042ae1d56a08c44e9de4edd08d912e30148f53ca036959a1a02"
+      }
+    ],
+    "rootVisualReview": "all ten actual screenshot pieces viewed in order across four views; consecutive slices cover each full page, first file alone is not full page",
+    "passiveArchiveWrites": 0,
+    "outbound": "original route rejects nonfixture origins"
+  },
+  "compatibilityChange": "Display the already verified field5 from/through/to as last window fallback; original sample/source/aggregate priority, clocks, permissions and immutable bodies unchanged.",
+  "preservedFailures": [
+    {
+      "stage": "first browser",
+      "kind": "new assertion expected 22724 but original Chinese integer formatter shows 22,724",
+      "receipt": {
+        "bytes": 1370,
+        "sha256": "683deba17c489ac9177ab6d19798902d58b03c02d5588ec88971df1a00bbe451"
+      }
+    },
+    {
+      "stage": "second browser",
+      "kind": "native full-page capture protocol error before four-view completion",
+      "receipt": {
+        "bytes": 1535,
+        "sha256": "b850f1fded4970eac63425f4160515b00936f2337f831a18706d8e8aea8d8499"
+      }
+    },
+    {
+      "stage": "third browser",
+      "kind": "native bounded capture protocol error before four-view completion",
+      "receipt": {
+        "bytes": 1535,
+        "sha256": "17cab5c0f19fa0b18a583e8de310554d4f2dc749bcb4789cf7ce2e1f138010a9"
+      }
+    }
+  ],
+  "resourceCorrection": {
+    "scope": "private QA children only, no production resource or safety gate change",
+    "wholeBrowserWallSeconds": 180,
+    "perProcessCpuSeconds": 60,
+    "singleCpu": true,
+    "nice": 10,
+    "nodeHeapMiB": 512,
+    "coreBytes": 0,
+    "browserInheritedFileSizeMiB": 128,
+    "priorBrowserFileSizeMiB": 12,
+    "unitAndUxFileSizeMiB": 12,
+    "captureHeightPerPiece": 8192,
+    "maxFullPageCssHeight": 32768,
+    "causeLimit": "Passed after correcting the private QA resource budget; not an independent proof of every earlier capture failure root cause."
+  },
+  "studyBoundary": {
+    "originalGroupExit": 1,
+    "correctedVerificationExit": 1,
+    "globalComparisons": 22724,
+    "globalDifferences": 1,
+    "isolatedSymbol": "600050",
+    "newStatisticsOrPredicatesOrLabelsOrMarketRuns": 0,
+    "canTrain": false,
+    "canTrade": false,
+    "canNotify": false
+  },
+  "accurateFinalHeadGates": "pending; local evidence does not replace required full CI/browser/coverage/per-commit"
+}

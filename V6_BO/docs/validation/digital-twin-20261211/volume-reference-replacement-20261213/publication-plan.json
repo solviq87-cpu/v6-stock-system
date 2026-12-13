@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 1,
+  "status": "static-copy-only-publication-prepared-not-executed",
+  "originalCondition": "48.b",
+  "originalRequirement": "研究替换因子的实质差异",
+  "runId": "dtl48-volume-reference-copy-publication-once-20261213",
+  "maximumGroups": 1,
+  "writerSha256": "6bef9457a2247b925293d7aa22739ad9e9265d151bc187465bb610148fb78beb",
+  "methodId": "DTL48-support-volume-mean-to-median/non-adopted-v1",
+  "primarySourceHead": "9bfa4a7df4944f4e552829f50cd619dda2b8c9f9",
+  "verifierSourceHead": "0c8e2381707de22158aee759d08d1f8a866870fe",
+  "originalPlanSha256": "6f026c3d439ef20a163e3dc94906685376d60d39704f7694ccdb18cc332b1622",
+  "baselineSourceCommit": "9815f6dc691ff7929aa14b94c76806ee0267c079",
+  "labelSourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704",
+  "inputs": {
+    "primary": {
+      "role": "primary",
+      "bytes": 2513472,
+      "sha256": "b17c9fa59f4313bfb67c94c2b3b020ddcfe4245bd0db9ec2edc266f1b3e4e8e2"
+    },
+    "originalReceipt": {
+      "role": "originalReceipt",
+      "bytes": 2171,
+      "sha256": "104632fcc332053c3c92d4f18c4cc5e92d79df65d44062b9913587bf5452c584"
+    },
+    "correctedReceipt": {
+      "role": "correctedReceipt",
+      "bytes": 2256,
+      "sha256": "d82075f4a3d6fe68a5eba9d1582882fd61b81c2b8a303239c55ca145ad526199"
+    },
+    "independent": {
+      "role": "independent",
+      "bytes": 851,
+      "sha256": "d433c80d20e7efc9e3ae423dd35dc50465f199a6211fe94828b43586ef35fb13"
+    }
+  },
+  "symbols": [
+    "600276",
+    "600519",
+    "601012"
+  ],
+  "isolatedSymbol": "600050",
+  "allOriginalSymbols": [
+    "600050",
+    "600276",
+    "600519",
+    "601012"
+  ],
+  "expectedDifferences": [
+    {
+      "at": "600050/432/atoms/distanceAtLeast2ATR",
+      "expected": true,
+      "actual": false
+    }
+  ],
+  "transitions": {
+    "600050": {
+      "new-match": 0,
+      "removed-match": 6,
+      "retained-match": 22,
+      "unchanged-nonmatch": 452,
+      "unknown-preserved": 20
+    },
+    "600276": {
+      "new-match": 0,
+      "removed-match": 7,
+      "retained-match": 13,
+      "unchanged-nonmatch": 460,
+      "unknown-preserved": 20
+    },
+    "600519": {
+      "new-match": 0,
+      "removed-match": 6,
+      "retained-match": 10,
+      "unchanged-nonmatch": 464,
+      "unknown-preserved": 20
+    },
+    "601012": {
+      "new-match": 0,
+      "removed-match": 9,
+      "retained-match": 21,
+      "unchanged-nonmatch": 450,
+      "unknown-preserved": 20
+    }
+  },
+  "expectedH5": {
+    "600276": {
+      "candidate-matched": {
+        "formationRows": 13,
+        "labelStates": {
+          "available-provided-observation": 13
+        },
+        "n": 13,
+        "up": 8,
+        "down": 5,
+        "flat": 0,
+        "meanPct": 1.344145883680001,
+        "medianPct": 0.36707882534776637,
+        "minPct": -3.711270003404832,
+        "maxPct": 15.44461778471138
+      },
+      "removed-match": {
+        "formationRows": 7,
+        "labelStates": {
+          "available-provided-observation": 7
+        },
+        "n": 7,
+        "up": 4,
+        "down": 3,
+        "flat": 0,
+        "meanPct": 1.2733574636143836,
+        "medianPct": 2.0914187149633445,
+        "minPct": -5.054865983090484,
+        "maxPct": 9.7770154373928
+      }
+    },
+    "600519": {
+      "candidate-matched": {
+        "formationRows": 10,
+        "labelStates": {
+          "available-provided-observation": 10
+        },
+        "n": 10,
+        "up": 3,
+        "down": 7,
+        "flat": 0,
+        "meanPct": -0.2538161071309274,
+        "medianPct": -0.7327102122341445,
+        "minPct": -5.0039093041438605,
+        "maxPct": 4.315850913032593
+      },
+      "removed-match": {
+        "formationRows": 6,
+        "labelStates": {
+          "available-provided-observation": 6
+        },
+        "n": 6,
+        "up": 2,
+        "down": 4,
+        "flat": 0,
+        "meanPct": 0.21290893304144096,
+        "medianPct": -0.5434780246940663,
+        "minPct": -2.3662567680626356,
+        "maxPct": 4.569002785199472
+      }
+    },
+    "601012": {
+      "candidate-matched": {
+        "formationRows": 21,
+        "labelStates": {
+          "available-provided-observation": 21
+        },
+        "n": 21,
+        "up": 9,
+        "down": 12,
+        "flat": 0,
+        "meanPct": -1.4281668598310155,
+        "medianPct": -0.6900878293600976,
+        "minPct": -5.698005698005693,
+        "maxPct": 1.9685039370078705
+      },
+      "removed-match": {
+        "formationRows": 9,
+        "labelStates": {
+          "available-provided-observation": 9
+        },
+        "n": 9,
+        "up": 4,
+        "down": 5,
+        "flat": 0,
+        "meanPct": 0.49242139047828015,
+        "medianPct": -0.4129387474191226,
+        "minPct": -5.15532055518837,
+        "maxPct": 6.398640996602478
+      }
+    }
+  },
+  "stockInputs": {
+    "600050": {
+      "inputReceiptSha256": "5cfbb3959987826419c990d0fda5befd0d02c7fc2ab1329b1f60f7e5c38dc4e9",
+      "rawSha256": "13e660cc6cc8bb1fab48c8c1a840214a0fa6e9c21a90903c3d3cb3608d0b3104",
+      "labelResultSha256": "fdc2399b41f38d38932f115bbd1047c0bd24c9f853155eb245d94658c1478c5e"
+    },
+    "600276": {
+      "inputReceiptSha256": "74b6b5112c13219bdfa32a0f1721b8fa2d2b77820c70d89448be1665400d65cf",
+      "rawSha256": "11cd2f7057239759676d5f07675b4f5b972c78ac09d6f016883518740ede897b",
+      "labelResultSha256": "7e1c28283b9b01aa6321822d9a2367bdc59aaf22729e94c8c43e28d1bcf11527"
+    },
+    "600519": {
+      "inputReceiptSha256": "7249e03c68dbe81131d384a9d81e79931888276610aa4d22c85ad1f17f31384a",
+      "rawSha256": "d3707f4018097bf4c58f9552581489acabba7f988f2ad06c3936dd1b9a8a62dd",
+      "labelResultSha256": "5c291bd941b16650afd4ba534db2ba9362839920df0d5c93a28cb90f782cb8bc"
+    },
+    "601012": {
+      "inputReceiptSha256": "492164b468ba45194e7cd92a6bb8de2e908523d914749e6125805e0b5553b3a1",
+      "rawSha256": "20d62a1ed7f64f2202e6c84dec134fbc4c88bd8d2b773d6c64cf4985405c3132",
+      "labelResultSha256": "0ca2e3ad62b5dd7eb4eb865f8b37babb3f130b5677e89c0afcc4aae52e000426"
+    }
+  },
+  "outputNames": [
+    "publication-claim.json",
+    "600276-result.json",
+    "600276-independent.json",
+    "600519-result.json",
+    "600519-independent.json",
+    "601012-result.json",
+    "601012-independent.json",
+    "all-four-summary.json",
+    "PUBLIC_READOUT.md",
+    "publication-execution-receipt.json"
+  ],
+  "contract": "qs-research-result-contract-v1; 30 original supported field states, matched is per-symbol limited scope only",
+  "consumerContractSha256": "e910fc8c5bd7ae180522e0850507844a478ac3260dc71fbc81e91ffa48a37116",
+  "scope": "Copy original values into three cards/receipts and all-four overview/Chinese; not a new calculation/diagnosis or UI/registry integration.",
+  "originalGroupExit": 1,
+  "correctedVerificationExit": 1,
+  "globalComparisonCount": 22724,
+  "globalDifferences": 1,
+  "perSymbolExactComparisonCount": null,
+  "canTrain": false,
+  "canTrade": false,
+  "canNotify": false,
+  "newStatistics": 0,
+  "newLabels": 0,
+  "newPredicates": 0,
+  "newMarketRequests": 0,
+  "newTests": 0,
+  "newFees": 0,
+  "newConditionAcceptances": 0,
+  "limits": [
+    "All outcomes already observed; convenience stocks and overlapping labels, noncausal/non-OOS.",
+    "600050 remains isolated due unlocated atom difference; no claim of diagnosed floating-point cause.",
+    "Full fourth-stock groups and all original mechanism fractions remain in private b17c result; no raw OHLCV or volume fractions public.",
+    "Original UTC calculation instant not recorded; preserve missing, do not backfill publication time."
+  ],
+  "preparation": {
+    "writerRuns": 0,
+    "pythonASTOnly": true
+  },
+  "authorization": "Separate root+independent exact writer/plan/run-id maximum1 approval required. No current publication execution authorized."
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "methodId": "DTL48-support-volume-mean-to-median/non-adopted-v1",
+  "operation": "new-support-volume-median-Fraction-only",
+  "status": "differences-preserved",
+  "comparisonCount": 22724,
+  "differences": [
+    {
+      "at": "600050/432/atoms/distanceAtLeast2ATR",
+      "expected": true,
+      "actual": false
+    }
+  ],
+  "resultSha256": "b17c9fa59f4313bfb67c94c2b3b020ddcfe4245bd0db9ec2edc266f1b3e4e8e2",
+  "planSha256": "6f026c3d439ef20a163e3dc94906685376d60d39704f7694ccdb18cc332b1622",
+  "numericToleranceAbsolutePercentagePoints": "1e-10",
+  "predicateAndTransitionTolerance": "none",
+  "originalBaselinePredicatesRecomputed": 0,
+  "priceLabelsRecomputed": 0,
+  "old600000Calls": 0,
+  "newMarketRequests": 0,
+  "outOfSample": false,
+  "causal": false,
+  "canTrain": false,
+  "canTrade": false,
+  "canNotify": false
+}
