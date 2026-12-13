@@ -1,8 +1,12 @@
 'use strict';
 
-// Keep the original caller's limit percentage; only reuse exact tick arithmetic
-// and the separately bounded minimum-displacement rule, never the rate table.
-const {roundToTickCents,minimumChangeApplies}=require('../core/a-share-price-limit');
+// DTL 36.h: explicit caller limit percentage/boundary always wins. When the
+// caller did not declare one, derive the rate from the dated board/ST regime
+// table (a-share-price-limit) instead of a fixed board percentage, so e.g.
+// ChiNext ST before 2020-08-24 is 5% and main-board risk-warning after
+// 2026-07-06 is 10%. Unknown board/date regime rejects (null), never guesses.
+// Legacy calls without a date keep the original fixed-percentage behaviour.
+const {roundToTickCents,minimumChangeApplies,boardOf,rateBpForBoard}=require('../core/a-share-price-limit');
 const {assertUnadjustedExecutionPriceBasis}=require('../core/historical-execution-price-basis');
 const HISTORICAL_STATUS_POLICY='explicit-daily-unknown-rejected-legacy-omission-unverified-v1';
 const legacyLimitStatus='legacy-undeclared-approximation';
@@ -15,9 +19,17 @@ const centAligned=value=>Number.isFinite(value)&&Number.isSafeInteger(Math.round
   Math.abs(value*100-Math.round(value*100))<=1e-6;
 
 const boardLimits = {main:10, chinext:20, star:20, bse:30};
-function limitPct(stock) {
+const marketBoards = {main:'sh-main', chinext:'chinext', star:'star', bse:'bse'};
+function limitPct(stock, asOf) {
   if (stock.noPriceLimit === true || stock.ipoNoLimit === true) return null;
   if (stock.limitPct !== undefined) return Number.isFinite(stock.limitPct) && stock.limitPct > 0 && stock.limitPct <= 100 ? stock.limitPct : null;
+  if (typeof asOf === 'string' && asOf) {
+    const board = boardOf(stock.code === undefined ? stock.symbol : stock.code) ||
+      (Object.hasOwn(marketBoards, stock.market) ? marketBoards[stock.market] : null);
+    if (!board) return null;
+    const rate = rateBpForBoard(board, {st: stock.isST === true, asOf});
+    return rate.status === 'ok' ? rate.rateBp / 100 : null;
+  }
   if (stock.isST) return 5;
   return Object.hasOwn(boardLimits, stock.market) ? boardLimits[stock.market] : null;
 }
@@ -59,7 +71,7 @@ function atLockedLimit(bar, prior, stock, side, dataset) {
     return {blocked:true, reason:'该交易日无涨跌幅限制，当前限价撮合模型不适用'};
   let boundary = side === 'buy' ? bar.upperLimit : bar.lowerLimit;
   if (boundary === undefined) {
-    const limit = limitPct(daily);
+    const limit = limitPct(daily, bar.date);
     const reference=bar.corporateAction?.referenceClose??prior?.close;
     if (!limit || !Number.isFinite(reference) || reference <= 0) return {blocked:true, reason:'缺少涨跌停制度或前收盘价'};
     const rawCents=reference*100,cents=Math.round(rawCents),rawBp=limit*100,rateBp=Math.round(rawBp);

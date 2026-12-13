@@ -36,9 +36,8 @@ function boardOf(code){
  return null;
 }
 // ST 判定以调用方显式标记为准；仅当未提供时才按名称提示并标注推断来源。
-function rateBpFor({code,st,asOf}){
- const board=boardOf(code);
- if(!board)return {status:'unknown',reason:'unsupported-code'};
+function rateBpForBoard(board,{st,asOf}={}){
+ if(!['star','chinext','bse','sh-main','sz-main'].includes(board))return {status:'unknown',reason:'unsupported-board'};
  if(!day(asOf))return {status:'unknown',reason:'invalid-as-of'};
  const stFlag=st===true;
  switch(board){
@@ -54,6 +53,11 @@ function rateBpFor({code,st,asOf}){
   default:
    return {status:'ok',board,rateBp:stFlag&&asOf<'2026-07-06'?500:1000,regime:asOf<'2026-07-06'?'main-board-10pct-st-5pct':'main-board-2026-10pct-including-risk-warning'};
  }
+}
+function rateBpFor({code,st,asOf}){
+ const board=boardOf(code);
+ if(!board)return {status:'unknown',reason:'unsupported-code'};
+ return rateBpForBoard(board,{st,asOf});
 }
 // Reuse the existing A-share price-unit check without inferring a market or
 // granting rule/execution approval to a price alone.
@@ -81,4 +85,4 @@ function exactLimitPrices({code,preClose,st,asOf,noLimit=false}){
 // 边界恰好相等视为触及涨/跌停（整数分比较，无浮点容差）。
 function isLimitUp(priceCents,limitUpCents){return Number.isSafeInteger(priceCents)&&Number.isSafeInteger(limitUpCents)&&priceCents>=limitUpCents;}
 function isLimitDown(priceCents,limitDownCents){return Number.isSafeInteger(priceCents)&&Number.isSafeInteger(limitDownCents)&&priceCents<=limitDownCents;}
-module.exports={exactLimitPrices,roundToTickCents,minimumChangeApplies,boardOf,rateBpFor,isLimitUp,isLimitDown,priceToTickCents};
+module.exports={exactLimitPrices,roundToTickCents,minimumChangeApplies,boardOf,rateBpFor,rateBpForBoard,isLimitUp,isLimitDown,priceToTickCents};
