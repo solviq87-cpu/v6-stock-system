@@ -25,7 +25,8 @@ const MISSED_REASONS = ['normal-exclusion', 'missing-data', 'missed-scan', 'late
 // 结构化排除类型词表（生产者与消费者共用口径，逐项对应真实分支）：
 // decision-model.mjs buildDecisionBoard 的 control 分支与
 // decision-center 天气上限分支直接写入 exclusionKind，near/contrast/
-// qualified 行写 exclusionKind:null 并带 scanStage/frozenWeather/score；
+// qualified 行写 exclusionKind:null 并带 decisionStage/frozenWeather/score
+//（decisionStage 与候选池扫描阶段 scanStage 是不同口径，禁止混用）；
 // blockedKindCounts 为按股结构化分母。历史冻结行无 kind 时一律
 // missing、自由文本 reason 不猜 kind；kind 不在表内/双源冲突一律
 // unknown 且不可学习，新增枚举须先扩表再消费。
@@ -184,13 +185,23 @@ function classifyReviewCases(rows = [], thresholds = {}) {
       grossOnly: !(win&&finite(win.benchmarkPct)),
       // 排除身份披露：kind/状态/来源字段分开，未知 kind 原值有界保留
       // 供 C/QS 对照扩表；自由文本原 reason 只披露不参与分类猜测。
-      // 逐股扫描阶段与冻结环境透传：只接受有界阶段名与白名单天气状态，
+      // 逐股阶段与冻结环境透传：scanStage 是候选池扫描阶段（原口径），
+      // decisionStage 是生产者决策分支阶段（白名单）；两者分开披露，
       // 伪造/未知值降为 null，不参与类型派生、不冒充环境证据。
       scanStage: boundedText(row.scanStage, 64),
+      decisionStage: ['decision-board-control','decision-board-qualified','decision-board-near',
+        'decision-board-contrast','decision-center-weather-cap'].includes(row.decisionStage)
+        ? row.decisionStage : null,
       frozenWeather: row.frozenWeather && ['green','yellow','red','unknown'].includes(row.frozenWeather.status)
-        ? { day: boundedText(row.frozenWeather.day, 10), status: row.frozenWeather.status,
+        && validDay(row.frozenWeather.day)
+        ? { day: row.frozenWeather.day, status: row.frozenWeather.status,
+            label: boundedText(row.frozenWeather.label, 40),
             canConsider: row.frozenWeather.canConsider === true,
-            positionCapPct: finite(row.frozenWeather.positionCapPct) ? row.frozenWeather.positionCapPct : null }
+            missing: Array.isArray(row.frozenWeather.missing)
+              ? row.frozenWeather.missing.filter(x=>typeof x==='string').slice(0,20).map(x=>x.slice(0,80)) : [],
+            positionCapPct: finite(row.frozenWeather.positionCapPct)
+              && row.frozenWeather.positionCapPct>=0 && row.frozenWeather.positionCapPct<=100
+              ? row.frozenWeather.positionCapPct : null }
         : null,
       exclusionKind: exclusion.exclusionKind,
       exclusionKindStatus: exclusion.exclusionKindStatus,

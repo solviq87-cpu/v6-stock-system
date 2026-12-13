@@ -364,7 +364,7 @@ export function buildDecisionBoard(state={}, {now=Date.now()}={}){
   if(controls.length>=5)return;
   // 结构化排除码由生产者分支直接写入（词表见 review-case-contract
   // EXCLUSION_KINDS），消费者不从自由文本 reason 反推。
-  controls.push({code:row.code,role:'blocked',reason:reasons.join('；'),exclusionKind,scanStage:'decision-board-control',
+  controls.push({code:row.code,role:'blocked',reason:reasons.join('；'),exclusionKind,decisionStage:'decision-board-control',
    score:finite(row.score)?row.score:null,frozenWeather:{...frozenWeather,missing:[...frozenWeather.missing]},
    price:row.price,priceBasis:row.priceBasis||null,quoteAt:row.quoteAt,receivedAt:row.receivedAt,source:row.quoteSource});
  }
@@ -387,7 +387,7 @@ export function buildDecisionBoard(state={}, {now=Date.now()}={}){
   const conclusion=stockConclusion(row,{day,now});
   if(conclusion.label!=='可关注'){control(row,[conclusion.reason],'conclusion-not-watchable');block(conclusion.reason);blockKind('conclusion-not-watchable');continue;}
   const strategies=resonance.get(row.code)||[];
-  qualified.push({...row,day,exclusionKind:null,scanStage:'decision-board-qualified',frozenWeather:{...frozenWeather,missing:[...frozenWeather.missing]},reason:reasons.slice(0,2).join('；'),themes:themesOf(row),plan,
+  qualified.push({...row,day,exclusionKind:null,decisionStage:'decision-board-qualified',frozenWeather:{...frozenWeather,missing:[...frozenWeather.missing]},reason:reasons.slice(0,2).join('；'),themes:themesOf(row),plan,
    sharedQuoteGroups:[...(quoteInputs.get(row.code)?.values()||[])].filter(group=>group.size>1).map(group=>[...group].sort()),
    resonanceScore:strategies.length,resonanceStrategies:strategies,conclusion});
  }
@@ -409,7 +409,7 @@ export function buildDecisionBoard(state={}, {now=Date.now()}={}){
  const contrast=new Map(controls.map(row=>[row.code,row]));
  function retain(row,role,reason){
   if(cards.some(c=>c.code===row.code)||contrast.has(row.code))return;
-  contrast.set(row.code,{code:row.code,role,reason,exclusionKind:null,scanStage:'decision-board-'+role,
+  contrast.set(row.code,{code:row.code,role,reason,exclusionKind:null,decisionStage:'decision-board-'+role,
    score:finite(row.score)?row.score:null,frozenWeather:row.frozenWeather?{...row.frozenWeather,missing:[...(row.frozenWeather.missing||[])]}:{...frozenWeather,missing:[...frozenWeather.missing]},price:row.price,
    priceBasis:row.priceBasis||null,quoteAt:row.quoteAt,receivedAt:row.receivedAt,source:row.quoteSource});
  }

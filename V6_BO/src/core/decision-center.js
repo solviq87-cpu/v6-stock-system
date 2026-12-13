@@ -227,9 +227,10 @@ async function buildDecisionCenter(state={}, {now=Date.now(),config}={}){
   // 逐股排除证据丢失）；结构化码与冻结环境随行写入，消费者不猜文本。
   const frozenWeather={day:board.day,status:board.weather.status,label:board.weather.label,
    canConsider:board.weather.canConsider,missing:[...(board.weather.missing||[])],positionCapPct:cap};
-  board.reviewControls=[...(board.reviewControls||[]),...blocked.map(card=>({code:card.code,role:'blocked',
+  const controlCodes=new Set((board.reviewControls||[]).map(row=>row.code));
+  board.reviewControls=[...(board.reviewControls||[]),...blocked.filter(card=>!controlCodes.has(card.code)).map(card=>({code:card.code,role:'blocked',
    reason:'原模拟盘单票预算超过天气仓位上限',exclusionKind:'weather-position-cap',
-   scanStage:'decision-center-weather-cap',score:finite(card.score)?card.score:null,frozenWeather:{...frozenWeather,missing:[...frozenWeather.missing]},
+   decisionStage:'decision-center-weather-cap',score:finite(card.score)?card.score:null,frozenWeather:{...frozenWeather,missing:[...frozenWeather.missing]},
    price:card.price,priceBasis:card.priceBasis||null,quoteAt:card.quoteAt,receivedAt:card.receivedAt,source:card.quoteSource}))];
   board.reasons.push('当前天气单票仓位上限 '+cap+'%，原模拟盘等权预算更高；保留原分仓规则，本次不生成可执行卡。');
  }

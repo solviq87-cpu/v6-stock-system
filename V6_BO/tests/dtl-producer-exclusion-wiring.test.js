@@ -1,7 +1,7 @@
 'use strict';
 // DTL 切片E：正式生产者-消费者接线集成测试。
 // 生产者（decision-model/decision-center）分支直接写入结构化
-// exclusionKind + scanStage + frozenWeather + score，blockedKindCounts
+// exclusionKind + decisionStage + frozenWeather + score，blockedKindCounts
 // 为按股结构化分母；消费者（review-case-contract）只认结构化码，
 // 历史自由文本行保持 unknown（fail-closed，不猜）。
 const test = require('node:test'), assert = require('node:assert/strict');
@@ -21,7 +21,7 @@ const state = (rows = [stock()]) => ({ trading: true, marketClock: { day, tradin
   dabanke: { day, knownAt: now - 20000, ecology: [{ label: '当日封板', success: 70, total: 90 }] },
   paper: { pool: { enabled: true, equity: 100000, cash: 100000, positions: [], executionPolicy: { maxPositions: 5, allocationPct: 19.6 } } } });
 
-test('producer branches emit structured exclusionKind, scanStage, frozenWeather and score', async () => {
+test('producer branches emit structured exclusionKind, decisionStage, frozenWeather and score', async () => {
   const { buildDecisionBoard } = await model;
   const held = state([stock('600001')]); held.paper.pool.positions = [{ code: '600001', shares: 100 }];
   const cases = [
@@ -36,7 +36,7 @@ test('producer branches emit structured exclusionKind, scanStage, frozenWeather 
     const row = board.reviewControls.find(r => r.role === 'blocked');
     assert.ok(row, kind); assert.equal(row.exclusionKind, kind);
     assert.ok(EXCLUSION_KINDS.includes(row.exclusionKind));
-    assert.equal(row.scanStage, 'decision-board-control');
+    assert.equal(row.decisionStage, 'decision-board-control');
     assert.equal(row.score, 85);
     assert.equal(row.frozenWeather.status, 'green'); assert.equal(row.frozenWeather.day, day);
     assert.equal(board.blockedKindCounts[kind], 1);
@@ -52,12 +52,12 @@ test('producer branches emit structured exclusionKind, scanStage, frozenWeather 
   const board = buildDecisionBoard(state([stock('600008', { score: 90 }), stock('600009', { score: 89 }),
     stock('600010', { score: 88 }), stock('600011', { score: 87 })]), { now });
   assert.equal(board.cards[0].exclusionKind, null);
-  assert.equal(board.cards[0].scanStage, 'decision-board-qualified');
+  assert.equal(board.cards[0].decisionStage, 'decision-board-qualified');
   assert.equal(board.cards[0].frozenWeather.status, 'green');
   board.weather.positionCapPct = 1;
   assert.equal(board.cards[0].frozenWeather.positionCapPct, undefined);
   const near = board.reviewControls.find(r => r.role === 'near');
-  assert.equal(near.exclusionKind, null); assert.equal(near.scanStage, 'decision-board-near');
+  assert.equal(near.exclusionKind, null); assert.equal(near.decisionStage, 'decision-board-near');
   assert.equal(near.frozenWeather.status, 'green'); assert.equal(near.score, 87);
 });
 
@@ -68,7 +68,7 @@ test('weather position cap emits per-stock blocked row into reviewControls', asy
   assert.equal(board.blockedKindCounts['weather-position-cap'], 1);
   const row = board.reviewControls.find(r => r.exclusionKind === 'weather-position-cap');
   assert.ok(row); assert.equal(row.role, 'blocked'); assert.equal(row.code, '600001');
-  assert.equal(row.scanStage, 'decision-center-weather-cap'); assert.equal(row.score, 85);
+  assert.equal(row.decisionStage, 'decision-center-weather-cap'); assert.equal(row.score, 85);
   assert.equal(row.frozenWeather.positionCapPct, 10); assert.equal(row.frozenWeather.status, 'green');
 });
 
@@ -83,7 +83,7 @@ test('consumer classifies producer rows by structured kind; historical free-text
   assert.equal(result.cases[0].type, 'correct-rejection');
   assert.equal(result.cases[0].exclusionKind, 'held-position');
   assert.equal(result.cases[0].exclusionKindStatus, 'known');
-  assert.equal(result.cases[0].scanStage, 'decision-board-control');
+  assert.equal(result.cases[0].decisionStage, 'decision-board-control');
   assert.equal(result.cases[0].frozenWeather.status, 'green');
   assert.equal(result.cases[0].score, 85);
   // 历史行只有自由文本：不猜 kind，保持 unknown 且不可学习。
@@ -101,4 +101,44 @@ test('consumer classifies producer rows by structured kind; historical free-text
     blockedCounts: board.blockedCounts, blockedKindCounts: board.blockedKindCounts, reasons: [] } }, rows,
     { successPct: 0, missedPct: 5 });
   assert.deepEqual(frozen.denominator.blockedKindCounts, { 'held-position': 1 });
+});
+
+test('freeze chain preserves decisionStage/exclusionKind/frozenWeather and denominator revisions', async (t) => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const { freezeBoard, frozenRevision, dailyReview } = require('../src/core/daily-pick-review');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dtl-freeze-loop-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const held = state([stock('600001')]); held.paper.pool.positions = [{ code: '600001', shares: 100 }];
+  const board = await buildDecisionCenter(held, { now, config: { ruleVersion: 'test' } });
+  assert.equal(board.reviewControls[0].exclusionKind, 'held-position');
+  const authorize = () => true;
+  const first = freezeBoard(dir, board, { now, authorize });
+  // 同一 board 重冻幂等；仅结构化分母变化也必须产生新修订，
+  // 否则 quote-gate 等无 control 行的排除计数在冻结档案里静默过期。
+  assert.equal(freezeBoard(dir, board, { now, authorize }).hash, first.hash);
+  const changed = { ...board, blockedKindCounts: { ...board.blockedKindCounts, 'quote-gate': 2 } };
+  const second = freezeBoard(dir, changed, { now, authorize });
+  assert.notEqual(second.hash, first.hash);
+  assert.equal(second.data.blockedKindCounts['quote-gate'], 2);
+  // 冻结回读：逐股排除码/决策阶段/冻结环境/评分原值保留。
+  const read = frozenRevision({ root: dir, day, code: '600001', revision: first.hash, now });
+  assert.equal(read.status, 'observed'); assert.equal(read.exclusionKind, 'held-position');
+  assert.equal(read.decisionStage, 'decision-board-control'); assert.equal(read.score, 85);
+  assert.equal(read.frozenWeather.status, 'green'); assert.equal(read.frozenWeather.day, day);
+  // dailyReview 回读不覆盖 decisionStage：scanStage 是候选池扫描阶段
+  // 口径（无归档时 unknown），与生产者决策阶段分开披露。
+  const review = dailyReview({ root: dir, workspaceRoot: path.join(dir, 'ws'), day, now, includeAccountReview: false });
+  const row = review.rows.find(r => r.code === '600001');
+  assert.ok(row); assert.equal(row.decisionStage, 'decision-board-control');
+  assert.equal(row.scanStage, 'unknown'); assert.equal(row.exclusionKind, 'held-position');
+  // 消费者同时披露两口径；伪造 decisionStage/非法天气日降为 null。
+  const cases = classifyReviewCases([{ ...row, windows: [{ status: 'observed', changePct: -2, target: '2026-11-26' }] }],
+    { successPct: 0, missedPct: 5 }).cases;
+  assert.equal(cases[0].decisionStage, 'decision-board-control');
+  assert.equal(cases[0].frozenWeather.status, 'green');
+  const forged = classifyReviewCases([{ code: '600001', role: 'blocked', exclusionKind: 'held-position',
+    decisionStage: 'invented-stage', frozenWeather: { status: 'green', day: '2026-02-30', positionCapPct: 999 },
+    freezeHash: 'a'.repeat(64), scanStatus: 'finished',
+    windows: [{ status: 'observed', changePct: -2, target: '2026-11-26' }] }], { successPct: 0, missedPct: 5 }).cases;
+  assert.equal(forged[0].decisionStage, null); assert.equal(forged[0].frozenWeather, null);
 });

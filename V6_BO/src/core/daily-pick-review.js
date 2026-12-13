@@ -46,7 +46,7 @@ function completedEmptyScan(scan,day,at,status){
 // An original source tick, score or price level can change while the decision ID
 // remains stable. Receiving the same tick again does not change the research input.
 function controlInputs(row){
- return [row.code,row.role,row.reason,row.exclusionKind??null,row.scanStage??null,row.frozenWeather??null,row.score??null,row.price??null,row.source??null,row.priceBasis??null,row.quoteAt??null];
+ return [row.code,row.role,row.reason,row.exclusionKind??null,row.decisionStage??null,row.frozenWeather??null,row.score??null,row.price??null,row.source??null,row.priceBasis??null,row.quoteAt??null];
 }
 function selectedInputs(row){
  const q=row.quoteBasis||row,plan=row.plan||{};
@@ -54,13 +54,14 @@ function selectedInputs(row){
  const opposition=row.quoteBasis?(row.council?.views||[]).filter(v=>v.vote!=='支持').map(({label,vote,missing})=>({label,vote,missing})):row.opposition||[];
  const evidence=row.quoteBasis?row.conclusion?.evidence:row.evidence;
  return [row.decisionId,row.reason,strategies,row.sharedQuoteGroups||[],opposition,evidence||[],
-  row.code,row.exclusionKind??null,row.scanStage??null,row.frozenWeather??null,row.score??null,q.price??null,q.source??null,row.priceBasis??null,q.quoteAt??null,
+  row.code,row.exclusionKind??null,row.decisionStage??null,row.frozenWeather??null,row.score??null,q.price??null,q.source??null,row.priceBasis??null,q.quoteAt??null,
   plan.buyLow??null,plan.buyHigh??null,plan.target??null,plan.stop??null,plan.positionPct??null];
 }
 function freezeKey(value){
  return store.digest({status:value.status,protocol:value.protocol?.fingerprint||null,study:value.study,rule:value.rule,
   ruleFingerprint:value.ruleFingerprint||null,weather:value.weather,scanStatus:value.scan?.status,scanReceipt:value.scan?.receipt||null,
-  selected:value.selected.map(selectedInputs),controls:value.controls.map(controlInputs)});
+  selected:value.selected.map(selectedInputs),controls:value.controls.map(controlInputs),
+  blockedCounts:value.blockedCounts||{},blockedKindCounts:value.blockedKindCounts||{}});
 }
 function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
  if(typeof authorize!=='function'||!authorize())throw Error('主实例授权已失效');
@@ -79,14 +80,14 @@ function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
   if(card.authority!==board.authority||card.day!==day||!hash(card.decisionId)||plan?.decisionId!==card.decisionId||
      q?.code!==card.code||q.price!==plan.buyHigh||!positive(q.price)||!q.source||!clock(q.quoteAt)||
      at-q.quoteAt>15000||q.receivedAt<q.quoteAt||!clock(q.receivedAt)||q.receivedAt>at)throw Error('原始入选依据不完整');
-  return {code:card.code,name:card.name,role:'selected',sector:card.sector||null,decisionId:card.decisionId,reason:card.reason,exclusionKind:null,scanStage:card.scanStage||null,frozenWeather:card.frozenWeather||null,score:card.score??null,
+  return {code:card.code,name:card.name,role:'selected',sector:card.sector||null,decisionId:card.decisionId,reason:card.reason,exclusionKind:null,decisionStage:card.decisionStage||null,frozenWeather:card.frozenWeather?{...card.frozenWeather,missing:[...(card.frozenWeather.missing||[])]}:null,score:card.score??null,
    price:q.price,source:q.source,quoteAt:q.quoteAt,receivedAt:q.receivedAt,priceBasis:card.priceBasis||null,
    strategyAt:card.strategyAt,sharedQuoteGroups:card.sharedQuoteGroups||[],strategies:(card.resonanceStrategies||[]).map(s=>({id:s.id,label:s.label})),
    opposition:(card.council?.views||[]).filter(v=>v.vote!=='支持').map(v=>({label:v.label,vote:v.vote,missing:v.missing})),
    plan:{buyLow:plan.buyLow,buyHigh:plan.buyHigh,target:plan.target,stop:plan.stop,positionPct:plan.positionPct??null,validThrough:Math.min(at,q.quoteAt)+15000},
    evidence:card.conclusion?.evidence||[],lineage:card.lineage||null};
  });
- const controls=(board.reviewControls||[]).filter(row=>!selected.some(card=>card.code===row.code)).map(row=>({...row}));
+ const controls=(board.reviewControls||[]).filter(row=>!selected.some(card=>card.code===row.code)).map(row=>({...row,frozenWeather:row.frozenWeather?{...row.frozenWeather,missing:[...(row.frozenWeather.missing||[])]}:row.frozenWeather??null}));
  const status=selected.length?'selected':completedEmptyScan(board.scan,day,at,board.scan.outcome)?board.scan.outcome:'unavailable';
  for(const row of [...selected,...controls])row.benchmarkAnchor=benchmark.forPick(board.reviewIndices||[],row.code,row.quoteAt);
  const protocol=board.reviewStudy?require('./pick-review-protocol').registration(day,at,board.ruleFingerprint,calendarFile):null;
@@ -256,7 +257,7 @@ function frozenRevision({root,day,code,revision,now=Date.now()}){
  const row=event&&[...event.data.selected,...event.data.controls].find(r=>r.code===code);
  if(!row)return {status:'unavailable',day,code};
  return {status:'observed',day,code,revision,at:event.data.at,rule:event.data.rule,ruleFingerprint:event.data.ruleFingerprint||null,
-  role:row.role,reason:row.reason,exclusionKind:row.exclusionKind??null,scanStage:row.scanStage??null,frozenWeather:row.frozenWeather??null,score:row.score??null,quoteAt:row.quoteAt,receivedAt:row.receivedAt??null,source:row.source,price:row.price,priceBasis:row.priceBasis??null,plan:row.plan||null,opposition:row.opposition||[]};
+  role:row.role,reason:row.reason,exclusionKind:row.exclusionKind??null,decisionStage:row.decisionStage??null,frozenWeather:row.frozenWeather??null,score:row.score??null,quoteAt:row.quoteAt,receivedAt:row.receivedAt??null,source:row.source,price:row.price,priceBasis:row.priceBasis??null,plan:row.plan||null,opposition:row.opposition||[]};
 }
 function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeries,manualRoot,executionRoot,auctionRoot,save=false,authorize,includeAccountReview=true,summaryOnly=false,centralOnly=false}){
  const calendar=readResearchCalendar({asOf:now,calendarFile});
