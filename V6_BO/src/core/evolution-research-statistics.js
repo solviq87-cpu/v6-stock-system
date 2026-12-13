@@ -66,20 +66,43 @@ function distribution(values) {
 // evidence status unknown; present-but-conflicting evidence fails closed.
 const REGIME_BASIS = 'same-day-shanghai-index-change-direction';
 const REGIME_UNIVERSE = ['index-up', 'index-down', 'index-flat'];
-function validatedRegimeEvidence(evidence, { regime, tradeDate } = {}) {
+function validatedRegimeEvidence(evidence, { regime, tradeDate, asOf } = {}) {
   const unknown = { status: 'unknown', regime: regime || 'unknown', basis: REGIME_BASIS, indexCode: '000001',
     evidenceHash: null, source: null, knownAt: null, tradeDate: tradeDate || null,
     reason: 'legacy-event-without-frozen-regime-evidence', environmentCertified: false, longTermAdvantageClaim: false };
   if (evidence == null) return unknown;
   try {
     if (!evidence || typeof evidence !== 'object' || Array.isArray(evidence)) throw Error('regime evidence');
+    // Idempotent legacy-unknown: workspaceStatisticalRows historically rewrote
+    // a missing (null) evidence into exactly this unknown projection, and a
+    // second validation in commonCohorts then misread it as tampered frozen
+    // evidence and excluded every historical cohort. Accept ONLY that exact
+    // shape (no hash/source/clock claimed, regime/date still matching); any
+    // deviation is present-but-conflicting evidence and fails closed below.
+    // This grants nothing beyond the legacy null itself: status stays
+    // unknown and no environment is certified.
+    if (isDeepStrictEqual(evidence, unknown)) return { ...unknown };
     const { evidenceHash, ...body } = evidence;
     const direction = finite(evidence.shanghaiChangePct)
       ? evidence.shanghaiChangePct > 0 ? 'index-up' : evidence.shanghaiChangePct < 0 ? 'index-down' : 'index-flat' : null;
+    // Frozen evidence must name when it was frozen; an observed direction
+    // must also name its source and when it became known, and that clock
+    // cannot be in the future relative to the freeze or the review asOf.
+    // A frozen unknown keeps source/knownAt null (historical unknown stays
+    // unknown, never excluded for lacking a source it never claimed), but
+    // any clock it does claim must still be sane and not future-dated.
+    const clockOk = stamp(evidence.frozenAt) &&
+      (asOf === undefined || (stamp(asOf) && evidence.frozenAt <= asOf)) &&
+      (evidence.knownAt === null || (stamp(evidence.knownAt) && evidence.knownAt <= evidence.frozenAt &&
+        (asOf === undefined || evidence.knownAt <= asOf)));
+    const sourceOk = regime === 'unknown'
+      ? evidence.source === null || validIdentityLabel(evidence.source, 120)
+      : validIdentityLabel(evidence.source, 120) && stamp(evidence.knownAt);
     const ok = evidence.schemaVersion === 1 && evidence.basis === REGIME_BASIS && evidence.indexCode === '000001' &&
       fingerprint(evidenceHash) && evidenceDigest(body) === evidenceHash &&
       evidence.regime === regime && evidence.tradeDate === tradeDate &&
       evidence.environmentCertified === false && evidence.longTermAdvantageClaim === false &&
+      clockOk && sourceOk &&
       (regime === 'unknown'
         ? evidence.status === 'unknown' && evidence.shanghaiChangePct === null
         : evidence.status === 'observed-unverified' && direction === regime && evidence.marketTradeDate === tradeDate);
@@ -183,7 +206,7 @@ function commonCohorts(rows, { asOf = Date.now(), horizon = 5 } = {}) {
     if (ordered.some(x => !['pass', 'fail'].includes(x.verdict))) { skip('unknown-verdict'); continue; }
     if (ordered.some(x => x.status !== 'paper-estimate' || !finite(x.netReturnPct) || !finite(x.priceReturnPct))) { skip('unverified-execution-or-outcome'); continue; }
     if (ordered.some(x => !validPaperOutcome(x))) { skip('impossible-paper-outcome'); continue; }
-    const regimeEvidences = ordered.map(x => validatedRegimeEvidence(x.regimeEvidence, { regime: x.regime, tradeDate: x.signalDate }));
+    const regimeEvidences = ordered.map(x => validatedRegimeEvidence(x.regimeEvidence, { regime: x.regime, tradeDate: x.signalDate, asOf }));
     if (regimeEvidences.some(x => x.status === 'identity-conflict')) { skip('regime-evidence-identity-conflict'); continue; }
     const signature = (x, i) => JSON.stringify([x.signalAt, x.entryDate, x.exitDate, x.regime, x.costFingerprint, x.scopeFingerprint, x.priceBasis, regimeEvidences[i].evidenceHash]);
     if (ordered.some((x, i) => signature(x, i) !== signature(r, 0) || Math.abs(x.netReturnPct - r.netReturnPct) > 1e-8 || Math.abs(x.priceReturnPct - r.priceReturnPct) > 1e-8)) { skip('different-window-cost-or-environment'); continue; }
@@ -228,9 +251,15 @@ function workspaceStatisticalRows(events, { asOf = Date.now(), ...feeOptions } =
   const scopeFingerprint = hash(['workspace-first-receipt', ...[...new Set(valid.map(e => e.data.symbol))].sort()]);
   const result = card.observations.map(o => {
     const event = originals.get(o.runId), d = event?.data, system = d?.systems.find(s => s.id === o.system);
-    const regimeEvidence = validatedRegimeEvidence(d?.regimeEvidence, { regime: d?.regime || 'unknown', tradeDate: d?.tradeDate });
+    const validated = validatedRegimeEvidence(d?.regimeEvidence, { regime: d?.regime || 'unknown', tradeDate: d?.tradeDate, asOf });
+    // Preserve the ORIGINAL evidence (null for legacy events) on the row:
+    // rewriting null into the unknown projection made commonCohorts'
+    // re-validation misread historical rows as identity-conflict and
+    // exclude the whole legacy cohort. Present-but-tampered evidence is
+    // likewise preserved verbatim so re-validation still fails closed.
     return { ...o, verdict: system?.verdict ?? 'unknown', version: system?.version, provider: d?.provider, priceBasis: d?.priceBasis,
-      regime: regimeEvidence.status === 'identity-conflict' ? 'unknown' : d?.regime || 'unknown', regimeEvidence,
+      regime: validated.status === 'identity-conflict' ? 'unknown' : d?.regime || 'unknown',
+      regimeEvidence: d?.regimeEvidence ?? null, regimeEvidenceStatus: validated.status,
       signalAt: d?.asOf, recordedAt: event?.recordedAt,
       outcomeKnownAt: Math.max(o.entryOutcomeRecordedAt || 0, o.exitOutcomeRecordedAt || 0), costFingerprint: hash(fee), scopeFingerprint };
   });

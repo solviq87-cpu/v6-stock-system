@@ -181,3 +181,82 @@ test('repeat execution and identical duplicates are idempotent; empty cohort sta
   assert.equal(empty.environmentCoverageSummary.status, 'unknown');
   assert.equal(empty.environmentCoverageSummary.longTermAdvantageClaim, false);
 });
+
+test('legacy unknown projection is idempotent and never mass-excludes historical cohorts', () => {
+  // Regression: workspaceStatisticalRows used to rewrite legacy null evidence
+  // into the unknown projection below; commonCohorts re-validated that object
+  // as tampered frozen evidence (identity-conflict) and excluded everything.
+  const legacy = rows().map(r => ({ ...r, regime: 'range',
+    regimeEvidence: S.validatedRegimeEvidence(null, { regime: 'range', tradeDate: r.signalDate }) }));
+  assert.equal(legacy[0].regimeEvidence.status, 'unknown');
+  assert.deepEqual(S.validatedRegimeEvidence(legacy[0].regimeEvidence,
+    { regime: 'range', tradeDate: legacy[0].signalDate }), legacy[0].regimeEvidence);
+  const result = S.strategyCompetition(legacy, { asOf: at(90) });
+  assert.equal(result.commonSamples, 40, 'historical cohort must not be excluded');
+  assert.equal(result.exclusions['regime-evidence-identity-conflict'] || 0, 0);
+  assert.equal(result.groups[0].regimeEvidence.status, 'unknown');
+  // A mutated unknown projection is no longer the exact legacy shape and
+  // still fails closed (forged source/hash/clock claims are not honoured).
+  for (const mutate of [
+    e => ({ ...e, source: 'eastmoney' }),
+    e => ({ ...e, evidenceHash: 'a'.repeat(64) }),
+    e => ({ ...e, knownAt: at(0) }),
+    e => ({ ...e, regime: 'index-up' }),
+    e => ({ ...e, environmentCertified: true }),
+  ]) {
+    const forged = rows(1).map(r => ({ ...r, regime: 'range',
+      regimeEvidence: mutate(S.validatedRegimeEvidence(null, { regime: 'range', tradeDate: r.signalDate })) }));
+    const out = S.strategyCompetition(forged, { asOf: at(90) });
+    assert.equal(out.commonSamples, 0);
+    assert.equal(out.exclusions['regime-evidence-identity-conflict'], 1);
+  }
+});
+
+test('workspace rows preserve original null regime evidence for legacy events', () => {
+  const { native, event, at: t } = require('./helpers/research-workspace-fixtures');
+  const signal = D.buildWorkspaceDecision(fixture(), native());
+  const later = D.buildWorkspaceDecision(fixture({ index: 140 }), native(140));
+  for (const d of [signal, later]) {
+    d.name = '原生合同观察'; d.nativeInputs.gpt.source = 'provider:observed-factors';
+    d.nativeInputs.python.provenance = 'python-runtime:provider-native-bridge';
+    delete d.regimeEvidence; // legacy event frozen before regime evidence existed
+  }
+  for (const s of signal.systems) s.verdict = 'pass';
+  const projected = S.workspaceStatisticalRows([event(signal), event(later, 2)], { asOf: t(140) });
+  assert.ok(projected.length > 0);
+  assert.ok(projected.every(r => r.regimeEvidence === null && r.regimeEvidenceStatus === 'unknown'));
+  const common = S.strategyCompetition(projected, { asOf: t(140), horizon: 5 });
+  assert.equal(common.commonSamples, 1, 'legacy workspace cohort survives re-validation');
+  assert.equal(common.exclusions['regime-evidence-identity-conflict'] || 0, 0);
+});
+
+test('frozen evidence requires source/frozenAt and a non-future knownAt; frozen unknown stays unknown', () => {
+  const reseal = body => { const { evidenceHash, ...rest } = body; return { ...rest, evidenceHash: digest(rest) }; };
+  const base = regimeEvidence('index-up', day(0), 1.2);
+  const cases = [
+    { ...base, source: null },                       // observed without source
+    { ...base, source: '' },
+    { ...base, frozenAt: null },                     // no freeze clock
+    { ...base, knownAt: null },                      // observed without knownAt
+    { ...base, knownAt: at(0) + 1000 },              // known after it was frozen
+  ].map(reseal);
+  for (const evidence of cases) {
+    const input = rows(1).map(r => ({ ...r, regimeEvidence: evidence }));
+    const out = S.strategyCompetition(input, { asOf: at(90) });
+    assert.equal(out.commonSamples, 0);
+    assert.equal(out.exclusions['regime-evidence-identity-conflict'], 1);
+  }
+  // knownAt/frozenAt in the future relative to the review asOf fail closed.
+  const future = rows(1).map(r => ({ ...r,
+    regimeEvidence: reseal({ ...base, knownAt: at(95), frozenAt: at(95) }) }));
+  assert.equal(S.strategyCompetition(future, { asOf: at(90) }).commonSamples, 0);
+  assert.equal(S.validatedRegimeEvidence(base, { regime: 'index-up', tradeDate: day(0), asOf: at(0) - 1 }).status,
+    'identity-conflict');
+  // Frozen unknown (source/knownAt null, as decision freezes it) is kept as
+  // unknown and its cohort is not excluded for lacking a source.
+  const frozenUnknown = rows(40, 'unknown', null).map(r => ({ ...r,
+    regimeEvidence: reseal({ ...r.regimeEvidence, source: null, knownAt: null }) }));
+  const kept = S.strategyCompetition(frozenUnknown, { asOf: at(90) });
+  assert.equal(kept.commonSamples, 40);
+  assert.equal(kept.groups[0].status, 'unknown-environment');
+});
