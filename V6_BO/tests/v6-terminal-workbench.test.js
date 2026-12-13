@@ -428,3 +428,43 @@ test('homepage radar receipt mounts in the existing preview layout without issui
  assert.equal(ctx.calls.some(x=>x.path.includes('strategy-cohort')||x.path.includes('next-session-review')),false);
  ctx.controller.abort();
 });
+
+test('review cards distinguish unknown fields from zero and use the deduplicated observed denominator',async()=>{
+ dom();const {renderTerminalOverview}=await api,s=fixture(3);
+ const [a,b,c]=s.review.items;
+ for(const row of [a,b,c])Object.assign(row,{aboveMa5:null,limitUpCount:null,breakCount:null,sector:null});
+ Object.assign(b,{breakCount:-1});Object.assign(c,{breakCount:1.5});s.review.items.push({...c});
+ const ctx=context(s),view=renderTerminalOverview(ctx);
+ const stats=()=>textOf(view.querySelector('.fy-terminal-stats'));
+ const filters=view.querySelector('.fy-reference-review-filters');
+ try{
+  for(const name of ['首板','连板','涨停题材','有开板记录','5日线上'])assert.match(stats(),new RegExp(name+'\\s+缺项'));
+  assert.match(textOf(view.querySelector('.fy-reference-review-snapshot')),/首板 缺板次/);
+  assert.match(textOf(filters),/破前高 缺前高标记/);
+  filters.children[3].listeners.click();assert.match(textOf(view.querySelector('.fy-terminal-review-list')),/缺开板次数/);
+  Object.assign(a,{aboveMa5:false,limitUpCount:1,breakCount:0,sector:'芯片',brokeHighHold:true});
+  Object.assign(b,{aboveMa5:true,limitUpCount:2,breakCount:null,brokeHighHold:false});
+  ctx.listeners.forEach(paint=>paint());
+  assert.match(stats(),/5日线上\s+1\s+已核 2\/3/);
+  assert.match(stats(),/有开板记录\s+0\s+已核 1\/3/);
+  assert.match(textOf(view.querySelector('.fy-terminal-review-list')),/已核 1\/3/);
+  assert.match(textOf(filters),/首板 1（已核 2\/3）/);
+  assert.match(textOf(filters),/破前高 1（已核 2\/3）/);
+  filters.children[4].listeners.click();
+  const mobile=textOf(view.querySelector('.fy-terminal-mobile-cards'));
+  assert.match(mobile,/复盘股票0/);assert.doesNotMatch(mobile,/复盘股票1/);assert.match(mobile,/5 日线下/);
+  assert.equal(ctx.calls.some(x=>x.options?.method==='POST'),false);
+ }finally{await tick();ctx.controller.abort();}
+});
+
+test('fully observed negative facts are genuine zero counts; recovered high flag takes priority',async()=>{
+ dom();const {renderTerminalOverview}=await api,s=fixture(2);
+ for(const row of s.review.items)Object.assign(row,{aboveMa5:false,breakHigh:false,brokeHighHold:true});
+ const ctx=context(s),view=renderTerminalOverview(ctx);
+ try{
+  const stats=textOf(view.querySelector('.fy-terminal-stats'));
+  assert.match(stats,/5日线上\s+0\s+已核 2\/2/);
+  assert.match(textOf(view.querySelector('.fy-reference-review-filters')),/破前高 0/);
+  assert.doesNotMatch(stats,/缺项/);
+ }finally{await tick();ctx.controller.abort();}
+});
