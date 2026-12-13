@@ -1,58 +1,30 @@
 'use strict';
 /**
- * DTL 80.d/e/i/j/p 台账只读校验器。
- * acceptance-80.json 此前零代码引用，42/80、356/452 与 remaining96 全靠
- * 人工维护。本校验器重算计数、校验 wholeItemAccepted 与条件一致性、
- * 与 remaining96 求差，输出差异清单；只读，永不自动改 accepted。
+ * DTL 80 台账增量校验（收缩版）。
+ * 原验收校验器是 V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py
+ * （80/452 分母、签认链、投影一致性均由它负责，本模块不重复实现）。
+ * 本模块只保留原校验器确实缺失的增量：acceptance-80 未验收集合与
+ * MUSE_REMAINING_96 清单的差集核对。只读，永不自动改 accepted，
+ * 不把阶段性进度写成固定条件。
  */
-function validateAcceptanceLedger(ledger, remaining = null) {
-  const errors = [], warnings = [];
-  const items = Array.isArray(ledger?.items) ? ledger.items : [];
-  if (items.length !== 80) errors.push(`items-count:${items.length}!=80`);
-  const numbers = items.map(i => i.originalNumber);
-  if (new Set(numbers).size !== numbers.length) errors.push('duplicate-originalNumber');
-  let conditions = 0, accepted = 0;
-  const conditionIds = new Set(), unaccepted = [];
-  for (const item of items) {
-    const conds = Array.isArray(item.acceptanceConditions) ? item.acceptanceConditions : [];
-    if (!conds.length) errors.push(`item-${item.originalNumber}-no-conditions`);
-    let itemAccepted = 0;
-    for (const c of conds) {
-      conditions++;
-      if (conditionIds.has(c.id)) errors.push(`duplicate-condition:${c.id}`);
-      conditionIds.add(c.id);
-      if (!String(c.id).startsWith(item.originalNumber + '.')) warnings.push(`condition-id-prefix:${c.id}`);
-      if (c.verification === '已验收') { accepted++; itemAccepted++; }
-      else unaccepted.push(c.id);
-    }
-    const whole = item.wholeItemAccepted === true;
-    if (whole && itemAccepted !== conds.length) errors.push(`wholeItemAccepted-but-conditions-open:${item.originalNumber}`);
-    if (!whole && conds.length && itemAccepted === conds.length) warnings.push(`all-conditions-accepted-but-whole-not-signed:${item.originalNumber}`);
-  }
-  if (conditions !== 452) errors.push(`conditions-count:${conditions}!=452`);
-  const wholeAccepted = items.filter(i => i.wholeItemAccepted === true).length;
-  let remainingDiff = null;
-  if (remaining) {
-    const rows = Array.isArray(remaining.rows) ? remaining.rows.map(r => r.id) : [];
-    const unacceptedSet = new Set(unaccepted), rowSet = new Set(rows);
-    remainingDiff = {
-      remainingRows: rows.length,
-      missingFromRemaining: unaccepted.filter(id => !rowSet.has(id)),
-      extraInRemaining: rows.filter(id => !unacceptedSet.has(id)),
-    };
-    if (remainingDiff.missingFromRemaining.length || remainingDiff.extraInRemaining.length)
-      errors.push('remaining96-diff-mismatch');
-  }
+function remainingLedgerDiff(ledger, remaining) {
+  const unaccepted = [];
+  for (const item of Array.isArray(ledger?.items) ? ledger.items : [])
+    for (const c of Array.isArray(item.acceptanceConditions) ? item.acceptanceConditions : [])
+      if (c.verification !== '已验收') unaccepted.push(c.id);
+  const rows = Array.isArray(remaining?.rows) ? remaining.rows.map(r => r.id) : [];
+  const rowSet = new Set(rows), unacceptedSet = new Set(unaccepted);
+  const missingFromRemaining = unaccepted.filter(id => !rowSet.has(id));
+  const extraInRemaining = rows.filter(id => !unacceptedSet.has(id));
   return {
     schemaVersion: 1,
-    kind: 'dtl-acceptance-ledger-validation',
-    originalConditions: ['80.d', '80.e', '80.i', '80.j', '80.p'],
-    items: items.length, wholeAccepted,
-    conditions, acceptedConditions: accepted,
+    kind: 'dtl-remaining-ledger-diff',
+    canonicalValidator: 'V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py',
     unacceptedConditions: unaccepted.length,
-    remainingDiff, errors, warnings,
-    valid: errors.length === 0,
+    remainingRows: rows.length,
+    missingFromRemaining, extraInRemaining,
+    consistent: missingFromRemaining.length === 0 && extraInRemaining.length === 0,
     autoModified: false, canTrade: false,
   };
 }
-module.exports = { validateAcceptanceLedger };
+module.exports = { remainingLedgerDiff };
