@@ -9,7 +9,8 @@ const close=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-8;
 // infer a distribution from the bounded per-stock reference preview.
 export function readDaySeries(group,evaluation){
  const rows=group?.daySeries,period=evaluation?.period;
- if(!Array.isArray(rows)||!rows.length||rows.length>20||rows.length!==group.selectedDays||
+ // 40 = 20 cohort sessions + 20-session max horizon (pick-review-horizons).
+ if(!Array.isArray(rows)||!rows.length||rows.length>40||rows.length!==group.selectedDays||
     group.versionVerified!==true||group.priceBasis!=='unadjusted'||!['eastmoney','tencent'].includes(group.source)||
     !/^[a-f0-9]{64}$/.test(group.ruleFingerprint||'')||![1,3,5,10,20].includes(group.horizon)||
     evaluation?.sourceStatus!=='available'||evaluation.researchOnly!==true||evaluation.canTrade!==false||

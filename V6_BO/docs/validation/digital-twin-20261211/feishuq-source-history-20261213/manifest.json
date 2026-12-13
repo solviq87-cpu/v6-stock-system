@@ -1,0 +1,14 @@
+{
+  "path": "V6_BO/feishuq.js",
+  "archive": "V6_BO/docs/validation/digital-twin-20261211/feishuq-source-history-20261213/feishuq.original.js",
+  "archiveEncoding": "identity",
+  "original": {
+    "bytes": 11984,
+    "sha256": "17e8f63f28fcf4fc8a9f8445c1b08f8fd4cbe818ccf760ce4620237c385c3c8d"
+  },
+  "current": {
+    "bytes": 15072,
+    "sha256": "34bfff3cd7672d905e48987785c7b9235f7edb4491e8b70224aa13545c24435a"
+  },
+  "scope": "DTL integration candidate: #1070 62.f P0 preemption changed feishuq.js after postIntegrationEvidence (#1016) binding; original bytes preserved verbatim, binding unchanged, current bytes pinned. Not an acceptance change."
+}
