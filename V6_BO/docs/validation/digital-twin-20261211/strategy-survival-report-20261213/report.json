@@ -1,0 +1,3731 @@
+{
+  "schemaVersion": 1,
+  "researchId": "DTL80-strategy-survival-report-20261213",
+  "title": "有限样本策略生存能力报告",
+  "classification": "bounded-existing-evidence-survival-review-not-strategy-advantage-certification",
+  "snapshotCommit": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+  "assembledOn": "2026-12-13",
+  "originalCalculationTimeInherited": true,
+  "decision": "已有结果支持识别负尾、缺数、成交容量及费用退出限制；没有证据据此选出能在极端行情中保持净统计优势的策略。",
+  "criteria": {
+    "timing": "以下是看过既有结果后，本报告采用的判据；不是原研究事前注册或新冻结的研究假设。",
+    "priceObservationAssessable": "冻结规则、样本范围、匹配/非匹配/未知及五个后效期限可以追溯，且原独验状态明确时，可描述条件后价格变化和不利尾部；这不等于策略生存已验证。",
+    "adverseObservation": "出现负尾、均值与中位数分歧、费用导致退出受限、原独验差异或缺失必要证据时逐项保留；不因均值为正忽略负面，也不把未知当亏损或零收益。",
+    "strategySurvivalAssessable": "须有同一冻结策略及适用场景下的合格信号、当时可知输入、可执行进出与费用/现金/仓位路径，才能评价该范围内的净值生存；本报告没有凭价格标签补齐这些条件。",
+    "notAssessable": "未评估、零成交、市场背景/时点缺失、未到后效窗口、失败或人工压力输入分别记录。样本不足不推断有效或无效；本报告不设新的排名阈值。",
+    "scopeRule": "各来源独立解释，不拼接成一条账户曲线、不累计成独立市场样本、不把资产价格回撤套到策略回撤门槛。"
+  },
+  "sourcePins": {
+    "linked": {
+      "repoPath": "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212.json",
+      "snapshotCommit": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+      "sha256": "2c50c2839dea3f0eed4acfd8fdfa2dd7d144cb86ac32ebae0ed901c85cd909fd",
+      "bytes": 310713,
+      "gitBlob": "d7d778dffb66a83e166a82425ec353a07dfba264"
+    },
+    "linkedIndependent": {
+      "repoPath": "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-independent.json",
+      "snapshotCommit": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+      "sha256": "3b82ec384b8b1b869e3a2ae2c2c39f30fd5b251175f20299b80672d917aea4b4",
+      "bytes": 619,
+      "gitBlob": "c08efd209390a1bed29cd53243ecda1c9da955ef"
+    },
+    "native": {
+      "repoPath": "V6_BO/docs/validation/digital-twin-20261211/learning-recovery-live-20261212.json",
+      "snapshotCommit": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+      "sha256": "b6d2975043ca1039d53ac764e6341aae967633bad8c43e33fb0528f63496fbc6",
+      "bytes": 3770,
+      "gitBlob": "b20bb90c52f68442832d05513f6dc201f22aaea5"
+    },
+    "assetTail": {
+      "repoPath": "docs/research/qs-statistical-completeness-20261211/real-ohlc-result.json",
+      "snapshotCommit": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+      "sha256": "0a5700e97c49a2931c25540afcfb0721f12a1e292ffbff4c517a9ffa048eaded",
+      "bytes": 22355,
+      "gitBlob": "06794c21d5bfec8afe26672f07ae9142c5b2c45b"
+    },
+    "assetDistribution": {
+      "repoPath": "docs/research/qs-price-distribution-20261211/result.json",
+      "snapshotCommit": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+      "sha256": "4b407185a39f5adca72d7b516bdef5ef6db4aea051a62b5cd4c80a9358eac68e",
+      "bytes": 6996,
+      "gitBlob": "7cebed295f28b3b4d2a0e67fd0d2264b969bbb6d"
+    },
+    "capacity": {
+      "repoPath": "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+      "snapshotCommit": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+      "sha256": "a19f7c94f5778d84bf744136e4c0d43d0350b14cf4ccda6027fb3dc14eb4e59f",
+      "bytes": 30750,
+      "gitBlob": "f4d116e4780ca44dfc43f832500486202909586c"
+    },
+    "capacityIndependent": {
+      "repoPath": "V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
+      "snapshotCommit": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+      "sha256": "82c8da51271cac62343568fd1129ae2d48ccb6d4f1cc6451856bb777c5a09d3f",
+      "bytes": 737,
+      "gitBlob": "e40daa223d101bac05995794534593447542482b"
+    },
+    "syntheticFee": {
+      "repoPath": "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-baseline-result.json",
+      "snapshotCommit": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+      "sha256": "2090bbf252417e8a4774936b8eeecd9ea86b0d3beac56aa09960720261690ddb",
+      "bytes": 18822,
+      "gitBlob": "af600b70d8e673f6c07d711821a58fddd84fd9a8"
+    },
+    "volumeOverview": {
+      "repoPath": "V6_BO/docs/validation/digital-twin-20261211/volume-reference-replacement-20261213/all-four-summary.json",
+      "snapshotCommit": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+      "sha256": "7edc10c23a7999fcac13ad2038beb37242917ec81ab2dbd4193364ed364459df",
+      "bytes": 1347,
+      "gitBlob": "52159f2bf20751751d37a41fda374d94055c1091"
+    },
+    "volume600276": {
+      "repoPath": "V6_BO/docs/validation/digital-twin-20261211/volume-reference-replacement-20261213/600276-result.json",
+      "snapshotCommit": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+      "sha256": "4d53e4d170e73d0e3e4b03a111a9747fc1438707abe0ac5e22180c4457604494",
+      "bytes": 30418,
+      "gitBlob": "592382c54ba84c232e5b0df6a7725303b592e260"
+    },
+    "volume600519": {
+      "repoPath": "V6_BO/docs/validation/digital-twin-20261211/volume-reference-replacement-20261213/600519-result.json",
+      "snapshotCommit": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+      "sha256": "17874960f641aa67f48b1bfcbcca58a4719d7cc5e51ea2f4c528acf40766d14d",
+      "bytes": 29651,
+      "gitBlob": "b6125e7a84c6f837eb28006a612c04237dd0b3c2"
+    },
+    "volume601012": {
+      "repoPath": "V6_BO/docs/validation/digital-twin-20261211/volume-reference-replacement-20261213/601012-result.json",
+      "snapshotCommit": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+      "sha256": "50f979e2e908718ff0b97428b3bf6609ae5ceb0cb8c12e8ff0da05109bc89168",
+      "bytes": 32512,
+      "gitBlob": "f187b671a2a7ab1b3416c5077c6c9cedbc61f647"
+    },
+    "riskBoundary": {
+      "repoPath": "V6_BO/docs/validation/digital-twin-20261211/risk-expansion-20261213/numeric-boundary-summary.json",
+      "snapshotCommit": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+      "sha256": "53af4a10119ffa6567e812475239279976b599025f835413379110afe025fdba",
+      "bytes": 18648,
+      "gitBlob": "73071b832ffb252d9cf17488ca924d50846f2faf"
+    },
+    "nativeReader": {
+      "repoPath": "V6_BO/src/core/native-strategy-experiment-view.js",
+      "snapshotCommit": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+      "sha256": "00389ac404f8cf5f2035d03280c4c68cffac46545a9d053b58a502a8dc729d4a",
+      "bytes": 7949,
+      "gitBlob": "31e4f559c2322dae6820a85c4b3078d12e9a1167"
+    }
+  },
+  "evidence": {
+    "linkedResearchStrategies": {
+      "scope": "600000单一500根归档，2024-11-21至2026-12-11；三条研究规则，非历史正式推荐。后效为之后第H个已提供观察值，不认证交易所T+H。",
+      "completeFiveHorizonEvidence": {
+        "sourcePin": "linked",
+        "jsonPointer": "/summaries",
+        "copiedValue": [
+          {
+            "id": "donchian20_liquidity",
+            "label": "唐奇安20日放量突破",
+            "counts": {
+              "candidate": 9,
+              "not_matched": 461,
+              "insufficient_data": 30,
+              "risk_blocked": 0
+            },
+            "horizons": [
+              {
+                "horizon": 1,
+                "groups": {
+                  "candidate": {
+                    "formationRows": 9,
+                    "available": 9,
+                    "beyondProvided": 0,
+                    "n": 9,
+                    "up": 6,
+                    "down": 2,
+                    "flat": 1,
+                    "meanPct": 0.38839188876134256,
+                    "medianPct": 0.29821073558646827,
+                    "minPct": -2.059732234809486,
+                    "maxPct": 2.320675105485215
+                  },
+                  "not_matched": {
+                    "formationRows": 461,
+                    "available": 460,
+                    "beyondProvided": 1,
+                    "n": 460,
+                    "up": 222,
+                    "down": 223,
+                    "flat": 15,
+                    "meanPct": 0.010444324597657857,
+                    "medianPct": 0,
+                    "minPct": -7.919847328244279,
+                    "maxPct": 5.699481865284972
+                  },
+                  "insufficient_data": {
+                    "formationRows": 30,
+                    "available": 30,
+                    "beyondProvided": 0,
+                    "n": 30,
+                    "up": 16,
+                    "down": 14,
+                    "flat": 0,
+                    "meanPct": 0.12433179155045962,
+                    "medianPct": 0.10548816651997361,
+                    "minPct": -2.4691358024691357,
+                    "maxPct": 3.653444676409179
+                  },
+                  "risk_blocked": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  }
+                }
+              },
+              {
+                "horizon": 3,
+                "groups": {
+                  "candidate": {
+                    "formationRows": 9,
+                    "available": 9,
+                    "beyondProvided": 0,
+                    "n": 9,
+                    "up": 4,
+                    "down": 5,
+                    "flat": 0,
+                    "meanPct": 0.7018979417609366,
+                    "medianPct": -0.7421150278293154,
+                    "minPct": -3.192584963954692,
+                    "maxPct": 6.113138686131392
+                  },
+                  "not_matched": {
+                    "formationRows": 461,
+                    "available": 458,
+                    "beyondProvided": 3,
+                    "n": 458,
+                    "up": 218,
+                    "down": 237,
+                    "flat": 3,
+                    "meanPct": 0.032123042363730224,
+                    "medianPct": -0.16227311387951304,
+                    "minPct": -10.254433307633004,
+                    "maxPct": 11.233108108108114
+                  },
+                  "insufficient_data": {
+                    "formationRows": 30,
+                    "available": 30,
+                    "beyondProvided": 0,
+                    "n": 30,
+                    "up": 18,
+                    "down": 12,
+                    "flat": 0,
+                    "meanPct": 0.6995600449962507,
+                    "medianPct": 0.5804631019529882,
+                    "minPct": -4.218106995884774,
+                    "maxPct": 8.03757828810021
+                  },
+                  "risk_blocked": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  }
+                }
+              },
+              {
+                "horizon": 5,
+                "groups": {
+                  "candidate": {
+                    "formationRows": 9,
+                    "available": 9,
+                    "beyondProvided": 0,
+                    "n": 9,
+                    "up": 5,
+                    "down": 4,
+                    "flat": 0,
+                    "meanPct": 1.210129265978698,
+                    "medianPct": 0.397614314115291,
+                    "minPct": -5.349794238683126,
+                    "maxPct": 8.146821844225617
+                  },
+                  "not_matched": {
+                    "formationRows": 461,
+                    "available": 456,
+                    "beyondProvided": 5,
+                    "n": 456,
+                    "up": 220,
+                    "down": 230,
+                    "flat": 6,
+                    "meanPct": 0.05560587468498255,
+                    "medianPct": -0.09426711978853808,
+                    "minPct": -12.027756360832697,
+                    "maxPct": 12.881355932203387
+                  },
+                  "insufficient_data": {
+                    "formationRows": 30,
+                    "available": 30,
+                    "beyondProvided": 0,
+                    "n": 30,
+                    "up": 17,
+                    "down": 13,
+                    "flat": 0,
+                    "meanPct": 1.3196192039322692,
+                    "medianPct": 1.0733521218971975,
+                    "minPct": -2.9531568228105987,
+                    "maxPct": 8.49947534102833
+                  },
+                  "risk_blocked": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  }
+                }
+              },
+              {
+                "horizon": 10,
+                "groups": {
+                  "candidate": {
+                    "formationRows": 9,
+                    "available": 9,
+                    "beyondProvided": 0,
+                    "n": 9,
+                    "up": 5,
+                    "down": 4,
+                    "flat": 0,
+                    "meanPct": 2.113086794020311,
+                    "medianPct": 1.8987341772151778,
+                    "minPct": -7.6817558299039685,
+                    "maxPct": 9.84780662488809
+                  },
+                  "not_matched": {
+                    "formationRows": 461,
+                    "available": 451,
+                    "beyondProvided": 10,
+                    "n": 451,
+                    "up": 227,
+                    "down": 221,
+                    "flat": 3,
+                    "meanPct": 0.1284146337265604,
+                    "medianPct": 0.10845986984815426,
+                    "minPct": -13.738738738738743,
+                    "maxPct": 14.730878186968855
+                  },
+                  "insufficient_data": {
+                    "formationRows": 30,
+                    "available": 30,
+                    "beyondProvided": 0,
+                    "n": 30,
+                    "up": 20,
+                    "down": 10,
+                    "flat": 0,
+                    "meanPct": 2.3308795868535648,
+                    "medianPct": 2.220782939805177,
+                    "minPct": -3.474903474903468,
+                    "maxPct": 8.609958506224057
+                  },
+                  "risk_blocked": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  }
+                }
+              },
+              {
+                "horizon": 20,
+                "groups": {
+                  "candidate": {
+                    "formationRows": 9,
+                    "available": 8,
+                    "beyondProvided": 1,
+                    "n": 8,
+                    "up": 6,
+                    "down": 2,
+                    "flat": 0,
+                    "meanPct": 2.303289433595997,
+                    "medianPct": 1.721219077288838,
+                    "minPct": -11.385459533607678,
+                    "maxPct": 14.416058394160558
+                  },
+                  "not_matched": {
+                    "formationRows": 461,
+                    "available": 442,
+                    "beyondProvided": 19,
+                    "n": 442,
+                    "up": 241,
+                    "down": 200,
+                    "flat": 1,
+                    "meanPct": 0.3260165360823583,
+                    "medianPct": 0.65864547497545,
+                    "minPct": -19.292604501607723,
+                    "maxPct": 20.799999999999997
+                  },
+                  "insufficient_data": {
+                    "formationRows": 30,
+                    "available": 30,
+                    "beyondProvided": 0,
+                    "n": 30,
+                    "up": 26,
+                    "down": 4,
+                    "flat": 0,
+                    "meanPct": 4.7222566533764585,
+                    "medianPct": 4.870608037029244,
+                    "minPct": -1.954732510288082,
+                    "maxPct": 10.326659641728142
+                  },
+                  "risk_blocked": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "narrow_range_expansion",
+            "label": "窄幅蓄势后放量启动",
+            "counts": {
+              "candidate": 22,
+              "not_matched": 448,
+              "insufficient_data": 30,
+              "risk_blocked": 0
+            },
+            "horizons": [
+              {
+                "horizon": 1,
+                "groups": {
+                  "candidate": {
+                    "formationRows": 22,
+                    "available": 22,
+                    "beyondProvided": 0,
+                    "n": 22,
+                    "up": 12,
+                    "down": 9,
+                    "flat": 1,
+                    "meanPct": 0.09474351484156401,
+                    "medianPct": 0.29455991324777164,
+                    "minPct": -4.940923737916226,
+                    "maxPct": 2.320675105485215
+                  },
+                  "not_matched": {
+                    "formationRows": 448,
+                    "available": 447,
+                    "beyondProvided": 1,
+                    "n": 447,
+                    "up": 216,
+                    "down": 216,
+                    "flat": 15,
+                    "meanPct": 0.013905053662774862,
+                    "medianPct": 0,
+                    "minPct": -7.919847328244279,
+                    "maxPct": 5.699481865284972
+                  },
+                  "insufficient_data": {
+                    "formationRows": 30,
+                    "available": 30,
+                    "beyondProvided": 0,
+                    "n": 30,
+                    "up": 16,
+                    "down": 14,
+                    "flat": 0,
+                    "meanPct": 0.12433179155045962,
+                    "medianPct": 0.10548816651997361,
+                    "minPct": -2.4691358024691357,
+                    "maxPct": 3.653444676409179
+                  },
+                  "risk_blocked": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  }
+                }
+              },
+              {
+                "horizon": 3,
+                "groups": {
+                  "candidate": {
+                    "formationRows": 22,
+                    "available": 22,
+                    "beyondProvided": 0,
+                    "n": 22,
+                    "up": 13,
+                    "down": 9,
+                    "flat": 0,
+                    "meanPct": 0.8783465318017846,
+                    "medianPct": 0.9423872464937921,
+                    "minPct": -3.192584963954692,
+                    "maxPct": 6.113138686131392
+                  },
+                  "not_matched": {
+                    "formationRows": 448,
+                    "available": 445,
+                    "beyondProvided": 3,
+                    "n": 445,
+                    "up": 209,
+                    "down": 233,
+                    "flat": 3,
+                    "meanPct": 0.0038332835478597066,
+                    "medianPct": -0.1718213058419349,
+                    "minPct": -10.254433307633004,
+                    "maxPct": 11.233108108108114
+                  },
+                  "insufficient_data": {
+                    "formationRows": 30,
+                    "available": 30,
+                    "beyondProvided": 0,
+                    "n": 30,
+                    "up": 18,
+                    "down": 12,
+                    "flat": 0,
+                    "meanPct": 0.6995600449962507,
+                    "medianPct": 0.5804631019529882,
+                    "minPct": -4.218106995884774,
+                    "maxPct": 8.03757828810021
+                  },
+                  "risk_blocked": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  }
+                }
+              },
+              {
+                "horizon": 5,
+                "groups": {
+                  "candidate": {
+                    "formationRows": 22,
+                    "available": 22,
+                    "beyondProvided": 0,
+                    "n": 22,
+                    "up": 12,
+                    "down": 10,
+                    "flat": 0,
+                    "meanPct": 0.8043130728348147,
+                    "medianPct": 0.245976968378403,
+                    "minPct": -4.325437693099909,
+                    "maxPct": 8.146821844225617
+                  },
+                  "not_matched": {
+                    "formationRows": 448,
+                    "available": 443,
+                    "beyondProvided": 5,
+                    "n": 443,
+                    "up": 213,
+                    "down": 224,
+                    "flat": 6,
+                    "meanPct": 0.04187935586409583,
+                    "medianPct": -0.09551098376312517,
+                    "minPct": -12.027756360832697,
+                    "maxPct": 12.881355932203387
+                  },
+                  "insufficient_data": {
+                    "formationRows": 30,
+                    "available": 30,
+                    "beyondProvided": 0,
+                    "n": 30,
+                    "up": 17,
+                    "down": 13,
+                    "flat": 0,
+                    "meanPct": 1.3196192039322692,
+                    "medianPct": 1.0733521218971975,
+                    "minPct": -2.9531568228105987,
+                    "maxPct": 8.49947534102833
+                  },
+                  "risk_blocked": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  }
+                }
+              },
+              {
+                "horizon": 10,
+                "groups": {
+                  "candidate": {
+                    "formationRows": 22,
+                    "available": 22,
+                    "beyondProvided": 0,
+                    "n": 22,
+                    "up": 11,
+                    "down": 10,
+                    "flat": 1,
+                    "meanPct": 1.8803852186992887,
+                    "medianPct": 0.09596928982725794,
+                    "minPct": -7.716371220020857,
+                    "maxPct": 11.981566820276512
+                  },
+                  "not_matched": {
+                    "formationRows": 448,
+                    "available": 438,
+                    "beyondProvided": 10,
+                    "n": 438,
+                    "up": 221,
+                    "down": 215,
+                    "flat": 2,
+                    "meanPct": 0.08119704599424028,
+                    "medianPct": 0.10978549047963027,
+                    "minPct": -13.738738738738743,
+                    "maxPct": 14.730878186968855
+                  },
+                  "insufficient_data": {
+                    "formationRows": 30,
+                    "available": 30,
+                    "beyondProvided": 0,
+                    "n": 30,
+                    "up": 20,
+                    "down": 10,
+                    "flat": 0,
+                    "meanPct": 2.3308795868535648,
+                    "medianPct": 2.220782939805177,
+                    "minPct": -3.474903474903468,
+                    "maxPct": 8.609958506224057
+                  },
+                  "risk_blocked": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  }
+                }
+              },
+              {
+                "horizon": 20,
+                "groups": {
+                  "candidate": {
+                    "formationRows": 22,
+                    "available": 21,
+                    "beyondProvided": 1,
+                    "n": 21,
+                    "up": 11,
+                    "down": 10,
+                    "flat": 0,
+                    "meanPct": 0.8263161369171208,
+                    "medianPct": 1.277235161532686,
+                    "minPct": -17.419884963023826,
+                    "maxPct": 14.416058394160558
+                  },
+                  "not_matched": {
+                    "formationRows": 448,
+                    "available": 429,
+                    "beyondProvided": 19,
+                    "n": 429,
+                    "up": 236,
+                    "down": 192,
+                    "flat": 1,
+                    "meanPct": 0.33839856769676485,
+                    "medianPct": 0.6837606837606813,
+                    "minPct": -19.292604501607723,
+                    "maxPct": 20.799999999999997
+                  },
+                  "insufficient_data": {
+                    "formationRows": 30,
+                    "available": 30,
+                    "beyondProvided": 0,
+                    "n": 30,
+                    "up": 26,
+                    "down": 4,
+                    "flat": 0,
+                    "meanPct": 4.7222566533764585,
+                    "medianPct": 4.870608037029244,
+                    "minPct": -1.954732510288082,
+                    "maxPct": 10.326659641728142
+                  },
+                  "risk_blocked": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "sector_market_relative20",
+            "label": "大盘—板块—个股20日相对动量",
+            "counts": {
+              "candidate": 0,
+              "not_matched": 0,
+              "insufficient_data": 500,
+              "risk_blocked": 0
+            },
+            "horizons": [
+              {
+                "horizon": 1,
+                "groups": {
+                  "candidate": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "not_matched": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "insufficient_data": {
+                    "formationRows": 500,
+                    "available": 499,
+                    "beyondProvided": 1,
+                    "n": 499,
+                    "up": 244,
+                    "down": 239,
+                    "flat": 16,
+                    "meanPct": 0.02410795603264228,
+                    "medianPct": 0,
+                    "minPct": -7.919847328244279,
+                    "maxPct": 5.699481865284972
+                  },
+                  "risk_blocked": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  }
+                }
+              },
+              {
+                "horizon": 3,
+                "groups": {
+                  "candidate": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "not_matched": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "insufficient_data": {
+                    "formationRows": 500,
+                    "available": 497,
+                    "beyondProvided": 3,
+                    "n": 497,
+                    "up": 240,
+                    "down": 254,
+                    "flat": 3,
+                    "meanPct": 0.08453971072097514,
+                    "medianPct": -0.11098779134295356,
+                    "minPct": -10.254433307633004,
+                    "maxPct": 11.233108108108114
+                  },
+                  "risk_blocked": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  }
+                }
+              },
+              {
+                "horizon": 5,
+                "groups": {
+                  "candidate": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "not_matched": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "insufficient_data": {
+                    "formationRows": 500,
+                    "available": 495,
+                    "beyondProvided": 5,
+                    "n": 495,
+                    "up": 242,
+                    "down": 247,
+                    "flat": 6,
+                    "meanPct": 0.1532040775113709,
+                    "medianPct": 0,
+                    "minPct": -12.027756360832697,
+                    "maxPct": 12.881355932203387
+                  },
+                  "risk_blocked": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  }
+                }
+              },
+              {
+                "horizon": 10,
+                "groups": {
+                  "candidate": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "not_matched": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "insufficient_data": {
+                    "formationRows": 500,
+                    "available": 490,
+                    "beyondProvided": 10,
+                    "n": 490,
+                    "up": 252,
+                    "down": 235,
+                    "flat": 3,
+                    "meanPct": 0.2997125889029967,
+                    "medianPct": 0.21739156119041647,
+                    "minPct": -13.738738738738743,
+                    "maxPct": 14.730878186968855
+                  },
+                  "risk_blocked": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  }
+                }
+              },
+              {
+                "horizon": 20,
+                "groups": {
+                  "candidate": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "not_matched": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "insufficient_data": {
+                    "formationRows": 500,
+                    "available": 480,
+                    "beyondProvided": 20,
+                    "n": 480,
+                    "up": 273,
+                    "down": 206,
+                    "flat": 1,
+                    "meanPct": 0.6337360917051328,
+                    "medianPct": 0.9545713975667502,
+                    "minPct": -19.292604501607723,
+                    "maxPct": 20.799999999999997
+                  },
+                  "risk_blocked": {
+                    "formationRows": 0,
+                    "available": 0,
+                    "beyondProvided": 0,
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "lineageAndLimits": [
+        {
+          "sourcePin": "linked",
+          "jsonPointer": "/sourceCommit",
+          "copiedValue": "781035e46e52d134b67f850be5066d6ad87b0516"
+        },
+        {
+          "sourcePin": "linked",
+          "jsonPointer": "/rawHash",
+          "copiedValue": "259310ac0356cb8eabc3c1210876f136436beb13576e14a9bb142dc0ba48d732"
+        },
+        {
+          "sourcePin": "linked",
+          "jsonPointer": "/firstKnownAt",
+          "copiedValue": 1797048553144
+        },
+        {
+          "sourcePin": "linked",
+          "jsonPointer": "/bars",
+          "copiedValue": 500
+        },
+        {
+          "sourcePin": "linked",
+          "jsonPointer": "/reusedUniquePriceLabels",
+          "copiedValue": 2461
+        },
+        {
+          "sourcePin": "linked",
+          "jsonPointer": "/beyondProvidedLabels",
+          "copiedValue": 39
+        },
+        {
+          "sourcePin": "linked",
+          "jsonPointer": "/newPriceLabelsComputed",
+          "copiedValue": 0
+        },
+        {
+          "sourcePin": "linked",
+          "jsonPointer": "/marketContextMissing",
+          "copiedValue": true
+        },
+        {
+          "sourcePin": "linked",
+          "jsonPointer": "/pointInTimeCertified",
+          "copiedValue": false
+        },
+        {
+          "sourcePin": "linked",
+          "jsonPointer": "/calendarFullRangeCertified",
+          "copiedValue": false
+        },
+        {
+          "sourcePin": "linked",
+          "jsonPointer": "/publicationScope",
+          "copiedValue": "原三研究策略事后价变；非历史正式信号/全市场/可成交收益，原PIT/状态仍缺"
+        },
+        {
+          "sourcePin": "linked",
+          "jsonPointer": "/independentMarketSamples",
+          "copiedValue": null
+        },
+        {
+          "sourcePin": "linked",
+          "jsonPointer": "/formalEffectSamples",
+          "copiedValue": 0
+        },
+        {
+          "sourcePin": "linked",
+          "jsonPointer": "/rows/0/date",
+          "copiedValue": "2024-11-21"
+        },
+        {
+          "sourcePin": "linked",
+          "jsonPointer": "/rows/499/date",
+          "copiedValue": "2026-12-11"
+        },
+        {
+          "sourcePin": "linked",
+          "jsonPointer": "/rows/0/historicalDecisionAuthorized",
+          "copiedValue": false
+        }
+      ],
+      "independent": [
+        {
+          "sourcePin": "linkedIndependent",
+          "jsonPointer": "/predicateComparisons",
+          "copiedValue": 1500
+        },
+        {
+          "sourcePin": "linkedIndependent",
+          "jsonPointer": "/statisticalGroups",
+          "copiedValue": 60
+        },
+        {
+          "sourcePin": "linkedIndependent",
+          "jsonPointer": "/totalComparisons",
+          "copiedValue": 2172
+        },
+        {
+          "sourcePin": "linkedIndependent",
+          "jsonPointer": "/state",
+          "copiedValue": "matched"
+        },
+        {
+          "sourcePin": "linkedIndependent",
+          "jsonPointer": "/numericTolerancePctPoints",
+          "copiedValue": "0.0000000001"
+        },
+        {
+          "sourcePin": "linkedIndependent",
+          "jsonPointer": "/predicateToleranceUsed",
+          "copiedValue": false
+        }
+      ],
+      "conclusion": "唐奇安9次、窄幅启动22次候选只能做有限条件价格观察；H5分别有4次和10次下跌，H20最差分别为-11.385459533607678%和-17.419884963023826%。正均值不排除明显负尾。相对动量规则500行均缺市场/板块上下文，不作优劣排序。"
+    },
+    "formalNativeSystems": {
+      "scope": "原5证券、共2500根；四体系同一回放结果，不是四份独立市场样本。",
+      "copied": [
+        {
+          "sourcePin": "native",
+          "jsonPointer": "/sourceCommit",
+          "copiedValue": "f55d4b06d91a45575d09675e4e01d9be595cf2ee"
+        },
+        {
+          "sourcePin": "native",
+          "jsonPointer": "/runId",
+          "copiedValue": "67ba3fd7f2098fbc72f66c46"
+        },
+        {
+          "sourcePin": "native",
+          "jsonPointer": "/datasetHash",
+          "copiedValue": "70054c9116ecb37e8303b8e161f1872e20bd3c8c66fafe7741cd3cae9273bd4a"
+        },
+        {
+          "sourcePin": "native",
+          "jsonPointer": "/securities",
+          "copiedValue": 5
+        },
+        {
+          "sourcePin": "native",
+          "jsonPointer": "/bars",
+          "copiedValue": 2500
+        },
+        {
+          "sourcePin": "native",
+          "jsonPointer": "/strategies",
+          "copiedValue": {
+            "fourteen": {
+              "evaluated": 0,
+              "unknown": 2500,
+              "closedTrades": 0,
+              "meaningfulReturnPct": null
+            },
+            "bazi": {
+              "evaluated": 0,
+              "unknown": 2500,
+              "closedTrades": 0,
+              "meaningfulReturnPct": null
+            },
+            "gpt": {
+              "evaluated": 0,
+              "unknown": 2500,
+              "closedTrades": 0,
+              "meaningfulReturnPct": null
+            },
+            "python": {
+              "evaluated": 0,
+              "unknown": 2500,
+              "closedTrades": 0,
+              "meaningfulReturnPct": null
+            }
+          }
+        },
+        {
+          "sourcePin": "native",
+          "jsonPointer": "/newMarketSamples",
+          "copiedValue": 0
+        },
+        {
+          "sourcePin": "native",
+          "jsonPointer": "/sourceAuthenticated",
+          "copiedValue": false
+        },
+        {
+          "sourcePin": "native",
+          "jsonPointer": "/production",
+          "copiedValue": false
+        },
+        {
+          "sourcePin": "native",
+          "jsonPointer": "/canTrade",
+          "copiedValue": false
+        },
+        {
+          "sourcePin": "native",
+          "jsonPointer": "/canNotify",
+          "copiedValue": false
+        }
+      ],
+      "conclusion": "fourteen/bazi/gpt/python各evaluated=0、unknown=2500、closedTrades=0、meaningfulReturnPct=null。四者均不可评生存能力；不是已证明失效、无风险或合法零收益。"
+    },
+    "assetPriceBackground": {
+      "scope": "600000同一120根不复权归档，2026-06-05至11-30，119个已提供日期相邻价变；以下只解释资产价格，不是任何策略或账户。",
+      "copied": [
+        {
+          "sourcePin": "assetTail",
+          "jsonPointer": "/coverage",
+          "copiedValue": {
+            "providedBars": 120,
+            "admittedBars": 120,
+            "excludedBars": 0,
+            "missingExchangeSessions": null,
+            "calendarCoverageCertified": false,
+            "firstBarIsReference": true,
+            "returnObservations": 119,
+            "independentMatureEffectSamples": 0,
+            "scope": "单股原归档窗口，不是全市场或2026年12月样本"
+          }
+        },
+        {
+          "sourcePin": "assetTail",
+          "jsonPointer": "/sample",
+          "copiedValue": {
+            "referenceDate": "2026-06-05",
+            "from": "2026-06-08",
+            "to": "2026-11-30",
+            "returnObservations": 119,
+            "rangeObservations": 119,
+            "periodsPerYear": 252,
+            "calendarCoverageCertified": false,
+            "availabilityClocksProvidedForEveryBar": true
+          }
+        },
+        {
+          "sourcePin": "assetTail",
+          "jsonPointer": "/pathRisk",
+          "copiedValue": {
+            "ulcerIndexPct": 5.001683987179968,
+            "maxDrawdownPct": 10.961737331954502,
+            "maxUnderwaterObservedBars": 49,
+            "ongoingUnderwaterObservedBars": 6,
+            "completedUnderwaterObservedBars": [
+              1,
+              32,
+              49,
+              5,
+              2,
+              1,
+              2
+            ],
+            "empiricalES5LossPct": 3.194457851287221,
+            "tailEquivalentObservations": 5.95,
+            "tailStatus": "descriptive-only",
+            "note": "ES为损失符号，所有尾部仍上涨时可以为负；无成交/净费用认证，不是账户净值或交易建议"
+          }
+        },
+        {
+          "sourcePin": "assetTail",
+          "jsonPointer": "/source",
+          "copiedValue": {
+            "symbol": "600000",
+            "provider": "tencent",
+            "status": "observed-unverified",
+            "runId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+            "archiveSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67",
+            "archivePath": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+            "receivedAt": 1796043950980,
+            "sourceTimestamp": null,
+            "supplierFinalityConfirmed": false
+          }
+        }
+      ],
+      "conclusion": "资产价路径最大回撤10.961737331954502%、最长水下49个观察条，最差5%经验损失均值3.194457851287221%。它说明有尾部和持有压力，不能称策略已承受该压力或已通过策略回撤门禁。"
+    },
+    "sameAssetUncertainty": {
+      "scope": "同一120根资产价窗口的分布与固定种子区块重采样，不是新增样本、策略净收益或样本外研究。",
+      "copied": [
+        {
+          "sourcePin": "assetDistribution",
+          "jsonPointer": "/clocks",
+          "copiedValue": {
+            "originalResearchCutoff": 1796043998199,
+            "calculatedOn": "2026-12-11",
+            "retrospective": true
+          }
+        },
+        {
+          "sourcePin": "assetDistribution",
+          "jsonPointer": "/coverage",
+          "copiedValue": {
+            "providedBars": 120,
+            "admittedBars": 120,
+            "excludedBars": 0,
+            "firstBarIsReference": true,
+            "providedDateAdjacencies": 119,
+            "missingExchangeSessions": null,
+            "exchangeCoverageCertified": false,
+            "independentMatureEffectSamples": 0,
+            "independenceEstablished": false
+          }
+        },
+        {
+          "sourcePin": "assetDistribution",
+          "jsonPointer": "/statistics",
+          "copiedValue": {
+            "unit": "percentage points per provided-date adjacency",
+            "meanPctPoints": 0.08734292454598876,
+            "quantiles": {
+              "0": -4.940923737916228,
+              "1": 4.633620689655189,
+              "0.05": -2.1948970889897956,
+              "0.25": -0.7730556829380074,
+              "0.5": 0.11037527593818748,
+              "0.75": 0.9847121817731259,
+              "0.95": 2.3233994839441694
+            },
+            "positive": 61,
+            "negative": 56,
+            "unchanged": 2,
+            "returnIqrPctPoints": 1.757767864711133,
+            "returnPopulationSdPctPoints": 1.470964645586614,
+            "histogram": [
+              {
+                "interval": "<-5",
+                "count": 0
+              },
+              {
+                "interval": "[-5,-2)",
+                "count": 10
+              },
+              {
+                "interval": "[-2,-1)",
+                "count": 12
+              },
+              {
+                "interval": "[-1,0)",
+                "count": 34
+              },
+              {
+                "interval": "=0",
+                "count": 2
+              },
+              {
+                "interval": "(0,1]",
+                "count": 32
+              },
+              {
+                "interval": "(1,2]",
+                "count": 20
+              },
+              {
+                "interval": "(2,5]",
+                "count": 9
+              },
+              {
+                "interval": ">5",
+                "count": 0
+              }
+            ]
+          }
+        },
+        {
+          "sourcePin": "assetDistribution",
+          "jsonPointer": "/conditionalMeanIntervals",
+          "copiedValue": [
+            {
+              "interval": [
+                -0.17921980901041795,
+                0.32953057100857314
+              ],
+              "estimate": 0.08734292454598876,
+              "confidence": 0.95,
+              "seed": 20261211,
+              "blockLength": 1,
+              "replications": 1000,
+              "observations": 119,
+              "method": "circular-moving-block-percentile"
+            },
+            {
+              "interval": [
+                -0.16144717048882987,
+                0.35204499916934334
+              ],
+              "estimate": 0.08734292454598876,
+              "confidence": 0.95,
+              "seed": 20261211,
+              "blockLength": 5,
+              "replications": 1000,
+              "observations": 119,
+              "method": "circular-moving-block-percentile"
+            },
+            {
+              "interval": [
+                -0.15886616347630633,
+                0.32183024005658245
+              ],
+              "estimate": 0.08734292454598876,
+              "confidence": 0.95,
+              "seed": 20261211,
+              "blockLength": 10,
+              "replications": 1000,
+              "observations": 119,
+              "method": "circular-moving-block-percentile"
+            }
+          ]
+        },
+        {
+          "sourcePin": "assetDistribution",
+          "jsonPointer": "/limits",
+          "copiedValue": [
+            "单股、单来源、单窗口，供应商定稿/公司行为/完整日历未独立认证。",
+            "119提供日期邻接不是119个独立策略样本；正负变化不等于选股胜负。",
+            "区块以提供记录位置计，循环抽样人为连接末尾与开头；近似稳定性和区块长度是假设。",
+            "95%是预设条件重采样分位，不是已验证覆盖率、未来价格区间或预测概率。",
+            "未复权价格变化不是含分红总收益，不计成本/可成交，不推断因果、机构行为或全市场。",
+            "所有预声明区块结果保留，不以最窄或最正面的区间挑选结论。"
+          ]
+        },
+        {
+          "sourcePin": "assetDistribution",
+          "jsonPointer": "/source",
+          "copiedValue": {
+            "symbol": "600000",
+            "provider": "tencent",
+            "priceBasis": "unadjusted",
+            "runId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+            "archiveSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67",
+            "receivedAt": 1796043950980,
+            "from": "2026-06-05",
+            "to": "2026-11-30",
+            "status": "source-observation-unverified",
+            "supplierFinalityConfirmed": false
+          }
+        }
+      ],
+      "conclusion": "原均值0.08734292454598876个百分点、61涨/56跌/2平；三种区块长度的条件均值区间均含0。保留原区间及方法，不将算法95%区间认证为真实覆盖率或可持续优势。"
+    },
+    "priorVolumeCapacity": {
+      "scope": "原executionCapacity单一前量约束，119个相邻提供日期对、100股一手；没有成交额、盘口、实际成交或现金充足认证。",
+      "copied": [
+        {
+          "sourcePin": "capacity",
+          "jsonPointer": "/sample",
+          "copiedValue": {
+            "providedBars": 120,
+            "usedPriorBars": 119,
+            "adjacentProvidedDatePairs": 119,
+            "priorFrom": "2026-06-05",
+            "priorThrough": "2026-11-27",
+            "referenceFrom": "2026-06-08",
+            "referenceThrough": "2026-11-30",
+            "securities": 1,
+            "exchangeSessionsExpected": null,
+            "sessionCoverageCertified": false,
+            "independentMatureEffectSamples": 0,
+            "decemberBars": 0
+          }
+        },
+        {
+          "sourcePin": "capacity",
+          "jsonPointer": "/method",
+          "copiedValue": {
+            "version": "dtl80-capacity-descriptive-v1",
+            "implementationPath": "V6_BO/src/core/execution-risk.js",
+            "implementationSha256": "7b887aa586fcfa71a7688f9a2b46ede541abb19e1ee8a1e1a10843cd1a3adb51",
+            "studySha256": "b39dd96baa490d554cf8be997c77213de9e20e7eafc34bd18ba6b802997f6c85",
+            "formula": "allowed=min(requested,floor(priorVolumeShares * participationPct / 100 / lotSize) * lotSize)",
+            "scope": "original executionCapacity function, one constraint only; no price simulation or return calculation"
+          }
+        },
+        {
+          "sourcePin": "capacity",
+          "jsonPointer": "/cells",
+          "copiedValue": [
+            {
+              "participationPct": 0.1,
+              "requestedShares": 10000,
+              "pairs": 119,
+              "fullModelRequests": 119,
+              "limitedModelRequests": 0,
+              "zeroModelCapacity": 0,
+              "totalAllowedShares": 1190000,
+              "allowedShareQuantiles": {
+                "min": 10000,
+                "p25": 10000,
+                "median": 10000,
+                "p75": 10000,
+                "max": 10000
+              },
+              "seriesFingerprint": "0493b03737e3a646519e19ddd46750045dc7facdc68d5d27a93fa2a5d18039ac"
+            },
+            {
+              "participationPct": 0.1,
+              "requestedShares": 100000,
+              "pairs": 119,
+              "fullModelRequests": 15,
+              "limitedModelRequests": 104,
+              "zeroModelCapacity": 0,
+              "totalAllowedShares": 8667600,
+              "allowedShareQuantiles": {
+                "min": 40300,
+                "p25": 57100,
+                "median": 72400,
+                "p75": 86700,
+                "max": 100000
+              },
+              "seriesFingerprint": "05b34f6e4f13c9fb7da120cbfa856dd80199089502f7b19969d128dbf6411883"
+            },
+            {
+              "participationPct": 0.1,
+              "requestedShares": 1000000,
+              "pairs": 119,
+              "fullModelRequests": 0,
+              "limitedModelRequests": 119,
+              "zeroModelCapacity": 0,
+              "totalAllowedShares": 8926800,
+              "allowedShareQuantiles": {
+                "min": 40300,
+                "p25": 57100,
+                "median": 72400,
+                "p75": 86700,
+                "max": 161700
+              },
+              "seriesFingerprint": "289e1b851f892f67eae2368e771d7996efdc41daa96c2a7b607992be62e7571b"
+            },
+            {
+              "participationPct": 1,
+              "requestedShares": 10000,
+              "pairs": 119,
+              "fullModelRequests": 119,
+              "limitedModelRequests": 0,
+              "zeroModelCapacity": 0,
+              "totalAllowedShares": 1190000,
+              "allowedShareQuantiles": {
+                "min": 10000,
+                "p25": 10000,
+                "median": 10000,
+                "p75": 10000,
+                "max": 10000
+              },
+              "seriesFingerprint": "0493b03737e3a646519e19ddd46750045dc7facdc68d5d27a93fa2a5d18039ac"
+            },
+            {
+              "participationPct": 1,
+              "requestedShares": 100000,
+              "pairs": 119,
+              "fullModelRequests": 119,
+              "limitedModelRequests": 0,
+              "zeroModelCapacity": 0,
+              "totalAllowedShares": 11900000,
+              "allowedShareQuantiles": {
+                "min": 100000,
+                "p25": 100000,
+                "median": 100000,
+                "p75": 100000,
+                "max": 100000
+              },
+              "seriesFingerprint": "9f35adcc5383757cd7d706711e28d0a35e670ad5a75bd50c37d84d98f8fb0731"
+            },
+            {
+              "participationPct": 1,
+              "requestedShares": 1000000,
+              "pairs": 119,
+              "fullModelRequests": 15,
+              "limitedModelRequests": 104,
+              "zeroModelCapacity": 0,
+              "totalAllowedShares": 86722800,
+              "allowedShareQuantiles": {
+                "min": 403700,
+                "p25": 571500,
+                "median": 724500,
+                "p75": 867100,
+                "max": 1000000
+              },
+              "seriesFingerprint": "351780d540bd3d927e6f6292668059248c8cf46bf111f530873cf96635a78651"
+            },
+            {
+              "participationPct": 5,
+              "requestedShares": 10000,
+              "pairs": 119,
+              "fullModelRequests": 119,
+              "limitedModelRequests": 0,
+              "zeroModelCapacity": 0,
+              "totalAllowedShares": 1190000,
+              "allowedShareQuantiles": {
+                "min": 10000,
+                "p25": 10000,
+                "median": 10000,
+                "p75": 10000,
+                "max": 10000
+              },
+              "seriesFingerprint": "0493b03737e3a646519e19ddd46750045dc7facdc68d5d27a93fa2a5d18039ac"
+            },
+            {
+              "participationPct": 5,
+              "requestedShares": 100000,
+              "pairs": 119,
+              "fullModelRequests": 119,
+              "limitedModelRequests": 0,
+              "zeroModelCapacity": 0,
+              "totalAllowedShares": 11900000,
+              "allowedShareQuantiles": {
+                "min": 100000,
+                "p25": 100000,
+                "median": 100000,
+                "p75": 100000,
+                "max": 100000
+              },
+              "seriesFingerprint": "9f35adcc5383757cd7d706711e28d0a35e670ad5a75bd50c37d84d98f8fb0731"
+            },
+            {
+              "participationPct": 5,
+              "requestedShares": 1000000,
+              "pairs": 119,
+              "fullModelRequests": 119,
+              "limitedModelRequests": 0,
+              "zeroModelCapacity": 0,
+              "totalAllowedShares": 119000000,
+              "allowedShareQuantiles": {
+                "min": 1000000,
+                "p25": 1000000,
+                "median": 1000000,
+                "p75": 1000000,
+                "max": 1000000
+              },
+              "seriesFingerprint": "9790f7500466bb0fa44d9e8a94053e2e5c23dd6e2671c8827a46e986ddb4eb75"
+            }
+          ]
+        },
+        {
+          "sourcePin": "capacity",
+          "jsonPointer": "/amountGate",
+          "copiedValue": {
+            "state": "missing",
+            "providedAmountRows": 0,
+            "rowsWithUnknownAmount": 119,
+            "observedTurnoverCny": null,
+            "primitiveZeroShares": 119,
+            "interpretation": "source omits amount; zero primitive allowance is missing evidence, not observed zero turnover or a market-risk failure"
+          }
+        },
+        {
+          "sourcePin": "capacity",
+          "jsonPointer": "/executionCertified",
+          "copiedValue": false
+        },
+        {
+          "sourcePin": "capacity",
+          "jsonPointer": "/source",
+          "copiedValue": {
+            "symbol": "600000",
+            "provider": "tencent",
+            "status": "observed-unverified",
+            "runId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+            "sourceFiles": [
+              {
+                "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+                "sha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8",
+                "uncompressedSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67"
+              },
+              {
+                "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/history-response.json",
+                "sha256": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b"
+              },
+              {
+                "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/receipt.json",
+                "sha256": "d7f00861665ef25bf343cb4f75d5d02ca0e9e96b7537dd16885e417698449574"
+              },
+              {
+                "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/consumer-receipt.json",
+                "sha256": "4b17378ffffce82e4a64141fb6719172b9826c0f5a86af22d721a2eb0116decd"
+              },
+              {
+                "path": "docs/validation/fayo-strategy-comparison-20261128/source-receipt.json",
+                "sha256": "042fd41c068be02d11110510239b1e507fc8385e65c13619867fb760dd490e5a",
+                "rawResponseSha256": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3"
+              }
+            ],
+            "firstKnownAt": 1796043917596,
+            "analysisRecordedAt": 1796043950980,
+            "originalResearchCutoff": 1796043950783,
+            "supplierTimestamp": null,
+            "supplierFinalityConfirmed": false,
+            "priceBasis": "unadjusted",
+            "from": "2026-06-05",
+            "through": "2026-11-30",
+            "units": {
+              "price": "CNY",
+              "volume": "shares",
+              "sourceVolume": "lots-of-100-shares",
+              "volumeMultiplier": 100,
+              "amount": null
+            },
+            "license": {
+              "status": "unknown-not-certified",
+              "basis": "existing user-authorized local archived public-source research; this study makes no new acquisition and republishes derived aggregates only",
+              "commercialOrContinuousUseAuthorized": null
+            },
+            "secondary": {
+              "provider": "sina",
+              "firstKnownAt": 1795794481090,
+              "sourceTimestamp": null,
+              "priceBasis": "unadjusted",
+              "providedBars": 120,
+              "from": "2026-06-04",
+              "through": "2026-11-27",
+              "units": {
+                "price": "CNY",
+                "volume": "shares",
+                "sourceVolume": "shares",
+                "volumeMultiplier": 1,
+                "amount": null
+              },
+              "supplierFinalityConfirmed": false
+            }
+          }
+        }
+      ],
+      "independentReference": {
+        "sourcePin": "capacityIndependent",
+        "jsonPointer": "",
+        "note": "原独验完整文件按绑定读取；本报告不重做其计算。"
+      },
+      "conclusion": "0.1%参与率、请求10万股时只有15个模型请求全额、104个受限，原允许量中位数72400股；请求100万股则119个均受限。它不是实际成交率；119行成交额未知不能记作市场实际零成交额。"
+    },
+    "syntheticFeeCashBoundary": {
+      "scope": "44日期、600001人工价格/信号/费用；异常高但当时可被原入口接受的2000元最低费用。不是实盘、真实行情、同配置策略竞争或正常费率结论。",
+      "copied": [
+        {
+          "sourcePin": "syntheticFee",
+          "jsonPointer": "/sourceCommit",
+          "copiedValue": "fdf0ee3bd6cd9575ab8a0b7f371a976729226d1d"
+        },
+        {
+          "sourcePin": "syntheticFee",
+          "jsonPointer": "/exitCode",
+          "copiedValue": 0
+        },
+        {
+          "sourcePin": "syntheticFee",
+          "jsonPointer": "/sourceFilesUnchanged",
+          "copiedValue": true
+        },
+        {
+          "sourcePin": "syntheticFee",
+          "jsonPointer": "/newRealAccountWrites",
+          "copiedValue": 0
+        },
+        {
+          "sourcePin": "syntheticFee",
+          "jsonPointer": "/productionChanged",
+          "copiedValue": false
+        },
+        {
+          "sourcePin": "syntheticFee",
+          "jsonPointer": "/coreFixed",
+          "copiedValue": false
+        },
+        {
+          "sourcePin": "syntheticFee",
+          "jsonPointer": "/actual/classification",
+          "copiedValue": "pure-simulated-extraordinary-admitted-fee-cash-boundary-not-market-return"
+        },
+        {
+          "sourcePin": "syntheticFee",
+          "jsonPointer": "/actual/calls",
+          "copiedValue": {
+            "native": 1,
+            "positionLedger": 1
+          }
+        },
+        {
+          "sourcePin": "syntheticFee",
+          "jsonPointer": "/actual/admission",
+          "copiedValue": {
+            "feeSchedules": {
+              "accepted": true
+            },
+            "nativeConfig": {
+              "accepted": true,
+              "allocationPct": 1,
+              "minCommission": 5,
+              "feeScheduleMinimum": 2000
+            }
+          }
+        },
+        {
+          "sourcePin": "syntheticFee",
+          "jsonPointer": "/actual/mapping",
+          "copiedValue": {
+            "commonInitialCash": 3000,
+            "commonPrice": 10,
+            "commonLotSize": 100,
+            "commonIntentDay": "2026-02-25",
+            "expectedBuyDay": "2026-02-26",
+            "firstExitDay": "2026-02-27",
+            "native": "fourteen synthetic pass at index31; allocationPct=1 is fraction of prior equity; all other families no signal",
+            "positionLedger": "selector only index31; one slot divides all cash, holdDays1; explicit end43",
+            "differentModelDefaults": "native maxDrawdownPct20/stopLossPct.08 retained; ledger risk defaults null; no later buy intent, neither can make a sell bypass fee check"
+          }
+        },
+        {
+          "sourcePin": "syntheticFee",
+          "jsonPointer": "/actual/cases",
+          "copiedValue": [
+            {
+              "id": "native",
+              "returned": true,
+              "orders": [
+                {
+                  "side": "buy",
+                  "status": "filled",
+                  "reason": "previous-session-native-pass",
+                  "price": 10,
+                  "date": "2026-02-26",
+                  "quantity": 100,
+                  "fee": 2000,
+                  "gross": 1000
+                },
+                {
+                  "side": "sell",
+                  "status": "blocked",
+                  "reason": "成交费用超过所得及可用现金，拒绝透支",
+                  "date": "2026-02-27"
+                },
+                {
+                  "side": "sell",
+                  "status": "blocked",
+                  "reason": "成交费用超过所得及可用现金，拒绝透支",
+                  "date": "2026-03-02"
+                },
+                {
+                  "side": "sell",
+                  "status": "blocked",
+                  "reason": "成交费用超过所得及可用现金，拒绝透支",
+                  "date": "2026-03-03"
+                },
+                {
+                  "side": "sell",
+                  "status": "blocked",
+                  "reason": "成交费用超过所得及可用现金，拒绝透支",
+                  "date": "2026-03-04"
+                },
+                {
+                  "side": "sell",
+                  "status": "blocked",
+                  "reason": "成交费用超过所得及可用现金，拒绝透支",
+                  "date": "2026-03-05"
+                },
+                {
+                  "side": "sell",
+                  "status": "blocked",
+                  "reason": "成交费用超过所得及可用现金，拒绝透支",
+                  "date": "2026-03-06"
+                },
+                {
+                  "side": "sell",
+                  "status": "blocked",
+                  "reason": "成交费用超过所得及可用现金，拒绝透支",
+                  "date": "2026-03-09"
+                },
+                {
+                  "side": "sell",
+                  "status": "blocked",
+                  "reason": "成交费用超过所得及可用现金，拒绝透支",
+                  "date": "2026-03-10"
+                },
+                {
+                  "side": "sell",
+                  "status": "blocked",
+                  "reason": "成交费用超过所得及可用现金，拒绝透支",
+                  "date": "2026-03-11"
+                },
+                {
+                  "side": "sell",
+                  "status": "blocked",
+                  "reason": "成交费用超过所得及可用现金，拒绝透支",
+                  "date": "2026-03-12"
+                },
+                {
+                  "side": "sell",
+                  "status": "blocked",
+                  "reason": "成交费用超过所得及可用现金，拒绝透支",
+                  "date": "2026-03-13"
+                }
+              ],
+              "filledOrders": 1,
+              "feesPaid": 2000,
+              "finalCash": 0,
+              "negativeCashObserved": false,
+              "positions": [
+                {
+                  "symbol": "600001",
+                  "quantity": 100,
+                  "costBasis": 3000
+                }
+              ],
+              "cashRows": [
+                {
+                  "date": "2026-02-25",
+                  "cash": 3000
+                },
+                {
+                  "date": "2026-02-26",
+                  "cash": 0
+                },
+                {
+                  "date": "2026-02-27",
+                  "cash": 0
+                },
+                {
+                  "date": "2026-03-02",
+                  "cash": 0
+                },
+                {
+                  "date": "2026-03-03",
+                  "cash": 0
+                },
+                {
+                  "date": "2026-03-04",
+                  "cash": 0
+                },
+                {
+                  "date": "2026-03-05",
+                  "cash": 0
+                },
+                {
+                  "date": "2026-03-06",
+                  "cash": 0
+                },
+                {
+                  "date": "2026-03-09",
+                  "cash": 0
+                },
+                {
+                  "date": "2026-03-10",
+                  "cash": 0
+                },
+                {
+                  "date": "2026-03-11",
+                  "cash": 0
+                },
+                {
+                  "date": "2026-03-12",
+                  "cash": 0
+                },
+                {
+                  "date": "2026-03-13",
+                  "cash": 0
+                }
+              ],
+              "cashReconstructedFromFilledGrossAndFees": 0,
+              "cashConservationMatches": true,
+              "fullReportSha256": "e28dde6b12c7d0b0c89004d24daba38d1fadfbc2374114a2fbe65acaf07b5fc2",
+              "fullReportStoredPrivately": true,
+              "returnsAndPnlPublished": false
+            },
+            {
+              "id": "position-ledger",
+              "returned": false,
+              "error": {
+                "name": "Error",
+                "message": "前日净值风控输入无效"
+              }
+            }
+          ]
+        }
+      ],
+      "artificialSourceDeclaration": [
+        {
+          "sourcePin": "syntheticFee",
+          "jsonPointer": "/actual/input/source",
+          "copiedValue": "simulated"
+        },
+        {
+          "sourcePin": "syntheticFee",
+          "jsonPointer": "/actual/input/allStatusAndOHLCVConstructed",
+          "copiedValue": true
+        },
+        {
+          "sourcePin": "syntheticFee",
+          "jsonPointer": "/actual/input/bars",
+          "copiedValue": 44
+        },
+        {
+          "sourcePin": "syntheticFee",
+          "jsonPointer": "/actual/input/feeSchedules",
+          "copiedValue": [
+            {
+              "version": "synthetic-extraordinary-minimum-v1",
+              "effectiveFrom": "2026-01-05",
+              "feeBps": 0,
+              "minFee": 2000,
+              "sellTaxBps": 0,
+              "transferBps": 0
+            }
+          ]
+        }
+      ],
+      "conclusion": "原native模型3000元现金买入100股后费用2000元、现金0；后续卖出因费用超过所得和现金而被拒，持仓未退出。另一个账本报“前日净值风控输入无效”，其最终现金未知；不能补造负现金或可成交净收益。这里暴露退出费用压力，不认证所有费用场景或核心已修复。"
+    },
+    "latestVolumeReplacement": {
+      "scope": "只把支撑条件前20根量参考由均值换中位数；原资格和其他原子条件及旧标签保留。四股各500根，不是原三研究策略的新增独立样本。",
+      "wholeGroupPreserved": {
+        "sourcePin": "volumeOverview",
+        "jsonPointer": "",
+        "copiedValue": {
+          "schemaVersion": 1,
+          "scope": "all-four-original-primary-overview-not-whole-group-passed",
+          "allFourOriginalTransitions": {
+            "600050": {
+              "new-match": 0,
+              "removed-match": 6,
+              "retained-match": 22,
+              "unchanged-nonmatch": 452,
+              "unknown-preserved": 20
+            },
+            "600276": {
+              "new-match": 0,
+              "removed-match": 7,
+              "retained-match": 13,
+              "unchanged-nonmatch": 460,
+              "unknown-preserved": 20
+            },
+            "600519": {
+              "new-match": 0,
+              "removed-match": 6,
+              "retained-match": 10,
+              "unchanged-nonmatch": 464,
+              "unknown-preserved": 20
+            },
+            "601012": {
+              "new-match": 0,
+              "removed-match": 9,
+              "retained-match": 21,
+              "unchanged-nonmatch": 450,
+              "unknown-preserved": 20
+            }
+          },
+          "originalGroupExit": 1,
+          "correctedVerificationExit": 1,
+          "globalComparisonCount": 22724,
+          "globalDifferences": [
+            {
+              "at": "600050/432/atoms/distanceAtLeast2ATR",
+              "expected": true,
+              "actual": false
+            }
+          ],
+          "publicSymbolCards": [
+            "600276",
+            "600519",
+            "601012"
+          ],
+          "isolatedSymbol": "600050",
+          "primaryResultSha256": "b17c9fa59f4313bfb67c94c2b3b020ddcfe4245bd0db9ec2edc266f1b3e4e8e2",
+          "fourthAllGroupsAndMechanismsRemainInOriginalPrivateResult": true,
+          "newCalculations": 0,
+          "conditionAcceptedByPublication": false
+        }
+      },
+      "fullyConsistentPublicSymbols": [
+        {
+          "symbol": "600276",
+          "copied": [
+            {
+              "sourcePin": "volume600276",
+              "jsonPointer": "/source",
+              "copiedValue": {
+                "provider": "tencent",
+                "firstKnownAt": 1797067652788,
+                "priceBasis": "unadjusted",
+                "usagePermission": "private-research permission-pending; no source activation or certification",
+                "sourceAuthenticated": false,
+                "pointInTimeCertified": false,
+                "status": "observed-unverified",
+                "symbol": "600276",
+                "volumeUnit": "shares",
+                "independentUniverseCoverage": false,
+                "supplierFinalityConfirmed": false,
+                "inputReceiptSha256": "74b6b5112c13219bdfa32a0f1721b8fa2d2b77820c70d89448be1665400d65cf",
+                "providerRawSha256": "11cd2f7057239759676d5f07675b4f5b972c78ac09d6f016883518740ede897b",
+                "originalLabelResultSha256": "7e1c28283b9b01aa6321822d9a2367bdc59aaf22729e94c8c43e28d1bcf11527"
+              }
+            },
+            {
+              "sourcePin": "volume600276",
+              "jsonPointer": "/aggregate",
+              "copiedValue": {
+                "bars": 500,
+                "securities": 1,
+                "transitions": {
+                  "new-match": 0,
+                  "removed-match": 7,
+                  "retained-match": 13,
+                  "unchanged-nonmatch": 460,
+                  "unknown-preserved": 20
+                },
+                "qualifiedRealMarketEffectSamples": 0,
+                "comparison": {
+                  "symbolDifferences": 0,
+                  "globalComparisonCount": 22724,
+                  "globalDifferences": 1,
+                  "globalExit": 1,
+                  "perSymbolExactComparisonCount": null
+                },
+                "labelReuse": {
+                  "newLabelsComputed": 0,
+                  "originalLabelSourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704",
+                  "semantics": "later H-th provided observation, not certified exchange T+H"
+                }
+              }
+            },
+            {
+              "sourcePin": "volume600276",
+              "jsonPointer": "/summaries/0/groups",
+              "copiedValue": [
+                {
+                  "horizon": 1,
+                  "byGroup": {
+                    "new-match": {
+                      "formationRows": 0,
+                      "labelStates": {},
+                      "n": 0,
+                      "up": 0,
+                      "down": 0,
+                      "flat": 0,
+                      "meanPct": null,
+                      "medianPct": null,
+                      "minPct": null,
+                      "maxPct": null
+                    },
+                    "removed-match": {
+                      "formationRows": 7,
+                      "labelStates": {
+                        "available-provided-observation": 7
+                      },
+                      "n": 7,
+                      "up": 4,
+                      "down": 3,
+                      "flat": 0,
+                      "meanPct": 0.10139847696368776,
+                      "medianPct": 0.3656658968437254,
+                      "minPct": -2.603231597845612,
+                      "maxPct": 1.5056222603392344
+                    },
+                    "retained-match": {
+                      "formationRows": 13,
+                      "labelStates": {
+                        "available-provided-observation": 13
+                      },
+                      "n": 13,
+                      "up": 7,
+                      "down": 6,
+                      "flat": 0,
+                      "meanPct": 0.36316022780667434,
+                      "medianPct": 0.3863987635239541,
+                      "minPct": -1.5990159901599021,
+                      "maxPct": 3.2141336739037962
+                    },
+                    "unchanged-nonmatch": {
+                      "formationRows": 460,
+                      "labelStates": {
+                        "available-provided-observation": 459,
+                        "beyond-provided-window": 1
+                      },
+                      "n": 459,
+                      "up": 208,
+                      "down": 248,
+                      "flat": 3,
+                      "meanPct": 0.019216923772541056,
+                      "medianPct": -0.14752370916754076,
+                      "minPct": -6.000759589821492,
+                      "maxPct": 10.000000000000009
+                    },
+                    "unknown-preserved": {
+                      "formationRows": 20,
+                      "labelStates": {
+                        "available-provided-observation": 20
+                      },
+                      "n": 20,
+                      "up": 7,
+                      "down": 13,
+                      "flat": 0,
+                      "meanPct": -0.3638569539693126,
+                      "medianPct": -0.3831380684661878,
+                      "minPct": -3.8254632396891752,
+                      "maxPct": 2.691043549712413
+                    },
+                    "candidate-matched": {
+                      "formationRows": 13,
+                      "labelStates": {
+                        "available-provided-observation": 13
+                      },
+                      "n": 13,
+                      "up": 7,
+                      "down": 6,
+                      "flat": 0,
+                      "meanPct": 0.36316022780667434,
+                      "medianPct": 0.3863987635239541,
+                      "minPct": -1.5990159901599021,
+                      "maxPct": 3.2141336739037962
+                    }
+                  }
+                },
+                {
+                  "horizon": 3,
+                  "byGroup": {
+                    "new-match": {
+                      "formationRows": 0,
+                      "labelStates": {},
+                      "n": 0,
+                      "up": 0,
+                      "down": 0,
+                      "flat": 0,
+                      "meanPct": null,
+                      "medianPct": null,
+                      "minPct": null,
+                      "maxPct": null
+                    },
+                    "removed-match": {
+                      "formationRows": 7,
+                      "labelStates": {
+                        "available-provided-observation": 7
+                      },
+                      "n": 7,
+                      "up": 6,
+                      "down": 1,
+                      "flat": 0,
+                      "meanPct": 1.2865342764038787,
+                      "medianPct": 0.7735204173412447,
+                      "minPct": -1.2567324955116699,
+                      "maxPct": 4.549374730487288
+                    },
+                    "retained-match": {
+                      "formationRows": 13,
+                      "labelStates": {
+                        "available-provided-observation": 13
+                      },
+                      "n": 13,
+                      "up": 6,
+                      "down": 7,
+                      "flat": 0,
+                      "meanPct": 0.5037548916832691,
+                      "medianPct": -0.20981278244028845,
+                      "minPct": -3.6905147296859897,
+                      "maxPct": 8.335190550479176
+                    },
+                    "unchanged-nonmatch": {
+                      "formationRows": 460,
+                      "labelStates": {
+                        "available-provided-observation": 457,
+                        "beyond-provided-window": 3
+                      },
+                      "n": 457,
+                      "up": 222,
+                      "down": 234,
+                      "flat": 1,
+                      "meanPct": 0.05634056111444018,
+                      "medianPct": -0.15432098765433278,
+                      "minPct": -11.203949867071783,
+                      "maxPct": 12.748226950354624
+                    },
+                    "unknown-preserved": {
+                      "formationRows": 20,
+                      "labelStates": {
+                        "available-provided-observation": 20
+                      },
+                      "n": 20,
+                      "up": 5,
+                      "down": 14,
+                      "flat": 1,
+                      "meanPct": -0.7620503831094279,
+                      "medianPct": -1.062979041605222,
+                      "minPct": -4.31983385254413,
+                      "maxPct": 4.129005751848802
+                    },
+                    "candidate-matched": {
+                      "formationRows": 13,
+                      "labelStates": {
+                        "available-provided-observation": 13
+                      },
+                      "n": 13,
+                      "up": 6,
+                      "down": 7,
+                      "flat": 0,
+                      "meanPct": 0.5037548916832691,
+                      "medianPct": -0.20981278244028845,
+                      "minPct": -3.6905147296859897,
+                      "maxPct": 8.335190550479176
+                    }
+                  }
+                },
+                {
+                  "horizon": 5,
+                  "byGroup": {
+                    "new-match": {
+                      "formationRows": 0,
+                      "labelStates": {},
+                      "n": 0,
+                      "up": 0,
+                      "down": 0,
+                      "flat": 0,
+                      "meanPct": null,
+                      "medianPct": null,
+                      "minPct": null,
+                      "maxPct": null
+                    },
+                    "removed-match": {
+                      "formationRows": 7,
+                      "labelStates": {
+                        "available-provided-observation": 7
+                      },
+                      "n": 7,
+                      "up": 4,
+                      "down": 3,
+                      "flat": 0,
+                      "meanPct": 1.2733574636143836,
+                      "medianPct": 2.0914187149633445,
+                      "minPct": -5.054865983090484,
+                      "maxPct": 9.7770154373928
+                    },
+                    "retained-match": {
+                      "formationRows": 13,
+                      "labelStates": {
+                        "available-provided-observation": 13
+                      },
+                      "n": 13,
+                      "up": 8,
+                      "down": 5,
+                      "flat": 0,
+                      "meanPct": 1.344145883680001,
+                      "medianPct": 0.36707882534776637,
+                      "minPct": -3.711270003404832,
+                      "maxPct": 15.44461778471138
+                    },
+                    "unchanged-nonmatch": {
+                      "formationRows": 460,
+                      "labelStates": {
+                        "available-provided-observation": 455,
+                        "beyond-provided-window": 5
+                      },
+                      "n": 455,
+                      "up": 232,
+                      "down": 223,
+                      "flat": 0,
+                      "meanPct": 0.08341272336470743,
+                      "medianPct": 0.07254261878852919,
+                      "minPct": -11.556648382825795,
+                      "maxPct": 14.163362410785108
+                    },
+                    "unknown-preserved": {
+                      "formationRows": 20,
+                      "labelStates": {
+                        "available-provided-observation": 20
+                      },
+                      "n": 20,
+                      "up": 4,
+                      "down": 16,
+                      "flat": 0,
+                      "meanPct": -1.3392860760930332,
+                      "medianPct": -1.6840470812618358,
+                      "minPct": -6.703118671526942,
+                      "maxPct": 5.632328308207724
+                    },
+                    "candidate-matched": {
+                      "formationRows": 13,
+                      "labelStates": {
+                        "available-provided-observation": 13
+                      },
+                      "n": 13,
+                      "up": 8,
+                      "down": 5,
+                      "flat": 0,
+                      "meanPct": 1.344145883680001,
+                      "medianPct": 0.36707882534776637,
+                      "minPct": -3.711270003404832,
+                      "maxPct": 15.44461778471138
+                    }
+                  }
+                },
+                {
+                  "horizon": 10,
+                  "byGroup": {
+                    "new-match": {
+                      "formationRows": 0,
+                      "labelStates": {},
+                      "n": 0,
+                      "up": 0,
+                      "down": 0,
+                      "flat": 0,
+                      "meanPct": null,
+                      "medianPct": null,
+                      "minPct": null,
+                      "maxPct": null
+                    },
+                    "removed-match": {
+                      "formationRows": 7,
+                      "labelStates": {
+                        "available-provided-observation": 7
+                      },
+                      "n": 7,
+                      "up": 5,
+                      "down": 2,
+                      "flat": 0,
+                      "meanPct": 1.9843847802896464,
+                      "medianPct": 0.849256900212314,
+                      "minPct": -5.9245960502693045,
+                      "maxPct": 10.024776062511908
+                    },
+                    "retained-match": {
+                      "formationRows": 13,
+                      "labelStates": {
+                        "available-provided-observation": 13
+                      },
+                      "n": 13,
+                      "up": 5,
+                      "down": 8,
+                      "flat": 0,
+                      "meanPct": -0.08182996492885873,
+                      "medianPct": -1.3718528082633963,
+                      "minPct": -6.181818181818177,
+                      "maxPct": 9.528392685274301
+                    },
+                    "unchanged-nonmatch": {
+                      "formationRows": 460,
+                      "labelStates": {
+                        "available-provided-observation": 450,
+                        "beyond-provided-window": 10
+                      },
+                      "n": 450,
+                      "up": 224,
+                      "down": 226,
+                      "flat": 0,
+                      "meanPct": 0.24149675843627583,
+                      "medianPct": -0.04580628555925226,
+                      "minPct": -15.426596325268328,
+                      "maxPct": 15.01215559157214
+                    },
+                    "unknown-preserved": {
+                      "formationRows": 20,
+                      "labelStates": {
+                        "available-provided-observation": 20
+                      },
+                      "n": 20,
+                      "up": 3,
+                      "down": 17,
+                      "flat": 0,
+                      "meanPct": -3.4361748716158056,
+                      "medianPct": -3.600402415748233,
+                      "minPct": -8.681863230921705,
+                      "maxPct": 3.3919597989949812
+                    },
+                    "candidate-matched": {
+                      "formationRows": 13,
+                      "labelStates": {
+                        "available-provided-observation": 13
+                      },
+                      "n": 13,
+                      "up": 5,
+                      "down": 8,
+                      "flat": 0,
+                      "meanPct": -0.08182996492885873,
+                      "medianPct": -1.3718528082633963,
+                      "minPct": -6.181818181818177,
+                      "maxPct": 9.528392685274301
+                    }
+                  }
+                },
+                {
+                  "horizon": 20,
+                  "byGroup": {
+                    "new-match": {
+                      "formationRows": 0,
+                      "labelStates": {},
+                      "n": 0,
+                      "up": 0,
+                      "down": 0,
+                      "flat": 0,
+                      "meanPct": null,
+                      "medianPct": null,
+                      "minPct": null,
+                      "maxPct": null
+                    },
+                    "removed-match": {
+                      "formationRows": 7,
+                      "labelStates": {
+                        "available-provided-observation": 7
+                      },
+                      "n": 7,
+                      "up": 6,
+                      "down": 1,
+                      "flat": 0,
+                      "meanPct": 8.700216557140761,
+                      "medianPct": 10.44199961397414,
+                      "minPct": -4.907241172950327,
+                      "maxPct": 19.8780255384029
+                    },
+                    "retained-match": {
+                      "formationRows": 13,
+                      "labelStates": {
+                        "available-provided-observation": 13
+                      },
+                      "n": 13,
+                      "up": 6,
+                      "down": 7,
+                      "flat": 0,
+                      "meanPct": 2.5304078118836606,
+                      "medianPct": -1.597805035506783,
+                      "minPct": -9.160305343511455,
+                      "maxPct": 18.667518092805444
+                    },
+                    "unchanged-nonmatch": {
+                      "formationRows": 460,
+                      "labelStates": {
+                        "available-provided-observation": 440,
+                        "beyond-provided-window": 20
+                      },
+                      "n": 440,
+                      "up": 230,
+                      "down": 210,
+                      "flat": 0,
+                      "meanPct": 0.4399203811365556,
+                      "medianPct": 0.3674795050938484,
+                      "minPct": -20.145089285714278,
+                      "maxPct": 21.703349282296646
+                    },
+                    "unknown-preserved": {
+                      "formationRows": 20,
+                      "labelStates": {
+                        "available-provided-observation": 20
+                      },
+                      "n": 20,
+                      "up": 0,
+                      "down": 20,
+                      "flat": 0,
+                      "meanPct": -7.722118195078281,
+                      "medianPct": -8.01674179008372,
+                      "minPct": -11.178184845961692,
+                      "maxPct": -3.8636856956804855
+                    },
+                    "candidate-matched": {
+                      "formationRows": 13,
+                      "labelStates": {
+                        "available-provided-observation": 13
+                      },
+                      "n": 13,
+                      "up": 6,
+                      "down": 7,
+                      "flat": 0,
+                      "meanPct": 2.5304078118836606,
+                      "medianPct": -1.597805035506783,
+                      "minPct": -9.160305343511455,
+                      "maxPct": 18.667518092805444
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "sourcePin": "volume600276",
+              "jsonPointer": "/calculatedAt",
+              "copiedValue": null
+            },
+            {
+              "sourcePin": "volume600276",
+              "jsonPointer": "/sourceCommit",
+              "copiedValue": "9bfa4a7df4944f4e552829f50cd619dda2b8c9f9"
+            }
+          ]
+        },
+        {
+          "symbol": "600519",
+          "copied": [
+            {
+              "sourcePin": "volume600519",
+              "jsonPointer": "/source",
+              "copiedValue": {
+                "provider": "tencent",
+                "firstKnownAt": 1797067651422,
+                "priceBasis": "unadjusted",
+                "usagePermission": "private-research permission-pending; no source activation or certification",
+                "sourceAuthenticated": false,
+                "pointInTimeCertified": false,
+                "status": "observed-unverified",
+                "symbol": "600519",
+                "volumeUnit": "shares",
+                "independentUniverseCoverage": false,
+                "supplierFinalityConfirmed": false,
+                "inputReceiptSha256": "7249e03c68dbe81131d384a9d81e79931888276610aa4d22c85ad1f17f31384a",
+                "providerRawSha256": "d3707f4018097bf4c58f9552581489acabba7f988f2ad06c3936dd1b9a8a62dd",
+                "originalLabelResultSha256": "5c291bd941b16650afd4ba534db2ba9362839920df0d5c93a28cb90f782cb8bc"
+              }
+            },
+            {
+              "sourcePin": "volume600519",
+              "jsonPointer": "/aggregate",
+              "copiedValue": {
+                "bars": 500,
+                "securities": 1,
+                "transitions": {
+                  "new-match": 0,
+                  "removed-match": 6,
+                  "retained-match": 10,
+                  "unchanged-nonmatch": 464,
+                  "unknown-preserved": 20
+                },
+                "qualifiedRealMarketEffectSamples": 0,
+                "comparison": {
+                  "symbolDifferences": 0,
+                  "globalComparisonCount": 22724,
+                  "globalDifferences": 1,
+                  "globalExit": 1,
+                  "perSymbolExactComparisonCount": null
+                },
+                "labelReuse": {
+                  "newLabelsComputed": 0,
+                  "originalLabelSourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704",
+                  "semantics": "later H-th provided observation, not certified exchange T+H"
+                }
+              }
+            },
+            {
+              "sourcePin": "volume600519",
+              "jsonPointer": "/summaries/0/groups",
+              "copiedValue": [
+                {
+                  "horizon": 1,
+                  "byGroup": {
+                    "new-match": {
+                      "formationRows": 0,
+                      "labelStates": {},
+                      "n": 0,
+                      "up": 0,
+                      "down": 0,
+                      "flat": 0,
+                      "meanPct": null,
+                      "medianPct": null,
+                      "minPct": null,
+                      "maxPct": null
+                    },
+                    "removed-match": {
+                      "formationRows": 6,
+                      "labelStates": {
+                        "available-provided-observation": 6
+                      },
+                      "n": 6,
+                      "up": 3,
+                      "down": 3,
+                      "flat": 0,
+                      "meanPct": -0.23455997266627615,
+                      "medianPct": -0.0873413605698925,
+                      "minPct": -0.9065743944636662,
+                      "maxPct": 0.37702954579279524
+                    },
+                    "retained-match": {
+                      "formationRows": 10,
+                      "labelStates": {
+                        "available-provided-observation": 10
+                      },
+                      "n": 10,
+                      "up": 6,
+                      "down": 4,
+                      "flat": 0,
+                      "meanPct": 0.17934640884282316,
+                      "medianPct": 0.1795050020309774,
+                      "minPct": -1.426665554907025,
+                      "maxPct": 2.3959103227395806
+                    },
+                    "unchanged-nonmatch": {
+                      "formationRows": 464,
+                      "labelStates": {
+                        "available-provided-observation": 463,
+                        "beyond-provided-window": 1
+                      },
+                      "n": 463,
+                      "up": 216,
+                      "down": 246,
+                      "flat": 1,
+                      "meanPct": 0.006927120768762477,
+                      "medianPct": -0.09702253313178533,
+                      "minPct": -4.390393146703387,
+                      "maxPct": 8.614554767354887
+                    },
+                    "unknown-preserved": {
+                      "formationRows": 20,
+                      "labelStates": {
+                        "available-provided-observation": 20
+                      },
+                      "n": 20,
+                      "up": 10,
+                      "down": 10,
+                      "flat": 0,
+                      "meanPct": 0.02699798926865373,
+                      "medianPct": 0.032798652715043675,
+                      "minPct": -2.98888746966407,
+                      "maxPct": 2.0167627029858526
+                    },
+                    "candidate-matched": {
+                      "formationRows": 10,
+                      "labelStates": {
+                        "available-provided-observation": 10
+                      },
+                      "n": 10,
+                      "up": 6,
+                      "down": 4,
+                      "flat": 0,
+                      "meanPct": 0.17934640884282316,
+                      "medianPct": 0.1795050020309774,
+                      "minPct": -1.426665554907025,
+                      "maxPct": 2.3959103227395806
+                    }
+                  }
+                },
+                {
+                  "horizon": 3,
+                  "byGroup": {
+                    "new-match": {
+                      "formationRows": 0,
+                      "labelStates": {},
+                      "n": 0,
+                      "up": 0,
+                      "down": 0,
+                      "flat": 0,
+                      "meanPct": null,
+                      "medianPct": null,
+                      "minPct": null,
+                      "maxPct": null
+                    },
+                    "removed-match": {
+                      "formationRows": 6,
+                      "labelStates": {
+                        "available-provided-observation": 6
+                      },
+                      "n": 6,
+                      "up": 3,
+                      "down": 3,
+                      "flat": 0,
+                      "meanPct": 0.6567036202343982,
+                      "medianPct": 0.2301893871982541,
+                      "minPct": -1.0402689860929182,
+                      "maxPct": 3.2917613897918585
+                    },
+                    "retained-match": {
+                      "formationRows": 10,
+                      "labelStates": {
+                        "available-provided-observation": 10
+                      },
+                      "n": 10,
+                      "up": 6,
+                      "down": 4,
+                      "flat": 0,
+                      "meanPct": -0.029436083869842644,
+                      "medianPct": 0.12189473542411067,
+                      "minPct": -1.8240813135261824,
+                      "maxPct": 0.9747352622363037
+                    },
+                    "unchanged-nonmatch": {
+                      "formationRows": 464,
+                      "labelStates": {
+                        "available-provided-observation": 461,
+                        "beyond-provided-window": 3
+                      },
+                      "n": 461,
+                      "up": 214,
+                      "down": 246,
+                      "flat": 1,
+                      "meanPct": 0.01565711357280022,
+                      "medianPct": -0.2330465415622096,
+                      "minPct": -5.511811023622048,
+                      "maxPct": 9.305760709010347
+                    },
+                    "unknown-preserved": {
+                      "formationRows": 20,
+                      "labelStates": {
+                        "available-provided-observation": 20
+                      },
+                      "n": 20,
+                      "up": 10,
+                      "down": 10,
+                      "flat": 0,
+                      "meanPct": 0.17246779798175793,
+                      "medianPct": 0.15637240380501072,
+                      "minPct": -2.866687877823737,
+                      "maxPct": 3.4562211981566726
+                    },
+                    "candidate-matched": {
+                      "formationRows": 10,
+                      "labelStates": {
+                        "available-provided-observation": 10
+                      },
+                      "n": 10,
+                      "up": 6,
+                      "down": 4,
+                      "flat": 0,
+                      "meanPct": -0.029436083869842644,
+                      "medianPct": 0.12189473542411067,
+                      "minPct": -1.8240813135261824,
+                      "maxPct": 0.9747352622363037
+                    }
+                  }
+                },
+                {
+                  "horizon": 5,
+                  "byGroup": {
+                    "new-match": {
+                      "formationRows": 0,
+                      "labelStates": {},
+                      "n": 0,
+                      "up": 0,
+                      "down": 0,
+                      "flat": 0,
+                      "meanPct": null,
+                      "medianPct": null,
+                      "minPct": null,
+                      "maxPct": null
+                    },
+                    "removed-match": {
+                      "formationRows": 6,
+                      "labelStates": {
+                        "available-provided-observation": 6
+                      },
+                      "n": 6,
+                      "up": 2,
+                      "down": 4,
+                      "flat": 0,
+                      "meanPct": 0.21290893304144096,
+                      "medianPct": -0.5434780246940663,
+                      "minPct": -2.3662567680626356,
+                      "maxPct": 4.569002785199472
+                    },
+                    "retained-match": {
+                      "formationRows": 10,
+                      "labelStates": {
+                        "available-provided-observation": 10
+                      },
+                      "n": 10,
+                      "up": 3,
+                      "down": 7,
+                      "flat": 0,
+                      "meanPct": -0.2538161071309274,
+                      "medianPct": -0.7327102122341445,
+                      "minPct": -5.0039093041438605,
+                      "maxPct": 4.315850913032593
+                    },
+                    "unchanged-nonmatch": {
+                      "formationRows": 464,
+                      "labelStates": {
+                        "available-provided-observation": 459,
+                        "beyond-provided-window": 5
+                      },
+                      "n": 459,
+                      "up": 215,
+                      "down": 244,
+                      "flat": 0,
+                      "meanPct": 0.0388373781244655,
+                      "medianPct": -0.23368685960812874,
+                      "minPct": -6.065725433409764,
+                      "maxPct": 15.208243621996086
+                    },
+                    "unknown-preserved": {
+                      "formationRows": 20,
+                      "labelStates": {
+                        "available-provided-observation": 20
+                      },
+                      "n": 20,
+                      "up": 11,
+                      "down": 9,
+                      "flat": 0,
+                      "meanPct": 0.30192294166187966,
+                      "medianPct": 0.13001872055485864,
+                      "minPct": -2.640789055042958,
+                      "maxPct": 3.6267372600926606
+                    },
+                    "candidate-matched": {
+                      "formationRows": 10,
+                      "labelStates": {
+                        "available-provided-observation": 10
+                      },
+                      "n": 10,
+                      "up": 3,
+                      "down": 7,
+                      "flat": 0,
+                      "meanPct": -0.2538161071309274,
+                      "medianPct": -0.7327102122341445,
+                      "minPct": -5.0039093041438605,
+                      "maxPct": 4.315850913032593
+                    }
+                  }
+                },
+                {
+                  "horizon": 10,
+                  "byGroup": {
+                    "new-match": {
+                      "formationRows": 0,
+                      "labelStates": {},
+                      "n": 0,
+                      "up": 0,
+                      "down": 0,
+                      "flat": 0,
+                      "meanPct": null,
+                      "medianPct": null,
+                      "minPct": null,
+                      "maxPct": null
+                    },
+                    "removed-match": {
+                      "formationRows": 6,
+                      "labelStates": {
+                        "available-provided-observation": 6
+                      },
+                      "n": 6,
+                      "up": 2,
+                      "down": 4,
+                      "flat": 0,
+                      "meanPct": -0.3241567216278458,
+                      "medianPct": -0.6063603765119552,
+                      "minPct": -2.763436519571394,
+                      "maxPct": 2.722124972537787
+                    },
+                    "retained-match": {
+                      "formationRows": 10,
+                      "labelStates": {
+                        "available-provided-observation": 10
+                      },
+                      "n": 10,
+                      "up": 3,
+                      "down": 7,
+                      "flat": 0,
+                      "meanPct": -0.7944108751004013,
+                      "medianPct": -1.6434877342894394,
+                      "minPct": -8.629397967161834,
+                      "maxPct": 8.813474526807319
+                    },
+                    "unchanged-nonmatch": {
+                      "formationRows": 464,
+                      "labelStates": {
+                        "available-provided-observation": 454,
+                        "beyond-provided-window": 10
+                      },
+                      "n": 454,
+                      "up": 223,
+                      "down": 230,
+                      "flat": 1,
+                      "meanPct": 0.07453914348335272,
+                      "medianPct": -0.11610430542112748,
+                      "minPct": -7.843728787993065,
+                      "maxPct": 16.03958031729924
+                    },
+                    "unknown-preserved": {
+                      "formationRows": 20,
+                      "labelStates": {
+                        "available-provided-observation": 20
+                      },
+                      "n": 20,
+                      "up": 12,
+                      "down": 8,
+                      "flat": 0,
+                      "meanPct": 0.2411085450306861,
+                      "medianPct": 0.3239747082468103,
+                      "minPct": -5.313394845688835,
+                      "maxPct": 3.388157894736832
+                    },
+                    "candidate-matched": {
+                      "formationRows": 10,
+                      "labelStates": {
+                        "available-provided-observation": 10
+                      },
+                      "n": 10,
+                      "up": 3,
+                      "down": 7,
+                      "flat": 0,
+                      "meanPct": -0.7944108751004013,
+                      "medianPct": -1.6434877342894394,
+                      "minPct": -8.629397967161834,
+                      "maxPct": 8.813474526807319
+                    }
+                  }
+                },
+                {
+                  "horizon": 20,
+                  "byGroup": {
+                    "new-match": {
+                      "formationRows": 0,
+                      "labelStates": {},
+                      "n": 0,
+                      "up": 0,
+                      "down": 0,
+                      "flat": 0,
+                      "meanPct": null,
+                      "medianPct": null,
+                      "minPct": null,
+                      "maxPct": null
+                    },
+                    "removed-match": {
+                      "formationRows": 6,
+                      "labelStates": {
+                        "available-provided-observation": 6
+                      },
+                      "n": 6,
+                      "up": 3,
+                      "down": 3,
+                      "flat": 0,
+                      "meanPct": -0.6600986809782236,
+                      "medianPct": 0.3075139446957864,
+                      "minPct": -8.626709442567682,
+                      "maxPct": 5.3686719600940735
+                    },
+                    "retained-match": {
+                      "formationRows": 10,
+                      "labelStates": {
+                        "available-provided-observation": 10
+                      },
+                      "n": 10,
+                      "up": 6,
+                      "down": 4,
+                      "flat": 0,
+                      "meanPct": 0.32024281895105294,
+                      "medianPct": 0.8588701980428382,
+                      "minPct": -5.787333854573884,
+                      "maxPct": 8.93437838739266
+                    },
+                    "unchanged-nonmatch": {
+                      "formationRows": 464,
+                      "labelStates": {
+                        "available-provided-observation": 444,
+                        "beyond-provided-window": 20
+                      },
+                      "n": 444,
+                      "up": 202,
+                      "down": 241,
+                      "flat": 1,
+                      "meanPct": 0.14328428357872514,
+                      "medianPct": -0.5771093807302674,
+                      "minPct": -12.564873989742708,
+                      "maxPct": 19.78180287800062
+                    },
+                    "unknown-preserved": {
+                      "formationRows": 20,
+                      "labelStates": {
+                        "available-provided-observation": 20
+                      },
+                      "n": 20,
+                      "up": 7,
+                      "down": 12,
+                      "flat": 1,
+                      "meanPct": -2.5733784457113873,
+                      "medianPct": -2.243895642481447,
+                      "minPct": -8.289692170136664,
+                      "maxPct": 1.976143141153086
+                    },
+                    "candidate-matched": {
+                      "formationRows": 10,
+                      "labelStates": {
+                        "available-provided-observation": 10
+                      },
+                      "n": 10,
+                      "up": 6,
+                      "down": 4,
+                      "flat": 0,
+                      "meanPct": 0.32024281895105294,
+                      "medianPct": 0.8588701980428382,
+                      "minPct": -5.787333854573884,
+                      "maxPct": 8.93437838739266
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "sourcePin": "volume600519",
+              "jsonPointer": "/calculatedAt",
+              "copiedValue": null
+            },
+            {
+              "sourcePin": "volume600519",
+              "jsonPointer": "/sourceCommit",
+              "copiedValue": "9bfa4a7df4944f4e552829f50cd619dda2b8c9f9"
+            }
+          ]
+        },
+        {
+          "symbol": "601012",
+          "copied": [
+            {
+              "sourcePin": "volume601012",
+              "jsonPointer": "/source",
+              "copiedValue": {
+                "provider": "tencent",
+                "firstKnownAt": 1797067655665,
+                "priceBasis": "unadjusted",
+                "usagePermission": "private-research permission-pending; no source activation or certification",
+                "sourceAuthenticated": false,
+                "pointInTimeCertified": false,
+                "status": "observed-unverified",
+                "symbol": "601012",
+                "volumeUnit": "shares",
+                "independentUniverseCoverage": false,
+                "supplierFinalityConfirmed": false,
+                "inputReceiptSha256": "492164b468ba45194e7cd92a6bb8de2e908523d914749e6125805e0b5553b3a1",
+                "providerRawSha256": "20d62a1ed7f64f2202e6c84dec134fbc4c88bd8d2b773d6c64cf4985405c3132",
+                "originalLabelResultSha256": "0ca2e3ad62b5dd7eb4eb865f8b37babb3f130b5677e89c0afcc4aae52e000426"
+              }
+            },
+            {
+              "sourcePin": "volume601012",
+              "jsonPointer": "/aggregate",
+              "copiedValue": {
+                "bars": 500,
+                "securities": 1,
+                "transitions": {
+                  "new-match": 0,
+                  "removed-match": 9,
+                  "retained-match": 21,
+                  "unchanged-nonmatch": 450,
+                  "unknown-preserved": 20
+                },
+                "qualifiedRealMarketEffectSamples": 0,
+                "comparison": {
+                  "symbolDifferences": 0,
+                  "globalComparisonCount": 22724,
+                  "globalDifferences": 1,
+                  "globalExit": 1,
+                  "perSymbolExactComparisonCount": null
+                },
+                "labelReuse": {
+                  "newLabelsComputed": 0,
+                  "originalLabelSourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704",
+                  "semantics": "later H-th provided observation, not certified exchange T+H"
+                }
+              }
+            },
+            {
+              "sourcePin": "volume601012",
+              "jsonPointer": "/summaries/0/groups",
+              "copiedValue": [
+                {
+                  "horizon": 1,
+                  "byGroup": {
+                    "new-match": {
+                      "formationRows": 0,
+                      "labelStates": {},
+                      "n": 0,
+                      "up": 0,
+                      "down": 0,
+                      "flat": 0,
+                      "meanPct": null,
+                      "medianPct": null,
+                      "minPct": null,
+                      "maxPct": null
+                    },
+                    "removed-match": {
+                      "formationRows": 9,
+                      "labelStates": {
+                        "available-provided-observation": 9
+                      },
+                      "n": 9,
+                      "up": 3,
+                      "down": 6,
+                      "flat": 0,
+                      "meanPct": -0.012913220093580079,
+                      "medianPct": -0.3960396039603964,
+                      "minPct": -1.7751479289940697,
+                      "maxPct": 2.3668639053254337
+                    },
+                    "retained-match": {
+                      "formationRows": 21,
+                      "labelStates": {
+                        "available-provided-observation": 21
+                      },
+                      "n": 21,
+                      "up": 6,
+                      "down": 15,
+                      "flat": 0,
+                      "meanPct": -0.4802899991786645,
+                      "medianPct": -0.4707464694014729,
+                      "minPct": -3.6691127418278846,
+                      "maxPct": 3.2710280373831724
+                    },
+                    "unchanged-nonmatch": {
+                      "formationRows": 450,
+                      "labelStates": {
+                        "available-provided-observation": 449,
+                        "beyond-provided-window": 1
+                      },
+                      "n": 449,
+                      "up": 209,
+                      "down": 233,
+                      "flat": 7,
+                      "meanPct": -0.05285759761767466,
+                      "medianPct": -0.12626262626261875,
+                      "minPct": -10.025380710659903,
+                      "maxPct": 10.00568504832291
+                    },
+                    "unknown-preserved": {
+                      "formationRows": 20,
+                      "labelStates": {
+                        "available-provided-observation": 20
+                      },
+                      "n": 20,
+                      "up": 8,
+                      "down": 12,
+                      "flat": 0,
+                      "meanPct": -0.5501674095228639,
+                      "medianPct": -0.17994624144340166,
+                      "minPct": -4.621171413218694,
+                      "maxPct": 1.9444444444444597
+                    },
+                    "candidate-matched": {
+                      "formationRows": 21,
+                      "labelStates": {
+                        "available-provided-observation": 21
+                      },
+                      "n": 21,
+                      "up": 6,
+                      "down": 15,
+                      "flat": 0,
+                      "meanPct": -0.4802899991786645,
+                      "medianPct": -0.4707464694014729,
+                      "minPct": -3.6691127418278846,
+                      "maxPct": 3.2710280373831724
+                    }
+                  }
+                },
+                {
+                  "horizon": 3,
+                  "byGroup": {
+                    "new-match": {
+                      "formationRows": 0,
+                      "labelStates": {},
+                      "n": 0,
+                      "up": 0,
+                      "down": 0,
+                      "flat": 0,
+                      "meanPct": null,
+                      "medianPct": null,
+                      "minPct": null,
+                      "maxPct": null
+                    },
+                    "removed-match": {
+                      "formationRows": 9,
+                      "labelStates": {
+                        "available-provided-observation": 9
+                      },
+                      "n": 9,
+                      "up": 4,
+                      "down": 5,
+                      "flat": 0,
+                      "meanPct": 0.964454916910721,
+                      "medianPct": -0.13201320132012473,
+                      "minPct": -0.9253139458030413,
+                      "maxPct": 4.388888888888887
+                    },
+                    "retained-match": {
+                      "formationRows": 21,
+                      "labelStates": {
+                        "available-provided-observation": 21
+                      },
+                      "n": 21,
+                      "up": 6,
+                      "down": 15,
+                      "flat": 0,
+                      "meanPct": -1.303037540152181,
+                      "medianPct": -1.3793103448275779,
+                      "minPct": -6.651760760201242,
+                      "maxPct": 2.1364009860312283
+                    },
+                    "unchanged-nonmatch": {
+                      "formationRows": 450,
+                      "labelStates": {
+                        "available-provided-observation": 447,
+                        "beyond-provided-window": 3
+                      },
+                      "n": 447,
+                      "up": 208,
+                      "down": 232,
+                      "flat": 7,
+                      "meanPct": -0.17755036131806634,
+                      "medianPct": -0.23255813953487747,
+                      "minPct": -11.596009975062337,
+                      "maxPct": 12.854144805876189
+                    },
+                    "unknown-preserved": {
+                      "formationRows": 20,
+                      "labelStates": {
+                        "available-provided-observation": 20
+                      },
+                      "n": 20,
+                      "up": 6,
+                      "down": 14,
+                      "flat": 0,
+                      "meanPct": -1.399257649868416,
+                      "medianPct": -1.9110464137051586,
+                      "minPct": -6.186726659167608,
+                      "maxPct": 3.3802816901408628
+                    },
+                    "candidate-matched": {
+                      "formationRows": 21,
+                      "labelStates": {
+                        "available-provided-observation": 21
+                      },
+                      "n": 21,
+                      "up": 6,
+                      "down": 15,
+                      "flat": 0,
+                      "meanPct": -1.303037540152181,
+                      "medianPct": -1.3793103448275779,
+                      "minPct": -6.651760760201242,
+                      "maxPct": 2.1364009860312283
+                    }
+                  }
+                },
+                {
+                  "horizon": 5,
+                  "byGroup": {
+                    "new-match": {
+                      "formationRows": 0,
+                      "labelStates": {},
+                      "n": 0,
+                      "up": 0,
+                      "down": 0,
+                      "flat": 0,
+                      "meanPct": null,
+                      "medianPct": null,
+                      "minPct": null,
+                      "maxPct": null
+                    },
+                    "removed-match": {
+                      "formationRows": 9,
+                      "labelStates": {
+                        "available-provided-observation": 9
+                      },
+                      "n": 9,
+                      "up": 4,
+                      "down": 5,
+                      "flat": 0,
+                      "meanPct": 0.49242139047828015,
+                      "medianPct": -0.4129387474191226,
+                      "minPct": -5.15532055518837,
+                      "maxPct": 6.398640996602478
+                    },
+                    "retained-match": {
+                      "formationRows": 21,
+                      "labelStates": {
+                        "available-provided-observation": 21
+                      },
+                      "n": 21,
+                      "up": 9,
+                      "down": 12,
+                      "flat": 0,
+                      "meanPct": -1.4281668598310155,
+                      "medianPct": -0.6900878293600976,
+                      "minPct": -5.698005698005693,
+                      "maxPct": 1.9685039370078705
+                    },
+                    "unchanged-nonmatch": {
+                      "formationRows": 450,
+                      "labelStates": {
+                        "available-provided-observation": 445,
+                        "beyond-provided-window": 5
+                      },
+                      "n": 445,
+                      "up": 204,
+                      "down": 238,
+                      "flat": 3,
+                      "meanPct": -0.3104920626872309,
+                      "medianPct": -0.32171581769436797,
+                      "minPct": -15.945465323058695,
+                      "maxPct": 14.165792235047237
+                    },
+                    "unknown-preserved": {
+                      "formationRows": 20,
+                      "labelStates": {
+                        "available-provided-observation": 20
+                      },
+                      "n": 20,
+                      "up": 3,
+                      "down": 17,
+                      "flat": 0,
+                      "meanPct": -2.409526601144461,
+                      "medianPct": -2.9011709256940907,
+                      "minPct": -6.524184476940387,
+                      "maxPct": 4.225352112676051
+                    },
+                    "candidate-matched": {
+                      "formationRows": 21,
+                      "labelStates": {
+                        "available-provided-observation": 21
+                      },
+                      "n": 21,
+                      "up": 9,
+                      "down": 12,
+                      "flat": 0,
+                      "meanPct": -1.4281668598310155,
+                      "medianPct": -0.6900878293600976,
+                      "minPct": -5.698005698005693,
+                      "maxPct": 1.9685039370078705
+                    }
+                  }
+                },
+                {
+                  "horizon": 10,
+                  "byGroup": {
+                    "new-match": {
+                      "formationRows": 0,
+                      "labelStates": {},
+                      "n": 0,
+                      "up": 0,
+                      "down": 0,
+                      "flat": 0,
+                      "meanPct": null,
+                      "medianPct": null,
+                      "minPct": null,
+                      "maxPct": null
+                    },
+                    "removed-match": {
+                      "formationRows": 9,
+                      "labelStates": {
+                        "available-provided-observation": 9
+                      },
+                      "n": 9,
+                      "up": 5,
+                      "down": 4,
+                      "flat": 0,
+                      "meanPct": 1.2480421638839596,
+                      "medianPct": 1.5075376884422065,
+                      "minPct": -6.232294617563728,
+                      "maxPct": 8.199492814877441
+                    },
+                    "retained-match": {
+                      "formationRows": 21,
+                      "labelStates": {
+                        "available-provided-observation": 21
+                      },
+                      "n": 21,
+                      "up": 10,
+                      "down": 11,
+                      "flat": 0,
+                      "meanPct": -0.6822942854027785,
+                      "medianPct": -1.172413793103444,
+                      "minPct": -5.996573386636205,
+                      "maxPct": 8.098891730605274
+                    },
+                    "unchanged-nonmatch": {
+                      "formationRows": 450,
+                      "labelStates": {
+                        "available-provided-observation": 440,
+                        "beyond-provided-window": 10
+                      },
+                      "n": 440,
+                      "up": 202,
+                      "down": 235,
+                      "flat": 3,
+                      "meanPct": -0.6799134515366448,
+                      "medianPct": -0.8483164432821211,
+                      "minPct": -17.719298245614034,
+                      "maxPct": 21.055862492326582
+                    },
+                    "unknown-preserved": {
+                      "formationRows": 20,
+                      "labelStates": {
+                        "available-provided-observation": 20
+                      },
+                      "n": 20,
+                      "up": 1,
+                      "down": 19,
+                      "flat": 0,
+                      "meanPct": -5.745508608894109,
+                      "medianPct": -7.098289335289055,
+                      "minPct": -9.740259740259749,
+                      "maxPct": 0.5633802816901401
+                    },
+                    "candidate-matched": {
+                      "formationRows": 21,
+                      "labelStates": {
+                        "available-provided-observation": 21
+                      },
+                      "n": 21,
+                      "up": 10,
+                      "down": 11,
+                      "flat": 0,
+                      "meanPct": -0.6822942854027785,
+                      "medianPct": -1.172413793103444,
+                      "minPct": -5.996573386636205,
+                      "maxPct": 8.098891730605274
+                    }
+                  }
+                },
+                {
+                  "horizon": 20,
+                  "byGroup": {
+                    "new-match": {
+                      "formationRows": 0,
+                      "labelStates": {},
+                      "n": 0,
+                      "up": 0,
+                      "down": 0,
+                      "flat": 0,
+                      "meanPct": null,
+                      "medianPct": null,
+                      "minPct": null,
+                      "maxPct": null
+                    },
+                    "removed-match": {
+                      "formationRows": 9,
+                      "labelStates": {
+                        "available-provided-observation": 9
+                      },
+                      "n": 9,
+                      "up": 5,
+                      "down": 4,
+                      "flat": 0,
+                      "meanPct": -0.26660589069390955,
+                      "medianPct": 0.2752924982794225,
+                      "minPct": -16.203966005665716,
+                      "maxPct": 12.781065088757405
+                    },
+                    "retained-match": {
+                      "formationRows": 21,
+                      "labelStates": {
+                        "available-provided-observation": 20,
+                        "beyond-provided-window": 1
+                      },
+                      "n": 20,
+                      "up": 9,
+                      "down": 11,
+                      "flat": 0,
+                      "meanPct": -1.2525222041537227,
+                      "medianPct": -1.4344917579583671,
+                      "minPct": -15.384615384615385,
+                      "maxPct": 10.780885780885786
+                    },
+                    "unchanged-nonmatch": {
+                      "formationRows": 450,
+                      "labelStates": {
+                        "available-provided-observation": 431,
+                        "beyond-provided-window": 19
+                      },
+                      "n": 431,
+                      "up": 188,
+                      "down": 238,
+                      "flat": 5,
+                      "meanPct": -1.1191650952071839,
+                      "medianPct": -1.3807753584705207,
+                      "minPct": -25.105358217941,
+                      "maxPct": 27.62430939226519
+                    },
+                    "unknown-preserved": {
+                      "formationRows": 20,
+                      "labelStates": {
+                        "available-provided-observation": 20
+                      },
+                      "n": 20,
+                      "up": 0,
+                      "down": 20,
+                      "flat": 0,
+                      "meanPct": -12.289216007228458,
+                      "medianPct": -12.292751242832638,
+                      "minPct": -18.6726659167604,
+                      "maxPct": -7.396271797955489
+                    },
+                    "candidate-matched": {
+                      "formationRows": 21,
+                      "labelStates": {
+                        "available-provided-observation": 20,
+                        "beyond-provided-window": 1
+                      },
+                      "n": 20,
+                      "up": 9,
+                      "down": 11,
+                      "flat": 0,
+                      "meanPct": -1.2525222041537227,
+                      "medianPct": -1.4344917579583671,
+                      "minPct": -15.384615384615385,
+                      "maxPct": 10.780885780885786
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "sourcePin": "volume601012",
+              "jsonPointer": "/calculatedAt",
+              "copiedValue": null
+            },
+            {
+              "sourcePin": "volume601012",
+              "jsonPointer": "/sourceCommit",
+              "copiedValue": "9bfa4a7df4944f4e552829f50cd619dda2b8c9f9"
+            }
+          ]
+        }
+      ],
+      "conclusion": "无新增匹配；移除与保留的后效并不一致有利。600519和601012保留组H5均值分别-0.2538161071309274%和-1.4281668598310155%，被移除组却分别为正0.21290893304144096%和0.49242139047828015%。不能称替换改善生存。600050的1个原子差异仍保留，全组22724比较/1差异/exit1，不能称四股独验全绿；calculatedAt未知保持null。"
+    },
+    "riskNumericFailure": {
+      "scope": "原四股六风险研究的独验失败与另存七点算术诊断；不重算风险或旧标签。",
+      "copied": [
+        {
+          "sourcePin": "riskBoundary",
+          "jsonPointer": "/originalIndependentExitCode",
+          "copiedValue": 1
+        },
+        {
+          "sourcePin": "riskBoundary",
+          "jsonPointer": "/originalIndependentDifferenceRecords",
+          "copiedValue": 178
+        },
+        {
+          "sourcePin": "riskBoundary",
+          "jsonPointer": "/originalPredicateDifferences",
+          "copiedValue": 7
+        },
+        {
+          "sourcePin": "riskBoundary",
+          "jsonPointer": "/status",
+          "copiedValue": "diagnostic-arithmetic-reproduced-original-failure-preserved"
+        },
+        {
+          "sourcePin": "riskBoundary",
+          "jsonPointer": "/meaning",
+          "copiedValue": "Diagnostic exit0 means simple arithmetic reproduced the saved disagreement, never that the original four-stock independent comparison passed or a core defect was repaired."
+        },
+        {
+          "sourcePin": "riskBoundary",
+          "jsonPointer": "/thresholdsChanged",
+          "copiedValue": false
+        },
+        {
+          "sourcePin": "riskBoundary",
+          "jsonPointer": "/toleranceChanged",
+          "copiedValue": false
+        },
+        {
+          "sourcePin": "riskBoundary",
+          "jsonPointer": "/formalStrategyChanged",
+          "copiedValue": false
+        },
+        {
+          "sourcePin": "riskBoundary",
+          "jsonPointer": "/originalDiagnosticSha256",
+          "copiedValue": "524d0718b132ed6d4304b0ae4e91c22a7aa5063d7819aa86109b51ccadbf90a7"
+        }
+      ],
+      "conclusion": "原178条差异包含7个谓词状态差异及分组传播；七点诊断复现精确等号处二进制漂移，不改变原失败、原阈值或正式策略，也不是自动采用数值稳定候选的依据。"
+    }
+  },
+  "synthesis": [
+    "现有报告能回答“哪里可能受损、哪里无法评价”：单股条件价变有负尾；正式四体系未形成合格交易；前量和费用限制会影响退出/容量。不能回答哪套正式策略能在极端市场持续盈利。",
+    "均值、中位数、下跌次数、最差观察及未知必须一起看；五个期限全部保留，期限重叠、重复日期、同一原件及来源相关性使它们不能作为独立胜率样本。",
+    "没有把人工费用压力、资产路径、量替换分组与正式四体系合并为收益曲线或综合分数；没有从有利个股、期限或幸存样本中选赢家。"
+  ],
+  "application": {
+    "appropriate": [
+      "复盘或研究说明中展示负尾、费用退出与容量约束，提示哪些结论仍未知。",
+      "保留原冻结证券/规则/版本/时点，优先补同范围合格执行与费用证据，再评价净策略生存。",
+      "以本报告和原研究卡作阅读索引，复用原已保存结果，不触发新扫描、学习或自动晋级。"
+    ],
+    "inappropriate": [
+      "买卖、仓位、策略排名、正式权重或训练标签依据。",
+      "全市场、牛熊/极端行情全覆盖、样本外、因果效应、净收益或生产生存认证。",
+      "以来源为公开免费便补造使用许可、供应商认证、历史首次可知或公司行为复权。"
+    ],
+    "existingConsumerReuse": [
+      {
+        "sourcePin": "nativeReader",
+        "function": "readNativeExperiment(root,{experimentId,includeReport:true,asOf})",
+        "contract": "原私有登记及结果按历史截点只读；本报告仅给复用途径，未将此新综合报告登记为已接入实验，也未新执行该入口。"
+      },
+      {
+        "repoPath": "V6_BO/docs/validation/digital-twin-20261211/volume-reference-replacement-20261213/CONSUMER_READOUT.md",
+        "contract": "已有按证券的原30字段卡与12条研究注册沿原展示读取。本报告不改卡片、注册、权限或source.symbol合同，不伪造证券把跨来源报告塞入单股卡。"
+      },
+      {
+        "contract": "本次新增Markdown与JSON是用户可直接读的报告；尚未接入正式D页面、K知识索引、timeline、自动学习或生产调度。"
+      }
+    ]
+  },
+  "limits": [
+    "真实有限归档与人工夹具已分开；原Tencent/Sina等用途许可、来源最终性及历史PIT未认证，不因本次报告提升。迟收首次可知不倒填到交易当日。",
+    "价格标签为不复权原价格，缺公司行为与完整交易日覆盖认证；不能换算成含分红复权、成交净回报或历史已知推荐。",
+    "有些序列反复用于不同方法，样本同源且重叠；未认证独立样本、未作新的OOS/多重比较校正。已有重采样不是解决这些缺口。",
+    "零成交、未成熟、缺字段、原独验失败和真正负观察分开；没有把unknown补0、删失败、设容差自动通过或以训练改写历史。"
+  ],
+  "permissions": {
+    "canTrade": false,
+    "canNotify": false,
+    "canTrain": false,
+    "autoPromotion": false,
+    "rankingAuthorized": false,
+    "productionApproved": false,
+    "productionWeightsChanged": false
+  },
+  "acceptanceBoundary": {
+    "reportCapability": "80.f形成有限策略生存能力报告，交原owner独立验收；报告不自行改台账。",
+    "acceptanceDeltaByThisFile": 0,
+    "condition28aAccepted": false,
+    "condition28aGap": "尚无合格极端行情分层下的同策略可执行净收益/费用路径与统计优势或明显退化证据，不能用本报告价格观察冒该结论。",
+    "condition28b": "仅继承原已验收非平均收益评价能力，不新增验收。"
+  },
+  "preparation": {
+    "operation": "copy-only-existing-saved-values-with-source-pointers-and-Chinese-interpretation",
+    "newMarketAcquisitions": 0,
+    "newPredicateCalls": 0,
+    "newLabelComputations": 0,
+    "newStatisticalCalculations": 0,
+    "newModels": 0,
+    "newTests": 0,
+    "newExperiments": 0,
+    "originalFailuresModified": false,
+    "sourceFilesModified": false,
+    "canonicalModifiedByReportAuthor": false
+  }
+}

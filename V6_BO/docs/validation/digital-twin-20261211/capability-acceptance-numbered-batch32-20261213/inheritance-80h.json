@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "status": "public-safe-read-only-inheritance-evidence-not-new-run",
+  "recordedAt": "2026-12-13T06:48:47.616644+00:00",
+  "condition": {
+    "id": "80.h",
+    "requirement": "形成风险暴露及失败案例库",
+    "verification": "未逐条件验收",
+    "evidence": []
+  },
+  "proposedDecision": "support finite inheritance of original80.h only, for a later numbered batch",
+  "proposedProofLimit": "原风险暴露生成与失败案例索引已有真实CI执行：固定人工两持仓/双题材生成唯一市值3000及情景损失450、跳空300，首知/冲突保未知且不重复计权；另组原freezeBoard→analysis journal→dailyReview→buildReviewCaseIndex产生H3/5/10/20四个window-loss，保freezeHash/reviewHash/archiveHash、旧cutoff重读及原件不变。只签这两项既有有限方法和原持久证据链形成，不声称两组同次联跑、真实市场亏损库、预测误判、风险模型有效或全系统成熟。人工fixture声明、临时journal由原测试清理、完整returned JSON未保存等限制保留。",
+  "whyDirectInheritance": "原句要求形成风险暴露及失败案例库；两边均已有原consumer及非空实际CI断言、原journal身份和截点重读，不需另建库或重跑；不附加其它编号的全市场、全策略、OOS或正增益条件。",
+  "ci": [
+    {
+      "head": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "run": 48746821447,
+      "job": 149852928363,
+      "tests": [
+        10424,
+        10425,
+        10426
+      ],
+      "lines": [
+        "ok 10424 - multi-theme overlap retains each membership but unique portfolio and scenario totals never double count",
+        "ok 10425 - first-observed classification is usable only from knownAt, without inventing publication time",
+        "ok 10426 - source conflict remains unknown rather than choosing whichever publisher arrived last"
+      ],
+      "savedLog": {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "representation": "gzip original passing-line extract, not complete job log",
+        "gzipBytes": 467377,
+        "gzipSha256": "4b12b70a4e1c35205d7153e7b27c6e0ca61a8923834b53a283fe51cb904023a2",
+        "decodedBytes": 1436961,
+        "decodedSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13"
+      },
+      "sourceTestPath": "V6_BO/tests/portfolio-stress-evidence.test.js",
+      "sourceLines": "14-42",
+      "assertionScope": [
+        "two original fixture account positions, unique marketValue3000 and uniquePositionCount2",
+        "two overlapping theme memberships retained; each theme scenario450 without double-counting unique totals; opening-gap300",
+        "statisticalCorrelation=null; knownAt first-observed and source conflict remain honest"
+      ]
+    },
+    {
+      "head": "7517e5e107390b5f96440b87e6c2da0bc923d582",
+      "run": 49009557579,
+      "job": 150745469436,
+      "tests": [
+        7686,
+        7687
+      ],
+      "lines": [
+        {
+          "rawLineNumber": 46870,
+          "line": "2026-12-12T18:29:14.4387935Z ok 7686 - L33 original five-window losses are indexed without changing the original T+1 denominator or inferring a prediction error"
+        },
+        {
+          "rawLineNumber": 46876,
+          "line": "2026-12-12T18:29:14.4391935Z ok 7687 - L33 missing original intermediate evidence persists in the journal and replays at the original cutoff after later completion"
+        }
+      ],
+      "savedLog": {
+        "decodedBytes": 6763758,
+        "decodedSha256": "9a2ca4fa127a054449cf20d8e88db269a902b255f7edd3d85ceb41c2a8c13a38",
+        "gzipBytes": 1274974,
+        "gzipSha256": "4c1689b5df938da28d95fbbfd703b182507bd1f99f780a8670bdb24e3ed45bd0",
+        "preservedPrivateArchiveRole": "original-7517-main-CI-decoded-and-gzip-already-preserved; no body copied"
+      },
+      "publicProvenance": "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-7517-merged-gates.json",
+      "publicExcerpt": "V6_BO/docs/validation/digital-twin-20261211/failure-case-method-evidence-20261212/ci-excerpt.json",
+      "sourceTestPath": "V6_BO/tests/intelligent-linkage-review-case-index.test.js",
+      "sourceLines": "36-56",
+      "assertionScope": [
+        "four window-loss cases at H3/5/10/20; counts.loss4; original T+1 down0",
+        "selectionErrorCertified=false; freezeHash/reviewHash/archiveHash retained",
+        "index/review repeated at same cutoff exact equal; later completion leaves prior journal prefixes and old missing4 unchanged",
+        "canTrade/canNotify/changesWeights=false"
+      ]
+    }
+  ],
+  "sourceBindings": [
+    {
+      "path": "V6_BO/tests/portfolio-stress-evidence.test.js",
+      "testedHead": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "bytes": 8177,
+      "sha256": "81a2cc6668bef8d5a95cc3c5bcf25d538a8ddcbf2bfd2cae033fa83f907f9e7e",
+      "sameBytes": true,
+      "proofLimit": "selected file byte identity only; not entire transitive runtime closure",
+      "originalDraftReferenceHead": "674fcb2f209e44daa8c318b743f022fca21f7a1a",
+      "currentCommit": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+      "testedGitBlob": "37adb5ac0467ea1f59e49099b23ff54f625f123d",
+      "currentGitBlob": "37adb5ac0467ea1f59e49099b23ff54f625f123d"
+    },
+    {
+      "path": "V6_BO/src/core/portfolio-stress-evidence.js",
+      "testedHead": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "bytes": 15019,
+      "sha256": "be89990ec0bdb57a2893e0958bb0d22d60db4158fce6602718ceeb455591d204",
+      "sameBytes": true,
+      "proofLimit": "selected file byte identity only; not entire transitive runtime closure",
+      "originalDraftReferenceHead": "674fcb2f209e44daa8c318b743f022fca21f7a1a",
+      "currentCommit": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+      "testedGitBlob": "5dfe78738bb0c60d67826884ee8bf8cd16d3486a",
+      "currentGitBlob": "5dfe78738bb0c60d67826884ee8bf8cd16d3486a"
+    },
+    {
+      "path": "V6_BO/tests/intelligent-linkage-review-case-index.test.js",
+      "testedHead": "7517e5e107390b5f96440b87e6c2da0bc923d582",
+      "bytes": 17494,
+      "sha256": "bac0908eb9e363e1af51c514408e7f46e25b57d22e802383457ac431133b2c0e",
+      "sameBytes": true,
+      "proofLimit": "selected file byte identity only; not entire transitive runtime closure",
+      "originalDraftReferenceHead": "674fcb2f209e44daa8c318b743f022fca21f7a1a",
+      "currentCommit": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+      "testedGitBlob": "cc9e981398830f487b6a2fea99aeac99a5fd5350",
+      "currentGitBlob": "cc9e981398830f487b6a2fea99aeac99a5fd5350"
+    },
+    {
+      "path": "V6_BO/tests/helpers/review-case-fixture.js",
+      "testedHead": "7517e5e107390b5f96440b87e6c2da0bc923d582",
+      "bytes": 4104,
+      "sha256": "20c1807de711ee08ce3b7d074e257fd4362da77cf3753a355b29dab1436dec41",
+      "sameBytes": true,
+      "proofLimit": "selected file byte identity only; not entire transitive runtime closure",
+      "originalDraftReferenceHead": "674fcb2f209e44daa8c318b743f022fca21f7a1a",
+      "currentCommit": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+      "testedGitBlob": "b0fd2a1d914cbe7256148140a298093fc628f76d",
+      "currentGitBlob": "b0fd2a1d914cbe7256148140a298093fc628f76d"
+    },
+    {
+      "path": "V6_BO/src/core/daily-pick-review.js",
+      "testedHead": "7517e5e107390b5f96440b87e6c2da0bc923d582",
+      "bytes": 30822,
+      "sha256": "7b9c896ad07f35a23efe8df27f57a5a62117535b36b4ab4d354f5c28a3fa1028",
+      "sameBytes": true,
+      "proofLimit": "selected file byte identity only; not entire transitive runtime closure",
+      "originalDraftReferenceHead": "674fcb2f209e44daa8c318b743f022fca21f7a1a",
+      "currentCommit": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+      "testedGitBlob": "98a1ac25b327dc296bcb176daaaadd4c6a0e13a0",
+      "currentGitBlob": "98a1ac25b327dc296bcb176daaaadd4c6a0e13a0"
+    },
+    {
+      "path": "V6_BO/src/core/pick-review-diagnostics.js",
+      "testedHead": "7517e5e107390b5f96440b87e6c2da0bc923d582",
+      "bytes": 29959,
+      "sha256": "3b63051d27d6bf8ca986c3c93468944ef274155f508947291be08296b8519278",
+      "sameBytes": true,
+      "proofLimit": "selected file byte identity only; not entire transitive runtime closure",
+      "originalDraftReferenceHead": "674fcb2f209e44daa8c318b743f022fca21f7a1a",
+      "currentCommit": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+      "testedGitBlob": "7ebdd30978f84d8a0d188f54854efe5b3c912da3",
+      "currentGitBlob": "7ebdd30978f84d8a0d188f54854efe5b3c912da3"
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-store.js",
+      "testedHead": "7517e5e107390b5f96440b87e6c2da0bc923d582",
+      "bytes": 15996,
+      "sha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63",
+      "sameBytes": true,
+      "proofLimit": "selected file byte identity only; not entire transitive runtime closure",
+      "originalDraftReferenceHead": "674fcb2f209e44daa8c318b743f022fca21f7a1a",
+      "currentCommit": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+      "testedGitBlob": "ac4d17cae448b89de364630c84bd6650e9a579c8",
+      "currentGitBlob": "ac4d17cae448b89de364630c84bd6650e9a579c8"
+    }
+  ],
+  "limits": [
+    "All market/account inputs in these tests are deterministic artificial fixtures; real CI execution is not real-market evidence.",
+    "Risk and case-index results come from two independent original test groups, not a new combined run or joined common database.",
+    "Risk scenario losses are estimates, not realized losses, maximum-loss guarantees or tradability certification.",
+    "window-loss is negative price-window evidence; selectionErrorCertified=false, not a proven prediction/selection mistake.",
+    "Original tests cleaned temporary journals; full returned JSON was not persisted. Existing source, exact CI log/extract and assertions are inherited without recreating outputs.",
+    "Selected seven source-file equality is not a complete dependency/runtime-memory closure claim.",
+    "No new tests, market computation, source function calls, network, production actions or acceptance edits were performed.",
+    "原674f精确门禁与1065正常c487合并属于已完成旧阶段；本材料用于其后批32，不修改原受检头，不冒本批新门禁。"
+  ],
+  "newTests": 0,
+  "newBusinessRuns": 0,
+  "newMarketRuns": 0,
+  "newRuntimeFunctionCalls": 0,
+  "canonicalEdited": false,
+  "rootQualifiedHeadEdited": false,
+  "packetsEdited": false,
+  "originalDraft": {
+    "role": "owner-independent-80h-inheritance-draft",
+    "bytes": 9221,
+    "sha256": "f38588d376ca7505af076aac8dc5328a8f9daebc26726317e91212e29f1582f4",
+    "referenceHead": "674fcb2f209e44daa8c318b743f022fca21f7a1a"
+  },
+  "currentReferenceHead": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+  "readOnlyReviewedAt": "2026-12-13T06:53:37.679694+00:00",
+  "originalReturnedJsonRecreated": false,
+  "sourceBytesCopied": false,
+  "sourceSnapshotMethod": "Relative Git paths, tested/current commit and Git blob identities plus SHA/bytes only; no duplicate source gzip/full CI log. Source equality is not a transitive runtime closure."
+}

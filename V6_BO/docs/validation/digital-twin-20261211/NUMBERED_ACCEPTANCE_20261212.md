@@ -1,5 +1,17 @@
 # 原编号真实验收进度
 
+## 第32批：80.f生存报告与80.h风险/失败库有限继承（候选）
+
+旧2026-12-12价值收口/停止文档仅是固定历史证据；用户2026-12-13已恢复原80任务，非全线暂停。旧f55已退出是事实，不盲启旧PID；按需新合格输入沿原一次入口/预算接续，不新增后台、重启或放宽限制。
+
+正式dev已正常合#1065/c487，**42/80、349/452**：准确674f的24checkruns＋1status全success、主15819/15819、完整browser，实际双parent/tree1ed吻合，见[安全正常合并回执](capability-acceptance-numbered-batch32-20261213/pr1065-normal-merge-safe.json)。原四个私有日志路径仅换basename，原receipt SHA保留；不是本批新CI。
+
+第32批仅新增[80.f/80.h](capability-acceptance-numbered-batch32-20261213/README.md)两个自身有限成果条件→**候选42/80、351/452，余101**，整80不闭。原349已验对象、452字句、旧audit及全部原失败不改。生存报告14源/90处原JSONPointer直值可核，负尾/nativeunknown/资产路径/容量/人工费用与失败分层；28.a统计优势仍未证。80.h只继承e10/7517两组已有人工风险暴露与案例索引方法，7源仅Git身份、原临时journal清理/完整返回JSON未保存，非真实市场亏损库或模型认证。
+
+原0dc的[research36阻塞合同](research36-current-coverage-20261213/README.md)两文件逐字继承，全部运行计数0、31.b未验；C覆盖/输入合同缺口不由报告或文档准备代签。目录189→194，sourceAssets＋knownData.paths＋catalog.path完整去重1118→1131，13条新定位为资产/原件引用而非实验次数，双索引同步。原111价值表按余101 ID求交为A2/B64/C0/D11/E24，未映射0，不改旧111/D14历史，不将其余全部挂外阻。
+
+[两包已完成保存范围](capability-acceptance-numbered-batch32-20261213/private-preservation-summary.json)继承#168/7667856512：9,032,501B/102成员和9,577,341B/60成员，原SHA、首包329,767B/16提交增量bundle见JSON；不重复包/源码/整日志，不公开Page或私有引用，不冒跨机恢复/长期常驻。新增市场/统计/fixture/测试/原helper/生产/API依赖/费用0；仅一次必要projection-only维护，完整准确组合门禁/正常合并由root接续，不借旧674f绿灯。
+
 ## 本批最后静态单文件QA资产接续（新增验收0）
 
 [实际安全回执](volume-reference-replacement-20261213/static-artifact-qa-public.json)：原生成单文件2935247B、SHA `508272158e2df8b06d42d5c799d708434e6ed0e0a6d5c5c6c104472dd590e3b9`，实际原生390/1440双宽13.072343593秒exit0；精确12成果ID/各30字段，保旧7＋2风险＋3替换及原认证、worker、几何和源身份断言。148项sourceModules pins为array，5testedFiles身份已存。原6622首CI固定7/实际9失败、本地缺esbuild/TypeScript前启动失败均保存；复用原同锁缓存，0安装/下载/费用，不把局部本地通过代准确最终HEAD完整门禁或生产。

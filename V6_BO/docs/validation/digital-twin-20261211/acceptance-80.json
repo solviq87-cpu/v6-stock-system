@@ -1229,6 +1229,38 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/volume-reference-replacement-20261213/static-artifact-qa-public.json",
       "summary": "精确12成果ID/各30字段，保旧7+2risk+3替换及原认证/worker/几何/源身份断言；390/1440实际13.072343593秒exit0，148源pins/5实际文件；6622首CI过期7/9失败和本地缺依赖前启动失败保留，复用原锁缓存0install/0download。局部结果不代最终准确HEAD完整门禁或生产。",
       "testedVersion": "源pins为array148项、5testedFiles精确SHA见原回执；artifact2935247B/SHA508272158e2df8b06d42d5c799d708434e6ed0e0a6d5c5c6c104472dd590e3b9"
+    },
+    {
+      "id": "E-NUMBERED32-80F-SURVIVAL",
+      "kind": "有限策略生存报告；已存结果copy-only融合非新研究",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/strategy-survival-report-20261213/README.md",
+      "summary": "14源/90处原值引用；价格负尾/nativeunknown/资产路径/容量/人工费用与原失败分层，不认证统计优势或净收益。",
+      "sourceSnapshot": "c487348723f7cab9267e7cfbf6df0ca894ce48ea"
+    },
+    {
+      "id": "E-NUMBERED32-80H-INHERITED",
+      "kind": "既有风险暴露生成与失败案例索引的有限原CI继承",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch32-20261213/README.md",
+      "summary": "e10 10424–10426人工风险估计；7517 7686/7687负窗口与原journal索引；7源码仅Git身份，不复制源码/整日志、不重建未保存JSON。"
+    },
+    {
+      "id": "E-RESEARCH36-CURRENT-COVERAGE-BLOCKED",
+      "kind": "原0dc静态阻塞合同原字节继承，执行0/未验收",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/research36-current-coverage-20261213/README.md",
+      "summary": "保原research36覆盖/持久输出合同和C原owner；全部计数0，不冒运行或签31.b。",
+      "sourceCommit": "0dc6f3b9e22bc88bb056482b99c619e4e0f8ca31"
+    },
+    {
+      "id": "E-PR1065-NORMAL-MERGE",
+      "kind": "准确674f全25门禁和正常c487合并安全派生回执",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch32-20261213/pr1065-normal-merge-safe.json",
+      "summary": "24checkruns+1status全success、主15819/15819/完整browser；实际双parent/tree吻合，仅4日志路径改basename，原receipt SHA保留。"
+    },
+    {
+      "id": "E-BATCH32-PRIVATE-CHECKPOINT",
+      "kind": "已完成两私有增量包保存事实/哈希与范围继承",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch32-20261213/private-preservation-summary.json",
+      "summary": "两包size/SHA/member及root已完成roundtrip/service/access/Page读回范围；不公开私引用，不重包或冒跨机恢复。"
     }
   ],
   "knownData": [
@@ -6062,7 +6094,9 @@
         "V6_BO/docs/validation/digital-twin-20261211/auto-knowledge-20261212/provider44-before.stderr.log.gz",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch5-20261212/audit.json",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch5-20261212/README.md",
-        "V6_BO/docs/validation/digital-twin-20261211/native-strategy-coverage-gap-20261213.md"
+        "V6_BO/docs/validation/digital-twin-20261211/native-strategy-coverage-gap-20261213.md",
+        "V6_BO/docs/validation/digital-twin-20261211/research36-current-coverage-20261213/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/research36-current-coverage-20261213/blocked-plan.json"
       ],
       "evidence": [
         "E-ARCHIVED-REPORT",
@@ -6084,7 +6118,8 @@
         "E-RESUME-ANALYSIS-CONTROL",
         "E-PUBLIC-CONFIG-RECEIPT",
         "E-PUBLIC-CONFIG-REPORT",
-        "E-NATIVE-STRATEGY-COVERAGE-GAP-20261213"
+        "E-NATIVE-STRATEGY-COVERAGE-GAP-20261213",
+        "E-RESEARCH36-CURRENT-COVERAGE-BLOCKED"
       ],
       "knownLimits": [
         "原统一比较覆盖四原生系统且不授权排名/晋级；不能称全部正式/研究策略公平实绩。原未认证/unknown样本不当失败或合法零。",
@@ -6097,7 +6132,8 @@
         "本轮500根与原120窗口有重叠，独立证券仍1，不相加当620独立样本；H仅后续已提供根偏移，非经全段交易日历认证的T+H。",
         "四体系unknown不等四体系策略失败/合法零入选或已验证零收益；缺原生独立证据/历史当时可知与成熟正式cohort，不能给适配/生存/排名。",
         "旧c897身份遗漏和cba配置运行期间独证不足原样保留；本修复不追认旧运行，也不认证所有间接配置/模块加载内存闭包。",
-        "原5子项无显式id，沿原legacy identity，不把5子项改称15策略；not-recorded不同未运行/unknown，原两hook只是交C提案未实现。"
+        "原5子项无显式id，沿原legacy identity，不把5子项改称15策略；not-recorded不同未运行/unknown，原两hook只是交C提案未实现。",
+        "原0dc研究36静态覆盖/输出合同文档逐字继承，执行计数全0、31.b未验；不把文档准备冒实际研究运行或抢C原owner。"
       ],
       "nextExecutable": "C沿原一次评估/原注册归档两hook保存覆盖并接一致性；DAT/C/QS另补真实PIT与各原生输入。DTL先复用原已存结果，不重算四family×500或追填旧报告，不签31.a/b。",
       "acceptanceConditions": [
@@ -15819,8 +15855,8 @@
       "title": "全系统最终实验评价",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "第18批按自身原文字继承准确旧CI有限研究：80.g；范围与未保存输出边界见各proofLimit。",
-      "experimentStatus": "最终全系统独立评价未执行，本文不是第二验收表",
+      "engineeringStatus": "第18批按自身原文字继承准确旧CI有限研究：80.g；范围与未保存输出边界见各proofLimit。；第32批按原80.f/h自身文字形成有限报告并继承风险暴露/失败索引，不扩为全系统成熟。",
+      "experimentStatus": "最终全系统独立评价未执行，本文不是第二验收表；本批只读已有结果和准确原CI，新增市场/统计/测试/fixture/源码函数运行0；人工风险估计与真实市场亏损不混。",
       "dataStatus": {
         "status": "部分成果已保存；最终全系统评价尚未执行",
         "scope": "d135固定648f只读实核：未收口；仍有独立动作与外部条件并存；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
@@ -15886,15 +15922,50 @@
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__tests__evolution-statistics.test.js.gz",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__src__core__evolution-research-statistics.js.gz",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch18-20261212/source/V6_BO__tests__evolution-market-integration.test.js.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch18-20261212/source/V6_BO__src__core__intelligence-evolution.js.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch18-20261212/source/V6_BO__src__core__intelligence-evolution.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/strategy-survival-report-20261213/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/strategy-survival-report-20261213/report.json",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-independent.json",
+        "docs/research/qs-statistical-completeness-20261211/real-ohlc-result.json",
+        "docs/research/qs-price-distribution-20261211/result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/fee-cash-boundary-baseline-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/volume-reference-replacement-20261213/all-four-summary.json",
+        "V6_BO/docs/validation/digital-twin-20261211/volume-reference-replacement-20261213/600276-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/volume-reference-replacement-20261213/600519-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/volume-reference-replacement-20261213/601012-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-expansion-20261213/numeric-boundary-summary.json",
+        "V6_BO/src/core/native-strategy-experiment-view.js",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch32-20261213/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch32-20261213/inheritance-80h.json",
+        "V6_BO/tests/portfolio-stress-evidence.test.js",
+        "V6_BO/src/core/portfolio-stress-evidence.js",
+        "V6_BO/tests/intelligent-linkage-review-case-index.test.js",
+        "V6_BO/tests/helpers/review-case-fixture.js",
+        "V6_BO/src/core/daily-pick-review.js",
+        "V6_BO/src/core/pick-review-diagnostics.js",
+        "V6_BO/src/core/research-workspace-store.js",
+        "V6_BO/docs/validation/digital-twin-20261211/failure-case-method-evidence-20261212/ci-excerpt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-7517-merged-gates.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch32-20261213/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch32-20261213/pr1065-normal-merge-safe.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch32-20261213/private-preservation-summary.json"
       ],
       "evidence": [
         "E-REMAINING-AUDIT",
-        "E-REMAINING-AUDIT-DATA"
+        "E-REMAINING-AUDIT-DATA",
+        "E-NUMBERED32-80F-SURVIVAL",
+        "E-NUMBERED32-80H-INHERITED",
+        "E-PR1065-NORMAL-MERGE",
+        "E-BATCH32-PRIVATE-CHECKPOINT"
       ],
       "knownLimits": [
         "原80全范围和15类最终成果保留；本投影及3项修复不是全系统最终验收，不能只交报告。",
-        "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+        "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。",
+        "第32批80.f报告是事后分类、80.h是两组原人工方法继承；原临时journal清理/完整返回JSON未存，不造值，不称两组件同次联跑、真实市场亏损库或风险模型认证。",
+        "报告形成不代28.a统计优势或80.d/e/i/j/p，原值/全部失败/未知继续保留。"
       ],
       "nextExecutable": "持续执行本附件明确可做事项；其余据真实数据/owner解除条件接续，不能虚称全部独立工作已收口",
       "acceptanceConditions": [
@@ -15943,8 +16014,11 @@
         {
           "id": "80.f",
           "requirement": "形成策略生存能力报告",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-NUMBERED32-80F-SURVIVAL"
+          ],
+          "proofLimit": "已形成原14项结果身份/SHA/Git blob和90处原JSONPointer直值可核的有限中文生存能力报告：600000三规则9/22候选及相对动量500unknown，完整H1/3/5/10/20及负尾；四原生体系各2500unknown/0closed/null、120根资产价路径尾险、前量容量与人工高费退出限制分层。量参考替换三股全期限/全组与全局22724比较1差异/exit1、原六风险178差异均保，不能挑正均值或造赢家。只签形成事后分类的有限可读报告，不签28.a统计优势/明显退化、全策略/极端净收益/OOS/因果/正式净值；报告未新增计算、实验或UI/K接线。"
         },
         {
           "id": "80.g",
@@ -15958,8 +16032,11 @@
         {
           "id": "80.h",
           "requirement": "形成风险暴露及失败案例库",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-NUMBERED32-80H-INHERITED"
+          ],
+          "proofLimit": "原风险暴露生成与失败案例索引已有真实CI执行：固定人工两持仓/双题材生成唯一市值3000及情景损失450、跳空300，首知/冲突保未知且不重复计权；另组原freezeBoard→analysis journal→dailyReview→buildReviewCaseIndex产生H3/5/10/20四个window-loss，保freezeHash/reviewHash/archiveHash、旧cutoff重读及原件不变。只签这两项既有有限方法和原持久证据链形成，不声称两组同次联跑、真实市场亏损库、预测误判、风险模型有效或全系统成熟。人工fixture声明、临时journal由原测试清理、完整returned JSON未保存等限制保留。"
         },
         {
           "id": "80.i",
@@ -19800,8 +19877,8 @@
     ],
     "newWholeOrConditionAcceptances": 0,
     "catalogBefore": 111,
-    "catalogAfter": 189,
-    "newCatalogReferences": 78,
+    "catalogAfter": 194,
+    "newCatalogReferences": 83,
     "newPhysicalResearchOrStandaloneReportFiles": 0,
     "bindings": [
       {
@@ -19836,7 +19913,7 @@
       }
     ],
     "assetPathsBefore": 331,
-    "assetPathsAfter": 1118,
+    "assetPathsAfter": 1131,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 111,
       "catalogAfter": 134,
@@ -19988,8 +20065,8 @@
     "exactCombinedGates": "待原C/root在正常继承最新dev后执行；原530绿灯不适用本组合",
     "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7645138964",
     "catalogBefore": 117,
-    "catalogAfter": 189,
-    "newCatalogReferences": 72,
+    "catalogAfter": 194,
+    "newCatalogReferences": 77,
     "previous335AssetPathsAreOldSnapshot": true,
     "assetPathsBefore": 335,
     "bindings": [
@@ -20425,7 +20502,7 @@
     "newMarketOrJsRunsByProjection": 0,
     "newOriginalConditionOrWholeAcceptances": 0,
     "legacyHelpersRunByThisProjection": 0,
-    "assetPathsAfter": 1118,
+    "assetPathsAfter": 1131,
     "newLocatedAssetPaths": 127,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 117,
@@ -20838,6 +20915,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch31-20261213/audit.json",
       "sha256": "154717cd5caf8ceb04900ac2f76dc3b993011c48dd55d4b92971e8cd9073636b",
       "newConditionCount": 1
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch32-20261213/audit.json",
+      "sha256": "864b213af7ed108e5988f0f1cc097d7d95372ccaa07d6051648a98a15234a6ba",
+      "newConditionCount": 2
     }
   ],
   "officialArchiveIncrement20261212": {
@@ -21185,5 +21267,44 @@
     "newBusinessOrTests": 0,
     "fullFinalHeadGates": "pending on combined1065; preserve6622 main pass and browser failure",
     "phaseBoundary": "continue original80/452, not a global pause"
+  },
+  "numbered32Registration20261213": {
+    "formalBaseline": {
+      "merge": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+      "wholeItems": 42,
+      "conditions": 349
+    },
+    "candidateWholeItems": 42,
+    "candidateConditions": 351,
+    "remainingConditions": 101,
+    "newConditionIds": [
+      "80.f",
+      "80.h"
+    ],
+    "newWholeItems": [],
+    "catalogBefore": 189,
+    "catalogAfter": 194,
+    "assetPathsBefore": 1118,
+    "assetPathsAfter": 1131,
+    "newLocatedAssetPaths": 13,
+    "remainingValueIntersection": {
+      "source": "V6_BO/docs/validation/digital-twin-20261211/remaining111-value-review-20261212/review.json",
+      "sourceSha256": "0ae0edffeebe3e259c27722abeedba8854ecac03086de94ae92b51bfcc66315c",
+      "original111RowsUnchanged": true,
+      "counts": {
+        "A": 2,
+        "B": 64,
+        "C": 0,
+        "D": 11,
+        "E": 24
+      },
+      "unmapped": 0
+    },
+    "legacyHelpersExecuted": false,
+    "fullCanonicalCheckExecuted": false,
+    "newBusinessOrMarketOrStatisticalRuns": 0,
+    "oldAcceptedObjectsPreserved": 349,
+    "oldAuditFilesChanged": false,
+    "exactCombinedGates": "not executed for this candidate; root combines once then original full gates/normal merge"
   }
 }
