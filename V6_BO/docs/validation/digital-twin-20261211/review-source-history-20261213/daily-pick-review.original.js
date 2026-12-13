@@ -1,0 +1,416 @@
+'use strict';
+const path=require('node:path');
+const fs=require('node:fs');
+const store=require('./research-workspace-store');
+const {isAShareCalendarDate:validDay,aShareCalendarDate}=require('./a-share-calendar');
+const {readResearchCalendar,symbolExchange}=require('./research-calendar-source');
+const {declaredObservationProblem}=require('./research-workspace-decision');
+const benchmark=require('./pick-review-benchmark');
+const {readExecutionSources,executionEvidence}=require('./pick-execution-evidence');
+const {expectationGapReplay,openingArchive,scenarioForCalendar}=require('./expectation-gap-replay');
+const {horizons,dueReviewDay,savedWindow}=require('./pick-review-horizons');
+const close=day=>Date.parse(day+'T15:10:00+08:00');
+const positive=x=>typeof x==='number'&&Number.isFinite(x)&&x>0;
+const clock=x=>Number.isSafeInteger(x)&&x>0;
+const hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+const dayDir=(root,day)=>{
+ if(!validDay(day))throw Error('名单日期无效');
+ return path.join(store.privateRoot(root),day);
+};
+function appendChanged(root,day,type,key,value,authorize,now,priorKey){
+ const dir=dayDir(root,day),events=store.readEvents(dir),last=events.filter(e=>e.data.type===type).at(-1);
+ // A visible link can survive an earlier directory-fsync failure. Replay the
+ // existing request through the journal's locked readback and fsync boundary.
+ const repeat=last?.data.key===key||Boolean(last&&priorKey&&last.data.inputKeyVersion===undefined&&
+  Array.isArray(last.data.selected)&&Array.isArray(last.data.controls)&&priorKey(last.data)===key);
+ return store.appendEvent(dir,'diagnostic',repeat?last.data:{type,day,key,...value},{
+  requestId:repeat?last.requestId:store.digest([day,type,last?.hash||null,key]),now,beforeCommit:authorize,
+  beforeCommitLocked:({events:locked})=>locked.filter(e=>e.data.type===type).at(-1)?.hash===last?.hash
+ });
+}
+function completedEmptyScan(scan,day,at){
+ const receipt=scan?.receipt,coverage=receipt?.coverage;
+ const count=x=>Number.isSafeInteger(x)&&x>=0;
+ return scan?.status==='finished'&&scan.outcome==='screened-empty'&&scan.enabled===true&&
+  scan.selected===0&&scan.unassessed===0&&receipt?.day===day&&clock(receipt.receivedAt)&&
+  clock(receipt.finishedAt)&&aShareCalendarDate(receipt.receivedAt)===day&&
+  receipt.receivedAt<=receipt.finishedAt&&receipt.finishedAt<=at&&
+  count(receipt.observed)&&receipt.observed>0&&coverage?.uniqueReceived===receipt.observed&&
+  coverage.positivePrices===coverage.uniqueReceived&&coverage.duplicates===0&&coverage.invalidIdentifiers===0&&
+  count(receipt.prescreened)&&receipt.prescreened<=receipt.observed&&receipt.prescreened===receipt.scored&&
+  receipt.scored===receipt.currentHistory&&receipt.evidenceMissing===0;
+}
+// An original source tick, score or price level can change while the decision ID
+// remains stable. Receiving the same tick again does not change the research input.
+function controlInputs(row){
+ return [row.code,row.role,row.reason,row.score??null,row.price??null,row.source??null,row.priceBasis??null,row.quoteAt??null];
+}
+function selectedInputs(row){
+ const q=row.quoteBasis||row,plan=row.plan||{};
+ const strategies=row.quoteBasis?(row.resonanceStrategies||[]).map(({id,label})=>({id,label})):row.strategies||[];
+ const opposition=row.quoteBasis?(row.council?.views||[]).filter(v=>v.vote!=='支持').map(({label,vote,missing})=>({label,vote,missing})):row.opposition||[];
+ const evidence=row.quoteBasis?row.conclusion?.evidence:row.evidence;
+ return [row.decisionId,row.reason,strategies,row.sharedQuoteGroups||[],opposition,evidence||[],
+  row.code,row.score??null,q.price??null,q.source??null,row.priceBasis??null,q.quoteAt??null,
+  plan.buyLow??null,plan.buyHigh??null,plan.target??null,plan.stop??null,plan.positionPct??null];
+}
+function freezeKey(value){
+ return store.digest({status:value.status,protocol:value.protocol?.fingerprint||null,study:value.study,rule:value.rule,
+  ruleFingerprint:value.ruleFingerprint||null,weather:value.weather,scanStatus:value.scan?.status,scanReceipt:value.scan?.receipt||null,
+  selected:value.selected.map(selectedInputs),controls:value.controls.map(controlInputs)});
+}
+function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
+ if(typeof authorize!=='function'||!authorize())throw Error('主实例授权已失效');
+ const at=board?.calculatedAt,day=board?.day;
+ if(board?.authority!=='fayo-decision-center'||board.schemaVersion!==1||!clock(at)||at>now||now-at>15000||
+    day!==aShareCalendarDate(now)||!validDay(day)||board.sessionOpen!==true||!board.scan||!Array.isArray(board.cards))throw Error('只接受当次交易时段决策');
+ const calendar=readResearchCalendar({asOf:at,calendarFile});
+ const clockInChina=new Date(at+8*3600000),minute=clockInChina.getUTCHours()*60+clockInChina.getUTCMinutes();
+ if(!calendar.tradeDates.includes(day)||!(minute>=570&&minute<690||minute>=780&&minute<897))throw Error('缺少原日期有效交易时段');
+ const selectedCodes=new Set(),selectedIds=new Set();
+ const selected=Array.from(board.cards,card=>{
+  if(!card||typeof card.code!=='string'||!/^\d{6}$/.test(card.code)||selectedCodes.has(card.code)||selectedIds.has(card.decisionId))
+   throw Error('原始入选证券或决策身份重复或无效');
+  selectedCodes.add(card.code);selectedIds.add(card.decisionId);
+  const q=card.quoteBasis,plan=card.plan;
+  if(card.authority!==board.authority||card.day!==day||!hash(card.decisionId)||plan?.decisionId!==card.decisionId||
+     q?.code!==card.code||q.price!==plan.buyHigh||!positive(q.price)||!q.source||!clock(q.quoteAt)||
+     at-q.quoteAt>15000||q.receivedAt<q.quoteAt||!clock(q.receivedAt)||q.receivedAt>at)throw Error('原始入选依据不完整');
+  return {code:card.code,name:card.name,role:'selected',sector:card.sector||null,decisionId:card.decisionId,reason:card.reason,score:card.score??null,
+   price:q.price,source:q.source,quoteAt:q.quoteAt,receivedAt:q.receivedAt,priceBasis:card.priceBasis||null,
+   strategyAt:card.strategyAt,sharedQuoteGroups:card.sharedQuoteGroups||[],strategies:(card.resonanceStrategies||[]).map(s=>({id:s.id,label:s.label})),
+   opposition:(card.council?.views||[]).filter(v=>v.vote!=='支持').map(v=>({label:v.label,vote:v.vote,missing:v.missing})),
+   plan:{buyLow:plan.buyLow,buyHigh:plan.buyHigh,target:plan.target,stop:plan.stop,positionPct:plan.positionPct??null,validThrough:Math.min(at,q.quoteAt)+15000},
+   evidence:card.conclusion?.evidence||[],lineage:card.lineage||null};
+ });
+ const controls=(board.reviewControls||[]).filter(row=>!selected.some(card=>card.code===row.code)).map(row=>({...row}));
+ const complete=completedEmptyScan(board.scan,day,at);
+ const status=selected.length?'selected':complete?'screened-empty':board.scan.outcome==='risk-blocked'?'risk-blocked':'unavailable';
+ for(const row of [...selected,...controls])row.benchmarkAnchor=benchmark.forPick(board.reviewIndices||[],row.code,row.quoteAt);
+ const protocol=board.reviewStudy?require('./pick-review-protocol').registration(day,at,board.ruleFingerprint,calendarFile):null;
+ const value={at,inputKeyVersion:2,status,protocol,study:board.reviewStudy||null,rule:board.ruleVersion,ruleFingerprint:board.ruleFingerprint||null,
+  market:{day:board.day,metrics:board.weather.metrics||{},basis:board.weather.basis||[],missing:board.weather.missing||[]},scan:board.scan,blockedCounts:board.blockedCounts||{},reasons:board.reasons,weather:board.weather.status,selected,controls};
+ // Preserve the first quote and append changed plans, membership, evidence or controls. Read time alone cannot create a revision.
+ return appendChanged(root,day,'daily-pick-freeze',freezeKey(value),value,authorize,now,freezeKey);
+}
+const WINDOW_EVIDENCE='complete-original-window-v1';
+// A later receipt cannot erase an earlier explicit nontradable observation.
+const tradeBlocked=b=>b.suspended===true||b.tradable===false||b.status==='suspended'||b.volume===0;
+const sameFacts=(a,b)=>['open','high','low','close','suspended','volume','corporateAction'].every(k=>a[k]===b[k])&&tradeBlocked(a)===tradeBlocked(b);
+const identityOf=pick=>({symbol:pick.code,provider:pick.source,source:pick.source,priceBasis:'unadjusted',currency:'CNY'});
+const disputed=row=>row&&(['sourceConflict','quoteSourceConflict','conflict'].some(k=>Object.hasOwn(row,k)&&row[k]!==false)||
+ ['status','quoteStatus','evidenceStatus'].some(k=>row[k]==='conflict'));
+function windowBase(days,target){return {days,target:target||null,status:'calendar-unknown',ohlc:null,changePct:null,
+ execution:'unknown',benchmark:null,netReturn:null,source:null,receivedAt:null};}
+function validOHLC(b){return b&&['open','high','low','close'].every(k=>positive(b[k]))&&
+ b.high>=Math.max(b.open,b.close,b.low)&&b.low<=Math.min(b.open,b.close,b.high);}
+// Validate explicit receipt clocks without inventing missing legacy clocks.
+// Original observation can be at 15:00, but daily evidence cannot be
+// available before the existing 15:10 closing-review boundary.
+function barReceiptProblem(b,date){
+ const keys=['knownAt','firstKnownAt','availableAt','receivedAt','retrievedAt','recordedAt'];
+ const actual=keys.filter(k=>Object.hasOwn(b,k));
+ if(actual.some(k=>!clock(b[k])||b[k]<close(date)))return true;
+ const originals=['sourceTimestamp','observedAt'].filter(k=>b[k]!=null);
+ if(originals.some(k=>actual.some(r=>b[r]<b[k])))return true;
+ if(b.sourceTimestamp!=null&&b.observedAt!=null&&b.sourceTimestamp>b.observedAt)return true;
+ if(b.recordedAt!=null&&actual.some(k=>k!=='recordedAt'&&b[k]>b.recordedAt))return true;
+ return b.firstKnownAt!=null&&b.knownAt!=null&&b.firstKnownAt>b.knownAt;
+}
+function originalBarProblem(b,e,date,identity){
+ const parent=[e.data,e.data?.quality,e.data?.feed].filter(x=>x!=null);
+ const child=[b,b?.quality,b?.feed].filter(x=>x!=null);
+ if([...parent,...child].some(disputed))return 'conflict';
+ if(parent.some(x=>declaredObservationProblem(x,identity,e.recordedAt))||
+  child.some(x=>declaredObservationProblem(x,identity,e.data.asOf))||
+  !clock(b?.knownAt)||b.knownAt<close(date)||!validOHLC(b)||barReceiptProblem(b,date))return 'invalid-bar';
+ return null;
+}
+// Only the private dated readout requests this view. Use the exact bars that
+// passed stockWindow, never the selection-day high/low or a second history.
+function reviewPath(pick,dates,chosen,last,meta){
+ const bars=dates.map(date=>date===last.date?last:chosen.get(date));
+ let top=bars[0],bottom=bars[0];
+ for(const bar of bars){
+  if(bar.high>top.high)top=bar;
+  if(bar.low<bottom.low)bottom=bar;
+ }
+ const mfePct=Math.max(0,(top.high/pick.price-1)*100);
+ const maePct=Math.min(0,(bottom.low/pick.price-1)*100);
+ if(!Number.isFinite(mfePct)||!Number.isFinite(maePct))return null;
+ const plan=pick.plan;
+ const levelsVerified=positive(plan?.target)&&positive(plan?.stop)&&plan.target>pick.price&&plan.stop<pick.price;
+ return {status:'observed',start:dates[0],target:last.date,days:dates.length,archiveHash:meta.archiveHash,
+  high:top.high,highDay:top.date,low:bottom.low,lowDay:bottom.date,mfePct,maePct,levelsVerified,
+  ...(levelsVerified?{firstTarget:bars.find(b=>b.high>=plan.target)?.date||null,
+   firstStop:bars.find(b=>b.low<=plan.stop)?.date||null}:{})};
+}
+function stockWindow(pick,sessions,days,events,now,includePath=false){
+ const target=sessions[days-1],base=windowBase(days,target);
+ if(!target)return base;
+ if(now<close(target))return {...base,status:'pending-close'};
+ const identity=identityOf(pick),windowDates=sessions.slice(0,days);
+ const dated=events.filter(e=>e.kind==='analysis'&&e.data?.symbol===pick.code&&e.data.priceBasis==='unadjusted'&&
+  e.data.provider===pick.source&&hash(e.data.observationHash)&&clock(e.recordedAt)&&clock(e.data.asOf)&&
+  e.recordedAt<=now&&e.data.asOf<=e.recordedAt&&e.data.asOf>=close(windowDates[0]));
+ const matches=[];
+ for(const e of dated){
+  if(e.data.asOf<close(target))continue;
+  // A withdrawal can intentionally carry no replacement bars. Check the
+  // parent source before looking for a target row, or the old success survives.
+  const parents=[e.data,e.data.quality,e.data.feed].filter(x=>x!=null);
+  if(parents.some(disputed))return {...base,status:'conflict'};
+  if(parents.some(x=>declaredObservationProblem(x,identity,e.recordedAt)))return {...base,status:'invalid-bar'};
+  if(!Array.isArray(e.data.bars))return {...base,status:'invalid-bar'};
+  const targetBars=e.data.bars.filter(b=>b?.date===target);
+  if(targetBars.length>1)return {...base,status:'conflict'};
+  const b=targetBars[0];if(!b)continue;
+  const problem=originalBarProblem(b,e,target,identity);
+  if(problem)return {...base,status:problem};
+  matches.push({e,b});
+ }
+ if(!matches.length)return {...base,status:'missing-bar'};
+ const {e,b}=matches.at(-1);
+ if(matches.some(m=>!sameFacts(m.b,b)))return {...base,status:'conflict'};
+ const meta={...base,source:e.data.provider,receivedAt:e.recordedAt,archiveHash:e.hash,observationHash:e.data.observationHash};
+ if(tradeBlocked(b))return {...meta,status:'suspended-or-no-volume'};
+ const ohlc={open:b.open,high:b.high,low:b.low,close:b.close};
+ if(pick.priceBasis!=='unadjusted')return {...meta,ohlc,status:'basis-unknown'};
+ if(!positive(b.volume))return {...meta,ohlc,status:'volume-unknown'};
+ // The selected target archive must itself cover each original session;
+ // an earlier archive can disprove a later value, but cannot silently fill it.
+ // Index the relevant rows once per receipt, not once per day per receipt.
+ const earlier=new Set(windowDates.slice(0,-1)),chosen=new Map(),seen=new Map(),issues=new Map();
+ for(const archive of dated){
+  if(!earlier.size)break;
+  if(!Array.isArray(archive.data.bars)){
+   for(const date of earlier)if(archive.data.asOf>=close(date)&&!issues.has(date))issues.set(date,'invalid-bar');
+   continue;
+  }
+  const perDate=new Map();
+  for(const row of archive.data.bars){
+   const date=row?.date;
+   if(!earlier.has(date)||archive.data.asOf<close(date))continue;
+   if(perDate.has(date)){issues.set(date,'conflict');continue;}
+   perDate.set(date,row);
+  }
+  for(const [date,row] of perDate){
+   const issue=originalBarProblem(row,archive,date,identity);
+   if(issue&&(issues.get(date)!=='conflict'))issues.set(date,issue);
+   const prior=seen.get(date);
+   if(prior&&!sameFacts(prior,row))issues.set(date,'conflict');
+   else if(!prior)seen.set(date,row);
+   if(archive===e)chosen.set(date,row);
+  }
+ }
+ for(const date of earlier){
+  const row=chosen.get(date),issue=issues.get(date);
+  if(issue)return {...meta,ohlc,status:issue,windowIssueDate:date};
+  if(!row)return {...meta,ohlc,status:'missing-bar',windowIssueDate:date};
+  if(tradeBlocked(row))return {...meta,ohlc,status:'suspended-or-no-volume',windowIssueDate:date};
+  if(!positive(row.volume))return {...meta,ohlc,status:'volume-unknown',windowIssueDate:date};
+ }
+ const actionUnresolved=[...chosen.values(),b].some(row=>row.corporateAction!==false||
+  !clock(row.corporateActionKnownAt)||row.corporateActionKnownAt>e.data.asOf);
+ // Raw OHLC is visible even when an intervening company action makes performance attribution unsafe.
+ const changePct=positive(pick.price)?(b.close/pick.price-1)*100:NaN;
+ const levels=pick.plan;
+ const touches=positive(levels?.target)&&positive(levels?.stop)&&levels.target>pick.price&&levels.stop<pick.price?
+  {target:b.high>=levels.target,stop:b.low<=levels.stop}:null;
+ const path=includePath&&!actionUnresolved&&Number.isFinite(changePct)?reviewPath(pick,windowDates,chosen,b,meta):null;
+ return {...meta,ohlc,...(path?{path}:{}),rawChangePct:Number.isFinite(changePct)?changePct:null,touches,order:touches?.target&&touches?.stop?'unknown-intraday-order':null,
+  status:actionUnresolved?'corporate-action-unknown':!Number.isFinite(changePct)?'invalid-return':'observed',
+  changePct:!actionUnresolved&&Number.isFinite(changePct)?changePct:null,
+  ...(!actionUnresolved&&Number.isFinite(changePct)?{windowEvidenceVersion:WINDOW_EVIDENCE,windowEvidenceDates:windowDates}:{} )};
+}
+const receiptStatuses=new Set(['calendar-unknown','pending-close','missing-bar','awaiting-review','invalid-bar','conflict',
+ 'suspended-or-no-volume','basis-unknown','volume-unknown','corporate-action-unknown','invalid-return','observed']);
+function receiptMatches(saved,row,target,days,sessions,now){
+ if(!saved||saved.target!==target||!receiptStatuses.has(saved.status)||disputed(saved)||
+  saved.status==='pending-close'&&(!target||now>=close(target)))return false;
+ if(saved.ohlc!=null&&!validOHLC(saved.ohlc))return false;
+ if(saved.rawChangePct!==undefined){
+  const raw=saved.ohlc&&positive(row.price)?(saved.ohlc.close/row.price-1)*100:null;
+  if(raw===null?saved.rawChangePct!==null:!Number.isFinite(saved.rawChangePct)||Math.abs(saved.rawChangePct-raw)>1e-8)return false;
+ }
+ if(saved.status!=='observed')return saved.changePct===null;
+ if(!target||now<close(target)||row.priceBasis!=='unadjusted'||!positive(row.price)||!validOHLC(saved.ohlc)||
+  saved.source!==row.source||!clock(saved.receivedAt)||saved.receivedAt<close(target)||saved.receivedAt>now||
+  !hash(saved.archiveHash)||!hash(saved.observationHash)||typeof saved.changePct!=='number'||!Number.isFinite(saved.changePct)||
+  Math.abs(saved.changePct-(saved.ohlc.close/row.price-1)*100)>1e-8)return false;
+ // An older short-window receipt remains readable. Long windows produced
+ // before the full-session gate need genuine archive revalidation.
+ return days===1&&saved.windowEvidenceVersion===undefined||
+  saved.windowEvidenceVersion===WINDOW_EVIDENCE&&JSON.stringify(saved.windowEvidenceDates)===JSON.stringify(sessions.slice(0,days));
+}
+function dateList(root){
+ const dir=store.privateRoot(root);
+ if(!fs.existsSync(dir))return [];
+ return fs.readdirSync(dir,{withFileTypes:true}).filter(f=>f.isDirectory()&&validDay(f.name)).map(f=>f.name).sort();
+}
+function frozenRevision({root,day,code,revision,now=Date.now()}){
+ if(!hash(revision)||!/^\d{6}$/.test(code)||!validDay(day))throw Error('冻结版本身份无效');
+ const event=store.readEvents(dayDir(root,day),{asOf:now}).find(e=>e.hash===revision&&e.data.type==='daily-pick-freeze');
+ const row=event&&[...event.data.selected,...event.data.controls].find(r=>r.code===code);
+ if(!row)return {status:'unavailable',day,code};
+ return {status:'observed',day,code,revision,at:event.data.at,rule:event.data.rule,ruleFingerprint:event.data.ruleFingerprint||null,
+  role:row.role,reason:row.reason,score:row.score??null,quoteAt:row.quoteAt,receivedAt:row.receivedAt??null,source:row.source,price:row.price,priceBasis:row.priceBasis??null,plan:row.plan||null,opposition:row.opposition||[]};
+}
+function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeries,manualRoot,executionRoot,auctionRoot,save=false,authorize,includeAccountReview=true,summaryOnly=false,centralOnly=false}){
+ const calendar=readResearchCalendar({asOf:now,calendarFile});
+ const previous=calendar.tradeDates.filter(d=>d<aShareCalendarDate(now)).at(-1);
+ day=day||previous;
+ if(!day)return {status:'calendar-unknown',day:null,rows:[],counts:null};
+ // A real holding need not have appeared in the frozen selection. Read the
+ // original manual journal separately; never add it to the selected sample,
+ // its outcome hash, or the five-window performance denominator.
+ const account=includeAccountReview&&!summaryOnly?{accountReview:require('./daily-trade-review').dailyAccountReview({manualRoot,executionRoot,day,now})}:{};
+ const events=store.readEvents(dayDir(root,day),{asOf:now}),producerReview=centralOnly?null:require('./pick-producer-freeze').reviewProducerPublications({root,workspaceRoot,calendarFile,day,now,events,save,authorize,summaryOnly}),frozen=events.filter(e=>e.data.type==='daily-pick-freeze').map(e=>
+  e.data.status==='screened-empty'&&!completedEmptyScan(e.data.scan,day,e.data.at)?
+   {...e,data:{...e.data,status:'unavailable'}}:e);
+ if(!frozen.length)return {status:'no-freeze',day,rows:[],counts:null,producerReview,...account};
+ const first=new Map();
+ for(const event of frozen){
+  for(const row of [...event.data.selected,...event.data.controls]){
+   const id=row.role+'/'+row.code,prior=first.get(id);
+   if(prior){if(prior.versions.at(-1)!==event.hash)prior.versions.push(event.hash);continue;}
+   first.set(id,{...row,study:event.data.study,protocol:event.data.protocol||null,at:event.data.at,freezeHash:event.hash,rule:event.data.rule,ruleFingerprint:event.data.ruleFingerprint||null,market:event.data.market||null,versions:[event.hash]});
+  }
+ }
+ const latest=events.filter(e=>e.data.type==='daily-pick-outcomes').at(-1);
+ const history=save&&first.size?store.readEvents(workspaceRoot,{asOf:now}):[];
+ const receipts=new Map(),disputedReceipts=new Set();
+ const keyOf=(freeze,code,role)=>JSON.stringify([freeze,code,role]);
+ for(const fact of Array.isArray(latest?.data.facts)?latest.data.facts:[]){
+  if(!Array.isArray(fact)||fact.length!==4)continue;
+  const [freeze,code,role,windows]=fact,key=keyOf(freeze,code,role);
+  if(receipts.has(key)){disputedReceipts.add(key);continue;}
+  receipts.set(key,windows);
+ }
+ let allOutcomesFromReceipt=Array.isArray(latest?.data.facts);
+ const calendars=new Map(),openingByDay=new Map();
+ // Reconstruct the execution view from the original private source prefix.
+ // A matching decision ID in an outcomes file cannot certify copied prices,
+ // fees or a future/manual fill. Later corrections do not rewrite this prefix.
+ const executionAsOf=save?now:clock(latest?.recordedAt)?latest.recordedAt:now;
+ const fills=!centralOnly&&first.size&&(save||latest)?readExecutionSources({manualRoot,executionRoot,day,now:executionAsOf}):{};
+ const rows=[...first.values()].map(row=>{
+  let exchange;try{exchange=symbolExchange(row.code);}catch{exchange='unknown';}
+  if(!calendars.has(exchange))calendars.set(exchange,readResearchCalendar({asOf:now,symbol:row.code,calendarFile}));
+  const c=calendars.get(exchange),i=c.tradeDates.indexOf(day),sessions=i>=0?c.tradeDates.slice(i+1):[];
+  const receiptKey=keyOf(row.freezeHash,row.code,row.role),old=receipts.get(receiptKey);
+  const windows=horizons.map(h=>{
+   const ambiguous=disputedReceipts.has(receiptKey)||Array.isArray(old)&&old.filter(w=>w?.days===h).length>1;
+   const saved=ambiguous?undefined:savedWindow(old,h),target=sessions[h-1]||null;
+   if(!save){
+    if(!ambiguous&&receiptMatches(saved,row,target,h,sessions,now)){
+     const validated={...saved,execution:'unknown',netReturn:null,
+      benchmark:benchmark.closingIndex(row.benchmarkAnchor,target,indexSeries,now,saved.benchmark)};
+     if(store.digest(validated)!==store.digest(saved))allOutcomesFromReceipt=false;
+     return validated;
+    }
+    // A duplicate is a conflict, not whichever value was stored last.
+    // A fresh write can only resolve it by re-reading the original archive.
+    allOutcomesFromReceipt=false;
+    if(ambiguous&&target&&now>=close(target))return {...windowBase(h,target),status:'conflict'};
+   }
+   const w=stockWindow(row,sessions,h,history,now);
+   if(!save&&w.status==='missing-bar')return {...w,status:'awaiting-review'};
+   return {...w,benchmark:benchmark.closingIndex(row.benchmarkAnchor,w.target,indexSeries,now,saved?.target===w.target?saved?.benchmark:undefined)};
+
+  });
+  if(centralOnly)return {...row,windows};
+  const stored=latest?.data.scenarios?.find(item=>item.freezeHash===row.freezeHash&&item.code===row.code);
+  if(save&&new Date(day).getUTCDay()===5&&sessions[1]&&!openingByDay.has(sessions[1]))
+   openingByDay.set(sessions[1],openingArchive(auctionRoot,sessions[1]));
+  const scenario=save&&row.role==='selected'?expectationGapReplay(row,day,sessions,history,now,openingByDay.get(sessions[1]),c.tradeDates[i-1]):scenarioForCalendar(stored?.value,c.tradeDates);
+  const savedFills=Array.isArray(latest?.data.fills)?latest.data.fills.filter(f=>f?.id===row.decisionId):[];
+  const previousFill=savedFills.length===1?savedFills[0].evidence:null;
+  const execution=save||savedFills.length?executionEvidence(row,day,fills,executionAsOf):null;
+  if(!save&&(savedFills.length>1||previousFill&&store.digest(previousFill)!==store.digest(execution)))allOutcomesFromReceipt=false;
+  return {...row,execution,scenario,calendarHash:c.metadata?.sha256||null,windows};
+ });
+ const picked=rows.filter(r=>r.role==='selected'),last=frozen.at(-1);
+ const counts={selected:picked.length,observed:0,up:0,down:0,flat:0,unknown:0,pending:0};
+ for(const row of picked){
+  const w=row.windows[0];
+  if(w.status==='pending-close')counts.pending++;
+  else if(w.status!=='observed'||typeof w.changePct!=='number'||!Number.isFinite(w.changePct))counts.unknown++;
+  else {counts.observed++;counts[w.changePct>0?'up':w.changePct<0?'down':'flat']++;}
+ }
+ const status=picked.length?'selected':frozen.some(e=>e.data.status==='unavailable')?'coverage-incomplete':frozen.every(e=>e.data.status==='risk-blocked')?'risk-blocked':'screened-empty';
+ const priorDay=calendar.tradeDates.filter(d=>d<day).at(-1);
+ const prior=save&&priorDay?store.readEvents(dayDir(root,priorDay),{asOf:now}).filter(e=>e.data.type==='daily-pick-outcomes').at(-1)?.data.health:null;
+ const diagnostics=require('./pick-review-diagnostics').dailyDiagnostics(frozen,rows,save?prior:latest?.data.priorHealth,now);
+ const result={day,status,counts,rows,diagnostics,freezeCount:frozen.length,lastFreezeHash:last.hash,fullSessionCertified:false,producerReview,...account};
+ if(save){
+  const facts=rows.map(r=>[r.freezeHash,r.code,r.role,r.windows]);
+  const scenarios=rows.filter(r=>r.scenario).map(r=>({code:r.code,freezeHash:r.freezeHash,value:r.scenario}));
+  const fills=rows.filter(r=>r.decisionId).map(r=>({id:r.decisionId,evidence:r.execution}));
+  const key=store.digest([last.hash,facts,scenarios,fills,diagnostics.pairedDay,diagnostics.recent,prior||null]);
+  result.reviewHash=appendChanged(root,day,'daily-pick-outcomes',key,{at:now,pairedDay:diagnostics.pairedDay,lastFreezeHash:last.hash,counts,facts,scenarios,fills,health:diagnostics.recent,priorHealth:prior||null},authorize,now).hash;
+ }else result.reviewHash=allOutcomesFromReceipt&&latest?.data.lastFreezeHash===last.hash?latest.hash:null;
+ return result;
+}
+// Read the original journals in this same private worker. No new scheduler,
+// outcome store or promotion path is created. A fixed calendar window includes
+// days with missing freezes, so successful days cannot define the denominator.
+function readPickReviewResearch(options={}){
+ const now=options.now??Date.now(),result=dailyReview({...options,now,save:false});
+ if(!result.day)return result;
+ result.asOf=now;
+ const historyReceipts=store.readEvents(dayDir(options.root,result.day),{asOf:now}).filter(e=>e.data.type==='daily-pick-outcomes');
+ result.reviewHistory={total:historyReceipts.length,limit:50,earlierOmitted:Math.max(0,historyReceipts.length-50),
+  rows:historyReceipts.slice(-50).reverse().map(e=>({reviewHash:e.hash,recordedAt:e.recordedAt,lastFreezeHash:e.data.lastFreezeHash}))};
+ const calendar=readResearchCalendar({asOf:now,calendarFile:options.calendarFile});
+ const expectedDays=calendar.tradeDates.filter(d=>d<=result.day).slice(-20),reviews=[];
+ let history=[],sourceStatus='available',checkedRows=0;
+ try{history=store.readEvents(options.workspaceRoot,{asOf:now});}catch{sourceStatus='unavailable';}
+ const bySource=new Map();for(const event of history){const key=JSON.stringify([event.data?.symbol,event.data?.provider]),group=bySource.get(key)||[];group.push(event);bySource.set(key,group);}
+ const calendars=new Map();
+ for(const day of expectedDays){
+  let review;try{review=day===result.day?result:dailyReview({...options,day,now,save:false,includeAccountReview:false});}
+  catch{reviews.push({day,status:'unavailable',rows:[]});continue;}
+  // Current research must recheck the original observations; immutable saved
+  // receipts still remain available in the normal dated review above.
+  const current={...review,originalReviewHash:review.reviewHash,rows:[]};
+  for(const row of review.rows||[]){
+   if(row.role!=='selected')continue;
+   let sessions=[];try{
+    const exchange=symbolExchange(row.code);
+    if(!calendars.has(exchange))calendars.set(exchange,readResearchCalendar({asOf:now,symbol:row.code,calendarFile:options.calendarFile}).tradeDates);
+    const dates=calendars.get(exchange),i=dates.indexOf(day);sessions=i<0?[]:dates.slice(i+1);
+   }catch{}
+   const bounded=++checkedRows<=1200&&sourceStatus==='available';
+   const windows=bounded?horizons.map(h=>stockWindow(row,sessions,h,bySource.get(JSON.stringify([row.code,row.source]))||[],now,day===result.day)):
+    horizons.map(h=>({...windowBase(h,sessions[h-1]),status:'source-unavailable'}));
+   if(day===result.day){
+    const events=bySource.get(JSON.stringify([row.code,row.source]))||[];
+    const first=row.windows[0]?.status==='conflict'?row.windows[0]:windows[0];
+    row.nextSession=require('./pick-close-scorecard').nextSessionComparison(row,day,first,events,now);
+    // Keep previous saved receipts intact. A newer withdrawal or conflicting
+    // receipt blocks the live range and must never inherit the historic result.
+    row.reviewPaths=windows.map((w,i)=>{
+     const prior=row.windows[i],base={days:w.days,target:w.target};
+     if(prior?.status==='conflict'||prior?.target!==w.target||prior?.days!==w.days)return {...base,status:'conflict'};
+     return w.path||{...base,status:w.status==='observed'?'invalid-return':w.status,issueDay:w.windowIssueDate||null};
+    });
+   }
+   current.rows.push({...row,windows});
+  }
+  reviews.push(current);
+ }
+ result.strategyEvaluation=require('./strategy-health-monitor').frozenPickStrategyEvaluation(reviews,{asOf:now,expectedDays,
+  sourceStatus:sourceStatus==='available'&&checkedRows<=1200?'available':sourceStatus==='unavailable'?'unavailable':'over-budget'});
+ result.strategyEvaluation.checkedRows=Math.min(checkedRows,1200);result.strategyEvaluation.rowBudget=1200;
+ // Independent publications already have causal, naturally matured windows.
+ // Consume them separately: they never acquire the central selection scope.
+ result.producerStrategyEvaluation=require('./strategy-health-monitor').frozenProducerStrategyEvaluation(reviews,{asOf:now,expectedDays});
+ let knowledge;try{knowledge=sourceStatus==='available'?require('./research-knowledge-index').readKnowledgeIndex(options.workspaceRoot,{asOf:now,events:history}):{status:'unavailable',rows:[]};}
+ catch{knowledge={status:'unavailable',rows:[]};}
+ const caseBuilder=require('./pick-review-diagnostics').buildReviewCaseIndex;
+ if(caseBuilder)result.caseIndex=caseBuilder({day:result.day,rows:result.rows,knowledge,asOf:now,reviewHash:result.reviewHash,
+  offset:options.caseOffset??0,limit:options.caseLimit??50,code:options.caseCode,category:options.caseCategory});
+ return result;
+}
+module.exports={controlInputs,selectedInputs,freezeBoard,dailyReview,dateList,dueReviewDay,frozenRevision,reviewOriginalPriceWindow:stockWindow,readPickReviewResearch};

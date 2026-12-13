@@ -1,0 +1,28 @@
+{
+  "audits": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch28-20261213/audit.json",
+      "sha256": "7c962ca60947230403fe2a30f83019071fc064b9f1580213f53a5b04b8d07e48"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch30-20261213/audit.json",
+      "sha256": "b067f488e8d0b45922e5fe10148939f6a745b4975b6d618f64b9e11911d6a443"
+    }
+  ],
+  "path": "V6_BO/src/core/pick-review-diagnostics.js",
+  "current": {
+    "bytes": 30380,
+    "sha256": "98d40874f3e7c8555fee08ebdf2da2cc0a095b79ed32c120b5186a646d929196"
+  },
+  "archive": "V6_BO/docs/validation/digital-twin-20261211/diagnostics-source-history-20261213/pick-review-diagnostics.original.js",
+  "archiveEncoding": "identity",
+  "original": {
+    "bytes": 29959,
+    "sha256": "3b63051d27d6bf8ca986c3c93468944ef274155f508947291be08296b8519278"
+  },
+  "compressed": {
+    "bytes": 29959,
+    "sha256": "3b63051d27d6bf8ca986c3c93468944ef274155f508947291be08296b8519278"
+  },
+  "scope": "DTL PR #1080: additive consumer changed this file after its audit batch sign-off; original bytes preserved verbatim, old audits unchanged, current bytes pinned. Not an acceptance change."
+}
