@@ -19,3 +19,35 @@ test('diff flags drift in either direction without modifying inputs',()=>{
  const copy2=structuredClone(remaining);copy2.rows.push({id:'99.z'});
  assert.deepEqual(remainingLedgerDiff(ledger,copy2).extraInRemaining,['99.z']);
 });
+test('empty or malformed ledgers fail closed, never consistent',()=>{
+ // Two empty inputs agreeing proves nothing (the original fail-open).
+ for(const [led,rem] of [[null,null],[{},{}],[{items:[]},{rows:[]}],
+   [{items:[{acceptanceConditions:[]}]},{rows:[]}],
+   [ledger,null],[null,remaining],[ledger,{rows:'x'}]]){
+  const r=remainingLedgerDiff(led,rem);
+  assert.equal(r.consistent,false,JSON.stringify(r));
+  assert.ok(r.issues.length>0,JSON.stringify(r));
+ }
+});
+test('duplicate or malformed ids cannot mask drift',()=>{
+ const dup=structuredClone(remaining);dup.rows.push({...dup.rows[0]});
+ const r1=remainingLedgerDiff(ledger,dup);
+ assert.equal(r1.consistent,false);
+ assert.ok(r1.issues.some(i=>i.startsWith('remaining-row-duplicate-id:')));
+ const badRow=structuredClone(remaining);badRow.rows.push({});
+ assert.equal(remainingLedgerDiff(ledger,badRow).consistent,false);
+ const dupLed=structuredClone(ledger);
+ dupLed.items[0].acceptanceConditions.push({...dupLed.items[0].acceptanceConditions[0]});
+ const r2=remainingLedgerDiff(dupLed,remaining);
+ assert.equal(r2.consistent,false);
+ assert.ok(r2.issues.some(i=>i.startsWith('ledger-condition-duplicate-id:')));
+ const noVer=structuredClone(ledger);
+ delete noVer.items[0].acceptanceConditions[0].verification;
+ assert.equal(remainingLedgerDiff(noVer,remaining).consistent,false);
+});
+test('all-accepted non-empty ledger with empty remaining is consistent',()=>{
+ const done={items:[{acceptanceConditions:[{id:'01.a',verification:'已验收'}]}]};
+ const r=remainingLedgerDiff(done,{rows:[]});
+ assert.equal(r.consistent,true,JSON.stringify(r));
+ assert.equal(r.totalConditions,1);assert.deepEqual(r.issues,[]);
+});
