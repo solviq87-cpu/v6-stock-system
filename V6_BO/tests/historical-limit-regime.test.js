@@ -8,16 +8,17 @@ test('36.h dated board/ST regime replaces fixed percentage when caller did not d
  assert.equal(limitPct({market:'chinext',isST:true},'2020-08-21'),5);
  assert.equal(limitPct({market:'chinext',isST:true},'2020-08-24'),20);
  assert.equal(limitPct({market:'chinext',isST:false},'2019-01-02'),10);
- // Main board risk-warning: 5% before 2026-07-06, 10% after
+ // Main board ST stays 5% per existing caller contract; 2026 research
+ // rate-table segment is not substituted pending A certification.
  assert.equal(limitPct({market:'main',isST:true},'2026-07-03'),5);
- assert.equal(limitPct({market:'main',isST:true},'2026-07-06'),10);
+ assert.equal(limitPct({market:'main',isST:true},'2026-07-06'),5);
  // BSE did not exist before 2021-11-15: unknown rejects, never guesses
  assert.equal(limitPct({market:'bse'},'2021-11-12'),null);
  assert.equal(limitPct({market:'bse'},'2021-11-15'),30);
  assert.equal(limitPct({market:'star',isST:true},'2024-01-02'),20);
  // Code-derived board agrees with market-derived board
  assert.equal(limitPct({code:'300001',isST:true},'2020-08-21'),5);
- assert.equal(limitPct({code:'600001',isST:true},'2026-07-06'),10);
+ assert.equal(limitPct({code:'600001',isST:true},'2026-07-06'),5);
 });
 
 test('36.h explicit caller limitPct/boundary still wins; legacy undated calls unchanged',()=>{

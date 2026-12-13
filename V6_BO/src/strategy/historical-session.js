@@ -3,8 +3,10 @@
 // DTL 36.h: explicit caller limit percentage/boundary always wins. When the
 // caller did not declare one, derive the rate from the dated board/ST regime
 // table (a-share-price-limit) instead of a fixed board percentage, so e.g.
-// ChiNext ST before 2020-08-24 is 5% and main-board risk-warning after
-// 2026-07-06 is 10%. Unknown board/date regime rejects (null), never guesses.
+// ChiNext ST before 2020-08-24 is 5%. The 2026 main-board risk-warning
+// segment of the research rate table is NOT substituted here: the existing
+// caller contract (phase4 B02) keeps main-board ST at 5% until A certifies
+// the 2026 revision. Unknown board/date regime rejects (null).
 // Legacy calls without a date keep the original fixed-percentage behaviour.
 const {roundToTickCents,minimumChangeApplies,boardOf,rateBpForBoard}=require('../core/a-share-price-limit');
 const {assertUnadjustedExecutionPriceBasis}=require('../core/historical-execution-price-basis');
@@ -27,6 +29,7 @@ function limitPct(stock, asOf) {
     const board = boardOf(stock.code === undefined ? stock.symbol : stock.code) ||
       (Object.hasOwn(marketBoards, stock.market) ? marketBoards[stock.market] : null);
     if (!board) return null;
+    if ((board === 'sh-main' || board === 'sz-main') && stock.isST === true) return 5;
     const rate = rateBpForBoard(board, {st: stock.isST === true, asOf});
     return rate.status === 'ok' ? rate.rateBp / 100 : null;
   }
