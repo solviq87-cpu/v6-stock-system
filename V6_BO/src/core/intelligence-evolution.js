@@ -265,10 +265,19 @@ async function buildEvolutionReport({archive={},events=[],code,asOf=Date.now(),c
   e.data.stage4InputsFingerprint===stage4Inputs.fingerprint&&
   e.data.stage4ValidationInputsFingerprint===validationInputs.fingerprint&&
   e.data.modelInputsFingerprint===modelInputsFingerprint&&e.data.implementationFingerprint===implementationFingerprint&&e.data.horizon===(options.horizon||5));
- const statistics=await require('./evolution-research-statistics').buildEvolutionStatistics({archive:visible,events:visibleEvents,
-  asOf,history:originalHistory,trialInputs,options:{...options,...(diagnostic?{diagnostics:diagnostic.data.result}:{})}});
+ const statisticsModule=require('./evolution-research-statistics');
+ const statisticalRows=options.rows||statisticsModule.workspaceStatisticalRows(visibleEvents,{asOf,...options});
+ const statistics=await statisticsModule.buildEvolutionStatistics({archive:visible,events:visibleEvents,
+  asOf,history:originalHistory,trialInputs,options:{...options,rows:statisticalRows,...(diagnostic?{diagnostics:diagnostic.data.result}:{})}});
  if(trialInputs)statistics.overfitting.archive={status:trialInputs.status,source:trialInputs.source||null,reason:trialInputs.reason||null,
   archiveCount:trialInputs.archiveCount??0,limitations:trialInputs.limitations||[]};
+ // DTL: same evaluation function stratified four ways on the identical rows,
+ // and the original competition rank fails closed until independently
+ // verified. Descriptive metrics are preserved; nothing auto-promotes.
+ const stratifiedModule=require('./evolution-stratified-evaluation');
+ statistics.stratified=stratifiedModule.stratifiedEvaluation(statisticalRows,
+  {asOf,horizon:options.horizon||5,verifications:options.verifications||[]});
+ statistics.competition=stratifiedModule.gateCompetitionRanking(statistics.competition,options.verifications||[],asOf);
  const workflow=await require('./evolution-workflow').buildEvolutionWorkflow({archive:visible,events:visibleEvents,asOf,code,ledger,calendar});
  if(preferences)workflow.preferences=preferences;
  const {observations,similarCases}=await import('./shortline/backtest.mjs');
