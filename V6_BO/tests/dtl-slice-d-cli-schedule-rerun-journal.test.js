@@ -85,7 +85,7 @@ test('consumer map covers every catalog key with registration gaps visible',()=>
  assert.equal(map.acceptanceClaimed,false);assert.equal(map.canTrade,false);
 });
 
-test('journal persists plan+sealed result; restart replay dispatches nothing',async t=>{
+test('journal persists plan+sealed result; failed keys retry, sealed success replays',async t=>{
  const journalDir=path.join(tmp(t,'dtl-slice-d-journal-'),'journal');
  let calls=[];
  const consumers={'fund-flow-receipt':({key})=>{calls.push(key);
@@ -114,14 +114,30 @@ test('journal persists plan+sealed result; restart replay dispatches nothing',as
   'completed');
  assert.equal(resultRec.results.find(
   r=>r.key==='liquidity-original-receipt').error,'consumer boom');
- // Restart idempotency: same plan replays stored evidence, zero dispatch.
+ // Restart retry (2026-12-14 schedule wiring): a sealed
+ // completed-with-failures result retries only the failed key on the next
+ // scheduled run; the completed consumer is never dispatched twice.
  calls=[];
  const again=await executeDtlIncrementalRerun({previous:waiting(),
   current:ready(),admission,consumers,journalDir,now:asOf+1000});
- assert.equal(again.status,'already-executed');
- assert.equal(again.actualDispatch,false);
- assert.equal(again.priorStatus,'completed-with-failures');
- assert.equal(again.results.length,2);
+ assert.equal(again.status,'completed-with-failures');
+ assert.equal(again.attempt,2);
+ assert.deepEqual(again.retriedKeys,['liquidity-original-receipt']);
+ assert.deepEqual(calls,['liq']);
+ // Once a retry completes, the sealed success replays with zero dispatch.
+ const fixed={'fund-flow-receipt':consumers['fund-flow-receipt'],
+  'liquidity-original-receipt':()=>{calls.push('liq-fixed');
+   return{status:'consumed'};}};
+ const healed=await executeDtlIncrementalRerun({previous:waiting(),
+  current:ready(),admission,consumers:fixed,journalDir,now:asOf+2000});
+ assert.equal(healed.status,'completed');
+ assert.equal(healed.attempt,3);
+ calls=[];
+ const replay=await executeDtlIncrementalRerun({previous:waiting(),
+  current:ready(),admission,consumers:fixed,journalDir,now:asOf+3000});
+ assert.equal(replay.status,'already-executed');
+ assert.equal(replay.actualDispatch,false);
+ assert.equal(replay.priorStatus,'completed');
  assert.deepEqual(calls,[]);
 });
 

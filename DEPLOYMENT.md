@@ -1,3 +1,5 @@
+> 2026-12-14 DTL补跑调度真接线（模板未部署）：原定时入口`factor-research-agent once --apply`经私有配置可选`dtlRerun`段接计划→journal落痕→分发→封存结果→复验据→推进状态闭环（`V6_BO/src/core/dtl-rerun-schedule.js`）；失败/缺消费者不推进状态、下一轮只重试未完成key、已完成key同计划不重分发、attempt落痕与中断失败关闭；证据缺失只阻断补跑并在事件/status心跳真呈现`dtlRerunStatus`/`dtlActualDispatch`。消费者注册表`DTL_RERUN_CONSUMERS`当前为空，待DAT/C/QS原消费者代码注册后才真分发，注册前不冒充已运行；调度模板仍未部署、部署归主Codex、不用GitHub Actions跑私有配置。验收不变43/80、357/452；零费用、API零运行依赖、不改正式策略/权重/阈值/权限/生产。
+
 > 2026-12-14 DTL切片D（未部署）：factor status只读CLI心跳入口（`factor-research-agent.js status <私有配置>`，零写入、拒绝--apply、阻断/失败退出码2，npm `research:agent:status`）；调度模板入仓`V6_BO/deploy/dtl-research/`（systemd service/timer+cron示例，明确未部署、部署归主Codex，不冒充已运行）；`executeDtlIncrementalRerun`新增计划/结果journal落痕、消费者注册映射`dtlRerunConsumerMap`、成功/失败证据封存与重启幂等（已封存不重分发、中途崩溃失败关闭）。当前无生产调用方传`dtlRerun`证据/消费者，自动补跑未宣称生产运行，待DAT/C/QS接线。验收不变43/80、357/452；零费用、API零运行依赖、不改正式策略/权限/生产。
 
 > 2026-12-13 最新用户指令：本线程仅安全收口#1066并交Muse，完成后停止新增研发，不操作生产。正式基线42/349、候选42/356；最终准确合并与完整CI以#168实际回执为准。见[Muse完整交接](V6_BO/docs/validation/digital-twin-20261211/MUSE_HANDOFF_20261213.md)，原80/452、全部失败与余96原条件保持。此前“继续/暂停/未运行准备”等段为历史截点，不代现行授权或已完成实验状态。
