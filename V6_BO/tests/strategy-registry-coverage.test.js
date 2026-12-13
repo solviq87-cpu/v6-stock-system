@@ -156,3 +156,39 @@ test('identity conflicts are rejected before archiving, never silently dropped o
  Object.values(native.subStrategyCoverage.byIdentity)[0].pass++;
  assert.throws(()=>projectStrategyRegistryEvidence(native),/身份冲突/);
 });
+
+test('GPT evaluator exception emits unknown sub-strategy rows; consumers do not throw',()=>{
+ // Inject the failure at the engine boundary: the runner destructures
+ // evaluateMultiStrategy at load, so stub then re-require the runner.
+ const enginePath=require.resolve('../src/core/multi-strategy-engine');
+ const runnerPath=require.resolve('../src/core/native-strategy-daily-runner');
+ const engine=require(enginePath),original=engine.evaluateMultiStrategy;
+ engine.evaluateMultiStrategy=()=>{throw Error('injected GPT failure');};
+ delete require.cache[runnerPath];
+ try{
+  const {runNativeDaily:run}=require(runnerPath);
+  const dates=Array.from({length:40},(_,i)=>new Date(Date.UTC(2025,0,1+i)).toISOString().slice(0,10));
+  const history={source:'fixture',asOf:dates.at(-1),splitDay:32,stocks:[{code:'000001',bars:dates.map(date=>({date,open:10,high:11,low:9,close:10,volume:10000}))}]};
+  const fields=[...new Set(pack.strategies.flatMap(s=>s.rules.map(r=>r.field)))];
+  const gptSnapshot=Object.fromEntries(fields.map(f=>[f,f==='riskScore'?10:90]));
+  const market={breadthScore:80,indexTrendScore:80,marketVolumeScore:80,riskScore:10,volatilityScore:20,sentimentScore:80};
+  const snapshots={[`000001/${dates[39]}`]:{symbol:'000001',observedThrough:dates[39],gptSnapshotObservedThrough:dates[39],marketObservedThrough:dates[39],gptSnapshot,market}};
+  const r=run(history,{splitDay:32,snapshots});
+  const cell=r.details[39].results.gpt;
+  assert.equal(cell.verdict,'unknown');assert.match(cell.reason,/GPT评估异常: injected GPT failure/);
+  // Same unknown rows as the missing-snapshot branch, counted in coverage.
+  assert.deepEqual(cell.subStrategies,r.details[0].results.gpt.subStrategies);
+  assert.equal(cell.subStrategies.length,pack.strategies.length);
+  assert.ok(cell.subStrategies.every(s=>s.verdict==='unknown'&&s.score===null&&s.adjusted===null));
+  for(const slot of Object.values(r.subStrategyCoverage.byIdentity)){
+   assert.equal(slot.unknown,40);assert.equal(slot.evaluated,0);
+  }
+  // The shared projection behind unified/workbench/adaptive/causal consumers.
+  const evidence=projectStrategyRegistryEvidence(r);
+  assert.equal(evidence.subStrategyRowCount,40*pack.strategies.length);
+  assert.ok(strategyRegistryEvidenceConsistent(evidence,r.details));
+ }finally{
+  engine.evaluateMultiStrategy=original;
+  delete require.cache[runnerPath];
+ }
+});

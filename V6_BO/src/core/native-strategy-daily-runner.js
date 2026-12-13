@@ -13,6 +13,10 @@ const {evaluatePythonEvidence}=require('./python-three-round-evidence');
 const {projectFourteenEvidence}=require('./native-fourteen-evidence');
 const {buildStrategyRegistry,summarizeSubStrategyCoverage,gptSubStrategies}=require('./strategy-registry-coverage');
 const fingerprint=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+// One unknown-row shape for every non-evaluated GPT cell (missing snapshot,
+// incomplete snapshot, evaluator exception) so coverage denominators and
+// consumer projections never depend on which branch produced the cell.
+const unknownGptSubStrategies=()=>gptSubStrategies().map(x=>({name:x.name,family:x.family,strategyId:x.strategyId,identity:x.identity,verdict:'unknown',score:null,adjusted:null,configurationValid:true}));
 const own=(x,k)=>x!=null&&Object.prototype.hasOwnProperty.call(x,k);
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const score=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=100;
@@ -240,9 +244,15 @@ function runNativeDaily(history,{snapshots={},pythonEvidence={},splitDay,generat
       const subStrategies=(r.strategies||[]).map(x=>({name:x.name,family:x.family,strategyId:x.strategyId??null,identity:x.strategyIdentity,verdict:x.configurationValid===false?'unknown':x.pass?'pass':'fail',score:x.score,adjusted:x.adjusted,configurationValid:x.configurationValid!==false}));
       for(const sub of subStrategies)subStrategyRows.push(sub);
       results.gpt={verdict:r.pass?'pass':'fail',score:r.finalScore,regime:r.regime?.regime||null,subStrategies};
-     }catch(err){results.gpt={verdict:'unknown',reason:'GPT评估异常: '+err.message};}
-    }else{results.gpt={verdict:'unknown',reason:'缺少完整有效的同日GPT因子或六项市场环境快照',subStrategies:gptSubStrategies().map(x=>({name:x.name,family:x.family,strategyId:x.strategyId,identity:x.identity,verdict:'unknown',score:null,adjusted:null,configurationValid:true}))};for(const sub of results.gpt.subStrategies)subStrategyRows.push(sub);}
-   }else{results.gpt={verdict:'unknown',reason:'没有同日GPT因子快照',subStrategies:gptSubStrategies().map(x=>({name:x.name,family:x.family,strategyId:x.strategyId,identity:x.identity,verdict:'unknown',score:null,adjusted:null,configurationValid:true}))};for(const sub of results.gpt.subStrategies)subStrategyRows.push(sub);}
+     }catch(err){
+      // Evaluator exception is an unknown cell, not a missing one: emit the
+      // same unknown sub-strategy rows as the no-snapshot branches, or every
+      // registry-evidence consumer rejects the whole bundle on this cell.
+      results.gpt={verdict:'unknown',reason:'GPT评估异常: '+err.message,subStrategies:unknownGptSubStrategies()};
+      for(const sub of results.gpt.subStrategies)subStrategyRows.push(sub);
+     }
+    }else{results.gpt={verdict:'unknown',reason:'缺少完整有效的同日GPT因子或六项市场环境快照',subStrategies:unknownGptSubStrategies()};for(const sub of results.gpt.subStrategies)subStrategyRows.push(sub);}
+   }else{results.gpt={verdict:'unknown',reason:'没有同日GPT因子快照',subStrategies:unknownGptSubStrategies()};for(const sub of results.gpt.subStrategies)subStrategyRows.push(sub);}
    // Python has a separate runtime and three-round provenance requirement; do not fake it.
    const py=pythonEvidence[key];
    const pythonVisible=visibleInput(py,{date,symbol,allowSynthetic})&&legacyReceiptTimesVisible(py,date)&&
