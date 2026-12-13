@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "mode": "static-identity-only-not-browser-or-tests",
+  "originalRegistryBytes": 589600,
+  "originalRegistrySha256": "1a04061a6275cb6b2b8aca750c47a3ddb3d932e0c9d06fb7054622b963fb0968",
+  "currentRegistryBytes": 697113,
+  "currentRegistrySha256": "3368dbe55a5dbb12526d6cc69d475b458acf1ead055a13501eadd163316630a4",
+  "originalNineObjectsAndBodiesUnchanged": true,
+  "originalLiteralPrefixUnchanged": true,
+  "publishedBodiesContainInActualCommit": "fd21ea636960dcdfa6785d05e8f0df407bec5c9e",
+  "primaryCalculationSourceHead": "9bfa4a7df4944f4e552829f50cd619dda2b8c9f9",
+  "newIds": [
+    "DTL80-volume-reference-600276-20261213",
+    "DTL80-volume-reference-600519-20261213",
+    "DTL80-volume-reference-601012-20261213"
+  ],
+  "records": 12,
+  "contractFields": 360,
+  "newMarketOrPredicateOrLabelCalculations": 0,
+  "browserOrUnitTestsRunByThisIdentityWrite": 0,
+  "isolatedVolumeStudyNotRegistered": [
+    "600050"
+  ],
+  "globalOriginalAndCorrectedExitPreserved": 1,
+  "globalIndependentDifferencesPreserved": 1,
+  "globalIndependentComparisons": 22724,
+  "sourcePurposeAndCertificationUnchanged": true,
+  "writerSha256": "e442c8e16f202828dce1b575bbd57f0f00a9ba1452ad75280a4dc5460e6d719d"
+}

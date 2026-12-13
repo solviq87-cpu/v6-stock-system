@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "classification": "verification-only-correction-not-primary-rerun",
+  "runId": "dtl48-volume-reference-verification-corrected-once-20261213",
+  "planSha256": "05b24a0e91f090e978ad940e582ede6c316464d93a88efa90a6e58db43d17f74",
+  "actualExecutionHead": "0c8e2381707de22158aee759d08d1f8a866870fe",
+  "originalSourceHead": "9bfa4a7df4944f4e552829f50cd619dda2b8c9f9",
+  "originalPlanSha256": "6f026c3d439ef20a163e3dc94906685376d60d39704f7694ccdb18cc332b1622",
+  "originalPrimaryResultSha256": "b17c9fa59f4313bfb67c94c2b3b020ddcfe4245bd0db9ec2edc266f1b3e4e8e2",
+  "originalFailedGroupReceiptSha256": "104632fcc332053c3c92d4f18c4cc5e92d79df65d44062b9913587bf5452c584",
+  "businessExit": 1,
+  "effectiveExit": 1,
+  "error": null,
+  "timeout": false,
+  "wholeSeconds": 0.6198548100073822,
+  "sourceChanges": [],
+  "originalChanges": [],
+  "attempts": 1,
+  "automaticRetries": 0,
+  "primaryRuns": 0,
+  "originalLauncherRuns": 0,
+  "baselineRuns": 0,
+  "newLabels": 0,
+  "marketRequests": 0,
+  "rusage": {
+    "maxRssKiB": 31828,
+    "userSeconds": 0.505992,
+    "systemSeconds": 0.052858999999999996
+  },
+  "rusageScope": "exited verifier child tree, not host peak or production SLA",
+  "files": [
+    {
+      "name": "READOUT.md",
+      "bytes": 10981,
+      "sha256": "5facbec75e77b7b077c1a7e1704cccfe82518a4e1ad676e88e2a3946c21b2460"
+    },
+    {
+      "name": "independent.json",
+      "bytes": 851,
+      "sha256": "d433c80d20e7efc9e3ae423dd35dc50465f199a6211fe94828b43586ef35fb13"
+    },
+    {
+      "name": "result.json",
+      "bytes": 2513472,
+      "sha256": "b17c9fa59f4313bfb67c94c2b3b020ddcfe4245bd0db9ec2edc266f1b3e4e8e2"
+    },
+    {
+      "name": "review.json",
+      "bytes": 526,
+      "sha256": "52958b6a5a869a43d1842c895534839edda73d9f3afd017cd7e99e5726be7fdc"
+    },
+    {
+      "name": "stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "stdout.raw",
+      "bytes": 76,
+      "sha256": "9c8d01748593556387e13d37a55523ee54584aaa862ca684216ac489c0e137aa"
+    },
+    {
+      "name": "verification-only-plan.json",
+      "bytes": 3487,
+      "sha256": "05b24a0e91f090e978ad940e582ede6c316464d93a88efa90a6e58db43d17f74"
+    }
+  ]
+}
