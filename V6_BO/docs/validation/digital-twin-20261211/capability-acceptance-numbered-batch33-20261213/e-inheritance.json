@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "artifactKind": "read-only-inheritance-draft-not-registration",
+  "preparedAtUtc": "2026-12-13T07:20:17.848049+00:00",
+  "purpose": "原E24只读核查中10.b与18.b的原有效执行证据引用；候选待root独审后统一登记。",
+  "notExecutable": true,
+  "canonicalEdited": false,
+  "newTests": 0,
+  "newBusinessRuns": 0,
+  "newMarketOrIndicatorStatistics": 0,
+  "newCollectors": 0,
+  "newSourceOrLogCopies": 0,
+  "originalSourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+  "comparisonCommit": "a72cf70d8bc1a2d16e3a74b15e70b80aa5cabce1",
+  "selectedSourceFileCount": 10,
+  "completeDependencyClosureClaimed": false,
+  "ci": {
+    "runId": "48746821447",
+    "jobId": "149852928363",
+    "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+    "retainedArtifactPath": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+    "retainedArtifactKind": "exact-passed-lines-extract-not-full-raw-ci-log",
+    "artifactGitCommit": "a72cf70d8bc1a2d16e3a74b15e70b80aa5cabce1",
+    "artifactGitBlob": "85d7caa97821ee8cfc77a7d4f51a587d35a4705c",
+    "gzipBytes": 467377,
+    "gzipSha256": "4b12b70a4e1c35205d7153e7b27c6e0ca61a8923834b53a283fe51cb904023a2",
+    "decodedBytes": 1436961,
+    "decodedSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13",
+    "sameBytesAsFixedA72": true,
+    "newCiRuns": 0
+  },
+  "selectedSources": [
+    {
+      "path": "V6_BO/tests/observed-market-regime.test.js",
+      "bytes": 1817,
+      "sha256": "9a5635fe984e49634c5b2450af4cc8ba9c61d18c5a33bc0667faaa7242631adc",
+      "gitBlobAtE10": "f74da6164af68151ab22b55c80a0b56d3c08dc6a",
+      "gitBlobAtA72": "f74da6164af68151ab22b55c80a0b56d3c08dc6a",
+      "sameBytesE10ToA72": true
+    },
+    {
+      "path": "V6_BO/tests/recent-market-structure.test.js",
+      "bytes": 2195,
+      "sha256": "46142ce467a42ee4fc4b9c6e7ca34f6fdac2de124884a8f926f8e3c1276e1981",
+      "gitBlobAtE10": "8306dade2e946f45ac42558660806daaf14beb9c",
+      "gitBlobAtA72": "8306dade2e946f45ac42558660806daaf14beb9c",
+      "sameBytesE10ToA72": true
+    },
+    {
+      "path": "V6_BO/tests/fayo-r-market-research-clock.test.js",
+      "bytes": 6829,
+      "sha256": "653eeccd88884ebb22d8a09407b95d22459b9b8dc76338d126a3696ecfc0877a",
+      "gitBlobAtE10": "6949a57956a14b3c697d1f76117d7ec8cd4e6950",
+      "gitBlobAtA72": "6949a57956a14b3c697d1f76117d7ec8cd4e6950",
+      "sameBytesE10ToA72": true
+    },
+    {
+      "path": "V6_BO/src/core/observed-market-regime.js",
+      "bytes": 2410,
+      "sha256": "77072eea030c8751a7e21a8c229b7d577aecee981bdd1fa8c7ad16e7beabdcb2",
+      "gitBlobAtE10": "cfc3c38b65603e7f1ff8d6d55289519aabb811cc",
+      "gitBlobAtA72": "cfc3c38b65603e7f1ff8d6d55289519aabb811cc",
+      "sameBytesE10ToA72": true
+    },
+    {
+      "path": "V6_BO/src/core/market-breadth.js",
+      "bytes": 12401,
+      "sha256": "4709b8a7cd217728dc1d2649c975d879996224802c004dbbef2b73dc8144130b",
+      "gitBlobAtE10": "fe01ede25150973ccf853f2b19fc81486e43e7e8",
+      "gitBlobAtA72": "fe01ede25150973ccf853f2b19fc81486e43e7e8",
+      "sameBytesE10ToA72": true
+    },
+    {
+      "path": "V6_BO/src/core/live-market-research.js",
+      "bytes": 5509,
+      "sha256": "0d4c62fca33600998d70ef86f639ea452ac788f931beac4292740fc3513deb28",
+      "gitBlobAtE10": "ce5035e65bc0ba1feb9e9aeaa76e234b1d94907c",
+      "gitBlobAtA72": "ce5035e65bc0ba1feb9e9aeaa76e234b1d94907c",
+      "sameBytesE10ToA72": true
+    },
+    {
+      "path": "V6_BO/tests/risk-alert-lifecycle.test.js",
+      "bytes": 23378,
+      "sha256": "fdd2d92d89d8ea3222c9028e40eb080fa1dbd74359d30b6f586290b86d5b38a2",
+      "gitBlobAtE10": "e43d412f9d89df6228f141a386040ca0b53d7847",
+      "gitBlobAtA72": "e43d412f9d89df6228f141a386040ca0b53d7847",
+      "sameBytesE10ToA72": true
+    },
+    {
+      "path": "V6_BO/src/core/risk-alert-lifecycle.js",
+      "bytes": 42611,
+      "sha256": "6c84dd528c065f1508981afa518483bc1c835530c2ac4a412cdeb120d298e0e9",
+      "gitBlobAtE10": "0fba66595cbfb2f0eb4701c6d7e53068b9b015b3",
+      "gitBlobAtA72": "0fba66595cbfb2f0eb4701c6d7e53068b9b015b3",
+      "sameBytesE10ToA72": true
+    },
+    {
+      "path": "V6_BO/tests/repair-pattern-research.test.js",
+      "bytes": 42370,
+      "sha256": "e68caaa73c5d8ba07438797187a65802321eb27992a731324bb19fd91c971ea7",
+      "gitBlobAtE10": "99dd74d4b3de034ed70c36e680e4f1c3f83f7c7d",
+      "gitBlobAtA72": "99dd74d4b3de034ed70c36e680e4f1c3f83f7c7d",
+      "sameBytesE10ToA72": true
+    },
+    {
+      "path": "V6_BO/src/strategy/repair-pattern-research.js",
+      "bytes": 50351,
+      "sha256": "2d1e310bf7df24881e9dc64749016c26eb160dd511f31d4a5d3fcf9d48eea6ff",
+      "gitBlobAtE10": "bf7d11cbd6f25a572bacb428a8ec4a456449bed4",
+      "gitBlobAtA72": "bf7d11cbd6f25a572bacb428a8ec4a456449bed4",
+      "sameBytesE10ToA72": true
+    }
+  ],
+  "conditions": [
+    {
+      "id": "10.b",
+      "originalRequirement": "用广度与结构佐证，不以单一指数判市场健康",
+      "recommendation": "支持按自身原句有限继承；待root审查登记",
+      "method": "原classifyObservedMarket与researchLiveMarket联合采用可用广度、独立日期分数及中位数/均值/成交集中度；覆盖不足保unknown。",
+      "evidence": [
+        {
+          "ciTestNumber": 8993,
+          "retainedDecodedLineNumber": 8993,
+          "exactPassedLine": "ok 8993 - classifies sourced observed breadth with independently dated scores",
+          "testName": "classifies sourced observed breadth with independently dated scores",
+          "testPath": "V6_BO/tests/observed-market-regime.test.js",
+          "testDeclarationLineAtE10AndA72": 8,
+          "executedAssertionScope": "真实classifyObservedMarket：4股人工快照广度50，独立同日分数，usable=true，来源保留且趋势研究权重大于0。"
+        },
+        {
+          "ciTestNumber": 8994,
+          "retainedDecodedLineNumber": 8994,
+          "exactPassedLine": "ok 8994 - insufficient coverage blocks regime and weights",
+          "testName": "insufficient coverage blocks regime and weights",
+          "testPath": "V6_BO/tests/observed-market-regime.test.js",
+          "testDeclarationLineAtE10AndA72": 12,
+          "executedAssertionScope": "4条相对universeSize20覆盖不足，usable=false，regime与weights为null。"
+        },
+        {
+          "ciTestNumber": 8995,
+          "retainedDecodedLineNumber": 8995,
+          "exactPassedLine": "ok 8995 - missing scores do not silently default to neutral",
+          "testName": "missing scores do not silently default to neutral",
+          "testPath": "V6_BO/tests/observed-market-regime.test.js",
+          "testDeclarationLineAtE10AndA72": 15,
+          "executedAssertionScope": "缺riskScore时拒绝，不默认为中性。"
+        },
+        {
+          "ciTestNumber": 8996,
+          "retainedDecodedLineNumber": 8996,
+          "exactPassedLine": "ok 8996 - rejects score source or trading-date mismatch",
+          "testName": "rejects score source or trading-date mismatch",
+          "testPath": "V6_BO/tests/observed-market-regime.test.js",
+          "testDeclarationLineAtE10AndA72": 19,
+          "executedAssertionScope": "score来源或交易日错配拒绝。"
+        },
+        {
+          "ciTestNumber": 8997,
+          "retainedDecodedLineNumber": 8997,
+          "exactPassedLine": "ok 8997 - rejects out-of-range score rather than clipping it silently",
+          "testName": "rejects out-of-range score rather than clipping it silently",
+          "testPath": "V6_BO/tests/observed-market-regime.test.js",
+          "testDeclarationLineAtE10AndA72": 23,
+          "executedAssertionScope": "indexTrendScore110拒绝而非静默截断。"
+        },
+        {
+          "ciTestNumber": 5730,
+          "retainedDecodedLineNumber": 5730,
+          "exactPassedLine": "ok 5730 - aligned declarations remain research only and preserve the qualified breadth calculation",
+          "testName": "aligned declarations remain research only and preserve the qualified breadth calculation",
+          "testPath": "V6_BO/tests/fayo-r-market-research-clock.test.js",
+          "testDeclarationLineAtE10AndA72": 74,
+          "executedAssertionScope": "对齐声明保原广度50与declared-aligned；certified=false、canTrade=false。"
+        },
+        {
+          "ciTestNumber": 11740,
+          "retainedDecodedLineNumber": 11740,
+          "exactPassedLine": "ok 11740 - same snapshot distinguishes median stock from equal-weight mean and turnover concentration",
+          "testName": "same snapshot distinguishes median stock from equal-weight mean and turnover concentration",
+          "testPath": "V6_BO/tests/recent-market-structure.test.js",
+          "testDeclarationLineAtE10AndA72": 17,
+          "executedAssertionScope": "researchLiveMarket同一人工4股快照实际得到median=-0.5、equalWeightMean=1.25、upShare=0.25、turnoverHHI=0.54；observed=universe=4、canTrade=false。"
+        },
+        {
+          "ciTestNumber": 11741,
+          "retainedDecodedLineNumber": 11741,
+          "exactPassedLine": "ok 11741 - late, future, duplicated and suspended quotes cannot supply current breadth",
+          "testName": "late, future, duplicated and suspended quotes cannot supply current breadth",
+          "testPath": "V6_BO/tests/recent-market-structure.test.js",
+          "testDeclarationLineAtE10AndA72": 30,
+          "executedAssertionScope": "晚到、未来、重复、停牌输入不能供当前广度；observed0，median与HHI为null。"
+        },
+        {
+          "ciTestNumber": 11742,
+          "retainedDecodedLineNumber": 11742,
+          "exactPassedLine": "ok 11742 - missing amounts, a zero denominator and incomplete universe keep full-universe HHI unknown",
+          "testName": "missing amounts, a zero denominator and incomplete universe keep full-universe HHI unknown",
+          "testPath": "V6_BO/tests/recent-market-structure.test.js",
+          "testDeclarationLineAtE10AndA72": 44,
+          "executedAssertionScope": "缺成交额、零分母或全集不完整时HHI为null，不能制造完整结构结论。"
+        }
+      ],
+      "sourcePaths": [
+        "V6_BO/tests/observed-market-regime.test.js",
+        "V6_BO/tests/recent-market-structure.test.js",
+        "V6_BO/tests/fayo-r-market-research-clock.test.js",
+        "V6_BO/src/core/observed-market-regime.js",
+        "V6_BO/src/core/market-breadth.js",
+        "V6_BO/src/core/live-market-research.js"
+      ],
+      "proofLimits": [
+        "全部引用为明确人工有限fixture；source标签不认证供应商或许可。",
+        "原测试组独立执行，不冒同次历史全链。",
+        "不签10.a真实指数涨多数股跌、权重护盘或赚钱效应恶化；不认证近期全市场或现时状态。",
+        "研究权重输出不代表修改正式权重或授予交易/通知。"
+      ]
+    },
+    {
+      "id": "18.b",
+      "originalRequirement": "验证风险升级和原判断失效",
+      "recommendation": "支持按自身原句有限继承；待root审查登记",
+      "method": "原风险生命周期实际区分升级事件；原修复研究判断在冻结支撑破坏后失效并保存被替代的旧判断。",
+      "evidence": [
+        {
+          "ciTestNumber": 12994,
+          "retainedDecodedLineNumber": 12994,
+          "exactPassedLine": "ok 12994 - severity escalation is a distinct event, separates critical notices and bypasses ordinary cooldown",
+          "testName": "severity escalation is a distinct event, separates critical notices and bypasses ordinary cooldown",
+          "testPath": "V6_BO/tests/risk-alert-lifecycle.test.js",
+          "testDeclarationLineAtE10AndA72": 69,
+          "executedAssertionScope": "createRiskAlertLifecycle真实observe/reserve：warning后1000ms人工critical，events=[first-seen,escalated]，classification=critical，新事件可reserve；再warning/critical仍仅2events。无真实transport调用。"
+        },
+        {
+          "ciTestNumber": 12995,
+          "retainedDecodedLineNumber": 12995,
+          "exactPassedLine": "ok 12995 - explicit usable resolution closes the incident, missing and stale evidence cannot call it safe",
+          "testName": "explicit usable resolution closes the incident, missing and stale evidence cannot call it safe",
+          "testPath": "V6_BO/tests/risk-alert-lifecycle.test.js",
+          "testDeclarationLineAtE10AndA72": 79,
+          "executedAssertionScope": "resolved但stale只得unknown/resolvedAt=null；后续available证据才resolved，再开保firstSeenAt。"
+        },
+        {
+          "ciTestNumber": 12022,
+          "retainedDecodedLineNumber": 12022,
+          "exactPassedLine": "ok 12022 - false repair breaks the previous frozen level and retracts with old evidence intact",
+          "testName": "false repair breaks the previous frozen level and retracts with old evidence intact",
+          "testPath": "V6_BO/tests/repair-pattern-research.test.js",
+          "testDeclarationLineAtE10AndA72": 73,
+          "executedAssertionScope": "evaluateRepairPattern先confirmed，追加人工close12.75后weakening/lifecycle=invalidated，冻结invalidation不变，supersedes旧signal；真实reducer产生weakened并保旧confirmed与不变原state。"
+        },
+        {
+          "ciTestNumber": 12044,
+          "retainedDecodedLineNumber": 12044,
+          "exactPassedLine": "ok 12044 - failed evidence withdraws a prior candidate without deleting its original record",
+          "testName": "failed evidence withdraws a prior candidate without deleting its original record",
+          "testPath": "V6_BO/tests/repair-pattern-research.test.js",
+          "testDeclarationLineAtE10AndA72": 295,
+          "executedAssertionScope": "真实reducer将缺合格证据的原candidate withdrawn/lifecycle=invalidated，旧candidate事件和2条记录保留。"
+        },
+        {
+          "ciTestNumber": 12048,
+          "retainedDecodedLineNumber": 12048,
+          "exactPassedLine": "ok 12048 - same-day revised close cannot move the prior frozen invalidation level lower",
+          "testName": "same-day revised close cannot move the prior frozen invalidation level lower",
+          "testPath": "V6_BO/tests/repair-pattern-research.test.js",
+          "testDeclarationLineAtE10AndA72": 332,
+          "executedAssertionScope": "同日修订close12.75使prior weakened，signalDate与冻结invalidation不变，supersedes原signal；不下移旧失效线。"
+        }
+      ],
+      "sourcePaths": [
+        "V6_BO/tests/risk-alert-lifecycle.test.js",
+        "V6_BO/src/core/risk-alert-lifecycle.js",
+        "V6_BO/tests/repair-pattern-research.test.js",
+        "V6_BO/src/strategy/repair-pattern-research.js"
+      ],
+      "proofLimits": [
+        "风险severity是人工显式输入，未验证由天地板价格自动推导severity。",
+        "判断失效使用人工日线修复样本；不是实际天地板或历史当时系统判断。",
+        "两组件为不同原测试组，不能冒同一次价变→风险→通知全链。",
+        "reserve不是实际发送或接收；不签18.a极端日内反转，不认证盘中响应速度。",
+        "原日期fixture由测试自身构造，仅方法控制，不认证真实交易日历或来源。"
+      ]
+    }
+  ],
+  "unchangedBoundary": [
+    "原452句、原已签条件、原batch32原件与canonical均未编辑。",
+    "source相等仅指选定十文件，不声称整个依赖闭包或生产现场已验证。",
+    "本草稿只引用旧CI实际通过行，不伪造新stdout、市场收益、来源许可或正式部署。"
+  ]
+}

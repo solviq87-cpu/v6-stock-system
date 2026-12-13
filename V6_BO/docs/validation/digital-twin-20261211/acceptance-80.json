@@ -1261,6 +1261,57 @@
       "kind": "已完成两私有增量包保存事实/哈希与范围继承",
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch32-20261213/private-preservation-summary.json",
       "summary": "两包size/SHA/member及root已完成roundtrip/service/access/Page读回范围；不公开私引用，不重包或冒跨机恢复。"
+    },
+    {
+      "id": "E-NUMBERED33-10B",
+      "kind": "原10.b自身有限方法的既有准确CI继承",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch33-20261213/e-inheritance.json",
+      "summary": "原e10 CI8993–8997/5730/11740–11742实际classifyObservedMarket/researchLiveMarket用人工广度50、独立日期来源分数及中位数−0.5/等权均值1.25/upShare0.25/HHI0.54佐证；覆盖4/20不足则regime/weights=null，缺项/错日/缺额不造健康结论。仅有限方法与质量门禁，不附10.a真实行情前提；人工source不认证供应商/许可，研究权重非正式采用，独立原组不冒历史全链/近期全市。",
+      "testedVersion": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourceComparisonHead": "a72cf70d8bc1a2d16e3a74b15e70b80aa5cabce1"
+    },
+    {
+      "id": "E-NUMBERED33-18B",
+      "kind": "原18.b自身有限方法的既有准确CI继承",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch33-20261213/e-inheritance.json",
+      "summary": "原e10 CI12994/12995实际生命周期warning→critical产生escalated新事件可reserve，振荡不造第三事件、陈旧解决仍unknown；另12022/12044/12048实际修复判断在人工日线破坏冻结失效线后weakening/invalidated、supersedes旧signal并保旧记录/旧失效线。只签风险升级与原判断失效方法；severity为显式人工输入，两个独立原组非同次价变→风险→通知，reserve非发送/接收，不签18.a天地板自动研判/真实历史/盘中速度或交易日历认证。",
+      "testedVersion": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+      "sourceComparisonHead": "a72cf70d8bc1a2d16e3a74b15e70b80aa5cabce1"
+    },
+    {
+      "id": "E-NUMBERED33-23B",
+      "kind": "原23.b自身有限方法的既有准确CI继承",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch33-20261213/b-inheritance.json",
+      "summary": "原7517 CI精确行16224/16242/16356实际buildDeepResearchEvidence/新闻adapter在人工冻结archive形成固定1/5窗口、20/60保pending，保存事件firstKnownAt/recordedAt/revision、价格knownAt和基准receivedAt；首版与修订各保原回执，未来修订/结果不改旧asOf且输入不变。仅首次可知/后续反应记录与报告投影方法，不附23.a真实事件前提，不认证实际政策/公告历史、合法真实事件范围、市场影响/因果/成交或一次真实新闻journal全链长期归档。",
+      "testedVersion": "7517e5e107390b5f96440b87e6c2da0bc923d582",
+      "sourceComparisonHead": "a72cf70d8bc1a2d16e3a74b15e70b80aa5cabce1"
+    },
+    {
+      "id": "E-NUMBERED33-44B",
+      "kind": "原44.b自身有限方法的既有准确CI继承",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch33-20261213/b-inheritance.json",
+      "summary": "原7517精确CI行10815的L29真实evaluateMultiStrategy→candidateRationale→attachScreenResearchContexts保存5种含非top3策略评价：人工trendScore90不满足策略<30时not-passed，重复配置另标invalid-configuration，原selection/reviewPriority/risks不变。仅策略层规则未通过诊断及上下文投影；stock仍可被其它策略选中，不冒整股正式池排除、真实漏选上涨归因或收益，不附44.a研究前提/不闭整44。",
+      "testedVersion": "7517e5e107390b5f96440b87e6c2da0bc923d582",
+      "sourceComparisonHead": "a72cf70d8bc1a2d16e3a74b15e70b80aa5cabce1"
+    },
+    {
+      "id": "E-NUMBERED33-44C",
+      "kind": "原44.c自身有限方法的既有准确CI继承",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch33-20261213/b-inheritance.json",
+      "summary": "原7517精确CI行10815同一L29真实原consumer将unknownMetric缺失诊断为input-unavailable，与规则not-passed分离，保存counterEvidence；完整身份过界coverage保partial，负权重命中仍保原observedValue5。仅人工确定性fixture的缺输入诊断/研究上下文方法，不把缺失变fail/正常拒绝，不认证真实数据完整、真实漏选归因、失败交易或整44。",
+      "testedVersion": "7517e5e107390b5f96440b87e6c2da0bc923d582",
+      "sourceComparisonHead": "a72cf70d8bc1a2d16e3a74b15e70b80aa5cabce1"
+    },
+    {
+      "id": "E-DTL14-CHRONIC-PREPARATION",
+      "kind": "原14有限日线水下/回升/量关系未执行准备，非实验结果",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/README.md",
+      "summary": "4股既存500根，13组×5原标签及12月切片问题已冻结；工具4文件仅静态，0Node/原API/trace/统计/独验/禁网/测试，不签14.a/b。",
+      "sourceBase": "a72cf70d8bc1a2d16e3a74b15e70b80aa5cabce1",
+      "planSha256": "9bf0d7daa1bb3dd49ab7c73c91768644c77f534ad7772a100dffb1f70a004249",
+      "canTrain": false,
+      "canTrade": false,
+      "canNotify": false
     }
   ],
   "knownData": [
@@ -4309,8 +4360,8 @@
       "title": "指数与个股严重背离",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "复用原归档/return-distribution及既有中文展示合同的离线入口已实际运行；不改正式状态判定或策略",
-      "experimentStatus": "已完成同窗事后描述：2026-06-05至11-30的120共同日期/119邻接对，两指数相反18、两涨而600000跌32、两跌而股涨35；独立Fraction/Decimal复核差异0；仅单股与两指数，不完整验收本原条",
+      "engineeringStatus": "复用原归档/return-distribution及既有中文展示合同的离线入口已实际运行；不改正式状态判定或策略；第33批按原10.b自身方法有限继承，真实研究范围仍分列。",
+      "experimentStatus": "已完成同窗事后描述：2026-06-05至11-30的120共同日期/119邻接对，两指数相反18、两涨而600000跌32、两跌而股涨35；独立Fraction/Decimal复核差异0；仅单股与两指数，不完整验收本原条；仅继承准确旧CI人工控制，不新增本批运行，不把原方法当真实全市场/同次全链。",
       "dataStatus": {
         "status": "单股原档及指数派生context可用；本条全范围未齐",
         "scope": "600000原响应核hash，沪深指数derived-context-not-raw-revalidated；保留11-30真实收件时间，不含12月",
@@ -4332,19 +4383,30 @@
         "V6_BO/docs/validation/digital-twin-20261211/index-divergence-independent.json",
         "V6_BO/docs/validation/digital-twin-20261211/index-divergence-run-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/index-divergence.cjs",
-        "V6_BO/docs/validation/digital-twin-20261211/index-divergence-verify.py"
+        "V6_BO/docs/validation/digital-twin-20261211/index-divergence-verify.py",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch33-20261213/e-inheritance.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch33-20261213/README.md",
+        "V6_BO/tests/observed-market-regime.test.js",
+        "V6_BO/tests/recent-market-structure.test.js",
+        "V6_BO/tests/fayo-r-market-research-clock.test.js",
+        "V6_BO/src/core/market-breadth.js",
+        "V6_BO/src/core/live-market-research.js",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch33-20261213/audit.json"
       ],
       "evidence": [
         "E-DATA",
         "E-INDEX-REPORT",
         "E-INDEX-RESULT",
         "E-INDEX-INDEPENDENT",
-        "E-INDEX-RUN"
+        "E-INDEX-RUN",
+        "E-NUMBERED33-10B"
       ],
       "knownLimits": [
         "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。",
         "单股方向与指数背离不能外推多数股票下跌、权重护盘、赚钱效应恶化或大小盘风格分化；不是牛熊/退潮等状态标签。",
-        "指数数据仅派生context，独立算术复核不认证原始事实；首次可知时间在11-30，不能回填为每个历史决策当时已知。无12月观测，价格变化不是可成交收益。"
+        "指数数据仅派生context，独立算术复核不认证原始事实；首次可知时间在11-30，不能回填为每个历史决策当时已知。无12月观测，价格变化不是可成交收益。",
+        "原e10 CI8993–8997/5730/11740–11742实际classifyObservedMarket/researchLiveMarket用人工广度50、独立日期来源分数及中位数−0.5/等权均值1.25/upShare0.25/HHI0.54佐证；覆盖4/20不足则regime/weights=null，缺项/错日/缺额不造健康结论。仅有限方法与质量门禁，不附10.a真实行情前提；人工source不认证供应商/许可，研究权重非正式采用，独立原组不冒历史全链/近期全市。"
       ],
       "nextExecutable": "直接复用119对方向格与源边界；继续定位合法市场广度/权重/更多证券及独立时期，才能研究多数股票下跌和权重护盘，不能用单股替代广度。",
       "acceptanceConditions": [
@@ -4363,14 +4425,11 @@
         {
           "id": "10.b",
           "requirement": "用广度与结构佐证，不以单一指数判市场健康",
-          "verification": "局部证据已实证；整条件未验收",
+          "verification": "已验收",
           "evidence": [
-            "E-INDEX-REPORT",
-            "E-INDEX-RESULT",
-            "E-INDEX-INDEPENDENT",
-            "E-INDEX-RUN"
+            "E-NUMBERED33-10B"
           ],
-          "proofLimit": "仅两指数与600000单股同窗反向计数；无多数股/广度/护盘证据，不完整满足原10。"
+          "proofLimit": "原e10 CI8993–8997/5730/11740–11742实际classifyObservedMarket/researchLiveMarket用人工广度50、独立日期来源分数及中位数−0.5/等权均值1.25/upShare0.25/HHI0.54佐证；覆盖4/20不足则regime/weights=null，缺项/错日/缺额不造健康结论。仅有限方法与质量门禁，不附10.a真实行情前提；人工source不认证供应商/许可，研究权重非正式采用，独立原组不冒历史全链/近期全市。"
         }
       ],
       "wholeItemAccepted": false
@@ -4605,8 +4664,8 @@
       "title": "连续阴跌与慢性风险",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "原策略/生命周期与前缀状态可消费，不需分钟",
-      "experimentStatus": "未做长期市场慢跌/反复推荐价值验证；37/38后批只从旧状态/旧600标签完成段首与连续50组，独立差异0，不是正式推荐/时效/长期阴跌实战；2026-12-13首次扩展600050/600276/600519/601012共2000根，原5形态/5个后H根提供观察标签已实际完成，9844标签/156超窗、独立算术0差异；不是全市场/历史当时决策/正式策略或可成交收益，原各未验条件不补签。",
+      "engineeringStatus": "原策略/生命周期与前缀状态可消费，不需分钟；原14新有限报价水下/回升/前20量观察工具静态准备完成，未执行且不代完整14条件。",
+      "experimentStatus": "未做长期市场慢跌/反复推荐价值验证；37/38后批只从旧状态/旧600标签完成段首与连续50组，独立差异0，不是正式推荐/时效/长期阴跌实战；2026-12-13首次扩展600050/600276/600519/601012共2000根，原5形态/5个后H根提供观察标签已实际完成，9844标签/156超窗、独立算术0差异；不是全市场/历史当时决策/正式策略或可成交收益，原各未验条件不补签。；新chronic-underwater四股13组×5H/12月切片仅预声明，Node/API/trace/统计/独验/禁网/测试运行均0。",
       "dataStatus": {
         "status": "已有局部证据；完整目标缺少更长跨环境多股窗口、正式连续推荐身份与风险排除",
         "scope": "d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
@@ -4650,7 +4709,11 @@
         "V6_BO/docs/validation/digital-twin-20261211/value-resume-20261213/600519-arithmetic.json",
         "V6_BO/docs/validation/digital-twin-20261211/value-resume-20261213/601012-result.json",
         "V6_BO/docs/validation/digital-twin-20261211/value-resume-20261213/601012-independent.json",
-        "V6_BO/docs/validation/digital-twin-20261211/value-resume-20261213/601012-arithmetic.json"
+        "V6_BO/docs/validation/digital-twin-20261211/value-resume-20261213/601012-arithmetic.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/consumer.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/independent.py",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/README.md"
       ],
       "evidence": [
         "E-DATA",
@@ -4659,12 +4722,14 @@
         "E-REPEATED-WINDOW",
         "E-REPEATED-WINDOW-RESULT",
         "E-REPEATED-WINDOW-INDEPENDENT",
-        "E-FOUR-NEW-DAILY-20261213"
+        "E-FOUR-NEW-DAILY-20261213",
+        "E-DTL14-CHRONIC-PREPARATION"
       ],
       "knownLimits": [
         "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。",
         "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。",
-        "原单股120日期/600五期标签仅复用；段首/连续50组为收件后未复权价变描述，非收益、独立样本、正式推荐或真实通知延迟。0/负值/窗口外标签保留，不认连续更有效。"
+        "原单股120日期/600五期标签仅复用；段首/连续50组为收件后未复权价变描述，非收益、独立样本、正式推荐或真实通知延迟。0/负值/窗口外标签保留，不认连续更有效。",
+        "不复权窗口锚水下仅报价路径，不等经济亏损/真实慢跌/策略退化；原14四工具是未运行准备资产，PIT/许可/公司行为/完整日历不升级，14.a/b未签。"
       ],
       "nextExecutable": "直接复用已完成50组描述，其他3零匹配形态不可比较连续价值；新正式时效/重复推荐评价须原冻结信号、通知时点及独立成熟路径，不重算旧分组。",
       "acceptanceConditions": [
@@ -4882,8 +4947,8 @@
       "title": "天地板与地天板",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "原规则限价/状态更新部件可复用",
-      "experimentStatus": "未有真实天地板日内序列实验",
+      "engineeringStatus": "原规则限价/状态更新部件可复用；第33批按原18.b自身方法有限继承，真实研究范围仍分列。",
+      "experimentStatus": "未有真实天地板日内序列实验；仅继承准确旧CI人工控制，不新增本批运行，不把原方法当真实全市场/同次全链。",
       "dataStatus": {
         "status": "已有局部证据；完整目标缺少逐笔/分钟路径、原涨跌停制度和时点信号/风险升级",
         "scope": "d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
@@ -4898,16 +4963,26 @@
         "V6_BO/src/core/market-mechanism-risk.js",
         "V6_BO/src/core/research-workspace-analytics.js",
         "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.json",
-        "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md"
+        "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch33-20261213/e-inheritance.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch33-20261213/README.md",
+        "V6_BO/tests/risk-alert-lifecycle.test.js",
+        "V6_BO/src/core/risk-alert-lifecycle.js",
+        "V6_BO/tests/repair-pattern-research.test.js",
+        "V6_BO/src/strategy/repair-pattern-research.js",
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch33-20261213/audit.json"
       ],
       "evidence": [
         "E-DATA",
         "E-REMAINING-AUDIT",
-        "E-REMAINING-AUDIT-DATA"
+        "E-REMAINING-AUDIT-DATA",
+        "E-NUMBERED33-18B"
       ],
       "knownLimits": [
         "日线不能还原盘中路径、竞价先后和通知时延；分钟/逐笔缺口只阻对应日内结论，不阻日线实验。",
-        "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+        "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。",
+        "原e10 CI12994/12995实际生命周期warning→critical产生escalated新事件可reserve，振荡不造第三事件、陈旧解决仍unknown；另12022/12044/12048实际修复判断在人工日线破坏冻结失效线后weakening/invalidated、supersedes旧signal并保旧记录/旧失效线。只签风险升级与原判断失效方法；severity为显式人工输入，两个独立原组非同次价变→风险→通知，reserve非发送/接收，不签18.a天地板自动研判/真实历史/盘中速度或交易日历认证。"
       ],
       "nextExecutable": "可以合成极端逆转验证状态机，不把日OHLC断言天地先后；真实研究等待相应资料",
       "acceptanceConditions": [
@@ -4920,8 +4995,11 @@
         {
           "id": "18.b",
           "requirement": "验证风险升级和原判断失效",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-NUMBERED33-18B"
+          ],
+          "proofLimit": "原e10 CI12994/12995实际生命周期warning→critical产生escalated新事件可reserve，振荡不造第三事件、陈旧解决仍unknown；另12022/12044/12048实际修复判断在人工日线破坏冻结失效线后weakening/invalidated、supersedes旧signal并保旧记录/旧失效线。只签风险升级与原判断失效方法；severity为显式人工输入，两个独立原组非同次价变→风险→通知，reserve非发送/接收，不签18.a天地板自动研判/真实历史/盘中速度或交易日历认证。"
         }
       ],
       "wholeItemAccepted": false,
@@ -5179,8 +5257,8 @@
       "title": "政策及突发事件冲击",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "原事件首次可知/撤回/修订和sourceRefs部件已有",
-      "experimentStatus": "未完成合法重大事件与市场因果历史研究",
+      "engineeringStatus": "原事件首次可知/撤回/修订和sourceRefs部件已有；第33批按原23.b自身方法有限继承，真实研究范围仍分列。",
+      "experimentStatus": "未完成合法重大事件与市场因果历史研究；仅继承准确旧CI人工控制，不新增本批运行，不把原方法当真实全市场/同次全链。",
       "dataStatus": {
         "status": "已有局部证据；完整目标缺少可合法复用事件正文/公告首次发布与实际收件/修订时间",
         "scope": "d135固定648f只读实核：目标事件研究缺正文/时点输入；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
@@ -5200,16 +5278,24 @@
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/manifest.json",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/fayo-review-attention.test.js.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/native-adaptive-adapter.test.js.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/native-adaptive-adapter.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch33-20261213/b-inheritance.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch33-20261213/README.md",
+        "V6_BO/tests/deep-research-evidence.test.js",
+        "V6_BO/src/core/deep-research-evidence.js",
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-7517-merged-gates.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch33-20261213/audit.json"
       ],
       "evidence": [
         "E-DATA",
         "E-REMAINING-AUDIT",
-        "E-REMAINING-AUDIT-DATA"
+        "E-REMAINING-AUDIT-DATA",
+        "E-NUMBERED33-23B"
       ],
       "knownLimits": [
         "事件首次可知、修订与行情反应须同一证据链；事后叙述不能当历史决策输入。",
-        "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+        "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。",
+        "原7517 CI精确行16224/16242/16356实际buildDeepResearchEvidence/新闻adapter在人工冻结archive形成固定1/5窗口、20/60保pending，保存事件firstKnownAt/recordedAt/revision、价格knownAt和基准receivedAt；首版与修订各保原回执，未来修订/结果不改旧asOf且输入不变。仅首次可知/后续反应记录与报告投影方法，不附23.a真实事件前提，不认证实际政策/公告历史、合法真实事件范围、市场影响/因果/成交或一次真实新闻journal全链长期归档。"
       ],
       "nextExecutable": "优先复用已有事件clock控制；新事件需实际合法时间档，不回填事后解释或造新闻数据",
       "acceptanceConditions": [
@@ -5222,8 +5308,11 @@
         {
           "id": "23.b",
           "requirement": "记录事件首次可知和后续反应",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-NUMBERED33-23B"
+          ],
+          "proofLimit": "原7517 CI精确行16224/16242/16356实际buildDeepResearchEvidence/新闻adapter在人工冻结archive形成固定1/5窗口、20/60保pending，保存事件firstKnownAt/recordedAt/revision、价格knownAt和基准receivedAt；首版与修订各保原回执，未来修订/结果不改旧asOf且输入不变。仅首次可知/后续反应记录与报告投影方法，不附23.a真实事件前提，不认证实际政策/公告历史、合法真实事件范围、市场影响/因果/成交或一次真实新闻journal全链长期归档。"
         },
         {
           "id": "23.c",
@@ -8426,8 +8515,8 @@
       "title": "漏选案例研究",
       "owner": "DTL（隔离实验）",
       "taskState": "未开始",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
-      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实；第33批按原44.b自身方法有限继承，真实研究范围仍分列。；第33批按原44.c自身方法有限继承，真实研究范围仍分列。",
+      "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；仅继承准确旧CI人工控制，不新增本批运行，不把原方法当真实全市场/同次全链。；仅继承准确旧CI人工控制，不新增本批运行，不把原方法当真实全市场/同次全链。",
       "dataStatus": {
         "status": "部分已定位；本条目标范围未核实",
         "scope": "已定位单股600000真实日线及局部12月派生回执；不等于本条所需全市场/多环境/全策略/成熟样本齐备",
@@ -8439,11 +8528,27 @@
         "V6_BO/src/core/sample-quality.js",
         "V6_BO/src/core/pick-producer-freeze.js",
         "V6_BO/src/core/pick-review-diagnostics.js",
-        "V6_BO/src/core/research-workspace-analytics.js"
+        "V6_BO/src/core/research-workspace-analytics.js",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch33-20261213/b-inheritance.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch33-20261213/README.md",
+        "V6_BO/tests/candidate-rationale.test.js",
+        "V6_BO/src/strategy/candidate-rationale.js",
+        "V6_BO/src/core/multi-strategy-engine.js",
+        "V6_BO/src/core/strategy-engine.js",
+        "V6_BO/src/core/research-decision-review.js",
+        "V6_BO/src/strategy/research-context-evidence.js",
+        "V6_BO/src/core/screening-research-context.js",
+        "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-7517-merged-gates.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch33-20261213/audit.json"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-NUMBERED33-44B",
+        "E-NUMBERED33-44C"
+      ],
       "knownLimits": [
-        "原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。"
+        "原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。",
+        "原7517精确CI行10815的L29真实evaluateMultiStrategy→candidateRationale→attachScreenResearchContexts保存5种含非top3策略评价：人工trendScore90不满足策略<30时not-passed，重复配置另标invalid-configuration，原selection/reviewPriority/risks不变。仅策略层规则未通过诊断及上下文投影；stock仍可被其它策略选中，不冒整股正式池排除、真实漏选上涨归因或收益，不附44.a研究前提/不闭整44。",
+        "原7517精确CI行10815同一L29真实原consumer将unknownMetric缺失诊断为input-unavailable，与规则not-passed分离，保存counterEvidence；完整身份过界coverage保partial，负权重命中仍保原observedValue5。仅人工确定性fixture的缺输入诊断/研究上下文方法，不把缺失变fail/正常拒绝，不认证真实数据完整、真实漏选归因、失败交易或整44。"
       ],
       "nextExecutable": "沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号。",
       "acceptanceConditions": [
@@ -8456,14 +8561,20 @@
         {
           "id": "44.b",
           "requirement": "区分正常排除",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-NUMBERED33-44B"
+          ],
+          "proofLimit": "原7517精确CI行10815的L29真实evaluateMultiStrategy→candidateRationale→attachScreenResearchContexts保存5种含非top3策略评价：人工trendScore90不满足策略<30时not-passed，重复配置另标invalid-configuration，原selection/reviewPriority/risks不变。仅策略层规则未通过诊断及上下文投影；stock仍可被其它策略选中，不冒整股正式池排除、真实漏选上涨归因或收益，不附44.a研究前提/不闭整44。"
         },
         {
           "id": "44.c",
           "requirement": "区分数据缺失",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-NUMBERED33-44C"
+          ],
+          "proofLimit": "原7517精确CI行10815同一L29真实原consumer将unknownMetric缺失诊断为input-unavailable，与规则not-passed分离，保存counterEvidence；完整身份过界coverage保partial，负权重命中仍保原observedValue5。仅人工确定性fixture的缺输入诊断/研究上下文方法，不把缺失变fail/正常拒绝，不认证真实数据完整、真实漏选归因、失败交易或整44。"
         },
         {
           "id": "44.d",
@@ -19877,8 +19988,8 @@
     ],
     "newWholeOrConditionAcceptances": 0,
     "catalogBefore": 111,
-    "catalogAfter": 194,
-    "newCatalogReferences": 83,
+    "catalogAfter": 200,
+    "newCatalogReferences": 89,
     "newPhysicalResearchOrStandaloneReportFiles": 0,
     "bindings": [
       {
@@ -19913,7 +20024,7 @@
       }
     ],
     "assetPathsBefore": 331,
-    "assetPathsAfter": 1131,
+    "assetPathsAfter": 1157,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 111,
       "catalogAfter": 134,
@@ -20065,8 +20176,8 @@
     "exactCombinedGates": "待原C/root在正常继承最新dev后执行；原530绿灯不适用本组合",
     "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7645138964",
     "catalogBefore": 117,
-    "catalogAfter": 194,
-    "newCatalogReferences": 77,
+    "catalogAfter": 200,
+    "newCatalogReferences": 83,
     "previous335AssetPathsAreOldSnapshot": true,
     "assetPathsBefore": 335,
     "bindings": [
@@ -20502,7 +20613,7 @@
     "newMarketOrJsRunsByProjection": 0,
     "newOriginalConditionOrWholeAcceptances": 0,
     "legacyHelpersRunByThisProjection": 0,
-    "assetPathsAfter": 1131,
+    "assetPathsAfter": 1157,
     "newLocatedAssetPaths": 127,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 117,
@@ -20920,6 +21031,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch32-20261213/audit.json",
       "sha256": "864b213af7ed108e5988f0f1cc097d7d95372ccaa07d6051648a98a15234a6ba",
       "newConditionCount": 2
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch33-20261213/audit.json",
+      "sha256": "e9cec7cb48c2290d4c671a04ca542235ffd311da541b8ad0ee1c951c2ef5a027",
+      "newConditionCount": 5
     }
   ],
   "officialArchiveIncrement20261212": {
@@ -21306,5 +21422,82 @@
     "oldAcceptedObjectsPreserved": 349,
     "oldAuditFilesChanged": false,
     "exactCombinedGates": "not executed for this candidate; root combines once then original full gates/normal merge"
+  },
+  "numbered33Registration20261213": {
+    "registrationBaseline": {
+      "head": "a72cf70d8bc1a2d16e3a74b15e70b80aa5cabce1",
+      "candidateWholeItems": 42,
+      "candidateConditions": 351,
+      "mergedDev": false
+    },
+    "formalBaseline": {
+      "merge": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+      "wholeItems": 42,
+      "conditions": 349
+    },
+    "candidateWholeItems": 42,
+    "candidateConditions": 356,
+    "remainingConditions": 96,
+    "newConditionIds": [
+      "10.b",
+      "18.b",
+      "23.b",
+      "44.b",
+      "44.c"
+    ],
+    "newWholeItems": [],
+    "catalogBefore": 194,
+    "catalogAfter": 200,
+    "assetPathsBefore": 1131,
+    "assetPathsAfter": 1157,
+    "newLocatedAssetPaths": 26,
+    "remainingValueIntersection": {
+      "source": "V6_BO/docs/validation/digital-twin-20261211/remaining111-value-review-20261212/review.json",
+      "sourceSha256": "0ae0edffeebe3e259c27722abeedba8854ecac03086de94ae92b51bfcc66315c",
+      "original111RowsUnchanged": true,
+      "counts": {
+        "A": 2,
+        "B": 61,
+        "C": 0,
+        "D": 11,
+        "E": 22
+      },
+      "unmapped": 0
+    },
+    "newBusinessOrMarketOrStatisticalRuns": 0,
+    "oldAcceptedObjectsPreserved": 351,
+    "oldAuditFilesChanged": false,
+    "projectionMaintenanceStatus": "root-authorized-single-projection-only-call; actual receipt returned separately",
+    "legacyHelpersExecuted": false,
+    "fullCanonicalCheckExecuted": false,
+    "exactCombinedGates": "a72 old source17checks+1status reported success, main15819 and browser26:31 preserved; not new-head evidence. Root freezes clean new source then executes only original14 approved bounded group before final accurate combination gates.",
+    "original14PreparationAssets": {
+      "paths": [
+        {
+          "path": "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/consumer.cjs",
+          "bytes": 13098,
+          "sha256": "c5f3f940874ecc8cd8b5b1701d384d9584882b74c01d01f12272567b31dae8cd"
+        },
+        {
+          "path": "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/independent.py",
+          "bytes": 11071,
+          "sha256": "16212a95a1ff23e0897bd61cfdf4c5c461ac621205de1d676a80fd7b891577b9"
+        },
+        {
+          "path": "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/plan.json",
+          "bytes": 148822,
+          "sha256": "9bf0d7daa1bb3dd49ab7c73c91768644c77f534ad7772a100dffb1f70a004249"
+        },
+        {
+          "path": "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/README.md",
+          "bytes": 6189,
+          "sha256": "f6f52ac22116cf666636034ca44c753e7936dddb7d49d05a4dc5da5b90d2833d"
+        }
+      ],
+      "planSha256": "9bf0d7daa1bb3dd49ab7c73c91768644c77f534ad7772a100dffb1f70a004249",
+      "runs": 0,
+      "condition14aAccepted": false,
+      "condition14bAccepted": false
+    }
   }
 }
