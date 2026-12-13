@@ -1,0 +1,212 @@
+'use strict';
+/**
+ * Original experiment-management entry for two previously orphan research
+ * tools: the subcondition ablation driver
+ * (docs/validation/digital-twin-20261211/native-subcondition-ablation.cjs)
+ * and the feed-discrepancy quarantine classifier
+ * (feed-discrepancy-quarantine.js). Neither had any entry/consumer; both
+ * could be run ad hoc with no hypothesis, no trial budget and no archive.
+ *
+ * This adapter reuses the ORIGINAL workspace journal
+ * (research-workspace-store diagnostic events, same chain/lock/capacity as
+ * native-strategy-experiment and the knowledge index) — no new store, no new
+ * replay engine, no scheduler. Registration binds hypothesis + budget +
+ * frozen parameters BEFORE any run; a run cannot change thresholds/driver
+ * identity, cannot exceed the registered trial budget (re-checked inside
+ * the journal lock at append time), and every attempt — success or failure —
+ * consumes one trial and is archived, mirroring the global trial-budget
+ * rule that an inspected candidate costs a trial even if rejected.
+ * Feed-quarantine semantics are not relaxed: the classifier is called
+ * unchanged, quarantined-pair never disables or selects a provider, and
+ * attribution stays unknown. Results are research-only, never promotion.
+ */
+const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
+const { spawnSync } = require('node:child_process');
+const S = require('./research-workspace-store');
+const { classifyFeedDiscrepancies } = require('./feed-discrepancy-quarantine');
+const { MAX_TRIALS } = require('./factor-global-trial-budget');
+const REGISTER = 'research-experiment-registration-v1';
+const RESULT = 'research-experiment-result-v1';
+const FAILED = 'research-experiment-failed-v1';
+const KINDS = ['subcondition-ablation', 'feed-discrepancy-quarantine'];
+const ABLATION_DRIVER = path.resolve(__dirname, '../../docs/validation/digital-twin-20261211/native-subcondition-ablation.cjs');
+const flags = { ...S.FLAGS, canTrain: false, autoPromotion: false, rankingAuthorized: false,
+  verifiedLive: false, sourceAuthenticityVerified: false };
+const sha = b => crypto.createHash('sha256').update(b).digest('hex');
+const plain = x => x !== null && typeof x === 'object' && !Array.isArray(x) &&
+  [Object.prototype, null].includes(Object.getPrototypeOf(x));
+const text = (x, max) => typeof x === 'string' && x.trim() && x.length <= max && !/[\x00-\x1f\x7f]/.test(x) ? x.trim() : null;
+const fail = msg => { throw Object.assign(Error(msg), { code: 'RESEARCH_EXPERIMENT_ENTRY' }); };
+const driverFingerprint = () => sha(fs.readFileSync(ABLATION_DRIVER));
+
+function validateRegistration(input) {
+  if (!plain(input) || Object.keys(input).some(k =>
+    !['experimentId', 'kind', 'hypothesis', 'budget', 'parameters'].includes(k))) fail('实验登记字段无效');
+  const { experimentId, kind, hypothesis, budget, parameters } = input;
+  if (typeof experimentId !== 'string' || !/^\w[\w-]{0,47}$/.test(experimentId)) fail('实验ID无效');
+  if (!KINDS.includes(kind)) fail('实验类型无效');
+  if (!plain(hypothesis) || Object.keys(hypothesis).some(k => !['statement', 'falsification'].includes(k)) ||
+    !text(hypothesis.statement, 500) || !text(hypothesis.falsification, 500))
+    fail('实验必须事前绑定假设与反证条件');
+  if (!plain(budget) || Object.keys(budget).some(k => !['maxTrials', 'maxInputRows'].includes(k)) ||
+    !Number.isSafeInteger(budget.maxTrials) || budget.maxTrials < 1 || budget.maxTrials > MAX_TRIALS ||
+    !Number.isSafeInteger(budget.maxInputRows) || budget.maxInputRows < 1 || budget.maxInputRows > 1000)
+    fail('实验预算无效：试验次数不得超过原全局上限，输入行数须有界');
+  let params;
+  if (kind === 'feed-discrepancy-quarantine') {
+    if (!plain(parameters) || Object.keys(parameters).some(k => !['minimumReports', 'minimumFailures'].includes(k)) ||
+      !Number.isSafeInteger(parameters.minimumReports) || parameters.minimumReports < 1 || parameters.minimumReports > 1000 ||
+      !Number.isSafeInteger(parameters.minimumFailures) || parameters.minimumFailures < 1 ||
+      parameters.minimumFailures > parameters.minimumReports) fail('饲料隔离门槛参数无效');
+    params = { minimumReports: parameters.minimumReports, minimumFailures: parameters.minimumFailures };
+  } else {
+    if (parameters !== undefined && (!plain(parameters) || Object.keys(parameters).length)) fail('消融实验不接受运行期参数');
+    // Freeze the exact driver identity at registration; a changed driver is
+    // a different experiment and needs a new ID, never a silent substitution.
+    params = { driver: 'native-subcondition-ablation.cjs', driverSha256: driverFingerprint() };
+  }
+  const cleanHypothesis = { statement: text(hypothesis.statement, 500), falsification: text(hypothesis.falsification, 500) };
+  return { schemaVersion: 1, mode: REGISTER, experimentId, kind, hypothesis: cleanHypothesis,
+    hypothesisFingerprint: S.digest(cleanHypothesis),
+    budget: { maxTrials: budget.maxTrials, maxInputRows: budget.maxInputRows },
+    parameters: params, parametersFingerprint: S.digest(params), ...flags };
+}
+function registrations(events, id) {
+  return events.filter(e => e.kind === 'diagnostic' && e.data?.mode === REGISTER && e.data.experimentId === id);
+}
+function attempts(events, registrationHash) {
+  return events.filter(e => e.kind === 'diagnostic' && [RESULT, FAILED].includes(e.data?.mode) &&
+    e.data.registrationId === registrationHash);
+}
+function registerExperiment(root, input, { beforeCommit, now = Date.now() } = {}) {
+  const data = { ...validateRegistration(input), asOf: now };
+  const events = S.readEvents(root), prior = registrations(events, data.experimentId);
+  if (prior.length > 1) fail('实验登记身份冲突');
+  if (prior.length === 1) {
+    const { asOf, ...priorBody } = prior[0].data, { asOf: _ignored, ...body } = data;
+    if (S.digest(priorBody) !== S.digest(body)) fail('实验ID已冻结，不能更改假设、预算或参数');
+    return { experimentId: data.experimentId, registrationId: prior[0].hash, reused: true, ...flags };
+  }
+  const saved = S.appendEvent(root, 'diagnostic', data,
+    { requestId: 'exp_register_' + data.experimentId, now, beforeCommit,
+      beforeCommitLocked: ctx => registrations(ctx.events, data.experimentId).length === 0 });
+  return { experimentId: data.experimentId, registrationId: saved.hash, reused: Boolean(saved.reused), ...flags };
+}
+function requireRegistration(root, experimentId, kind) {
+  const events = S.readEvents(root), found = registrations(events, experimentId);
+  if (found.length !== 1) fail('实验未登记或登记身份冲突，禁止无假设/无预算运行');
+  const reg = found[0];
+  if (reg.data.kind !== kind) fail('实验类型与登记不一致');
+  if (Object.entries(flags).some(([k, v]) => reg.data[k] !== v) ||
+    reg.data.hypothesisFingerprint !== S.digest(reg.data.hypothesis) ||
+    reg.data.parametersFingerprint !== S.digest(reg.data.parameters)) fail('实验登记完整性或权限边界无效');
+  return { events, reg };
+}
+// Budget is enforced twice: before execution (fail fast, no wasted run) and
+// inside the journal lock at append time (a concurrent run cannot slip a
+// trial past the registered budget).
+function appendAttempt(root, reg, data, { beforeCommit, now }) {
+  const trialNumber = attempts(S.readEvents(root), reg.hash).length + 1;
+  return S.appendEvent(root, 'diagnostic', { ...data, trialNumber, asOf: now },
+    { requestId: `exp_${data.mode === RESULT ? 'result' : 'failed'}_${reg.data.experimentId}_${trialNumber}`,
+      now, beforeCommit,
+      beforeCommitLocked: ctx => attempts(ctx.events, reg.hash).length === trialNumber - 1 &&
+        trialNumber <= reg.data.budget.maxTrials });
+}
+function runExperiment(root, experimentId, kind, execute, { beforeCommit, now = Date.now() } = {}) {
+  const { events, reg } = requireRegistration(root, experimentId, kind);
+  const used = attempts(events, reg.hash).length;
+  if (used >= reg.data.budget.maxTrials) throw Object.assign(Error('实验试验预算已耗尽，禁止绕预算继续运行；请审查后以新假设登记新实验'), { code: 'RESEARCH_EXPERIMENT_BUDGET_EXHAUSTED' });
+  const base = { schemaVersion: 1, registrationId: reg.hash, experimentId, kind,
+    hypothesisFingerprint: reg.data.hypothesisFingerprint,
+    parametersFingerprint: reg.data.parametersFingerprint,
+    budget: { maxTrials: reg.data.budget.maxTrials, trialNumber: used + 1 }, ...flags };
+  try {
+    const summary = execute(reg.data);
+    const saved = appendAttempt(root, reg, { mode: RESULT, ...base, summary }, { beforeCommit, now });
+    return { experimentId, registrationId: reg.hash, resultId: saved.hash, trialNumber: used + 1,
+      trialsRemaining: reg.data.budget.maxTrials - used - 1, summary, ...flags };
+  } catch (error) {
+    if (error?.code === 'RESEARCH_EXPERIMENT_BUDGET_EXHAUSTED') throw error;
+    // A failed/inspected attempt still consumes budget and stays archived;
+    // fixed reason avoids copying paths or provider details into the journal.
+    try {
+      appendAttempt(root, reg, { mode: FAILED, ...base,
+        reason: '实验执行或结果校验未完成；失败保留并消耗试验预算，未编造结果' }, { beforeCommit, now });
+    } catch { if (error && typeof error === 'object') error.experimentFailureArchive = 'unavailable'; }
+    throw error;
+  }
+}
+function runFeedQuarantineExperiment(root, experimentId, reports, options = {}) {
+  return runExperiment(root, experimentId, 'feed-discrepancy-quarantine', reg => {
+    if (!Array.isArray(reports) || reports.length > reg.budget.maxInputRows)
+      fail('饲料核对输入超过登记预算行数');
+    // Registered thresholds only: run-time loosening is not accepted here.
+    const result = classifyFeedDiscrepancies(reports, reg.parameters);
+    return { mode: result.mode, inputReports: reports.length,
+      inputFingerprint: S.digest(reports), thresholds: reg.parameters,
+      pairs: result.pairs, canAutoSelectProvider: false, providerIndependenceVerified: false,
+      warning: result.warning, resultFingerprint: S.digest(result) };
+  }, options);
+}
+function runAblationExperiment(root, experimentId, options = {}) {
+  return runExperiment(root, experimentId, 'subcondition-ablation', reg => {
+    if (driverFingerprint() !== reg.parameters.driverSha256)
+      fail('消融 driver 身份已变化，与登记不一致，禁止替代运行');
+    const run = spawnSync(process.execPath, [ABLATION_DRIVER],
+      { encoding: 'utf8', timeout: 30000, maxBuffer: 4 * 1024 * 1024 });
+    if (run.error || run.status !== 0) fail('消融 driver 执行失败');
+    let out; try { out = JSON.parse(run.stdout); } catch { fail('消融 driver 输出无效'); }
+    if (out.methodId !== 'DTL46-48-49-subcondition-ablation-v1' || out.canTrade !== false ||
+      out.canNotify !== false || out.rankingOrOptimizationPerformed !== false ||
+      out.formalParametersChanged !== false || out.formalStrategyCalls !== 0 ||
+      !Array.isArray(out.summaries) || out.summaries.length !== 4) fail('消融结果权限或结构边界无效');
+    const { rows, observedAt, ...rest } = out;
+    return { methodId: out.methodId, classification: out.classification, input: out.input,
+      source: out.source, summaries: out.summaries, rowCount: Array.isArray(rows) ? rows.length : null,
+      // Full output is reproducible from the frozen driver + frozen archive;
+      // the fingerprint binds the exact bytes without bloating the journal.
+      outputFingerprint: sha(run.stdout), summaryFingerprint: S.digest(rest),
+      independentMatureFormalEffectSamples: out.independentMatureFormalEffectSamples };
+  }, options);
+}
+// Original-archive consumption: validate registration/result linkage and
+// budget from the journal itself; orphan or over-budget attempts are
+// reported invalid, never consumed as results.
+function readExperimentResults(root, { asOf = Date.now() } = {}) {
+  const events = S.readEvents(root, { asOf });
+  const regs = new Map(events.filter(e => e.kind === 'diagnostic' && e.data?.mode === REGISTER)
+    .map(e => [e.hash, e]));
+  const rows = [], invalid = [];
+  for (const e of events.filter(x => x.kind === 'diagnostic' && [RESULT, FAILED].includes(x.data?.mode))) {
+    const reg = regs.get(e.data.registrationId);
+    const valid = reg && e.sequence > reg.sequence && e.data.experimentId === reg.data.experimentId &&
+      e.data.kind === reg.data.kind &&
+      e.data.hypothesisFingerprint === reg.data.hypothesisFingerprint &&
+      e.data.parametersFingerprint === reg.data.parametersFingerprint &&
+      Number.isSafeInteger(e.data.trialNumber) && e.data.trialNumber >= 1 &&
+      e.data.trialNumber <= reg.data.budget.maxTrials &&
+      Object.entries(flags).every(([k, v]) => e.data[k] === v);
+    if (!valid) { invalid.push({ id: e.hash, reason: 'registration-linkage-or-budget-invalid' }); continue; }
+    rows.push({ id: e.hash, experimentId: e.data.experimentId, kind: e.data.kind,
+      status: e.data.mode === RESULT ? 'completed-research-not-certified' : 'failed-research-experiment',
+      trialNumber: e.data.trialNumber, maxTrials: reg.data.budget.maxTrials,
+      hypothesis: reg.data.hypothesis, recordedAt: e.recordedAt,
+      summary: e.data.mode === RESULT ? e.data.summary : null,
+      reason: e.data.mode === FAILED ? e.data.reason : null, ...flags });
+  }
+  return { schemaVersion: 1, mode: 'research-experiment-results-v1', asOf,
+    registrations: regs.size, results: rows, invalid, ...flags };
+}
+// Bounded projection for the original workspace diagnostics consumer.
+function projectDiagnostic(event) {
+  const d = event?.data;
+  if (![REGISTER, RESULT, FAILED].includes(d?.mode)) return null;
+  return { id: event.hash, type: d.mode, recordedAt: event.recordedAt,
+    experimentId: d.experimentId, kind: d.kind,
+    status: d.mode === REGISTER ? 'registered-research-experiment'
+      : d.mode === RESULT ? 'completed-research-not-certified' : 'failed-research-experiment',
+    trialNumber: d.trialNumber ?? null, maxTrials: d.budget?.maxTrials ?? null, ...flags };
+}
+module.exports = { REGISTER, RESULT, FAILED, KINDS, registerExperiment,
+  runFeedQuarantineExperiment, runAblationExperiment, readExperimentResults, projectDiagnostic };
