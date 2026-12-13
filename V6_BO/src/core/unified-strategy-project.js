@@ -29,7 +29,7 @@ function runUnifiedStrategyProject(history,options={}){
   datasetFingerprint:hash(history),validation,asOf:research.asOf,coverage,
   audit:buildRunAudit(history,options,native,options.pythonExecution),marketQuality,independentPortfolios,strategyDiagnostics,
   strategyComparison:describeStrategyComparison(history,native,independentPortfolios),
-  native:{signals:native.signals,details:native.details,replay:native.replay},
+  native:{signals:native.signals,details:native.details,subStrategyDetails:native.subStrategyDetails,replay:native.replay},
   ...projectStrategyRegistryEvidence(native),ranking:research.ranking,
   paper:research.paper,backtest:research.backtest,gate:{eligible:false,blockers},
   warnings:['研究排行榜不是交易指令','历史回测和纸面撮合不能证明真实成交或未来收益']};

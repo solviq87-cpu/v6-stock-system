@@ -64,7 +64,7 @@ function adaptNativeStrategies(input,stocks){
  })}));
  return {stocks:adapted,audit:{schemaVersion:1,mode:'native-to-adaptive-research',canTrade:false,verifiedLive:false,
   dailyDecisionTime,inputEvidenceFingerprint:hash(config),adaptedStocksFingerprint:hash(adapted),coverage:native.coverage,omitted,
-  signals:native.signals,details:native.details,replay:native.replay,...projectStrategyRegistryEvidence(native),
+  signals:native.signals,details:native.details,subStrategyDetails:native.subStrategyDetails,replay:native.replay,...projectStrategyRegistryEvidence(native),
   limitations:['输入来源为用户声明，指纹不等于供应商认证','未知与失败均不触发信号，但逐日证据分别保留','原生独立回放与融合账本的选股、资金和成本口径不同，收益不可直接等同']}};
 }
 module.exports={adaptNativeStrategies};

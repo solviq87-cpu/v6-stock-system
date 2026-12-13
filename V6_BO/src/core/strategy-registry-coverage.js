@@ -146,11 +146,11 @@ const finiteOrNull = x => x === null || (typeof x === 'number' && Number.isFinit
  * Throws on malformed rows or a duplicated identity inside one cell, so a
  * projection/archive write can never silently drop or double-count evidence.
  */
-function extractSubStrategyRows(details) {
-  if (!Array.isArray(details)) throw Error('子策略证据缺少逐日 details');
+function extractSubStrategyRows(subStrategyDetails) {
+  if (!Array.isArray(subStrategyDetails)) throw Error('子策略证据缺少逐日 subStrategyDetails');
   const rows = [];
-  for (const detail of details) {
-    const subs = detail && detail.results && detail.results.gpt && detail.results.gpt.subStrategies;
+  for (const detail of subStrategyDetails) {
+    const subs = detail && detail.subStrategies;
     if (!plain(detail) || typeof detail.symbol !== 'string' || typeof detail.date !== 'string' || !Array.isArray(subs))
       throw Error('子策略证据逐日行身份或结构无效');
     const seen = new Set();
@@ -183,7 +183,7 @@ const subStrategyEvidenceFingerprint = rows =>
  * Returns false instead of throwing so archive readers can reject tampered
  * or partial bundles without crashing; writers use the throwing projection.
  */
-function strategyRegistryEvidenceConsistent(evidence, details) {
+function strategyRegistryEvidenceConsistent(evidence, subStrategyDetails) {
   try {
     if (!plain(evidence)) return false;
     const { strategyRegistry: registry, subStrategyCoverage: coverage,
@@ -230,16 +230,16 @@ function strategyRegistryEvidenceConsistent(evidence, details) {
           slot.evaluated !== slot.pass + slot.fail ||
           slot.evaluated + slot.unknown !== cellCount) return false;
     }
-    if (details !== undefined) {
-      if (!Array.isArray(details) || details.length !== cellCount) return false;
-      const rows = extractSubStrategyRows(details);
+    if (subStrategyDetails !== undefined) {
+      if (!Array.isArray(subStrategyDetails) || subStrategyDetails.length !== cellCount) return false;
+      const rows = extractSubStrategyRows(subStrategyDetails);
       if (rows.length !== rowCount || coverage.unregisteredRows !== 0) return false;
       if (subStrategyEvidenceFingerprint(rows) !== fingerprint) return false;
       // Every cell must carry exactly the registered identity set: a missing
       // or foreign sub-strategy is an identity conflict, not a smaller sample.
       const registered = new Set(identities);
-      for (const detail of details) {
-        const cell = detail.results.gpt.subStrategies;
+      for (const detail of subStrategyDetails) {
+        const cell = detail.subStrategies;
         if (cell.length !== subs.length || cell.some(s => !registered.has(s.identity))) return false;
       }
       const recomputed = Object.fromEntries(subs.map(s => [s.identity, { evaluated: 0, unknown: 0, pass: 0, fail: 0 }]));
@@ -266,15 +266,19 @@ function strategyRegistryEvidenceConsistent(evidence, details) {
  */
 function projectStrategyRegistryEvidence(native) {
   if (!plain(native)) throw Error('子策略证据投影缺少原生 runner 结果');
-  const rows = extractSubStrategyRows(native.details);
+  if (!Array.isArray(native.details) || !Array.isArray(native.subStrategyDetails) ||
+      native.details.length !== native.subStrategyDetails.length ||
+      native.details.some((d, i) => d.symbol !== native.subStrategyDetails[i].symbol || d.date !== native.subStrategyDetails[i].date))
+    throw Error('子策略证据与逐日 details 身份不对齐，拒绝投影或归档');
+  const rows = extractSubStrategyRows(native.subStrategyDetails);
   const evidence = {
     strategyRegistry: native.strategyRegistry,
     subStrategyCoverage: native.subStrategyCoverage,
     subStrategyEvidenceFingerprint: subStrategyEvidenceFingerprint(rows),
-    subStrategyCellCount: native.details.length,
+    subStrategyCellCount: native.subStrategyDetails.length,
     subStrategyRowCount: rows.length,
   };
-  if (!strategyRegistryEvidenceConsistent(evidence, native.details))
+  if (!strategyRegistryEvidenceConsistent(evidence, native.subStrategyDetails))
     throw Error('子策略注册清单、覆盖汇总与逐日证据身份冲突，拒绝投影或归档');
   return evidence;
 }

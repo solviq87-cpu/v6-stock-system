@@ -32,7 +32,7 @@ test('runner retains sub-strategy coverage without fabricating GPT results',()=>
  for(const slot of Object.values(r.subStrategyCoverage.byIdentity)){
    assert.equal(slot.unknown,40);assert.equal(slot.pass,0);assert.equal(slot.evaluated,0);
  }
- assert.equal(r.details[0].results.gpt.subStrategies.length,pack.strategies.length);
+ assert.equal(r.subStrategyDetails[0].subStrategies.length,pack.strategies.length);
  assert.equal(r.strategyRegistry.completeness,'pending-owner-ruling');
 });
 
@@ -44,7 +44,7 @@ test('complete same-session GPT snapshot evaluates every registered sub-strategy
  const market={breadthScore:80,indexTrendScore:80,marketVolumeScore:80,riskScore:10,volatilityScore:20,sentimentScore:80};
  const snapshots={[`000001/${dates[39]}`]:{symbol:'000001',observedThrough:dates[39],gptSnapshotObservedThrough:dates[39],marketObservedThrough:dates[39],gptSnapshot,market}};
  const r=runNativeDaily(history,{splitDay:32,snapshots});
- const subs=r.details[39].results.gpt.subStrategies;
+ const subs=r.subStrategyDetails[39].subStrategies;
  assert.equal(subs.length,pack.strategies.length);
  assert.ok(subs.every(s=>s.verdict==='pass'||s.verdict==='fail'));
  for(const slot of Object.values(r.subStrategyCoverage.byIdentity))assert.equal(slot.evaluated,1);
@@ -83,7 +83,7 @@ test('whitelist projections retain registry/coverage evidence identical to runne
  const expected=projectStrategyRegistryEvidence(native);
  const unified=runUnifiedStrategyProject(chainHistory());
  assert.deepEqual(evidenceOf(unified),expected);
- assert.equal(unified.native.details[0].results.gpt.subStrategies.length,pack.strategies.length);
+ assert.equal(unified.native.subStrategyDetails[0].subStrategies.length,pack.strategies.length);
  const workbench=runCompleteWorkbench({history:chainHistory()});
  assert.deepEqual(evidenceOf(workbench.strategies),expected);
  const {fixture}=require('./helpers/adaptive-fixture');
@@ -96,7 +96,7 @@ test('whitelist projections retain registry/coverage evidence identical to runne
  const {nativePointInTime}=require('../src/core/research-causal-diagnostics');
  const causal=nativePointInTime({history:chainHistory()},chainDates[39]);
  assert.equal(causal.subStrategyCellCount,40);
- assert.ok(strategyRegistryEvidenceConsistent(evidenceOf(causal),causal.details));
+ assert.ok(strategyRegistryEvidenceConsistent(evidenceOf(causal),causal.subStrategyDetails));
 });
 
 test('registered experiment journal archives sub-strategy evidence; readback and retry are lossless and idempotent',t=>{
@@ -144,9 +144,9 @@ test('identity conflicts are rejected before archiving, never silently dropped o
   const resolved=E.experimentOptions(h,options,validateDataset(h));
   const native=runNativeDaily(h,{snapshots:{},pythonEvidence:{}});
   const value=runUnifiedStrategyProject(h,{...resolved,experiment:undefined});
-  if(change==='foreign-identity')native.details[0].results.gpt.subStrategies[0].identity='["id","foreign"]';
-  if(change==='duplicate-cell-identity')native.details[0].results.gpt.subStrategies[1].identity=
-   native.details[0].results.gpt.subStrategies[0].identity;
+  if(change==='foreign-identity')native.subStrategyDetails[0].subStrategies[0].identity='["id","foreign"]';
+  if(change==='duplicate-cell-identity')native.subStrategyDetails[0].subStrategies[1].identity=
+   native.subStrategyDetails[0].subStrategies[0].identity;
   if(change==='coverage-mismatch')Object.values(value.subStrategyCoverage.byIdentity)[0].unknown++;
   assert.throws(()=>E.runRegisteredExperiment({history:h,options:resolved},()=>({value,native})),undefined,change);
   assert.deepEqual(S.readEvents(root).map(e=>e.data.type),[E.REGISTER,E.FAILED],change);
@@ -177,16 +177,16 @@ test('GPT evaluator exception emits unknown sub-strategy rows; consumers do not 
   const cell=r.details[39].results.gpt;
   assert.equal(cell.verdict,'unknown');assert.match(cell.reason,/GPT评估异常: injected GPT failure/);
   // Same unknown rows as the missing-snapshot branch, counted in coverage.
-  assert.deepEqual(cell.subStrategies,r.details[0].results.gpt.subStrategies);
-  assert.equal(cell.subStrategies.length,pack.strategies.length);
-  assert.ok(cell.subStrategies.every(s=>s.verdict==='unknown'&&s.score===null&&s.adjusted===null));
+  assert.deepEqual(r.subStrategyDetails[39].subStrategies,r.subStrategyDetails[0].subStrategies);
+  assert.equal(r.subStrategyDetails[39].subStrategies.length,pack.strategies.length);
+  assert.ok(r.subStrategyDetails[39].subStrategies.every(s=>s.verdict==='unknown'&&s.score===null&&s.adjusted===null));
   for(const slot of Object.values(r.subStrategyCoverage.byIdentity)){
    assert.equal(slot.unknown,40);assert.equal(slot.evaluated,0);
   }
   // The shared projection behind unified/workbench/adaptive/causal consumers.
   const evidence=projectStrategyRegistryEvidence(r);
   assert.equal(evidence.subStrategyRowCount,40*pack.strategies.length);
-  assert.ok(strategyRegistryEvidenceConsistent(evidence,r.details));
+  assert.ok(strategyRegistryEvidenceConsistent(evidence,r.subStrategyDetails));
  }finally{
   engine.evaluateMultiStrategy=original;
   delete require.cache[runnerPath];

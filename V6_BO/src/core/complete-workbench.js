@@ -66,7 +66,8 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
     catch(e){eightCoreOpportunityReview={status:'unavailable',reason:String(e?.message||'研究不可用').slice(0,180),researchOnly:true,canTrade:false,canNotify:false,canTrain:false,weightsChanged:false,effectVerified:false};}
   }
   const reconciliation={backtest:reconcileAccount(backtest),paper:reconcileAccount(session.report)};
-  const strategies={coverage:native.coverage,details:native.details,replay:native.replay,...projectStrategyRegistryEvidence(native)};
+  const strategies={coverage:native.coverage,details:native.details,replay:native.replay};
+  Object.assign(strategies,{subStrategyDetails:native.subStrategyDetails},projectStrategyRegistryEvidence(native));
   const eightPointFlow=buildEightPointEvidence({history,selectionEvidence,
     publicRuleForwardAudit,reconciliation,strategies,calendar,previousWatchStates,
     marketShockContext:payload.marketShockContext});
