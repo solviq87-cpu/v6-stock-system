@@ -11,6 +11,7 @@ const {readJson}=require('./forward-tracking-store');
 const {adaptAuthorizedHistory}=require('./factor-authorized-market-bridge');
 const {discoverCaptures,hash}=require('./factor-maturity-manifest');
 const {inspectResearchChain}=require('./factor-chain-readiness');
+const {planDtlIncrementalRerun,executeDtlIncrementalRerun}=require('./dtl-data-receipt-readiness');
 const {safeNew}=require('../../scripts/factor-shadow-evolution');
 const {acquireAccountGuard}=require('./account-process-lock');
 const {inspect:preflight}=require('../../scripts/factor-source-preflight');
@@ -236,7 +237,30 @@ function shadowNextAction(status){
   return 'await-global-trial-budget';
  return null;
 }
-function runDailyCycle(config,{mode='observe',apply=false,now=Date.now()}={}){
+// DTL incremental rerun consumption at the original entry: preview only
+// plans (zero dispatch); apply with explicit research-only admission
+// actually invokes the registered original consumers and the per-key
+// result/failure evidence rides on every status this run returns. Without
+// dtlRerun the entry stays synchronous exactly as before.
+function runDailyCycle(config,{mode='observe',apply=false,now=Date.now(),dtlRerun=null}={}){
+ if(dtlRerun===null)
+  return runDailyCycleInternal(config,{mode,apply,now},null);
+ if(!dtlRerun||typeof dtlRerun!=='object'||Array.isArray(dtlRerun))
+  throw Error('dtlRerun 必须为对象或 null');
+ // Validate before any dispatch: an invalid config/mode must not consume.
+ validatePaths(config);
+ if(!['capture','observe'].includes(mode)||typeof apply!=='boolean'||
+    !Number.isSafeInteger(now)||now<=0)
+  throw Error('模式必须为capture或observe，apply必须为显式布尔值');
+ const dispatch=apply
+  ?executeDtlIncrementalRerun(dtlRerun)
+  :Promise.resolve({status:'preview-plan-only',actualDispatch:false,
+    plan:planDtlIncrementalRerun(dtlRerun.previous??null,dtlRerun.current),
+    results:[],canTrade:false,researchOnly:true});
+ return dispatch.then(dtlDispatch=>
+  runDailyCycleInternal(config,{mode,apply,now},dtlDispatch));
+}
+function runDailyCycleInternal(config,{mode='observe',apply=false,now=Date.now()}={},dtlDispatch=null){
  validatePaths(config);
  if(!['capture','observe'].includes(mode)||typeof apply!=='boolean'||
     !Number.isSafeInteger(now)||now<=0)
@@ -261,14 +285,14 @@ function runDailyCycle(config,{mode='observe',apply=false,now=Date.now()}={}){
    blockedStages:check.failedStages??[],applied:false,
    captureCoverage:coverage,
    captureNextAction:recovery.action,captureRecovery:recovery,
-   captureGapsRecorded:gapsRecorded,
+   captureGapsRecorded:gapsRecorded,dtlDispatch,
    captureAttemptRecorded:attempt?attempt.recorded:null});}
  if(!apply){const coverage=captureCoverageFor(config,check,mode,now);
   return publicStatus('preflight','preview-'+mode+'-ready',
   {sourceDay:check.asOf,signals:check.expectedSignals??null,
    selectedFactors:check.selectedFactors??[],
    archivedSignalDays:check.signalDays,applied:false,
-   captureCoverage:coverage,
+   captureCoverage:coverage,dtlDispatch,
    captureNextAction:captureNextAction(coverage,check,mode),
    captureRecovery:captureRecoveryPlan(coverage,check,mode)});}
  // Single orchestrator writer. The underlying modules have independent,
@@ -337,7 +361,7 @@ function runDailyCycle(config,{mode='observe',apply=false,now=Date.now()}={}){
    if(mode==='capture'&&!verified)
     throw failure('capture-recovery-verification',
      Error('补跑后 coverage 复验未通过, 当日缺口仍保留'));
-   return publicStatus('finished','research-cycle-completed-not-certified',{applied:true,sourceDay:check.asOf,stages,
+   return publicStatus('finished','research-cycle-completed-not-certified',{applied:true,sourceDay:check.asOf,stages,dtlDispatch,
     chainStatus:state.chainStatus,captureCoverage:state.captureCoverage,
     captureNextAction:recovery.action,
     captureRecovery:{...recovery,planBefore:planBefore,verified,

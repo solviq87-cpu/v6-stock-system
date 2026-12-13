@@ -25,7 +25,11 @@ function normalizePaths({captureDir,trackingDir,manifestFile,modelDir}={}){
   safeNew(key.endsWith('Dir')?path.join(fields[key],'readiness-check.json'):fields[key]);
  return fields;
 }
+// Finite guard first: an illegal calendar date is a safe rejection
+// (normalizeExpectedDays throws its own domain error), never a RangeError
+// from toISOString() on an Invalid Date.
 const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&
+ Number.isFinite(Date.parse(d+'T00:00:00Z'))&&
  new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
 function normalizeExpectedDays(expectedDays){
  if(expectedDays===null||expectedDays===undefined)return null;
