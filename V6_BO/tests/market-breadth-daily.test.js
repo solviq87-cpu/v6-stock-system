@@ -129,3 +129,37 @@ test('original research entry consumes the accumulation without extra fetch or r
  assert.equal(repeat.breadthDaily.observedDays,2);
  assert.equal(tracker.exportRecords().length,2);
 });
+
+test('throwing tracker degrades to unknown, original entry still returns',async()=>{
+ const {researchLiveMarket}=require('../src/core/live-market-research');
+ const boom={observe(){throw Error('tracker exploded');},
+  noteGap(){throw Error('gap exploded');},read(){throw Error('read exploded');}};
+ const out=await researchLiveMarket({now:Date.parse('2026-12-08T07:06:00.000Z'),
+  breadthDailyTracker:boom,fetchSnapshot:async()=>capture('2026-12-08',[-1,-2,1])});
+ assert.equal(out.breadthDaily.status,'unknown');
+ assert.match(out.breadthDaily.reason,/^breadth-daily-tracker-error:/);
+ assert.equal(out.breadthDaily.promotionEligible,false);
+ assert.equal(out.rankingModified,false);
+ assert.ok(out.breadth); // original entry result intact
+});
+test('caller minCoverage below 0.8 cannot admit a low-coverage day',async()=>{
+ const {researchLiveMarket}=require('../src/core/live-market-research');
+ const {createBreadthDailyTracker}=require('../src/core/market-breadth-daily');
+ const tracker=createBreadthDailyTracker();
+ // 3 observed of universe 10 = 30% coverage; minCoverage 0.1 must not admit.
+ const snap={...capture('2026-12-08',[1,-1,2]),universeSize:10};
+ const out=await researchLiveMarket({now:Date.parse('2026-12-08T07:06:00.000Z'),
+  minCoverage:0.1,breadthDailyTracker:tracker,fetchSnapshot:async()=>snap});
+ assert.equal(out.breadthDaily.day.status,'unknown');
+ assert.equal(out.breadthDaily.observedDays,0);
+});
+test('invalid expectedDates throws before storing; record bound is total',()=>{
+ const {createBreadthDailyTracker}=require('../src/core/market-breadth-daily');
+ const tracker=createBreadthDailyTracker();
+ assert.throws(()=>tracker.observe(capture('2026-12-08',[1,-1]),
+  {expectedDates:['not-a-date']}),/expectedDates/);
+ assert.equal(tracker.exportRecords().length,0);
+ const ok=tracker.observe(capture('2026-12-08',[1,-1]),{});
+ assert.equal(ok.day.status,'observed');
+ assert.equal(tracker.exportRecords().length,1);
+});

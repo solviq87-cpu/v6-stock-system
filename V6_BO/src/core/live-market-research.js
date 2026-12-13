@@ -61,9 +61,21 @@ async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now=Date
  // capture this entry already fetched: no extra fetch, no ranking effect.
  // A blocked capture is a noted gap, never a stored day.
  const breadthTracker=breadthDailyTracker??(fetchSnapshot===fetchEastmoneySnapshot?liveBreadthDaily:createBreadthDailyTracker());
- if(blockedCapture)breadthTracker.noteGap?.(snapshot.date,snapshotTiming.reason);
- const breadthDaily=blockedCapture?{...unavailable('breadth-daily-accumulation-v1'),notedGaps:breadthTracker.read?.(breadthExpectedDates).notedGaps??[]}
-   :breadthTracker.observe(snapshot,{asOf:timingClock,minCoverage,expectedDates:breadthExpectedDates});
+ // Breadth accumulation is a research side-projection: a throwing tracker
+ // (or invalid expected-dates/minCoverage) must degrade to an explicit
+ // unknown, never break the original research entry. Coverage floor matches
+ // expansion/phenomena (0.8): a caller-supplied lower minCoverage must not
+ // quietly admit a low-coverage day into the daily series.
+ let breadthDaily;
+ try{
+  if(blockedCapture)breadthTracker.noteGap?.(snapshot.date,snapshotTiming.reason);
+  breadthDaily=blockedCapture?{...unavailable('breadth-daily-accumulation-v1'),notedGaps:breadthTracker.read?.(breadthExpectedDates).notedGaps??[]}
+    :breadthTracker.observe(snapshot,{asOf:timingClock,minCoverage:Math.max(0.8,minCoverage),expectedDates:breadthExpectedDates});
+ }catch(error){
+  breadthDaily={...unavailable('breadth-daily-accumulation-v1'),
+   reason:'breadth-daily-tracker-error:'+String(error?.message||error).slice(0,120),
+   promotionEligible:false};
+ }
  return {verifiedLive:false,rankingModified:false,
   snapshotMetadata:{date:snapshot.date,source:snapshot.source,verifiedLive:false,startedAt:snapshot.startedAt,retrievedAt:snapshot.retrievedAt,samplingDurationMs:snapshot.samplingDurationMs,
    universeSize:snapshot.universeSize,pages:snapshot.pages,

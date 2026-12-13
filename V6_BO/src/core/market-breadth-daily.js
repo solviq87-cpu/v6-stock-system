@@ -266,9 +266,18 @@ function createBreadthDailyTracker(){
  };
  return {
   observe(snapshot,options={}){
+   // Validate expectedDates BEFORE storing, so a bad calendar cannot leave
+   // a half-committed day behind a thrown summary.
+   if(options.expectedDates!==undefined&&(!Array.isArray(options.expectedDates)||
+      options.expectedDates.length>MAX_DAYS||
+      options.expectedDates.some(d=>!isAShareCalendarDate(d))))
+    throw Error('expectedDates须为有效日期数组');
    const day=projectBreadthDay(snapshot,options);
    if(day.date&&!records.some(r=>r.date===day.date&&r.digest===day.digest)){
-    if(new Set(records.map(r=>r.date)).size>=MAX_DAYS&&!records.some(r=>r.date===day.date))
+    // Bound total records, not just distinct dates: endless same-date
+    // conflict digests would otherwise grow past MAX_DAYS and make every
+    // later accumulateBreadthDays(records) throw permanently.
+    if(records.length>=MAX_DAYS)
      return summary(unknownDay({date:day.date,source:day.source,reason:'accumulation-bound-reached'}),options.expectedDates);
     records.push(day);
    }
