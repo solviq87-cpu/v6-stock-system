@@ -444,4 +444,39 @@ function projectReviewControlCases({ day = null, asOf = null, rows = [], thresho
     canTrade: false, changesWeights: false, autoPromotion: false,
   };
 }
-module.exports = { classifyReviewCases, classifyFrozenReview, classifyReviewCasesMultiHorizon, buildHypothesisDraft, verifyCaseClassification, projectReviewControlCases, normalizeExclusion, CASE_TYPES, MISSED_REASONS, LEARNING_ELIGIBLE_TYPES, EXCLUSION_KINDS, MAX_TRIAL_BUDGET };
+/**
+ * Hypothesis-draft chain consumer: declarations are caller-declared
+ * {code, freezeHash, hypothesis, target, refutation, budget} — this layer
+ * never invents hypothesis text. Each declaration must match exactly one
+ * classified case (selector ambiguity / no match fail closed) and passes
+ * buildHypothesisDraft re-verification; drafts stay pending-owner-ruling.
+ */
+function buildHypothesisDrafts(cases = [], declarations = [], thresholds = {}) {
+  const list = Array.isArray(cases) ? cases : [];
+  const declared = Array.isArray(declarations) ? declarations : [];
+  const drafts = [], rejected = [];
+  for (const d of declared.slice(0, 50)) {
+    const matches = list.filter(c => c && c.code === d?.code &&
+      c.freezeHash === d?.freezeHash);
+    if (matches.length !== 1) {
+      rejected.push({ status: 'rejected',
+        reason: matches.length ? 'draft-selector-ambiguous' : 'draft-selector-no-matching-case',
+        code: typeof d?.code === 'string' ? d.code : null,
+        canTrade: false, autoPromotion: false });
+      continue;
+    }
+    const draft = buildHypothesisDraft(matches[0], { ...d, thresholds });
+    (draft.status === 'rejected' ? rejected : drafts).push(draft);
+  }
+  return { schemaVersion: 1, kind: 'dtl-hypothesis-draft-chain',
+    status: declared.length ? 'pending-owner-ruling' : 'no-declaration',
+    declaredCount: declared.length, drafts, rejected,
+    declarationsOverBudget: Math.max(0, declared.length - 50),
+    adoption: { status: 'pending-owner-ruling', requiredRulings: [
+      { owner: 'QS/C', field: 'objective/evidenceRefs',
+        receiptRequired: '登记入口 objective 枚举与类型化 evidence 引用 schema 裁定（见 #1079 adoption 清单）' },
+      { owner: 'QS', field: 'hypothesis/target/refutation/budget',
+        receiptRequired: 'QS 确认草案文本与试验预算后才可登记，不自动晋级' }] },
+    canTrade: false, autoPromotion: false };
+}
+module.exports = { buildHypothesisDrafts, classifyReviewCases, classifyFrozenReview, classifyReviewCasesMultiHorizon, buildHypothesisDraft, verifyCaseClassification, projectReviewControlCases, normalizeExclusion, CASE_TYPES, MISSED_REASONS, LEARNING_ELIGIBLE_TYPES, EXCLUSION_KINDS, MAX_TRIAL_BUDGET };

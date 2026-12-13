@@ -344,3 +344,15 @@ test('classification sanity: insane thresholds/outcomes, window conflict, scan n
  assert.equal(buildHypothesisDraft({...ev,changePct:-150},draft).reason,
   'case-evidence-incomplete-for-reclassification');
 });
+test('hypothesis draft chain: declared drafts re-verified, selector fail-closed, no invention',()=>{
+ const {buildHypothesisDrafts}=require('../src/core/review-case-contract');
+ const classified=classifyReviewCases([row('selected',-2,{windows:[{status:'observed',changePct:-2,target:'2026-01-05',days:1}]})],{successPct:0,missedPct:5,horizonDays:1});
+ const c=classified.cases[0];
+ const decl={code:c.code,freezeHash:c.freezeHash,hypothesis:'h',target:'t',refutation:'r',budget:{maxTrials:3}};
+ const out=buildHypothesisDrafts(classified.cases,[decl,{...decl,code:'000009'}],{successPct:0,missedPct:5,horizonDays:1});
+ assert.equal(out.drafts.length,1);assert.equal(out.drafts[0].status,'pending-owner-ruling');
+ assert.equal(out.rejected[0].reason,'draft-selector-no-matching-case');
+ assert.equal(buildHypothesisDrafts(classified.cases,[],{}).status,'no-declaration');
+ const amb=buildHypothesisDrafts([c,c],[decl],{successPct:0,missedPct:5,horizonDays:1});
+ assert.equal(amb.rejected[0].reason,'draft-selector-ambiguous');assert.equal(amb.drafts.length,0);
+});

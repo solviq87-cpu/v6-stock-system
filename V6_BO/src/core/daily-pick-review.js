@@ -420,6 +420,16 @@ function readPickReviewResearch(options={}){
  // 类型码与 failureCases，只读汇总；身份冲突 fail-closed、重读幂等。
  result.diagnosticsHistory=require('./pick-review-diagnostics').aggregateReviewDiagnosticsHistory(
   reviews.map(r=>({day:r.day,warnings:r.diagnostics?.warnings,failureCases:r.diagnostics?.failureCases})));
+ // DTL 假设草案链消费（只读）：仅当调用方显式声明草案时，沿本入口
+ // 已分类对照案例复验生成 pending-owner-ruling 草案；未声明不发明
+ // hypothesis，采纳/登记待 QS/C 裁定，不写回、不晋级。
+ const draftThresholds={...(options.caseContractThresholds||{}),
+  horizonDays:result.controlCaseProjection.horizonDays};
+ result.hypothesisDrafts=require('./review-case-contract').buildHypothesisDrafts(
+  [...result.controlCaseProjection.cases,
+   ...require('./review-case-contract').classifyReviewCases(
+    result.rows.filter(r=>r.role==='selected'),draftThresholds).cases],
+  options.hypothesisDraftDeclarations||[],draftThresholds);
  return result;
 }
 module.exports={controlInputs,selectedInputs,freezeBoard,dailyReview,dateList,dueReviewDay,frozenRevision,reviewOriginalPriceWindow:stockWindow,readPickReviewResearch};
