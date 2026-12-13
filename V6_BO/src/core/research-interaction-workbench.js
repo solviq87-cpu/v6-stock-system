@@ -779,8 +779,14 @@ async function run(roots,query,input,{authorize=()=>false}={}){
  const {mode,...q}=query;
  if(mode==='replay')return readReplay(roots,q);
  if(mode==='evidence-gaps'){
-  const scoped={...q,asOf:q.asOf??Date.now()},similar=await similarSamples(roots.root,scoped);
-  return readEvidenceGaps(roots,scoped,{similar});
+  const {include,...parameters}=q;
+  only(parameters,['symbol','runId','asOf']);
+  if(include!==undefined&&(include!=='similar'||!hash(parameters.runId)||!time(parameters.asOf,Date.now())))throw Error('原历史样本读取需要指定研究版本和截点');
+  const scoped={...parameters,asOf:parameters.asOf??Date.now()},similar=await similarSamples(roots.root,scoped);
+  const result=readEvidenceGaps(roots,scoped,{similar});
+  // The history question uses the same already calculated cohort rather than
+  // occupying another worker slot. Ordinary evidence responses stay unchanged.
+  return include==='similar'?{...result,comparableSamples:similar}:result;
  }
  if(mode==='similar'){only(q,['symbol','runId','asOf']);return similarSamples(roots.root,q);}
  if(mode==='discipline'){only(q,['symbol','asOf']);return readDiscipline(roots,q);}

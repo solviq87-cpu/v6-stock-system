@@ -349,32 +349,47 @@ function pushProjection(state,rows,poolByCode,pushMeta,now){
 }
 
 // Display-only current observations from the existing original market feed.
-function currentCardQuotes(state,pool,now){
- const wanted=new Set(pool.map(r=>r.code)),latest=new Map(),result=new Map();
- const publishedAt=state.stocksAt;
- // A current display quote belongs to the last published market batch, not
- // a future receipt already staged in memory during an asynchronous refresh.
- if(!Number.isSafeInteger(publishedAt)||publishedAt<=0||publishedAt>now)return result;
- for(const row of Array.isArray(state.stocks)?state.stocks:[]){
-  if(!wanted.has(row?.code)||!isCode(row.code)||!Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||row.quoteAt>publishedAt)continue;
-  const old=latest.get(row.code);
-  if(!old||row.quoteAt>old.row.quoteAt)latest.set(row.code,{row,conflict:false});
-  else if(row.quoteAt===old.row.quoteAt&&(row.price!==old.row.price||
-    row.pct!=null&&old.row.pct!=null&&row.pct!==old.row.pct||
-    row.priceBasis!=null&&old.row.priceBasis!=null&&row.priceBasis!==old.row.priceBasis||
-    quoteUseEligibility(row,now).missingReason!==null))old.conflict=true;
- }
- for(const [code,{row,conflict}] of latest){
-  const q=quoteUseEligibility(row,now);
-  if(conflict||q.missingReason!==null||q.quoteStatus!=='recent-unverified'||!q.canTrade&&!q.canNotify||
+const publishedAtFor=(state,now)=>Number.isSafeInteger(state?.stocksAt)&&state.stocksAt>0&&state.stocksAt<=now?state.stocksAt:null;
+const snapshotVersionFor=state=>typeof state?.stocksVersion==='string'&&/^[a-f0-9]{64}$/.test(state.stocksVersion)?state.stocksVersion:null;
+function originalCardQuote(row,publishedAt,now){
+ const q=quoteUseEligibility(row,now);
+ if(q.missingReason!==null||q.quoteStatus!=='recent-unverified'||!q.canTrade&&!q.canNotify||
    !Number.isSafeInteger(q.receivedAt)||q.receivedAt>publishedAt||
    row.vendorQuoteAt!=null&&row.vendorQuoteAt!==row.quoteAt||row.quoteTimestamp!=null&&row.quoteTimestamp!==row.quoteAt||
-   row.priceBasis!=null&&row.priceBasis!=='unadjusted')continue;
-  result.set(code,{code,price:row.price,pct:number(row.pct),quoteAt:q.quoteAt,receivedAt:q.receivedAt,
+   row.priceBasis!=null&&row.priceBasis!=='unadjusted')return null;
+ return {code:row.code,price:row.price,pct:number(row.pct),quoteAt:q.quoteAt,receivedAt:q.receivedAt,
    tradeDate:q.tradeDate,quoteSource:q.quoteSource,priceBasis:row.priceBasis??null,
-   quoteStatus:'recent-unverified',publishedAt,canTrade:false,canNotify:false,verifiedLive:false});
+   quoteStatus:'recent-unverified',publishedAt,canTrade:false,canNotify:false,verifiedLive:false};
+}
+function currentCardQuotes(state,items,now){
+ const wanted=new Set(items.map(r=>r?.code).filter(isCode)),latest=new Map(),result=new Map();
+ const publishedAt=publishedAtFor(state,now);
+ // A current display quote belongs to the last published market batch, not
+ // a future receipt already staged in memory during an asynchronous refresh.
+ if(!publishedAt||!wanted.size)return result;
+ for(const row of Array.isArray(state.stocks)?state.stocks:[]){
+  if(!wanted.has(row?.code)||!Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||row.quoteAt>publishedAt)continue;
+  const old=latest.get(row.code);
+  if(old&&row.quoteAt<old.at)continue;
+  const q=originalCardQuote(row,publishedAt,now);
+  if(!old||row.quoteAt>old.at){latest.set(row.code,{at:row.quoteAt,q,conflict:false});continue;}
+  if(!q||!old.q||q.price!==old.q.price||q.pct!=null&&old.q.pct!=null&&q.pct!==old.q.pct||
+    q.priceBasis!=null&&old.q.priceBasis!=null&&q.priceBasis!==old.q.priceBasis)old.conflict=true;
+  else if(old.q.pct===null&&q.pct!==null)old.q=q;
  }
+ for(const [code,{q,conflict}] of latest)if(q&&!conflict)result.set(code,q);
  return result;
+}
+// Decorate only already-returned public research rows. Scan output, archives,
+// policy use, private cards and the complete market universe are untouched.
+function projectMarketCardQuotes(kind,value,state,now=Date.now()){
+ const items=value?.items,publishedAt=publishedAtFor(state,now),snapshotVersion=snapshotVersionFor(state);
+ if(!['quant','auction','intraday'].includes(kind)||!publishedAt||!snapshotVersion||!Array.isArray(items)||!items.length||items.length>50||
+    value.locked||value.needAuth||value.ok===false||value.error||value.marketFrozen||value.snapshotRetained||
+    value.status!=null&&value.status!=='ready')return value;
+ const quotes=currentCardQuotes(state,items,now);
+ return {...value,items:items.map(row=>!isCode(row?.code)?row:{...row,
+  currentCardObservation:{publishedAt,snapshotVersion,quote:quotes.get(row.code)||null}})};
 }
 function recordedPriceBasis(row){
  const declared=['priceBasis','adjust','adjustment'].filter(k=>row?.[k]!=null).map(k=>row[k]);
@@ -409,7 +424,7 @@ function dashboardView(state,mood=null,now=Date.now(),meta={}){
  const total=up!==null&&down!==null?up+down+(flat??0):0;
  const rules=state.myrules;
  return {sixPhotoBackups:require('./six-photo-backups').readSixPhotoBank(process.env.V6_SIX_PHOTO_FILE),publicQuoteProbe:require('./public-quote-probe').readPublicQuoteProbe(process.env.V6_PUBLIC_QUOTE_PROBE_FILE),parallelMarket:require('./parallel-market').readParallelMarket(process.env.V6_PARALLEL_MARKET_FILE),riskEvidence,schemaVersion:1,observedAt:observed?state.stocksAt:null,indexObservedAt:number(state.idxRt?.at),
-   snapshotVersion:typeof state.stocksVersion==='string'&&/^[a-f0-9]{64}$/.test(state.stocksVersion)?state.stocksVersion:null,
+   snapshotVersion:snapshotVersionFor(state),
    source:'现有行情快照 · 未完成供应商认证',verifiedLive:false,
    indices:(state.idxRt?.items||[]).filter(Boolean).slice(0,4).map(x=>({...quoteObservationView(x,now),code:text(x.code),name:text(x.name),price:number(x.price),pct:number(x.pct)})),
    mood:{label:text(mood?.mood),advice:text(mood?.advice),note:text(mood?.why||mood?.note),upN:up,downN:down,flatN:flat,ztN:number(mood?.ztN),dtN:number(mood?.dtN),upRatio:observed&&total?Math.round(up/total*100):null,
@@ -424,4 +439,4 @@ function dashboardView(state,mood=null,now=Date.now(),meta={}){
    pushes,
    rows};
 }
-module.exports={dashboardView};
+module.exports={dashboardView,projectMarketCardQuotes};

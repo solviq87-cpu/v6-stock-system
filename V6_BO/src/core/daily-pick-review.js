@@ -28,15 +28,18 @@ function appendChanged(root,day,type,key,value,authorize,now,priorKey){
   beforeCommitLocked:({events:locked})=>locked.filter(e=>e.data.type===type).at(-1)?.hash===last?.hash
  });
 }
-function completedEmptyScan(scan,day,at){
- const receipt=scan?.receipt,coverage=receipt?.coverage;
+// Both empty outcomes expose a count of zero. The saved label alone is
+// insufficient: the original scan must support the same outcome on replay.
+function completedEmptyScan(scan,day,at,status){
+ const receipt=scan?.receipt,coverage=receipt?.coverage,listing=coverage?.listing;
  const count=x=>Number.isSafeInteger(x)&&x>=0;
- return scan?.status==='finished'&&scan.outcome==='screened-empty'&&scan.enabled===true&&
+ return (status==='screened-empty'||status==='risk-blocked')&&scan?.status==='finished'&&scan.outcome===status&&scan.enabled===true&&
   scan.selected===0&&scan.unassessed===0&&receipt?.day===day&&clock(receipt.receivedAt)&&
   clock(receipt.finishedAt)&&aShareCalendarDate(receipt.receivedAt)===day&&
   receipt.receivedAt<=receipt.finishedAt&&receipt.finishedAt<=at&&
   count(receipt.observed)&&receipt.observed>0&&coverage?.uniqueReceived===receipt.observed&&
   coverage.positivePrices===coverage.uniqueReceived&&coverage.duplicates===0&&coverage.invalidIdentifiers===0&&
+  (listing==null||Array.isArray(listing.missing)&&!listing.missing.length&&Array.isArray(listing.outside)&&!listing.outside.length)&&
   count(receipt.prescreened)&&receipt.prescreened<=receipt.observed&&receipt.prescreened===receipt.scored&&
   receipt.scored===receipt.currentHistory&&receipt.evidenceMissing===0;
 }
@@ -84,8 +87,7 @@ function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
    evidence:card.conclusion?.evidence||[],lineage:card.lineage||null};
  });
  const controls=(board.reviewControls||[]).filter(row=>!selected.some(card=>card.code===row.code)).map(row=>({...row}));
- const complete=completedEmptyScan(board.scan,day,at);
- const status=selected.length?'selected':complete?'screened-empty':board.scan.outcome==='risk-blocked'?'risk-blocked':'unavailable';
+ const status=selected.length?'selected':completedEmptyScan(board.scan,day,at,board.scan.outcome)?board.scan.outcome:'unavailable';
  for(const row of [...selected,...controls])row.benchmarkAnchor=benchmark.forPick(board.reviewIndices||[],row.code,row.quoteAt);
  const protocol=board.reviewStudy?require('./pick-review-protocol').registration(day,at,board.ruleFingerprint,calendarFile):null;
  const value={at,inputKeyVersion:2,status,protocol,study:board.reviewStudy||null,rule:board.ruleVersion,ruleFingerprint:board.ruleFingerprint||null,
@@ -266,7 +268,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
  // its outcome hash, or the five-window performance denominator.
  const account=includeAccountReview&&!summaryOnly?{accountReview:require('./daily-trade-review').dailyAccountReview({manualRoot,executionRoot,day,now})}:{};
  const events=store.readEvents(dayDir(root,day),{asOf:now}),producerReview=centralOnly?null:require('./pick-producer-freeze').reviewProducerPublications({root,workspaceRoot,calendarFile,day,now,events,save,authorize,summaryOnly}),frozen=events.filter(e=>e.data.type==='daily-pick-freeze').map(e=>
-  e.data.status==='screened-empty'&&!completedEmptyScan(e.data.scan,day,e.data.at)?
+  !e.data.selected.length&&!completedEmptyScan(e.data.scan,day,e.data.at,e.data.status)?
    {...e,data:{...e.data,status:'unavailable'}}:e);
  if(!frozen.length)return {status:'no-freeze',day,rows:[],counts:null,producerReview,...account};
  const first=new Map();

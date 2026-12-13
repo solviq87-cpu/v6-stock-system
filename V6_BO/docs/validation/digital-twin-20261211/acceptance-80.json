@@ -21611,5 +21611,9 @@
   "historicalSourceBindings20261213": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/historical-consumer-bindings/manifest.json",
     "sha256": "5504935138ba93558c34261a80ec225e119f172fdc3476f75297f36e99d1028a"
+  },
+  "historicalDailyPickReviewBindings20261213": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/review-source-history-20261213/manifest.json",
+    "sha256": "fed850d4cbd3fa103d51869da26f0c51881155d56af5a05f634bdceab13dbae1"
   }
 }

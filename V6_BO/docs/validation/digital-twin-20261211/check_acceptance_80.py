@@ -144,15 +144,27 @@ def validate(data, projection_only=False):
                         # A later additive consumer does not rewrite the old audit.
                         # Match its exact original bytes AND pin the current file;
                         # no generic skip, historical Git read, or relaxed digest.
-                        spec = data['historicalSourceBindings20261213']
-                        manifest_raw = (REPO / spec['path']).read_bytes()
-                        assert hashlib.sha256(manifest_raw).hexdigest() == spec['sha256']
-                        saved = json.loads(manifest_raw)
-                        assert descriptor['path'] == saved['auditPath']
-                        assert hashlib.sha256(audit_raw).hexdigest() == saved['auditSha256']
-                        entries = [x for x in saved['rows'] if x['path'] == artifact['path']]
-                        assert len(entries) == 1 and len(saved['rows']) == 3
-                        entry = entries[0]
+                        review_path = 'V6_BO/src/core/daily-pick-review.js'
+                        if artifact['path'] == review_path:
+                            spec = data['historicalDailyPickReviewBindings20261213']
+                            manifest_path = (REPO / spec['path']).resolve()
+                            assert manifest_path.is_relative_to(REPO.resolve())
+                            manifest_raw = manifest_path.read_bytes()
+                            assert hashlib.sha256(manifest_raw).hexdigest() == spec['sha256']
+                            entry = json.loads(manifest_raw)
+                            assert entry['path'] == review_path
+                            assert len(entry['audits']) == 3
+                            assert entry['audits'].count({'path': descriptor['path'], 'sha256': hashlib.sha256(audit_raw).hexdigest()}) == 1
+                        else:
+                            spec = data['historicalSourceBindings20261213']
+                            manifest_raw = (REPO / spec['path']).read_bytes()
+                            assert hashlib.sha256(manifest_raw).hexdigest() == spec['sha256']
+                            saved = json.loads(manifest_raw)
+                            assert descriptor['path'] == saved['auditPath']
+                            assert hashlib.sha256(audit_raw).hexdigest() == saved['auditSha256']
+                            entries = [x for x in saved['rows'] if x['path'] == artifact['path']]
+                            assert len(entries) == 1 and len(saved['rows']) == 3
+                            entry = entries[0]
                         assert entry['current'] == {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
                         archive_path = (REPO / entry['archive']).resolve()
                         assert archive_path.is_relative_to(REPO.resolve())

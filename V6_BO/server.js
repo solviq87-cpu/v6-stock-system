@@ -11807,7 +11807,7 @@ const _fsPrivateQueue = FSQ.createQueue(
       cb(saved.ok,saved.msg);
     },()=>{job.deliveryAudit?.receipt(attempt,'unknown');cb(false,'送达结果未知：私密请求异常');});
   },
-  { minGap: 1200, maxQ: 200, retry: 2,
+  { minGap: 1200, maxQ: 200, retry: 2, criticalPendingSlots:16,
     scheduleAttempt:(job,attempt)=>feishuTransportScheduler.schedule({key:job.id,...attempt}),
     log: { warn: m => console.warn('[feishu-private] ' + m), error: m => console.error('[feishu-private] ' + m) } }
 );
@@ -13275,7 +13275,14 @@ function marketCardState(kind,value){
   return {...state,fastStockMoves:privateFastStockMoves||marketFastStockMoves||null};
 }
 function marketCardResponse(kind,board,value,max){const context=marketCardContext();
-  if(context.session.trading){closingCardSnapshots.remember(kind+':'+board,value,context);return value;}
+  if(context.session.trading){
+    closingCardSnapshots.remember(kind+':'+board,value,context);
+    // The display overlay belongs to the live HTTP response only, after the
+    // original (unmodified) research result has been archived.
+    const batch=boardQuotePublication();
+    return require('./src/core/dashboard-view').projectMarketCardQuotes(kind,value,
+      {stocks:batch.rows,stocksAt:batch.at,stocksVersion:batch.version});
+  }
   return closedMarketCard(kind,board,max);
 }
 function closedMarketCard(kind,board,max){

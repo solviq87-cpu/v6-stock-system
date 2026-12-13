@@ -168,3 +168,17 @@ test('research levels require matching date, risk review and original reasons',a
  assert.equal(level({poolDay:'2026-11-16'}),'风险或资料待核验');
  assert.equal(level({poolEvidence:[{row:{...row,blocked:true},day}]}),'风险或资料待核验');
 });
+
+test('raw daily review shows missing flags and partial coverage without manufacturing zeros',async()=>{
+ dom();const {renderDailyReview}=await api;
+ const ctx=context({review:{date:'20261117',items:[{code:'600001',breakCount:-1},{code:'600002',breakCount:0.5}]}});
+ try{
+  const view=renderDailyReview(ctx),body=text(view);
+  assert.match(body,/首板\s*缺板次/);assert.match(body,/开板的涨停股：缺开板次数/);
+  assert.match(body,/未站上 MA5 缺均线标记/);
+  Object.assign(ctx.state.review.items[0],{limitUpCount:1,aboveMa5:true,breakCount:0});
+  for(const paint of ctx.listeners)paint();
+  assert.match(text(view),/有开板记录 0 只（已核 1\/2）/);
+  assert.match(text(view),/未站上 MA5 0 只（已核 1\/2）/);
+ }finally{ctx.controller.abort();}
+});

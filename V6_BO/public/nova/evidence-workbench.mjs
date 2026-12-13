@@ -344,8 +344,12 @@ export async function similarEvidence(ctx,{run,asOf,signal=ctx.signal}={}){
  if(ctx.role!=='edit'||signal?.aborted)throw Error('研究编辑权限已失效');
  if(!validHash(run?.id)||!code(run?.symbol)||!stamp(asOf))throw Error('原研究身份不足');
  const r=await get(ctx,{mode:'similar',symbol:run.symbol,runId:run.id,asOf:String(asOf)},signal);
- if(r.runId!==run.id||r.symbol!==run.symbol||r.asOf!==asOf)throw Error('历史样本身份不一致');
- return h('div',{class:'fy-stack'},note(r.reason),r.similarCases?.reason?note(r.similarCases.reason):null,...arr(r.groups).map(g=>details(g.system+' / '+g.horizon+' 日 · '+g.status,
+ if(ctx.role!=='edit'||signal?.aborted)throw Error('研究编辑权限已失效');
+ return renderComparableSamples(r,{run,asOf});
+}
+export function renderComparableSamples(r,{run,asOf}){
+ if(!noWrite(r)||r.runId!==run.id||r.symbol!==run.symbol||r.asOf!==asOf||!Array.isArray(r.groups))throw Error('历史样本身份或只读合同不一致');
+ return h('div',{class:'fy-stack','data-research-comparable-samples':'true'},note(r.reason),r.similarCases?.reason?note(r.similarCases.reason):null,...r.groups.map(g=>details(g.system+' / '+g.horizon+' 日 · '+g.status,
   facts([['策略版本',g.version],['相同条件签名',g.conditionSignature],['市场分组',g.regime],['来源',g.provider],['匹配研究数',g.matchedRuns],['成熟结果',g.matured],['具备成本估计',g.modeled],['独立信号日',g.independentDays],['独立股票数',g.distinctSymbols],['非重叠窗口',g.nonOverlappingWindows],['成本后平均变化',g.averageNetReturnPct==null?'未知':format(g.averageNetReturnPct,2)+'%'],['正收益样本比例（非个股概率）',g.positiveFractionPct==null?'未知':format(g.positiveFractionPct,2)+'%']]),
   ...arr(g.samples).map(x=>details(x.symbol+' · '+x.signalDate+' · '+x.status,facts([['原信号版本',x.runId],['信号归档',dateTime(x.signalRecordedAt)],['后续入场日',x.entryDate],['后续离场日',x.exitDate],['入场档案',x.entryOutcomeRunId],['离场档案',x.exitOutcomeRunId],['入场可知时点',dateTime(x.entryOutcomeRecordedAt)],['离场可知时点',dateTime(x.exitOutcomeRecordedAt)],['成本后估计',x.netReturnPct]]))))));
 }

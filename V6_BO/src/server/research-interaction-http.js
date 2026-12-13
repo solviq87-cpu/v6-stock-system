@@ -17,10 +17,11 @@ async function handle(req,res,url,body,{authorize,primary,sameOrigin,roots,job})
    if(!input||typeof input!=='object'||Array.isArray(input)||!['save-template','delete-template','explain','save-feedback'].includes(input.action))throw Error();
   }else{
    for(const [k,v] of url.searchParams){
-    if(!['mode','symbol','runId','asOf','window','board'].includes(k)||url.searchParams.getAll(k).length!==1||v.length>120)throw Error();
+    if(!['mode','symbol','runId','asOf','window','board','include'].includes(k)||url.searchParams.getAll(k).length!==1||v.length>120)throw Error();
     if(['asOf','window'].includes(k)){if(!/^\d+$/.test(v)||!Number.isSafeInteger(Number(v)))throw Error();query[k]=Number(v);}
     else query[k]=v;
    }
+   if(query.include!==undefined&&(query.mode!=='evidence-gaps'||query.include!=='similar'))throw Error();
   }
   const {httpStatus,...result}=await job({action:'evidence-workbench',roots,query,input},
    {authorize:()=>authorize()&&primary()&&sameOrigin()});

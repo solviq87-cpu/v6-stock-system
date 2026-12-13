@@ -1,0 +1,30 @@
+{
+  "audits": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch28-20261213/audit.json",
+      "sha256": "7c962ca60947230403fe2a30f83019071fc064b9f1580213f53a5b04b8d07e48"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch29-20261213/audit.json",
+      "sha256": "f1842fdbdb05ce20e861736295eda21000d145bdd374c55568d0bc409356f243"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch30-20261213/audit.json",
+      "sha256": "b067f488e8d0b45922e5fe10148939f6a745b4975b6d618f64b9e11911d6a443"
+    }
+  ],
+  "path": "V6_BO/src/core/daily-pick-review.js",
+  "current": {
+    "bytes": 31130,
+    "sha256": "0997798cb72bebf53df1e0f7aa55ef371d87674419d17eb721bc33ba5aa036f6"
+  },
+  "archive": "V6_BO/docs/validation/digital-twin-20261211/review-source-history-20261213/daily-pick-review.original.js.gz",
+  "original": {
+    "bytes": 30822,
+    "sha256": "7b9c896ad07f35a23efe8df27f57a5a62117535b36b4ab4d354f5c28a3fa1028"
+  },
+  "compressed": {
+    "bytes": 10133,
+    "sha256": "0978a50ea8e8e2ba78ebcf1fe5f9374c4b2b9afd7c5e38d34cccc811678965e4"
+  }
+}

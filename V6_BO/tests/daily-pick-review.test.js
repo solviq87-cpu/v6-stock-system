@@ -219,6 +219,39 @@ test('a frozen zero requires a complete original scan; contradictory archived ze
   const next=emptyScan();patch(next.scan);assert.equal(freezeBoard(cfg.root,next,{now:at,authorize}).data.status,'unavailable');
  }
 });
+test('risk-blocked is not a shortcut to a verified zero in the dated view or private close',async t=>{
+ const {readCloseScorecard}=require('../src/core/pick-close-scorecard');
+ const {frozenReviewCounts}=await import('../public/nova/daily-pick-review.mjs');
+ const blocked=()=>{const b=emptyScan();b.scan.outcome='risk-blocked';b.weather={status:'red',canConsider:false,missing:[]};return b;};
+ const valid=setup(t),b=blocked();
+ b.scan.receipt.coverage.listing={day,listed:2,matched:2,missing:[],outside:[]};
+ const original=freezeBoard(valid.root,b,{now:at,authorize});
+ assert.equal(original.data.status,'risk-blocked');
+ const review=dailyReview({...valid,now:after});
+ assert.equal(review.status,'risk-blocked');assert.equal(frozenReviewCounts(review).selected,0);
+ assert.equal(review.diagnostics.recent.zeroObservedSessions,null);
+ assert.match(readCloseScorecard({...valid,closeDay:target,now:after}).summary,/风控拦截/);
+ for(const patch of [
+  s=>{delete s.receipt;},s=>{s.status='partial';},s=>{s.receipt.coverage.listing.missing=['600099'];},
+  s=>{s.outcome='screened-empty';s.receipt.coverage.listing.outside=['600098'];}
+ ]){
+  const cfg=setup(t),changed=structuredClone(b);patch(changed.scan);
+  assert.equal(freezeBoard(cfg.root,changed,{now:at,authorize}).data.status,'unavailable');
+ }
+ for(const patch of [
+  d=>{delete d.scan.receipt;},d=>{d.status='unconfirmed';},d=>{d.scan.outcome='screened-empty';},
+  d=>{d.status=d.scan.outcome='screened-empty';d.scan.receipt.coverage.listing.missing=['600099'];}
+ ]){
+  const cfg=setup(t),journal=path.join(cfg.root,day),data=structuredClone(original.data);patch(data);
+  const legacy=appendEvent(journal,'diagnostic',data,{now:at,requestId:'legacy_blocked_zero'});
+  const saved=dailyReview({...cfg,now:after,save:true}),read=dailyReview({...cfg,now:after});
+  assert.equal(saved.status,'coverage-incomplete');assert.equal(read.status,'coverage-incomplete');
+  assert.equal(frozenReviewCounts(read).selected,null);assert.equal(read.diagnostics.recent.zeroObservedSessions,null);
+  const sheet=readCloseScorecard({...cfg,closeDay:target,now:after});
+  assert.match(sheet.summary,/筛选覆盖不完整/);assert.doesNotMatch(sheet.summary,/风控拦截|已冻结批次无入选/);
+  const retained=readEvents(journal)[0];assert.equal(retained.hash,legacy.hash);assert.deepEqual(retained.data,legacy.data);
+ }
+});
 test('closed session cannot be backfilled as an originally frozen weekend or lunch candidate',t=>{
  const cfg=setup(t);
  for(const time of ['2026-11-21T10:10:00+08:00','2026-11-20T12:10:00+08:00']){
@@ -491,6 +524,15 @@ test('private five-window path rechecks the full archive, orders touches by date
  assert.equal(later.reviewPaths[1].status,'conflict');assert.equal(later.reviewPaths[1].mfePct,undefined);
  assert.equal(later.windows[1].archiveHash,three.archiveHash);
  assert.equal(later.reviewPaths[0].status,'observed');
+ const {reviewWindowText}=await import('../public/nova/daily-pick-review.mjs');
+ assert.match(reviewWindowText(row,row.windows[1]),/^T\+3 2026-11-25 · 已回验 .* 收 10/);
+ assert.match(reviewWindowText(later,later.windows[1]),/^T\+3 2026-11-25 · 多个原始版本冲突$/);
+ assert.match(reviewWindowText(later,later.windows[0]),/^T\+1 2026-11-23 · 已回验/);
+ assert.match(reviewWindowText(later,later.windows[2]),/^T\+5 .*待收盘/);
+ assert.match(reviewWindowText({...later,reviewPaths:undefined},later.windows[1]),/已回验/);
+ const controls={...later,role:'contrast'};
+ assert.match(reviewWindowText(controls,controls.windows[1]),/已回验/);
+
 });
 test('full sessions with no favorable move, invalid levels and overlapping thresholds are distinguished',t=>{
  const cfg=setup(t),b=board();
@@ -524,4 +566,30 @@ test('the private closing message reuses only a matching local index before outc
   const line=await run([{...series,...bad}]);
   assert.match(line,/同期指数待核/);assert.doesNotMatch(line,/较指数/);
  }
+});
+
+test('T+1 full detail drops withdrawn outcomes immediately without rewriting saved history or requiring yesterday’s close',async t=>{
+ const cfg=setup(t);
+ freezeBoard(cfg.root,board(),{now:at,authorize});
+ observe(cfg.workspaceRoot,{close:10.5});
+ const saved=dailyReview({...cfg,now:after+100,save:true});
+ const {runWorkspaceJob}=require('../src/server/research-workspace-job');
+ const {frozenReviewCounts,filterFrozenReviewRows}=await import('../public/nova/daily-pick-review.mjs');
+ const read=async now=>{
+  const r=await runWorkspaceJob({action:'daily-pick-read',day,now,root:cfg.root,workspaceRoot:cfg.workspaceRoot});
+  assert.equal(r.ok,true,r.error);return r.result;
+ };
+ const before=await read(after+150);
+ assert.equal(before.rows[0].nextSession.status,'missing-bar'); // Yesterday’s close is not an entry price.
+ assert.equal(frozenReviewCounts(before).up,1);
+ observe(cfg.workspaceRoot,{close:10.5,withdrawn:true},after+200);
+ const view=await read(after+250);
+ assert.equal(view.rows[0].reviewPaths[0].status,'invalid-bar');
+ assert.deepEqual(frozenReviewCounts(view),{selected:1,observed:0,up:0,down:0,flat:0,unknown:1,pending:0});
+ assert.equal(filterFrozenReviewRows(view.rows,{role:'selected',state:'observed'}).length,0);
+ assert.equal(filterFrozenReviewRows(view.rows,{role:'selected',state:'unknown'}).length,1);
+ assert.equal(frozenReviewCounts(await read(after+150)).up,1);
+ assert.equal(view.reviewHash,saved.reviewHash);
+ assert.equal(view.rows[0].windows[0].status,'observed');assert.equal(view.counts.up,1);
+ assert.equal(view.reviewHistory.total,1);
 });

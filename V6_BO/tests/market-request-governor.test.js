@@ -75,6 +75,27 @@ test('supplier aliases share FIFO starts at least 1000ms apart, with only one ac
   assert.equal(peak, 1); assert.equal(clock.timerCount(), 0);
 });
 
+test('a delay between dispatch and the native start cannot consume the supplier interval', async () => {
+  const clock=fakeClock(),governor=create(clock),wire=[];
+  const first=governor.run(EM,attempt=>{
+    clock.stall(30);
+    attempt.start('node-https');
+    wire.push(clock.elapsed());
+  });
+  const second=governor.run(EM_HISTORY,attempt=>{
+    attempt.start('node-https');
+    wire.push(clock.elapsed());
+  });
+  await first;
+  await clock.advance(970);
+  assert.deepEqual(wire,[30],'the old reservation time is not physical start');
+  await clock.advance(29);
+  assert.deepEqual(wire,[30]);
+  await clock.advance(1);
+  await second;
+  assert.deepEqual(wire,[30,1030]);
+});
+
 test('start reservations also prevent a burst when maxActive is greater than one', async () => {
   const clock = fakeClock(), governor = create(clock, {maxActive: 2}), one = deferred(), two = deferred();
   const starts = [];
